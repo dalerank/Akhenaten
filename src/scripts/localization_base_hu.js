@@ -2673,7 +2673,7 @@ localization_base_hu = [
     { group:63, id:1, text: "Jelenleg nincs olvasatlan üzeneted. Ahogy a városod növekszik, vagy ha más városok árukat kérnek tőled, az üzenetek itt jelennek meg." }
     { group:63, id:2, text: "Dátum" }
     { group:63, id:3, text: "Tárgy" }
-    { group:63, id:4, text: "Bal egérgombbal kattints egy üzenetre az elolvasásához. Jobb egérgombbal kattints egy üzenetre a törléséhez." }
+    { group:63, id:4, text: "Bal kattintással olvasd el, jobb kattintással töröld az üzenetet." }
     { group:63, id:5, text: "Címzett" }
     { group:63, id:6, text: "Megnyitott üzenetek törlése" }
 
@@ -5277,8 +5277,8 @@ localization_base_hu = [
     { group:291, id:13, text: "százalékban kész" }
     { group:291, id:14, text: "kőtömbökre van szükség a" }
     { group:291, id:15, text: "mauzóleum építésének befejezéséhez" }
-    { group:292, id:0, text: "Család létrehozása" }
-    { group:292, id:1, text: "Család törlése" }
+    { group:292, id:0, text: "Létrehozás" }
+    { group:292, id:1, text: "Törlés" }
     { group:292, id:2, text: "Folytatás" }
     { group:292, id:3, text: "Családi nyilvántartás" }
     { group:292, id:4, text: "Vissza a főmenübe" }

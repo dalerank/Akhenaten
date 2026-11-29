@@ -618,7 +618,7 @@ localization_hu = [
   {key: "#too_close_to_enemy_troops", group:19, id:48}
   {key: "#company_morale_too_low", group:19, id:49}
   {key: "#army_has_full_complement_of_forts", group:19, id:50}
-  {key: "#autosave_slots", text: "Autosave slotok"}
+  {key: "#autosave_slots", text: "Automatikus mentési helyek"}
   {key: "#cannot_demolish_bridge_with_people", group:19, id:53}
   {key: "#inland_lake_has_no_sea_access", group:19, id:54}
   {key: "#cannot_set_windows_mode", group:19, id:55}
