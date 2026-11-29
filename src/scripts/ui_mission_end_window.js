@@ -35,10 +35,10 @@ window_mission_won {
         monuments_header    : text({pos:[320, 180], text:{group:148, id:6}, font: FONT_NORMAL_BLACK_ON_LIGHT })
         monuments_list      : text({pos:[320, 200], size:[px(16), -1], multiline:true, wrap:px(16), text:"", font: FONT_NORMAL_BLACK_ON_LIGHT })
 
-        months_line         : text({pos:[0, 320], size:[px(38), 20], align:"center", text:"", font: FONT_NORMAL_BLACK_ON_LIGHT })
-        difficulty_line     : text({pos:[0, 340], size:[px(38), 20], align:"center", text:"", font: FONT_NORMAL_BLACK_ON_LIGHT })
-        score_line          : text({pos:[0, 360], size:[px(38), 20], align:"center", text:"", font: FONT_NORMAL_BLACK_ON_LIGHT })
-        compare_line        : text({pos:[32, 388], size:[px(34), -1], multiline:true, wrap:px(34), align:"center", text:"", font: FONT_NORMAL_BLACK_ON_LIGHT })
+        months_line         : text({pos:[0, 284], size:[px(38), 20], align:"center", text:"", font: FONT_NORMAL_BLACK_ON_LIGHT })
+        difficulty_line     : text({pos:[0, 304], size:[px(38), 20], align:"center", text:"", font: FONT_NORMAL_BLACK_ON_LIGHT })
+        score_line          : text({pos:[0, 324], size:[px(38), 20], align:"center", text:"", font: FONT_NORMAL_BLACK_ON_LIGHT })
+        compare_line        : text({pos:[32, 352], size:[px(34), -1], multiline:true, wrap:px(34), align:"center", text:"", font: FONT_NORMAL_BLACK_ON_LIGHT })
         continue_hint       : text({margin:{left:0, bottom:-40}, size:[px(38), 20], align:"center", text:{group:13, id:1}, font: FONT_NORMAL_BLACK_ON_LIGHT })
     }
 }

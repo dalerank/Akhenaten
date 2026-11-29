@@ -51,6 +51,11 @@ void tooltip_context::draw_tooltip_impl() {
         ui::format(ptext, &holder, text.c_str());
     }
 
+    // Autoconfig tooltips may carry a raw `#key` localization tag.
+    if (ptext[0] == '#') {
+        ptext = localization().text_from_key(ptext.c_str());
+    }
+
     int width = 200;
     int lines = text_measure_multiline(ptext, width - 5, FONT_SMALL_SHADED);
     if (lines > 2) {

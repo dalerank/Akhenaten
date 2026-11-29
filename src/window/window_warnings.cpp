@@ -135,13 +135,23 @@ void window_warnings::show_message_banner(pcstr text, int message_sequence) {
 }
 
 int window_warnings::determine_width(pcstr text) {
-    int width = text_get_width(text, FONT_NORMAL_BLACK_ON_LIGHT);
+    // The toast draws the text bold on dark, so measure it with that font.
+    int width = text_get_width(text, FONT_NORMAL_WHITE_ON_DARK);
 
-    if (width <= 100) return 200;
-    else if (width <= 200) return 300;
-    else if (width <= 300) return 400;
+    // The three smaller boxes carry a side ornament at each end (the right one
+    // sits at box/2 - 30), so they fit text up to box - 62. Longer texts use
+    // the plain 460+ box, as in the original game.
+    if (width <= 130) {
+        return 200;
+    } else if (width <= 230) {
+        return 300;
+    } else if (width <= 330) {
+        return 400;
+    }
 
-    return 460;
+    int box_width = std::max(460, width + 20);
+    int max_box = std::max(460, ((screen_width() - 196) / 16) * 16);
+    return std::min(box_width, max_box);
 }
 
 void window_warnings::draw_foreground(UiFlags flags) {
