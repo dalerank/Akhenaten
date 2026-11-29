@@ -103,12 +103,12 @@ build_menu_widget.item_label = function(type) {
 
     var menu_text = __building_static_text(type, "build_menu_text")
     if (menu_text && menu_text.length > 0) {
-        return menu_text
+        return (menu_text.charAt(0) == '#') ? __loc(menu_text) : menu_text
     }
 
     var title = __building_static_text(type, "info_title_id")
     if (title && title.length > 0) {
-        return title
+        return (title.charAt(0) == '#') ? __loc(title) : title
     }
 
     return __loc(28, type)
