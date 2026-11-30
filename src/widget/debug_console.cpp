@@ -305,7 +305,7 @@ void game_debug_terrain_paint_draw() {
             g_camera.set_extra_scroll_margin(36);
         } else {
             g_camera.set_extra_scroll_margin(0);
-            editor_tool_deactivate();
+            editor_tool().deactivate();
         }
         s_prev_open = is_open;
     }
@@ -333,7 +333,7 @@ void game_debug_terrain_paint_draw() {
         { TOOL_MEADOW,     "Meadow" },
     };
 
-    const int active_tool = editor_tool_is_active() ? editor_tool_type() : -1;
+    const int active_tool = editor_tool().is_active() ? editor_tool().type() : -1;
 
     for (const auto &b : brushes) {
         const bool selected = (active_tool == b.tool);
@@ -341,7 +341,7 @@ void game_debug_terrain_paint_draw() {
             ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
         }
         if (ImGui::Button(b.label, ImVec2(-FLT_MIN, 0))) {
-            editor_tool_set_type(b.tool);
+            editor_tool().set_type(b.tool);
             // selecting a brush cancels any pending building placement
             g_city_planner.construction_cancel();
         }
@@ -352,15 +352,15 @@ void game_debug_terrain_paint_draw() {
 
     ImGui::Separator();
 
-    int brush_size = editor_tool_brush_size();
+    int brush_size = editor_tool().brush_size();
     if (ImGui::SliderInt("Brush size", &brush_size, 1, 5)) {
-        editor_tool_set_brush_size(brush_size);
+        editor_tool().set_brush_size(brush_size);
     }
 
     ImGui::Separator();
 
     if (ImGui::Button("Stop painting", ImVec2(-FLT_MIN, 0))) {
-        editor_tool_deactivate();
+        editor_tool().deactivate();
     }
 
     if (active_tool >= 0) {

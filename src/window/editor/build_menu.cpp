@@ -132,64 +132,64 @@ static void button_menu_item(int index, int param2) {
 
     switch (data.selected_submenu) {
     case MENU_BRUSH_SIZE:
-        editor_tool_set_brush_size(index + 1);
+        editor_tool().set_brush_size(index + 1);
         break;
     case MENU_ELEVATION:
         switch (index) {
         case 0:
-            editor_tool_set_type(TOOL_RAISE_LAND);
+            editor_tool().set_type(TOOL_RAISE_LAND);
             break;
         case 1:
-            editor_tool_set_type(TOOL_LOWER_LAND);
+            editor_tool().set_type(TOOL_LOWER_LAND);
             break;
         case 2:
-            editor_tool_set_type(TOOL_ACCESS_RAMP);
+            editor_tool().set_type(TOOL_ACCESS_RAMP);
             break;
         }
         break;
     case MENU_PEOPLE_POINTS:
         switch (index) {
         case 0:
-            editor_tool_set_type(TOOL_ENTRY_POINT);
+            editor_tool().set_type(TOOL_ENTRY_POINT);
             break;
         case 1:
-            editor_tool_set_type(TOOL_EXIT_POINT);
+            editor_tool().set_type(TOOL_EXIT_POINT);
             break;
         }
         break;
     case MENU_RIVER_POINTS:
         switch (index) {
         case 0:
-            editor_tool_set_type(TOOL_RIVER_ENTRY_POINT);
+            editor_tool().set_type(TOOL_RIVER_ENTRY_POINT);
             break;
         case 1:
-            editor_tool_set_type(TOOL_RIVER_EXIT_POINT);
+            editor_tool().set_type(TOOL_RIVER_EXIT_POINT);
             break;
         }
         break;
     case MENU_NATIVE_BUILDINGS:
         switch (index) {
         case 0:
-            editor_tool_set_type(TOOL_NATIVE_HUT);
+            editor_tool().set_type(TOOL_NATIVE_HUT);
             break;
         case 1:
-            editor_tool_set_type(TOOL_NATIVE_CENTER);
+            editor_tool().set_type(TOOL_NATIVE_CENTER);
             break;
         case 2:
-            editor_tool_set_type(TOOL_NATIVE_FIELD);
+            editor_tool().set_type(TOOL_NATIVE_FIELD);
             break;
         }
         break;
 
     case MENU_INVASION_POINTS:
-        editor_tool_set_with_id(TOOL_INVASION_POINT, index);
+        editor_tool().set_with_id(TOOL_INVASION_POINT, index);
         break;
 
     case MENU_ANIMAL_POINTS:
         if (index < 8)
-            editor_tool_set_with_id(TOOL_FISHING_POINT, index);
+            editor_tool().set_with_id(TOOL_FISHING_POINT, index);
         else {
-            editor_tool_set_with_id(TOOL_HERD_POINT, index - 8);
+            editor_tool().set_with_id(TOOL_HERD_POINT, index - 8);
         }
         break;
     }

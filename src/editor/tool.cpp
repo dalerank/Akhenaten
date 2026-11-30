@@ -41,115 +41,40 @@
       | TERRAIN_GARDEN | TERRAIN_ROAD | TERRAIN_MEADOW | TERRAIN_FLOODPLAIN | TERRAIN_MARSHLAND | TERRAIN_DUNE \
       | TERRAIN_ORE)
 
-struct editor_tool_data_t {
-    int active = 0;
-    int type = TOOL_GRASS;
-    int id = 0;
-    int brush_size = 3;
-    int build_in_progress = 0;
-    int start_elevation = 0;
-    tile2i start_tile = {0, 0};
-
-    void reset() { *this = {}; }
-};
-
-static editor_tool_data_t g_editor_tool_data;
-
-// Set per stroke by add_terrain when a TOOL_GRASS brush clears a TERRAIN_WATER
-// or TERRAIN_DEEPWATER bit. editor_tool_update_use reads it to decide whether
-// to widen the moisture / empty-land refresh by the band radius. Removing
-// water grows distance-to-water for adjacent land, so the surrounding band
-// needs to settle; but on a paint-over-land stroke nobody's distance
-// changed, and widening would just overwrite authored moisture with the
-// smoothed profile.
-static bool s_brush_cleared_water = false;
-
-int editor_tool_type(void) {
-    auto& data = g_editor_tool_data;
-    return data.type;
+editor_tool_t& editor_tool() {
+    static editor_tool_t instance;
+    return instance;
 }
 
-int editor_tool_is_active(void) {
-    auto& data = g_editor_tool_data;
-    return data.active;
-}
-
-void editor_tool_deactivate(void) {
-    auto& data = g_editor_tool_data;
-    if (editor_tool_is_updatable() && data.build_in_progress) {
+void editor_tool_t::deactivate() {
+    if (is_updatable() && _build_in_progress) {
         game_undo_restore_map(1);
-        data.build_in_progress = 0;
+        _build_in_progress = false;
     } else {
-        data.active = 0;
+        _active = false;
     }
 }
 
-void editor_tool_set_type(int type) {
-    editor_tool_set_with_id(type, 0);
+void editor_tool_t::set_with_id(int tool, int id) {
+    _active = true;
+    _type = tool;
+    _id = id;
 }
 
-void editor_tool_set_with_id(int type, int id) {
-    auto& data = g_editor_tool_data;
-    data.active = 1;
-    data.type = type;
-    data.id = id;
-}
-
-int editor_tool_brush_size(void) {
-    auto& data = g_editor_tool_data;
-    return data.brush_size;
-}
-
-void editor_tool_set_brush_size(int size) {
-    auto& data = g_editor_tool_data;
-    data.brush_size = size;
-}
-
-void editor_tool_foreach_brush_tile(void (*callback)(const void* user_data, int dx, int dy), const void* user_data) {
-    auto& data = g_editor_tool_data;
-    if (data.type == TOOL_RAISE_LAND || data.type == TOOL_LOWER_LAND) {
-        for (int dy = -1; dy <= 1; dy++) {
-            for (int dx = -1; dx <= 1; dx++) {
-                callback(user_data, dx, dy);
-            }
-        }
-    } else {
-        for (int dy = -data.brush_size + 1; dy < data.brush_size; dy++) {
-            for (int dx = -data.brush_size + 1; dx < data.brush_size; dx++) {
-                int steps = (dx < 0 ? -dx : dx) + (dy < 0 ? -dy : dy);
-                if (steps < data.brush_size)
-                    callback(user_data, dx, dy);
-            }
-        }
-    }
-}
-
-int editor_tool_is_updatable(void) {
-    auto& data = g_editor_tool_data;
-    return data.type == TOOL_ROAD;
-}
-
-int editor_tool_is_in_use(void) {
-    auto& data = g_editor_tool_data;
-    return data.build_in_progress;
-}
-
-void editor_tool_start_use(tile2i tile) {
-    auto& data = g_editor_tool_data;
-    if (!data.active)
+void editor_tool_t::start_use(tile2i tile) {
+    if (!_active)
         return;
-    data.build_in_progress = 1;
-    data.start_elevation = map_elevation_at(tile.grid_offset());
-    data.start_tile = tile;
-    if (data.type == TOOL_ROAD) {
+    _build_in_progress = true;
+    _start_elevation = map_elevation_at(tile.grid_offset());
+    _start_tile = tile;
+    if (_type == TOOL_ROAD) {
         game_undo_start_build(BUILDING_ROAD);
         map_routing_update_land();
     }
 }
 
-int editor_tool_is_brush(void) {
-    auto& data = g_editor_tool_data;
-    switch (data.type) {
+bool editor_tool_t::is_brush() const {
+    switch (_type) {
     case TOOL_GRASS:
     case TOOL_TREES:
     case TOOL_WATER:
@@ -168,10 +93,9 @@ int editor_tool_is_brush(void) {
     }
 }
 
-static int raise_land_tile(int x, int y, int grid_offset, int terrain) {
-    auto& data = g_editor_tool_data;
+int editor_tool_t::raise_land_tile(int grid_offset, int terrain) const {
     int elevation = map_elevation_at(grid_offset);
-    if (elevation < 5 && elevation == data.start_elevation) {
+    if (elevation < 5 && elevation == _start_elevation) {
         if (!(terrain & (TERRAIN_ACCESS_RAMP | TERRAIN_ELEVATION))) {
             map_property_set_multi_tile_size(grid_offset, 1);
             map_elevation_set(grid_offset, elevation + 1);
@@ -181,8 +105,7 @@ static int raise_land_tile(int x, int y, int grid_offset, int terrain) {
     return terrain;
 }
 
-static int lower_land_tile(int x, int y, int grid_offset, int terrain) {
-    auto& data = g_editor_tool_data;
+int editor_tool_t::lower_land_tile(int grid_offset, int terrain) const {
     if (terrain & TERRAIN_ACCESS_RAMP) {
         terrain |= TERRAIN_ELEVATION;
         terrain &= ~(TERRAIN_ACCESS_RAMP);
@@ -192,7 +115,7 @@ static int lower_land_tile(int x, int y, int grid_offset, int terrain) {
     int elevation = map_elevation_at(grid_offset);
     if (elevation <= 0)
         terrain &= ~(TERRAIN_ELEVATION);
-    else if (elevation == data.start_elevation) {
+    else if (elevation == _start_elevation) {
         terrain &= ~(TERRAIN_ELEVATION | TERRAIN_ACCESS_RAMP);
         map_elevation_set(grid_offset, elevation - 1);
     }
@@ -241,9 +164,7 @@ static void demolish_building_at(int grid_offset) {
     map_building_tiles_remove(b->id, b->tile);
 }
 
-static void add_terrain(const void* tile_data, int dx, int dy) {
-    auto& data = g_editor_tool_data;
-    tile2i tile = *(tile2i*)tile_data;
+void editor_tool_t::add_terrain(tile2i tile, int dx, int dy) {
     int x = tile.x() + dx;
     int y = tile.y() + dy;
     if (!map_grid_is_inside(tile2i(x, y), 1))
@@ -254,10 +175,10 @@ static void add_terrain(const void* tile_data, int dx, int dy) {
         demolish_building_at(grid_offset);
         terrain = map_terrain_get(grid_offset);
     }
-    switch (data.type) {
+    switch (_type) {
     case TOOL_GRASS: {
         // depth on neighbouring water tiles is handled by the per-region
-        // map_water_recompute_depth_region() pass in editor_tool_update_use
+        // map_water_recompute_depth_region() pass in editor_tool_t::update_use
         //
         // Match the moisture probe's definition of "open water": deepwater
         // always counts; plain water counts only when NOT marked floodplain.
@@ -269,7 +190,7 @@ static void add_terrain(const void* tile_data, int dx, int dy) {
         const bool was_deepwater = !!(terrain & TERRAIN_DEEPWATER);
         const bool was_open_water = (terrain & TERRAIN_WATER) && !(terrain & TERRAIN_FLOODPLAIN);
         if (was_deepwater || was_open_water) {
-            s_brush_cleared_water = true;
+            _brush_cleared_water = true;
         }
         terrain &= TERRAIN_PAINT_MASK;
         map_vegetation_deplete(grid_offset);
@@ -328,7 +249,7 @@ static void add_terrain(const void* tile_data, int dx, int dy) {
         break;
     case TOOL_DUNES:
         // Just flag the tile; map_tiles_update_all_dunes() (called from
-        // editor_tool_update_use) clears the old image and assigns the proper
+        // editor_tool_t::update_use) clears the old image and assigns the proper
         // dune sprite, clustering neighbouring dune tiles into 2x2 / 3x3
         // sprites the same way rocks are imaged.
         if (!(terrain & TERRAIN_DUNE)) {
@@ -338,10 +259,10 @@ static void add_terrain(const void* tile_data, int dx, int dy) {
         }
         break;
     case TOOL_RAISE_LAND:
-        terrain = raise_land_tile(x, y, grid_offset, terrain);
+        terrain = raise_land_tile(grid_offset, terrain);
         break;
     case TOOL_LOWER_LAND:
-        terrain = lower_land_tile(x, y, grid_offset, terrain);
+        terrain = lower_land_tile(grid_offset, terrain);
         break;
     default:
         break;
@@ -349,22 +270,21 @@ static void add_terrain(const void* tile_data, int dx, int dy) {
     map_terrain_set(grid_offset, terrain);
 }
 
-void editor_tool_update_use(tile2i tile) {
-    auto& data = g_editor_tool_data;
-    if (!data.build_in_progress)
+void editor_tool_t::update_use(tile2i tile) {
+    if (!_build_in_progress)
         return;
 
-    if (data.type == TOOL_ROAD) {
+    if (_type == TOOL_ROAD) {
         const auto &preview = building_planer_renderer::get(BUILDING_ROAD);
-        preview.construction_update(g_city_planner, data.start_tile, tile);
+        preview.construction_update(g_city_planner, _start_tile, tile);
         return;
     }
 
-    if (!editor_tool_is_brush())
+    if (!is_brush())
         return;
 
-    s_brush_cleared_water = false;
-    editor_tool_foreach_brush_tile(add_terrain, &tile);
+    _brush_cleared_water = false;
+    foreach_brush_tile([&](int dx, int dy) { add_terrain(tile, dx, dy); });
 
     // Propagate the newly painted perimeter terrain out to the off-map ring
     // so the refresh passes below see continuous terrain across the map edge
@@ -372,11 +292,11 @@ void editor_tool_update_use(tile2i tile) {
     // inward tiles to flip to grass whenever the brush touched the border.
     map_terrain_init_outside_map();
 
-    int x_min = tile.x() - data.brush_size;
-    int x_max = tile.x() + data.brush_size;
-    int y_min = tile.y() - data.brush_size;
-    int y_max = tile.y() + data.brush_size;
-    switch (data.type) {
+    int x_min = tile.x() - _brush_size;
+    int x_max = tile.x() + _brush_size;
+    int y_min = tile.y() - _brush_size;
+    int y_max = tile.y() + _brush_size;
+    switch (_type) {
     case TOOL_GRASS: {
         // rebuild caches first so the river/water cache reflects tiles that
         // were just painted over, then enforce the 2-tile shallow collar
@@ -394,8 +314,8 @@ void editor_tool_update_use(tile2i tile) {
         // anywhere the brush goes (the "grass appears at the border"
         // symptom). For paint-over-land we still re-image brush ± 1 to
         // cover set_empty_land_pass2's 1-tile neighbour check.
-        const int m_moisture = s_brush_cleared_water ? map_moisture_band_radius() : 0;
-        const int m_image    = s_brush_cleared_water ? map_moisture_band_radius() : 1;
+        const int m_moisture = _brush_cleared_water ? map_moisture_band_radius() : 0;
+        const int m_image    = _brush_cleared_water ? map_moisture_band_radius() : 1;
         tile2i mmin(x_min - m_moisture, y_min - m_moisture);
         tile2i mmax(x_max + m_moisture, y_max + m_moisture);
         map_moisture_update_region(mmin, mmax);
@@ -409,7 +329,7 @@ void editor_tool_update_use(tile2i tile) {
         // touched the diamond boundary.
         map_normalize_outside_diamond_region(imin, imax);
         map_image_context_reset_water();
-        if (s_brush_cleared_water) {
+        if (_brush_cleared_water) {
             map_tiles_river_refresh_entire();
         } else {
             map_tiles_river_refresh_region(x_min, y_min, x_max, y_max);
@@ -509,10 +429,9 @@ void editor_tool_update_use(tile2i tile) {
     widget_minimap_invalidate();
 }
 
-static void place_earthquake_flag(tile2i tile) {
-    auto& data = g_editor_tool_data;
+void editor_tool_t::place_earthquake_flag(tile2i tile) const {
     xstring warning;
-    if (editor_tool_can_place_flag(data.type, tile, warning)) {
+    if (editor_tool_can_place_flag(_type, tile, warning)) {
         if (scenario_editor_earthquake_severity())
             scenario_editor_set_earthquake_point(tile.x(), tile.y());
         else {
@@ -523,31 +442,28 @@ static void place_earthquake_flag(tile2i tile) {
     }
 }
 
-static void place_flag(tile2i tile, void (*update)(int x, int y)) {
-    auto& data = g_editor_tool_data;
+void editor_tool_t::place_flag(tile2i tile, void (*update)(int x, int y)) const {
     xstring warning;
-    if (editor_tool_can_place_flag(data.type, tile, warning))
+    if (editor_tool_can_place_flag(_type, tile, warning))
         update(tile.x(), tile.y());
     else {
         events::emit(event_city_warning{ "#place_flag" });
     }
 }
 
-static void place_flag_with_id(tile2i tile, void (*update)(int id, int x, int y)) {
-    auto& data = g_editor_tool_data;
+void editor_tool_t::place_flag_with_id(tile2i tile, void (*update)(int id, int x, int y)) const {
     xstring warning;
-    if (editor_tool_can_place_flag(data.type, tile, warning))
-        update(data.id, tile.x(), tile.y());
+    if (editor_tool_can_place_flag(_type, tile, warning))
+        update(_id, tile.x(), tile.y());
     else
         events::emit(event_city_warning{ "#place_flag_with_id" });
 }
 
-static void place_building(tile2i tile) {
-    auto& data = g_editor_tool_data;
+void editor_tool_t::place_building(tile2i tile) const {
     int image_id;
     int size;
     e_building_type type;
-    switch (data.type) {
+    switch (_type) {
     case TOOL_NATIVE_HUT:
         type = BUILDING_UNUSED_NATIVE_HUT_88;
         image_id = image_id_from_group(GROUP_EDITOR_BUILDING_NATIVE) + (random_byte() & 1);
@@ -616,12 +532,11 @@ static void place_road(tile2i start_tile, tile2i end_tile) {
     }
 }
 
-void editor_tool_end_use(tile2i tile) {
-    auto& data = g_editor_tool_data;
-    if (!data.build_in_progress)
+void editor_tool_t::end_use(tile2i tile) {
+    if (!_build_in_progress)
         return;
-    data.build_in_progress = 0;
-    switch (data.type) {
+    _build_in_progress = false;
+    switch (_type) {
     case TOOL_EARTHQUAKE_POINT:
         place_earthquake_flag(tile);
         break;
@@ -659,7 +574,7 @@ void editor_tool_end_use(tile2i tile) {
         place_access_ramp(tile);
         break;
     case TOOL_ROAD:
-        place_road(data.start_tile, tile);
+        place_road(_start_tile, tile);
         break;
     case TOOL_GRASS:
     case TOOL_FLOODPLAIN:

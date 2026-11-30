@@ -31,25 +31,71 @@ enum {
     TOOL_ORE = 27
 };
 
-int editor_tool_type(void);
-int editor_tool_is_active(void);
-void editor_tool_deactivate(void);
-void editor_tool_set_type(int tool);
-void editor_tool_set_with_id(int tool, int id);
+class editor_tool_t {
+public:
+    int type() const { return _type; }
+    bool is_active() const { return _active; }
+    void deactivate();
+    void set_type(int tool) { set_with_id(tool, 0); }
+    void set_with_id(int tool, int id);
 
-int editor_tool_is_brush(void);
-int editor_tool_brush_size(void);
-void editor_tool_set_brush_size(int size);
-void editor_tool_foreach_brush_tile(void (*callback)(const void* user_data, int dx, int dy), const void* user_data);
+    bool is_brush() const;
+    int brush_size() const { return _brush_size; }
+    void set_brush_size(int size) { _brush_size = size; }
 
-int editor_tool_is_updatable(void);
+    template <typename F>
+    void foreach_brush_tile(F callback) const {
+        if (_type == TOOL_RAISE_LAND || _type == TOOL_LOWER_LAND) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    callback(dx, dy);
+                }
+            }
+            return;
+        }
 
-int editor_tool_is_in_use(void);
+        for (int dy = -_brush_size + 1; dy < _brush_size; dy++) {
+            for (int dx = -_brush_size + 1; dx < _brush_size; dx++) {
+                int steps = (dx < 0 ? -dx : dx) + (dy < 0 ? -dy : dy);
+                if (steps < _brush_size) {
+                    callback(dx, dy);
+                }
+            }
+        }
+    }
 
-void editor_tool_start_use(tile2i tile);
+    bool is_updatable() const { return _type == TOOL_ROAD; }
+    bool is_in_use() const { return _build_in_progress; }
 
-void editor_tool_update_use(tile2i tile);
+    void start_use(tile2i tile);
+    void update_use(tile2i tile);
+    void end_use(tile2i tile);
 
-void editor_tool_end_use(tile2i tile);
+private:
+    int raise_land_tile(int grid_offset, int terrain) const;
+    int lower_land_tile(int grid_offset, int terrain) const;
+    void add_terrain(tile2i tile, int dx, int dy);
+    void place_earthquake_flag(tile2i tile) const;
+    void place_flag(tile2i tile, void (*update)(int x, int y)) const;
+    void place_flag_with_id(tile2i tile, void (*update)(int id, int x, int y)) const;
+    void place_building(tile2i tile) const;
 
+    bool _active = false;
+    int _type = TOOL_GRASS;
+    int _id = 0;
+    int _brush_size = 3;
+    bool _build_in_progress = false;
+    int _start_elevation = 0;
+    tile2i _start_tile = {0, 0};
+    // Set per stroke by add_terrain when a TOOL_GRASS brush clears a TERRAIN_WATER
+    // or TERRAIN_DEEPWATER bit. update_use reads it to decide whether
+    // to widen the moisture / empty-land refresh by the band radius. Removing
+    // water grows distance-to-water for adjacent land, so the surrounding band
+    // needs to settle; but on a paint-over-land stroke nobody's distance
+    // changed, and widening would just overwrite authored moisture with the
+    // smoothed profile.
+    bool _brush_cleared_water = false;
+};
+
+editor_tool_t& editor_tool();
 #endif // EDITOR_TOOL_H

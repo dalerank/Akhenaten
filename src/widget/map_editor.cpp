@@ -122,7 +122,7 @@ static int input_coords_in_map(int x, int y) {
 
 static void handle_touch_scroll(const touch_t * t) {
     auto &data = g_map_editor_data;
-    if (editor_tool_is_active()) {
+    if (editor_tool().is_active()) {
         if (t->has_started) {
             vec2i view_pos, view_size;
             view_pos = g_camera.offset;
@@ -165,7 +165,7 @@ static void handle_last_touch(void) {
     if (!last->in_use)
         return;
     if (last->was_click()) {
-        editor_tool_deactivate();
+        editor_tool().deactivate();
         return;
     }
     if (last->not_click())
@@ -173,7 +173,7 @@ static void handle_last_touch(void) {
 }
 
 static bool handle_cancel_construction_button(const touch_t * t) {
-    if (!editor_tool_is_active())
+    if (!editor_tool().is_active())
         return false;
 
     vec2i view_pos, view_size;
@@ -187,7 +187,7 @@ static bool handle_cancel_construction_button(const touch_t * t) {
         || t->current_point.y >= 40 + box_size) {
         return false;
     }
-    editor_tool_deactivate();
+    editor_tool().deactivate();
     return true;
 }
 
@@ -205,10 +205,10 @@ static void handle_first_touch(tile2i tile) {
     if (!input_coords_in_map(first->current_point.x, first->current_point.y))
         return;
 
-    if (editor_tool_is_updatable()) {
-        if (!editor_tool_is_in_use()) {
+    if (editor_tool().is_updatable()) {
+        if (!editor_tool().is_in_use()) {
             if (first->has_started) {
-                editor_tool_start_use(tile);
+                editor_tool().start_use(tile);
                 data.new_start_grid_offset = 0;
             }
         } else {
@@ -219,16 +219,16 @@ static void handle_first_touch(tile2i tile) {
             if (first->not_click() && data.new_start_grid_offset) {
                 data.new_start_grid_offset = 0;
                 data.selected_grid_offset = 0;
-                editor_tool_deactivate();
-                editor_tool_start_use(tile);
+                editor_tool().deactivate();
+                editor_tool().start_use(tile);
             }
-            editor_tool_update_use(tile);
+            editor_tool().update_use(tile);
             if (data.selected_grid_offset != tile.grid_offset())
                 data.selected_grid_offset = 0;
 
             if (first->has_ended) {
                 if (data.selected_grid_offset == tile.grid_offset()) {
-                    editor_tool_end_use(tile);
+                    editor_tool().end_use(tile);
                     widget_map_editor_clear_current_tile();
                     data.new_start_grid_offset = 0;
                 } else {
@@ -239,22 +239,22 @@ static void handle_first_touch(tile2i tile) {
         return;
     }
 
-    if (editor_tool_is_brush()) {
+    if (editor_tool().is_brush()) {
         if (first->has_started)
-            editor_tool_start_use(tile);
+            editor_tool().start_use(tile);
 
-        editor_tool_update_use(tile);
+        editor_tool().update_use(tile);
         if (first->has_ended)
-            editor_tool_end_use(tile);
+            editor_tool().end_use(tile);
 
         return;
     }
 
     if (
       first->was_click() && first->has_ended && data.capture_input && data.selected_grid_offset == tile.grid_offset()) {
-        editor_tool_start_use(tile);
-        editor_tool_update_use(tile);
-        editor_tool_end_use(tile);
+        editor_tool().start_use(tile);
+        editor_tool().update_use(tile);
+        editor_tool().end_use(tile);
         widget_map_editor_clear_current_tile();
     } else if (first->has_ended)
         data.selected_grid_offset = tile.grid_offset();
@@ -268,7 +268,7 @@ static void handle_touch(void) {
         return;
     }
 
-    if (!editor_tool_is_in_use() || input_coords_in_map(first->current_point.x, first->current_point.y))
+    if (!editor_tool().is_in_use() || input_coords_in_map(first->current_point.x, first->current_point.y))
         update_city_view_coords(first->current_point.x, first->current_point.y, &data.current_tile);
 
     if (first->has_started && input_coords_in_map(first->current_point.x, first->current_point.y)) {
@@ -291,24 +291,24 @@ void widget_map_editor_handle_input(const mouse* m, const hotkeys* h) {
         g_zoom.handle_mouse(m);
         handle_touch();
     } else {
-        if (m->right.went_down && input_coords_in_map(m->x, m->y) && !editor_tool_is_active())
+        if (m->right.went_down && input_coords_in_map(m->x, m->y) && !editor_tool().is_active())
             g_scroll.drag_start(scroll_t::drag_source::mouse);
 
         if (m->right.went_up) {
-            if (!editor_tool_is_active()) {
+            if (!editor_tool().is_active()) {
                 int has_scrolled = g_scroll.drag_end();
                 if (!has_scrolled)
-                    editor_tool_deactivate();
+                    editor_tool().deactivate();
 
             } else {
-                editor_tool_deactivate();
+                editor_tool().deactivate();
             }
         }
     }
 
     if (h->escape_pressed) {
-        if (editor_tool_is_active())
-            editor_tool_deactivate();
+        if (editor_tool().is_active())
+            editor_tool().deactivate();
         else {
             events::emit(event_exit_to_menu_requested{ 0 });
         }
@@ -321,15 +321,15 @@ void widget_map_editor_handle_input(const mouse* m, const hotkeys* h) {
         return;
 
     if (m->left.went_down) {
-        if (!editor_tool_is_in_use())
-            editor_tool_start_use(data.current_tile);
+        if (!editor_tool().is_in_use())
+            editor_tool().start_use(data.current_tile);
 
-        editor_tool_update_use(data.current_tile);
-    } else if (m->left.is_down || editor_tool_is_in_use())
-        editor_tool_update_use(data.current_tile);
+        editor_tool().update_use(data.current_tile);
+    } else if (m->left.is_down || editor_tool().is_in_use())
+        editor_tool().update_use(data.current_tile);
 
     if (m->left.went_up) {
-        editor_tool_end_use(data.current_tile);
+        editor_tool().end_use(data.current_tile);
         sound_manager().play_effect(SOUND_EFFECT_BUILD);
     }
 }

@@ -58,7 +58,7 @@ ANK_FUNCTION(__game_increase_difficulty)
 bool __game_is_fullscreen_only() { return g_render.is_fullscreen_only(); }
 ANK_FUNCTION(__game_is_fullscreen_only)
 
-void __editor_tool_deactivate() { editor_tool_deactivate(); }
+void __editor_tool_deactivate() { editor_tool().deactivate(); }
 ANK_FUNCTION(__editor_tool_deactivate)
 
 int __game_debug_render_mode() { return debug_render_mode(); }

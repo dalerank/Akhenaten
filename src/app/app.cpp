@@ -193,7 +193,7 @@ void application_t::subscribe_events() {
 
     events::subscribe_permanent([](event_clear_land_confirm ev) { popup_dialog::show_yesno(ev.loc_id, ev.on_yes); });
 
-    events::subscribe_permanent([](event_build_tool_selected ev) { editor_tool_deactivate(); });
+    events::subscribe_permanent([](event_build_tool_selected ev) { editor_tool().deactivate(); });
 
     events::subscribe_permanent([](event_display_options_apply_resolution ev) { app_window_resize({ev.w, ev.h}); });
 }

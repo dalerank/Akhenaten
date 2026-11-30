@@ -29,7 +29,7 @@ static void draw_background(int) {
 }
 
 static void draw_cancel_construction() {
-    if (!mouse::get().is_touch || !editor_tool_is_active()) {
+    if (!mouse::get().is_touch || !editor_tool().is_active()) {
         return;
     }
     vec2i view_size = g_camera.size_pixels;

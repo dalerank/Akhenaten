@@ -589,7 +589,7 @@ static bool __test_editor_show_window(pcstr name, int param) {
 ANK_FUNCTION_2(__test_editor_show_window);
 
 static void __test_editor_set_tool(int tool) {
-    editor_tool_set_type(tool);
+    editor_tool().set_type(tool);
 }
 ANK_FUNCTION_1(__test_editor_set_tool);
 

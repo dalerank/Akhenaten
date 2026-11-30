@@ -1911,18 +1911,18 @@ void screen_city_t::handle_mouse(const mouse* m) {
         g_zoom.set_scale(old_zoom_target);
     }
 
-    if (game.debug_terrain_paint && editor_tool_is_active() && current_tile.valid()) {
+    if (game.debug_terrain_paint && editor_tool().is_active() && current_tile.valid()) {
         if (m->left.went_down) {
-            editor_tool_start_use(current_tile);
-            editor_tool_update_use(current_tile);
-        } else if (m->left.is_down || editor_tool_is_in_use()) {
-            editor_tool_update_use(current_tile);
+            editor_tool().start_use(current_tile);
+            editor_tool().update_use(current_tile);
+        } else if (m->left.is_down || editor_tool().is_in_use()) {
+            editor_tool().update_use(current_tile);
         }
         if (m->left.went_up) {
-            editor_tool_end_use(current_tile);
+            editor_tool().end_use(current_tile);
         }
         if (m->right.went_up) {
-            editor_tool_deactivate();
+            editor_tool().deactivate();
         }
         return;
     }

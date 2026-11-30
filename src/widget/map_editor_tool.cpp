@@ -73,7 +73,7 @@ static void draw_building(tile2i tile, int screen_x, int screen_y, e_building_ty
 
     if (blocked) {
         draw_partially_blocked_editor(screen_x, screen_y, num_tiles, blocked_tiles);
-    } else if (editor_tool_is_in_use()) {
+    } else if (editor_tool().is_in_use()) {
         int image_id = image_id_from_group(GROUP_TERRAIN_OVERLAY_FLAT);
         for (int i = 0; i < num_tiles; i++) {
             int x_offset = screen_x + X_VIEW_OFFSETS[i];
@@ -112,15 +112,11 @@ static void draw_road(painter &ctx, tile2i tile, int x, int y) {
     }
 }
 
-static void draw_brush_tile(const void* data, int dx, int dy) {
-    screen_tile* view = (screen_tile*)data;
-    vec2i view_t = map_tile_to_view({ dx, dy });
-    draw_flat_tile_editor(vec2i{view->x + view_t.x, view->y + view_t.y}, COLOR_MASK_GREEN);
-}
-
 static void draw_brush(painter &ctx, tile2i tile, int x, int y) {
-    screen_tile vt = {x, y};
-    editor_tool_foreach_brush_tile(draw_brush_tile, &vt);
+    editor_tool().foreach_brush_tile([x, y](int dx, int dy) {
+        vec2i view_t = map_tile_to_view({dx, dy});
+        draw_flat_tile_editor(vec2i{x + view_t.x, y + view_t.y}, COLOR_MASK_GREEN);
+    });
 }
 
 static void draw_access_ramp(tile2i tile, int x, int y) {
@@ -139,10 +135,10 @@ static void draw_map_flag(int x, int y, int is_ok) {
 }
 
 void map_editor_tool_draw(painter &ctx, tile2i tile) {
-    if (!tile.grid_offset() || g_scroll.in_progress() || !editor_tool_is_active())
+    if (!tile.grid_offset() || g_scroll.in_progress() || !editor_tool().is_active())
         return;
 
-    int type = editor_tool_type();
+    int type = editor_tool().type();
     screen_tile screen = ctx.view->selected_tile;
     int x = screen.x;
     int y = screen.y;

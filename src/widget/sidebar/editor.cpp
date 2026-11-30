@@ -64,8 +64,8 @@ static void draw_status(void) {
     ui::panel({x_offset + 1, 175}, {10, 7}, UiFlags_PanelInner);
     int text_offset = x_offset + 6;
 
-    int selected_tool = editor_tool_type();
-    int brush_size = editor_tool_brush_size() - 1;
+    int selected_tool = editor_tool().type();
+    int brush_size = editor_tool().brush_size() - 1;
     ui::label(49, selected_tool, {text_offset, 178}, FONT_NORMAL_WHITE_ON_DARK);
     switch (selected_tool) {
     case TOOL_GRASS:
@@ -176,7 +176,7 @@ static void button_attributes(int show, int param2) {
 
 static void button_build_tool(int tool, int param2) {
     widget_map_editor_clear_current_tile();
-    editor_tool_set_type(tool);
+    editor_tool().set_type(tool);
     if (g_window_manager.window_is("window_editor_build_menu"))
         window_editor_map_show();
 
