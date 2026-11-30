@@ -78,15 +78,7 @@ const resource_list &city_resources_t::available_market_goods() {
     return g_available_data.market_goods;
 }
 
-int city_resource_food_supply_months() {
-    return city_resource().food_supply_months;
-}
-
-int city_resource_operating_granaries() {
-    return city_resource().granaries.operating;
-}
-
-void city_granaries_remove_resource(event_granaries_remove_resource &ev) {
+void city_resources_t::granaries_remove_resource(event_granaries_remove_resource& ev) {
     if (ev.amount <= 0) {
         return;
     }
@@ -108,7 +100,7 @@ void city_granaries_remove_resource(event_granaries_remove_resource &ev) {
     });
 }
 
-void city_storageyards_add_resource(event_storageyards_add_resource ev) {
+void city_resources_t::storageyards_add_resource(event_storageyards_add_resource ev) {
     if (ev.amount <= 0) {
         return;
     }
@@ -121,7 +113,7 @@ void city_storageyards_add_resource(event_storageyards_add_resource ev) {
     });
 }
 
-void city_storageyards_remove_resource(event_storageyards_remove_resource &ev) {
+void city_resources_t::storageyards_remove_resource(event_storageyards_remove_resource& ev) {
     if (ev.amount <= 0) {
         return;
     }
@@ -146,13 +138,13 @@ void city_storageyards_remove_resource(event_storageyards_remove_resource &ev) {
     });
 }
 
-void city_remove_resource(event_city_remove_resource ev) {
+void city_resources_t::remove_resource(event_city_remove_resource ev) {
     event_storageyards_remove_resource wh_ev{ev.resource, ev.amount, ev.staffed_only};
-    city_storageyards_remove_resource(wh_ev);
+    storageyards_remove_resource(wh_ev);
 
     if (!ev.staffed_only) {
         event_granaries_remove_resource gr_ev{wh_ev.resource, wh_ev.amount};
-        city_granaries_remove_resource(gr_ev);
+        granaries_remove_resource(gr_ev);
     }
 }
 
@@ -188,8 +180,8 @@ int city_resources_t::is_stockpiled(e_resource resource) {
     return stockpiled[resource];
 }
 
-int city_resource_ready_for_using(e_resource resource) {
-    if (city_resource().is_stockpiled(resource)) {
+int city_resources_t::ready_for_using(e_resource resource) {
+    if (is_stockpiled(resource)) {
         return 0;
     }
 
@@ -218,10 +210,6 @@ bool city_resources_t::is_mothballed(e_resource resource) {
 
 void city_resources_t::toggle_mothballed(e_resource resource) {
     mothballed[resource] = mothballed[resource] ? 0 : 1;
-}
-
-void city_resource_remove_from_granary(int food, int amount) {
-    city_resource().granary_food_stored[food] -= amount;
 }
 
 city_resources_t& city_resource() {
@@ -276,10 +264,10 @@ void city_resources_t::subscribe_events() {
         res.res_this_month.produced[ev.resource] += ev.amount;
     });
 
-    events::subscribe(&city_granaries_remove_resource);
-    events::subscribe(&city_storageyards_add_resource);
-    events::subscribe(&city_storageyards_remove_resource);
-    events::subscribe(&city_remove_resource);
+    events::subscribe(&city_resources_t::granaries_remove_resource);
+    events::subscribe(&city_resources_t::storageyards_add_resource);
+    events::subscribe(&city_resources_t::storageyards_remove_resource);
+    events::subscribe(&city_resources_t::remove_resource);
 
     events::subscribe([](event_toggle_industry_mothballed ev) {
         auto& res = city_resource();
@@ -287,11 +275,11 @@ void city_resources_t::subscribe_events() {
     });
 }
 
-void city_resource_calculate_storageyard_stocks() {
+void city_resources_t::calculate_storageyard_stocks() {
     OZZY_PROFILER_FUNCTION();
     for (int i = 0; i < RESOURCES_MAX; i++) {
-        city_resource().space_in_storages[i] = 0;
-        city_resource().stored_in_storages[i] = 0;
+        space_in_storages[i] = 0;
+        stored_in_storages[i] = 0;
     }
 
     for (int i = 1; i < MAX_BUILDINGS; i++) {
@@ -318,17 +306,17 @@ void city_resource_calculate_storageyard_stocks() {
         room->base.has_road_access = warehouse->has_road_access();
         if (room->resource()) {
             const auto r = room->base.stored_first();
-            city_resource().stored_in_storages[r.type] += r.value;
-            city_resource().space_in_storages[r.type] += 400 - r.value;
+            stored_in_storages[r.type] += r.value;
+            space_in_storages[r.type] += 400 - r.value;
         } else {
-            city_resource().space_in_storages[RESOURCE_NONE] += 4;
+            space_in_storages[RESOURCE_NONE] += 4;
         }
     }
 
     events::emit(event_storageyard_stocks_calculated{});
 }
 
-void city_resource_determine_available() {
+void city_resources_t::determine_available() {
     g_available_data.resources.clear();
     g_available_data.foods.clear();
     g_available_data.market_goods.clear();
@@ -584,7 +572,7 @@ int city_resources_t::food_types_eaten_max() {
     return max_foods;
 }
 
-void city_resource_add_items(e_resource res, int amount) {
+void city_resources_t::add_items(e_resource res, int amount) {
     building_storage_yard* chosen_yard = nullptr;
     int lowest_stock_found = 10000;
     buildings_valid_do<building_storage_yard>([&] (auto warehouse) {
@@ -604,7 +592,7 @@ void city_resource_add_items(e_resource res, int amount) {
     chosen_yard->add_resource(res, amount, /*force*/true); // because I'm lazy.
 }
 
-void city_resource_was_added_warning(e_resource res) {
+void city_resources_t::was_added_warning(e_resource res) {
     xstring text;
     text.printf("Added %s", resource_name(res));
     events::emit(event_city_warning{ text });
@@ -626,7 +614,7 @@ public:
                           if (tick != 16) {
                               return;
                           }
-                          city_resource_calculate_storageyard_stocks();
+                          city_resource().calculate_storageyard_stocks();
                       }});
         schedule.add({sim_step_food_stocks, SIM_PHASE_TICK, [](int tick) {
                           if (tick != 17) {

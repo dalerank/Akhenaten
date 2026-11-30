@@ -59,8 +59,8 @@ declare_console_var_int(debugbuildingid, 0);
 template<e_resource R>
 void game_cheat_add_resource(console_args &args, console_output &) {
     int amount = args.next_int(100);
-    city_resource_add_items(R, amount);
-    city_resource_was_added_warning(R);
+    city_resource().add_items(R, amount);
+    city_resource().was_added_warning(R);
 }
 
 declare_console_command(add_beer, game_cheat_add_resource<RESOURCE_BEER>);

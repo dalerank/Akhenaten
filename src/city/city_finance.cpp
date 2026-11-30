@@ -204,7 +204,7 @@ void city_finance_t::pay_monthly_wages() {
         const int want_units = grain_budget / price;
         if (want_units > 0) {
             event_granaries_remove_resource ev{RESOURCE_GRAIN, want_units};
-            city_granaries_remove_resource(ev);
+            city_resource().granaries_remove_resource(ev);
             const int removed = want_units - ev.amount;
             if (removed > 0) {
                 grain_deben_paid = removed * price;

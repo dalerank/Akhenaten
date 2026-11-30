@@ -224,12 +224,12 @@ int __city_population_yearly_deaths() {
 ANK_FUNCTION(__city_population_yearly_deaths)
 
 int __city_resource_operating_granaries() {
-    return city_resource_operating_granaries();
+    return city_resource().granaries.operating;
 }
 ANK_FUNCTION(__city_resource_operating_granaries)
 
 int __city_resource_food_supply_months() {
-    return city_resource_food_supply_months();
+    return city_resource().food_supply_months;
 }
 ANK_FUNCTION(__city_resource_food_supply_months)
 

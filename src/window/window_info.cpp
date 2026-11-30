@@ -220,7 +220,7 @@ void window_info_init(tile2i tile, bool avoid_mouse) {
     context.reset(tile);
     context.fill_figures_info(tile);
 
-    city_resource_determine_available();
+    city_resource().determine_available();
 
     window_info_update(avoid_mouse);
 }

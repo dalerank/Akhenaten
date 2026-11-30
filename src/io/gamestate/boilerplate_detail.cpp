@@ -124,12 +124,12 @@ void GamestateLoadDetail::post_load() {
     g_invasion_auto_resolve.on_after_load();
 
     // building counts / storage
-    city_resource_determine_available();
+    city_resource().determine_available();
     city_resource().update_allowed_foods();
     city_building_stats().update_counters();
     city_on_post_load();
     city_resource().calculate_stocks();
-    city_resource_calculate_storageyard_stocks();
+    city_resource().calculate_storageyard_stocks();
     building_storage_reset_building_ids();
     city_avg_coverage().update();
     g_empire_traders.purge_dead();

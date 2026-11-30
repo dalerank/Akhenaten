@@ -187,7 +187,7 @@ int building_food_mill::remove_resource(e_resource resource, int amount) {
     d.resource_stored[resource] = (short)(d.resource_stored[resource] - removed);
     d.resource_stored[RESOURCE_NONE] = (short)(d.resource_stored[RESOURCE_NONE] + removed);
     if (removed > 0) {
-        city_resource_remove_from_granary(resource, removed);
+        city_resource().remove_from_granary(resource, removed);
     }
     return amount - removed;
 }

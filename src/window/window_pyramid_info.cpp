@@ -98,10 +98,10 @@ void info_window_pyramid::init(object_info &c) {
             bool stone_stockpiled = city_resource().is_stockpiled(RESOURCE_STONE);
             bool lime_stockpiled = city_resource().is_stockpiled(RESOURCE_LIMESTONE);
             bool bricks_stockpiled = city_resource().is_stockpiled(RESOURCE_BRICKS);
-            int stone_ready = city_resource_ready_for_using(RESOURCE_STONE);
-            int lime_ready = city_resource_ready_for_using(RESOURCE_LIMESTONE);
-            int timber_ready = city_resource_ready_for_using(RESOURCE_TIMBER);
-            int bricks_ready = city_resource_ready_for_using(RESOURCE_BRICKS);
+            int stone_ready = city_resource().ready_for_using(RESOURCE_STONE);
+            int lime_ready = city_resource().ready_for_using(RESOURCE_LIMESTONE);
+            int timber_ready = city_resource().ready_for_using(RESOURCE_TIMBER);
+            int bricks_ready = city_resource().ready_for_using(RESOURCE_BRICKS);
 
             // True/mudbrick spawn stonemasons (need_stonemason). Stepped/bent do not.
             // Mudbrick also needs bricklayers for the brick core (mastaba-style nags).

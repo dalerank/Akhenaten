@@ -98,22 +98,23 @@ struct city_resources_t {
     void set_allowed_food(int i, e_resource r) { food_types_allowed[i] = r; }
     void update_allowed_foods();
 
+    int ready_for_using(e_resource resource);
+    void remove_from_granary(int food, int amount) { granary_food_stored[food] -= amount; }
+    void calculate_storageyard_stocks();
+    void determine_available();
+    void add_items(e_resource res, int amount);
+    void was_added_warning(e_resource res);
+
+    static void granaries_remove_resource(event_granaries_remove_resource& ev);
+    static void storageyards_remove_resource(event_storageyards_remove_resource& ev);
+
     static void subscribe_events();
     void advance_month();
     void reset();
+
+private:
+    static void storageyards_add_resource(event_storageyards_add_resource ev);
+    static void remove_resource(event_city_remove_resource ev);
 };
 
 city_resources_t& city_resource();
-
-
-int city_resource_food_supply_months();
-int city_resource_operating_granaries();
-
-int city_resource_ready_for_using(e_resource resource);
-void city_resource_remove_from_granary(int food, int amount);
-void city_resource_calculate_storageyard_stocks();
-void city_resource_determine_available();
-void city_resource_add_items(e_resource res, int amount);
-void city_resource_was_added_warning(e_resource res);
-void city_granaries_remove_resource(event_granaries_remove_resource &ev);
-void city_storageyards_remove_resource(event_storageyards_remove_resource &ev);

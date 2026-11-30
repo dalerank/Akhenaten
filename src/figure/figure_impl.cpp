@@ -238,7 +238,7 @@ figure_sound_t figure_impl::get_sound_reaction(xstring key) const {
 sound_key figure_impl::default_phrase_key() const {
     e_god_mood god_mood = city_gods().least_mood();
 
-    if (city_resource_food_supply_months() <= 0) {
+    if (city_resource().food_supply_months <= 0) {
         return "def_no_food_in_city";
     }
 
@@ -271,7 +271,7 @@ sound_key figure_impl::default_phrase_key() const {
         return "def_need_entertainment";
     }
 
-    if (city_resource_food_supply_months() >= 4 && unemployment_pct <= 5 && city_avg_coverage().average_health > 0
+    if (city_resource().food_supply_months >= 4 && unemployment_pct <= 5 && city_avg_coverage().average_health > 0
         && city_avg_coverage().average_education > 0) {
         if (city_population().current < 500) {
             return "def_city_not_bad";

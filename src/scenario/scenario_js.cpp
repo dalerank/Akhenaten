@@ -148,7 +148,7 @@ int __scenario_burial_provisions_dispatch(int resource, int amount) {
 
     const int take = std::min({amount, remaining, available});
     event_storageyards_remove_resource ev{res, take, /*staffed_only*/ false};
-    city_storageyards_remove_resource(ev);
+    city_resource().storageyards_remove_resource(ev);
     const int removed = take - ev.amount;
     if (removed <= 0) {
         return -1;

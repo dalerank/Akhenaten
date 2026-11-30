@@ -32,8 +32,8 @@ int __city_resource_stored(int resource) {
 ANK_FUNCTION_1(__city_resource_stored)
 
 void __cheat_add_resource(int resource, int amount) {
-    city_resource_add_items((e_resource)resource, amount);
-    city_resource_was_added_warning((e_resource)resource);
+    city_resource().add_items((e_resource)resource, amount);
+    city_resource().was_added_warning((e_resource)resource);
 }
 ANK_FUNCTION_2(__cheat_add_resource)
 
@@ -73,7 +73,7 @@ int __city_resource_id_by_name(pcstr name) {
 ANK_FUNCTION_1(__city_resource_id_by_name)
 
 bvariant_map __city_resources_available() {
-    city_resource_determine_available();
+    city_resource().determine_available();
     bvariant_map out;
     const auto& av = city_resource().available();
     for (const auto &r : av) {
@@ -84,7 +84,7 @@ bvariant_map __city_resources_available() {
 ANK_FUNCTION(__city_resources_available)
 
 bvariant_map __city_resources_available_market_goods() {
-    city_resource_determine_available();
+    city_resource().determine_available();
     bvariant_map out;
     const auto& av = city_resource().available_market_goods();
     for (const auto &r : av) {
@@ -95,7 +95,7 @@ bvariant_map __city_resources_available_market_goods() {
 ANK_FUNCTION(__city_resources_available_market_goods)
 
 bvariant_map __city_resources_available_foods() {
-    city_resource_determine_available();
+    city_resource().determine_available();
     bvariant_map out;
     const auto& av = city_resource().available_foods();
     for (const auto &r : av) {
@@ -112,7 +112,7 @@ bool __city_resource_is_stockpiled(int resource) {
 ANK_FUNCTION_1(__city_resource_is_stockpiled)
 
 int __city_resource_ready_for_using(int resource) {
-    return city_resource_ready_for_using((e_resource)resource);
+    return city_resource().ready_for_using((e_resource)resource);
 }
 ANK_FUNCTION_1(__city_resource_ready_for_using)
 

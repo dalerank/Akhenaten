@@ -154,7 +154,7 @@ int building_granary::remove_resource(e_resource resource, int amount) {
 
     events::emit(event_granary_resource_removed{ id(), resource, removed });
 
-    city_resource_remove_from_granary(resource, removed);
+    city_resource().remove_from_granary(resource, removed);
     d.resource_stored[resource] -= removed;
     d.resource_stored[RESOURCE_NONE] += removed;
 

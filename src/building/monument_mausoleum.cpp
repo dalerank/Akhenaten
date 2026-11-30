@@ -1053,7 +1053,7 @@ void building_mausoleum::on_place(int orientation, int variant) {
         need = 240;
     }
     event_storageyards_remove_resource ev{RESOURCE_SANDSTONE, need, /*staffed_only*/true};
-    city_storageyards_remove_resource(ev);
+    city_resource().storageyards_remove_resource(ev);
 }
 
 void building_mausoleum::on_place_update_tiles(int /*orientation*/, int variant) {
