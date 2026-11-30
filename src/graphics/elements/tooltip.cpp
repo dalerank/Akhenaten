@@ -13,7 +13,6 @@
 #include "grid/grid.h"
 #include "game/game_config.h"
 #include "io/gamefiles/lang.h"
-#include "scenario/criteria.h"
 #include "scenario/scenario.h"
 
 #include "graphics/view/view.h"

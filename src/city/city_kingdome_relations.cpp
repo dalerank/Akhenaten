@@ -334,31 +334,38 @@ void city_kingdome_t::advance_year() {
 
     // milestone
     int milestone_pct = 0;
-    if (scenario_criteria_milestone_year(25) == g_simulation.simtime.year) {
+    if (scenario_criteria().milestone_year(25) == g_simulation.simtime.year) {
         milestone_pct = 25;
-    } else if (scenario_criteria_milestone_year(50) == g_simulation.simtime.year) {
+    } else if (scenario_criteria().milestone_year(50) == g_simulation.simtime.year) {
         milestone_pct = 50;
-    } else if (scenario_criteria_milestone_year(75) == g_simulation.simtime.year) {
+    } else if (scenario_criteria().milestone_year(75) == g_simulation.simtime.year) {
         milestone_pct = 75;
     }
 
     auto& ratings = city_ratings();
     if (milestone_pct) {
         int bonus = 1;
-        if (winning_culture() && ratings.culture < calc_adjust_with_percentage(winning_culture(), milestone_pct)) {
+        if (g_scenario.win_criteria.culture.target()
+            && ratings.culture < calc_adjust_with_percentage(g_scenario.win_criteria.culture.target(), milestone_pct)) {
             bonus = 0;
         }
-        if (winning_prosperity() && ratings.prosperity < calc_adjust_with_percentage(winning_prosperity(), milestone_pct)) {
+        if (g_scenario.win_criteria.prosperity.target()
+            && ratings.prosperity
+                 < calc_adjust_with_percentage(g_scenario.win_criteria.prosperity.target(), milestone_pct)) {
             bonus = 0;
         }
-        if (winning_monuments() && ratings.monument < calc_adjust_with_percentage(winning_monuments(), milestone_pct)) {
+        if (g_scenario.win_criteria.monuments.target()
+            && ratings.monument
+                 < calc_adjust_with_percentage(g_scenario.win_criteria.monuments.target(), milestone_pct)) {
             bonus = 0;
         }
-        if (winning_kingdom() && r < calc_adjust_with_percentage(winning_kingdom(), milestone_pct)) {
+        if (g_scenario.win_criteria.kingdom.target()
+            && r < calc_adjust_with_percentage(g_scenario.win_criteria.kingdom.target(), milestone_pct)) {
             bonus = 0;
         }
-        if (winning_population()
-            && city_population().current < calc_adjust_with_percentage(winning_population(), milestone_pct)) {
+        if (g_scenario.win_criteria.population.target()
+            && city_population().current
+                 < calc_adjust_with_percentage(g_scenario.win_criteria.population.target(), milestone_pct)) {
             bonus = 0;
         }
 

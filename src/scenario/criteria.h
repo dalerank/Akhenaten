@@ -1,25 +1,17 @@
 #pragma once
 
-#include "core/buffer.h"
+struct max_year_chunk;
 
-struct scenario_criteria_state_t {
-    int max_game_year;
+class scenario_criteria_t {
+public:
+    int milestone_year(int percentage) const;
+    void init_max_year();
+    int max_year() const { return _max_game_year; }
+
+private:
+    friend struct max_year_chunk;
+
+    int _max_game_year = 0;
 };
 
-int scenario_criteria_time_limit_enabled();
-int scenario_criteria_time_limit_years();
-
-int scenario_criteria_survival_enabled();
-int scenario_criteria_survival_years();
-
-int winning_population();
-int winning_culture();
-int winning_prosperity();
-int winning_monuments();
-int winning_kingdom();
-int winning_housing();
-int winning_houselevel();
-
-int scenario_criteria_milestone_year(int percentage);
-void scenario_criteria_init_max_year();
-int scenario_criteria_max_year();
+scenario_criteria_t& scenario_criteria();

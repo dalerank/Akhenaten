@@ -18,7 +18,6 @@
 #include "city/city_population.h"
 #include "game/game_config.h"
 #include "core/calc.h"
-#include "scenario/criteria.h"
 #include "scenario/scenario.h"
 #include "game/game.h"
 #include "js/js_register.h"

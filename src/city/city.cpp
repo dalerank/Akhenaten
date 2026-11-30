@@ -73,7 +73,6 @@
 #include "grid/building.h"
 #include "building/construction/build_planner.h"
 #include "empire/empire_traders.h"
-#include "scenario/criteria.h"
 #include "city/city_religion_osiris.h"
 #include "scenario/distant_battle.h"
 

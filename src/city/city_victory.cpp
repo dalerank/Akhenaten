@@ -56,7 +56,7 @@ void city_victory_t::victory_check() {
 }
 
 int city_victory_end_year() {
-    int end_year = scenario_criteria_max_year();
+    int end_year = scenario_criteria().max_year();
     if (g_scenario.win_criteria.time_limit.enabled) {
         end_year += victory_rules.time_limit_extra_years.get();
     }

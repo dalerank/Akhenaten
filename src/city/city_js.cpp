@@ -22,7 +22,6 @@
 #include "city/city_labor.h"
 #include "city/city_message.h"
 #include "game/localization.h"
-#include "scenario/criteria.h"
 #include "scenario/scenario.h"
 #include "scenario/scenario_invasion.h"
 #include "scenario/distant_battle.h"

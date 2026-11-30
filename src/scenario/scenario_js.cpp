@@ -167,7 +167,7 @@ int __scenario_burial_provisions_dispatch(int resource, int amount) {
 ANK_FUNCTION_2(__scenario_burial_provisions_dispatch)
 
 int __scenario_criteria_max_year() {
-    return scenario_criteria_max_year();
+    return scenario_criteria().max_year();
 }
 ANK_FUNCTION(__scenario_criteria_max_year)
 

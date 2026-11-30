@@ -119,7 +119,7 @@ void window_city::draw_paused_panel() {
 }
 
 void window_city_draw_time_left_panel() {
-    if (scenario_criteria_time_limit_enabled() && !g_scenario.has_won) {
+    if (g_scenario.win_criteria.time_limit.enabled && !g_scenario.has_won) {
         const int end_year = city_victory_end_year();
         int years;
         if (end_year <= g_simulation.simtime.year + 1) {
@@ -132,12 +132,12 @@ void window_city_draw_time_left_panel() {
         const int width = ui::text_abs(ui::str(6, 2), {6, 29}, FONT_NORMAL_BLACK_ON_LIGHT);
         ui::number_abs(total_months, '@', " ", {6 + width, 29}, FONT_NORMAL_BLACK_ON_LIGHT);
         //        city_view_dirty = 1;
-    } else if (scenario_criteria_survival_enabled() && !g_scenario.has_won) {
+    } else if (g_scenario.win_criteria.survival_time.enabled && !g_scenario.has_won) {
         int years;
-        if (scenario_criteria_max_year() <= g_simulation.simtime.year + 1) {
+        if (scenario_criteria().max_year() <= g_simulation.simtime.year + 1) {
             years = 0;
         } else {
-            years = scenario_criteria_max_year() - g_simulation.simtime.year - 1;
+            years = scenario_criteria().max_year() - g_simulation.simtime.year - 1;
         }
         int total_months
           = simulation_time_t::months_in_year - g_simulation.simtime.month + simulation_time_t::months_in_year * years;

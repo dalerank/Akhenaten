@@ -602,7 +602,7 @@ static void __test_finance_last_year_set(pcstr field, int value) {
 ANK_FUNCTION_2(__test_finance_last_year_set);
 
 void __test_scenario_init_max_year() {
-    scenario_criteria_init_max_year();
+    scenario_criteria().init_max_year();
 }
 ANK_FUNCTION(__test_scenario_init_max_year);
 

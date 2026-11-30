@@ -109,6 +109,8 @@ enum e_climate {
 struct win_criteria_t {
     int enabled;
     int goal;
+
+    int target() const { return enabled ? goal : 0; }
 };
 ANK_CONFIG_STRUCT(win_criteria_t, enabled, goal)
 
