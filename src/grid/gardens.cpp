@@ -8,8 +8,8 @@
 #include "grid/tile_cache.h"
 #include "dev/debug.h"
 
-grid_xx g_terraing_garden_value(FS_INT8);
-grid_xx g_terraing_garden_decay(FS_INT8);
+grid_xx& g_terraing_garden_value = grids().get(e_grid_id::garden_value);
+grid_xx& g_terraing_garden_decay = grids().get(e_grid_id::garden_decay);
 
 declare_console_command_p(gardendecay) {
     int v = args.next_int(0);

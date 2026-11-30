@@ -10,7 +10,10 @@
 #include "map_geometry.h"
 #include "core/core_utility.h"
 
+#include <array>
 #include <functional>
+#include <memory>
+#include <mutex>
 #include <utility>
 #include <vector>
 #include <stdint.h>
@@ -43,6 +46,82 @@ enum e_grid_data_type {
     FS_INT32 = 6
 };
 
+#define AK_GRID_LIST(X)                    \
+    X(terrain, FS_UINT32)                  \
+    X(terrain_backup, FS_UINT32)           \
+    X(grid03_32bit, FS_INT32)              \
+    X(grid04_8bit, FS_INT8)                \
+    X(image, FS_UINT32)                    \
+    X(image_backup, FS_UINT32)             \
+    X(image_alt, FS_UINT32)                \
+    X(render, FS_UINT32)                   \
+    X(building, FS_UINT16)                 \
+    X(building_damage, FS_UINT16)          \
+    X(building_height, FS_UINT8)           \
+    X(highlight, FS_UINT8)                 \
+    X(rubble_type, FS_UINT8)               \
+    X(monuments_progress, FS_UINT32)       \
+    X(figure, FS_UINT16)                   \
+    X(bitfields, FS_UINT8)                 \
+    X(bitfields_backup, FS_UINT8)          \
+    X(edge, FS_UINT8)                      \
+    X(edge_backup, FS_UINT8)               \
+    X(sprite, FS_UINT8)                    \
+    X(sprite_backup, FS_UINT8)             \
+    X(random, FS_UINT8)                    \
+    X(elevation, FS_UINT8)                 \
+    X(desirability, FS_INT8)               \
+    X(fog_of_war, FS_UINT8)                \
+    X(aqueduct, FS_UINT8)                  \
+    X(aqueduct_backup, FS_UINT8)           \
+    X(canals_filled, FS_UINT8)             \
+    X(bridge_part, FS_UINT16)              \
+    X(bridge_part_backup, FS_UINT16)       \
+    X(bridge_type, FS_UINT16)              \
+    X(bridge_type_backup, FS_UINT16)       \
+    X(wall_material, FS_UINT8)             \
+    X(wall_material_backup, FS_UINT8)      \
+    X(road_network, FS_UINT8)              \
+    X(basin_id, FS_UINT16)                 \
+    X(soil_fertility, FS_UINT8)            \
+    X(moisture, FS_UINT8)                  \
+    X(irrigation_value, FS_INT8)           \
+    X(vegetation_growth, FS_UINT8)         \
+    X(floodplain_growth, FS_UINT8)         \
+    X(floodplain_row, FS_UINT8)            \
+    X(floodplain_max_fertile, FS_UINT8)    \
+    X(floodplain_flood_shore, FS_UINT8)    \
+    X(garden_value, FS_INT8)               \
+    X(garden_decay, FS_INT8)               \
+    X(clay, FS_UINT16)                     \
+    X(copper, FS_UINT16)                   \
+    X(gems, FS_UINT16)                     \
+    X(golden, FS_UINT16)                   \
+    X(granite, FS_UINT16)                  \
+    X(limestone, FS_UINT16)                \
+    X(sandstone, FS_UINT16)                \
+    X(stone, FS_UINT16)                    \
+    X(crime, FS_INT8)                      \
+    X(malaria_risk, FS_INT8)               \
+    X(architect_reach_distance, FS_UINT16) \
+    X(enemy_strength, FS_UINT8)            \
+    X(soldier_strength, FS_UINT8)          \
+    X(hyena_strength, FS_UINT8)            \
+    X(routing_distance, FS_INT16)          \
+    X(water_drag, FS_UINT8)                \
+    X(routing_land_citizen, FS_INT8)       \
+    X(routing_land_noncitizen, FS_INT8)    \
+    X(routing_land_amphibia, FS_INT8)      \
+    X(routing_tiles_water, FS_INT8)        \
+    X(routing_tiles_walls, FS_INT8)
+
+enum class e_grid_id : uint8_t {
+#define AK_GRID_ENUM(name, type) name,
+    AK_GRID_LIST(AK_GRID_ENUM)
+#undef AK_GRID_ENUM
+      count
+};
+
 struct grid_xx {
     int initialized = false;
     e_grid_data_type datatype;
@@ -51,15 +130,25 @@ struct grid_xx {
 
     void* items_xx = nullptr;
 
-    inline grid_xx(e_grid_data_type type) : datatype(type) {
-        register_grid_init(this);
-    }
-    static void register_grid_init(grid_xx* p);
-    static void init_all_grids();
-    static void clear_all_grids();
+    explicit grid_xx(e_grid_data_type type) : datatype(type) {}
 
     inline int32_t get(uint32_t grid_offset);
 };
+
+class grids_t {
+public:
+    static e_grid_data_type data_type(e_grid_id id);
+
+    grid_xx& get(e_grid_id id);
+    void init_all();
+    void clear_all();
+
+private:
+    std::array<std::unique_ptr<grid_xx>, (size_t)e_grid_id::count> _grids;
+    std::mutex _mutex;
+};
+
+grids_t& grids();
 
 using grid_tiles = std::vector<tile2i>;
 using grid_tiles_sm = hvector<tile2i, 64>;

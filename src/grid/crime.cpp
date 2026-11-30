@@ -14,8 +14,8 @@
 #include "city/city_buildings.h"
 #include "js/js_game.h"
 
-grid_xx g_crime_grid(FS_INT8);
- 
+grid_xx& g_crime_grid = grids().get(e_grid_id::crime);
+
 crime_t ANK_VARIABLE_N(g_crime, "crime");
 
 void crime_t::add_to_terrain_at_distance(tile2i tile, int size, int distance, int crime) {

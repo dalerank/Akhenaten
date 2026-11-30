@@ -13,7 +13,7 @@
 #include "io/io_buffer.h"
 #include "scenario/map.h"
 
-grid_xx g_malaria_risk_grid(FS_INT8);
+grid_xx& g_malaria_risk_grid = grids().get(e_grid_id::malaria_risk);
 
 malaria_risk_t ANK_VARIABLE_N(g_malaria_risk, "malaria_risk");
 

@@ -37,11 +37,11 @@ enum {
     NO_VALID_ROUTING_CHECK_RESULT = -99,
 };
 
-extern grid_xx routing_distance;
-extern grid_xx water_drag;
+extern grid_xx& routing_distance;
+extern grid_xx& water_drag;
 
-extern grid_xx routing_land_citizen;
-extern grid_xx routing_land_noncitizen;
-extern grid_xx routing_land_amphibia;
-extern grid_xx routing_tiles_water;
-extern grid_xx routing_tiles_walls;
+extern grid_xx& routing_land_citizen;
+extern grid_xx& routing_land_noncitizen;
+extern grid_xx& routing_land_amphibia;
+extern grid_xx& routing_tiles_water;
+extern grid_xx& routing_tiles_walls;

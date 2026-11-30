@@ -17,8 +17,8 @@
 
 const e_highlight_mode_tokens_t ANK_CONFIG_ENUM(e_highlight_mode_tokens);
 
-grid_xx g_highlight_grid(FS_UINT8);
-grid_xx g_height_building_grid(FS_UINT8);
+grid_xx& g_highlight_grid = grids().get(e_grid_id::highlight);
+grid_xx& g_height_building_grid = grids().get(e_grid_id::building_height);
 
 int map_building_at(int grid_offset) {
     return map_grid_is_valid_offset(grid_offset) ? map_grid_get(building_grid_chunk::grid, grid_offset) : 0;

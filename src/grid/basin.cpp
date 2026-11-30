@@ -22,7 +22,7 @@ constexpr int BASIN_MIN_AREA = 4;
 constexpr int BASIN_MAX_AREA = 200;
 constexpr uint16_t BASIN_MARK_VISITED = 0xFFFF;
 
-grid_xx g_basin_id_grid(FS_UINT16);
+grid_xx& g_basin_id_grid = grids().get(e_grid_id::basin_id);
 
 struct basin_runtime_t {
     uint16_t id = 0;

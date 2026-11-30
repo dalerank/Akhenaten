@@ -9,7 +9,7 @@
 
 const e_wall_material_tokens_t ANK_CONFIG_ENUM(e_wall_material_tokens);
 
-grid_xx g_wall_material_grid_backup(FS_UINT8);
+grid_xx& g_wall_material_grid_backup = grids().get(e_grid_id::wall_material_backup);
 
 e_wall_material map_wall_material_at(int grid_offset) {
     if (!map_grid_is_valid_offset(grid_offset)) {

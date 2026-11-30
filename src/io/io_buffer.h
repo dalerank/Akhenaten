@@ -288,14 +288,14 @@ protected:
 template <typename T>
 io_chunk_of<T> io_chunk_of<T>::registered;
 
-template <typename T, e_grid_data_type Type>
+template <typename T, e_grid_id Id>
 struct grid_chunk {
-    inline static grid_xx grid{Type};
+    inline static grid_xx& grid = grids().get(Id);
 
     static void bind_data(io_buffer* iob) { iob->bind(BIND_SIGNATURE_GRID, &grid); }
 };
 
-template <typename T, e_grid_data_type Type>
-struct optional_grid_chunk : grid_chunk<T, Type> {
-    static void load_defaults() { map_grid_clear(grid_chunk<T, Type>::grid); }
+template <typename T, e_grid_id Id>
+struct optional_grid_chunk : grid_chunk<T, Id> {
+    static void load_defaults() { map_grid_clear(grid_chunk<T, Id>::grid); }
 };

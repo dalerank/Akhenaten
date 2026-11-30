@@ -2,7 +2,7 @@
 
 #include "grid/road_access.h"
 
-grid_xx g_architect_reach_distance(FS_UINT16);
+grid_xx& g_architect_reach_distance = grids().get(e_grid_id::architect_reach_distance);
 
 namespace {
 

@@ -17,7 +17,7 @@
 #include "vegetation.h"
 #include "water.h"
 
-grid_xx g_terrain_grid_backup(FS_UINT32);
+grid_xx& g_terrain_grid_backup = grids().get(e_grid_id::terrain_backup);
 
 bool map_terrain_is(int grid_offset, int terrain_mask) {
     return map_grid_is_valid_offset(grid_offset)

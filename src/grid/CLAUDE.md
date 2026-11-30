@@ -29,8 +29,11 @@ Owns all tile map data and pathfinding. The game world is a fixed 228×228 tile 
 
 ## Grid Data System
 
-`grid_xx<T>` template stores typed data per tile (uint8/int8/uint16/int16/uint32/int32).
-Grids self-register on construction. Operations:
+`grid_xx` stores typed data per tile (uint8/int8/uint16/int16/uint32/int32).
+Every grid has an id in `AK_GRID_LIST` (`grid.h`: name + data type → `e_grid_id`). `grids().get(e_grid_id::crime)`
+returns it and creates (allocates) it on the first call; `grids().init_all()` / `clear_all()` run at session start.
+A new grid = one line in `AK_GRID_LIST`. Save chunks bind by id: `grid_chunk<my_chunk, e_grid_id::my_grid>`.
+Older globals (`g_crime_grid`, `X_chunk::grid`) are references into the storage. Operations:
 ```cpp
 map_grid_get(grid, offset)
 map_grid_set(grid, offset, value)

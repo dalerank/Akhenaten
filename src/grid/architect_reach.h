@@ -4,7 +4,7 @@
 #include "grid/grid.h"
 #include "grid/point.h"
 
-extern grid_xx g_architect_reach_distance;
+extern grid_xx& g_architect_reach_distance;
 
 void map_architect_reach_calculate(tile2i origin, e_permission perm, int max_tiles);
 

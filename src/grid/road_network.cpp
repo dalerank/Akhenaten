@@ -13,7 +13,7 @@
 
 static const int ADJACENT_OFFSETS_PH[] = {-GRID_LENGTH, 1, GRID_LENGTH, -1};
 
-grid_xx road_network(FS_UINT8);
+grid_xx& road_network = grids().get(e_grid_id::road_network);
 
 struct grid_road_network_t {
     int items[MAX_ROAD_QUEUE];

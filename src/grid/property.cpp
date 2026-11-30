@@ -25,8 +25,8 @@ enum e_tile_prop {
     EDGE_NO_NATIVE_LAND = 0x7f,
 };
 
-grid_xx edge_backup(FS_UINT8);
-grid_xx bitfields_backup(FS_UINT8);
+grid_xx& edge_backup = grids().get(e_grid_id::edge_backup);
+grid_xx& bitfields_backup = grids().get(e_grid_id::bitfields_backup);
 
 static int edge_for(int x, int y) {
     return 8 * y + x;

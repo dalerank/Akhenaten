@@ -29,7 +29,7 @@
 
 enum { CLIFF_RAISED_FIRST = 48, CLIFF_RAISED_END = 72, CLIFF_RAISE = 150 };
 
-grid_xx g_render_grid(FS_UINT32);
+grid_xx& g_render_grid = grids().get(e_grid_id::render);
 
 void map_render_clear() {
     OZZY_PROFILER_FUNCTION();

@@ -61,7 +61,7 @@ namespace {
 static int canals_include_construction = 0;
 
 // Filled by this water update. OG uses the canal value itself; a held basin canal is wet but not yet filled.
-grid_xx canals_filled_grid(FS_UINT8);
+grid_xx& canals_filled_grid = grids().get(e_grid_id::canals_filled);
 
 void canals_reset_hold_phase() {
     s_hold_prev_total_days = UINT32_MAX;

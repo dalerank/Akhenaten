@@ -30,36 +30,42 @@ void map_grid_init(grid_xx& grid) {
 }
 
 
-namespace detail {
-    svector<grid_xx *, 128>& registered_grids() {
-        static svector<grid_xx *, 128> s;
-        return s;
+grids_t& grids() {
+    static grids_t instance;
+    return instance;
+}
+
+e_grid_data_type grids_t::data_type(e_grid_id id) {
+    static constexpr e_grid_data_type types[] = {
+#define AK_GRID_TYPE(name, type) type,
+      AK_GRID_LIST(AK_GRID_TYPE)
+#undef AK_GRID_TYPE
+    };
+    static_assert(std::size(types) == (size_t)e_grid_id::count);
+    return types[(size_t)id];
+}
+
+grid_xx& grids_t::get(e_grid_id id) {
+    std::scoped_lock lock(_mutex);
+    auto& slot = _grids[(size_t)id];
+    if (!slot) {
+        slot = std::make_unique<grid_xx>(data_type(id));
+        map_grid_init(*slot);
     }
-    std::mutex& registered_grids_mutex() {
-        static std::mutex m;
-        return m;
+    return *slot;
+}
+
+void grids_t::init_all() {
+    for (size_t i = 0; i < _grids.size(); ++i) {
+        get((e_grid_id)i);
     }
 }
 
-void grid_xx::register_grid_init(grid_xx *p) {
-    std::scoped_lock lock(detail::registered_grids_mutex());
-    detail::registered_grids().push_back(p);
-}
-
-void grid_xx::init_all_grids() {
-    std::scoped_lock lock(detail::registered_grids_mutex());
-    for (grid_xx *p : detail::registered_grids()) {
-        if (!p->initialized) {
-            map_grid_init(*p);
-        }
-    }
-}
-
-void grid_xx::clear_all_grids() {
-    std::scoped_lock lock(detail::registered_grids_mutex());
-    for (grid_xx* p : detail::registered_grids()) {
-        if (p->initialized) {
-            map_grid_clear(*p);
+void grids_t::clear_all() {
+    std::scoped_lock lock(_mutex);
+    for (auto& grid : _grids) {
+        if (grid) {
+            map_grid_clear(*grid);
         }
     }
 }

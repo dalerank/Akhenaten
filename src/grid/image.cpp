@@ -8,8 +8,8 @@
 #include "image.h"
 #include "grid/image_chunks.h"
 
-grid_xx g_images_grid_backup(FS_UINT32);
-grid_xx g_images_alt_grid(FS_UINT32);
+grid_xx& g_images_grid_backup = grids().get(e_grid_id::image_backup);
+grid_xx& g_images_alt_grid = grids().get(e_grid_id::image_alt);
 
 int map_image_at(int grid_offset) {
     return (int)map_grid_get(image_grid_chunk::grid, grid_offset);

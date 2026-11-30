@@ -250,13 +250,13 @@ void game_t::frame_end() {
 }
 
 void game_t::start_session() {
-    grid_xx::init_all_grids();
+    grids().init_all();
     g_simulation.reset_systems();
     events::start_session();
     init_state();
     animation_timers_init();
     figure_name_init();
-    grid_xx::clear_all_grids();
+    grids().clear_all();
 }
 
 void game_t::init_state() {

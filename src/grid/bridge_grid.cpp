@@ -18,8 +18,8 @@
 
 const e_bridge_part_tokens_t ANK_CONFIG_ENUM(e_bridge_part_tokens);
 
-grid_xx g_bridge_part_grid_backup(FS_UINT16);
-grid_xx g_bridge_type_grid_backup(FS_UINT16);
+grid_xx& g_bridge_part_grid_backup = grids().get(e_grid_id::bridge_part_backup);
+grid_xx& g_bridge_type_grid_backup = grids().get(e_grid_id::bridge_type_backup);
 
 struct bridge_part_draw_t {
     int part = 0;

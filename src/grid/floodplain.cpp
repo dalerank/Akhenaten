@@ -54,9 +54,9 @@ void foreach_floodplain_row(int is_flooding, int row, void (*callback)(int is_fl
     }
 }
 
-grid_xx g_terrain_floodplain_row(FS_UINT8);
-grid_xx g_terrain_floodplain_max_fertile(FS_UINT8);
-grid_xx g_terrain_floodplain_flood_shore(FS_UINT8);
+grid_xx& g_terrain_floodplain_row = grids().get(e_grid_id::floodplain_row);
+grid_xx& g_terrain_floodplain_max_fertile = grids().get(e_grid_id::floodplain_max_fertile);
+grid_xx& g_terrain_floodplain_flood_shore = grids().get(e_grid_id::floodplain_flood_shore);
 
 void map_floodplain_advance_growth() {
     static int floodplain_growth_advance = 0;
