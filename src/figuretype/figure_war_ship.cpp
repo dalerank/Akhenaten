@@ -122,7 +122,7 @@ void figure_warship::on_create() {
 }
 
 void figure_warship::on_destroy() {
-    building_shipyard_leave_queue(id());
+    shipyard_repair_queues().leave(id());
     building *b = home();
     if (b && b->id) {
         b->remove_figure_by_id(id());
@@ -537,8 +537,8 @@ void figure_warship::wait_at_shipyard() {
 }
 
 void figure_warship::go_to_best_dock() {
-    building_shipyard_leave_queue(id());
-    const int dock_id = building_shipyard_find_best_dock(id());
+    shipyard_repair_queues().leave(id());
+    const int dock_id = shipyard_repair_queues().find_best_dock(id());
     building *dock = building_get(dock_id);
     auto *shipyard = dock ? dock->dcast_shipyard() : nullptr;
     if (!shipyard) {
@@ -575,12 +575,12 @@ void figure_warship::sail_to_dock() {
     }
 
     int dock_id = base.destination_building_id;
-    const int best = building_shipyard_find_best_dock(id());
-    if (best > 0 && dock_id > 0 && building_shipyard_repair_queue_size(dock_id) >= 1 && best != dock_id) {
+    const int best = shipyard_repair_queues().find_best_dock(id());
+    if (best > 0 && dock_id > 0 && shipyard_repair_queues().size(dock_id) >= 1 && best != dock_id) {
         go_to_best_dock();
         return;
     }
-    if (dock_id > 0 && building_shipyard_queue_ship(id(), dock_id)) {
+    if (dock_id > 0 && shipyard_repair_queues().queue_ship(id(), dock_id)) {
         advance_action(ACTION_15_WARSHIP_QUEUED_AT_DOCK);
         base.wait_ticks = 0;
     } else {
@@ -776,7 +776,7 @@ void figure_warship::figure_action() {
 }
 
 void figure_warship::kill() {
-    building_shipyard_leave_queue(id());
+    shipyard_repair_queues().leave(id());
     building *b = home();
     if (b && b->id) {
         b->remove_figure_by_id(id());

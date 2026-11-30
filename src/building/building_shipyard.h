@@ -2,6 +2,8 @@
 
 #include "building/building_industry.h"
 
+#include <array>
+
 enum {
     SHIPYARD_REPAIR_QUEUES = 10,
 };
@@ -22,7 +24,7 @@ public:
         e_figure_type process_type;
         bool reparing;
         figure_id repair_fid;
-        uint8_t queue_slot; // 1-based index into g_shipyard_repair_queues; 0 = none
+        uint8_t queue_slot; // 1-based index into shipyard_repair_queues(); 0 = none
     } BUILDING_RUNTIME_DATA_T;
 
     virtual void on_create(int orientation) override;
@@ -44,13 +46,34 @@ public:
     bool pop_repair_order(figure_id &out_fid);
 };
 
-void building_shipyard_repair_queues_clear();
-void building_shipyard_repair_queue_add(building_id bid);
-void building_shipyard_repair_queue_remove(building_id bid);
-int building_shipyard_repair_queue_size(building_id bid);
-int building_shipyard_find_best_dock(figure_id fid);
-bool building_shipyard_queue_ship(figure_id fid, building_id bid);
-void building_shipyard_leave_queue(figure_id fid);
+class shipyard_repair_queues_t {
+public:
+    using waiting_t = svector<figure_id, 64>;
+
+    void clear();
+    void add(building_id bid);
+    void remove(building_id bid);
+    int size(building_id bid) const;
+    int find_best_dock(figure_id fid);
+    bool queue_ship(figure_id fid, building_id bid);
+    void leave(figure_id fid);
+
+    waiting_t* waiting(uint8_t queue_slot);
+    const waiting_t* waiting(uint8_t queue_slot) const;
+
+private:
+    struct queue_t {
+        bool in_use = false;
+        building_id bid = 0;
+        waiting_t waiting;
+    };
+
+    void reset_queue(queue_t& q, bool in_use, building_id bid);
+
+    std::array<queue_t, SHIPYARD_REPAIR_QUEUES> _queues;
+};
+
+shipyard_repair_queues_t& shipyard_repair_queues();
 
 ANK_CONFIG_STRUCT(building_shipyard::static_params,
     warship_progress_cost, transport_progress_cost, fishingboat_progress_cost)

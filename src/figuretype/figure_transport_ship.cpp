@@ -145,7 +145,7 @@ void figure_transport_ship::on_create() {
 }
 
 void figure_transport_ship::on_destroy() {
-    building_shipyard_leave_queue(id());
+    shipyard_repair_queues().leave(id());
     building *b = home();
     if (b && b->id) {
         b->remove_figure_by_id(id());
@@ -581,7 +581,7 @@ void figure_transport_ship::sync_embarked_troops() {
 
 void figure_transport_ship::go_to_best_shipwright() {
     // OG ship_go_to_best_dock: only switches state when a dock exists.
-    int dock_id = building_shipyard_find_best_dock(id());
+    int dock_id = shipyard_repair_queues().find_best_dock(id());
     if (dock_id <= 0) {
         return;
     }
@@ -954,8 +954,8 @@ void figure_transport_ship::action_going_to_shipwright() {
     base.height_adjusted_ticks = 0;
     if (direction() == DIR_FIGURE_NONE) {
         int dock_id = base.destination_building_id;
-        int best = building_shipyard_find_best_dock(id());
-        if (best > 0 && building_shipyard_repair_queue_size(dock_id) >= 1 && best != dock_id) {
+        int best = shipyard_repair_queues().find_best_dock(id());
+        if (best > 0 && shipyard_repair_queues().size(dock_id) >= 1 && best != dock_id) {
             dock_id = best;
             building *dock = building_get(dock_id);
             auto *shipyard = dock ? dock->dcast_shipyard() : nullptr;
@@ -970,7 +970,7 @@ void figure_transport_ship::action_going_to_shipwright() {
                 return;
             }
         }
-        if (dock_id > 0 && building_shipyard_queue_ship(id(), dock_id)) {
+        if (dock_id > 0 && shipyard_repair_queues().queue_ship(id(), dock_id)) {
             advance_action(ACTION_217_TRANSPORT_SHIP_QUEUED_AT_SHIPWRIGHT);
             base.wait_ticks = 0;
         } else {
@@ -979,7 +979,7 @@ void figure_transport_ship::action_going_to_shipwright() {
     } else if (direction() == DIR_FIGURE_REROUTE) {
         route_remove();
     } else if (direction() == DIR_FIGURE_CAN_NOT_REACH) {
-        building_shipyard_leave_queue(id());
+        shipyard_repair_queues().leave(id());
         set_evade_order();
     }
 }
@@ -988,7 +988,7 @@ void figure_transport_ship::action_queued_at_shipwright() {
     building *dock = building_get(base.destination_building_id);
     auto *shipyard = dock ? dock->dcast_shipyard() : nullptr;
     if (!shipyard || !shipyard->base.is_valid() || shipyard->num_workers() <= 0) {
-        building_shipyard_leave_queue(id());
+        shipyard_repair_queues().leave(id());
         go_to_best_shipwright();
         return;
     }
@@ -1151,7 +1151,7 @@ void figure_transport_ship::kill() {
     // Match OG drown-at-legion_drowns_tick; we drown in before_poof.
     base.wait_ticks = current_params().legion_drowns_tick;
     before_poof();
-    building_shipyard_leave_queue(id());
+    shipyard_repair_queues().leave(id());
     building *b = home();
     if (b && b->id) {
         b->remove_figure_by_id(id());

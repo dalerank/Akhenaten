@@ -38,16 +38,6 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_shipyard);
 
 namespace {
 
-enum { SHIPYARD_REPAIR_QUEUE_CAPACITY = 64 };
-
-struct shipyard_repair_queue_t {
-    bool in_use = false;
-    building_id bid = 0;
-    svector<figure_id, SHIPYARD_REPAIR_QUEUE_CAPACITY> waiting;
-};
-
-shipyard_repair_queue_t g_shipyard_repair_queues[SHIPYARD_REPAIR_QUEUES];
-
 // OG spawn_shipwright repair/build worker rates: +2/+4/+6/+8/+10.
 int og_shipwright_progress(int pct_workers) {
     if (pct_workers >= 100) {
@@ -108,15 +98,38 @@ bool figure_alive_for_repair(figure *f) {
 
 } // namespace
 
-void building_shipyard_repair_queues_clear() {
-    for (int i = 0; i < SHIPYARD_REPAIR_QUEUES; i++) {
-        g_shipyard_repair_queues[i].in_use = false;
-        g_shipyard_repair_queues[i].bid = 0;
-        g_shipyard_repair_queues[i].waiting.clear();
+shipyard_repair_queues_t& shipyard_repair_queues() {
+    static shipyard_repair_queues_t instance;
+    return instance;
+}
+
+void shipyard_repair_queues_t::reset_queue(queue_t& q, bool in_use, building_id bid) {
+    q.in_use = in_use;
+    q.bid = bid;
+    q.waiting.clear();
+}
+
+void shipyard_repair_queues_t::clear() {
+    for (auto& q : _queues) {
+        reset_queue(q, false, 0);
     }
 }
 
-void building_shipyard_repair_queue_add(building_id bid) {
+shipyard_repair_queues_t::waiting_t* shipyard_repair_queues_t::waiting(uint8_t queue_slot) {
+    if (queue_slot == 0 || queue_slot > _queues.size()) {
+        return nullptr;
+    }
+    return &_queues[queue_slot - 1].waiting;
+}
+
+const shipyard_repair_queues_t::waiting_t* shipyard_repair_queues_t::waiting(uint8_t queue_slot) const {
+    if (queue_slot == 0 || queue_slot > _queues.size()) {
+        return nullptr;
+    }
+    return &_queues[queue_slot - 1].waiting;
+}
+
+void shipyard_repair_queues_t::add(building_id bid) {
     building_shipyard *shipyard = building_get(bid)->dcast_shipyard();
     if (!shipyard) {
         return;
@@ -126,24 +139,22 @@ void building_shipyard_repair_queue_add(building_id bid) {
     if (d.queue_slot != 0) {
         int idx = d.queue_slot - 1;
         if (idx >= 0 && idx < SHIPYARD_REPAIR_QUEUES) {
-            g_shipyard_repair_queues[idx].in_use = true;
-            g_shipyard_repair_queues[idx].bid = bid;
+            _queues[idx].in_use = true;
+            _queues[idx].bid = bid;
         }
         return;
     }
 
     for (int i = 0; i < SHIPYARD_REPAIR_QUEUES; i++) {
-        if (!g_shipyard_repair_queues[i].in_use) {
+        if (!_queues[i].in_use) {
             d.queue_slot = (uint8_t)(i + 1);
-            g_shipyard_repair_queues[i].in_use = true;
-            g_shipyard_repair_queues[i].bid = bid;
-            g_shipyard_repair_queues[i].waiting.clear();
+            reset_queue(_queues[i], true, bid);
             return;
         }
     }
 }
 
-void building_shipyard_repair_queue_remove(building_id bid) {
+void shipyard_repair_queues_t::remove(building_id bid) {
     building_shipyard *shipyard = building_get(bid)->dcast_shipyard();
     if (!shipyard) {
         return;
@@ -152,14 +163,12 @@ void building_shipyard_repair_queue_remove(building_id bid) {
     auto &d = shipyard->runtime_data();
     int idx = (int)d.queue_slot - 1;
     if (idx >= 0 && idx < SHIPYARD_REPAIR_QUEUES) {
-        g_shipyard_repair_queues[idx].in_use = false;
-        g_shipyard_repair_queues[idx].bid = 0;
-        g_shipyard_repair_queues[idx].waiting.clear();
+        reset_queue(_queues[idx], false, 0);
     }
     d.queue_slot = 0;
 }
 
-int building_shipyard_repair_queue_size(building_id bid) {
+int shipyard_repair_queues_t::size(building_id bid) const {
     building_shipyard *shipyard = building_get(bid)->dcast_shipyard();
     if (!shipyard || !shipyard->base.is_valid()) {
         return -1;
@@ -167,7 +176,7 @@ int building_shipyard_repair_queue_size(building_id bid) {
     return shipyard->repair_queue_size();
 }
 
-int building_shipyard_find_best_dock(figure_id fid) {
+int shipyard_repair_queues_t::find_best_dock(figure_id fid) {
     figure *f = figure_get(fid);
     if (!f) {
         return 0;
@@ -184,7 +193,7 @@ int building_shipyard_find_best_dock(figure_id fid) {
         }
         int size = shipyard->repair_queue_size();
         if (size < 0) {
-            building_shipyard_repair_queue_add(b.id);
+            add(b.id);
             size = shipyard->repair_queue_size();
         }
         if (size < 0) {
@@ -203,7 +212,7 @@ int building_shipyard_find_best_dock(figure_id fid) {
     return best_id;
 }
 
-bool building_shipyard_queue_ship(figure_id fid, building_id bid) {
+bool shipyard_repair_queues_t::queue_ship(figure_id fid, building_id bid) {
     building_shipyard *shipyard = building_get(bid)->dcast_shipyard();
     if (!shipyard) {
         return false;
@@ -216,29 +225,30 @@ bool building_shipyard_queue_ship(figure_id fid, building_id bid) {
 
     auto &d = shipyard->runtime_data();
     if (d.queue_slot == 0) {
-        building_shipyard_repair_queue_add(bid);
+        add(bid);
     }
-    if (d.queue_slot == 0) {
+
+    waiting_t* q = waiting(d.queue_slot);
+    if (!q) {
         return false;
     }
 
-    auto &q = g_shipyard_repair_queues[d.queue_slot - 1].waiting;
-    for (figure_id existing : q) {
+    for (figure_id existing : *q) {
         if (existing == fid) {
             return true;
         }
     }
-    if (q.full()) {
+    if (q->full()) {
         return false;
     }
-    q.push_back(fid);
+    q->push_back(fid);
     f->set_destination(bid);
     return true;
 }
 
-void building_shipyard_leave_queue(figure_id fid) {
-    for (int i = 0; i < SHIPYARD_REPAIR_QUEUES; i++) {
-        auto &q = g_shipyard_repair_queues[i].waiting;
+void shipyard_repair_queues_t::leave(figure_id fid) {
+    for (auto& queue : _queues) {
+        auto& q = queue.waiting;
         for (size_t n = 0; n < q.size(); n++) {
             if (q[n] == fid) {
                 q.erase(q.begin() + n);
@@ -249,23 +259,19 @@ void building_shipyard_leave_queue(figure_id fid) {
 }
 
 int building_shipyard::repair_queue_size() const {
-    const auto &d = runtime_data();
-    if (d.queue_slot == 0 || d.queue_slot > SHIPYARD_REPAIR_QUEUES) {
-        return -1;
-    }
-    return (int)g_shipyard_repair_queues[d.queue_slot - 1].waiting.size();
+    const auto* q = shipyard_repair_queues().waiting(runtime_data().queue_slot);
+    return q ? (int)q->size() : -1;
 }
 
 bool building_shipyard::pop_repair_order(figure_id &out_fid) {
-    auto &d = runtime_data();
-    if (d.queue_slot == 0 || d.queue_slot > SHIPYARD_REPAIR_QUEUES) {
+    auto* q = shipyard_repair_queues().waiting(runtime_data().queue_slot);
+    if (!q) {
         return false;
     }
 
-    auto &q = g_shipyard_repair_queues[d.queue_slot - 1].waiting;
-    while (!q.empty()) {
-        figure_id fid = q.front();
-        q.erase(q.begin());
+    while (!q->empty()) {
+        figure_id fid = q->front();
+        q->erase(q->begin());
         figure *f = figure_get(fid);
         if (figure_alive_for_repair(f)) {
             out_fid = fid;
@@ -392,7 +398,7 @@ void building_shipyard::on_create(int orientation) {
 
 void building_shipyard::on_place(int orientation, int variant) {
     building_impl::on_place(orientation, variant);
-    building_shipyard_repair_queue_add(id());
+    shipyard_repair_queues().add(id());
 }
 
 void building_shipyard::on_place_update_tiles(int orientation, int variant) {
@@ -401,7 +407,7 @@ void building_shipyard::on_place_update_tiles(int orientation, int variant) {
 }
 
 void building_shipyard::on_destroy() {
-    building_shipyard_repair_queue_remove(id());
+    shipyard_repair_queues().remove(id());
     building_impl::on_destroy();
 }
 
@@ -409,7 +415,7 @@ void building_shipyard::on_post_load() {
     building_impl::on_post_load();
     auto& d = runtime_data();
     if (d.queue_slot == 0) {
-        building_shipyard_repair_queue_add(id());
+        shipyard_repair_queues().add(id());
     }
 
     if (d.repair_fid != 0) {
@@ -432,10 +438,9 @@ void building_shipyard::on_post_load() {
         }
         if (d.reparing && d.repair_fid == 0) {
             d.repair_fid = f->id;
-        } else if (d.queue_slot != 0) {
-            auto& q = g_shipyard_repair_queues[d.queue_slot - 1].waiting;
-            if (!q.full()) {
-                q.push_back(f->id);
+        } else if (auto* q = shipyard_repair_queues().waiting(d.queue_slot)) {
+            if (!q->full()) {
+                q->push_back(f->id);
             }
         }
     }

@@ -78,7 +78,7 @@ static int __test_docker_import_loads(int yard_bid, int resource, int max_amount
 ANK_FUNCTION_3(__test_docker_import_loads);
 
 static int __test_shipyard_queue_ship(int bid, int fid) {
-    return building_shipyard_queue_ship((figure_id)fid, (building_id)bid) ? 1 : 0;
+    return shipyard_repair_queues().queue_ship((figure_id)fid, (building_id)bid) ? 1 : 0;
 }
 ANK_FUNCTION_2(__test_shipyard_queue_ship);
 
@@ -241,7 +241,7 @@ static void __test_ferry_boat_sink(int boat_fid) {
 ANK_FUNCTION_1(__test_ferry_boat_sink);
 
 int __test_shipyard_find_best_dock(int fid) {
-    return building_shipyard_find_best_dock((figure_id)fid);
+    return shipyard_repair_queues().find_best_dock((figure_id)fid);
 }
 ANK_FUNCTION_1(__test_shipyard_find_best_dock)
 

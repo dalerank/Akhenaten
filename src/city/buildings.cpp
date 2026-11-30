@@ -207,7 +207,7 @@ city_buildings_t& city_building_stats() {
 
 void city_buildings_t::reset() {
     *this = city_buildings_t();
-    building_shipyard_repair_queues_clear();
+    shipyard_repair_queues().clear();
 }
 
 void city_buildings_t::update_tick(bool refresh_only) {
