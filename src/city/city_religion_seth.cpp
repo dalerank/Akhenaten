@@ -12,7 +12,7 @@
 #include "core/random.h"
 #include "figure/figure.h"
 #include "figure/figure_type.h"
-#include "figure/formation_batalion.h"
+#include "figure/formation.h"
 #include "figuretype/animal_predator.h"
 #include "figuretype/water.h"
 #include "game/game_config.h"
@@ -74,7 +74,7 @@ void god_seth_t::ships_destruction() {
 }
 
 bool god_seth_t::formation_legion_curse() {
-    return formation_batalion_curse() != 0;
+    return g_formations.curse_batalion();
 }
 
 int god_seth_t::invasion_start_from_seth() {

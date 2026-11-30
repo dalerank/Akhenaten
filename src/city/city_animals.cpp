@@ -21,7 +21,7 @@
 #include "game/game_config.h"
 #include "game/simulation.h"
 #include "figure/figure.h"
-#include "figure/formation_enemy.h"
+#include "figure/formation.h"
 #include "scenario/map.h"
 #include "scenario/scenario.h"
 
@@ -567,7 +567,7 @@ void city_animals_t::update_herd_formation(formation* m) {
             if (found) {
                 m->herd_direction = 0;
 
-                auto destination = formation_enemy_move_formation_to(m, rtile);
+                auto destination = m->free_spot_near(rtile);
                 if (destination.valid) {
                     m->set_destination(destination.tile);
                     move_animals(m, attacking_animals, terrain_mask);

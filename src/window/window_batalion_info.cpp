@@ -13,7 +13,6 @@
 #include "figure/figure.h"
 #include "grid/building.h"
 #include "graphics/window.h"
-#include "figure/formation_batalion.h"
 #include "window/window_city.h"
 #include "window/window_city_military.h"
 #include "graphics/view/view.h"
@@ -90,7 +89,7 @@ void batalion_info_window::change_layout(e_formation_layout new_layout) {
     //    return;
 
     // store layout in case of mop up
-    formation_batalion_change_layout(m, new_layout);
+    m->change_layout(new_layout);
     switch (new_layout) {
     case 0:
         sound_speech().play_file("Wavs/f_infantry.wav");
@@ -233,7 +232,7 @@ void batalion_info_window::init(object_info &c) {
         building* b = data.context_for_callback->building_get();
         formation *m = formation_get(b->formation_id);
         if (!m->in_distant_battle && m->is_at_fort != 1) {
-            formation_batalion_return_home(m);
+            m->return_home();
             window_city_show();
         }
     });

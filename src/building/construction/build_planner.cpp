@@ -38,7 +38,7 @@
 #include "building/building_house.h"
 #include "building/construction/construction_warnings.h"
 #include "clear.h"
-#include "figure/formation_batalion.h"
+#include "figure/formation.h"
 #include "game/undo.h"
 #include "grid/bridge.h"
 #include "grid/building.h"

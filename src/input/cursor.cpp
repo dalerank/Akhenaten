@@ -3,7 +3,6 @@
 #include "building/construction/build_planner.h"
 #include "city/city_figures.h"
 #include "figure/formation.h"
-#include "figure/formation_batalion.h"
 #include "figuretype/figure_transport_ship.h"
 #include "grid/terrain.h"
 #include "input/mouse.h"
@@ -388,9 +387,9 @@ bool transport_cursor_can_embark(int ship_id, tile2i tile) {
     if (!ship || !ship->base.is_alive() || ship->has_troops() || !tile.valid()) {
         return false;
     }
-    int fid = formation_batalion_at(tile);
+    int fid = g_formations.batalion_at(tile);
     if (fid <= 0) {
-        fid = formation_batalion_at_building(tile.grid_offset());
+        fid = g_formations.batalion_at_building(tile.grid_offset());
     }
     if (fid <= 0) {
         return false;

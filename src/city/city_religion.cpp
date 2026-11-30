@@ -21,7 +21,7 @@
 #include "core/profiler.h"
 #include "core/calc.h"
 #include "core/random.h"
-#include "figure/formation_batalion.h"
+#include "figure/formation.h"
 #include "city_floods.h"
 #include "game/game_config.h"
 #include "grid/routing/routing_terrain.h"

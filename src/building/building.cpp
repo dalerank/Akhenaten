@@ -17,7 +17,7 @@
 #include "widget/city/flat_draw.h"
 #include "core/svector.h"
 #include "core/profiler.h"
-#include "figure/formation_batalion.h"
+#include "figure/formation.h"
 #include "game/resource.h"
 #include "game/undo.h"
 #include "game/game.h"

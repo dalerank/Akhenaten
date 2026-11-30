@@ -14,7 +14,6 @@
 #include "core/calc.h"
 #include "empire/empire.h"
 #include "figure/formation.h"
-#include "figure/formation_batalion.h"
 #include "scenario/distant_battle.h"
 
 void city_military_t::clear_infantry_batalions() {

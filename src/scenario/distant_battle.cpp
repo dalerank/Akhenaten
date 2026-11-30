@@ -16,7 +16,7 @@
 #include "empire/empire_city.h"
 #include "empire/empire_object.h"
 #include "empire/type.h"
-#include "figure/formation_batalion.h"
+#include "figure/formation.h"
 #include "figuretype/figure_soldier.h"
 #include "game/simulation.h"
 #include "empire/empire.h"

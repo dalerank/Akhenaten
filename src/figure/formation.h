@@ -11,6 +11,7 @@
 #include "core/flat_map.h"
 
 class figure;
+class building;
 constexpr uint8_t MAX_BATALIONS = 6;
 
 enum e_batalion_recruit_type {
@@ -67,6 +68,11 @@ struct formation_state {
 };
 
 using formation_id = uint8_t;
+
+struct formation_destination {
+    bool valid;
+    tile2i tile;
+};
 
 struct formation {
     enum {
@@ -158,6 +164,11 @@ struct formation {
     void record_fight() { recent_fight = 6; }
     void decrease_monthly_counters();
     void clear_monthly_counters();
+    void change_layout(e_formation_layout new_layout);
+    void restore_layout();
+    void move_to(tile2i target);
+    void return_home();
+    formation_destination free_spot_near(tile2i target) const;
     const bool valid() const { return id != 0; }
 
     svector<figure *, max_figures_count> valid_figures();
@@ -227,6 +238,13 @@ struct formations_t {
     void move_herds_away(tile2i tile);
     void update_all(bool skip_morale);
 
+    bool batalion_recruits_needed() const;
+    void update_batalion_recruit_status(building* fort);
+    bool curse_batalion();
+    formation_id batalion_at(tile2i tile) const;
+    int batalion_at_building(int grid_offset) const;
+    int rioter_target_building(int* x_tile, int* y_tile) const;
+
 private:
     int free_index(int start_index) const;
     int create(e_figure_type figure_type, e_formation_layout layout, int orientation, tile2i tile);
@@ -236,11 +254,10 @@ private:
     void update_direction(formation& f, int first_figure_direction);
     void update_directions();
     void set_legion_max_figures();
+    void decrease_soldiers_damage();
 };
 
 extern formations_t g_formations;
 
 
 formation* formation_get(int formation_id);
-
-int formation_rioter_get_target_building(int* x_tile, int* y_tile);

@@ -1,4 +1,3 @@
-#include "formation_enemy.h"
 #include "city/city_religion.h"
 
 #include "building/building.h"
@@ -316,20 +315,20 @@ static void set_enemy_figures_to_initial(const formation* m) {
     }
 }
 
-formation_destination formation_enemy_move_formation_to(const formation* m, tile2i tile) {
-    tile2i base_offset = formation_layout_position(m->layout, 0);
+formation_destination formation::free_spot_near(tile2i target) const {
+    tile2i base_offset = formation_layout_position(layout, 0);
     std::array<tile2i, 50> figure_offsets;
     figure_offsets[0] = tile2i(0, 0);
-    for (int i = 1; i < m->num_figures; i++) {
-        figure_offsets[i] = formation_layout_position(m->layout, i).sub(base_offset);
+    for (int i = 1; i < num_figures; i++) {
+        figure_offsets[i] = formation_layout_position(layout, i).sub(base_offset);
     }
 
-    map_routing_enemy_can_travel_over_land(tile, tile2i(-1, -1), 0, 600);
+    map_routing_enemy_can_travel_over_land(target, tile2i(-1, -1), 0, 600);
     for (int r = 0; r <= 10; r++) {
-        grid_area area = map_grid_get_area(tile, 1, r);
+        grid_area area = map_grid_get_area(target, 1, r);
 
-        tile2i ftile = map_grid_area_first(area, [m, &figure_offsets] (tile2i nt) {
-            for (int fig = 0; fig < m->num_figures; fig++) {
+        tile2i ftile = map_grid_area_first(area, [this, &figure_offsets](tile2i nt) {
+            for (int fig = 0; fig < num_figures; fig++) {
                 tile2i pr_tile = nt.shifted(figure_offsets[fig]);
                 if (!pr_tile.valid()) {                   
                     return false;
@@ -344,7 +343,7 @@ formation_destination formation_enemy_move_formation_to(const formation* m, tile
                 }
 
                 figure_id tile_figure_id = map_figure_id_get(pr_tile);
-                if (tile_figure_id && figure_get(tile_figure_id)->formation_id != m->id) {
+                if (tile_figure_id && figure_get(tile_figure_id)->formation_id != id) {
                     return false;
                 }
             }
@@ -358,7 +357,7 @@ formation_destination formation_enemy_move_formation_to(const formation* m, tile
     return { false, tile2i::invalid };
 }
 
-void formation_seth_kill_enemies() {
+static void seth_kill_enemies() {
     int to_kill = city_gods().spirit_of_seth_power();
     if (to_kill <= 0) {
         return;
@@ -495,7 +494,7 @@ static void update_enemy_movement(formation* m, int target_found) {
     }
 
     if (m->wait_ticks > ENEMY_FORMATION_FLEE_CHECK_TICKS) {
-        formation_seth_kill_enemies();
+        seth_kill_enemies();
     }
 
     if (hold_position) {
@@ -512,7 +511,7 @@ static void update_enemy_movement(formation* m, int target_found) {
     } else if (move_to_spot) {
         const vec2i offset = LAYOUT_ORIENTATION_OFFSETS[army.layout][m->orientation / 2][m->enemy_batalion_index];
         tile2i army_home = army.home;
-        auto destination = formation_enemy_move_formation_to(m, army_home.shifted(offset));
+        auto destination = m->free_spot_near(army_home.shifted(offset));
         if (destination.valid) {
             m->set_destination(destination.tile);
         }

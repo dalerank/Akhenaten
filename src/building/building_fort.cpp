@@ -4,7 +4,6 @@
 #include "city/campaign_carry.h"
 #include "figure/formation.h"
 #include "figuretype/figure_soldier.h"
-#include "figure/formation_batalion.h"
 #include "widget/city/ornaments.h"
 #include "window/building/common.h"
 #include "city/city.h"
@@ -229,7 +228,7 @@ void building_fort::highlight_waypoints() {
 }
 
 void building_fort::spawn_figure() {
-    formation_batalion_update_recruit_status(&base);
+    g_formations.update_batalion_recruit_status(&base);
 }
 
 bool building_fort_ground::target_route_tile_blocked(int grid_offset) const {

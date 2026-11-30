@@ -9,7 +9,7 @@ static const int RIOTER_ATTACK_PRIORITY[100] = {
     107, 109, 108, 90, 100, 101, 102, 103, 104, 105, 55, 81, 91, 92, 14,  13,  12,  11,  10,  0
 };
 
-int formation_rioter_get_target_building(int* x_tile, int* y_tile) {
+int formations_t::rioter_target_building(int* x_tile, int* y_tile) const {
     int best_type_index = 100;
     building* best_building = 0;
     for (int i = 1; i < MAX_BUILDINGS; i++) {

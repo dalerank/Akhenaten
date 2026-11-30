@@ -14,9 +14,7 @@
 #include "figure/figure.h"
 #include "figuretype/figure_enemy.h"
 #include "figuretype/figure_soldier.h"
-#include "figure/formation_enemy.h"
 #include "city/city_animals.h"
-#include "figure/formation_batalion.h"
 #include "grid/grid.h"
 #include "game/game_config.h"
 #include "building/building_fort.h"
@@ -384,7 +382,7 @@ void formations_t::update_monthly_morale_at_rest() {
                 m->months_very_low_morale = 0;
                 m->months_low_morale = 0;
                 m->change_morale(5);
-                formation_batalion_restore_layout(m);
+                m->restore_layout();
             } else if (!m->recent_fight) {
                 m->months_from_home++;
                 if (m->months_from_home > 3) {
@@ -618,7 +616,7 @@ void formations_t::update_all(bool skip_morale) {
     calculate_batalion_totals();
     calculate_figures();
     update_directions();
-    formation_batalion_decrease_damage();
+    decrease_soldiers_damage();
     if (!skip_morale) {
         update_monthly_morale_deployed();
     }

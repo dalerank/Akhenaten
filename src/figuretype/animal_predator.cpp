@@ -7,7 +7,6 @@
 #include "core/random.h"
 #include "core/system_time.h"
 #include "figure/formation.h"
-#include "figure/formation_enemy.h"
 #include "figure/formation_layout.h"
 #include "figure/route.h"
 #include "grid/building.h"
@@ -176,7 +175,7 @@ namespace {
                 target = herd.home;
             }
         }
-        const formation_destination moved = formation_enemy_move_formation_to(&herd, target);
+        const formation_destination moved = herd.free_spot_near(target);
         if (!moved.valid) {
             return;
         }

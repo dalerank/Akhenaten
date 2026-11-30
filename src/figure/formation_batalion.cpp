@@ -1,4 +1,5 @@
-#include "formation_batalion.h"
+#include "figure/formation.h"
+#include "building/building.h"
 #include "city/city_figures.h"
 
 #include "game/game_events.h"
@@ -15,7 +16,7 @@
 #include "scenario/distant_battle.h"
 #include "building/building_fort.h"
 
-bool formation_batalion_recruits_needed(void) {
+bool formations_t::batalion_recruits_needed() const {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
         formation* m = formation_get(i);
         if (m->in_use && m->own_batalion && m->batalion_recruit_type != BATALION_RECRUIT_NONE) {
@@ -26,7 +27,7 @@ bool formation_batalion_recruits_needed(void) {
     return false;
 }
 
-void formation_batalion_update_recruit_status(building* b) {
+void formations_t::update_batalion_recruit_status(building* b) {
     formation* m = formation_get(b->formation_id);
     m->batalion_recruit_type = BATALION_RECRUIT_NONE;
     if (!m->is_at_fort || m->cursed_by_seth || m->num_figures == m->max_figures) {
@@ -51,21 +52,21 @@ void formation_batalion_update_recruit_status(building* b) {
                 too_many--;
             }
         }
-        g_formations.calculate_figures();
+        calculate_figures();
     }
 }
 
-void formation_batalion_change_layout(formation* m, e_formation_layout new_layout) {
+void formation::change_layout(e_formation_layout new_layout) {
     // Mop-up OK during pending: combat target filters skip frozen waves.
-    if (new_layout == FORMATION_MOP_UP && m->layout != FORMATION_MOP_UP)
-        m->prev.layout = m->layout;
+    if (new_layout == FORMATION_MOP_UP && layout != FORMATION_MOP_UP)
+        prev.layout = layout;
 
-    m->layout = new_layout;
+    layout = new_layout;
 }
 
-void formation_batalion_restore_layout(formation* m) {
-    if (m->layout == FORMATION_MOP_UP)
-        m->layout = m->prev.layout;
+void formation::restore_layout() {
+    if (layout == FORMATION_MOP_UP)
+        layout = prev.layout;
 }
 
 static int prepare_to_move(formation* m) {
@@ -80,39 +81,39 @@ static int prepare_to_move(formation* m) {
     return 1;
 }
 
-void formation_batalion_move_to(formation* m, tile2i tile) {
-    map_routing_calculate_distances(m->home);
-    if (map_routing_distance(tile) <= 0) {
+void formation::move_to(tile2i target) {
+    map_routing_calculate_distances(home);
+    if (map_routing_distance(target) <= 0) {
         return; // unable to route there
     }
 
-    if (tile == m->home) {
+    if (target == home) {
         return; // use formation_legion_return_home
     }
 
-    if (m->cursed_by_seth) {
+    if (cursed_by_seth) {
         return;
     }
 
-    m->standard_tile = tile;
-    m->is_at_fort = 0;
+    standard_tile = target;
+    is_at_fort = 0;
 
-    if (m->morale <= 20) {
+    if (morale <= 20) {
         events::emit(event_city_warning{ "#company_morale_too_low" });
     }
 
-    for (int i = 0; i < formation::max_figures_count && m->figures[i]; i++) {
-        figure* f = figure_get(m->figures[i]);
-        
+    for (int i = 0; i < formation::max_figures_count && figures[i]; i++) {
+        figure* f = figure_get(figures[i]);
+
         if (f->action_state == FIGURE_ACTION_149_CORPSE || f->in_attack()) {
             continue;
         }
 
-        if (prepare_to_move(m)) {
+        if (prepare_to_move(this)) {
             figure_soldier *soldier = f->dcast_soldier();
-            // m->figures[] also holds the standard bearer (not a soldier); dcast
+            // figures[] also holds the standard bearer (not a soldier); dcast
             // returns null for it -> guard to avoid a crash. The standard follows
-            // m->standard_tile on its own.
+            // standard_tile on its own.
             if (soldier) {
                 soldier->base.alternative_location_index = 0;
                 soldier->going_to_standard();
@@ -122,34 +123,34 @@ void formation_batalion_move_to(formation* m, tile2i tile) {
     }
 }
 
-void formation_batalion_return_home(formation* m) {
-    map_routing_calculate_distances(m->home);
-    if (map_routing_distance(m->tile) <= 0)
+void formation::return_home() {
+    map_routing_calculate_distances(home);
+    if (map_routing_distance(tile) <= 0)
         return; // unable to route home
 
-    if (m->cursed_by_seth) {
+    if (cursed_by_seth) {
         return;
     }
 
     // Charioteers: OG legion_return_to_fort — charge home (action 0x13).
     // Other companies: OG formation_legion_to_standard — walk to fort spots.
-    const bool chariot_charge = (m->figure_type == FIGURE_FCHARIOTEER);
+    const bool chariot_charge = (figure_type == FIGURE_FCHARIOTEER);
     if (chariot_charge) {
-        m->standard_tile = m->home;
-        m->is_at_fort = false;
-        m->layout = FORMATION_COLUMN;
+        standard_tile = home;
+        is_at_fort = false;
+        layout = FORMATION_COLUMN;
     } else {
-        m->is_at_fort = true;
-        formation_batalion_restore_layout(m);
+        is_at_fort = true;
+        restore_layout();
     }
 
-    for (int i = 0; i < formation::max_figures_count && m->figures[i]; i++) {
-        figure* f = figure_get(m->figures[i]);
+    for (int i = 0; i < formation::max_figures_count && figures[i]; i++) {
+        figure* f = figure_get(figures[i]);
         if (f->action_state == FIGURE_ACTION_149_CORPSE || f->in_attack()) {
             continue;
         }
 
-        if (prepare_to_move(m)) {
+        if (prepare_to_move(this)) {
             figure_soldier *soldier = f->dcast_soldier();
             if (!soldier) {
                 continue;
@@ -164,7 +165,7 @@ void formation_batalion_return_home(formation* m) {
     }
 }
 
-int formation_batalion_curse() {
+bool formations_t::curse_batalion() {
     formation* best_legion = 0;
     int best_legion_weight = 0;
     for (int i = 1; i < MAX_FORMATIONS; i++) {
@@ -181,7 +182,7 @@ int formation_batalion_curse() {
         }
     }
     if (!best_legion)
-        return 0;
+        return false;
 
     for (int i = 0; i < formation::max_figures_count; i++) {
         if (best_legion->figures[i] > 0)
@@ -189,11 +190,11 @@ int formation_batalion_curse() {
     }
 
     best_legion->cursed_by_seth = 96;
-    g_formations.calculate_figures();
-    return 1;
+    calculate_figures();
+    return true;
 }
 
-formation_id formation_batalion_at(tile2i tile) {
+formation_id formations_t::batalion_at(tile2i tile) const {
     figure_id fid = map_figure_foreach_until(tile.grid_offset(), TEST_SEARCH_FORMATION);
     if (fid <= 0) {
         return 0;
@@ -202,7 +203,7 @@ formation_id formation_batalion_at(tile2i tile) {
     return f ? f->formation_id : 0;
 }
 
-int formation_batalion_at_building(int grid_offset) {
+int formations_t::batalion_at_building(int grid_offset) const {
     int building_id = map_building_at(grid_offset);
     if (building_id > 0) {
         building* b = building_get(building_id);
@@ -253,13 +254,13 @@ void formations_t::batalions_update() {
                     }
                 }
             } else {
-                formation_batalion_restore_layout(m);
+                m->restore_layout();
             }
         }
     }
 }
 
-void formation_batalion_decrease_damage(void) {
+void formations_t::decrease_soldiers_damage() {
     for (int i = 1; i < MAX_FIGURES; i++) {
         figure* f = figure_get(i);
         if (f->state == FIGURE_STATE_ALIVE && ::smart_cast<figure_soldier>(f)) {

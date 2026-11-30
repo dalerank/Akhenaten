@@ -28,7 +28,6 @@
 #include "figure/figure.h"
 #include "figure/figure_impl.h"
 #include "figure/formation.h"
-#include "figure/formation_batalion.h"
 #include "figuretype/figure_enemy_archer.h"
 #include "figuretype/figure_enemy_elephant.h"
 #include "figuretype/figure_enemy_spearman.h"
@@ -605,7 +604,7 @@ ANK_FUNCTION_1(__test_recruiter_create_tower_sentry);
 static void __test_fort_update_recruit_status(int bid) {
     building* b = building_get(bid);
     if (b && b->is_valid() && b->dcast_fort()) {
-        formation_batalion_update_recruit_status(b);
+        g_formations.update_batalion_recruit_status(b);
     }
 }
 ANK_FUNCTION_1(__test_fort_update_recruit_status);

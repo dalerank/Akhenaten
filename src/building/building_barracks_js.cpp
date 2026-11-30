@@ -2,7 +2,7 @@
 #include "city/military.h"
 #include "city/city.h"
 
-#include "figure/formation_batalion.h"
+#include "figure/formation.h"
 #include "grid/building.h"
 #include "js/js_game.h"
 
@@ -23,7 +23,7 @@ void __building_recruiter_set_priority(int bid, int v) {
 ANK_FUNCTION_2(__building_recruiter_set_priority)
 
 bool __formation_batalion_recruits_needed() {
-    return formation_batalion_recruits_needed();
+    return g_formations.batalion_recruits_needed();
 }
 ANK_FUNCTION(__formation_batalion_recruits_needed)
 

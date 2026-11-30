@@ -45,7 +45,7 @@ static void generate_rioter(building* b) {
     }
 
     int x_target, y_target;
-    int target_building_id = formation_rioter_get_target_building(&x_target, &y_target);
+    int target_building_id = g_formations.rioter_target_building(&x_target, &y_target);
     for (int i = 0; i < people_in_mob; i++) {
         // TODO: to add correct rioter image
         figure* f = figure_create(FIGURE_RIOTER, road_tile, DIR_4_BOTTOM_LEFT);

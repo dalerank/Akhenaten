@@ -8,7 +8,6 @@
 #include "city/city_message.h"
 #include "core/calc.h"
 #include "figure/formation.h"
-#include "figure/formation_batalion.h"
 #include "figure/route.h"
 #include "figuretype/figure_enemy_transport.h"
 #include "figuretype/figure_enemy_warship.h"
@@ -305,7 +304,7 @@ bool figure_transport_ship::embark_formation(int formation_id) {
         }
     }
     if (transport_land_ok(shore) && !legion_ready_to_board(formation_id)) {
-        formation_batalion_move_to(m, shore);
+        m->move_to(shore);
     }
 
     auto &d = runtime_data();
@@ -462,7 +461,7 @@ void figure_transport_ship::disembark_troops() {
         f->map_figure_add();
     }
 
-    formation_batalion_move_to(m, order);
+    m->move_to(order);
 
     d.formation_id = 0;
     d.has_troops = 0;
