@@ -12,7 +12,10 @@
 #if defined(GAME_PLATFORM_UNIX) && !defined(GAME_PLATFORM_WIN64) && !defined(GAME_PLATFORM_ANDROID) && !defined(ANDROID_BUILD)
 
 #include <csignal>
+#if __has_include(<execinfo.h>)
 #include <execinfo.h>
+#define GAME_HAVE_EXECINFO
+#endif
 
 static bool should_show_crash_dialog() {
     const crash_hooks_t& hooks = crash_hooks();
@@ -40,6 +43,7 @@ static void display_crash_message() {
 }
 
 static void backtrace_print() {
+#ifdef GAME_HAVE_EXECINFO
     void* array[100];
     int size = backtrace(array, 100);
 
@@ -49,6 +53,7 @@ static void backtrace_print() {
         logs::info("%s", stack[i]);
     }
     free(stack);
+#endif
 }
 
 static void crash_handler(int sig) {
