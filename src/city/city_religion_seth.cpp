@@ -95,7 +95,7 @@ int god_seth_t::invasion_start_from_seth() {
     opts.invasion_point = tile2i::invalid;
     opts.attack_type = FORMATION_ATTACK_FOOD_CHAIN;
     opts.invasion_id = 23;
-    tile2i invasion_tile = scenario_start_invasion_impl(opts);
+    tile2i invasion_tile = g_invasions.launch(opts);
     if (invasion_tile.grid_offset()) {
         events::emit(event_message_god{ GOD_SETH, "message_local_wrath_of_seth" });
     }

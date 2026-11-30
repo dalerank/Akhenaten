@@ -294,7 +294,7 @@ int invasion_bribe_try(uint16_t seq) {
     if (g_invasion_auto_resolve.is_seq_frozen(seq)) {
         g_invasion_auto_resolve.cancel_vanished(seq);
     } else {
-        invasion_force_outcome(seq, INVASION_OUTCOME_NONE);
+        g_invasions.force_outcome(seq, INVASION_OUTCOME_NONE);
     }
 
     invasion_despawn_by_seq(seq);

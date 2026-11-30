@@ -759,7 +759,7 @@ advisor_city_state advisor_city_state_current() {
     s.balance_last_year = city_finance().last_year.balance;
     s.crimes_this_month = city_finance().crimes_this_month;
     s.gold_stolen_this_month = city_finance().gold_stolen_this_month;
-    s.invasion_running = scenario_invasion_exists_upcoming() ? 1 : 0;
+    s.invasion_running = g_invasions.exists_upcoming() ? 1 : 0;
     gather_requests(s);
     s.flood_quality = floods().expected_quality();
     s.flood_month = floods().expected_month();

@@ -228,7 +228,7 @@ int ANK_FUNCTION_UNIFIED(__city_start_foreign_army_invasion)(const bvariant_map 
             opts.kind = (e_invasion_spawn_kind)kind_arg;
         }
     }
-    const int seq = scenario_invasion_start(opts);
+    const int seq = g_invasions.start(opts);
     if (seq && invader) {
         scenario_invasion_post_attack_alert(script_invasion_event(args), seq);
     }

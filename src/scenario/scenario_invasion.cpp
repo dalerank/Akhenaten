@@ -80,7 +80,7 @@ declare_console_command_p(start_invasion) {
     opts.warships = opts.size / 4;
     opts.kind = (opts.enemy_type == ENEMY_3_EGYPTIAN) ? INVASION_KIND_PHARAOH : INVASION_KIND_FOREIGN;
 
-    scenario_invasion_start(opts);
+    g_invasions.start(opts);
 
     events::emit(event_city_warning{ "Started invasion" });
 }
@@ -95,7 +95,7 @@ declare_console_command_p(start_invasion_fast) {
     opts.invasion_id = 23;
     opts.want_destroy = 5;
     opts.kind = INVASION_KIND_FOREIGN;
-    tile2i tile = scenario_start_invasion_impl(opts);
+    tile2i tile = g_invasions.launch(opts);
     if (tile.valid()) {
         emit_local_invasion_attack_message("message_barbarians_attack",
             g_invasions.last_internal_invasion_id, tile.grid_offset());
@@ -168,7 +168,6 @@ static void invasion_type_counts(const invasion_opts_t &opts, int size, int *n1,
 
 const int LOCAL_UPRISING_NUM_ENEMIES[20] = {0, 0, 0, 0, 0, 3, 3, 3, 0, 6, 6, 6, 6, 6, 9, 9, 9, 9, 9, 9};
 
-invasion_warning_t g_invasion_warning;
 invasion_data_t ANK_VARIABLE_N(g_invasions, "invasions");
 
 void invasion_data_t::clear(void) {
@@ -274,9 +273,16 @@ void invasion_data_t::record_spawn(const invasion_opts_t &opts, tile2i tile, int
     logs::warn("invasion bind: active table full (max %d)", MAX_ACTIVE_BINDS);
 }
 
-static void history_set_outcome(uint16_t seq, e_invasion_outcome outcome) {
-    for (int i = 0; i < invasion_data_t::MAX_HISTORY; ++i) {
-        auto &h = g_invasions.history[i];
+int invasion_data_t::next_sequence() {
+    last_internal_invasion_id++;
+    if (last_internal_invasion_id > 32000) {
+        last_internal_invasion_id = 1;
+    }
+    return last_internal_invasion_id;
+}
+
+void invasion_data_t::set_history_outcome(uint16_t seq, e_invasion_outcome outcome) {
+    for (auto& h : history) {
         if (h.seq == seq && h.seq != 0) {
             h.outcome = (uint8_t)outcome;
             return;
@@ -284,12 +290,12 @@ static void history_set_outcome(uint16_t seq, e_invasion_outcome outcome) {
     }
 }
 
-void invasion_force_outcome(uint16_t seq, e_invasion_outcome outcome) {
+void invasion_data_t::force_outcome(uint16_t seq, e_invasion_outcome outcome) {
     if (!seq) {
         return;
     }
-    history_set_outcome(seq, outcome);
-    for (auto &b : g_invasions.binds) {
+    set_history_outcome(seq, outcome);
+    for (auto& b : binds) {
         if (!b.in_use || b.seq != seq) {
             continue;
         }
@@ -342,18 +348,18 @@ void invasion_data_t::process_bind_resolutions() {
         // Ok-only: no refuse/defeat tags → always completed (Behdet), even if destroy-goal met.
         if (destroy_goal && refuse_tag) {
             logs::info("akhenaten: invasion seq=%u id=%u destroy-goal → REFUSED tag=%u", seq, invasion_id, refuse_tag);
-            history_set_outcome(seq, INVASION_OUTCOME_REFUSED);
+            set_history_outcome(seq, INVASION_OUTCOME_REFUSED);
             fire_chain_by_tag(refuse_tag);
         } else if (destroy_goal && defeat_tag) {
             logs::info("akhenaten: invasion seq=%u id=%u destroy-goal → DEFEAT tag=%u", seq, invasion_id, defeat_tag);
-            history_set_outcome(seq, INVASION_OUTCOME_DEFEAT);
+            set_history_outcome(seq, INVASION_OUTCOME_DEFEAT);
             fire_chain_by_tag(defeat_tag);
         } else if (ok_tag) {
             logs::info("akhenaten: invasion seq=%u id=%u wiped → COMPLETED tag=%u", seq, invasion_id, ok_tag);
-            history_set_outcome(seq, INVASION_OUTCOME_COMPLETED);
+            set_history_outcome(seq, INVASION_OUTCOME_COMPLETED);
             fire_chain_by_tag(ok_tag);
         } else {
-            history_set_outcome(seq, INVASION_OUTCOME_COMPLETED);
+            set_history_outcome(seq, INVASION_OUTCOME_COMPLETED);
         }
     }
 }
@@ -429,8 +435,8 @@ void invasion_data_t::init() {
     }
 }
 
-bool scenario_invasion_exists_upcoming() {
-    for (const auto& warning : g_invasions.warnings) {
+bool invasion_data_t::exists_upcoming() const {
+    for (const auto& warning : warnings) {
         if (warning.in_use && warning.handled)
             return true;
     }
@@ -447,9 +453,9 @@ int city_own_warships() {
     return warships;
 }
 
-bool scenario_invasion_city_undefended() {
+bool invasion_data_t::city_undefended() const {
     bool running = false;
-    for (const auto &b : g_invasions.binds) {
+    for (const auto& b : binds) {
         if (b.in_use) {
             running = true;
             break;
@@ -464,7 +470,7 @@ bool scenario_invasion_city_undefended() {
     return city_own_warships() == 0;
 }
 
-int scenario_invasion_count() {
+int invasion_data_t::count() const {
     int num_invasions = 0;
     for (int i = 0; i < MAX_INVASIONS; i++) {
         if (g_scenario.invasions[i].type)
@@ -491,7 +497,7 @@ static void determine_formations(int num_soldiers, int* num_formations, int sold
     }
 }
 
-int scenario_invasion_land_point_index() {
+int invasion_data_t::land_point_index() const {
     auto& lands = g_scenario.invasion_points_land;
     auto slot_valid = [&lands](int i) { return i < (int)lands.size() && lands[i].valid(); };
     const int points = (int)std::count_if(lands.begin(), lands.end(), [](const tile2i& p) { return p.valid(); });
@@ -509,7 +515,7 @@ int scenario_invasion_land_point_index() {
     return index;
 }
 
-int scenario_invasion_sea_point_index(int start) {
+int invasion_data_t::sea_point_index(int start) const {
     auto& seas = g_scenario.invasion_points_sea;
     int index = std::clamp(start, 0, MAX_INVASION_POINTS_SEA - 1);
     for (int tries = 0; tries < MAX_INVASION_POINTS_SEA; tries++) {
@@ -523,7 +529,7 @@ int scenario_invasion_sea_point_index(int start) {
     return index;
 }
 
-int scenario_invasion_landing_index() {
+int invasion_data_t::landing_index() const {
     auto& dis = g_scenario.disembark_points;
     const int landings = (int)std::count_if(dis.begin(), dis.end(), [](const tile2i& p) { return p.valid(); });
     if (landings <= 0) {
@@ -567,20 +573,20 @@ bool invasion_should_use_sea(const invasion_opts_t &opts) {
     return invasion_point_is_sea(opts.invasion_point);
 }
 
+} // namespace
+
 // OG invasion_start_sea: the sea invasion point, the map exit when that slot is empty.
-tile2i invasion_sea_spawn_tile(const invasion_opts_t& opts) {
+tile2i invasion_data_t::sea_spawn_tile(const invasion_opts_t& opts) const {
     if (invasion_point_is_sea(opts.invasion_point)) {
         return opts.invasion_point;
     }
     auto& seas = g_scenario.invasion_points_sea;
-    const int index = scenario_invasion_sea_point_index(std::max<int>(opts.sea_point_index, 0));
+    const int index = sea_point_index(std::max<int>(opts.sea_point_index, 0));
     if (index < (int)seas.size() && seas[index].valid()) {
         return seas[index];
     }
     return scenario_map_exit();
 }
-
-} // namespace
 
 // OG invasion_orientation (invasion.c:74): the army faces into the map from the edge it enters by.
 static int invasion_orientation(tile2i tile) {
@@ -596,8 +602,8 @@ static int invasion_orientation(tile2i tile) {
     return (tile.x() < g_scenario.map.width - 1) ? DIR_4_BOTTOM_LEFT : DIR_6_TOP_LEFT;
 }
 
-invasion_army_spawn_t scenario_invasion_spawn_army(const invasion_opts_t& opts, int size, tile2i tile, int orientation,
-  int invasion_sequence) {
+invasion_army_spawn_t invasion_data_t::spawn_army(const invasion_opts_t& opts, int size, tile2i tile, int orientation,
+  int invasion_sequence) const {
     int formations_per_type[3] = {};
     int soldiers_per_formation[3][4] = {};
     int num_type1, num_type2, num_type3;
@@ -647,16 +653,11 @@ invasion_army_spawn_t scenario_invasion_spawn_army(const invasion_opts_t& opts, 
 
 // OG invasion.c invasion_start_sea: warships first, then one transport per 16 soldiers, all sailing to the one
 // landing rolled for the invasion; the soldiers are created when a transport lands (figure_enemy_transport::unload).
-tile2i scenario_start_sea_invasion_impl(invasion_opts_t& opts) {
-    auto& data = g_invasions;
-    opts.size = std::min<int>(opts.size, data.max_invasion_amount);
+tile2i invasion_data_t::launch_by_sea(invasion_opts_t& opts) {
+    opts.size = std::min<int>(opts.size, max_invasion_amount);
+    next_sequence();
 
-    data.last_internal_invasion_id++;
-    if (data.last_internal_invasion_id > 32000) {
-        data.last_internal_invasion_id = 1;
-    }
-
-    const tile2i sea_spawn = invasion_sea_spawn_tile(opts);
+    const tile2i sea_spawn = sea_spawn_tile(opts);
     if (!sea_spawn.valid()) {
         logs::warn("scenario_sea_invasion: no valid sea spawn tile");
         return tile2i::invalid;
@@ -678,10 +679,10 @@ tile2i scenario_start_sea_invasion_impl(invasion_opts_t& opts) {
             break;
         }
         warship->launch(i * warship_rules.launch_wait_step + warship_rules.launch_first_wait,
-          data.last_internal_invasion_id);
+          last_internal_invasion_id);
     }
 
-    const int rolled = scenario_invasion_landing_index();
+    const int rolled = landing_index();
     const tile2i landing = rolled >= 0 ? g_scenario.disembark_points[rolled] : tile2i(0, 0);
     if (opts.size <= 0) {
         return sea_spawn;
@@ -702,7 +703,7 @@ tile2i scenario_start_sea_invasion_impl(invasion_opts_t& opts) {
             break;
         }
         transport->launch(opts, soldiers, landing, ships * rules.launch_wait_step + rules.launch_first_wait,
-          data.last_internal_invasion_id);
+          last_internal_invasion_id);
     }
 
     if (ships <= 0) {
@@ -715,27 +716,22 @@ tile2i scenario_start_sea_invasion_impl(invasion_opts_t& opts) {
         army->buildings_destroyed = 0;
     }
 
-    g_invasions.record_spawn(opts, sea_spawn, opts.size);
-    g_invasion_auto_resolve.maybe_enqueue(opts, (uint16_t)data.last_internal_invasion_id);
+    record_spawn(opts, sea_spawn, opts.size);
+    g_invasion_auto_resolve.maybe_enqueue(opts, (uint16_t)last_internal_invasion_id);
     return sea_spawn;
 }
 
-tile2i scenario_start_invasion_impl(invasion_opts_t &opts) {
+tile2i invasion_data_t::launch(invasion_opts_t& opts) {
     if (invasion_should_use_sea(opts)) {
-        return scenario_start_sea_invasion_impl(opts);
+        return launch_by_sea(opts);
     }
 
-    auto &data = g_invasions;
     if (opts.size <= 0) {
         return tile2i::invalid;
     }
 
-    opts.size = std::clamp<int>(difficulty_adjust_enemies(opts.size), data.min_invasion_amount, data.max_invasion_amount);
-
-    data.last_internal_invasion_id++;
-    if (data.last_internal_invasion_id > 32000) {
-        data.last_internal_invasion_id = 1;
-    }
+    opts.size = std::clamp<int>(difficulty_adjust_enemies(opts.size), min_invasion_amount, max_invasion_amount);
+    next_sequence();
 
     // determine invasion point: an explicit JS tile wins; OG scenario_invasion_start (invasion.c:303) sends the
     // Persians through the map entry and everyone else through a land invasion point.
@@ -746,7 +742,7 @@ tile2i scenario_start_invasion_impl(invasion_opts_t &opts) {
         invasion_tile = scenario_map_entry();
     } else {
         auto &lands = g_scenario.invasion_points_land;
-        const int index = scenario_invasion_land_point_index();
+        const int index = land_point_index();
         if (index < (int)lands.size() && lands[index].valid()) {
             invasion_tile = lands[index];
         } else {
@@ -783,7 +779,7 @@ tile2i scenario_start_invasion_impl(invasion_opts_t &opts) {
     }
 
     const invasion_army_spawn_t army
-      = scenario_invasion_spawn_army(opts, opts.size, invasion_tile, orientation, data.last_internal_invasion_id);
+      = spawn_army(opts, opts.size, invasion_tile, orientation, last_internal_invasion_id);
 
     // Apply destroy-goal to the army slot (JS want_destroy_buildings).
     // Without this, enemy_army_achieved_destroy_goal never returns true.
@@ -800,14 +796,14 @@ tile2i scenario_start_invasion_impl(invasion_opts_t &opts) {
         return tile2i::invalid;
     }
 
-    g_invasions.record_spawn(opts, invasion_tile, opts.size);
-    g_invasion_auto_resolve.maybe_enqueue(opts, (uint16_t)data.last_internal_invasion_id);
+    record_spawn(opts, invasion_tile, opts.size);
+    g_invasion_auto_resolve.maybe_enqueue(opts, (uint16_t)last_internal_invasion_id);
     return invasion_tile;
 }
 
-void scenario_invasion_process() {
+void invasion_data_t::process() {
     e_enemy_type enemy_id = g_scenario.enemy_id;
-    for (auto& warning : g_invasions.warnings) {
+    for (auto& warning : warnings) {
         if (!warning.in_use)
             continue;
 
@@ -845,12 +841,12 @@ void scenario_invasion_process() {
                 opts.attack_type = g_scenario.invasions[warning.invasion_id].attack_type;
                 opts.invasion_id = warning.invasion_id;
                 opts.kind = (enemy_id == ENEMY_3_EGYPTIAN) ? INVASION_KIND_PHARAOH : INVASION_KIND_FOREIGN;
-                tile2i invasion_tile = scenario_start_invasion_impl(opts);
+                tile2i invasion_tile = launch(opts);
                 if (invasion_tile.valid()) {
                     const bool egyptian = (enemy_id == ENEMY_3_EGYPTIAN);
                     emit_local_invasion_attack_message(
-                        egyptian ? "message_legion_attacks" : "message_barbarians_attack",
-                        g_invasions.last_internal_invasion_id, invasion_tile.grid_offset());
+                      egyptian ? "message_legion_attacks" : "message_barbarians_attack", last_internal_invasion_id,
+                      invasion_tile.grid_offset());
                 }
             }
             if (g_scenario.invasions[warning.invasion_id].type == INVASION_TYPE_KNGDOME) {
@@ -861,13 +857,13 @@ void scenario_invasion_process() {
                 opts.attack_type = g_scenario.invasions[warning.invasion_id].attack_type;
                 opts.invasion_id = warning.invasion_id;
                 opts.kind = INVASION_KIND_KINGDOME;
-                tile2i invasion_tile = scenario_start_invasion_impl(opts);
+                tile2i invasion_tile = launch(opts);
                 if (invasion_tile.valid()) {
                     // Scenario kingdom wave: kill tally via favour_only (no Caesar respect /
                     // pause-retreat). opts.size is difficulty-adjusted by start_invasion_impl.
                     city_kingdome().begin_favour_army(opts.size);
-                    emit_local_invasion_attack_message("message_legion_attacks",
-                        g_invasions.last_internal_invasion_id, invasion_tile.grid_offset());
+                    emit_local_invasion_attack_message("message_legion_attacks", last_internal_invasion_id,
+                      invasion_tile.grid_offset());
                 }
             }
         }
@@ -884,9 +880,10 @@ void scenario_invasion_process() {
                 opts.attack_type = g_scenario.invasions[i].attack_type;
                 opts.invasion_id = i;
                 opts.kind = INVASION_KIND_UPRISING;
-                tile2i invasion_tile = scenario_start_invasion_impl(opts);
+                tile2i invasion_tile = launch(opts);
                 if (invasion_tile.valid()) {
-                    events::emit(event_message{ true, "message_local_uprising", g_invasions.last_internal_invasion_id, invasion_tile.grid_offset(), SOURCE_LOCATION });
+                    events::emit(event_message{true, "message_local_uprising", last_internal_invasion_id,
+                      invasion_tile.grid_offset(), SOURCE_LOCATION});
                 }
             }
         }
@@ -909,9 +906,7 @@ int map_invasion_point(tile2i point) {
     return 0;
 }
 
-bool scenario_invasion_start_from_kingdome(int &size) {
-    auto &data = g_invasions;
-
+bool invasion_data_t::start_from_kingdome(int& size) {
     invasion_opts_t opts;
     opts.enemy_type = ENEMY_3_EGYPTIAN;
     opts.size = size;
@@ -920,20 +915,19 @@ bool scenario_invasion_start_from_kingdome(int &size) {
     opts.invasion_id = 24;
     opts.kind = INVASION_KIND_KINGDOME;
 
-    tile2i invasion_tile = scenario_start_invasion_impl(opts);
+    tile2i invasion_tile = launch(opts);
     if (invasion_tile.valid()) {
         size = opts.size; // difficulty-adjusted spawn count for kill bookkeeping
         // Same popup as scenario KINGDOME warnings (id 123); no separate
         // message_kingdome_army_attack archive entry.
-        emit_local_invasion_attack_message("message_legion_attacks",
-            data.last_internal_invasion_id, invasion_tile.grid_offset());
+        emit_local_invasion_attack_message("message_legion_attacks", last_internal_invasion_id,
+          invasion_tile.grid_offset());
         return true;
     }
     return false;
 }
 
-int scenario_invasion_start(invasion_opts_t opts) {
-    auto &data = g_invasions;
+int invasion_data_t::start(invasion_opts_t opts) {
     // Derive kind when caller left default FOREIGN but mode/enemy imply otherwise.
     if (opts.kind == INVASION_KIND_FOREIGN) {
         if (opts.mode == ATTACK_TYPE_NATIVES) {
@@ -946,21 +940,21 @@ int scenario_invasion_start(invasion_opts_t opts) {
     }
     switch (opts.mode) {
     case ATTACK_TYPE_ENEMIES: {
-        tile2i invasion_tile = scenario_start_invasion_impl(opts);
+        tile2i invasion_tile = launch(opts);
         if (invasion_tile.valid()) {
             if (!opts.announce) {
                 // the caller posts its own attack message
             } else if (opts.enemy_type == ENEMY_3_EGYPTIAN || opts.kind == INVASION_KIND_KINGDOME) {
-                emit_local_invasion_attack_message("message_legion_attacks",
-                    data.last_internal_invasion_id, invasion_tile.grid_offset());
+                emit_local_invasion_attack_message("message_legion_attacks", last_internal_invasion_id,
+                  invasion_tile.grid_offset());
             } else {
-                emit_local_invasion_attack_message("message_barbarians_attack",
-                    data.last_internal_invasion_id, invasion_tile.grid_offset());
+                emit_local_invasion_attack_message("message_barbarians_attack", last_internal_invasion_id,
+                  invasion_tile.grid_offset());
             }
             if (opts.kind == INVASION_KIND_KINGDOME) {
                 city_kingdome().begin_favour_army(opts.size);
             }
-            return data.last_internal_invasion_id;
+            return last_internal_invasion_id;
         }
         break;
     }
@@ -972,17 +966,17 @@ int scenario_invasion_start(invasion_opts_t opts) {
         if (!city_kingdome().force_attack(opts.size)) {
             return 0;
         }
-        return data.last_internal_invasion_id;
+        return last_internal_invasion_id;
     }
     case ATTACK_TYPE_NATIVES: {
         opts.attack_type = FORMATION_ATTACK_FOOD_CHAIN;
         opts.enemy_type = ENEMY_0_BARBARIAN;
         opts.kind = INVASION_KIND_NATIVES;
-        tile2i invasion_tile = scenario_start_invasion_impl(opts);
+        tile2i invasion_tile = launch(opts);
         if (invasion_tile.valid()) {
-            events::emit(event_message{ true, "message_local_wrath_of_seth",
-                data.last_internal_invasion_id, invasion_tile.grid_offset(), SOURCE_LOCATION });
-            return data.last_internal_invasion_id;
+            events::emit(event_message{true, "message_local_wrath_of_seth", last_internal_invasion_id,
+              invasion_tile.grid_offset(), SOURCE_LOCATION});
+            return last_internal_invasion_id;
         }
         break;
     }
@@ -1008,7 +1002,7 @@ public:
     void register_steps(sim_schedule_t& schedule) override {
         schedule.add(
           {sim_step_invasion_bind_resolutions, SIM_PHASE_MONTH, [](int) { g_invasions.process_bind_resolutions(); }});
-        schedule.add({sim_step_invasion_process, SIM_PHASE_MONTH, [](int) { scenario_invasion_process(); }});
+        schedule.add({sim_step_invasion_process, SIM_PHASE_MONTH, [](int) { g_invasions.process(); }});
     }
 };
 

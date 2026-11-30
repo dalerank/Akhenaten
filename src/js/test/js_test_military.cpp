@@ -1100,7 +1100,7 @@ int __test_start_sea_invasion(int enemy_type, int size, int warships) {
     opts.attack_type = FORMATION_ATTACK_RANDOM;
     opts.kind = INVASION_KIND_FOREIGN;
     opts.warships = warships;
-    tile2i tile = scenario_start_invasion_impl(opts);
+    tile2i tile = g_invasions.launch(opts);
     return tile.valid() ? 1 : 0;
 }
 ANK_FUNCTION_3(__test_start_sea_invasion);
@@ -1115,7 +1115,7 @@ int __test_sea_invasion_start(int enemy_type, int size) {
     opts.sea_point_index = 0;
     opts.invasion_id = 23;
     opts.attack_type = FORMATION_ATTACK_RANDOM;
-    return scenario_start_invasion_impl(opts).valid() ? 1 : 0;
+    return g_invasions.launch(opts).valid() ? 1 : 0;
 }
 ANK_FUNCTION_2(__test_sea_invasion_start);
 
@@ -1197,17 +1197,17 @@ void __test_disembark_point_add(int x, int y) {
 ANK_FUNCTION_2(__test_disembark_point_add);
 
 int __test_invasion_land_point_index() {
-    return scenario_invasion_land_point_index();
+    return g_invasions.land_point_index();
 }
 ANK_FUNCTION(__test_invasion_land_point_index);
 
 int __test_invasion_sea_point_index(int start) {
-    return scenario_invasion_sea_point_index(start);
+    return g_invasions.sea_point_index(start);
 }
 ANK_FUNCTION_1(__test_invasion_sea_point_index);
 
 int __test_invasion_landing_index() {
-    return scenario_invasion_landing_index();
+    return g_invasions.landing_index();
 }
 ANK_FUNCTION(__test_invasion_landing_index);
 
@@ -1231,7 +1231,7 @@ int __test_start_land_invasion(int enemy_type, int size) {
     opts.invasion_point = tile2i::invalid;
     opts.attack_type = FORMATION_ATTACK_RANDOM;
     opts.kind = INVASION_KIND_FOREIGN;
-    tile2i tile = scenario_start_invasion_impl(opts);
+    tile2i tile = g_invasions.launch(opts);
     return tile.valid() ? tile.grid_offset() : -1;
 }
 ANK_FUNCTION_2(__test_start_land_invasion);

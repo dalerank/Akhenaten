@@ -269,7 +269,7 @@ int invasion_auto_resolve_t::enemy_strength_for_seq(uint16_t seq) const {
 }
 
 void invasion_auto_resolve_t::force_outcome(uint16_t seq, e_invasion_outcome outcome) {
-    invasion_force_outcome(seq, outcome);
+    g_invasions.force_outcome(seq, outcome);
 }
 
 static void remove_order_index(invasion_auto_resolve_t &ar, int slot_order) {
@@ -439,10 +439,10 @@ bool invasion_auto_resolve_t::try_resolve_now(uint16_t seq) {
     }
 
     if (won) {
-        invasion_force_outcome(seq, INVASION_OUTCOME_COMPLETED);
+        g_invasions.force_outcome(seq, INVASION_OUTCOME_COMPLETED);
         events::emit(event_message{ true, "message_invasion_auto_resolve_win", seq, 0, SOURCE_LOCATION });
     } else {
-        invasion_force_outcome(seq, INVASION_OUTCOME_DEFEAT);
+        g_invasions.force_outcome(seq, INVASION_OUTCOME_DEFEAT);
         events::emit(event_message{ true, "message_invasion_auto_resolve_lose", seq, 0, SOURCE_LOCATION });
     }
 
@@ -496,7 +496,7 @@ void invasion_auto_resolve_t::cancel_vanished(uint16_t seq) {
             continue;
         }
         // Army gone: clear bind with NONE so month-tick cannot fake COMPLETED.
-        invasion_force_outcome(seq, INVASION_OUTCOME_NONE);
+        g_invasions.force_outcome(seq, INVASION_OUTCOME_NONE);
         // Empty hulls/escorts would otherwise linger after land troops vanished.
         despawn_sea_fleet_by_seq(seq);
         remove_order_index(*this, i);

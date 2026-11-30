@@ -225,7 +225,7 @@ void figure_enemy_transport::unload(tile2i land) {
     opts.attack_type = (e_formation_attack_type)d.attack_type;
     opts.invasion_id = d.invasion_id;
     const invasion_army_spawn_t army
-      = scenario_invasion_spawn_army(opts, d.soldiers, land, DIR_0_TOP_RIGHT, d.invasion_sequence);
+      = g_invasions.spawn_army(opts, d.soldiers, land, DIR_0_TOP_RIGHT, d.invasion_sequence);
     if (army.formations > 0) {
         base.wait_ticks = (int16_t)army.last_wait_ticks;
     }
