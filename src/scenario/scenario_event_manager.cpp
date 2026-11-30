@@ -737,7 +737,7 @@ void event_manager_t::process_active_request(int id) {
     }
 
     e_event_action chain_action_next = EVENT_ACTION_COMPLETED;
-    scenario_request_handle(event, -1, chain_action_next);
+    scenario_requests().handle(event, -1, chain_action_next);
 }
 
 enum class e_disaster_destroy_mode {
@@ -1215,7 +1215,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
     e_event_action chain_action_next = EVENT_ACTION_COMPLETED; // default action to fire next (determined by handler)
     switch (event.type) {
     case EVENT_TYPE_REQUEST:
-        scenario_request_activate(event);
+        scenario_requests().activate(event);
         // Outcomes fire later from scenario_request_handle — do not propagate now.
         chain_action_next = EVENT_ACTION_NONE;
         break;

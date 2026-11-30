@@ -103,11 +103,11 @@ void empire_markers_t::add_troops() {
         if (!e || e->type != EVENT_TYPE_REQUEST || !e->is_active || e->item.value != RESOURCE_TROOPS) {
             continue;
         }
-        const map_route_object* route = marker_route(scenario_request_route(*e));
+        const map_route_object* route = marker_route(scenario_requests().route(*e));
         if (!route) {
             continue;
         }
-        const int travel = std::max(1, scenario_request_travel_months(*e));
+        const int travel = std::max(1, scenario_requests().travel_months(*e));
         int percent;
         e_empire_marker_kind kind;
         switch (e->event_state) {

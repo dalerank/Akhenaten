@@ -38,29 +38,31 @@ struct request_cleared_snapshot_t {
     int seq = 0;
 };
 
-const request_cleared_snapshot_t &scenario_request_last_cleared();
+class scenario_requests_t {
+public:
+    const request_cleared_snapshot_t& last_cleared() const { return _last_cleared; }
 
-// Emit factual close for JS (ok/late/refuse policy stays in scripts).
-void scenario_request_emit_cleared(const event_ph_t &event, bool fulfilled);
+    // Emit factual close for JS (ok/late/refuse policy stays in scripts).
+    void emit_cleared(const event_ph_t& event, bool fulfilled);
 
-void scenario_request_init();
+    void dispatch(int index);
+    // Dispatch by event_id (finds visible slot). Returns false if not visible/active.
+    bool dispatch_event(int event_id);
 
-void scenario_request_dispatch(int id);
-// Dispatch by event_id (finds visible slot). Returns false if not visible/active.
-bool scenario_request_dispatch_event(int event_id);
+    int active_count() const;
+    void handle(event_ph_t& event, int caller_event_id, e_event_action& next_action);
+    void activate(event_ph_t& event);
 
-int scenario_requests_active_count();
-void scenario_request_set_state(const scenario_request &r, e_event_state new_state);
-void scenario_request_set_active(const scenario_request &r, bool active);
-void scenario_request_handle(event_ph_t &event, int caller_event_id, e_event_action &next_action);
-void scenario_request_activate(event_ph_t &event);
+    // The empire route of the request city, -1 without one.
+    int route(const event_ph_t& e) const;
+    // OG event_helpers.c scenario_event_travel_months for a request; 0 without a route.
+    int travel_months(const event_ph_t& e) const;
 
-// The empire route of the request city, -1 without one.
-int scenario_request_route(const event_ph_t& e);
-// OG event_helpers.c scenario_event_travel_months for a request; 0 without a route.
-int scenario_request_travel_months(const event_ph_t& e);
+    scenario_request visible_at(int index) const;
+    std::vector<scenario_request> visible() const;
 
-scenario_request scenario_request_get(const event_ph_t &event);
-scenario_request scenario_request_get_visible(int index);
+private:
+    request_cleared_snapshot_t _last_cleared;
+};
 
-std::vector<scenario_request> scenario_get_visible_requests();
+scenario_requests_t& scenario_requests();

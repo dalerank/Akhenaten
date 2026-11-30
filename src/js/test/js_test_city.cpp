@@ -88,27 +88,27 @@ void __test_set_city_enemies(int count) {
 ANK_FUNCTION_1(__test_set_city_enemies);
 
 int __test_request_cleared_seq() {
-    return scenario_request_last_cleared().seq;
+    return scenario_requests().last_cleared().seq;
 }
 ANK_FUNCTION(__test_request_cleared_seq);
 
 int __test_request_cleared_tag_id() {
-    return scenario_request_last_cleared().tag_id;
+    return scenario_requests().last_cleared().tag_id;
 }
 ANK_FUNCTION(__test_request_cleared_tag_id);
 
 int __test_request_cleared_resource() {
-    return scenario_request_last_cleared().resource;
+    return scenario_requests().last_cleared().resource;
 }
 ANK_FUNCTION(__test_request_cleared_resource);
 
 int __test_request_cleared_fulfilled() {
-    return scenario_request_last_cleared().fulfilled;
+    return scenario_requests().last_cleared().fulfilled;
 }
 ANK_FUNCTION(__test_request_cleared_fulfilled);
 
 int __test_request_cleared_was_overdue() {
-    return scenario_request_last_cleared().was_overdue;
+    return scenario_requests().last_cleared().was_overdue;
 }
 ANK_FUNCTION(__test_request_cleared_was_overdue);
 
@@ -208,7 +208,7 @@ void __test_request_dispatch_by_tag(int tag) {
     if (!e || !e->is_active) {
         return;
     }
-    scenario_request_dispatch_event(e->event_id);
+    scenario_requests().dispatch_event(e->event_id);
 }
 ANK_FUNCTION_1(__test_request_dispatch_by_tag);
 

@@ -151,7 +151,7 @@ namespace {
 
 fleet_troop_requests fleet_count_troop_requests() {
     fleet_troop_requests r;
-    for (const scenario_request& request : scenario_get_visible_requests()) {
+    for (const scenario_request& request : scenario_requests().visible()) {
         if (request.resource != RESOURCE_TROOPS) {
             continue;
         }
@@ -275,7 +275,7 @@ e_fleet_dispatch_result fleet_dispatch_now() {
     bool sent = false;
     for (const int event_id : {r.first_by_land, r.first_by_sea}) {
         if (event_id >= 0) {
-            sent |= scenario_request_dispatch_event(event_id);
+            sent |= scenario_requests().dispatch_event(event_id);
         }
     }
     return sent ? FLEET_DISPATCH_SENT : FLEET_DISPATCH_NONE;

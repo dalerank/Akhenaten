@@ -10,7 +10,7 @@
 #include <cstdio>
 
 static scenario_request imperial_request_at(int index) {
-    auto v = scenario_get_visible_requests();
+    auto v = scenario_requests().visible();
     if (index < 0 || index >= static_cast<int>(v.size())) {
         return {};
     }
@@ -81,7 +81,7 @@ static void jsB_new_ScenarioRequest(js_State *J) {
 }
 
 void __scenario_request_dispatch(int index) {
-    scenario_request_dispatch(index);
+    scenario_requests().dispatch(index);
 }
 ANK_FUNCTION_1(__scenario_request_dispatch)
 
@@ -103,6 +103,6 @@ void js_register_imperial_visible_request(js_State *J) {
 }
 
 int __imperial_visible_request_count() {
-    return static_cast<int>(scenario_get_visible_requests().size());
+    return static_cast<int>(scenario_requests().visible().size());
 }
 ANK_FUNCTION(__imperial_visible_request_count)

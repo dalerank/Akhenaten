@@ -309,7 +309,7 @@ int __distant_battle_months_until_battle() {
 ANK_FUNCTION(__distant_battle_months_until_battle)
 
 int __scenario_requests_active_count() {
-    return scenario_requests_active_count();
+    return scenario_requests().active_count();
 }
 ANK_FUNCTION(__scenario_requests_active_count)
 

@@ -174,7 +174,7 @@ static int trade_cap_amount(e_resource resource, int amount) {
 
 void city_trade_t::update_export_keep() {
     int requested[RESOURCES_MAX] = {};
-    for (const auto& request : scenario_get_visible_requests()) {
+    for (const auto& request : scenario_requests().visible()) {
         if (request.resource >= RESOURCES_MIN && request.resource < RESOURCES_MAX) {
             requested[request.resource] += request.resource_amount();
         }

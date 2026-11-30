@@ -453,7 +453,6 @@ void GamestateIO::start_loaded_file() {
         scenario_criteria().init_max_year();
         g_invasions.init();
         g_distant_battle.determine_distant_battle_city();
-        scenario_request_init();
         scenario_demand_change_init();
         scenario_price_change_init();
     }

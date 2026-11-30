@@ -542,7 +542,7 @@ void distant_battles_t::fight_distant_battle() {
             }
             drain_activated_events(before);
             // Troop asks defer emit until battle resolves (see scenario_request_dispatch).
-            scenario_request_emit_cleared(*ev, won);
+            scenario_requests().emit_cleared(*ev, won);
         }
     }
 
