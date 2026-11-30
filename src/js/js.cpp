@@ -350,11 +350,11 @@ int js_vm_trypcall_keep_result(js_State *J, int params) {
 
         // An error thrown from a mod's code drops that mod (VM rebuild without it) instead of
         // stopping every JS call until the next rebuild.
-        xstring owner = mods_owner_of_script(error_msg->value.c_str());
+        xstring owner = mods_manager().owner_of_script(error_msg->value.c_str());
         if (owner.empty() && J->isobject(-1) && J->hasproperty(-1, property_stackTrace)) {
             J->getproperty(-1, property_stackTrace);
             if (J->isstring(-1)) {
-                owner = mods_owner_of_script(js_tostring(J, -1)->value.c_str());
+                owner = mods_manager().owner_of_script(js_tostring(J, -1)->value.c_str());
             }
             js_pop(J, 1);
         }
@@ -363,7 +363,7 @@ int js_vm_trypcall_keep_result(js_State *J, int params) {
             pcstr msg = error_msg->value.c_str();
             pcstr eol = strchr(msg, '\n');
             reason.printf("%.*s", eol ? (int)(eol - msg) : (int)strlen(msg), msg);
-            mods_mark_broken(owner, reason.c_str());
+            mods_manager().mark_broken(owner, reason.c_str());
             vm.have_error = 0;
         }
 
@@ -542,7 +542,7 @@ int js_vm_load_file_and_exec(pcstr path) {
     pcstr npath = (*path == ':') ? (path + 1) : path;
 
     if (!prefer_internal_script) {
-        auto r = mods_find_script(npath, true);
+        auto r = mods_manager().find_script(npath, true);
         if (!!r.reader) {
             startup_log("js open", r.path.c_str());
             const uint32_t fsize = r.reader->size();
@@ -552,7 +552,7 @@ int js_vm_load_file_and_exec(pcstr path) {
             int error = js_ploadstring(vm.J, r.path.c_str(), data.c_str());
             if (error) {
                 js_vm_log_script_parse_or_compile_failure(vm.J, r.path.c_str());
-                mods_mark_broken(r.mod, r.path.c_str());
+                mods_manager().mark_broken(r.mod, r.path.c_str());
                 startup_log("js parse failed", r.path.c_str());
                 return 0;
             }
@@ -561,7 +561,7 @@ int js_vm_load_file_and_exec(pcstr path) {
             js_getglobal(vm.J, "");
             int ok = js_vm_trypcall(vm.J, 0);
             if (!ok) {
-                mods_mark_broken(r.mod, r.path.c_str());
+                mods_manager().mark_broken(r.mod, r.path.c_str());
                 // The mod is dropped on the next rebuild; the rest of the queue still has to run.
                 js_vm_reset_error();
                 logs::error("Fatal error on call base after load %s", r.path.c_str());
@@ -720,7 +720,7 @@ bool js_vm_sync(const xstring &mission_id) {
                 break;
             }
             vm.requeue_mods = false;
-            mods_queue_enabled_scripts();
+            mods_manager().queue_enabled_scripts();
             if (i >= (int)vm.files2load.size()) {
                 break;
             }

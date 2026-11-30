@@ -25,13 +25,14 @@
 #include <curl/curl.h>
 #endif
 
-mods_mananger g_mods;
+mods_manager_t& mods_manager() {
+    static mods_manager_t instance;
+    return instance;
+}
+
 mods_config ANK_VARIABLE_N(g_mods_config, "mods_config");
 
 namespace {
-    vfs::path g_mods_directory_override;
-    bool g_mods_isolated = false;
-
     struct mod_dir_entry {
         std::string name;
         bool folder;
@@ -126,8 +127,8 @@ static bool mods_id_less(const xstring& a, const xstring& b) {
     return c != 0 ? c < 0 : strcmp(a.c_str(), b.c_str()) < 0;
 }
 
-mod_info* mods_mananger::find(xstring id) const {
-    for (const auto& m : list) {
+mod_info* mods_manager_t::find(xstring id) const {
+    for (const auto& m : _list) {
         if (m->name == id) {
             return m.get();
         }
@@ -135,21 +136,21 @@ mod_info* mods_mananger::find(xstring id) const {
     return nullptr;
 }
 
-mod_info& mods_mananger::add(xstring id) {
+mod_info& mods_manager_t::add(xstring id) {
     if (mod_info* existing = find(id)) {
         return *existing;
     }
-    auto pos = std::upper_bound(list.begin(), list.end(), id,
+    auto pos = std::upper_bound(_list.begin(), _list.end(), id,
       [](const xstring& v, const std::unique_ptr<mod_info>& m) { return mods_id_less(v, m->name); });
-    auto it = list.insert(pos, std::make_unique<mod_info>());
+    auto it = _list.insert(pos, std::make_unique<mod_info>());
     (*it)->name = id;
     return **it;
 }
 
-static void mods_log_conflicts() {
-    auto report = [](const mod_info& winner, const hvector<xstring, 32>& entries, auto find) {
+void mods_manager_t::log_conflicts() const {
+    auto report = [this](const mod_info& winner, const hvector<xstring, 32>& entries, auto find) {
         for (const auto& e : entries) {
-            for (const auto& other : g_mods.list) {
+            for (const auto& other : _list) {
                 if (other.get() == &winner) {
                     break;
                 }
@@ -161,7 +162,7 @@ static void mods_log_conflicts() {
         }
     };
 
-    for (const auto& m : g_mods.list) {
+    for (const auto& m : _list) {
         if (m->enabled && m->mounted) {
             report(*m, m->scripts, &mod_info::find_script);
             report(*m, m->sounds, &mod_info::find_sound);
@@ -197,12 +198,6 @@ namespace {
         return text;
     }
 
-    // The load does not switch mods on or off: which set is right is the player's call.
-    // Mods of the last loaded save when they differ from the enabled ones; consumed by
-    // mods_apply_saved_mods.
-    std::vector<saved_mod> g_save_mods_pending;
-    bool g_save_mods_differ = false;
-
     bool mods_saved_contains(const std::vector<saved_mod>& saved, xstring id) {
         return std::any_of(saved.begin(), saved.end(), [id](const saved_mod& m) { return m.id == id; });
     }
@@ -210,7 +205,7 @@ namespace {
     std::vector<saved_mod> mods_missing(const std::vector<saved_mod>& saved) {
         std::vector<saved_mod> missing;
         for (const auto& m : saved) {
-            const mod_info* mod = g_mods.find(m.id);
+            const mod_info* mod = mods_manager().find(m.id);
             if (!mod || !mod->downloaded) {
                 missing.push_back(m);
             }
@@ -219,9 +214,9 @@ namespace {
     }
 } // namespace
 
-std::vector<saved_mod> mods_active_list() {
+std::vector<saved_mod> mods_manager_t::active_list() const {
     std::vector<saved_mod> active;
-    for (const auto& m : g_mods.list) {
+    for (const auto& m : _list) {
         if (m->enabled && m->mounted && !m->broken) {
             active.push_back({m->name, m->version});
         }
@@ -229,11 +224,11 @@ std::vector<saved_mod> mods_active_list() {
     return active;
 }
 
-void mods_check_save(const std::vector<saved_mod>& saved) {
-    const std::vector<saved_mod> active = mods_active_list();
-    g_save_mods_differ = !(saved == active);
-    g_save_mods_pending = g_save_mods_differ ? saved : std::vector<saved_mod>{};
-    if (!g_save_mods_differ) {
+void mods_manager_t::check_save(const std::vector<saved_mod>& saved) {
+    const std::vector<saved_mod> active = active_list();
+    _save_mods_differ = !(saved == active);
+    _save_mods_pending = _save_mods_differ ? saved : std::vector<saved_mod>{};
+    if (!_save_mods_differ) {
         if (!saved.empty()) {
             logs::info("[mods] the save's mods match the enabled ones: %s", mods_describe(saved).c_str());
         }
@@ -247,7 +242,7 @@ void mods_check_save(const std::vector<saved_mod>& saved) {
         text += "; not installed: " + mods_describe(missing);
     }
     logs::warn("[mods] %s", text.c_str());
-    if (g_mods_isolated) {
+    if (_isolated) {
         return;
     }
 
@@ -259,31 +254,31 @@ void mods_check_save(const std::vector<saved_mod>& saved) {
         popup_dialog::show(xstring(localization().text_from_key("#popup_dialog_save_mods_differ")), body,
           e_popup_btns_yesno, [](bool accepted) {
               if (accepted) {
-                  mods_apply_saved_mods();
+                  mods_manager().apply_saved_mods();
               }
           });
     });
 }
 
-void mods_forget_saved() {
-    g_save_mods_differ = false;
-    g_save_mods_pending.clear();
+void mods_manager_t::forget_saved() {
+    _save_mods_differ = false;
+    _save_mods_pending.clear();
 }
 
-bool mods_apply_saved_mods() {
-    if (!g_save_mods_differ) {
+bool mods_manager_t::apply_saved_mods() {
+    if (!_save_mods_differ) {
         return false;
     }
-    g_save_mods_differ = false;
+    _save_mods_differ = false;
 
-    const std::vector<saved_mod> saved = std::move(g_save_mods_pending);
-    g_save_mods_pending.clear();
-    for (auto& m : g_mods.list) {
+    const std::vector<saved_mod> saved = std::move(_save_mods_pending);
+    _save_mods_pending.clear();
+    for (auto& m : _list) {
         if (m->downloaded) {
             m->enabled = mods_saved_contains(saved, m->name);
         }
     }
-    mods_remount();
+    remount();
 
     const xstring save = game.session.last_loaded_mission;
     logs::info("[mods] switched to the save's mods (%s), reloading %s", mods_describe(saved).c_str(), save.c_str());
@@ -294,19 +289,19 @@ bool mods_apply_saved_mods() {
     return true;
 }
 
-void mods_queue_enabled_scripts() {
-    for (const auto& it : g_mods.list) {
+void mods_manager_t::queue_enabled_scripts() {
+    for (const auto& it : _list) {
         if (it->enabled && it->mounted && !it->broken) {
             mods_queue_scripts(*it);
         }
     }
 }
 
-xstring mods_owner_of_script(pcstr text) {
+xstring mods_manager_t::owner_of_script(pcstr text) const {
     if (!text || !*text) {
         return {};
     }
-    for (const auto& m : g_mods.list) {
+    for (const auto& m : _list) {
         if (!m->mounted || m->path.empty()) {
             continue;
         }
@@ -321,8 +316,8 @@ xstring mods_owner_of_script(pcstr text) {
     return {};
 }
 
-bool mods_mark_broken(xstring id, pcstr reason) {
-    mod_info* mod = g_mods.find(id);
+bool mods_manager_t::mark_broken(xstring id, pcstr reason) {
+    mod_info* mod = find(id);
     if (!mod || mod->broken) {
         return false;
     }
@@ -333,8 +328,8 @@ bool mods_mark_broken(xstring id, pcstr reason) {
     return true;
 }
 
-vfs::path mods_directory() {
-    return g_mods_directory_override.empty() ? vfs::path("mods") : g_mods_directory_override;
+vfs::path mods_manager_t::directory() const {
+    return _directory_override.empty() ? vfs::path("mods") : _directory_override;
 }
 
 static bool mods_valid_name(const xstring& name) {
@@ -349,19 +344,19 @@ static bool mods_valid_name(const xstring& name) {
     return true;
 }
 
-mod_info* mods_add_remote_file(xstring name, xstring uri) {
+mod_info* mods_manager_t::add_remote_file(xstring name, xstring uri) {
     if (!mods_valid_name(name)) {
         logs::error("[mods] bad mod name \"%s\" in the catalog, ignored", name.empty() ? "" : name.c_str());
         return nullptr;
     }
 
-    mod_info* it = g_mods.find(name);
+    mod_info* it = find(name);
 
     if (it) {
         return it;
     }
 
-    auto& new_mod = g_mods.add(name);
+    auto& new_mod = add(name);
     new_mod.path = "";
     new_mod.downloaded = false;
     new_mod.url = uri;
@@ -370,29 +365,29 @@ mod_info* mods_add_remote_file(xstring name, xstring uri) {
     return &new_mod;
 }
 
-vfs::path mods_get_path(xstring name) {
-    mod_info* it = g_mods.find(name);
+vfs::path mods_manager_t::path_of(xstring name) const {
+    mod_info* it = find(name);
     if (!it) {
         return "";
     }
     return it->path.c_str();
 }
 
-bool mods_get_enabled(xstring name) {
-    mod_info* it = g_mods.find(name);
+bool mods_manager_t::is_enabled(xstring name) const {
+    mod_info* it = find(name);
     if (!it) {
         return false;
     }
     return it->enabled;
 }
 
-void mods_set_enabled(xstring name, bool enabled) {
-    mod_info* it = g_mods.find(name);
+void mods_manager_t::set_enabled(xstring name, bool enabled) {
+    mod_info* it = find(name);
     if (!it) {
         return;
     }
     it->enabled = enabled;
-    mods_save();
+    save();
 }
 
 #ifdef GAME_HAVE_CURL
@@ -422,7 +417,7 @@ static int mods_download_progress_callback(void* clientp, curl_off_t dltotal, cu
     if (progress != data->last_progress) {
         data->last_progress = progress;
         game.add_frame_end_event([id = data->id, progress] {
-            if (mod_info* mod = g_mods.find(xstring(id.c_str()))) {
+            if (mod_info* mod = mods_manager().find(xstring(id.c_str()))) {
                 mod->download_progress = (uint8_t)progress;
             }
         });
@@ -487,7 +482,7 @@ static void mods_finish_download(const mod_download_job& job) {
     const std::filesystem::path& final_path = job.final_path;
     bool ok = job.ok;
     std::error_code ec;
-    mod_info* mod = g_mods.find(xstring(id.c_str()));
+    mod_info* mod = mods_manager().find(xstring(id.c_str()));
     if (ok && mod) {
         std::filesystem::rename(part_path, final_path, ec);
         if (ec) {
@@ -504,7 +499,7 @@ static void mods_finish_download(const mod_download_job& job) {
         return;
     }
 
-    const vfs::path mod_path(mods_directory(), "/", final_path.filename().string().c_str());
+    const vfs::path mod_path(mods_manager().directory(), "/", final_path.filename().string().c_str());
     const vfs::ZipArchive archive(mod_path);
     mod_pack_slot slot;
     if (!archive.isValid() || !mods_reserve_pack(id.c_str(), mods_count_images(archive), slot)) {
@@ -524,17 +519,17 @@ static void mods_finish_download(const mod_download_job& job) {
 }
 #endif
 
-void mods_download_info_async() {
-    g_mods.inupdate = true;
-    game.add_frame_end_event([]() {
-        mods_refresh_available_list();
-        g_mods.inupdate = false;
-        events::emit(event_mods_info_updated{static_cast<uint64_t>(g_mods.list.size())});
+void mods_manager_t::download_info_async() {
+    _inupdate = true;
+    game.add_frame_end_event([this]() {
+        refresh_available_list();
+        _inupdate = false;
+        events::emit(event_mods_info_updated{static_cast<uint64_t>(_list.size())});
     });
 }
 
-void mods_download_mod_async(xstring name) {
-    mod_info* it = g_mods.find(name);
+void mods_manager_t::download_mod_async(xstring name) {
+    mod_info* it = find(name);
     if (!it) {
         logs::error("Mod not found: %s", name.c_str());
         return;
@@ -562,7 +557,7 @@ void mods_download_mod_async(xstring name) {
     }
 
 #ifdef GAME_HAVE_CURL
-    const std::filesystem::path mods_dir = mods_directory().resolve().c_str();
+    const std::filesystem::path mods_dir = directory().resolve().c_str();
     std::error_code ec;
     std::filesystem::create_directories(mods_dir, ec);
     auto job = std::make_shared<mod_download_job>();
@@ -582,19 +577,19 @@ void mods_download_mod_async(xstring name) {
 #endif
 }
 
-void mods_toggle(xstring name) {
-    mod_info* it = g_mods.find(name);
+void mods_manager_t::toggle(xstring name) {
+    mod_info* it = find(name);
     if (!it) {
         return;
     }
 
     it->enabled = !it->enabled;
-    mods_save();
+    save();
 }
 
-void mods_remount() {
+void mods_manager_t::remount() {
     bool reset_vm = false;
-    for (auto& it : g_mods.list) {
+    for (auto& it : _list) {
         if (!it->downloaded) {
             continue;
         }
@@ -649,15 +644,15 @@ void mods_remount() {
         js_vm_request_reset();
     }
 
-    mods_log_conflicts();
-    mods_save();
+    log_conflicts();
+    save();
 }
 
-void mods_init(const mods_options& opts) {
-    g_mods.list.clear();
+void mods_manager_t::init(const mods_options& opts) {
+    _list.clear();
 
-    g_mods_isolated = opts.isolated;
-    g_mods_directory_override.clear();
+    _isolated = opts.isolated;
+    _directory_override.clear();
     vfs::path requested = opts.directory;
     if (requested.empty() && opts.isolated) {
         for (pcstr fixture : {"tests/fixtures/mods", "../tests/fixtures/mods"}) {
@@ -669,12 +664,12 @@ void mods_init(const mods_options& opts) {
     }
     if (!requested.empty()) {
         std::error_code ec;
-        g_mods_directory_override = std::filesystem::absolute(requested.c_str(), ec).generic_string();
-        logs::info("[mods] directory %s", g_mods_directory_override.c_str());
+        _directory_override = std::filesystem::absolute(requested.c_str(), ec).generic_string();
+        logs::info("[mods] directory %s", _directory_override.c_str());
     }
-    const vfs::path dir = mods_directory();
+    const vfs::path dir = directory();
 
-    auto append_mod = [&dir](const mod_dir_entry& entry) {
+    auto append_mod = [this, &dir](const mod_dir_entry& entry) {
         pcstr file = entry.name.c_str();
         bstring128 mod_name_short(file);
         if (!entry.folder) {
@@ -682,7 +677,7 @@ void mods_init(const mods_options& opts) {
         }
 
         xstring mod_name(mod_name_short.c_str());
-        if (g_mods.find(mod_name)) {
+        if (find(mod_name)) {
             logs::warn("[mods] duplicate id %s: %s ignored", mod_name.c_str(), file);
             return;
         }
@@ -700,7 +695,7 @@ void mods_init(const mods_options& opts) {
             }
         }
 
-        mod_info& mod = g_mods.add(mod_name);
+        mod_info& mod = add(mod_name);
         mod.path = mod_path;
         mod.name = mod_name;
         mod.downloaded = true;
@@ -720,7 +715,7 @@ void mods_init(const mods_options& opts) {
     };
 
     std::vector<mod_dir_entry> entries;
-    if (!g_mods_directory_override.empty()) {
+    if (!_directory_override.empty()) {
         entries = mods_list_override_dir(dir);
     } else if (!opts.isolated) {
         entries = mods_list_data_dir();
@@ -728,11 +723,11 @@ void mods_init(const mods_options& opts) {
     for (const auto& entry : entries) {
         append_mod(entry);
     }
-    mods_refresh_from_config();
+    refresh_from_config();
 }
 
-const mod_info& mods_find(xstring hash) {
-    mod_info* it = g_mods.find(hash);
+const mod_info& mods_manager_t::info(xstring hash) const {
+    mod_info* it = find(hash);
     if (it) {
         return *it;
     }
@@ -741,7 +736,7 @@ const mod_info& mods_find(xstring hash) {
     return dummy;
 }
 
-vfs::path mods_exist_audio(pcstr wav_path) {
+vfs::path mods_manager_t::exist_audio(pcstr wav_path) const {
     if (!wav_path || !*wav_path) {
         return {};
     }
@@ -755,7 +750,7 @@ vfs::path mods_exist_audio(pcstr wav_path) {
     }
 
     vfs::path found;
-    for (const auto &it : g_mods.list) {
+    for (const auto& it : _list) {
         if (!it->enabled || !it->downloaded || it->broken) {
             continue;
         }
@@ -777,8 +772,8 @@ vfs::path mods_exist_audio(pcstr wav_path) {
     return found;
 }
 
-mod_reader mods_find_audio(pcstr wav_path) {
-    vfs::path path = mods_exist_audio(wav_path);
+mod_reader mods_manager_t::find_audio(pcstr wav_path) const {
+    vfs::path path = exist_audio(wav_path);
     if (path.empty()) {
         return {};
     }
@@ -791,12 +786,12 @@ mod_reader mods_find_audio(pcstr wav_path) {
     return {};
 }
 
-mod_reader mods_find_script(pcstr script_path, bool find_in_enabled) {
+mod_reader mods_manager_t::find_script(pcstr script_path, bool find_in_enabled) const {
     if (!script_path || !*script_path) {
         return {};
     }
 
-    for (auto rit = g_mods.list.rbegin(); rit != g_mods.list.rend(); ++rit) {
+    for (auto rit = _list.rbegin(); rit != _list.rend(); ++rit) {
         const auto& it = *rit;
         if (!it->enabled || it->broken) {
             continue;
@@ -817,13 +812,13 @@ mod_reader mods_find_script(pcstr script_path, bool find_in_enabled) {
     return {};
 }
 
-void mods_save() {
-    if (g_mods_isolated) {
+void mods_manager_t::save() {
+    if (_isolated) {
         return;
     }
 
     std::string enabled_mods;
-    for (const auto& it : g_mods.list) {
+    for (const auto& it : _list) {
         if (it->enabled) {
             enabled_mods.append(it->name.c_str());
             enabled_mods.append(",");
@@ -833,8 +828,8 @@ void mods_save() {
     game_features::save();
 }
 
-void mods_load() {
-    if (g_mods_isolated) {
+void mods_manager_t::load() {
+    if (_isolated) {
         return;
     }
 
@@ -844,16 +839,16 @@ void mods_load() {
     string_to_array_t(mod_names, enabled_mods.c_str(), ',');
 
     for (const auto& name : mod_names) {
-        mod_info* it = g_mods.find(xstring(name.c_str()));
+        mod_info* it = find(xstring(name.c_str()));
         if (it) {
             it->enabled = true;
         }
     }
 }
 
-void mods_refresh_from_config() {
+void mods_manager_t::refresh_from_config() {
     for (const auto& cmod : g_mods_config.mods_list) {
-        mod_info* mod = mods_add_remote_file(cmod.name, cmod.url);
+        mod_info* mod = add_remote_file(cmod.name, cmod.url);
         if (!mod) {
             continue;
         }
@@ -864,9 +859,9 @@ void mods_refresh_from_config() {
     }
 }
 
-void mods_refresh_available_list() {
-    mods_refresh_from_config();
-    mods_remount();
+void mods_manager_t::refresh_available_list() {
+    refresh_from_config();
+    remount();
 }
 
 static bool is_sound_file(pcstr name) {

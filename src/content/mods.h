@@ -22,10 +22,6 @@ struct saved_mod {
     bool operator==(const saved_mod& o) const { return same(id, o.id) && same(version, o.version); }
 };
 
-std::vector<saved_mod> mods_active_list();
-void mods_check_save(const std::vector<saved_mod>& saved);
-void mods_forget_saved();
-
 struct mod_entry {
     xstring name;
     xstring desc;
@@ -69,25 +65,6 @@ struct mod_reader {
     xstring mod;
 };
 
-// Mod order and conflicts
-// -----------------------
-// Mods are kept sorted by id (file or folder name, case-insensitive). That is the order in which
-// they are mounted, get image pack slots and run their scripts, and it is the only conflict rule:
-// when two enabled mods provide the same file (script or sound), the one later in id order wins
-// (e.g. `b_mod/speech.js` over `a_mod/speech.js`); a mod file always wins over the built-in one.
-// mods_remount logs every such clash as "[mods] conflict <path>: <winner> overrides <loser>".
-// Image packs never clash: each mod's pack is named after its id.
-struct mods_mananger {
-    // unique_ptr keeps mod_info addresses stable while the list grows.
-    std::vector<std::unique_ptr<mod_info>> list;
-    bool inupdate = false;
-
-    mod_info* find(xstring id) const;
-    mod_info& add(xstring id);
-};
-
-extern mods_mananger g_mods;
-
 struct mods_options {
     vfs::path directory; // empty: "mods" under the Pharaoh data directory
     // --integraltests: mods only from `directory` (default tests/fixtures/mods), none enabled
@@ -95,31 +72,67 @@ struct mods_options {
     bool isolated = false;
 };
 
-vfs::path mods_get_path(xstring hash);
-bool mods_get_enabled(xstring hash);
-void mods_set_enabled(xstring hash, bool enabled);
-void mods_toggle(xstring hash);
-void mods_init(const mods_options& opts);
-vfs::path mods_directory();
-// Queues the scripts of every mounted, working mod; js_vm_sync calls it after a VM reset.
-void mods_queue_enabled_scripts();
-// Id of the mounted mod whose file path appears in `text` (a script name, error or stack trace).
-xstring mods_owner_of_script(pcstr text);
-// Marks the mod broken and asks for a VM rebuild without it. False if it was already broken.
-bool mods_mark_broken(xstring id, pcstr reason);
-// After loading a save made with other mods: enable exactly the save's installed mods and load the
-// save again. False when the last load had no mismatch.
-bool mods_apply_saved_mods();
-const mod_info& mods_find(xstring hash);
-void mods_remount();
-void mods_save();
-void mods_load();
-void mods_refresh_from_config();
-void mods_refresh_available_list();
-void mods_download_mod_async(xstring name);
-void mods_download_info_async();
+// Mod order and conflicts
+// -----------------------
+// Mods are kept sorted by id (file or folder name, case-insensitive). That is the order in which
+// they are mounted, get image pack slots and run their scripts, and it is the only conflict rule:
+// when two enabled mods provide the same file (script or sound), the one later in id order wins
+// (e.g. `b_mod/speech.js` over `a_mod/speech.js`); a mod file always wins over the built-in one.
+// remount logs every such clash as "[mods] conflict <path>: <winner> overrides <loser>".
+// Image packs never clash: each mod's pack is named after its id.
+class mods_manager_t {
+public:
+    mod_info* find(xstring id) const;
+    const mod_info& info(xstring id) const;
+    const std::vector<std::unique_ptr<mod_info>>& entries() const { return _list; }
+    bool in_update() const { return _inupdate; }
 
-mod_reader mods_find_script(pcstr script_path, bool find_in_enabled);
-mod_reader mods_find_audio(pcstr wav_path);
+    void init(const mods_options& opts);
+    vfs::path directory() const;
+    vfs::path path_of(xstring id) const;
+    bool is_enabled(xstring id) const;
+    void set_enabled(xstring id, bool enabled);
+    void toggle(xstring id);
+    void remount();
+    void save();
+    void load();
+    void refresh_from_config();
+    void refresh_available_list();
+    void download_mod_async(xstring id);
+    void download_info_async();
 
-vfs::path mods_exist_audio(pcstr wav_path);
+    // Queues the scripts of every mounted, working mod; js_vm_sync calls it after a VM reset.
+    void queue_enabled_scripts();
+    // Id of the mounted mod whose file path appears in `text` (a script name, error or stack trace).
+    xstring owner_of_script(pcstr text) const;
+    // Marks the mod broken and asks for a VM rebuild without it. False if it was already broken.
+    bool mark_broken(xstring id, pcstr reason);
+
+    std::vector<saved_mod> active_list() const;
+    void check_save(const std::vector<saved_mod>& saved);
+    void forget_saved();
+    // After loading a save made with other mods: enable exactly the save's installed mods and load the
+    // save again. False when the last load had no mismatch.
+    bool apply_saved_mods();
+
+    mod_reader find_script(pcstr script_path, bool find_in_enabled) const;
+    mod_reader find_audio(pcstr wav_path) const;
+    vfs::path exist_audio(pcstr wav_path) const;
+
+private:
+    mod_info& add(xstring id);
+    mod_info* add_remote_file(xstring name, xstring uri);
+    void log_conflicts() const;
+
+    // unique_ptr keeps mod_info addresses stable while the list grows.
+    std::vector<std::unique_ptr<mod_info>> _list;
+    bool _inupdate = false;
+    vfs::path _directory_override;
+    bool _isolated = false;
+    // The load does not switch mods on or off: which set is right is the player's call.
+    // Mods of the last loaded save when they differ from the enabled ones; consumed by apply_saved_mods.
+    std::vector<saved_mod> _save_mods_pending;
+    bool _save_mods_differ = false;
+};
+
+mods_manager_t& mods_manager();

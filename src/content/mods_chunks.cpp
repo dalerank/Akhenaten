@@ -10,7 +10,7 @@ static constexpr int MODS_CHUNK_MAX = 32;
 void mods_chunk::bind_data(io_buffer* iob) {
     std::vector<saved_mod> list;
     if (!iob->is_read_access()) {
-        list = mods_active_list();
+        list = mods_manager().active_list();
     }
     uint16_t count = (uint16_t)std::min<size_t>(list.size(), MODS_CHUNK_MAX);
     uint16_t reserved = 0;
@@ -23,10 +23,10 @@ void mods_chunk::bind_data(io_buffer* iob) {
     }
     if (iob->is_read_access()) {
         list.resize(std::min<int>(count, MODS_CHUNK_MAX));
-        mods_check_save(list);
+        mods_manager().check_save(list);
     }
 }
 
 void mods_chunk::load_defaults() {
-    mods_forget_saved();
+    mods_manager().forget_saved();
 }

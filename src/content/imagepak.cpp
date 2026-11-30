@@ -506,7 +506,7 @@ bool imagepak::load_zip_pak(vfs::path pak, int starting_index) {
     bool found = false;
     vfs::path datafile;
 
-    const vfs::path mod_path = mods_get_path(xstring(pak.c_str()));
+    const vfs::path mod_path = mods_manager().path_of(xstring(pak.c_str()));
     if (!mod_path.empty() && vfs::file_exists(mod_path)) {
         datafile = mod_path;
         found = true;

@@ -847,7 +847,7 @@ static std::string save_roundtrip(pcstr filename, bool via_file) {
 
 // The "Yes" of the save-mods popup, which tests never show.
 static bool __test_mods_apply_saved() {
-    return mods_apply_saved_mods();
+    return mods_manager().apply_saved_mods();
 }
 ANK_FUNCTION(__test_mods_apply_saved);
 

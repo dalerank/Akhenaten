@@ -74,7 +74,7 @@ bool sound_speech_t::try_rel(pcstr rel, vfs::path& fs_path) {
         with_audio = vfs::path(vfs::content_audio, rel);
     }
 
-    vfs::path from_mods = mods_exist_audio(with_audio);
+    vfs::path from_mods = mods_manager().exist_audio(with_audio);
     if (!from_mods.empty()) {
         fs_path = from_mods;
         return true;
