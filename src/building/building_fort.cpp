@@ -74,7 +74,7 @@ static uint8_t free_batalion_index() {
             used[f.batalion_id] = true;
         }
     }
-    const int max_index = std::min<int>(formation_get_max_forts(), 9);
+    const int max_index = std::min<int>(g_formations.max_forts(), 9);
     for (int index = 1; index <= max_index; index++) {
         if (!used[index]) {
             return index;
@@ -90,7 +90,7 @@ int building_fort::placement_rotation() {
 formation_id building_fort::create_batalion() {
     g_formations.calculate_batalion_totals();
 
-    formation *m = formation_get_free(1);
+    formation* m = g_formations.get_free(1);
     if (!m->id) {
         return 0;
     }

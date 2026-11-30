@@ -862,7 +862,7 @@ int __test_player_transport_spawn_for_embark(int soldier_count) {
         wharf->set_water_access_tiles({water, water});
     }
 
-    formation* m = formation_get_free(1);
+    formation* m = g_formations.get_free(1);
     if (!m || !m->id) {
         logs::info("[test:103] spawn fail: formation");
         return 0;
@@ -890,7 +890,7 @@ int __test_player_transport_spawn_for_embark(int soldier_count) {
         }
         s->faction_id = 1;
         s->formation_id = m->id;
-        s->index_in_formation = (uint8_t)formation_add_figure(m->id, s->id, 1, 0, s->max_damage());
+        s->index_in_formation = (uint8_t)g_formations.add_figure(m->id, s->id, 1, 0, s->max_damage());
         s->action_state = ACTION_4_SOLDIER_AT_STANDARD;
         s->formation_at_rest = 1;
         spawned_soldiers++;
@@ -1402,7 +1402,7 @@ ANK_FUNCTION_1(__test_invasion_landing_message);
 // A land company of `soldier_count` infantry at the map centre, in empire service; returns its formation id.
 static int __test_land_company_create(int soldier_count) {
     const tile2i tile(g_scenario.map.width / 2, g_scenario.map.height / 2);
-    formation* m = formation_get_free(1);
+    formation* m = g_formations.get_free(1);
     if (!m || !m->id) {
         return 0;
     }
@@ -1428,7 +1428,7 @@ static int __test_land_company_create(int soldier_count) {
         }
         s->faction_id = 1;
         s->formation_id = m->id;
-        s->index_in_formation = (uint8_t)formation_add_figure(m->id, s->id, 1, 0, s->max_damage());
+        s->index_in_formation = (uint8_t)g_formations.add_figure(m->id, s->id, 1, 0, s->max_damage());
         s->action_state = ACTION_4_SOLDIER_AT_STANDARD;
         s->formation_at_rest = 1;
     }

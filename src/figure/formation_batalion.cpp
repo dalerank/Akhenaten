@@ -74,7 +74,7 @@ static int prepare_to_move(formation* m) {
     }
 
     if (m->months_low_morale == 1) {
-        formation_change_morale(m, 10); // yay, we can move!
+        m->change_morale(10); // yay, we can move!
     }
 
     return 1;
@@ -219,14 +219,14 @@ void formations_t::batalions_update() {
             continue;
         }
 
-        formation_decrease_monthly_counters(m);
+        m->decrease_monthly_counters();
         if (city_figures().total_invading_enemies() <= 0) {
-            formation_clear_monthly_counters(m);
+            m->clear_monthly_counters();
         }
 
         for (int n = 0; n < formation::max_figures_count; n++) {
             if (figure_get(m->figures[n])->in_attack()) {
-                formation_record_fight(m);
+                m->record_fight();
             }
         }
 

@@ -148,8 +148,16 @@ struct formation {
         tile2i home;
     } prev;
 
+    void set_destination(tile2i tile) { destination = tile; }
     void set_destination_building(tile2i tile, int building_id);
     bool has_low_morale();
+    void change_morale(int amount);
+    void update_morale_after_death();
+    void record_missile_fired() { missile_fired = 6; }
+    void record_missile_attack(int from_formation_id);
+    void record_fight() { recent_fight = 6; }
+    void decrease_monthly_counters();
+    void clear_monthly_counters();
     const bool valid() const { return id != 0; }
 
     svector<figure *, max_figures_count> valid_figures();
@@ -183,62 +191,56 @@ struct formations_t {
     void update_enemy_formation(formation* m, int* target_found);
 
     void enemy_update();
+
+    formation* create_herd(e_figure_type figure_type, tile2i tile, int num_animals);
+    int create_enemy(e_figure_type figure_type, tile2i tile, e_formation_layout layout, int orientation,
+      e_enemy_type enemy_type, e_formation_attack_type attack_type, int invasion_id, int invasion_sequence);
+    formation* get_free(int start_index);
+
+    template <typename F>
+    void foreach (F func) {
+        for (int i = 1; i < MAX_FORMATIONS; i++) {
+            if (formations[i].in_use) {
+                func(&formations[i]);
+            }
+        }
+    }
+
+    template <typename T, typename F>
+    void get_if(T& arr, F func) {
+        foreach ([&](formation* m) {
+            if (func(m)) {
+                arr.push_back(m);
+            }
+        })
+            ;
+    }
+
+    int grid_offset_for_invasion(int invasion_sequence) const;
+    void kingdome_pause();
+    void kingdome_retreat();
+    int num_forts() const;
+    int max_forts() const;
+
+    void update_monthly_morale_at_rest();
+    int add_figure(int formation_id, int figure_id, int deployed, int damage, int max_damage);
+    void move_herds_away(tile2i tile);
+    void update_all(bool skip_morale);
+
+private:
+    int free_index(int start_index) const;
+    int create(e_figure_type figure_type, e_formation_layout layout, int orientation, tile2i tile);
+    void change_all_morale(int legion, int enemy);
+    void update_monthly_morale_deployed();
+    void clear_figures();
+    void update_direction(formation& f, int first_figure_direction);
+    void update_directions();
+    void set_legion_max_figures();
 };
 
 extern formations_t g_formations;
 
 
-formation* formation_create_herd(e_figure_type figure_type, tile2i tile, int num_animals);
-int formation_create_enemy(e_figure_type figure_type, tile2i tile, e_formation_layout layout, int orientation, e_enemy_type enemy_type, e_formation_attack_type attack_type, int invasion_id, int invasion_sequence);
-
 formation* formation_get(int formation_id);
-formation *formation_get_free(int start_index);
 
-template<typename F>
-inline void formations_foreach(F func) {
-    for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation* m = formation_get(i);
-        if (m->in_use) {
-            func(m);
-        }
-    }
-}
-
-template<typename T, typename F>
-inline void formations_get(T& arr, F func) {
-    formations_foreach([&] (auto *m) {
-        if (func(m)) {
-            arr.push_back(m);
-        }
-    });
-}
-
-void formation_record_missile_fired(formation* m);
-void formation_record_missile_attack(formation* m, int from_formation_id);
-void formation_record_fight(formation* m);
-
-int formation_grid_offset_for_invasion(int invasion_sequence);
-
-void formation_kingdome_pause(void);
-void formation_kingdome_retreat(void);
-
-int formation_get_num_forts();
-int formation_get_max_forts();
-
-void formation_change_morale(formation* m, int amount);
-void formation_update_morale_after_death(formation* m);
-
-void formation_update_monthly_morale_deployed(void);
-void formation_update_monthly_morale_at_rest(void);
-void formation_decrease_monthly_counters(formation* m);
-void formation_clear_monthly_counters(formation* m);
-
-void formation_set_destination(formation* m, tile2i tile);
-
-void formation_clear_figures(void);
-int formation_add_figure(int formation_id, int figure_id, int deployed, int damage, int max_damage);
-
-void formation_move_herds_away(tile2i tile);
-
-void formation_update_all(bool skip_morale);
 int formation_rioter_get_target_building(int* x_tile, int* y_tile);

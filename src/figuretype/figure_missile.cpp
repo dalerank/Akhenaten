@@ -251,7 +251,7 @@ void figure_arrow::figure_action() {
         target->wait_ticks = 0;
         target->play_die_sound();
         if (m) {
-            formation_update_morale_after_death(m);
+            m->update_morale_after_death();
         }
     } else {
         target->damage = (uint8_t)total;
@@ -323,13 +323,13 @@ void figure_missile::missile_hit_figure(figure_id target_id, int legionary_type)
         target->kill();
         target->wait_ticks = 0;
         target->play_die_sound();
-        formation_update_morale_after_death(m);
+        m->update_morale_after_death();
     }
 
     poof();
 
     int missile_formation = shooter()->formation_id;
-    formation_record_missile_attack(m, missile_formation);
+    m->record_missile_attack(missile_formation);
 }
 
 static bool spear_is_ship(e_figure_type type) {
@@ -401,7 +401,7 @@ static void spear_hit(figure_spear *spear, figure_id target_id, figure_id shoote
             target->wait_ticks = 0;
             target->play_die_sound();
             if (m && formation_id) {
-                formation_update_morale_after_death(m);
+                m->update_morale_after_death();
             }
         } else {
             target->damage = (uint16_t)total;

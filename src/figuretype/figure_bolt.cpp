@@ -50,7 +50,7 @@ void figure_bolt::figure_action() {
         target->wait_ticks = 0;
         target->play_die_sound();
         if (m) {
-            formation_update_morale_after_death(m);
+            m->update_morale_after_death();
         }
     } else {
         target->damage = (uint16_t)total;

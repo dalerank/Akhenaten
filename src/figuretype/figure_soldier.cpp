@@ -61,7 +61,7 @@ static void soldier_throw_missile(figure *f) {
         return;
     }
     figure_missile::create(f->id, f->tile, target->tile, FIGURE_JAVELIN);
-    formation_record_missile_fired(formation_get(f->formation_id));
+    formation_get(f->formation_id)->record_missile_fired();
 }
 
 static void soldier_advance_missile_frame(figure *f) {

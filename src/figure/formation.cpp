@@ -100,22 +100,22 @@ void formations_t::dispatch_batalions_to_distant_battle() {
     }
 }
 
-static int get_free_formation(int start_index) {
+int formations_t::free_index(int start_index) const {
     for (int i = start_index; i < MAX_FORMATIONS; i++) {
-        if (!g_formations.formations[i].in_use) {
+        if (!formations[i].in_use) {
             return i;
         }
     }
     return 0;
 }
 
-static int formation_create(e_figure_type figure_type, e_formation_layout layout, int orientation, tile2i tile) {
-    int formation_id = get_free_formation(10);
+int formations_t::create(e_figure_type figure_type, e_formation_layout layout, int orientation, tile2i tile) {
+    int formation_id = free_index(10);
     if (!formation_id) {
         return 0;
     }
 
-    formation* f = &g_formations.formations[formation_id];
+    formation* f = &formations[formation_id];
     f->faction_id = 0;
     f->tile = tile;
     f->destination = tile;
@@ -135,12 +135,12 @@ static int formation_create(e_figure_type figure_type, e_formation_layout layout
     return formation_id;
 }
 
-formation* formation_create_herd(e_figure_type figure_type, tile2i tile, int num_animals) {
-    int formation_id = formation_create(figure_type, FORMATION_HERD, 0, tile);
+formation* formations_t::create_herd(e_figure_type figure_type, tile2i tile, int num_animals) {
+    int formation_id = create(figure_type, FORMATION_HERD, 0, tile);
     if (!formation_id)
         return 0;
 
-    formation* f = &g_formations.formations[formation_id];
+    formation* f = &formations[formation_id];
     f->is_herd = 1;
     f->wait_ticks = 24;
     f->max_figures = num_animals;
@@ -148,12 +148,13 @@ formation* formation_create_herd(e_figure_type figure_type, tile2i tile, int num
     return f;
 }
 
-int formation_create_enemy(e_figure_type figure_type, tile2i tile, e_formation_layout layout, int orientation, e_enemy_type enemy_type, e_formation_attack_type attack_type, int invasion_id, int invasion_sequence) {
-    int formation_id = formation_create(figure_type, layout, orientation, tile);
+int formations_t::create_enemy(e_figure_type figure_type, tile2i tile, e_formation_layout layout, int orientation,
+  e_enemy_type enemy_type, e_formation_attack_type attack_type, int invasion_id, int invasion_sequence) {
+    int formation_id = create(figure_type, layout, orientation, tile);
     if (!formation_id)
         return 0;
 
-    formation* f = &g_formations.formations[formation_id];
+    formation* f = &formations[formation_id];
     f->attack_type = attack_type;
     f->orientation = orientation;
     f->enemy_type = enemy_type;
@@ -164,8 +165,8 @@ int formation_create_enemy(e_figure_type figure_type, tile2i tile, e_formation_l
     return formation_id;
 }
 
-formation *formation_get_free(int start_index) {
-    int formation_id = get_free_formation(start_index);
+formation* formations_t::get_free(int start_index) {
+    int formation_id = free_index(start_index);
     return formation_get(formation_id);
 }
 
@@ -177,22 +178,14 @@ formation* formation_get(int formation_id) {
     return &g_formations.formations[formation_id];
 }
 
-void formation_record_missile_fired(formation* m) {
-    m->missile_fired = 6;
+void formation::record_missile_attack(int from_formation_id) {
+    missile_attack_timeout = 6;
+    missile_attack_formation_id = from_formation_id;
 }
 
-void formation_record_missile_attack(formation* m, int from_formation_id) {
-    m->missile_attack_timeout = 6;
-    m->missile_attack_formation_id = from_formation_id;
-}
-
-void formation_record_fight(formation* m) {
-    m->recent_fight = 6;
-}
-
-int formation_grid_offset_for_invasion(int invasion_sequence) {
+int formations_t::grid_offset_for_invasion(int invasion_sequence) const {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation* m = &g_formations.formations[i];
+        const formation* m = &formations[i];
         if (m->in_use && !m->own_batalion && !m->is_herd && m->invasion_sequence == invasion_sequence) {
             if (m->home.valid()) {
                 return m->home.grid_offset();
@@ -204,19 +197,17 @@ int formation_grid_offset_for_invasion(int invasion_sequence) {
     return 0;
 }
 
-void formation_kingdome_pause(void) {
+void formations_t::kingdome_pause() {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        if (g_formations.formations[i].in_use == 1
-            && figure_is_kingdome_army(g_formations.formations[i].figure_type))
-            g_formations.formations[i].wait_ticks = 20;
+        if (formations[i].in_use == 1 && figure_is_kingdome_army(formations[i].figure_type))
+            formations[i].wait_ticks = 20;
     }
 }
 
-void formation_kingdome_retreat(void) {
+void formations_t::kingdome_retreat() {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        if (g_formations.formations[i].in_use == 1
-            && figure_is_kingdome_army(g_formations.formations[i].figure_type))
-            g_formations.formations[i].months_low_morale = 1;
+        if (formations[i].in_use == 1 && figure_is_kingdome_army(formations[i].figure_type))
+            formations[i].months_low_morale = 1;
     }
 }
 
@@ -262,24 +253,24 @@ void formations_t::calculate_batalion_totals() {
     }
 }
 
-int formation_get_num_forts() {
+int formations_t::num_forts() const {
     int total = 0;
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        if (g_formations.formations[i].in_use && g_formations.formations[i].own_batalion) {
+        if (formations[i].in_use && formations[i].own_batalion) {
             total++;
         }
     }
     return total;
 }
 
-int formation_get_max_forts() {
+int formations_t::max_forts() const {
     return MAX_BATALIONS + (!!game_features::gameplay_enable_extra_forts ? 4 : 0);
 }
 
 formation_id formations_t::get_battalion_id_from_index(int sequence_index) {
     int index = 1;
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        const auto &form = g_formations.formations[i];
+        const auto& form = formations[i];
         if (form.in_use && form.own_batalion) {
             if (index++ == sequence_index) {
                 return i;
@@ -289,17 +280,17 @@ formation_id formations_t::get_battalion_id_from_index(int sequence_index) {
     return 0;
 }
 
-void formation_change_morale(formation* m, int amount) {
+void formation::change_morale(int amount) {
     int max_morale;
 
-    if (m->figure_type == FIGURE_FCHARIOTEER)
-        max_morale = m->has_military_training ? 100 : 80;
-    else if (figure_is_kingdome_army(m->figure_type))
+    if (figure_type == FIGURE_FCHARIOTEER)
+        max_morale = has_military_training ? 100 : 80;
+    else if (figure_is_kingdome_army(figure_type))
         max_morale = 100;
-    else if (m->figure_type == FIGURE_ARCHER || m->figure_type == FIGURE_INFANTRY)
-        max_morale = m->has_military_training ? 80 : 60;
+    else if (figure_type == FIGURE_ARCHER || figure_type == FIGURE_INFANTRY)
+        max_morale = has_military_training ? 80 : 60;
     else {
-        switch (m->enemy_type) {
+        switch (enemy_type) {
         case ENEMY_0_BARBARIAN:
         case ENEMY_1_ASSYRIAN:
         case ENEMY_2_CANAANITE:
@@ -316,45 +307,45 @@ void formation_change_morale(formation* m, int amount) {
             break;
         }
     }
-    m->morale = calc_bound(m->morale + amount, 0, max_morale);
+    morale = calc_bound(morale + amount, 0, max_morale);
 }
 
-void formation_update_morale_after_death(formation* m) {
+void formation::update_morale_after_death() {
     g_formations.calculate_figures();
-    int pct_dead = calc_percentage<int>(1, m->num_figures);
-    int morale;
+    int pct_dead = calc_percentage<int>(1, num_figures);
+    int delta;
     if (pct_dead < 8)
-        morale = -5;
+        delta = -5;
     else if (pct_dead < 10)
-        morale = -7;
+        delta = -7;
     else if (pct_dead < 14)
-        morale = -10;
+        delta = -10;
     else if (pct_dead < 20)
-        morale = -12;
+        delta = -12;
     else if (pct_dead < 30)
-        morale = -15;
+        delta = -15;
     else {
-        morale = -20;
+        delta = -20;
     }
-    formation_change_morale(m, morale);
+    change_morale(delta);
 }
 
-static void change_all_morale(int legion, int enemy) {
+void formations_t::change_all_morale(int legion, int enemy) {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation* m = &g_formations.formations[i];
+        formation* m = &formations[i];
         if (m->in_use && !m->is_herd) {
             if (m->own_batalion)
-                formation_change_morale(m, legion);
+                m->change_morale(legion);
             else {
-                formation_change_morale(m, enemy);
+                m->change_morale(enemy);
             }
         }
     }
 }
 
-void formation_update_monthly_morale_deployed() {
+void formations_t::update_monthly_morale_deployed() {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation* f = &g_formations.formations[i];
+        formation* f = &formations[i];
         if (f->in_use != 1 || f->is_herd) {
             continue;
         }
@@ -381,9 +372,9 @@ void formation_update_monthly_morale_deployed() {
     }
 }
 
-void formation_update_monthly_morale_at_rest() {
+void formations_t::update_monthly_morale_at_rest() {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation* m = &g_formations.formations[i];
+        formation* m = &formations[i];
         if (m->in_use != 1 || m->is_herd)
             continue;
 
@@ -392,7 +383,7 @@ void formation_update_monthly_morale_at_rest() {
                 m->months_from_home = 0;
                 m->months_very_low_morale = 0;
                 m->months_low_morale = 0;
-                formation_change_morale(m, 5);
+                m->change_morale(5);
                 formation_batalion_restore_layout(m);
             } else if (!m->recent_fight) {
                 m->months_from_home++;
@@ -400,39 +391,35 @@ void formation_update_monthly_morale_at_rest() {
                     if (m->months_from_home > 100)
                         m->months_from_home = 100;
 
-                    formation_change_morale(m, -5);
+                    m->change_morale(-5);
                 }
             }
         } else {
-            formation_change_morale(m, 0);
+            m->change_morale(0);
         }
     }
 }
 
-void formation_decrease_monthly_counters(formation* m) {
-    if (m->batalion_id > 0) {
-        if (m->cursed_by_seth)
-            m->cursed_by_seth--;
+void formation::decrease_monthly_counters() {
+    if (batalion_id > 0) {
+        if (cursed_by_seth)
+            cursed_by_seth--;
     }
 
-    if (m->missile_fired)
-        m->missile_fired--;
+    if (missile_fired)
+        missile_fired--;
 
-    if (m->missile_attack_timeout)
-        m->missile_attack_timeout--;
+    if (missile_attack_timeout)
+        missile_attack_timeout--;
 
-    if (m->recent_fight)
-        m->recent_fight--;
+    if (recent_fight)
+        recent_fight--;
 }
 
-void formation_clear_monthly_counters(formation* m) {
-    m->missile_fired = 0;
-    m->missile_attack_timeout = 0;
-    m->recent_fight = 0;
-}
-
-void formation_set_destination(formation* m, tile2i tile) {
-    m->destination = tile;
+void formation::clear_monthly_counters() {
+    missile_fired = 0;
+    missile_attack_timeout = 0;
+    recent_fight = 0;
 }
 
 void formation::set_destination_building(tile2i tile, int building_id) {
@@ -458,9 +445,9 @@ svector<figure *, formation::max_figures_count> formation::valid_figures() {
     return result;
 }
 
-void formation_clear_figures(void) {
+void formations_t::clear_figures() {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation* f = &g_formations.formations[i];
+        formation* f = &formations[i];
         for (int fig = 0; fig < formation::max_figures_count; fig++) {
             f->figures[fig] = 0;
         }
@@ -471,8 +458,8 @@ void formation_clear_figures(void) {
     }
 }
 
-int formation_add_figure(int formation_id, int figure_id, int deployed, int damage, int max_damage) {
-    formation* f = &g_formations.formations[formation_id];
+int formations_t::add_figure(int formation_id, int figure_id, int deployed, int damage, int max_damage) {
+    formation* f = &formations[formation_id];
     f->num_figures++;
     f->total_damage += damage;
     f->max_total_damage += max_damage;
@@ -489,22 +476,22 @@ int formation_add_figure(int formation_id, int figure_id, int deployed, int dama
     return 0; // shouldn't happen
 }
 
-void formation_move_herds_away(tile2i tile) {
+void formations_t::move_herds_away(tile2i tile) {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation* f = &g_formations.formations[i];
+        formation* f = &formations[i];
         if (!f->in_use || !f->is_herd || f->num_figures <= 0) {
             continue;
         }
 
         if (calc_maximum_distance(tile, f->home) <= 6) {
-            g_formations.formations[i].wait_ticks = 50;
-            g_formations.formations[i].herd_direction = calc_general_direction(tile, f->home);
+            formations[i].wait_ticks = 50;
+            formations[i].herd_direction = calc_general_direction(tile, f->home);
         }
     }
 }
 
 void formations_t::calculate_figures() {
-    formation_clear_figures();
+    clear_figures();
 
     for (int i = 1; i < MAX_FIGURES; i++) {
         figure* f = figure_get(i);
@@ -520,7 +507,7 @@ void formations_t::calculate_figures() {
         }
         
         const int max_damage = f->max_damage();
-        int index = formation_add_figure(f->formation_id, i, f->formation_at_rest != 1, f->damage, max_damage);
+        int index = add_figure(f->formation_id, i, f->formation_at_rest != 1, f->damage, max_damage);
         f->index_in_formation = index;
     }
 
@@ -556,7 +543,7 @@ void formations_t::calculate_figures() {
             // enemy
             if (!m->own_batalion) {
                 if (m->num_figures <= 0) {
-                    g_formations.clear(m->id);
+                    clear(m->id);
                 } else {
                     enemy_army_totals_add_enemy_formation(m->num_figures);
                 }
@@ -572,8 +559,8 @@ void formations_t::calculate_figures() {
     }
 }
 
-static void update_direction(int formation_id, int first_figure_direction) {
-    formation* f = &g_formations.formations[formation_id];
+void formations_t::update_direction(formation& form, int first_figure_direction) {
+    formation* f = &form;
     if (f->unknown_fired) {
         f->unknown_fired--;
     } else if (f->missile_fired) {
@@ -609,36 +596,36 @@ static void update_direction(int formation_id, int first_figure_direction) {
     f->prev.home = f->home;
 }
 
-static void update_directions(void) {
+void formations_t::update_directions() {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation* m = &g_formations.formations[i];
+        formation* m = &formations[i];
         if (m->in_use && !m->is_herd)
-            update_direction(m->id, figure_get(m->figures[0])->direction);
+            update_direction(*m, figure_get(m->figures[0])->direction);
     }
 }
 
-static void set_legion_max_figures(void) {
+void formations_t::set_legion_max_figures() {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        if (g_formations.formations[i].in_use && g_formations.formations[i].own_batalion)
-            g_formations.formations[i].max_figures = 16;
+        if (formations[i].in_use && formations[i].own_batalion)
+            formations[i].max_figures = 16;
     }
 }
 
 // OG runs this twice a day (tick.c: tick 5 with the deployed-morale check, tick 29 without it).
-void formation_update_all(bool skip_morale) {
+void formations_t::update_all(bool skip_morale) {
     OZZY_PROFILER_FUNCTION();
 
-    g_formations.calculate_batalion_totals();
-    g_formations.calculate_figures();
+    calculate_batalion_totals();
+    calculate_figures();
     update_directions();
     formation_batalion_decrease_damage();
     if (!skip_morale) {
-        formation_update_monthly_morale_deployed();
+        update_monthly_morale_deployed();
     }
 
     set_legion_max_figures();
-    g_formations.batalions_update();
-    g_formations.enemy_update();
+    batalions_update();
+    enemy_update();
     city_animals().update();
 }
 
@@ -654,16 +641,16 @@ public:
                           if (tick != 5) {
                               return;
                           }
-                          formation_update_all(false);
+                          g_formations.update_all(false);
                       }});
         schedule.add({sim_step_formations_skip_morale, SIM_PHASE_TICK, [](int tick) {
                           if (tick != 29) {
                               return;
                           }
-                          formation_update_all(true);
+                          g_formations.update_all(true);
                       }});
         schedule.add(
-          {sim_step_morale_at_rest, SIM_PHASE_MONTH, [](int) { formation_update_monthly_morale_at_rest(); }});
+          {sim_step_morale_at_rest, SIM_PHASE_MONTH, [](int) { g_formations.update_monthly_morale_at_rest(); }});
     }
 };
 

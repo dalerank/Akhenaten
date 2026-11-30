@@ -499,14 +499,14 @@ static void update_enemy_movement(formation* m, int target_found) {
     }
 
     if (hold_position) {
-        formation_set_destination(m, m->home);
+        m->set_destination(m->home);
     } else if (follow_target) {
         if (target_formation_id <= 0) {
-            formation_set_destination(m, army.destination);
+            m->set_destination(army.destination);
         } else {
             const formation* target = formation_get(target_formation_id);
             if (target->num_figures > 0) {
-                formation_set_destination(m, target->home);
+                m->set_destination(target->home);
             }
         }
     } else if (move_to_spot) {
@@ -514,7 +514,7 @@ static void update_enemy_movement(formation* m, int target_found) {
         tile2i army_home = army.home;
         auto destination = formation_enemy_move_formation_to(m, army_home.shifted(offset));
         if (destination.valid) {
-            formation_set_destination(m, destination.tile);
+            m->set_destination(destination.tile);
         }
     }
 }
@@ -538,9 +538,9 @@ void formations_t::update_enemy_formation(formation* m, int* target_found) {
         return;
     }
 
-    formation_decrease_monthly_counters(m);
+    m->decrease_monthly_counters();
     if (city_figures().soldiers <= 0) {
-        formation_clear_monthly_counters(m);
+        m->clear_monthly_counters();
     }
 
     for (figure_id fid : m->figures) {
@@ -548,7 +548,7 @@ void formations_t::update_enemy_formation(formation* m, int* target_found) {
         if (f->in_attack()) {
             figure* opponent = figure_get(f->opponent_id);
             if (!opponent->is_dead() && ::smart_cast<figure_soldier>(opponent)) {
-                formation_record_fight(m);
+                m->record_fight();
             }
         }
     }

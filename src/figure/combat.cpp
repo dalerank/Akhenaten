@@ -417,7 +417,7 @@ void figure::hit_opponent() {
         opponent->kill();
         opponent->wait_ticks = 0;
         opponent->play_die_sound();
-        formation_update_morale_after_death(opponent_formation);
+        opponent_formation->update_morale_after_death();
     }
 }
 

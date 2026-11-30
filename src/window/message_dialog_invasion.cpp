@@ -36,7 +36,7 @@ void ui::message_dialog_invasion::draw_city_message_text(const lang_message& msg
 void ui::message_dialog_invasion::button_go_to_problem() {
     cleanup();
     int grid_offset = player_msg.param2;
-    int invasion_grid_offset = formation_grid_offset_for_invasion(player_msg.param1);
+    int invasion_grid_offset = g_formations.grid_offset_for_invasion(player_msg.param1);
     if (invasion_grid_offset > 0)
         grid_offset = invasion_grid_offset;
 

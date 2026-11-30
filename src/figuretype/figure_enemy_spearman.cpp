@@ -81,7 +81,7 @@ void figure_enemy_spearman::enemy_initial(formation *m) {
             if (missile) {
                 missile->runtime_data().missile_attack_value = missile_attack_value();
             }
-            formation_record_missile_fired(m);
+            m->record_missile_fired();
         }
 
         base.attack_image_offset++;

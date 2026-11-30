@@ -345,7 +345,7 @@ void distant_battles_t::set_city_foreign() {
 }
 
 void dispatched_army_t::formation_batalions_kill_soldiers(formation *m, int kill_percentage) {
-    formation_change_morale(m, -75);
+    m->change_morale(-75);
     int soldiers_total = 0;
     for (int fig = 0; fig < m->num_figures; fig++) {
         if (m->figures[fig] > 0) {

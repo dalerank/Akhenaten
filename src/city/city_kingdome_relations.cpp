@@ -138,10 +138,10 @@ void city_kingdome_t::process_invasion() {
             // (Heh/Bubastis favour triggers at KR<30 — otherwise the army flees on day one).
             if (!invasion.favour_only) {
                 if (rating >= 35 && invasion.duration_day_countdown < 176)
-                    formation_kingdome_pause();
+                    g_formations.kingdome_pause();
                 else if (rating >= 22) {
                     if (invasion.duration_day_countdown > 0) {
-                        formation_kingdome_retreat();
+                        g_formations.kingdome_retreat();
                         if (!invasion.retreat_message_shown) {
                             invasion.retreat_message_shown = 1;
                             messages::popup("message_attack_called_off", 0, 0);

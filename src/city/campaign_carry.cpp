@@ -135,7 +135,7 @@ static int troop_carry_soldier_count(const formation *m) {
 
 void campaign_carry_t::snapshot_from_formations() {
     campaign_troop_slot_t best[TROOP_CARRY_MAX]{};
-    formations_foreach([&](formation *m) {
+    g_formations.foreach ([&](formation* m) {
         if (!m || !m->own_batalion) {
             return;
         }

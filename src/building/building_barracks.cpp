@@ -57,7 +57,7 @@ formation_id building_recruiter::get_closest_batalion_needing_soldiers() {
     const bool nearest_only = game_features::gameplay_change_recruit_nearest_fort.to_bool();
 
     svector<formation*, 10> formations;
-    formations_get(formations, [has_weapons, has_chariots] (auto *m) {
+    g_formations.get_if(formations, [has_weapons, has_chariots](auto* m) {
         const bool in_use = m->in_use && m->own_batalion;
         // OG: request_event_id >= 0  ->  in_distant_battle for Akhenaten's dispatch path
         if (!in_use || m->in_distant_battle || m->ship_figure_id != 0) {

@@ -138,7 +138,7 @@ void figure_javelin::figure_action() {
             target->wait_ticks = 0;
             target->play_die_sound();
             if (target_formation) {
-                formation_update_morale_after_death(formation_get(target_formation));
+                formation_get(target_formation)->update_morale_after_death();
             }
             if (!javelin_is_predator_animal(target->type)
                 && !javelin_is_herd_animal(target->type)

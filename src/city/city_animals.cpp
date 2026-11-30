@@ -213,7 +213,7 @@ formation* city_animals_t::create_herd(tile2i tile, e_figure_type herd_type, int
                    (int)herd_type, tile.x(), tile.y());
     }
 
-    formation* formation = formation_create_herd(herd_type, tile, num_animals);
+    formation* formation = g_formations.create_herd(herd_type, tile, num_animals);
     if (formation && formation->id > 0 && figure_static_params::get(herd_type).is_predator) {
         figure_predator::create_herd_animals(*formation, herd_type, num_animals);
     } else if (formation && formation->id > 0) {
@@ -482,7 +482,7 @@ void city_animals_t::update_herd_formation(formation* m) {
             if (map_grid_inside_map_area(f->tile.grid_offset(), 1)) {
                 m->home = f->tile;
                 m->tile = f->tile;
-                formation_set_destination(m, f->tile);
+                m->set_destination(f->tile);
                 break;
             }
         }
@@ -557,7 +557,7 @@ void city_animals_t::update_herd_formation(formation* m) {
     if (m->wait_ticks > roam_delay || attacking_animals) {
         m->wait_ticks = 0;
         if (attacking_animals) {
-            formation_set_destination(m, m->home);
+            m->set_destination(m->home);
             move_animals(m, attacking_animals, terrain_mask);
         } else {
             set_herd_figures_to_initial(m);
@@ -569,7 +569,7 @@ void city_animals_t::update_herd_formation(formation* m) {
 
                 auto destination = formation_enemy_move_formation_to(m, rtile);
                 if (destination.valid) {
-                    formation_set_destination(m, destination.tile);
+                    m->set_destination(destination.tile);
                     move_animals(m, attacking_animals, terrain_mask);
                 }
             }
