@@ -12,7 +12,6 @@
 #include "io/gamefiles/lang.h"
 #include "graphics/graphics.h"
 #include "widget/city/ornaments.h"
-#include "building/rotation.h"
 #include "construction/build_planner.h"
 #include "grid/image.h"
 #include "city/city.h"
@@ -85,7 +84,7 @@ building_gatehouse::back_tile_orientation building_gatehouse::second_part_tile(t
     if (first.road != second.road) {
         picked = first.road ? &first : &second;
     } else if (first.road && second.road) {
-        picked = (building_rotation_get_road_orientation() == 2) ? &second : &first;
+        picked = (g_city_planner.road_orientation == 2) ? &second : &first;
     } else if (second.ok) {
         picked = &second;
     } else if (first.ok) {

@@ -528,7 +528,6 @@ grid/orientation.cpp -> building/building_wall.h
 grid/orientation.cpp -> building/construction/build_planner.h
 grid/orientation.cpp -> building/monument_mastaba.h
 grid/orientation.cpp -> building/monuments.h
-grid/orientation.cpp -> building/rotation.h
 grid/orientation.cpp -> figuretype/wall.h
 grid/orientation.cpp -> game/undo.h
 grid/orientation.cpp -> graphics/image.h
@@ -539,7 +538,6 @@ grid/ring.cpp -> scenario/map.h
 grid/road_access.cpp -> building/building.h
 grid/road_access.cpp -> building/building_roadblock.h
 grid/road_access.cpp -> building/building_static_params.h
-grid/road_access.cpp -> building/rotation.h
 grid/road_access.cpp -> city/city_buildings.h
 grid/road_access.cpp -> city/map.h
 grid/road_access.cpp -> game/game_config.h

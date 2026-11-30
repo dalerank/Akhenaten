@@ -6,7 +6,6 @@
 #include "building/building_roadblock.h"
 #include "building/building_static_params.h"
 #include "building/building_type.h"
-#include "building/rotation.h"
 #include "core/profiler.h"
 #include "grid/building.h"
 #include "grid/grid.h"

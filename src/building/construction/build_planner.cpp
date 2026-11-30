@@ -14,7 +14,6 @@
 #include "building/monument_mastaba.h"
 #include "building/building_plaza.h"
 #include "building/building_garden.h"
-#include "building/rotation.h"
 #include "building/building_statue.h"
 #include "building/building_booth.h"
 #include "building/building_bandstand.h"
@@ -581,7 +580,6 @@ void build_planner::update_tile_caches() {
 void build_planner::update_orientations(bool check_if_changed) {
     int prev_orientation = relative_orientation;
     int prev_variant = building_variant;
-   //int global_rotation = building_rotation_global_rotation();
 
     const auto& preview = placement_rules_of(build_type);
 

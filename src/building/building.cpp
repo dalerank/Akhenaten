@@ -6,7 +6,6 @@
 
 #include <new>
 
-#include "building/rotation.h"
 #include "building/building_type.h"
 #include "building/building_storage.h"
 #include "city/buildings.h"

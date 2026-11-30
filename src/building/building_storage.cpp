@@ -3,7 +3,6 @@
 #include "core/xvalue.h"
 
 #include "building/building.h"
-#include "building/rotation.h"
 #include "core/object_property.h"
 #include "city/city.h"
 

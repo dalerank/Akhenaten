@@ -4,7 +4,6 @@
 #include "grid/orientation.h"
 
 #include "building/monuments.h"
-#include "building/rotation.h"
 #include "city/city.h"
 #include "city/city_figures.h"
 #include "city/city_buildings.h"

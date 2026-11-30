@@ -14,7 +14,6 @@
 #include "grid/image.h"
 #include "grid/tiles.h"
 #include "grid/property.h"
-#include "building/rotation.h"
 #include "graphics/view/lookup.h"
 #include "construction/build_planner.h"
 
@@ -495,7 +494,7 @@ void building_temple_complex::update_map_orientation(int orientation) {
     building *building_main = &main()->base;
     if (building_main) {
         int city_orientation = map_view_orientation() / 2;
-        int orientation = (building_rotation_global_rotation() + city_orientation) % 4;
+        int orientation = (g_city_planner.global_rotation + city_orientation) % 4;
         pcstr orient_key[] = { "main_n", "main_e", "main_s", "main_w" };
         int image_id = anim(orient_key[orientation]).first_img();
         const bool fancy_oracle = !!(runtime_data().temple_complex_upgrades & etc_upgrade_oracle);

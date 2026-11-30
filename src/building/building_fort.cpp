@@ -1,6 +1,6 @@
 #include "building/building_fort.h"
 
-#include "building/rotation.h"
+#include "building/construction/build_planner.h"
 #include "city/campaign_carry.h"
 #include "figure/formation.h"
 #include "figuretype/figure_soldier.h"
@@ -84,7 +84,7 @@ static uint8_t free_batalion_index() {
 }
 
 int building_fort::placement_rotation() {
-    return game_features::gameplay_change_fort_rotation.to_bool() ? building_rotation_global_rotation() : 0;
+    return game_features::gameplay_change_fort_rotation.to_bool() ? g_city_planner.global_rotation : 0;
 }
 
 formation_id building_fort::create_batalion() {

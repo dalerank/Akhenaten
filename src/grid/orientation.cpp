@@ -1,7 +1,6 @@
 ﻿#include "orientation.h"
 
 #include "building.h"
-#include "building/rotation.h"
 #include "building/monuments.h"
 #include "building/construction/build_planner.h"
 #include "building/monument_mastaba.h"
