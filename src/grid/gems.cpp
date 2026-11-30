@@ -41,7 +41,7 @@ void seed_gems_box(tile2i origin, int size) {
             }
             int offset = t.grid_offset();
             if (offset >= 0 && offset < GRID_SIZE_TOTAL) {
-                map_grid_set(gems_grid_chunk::grid, offset, GEMS_MAX);
+                map_grid_set(grids().get(e_grid_id::gems), offset, GEMS_MAX);
             }
         }
     }
@@ -49,14 +49,14 @@ void seed_gems_box(tile2i origin, int size) {
 }
 
 int map_get_gems(int grid_offset) {
-    return map_grid_get(gems_grid_chunk::grid, grid_offset);
+    return map_grid_get(grids().get(e_grid_id::gems), grid_offset);
 }
 
 void map_gems_deplete(int grid_offset, int amount) {
-    int current = map_grid_get(gems_grid_chunk::grid, grid_offset);
+    int current = map_grid_get(grids().get(e_grid_id::gems), grid_offset);
     if (current > 0) {
         int new_value = std::max(0, current - amount);
-        map_grid_set(gems_grid_chunk::grid, grid_offset, new_value);
+        map_grid_set(grids().get(e_grid_id::gems), grid_offset, new_value);
     }
 }
 
@@ -66,7 +66,7 @@ declare_console_command_p(recalc_gems) {
 }
 
 void map_gems_init() {
-    map_grid_clear(gems_grid_chunk::grid);
+    map_grid_clear(grids().get(e_grid_id::gems));
 
     std::vector<uint8_t> used(GRID_SIZE_TOTAL, 0);
 

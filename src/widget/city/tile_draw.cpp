@@ -29,19 +29,19 @@
 
 enum { CLIFF_RAISED_FIRST = 48, CLIFF_RAISED_END = 72, CLIFF_RAISE = 150 };
 
-grid_xx& g_render_grid = grids().get(e_grid_id::render);
 
 void map_render_clear() {
     OZZY_PROFILER_FUNCTION();
-    map_grid_clear(g_render_grid);
+    map_grid_clear(grids().get(e_grid_id::render));
 }
 
 bool map_render_is(int grid_offset, int render_mask) {
-    return map_grid_is_valid_offset(grid_offset) && !!(map_grid_get(g_render_grid, grid_offset) & render_mask);
+    return map_grid_is_valid_offset(grid_offset)
+           && !!(map_grid_get(grids().get(e_grid_id::render), grid_offset) & render_mask);
 }
 
 bool map_render_isu(int grid_offset, int render_mask) {
-    return !!(map_grid_get(g_render_grid, grid_offset) & render_mask);
+    return !!(map_grid_get(grids().get(e_grid_id::render), grid_offset) & render_mask);
 }
 
 bool map_render_is(tile2i tile, int render_mask) {
@@ -49,22 +49,22 @@ bool map_render_is(tile2i tile, int render_mask) {
 }
 
 void map_render_set(tile2i tile, int flag) {
-    map_grid_set(g_render_grid, tile.grid_offset(), flag);
+    map_grid_set(grids().get(e_grid_id::render), tile.grid_offset(), flag);
 }
 
 void map_render_add(int grid_offset, int flag) {
-    int current = map_grid_get(g_render_grid, grid_offset);
-    map_grid_set(g_render_grid, grid_offset, current | flag);
+    int current = map_grid_get(grids().get(e_grid_id::render), grid_offset);
+    map_grid_set(grids().get(e_grid_id::render), grid_offset, current | flag);
 }
 
 void map_render_sub(int grid_offset, int flag) {
-    int current = map_grid_get(g_render_grid, grid_offset);
+    int current = map_grid_get(grids().get(e_grid_id::render), grid_offset);
     current &= (~flag);
-    map_grid_set(g_render_grid, grid_offset, current);
+    map_grid_set(grids().get(e_grid_id::render), grid_offset, current);
 }
 
 void map_render_set(int grid_offset, int flag) {
-    map_grid_set(g_render_grid, grid_offset, flag);
+    map_grid_set(grids().get(e_grid_id::render), grid_offset, flag);
 }
 
 void local_render_context_t::init() {

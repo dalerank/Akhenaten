@@ -18,8 +18,6 @@
 
 const e_bridge_part_tokens_t ANK_CONFIG_ENUM(e_bridge_part_tokens);
 
-grid_xx& g_bridge_part_grid_backup = grids().get(e_grid_id::bridge_part_backup);
-grid_xx& g_bridge_type_grid_backup = grids().get(e_grid_id::bridge_type_backup);
 
 struct bridge_part_draw_t {
     int part = 0;
@@ -125,39 +123,39 @@ bool bridge_style_part_draw(uint16_t type, int part, int &img_offset, vec2i &pos
 }
 
 int map_bridge_part_at(int grid_offset) {
-    return map_grid_get(bridge_part_grid_chunk::grid, grid_offset);
+    return map_grid_get(grids().get(e_grid_id::bridge_part), grid_offset);
 }
 
 void map_bridge_part_set(int grid_offset, int value) {
-    map_grid_set(bridge_part_grid_chunk::grid, grid_offset, value);
+    map_grid_set(grids().get(e_grid_id::bridge_part), grid_offset, value);
 }
 
 uint16_t map_bridge_type_at(int grid_offset) {
-    return (uint16_t)map_grid_get(bridge_type_grid_chunk::grid, grid_offset);
+    return (uint16_t)map_grid_get(grids().get(e_grid_id::bridge_type), grid_offset);
 }
 
 void map_bridge_type_set(int grid_offset, uint16_t value) {
-    map_grid_set(bridge_type_grid_chunk::grid, grid_offset, value);
+    map_grid_set(grids().get(e_grid_id::bridge_type), grid_offset, value);
 }
 
 void map_bridge_tile_clear(int grid_offset) {
-    map_grid_set(bridge_part_grid_chunk::grid, grid_offset, 0);
-    map_grid_set(bridge_type_grid_chunk::grid, grid_offset, 0);
+    map_grid_set(grids().get(e_grid_id::bridge_part), grid_offset, 0);
+    map_grid_set(grids().get(e_grid_id::bridge_type), grid_offset, 0);
 }
 
 void map_bridge_grids_clear() {
-    map_grid_clear(bridge_part_grid_chunk::grid);
-    map_grid_clear(bridge_type_grid_chunk::grid);
+    map_grid_clear(grids().get(e_grid_id::bridge_part));
+    map_grid_clear(grids().get(e_grid_id::bridge_type));
 }
 
 void map_bridge_grids_backup() {
-    map_grid_copy(bridge_part_grid_chunk::grid, g_bridge_part_grid_backup);
-    map_grid_copy(bridge_type_grid_chunk::grid, g_bridge_type_grid_backup);
+    map_grid_copy(grids().get(e_grid_id::bridge_part), grids().get(e_grid_id::bridge_part_backup));
+    map_grid_copy(grids().get(e_grid_id::bridge_type), grids().get(e_grid_id::bridge_type_backup));
 }
 
 void map_bridge_grids_restore() {
-    map_grid_copy(g_bridge_part_grid_backup, bridge_part_grid_chunk::grid);
-    map_grid_copy(g_bridge_type_grid_backup, bridge_type_grid_chunk::grid);
+    map_grid_copy(grids().get(e_grid_id::bridge_part_backup), grids().get(e_grid_id::bridge_part));
+    map_grid_copy(grids().get(e_grid_id::bridge_type_backup), grids().get(e_grid_id::bridge_type));
 }
 
 void map_bridge_migrate_from_sprite() {

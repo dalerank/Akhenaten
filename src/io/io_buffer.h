@@ -290,12 +290,10 @@ io_chunk_of<T> io_chunk_of<T>::registered;
 
 template <typename T, e_grid_id Id>
 struct grid_chunk {
-    inline static grid_xx& grid = grids().get(Id);
-
-    static void bind_data(io_buffer* iob) { iob->bind(BIND_SIGNATURE_GRID, &grid); }
+    static void bind_data(io_buffer* iob) { iob->bind(BIND_SIGNATURE_GRID, &grids().get(Id)); }
 };
 
 template <typename T, e_grid_id Id>
 struct optional_grid_chunk : grid_chunk<T, Id> {
-    static void load_defaults() { map_grid_clear(grid_chunk<T, Id>::grid); }
+    static void load_defaults() { map_grid_clear(grids().get(Id)); }
 };

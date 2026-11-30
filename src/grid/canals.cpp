@@ -61,7 +61,6 @@ namespace {
 static int canals_include_construction = 0;
 
 // Filled by this water update. OG uses the canal value itself; a held basin canal is wet but not yet filled.
-grid_xx& canals_filled_grid = grids().get(e_grid_id::canals_filled);
 
 void canals_reset_hold_phase() {
     s_hold_prev_total_days = UINT32_MAX;
@@ -69,31 +68,31 @@ void canals_reset_hold_phase() {
 }
 
 bool map_canal_is_filled(int grid_offset) {
-    return map_grid_get(canals_filled_grid, grid_offset) != 0;
+    return map_grid_get(grids().get(e_grid_id::canals_filled), grid_offset) != 0;
 }
 
 int map_canal_at(int grid_offset) {
-    return map_grid_get(aqueduct_grid_chunk::grid, grid_offset);
+    return map_grid_get(grids().get(e_grid_id::aqueduct), grid_offset);
 }
 
 void map_canal_set(int grid_offset, int value) {
-    map_grid_set(aqueduct_grid_chunk::grid, grid_offset, value);
+    map_grid_set(grids().get(e_grid_id::aqueduct), grid_offset, value);
 }
 
 void map_canal_remove(int grid_offset) {
-    map_grid_set(aqueduct_grid_chunk::grid, grid_offset, 0);
+    map_grid_set(grids().get(e_grid_id::aqueduct), grid_offset, 0);
 }
 
 void map_canal_clear() {
-    map_grid_clear(aqueduct_grid_chunk::grid);
+    map_grid_clear(grids().get(e_grid_id::aqueduct));
 }
 
 void map_canal_backup() {
-    map_grid_copy(aqueduct_grid_chunk::grid, aqueduct_backup_grid_chunk::grid);
+    map_grid_copy(grids().get(e_grid_id::aqueduct), grids().get(e_grid_id::aqueduct_backup));
 }
 
 void map_canal_restore(void) {
-    map_grid_copy(aqueduct_backup_grid_chunk::grid, aqueduct_grid_chunk::grid);
+    map_grid_copy(grids().get(e_grid_id::aqueduct_backup), grids().get(e_grid_id::aqueduct));
 }
 
 static bool canal_image_follows_water(int grid_offset) {
@@ -114,7 +113,7 @@ static bool basin_hold_pass_now() {
 void map_canals_reset_water_supply() {
     OZZY_PROFILER_FUNCTION();
     map_terrain_remove_all(TERRAIN_IRRIGATION_RANGE);
-    map_grid_clear(canals_filled_grid);
+    map_grid_clear(grids().get(e_grid_id::canals_filled));
 
     const bool basins = game_features::gameplay_enhanced_flood_basins.to_bool();
     const bool hold_pass = basins && basin_hold_pass_now();
@@ -128,7 +127,7 @@ void map_canals_reset_water_supply() {
                 continue;
             }
             if (map_terrain_is(grid_offset, TERRAIN_WATER) || !canal_image_follows_water(grid_offset)) {
-                map_grid_set(canals_filled_grid, grid_offset, map_canal_at(grid_offset) ? 1 : 0);
+                map_grid_set(grids().get(e_grid_id::canals_filled), grid_offset, map_canal_at(grid_offset) ? 1 : 0);
                 continue;
             }
 
@@ -172,7 +171,7 @@ void map_canal_fill_from_offset(tile2i tile) {
 
         const bool held = basins && map_basin_is_sealed_at(grid_offset);
         map_canal_set(grid_offset, held ? BASIN_CANAL_HOLD_LEVEL : 1);
-        map_grid_set(canals_filled_grid, grid_offset, 1);
+        map_grid_set(grids().get(e_grid_id::canals_filled), grid_offset, 1);
         map_tiles_set_canal_image(grid_offset);
         const int image_id = map_image_at(grid_offset);
         if (image_id >= image_without_water) {

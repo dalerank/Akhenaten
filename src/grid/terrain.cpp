@@ -17,11 +17,10 @@
 #include "vegetation.h"
 #include "water.h"
 
-grid_xx& g_terrain_grid_backup = grids().get(e_grid_id::terrain_backup);
 
 bool map_terrain_is(int grid_offset, int terrain_mask) {
     return map_grid_is_valid_offset(grid_offset)
-           && !!(map_grid_get(terrain_grid_chunk::grid, grid_offset) & terrain_mask);
+           && !!(map_grid_get(grids().get(e_grid_id::terrain), grid_offset) & terrain_mask);
 }
 
 bool map_terrain_is_near_ferry_route(int base_offset, int radius) {
@@ -37,22 +36,22 @@ bool map_terrain_is_near_ferry_route(int base_offset, int radius) {
 }
 
 int map_terrain_get(int grid_offset) {
-    return map_grid_get(terrain_grid_chunk::grid, grid_offset);
+    return map_grid_get(grids().get(e_grid_id::terrain), grid_offset);
 }
 void map_terrain_set(int grid_offset, int terrain) {
-    const int old_terrain = map_grid_get(terrain_grid_chunk::grid, grid_offset);
-    map_grid_set(terrain_grid_chunk::grid, grid_offset, terrain);
+    const int old_terrain = map_grid_get(grids().get(e_grid_id::terrain), grid_offset);
+    map_grid_set(grids().get(e_grid_id::terrain), grid_offset, terrain);
     if ((old_terrain & TERRAIN_WALL) && !(terrain & TERRAIN_WALL)) {
         map_wall_material_clear(grid_offset);
     }
 }
 void map_terrain_add(int grid_offset, int terrain) {
-    map_grid_or(terrain_grid_chunk::grid, grid_offset, terrain);
+    map_grid_or(grids().get(e_grid_id::terrain), grid_offset, terrain);
 }
 void map_terrain_remove(int grid_offset, int terrain) {
-    const int old_terrain = map_grid_get(terrain_grid_chunk::grid, grid_offset);
-    map_grid_and(terrain_grid_chunk::grid, grid_offset, ~terrain);
-    const int now_terrain = map_grid_get(terrain_grid_chunk::grid, grid_offset);
+    const int old_terrain = map_grid_get(grids().get(e_grid_id::terrain), grid_offset);
+    map_grid_and(grids().get(e_grid_id::terrain), grid_offset, ~terrain);
+    const int now_terrain = map_grid_get(grids().get(e_grid_id::terrain), grid_offset);
     if ((old_terrain & TERRAIN_WALL) && !(now_terrain & TERRAIN_WALL)) {
         map_wall_material_clear(grid_offset);
     }
@@ -85,7 +84,7 @@ void map_terrain_remove_all(int terrain) {
     if (terrain & TERRAIN_WALL) {
         map_wall_material_clear_all();
     }
-    map_grid_and_all(terrain_grid_chunk::grid, ~terrain);
+    map_grid_and_all(grids().get(e_grid_id::terrain), ~terrain);
 }
 
 int map_terrain_count_directly_adjacent_with_type(int grid_offset, int terrain) {
@@ -151,8 +150,9 @@ bool map_terrain_has_adjacent_y_with_type(int grid_offset, int terrain) {
 bool map_terrain_exists_tile_in_area_with_type(tile2i tile, int size, int terrain) {
     grid_area area = map_grid_get_area(tile, size, 0);
 
-    tile2i res = map_grid_area_first(area,
-      [terrain](tile2i t) { return map_grid_is_inside(t, 1) && map_grid_get(terrain_grid_chunk::grid, t) & terrain; });
+    tile2i res = map_grid_area_first(area, [terrain](tile2i t) {
+        return map_grid_is_inside(t, 1) && map_grid_get(grids().get(e_grid_id::terrain), t) & terrain;
+    });
 
     return res.valid();
 }
@@ -202,7 +202,7 @@ bool map_terrain_exists_clear_tile_in_radius(tile2i tile, int size, int radius, 
     for (int yy = area.tmin_y, endy = area.tmax_y; yy <= endy; yy++) {
         for (int xx = area.tmin_x, endx = area.tmax_x; xx <= endx; xx++) {
             int grid_offset = MAP_OFFSET(xx, yy);
-            if (grid_offset != except_grid_offset && !map_grid_get(terrain_grid_chunk::grid, grid_offset)) {
+            if (grid_offset != except_grid_offset && !map_grid_get(grids().get(e_grid_id::terrain), grid_offset)) {
                 result = {xx,yy};
                 return true;
             }
@@ -383,15 +383,15 @@ void map_terrain_add_triumphal_arch_roads(int x, int y, int orientation) {
 /////
 
 void map_terrain_backup() {
-    map_grid_copy(terrain_grid_chunk::grid, g_terrain_grid_backup);
+    map_grid_copy(grids().get(e_grid_id::terrain), grids().get(e_grid_id::terrain_backup));
 }
 
 void map_terrain_restore() {
-    map_grid_copy(g_terrain_grid_backup, terrain_grid_chunk::grid);
+    map_grid_copy(grids().get(e_grid_id::terrain_backup), grids().get(e_grid_id::terrain));
 }
 
 void map_terrain_clear() {
-    map_grid_clear(terrain_grid_chunk::grid);
+    map_grid_clear(grids().get(e_grid_id::terrain));
 }
 
 void map_terrain_init_outside_map() {
@@ -424,8 +424,8 @@ void map_terrain_init_outside_map() {
             int nx = x;
             if (nx < x_start) nx = x_start;
             else if (nx > x_end) nx = x_end;
-            const int src = map_grid_get(terrain_grid_chunk::grid, nx + GRID_LENGTH * ny);
-            map_grid_set(terrain_grid_chunk::grid, x + GRID_LENGTH * y, src);
+            const int src = map_grid_get(grids().get(e_grid_id::terrain), nx + GRID_LENGTH * ny);
+            map_grid_set(grids().get(e_grid_id::terrain), x + GRID_LENGTH * y, src);
         }
     }
 }
@@ -494,10 +494,10 @@ void build_terrain_caches() {
 
 // unknown data grid
 int map_get_UNK03(int grid_offset) {
-    return map_grid_get(GRID03_32BIT_chunk::grid, grid_offset);
+    return map_grid_get(grids().get(e_grid_id::grid03_32bit), grid_offset);
 }
 
 // unknown data grid
 int map_get_UNK04(int grid_offset) {
-    return map_grid_get(GRID04_8BIT_chunk::grid, grid_offset);
+    return map_grid_get(grids().get(e_grid_id::grid04_8bit), grid_offset);
 }

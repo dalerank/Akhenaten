@@ -2,7 +2,6 @@
 
 #include "grid/road_access.h"
 
-grid_xx& g_architect_reach_distance = grids().get(e_grid_id::architect_reach_distance);
 
 namespace {
 
@@ -32,7 +31,7 @@ int route_offset(int i) {
 }
 
 void enqueue(int offset, int distance) {
-    map_grid_set(g_architect_reach_distance, offset, distance);
+    map_grid_set(grids().get(e_grid_id::architect_reach_distance), offset, distance);
     g_reach_queue.items[g_reach_queue.tail++] = offset;
     if (g_reach_queue.tail >= MAX_REACH_QUEUE) {
         g_reach_queue.tail = 0;
@@ -42,7 +41,7 @@ void enqueue(int offset, int distance) {
 } // namespace
 
 void map_architect_reach_calculate(tile2i origin, e_permission perm, int max_tiles) {
-    map_grid_clear(g_architect_reach_distance);
+    map_grid_clear(grids().get(e_grid_id::architect_reach_distance));
 
     if (!origin.valid() || max_tiles < 0) {
         return;
@@ -62,7 +61,7 @@ void map_architect_reach_calculate(tile2i origin, e_permission perm, int max_til
             g_reach_queue.head = 0;
         }
 
-        const int actual_dist = map_grid_get(g_architect_reach_distance, offset) - 1;
+        const int actual_dist = map_grid_get(grids().get(e_grid_id::architect_reach_distance), offset) - 1;
         if (actual_dist >= max_tiles) {
             continue;
         }
@@ -82,7 +81,7 @@ void map_architect_reach_calculate(tile2i origin, e_permission perm, int max_til
             if (!map_grid_is_valid_offset(next) || !map_grid_inside_map_area(next, 1)) {
                 continue;
             }
-            if (map_grid_get(g_architect_reach_distance, next) != 0) {
+            if (map_grid_get(grids().get(e_grid_id::architect_reach_distance), next) != 0) {
                 continue;
             }
 
@@ -95,6 +94,6 @@ int map_architect_reach_distance(tile2i tile) {
     if (!tile.valid()) {
         return -1;
     }
-    const int stored = map_grid_get(g_architect_reach_distance, tile.grid_offset());
+    const int stored = map_grid_get(grids().get(e_grid_id::architect_reach_distance), tile.grid_offset());
     return stored > 0 ? stored - 1 : -1;
 }

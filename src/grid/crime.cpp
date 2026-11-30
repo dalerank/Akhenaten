@@ -14,7 +14,6 @@
 #include "city/city_buildings.h"
 #include "js/js_game.h"
 
-grid_xx& g_crime_grid = grids().get(e_grid_id::crime);
 
 crime_t ANK_VARIABLE_N(g_crime, "crime");
 
@@ -38,15 +37,16 @@ void crime_t::add_to_terrain_at_distance(tile2i tile, int size, int distance, in
         for (int i = start; i < end; i++) {
             const ring_tile* tile = map_ring_tile(i);
             if (map_ring_is_inside_map(x + tile->x, y + tile->y)) {
-                int newc = map_grid_get(g_crime_grid, base_offset + tile->grid_offset) + crime;
-                map_grid_set(g_crime_grid, base_offset + tile->grid_offset, calc_bound(newc, -100, 100));
+                int newc = map_grid_get(grids().get(e_grid_id::crime), base_offset + tile->grid_offset) + crime;
+                map_grid_set(grids().get(e_grid_id::crime), base_offset + tile->grid_offset,
+                  calc_bound(newc, -100, 100));
             }
         }
     } else {
         for (int i = start; i < end; i++) {
             const ring_tile* tile = map_ring_tile(i);
-            int newc = map_grid_get(g_crime_grid, base_offset + tile->grid_offset) + crime;
-            map_grid_set(g_crime_grid, base_offset + tile->grid_offset, calc_bound(newc, -100, 100));
+            int newc = map_grid_get(grids().get(e_grid_id::crime), base_offset + tile->grid_offset) + crime;
+            map_grid_set(grids().get(e_grid_id::crime), base_offset + tile->grid_offset, calc_bound(newc, -100, 100));
         }
     }
 }
@@ -102,7 +102,7 @@ void crime_t::update_terrain() {
 }
 
 void crime_t::clear_map() {
-    map_grid_clear(g_crime_grid);
+    map_grid_clear(grids().get(e_grid_id::crime));
 }
 
 void crime_t::update() {
@@ -114,19 +114,19 @@ void crime_t::update() {
 }
 
 int crime_t::get(int grid_offset) {
-    return map_grid_get(g_crime_grid, grid_offset);
+    return map_grid_get(grids().get(e_grid_id::crime), grid_offset);
 }
 
 int crime_t::get_max(tile2i tile, int size) {
     if (size == 1) {
-        return map_grid_get(g_crime_grid, tile.grid_offset());
+        return map_grid_get(grids().get(e_grid_id::crime), tile.grid_offset());
     }
 
     int max = -9999;
     for (int dy = 0; dy < size; dy++) {
         for (int dx = 0; dx < size; dx++) {
             tile2i t = tile.shifted(dx, dy);
-            int value = map_grid_get(g_crime_grid, t.grid_offset());
+            int value = map_grid_get(grids().get(e_grid_id::crime), t.grid_offset());
             max = std::max(value, max);
         }
     }
@@ -135,7 +135,7 @@ int crime_t::get_max(tile2i tile, int size) {
 
 int crime_t::get_avg(tile2i tile, int size) {
     if (size == 1) {
-        return map_grid_get(g_crime_grid, tile.grid_offset());
+        return map_grid_get(grids().get(e_grid_id::crime), tile.grid_offset());
     }
     grid_area area = map_grid_get_area(tile.shifted(-size, -size), tile.shifted(size, size));
 
@@ -144,7 +144,7 @@ int crime_t::get_avg(tile2i tile, int size) {
     for (int y = area.tmin_y, endy = area.tmax_y; y <= endy; y++) {
         for (int x = area.tmin_x, endx = area.tmax_x; x <= endx; x++) {
             int grid_offset = MAP_OFFSET(x, y);
-            summ += map_grid_get(g_crime_grid, grid_offset);
+            summ += map_grid_get(grids().get(e_grid_id::crime), grid_offset);
             count++;
         }
     }

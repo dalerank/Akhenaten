@@ -46,22 +46,22 @@ namespace og {
     }
 
     void load_grids(const savegame& s) {
-        copy_grid<uint32_t>(s, CHUNK_GRID_IMAGES, image_grid_chunk::grid);
-        copy_grid<uint8_t>(s, CHUNK_GRID_EDGE, edge_grid_chunk::grid);
-        copy_grid<uint16_t>(s, CHUNK_GRID_BUILDING_IDS, building_grid_chunk::grid);
-        copy_grid<uint32_t>(s, CHUNK_GRID_TERRAIN, terrain_grid_chunk::grid);
-        copy_grid<uint8_t>(s, CHUNK_GRID_CANALS, aqueduct_grid_chunk::grid);
-        copy_grid<uint8_t>(s, CHUNK_GRID_CANALS_BACKUP, aqueduct_backup_grid_chunk::grid);
-        copy_grid<uint8_t>(s, CHUNK_GRID_BITFIELDS, bitfields_grid_chunk::grid);
-        copy_grid<uint8_t>(s, CHUNK_GRID_SPRITE, sprite_grid_chunk::grid);
-        copy_grid<uint8_t>(s, CHUNK_GRID_SPRITE_BACKUP, sprite_backup_grid_chunk::grid);
-        copy_grid<int8_t>(s, CHUNK_GRID_DESIRABILITY, desirability_grid_chunk::grid);
-        copy_grid<uint16_t>(s, CHUNK_GRID_BUILDING_DAMAGE, building_damage_grid_chunk::grid);
-        copy_grid<uint8_t>(s, CHUNK_GRID_SOIL_FERTILITY, soil_fertility_grid_chunk::grid);
-        copy_grid<uint8_t>(s, CHUNK_GRID_VEGETATION_GROWTH, vegetation_growth_chunk::grid);
-        copy_grid<uint8_t>(s, CHUNK_GRID_RUBBLE_BUILDING_TYPE, rubble_type_grid_chunk::grid);
-        copy_grid<uint8_t>(s, CHUNK_GRID_RUBBLE_BUILDING_TYPE, GRID04_8BIT_chunk::grid);
-        copy_grid<uint32_t>(s, CHUNK_GRID_SERVICE_VISIT, GRID03_32BIT_chunk::grid);
+        copy_grid<uint32_t>(s, CHUNK_GRID_IMAGES, grids().get(e_grid_id::image));
+        copy_grid<uint8_t>(s, CHUNK_GRID_EDGE, grids().get(e_grid_id::edge));
+        copy_grid<uint16_t>(s, CHUNK_GRID_BUILDING_IDS, grids().get(e_grid_id::building));
+        copy_grid<uint32_t>(s, CHUNK_GRID_TERRAIN, grids().get(e_grid_id::terrain));
+        copy_grid<uint8_t>(s, CHUNK_GRID_CANALS, grids().get(e_grid_id::aqueduct));
+        copy_grid<uint8_t>(s, CHUNK_GRID_CANALS_BACKUP, grids().get(e_grid_id::aqueduct_backup));
+        copy_grid<uint8_t>(s, CHUNK_GRID_BITFIELDS, grids().get(e_grid_id::bitfields));
+        copy_grid<uint8_t>(s, CHUNK_GRID_SPRITE, grids().get(e_grid_id::sprite));
+        copy_grid<uint8_t>(s, CHUNK_GRID_SPRITE_BACKUP, grids().get(e_grid_id::sprite_backup));
+        copy_grid<int8_t>(s, CHUNK_GRID_DESIRABILITY, grids().get(e_grid_id::desirability));
+        copy_grid<uint16_t>(s, CHUNK_GRID_BUILDING_DAMAGE, grids().get(e_grid_id::building_damage));
+        copy_grid<uint8_t>(s, CHUNK_GRID_SOIL_FERTILITY, grids().get(e_grid_id::soil_fertility));
+        copy_grid<uint8_t>(s, CHUNK_GRID_VEGETATION_GROWTH, grids().get(e_grid_id::vegetation_growth));
+        copy_grid<uint8_t>(s, CHUNK_GRID_RUBBLE_BUILDING_TYPE, grids().get(e_grid_id::rubble_type));
+        copy_grid<uint8_t>(s, CHUNK_GRID_RUBBLE_BUILDING_TYPE, grids().get(e_grid_id::grid04_8bit));
+        copy_grid<uint32_t>(s, CHUNK_GRID_SERVICE_VISIT, grids().get(e_grid_id::grid03_32bit));
 
         const uint8_t* random = s.array<uint8_t>(CHUNK_GRID_RANDOM);
         const uint8_t* elevation = s.array<uint8_t>(CHUNK_GRID_ELEVATION);

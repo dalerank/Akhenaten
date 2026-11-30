@@ -13,18 +13,19 @@
 
 
 int map_get_granite(int grid_offset) {
-    return map_grid_get(granite_grid_chunk::grid, grid_offset);
+    return map_grid_get(grids().get(e_grid_id::granite), grid_offset);
 }
 
 void map_granite_deplete(int grid_offset, int amount) {
-    int current = map_grid_get(granite_grid_chunk::grid, grid_offset);
+    int current = map_grid_get(grids().get(e_grid_id::granite), grid_offset);
     if (current > 0) {
         int new_value = std::max(0, current - amount);
-        map_grid_set(granite_grid_chunk::grid, grid_offset, new_value);
+        map_grid_set(grids().get(e_grid_id::granite), grid_offset, new_value);
     }
 }
 
 void map_granite_init() {
     map_grid_mark_near(
-      granite_grid_chunk::grid, [](int grid_offset) { return map_terrain_is(grid_offset, TERRAIN_ROCK); }, 2, 65000);
+      grids().get(e_grid_id::granite), [](int grid_offset) { return map_terrain_is(grid_offset, TERRAIN_ROCK); }, 2,
+      65000);
 }

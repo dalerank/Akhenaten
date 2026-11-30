@@ -30,11 +30,6 @@ void map_grid_init(grid_xx& grid) {
 }
 
 
-grids_t& grids() {
-    static grids_t instance;
-    return instance;
-}
-
 e_grid_data_type grids_t::data_type(e_grid_id id) {
     static constexpr e_grid_data_type types[] = {
 #define AK_GRID_TYPE(name, type) type,
@@ -45,12 +40,13 @@ e_grid_data_type grids_t::data_type(e_grid_id id) {
     return types[(size_t)id];
 }
 
-grid_xx& grids_t::get(e_grid_id id) {
+grid_xx& grids_t::create(e_grid_id id) {
     std::scoped_lock lock(_mutex);
     auto& slot = _grids[(size_t)id];
     if (!slot) {
         slot = std::make_unique<grid_xx>(data_type(id));
         map_grid_init(*slot);
+        _ready[(size_t)id].store(slot.get(), std::memory_order_release);
     }
     return *slot;
 }

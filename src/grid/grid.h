@@ -11,6 +11,7 @@
 #include "core/core_utility.h"
 
 #include <array>
+#include <atomic>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -139,16 +140,25 @@ class grids_t {
 public:
     static e_grid_data_type data_type(e_grid_id id);
 
-    grid_xx& get(e_grid_id id);
+    grid_xx& get(e_grid_id id) {
+        grid_xx* grid = _ready[(size_t)id].load(std::memory_order_acquire);
+        return grid ? *grid : create(id);
+    }
     void init_all();
     void clear_all();
 
 private:
+    grid_xx& create(e_grid_id id);
+
     std::array<std::unique_ptr<grid_xx>, (size_t)e_grid_id::count> _grids;
+    std::array<std::atomic<grid_xx*>, (size_t)e_grid_id::count> _ready{};
     std::mutex _mutex;
 };
 
-grids_t& grids();
+inline grids_t& grids() {
+    static grids_t instance;
+    return instance;
+}
 
 using grid_tiles = std::vector<tile2i>;
 using grid_tiles_sm = hvector<tile2i, 64>;

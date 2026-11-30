@@ -101,7 +101,7 @@ bool city_fog_of_war_t::sync_active() {
 }
 
 bool city_fog_of_war_t::any_explored() const {
-    auto& grid = city_fog_of_war_chunk::grid;
+    auto& grid = grids().get(e_grid_id::fog_of_war);
     const int w = map_grid_width();
     const int h = map_grid_height();
     for (int y = 0; y < h; ++y) {
@@ -122,7 +122,7 @@ bool city_fog_of_war_t::is_explored(tile2i tile) const {
     if (!map_grid_is_valid_offset(offset)) {
         return false;
     }
-    return map_grid_get(city_fog_of_war_chunk::grid, offset) != 0;
+    return map_grid_get(grids().get(e_grid_id::fog_of_war), offset) != 0;
 }
 
 bool city_fog_of_war_t::is_visible(tile2i tile) const {
@@ -147,7 +147,7 @@ e_fog_shade city_fog_of_war_t::shade(tile2i tile) const {
     if (reach[offset] >= 0) {
         return fog_visible;
     }
-    return map_grid_get(city_fog_of_war_chunk::grid, offset) ? fog_fogged : fog_unexplored;
+    return map_grid_get(grids().get(e_grid_id::fog_of_war), offset) ? fog_fogged : fog_unexplored;
 }
 
 int city_fog_of_war_t::edge(tile2i tile) const {
@@ -203,7 +203,7 @@ void city_fog_of_war_t::reveal_area(tile2i center, int radius) {
     if (!center.valid() || radius < 0) {
         return;
     }
-    auto& grid = city_fog_of_war_chunk::grid;
+    auto& grid = grids().get(e_grid_id::fog_of_war);
     for (int y = center.y() - radius; y <= center.y() + radius; ++y) {
         for (int x = center.x() - radius; x <= center.x() + radius; ++x) {
             if (tile_on_map(x, y)) {
@@ -214,7 +214,7 @@ void city_fog_of_war_t::reveal_area(tile2i center, int radius) {
 }
 
 void city_fog_of_war_t::reveal_rect(tile2i from, tile2i to) {
-    auto& grid = city_fog_of_war_chunk::grid;
+    auto& grid = grids().get(e_grid_id::fog_of_war);
     for (int y = std::min(from.y(), to.y()); y <= std::max(from.y(), to.y()); ++y) {
         for (int x = std::min(from.x(), to.x()); x <= std::max(from.x(), to.x()); ++x) {
             if (tile_on_map(x, y)) {
@@ -280,7 +280,7 @@ void city_fog_of_war_t::recompute(bool explore) {
         return;
     }
 
-    auto& grid = city_fog_of_war_chunk::grid;
+    auto& grid = grids().get(e_grid_id::fog_of_war);
     bool changed = false;
     const int w = map_grid_width();
     const int h = map_grid_height();

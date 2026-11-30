@@ -70,15 +70,15 @@ bool building_monument::deliver_resource(e_resource resource, int amount) {
 }
 
 uint32_t map_monuments_get_progress(tile2i tile) {
-    return map_grid_get(monuments_progress_chunk::grid, tile.grid_offset());
+    return map_grid_get(grids().get(e_grid_id::monuments_progress), tile.grid_offset());
 }
 
 void map_monuments_set_progress(tile2i tile, uint32_t progress) {
-    map_grid_set(monuments_progress_chunk::grid, tile.grid_offset(), progress);
+    map_grid_set(grids().get(e_grid_id::monuments_progress), tile.grid_offset(), progress);
 }
 
 void map_monuments_clear() {
-    map_grid_fill(monuments_progress_chunk::grid, 0);
+    map_grid_fill(grids().get(e_grid_id::monuments_progress), 0);
 }
 
 tile2i building_monument_mason_waiting_tile(building *b) {

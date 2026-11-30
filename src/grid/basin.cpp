@@ -22,7 +22,6 @@ constexpr int BASIN_MIN_AREA = 4;
 constexpr int BASIN_MAX_AREA = 200;
 constexpr uint16_t BASIN_MARK_VISITED = 0xFFFF;
 
-grid_xx& g_basin_id_grid = grids().get(e_grid_id::basin_id);
 
 struct basin_runtime_t {
     uint16_t id = 0;
@@ -53,14 +52,14 @@ bool is_basin_fillable(tile2i tile) {
 int floodfill_component(int seed_offset, std::vector<int> &out_tiles) {
     out_tiles.clear();
     tile2i seed(seed_offset);
-    if (!is_basin_fillable(seed) || map_grid_get(g_basin_id_grid, seed_offset) != 0) {
+    if (!is_basin_fillable(seed) || map_grid_get(grids().get(e_grid_id::basin_id), seed_offset) != 0) {
         return 0;
     }
 
     std::vector<int> queue;
     queue.reserve(256);
     queue.push_back(seed_offset);
-    map_grid_set(g_basin_id_grid, seed_offset, BASIN_MARK_VISITED);
+    map_grid_set(grids().get(e_grid_id::basin_id), seed_offset, BASIN_MARK_VISITED);
     out_tiles.push_back(seed_offset);
 
     size_t head = 0;
@@ -73,10 +72,10 @@ int floodfill_component(int seed_offset, std::vector<int> &out_tiles) {
                 continue;
             }
             const int next_offset = next.grid_offset();
-            if (map_grid_get(g_basin_id_grid, next_offset) != 0) {
+            if (map_grid_get(grids().get(e_grid_id::basin_id), next_offset) != 0) {
                 continue;
             }
-            map_grid_set(g_basin_id_grid, next_offset, BASIN_MARK_VISITED);
+            map_grid_set(grids().get(e_grid_id::basin_id), next_offset, BASIN_MARK_VISITED);
             queue.push_back(next_offset);
             out_tiles.push_back(next_offset);
             // Oversize components stay marked visited until the cleanup pass.
@@ -197,7 +196,7 @@ uint16_t map_basin_id_at(int grid_offset) {
     if (!map_grid_is_valid_offset(grid_offset)) {
         return 0;
     }
-    const uint16_t id = (uint16_t)map_grid_get(g_basin_id_grid, grid_offset);
+    const uint16_t id = (uint16_t)map_grid_get(grids().get(e_grid_id::basin_id), grid_offset);
     return (id == BASIN_MARK_VISITED) ? 0 : id;
 }
 
@@ -329,7 +328,7 @@ void map_basin_mark_dirty() {
 void map_basin_rebuild() {
     OZZY_PROFILER_FUNCTION();
     g_basins.clear();
-    map_grid_clear(g_basin_id_grid);
+    map_grid_clear(grids().get(e_grid_id::basin_id));
     g_basin_dirty = false;
 
     if (!game_features::gameplay_enhanced_flood_basins.to_bool()) {
@@ -348,7 +347,7 @@ void map_basin_rebuild() {
             if (!is_basin_fillable(tile2i(grid_offset))) {
                 continue;
             }
-            if (map_grid_get(g_basin_id_grid, grid_offset) != 0) {
+            if (map_grid_get(grids().get(e_grid_id::basin_id), grid_offset) != 0) {
                 continue;
             }
 
@@ -356,7 +355,7 @@ void map_basin_rebuild() {
             if (area >= BASIN_MIN_AREA && area <= BASIN_MAX_AREA && next_id < BASIN_MARK_VISITED
                 && dikes_seal_component(component)) {
                 for (int tile_offset : component) {
-                    map_grid_set(g_basin_id_grid, tile_offset, next_id);
+                    map_grid_set(grids().get(e_grid_id::basin_id), tile_offset, next_id);
                 }
                 basin_runtime_t info;
                 info.id = next_id;
@@ -372,8 +371,8 @@ void map_basin_rebuild() {
     grid_offset = scenario_map_data()->start_offset;
     for (int y = 0; y < scenario_map_data()->height; y++, grid_offset += scenario_map_data()->border_size) {
         for (int x = 0; x < scenario_map_data()->width; x++, grid_offset++) {
-            if (map_grid_get(g_basin_id_grid, grid_offset) == BASIN_MARK_VISITED) {
-                map_grid_set(g_basin_id_grid, grid_offset, 0);
+            if (map_grid_get(grids().get(e_grid_id::basin_id), grid_offset) == BASIN_MARK_VISITED) {
+                map_grid_set(grids().get(e_grid_id::basin_id), grid_offset, 0);
             }
         }
     }

@@ -58,9 +58,9 @@ void irrigation_value_t::add_irrigation_at_distance(tile2i tile, int size, int d
                 if (!irrigation_value_accepts_tile(src_basin_id, grid_offset)) {
                     continue;
                 }
-                int current = map_grid_get(irrigation_value_grid_chunk::grid, grid_offset);
+                int current = map_grid_get(grids().get(e_grid_id::irrigation_value), grid_offset);
                 int new_value = std::max(current, value);
-                map_grid_set(irrigation_value_grid_chunk::grid, grid_offset, new_value);
+                map_grid_set(grids().get(e_grid_id::irrigation_value), grid_offset, new_value);
             }
         }
     } else {
@@ -70,9 +70,9 @@ void irrigation_value_t::add_irrigation_at_distance(tile2i tile, int size, int d
             if (!irrigation_value_accepts_tile(src_basin_id, grid_offset)) {
                 continue;
             }
-            int current = map_grid_get(irrigation_value_grid_chunk::grid, grid_offset);
+            int current = map_grid_get(grids().get(e_grid_id::irrigation_value), grid_offset);
             int new_value = std::max(current, value);
-            map_grid_set(irrigation_value_grid_chunk::grid, grid_offset, new_value);
+            map_grid_set(grids().get(e_grid_id::irrigation_value), grid_offset, new_value);
         }
     }
 }
@@ -96,9 +96,9 @@ void irrigation_value_t::add_irrigation(tile2i tile, int size, int base_value, i
                 if (!irrigation_value_accepts_tile(src_basin_id, grid_offset)) {
                     continue;
                 }
-                int current = map_grid_get(irrigation_value_grid_chunk::grid, grid_offset);
+                int current = map_grid_get(grids().get(e_grid_id::irrigation_value), grid_offset);
                 int new_value = std::max(current, base_value);
-                map_grid_set(irrigation_value_grid_chunk::grid, grid_offset, new_value);
+                map_grid_set(grids().get(e_grid_id::irrigation_value), grid_offset, new_value);
             }
         }
     }
@@ -176,7 +176,7 @@ void irrigation_value_t::update_canals() {
 }
 
 void irrigation_value_t::clear_map() {
-    map_grid_clear(irrigation_value_grid_chunk::grid);
+    map_grid_clear(grids().get(e_grid_id::irrigation_value));
 }
 
 void irrigation_value_t::update() {
@@ -187,19 +187,19 @@ void irrigation_value_t::update() {
 }
 
 int irrigation_value_t::get(int grid_offset) {
-    return map_grid_get(irrigation_value_grid_chunk::grid, grid_offset);
+    return map_grid_get(grids().get(e_grid_id::irrigation_value), grid_offset);
 }
 
 int irrigation_value_t::get_max(tile2i tile, int size) {
     if (size == 1) {
-        return map_grid_get(irrigation_value_grid_chunk::grid, tile.grid_offset());
+        return map_grid_get(grids().get(e_grid_id::irrigation_value), tile.grid_offset());
     }
 
     int max = 0;
     for (int dy = 0; dy < size; dy++) {
         for (int dx = 0; dx < size; dx++) {
             tile2i t = tile.shifted(dx, dy);
-            int value = map_grid_get(irrigation_value_grid_chunk::grid, t.grid_offset());
+            int value = map_grid_get(grids().get(e_grid_id::irrigation_value), t.grid_offset());
             max = std::max(value, max);
         }
     }
@@ -208,7 +208,7 @@ int irrigation_value_t::get_max(tile2i tile, int size) {
 
 int irrigation_value_t::get_avg(tile2i tile, int size) {
     if (size == 1) {
-        return map_grid_get(irrigation_value_grid_chunk::grid, tile.grid_offset());
+        return map_grid_get(grids().get(e_grid_id::irrigation_value), tile.grid_offset());
     }
     
     grid_area area = map_grid_get_area(tile, size, size);
@@ -218,7 +218,7 @@ int irrigation_value_t::get_avg(tile2i tile, int size) {
     for (int y = area.tmin_y, endy = area.tmax_y; y <= endy; y++) {
         for (int x = area.tmin_x, endx = area.tmax_x; x <= endx; x++) {
             int grid_offset = MAP_OFFSET(x, y);
-            summ += map_grid_get(irrigation_value_grid_chunk::grid, grid_offset);
+            summ += map_grid_get(grids().get(e_grid_id::irrigation_value), grid_offset);
             count++;
         }
     }

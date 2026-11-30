@@ -13,15 +13,15 @@ static uint8_t s_moisture_profile[17] = {0};
 static int s_map_grass_radius = 4;
 
 uint8_t map_moisture_get(int grid_offset) {
-    return map_grid_get(moisture_grid_chunk::grid, grid_offset);
+    return map_grid_get(grids().get(e_grid_id::moisture), grid_offset);
 }
 
 void map_moisture_set(int grid_offset, uint8_t value) {
-    map_grid_set(moisture_grid_chunk::grid, grid_offset, value);
+    map_grid_set(grids().get(e_grid_id::moisture), grid_offset, value);
 }
 
 void map_moisture_clear_tile(int grid_offset) {
-    map_grid_set(moisture_grid_chunk::grid, grid_offset, 0);
+    map_grid_set(grids().get(e_grid_id::moisture), grid_offset, 0);
 }
 
 uint8_t map_grasslevel_get(int grid_offset) {
@@ -64,7 +64,7 @@ static void recompute_moisture_tile(int grid_offset) {
     }
     int d = distance_to_water(tile2i(grid_offset), 16);
     uint8_t m = (d >= 1 && d <= 16) ? s_moisture_profile[d] : 0;
-    map_grid_set(moisture_grid_chunk::grid, grid_offset, m);
+    map_grid_set(grids().get(e_grid_id::moisture), grid_offset, m);
 }
 
 void map_moisture_update_region(tile2i tmin, tile2i tmax) {

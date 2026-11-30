@@ -7,7 +7,7 @@
 
 
 void map_random_clear() {
-    map_grid_clear(random_grid_chunk::grid);
+    map_grid_clear(grids().get(e_grid_id::random));
 }
 
 void map_random_init() {
@@ -15,15 +15,15 @@ void map_random_init() {
     for (int y = 0; y < GRID_LENGTH; y++) {
         for (int x = 0; x < GRID_LENGTH; x++, grid_offset++) {
             random_generate_next();
-            map_grid_set(random_grid_chunk::grid, grid_offset, (uint8_t)random_short());
+            map_grid_set(grids().get(e_grid_id::random), grid_offset, (uint8_t)random_short());
         }
     }
 }
 
 int map_random_get(int grid_offset) {
-    return map_grid_get(random_grid_chunk::grid, grid_offset);
+    return map_grid_get(grids().get(e_grid_id::random), grid_offset);
 }
 
 void map_random_set(int grid_offset, int value) {
-    map_grid_set(random_grid_chunk::grid, grid_offset, value);
+    map_grid_set(grids().get(e_grid_id::random), grid_offset, value);
 }
