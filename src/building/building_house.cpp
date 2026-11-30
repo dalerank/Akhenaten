@@ -119,13 +119,10 @@ const expand_direction_t EXPAND_DIRECTION_DELTA_PH[MAX_DIR] = {
 };
 
 struct merge_data_t {
-    tile2i tile;
     int inventory[INVENTORY_MAX];
     int foods[INVENTORY_MAX];
     int population;
 };
-
-merge_data_t g_merge_data;
 
 int house_tile_offsets(int i) {
     return HOUSE_TILE_OFFSETS_PH[i];
@@ -481,14 +478,9 @@ bool building_house::is_vacant_lot() const {
     return house_population() == 0;
 }
 
-static void prepare_for_merge(int building_id, int num_tiles) {
-    for (int i = 0; i < INVENTORY_MAX; i++) {
-        g_merge_data.inventory[i] = 0;
-        g_merge_data.foods[i] = 0;
-    }
-
-    g_merge_data.population = 0;
-    int grid_offset = MAP_OFFSET(g_merge_data.tile);
+static merge_data_t prepare_for_merge(int building_id, tile2i target, int num_tiles) {
+    merge_data_t merged = {};
+    int grid_offset = MAP_OFFSET(target);
     for (int i = 0; i < num_tiles; i++) {
         int house_offset = grid_offset + house_tile_offsets(i);
         if (map_terrain_is(house_offset, TERRAIN_BUILDING)) {
@@ -497,30 +489,31 @@ static void prepare_for_merge(int building_id, int num_tiles) {
                 if (house->runtime_data().frog_infest_days > 0) {
                     continue;
                 }
-                g_merge_data.population += house->house_population();
+                merged.population += house->house_population();
                 for (int inv = 0; inv < INVENTORY_MAX; inv++) {
                     auto &housed = house->runtime_data();
-                    g_merge_data.inventory[inv] += housed.inventory[inv];
-                    g_merge_data.foods[inv] += housed.foods[inv];
+                    merged.inventory[inv] += housed.inventory[inv];
+                    merged.foods[inv] += housed.foods[inv];
                     housed.population = 0;
                     house->base.state = BUILDING_STATE_DELETED_BY_GAME;
                 }
             }
         }
     }
+    return merged;
 }
 
-void building_house::merge_impl() {
-    prepare_for_merge(id(), 4);
+void building_house::merge_impl(tile2i target) {
+    const merge_data_t merged = prepare_for_merge(id(), target, 4);
 
     auto &d = runtime_data();
     base.size = 2;
     d.hsize = 2;
-    d.population += g_merge_data.population;
+    d.population += merged.population;
 
     for (int i = 0; i < INVENTORY_MAX; i++) {
-        d.foods[i] += g_merge_data.foods[i];
-        d.inventory[i] += g_merge_data.inventory[i];
+        d.foods[i] += merged.foods[i];
+        d.inventory[i] += merged.inventory[i];
     }
     int image_id = house_image_group<false>(house_level()) + 4;
 
@@ -529,7 +522,7 @@ void building_house::merge_impl() {
     }
 
     map_building_tiles_remove(id(), tile());
-    base.tile = g_merge_data.tile;
+    base.tile = target;
 
     d.is_merged = true;
     map_building_tiles_add(id(), tile(), 2, image_id, TERRAIN_BUILDING);
@@ -574,8 +567,7 @@ void building_house::merge() {
     }
 
     if (num_house_tiles == 4) {
-        g_merge_data.tile = tile2i(tilex() + expand_delta(0).x, tiley() + expand_delta(0).y);
-        merge_impl();
+        merge_impl(tile2i(tilex() + expand_delta(0).x, tiley() + expand_delta(0).y));
     }
 }
 
@@ -865,7 +857,7 @@ void building_house::decay_services() {
     decay_service(housed.drunkard_active);
 }
 
-bool building_house::can_expand(int num_tiles) {
+bool building_house::can_expand(int num_tiles, tile2i& target) {
     if (runtime_data().frog_infest_days > 0) {
         return false;
     }
@@ -903,7 +895,7 @@ bool building_house::can_expand(int num_tiles) {
             }
         }
         if (ok_tiles == num_tiles) {
-            g_merge_data.tile = tile2i(tilex() + expand_delta(dir).x, tiley() + expand_delta(dir).y);
+            target = tile2i(tilex() + expand_delta(dir).x, tiley() + expand_delta(dir).y);
             return true;
         }
     }
@@ -938,7 +930,7 @@ bool building_house::can_expand(int num_tiles) {
         }
 
         if (ok_tiles == num_tiles) {
-            g_merge_data.tile = tile2i(tilex() + expand_delta(dir).x, tiley() + expand_delta(dir).y);
+            target = tile2i(tilex() + expand_delta(dir).x, tiley() + expand_delta(dir).y);
             return true;
         }
     }
@@ -975,7 +967,7 @@ bool building_house::can_expand(int num_tiles) {
             ok_tiles += absorbable(other_house) ? 1 : 0;
         }
         if (ok_tiles == num_tiles) {
-            g_merge_data.tile = tile2i(tilex() + expand_delta(dir).x, tiley() + expand_delta(dir).y);
+            target = tile2i(tilex() + expand_delta(dir).x, tiley() + expand_delta(dir).y);
             return true;
         }
     }
@@ -1104,8 +1096,8 @@ static void split_size3(building* b) {
     create_house_tile(b->type, b->tile.shifted(2, 2), image_id, population_per_tile, inventory_per_tile, foods_per_tile);
 }
 
-void building_house::split(int num_tiles) {
-    int grid_offset = MAP_OFFSET(g_merge_data.tile);
+void building_house::split(tile2i target, int num_tiles) {
+    int grid_offset = MAP_OFFSET(target);
     for (int i = 0; i < num_tiles; i++) {
         int tile_offset = grid_offset + house_tile_offsets(i);
         if (!map_terrain_is(tile_offset, TERRAIN_BUILDING)) {
@@ -1305,12 +1297,13 @@ bool building_house::evolve(house_demands *demands) {
 }
 
 bool building_house_spacious_apartment::evolve_expand() {
-    if (!can_expand(4)) {
+    tile2i target;
+    if (!can_expand(4, target)) {
         return false;
     }
 
     runtime_data().is_merged = false;
-    expand_to_common_residence();
+    expand_to_common_residence(target);
     map_tiles_gardens_update_all();
     return true;
 }
@@ -1321,11 +1314,12 @@ void building_house_common_residence::devolve_special() {
 }
 
 bool building_house_fancy_residence::evolve_expand() {
-    if (!can_expand(9)) {
+    tile2i target;
+    if (!can_expand(9, target)) {
         return false;
     }
 
-    expand_to_common_manor();
+    expand_to_common_manor(target);
     map_tiles_gardens_update_all();
     return true;
 }
@@ -1335,11 +1329,12 @@ void building_house_common_manor::devolve_special() {
 }
 
 bool building_house_stately_manor::evolve_expand() {
-    if (!can_expand(16)) {
+    tile2i target;
+    if (!can_expand(16, target)) {
         return false;
     }
 
-    expand_to_modest_estate();
+    expand_to_modest_estate(target);
     map_tiles_gardens_update_all();
     return true;
 }
@@ -1357,44 +1352,44 @@ e_house_progress building_house_palatial_estate::check_evolve_status(house_deman
     return status;
 }
 
-void building_house_spacious_apartment::expand_to_common_residence() {
-    split(4);
-    prepare_for_merge(id(), 4);
+void building_house_spacious_apartment::expand_to_common_residence(tile2i target) {
+    split(target, 4);
+    const merge_data_t merged = prepare_for_merge(id(), target, 4);
 
     auto &housed = runtime_data();
 
     base.set_type(BUILDING_HOUSE_COMMON_RESIDENCE);
     base.size = 2;
     housed.hsize = 2;
-    housed.population += g_merge_data.population;
+    housed.population += merged.population;
     for (int i = 0; i < INVENTORY_MAX; i++) {
-        housed.foods[i] += g_merge_data.foods[i];
-        housed.inventory[i] += g_merge_data.inventory[i];
+        housed.foods[i] += merged.foods[i];
+        housed.inventory[i] += merged.inventory[i];
     }
     int image_id = house_image_group<true>(house_level()) + (map_random_get(tile().grid_offset()) & 1);
     map_building_tiles_remove(id(), tile());
-    base.tile = g_merge_data.tile;
+    base.tile = target;
     map_building_tiles_add(id(), tile(), base.size, image_id, TERRAIN_BUILDING);
 }
 
-void building_house_fancy_residence::expand_to_common_manor() {
-    split(9);
-    prepare_for_merge(id(), 9);
+void building_house_fancy_residence::expand_to_common_manor(tile2i target) {
+    split(target, 9);
+    const merge_data_t merged = prepare_for_merge(id(), target, 9);
 
     auto &housed = runtime_data();
     base.set_type(BUILDING_HOUSE_COMMON_MANOR);
     base.size = 3;
     housed.hsize = 3;
-    housed.population += g_merge_data.population;
+    housed.population += merged.population;
 
     for (int i = 0; i < INVENTORY_MAX; i++) {
-        housed.foods[i] += g_merge_data.foods[i];
-        housed.inventory[i] += g_merge_data.inventory[i];
+        housed.foods[i] += merged.foods[i];
+        housed.inventory[i] += merged.inventory[i];
     }
 
     int image_id = house_image_group<true>(house_level());
     map_building_tiles_remove(id(), base.tile);
-    base.tile = g_merge_data.tile;
+    base.tile = target;
     map_building_tiles_add(id(), base.tile, base.size, image_id, TERRAIN_BUILDING);
 }
 
@@ -1413,23 +1408,23 @@ void building_house_elegant_manor::update_month() {
     update_monthly_nobles_toothache();
 }
 
-void building_house_stately_manor::expand_to_modest_estate() {
-    split(16);
-    prepare_for_merge(id(), 16);
+void building_house_stately_manor::expand_to_modest_estate(tile2i target) {
+    split(target, 16);
+    const merge_data_t merged = prepare_for_merge(id(), target, 16);
 
     auto &housed = runtime_data();
 
     base.set_type(BUILDING_HOUSE_MODEST_ESTATE);
     base.size = 4;
     housed.hsize = 4;
-    housed.population += g_merge_data.population;
+    housed.population += merged.population;
     for (int i = 0; i < INVENTORY_MAX; i++) {
-        housed.foods[i] += g_merge_data.foods[i];
-        housed.inventory[i] += g_merge_data.inventory[i];
+        housed.foods[i] += merged.foods[i];
+        housed.inventory[i] += merged.inventory[i];
     }
     int image_id = house_image_group<true>(house_level());
     map_building_tiles_remove(id(), tile());
-    base.tile = g_merge_data.tile;
+    base.tile = target;
     map_building_tiles_add(id(), tile(), base.size, image_id, TERRAIN_BUILDING);
 }
 

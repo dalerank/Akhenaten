@@ -147,18 +147,18 @@ public:
     void add_population(int num_people, bool as_homeless = false);
     static void change_to(building &b, e_building_type type, bool force = false);
     void merge();
-    void merge_impl();
+    void merge_impl(tile2i target);
     inline bool is_merged() const { return runtime_data().is_merged; }
     void consume_goods(int day);
     void consume_food_weekly();
-    void split(int num_tiles);
+    void split(tile2i target, int num_tiles);
     void devolve_to_smaller(e_building_type new_type, int new_size, int divisor, bool random_variant);
     const model_house &model() const;
 
     e_house_progress check_evolve_desirability();
     e_house_progress has_required_goods_and_services(int for_upgrade, house_demands *demands);
     bool has_devolve_delay(int status);
-    bool can_expand(int num_tiles);
+    bool can_expand(int num_tiles, tile2i &target);
 
     void check_for_corruption();
     e_house_progress check_requirements(house_demands *demands);
@@ -447,7 +447,7 @@ public:
     } BUILDING_STATIC_DATA_T;
 
     virtual bool evolve_expand() override;
-    void expand_to_common_residence();
+    void expand_to_common_residence(tile2i target);
 };
 ANK_CONFIG_STRUCT(building_house_spacious_apartment::static_params, model, can_merge, variants, variants_merged,
   variants_merged_inside, evolve_to, devolve_to, merge_before_evolve, skip_devolve_delay)
@@ -564,7 +564,7 @@ public:
     } BUILDING_STATIC_DATA_T;
 
     virtual bool evolve_expand() override;
-    void expand_to_common_manor();
+    void expand_to_common_manor(tile2i target);
 };
 ANK_CONFIG_STRUCT(building_house_fancy_residence::static_params, model, can_merge, variants, variants_merged,
   variants_merged_inside, evolve_to, devolve_to, merge_before_evolve, skip_devolve_delay)
@@ -693,7 +693,7 @@ public:
 
     virtual bool evolve_expand() override;
     virtual void update_month() override;
-    void expand_to_modest_estate();
+    void expand_to_modest_estate(tile2i target);
 };
 ANK_CONFIG_STRUCT(building_house_stately_manor::static_params, model, can_merge, variants, variants_merged,
   variants_merged_inside, evolve_to, devolve_to, merge_before_evolve, skip_devolve_delay)
