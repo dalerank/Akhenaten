@@ -77,18 +77,19 @@ static void draw_foreground(int) {
 
     ui::label(44, 91, {32, 325}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({262, 316}, {200, 30}, focus_button_id == 7);
-    int width = ui::label_number(scenario_editor_milestone_year(25), '+', " ", {297, 327}, FONT_NORMAL_BLACK_ON_LIGHT);
-    ui::label_year(scenario().start_year + scenario_editor_milestone_year(25), {307 + width, 327}, FONT_SMALL_PLAIN);
+    int width
+      = ui::label_number(scenario_editor().milestone_year(25), '+', " ", {297, 327}, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_year(scenario().start_year + scenario_editor().milestone_year(25), {307 + width, 327}, FONT_SMALL_PLAIN);
 
     ui::label(44, 92, {32, 365}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({262, 356}, {200, 30}, focus_button_id == 8);
-    width = ui::label_number(scenario_editor_milestone_year(50), '+', " ", {297, 367}, FONT_NORMAL_BLACK_ON_LIGHT);
-    ui::label_year(scenario().start_year + scenario_editor_milestone_year(50), {307 + width, 367}, FONT_SMALL_PLAIN);
+    width = ui::label_number(scenario_editor().milestone_year(50), '+', " ", {297, 367}, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_year(scenario().start_year + scenario_editor().milestone_year(50), {307 + width, 367}, FONT_SMALL_PLAIN);
 
     ui::label(44, 93, {32, 405}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({262, 396}, {200, 30}, focus_button_id == 9);
-    width = ui::label_number(scenario_editor_milestone_year(75), '+', " ", {297, 407}, FONT_NORMAL_BLACK_ON_LIGHT);
-    ui::label_year(scenario().start_year + scenario_editor_milestone_year(75), {307 + width, 407}, FONT_SMALL_PLAIN);
+    width = ui::label_number(scenario_editor().milestone_year(75), '+', " ", {297, 407}, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_year(scenario().start_year + scenario_editor().milestone_year(75), {307 + width, 407}, FONT_SMALL_PLAIN);
 
     ui::end_widget();
 }
@@ -101,7 +102,8 @@ static void handle_input(const mouse* m, const hotkeys* h) {
 }
 
 static void button_rank(int param1, int param2) {
-    window_select_list_show(g_screen.dialog_offset.x + 40, g_screen.dialog_offset.y + 56, 32, 10, scenario_editor_set_player_rank);
+    window_select_list_show(g_screen.dialog_offset.x + 40, g_screen.dialog_offset.y + 56, 32, 10,
+      [](int value) { scenario_editor().set_player_rank(value); });
 }
 
 static void button_start_year(int param1, int param2) {
@@ -109,26 +111,26 @@ static void button_start_year(int param1, int param2) {
 }
 
 static void button_initial_funds(int param1, int param2) {
-    window_numeric_input_show(
-      g_screen.dialog_offset.x + 120, g_screen.dialog_offset.y + 56, 5, 99999, scenario_editor_set_initial_funds);
+    window_numeric_input_show(g_screen.dialog_offset.x + 120, g_screen.dialog_offset.y + 56, 5, 99999,
+      [](int value) { scenario_editor().set_initial_funds(value); });
 }
 
 static void button_rescue_loan(int param1, int param2) {
-    window_numeric_input_show(
-      g_screen.dialog_offset.x + 120, g_screen.dialog_offset.y + 56, 5, 99999, scenario_editor_set_rescue_loan);
+    window_numeric_input_show(g_screen.dialog_offset.x + 120, g_screen.dialog_offset.y + 56, 5, 99999,
+      [](int value) { scenario_editor().set_rescue_loan(value); });
 }
 
 static void button_wheat(int param1, int param2) {
-    scenario_editor_toggle_kingdom_supplies_grain();
+    scenario_editor().toggle_kingdom_supplies_grain();
 }
 
 static void button_flotsam(int param1, int param2) {
-    scenario_editor_toggle_flotsam();
+    scenario_editor().toggle_flotsam();
 }
 
 static int dialog_milestone_pct;
 static void set_milestone_year(int value) {
-    scenario_editor_set_milestone_year(dialog_milestone_pct, value);
+    scenario_editor().set_milestone_year(dialog_milestone_pct, value);
 }
 
 static void button_milestone(int milestone_pct, int param2) {

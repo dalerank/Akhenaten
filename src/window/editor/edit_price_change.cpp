@@ -44,7 +44,7 @@ static edit_price_change_data_t g_edit_price_change_data;
 static void init(int id) {
     auto& data = g_edit_price_change_data;
     data.id = id;
-    scenario_editor_price_change_get(id, &data.price_change);
+    scenario_editor().price_change_get(id, &data.price_change);
 }
 
 static void draw_background(int) {
@@ -126,13 +126,13 @@ static void button_amount(int param1, int param2) {
 
 static void button_delete(int param1, int param2) {
     auto& data = g_edit_price_change_data;
-    scenario_editor_price_change_delete(data.id);
+    scenario_editor().price_change_delete(data.id);
     window_editor_price_changes_show();
 }
 
 static void button_save(int param1, int param2) {
     auto& data = g_edit_price_change_data;
-    scenario_editor_price_change_save(data.id, &data.price_change);
+    scenario_editor().price_change_save(data.id, &data.price_change);
     window_editor_price_changes_show();
 }
 

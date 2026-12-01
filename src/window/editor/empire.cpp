@@ -349,7 +349,7 @@ static void handle_input(const mouse* m, const hotkeys* h) {
 }
 
 static void button_change_empire(int is_down, int param2) {
-    scenario_editor_change_empire(is_down ? -1 : 1);
+    scenario_editor().change_empire(is_down ? -1 : 1);
     empire_load_editor(scenario_empire_id(), map_viewport_width(), map_viewport_height());
 }
 

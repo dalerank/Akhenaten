@@ -71,7 +71,7 @@ static void draw_foreground(int) {
         }
         ui::button_border({x, y}, {290, 25}, focus_button_id == i + 1);
         editor_price_change price_change;
-        scenario_editor_price_change_get(i, &price_change);
+        scenario_editor().price_change_get(i, &price_change);
         if (price_change.year) {
             ui::label_number(price_change.year, '+', " ", {x + 10, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);
             ui::label_year(scenario().start_year + price_change.year, {x + 65, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);

@@ -55,7 +55,7 @@ static void draw_foreground(int) {
         }
         ui::button_border({x, y}, {290, 25}, focus_button_id == i + 1);
         editor_invasion invasion;
-        scenario_editor_invasion_get(i, &invasion);
+        scenario_editor().invasion_get(i, &invasion);
         if (invasion.type) {
             ui::label_number(invasion.year, '+', " ", {x + 6, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);
             ui::label_year(scenario().start_year + invasion.year, {x + 60, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);

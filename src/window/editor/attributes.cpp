@@ -97,7 +97,7 @@ static void stop(int paused) {
         input_box_stop(&scenario_description_input);
     }
     data.is_paused = paused;
-    scenario_editor_update_subtitle(data.subtitle.c_str());
+    scenario_editor().update_subtitle(data.subtitle.c_str());
 }
 
 static void draw_background(int) {
@@ -122,7 +122,7 @@ static void draw_foreground(int) {
     ui::button_border({212, 156}, {250, 30}, data.focus_button_id == 3);
 
     editor_request request;
-    scenario_editor_request_get(0, &request);
+    scenario_editor().request_get(0, &request);
     if (request.resource) {
         ui::label_year(scenario().start_year + request.year, {222, 165}, FONT_NORMAL_BLACK_ON_LIGHT);
         int width = ui::label_number(request.amount, '@', " ", {312, 165}, FONT_NORMAL_BLACK_ON_LIGHT);
@@ -140,7 +140,7 @@ static void draw_foreground(int) {
     ui::button_border({212, 236}, {250, 30}, data.focus_button_id == 5);
 
     editor_invasion invasion;
-    scenario_editor_invasion_get(0, &invasion);
+    scenario_editor().invasion_get(0, &invasion);
     if (invasion.type) {
         ui::label_year(scenario().start_year + invasion.year, {222, 245}, FONT_NORMAL_BLACK_ON_LIGHT);
         int width = ui::label_number(invasion.amount, '@', " ", {302, 245}, FONT_NORMAL_BLACK_ON_LIGHT);
@@ -201,7 +201,7 @@ static void button_requests(int param1, int param2) {
 }
 
 static void set_enemy(int enemy) {
-    scenario_editor_set_enemy(enemy);
+    scenario_editor().set_enemy(enemy);
     start();
 }
 
@@ -260,13 +260,13 @@ static void button_generate_map(int param1, int param2) {
 }
 
 static void change_climate(int param1, int param2) {
-    scenario_editor_cycle_climate();
+    scenario_editor().cycle_climate();
     //    image_load_main_paks(scenario().climate, 1, 0);
     widget_minimap_invalidate();
 }
 
 static void change_image(int forward, int param2) {
-    scenario_editor_cycle_image(forward);
+    scenario_editor().cycle_image(forward);
 }
 
 void window_editor_attributes_show(void) {

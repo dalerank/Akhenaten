@@ -66,7 +66,7 @@ static void create_display_name(int route_id, pcstr city_name) {
 static void init(int id) {
     auto& data = g_edit_demand_change_data;
     data.id = id;
-    scenario_editor_demand_change_get(id, &data.demand_change);
+    scenario_editor().demand_change_get(id, &data.demand_change);
 
     data.num_routes = 0;
     for (int i = 1; i < MAX_ROUTES; i++) {
@@ -164,13 +164,13 @@ static void button_toggle_rise(int param1, int param2) {
 
 static void button_delete(int param1, int param2) {
     auto& data = g_edit_demand_change_data;
-    scenario_editor_demand_change_delete(data.id);
+    scenario_editor().demand_change_delete(data.id);
     window_editor_demand_changes_show();
 }
 
 static void button_save(int param1, int param2) {
     auto& data = g_edit_demand_change_data;
-    scenario_editor_demand_change_save(data.id, &data.demand_change);
+    scenario_editor().demand_change_save(data.id, &data.demand_change);
     window_editor_demand_changes_show();
 }
 

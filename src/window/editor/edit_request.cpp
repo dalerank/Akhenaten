@@ -47,7 +47,7 @@ static edit_request_data_t g_edit_request_data;
 static void init(int id) {
     auto& data = g_edit_request_data;
     data.id = id;
-    scenario_editor_request_get(id, &data.request);
+    scenario_editor().request_get(id, &data.request);
 }
 
 static void draw_background(int) {
@@ -155,13 +155,13 @@ static void button_kingdom(int param1, int param2) {
 
 static void button_delete(int param1, int param2) {
     auto& data = g_edit_request_data;
-    scenario_editor_request_delete(data.id);
+    scenario_editor().request_delete(data.id);
     window_editor_requests_show();
 }
 
 static void button_save(int param1, int param2) {
     auto& data = g_edit_request_data;
-    scenario_editor_request_save(data.id, &data.request);
+    scenario_editor().request_save(data.id, &data.request);
     window_editor_requests_show();
 }
 

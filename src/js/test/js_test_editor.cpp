@@ -130,7 +130,7 @@ int __test_editor_map_meta_roundtrip() {
     inv_in.amount = 16;
     inv_in.from = 3;
     inv_in.attack_type = FORMATION_ATTACK_TROOPS;
-    scenario_editor_invasion_save(0, &inv_in);
+    scenario_editor().invasion_save(0, &inv_in);
 
     editor_invasion inv_sparse{};
     inv_sparse.year = 5;
@@ -138,21 +138,21 @@ int __test_editor_map_meta_roundtrip() {
     inv_sparse.amount = 8;
     inv_sparse.from = 1;
     inv_sparse.attack_type = FORMATION_ATTACK_FOOD_CHAIN;
-    scenario_editor_invasion_save(2, &inv_sparse);
+    scenario_editor().invasion_save(2, &inv_sparse);
 
     editor_price_change price_in{};
     price_in.year = 4;
     price_in.resource = RESOURCE_CLAY;
     price_in.amount = 10;
     price_in.is_rise = 1;
-    scenario_editor_price_change_save(0, &price_in);
+    scenario_editor().price_change_save(0, &price_in);
 
     editor_demand_change demand_in{};
     demand_in.year = 6;
     demand_in.resource = RESOURCE_POTTERY;
     demand_in.route_id = 2;
     demand_in.is_rise = 0;
-    scenario_editor_demand_change_save(0, &demand_in);
+    scenario_editor().demand_change_save(0, &demand_in);
 
     const char* map_path = "Maps/_editor_meta_rt.map";
     if (!game_file_editor_write_scenario(map_path)) {
@@ -200,10 +200,10 @@ int __test_editor_map_meta_roundtrip() {
 
     scenario().events.editor_request_save(0, &in);
     scenario().events.editor_request_save(3, &sparse);
-    scenario_editor_invasion_save(0, &inv_in);
-    scenario_editor_invasion_save(2, &inv_sparse);
-    scenario_editor_price_change_save(0, &price_in);
-    scenario_editor_demand_change_save(0, &demand_in);
+    scenario_editor().invasion_save(0, &inv_in);
+    scenario_editor().invasion_save(2, &inv_sparse);
+    scenario_editor().price_change_save(0, &price_in);
+    scenario_editor().demand_change_save(0, &demand_in);
     if (!game_file_editor_write_scenario(map_path)) {
         logs::info("[test:172] step=rewrite_failed");
         return 0;
@@ -260,7 +260,7 @@ int __test_editor_invasion_meta_play() {
     inv.amount = 12;
     inv.from = 2;
     inv.attack_type = FORMATION_ATTACK_BEST_BUILDINGS;
-    scenario_editor_invasion_save(0, &inv);
+    scenario_editor().invasion_save(0, &inv);
 
     const char* map_path = "Maps/_editor_inv_play.map";
     if (!game_file_editor_write_scenario(map_path)) {
@@ -308,14 +308,14 @@ int __test_editor_price_demand_meta_play() {
     price.resource = RESOURCE_CLAY;
     price.amount = 7;
     price.is_rise = 1;
-    scenario_editor_price_change_save(0, &price);
+    scenario_editor().price_change_save(0, &price);
 
     editor_demand_change demand{};
     demand.year = 4;
     demand.resource = RESOURCE_POTTERY;
     demand.route_id = 1;
     demand.is_rise = 0;
-    scenario_editor_demand_change_save(0, &demand);
+    scenario_editor().demand_change_save(0, &demand);
 
     const char* map_path = "Maps/_editor_trade_play.map";
     if (!game_file_editor_write_scenario(map_path)) {
@@ -349,21 +349,21 @@ ANK_FUNCTION(__test_editor_price_demand_meta_play);
 
 // ED5: win_criteria round-trip via map scenario_info + *.meta.js override.
 int __test_editor_win_criteria_meta() {
-    scenario_editor_set_culture(35);
+    scenario_editor().set_culture(35);
     if (!scenario().win_criteria.culture.enabled) {
-        scenario_editor_toggle_culture();
+        scenario_editor().toggle_culture();
     }
-    scenario_editor_set_prosperity(40);
+    scenario_editor().set_prosperity(40);
     if (!scenario().win_criteria.prosperity.enabled) {
-        scenario_editor_toggle_prosperity();
+        scenario_editor().toggle_prosperity();
     }
-    scenario_editor_set_population(2500);
+    scenario_editor().set_population(2500);
     if (!scenario().win_criteria.population.enabled) {
-        scenario_editor_toggle_population();
+        scenario_editor().toggle_population();
     }
-    scenario_editor_set_time_limit(12);
+    scenario_editor().set_time_limit(12);
     if (!scenario().win_criteria.time_limit.enabled) {
-        scenario_editor_toggle_time_limit();
+        scenario_editor().toggle_time_limit();
     }
     scenario().win_criteria.milestone25_year = 3;
     scenario().win_criteria.milestone50_year = 6;
@@ -406,15 +406,15 @@ int __test_editor_win_criteria_meta() {
     }
 
     // Rewrite with meta; mutate; editor load applies sidecar over map.
-    scenario_editor_set_culture(35);
-    scenario_editor_set_prosperity(40);
-    scenario_editor_set_population(2500);
+    scenario_editor().set_culture(35);
+    scenario_editor().set_prosperity(40);
+    scenario_editor().set_population(2500);
     if (!scenario().win_criteria.population.enabled) {
-        scenario_editor_toggle_population();
+        scenario_editor().toggle_population();
     }
-    scenario_editor_set_time_limit(12);
+    scenario_editor().set_time_limit(12);
     if (!scenario().win_criteria.time_limit.enabled) {
-        scenario_editor_toggle_time_limit();
+        scenario_editor().toggle_time_limit();
     }
     if (!game_file_editor_write_scenario(map_path)) {
         logs::info("[test:175] step=rewrite_failed");
@@ -595,12 +595,12 @@ ANK_FUNCTION_1(__test_editor_set_tool);
 
 static void __test_editor_fill_events() {
     editor_request request{2, RESOURCE_CLAY, 10, 1, 8};
-    scenario_editor_request_save(0, &request);
+    scenario_editor().request_save(0, &request);
     editor_invasion invasion{3, 1, 4, 0, FORMATION_ATTACK_FOOD_CHAIN};
-    scenario_editor_invasion_save(0, &invasion);
+    scenario_editor().invasion_save(0, &invasion);
     editor_price_change price_change{4, RESOURCE_CLAY, 5, 1};
-    scenario_editor_price_change_save(0, &price_change);
+    scenario_editor().price_change_save(0, &price_change);
     editor_demand_change demand_change{5, RESOURCE_CLAY, 1, 1};
-    scenario_editor_demand_change_save(0, &demand_change);
+    scenario_editor().demand_change_save(0, &demand_change);
 }
 ANK_FUNCTION(__test_editor_fill_events);

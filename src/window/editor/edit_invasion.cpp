@@ -49,7 +49,7 @@ static edit_invasion_data_t g_edit_invasion_data;
 static void init(int id) {
     auto& data = g_edit_invasion_data;
     data.id = id;
-    scenario_editor_invasion_get(id, &data.invasion);
+    scenario_editor().invasion_get(id, &data.invasion);
 }
 
 static void draw_background(int) {
@@ -150,13 +150,13 @@ static void button_attack(int param1, int param2) {
 
 static void button_delete(int param1, int param2) {
     auto& data = g_edit_invasion_data;
-    scenario_editor_invasion_delete(data.id);
+    scenario_editor().invasion_delete(data.id);
     window_editor_invasions_show();
 }
 
 static void button_save(int param1, int param2) {
     auto& data = g_edit_invasion_data;
-    scenario_editor_invasion_save(data.id, &data.invasion);
+    scenario_editor().invasion_save(data.id, &data.invasion);
     window_editor_invasions_show();
 }
 

@@ -58,14 +58,14 @@ static void handle_input(const mouse* m, const hotkeys* h) {
 }
 
 static void button_era(int param1, int param2) {
-    scenario_editor_set_start_year(-scenario().start_year);
+    scenario_editor().set_start_year(-scenario().start_year);
 }
 
 static void set_year(int value) {
     if (scenario().start_year < 0)
         value = -value;
 
-    scenario_editor_set_start_year(value);
+    scenario_editor().set_start_year(value);
 }
 
 static void button_year(int param1, int param2) {

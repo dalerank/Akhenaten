@@ -7,6 +7,11 @@
 
 #include <string.h>
 
+scenario_editor_t& scenario_editor() {
+    static scenario_editor_t instance;
+    return instance;
+}
+
 static const struct {
     int width;
     int height;
@@ -17,7 +22,7 @@ static const struct {
 //     point->y = -1;
 // }
 
-void scenario_editor_create(int map_size) {
+void scenario_editor_t::create(int map_size) {
     // memset(&scenario(), 0, sizeof(scenario()));
 
     scenario().map.width = MAP_SIZES[map_size].width;
@@ -86,27 +91,27 @@ void scenario_editor_create(int map_size) {
     scenario().is_saved = 1;
 }
 
-void scenario_editor_set_native_images(int image_hut, int image_meeting, int image_crops) {
+void scenario_editor_t::set_native_images(int image_hut, int image_meeting, int image_crops) {
     scenario().native_images.hut = image_hut;
     scenario().native_images.meeting = image_meeting;
     scenario().native_images.crops = image_crops;
 }
 
-void scenario_editor_request_get(int index, editor_request* request) {
+void scenario_editor_t::request_get(int index, editor_request* request) {
     scenario().events.editor_request_get(index, request);
 }
 
-void scenario_editor_request_delete(int index) {
+void scenario_editor_t::request_delete(int index) {
     scenario().events.editor_request_delete(index);
     scenario().is_saved = 0;
 }
 
-void scenario_editor_request_save(int index, editor_request* request) {
+void scenario_editor_t::request_save(int index, editor_request* request) {
     scenario().events.editor_request_save(index, request);
     scenario().is_saved = 0;
 }
 
-void scenario_editor_invasion_get(int index, editor_invasion* invasion) {
+void scenario_editor_t::invasion_get(int index, editor_invasion* invasion) {
     invasion->year = scenario().invasions[index].year;
     invasion->type = scenario().invasions[index].type;
     invasion->amount = scenario().invasions[index].amount;
@@ -128,7 +133,7 @@ static void sort_invasions(void) {
     }
 }
 
-void scenario_editor_invasion_delete(int index) {
+void scenario_editor_t::invasion_delete(int index) {
     scenario().invasions[index].year = 0;
     scenario().invasions[index].amount = 0;
     scenario().invasions[index].type = 0;
@@ -138,7 +143,7 @@ void scenario_editor_invasion_delete(int index) {
     scenario().is_saved = 0;
 }
 
-void scenario_editor_invasion_save(int index, editor_invasion* invasion) {
+void scenario_editor_t::invasion_save(int index, editor_invasion* invasion) {
     scenario().invasions[index].year = invasion->type ? invasion->year : 0;
     scenario().invasions[index].amount = invasion->type ? invasion->amount : 0;
     scenario().invasions[index].type = invasion->type;
@@ -148,7 +153,7 @@ void scenario_editor_invasion_save(int index, editor_invasion* invasion) {
     scenario().is_saved = 0;
 }
 
-void scenario_editor_price_change_get(int index, editor_price_change* price_change) {
+void scenario_editor_t::price_change_get(int index, editor_price_change* price_change) {
     price_change->year = scenario().price_changes[index].year;
     price_change->resource = scenario().price_changes[index].resource;
     price_change->amount = scenario().price_changes[index].amount;
@@ -173,7 +178,7 @@ static void sort_price_changes(void) {
     }
 }
 
-void scenario_editor_price_change_delete(int index) {
+void scenario_editor_t::price_change_delete(int index) {
     scenario().price_changes[index].year = 0;
     scenario().price_changes[index].resource = RESOURCE_NONE;
     scenario().price_changes[index].amount = 0;
@@ -182,7 +187,7 @@ void scenario_editor_price_change_delete(int index) {
     scenario().is_saved = 0;
 }
 
-void scenario_editor_price_change_save(int index, editor_price_change* price_change) {
+void scenario_editor_t::price_change_save(int index, editor_price_change* price_change) {
     scenario().price_changes[index].year = price_change->year;
     scenario().price_changes[index].resource = price_change->resource;
     scenario().price_changes[index].amount = price_change->amount;
@@ -191,7 +196,7 @@ void scenario_editor_price_change_save(int index, editor_price_change* price_cha
     scenario().is_saved = 0;
 }
 
-void scenario_editor_demand_change_get(int index, editor_demand_change* demand_change) {
+void scenario_editor_t::demand_change_get(int index, editor_demand_change* demand_change) {
     demand_change->year = scenario().demand_changes[index].year;
     demand_change->resource = scenario().demand_changes[index].resource;
     demand_change->route_id = scenario().demand_changes[index].route_id;
@@ -216,7 +221,7 @@ static void sort_demand_changes(void) {
     }
 }
 
-void scenario_editor_demand_change_delete(int index) {
+void scenario_editor_t::demand_change_delete(int index) {
     scenario().demand_changes[index].year = 0;
     scenario().demand_changes[index].resource = RESOURCE_NONE;
     scenario().demand_changes[index].route_id = 0;
@@ -225,7 +230,7 @@ void scenario_editor_demand_change_delete(int index) {
     scenario().is_saved = 0;
 }
 
-void scenario_editor_demand_change_save(int index, editor_demand_change* demand_change) {
+void scenario_editor_t::demand_change_save(int index, editor_demand_change* demand_change) {
     scenario().demand_changes[index].year = demand_change->year;
     scenario().demand_changes[index].resource = (e_resource)demand_change->resource;
     scenario().demand_changes[index].route_id = demand_change->route_id;
@@ -234,7 +239,7 @@ void scenario_editor_demand_change_save(int index, editor_demand_change* demand_
     scenario().is_saved = 0;
 }
 
-void scenario_editor_cycle_image(int forward) {
+void scenario_editor_t::cycle_image(int forward) {
     if (forward)
         scenario().image_id++;
     else {
@@ -249,7 +254,7 @@ void scenario_editor_cycle_image(int forward) {
     scenario().is_saved = 0;
 }
 
-void scenario_editor_cycle_climate(void) {
+void scenario_editor_t::cycle_climate() {
     switch (scenario().climate) {
     case CLIMATE_CENTRAL:
         scenario().climate = CLIMATE_NORTHERN;
@@ -265,19 +270,19 @@ void scenario_editor_cycle_climate(void) {
     scenario().is_saved = 0;
 }
 
-void scenario_editor_update_subtitle(const char* new_description) {
+void scenario_editor_t::update_subtitle(const char* new_description) {
     if (new_description && !scenario().subtitle.equal(new_description)) {
         scenario().subtitle = new_description;
         scenario().is_saved = 0;
     }
 }
 
-void scenario_editor_set_enemy(int enemy_id) {
+void scenario_editor_t::set_enemy(int enemy_id) {
     scenario().enemy_id = (e_enemy_type)enemy_id;
     scenario().is_saved = 0;
 }
 
-void scenario_editor_change_empire(int change) {
+void scenario_editor_t::change_empire(int change) {
     scenario().empire.id += change;
     if (scenario().empire.id < 0)
         scenario().empire.id = 39;
@@ -287,41 +292,41 @@ void scenario_editor_change_empire(int change) {
     scenario().is_saved = 0;
 }
 
-int scenario_editor_is_building_allowed(int id) {
+int scenario_editor_t::is_building_allowed(int id) const {
     return scenario().allowed_buildings[id];
 }
 
-void scenario_editor_toggle_building_allowed(int id) {
+void scenario_editor_t::toggle_building_allowed(int id) {
     scenario().allowed_buildings[id] = !scenario().allowed_buildings[id];
     scenario().is_saved = 0;
 }
 
-void scenario_editor_set_player_rank(int rank) {
+void scenario_editor_t::set_player_rank(int rank) {
     scenario().player_rank = rank;
     scenario().is_saved = 0;
 }
 
-void scenario_editor_set_initial_funds(int amount) {
+void scenario_editor_t::set_initial_funds(int amount) {
     scenario().finance.initial_funds = amount;
     scenario().is_saved = 0;
 }
 
-void scenario_editor_set_rescue_loan(int amount) {
+void scenario_editor_t::set_rescue_loan(int amount) {
     scenario().finance.rescue_loan = amount;
     scenario().is_saved = 0;
 }
 
-void scenario_editor_toggle_kingdom_supplies_grain() {
+void scenario_editor_t::toggle_kingdom_supplies_grain() {
     scenario().kingdom_supplies_grain = !scenario().kingdom_supplies_grain;
     scenario().is_saved = 0;
 }
 
-void scenario_editor_toggle_flotsam() {
+void scenario_editor_t::toggle_flotsam() {
     scenario().env.flotsam_enabled = !scenario().env.flotsam_enabled;
     scenario().is_saved = 0;
 }
 
-int scenario_editor_milestone_year(int milestone_percentage) {
+int scenario_editor_t::milestone_year(int milestone_percentage) const {
     switch (milestone_percentage) {
     case 25:
         return scenario().win_criteria.milestone25_year;
@@ -334,7 +339,7 @@ int scenario_editor_milestone_year(int milestone_percentage) {
     }
 }
 
-void scenario_editor_set_milestone_year(int milestone_percentage, int year) {
+void scenario_editor_t::set_milestone_year(int milestone_percentage, int year) {
     switch (milestone_percentage) {
     case 25:
         scenario().win_criteria.milestone25_year = year;
@@ -351,12 +356,12 @@ void scenario_editor_set_milestone_year(int milestone_percentage, int year) {
     scenario().is_saved = 0;
 }
 
-void scenario_editor_set_start_year(int year) {
+void scenario_editor_t::set_start_year(int year) {
     scenario().start_year = year;
     scenario().is_saved = 0;
 }
 
-void scenario_editor_toggle_open_play(void) {
+void scenario_editor_t::toggle_open_play() {
     scenario().is_open_play = !scenario().is_open_play;
     if (scenario().is_open_play)
         scenario().open_play_scenario_id = 12; // fix it to 12: first unused entry
@@ -364,57 +369,57 @@ void scenario_editor_toggle_open_play(void) {
     scenario().is_saved = 0;
 }
 
-void scenario_editor_toggle_culture(void) {
+void scenario_editor_t::toggle_culture() {
     scenario().win_criteria.culture.enabled = !scenario().win_criteria.culture.enabled;
     scenario().is_saved = 0;
 }
 
-void scenario_editor_set_culture(int goal) {
+void scenario_editor_t::set_culture(int goal) {
     scenario().win_criteria.culture.goal = goal;
     scenario().is_saved = 0;
 }
 
-void scenario_editor_toggle_prosperity(void) {
+void scenario_editor_t::toggle_prosperity() {
     scenario().win_criteria.prosperity.enabled = !scenario().win_criteria.prosperity.enabled;
     scenario().is_saved = 0;
 }
 
-void scenario_editor_set_prosperity(int goal) {
+void scenario_editor_t::set_prosperity(int goal) {
     scenario().win_criteria.prosperity.goal = goal;
     scenario().is_saved = 0;
 }
 
-void scenario_editor_toggle_monument(void) {
+void scenario_editor_t::toggle_monument() {
     scenario().win_criteria.monuments.enabled = !scenario().win_criteria.monuments.enabled;
     scenario().is_saved = 0;
 }
 
-void scenario_editor_set_monument(int goal) {
+void scenario_editor_t::set_monument(int goal) {
     scenario().win_criteria.monuments.goal = goal;
     scenario().is_saved = 0;
 }
 
-void scenario_editor_toggle_kingdom(void) {
+void scenario_editor_t::toggle_kingdom() {
     scenario().win_criteria.kingdom.enabled = !scenario().win_criteria.kingdom.enabled;
     scenario().is_saved = 0;
 }
 
-void scenario_editor_set_kingdom(int goal) {
+void scenario_editor_t::set_kingdom(int goal) {
     scenario().win_criteria.kingdom.goal = goal;
     scenario().is_saved = 0;
 }
 
-void scenario_editor_toggle_population(void) {
+void scenario_editor_t::toggle_population() {
     scenario().win_criteria.population.enabled = !scenario().win_criteria.population.enabled;
     scenario().is_saved = 0;
 }
 
-void scenario_editor_set_population(int goal) {
+void scenario_editor_t::set_population(int goal) {
     scenario().win_criteria.population.goal = goal;
     scenario().is_saved = 0;
 }
 
-void scenario_editor_toggle_time_limit(void) {
+void scenario_editor_t::toggle_time_limit() {
     scenario().win_criteria.time_limit.enabled = !scenario().win_criteria.time_limit.enabled;
     if (scenario().win_criteria.time_limit.enabled)
         scenario().win_criteria.survival_time.enabled = 0;
@@ -422,12 +427,12 @@ void scenario_editor_toggle_time_limit(void) {
     scenario().is_saved = 0;
 }
 
-void scenario_editor_set_time_limit(int years) {
+void scenario_editor_t::set_time_limit(int years) {
     scenario().win_criteria.time_limit.years = years;
     scenario().is_saved = 0;
 }
 
-void scenario_editor_toggle_survival_time(void) {
+void scenario_editor_t::toggle_survival_time() {
     scenario().win_criteria.survival_time.enabled = !scenario().win_criteria.survival_time.enabled;
     if (scenario().win_criteria.survival_time.enabled)
         scenario().win_criteria.time_limit.enabled = 0;
@@ -435,7 +440,7 @@ void scenario_editor_toggle_survival_time(void) {
     scenario().is_saved = 0;
 }
 
-void scenario_editor_set_survival_time(int years) {
+void scenario_editor_t::set_survival_time(int years) {
     scenario().win_criteria.survival_time.years = years;
     scenario().is_saved = 0;
 }

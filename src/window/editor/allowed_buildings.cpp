@@ -101,7 +101,7 @@ static void draw_foreground(int) {
             y = 82 + 20 * (i - 33);
         }
         ui::button_border({x, y}, {190, 18}, focus_button_id == i);
-        if (scenario_editor_is_building_allowed(i))
+        if (scenario_editor().is_building_allowed(i))
             ui::label(67, i, {x, y + 4}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 190);
         else {
             ui::label_colored(ui::str(67, i), {x, y + 4}, FONT_SMALL_PLAIN, COLOR_FONT_RED, 190);
@@ -120,7 +120,7 @@ static void handle_input(const mouse* m, const hotkeys* h) {
 }
 
 void toggle_building(int id, int param2) {
-    scenario_editor_toggle_building_allowed(id);
+    scenario_editor().toggle_building_allowed(id);
 }
 
 void window_editor_allowed_buildings_show() {

@@ -116,7 +116,7 @@ static void draw_status(void) {
         ui::label(44, 65, {text_offset + width - 8, 254}, FONT_NORMAL_BLACK_ON_DARK);
     } else {
         editor_invasion first_invasion;
-        scenario_editor_invasion_get(0, &first_invasion);
+        scenario_editor().invasion_get(0, &first_invasion);
         if (first_invasion.type)
             ui::label(44, 63, {text_offset, 254}, FONT_NORMAL_YELLOW);
     }

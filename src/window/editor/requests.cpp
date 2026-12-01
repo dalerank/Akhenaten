@@ -62,7 +62,7 @@ static void draw_foreground(int) {
 
         ui::button_border({x, y}, {290, 25}, focus_button_id == i + 1);
         editor_request request;
-        scenario_editor_request_get(i, &request);
+        scenario_editor().request_get(i, &request);
         if (request.resource) {
             ui::label_number(request.year, '+', " ", {x + 20, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);
             ui::label_year(scenario().start_year + request.year, {x + 80, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);

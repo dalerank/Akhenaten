@@ -70,7 +70,7 @@ static void draw_foreground(int) {
         }
         ui::button_border({x, y}, {290, 25}, focus_button_id == i + 1);
         editor_demand_change demand_change;
-        scenario_editor_demand_change_get(i, &demand_change);
+        scenario_editor().demand_change_get(i, &demand_change);
         if (demand_change.year) {
             ui::label_number(demand_change.year, '+', " ", {x + 10, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);
             ui::label_year(scenario().start_year + demand_change.year, {x + 35, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);

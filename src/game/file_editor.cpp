@@ -88,7 +88,7 @@ static void clear_map_data(void) {
 }
 
 static void create_blank_map(int size) {
-    scenario_editor_create(size);
+    scenario_editor().create(size);
     clear_map_data();
     map_image_init_edges();
     g_camera.go_to_corner_tile(screen_tile(76, 152), true);
@@ -177,9 +177,8 @@ int game_file_editor_write_scenario(const char* scenario_file) {
         return 0;
     }
 
-    scenario_editor_set_native_images(image_id_from_group(GROUP_EDITOR_BUILDING_NATIVE),
-                                      image_id_from_group(GROUP_EDITOR_BUILDING_NATIVE) + 2,
-                                      image_id_from_group(GROUP_EDITOR_BUILDING_CROPS));
+    scenario_editor().set_native_images(image_id_from_group(GROUP_EDITOR_BUILDING_NATIVE),
+      image_id_from_group(GROUP_EDITOR_BUILDING_NATIVE) + 2, image_id_from_group(GROUP_EDITOR_BUILDING_CROPS));
 
     int karmy = g_empire.init_distant_battle_travel_months(EMPIRE_OBJECT_KINGDOME_ARMY);
     scenario().distant_battle_set_kingdome_travel_months(karmy);

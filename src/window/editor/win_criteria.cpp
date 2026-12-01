@@ -146,16 +146,16 @@ static void handle_input(const mouse* m, const hotkeys* h) {
 static void button_rating_toggle(int rating, int param2) {
     switch (rating) {
     case RATING_CULTURE:
-        scenario_editor_toggle_culture();
+        scenario_editor().toggle_culture();
         break;
     case RATING_PROSPERITY:
-        scenario_editor_toggle_prosperity();
+        scenario_editor().toggle_prosperity();
         break;
     case RATING_MONUMENT:
-        scenario_editor_toggle_monument();
+        scenario_editor().toggle_monument();
         break;
     case RATING_KINGDOM:
-        scenario_editor_toggle_kingdom();
+        scenario_editor().toggle_kingdom();
         break;
     }
 }
@@ -164,16 +164,16 @@ static void button_rating_value(int rating, int param2) {
     void (*callback)(int);
     switch (rating) {
     case RATING_CULTURE:
-        callback = scenario_editor_set_culture;
+        callback = [](int value) { scenario_editor().set_culture(value); };
         break;
     case RATING_PROSPERITY:
-        callback = scenario_editor_set_prosperity;
+        callback = [](int value) { scenario_editor().set_prosperity(value); };
         break;
     case RATING_MONUMENT:
-        callback = scenario_editor_set_monument;
+        callback = [](int value) { scenario_editor().set_monument(value); };
         break;
     case RATING_KINGDOM:
-        callback = scenario_editor_set_kingdom;
+        callback = [](int value) { scenario_editor().set_kingdom(value); };
         break;
     default:
         return;
@@ -182,34 +182,34 @@ static void button_rating_value(int rating, int param2) {
 }
 
 static void button_time_limit_toggle(int param1, int param2) {
-    scenario_editor_toggle_time_limit();
+    scenario_editor().toggle_time_limit();
 }
 
 static void button_time_limit_years(int param1, int param2) {
-    window_numeric_input_show(
-      g_screen.dialog_offset.x + 280, g_screen.dialog_offset.y + 200, 3, 999, scenario_editor_set_time_limit);
+    window_numeric_input_show(g_screen.dialog_offset.x + 280, g_screen.dialog_offset.y + 200, 3, 999,
+      [](int value) { scenario_editor().set_time_limit(value); });
 }
 
 static void button_survival_toggle(int param1, int param2) {
-    scenario_editor_toggle_survival_time();
+    scenario_editor().toggle_survival_time();
 }
 
 static void button_survival_years(int param1, int param2) {
-    window_numeric_input_show(
-      g_screen.dialog_offset.x + 280, g_screen.dialog_offset.y + 200, 3, 999, scenario_editor_set_survival_time);
+    window_numeric_input_show(g_screen.dialog_offset.x + 280, g_screen.dialog_offset.y + 200, 3, 999,
+      [](int value) { scenario_editor().set_survival_time(value); });
 }
 
 static void button_population_toggle(int param1, int param2) {
-    scenario_editor_toggle_population();
+    scenario_editor().toggle_population();
 }
 
 static void button_population_value(int param1, int param2) {
-    window_numeric_input_show(
-      g_screen.dialog_offset.x + 280, g_screen.dialog_offset.y + 200, 5, 99999, scenario_editor_set_population);
+    window_numeric_input_show(g_screen.dialog_offset.x + 280, g_screen.dialog_offset.y + 200, 5, 99999,
+      [](int value) { scenario_editor().set_population(value); });
 }
 
 static void button_open_play_toggle(int param1, int param2) {
-    scenario_editor_toggle_open_play();
+    scenario_editor().toggle_open_play();
 }
 
 void window_editor_win_criteria_show(void) {
