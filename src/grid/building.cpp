@@ -19,16 +19,16 @@ const e_highlight_mode_tokens_t ANK_CONFIG_ENUM(e_highlight_mode_tokens);
 
 
 int map_building_at(int grid_offset) {
-    return map_grid_is_valid_offset(grid_offset) ? map_grid_get(grids().get(e_grid_id::building), grid_offset) : 0;
+    return map_grid_is_valid_offset(grid_offset) ? grids().get(e_grid_id::building).get(grid_offset) : 0;
 }
 
 int map_building_at(tile2i tile) {
     const int grid_offset = tile.grid_offset();
-    return map_grid_is_valid_offset(grid_offset) ? map_grid_get(grids().get(e_grid_id::building), grid_offset) : 0;
+    return map_grid_is_valid_offset(grid_offset) ? grids().get(e_grid_id::building).get(grid_offset) : 0;
 }
 
 void map_building_set(int grid_offset, int building_id) {
-    map_grid_set(grids().get(e_grid_id::building), grid_offset, building_id);
+    grids().get(e_grid_id::building).set(grid_offset, building_id);
 }
 
 e_building_type map_building_type_at(tile2i tile) {
@@ -52,14 +52,14 @@ bool map_building_continues_cliff(int grid_offset) {
 }
 
 void map_building_damage_clear(int grid_offset) {
-    map_grid_set(grids().get(e_grid_id::building_damage), grid_offset, 0);
+    grids().get(e_grid_id::building_damage).set(grid_offset, 0);
 }
 
 void map_building_damage_set(int grid_offset, int value) {
     if (!map_grid_is_valid_offset(grid_offset)) {
         return;
     }
-    map_grid_set(grids().get(e_grid_id::building_damage), grid_offset, value < 0 ? 0 : value);
+    grids().get(e_grid_id::building_damage).set(grid_offset, value < 0 ? 0 : value);
 }
 
 void map_highlight_set(int grid_offset, e_highlight_mode mode) {
@@ -67,53 +67,51 @@ void map_highlight_set(int grid_offset, e_highlight_mode mode) {
         return;
     }
 
-    map_grid_set(grids().get(e_grid_id::highlight), grid_offset, mode);
+    grids().get(e_grid_id::highlight).set(grid_offset, mode);
 }
 
 e_highlight_mode map_is_highlighted(int grid_offset) {
     if (!!game_features::gameui_walker_waypoints) {
-        return (e_highlight_mode)map_grid_get(grids().get(e_grid_id::highlight), grid_offset);
+        return (e_highlight_mode)grids().get(e_grid_id::highlight).get(grid_offset);
     }
 
     return HIGHLIGHT_NONE;
 }
 
 void map_highlight_clear(int grid_offset) {
-    map_grid_set(grids().get(e_grid_id::highlight), grid_offset, 0);
+    grids().get(e_grid_id::highlight).set(grid_offset, 0);
 }
 
 int map_building_height_at(int grid_offset) {
-    return map_grid_is_valid_offset(grid_offset) ? map_grid_get(grids().get(e_grid_id::building_height), grid_offset)
-                                                 : 0;
+    return map_grid_is_valid_offset(grid_offset) ? grids().get(e_grid_id::building_height).get(grid_offset) : 0;
 }
 
 void map_building_height_set(int grid_offset, int8_t height) {
     draw_phase::check_write("map_building_height_set");
-    map_grid_set(grids().get(e_grid_id::building_height), grid_offset, height);
+    grids().get(e_grid_id::building_height).set(grid_offset, height);
 }
 
 int map_get_building_damage(int grid_offset) {
-    return map_grid_is_valid_offset(grid_offset) ? map_grid_get(grids().get(e_grid_id::building_damage), grid_offset)
-                                                 : 0;
+    return map_grid_is_valid_offset(grid_offset) ? grids().get(e_grid_id::building_damage).get(grid_offset) : 0;
 }
 
 int map_rubble_building_type(int grid_offset) {
-    return map_grid_get(grids().get(e_grid_id::rubble_type), grid_offset);
+    return grids().get(e_grid_id::rubble_type).get(grid_offset);
 }
 
 void map_set_rubble_building_type(int grid_offset, int type) {
-    map_grid_set(grids().get(e_grid_id::rubble_type), grid_offset, type);
+    grids().get(e_grid_id::rubble_type).set(grid_offset, type);
 }
 
 void map_building_clear() {
-    map_grid_clear(grids().get(e_grid_id::building));
-    map_grid_clear(grids().get(e_grid_id::building_damage));
-    map_grid_clear(grids().get(e_grid_id::rubble_type));
-    map_grid_clear(grids().get(e_grid_id::building_height));
+    grids().get(e_grid_id::building).clear();
+    grids().get(e_grid_id::building_damage).clear();
+    grids().get(e_grid_id::rubble_type).clear();
+    grids().get(e_grid_id::building_height).clear();
 }
 
 void map_clear_highlights() {
-    map_grid_clear(grids().get(e_grid_id::highlight));
+    grids().get(e_grid_id::highlight).clear();
 }
 
 int map_building_is_reservoir(tile2i tile) {

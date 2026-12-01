@@ -26,23 +26,23 @@ void foreach_marshland_tile(void (*callback)(int grid_offset)) {
 }
 
 int map_get_vegetation_growth(int grid_offset) {
-    return map_grid_get(grids().get(e_grid_id::vegetation_growth), grid_offset);
+    return grids().get(e_grid_id::vegetation_growth).get(grid_offset);
 }
 
 void map_vegetation_set_growth(int grid_offset, int growth) {
-    map_grid_set(grids().get(e_grid_id::vegetation_growth), grid_offset, std::clamp(growth, 0, 255));
+    grids().get(e_grid_id::vegetation_growth).set(grid_offset, std::clamp(growth, 0, 255));
     map_tiles_update_vegetation(grid_offset);
 }
 
 void map_vegetation_deplete(int grid_offset) {
-    map_grid_set(grids().get(e_grid_id::vegetation_growth), grid_offset, 0);
+    grids().get(e_grid_id::vegetation_growth).set(grid_offset, 0);
     map_tiles_update_vegetation(grid_offset);
 }
 
 void map_vegetation_deplete(tile2i tile, int delta) {
     int grid_offset = tile.grid_offset();
-    int value = map_grid_get(grids().get(e_grid_id::vegetation_growth), grid_offset);
-    map_grid_set(grids().get(e_grid_id::vegetation_growth), grid_offset, std::max(0, value - delta));
+    int value = grids().get(e_grid_id::vegetation_growth).get(grid_offset);
+    grids().get(e_grid_id::vegetation_growth).set(grid_offset, std::max(0, value - delta));
     map_tiles_update_vegetation(grid_offset);
 }
 
@@ -57,7 +57,7 @@ void vegetation_tile_update(int grid_offset, vegetation_opt opt) {
         int r = random_short() % opt.random_max + opt.random_min;
         growth = std::clamp(growth + r, 0, 255);
 
-        map_grid_set(grids().get(e_grid_id::vegetation_growth), grid_offset, growth);
+        grids().get(e_grid_id::vegetation_growth).set(grid_offset, growth);
         if (growth == 255) {
             map_tiles_update_vegetation(grid_offset);
         }

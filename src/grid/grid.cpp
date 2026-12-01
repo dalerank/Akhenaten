@@ -22,11 +22,11 @@ static const int DIRECTION_DELTA_PH[] = {-GRID_OFFSET(0, 1),
                                          -1,
                                          -GRID_OFFSET(1, 1)};
 
-void map_grid_init(grid_xx& grid) {
-    grid.size_field = gr_sizes[grid.datatype];
-    grid.size_total = grid.size_field * GRID_SIZE_TOTAL;
-    grid.items_xx = calloc(1, grid.size_total);
-    grid.initialized = 1;
+void grid_xx::init() {
+    size_field = gr_sizes[datatype];
+    size_total = size_field * GRID_SIZE_TOTAL;
+    items_xx = calloc(1, size_total);
+    initialized = 1;
 }
 
 
@@ -45,7 +45,7 @@ grid_xx& grids_t::create(e_grid_id id) {
     auto& slot = _grids[(size_t)id];
     if (!slot) {
         slot = std::make_unique<grid_xx>(data_type(id));
-        map_grid_init(*slot);
+        slot->init();
         _ready[(size_t)id].store(slot.get(), std::memory_order_release);
     }
     return *slot;
@@ -61,35 +61,35 @@ void grids_t::clear_all() {
     std::scoped_lock lock(_mutex);
     for (auto& grid : _grids) {
         if (grid) {
-            map_grid_clear(*grid);
+            grid->clear();
         }
     }
 }
 
-int32_t map_grid_get(grid_xx& grid, uint32_t at) {
+int32_t grid_xx::get(uint32_t at) const {
     if (at >= GRID_SIZE_TOTAL)
         return 0;
 
     //    assert(at < GRID_SIZE_TOTAL);
     int64_t res = 0;
-    switch (grid.datatype) {
+    switch (datatype) {
     case FS_UINT8:
-        res = ((uint8_t*)grid.items_xx)[at];
+        res = ((uint8_t*)items_xx)[at];
         break;
     case FS_INT8:
-        res = ((int8_t*)grid.items_xx)[at];
+        res = ((int8_t*)items_xx)[at];
         break;
     case FS_UINT16:
-        res = ((uint16_t*)grid.items_xx)[at];
+        res = ((uint16_t*)items_xx)[at];
         break;
     case FS_INT16:
-        res = ((int16_t*)grid.items_xx)[at];
+        res = ((int16_t*)items_xx)[at];
         break;
     case FS_UINT32:
-        res = ((uint32_t*)grid.items_xx)[at];
+        res = ((uint32_t*)items_xx)[at];
         break;
     case FS_INT32:
-        res = ((int32_t*)grid.items_xx)[at];
+        res = ((int32_t*)items_xx)[at];
         break;
 
     default:
@@ -99,54 +99,54 @@ int32_t map_grid_get(grid_xx& grid, uint32_t at) {
     return res;
 }
 
-void map_grid_set(grid_xx& grid, uint32_t at, int64_t value) {
+void grid_xx::set(uint32_t at, int64_t value) {
     if (at >= GRID_SIZE_TOTAL) {
         return;
     }
     //    assert(at < GRID_SIZE_TOTAL);
-    switch (grid.datatype) {
+    switch (datatype) {
     case FS_UINT8:
-        ((uint8_t*)grid.items_xx)[at] = (uint8_t)value;
+        ((uint8_t*)items_xx)[at] = (uint8_t)value;
         break;
     case FS_INT8:
-        ((int8_t*)grid.items_xx)[at] = (int8_t)value;
+        ((int8_t*)items_xx)[at] = (int8_t)value;
         break;
     case FS_UINT16:
-        ((uint16_t*)grid.items_xx)[at] = (uint16_t)value;
+        ((uint16_t*)items_xx)[at] = (uint16_t)value;
         break;
     case FS_INT16:
-        ((int16_t*)grid.items_xx)[at] = (int16_t)value;
+        ((int16_t*)items_xx)[at] = (int16_t)value;
         break;
     case FS_UINT32:
-        ((uint32_t*)grid.items_xx)[at] = (uint32_t)value;
+        ((uint32_t*)items_xx)[at] = (uint32_t)value;
         break;
     case FS_INT32:
-        ((int32_t*)grid.items_xx)[at] = (int32_t)value;
+        ((int32_t*)items_xx)[at] = (int32_t)value;
         break;
 
     default:
         assert(false);
     }
 }
-void map_grid_fill(grid_xx& grid, int64_t value) {
-    switch (grid.datatype) {
+void grid_xx::fill(int64_t value) {
+    switch (datatype) {
     case FS_UINT8:
-        memset(grid.items_xx, (uint8_t)value, grid.size_total);
+        memset(items_xx, (uint8_t)value, size_total);
         break;
     case FS_INT8:
-        memset(grid.items_xx, (int8_t)value, grid.size_total);
+        memset(items_xx, (int8_t)value, size_total);
         break;
     case FS_UINT16:
-        memset(grid.items_xx, (uint16_t)value, grid.size_total);
+        memset(items_xx, (uint16_t)value, size_total);
         break;
     case FS_INT16:
-        memset(grid.items_xx, (int16_t)value, grid.size_total);
+        memset(items_xx, (int16_t)value, size_total);
         break;
     case FS_UINT32:
-        memset(grid.items_xx, (uint32_t)value, grid.size_total);
+        memset(items_xx, (uint32_t)value, size_total);
         break;
     case FS_INT32:
-        memset(grid.items_xx, (int32_t)value, grid.size_total);
+        memset(items_xx, (int32_t)value, size_total);
         break;
 
     default:
@@ -154,48 +154,48 @@ void map_grid_fill(grid_xx& grid, int64_t value) {
     }
 }
 
-void map_grid_clear(grid_xx& grid) {
-    memset(grid.items_xx, 0, grid.size_total);
+void grid_xx::clear() {
+    memset(items_xx, 0, size_total);
 }
 
-void map_grid_copy(grid_xx& src, grid_xx& dst) {
-    assert(src.datatype == dst.datatype);
-    assert(src.size_total == dst.size_total);
+void grid_xx::copy_to(grid_xx& dst) const {
+    assert(datatype == dst.datatype);
+    assert(size_total == dst.size_total);
 
-    memcpy(dst.items_xx, src.items_xx, src.size_total);
+    memcpy(dst.items_xx, items_xx, size_total);
 }
 
-void map_grid_and(grid_xx& grid, uint32_t at, int mask) {
-    int v = map_grid_get(grid, at);
+void grid_xx::and_mask(uint32_t at, int mask) {
+    int v = get(at);
     v &= mask;
-    map_grid_set(grid, at, v);
+    set(at, v);
 }
-void map_grid_or(grid_xx& grid, uint32_t at, int mask) {
-    int v = map_grid_get(grid, at);
+void grid_xx::or_mask(uint32_t at, int mask) {
+    int v = get(at);
     v |= mask;
-    map_grid_set(grid, at, v);
+    set(at, v);
 }
 
-void map_grid_and_all(grid_xx& grid, int mask) {
+void grid_xx::and_all(int mask) {
     for (int i = 0; i < GRID_SIZE_TOTAL; i++) {
-        switch (grid.datatype) {
+        switch (datatype) {
         case FS_UINT8:
-            ((uint8_t*)grid.items_xx)[i] &= (uint8_t)mask;
+            ((uint8_t*)items_xx)[i] &= (uint8_t)mask;
             break;
         case FS_INT8:
-            ((int8_t*)grid.items_xx)[i] &= (int8_t)mask;
+            ((int8_t*)items_xx)[i] &= (int8_t)mask;
             break;
         case FS_UINT16:
-            ((uint16_t*)grid.items_xx)[i] &= (uint16_t)mask;
+            ((uint16_t*)items_xx)[i] &= (uint16_t)mask;
             break;
         case FS_INT16:
-            ((int16_t*)grid.items_xx)[i] &= (int16_t)mask;
+            ((int16_t*)items_xx)[i] &= (int16_t)mask;
             break;
         case FS_UINT32:
-            ((uint32_t*)grid.items_xx)[i] &= (uint32_t)mask;
+            ((uint32_t*)items_xx)[i] &= (uint32_t)mask;
             break;
         case FS_INT32:
-            ((int32_t*)grid.items_xx)[i] &= (int32_t)mask;
+            ((int32_t*)items_xx)[i] &= (int32_t)mask;
             break;
 
         default:
@@ -204,67 +204,67 @@ void map_grid_and_all(grid_xx& grid, int mask) {
     }
 }
 
-void map_grid_save_buffer(grid_xx& grid, buffer* buf) {
-    if (!grid.initialized) {
-        map_grid_init(grid);
+void grid_xx::save(buffer* buf) {
+    if (!initialized) {
+        init();
     }
 
-    switch (grid.datatype) {
+    switch (datatype) {
     case FS_UINT8:
-        buf->write_raw(grid.items_xx, GRID_SIZE_TOTAL);
+        buf->write_raw(items_xx, GRID_SIZE_TOTAL);
         break;
     case FS_INT8:
-        buf->write_raw(grid.items_xx, GRID_SIZE_TOTAL);
+        buf->write_raw(items_xx, GRID_SIZE_TOTAL);
         break;
     case FS_UINT16:
         for (int i = 0; i < GRID_SIZE_TOTAL; i++)
-            buf->write_u16(((uint16_t*)grid.items_xx)[i]);
+            buf->write_u16(((uint16_t*)items_xx)[i]);
         break;
     case FS_INT16:
         for (int i = 0; i < GRID_SIZE_TOTAL; i++)
-            buf->write_i16(((int16_t*)grid.items_xx)[i]);
+            buf->write_i16(((int16_t*)items_xx)[i]);
         break;
     case FS_UINT32:
         for (int i = 0; i < GRID_SIZE_TOTAL; i++)
-            buf->write_u32(((uint32_t*)grid.items_xx)[i]);
+            buf->write_u32(((uint32_t*)items_xx)[i]);
         break;
     case FS_INT32:
         for (int i = 0; i < GRID_SIZE_TOTAL; i++)
-            buf->write_i32(((int32_t*)grid.items_xx)[i]);
+            buf->write_i32(((int32_t*)items_xx)[i]);
         break;
     default:
         assert(false);
     }
 }
 
-void map_grid_load_buffer(grid_xx& grid, buffer* buf) {
-    switch (grid.datatype) {
+void grid_xx::load(buffer* buf) {
+    switch (datatype) {
     case FS_UINT8:
-        buf->read_raw(grid.items_xx, GRID_SIZE_TOTAL);
+        buf->read_raw(items_xx, GRID_SIZE_TOTAL);
         break;
     case FS_INT8:
-        buf->read_raw(grid.items_xx, GRID_SIZE_TOTAL);
+        buf->read_raw(items_xx, GRID_SIZE_TOTAL);
         break;
     case FS_UINT16: {
-        uint16_t* dr_data = (uint16_t*)grid.items_xx;
+        uint16_t* dr_data = (uint16_t*)items_xx;
         for (int i = 0; i < GRID_SIZE_TOTAL; i++)
             dr_data[i] = buf->read_u16();
         break;
     }
     case FS_INT16: {
-        int16_t* dr_data = (int16_t*)grid.items_xx;
+        int16_t* dr_data = (int16_t*)items_xx;
         for (int i = 0; i < GRID_SIZE_TOTAL; i++)
             dr_data[i] = buf->read_i16();
         break;
     }
     case FS_UINT32: {
-        uint32_t* dr_data = (uint32_t*)grid.items_xx;
+        uint32_t* dr_data = (uint32_t*)items_xx;
         for (int i = 0; i < GRID_SIZE_TOTAL; i++)
             dr_data[i] = buf->read_u32();
         break;
     }
     case FS_INT32: {
-        int32_t* dr_data = (int32_t*)grid.items_xx;
+        int32_t* dr_data = (int32_t*)items_xx;
         for (int i = 0; i < GRID_SIZE_TOTAL; i++)
             dr_data[i] = buf->read_i32();
         break;
@@ -388,14 +388,14 @@ void map_grid_king_reach(xspan<int8_t> reach) {
     }
 }
 
-void map_grid_mark_near(grid_xx& grid, const std::function<bool(int grid_offset)>& is_source, int radius, int value) {
+void grid_xx::mark_near(const std::function<bool(int grid_offset)>& is_source, int radius, int value) {
     const int w = scenario_map_data()->width;
     const int h = scenario_map_data()->height;
     const std::vector<uint8_t> d = map_grid_king_distance(is_source, radius);
-    map_grid_clear(grid);
+    clear();
     for (int y = 0; y < h; ++y) {
         for (int x = 0; x < w; ++x) {
-            map_grid_set(grid, MAP_OFFSET(x, y), d[(size_t)y * w + x] <= radius ? value : 0);
+            set(MAP_OFFSET(x, y), d[(size_t)y * w + x] <= radius ? value : 0);
         }
     }
 }

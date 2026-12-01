@@ -54,24 +54,24 @@ void map_tiles_gardens_clear_garden_image(int grid_offset) {
 }
 
 void map_tiles_garden_set(tile2i tile, int value) {
-    map_grid_set(grids().get(e_grid_id::garden_value), tile, value);
+    grids().get(e_grid_id::garden_value).set(tile, value);
 }
 
 int map_tiles_garden_get(tile2i tile, bool with_decay) {
-    const int value = map_grid_get(grids().get(e_grid_id::garden_value), tile);
-    const int decay = with_decay ? map_grid_get(grids().get(e_grid_id::garden_decay), tile) : 0;
+    const int value = grids().get(e_grid_id::garden_value).get(tile);
+    const int decay = with_decay ? grids().get(e_grid_id::garden_decay).get(tile) : 0;
     const int max_value = std::max(value - decay, 1);
     return max_value;
 }
 
 int map_tiles_garden_decay_get(tile2i tile) {
-    const int decay = map_grid_get(grids().get(e_grid_id::garden_decay), tile);
+    const int decay = grids().get(e_grid_id::garden_decay).get(tile);
     return decay;
 }
 
 int map_tiles_garden_decay_update(tile2i tile, int delta) {
-    const int decay = map_grid_get(grids().get(e_grid_id::garden_decay), tile);
-    map_grid_set(grids().get(e_grid_id::garden_decay), tile, decay + delta);
+    const int decay = grids().get(e_grid_id::garden_decay).get(tile);
+    grids().get(e_grid_id::garden_decay).set(tile, decay + delta);
     return decay;
 }
 
@@ -81,8 +81,8 @@ int map_garden_at(int grid_offset) {
 }
 
 void map_tiles_gardens_clear_all() {
-    map_grid_clear(grids().get(e_grid_id::garden_value));
-    map_grid_clear(grids().get(e_grid_id::garden_decay));
+    grids().get(e_grid_id::garden_value).clear();
+    grids().get(e_grid_id::garden_decay).clear();
 }
 
 void map_tiles_gardens_update_all() {

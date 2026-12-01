@@ -14,14 +14,14 @@ e_wall_material map_wall_material_at(int grid_offset) {
     if (!map_grid_is_valid_offset(grid_offset)) {
         return WALL_MATERIAL_NONE;
     }
-    return (e_wall_material)map_grid_get(grids().get(e_grid_id::wall_material), grid_offset);
+    return (e_wall_material)grids().get(e_grid_id::wall_material).get(grid_offset);
 }
 
 void map_wall_material_set(int grid_offset, e_wall_material material) {
     if (!map_grid_is_valid_offset(grid_offset)) {
         return;
     }
-    map_grid_set(grids().get(e_grid_id::wall_material), grid_offset, material);
+    grids().get(e_grid_id::wall_material).set(grid_offset, material);
 }
 
 void map_wall_material_clear(int grid_offset) {
@@ -29,15 +29,15 @@ void map_wall_material_clear(int grid_offset) {
 }
 
 void map_wall_material_clear_all() {
-    map_grid_clear(grids().get(e_grid_id::wall_material));
+    grids().get(e_grid_id::wall_material).clear();
 }
 
 void map_wall_material_backup() {
-    map_grid_copy(grids().get(e_grid_id::wall_material), grids().get(e_grid_id::wall_material_backup));
+    grids().get(e_grid_id::wall_material).copy_to(grids().get(e_grid_id::wall_material_backup));
 }
 
 void map_wall_material_restore() {
-    map_grid_copy(grids().get(e_grid_id::wall_material_backup), grids().get(e_grid_id::wall_material));
+    grids().get(e_grid_id::wall_material_backup).copy_to(grids().get(e_grid_id::wall_material));
 }
 
 void map_wall_material_migrate_from_terrain() {

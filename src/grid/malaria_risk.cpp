@@ -41,18 +41,19 @@ void malaria_risk_t::add_to_terrain_at_distance(tile2i tile, int size, int dista
         for (int i = start; i < end; i++) {
             const ring_tile* tile = map_ring_tile(i);
             if (map_ring_is_inside_map(x + tile->x, y + tile->y)) {
-                int new_risk
-                  = map_grid_get(grids().get(e_grid_id::malaria_risk), base_offset + tile->grid_offset) + risk;
-                map_grid_set(grids().get(e_grid_id::malaria_risk), base_offset + tile->grid_offset,
-                  calc_bound(new_risk, 0, max_risk));
+                int new_risk = grids().get(e_grid_id::malaria_risk).get(base_offset + tile->grid_offset) + risk;
+                grids()
+                  .get(e_grid_id::malaria_risk)
+                  .set(base_offset + tile->grid_offset, calc_bound(new_risk, 0, max_risk));
             }
         }
     } else {
         for (int i = start; i < end; i++) {
             const ring_tile* tile = map_ring_tile(i);
-            int new_risk = map_grid_get(grids().get(e_grid_id::malaria_risk), base_offset + tile->grid_offset) + risk;
-            map_grid_set(grids().get(e_grid_id::malaria_risk), base_offset + tile->grid_offset,
-              calc_bound(new_risk, 0, max_risk));
+            int new_risk = grids().get(e_grid_id::malaria_risk).get(base_offset + tile->grid_offset) + risk;
+            grids()
+              .get(e_grid_id::malaria_risk)
+              .set(base_offset + tile->grid_offset, calc_bound(new_risk, 0, max_risk));
         }
     }
 }
@@ -120,7 +121,7 @@ void malaria_risk_t::update_terrain() {
 }
 
 void malaria_risk_t::clear_map() {
-    map_grid_clear(grids().get(e_grid_id::malaria_risk));
+    grids().get(e_grid_id::malaria_risk).clear();
 }
 
 void malaria_risk_t::update() {
@@ -131,19 +132,19 @@ void malaria_risk_t::update() {
 }
 
 int malaria_risk_t::get(int grid_offset) {
-    return map_grid_get(grids().get(e_grid_id::malaria_risk), grid_offset);
+    return grids().get(e_grid_id::malaria_risk).get(grid_offset);
 }
 
 int malaria_risk_t::get_max(tile2i tile, int size) {
     if (size == 1) {
-        return map_grid_get(grids().get(e_grid_id::malaria_risk), tile.grid_offset());
+        return grids().get(e_grid_id::malaria_risk).get(tile.grid_offset());
     }
 
     int max = 0;
     for (int dy = 0; dy < size; dy++) {
         for (int dx = 0; dx < size; dx++) {
             tile2i t = tile.shifted(dx, dy);
-            int value = map_grid_get(grids().get(e_grid_id::malaria_risk), t.grid_offset());
+            int value = grids().get(e_grid_id::malaria_risk).get(t.grid_offset());
             max = std::max(value, max);
         }
     }
@@ -152,7 +153,7 @@ int malaria_risk_t::get_max(tile2i tile, int size) {
 
 int malaria_risk_t::get_avg(tile2i tile, int size) {
     if (size == 1) {
-        return map_grid_get(grids().get(e_grid_id::malaria_risk), tile.grid_offset());
+        return grids().get(e_grid_id::malaria_risk).get(tile.grid_offset());
     }
     grid_area area = map_grid_get_area(tile.shifted(-size, -size), tile.shifted(size, size));
 
@@ -161,7 +162,7 @@ int malaria_risk_t::get_avg(tile2i tile, int size) {
     for (int y = area.tmin_y, endy = area.tmax_y; y <= endy; y++) {
         for (int x = area.tmin_x, endx = area.tmax_x; x <= endx; x++) {
             int grid_offset = MAP_OFFSET(x, y);
-            summ += map_grid_get(grids().get(e_grid_id::malaria_risk), grid_offset);
+            summ += grids().get(e_grid_id::malaria_risk).get(grid_offset);
             count++;
         }
     }

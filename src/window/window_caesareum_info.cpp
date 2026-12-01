@@ -44,7 +44,7 @@ namespace {
     // OG monument_blocked.
     bool monument_blocked(building &b) {
         const tile2i road = b.road_access;
-        if (road.valid() && map_grid_get(grids().get(e_grid_id::routing_land_citizen), road.grid_offset()) < 0) {
+        if (road.valid() && grids().get(e_grid_id::routing_land_citizen).get(road.grid_offset()) < 0) {
             return true;
         }
         return b.distance_from_entry == 0;

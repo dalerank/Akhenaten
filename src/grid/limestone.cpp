@@ -13,19 +13,19 @@
 
 
 int map_get_limestone(int grid_offset) {
-    return map_grid_get(grids().get(e_grid_id::limestone), grid_offset);
+    return grids().get(e_grid_id::limestone).get(grid_offset);
 }
 
 void map_limestone_deplete(int grid_offset, int amount) {
-    int current = map_grid_get(grids().get(e_grid_id::limestone), grid_offset);
+    int current = grids().get(e_grid_id::limestone).get(grid_offset);
     if (current > 0) {
         int new_value = std::max(0, current - amount);
-        map_grid_set(grids().get(e_grid_id::limestone), grid_offset, new_value);
+        grids().get(e_grid_id::limestone).set(grid_offset, new_value);
     }
 }
 
 void map_limestone_init() {
-    map_grid_mark_near(
-      grids().get(e_grid_id::limestone), [](int grid_offset) { return map_terrain_is(grid_offset, TERRAIN_ROCK); }, 2,
-      65000);
+    grids()
+      .get(e_grid_id::limestone)
+      .mark_near([](int grid_offset) { return map_terrain_is(grid_offset, TERRAIN_ROCK); }, 2, 65000);
 }

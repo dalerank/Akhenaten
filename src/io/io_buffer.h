@@ -214,7 +214,7 @@ public:
 
     void bind(bind_signature_e signature, grid_xx *ext) {
         if (signature == BIND_SIGNATURE_GRID) {
-            IO_BRANCH(map_grid_load_buffer(*ext, p_buf), map_grid_save_buffer(*ext, p_buf))
+            IO_BRANCH(ext->load(p_buf), ext->save(p_buf))
         }
     }
 
@@ -295,5 +295,5 @@ struct grid_chunk {
 
 template <typename T, e_grid_id Id>
 struct optional_grid_chunk : grid_chunk<T, Id> {
-    static void load_defaults() { map_grid_clear(grids().get(Id)); }
+    static void load_defaults() { grids().get(Id).clear(); }
 };

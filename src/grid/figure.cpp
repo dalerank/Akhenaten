@@ -47,11 +47,11 @@ void map_figure_draw_states_clear_all() {
 }
 
 bool map_has_figure_at(int grid_offset) {
-    return map_grid_is_valid_offset(grid_offset) && map_grid_get(grids().get(e_grid_id::figure), grid_offset) > 0;
+    return map_grid_is_valid_offset(grid_offset) && grids().get(e_grid_id::figure).get(grid_offset) > 0;
 }
 
 int map_figure_id_get(int grid_offset) {
-    return map_grid_is_valid_offset(grid_offset) ? map_grid_get(grids().get(e_grid_id::figure), grid_offset) : 0;
+    return map_grid_is_valid_offset(grid_offset) ? grids().get(e_grid_id::figure).get(grid_offset) : 0;
 }
 
 void map_figure_sort_by_y(const viewport_t& view) {
@@ -131,7 +131,7 @@ xspan<figure_draw> map_figures_in_row(const viewport_t& view, tile2i tile) {
 }
 
 void map_figure_set(int grid_offset, int id) {
-    map_grid_set(grids().get(e_grid_id::figure), grid_offset, id);
+    grids().get(e_grid_id::figure).set(grid_offset, id);
 }
 
 figure *map_figure_get(int grid_offset) {
@@ -210,5 +210,5 @@ int map_figure_foreach_until(int grid_offset, int test) {
 }
 
 void map_figure_clear(void) {
-    map_grid_clear(grids().get(e_grid_id::figure));
+    grids().get(e_grid_id::figure).clear();
 }

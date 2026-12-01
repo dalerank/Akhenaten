@@ -133,7 +133,20 @@ struct grid_xx {
 
     explicit grid_xx(e_grid_data_type type) : datatype(type) {}
 
-    inline int32_t get(uint32_t grid_offset);
+    void init();
+    int32_t get(uint32_t at) const;
+    int32_t get(tile2i at) const { return get(at.grid_offset()); }
+    void set(uint32_t at, int64_t value);
+    void set(tile2i at, int64_t value) { set(at.grid_offset(), value); }
+    void fill(int64_t value);
+    void clear();
+    void copy_to(grid_xx& dst) const;
+    void and_mask(uint32_t at, int mask);
+    void or_mask(uint32_t at, int mask);
+    void and_all(int mask);
+    void save(buffer* buf);
+    void load(buffer* buf);
+    void mark_near(const std::function<bool(int grid_offset)>& is_source, int radius, int value);
 };
 
 class grids_t {
@@ -163,15 +176,6 @@ inline grids_t& grids() {
 using grid_tiles = std::vector<tile2i>;
 using grid_tiles_sm = hvector<tile2i, 64>;
 
-void map_grid_init(grid_xx& grid);
-int32_t map_grid_get(grid_xx& grid, uint32_t at);
-inline int32_t map_grid_get(grid_xx &grid, tile2i at) { return map_grid_get(grid, at.grid_offset()); }
-void map_grid_set(grid_xx& grid, uint32_t at, int64_t value);
-inline void map_grid_set(grid_xx& grid, tile2i at, int64_t value) { map_grid_set(grid, at.grid_offset(), value); }
-void map_grid_fill(grid_xx& grid, int64_t value);
-void map_grid_clear(grid_xx& grid);
-void map_grid_copy(grid_xx& src, grid_xx& dst);
-
 template <typename T>
 tile2i map_random_choose(T& arr, tile2i avoid, uint32_t rnd) {
     if (arr.empty()) {
@@ -185,15 +189,6 @@ tile2i map_random_choose(T& arr, tile2i avoid, uint32_t rnd) {
 
     return arr[0];
 }
-
-inline int32_t grid_xx::get(uint32_t grid_offset) { return map_grid_get(*this, grid_offset); }
-
-void map_grid_and(grid_xx& grid, uint32_t at, int mask);
-void map_grid_or(grid_xx& grid, uint32_t at, int mask);
-void map_grid_and_all(grid_xx& grid, int mask);
-
-void map_grid_save_buffer(grid_xx& grid, buffer* buf);
-void map_grid_load_buffer(grid_xx& grid, buffer* buf);
 
 // void map_grid_data_init(int width, int height, int start_offset, int border_size);
 
@@ -210,7 +205,6 @@ void map_grid_bound_area(tile2i &tmin, tile2i &tmax);
 grid_area map_grid_get_area(tile2i tile, int size, int radius);
 std::vector<uint8_t> map_grid_king_distance(const std::function<bool(int grid_offset)>& is_source, int cap);
 void map_grid_king_reach(xspan<int8_t> reach);
-void map_grid_mark_near(grid_xx& grid, const std::function<bool(int grid_offset)>& is_source, int radius, int value);
 grid_tiles map_grid_get_tiles(building *b, int radius);
 grid_tiles_sm map_grid_get_tiles_sm(building *b, int radius);
 grid_tiles_sm map_grid_get_adjacent_tiles_sm(building *b, int radius);

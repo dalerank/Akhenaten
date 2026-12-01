@@ -106,7 +106,7 @@ bool city_fog_of_war_t::any_explored() const {
     const int h = map_grid_height();
     for (int y = 0; y < h; ++y) {
         for (int x = 0; x < w; ++x) {
-            if (map_grid_get(grid, MAP_OFFSET(x, y))) {
+            if (grid.get(MAP_OFFSET(x, y))) {
                 return true;
             }
         }
@@ -122,7 +122,7 @@ bool city_fog_of_war_t::is_explored(tile2i tile) const {
     if (!map_grid_is_valid_offset(offset)) {
         return false;
     }
-    return map_grid_get(grids().get(e_grid_id::fog_of_war), offset) != 0;
+    return grids().get(e_grid_id::fog_of_war).get(offset) != 0;
 }
 
 bool city_fog_of_war_t::is_visible(tile2i tile) const {
@@ -147,7 +147,7 @@ e_fog_shade city_fog_of_war_t::shade(tile2i tile) const {
     if (reach[offset] >= 0) {
         return fog_visible;
     }
-    return map_grid_get(grids().get(e_grid_id::fog_of_war), offset) ? fog_fogged : fog_unexplored;
+    return grids().get(e_grid_id::fog_of_war).get(offset) ? fog_fogged : fog_unexplored;
 }
 
 int city_fog_of_war_t::edge(tile2i tile) const {
@@ -207,7 +207,7 @@ void city_fog_of_war_t::reveal_area(tile2i center, int radius) {
     for (int y = center.y() - radius; y <= center.y() + radius; ++y) {
         for (int x = center.x() - radius; x <= center.x() + radius; ++x) {
             if (tile_on_map(x, y)) {
-                map_grid_set(grid, MAP_OFFSET(x, y), 1);
+                grid.set(MAP_OFFSET(x, y), 1);
             }
         }
     }
@@ -218,7 +218,7 @@ void city_fog_of_war_t::reveal_rect(tile2i from, tile2i to) {
     for (int y = std::min(from.y(), to.y()); y <= std::max(from.y(), to.y()); ++y) {
         for (int x = std::min(from.x(), to.x()); x <= std::max(from.x(), to.x()); ++x) {
             if (tile_on_map(x, y)) {
-                map_grid_set(grid, MAP_OFFSET(x, y), 1);
+                grid.set(MAP_OFFSET(x, y), 1);
             }
         }
     }
@@ -287,8 +287,8 @@ void city_fog_of_war_t::recompute(bool explore) {
     for (int y = 0; y < h; ++y) {
         for (int x = 0; x < w; ++x) {
             const int offset = MAP_OFFSET(x, y);
-            if (reach[offset] >= 0 && !map_grid_get(grid, offset)) {
-                map_grid_set(grid, offset, 1);
+            if (reach[offset] >= 0 && !grid.get(offset)) {
+                grid.set(offset, 1);
                 changed = true;
             }
         }

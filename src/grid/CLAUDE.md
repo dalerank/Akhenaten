@@ -35,10 +35,10 @@ returns it and creates (allocates) it on the first call; `grids().init_all()` / 
 A new grid = one line in `AK_GRID_LIST`. Save chunks bind by id: `grid_chunk<my_chunk, e_grid_id::my_grid>`.
 Code reaches a grid only through `grids().get(id)`. Operations:
 ```cpp
-map_grid_get(grid, offset)
-map_grid_set(grid, offset, value)
-map_grid_fill(grid, value)
-map_grid_save_buffer / map_grid_load_buffer   // serialization
+grid.get(offset)
+grid.set(offset, value)
+grid.fill(value)
+grid.save / grid.load   // serialization
 ```
 
 ## Tile Iteration
@@ -72,7 +72,7 @@ map_routing_calculate_distances_from_point(tile, terrain_type);
 - **`city/`** — reads desirability, crime, malaria risk, water, natives
 - **`figure/`** — figures hold `tile2i` and `routing_path_id`; pathfinding results stored in grid
 - **`scenario/`** — map entry/exit points, invasion zones, herd spawn points
-- **`io/`** — all grids serialized via `map_grid_save/load_buffer`
+- **`io/`** — all grids serialized via `grid_xx::save/load`
 
 ## Invariants
 

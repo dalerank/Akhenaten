@@ -35,19 +35,15 @@ void desirability_t::add_to_terrain_at_distance(tile2i tile, int size, int dista
         for (int i = start; i < end; i++) {
             const ring_tile* tile = map_ring_tile(i);
             if (map_ring_is_inside_map(x + tile->x, y + tile->y)) {
-                int newd
-                  = map_grid_get(grids().get(e_grid_id::desirability), base_offset + tile->grid_offset) + desirability;
-                map_grid_set(grids().get(e_grid_id::desirability), base_offset + tile->grid_offset,
-                  calc_bound(newd, -100, 100));
+                int newd = grids().get(e_grid_id::desirability).get(base_offset + tile->grid_offset) + desirability;
+                grids().get(e_grid_id::desirability).set(base_offset + tile->grid_offset, calc_bound(newd, -100, 100));
             }
         }
     } else {
         for (int i = start; i < end; i++) {
             const ring_tile* tile = map_ring_tile(i);
-            int newd
-              = map_grid_get(grids().get(e_grid_id::desirability), base_offset + tile->grid_offset) + desirability;
-            map_grid_set(grids().get(e_grid_id::desirability), base_offset + tile->grid_offset,
-              calc_bound(newd, -100, 100));
+            int newd = grids().get(e_grid_id::desirability).get(base_offset + tile->grid_offset) + desirability;
+            grids().get(e_grid_id::desirability).set(base_offset + tile->grid_offset, calc_bound(newd, -100, 100));
         }
     }
 }
@@ -113,7 +109,7 @@ void desirability_t::update_terrain() {
 }
 
 void desirability_t::clear_map() {
-    map_grid_clear(grids().get(e_grid_id::desirability));
+    grids().get(e_grid_id::desirability).clear();
 }
 
 void desirability_t::update() {
@@ -124,19 +120,19 @@ void desirability_t::update() {
 }
 
 int desirability_t::get(int grid_offset) {
-    return map_grid_get(grids().get(e_grid_id::desirability), grid_offset);
+    return grids().get(e_grid_id::desirability).get(grid_offset);
 }
 
 int desirability_t::get_max(tile2i tile, int size) {
     if (size == 1) {
-        return map_grid_get(grids().get(e_grid_id::desirability), tile.grid_offset());
+        return grids().get(e_grid_id::desirability).get(tile.grid_offset());
     }
 
     int max = -9999;
     for (int dy = 0; dy < size; dy++) {
         for (int dx = 0; dx < size; dx++) {
             tile2i t = tile.shifted(dx, dy);
-            int value = map_grid_get(grids().get(e_grid_id::desirability), t.grid_offset());
+            int value = grids().get(e_grid_id::desirability).get(t.grid_offset());
             max = std::max(value, max);
         }
     }
@@ -145,7 +141,7 @@ int desirability_t::get_max(tile2i tile, int size) {
 
 int desirability_t::get_avg(tile2i tile, int size) {
     if (size == 1) {
-        return map_grid_get(grids().get(e_grid_id::desirability), tile.grid_offset());
+        return grids().get(e_grid_id::desirability).get(tile.grid_offset());
     }
     grid_area area = map_grid_get_area(tile.shifted(-size, -size), tile.shifted(size, size));
 
@@ -154,7 +150,7 @@ int desirability_t::get_avg(tile2i tile, int size) {
     for (int y = area.tmin_y, endy = area.tmax_y; y <= endy; y++) {
         for (int x = area.tmin_x, endx = area.tmax_x; x <= endx; x++) {
             int grid_offset = MAP_OFFSET(x, y);
-            summ += map_grid_get(grids().get(e_grid_id::desirability), grid_offset);
+            summ += grids().get(e_grid_id::desirability).get(grid_offset);
             count++;
         }
     }

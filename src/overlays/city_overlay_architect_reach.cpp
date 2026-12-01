@@ -63,7 +63,7 @@ void city_overlay_architect_reach::ensure_up_to_date() const {
     }
 
     if (!source_bid || !origin.valid()) {
-        map_grid_clear(grids().get(e_grid_id::architect_reach_distance));
+        grids().get(e_grid_id::architect_reach_distance).clear();
         return;
     }
 

@@ -32,7 +32,7 @@ namespace og {
         void copy_grid(const savegame& s, e_chunk c, grid_xx& grid) {
             const T* cells = s.array<T>(c);
             for (int i = 0; i < GRID_CELLS; ++i) {
-                map_grid_set(grid, i, cells[i]);
+                grid.set(i, cells[i]);
             }
         }
 

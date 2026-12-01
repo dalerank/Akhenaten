@@ -15,14 +15,14 @@
 
 
 int map_get_clay(int grid_offset) {
-    return map_grid_get(grids().get(e_grid_id::clay), grid_offset);
+    return grids().get(e_grid_id::clay).get(grid_offset);
 }
 
 void map_clay_deplete(int grid_offset, int amount) {
-    int current = map_grid_get(grids().get(e_grid_id::clay), grid_offset);
+    int current = grids().get(e_grid_id::clay).get(grid_offset);
     if (current > 0) {
         int new_value = std::max(0, current - amount);
-        map_grid_set(grids().get(e_grid_id::clay), grid_offset, new_value);
+        grids().get(e_grid_id::clay).set(grid_offset, new_value);
     }
 }
 
@@ -35,13 +35,13 @@ void map_clay_init() {
     constexpr int CLAY_MAX = 65000;
     constexpr int RADIUS = 3;
 
-    map_grid_clear(grids().get(e_grid_id::clay));
+    grids().get(e_grid_id::clay).clear();
 
     const int map_width = scenario_map_data()->width;
     const std::vector<uint8_t> distance = map_grid_king_distance(clay_water, RADIUS);
     map_tiles_foreach_map_tile([&](int grid_offset) {
         const tile2i tile(grid_offset);
         const bool near_water = !clay_water(grid_offset) && distance[(size_t)tile.y() * map_width + tile.x()] <= RADIUS;
-        map_grid_set(grids().get(e_grid_id::clay), grid_offset, near_water ? CLAY_MAX : 0);
+        grids().get(e_grid_id::clay).set(grid_offset, near_water ? CLAY_MAX : 0);
     });
 }

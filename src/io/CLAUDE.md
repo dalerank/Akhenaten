@@ -92,8 +92,8 @@ lookup, enabled list); see the header for the conflict rule and lookup order.
 ## Grid Serialization
 
 ```cpp
-map_grid_save_buffer(grid, buffer);
-map_grid_load_buffer(grid, buffer);
+grid.save(buffer);
+grid.load(buffer);
 ```
 
 ## Invariants

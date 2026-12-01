@@ -31,47 +31,47 @@ static int edge_for(int x, int y) {
 }
 
 int map_property_is_draw_tile(int grid_offset) {
-    return map_grid_get(grids().get(e_grid_id::edge), grid_offset) & EDGE_LEFTMOST_TILE;
+    return grids().get(e_grid_id::edge).get(grid_offset) & EDGE_LEFTMOST_TILE;
 }
 void map_property_mark_draw_tile(int grid_offset) {
-    map_grid_or(grids().get(e_grid_id::edge), grid_offset, EDGE_LEFTMOST_TILE);
+    grids().get(e_grid_id::edge).or_mask(grid_offset, EDGE_LEFTMOST_TILE);
 }
 void map_property_clear_draw_tile(int grid_offset) {
-    map_grid_and(grids().get(e_grid_id::edge), grid_offset, ~EDGE_LEFTMOST_TILE);
+    grids().get(e_grid_id::edge).and_mask(grid_offset, ~EDGE_LEFTMOST_TILE);
 }
 int map_property_is_native_land(int grid_offset) {
-    return map_grid_get(grids().get(e_grid_id::edge), grid_offset) & EDGE_NATIVE_LAND;
+    return grids().get(e_grid_id::edge).get(grid_offset) & EDGE_NATIVE_LAND;
 }
 
 void map_property_mark_native_land(int grid_offset) {
-    map_grid_or(grids().get(e_grid_id::edge), grid_offset, EDGE_NATIVE_LAND);
+    grids().get(e_grid_id::edge).or_mask(grid_offset, EDGE_NATIVE_LAND);
 }
 void map_property_clear_all_native_land(void) {
-    map_grid_and_all(grids().get(e_grid_id::edge), EDGE_NO_NATIVE_LAND);
+    grids().get(e_grid_id::edge).and_all(EDGE_NO_NATIVE_LAND);
 }
 
 int map_property_multi_tile_xy(int grid_offset) {
-    return map_grid_get(grids().get(e_grid_id::edge), grid_offset) & EDGE_MASK_XY;
+    return grids().get(e_grid_id::edge).get(grid_offset) & EDGE_MASK_XY;
 }
 int map_property_multi_tile_x(int grid_offset) {
-    return map_grid_get(grids().get(e_grid_id::edge), grid_offset) & EDGE_MASK_X;
+    return grids().get(e_grid_id::edge).get(grid_offset) & EDGE_MASK_X;
 }
 int map_property_multi_tile_y(int grid_offset) {
-    return map_grid_get(grids().get(e_grid_id::edge), grid_offset) & EDGE_MASK_Y;
+    return grids().get(e_grid_id::edge).get(grid_offset) & EDGE_MASK_Y;
 }
 
 int map_property_is_multi_tile_xy(int grid_offset, int x, int y) {
-    return (map_grid_get(grids().get(e_grid_id::edge), grid_offset) & EDGE_MASK_XY) == edge_for(x, y);
+    return (grids().get(e_grid_id::edge).get(grid_offset) & EDGE_MASK_XY) == edge_for(x, y);
 }
 void map_property_set_multi_tile_xy(int grid_offset, int x, int y, int is_draw_tile) {
-    map_grid_set(grids().get(e_grid_id::edge), grid_offset, edge_for(x, y) | (is_draw_tile ? EDGE_LEFTMOST_TILE : 0));
+    grids().get(e_grid_id::edge).set(grid_offset, edge_for(x, y) | (is_draw_tile ? EDGE_LEFTMOST_TILE : 0));
 }
 void map_property_clear_multi_tile_xy(int grid_offset) {
     // only keep native land marker
-    map_grid_and(grids().get(e_grid_id::edge), grid_offset, EDGE_NATIVE_LAND);
+    grids().get(e_grid_id::edge).and_mask(grid_offset, EDGE_NATIVE_LAND);
 }
 int map_property_multi_tile_size(int grid_offset) {
-    auto bfield = map_grid_get(grids().get(e_grid_id::bitfields), grid_offset);
+    auto bfield = grids().get(e_grid_id::bitfields).get(grid_offset);
     int field = bfield & BIT_SIZES;
 
     field += 1;
@@ -83,11 +83,11 @@ int map_property_multi_tile_size(int grid_offset) {
 }
 
 void map_property_set_multi_tile_size(int grid_offset, int size) {
-    map_grid_and(grids().get(e_grid_id::bitfields), grid_offset, BIT_NO_SIZES);
+    grids().get(e_grid_id::bitfields).and_mask(grid_offset, BIT_NO_SIZES);
 
     size = std::clamp(size, 1, 6);
 
-    map_grid_or(grids().get(e_grid_id::bitfields), grid_offset, size - 1);
+    grids().get(e_grid_id::bitfields).or_mask(grid_offset, size - 1);
 }
 
 void map_property_init_alternate_terrain(void) {
@@ -104,74 +104,74 @@ void map_property_init_alternate_terrain(void) {
     }
 }
 int map_property_is_alternate_terrain(int grid_offset) {
-    return map_grid_get(grids().get(e_grid_id::bitfields), grid_offset) & BIT_ALTERNATE_TERRAIN;
+    return grids().get(e_grid_id::bitfields).get(grid_offset) & BIT_ALTERNATE_TERRAIN;
 }
 void map_property_set_alternate_terrain(int grid_offset) {
-    map_grid_or(grids().get(e_grid_id::bitfields), grid_offset, BIT_ALTERNATE_TERRAIN);
+    grids().get(e_grid_id::bitfields).or_mask(grid_offset, BIT_ALTERNATE_TERRAIN);
 }
 
 int map_property_is_plaza_or_earthquake(tile2i tile) {
-    return map_grid_get(grids().get(e_grid_id::bitfields), tile) & BIT_PLAZA_OR_EARTHQUAKE;
+    return grids().get(e_grid_id::bitfields).get(tile) & BIT_PLAZA_OR_EARTHQUAKE;
 }
 
 int map_property_get(int grid_offset) {
-    return map_grid_get(grids().get(e_grid_id::bitfields), grid_offset);
+    return grids().get(e_grid_id::bitfields).get(grid_offset);
 }
 
 void map_property_mark_plaza_or_earthquake(int grid_offset) {
-    map_grid_or(grids().get(e_grid_id::bitfields), grid_offset, BIT_PLAZA_OR_EARTHQUAKE);
+    grids().get(e_grid_id::bitfields).or_mask(grid_offset, BIT_PLAZA_OR_EARTHQUAKE);
 }
 void map_property_clear_plaza_or_earthquake(int grid_offset) {
-    map_grid_and(grids().get(e_grid_id::bitfields), grid_offset, BIT_NO_PLAZA);
+    grids().get(e_grid_id::bitfields).and_mask(grid_offset, BIT_NO_PLAZA);
 }
 
 int map_property_is_constructing(int grid_offset) {
-    return map_grid_get(grids().get(e_grid_id::bitfields), grid_offset) & BIT_CONSTRUCTION;
+    return grids().get(e_grid_id::bitfields).get(grid_offset) & BIT_CONSTRUCTION;
 }
 void map_property_mark_constructing(int grid_offset) {
     draw_phase::check_write("map_property_mark_constructing");
-    map_grid_or(grids().get(e_grid_id::bitfields), grid_offset, BIT_CONSTRUCTION);
+    grids().get(e_grid_id::bitfields).or_mask(grid_offset, BIT_CONSTRUCTION);
 }
 
 void map_property_clear_constructing(int grid_offset) {
     draw_phase::check_write("map_property_clear_constructing");
-    map_grid_and(grids().get(e_grid_id::bitfields), grid_offset, BIT_NO_CONSTRUCTION);
+    grids().get(e_grid_id::bitfields).and_mask(grid_offset, BIT_NO_CONSTRUCTION);
 }
 
 int map_property_is_deleted(int grid_offset) {
-    return map_grid_get(grids().get(e_grid_id::bitfields), grid_offset) & BIT_DELETED;
+    return grids().get(e_grid_id::bitfields).get(grid_offset) & BIT_DELETED;
 }
 
 void map_property_mark_deleted(int grid_offset) {
     draw_phase::check_write("map_property_mark_deleted");
-    map_grid_or(grids().get(e_grid_id::bitfields), grid_offset, BIT_DELETED);
+    grids().get(e_grid_id::bitfields).or_mask(grid_offset, BIT_DELETED);
 }
 void map_property_clear_deleted(int grid_offset) {
     draw_phase::check_write("map_property_clear_deleted");
-    map_grid_and(grids().get(e_grid_id::bitfields), grid_offset, BIT_NO_DELETED);
+    grids().get(e_grid_id::bitfields).and_mask(grid_offset, BIT_NO_DELETED);
 }
 void map_property_clear_constructing_and_deleted(void) {
     draw_phase::check_write("map_property_clear_constructing_and_deleted");
-    map_grid_and_all(grids().get(e_grid_id::bitfields), BIT_NO_CONSTRUCTION_AND_DELETED);
+    grids().get(e_grid_id::bitfields).and_all(BIT_NO_CONSTRUCTION_AND_DELETED);
 }
 void map_property_clear(void) {
-    map_grid_clear(grids().get(e_grid_id::bitfields));
-    map_grid_clear(grids().get(e_grid_id::edge));
+    grids().get(e_grid_id::bitfields).clear();
+    grids().get(e_grid_id::edge).clear();
 }
 
 void map_property_backup(void) {
-    map_grid_copy(grids().get(e_grid_id::bitfields), grids().get(e_grid_id::bitfields_backup));
-    map_grid_copy(grids().get(e_grid_id::edge), grids().get(e_grid_id::edge_backup));
+    grids().get(e_grid_id::bitfields).copy_to(grids().get(e_grid_id::bitfields_backup));
+    grids().get(e_grid_id::edge).copy_to(grids().get(e_grid_id::edge_backup));
 }
 
 void map_property_restore(void) {
-    map_grid_copy(grids().get(e_grid_id::bitfields_backup), grids().get(e_grid_id::bitfields));
-    map_grid_copy(grids().get(e_grid_id::edge_backup), grids().get(e_grid_id::edge));
+    grids().get(e_grid_id::bitfields_backup).copy_to(grids().get(e_grid_id::bitfields));
+    grids().get(e_grid_id::edge_backup).copy_to(grids().get(e_grid_id::edge));
 }
 
 uint8_t map_bitfield_get(int grid_offset) {
-    return map_grid_get(grids().get(e_grid_id::bitfields), grid_offset);
+    return grids().get(e_grid_id::bitfields).get(grid_offset);
 }
 uint8_t map_edge_get(int grid_offset) {
-    return map_grid_get(grids().get(e_grid_id::edge), grid_offset);
+    return grids().get(e_grid_id::edge).get(grid_offset);
 }
