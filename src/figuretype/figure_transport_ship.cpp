@@ -17,7 +17,7 @@
 #include "grid/water.h"
 #include "graphics/window.h"
 #include "js/js_game.h"
-#include "scenario/map.h"
+#include "scenario/scenario.h"
 #include "window/window_city_transport.h"
 
 #include <algorithm>
@@ -645,9 +645,9 @@ void figure_transport_ship::set_repair_order() {
 }
 
 void figure_transport_ship::begin_kingdom_request() {
-    tile2i entry = scenario_map_river_entry();
+    tile2i entry = scenario().map.river_entry_point;
     if (!entry.valid()) {
-        entry = scenario_map_entry();
+        entry = scenario().map.entry_point;
     }
     base.destination_tile = entry;
     route_remove();
@@ -669,7 +669,7 @@ void figure_transport_ship::return_from_kingdom_request(tile2i landing) {
     tile2i water_dest = tile2i::invalid;
     map_water_farthest_on_line(base.tile, land, water_dest);
     if (!water_dest.valid() || !map_terrain_is(water_dest, TERRAIN_WATER | TERRAIN_DEEPWATER)) {
-        water_dest = scenario_map_river_entry();
+        water_dest = scenario().map.river_entry_point;
     }
     if (!water_dest.valid()) {
         water_dest = find_shore_tile(land);
@@ -1062,9 +1062,9 @@ void figure_transport_ship::action_going_to_landing() {
 }
 
 void figure_transport_ship::action_going_to_request() {
-    tile2i entry = scenario_map_river_entry();
+    tile2i entry = scenario().map.river_entry_point;
     if (!entry.valid()) {
-        entry = scenario_map_entry();
+        entry = scenario().map.entry_point;
     }
     base.destination_tile = entry;
     base.move_ticks(1);

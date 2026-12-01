@@ -112,8 +112,8 @@ namespace {
         }
         auto& quake = e.data.earthquake;
         for (int i = 0; i < 4; i++) {
-            quake.locations[2 * i] = (int16_t)g_scenario.earthquake_point.x();
-            quake.locations[2 * i + 1] = (int16_t)g_scenario.earthquake_point.y();
+            quake.locations[2 * i] = (int16_t)scenario().earthquake_point.x();
+            quake.locations[2 * i + 1] = (int16_t)scenario().earthquake_point.y();
         }
         e.is_active = true;
         if (e.event_trigger_type != EVENT_TRIGGER_RECURRING) {
@@ -159,8 +159,8 @@ bool scenario_earthquake_event_process(event_ph_t& e) {
     e.earthquake_step = (int16_t)r;
     const earthquake_step& step = earthquake_steps[r];
     int16_t* front = &quake.locations[2 * step.front];
-    const int x = calc_bound(front[0] + step.dx, 0, g_scenario.map.width - 1);
-    const int y = calc_bound(front[1] + step.dy, 0, g_scenario.map.height - 1);
+    const int x = calc_bound(front[0] + step.dx, 0, scenario().map.width - 1);
+    const int y = calc_bound(front[1] + step.dy, 0, scenario().map.height - 1);
     if (can_advance_earthquake_to_tile(x, y)) {
         front[0] = (int16_t)x;
         front[1] = (int16_t)y;
@@ -171,19 +171,19 @@ bool scenario_earthquake_event_process(event_ph_t& e) {
 
 // OG event_manager.c scenario_earthquake_process: only the first due or running earthquake moves each tick.
 void scenario_earthquake_process() {
-    if (!g_scenario.earthquake_point.valid()) {
+    if (!scenario().earthquake_point.valid()) {
         return;
     }
-    for (int i = 0; i < g_scenario.events.events_count(); i++) {
-        if (scenario_earthquake_event_process(*g_scenario.events.at(i))) {
+    for (int i = 0; i < scenario().events.events_count(); i++) {
+        if (scenario_earthquake_event_process(*scenario().events.at(i))) {
             return;
         }
     }
 }
 
 int scenario_earthquake_is_in_progress(void) {
-    for (int i = 0; i < g_scenario.events.events_count(); i++) {
-        const event_ph_t* e = g_scenario.events.at(i);
+    for (int i = 0; i < scenario().events.events_count(); i++) {
+        const event_ph_t* e = scenario().events.at(i);
         if (e->type == EVENT_TYPE_EARTHQUAKE && e->event_state == (e_event_state)EARTHQUAKE_STATE_RUNNING) {
             return 1;
         }

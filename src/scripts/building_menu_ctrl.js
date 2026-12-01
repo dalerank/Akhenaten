@@ -288,7 +288,7 @@ building_menu_ctrl.update = function(stage) {
         building_menu_ctrl.enable_correct_palace_tier()
         building_menu_ctrl.update_temple_complexes()
     } else if (stage == "enable_all") {
-        // Menu + scenario allow: planner gates ghost on scenario_building_allowed.
+        // Menu + scenario allow: planner gates ghost on scenario_data_t::building_allowed.
         building_menu_ctrl.set_all(true, true)
     } else if (stage == "apply_enhanced") {
         building_menu_ctrl.apply_enhanced_buildings()

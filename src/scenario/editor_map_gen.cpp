@@ -5,7 +5,6 @@
 #include "grid/grid.h"
 #include "grid/terrain.h"
 #include "scenario/editor_map.h"
-#include "scenario/map.h"
 #include "scenario/scenario.h"
 
 #include <algorithm>
@@ -181,10 +180,10 @@ private:
 };
 
 int map_w() {
-    return g_scenario.map.width;
+    return scenario().map.width;
 }
 int map_h() {
-    return g_scenario.map.height;
+    return scenario().map.height;
 }
 
 bool in_bounds(int x, int y) {
@@ -638,7 +637,7 @@ void editor_map_generate(float smooth, float terrain_sq) {
 }
 
 void editor_map_generate_seeded(uint32_t seed, float smooth, float terrain_sq) {
-    const int size = scenario_map_size();
+    const int size = scenario().map.width;
     if (size <= 0)
         return;
 

@@ -69,7 +69,7 @@ void figure::play_click_sound() {
 void figure::play_hunter_shot_sound() {
     const auto& sounds = figure_sound_kinds().hunter_shot;
     e_figure_sound shot = FIGURE_SOUND_NONE;
-    switch (g_scenario.climate) {
+    switch (scenario().climate) {
     case CLIMATE_CENTRAL:
         shot = sounds.central;
         break;

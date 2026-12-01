@@ -247,7 +247,7 @@ static int __test_missile_image_frame(int type, int src_x, int src_y, int dst_x,
 ANK_FUNCTION_5(__test_missile_image_frame);
 
 static int __test_get_scenario_climate() {
-    return (int)g_scenario.climate;
+    return (int)scenario().climate;
 }
 ANK_FUNCTION(__test_get_scenario_climate);
 
@@ -255,12 +255,12 @@ static void __test_set_scenario_climate(int climate) {
     if (climate < CLIMATE_CENTRAL || climate > CLIMATE_DESERT) {
         return;
     }
-    g_scenario.climate = (e_climate)climate;
+    scenario().climate = (e_climate)climate;
 }
 ANK_FUNCTION_1(__test_set_scenario_climate);
 
 static void __test_clear_scenario_prey_points() {
-    g_scenario.herd_points_prey.clear();
+    scenario().herd_points_prey.clear();
 }
 ANK_FUNCTION(__test_clear_scenario_prey_points);
 
@@ -268,15 +268,15 @@ static void __test_set_scenario_prey_point(int index, int x, int y) {
     if (index < 0) {
         return;
     }
-    if ((int)g_scenario.herd_points_prey.size() <= index) {
-        g_scenario.herd_points_prey.resize(index + 1);
+    if ((int)scenario().herd_points_prey.size() <= index) {
+        scenario().herd_points_prey.resize(index + 1);
     }
-    g_scenario.herd_points_prey[index].tile = tile2i(x, y);
+    scenario().herd_points_prey[index].tile = tile2i(x, y);
 }
 ANK_FUNCTION_3(__test_set_scenario_prey_point);
 
 static void __test_clear_scenario_herd_points() {
-    g_scenario.herd_points_predator.clear();
+    scenario().herd_points_predator.clear();
 }
 ANK_FUNCTION(__test_clear_scenario_herd_points);
 
@@ -284,10 +284,10 @@ static void __test_set_scenario_herd_point(int index, int x, int y) {
     if (index < 0 || index >= MAX_PREDATOR_HERD_POINTS) {
         return;
     }
-    if ((int)g_scenario.herd_points_predator.size() <= index) {
-        g_scenario.herd_points_predator.resize(index + 1);
+    if ((int)scenario().herd_points_predator.size() <= index) {
+        scenario().herd_points_predator.resize(index + 1);
     }
-    g_scenario.herd_points_predator[index].tile = tile2i(x, y);
+    scenario().herd_points_predator[index].tile = tile2i(x, y);
 }
 ANK_FUNCTION_3(__test_set_scenario_herd_point);
 
@@ -311,13 +311,13 @@ static int __test_count_scenario_map_points(pcstr kind) {
         return 0;
     }
     if (!strcmp(kind, "prey")) {
-        return count_valid_herd(g_scenario.herd_points_prey);
+        return count_valid_herd(scenario().herd_points_prey);
     }
     if (!strcmp(kind, "predator")) {
-        return count_valid_herd(g_scenario.herd_points_predator);
+        return count_valid_herd(scenario().herd_points_predator);
     }
     if (!strcmp(kind, "fishing")) {
-        return count_valid_tiles(g_scenario.fishing_points);
+        return count_valid_tiles(scenario().fishing_points);
     }
     return 0;
 }
@@ -357,8 +357,8 @@ static int __test_find_accessible_herd_tile(int ftype) {
     }
     map_routing_update_land();
     const e_figure_type herd_type = (e_figure_type)ftype;
-    const int w = g_scenario.map.width;
-    const int h = g_scenario.map.height;
+    const int w = scenario().map.width;
+    const int h = scenario().map.height;
     for (int y = 8; y < h - 8; y += 2) {
         for (int x = 8; x < w - 8; x += 2) {
             tile2i tile(x, y);

@@ -216,11 +216,11 @@ static void music_load_playlist() {
 }
 
 static int music_current_mission() {
-    if (g_scenario.scmode == e_scenario_custom_map) {
+    if (scenario().scmode == e_scenario_custom_map) {
         return -1;
     }
 
-    return g_scenario.campaign_scenario_id;
+    return scenario().campaign_scenario_id;
 }
 
 static bool music_playlist_has_mission(int mission) {

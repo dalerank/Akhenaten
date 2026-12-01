@@ -236,7 +236,7 @@ void figure_fishing_boat::figure_action_og() {
         if (wharf->runtime_data().fish_caught > 0) {
             pct_workers = 0;
         }
-        if (g_scenario.events.blood_river_sweep_active() || pct_workers <= 0) {
+        if (scenario().events.blood_river_sweep_active() || pct_workers <= 0) {
             break;
         }
         base.wait_ticks++;
@@ -458,7 +458,7 @@ void figure_fishing_boat::figure_action_remake() {
 
                 bool sticky_valid = false;
                 if (fish_tile.valid()) {
-                    for (const tile2i &p : g_scenario.fishing_points) {
+                    for (const tile2i& p : scenario().fishing_points) {
                         if (p.valid() && p == fish_tile) {
                             sticky_valid = true;
                             break;

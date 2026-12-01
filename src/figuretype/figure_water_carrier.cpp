@@ -54,7 +54,7 @@ void figure_water_carrier::figure_action() {
 int figure_water_carrier::provide_service() {
     // OG service.c service_provide_water_coverage: nothing while the river of blood sweeps; otherwise every inhabited
     // house tile in range gets the water access and counts as serviced.
-    if (g_scenario.events.blood_river_sweep_active()) {
+    if (scenario().events.blood_river_sweep_active()) {
         return 0;
     }
 

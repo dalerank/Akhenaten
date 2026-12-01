@@ -12,7 +12,6 @@
 #include "grid/terrain.h"
 #include "grid/tiles.h"
 #include "grid/routing/routing.h"
-#include "scenario/map.h"
 
 #include <algorithm>
 #include <array>
@@ -47,7 +46,7 @@ void map_water_cache_river_tiles() {
 }
 
 void map_water_update_docking_points(building &b, int orientation, int offset) {
-    tile2i river_entry = scenario_map_river_entry();
+    tile2i river_entry = scenario_map_data()->river_entry_point;
     if (!river_entry.valid()) {
         b.has_water_access = false;
         b.has_open_water_access = false;

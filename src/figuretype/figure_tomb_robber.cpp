@@ -24,7 +24,6 @@
 #include "game/simulation_time.h"
 #include "grid/road_access.h"
 #include "js/js_register.h"
-#include "scenario/map.h"
 #include "scenario/scenario.h"
 
 #include <algorithm>
@@ -53,12 +52,12 @@ int count_active_tomb_robbers() {
 }
 
 tile2i map_edge_spawn_tile() {
-    scenario_map_init_entry_exit();
-    tile2i t = scenario_map_entry();
+    scenario().init_entry_exit();
+    tile2i t = scenario().map.entry_point;
     if (t.valid()) {
         return t;
     }
-    return tile2i(g_scenario.map.width - 1, g_scenario.map.height / 2);
+    return tile2i(scenario().map.width - 1, scenario().map.height / 2);
 }
 
 tile2i resolve_entry_tile() {
@@ -82,8 +81,8 @@ tile2i resolve_exit_tile() {
     if (t.valid()) {
         return t;
     }
-    scenario_map_init_entry_exit();
-    t = scenario_map_exit();
+    scenario().init_entry_exit();
+    t = scenario().map.exit_point;
     if (t.valid()) {
         return t;
     }
@@ -469,7 +468,7 @@ void figure_action_og(figure_tomb_robber &self) {
 bool figure_tomb_robber::city_has_stealable_provisions() {
     burial_provisions_migrate_city_pool_to_tombs();
     for (int r = 0; r < RESOURCES_MAX; ++r) {
-        if (g_scenario.monuments.burial_provisions[r].dispatched > 0) {
+        if (scenario().monuments.burial_provisions[r].dispatched > 0) {
             return true;
         }
     }
@@ -479,7 +478,7 @@ bool figure_tomb_robber::city_has_stealable_provisions() {
 int figure_tomb_robber::city_dispatched_loads_total() {
     int total = 0;
     for (int r = 0; r < RESOURCES_MAX; ++r) {
-        total += g_scenario.monuments.burial_provisions[r].dispatched;
+        total += scenario().monuments.burial_provisions[r].dispatched;
     }
     return total;
 }

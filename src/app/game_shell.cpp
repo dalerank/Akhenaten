@@ -96,7 +96,7 @@ bool game_t::check_valid() {
     const auto game_speed = (int)calc_bound(game_features::gameopt_game_speed.to_int(), 10, 1000);
     game_features::gameopt_game_speed.set(game_speed);
     game_hotkeys::load(); // hotkeys.conf
-    g_scenario.init();
+    scenario().init();
     random_init();
 
     paused = false;

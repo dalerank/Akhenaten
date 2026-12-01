@@ -209,7 +209,7 @@ void build_planner::subscribe_events() {
             construction_cancel(false);
         }
 
-        const bool enabled = scenario_building_allowed(btype);
+        const bool enabled = scenario().building_allowed(btype);
         if (enabled) {
             construction_cancel(false);
             setup_build((e_building_type)ev.value);

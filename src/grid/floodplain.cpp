@@ -5,7 +5,6 @@
 #include "building/building_dike.h"
 #include "building/building_farm.h"
 #include "game/game_config.h"
-#include "scenario/map.h"
 #include "grid/tiles.h"
 #include "terrain.h"
 #include "water.h"

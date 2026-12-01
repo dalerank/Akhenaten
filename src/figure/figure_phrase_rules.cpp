@@ -241,7 +241,7 @@ namespace {
     void determine_own_phrase(phrase_state& st) {
         figure& f = st.f;
         const int action = f.action_state;
-        const bool event_running = g_scenario.events.any_invasion_running();
+        const bool event_running = scenario().events.any_invasion_running();
 
         switch (f.type) {
         case FIGURE_IMMIGRANT:

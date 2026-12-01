@@ -267,7 +267,7 @@ void city_ratings_t::update_prosperity_explanation() {
     const prosperity_change_t c = prosperity_change(in, in.construction_this_year);
     const int change = c.change;
 
-    if (change == 0 || (prosperity < 1 && g_simulation.simtime.year == g_scenario.start_year)) {
+    if (change == 0 || (prosperity < 1 && g_simulation.simtime.year == scenario().start_year)) {
         prosperity_explanation = e_prosperity_reason_none;
         prosperity_trend = e_prosperity_same;
         return;

@@ -29,24 +29,24 @@ static const int RANDOM_EVENT_PROBABILITY[128]
      0, 7, 0, 1, 6, 0, 0, 0, 0, 0, 2, 0, 0, 4, 0, 0, 0, 0, 3, 0, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0};
 
 static void raise_wages(void) {
-    if (g_scenario.random_events.raise_wages) {
+    if (scenario().random_events.raise_wages) {
         if (city_finance().raise_wages_kingdome())
             events::emit(event_message{ true, "message_kingdome_raises_wages", 0, 0, SOURCE_LOCATION });
     }
 }
 
 static void lower_wages(void) {
-    if (g_scenario.random_events.lower_wages) {
+    if (scenario().random_events.lower_wages) {
         if (city_finance().lower_wages_kingdome())
             events::emit(event_message{ true, "message_kingdome_lowers_wages", 0, 0, SOURCE_LOCATION });
     }
 }
 
 static void disrupt_land_trade(void) {
-    if (g_scenario.random_events.land_trade_problem) {
+    if (scenario().random_events.land_trade_problem) {
         if (city_trade().has_land_route()) {
             city_trade().start_land_problems(48);
-            if (g_scenario.climate == CLIMATE_DESERT)
+            if (scenario().climate == CLIMATE_DESERT)
                 events::emit(event_message{ true, "message_land_trade_disrupted_sandstorms", 0, 0, SOURCE_LOCATION });
             else {
                 events::emit(event_message{ true, "message_land_trade_disrupted_landslides", 0, 0, SOURCE_LOCATION });
@@ -56,7 +56,7 @@ static void disrupt_land_trade(void) {
 }
 
 static void disrupt_sea_trade(void) {
-    if (g_scenario.random_events.sea_trade_problem) {
+    if (scenario().random_events.sea_trade_problem) {
         if (city_trade().has_sea_route()) {
             city_trade().start_sea_problems(48);
             events::emit(event_message{ true, "message_sea_trade_disrupted", 0, 0, SOURCE_LOCATION });
@@ -65,7 +65,7 @@ static void disrupt_sea_trade(void) {
 }
 
 static void contaminate_water(void) {
-    if (g_scenario.random_events.contaminated_water) {
+    if (scenario().random_events.contaminated_water) {
         const int population = city_population().current;
         if (population > 200) {
             int change;
@@ -84,7 +84,7 @@ static void contaminate_water(void) {
 }
 
 static void destroy_copper_mine() {
-    if (!g_scenario.random_events.copper_mine_collapsed) {
+    if (!scenario().random_events.copper_mine_collapsed) {
         return;
     }
 
@@ -98,7 +98,7 @@ static void destroy_copper_mine() {
 }
 
 static void destroy_clay_pit(void) {
-    if (!g_scenario.random_events.clay_pit_flooded) {
+    if (!scenario().random_events.clay_pit_flooded) {
         return;
     }
 

@@ -23,7 +23,7 @@ namespace og {
         }
 
         event_ph_t* find_event(int og_index, const scenario_event& og, std::vector<bool>& taken) {
-            auto& events = g_scenario.events;
+            auto& events = scenario().events;
             const int count = events.events_count();
             for (bool with_year : {true, false}) {
                 if (og_index < count && !taken[og_index] && same_event(*events.at(og_index), og, with_year)) {
@@ -49,7 +49,7 @@ namespace og {
         const auto* og_events = reinterpret_cast<const scenario_event*>(raw.data() + sizeof(int32_t));
         og_count = std::min<int32_t>(og_count, SCENARIO_MAX_EVENTS);
 
-        std::vector<bool> taken(g_scenario.events.events_count(), false);
+        std::vector<bool> taken(scenario().events.events_count(), false);
         for (int i = 0; i < og_count; ++i) {
             const scenario_event& og = og_events[i];
             if (og.type == EVENT_TYPE_NONE) {

@@ -278,7 +278,7 @@ bool __test_start_city_session(pcstr map_path) {
     }
 
     // load_map only clears scenario events when a *.meta.js sidecar exists.
-    g_scenario.events.clear_for_editor();
+    scenario().events.clear_for_editor();
 
     if (!GamestateIO::load_map(map_path, false, true)) {
         logs::error("test_start_city_session: load_map(%s) failed", map_path);
@@ -302,7 +302,7 @@ void test_reset_session_between_tests() {
         editor_set_active(0);
     }
     game.session.active = false;
-    g_scenario.events.clear_for_editor();
+    scenario().events.clear_for_editor();
     events::emit(event_show_main_menu{false});
     events::process();
 }
@@ -355,8 +355,8 @@ void __test_music_frame() {
 ANK_FUNCTION(__test_music_frame);
 
 void __test_set_campaign_scenario_id(int id) {
-    g_scenario.campaign_scenario_id = id;
-    g_scenario.scmode = e_scenario_normal;
+    scenario().campaign_scenario_id = id;
+    scenario().scmode = e_scenario_normal;
 }
 ANK_FUNCTION_1(__test_set_campaign_scenario_id);
 
@@ -372,7 +372,7 @@ void __test_process_events() {
 ANK_FUNCTION(__test_process_events);
 
 void __test_process_scenario_events() {
-    g_scenario.events.process_events();
+    scenario().events.process_events();
 }
 ANK_FUNCTION(__test_process_scenario_events);
 

@@ -119,7 +119,7 @@ void window_city::draw_paused_panel() {
 }
 
 void window_city_draw_time_left_panel() {
-    if (g_scenario.win_criteria.time_limit.enabled && !g_scenario.has_won) {
+    if (scenario().win_criteria.time_limit.enabled && !scenario().has_won) {
         const int end_year = city_victory_end_year();
         int years;
         if (end_year <= g_simulation.simtime.year + 1) {
@@ -132,7 +132,7 @@ void window_city_draw_time_left_panel() {
         const int width = ui::text_abs(ui::str(6, 2), {6, 29}, FONT_NORMAL_BLACK_ON_LIGHT);
         ui::number_abs(total_months, '@', " ", {6 + width, 29}, FONT_NORMAL_BLACK_ON_LIGHT);
         //        city_view_dirty = 1;
-    } else if (g_scenario.win_criteria.survival_time.enabled && !g_scenario.has_won) {
+    } else if (scenario().win_criteria.survival_time.enabled && !scenario().has_won) {
         int years;
         if (scenario_criteria().max_year() <= g_simulation.simtime.year + 1) {
             years = 0;
@@ -262,7 +262,7 @@ bool window_city_draw_construction_cost_and_size() {
     if (cost) {
         color color;
         if (cost <= city_finance().treasury) // Color blind friendly
-            color = g_scenario.is_desert() ? COLOR_FONT_ORANGE : COLOR_FONT_ORANGE_LIGHT;
+            color = scenario().is_desert() ? COLOR_FONT_ORANGE : COLOR_FONT_ORANGE_LIGHT;
         else
             color = COLOR_FONT_RED;
         ui::number_abs(cost, '@', " ", {x + 58 + 1, y + 1}, FONT_SMALL_PLAIN, COLOR_BLACK);

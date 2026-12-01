@@ -38,7 +38,7 @@ static void draw_foreground(int) {
     ui::label(44, 13, {138, 56}, FONT_LARGE_BLACK_ON_LIGHT, UiFlags_AlignCentered, 320);
     ui::label(13, 3, {128, 178}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 320);
 
-    int start_year = g_scenario.start_year;
+    int start_year = scenario().start_year;
     ui::button_border({158, 100}, {100, 30}, focus_button_id == 1 ? 1 : 0);
     ui::label(20, start_year >= 0 ? 1 : 0, {158, 110}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 100);
 
@@ -58,11 +58,11 @@ static void handle_input(const mouse* m, const hotkeys* h) {
 }
 
 static void button_era(int param1, int param2) {
-    scenario_editor_set_start_year(-g_scenario.start_year);
+    scenario_editor_set_start_year(-scenario().start_year);
 }
 
 static void set_year(int value) {
-    if (g_scenario.start_year < 0)
+    if (scenario().start_year < 0)
         value = -value;
 
     scenario_editor_set_start_year(value);

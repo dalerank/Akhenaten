@@ -18,7 +18,6 @@
 #include "grid/figure.h"
 #include "grid/terrain.h"
 #include "grid/water.h"
-#include "scenario/map.h"
 #include "scenario/scenario.h"
 #include "game/sound_effect.h"
 
@@ -644,10 +643,10 @@ void figure_warship::return_from_request() {
 void figure_warship::request_action() {
     switch (action_state()) {
     case ACTION_17_WARSHIP_GOING_TO_REQUEST:
-        if (!scenario_map_has_river_entry()) {
+        if (!scenario().map.river_entry_point.valid()) {
             return;
         }
-        base.destination_tile = scenario_map_river_entry();
+        base.destination_tile = scenario().map.river_entry_point;
         ship_move(false);
         if (base.tile == base.destination_tile || direction() == DIR_FIGURE_NONE) {
             advance_action(ACTION_18_WARSHIP_AWAY_ON_REQUEST);

@@ -10,7 +10,6 @@
 #include "grid/ring.h"
 #include "grid/terrain.h"
 #include "io/io_buffer.h"
-#include "scenario/map.h"
 #include "js/js_game.h"
 
 desirability_t ANK_VARIABLE_N(g_desirability, "desirability");

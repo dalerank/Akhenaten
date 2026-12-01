@@ -57,7 +57,7 @@ void city_victory_t::victory_check() {
 
 int city_victory_end_year() {
     int end_year = scenario_criteria().max_year();
-    if (g_scenario.win_criteria.time_limit.enabled) {
+    if (scenario().win_criteria.time_limit.enabled) {
         end_year += victory_rules.time_limit_extra_years.get();
     }
     return end_year;
@@ -77,7 +77,7 @@ int city_count_houses_at_least(int min_level) {
 
 static bool burial_provisions_complete() {
     for (int r = RESOURCES_MIN; r < RESOURCES_MAX; r++) {
-        const auto& bp = g_scenario.monuments.burial_provisions[r];
+        const auto& bp = scenario().monuments.burial_provisions[r];
         if (bp.dispatched < bp.required) {
             return false;
         }
@@ -88,7 +88,7 @@ static bool burial_provisions_complete() {
 // The remake's editor-events fix: a time limit ends the mission even with the goals met, and survival wins at the
 // end year when the mission has no other goal.
 static e_victory_state fixed_editor_events_time_check(e_victory_state st, bool& has_goals) {
-    const auto& wc = g_scenario.win_criteria;
+    const auto& wc = scenario().win_criteria;
     const bool had_goals = has_goals;
     if (g_simulation.simtime.year >= city_victory_end_year()) {
         if (wc.time_limit.enabled) {
@@ -111,7 +111,7 @@ static e_victory_state fixed_editor_events_time_check(e_victory_state st, bool& 
 }
 
 e_victory_state city_victory_t::determine_state(bool script_goals_met) {
-    const auto& wc = g_scenario.win_criteria;
+    const auto& wc = scenario().win_criteria;
     lost_by_population = false;
 
     e_victory_state st = e_victory_state_won;
@@ -209,7 +209,7 @@ e_victory_state city_victory_t::determine_state(bool script_goals_met) {
 }
 
 void city_victory_t::lost_cleanup() {
-    if (g_scenario.scmode == e_scenario_normal) {
+    if (scenario().scmode == e_scenario_normal) {
         lost_can_replay = true;
         return;
     }
@@ -221,7 +221,7 @@ e_defeat_options city_victory_t::defeat_options() const {
         if (!lost_can_replay) {
             return e_defeat_options_new_game;
         }
-        if (g_scenario.win_criteria.time_limit.enabled && game_difficulty() > DIFFICULTY_VERY_EASY) {
+        if (scenario().win_criteria.time_limit.enabled && game_difficulty() > DIFFICULTY_VERY_EASY) {
             return e_defeat_options_lower_difficulty;
         }
     }

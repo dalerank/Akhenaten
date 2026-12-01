@@ -30,7 +30,7 @@ static render_command_t& push_tool_command(render_command_t::e_render_type type,
 }
 
 static void draw_flat_tile_editor(vec2i pos, color color_mask) {
-    if (color_mask == COLOR_MASK_GREEN && !g_scenario.is_desert())
+    if (color_mask == COLOR_MASK_GREEN && !scenario().is_desert())
         push_tool_command(render_command_t::ert_generic, image_id_from_group(GROUP_TERRAIN_OVERLAY_COLORED), pos,
           ALPHA_MASK_SEMI_TRANSPARENT & color_mask);
     else {

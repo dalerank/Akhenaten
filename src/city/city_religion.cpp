@@ -690,10 +690,10 @@ void city_gods_t::update_curses_and_blessings(e_god randm_god, e_god_event force
 
 void city_gods_t::calculate_gods_mood_targets() {
     const auto& known = known_gods();
-    if (g_scenario.env.gods_least_mood > 0) {
+    if (scenario().env.gods_least_mood > 0) {
         for (auto* god : known) {
-            god->target_mood = g_scenario.env.gods_least_mood;
-            god->mood = g_scenario.env.gods_least_mood;
+            god->target_mood = scenario().env.gods_least_mood;
+            god->mood = scenario().env.gods_least_mood;
         }
         return;
     }
@@ -785,7 +785,7 @@ void city_gods_t::update_mood(e_god randm_god) {
             god->mood--;
         }
 
-        god->mood = std::max(god->mood, g_scenario.env.gods_least_mood);
+        god->mood = std::max(god->mood, scenario().env.gods_least_mood);
 
         if (god->mood > 50) 
             god->curse_done = false;

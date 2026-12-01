@@ -34,12 +34,12 @@ static void js_mission_var_getter(js_State *J) {
     xstring name = js_toxstring(J, -1);
     js_pop(J, 2);
 
-    if (!name || !g_scenario.vars.is_defined(name)) {
+    if (!name || !scenario().vars.is_defined(name)) {
         J->pushundefined();
         return;
     }
 
-    setting_variant value = g_scenario.vars.get(name);
+    setting_variant value = scenario().vars.get(name);
 
     switch (value.index()) {
     case setting_bool:
@@ -66,19 +66,19 @@ static void js_mission_var_setter(js_State *J) {
     xstring name = js_toxstring(J, -1);
     js_pop(J, 2);
 
-    if (!name || !g_scenario.vars.is_defined(name)) {
+    if (!name || !scenario().vars.is_defined(name)) {
         return;
     }
 
     if (J->isboolean(1)) {
         bool value = js_toboolean(J, 1);
-        g_scenario.vars.set_bool(name, value);
+        scenario().vars.set_bool(name, value);
     } else if (J->isnumber(1)) {
         float value = (float)js_tonumber(J, 1);
-        g_scenario.vars.set_float(name, value);
+        scenario().vars.set_float(name, value);
     } else if (J->isstring(1)) {
         xstring value = js_toxstring(J, 1);
-        g_scenario.vars.set_string(name, value);
+        scenario().vars.set_string(name, value);
     } else if (J->isobject(1)) {
         J->getproperty(1, property_x);
         J->getproperty(1, property_y);
@@ -86,7 +86,7 @@ static void js_mission_var_setter(js_State *J) {
         if (J->isnumber(-2) && J->isnumber(-1)) {
             int x = (int)js_tonumber(J, -2);
             int y = (int)js_tonumber(J, -1);
-            g_scenario.vars.set(name, setting_variant(vec2i{ x, y }));
+            scenario().vars.set(name, setting_variant(vec2i{x, y}));
         }
 
         js_pop(J, 2);
@@ -118,7 +118,7 @@ void js_register_mission_vars(const settings_vars_t &vars) {
         js_delproperty(J, -1, (js_StringNode)(prop._get()));
     }
 
-    g_scenario.vars.foreach_vars([&] (xstring name, const setting_variant &value) {
+    scenario().vars.foreach_vars([&](xstring name, const setting_variant& value) {
         // Variable name '%s' conflicts with mission method! Skipping.
         assert(systemvars.count(name) == 0);
         

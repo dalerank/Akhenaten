@@ -65,7 +65,7 @@ static void draw_foreground(int) {
         scenario_editor_request_get(i, &request);
         if (request.resource) {
             ui::label_number(request.year, '+', " ", {x + 20, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);
-            ui::label_year(g_scenario.start_year + request.year, {x + 80, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);
+            ui::label_year(scenario().start_year + request.year, {x + 80, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);
             int width = ui::label_number(request.amount, '@', " ", {x + 180, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);
             int offset = request.resource + resource_image_offset(request.resource, RESOURCE_IMAGE_ICON);
             ui::eimage(image_id_from_group(GROUP_EDITOR_RESOURCE_ICONS) + offset, vec2i{x + 190 + width, y + 3});

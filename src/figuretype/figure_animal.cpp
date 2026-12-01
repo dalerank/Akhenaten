@@ -22,7 +22,6 @@
 #include "grid/grid.h"
 #include "grid/point.h"
 #include "grid/terrain.h"
-#include "scenario/map.h"
 #include "scenario/scenario.h"
 
 #include "graphics/image_groups.h"

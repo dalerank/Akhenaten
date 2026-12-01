@@ -11,7 +11,6 @@
 #include "grid/irrigation_value.h"
 #include "grid/terrain.h"
 #include "grid/tiles.h"
-#include "scenario/map.h"
 
 #include <algorithm>
 #include <vector>

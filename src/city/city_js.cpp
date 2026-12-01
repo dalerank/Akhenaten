@@ -38,7 +38,7 @@ void __city_ratings_set_monument(int new_value) {
 ANK_FUNCTION_1(__city_ratings_set_monument)
 
 void __city_set_scenario_enemy_id(int enemy_id) {
-    g_scenario.enemy_id = (e_enemy_type)enemy_id;
+    scenario().enemy_id = (e_enemy_type)enemy_id;
 }
 ANK_FUNCTION_1(__city_set_scenario_enemy_id)
 

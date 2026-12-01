@@ -85,15 +85,15 @@ void GamestateLoadDetail::pre_load() {
 
 void GamestateLoadDetail::post_load() {
     city_set_player_name(game_features::gameopt_player_name.to_string());
-    mission_id_t missionid(g_scenario.campaign_scenario_id);
+    mission_id_t missionid(scenario().campaign_scenario_id);
 
     bool is_new_mission = (game.session.last_loaded == e_session_mission);
     if (is_new_mission) {
-        g_scenario.vars.clear();
+        scenario().vars.clear();
     }
 
-    g_scenario.load_metadata(missionid, is_new_mission);
-    js_register_mission_vars(g_scenario.vars);
+    scenario().load_metadata(missionid, is_new_mission);
+    js_register_mission_vars(scenario().vars);
 
     g_empire.load_mission_metadata(missionid, /*preserve_runtime=*/!is_new_mission);
     js_register_game_handlers(missionid.value());
@@ -109,10 +109,10 @@ void GamestateLoadDetail::post_load() {
     g_distant_battle.determine_distant_battle_city();
 
     int karmy = g_empire.init_distant_battle_travel_months(EMPIRE_OBJECT_KINGDOME_ARMY);
-    g_scenario.distant_battle_set_kingdome_travel_months(karmy);
+    scenario().distant_battle_set_kingdome_travel_months(karmy);
 
     int kenemy = g_empire.init_distant_battle_travel_months(EMPIRE_OBJECT_ENEMY_ARMY);
-    g_scenario.distant_battle_set_enemy_travel_months(kenemy);
+    scenario().distant_battle_set_enemy_travel_months(kenemy);
 
     //map
     map_image_fix_icorrect_tiles();
@@ -152,7 +152,7 @@ void GamestateLoadDetail::post_load() {
     case e_session_mission:
         game_features::gameopt_game_speed.set( 80 );
         city_init_campaign_mission();
-        g_empire.init_mission_resources(g_scenario.init_resources);
+        g_empire.init_mission_resources(scenario().init_resources);
         // Pass JS player_rank from load_metadata � not campaign_scenario_id.
         city_kingdome().load_scenario(city_kingdome().player_rank, game.session.last_loaded);
         events::emit(event_building_menu_update{ "stage_normal" });
@@ -164,7 +164,7 @@ void GamestateLoadDetail::post_load() {
 
     case e_session_custom_map:
         city_init_custom_map();
-        g_empire.init_mission_resources(g_scenario.init_resources);
+        g_empire.init_mission_resources(scenario().init_resources);
         city_kingdome().load_scenario(city_kingdome().player_rank, game.session.last_loaded);
         events::emit(event_building_menu_update{ "stage_normal" });
         break;
@@ -175,9 +175,7 @@ void GamestateLoadDetail::post_load() {
 
     map_tiles_gardens_update_all();
 
-    events::emit(event_level_post_load{
-        static_cast<int>(game.session.last_loaded),
-        g_scenario.campaign_scenario_id});
+    events::emit(event_level_post_load{static_cast<int>(game.session.last_loaded), scenario().campaign_scenario_id});
 }
 
 
@@ -189,7 +187,7 @@ bool GamestateLoadDetail::load_mission_map_raw(int scenario_id, const char *map_
 
     // Map files do not store carry savings / troops / campaign rank; preserve across pre_load().
     const uint16_t saved_carry = city_kingdome().campaign_carry_personal_savings;
-    const int32_t saved_rank = g_scenario.campaign_mission_rank;
+    const int32_t saved_rank = scenario().campaign_mission_rank;
     const campaign_carry_t saved_troops = g_campaign_carry;
 
     pre_load();
@@ -200,14 +198,14 @@ bool GamestateLoadDetail::load_mission_map_raw(int scenario_id, const char *map_
     }
 
     city_kingdome().campaign_carry_personal_savings = saved_carry;
-    g_scenario.campaign_mission_rank = saved_rank;
+    scenario().campaign_mission_rank = saved_rank;
     g_campaign_carry = saved_troops;
 
     // Campaign session so post_load() applies JS metadata as a new mission (not custom-map hacks).
     game.session.last_loaded = e_session_mission;
     game.session.last_loaded_mission = map_path;
-    g_scenario.campaign_scenario_id = scenario_id;
-    g_scenario.scmode = e_scenario_normal;
+    scenario().campaign_scenario_id = scenario_id;
+    scenario().scmode = e_scenario_normal;
     return true;
 }
 

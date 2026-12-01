@@ -25,7 +25,7 @@ void game_debug_show_properties_object(pcstr prefix, event_ph_t &e) {
             e.time.year = date.year;
             e.time.month = date.month;
             e.event_trigger_type = EVENT_TRIGGER_ONCE;
-            g_scenario.events.process_events();
+            scenario().events.process_events();
         });
 
         type_name.printf("%s [%d]", token::find_name(e_event_type_tokens, e.type), e.type);
@@ -34,7 +34,7 @@ void game_debug_show_properties_object(pcstr prefix, event_ph_t &e) {
         game_debug_show_property("time", e.time.year);
         game_debug_show_property("month", e.time.month);
         bstring32 time_str;
-        time_str.printf("%s %d %s", localization().month_name(e.time.month), e.time.year + g_scenario.start_year,
+        time_str.printf("%s %d %s", localization().month_name(e.time.month), e.time.year + scenario().start_year,
           localization().text_from_key("#AD"));
         game_debug_show_property("date", time_str.c_str());
         //game_debug_show_property("time.f_fixed", e.time.unk01);
@@ -78,8 +78,8 @@ void config_load_event_properties(bool header) {
     bool common_open = ImGui::TreeNodeEx("Events", ImGuiTreeNodeFlags_None, "Events");
     if (common_open) {
         ImGui::BeginTable("split", 2, ImGuiTableFlags_BordersOuter | ImGuiTableFlags_Resizable);
-        for (int i = 0; i < g_scenario.events.events_count(); ++i) {
-            event_ph_t *evt = g_scenario.events.at(i);
+        for (int i = 0; i < scenario().events.events_count(); ++i) {
+            event_ph_t* evt = scenario().events.at(i);
             assert(evt);
             game_debug_show_properties_object("Events", *evt);
         }

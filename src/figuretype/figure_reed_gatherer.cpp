@@ -41,7 +41,7 @@ void figure_reed_gatherer::figure_action() {
         base.animctx.frame = 0;
         if (base.wait_ticks++ >= 10) {
             // OG figure_reed_gatherer_action: no reeds are cut while the river of blood sweeps.
-            if (g_scenario.events.blood_river_sweep_active()) {
+            if (scenario().events.blood_river_sweep_active()) {
                 poof();
                 break;
             }

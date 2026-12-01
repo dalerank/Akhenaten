@@ -329,7 +329,7 @@ void city_buildings_t::update_religion_supply_houses() {
 }
 
 bool city_buildings_t::determine_granary_get_foods(resource_list& foods, int road_network) {
-    if (g_scenario.kingdom_supplies_grain) {
+    if (scenario().kingdom_supplies_grain) {
         return false;
     }
 

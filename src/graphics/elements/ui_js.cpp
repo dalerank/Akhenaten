@@ -409,7 +409,7 @@ void __ui_sidebar_expanded_collapse() {
 ANK_FUNCTION(__ui_sidebar_expanded_collapse)
 
 bool __ui_scenario_mission_briefing_button_enabled() {
-    const auto m = g_scenario.mode();
+    const auto m = scenario().mode();
     return m == e_scenario_normal || m == e_scenario_selected;
 }
 ANK_FUNCTION(__ui_scenario_mission_briefing_button_enabled)

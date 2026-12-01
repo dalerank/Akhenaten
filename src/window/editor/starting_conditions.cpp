@@ -11,7 +11,6 @@
 #include "graphics/window.h"
 #include "input/input.h"
 #include "scenario/editor.h"
-#include "scenario/map.h"
 #include "scenario/scenario.h"
 #include "window/editor/attributes.h"
 #include "window/editor/window_editor.h"
@@ -53,43 +52,43 @@ static void draw_foreground(int) {
 
     ui::label(44, 108, {32, 85}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({262, 76}, {200, 30}, focus_button_id == 1);
-    ui::label(32, scenario_property_player_rank(), {262, 85}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 200);
+    ui::label(32, scenario().player_rank, {262, 85}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 200);
 
     ui::label(44, 89, {32, 125}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({262, 116}, {200, 30}, focus_button_id == 2);
-    ui::label_year(g_scenario.start_year, {330, 125}, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_year(scenario().start_year, {330, 125}, FONT_NORMAL_BLACK_ON_LIGHT);
 
     ui::label(44, 39, {32, 165}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({262, 156}, {200, 30}, focus_button_id == 3);
-    ui::label_number_centered(g_scenario.finance.initial_funds, '@', " ", {262, 165}, 200, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_number_centered(scenario().finance.initial_funds, '@', " ", {262, 165}, 200, FONT_NORMAL_BLACK_ON_LIGHT);
 
     ui::label(44, 68, {32, 205}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({262, 196}, {200, 30}, focus_button_id == 4);
-    ui::label_number_centered(g_scenario.finance.rescue_loan, '@', " ", {262, 205}, 200, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_number_centered(scenario().finance.rescue_loan, '@', " ", {262, 205}, 200, FONT_NORMAL_BLACK_ON_LIGHT);
 
     ui::label(44, 43, {32, 245}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({262, 236}, {200, 30}, focus_button_id == 5);
-    ui::label(18, g_scenario.kingdom_supplies_grain ? 1 : 0, {262, 245}, FONT_NORMAL_BLACK_ON_LIGHT,
+    ui::label(18, scenario().kingdom_supplies_grain ? 1 : 0, {262, 245}, FONT_NORMAL_BLACK_ON_LIGHT,
       UiFlags_AlignCentered, 200);
 
     ui::label(44, 80, {32, 285}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({262, 276}, {200, 30}, focus_button_id == 6);
-    ui::label(18, g_scenario.env.flotsam_enabled, {262, 285}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 200);
+    ui::label(18, scenario().env.flotsam_enabled, {262, 285}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 200);
 
     ui::label(44, 91, {32, 325}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({262, 316}, {200, 30}, focus_button_id == 7);
     int width = ui::label_number(scenario_editor_milestone_year(25), '+', " ", {297, 327}, FONT_NORMAL_BLACK_ON_LIGHT);
-    ui::label_year(g_scenario.start_year + scenario_editor_milestone_year(25), {307 + width, 327}, FONT_SMALL_PLAIN);
+    ui::label_year(scenario().start_year + scenario_editor_milestone_year(25), {307 + width, 327}, FONT_SMALL_PLAIN);
 
     ui::label(44, 92, {32, 365}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({262, 356}, {200, 30}, focus_button_id == 8);
     width = ui::label_number(scenario_editor_milestone_year(50), '+', " ", {297, 367}, FONT_NORMAL_BLACK_ON_LIGHT);
-    ui::label_year(g_scenario.start_year + scenario_editor_milestone_year(50), {307 + width, 367}, FONT_SMALL_PLAIN);
+    ui::label_year(scenario().start_year + scenario_editor_milestone_year(50), {307 + width, 367}, FONT_SMALL_PLAIN);
 
     ui::label(44, 93, {32, 405}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({262, 396}, {200, 30}, focus_button_id == 9);
     width = ui::label_number(scenario_editor_milestone_year(75), '+', " ", {297, 407}, FONT_NORMAL_BLACK_ON_LIGHT);
-    ui::label_year(g_scenario.start_year + scenario_editor_milestone_year(75), {307 + width, 407}, FONT_SMALL_PLAIN);
+    ui::label_year(scenario().start_year + scenario_editor_milestone_year(75), {307 + width, 407}, FONT_SMALL_PLAIN);
 
     ui::end_widget();
 }

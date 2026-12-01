@@ -60,7 +60,7 @@ static void draw_foreground(int) {
 
     ui::button_border({30, 152}, {60, 25}, data.focus_button_id == 1);
     ui::label_number_centered(data.price_change.year, '+', " ", {30, 158}, 60, FONT_NORMAL_BLACK_ON_LIGHT);
-    ui::label_year(g_scenario.start_year + data.price_change.year, {100, 158}, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_year(scenario().start_year + data.price_change.year, {100, 158}, FONT_NORMAL_BLACK_ON_LIGHT);
 
     ui::button_border({240, 152}, {120, 25}, data.focus_button_id == 2);
     ui::label(23, data.price_change.resource, {240, 158}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 120);

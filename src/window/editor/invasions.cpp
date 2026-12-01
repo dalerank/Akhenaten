@@ -58,7 +58,7 @@ static void draw_foreground(int) {
         scenario_editor_invasion_get(i, &invasion);
         if (invasion.type) {
             ui::label_number(invasion.year, '+', " ", {x + 6, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);
-            ui::label_year(g_scenario.start_year + invasion.year, {x + 60, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);
+            ui::label_year(scenario().start_year + invasion.year, {x + 60, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);
             int width = ui::label_number(invasion.amount, '@', " ", {x + 120, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);
             ui::label(34, invasion.type, {x + 115 + width, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);
         } else {

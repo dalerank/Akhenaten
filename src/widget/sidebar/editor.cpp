@@ -15,7 +15,7 @@
 #include "scenario/editor.h"
 #include "scenario/editor_events.h"
 #include "scenario/editor_map.h"
-#include "scenario/map.h"
+#include "scenario/scenario.h"
 #include "widget/map_editor.h"
 #include "widget/widget_minimap.h"
 #include "widget/sidebar/common.h"
@@ -82,8 +82,8 @@ static void draw_status(void) {
         break;
     }
 
-    tile2i entry = scenario_map_entry();
-    tile2i exit = scenario_map_exit();
+    tile2i entry = scenario().map.entry_point;
+    tile2i exit = scenario().map.exit_point;
     int people_text;
     e_font people_font = FONT_NORMAL_YELLOW;
     if (entry.x() == -1) {
@@ -96,8 +96,8 @@ static void draw_status(void) {
     }
     ui::label(44, people_text, {text_offset, 224}, people_font);
 
-    entry = scenario_map_river_entry();
-    exit = scenario_map_river_exit();
+    entry = scenario().map.river_entry_point;
+    exit = scenario().map.river_exit_point;
     if (entry.x() != -1 || exit.x() != -1) {
         if (entry.x() == -1)
             ui::label(44, 137, {text_offset, 239}, FONT_NORMAL_YELLOW);

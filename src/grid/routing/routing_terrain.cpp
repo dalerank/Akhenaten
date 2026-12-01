@@ -18,7 +18,6 @@
 #include "grid/water.h"
 #include "routing_grids.h"
 #include "routing.h"
-#include "scenario/map.h"
 #include "city/city_buildings.h"
 #include "js/js_register.h"
 #include <array>

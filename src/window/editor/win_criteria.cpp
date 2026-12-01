@@ -65,72 +65,72 @@ static void draw_foreground(int) {
     ui::label(44, 48, {26, 42}, FONT_LARGE_BLACK_ON_LIGHT);
     ui::label(13, 3, {16, 424}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 608);
 
-    const bool is_open_play = g_scenario.is_open_play;
+    const bool is_open_play = scenario().is_open_play;
     // advanced feature: open play
     ui::label(44, 107, {66, 101}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({316, 92}, {80, 30}, focus_button_id == 15);
     ui::label(18, is_open_play, {316, 101}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 80);
     // button_border_draw(416, 92, 180, 30, focus_button_id == 16);
-    // text_draw_number_centered(scenario_open_play_id(), 416, 101, 180, FONT_NORMAL_BLACK);
+    // text_draw_number_centered(scenario().open_play_scenario_id, 416, 101, 180, FONT_NORMAL_BLACK);
 
     ui::label(44, 50, {66, 141}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({316, 132}, {80, 30}, focus_button_id == 1);
-    ui::label(18, is_open_play ? 0 : g_scenario.win_criteria.culture.target(), {316, 141}, FONT_NORMAL_BLACK_ON_LIGHT,
+    ui::label(18, is_open_play ? 0 : scenario().win_criteria.culture.target(), {316, 141}, FONT_NORMAL_BLACK_ON_LIGHT,
       UiFlags_AlignCentered, 80);
     ui::button_border({416, 132}, {180, 30}, focus_button_id == 2);
-    ui::label_number_centered(g_scenario.win_criteria.culture.target(), '@', " ", {416, 141}, 180,
+    ui::label_number_centered(scenario().win_criteria.culture.target(), '@', " ", {416, 141}, 180,
       FONT_NORMAL_BLACK_ON_LIGHT);
 
     ui::label(44, 51, {66, 181}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({316, 172}, {80, 30}, focus_button_id == 3);
-    ui::label(18, is_open_play ? 0 : g_scenario.win_criteria.prosperity.target(), {316, 181},
+    ui::label(18, is_open_play ? 0 : scenario().win_criteria.prosperity.target(), {316, 181},
       FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 80);
     ui::button_border({416, 172}, {180, 30}, focus_button_id == 4);
-    ui::label_number_centered(g_scenario.win_criteria.prosperity.target(), '@', " ", {416, 181}, 180,
+    ui::label_number_centered(scenario().win_criteria.prosperity.target(), '@', " ", {416, 181}, 180,
       FONT_NORMAL_BLACK_ON_LIGHT);
 
     ui::label(44, 52, {66, 221}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({316, 212}, {80, 30}, focus_button_id == 5);
-    ui::label(18, is_open_play ? 0 : g_scenario.win_criteria.monuments.target(), {316, 221}, FONT_NORMAL_BLACK_ON_LIGHT,
+    ui::label(18, is_open_play ? 0 : scenario().win_criteria.monuments.target(), {316, 221}, FONT_NORMAL_BLACK_ON_LIGHT,
       UiFlags_AlignCentered, 80);
     ui::button_border({416, 212}, {180, 30}, focus_button_id == 6);
-    ui::label_number_centered(g_scenario.win_criteria.monuments.target(), '@', " ", {416, 221}, 180,
+    ui::label_number_centered(scenario().win_criteria.monuments.target(), '@', " ", {416, 221}, 180,
       FONT_NORMAL_BLACK_ON_LIGHT);
 
     ui::label(44, 53, {66, 261}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({316, 252}, {80, 30}, focus_button_id == 7);
-    ui::label(18, is_open_play ? 0 : g_scenario.win_criteria.kingdom.target(), {316, 261}, FONT_NORMAL_BLACK_ON_LIGHT,
+    ui::label(18, is_open_play ? 0 : scenario().win_criteria.kingdom.target(), {316, 261}, FONT_NORMAL_BLACK_ON_LIGHT,
       UiFlags_AlignCentered, 80);
     ui::button_border({416, 252}, {180, 30}, focus_button_id == 8);
-    ui::label_number_centered(g_scenario.win_criteria.kingdom.target(), '@', " ", {416, 261}, 180,
+    ui::label_number_centered(scenario().win_criteria.kingdom.target(), '@', " ", {416, 261}, 180,
       FONT_NORMAL_BLACK_ON_LIGHT);
 
     ui::label(44, 54, {66, 301}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({316, 292}, {80, 30}, focus_button_id == 9);
-    ui::label(18, is_open_play ? 0 : g_scenario.win_criteria.time_limit.enabled, {316, 301}, FONT_NORMAL_BLACK_ON_LIGHT,
+    ui::label(18, is_open_play ? 0 : scenario().win_criteria.time_limit.enabled, {316, 301}, FONT_NORMAL_BLACK_ON_LIGHT,
       UiFlags_AlignCentered, 80);
     ui::button_border({416, 292}, {180, 30}, focus_button_id == 10);
     int width
-      = ui::label_number(g_scenario.win_criteria.time_limit.years, '+', " ", {436, 301}, FONT_NORMAL_BLACK_ON_LIGHT);
-    ui::label_year(g_scenario.start_year + g_scenario.win_criteria.time_limit.years, {446 + width, 301},
+      = ui::label_number(scenario().win_criteria.time_limit.years, '+', " ", {436, 301}, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_year(scenario().start_year + scenario().win_criteria.time_limit.years, {446 + width, 301},
       FONT_NORMAL_BLACK_ON_LIGHT);
 
     ui::label(44, 55, {66, 341}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({316, 332}, {80, 30}, focus_button_id == 11);
-    ui::label(18, is_open_play ? 0 : g_scenario.win_criteria.survival_time.enabled, {316, 341},
+    ui::label(18, is_open_play ? 0 : scenario().win_criteria.survival_time.enabled, {316, 341},
       FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 80);
     ui::button_border({416, 332}, {180, 30}, focus_button_id == 12);
     width
-      = ui::label_number(g_scenario.win_criteria.survival_time.years, '+', " ", {436, 341}, FONT_NORMAL_BLACK_ON_LIGHT);
-    ui::label_year(g_scenario.start_year + g_scenario.win_criteria.survival_time.years, {446 + width, 341},
+      = ui::label_number(scenario().win_criteria.survival_time.years, '+', " ", {436, 341}, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_year(scenario().start_year + scenario().win_criteria.survival_time.years, {446 + width, 341},
       FONT_NORMAL_BLACK_ON_LIGHT);
 
     ui::label(44, 56, {66, 381}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({316, 372}, {80, 30}, focus_button_id == 13);
-    ui::label(18, is_open_play ? 0 : g_scenario.win_criteria.population.target(), {316, 381},
+    ui::label(18, is_open_play ? 0 : scenario().win_criteria.population.target(), {316, 381},
       FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 80);
     ui::button_border({416, 372}, {180, 30}, focus_button_id == 14);
-    ui::label_number_centered(g_scenario.win_criteria.population.target(), '@', " ", {416, 381}, 180,
+    ui::label_number_centered(scenario().win_criteria.population.target(), '@', " ", {416, 381}, 180,
       FONT_NORMAL_BLACK_ON_LIGHT);
 
     ui::end_widget();

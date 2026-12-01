@@ -27,7 +27,6 @@
 #include "graphics/image_groups.h"
 #include "grid/figure.h"
 #include "grid/road_access.h"
-#include "scenario/map.h"
 #include "game/simulation.h"
 #include "game/game_events.h"
 #include "game/game_config.h"

@@ -49,7 +49,6 @@
 #include "scenario/editor_map_meta.h"
 #include "scenario/empire.h"
 #include "scenario/scenario_invasion.h"
-#include "scenario/map.h"
 #include "scenario/scenario.h"
 #include "game/game.h"
 #include "empire/empire_traders.h"
@@ -133,7 +132,7 @@ static void generate_scenario(int size, const uint32_t* seed) {
         editor_map_generate();
     }
     prepare_map_for_editing();
-    g_scenario.is_saved = 0;
+    scenario().is_saved = 0;
 }
 
 void game_file_editor_generate_scenario(int size) {
@@ -165,11 +164,11 @@ int game_file_editor_load_scenario(const char* scenario_file) {
     }
 
     // ED4b: .map is terrain-only SoT — drop embedded scenario_events, then apply sidecar.
-    g_scenario.events.clear_for_editor();
+    scenario().events.clear_for_editor();
     editor_map_meta_load(scenario_file);
 
     prepare_map_for_editing();
-    g_scenario.is_saved = true;
+    scenario().is_saved = true;
     return 1;
 }
 
@@ -183,10 +182,10 @@ int game_file_editor_write_scenario(const char* scenario_file) {
                                       image_id_from_group(GROUP_EDITOR_BUILDING_CROPS));
 
     int karmy = g_empire.init_distant_battle_travel_months(EMPIRE_OBJECT_KINGDOME_ARMY);
-    g_scenario.distant_battle_set_kingdome_travel_months(karmy);
+    scenario().distant_battle_set_kingdome_travel_months(karmy);
 
     int kenemy = g_empire.init_distant_battle_travel_months(EMPIRE_OBJECT_ENEMY_ARMY);
-    g_scenario.distant_battle_set_enemy_travel_months(kenemy);
+    scenario().distant_battle_set_enemy_travel_months(kenemy);
 
     // ED4b: strip request events from the map blob; persist them in *.meta.js instead.
     editor_requests_preserve_begin();
@@ -201,7 +200,7 @@ int game_file_editor_write_scenario(const char* scenario_file) {
 
     if (ok) {
         editor_map_meta_write(scenario_file);
-        g_scenario.is_saved = true;
+        scenario().is_saved = true;
     }
     return ok ? 1 : 0;
 }

@@ -1526,10 +1526,10 @@ void building_house::warn_after_plots_placed() {
     };
     const int produced
       = calc_percentage<int>(city_food_supply().percentage(), city_resource().food_consumed_last_month());
-    if (!g_scenario.kingdom_supplies_grain && produced < rules.min_food_produced_percent) {
+    if (!scenario().kingdom_supplies_grain && produced < rules.min_food_produced_percent) {
         warn(rules.eating_more_than_produced);
     }
-    const bool first_mission = g_scenario.mode() == e_scenario_normal && g_scenario.campaign_scenario_id == 0;
+    const bool first_mission = scenario().mode() == e_scenario_normal && scenario().campaign_scenario_id == 0;
     if (!first_mission && city_labor().unemployment_percentage > rules.max_unemployment_percent) {
         warn(rules.too_few_jobs);
     }

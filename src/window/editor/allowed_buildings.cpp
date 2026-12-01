@@ -67,7 +67,7 @@ void editor_check_zoo_resources(void) {
     if (popup_dialog::is_open()) {
         return;
     }
-    if (!g_scenario.allowed_buildings[BUILDING_ZOO]) {
+    if (!scenario().allowed_buildings[BUILDING_ZOO]) {
         return;
     }
     // Straw ignores other cities' grain; only our city producing grain counts.
@@ -75,8 +75,8 @@ void editor_check_zoo_resources(void) {
     if (empire_city_sells(RESOURCE_GAMEMEAT) && straw) {
         return;
     }
-    g_scenario.allowed_buildings[BUILDING_ZOO] = false;
-    g_scenario.is_saved = 0;
+    scenario().allowed_buildings[BUILDING_ZOO] = false;
+    scenario().is_saved = 0;
     popup_dialog::show_ok("#building_removed_zoo");
 }
 

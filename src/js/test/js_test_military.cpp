@@ -193,7 +193,7 @@ int __test_count_enemy_figures() {
 ANK_FUNCTION(__test_count_enemy_figures);
 
 void __test_set_scenario_enemy_id(int enemy_id) {
-    g_scenario.enemy_id = (e_enemy_type)enemy_id;
+    scenario().enemy_id = (e_enemy_type)enemy_id;
 }
 ANK_FUNCTION_1(__test_set_scenario_enemy_id);
 
@@ -452,7 +452,7 @@ ANK_FUNCTION(__test_barracks_request_tower_sentry);
 static int __test_soldier_combat_target(int x, int y, int max_distance) {
     tile2i tile(x, y);
     if (!tile.valid()) {
-        tile.set(g_scenario.map.width / 2, g_scenario.map.height / 2);
+        tile.set(scenario().map.width / 2, scenario().map.height / 2);
     }
     return figure_combat_get_target_for_soldier(tile, max_distance > 0 ? max_distance : 8);
 }
@@ -637,7 +637,7 @@ static void __test_formation_set_in_distant_battle(int formation_id, int value) 
 ANK_FUNCTION_2(__test_formation_set_in_distant_battle);
 
 bool __test_enemy_figure_registered(int type) {
-    tile2i tile(g_scenario.map.width / 2, g_scenario.map.height / 2);
+    tile2i tile(scenario().map.width / 2, scenario().map.height / 2);
     figure* f = figure_create((e_figure_type)type, tile, 0);
     if (!f) {
         return false;
@@ -653,8 +653,8 @@ ANK_FUNCTION_1(__test_enemy_figure_registered);
 namespace {
 
     tile2i test_find_or_make_water_strip(int* out_cx, int* out_cy) {
-        const int cx = g_scenario.map.width / 2;
-        const int cy = g_scenario.map.height / 2;
+        const int cx = scenario().map.width / 2;
+        const int cy = scenario().map.height / 2;
         const int x0 = cx - 2;
         for (int dy = 0; dy < 2; dy++) {
             for (int dx = 0; dx < 6; dx++) {
@@ -1085,10 +1085,10 @@ int __test_start_sea_invasion(int enemy_type, int size, int warships) {
     int cx = 0;
     int cy = 0;
     tile2i water = test_find_or_make_water_strip(&cx, &cy);
-    g_scenario.invasion_points_sea.clear();
-    g_scenario.invasion_points_sea.push_back(water);
-    g_scenario.disembark_points.clear();
-    g_scenario.disembark_points.push_back(tile2i(cx, cy - 1));
+    scenario().invasion_points_sea.clear();
+    scenario().invasion_points_sea.push_back(water);
+    scenario().disembark_points.clear();
+    scenario().disembark_points.push_back(tile2i(cx, cy - 1));
 
     invasion_opts_t opts;
     opts.mode = ATTACK_TYPE_ENEMIES;
@@ -1170,28 +1170,28 @@ int __test_rng_short() {
 ANK_FUNCTION(__test_rng_short);
 
 void __test_invasion_points_clear() {
-    g_scenario.invasion_points_land.assign(MAX_INVASION_POINTS_LAND, tile2i::invalid);
-    g_scenario.invasion_points_sea.assign(MAX_INVASION_POINTS_SEA, tile2i::invalid);
-    g_scenario.disembark_points.clear();
+    scenario().invasion_points_land.assign(MAX_INVASION_POINTS_LAND, tile2i::invalid);
+    scenario().invasion_points_sea.assign(MAX_INVASION_POINTS_SEA, tile2i::invalid);
+    scenario().disembark_points.clear();
 }
 ANK_FUNCTION(__test_invasion_points_clear);
 
 void __test_invasion_land_point_set(int index, int x, int y) {
     if (index >= 0 && index < MAX_INVASION_POINTS_LAND) {
-        g_scenario.invasion_points_land[index] = tile2i(x, y);
+        scenario().invasion_points_land[index] = tile2i(x, y);
     }
 }
 ANK_FUNCTION_3(__test_invasion_land_point_set);
 
 void __test_invasion_sea_point_set(int index, int x, int y) {
     if (index >= 0 && index < MAX_INVASION_POINTS_SEA) {
-        g_scenario.invasion_points_sea[index] = tile2i(x, y);
+        scenario().invasion_points_sea[index] = tile2i(x, y);
     }
 }
 ANK_FUNCTION_3(__test_invasion_sea_point_set);
 
 void __test_disembark_point_add(int x, int y) {
-    g_scenario.disembark_points.push_back(tile2i(x, y));
+    scenario().disembark_points.push_back(tile2i(x, y));
 }
 ANK_FUNCTION_2(__test_disembark_point_add);
 
@@ -1215,9 +1215,9 @@ int __test_invasion_land_point_place_open(int index) {
     if (index < 0 || index >= MAX_INVASION_POINTS_LAND) {
         return -1;
     }
-    tile2i t(3 + 4 * index, g_scenario.map.height / 2 + 8);
+    tile2i t(3 + 4 * index, scenario().map.height / 2 + 8);
     map_terrain_remove(t, TERRAIN_ELEVATION | TERRAIN_ROCK | TERRAIN_TREE | TERRAIN_WATER);
-    g_scenario.invasion_points_land[index] = t;
+    scenario().invasion_points_land[index] = t;
     return t.grid_offset();
 }
 ANK_FUNCTION_1(__test_invasion_land_point_place_open);
@@ -1296,14 +1296,14 @@ ANK_FUNCTION(__test_enemy_formations_update);
 #include "scenario/event_phrases.h"
 
 static void __test_simtime_set(int years_since_start, int month) {
-    g_simulation.simtime.year = g_scenario.start_year + years_since_start;
+    g_simulation.simtime.year = scenario().start_year + years_since_start;
     g_simulation.simtime.month = month;
 }
 ANK_FUNCTION_2(__test_simtime_set);
 
 // Calendar EVENT_TYPE_INVASION as a mission's events[] entry would load it; returns its event id.
 static int __test_invasion_event_add(int year, int month, int invader, int amount, int months_initial, int route) {
-    event_ph_t *e = g_scenario.events.create(nullptr);
+    event_ph_t* e = scenario().events.create(nullptr);
     if (!e) {
         return -1;
     }
@@ -1329,60 +1329,60 @@ static int __test_invasion_event_add(int year, int month, int invader, int amoun
 ANK_FUNCTION_6(__test_invasion_event_add);
 
 static void __test_event_set_trigger(int id, int trigger) {
-    if (event_ph_t *e = g_scenario.events.at(id)) {
+    if (event_ph_t* e = scenario().events.at(id)) {
         e->event_trigger_type = (e_event_trigger_type)trigger;
     }
 }
 ANK_FUNCTION_2(__test_event_set_trigger);
 
 static void __test_event_set_parent(int id, int parent_id) {
-    if (event_ph_t *e = g_scenario.events.at(id)) {
+    if (event_ph_t* e = scenario().events.at(id)) {
         e->parent_id = parent_id;
     }
 }
 ANK_FUNCTION_2(__test_event_set_parent);
 
 static int __test_invasion_event_warnings(int id) {
-    const event_ph_t *e = g_scenario.events.at(id);
+    const event_ph_t* e = scenario().events.at(id);
     return e ? e->invasion_warnings_shown : -1;
 }
 ANK_FUNCTION_1(__test_invasion_event_warnings);
 
 static int __test_invasion_event_fired(int id) {
-    const event_ph_t *e = g_scenario.events.at(id);
+    const event_ph_t* e = scenario().events.at(id);
     return (e && e->event_state == e_event_state_already_fired) ? 1 : 0;
 }
 ANK_FUNCTION_1(__test_invasion_event_fired);
 
 static void __test_process_invasions() {
-    g_scenario.events.process_invasions();
+    scenario().events.process_invasions();
 }
 ANK_FUNCTION(__test_process_invasions);
 
 static void __test_kingdom_favour_update() {
-    g_scenario.events.update_kingdom_favour();
+    scenario().events.update_kingdom_favour();
 }
 ANK_FUNCTION(__test_kingdom_favour_update);
 
 static int __test_events_count() {
-    return g_scenario.events.events_count();
+    return scenario().events.events_count();
 }
 ANK_FUNCTION(__test_events_count);
 
 static int __test_event_trigger(int id) {
-    const event_ph_t* e = g_scenario.events.at(id);
+    const event_ph_t* e = scenario().events.at(id);
     return e ? (int)e->event_trigger_type : -1;
 }
 ANK_FUNCTION_1(__test_event_trigger);
 
 static int __test_event_parent(int id) {
-    const event_ph_t* e = g_scenario.events.at(id);
+    const event_ph_t* e = scenario().events.at(id);
     return e ? e->parent_id : -2;
 }
 ANK_FUNCTION_1(__test_event_parent);
 
 static int __test_invasion_event_amount(int id) {
-    const event_ph_t* e = g_scenario.events.at(id);
+    const event_ph_t* e = scenario().events.at(id);
     return e ? e->amount.value : -1;
 }
 ANK_FUNCTION_1(__test_invasion_event_amount);
@@ -1394,13 +1394,13 @@ static int __test_invasion_low_kingdom_phrase(int invader) {
 ANK_FUNCTION_1(__test_invasion_low_kingdom_phrase);
 
 static void __test_invasion_landing_message(int event_id) {
-    scenario_invasion_landing_message(event_id, tile2i(g_scenario.map.width / 2, g_scenario.map.height / 2), 1);
+    scenario_invasion_landing_message(event_id, tile2i(scenario().map.width / 2, scenario().map.height / 2), 1);
 }
 ANK_FUNCTION_1(__test_invasion_landing_message);
 
 // A land company of `soldier_count` infantry at the map centre, in empire service; returns its formation id.
 static int __test_land_company_create(int soldier_count) {
-    const tile2i tile(g_scenario.map.width / 2, g_scenario.map.height / 2);
+    const tile2i tile(scenario().map.width / 2, scenario().map.height / 2);
     formation* m = g_formations.get_free(1);
     if (!m || !m->id) {
         return 0;

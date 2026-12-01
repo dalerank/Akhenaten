@@ -14,7 +14,6 @@
 #include "grid/terrain.h"
 #include "grid/canals.h"
 #include "io/io_buffer.h"
-#include "scenario/map.h"
 
 
 irrigation_value_t g_irrigation_value;

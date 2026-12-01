@@ -98,7 +98,7 @@ void figure_locust::figure_action() {
             }
         }
         if (countdown <= p.countdown_fly_off) {
-            const int width = g_scenario.map.width;
+            const int width = scenario().map.width;
             const int r = random_15bit() % std::max(1, width / 4);
             base.destination_tile = tile2i(width * 3 / 8 - r + 2, width * 7 / 8 - r - 2);
             base.roam_length = 0;
@@ -146,7 +146,7 @@ void figure_locust::update_month(int month) {
     }
 
     city_plagues().locusts_countdown = p.countdown_after_plague;
-    const int width = g_scenario.map.width;
+    const int width = scenario().map.width;
     const int side = std::max<int>(1, p.square_side);
     int locusts = 0;
     for (auto& farm : city_buildings()) {

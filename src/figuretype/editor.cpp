@@ -6,7 +6,7 @@
 #include "grid/grid.h"
 #include "js/js_register.h"
 #include "scenario/editor_map.h"
-#include "scenario/map.h"
+#include "scenario/scenario.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_map_flag);
 
@@ -74,16 +74,16 @@ void figure::editor_flag_action() {
         point = scenario_editor_earthquake_point();
         icon = point_icons;
     } else if (id == MAP_FLAG_ENTRY) {
-        point = scenario_map_entry();
+        point = scenario().map.entry_point;
         icon = point_icons + 2;
     } else if (id == MAP_FLAG_EXIT) {
-        point = scenario_map_exit();
+        point = scenario().map.exit_point;
         icon = point_icons + 3;
     } else if (id == MAP_FLAG_RIVER_ENTRY) {
-        point = scenario_map_river_entry();
+        point = scenario().map.river_entry_point;
         icon = point_icons + 4;
     } else if (id == MAP_FLAG_RIVER_EXIT) {
-        point = scenario_map_river_exit();
+        point = scenario().map.river_exit_point;
         icon = point_icons + 5;
     } else if (id >= MAP_FLAG_FISHING_MIN && id < MAP_FLAG_FISHING_MAX) {
         point = scenario_editor_fishing_point(id - MAP_FLAG_FISHING_MIN);

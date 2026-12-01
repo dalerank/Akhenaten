@@ -15,7 +15,6 @@
 #include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "grid/water.h"
-#include "scenario/map.h"
 #include "scenario/scenario.h"
 #include "scenario/scenario_event_manager.h"
 
@@ -32,7 +31,7 @@ bool figure_is_alive_soldier(int figure_id) {
 } // namespace
 
 bool troop_request_is_sea(int event_id) {
-    const event_ph_t *ev = g_scenario.events.at(event_id);
+    const event_ph_t* ev = scenario().events.at(event_id);
     if (ev && ev->city_id > 0) {
         empire_city *city = g_empire.city(ev->city_id);
         if (city) {

@@ -95,7 +95,7 @@ bool figure_fishing_point::drift_retarget(tile2i dst) {
 }
 
 void figure_fishing_point::drift(bool animation_wrapped) {
-    if (g_scenario.events.blood_river_sweep_active()) {
+    if (scenario().events.blood_river_sweep_active()) {
         return;
     }
 

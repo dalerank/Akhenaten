@@ -21,7 +21,6 @@
 #include "input/mouse.h"
 #include "js/js_register.h"
 #include "scenario/invasion_auto_resolve.h"
-#include "scenario/map.h"
 #include "scenario/scenario.h"
 #include "scenario/scenario_invasion.h"
 #include "widget/widget_city.h"
@@ -110,7 +109,7 @@ namespace {
 
     // OG enemy_landing_water_tile: the free water tile at the first landing point.
     bool landing_water_tile(tile2i& tile) {
-        for (const tile2i& landing : g_scenario.disembark_points) {
+        for (const tile2i& landing : scenario().disembark_points) {
             if (landing.valid()) {
                 tile = landing;
                 map_water_find_free_tile(tile);
@@ -317,7 +316,7 @@ void figure_enemy_warship::action_wait() {
     base.wait_ticks = 0;
     base.set_flag(e_figure_flag_invisible, false);
     base.source_tile = base.tile;
-    base.destination_tile = scenario_map_river_entry();
+    base.destination_tile = scenario().map.river_entry_point;
     advance_action(ACTION_17_ENEMY_WARSHIP_PATROLLING);
     route_remove();
 }
@@ -501,8 +500,8 @@ void figure_enemy_warship::action_patrol() {
     }
     tile2i landing;
     const bool found = landing_water_tile(landing);
-    const tile2i entry = scenario_map_river_entry();
-    const tile2i exit = scenario_map_river_exit();
+    const tile2i entry = scenario().map.river_entry_point;
+    const tile2i exit = scenario().map.river_exit_point;
     if (base.tile == entry) {
         base.destination_tile = found ? landing : exit;
     } else if (!found || base.tile != landing) {
@@ -554,7 +553,7 @@ void figure_enemy_warship::figure_action() {
     }
     if ((d.leave_month + rules.stay_months) % ENEMY_WARSHIP_MONTHS_PER_YEAR == g_simulation.simtime.month) {
         advance_action(ACTION_18_ENEMY_WARSHIP_LEAVING);
-        base.destination_tile = scenario_map_river_exit();
+        base.destination_tile = scenario().map.river_exit_point;
     }
     if (++d.reroute_ticks > rules.reroute_ticks) {
         d.reroute_ticks = 0;

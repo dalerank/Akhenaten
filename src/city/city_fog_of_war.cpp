@@ -96,7 +96,7 @@ void city_fog_of_war_t::set_editor(bool editor) {
 
 bool city_fog_of_war_t::sync_active() {
     const bool was = active;
-    active = !in_editor && !!game_features::gameplay_enhanced_fog_of_war && g_scenario.fog_of_war.enabled;
+    active = !in_editor && !!game_features::gameplay_enhanced_fog_of_war && scenario().fog_of_war.enabled;
     return !was && active;
 }
 
@@ -225,10 +225,10 @@ void city_fog_of_war_t::reveal_rect(tile2i from, tile2i to) {
 }
 
 void city_fog_of_war_t::initial_reveal() {
-    const auto& mission = g_scenario.fog_of_war;
+    const auto& mission = scenario().fog_of_war;
     const int radius = mission.initial_reveal_radius > 0 ? mission.initial_reveal_radius : config.initial_reveal_radius;
-    reveal_area(g_scenario.entry_point, radius);
-    reveal_area(g_scenario.river_entry_point, radius);
+    reveal_area(scenario().map.entry_point, radius);
+    reveal_area(scenario().map.river_entry_point, radius);
     for (const auto& area : mission.reveal) {
         if (area.radius > 0) {
             reveal_area(area.tile, area.radius);

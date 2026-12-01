@@ -142,7 +142,7 @@ void scan_bazaar_storages(building_bazaar &bazaar, resource_data *resources, boo
         }
 
         if (b.type == BUILDING_FOOD_MILL) {
-            if (!mill_enabled || b.num_workers <= 0 || g_scenario.kingdom_supplies_grain) {
+            if (!mill_enabled || b.num_workers <= 0 || scenario().kingdom_supplies_grain) {
                 return;
             }
 
@@ -157,7 +157,7 @@ void scan_bazaar_storages(building_bazaar &bazaar, resource_data *resources, boo
               minimal_amount);
 
         } else if (b.dcast_granary() || b.type == BUILDING_GRANARY || b.type == BUILDING_GRANARY_UP) {
-            if (g_scenario.kingdom_supplies_grain) {
+            if (scenario().kingdom_supplies_grain) {
                 return;
             }
 
@@ -301,7 +301,7 @@ bool building_bazaar::waiting_for_mill_variety() const {
     if (!game_features::gameplay_enhanced_food_mill.to_bool()) {
         return false;
     }
-    if (g_scenario.kingdom_supplies_grain) {
+    if (scenario().kingdom_supplies_grain) {
         return false;
     }
 

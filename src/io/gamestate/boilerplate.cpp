@@ -99,7 +99,6 @@
 #include "dev/debug.h"
 #include "window/popup_dialog.h"
 
-#include "scenario/map.h"
 
 #include <cassert>
 #include <cstdlib>
@@ -378,7 +377,7 @@ bool GamestateIO::load_map(pcstr filename, bool relative, bool start_immediately
 
     game.session.last_loaded = e_session_custom_map;
     game.session.last_loaded_mission = filename;
-    g_scenario.campaign_scenario_id = get_custom_mission_id(filename);
+    scenario().campaign_scenario_id = get_custom_mission_id(filename);
     // temp hack, custom map missions have no cities
     auto cities = g_empire.get_cities();
     cities[0].type = EMPIRE_CITY_OURS;
@@ -392,7 +391,7 @@ bool GamestateIO::load_map(pcstr filename, bool relative, bool start_immediately
         editor_price_changes_clear();
         editor_demand_changes_clear();
         if (vfs::file_exists(editor_map_meta_path(fullpath.c_str()))) {
-            g_scenario.events.clear_for_editor();
+            scenario().events.clear_for_editor();
             editor_map_meta_load(fullpath.c_str());
         }
     }
@@ -438,10 +437,10 @@ void GamestateIO::start_loaded_file() {
         city_fishing_points().create();
         city_animals().create_herds();
 
-        city_map().entry_point = scenario_map_entry();
-        city_map().exit_point = scenario_map_exit();
+        city_map().entry_point = scenario().map.entry_point;
+        city_map().exit_point = scenario().map.exit_point;
 
-        g_simulation.simtime.init(g_scenario.start_year);
+        g_simulation.simtime.init(scenario().start_year);
 
         // traders / empire
         g_empire_map.init_scenario();
@@ -489,13 +488,13 @@ void GamestateIO::start_loaded_file() {
     map_building_update_all_tiles();
 
     autoconfig_window::before_mission_start();
-    events::emit(event_mission_start{ g_scenario.campaign_scenario_id });
+    events::emit(event_mission_start{scenario().campaign_scenario_id});
 
     if (game.session.last_loaded == e_session_mission) {
-        g_campaign_carry.activate_for_mission(g_scenario.carry_troops_mask);
+        g_campaign_carry.activate_for_mission(scenario().carry_troops_mask);
         g_campaign_carry.post_notice_if_needed();
         // Monument store survives missions without carry_monuments (e.g. Maritis 50).
-        if (g_scenario.carry_monuments) {
+        if (scenario().carry_monuments) {
             g_campaign_carry.apply_monuments();
         }
     }
@@ -506,7 +505,7 @@ void GamestateIO::start_loaded_file() {
 
     const bool show_briefing = (game.session.last_loaded == e_session_mission);
     if (show_briefing) {
-        events::emit(event_mission_briefing_show_after_load{ g_scenario.campaign_scenario_id });
+        events::emit(event_mission_briefing_show_after_load{scenario().campaign_scenario_id});
     } else {
         game.paused = false;
         window_city_show();

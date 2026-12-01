@@ -1,7 +1,6 @@
 #include "ring.h"
 
 #include "grid/grid.h"
-#include "scenario/map.h"
 
 struct grid_ring_t {
     ring_tile tiles[1080];

@@ -9,7 +9,6 @@
 #include "game/game_config.h"
 #include "graphics/animkeys.h"
 #include "js/js_register.h"
-#include "scenario/map.h"
 #include "scenario/scenario.h"
 
 #include <iterator>
@@ -26,7 +25,8 @@ static constexpr int FLOTSAM_SUNK_FRAME = -1;
 static const uint8_t FLOTSAM_KINDS[] = {3, 1, 3, 2, 1, 3, 2, 3, 2, 1, 3, 3, 2, 3, 3, 3, 1, 2, 0, 1};
 
 static bool flotsam_river_ready() {
-    return scenario_map_has_river_entry() && scenario_map_has_river_exit() && g_scenario.env.flotsam_enabled;
+    return scenario().map.river_entry_point.valid() && scenario().map.river_exit_point.valid()
+           && scenario().env.flotsam_enabled;
 }
 
 static int flotsam_alive_count() {
@@ -45,7 +45,7 @@ int figure_flotsam::spawn(int kind) {
         return 0;
     }
 
-    figure* f = figure_create(FIGURE_FLOTSAM, scenario_map_river_entry(), DIR_0_TOP_RIGHT);
+    figure* f = figure_create(FIGURE_FLOTSAM, scenario().map.river_entry_point, DIR_0_TOP_RIGHT);
     if (!f || f->id <= 0) {
         return 0;
     }
@@ -55,7 +55,7 @@ int figure_flotsam::spawn(int kind) {
     }
     f->set_resource((e_resource)kind);
     f->wait_ticks = 0;
-    f->destination_tile = scenario_map_river_exit();
+    f->destination_tile = scenario().map.river_exit_point;
     f->action_state = ACTION_9_FLOTSAM_FLOATING;
     f->set_flag(e_figure_flag_invisible, false);
     return f->id;
@@ -80,7 +80,7 @@ void figure_flotsam::on_create() {
 
 void figure_flotsam::figure_action() {
     base.allow_move_type = EMOVE_DEEPWATER;
-    if (!scenario_map_has_river_exit()) {
+    if (!scenario().map.river_exit_point.valid()) {
         poof();
         return;
     }
@@ -96,7 +96,7 @@ void figure_flotsam::figure_action() {
         if (base.wait_ticks < 1) {
             base.action_state = ACTION_9_FLOTSAM_FLOATING;
             base.wait_ticks = 0;
-            base.destination_tile = scenario_map_river_exit();
+            base.destination_tile = scenario().map.river_exit_point;
         }
         break;
 

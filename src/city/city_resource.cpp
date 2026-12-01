@@ -422,7 +422,7 @@ void city_resources_t::calculate_available_food() {
         food_supply_months = granary_total_stored > 0 ? 1 : 0;
     }
 
-    if (g_scenario.kingdom_supplies_grain) {
+    if (scenario().kingdom_supplies_grain) {
         food_supply_months = 12;
         for (int i = 0; i < RESOURCES_FOODS_MAX; i++) {
             food_types_available[i] = 0;
@@ -436,7 +436,7 @@ void city_resources_t::calculate_available_food() {
 void city_resources_t::calculate_food_stocks_and_supply_wheat() {
     OZZY_PROFILER_FUNCTION();
     calculate_available_food();
-    if (!g_scenario.kingdom_supplies_grain) {
+    if (!scenario().kingdom_supplies_grain) {
         return;
     }
 
@@ -501,7 +501,7 @@ void city_resources_t::consume_food_monthly() {
         }
 
         d.num_foods = 0;
-        if (g_scenario.kingdom_supplies_grain) {
+        if (scenario().kingdom_supplies_grain) {
             d.foods[0] = (uint16_t)amount;
             d.num_foods = 1;
             return;

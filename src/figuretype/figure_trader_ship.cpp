@@ -18,7 +18,7 @@
 #include "widget/debug_console.h"
 #include "core/object_property.h"
 #include "figuretype/figure_docker.h"
-#include "scenario/map.h"
+#include "scenario/scenario.h"
 #include "js/js_register.h"
 
 
@@ -39,7 +39,7 @@ int figure_trade_ship::max_capacity() const {
 constexpr uint8_t TRADE_SHIP_IDLE_TICKS_MAX = 10;
 
 void ANK_PERMANENT_CALLBACK(event_trade_ship_arrival, ev) {
-    tile2i river_entry = scenario_map_river_entry();
+    tile2i river_entry = scenario().map.river_entry_point;
 
     auto* emp_city = g_empire.city(ev.cid);
 
@@ -168,7 +168,7 @@ void figure_trade_ship::try_next_dock(bool clear_dock) {
     }
 
     runtime_data().trader.back_to_city();
-    advance_action(ACTION_115_TRADE_SHIP_LEAVING, scenario_map_river_exit());
+    advance_action(ACTION_115_TRADE_SHIP_LEAVING, scenario().map.river_exit_point);
     base.wait_ticks = 0;
 }
 
@@ -317,9 +317,9 @@ void figure_trade_ship::figure_action() {
                 base.action_state = ACTION_113_TRADE_SHIP_GOING_TO_DOCK_QUEUE;
                 base.destination_tile = queued_dock.tile;
                 break;
-            } 
-            
-            advance_action(ACTION_115_TRADE_SHIP_LEAVING, scenario_map_river_exit());
+            }
+
+            advance_action(ACTION_115_TRADE_SHIP_LEAVING, scenario().map.river_exit_point);
         }
         base.animctx.frame = 0;
         break;
@@ -365,7 +365,7 @@ void figure_trade_ship::figure_action() {
                         base.wait_ticks = 0;
                     } else {
                         runtime_data().trader.back_to_city();
-                        advance_action(ACTION_115_TRADE_SHIP_LEAVING, scenario_map_river_exit());
+                        advance_action(ACTION_115_TRADE_SHIP_LEAVING, scenario().map.river_exit_point);
                         base.wait_ticks = 0;
                     }
                 }
@@ -396,7 +396,7 @@ void figure_trade_ship::figure_action() {
             // Smart: orders no longer match — leave instead of idling.
             d.failed_dock_attempts = 0;
             runtime_data().trader.back_to_city();
-            advance_action(ACTION_115_TRADE_SHIP_LEAVING, scenario_map_river_exit());
+            advance_action(ACTION_115_TRADE_SHIP_LEAVING, scenario().map.river_exit_point);
             if (dock->runtime_data().trade_ship == id()) {
                 dock->runtime_data().trade_ship = 0;
             }
@@ -459,7 +459,7 @@ void figure_trade_ship::figure_action() {
                         route_remove();
                     } else {
                         runtime_data().trader.back_to_city();
-                        advance_action(ACTION_115_TRADE_SHIP_LEAVING, scenario_map_river_exit());
+                        advance_action(ACTION_115_TRADE_SHIP_LEAVING, scenario().map.river_exit_point);
                     }
                 }
             }

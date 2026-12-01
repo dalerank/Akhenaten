@@ -79,7 +79,6 @@
 #include <core/string.h>
 #include <string.h>
 #include <time.h>
-#include "scenario/map.h"
 
 events::typed_queue g_city_events;
 
@@ -200,12 +199,12 @@ void city_before_start_simulation() {
 }
 
 void city_init_custom_map() {
-    city_finance().treasury = g_scenario.startup_funds();
+    city_finance().treasury = scenario().startup_funds();
     city_finance().last_year.balance = city_finance().treasury;
 }
 
 void city_init_campaign_mission() {
-    city_finance().treasury = g_scenario.startup_funds();
+    city_finance().treasury = scenario().startup_funds();
     city_finance().last_year.income.gold_delivered = 0;
     city_finance().this_year.income.gold_delivered = 0;
 }

@@ -112,7 +112,7 @@ void js_reset_vm_state();
 declare_console_command_p(reload_scripts){
     out.println("Reloading JavaScript VM from scratch...");
 
-    mission_id_t missionid(g_scenario.campaign_scenario_id);
+    mission_id_t missionid(scenario().campaign_scenario_id);
 
     js_vm_setup();
 
@@ -1162,7 +1162,7 @@ void js_vm_frame_end() {
         g_ui_relayout.pending = false;
         js_vm_reload_ui_layouts();
     }
-    mission_id_t missionid(g_scenario.campaign_scenario_id);
+    mission_id_t missionid(scenario().campaign_scenario_id);
     if (js_vm_sync(missionid.value())) {
         game.reload_objects();
     }

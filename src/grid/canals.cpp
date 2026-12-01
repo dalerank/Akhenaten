@@ -10,7 +10,6 @@
 #include "grid/image.h"
 #include "grid/tiles.h"
 #include "grid/property.h"
-#include "scenario/map.h"
 #include "io/io_buffer.h"
 #include "grid/terrain.h"
 #include "grid/basin.h"

@@ -15,7 +15,7 @@
 #include "city/city_trade.h"
 #include "city/city_resource_handle.h"
 #include "city/city_population.h"
-#include "scenario/map.h"
+#include "scenario/scenario.h"
 #include "trade_route.h"
 #include "empire_object.h"
 #include "io/io_buffer.h"
@@ -342,7 +342,7 @@ void empire_t::generate_traders() {
                 continue;
             }
 
-            if (!scenario_map_has_river_entry()) {
+            if (!scenario().map.river_entry_point.valid()) {
                 continue;
             }
 
@@ -573,7 +573,7 @@ bool empire_t::generate_trader_from(empire_city& city) {
     if (city.is_sea_trade) {
         // generate ship
         const bool has_doks = city_building_stats().has_working_dock();
-        const bool has_river_entry = scenario_map_has_river_entry();
+        const bool has_river_entry = scenario().map.river_entry_point.valid();
         const bool can_sea_trade = !city_trade().has_sea_problems();
         if (has_doks && has_river_entry && can_sea_trade) {
             g_empire_traders.create_trader(city.route_id, -1);

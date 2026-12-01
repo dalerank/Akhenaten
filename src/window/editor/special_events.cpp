@@ -68,7 +68,7 @@ static void draw_foreground(int) {
 
     ui::button_border({326, 106}, {150, 24}, focus_button_id == 2);
     int width = ui::label_number(scenario_editor_earthquake_year(), '+', " ", {346, 112}, FONT_NORMAL_BLACK_ON_LIGHT);
-    ui::label_year(g_scenario.start_year + scenario_editor_earthquake_year(), {356 + width, 112},
+    ui::label_year(scenario().start_year + scenario_editor_earthquake_year(), {356 + width, 112},
       FONT_NORMAL_BLACK_ON_LIGHT);
 
     // gladiator revolt
@@ -79,7 +79,7 @@ static void draw_foreground(int) {
 
     ui::button_border({326, 136}, {150, 24}, focus_button_id == 4);
     width = ui::label_number(scenario_editor_gladiator_revolt_year(), '+', " ", {346, 142}, FONT_NORMAL_BLACK_ON_LIGHT);
-    ui::label_year(g_scenario.start_year + scenario_editor_gladiator_revolt_year(), {356 + width, 142},
+    ui::label_year(scenario().start_year + scenario_editor_gladiator_revolt_year(), {356 + width, 142},
       FONT_NORMAL_BLACK_ON_LIGHT);
 
     // random events

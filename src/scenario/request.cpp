@@ -156,9 +156,9 @@ static void request_dispatched(event_ph_t& event) {
     event.event_state = e_event_state_received;
     event.is_active = false;
     if (on_time) {
-        g_scenario.events.process_event(event.on_completed_action, true, EVENT_ACTION_COMPLETED, event.event_id);
+        scenario().events.process_event(event.on_completed_action, true, EVENT_ACTION_COMPLETED, event.event_id);
     } else {
-        g_scenario.events.process_event(event.on_too_late_action, true, EVENT_ACTION_TOOLATE, event.event_id);
+        scenario().events.process_event(event.on_too_late_action, true, EVENT_ACTION_TOOLATE, event.event_id);
     }
     scenario_requests().emit_cleared(event, true);
     logs::info("[request] arrived event=%d on_time=%d", event.event_id, on_time ? 1 : 0);
@@ -182,7 +182,7 @@ static void request_active(event_ph_t& event, int caller_event_id) {
     } else if (event.event_state == e_event_state_overdue && months <= 0) {
         event.event_state = e_event_state_failed;
         event.is_active = false;
-        g_scenario.events.process_event(event.on_refusal_action, true, EVENT_ACTION_REFUSED, event.event_id);
+        scenario().events.process_event(event.on_refusal_action, true, EVENT_ACTION_REFUSED, event.event_id);
         scenario_requests().emit_cleared(event, false);
         logs::info("[request] ignored event=%d", event.event_id);
         return;
@@ -265,7 +265,7 @@ static void troops_request_finish(event_ph_t& e) {
 static void troops_request_months_up(event_ph_t& e) {
     if (e.event_state == e_event_state_in_progress || e.event_state == e_event_state_initial) {
         troops_request_finish(e);
-        g_scenario.events.process_event(e.on_refusal_action, true, EVENT_ACTION_REFUSED, e.event_id);
+        scenario().events.process_event(e.on_refusal_action, true, EVENT_ACTION_REFUSED, e.event_id);
         scenario_requests().emit_cleared(e, false);
         return;
     }
@@ -278,16 +278,16 @@ static void troops_request_months_up(event_ph_t& e) {
         e.is_overdue = true;
         e.event_state = e_event_state_troops_return_too_late;
         left = scenario_requests().travel_months(e) - e.quest_months_left;
-        g_scenario.events.process_event(e.on_too_late_action, true, EVENT_ACTION_TOOLATE, e.event_id);
+        scenario().events.process_event(e.on_too_late_action, true, EVENT_ACTION_TOOLATE, e.event_id);
         scenario_requests().emit_cleared(e, true);
     } else if (troops_request_won(e)) {
         e.event_state = e_event_state_troops_return;
         left = scenario_requests().travel_months(e);
-        g_scenario.events.process_event(e.on_completed_action, true, EVENT_ACTION_COMPLETED, e.event_id);
+        scenario().events.process_event(e.on_completed_action, true, EVENT_ACTION_COMPLETED, e.event_id);
         scenario_requests().emit_cleared(e, true);
     } else {
         troops_request_finish(e);
-        g_scenario.events.process_event(e.on_defeat_action, true, EVENT_ACTION_DEFEAT, e.event_id);
+        scenario().events.process_event(e.on_defeat_action, true, EVENT_ACTION_DEFEAT, e.event_id);
         scenario_requests().emit_cleared(e, false);
         return;
     }
@@ -397,7 +397,7 @@ void scenario_requests_t::dispatch(int index) {
         return;
     }
 
-    event_ph_t *ev = g_scenario.events.at(request.event_id);
+    event_ph_t* ev = scenario().events.at(request.event_id);
     if (!ev) {
         return;
     }
@@ -439,8 +439,8 @@ bool scenario_requests_t::dispatch_event(int event_id) {
 
 int scenario_requests_t::active_count() const {
     int count = 0;
-    for (int i = 0; i < g_scenario.events.events_count(); i++) {
-        const event_ph_t* event = g_scenario.events.at(i);
+    for (int i = 0; i < scenario().events.events_count(); i++) {
+        const event_ph_t* event = scenario().events.at(i);
         if (event->type == EVENT_TYPE_REQUEST && event->is_active
             && event->event_state <= e_event_state_overdue) {
             count++;
@@ -452,8 +452,8 @@ int scenario_requests_t::active_count() const {
 std::vector<scenario_request> scenario_requests_t::visible() const {
     std::vector<scenario_request> requests;
 
-    for (int i = 0, size = g_scenario.events.events_count(); i < size; i++) {
-        const event_ph_t* event = g_scenario.events.at(i);
+    for (int i = 0, size = scenario().events.events_count(); i < size; i++) {
+        const event_ph_t* event = scenario().events.at(i);
         if (event->type == EVENT_TYPE_REQUEST && event->is_active && event->event_state <= e_event_state_overdue) {
             requests.push_back(request_from_event(*event));
         }
@@ -464,13 +464,13 @@ std::vector<scenario_request> scenario_requests_t::visible() const {
 
 scenario_request scenario_requests_t::visible_at(int index) const {
     int event_index = 0;
-    const int total_events = g_scenario.events.events_count();
+    const int total_events = scenario().events.events_count();
     if (index >= total_events) {
         return {};
     }
 
     for (int i = 0; i < total_events; i++) {
-        const event_ph_t* event = g_scenario.events.at(i);
+        const event_ph_t* event = scenario().events.at(i);
         if (!(event->type == EVENT_TYPE_REQUEST && event->is_active && event->event_state <= e_event_state_overdue)) {
             continue;
         }

@@ -3,7 +3,6 @@
 #include "io/io_buffer.h"
 
 #include "grid/grid.h"
-#include <scenario/map.h>
 
 int map_elevation_at(int grid_offset) {
     return grids().get(e_grid_id::elevation).get(grid_offset);

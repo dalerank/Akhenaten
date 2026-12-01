@@ -23,7 +23,7 @@
 #include "grid/building.h"
 #include "graphics/image.h"
 #include "graphics/graphics.h"
-#include "scenario/map.h"
+#include "scenario/scenario.h"
 #include "game/game.h"
 #include "game/game_config.h"
 #include "graphics/elements/lang_text.h"
@@ -194,7 +194,7 @@ int building_dock::count_idle_dockers() const {
 }
 
 bool map_tile_is_connected_to_open_water(tile2i tile) {
-    tile2i river_entry = scenario_map_river_entry();
+    tile2i river_entry = scenario().map.river_entry_point;
     map_routing_calculate_distances_water_boat(river_entry);
     return map_terrain_is_adjacent_to_open_water(tile, 3);
 }

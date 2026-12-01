@@ -18,37 +18,15 @@
 #include "core/profiler.h"
 #include <algorithm>
 
-ANK_GLOBAL_OBJECT(g_scenario, __scenario,
-    start_year,
-    climate,
-    image_id,
-    kingdom_supplies_grain,
-    campaign_scenario_id,
-    is_open_play,
-    subtitle,
-    scmode,
-    player_rank,
-    campaign_mission_rank,
-    has_won,
-    continue_months_left,
-    continue_months_chosen,
-    scenario_name
-    );
+ANK_GLOBAL_OBJECT(scenario(), __scenario, start_year, climate, image_id, kingdom_supplies_grain, campaign_scenario_id,
+  is_open_play, subtitle, scmode, player_rank, campaign_mission_rank, has_won, continue_months_left,
+  continue_months_chosen, scenario_name);
 
-ANK_GLOBAL_OBJECT(g_scenario.settings, __scenario_settings,
-    starting_kingdom
-    );
+ANK_GLOBAL_OBJECT(scenario().settings, __scenario_settings, starting_kingdom);
 
-ANK_GLOBAL_OBJECT(g_scenario.map, __scenario_map,
-    width,
-    height
-    );
+ANK_GLOBAL_OBJECT(scenario().map, __scenario_map, width, height);
 
-ANK_GLOBAL_OBJECT(g_scenario.monuments, __scenario_monuments,
-    first,
-    second,
-    third
-    );
+ANK_GLOBAL_OBJECT(scenario().monuments, __scenario_monuments, first, second, third);
 
 static int burial_yards_available(e_resource resource) {
     int total = 0;
@@ -64,7 +42,7 @@ static int burial_yards_available(e_resource resource) {
 int __scenario_burial_provisions_count() {
     int n = 0;
     for (int r = RESOURCES_MIN; r < RESOURCES_MAX; r++) {
-        if (g_scenario.monuments.burial_provisions[r].required > 0) {
+        if (scenario().monuments.burial_provisions[r].required > 0) {
             n++;
         }
     }
@@ -78,7 +56,7 @@ int __scenario_burial_provisions_resource_at(int index) {
     }
     int n = 0;
     for (int r = RESOURCES_MIN; r < RESOURCES_MAX; r++) {
-        if (g_scenario.monuments.burial_provisions[r].required <= 0) {
+        if (scenario().monuments.burial_provisions[r].required <= 0) {
             continue;
         }
         if (n == index) {
@@ -94,7 +72,7 @@ int __scenario_burial_provisions_required(int resource) {
     if (resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return 0;
     }
-    return g_scenario.monuments.burial_provisions[resource].required;
+    return scenario().monuments.burial_provisions[resource].required;
 }
 ANK_FUNCTION_1(__scenario_burial_provisions_required)
 
@@ -102,7 +80,7 @@ int __scenario_burial_provisions_dispatched(int resource) {
     if (resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return 0;
     }
-    return g_scenario.monuments.burial_provisions[resource].dispatched;
+    return scenario().monuments.burial_provisions[resource].dispatched;
 }
 ANK_FUNCTION_1(__scenario_burial_provisions_dispatched)
 
@@ -110,14 +88,14 @@ int __scenario_burial_provisions_remaining(int resource) {
     if (resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return 0;
     }
-    const auto &bp = g_scenario.monuments.burial_provisions[resource];
+    const auto& bp = scenario().monuments.burial_provisions[resource];
     return std::max(0, bp.required - bp.dispatched);
 }
 ANK_FUNCTION_1(__scenario_burial_provisions_remaining)
 
 bool __scenario_burial_provisions_complete() {
     for (int r = RESOURCES_MIN; r < RESOURCES_MAX; r++) {
-        const auto &bp = g_scenario.monuments.burial_provisions[r];
+        const auto& bp = scenario().monuments.burial_provisions[r];
         if (bp.dispatched < bp.required) {
             return false;
         }
@@ -134,7 +112,7 @@ int __scenario_burial_provisions_dispatch(int resource, int amount) {
     if (resource <= RESOURCE_NONE || resource >= RESOURCES_MAX || amount <= 0) {
         return -3;
     }
-    auto &bp = g_scenario.monuments.burial_provisions[resource];
+    auto& bp = scenario().monuments.burial_provisions[resource];
     const int remaining = bp.required - bp.dispatched;
     if (remaining <= 0) {
         return -2;
@@ -172,23 +150,23 @@ int __scenario_criteria_max_year() {
 ANK_FUNCTION(__scenario_criteria_max_year)
 
 xstring __scenario_event_msg_text(int title_id, int index) {
-    return g_scenario.events.msg_text(title_id, index);
+    return scenario().events.msg_text(title_id, index);
 }
 ANK_FUNCTION_2(__scenario_event_msg_text)
 
 bool __scenario_building_allowed(int btype) {
-    return scenario_building_allowed((e_building_type)btype);
+    return scenario().building_allowed((e_building_type)btype);
 }
 ANK_FUNCTION_1(__scenario_building_allowed)
 
 void __scenario_building_allow(int type, bool enabled) {
-    scenario_building_allow((e_building_type)type, enabled);
+    scenario().allow_building((e_building_type)type, enabled);
 }
 ANK_FUNCTION_2(__scenario_building_allow)
 
 bvariant_map __scenario_vars() {
     bvariant_map result;
-    g_scenario.vars.foreach_vars([&](xstring name, const setting_variant &var) {
+    scenario().vars.foreach_vars([&](xstring name, const setting_variant& var) {
         switch (var.index()) {
         case setting_bool:
             result[name] = bvariant(std::get<bool>(var));

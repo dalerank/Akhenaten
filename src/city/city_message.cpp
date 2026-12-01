@@ -226,7 +226,7 @@ static void fill_from_event(city_message &msg, const event_ph_t *event, int pare
         msg.req_months_left = event->months_initial;
     }
 
-    const event_ph_t* parent_event = parent_event_id >= 0 ? g_scenario.events.at(parent_event_id) : nullptr;
+    const event_ph_t* parent_event = parent_event_id >= 0 ? scenario().events.at(parent_event_id) : nullptr;
     if (parent_event) {
         msg.req_resource_past = parent_event->item.value;
         msg.req_amount_past = parent_event->amount.value;
@@ -284,7 +284,7 @@ void message_manager_t::show_message_banner_for_index(int index) {
     city_message& msg = messages[index];
     xstring title;
     if (msg.eventmsg_title_id >= 0) {
-        title = g_scenario.events.msg_text(msg.eventmsg_title_id, 0);
+        title = scenario().events.msg_text(msg.eventmsg_title_id, 0);
     } else {
         const lang_message& tmpl = localization().message(msg.MM_text_id);
         title = tmpl.title.text;

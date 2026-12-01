@@ -113,8 +113,8 @@ int __test_request_cleared_was_overdue() {
 ANK_FUNCTION(__test_request_cleared_was_overdue);
 
 static event_ph_t* __test_find_request_by_tag(int tag) {
-    for (int i = 0; i < g_scenario.events.events_count(); ++i) {
-        event_ph_t* e = g_scenario.events.at(i);
+    for (int i = 0; i < scenario().events.events_count(); ++i) {
+        event_ph_t* e = scenario().events.at(i);
         if (e && e->type == EVENT_TYPE_REQUEST && e->tag_id == tag) {
             return e;
         }
@@ -184,7 +184,7 @@ void __test_request_force_refuse_now(int tag) {
     e->event_state = e_event_state_overdue;
     e->is_overdue = true;
     e->quest_months_left = 0;
-    g_scenario.events.process_active_request(e->event_id);
+    scenario().events.process_active_request(e->event_id);
 }
 ANK_FUNCTION_1(__test_request_force_refuse_now);
 
@@ -198,7 +198,7 @@ void __test_request_force_fulfill(int tag, int as_late) {
     e->is_overdue = as_late != 0;
     e->event_state = as_late ? e_event_state_dispatched_late : e_event_state_dispatched;
     e->quest_months_left = 1;
-    g_scenario.events.process_active_request(e->event_id);
+    scenario().events.process_active_request(e->event_id);
 }
 ANK_FUNCTION_2(__test_request_force_fulfill);
 
@@ -316,7 +316,7 @@ static int __test_god_coverage_total(int god) {
 ANK_FUNCTION_1(__test_god_coverage_total);
 
 static void __test_scenario_var_set_string(pcstr name, pcstr value) {
-    g_scenario.vars.set_string(name, value);
+    scenario().vars.set_string(name, value);
 }
 ANK_FUNCTION_2(__test_scenario_var_set_string);
 
@@ -326,8 +326,8 @@ static void __test_city_update_month() {
 ANK_FUNCTION(__test_city_update_month);
 
 static int __test_event_id_by_tag(int tag) {
-    for (int i = 0; i < g_scenario.events.events_count(); i++) {
-        if (g_scenario.events.at(i)->tag_id == tag) {
+    for (int i = 0; i < scenario().events.events_count(); i++) {
+        if (scenario().events.at(i)->tag_id == tag) {
             return i;
         }
     }
@@ -336,20 +336,20 @@ static int __test_event_id_by_tag(int tag) {
 ANK_FUNCTION_1(__test_event_id_by_tag);
 
 static int __test_event_sweep_countdown(int event_id) {
-    const event_ph_t* e = g_scenario.events.at(event_id);
+    const event_ph_t* e = scenario().events.at(event_id);
     return e ? e->data.sweep.countdown : -1;
 }
 ANK_FUNCTION_1(__test_event_sweep_countdown);
 
 static void __test_scenario_events_tick(int n) {
     for (int i = 0; i < n; i++) {
-        g_scenario.events.update_tick();
+        scenario().events.update_tick();
     }
 }
 ANK_FUNCTION_1(__test_scenario_events_tick);
 
 static int __test_blood_river_sweep_active() {
-    return g_scenario.events.blood_river_sweep_active() ? 1 : 0;
+    return scenario().events.blood_river_sweep_active() ? 1 : 0;
 }
 ANK_FUNCTION(__test_blood_river_sweep_active);
 
@@ -391,7 +391,7 @@ static int __test_building_malaria_risk(int bid) {
 ANK_FUNCTION_1(__test_building_malaria_risk);
 
 static void __test_set_earthquake_point(int x, int y) {
-    g_scenario.earthquake_point = (x < 0 || y < 0) ? tile2i::invalid : tile2i(x, y);
+    scenario().earthquake_point = (x < 0 || y < 0) ? tile2i::invalid : tile2i(x, y);
 }
 ANK_FUNCTION_2(__test_set_earthquake_point);
 
@@ -403,14 +403,14 @@ static void __test_earthquake_tick(int n) {
 ANK_FUNCTION_1(__test_earthquake_tick);
 
 static int __test_event_state(int event_id) {
-    const event_ph_t* e = g_scenario.events.at(event_id);
+    const event_ph_t* e = scenario().events.at(event_id);
     return e ? (int)e->event_state : -1;
 }
 ANK_FUNCTION_1(__test_event_state);
 
 // Front i of an earthquake event as x * 1000 + y.
 static int __test_earthquake_front(int event_id, int i) {
-    const event_ph_t* e = g_scenario.events.at(event_id);
+    const event_ph_t* e = scenario().events.at(event_id);
     if (!e || i < 0 || i > 3) {
         return -1;
     }
@@ -419,7 +419,7 @@ static int __test_earthquake_front(int event_id, int i) {
 ANK_FUNCTION_2(__test_earthquake_front);
 
 static int __test_earthquake_duration(int event_id) {
-    const event_ph_t* e = g_scenario.events.at(event_id);
+    const event_ph_t* e = scenario().events.at(event_id);
     return e ? e->data.earthquake.duration : -1;
 }
 ANK_FUNCTION_1(__test_earthquake_duration);
@@ -442,7 +442,7 @@ static int __test_map_image(int x, int y) {
 ANK_FUNCTION_2(__test_map_image);
 
 static int __test_gift_reply(int event_id, int button) {
-    return g_scenario.events.gift_reply(event_id, (e_gift_button)button) ? 1 : 0;
+    return scenario().events.gift_reply(event_id, (e_gift_button)button) ? 1 : 0;
 }
 ANK_FUNCTION_2(__test_gift_reply);
 
@@ -533,9 +533,9 @@ static void __test_scenario_meta_tax(pcstr field, int value) {
     const xstring name(field);
     int_dcy* table = nullptr;
     if (name == "tax_percentage")
-        table = &g_scenario.meta.tax_percentage;
+        table = &scenario().meta.tax_percentage;
     else if (name == "house_tax_multipliers")
-        table = &g_scenario.meta.house_tax_multipliers;
+        table = &scenario().meta.house_tax_multipliers;
     if (!table) {
         logs::error("[test] __test_scenario_meta_tax: unknown field %s", field);
         return;

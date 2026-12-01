@@ -42,7 +42,7 @@ static int __test_figure_create(int type, int x, int y) {
 
     tile2i place = (x < 0 || y < 0) ? tile2i::invalid : tile2i(x, y);
     if (!place.valid()) {
-        place.set(g_scenario.map.width / 2, g_scenario.map.height / 2);
+        place.set(scenario().map.width / 2, scenario().map.height / 2);
     }
 
     figure* f = figure_create((e_figure_type)type, place, DIR_0_TOP_RIGHT);

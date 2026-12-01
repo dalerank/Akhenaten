@@ -118,9 +118,9 @@ void ui::message_dialog_base::init_data(xstring text_id, int message_id, void (*
         const city_message& city_msg = message_manager().get(this->message_id);
         if (city_msg.eventmsg_body_id > 0) {
             is_eventmsg = true;
-            title_text = g_scenario.events.msg_text(city_msg.eventmsg_title_id, 0);
-            body_template = g_scenario.events.msg_text(city_msg.eventmsg_body_id, 0);
-            phrase_template = g_scenario.events.msg_text(city_msg.eventmsg_phrase_id, 0);
+            title_text = scenario().events.msg_text(city_msg.eventmsg_title_id, 0);
+            body_template = scenario().events.msg_text(city_msg.eventmsg_body_id, 0);
+            phrase_template = scenario().events.msg_text(city_msg.eventmsg_phrase_id, 0);
             eventmsg_template_combine(phrase_template.c_str(), phrase_text, true);
             eventmsg_template_combine(body_template.c_str(), body_text, false);
         } else {
@@ -330,7 +330,7 @@ void ui::message_dialog_base::eventmsg_template_combine(pcstr template_ptr, T& b
     }
 
     text_tag_substitution tags[] = {
-      {"[greeting]", (pcstr)localization().get_string(32, 11 + g_scenario.campaign_scenario_id)},
+      {"[greeting]", (pcstr)localization().get_string(32, 11 + scenario().campaign_scenario_id)},
       {"[player_name]", city_player_name()}, {"[reason_phrase]", phrase_text.c_str()},
       {"[city_name]", (pcstr)localization().get_string(195, city_name_id)},
       {"[a_foreign_army]", g_invasions.get_prop((e_enemy_type)msg.sender_faction).army_title},
@@ -598,7 +598,7 @@ namespace ui {
 
             const int event_id = msg.param1;
             msg.gift_buttons = 0;
-            g_scenario.events.gift_reply(event_id, button);
+            scenario().events.gift_reply(event_id, button);
             button_close();
         }
     };

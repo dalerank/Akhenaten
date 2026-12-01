@@ -941,14 +941,14 @@ int burial_provisions_tomb_stock_total(e_resource r) {
 
 void burial_provisions_sync_city_dispatched() {
     for (int r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
-        g_scenario.monuments.burial_provisions[r].dispatched = burial_provisions_tomb_stock_total((e_resource)r);
+        scenario().monuments.burial_provisions[r].dispatched = burial_provisions_tomb_stock_total((e_resource)r);
     }
 }
 
 void burial_provisions_migrate_city_pool_to_tombs() {
     bool needs = false;
     for (int r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
-        const int city = g_scenario.monuments.burial_provisions[r].dispatched;
+        const int city = scenario().monuments.burial_provisions[r].dispatched;
         if (city > 0 && burial_provisions_tomb_stock_total((e_resource)r) == 0) {
             needs = true;
             break;
@@ -967,7 +967,7 @@ void burial_provisions_migrate_city_pool_to_tombs() {
         return;
     }
     for (int r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
-        const int city = g_scenario.monuments.burial_provisions[r].dispatched;
+        const int city = scenario().monuments.burial_provisions[r].dispatched;
         if (city <= 0 || burial_provisions_tomb_stock_total((e_resource)r) > 0) {
             continue;
         }

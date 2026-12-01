@@ -16,7 +16,6 @@
 #include "city/city_buildings.h"
 #include "city/city_fog_of_war.h"
 #include "game/game_events.h"
-#include "scenario/map.h"
 #include "scenario/scenario.h"
 #include "game/game.h"
 #include "dev/debug.h"
@@ -401,7 +400,7 @@ void minimap_window::draw(UiFlags flags) {
 
 void minimap_window::draw_uncached(vec2i pos) {
     screen_offset = pos;
-    enemy_color = ENEMY_COLOR_BY_CLIMATE[g_scenario.climate];
+    enemy_color = ENEMY_COLOR_BY_CLIMATE[scenario().climate];
     draw(UiFlags_None);
 }
 
@@ -525,7 +524,7 @@ void rebuild_minimap_preview() {
     g_minimap_window.absolute_tile = tile2i((GRID_LENGTH - ds_x) / 2 + 1, ((2 * GRID_LENGTH) + 1 - ds_y) / 2);
     g_minimap_window.absolute_tile.set_y(g_minimap_window.absolute_tile.y() & ~1);
     g_minimap_window.screen_offset = capture_pos;
-    g_minimap_window.enemy_color = ENEMY_COLOR_BY_CLIMATE[g_scenario.climate];
+    g_minimap_window.enemy_color = ENEMY_COLOR_BY_CLIMATE[scenario().climate];
     g_minimap_window.cached_texture = g_minimap_preview.texture_id;
 
     graphics_set_clip_rectangle(capture_pos, native);

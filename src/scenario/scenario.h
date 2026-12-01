@@ -18,6 +18,7 @@
 #include "grid/envinronment.h"
 
 #include <cstdint>
+#include <functional>
 #include <unordered_map>
 
 struct event_mission_start { int id; };
@@ -280,10 +281,6 @@ struct scenario_data_t {
 
     map_data_t map;
 
-    tile2i entry_point;
-    tile2i exit_point;
-    tile2i river_entry_point;
-    tile2i river_exit_point;
 
     tile2i earthquake_point;
     hvector<herd_point_t, MAX_PREDATOR_HERD_POINTS> herd_points_predator;
@@ -397,6 +394,15 @@ struct scenario_data_t {
         empire.distant_battle_kingdome_travel_months = value;
     }
 
+    void set_name(pcstr name);
+    bool building_allowed(e_building_type btype) const;
+    void allow_building(e_building_type btype, bool allow);
+    static int editor_allow_mapped_types(int slot, e_building_type* out, int max_out);
+
+    void init_entry_exit();
+    void foreach_prey_point(std::function<void(tile2i)> callback) const;
+    void foreach_fishing_point(void (*callback)(tile2i)) const;
+
     template<typename ... Args>
     bool is_scenario_id(const Args ... args) {
         int values[] = { args... };
@@ -405,28 +411,10 @@ struct scenario_data_t {
 };
 ANK_CONFIG_STRUCT(scenario_data_t::meta_t, start_message, hide_won_screen, initial_funds, rescue_loans, tax_percentage,
   house_tax_multipliers, debt_interest)
-ANK_CONFIG_STRUCT(scenario_data_t::env_t, flotsam_enabled, has_animals, gods_least_mood, hide_nilometer, marshland_grow, tree_grow)
+ANK_CONFIG_STRUCT(scenario_data_t::env_t, flotsam_enabled, has_animals, gods_least_mood, hide_nilometer, marshland_grow,
+  tree_grow)
 ANK_CONFIG_STRUCT(scenario_data_t::sounds_t, briefing, victory)
-ANK_CONFIG_STRUCT(scenario_data_t::win_criterias_t, population, culture, prosperity, monuments, kingdom, housing_count, housing_level, time_limit, survival_time, milestone25_year, milestone50_year, milestone75_year, next_mission)
+ANK_CONFIG_STRUCT(scenario_data_t::win_criterias_t, population, culture, prosperity, monuments, kingdom, housing_count,
+  housing_level, time_limit, survival_time, milestone25_year, milestone50_year, milestone75_year, next_mission)
 
-extern scenario_data_t g_scenario;
-
-void scenario_set_name(pcstr name);
-
-
-int scenario_open_play_id();
-
-int scenario_property_enemy();
-
-int scenario_property_player_rank();
-
-bool scenario_building_allowed(e_building_type btype);
-void scenario_building_allow(e_building_type btype, bool allow);
-
-int scenario_editor_allow_mapped_types(int slot, e_building_type *out, int max_out);
-
-int scenario_building_image_native_hut();
-
-int scenario_building_image_native_meeting();
-
-int scenario_building_image_native_crops();
+scenario_data_t& scenario();

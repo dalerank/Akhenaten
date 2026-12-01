@@ -131,7 +131,7 @@ void dispatched_army_t::clear() {
 }
 
 void distant_battles_t::dispatch_to_distant_battle(int egyptian_strength, uint8_t soldiers_num) {
-    battle.egyptian_months_to_travel_forth = g_scenario.empire.distant_battle_kingdome_travel_months;
+    battle.egyptian_months_to_travel_forth = scenario().empire.distant_battle_kingdome_travel_months;
     battle.egyptian_strength = egyptian_strength;
 
     dispatched_army.state = dispatched_army_t::state_awaiting_soldiers;
@@ -252,15 +252,15 @@ void distant_battles_t::update_month() {
     if (!has_distant_battle()) {
         for (int i = 0; i < MAX_INVASIONS; i++) {
             const bool should_start_battle
-              = g_scenario.invasions[i].type == INVASION_TYPE_DISTANT_BATTLE
-                && g_simulation.simtime.year == g_scenario.invasions[i].year + g_scenario.start_year
-                && g_simulation.simtime.month == g_scenario.invasions[i].month
-                && g_scenario.empire.distant_battle_enemy_travel_months > 4
-                && g_scenario.empire.distant_battle_kingdome_travel_months > 4;
+              = scenario().invasions[i].type == INVASION_TYPE_DISTANT_BATTLE
+                && g_simulation.simtime.year == scenario().invasions[i].year + scenario().start_year
+                && g_simulation.simtime.month == scenario().invasions[i].month
+                && scenario().empire.distant_battle_enemy_travel_months > 4
+                && scenario().empire.distant_battle_kingdome_travel_months > 4;
 
             if (should_start_battle) {
                 events::emit(event_message{ true, "message_kingdome_requests_army", 0, 0, SOURCE_LOCATION });
-                g_distant_battle.init_distant_battle(g_scenario.invasions[i].amount);
+                g_distant_battle.init_distant_battle(scenario().invasions[i].amount);
                 return;
             }
         }
@@ -394,13 +394,13 @@ static bool is_deferred_troop_request(const event_ph_t *ev) {
 // source_request_event_id is not in the original city_data blob; after load (or if the
 // runtime link was cleared) recover the inactive troop ask awaiting battle resolution.
 static int16_t resolve_source_request_event_id(int16_t linked) {
-    if (linked >= 0 && is_deferred_troop_request(g_scenario.events.at(linked))) {
+    if (linked >= 0 && is_deferred_troop_request(scenario().events.at(linked))) {
         return linked;
     }
 
     int16_t found = -1;
-    for (int i = 0; i < g_scenario.events.events_count(); i++) {
-        const event_ph_t *ev = g_scenario.events.at(i);
+    for (int i = 0; i < scenario().events.events_count(); i++) {
+        const event_ph_t* ev = scenario().events.at(i);
         if (!is_deferred_troop_request(ev)) {
             continue;
         }
@@ -445,11 +445,11 @@ bool distant_battles_t::player_has_won() {
 
 // ONLY_VIA masters clone to ACTIVATED_*; drain so request ok/defeat leaves fire same month.
 static void drain_activated_events(int from_index) {
-    while (from_index < g_scenario.events.events_count()) {
-        const int end = g_scenario.events.events_count();
+    while (from_index < scenario().events.events_count()) {
+        const int end = scenario().events.events_count();
         for (int i = from_index; i < end; ++i) {
-            g_scenario.events.process_event(i, false, -1);
-            g_scenario.events.process_active_request(i);
+            scenario().events.process_event(i, false, -1);
+            scenario().events.process_active_request(i);
         }
         from_index = end;
     }
@@ -511,8 +511,8 @@ void distant_battles_t::fight_distant_battle() {
                     uint16_t rtag = random_hash(g_simulation.simtime.absolute_day(true), battle.city,
                                       RANDOM_SALT_DISTANT_BATTLE_TAG)
                                     % 0xffff;
-                    g_scenario.events.win_distant_battle(rtag, city->name_str.c_str(), city->get_empire_object()->pos);
-                    g_scenario.events.execute_event(rtag);
+                    scenario().events.win_distant_battle(rtag, city->name_str.c_str(), city->get_empire_object()->pos);
+                    scenario().events.execute_event(rtag);
                 }
                 city_kingdome().change(25);
                 city_buildings_earn_triumphal_obelisk();
@@ -525,19 +525,20 @@ void distant_battles_t::fight_distant_battle() {
     }
 
     if (request_linked) {
-        event_ph_t *ev = g_scenario.events.at(req_id);
+        event_ph_t* ev = scenario().events.at(req_id);
         if (ev) {
             ev->is_active = false;
-            const int before = g_scenario.events.events_count();
+            const int before = scenario().events.events_count();
             if (won) {
                 ev->event_state = e_event_state_received;
                 if (ev->on_completed_action >= 0) {
-                    g_scenario.events.process_event(ev->on_completed_action, true, EVENT_ACTION_COMPLETED, ev->event_id);
+                    scenario().events.process_event(ev->on_completed_action, true, EVENT_ACTION_COMPLETED,
+                      ev->event_id);
                 }
             } else {
                 ev->event_state = e_event_state_failed;
                 if (ev->on_defeat_action >= 0) {
-                    g_scenario.events.process_event(ev->on_defeat_action, true, EVENT_ACTION_DEFEAT, ev->event_id);
+                    scenario().events.process_event(ev->on_defeat_action, true, EVENT_ACTION_DEFEAT, ev->event_id);
                 }
             }
             drain_activated_events(before);
@@ -552,8 +553,8 @@ void distant_battles_t::fight_distant_battle() {
 }
 
 void distant_battles_t::update_time_traveled() {
-    int egyptian_travel_months = g_scenario.empire.distant_battle_kingdome_travel_months;
-    int enemy_travel_months = g_scenario.empire.distant_battle_enemy_travel_months;
+    int egyptian_travel_months = scenario().empire.distant_battle_kingdome_travel_months;
+    int enemy_travel_months = scenario().empire.distant_battle_enemy_travel_months;
 
     if (battle.months_until_battle < enemy_travel_months) {
         battle.enemy_months_traveled = enemy_travel_months - battle.months_until_battle + 1;

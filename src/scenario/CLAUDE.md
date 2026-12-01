@@ -6,9 +6,9 @@ Mission configuration, win criteria, timed events (invasions, requests, disaster
 
 | File | Purpose |
 |------|---------|
-| `scenario.h` | `scenario_data_t` — mission config: name, climate, difficulty, win criteria, monuments |
+| `scenario.h` | `scenario_data_t` behind `scenario()` — mission config: name, climate, difficulty, win criteria, monuments |
 | `scenario_event_manager.h` | `event_manager_t` — event storage, processing, request lifecycle, distant battles |
-| `map.h` | Map entry/exit points, herd spawns, invasion zones, fishing points |
+| `map.cpp` | `scenario_map_data()` (map size, entry/exit and river points in `map_data_t`, grid/map_geometry.h), herd and fishing point walks |
 | `request.h` | `scenario_request` — resource requests with state machine |
 | `types.h` | Event type enums |
 | `earthquake.h / scenario_invasion.h / distant_battle.h` | Specific event parameter structures |
@@ -47,7 +47,7 @@ State machine: `initial → in_progress → (completed | failed | overdue)`
 
 ## Map Integration
 
-- Entry/exit points for land troops and river units (separate)
+- Entry/exit points for land troops and river units (separate), in `scenario().map` (`map_data_t`) so grid code reads them through `scenario_map_data()`
 - Invasion landing zones (land + sea)
 - Herd spawn points (predators + prey)
 - Fishing points for food production

@@ -15,7 +15,6 @@
 #include "grid/random.h"
 #include "grid/terrain.h"
 #include "scenario/scenario.h"
-#include "scenario/map.h"
 
 static void mark_native_land(int x, int y, int size, int radius) {
     grid_area area = map_grid_get_area(tile2i(x, y), size, radius);
@@ -80,9 +79,9 @@ void map_natives_set_hut_image(int grid_offset) {
 
 void map_natives_init() {
     int meeting_center_set = 0;
-    int image_hut = scenario_building_image_native_hut();
-    int image_meeting = scenario_building_image_native_meeting();
-    int image_crops = scenario_building_image_native_crops();
+    int image_hut = scenario().native_images.hut;
+    int image_meeting = scenario().native_images.meeting;
+    int image_crops = scenario().native_images.crops;
     int native_image = image_id_from_group(GROUP_BUILDING_NATIVE);
     int grid_offset = scenario_map_data()->start_offset;
     for (int y = 0; y < scenario_map_data()->height; y++, grid_offset += scenario_map_data()->border_size) {
@@ -143,9 +142,9 @@ void map_natives_init() {
 }
 
 void map_natives_init_editor(void) {
-    int image_hut = scenario_building_image_native_hut();
-    int image_meeting = scenario_building_image_native_meeting();
-    int image_crops = scenario_building_image_native_crops();
+    int image_hut = scenario().native_images.hut;
+    int image_meeting = scenario().native_images.meeting;
+    int image_crops = scenario().native_images.crops;
     int native_image = image_id_from_group(GROUP_EDITOR_BUILDING_NATIVE);
     int grid_offset = scenario_map_data()->start_offset;
     for (int y = 0; y < scenario_map_data()->height; y++, grid_offset += scenario_map_data()->border_size) {

@@ -17,7 +17,6 @@
 #include "grid/property.h"
 #include "grid/random.h"
 #include "grid/terrain.h"
-#include "scenario/map.h"
 #include "building/building_garden.h"
 #include "building/building_plaza.h"
 #include "building/building_road.h"
@@ -25,7 +24,6 @@
 #include "city/city.h"
 #include "city/city_floods.h"
 #include "core/calc.h"
-#include "scenario/map.h"
 #include "water.h"
 
 // #define OFFSET(x,y) (x + GRID_SIZE_PH * y)
@@ -729,7 +727,7 @@ void map_tiles_update_all_elevation(void) {
 
 void map_tiles_add_entry_exit_flags() {
     int entry_orientation;
-    tile2i entry_point = scenario_map_entry();
+    tile2i entry_point = scenario_map_data()->entry_point;
     if (entry_point.x() <= 5)
         entry_orientation = DIR_2_BOTTOM_RIGHT;
     else if (entry_point.y() <= 5)
@@ -740,7 +738,7 @@ void map_tiles_add_entry_exit_flags() {
         entry_orientation = DIR_0_TOP_RIGHT;
 
     int exit_orientation;
-    tile2i exit_point = scenario_map_exit();
+    tile2i exit_point = scenario_map_data()->exit_point;
     if (exit_point.x() <= 5)
         exit_orientation = DIR_6_TOP_LEFT;
     else if (exit_point.y() <= 5)

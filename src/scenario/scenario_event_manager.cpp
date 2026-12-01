@@ -164,7 +164,7 @@ declare_console_command_p(run_scenario_event) {
     it->event_trigger_type = EVENT_TRIGGER_ONCE;
     it->time.year = date.year;
     it->time.month = date.month;
-    g_scenario.events.process_events();
+    scenario().events.process_events();
 }
 
 uint16_t event_ph_t::first_reason() const {
@@ -854,10 +854,10 @@ static bool map_figure_chain_has(tile2i tile, int figure_id) {
 
 static void city_blood_river_start(event_ph_t& event) {
     const int amount = std::clamp<int>(event.amount.value, BLOOD_RIVER_MIN_AMOUNT, BLOOD_RIVER_MAX_AMOUNT);
-    const int limit = std::max(g_scenario.map.width, g_scenario.map.height);
+    const int limit = std::max(scenario().map.width, scenario().map.height);
     std::vector<tile2i> water;
-    for (int y = 0; y < g_scenario.map.height; y++) {
-        for (int x = 0; x < g_scenario.map.width; x++) {
+    for (int y = 0; y < scenario().map.height; y++) {
+        for (int x = 0; x < scenario().map.width; x++) {
             tile2i t(x, y);
             if (map_terrain_is(t, TERRAIN_WATER)) {
                 water.push_back(t);
@@ -1044,19 +1044,19 @@ static void gift_finish(event_ph_t& e) {
             gift_post(e, PHRASE_gift_accepted_P, PHRASE_gift_accepted_C, gift);
         }
         logs::info("[gift] accepted event=%d delivered=%d", e.event_id, gift.delivered_amount);
-        g_scenario.events.process_event(e.on_completed_action, true, EVENT_ACTION_COMPLETED, e.event_id);
+        scenario().events.process_event(e.on_completed_action, true, EVENT_ACTION_COMPLETED, e.event_id);
         break;
 
     case GIFT_STATE_REFUSED:
         gift_post(e, PHRASE_gift_refused_P, PHRASE_gift_refused_C, gift);
         logs::info("[gift] refused event=%d", e.event_id);
-        g_scenario.events.process_event(e.on_refusal_action, true, EVENT_ACTION_REFUSED, e.event_id);
+        scenario().events.process_event(e.on_refusal_action, true, EVENT_ACTION_REFUSED, e.event_id);
         break;
 
     case GIFT_STATE_TOO_LATE:
         gift_post(e, PHRASE_gift_forfeited_P, PHRASE_gift_forfeited_C, gift);
         logs::info("[gift] too late event=%d", e.event_id);
-        g_scenario.events.process_event(e.on_too_late_action, true, EVENT_ACTION_TOOLATE, e.event_id);
+        scenario().events.process_event(e.on_too_late_action, true, EVENT_ACTION_TOOLATE, e.event_id);
         break;
 
     default:
@@ -1246,7 +1246,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
         if (city_trade().has_land_route()) {
             city_trade().start_land_problems(48);
         }
-        if (g_scenario.climate == CLIMATE_DESERT) {
+        if (scenario().climate == CLIMATE_DESERT) {
             message_manager().post_full(true, "message_template_general", &event, caller_event_id,
               PHRASE_sandstorm_title, PHRASE_sandstorm_initial_announcement, PHRASE_sandstorm_no_reason_A, id, 0);
         } else {
@@ -1613,7 +1613,7 @@ bool invasion_fired(const event_ph_t &e) {
 }
 
 bool invasion_parent_by_favour(const event_ph_t &e) {
-    const event_ph_t *parent = g_scenario.events.at(e.parent_id);
+    const event_ph_t* parent = scenario().events.at(e.parent_id);
     if (!parent || parent == &e) {
         return false;
     }
@@ -1662,8 +1662,8 @@ void invasion_set_entry(invasion_opts_t &opts, int route, bool bedouin) {
     if (route <= 0) {
         return; // random land point inside scenario_invasion_start
     }
-    const auto &lands = g_scenario.invasion_points_land;
-    const auto& seas = g_scenario.invasion_points_sea;
+    const auto& lands = scenario().invasion_points_land;
+    const auto& seas = scenario().invasion_points_sea;
     auto point_at = [&](int i) -> tile2i {
         if (i < MAX_INVASION_POINTS_LAND) {
             return i < (int)lands.size() ? lands[i] : tile2i::invalid;
@@ -1714,7 +1714,9 @@ static void invasion_attack(event_ph_t &e) {
     invasion_opts_t opts;
     opts.mode = ATTACK_TYPE_ENEMIES;
     switch (e.item.value) {
-    case EVENT_INVADER_ENEMY: opts.enemy_type = g_scenario.enemy_id; break;
+    case EVENT_INVADER_ENEMY:
+        opts.enemy_type = scenario().enemy_id;
+        break;
     case EVENT_INVADER_EGYPT:
     case EVENT_INVADER_PHARAOH: opts.enemy_type = ENEMY_3_EGYPTIAN; break;
     case EVENT_INVADER_BEDUINS:
@@ -1739,7 +1741,7 @@ static void invasion_attack(event_ph_t &e) {
     } else {
         e.is_active = false;
     }
-    g_scenario.events.process_event(e.on_completed_action, true, EVENT_ACTION_COMPLETED, e.event_id);
+    scenario().events.process_event(e.on_completed_action, true, EVENT_ACTION_COMPLETED, e.event_id);
 }
 
 void scenario_invasion_post_attack_alert(const event_ph_t &e, int invasion_sequence) {
@@ -1757,10 +1759,10 @@ int scenario_invasion_post_warning(const event_ph_t &e, int months_since) {
 }
 
 void scenario_invasion_landing_message(int invasion_id, tile2i tile, int invasion_sequence) {
-    if (invasion_id < 0 || !g_scenario.events.is_valid_event_index(invasion_id)) {
+    if (invasion_id < 0 || !scenario().events.is_valid_event_index(invasion_id)) {
         return;
     }
-    const event_ph_t* e = g_scenario.events.at(invasion_id);
+    const event_ph_t* e = scenario().events.at(invasion_id);
     if (!e || e->type != EVENT_TYPE_INVASION) {
         return;
     }
@@ -2011,9 +2013,9 @@ public:
     const char* name() const override { return "scenario_event_manager"; }
     void on_reset() override {}
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_random_events, SIM_PHASE_MONTH, [](int) { g_scenario.events.process_random_events(); }});
-        schedule.add({sim_step_invasions, SIM_PHASE_MONTH, [](int) { g_scenario.events.process_invasions(); }});
-        schedule.add({sim_step_scenario_events, SIM_PHASE_MONTH, [](int) { g_scenario.events.process_events(); }});
+        schedule.add({sim_step_random_events, SIM_PHASE_MONTH, [](int) { scenario().events.process_random_events(); }});
+        schedule.add({sim_step_invasions, SIM_PHASE_MONTH, [](int) { scenario().events.process_invasions(); }});
+        schedule.add({sim_step_scenario_events, SIM_PHASE_MONTH, [](int) { scenario().events.process_events(); }});
     }
 };
 

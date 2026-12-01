@@ -18,14 +18,14 @@ struct revolt_t {
 revolt_t g_revolt;
 
 void scenario_revolt_init() {
-    g_revolt.game_year = g_scenario.start_year + g_scenario.gladiator_revolt.year;
+    g_revolt.game_year = scenario().start_year + scenario().gladiator_revolt.year;
     g_revolt.month = 3 + (random_byte() & 3);
     g_revolt.end_month = 3 + g_revolt.month;
     g_revolt.state = e_event_state_initial;
 }
 
 void scenario_revolt_process(void) {
-    if (!g_scenario.gladiator_revolt.enabled) {
+    if (!scenario().gladiator_revolt.enabled) {
         return;
     }
 

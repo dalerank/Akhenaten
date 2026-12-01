@@ -22,11 +22,10 @@
 #include "game/simulation.h"
 #include "figure/figure.h"
 #include "figure/formation.h"
-#include "scenario/map.h"
 #include "scenario/scenario.h"
 
 e_figure_type climate_prey_type() {
-    switch (g_scenario.climate) {
+    switch (scenario().climate) {
     case CLIMATE_CENTRAL:
         return FIGURE_ANTELOPE;
     case CLIMATE_NORTHERN:
@@ -39,7 +38,7 @@ e_figure_type climate_prey_type() {
 }
 
 bool scenario_has_prey_points() {
-    for (const herd_point_t &hp : g_scenario.herd_points_prey) {
+    for (const herd_point_t& hp : scenario().herd_points_prey) {
         if (hp.valid()) {
             return true;
         }
@@ -55,8 +54,8 @@ ANK_FUNCTION(__scenario_has_prey_points)
 // Cleopatra Killer Type: climate pair + alt_predator_type flag.
 // Arid: hyena | scorpion; Normal: crocodile | lion; Humid: hippo | asp.
 e_figure_type climate_predator_type() {
-    const bool alt = g_scenario.alt_predator_type;
-    switch (g_scenario.climate) {
+    const bool alt = scenario().alt_predator_type;
+    switch (scenario().climate) {
     case CLIMATE_CENTRAL:
         return alt ? FIGURE_LION : FIGURE_CROCODILE;
     case CLIMATE_NORTHERN:
@@ -254,8 +253,8 @@ void city_animals_t::create_herds() {
         }
     };
 
-    spawn_points(g_scenario.herd_points_prey, climate_prey_type());
-    spawn_points(g_scenario.herd_points_predator, climate_predator_type());
+    spawn_points(scenario().herd_points_prey, climate_prey_type());
+    spawn_points(scenario().herd_points_predator, climate_predator_type());
 
     emit(esid(__func__));
 }
@@ -376,7 +375,7 @@ void city_animals_t::add_animals_point(int index, int x, int y, e_figure_type ft
     // lodge resolves the wrong hunter. Record the tile the herd actually got, not the
     // requested one — create_herd() may have nudged it onto walkable ground.
     const bool prey = figure_is_prey(ftype);
-    auto& points = prey ? g_scenario.herd_points_prey : g_scenario.herd_points_predator;
+    auto& points = prey ? scenario().herd_points_prey : scenario().herd_points_predator;
     const size_t capacity = prey ? MAX_PREY_HERD_POINTS : MAX_PREDATOR_HERD_POINTS;
     if (points.size() >= capacity) {
         logs::warn("animals: no free %s point slot for herd at (%d,%d)", prey ? "prey" : "killer", m->tile.x(),
@@ -594,12 +593,12 @@ void city_animals_t::remove_all() {
     }, make_array(FIGURE_CROCODILE, FIGURE_OSTRICH, FIGURE_ANTELOPE, FIGURE_HYENA, FIGURE_BIRDS,
                   FIGURE_HIPPO, FIGURE_LION, FIGURE_SCORPION, FIGURE_ASP));
 
-    g_scenario.herd_points_prey.clear();
-    g_scenario.herd_points_predator.clear();
+    scenario().herd_points_prey.clear();
+    scenario().herd_points_predator.clear();
 }
 
 void city_animals_t::update() {
-    const bool has_animals = g_scenario.env.has_animals || !!game_features::gameplay_change_hasanimals;
+    const bool has_animals = scenario().env.has_animals || !!game_features::gameplay_change_hasanimals;
     if (!has_animals) {
         return;
     }
@@ -634,12 +633,12 @@ bool city_animals_t::herd_point_in_area(tile2i a, tile2i b) const {
     auto inside = [&] (const herd_point_t &hp) {
         return hp.valid() && hp.tile.x() >= x_min && hp.tile.x() <= x_max && hp.tile.y() >= y_min && hp.tile.y() <= y_max;
     };
-    for (const herd_point_t& hp : g_scenario.herd_points_predator) {
+    for (const herd_point_t& hp : scenario().herd_points_predator) {
         if (inside(hp)) {
             return true;
         }
     }
-    for (const herd_point_t& hp : g_scenario.herd_points_prey) {
+    for (const herd_point_t& hp : scenario().herd_points_prey) {
         if (inside(hp)) {
             return true;
         }

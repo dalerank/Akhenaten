@@ -224,7 +224,7 @@ void city_finance_t::pay_monthly_wages() {
 
 void city_finance_t::pay_monthly_interest() {
     if (treasury < 0) {
-        const int rate = g_scenario.debt_interest();
+        const int rate = scenario().debt_interest();
         int interest = calc_adjust_with_percentage(-treasury, rate) / 12;
         treasury -= interest;
         interest_so_far += interest;

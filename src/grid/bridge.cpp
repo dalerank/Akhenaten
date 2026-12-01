@@ -10,7 +10,6 @@
 #include "grid/routing/routing_terrain.h"
 #include "grid/sprite.h"
 #include "grid/terrain.h"
-#include <scenario/map.h>
 
 struct grid_bridge_t {
     int end_grid_offset;

@@ -44,7 +44,7 @@
 
 // ED4a: editor request slots ? EVENT_TYPE_REQUEST (tag 8000+slot).
 int __test_editor_request_roundtrip() {
-    g_scenario.events.clear_for_editor();
+    scenario().events.clear_for_editor();
 
     editor_request in{};
     in.year = 2;
@@ -52,10 +52,10 @@ int __test_editor_request_roundtrip() {
     in.amount = 10;
     in.deadline_years = 1;
     in.kingdom = 8;
-    g_scenario.events.editor_request_save(0, &in);
+    scenario().events.editor_request_save(0, &in);
 
     editor_request out{};
-    g_scenario.events.editor_request_get(0, &out);
+    scenario().events.editor_request_get(0, &out);
     if (out.year != 2 || out.resource != RESOURCE_CLAY || out.amount != 10 || out.deadline_years != 1
         || out.kingdom != 8) {
         return 0;
@@ -68,33 +68,33 @@ int __test_editor_request_roundtrip() {
     sparse.amount = 20;
     sparse.deadline_years = 2;
     sparse.kingdom = 4;
-    g_scenario.events.editor_request_save(3, &sparse);
+    scenario().events.editor_request_save(3, &sparse);
 
     editor_request slot0{};
-    g_scenario.events.editor_request_get(0, &slot0);
+    scenario().events.editor_request_get(0, &slot0);
     if (slot0.resource != RESOURCE_CLAY || slot0.amount != 10) {
         return 0;
     }
     editor_request gap{};
-    g_scenario.events.editor_request_get(1, &gap);
+    scenario().events.editor_request_get(1, &gap);
     if (gap.resource != RESOURCE_NONE) {
         return 0;
     }
     editor_request slot3{};
-    g_scenario.events.editor_request_get(3, &slot3);
+    scenario().events.editor_request_get(3, &slot3);
     if (slot3.year != 5 || slot3.resource != RESOURCE_POTTERY || slot3.amount != 20 || slot3.deadline_years != 2
         || slot3.kingdom != 4) {
         return 0;
     }
 
-    g_scenario.events.editor_request_delete(0);
+    scenario().events.editor_request_delete(0);
     editor_request empty{};
-    g_scenario.events.editor_request_get(0, &empty);
+    scenario().events.editor_request_get(0, &empty);
     if (empty.resource != RESOURCE_NONE) {
         return 0;
     }
     // Deleting slot 0 must not shift tag-stable slot 3.
-    g_scenario.events.editor_request_get(3, &slot3);
+    scenario().events.editor_request_get(3, &slot3);
     return (slot3.resource == RESOURCE_POTTERY && slot3.amount == 20) ? 1 : 0;
 }
 ANK_FUNCTION(__test_editor_request_roundtrip);
@@ -103,7 +103,7 @@ ANK_FUNCTION(__test_editor_request_roundtrip);
 // editor request slots + invasion/price/demand schedules.
 // Returns 1 on success; on failure logs a step tag and returns 0.
 int __test_editor_map_meta_roundtrip() {
-    g_scenario.events.clear_for_editor();
+    scenario().events.clear_for_editor();
     editor_invasions_clear();
     editor_price_changes_clear();
     editor_demand_changes_clear();
@@ -114,7 +114,7 @@ int __test_editor_map_meta_roundtrip() {
     in.amount = 12;
     in.deadline_years = 2;
     in.kingdom = 5;
-    g_scenario.events.editor_request_save(0, &in);
+    scenario().events.editor_request_save(0, &in);
 
     editor_request sparse{};
     sparse.year = 7;
@@ -122,7 +122,7 @@ int __test_editor_map_meta_roundtrip() {
     sparse.amount = 4;
     sparse.deadline_years = 1;
     sparse.kingdom = 1;
-    g_scenario.events.editor_request_save(3, &sparse);
+    scenario().events.editor_request_save(3, &sparse);
 
     editor_invasion inv_in{};
     inv_in.year = 2;
@@ -161,7 +161,7 @@ int __test_editor_map_meta_roundtrip() {
     }
 
     editor_request live0{};
-    g_scenario.events.editor_request_get(0, &live0);
+    scenario().events.editor_request_get(0, &live0);
     if (live0.resource != RESOURCE_CLAY || live0.amount != 12) {
         logs::info("[test:172] step=live_buffer res=%d amount=%d", (int)live0.resource, live0.amount);
         return 0;
@@ -174,7 +174,7 @@ int __test_editor_map_meta_roundtrip() {
     }
 
     editor_map_meta_remove(map_path);
-    g_scenario.events.clear_for_editor();
+    scenario().events.clear_for_editor();
     editor_invasions_clear();
     editor_price_changes_clear();
     editor_demand_changes_clear();
@@ -183,23 +183,23 @@ int __test_editor_map_meta_roundtrip() {
         return 0;
     }
     editor_request empty{};
-    g_scenario.events.editor_request_get(0, &empty);
+    scenario().events.editor_request_get(0, &empty);
     if (empty.resource != RESOURCE_NONE) {
         logs::info("[test:172] step=map_still_has_requests res=%d", (int)empty.resource);
         return 0;
     }
-    if (g_scenario.invasions[0].type != 0) {
-        logs::info("[test:172] step=map_still_has_invasions type=%d", g_scenario.invasions[0].type);
+    if (scenario().invasions[0].type != 0) {
+        logs::info("[test:172] step=map_still_has_invasions type=%d", scenario().invasions[0].type);
         return 0;
     }
     if (
-      g_scenario.price_changes[0].resource != RESOURCE_NONE || g_scenario.demand_changes[0].resource != RESOURCE_NONE) {
+      scenario().price_changes[0].resource != RESOURCE_NONE || scenario().demand_changes[0].resource != RESOURCE_NONE) {
         logs::info("[test:172] step=map_still_has_trade_schedules");
         return 0;
     }
 
-    g_scenario.events.editor_request_save(0, &in);
-    g_scenario.events.editor_request_save(3, &sparse);
+    scenario().events.editor_request_save(0, &in);
+    scenario().events.editor_request_save(3, &sparse);
     scenario_editor_invasion_save(0, &inv_in);
     scenario_editor_invasion_save(2, &inv_sparse);
     scenario_editor_price_change_save(0, &price_in);
@@ -208,7 +208,7 @@ int __test_editor_map_meta_roundtrip() {
         logs::info("[test:172] step=rewrite_failed");
         return 0;
     }
-    g_scenario.events.clear_for_editor();
+    scenario().events.clear_for_editor();
     editor_invasions_clear();
     editor_price_changes_clear();
     editor_demand_changes_clear();
@@ -218,14 +218,14 @@ int __test_editor_map_meta_roundtrip() {
     }
 
     editor_request out0{};
-    g_scenario.events.editor_request_get(0, &out0);
+    scenario().events.editor_request_get(0, &out0);
     editor_request out3{};
-    g_scenario.events.editor_request_get(3, &out3);
+    scenario().events.editor_request_get(3, &out3);
     // sort_invasions() packs filled slots by year — expect years 2 then 5 at 0/1.
-    const invasion_t& out_inv0 = g_scenario.invasions[0];
-    const invasion_t& out_inv1 = g_scenario.invasions[1];
-    const price_change_t& out_price = g_scenario.price_changes[0];
-    const demand_change_t& out_demand = g_scenario.demand_changes[0];
+    const invasion_t& out_inv0 = scenario().invasions[0];
+    const invasion_t& out_inv1 = scenario().invasions[1];
+    const price_change_t& out_price = scenario().price_changes[0];
+    const demand_change_t& out_demand = scenario().demand_changes[0];
     const bool ok = out0.year == 3 && out0.resource == RESOURCE_CLAY && out0.amount == 12 && out0.deadline_years == 2
                     && out0.kingdom == 5 && out3.year == 7 && out3.resource == RESOURCE_POTTERY && out3.amount == 4
                     && out3.deadline_years == 1 && out3.kingdom == 1 && out_inv0.year == 2
@@ -251,7 +251,7 @@ ANK_FUNCTION(__test_editor_map_meta_roundtrip);
 
 // ED5: custom-map play loads sidecar invasions before g_invasions.init().
 int __test_editor_invasion_meta_play() {
-    g_scenario.events.clear_for_editor();
+    scenario().events.clear_for_editor();
     editor_invasions_clear();
 
     editor_invasion inv{};
@@ -269,7 +269,7 @@ int __test_editor_invasion_meta_play() {
     }
 
     editor_invasions_clear();
-    if (g_scenario.invasions[0].type != 0) {
+    if (scenario().invasions[0].type != 0) {
         logs::info("[test:173] step=clear_failed");
         return 0;
     }
@@ -282,7 +282,7 @@ int __test_editor_invasion_meta_play() {
         return 0;
     }
 
-    const invasion_t& got = g_scenario.invasions[0];
+    const invasion_t& got = scenario().invasions[0];
     // Custom maps often have no empire invasion path — init may no-op month assign.
     // Success = sidecar applied on play load (schedule present for scenario_invasion_process).
     const bool ok = got.year == 1 && got.type == INVASION_TYPE_ENEMY_ARMY && got.amount == 12 && got.from == 2
@@ -299,7 +299,7 @@ ANK_FUNCTION(__test_editor_invasion_meta_play);
 
 // ED5: custom-map play loads sidecar price/demand before scenario_*_change_init().
 int __test_editor_price_demand_meta_play() {
-    g_scenario.events.clear_for_editor();
+    scenario().events.clear_for_editor();
     editor_price_changes_clear();
     editor_demand_changes_clear();
 
@@ -332,8 +332,8 @@ int __test_editor_price_demand_meta_play() {
         return 0;
     }
 
-    const price_change_t& got_p = g_scenario.price_changes[0];
-    const demand_change_t& got_d = g_scenario.demand_changes[0];
+    const price_change_t& got_p = scenario().price_changes[0];
+    const demand_change_t& got_d = scenario().demand_changes[0];
     const bool ok = got_p.year == 3 && got_p.resource == RESOURCE_CLAY && got_p.amount == 7 && got_p.is_rise == 1
                     && got_d.year == 4 && got_d.resource == RESOURCE_POTTERY && got_d.route_id == 1
                     && got_d.is_rise == 0;
@@ -350,25 +350,25 @@ ANK_FUNCTION(__test_editor_price_demand_meta_play);
 // ED5: win_criteria round-trip via map scenario_info + *.meta.js override.
 int __test_editor_win_criteria_meta() {
     scenario_editor_set_culture(35);
-    if (!g_scenario.win_criteria.culture.enabled) {
+    if (!scenario().win_criteria.culture.enabled) {
         scenario_editor_toggle_culture();
     }
     scenario_editor_set_prosperity(40);
-    if (!g_scenario.win_criteria.prosperity.enabled) {
+    if (!scenario().win_criteria.prosperity.enabled) {
         scenario_editor_toggle_prosperity();
     }
     scenario_editor_set_population(2500);
-    if (!g_scenario.win_criteria.population.enabled) {
+    if (!scenario().win_criteria.population.enabled) {
         scenario_editor_toggle_population();
     }
     scenario_editor_set_time_limit(12);
-    if (!g_scenario.win_criteria.time_limit.enabled) {
+    if (!scenario().win_criteria.time_limit.enabled) {
         scenario_editor_toggle_time_limit();
     }
-    g_scenario.win_criteria.milestone25_year = 3;
-    g_scenario.win_criteria.milestone50_year = 6;
-    g_scenario.win_criteria.milestone75_year = 9;
-    g_scenario.is_open_play = false;
+    scenario().win_criteria.milestone25_year = 3;
+    scenario().win_criteria.milestone50_year = 6;
+    scenario().win_criteria.milestone75_year = 9;
+    scenario().is_open_play = false;
 
     const char* map_path = "Maps/_editor_win_rt.map";
     if (!game_file_editor_write_scenario(map_path)) {
@@ -384,23 +384,23 @@ int __test_editor_win_criteria_meta() {
 
     // Map-alone: wipe meta + mutate RAM, load must restore from scenario_info.
     editor_map_meta_remove(map_path);
-    g_scenario.win_criteria.culture.goal = 1;
-    g_scenario.win_criteria.prosperity.goal = 1;
-    g_scenario.win_criteria.population.goal = 1;
-    g_scenario.win_criteria.population.enabled = 0;
-    g_scenario.win_criteria.time_limit.enabled = 0;
-    g_scenario.win_criteria.time_limit.years = 0;
+    scenario().win_criteria.culture.goal = 1;
+    scenario().win_criteria.prosperity.goal = 1;
+    scenario().win_criteria.population.goal = 1;
+    scenario().win_criteria.population.enabled = 0;
+    scenario().win_criteria.time_limit.enabled = 0;
+    scenario().win_criteria.time_limit.years = 0;
     if (!game_file_editor_load_scenario(map_path)) {
         logs::info("[test:175] step=load_map_only_failed");
         return 0;
     }
-    if (g_scenario.win_criteria.culture.goal != 35 || g_scenario.win_criteria.prosperity.goal != 40
-        || !g_scenario.win_criteria.population.enabled || g_scenario.win_criteria.population.goal != 2500
-        || !g_scenario.win_criteria.time_limit.enabled || g_scenario.win_criteria.time_limit.years != 12) {
-        logs::info("[test:175] step=map_mismatch c=%d p=%d pop=%d/%d tl=%d/%d", g_scenario.win_criteria.culture.goal,
-          g_scenario.win_criteria.prosperity.goal, g_scenario.win_criteria.population.enabled,
-          g_scenario.win_criteria.population.goal, g_scenario.win_criteria.time_limit.enabled,
-          g_scenario.win_criteria.time_limit.years);
+    if (scenario().win_criteria.culture.goal != 35 || scenario().win_criteria.prosperity.goal != 40
+        || !scenario().win_criteria.population.enabled || scenario().win_criteria.population.goal != 2500
+        || !scenario().win_criteria.time_limit.enabled || scenario().win_criteria.time_limit.years != 12) {
+        logs::info("[test:175] step=map_mismatch c=%d p=%d pop=%d/%d tl=%d/%d", scenario().win_criteria.culture.goal,
+          scenario().win_criteria.prosperity.goal, scenario().win_criteria.population.enabled,
+          scenario().win_criteria.population.goal, scenario().win_criteria.time_limit.enabled,
+          scenario().win_criteria.time_limit.years);
         GamestateIO::delete_map("_editor_win_rt.map");
         return 0;
     }
@@ -409,46 +409,46 @@ int __test_editor_win_criteria_meta() {
     scenario_editor_set_culture(35);
     scenario_editor_set_prosperity(40);
     scenario_editor_set_population(2500);
-    if (!g_scenario.win_criteria.population.enabled) {
+    if (!scenario().win_criteria.population.enabled) {
         scenario_editor_toggle_population();
     }
     scenario_editor_set_time_limit(12);
-    if (!g_scenario.win_criteria.time_limit.enabled) {
+    if (!scenario().win_criteria.time_limit.enabled) {
         scenario_editor_toggle_time_limit();
     }
     if (!game_file_editor_write_scenario(map_path)) {
         logs::info("[test:175] step=rewrite_failed");
         return 0;
     }
-    g_scenario.win_criteria.culture.goal = 99;
-    g_scenario.win_criteria.population.goal = 9;
+    scenario().win_criteria.culture.goal = 99;
+    scenario().win_criteria.population.goal = 9;
     if (!game_file_editor_load_scenario(map_path)) {
         logs::info("[test:175] step=load_with_meta_failed");
         return 0;
     }
-    if (g_scenario.win_criteria.culture.goal != 35 || g_scenario.win_criteria.population.goal != 2500) {
-        logs::info("[test:175] step=meta_mismatch c=%d pop=%d", g_scenario.win_criteria.culture.goal,
-          g_scenario.win_criteria.population.goal);
+    if (scenario().win_criteria.culture.goal != 35 || scenario().win_criteria.population.goal != 2500) {
+        logs::info("[test:175] step=meta_mismatch c=%d pop=%d", scenario().win_criteria.culture.goal,
+          scenario().win_criteria.population.goal);
         GamestateIO::delete_map("_editor_win_rt.map");
         return 0;
     }
 
     // Play path: meta overrides after map unserialize.
-    g_scenario.win_criteria.culture.goal = 2;
+    scenario().win_criteria.culture.goal = 2;
     game_exit_editor();
     if (!GamestateIO::load_map("_editor_win_rt.map", true, true)) {
         logs::info("[test:175] step=load_play_failed");
         GamestateIO::delete_map("_editor_win_rt.map");
         return 0;
     }
-    const bool ok = g_scenario.win_criteria.culture.goal == 35 && g_scenario.win_criteria.prosperity.goal == 40
-                    && g_scenario.win_criteria.population.enabled && g_scenario.win_criteria.population.goal == 2500
-                    && g_scenario.win_criteria.time_limit.enabled && g_scenario.win_criteria.time_limit.years == 12
-                    && g_scenario.win_criteria.milestone25_year == 3;
+    const bool ok = scenario().win_criteria.culture.goal == 35 && scenario().win_criteria.prosperity.goal == 40
+                    && scenario().win_criteria.population.enabled && scenario().win_criteria.population.goal == 2500
+                    && scenario().win_criteria.time_limit.enabled && scenario().win_criteria.time_limit.years == 12
+                    && scenario().win_criteria.milestone25_year == 3;
     if (!ok) {
-        logs::info("[test:175] step=play_mismatch c=%d p=%d pop=%d tl=%d m25=%d", g_scenario.win_criteria.culture.goal,
-          g_scenario.win_criteria.prosperity.goal, g_scenario.win_criteria.population.goal,
-          g_scenario.win_criteria.time_limit.years, g_scenario.win_criteria.milestone25_year);
+        logs::info("[test:175] step=play_mismatch c=%d p=%d pop=%d tl=%d m25=%d", scenario().win_criteria.culture.goal,
+          scenario().win_criteria.prosperity.goal, scenario().win_criteria.population.goal,
+          scenario().win_criteria.time_limit.years, scenario().win_criteria.milestone25_year);
     }
 
     GamestateIO::delete_map("_editor_win_rt.map");
@@ -460,8 +460,8 @@ ANK_FUNCTION(__test_editor_win_criteria_meta);
 static bool editor_generated_map_valid(uint32_t seed, bool log_failure) {
     game_file_editor_generate_scenario_seeded(2, seed); // medium 80x80
 
-    const int mw = g_scenario.map.width;
-    const int mh = g_scenario.map.height;
+    const int mw = scenario().map.width;
+    const int mh = scenario().map.height;
     int water = 0;
     int road = 0;
     int meadow = 0;
@@ -483,12 +483,12 @@ static bool editor_generated_map_valid(uint32_t seed, bool log_failure) {
         }
     }
 
-    const bool entry_ok = g_scenario.entry_point.x() >= 0 && g_scenario.exit_point.x() >= 0;
+    const bool entry_ok = scenario().map.entry_point.x() >= 0 && scenario().map.exit_point.x() >= 0;
     const bool ok = water > 0 && road > 0 && entry_ok;
     if (!ok && log_failure) {
         logs::info("[test:173] seed=%u water=%d road=%d meadow=%d trees=%d rocks=%d entry=%d,%d exit=%d,%d", seed,
-          water, road, meadow, trees, rocks, g_scenario.entry_point.x(), g_scenario.entry_point.y(),
-          g_scenario.exit_point.x(), g_scenario.exit_point.y());
+          water, road, meadow, trees, rocks, scenario().map.entry_point.x(), scenario().map.entry_point.y(),
+          scenario().map.exit_point.x(), scenario().map.exit_point.y());
     }
     return ok;
 }
@@ -496,8 +496,8 @@ static bool editor_generated_map_valid(uint32_t seed, bool log_failure) {
 // Terrain hash of the current map, to check that a seed always gives the same map.
 static int editor_map_terrain_hash() {
     uint32_t h = 2166136261u;
-    for (int y = 0; y < g_scenario.map.height; y++) {
-        for (int x = 0; x < g_scenario.map.width; x++) {
+    for (int y = 0; y < scenario().map.height; y++) {
+        for (int x = 0; x < scenario().map.width; x++) {
             h = (h ^ (uint32_t)map_terrain_get(MAP_OFFSET(x, y))) * 16777619u;
         }
     }

@@ -19,7 +19,7 @@
 #include "grid/terrain.h"
 #include "io/io_buffer.h"
 #include "scenario/event_phrases.h"
-#include "scenario/map.h"
+#include "scenario/scenario.h"
 #include "scenario/scenario_event_manager.h"
 
 #include <algorithm>
@@ -272,7 +272,7 @@ bool campaign_carry_t::try_apply_to_fort(e_building_type fort_type, int formatio
         return false;
     }
 
-    tile2i entry = scenario_map_entry();
+    tile2i entry = scenario().map.entry_point;
     if (!entry.valid()) {
         entry = city_map().entry_point;
     }

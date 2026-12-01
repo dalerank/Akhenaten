@@ -12,7 +12,6 @@
 #include "grid/road_access.h"
 #include "grid/terrain.h"
 #include "js/js_register.h"
-#include "scenario/map.h"
 #include "scenario/scenario.h"
 
 const e_funeral_walker_action_tokens_t ANK_CONFIG_ENUM(e_funeral_walker_action_tokens)
@@ -22,12 +21,12 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_funeral_walker);
 namespace {
 
 tile2i map_edge_spawn_tile() {
-    scenario_map_init_entry_exit();
-    tile2i t = scenario_map_entry();
+    scenario().init_entry_exit();
+    tile2i t = scenario().map.entry_point;
     if (t.valid()) {
         return t;
     }
-    return tile2i(g_scenario.map.width - 1, g_scenario.map.height / 2);
+    return tile2i(scenario().map.width - 1, scenario().map.height / 2);
 }
 
 tile2i resolve_entry_tile() {
@@ -123,7 +122,7 @@ bool figure_funeral_walker::is_burial_tomb(building &b) {
 
 bool figure_funeral_walker::city_burial_provisions_complete() {
     for (int r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
-        const auto &bp = g_scenario.monuments.burial_provisions[r];
+        const auto& bp = scenario().monuments.burial_provisions[r];
         if (bp.dispatched < bp.required) {
             return false;
         }

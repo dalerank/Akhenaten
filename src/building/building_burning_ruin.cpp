@@ -137,7 +137,7 @@ bool building_burning_ruin::update() {
     }
 
     const int burned_days = RUIN_BURN_DAYS + 1 - base.fire_duration;
-    const int spread_check_mask = (g_scenario.climate == CLIMATE_DESERT) ? 3 : 7;
+    const int spread_check_mask = (scenario().climate == CLIMATE_DESERT) ? 3 : 7;
     if (burned_days & spread_check_mask) {
         return false;
     }

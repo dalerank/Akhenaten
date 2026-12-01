@@ -1,5 +1,4 @@
 #include "grid.h"
-#include "scenario/map.h"
 #include "point.h"
 
 int* tile2i::private_access(int i) {

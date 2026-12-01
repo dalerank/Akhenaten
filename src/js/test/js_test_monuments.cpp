@@ -65,7 +65,7 @@ static void __test_burial_provisions_force_dispatched(int resource, int dispatch
             d.burial_stock[resource] = 0;
         }
     });
-    g_scenario.monuments.burial_provisions[resource].dispatched = std::max(0, dispatched);
+    scenario().monuments.burial_provisions[resource].dispatched = std::max(0, dispatched);
     burial_provisions_migrate_city_pool_to_tombs();
 }
 ANK_FUNCTION_2(__test_burial_provisions_force_dispatched);
@@ -921,8 +921,8 @@ ANK_FUNCTION_2(__test_monument_set_all_progress);
 
 static void __test_burial_provisions_clear() {
     for (int r = 0; r < RESOURCES_MAX; r++) {
-        g_scenario.monuments.burial_provisions[r].required = 0;
-        g_scenario.monuments.burial_provisions[r].dispatched = 0;
+        scenario().monuments.burial_provisions[r].required = 0;
+        scenario().monuments.burial_provisions[r].dispatched = 0;
     }
     buildings_valid_do([](building& b) {
         auto* m = b.dcast_monument();
@@ -939,8 +939,8 @@ static bool __test_burial_provisions_set(int resource, int required) {
     if (resource <= RESOURCE_NONE || resource >= RESOURCES_MAX || required < 0) {
         return false;
     }
-    g_scenario.monuments.burial_provisions[resource].required = required;
-    g_scenario.monuments.burial_provisions[resource].dispatched = 0;
+    scenario().monuments.burial_provisions[resource].required = required;
+    scenario().monuments.burial_provisions[resource].dispatched = 0;
     return true;
 }
 ANK_FUNCTION_2(__test_burial_provisions_set);
@@ -964,7 +964,7 @@ static int __test_monument_add_burial_stock(int bid, int resource, int amount) {
         return 0;
     }
     const int added = m->add_burial_stock((e_resource)resource, amount);
-    g_scenario.monuments.burial_provisions[resource].dispatched += added;
+    scenario().monuments.burial_provisions[resource].dispatched += added;
     return added;
 }
 ANK_FUNCTION_3(__test_monument_add_burial_stock);

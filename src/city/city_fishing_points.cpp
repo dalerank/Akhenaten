@@ -3,7 +3,6 @@
 #include "game/sim_schedule.h"
 
 #include "scenario/scenario.h"
-#include "scenario/map.h"
 #include "figuretype/figure_fishing_point.h"
 #include "figuretype/figure_seagulls.h"
 #include "city/city.h"
@@ -26,7 +25,7 @@ city_fishing_points_t& city_fishing_points() {
 }
 
 void city_fishing_points_t::create() {
-    scenario_map_foreach_fishing_point([] (tile2i tile) {
+    scenario().foreach_fishing_point([](tile2i tile) {
         // OG: create_flotsam spawns FIGURE_SEAGULLS; create_fishing_points spawns JUMPING_FISH.
         figure_seagulls::create(tile);
         figure_fishing_point::create(tile);
@@ -34,7 +33,7 @@ void city_fishing_points_t::create() {
 }
 
 tile2i city_fishing_points_t::random_fishing_point(tile2i pos, bool free_only) {
-    const auto &fpoints = g_scenario.fishing_points;
+    const auto& fpoints = scenario().fishing_points;
 
     svector<tile2i, MAX_FISH_POINTS> apoints;
     std::copy_if(std::begin(fpoints), std::end(fpoints), std::back_inserter(apoints), [] (auto p) { return p.x() > 0; });
@@ -65,8 +64,8 @@ tile2i city_fishing_points_t::random_fishing_point(tile2i pos, bool free_only) {
 }
 
 tile2i city_fishing_points_t::closest_fishing_point(tile2i pos, bool free_only, tile2i exclude_tile) {
-    const auto &fpoints = g_scenario.fishing_points;
-    
+    const auto& fpoints = scenario().fishing_points;
+
     svector<tile2i, MAX_FISH_POINTS> apoints;
     std::copy_if(std::begin(fpoints), std::end(fpoints), std::back_inserter(apoints), [exclude_tile] (auto p) {
         return p.x() > 0 && p != exclude_tile;
@@ -125,7 +124,7 @@ void city_fishing_points_t::update_month(int points_num) {
     }
 
     int num_fishing_spots = 0;
-    g_scenario.fishing_points.assign(MAX_FISH_POINTS, tile2i::invalid);
+    scenario().fishing_points.assign(MAX_FISH_POINTS, tile2i::invalid);
 
     if (points_num >= 0) {
         num_fishing_spots = std::min<uint8_t>(MAX_FISH_POINTS, points_num);
@@ -146,7 +145,7 @@ void city_fishing_points_t::update_month(int points_num) {
     if (!deep_water.empty()) {
         for (int i = 0; i < num_fishing_spots; i++) {
             const int index = (int)(engine() % deep_water.size());
-            g_scenario.fishing_points[i] = tile2i(deep_water[index]);
+            scenario().fishing_points[i] = tile2i(deep_water[index]);
         }
     }
 
@@ -161,7 +160,7 @@ public:
         schedule.add({sim_step_fishing_points, SIM_PHASE_MONTH_CITY, [](int) {
                           if (game_features::gameplay_change_fishing_points_monthly_respawn.to_bool()
                               && g_empire.can_produce_resource(RESOURCE_FISH)
-                              && !g_scenario.events.blood_river_sweep_active()) {
+                              && !scenario().events.blood_river_sweep_active()) {
                               city_fishing_points().update_month();
                           }
                       }});

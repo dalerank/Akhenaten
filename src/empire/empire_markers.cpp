@@ -70,9 +70,9 @@ void empire_markers_t::rebuild() {
 // Only events the OG cycle runs attack (invasion_runs_og); mission raids come from JS and have no event.
 void empire_markers_t::add_invasions() {
     const auto& rules = empire_markers_rules;
-    for (int i = 0; i < g_scenario.events.events_count() && !markers.full(); i++) {
-        const event_ph_t* e = g_scenario.events.at(i);
-        if (!e || e->type != EVENT_TYPE_INVASION || !g_scenario.events.invasion_runs_og(*e)
+    for (int i = 0; i < scenario().events.events_count() && !markers.full(); i++) {
+        const event_ph_t* e = scenario().events.at(i);
+        if (!e || e->type != EVENT_TYPE_INVASION || !scenario().events.invasion_runs_og(*e)
             || !scenario_invasion_is_running(*e)) {
             continue;
         }
@@ -98,8 +98,8 @@ void empire_markers_t::add_invasions() {
 
 // OG empire_window.c:641-659 with editor/scenario_event_methods.c troops_request_state.
 void empire_markers_t::add_troops() {
-    for (int i = 0; i < g_scenario.events.events_count() && !markers.full(); i++) {
-        const event_ph_t* e = g_scenario.events.at(i);
+    for (int i = 0; i < scenario().events.events_count() && !markers.full(); i++) {
+        const event_ph_t* e = scenario().events.at(i);
         if (!e || e->type != EVENT_TYPE_REQUEST || !e->is_active || e->item.value != RESOURCE_TROOPS) {
             continue;
         }

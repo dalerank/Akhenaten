@@ -73,7 +73,7 @@ static void draw_foreground(int) {
         scenario_editor_demand_change_get(i, &demand_change);
         if (demand_change.year) {
             ui::label_number(demand_change.year, '+', " ", {x + 10, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);
-            ui::label_year(g_scenario.start_year + demand_change.year, {x + 35, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);
+            ui::label_year(scenario().start_year + demand_change.year, {x + 35, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);
             int offset = demand_change.resource + resource_image_offset(demand_change.resource, RESOURCE_IMAGE_ICON);
             ui::eimage(image_id_from_group(GROUP_EDITOR_RESOURCE_ICONS) + offset, vec2i{x + 115, y + 3});
             int width = ui::text(ui::str(44, 97), {x + 140, y + 6}, FONT_NORMAL_BLACK_ON_LIGHT);

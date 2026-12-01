@@ -207,7 +207,7 @@ namespace {
             return;
         }
 
-        if (g_scenario.climate == CLIMATE_DESERT) {
+        if (scenario().climate == CLIMATE_DESERT) {
             b.fire_risk += DESERT_FIRE_RISK_BONUS;
         }
         b.fire_risk += increment * factor;

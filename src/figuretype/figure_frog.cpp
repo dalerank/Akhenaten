@@ -75,7 +75,7 @@ void infest_by_chance(building& house) {
 } // namespace
 
 bool figure_frog::find_water(building& house, tile2i& out) {
-    const int limit = std::max(g_scenario.map.width, g_scenario.map.height);
+    const int limit = std::max(scenario().map.width, scenario().map.height);
     tile2i marsh_tile;
     tile2i water_tile;
     int marsh = limit;

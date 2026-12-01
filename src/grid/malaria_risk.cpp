@@ -11,7 +11,6 @@
 #include "grid/terrain.h"
 #include "grid/trees.h"
 #include "io/io_buffer.h"
-#include "scenario/map.h"
 
 
 malaria_risk_t ANK_VARIABLE_N(g_malaria_risk, "malaria_risk");

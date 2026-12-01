@@ -551,7 +551,7 @@ void figure_hunter_spear::figure_action() {
 
 void figure_hunter_spear::main_image_update() {
     // OG: central climate uses frame-only stick (no 32-dir shadow); others SpeAmbient spear+shadow.
-    if (g_scenario.climate == CLIMATE_CENTRAL) {
+    if (scenario().climate == CLIMATE_CENTRAL) {
         const int central = anim("central").first_img();
         if (central) {
             base.main_image_id = central + (base.progress_on_tile % 5);

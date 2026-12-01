@@ -5,7 +5,6 @@
 #include "grid/terrain.h"
 #include "grid/water.h"
 #include "io/io_buffer.h"
-#include "scenario/map.h"
 #include "grid/point.h"
 #include "grid/tiles.h"
 

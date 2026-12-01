@@ -17,5 +17,5 @@ void building_list_small_chunk::bind_data(io_buffer* iob) {
 
 void building_list_large_chunk::bind_data(io_buffer* iob) {
     iob->bind____skip(6000);
-    g_scenario.bind_data(iob, 2000);
+    scenario().bind_data(iob, 2000);
 }

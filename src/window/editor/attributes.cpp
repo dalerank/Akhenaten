@@ -84,7 +84,7 @@ static void start(void) {
     if (data.is_paused)
         input_box_resume(&scenario_description_input);
     else {
-        data.subtitle = g_scenario.subtitle.c_str();
+        data.subtitle = scenario().subtitle.c_str();
         input_box_start(&scenario_description_input, (uint8_t *)data.subtitle.data(), MAX_SUBTITLE - 1, 1);
     }
 }
@@ -116,7 +116,7 @@ static void draw_foreground(int) {
 
     ui::label(44, 76, {32, 125}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({212, 116}, {250, 30}, data.focus_button_id == 2);
-    ui::label(44, 77 + g_scenario.climate, {212, 125}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 250);
+    ui::label(44, 77 + scenario().climate, {212, 125}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 250);
 
     ui::label(44, 40, {32, 165}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({212, 156}, {250, 30}, data.focus_button_id == 3);
@@ -124,7 +124,7 @@ static void draw_foreground(int) {
     editor_request request;
     scenario_editor_request_get(0, &request);
     if (request.resource) {
-        ui::label_year(g_scenario.start_year + request.year, {222, 165}, FONT_NORMAL_BLACK_ON_LIGHT);
+        ui::label_year(scenario().start_year + request.year, {222, 165}, FONT_NORMAL_BLACK_ON_LIGHT);
         int width = ui::label_number(request.amount, '@', " ", {312, 165}, FONT_NORMAL_BLACK_ON_LIGHT);
         int offset = request.resource + resource_image_offset(request.resource, RESOURCE_IMAGE_ICON);
         ui::eimage(image_id_from_group(GROUP_EDITOR_RESOURCE_ICONS) + offset, {322 + width, 160});
@@ -134,7 +134,7 @@ static void draw_foreground(int) {
 
     ui::label(44, 41, {32, 205}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({212, 196}, {250, 30}, data.focus_button_id == 4);
-    ui::label(37, scenario_property_enemy(), {212, 205}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 250);
+    ui::label(37, scenario().enemy_id, {212, 205}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 250);
 
     ui::label(44, 42, {32, 245}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::button_border({212, 236}, {250, 30}, data.focus_button_id == 5);
@@ -142,7 +142,7 @@ static void draw_foreground(int) {
     editor_invasion invasion;
     scenario_editor_invasion_get(0, &invasion);
     if (invasion.type) {
-        ui::label_year(g_scenario.start_year + invasion.year, {222, 245}, FONT_NORMAL_BLACK_ON_LIGHT);
+        ui::label_year(scenario().start_year + invasion.year, {222, 245}, FONT_NORMAL_BLACK_ON_LIGHT);
         int width = ui::label_number(invasion.amount, '@', " ", {302, 245}, FONT_NORMAL_BLACK_ON_LIGHT);
         ui::label(34, invasion.type, {302 + width, 245}, FONT_NORMAL_BLACK_ON_LIGHT);
     } else {
@@ -169,7 +169,7 @@ static void draw_foreground(int) {
       184);
 
     ui::button_border({18, 278}, {184, 144}, 0);
-    ui::eimage(image_id_from_group(GROUP_EDITOR_SCENARIO_IMAGE) + g_scenario.image_id, {20, 280});
+    ui::eimage(image_id_from_group(GROUP_EDITOR_SCENARIO_IMAGE) + scenario().image_id, {20, 280});
 
     arrow_buttons_draw(image_arrows, 2, false, g_screen.dialog_offset);
 
@@ -261,7 +261,7 @@ static void button_generate_map(int param1, int param2) {
 
 static void change_climate(int param1, int param2) {
     scenario_editor_cycle_climate();
-    //    image_load_main_paks(g_scenario.climate, 1, 0);
+    //    image_load_main_paks(scenario().climate, 1, 0);
     widget_minimap_invalidate();
 }
 

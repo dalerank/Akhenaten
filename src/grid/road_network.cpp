@@ -5,7 +5,6 @@
 #include "grid/grid.h"
 #include "grid/routing/routing_terrain.h"
 #include "grid/terrain.h"
-#include "scenario/map.h"
 
 #include <string.h>
 

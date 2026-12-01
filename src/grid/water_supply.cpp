@@ -16,8 +16,6 @@
 #include "grid/image.h"
 #include "grid/property.h"
 #include "grid/terrain.h"
-#include "scenario/map.h"
-#include "scenario/map.h"
 #include "scenario/scenario.h"
 #include "tiles.h"
 

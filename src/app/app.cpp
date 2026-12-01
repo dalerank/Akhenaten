@@ -60,7 +60,7 @@ void app_handle_close_request() {
     }
 
     if (editor_is_active()) {
-        if (g_scenario.is_saved) {
+        if (scenario().is_saved) {
             g_app.quit = true;
             return;
         }

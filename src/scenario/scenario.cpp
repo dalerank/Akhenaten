@@ -28,14 +28,18 @@
 #include <cstring>
 #include <initializer_list>
 
-scenario_data_t g_scenario;
+scenario_data_t& scenario() {
+    static scenario_data_t instance;
+    return instance;
+}
+
 std::unordered_set<custom_mission_config> ANK_VARIABLE(custom_missions);
 
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_scenario_load_meta_data) {
-    mission_id_t missionid(g_scenario.campaign_scenario_id);
+    mission_id_t missionid(scenario().campaign_scenario_id);
 
-    g_scenario.load_metadata(missionid, /*is_new_mission*/ true);
-    js_register_mission_vars(g_scenario.vars);
+    scenario().load_metadata(missionid, /*is_new_mission*/ true);
+    js_register_mission_vars(scenario().vars);
 }
 
 int get_custom_mission_id(xstring mission) {
@@ -107,7 +111,7 @@ int scenario_data_t::city_tax_percentage() const {
 // allowed_buildings from the map's own editor flags (pak_reserved slots 1..45),
 // plus the buildings the original game never gates (housing, farms, industry,
 // guilds, temples of known gods, monuments chosen in the editor).
-static void scenario_allow_list(scenario_data_t &sc, std::initializer_list<e_building_type> types) {
+static void scenario_allow_list(scenario_data_t& sc, std::initializer_list<e_building_type> types) {
     for (const e_building_type t : types) {
         sc.allowed_buildings[t] = true;
     }
@@ -272,7 +276,7 @@ void scenario_data_t::apply_editor_allowed_buildings() {
     allow_monument_def(monuments.third);
 }
 
-void scenario_data_t::load_metadata(const mission_id_t &missionid, bool is_new_mission) {
+void scenario_data_t::load_metadata(const mission_id_t& missionid, bool is_new_mission) {
     bool mission_config_found = false;
     fog_of_war = {};
     g_config_arch.r_section(missionid, [this, is_new_mission, &mission_config_found](archive arch) {
@@ -329,10 +333,10 @@ void scenario_data_t::load_metadata(const mission_id_t &missionid, bool is_new_m
             vec2i v = arch.r_vec2i(name, cur);
             dest = tile2i(v.x, v.y);
         };
-        overlay_tile("entry_point", entry_point);
-        overlay_tile("exit_point", exit_point);
-        overlay_tile("river_entry_point", river_entry_point);
-        overlay_tile("river_exit_point", river_exit_point);
+        overlay_tile("entry_point", map.entry_point);
+        overlay_tile("exit_point", map.exit_point);
+        overlay_tile("river_entry_point", map.river_entry_point);
+        overlay_tile("river_exit_point", map.river_exit_point);
         overlay_tile("earthquake_point", earthquake_point);
         // disembark_points: mission config only (pak discarded). Absent key → empty.
         arch.r_vector("disembark_points", disembark_points, MAX_DISEMBARK_POINTS);
@@ -417,18 +421,17 @@ void scenario_data_t::bind_data(io_buffer* iob, size_t size) {
     }
 }
 
-bool scenario_building_allowed(e_building_type building_type) {
+bool scenario_data_t::building_allowed(e_building_type building_type) const {
     if (building_type == BUILDING_DOCK_UP) {
-        return g_scenario.allowed_buildings[BUILDING_DOCK]
-            || g_scenario.allowed_buildings[BUILDING_DOCK_UP];
+        return allowed_buildings[BUILDING_DOCK] || allowed_buildings[BUILDING_DOCK_UP];
     }
-    return g_scenario.allowed_buildings[building_type];
+    return allowed_buildings[building_type];
 }
 
-void scenario_building_allow(e_building_type btype, bool allow) {
-    g_scenario.allowed_buildings[btype] = allow;
+void scenario_data_t::allow_building(e_building_type btype, bool allow) {
+    allowed_buildings[btype] = allow;
     if (btype == BUILDING_DOCK) {
-        g_scenario.allowed_buildings[BUILDING_DOCK_UP] = allow;
+        allowed_buildings[BUILDING_DOCK_UP] = allow;
     }
 }
 
@@ -439,7 +442,7 @@ int16_t scenario_data_t::pak_editor_allow_flag(int slot) const {
     return pak_reserved[slot - 1];
 }
 
-int scenario_editor_allow_mapped_types(int slot, e_building_type *out, int max_out) {
+int scenario_data_t::editor_allow_mapped_types(int slot, e_building_type* out, int max_out) {
     if (!out || max_out <= 0) {
         return 0;
     }
@@ -455,18 +458,6 @@ int scenario_editor_allow_mapped_types(int slot, e_building_type *out, int max_o
     }
 }
 
-int scenario_building_image_native_hut() {
-    return g_scenario.native_images.hut;
-}
-
-int scenario_building_image_native_meeting() {
-    return g_scenario.native_images.meeting;
-}
-
-int scenario_building_image_native_crops() {
-    return g_scenario.native_images.crops;
-}
-
 // fancy lambdas! probably gonna create many problems down the road. :3
 e_scenario_mode scenario_data_t::mode() {
     return scmode;
@@ -479,7 +470,7 @@ bool scenario_data_t::is_scenario_id(xspan<int> missions) {
     }
 
     for (const int rank : missions) {
-        if (g_scenario.campaign_scenario_id == rank - 1) {
+        if (campaign_scenario_id == rank - 1) {
             return true;
         }
     }
@@ -487,19 +478,8 @@ bool scenario_data_t::is_scenario_id(xspan<int> missions) {
     return false;
 }
 
-void scenario_set_name(pcstr name) {
-    g_scenario.scenario_name = (name && *name) ? name : "";
-}
-
-int scenario_open_play_id() {
-    return g_scenario.open_play_scenario_id;
-}
-
-int scenario_property_enemy() {
-    return g_scenario.enemy_id;
-}
-int scenario_property_player_rank() {
-    return g_scenario.player_rank;
+void scenario_data_t::set_name(pcstr name) {
+    scenario_name = (name && *name) ? name : "";
 }
 
 void scenario_data_t::update() {
@@ -511,10 +491,10 @@ void scenario_data_t::update() {
 class scenario_system : public sim_system {
 public:
     const char* name() const override { return "scenario"; }
-    void on_reset() override { g_scenario.campaign_scenario_id = -1; }
+    void on_reset() override { scenario().campaign_scenario_id = -1; }
     void push_save_sections() override { g_chunk_io.push_chunk<city_scenario_chunk>(city_scenario_chunk::size, false); }
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_scenario, SIM_PHASE_TICK_END, [](int) { g_scenario.update(); }});
+        schedule.add({sim_step_scenario, SIM_PHASE_TICK_END, [](int) { scenario().update(); }});
     }
 };
 

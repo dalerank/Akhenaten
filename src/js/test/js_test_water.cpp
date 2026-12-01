@@ -42,8 +42,8 @@ static void __test_shipyard_set_water_access_to_figure(int bid, int fid) {
 ANK_FUNCTION_2(__test_shipyard_set_water_access_to_figure);
 
 static void __test_set_scenario_river_points(int entry_x, int entry_y, int exit_x, int exit_y) {
-    g_scenario.river_entry_point = (entry_x < 0 || entry_y < 0) ? tile2i::invalid : tile2i(entry_x, entry_y);
-    g_scenario.river_exit_point = (exit_x < 0 || exit_y < 0) ? tile2i::invalid : tile2i(exit_x, exit_y);
+    scenario().map.river_entry_point = (entry_x < 0 || entry_y < 0) ? tile2i::invalid : tile2i(entry_x, entry_y);
+    scenario().map.river_exit_point = (exit_x < 0 || exit_y < 0) ? tile2i::invalid : tile2i(exit_x, exit_y);
 }
 ANK_FUNCTION_4(__test_set_scenario_river_points);
 
@@ -100,7 +100,7 @@ static void __test_make_floodplain_water(int x, int y) {
 ANK_FUNCTION_2(__test_make_floodplain_water);
 
 static void __test_clear_scenario_fishing_points() {
-    g_scenario.fishing_points.assign(MAX_FISH_POINTS, tile2i::invalid);
+    scenario().fishing_points.assign(MAX_FISH_POINTS, tile2i::invalid);
 }
 ANK_FUNCTION(__test_clear_scenario_fishing_points);
 
@@ -108,10 +108,10 @@ static void __test_set_scenario_fishing_point(int index, int x, int y) {
     if (index < 0 || index >= MAX_FISH_POINTS) {
         return;
     }
-    if ((int)g_scenario.fishing_points.size() <= index) {
-        g_scenario.fishing_points.resize(index + 1, tile2i::invalid);
+    if ((int)scenario().fishing_points.size() <= index) {
+        scenario().fishing_points.resize(index + 1, tile2i::invalid);
     }
-    g_scenario.fishing_points[index] = tile2i(x, y);
+    scenario().fishing_points[index] = tile2i(x, y);
 }
 ANK_FUNCTION_3(__test_set_scenario_fishing_point);
 

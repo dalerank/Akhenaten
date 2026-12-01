@@ -9,7 +9,6 @@
 #include "grid/ring.h"
 #include "grid/terrain.h"
 #include "io/io_buffer.h"
-#include "scenario/map.h"
 #include "city/city.h"
 #include "city/city_buildings.h"
 #include "js/js_game.h"

@@ -543,7 +543,10 @@ void __game_editor_create_scenario(int size) { game_file_editor_create_scenario(
 bool __game_init_editor() { return game_init_editor(); } ANK_FUNCTION(__game_init_editor)
 void __game_exit_editor() { game_exit_editor(); } ANK_FUNCTION(__game_exit_editor)
 bool __editor_is_active() { return editor_is_active() != 0; } ANK_FUNCTION(__editor_is_active)
-bool __scenario_is_saved() { return g_scenario.is_saved; } ANK_FUNCTION(__scenario_is_saved)
+bool __scenario_is_saved() {
+    return scenario().is_saved;
+}
+ANK_FUNCTION(__scenario_is_saved)
 void __scenario_editor_clear_predator_herd_points() { scenario_editor_clear_predator_herd_points(); } ANK_FUNCTION(__scenario_editor_clear_predator_herd_points)
 void __scenario_editor_clear_fishing_points() { scenario_editor_clear_fishing_points(); } ANK_FUNCTION(__scenario_editor_clear_fishing_points)
 void __scenario_editor_clear_invasion_points() { scenario_editor_clear_invasion_points(); } ANK_FUNCTION(__scenario_editor_clear_invasion_points)
@@ -570,7 +573,10 @@ void __log_marker(pcstr message) {
     logs::info("%s", message);
 }
 ANK_FUNCTION_1(__log_marker);
-void __scenario_init() { g_scenario.init(); } ANK_FUNCTION(__scenario_init)
+void __scenario_init() {
+    scenario().init();
+}
+ANK_FUNCTION(__scenario_init)
 void __debug_crash() {
     events::emit(event_city_warning{ "Trying to crash the game" });
     const int *p = nullptr;

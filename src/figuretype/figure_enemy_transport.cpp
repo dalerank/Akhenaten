@@ -16,7 +16,6 @@
 #include "input/mouse.h"
 #include "js/js_register.h"
 #include "scenario/invasion_auto_resolve.h"
-#include "scenario/map.h"
 #include "scenario/scenario.h"
 #include "scenario/scenario_invasion.h"
 #include "widget/widget_city.h"
@@ -168,7 +167,7 @@ void figure_enemy_transport::action_wait() {
         route_remove();
         return;
     }
-    base.destination_tile = scenario_map_river_exit();
+    base.destination_tile = scenario().map.river_exit_point;
     advance_action(ACTION_17_ENEMY_TRANSPORT_LEAVING);
 }
 
@@ -272,8 +271,8 @@ void figure_enemy_transport::action_go_away() {
         if (direction() != DIR_FIGURE_NONE) {
             return;
         }
-        const tile2i entry = scenario_map_river_entry();
-        const tile2i exit = scenario_map_river_exit();
+        const tile2i entry = scenario().map.river_entry_point;
+        const tile2i exit = scenario().map.river_exit_point;
         if (base.tile == entry) {
             base.destination_tile = exit;
             route_remove();

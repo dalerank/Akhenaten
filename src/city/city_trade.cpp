@@ -102,7 +102,7 @@ int city_trade_t::monument_need(e_resource resource) const {
     });
 
     for (
-      const int monument_id : {g_scenario.monuments.first, g_scenario.monuments.second, g_scenario.monuments.third}) {
+      const int monument_id : {scenario().monuments.first, scenario().monuments.second, scenario().monuments.third}) {
         const auto& needs = empire_trade_rules.monument_unplaced_needs;
         auto need = std::find_if(needs.begin(), needs.end(), [&](auto& n) { return n.monument == monument_id; });
         if (monument_id <= 0 || need == needs.end()) {
@@ -183,7 +183,7 @@ void city_trade_t::update_export_keep() {
     auto& keep = export_keep;
     keep[RESOURCE_NONE] = 0;
     for (e_resource r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
-        const auto& provisions = g_scenario.monuments.burial_provisions[r];
+        const auto& provisions = scenario().monuments.burial_provisions[r];
         const int amount = requested[r] + (provisions.required - provisions.dispatched) * 100;
         const int good_index = trade_recommended_good_index(r);
         const int base = good_index >= 0 ? recommended_keep(good_index) : material_keep(r);

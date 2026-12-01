@@ -64,7 +64,7 @@ void map_tree_foreach_tile(void (*callback)(int grid_offset)) {
 
 void map_tree_growth_update() {
     OZZY_PROFILER_FUNCTION();
-    const auto &opt = g_scenario.env.tree_grow;
+    const auto& opt = scenario().env.tree_grow;
     for (int tile_offset : map_trees().tiles) {
         vegetation_tile_update(tile_offset, opt);
     }

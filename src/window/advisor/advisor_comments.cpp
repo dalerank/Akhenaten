@@ -690,8 +690,8 @@ namespace {
     }
 
     void gather_requests(advisor_city_state& s) {
-        for (int i = 0, size = g_scenario.events.events_count(); i < size; i++) {
-            const event_ph_t* e = g_scenario.events.at(i);
+        for (int i = 0, size = scenario().events.events_count(); i < size; i++) {
+            const event_ph_t* e = scenario().events.at(i);
             if (!e || e->type != EVENT_TYPE_REQUEST || !e->is_active) {
                 continue;
             }
@@ -741,7 +741,7 @@ advisor_city_state advisor_city_state_current() {
     s.no_immigration_cause = city_migration().no_immigration_cause;
     s.unemployment_percentage = city_labor().unemployment_percentage;
     s.workers_needed = city_labor().workers_needed;
-    s.kingdom_supplies_grain = g_scenario.kingdom_supplies_grain;
+    s.kingdom_supplies_grain = scenario().kingdom_supplies_grain;
     s.food_supply_months = city_resource().food_supply_months;
     s.food_stored_total = (int)city_resource().granary_total_stored;
     s.food_needed_per_month = city_resource().food_needed_per_month;

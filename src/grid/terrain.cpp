@@ -13,7 +13,6 @@
 #include "grid/trees.h"
 #include "grid/routing/routing.h"
 #include "grid/wall_material.h"
-#include "scenario/map.h"
 #include "vegetation.h"
 #include "water.h"
 

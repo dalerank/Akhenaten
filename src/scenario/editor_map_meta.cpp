@@ -67,7 +67,7 @@ void snapshot_slots(request_slot_snap *slots) {
     for (int i = 0; i < event_manager_t::editor_request_slots; ++i) {
         slots[i].filled = false;
         memset(&slots[i].req, 0, sizeof(slots[i].req));
-        g_scenario.events.editor_request_get(i, &slots[i].req);
+        scenario().events.editor_request_get(i, &slots[i].req);
         if (slots[i].req.resource != RESOURCE_NONE && slots[i].req.amount > 0) {
             slots[i].filled = true;
         }
@@ -75,10 +75,10 @@ void snapshot_slots(request_slot_snap *slots) {
 }
 
 void restore_slots(const request_slot_snap *slots) {
-    g_scenario.events.clear_for_editor();
+    scenario().events.clear_for_editor();
     for (int i = 0; i < event_manager_t::editor_request_slots; ++i) {
         if (slots[i].filled) {
-            g_scenario.events.editor_request_save(i, &slots[i].req);
+            scenario().events.editor_request_save(i, &slots[i].req);
         }
     }
 }
@@ -164,7 +164,7 @@ int count_filled_requests(const request_slot_snap *slots) {
 int count_filled_invasions() {
     int n = 0;
     for (int i = 0; i < MAX_INVASIONS; ++i) {
-        if (g_scenario.invasions[i].type) {
+        if (scenario().invasions[i].type) {
             ++n;
         }
     }
@@ -174,7 +174,7 @@ int count_filled_invasions() {
 int count_filled_price_changes() {
     int n = 0;
     for (int i = 0; i < MAX_PRICE_CHANGES; ++i) {
-        if (g_scenario.price_changes[i].resource != RESOURCE_NONE && g_scenario.price_changes[i].year) {
+        if (scenario().price_changes[i].resource != RESOURCE_NONE && scenario().price_changes[i].year) {
             ++n;
         }
     }
@@ -184,7 +184,7 @@ int count_filled_price_changes() {
 int count_filled_demand_changes() {
     int n = 0;
     for (int i = 0; i < MAX_DEMAND_CHANGES; ++i) {
-        if (g_scenario.demand_changes[i].resource != RESOURCE_NONE && g_scenario.demand_changes[i].year) {
+        if (scenario().demand_changes[i].resource != RESOURCE_NONE && scenario().demand_changes[i].year) {
             ++n;
         }
     }
@@ -192,14 +192,14 @@ int count_filled_demand_changes() {
 }
 
 bool win_criteria_active() {
-    const auto &w = g_scenario.win_criteria;
-    return w.culture.enabled || w.prosperity.enabled || w.monuments.enabled || w.kingdom.enabled
-           || w.population.enabled || w.housing_count.enabled || w.housing_level.enabled
-           || w.time_limit.enabled || w.survival_time.enabled || g_scenario.is_open_play;
+    const auto& w = scenario().win_criteria;
+    return w.culture.enabled || w.prosperity.enabled || w.monuments.enabled || w.kingdom.enabled || w.population.enabled
+           || w.housing_count.enabled || w.housing_level.enabled || w.time_limit.enabled || w.survival_time.enabled
+           || scenario().is_open_play;
 }
 
 void apply_win_criteria_block(pcstr block) {
-    auto &w = g_scenario.win_criteria;
+    auto& w = scenario().win_criteria;
     int v = 0;
     if (read_int_field(block, "culture_enabled", &v))
         w.culture.enabled = v ? 1 : 0;
@@ -244,28 +244,28 @@ void apply_win_criteria_block(pcstr block) {
     if (read_int_field(block, "milestone75", &v))
         w.milestone75_year = v;
     if (read_int_field(block, "open_play", &v))
-        g_scenario.is_open_play = v != 0;
+        scenario().is_open_play = v != 0;
 }
 
 } // namespace
 
 void editor_invasions_clear() {
     for (int i = 0; i < MAX_INVASIONS; ++i) {
-        g_scenario.invasions[i] = {};
-        g_scenario.invasions[i].from = 8;
-        g_scenario.invasions[i].attack_type = FORMATION_ATTACK_FOOD_CHAIN;
+        scenario().invasions[i] = {};
+        scenario().invasions[i].from = 8;
+        scenario().invasions[i].attack_type = FORMATION_ATTACK_FOOD_CHAIN;
     }
 }
 
 void editor_price_changes_clear() {
     for (int i = 0; i < MAX_PRICE_CHANGES; ++i) {
-        g_scenario.price_changes[i] = {};
+        scenario().price_changes[i] = {};
     }
 }
 
 void editor_demand_changes_clear() {
     for (int i = 0; i < MAX_DEMAND_CHANGES; ++i) {
-        g_scenario.demand_changes[i] = {};
+        scenario().demand_changes[i] = {};
     }
 }
 
@@ -285,7 +285,7 @@ vfs::path editor_map_meta_path(pcstr map_path) {
 void editor_requests_preserve_begin() {
     snapshot_slots(g_preserve);
     g_preserve_active = true;
-    g_scenario.events.clear_for_editor();
+    scenario().events.clear_for_editor();
 }
 
 void editor_requests_preserve_end() {
@@ -358,7 +358,7 @@ bool editor_map_meta_write(pcstr map_path) {
 
     std::fputs("\tinvasions [\n", fp);
     for (int i = 0; i < MAX_INVASIONS; ++i) {
-        const invasion_t &inv = g_scenario.invasions[i];
+        const invasion_t& inv = scenario().invasions[i];
         if (!inv.type) {
             continue;
         }
@@ -375,7 +375,7 @@ bool editor_map_meta_write(pcstr map_path) {
 
     std::fputs("\tprice_changes [\n", fp);
     for (int i = 0; i < MAX_PRICE_CHANGES; ++i) {
-        const price_change_t &pc = g_scenario.price_changes[i];
+        const price_change_t& pc = scenario().price_changes[i];
         if (pc.resource == RESOURCE_NONE || !pc.year) {
             continue;
         }
@@ -392,7 +392,7 @@ bool editor_map_meta_write(pcstr map_path) {
 
     std::fputs("\tdemand_changes [\n", fp);
     for (int i = 0; i < MAX_DEMAND_CHANGES; ++i) {
-        const demand_change_t &dc = g_scenario.demand_changes[i];
+        const demand_change_t& dc = scenario().demand_changes[i];
         if (dc.resource == RESOURCE_NONE || !dc.year) {
             continue;
         }
@@ -408,42 +408,26 @@ bool editor_map_meta_write(pcstr map_path) {
     std::fputs("\t]\n", fp);
 
     if (win_n) {
-        const auto &w = g_scenario.win_criteria;
+        const auto& w = scenario().win_criteria;
         std::fputs("\twin_criteria {\n", fp);
         std::fprintf(fp,
-                     "\t\tculture_enabled: %d, culture_goal: %d\n"
-                     "\t\tprosperity_enabled: %d, prosperity_goal: %d\n"
-                     "\t\tmonuments_enabled: %d, monuments_goal: %d\n"
-                     "\t\tkingdom_enabled: %d, kingdom_goal: %d\n"
-                     "\t\tpopulation_enabled: %d, population_goal: %d\n"
-                     "\t\thousing_count_enabled: %d, housing_count_goal: %d\n"
-                     "\t\thousing_level_enabled: %d, housing_level_goal: %d\n"
-                     "\t\ttime_limit_enabled: %d, time_limit_years: %d\n"
-                     "\t\tsurvival_enabled: %d, survival_years: %d\n"
-                     "\t\tmilestone25: %d, milestone50: %d, milestone75: %d\n"
-                     "\t\topen_play: %d\n",
-                     w.culture.enabled ? 1 : 0,
-                     w.culture.goal,
-                     w.prosperity.enabled ? 1 : 0,
-                     w.prosperity.goal,
-                     w.monuments.enabled ? 1 : 0,
-                     w.monuments.goal,
-                     w.kingdom.enabled ? 1 : 0,
-                     w.kingdom.goal,
-                     w.population.enabled ? 1 : 0,
-                     w.population.goal,
-                     w.housing_count.enabled ? 1 : 0,
-                     w.housing_count.goal,
-                     w.housing_level.enabled ? 1 : 0,
-                     w.housing_level.goal,
-                     w.time_limit.enabled ? 1 : 0,
-                     w.time_limit.years,
-                     w.survival_time.enabled ? 1 : 0,
-                     w.survival_time.years,
-                     w.milestone25_year,
-                     w.milestone50_year,
-                     w.milestone75_year,
-                     g_scenario.is_open_play ? 1 : 0);
+          "\t\tculture_enabled: %d, culture_goal: %d\n"
+          "\t\tprosperity_enabled: %d, prosperity_goal: %d\n"
+          "\t\tmonuments_enabled: %d, monuments_goal: %d\n"
+          "\t\tkingdom_enabled: %d, kingdom_goal: %d\n"
+          "\t\tpopulation_enabled: %d, population_goal: %d\n"
+          "\t\thousing_count_enabled: %d, housing_count_goal: %d\n"
+          "\t\thousing_level_enabled: %d, housing_level_goal: %d\n"
+          "\t\ttime_limit_enabled: %d, time_limit_years: %d\n"
+          "\t\tsurvival_enabled: %d, survival_years: %d\n"
+          "\t\tmilestone25: %d, milestone50: %d, milestone75: %d\n"
+          "\t\topen_play: %d\n",
+          w.culture.enabled ? 1 : 0, w.culture.goal, w.prosperity.enabled ? 1 : 0, w.prosperity.goal,
+          w.monuments.enabled ? 1 : 0, w.monuments.goal, w.kingdom.enabled ? 1 : 0, w.kingdom.goal,
+          w.population.enabled ? 1 : 0, w.population.goal, w.housing_count.enabled ? 1 : 0, w.housing_count.goal,
+          w.housing_level.enabled ? 1 : 0, w.housing_level.goal, w.time_limit.enabled ? 1 : 0, w.time_limit.years,
+          w.survival_time.enabled ? 1 : 0, w.survival_time.years, w.milestone25_year, w.milestone50_year,
+          w.milestone75_year, scenario().is_open_play ? 1 : 0);
         std::fputs("\t}\n", fp);
     }
 
@@ -522,7 +506,7 @@ bool editor_map_meta_load(pcstr map_path) {
             read_resource_field(block.c_str(), &resource);
 
             if (slot >= 0 && slot < MAX_DEMAND_CHANGES && resource != RESOURCE_NONE && year > 0) {
-                demand_change_t &dc = g_scenario.demand_changes[slot];
+                demand_change_t& dc = scenario().demand_changes[slot];
                 dc.year = year;
                 dc.resource = resource;
                 dc.route_id = route_id;
@@ -541,7 +525,7 @@ bool editor_map_meta_load(pcstr map_path) {
             read_resource_field(block.c_str(), &resource);
 
             if (slot >= 0 && slot < MAX_PRICE_CHANGES && resource != RESOURCE_NONE && year > 0) {
-                price_change_t &pc = g_scenario.price_changes[slot];
+                price_change_t& pc = scenario().price_changes[slot];
                 pc.year = year;
                 pc.resource = resource;
                 pc.amount = amount;
@@ -568,7 +552,7 @@ bool editor_map_meta_load(pcstr map_path) {
                 r.amount = amount;
                 r.deadline_years = deadline_years;
                 r.kingdom = kingdom;
-                g_scenario.events.editor_request_save(slot, &r);
+                scenario().events.editor_request_save(slot, &r);
                 any = true;
             }
         } else if (has_key(block.c_str(), "type")) {
@@ -584,7 +568,7 @@ bool editor_map_meta_load(pcstr map_path) {
             read_int_field(block.c_str(), "attack_type", &attack_type);
 
             if (slot >= 0 && slot < MAX_INVASIONS && type > 0 && amount > 0) {
-                invasion_t &inv = g_scenario.invasions[slot];
+                invasion_t& inv = scenario().invasions[slot];
                 inv.year = year;
                 inv.type = type;
                 inv.amount = amount;

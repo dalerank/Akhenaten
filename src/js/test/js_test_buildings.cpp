@@ -121,7 +121,7 @@ static int __test_building_create(int type, int x, int y) {
         if (building* existing = city_buildings().first((e_building_type)type)) {
             return existing->id;
         }
-        place.set(g_scenario.map.width / 2, g_scenario.map.height / 2);
+        place.set(scenario().map.width / 2, scenario().map.height / 2);
     }
 
     building* b = city_buildings().create((e_building_type)type, place, 0);

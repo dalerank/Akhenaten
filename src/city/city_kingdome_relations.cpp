@@ -33,13 +33,13 @@ city_kingdome_t& city_kingdome() {
 }
 
 void city_kingdome_t::load_scenario(int rank, int load_type) {
-    rating = g_scenario.starting_kingdom();
+    rating = scenario().starting_kingdom();
     personal_savings = 0;
-    const bool custom_scenario = (g_scenario.mode() != e_scenario_normal);
+    const bool custom_scenario = (scenario().mode() != e_scenario_normal);
 
     if (custom_scenario) {
         personal_savings = 0;
-        player_rank = (int8_t)scenario_property_player_rank();
+        player_rank = (int8_t)scenario().player_rank;
     } else if (load_type == e_session_mission) {
         // player_rank already set from mission JS in load_metadata.
         // Accept override only for a valid salary rank (0..10) — never scenario_id.
@@ -62,7 +62,7 @@ void city_kingdome_t::update_debt_state() {
         return;
     }
 
-    const int rescue_loan = g_scenario.rescue_loan();
+    const int rescue_loan = scenario().rescue_loan();
 
     switch (debt_state) {
     case e_debt_none:
@@ -177,7 +177,7 @@ void city_kingdome_t::process_invasion() {
 void city_kingdome_t::update() {
     OZZY_PROFILER_FUNCTION();
     update_debt_state();
-    g_scenario.events.update_kingdom_favour();
+    scenario().events.update_kingdom_favour();
     process_invasion();
     events::emit(event_kingdome_update_gifts{(int)personal_savings});
 }
@@ -274,7 +274,7 @@ bool city_kingdome_t::force_attack(int size) {
 }
 
 void city_kingdome_t::advance_month() {
-    if (g_scenario.is_open_play) {
+    if (scenario().is_open_play) {
         rating = 50;
         return;
     }
@@ -289,7 +289,7 @@ void city_kingdome_t::advance_month() {
 
 // OG update_kingdom_yearly; the monthly part (gift timer, clamp) already ran in advance_month.
 void city_kingdome_t::advance_year() {
-    if (g_scenario.is_open_play) {
+    if (scenario().is_open_play) {
         rating = 50;
         return;
     }
@@ -300,8 +300,8 @@ void city_kingdome_t::advance_year() {
 
     int r = rating;
     const bool can_update_rating = !game_features::gameplay_save_year_kingdome_rating;
-    const bool is_custom_map = ((g_scenario.mode() != e_scenario_normal));
-    if (can_update_rating && (is_custom_map || g_scenario.campaign_scenario_id >= params().yearly_decay_from_mission)) {
+    const bool is_custom_map = ((scenario().mode() != e_scenario_normal));
+    if (can_update_rating && (is_custom_map || scenario().campaign_scenario_id >= params().yearly_decay_from_mission)) {
         r += params().yearly_decay;
     }
 
@@ -345,27 +345,27 @@ void city_kingdome_t::advance_year() {
     auto& ratings = city_ratings();
     if (milestone_pct) {
         int bonus = 1;
-        if (g_scenario.win_criteria.culture.target()
-            && ratings.culture < calc_adjust_with_percentage(g_scenario.win_criteria.culture.target(), milestone_pct)) {
+        if (scenario().win_criteria.culture.target()
+            && ratings.culture < calc_adjust_with_percentage(scenario().win_criteria.culture.target(), milestone_pct)) {
             bonus = 0;
         }
-        if (g_scenario.win_criteria.prosperity.target()
+        if (scenario().win_criteria.prosperity.target()
             && ratings.prosperity
-                 < calc_adjust_with_percentage(g_scenario.win_criteria.prosperity.target(), milestone_pct)) {
+                 < calc_adjust_with_percentage(scenario().win_criteria.prosperity.target(), milestone_pct)) {
             bonus = 0;
         }
-        if (g_scenario.win_criteria.monuments.target()
+        if (scenario().win_criteria.monuments.target()
             && ratings.monument
-                 < calc_adjust_with_percentage(g_scenario.win_criteria.monuments.target(), milestone_pct)) {
+                 < calc_adjust_with_percentage(scenario().win_criteria.monuments.target(), milestone_pct)) {
             bonus = 0;
         }
-        if (g_scenario.win_criteria.kingdom.target()
-            && r < calc_adjust_with_percentage(g_scenario.win_criteria.kingdom.target(), milestone_pct)) {
+        if (scenario().win_criteria.kingdom.target()
+            && r < calc_adjust_with_percentage(scenario().win_criteria.kingdom.target(), milestone_pct)) {
             bonus = 0;
         }
-        if (g_scenario.win_criteria.population.target()
+        if (scenario().win_criteria.population.target()
             && city_population().current
-                 < calc_adjust_with_percentage(g_scenario.win_criteria.population.target(), milestone_pct)) {
+                 < calc_adjust_with_percentage(scenario().win_criteria.population.target(), milestone_pct)) {
             bonus = 0;
         }
 

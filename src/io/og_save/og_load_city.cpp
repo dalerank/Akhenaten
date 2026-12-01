@@ -244,9 +244,9 @@ namespace og {
         assign(city_figures().animals_number, p.animals);
         assign(city_trade().docker_import_resource, p.docker_import_resource);
         assign(city_trade().docker_export_resource, p.docker_export_resource);
-        assign(g_scenario.has_won, p.mission_has_won);
-        assign(g_scenario.continue_months_left, p.mission_continue_months_left);
-        assign(g_scenario.continue_months_chosen, p.mission_continue_months_chosen);
+        assign(scenario().has_won, p.mission_has_won);
+        assign(scenario().continue_months_left, p.mission_continue_months_left);
+        assign(scenario().continue_months_chosen, p.mission_continue_months_chosen);
         assign(city_finance().wage_rate_paid_this_year, p.wage_rate_paid_this_year);
         assign(city_finance().tribute_not_paid_last_year, p.tribute_not_paid_last_year);
         assign(city_finance().tribute_not_paid_total_years, p.tribute_not_paid_total_years);
