@@ -5,7 +5,7 @@
 #include "grid/figure.h"
 #include "grid/grid.h"
 #include "js/js_register.h"
-#include "scenario/editor_map.h"
+#include "scenario/editor.h"
 #include "scenario/scenario.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_map_flag);
@@ -71,7 +71,7 @@ void figure::editor_flag_action() {
     tile2i point = tile2i::invalid;
     int icon = 0;
     if (id == MAP_FLAG_EARTHQUAKE) {
-        point = scenario_editor_earthquake_point();
+        point = scenario_editor().earthquake_point();
         icon = point_icons;
     } else if (id == MAP_FLAG_ENTRY) {
         point = scenario().map.entry_point;
@@ -86,22 +86,22 @@ void figure::editor_flag_action() {
         point = scenario().map.river_exit_point;
         icon = point_icons + 5;
     } else if (id >= MAP_FLAG_FISHING_MIN && id < MAP_FLAG_FISHING_MAX) {
-        point = scenario_editor_fishing_point(id - MAP_FLAG_FISHING_MIN);
+        point = scenario_editor().fishing_point(id - MAP_FLAG_FISHING_MIN);
         icon = image_id_resource_icon(RESOURCE_FISH);
     } else if (id >= MAP_FLAG_PREDATOR_HERD_MIN && id < MAP_FLAG_PREDATOR_HERD_MAX) {
-        point = scenario_editor_predator_herd_point(id - MAP_FLAG_PREDATOR_HERD_MIN);
+        point = scenario_editor().predator_herd_point(id - MAP_FLAG_PREDATOR_HERD_MIN);
         icon = image_id_from_group(GROUP_FIGURE_MAP_FLAG_HERD_ICONS) + 1;
     } else if (id >= MAP_FLAG_PREY_HERD_MIN && id < MAP_FLAG_PREY_HERD_MAX) {
-        point = scenario_editor_prey_herd_point(id - MAP_FLAG_PREY_HERD_MIN);
+        point = scenario_editor().prey_herd_point(id - MAP_FLAG_PREY_HERD_MIN);
         icon = image_id_from_group(GROUP_FIGURE_MAP_FLAG_HERD_ICONS) + 5;
     } else if (id >= MAP_FLAG_DISEMBARK_MIN && id < MAP_FLAG_DISEMBARK_MAX) {
-        point = scenario_editor_disembark_point(id - MAP_FLAG_DISEMBARK_MIN);
+        point = scenario_editor().disembark_point(id - MAP_FLAG_DISEMBARK_MIN);
         icon = image_id_from_group(GROUP_FIGURE_MAP_FLAG_DISEMBARK);
     } else if (id >= MAP_FLAG_INVASION_MIN && id < MAP_FLAG_INVASION_LAND_MAX) {
-        point = scenario_editor_land_invasion_point(id - MAP_FLAG_INVASION_MIN);
+        point = scenario_editor().land_invasion_point(id - MAP_FLAG_INVASION_MIN);
         icon = point_icons + 1;
     } else if (id >= MAP_FLAG_INVASION_LAND_MAX && id < MAP_FLAG_INVASION_MAX) {
-        point = scenario_editor_sea_invasion_point(id - MAP_FLAG_INVASION_LAND_MAX);
+        point = scenario_editor().sea_invasion_point(id - MAP_FLAG_INVASION_LAND_MAX);
         icon = image_id_from_group(GROUP_FIGURE_MAP_FLAG_SEA_INVASION);
     }
 

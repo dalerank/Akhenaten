@@ -13,8 +13,6 @@
 #include "graphics/text.h"
 #include "graphics/window.h"
 #include "scenario/editor.h"
-#include "scenario/editor_events.h"
-#include "scenario/editor_map.h"
 #include "scenario/scenario.h"
 #include "widget/map_editor.h"
 #include "widget/widget_minimap.h"
@@ -108,7 +106,7 @@ static void draw_status(void) {
         }
     }
 
-    int invasion_points_land = scenario_editor_count_invasion_points();
+    int invasion_points_land = scenario_editor().count_invasion_points();
     if (invasion_points_land == 1)
         ui::label(44, 64, {text_offset, 254}, FONT_NORMAL_BLACK_ON_DARK);
     else if (invasion_points_land > 1) {
@@ -121,8 +119,8 @@ static void draw_status(void) {
             ui::label(44, 63, {text_offset, 254}, FONT_NORMAL_YELLOW);
     }
 
-    if (scenario_editor_earthquake_severity() > 0) {
-        tile2i earthquake = scenario_editor_earthquake_point();
+    if (scenario_editor().earthquake_severity() > 0) {
+        tile2i earthquake = scenario_editor().earthquake_point();
         if (!earthquake.valid()) {
             ui::label(44, 57, {text_offset, 269}, FONT_NORMAL_YELLOW);
         } else {

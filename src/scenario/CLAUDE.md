@@ -14,7 +14,7 @@ Mission configuration, win criteria, timed events (invasions, requests, disaster
 | `earthquake.h / scenario_invasion.h / distant_battle.h` | Specific event parameter structures |
 | `invasion_auto_resolve.h / invasion_bribe.h` | Off-screen invasion resolution and bribe handling |
 | `*_change.h` (price, demand, farao) | Timed game-state changes |
-| `editor.h / editor_events.h` | Mission editor infrastructure |
+| `editor.h` | `scenario_editor_t` behind `scenario_editor()`: editor changes to the scenario (editor.cpp, editor_events.cpp, editor_map.cpp) |
 
 ## Mission Structure
 

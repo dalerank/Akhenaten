@@ -31,8 +31,7 @@
 #include "grid/tiles.h"
 #include "grid/vegetation.h"
 #include "grid/water.h"
-#include "scenario/editor_events.h"
-#include "scenario/editor_map.h"
+#include "scenario/editor.h"
 #include "widget/widget_minimap.h"
 #include "building/construction/build_planner.h"
 
@@ -425,15 +424,15 @@ void editor_tool_t::update_use(tile2i tile) {
         break;
     }
 
-    scenario_editor_updated_terrain();
+    scenario_editor().updated_terrain();
     widget_minimap_invalidate();
 }
 
 void editor_tool_t::place_earthquake_flag(tile2i tile) const {
     xstring warning;
     if (editor_tool_can_place_flag(_type, tile, warning)) {
-        if (scenario_editor_earthquake_severity())
-            scenario_editor_set_earthquake_point(tile.x(), tile.y());
+        if (scenario_editor().earthquake_severity())
+            scenario_editor().set_earthquake_point(tile.x(), tile.y());
         else {
             events::emit(event_city_warning{ "#warning_editor_no_earthquake_scheduled" });
         }
@@ -486,7 +485,7 @@ void editor_tool_t::place_building(tile2i tile) const {
     if (editor_tool_can_place_building(tile, size * size, 0)) {
         building* b = city_buildings().create(type, tile, 0);
         map_building_tiles_add(b->id, tile, size, image_id, TERRAIN_BUILDING);
-        scenario_editor_updated_terrain();
+        scenario_editor().updated_terrain();
     } else {
         events::emit(event_city_warning{ "#warning_editor_cannot_place" });
     }
@@ -502,7 +501,7 @@ static void update_terrain_after_elevation_changes(void) {
     map_tiles_update_all_empty_land();
     map_tiles_update_all_meadow();
 
-    scenario_editor_updated_terrain();
+    scenario_editor().updated_terrain();
 }
 
 static void place_access_ramp(tile2i tile) {
@@ -518,7 +517,7 @@ static void place_access_ramp(tile2i tile) {
         map_building_tiles_add(0, tile, 2, image_id_from_group(GROUP_TERRAIN_ACCESS_RAMP) + orientation, TERRAIN_ACCESS_RAMP);
 
         update_terrain_after_elevation_changes();
-        scenario_editor_updated_terrain();
+        scenario_editor().updated_terrain();
     } else {
         events::emit(event_city_warning{ "#warning_editor_cannot_place" });
     }
@@ -528,7 +527,7 @@ static void place_road(tile2i start_tile, tile2i end_tile) {
     const auto &preview = building_planer_renderer::get(BUILDING_ROAD);
     int items_placed = preview.construction_place(g_city_planner, start_tile, end_tile, 0, 0);
     if (items_placed) {
-        scenario_editor_updated_terrain();
+        scenario_editor().updated_terrain();
     }
 }
 
@@ -541,25 +540,25 @@ void editor_tool_t::end_use(tile2i tile) {
         place_earthquake_flag(tile);
         break;
     case TOOL_ENTRY_POINT:
-        place_flag(tile, scenario_editor_set_entry_point);
+        place_flag(tile, [](int x, int y) { scenario_editor().set_entry_point(x, y); });
         break;
     case TOOL_EXIT_POINT:
-        place_flag(tile, scenario_editor_set_exit_point);
+        place_flag(tile, [](int x, int y) { scenario_editor().set_exit_point(x, y); });
         break;
     case TOOL_RIVER_ENTRY_POINT:
-        place_flag(tile, scenario_editor_set_river_entry_point);
+        place_flag(tile, [](int x, int y) { scenario_editor().set_river_entry_point(x, y); });
         break;
     case TOOL_RIVER_EXIT_POINT:
-        place_flag(tile, scenario_editor_set_river_exit_point);
+        place_flag(tile, [](int x, int y) { scenario_editor().set_river_exit_point(x, y); });
         break;
     case TOOL_INVASION_POINT:
-        place_flag_with_id(tile, scenario_editor_set_land_invasion_point);
+        place_flag_with_id(tile, [](int id, int x, int y) { scenario_editor().set_land_invasion_point(id, x, y); });
         break;
     case TOOL_FISHING_POINT:
-        place_flag_with_id(tile, scenario_editor_set_fishing_point);
+        place_flag_with_id(tile, [](int id, int x, int y) { scenario_editor().set_fishing_point(id, x, y); });
         break;
     case TOOL_HERD_POINT:
-        place_flag_with_id(tile, scenario_editor_set_predator_herd_point);
+        place_flag_with_id(tile, [](int id, int x, int y) { scenario_editor().set_predator_herd_point(id, x, y); });
         break;
     case TOOL_NATIVE_CENTER:
     case TOOL_NATIVE_FIELD:

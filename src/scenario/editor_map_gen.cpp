@@ -4,7 +4,7 @@
 #include "grid/elevation.h"
 #include "grid/grid.h"
 #include "grid/terrain.h"
-#include "scenario/editor_map.h"
+#include "scenario/editor.h"
 #include "scenario/scenario.h"
 
 #include <algorithm>
@@ -611,20 +611,20 @@ void create_road_and_points() {
     }
 
     if (ex >= 0)
-        scenario_editor_set_entry_point(ex, ey);
+        scenario_editor().set_entry_point(ex, ey);
     if (xx >= 0)
-        scenario_editor_set_exit_point(xx, xy);
+        scenario_editor().set_exit_point(xx, xy);
 
     std::vector<std::pair<int, int>> water_border;
     collect_border_water(water_border);
     if (water_border.size() >= 2) {
         const auto &a = water_border[g_rng.to_int(0, static_cast<int>(water_border.size()) - 1)];
         const auto &b = water_border[g_rng.to_int(0, static_cast<int>(water_border.size()) - 1)];
-        scenario_editor_set_river_entry_point(a.first, a.second);
-        scenario_editor_set_river_exit_point(b.first, b.second);
+        scenario_editor().set_river_entry_point(a.first, a.second);
+        scenario_editor().set_river_exit_point(b.first, b.second);
     } else if (water_border.size() == 1) {
-        scenario_editor_set_river_entry_point(water_border[0].first, water_border[0].second);
-        scenario_editor_set_river_exit_point(water_border[0].first, water_border[0].second);
+        scenario_editor().set_river_entry_point(water_border[0].first, water_border[0].second);
+        scenario_editor().set_river_exit_point(water_border[0].first, water_border[0].second);
     }
 }
 

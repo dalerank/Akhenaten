@@ -2,6 +2,7 @@
 
 #include "game/resource.h"
 #include "figure/formation.h"
+#include "grid/point.h"
 
 struct editor_request {
     int year;
@@ -79,6 +80,49 @@ public:
     void set_time_limit(int years);
     void toggle_survival_time();
     void set_survival_time(int years);
+
+    int earthquake_severity() const;
+    void earthquake_cycle_severity();
+    int earthquake_year() const;
+    void earthquake_set_year(int year);
+    int gladiator_revolt_enabled() const;
+    int gladiator_revolt_year() const;
+    void gladiator_revolt_toggle_enabled();
+    void gladiator_revolt_set_year(int year);
+    int sea_trade_problem_enabled() const;
+    void sea_trade_problem_toggle_enabled();
+    int land_trade_problem_enabled() const;
+    void land_trade_problem_toggle_enabled();
+    int raise_wages_enabled() const;
+    void raise_wages_toggle_enabled();
+    int lower_wages_enabled() const;
+    void lower_wages_toggle_enabled();
+    int contaminated_water_enabled() const;
+    void contaminated_water_toggle_enabled();
+    int iron_mine_collapse_enabled() const;
+    void iron_mine_collapse_toggle_enabled();
+    int clay_pit_flooded_enabled() const;
+    void clay_pit_flooded_toggle_enabled();
+    void set_entry_point(int x, int y);
+    void set_exit_point(int x, int y);
+    void set_river_entry_point(int x, int y);
+    void set_river_exit_point(int x, int y);
+    void clear_predator_herd_points();
+    tile2i predator_herd_point(int id) const;
+    void set_predator_herd_point(int id, int x, int y);
+    void clear_fishing_points();
+    tile2i fishing_point(int id) const;
+    void set_fishing_point(int id, int x, int y);
+    int count_invasion_points() const;
+    void clear_invasion_points();
+    tile2i land_invasion_point(int id) const;
+    void set_land_invasion_point(int id, int x, int y);
+    tile2i sea_invasion_point(int id) const;
+    tile2i prey_herd_point(int id) const;
+    tile2i disembark_point(int id) const;
+    tile2i earthquake_point() const;
+    void set_earthquake_point(int x, int y);
+    void updated_terrain();
 };
 
 scenario_editor_t& scenario_editor();
