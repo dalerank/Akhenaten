@@ -20,7 +20,6 @@
 #include "city/constants.h"
 #include "city/buildings.h"
 #include "city/city_population.h"
-#include "city/city_desirability.h"
 #include "city/city_malaria_risk.h"
 #include "grid/malaria_risk.h"
 #include "grid/irrigation_value.h"

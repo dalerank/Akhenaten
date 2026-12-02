@@ -37,7 +37,6 @@
 #include "city/city_victory.h"
 #include "city/city_floods.h"
 #include "city/city_population.h"
-#include "city/city_desirability.h"
 #include "city/city_message.h"
 #include "city/city_industry.h"
 #include "figuretype/figure_locust.h"
