@@ -57,6 +57,29 @@ const char *android_show_pharaoh_path_dialog(int again)
     return selected ? selected : "";
 }
 
+bool android_has_other_engine() {
+    jni_function_handler handler;
+    bool result = false;
+    if (jni_get_method_handler(CLASS_AKHENATEN_ACTIVITY, "hasOtherEngine", "()Z", &handler)) {
+        result = handler.env->CallBooleanMethod(handler.activity, handler.method) == JNI_TRUE;
+    }
+    jni_destroy_function_handler(&handler);
+    return result;
+}
+
+bool android_switch_engine() {
+    const char* folder = get_pharaoh_path();
+    jni_function_handler handler;
+    bool result = false;
+    if (jni_get_method_handler(CLASS_AKHENATEN_ACTIVITY, "switchEngine", "(Ljava/lang/String;)Z", &handler)) {
+        jstring jfolder = handler.env->NewStringUTF(folder ? folder : "");
+        result = handler.env->CallBooleanMethod(handler.activity, handler.method, jfolder) == JNI_TRUE;
+        handler.env->DeleteLocalRef(jfolder);
+    }
+    jni_destroy_function_handler(&handler);
+    return result;
+}
+
 float android_get_screen_density()
 {
     jni_function_handler handler;

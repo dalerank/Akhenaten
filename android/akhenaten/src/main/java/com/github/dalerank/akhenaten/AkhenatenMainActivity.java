@@ -19,6 +19,8 @@ public class AkhenatenMainActivity extends SDLActivity {
     private static final int GET_FOLDER_RESULT = 500;
     private static final String TAG = "AkhenatenMainActivity";
     private static final int STARTUP_LOG_MAX_CHARS = 6000;
+    private static final String EXTRA_PHARAOH_FOLDER_URI = "pharaoh_folder_uri";
+    private static final String OTHER_ENGINE_ACTIVITY = "com.github.dalerank.tutankhamun.TutankhamunActivity";
     private boolean directorySelectionInProgress = false;
     private boolean shouldLaunchInitialDirectorySelection = false;
     private TextView startupLogView;
@@ -67,6 +69,7 @@ public class AkhenatenMainActivity extends SDLActivity {
         clearStartupLog();
         appendStartupLog("App started");
         FileManager.restoreBaseUri(this);
+        adoptPharaohFolder(getIntent());
         if (FileManager.hasAccessibleBaseUri(this)) {
             appendStartupLog("Remembered folder: " + FileManager.getDisplayName(this));
             // Reuse last Pharaoh folder; native will prompt again only if validation fails.
@@ -126,6 +129,48 @@ public class AkhenatenMainActivity extends SDLActivity {
             gotDirectory();
         } else {
             super.onActivityResult(requestCode, resultCode, data);
+        }
+    }
+
+    private void adoptPharaohFolder(Intent intent) {
+        String folder = intent != null ? intent.getStringExtra(EXTRA_PHARAOH_FOLDER_URI) : null;
+        if (folder == null || folder.isEmpty()) {
+            return;
+        }
+        Uri uri = Uri.parse(folder);
+        if (!FileManager.isUriAccessible(this, uri)) {
+            appendStartupLog("Folder from the other engine is not accessible");
+            return;
+        }
+        FileManager.setBaseUri(this, uri);
+        appendStartupLog("Folder from the other engine: " + FileManager.getDisplayName(this));
+    }
+
+    private Intent otherEngineIntent() {
+        return new Intent().setClassName(getPackageName(), OTHER_ENGINE_ACTIVITY);
+    }
+
+    @SuppressWarnings("unused")
+    public boolean hasOtherEngine() {
+        return otherEngineIntent().resolveActivity(getPackageManager()) != null;
+    }
+
+    @SuppressWarnings("unused")
+    public boolean switchEngine(String folderUri) {
+        if (!hasOtherEngine()) {
+            return false;
+        }
+        String folder = (folderUri != null && !folderUri.isEmpty()) ? folderUri : FileManager.getBaseUri(this).toString();
+        Intent intent = otherEngineIntent();
+        if (!folder.isEmpty()) {
+            intent.putExtra(EXTRA_PHARAOH_FOLDER_URI, folder);
+        }
+        try {
+            startActivity(intent);
+            return true;
+        } catch (Exception e) {
+            Log.e(TAG, "Unable to start the other engine", e);
+            return false;
         }
     }
 

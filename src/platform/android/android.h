@@ -6,6 +6,8 @@
 
 const char *android_show_pharaoh_path_dialog(int again);
 float android_get_screen_density();
+bool android_has_other_engine();
+bool android_switch_engine();
 void android_clear_startup_log();
 void android_append_startup_log(const char *message);
 void android_set_startup_log_visible(int visible);

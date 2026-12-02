@@ -161,7 +161,7 @@ public class FileManager {
         return result;
     }
 
-    private static boolean isUriAccessible(Context context, Uri uri) {
+    static boolean isUriAccessible(Context context, Uri uri) {
         if (context == null || uri == null || Uri.EMPTY.equals(uri)) {
             return false;
         }
