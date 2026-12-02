@@ -80,7 +80,7 @@ sidebar_window_expanded {
         build_image       : image({pos[11, 211], pack:PACK_GENERAL, id:117, offset:1})
 
         show_overlays     : link({
-                               pos[4, 30], size[70, 20], hbody:false, border:false, font_hover:FONT_NORMAL_YELLOW
+                               pos[11, 30], size[117, 20], hbody:false, border:false, font_hover:FONT_NORMAL_YELLOW
                                onrclick_event: "overlays_help"
                             })
         toggle_flat       : link({
@@ -228,6 +228,7 @@ function window_build_menu_on_draw(window) {
     var flat_enabled = !!game_features.gameui_flat_buildings
     var overlay_on = (city.current_overlay != OVERLAY_NONE)
     window.toggle_flat.enabled = flat_enabled
+    window.show_overlays.size = [flat_enabled ? 63 : 117, 20]
     window.toggle_flat.readonly = false
     window.toggle_flat.darkened = 0
     if (!flat_enabled) {
