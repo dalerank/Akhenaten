@@ -309,7 +309,7 @@ void figure_hunter::figure_action() {
         grid_area area = map_grid_get_area(tile(), 1, 1);
         svector<tile2i, 16> free_tiles;
         area.find_all(free_tiles, [&](tile2i t) {
-            return map_noncitizen_is_passable(t.grid_offset());
+            return grids().get(e_grid_id::routing_land_noncitizen).get(t.grid_offset()) == NONCITIZEN_0_PASSABLE;
         });
         if (free_tiles.empty()) {
             advance_action(ACTION_12_OSTRICH_HUNTER_MOVE_PACKED);

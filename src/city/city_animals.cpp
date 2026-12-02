@@ -16,7 +16,6 @@
 #include "grid/hyena_strength.h"
 #include "grid/grid.h"
 #include "grid/routing/routing.h"
-#include "grid/routing/routing_terrain.h"
 #include "city/city_figures.h"
 #include "game/game_config.h"
 #include "game/simulation.h"
@@ -136,9 +135,9 @@ bool herd_can_travel_to(tile2i src, tile2i dst, e_figure_type herd_type) {
     switch (herd_type) {
     case FIGURE_CROCODILE:
     case FIGURE_HIPPO:
-        return map_routing_amphibia_can_travel_over_land_water(src, dst, -1, 2000);
+        return routing().amphibia_can_travel_over_land_water(src, dst, -1, 2000);
     default:
-        return map_routing_animal_can_travel(src, dst);
+        return routing().animal_can_travel(src, dst);
     }
 }
 
@@ -231,7 +230,7 @@ formation* city_animals_t::create_herd(tile2i tile, e_figure_type herd_type, int
 }
 
 void city_animals_t::create_herds() {
-    map_routing_update_land();
+    routing().update_land();
 
     // Killer points hold predators and prey points hold prey on every map, Pharaoh and
     // Cleopatra alike — only the Killer Type pairing (alt_predator_type) is Cleopatra's.

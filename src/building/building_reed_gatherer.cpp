@@ -26,7 +26,7 @@ bool building_reed_gatherer::can_spawn_gatherer(int max_gatherers_per_building, 
         return false;
     }
 
-    return map_routing_citizen_found_terrain(base.road_access, nullptr, TERRAIN_MARSHLAND);
+    return routing().citizen_found_terrain(base.road_access, nullptr, TERRAIN_MARSHLAND);
 }
 
 void building_reed_gatherer::spawn_figure() {

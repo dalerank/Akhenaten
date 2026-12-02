@@ -45,7 +45,7 @@
 #include "scenario/empire.h"
 #include "empire/empire.h"
 #include "grid/ring.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "grid/tiles.h"
 #include "undo.h"
 

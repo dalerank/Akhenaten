@@ -173,7 +173,7 @@ figure_id figure_constable::closest_enemy(int max_distance) const {
         return 0;
     }
 
-    const int index = map_routing_citizen_find_first_of_any(tile(), offsets.data(), count);
+    const int index = routing().citizen_find_first_of_any(tile(), offsets.data(), count);
     return index > 0 ? ids[index - 1] : 0;
 }
 

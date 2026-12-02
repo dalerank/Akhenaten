@@ -26,7 +26,6 @@
 #include "grid/moisture.h"
 #include "grid/property.h"
 #include "grid/routing/routing.h"
-#include "grid/routing/routing_terrain.h"
 #include "grid/terrain.h"
 #include "grid/tiles.h"
 #include "grid/vegetation.h"
@@ -68,7 +67,7 @@ void editor_tool_t::start_use(tile2i tile) {
     _start_tile = tile;
     if (_type == TOOL_ROAD) {
         game_undo_start_build(BUILDING_ROAD);
-        map_routing_update_land();
+        routing().update_land();
     }
 }
 
@@ -341,7 +340,7 @@ void editor_tool_t::update_use(tile2i tile) {
         map_tiles_update_region_meadow(imin.x(), imin.y(), imax.x(), imax.y());
         map_tree_update_region_tiles(x_min, y_min, x_max, y_max);
         map_tiles_upadte_all_marshland_tiles();
-        map_routing_update_land();
+        routing().update_land();
         break;
     }
     case TOOL_TREES:
@@ -399,7 +398,7 @@ void editor_tool_t::update_use(tile2i tile) {
         map_tiles_update_all_rocks();
         map_tiles_update_region_empty_land(false, tile2i(x_min, y_min), tile2i(x_max, y_max));
         map_tiles_update_region_meadow(x_min, y_min, x_max, y_max);
-        map_routing_update_land();
+        routing().update_land();
         break;
     case TOOL_REEDS:
         map_image_context_reset_water();

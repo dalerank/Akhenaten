@@ -2,7 +2,6 @@
 #include "core/xvalue.h"
 
 #include "city/city_figures.h"
-#include "grid/routing/queue.h"
 #include "grid/routing/routing.h"
 
 #include "core/calc.h"
@@ -127,10 +126,10 @@ void figure::figure_route_add() {
     int path_length;
     if (can_move_by_water() && is_boat()) {
         if (allow_move_type == EMOVE_DEEPWATER) { // flotsam
-            map_routing_calculate_distances_deepwater(tile);
+            routing().calculate_distances_deepwater(tile);
             path_length = map_routing_get_path_on_water(data.direction_paths[path_id], destination_tile, true);
         } else {
-            map_routing_calculate_distances_water_boat(tile);
+            routing().calculate_distances_water_boat(tile);
             path_length = map_routing_get_path_on_water(data.direction_paths[path_id], destination_tile, false);
         }
     } else {
@@ -138,44 +137,45 @@ void figure::figure_route_add() {
         int can_travel;
         switch (terrain_usage) {
         case TERRAIN_USAGE_ENEMY:
-            can_travel = map_routing_enemy_can_travel_over_land(tile, destination_tile, destinationID(), 5000);
+            can_travel = routing().enemy_can_travel_over_land(tile, destination_tile, destinationID(), 5000);
             if (!can_travel) {
-                can_travel = map_routing_enemy_can_travel_over_land(tile, destination_tile, 0, 25000);
+                can_travel = routing().enemy_can_travel_over_land(tile, destination_tile, 0, 25000);
                 if (!can_travel) {
-                    can_travel = map_routing_enemy_can_travel_through_everything(tile, destination_tile);
+                    can_travel = routing().enemy_can_travel_through_everything(tile, destination_tile);
                 }
             }
             break;
 
         case TERRAIN_USAGE_WALLS:
-            can_travel = map_routing_can_travel_over_walls(tile.x(), tile.y(), destination_tile.x(), destination_tile.y());
+            can_travel
+              = routing().can_travel_over_walls(tile.x(), tile.y(), destination_tile.x(), destination_tile.y());
             break;
 
         case TERRAIN_USAGE_ANIMAL:
-            can_travel = map_routing_animal_can_travel(tile, destination_tile);
+            can_travel = routing().animal_can_travel(tile, destination_tile);
             break;
 
         case TERRAIN_USAGE_AMPHIBIA:
-            can_travel = map_routing_amphibia_can_travel_over_land_water(tile, destination_tile, -1, 5000);
+            can_travel = routing().amphibia_can_travel_over_land_water(tile, destination_tile, -1, 5000);
             break;
 
         case TERRAIN_USAGE_ANYWHERE:
-            can_travel = map_routing_can_travel_anywhere(tile, destination_tile);
+            can_travel = routing().can_travel_anywhere(tile, destination_tile);
             break;
 
         case TERRAIN_USAGE_PREFER_ROADS:
-            can_travel = map_routing_citizen_can_travel_over_road(tile, destination_tile, can_cross_ferry());
+            can_travel = routing().citizen_can_travel_over_road(tile, destination_tile, can_cross_ferry());
             if (!can_travel) {
-                can_travel = map_routing_citizen_can_travel_over_land(tile, destination_tile, can_cross_ferry());
+                can_travel = routing().citizen_can_travel_over_land(tile, destination_tile, can_cross_ferry());
             }
             break;
 
         case TERRAIN_USAGE_ROADS:
-            can_travel = map_routing_citizen_can_travel_over_road(tile, destination_tile, can_cross_ferry());
+            can_travel = routing().citizen_can_travel_over_road(tile, destination_tile, can_cross_ferry());
             break;
 
         default:
-            can_travel = map_routing_citizen_can_travel_over_land(tile, destination_tile, can_cross_ferry());
+            can_travel = routing().citizen_can_travel_over_land(tile, destination_tile, can_cross_ferry());
             break;
         }
 
@@ -275,7 +275,7 @@ void map_routing_adjust_tile_in_direction(int direction, tile2i &tile, int &grid
 
 int map_routing_get_path(uint8_t* path, tile2i src, tile2i dst, int num_directions) {
     int dst_grid_offset = dst.grid_offset();
-    int distance = map_routing_distance(dst_grid_offset);
+    int distance = routing().distance(dst_grid_offset);
     if (distance <= 0 || distance >= 998)
         return 0;
 
@@ -285,13 +285,13 @@ int map_routing_get_path(uint8_t* path, tile2i src, tile2i dst, int num_directio
     int step = num_directions == 8 ? 1 : 2;
 
     while (distance > 1) {
-        distance = map_routing_distance(grid_offset);
+        distance = routing().distance(grid_offset);
         int direction = -1;
         int general_direction = calc_general_direction(dst, src);
         for (int d = 0; d < 8; d += step) {
             if (d != last_direction) {
                 int next_offset = grid_offset + map_grid_direction_delta(d);
-                int next_distance = map_routing_distance(next_offset);
+                int next_distance = routing().distance(next_offset);
                 if (next_distance) {
                     if (next_distance < distance) {
                         distance = next_distance;
@@ -325,7 +325,7 @@ int map_routing_get_path(uint8_t* path, tile2i src, tile2i dst, int num_directio
 }
 int map_routing_get_closest_tile_within_range(tile2i src, tile2i dst, int num_directions, int range, tile2i &out) {
     int dst_grid_offset = dst.grid_offset();
-    int distance = map_routing_distance(dst_grid_offset);
+    int distance = routing().distance(dst_grid_offset);
     if (distance <= 0 || distance >= 998)
         return 0;
 
@@ -335,7 +335,7 @@ int map_routing_get_closest_tile_within_range(tile2i src, tile2i dst, int num_di
     int step = num_directions == 8 ? 1 : 2;
 
     while (distance > 1) {
-        distance = map_routing_distance(grid_offset);
+        distance = routing().distance(grid_offset);
         out = dst;
         if (distance <= range) {
             return 1;
@@ -345,7 +345,7 @@ int map_routing_get_closest_tile_within_range(tile2i src, tile2i dst, int num_di
         for (int d = 0; d < 8; d += step) {
             if (d != last_direction) {
                 int next_offset = grid_offset + map_grid_direction_delta(d);
-                int next_distance = map_routing_distance(next_offset);
+                int next_distance = routing().distance(next_offset);
                 if (next_distance) {
                     if (next_distance < distance) {
                         distance = next_distance;
@@ -373,7 +373,7 @@ int map_routing_get_closest_tile_within_range(tile2i src, tile2i dst, int num_di
 int map_routing_get_path_on_water(uint8_t* path, tile2i dst, bool is_flotsam) {
     int rand = random_byte() & 3;
     int dst_grid_offset = dst.grid_offset();
-    int distance = map_routing_distance(dst_grid_offset);
+    int distance = routing().distance(dst_grid_offset);
     if (distance <= 0 || distance >= 998)
         return 0;
 
@@ -382,7 +382,7 @@ int map_routing_get_path_on_water(uint8_t* path, tile2i dst, bool is_flotsam) {
     int grid_offset = dst_grid_offset;
     while (distance > 1) {
         int current_rand = rand;
-        distance = map_routing_distance(grid_offset);
+        distance = routing().distance(grid_offset);
         if (is_flotsam)
             current_rand = map_random_get(grid_offset) & 3;
 
@@ -390,7 +390,7 @@ int map_routing_get_path_on_water(uint8_t* path, tile2i dst, bool is_flotsam) {
         for (int d = 0; d < 8; d++) {
             if (d != last_direction) {
                 int next_offset = grid_offset + map_grid_direction_delta(d);
-                int next_distance = map_routing_distance(next_offset);
+                int next_distance = routing().distance(next_offset);
                 if (next_distance) {
                     if (next_distance < distance) {
                         distance = next_distance;

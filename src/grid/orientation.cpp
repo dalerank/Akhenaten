@@ -19,7 +19,7 @@
 #include "grid/trees.h"
 #include "grid/property.h"
 #include "grid/gardens.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "grid/tiles.h"
 #include "grid/water.h"
@@ -92,7 +92,7 @@ void map_orientation_change(int counter_clockwise) {
 
     map_orientation_update_buildings();
     map_bridge_update_after_rotate(counter_clockwise);
-    map_routing_update_walls();
+    routing().update_walls();
 
     figure_tower_sentry_reroute();
     //figure_hippodrome_horse_reroute();

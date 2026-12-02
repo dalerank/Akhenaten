@@ -17,7 +17,6 @@
 #include "figure/route.h"
 #include "grid/figure.h"
 #include "grid/grid.h"
-#include "grid/routing/queue.h"
 #include "grid/routing/routing.h"
 #include "grid/soldier_strength.h"
 #include "grid/terrain.h"
@@ -215,7 +214,7 @@ static void find_target_building(const formation* m, const stage_attack_rules& l
   int& best_distance, building_id& best_id) {
     for (auto b = building_begin(); b != building_end(); ++b) {
         if (b->state != BUILDING_STATE_VALID || map_soldier_strength_get(b->tile) != 0
-            || map_routing_distance(b->tile) <= 0) {
+            || routing().distance(b->tile) <= 0) {
             continue;
         }
         for (int i = 0; i <= best_index && i < (int)list.size(); i++) {
@@ -248,7 +247,7 @@ static bool set_enemy_target_building(formation* m) {
     int best_distance = 10000;
     building_id best_id = 0;
     // Fill the distance grid from the formation; tile2i(-2, -2) would be a real tile and stop the search there.
-    map_routing_noncitizen_can_travel_through_everything(m->home, tile2i::invalid);
+    routing().noncitizen_can_travel_through_everything(m->home, tile2i::invalid);
     find_target_building(m, enemy_attack_rules.priority.get(kind), best_index, best_distance, best_id);
     if (best_id <= 0) {
         find_target_building(m, enemy_attack_rules.priority.fallback, best_index, best_distance, best_id);
@@ -323,7 +322,7 @@ formation_destination formation::free_spot_near(tile2i target) const {
         figure_offsets[i] = formation_layout_position(layout, i).sub(base_offset);
     }
 
-    map_routing_enemy_can_travel_over_land(target, tile2i(-1, -1), 0, 600);
+    routing().enemy_can_travel_over_land(target, tile2i(-1, -1), 0, 600);
     for (int r = 0; r <= 10; r++) {
         grid_area area = map_grid_get_area(target, 1, r);
 
@@ -338,7 +337,7 @@ formation_destination formation::free_spot_near(tile2i target) const {
                     return false;
                 }
 
-                if (map_routing_distance(pr_tile) <= 0) {
+                if (routing().distance(pr_tile) <= 0) {
                     return false;
                 }
 
@@ -577,7 +576,7 @@ void formations_t::update_enemy_formation(formation* m, int* target_found) {
         army->layout = m->layout;
 
         *target_found = ENEMY_TARGET_NONE;
-        map_routing_enemy_can_travel_over_land(m->home, tile2i(-2, -2), 100000, 300);
+        routing().enemy_can_travel_over_land(m->home, tile2i(-2, -2), 100000, 300);
         auto strength_tile = map_soldier_strength_get_max(m->home, ENEMY_SOLDIERS_NEAR_RADIUS);
         if (strength_tile.strength > 0) {
             *target_found = ENEMY_TARGET_SOLDIERS_NEAR;

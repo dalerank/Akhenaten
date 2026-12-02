@@ -369,7 +369,7 @@ void __building_citizen_found_terrain(js_State *J) {
         J->push(false);
         return;
     }
-    J->push(map_routing_citizen_found_terrain(b->road_access, nullptr, terrain));
+    J->push(routing().citizen_found_terrain(b->road_access, nullptr, terrain));
 }
 
 // OG vegetation_wood_cutter_reach: reachable fully grown tree (growth==255), not mere TERRAIN_TREE.
@@ -380,7 +380,7 @@ void __building_citizen_found_timber(js_State *J) {
         J->push(false);
         return;
     }
-    const resource_tile tile = map_routing_citizen_found_timber(b->road_access);
+    const resource_tile tile = routing().citizen_found_timber(b->road_access);
     J->push(tile.res == RESOURCE_TIMBER);
 }
 

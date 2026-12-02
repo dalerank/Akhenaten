@@ -53,7 +53,7 @@ void map_water_update_docking_points(building &b, int orientation, int offset) {
         return;
     }
 
-    map_routing_calculate_distances_water_boat(river_entry);
+    routing().calculate_distances_water_boat(river_entry);
 
     bool found = map_terrain_is_adjacent_to_open_water(b.tile, b.size);
     if (found) {
@@ -594,7 +594,7 @@ bool map_find_nearest_free_land_tile(tile2i &tile) {
 namespace {
 
 bool water_tile_free(tile2i t) {
-    return map_water_grid(t.grid_offset()) >= 0 && !map_has_figure_at(t);
+    return grids().get(e_grid_id::routing_tiles_water).get(t.grid_offset()) >= 0 && !map_has_figure_at(t);
 }
 
 } // namespace
@@ -645,7 +645,7 @@ bool open_reached_water(tile2i t) {
     if (!t.valid() || !map_terrain_is(t, TERRAIN_WATER | TERRAIN_DEEPWATER)) {
         return false;
     }
-    if (map_routing_distance(t) <= 0) {
+    if (routing().distance(t) <= 0) {
         return false;
     }
     // OG open_reached_water: tile + 4 orthogonal neighbours are water.
@@ -671,7 +671,7 @@ int map_water_farthest_on_line(tile2i from, tile2i to, tile2i &out) {
         return 0;
     }
 
-    map_routing_calculate_distances_water_boat(from);
+    routing().calculate_distances_water_boat(from);
 
     const int x = from.x();
     const int y = from.y();

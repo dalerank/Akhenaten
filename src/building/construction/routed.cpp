@@ -12,7 +12,6 @@
 #include "grid/property.h"
 #include "grid/road_canal.h"
 #include "grid/routing/routing.h"
-#include "grid/routing/routing_terrain.h"
 #include "grid/terrain.h"
 #include "grid/tiles.h"
 
@@ -40,7 +39,7 @@ routed_building_result place_routed_building(tile2i start, tile2i end, e_routed_
             return { false, 0 };
         }
 
-        int distance = map_routing_distance(grid_offset);
+        int distance = routing().distance(grid_offset);
         // OG place_routed (construction_routed.c): roadblock tiles may sit on the route
         // without a distance (start may be a roadblock; end may not).
         if (distance <= 0) {
@@ -94,7 +93,7 @@ routed_building_result place_routed_building(tile2i start, tile2i end, e_routed_
         for (int i = 0; i < 4; i++) {
             int index = direction_indices[direction][i];
             int new_grid_offset = grid_offset + map_grid_direction_delta(index);
-            int new_dist = map_routing_distance(new_grid_offset);
+            int new_dist = routing().distance(new_grid_offset);
             if (new_dist <= 0 || new_dist >= distance) {
                 continue;
             }

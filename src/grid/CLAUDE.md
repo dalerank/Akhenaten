@@ -61,10 +61,17 @@ BFS distance grids from a source tile. Multiple traversal modes:
 - `WATER` (BOAT / DEEP_WATER) — ships and ferries
 - `AMPHIBIA` — amphibious units
 
+`routing()` returns the one `routing_t` (`routing/routing.h`): the BFS queue, the route counters saved in
+`junk8` (`routing().stats`), the terrain grid updates and the passability checks.
 ```cpp
-map_routing_calculate_distances_from_point(tile, terrain_type);
-// Populates distance grid; figure routing reads from it
+routing().calculate_distances(tile);             // fills the routing_distance grid from tile over roads
+routing().distance(tile);                        // 0 = not reached
+routing().citizen_can_travel_over_road(src, dst);
+routing().update_land();                         // rebuild citizen/noncitizen/amphibia grids after terrain changes
 ```
+The routing grids themselves are read with `grids().get(e_grid_id::routing_land_citizen)` etc.; their values are
+the `CITIZEN_* / NONCITIZEN_* / AMPHIBIA_* / WATER_* / WALL_*` enums in `routing/routing_grids.h`.
+Path building from a filled distance grid (`map_routing_get_path`, ...) lives in `figure/route.h`.
 
 ## Cross-Subsystem Connections
 

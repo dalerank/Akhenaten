@@ -43,7 +43,7 @@ void map_trees_update_reachable() {
         map_trees().reachable = false;
         return;
     }
-    const resource_tile tile = map_routing_citizen_found_timber(entry);
+    const resource_tile tile = routing().citizen_found_timber(entry);
     map_trees().reachable = (tile.res == RESOURCE_TIMBER);
 }
 

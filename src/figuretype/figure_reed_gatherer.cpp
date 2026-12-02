@@ -45,7 +45,7 @@ void figure_reed_gatherer::figure_action() {
                 poof();
                 break;
             }
-            const auto rtile = map_routing_citizen_found_reeds(tile());
+            const auto rtile = routing().citizen_found_reeds(tile());
 
             if (rtile.res == RESOURCE_REEDS) {
                 base.animctx.offset = 0;

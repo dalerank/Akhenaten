@@ -379,7 +379,7 @@
             </ul>
             <p>The nested <code>preview</code> struct implements the drag-to-place planner:</p>
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
-              <li><code>can_construction_start()</code> — calls <code>map_routing_calculate_distances_for_building(ROUTED_BUILDING_ROAD, start)</code> to verify a route exists.</li>
+              <li><code>can_construction_start()</code> — calls <code>routing().calculate_distances_for_building(ROUTED_BUILDING_ROAD, start)</code> to verify a route exists.</li>
               <li><code>construction_update()</code> / <code>construction_place()</code> — use <code>place_routed_building()</code> to lay tiles along the auto-routed path.</li>
               <li><code>ghost_preview()</code> — draws red ghost on blocked tiles (water, non-clearable terrain, inundated floodplain, out-of-money), green/neutral ghost otherwise.</li>
             </ul>
@@ -398,7 +398,7 @@
 
 <span class="cmt">// BFS kernel — 4-directional, max 1000 tiles in queue</span>
 <span class="fn">mark_road_network</span>(grid_offset, network_id):
-    flood-fill using map_routing_citizen_is_passable()
+    flood-fill using routing().citizen_is_passable()
     marks tile as network_id in road_network grid</code></pre>
             <p>The queue limit is 1 000 tiles (<code>MAX_ROAD_QUEUE</code>). Very large connected road grids are handled correctly; the limit only affects queue depth per iteration, not total reachability. The engine tracks the largest networks so that buildings preferentially connect to the biggest network when multiple are reachable.</p>
           </div>

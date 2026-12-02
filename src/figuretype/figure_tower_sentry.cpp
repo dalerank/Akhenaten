@@ -5,7 +5,7 @@
 #include "figure/combat.h"
 #include "figuretype/figure_cartpusher.h"
 #include "city/city_figures.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "figure_missile.h"
 #include "grid/terrain.h"
 #include "game/game_config.h"
@@ -75,7 +75,7 @@ int figure_tower_sentry::tower_sentry_init_patrol(building *b, int *x_tile, int 
     }
     map_grid_bound(&x, &y);
 
-    if (map_routing_wall_tile_in_radius(x, y, 6, x_tile, y_tile)) {
+    if (routing().wall_tile_in_radius(x, y, 6, x_tile, y_tile)) {
         b->figure_roam_direction += 2;
         if (b->figure_roam_direction > 6)
             b->figure_roam_direction = 0;
@@ -103,7 +103,7 @@ int figure_tower_sentry::tower_sentry_init_patrol(building *b, int *x_tile, int 
             break;
         }
         map_grid_bound(&x, &y);
-        if (map_routing_wall_tile_in_radius(x, y, 6, x_tile, y_tile))
+        if (routing().wall_tile_in_radius(x, y, 6, x_tile, y_tile))
             return 1;
     }
     return 0;

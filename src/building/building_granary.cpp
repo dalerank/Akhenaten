@@ -8,7 +8,7 @@
 #include "city/city_buildings.h"
 #include "core/calc.h"
 #include "core/profiler.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "graphics/elements/ui.h"
 #include "grid/grid.h"
 #include "grid/road_access.h"
@@ -574,7 +574,7 @@ void building_granary_storageyard_curse(int big) {
         message_manager().disable_sound_for_next_message();
         messages::popup("message_fire_in_the_city", max_building->type, max_building->tile.grid_offset());
         max_building->destroy_by_fire();
-        map_routing_update_land();
+        routing().update_land();
     } else {
         auto warehouse = max_building->dcast_storage_yard();
         if (warehouse) {

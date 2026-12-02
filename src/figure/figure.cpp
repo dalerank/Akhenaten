@@ -134,10 +134,10 @@ void figure::acquire_attack() {
 resource_tile figure::find_resource_tile(e_resource resource) {
     switch (resource) {
     case RESOURCE_REEDS:
-        return map_routing_citizen_found_reeds(tile);
+        return routing().citizen_found_reeds(tile);
 
     case RESOURCE_TIMBER:
-        return map_routing_citizen_found_timber(tile);
+        return routing().citizen_found_timber(tile);
 
     default:
         return { RESOURCE_NONE, tile2i::invalid };

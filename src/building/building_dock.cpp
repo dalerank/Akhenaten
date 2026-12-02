@@ -195,7 +195,7 @@ int building_dock::count_idle_dockers() const {
 
 bool map_tile_is_connected_to_open_water(tile2i tile) {
     tile2i river_entry = scenario().map.river_entry_point;
-    map_routing_calculate_distances_water_boat(river_entry);
+    routing().calculate_distances_water_boat(river_entry);
     return map_terrain_is_adjacent_to_open_water(tile, 3);
 }
 

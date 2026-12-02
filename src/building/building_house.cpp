@@ -30,7 +30,7 @@
 #include "grid/gardens.h"
 #include "grid/random.h"
 #include "grid/terrain.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "game/game_config.h"
 #include "io/gamefiles/lang.h"
 #include "game/simulation.h"
@@ -1152,7 +1152,7 @@ void building_house::devolve_to_smaller(e_building_type new_type, int new_size, 
         map_terrain_add(tile().shifted(i, new_size), TERRAIN_GARDEN);
     }
     map_tiles_gardens_update_all();
-    map_routing_update_land();
+    routing().update_land();
 }
 
 void building_house_common_manor::devolve_to_fancy_residence() {

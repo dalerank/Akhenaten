@@ -20,7 +20,7 @@
 #include "game/simulation_time.h"
 #include "game/undo.h"
 #include "grid/road_access.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "scenario/scenario.h"
 #include "scenario/scenario_invasion.h"
@@ -190,7 +190,7 @@ bool god_seth_t::perform_fort_destruction() {
 
     game_undo_disable();
     best_fort->base.destroy_by_collapse();
-    map_routing_update_land();
+    routing().update_land();
     return true;
 }
 

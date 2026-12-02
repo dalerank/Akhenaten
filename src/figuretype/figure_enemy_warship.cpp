@@ -420,7 +420,7 @@ void figure_enemy_warship::action_attack() {
             advance_action(ACTION_17_ENEMY_WARSHIP_PATROLLING);
             return;
         }
-        const bool on_land = map_water_grid(target->tile.grid_offset()) < 0;
+        const bool on_land = grids().get(e_grid_id::routing_tiles_water).get(target->tile.grid_offset()) < 0;
         if (is_land_troop(target->type) || target->type == FIGURE_TRANSPORT_SHIP || target->type == FIGURE_WARSHIP) {
             if (anti_scum_random_15bit() & 1) {
                 d.leave_month = (uint8_t)((g_simulation.simtime.month + 1) % ENEMY_WARSHIP_MONTHS_PER_YEAR);
@@ -431,8 +431,8 @@ void figure_enemy_warship::action_attack() {
         } else if (on_land) {
             const tile2i shore(base.tile.x() < target->tile.x() ? target->tile.x() - 1 : target->tile.x(),
               base.tile.y() < target->tile.y() ? target->tile.y() - 1 : target->tile.y());
-            map_routing_calculate_distances_water_boat(base.tile);
-            base.destination_tile = map_routing_distance(shore) > 0 ? shore : base.tile;
+            routing().calculate_distances_water_boat(base.tile);
+            base.destination_tile = routing().distance(shore) > 0 ? shore : base.tile;
         } else {
             base.destination_tile = target->tile;
             d.moving = 1;

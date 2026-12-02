@@ -1,11 +1,10 @@
 #include "grid/routing/routing_chunks.h"
 
 #include "grid/routing/routing.h"
-#include "core/xvalue.h"
 #include "io/io_buffer.h"
 
 void junk8_chunk::bind_data(io_buffer* iob) {
-    auto& stats = xvalue<routing_stats_t>::ref();
+    auto& stats = routing().stats;
     iob->bind____skip(4);
     iob->bind____skip(4); // resets to zero at the start of a new scenario
     iob->bind____skip(4); // unused counter

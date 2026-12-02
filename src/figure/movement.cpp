@@ -17,7 +17,7 @@
 #include "grid/property.h"
 #include "grid/random.h"
 #include "grid/road_access.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
@@ -190,13 +190,13 @@ void figure::advance_route_tile(int roaming_enabled) {
         direction = DIR_FIGURE_REROUTE;
     } else if (is_water_move && !is_water_tile) { // boats can not travel on land
         direction = DIR_FIGURE_REROUTE;
-    } else if (!map_routing_passable_by_usage(terrain_usage, target_grid_offset)) {
+    } else if (!routing().passable_by_usage(terrain_usage, target_grid_offset)) {
         direction = DIR_FIGURE_REROUTE;
     } else if (terrain_usage == TERRAIN_USAGE_ENEMY) {
-        if (map_routing_is_destroyable(target_grid_offset)) {
+        if (routing().is_destroyable(target_grid_offset)) {
             int cause_damage = 1;
             int max_damage = 0;
-            switch (map_routing_get_destroyable(target_grid_offset)) {
+            switch (routing().get_destroyable(target_grid_offset)) {
             case DESTROYABLE_BUILDING:
                 max_damage = 10;
                 break;

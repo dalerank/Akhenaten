@@ -261,7 +261,7 @@ static int __test_ferry_water_path(int a, int b) {
         if (!start.valid()) {
             continue;
         }
-        map_routing_calculate_distances_water_boat(start);
+        routing().calculate_distances_water_boat(start);
         for (tile2i dest : ends) {
             if (!dest.valid()) {
                 continue;

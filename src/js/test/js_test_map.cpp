@@ -22,7 +22,6 @@
 #include "grid/road_access.h"
 #include "grid/road_network.h"
 #include "grid/routing/routing.h"
-#include "grid/routing/routing_terrain.h"
 #include "grid/sandstone.h"
 #include "grid/stone.h"
 #include "grid/terrain.h"
@@ -92,12 +91,12 @@ static void __test_map_set_vegetation_growth(int x, int y, int growth) {
 ANK_FUNCTION_3(__test_map_set_vegetation_growth);
 
 static void __test_map_routing_update_land() {
-    map_routing_update_land();
+    routing().update_land();
 }
 ANK_FUNCTION(__test_map_routing_update_land);
 
 static void __test_map_routing_update_water() {
-    map_routing_update_water();
+    routing().update_water();
 }
 ANK_FUNCTION(__test_map_routing_update_water);
 
@@ -108,7 +107,7 @@ ANK_FUNCTION(__test_check_kingdome_access);
 
 static void __test_update_road_network() {
     map_tiles_update_all_roads();
-    map_routing_update_land();
+    routing().update_land();
     city_map().update_road_network();
 }
 ANK_FUNCTION(__test_update_road_network);
@@ -223,17 +222,17 @@ static int __test_map_bridge_height(int x, int y) {
 ANK_FUNCTION_2(__test_map_bridge_height);
 
 static bool __test_animal_can_travel(int sx, int sy, int dx, int dy) {
-    return map_routing_animal_can_travel(tile2i(sx, sy), tile2i(dx, dy));
+    return routing().animal_can_travel(tile2i(sx, sy), tile2i(dx, dy));
 }
 ANK_FUNCTION_4(__test_animal_can_travel);
 
 static bool __test_citizen_road_by_ferry(int sx, int sy, int dx, int dy) {
-    return map_routing_citizen_can_travel_over_road(tile2i(sx, sy), tile2i(dx, dy), true);
+    return routing().citizen_can_travel_over_road(tile2i(sx, sy), tile2i(dx, dy), true);
 }
 ANK_FUNCTION_4(__test_citizen_road_by_ferry);
 
 static bool __test_citizen_land_route(int sx, int sy, int dx, int dy) {
-    return map_routing_citizen_can_travel_over_land(tile2i(sx, sy), tile2i(dx, dy), false);
+    return routing().citizen_can_travel_over_land(tile2i(sx, sy), tile2i(dx, dy), false);
 }
 ANK_FUNCTION_4(__test_citizen_land_route);
 

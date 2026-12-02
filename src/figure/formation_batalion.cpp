@@ -82,8 +82,8 @@ static int prepare_to_move(formation* m) {
 }
 
 void formation::move_to(tile2i target) {
-    map_routing_calculate_distances(home);
-    if (map_routing_distance(target) <= 0) {
+    routing().calculate_distances(home);
+    if (routing().distance(target) <= 0) {
         return; // unable to route there
     }
 
@@ -124,8 +124,8 @@ void formation::move_to(tile2i target) {
 }
 
 void formation::return_home() {
-    map_routing_calculate_distances(home);
-    if (map_routing_distance(tile) <= 0)
+    routing().calculate_distances(home);
+    if (routing().distance(tile) <= 0)
         return; // unable to route home
 
     if (cursed_by_seth) {

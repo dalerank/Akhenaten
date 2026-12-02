@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/tokenum.h"
+#include "queue.h"
 #include "routing_fwd.h"
 
 #include <cstdint>
@@ -25,41 +26,78 @@ enum e_routed_mode {
 
 using e_routed_mode_tokens_t = token_holder<e_routed_mode, ROUTED_BUILDING_ROAD, ROUTED_BUILDING_MAX>;
 
-void map_routing_stats_clear();
-void map_routing_calculate_distances(tile2i tile);
-void map_routing_calculate_distances_water_boat(tile2i tile);
-void map_routing_calculate_distances_deepwater(tile2i tile);
+enum {
+    ROUTING_TYPE_CITIZEN,
+    ROUTING_TYPE_NONCITIZEN,
+    ROUTING_TYPE_AMPHIBIA,
+    ROUTING_TYPE_WATER,
+    ROUTING_TYPE_WALLS,
+};
 
-bool map_can_place_initial_road_or_canal(int grid_offset, int is_canal);
-bool map_routing_calculate_distances_for_building(e_routed_mode type, tile2i start);
+enum { DESTROYABLE_BUILDING, DESTROYABLE_CANALS_GARDEN, DESTROYABLE_WALL, DESTROYABLE_GATEHOUSE, DESTROYABLE_NONE };
 
-void map_routing_delete_first_wall_or_aqueduct(int x, int y);
+class routing_t {
+public:
+    routing_stats_t stats = {};
 
-int map_routing_distance(int grid_offset);
-inline int map_routing_distance(tile2i tile) { return map_routing_distance(tile.grid_offset()); }
-int map_citizen_grid(int grid_offset);
-int map_noncitizen_grid(int grid_offset);
-bool map_noncitizen_is_passable(int grid_offset);
-int map_amphibia_grid(int grid_offset);
-int map_water_grid(int grid_offset);
+    void clear_stats();
 
-bool map_routing_citizen_found_terrain(tile2i src, tile2i *dst, int terrain_type);
-resource_tile map_routing_citizen_found_reeds(tile2i src);
-resource_tile map_routing_citizen_found_timber(tile2i src);
-// OG map_routing_citizen_find_first_of_any: 1-based index of the first offset a citizen reaches, 0 if none.
-int map_routing_citizen_find_first_of_any(tile2i src, const int* offsets, int count);
+    void calculate_distances(tile2i tile);
+    void calculate_distances_water_boat(tile2i tile);
+    void calculate_distances_deepwater(tile2i tile);
+    bool calculate_distances_for_building(e_routed_mode type, tile2i start);
 
-bool map_routing_citizen_can_travel_over_land(tile2i src, tile2i dst, bool allow_ferry = false);
-bool map_routing_citizen_can_travel_over_road(tile2i src, tile2i dst, bool allow_ferry = false);
-bool map_routing_citizen_can_travel_over_road_garden(int src_x, int src_y, int dst_x, int dst_y);
-bool map_routing_can_travel_over_walls(int src_x, int src_y, int dst_x, int dst_y);
+    bool can_place_initial_road_or_canal(int grid_offset, int is_canal) const;
+    void delete_first_wall_or_aqueduct(int x, int y);
 
-bool map_routing_animal_can_travel(tile2i src, tile2i dst);
-bool map_routing_can_travel_anywhere(tile2i src, tile2i dst);
-bool map_routing_noncitizen_can_travel_over_land(tile2i src, tile2i dst, int only_through_building_id, int max_tiles);
-bool map_routing_noncitizen_can_travel_through_everything(tile2i src, tile2i dst);
-bool map_routing_amphibia_can_travel_over_land_water(tile2i src, tile2i dst, int only_through_building_id, int max_tiles);
-bool map_routing_enemy_can_travel_over_land(tile2i src, tile2i dst, int only_through_building_id, int max_tiles);
-bool map_routing_enemy_can_travel_through_everything(tile2i src, tile2i dst);
+    int distance(int grid_offset) const;
+    int distance(tile2i tile) const { return distance(tile.grid_offset()); }
 
-void map_routing_block(int x, int y, int size);
+    bool citizen_found_terrain(tile2i src, tile2i* dst, int terrain_type);
+    resource_tile citizen_found_reeds(tile2i src);
+    resource_tile citizen_found_timber(tile2i src);
+    // OG map_routing_citizen_find_first_of_any: 1-based index of the first offset a citizen reaches, 0 if none.
+    int citizen_find_first_of_any(tile2i src, const int* offsets, int count);
+
+    bool citizen_can_travel_over_land(tile2i src, tile2i dst, bool allow_ferry = false);
+    bool citizen_can_travel_over_road(tile2i src, tile2i dst, bool allow_ferry = false);
+    bool citizen_can_travel_over_road_garden(int src_x, int src_y, int dst_x, int dst_y);
+    bool can_travel_over_walls(int src_x, int src_y, int dst_x, int dst_y);
+
+    bool animal_can_travel(tile2i src, tile2i dst);
+    bool can_travel_anywhere(tile2i src, tile2i dst);
+    bool noncitizen_can_travel_over_land(tile2i src, tile2i dst, int only_through_building_id, int max_tiles);
+    bool noncitizen_can_travel_through_everything(tile2i src, tile2i dst);
+    bool amphibia_can_travel_over_land_water(tile2i src, tile2i dst, int only_through_building_id, int max_tiles);
+    bool enemy_can_travel_over_land(tile2i src, tile2i dst, int only_through_building_id, int max_tiles);
+    bool enemy_can_travel_through_everything(tile2i src, tile2i dst);
+
+    void update_all();
+    void update_land();
+    void update_land_citizen();
+    void update_water();
+    void update_walls();
+
+    int tile_check(int routing_type, int grid_offset);
+    bool animal_passable(int grid_offset) const;
+    bool passable_by_usage(int terrain_usage, int grid_offset) const;
+
+    int citizen_is_passable(int grid_offset) const;
+    int citizen_is_road(int grid_offset) const;
+    int citizen_is_road(tile2i tile) const { return citizen_is_road(tile.grid_offset()); }
+
+    int is_destroyable(int grid_offset) const;
+    int get_destroyable(int grid_offset) const;
+
+    int is_wall_passable(int grid_offset) const;
+    int wall_tile_in_radius(int x, int y, int radius, int* x_wall, int* y_wall) const;
+
+private:
+    void update_amphibia();
+    void update_land_noncitizen();
+    int land_penalty_amphibia(int grid_offset) const;
+
+    routing_queue_t queue;
+};
+
+routing_t& routing();

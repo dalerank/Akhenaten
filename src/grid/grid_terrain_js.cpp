@@ -20,7 +20,6 @@
 #include "grid/irrigation_value.h"
 #include "grid/gardens.h"
 #include "grid/routing/routing.h"
-#include "grid/routing/routing_terrain.h"
 #include "grid/building.h"
 #include "building/building_irrigation_ditch.h"
 #include "city/city.h"
@@ -151,7 +150,7 @@ tile2i __map_tile_at_grid_offset(int grid_offset) {
 ANK_FUNCTION_1(__map_tile_at_grid_offset);
 
 int __map_routing_distance_at_grid_offset(int grid_offset) {
-    return map_routing_distance(grid_offset);
+    return routing().distance(grid_offset);
 }
 ANK_FUNCTION_1(__map_routing_distance_at_grid_offset);
 
@@ -205,7 +204,7 @@ int __map_bridge_add(tile2i tile, bool is_ship_bridge) {
 ANK_FUNCTION_2(__map_bridge_add);
 
 bool __map_routing_citizen_is_road(tile2i tile) {
-    return map_routing_citizen_is_road(tile);
+    return routing().citizen_is_road(tile);
 }
 ANK_FUNCTION_1(__map_routing_citizen_is_road);
 
@@ -311,7 +310,7 @@ void __map_canal_update_all_tiles(int include_construction) {
 ANK_FUNCTION_1(__map_canal_update_all_tiles);
 
 bool __map_can_place_initial_road_or_canal(tile2i tile, int is_canal) {
-    return map_can_place_initial_road_or_canal(tile.grid_offset(), is_canal);
+    return routing().can_place_initial_road_or_canal(tile.grid_offset(), is_canal);
 }
 ANK_FUNCTION_2(__map_can_place_initial_road_or_canal);
 

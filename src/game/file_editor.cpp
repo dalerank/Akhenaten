@@ -34,7 +34,7 @@
 #include "grid/property.h"
 #include "grid/random.h"
 #include "grid/road_network.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "grid/soldier_strength.h"
 #include "grid/sprite.h"
 #include "grid/bridge_grid.h"
@@ -112,7 +112,7 @@ static void prepare_map_for_editing(void) {
     building_mud_wall::update_all_walls();
     map_canal_update_all_tiles(0);
     map_natives_init_editor();
-    map_routing_update_all();
+    routing().update_all();
 
     g_camera.init();
     game.paused = false;

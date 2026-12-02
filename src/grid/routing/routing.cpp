@@ -1,10 +1,8 @@
 #include "routing.h"
-#include "core/xvalue.h"
 
 #include "building/building_dike.h"
 #include "city/city_animals.h"
 #include "grid/vegetation.h"
-#include "routing_terrain.h"
 #include "core/profiler.h"
 #include "grid/building.h"
 #include "grid/figure.h"
@@ -13,7 +11,6 @@
 #include "grid/terrain.h"
 #include "grid/bridge.h"
 #include "grid/water.h"
-#include "queue.h"
 #include "routing_grids.h"
 #include "js/js_register.h"
 
@@ -21,11 +18,10 @@ const e_routed_mode_tokens_t ANK_CONFIG_ENUM(e_routed_mode_tokens);
 
 #include <cmath>
 
-struct routing_state_data_t {
-    int through_building_id;
-};
-
-routing_state_data_t g_routing_state_data;
+routing_t& routing() {
+    static routing_t instance;
+    return instance;
+}
 
 static bool can_place_on_crossing_no_neighboring(int grid_offset, int terrain_underneath, int terrain_to_avoid, int d_x, int d_y, bool adjacent) {
     // this is similar to the way Pharaoh does it... it only allows to build in alternating rows/columns
@@ -70,25 +66,25 @@ static bool can_place_on_crossing_no_neighboring(int grid_offset, int terrain_un
     return true;
 }
 
-void callback_calc_distance(int next_offset, int dist) {
+static void callback_calc_distance(routing_queue_t& q, int next_offset, int dist) {
     OZZY_PROFILER_FUNCTION();
     if (grids().get(e_grid_id::routing_land_citizen).get(next_offset) >= CITIZEN_0_ROAD)
-        enqueue(next_offset, dist);
+        q.enqueue(next_offset, dist);
 }
 
-void map_routing_stats_clear() {
-    xvalue<routing_stats_t>::ref() = {};
+void routing_t::clear_stats() {
+    stats = {};
 }
 
-void map_routing_calculate_distances(tile2i tile) {
-    ++xvalue<routing_stats_t>::ref().total_routes_calculated;
-    route_queue(tile.grid_offset(), -1, callback_calc_distance);
+void routing_t::calculate_distances(tile2i tile) {
+    ++stats.total_routes_calculated;
+    queue.route(tile.grid_offset(), -1, callback_calc_distance);
 }
 
-static void callback_calc_distance_water_boat(int next_offset, int dist) {
+static void callback_calc_distance_water_boat(routing_queue_t& q, int next_offset, int dist) {
     if (grids().get(e_grid_id::routing_tiles_water).get(next_offset) != WATER_N1_BLOCKED
         && grids().get(e_grid_id::routing_tiles_water).get(next_offset) != WATER_N3_LOW_BRIDGE) {
-        enqueue(next_offset, dist);
+        q.enqueue(next_offset, dist);
         if (grids().get(e_grid_id::routing_tiles_water).get(next_offset) == WATER_N2_MAP_EDGE) {
             int v = grids().get(e_grid_id::routing_distance).get(next_offset);
             //            safe_i16(grids().get(e_grid_id::routing_distance))->items[next_offset] += 4;
@@ -97,48 +93,48 @@ static void callback_calc_distance_water_boat(int next_offset, int dist) {
     }
 }
 
-void map_routing_calculate_distances_water_boat(tile2i tile) {
+void routing_t::calculate_distances_water_boat(tile2i tile) {
     assert(tile.valid());
     int grid_offset = tile.grid_offset();
     if (grids().get(e_grid_id::routing_tiles_water).get(grid_offset) == WATER_N1_BLOCKED) {
-        clear_distances();
+        queue.clear_distances();
     } else {
-        route_queue_boat(grid_offset, callback_calc_distance_water_boat);
+        queue.route_boat(grid_offset, callback_calc_distance_water_boat);
     }
 }
 
-static void callback_calc_distance_deepwater(int next_offset, int dist) {
+static void callback_calc_distance_deepwater(routing_queue_t& q, int next_offset, int dist) {
     if (grids().get(e_grid_id::routing_tiles_water).get(next_offset) != WATER_N1_BLOCKED) {
         if (map_terrain_is(next_offset, TERRAIN_DEEPWATER)) {
-            enqueue(next_offset, dist);
+            q.enqueue(next_offset, dist);
         }
     }
 }
-void map_routing_calculate_distances_deepwater(tile2i tile) {
+void routing_t::calculate_distances_deepwater(tile2i tile) {
     int grid_offset = tile.grid_offset();
     if (grids().get(e_grid_id::routing_tiles_water).get(grid_offset) == WATER_N1_BLOCKED) {
-        clear_distances();
+        queue.clear_distances();
     } else {
-        route_queue_dir8(grid_offset, callback_calc_distance_deepwater);
+        queue.route_dir8(grid_offset, callback_calc_distance_deepwater);
     }
 }
-static void callback_calc_distance_build_wall(int next_offset, int dist) {
+static void callback_calc_distance_build_wall(routing_queue_t& q, int next_offset, int dist) {
     if (grids().get(e_grid_id::routing_land_citizen).get(next_offset) == CITIZEN_4_CLEAR_TERRAIN) {
-        enqueue(next_offset, dist);
+        q.enqueue(next_offset, dist);
     }
 }
 
-static void callback_calc_distance_build_dike(int next_offset, int dist) {
+static void callback_calc_distance_build_dike(routing_queue_t& q, int next_offset, int dist) {
     tile2i tile(next_offset);
     if (!building_dike::can_place_on_tile(tile)) {
         return;
     }
-    enqueue(next_offset, dist);
+    q.enqueue(next_offset, dist);
 }
-static void callback_calc_distance_build_road(int next_offset, int dist) {
+static void callback_calc_distance_build_road(routing_queue_t& q, int next_offset, int dist) {
     bool blocked = false;
-    int d_x = MAP_X(next_offset) - MAP_X(queue_get(0));
-    int d_y = MAP_Y(next_offset) - MAP_Y(queue_get(0));
+    int d_x = MAP_X(next_offset) - MAP_X(q.get(0));
+    int d_y = MAP_Y(next_offset) - MAP_Y(q.get(0));
     switch (grids().get(e_grid_id::routing_land_citizen).get(next_offset)) {
     case CITIZEN_N3_CANAL:
         if (!map_can_place_road_under_canal(tile2i(next_offset)))
@@ -170,13 +166,13 @@ static void callback_calc_distance_build_road(int next_offset, int dist) {
         break;
     }
     if (!blocked)
-        enqueue(next_offset, dist);
+        q.enqueue(next_offset, dist);
 }
 
-static void callback_calc_distance_build_aqueduct(int next_offset, int dist) {
+static void callback_calc_distance_build_aqueduct(routing_queue_t& q, int next_offset, int dist) {
     bool blocked = false;
-    int d_x = MAP_X(next_offset) - MAP_X(queue_get(0));
-    int d_y = MAP_Y(next_offset) - MAP_Y(queue_get(0));
+    int d_x = MAP_X(next_offset) - MAP_X(q.get(0));
+    int d_y = MAP_Y(next_offset) - MAP_Y(q.get(0));
     switch (grids().get(e_grid_id::routing_land_citizen).get(next_offset)) {
     case CITIZEN_0_ROAD: // rubble, garden, access ramp
         if (!map_can_place_canal_on_road(tile2i(next_offset)))
@@ -205,10 +201,10 @@ static void callback_calc_distance_build_aqueduct(int next_offset, int dist) {
         break;
     }
     if (!blocked)
-        enqueue(next_offset, dist);
+        q.enqueue(next_offset, dist);
 }
 
-bool map_can_place_initial_road_or_canal(int grid_offset, int is_canal) {
+bool routing_t::can_place_initial_road_or_canal(int grid_offset, int is_canal) const {
     switch (grids().get(e_grid_id::routing_land_citizen).get(grid_offset)) {
     case CITIZEN_N1_BLOCKED:
         // Road may start on a dike (sluice). Canal may not.
@@ -272,61 +268,61 @@ bool map_can_place_initial_road_or_canal(int grid_offset, int is_canal) {
     return true;
 }
 
-bool map_routing_calculate_distances_for_building(e_routed_mode type, tile2i tile) {
-    clear_distances();
+bool routing_t::calculate_distances_for_building(e_routed_mode type, tile2i tile) {
+    queue.clear_distances();
     int source_offset = tile.grid_offset();
 
     switch (type) {
     case ROUTED_BUILDING_ROAD:
-        if (!map_can_place_initial_road_or_canal(source_offset, false))
+        if (!can_place_initial_road_or_canal(source_offset, false))
             return false;
 
         if (map_terrain_is(source_offset, TERRAIN_CANAL) && !map_can_place_road_under_canal(tile))
             return false;
 
-        route_queue(source_offset, -1, callback_calc_distance_build_road);
+        queue.route(source_offset, -1, callback_calc_distance_build_road);
         break;
 
     case ROUTED_BUILDING_CANALS:
-        if (!map_can_place_initial_road_or_canal(source_offset, true))
+        if (!can_place_initial_road_or_canal(source_offset, true))
             return false;
 
         if (map_terrain_is(source_offset, TERRAIN_ROAD) && !map_can_place_canal_on_road(tile))
             return false;
 
-        route_queue(source_offset, -1, callback_calc_distance_build_aqueduct);
+        queue.route(source_offset, -1, callback_calc_distance_build_aqueduct);
         break;
 
     case ROUTED_BUILDING_WALL:
-        route_queue(tile.grid_offset(), -1, callback_calc_distance_build_wall);
+        queue.route(tile.grid_offset(), -1, callback_calc_distance_build_wall);
         break;
 
     case ROUTED_BUILDING_DIKE:
-        route_queue(tile.grid_offset(), -1, callback_calc_distance_build_dike);
+        queue.route(tile.grid_offset(), -1, callback_calc_distance_build_dike);
         break;
 
     default:
         assert(false);
     }
-    ++xvalue<routing_stats_t>::ref().total_routes_calculated;
+    ++stats.total_routes_calculated;
     return true;
 }
 
-static bool callback_delete_wall_canal(int next_offset, int dist) {
+static bool callback_delete_wall_canal(routing_queue_t& q, int next_offset, int dist) {
     if (grids().get(e_grid_id::routing_land_citizen).get(next_offset) < CITIZEN_0_ROAD) {
         if (map_terrain_is(next_offset, TERRAIN_CANAL | TERRAIN_WALL)) {
             map_terrain_remove(next_offset, TERRAIN_CLEARABLE);
             return true;
         }
     } else {
-        enqueue(next_offset, dist);
+        q.enqueue(next_offset, dist);
     }
     return false;
 }
 
-void map_routing_delete_first_wall_or_aqueduct(int x, int y) {
-    ++xvalue<routing_stats_t>::ref().total_routes_calculated;
-    route_queue_until(MAP_OFFSET(x, y), callback_delete_wall_canal);
+void routing_t::delete_first_wall_or_aqueduct(int x, int y) {
+    ++stats.total_routes_calculated;
+    queue.route_until(MAP_OFFSET(x, y), callback_delete_wall_canal);
 }
 
 bool figure::is_fighting_friendly() {
@@ -345,28 +341,33 @@ static int has_fighting_enemy(int grid_offset) {
     return map_figure_foreach_until(grid_offset, TEST_SEARCH_FIGHTING_ENEMY);
 }
 
-static bool callback_travel_found_terrain(int next_offset, int dist, int terrain_type) {
-    if (grids().get(e_grid_id::routing_land_citizen).get(next_offset) >= CITIZEN_0_ROAD
-        && !has_fighting_friendly(next_offset)) {
-        enqueue(next_offset, dist);
-        if (map_terrain_is(next_offset, terrain_type)) {
-            return true;
-        }
-    }
-    return false;
-}
-
-bool map_routing_citizen_found_terrain(tile2i src, tile2i *dst, int terrain_type) {
-    int src_offset = src.grid_offset();
-    ++xvalue<routing_stats_t>::ref().total_routes_calculated;
-    return route_queue_until_terrain(src_offset, terrain_type, dst, callback_travel_found_terrain);
-}
-
-resource_tile map_routing_citizen_found_reeds(tile2i src) {
-    auto callback_travel_found_reeds = [](int next_offset, int dist) {
+bool routing_t::citizen_found_terrain(tile2i src, tile2i* dst, int terrain_type) {
+    auto callback_travel_found_terrain = [terrain_type](routing_queue_t& q, int next_offset, int dist) {
         if (grids().get(e_grid_id::routing_land_citizen).get(next_offset) >= CITIZEN_0_ROAD
             && !has_fighting_friendly(next_offset)) {
-            enqueue(next_offset, dist);
+            q.enqueue(next_offset, dist);
+            if (map_terrain_is(next_offset, terrain_type)) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    int src_offset = src.grid_offset();
+    ++stats.total_routes_calculated;
+    tile2i found_tile;
+    const bool found = queue.route_until_found(src_offset, found_tile, callback_travel_found_terrain);
+    if (dst != nullptr) {
+        *dst = found_tile;
+    }
+    return found;
+}
+
+resource_tile routing_t::citizen_found_reeds(tile2i src) {
+    auto callback_travel_found_reeds = [](routing_queue_t& q, int next_offset, int dist) {
+        if (grids().get(e_grid_id::routing_land_citizen).get(next_offset) >= CITIZEN_0_ROAD
+            && !has_fighting_friendly(next_offset)) {
+            q.enqueue(next_offset, dist);
             if (map_terrain_is(next_offset, TERRAIN_MARSHLAND)) {
                 // requires tile to be fully within a 3x3 marshland area
                 if (map_terrain_all_tiles_in_radius_are(tile2i(next_offset), 1, 1, TERRAIN_MARSHLAND)) {
@@ -379,19 +380,19 @@ resource_tile map_routing_citizen_found_reeds(tile2i src) {
     };
 
     int src_offset = src.grid_offset();
-    ++xvalue<routing_stats_t>::ref().total_routes_calculated;
+    ++stats.total_routes_calculated;
     tile2i dst;
-    const bool found = route_queue_until_found(src_offset, dst, callback_travel_found_reeds);
+    const bool found = queue.route_until_found(src_offset, dst, callback_travel_found_reeds);
 
     return { found ? RESOURCE_REEDS : RESOURCE_NONE, dst };
 }
 
-resource_tile map_routing_citizen_found_timber(tile2i src) {
-    auto callback_travel_found_timber = [](int next_offset, int dist) {
+resource_tile routing_t::citizen_found_timber(tile2i src) {
+    auto callback_travel_found_timber = [](routing_queue_t& q, int next_offset, int dist) {
         if ((grids().get(e_grid_id::routing_land_citizen).get(next_offset) >= CITIZEN_0_ROAD
               || map_terrain_is(next_offset, TERRAIN_TREE))
             && !has_fighting_friendly(next_offset)) {
-            enqueue(next_offset, dist);
+            q.enqueue(next_offset, dist);
             if (map_terrain_is(next_offset, TERRAIN_TREE)) {
                 if (can_harvest_point(next_offset))
                     return true;
@@ -401,333 +402,300 @@ resource_tile map_routing_citizen_found_timber(tile2i src) {
     };
 
     int src_offset = src.grid_offset();
-    ++xvalue<routing_stats_t>::ref().total_routes_calculated;
+    ++stats.total_routes_calculated;
     tile2i dst;
-    const bool found = route_queue_until_found(src_offset, dst, callback_travel_found_timber);
+    const bool found = queue.route_until_found(src_offset, dst, callback_travel_found_timber);
     return { found ? RESOURCE_TIMBER : RESOURCE_NONE, dst };
 }
 
-struct first_of_any_search_t {
-    const int* offsets = nullptr;
-    int count = 0;
-    int found = 0;
-
-    int index_of(int offset) const {
+int routing_t::citizen_find_first_of_any(tile2i src, const int* offsets, int count) {
+    auto index_of = [offsets, count](int offset) {
         for (int i = 0; i < count; i++) {
             if (offsets[i] == offset) {
                 return i + 1;
             }
         }
         return 0;
-    }
-};
+    };
 
-static first_of_any_search_t g_first_of_any;
-
-static bool callback_travel_first_of_any(int next_offset, int dist) {
-    if (grids().get(e_grid_id::routing_land_citizen).get(next_offset) >= CITIZEN_0_ROAD
-        && !has_fighting_friendly(next_offset)) {
-        enqueue(next_offset, dist);
-        g_first_of_any.found = g_first_of_any.index_of(next_offset);
-        return g_first_of_any.found > 0;
-    }
-    return false;
-}
-
-int map_routing_citizen_find_first_of_any(tile2i src, const int* offsets, int count) {
-    ++xvalue<routing_stats_t>::ref().total_routes_calculated;
-    g_first_of_any = {offsets, count, 0};
-    const int at_source = g_first_of_any.index_of(src.grid_offset());
+    ++stats.total_routes_calculated;
+    const int at_source = index_of(src.grid_offset());
     if (at_source > 0) {
         return at_source;
     }
 
+    int found = 0;
+    auto callback_travel_first_of_any = [&found, &index_of](routing_queue_t& q, int next_offset, int dist) {
+        if (grids().get(e_grid_id::routing_land_citizen).get(next_offset) >= CITIZEN_0_ROAD
+            && !has_fighting_friendly(next_offset)) {
+            q.enqueue(next_offset, dist);
+            found = index_of(next_offset);
+            return found > 0;
+        }
+        return false;
+    };
+
     tile2i dst;
-    route_queue_until_found(src.grid_offset(), dst, callback_travel_first_of_any);
-    return g_first_of_any.found;
+    queue.route_until_found(src.grid_offset(), dst, callback_travel_first_of_any);
+    return found;
 }
 
-static void callback_travel_citizen_land(int next_offset, int dist) {
+static void callback_travel_citizen_land(routing_queue_t& q, int next_offset, int dist) {
     if (map_terrain_is(next_offset, TERRAIN_FERRY_ROUTE)) {
         return;
     }
     if (grids().get(e_grid_id::routing_land_citizen).get(next_offset) >= CITIZEN_0_ROAD
         && !has_fighting_friendly(next_offset)
         && (!map_terrain_is(next_offset, TERRAIN_WATER) || map_is_bridge(next_offset))) {
-        enqueue(next_offset, dist);
+        q.enqueue(next_offset, dist);
     }
 }
 
-static void callback_travel_citizen_land_ferry(int next_offset, int dist) {
+static void callback_travel_citizen_land_ferry(routing_queue_t& q, int next_offset, int dist) {
     if (grids().get(e_grid_id::routing_land_citizen).get(next_offset) >= CITIZEN_0_ROAD
         && !has_fighting_friendly(next_offset)
         && (!map_terrain_is(next_offset, TERRAIN_WATER) || map_terrain_is(next_offset, TERRAIN_FERRY_ROUTE)
             || map_is_bridge(next_offset))) {
-        enqueue(next_offset, dist);
+        q.enqueue(next_offset, dist);
     }
 }
 
-bool map_routing_citizen_can_travel_over_land(tile2i src, tile2i dst, bool allow_ferry) {
+bool routing_t::citizen_can_travel_over_land(tile2i src, tile2i dst, bool allow_ferry) {
     int src_offset = src.grid_offset();
     int dst_offset = dst.grid_offset();
-    ++xvalue<routing_stats_t>::ref().total_routes_calculated;
-    route_queue(src_offset, dst_offset, allow_ferry ? callback_travel_citizen_land_ferry : callback_travel_citizen_land);
+    ++stats.total_routes_calculated;
+    queue.route(src_offset, dst_offset,
+      allow_ferry ? callback_travel_citizen_land_ferry : callback_travel_citizen_land);
     return grids().get(e_grid_id::routing_distance).get(dst_offset) != 0;
 }
 
-static void callback_travel_citizen_road(int next_offset, int dist) {
+static void callback_travel_citizen_road(routing_queue_t& q, int next_offset, int dist) {
     if (map_terrain_is(next_offset, TERRAIN_FERRY_ROUTE)) {
         return;
     }
     if (grids().get(e_grid_id::routing_land_citizen).get(next_offset) >= CITIZEN_0_ROAD
         && grids().get(e_grid_id::routing_land_citizen).get(next_offset) < CITIZEN_2_PASSABLE_TERRAIN) {
-        enqueue(next_offset, dist);
+        q.enqueue(next_offset, dist);
     }
 }
 
-static void callback_travel_citizen_road_ferry(int next_offset, int dist) {
+static void callback_travel_citizen_road_ferry(routing_queue_t& q, int next_offset, int dist) {
     if (grids().get(e_grid_id::routing_land_citizen).get(next_offset) >= CITIZEN_0_ROAD
         && grids().get(e_grid_id::routing_land_citizen).get(next_offset) < CITIZEN_2_PASSABLE_TERRAIN) {
-        enqueue(next_offset, dist);
+        q.enqueue(next_offset, dist);
     }
 }
 
-bool map_routing_citizen_can_travel_over_road(tile2i src, tile2i dst, bool allow_ferry) {
+bool routing_t::citizen_can_travel_over_road(tile2i src, tile2i dst, bool allow_ferry) {
     int src_offset = src.grid_offset();
     int dst_offset = dst.grid_offset();
-    ++xvalue<routing_stats_t>::ref().total_routes_calculated;
-    route_queue(src_offset, dst_offset, allow_ferry ? callback_travel_citizen_road_ferry : callback_travel_citizen_road);
+    ++stats.total_routes_calculated;
+    queue.route(src_offset, dst_offset,
+      allow_ferry ? callback_travel_citizen_road_ferry : callback_travel_citizen_road);
     return grids().get(e_grid_id::routing_distance).get(dst_offset) != 0;
 }
 
-static void callback_travel_citizen_road_garden(int next_offset, int dist) {
+static void callback_travel_citizen_road_garden(routing_queue_t& q, int next_offset, int dist) {
     if (grids().get(e_grid_id::routing_land_citizen).get(next_offset) >= CITIZEN_0_ROAD
         && grids().get(e_grid_id::routing_land_citizen).get(next_offset) <= CITIZEN_2_PASSABLE_TERRAIN) {
-        enqueue(next_offset, dist);
+        q.enqueue(next_offset, dist);
     }
 }
 
-bool map_routing_citizen_can_travel_over_road_garden(int src_x, int src_y, int dst_x, int dst_y) {
+bool routing_t::citizen_can_travel_over_road_garden(int src_x, int src_y, int dst_x, int dst_y) {
     int src_offset = MAP_OFFSET(src_x, src_y);
     int dst_offset = MAP_OFFSET(dst_x, dst_y);
-    ++xvalue<routing_stats_t>::ref().total_routes_calculated;
-    route_queue(src_offset, dst_offset, callback_travel_citizen_road_garden);
+    ++stats.total_routes_calculated;
+    queue.route(src_offset, dst_offset, callback_travel_citizen_road_garden);
     return grids().get(e_grid_id::routing_distance).get(dst_offset) != 0;
 }
 
-static void callback_travel_animal(int next_offset, int dist) {
-    if (has_fighting_enemy(next_offset)) {
-        return;
-    }
-    if (map_routing_animal_passable(next_offset)) {
-        enqueue(next_offset, dist);
-    }
-}
+bool routing_t::animal_can_travel(tile2i src, tile2i dst) {
+    auto callback_travel_animal = [this](routing_queue_t& q, int next_offset, int dist) {
+        if (has_fighting_enemy(next_offset)) {
+            return;
+        }
+        if (animal_passable(next_offset)) {
+            q.enqueue(next_offset, dist);
+        }
+    };
 
-bool map_routing_animal_can_travel(tile2i src, tile2i dst) {
     int src_offset = src.grid_offset();
     int dst_offset = dst.grid_offset();
-    ++xvalue<routing_stats_t>::ref().total_routes_calculated;
-    route_queue(src_offset, dst_offset, callback_travel_animal);
+    ++stats.total_routes_calculated;
+    queue.route(src_offset, dst_offset, callback_travel_animal);
     return grids().get(e_grid_id::routing_distance).get(dst_offset) != 0;
 }
-static void callback_travel_anywhere(int next_offset, int dist) {
-    enqueue(next_offset, dist);
+static void callback_travel_anywhere(routing_queue_t& q, int next_offset, int dist) {
+    q.enqueue(next_offset, dist);
 }
 
-bool map_routing_can_travel_anywhere(tile2i src, tile2i dst) {
+bool routing_t::can_travel_anywhere(tile2i src, tile2i dst) {
     int src_offset = src.grid_offset();
     int dst_offset = dst.grid_offset();
-    ++xvalue<routing_stats_t>::ref().total_routes_calculated;
-    route_queue(src_offset, dst_offset, callback_travel_anywhere);
+    ++stats.total_routes_calculated;
+    queue.route(src_offset, dst_offset, callback_travel_anywhere);
     return grids().get(e_grid_id::routing_distance).get(dst_offset) != 0;
 }
 
-static void callback_travel_walls(int next_offset, int dist) {
+static void callback_travel_walls(routing_queue_t& q, int next_offset, int dist) {
     if (grids().get(e_grid_id::routing_tiles_walls).get(next_offset) >= WALL_0_PASSABLE
         && grids().get(e_grid_id::routing_tiles_walls).get(next_offset) <= 2) {
-        enqueue(next_offset, dist);
+        q.enqueue(next_offset, dist);
     }
 }
 
-bool map_routing_can_travel_over_walls(int src_x, int src_y, int dst_x, int dst_y) {
+bool routing_t::can_travel_over_walls(int src_x, int src_y, int dst_x, int dst_y) {
     int src_offset = MAP_OFFSET(src_x, src_y);
     int dst_offset = MAP_OFFSET(dst_x, dst_y);
-    ++xvalue<routing_stats_t>::ref().total_routes_calculated;
-    route_queue(src_offset, dst_offset, callback_travel_walls);
+    ++stats.total_routes_calculated;
+    queue.route(src_offset, dst_offset, callback_travel_walls);
     return grids().get(e_grid_id::routing_distance).get(dst_offset) != 0;
 }
 
-static void callback_travel_noncitizen_land_through_building(int next_offset, int dist) {
+static void callback_travel_noncitizen_land_through_building(routing_queue_t& q, int next_offset, int dist,
+  int through_building_id) {
     if (has_fighting_enemy(next_offset)) {
         return;
     }
 
     if (grids().get(e_grid_id::routing_land_noncitizen).get(next_offset) == NONCITIZEN_0_PASSABLE) {
-        return enqueue(next_offset, dist);
+        return q.enqueue(next_offset, dist);
     }
 
     if (grids().get(e_grid_id::routing_land_noncitizen).get(next_offset) == NONCITIZEN_2_CLEARABLE) {
-        return enqueue(next_offset, dist);
+        return q.enqueue(next_offset, dist);
     }
 
-    if (g_routing_state_data.through_building_id > 0 && map_building_at(next_offset) == g_routing_state_data.through_building_id) {
-        return enqueue(next_offset, dist);
-    }
-}
-
-static void callback_travel_amphibia_land_water_through_building(int next_offset, int dist) {
-    if (has_fighting_enemy(next_offset)) {
-        return;
-    }
-
-    const int32_t pas = grids().get(e_grid_id::routing_land_amphibia).get(next_offset);
-    if (grids().get(e_grid_id::routing_land_amphibia).get(next_offset) == AMPHIBIA_0_PASSABLE) {
-        return enqueue(next_offset, dist);
-    }
-
-    if (g_routing_state_data.through_building_id > 0
-        && grids().get(e_grid_id::routing_land_amphibia).get(next_offset) == AMPHIBIA_1_BUILDING
-        && map_building_at(next_offset) == g_routing_state_data.through_building_id) {
-        return enqueue(next_offset, dist);
+    if (through_building_id > 0 && map_building_at(next_offset) == through_building_id) {
+        return q.enqueue(next_offset, dist);
     }
 }
 
-static void callback_travel_amphibia_land_water(int next_offset, int dist) {
-    if (has_fighting_enemy(next_offset)) {
-        return;
-    }
-
-    const int32_t pas = grids().get(e_grid_id::routing_land_amphibia).get(next_offset);
-    if (pas == AMPHIBIA_0_PASSABLE
-        || (grids().get(e_grid_id::routing_land_amphibia).get(next_offset) == AMPHIBIA_1_BUILDING
-            && map_routing_tile_check(TERRAIN_USAGE_AMPHIBIA, next_offset) >= 0)) {
-        enqueue(next_offset, dist);
-    }
-}
-
-static void callback_travel_noncitizen_land(int next_offset, int dist) {
+static void callback_travel_noncitizen_land(routing_queue_t& q, int next_offset, int dist) {
     if (has_fighting_enemy(next_offset)) {
         return;
     }
 
     const int32_t pas = grids().get(e_grid_id::routing_land_noncitizen).get(next_offset);
     if (pas >= NONCITIZEN_0_PASSABLE && pas < NONCITIZEN_5_FORT) {
-        enqueue(next_offset, dist);
+        q.enqueue(next_offset, dist);
     }
 }
 
-bool map_routing_amphibia_can_travel_over_land_water(tile2i src, tile2i dst, int only_through_building_id, int max_tiles) {
-    int src_offset = src.grid_offset();
-    int dst_offset = dst.grid_offset();
+bool routing_t::amphibia_can_travel_over_land_water(tile2i src, tile2i dst, int only_through_building_id,
+  int max_tiles) {
+    auto callback_travel_amphibia_land_water_through_building
+      = [only_through_building_id](routing_queue_t& q, int next_offset, int dist) {
+            if (has_fighting_enemy(next_offset)) {
+                return;
+            }
 
-    ++xvalue<routing_stats_t>::ref().total_routes_calculated;
-    ++xvalue<routing_stats_t>::ref().enemy_routes_calculated;
+            const int32_t pas = grids().get(e_grid_id::routing_land_amphibia).get(next_offset);
+            if (grids().get(e_grid_id::routing_land_amphibia).get(next_offset) == AMPHIBIA_0_PASSABLE) {
+                return q.enqueue(next_offset, dist);
+            }
 
-    if (only_through_building_id > 0) {
-        g_routing_state_data.through_building_id = only_through_building_id;
-        route_queue(src_offset, dst_offset, callback_travel_amphibia_land_water_through_building);
-    } else {
-        route_queue_max(src_offset, dst_offset, max_tiles, callback_travel_amphibia_land_water);
-    }
+            if (only_through_building_id > 0
+                && grids().get(e_grid_id::routing_land_amphibia).get(next_offset) == AMPHIBIA_1_BUILDING
+                && map_building_at(next_offset) == only_through_building_id) {
+                return q.enqueue(next_offset, dist);
+            }
+        };
 
-    return grids().get(e_grid_id::routing_distance).get(dst_offset) != 0;
-}
-
-bool map_routing_enemy_can_travel_over_land(tile2i src, tile2i dst, int only_through_building_id, int max_tiles) {
-    int src_offset = src.grid_offset();
-    int dst_offset = dst.grid_offset();
-
-    ++xvalue<routing_stats_t>::ref().total_routes_calculated;
-    ++xvalue<routing_stats_t>::ref().enemy_routes_calculated;
-
-    if (only_through_building_id > 0) {
-        g_routing_state_data.through_building_id = only_through_building_id;
-        route_queue(src_offset, dst_offset, callback_travel_noncitizen_land_through_building);
-    } else {
-        route_queue_max(src_offset, dst_offset, max_tiles, callback_travel_noncitizen_land);
-    }
-
-    return grids().get(e_grid_id::routing_distance).get(dst_offset) != 0;
-}
-
-static void callback_travel_enemy_through_everything(int next_offset, int dist) {
-    if (grids().get(e_grid_id::routing_land_noncitizen).get(next_offset) >= NONCITIZEN_0_PASSABLE)
-        enqueue(next_offset, dist);
-}
-
-bool map_routing_enemy_can_travel_through_everything(tile2i src, tile2i dst) {
-    int src_offset = src.grid_offset();
-    int dst_offset = dst.grid_offset();
-
-    ++xvalue<routing_stats_t>::ref().total_routes_calculated;
-    ++xvalue<routing_stats_t>::ref().enemy_routes_calculated;
-
-    route_queue(src_offset, dst_offset, callback_travel_enemy_through_everything);
-    return grids().get(e_grid_id::routing_distance).get(dst_offset) != 0;
-}
-
-bool map_routing_noncitizen_can_travel_over_land(tile2i src, tile2i dst, int only_through_building_id, int max_tiles) {
-    int src_offset = src.grid_offset();
-    int dst_offset = dst.grid_offset();
-
-    ++xvalue<routing_stats_t>::ref().total_routes_calculated;
-    ++xvalue<routing_stats_t>::ref().noncitizen_routes_calculated;
-
-    if (only_through_building_id > 0) {
-        g_routing_state_data.through_building_id = only_through_building_id;
-        route_queue(src_offset, dst_offset, callback_travel_noncitizen_land_through_building);
-    } else {
-        route_queue_max(src_offset, dst_offset, max_tiles, callback_travel_noncitizen_land);
-    }
-
-    return grids().get(e_grid_id::routing_distance).get(dst_offset) != 0;
-}
-
-static void callback_travel_noncitizen_through_everything(int next_offset, int dist) {
-    if (grids().get(e_grid_id::routing_land_noncitizen).get(next_offset) >= NONCITIZEN_0_PASSABLE)
-        enqueue(next_offset, dist);
-}
-
-bool map_routing_noncitizen_can_travel_through_everything(tile2i src, tile2i dst) {
-    int src_offset = src.grid_offset();
-    int dst_offset = dst.grid_offset();
-    ++xvalue<routing_stats_t>::ref().total_routes_calculated;
-    route_queue(src_offset, dst_offset, callback_travel_noncitizen_through_everything);
-    return grids().get(e_grid_id::routing_distance).get(dst_offset) != 0;
-}
-
-void map_routing_block(int x, int y, int size) {
-    if (!map_grid_is_inside(tile2i(x, y), size))
-        return;
-
-    for (int dy = 0; dy < size; dy++) {
-        for (int dx = 0; dx < size; dx++) {
-            grids().get(e_grid_id::routing_distance).set(MAP_OFFSET(x + dx, y + dy), 0);
+    auto callback_travel_amphibia_land_water = [this](routing_queue_t& q, int next_offset, int dist) {
+        if (has_fighting_enemy(next_offset)) {
+            return;
         }
+
+        const int32_t pas = grids().get(e_grid_id::routing_land_amphibia).get(next_offset);
+        if (pas == AMPHIBIA_0_PASSABLE
+            || (grids().get(e_grid_id::routing_land_amphibia).get(next_offset) == AMPHIBIA_1_BUILDING
+                && tile_check(TERRAIN_USAGE_AMPHIBIA, next_offset) >= 0)) {
+            q.enqueue(next_offset, dist);
+        }
+    };
+
+    int src_offset = src.grid_offset();
+    int dst_offset = dst.grid_offset();
+
+    ++stats.total_routes_calculated;
+    ++stats.enemy_routes_calculated;
+
+    if (only_through_building_id > 0) {
+        queue.route(src_offset, dst_offset, callback_travel_amphibia_land_water_through_building);
+    } else {
+        queue.route_max(src_offset, dst_offset, max_tiles, callback_travel_amphibia_land_water);
     }
+
+    return grids().get(e_grid_id::routing_distance).get(dst_offset) != 0;
 }
 
-int map_routing_distance(int grid_offset) {
+bool routing_t::enemy_can_travel_over_land(tile2i src, tile2i dst, int only_through_building_id, int max_tiles) {
+    int src_offset = src.grid_offset();
+    int dst_offset = dst.grid_offset();
+
+    ++stats.total_routes_calculated;
+    ++stats.enemy_routes_calculated;
+
+    if (only_through_building_id > 0) {
+        queue.route(src_offset, dst_offset, [only_through_building_id](routing_queue_t& q, int next_offset, int dist) {
+            callback_travel_noncitizen_land_through_building(q, next_offset, dist, only_through_building_id);
+        });
+    } else {
+        queue.route_max(src_offset, dst_offset, max_tiles, callback_travel_noncitizen_land);
+    }
+
+    return grids().get(e_grid_id::routing_distance).get(dst_offset) != 0;
+}
+
+static void callback_travel_enemy_through_everything(routing_queue_t& q, int next_offset, int dist) {
+    if (grids().get(e_grid_id::routing_land_noncitizen).get(next_offset) >= NONCITIZEN_0_PASSABLE)
+        q.enqueue(next_offset, dist);
+}
+
+bool routing_t::enemy_can_travel_through_everything(tile2i src, tile2i dst) {
+    int src_offset = src.grid_offset();
+    int dst_offset = dst.grid_offset();
+
+    ++stats.total_routes_calculated;
+    ++stats.enemy_routes_calculated;
+
+    queue.route(src_offset, dst_offset, callback_travel_enemy_through_everything);
+    return grids().get(e_grid_id::routing_distance).get(dst_offset) != 0;
+}
+
+bool routing_t::noncitizen_can_travel_over_land(tile2i src, tile2i dst, int only_through_building_id, int max_tiles) {
+    int src_offset = src.grid_offset();
+    int dst_offset = dst.grid_offset();
+
+    ++stats.total_routes_calculated;
+    ++stats.noncitizen_routes_calculated;
+
+    if (only_through_building_id > 0) {
+        queue.route(src_offset, dst_offset, [only_through_building_id](routing_queue_t& q, int next_offset, int dist) {
+            callback_travel_noncitizen_land_through_building(q, next_offset, dist, only_through_building_id);
+        });
+    } else {
+        queue.route_max(src_offset, dst_offset, max_tiles, callback_travel_noncitizen_land);
+    }
+
+    return grids().get(e_grid_id::routing_distance).get(dst_offset) != 0;
+}
+
+static void callback_travel_noncitizen_through_everything(routing_queue_t& q, int next_offset, int dist) {
+    if (grids().get(e_grid_id::routing_land_noncitizen).get(next_offset) >= NONCITIZEN_0_PASSABLE)
+        q.enqueue(next_offset, dist);
+}
+
+bool routing_t::noncitizen_can_travel_through_everything(tile2i src, tile2i dst) {
+    int src_offset = src.grid_offset();
+    int dst_offset = dst.grid_offset();
+    ++stats.total_routes_calculated;
+    queue.route(src_offset, dst_offset, callback_travel_noncitizen_through_everything);
+    return grids().get(e_grid_id::routing_distance).get(dst_offset) != 0;
+}
+
+int routing_t::distance(int grid_offset) const {
     return grids().get(e_grid_id::routing_distance).get(grid_offset);
-}
-
-int map_citizen_grid(int grid_offset) {
-    return grids().get(e_grid_id::routing_land_citizen).get(grid_offset);
-}
-
-int map_noncitizen_grid(int grid_offset) {
-    return grids().get(e_grid_id::routing_land_noncitizen).get(grid_offset);
-}
-
-bool map_noncitizen_is_passable(int grid_offset) {
-    return map_noncitizen_grid(grid_offset) == NONCITIZEN_0_PASSABLE;
-}
-
-int map_amphibia_grid(int grid_offset) {
-    return grids().get(e_grid_id::routing_land_amphibia).get(grid_offset);
-}
-
-int map_water_grid(int grid_offset) {
-    return grids().get(e_grid_id::routing_tiles_water).get(grid_offset);
 }

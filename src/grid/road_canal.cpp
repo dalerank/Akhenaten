@@ -8,7 +8,7 @@
 #include "grid/canals.h"
 #include "grid/grid.h"
 #include "grid/image.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "grid/terrain.h"
 
 static void canal_image_split_layers(int rel_image_id, int &layer_base, int &connection) {
@@ -38,7 +38,7 @@ static bool canal_road_neighbor(tile2i tile, int gate_orientation) {
     if (b->type == BUILDING_MUD_GATEHOUSE && b->orientation == gate_orientation) {
         return true;
     }
-    if (b->type == BUILDING_GRANARY && map_routing_citizen_is_road(tile)) {
+    if (b->type == BUILDING_GRANARY && routing().citizen_is_road(tile)) {
         return true;
     }
     return false;

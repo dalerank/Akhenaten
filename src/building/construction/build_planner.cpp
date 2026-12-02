@@ -46,7 +46,6 @@
 #include "grid/image.h"
 #include "grid/orientation.h"
 #include "grid/property.h"
-#include "grid/routing/routing_terrain.h"
 #include "grid/terrain.h"
 #include "grid/tiles.h"
 #include "grid/water.h"
@@ -193,7 +192,7 @@ int build_planner::place_houses(bool measure_only, int x_start, int y_start, int
             events::emit(event_city_warning{ "#plots_too_far_from_road" });
         }
 
-        map_routing_update_land();
+        routing().update_land();
     }
     return items_placed;
 }
@@ -824,8 +823,8 @@ void build_planner::construction_finalize() { // confirm final placement
     events::emit(event_finance_request{efinance_request_construction, total_cost });
     game_undo_finish_build(total_cost);
     map_tiles_update_region_empty_land(false, start.shifted(-3, -3), end.shifted(size.x + 3, size.y + 3));
-    map_routing_update_land();
-    map_routing_update_walls();
+    routing().update_land();
+    routing().update_walls();
 
     if (should_recalc_ferry_routes) {
         building_ferry::update_routes();
@@ -1021,7 +1020,7 @@ bool build_planner::place() {
     }
 
     if (should_update_land_routing) {
-        map_routing_update_land();
+        routing().update_land();
         should_update_land_routing = false;
     }
 

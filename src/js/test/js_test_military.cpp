@@ -44,7 +44,6 @@
 #include "grid/grid.h"
 #include "grid/road_access.h"
 #include "grid/routing/routing.h"
-#include "grid/routing/routing_terrain.h"
 #include "grid/terrain.h"
 #include "grid/water.h"
 #include "scenario/distant_battle.h"
@@ -761,8 +760,8 @@ static void __test_make_lake(int x0, int y0, int w, int h) {
         }
     }
     map_water_rebuild_shores();
-    map_routing_update_land();
-    map_routing_update_water();
+    routing().update_land();
+    routing().update_water();
 }
 ANK_FUNCTION_4(__test_make_lake);
 

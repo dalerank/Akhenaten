@@ -41,7 +41,7 @@ building* figure_zookeeper::find_venue() {
         return nullptr;
     }
 
-    const int chosen = map_routing_citizen_find_first_of_any(tile(), offsets.data(), (int)offsets.size());
+    const int chosen = routing().citizen_find_first_of_any(tile(), offsets.data(), (int)offsets.size());
     return (chosen > 0) ? venues[chosen - 1] : nullptr;
 }
 

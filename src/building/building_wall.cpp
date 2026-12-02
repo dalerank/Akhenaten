@@ -10,7 +10,7 @@
 #include "grid/wall_material.h"
 #include "construction/routed.h"
 #include "graphics/image.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "game/game_events.h"
 #include "js/js_register.h"
 
@@ -37,8 +37,8 @@ int building_mud_wall::place_wall(bool measure_only, tile2i start, tile2i end, e
 
     auto result = place_routed_building(start, end, ROUTED_BUILDING_WALL, wall_type, !measure_only);
     if (result.ok && !measure_only) {
-        map_routing_update_land();
-        map_routing_update_walls();
+        routing().update_land();
+        routing().update_walls();
     }
 
     return result.ok ? result.items : 0;
@@ -397,7 +397,7 @@ int building_mud_wall::preview::construction_place(build_planner &planer, tile2i
 }
 
 bool building_mud_wall::preview::can_construction_start(build_planner &p, tile2i start) const {
-    return map_routing_calculate_distances_for_building(ROUTED_BUILDING_WALL, start);
+    return routing().calculate_distances_for_building(ROUTED_BUILDING_WALL, start);
 }
 
 int building_brick_wall::preview::construction_update(build_planner &p, tile2i start, tile2i end) const {
@@ -409,7 +409,7 @@ int building_brick_wall::preview::construction_place(build_planner &planer, tile
 }
 
 bool building_brick_wall::preview::can_construction_start(build_planner &p, tile2i start) const {
-    return map_routing_calculate_distances_for_building(ROUTED_BUILDING_WALL, start);
+    return routing().calculate_distances_for_building(ROUTED_BUILDING_WALL, start);
 }
 
 int building_wall::preview::construction_update(build_planner &p, tile2i start, tile2i end) const {
@@ -421,5 +421,5 @@ int building_wall::preview::construction_place(build_planner &planer, tile2i sta
 }
 
 bool building_wall::preview::can_construction_start(build_planner &p, tile2i start) const {
-    return map_routing_calculate_distances_for_building(ROUTED_BUILDING_WALL, start);
+    return routing().calculate_distances_for_building(ROUTED_BUILDING_WALL, start);
 }

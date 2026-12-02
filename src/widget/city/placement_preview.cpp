@@ -98,7 +98,7 @@ namespace {
         }
 
         // Dim when the access tile has no route to kingdom entry (last-tick distances).
-        const color mask = map_routing_distance(ports.tile) > 0 ? COLOR_MASK_AMBER : COLOR_MASK_AMBER_40;
+        const color mask = routing().distance(ports.tile) > 0 ? COLOR_MASK_AMBER : COLOR_MASK_AMBER_40;
         vec2i access_pixel = ctx.view->lookup_tile_to_pixel(ports.tile);
         ghost_draw::draw_building_ghost(ctx, image_id_from_group(GROUP_TERRAIN_OVERLAY_COLORED) + 23, access_pixel,
           mask);

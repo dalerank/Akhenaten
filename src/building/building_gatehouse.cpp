@@ -18,7 +18,7 @@
 #include "city/city_buildings.h"
 #include "grid/road_access.h"
 #include "grid/orientation.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "building/building_wall.h"
 
 #include "js/js_register.h"
@@ -372,8 +372,8 @@ void building_gatehouse::on_place(int orientation, int variant) {
     base.orientation = back_tile.orientation;
     claim_2x2_footprint(base, *backside);
 
-    map_routing_update_land();
-    map_routing_update_walls();
+    routing().update_land();
+    routing().update_walls();
 }
 
 tile2i building_gatehouse::claim_2x2_footprint(building &part_a, building &part_b) {
@@ -669,8 +669,8 @@ void building_decorative_gatehouse::on_place_update_tiles(int orientation, int v
     base.size = 1;
     apply_composite_footprint(base, anchor, base.orientation);
     building_mud_wall::update_all_walls();
-    map_routing_update_land();
-    map_routing_update_walls();
+    routing().update_land();
+    routing().update_walls();
 }
 
 void building_decorative_gatehouse::update_map_orientation(int orientation) {

@@ -12,7 +12,7 @@
 #include "graphics/view/view.h"
 #include "grid/figure.h"
 #include "grid/grid.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "figuretype/figure_tower_sentry.h"
 #include "grid/terrain.h"
 #include "game/game_config.h"
@@ -22,12 +22,12 @@
 void figure_tower_sentry_reroute(void) {
     for (int i = 1; i < MAX_FIGURES; i++) {
         figure* f = figure_get(i);
-        if (f->type != FIGURE_TOWER_SENTRY || map_routing_is_wall_passable(f->tile.grid_offset()))
+        if (f->type != FIGURE_TOWER_SENTRY || routing().is_wall_passable(f->tile.grid_offset()))
             continue;
 
         // tower sentry got off wall due to rotation
         int x_tile, y_tile;
-        if (map_routing_wall_tile_in_radius(f->tile.x(), f->tile.y(), 2, &x_tile, &y_tile)) {
+        if (routing().wall_tile_in_radius(f->tile.x(), f->tile.y(), 2, &x_tile, &y_tile)) {
             f->route_remove();
             f->progress_on_tile = 1;
             f->map_figure_remove();

@@ -19,7 +19,6 @@
 #include "grid/image.h"
 #include "grid/road_access.h"
 #include "grid/routing/routing.h"
-#include "grid/routing/routing_terrain.h"
 #include "grid/sprite.h"
 #include "grid/terrain.h"
 #include "grid/water.h"
@@ -151,7 +150,7 @@ namespace {
         if (!map_water_tile_next_to(site, FERRY_SITE_SIZE, water)) {
             return false;
         }
-        map_routing_calculate_distances_water_boat(water);
+        routing().calculate_distances_water_boat(water);
         return true;
     }
 
@@ -214,7 +213,7 @@ namespace {
             if (!start.valid()) {
                 continue;
             }
-            map_routing_calculate_distances_water_boat(start);
+            routing().calculate_distances_water_boat(start);
             for (tile2i dest : ends) {
                 if (!dest.valid()) {
                     continue;
@@ -262,7 +261,7 @@ namespace {
 
     void ferry_mark_path(tile2i from, tile2i to) {
         std::array<uint8_t, FERRY_PATH_MAX> path_data;
-        map_routing_calculate_distances_water_boat(from);
+        routing().calculate_distances_water_boat(from);
         int path_length = map_routing_get_path_on_water(path_data.data(), to, false);
 
         map_terrain_add(from.grid_offset(), TERRAIN_FERRY_ROUTE);
@@ -436,7 +435,7 @@ void building_ferry::update_routes() {
         }
         ferry_mark_path(from, to);
     });
-    map_routing_update_land_citizen();
+    routing().update_land_citizen();
 }
 
 void building_ferry::placement_cancel(build_planner& p) {

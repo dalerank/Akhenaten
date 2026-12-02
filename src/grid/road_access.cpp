@@ -12,7 +12,6 @@
 #include "grid/property.h"
 #include "grid/road_network.h"
 #include "grid/routing/routing.h"
-#include "grid/routing/routing_terrain.h"
 #include "grid/terrain.h"
 #include "game/game_config.h"
 
@@ -277,7 +276,7 @@ bool map_reachable_road_within_radius(tile2i tile, int size, int radius, tile2i 
         for (int xx = area.tmin_x, endx = area.tmax_x; xx <= endx; xx++) {
             int grid_offset = MAP_OFFSET(xx, yy);
             if (map_terrain_is(grid_offset, TERRAIN_ROAD)) {
-                if (map_routing_distance(grid_offset) > 0) {
+                if (routing().distance(grid_offset) > 0) {
                     road_tile = {xx, yy};
                     return true;
                 }
@@ -394,7 +393,7 @@ tile2i map_road_to_largest_network_rotation(int rotation, tile2i tile, int size,
             if (assume_footprint_occupied && tile_in_square_footprint(tile2i(grid_offset), x, y, size)) {
                 continue;
             }
-            if (map_terrain_is(grid_offset, TERRAIN_ROAD) && map_routing_distance(grid_offset) > 0) {
+            if (map_terrain_is(grid_offset, TERRAIN_ROAD) && routing().distance(grid_offset) > 0) {
                 int index = city_map().road_network_index(map_road_network_get(grid_offset));
                 if (index < min_index) {
                     min_index = index;
@@ -420,7 +419,7 @@ tile2i map_road_to_largest_network_rotation(int rotation, tile2i tile, int size,
         if (assume_footprint_occupied && tile_in_square_footprint(tile2i(grid_offset), x, y, size)) {
             continue;
         }
-        int dist = map_routing_distance(grid_offset);
+        int dist = routing().distance(grid_offset);
         if (dist > 0 && dist < min_dist) {
             min_dist = dist;
             min_grid_offset = grid_offset;
@@ -444,7 +443,7 @@ static void check_road_to_largest_network_hippodrome(int x, int y, int* min_inde
     map_grid_adjacent_offsets(5, offsets);
     for (const int &tile_delta: offsets) {
         int grid_offset = base_offset + tile_delta;
-        if (map_terrain_is(grid_offset, TERRAIN_ROAD) && map_routing_distance(grid_offset) > 0) {
+        if (map_terrain_is(grid_offset, TERRAIN_ROAD) && routing().distance(grid_offset) > 0) {
             int index = city_map().road_network_index(map_road_network_get(grid_offset));
             if (index < *min_index) {
                 *min_index = index;
@@ -459,7 +458,7 @@ static void check_min_dist_hippodrome(int base_offset, int x_offset, int* min_di
     map_grid_adjacent_offsets(5, offsets);
     for (const int &tile_delta: offsets) {
         int grid_offset = base_offset + tile_delta;
-        int dist = map_routing_distance(grid_offset);
+        int dist = routing().distance(grid_offset);
         if (dist > 0 && dist < *min_dist) {
             *min_dist = dist;
             *min_grid_offset = grid_offset;
@@ -522,7 +521,7 @@ static bool is_adjacent_road_tile_for_roaming(int grid_offset, e_permission perm
     }
 
     if (b->type == BUILDING_GRANARY) {
-        if (map_routing_citizen_is_road(grid_offset)) {
+        if (routing().citizen_is_road(grid_offset)) {
             if (!!game_features::gameplay_dynamic_granaries) {
                 if (map_property_multi_tile_xy(grid_offset) == EDGE_X1Y1 || map_has_adjacent_road_tiles(grid_offset)
                     || map_has_adjacent_granary_road(grid_offset))
@@ -536,7 +535,7 @@ static bool is_adjacent_road_tile_for_roaming(int grid_offset, e_permission perm
     }
 
     if (b->type == BUILDING_RESERVED_TRIUMPHAL_ARCH_56) {
-        if (map_routing_citizen_is_road(grid_offset)) {
+        if (routing().citizen_is_road(grid_offset)) {
             is_road = 1;
         }
 
@@ -735,7 +734,7 @@ void apply_building_road_access(building &b, building_road_access_result r) {
         b.road_access = r.tile;
         b.has_road_access = true;
         b.road_network_id = map_road_network_get(r.tile);
-        b.distance_from_entry = map_routing_distance(r.tile);
+        b.distance_from_entry = routing().distance(r.tile);
         return;
     }
 

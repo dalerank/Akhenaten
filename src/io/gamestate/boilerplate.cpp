@@ -47,7 +47,7 @@
 #include "grid/property.h"
 #include "grid/random.h"
 #include "grid/road_network.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "grid/soldier_strength.h"
 #include "grid/sprite.h"
 #include "grid/bridge_grid.h"
@@ -471,7 +471,7 @@ void GamestateIO::start_loaded_file() {
     canals_reset_hold_phase();
 
     // routing
-    map_routing_update_all();
+    routing().update_all();
     figure_route_clean();
     city_map().update_road_network();
     building_ferry::update_routes();

@@ -14,7 +14,6 @@
 #include "grid/random.h"
 #include "scenario/scenario.h"
 #include "grid/road_access.h"
-#include "grid/routing/routing_terrain.h"
 #include "grid/routing/routing.h"
 #include "js/js_register.h"
 
@@ -63,7 +62,7 @@ std::pair<int, tile2i> building_burning_ruin::get_closest_from(tile2i tile) {
     for (const auto &b : burning_ruins) {
         grid_tiles adjacent = map_grid_get_tiles(b, 1);
         for (const auto &t : adjacent) {
-            if (map_routing_citizen_can_travel_over_land(tile, t)) {
+            if (routing().citizen_can_travel_over_land(tile, t)) {
                 return { b->id, t };
             }
         }

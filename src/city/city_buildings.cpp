@@ -18,7 +18,7 @@
 #include "grid/grid.h"
 #include "grid/canals.h"
 #include "grid/building_tiles.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "grid/crime.h"
 #include "building/building_ferry.h"
 #include "building/building_house.h"
@@ -339,7 +339,7 @@ void city_building_registry_t::update_state() {
     }
 
     if (lands_recalc) {
-        map_routing_update_land();
+        routing().update_land();
     }
 
     if (roads_recalc) {

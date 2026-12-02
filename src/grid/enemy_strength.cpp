@@ -56,8 +56,8 @@ max_enemy_strength_tile map_enemy_strength_get_max(tile2i tile, int radius) {
     tile2i max_tile(0, 0);
     map_grid_area_foreach(area, [&] (tile2i tile) {
         int grid_offset = tile.grid_offset();
-        if (map_routing_distance(grid_offset) > 0
-            && grids().get(e_grid_id::enemy_strength).get(grid_offset) > max_value) {
+        if (
+          routing().distance(grid_offset) > 0 && grids().get(e_grid_id::enemy_strength).get(grid_offset) > max_value) {
             max_value = grids().get(e_grid_id::enemy_strength).get(grid_offset);
             max_tile = tile;
         }

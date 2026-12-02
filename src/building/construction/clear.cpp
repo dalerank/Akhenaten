@@ -18,7 +18,7 @@
 #include "grid/building_tiles.h"
 #include "grid/grid.h"
 #include "grid/property.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "grid/tiles.h"
 #include "game/game_config.h"
@@ -253,9 +253,9 @@ static int clear_land_confirmed(bool measure_only, clear_confirm_t confirm) {
     }
 
     if (!measure_only) {
-        map_routing_update_land();
-        map_routing_update_walls();
-        map_routing_update_water();
+        routing().update_land();
+        routing().update_walls();
+        routing().update_water();
         if (dike_touched) {
             map_basin_mark_dirty();
             map_basin_rebuild_dirty();

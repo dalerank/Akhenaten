@@ -3,7 +3,7 @@
 
 #include "core/profiler.h"
 #include "grid/grid.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "grid/terrain.h"
 
 #include <string.h>
@@ -46,8 +46,8 @@ static int mark_road_network(int grid_offset, uint8_t network_id) {
         next_offset = -1;
         for (int i = 0; i < 4; i++) {
             int new_offset = grid_offset + adjacent_offsets(i);
-            if (map_routing_citizen_is_passable(new_offset) && !grids().get(e_grid_id::road_network).get(new_offset)) {
-                if (map_routing_citizen_is_road(new_offset) || map_terrain_is(new_offset, TERRAIN_ACCESS_RAMP)) {
+            if (routing().citizen_is_passable(new_offset) && !grids().get(e_grid_id::road_network).get(new_offset)) {
+                if (routing().citizen_is_road(new_offset) || map_terrain_is(new_offset, TERRAIN_ACCESS_RAMP)) {
                     grids().get(e_grid_id::road_network).set(new_offset, network_id);
                     size++;
                     if (next_offset == -1)

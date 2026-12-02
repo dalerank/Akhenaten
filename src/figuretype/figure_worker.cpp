@@ -864,7 +864,7 @@ void figure_worker::find_work() {
             }
 
             const tile2i access = best->road_access;
-            if (!map_routing_citizen_can_travel_over_road_garden(tile().x(), tile().y(), access.x(), access.y())) {
+            if (!routing().citizen_can_travel_over_road_garden(tile().x(), tile().y(), access.x(), access.y())) {
                 if (unreachable_farms.full()) {
                     best = nullptr;
                     break;

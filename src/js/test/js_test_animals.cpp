@@ -33,7 +33,6 @@
 #include "grid/grid.h"
 #include "grid/road_access.h"
 #include "grid/routing/routing.h"
-#include "grid/routing/routing_terrain.h"
 #include "overlays/city_overlay.h"
 #include "scenario/scenario.h"
 
@@ -355,7 +354,7 @@ static int __test_find_accessible_herd_tile(int ftype) {
     if (ftype <= FIGURE_NONE || ftype >= FIGURE_MAX) {
         return -1;
     }
-    map_routing_update_land();
+    routing().update_land();
     const e_figure_type herd_type = (e_figure_type)ftype;
     const int w = scenario().map.width;
     const int h = scenario().map.height;

@@ -15,7 +15,7 @@
 #include "grid/image.h"
 #include "grid/gardens.h"
 #include "grid/property.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "grid/tiles.h"
 #include "scenario/scenario.h"
@@ -53,8 +53,8 @@ static void advance_earthquake_to_tile(int x, int y) {
     building_mud_wall::update_all_walls();
     map_canal_update_all_tiles(0);
 
-    map_routing_update_land();
-    map_routing_update_walls();
+    routing().update_land();
+    routing().update_walls();
 
     figure_create_explosion_cloud(tile2i(x, y), 1);
 }

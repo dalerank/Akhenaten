@@ -1,4 +1,4 @@
-﻿#include "routing_terrain.h"
+﻿#include "routing.h"
 #include "grid/orientation.h"
 
 #include "building/building.h"
@@ -17,7 +17,6 @@
 #include "grid/terrain.h"
 #include "grid/water.h"
 #include "routing_grids.h"
-#include "routing.h"
 #include "city/city_buildings.h"
 #include "js/js_register.h"
 #include <array>
@@ -105,7 +104,7 @@ static int get_land_type_citizen_canal(int grid_offset) {
     //    }
 }
 
-int map_routing_land_penalty_amphibia(int grid_offset) {
+int routing_t::land_penalty_amphibia(int grid_offset) const {
     building* b = city_buildings().at(grid_offset);
     return routing_amphibia_buildings[b->type].penalty;
 }
@@ -204,7 +203,7 @@ static bool fix_incorrect_buildings(int grid_offset) {
     return false;
 }
 
-int map_routing_tile_check(int routing_type, int grid_offset) {
+int routing_t::tile_check(int routing_type, int grid_offset) {
     int terrain = map_terrain_get(grid_offset);
     int x = MAP_X(grid_offset);
     int y = MAP_Y(grid_offset);
@@ -311,7 +310,7 @@ int map_routing_tile_check(int routing_type, int grid_offset) {
             }
 
             if (terrain & TERRAIN_BUILDING) {
-                return map_routing_land_penalty_amphibia(grid_offset);
+                return land_penalty_amphibia(grid_offset);
             }
 
             if (terrain & TERRAIN_WATER && is_surrounded_by_water(grid_offset)) {
@@ -374,7 +373,7 @@ int map_routing_tile_check(int routing_type, int grid_offset) {
     return NO_VALID_ROUTING_CHECK_RESULT;
 }
 
-void map_routing_update_land_citizen(void) {
+void routing_t::update_land_citizen() {
     OZZY_PROFILER_FUNCTION();
     grids().get(e_grid_id::routing_land_citizen).fill(-1);
     int grid_offset = scenario_map_data()->start_offset;
@@ -382,7 +381,7 @@ void map_routing_update_land_citizen(void) {
         for (int x = 0; x < scenario_map_data()->width; x++, grid_offset++) {
             grids()
               .get(e_grid_id::routing_land_citizen)
-              .set(grid_offset, map_routing_tile_check(ROUTING_TYPE_CITIZEN, grid_offset));
+              .set(grid_offset, tile_check(ROUTING_TYPE_CITIZEN, grid_offset));
             //            int terrain = map_terrain_get(grid_offset);
             //            if (terrain & TERRAIN_ROAD && !(terrain & TERRAIN_WATER)) {
             //                map_grid_set(&terrain_land_citizen, grid_offset, CITIZEN_0_ROAD);
@@ -414,7 +413,7 @@ void map_routing_update_land_citizen(void) {
     }
 }
 
-static void map_routing_update_amphibia() {
+void routing_t::update_amphibia() {
     OZZY_PROFILER_FUNCTION();
     grids().get(e_grid_id::routing_land_amphibia).fill(-1);
     int grid_offset = scenario_map_data()->start_offset;
@@ -427,12 +426,12 @@ static void map_routing_update_amphibia() {
         for (int x = 0; x < mwidth; x++, grid_offset++) {
             grids()
               .get(e_grid_id::routing_land_amphibia)
-              .set(grid_offset, map_routing_tile_check(ROUTING_TYPE_AMPHIBIA, grid_offset));
+              .set(grid_offset, tile_check(ROUTING_TYPE_AMPHIBIA, grid_offset));
         }
     }
 }
 
-static void map_routing_update_land_noncitizen() {
+void routing_t::update_land_noncitizen() {
     OZZY_PROFILER_FUNCTION();
     grids().get(e_grid_id::routing_land_noncitizen).fill(-1);
     int grid_offset = scenario_map_data()->start_offset;
@@ -444,7 +443,7 @@ static void map_routing_update_land_noncitizen() {
         for (int x = 0; x < mwidth; x++, grid_offset++) {
             grids()
               .get(e_grid_id::routing_land_noncitizen)
-              .set(grid_offset, map_routing_tile_check(ROUTING_TYPE_NONCITIZEN, grid_offset));
+              .set(grid_offset, tile_check(ROUTING_TYPE_NONCITIZEN, grid_offset));
             //            int terrain = map_terrain_get(grid_offset);
             //            if (terrain & TERRAIN_GATEHOUSE) {
             //                map_grid_set(&terrain_land_noncitizen, grid_offset, NONCITIZEN_4_GATEHOUSE);
@@ -468,21 +467,19 @@ static void map_routing_update_land_noncitizen() {
     }
 }
 
-void map_routing_update_land() {
+void routing_t::update_land() {
     OZZY_PROFILER_FUNCTION();
-    map_routing_update_land_citizen();
-    map_routing_update_land_noncitizen();
-    map_routing_update_amphibia();
+    update_land_citizen();
+    update_land_noncitizen();
+    update_amphibia();
 }
 
-void map_routing_update_water(void) {
+void routing_t::update_water() {
     grids().get(e_grid_id::routing_tiles_water).fill(-1);
     int grid_offset = scenario_map_data()->start_offset;
     for (int y = 0; y < scenario_map_data()->height; y++, grid_offset += scenario_map_data()->border_size) {
         for (int x = 0; x < scenario_map_data()->width; x++, grid_offset++) {
-            grids()
-              .get(e_grid_id::routing_tiles_water)
-              .set(grid_offset, map_routing_tile_check(ROUTING_TYPE_WATER, grid_offset));
+            grids().get(e_grid_id::routing_tiles_water).set(grid_offset, tile_check(ROUTING_TYPE_WATER, grid_offset));
             //            if (map_terrain_is(grid_offset, TERRAIN_WATER) && is_surrounded_by_water(grid_offset)) {
             //                if (x > 0 && x < scenario_map_data()->width - 1 &&
             //                    y > 0 && y < scenario_map_data()->height - 1) {
@@ -507,14 +504,12 @@ void map_routing_update_water(void) {
         }
     }
 }
-void map_routing_update_walls(void) {
+void routing_t::update_walls() {
     grids().get(e_grid_id::routing_tiles_walls).fill(-1);
     int grid_offset = scenario_map_data()->start_offset;
     for (int y = 0; y < scenario_map_data()->height; y++, grid_offset += scenario_map_data()->border_size) {
         for (int x = 0; x < scenario_map_data()->width; x++, grid_offset++) {
-            grids()
-              .get(e_grid_id::routing_tiles_walls)
-              .set(grid_offset, map_routing_tile_check(ROUTING_TYPE_WALLS, grid_offset));
+            grids().get(e_grid_id::routing_tiles_walls).set(grid_offset, tile_check(ROUTING_TYPE_WALLS, grid_offset));
             //            if (map_terrain_is(grid_offset, TERRAIN_WALL)) {
             //                if (count_adjacent_wall_tiles(grid_offset) == 3) {
             //                    map_grid_set(&terrain_walls, grid_offset, WALL_0_PASSABLE);
@@ -530,23 +525,23 @@ void map_routing_update_walls(void) {
     }
 }
 
-void map_routing_update_all() {
-    map_routing_update_land();
-    map_routing_update_water();
-    map_routing_update_walls();
-    map_routing_update_amphibia();
+void routing_t::update_all() {
+    update_land();
+    update_water();
+    update_walls();
+    update_amphibia();
 }
 
 /////////////
 
 // Animals walk the noncitizen grid but only its open tiles: buildings there are "break through" tiles
 // for enemies (NONCITIZEN_1_BUILDING), and walls, gatehouses and forts stop animals as well.
-bool map_routing_animal_passable(int grid_offset) {
+bool routing_t::animal_passable(int grid_offset) const {
     const int value = grids().get(e_grid_id::routing_land_noncitizen).get(grid_offset);
     return value == NONCITIZEN_0_PASSABLE || value == NONCITIZEN_2_CLEARABLE;
 }
 
-bool map_routing_passable_by_usage(int terrain_usage, int grid_offset) {
+bool routing_t::passable_by_usage(int terrain_usage, int grid_offset) const {
     switch (terrain_usage) {
     case TERRAIN_USAGE_ANY:
         return true;
@@ -559,7 +554,7 @@ bool map_routing_passable_by_usage(int terrain_usage, int grid_offset) {
     case TERRAIN_USAGE_WALLS:
         return grids().get(e_grid_id::routing_tiles_walls).get(grid_offset) == WALL_0_PASSABLE;
     case TERRAIN_USAGE_ANIMAL:
-        return map_routing_animal_passable(grid_offset);
+        return animal_passable(grid_offset);
     case TERRAIN_USAGE_AMPHIBIA:
         return grids().get(e_grid_id::routing_land_amphibia).get(grid_offset) >= AMPHIBIA_0_PASSABLE;
     case TERRAIN_USAGE_ANYWHERE:
@@ -569,21 +564,17 @@ bool map_routing_passable_by_usage(int terrain_usage, int grid_offset) {
     return false;
 }
 
-bool map_routing_amphibia_is_passable_building(int grid_offset) {
-    return false;
-}
-
-int map_routing_is_wall_passable(int grid_offset) {
+int routing_t::is_wall_passable(int grid_offset) const {
     return grids().get(e_grid_id::routing_tiles_walls).get(grid_offset) == WALL_0_PASSABLE;
 }
 
-static bool wall_tile_in_radius(int x, int y, int radius, int* x_wall, int* y_wall) {
+static bool wall_tile_at_radius(int x, int y, int radius, int* x_wall, int* y_wall) {
     int size = 1;
     grid_area area = map_grid_get_area(tile2i(x, y), size, radius);
 
     for (int yy = area.tmin_y, endy = area.tmax_y; yy <= endy; yy++) {
         for (int xx = area.tmin_x, endx = area.tmax_x; xx <= endx; xx++) {
-            if (map_routing_is_wall_passable(MAP_OFFSET(xx, yy))) {
+            if (routing().is_wall_passable(MAP_OFFSET(xx, yy))) {
                 *x_wall = xx;
                 *y_wall = yy;
                 return true;
@@ -593,32 +584,26 @@ static bool wall_tile_in_radius(int x, int y, int radius, int* x_wall, int* y_wa
     return false;
 }
 
-int map_routing_wall_tile_in_radius(int x, int y, int radius, int* x_wall, int* y_wall) {
+int routing_t::wall_tile_in_radius(int x, int y, int radius, int* x_wall, int* y_wall) const {
     for (int i = 1; i <= radius; i++) {
-        if (wall_tile_in_radius(x, y, i, x_wall, y_wall))
+        if (wall_tile_at_radius(x, y, i, x_wall, y_wall))
             return 1;
     }
     return 0;
 }
 
-int map_routing_citizen_is_passable(int grid_offset) {
+int routing_t::citizen_is_passable(int grid_offset) const {
     return grids().get(e_grid_id::routing_land_citizen).get(grid_offset) == CITIZEN_0_ROAD
            || grids().get(e_grid_id::routing_land_citizen).get(grid_offset) == CITIZEN_2_PASSABLE_TERRAIN;
 }
-int map_routing_citizen_is_road(int grid_offset) {
+int routing_t::citizen_is_road(int grid_offset) const {
     return grids().get(e_grid_id::routing_land_citizen).get(grid_offset) == CITIZEN_0_ROAD;
 }
-int map_routing_citizen_is_passable_terrain(int grid_offset) {
-    return grids().get(e_grid_id::routing_land_citizen).get(grid_offset) == CITIZEN_2_PASSABLE_TERRAIN;
-}
-int map_routing_noncitizen_is_passable(int grid_offset) {
-    return grids().get(e_grid_id::routing_land_noncitizen).get(grid_offset) >= NONCITIZEN_0_PASSABLE;
-}
-int map_routing_is_destroyable(int grid_offset) {
+int routing_t::is_destroyable(int grid_offset) const {
     return grids().get(e_grid_id::routing_land_noncitizen).get(grid_offset) > NONCITIZEN_0_PASSABLE
            && grids().get(e_grid_id::routing_land_noncitizen).get(grid_offset) != NONCITIZEN_5_FORT;
 }
-int map_routing_get_destroyable(int grid_offset) {
+int routing_t::get_destroyable(int grid_offset) const {
     switch (grids().get(e_grid_id::routing_land_noncitizen).get(grid_offset)) {
     case NONCITIZEN_1_BUILDING:
         return DESTROYABLE_BUILDING;

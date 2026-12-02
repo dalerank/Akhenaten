@@ -30,7 +30,7 @@
 #include "grid/grid.h"
 #include "grid/random.h"
 #include "grid/image.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "construction/build_planner.h"
 #include "grid/floodplain.h"
 #include "grid/terrain.h"
@@ -692,7 +692,7 @@ void building::destroy_on_fire_impl(bool plagued) {
     });
 
     if (waterside_building) {
-        map_routing_update_water();
+        routing().update_water();
     }
 }
 

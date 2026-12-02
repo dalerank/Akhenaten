@@ -7,7 +7,7 @@
 #include "grid/figure.h"
 #include "grid/grid.h"
 #include "grid/property.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "grid/sprite.h"
 #include "grid/terrain.h"
 
@@ -308,8 +308,8 @@ int map_bridge_add(int x, int y, bool is_ship_bridge) {
         grid_offset += g_bridge.direction_grid_delta;
     }
 
-    map_routing_update_land();
-    map_routing_update_water();
+    routing().update_land();
+    routing().update_water();
 
     return g_bridge.length;
 }

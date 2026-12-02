@@ -120,7 +120,7 @@ namespace {
     int find_free_neighbour_direction(const predator_static_params& p, tile2i center, int dir, tile2i src) {
         for (int tries = 0;;) {
             const tile2i t = herd_roaming_spot(center, dir);
-            if (map_grid_is_inside(t, 1) && map_routing_animal_can_travel(src, t) && !map_figure_id_get(t)
+            if (map_grid_is_inside(t, 1) && routing().animal_can_travel(src, t) && !map_figure_id_get(t)
                 && predator_terrain_allowed(p, t)) {
                 return dir;
             }
@@ -145,7 +145,7 @@ namespace {
                     const tile2i t(x, y);
                     if (map_grid_is_inside(t, 1) && !g_desirability.get(t.grid_offset())
                         && !map_terrain_is(t, TERRAIN_DIKE) && predator_terrain_allowed(p, t)
-                        && map_routing_animal_can_travel(center, t)) {
+                        && routing().animal_can_travel(center, t)) {
                         out = t;
                         return true;
                     }

@@ -1,6 +1,6 @@
 #include "editor.h"
 
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "scenario/scenario.h"
 
 // TODO !!!!!!
@@ -16,7 +16,7 @@ void scenario_editor_t::set_exit_point(int x, int y) {
 }
 
 static void update_river() {
-    map_routing_update_water();
+    routing().update_water();
 }
 
 void scenario_editor_t::set_river_entry_point(int x, int y) {

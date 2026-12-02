@@ -294,11 +294,11 @@ bool map_terrain_adjacent_open_water_tiles(tile2i tile, int size, std::vector<ti
         if (!map_terrain_is(base_offset + tile_delta, TERRAIN_WATER)) {
             continue;
         }
-            
-        if (map_routing_distance(base_offset + tile_delta) <= 0) {
+
+        if (routing().distance(base_offset + tile_delta) <= 0) {
             continue;
         }
-        
+
         water_tiles.push_back(tile2i(base_offset + tile_delta));
         found = true;
     }
@@ -314,8 +314,8 @@ bool map_terrain_is_adjacent_to_open_water(tile2i tile, int size) {
         if (!map_terrain_is(base_offset + tile_delta, TERRAIN_WATER)) {
             continue;
         }
-        
-        if (map_routing_distance(base_offset + tile_delta) <= 0) {
+
+        if (routing().distance(base_offset + tile_delta) <= 0) {
             continue;
         }
 

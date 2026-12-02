@@ -9,7 +9,6 @@
 #include "grid/image_context.h"
 #include "grid/property.h"
 #include "grid/routing/routing.h"
-#include "grid/routing/routing_terrain.h"
 #include "grid/terrain.h"
 #include "grid/tiles.h"
 #include "js/js_register.h"
@@ -117,13 +116,13 @@ int building_dike::place_dike(bool measure_only, tile2i start, tile2i end) {
         return 0;
     }
 
-    if (!map_routing_calculate_distances_for_building(ROUTED_BUILDING_DIKE, start)) {
+    if (!routing().calculate_distances_for_building(ROUTED_BUILDING_DIKE, start)) {
         return 0;
     }
 
     auto result = place_routed_building(start, end, ROUTED_BUILDING_DIKE);
     if (result.ok && !measure_only) {
-        map_routing_update_land();
+        routing().update_land();
         map_basin_mark_dirty();
         map_basin_rebuild_dirty();
     }
@@ -146,5 +145,5 @@ bool building_dike::preview::can_construction_start(build_planner &p, tile2i sta
     if (!can_place_on_tile(start)) {
         return false;
     }
-    return map_routing_calculate_distances_for_building(ROUTED_BUILDING_DIKE, start);
+    return routing().calculate_distances_for_building(ROUTED_BUILDING_DIKE, start);
 }

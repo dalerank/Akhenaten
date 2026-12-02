@@ -24,7 +24,7 @@
 #include "figure/formation.h"
 #include "city_floods.h"
 #include "game/game_config.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "ratings.h"
 #include "scenario/scenario_invasion.h"
 #include "scenario/scenario.h"
@@ -326,7 +326,7 @@ bool city_gods_t::PTAH_warehouse_destruction() {
     //    message_manager().disable_sound_for_next_message();
     //    city_message_post(false, MESSAGE_FIRE, max_building->type, max_building->tile.grid_offset());
     max_building->base.destroy_by_fire();
-    map_routing_update_land();
+    routing().update_land();
     return true;
 }
 
@@ -370,7 +370,7 @@ bool city_gods_t::PTAH_industry_destruction() {
                 //                FUN_0053adb0(0x11);
                 //                FUN_00517090();
                 //                FUN_00517380();
-                map_routing_update_land();
+                routing().update_land();
                 return true;
             }
         }
@@ -563,7 +563,7 @@ bool city_gods_t::BAST_houses_destruction() {
                 building_get(houses[i])->destroy_by_fire();
             }
         }
-        map_routing_update_land();
+        routing().update_land();
         return true;
     }
     return false;

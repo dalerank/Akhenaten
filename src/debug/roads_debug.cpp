@@ -47,23 +47,27 @@ static void draw_routing_value_tile(vec2i pixel, tile2i point, painter &ctx, int
 }
 
 static void draw_routing_dist_tile(vec2i pixel, tile2i point, painter &ctx) {
-    draw_routing_value_tile(pixel, point, ctx, map_routing_distance(point.grid_offset()), true);
+    draw_routing_value_tile(pixel, point, ctx, routing().distance(point.grid_offset()), true);
 }
 
 static void draw_routing_grid_tile(vec2i pixel, tile2i point, painter &ctx) {
-    draw_routing_value_tile(pixel, point, ctx, map_citizen_grid(point.grid_offset()), false);
+    draw_routing_value_tile(pixel, point, ctx, grids().get(e_grid_id::routing_land_citizen).get(point.grid_offset()),
+      false);
 }
 
 static void draw_routing_noncitizen_tile(vec2i pixel, tile2i point, painter &ctx) {
-    draw_routing_value_tile(pixel, point, ctx, map_noncitizen_grid(point.grid_offset()), false);
+    draw_routing_value_tile(pixel, point, ctx, grids().get(e_grid_id::routing_land_noncitizen).get(point.grid_offset()),
+      false);
 }
 
 static void draw_routing_amphibia_tile(vec2i pixel, tile2i point, painter &ctx) {
-    draw_routing_value_tile(pixel, point, ctx, map_amphibia_grid(point.grid_offset()), false);
+    draw_routing_value_tile(pixel, point, ctx, grids().get(e_grid_id::routing_land_amphibia).get(point.grid_offset()),
+      false);
 }
 
 static void draw_routing_water_tile(vec2i pixel, tile2i point, painter &ctx) {
-    draw_routing_value_tile(pixel, point, ctx, map_water_grid(point.grid_offset()), false);
+    draw_routing_value_tile(pixel, point, ctx, grids().get(e_grid_id::routing_tiles_water).get(point.grid_offset()),
+      false);
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_roads_debug) {

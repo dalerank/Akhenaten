@@ -12,7 +12,6 @@
 #include "grid/random.h"
 #include "grid/road_access.h"
 #include "grid/road_network.h"
-#include "grid/routing/routing_terrain.h"
 #include "city/city_buildings.h"
 #include "core/profiler.h"
 #include "core/random.h"
@@ -118,8 +117,8 @@ void city_maintenance_t::destroy_by_enemy(building *b) {
     figure_tower_sentry_reroute();
     building_mud_wall::update_area_walls(tile, 3);
     map_tiles_update_region_canals(tile.shifted(-3, -3), tile.shifted(3, 3));
-    map_routing_update_land();
-    map_routing_update_walls();
+    routing().update_land();
+    routing().update_walls();
 }
 
 void city_maintenance_t::flood_building(building *b) {
@@ -256,14 +255,14 @@ void city_maintenance_t::check_building_destroying() {
     });
 
     if (recalculate_terrain) {
-        map_routing_update_land();
+        routing().update_land();
     }
 }
 
 void city_maintenance_t::check_kingdome_access() {
     OZZY_PROFILER_FUNCTION();
     tile2i entry_point = city_map().entry_point;
-    map_routing_calculate_distances(entry_point);
+    routing().calculate_distances(entry_point);
     int problem_grid_offset = 0;
     buildings_valid_do([&problem_grid_offset] (building &b) {
         auto house = b.dcast_house();
@@ -283,14 +282,14 @@ void city_maintenance_t::check_kingdome_access() {
                     }
                     b.state = BUILDING_STATE_UNDO;
                 }
-            } else if (map_routing_distance(road_tile)) {
+            } else if (routing().distance(road_tile)) {
                 // reachable from rome
                 OZZY_PROFILER_SECTION(_, "Game/Run/Tick/Check Road Access/House/map_routing_distance");
-                b.distance_from_entry = map_routing_distance(road_tile);
+                b.distance_from_entry = routing().distance(road_tile);
                 b.road_network_id = map_road_network_get(road_tile);
                 housed.unreachable_ticks = 0;
             } else if (map_closest_reachable_road_within_radius(b.tile, b.size, 2, road_tile)) {
-                b.distance_from_entry = map_routing_distance(road_tile);
+                b.distance_from_entry = routing().distance(road_tile);
                 b.road_network_id = map_road_network_get(road_tile);
                 housed.unreachable_ticks = 0;
             } else {
@@ -404,7 +403,7 @@ void city_maintenance_t::update_burning_ruins() {
       BUILDING_BURNING_RUIN);
 
     if (recalculate_terrain) {
-        map_routing_update_land();
+        routing().update_land();
     }
 }
 

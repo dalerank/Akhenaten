@@ -241,12 +241,12 @@ vec2i __lookup_tile_to_pixel(tile2i t) {
 ANK_FUNCTION_1(__lookup_tile_to_pixel);
 
 int __map_routing_distance(tile2i tile) {
-    return map_routing_distance(tile);
+    return routing().distance(tile);
 }
 ANK_FUNCTION_1(__map_routing_distance);
 
 int __map_citizen_grid(tile2i tile) {
-    return tile.valid() ? map_citizen_grid(tile.grid_offset()) : -1;
+    return tile.valid() ? grids().get(e_grid_id::routing_land_citizen).get(tile.grid_offset()) : -1;
 }
 ANK_FUNCTION_1(__map_citizen_grid);
 
@@ -261,7 +261,7 @@ void __game_undo_restore_map(int include_properties) {
 ANK_FUNCTION_1(__game_undo_restore_map);
 
 bool __map_routing_calculate_distances_for_building(int mode, tile2i tile) {
-    return map_routing_calculate_distances_for_building((e_routed_mode)mode, tile);
+    return routing().calculate_distances_for_building((e_routed_mode)mode, tile);
 }
 ANK_FUNCTION_2(__map_routing_calculate_distances_for_building);
 

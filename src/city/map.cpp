@@ -4,7 +4,6 @@
 #include "city/military.h"
 #include "game/simulation.h"
 #include "core/app_module.h"
-#include "grid/routing/routing_terrain.h"
 #include "grid/tiles.h"
 #include "grid/vegetation.h"
 #include "grid/natives.h"
@@ -78,7 +77,7 @@ public:
     const char* name() const override { return "map"; }
     void on_reset() override {
         city_map().reset();
-        map_routing_stats_clear();
+        routing().clear_stats();
     }
     void push_save_sections() override { g_chunk_io.push_chunk<city_map_chunk>(city_map_chunk::size, false); }
     void register_steps(sim_schedule_t& schedule) override {
@@ -122,7 +121,7 @@ public:
                           map_vegetation_growth_update();
                       }});
         schedule.add({sim_step_roads_images, SIM_PHASE_MONTH, [](int) { map_tiles_update_all_roads(); }});
-        schedule.add({sim_step_land_citizen_routing, SIM_PHASE_MONTH, [](int) { map_routing_update_land_citizen(); }});
+        schedule.add({sim_step_land_citizen_routing, SIM_PHASE_MONTH, [](int) { routing().update_land_citizen(); }});
     }
 };
 

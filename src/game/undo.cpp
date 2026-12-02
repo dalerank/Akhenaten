@@ -20,7 +20,7 @@
 #include "grid/grid.h"
 #include "grid/image.h"
 #include "grid/property.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "grid/sprite.h"
 #include "grid/bridge_grid.h"
 #include "grid/terrain.h"
@@ -305,8 +305,8 @@ void game_undo_perform() {
         }
     }
 
-    map_routing_update_land();
-    map_routing_update_walls();
+    routing().update_land();
+    routing().update_walls();
     // CLEAR_LAND may restore/remove dikes; DIKE undo restores embankment terrain.
     if (data.type == BUILDING_CLEAR_LAND || data.type == BUILDING_DIKE) {
         map_basin_mark_dirty();

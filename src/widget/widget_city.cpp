@@ -329,7 +329,7 @@ void screen_city_t::draw_building_road_access_marker(painter &ctx) {
         return;
     }
 
-    const color mask = map_routing_distance(ports.tile) > 0 ? COLOR_MASK_AMBER : COLOR_MASK_AMBER_40;
+    const color mask = routing().distance(ports.tile) > 0 ? COLOR_MASK_AMBER : COLOR_MASK_AMBER_40;
     vec2i pixel = ctx.view->lookup_tile_to_pixel(ports.tile);
     ghost_draw::draw_building_ghost(ctx, image_id_from_group(GROUP_TERRAIN_OVERLAY_COLORED) + 23, pixel, mask);
 }

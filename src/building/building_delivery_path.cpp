@@ -349,7 +349,7 @@ bool delivery_path_fill_road(delivery_path_query &q, uint8_t *dirs, int *out_len
         }
     }
 
-    bool can = map_routing_citizen_can_travel_over_road(q.from_access, to_access);
+    bool can = routing().citizen_can_travel_over_road(q.from_access, to_access);
 
     if (dest && dest->is_valid()) {
         tile2i reach;

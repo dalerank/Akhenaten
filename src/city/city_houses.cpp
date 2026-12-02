@@ -14,7 +14,7 @@
 #include "figure/service.h"
 #include "game/simulation.h"
 #include "game/game_config.h"
-#include "grid/routing/routing_terrain.h"
+#include "grid/routing/routing.h"
 #include "building/building_house.h"
 
 city_houses_t& city_houses() {
@@ -156,7 +156,7 @@ void city_houses_t::process_evolve() {
     });
 
     if (has_expanded) {
-        map_routing_update_land();
+        routing().update_land();
     }
 }
 

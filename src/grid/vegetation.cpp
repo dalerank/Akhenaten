@@ -14,7 +14,6 @@
 #include "core/random.h"
 #include "figure/figure.h"
 #include "game/resource.h"
-#include "grid/routing/queue.h"
 #include "js/js_register.h"
 #include "scenario/scenario.h"
 
