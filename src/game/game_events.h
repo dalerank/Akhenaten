@@ -40,6 +40,14 @@ struct event_screen_resized {
     int height;
 };
 
+struct event_game_mission_pre_load {};
+struct event_game_scripts_was_reloaded {};
+struct event_game_exit_requested { int reserved = 0; };
+struct event_update_game_tick_timer { uint8_t reserved = 0; };
+struct event_debug_properties_draw_mission_info { uint8_t reserved = 0; };
+struct event_debug_hotkey { int key; };
+struct event_report_bug_result { int ok; xstring url; xstring error; };
+
 extern events::typed_queue g_city_events;
 extern events::typed_queue g_permanent_events;
 

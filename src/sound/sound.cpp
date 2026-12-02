@@ -9,6 +9,7 @@
 #include "sound/sound_speech.h"
 #include "sound/channel.h"
 #include "sound/sound_city.h"
+#include "city/constants.h"
 #include "content/file_formats.h"
 #include "core/log.h"
 #include "core/calc.h"
@@ -43,6 +44,8 @@
 #endif
 
 #define HAS_AUDIOSTREAM() (platform_sdl_version_at_least(2, 0, 7))
+
+const e_sound_type_tokens_t ANK_CONFIG_ENUM(e_sound_type_tokens);
 
 #ifdef __vita__
 static struct {

@@ -48,14 +48,6 @@ enum e_session_type {
     e_session_custom_map = 2
 };
 
-struct event_game_mission_pre_load {};
-struct event_game_scripts_was_reloaded {};
-struct event_game_exit_requested { int reserved = 0; };
-struct event_update_game_tick_timer { uint8_t reserved = 0; };
-struct event_debug_properties_draw_mission_info { uint8_t reserved = 0; };
-struct event_debug_hotkey { int key; };
-struct event_report_bug_result { int ok; xstring url; xstring error; };
-
 struct game_t {
     using serial_event_t = xfunction<void()>;
     using frame_phase_ms_handler_t = xfunction<void(double game_update_ms, double draw_ms)>;
@@ -80,7 +72,6 @@ struct game_t {
     bool debug_properties = false;
     bool debug_terrain_paint = false;
     uint32_t frame = 0;
-    uint16_t last_frame_tick = 0;
     bool system_language_changed = false;
     uint8_t logo_show_patch_message = 0;
     int mission_choice_open_scenario_id = 0;

@@ -50,7 +50,6 @@
 
 
 game_t game;
-events::typed_queue g_permanent_events;
 
 declare_console_ref_int16(gameyear, g_simulation.simtime.year);
 declare_console_ref_uint8(gamemonth, g_simulation.simtime.month);
@@ -59,7 +58,6 @@ declare_console_command_p(nextyear) {
     g_simulation.simtime.advance_year();
     game.advance_year();
 }
-const e_sound_type_tokens_t ANK_CONFIG_ENUM(e_sound_type_tokens);
 
 void game_t::animation_timers_init() {
     for (auto &timer: animation_timers) {
