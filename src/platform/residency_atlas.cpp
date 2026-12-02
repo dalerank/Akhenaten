@@ -664,7 +664,7 @@ void enable(int size) {
     g_page_alloc_failed = false;
     g_enabled = true;
     if (!g_handler_registered) {
-        game.add_frame_pre_present_handler([]() { res_atlas::frame_pre_present(); });
+        game.on_pre_present.add([]() { res_atlas::frame_pre_present(); });
         g_handler_registered = true;
     }
     logs::info("residency_atlas: recording enabled (page %dx%d allocated on demand, sprites wider than %d px excluded)",

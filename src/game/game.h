@@ -48,6 +48,43 @@ enum e_session_type {
     e_session_custom_map = 2
 };
 
+template <typename Fn, size_t N>
+class frame_hooks {
+public:
+    void add(Fn fn) {
+        std::lock_guard<std::mutex> lock(_mutex);
+        _handlers.push_back(std::move(fn));
+    }
+
+    template <typename... Args>
+    void run(const Args&... args) {
+        std::lock_guard<std::mutex> lock(_mutex);
+        for (auto& handler : _handlers) {
+            handler(args...);
+        }
+    }
+
+    void run_queued() {
+        // A callback may queue the next frame. This mutex is not recursive, and clearing
+        // after the loop would drop that event.
+        hvector<Fn, N> batch;
+        {
+            std::lock_guard<std::mutex> lock(_mutex);
+            for (auto& handler : _handlers) {
+                batch.push_back(std::move(handler));
+            }
+            _handlers.clear();
+        }
+        for (auto& handler : batch) {
+            handler();
+        }
+    }
+
+private:
+    std::mutex _mutex;
+    hvector<Fn, N> _handlers;
+};
+
 struct game_t {
     using serial_event_t = xfunction<void()>;
     using frame_phase_ms_handler_t = xfunction<void(double game_update_ms, double draw_ms)>;
@@ -124,34 +161,15 @@ struct game_t {
     void handle_input_frame();
 
     void reload_language();
-    void add_frame_end_event(serial_event_t ev);
-    void execute_frame_end_events();
-    void add_frame_pre_present_handler(serial_event_t handler);
-    void frame_pre_present();
-    void add_frame_serial_part_handler(serial_event_t handler);
-    void frame_serial_part();
-    void add_frame_phase_ms_handler(frame_phase_ms_handler_t handler);
-    void frame_phase_ms(double game_update_ms, double draw_ms);
-    void add_debug_ui_draw_handler(serial_event_t handler);
-    void debug_ui_draw();
 
     threading::thread_pool mtrpc;
     threading::thread_pool mt;
 
-    std::mutex frame_end_events_mutex;
-    hvector<serial_event_t, 16> frame_end_events;
-
-    std::mutex frame_pre_present_handlers_mutex;
-    hvector<serial_event_t, 8> frame_pre_present_handlers;
-
-    std::mutex frame_serial_part_handlers_mutex;
-    hvector<serial_event_t, 8> frame_serial_part_handlers;
-
-    std::mutex frame_phase_ms_handlers_mutex;
-    hvector<frame_phase_ms_handler_t, 8> frame_phase_ms_handlers;
-
-    std::mutex debug_ui_draw_handlers_mutex;
-    hvector<serial_event_t, 8> debug_ui_draw_handlers;
+    frame_hooks<serial_event_t, 16> on_frame_end;
+    frame_hooks<serial_event_t, 8> on_pre_present;
+    frame_hooks<serial_event_t, 8> on_serial_part;
+    frame_hooks<frame_phase_ms_handler_t, 8> on_frame_phase_ms;
+    frame_hooks<serial_event_t, 8> on_debug_ui_draw;
 
     ::painter painter();
 };

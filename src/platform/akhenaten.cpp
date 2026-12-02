@@ -627,7 +627,7 @@ void akhenaten_launcher_t::run_and_draw() {
         render_stats::frame_draw_done();
         Uint32 time_after_draw = SDL_GetTicks();
 
-        game.frame_phase_ms((double)(time_between_run_and_draw - time_before_run),
+        game.on_frame_phase_ms.run((double)(time_between_run_and_draw - time_before_run),
           (double)(time_after_draw - time_between_run_and_draw));
 
         {
@@ -650,7 +650,7 @@ void akhenaten_launcher_t::run_and_draw() {
         {
             NANO_PROFILE_SCOPE("_DebugUI");
             game_debug_cli_draw();
-            game.debug_ui_draw();
+            game.on_debug_ui_draw.run();
             game_debug_terrain_paint_draw();
         }
 
@@ -663,7 +663,7 @@ void akhenaten_launcher_t::run_and_draw() {
             NANO_PROFILE_SCOPE("_Present");
             {
                 render_stats::phase_scope phase(render_stats::phase_atlas);
-                game.frame_pre_present();
+                game.on_pre_present.run();
             }
             render_stats::phase_scope phase(render_stats::phase_present);
             platform_renderer_render();
@@ -675,7 +675,7 @@ void akhenaten_launcher_t::run_and_draw() {
 
     logs::tick();
     js_vm_frame_end();
-    game.frame_serial_part();
+    game.on_serial_part.run();
 }
 
 int akhenaten_launcher_t::handle_unpack_scripts() {

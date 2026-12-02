@@ -125,7 +125,7 @@ void game_memorymon_t::draw() {
 
 void ANK_REGISTER_APPLICATION_MODULE(register_memorymon_module) {
     auto &module = xvalue<game_memorymon_t>::ref();
-    game.add_debug_ui_draw_handler([&module]() { module.draw(); });
+    game.on_debug_ui_draw.add([&module]() { module.draw(); });
 
     events::subscribe_permanent([&module](event_debug_hotkey ev) {
         if (ev.key == KEY_F4) {

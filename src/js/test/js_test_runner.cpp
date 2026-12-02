@@ -621,7 +621,7 @@ static void __test_draw_frames(int n) {
             timer.should_update = true;
         }
         game.frame_begin();
-        game.frame_pre_present();
+        game.on_pre_present.run();
         platform_renderer_render();
         game.frame_end();
     }

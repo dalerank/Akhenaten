@@ -491,7 +491,7 @@ void ANK_REGISTER_APPLICATION_MODULE(font_module) {
         g_font_data.fill_font_packer = fill_font_packer_pc;
     }
 
-    game.add_frame_serial_part_handler([]() {
+    game.on_serial_part.add([]() {
         if (game.system_language_changed || font_need_regeneration()) {
             game.system_language_changed = false;
             font_atlas_regenerate();

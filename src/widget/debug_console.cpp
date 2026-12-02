@@ -406,7 +406,7 @@ void game_imgui_overlay_init() {
     ImGui_ImplSDLRenderer2_Init(g_render.renderer());
 
     debug_console().con.bind_command("close", [] (console_args &, console_output &) { game.debug_console = false; });
-    game.add_debug_ui_draw_handler([]() { game_debug_properties_draw(); });
+    game.on_debug_ui_draw.add([]() { game_debug_properties_draw(); });
 }
 
 void game_imgui_overlay_destroy() {

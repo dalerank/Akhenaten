@@ -461,7 +461,7 @@ namespace {
     }
 
     void notify(e_updater_state state) {
-        game.add_frame_end_event([state]() { events::emit(event_updater_state_changed{state}); });
+        game.on_frame_end.add([state]() { events::emit(event_updater_state_changed{state}); });
     }
 
     bool fire(e_updater_event event) {
@@ -622,7 +622,7 @@ namespace {
 
     void post_restart_quit() {
         g_updater.restart_requested = true;
-        game.add_frame_end_event([]() { app_post_event(USER_EVENT_QUIT); });
+        game.on_frame_end.add([]() { app_post_event(USER_EVENT_QUIT); });
     }
 
     void download_thread() {

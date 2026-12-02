@@ -163,11 +163,10 @@ void game_perfmon_t::draw() {
 
 void ANK_REGISTER_APPLICATION_MODULE(register_perfmon_module) {
     auto &module = xvalue<game_perfmon_t>::ref();
-    game.add_frame_phase_ms_handler([&module](double game_update_ms, double draw_ms) {
-        module.set_phase_ms(game_update_ms, draw_ms);
-    });
-    game.add_debug_ui_draw_handler([&module]() { module.draw(); });
-    game.add_frame_serial_part_handler([]() { Perfmon::NanoProfiler::Clear(); });
+    game.on_frame_phase_ms.add(
+      [&module](double game_update_ms, double draw_ms) { module.set_phase_ms(game_update_ms, draw_ms); });
+    game.on_debug_ui_draw.add([&module]() { module.draw(); });
+    game.on_serial_part.add([]() { Perfmon::NanoProfiler::Clear(); });
 
     events::subscribe_permanent([&module](event_debug_hotkey ev) {
         if (ev.key == KEY_F4) {

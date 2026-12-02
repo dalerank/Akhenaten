@@ -144,7 +144,7 @@ static void report_bug_post_now();
 static void report_bug_on_frame_end();
 
 static void report_bug_finish(int ok, xstring error) {
-    game.add_frame_end_event([ok, error]() {
+    game.on_frame_end.add([ok, error]() {
         events::emit(event_city_warning{ ok ? xstring("#report_bug_sent") : xstring("#report_bug_error") });
         events::emit(event_report_bug_result{ ok, xstring(), error });
     });
@@ -153,7 +153,7 @@ static void report_bug_finish(int ok, xstring error) {
 static void report_bug_on_frame_end() {
     if (g_report_bug.frames_left > 0) {
         --g_report_bug.frames_left;
-        game.add_frame_end_event(report_bug_on_frame_end);
+        game.on_frame_end.add(report_bug_on_frame_end);
         return;
     }
     g_report_bug.armed = false;
@@ -174,10 +174,10 @@ void report_bug_http_post(const char* title, const char* body) {
     g_report_bug.frames_left = 1;
     if (!g_report_bug.armed) {
         g_report_bug.armed = true;
-        game.add_frame_end_event(report_bug_on_frame_end);
+        game.on_frame_end.add(report_bug_on_frame_end);
     }
 #else
-    game.add_frame_end_event([]() {
+    game.on_frame_end.add([]() {
         events::emit(event_city_warning{ xstring("#report_bug_error") });
         events::emit(event_report_bug_result{ 0, xstring(), xstring("Not supported: libcurl is not available.") });
     });

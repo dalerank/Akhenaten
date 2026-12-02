@@ -250,7 +250,7 @@ void mods_manager_t::check_save(const std::vector<saved_mod>& saved) {
                           + ".\nThe game may play differently than when it was saved."
                             "\nSwitch to the save's mods and load it again? (No keeps the current mods.)")
                            .c_str();
-    game.add_frame_end_event([body] {
+    game.on_frame_end.add([body] {
         popup_dialog::show(xstring(localization().text_from_key("#popup_dialog_save_mods_differ")), body,
           e_popup_btns_yesno, [](bool accepted) {
               if (accepted) {
@@ -284,8 +284,7 @@ bool mods_manager_t::apply_saved_mods() {
     logs::info("[mods] switched to the save's mods (%s), reloading %s", mods_describe(saved).c_str(), save.c_str());
     // Frame end events run before js_vm_frame_end, and one queued from a callback runs a frame
     // later: the double hop loads the save after the scripts of the new mod set are in.
-    game.add_frame_end_event(
-      [save] { game.add_frame_end_event([save] { GamestateIO::load_savegame(save.c_str()); }); });
+    game.on_frame_end.add([save] { game.on_frame_end.add([save] { GamestateIO::load_savegame(save.c_str()); }); });
     return true;
 }
 
@@ -416,7 +415,7 @@ static int mods_download_progress_callback(void* clientp, curl_off_t dltotal, cu
     const int progress = std::clamp((int)((dlnow * 100) / dltotal), 1, 99);
     if (progress != data->last_progress) {
         data->last_progress = progress;
-        game.add_frame_end_event([id = data->id, progress] {
+        game.on_frame_end.add([id = data->id, progress] {
             if (mod_info* mod = mods_manager().find(xstring(id.c_str()))) {
                 mod->download_progress = (uint8_t)progress;
             }
@@ -521,7 +520,7 @@ static void mods_finish_download(const mod_download_job& job) {
 
 void mods_manager_t::download_info_async() {
     _inupdate = true;
-    game.add_frame_end_event([this]() {
+    game.on_frame_end.add([this]() {
         refresh_available_list();
         _inupdate = false;
         events::emit(event_mods_info_updated{static_cast<uint64_t>(_list.size())});
@@ -569,7 +568,7 @@ void mods_manager_t::download_mod_async(xstring name) {
     mod.download_progress = 1;
     game.mtrpc.detach_task([job]() {
         job->ok = mods_download_file(job->id, job->url, job->part_path);
-        game.add_frame_end_event([job]() { mods_finish_download(*job); });
+        game.on_frame_end.add([job]() { mods_finish_download(*job); });
     });
 #else
     logs::error("Mod download not supported on this platform (libcurl is not available).");

@@ -72,7 +72,7 @@ struct video_writer_t {
             }
         });
 
-        game.add_frame_pre_present_handler([this]() {
+        game.on_pre_present.add([this]() {
             on_frame_end();
         });
     }

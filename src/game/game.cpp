@@ -171,79 +171,10 @@ void game_t::reload_language() {
     locale_determine_language();
 }
 
-void game_t::add_frame_end_event(serial_event_t ev) {
-    std::lock_guard<std::mutex> lock(frame_end_events_mutex);
-    frame_end_events.push_back(std::move(ev));
-}
-
-void game_t::execute_frame_end_events() {
-    // A callback may queue the next frame. This mutex is not recursive, and clearing
-    // after the loop would drop that event.
-    hvector<serial_event_t, 16> batch;
-    {
-        std::lock_guard<std::mutex> lock(frame_end_events_mutex);
-        for (auto &ev : frame_end_events) {
-            batch.push_back(std::move(ev));
-        }
-        frame_end_events.clear();
-    }
-    for (auto &ev : batch) {
-        ev();
-    }
-}
-
-void game_t::add_frame_pre_present_handler(serial_event_t handler) {
-    std::lock_guard<std::mutex> lock(frame_pre_present_handlers_mutex);
-    frame_pre_present_handlers.push_back(std::move(handler));
-}
-
-void game_t::frame_pre_present() {
-    std::lock_guard<std::mutex> lock(frame_pre_present_handlers_mutex);
-    for (auto &handler : frame_pre_present_handlers) {
-        handler();
-    }
-}
-
-void game_t::add_frame_serial_part_handler(serial_event_t handler) {
-    std::lock_guard<std::mutex> lock(frame_serial_part_handlers_mutex);
-    frame_serial_part_handlers.push_back(std::move(handler));
-}
-
-void game_t::frame_serial_part() {
-    std::lock_guard<std::mutex> lock(frame_serial_part_handlers_mutex);
-    for (auto& handler : frame_serial_part_handlers) {
-        handler();
-    }
-}
-
-void game_t::add_frame_phase_ms_handler(frame_phase_ms_handler_t handler) {
-    std::lock_guard<std::mutex> lock(frame_phase_ms_handlers_mutex);
-    frame_phase_ms_handlers.push_back(std::move(handler));
-}
-
-void game_t::frame_phase_ms(double game_update_ms, double draw_ms) {
-    std::lock_guard<std::mutex> lock(frame_phase_ms_handlers_mutex);
-    for (auto &handler : frame_phase_ms_handlers) {
-        handler(game_update_ms, draw_ms);
-    }
-}
-
-void game_t::add_debug_ui_draw_handler(serial_event_t handler) {
-    std::lock_guard<std::mutex> lock(debug_ui_draw_handlers_mutex);
-    debug_ui_draw_handlers.push_back(std::move(handler));
-}
-
-void game_t::debug_ui_draw() {
-    std::lock_guard<std::mutex> lock(debug_ui_draw_handlers_mutex);
-    for (auto &handler : debug_ui_draw_handlers) {
-        handler();
-    }
-}
-
 void game_t::frame_end() {
     animation = true;
 
-    execute_frame_end_events();
+    on_frame_end.run_queued();
 }
 
 void game_t::start_session() {
