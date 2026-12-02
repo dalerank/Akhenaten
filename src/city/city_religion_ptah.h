@@ -1,6 +1,9 @@
 #pragma once
 
 #include "city_religion.h"
+#include "grid/point.h"
+
+class building;
 
 class god_ptah_t : public city_god {
 public:
@@ -13,6 +16,11 @@ public:
     bool perform_scorpions();
     bool perform_warehouse_destruction();
     bool perform_industry_restock();
+
+private:
+    static tile2i scorpion_spawn_tile(building& b);
+    static int scorpion_raid_count();
+    static int scorpion_raid_days();
 };
 
 extern god_ptah_t god_ptah;

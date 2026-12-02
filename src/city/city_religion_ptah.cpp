@@ -21,9 +21,7 @@
 
 god_ptah_t god_ptah;
 
-namespace {
-
-tile2i ptah_scorpion_spawn_tile(building &b) {
+tile2i god_ptah_t::scorpion_spawn_tile(building& b) {
     tile2i road = map_get_road_access_tile(b.tile, b.size);
     if (road.valid() && !map_terrain_is(road, TERRAIN_IMPASSABLE_OSTRICH)) {
         return road;
@@ -42,16 +40,14 @@ tile2i ptah_scorpion_spawn_tile(building &b) {
     return tile2i::invalid;
 }
 
-int ptah_scorpion_raid_count() {
+int god_ptah_t::scorpion_raid_count() {
     return calc_bound(city_population().current / 400, 3, 8);
 }
 
-int ptah_scorpion_raid_days() {
+int god_ptah_t::scorpion_raid_days() {
     const int months = 2 + (random_byte() % 4); // 2..5
     return months * simulation_time_t::days_in_month;
 }
-
-} // namespace
 
 bool god_ptah_t::perform_industry_destruction() {
     return city_gods().PTAH_industry_destruction();
@@ -67,7 +63,7 @@ bool god_ptah_t::perform_scorpions() {
         if (b.type != BUILDING_TEMPLE_PTAH && b.type != BUILDING_TEMPLE_COMPLEX_PTAH) {
             return;
         }
-        tile2i tile = ptah_scorpion_spawn_tile(b);
+        tile2i tile = scorpion_spawn_tile(b);
         if (tile.valid()) {
             spawn_tiles.push_back(tile);
         }
@@ -77,8 +73,8 @@ bool god_ptah_t::perform_scorpions() {
         return false;
     }
 
-    const int count = ptah_scorpion_raid_count();
-    const int days = ptah_scorpion_raid_days();
+    const int count = scorpion_raid_count();
+    const int days = scorpion_raid_days();
     int spawned = 0;
 
     for (int i = 0; i < count; i++) {
