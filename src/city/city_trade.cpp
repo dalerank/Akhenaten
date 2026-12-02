@@ -59,7 +59,7 @@ int city_trade_t::recommended_keep(int good_index) const {
 }
 
 // OG empire_food_resources: any food shares the first column, then the advisor's goods.
-static int trade_recommended_good_index(e_resource resource) {
+int city_trade_t::recommended_good_index(e_resource resource) {
     if (resource >= RESOURCES_FOOD_MIN && resource < RESOURCES_FOODS_MAX) {
         return 0;
     }
@@ -79,7 +79,7 @@ static int trade_recommended_good_index(e_resource resource) {
     }
 }
 
-static int trade_workshops_using(e_resource resource) {
+int city_trade_t::workshops_using(e_resource resource) {
     int count = 0;
     buildings_valid_do([&](building& b) {
         if (b.num_workers > 0 && (b.input.resource == resource || b.input.resource_second == resource)) {
@@ -133,7 +133,7 @@ int city_trade_t::material_keep(e_resource resource) const {
     case RESOURCE_COPPER:
     case RESOURCE_TIMBER:
     case RESOURCE_HENNA:
-        return (trade_workshops_using(resource) + 1) * rules.keep_workshop_amount;
+        return (workshops_using(resource) + 1) * rules.keep_workshop_amount;
 
     case RESOURCE_STONE:
     case RESOURCE_LIMESTONE:
@@ -147,7 +147,7 @@ int city_trade_t::material_keep(e_resource resource) const {
     }
 }
 
-static int trade_cap_amount(e_resource resource, int amount) {
+int city_trade_t::cap_amount(e_resource resource, int amount) {
     if (amount < 0) {
         return 0;
     }
@@ -185,9 +185,9 @@ void city_trade_t::update_export_keep() {
     for (e_resource r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
         const auto& provisions = scenario().monuments.burial_provisions[r];
         const int amount = requested[r] + (provisions.required - provisions.dispatched) * 100;
-        const int good_index = trade_recommended_good_index(r);
+        const int good_index = recommended_good_index(r);
         const int base = good_index >= 0 ? recommended_keep(good_index) : material_keep(r);
-        keep[r] = trade_cap_amount(r, base + amount);
+        keep[r] = cap_amount(r, base + amount);
     }
 }
 

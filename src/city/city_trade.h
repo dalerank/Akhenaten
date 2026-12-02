@@ -40,6 +40,9 @@ private:
     int recommended_keep(int good_index) const;
     int monument_need(e_resource resource) const;
     int material_keep(e_resource resource) const;
+    static int recommended_good_index(e_resource resource);
+    static int workshops_using(e_resource resource);
+    static int cap_amount(e_resource resource, int amount);
 };
 
 city_trade_t& city_trade();
