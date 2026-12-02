@@ -24,9 +24,7 @@
 
 god_bast_t god_bast;
 
-namespace {
-
-tile2i bast_lion_spawn_tile(building &b) {
+tile2i god_bast_t::lion_spawn_tile(building& b) {
     tile2i road = map_get_road_access_tile(b.tile, b.size);
     if (road.valid() && !map_terrain_is(road, TERRAIN_IMPASSABLE_OSTRICH)) {
         return road;
@@ -45,16 +43,14 @@ tile2i bast_lion_spawn_tile(building &b) {
     return tile2i::invalid;
 }
 
-int bast_lion_raid_count() {
+int god_bast_t::lion_raid_count() {
     return calc_bound(city_population().current / 400, 3, 8);
 }
 
-int bast_lion_raid_days() {
+int god_bast_t::lion_raid_days() {
     const int months = 2 + (random_byte() % 4); // 2..5
     return months * simulation_time_t::days_in_month;
 }
-
-} // namespace
 
 bool god_bast_t::perform_houses_destruction() {
     return city_gods().BAST_houses_destruction();
@@ -67,7 +63,7 @@ bool god_bast_t::perform_lions() {
             && b.type != BUILDING_ZOO) {
             return;
         }
-        tile2i tile = bast_lion_spawn_tile(b);
+        tile2i tile = lion_spawn_tile(b);
         if (tile.valid()) {
             spawn_tiles.push_back(tile);
         }
@@ -77,8 +73,8 @@ bool god_bast_t::perform_lions() {
         return false;
     }
 
-    const int count = bast_lion_raid_count();
-    const int days = bast_lion_raid_days();
+    const int count = lion_raid_count();
+    const int days = lion_raid_days();
     int spawned = 0;
 
     for (int i = 0; i < count; i++) {
