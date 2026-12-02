@@ -26,7 +26,9 @@ public:
     virtual void figure_before_action() override;
     virtual int provide_service() override;
     virtual const figure_impl::static_params& params() const override;
+    virtual pcstr info_type_name() const override { return current_params().name; }
 
+    static const god_params* god_of(const building* temple);
     const god_params* god() const;
 };
 ANK_CONFIG_STRUCT(figure_priest::god_params, god, temples, altar_cures_plague, overlay, animations, sounds)

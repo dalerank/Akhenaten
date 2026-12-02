@@ -21,14 +21,20 @@ void figure_priest::static_params::archive_load(archive arch) {
     }
 }
 
-const figure_priest::god_params* figure_priest::god() const {
-    const building* temple = home();
+const figure_priest::god_params* figure_priest::god_of(const building* temple) {
+    if (!temple) {
+        return nullptr;
+    }
     for (const god_params& p : current_params().gods) {
         if (std::find(p.temples.begin(), p.temples.end(), temple->type) != p.temples.end()) {
             return &p;
         }
     }
     return nullptr;
+}
+
+const figure_priest::god_params* figure_priest::god() const {
+    return god_of(home());
 }
 
 const figure_impl::static_params& figure_priest::params() const {

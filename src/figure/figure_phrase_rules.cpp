@@ -31,6 +31,7 @@
 #include "figuretype/figure_kingdome_trader.h"
 #include "figuretype/figure_lumberjack.h"
 #include "figuretype/figure_market_buyer.h"
+#include "figuretype/figure_priest.h"
 #include "figuretype/figure_reed_gatherer.h"
 #include "figuretype/figure_stonemason.h"
 #include "figuretype/figure_storageyard_cart.h"
@@ -130,11 +131,21 @@ namespace {
     }
 
     // The script sound entry of an OG speech file: its key and text.
-    const figure_sounds_map::value_type* sound_entry_for_file(e_figure_type type, const xstring& file) {
-        if (type == FIGURE_NONE || file.empty()) {
+    const figure_static_params& speech_params(const figure& f) {
+        const e_figure_type type = speech_type(f);
+        if (type == FIGURE_PRIEST) {
+            if (const auto* god = figure_priest::god_of(home_of(f))) {
+                return *god;
+            }
+        }
+        return figure_static_params::get(type);
+    }
+
+    const figure_sounds_map::value_type* sound_entry_for_file(const figure& f, const xstring& file) {
+        if (speech_type(f) == FIGURE_NONE || file.empty()) {
             return nullptr;
         }
-        for (const auto& item : figure_static_params::get(type).sounds.data) {
+        for (const auto& item : speech_params(f).sounds.data) {
             if (!item.second.sound.empty() && bstring64(item.second.sound.c_str()).icmp(file.c_str()) == 0) {
                 return &item;
             }
@@ -723,7 +734,7 @@ xstring figure_phrase_text(const figure& f) {
         return {};
     }
     const xstring file = figure_phrase_sound_file(f);
-    if (const auto* item = sound_entry_for_file(speech_type(f), file)) {
+    if (const auto* item = sound_entry_for_file(f, file)) {
         const figure_sound_t& entry = item->second;
         if (!entry.text.empty()) {
             return entry.text;
@@ -739,7 +750,7 @@ xstring figure_phrase_text(const figure& f) {
 
 void figure_phrase_apply(figure& f) {
     const xstring file = figure_phrase_sound_file(f);
-    const auto* item = sound_entry_for_file(speech_type(f), file);
+    const auto* item = sound_entry_for_file(f, file);
     f.phrase_key = item ? item->first : file;
     f.phrase_sound = file;
 }
