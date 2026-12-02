@@ -186,6 +186,7 @@ localization_en = [
   {key:"#bazaar_desired_variety", text:"Desired food types:"}
   {key:"#bazaar_min_variety", text:"Minimum mill variety:"}
   {key:"#bazaar_waiting_mill_variety", text:"Waiting for mill food variety."}
+  {key:"#tower_gatehouse", text:"Tower Gatehouse"}
   {key:"#building_dike", text:"Dike"}
   {key:"#building_dike_info", text:"Earth embankment for floodplain basin irrigation. Seal a contour around farms to improve yields after the inundation."}
   {key:"#terrain_dike_sealed", text:"Sealed basin"}
