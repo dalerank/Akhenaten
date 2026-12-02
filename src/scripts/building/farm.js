@@ -62,9 +62,9 @@ building_meadow_farm_tile_offsets = [
       base { id:225, offset:0 }
       work { id:225, offset:0, max_frames:1 }
       farm_house { id:225 }
-      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:6 }
-      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:6 }
-      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:6}
+      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:2 }
+      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:2 }
+      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:2}
       farmland { id:225, offset:1 }
       farmland_watered { id:225, offset:0 }
       minimap {id:149, offset:160}
@@ -111,9 +111,9 @@ building_meadow_farm_tile_offsets = [
       base { id:37, offset:0 }
       work { id:37, offset:0, max_frames:1 }
       farm_house { id:225 }
-      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:6 }
-      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:6 }
-      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:6}
+      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:2 }
+      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:2 }
+      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:2}
       farmland { id:37, offset:0 }
       minimap {id:149, offset:160}
       crops { id:100, offset:12 }
@@ -157,9 +157,9 @@ building_meadow_farm_tile_offsets = [
       base { id:225, offset:0 }
       work { id:225, offset:0, max_frames:1 }
       farm_house { id:225 }
-      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:6 }
-      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:6 }
-      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:6}
+      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:2 }
+      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:2 }
+      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:2}
       farmland { id:225, offset:1 }
       farmland_watered { id:225, offset:0 }
       minimap {id:149, offset:160}
@@ -206,9 +206,9 @@ building_meadow_farm_tile_offsets = [
       base { id:37, offset:0 }
       work { id:37, offset:1, max_frames:12 }
       farm_house { id:225 }
-      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:6 }
-      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:6 }
-      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:6}
+      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:2 }
+      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:2 }
+      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:2}
       farmland { id:37, offset:0 }
       minimap {id:149, offset:160}
       crops { id:100, offset:30 }
@@ -251,9 +251,9 @@ building_meadow_farm_tile_offsets = [
       base { id:225, offset:0 }
       work { id:225, offset:0, max_frames:1 }
       farm_house { id:225 }
-      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:6 }
-      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:6 }
-      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:6}
+      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:2 }
+      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:2 }
+      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:2}
       farmland { id:225, offset:1 }
       farmland_watered { id:225, offset:0 }
       minimap {id:149, offset:160}
@@ -299,9 +299,9 @@ building_meadow_farm_tile_offsets = [
       base { id:37, offset:0 }
       work { id:37, offset:1, max_frames:12 }
       farm_house { id:225 }
-      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:6 }
-      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:6 }
-      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:6}
+      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:2 }
+      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:2 }
+      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:2}
       farmland { id:37, offset:0 }
       minimap {id:149, offset:160}
       crops { id:100, offset:18 }
@@ -344,9 +344,9 @@ building_meadow_farm_tile_offsets = [
       base { id:225, offset:0 }
       work { id:225, offset:0, max_frames:1 }
       farm_house { id:225 }
-      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:6 }
-      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:6 }
-      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:6}
+      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:2 }
+      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:2 }
+      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:2}
       farmland { id:225, offset:1 }
       farmland_watered { id:225, offset:0 }
       minimap {id:149, offset:160}
@@ -393,9 +393,9 @@ building_meadow_farm_tile_offsets = [
       base { id:37, offset:0 }
       work { id:37, offset:1, max_frames:12 }
       farm_house { id:225 }
-      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:6 }
-      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:6 }
-      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:6}
+      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:2 }
+      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:2 }
+      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:2}
       farmland { id:37, offset:20 }
       minimap {id:149, offset:160}
       crops { id:100, offset:24 }
@@ -437,9 +437,9 @@ building_meadow_farm_tile_offsets = [
       base { id:225, offset:0 }
       work { id:225, offset:0, max_frames:1 }
       farm_house { id:225 }
-      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:6 }
-      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:6 }
-      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:6}
+      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:2 }
+      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:2 }
+      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:2}
       farmland { id:225, offset:1 }
       farmland_watered { id:225, offset:0 }
       minimap {id:149, offset:160}
@@ -485,9 +485,9 @@ building_meadow_farm_tile_offsets = [
       base { id:37, offset:0 }
       work { id:37, offset:1, max_frames:12 }
       farm_house { id:225 }
-      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:6 }
-      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:6 }
-      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:6}
+      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:2 }
+      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:2 }
+      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:2}
       farmland { id:37, offset:0 }
       minimap {id:149, offset:160}
       crops { id:100, offset:0 }
@@ -530,9 +530,9 @@ building_meadow_farm_tile_offsets = [
       base { id:225, offset:0 }
       work { id:225, offset:0, max_frames:1 }
       farm_house { id:225 }
-      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:6 }
-      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:6 }
-      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:6}
+      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:2 }
+      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:2 }
+      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:2}
       farmland { id:225, offset:1 }
       farmland_watered { id:225, offset:0 }
       minimap {id:149, offset:160}
@@ -578,9 +578,9 @@ building_meadow_farm_tile_offsets = [
       base { id:37, offset:0 }
       work { id:37, offset:1, max_frames:12 }
       farm_house { id:225 }
-      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:6 }
-      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:6 }
-      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:6}
+      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:2 }
+      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:2 }
+      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:2}
       farmland { id:37, offset:0 }
       minimap {id:149, offset:160}
       crops { id:100, offset:36 }
@@ -622,9 +622,9 @@ building_meadow_farm_tile_offsets = [
       base { id:225, offset:0 }
       work { id:225, offset:0, max_frames:1 }
       farm_house { id:225 }
-      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:6 }
-      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:6 }
-      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:6}
+      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:2 }
+      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:2 }
+      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:2}
       farmland { id:225, offset:1 }
       farmland_watered { id:225, offset:0 }
       minimap {id:149, offset:160}
@@ -669,9 +669,9 @@ building_meadow_farm_tile_offsets = [
       base { id:37, offset:0 }
       work { id:37, offset:1, max_frames:12 }
       farm_house { id:225 }
-      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:6 }
-      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:6 }
-      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:6}
+      tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:2 }
+      seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:2 }
+      harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:2}
       farmland { id:37 }
       minimap { id:149, offset:160 }
       crops { id:100, offset:30 }
@@ -712,9 +712,9 @@ building_meadow_farm_figs {
     base { id:225, offset:0 }
     work { id:225, offset:0, max_frames:1 }
     farm_house { id:225 }
-    tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:6 }
-    seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:6 }
-    harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:6}
+    tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:2 }
+    seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:2 }
+    harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:2}
     farmland { id:225, offset:1 }
     farmland_watered { id:225, offset:0 }
     minimap {id:149, offset:160}
@@ -760,9 +760,9 @@ building_farm_figs {
     base { id:37, offset:0 }
     work { id:37, offset:1, max_frames:12 }
     farm_house { id:225 }
-    tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:6 }
-    seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:6 }
-    harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:6}
+    tiling { pack:PACK_SPR_MAIN, id:118, max_frames:12, duration:2 }
+    seeding { pack:PACK_SPR_MAIN, id:119, max_frames:12, duration:2 }
+    harvesting { pack:PACK_SPR_MAIN, id:120, max_frames:12, duration:2}
     farmland { id:37 }
     minimap {id:149, offset:160}
     crops { id:100, offset:6 }
