@@ -64,6 +64,23 @@ jobs:
           echo "::warning::innoextract not bundled (mac x64 release asset missing?)"
         fi
 
+    # Tutankhamun, the other engine of the main menu's switch button: main of dalerank/tutankhamun as
+    # akhenaten.app/Contents/Helpers/Tutankhamun.app, signed ad hoc as its own disk image signs it.
+    - uses: actions/checkout@v6
+      with:
+        repository: dalerank/tutankhamun
+        ref: main
+        path: tutankhamun
+        fetch-depth: 0
+    - name: build-tutankhamun
+      run: |
+        cmake -S tutankhamun -B tutankhamun/build -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
+        cmake --build tutankhamun/build -- -j$(sysctl -n hw.ncpu)
+        mkdir -p ./macos_build/akhenaten.app/Contents/Helpers
+        cp -R tutankhamun/build/bin/Tutankhamun.app ./macos_build/akhenaten.app/Contents/Helpers/Tutankhamun.app
+        codesign --force --deep --sign - ./macos_build/akhenaten.app/Contents/Helpers/Tutankhamun.app
+
     - uses: actions/upload-artifact@v6
       with:
         name: macos_x64_build

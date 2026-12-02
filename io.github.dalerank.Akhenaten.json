@@ -23,6 +23,41 @@
     ],
     "modules": [
         {
+            "name": "tutankhamun",
+            "buildsystem": "cmake-ninja",
+            "builddir": true,
+            "config-opts": [
+                "-DCMAKE_BUILD_TYPE=Release"
+            ],
+            "cleanup": [
+                "/share/applications/tutankhamun.desktop",
+                "/share/metainfo/tutankhamun.metainfo.xml",
+                "/share/icons/hicolor/256x256/apps/tutankhamun.png",
+                "/share/icons/hicolor/scalable/apps/tutankhamun.svg"
+            ],
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://github.com/dalerank/tutankhamun.git",
+                    "commit": "57fa2938e15d0183eb8db9e3074bed00e03065dc"
+                },
+                {
+                    "type": "archive",
+                    "url": "https://github.com/libsdl-org/SDL/archive/refs/tags/release-2.32.10.tar.gz",
+                    "sha256": "03f9d7c191a837525c9cda6406af2f2e48be02b5e7eb03d949cc9f1e9ca41c8b",
+                    "dest": "_deps/SDL2-src",
+                    "strip-components": 1
+                },
+                {
+                    "type": "archive",
+                    "url": "https://github.com/libsdl-org/SDL_mixer/archive/refs/tags/release-2.8.0.tar.gz",
+                    "sha256": "1146f00815c8ad22c3d48fbe31ae23dc5997936ebf30b4b3aeab6eab7ea1db3e",
+                    "dest": "_deps/SDL2_mixer-src",
+                    "strip-components": 1
+                }
+            ]
+        },
+        {
             "name": "akhenaten",
             "buildsystem": "cmake-ninja",
             "builddir": true,

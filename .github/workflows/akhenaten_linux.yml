@@ -41,6 +41,25 @@ jobs:
         cp ./data/pharaoh_custom_pack.sgx ./linux_build/data/pharaoh_custom_pack.sgx
         cp ./data/pharaoh_houses_pack.sgx ./linux_build/data/pharaoh_houses_pack.sgx
         cp ./data/neucha.ttf ./linux_build/data/neucha.ttf
+    # Tutankhamun, the other engine of the main menu's switch button: main of dalerank/tutankhamun next to
+    # akhenaten.linux (the program tutankhamun and its config/), with SDL's own development headers.
+    - uses: actions/checkout@v6
+      with:
+        repository: dalerank/tutankhamun
+        ref: main
+        path: tutankhamun
+        fetch-depth: 0
+    - name: build-tutankhamun
+      run: |
+        sudo apt install --yes --no-install-recommends libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev \
+          libxss-dev libxfixes-dev libwayland-dev libxkbcommon-dev wayland-protocols libdecor-0-dev libdbus-1-dev libudev-dev
+        cmake -S tutankhamun -B tutankhamun/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+        cmake --build tutankhamun/build --parallel
+        DESTDIR="$PWD/tutankhamun/stage" cmake --install tutankhamun/build
+        cp tutankhamun/stage/usr/bin/tutankhamun ./linux_build/tutankhamun
+        chmod +x ./linux_build/tutankhamun
+        cp -R tutankhamun/stage/usr/share/tutankhamun/config ./linux_build/config
+        ./linux_build/tutankhamun --check-configs ./linux_build/config
     - uses: actions/upload-artifact@v6
       with:
         name: linux_build

@@ -45,6 +45,21 @@ jobs:
         copy ./data/pharaoh_custom_pack.sgx ./bin_x64/data/pharaoh_custom_pack.sgx
         copy ./data/pharaoh_houses_pack.sgx ./bin_x64/data/pharaoh_houses_pack.sgx
         copy ./data/neucha.ttf ./bin_x64/data/neucha.ttf
+    # Tutankhamun, the other engine of the main menu's switch button: main of dalerank/tutankhamun next to akhenaten.exe
+    # (tutankhamun.exe and its config/), without its own updater: it is updated with this package.
+    - uses: actions/checkout@v6
+      with:
+        repository: dalerank/tutankhamun
+        ref: main
+        path: tutankhamun
+        fetch-depth: 0
+    - name: build-tutankhamun
+      working-directory: tutankhamun
+      run: |
+        cmake --preset win-msvc-release-x64-ninja -DTUTANKHAMUN_UPDATER=OFF
+        cmake --build --preset win-msvc-release-x64-ninja
+        cmake --install out/build/win-msvc-release-x64-ninja --config Release --prefix ../bin_x64
+        ../bin_x64/tutankhamun.exe --check-configs ../bin_x64/config
     - name: create-package
       shell: pwsh
       run: |

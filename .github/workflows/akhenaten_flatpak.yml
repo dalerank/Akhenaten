@@ -32,6 +32,13 @@ jobs:
             sources[0] = {"type": "dir", "path": "."}
         path.write_text(json.dumps(data, indent=4) + "\n", encoding="utf-8")
         PY
+    # Tutankhamun, the other engine of the main menu's switch button: the CI builds main of dalerank/tutankhamun,
+    # Flathub the commit pinned in the manifest.
+    - name: use-tutankhamun-main
+      run: |
+        jq '(.modules[] | select(.name == "tutankhamun") | .sources[0]) |= {"type": "git", "url": .url, "branch": "main"}' \
+          io.github.dalerank.Akhenaten.json > manifest.json
+        mv manifest.json io.github.dalerank.Akhenaten.json
     - name: build-project
       run: |
         sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
