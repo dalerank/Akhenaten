@@ -59,6 +59,7 @@ window_main_menu {
 		discord 	  : image_button({ pos[sw(-100), sh(-50)], size[48, 48], icon_texture:"!discord", scale:0.75 })
 
 		patreon 	  : image_button({ pos[sw(-50), sh(-50)], size[48, 48], icon_texture:":patreon_48.png", scale:0.75 })
+		engine_switch : image_button({ pos[sw(-50), 10], size[48, 48], icon_texture:":tutankhamun_48.png", scale:0.75, dimmed: !__engine_switch_found() })
 		version_number: text({pos[18, sh(-30)], text: game.version, font: FONT_SMALL_PLAIN, color: 0xffb3b3b3})
 
 		update_panel  : outer_panel({ size[20, 27], enabled:false,
@@ -170,6 +171,11 @@ function main_menu_on_discord(window) {
 [es=(window_main_menu, patreon)]
 function main_menu_on_patreon(window) {
 	__platform_open_url("https://www.patreon.com/imspinner")
+}
+
+[es=(window_main_menu, engine_switch)]
+function main_menu_on_engine_switch(window) {
+	__engine_switch_show()
 }
 
 [es=(window_main_menu, update_game)]

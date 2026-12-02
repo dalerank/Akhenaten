@@ -89,6 +89,8 @@ struct popup_dialog : public autoconfig_window {
     virtual bool is_modal() const override { return true; }
     virtual int ui_handle_mouse(const mouse *m) override;
     virtual xstring section() const override { return section_name; }
+    virtual void ui_draw_foreground(UiFlags flags) override;
+    virtual void archive_load(archive arch) override;
 
     void prepare(xstring header, xstring body, window_popup_dialog_callback close_cb, e_popup_dialog_btns buttons);
 
@@ -97,6 +99,8 @@ struct popup_dialog : public autoconfig_window {
     static void show(textid text, textid custom, e_popup_dialog_btns buttons, window_popup_dialog_callback close_func);
     static void show(textid text, e_popup_dialog_btns buttons, window_popup_dialog_callback close_func);
     static void show(xstring text, xstring custom, e_popup_dialog_btns buttons, window_popup_dialog_callback close_func);
+    static void show_choice(xstring text, xstring accept_label, xstring reject_label,
+      window_popup_dialog_callback close_func);
 
     template<typename Text>
     static void show_yesno(Text text, window_popup_dialog_callback close_func) {
@@ -127,7 +131,12 @@ private:
     xstring section_name;
     window_popup_dialog_callback close_func;
     e_popup_dialog_btns num_buttons = e_popup_btns_ok;
+    xstring header_text;
+    xstring body_text;
+    xstring accept_label;
+    xstring reject_label;
 
+    void apply();
     void accept();
     void reject();
 };

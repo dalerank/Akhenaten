@@ -8,6 +8,11 @@ localization_ru = [
     { key:"#editor_generate_map", text:"Сгенерировать карту"}
     { key:"#main_menu_editor", text:"Редактор"}
     { key:"#main_menu_free_play", text:"Свободная игра"}
+    { key:"#engine_switch_text", text:"Tutankhamun — оригинальная игра 2.1, заново написанная на C: те же правила, сохранения совместимы с оригиналом. Перейти в Tutankhamun?"}
+    { key:"#engine_switch_switch", text:"Перейти"}
+    { key:"#engine_switch_download", text:"Скачать"}
+    { key:"#engine_switch_cancel", text:"Отмена"}
+    { key:"#engine_switch_failed", text:"Не удалось запустить Tutankhamun"}
     { key:"#TR_INVALID_LANGUAGE_TITLE", text:"Неправильная языковая директория"}
     { key:"#TR_INVALID_LANGUAGE_MESSAGE", text:"В указанной папке языковые пакеты отсутствуют. Пожалуйста, проверьте записи журнала игры (log)."}
     { key:"#TR_BUTTON_OK", text:"Ок"}

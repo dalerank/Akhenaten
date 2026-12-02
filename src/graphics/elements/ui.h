@@ -980,6 +980,7 @@ namespace ui {
 
     struct eimage_button : public element {
         float scale = 1.f;
+        bool dimmed = false;
         image_desc img_desc;
         xstring icon_texture;
         int param1 = 0;

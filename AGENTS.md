@@ -53,6 +53,7 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 ```
 --help                print every registered argument (authoritative list — see src/platform/arguments.cpp)
 --window              windowed mode
+--fullscreen          fullscreen mode for this run (the opposite of --window)
 --size WxH            window size, e.g. 800x600
 --pos X,Y             window position
 --display-scale PCT   display scale, 50..500

@@ -154,6 +154,8 @@ static int parse_decimal_as_percentage(const char *str) {
 } // namespace
 
 ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--window", "window", true, "enable window mode");
+ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--fullscreen", "window", false,
+  "enable fullscreen mode for this run (the opposite of --window)");
 ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--nosound", "sound", false, "disable audio: skip sound manager init and audio file probing at startup");
 ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--no-logo", "no_logo", true, "skip logo screen; go straight to main menu");
 ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--nointro", "nointro", true, "skip the intro video on startup");

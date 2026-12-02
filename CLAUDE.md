@@ -66,6 +66,7 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 ```
 --help                print every registered argument (authoritative list — see src/platform/arguments.cpp)
 --window              windowed mode
+--fullscreen          fullscreen mode for this run (the opposite of --window)
 --size WxH            window size, e.g. 800x600
 --pos X,Y             window position
 --display-scale N     display scale factor, 0.5..5 (e.g. 1.5; a percentage like 150 is out of range and aborts)

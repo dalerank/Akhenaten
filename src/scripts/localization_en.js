@@ -502,6 +502,11 @@ localization_en = [
   {key:"#main_menu_update_failed", text:"The update could not be downloaded, see the log."}
   {key:"#main_menu_new_build_date", text:"New build from ${date}"}
   {key:"#main_menu_loading_commits", text:"Loading recent commits..."}
+  {key:"#engine_switch_text", text:"Tutankhamun - the original game 2.1 written again in C: the same rules, saved games compatible with the original. Switch to Tutankhamun?"}
+  {key:"#engine_switch_switch", text:"Switch"}
+  {key:"#engine_switch_download", text:"Download"}
+  {key:"#engine_switch_cancel", text:"Cancel"}
+  {key:"#engine_switch_failed", text:"Could not start Tutankhamun"}
   {key:"#message_dialog_distant_battle", text:"Distant Battle"}
   {key:"#mods_window_title", text:"Mods"}
   {key:"#mods_window_unpack_scripts", text:"Unpack scripts"}

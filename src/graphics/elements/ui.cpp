@@ -1838,6 +1838,7 @@ void ui::eimage_button::load(archive arch, element* parent, items& elems) {
     set_event(ONUNHOVER_EVENT, arch.r_string(ONUNHOVER_EVENT.c_str()));
 
     icon_texture = arch.r_string("icon_texture");
+    dimmed = arch.r_bool("dimmed", false);
 }
 
 void ui::eimage_button::draw(UiFlags gflags) {
@@ -1879,7 +1880,8 @@ void ui::eimage_button::draw(UiFlags gflags) {
             icon_draw_flags |= ImgFlag_Grayscale;
         }
         btn = &ui::img_button({0, 0}, pos, size, offsets, flags);
-        push(cmd_t::texture_icon, Pos{scr_pos}, Size{size}, Mask{COLOR_MASK_NONE}, Scale{scale},
+        push(cmd_t::texture_icon, Pos{scr_pos}, Size{size},
+          Mask{dimmed ? ALPHA_MASK_SEMI_TRANSPARENT : COLOR_MASK_NONE}, Scale{scale},
           ImgFlagsTag{(ImgFlag_)icon_draw_flags}, SdlTexture{icon});
         tsize = size;
     }
