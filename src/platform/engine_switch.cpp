@@ -12,10 +12,6 @@
 #include "platform/screen.h"
 #include "window/popup_dialog.h"
 
-#if defined(GAME_PLATFORM_ANDROID)
-#include "platform/android/android.h"
-#endif
-
 #include <SDL.h>
 
 #include <filesystem>
@@ -91,9 +87,7 @@ namespace {
 #endif
 
     bool start_other_engine() {
-#if defined(GAME_PLATFORM_ANDROID)
-        return android_switch_engine();
-#elif defined(ENGINE_SWITCH_DESKTOP)
+#if defined(ENGINE_SWITCH_DESKTOP)
         const fs::path program = other_engine_path();
         if (program.empty()) {
             return false;
@@ -114,10 +108,16 @@ namespace {
 
 } // namespace
 
+bool engine_switch_available() {
+#if defined(ENGINE_SWITCH_DESKTOP)
+    return true;
+#else
+    return false;
+#endif
+}
+
 bool engine_switch_found() {
-#if defined(GAME_PLATFORM_ANDROID)
-    return android_has_other_engine();
-#elif defined(ENGINE_SWITCH_DESKTOP)
+#if defined(ENGINE_SWITCH_DESKTOP)
     return !other_engine_path().empty();
 #else
     return false;
@@ -144,6 +144,11 @@ void engine_switch_show_dialog() {
           events::emit(event_request_exit{1});
       });
 }
+
+bool __engine_switch_available() {
+    return engine_switch_available();
+}
+ANK_FUNCTION(__engine_switch_available)
 
 bool __engine_switch_found() {
     return engine_switch_found();
