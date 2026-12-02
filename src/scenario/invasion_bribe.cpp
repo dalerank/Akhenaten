@@ -142,8 +142,8 @@ bool seq_has_kingdome_army(uint16_t seq) {
 }
 
 bool history_mode_blocked(uint16_t seq) {
-    for (int i = 0; i < invasion_data_t::MAX_HISTORY; ++i) {
-        const auto &h = g_invasions.history[i];
+    for (int i = 0; i < invasions_t::MAX_HISTORY; ++i) {
+        const auto& h = invasions().history[i];
         if (h.seq != seq || h.seq == 0) {
             continue;
         }
@@ -294,7 +294,7 @@ int invasion_bribe_try(uint16_t seq) {
     if (g_invasion_auto_resolve.is_seq_frozen(seq)) {
         g_invasion_auto_resolve.cancel_vanished(seq);
     } else {
-        g_invasions.force_outcome(seq, INVASION_OUTCOME_NONE);
+        invasions().force_outcome(seq, INVASION_OUTCOME_NONE);
     }
 
     invasion_despawn_by_seq(seq);

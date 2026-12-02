@@ -1,4 +1,4 @@
-// ED5: custom-map play loads Maps/*.meta.js invasions before g_invasions.init().
+// ED5: custom-map play loads Maps/*.meta.js invasions before invasions().init().
 // Markers:
 //   [test-marker] editor_invasion_meta_play_ok
 

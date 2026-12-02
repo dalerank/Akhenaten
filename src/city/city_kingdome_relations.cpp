@@ -266,7 +266,7 @@ void city_kingdome_t::begin_favour_army(int size) {
 }
 
 bool city_kingdome_t::force_attack(int size) {
-    if (g_invasions.start_from_kingdome(size)) {
+    if (invasions().start_from_kingdome(size)) {
         begin_invasion(size, true);
         return true;
     }

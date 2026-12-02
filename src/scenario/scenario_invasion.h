@@ -123,7 +123,7 @@ struct invasion_army_spawn_t {
     int last_wait_ticks = 0;
 };
 
-struct invasion_data_t {
+struct invasions_t {
     enum {
         MAX_ACTIVE_BINDS = 16,
         MAX_HISTORY = 64,
@@ -187,8 +187,8 @@ private:
     int next_sequence();
     tile2i sea_spawn_tile(const invasion_opts_t& opts) const;
 };
-ANK_CONFIG_STRUCT(invasion_data_t, min_invasion_amount, max_invasion_amount)
-extern invasion_data_t g_invasions;
+ANK_CONFIG_STRUCT(invasions_t, min_invasion_amount, max_invasion_amount)
+invasions_t& invasions();
 
 extern const int LOCAL_UPRISING_NUM_ENEMIES[20];
 

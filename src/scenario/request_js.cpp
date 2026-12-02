@@ -210,7 +210,7 @@ int ANK_FUNCTION_UNIFIED(__city_start_foreign_army_invasion)(const bvariant_map 
             opts.kind = (e_invasion_spawn_kind)kind_arg;
         }
     }
-    const int seq = g_invasions.start(opts);
+    const int seq = invasions().start(opts);
     if (seq && invader) {
         scenario_invasion_post_attack_alert(script_invasion_event(args), seq);
     }
@@ -232,42 +232,42 @@ int __city_roll_event_value(int value, int fixed, int min, int max) {
 ANK_FUNCTION_4(__city_roll_event_value)
 
 int __city_invasion_history_count() {
-    return g_invasions.history_entry_count();
+    return invasions().history_entry_count();
 }
 ANK_FUNCTION(__city_invasion_history_count)
 
 int __city_invasion_history_seq(int index) {
-    const invasion_history_entry_t *e = g_invasions.history_at(index);
+    const invasion_history_entry_t* e = invasions().history_at(index);
     return e ? (int)e->seq : 0;
 }
 ANK_FUNCTION_1(__city_invasion_history_seq)
 
 int __city_invasion_history_year(int index) {
-    const invasion_history_entry_t *e = g_invasions.history_at(index);
+    const invasion_history_entry_t* e = invasions().history_at(index);
     return e ? (int)e->year : 0;
 }
 ANK_FUNCTION_1(__city_invasion_history_year)
 
 int __city_invasion_history_month(int index) {
-    const invasion_history_entry_t *e = g_invasions.history_at(index);
+    const invasion_history_entry_t* e = invasions().history_at(index);
     return e ? (int)e->month : 0;
 }
 ANK_FUNCTION_1(__city_invasion_history_month)
 
 int __city_invasion_history_invasion_id(int index) {
-    const invasion_history_entry_t *e = g_invasions.history_at(index);
+    const invasion_history_entry_t* e = invasions().history_at(index);
     return e ? (int)e->invasion_id : 0;
 }
 ANK_FUNCTION_1(__city_invasion_history_invasion_id)
 
 int __city_invasion_history_size(int index) {
-    const invasion_history_entry_t *e = g_invasions.history_at(index);
+    const invasion_history_entry_t* e = invasions().history_at(index);
     return e ? (int)e->size : 0;
 }
 ANK_FUNCTION_1(__city_invasion_history_size)
 
 int __city_invasion_history_outcome(int index) {
-    const invasion_history_entry_t *e = g_invasions.history_at(index);
+    const invasion_history_entry_t* e = invasions().history_at(index);
     return e ? (int)e->outcome : 0;
 }
 ANK_FUNCTION_1(__city_invasion_history_outcome)

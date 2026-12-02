@@ -298,7 +298,7 @@ bvariant_map __city_migration_caps() {
 ANK_FUNCTION(__city_migration_caps)
 
 int __scenario_invasion_exists_upcoming() {
-    return g_invasions.exists_upcoming() ? 1 : 0;
+    return invasions().exists_upcoming() ? 1 : 0;
 }
 ANK_FUNCTION(__scenario_invasion_exists_upcoming)
 

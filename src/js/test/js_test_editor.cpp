@@ -249,7 +249,7 @@ int __test_editor_map_meta_roundtrip() {
 }
 ANK_FUNCTION(__test_editor_map_meta_roundtrip);
 
-// ED5: custom-map play loads sidecar invasions before g_invasions.init().
+// ED5: custom-map play loads sidecar invasions before invasions().init().
 int __test_editor_invasion_meta_play() {
     scenario().events.clear_for_editor();
     editor_invasions_clear();
@@ -274,7 +274,7 @@ int __test_editor_invasion_meta_play() {
         return 0;
     }
 
-    // Play path: leave editor so load_map applies sidecar before g_invasions.init().
+    // Play path: leave editor so load_map applies sidecar before invasions().init().
     game_exit_editor();
     if (!GamestateIO::load_map("_editor_inv_play.map", true, true)) {
         logs::info("[test:173] step=load_play_failed");

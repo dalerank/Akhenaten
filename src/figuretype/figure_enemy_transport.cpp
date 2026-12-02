@@ -81,7 +81,7 @@ figure_id enemy_ship_closest_player_ship(tile2i center, figure_id self, int size
 
 e_figure_type enemy_transport_type_for(e_enemy_type enemy) {
     const e_figure_type type
-      = (enemy >= 0 && enemy < ENEMY_COUNT) ? g_invasions.get_prop(enemy).transport : FIGURE_NONE;
+      = (enemy >= 0 && enemy < ENEMY_COUNT) ? invasions().get_prop(enemy).transport : FIGURE_NONE;
     return type != FIGURE_NONE ? type : FIGURE_ENEMY_TRANSPORT;
 }
 
@@ -224,7 +224,7 @@ void figure_enemy_transport::unload(tile2i land) {
     opts.attack_type = (e_formation_attack_type)d.attack_type;
     opts.invasion_id = d.invasion_id;
     const invasion_army_spawn_t army
-      = g_invasions.spawn_army(opts, d.soldiers, land, DIR_0_TOP_RIGHT, d.invasion_sequence);
+      = invasions().spawn_army(opts, d.soldiers, land, DIR_0_TOP_RIGHT, d.invasion_sequence);
     if (army.formations > 0) {
         base.wait_ticks = (int16_t)army.last_wait_ticks;
     }

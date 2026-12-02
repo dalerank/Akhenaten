@@ -133,7 +133,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `085_editor_map_roundtrip.js` | ED1–ED3/ED6: `game.init_editor` → write/load `Maps/_editor_rt.map` → `editor_is_active` |
 | `089_editor_request_slots.js` | ED4a: editor request slots (tag 8000+N) ↔ `EVENT_TYPE_REQUEST` save/get/delete + sparse |
 | `090_editor_map_meta_roundtrip.js` | ED4b/ED5: map write strips events; `*.meta.js` requests/invasions/price/demand round-trip |
-| `091_editor_invasion_meta_play.js` | ED5: custom-map play loads sidecar invasions before `g_invasions.init` |
+| `091_editor_invasion_meta_play.js` | ED5: custom-map play loads sidecar invasions before `invasions().init` |
 | `093_editor_price_demand_meta_play.js` | ED5: custom-map play loads sidecar price/demand before `scenario_*_change_init` |
 | `094_editor_win_criteria_meta.js` | ED5: win_criteria map round-trip + `*.meta.js` mirror/override on editor/play load |
 | `057_invasion_bribe.js` | Enhanced bribe (BO*): flag OFF refuse; ON pay+despawn+KR−2; no COMPLETED tag; kingdom army banned |

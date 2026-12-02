@@ -79,16 +79,16 @@ int __test_distant_battle_enemy_strength() {
 ANK_FUNCTION(__test_distant_battle_enemy_strength);
 
 void __test_process_invasion_binds() {
-    g_invasions.process_bind_resolutions();
+    invasions().process_bind_resolutions();
 }
 ANK_FUNCTION(__test_process_invasion_binds);
 
 // B3: seed / inspect a single invasion_warning slot for saveload.
 void __test_invasion_warning_force(int idx, int months_to_go, int warning_years, int handled) {
-    if (idx < 0 || idx >= (int)g_invasions.warnings.size()) {
+    if (idx < 0 || idx >= (int)invasions().warnings.size()) {
         return;
     }
-    auto& w = g_invasions.warnings[idx];
+    auto& w = invasions().warnings[idx];
     w = {};
     w.in_use = true;
     w.handled = handled != 0;
@@ -105,28 +105,28 @@ void __test_invasion_warning_force(int idx, int months_to_go, int warning_years,
 ANK_FUNCTION_4(__test_invasion_warning_force);
 
 int __test_invasion_warning_months_to_go(int idx) {
-    if (idx < 0 || idx >= (int)g_invasions.warnings.size()) {
+    if (idx < 0 || idx >= (int)invasions().warnings.size()) {
         return -1;
     }
-    const auto& w = g_invasions.warnings[idx];
+    const auto& w = invasions().warnings[idx];
     return w.in_use ? w.months_to_go : -1;
 }
 ANK_FUNCTION_1(__test_invasion_warning_months_to_go);
 
 int __test_invasion_warning_handled(int idx) {
-    if (idx < 0 || idx >= (int)g_invasions.warnings.size()) {
+    if (idx < 0 || idx >= (int)invasions().warnings.size()) {
         return -1;
     }
-    const auto& w = g_invasions.warnings[idx];
+    const auto& w = invasions().warnings[idx];
     return w.in_use ? (w.handled ? 1 : 0) : -1;
 }
 ANK_FUNCTION_1(__test_invasion_warning_handled);
 
 int __test_invasion_warning_pos_x(int idx) {
-    if (idx < 0 || idx >= (int)g_invasions.warnings.size()) {
+    if (idx < 0 || idx >= (int)invasions().warnings.size()) {
         return -999;
     }
-    return g_invasions.warnings[idx].pos.x;
+    return invasions().warnings[idx].pos.x;
 }
 ANK_FUNCTION_1(__test_invasion_warning_pos_x);
 
@@ -701,10 +701,10 @@ int __test_enemy_transport_spawn_loaded(int enemy_type, int soldier_count) {
     opts.enemy_type = enemy;
     opts.invasion_id = 23;
     opts.attack_type = FORMATION_ATTACK_RANDOM;
-    if (++g_invasions.last_internal_invasion_id > 32000) {
-        g_invasions.last_internal_invasion_id = 1;
+    if (++invasions().last_internal_invasion_id > 32000) {
+        invasions().last_internal_invasion_id = 1;
     }
-    transport->launch(opts, std::max(soldier_count, 1), tile2i(cx, cy - 1), 1, g_invasions.last_internal_invasion_id);
+    transport->launch(opts, std::max(soldier_count, 1), tile2i(cx, cy - 1), 1, invasions().last_internal_invasion_id);
     return ship->id;
 }
 ANK_FUNCTION_2(__test_enemy_transport_spawn_loaded);
@@ -1098,7 +1098,7 @@ int __test_start_sea_invasion(int enemy_type, int size, int warships) {
     opts.attack_type = FORMATION_ATTACK_RANDOM;
     opts.kind = INVASION_KIND_FOREIGN;
     opts.warships = warships;
-    tile2i tile = g_invasions.launch(opts);
+    tile2i tile = invasions().launch(opts);
     return tile.valid() ? 1 : 0;
 }
 ANK_FUNCTION_3(__test_start_sea_invasion);
@@ -1113,7 +1113,7 @@ int __test_sea_invasion_start(int enemy_type, int size) {
     opts.sea_point_index = 0;
     opts.invasion_id = 23;
     opts.attack_type = FORMATION_ATTACK_RANDOM;
-    return g_invasions.launch(opts).valid() ? 1 : 0;
+    return invasions().launch(opts).valid() ? 1 : 0;
 }
 ANK_FUNCTION_2(__test_sea_invasion_start);
 
@@ -1195,17 +1195,17 @@ void __test_disembark_point_add(int x, int y) {
 ANK_FUNCTION_2(__test_disembark_point_add);
 
 int __test_invasion_land_point_index() {
-    return g_invasions.land_point_index();
+    return invasions().land_point_index();
 }
 ANK_FUNCTION(__test_invasion_land_point_index);
 
 int __test_invasion_sea_point_index(int start) {
-    return g_invasions.sea_point_index(start);
+    return invasions().sea_point_index(start);
 }
 ANK_FUNCTION_1(__test_invasion_sea_point_index);
 
 int __test_invasion_landing_index() {
-    return g_invasions.landing_index();
+    return invasions().landing_index();
 }
 ANK_FUNCTION(__test_invasion_landing_index);
 
@@ -1229,7 +1229,7 @@ int __test_start_land_invasion(int enemy_type, int size) {
     opts.invasion_point = tile2i::invalid;
     opts.attack_type = FORMATION_ATTACK_RANDOM;
     opts.kind = INVASION_KIND_FOREIGN;
-    tile2i tile = g_invasions.launch(opts);
+    tile2i tile = invasions().launch(opts);
     return tile.valid() ? tile.grid_offset() : -1;
 }
 ANK_FUNCTION_2(__test_start_land_invasion);

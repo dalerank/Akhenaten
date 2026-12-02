@@ -122,7 +122,7 @@ namespace {
 } // namespace
 
 e_figure_type enemy_warship_type_for(e_enemy_type enemy) {
-    const e_figure_type type = (enemy >= 0 && enemy < ENEMY_COUNT) ? g_invasions.get_prop(enemy).warship : FIGURE_NONE;
+    const e_figure_type type = (enemy >= 0 && enemy < ENEMY_COUNT) ? invasions().get_prop(enemy).warship : FIGURE_NONE;
     return type != FIGURE_NONE ? type : FIGURE_ENEMY_WARSHIP;
 }
 

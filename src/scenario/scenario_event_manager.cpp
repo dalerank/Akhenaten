@@ -1732,7 +1732,7 @@ static void invasion_attack(event_ph_t &e) {
     invasion_set_entry(opts, e.location_fields[0], bedouin);
 
     e.is_active = true;
-    const int seq = g_invasions.start(opts);
+    const int seq = invasions().start(opts);
     e.event_state = e_event_state_already_fired;
     logs::info("[invasion-event] attack event=%d invader=%d size=%d route=%d seq=%d", e.event_id, e.item.value,
                e.amount.value, e.location_fields[0], seq);

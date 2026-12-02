@@ -4,7 +4,7 @@
 #include "io/io_buffer.h"
 
 void invasion_warnings_chunk::bind_data(io_buffer* iob) {
-    for (auto& w : g_invasions.warnings) {
+    for (auto& w : invasions().warnings) {
         iob->bind_bool(w.in_use);
         iob->bind_bool(w.handled);
         iob->bind(BIND_SIGNATURE_UINT8, &w.invasion_path_id);
@@ -30,7 +30,7 @@ void invasion_event_pending_chunk::load_defaults() {
 }
 
 void invasion_runtime_chunk::bind_data(io_buffer* iob) {
-    auto& data = g_invasions;
+    auto& data = invasions();
     iob->bind(BIND_SIGNATURE_INT32, &data.history_count);
     iob->bind(BIND_SIGNATURE_INT32, &data.history_next);
     for (auto& b : data.binds) {
@@ -64,9 +64,9 @@ void invasion_runtime_chunk::bind_data(io_buffer* iob) {
 void invasion_runtime_chunk::load_defaults() {
     // saves older than v173 have no resolve binds or history
     // ring
-    g_invasions.history_count = 0;
-    g_invasions.history_next = 0;
-    for (auto& b : g_invasions.binds) {
+    invasions().history_count = 0;
+    invasions().history_next = 0;
+    for (auto& b : invasions().binds) {
         b = {};
     }
 }

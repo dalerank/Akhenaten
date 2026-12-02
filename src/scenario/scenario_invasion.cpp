@@ -79,7 +79,7 @@ declare_console_command_p(start_invasion) {
     opts.warships = opts.size / 4;
     opts.kind = (opts.enemy_type == ENEMY_3_EGYPTIAN) ? INVASION_KIND_PHARAOH : INVASION_KIND_FOREIGN;
 
-    g_invasions.start(opts);
+    invasions().start(opts);
 
     events::emit(event_city_warning{ "Started invasion" });
 }
@@ -94,10 +94,10 @@ declare_console_command_p(start_invasion_fast) {
     opts.invasion_id = 23;
     opts.want_destroy = 5;
     opts.kind = INVASION_KIND_FOREIGN;
-    tile2i tile = g_invasions.launch(opts);
+    tile2i tile = invasions().launch(opts);
     if (tile.valid()) {
-        emit_local_invasion_attack_message("message_barbarians_attack",
-            g_invasions.last_internal_invasion_id, tile.grid_offset());
+        emit_local_invasion_attack_message("message_barbarians_attack", invasions().last_internal_invasion_id,
+          tile.grid_offset());
     }
 }
 
@@ -167,9 +167,20 @@ static void invasion_type_counts(const invasion_opts_t &opts, int size, int *n1,
 
 const int LOCAL_UPRISING_NUM_ENEMIES[20] = {0, 0, 0, 0, 0, 3, 3, 3, 0, 6, 6, 6, 6, 6, 9, 9, 9, 9, 9, 9};
 
-invasion_data_t ANK_VARIABLE_N(g_invasions, "invasions");
+invasions_t& invasions() {
+    static invasions_t instance;
+    return instance;
+}
 
-void invasion_data_t::clear(void) {
+ANK_DECLARE_CONFIG_ITERATOR(config_load_invasions);
+void config_load_invasions() {
+    call_unload_if_exists(invasions());
+    const bool ok = g_config_arch.r("invasions", invasions());
+    call_init_if_exists(invasions());
+    verify_no_crash_var(ok, "Variable not exist in config: %s", "invasions");
+}
+
+void invasions_t::clear(void) {
     memset(warnings.data(), 0, warnings.size() * sizeof(invasion_warning_t));
     for (auto &b : binds) {
         b = {};
@@ -224,7 +235,7 @@ static void fire_chain_by_tag(uint16_t tag) {
     drain_activated_events(before);
 }
 
-void invasion_data_t::record_spawn(const invasion_opts_t &opts, tile2i tile, int size_after_clamp) {
+void invasions_t::record_spawn(const invasion_opts_t& opts, tile2i tile, int size_after_clamp) {
     const uint16_t seq = (uint16_t)last_internal_invasion_id;
 
     invasion_history_entry_t &h = history[history_next];
@@ -272,7 +283,7 @@ void invasion_data_t::record_spawn(const invasion_opts_t &opts, tile2i tile, int
     logs::warn("invasion bind: active table full (max %d)", MAX_ACTIVE_BINDS);
 }
 
-int invasion_data_t::next_sequence() {
+int invasions_t::next_sequence() {
     last_internal_invasion_id++;
     if (last_internal_invasion_id > 32000) {
         last_internal_invasion_id = 1;
@@ -280,7 +291,7 @@ int invasion_data_t::next_sequence() {
     return last_internal_invasion_id;
 }
 
-void invasion_data_t::set_history_outcome(uint16_t seq, e_invasion_outcome outcome) {
+void invasions_t::set_history_outcome(uint16_t seq, e_invasion_outcome outcome) {
     for (auto& h : history) {
         if (h.seq == seq && h.seq != 0) {
             h.outcome = (uint8_t)outcome;
@@ -289,7 +300,7 @@ void invasion_data_t::set_history_outcome(uint16_t seq, e_invasion_outcome outco
     }
 }
 
-void invasion_data_t::force_outcome(uint16_t seq, e_invasion_outcome outcome) {
+void invasions_t::force_outcome(uint16_t seq, e_invasion_outcome outcome) {
     if (!seq) {
         return;
     }
@@ -310,7 +321,7 @@ void invasion_data_t::force_outcome(uint16_t seq, e_invasion_outcome outcome) {
     }
 }
 
-void invasion_data_t::process_bind_resolutions() {
+void invasions_t::process_bind_resolutions() {
     for (auto &b : binds) {
         if (!b.in_use) {
             continue;
@@ -363,11 +374,11 @@ void invasion_data_t::process_bind_resolutions() {
     }
 }
 
-int invasion_data_t::history_entry_count() const {
+int invasions_t::history_entry_count() const {
     return history_count;
 }
 
-const invasion_history_entry_t *invasion_data_t::history_at(int index) const {
+const invasion_history_entry_t* invasions_t::history_at(int index) const {
     if (index < 0 || index >= history_count) {
         return nullptr;
     }
@@ -377,7 +388,7 @@ const invasion_history_entry_t *invasion_data_t::history_at(int index) const {
     return &history[slot];
 }
 
-void invasion_data_t::init() {
+void invasions_t::init() {
     clear();
     int path_current = 1;
     int path_max = g_empire.get_max_invasion_path();
@@ -434,7 +445,7 @@ void invasion_data_t::init() {
     }
 }
 
-bool invasion_data_t::exists_upcoming() const {
+bool invasions_t::exists_upcoming() const {
     for (const auto& warning : warnings) {
         if (warning.in_use && warning.handled)
             return true;
@@ -452,7 +463,7 @@ int city_own_warships() {
     return warships;
 }
 
-bool invasion_data_t::city_undefended() const {
+bool invasions_t::city_undefended() const {
     bool running = false;
     for (const auto& b : binds) {
         if (b.in_use) {
@@ -469,7 +480,7 @@ bool invasion_data_t::city_undefended() const {
     return city_own_warships() == 0;
 }
 
-int invasion_data_t::count() const {
+int invasions_t::count() const {
     int num_invasions = 0;
     for (int i = 0; i < MAX_INVASIONS; i++) {
         if (scenario().invasions[i].type)
@@ -496,7 +507,7 @@ static void determine_formations(int num_soldiers, int* num_formations, int sold
     }
 }
 
-int invasion_data_t::land_point_index() const {
+int invasions_t::land_point_index() const {
     auto& lands = scenario().invasion_points_land;
     auto slot_valid = [&lands](int i) { return i < (int)lands.size() && lands[i].valid(); };
     const int points = (int)std::count_if(lands.begin(), lands.end(), [](const tile2i& p) { return p.valid(); });
@@ -514,7 +525,7 @@ int invasion_data_t::land_point_index() const {
     return index;
 }
 
-int invasion_data_t::sea_point_index(int start) const {
+int invasions_t::sea_point_index(int start) const {
     auto& seas = scenario().invasion_points_sea;
     int index = std::clamp(start, 0, MAX_INVASION_POINTS_SEA - 1);
     for (int tries = 0; tries < MAX_INVASION_POINTS_SEA; tries++) {
@@ -528,7 +539,7 @@ int invasion_data_t::sea_point_index(int start) const {
     return index;
 }
 
-int invasion_data_t::landing_index() const {
+int invasions_t::landing_index() const {
     auto& dis = scenario().disembark_points;
     const int landings = (int)std::count_if(dis.begin(), dis.end(), [](const tile2i& p) { return p.valid(); });
     if (landings <= 0) {
@@ -575,7 +586,7 @@ bool invasion_should_use_sea(const invasion_opts_t &opts) {
 } // namespace
 
 // OG invasion_start_sea: the sea invasion point, the map exit when that slot is empty.
-tile2i invasion_data_t::sea_spawn_tile(const invasion_opts_t& opts) const {
+tile2i invasions_t::sea_spawn_tile(const invasion_opts_t& opts) const {
     if (invasion_point_is_sea(opts.invasion_point)) {
         return opts.invasion_point;
     }
@@ -601,7 +612,7 @@ static int invasion_orientation(tile2i tile) {
     return (tile.x() < scenario().map.width - 1) ? DIR_4_BOTTOM_LEFT : DIR_6_TOP_LEFT;
 }
 
-invasion_army_spawn_t invasion_data_t::spawn_army(const invasion_opts_t& opts, int size, tile2i tile, int orientation,
+invasion_army_spawn_t invasions_t::spawn_army(const invasion_opts_t& opts, int size, tile2i tile, int orientation,
   int invasion_sequence) const {
     int formations_per_type[3] = {};
     int soldiers_per_formation[3][4] = {};
@@ -652,7 +663,7 @@ invasion_army_spawn_t invasion_data_t::spawn_army(const invasion_opts_t& opts, i
 
 // OG invasion.c invasion_start_sea: warships first, then one transport per 16 soldiers, all sailing to the one
 // landing rolled for the invasion; the soldiers are created when a transport lands (figure_enemy_transport::unload).
-tile2i invasion_data_t::launch_by_sea(invasion_opts_t& opts) {
+tile2i invasions_t::launch_by_sea(invasion_opts_t& opts) {
     opts.size = std::min<int>(opts.size, max_invasion_amount);
     next_sequence();
 
@@ -720,7 +731,7 @@ tile2i invasion_data_t::launch_by_sea(invasion_opts_t& opts) {
     return sea_spawn;
 }
 
-tile2i invasion_data_t::launch(invasion_opts_t& opts) {
+tile2i invasions_t::launch(invasion_opts_t& opts) {
     if (invasion_should_use_sea(opts)) {
         return launch_by_sea(opts);
     }
@@ -800,7 +811,7 @@ tile2i invasion_data_t::launch(invasion_opts_t& opts) {
     return invasion_tile;
 }
 
-void invasion_data_t::process() {
+void invasions_t::process() {
     e_enemy_type enemy_id = scenario().enemy_id;
     for (auto& warning : warnings) {
         if (!warning.in_use)
@@ -905,7 +916,7 @@ int map_invasion_point(tile2i point) {
     return 0;
 }
 
-bool invasion_data_t::start_from_kingdome(int& size) {
+bool invasions_t::start_from_kingdome(int& size) {
     invasion_opts_t opts;
     opts.enemy_type = ENEMY_3_EGYPTIAN;
     opts.size = size;
@@ -926,7 +937,7 @@ bool invasion_data_t::start_from_kingdome(int& size) {
     return false;
 }
 
-int invasion_data_t::start(invasion_opts_t opts) {
+int invasions_t::start(invasion_opts_t opts) {
     // Derive kind when caller left default FOREIGN but mode/enemy imply otherwise.
     if (opts.kind == INVASION_KIND_FOREIGN) {
         if (opts.mode == ATTACK_TYPE_NATIVES) {
@@ -990,18 +1001,18 @@ int invasion_data_t::start(invasion_opts_t opts) {
 // v172 stub: keep chunk in schema so old saves load; ignore contents.
 // v173: active binds + history ring (audit/debug; binds are gameplay mid-fight).
 // Layout 1480: header 8 + 16×12 binds + 64×20 history.
-const enemy_properties_t &invasion_data_t::get_prop(e_enemy_type type) {
+const enemy_properties_t& invasions_t::get_prop(e_enemy_type type) {
     return *g_enemy_properties[type];
 }
 
 class scenario_invasion_system : public sim_system {
 public:
     const char* name() const override { return "scenario_invasion"; }
-    void on_reset() override { g_invasions.clear(); }
+    void on_reset() override { invasions().clear(); }
     void register_steps(sim_schedule_t& schedule) override {
         schedule.add(
-          {sim_step_invasion_bind_resolutions, SIM_PHASE_MONTH, [](int) { g_invasions.process_bind_resolutions(); }});
-        schedule.add({sim_step_invasion_process, SIM_PHASE_MONTH, [](int) { g_invasions.process(); }});
+          {sim_step_invasion_bind_resolutions, SIM_PHASE_MONTH, [](int) { invasions().process_bind_resolutions(); }});
+        schedule.add({sim_step_invasion_process, SIM_PHASE_MONTH, [](int) { invasions().process(); }});
     }
 };
 

@@ -42,7 +42,7 @@ int __game_campaign_mission_step_scenario_id(int campaign_id, int step_index) {
 ANK_FUNCTION_2(__game_campaign_mission_step_scenario_id)
 
 int __game_scenario_invasion_count() {
-    return g_invasions.count();
+    return invasions().count();
 }
 ANK_FUNCTION(__game_scenario_invasion_count)
 

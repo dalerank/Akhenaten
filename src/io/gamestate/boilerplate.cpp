@@ -450,7 +450,7 @@ void GamestateIO::start_loaded_file() {
         // set up events
         scenario_revolt_init();
         scenario_criteria().init_max_year();
-        g_invasions.init();
+        invasions().init();
         g_distant_battle.determine_distant_battle_city();
         scenario_demand_change_init();
         scenario_price_change_init();

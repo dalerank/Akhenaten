@@ -106,7 +106,7 @@ namespace {
         if (city_figures().enemies != 0) {
             return MILITARY_TEXT_ENEMIES_IN_SIGHT;
         }
-        return g_invasions.exists_upcoming() ? MILITARY_TEXT_ENEMIES_APPROACHING : MILITARY_TEXT_NO_THREATS;
+        return invasions().exists_upcoming() ? MILITARY_TEXT_ENEMIES_APPROACHING : MILITARY_TEXT_NO_THREATS;
     }
 
     // OG reads abroad/returning from the troop request's state; here the dispatched

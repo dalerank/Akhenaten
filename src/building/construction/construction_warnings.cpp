@@ -180,7 +180,7 @@ void construction_warnings_t::check_requirements(e_building_type type) {
 
 void construction_warnings_t::check_military(e_building_type type) {
     const auto& rules = params();
-    if (listed(rules.defense, type) && g_invasions.city_undefended()) {
+    if (listed(rules.defense, type) && invasions().city_undefended()) {
         warn(rules.no_troops);
     }
 }

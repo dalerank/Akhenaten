@@ -333,7 +333,7 @@ void ui::message_dialog_base::eventmsg_template_combine(pcstr template_ptr, T& b
       {"[greeting]", (pcstr)localization().get_string(32, 11 + scenario().campaign_scenario_id)},
       {"[player_name]", city_player_name()}, {"[reason_phrase]", phrase_text.c_str()},
       {"[city_name]", (pcstr)localization().get_string(195, city_name_id)},
-      {"[a_foreign_army]", g_invasions.get_prop((e_enemy_type)msg.sender_faction).army_title},
+      {"[a_foreign_army]", invasions().get_prop((e_enemy_type)msg.sender_faction).army_title},
       {"[amount]", amount.c_str()}, {"[amount_granted]", ""}, // TODO
       {"[item]",
         (pcstr)localization().get_string(23, 54 + (phrase_modifier ? msg.req_resource_past : msg.req_resource))},
