@@ -135,7 +135,7 @@ static int troop_carry_soldier_count(const formation *m) {
 
 void campaign_carry_t::snapshot_from_formations() {
     campaign_troop_slot_t best[TROOP_CARRY_MAX]{};
-    g_formations.foreach ([&](formation* m) {
+    formations().foreach ([&](formation* m) {
         if (!m || !m->own_batalion) {
             return;
         }
@@ -261,7 +261,7 @@ bool campaign_carry_t::try_apply_to_fort(e_building_type fort_type, int formatio
         return false;
     }
 
-    formation *m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     if (!m || !m->in_use || !m->own_batalion) {
         return false;
     }
@@ -299,7 +299,7 @@ bool campaign_carry_t::try_apply_to_fort(e_building_type fort_type, int formatio
     }
 
     m->num_figures = (uint8_t)spawned;
-    g_formations.calculate_batalion_totals();
+    formations().calculate_batalion_totals();
 
     troop_refund[slot_i] = slot;
     slot.pending = 0;

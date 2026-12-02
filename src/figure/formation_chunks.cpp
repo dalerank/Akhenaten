@@ -5,7 +5,7 @@
 
 void formations_chunk::bind_data(io_buffer* iob) {
     for (int i = 0; i < MAX_FORMATIONS; i++) {
-        formation* f = &g_formations.formations[i];
+        formation* f = &formations().formations[i];
         f->id = i;                 // 10
         iob->bind_bool(f->in_use); // 1
         iob->bind_u8(f->faction_id);
@@ -92,7 +92,7 @@ void formations_chunk::bind_data(io_buffer* iob) {
 }
 
 void formations_info_chunk::bind_data(io_buffer* iob) {
-    auto& data = g_formations.formations;
+    auto& data = formations().formations;
     int tmp = 0;
     iob->bind(BIND_SIGNATURE_INT32, &tmp);
     iob->bind(BIND_SIGNATURE_INT32, &tmp);

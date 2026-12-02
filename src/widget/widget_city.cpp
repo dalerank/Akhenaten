@@ -484,24 +484,24 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
     if (g_window_manager.window_is("window_city_transport")
         && window_city_transport_pick_mode() == TRANSPORT_PICK_FORMATION
         && current_tile.valid()) {
-        int fid = g_formations.batalion_at(current_tile);
+        int fid = formations().batalion_at(current_tile);
         if (fid <= 0) {
-            fid = g_formations.batalion_at_building(current_tile.grid_offset());
+            fid = formations().batalion_at_building(current_tile.grid_offset());
         }
         if (fid > 0) {
-            formation *fm = formation_get(fid);
+            formation* fm = formations().get(fid);
             if (fm && fm->in_use && fm->own_batalion && !fm->in_distant_battle) {
                 highlighted_formation = fid;
             }
         }
     } else if (!!game_features::gameui_highlight_legions) {
         // Get the battalion ID at the current tile position (if any)
-        highlighted_formation = g_formations.batalion_at(current_tile);
+        highlighted_formation = formations().batalion_at(current_tile);
 
         // If a formation exists but it's currently in a distant battle, don't highlight it
         // (formations in distant battles should not be highlighted on the main city map)
         if (highlighted_formation > 0) {
-            formation *fm = formation_get(highlighted_formation);
+            formation* fm = formations().get(highlighted_formation);
             if (!fm || fm->in_distant_battle) {
                 highlighted_formation = 0;
             }
@@ -1262,12 +1262,12 @@ bool screen_city_t::handle_legion_click(tile2i tile) {
         return false;
     }
 
-    int formation_id = g_formations.batalion_at(tile);
+    int formation_id = formations().batalion_at(tile);
     if (formation_id <= 0) {
         // Search surrounding tiles (2-tile radius) where standard bearer / flag stands
         for (int dy = -2; dy <= 2; dy++) {
             for (int dx = -2; dx <= 2; dx++) {
-                int fid = g_formations.batalion_at(tile.shifted(dx, dy));
+                int fid = formations().batalion_at(tile.shifted(dx, dy));
                 if (fid > 0) {
                     formation_id = fid;
                     break;
@@ -1278,10 +1278,10 @@ bool screen_city_t::handle_legion_click(tile2i tile) {
     }
 
     if (formation_id <= 0) {
-        formation_id = g_formations.batalion_at_building(tile.grid_offset());
+        formation_id = formations().batalion_at_building(tile.grid_offset());
     }
 
-    if (formation_id > 0 && !formation_get(formation_id)->in_distant_battle) {
+    if (formation_id > 0 && !formations().get(formation_id)->in_distant_battle) {
         window_city_military_show(formation_id);
         return true;
     }
@@ -1517,12 +1517,12 @@ void screen_city_t::military_map_click(int legion_formation_id, tile2i tile) {
         return;
     }
 
-    formation *m = formation_get(legion_formation_id);
+    formation* m = formations().get(legion_formation_id);
     if (m->in_distant_battle || m->cursed_by_seth) {
         return;
     }
 
-    int other_formation_id = g_formations.batalion_at_building(tile.grid_offset());
+    int other_formation_id = formations().batalion_at_building(tile.grid_offset());
     if (other_formation_id && other_formation_id == legion_formation_id) {
         m->return_home();
     } else if (invasion_auto_resolve_target_blocked(tile)) {
@@ -1688,12 +1688,12 @@ void screen_city_t::transport_map_click(int transport_figure_id, int pick_mode, 
 
     switch (pick_mode) {
     case TRANSPORT_PICK_FORMATION: {
-        int formation_id = g_formations.batalion_at(tile);
+        int formation_id = formations().batalion_at(tile);
         if (formation_id <= 0) {
-            formation_id = g_formations.batalion_at_building(tile.grid_offset());
+            formation_id = formations().batalion_at_building(tile.grid_offset());
         }
         if (formation_id > 0) {
-            formation *fm = formation_get(formation_id);
+            formation* fm = formations().get(formation_id);
             if (fm && fm->in_use && fm->own_batalion && !fm->in_distant_battle) {
                 ship->embark_formation(formation_id);
             }
@@ -1831,12 +1831,12 @@ void screen_city_t::handle_input_transport(const mouse *m, const hotkeys *h, int
     if (pick_mode == TRANSPORT_PICK_FORMATION) {
         highlighted_formation = 0;
         if (current_tile.valid()) {
-            int fid = g_formations.batalion_at(current_tile);
+            int fid = formations().batalion_at(current_tile);
             if (fid <= 0) {
-                fid = g_formations.batalion_at_building(current_tile.grid_offset());
+                fid = formations().batalion_at_building(current_tile.grid_offset());
             }
             if (fid > 0) {
-                formation *fm = formation_get(fid);
+                formation* fm = formations().get(fid);
                 if (fm && fm->in_use && fm->own_batalion && !fm->in_distant_battle) {
                     highlighted_formation = fid;
                 }

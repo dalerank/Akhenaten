@@ -55,8 +55,8 @@ formation_id building_recruiter::get_closest_batalion_needing_soldiers() {
     const bool has_chariots = base.stored_amount(RESOURCE_CHARIOTS) > 0;
     const bool nearest_only = game_features::gameplay_change_recruit_nearest_fort.to_bool();
 
-    svector<formation*, 10> formations;
-    g_formations.get_if(formations, [has_weapons, has_chariots](auto* m) {
+    svector<formation*, 10> candidates;
+    formations().get_if(candidates, [has_weapons, has_chariots](auto* m) {
         const bool in_use = m->in_use && m->own_batalion;
         // OG: request_event_id >= 0  ->  in_distant_battle for Akhenaten's dispatch path
         if (!in_use || m->in_distant_battle || m->ship_figure_id != 0) {
@@ -82,7 +82,7 @@ formation_id building_recruiter::get_closest_batalion_needing_soldiers() {
     int best_formation_id = 0;
     int best_type = 0;
     int best_distance = INFINITE;
-    for (auto* m : formations) {
+    for (auto* m : candidates) {
         building* fort = building_get(m->building_id);
         const int dist = calc_maximum_distance(tile(), fort->tile);
         const int type = nearest_only ? 0 : m->batalion_recruit_type;
@@ -160,7 +160,7 @@ bool building_recruiter::create_soldier() {
         return false;
     }
 
-    formation* m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
 
     // OG takes 100 from a positive stock; the stock here cannot go below zero.
     const e_resource used = (m->batalion_recruit_type == BATALION_RECRUIT_CHARIOTEER) ? RESOURCE_CHARIOTS
@@ -189,7 +189,7 @@ bool building_recruiter::create_soldier() {
         f->advance_action(ACTION_1_SOLDIER_GOING_TO_FORT);
     }
 
-    g_formations.calculate_figures();
+    formations().calculate_figures();
     formation_apply_recruit_experience(m, academy_id);
     return true;
 }

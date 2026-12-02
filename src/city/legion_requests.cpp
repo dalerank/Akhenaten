@@ -44,7 +44,7 @@ bool troop_request_is_sea(int event_id) {
     }
     // No city/route: sea if any empire-service legion is already aboard a transport.
     for (int id = 1; id < MAX_FORMATIONS; id++) {
-        formation *m = formation_get(id);
+        formation* m = formations().get(id);
         if (m && m->in_use && m->own_batalion && m->empire_service && m->num_figures > 0
             && formation_legion_is_on_ship(id)) {
             return true;
@@ -74,7 +74,7 @@ int formation_request_strength(int request_id, int *warships_out, int *legions_o
 
     int legion_strength = 0;
     for (int id = 1; id < MAX_FORMATIONS; id++) {
-        formation *m = formation_get(id);
+        formation* m = formations().get(id);
         if (!m || !m->in_use || !m->own_batalion || !m->empire_service || m->num_figures == 0) {
             continue;
         }
@@ -111,7 +111,7 @@ int figure_find_legion_transport_ship(int formation_id) {
     if (formation_id <= 0) {
         return 0;
     }
-    formation *m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     if (m && m->ship_figure_id > 0) {
         figure *f = figure_get(m->ship_figure_id);
         auto *ship = f ? smart_cast<figure_transport_ship>(f) : nullptr;
@@ -140,7 +140,7 @@ void formation_legions_dispatch_to_request(int event_id) {
     const bool by_sea = troop_request_is_sea(event_id);
 
     for (int id = 1; id < MAX_FORMATIONS; id++) {
-        formation *m = formation_get(id);
+        formation* m = formations().get(id);
         if (!m || !m->in_use || !m->own_batalion || !m->empire_service || m->num_figures == 0) {
             continue;
         }
@@ -200,7 +200,7 @@ void formation_legions_dispatch_to_request(int event_id) {
 
 void formation_legions_return_from_request(int event_id) {
     for (int id = 1; id < MAX_FORMATIONS; id++) {
-        formation *m = formation_get(id);
+        formation* m = formations().get(id);
         if (!m || !m->in_use || !m->own_batalion || m->request_event_id != event_id) {
             continue;
         }
@@ -249,7 +249,7 @@ void formation_legions_return_from_request(int event_id) {
 
 void formation_legions_request_losses(int percentage, int event_id) {
     for (int id = 1; id < MAX_FORMATIONS; id++) {
-        formation *m = formation_get(id);
+        formation* m = formations().get(id);
         if (!m || !m->in_use || !m->own_batalion || m->request_event_id != event_id) {
             continue;
         }

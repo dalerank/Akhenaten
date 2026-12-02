@@ -9,7 +9,7 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_bedouin)
 void figure_bedouin::figure_action() {
     OZZY_PROFILER_FUNCTION();
 
-    const formation* m = formation_get(base.formation_id);
+    const formation* m = formations().get(base.formation_id);
     if (m && m->is_herd) {
         poof();
         return;

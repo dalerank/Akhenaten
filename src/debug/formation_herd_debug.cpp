@@ -21,7 +21,7 @@ static void draw_animal_spawn_tile(vec2i pixel, tile2i point, painter &ctx) {
     int formation_id = 0;
 
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation *m = formation_get(i);
+        formation* m = formations().get(i);
         if (!m->in_use || !m->is_herd) {
             continue;
         }
@@ -53,7 +53,7 @@ struct spawn_area_data_t {
 static void draw_animal_spawn_area(painter &ctx) {
     std::vector<spawn_area_data_t> areas;
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation *m = formation_get(i);
+        formation* m = formations().get(i);
         if (!m->in_use || !m->is_herd) {
             continue;
         }

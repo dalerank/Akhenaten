@@ -74,7 +74,7 @@ namespace {
         case FIGURE_ARCHER:
         case FIGURE_INFANTRY:
         case FIGURE_FCHARIOTEER: {
-            const formation* m = formation_get(f->formation_id);
+            const formation* m = formations().get(f->formation_id);
             return m && m->request_event_id >= 0;
         }
         case FIGURE_TRANSPORT_SHIP: {

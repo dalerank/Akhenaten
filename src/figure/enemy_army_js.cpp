@@ -20,7 +20,7 @@ ANK_FUNCTION(__enemy_armies_max)
 hvector<int, 32> __enemy_army_battalion_ids(int army_id) {
     hvector<int, 32> ids;
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation *m = formation_get(i);
+        formation* m = formations().get(i);
         if (m->in_use && !m->is_herd && !m->own_batalion && m->invasion_id == army_id) {
             ids.push_back(m->id);
         }

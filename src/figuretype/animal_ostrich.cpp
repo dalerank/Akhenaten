@@ -48,7 +48,7 @@ void figure_ostrich::begin_rest_or_graze() {
 }
 
 void figure_ostrich::walk_near_destination() {
-    const formation *m = formation_get(base.formation_id);
+    const formation* m = formations().get(base.formation_id);
     tile2i center = base.tile;
     if (m) {
         if (m->destination.valid()) {

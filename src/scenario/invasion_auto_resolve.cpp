@@ -38,7 +38,7 @@ static bool invasion_seq_is_kingdome_army(uint16_t seq) {
         return false;
     }
     for (int fi = 1; fi < MAX_FORMATIONS; ++fi) {
-        formation *m = formation_get(fi);
+        formation* m = formations().get(fi);
         if (!m || !m->in_use || m->own_batalion || m->is_herd) {
             continue;
         }
@@ -90,7 +90,7 @@ void invasion_despawn_by_seq(uint16_t seq) {
         return;
     }
     for (int fi = 1; fi < MAX_FORMATIONS; ++fi) {
-        formation *m = formation_get(fi);
+        formation* m = formations().get(fi);
         if (!m || !m->in_use || m->own_batalion || m->is_herd) {
             continue;
         }
@@ -106,24 +106,24 @@ void invasion_despawn_by_seq(uint16_t seq) {
                 }
             }
         }
-        g_formations.clear(fi);
+        formations().clear(fi);
     }
     for (figure *f : map_figures()) {
         if (!f || !f->is_alive() || !f->is_enemy() || f->formation_id <= 0) {
             continue;
         }
-        formation *m = formation_get(f->formation_id);
+        formation* m = formations().get(f->formation_id);
         if (m && (uint16_t)m->invasion_sequence == seq) {
             f->poof();
         }
     }
     despawn_sea_fleet_by_seq(seq);
-    g_formations.calculate_figures();
+    formations().calculate_figures();
 }
 
 static void kill_own_batalions_pct(int kill_percentage) {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation *m = formation_get(i);
+        formation* m = formations().get(i);
         if (!m || !m->in_use || !m->own_batalion || m->in_distant_battle) {
             continue;
         }
@@ -152,7 +152,7 @@ static void kill_own_batalions_pct(int kill_percentage) {
             }
         }
     }
-    g_formations.calculate_figures();
+    formations().calculate_figures();
 }
 
 static int distant_pct_loss(int player_str, int enemy_str) {
@@ -225,7 +225,7 @@ int invasion_auto_resolve_t::player_strength() const {
     }
     int total = 0;
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation *m = formation_get(i);
+        formation* m = formations().get(i);
         if (!m || !m->in_use || !m->own_batalion || m->in_distant_battle) {
             continue;
         }
@@ -247,7 +247,7 @@ int invasion_auto_resolve_t::enemy_strength_for_seq(uint16_t seq) const {
         if (!f || !f->is_alive() || !f->is_enemy() || f->formation_id <= 0) {
             continue;
         }
-        formation *m = formation_get(f->formation_id);
+        formation* m = formations().get(f->formation_id);
         if (m && m->in_use && !m->own_batalion && (uint16_t)m->invasion_sequence == seq) {
             total++;
         }
@@ -256,7 +256,7 @@ int invasion_auto_resolve_t::enemy_strength_for_seq(uint16_t seq) const {
         return total;
     }
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation *m = formation_get(i);
+        formation* m = formations().get(i);
         if (!m || !m->in_use || m->own_batalion || m->is_herd) {
             continue;
         }
@@ -405,7 +405,7 @@ bool invasion_auto_resolve_t::try_resolve_now(uint16_t seq) {
 
     resolving = true;
 
-    g_formations.calculate_figures();
+    formations().calculate_figures();
     const int enemy_str = enemy_strength_for_seq(seq);
     // Army already gone (bribe / script) — abort without fake win/KR.
     if (enemy_str <= 0) {
@@ -570,7 +570,7 @@ bool invasion_auto_resolve_figure_immune(const figure *f) {
         return false;
     }
     if (f->formation_id > 0) {
-        return g_invasion_auto_resolve.is_formation_frozen(formation_get(f->formation_id));
+        return g_invasion_auto_resolve.is_formation_frozen(formations().get(f->formation_id));
     }
     // Sea hulls store seq in runtime_data (no formation_id on the ship).
     figure *mut = const_cast<figure *>(f);

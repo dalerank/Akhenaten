@@ -160,7 +160,7 @@ vec2i __empire_trade_route_point(int route_id, int index) {
 ANK_FUNCTION_2(__empire_trade_route_point)
 
 void __imperial_dispatch_distant_battle() {
-    g_formations.dispatch_batalions_to_distant_battle();
+    formations().dispatch_batalions_to_distant_battle();
 }
 ANK_FUNCTION(__imperial_dispatch_distant_battle)
 

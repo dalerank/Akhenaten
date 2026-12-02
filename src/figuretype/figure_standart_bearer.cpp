@@ -11,7 +11,7 @@ void figure_standard_bearer::on_create() {
 }
 
 void figure_standard_bearer::figure_action() {
-    const formation *m = formation_get(base.formation_id);
+    const formation* m = formations().get(base.formation_id);
 
     // The standard is the legion's anchor, not a deployable soldier. Keep it marked
     // at-rest so calculate_figures() doesn't treat a flag-only legion as "deployed"
@@ -51,7 +51,7 @@ void figure_standard_bearer::on_update_home() {
 }
 
 void figure_standard_bearer::setup_flag_animation() {
-    const formation *m = formation_get(base.formation_id);
+    const formation* m = formations().get(base.formation_id);
     if (m->figure_type == FIGURE_INFANTRY) {
         image_set_animation("flag_infantry");
     } else if (m->figure_type == FIGURE_FCHARIOTEER) {
@@ -62,11 +62,11 @@ void figure_standard_bearer::setup_flag_animation() {
 }
 
 void figure_standard_bearer::draw_main_sprite(painter &ctx, vec2i pixel, int hightlight) {
-    if (formation_get(base.formation_id)->in_distant_battle) {
+    if (formations().get(base.formation_id)->in_distant_battle) {
         return;
     }
 
-    const formation *m = formation_get(base.formation_id);
+    const formation* m = formations().get(base.formation_id);
     // base
     const animation_t &pole = anim("pole");
     const int morale = (pole.max_frames * (21.f - m->morale / 5) / 21.f);
@@ -83,7 +83,7 @@ void figure_standard_bearer::draw_main_sprite(painter &ctx, vec2i pixel, int hig
     }
 
     // top icon
-    int icon_image_id = anim("sign").first_img() + formation_get(base.formation_id)->batalion_id - 1;
+    int icon_image_id = anim("sign").first_img() + formations().get(base.formation_id)->batalion_id - 1;
     const vec2i icon_offset = vec2i(0, -image_get(icon_image_id)->height);
     ctx.img_generic(icon_image_id, pixel + flag_offset + pole_offset + icon_offset);
 }

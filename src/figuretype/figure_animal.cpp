@@ -52,7 +52,7 @@ bool figure_herd_roost(figure* f, int step, int bias, int max_dist, int terrain_
         return false;
     }
 
-    formation* m = formation_get(f->formation_id);
+    formation* m = formations().get(f->formation_id);
     if (m->home.x() <= 0 || m->home.y() <= 0) {
         m->home = f->tile;
     }

@@ -61,7 +61,7 @@ static void soldier_throw_missile(figure *f) {
         return;
     }
     figure_missile::create(f->id, f->tile, target->tile, FIGURE_JAVELIN);
-    formation_get(f->formation_id)->record_missile_fired();
+    formations().get(f->formation_id)->record_missile_fired();
 }
 
 static void soldier_advance_missile_frame(figure *f) {
@@ -226,7 +226,7 @@ void figure_soldier::formation_reset_to_initial(const formation *m) {
 }
 
 void figure_soldier::going_to_standard() {
-    formation *m = formation_get(base.formation_id);
+    formation* m = formations().get(base.formation_id);
     // OG: charioteer "charge" order is COLUMN — rushes with action 0x13.
     if (type() == FIGURE_FCHARIOTEER && m && m->layout == FORMATION_COLUMN) {
         start_charging();
@@ -294,7 +294,7 @@ void figure_soldier::figure_action() {
     // OG FIGURE_ACTION_SOLDIER_ON_SHIP: idle off-map while the transport sails.
     if (action_state() == ACTION_18_SOLDIER_ON_SHIP) {
         city_figures().add_soldier();
-        formation *m = formation_get(base.formation_id);
+        formation* m = formations().get(base.formation_id);
         if (!m || m->in_use != 1) {
             base.allow_move_type = EMOVE_TERRAIN;
             base.kill();
@@ -307,7 +307,7 @@ void figure_soldier::figure_action() {
 
     base.set_flag(e_figure_flag_invisible, false);
 
-    formation* m = formation_get(base.formation_id);
+    formation* m = formations().get(base.formation_id);
     city_figures().add_soldier();
 
     if (m->in_use != 1) {

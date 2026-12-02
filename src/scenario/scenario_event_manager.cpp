@@ -1644,7 +1644,7 @@ void post_invasion_warning(const event_ph_t &e, int w, bool popup) {
 
 bool invasion_has_formation(int event_id) {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        const formation *m = formation_get(i);
+        const formation* m = formations().get(i);
         if (m->in_use && !m->own_batalion && !m->is_herd && m->invasion_id == event_id) {
             return true;
         }

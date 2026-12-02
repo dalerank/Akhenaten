@@ -134,7 +134,7 @@ namespace {
         on_land = 0;
         on_ship = 0;
         for (int id = 1; id < MAX_FORMATIONS; id++) {
-            const formation* m = formation_get(id);
+            const formation* m = formations().get(id);
             if (!m || !m->in_use || !m->own_batalion || !m->empire_service || m->num_figures == 0
                 || m->request_event_id >= 0) {
                 continue;

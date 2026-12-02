@@ -81,7 +81,7 @@ void enemy_army_in_city_t::calculate_kingdome_influence() {
     map_enemy_strength_clear();
 
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        const formation* m = formation_get(i);
+        const formation* m = formations().get(i);
         if (m->in_use != 1)
             continue;
 

@@ -176,7 +176,7 @@ void figure_hyena::choose_next_action() {
 }
 
 bool figure_hyena::walk_near_herd(int random_dir) {
-    const formation *herd = formation_get(base.formation_id);
+    const formation* herd = formations().get(base.formation_id);
     tile2i center = tile();
     if (herd && herd->destination.valid()) {
         center = herd->destination;

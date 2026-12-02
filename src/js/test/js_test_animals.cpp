@@ -459,18 +459,18 @@ ANK_FUNCTION_4(__test_create_herd);
 
 // One herd step of formation_update_all: figure counts first, then the herd.
 static void __test_herd_update(int formation_id) {
-    formation* m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     if (!m || !m->in_use || !m->is_herd) {
         return;
     }
-    g_formations.calculate_figures();
+    formations().calculate_figures();
     city_animals().update_herd_formation(m);
 }
 ANK_FUNCTION_1(__test_herd_update);
 
 // Pack (x << 16) | y; -1 when the formation is not in use.
 static int __test_formation_destination(int formation_id) {
-    formation* m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     if (!m || !m->in_use) {
         return -1;
     }
@@ -479,11 +479,11 @@ static int __test_formation_destination(int formation_id) {
 ANK_FUNCTION_1(__test_formation_destination);
 
 static int __test_formation_figure(int formation_id, int index) {
-    formation* m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     if (!m || !m->in_use || index < 0 || index >= formation::max_figures_count) {
         return 0;
     }
-    g_formations.calculate_figures();
+    formations().calculate_figures();
     return m->figures[index];
 }
 ANK_FUNCTION_2(__test_formation_figure);

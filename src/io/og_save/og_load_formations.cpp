@@ -33,7 +33,7 @@ namespace og {
                 continue;
             }
 
-            ::formation* f = formation_get((int)i);
+            ::formation* f = formations().get((int)i);
             f->id = (int)i;
             f->in_use = true;
             f->faction_id = og.faction;

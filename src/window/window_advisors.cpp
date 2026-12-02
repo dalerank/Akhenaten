@@ -28,7 +28,7 @@ void window_advisors_prepare_opening() {
     city_health().update_month();
 
     city_resource().calculate_food_stocks_and_supply_wheat();
-    g_formations.calculate_figures();
+    formations().calculate_figures();
 }
 
 ANK_FUNCTION(window_advisors_prepare_opening)

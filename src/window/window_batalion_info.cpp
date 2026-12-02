@@ -40,20 +40,21 @@ military_data_t g_military_data;
 //    //    barracks->barracks_toggle_priority();
 //}
 
-//int window_building_handle_mouse_legion_info(const mouse* m, object_info &c) {
-//    auto& data = g_military_data;
-//    data.context_for_callback = &c;
-//    int button_id = generic_buttons_handle_mouse(m, c.offset, layout_buttons, 5, &data.focus_button_id);
-//    if (formation_get(c.formation_id)->figure_type == FIGURE_INFANTRY) {
-//        if (data.focus_button_id == 1 || (data.focus_button_id == 2 && c.formation_types == 3))
-//            data.focus_button_id = 0;
-//    }
-//    if (!button_id) {
-//        button_id = generic_buttons_handle_mouse(m, {c.offset.x + 16 * (c.bgsize.x - 18) / 2, c.offset.y + 16 * c.bgsize.y - 48}, return_button, 1, &data.return_button_id);
-//    }
-//    data.context_for_callback = 0;
-//    return button_id;
-//}
+// int window_building_handle_mouse_legion_info(const mouse* m, object_info &c) {
+//     auto& data = g_military_data;
+//     data.context_for_callback = &c;
+//     int button_id = generic_buttons_handle_mouse(m, c.offset, layout_buttons, 5, &data.focus_button_id);
+//     if (formations().get(c.formation_id)->figure_type == FIGURE_INFANTRY) {
+//         if (data.focus_button_id == 1 || (data.focus_button_id == 2 && c.formation_types == 3))
+//             data.focus_button_id = 0;
+//     }
+//     if (!button_id) {
+//         button_id = generic_buttons_handle_mouse(m, {c.offset.x + 16 * (c.bgsize.x - 18) / 2, c.offset.y + 16 *
+//         c.bgsize.y - 48}, return_button, 1, &data.return_button_id);
+//     }
+//     data.context_for_callback = 0;
+//     return button_id;
+// }
 
 //int legion_info_window::window_info_handle_mouse(const mouse *m, object_info &c) {
 //    return window_building_handle_mouse_legion_info(m, &c);
@@ -78,7 +79,7 @@ void batalion_info_window::change_layout(e_formation_layout new_layout) {
     auto& data = g_military_data;
     building* b = data.context_for_callback->building_get();
 
-    formation* m = formation_get(b->formation_id);
+    formation* m = formations().get(b->formation_id);
     if (m->in_distant_battle)
         return;
 
@@ -118,7 +119,7 @@ void batalion_info_window::window_info_foreground(object_info &c) {
 void batalion_info_window::update_layout() {
     auto &data = g_military_data;
     building *fort = data.context_for_callback->building_get();
-    const formation *m = formation_get(fort->formation_id);
+    const formation* m = formations().get(fort->formation_id);
 
     struct mode_t { int img, mode; };
     static const mode_t OFFSETS_LEGIONARY[2][5] = {
@@ -168,7 +169,7 @@ void batalion_info_window::init(object_info &c) {
     building_info_window::init(c);
 
     building *fort = c.building_get();
-    const formation *m = formation_get(fort->formation_id);
+    const formation* m = formations().get(fort->formation_id);
 
     g_military_data.context_for_callback = &c;
 
@@ -230,7 +231,7 @@ void batalion_info_window::init(object_info &c) {
     ui["return_to_fort"].onclick([] {
         auto &data = g_military_data;
         building* b = data.context_for_callback->building_get();
-        formation *m = formation_get(b->formation_id);
+        formation* m = formations().get(b->formation_id);
         if (!m->in_distant_battle && m->is_at_fort != 1) {
             m->return_home();
             window_city_show();
@@ -266,7 +267,7 @@ bool batalion_info_window::check(object_info &c) {
         return false;
     }
 
-    const formation *m = formation_get(f->formation_id);
+    const formation* m = formations().get(f->formation_id);
     if (!m || !m->in_use || !m->own_batalion) {
         return false;
     }
@@ -281,7 +282,7 @@ void batalion_info_window::update_describe_layout(object_info &c) {
     int title_id, text_id;
     building* b = c.building_get();
 
-    const formation *m = formation_get(b->formation_id);
+    const formation* m = formations().get(b->formation_id);
     switch (m->layout) {
     case FORMATION_SINGLE_LINE_1:
     case FORMATION_SINGLE_LINE_2:

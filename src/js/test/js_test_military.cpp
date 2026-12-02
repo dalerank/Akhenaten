@@ -132,7 +132,7 @@ ANK_FUNCTION_1(__test_invasion_warning_pos_x);
 
 void __test_clear_enemy_formations() {
     for (int fi = 1; fi < MAX_FORMATIONS; ++fi) {
-        formation* m = formation_get(fi);
+        formation* m = formations().get(fi);
         if (!m || !m->in_use || m->is_herd || m->own_batalion) {
             continue;
         }
@@ -144,7 +144,7 @@ void __test_clear_enemy_formations() {
                 }
             }
         }
-        g_formations.clear(fi);
+        formations().clear(fi);
     }
     // Also poof enemy figures that still reference a formation (pre-calculate state).
     for (int i = 1; i < MAX_FIGURES; ++i) {
@@ -152,12 +152,12 @@ void __test_clear_enemy_formations() {
         if (!f || !f->is_alive() || f->formation_id <= 0) {
             continue;
         }
-        formation* m = formation_get(f->formation_id);
+        formation* m = formations().get(f->formation_id);
         if (m && !m->own_batalion && !m->is_herd) {
             f->poof();
         }
     }
-    g_formations.calculate_figures();
+    formations().calculate_figures();
 }
 ANK_FUNCTION(__test_clear_enemy_formations);
 
@@ -175,14 +175,14 @@ static void __test_poof_kingdome_figures() {
 ANK_FUNCTION(__test_poof_kingdome_figures);
 
 int __test_count_enemy_figures() {
-    g_formations.calculate_figures();
+    formations().calculate_figures();
     int n = 0;
     for (int i = 1; i < MAX_FIGURES; ++i) {
         figure* f = figure_get(i);
         if (!f || !f->is_alive() || f->formation_id <= 0) {
             continue;
         }
-        formation* m = formation_get(f->formation_id);
+        formation* m = formations().get(f->formation_id);
         if (m && m->in_use && !m->own_batalion && !m->is_herd) {
             ++n;
         }
@@ -389,7 +389,7 @@ static int __test_enemy_archer_fire_initial_missile(int fid) {
         return 0;
     }
 
-    formation* m = formation_get(f->formation_id > 0 ? f->formation_id : 1);
+    formation* m = formations().get(f->formation_id > 0 ? f->formation_id : 1);
     f->action_state = ACTION_0_ENEMY_ARCHER_INITIAL;
     f->wait_ticks = 50;
     f->wait_ticks_missile = (uint8_t)ar->missile_delay();
@@ -438,7 +438,7 @@ static int __test_javelin_target_type_at(int x, int y) {
 ANK_FUNCTION_2(__test_javelin_target_type_at);
 
 static int __test_formation_get_experience(int formation_id) {
-    formation* m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     return m ? m->experience : -1;
 }
 ANK_FUNCTION_1(__test_formation_get_experience);
@@ -603,13 +603,13 @@ ANK_FUNCTION_1(__test_recruiter_create_tower_sentry);
 static void __test_fort_update_recruit_status(int bid) {
     building* b = building_get(bid);
     if (b && b->is_valid() && b->dcast_fort()) {
-        g_formations.update_batalion_recruit_status(b);
+        formations().update_batalion_recruit_status(b);
     }
 }
 ANK_FUNCTION_1(__test_fort_update_recruit_status);
 
 static void __test_formation_set_experience(int formation_id, int experience) {
-    formation* m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     if (!m || !m->in_use) {
         return;
     }
@@ -618,7 +618,7 @@ static void __test_formation_set_experience(int formation_id, int experience) {
 ANK_FUNCTION_2(__test_formation_set_experience);
 
 static void __test_formation_set_ship_figure(int formation_id, int ship_figure_id) {
-    formation* m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     if (!m || !m->in_use) {
         return;
     }
@@ -627,7 +627,7 @@ static void __test_formation_set_ship_figure(int formation_id, int ship_figure_i
 ANK_FUNCTION_2(__test_formation_set_ship_figure);
 
 static void __test_formation_set_in_distant_battle(int formation_id, int value) {
-    formation* m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     if (!m || !m->in_use) {
         return;
     }
@@ -860,12 +860,12 @@ int __test_player_transport_spawn_for_embark(int soldier_count) {
         wharf->set_water_access_tiles({water, water});
     }
 
-    formation* m = g_formations.get_free(1);
+    formation* m = formations().get_free(1);
     if (!m || !m->id) {
         logs::info("[test:103] spawn fail: formation");
         return 0;
     }
-    g_formations.clear(m->id);
+    formations().clear(m->id);
     m->faction_id = 1;
     m->in_use = 1;
     m->own_batalion = true;
@@ -888,7 +888,7 @@ int __test_player_transport_spawn_for_embark(int soldier_count) {
         }
         s->faction_id = 1;
         s->formation_id = m->id;
-        s->index_in_formation = (uint8_t)g_formations.add_figure(m->id, s->id, 1, 0, s->max_damage());
+        s->index_in_formation = (uint8_t)formations().add_figure(m->id, s->id, 1, 0, s->max_damage());
         s->action_state = ACTION_4_SOLDIER_AT_STANDARD;
         s->formation_at_rest = 1;
         spawned_soldiers++;
@@ -963,7 +963,7 @@ void __test_transport_ship_snap_to_destination(int fid) {
 ANK_FUNCTION_1(__test_transport_ship_snap_to_destination);
 
 void __test_formation_set_empire_service(int formation_id, int value) {
-    formation* m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     if (!m || !m->in_use) {
         return;
     }
@@ -972,7 +972,7 @@ void __test_formation_set_empire_service(int formation_id, int value) {
 ANK_FUNCTION_2(__test_formation_set_empire_service);
 
 int __test_formation_request_event_id(int formation_id) {
-    formation* m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     if (!m || !m->in_use) {
         return -1;
     }
@@ -1039,7 +1039,7 @@ void __transport_ship_set_repair(int ship_id) {
 ANK_FUNCTION_1(__transport_ship_set_repair)
 
 int __test_formation_alive_count(int formation_id) {
-    formation* m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     if (!m || !m->in_use) {
         return 0;
     }
@@ -1237,7 +1237,7 @@ ANK_FUNCTION_2(__test_start_land_invasion);
 // First enemy (non-herd, non-player) formation in use, or 0.
 static int __test_first_enemy_formation() {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation* m = formation_get(i);
+        formation* m = formations().get(i);
         if (m && m->in_use && !m->is_herd && !m->own_batalion) {
             return i;
         }
@@ -1247,7 +1247,7 @@ static int __test_first_enemy_formation() {
 ANK_FUNCTION(__test_first_enemy_formation);
 
 static int __test_formation_wait_ticks(int formation_id) {
-    formation* m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     return m ? m->wait_ticks : -1;
 }
 ANK_FUNCTION_1(__test_formation_wait_ticks);
@@ -1257,7 +1257,7 @@ ANK_FUNCTION_1(__test_formation_wait_ticks);
 static pcstr __test_enemy_formation_state(int formation_id) {
     static char out[128];
     out[0] = 0;
-    formation* m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     if (!m || !m->in_use || m->is_herd || m->own_batalion) {
         return out;
     }
@@ -1273,7 +1273,7 @@ static pcstr __test_enemy_formations() {
     static std::string out;
     out.clear();
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation* m = formation_get(i);
+        formation* m = formations().get(i);
         if (m && m->in_use && !m->is_herd && !m->own_batalion) {
             out += (out.empty() ? "" : ",") + std::to_string(i);
         }
@@ -1284,9 +1284,9 @@ ANK_FUNCTION(__test_enemy_formations);
 
 // Runs the enemy part of the formation update once (OG formation_enemy_update).
 static void __test_enemy_formations_update() {
-    g_formations.calculate_batalion_totals();
-    g_formations.calculate_figures();
-    g_formations.enemy_update();
+    formations().calculate_batalion_totals();
+    formations().calculate_figures();
+    formations().enemy_update();
 }
 ANK_FUNCTION(__test_enemy_formations_update);
 
@@ -1400,11 +1400,11 @@ ANK_FUNCTION_1(__test_invasion_landing_message);
 // A land company of `soldier_count` infantry at the map centre, in empire service; returns its formation id.
 static int __test_land_company_create(int soldier_count) {
     const tile2i tile(scenario().map.width / 2, scenario().map.height / 2);
-    formation* m = g_formations.get_free(1);
+    formation* m = formations().get_free(1);
     if (!m || !m->id) {
         return 0;
     }
-    g_formations.clear(m->id);
+    formations().clear(m->id);
     m->faction_id = 1;
     m->in_use = 1;
     m->own_batalion = true;
@@ -1426,7 +1426,7 @@ static int __test_land_company_create(int soldier_count) {
         }
         s->faction_id = 1;
         s->formation_id = m->id;
-        s->index_in_formation = (uint8_t)g_formations.add_figure(m->id, s->id, 1, 0, s->max_damage());
+        s->index_in_formation = (uint8_t)formations().add_figure(m->id, s->id, 1, 0, s->max_damage());
         s->action_state = ACTION_4_SOLDIER_AT_STANDARD;
         s->formation_at_rest = 1;
     }
@@ -1435,7 +1435,7 @@ static int __test_land_company_create(int soldier_count) {
 ANK_FUNCTION_1(__test_land_company_create);
 
 static int __test_formation_num_figures(int formation_id) {
-    formation* m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     return (m && m->in_use) ? m->num_figures : -1;
 }
 ANK_FUNCTION_1(__test_formation_num_figures);
@@ -1458,7 +1458,7 @@ ANK_FUNCTION_2(__test_enemy_missile_target);
 static pcstr __test_formation_kind(int formation_id) {
     static char out[64];
     out[0] = 0;
-    formation* m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     if (!m || !m->in_use) {
         return out;
     }
@@ -1468,7 +1468,7 @@ static pcstr __test_formation_kind(int formation_id) {
 ANK_FUNCTION_1(__test_formation_kind);
 
 static void __test_formation_set_herd(int formation_id, int herd) {
-    formation* m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     if (m && m->in_use) {
         m->is_herd = herd != 0;
     }

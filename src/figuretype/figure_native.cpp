@@ -76,7 +76,7 @@ void figure_native::figure_action() {
                     base.destination_tile.set(x_tile, y_tile);
                 }
             } else {
-                const formation *m = formation_get(0);
+                const formation* m = formations().get(0);
                 base.action_state = ACTION_11_NATIVE_ATTACKING;
                 base.destination_tile = m->destination;
                 set_destination(m->destination_building_id);

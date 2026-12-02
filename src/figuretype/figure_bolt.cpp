@@ -30,7 +30,7 @@ void figure_bolt::figure_action() {
     }
 
     figure *target = figure_get(target_id);
-    formation *m = formation_get(target->formation_id);
+    formation* m = formations().get(target->formation_id);
     int bonus = 0;
     if (target->faction_id == 1 && m) {
         bonus = (m->experience + 10) / 20;

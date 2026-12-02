@@ -25,7 +25,11 @@
 #include <string.h>
 
 const e_formation_layout_tokens_t ANK_CONFIG_ENUM(e_formation_layout_tokens);
-formations_t g_formations;
+
+formations_t& formations() {
+    static formations_t instance;
+    return instance;
+}
 
 void formations_t::clear_all() {
     for (int i = 0; i < MAX_FORMATIONS; i++) {
@@ -80,7 +84,7 @@ void formations_t::dispatch_batalions_to_distant_battle() {
     int our_strength = 0;
     int num_soldiers = 0;
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation *m = formation_get(i);
+        formation* m = get(i);
         if (m->in_use && m->own_batalion && m->empire_service && m->num_figures > 0) {
             our_strength += dispatch_batalion_to_distant_battle(m);
             num_legions++;
@@ -165,15 +169,15 @@ int formations_t::create_enemy(e_figure_type figure_type, tile2i tile, e_formati
 
 formation* formations_t::get_free(int start_index) {
     int formation_id = free_index(start_index);
-    return formation_get(formation_id);
+    return get(formation_id);
 }
 
-formation* formation_get(int formation_id) {
+formation* formations_t::get(int formation_id) {
     verify_no_crash(formation_id >= 0 && formation_id < MAX_FORMATIONS);
     if (formation_id < 0 || formation_id >= MAX_FORMATIONS) {
-        return &g_formations.formations[0];
+        return &formations[0];
     }
-    return &g_formations.formations[formation_id];
+    return &formations[formation_id];
 }
 
 void formation::record_missile_attack(int from_formation_id) {
@@ -218,7 +222,7 @@ void formations_t::calculate_batalion_totals() {
 
     city_military().clear_infantry_batalions();
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation* m = formation_get(i);
+        formation* m = get(i);
         if (!m->in_use) {
             continue;
         }
@@ -309,7 +313,7 @@ void formation::change_morale(int amount) {
 }
 
 void formation::update_morale_after_death() {
-    g_formations.calculate_figures();
+    formations().calculate_figures();
     int pct_dead = calc_percentage<int>(1, num_figures);
     int delta;
     if (pct_dead < 8)
@@ -511,7 +515,7 @@ void formations_t::calculate_figures() {
 
     enemy_army_totals_clear();
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation* m = formation_get(i);
+        formation* m = get(i);
         if (m->in_use && !m->is_herd) {
             if (m->batalion_id == 0) {
                 continue;
@@ -631,7 +635,7 @@ class formation_system : public sim_system {
 public:
     const char* name() const override { return "formation"; }
     void on_reset() override {
-        g_formations.clear_all();
+        formations().clear_all();
         g_enemy_armies.clear();
     }
     void register_steps(sim_schedule_t& schedule) override {
@@ -639,16 +643,16 @@ public:
                           if (tick != 5) {
                               return;
                           }
-                          g_formations.update_all(false);
+                          formations().update_all(false);
                       }});
         schedule.add({sim_step_formations_skip_morale, SIM_PHASE_TICK, [](int tick) {
                           if (tick != 29) {
                               return;
                           }
-                          g_formations.update_all(true);
+                          formations().update_all(true);
                       }});
         schedule.add(
-          {sim_step_morale_at_rest, SIM_PHASE_MONTH, [](int) { g_formations.update_monthly_morale_at_rest(); }});
+          {sim_step_morale_at_rest, SIM_PHASE_MONTH, [](int) { formations().update_monthly_morale_at_rest(); }});
     }
 };
 

@@ -211,7 +211,7 @@ formation* city_animals_t::create_herd(tile2i tile, e_figure_type herd_type, int
                    (int)herd_type, tile.x(), tile.y());
     }
 
-    formation* formation = g_formations.create_herd(herd_type, tile, num_animals);
+    formation* formation = formations().create_herd(herd_type, tile, num_animals);
     if (formation && formation->id > 0 && figure_static_params::get(herd_type).is_predator) {
         figure_predator::create_herd_animals(*formation, herd_type, num_animals);
     } else if (formation && formation->id > 0) {
@@ -390,7 +390,7 @@ void city_animals_t::add_animals_point(int index, int x, int y, e_figure_type ft
 }
 
 void city_animals_t::set_animals_area(int index, int reseach_radius) {
-    formation *m = g_formations.get_from_herd(index);
+    formation* m = formations().get_from_herd(index);
     if (m->id > 0) {
         m->reseach_radius = reseach_radius;
     }
@@ -577,7 +577,7 @@ void city_animals_t::update_herd_formation(formation* m) {
 
 void city_animals_t::remove_all() {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation *m = formation_get(i);
+        formation* m = formations().get(i);
         if (m->in_use && m->is_herd) {
             m->in_use = false;
 
@@ -603,7 +603,7 @@ void city_animals_t::update() {
     }
 
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation *m = formation_get(i);
+        formation* m = formations().get(i);
         if (m->in_use && m->is_herd && m->max_figures > 0) {
             update_herd_formation(m);
         }
@@ -615,7 +615,7 @@ void city_animals_t::update() {
 
 bool city_animals_t::breeding_ground_at(tile2i tile, int size) {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation *m = formation_get(i);
+        formation* m = formations().get(i);
         if (m->in_use && m->is_herd) {
             if (m->tile.x() >= tile.x() && m->tile.x() < tile.x() + size && m->tile.y() >= tile.y() && m->tile.y() < tile.y() + size)
                 return true;

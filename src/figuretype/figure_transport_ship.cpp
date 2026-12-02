@@ -187,7 +187,7 @@ tile2i figure_transport_ship::find_shore_tile(tile2i water_tile) const {
 }
 
 bool figure_transport_ship::legion_ready_to_board(int formation_id) const {
-    const formation *m = formation_get(formation_id);
+    const formation* m = formations().get(formation_id);
     if (!m || !m->in_use || m->num_figures <= 0) {
         return false;
     }
@@ -212,7 +212,7 @@ bool figure_transport_ship::legion_ready_to_board(int formation_id) const {
 
 void figure_transport_ship::board_legion(int formation_id) {
     // OG transport_legion_board: SOLDIER_ON_SHIP, drop from map, keep prior action.
-    formation *m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     if (!m || !m->in_use) {
         return;
     }
@@ -260,7 +260,7 @@ bool figure_transport_ship::embark_formation(int formation_id) {
         return false;
     }
 
-    formation *m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     if (!m || !m->in_use || !m->own_batalion || m->num_figures <= 0 || m->in_distant_battle) {
         return false;
     }
@@ -409,7 +409,7 @@ void figure_transport_ship::move_to_wharf(int wharf_building_id, tile2i dock_til
 
 void figure_transport_ship::disembark_troops() {
     auto &d = runtime_data();
-    formation *m = formation_get(d.formation_id);
+    formation* m = formations().get(d.formation_id);
     if (!m || !m->in_use) {
         d.formation_id = 0;
         d.has_troops = 0;
@@ -481,7 +481,7 @@ void figure_transport_ship::before_poof() {
         return;
     }
 
-    formation *m = formation_get(d.formation_id);
+    formation* m = formations().get(d.formation_id);
     if (m && m->in_use) {
         m->ship_figure_id = 0;
         for (int i = 0; i < formation::max_figures_count && m->figures[i]; i++) {
@@ -505,7 +505,7 @@ void figure_transport_ship::clear_stale_cargo() {
     }
 
     const int fid = d.formation_id;
-    formation *m = formation_get(fid);
+    formation* m = formations().get(fid);
     if (!m || !m->in_use) {
         d.formation_id = 0;
         d.has_troops = 0;
@@ -552,7 +552,7 @@ void figure_transport_ship::sync_embarked_troops() {
     }
 
     auto &d = runtime_data();
-    formation *m = formation_get(d.formation_id);
+    formation* m = formations().get(d.formation_id);
     if (!m || !m->in_use) {
         return;
     }
@@ -1011,7 +1011,7 @@ void figure_transport_ship::action_going_to_legion() {
             return;
         }
 
-        formation *m = formation_get(formation_id);
+        formation* m = formations().get(formation_id);
         if (!m || !m->in_use) {
             d.formation_id = 0;
             d.phase = 0;

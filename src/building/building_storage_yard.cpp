@@ -534,7 +534,7 @@ storage_worker_task building_storageyard_deliver_weapons(building *b) {
         return { STORAGEYARD_TASK_NONE };
     }
 
-    const bool has_legions = (g_formations.num_batalions > 0 || !!game_features::gameplay_recruiter_not_need_forts);
+    const bool has_legions = (formations().num_batalions > 0 || !!game_features::gameplay_recruiter_not_need_forts);
     if (!has_legions) {
         return { STORAGEYARD_TASK_NONE };
     }

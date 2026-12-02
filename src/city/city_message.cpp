@@ -562,7 +562,7 @@ static int has_problem_area(const city_message* msg, int lang_msg_type) {
         return 1;
 
     if (lang_msg_type == MESSAGE_TYPE_INVASION) {
-        if (g_formations.grid_offset_for_invasion(msg->param1))
+        if (formations().grid_offset_for_invasion(msg->param1))
             return 1;
 
         // Formations have not been updated yet because the invasion just started.
@@ -612,7 +612,7 @@ int message_manager_t::next_problem_area_grid_offset() {
                     problem_index++;
                     int grid_offset = msg->param2;
                     if (lang_msg_type == MESSAGE_TYPE_INVASION) {
-                        int formation_grid_offset = g_formations.grid_offset_for_invasion(msg->param1);
+                        int formation_grid_offset = formations().grid_offset_for_invasion(msg->param1);
                         if (formation_grid_offset)
                             grid_offset = formation_grid_offset;
                     }

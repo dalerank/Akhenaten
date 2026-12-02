@@ -197,7 +197,7 @@ void figure_enemy_spearman::figure_action() {
     }
 
     base.speed_multiplier = enemy_speed_multiplier();
-    formation *m = formation_get(base.formation_id);
+    formation* m = formations().get(base.formation_id);
     // int dir = get_missile_direction(m);
     base.set_flag(e_figure_flag_inattack, false);
     base.terrain_usage = TERRAIN_USAGE_ENEMY;

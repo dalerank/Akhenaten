@@ -502,7 +502,7 @@ static void update_enemy_movement(formation* m, int target_found) {
         if (target_formation_id <= 0) {
             m->set_destination(army.destination);
         } else {
-            const formation* target = formation_get(target_formation_id);
+            const formation* target = formations().get(target_formation_id);
             if (target->num_figures > 0) {
                 m->set_destination(target->home);
             }
@@ -617,7 +617,7 @@ void formations_t::enemy_update() {
 
         int target_found = ENEMY_TARGET_NONE;
         for (int i = 1; i < MAX_FORMATIONS; i++) {
-            formation *m = formation_get(i);
+            formation* m = get(i);
             if (m->in_use && !m->is_herd && !m->own_batalion) {
                 if (g_invasion_auto_resolve.is_formation_frozen(m)) {
                     continue;
@@ -626,5 +626,5 @@ void formations_t::enemy_update() {
             }
         }
     }
-    set_native_target_building(formation_get(0));
+    set_native_target_building(get(0));
 }

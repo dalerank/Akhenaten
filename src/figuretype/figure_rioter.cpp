@@ -26,7 +26,7 @@ void figure_rioter::figure_action() {
         if (base.wait_ticks >= 160) {
             advance_action(ACTION_121_RIOTER_MOVING);
             int x_tile, y_tile;
-            int building_id = g_formations.rioter_target_building(&x_tile, &y_tile);
+            int building_id = formations().rioter_target_building(&x_tile, &y_tile);
             if (building_id) {
                 base.destination_tile = { x_tile, y_tile };
                 set_destination(building_id);
@@ -41,7 +41,7 @@ void figure_rioter::figure_action() {
         base.move_ticks(1);
         if (direction() == DIR_FIGURE_NONE) {
             int x_tile, y_tile;
-            int building_id = g_formations.rioter_target_building(&x_tile, &y_tile);
+            int building_id = formations().rioter_target_building(&x_tile, &y_tile);
             if (building_id) {
                 base.destination_tile = { x_tile, y_tile };
                 set_destination(building_id);

@@ -18,7 +18,7 @@
 
 bool formations_t::batalion_recruits_needed() const {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation* m = formation_get(i);
+        const formation* m = &formations[i];
         if (m->in_use && m->own_batalion && m->batalion_recruit_type != BATALION_RECRUIT_NONE) {
             return true;
         }
@@ -28,7 +28,7 @@ bool formations_t::batalion_recruits_needed() const {
 }
 
 void formations_t::update_batalion_recruit_status(building* b) {
-    formation* m = formation_get(b->formation_id);
+    formation* m = get(b->formation_id);
     m->batalion_recruit_type = BATALION_RECRUIT_NONE;
     if (!m->is_at_fort || m->cursed_by_seth || m->num_figures == m->max_figures) {
         return;
@@ -169,7 +169,7 @@ bool formations_t::curse_batalion() {
     formation* best_legion = 0;
     int best_legion_weight = 0;
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation* m = formation_get(i);
+        formation* m = get(i);
         if (m->in_use && m->own_batalion) {
             int weight = m->num_figures;
             if (m->figure_type == FIGURE_STANDARD_BEARER)
@@ -215,7 +215,7 @@ int formations_t::batalion_at_building(int grid_offset) const {
 
 void formations_t::batalions_update() {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation* m = formation_get(i);
+        formation* m = get(i);
         if (!m->in_use || !m->batalion_id) {
             continue;
         }

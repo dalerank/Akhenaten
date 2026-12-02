@@ -350,7 +350,7 @@ void figure_hippo::figure_action() {
     tick_anim_frame();
     auto &d = runtime_data();
     const auto &p = current_params();
-    const formation *herd = formation_get(base.formation_id);
+    const formation* herd = formations().get(base.formation_id);
 
     if (base.in_attack() || (base.opponent_id > 0 && !figure_get(base.opponent_id)->is_dead())) {
         base.set_flag(e_figure_flag_inattack);

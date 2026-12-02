@@ -103,7 +103,7 @@ void figure_javelin::figure_action() {
     }
 
     const int shooter_formation = sh->formation_id;
-    formation *shooter_legion = formation_get(shooter_formation);
+    formation* shooter_legion = formations().get(shooter_formation);
 
     if (target_id) {
         figure *target = figure_get(target_id);
@@ -138,7 +138,7 @@ void figure_javelin::figure_action() {
             target->wait_ticks = 0;
             target->play_die_sound();
             if (target_formation) {
-                formation_get(target_formation)->update_morale_after_death();
+                formations().get(target_formation)->update_morale_after_death();
             }
             if (!javelin_is_predator_animal(target->type)
                 && !javelin_is_herd_animal(target->type)
@@ -156,7 +156,7 @@ void figure_javelin::figure_action() {
         }
 
         if (target_formation) {
-            formation *hit = formation_get(target_formation);
+            formation* hit = formations().get(target_formation);
             hit->missile_attack_timeout = r.attack_timeout;
             hit->missile_attack_formation_id = shooter_formation;
         }

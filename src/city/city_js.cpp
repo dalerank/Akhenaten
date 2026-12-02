@@ -66,12 +66,12 @@ pcstr __city_player_name() { return city_player_name(); }
 ANK_FUNCTION(__city_player_name)
 
 int __formation_get_num_forts() {
-    return g_formations.num_forts();
+    return formations().num_forts();
 }
 ANK_FUNCTION(__formation_get_num_forts)
 
 int __formation_get_max_forts() {
-    return g_formations.max_forts();
+    return formations().max_forts();
 }
 ANK_FUNCTION(__formation_get_max_forts)
 
@@ -89,7 +89,7 @@ int __enemy_army_achieved_destroy_goal(int invasion_id) {
 ANK_FUNCTION_1(__enemy_army_achieved_destroy_goal)
 
 std::optional<bvariant> __city_get_battalion_property(int fid, pcstr property) {
-    const auto form = formation_get(g_formations.get_battalion_id_from_index(fid + 1));
+    const auto form = formations().get(formations().get_battalion_id_from_index(fid + 1));
     if (!form) {
         return {};
     }

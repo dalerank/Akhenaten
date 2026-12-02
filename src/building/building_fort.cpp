@@ -46,7 +46,7 @@ declare_console_command_p(force_fill_fort) {
     }
 
     for (auto fort : forts) {
-        formation *m = formation_get(fort->runtime_data().fid + 1);
+        formation* m = formations().get(fort->runtime_data().fid + 1);
         bool created_soldiers = false;
         for (int i = m->num_figures; i < m->max_figures; ++i) {
             figure *f = figure_create(m->figure_type, fort->base.tile.shifted(-1, -1), DIR_0_TOP_RIGHT);
@@ -68,12 +68,12 @@ declare_console_command_p(force_fill_fort) {
 static uint8_t free_batalion_index() {
     bool used[MAX_FORMATIONS] = {};
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        const formation &f = g_formations.formations[i];
+        const formation& f = formations().formations[i];
         if (f.in_use && f.own_batalion && f.batalion_id < MAX_FORMATIONS) {
             used[f.batalion_id] = true;
         }
     }
-    const int max_index = std::min<int>(g_formations.max_forts(), 9);
+    const int max_index = std::min<int>(formations().max_forts(), 9);
     for (int index = 1; index <= max_index; index++) {
         if (!used[index]) {
             return index;
@@ -87,9 +87,9 @@ int building_fort::placement_rotation() {
 }
 
 formation_id building_fort::create_batalion() {
-    g_formations.calculate_batalion_totals();
+    formations().calculate_batalion_totals();
 
-    formation* m = g_formations.get_free(1);
+    formation* m = formations().get_free(1);
     if (!m->id) {
         return 0;
     }
@@ -98,7 +98,7 @@ formation_id building_fort::create_batalion() {
     // herd is never memset (only enemy formations get cleared on death), so
     // is_herd / prev.layout (-> "Unknown formation 9") / morale counters can leak
     // into the new legion and corrupt it. Reset the slot before populating it.
-    g_formations.clear(m->id);
+    formations().clear(m->id);
 
     m->faction_id = 1;
     m->in_use = 1;
@@ -165,7 +165,7 @@ void building_fort::remove_batalion() {
         return;
     }
 
-    formation *m = formation_get(base.formation_id);
+    formation* m = formations().get(base.formation_id);
     if (!m->in_use) {
         return;
     }
@@ -174,8 +174,8 @@ void building_fort::remove_batalion() {
         figure_get(m->standard_figure_id)->poof();
     }
 
-    g_formations.clear(base.formation_id);
-    g_formations.calculate_batalion_totals();
+    formations().clear(base.formation_id);
+    formations().calculate_batalion_totals();
 }
 
 void building_fort::on_destroy() {
@@ -228,7 +228,7 @@ void building_fort::highlight_waypoints() {
 }
 
 void building_fort::spawn_figure() {
-    g_formations.update_batalion_recruit_status(&base);
+    formations().update_batalion_recruit_status(&base);
 }
 
 bool building_fort_ground::target_route_tile_blocked(int grid_offset) const {

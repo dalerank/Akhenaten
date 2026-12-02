@@ -59,7 +59,7 @@ int city_maintenance_t::find_nearest_enemy_formation(tile2i tile) {
     int min_distance = 10000;
 
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation *m = formation_get(i);
+        formation* m = formations().get(i);
         if (!m->in_use || m->is_herd || m->own_batalion || m->invasion_id <= 0) {
             continue;
         }
@@ -104,7 +104,7 @@ void city_maintenance_t::destroy_by_enemy(building *b) {
     if (was_valid_building) {
         int formation_id = find_nearest_enemy_formation(tile);
         if (formation_id > 0) {
-            formation *m = formation_get(formation_id);
+            formation* m = formations().get(formation_id);
             if (m->invasion_id > 0 && m->invasion_id < enemy_armies_t::MAX_ENEMY_ARMIES) {
                 enemy_army *army = enemy_army_get_editable(m->invasion_id);
                 if (army->buildings_to_destroy > 0) {

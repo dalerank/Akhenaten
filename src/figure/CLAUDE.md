@@ -66,6 +66,7 @@ figure::action_perform()
 
 ## Formations (Military)
 
+- `formations()` returns the one `formations_t`; `formations().get(id)` gives a formation by id
 - Up to 6 formations per city, max 16 figures per formation
 - Morale system: tracks months away from home
 - Enemy formations: pre-built with nationality + unit-type variance

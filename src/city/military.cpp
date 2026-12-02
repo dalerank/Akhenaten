@@ -37,7 +37,7 @@ void city_military_t::update_totals() {
     total_soldiers = 0;
     total_batalions = 0;
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        const formation* m = formation_get(i);
+        const formation* m = formations().get(i);
         if (m->in_use && m->own_batalion) {
             total_batalions++;
             total_soldiers += m->num_figures;

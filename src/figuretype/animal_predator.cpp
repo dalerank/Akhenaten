@@ -412,7 +412,7 @@ void figure_predator::figure_action() {
     base.use_cross_country = false;
     base.roam_wander_freely = false;
     base.set_flag(e_figure_flag_invisible, false);
-    const formation* herd = formation_get(base.formation_id);
+    const formation* herd = formations().get(base.formation_id);
 
     if (action_state(FIGURE_ACTION_149_CORPSE)) {
         apply_action_frames();
@@ -804,7 +804,7 @@ void figure_predator::raid_action() {
             figure_get(target_id)->targeted_by_figure_id = id();
             advance_action(ACTION_26_PREDATOR_RAID_CHASE);
         } else {
-            const formation* m = formation_get(base.formation_id);
+            const formation* m = formations().get(base.formation_id);
             const tile2i roost_base = (m && m->in_use) ? m->tile : tile();
             advance_action(ACTION_28_PREDATOR_RAID_INVESTIGATE);
             base.destination_tile = random_around_point(roost_base, tile(), /*step*/ 4, /*bias*/ 8, /*max_dist*/ 32);

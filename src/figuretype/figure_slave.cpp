@@ -25,7 +25,7 @@ void figure_slave::figure_action() {
             base.wait_ticks = 0;
             base.action_state = ACTION_159_SLAVE_ATTACKING;
             int x_tile, y_tile;
-            int building_id = g_formations.rioter_target_building(&x_tile, &y_tile);
+            int building_id = formations().rioter_target_building(&x_tile, &y_tile);
             if (building_id) {
                 base.destination_tile.set(x_tile, y_tile);
                 set_destination(building_id);

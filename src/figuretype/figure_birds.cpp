@@ -64,7 +64,7 @@ void figure_birds::begin_rest() {
 }
 
 void figure_birds::walk_near_home() {
-    const formation *m = formation_get(base.formation_id);
+    const formation* m = formations().get(base.formation_id);
     tile2i center = (m && m->home.valid()) ? m->home : base.tile;
 
     random_generate_next();

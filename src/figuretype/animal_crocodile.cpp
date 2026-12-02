@@ -289,7 +289,7 @@ void figure_crocodile::figure_action() {
 
     tick_anim_frame();
     const auto &d = runtime_data();
-    const formation *herd = formation_get(base.formation_id);
+    const formation* herd = formations().get(base.formation_id);
 
     // OG ATTACK (5): crocatk each tick + figure_combat_handle_attack.
     if (base.in_attack() || (base.opponent_id > 0 && !figure_get(base.opponent_id)->is_dead())) {

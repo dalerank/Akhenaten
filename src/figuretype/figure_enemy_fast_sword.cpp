@@ -77,7 +77,7 @@ void figure_enemy_fast_sword::figure_action() {
     }
 
     base.speed_multiplier = enemy_speed_multiplier();
-    formation *m = formation_get(base.formation_id);
+    formation* m = formations().get(base.formation_id);
     base.set_flag(e_figure_flag_inattack, false);
     base.terrain_usage = TERRAIN_USAGE_ENEMY;
 
@@ -298,7 +298,7 @@ void figure_enemy_fast_sword::debug_draw(painter &ctx) {
         return;
     }
 
-    formation *m = formation_get(base.formation_id);
+    formation* m = formations().get(base.formation_id);
     if (!m) {
         return;
     }

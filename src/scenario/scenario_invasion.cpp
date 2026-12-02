@@ -318,7 +318,7 @@ void invasion_data_t::process_bind_resolutions() {
 
         int this_wave = 0;
         for (int fi = 1; fi < MAX_FORMATIONS; ++fi) {
-            formation *m = formation_get(fi);
+            formation* m = formations().get(fi);
             if (m && m->in_use && !m->is_herd && !m->own_batalion && m->num_figures > 0
                 && m->invasion_id == b.invasion_id) {
                 this_wave++;
@@ -463,7 +463,7 @@ bool invasion_data_t::city_undefended() const {
     if (!running && city_kingdome().invasion.duration_day_countdown > 0) {
         running = true;
     }
-    if (!running || g_formations.num_forts() > 0) {
+    if (!running || formations().num_forts() > 0) {
         return false;
     }
     return city_own_warships() == 0;
@@ -624,7 +624,7 @@ invasion_army_spawn_t invasion_data_t::spawn_army(const invasion_opts_t& opts, i
         }
 
         for (int i = 0; i < formations_per_type[type]; i++) {
-            int formation_id = g_formations.create_enemy(figure_type, tile, g_enemy_properties[opts.enemy_type]->layout,
+            int formation_id = formations().create_enemy(figure_type, tile, g_enemy_properties[opts.enemy_type]->layout,
               orientation, opts.enemy_type, opts.attack_type, opts.invasion_id, invasion_sequence);
             if (formation_id <= 0) {
                 continue;

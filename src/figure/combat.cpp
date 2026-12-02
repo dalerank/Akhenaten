@@ -205,7 +205,7 @@ int figure_combat_get_missile_target_for_soldier(figure* shooter, int max_distan
     int best_priority = 0;
     int best_distance = max_distance;
     figure* best_figure = nullptr;
-    formation *m = formation_get(shooter->formation_id);
+    formation* m = formations().get(shooter->formation_id);
     const int target_formation = m ? m->missile_attack_formation_id : 0;
 
     for (figure* f: map_figures()) {
@@ -330,9 +330,9 @@ void figure::resume_activity_after_attack() {
 }
 
 void figure::hit_opponent() {
-    const formation* m = formation_get(formation_id);
+    const formation* m = formations().get(formation_id);
     figure* opponent = figure_get(opponent_id);
-    formation* opponent_formation = formation_get(opponent->formation_id);
+    formation* opponent_formation = formations().get(opponent->formation_id);
 
     // Pending auto-resolve waves are non-combatant both ways.
     if (invasion_auto_resolve_figure_immune(this) || invasion_auto_resolve_figure_immune(opponent)) {

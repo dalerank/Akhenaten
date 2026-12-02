@@ -231,7 +231,7 @@ void figure_arrow::figure_action() {
     }
 
     figure *target = figure_get(target_id);
-    formation *m = formation_get(target->formation_id);
+    formation* m = formations().get(target->formation_id);
     int bonus = 0;
     if (target->faction_id == 1 && m) {
         bonus = (m->experience + 10) / 20;
@@ -308,7 +308,7 @@ void figure_missile::missile_hit_figure(figure_id target_id, int legionary_type)
     int target_max_damage = target->max_damage();
     int damage_inflicted = d.missile_attack_value - target->missile_defense_value();
 
-    formation *m = formation_get(target->formation_id);
+    formation* m = formations().get(target->formation_id);
     if (damage_inflicted < 0) {
         damage_inflicted = 0;
     }
@@ -345,7 +345,7 @@ static void spear_hit(figure_spear *spear, figure_id target_id, figure_id shoote
     }
 
     const int formation_id = target->formation_id;
-    formation *m = formation_get(formation_id);
+    formation* m = formations().get(formation_id);
     int bonus = 0;
     const e_figure_type type = target->type;
     const bool is_ship = spear_is_ship(type);

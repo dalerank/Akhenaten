@@ -236,7 +236,7 @@ void dispatched_army_t::return_soldiers(formation *m) {
 
 void dispatched_army_t::return_from_distant_battle() {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation *m = formation_get(i);
+        formation* m = formations().get(i);
         if (!m->in_use || !m->own_batalion || !m->in_distant_battle) {
             continue;
         }
@@ -375,7 +375,7 @@ void dispatched_army_t::formation_batalions_kill_soldiers(formation *m, int kill
 
 void dispatched_army_t::formation_batalions_kill_in_distant_battle(int kill_percentage) {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation *m = formation_get(i);
+        formation* m = formations().get(i);
 
         if (m->in_use && m->own_batalion && m->in_distant_battle) {
             formation_batalions_kill_soldiers(m, kill_percentage);

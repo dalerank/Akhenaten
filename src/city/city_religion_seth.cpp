@@ -74,7 +74,7 @@ void god_seth_t::ships_destruction() {
 }
 
 bool god_seth_t::formation_legion_curse() {
-    return g_formations.curse_batalion();
+    return formations().curse_batalion();
 }
 
 int god_seth_t::invasion_start_from_seth() {
@@ -176,7 +176,7 @@ bool god_seth_t::perform_fort_destruction() {
             continue;
         }
 
-        formation *m = formation_get(fort->runtime_data().fid);
+        formation* m = formations().get(fort->runtime_data().fid);
         int weight = m ? (int)m->num_figures : 1;
         if (weight > best_weight) {
             best_weight = weight;

@@ -122,7 +122,7 @@ bool formation_matches_seq(const formation *m, uint16_t seq) {
 
 bool seq_has_kingdome_army(uint16_t seq) {
     for (int fi = 1; fi < MAX_FORMATIONS; ++fi) {
-        formation *m = formation_get(fi);
+        formation* m = formations().get(fi);
         if (!formation_matches_seq(m, seq)) {
             continue;
         }
@@ -134,7 +134,7 @@ bool seq_has_kingdome_army(uint16_t seq) {
         if (!f || !f->is_alive() || !figure_is_kingdome_army(f->type)) {
             continue;
         }
-        if (f->formation_id > 0 && formation_matches_seq(formation_get(f->formation_id), seq)) {
+        if (f->formation_id > 0 && formation_matches_seq(formations().get(f->formation_id), seq)) {
             return true;
         }
     }
@@ -162,7 +162,7 @@ int count_alive_for_seq(uint16_t seq) {
             continue;
         }
         if (f->formation_id > 0) {
-            if (formation_matches_seq(formation_get(f->formation_id), seq)) {
+            if (formation_matches_seq(formations().get(f->formation_id), seq)) {
                 ++n;
                 continue;
             }
@@ -186,7 +186,7 @@ bool figure_belongs_to_seq(figure *f, uint16_t seq) {
     if (!f || !f->is_alive()) {
         return false;
     }
-    if (f->formation_id > 0 && formation_matches_seq(formation_get(f->formation_id), seq)) {
+    if (f->formation_id > 0 && formation_matches_seq(formations().get(f->formation_id), seq)) {
         return true;
     }
     if (auto *t = smart_cast<figure_enemy_transport>(f)) {

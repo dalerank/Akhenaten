@@ -387,14 +387,14 @@ bool transport_cursor_can_embark(int ship_id, tile2i tile) {
     if (!ship || !ship->base.is_alive() || ship->has_troops() || !tile.valid()) {
         return false;
     }
-    int fid = g_formations.batalion_at(tile);
+    int fid = formations().batalion_at(tile);
     if (fid <= 0) {
-        fid = g_formations.batalion_at_building(tile.grid_offset());
+        fid = formations().batalion_at_building(tile.grid_offset());
     }
     if (fid <= 0) {
         return false;
     }
-    formation *m = formation_get(fid);
+    formation* m = formations().get(fid);
     return m && m->in_use && m->own_batalion && !m->in_distant_battle && m->num_figures > 0;
 }
 

@@ -48,7 +48,7 @@ city_problem_inputs city_problem_gather_inputs() {
     in.health = city_health().value;
     in.food_supply_months = city_resource().food_supply_months;
     in.invasion_running = scenario().events.any_invasion_running();
-    in.has_defenders = g_formations.num_forts() > 0 || city_own_warships() > 0;
+    in.has_defenders = formations().num_forts() > 0 || city_own_warships() > 0;
     in.favour_army_sent = scenario().events.favour_invasion_fired();
     for (const auto& category : city_labor().categories) {
         in.workers_allocated += category.workers_allocated;
