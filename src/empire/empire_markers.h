@@ -5,6 +5,8 @@
 #include "core/tokenum.h"
 #include "core/vec2i.h"
 
+struct map_route_object;
+
 // OG empire_window.c:615-664: the invasions and the troops sent abroad, walking their routes on the empire map.
 enum e_empire_marker_kind : uint8_t {
     EMPIRE_MARKER_INVASION = 0,
@@ -50,8 +52,13 @@ struct empire_markers_t {
     const empire_marker_t* selected() const;
 
 private:
+    enum { EMPIRE_ROUTES = 50, ROUTE_KIND_SEA = 2 };
+
     void add_invasions();
     void add_troops();
+    static const map_route_object* marker_route(int route_id);
+    static vec2i route_point_at_percent(const map_route_object& route, int percent, int offset);
+    static bool route_starts_at_ourcity(const map_route_object& route);
 };
 
 extern empire_markers_t g_empire_markers;
