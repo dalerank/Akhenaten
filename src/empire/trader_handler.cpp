@@ -32,7 +32,7 @@ int empire_trader_handle::record_bought_resource(e_resource resource) {
     constexpr int amount = 100;
     traders[handle].bought_amount += amount;
     traders[handle].bought_resources[resource] += amount;
-    traders[handle].bought_value += trade_price_sell(resource);
+    traders[handle].bought_value += trade_prices().sell(resource);
 
     return amount;
 }
@@ -41,7 +41,7 @@ int empire_trader_handle::record_sold_resource(e_resource resource) {
     constexpr int amount = 100;
     traders[handle].sold_amount += amount;
     traders[handle].sold_resources[resource] += amount;
-    traders[handle].sold_value += trade_price_buy(resource);
+    traders[handle].sold_value += trade_prices().buy(resource);
 
     return amount;
 }
@@ -145,7 +145,7 @@ e_resource empire_trader_handle::get_buy_resource(building* b, empire_city_handl
             space->take_resource(amount);
 
             // update finances
-            int price = trade_price_sell(resource);
+            int price = trade_prices().sell(resource);
             events::emit(event_finance_request{ efinance_request_export, price });
 
             // update graphics

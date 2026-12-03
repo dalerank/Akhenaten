@@ -11,9 +11,6 @@ struct trade_price {
 };
 ANK_CONFIG_STRUCT(trade_price, res, buy, sell)
 
-struct trade_prices_t {
-    trade_price prices[RESOURCES_MAX];
-};
 
 template<>
 struct stable_array_max_elements<trade_price> {
@@ -33,7 +30,13 @@ enum e_price_rule {
     PRICE_ONLY_BONUS
 };
 
-void trade_prices_reset();
-int trade_price_buy(e_resource resource);
-int trade_price_sell(e_resource resource, int bonus_inclusion = PRICE_WITH_BONUS);
-bool trade_price_change(e_resource resource, int amount);
+struct trade_prices_t {
+    trade_price prices[RESOURCES_MAX];
+
+    void reset();
+    int buy(e_resource resource) const;
+    int sell(e_resource resource, int bonus_inclusion = PRICE_WITH_BONUS) const;
+    bool change(e_resource resource, int amount);
+};
+
+trade_prices_t& trade_prices();

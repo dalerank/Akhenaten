@@ -307,12 +307,12 @@ void __ui_draw_resource_icon_flags(vec2i pos, int resource, int flags) {
 ANK_FUNCTION_3(__ui_draw_resource_icon_flags)
 
 int __trade_price_buy(int resource) {
-    return trade_price_buy((e_resource)resource);
+    return trade_prices().buy((e_resource)resource);
 }
 ANK_FUNCTION_1(__trade_price_buy)
 
 int __trade_price_sell(int resource) {
-    return trade_price_sell((e_resource)resource);
+    return trade_prices().sell((e_resource)resource);
 }
 ANK_FUNCTION_1(__trade_price_sell)
 

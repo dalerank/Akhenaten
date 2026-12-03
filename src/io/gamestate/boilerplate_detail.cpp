@@ -140,7 +140,7 @@ void GamestateLoadDetail::post_load() {
 
     // Save/map chunks already hold prices; reset only for a fresh mission start.
     if (is_new_mission) {
-        trade_prices_reset();
+        trade_prices().reset();
     }
 
     // city data special cases

@@ -208,7 +208,7 @@ bool steal_highest_price_provision(building &tomb) {
         if (mon->burial_stock(res) <= 0) {
             continue;
         }
-        const int price = trade_price_buy(res);
+        const int price = trade_prices().buy(res);
         if (price > best_price) {
             best_price = price;
             best = res;

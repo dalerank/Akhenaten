@@ -1321,7 +1321,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
             const e_resource resource = (e_resource)event.item.value;
             const int amount = event.amount.value;
             const bool is_rise = (event.type == EVENT_TYPE_PRICE_INCREASE);
-            if (trade_price_change(resource, is_rise ? amount : -amount)) {
+            if (trade_prices().change(resource, is_rise ? amount : -amount)) {
                 if (is_rise) {
                     message_manager().post_full(true, "message_template_general", &event, caller_event_id,
                       PHRASE_price_change_title_I, PHRASE_price_change_initial_announcement_I,

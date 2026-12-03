@@ -64,7 +64,7 @@ void building_storage_room::add_import(e_resource resource) {
     base.stored_first().type = resource;
     base.stored_first().value += amount;
 
-    int price = trade_price_buy(resource);
+    int price = trade_prices().buy(resource);
     events::emit(event_stats_append_resource{ resource, amount });
     events::emit(event_finance_request{ efinance_request_import, price });
 
@@ -82,7 +82,7 @@ void building_storage_room::remove_export(e_resource resource) {
         base.stored_first().type = RESOURCE_NONE;
     }
 
-    int price = trade_price_sell(resource);
+    int price = trade_prices().sell(resource);
     events::emit(event_stats_remove_resource{ resource, amount });
     events::emit(event_finance_request{ efinance_request_export, price });
 

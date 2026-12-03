@@ -396,7 +396,7 @@ function mission8_on_start(ev) {
 	}
 }
 
-// pak: year=0 month=2 PRICE_DECREASE luxury_goods amount=10 once (buy/sell table via trade_price_change).
+// pak: year=0 month=2 PRICE_DECREASE luxury_goods amount=10 once (buy/sell table via trade_prices_t::change).
 [es=event_advance_month, mission=mission8]
 function mission8_luxury_price_decrease(ev) {
 	if (mission.luxury_price_decreased) {

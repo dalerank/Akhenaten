@@ -197,7 +197,7 @@ void city_finance_t::pay_monthly_wages() {
 
     if (!!game_features::gameplay_enhanced_historical_economy && monthly_wages > 0) {
         const int grain_budget = monthly_wages / 2;
-        int price = trade_price_buy(RESOURCE_GRAIN);
+        int price = trade_prices().buy(RESOURCE_GRAIN);
         if (price < 1) {
             price = 1;
         }

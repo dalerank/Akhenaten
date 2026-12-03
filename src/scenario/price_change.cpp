@@ -27,11 +27,11 @@ void scenario_price_change_process(void) {
         int amount = scenario().price_changes[i].amount;
         e_resource resource = scenario().price_changes[i].resource;
         if (scenario().price_changes[i].is_rise) {
-            if (trade_price_change(resource, amount))
+            if (trade_prices().change(resource, amount))
                 events::emit(event_message{ true, "message_price_increased", amount, resource, SOURCE_LOCATION });
 
         } else {
-            if (trade_price_change(resource, -amount))
+            if (trade_prices().change(resource, -amount))
                 events::emit(event_message{ true, "message_price_decreased", amount, resource, SOURCE_LOCATION });
         }
     }
