@@ -122,7 +122,7 @@ public:
 
     void set_custom_font(pcstr value);
 
-    /// Thread count for mt/mtrpc pools. 0 = use hardware_concurrency().
+    /// Thread count for threading::task_pool / rpc_pool. 0 = use hardware_concurrency().
     [[nodiscard]] unsigned int get_thread_count() const;
 
     void parse(int argc, char **argv);

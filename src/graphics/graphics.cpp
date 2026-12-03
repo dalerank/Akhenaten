@@ -7,7 +7,7 @@
 #include "graphics/render_device.h"
 #include "graphics/render_stats.h"
 #include "graphics/screen.h"
-#include "game/game.h"
+#include "core/thread_pools.h"
 
 #include "dev/debug.h"
 #include <vector>
@@ -273,12 +273,12 @@ void ImageDraw::apply_render_commands(painter& ctx, std::string_view p) {
 
         auto& vec = g_render_commands;
         const size_t n = vec.size();
-        const size_t num_threads = static_cast<size_t>(game.mt.get_thread_count());
+        const size_t num_threads = static_cast<size_t>(threading::task_pool().get_thread_count());
 
         if (n < 256 || num_threads < 2) {
             std::sort(vec.begin(), vec.end(), sort_less);
         } else {
-            auto futures = game.mt.submit_blocks(size_t(0), n, [&vec, sort_less](size_t start, size_t end) {
+            auto futures = threading::task_pool().submit_blocks(size_t(0), n, [&vec, sort_less](size_t start, size_t end) {
                 OZZY_PROFILER_SECTION(_, "parallel_sort");
                 std::sort(vec.begin() + start, vec.begin() + end, sort_less);
             });

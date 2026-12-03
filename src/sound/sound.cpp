@@ -16,7 +16,7 @@
 #include "game/game_config.h"
 #include "platform/platform.h"
 #include "platform/vita/vita.h"
-#include "game/game.h"
+#include "core/thread_pools.h"
 #include "js/js_register.h"
 
 #include "lame_helper.h"
@@ -596,7 +596,7 @@ void sound_manager_t::request_channel(int channel) {
             ch.play_requested = true;
             if (!ch.pending.valid()) {
                 vfs::path filename = ch.filename;
-                ch.pending = game.mt.submit_task([filename] { return read_chunk_file(filename); });
+                ch.pending = threading::task_pool().submit_task([filename] { return read_chunk_file(filename); });
             }
             return;
         } else {

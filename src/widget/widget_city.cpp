@@ -65,6 +65,7 @@
 #include "building/building_transport_wharf.h"
 #include "grid/water.h"
 #include "game/game.h"
+#include "core/thread_pools.h"
 #include "game/animation_timers.h"
 #include "widget/debug_console.h"
 #include "core/threading.h"
@@ -533,7 +534,7 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
 
     // PHASE 1+2: Draw flat + terrain height. Split by rows across threads when beneficial.
     const int total_rows = ctx.view->size_tiles.y + 21;
-    const size_t num_threads = game.mt.get_thread_count();
+    const size_t num_threads = threading::task_pool().get_thread_count();
     const size_t num_blocks = (num_threads > 0 && total_rows > 1)
         ? std::min(num_threads, static_cast<size_t>(total_rows))
         : 0;
@@ -561,7 +562,7 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
         for (size_t blk = 0; blk < num_blocks; blk++) {
             const int y_start = block_start(blk);
             const int y_end = block_start(blk + 1);
-            futures.push_back(game.mt.submit_task([this, &ctx, y_start, y_end, blk]() {
+            futures.push_back(threading::task_pool().submit_task([this, &ctx, y_start, y_end, blk]() {
                 painter worker_ctx = ctx;
                 worker_ctx.command_buffer = &ImageDraw::parallel_block_commands(blk);
                 worker_ctx.subcommand_buffer = &ImageDraw::parallel_block_subcommands(blk);
@@ -585,7 +586,7 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
         for (size_t blk = 0; blk < num_blocks; blk++) {
             const int y_start = block_start(blk);
             const int y_end = block_start(blk + 1);
-            futures.push_back(game.mt.submit_task([this, &ctx, y_start, y_end, blk]() {
+            futures.push_back(threading::task_pool().submit_task([this, &ctx, y_start, y_end, blk]() {
                 painter worker_ctx = ctx;
                 worker_ctx.command_buffer = &ImageDraw::parallel_block_commands(blk);
                 worker_ctx.subcommand_buffer = &ImageDraw::parallel_block_subcommands(blk);
@@ -627,7 +628,7 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
         for (size_t blk = 0; blk < num_blocks; blk++) {
             const int y_start = block_start(blk);
             const int y_end = block_start(blk + 1);
-            futures.push_back(game.mt.submit_task([this, &ctx, y_start, y_end, blk]() {
+            futures.push_back(threading::task_pool().submit_task([this, &ctx, y_start, y_end, blk]() {
                 painter worker_ctx = ctx;
                 worker_ctx.command_buffer = &ImageDraw::parallel_block_commands()[blk];
                 worker_ctx.subcommand_buffer = &ImageDraw::parallel_block_subcommands()[blk];

@@ -6,6 +6,7 @@
 #include "core/system_time.h"
 #include "core/xvalue.h"
 #include "game/game.h"
+#include "core/thread_pools.h"
 #include "game/game_events.h"
 #include "graphics/color.h"
 #include "graphics/screen.h"
@@ -243,7 +244,7 @@ void video_writer_t::stop() {
     {
         std::lock_guard<std::mutex> lock(queue_mu);
         if (!filled.empty() && !pump_scheduled.exchange(true, std::memory_order_acq_rel)) {
-            game.mtrpc.detach_task([this]() {
+            threading::rpc_pool().detach_task([this]() {
                 pump();
             });
         }
@@ -325,7 +326,7 @@ void video_writer_t::on_frame_end() {
     }
 
     if (!pump_scheduled.exchange(true, std::memory_order_acq_rel)) {
-        game.mtrpc.detach_task([this]() {
+        threading::rpc_pool().detach_task([this]() {
             pump();
         });
     }

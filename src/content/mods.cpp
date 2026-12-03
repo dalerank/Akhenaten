@@ -12,6 +12,7 @@
 #include "core/settings_vars.h"
 #include "core/vfs/vfs.h"
 #include "game/game.h"
+#include "core/thread_pools.h"
 #include "game/session.h"
 #include "graphics/elements/lang_text.h"
 #include "io/gamestate/boilerplate.h"
@@ -567,7 +568,7 @@ void mods_manager_t::download_mod_async(xstring name) {
     job->part_path = mods_dir / (job->id + ".sgx.part");
 
     mod.download_progress = 1;
-    game.mtrpc.detach_task([job]() {
+    threading::rpc_pool().detach_task([job]() {
         job->ok = mods_download_file(job->id, job->url, job->part_path);
         game.on_frame_end.add([job]() { mods_finish_download(*job); });
     });

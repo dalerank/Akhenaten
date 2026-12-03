@@ -3,7 +3,6 @@
 #include "graphics/painter.h"
 #include "overlays/city_overlay_fwd.h"
 #include "core/xstring.h"
-#include "core/threading.h"
 #include "game/simulation.h"
 #include "game/game_events.h"
 #include "core/system_time.h"
@@ -53,9 +52,6 @@ struct game_t {
     void handle_input_frame();
 
     void reload_language();
-
-    threading::thread_pool mtrpc;
-    threading::thread_pool mt;
 
     frame_hooks<serial_event_t, 16> on_frame_end;
     frame_hooks<serial_event_t, 8> on_pre_present;

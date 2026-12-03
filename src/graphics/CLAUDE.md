@@ -42,7 +42,7 @@ Rendering abstraction over SDL2. Owns the painter, image atlas, fonts, and the U
 
 ### City view (`widget/widget_city.cpp`, `screen_city_t::draw`)
 
-- The visible tile rows are split into blocks, one task per block on `game.mt`. A worker gets a
+- The visible tile rows are split into blocks, one task per block on `threading::task_pool()`. A worker gets a
   copy of the `painter` whose `command_buffer` / `subcommand_buffer` point at its block
   (`ImageDraw::parallel_block_commands(blk)`), and writes `render_command_t` records — it draws nothing.
 - `ImageDraw::merge_block_commands_into_global` appends the blocks in row order, renumbers `id`

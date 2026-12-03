@@ -1,4 +1,5 @@
 #include "game/game.h"
+#include "core/thread_pools.h"
 #include "game/animation_timers.h"
 #include "sound/sound_music.h"
 #include "core/draw_phase.h"
@@ -107,8 +108,8 @@ bool game_t::check_valid() {
     if (n == 0) {
         n = std::thread::hardware_concurrency();
     }
-    mt.reset(n);
-    mtrpc.reset(n);
+    threading::task_pool().reset(n);
+    threading::rpc_pool().reset(n);
 
     return true;
 }
