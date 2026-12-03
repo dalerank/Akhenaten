@@ -125,12 +125,3 @@ void game_t::init_state() {
 void game_t::before_start_simulation() {
     events::emit(event_advance_day::from_simtime(g_simulation.simtime));
 }
-
-bool game_t::is_fullscreen(bool check_cli) const {
-    return game_features::gameopt_fullscreen.to_bool() && (check_cli ? cli_fullscreen : true);
-}
-
-void game_t::set_fullscreen(bool v) {
-    game_features::gameopt_fullscreen.set(v);
-}
-

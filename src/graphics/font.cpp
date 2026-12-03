@@ -492,8 +492,8 @@ void ANK_REGISTER_APPLICATION_MODULE(font_module) {
     }
 
     game.on_serial_part.add([]() {
-        if (game.system_language_changed || font_need_regeneration()) {
-            game.system_language_changed = false;
+        if (localization().language_changed || font_need_regeneration()) {
+            localization().language_changed = false;
             font_atlas_regenerate();
             autoconfig_window::refresh_all();
         }

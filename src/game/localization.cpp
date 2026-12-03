@@ -315,7 +315,7 @@ bool localization_t::reload_tables() {
 
     g_config_arch.insert("eventmsg_en", _event_messages);
 
-    game.system_language_changed = true;
+    language_changed = true;
 
     return true;
 }

@@ -1,5 +1,6 @@
 #include "window/console.h"
 #include "game/game.h"
+#include "widget/debug_console.h"
 #include "game/game_events.h"
 #include "input/mouse.h"
 #include "input/hotkey.h"
@@ -76,7 +77,7 @@ void keyboard_module_t::handle_key_down(SDL_Event* ev) {
     }
 
     // handle hotkeys
-    if (game.debug_console) {
+    if (debug_windows().console) {
         return;
     }
     e_key key = keyboard_t::get_key_from_scancode(event->keysym.scancode);
@@ -105,7 +106,7 @@ void keyboard_module_t::handle_key_up(SDL_Event* ev) {
         return;
     }
 
-    if (game.debug_console) {
+    if (debug_windows().console) {
         return;
     }
 

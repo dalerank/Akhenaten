@@ -275,7 +275,7 @@ int scroll_t::get_direction(const mouse *m) {
     bool is_inside_window = m->is_inside_window;
     int width = screen_width();
     int height = screen_height();
-    if (game.is_fullscreen() && m->x < width && m->y < height) {
+    if (g_screen.is_fullscreen() && m->x < width && m->y < height) {
         // For Windows 10, in fullscreen mode, on HiDPI screens, this is needed
         // to get scrolling to work
         is_inside_window = true;

@@ -101,6 +101,8 @@ public:
     xstring text_from_message(int id) const;
     pcstr month_name(int month) const;
 
+    bool language_changed = false;
+
     const lang_message& message(int id) const;
     const lang_message& message(xstring key) const;
     xstring message_key(int id) const;

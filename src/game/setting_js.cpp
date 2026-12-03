@@ -29,9 +29,6 @@ void ank_global_obj_bind_field(js_State *J, js_StringNode name, tile2i *ptr) {
     js_setproperty(J, -2, name);
 }
 
-ANK_GLOBAL_OBJECT(game, __game, logo_show_patch_message, mission_choice_open_scenario_id, debug_properties,
-  debug_terrain_paint);
-
 ANK_GLOBAL_OBJECT(g_screen, __screen,
     width,
     height,

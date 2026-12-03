@@ -12,6 +12,26 @@
 
 ANK_REGISTER_STRUCT_WRITER(event_draw_debug_properties, reserved);
 
+bool __game_debug_properties() {
+    return debug_windows().properties;
+}
+ANK_FUNCTION(__game_debug_properties)
+
+void __game_set_debug_properties(bool v) {
+    debug_windows().properties = v;
+}
+ANK_FUNCTION_1(__game_set_debug_properties)
+
+bool __game_debug_terrain_paint() {
+    return debug_windows().terrain_paint;
+}
+ANK_FUNCTION(__game_debug_terrain_paint)
+
+void __game_set_debug_terrain_paint(bool v) {
+    debug_windows().terrain_paint = v;
+}
+ANK_FUNCTION_1(__game_set_debug_terrain_paint)
+
 static bool try_show_cptr_property(js_State *J, pcstr display_name, int obj_idx, js_StringNode prop_name) {
     js_Value *v = js_tovalue(J, obj_idx);
     if (!v || v->type != JS_TOBJECT)

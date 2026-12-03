@@ -61,6 +61,7 @@ public:
     [[nodiscard]] bool is_logjsfiles() const { return is("logjsfiles", false); }
     [[nodiscard]] bool is_log_js_handlers() const { return is("log_js_handlers", false); }
     [[nodiscard]] bool is_log_resources() const { return is("log_resources", false); }
+    [[nodiscard]] bool is_save_debug_texture() const { return is("save_debug_texture", false); }
     [[nodiscard]] bool is_log_sound() const { return is("log_sound", false); }
     [[nodiscard]] bool is_log_sound_events() const { return is("log_sound_events", false); }
     [[nodiscard]] bool is_discord_log() const { return is("discord_log", false); }

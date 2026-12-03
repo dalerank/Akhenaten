@@ -26,6 +26,11 @@
 #include "input/keyboard.h"
 #include "input/keys.h"
 
+debug_windows_t& debug_windows() {
+    static debug_windows_t instance;
+    return instance;
+}
+
 #if !defined(GAME_PLATFORM_ANDROID)
 
 dev::imgui_qconsole *_debug_console = nullptr;
@@ -42,7 +47,8 @@ void game_debug_cli_draw() {
     SDL_Point platform_window_size;
     SDL_GetWindowSize(g_render.window(), &platform_window_size.x, &platform_window_size.y);
 
-    debug_console().render("##console", game.debug_console, platform_window_size.x, platform_window_size.y * 0.33f);
+    debug_console().render("##console", debug_windows().console, platform_window_size.x,
+      platform_window_size.y * 0.33f);
     game_debug_cli_guid = 0;
 }
 
@@ -263,12 +269,12 @@ void game_debug_show_property(pcstr field, const game_date_t &d, bool disabled) 
 void game_debug_show_property(pcstr field, const setting_variant &d, bool disabled)  { game_debug_show_property_t(field, d, disabled); }
 
 void game_debug_properties_draw() {
-    if (!game.debug_properties) {
+    if (!debug_windows().properties) {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(430, 450), ImGuiCond_FirstUseEver);
-    if (!ui::Begin("Properties", &game.debug_properties)) {
+    if (!ui::Begin("Properties", &debug_windows().properties)) {
         ImGui::End();
         return;
     }
@@ -299,7 +305,7 @@ void game_debug_terrain_paint_draw() {
     // On close: reset the bounds, which also snaps the camera back to the
     // nearest allowed perimeter, and drop any active brush.
     static bool s_prev_open = false;
-    const bool is_open = game.debug_terrain_paint;
+    const bool is_open = debug_windows().terrain_paint;
     if (is_open != s_prev_open) {
         if (is_open) {
             g_camera.set_extra_scroll_margin(36);
@@ -315,7 +321,7 @@ void game_debug_terrain_paint_draw() {
     }
 
     ImGui::SetNextWindowSize(ImVec2(220, 320), ImGuiCond_FirstUseEver);
-    if (!ui::Begin("Terrain Paint", &game.debug_terrain_paint)) {
+    if (!ui::Begin("Terrain Paint", &debug_windows().terrain_paint)) {
         ImGui::End();
         return;
     }
@@ -405,7 +411,7 @@ void game_imgui_overlay_init() {
     ImGui_ImplSDL2_InitForSDLRenderer(g_render.window(), g_render.renderer());
     ImGui_ImplSDLRenderer2_Init(g_render.renderer());
 
-    debug_console().con.bind_command("close", [] (console_args &, console_output &) { game.debug_console = false; });
+    debug_console().con.bind_command("close", [](console_args&, console_output&) { debug_windows().console = false; });
     game.on_debug_ui_draw.add([]() { game_debug_properties_draw(); });
 }
 
@@ -418,7 +424,7 @@ void game_imgui_overlay_destroy() {
 }
 
 void game_imgui_overlay_begin_frame() {
-    if (!game.debug_console) {
+    if (!debug_windows().console) {
         //return;
     }
 
@@ -457,7 +463,7 @@ bool game_imgui_overlay_handle_event(void *e) {
 
     ImGui_ImplSDL2_ProcessEvent(event);
 
-    if (game.debug_console) {
+    if (debug_windows().console) {
         return true;
     }
 
@@ -486,8 +492,8 @@ bool game_imgui_overlay_handle_event(void *e) {
 }
 
 void game_toggle_debug_console() {
-    game.debug_console = !game.debug_console;
-    if (game.debug_console) {
+    debug_windows().console = !debug_windows().console;
+    if (debug_windows().console) {
         debug_console().input.reclaim_focus = true;
     }
 

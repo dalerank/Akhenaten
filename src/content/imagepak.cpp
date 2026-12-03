@@ -1177,7 +1177,7 @@ bool imagepak::load_pak(vfs::path pak_name, int starting_index) {
         }
 
         // ********* DEBUGGING **********
-        if (platform.is_windows() && game.save_debug_texture) {
+        if (platform.is_windows() && g_args.is_save_debug_texture()) {
             vfs::path fs_fpath;
             fs_fpath.printf("DEV_TESTING/tex/%s_%i.bmp", name.c_str(), i);
             g_render.save_texture_to_file(fs_fpath.c_str(), atlas_data.texture);

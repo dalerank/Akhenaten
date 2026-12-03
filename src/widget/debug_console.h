@@ -11,6 +11,14 @@
 #include "core/settings_vars.h"
 #include "game/simulation_time.h"
 
+struct debug_windows_t {
+    bool console = false;
+    bool properties = false;
+    bool terrain_paint = false;
+};
+
+debug_windows_t& debug_windows();
+
 void bind_debug_command(pcstr cmd, console_command_fn f);
 void run_debug_command(pcstr line);
 void bind_debug_console_var_int(pcstr var, int &ref);

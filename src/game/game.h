@@ -84,23 +84,11 @@ struct game_t {
         MAX_ANIM_TIMERS = 51
     };
 
-    bool cli_fullscreen = false;
-    bool save_debug_texture = false;
-
-    bool is_fullscreen(bool check_cli = true) const;
-    void set_fullscreen(bool v);
-    void set_cli_fullscreen(bool v) { cli_fullscreen = v; }
     bool animation = false;
     // A second city draw in the same frame (figure snapshot) shows the scene but must not step
     // animations or count sound views again.
     bool redraw_read_only = false;
-    bool debug_console = false;
-    bool debug_properties = false;
-    bool debug_terrain_paint = false;
     uint32_t frame = 0;
-    bool system_language_changed = false;
-    uint8_t logo_show_patch_message = 0;
-    int mission_choice_open_scenario_id = 0;
 
     struct {
         xstring last_loaded_mission;

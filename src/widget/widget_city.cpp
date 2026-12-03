@@ -65,6 +65,7 @@
 #include "building/building_transport_wharf.h"
 #include "grid/water.h"
 #include "game/game.h"
+#include "widget/debug_console.h"
 #include "core/threading.h"
 #include "building/building.h"
 #include <SDL.h>
@@ -1911,7 +1912,7 @@ void screen_city_t::handle_mouse(const mouse* m) {
         g_zoom.set_scale(old_zoom_target);
     }
 
-    if (game.debug_terrain_paint && editor_tool().is_active() && current_tile.valid()) {
+    if (debug_windows().terrain_paint && editor_tool().is_active() && current_tile.valid()) {
         if (m->left.went_down) {
             editor_tool().start_use(current_tile);
             editor_tool().update_use(current_tile);
