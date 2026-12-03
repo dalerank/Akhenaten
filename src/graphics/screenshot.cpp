@@ -10,7 +10,7 @@
 #include "game/game_config.h"
 #include "core/vfs/vfs.h"
 #include "grid/grid.h"
-#include "platform/arguments.h"
+#include "graphics/imagepak_holder.h"
 #include "graphics/render_device.h"
 #include "graphics/screen.h"
 #include "graphics/graphics.h"
@@ -104,21 +104,13 @@ static int image_create(vec2i size, int has_alpha_channel, int rows_in_memory) {
 }
 
 static bstring256 g_screenshot_dir;
-static bool g_screenshot_dir_inited = false;
 static bstring128 g_screenshot_basename_override;
 
 void graphics_set_screenshot_dir(const char *dir) {
     g_screenshot_dir = (dir && *dir) ? dir : "";
-    g_screenshot_dir_inited = true;
 }
 
-// Directory screenshots go into: explicit setter wins, else --screenshot-dir, else empty.
 static const char *screenshot_dir() {
-    if (!g_screenshot_dir_inited) {
-        const xstring &cli = g_args.get_screenshot_dir();
-        g_screenshot_dir = cli.empty() ? "" : cli.c_str();
-        g_screenshot_dir_inited = true;
-    }
     return g_screenshot_dir.c_str();
 }
 
@@ -294,7 +286,7 @@ static void create_window_screenshot() {
 }
 
 bool graphics_write_display_png(pcstr path) {
-    if (g_args.no_resource()) {
+    if (image_options().no_resource) {
         logs::info("Screenshot skipped (--no-resource)");
         return false;
     }
@@ -441,7 +433,7 @@ static void create_minimap_screenshot() {
 
 void graphics_save_screenshot(screenshot_type type) {
     // Build farm / hermetic runs use --no-resource (no Pharaoh packs); skip PNG capture.
-    if (g_args.no_resource()) {
+    if (image_options().no_resource) {
         logs::info("Screenshot skipped (--no-resource)");
         return;
     }

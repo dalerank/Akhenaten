@@ -4,7 +4,6 @@
 #include "core/vfs/vfs.h"
 #include "core/log.h"
 #include "core/settings_vars.h"
-#include "platform/arguments.h"
 
 #include "sound/sound_walker.h"
 #include "sound/sound.h"
@@ -390,7 +389,7 @@ void js_register_game_handlers(xstring missionid) {
                 js_Function *func = obj->u.f.function;
 
                 if (func && func->modifiers && !!prop->name) {
-                    if (g_args.is_log_js_handlers()) {
+                    if (js_vm_options().log_handlers) {
                         logs::info("JS: Function '%s' has modifiers:", js_strnode_cstr(prop->name));
                     }
                     function_count++;
@@ -400,7 +399,7 @@ void js_register_game_handlers(xstring missionid) {
                         xstring mod_value = to_xstring(mod->value);
                         xstring mod_key = to_xstring(mod->key);
 
-                        if (g_args.is_log_js_handlers()) {
+                        if (js_vm_options().log_handlers) {
                             logs::info("  - %s: %s", !!mod_key ? mod_key.c_str() : "<no-key>", !!mod_value ? mod_value.c_str() : "<no-value>");
                         }
                         mod = mod->next;
@@ -442,7 +441,7 @@ void js_register_game_handlers(xstring missionid) {
                                 auto r = event_type_handlers.insert(std::make_pair(mod_value, event_handlers{}));
                                 auto &handlers = r.first->second;
                                 handlers.push_back(prop_name);
-                                if (g_args.is_log_js_handlers()) {
+                                if (js_vm_options().log_handlers) {
                                     logs::info("JS: Registered handler '%s' for event '%s' (mission: '%s')", prop_name.c_str(), mod_value.c_str(), missionid.c_str());
                                 }
                             } else if (!!mod->key) {
@@ -450,7 +449,7 @@ void js_register_game_handlers(xstring missionid) {
                                     if (!!e->modifier_key && (mod_key == e->modifier_key)) {
                                         const xstring value = !!mod_value ? mod_value : prop_name;
                                         e->callback(J, prop_name.c_str(), value.c_str());
-                                        if (g_args.is_log_js_handlers()) {
+                                        if (js_vm_options().log_handlers) {
                                             logs::info("JS: Modifier '%s' -> '%s' (name=%s)", js_strnode_cstr(mod->key), value.c_str(), js_strnode_cstr(prop->name));
                                         }
                                         break;
@@ -572,10 +571,13 @@ void __game_speech_stop() {
 ANK_FUNCTION(__game_speech_stop)
 bool __game_file_exists(pcstr path) { return path && *path && vfs::file_exists(path); } ANK_FUNCTION_1(__game_file_exists)
 bool __game_gods_enabled() { return game_features::gameopt_gods_enabled.to_bool(); } ANK_FUNCTION(__game_gods_enabled)
-bool __game_is_integral_tests() { return g_args.is_integral_tests(); } ANK_FUNCTION(__game_is_integral_tests)
+bool __game_is_integral_tests() {
+    return js_vm_options().integral_tests;
+}
+ANK_FUNCTION(__game_is_integral_tests)
 
 void __log_marker(pcstr message) {
-    if (g_args.is_integral_tests()) {
+    if (js_vm_options().integral_tests) {
         logs::info("[test-marker] %s", message);
     }
 
@@ -606,7 +608,7 @@ void js_register_game_functions(js_State *J) {
         s->func(J);
     }
 
-    if (g_args.is_integral_tests()) {
+    if (js_vm_options().integral_tests) {
         for (config::TestFunctionIterator* s = config::TestFunctionIterator::tail; s; s = s->next) {
             s->func(J);
         }

@@ -11,7 +11,6 @@
 #include "core/svector.h"
 #include "core/log.h"
 #include "core/profiler.h"
-#include "platform/arguments.h"
 
 #include <SDL.h>
 
@@ -60,7 +59,7 @@ static void image_dequeue_pak(int pak_id) {
     }
 
     queue.erase(it);
-    if (g_args.is_log_resources()) {
+    if (image_options().log_resources) {
         logs::info("VFS: pak-queue: dequeue on sync id=%d queue_size=%zu", pak_id, queue.size());
     }
 }
@@ -235,14 +234,14 @@ bool image_request_pak(int pak_id) {
     }
 
     if (pak.load_status == IMAGEPAK_LOAD_LOADED && pak.handle != nullptr) {
-        if (g_args.is_log_resources()) {
+        if (image_options().log_resources) {
             logs::info("VFS: pak-queue: already loaded id=%d name=%s", pak_id, pak.name.c_str());
         }
         return true;
     }
 
     if (pak.load_status == IMAGEPAK_LOAD_QUEUED || pak.load_status == IMAGEPAK_LOAD_LOADING) {
-        if (g_args.is_log_resources()) {
+        if (image_options().log_resources) {
             logs::info("VFS: pak-queue: already queued id=%d name=%s status=%d",
                        pak_id, pak.name.c_str(), static_cast<int>(pak.load_status));
         }
@@ -351,7 +350,7 @@ bool image_load_paks() {
 
         // Already loaded early (sync ensure before image_load_paks) — do not reload.
         if (imgpak.handle && imgpak.load_status == IMAGEPAK_LOAD_LOADED) {
-            if (g_args.is_log_resources()) {
+            if (image_options().log_resources) {
                 logs::info("VFS: Pack %d (%s) already loaded - %d groups, %d entries",
                            pakidx, imgpak.name.c_str(), imgpak.handle->image_ids().size(), imgpak.entries_num);
             }
@@ -367,7 +366,7 @@ bool image_load_paks() {
             image_fail_pak(pakidx);
         }
 
-        if (g_args.is_log_resources()) {
+        if (image_options().log_resources) {
             if (imgpak.handle) {
                 logs::info("VFS: Pack %d (%s) loaded - %d groups, %d entries",
                            pakidx, imgpak.name.c_str(), imgpak.handle->image_ids().size(), imgpak.entries_num);

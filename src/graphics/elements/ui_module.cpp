@@ -1,6 +1,6 @@
 #include "graphics/elements/ui.h"
 
-#include "platform/arguments.h"
+#include "graphics/imagepak_holder.h"
 #include "graphics/no_resource_ui.h"
 #include "graphics/elements/button.h"
 #include "graphics/elements/panel.h"
@@ -12,7 +12,9 @@ void (*graphics_draw_background)(painter&, int, float, vec2i, bool) = &ui::textu
 void (*large_label_draw)(vec2i, int, int) = ui::textured::large_label_draw;
 
 void ANK_REGISTER_APPLICATION_MODULE(ui_module_init) {
-    button_border_draw = g_args.no_resource() ? ui::no_resource::button_border_fill : ui::textured::button_border_draw;
-    graphics_draw_background = g_args.no_resource() ? ui::no_resource::graphics_draw_background : ui::textured::graphics_draw_background;
-    large_label_draw = g_args.no_resource() ? ui::no_resource::large_label_fill : ui::textured::large_label_draw;
+    button_border_draw
+      = image_options().no_resource ? ui::no_resource::button_border_fill : ui::textured::button_border_draw;
+    graphics_draw_background = image_options().no_resource ? ui::no_resource::graphics_draw_background
+                                                           : ui::textured::graphics_draw_background;
+    large_label_draw = image_options().no_resource ? ui::no_resource::large_label_fill : ui::textured::large_label_draw;
 }

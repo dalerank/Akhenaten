@@ -11,7 +11,7 @@
 #include "io/io.h"
 #include "platform/renderer.h"
 #include "platform/platform.h"
-#include "platform/arguments.h"
+#include "graphics/imagepak_holder.h"
 #include "graphics/text.h"
 #include "graphics/screen.h"
 #include "graphics/image.h"
@@ -396,14 +396,14 @@ imagepak::imagepak(uint8_t ipack, xstring pak_name, int starting_index, bool sys
     source_name = pak_name;
     source_index = starting_index;
 
-    if (g_args.is_log_resources()) {
+    if (image_options().log_resources) {
         logs::info("VFS: Starting to load pack '%s' (id=%d, index=%d, custom=%d)", 
                    pak_name, ipack, starting_index, custom ? 1 : 0);
     }
 
     if (custom) {
         if (!load_zip_pak(pak_name, starting_index)) {
-            if (g_args.is_log_resources()) {
+            if (image_options().log_resources) {
                 logs::warn("VFS: Failed to load zip pack '%s'", pak_name);
             }
             cleanup_and_destroy();
@@ -416,7 +416,7 @@ imagepak::imagepak(uint8_t ipack, xstring pak_name, int starting_index, bool sys
     if (!load_pak(pak_name, starting_index)) {
         logs::warn("imagepak: failed to load pack '%s' (id=%d, index=%d) - file may be missing or corrupted", 
                     pak_name, ipack, starting_index);
-        if (g_args.is_log_resources()) {
+        if (image_options().log_resources) {
             logs::warn("VFS: Failed to load pack '%s' (id=%d, index=%d)", pak_name, ipack, starting_index);
         }
         cleanup_and_destroy();
@@ -493,7 +493,7 @@ bool imagepak::load_zip_pak(vfs::path pak, int starting_index) {
     name = pak;
     has_system_bmp = false;
 
-    if (g_args.is_log_resources()) {
+    if (image_options().log_resources) {
         logs::info("VFS: Loading zip pack '%s' (starting_index=%d)", pak, starting_index);
     }
 
@@ -525,13 +525,13 @@ bool imagepak::load_zip_pak(vfs::path pak, int starting_index) {
     }
 
     if (!found) {
-        if (g_args.is_log_resources()) {
+        if (image_options().log_resources) {
             logs::warn("VFS: Zip pack file not found: '%s'", pak);
         }
         return false;
     }
 
-    if (g_args.is_log_resources()) {
+    if (image_options().log_resources) {
         logs::info("VFS: Zip pack file found: '%s'", datafile.c_str());
     }
 
@@ -742,13 +742,13 @@ bool imagepak::load_zip_pak(vfs::path pak, int starting_index) {
     // create textures from atlas data
     for (int i = 0; i < atlas_pages.size(); ++i) {
         atlas_data_t& atlas_data = atlas_pages.at(i);
-        if (g_args.is_log_resources()) {
+        if (image_options().log_resources) {
             logs::info("VFS: Creating atlas texture %d/%d for folder pak '%s' - size %dx%d", 
                        i + 1, atlas_pages.size(), name.c_str(), atlas_data.width, atlas_data.height);
         }
         atlas_data.texture = g_render.create_texture_from_buffer(atlas_data.temp.pixel_buffer, atlas_data.width, atlas_data.height);
         if (atlas_data.texture == nullptr) {
-            if (g_args.is_log_resources()) {
+            if (image_options().log_resources) {
                 logs::error("VFS: Failed to create atlas texture %d/%d for folder pak '%s'", 
                            i + 1, atlas_pages.size(), name.c_str());
             }
@@ -761,7 +761,7 @@ bool imagepak::load_zip_pak(vfs::path pak, int starting_index) {
             delete[] atlas_data.temp.pixel_buffer;
             atlas_data.temp.pixel_buffer = nullptr;
         }
-        if (g_args.is_log_resources()) {
+        if (image_options().log_resources) {
             logs::info("VFS: Atlas texture %d/%d created successfully for folder pak '%s'", 
                        i + 1, atlas_pages.size(), name.c_str());
         }
@@ -778,7 +778,7 @@ bool imagepak::load_zip_pak(vfs::path pak, int starting_index) {
 
     logs::info("Loaded folder pak from '%s' ---- %i images, %i groups, %ix%i atlas pages (%u)",
                name.c_str(), entries_num, groups_num, atlas_pages.at(atlas_pages.size() - 1).width, atlas_pages.at(atlas_pages.size() - 1).height, atlas_pages.size());
-    if (g_args.is_log_resources()) {
+    if (image_options().log_resources) {
         logs::info("VFS: Folder pak '%s' loaded successfully - %i images, %i groups, %u atlas pages (%ix%i)",
                    name.c_str(), entries_num, groups_num, atlas_pages.size(),
                    atlas_pages.at(atlas_pages.size() - 1).width, atlas_pages.at(atlas_pages.size() - 1).height);
@@ -805,7 +805,7 @@ bool imagepak::load_pak(vfs::path pak_name, int starting_index) {
 
     std::scoped_lock lock(pak_buf_mutex);
 
-    if (g_args.is_log_resources()) {
+    if (image_options().log_resources) {
         logs::info("VFS: Loading pak '%s' (starting_index=%d)", pak_name, starting_index);
     }
 
@@ -817,7 +817,7 @@ bool imagepak::load_pak(vfs::path pak_name, int starting_index) {
     vfs::path filename_555(filename_full, ".555");
     vfs::path filename_sgx(filename_full, ".sg3");
 
-    if (g_args.is_log_resources()) {
+    if (image_options().log_resources) {
         logs::info("VFS: Looking for pak files: '%s' and '%s'", filename_555.c_str(), filename_sgx.c_str());
     }
 
@@ -826,7 +826,7 @@ bool imagepak::load_pak(vfs::path pak_name, int starting_index) {
     // read sgx data into buffer
     safe_realloc_for_size(&pak_buf, MAX_FILE_SCRATCH_SIZE);
     if (!io_read_file_into_buffer((pcstr)filename_sgx, MAY_BE_LOCALIZED, pak_buf, MAX_FILE_SCRATCH_SIZE)) {
-        if (g_args.is_log_resources()) {
+        if (image_options().log_resources) {
             logs::warn("VFS: Failed to read pak file '%s'", filename_sgx.c_str());
         }
         return false;
@@ -1152,13 +1152,13 @@ bool imagepak::load_pak(vfs::path pak_name, int starting_index) {
     // create textures from atlas data
     for (int i = 0; i < atlas_pages.size(); ++i) {
         atlas_data_t& atlas_data = atlas_pages.at(i);
-        if (g_args.is_log_resources()) {
+        if (image_options().log_resources) {
             logs::info("VFS: Creating atlas texture %d/%d for pak '%s' - size %dx%d", 
                        i + 1, atlas_pages.size(), pak_name, atlas_data.width, atlas_data.height);
         }
         atlas_data.texture = g_render.create_texture_from_buffer(atlas_data.temp.pixel_buffer, atlas_data.width, atlas_data.height);
         if (atlas_data.texture == nullptr) {
-            if (g_args.is_log_resources()) {
+            if (image_options().log_resources) {
                 logs::error("VFS: Failed to create atlas texture %d/%d for pak '%s'", i + 1, atlas_pages.size(), pak_name);
             }
             return false;
@@ -1171,13 +1171,13 @@ bool imagepak::load_pak(vfs::path pak_name, int starting_index) {
             atlas_data.temp.pixel_buffer = nullptr;
         }
 
-        if (g_args.is_log_resources()) {
+        if (image_options().log_resources) {
             logs::info("VFS: Atlas texture %d/%d created successfully for pak '%s'", 
                        i + 1, atlas_pages.size(), pak_name);
         }
 
         // ********* DEBUGGING **********
-        if (platform.is_windows() && g_args.is_save_debug_texture()) {
+        if (platform.is_windows() && image_options().save_debug_texture) {
             vfs::path fs_fpath;
             fs_fpath.printf("DEV_TESTING/tex/%s_%i.bmp", name.c_str(), i);
             g_render.save_texture_to_file(fs_fpath.c_str(), atlas_data.texture);
@@ -1193,7 +1193,7 @@ bool imagepak::load_pak(vfs::path pak_name, int starting_index) {
 
     image_packer_reset(packer);
 
-    if (g_args.is_log_resources()) {
+    if (image_options().log_resources) {
         logs::info("Loaded imagepak from '%s' ---- %i images, %i groups, %ix%i atlas pages (%u)",
                     filename_sgx.c_str(), entries_num, groups_num, atlas_pages.at(atlas_pages.size() - 1).width, 
                     atlas_pages.at(atlas_pages.size() - 1).height, atlas_pages.size());

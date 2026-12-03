@@ -4,7 +4,6 @@
 
 #include "core/profiler.h"
 #include "core/log.h"
-#include "platform/arguments.h"
 #include "graphics/render_device.h"
 #include "graphics/render_stats.h"
 #include "graphics/screen.h"

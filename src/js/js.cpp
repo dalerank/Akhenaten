@@ -13,7 +13,6 @@
 #include "mujs/jsi.h"
 #include "mujs/jsvalue.h"
 #include "mujs/jscompile.h"
-#include "platform/arguments.h"
 #include "platform/platform.h"
 #include "core/interlocked.h"
 #include "core/variant.h"
@@ -70,6 +69,11 @@ struct {
     char *frame_alloc_buffer = nullptr;
     std::pmr::monotonic_buffer_resource frame_alloc_ctx;
 } vm;
+
+js_vm_options_t& js_vm_options() {
+    static js_vm_options_t instance;
+    return instance;
+}
 
 namespace
 {
@@ -1126,7 +1130,7 @@ void js_reset_vm_state() {
     int ok = js_vm_load_file_and_exec(":modules.js");
     // integral_test.js calls __test_* natives, which exist only under --integraltests;
     // MuJS rejects calls to unregistered __ functions at compile time.
-    if (g_args.is_integral_tests()) {
+    if (js_vm_options().integral_tests) {
         js_game_import(vm.J, "integral_test");
     }
     if (ok) {
@@ -1183,7 +1187,7 @@ vfs::path js_vm_get_absolute_path(vfs::path path) {
     for (const auto &folder : vm.scripts_folders) {
         if (!!folder) {
             vfs::path conpath(folder, "/", path);
-            if (g_args.is_logjsfiles()) {
+            if (js_vm_options().log_files) {
                 logs::info("js:get_absolute_path %s", conpath.c_str());
             }
 

@@ -14,7 +14,6 @@
 #include "core/log.h"
 #include "core/calc.h"
 #include "game/game_config.h"
-#include "platform/arguments.h"
 #include "platform/platform.h"
 #include "platform/vita/vita.h"
 #include "game/game.h"
@@ -191,7 +190,7 @@ void* sound_manager_t::chunk_from_reader(const vfs::reader& r) {
 
 void* sound_manager_t::load_chunk(pcstr filename, bool cache) {
     if (filename && *filename) {
-        if (g_args.is_log_sound()) {
+        if (options.log) {
             logs::info("Sound: load chunk %s", filename);
         }
 
@@ -537,7 +536,7 @@ bool sound_manager_t::play_music(pcstr filename, int volume_pct, bool loop) {
         return false;
     }
 
-    if (g_args.is_log_sound()) {
+    if (options.log) {
         logs::info("Sound: play music %s (volume %d%%)", filename ? filename : "<null>", volume_pct);
     }
 
@@ -935,14 +934,14 @@ void sound_manager_t::update_channel(int channel, vfs::path filename) {
         return;
     }
 
-    if (g_args.is_log_sound()) {
+    if (options.log) {
         logs::info("Sound: register channel %d -> %s", channel, filename.c_str());
     }
 
     // --nosound: mixer is never initialized, so populating channel info is pointless.
     // --no-resource: the AUDIO/ tree is intentionally absent; skip the existence probe
     // to avoid spamming "cant find audio" for every entry in city_sounds.
-    if (!g_args.use_sound() || g_args.no_resource()) {
+    if (!options.enabled || !options.data_available) {
         return;
     }
 
@@ -960,21 +959,21 @@ void sound_manager_t::update_channel(int channel, vfs::path filename) {
 }
 
 void ANK_PERMANENT_CALLBACK(event_sound_effect, ev) {
-    if (g_args.is_log_sound_events()) {
+    if (sound_manager().log_event_sources()) {
         logs::info("[event] effect=%d sent from %s:%d", ev.effect, ev.source_file, ev.source_line);
     }
     sound_manager().on_sound_effect(ev);
 }
 
 void ANK_PERMANENT_CALLBACK(event_sound_track, ev) {
-    if (g_args.is_log_sound_events()) {
+    if (sound_manager().log_event_sources()) {
         logs::info("[event] track=%s sent from %s:%d", ev.track.c_str(), ev.source_file, ev.source_line);
     }
     sound_music().on_sound_track(ev);
 }
 
 void ANK_PERMANENT_CALLBACK(event_sound_speech, ev) {
-    if (g_args.is_log_sound_events()) {
+    if (sound_manager().log_event_sources()) {
         logs::info("[event] speech=%s sent from %s:%d", ev.path.c_str(), ev.source_file, ev.source_line);
     }
     sound_speech().play_file(ev.path);
@@ -993,15 +992,15 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_sound_effects) {
 }
 
 bool sound_manager_t::log_events() const {
-    return g_args.is_integral_tests() || g_args.is_log_sound() || g_args.is_log_sound_events();
+    return options.log_events;
 }
 
 bool sound_manager_t::log_event_sources() const {
-    return g_args.is_log_sound_events();
+    return options.log_event_sources;
 }
 
 bool sound_manager_t::data_available() const {
-    return !g_args.no_resource();
+    return options.data_available;
 }
 
 void sound_manager_t::clear_effect_files() {

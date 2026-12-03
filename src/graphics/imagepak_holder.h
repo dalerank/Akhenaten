@@ -69,6 +69,14 @@ struct imagepak_holder_t {
     hvector<int, 32> worker_requests;
 };
 
+struct image_options_t {
+    bool no_resource = false;
+    bool log_resources = false;
+    bool save_debug_texture = false;
+};
+
+image_options_t& image_options();
+
 void image_data_init();
 void image_data_touch(const imagepak_handle& h);
 

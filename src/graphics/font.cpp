@@ -11,7 +11,6 @@
 #include "core/vfs/vfs.h"
 #include "game/game_config.h"
 #include "game/game.h"
-#include "platform/arguments.h"
 #include "platform/platform.h"
 #include "window/autoconfig_window.h"
 #include "core/app_module.h"
@@ -132,6 +131,11 @@ struct font_data_t {
 };
 
 font_data_t g_font_data;
+
+font_options_t& font_options() {
+    static font_options_t instance;
+    return instance;
+}
 
 bool font_use_utf() {
     return g_font_data.use_utf_font;
@@ -314,7 +318,7 @@ void font_atlas_regenerate() {
     lang_font.decode_symbols(utf8_symbols);
 
     g_font_data.use_utf_font = !uses_bitmap_font || g_font_data.force_utf_font;
-    if (!g_args.get_custom_font().empty() && !g_font_data.use_utf_font) {
+    if (!font_options().custom_font.empty() && !g_font_data.use_utf_font) {
         g_font_data.use_utf_font = true;
     }
 
@@ -362,8 +366,8 @@ void font_atlas_regenerate() {
     font_packer.init(utf8_symbols.size() * font_configs.size(), max_texture_sizes);
 
     int cp_index = 0;
-    if (!g_args.get_custom_font().empty()) {
-        symbols_font = g_args.get_custom_font().c_str();
+    if (!font_options().custom_font.empty()) {
+        symbols_font = font_options().custom_font.c_str();
     }
 
     if (!g_font_data.fill_font_packer(font_packer, font_pack, font_configs, utf8_symbols, symbols_font, cp_index)) {
@@ -481,7 +485,7 @@ bool font_need_regeneration() {
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(font_module) {
-    g_font_data.use_internal_only = g_args.no_resource();
+    g_font_data.use_internal_only = font_options().internal_only;
 
     if (g_font_data.use_internal_only) {
         g_font_data.fill_font_packer = fill_font_packer_internal_only;

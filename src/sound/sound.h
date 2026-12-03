@@ -18,6 +18,16 @@ struct music_player_t;
 
 class sound_manager_t {
 public:
+    struct options_t {
+        bool enabled = true;
+        bool data_available = true;
+        bool log = false;
+        bool log_events = false;
+        bool log_event_sources = false;
+    };
+
+    options_t options;
+
     struct channel_t {
         vfs::path filename;
         int left_pan = 0;

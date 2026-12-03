@@ -2,6 +2,7 @@
 
 #include "core/encoding.h"
 #include "core/tokenum.h"
+#include "core/xstring.h"
 #include "font_common.h"
 #include "core/vfs/dir.h"
 
@@ -13,6 +14,13 @@ using e_font_tokens_t = token_holder<e_font, FONT_SMALL_PLAIN, FONT_TYPES_MAX>;
 extern const e_font_tokens_t e_font_tokens;
 
 // True while the dynamic TTF atlas is active (non-English, or English with --font).
+struct font_options_t {
+    bool internal_only = false;
+    xstring custom_font;
+};
+
+font_options_t& font_options();
+
 bool font_use_utf();
 
 using fonts_vec = std::array<e_font, 2>;

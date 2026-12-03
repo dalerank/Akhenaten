@@ -30,6 +30,8 @@
 #include "widget/debug_console.h"
 #include "graphics/imagepak_holder.h"
 #include "graphics/image.h"
+#include "graphics/font.h"
+#include "graphics/screenshot.h"
 #include "graphics/render_stats.h"
 #include "graphics/residency_atlas.h"
 #include "sound/sound.h"
@@ -100,6 +102,28 @@ static const char *const ENGINE_DATA_FILES[] = {
 };
 
 // Abort when engine packs are missing from Data/ (or data/ on case-sensitive FS).
+static void apply_arguments() {
+    image_options().no_resource = g_args.no_resource();
+    image_options().log_resources = g_args.is_log_resources();
+    image_options().save_debug_texture = g_args.is_save_debug_texture();
+
+    font_options().internal_only = g_args.no_resource();
+    font_options().custom_font = g_args.get_custom_font();
+
+    graphics_set_screenshot_dir(g_args.get_screenshot_dir().c_str());
+
+    auto& sound = sound_manager().options;
+    sound.enabled = g_args.use_sound();
+    sound.data_available = !g_args.no_resource();
+    sound.log = g_args.is_log_sound();
+    sound.log_event_sources = g_args.is_log_sound_events();
+    sound.log_events = g_args.is_integral_tests() || sound.log || sound.log_event_sources;
+
+    js_vm_options().integral_tests = g_args.is_integral_tests();
+    js_vm_options().log_files = g_args.is_logjsfiles();
+    js_vm_options().log_handlers = g_args.is_log_js_handlers();
+}
+
 static bool check_engine_data_files() {
     bstring512 missing;
     int missing_count = 0;
@@ -569,6 +593,8 @@ bool akhenaten_launcher_t::setup() {
         logs::error("Exiting: Akhenaten engine data files missing");
         return abort_startup(2);
     }
+
+    apply_arguments();
 
     if (!create_window(options_window_shown)) {
         return false;

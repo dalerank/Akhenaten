@@ -21,6 +21,11 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_imagepaks_config) {
     g_image_data->common_inited = true;
 }
 
+image_options_t& image_options() {
+    static image_options_t instance;
+    return instance;
+}
+
 void image_data_init() {
     g_image_data = new imagepak_holder_t;
 }

@@ -1,6 +1,14 @@
 #pragma once
 
 #include "core/vfs/vfs.h"
+
+struct js_vm_options_t {
+    bool integral_tests = false;
+    bool log_files = false;
+    bool log_handlers = false;
+};
+
+js_vm_options_t& js_vm_options();
 #include "core/variant.h"
 
 #include <cstdint>

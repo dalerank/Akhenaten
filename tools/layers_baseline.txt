@@ -228,7 +228,6 @@ content/content.cpp -> platform/android/android.h
 content/content.cpp -> platform/vita/vita.h
 content/content_android.cpp -> platform/android/android.h
 content/content_vita.cpp -> platform/vita/vita.h
-content/imagepak.cpp -> platform/arguments.h
 content/imagepak.cpp -> platform/renderer.h
 core/archive.cpp -> graphics/animation.h
 core/archive.cpp -> graphics/image_desc.h
@@ -414,12 +413,7 @@ game/undo.cpp -> graphics/window.h
 game/video_capture_module.cpp -> graphics/color.h
 game/video_capture_module.cpp -> graphics/screen.h
 game/video_capture_module.cpp -> platform/renderer.h
-graphics/elements/ui_module.cpp -> platform/arguments.h
-graphics/font.cpp -> platform/arguments.h
 graphics/graphics.cpp -> dev/debug.h
-graphics/graphics.cpp -> platform/arguments.h
-graphics/image.cpp -> platform/arguments.h
-graphics/screenshot.cpp -> platform/arguments.h
 graphics/view/view.cpp -> dev/debug.h
 grid/basin.cpp -> building/building.h
 grid/basin.cpp -> building/building_dike.h
@@ -584,7 +578,6 @@ scenario/scenario.cpp -> dev/debug.h
 scenario/scenario_event_manager.cpp -> dev/debug.h
 scenario/scenario_invasion.cpp -> dev/debug.h
 sound/music.cpp -> dev/debug.h
-sound/sound.cpp -> platform/arguments.h
 sound/sound.cpp -> platform/vita/vita.h
 widget/city/clouds.cpp -> dev/debug.h
 widget/city/tile_draw.cpp -> dev/debug.h
@@ -600,7 +593,6 @@ widget/widget_city.cpp -> dev/debug.h
 widget/widget_city.cpp -> editor/tool.h
 widget/widget_figure_follow.cpp -> dev/debug.h
 widget/widget_minimap.cpp -> dev/debug.h
-window/autoconfig_window.cpp -> platform/arguments.h
 window/building/figures.cpp -> dev/debug.h
 window/editor/build_menu.cpp -> editor/tool.h
 window/editor/window_editor.cpp -> editor/editor.h
@@ -609,7 +601,6 @@ window/figure_info_thumbnails.cpp -> dev/debug.h
 window/message_dialog_god.cpp -> dev/debug.h
 window/report_bug.cpp -> platform/version.hpp
 window/window_building_info.cpp -> dev/debug.h
-window/window_building_info.cpp -> platform/arguments.h
 window/window_city.cpp -> dev/debug.h
 window/window_figure_info.cpp -> dev/debug.h
 window/window_info.cpp -> dev/debug.h
