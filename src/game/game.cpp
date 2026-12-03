@@ -134,14 +134,3 @@ void game_t::set_fullscreen(bool v) {
     game_features::gameopt_fullscreen.set(v);
 }
 
-uint8_t game_difficulty() {
-    return game.difficulty.get();
-}
-
-void game_t::difficulty_t::set(e_difficulty v) {
-    game_features::gameopt_difficulty.set( std::clamp<e_difficulty>(v, DIFFICULTY_VERY_EASY, DIFFICULTY_VERY_HARD) );
-}
-
-e_difficulty game_t::difficulty_t::get() const {
-    return (e_difficulty)game_features::gameopt_difficulty.to_int();
-}

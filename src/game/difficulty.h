@@ -2,6 +2,20 @@
 
 #include "core/archive.h"
 
+enum e_difficulty {
+    DIFFICULTY_VERY_EASY = 0,
+    DIFFICULTY_EASY = 1,
+    DIFFICULTY_NORMAL = 2,
+    DIFFICULTY_HARD = 3,
+    DIFFICULTY_VERY_HARD = 4,
+    DIFFICULTY_MAX
+};
+
+e_difficulty game_difficulty();
+void game_difficulty_set(e_difficulty v);
+void game_difficulty_increase();
+void game_difficulty_decrease();
+
 int difficulty_starting_kingdom(int difficulty);
 
 int difficulty_sentiment(void);
@@ -27,7 +41,6 @@ struct value_dcy {
     svector<T, 5> value;
 
     T get() const {
-        extern uint8_t game_difficulty();
         uint8_t diff = game_difficulty();
         if (value.empty()) return T(0);
         return value[std::min<int>(diff, value.size() - 1)];

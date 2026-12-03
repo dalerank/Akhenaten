@@ -35,6 +35,7 @@
 #include "city_religion_bast.h"
 #include "dev/debug.h"
 #include "city/city_warnings.h"
+#include "game/difficulty.h"
 #include "game/game.h"
 #include "core/stable_array.h"
 #include "js/js_register.h"
@@ -795,7 +796,7 @@ void city_gods_t::update_mood(e_god randm_god) {
     }
 
     // update anger/happiness/bolt icons/etc.
-    const int difficulty = game.difficulty();
+    const int difficulty = game_difficulty();
     if (is_god_known(randm_god) != GOD_STATUS_UNKNOWN) { // OG code checks "randm_god < MAX_GODS" which is
                                                          // redundant.
         god_state* god = &gods[randm_god];

@@ -6,7 +6,7 @@
 #include "core/svector.h"
 #include "core/tokenum.h"
 #include "core/xstring.h"
-#include "game/game.h"
+#include "game/game_config.h"
 #include "js/js_game.h"
 #include "js/js_register.h"
 
@@ -37,6 +37,22 @@ struct difficulty_rules_t {
 };
 ANK_CONFIG_STRUCT(difficulty_rules_t, levels)
 
+e_difficulty game_difficulty() {
+    return (e_difficulty)game_features::gameopt_difficulty.to_int();
+}
+
+void game_difficulty_set(e_difficulty v) {
+    game_features::gameopt_difficulty.set(std::clamp<e_difficulty>(v, DIFFICULTY_VERY_EASY, DIFFICULTY_VERY_HARD));
+}
+
+void game_difficulty_increase() {
+    game_difficulty_set((e_difficulty)(game_difficulty() + 1));
+}
+
+void game_difficulty_decrease() {
+    game_difficulty_set((e_difficulty)(game_difficulty() - 1));
+}
+
 using e_difficulty_tokens_t = token_holder<e_difficulty, DIFFICULTY_VERY_EASY, DIFFICULTY_MAX>;
 const e_difficulty_tokens_t ANK_CONFIG_ENUM(e_difficulty_tokens);
 
@@ -44,7 +60,7 @@ namespace {
     std::array<difficulty_level_t, DIFFICULTY_MAX> g_difficulty_levels;
 
     const difficulty_level_t& current_level() {
-        return g_difficulty_levels[game.difficulty()];
+        return g_difficulty_levels[game_difficulty()];
     }
 
     const difficulty_level_t& clamped_level() {

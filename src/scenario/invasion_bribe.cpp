@@ -11,6 +11,7 @@
 #include "figure/formation.h"
 #include "figuretype/figure_enemy_transport.h"
 #include "figuretype/figure_enemy_warship.h"
+#include "game/difficulty.h"
 #include "game/game.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
@@ -108,7 +109,7 @@ e_bribe_unit_class classify_figure(e_figure_type t) {
 }
 
 int difficulty_mult() {
-    const int d = (int)game.difficulty();
+    const int d = (int)game_difficulty();
     if (d < DIFFICULTY_VERY_EASY || d > DIFFICULTY_VERY_HARD) {
         return k_diff_mult[DIFFICULTY_NORMAL];
     }

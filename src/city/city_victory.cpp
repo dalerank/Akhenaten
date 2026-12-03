@@ -9,6 +9,7 @@
 #include "city/city.h"
 #include "city/city_population.h"
 #include "core/vfs/vfs.h"
+#include "game/difficulty.h"
 #include "game/game.h"
 #include "game/game_config.h"
 #include "io/gamestate/boilerplate.h"
@@ -230,7 +231,7 @@ e_defeat_options city_victory_t::defeat_options() const {
 
 void city_victory_t::lower_difficulty() {
     const int value = std::min<int>(game_difficulty() - 1, victory_rules.lower_difficulty_max);
-    game.difficulty.set((e_difficulty)value);
+    game_difficulty_set((e_difficulty)value);
 }
 
 // OG city_victory_score (monument_city.c); OG has no guard against the first month (months 0).

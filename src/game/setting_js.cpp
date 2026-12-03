@@ -1,5 +1,6 @@
 #include "city/constants.h"
 #include "js/js_game.h"
+#include "game/difficulty.h"
 #include "game/game.h"
 #include "game/game_config.h"
 #include "platform/renderer.h"
@@ -70,12 +71,12 @@ int __game_difficulty() { return game_difficulty(); }
 ANK_FUNCTION(__game_difficulty)
 
 void __game_decrease_difficulty() {
-    game.difficulty.decrease();
+    game_difficulty_decrease();
 }
 ANK_FUNCTION(__game_decrease_difficulty)
 
 void __game_increase_difficulty() {
-    game.difficulty.increase();
+    game_difficulty_increase();
 }
 ANK_FUNCTION(__game_increase_difficulty)
 
