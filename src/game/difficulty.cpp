@@ -15,6 +15,7 @@
 struct difficulty_level_t {
     e_difficulty difficulty = DIFFICULTY_VERY_EASY;
     int32_t enemies_pct = 100;
+    int32_t money_pct = 100;
     int32_t starting_kingdom = 0;
     int32_t sentiment = 0;
     float risk_multiplier = 1.f;
@@ -23,7 +24,7 @@ struct difficulty_level_t {
     bool wolf_keeps_attack = true;
     xstring hint;
 };
-ANK_CONFIG_STRUCT(difficulty_level_t, difficulty, enemies_pct, starting_kingdom, sentiment, risk_multiplier,
+ANK_CONFIG_STRUCT(difficulty_level_t, difficulty, enemies_pct, money_pct, starting_kingdom, sentiment, risk_multiplier,
   food_reduction_pct, wolf_attack, wolf_keeps_attack, hint)
 
 struct difficulty_rules_t {
@@ -89,6 +90,10 @@ int difficulty_sentiment(void) {
 
 int difficulty_adjust_enemies(int enemies) {
     return calc_adjust_with_percentage(enemies, current_level().enemies_pct);
+}
+
+int difficulty_adjust_money(int money) {
+    return calc_adjust_with_percentage(money, current_level().money_pct);
 }
 
 int difficulty_adjust_wolf_attack(int attack) {
