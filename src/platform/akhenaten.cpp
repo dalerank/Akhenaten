@@ -659,13 +659,6 @@ void akhenaten_launcher_t::run_and_draw() {
 
         {
             NANO_PROFILE_SCOPE("_HUD");
-            game.fps.frame_count++;
-            if (time_after_draw - game.fps.last_update_time > 1000) {
-                game.fps.last_fps = game.fps.frame_count;
-                game.fps.last_update_time = time_after_draw;
-                game.fps.frame_count = 0;
-            }
-
             hud_end_context_t hud_ctx = {
               time_before_run,
               time_between_run_and_draw,

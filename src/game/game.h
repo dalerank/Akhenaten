@@ -25,19 +25,12 @@ void game_reload_language();
 
 void game_exit_editor();
 
-struct fps_data_t {
-    int frame_count;
-    int last_fps;
-    uint32_t last_update_time;
-};
-
 struct game_t {
     using serial_event_t = xfunction<void()>;
     using frame_phase_ms_handler_t = xfunction<void(double game_update_ms, double draw_ms)>;
 
     uint32_t frame = 0;
 
-    fps_data_t fps = {0, 0, 0};
 
     void reload_objects();
 
