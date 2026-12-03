@@ -39,6 +39,7 @@ jobs:
         cp ./data/pharaoh_custom_pack.sgx ./bazzite_build/data/pharaoh_custom_pack.sgx
         cp ./data/pharaoh_houses_pack.sgx ./bazzite_build/data/pharaoh_houses_pack.sgx
         cp ./data/neucha.ttf ./bazzite_build/data/neucha.ttf
+        cp ./data/NotoSansSC-Regular.ttf ./bazzite_build/data/NotoSansSC-Regular.ttf
     - uses: actions/upload-artifact@v6
       with:
         name: bazzite_build

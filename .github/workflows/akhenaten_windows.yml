@@ -45,6 +45,7 @@ jobs:
         copy ./data/pharaoh_custom_pack.sgx ./bin_x64/data/pharaoh_custom_pack.sgx
         copy ./data/pharaoh_houses_pack.sgx ./bin_x64/data/pharaoh_houses_pack.sgx
         copy ./data/neucha.ttf ./bin_x64/data/neucha.ttf
+        copy ./data/NotoSansSC-Regular.ttf ./bin_x64/data/NotoSansSC-Regular.ttf
     # Tutankhamun, the other engine of the main menu's switch button: main of dalerank/tutankhamun next to akhenaten.exe
     # (tutankhamun.exe and its config/), without its own updater: it is updated with this package.
     - uses: actions/checkout@v6
