@@ -212,6 +212,17 @@ float get_ui_scale_for_display(int display_index) {
     return std::clamp(scale, 1.0f, 3.0f);
 }
 
+float fit_ui_scale_to_display(int display_index, float ui_scale) {
+    SDL_DisplayMode desktop{};
+    if (SDL_GetDesktopDisplayMode(display_index, &desktop) != 0 || desktop.w <= 0 || desktop.h <= 0) {
+        return ui_scale;
+    }
+
+    const float fit_w = desktop.w * 0.9f / BASE_CONFIG_WINDOW_W;
+    const float fit_h = desktop.h * 0.9f / BASE_CONFIG_WINDOW_H;
+    return std::clamp(std::min({ui_scale, fit_w, fit_h}), 1.0f, 3.0f);
+}
+
 float refine_ui_scale_from_renderer(SDL_Window *window, SDL_Renderer *renderer, float current_scale) {
     int window_w = 0;
     int window_h = 0;
@@ -480,8 +491,13 @@ void show_options_window(Arguments& args) {
     auto const window_flags = SDL_WINDOW_RESIZABLE;
 #endif
 
+    const bool touch_mouse_events = SDL_GetHintBoolean(SDL_HINT_TOUCH_MOUSE_EVENTS, SDL_TRUE);
+    const bool text_input = SDL_IsTextInputActive() == SDL_TRUE;
+    SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "1");
+
     const int display_index = 0;
-    float ui_scale = get_ui_scale_for_display(display_index);
+    const float display_scale = get_ui_scale_for_display(display_index);
+    float ui_scale = fit_ui_scale_to_display(display_index, display_scale);
 
     int window_w = 0;
     int window_h = 0;
@@ -504,8 +520,9 @@ void show_options_window(Arguments& args) {
         SDL_SetWindowSize(platform_window, window_w, window_h);
     }
 
-    if (args.get_display_scale_percentage() == 100 && ui_scale > 1.0f) {
-        args.set_display_scale_percentage(static_cast<int>(ui_scale * 100.0f + 0.5f));
+    const float game_scale = std::max(display_scale, ui_scale);
+    if (args.get_display_scale_percentage() == 100 && game_scale > 1.0f) {
+        args.set_display_scale_percentage(static_cast<int>(game_scale * 100.0f + 0.5f));
     }
     logs::info("Config UI scale: %.2f", ui_scale);
 
@@ -898,6 +915,15 @@ void show_options_window(Arguments& args) {
         SDL_RenderClear(renderer);
         ImGui_ImplSDLRenderer2_RenderDrawData(ImGui::GetDrawData(), renderer);
         SDL_RenderPresent(renderer);
+
+        const bool want_text_input = ImGui::GetIO().WantTextInput;
+        if (want_text_input != (SDL_IsTextInputActive() == SDL_TRUE)) {
+            if (want_text_input) {
+                SDL_StartTextInput();
+            } else {
+                SDL_StopTextInput();
+            }
+        }
     }
 
     // Cleanup
@@ -907,4 +933,10 @@ void show_options_window(Arguments& args) {
 
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(platform_window);
+    SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, touch_mouse_events ? "1" : "0");
+    if (text_input) {
+        SDL_StartTextInput();
+    } else {
+        SDL_StopTextInput();
+    }
 }
