@@ -8,6 +8,7 @@ import camera
 import game
 import game_feature_groups
 import game_speed
+import difficulty
 import scroll
 import hotkey_defaults
 import hotkey_actions

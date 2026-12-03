@@ -2,7 +2,7 @@
 
 #include "core/archive.h"
 
-int difficulty_starting_kingdom(void);
+int difficulty_starting_kingdom(int difficulty);
 
 int difficulty_sentiment(void);
 

@@ -494,6 +494,7 @@ bool akhenaten_launcher_t::init_game() {
 
     platform.append_startup_log("Startup: config refresh");
     config::refresh(js_vm_state());
+    scenario().init_starting_kingdom();
 
     if (!!game_features::graphics_atlas_render) {
         res_atlas::set_render(true);

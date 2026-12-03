@@ -55,13 +55,6 @@ House.property.is_vacant_lot = { get: function() { return this.__is_vacant_lot()
 House.property.num_foods = { }
 House.property.hsize = { }
 
-var food_consumption_difficulty_reductions = [40, 35, 30, 25, 15]
-
-function difficulty_adjust_food_consumption(pct) {
-    var reduced = (pct * (100 - food_consumption_difficulty_reductions[game.difficulty]) / 100) | 0
-    return ((reduced / 5) | 0) * 5
-}
-
 // Bast temple complex (citywide): food consumption × food_consumption_pct / 100.
 function house_bast_complex_food_pct() {
     var complex = city.get_temple_complex(BUILDING_TEMPLE_COMPLEX_BAST)

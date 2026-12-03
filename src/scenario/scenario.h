@@ -327,6 +327,7 @@ struct scenario_data_t {
     struct {
         int starting_kingdom;
     } settings;
+    uint8_t starting_kingdom_difficulty = 0;
 
     struct sounds_t {
         xstring briefing;
@@ -380,6 +381,7 @@ struct scenario_data_t {
     void apply_editor_allowed_buildings();
     void bind_data(io_buffer* iob, size_t size);
     void init();
+    void init_starting_kingdom();
 
     bool is_desert() const {
         return climate == CLIMATE_DESERT;

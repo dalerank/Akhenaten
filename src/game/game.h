@@ -16,7 +16,8 @@ enum e_difficulty {
     DIFFICULTY_EASY = 1,
     DIFFICULTY_NORMAL = 2,
     DIFFICULTY_HARD = 3,
-    DIFFICULTY_VERY_HARD = 4
+    DIFFICULTY_VERY_HARD = 4,
+    DIFFICULTY_MAX
 };
 
 enum game_option {

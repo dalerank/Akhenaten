@@ -60,10 +60,14 @@ void scenario_data_t::init() {
     carry_monuments = false;
     reset_personal_savings = false;
     scmode = e_scenario_normal;
-    settings.starting_kingdom = difficulty_starting_kingdom();
+    starting_kingdom_difficulty = game_difficulty();
     if (debt_interest_rate <= 0) {
         debt_interest_rate = 10;
     }
+}
+
+void scenario_data_t::init_starting_kingdom() {
+    settings.starting_kingdom = difficulty_starting_kingdom(starting_kingdom_difficulty);
 }
 
 void scenario_data_t::distant_battle_set_enemy_travel_months(int value) {
