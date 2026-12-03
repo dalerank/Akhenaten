@@ -115,7 +115,7 @@ static void prepare_map_for_editing(void) {
     routing().update_all();
 
     g_camera.init();
-    game.paused = false;
+    g_simulation.paused = false;
 }
 
 void game_file_editor_create_scenario(int size) {

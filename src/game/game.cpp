@@ -1,6 +1,4 @@
 ﻿#include "game.h"
-#include "city/city_figures.h"
-#include "city/ratings.h"
 #include "city/city_migration.h"
 #include "game/simulation.h"
 #include "game/game_events.h"
@@ -12,14 +10,9 @@
 #include "building/building_granary.h"
 #include "building/building_burning_ruin.h"
 #include "core/random.h"
-#include "core/profiler.h"
 #include "core/log.h"
 #include "dev/debug.h"
-#include "editor/editor.h"
-#include "platform/arguments.h"
 #include "game/sim_schedule.h"
-#include "city/building_index.h"
-#include "city/city_buildings.h"
 #include "grid/vegetation.h"
 #include "grid/trees.h"
 #include "grid/canals.h"
@@ -56,7 +49,7 @@ declare_console_ref_uint8(gamemonth, g_simulation.simtime.month);
 
 declare_console_command_p(nextyear) {
     g_simulation.simtime.advance_year();
-    game.advance_year();
+    g_simulation.advance_year();
 }
 
 void game_t::animation_timers_init() {
@@ -83,7 +76,7 @@ void game_t::animation_timers_update() {
 }
 
 bool game_t::animation_should_advance(uint32_t speed) {
-    if (!animation || paused || redraw_read_only) {
+    if (!animation || g_simulation.paused || redraw_read_only) {
         return false;
     }
 
@@ -92,73 +85,6 @@ bool game_t::animation_should_advance(uint32_t speed) {
     }
 
     return animation_timers[speed].should_update;
-}
-
-void game_t::update_tick(int simtick) {
-    OZZY_PROFILER_FUNCTION();
-    if (editor_is_active()) {
-        random_generate_next(); // update random to randomize native huts
-        city_figures().update(); // just update the flag figures
-        return;
-    }
-
-    static const bool guard_stub_records = g_args.is_integral_tests();
-    if (guard_stub_records) {
-        city_buildings().stub_records_guard_check("between ticks");
-    }
-
-    g_simulation.schedule.run(SIM_PHASE_TICK_BEGIN, simtick);
-    g_simulation.schedule.run(SIM_PHASE_TICK, simtick);
-    g_simulation.schedule.run(SIM_PHASE_TICK_CITY_END, simtick);
-
-    if (g_simulation.simtime.advance_tick()) {
-        advance_day();
-    }
-
-    g_simulation.schedule.run(SIM_PHASE_TICK_END, simtick);
-
-    if (guard_stub_records) {
-        city_buildings().stub_records_guard_check("during tick");
-        building_index().verify("during tick");
-    }
-}
-
-void game_t::advance_year() {
-    g_simulation.schedule.run(SIM_PHASE_YEAR, g_simulation.simtime.tick);
-}
-
-void game_t::advance_week() {
-    g_simulation.schedule.run(SIM_PHASE_WEEK, g_simulation.simtime.tick);
-}
-
-void game_t::advance_month() {
-    g_simulation.schedule.run(SIM_PHASE_MONTH_CITY, g_simulation.simtime.tick);
-    g_simulation.schedule.run(SIM_PHASE_MONTH, g_simulation.simtime.tick);
-
-    // OG advance_month: the yearly update recomputes the ratings, so December does not also run the monthly one.
-    if (g_simulation.simtime.advance_month()) {
-        advance_year();
-    } else {
-        city_ratings().update(/*yearly_update*/ false);
-    }
-
-    g_simulation.schedule.run(SIM_PHASE_MONTH_END, g_simulation.simtime.tick);
-}
-
-void game_t::advance_day() {
-    OZZY_PROFILER_FUNCTION();
-    //    map_advance_floodplain_growth();
-
-    day_result dr = g_simulation.simtime.advance_day();
-    if (dr.month_advanced) {
-        advance_month();
-    }
-
-    if (dr.week_advanced) {
-        advance_week();
-    }
-
-    g_simulation.schedule.run(SIM_PHASE_DAY, g_simulation.simtime.tick);
 }
 
 void game_t::reload_objects() {

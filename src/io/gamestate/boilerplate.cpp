@@ -507,7 +507,7 @@ void GamestateIO::start_loaded_file() {
     if (show_briefing) {
         events::emit(event_mission_briefing_show_after_load{scenario().campaign_scenario_id});
     } else {
-        game.paused = false;
+        g_simulation.paused = false;
         window_city_show();
         events::emit(event_music_update{true});
     }

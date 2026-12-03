@@ -28,19 +28,43 @@ void ank_global_obj_bind_field(js_State *J, js_StringNode name, tile2i *ptr) {
     js_setproperty(J, -2, name);
 }
 
-ANK_GLOBAL_OBJECT(game, __game,
-    logo_show_patch_message,
-    mission_choice_open_scenario_id,
-    debug_properties,
-    debug_terrain_paint,
-    paused,
-    pause_allow,
-    tick_timer_ms);
+ANK_GLOBAL_OBJECT(game, __game, logo_show_patch_message, mission_choice_open_scenario_id, debug_properties,
+  debug_terrain_paint);
 
 ANK_GLOBAL_OBJECT(g_screen, __screen,
     width,
     height,
     dialog_offset);
+
+bool __game_paused() {
+    return g_simulation.paused;
+}
+ANK_FUNCTION(__game_paused)
+
+void __game_set_paused(bool v) {
+    g_simulation.paused = v;
+}
+ANK_FUNCTION_1(__game_set_paused)
+
+bool __game_pause_allow() {
+    return g_simulation.pause_allow;
+}
+ANK_FUNCTION(__game_pause_allow)
+
+void __game_set_pause_allow(bool v) {
+    g_simulation.pause_allow = v;
+}
+ANK_FUNCTION_1(__game_set_pause_allow)
+
+int __game_tick_timer_ms() {
+    return g_simulation.tick_timer_ms;
+}
+ANK_FUNCTION(__game_tick_timer_ms)
+
+void __game_set_tick_timer_ms(int ms) {
+    g_simulation.tick_timer_ms = ms;
+}
+ANK_FUNCTION_1(__game_set_tick_timer_ms)
 
 int __game_difficulty() { return game_difficulty(); }
 ANK_FUNCTION(__game_difficulty)

@@ -354,7 +354,7 @@ void clouds_t::draw_debug(painter &ctx) {
 void clouds_t::draw_city(painter &ctx) {
     OZZY_PROFILER_FUNCTION();
 
-    if (game.paused
+    if (g_simulation.paused
         || (!g_window_manager.window_is("window_city")
             && !g_window_manager.window_is("window_city_military")
             && !g_window_manager.window_is("window_city_warship")

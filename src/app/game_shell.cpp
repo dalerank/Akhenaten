@@ -4,6 +4,9 @@
 
 #include "game/video_capture_module.h"
 #include "building/construction/build_planner.h"
+#include "city/building_index.h"
+#include "city/city_buildings.h"
+#include "city/city_figures.h"
 #include "core/random.h"
 #include "core/profiler.h"
 #include "core/log.h"
@@ -44,13 +47,13 @@
 static time_millis last_update;
 
 static int get_elapsed_ticks() {
-    if (game.paused || !city_has_loaded) {
+    if (g_simulation.paused || !city_has_loaded) {
         return 0;
     }
 
     int game_speed_index = 0;
     int ticks_per_frame = 1;
-    if (g_simulation.time_runs || game.pause_allow) {
+    if (g_simulation.time_runs || g_simulation.pause_allow) {
         game_speed_index = (100 - game_features::gameopt_game_speed.to_int()) / 10;
         if (game_speed_index >= 10) {
             return 0;
@@ -72,7 +75,7 @@ static int get_elapsed_ticks() {
 
     time_millis now = time_get_millis();
     time_millis diff = now - last_update;
-    if (diff < game.tick_timer_ms) {
+    if (diff < g_simulation.tick_timer_ms) {
         return 0;
     }
 
@@ -99,8 +102,8 @@ bool game_t::check_valid() {
     scenario().init();
     random_init();
 
-    paused = false;
-    pause_allow = false;
+    g_simulation.paused = false;
+    g_simulation.pause_allow = false;
     unsigned int n = g_args.get_thread_count();
     if (n == 0) {
         n = std::thread::hardware_concurrency();
@@ -180,6 +183,27 @@ void game_exit_editor() {
 
     editor_set_active(0);
     events::emit(event_show_main_menu{true});
+}
+
+void game_t::update_tick(int simtick) {
+    OZZY_PROFILER_FUNCTION();
+    if (editor_is_active()) {
+        random_generate_next();  // update random to randomize native huts
+        city_figures().update(); // just update the flag figures
+        return;
+    }
+
+    static const bool guard_stub_records = g_args.is_integral_tests();
+    if (guard_stub_records) {
+        city_buildings().stub_records_guard_check("between ticks");
+    }
+
+    g_simulation.update_tick(simtick);
+
+    if (guard_stub_records) {
+        city_buildings().stub_records_guard_check("during tick");
+        building_index().verify("during tick");
+    }
 }
 
 void game_t::update() {

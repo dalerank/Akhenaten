@@ -4,8 +4,6 @@ game = extend(__game, {
     // -> mission_choice_open_scenario_id
     // -> debug_properties
     // -> debug_terrain_paint
-    // -> paused
-    // -> pause_allow
 
     mission_briefing_scenario_id : 0
     mission_briefing_is_review : false
@@ -22,6 +20,9 @@ game = extend(__game, {
     @is_integral_tests { get: __game_is_integral_tests }
     @version { get: __game_version }
     @difficulty { get: __game_difficulty }
+    @paused { get: __game_paused, set: __game_set_paused }
+    @pause_allow { get: __game_pause_allow, set: __game_set_pause_allow }
+    @tick_timer_ms { get: __game_tick_timer_ms, set: __game_set_tick_timer_ms }
     @debug_render_mode { get: __game_debug_render_mode, set: __game_set_debug_render_mode }
     @debug_render_mode_name { get: __game_debug_render_mode_name, set: __game_set_debug_render_mode_name }
     @last_autosave { get: __game_get_last_autosave }

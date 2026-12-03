@@ -94,8 +94,6 @@ struct game_t {
         MAX_ANIM_TIMERS = 51
     };
 
-    bool paused = false;
-    bool pause_allow = false;
     bool cli_fullscreen = false;
     bool save_debug_texture = false;
 
@@ -113,7 +111,6 @@ struct game_t {
     bool system_language_changed = false;
     uint8_t logo_show_patch_message = 0;
     int mission_choice_open_scenario_id = 0;
-    int tick_timer_ms = 37;
 
     struct {
         xstring last_loaded_mission;
@@ -140,11 +137,6 @@ struct game_t {
 
     void update();
     void update_tick(int simtick);
-
-    void advance_day();
-    void advance_week();
-    void advance_month();
-    void advance_year();
 
     void shutdown();
     bool check_valid();

@@ -386,7 +386,7 @@ public:
                           city_building_stats().generate_figures();
                       }});
         schedule.add(
-          {sim_step_buildings_tick, SIM_PHASE_TICK_BEGIN, [](int) { city_building_stats().update_tick(game.paused); }});
+          {sim_step_buildings_tick, SIM_PHASE_TICK_BEGIN, [](int) { city_building_stats().update_tick(g_simulation.paused); }});
         schedule.add({sim_step_open_water_access, SIM_PHASE_TICK, [](int tick) {
                           if (tick != 19) {
                               return;

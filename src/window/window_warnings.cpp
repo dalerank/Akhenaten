@@ -175,7 +175,7 @@ void window_warnings::draw_foreground(UiFlags flags) {
         }
 
         int offset = top_offset + message_width * i;
-        if (game.paused) {
+        if (g_simulation.paused) {
             offset += 70;
         }
 
@@ -200,7 +200,7 @@ int window_warnings::handle_mouse(const mouse *m) {
 
     int center = (screen_width() - 180) / 2;
     int y0 = top_offset;
-    if (game.paused) {
+    if (g_simulation.paused) {
         y0 += 70;
     }
 
