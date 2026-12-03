@@ -55,29 +55,54 @@ svector<uint64_t, 1024> data;        // -> 8192
 
 ## 构建
 
-上游支持的 Windows 工具链是 **MSVC**（Visual Studio 2022 / Build Tools）。
+### Windows（上游支持的工具链）
+
+需要 **Visual Studio 2022 / Build Tools**（MSVC）。
 
 ```cmd
 cmake -G "Visual Studio 17 2022" -A x64 -S . -B build
 cmake --build build --config Release
 ```
 
-产物在 `build/Release/akhenaten.exe`。运行需要把 `data/` 目录放在 exe 同级：
+产物在 `build/Release/akhenaten.exe`。
+
+### Linux
+
+CI 用的是 `linux-gcc-release-make` preset（GCC + Unix Makefiles）：
+
+```bash
+sudo apt install cmake build-essential libgl1-mesa-dev libssl-dev \
+                 libasound2-dev libpulse-dev meson ninja-build nasm
+cmake --preset linux-gcc-release-make
+cmake --build --preset linux-gcc-release-make --target akhenaten -- -j$(nproc)
+```
+
+产物在 `build/akhenaten`。
+
+### 运行所需数据
+
+无论哪个平台，`data/` 目录要和可执行文件同级（Linux/macOS 是小写 `data/`，
+大小写敏感；Windows 用 `Data/`）：
 
 ```
-akhenaten.exe
-Data\
-  NotoSansSC-Regular.ttf
+akhenaten
+data/
+  NotoSansSC-Regular.ttf   <- 中文字体，必须有
+  neucha.ttf
   pharaoh_*.sgx
   default.map
 ```
 
 游戏数据仍需自备原版 Pharaoh / Cleopatra 安装目录（Steam / GOG 均可）。
 
+> **注意**：`.github/workflows/` 里 linux / windows / bazzite 三个工作流是手工
+> 拼装产物的，已在本分支补上 `NotoSansSC-Regular.ttf` 的拷贝；否则打出来的包
+> 里没有中文字体，中文会显示为空白。Emscripten 未加，因为该分支本身禁用自定义 TTF。
+
 ### 启用中文
 
-```cmd
-akhenaten.exe --language zh
+```bash
+./akhenaten --language zh
 ```
 
 或在「增强设置 → 语言」里选择 **中文 (简体)**。
