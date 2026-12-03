@@ -9,7 +9,7 @@
 #include "game/game_events.h"
 #include "core/system_time.h"
 #include "core/xfunction.h"
-#include "core/hvector.h"
+#include "core/frame_hooks.h"
 
 enum game_option {
     game_opt_none = 0 << 0,
@@ -37,43 +37,6 @@ enum e_session_type {
     e_session_mission = 0,
     e_session_save = 1,
     e_session_custom_map = 2
-};
-
-template <typename Fn, size_t N>
-class frame_hooks {
-public:
-    void add(Fn fn) {
-        std::lock_guard<std::mutex> lock(_mutex);
-        _handlers.push_back(std::move(fn));
-    }
-
-    template <typename... Args>
-    void run(const Args&... args) {
-        std::lock_guard<std::mutex> lock(_mutex);
-        for (auto& handler : _handlers) {
-            handler(args...);
-        }
-    }
-
-    void run_queued() {
-        // A callback may queue the next frame. This mutex is not recursive, and clearing
-        // after the loop would drop that event.
-        hvector<Fn, N> batch;
-        {
-            std::lock_guard<std::mutex> lock(_mutex);
-            for (auto& handler : _handlers) {
-                batch.push_back(std::move(handler));
-            }
-            _handlers.clear();
-        }
-        for (auto& handler : batch) {
-            handler();
-        }
-    }
-
-private:
-    std::mutex _mutex;
-    hvector<Fn, N> _handlers;
 };
 
 struct game_t {
