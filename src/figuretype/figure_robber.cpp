@@ -16,6 +16,7 @@
 #include "core/calc.h"
 #include "core/random.h"
 #include "figuretype/figure_tomb_robber.h"
+#include "game/difficulty.h"
 #include "game/game.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
@@ -27,9 +28,6 @@
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_robber);
 
 namespace {
-
-// OG difficulty_percentage for mansion/palace haul (Very Easy … Very Hard).
-constexpr int k_steal_pct_by_difficulty[5] = {3, 6, 9, 12, 15};
 
 bool building_is_mansion_type(e_building_type type) {
     return type >= BUILDING_PERSONAL_MANSION && type <= BUILDING_DYNASTY_MANSION;
@@ -54,11 +52,6 @@ bool building_is_money_building_type(e_building_type type) {
 
 bool building_is_palace_or_mansion(building &b) {
     return building_is_mansion_type(b.type) || building_is_money_building_type(b.type);
-}
-
-int steal_percentage() {
-    const int diff = std::clamp<int>(game_difficulty(), 0, 4);
-    return k_steal_pct_by_difficulty[diff];
 }
 
 void show_robbery_warning(pcstr key) {
@@ -120,7 +113,7 @@ void steal_from_destination(figure &f) {
         return;
     }
 
-    const int pct = steal_percentage();
+    const int pct = difficulty_robber_steal_pct();
     if (building_is_mansion_type(b->type)) {
         const int amount = calc_adjust_with_percentage<int>(city_kingdome().personal_savings, pct);
         if (amount <= 0) {

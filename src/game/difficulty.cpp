@@ -10,6 +10,7 @@
 #include "js/js_game.h"
 #include "js/js_register.h"
 
+#include <algorithm>
 #include <array>
 
 struct difficulty_level_t {
@@ -22,10 +23,11 @@ struct difficulty_level_t {
     int32_t food_reduction_pct = 0;
     int32_t wolf_attack = 0;
     bool wolf_keeps_attack = true;
+    int32_t robber_steal_pct = 0;
     xstring hint;
 };
 ANK_CONFIG_STRUCT(difficulty_level_t, difficulty, enemies_pct, money_pct, starting_kingdom, sentiment, risk_multiplier,
-  food_reduction_pct, wolf_attack, wolf_keeps_attack, hint)
+  food_reduction_pct, wolf_attack, wolf_keeps_attack, robber_steal_pct, hint)
 
 struct difficulty_rules_t {
     svector<difficulty_level_t, 8> levels;
@@ -40,6 +42,10 @@ namespace {
 
     const difficulty_level_t& current_level() {
         return g_difficulty_levels[game.difficulty()];
+    }
+
+    const difficulty_level_t& clamped_level() {
+        return g_difficulty_levels[std::clamp<int>(game_difficulty(), DIFFICULTY_VERY_EASY, DIFFICULTY_VERY_HARD)];
     }
 } // namespace
 
@@ -103,6 +109,10 @@ int difficulty_adjust_wolf_attack(int attack) {
 
 int difficulty_multiply_risk(int risk_delta) {
     return int(current_level().risk_multiplier * risk_delta);
+}
+
+int difficulty_robber_steal_pct() {
+    return clamped_level().robber_steal_pct;
 }
 
 int difficulty_adjust_food_consumption(int pct) {

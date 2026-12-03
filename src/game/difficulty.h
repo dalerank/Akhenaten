@@ -14,6 +14,8 @@ int difficulty_adjust_wolf_attack(int attack);
 
 int difficulty_multiply_risk(int risk_delta);
 
+int difficulty_robber_steal_pct();
+
 int difficulty_adjust_food_consumption(int pct);
 
 template<typename T>
