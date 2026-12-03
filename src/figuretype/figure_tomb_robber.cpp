@@ -17,6 +17,7 @@
 #include "core/random.h"
 #include "empire/trade_prices.h"
 #include "figure/figure.h"
+#include "game/difficulty.h"
 #include "game/game.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
@@ -37,9 +38,6 @@ constexpr int k_steal_kingdom_penalty_remake = 10;
 constexpr int k_preexisting_kingdom_penalty_remake = 25;
 constexpr int k_professional_dispatched_min = 20;
 constexpr int k_professional_roll = 24; // 1/24 monthly
-
-// OG difficulty_rating for unfinished tombs (Very Easy … Very Hard).
-constexpr int k_og_kingdom_by_difficulty[5] = {2, 4, 6, 8, 10};
 
 int count_active_tomb_robbers() {
     int n = 0;
@@ -189,8 +187,7 @@ bool city_has_unfinished_burial_tomb() {
 }
 
 int og_kingdom_penalty(bool unfinished) {
-    const int diff = std::clamp<int>(game_difficulty(), 0, 4);
-    const int full = k_og_kingdom_by_difficulty[diff];
+    const int full = difficulty_tomb_robbery_kingdom_penalty();
     return unfinished ? full : full / 2;
 }
 

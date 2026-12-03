@@ -24,10 +24,11 @@ struct difficulty_level_t {
     int32_t wolf_attack = 0;
     bool wolf_keeps_attack = true;
     int32_t robber_steal_pct = 0;
+    int32_t tomb_robbery_kingdom_penalty = 0;
     xstring hint;
 };
 ANK_CONFIG_STRUCT(difficulty_level_t, difficulty, enemies_pct, money_pct, starting_kingdom, sentiment, risk_multiplier,
-  food_reduction_pct, wolf_attack, wolf_keeps_attack, robber_steal_pct, hint)
+  food_reduction_pct, wolf_attack, wolf_keeps_attack, robber_steal_pct, tomb_robbery_kingdom_penalty, hint)
 
 struct difficulty_rules_t {
     svector<difficulty_level_t, 8> levels;
@@ -113,6 +114,10 @@ int difficulty_multiply_risk(int risk_delta) {
 
 int difficulty_robber_steal_pct() {
     return clamped_level().robber_steal_pct;
+}
+
+int difficulty_tomb_robbery_kingdom_penalty() {
+    return clamped_level().tomb_robbery_kingdom_penalty;
 }
 
 int difficulty_adjust_food_consumption(int pct) {

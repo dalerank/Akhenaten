@@ -16,6 +16,8 @@ int difficulty_multiply_risk(int risk_delta);
 
 int difficulty_robber_steal_pct();
 
+int difficulty_tomb_robbery_kingdom_penalty();
+
 int difficulty_adjust_food_consumption(int pct);
 
 template<typename T>
