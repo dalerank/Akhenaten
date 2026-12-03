@@ -20,6 +20,7 @@
 #include "app/app.h"
 #include "game/file_editor.h"
 #include "game/game.h"
+#include "game/session.h"
 #include "game/game_config.h"
 #include "editor/editor.h"
 #include "game/mission.h"
@@ -525,9 +526,18 @@ int __game_screen_width() { return screen_width(); } ANK_FUNCTION(__game_screen_
 int __game_screen_height() { return screen_height(); } ANK_FUNCTION(__game_screen_height)
 int __game_frame() { return game.frame; } ANK_FUNCTION(__game_frame)
 int __game_time_millis() { return (int)time_get_millis(); } ANK_FUNCTION(__game_time_millis)
-bool __game_session_active() { return game.session.active; } ANK_FUNCTION(__game_session_active)
-int __game_session_last_loaded_kind() { return (int)game.session.last_loaded; } ANK_FUNCTION(__game_session_last_loaded_kind)
-xstring __game_session_last_loaded_mission() { return game.session.last_loaded_mission.empty() ? "" : game.session.last_loaded_mission; } ANK_FUNCTION(__game_session_last_loaded_mission)
+bool __game_session_active() {
+    return game_session().active;
+}
+ANK_FUNCTION(__game_session_active)
+int __game_session_last_loaded_kind() {
+    return (int)game_session().last_loaded;
+}
+ANK_FUNCTION(__game_session_last_loaded_kind)
+xstring __game_session_last_loaded_mission() {
+    return game_session().last_loaded_mission.empty() ? "" : game_session().last_loaded_mission;
+}
+ANK_FUNCTION(__game_session_last_loaded_mission)
 xstring __game_version() { return get_version(); } ANK_FUNCTION(__game_version)
 xstring __game_recent_log_errors(int max_lines) { return logs::recent_errors(max_lines); } ANK_FUNCTION_1(__game_recent_log_errors)
 xstring __game_recent_log_tail(int max_lines) { return logs::recent_log_tail(max_lines); } ANK_FUNCTION_1(__game_recent_log_tail)

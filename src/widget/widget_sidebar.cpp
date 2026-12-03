@@ -16,7 +16,7 @@
 #include "window/message_dialog.h"
 #include "window/autoconfig_window.h"
 #include "sound/sound.h"
-#include "game/game.h"
+#include "game/session.h"
 
 #include "js/js_register.h"
 
@@ -40,7 +40,7 @@ ui::sidebar_window g_sidebar;
 void ui::sidebar_window_expanded_t::archive_load(archive arch) {
     autoconfig_window::archive_load(arch);
 
-    if (game.session.active) {
+    if (game_session().active) {
         init();
     }
 }
@@ -168,7 +168,7 @@ void ui::sidebar_window_collapsed_t::expand() {
 void ui::sidebar_window_collapsed_t::archive_load(archive arch) {
     autoconfig_window::archive_load(arch);
 
-    if (game.session.active) {
+    if (game_session().active) {
         init();
     }
 }

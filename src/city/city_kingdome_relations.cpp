@@ -20,7 +20,7 @@
 #include "game/difficulty.h"
 #include "scenario/scenario_invasion.h"
 #include "scenario/scenario.h"
-#include "game/game.h"
+#include "game/session.h"
 #include "scenario/criteria.h"
 #include "game/game_config.h"
 

@@ -12,6 +12,7 @@
 #include "core/settings_vars.h"
 #include "core/vfs/vfs.h"
 #include "game/game.h"
+#include "game/session.h"
 #include "graphics/elements/lang_text.h"
 #include "io/gamestate/boilerplate.h"
 #include "window/popup_dialog.h"
@@ -280,7 +281,7 @@ bool mods_manager_t::apply_saved_mods() {
     }
     remount();
 
-    const xstring save = game.session.last_loaded_mission;
+    const xstring save = game_session().last_loaded_mission;
     logs::info("[mods] switched to the save's mods (%s), reloading %s", mods_describe(saved).c_str(), save.c_str());
     // Frame end events run before js_vm_frame_end, and one queued from a callback runs a frame
     // later: the double hop loads the save after the scripts of the new mod set are in.

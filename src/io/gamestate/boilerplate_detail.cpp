@@ -32,6 +32,7 @@
 #include "grid/routing/routing.h"
 #include "file_schemas.h"
 #include "game/game.h"
+#include "game/session.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "game/undo.h"
@@ -87,7 +88,7 @@ void GamestateLoadDetail::post_load() {
     city_set_player_name(game_features::gameopt_player_name.to_string());
     mission_id_t missionid(scenario().campaign_scenario_id);
 
-    bool is_new_mission = (game.session.last_loaded == e_session_mission);
+    bool is_new_mission = (game_session().last_loaded == e_session_mission);
     if (is_new_mission) {
         scenario().vars.clear();
     }
@@ -144,7 +145,7 @@ void GamestateLoadDetail::post_load() {
     }
 
     // city data special cases
-    switch (game.session.last_loaded) {
+    switch (game_session().last_loaded) {
     default:
         assert(false);
         break;
@@ -154,7 +155,7 @@ void GamestateLoadDetail::post_load() {
         city_init_campaign_mission();
         g_empire.init_mission_resources(scenario().init_resources);
         // Pass JS player_rank from load_metadata � not campaign_scenario_id.
-        city_kingdome().load_scenario(city_kingdome().player_rank, game.session.last_loaded);
+        city_kingdome().load_scenario(city_kingdome().player_rank, game_session().last_loaded);
         events::emit(event_building_menu_update{ "stage_normal" });
         break;
 
@@ -165,7 +166,7 @@ void GamestateLoadDetail::post_load() {
     case e_session_custom_map:
         city_init_custom_map();
         g_empire.init_mission_resources(scenario().init_resources);
-        city_kingdome().load_scenario(city_kingdome().player_rank, game.session.last_loaded);
+        city_kingdome().load_scenario(city_kingdome().player_rank, game_session().last_loaded);
         events::emit(event_building_menu_update{ "stage_normal" });
         break;
     }
@@ -175,7 +176,7 @@ void GamestateLoadDetail::post_load() {
 
     map_tiles_gardens_update_all();
 
-    events::emit(event_level_post_load{static_cast<int>(game.session.last_loaded), scenario().campaign_scenario_id});
+    events::emit(event_level_post_load{static_cast<int>(game_session().last_loaded), scenario().campaign_scenario_id});
 }
 
 
@@ -202,8 +203,8 @@ bool GamestateLoadDetail::load_mission_map_raw(int scenario_id, const char *map_
     g_campaign_carry = saved_troops;
 
     // Campaign session so post_load() applies JS metadata as a new mission (not custom-map hacks).
-    game.session.last_loaded = e_session_mission;
-    game.session.last_loaded_mission = map_path;
+    game_session().last_loaded = e_session_mission;
+    game_session().last_loaded_mission = map_path;
     scenario().campaign_scenario_id = scenario_id;
     scenario().scmode = e_scenario_normal;
     return true;

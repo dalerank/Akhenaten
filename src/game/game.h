@@ -32,13 +32,6 @@ struct fps_data_t {
     uint32_t last_update_time;
 };
 
-enum e_session_type {
-    e_session_none = -1,
-    e_session_mission = 0,
-    e_session_save = 1,
-    e_session_custom_map = 2
-};
-
 struct game_t {
     using serial_event_t = xfunction<void()>;
     using frame_phase_ms_handler_t = xfunction<void(double game_update_ms, double draw_ms)>;
@@ -52,12 +45,6 @@ struct game_t {
     // animations or count sound views again.
     bool redraw_read_only = false;
     uint32_t frame = 0;
-
-    struct {
-        xstring last_loaded_mission;
-        e_session_type last_loaded = e_session_none;
-        bool active = false;
-    } session;
 
     fps_data_t fps = {0, 0, 0};
     animation_timer animation_timers[MAX_ANIM_TIMERS];

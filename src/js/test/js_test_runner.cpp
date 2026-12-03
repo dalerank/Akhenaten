@@ -33,6 +33,7 @@
 #include "figuretype/figure_plagued_citizen.h"
 #include "game/autosave_module.h"
 #include "game/game.h"
+#include "game/session.h"
 #include "game/game_events.h"
 #include "graphics/image.h"
 #include "graphics/image_groups.h"
@@ -273,7 +274,7 @@ void __test_run_console_command(pcstr command) {
 ANK_FUNCTION_1(__test_run_console_command);
 
 bool __test_start_city_session(pcstr map_path) {
-    if (game.session.active) {
+    if (game_session().active) {
         return true;
     }
 
@@ -289,7 +290,7 @@ bool __test_start_city_session(pcstr map_path) {
     cities[0].type = EMPIRE_CITY_OURS;
     cities[0].in_use = true;
 
-    return game.session.active;
+    return game_session().active;
 }
 ANK_FUNCTION_1(__test_start_city_session);
 
@@ -301,7 +302,7 @@ void test_reset_session_between_tests() {
     if (editor_is_active()) {
         editor_set_active(0);
     }
-    game.session.active = false;
+    game_session().active = false;
     scenario().events.clear_for_editor();
     events::emit(event_show_main_menu{false});
     events::process();
@@ -587,7 +588,7 @@ ANK_FUNCTION_1(__test_ironwill_exempt);
 
 // Headless: no frame pump, no rendering, no per-frame anti_scum roll — only what game_t::update does per tick.
 static int __test_run_ticks(int n) {
-    if (!game.session.active || editor_is_active()) {
+    if (!game_session().active || editor_is_active()) {
         logs::error("[test] __test_run_ticks: no active city session");
         return 0;
     }

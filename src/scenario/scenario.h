@@ -30,7 +30,7 @@ struct event_mission_won {
 
 /** Emitted at end of GamestateIO post_load() after city/on_post_load (save, mission pak, map). */
 struct event_level_post_load {
-    int session_kind; ///< e_session_type (game/game.h), stored as int for JS bindings
+    int session_kind; ///< e_session_type (game/session.h), stored as int for JS bindings
     int scenario_id;
 };
 

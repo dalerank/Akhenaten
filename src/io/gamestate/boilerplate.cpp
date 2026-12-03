@@ -67,6 +67,7 @@
 #include "grid/clay.h"
 #include "grid/gems.h"
 #include "game/game.h"
+#include "game/session.h"
 #include "editor/editor.h"
 #include "scenario/criteria.h"
 #include "scenario/demand_change.h"
@@ -293,8 +294,8 @@ bool GamestateIO::load_og_savegame(pcstr full_path, bool start_immediately) {
       full_path, mission, report.buildings, report.buildings_dropped, report.buildings_runtime_unmapped,
       report.figures_dropped, report.legions, report.formations_dropped, report.events_synced, report.events_unmatched);
 
-    game.session.last_loaded = e_session_save;
-    game.session.last_loaded_mission = full_path;
+    game_session().last_loaded = e_session_save;
+    game_session().last_loaded_mission = full_path;
     GamestateLoadDetail::post_load();
     og::load_after_post_load(original);
 
@@ -317,8 +318,8 @@ static bool load_savegame_reader(vfs::reader savegame, e_file_format file_format
         return false;
     }
 
-    game.session.last_loaded = e_session_save;
-    game.session.last_loaded_mission = name;
+    game_session().last_loaded = e_session_save;
+    game_session().last_loaded_mission = name;
     GamestateLoadDetail::post_load();
 
     if (start_immediately) {
@@ -375,8 +376,8 @@ bool GamestateIO::load_map(pcstr filename, bool relative, bool start_immediately
         return false;
     }
 
-    game.session.last_loaded = e_session_custom_map;
-    game.session.last_loaded_mission = filename;
+    game_session().last_loaded = e_session_custom_map;
+    game_session().last_loaded_mission = filename;
     scenario().campaign_scenario_id = get_custom_mission_id(filename);
     // temp hack, custom map missions have no cities
     auto cities = g_empire.get_cities();
@@ -411,7 +412,7 @@ bool GamestateIO::load_map(pcstr filename, bool relative, bool start_immediately
 
 void GamestateIO::start_loaded_file() {
     // build the map grids when loading MAP files
-    if (game.session.last_loaded != e_session_save) {
+    if (game_session().last_loaded != e_session_save) {
         // initialize grids
         map_tiles_update_all_elevation();
         map_tiles_river_refresh_entire();
@@ -490,7 +491,7 @@ void GamestateIO::start_loaded_file() {
     autoconfig_window::before_mission_start();
     events::emit(event_mission_start{scenario().campaign_scenario_id});
 
-    if (game.session.last_loaded == e_session_mission) {
+    if (game_session().last_loaded == e_session_mission) {
         g_campaign_carry.activate_for_mission(scenario().carry_troops_mask);
         g_campaign_carry.post_notice_if_needed();
         // Monument store survives missions without carry_monuments (e.g. Maritis 50).
@@ -501,9 +502,9 @@ void GamestateIO::start_loaded_file() {
 
     city_before_start_simulation();
     game.before_start_simulation();
-    game.session.active = true;
+    game_session().active = true;
 
-    const bool show_briefing = (game.session.last_loaded == e_session_mission);
+    const bool show_briefing = (game_session().last_loaded == e_session_mission);
     if (show_briefing) {
         events::emit(event_mission_briefing_show_after_load{scenario().campaign_scenario_id});
     } else {
@@ -513,7 +514,7 @@ void GamestateIO::start_loaded_file() {
     }
 
     events::process();
-    game.session.last_loaded = e_session_none;
+    game_session().last_loaded = e_session_none;
 }
 
 bool GamestateIO::delete_savegame(vfs::path filename_short) {
@@ -544,7 +545,7 @@ declare_console_command_p(save_map) {
         return;
     }
 
-    if (!game.session.active) {
+    if (!game_session().active) {
         out.print("Error: No active game session. Please load a map or start a mission first.\n");
         return;
     }
