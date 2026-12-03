@@ -13,6 +13,7 @@
 #include "core/random.h"
 #include "figure/figure.h"
 #include "figuretype/figure_governor.h"
+#include "game/difficulty.h"
 #include "game/game.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
@@ -39,9 +40,6 @@ constexpr e_building_type k_mansion_types[3] = {
     BUILDING_DYNASTY_MANSION,
 };
 
-// OG enemy_theft_percentages by difficulty.
-constexpr int k_enemy_theft_pct[5] = {0, 15, 30, 60, 100};
-
 } // namespace
 
 void building_mansion::on_place(int orientation, int variant) {
@@ -61,8 +59,7 @@ void building_mansion::on_post_load() {
 void building_mansion::on_before_collapse() {
     // OG destroy_enemy mansion: lose difficulty-% of personal_savings (not on fire/collapse).
     if (base.destroy_reason == e_destroy_enemy) {
-        const int diff = std::clamp<int>(game_difficulty(), 0, 4);
-        const int pct = k_enemy_theft_pct[diff];
+        const int pct = difficulty_mansion_enemy_theft_pct();
         const int amount = calc_adjust_with_percentage<int>((int)city_kingdome().personal_savings, pct);
         if (amount > 0) {
             if (city_kingdome().personal_savings >= (uint16_t)amount) {
