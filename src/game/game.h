@@ -134,6 +134,11 @@ struct game_t {
     frame_hooks<serial_event_t, 8> on_debug_ui_draw;
 
     ::painter painter();
+
+private:
+    int elapsed_ticks();
+
+    time_millis last_update = 0;
 };
 
 extern game_t game;

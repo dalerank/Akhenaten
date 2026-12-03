@@ -44,9 +44,7 @@
     return ctx;
 }
 
-static time_millis last_update;
-
-static int get_elapsed_ticks() {
+int game_t::elapsed_ticks() {
     if (g_simulation.paused || !city_has_loaded) {
         return 0;
     }
@@ -209,7 +207,7 @@ void game_t::update() {
     OZZY_PROFILER_FUNCTION();
     animation_timers_update();
 
-    int num_ticks = get_elapsed_ticks();
+    int num_ticks = elapsed_ticks();
     for (int i = 0; i < num_ticks; i++) {
         update_tick(g_simulation.simtime.tick);
         // Above 100% speed one frame runs several ticks; handlers must see the tick that emitted the event.

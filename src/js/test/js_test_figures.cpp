@@ -29,7 +29,7 @@
 #include <algorithm>
 
 // Force figures.reset()+action_perform. Needed when --integraltests pumps
-// frames faster than tick_timer_ms (get_elapsed_ticks ? 0).
+// frames faster than tick_timer_ms (game_t::elapsed_ticks ? 0).
 static void __test_figures_update() {
     city_figures().update();
 }
