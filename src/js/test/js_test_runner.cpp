@@ -33,6 +33,7 @@
 #include "figuretype/figure_plagued_citizen.h"
 #include "game/autosave_module.h"
 #include "game/game.h"
+#include "game/animation_timers.h"
 #include "game/session.h"
 #include "game/game_events.h"
 #include "graphics/image.h"
@@ -618,9 +619,7 @@ static void __test_draw_frames(int n) {
     for (int i = 0; i < n && !g_app.quit; ++i) {
         clock = std::max<time_millis>(SDL_GetTicks(), clock + 1000);
         time_set_millis(clock);
-        for (auto& timer : game.animation_timers) {
-            timer.should_update = true;
-        }
+        animation_timers().fire_all();
         game.frame_begin();
         game.on_pre_present.run();
         platform_renderer_render();

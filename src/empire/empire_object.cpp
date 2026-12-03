@@ -15,7 +15,7 @@
 #include "io/gamestate/boilerplate.h"
 #include "io/chunk_serializer.h"
 #include "scenario/empire.h"
-#include "game/game.h"
+#include "game/animation_timers.h"
 #include "dev/debug.h"
 #include "js/js_register.h"
 
@@ -786,7 +786,7 @@ static int get_animation_offset(int image_id, int current_index) {
 
     const image_t* img = image_get(image_id);
     int animation_speed = img->animation.speed_id;
-    if (!game.animation_should_advance(animation_speed))
+    if (!animation_timers().should_advance(animation_speed))
         return current_index;
 
     if (img->animation.can_reverse) {

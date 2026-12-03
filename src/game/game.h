@@ -1,7 +1,6 @@
 #pragma once
 
 #include "graphics/painter.h"
-#include "graphics/animation.h"
 #include "overlays/city_overlay_fwd.h"
 #include "core/xstring.h"
 #include "core/threading.h"
@@ -36,22 +35,10 @@ struct game_t {
     using serial_event_t = xfunction<void()>;
     using frame_phase_ms_handler_t = xfunction<void(double game_update_ms, double draw_ms)>;
 
-    enum {
-        MAX_ANIM_TIMERS = 51
-    };
-
-    bool animation = false;
-    // A second city draw in the same frame (figure snapshot) shows the scene but must not step
-    // animations or count sound views again.
-    bool redraw_read_only = false;
     uint32_t frame = 0;
 
     fps_data_t fps = {0, 0, 0};
-    animation_timer animation_timers[MAX_ANIM_TIMERS];
 
-    void animation_timers_init();
-    void animation_timers_update();
-    bool animation_should_advance(uint32_t speed);
     void reload_objects();
 
     void update();

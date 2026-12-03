@@ -65,6 +65,7 @@
 #include "building/building_transport_wharf.h"
 #include "grid/water.h"
 #include "game/game.h"
+#include "game/animation_timers.h"
 #include "widget/debug_console.h"
 #include "core/threading.h"
 #include "building/building.h"
@@ -466,10 +467,10 @@ void screen_city_t::draw_isometric_mark_sound(int building_id, int grid_offset, 
             color_mask = COLOR_MASK_RED;
         }
 
-        if (!game.redraw_read_only) {
+        if (!animation_timers().redraw_read_only) {
             sound_city().view_queue.push(building_id, grid_offset, direction, pixel);
         }
-    } else if (!game.redraw_read_only) {
+    } else if (!animation_timers().redraw_read_only) {
         sound_city().view_queue.push(0, grid_offset, direction, pixel);
     }
 }
@@ -1197,7 +1198,7 @@ void screen_city_t::draw(painter &ctx) {
 void screen_city_t::draw_for_figure(painter &ctx, int figure_id) {
     draw_phase::scope draw_scope;
     set_city_clip_rectangle(ctx);
-    const bool was_read_only = std::exchange(game.redraw_read_only, true);
+    const bool was_read_only = std::exchange(animation_timers().redraw_read_only, true);
 
     if (g_city_overlay.get()) {
         draw_with_overlay(ctx, figure_id);
@@ -1205,7 +1206,7 @@ void screen_city_t::draw_for_figure(painter &ctx, int figure_id) {
         draw_without_overlay(ctx, figure_id);
     }
 
-    game.redraw_read_only = was_read_only;
+    animation_timers().redraw_read_only = was_read_only;
     graphics_reset_clip_rectangle();
 }
 

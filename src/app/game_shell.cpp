@@ -1,4 +1,5 @@
 #include "game/game.h"
+#include "game/animation_timers.h"
 #include "sound/sound_music.h"
 #include "core/draw_phase.h"
 
@@ -205,7 +206,7 @@ void game_t::update_tick(int simtick) {
 
 void game_t::update() {
     OZZY_PROFILER_FUNCTION();
-    animation_timers_update();
+    animation_timers().update();
 
     int num_ticks = elapsed_ticks();
     for (int i = 0; i < num_ticks; i++) {

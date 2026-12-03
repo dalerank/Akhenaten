@@ -26,6 +26,7 @@
 #include "grid/sprite.h"
 #include "grid/terrain.h"
 #include "game/game.h"
+#include "game/animation_timers.h"
 #include "input/input.h"
 #include "window/window_advisors.h"
 #include "window/autoconfig_window.h"
@@ -228,7 +229,7 @@ void window_info_init(tile2i tile, bool avoid_mouse) {
 static void window_info_draw_background(int) {
     auto &context = def_object_info;
 
-    game.animation = false;
+    animation_timers().enabled = false;
     window_city_draw_panels();
     js_call_event_handlers("top_menu_draw", {});
     window_city_draw();

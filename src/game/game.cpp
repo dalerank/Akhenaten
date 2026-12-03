@@ -2,6 +2,7 @@
 #include "city/city_migration.h"
 #include "game/simulation.h"
 #include "game/game_events.h"
+#include "game/animation_timers.h"
 #include "grid/grid.h"
 #include "figure/figure_names.h"
 
@@ -52,41 +53,6 @@ declare_console_command_p(nextyear) {
     g_simulation.advance_year();
 }
 
-void game_t::animation_timers_init() {
-    for (auto &timer: animation_timers) {
-        timer.last_update = 0;
-        timer.should_update = false;
-    }
-}
-
-void game_t::animation_timers_update() {
-    time_millis now_millis = time_get_millis();
-    for (auto &timer : animation_timers) {
-        timer.should_update = false;
-    }
-
-    unsigned int delay_millis = 0;
-    for (auto &timer: animation_timers) {
-        if (now_millis - timer.last_update >= delay_millis) {
-            timer.should_update = true;
-            timer.last_update = now_millis;
-        }
-        delay_millis += 20;
-    }
-}
-
-bool game_t::animation_should_advance(uint32_t speed) {
-    if (!animation || g_simulation.paused || redraw_read_only) {
-        return false;
-    }
-
-    if (speed >= MAX_ANIM_TIMERS) {
-        return false;
-    }
-
-    return animation_timers[speed].should_update;
-}
-
 void game_t::reload_objects() {
     city_reload_objects();
 
@@ -98,7 +64,7 @@ void game_t::reload_language() {
 }
 
 void game_t::frame_end() {
-    animation = true;
+    animation_timers().enabled = true;
 
     on_frame_end.run_queued();
 }
@@ -108,7 +74,7 @@ void game_t::start_session() {
     g_simulation.reset_systems();
     events::start_session();
     init_state();
-    animation_timers_init();
+    animation_timers().init();
     figure_name_init();
     grids().clear_all();
 }
