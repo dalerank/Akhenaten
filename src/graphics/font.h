@@ -23,6 +23,9 @@ font_options_t& font_options();
 
 bool font_use_utf();
 
+// True when styles alias one shared glyph atlas and are tinted at draw time.
+bool font_use_shared_rasters();
+
 using fonts_vec = std::array<e_font, 2>;
 
 struct font_glyph {
@@ -53,6 +56,10 @@ struct font_definition {
      * @return Offset to subtract from y coordinate
      */
     int (*image_y_offset)(const uint8_t *c, int image_height, int line_height);
+
+    // Style colour from the localization font_config. Only consulted when the active pack
+    // shares one white glyph atlas between styles (see font_config::raster_of).
+    uint32_t color = 0xffffffffu;
 };
 
 /**

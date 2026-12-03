@@ -11,6 +11,26 @@
 #include "graphics/window.h"
 #include "game/game.h"
 
+// CJK text carries no spaces; treat every ideograph / fullwidth glyph as its own word so
+// message bodies wrap inside the box instead of running off to the right.
+static bool is_cjk_codepoint(uint32_t cp) {
+    return (cp >= 0x2E80 && cp <= 0x9FFF)    // CJK radicals, kana, unified ideographs
+        || (cp >= 0xAC00 && cp <= 0xD7AF)    // Hangul syllables
+        || (cp >= 0xF900 && cp <= 0xFAFF)    // CJK compatibility ideographs
+        || (cp >= 0xFE30 && cp <= 0xFE4F)    // CJK compatibility forms
+        || (cp >= 0xFF00 && cp <= 0xFF65);   // fullwidth forms
+}
+
+static uint32_t decode_utf8_at(const uint8_t* s, int num_bytes) {
+    switch (num_bytes) {
+    case 1: return s[0];
+    case 2: return ((s[0] & 0x1F) << 6) | (s[1] & 0x3F);
+    case 3: return ((s[0] & 0x0F) << 12) | ((s[1] & 0x3F) << 6) | (s[2] & 0x3F);
+    case 4: return ((s[0] & 0x07) << 18) | ((s[1] & 0x3F) << 12) | ((s[2] & 0x3F) << 6) | (s[3] & 0x3F);
+    default: return s[0];
+    }
+}
+
 int rich_text_t::init(pcstr text, vec2i ptext, int width_blocks, int height_blocks, bool adjust_width_on_no_scroll) {
     x_text = ptext.x;
     y_text = ptext.y;
@@ -172,6 +192,7 @@ int rich_text_t::get_word_width(pcstr str, int in_link, int* num_chars) {
             }
         }
         int num_bytes = 1;
+        const uint8_t* char_start = (const uint8_t*)str;
         if (*str == ' ') {
             if (word_char_seen) {
                 break;
@@ -209,13 +230,17 @@ int rich_text_t::get_word_width(pcstr str, int in_link, int* num_chars) {
         }
         str += num_bytes;
         *num_chars += num_bytes;
+
+        if (is_cjk_codepoint(decode_utf8_at(char_start, (int)((const uint8_t*)str - char_start)))) {
+            break;
+        }
     }
     
     // Remove letter_spacing after the last character
     if (word_char_seen && last_letter_spacing > 0) {
         width -= last_letter_spacing;
     }
-    
+
     return width;
 }
 

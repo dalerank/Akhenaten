@@ -15,11 +15,14 @@ inline void add_symbols_to_font_packer(image_packer &font_packer,
         DynamicFont::Charset charset;
         charset.AddCodepoint(codepoint);
 
+        // Aliased styles reuse another style's atlas, so every raster is baked white and
+        // recoloured per style by painter::img_letter().
+        const uint32_t bake_color = font_use_shared_rasters() ? 0xffffffffu : fconfig.color;
         uint8_t colors[4] = {
-            uint8_t((fconfig.color >> 16) & 0xff),
-            uint8_t((fconfig.color >> 8) & 0xff),
-            uint8_t((fconfig.color >> 0) & 0xff),
-            uint8_t((fconfig.color >> 24) & 0xff)
+            uint8_t((bake_color >> 16) & 0xff),
+            uint8_t((bake_color >> 8) & 0xff),
+            uint8_t((bake_color >> 0) & 0xff),
+            uint8_t((bake_color >> 24) & 0xff)
         };
         // padding=0, fit=true to create bitmaps with exact glyph dimensions
         DynamicFont::Atlas atlas(symbols_font, fconfig.size, charset, DynamicFont::RenderMode::COLOR, 0, true, colors, fconfig.bold, fconfig.shadow_offset);
@@ -106,6 +109,9 @@ bool fill_font_packer_pc(image_packer &font_packer,
     }
 
     for (const auto &fconfig : font_configs) {
+        if (fconfig.raster_of >= 0) {
+            continue; // aliased style: glyphs are copied from its raster source
+        }
         add_symbols_to_font_packer(font_packer, font_pack, resolved_font_path.c_str(), fconfig, utf8_symbols, cp_index);
         font_definition_ref(fconfig.type)->line_height = fconfig.line_height;
         font_definition_ref(fconfig.type)->letter_spacing = fconfig.letter_spacing;

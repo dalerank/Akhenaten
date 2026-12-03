@@ -32,10 +32,12 @@ void game_language::decode_symbols(font_utf8_symbols_t& out) const {
         return;
     }
 
-    svector<bstring32, 1024> data_str;
+    // CJK packs carry a few thousand codepoints in the symbols list; the original 1024
+    // capacity silently overflowed svector and corrupted the stack (crash on load).
+    svector<bstring32, 8192> data_str;
     string_to_array_t(data_str, symbols.c_str(), ',');
 
-    svector<uint64_t, 1024> data;
+    svector<uint64_t, 8192> data;
     for (const auto& x : data_str) {
         char sym[8] = {0};
         memcpy(sym, (uint32_t*)x.c_str(), 4);
@@ -74,6 +76,13 @@ static int image_y_offset_none(const uint8_t *c, int image_height, int line_heig
 static int image_y_offset_default(const uint8_t *c, int image_height, int line_height);
 
 uint32_t base_color_for_font(e_font font) {
+    // Defined above g_font_data, so go through the accessor instead of the variable.
+    if (font_use_shared_rasters()) {
+        // Glyphs are baked white and every style keeps its own colour in the definition.
+        const font_definition* def = font_definition_for(font);
+        return (def && def->color) ? def->color : COLOR_MASK_NONE;
+    }
+
     if (font == FONT_SMALL_PLAIN || font == FONT_SMALL_OUTLINED || font == FONT_SMALL_SHADED)
         return COLOR_FONT_PLAIN;
     return COLOR_MASK_NONE;
@@ -127,6 +136,9 @@ struct font_data_t {
     bool force_utf_font = false; // set when Pharaoh_Fonts.sg3 is unavailable
     bool needs_regeneration = false;
     bool use_internal_only = false;
+    // True when the active localization reuses glyph atlases across styles
+    // (font_config::raster_of). Glyphs are then baked white and tinted per style.
+    bool use_shared_rasters = false;
     fn_fill_font_packer_t fill_font_packer = nullptr;
 };
 
@@ -139,6 +151,10 @@ font_options_t& font_options() {
 
 bool font_use_utf() {
     return g_font_data.use_utf_font;
+}
+
+bool font_use_shared_rasters() {
+    return g_font_data.use_shared_rasters;
 }
 
 static int image_y_offset_none(const uint8_t *c, int image_height, int line_height) {
@@ -322,8 +338,36 @@ void font_atlas_regenerate() {
         g_font_data.use_utf_font = true;
     }
 
+    // CJK packs reuse one rasterised atlas across several styles: PACK_CUSTOM_FONT owns only
+    // 6500 image ids, so 11 styles x N ideographs never fits. Count the styles that really
+    // rasterise; the rest are aliased onto them and tinted at draw time.
+    g_font_data.use_shared_rasters = false;
+    for (const auto& cfg : font_configs) {
+        if (g_font_data.use_utf_font && cfg.raster_of >= 0) {
+            g_font_data.use_shared_rasters = true;
+            break;
+        }
+    }
+
+    int raster_styles = 0;
+    for (const auto& cfg : font_configs) {
+        if (!g_font_data.use_shared_rasters || cfg.raster_of < 0) {
+            ++raster_styles;
+        }
+    }
+    if (raster_styles == 0) {
+        raster_styles = 1;
+    }
+
     // Reset before applying font_configs so a previous session's tweaks never leak into an EN run.
     g_font_data.font_definitions = DEFINITIONS_DEFAULT;
+
+    for (const auto& cfg : font_configs) {
+        font_definition* def = font_definition_ref(cfg.type);
+        def->line_height = cfg.line_height;
+        def->letter_spacing = cfg.letter_spacing;
+        def->color = cfg.color;
+    }
 
     // Add basic latin characters (ASCII 32-126) to ensure they are always generated from the TTF font
     // This ensures visual consistency between latin and UTF-8 characters
@@ -344,7 +388,7 @@ void font_atlas_regenerate() {
     }
 
     const int glyph_ids = std::max(0, image_pak_ids_end(PACK_CUSTOM_FONT) - font_pack.index);
-    const size_t max_symbols = font_configs.size() == 0 ? utf8_symbols.size() : glyph_ids / font_configs.size();
+    const size_t max_symbols = glyph_ids / (size_t)raster_styles;
     if (utf8_symbols.size() > max_symbols) {
         logs::error("font: glyph ids do not fit in the %d ids from %d, %u of %u codepoints dropped", glyph_ids,
           font_pack.index, (unsigned)(utf8_symbols.size() - max_symbols), (unsigned)utf8_symbols.size());
@@ -363,7 +407,7 @@ void font_atlas_regenerate() {
 
     // Initialize packer
     vec2i max_texture_sizes = g_render.get_max_image_size();
-    font_packer.init(utf8_symbols.size() * font_configs.size(), max_texture_sizes);
+    font_packer.init(utf8_symbols.size() * (size_t)raster_styles, max_texture_sizes);
 
     int cp_index = 0;
     if (!font_options().custom_font.empty()) {
@@ -419,6 +463,22 @@ void font_atlas_regenerate() {
         imagepak::update_max_imgid(image_id);
 
         font_set_letter_id((e_font)img.temp.font_type, img.temp.symdeck, image_id, { img.temp.bearing_x, img.temp.bearing_y });
+    }
+
+    // Styles that do not own a raster alias the glyph map of their source style. The glyph
+    // images are white, so each style's colour is applied by painter::img_letter().
+    if (g_font_data.use_shared_rasters) {
+        for (const auto& cfg : font_configs) {
+            if (cfg.raster_of < 0) {
+                continue;
+            }
+            const auto& src = g_font_data.mbsymbols[(e_font)cfg.raster_of];
+            if (src.empty()) {
+                logs::error("font: style %d aliases empty raster %d", (int)cfg.type, (int)cfg.raster_of);
+                continue;
+            }
+            g_font_data.mbsymbols[cfg.type] = src;
+        }
     }
 
     // Create textures from atlas data

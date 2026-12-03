@@ -137,6 +137,9 @@ bool fill_font_packer_internal_only(image_packer& font_packer,
                                     vfs::path /*symbols_font*/,
                                     int &cp_index) {
     for (const auto &fconfig : font_configs) {
+        if (fconfig.raster_of >= 0) {
+            continue; // aliased style: glyphs are copied from its raster source
+        }
         add_glcd_symbols_to_font_packer(font_packer, font_pack, fconfig, utf8_symbols, cp_index);
         font_definition_ref(fconfig.type)->line_height = fconfig.line_height;
     }
