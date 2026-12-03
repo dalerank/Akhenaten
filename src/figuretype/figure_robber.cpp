@@ -113,7 +113,7 @@ void steal_from_destination(figure &f) {
         return;
     }
 
-    const int pct = difficulty_robber_steal_pct();
+    const int pct = difficulty().robber_steal_pct();
     if (building_is_mansion_type(b->type)) {
         const int amount = calc_adjust_with_percentage<int>(city_kingdome().personal_savings, pct);
         if (amount <= 0) {

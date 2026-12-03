@@ -796,7 +796,7 @@ void city_gods_t::update_mood(e_god randm_god) {
     }
 
     // update anger/happiness/bolt icons/etc.
-    const int difficulty = game_difficulty();
+    const int difficulty_level = difficulty().get();
     if (is_god_known(randm_god) != GOD_STATUS_UNKNOWN) { // OG code checks "randm_god < MAX_GODS" which is
                                                          // redundant.
         god_state* god = &gods[randm_god];
@@ -805,17 +805,17 @@ void city_gods_t::update_mood(e_god randm_god) {
 
         if (god->mood <= 10) {
             int difficultyLevels[] = {1, 1, 2, 4, 5};
-            god->wrath_bolts += difficultyLevels[difficulty];
+            god->wrath_bolts += difficultyLevels[difficulty_level];
         }
 
         if (god->mood <= 20) {
             int difficultyLevels[] = {0, 1, 1, 2, 3};
-            god->wrath_bolts += difficultyLevels[difficulty];
+            god->wrath_bolts += difficultyLevels[difficulty_level];
         }
 
         if (god->mood <= 30) {
             int difficultyLevels[] = {0, 0, 0, 1, 2};
-            god->wrath_bolts += difficultyLevels[difficulty];
+            god->wrath_bolts += difficultyLevels[difficulty_level];
         }
 
         god->wrath_bolts = std::min<uint8_t>(god->wrath_bolts, 50);
@@ -826,17 +826,17 @@ void city_gods_t::update_mood(e_god randm_god) {
 
         if (god->mood >= 70) {
             int difficultyLevels[] = {6, 4, 2, 1, 1};
-            god->happy_ankhs += difficultyLevels[difficulty];
+            god->happy_ankhs += difficultyLevels[difficulty_level];
         }
 
         if (god->mood >= 80) {
             int difficultyLevels[] = {3, 2, 1, 1, 0};
-            god->happy_ankhs += difficultyLevels[difficulty];
+            god->happy_ankhs += difficultyLevels[difficulty_level];
         }
 
         if (god->mood >= 90) {
             int difficultyLevels[] = {2, 1, 0, 0, 0};
-            god->happy_ankhs += difficultyLevels[difficulty];
+            god->happy_ankhs += difficultyLevels[difficulty_level];
         }
 
         god->happy_ankhs = std::min<uint8_t>(god->wrath_bolts, 50);

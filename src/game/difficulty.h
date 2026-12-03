@@ -1,6 +1,9 @@
 #pragma once
 
 #include "core/archive.h"
+#include "core/xstring.h"
+
+#include <array>
 
 enum e_difficulty {
     DIFFICULTY_VERY_EASY = 0,
@@ -11,37 +14,57 @@ enum e_difficulty {
     DIFFICULTY_MAX
 };
 
-e_difficulty game_difficulty();
-void game_difficulty_set(e_difficulty v);
-void game_difficulty_increase();
-void game_difficulty_decrease();
+struct difficulty_level_t {
+    e_difficulty difficulty = DIFFICULTY_VERY_EASY;
+    int32_t enemies_pct = 100;
+    int32_t money_pct = 100;
+    int32_t starting_kingdom = 0;
+    int32_t sentiment = 0;
+    float risk_multiplier = 1.f;
+    int32_t food_reduction_pct = 0;
+    int32_t wolf_attack = 0;
+    bool wolf_keeps_attack = true;
+    int32_t robber_steal_pct = 0;
+    int32_t tomb_robbery_kingdom_penalty = 0;
+    int32_t mansion_enemy_theft_pct = 0;
+    xstring hint;
+};
 
-int difficulty_starting_kingdom(int difficulty);
+class difficulty_t {
+public:
+    e_difficulty get() const;
+    void set(e_difficulty v);
+    void increase();
+    void decrease();
 
-int difficulty_sentiment(void);
+    void load_config();
 
-int difficulty_adjust_enemies(int enemies);
+    int starting_kingdom(int level) const;
+    int sentiment() const;
+    int adjust_enemies(int enemies) const;
+    int adjust_money(int money) const;
+    int adjust_wolf_attack(int attack) const;
+    int multiply_risk(int risk_delta) const;
+    int robber_steal_pct() const;
+    int tomb_robbery_kingdom_penalty() const;
+    int mansion_enemy_theft_pct() const;
+    int adjust_food_consumption(int pct) const;
 
-int difficulty_adjust_money(int money);
+private:
+    const difficulty_level_t& current_level() const;
+    const difficulty_level_t& clamped_level() const;
 
-int difficulty_adjust_wolf_attack(int attack);
+    std::array<difficulty_level_t, DIFFICULTY_MAX> levels;
+};
 
-int difficulty_multiply_risk(int risk_delta);
-
-int difficulty_robber_steal_pct();
-
-int difficulty_tomb_robbery_kingdom_penalty();
-
-int difficulty_mansion_enemy_theft_pct();
-
-int difficulty_adjust_food_consumption(int pct);
+difficulty_t& difficulty();
 
 template<typename T>
 struct value_dcy {
     svector<T, 5> value;
 
     T get() const {
-        uint8_t diff = game_difficulty();
+        uint8_t diff = difficulty().get();
         if (value.empty()) return T(0);
         return value[std::min<int>(diff, value.size() - 1)];
     }

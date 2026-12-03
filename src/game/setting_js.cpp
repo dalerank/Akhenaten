@@ -64,16 +64,16 @@ void __game_set_tick_timer_ms(int ms) {
 }
 ANK_FUNCTION_1(__game_set_tick_timer_ms)
 
-int __game_difficulty() { return game_difficulty(); }
+int __game_difficulty() { return difficulty().get(); }
 ANK_FUNCTION(__game_difficulty)
 
 void __game_decrease_difficulty() {
-    game_difficulty_decrease();
+    difficulty().decrease();
 }
 ANK_FUNCTION(__game_decrease_difficulty)
 
 void __game_increase_difficulty() {
-    game_difficulty_increase();
+    difficulty().increase();
 }
 ANK_FUNCTION(__game_increase_difficulty)
 

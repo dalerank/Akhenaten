@@ -59,7 +59,7 @@ void building_mansion::on_post_load() {
 void building_mansion::on_before_collapse() {
     // OG destroy_enemy mansion: lose difficulty-% of personal_savings (not on fire/collapse).
     if (base.destroy_reason == e_destroy_enemy) {
-        const int pct = difficulty_mansion_enemy_theft_pct();
+        const int pct = difficulty().mansion_enemy_theft_pct();
         const int amount = calc_adjust_with_percentage<int>((int)city_kingdome().personal_savings, pct);
         if (amount > 0) {
             if (city_kingdome().personal_savings >= (uint16_t)amount) {

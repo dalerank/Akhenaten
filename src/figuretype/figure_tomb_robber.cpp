@@ -187,7 +187,7 @@ bool city_has_unfinished_burial_tomb() {
 }
 
 int og_kingdom_penalty(bool unfinished) {
-    const int full = difficulty_tomb_robbery_kingdom_penalty();
+    const int full = difficulty().tomb_robbery_kingdom_penalty();
     return unfinished ? full : full / 2;
 }
 

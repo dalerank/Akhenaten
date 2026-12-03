@@ -740,7 +740,7 @@ tile2i invasions_t::launch(invasion_opts_t& opts) {
         return tile2i::invalid;
     }
 
-    opts.size = std::clamp<int>(difficulty_adjust_enemies(opts.size), min_invasion_amount, max_invasion_amount);
+    opts.size = std::clamp<int>(difficulty().adjust_enemies(opts.size), min_invasion_amount, max_invasion_amount);
     next_sequence();
 
     // determine invasion point: an explicit JS tile wins; OG scenario_invasion_start (invasion.c:303) sends the

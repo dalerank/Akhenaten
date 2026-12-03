@@ -109,7 +109,7 @@ e_bribe_unit_class classify_figure(e_figure_type t) {
 }
 
 int difficulty_mult() {
-    const int d = (int)game_difficulty();
+    const int d = (int)difficulty().get();
     if (d < DIFFICULTY_VERY_EASY || d > DIFFICULTY_VERY_HARD) {
         return k_diff_mult[DIFFICULTY_NORMAL];
     }

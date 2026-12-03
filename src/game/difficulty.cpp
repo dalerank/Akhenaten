@@ -5,29 +5,12 @@
 #include "core/log.h"
 #include "core/svector.h"
 #include "core/tokenum.h"
-#include "core/xstring.h"
 #include "game/game_config.h"
 #include "js/js_game.h"
 #include "js/js_register.h"
 
 #include <algorithm>
-#include <array>
 
-struct difficulty_level_t {
-    e_difficulty difficulty = DIFFICULTY_VERY_EASY;
-    int32_t enemies_pct = 100;
-    int32_t money_pct = 100;
-    int32_t starting_kingdom = 0;
-    int32_t sentiment = 0;
-    float risk_multiplier = 1.f;
-    int32_t food_reduction_pct = 0;
-    int32_t wolf_attack = 0;
-    bool wolf_keeps_attack = true;
-    int32_t robber_steal_pct = 0;
-    int32_t tomb_robbery_kingdom_penalty = 0;
-    int32_t mansion_enemy_theft_pct = 0;
-    xstring hint;
-};
 ANK_CONFIG_STRUCT(difficulty_level_t, difficulty, enemies_pct, money_pct, starting_kingdom, sentiment, risk_multiplier,
   food_reduction_pct, wolf_attack, wolf_keeps_attack, robber_steal_pct, tomb_robbery_kingdom_penalty,
   mansion_enemy_theft_pct, hint)
@@ -37,44 +20,45 @@ struct difficulty_rules_t {
 };
 ANK_CONFIG_STRUCT(difficulty_rules_t, levels)
 
-e_difficulty game_difficulty() {
-    return (e_difficulty)game_features::gameopt_difficulty.to_int();
-}
-
-void game_difficulty_set(e_difficulty v) {
-    game_features::gameopt_difficulty.set(std::clamp<e_difficulty>(v, DIFFICULTY_VERY_EASY, DIFFICULTY_VERY_HARD));
-}
-
-void game_difficulty_increase() {
-    game_difficulty_set((e_difficulty)(game_difficulty() + 1));
-}
-
-void game_difficulty_decrease() {
-    game_difficulty_set((e_difficulty)(game_difficulty() - 1));
-}
-
 using e_difficulty_tokens_t = token_holder<e_difficulty, DIFFICULTY_VERY_EASY, DIFFICULTY_MAX>;
 const e_difficulty_tokens_t ANK_CONFIG_ENUM(e_difficulty_tokens);
 
-namespace {
-    std::array<difficulty_level_t, DIFFICULTY_MAX> g_difficulty_levels;
+difficulty_t& difficulty() {
+    static difficulty_t instance;
+    return instance;
+}
 
-    const difficulty_level_t& current_level() {
-        return g_difficulty_levels[game_difficulty()];
-    }
+e_difficulty difficulty_t::get() const {
+    return (e_difficulty)game_features::gameopt_difficulty.to_int();
+}
 
-    const difficulty_level_t& clamped_level() {
-        return g_difficulty_levels[std::clamp<int>(game_difficulty(), DIFFICULTY_VERY_EASY, DIFFICULTY_VERY_HARD)];
-    }
-} // namespace
+void difficulty_t::set(e_difficulty v) {
+    game_features::gameopt_difficulty.set(std::clamp<e_difficulty>(v, DIFFICULTY_VERY_EASY, DIFFICULTY_VERY_HARD));
+}
 
-void ANK_REGISTER_CONFIG_ITERATOR(config_load_difficulty_rules) {
+void difficulty_t::increase() {
+    set((e_difficulty)(get() + 1));
+}
+
+void difficulty_t::decrease() {
+    set((e_difficulty)(get() - 1));
+}
+
+const difficulty_level_t& difficulty_t::current_level() const {
+    return levels[get()];
+}
+
+const difficulty_level_t& difficulty_t::clamped_level() const {
+    return levels[std::clamp<int>(get(), DIFFICULTY_VERY_EASY, DIFFICULTY_VERY_HARD)];
+}
+
+void difficulty_t::load_config() {
     difficulty_rules_t config;
     const bool ok = g_config_arch.r("difficulty_rules", config);
     verify_no_crash_var(ok, "Variable not exist in config: %s", "difficulty_rules");
 
     std::array<bool, DIFFICULTY_MAX> found = {};
-    g_difficulty_levels.fill(difficulty_level_t{});
+    levels.fill(difficulty_level_t{});
     for (const difficulty_level_t& row : config.levels) {
         if (row.difficulty < DIFFICULTY_VERY_EASY || row.difficulty >= DIFFICULTY_MAX) {
             logs::warn("[difficulty] row \"%s\" has no valid difficulty (%d)", row.hint.c_str(), (int)row.difficulty);
@@ -86,64 +70,72 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_difficulty_rules) {
             continue;
         }
         found[row.difficulty] = true;
-        g_difficulty_levels[row.difficulty] = row;
+        levels[row.difficulty] = row;
     }
 
     for (int d = DIFFICULTY_VERY_EASY; d < DIFFICULTY_MAX; ++d) {
         if (found[d]) {
             continue;
         }
-        const e_difficulty difficulty = (e_difficulty)d;
+        const e_difficulty level = (e_difficulty)d;
         if (found[DIFFICULTY_NORMAL]) {
-            logs::warn("[difficulty] %s has no row, using %s", e_difficulty_tokens.name(difficulty),
+            logs::warn("[difficulty] %s has no row, using %s", e_difficulty_tokens.name(level),
               e_difficulty_tokens.name(DIFFICULTY_NORMAL));
-            g_difficulty_levels[d] = g_difficulty_levels[DIFFICULTY_NORMAL];
+            levels[d] = levels[DIFFICULTY_NORMAL];
         } else {
-            logs::warn("[difficulty] %s has no row, using defaults", e_difficulty_tokens.name(difficulty));
+            logs::warn("[difficulty] %s has no row, using defaults", e_difficulty_tokens.name(level));
         }
-        g_difficulty_levels[d].difficulty = difficulty;
+        levels[d].difficulty = level;
     }
 }
 
-int difficulty_starting_kingdom(int difficulty) {
-    return g_difficulty_levels[difficulty].starting_kingdom;
+void ANK_REGISTER_CONFIG_ITERATOR(config_load_difficulty_rules) {
+    difficulty().load_config();
 }
 
-int difficulty_sentiment(void) {
+int difficulty_t::starting_kingdom(int level) const {
+    return levels[level].starting_kingdom;
+}
+
+int difficulty_t::sentiment() const {
     return current_level().sentiment;
 }
 
-int difficulty_adjust_enemies(int enemies) {
+int difficulty_t::adjust_enemies(int enemies) const {
     return calc_adjust_with_percentage(enemies, current_level().enemies_pct);
 }
 
-int difficulty_adjust_money(int money) {
+int difficulty_t::adjust_money(int money) const {
     return calc_adjust_with_percentage(money, current_level().money_pct);
 }
 
-int difficulty_adjust_wolf_attack(int attack) {
+int difficulty_t::adjust_wolf_attack(int attack) const {
     const difficulty_level_t& level = current_level();
     return level.wolf_keeps_attack ? attack : level.wolf_attack;
 }
 
-int difficulty_multiply_risk(int risk_delta) {
+int difficulty_t::multiply_risk(int risk_delta) const {
     return int(current_level().risk_multiplier * risk_delta);
 }
 
-int difficulty_robber_steal_pct() {
+int difficulty_t::robber_steal_pct() const {
     return clamped_level().robber_steal_pct;
 }
 
-int difficulty_tomb_robbery_kingdom_penalty() {
+int difficulty_t::tomb_robbery_kingdom_penalty() const {
     return clamped_level().tomb_robbery_kingdom_penalty;
 }
 
-int difficulty_mansion_enemy_theft_pct() {
+int difficulty_t::mansion_enemy_theft_pct() const {
     return clamped_level().mansion_enemy_theft_pct;
 }
 
-int difficulty_adjust_food_consumption(int pct) {
+int difficulty_t::adjust_food_consumption(int pct) const {
     const int reduced = pct * (100 - current_level().food_reduction_pct) / 100;
     return (reduced / 5) * 5;
+}
+
+int difficulty_adjust_food_consumption(int pct) {
+    return difficulty().adjust_food_consumption(pct);
 }
 ANK_FUNCTION_1(difficulty_adjust_food_consumption)

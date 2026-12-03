@@ -222,7 +222,7 @@ e_defeat_options city_victory_t::defeat_options() const {
         if (!lost_can_replay) {
             return e_defeat_options_new_game;
         }
-        if (scenario().win_criteria.time_limit.enabled && game_difficulty() > DIFFICULTY_VERY_EASY) {
+        if (scenario().win_criteria.time_limit.enabled && difficulty().get() > DIFFICULTY_VERY_EASY) {
             return e_defeat_options_lower_difficulty;
         }
     }
@@ -230,8 +230,8 @@ e_defeat_options city_victory_t::defeat_options() const {
 }
 
 void city_victory_t::lower_difficulty() {
-    const int value = std::min<int>(game_difficulty() - 1, victory_rules.lower_difficulty_max);
-    game_difficulty_set((e_difficulty)value);
+    const int value = std::min<int>(difficulty().get() - 1, victory_rules.lower_difficulty_max);
+    difficulty().set((e_difficulty)value);
 }
 
 // OG city_victory_score (monument_city.c); OG has no guard against the first month (months 0).
@@ -243,6 +243,6 @@ int city_victory_score(int months, int monument_weight) {
     const double monument_part = (weight / (m * m * 0.00015625)) * (weight * 20.0);
     double score = monument_part + rating_part;
     score = score + (double)(int)city_finance().treasury / (m * 0.03333333333333333);
-    score = score * (((double)game_difficulty() + 1.0) * 0.3333333333333333);
+    score = score * (((double)difficulty().get() + 1.0) * 0.3333333333333333);
     return (int)(int64_t)score;
 }

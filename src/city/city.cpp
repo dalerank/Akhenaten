@@ -232,7 +232,7 @@ mission_result_t city_make_mission_result(int scenario_id) {
     result.final_funds = city_finance().treasury;
     result.completion_months = (uint32_t)(g_simulation.simtime.years_since_start() * simulation_time_t::months_in_year
                                           + g_simulation.simtime.month + 1);
-    result.difficulty = game_difficulty();
+    result.difficulty = difficulty().get();
     result.player_name = city_kingdome().player_name;
 
     return result;

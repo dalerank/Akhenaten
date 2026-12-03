@@ -164,7 +164,7 @@ void building::setup_static_flags() {
 
 desirability_t::influence_t building_desirability_t::to_influence() const {
     desirability_t::influence_t inf;
-    e_difficulty diff = game_difficulty();
+    e_difficulty diff = difficulty().get();
     auto approach_diff = [&] (auto &arr) { if (arr.empty()) return (int)0; return (int)arr[std::min<int>(diff, arr.size() - 1)]; };
 
     inf.size = 0;
@@ -178,7 +178,7 @@ desirability_t::influence_t building_desirability_t::to_influence() const {
 
 crime_t::influence_t building_crime_t::to_influence() const {
     crime_t::influence_t inf;
-    e_difficulty diff = game_difficulty();
+    e_difficulty diff = difficulty().get();
     auto approach_diff = [&] (auto &arr) { if (arr.empty()) return (int)0; return (int)arr[std::min<int>(diff, arr.size() - 1)]; };
 
     inf.size = 0;

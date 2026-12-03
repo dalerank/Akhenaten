@@ -231,7 +231,7 @@ void city_sentiment_t::update() {
     int houses_needing_food = 0;
     int total_sentiment_contribution_food = 0;
     int total_sentiment_penalty_huts = 0;
-    int default_sentiment = difficulty_sentiment();
+    int default_sentiment = difficulty().sentiment();
 
     buildings_house_do([&] (auto house) {
         if (!house->hsize()) {

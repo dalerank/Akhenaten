@@ -356,7 +356,7 @@ void figure::hit_opponent() {
 
     // attack modifiers
     // if (type == /*FIGURE_WOLF*/)
-    //    figure_attack = difficulty_adjust_wolf_attack(figure_attack);
+    //    figure_attack = difficulty().adjust_wolf_attack(figure_attack);
 
     // OG military.c: rear attack +4 when attacker formation is LEG_AUX (12) or LEG_HEAVY (13).
     if (opponent->opponent_id != id
