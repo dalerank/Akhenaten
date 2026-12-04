@@ -408,9 +408,6 @@ game/tokens.cpp -> graphics/image_groups.h
 game/undo.cpp -> graphics/image.h
 game/undo.cpp -> graphics/image_groups.h
 game/undo.cpp -> graphics/window.h
-game/video_capture_module.cpp -> graphics/color.h
-game/video_capture_module.cpp -> graphics/screen.h
-game/video_capture_module.cpp -> platform/renderer.h
 graphics/graphics.cpp -> dev/debug.h
 graphics/view/view.cpp -> dev/debug.h
 grid/basin.cpp -> building/building.h

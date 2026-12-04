@@ -5,7 +5,7 @@
 #include "core/log.h"
 #include "core/system_time.h"
 #include "core/xvalue.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 #include "core/frame_hooks.h"
 #include "core/thread_pools.h"
 #include "game/game_events.h"

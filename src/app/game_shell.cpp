@@ -5,7 +5,7 @@
 #include "sound/sound_music.h"
 #include "core/draw_phase.h"
 
-#include "game/video_capture_module.h"
+#include "app/video_capture_module.h"
 #include "building/construction/build_planner.h"
 #include "city/building_index.h"
 #include "city/city_buildings.h"
