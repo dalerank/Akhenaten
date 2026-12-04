@@ -10,6 +10,7 @@
 #include "game/game_events.h"
 #include "city/city_resource.h"
 #include "city/city_buildings.h"
+#include "city/buildings.h"
 #include "game/resource.h"
 #include "graphics/image.h"
 #include "graphics/image_groups.h"
@@ -251,6 +252,7 @@ void game_undo_perform() {
                             building_storage_reset_building_ids();
                     }
                     add_building_to_terrain(b);
+                    city_building_stats().note_placed(*b);
                 }
             }
         }

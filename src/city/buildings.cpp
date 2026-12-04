@@ -224,15 +224,7 @@ void city_buildings_t::update_tick(bool refresh_only) {
             festival_square = it->tile;
             festival_building_id = it->id;
         }
-        if (it->is_palace() && it->is_main() && palace_building_id == 0) {
-            palace_point = it->tile;
-            palace_building_id = it->id;
-        }
-        if (mansion_building_id == 0 && it->is_main()
-            && (it->type == BUILDING_PERSONAL_MANSION || it->type == BUILDING_FAMILY_MANSION
-                || it->type == BUILDING_DYNASTY_MANSION)) {
-            mansion_building_id = it->id;
-        }
+        note_placed(*it);
         if (it->fire_risk > 70) {
             has_high_fire_risk = true;
         }
@@ -264,12 +256,31 @@ void city_buildings_t::reload_objects() {
     });
 }
 
+static bool is_mansion_type(e_building_type type) {
+    return type == BUILDING_PERSONAL_MANSION || type == BUILDING_FAMILY_MANSION || type == BUILDING_DYNASTY_MANSION;
+}
+
+void city_buildings_t::note_placed(building& b) {
+    if (!b.is_main()) {
+        return;
+    }
+    if (b.is_palace() && palace_building_id == 0) {
+        palace_point = b.tile;
+        palace_building_id = b.id;
+    }
+    if (is_mansion_type(b.type) && mansion_building_id == 0) {
+        mansion_building_id = b.id;
+    }
+}
+
 bool city_buildings_t::has_palace() const {
-    return palace_building_id > 0;
+    const building* b = building_get(palace_building_id);
+    return palace_building_id > 0 && b->is_valid() && b->is_palace();
 }
 
 bool city_buildings_t::has_mansion() const {
-    return mansion_building_id > 0;
+    const building* b = building_get(mansion_building_id);
+    return mansion_building_id > 0 && b->is_valid() && is_mansion_type(b->type);
 }
 
 void city_buildings_t::update_month() {

@@ -191,6 +191,7 @@ building* city_building_registry_t::create(e_building_type type, tile2i tile, in
     // The rebuild is two passes over all 4000 slots plus a virtual call per building, and a drag
     // of houses or walls used to pay for it once per tile.
     city_building_stats().increase_count(b->type, false);
+    city_building_stats().note_placed(*b);
 
     return b;
 }

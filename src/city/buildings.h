@@ -64,6 +64,8 @@ struct city_buildings_t {
     void reload_objects();
 
 
+    void note_placed(building& b);
+
     int get_palace_id() const { return palace_building_id; }
     bool has_palace() const;
 
