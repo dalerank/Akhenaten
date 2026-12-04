@@ -410,6 +410,11 @@ e_resource figure_worker::block_material_for(building *monument, figure_id mason
 }
 
 void figure_worker::enter_idle_pool() {
+    building* dest = destination();
+    if (dest && dest->is_monument()) {
+        dest->dcast()->remove_worker(id());
+        set_destination(nullptr);
+    }
     auto &rd = runtime_data();
     rd.delivering_block = 0;
     rd.mason_fid = 0;
@@ -1220,8 +1225,8 @@ void figure_worker::figure_action() {
             break;
         }
         // Enhanced destination-at-spawn: destination already assigned → go work.
-        if (b_dest && b_dest->is_valid() && b_dest != bhome
-            && (b_dest->is_floodplain_farm() || b_dest->is_monument())) {
+        if (game_features::gameplay_change_work_camp_destination_at_spawn.to_bool() && b_dest && b_dest->is_valid()
+            && b_dest != bhome && (b_dest->is_floodplain_farm() || b_dest->is_monument())) {
             base.set_flag(e_figure_flag_invisible, false);
             if (dest_fid && dest_fid != id()) {
                 set_destination(home());
