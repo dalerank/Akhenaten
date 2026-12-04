@@ -1537,6 +1537,7 @@ set(AKHENATEN_DATA_FILES
     "${CMAKE_SOURCE_DIR}/data/pharaoh_fonts_pack.sgx"
     "${CMAKE_SOURCE_DIR}/data/pharaoh_houses_pack.sgx"
     "${CMAKE_SOURCE_DIR}/data/neucha.ttf"
+    "${CMAKE_SOURCE_DIR}/data/NotoSansSC-Regular.ttf"
     "${CMAKE_SOURCE_DIR}/data/default.map"
 )
 

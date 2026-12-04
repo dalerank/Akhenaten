@@ -31,8 +31,12 @@ struct font_config {
     uint8_t size;
     uint8_t line_height;
     int8_t letter_spacing;
+    // CJK packs reuse one rasterised glyph set across several styles to stay inside the
+    // 16-bit image-id budget (PACK_CUSTOM_FONT only owns 6500 ids). -1 = rasterise this
+    // style; >= 0 = share the glyph atlas of that e_font and tint it at draw time.
+    int8_t raster_of;
 };
-ANK_CONFIG_STRUCT(font_config, type, size, bold, color, shadow_offset, line_height, letter_spacing)
+ANK_CONFIG_STRUCT(font_config, type, size, bold, color, shadow_offset, line_height, letter_spacing, raster_of)
 
 template <>
 struct stable_array_max_elements<font_config> {
@@ -45,4 +49,7 @@ struct std::hash<font_config> {
 };
 
 using font_configs_t = stable_array<font_config>;
-using font_utf8_symbols_t = svector<uint32_t, 1024>;
+// 1024 is enough for latin/cyrillic symbol tables; CJK packs need to pre-seed the whole
+// working set (a few thousand ideographs) so the atlas is built once at startup instead of
+// being rebuilt on every newly drawn character.
+using font_utf8_symbols_t = svector<uint32_t, 8192>;

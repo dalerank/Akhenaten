@@ -41,6 +41,7 @@ jobs:
         cp ./data/pharaoh_custom_pack.sgx ./linux_build/data/pharaoh_custom_pack.sgx
         cp ./data/pharaoh_houses_pack.sgx ./linux_build/data/pharaoh_houses_pack.sgx
         cp ./data/neucha.ttf ./linux_build/data/neucha.ttf
+        cp ./data/NotoSansSC-Regular.ttf ./linux_build/data/NotoSansSC-Regular.ttf
     # Tutankhamun, the other engine of the main menu's switch button: main of dalerank/tutankhamun next to
     # akhenaten.linux (the program tutankhamun and its config/), with SDL's own development headers.
     - uses: actions/checkout@v6

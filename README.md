@@ -1,5 +1,10 @@
 # Akhenaten [![Github Actions](https://github.com/dalerank/akhenaten/workflows/Akhenaten%20Build%20Windows/badge.svg)](https://github.com/dalerank/Akhenaten/actions)
 
+> **简体中文版 · Simplified Chinese fork**
+> 本仓库在引擎层加入了 CJK 字体支持与完整中文数据。
+> Chinese support added on top of upstream — see **[README.zh-CN.md](README.zh-CN.md)**
+> ([discussion: upstream issue #750](https://github.com/dalerank/Akhenaten/issues/750)).
+
 [![Website](res/badges/website.svg)](https://dalerank.github.io/Akhenaten/)
 [![Discord](res/badges/discord.svg)](https://discord.gg/HS4njmBvpb)
 [![Download](res/badges/download.svg)](https://dalerank.itch.io/Akhenaten)

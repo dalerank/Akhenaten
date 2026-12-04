@@ -14,6 +14,27 @@
 #define ELLIPSIS_LENGTH 4
 #define NUMBER_BUFFER_LENGTH 100
 
+// CJK scripts are written without spaces, so the "one word = run of non-space bytes" rule
+// below would treat a whole sentence as a single unbreakable word and let it run past the
+// text box. Every ideograph / fullwidth glyph is therefore treated as its own word.
+static bool is_cjk_codepoint(uint32_t cp) {
+    return (cp >= 0x2E80 && cp <= 0x9FFF)    // CJK radicals, kana, unified ideographs
+        || (cp >= 0xAC00 && cp <= 0xD7AF)    // Hangul syllables
+        || (cp >= 0xF900 && cp <= 0xFAFF)    // CJK compatibility ideographs
+        || (cp >= 0xFE30 && cp <= 0xFE4F)    // CJK compatibility forms
+        || (cp >= 0xFF00 && cp <= 0xFF65);   // fullwidth forms
+}
+
+static uint32_t decode_utf8_at(const uint8_t* s, int num_bytes) {
+    switch (num_bytes) {
+    case 1: return s[0];
+    case 2: return ((s[0] & 0x1F) << 6) | (s[1] & 0x3F);
+    case 3: return ((s[0] & 0x0F) << 12) | ((s[1] & 0x3F) << 6) | (s[2] & 0x3F);
+    case 4: return ((s[0] & 0x07) << 18) | ((s[1] & 0x3F) << 12) | ((s[2] & 0x3F) << 6) | (s[3] & 0x3F);
+    default: return s[0];
+    }
+}
+
 static uint8_t tmp_line[1000];  // Increased for UTF-8 text (each cyrillic char = 2 bytes)
 
 struct input_cursor_t {
@@ -192,9 +213,14 @@ static int get_word_width(const uint8_t* str, e_font font, int* out_num_chars) {
                 }
             }
 
+            const uint32_t cp = decode_utf8_at((const uint8_t*)str, num_bytes);
             word_char_seen = 1;
             str += num_bytes;
             num_chars += num_bytes;
+
+            if (is_cjk_codepoint(cp)) {
+                break;
+            }
         }
     }
 
