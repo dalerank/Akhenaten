@@ -146,7 +146,7 @@ e_victory_state city_victory_t::determine_state(bool script_goals_met) {
             st = e_victory_state_none;
         }
     }
-    if (wc.housing_count.enabled) {
+    if (wc.housing_count.enabled && wc.housing_count.goal != 0) {
         goals++;
         const int min_level = wc.housing_level.enabled ? wc.housing_level.goal : 0;
         if (city_count_houses_at_least(min_level) < wc.housing_count.goal) {

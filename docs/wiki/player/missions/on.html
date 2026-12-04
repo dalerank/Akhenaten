@@ -168,7 +168,6 @@
         <li><span class="obj-label">Prosperity rating</span><span class="obj-value">35</span></li>
         <li><span class="obj-label">Monument rating</span><span class="obj-value">18 — three small mastabas</span></li>
         <li><span class="obj-label">Kingdom rating</span><span class="obj-value">60</span></li>
-        <li><span class="obj-label">Housing level</span><span class="obj-value">10</span></li>
       </ul>
       <div class="deviation-note">
         <strong>Matches the original:</strong> monument goal 18 — three small mastabas (weight 2 each) plus the limestone and granite burial loads (32/32 each, one point apiece) under the original rating formula (<code>trunc(6.32·√points+0.5)</code> → <code>trunc(6.32·√8+0.5) = 18</code>, in <code>city/monuments.js</code>). After construction, dispatch burial provisions via the Overseer of Monuments: linen / luxury goods / timber ×8 and limestone / granite ×32 (from JS <code>burial_provisions</code>; win waits until these are sent). When a mastaba is finished and those provisions are complete, a one-shot <strong>funeral walker</strong> procession walks to that tomb.
