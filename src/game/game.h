@@ -6,8 +6,6 @@
 #include "game/simulation.h"
 #include "game/game_events.h"
 #include "core/system_time.h"
-#include "core/xfunction.h"
-#include "core/frame_hooks.h"
 
 enum game_option {
     game_opt_none = 0 << 0,
@@ -25,12 +23,7 @@ void game_reload_language();
 void game_exit_editor();
 
 struct game_t {
-    using serial_event_t = xfunction<void()>;
-    using frame_phase_ms_handler_t = xfunction<void(double game_update_ms, double draw_ms)>;
-
     uint32_t frame = 0;
-
-
 
     void update();
     void update_tick(int simtick);
@@ -43,17 +36,10 @@ struct game_t {
     void frame_begin();
     void frame_end();
 
-
     void city_sounds_frame_begin();
     void handle_input_frame();
 
     void reload_language();
-
-    frame_hooks<serial_event_t, 16> on_frame_end;
-    frame_hooks<serial_event_t, 8> on_pre_present;
-    frame_hooks<serial_event_t, 8> on_serial_part;
-    frame_hooks<frame_phase_ms_handler_t, 8> on_frame_phase_ms;
-    frame_hooks<serial_event_t, 8> on_debug_ui_draw;
 
     ::painter painter();
 

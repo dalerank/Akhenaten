@@ -10,7 +10,7 @@
 #include "content/atlas_packer.h"
 #include "core/vfs/vfs.h"
 #include "game/game_config.h"
-#include "game/game.h"
+#include "core/frame_hooks.h"
 #include "platform/platform.h"
 #include "window/autoconfig_window.h"
 #include "core/app_module.h"
@@ -555,7 +555,7 @@ void ANK_REGISTER_APPLICATION_MODULE(font_module) {
         g_font_data.fill_font_packer = fill_font_packer_pc;
     }
 
-    game.on_serial_part.add([]() {
+    frame_events().on_serial_part.add([]() {
         if (localization().language_changed || font_need_regeneration()) {
             localization().language_changed = false;
             font_atlas_regenerate();

@@ -10,6 +10,7 @@
 #include "js/js_register.h"
 #include "core/profiler.h"
 #include "game/game.h"
+#include "core/frame_hooks.h"
 #include "input/scroll.h"
 #include "graphics/screen.h"
 #include "core/vfs/dir.h"
@@ -654,7 +655,7 @@ void akhenaten_launcher_t::run_and_draw() {
         render_stats::frame_draw_done();
         Uint32 time_after_draw = SDL_GetTicks();
 
-        game.on_frame_phase_ms.run((double)(time_between_run_and_draw - time_before_run),
+        frame_events().on_frame_phase_ms.run((double)(time_between_run_and_draw - time_before_run),
           (double)(time_after_draw - time_between_run_and_draw));
 
         {
@@ -670,7 +671,7 @@ void akhenaten_launcher_t::run_and_draw() {
         {
             NANO_PROFILE_SCOPE("_DebugUI");
             game_debug_cli_draw();
-            game.on_debug_ui_draw.run();
+            frame_events().on_debug_ui_draw.run();
             game_debug_terrain_paint_draw();
         }
 
@@ -683,7 +684,7 @@ void akhenaten_launcher_t::run_and_draw() {
             NANO_PROFILE_SCOPE("_Present");
             {
                 render_stats::phase_scope phase(render_stats::phase_atlas);
-                game.on_pre_present.run();
+                frame_events().on_pre_present.run();
             }
             render_stats::phase_scope phase(render_stats::phase_present);
             platform_renderer_render();
@@ -695,7 +696,7 @@ void akhenaten_launcher_t::run_and_draw() {
 
     logs::tick();
     js_vm_frame_end();
-    game.on_serial_part.run();
+    frame_events().on_serial_part.run();
 }
 
 int akhenaten_launcher_t::handle_unpack_scripts() {

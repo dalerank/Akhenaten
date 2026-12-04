@@ -6,7 +6,7 @@
 #include "core/xvalue.h"
 #include "dev/perfmon_nanoprofiler.h"
 #include "dev/perfmon_widget.h"
-#include "game/game.h"
+#include "core/frame_hooks.h"
 #include "game/game_events.h"
 #include "graphics/render_stats.h"
 #include "graphics/residency_atlas.h"
@@ -163,10 +163,10 @@ void game_perfmon_t::draw() {
 
 void ANK_REGISTER_APPLICATION_MODULE(register_perfmon_module) {
     auto &module = xvalue<game_perfmon_t>::ref();
-    game.on_frame_phase_ms.add(
+    frame_events().on_frame_phase_ms.add(
       [&module](double game_update_ms, double draw_ms) { module.set_phase_ms(game_update_ms, draw_ms); });
-    game.on_debug_ui_draw.add([&module]() { module.draw(); });
-    game.on_serial_part.add([]() { Perfmon::NanoProfiler::Clear(); });
+    frame_events().on_debug_ui_draw.add([&module]() { module.draw(); });
+    frame_events().on_serial_part.add([]() { Perfmon::NanoProfiler::Clear(); });
 
     events::subscribe_permanent([&module](event_debug_hotkey ev) {
         if (ev.key == KEY_F4) {

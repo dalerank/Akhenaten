@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/hvector.h"
+#include "core/xfunction.h"
 
 #include <mutex>
 
@@ -40,3 +41,16 @@ private:
     std::mutex _mutex;
     hvector<Fn, N> _handlers;
 };
+
+struct frame_events_t {
+    using serial_event_t = xfunction<void()>;
+    using frame_phase_ms_handler_t = xfunction<void(double game_update_ms, double draw_ms)>;
+
+    frame_hooks<serial_event_t, 16> on_frame_end;
+    frame_hooks<serial_event_t, 8> on_pre_present;
+    frame_hooks<serial_event_t, 8> on_serial_part;
+    frame_hooks<frame_phase_ms_handler_t, 8> on_frame_phase_ms;
+    frame_hooks<serial_event_t, 8> on_debug_ui_draw;
+};
+
+frame_events_t& frame_events();

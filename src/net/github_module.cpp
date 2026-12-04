@@ -6,7 +6,7 @@
 #include "js/js_game.h"
 #include "net/http_client.h"
 #include "core/log.h"
-#include "game/game.h"
+#include "core/frame_hooks.h"
 #include "core/thread_pools.h"
 
 #include <regex>
@@ -250,7 +250,7 @@ void github_get_recent_commits_async(pcstr owner, pcstr repo) {
 
     threading::rpc_pool().detach_task([owner_str, repo_str]() {
         const xstring commits = github_get_recent_commits(owner_str.c_str(), repo_str.c_str(), 10);
-        game.on_frame_end.add([commits]() {
+        frame_events().on_frame_end.add([commits]() {
             events::emit(event_github_recent_commits_loaded{ commits });
         });
     });
@@ -262,7 +262,7 @@ void github_get_total_commits_async(pcstr owner, pcstr repo) {
 
     threading::rpc_pool().detach_task([owner_str, repo_str]() {
         const int current_commit = github_get_total_commits(owner_str.c_str(), repo_str.c_str());
-        game.on_frame_end.add([current_commit]() {
+        frame_events().on_frame_end.add([current_commit]() {
             events::emit(event_github_totals_commits_loaded{ current_commit });
         });
     });

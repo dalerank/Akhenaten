@@ -4,7 +4,7 @@
 #include "core/vfs/zipreader.hpp"
 #include "app/app.h"
 #include "core/log.h"
-#include "game/game.h"
+#include "core/frame_hooks.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "js/js_events.h"
@@ -461,7 +461,7 @@ namespace {
     }
 
     void notify(e_updater_state state) {
-        game.on_frame_end.add([state]() { events::emit(event_updater_state_changed{state}); });
+        frame_events().on_frame_end.add([state]() { events::emit(event_updater_state_changed{state}); });
     }
 
     bool fire(e_updater_event event) {
@@ -622,7 +622,7 @@ namespace {
 
     void post_restart_quit() {
         g_updater.restart_requested = true;
-        game.on_frame_end.add([]() { app_post_event(USER_EVENT_QUIT); });
+        frame_events().on_frame_end.add([]() { app_post_event(USER_EVENT_QUIT); });
     }
 
     void download_thread() {

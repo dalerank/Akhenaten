@@ -5,7 +5,7 @@
 #include "graphics/screen.h"
 #include "graphics/graphics.h"
 #include "graphics/text.h"
-#include "game/game.h"
+#include "core/frame_hooks.h"
 #include "dev/imgui_qconsole.h"
 #include "building/building.h"
 
@@ -412,7 +412,7 @@ void game_imgui_overlay_init() {
     ImGui_ImplSDLRenderer2_Init(g_render.renderer());
 
     debug_console().con.bind_command("close", [](console_args&, console_output&) { debug_windows().console = false; });
-    game.on_debug_ui_draw.add([]() { game_debug_properties_draw(); });
+    frame_events().on_debug_ui_draw.add([]() { game_debug_properties_draw(); });
 }
 
 void game_imgui_overlay_destroy() {

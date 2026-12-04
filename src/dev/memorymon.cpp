@@ -5,7 +5,7 @@
 #include "app/app.h"
 #include "core/memory_manager.h"
 #include "core/xvalue.h"
-#include "game/game.h"
+#include "core/frame_hooks.h"
 #include "game/game_events.h"
 #include "input/keys.h"
 #include "widget/debug_console.h"
@@ -125,7 +125,7 @@ void game_memorymon_t::draw() {
 
 void ANK_REGISTER_APPLICATION_MODULE(register_memorymon_module) {
     auto &module = xvalue<game_memorymon_t>::ref();
-    game.on_debug_ui_draw.add([&module]() { module.draw(); });
+    frame_events().on_debug_ui_draw.add([&module]() { module.draw(); });
 
     events::subscribe_permanent([&module](event_debug_hotkey ev) {
         if (ev.key == KEY_F4) {

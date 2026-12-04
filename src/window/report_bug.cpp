@@ -3,7 +3,8 @@
 #include "city/city_warnings.h"
 #include "core/log.h"
 #include "core/profiler.h"
-#include "game/game.h"
+#include "core/frame_hooks.h"
+#include "game/game_events.h"
 #include "core/thread_pools.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/screenshot.h"
@@ -145,7 +146,7 @@ static void report_bug_post_now();
 static void report_bug_on_frame_end();
 
 static void report_bug_finish(int ok, xstring error) {
-    game.on_frame_end.add([ok, error]() {
+    frame_events().on_frame_end.add([ok, error]() {
         events::emit(event_city_warning{ ok ? xstring("#report_bug_sent") : xstring("#report_bug_error") });
         events::emit(event_report_bug_result{ ok, xstring(), error });
     });
@@ -154,7 +155,7 @@ static void report_bug_finish(int ok, xstring error) {
 static void report_bug_on_frame_end() {
     if (g_report_bug.frames_left > 0) {
         --g_report_bug.frames_left;
-        game.on_frame_end.add(report_bug_on_frame_end);
+        frame_events().on_frame_end.add(report_bug_on_frame_end);
         return;
     }
     g_report_bug.armed = false;
@@ -175,10 +176,10 @@ void report_bug_http_post(const char* title, const char* body) {
     g_report_bug.frames_left = 1;
     if (!g_report_bug.armed) {
         g_report_bug.armed = true;
-        game.on_frame_end.add(report_bug_on_frame_end);
+        frame_events().on_frame_end.add(report_bug_on_frame_end);
     }
 #else
-    game.on_frame_end.add([]() {
+    frame_events().on_frame_end.add([]() {
         events::emit(event_city_warning{ xstring("#report_bug_error") });
         events::emit(event_report_bug_result{ 0, xstring(), xstring("Not supported: libcurl is not available.") });
     });

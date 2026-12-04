@@ -6,6 +6,7 @@
 #include "core/system_time.h"
 #include "core/xvalue.h"
 #include "game/game.h"
+#include "core/frame_hooks.h"
 #include "core/thread_pools.h"
 #include "game/game_events.h"
 #include "graphics/color.h"
@@ -73,7 +74,7 @@ struct video_writer_t {
             }
         });
 
-        game.on_pre_present.add([this]() {
+        frame_events().on_pre_present.add([this]() {
             on_frame_end();
         });
     }

@@ -3,7 +3,7 @@
 #include "graphics/render_stats.h"
 
 #include "graphics/render_device.h"
-#include "game/game.h"
+#include "core/frame_hooks.h"
 #include "game/game_config.h"
 #include "content/file_formats.h"
 #include "core/log.h"
@@ -664,7 +664,7 @@ void enable(int size) {
     g_page_alloc_failed = false;
     g_enabled = true;
     if (!g_handler_registered) {
-        game.on_pre_present.add([]() { res_atlas::frame_pre_present(); });
+        frame_events().on_pre_present.add([]() { res_atlas::frame_pre_present(); });
         g_handler_registered = true;
     }
     logs::info("residency_atlas: recording enabled (page %dx%d allocated on demand, sprites wider than %d px excluded)",

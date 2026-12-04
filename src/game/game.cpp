@@ -2,6 +2,7 @@
 
 #include "core/locale.h"
 #include "dev/debug.h"
+#include "core/frame_hooks.h"
 #include "game/animation_timers.h"
 #include "game/simulation.h"
 
@@ -22,6 +23,6 @@ void game_t::reload_language() {
 void game_t::frame_end() {
     animation_timers().enabled = true;
 
-    on_frame_end.run_queued();
+    frame_events().on_frame_end.run_queued();
 }
 

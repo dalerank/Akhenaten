@@ -35,7 +35,7 @@ Rendering abstraction over SDL2. Owns the painter, image atlas, fonts, and the U
    `draw_phase::check_write` logs `[draw-phase] ... writes the simulation during the draw`
    (tests 289, 334, 572, 581 check that drawing leaves the saved state unchanged).
 3. `game.handle_input_frame()` — input, planner.
-4. `game.on_pre_present.run()` — the residency atlas packs this frame's misses and blits them onto
+4. `frame_events().on_pre_present.run()` — the residency atlas packs this frame's misses and blits them onto
    its page. `g_render.renderer()` flushes the queued sprites first, so code that calls SDL itself
    (the atlas, ImGui) always draws after them.
 5. `platform_renderer_render()` — last sprite flush, filter, render texture copied to the window, present.

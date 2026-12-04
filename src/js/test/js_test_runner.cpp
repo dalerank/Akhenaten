@@ -33,6 +33,7 @@
 #include "figuretype/figure_plagued_citizen.h"
 #include "game/autosave_module.h"
 #include "game/game.h"
+#include "core/frame_hooks.h"
 #include "game/animation_timers.h"
 #include "game/session.h"
 #include "game/game_events.h"
@@ -621,7 +622,7 @@ static void __test_draw_frames(int n) {
         time_set_millis(clock);
         animation_timers().fire_all();
         game.frame_begin();
-        game.on_pre_present.run();
+        frame_events().on_pre_present.run();
         platform_renderer_render();
         game.frame_end();
     }
