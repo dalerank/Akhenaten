@@ -29,7 +29,6 @@
 #include "figure/formation.h"
 #include "figuretype/figure_cartpusher.h"
 #include "figuretype/figure_plagued_citizen.h"
-#include "game/game.h"
 #include "game/simulation.h"
 #include "game/game_events.h"
 #include "game/resource.h"
@@ -802,7 +801,7 @@ ANK_FUNCTION_1(__test_house_image_id);
 static int __test_planner_preview_red_tiles() {
     ImageDraw::render_command_vec commands;
     ImageDraw::render_command_vec subcommands;
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     ctx.command_buffer = &commands;
     ctx.subcommand_buffer = &subcommands;
     placement_preview::draw(ctx);

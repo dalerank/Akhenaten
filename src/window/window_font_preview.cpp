@@ -1,7 +1,7 @@
 #include "widget/debug_console.h"
 #include "imgui.h"
 #include "js/js_game.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 #include "graphics/imagepak_holder.h"
 #include "graphics/font.h"
 
@@ -29,7 +29,7 @@ void config_load_font_preview_properties(bool header) {
     
     ImGui::Checkbox("Show Atlas Texture", &g_show_atlas);                             
     if (g_show_atlas) {
-        painter ctx = game.painter();
+        painter ctx = make_painter();
         const auto &font_pack = g_image_data->pak_list[PACK_CUSTOM_FONT];
         const auto &atlas = font_pack.handle->atlas_pages.front();
         

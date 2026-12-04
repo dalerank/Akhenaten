@@ -1,7 +1,7 @@
 #include "figure_info_thumbnails.h"
 
 #include "dev/debug.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 #include "js/js_game.h"
 #include "widget/widget_city.h"
 
@@ -26,7 +26,7 @@ void figure_info_thumbnails::prepare_thumbnail(int index, figure_id id) {
 }
 
 void figure_info_thumbnails::finish() {
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     g_screen_city.draw(ctx);
 }
 

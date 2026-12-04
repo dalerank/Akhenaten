@@ -38,15 +38,6 @@
 #include "graphics/render_device.h"
 #include "content/mods.h"
 
-::painter game_t::painter() {
-    ::painter ctx;
-    ctx.view = &g_camera;
-    ctx.renderer = g_render.renderer();
-    ctx.global_render_scale = g_render.scale();
-
-    return ctx;
-}
-
 int game_t::elapsed_ticks() {
     if (g_simulation.paused || !city_has_loaded) {
         return 0;

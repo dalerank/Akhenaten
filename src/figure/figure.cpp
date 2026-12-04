@@ -613,7 +613,7 @@ bool figure::do_returnhome(e_terrain_usage terrainchoice, short NEXT_ACTION) {
 
 void figure::draw_map_flag(vec2i pixel, int highlight, vec2i *coord_out) {
     OZZY_PROFILER_FUNCTION();
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     if (wait_ticks & 1) {
         pixel.y -= 1;
     }

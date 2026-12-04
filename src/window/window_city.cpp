@@ -11,7 +11,8 @@
 #include "window/window_warnings.h"
 #include "core/profiler.h"
 #include "dev/debug.h"
-#include "game/game.h"
+#include "graphics/painter.h"
+#include "game/simulation.h"
 #include "figure/formation.h"
 #include "graphics/graphics.h"
 #include "graphics/elements/lang_text.h"
@@ -394,7 +395,7 @@ bool window_is_city_view() {
 void window_city_draw() {
     OZZY_PROFILER_FUNCTION();
     g_figure_follow.capture_if_due();
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     g_screen_city.draw(ctx);
 
     g_warning_manager.draw_foreground(0);

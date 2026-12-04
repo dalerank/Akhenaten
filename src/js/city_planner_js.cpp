@@ -6,7 +6,7 @@
 #include "building/construction/routed.h"
 #include "core/calc.h"
 #include "core/profiler.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 #include "game/undo.h"
 #include "graphics/graphics.h"
 #include "graphics/image.h"
@@ -21,7 +21,7 @@
 #include "mujs/mujs.h"
 
 static painter planner_painter() {
-    return g_city_planner.draw_ctx ? *g_city_planner.draw_ctx : game.painter();
+    return g_city_planner.draw_ctx ? *g_city_planner.draw_ctx : make_painter();
 }
 
 ANK_GLOBAL_OBJECT(g_city_planner, __city_planner,

@@ -1,7 +1,7 @@
 ﻿#include "graphics/view/view.h"
 #include "graphics/view/zoom.h"
 #include "graphics/image.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 #include "core/hvector.h"
 #include "core/profiler.h"
 #include "grid/point.h"
@@ -98,7 +98,7 @@ ANK_FUNCTION_1(__camera_tile_to_screen);
 
 hvector<vec2i, 256> __camera_tile_range_pixels(tile2i tile, int size, int radius) {
     hvector<vec2i, 256> pixels;
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     g_camera.foreach_tile_in_range(ctx, tile.grid_offset(), size, radius,
         [&pixels](vec2i, tile2i point, painter &) {
             pixels.push_back(g_camera.lookup_tile_to_pixel(point));

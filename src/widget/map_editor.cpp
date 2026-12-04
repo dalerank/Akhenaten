@@ -21,7 +21,7 @@
 #include "widget/city/tile_draw.h"
 #include "city/city_figures.h"
 #include "widget/map_editor_tool.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 
 struct map_editor_data_t {
     tile2i current_tile;
@@ -33,7 +33,7 @@ struct map_editor_data_t {
 map_editor_data_t g_map_editor_data;
 
 static void draw_flags(vec2i pixel, tile2i point) {
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     int figure_id = map_figure_id_get(point);
     while (figure_id) {
         figure* f = figure_get(figure_id);
@@ -63,7 +63,7 @@ static void update_zoom_level() {
 }
 
 void widget_map_editor_draw() {
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     auto &data = g_map_editor_data;
     update_zoom_level();
     set_render_scale(ctx, g_zoom.get_scale());

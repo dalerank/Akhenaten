@@ -50,7 +50,7 @@ void figure_shipwreck::update_animation() {
 }
 
 bool figure_shipwreck::window_info_background(object_info &c) {
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     ctx.img_generic(anim(animkeys().big_image).first_img(), c.offset + vec2i{28, 112});
     lang_text_draw(64, type(), c.offset.x + 92, c.offset.y + 139, FONT_NORMAL_BLACK_ON_DARK);
     return true;

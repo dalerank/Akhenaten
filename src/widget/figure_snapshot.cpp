@@ -3,7 +3,7 @@
 
 #include "city/city_figures.h"
 #include "figure/figure.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 #include "graphics/graphics.h"
 #include "graphics/view/view.h"
 #include "graphics/view/zoom.h"
@@ -84,7 +84,7 @@ bool figure_snapshot::capture(int figure_id, int size, vec2i crop_offset, e_figu
         const scoped_unzoom unzoom(view);
         view.go_to_mappoint(f->tile);
 
-        painter ctx = game.painter();
+        painter ctx = make_painter();
         ctx.view = &view;
         g_screen_city.draw_for_figure(ctx, mode == e_figure_snapshot_mode::figure_only ? figure_id : 0);
 

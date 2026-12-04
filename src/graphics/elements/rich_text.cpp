@@ -9,7 +9,7 @@
 #include "graphics/image.h"
 #include "graphics/image_groups.h"
 #include "graphics/window.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 
 // CJK text carries no spaces; treat every ideograph / fullwidth glyph as its own word so
 // message bodies wrap inside the box instead of running off to the right.
@@ -365,7 +365,7 @@ int rich_text_t::draw_impl(pcstr text, vec2i offset, int box_width, int height_l
     int guard = 0;
     int line = 0;
     int num_lines = 0;
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     struct line_image {
         int pos;
         int img;

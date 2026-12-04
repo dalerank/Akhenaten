@@ -4,7 +4,7 @@
 #include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "graphics/view/view.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 #include "graphics/elements/ui.h"
 #include "core/log.h"
 
@@ -345,7 +345,7 @@ void text_ellipsize(uint8_t* str, e_font font, int requested_width) {
 }
 
 int text_draw(const uint8_t *str, int x, int y, e_font font, color color) {
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     return text_draw(ctx, str, x, y, font, color);
 }
 

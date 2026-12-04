@@ -308,7 +308,7 @@ void video_writer_t::on_frame_end() {
 
     last_capture_ms = now;
 
-    ::painter ctx = game.painter();
+    ::painter ctx = make_painter();
     if (!g_render.save_screen_buffer(ctx, slots[slot].data(), 0, 0, (int)sw, (int)sh, (int)sw)) {
         logs::error("VideoCapture: save_screen_buffer failed");
         last_capture_ms = 0;

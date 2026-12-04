@@ -8,6 +8,7 @@
 #include "graphics/residency_atlas.h"
 #include "graphics/texture_alpha.h"
 #include "graphics/render_device.h"
+#include "graphics/view/view.h"
 
 #include <cmath>
 #include <string>
@@ -466,4 +467,13 @@ void painter::draw(const sprite &spr, vec2i pos, color color_mask, float scale_x
 sprite_resource_icon::sprite_resource_icon(e_resource res) {
     int image_id = image_id_resource_icon(res);
     img = image_get(image_id);
+}
+
+painter make_painter() {
+    painter ctx;
+    ctx.view = &g_camera;
+    ctx.renderer = g_render.renderer();
+    ctx.global_render_scale = g_render.scale();
+
+    return ctx;
 }

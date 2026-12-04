@@ -3,14 +3,14 @@
 #include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "graphics/view/view.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 
 void outer_panel_draw(vec2i pos, int width_blocks, int height_blocks) {
     int image_base = image_id_from_group(GROUP_DIALOG_BACKGROUND);
     int image_id;
     int image_y = 0;
     int y_add = 0;
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     for (int yy = 0; yy < height_blocks; yy++) {
         int image_x = 0;
         for (int xx = 0; xx < width_blocks; xx++) {
@@ -59,7 +59,7 @@ void outer_panel_draw(vec2i pos, int width_blocks, int height_blocks) {
  */
 void outer_panel_draw_exact(vec2i pos, vec2i size) {
     int image_base = image_id_from_group(GROUP_DIALOG_BACKGROUND);
-    painter ctx = game.painter();
+    painter ctx = make_painter();
 
     // Calculate whole blocks and remainders
     int width_whole_blocks = size.x / 16;
@@ -237,7 +237,7 @@ void outer_panel_draw_exact(vec2i pos, vec2i size) {
 void unbordered_panel_draw(int x, int y, int width_blocks, int height_blocks) {
     int image_base = image_id_from_group(GROUP_DIALOG_BACKGROUND);
     int image_y = 0;
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     for (int yy = 0; yy < height_blocks; yy++) {
         int image_x = 0;
         for (int xx = 0; xx < width_blocks; xx++) {
@@ -255,7 +255,7 @@ void inner_panel_draw(vec2i pos, vec2i size) {
     int image_base = image_id_from_group(GROUP_SUNKEN_TEXTBOX_BACKGROUND);
     int image_y = 0;
     int y_add = 0;
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     for (int yy = 0; yy < size.y; yy++) {
         int image_x = 0;
         for (int xx = 0; xx < size.x; xx++) {
@@ -299,7 +299,7 @@ void inner_panel_draw(vec2i pos, vec2i size) {
 }
 
 void small_panel_draw_colored(vec2i pos, int width_blocks, int type, uint32_t mask) {
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     int image_base = image_id_from_group(GROUP_PANEL_BUTTON);
     for (int i = 0; i < width_blocks; i++) {
         int image_id;
@@ -311,7 +311,7 @@ void small_panel_draw_colored(vec2i pos, int width_blocks, int type, uint32_t ma
 }
 
 void ui::textured::large_label_draw(vec2i pos, int width_blocks, int type) {
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     int image_base = image_id_from_group(GROUP_PANEL_BUTTON);
     for (int i = 0; i < width_blocks; i++) {
         int image_id;

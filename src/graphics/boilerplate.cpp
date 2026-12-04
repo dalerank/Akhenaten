@@ -6,7 +6,7 @@
 #include "graphics/view/view.h"
 #include "graphics/image_desc.h"
 #include "core/profiler.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 
 #ifdef __vita__
 #include <vita2d.h>
@@ -610,7 +610,7 @@ static void draw_footprint_size_any(int image_id, vec2i pos, int size, color col
     // symmetric around the x axis.
     // What an absolute mess!
     int index = 0;
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     for (int k = 0; k < (size * 2) - 1; k++) {
         int k_limit = k;
         if (k >= size - 1)

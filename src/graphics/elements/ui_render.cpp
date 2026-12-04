@@ -1,7 +1,7 @@
 #include "ui.h"
 
 #include "core/hvector.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/font.h"
 #include "graphics/render_stats.h"
@@ -190,7 +190,7 @@ void execute_ui_command(painter& ctx, const ui::cmd_t& cmd) {
 
     case cmd_t::texture_icon:
         if (cmd.sdl_texture) {
-            painter tex_ctx = game.painter();
+            painter tex_ctx = make_painter();
             tex_ctx.draw((SDL_Texture*)cmd.sdl_texture, cmd.pos, {0, 0}, cmd.size, cmd.mask, cmd.scale, cmd.scale, 0,
               (ImgFlags)cmd.img_flags);
         }
@@ -216,7 +216,7 @@ void move_commands_below(size_t from, size_t below) {
 void flush_commands() {
     render_stats::recorded_scope recorded;
     render_stats::phase_scope phase(render_stats::phase_ui);
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     for (size_t i = 0; i < g_ui_commands.size(); ++i) {
         const size_t queued = g_ui_commands.size();
         const cmd_t cmd = std::move(g_ui_commands[i]);

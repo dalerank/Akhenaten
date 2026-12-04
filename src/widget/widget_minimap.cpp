@@ -17,7 +17,7 @@
 #include "city/city_fog_of_war.h"
 #include "game/game_events.h"
 #include "scenario/scenario.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 #include "dev/debug.h"
 
 #include <algorithm>
@@ -236,7 +236,7 @@ bool minimap_window::draw_figure(vec2i screen, tile2i point) {
 
 void minimap_window::put_image(int image_id, vec2i pos, color mask) {
     if (immediate) {
-        game.painter().img_generic(image_id, pos, mask);
+        make_painter().img_generic(image_id, pos, mask);
     } else if (mask == COLOR_MASK_NONE) {
         ui::image_abs(image_id, pos);
     } else {
@@ -456,7 +456,7 @@ vec2i fit_size_into(vec2i src, vec2i box) {
 
 // Same 2x1 staggered pattern as city_view_foreach_minimap_tile.
 void fill_with_minimap_water(vec2i pos, vec2i size) {
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     const int water_base = g_minimap_window.terrain_water.first_img();
     if (water_base <= 0) {
         ctx.fill_rect(pos, size, COLOR_BLACK);
@@ -561,7 +561,7 @@ void rebuild_minimap_preview() {
     };
     graphics_reset_clip_rectangle();
     graphics_set_clip_rectangle(capture_pos, wipe);
-    game.painter().fill_rect(capture_pos, wipe, COLOR_BLACK);
+    make_painter().fill_rect(capture_pos, wipe, COLOR_BLACK);
     graphics_reset_clip_rectangle();
 
     g_minimap_window.draw_size = saved_draw_size;

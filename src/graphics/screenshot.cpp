@@ -24,7 +24,7 @@
 #include "widget/widget_sidebar.h"
 #include "widget/sidebar/common.h"
 #include "widget/widget_city.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 
 #include "js/js_game.h"
 
@@ -265,7 +265,7 @@ static bool write_display_png(pcstr filename, bool notify) {
         return false;
     }
 
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     if (!image_write_canvas(ctx)) {
         logs::error("Error writing image");
         image_free();
@@ -416,7 +416,7 @@ static void create_minimap_screenshot() {
         image_free();
         return;
     }
-    painter ctx = game.painter();
+    painter ctx = make_painter();
 
     memset(canvas, 0, sizeof(color) * width_pixels * height_pixels);
     widget_minimap_draw({0, 0}, 1);

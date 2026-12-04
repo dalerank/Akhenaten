@@ -41,8 +41,6 @@ struct game_t {
 
     void reload_language();
 
-    ::painter painter();
-
 private:
     int elapsed_ticks();
 

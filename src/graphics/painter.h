@@ -73,3 +73,5 @@ protected:
     SDL_Texture *convertToGrayscale(SDL_Texture *tx, vec2i offset, vec2i size);
 };
 
+painter make_painter();
+

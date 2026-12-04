@@ -11,7 +11,7 @@
 #include "core/variant.h"
 #include "figure/figure.h"
 #include "figure/figure_type.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 #include "graphics/color.h"
 #include "graphics/image.h"
 #include "graphics/image_groups.h"
@@ -123,7 +123,7 @@ static void building_draw_usable_paths(int bid) {
         COLOR_MASK_RED,
     };
     const int base_img = image_id_from_group(PACK_CUSTOM, 1);
-    painter ctx = game.painter();
+    painter ctx = make_painter();
 
     for (int i = 0; i < BUILDING_RECORDED_PATHS; i++) {
         const int path_id = recorded_paths().building_path_at(mid, i);

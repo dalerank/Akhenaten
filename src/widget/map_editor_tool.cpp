@@ -10,7 +10,7 @@
 #include "grid/terrain.h"
 #include "input/scroll.h"
 #include "scenario/scenario.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 
 constexpr int MAX_TILES = 4;
 
@@ -19,7 +19,7 @@ static const int Y_VIEW_OFFSETS[MAX_TILES] = {0, 15, 15, 30};
 
 static render_command_t& push_tool_command(render_command_t::e_render_type type, int image_id, vec2i pixel,
   color mask) {
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     render_command_t& command = ImageDraw::create_command(ctx, type);
     command.image_id = image_id;
     command.pixel = pixel;

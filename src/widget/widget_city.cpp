@@ -64,7 +64,7 @@
 #include "building/building_warship_wharf.h"
 #include "building/building_transport_wharf.h"
 #include "grid/water.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 #include "core/thread_pools.h"
 #include "game/animation_timers.h"
 #include "widget/debug_console.h"
@@ -1908,7 +1908,7 @@ void screen_city_t::handle_mouse(const mouse* m) {
     }
 
     const float old_zoom_target = g_zoom.ftarget();
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     g_zoom.handle_mouse(m);
     if (!ctx.view->can_update(g_zoom.ftarget())) {
         g_zoom.set_scale(old_zoom_target);

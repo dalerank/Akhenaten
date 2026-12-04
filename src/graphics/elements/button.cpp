@@ -3,13 +3,13 @@
 #include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "graphics/view/view.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 
 void button_none(int param1, int param2) {
 }
 
 void ui::textured::button_border_draw(vec2i pos, vec2i size, bool has_focus) {
-    painter ctx = game.painter();
+    painter ctx = make_painter();
     int width_blocks = size.x / 16;
     width_blocks += (size.x % 16) ? 1 : 0;
 
