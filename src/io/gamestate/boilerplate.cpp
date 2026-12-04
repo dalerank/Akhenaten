@@ -67,6 +67,7 @@
 #include "grid/clay.h"
 #include "grid/gems.h"
 #include "game/session.h"
+#include "game/game_pace.h"
 #include "game/simulation.h"
 #include "editor/editor.h"
 #include "scenario/criteria.h"
@@ -510,7 +511,7 @@ void GamestateIO::start_loaded_file() {
     if (show_briefing) {
         events::emit(event_mission_briefing_show_after_load{scenario().campaign_scenario_id});
     } else {
-        g_simulation.paused = false;
+        game_pace().paused = false;
         window_city_show();
         events::emit(event_music_update{true});
     }

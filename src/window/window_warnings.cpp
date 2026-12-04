@@ -1,5 +1,5 @@
 #include "window/window_warnings.h"
-#include "game/simulation.h"
+#include "game/game_pace.h"
 #include "game/localization.h"
 #include "window/message_dialog.h"
 
@@ -175,7 +175,7 @@ void window_warnings::draw_foreground(UiFlags flags) {
         }
 
         int offset = top_offset + message_width * i;
-        if (g_simulation.paused) {
+        if (game_pace().paused) {
             offset += 70;
         }
 
@@ -200,7 +200,7 @@ int window_warnings::handle_mouse(const mouse *m) {
 
     int center = (screen_width() - 180) / 2;
     int y0 = top_offset;
-    if (g_simulation.paused) {
+    if (game_pace().paused) {
         y0 += 70;
     }
 

@@ -7,6 +7,7 @@
 #include "core/xvalue.h"
 #include "dev/debug.h"
 #include "game/game_config.h"
+#include "game/game_pace.h"
 #include "game/simulation.h"
 #include "io/chunk_serializer.h"
 #include "io/gamestate/presentation_chunks.h"
@@ -353,9 +354,8 @@ void clouds_t::draw_debug(painter &ctx) {
 void clouds_t::draw_city(painter &ctx) {
     OZZY_PROFILER_FUNCTION();
 
-    if (g_simulation.paused
-        || (!g_window_manager.window_is("window_city")
-            && !g_window_manager.window_is("window_city_military")
+    if (game_pace().paused
+        || (!g_window_manager.window_is("window_city") && !g_window_manager.window_is("window_city_military")
             && !g_window_manager.window_is("window_city_warship")
             && !g_window_manager.window_is("window_city_transport"))) {
         pause();

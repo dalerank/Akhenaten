@@ -4,16 +4,11 @@
 #include "core/archive.h"
 #include "core/core.h"
 #include "core/profiler.h"
-#include "game/game_events.h"
 
 #include <algorithm>
 #include <cstring>
 
 simulation_t g_simulation;
-
-void ANK_PERMANENT_CALLBACK(event_sim_time_runs, ev) {
-    g_simulation.time_runs = ev.runs;
-}
 
 void simulation_t::register_system(sim_system* system) {
     systems.push_back(system);

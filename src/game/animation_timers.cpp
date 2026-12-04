@@ -1,6 +1,6 @@
 #include "game/animation_timers.h"
 
-#include "game/simulation.h"
+#include "game/game_pace.h"
 
 void animation_timers_t::init() {
     for (auto& timer : timers) {
@@ -32,7 +32,7 @@ void animation_timers_t::fire_all() {
 }
 
 bool animation_timers_t::should_advance(uint32_t speed) const {
-    if (!enabled || g_simulation.paused || redraw_read_only) {
+    if (!enabled || game_pace().paused || redraw_read_only) {
         return false;
     }
 

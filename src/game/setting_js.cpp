@@ -1,5 +1,5 @@
 #include "city/constants.h"
-#include "game/simulation.h"
+#include "game/game_pace.h"
 #include "js/js_game.h"
 #include "game/difficulty.h"
 #include "game/game_config.h"
@@ -32,32 +32,32 @@ ANK_GLOBAL_OBJECT(g_screen, __screen,
     dialog_offset);
 
 bool __game_paused() {
-    return g_simulation.paused;
+    return game_pace().paused;
 }
 ANK_FUNCTION(__game_paused)
 
 void __game_set_paused(bool v) {
-    g_simulation.paused = v;
+    game_pace().paused = v;
 }
 ANK_FUNCTION_1(__game_set_paused)
 
 bool __game_pause_allow() {
-    return g_simulation.pause_allow;
+    return game_pace().pause_allow;
 }
 ANK_FUNCTION(__game_pause_allow)
 
 void __game_set_pause_allow(bool v) {
-    g_simulation.pause_allow = v;
+    game_pace().pause_allow = v;
 }
 ANK_FUNCTION_1(__game_set_pause_allow)
 
 int __game_tick_timer_ms() {
-    return g_simulation.tick_timer_ms;
+    return game_pace().tick_timer_ms;
 }
 ANK_FUNCTION(__game_tick_timer_ms)
 
 void __game_set_tick_timer_ms(int ms) {
-    g_simulation.tick_timer_ms = ms;
+    game_pace().tick_timer_ms = ms;
 }
 ANK_FUNCTION_1(__game_set_tick_timer_ms)
 

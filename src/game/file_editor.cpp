@@ -51,7 +51,7 @@
 #include "scenario/scenario_invasion.h"
 #include "scenario/scenario.h"
 #include "game/session.h"
-#include "game/simulation.h"
+#include "game/game_pace.h"
 #include "empire/empire_traders.h"
 
 #include <cstring>
@@ -116,7 +116,7 @@ static void prepare_map_for_editing(void) {
     routing().update_all();
 
     g_camera.init();
-    g_simulation.paused = false;
+    game_pace().paused = false;
 }
 
 void game_file_editor_create_scenario(int size) {

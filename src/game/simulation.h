@@ -8,10 +8,6 @@
 
 struct simulation_t {
     simulation_time_t simtime;
-    bool time_runs = false;
-    bool paused = false;
-    bool pause_allow = false;
-    int tick_timer_ms = 37;
     sim_schedule_t schedule;
 
     void register_system(sim_system* system);

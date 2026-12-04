@@ -4,6 +4,7 @@
 #include "core/frame_hooks.h"
 #include "core/thread_pools.h"
 #include "game/animation_timers.h"
+#include "game/game_pace.h"
 #include "game/simulation.h"
 #include "core/locale.h"
 #include "dev/debug.h"
@@ -64,13 +65,13 @@ void game_t::frame_end() {
 }
 
 int game_t::elapsed_ticks() {
-    if (g_simulation.paused || !city_has_loaded) {
+    if (game_pace().paused || !city_has_loaded) {
         return 0;
     }
 
     int game_speed_index = 0;
     int ticks_per_frame = 1;
-    if (g_simulation.time_runs || g_simulation.pause_allow) {
+    if (game_pace().time_runs || game_pace().pause_allow) {
         game_speed_index = (100 - game_features::gameopt_game_speed.to_int()) / 10;
         if (game_speed_index >= 10) {
             return 0;
@@ -92,7 +93,7 @@ int game_t::elapsed_ticks() {
 
     time_millis now = time_get_millis();
     time_millis diff = now - last_update;
-    if (diff < g_simulation.tick_timer_ms) {
+    if (diff < game_pace().tick_timer_ms) {
         return 0;
     }
 
@@ -119,8 +120,8 @@ bool game_t::check_valid() {
     scenario().init();
     random_init();
 
-    g_simulation.paused = false;
-    g_simulation.pause_allow = false;
+    game_pace().paused = false;
+    game_pace().pause_allow = false;
     unsigned int n = g_args.get_thread_count();
     if (n == 0) {
         n = std::thread::hardware_concurrency();
