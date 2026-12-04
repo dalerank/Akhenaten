@@ -23,8 +23,6 @@ void game_reload_language();
 void game_exit_editor();
 
 struct game_t {
-    uint32_t frame = 0;
-
     void update();
     void update_tick(int simtick);
 

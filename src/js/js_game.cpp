@@ -19,6 +19,7 @@
 #include "graphics/screen.h"
 #include "app/app.h"
 #include "game/file_editor.h"
+#include "core/frame_hooks.h"
 #include "game/game.h"
 #include "game/session.h"
 #include "game/game_config.h"
@@ -524,7 +525,7 @@ ANK_FUNCTION_1(__game_get_last_loaded_file)
 
 int __game_screen_width() { return screen_width(); } ANK_FUNCTION(__game_screen_width);
 int __game_screen_height() { return screen_height(); } ANK_FUNCTION(__game_screen_height)
-int __game_frame() { return game.frame; } ANK_FUNCTION(__game_frame)
+int __game_frame() { return frame_events().frame; } ANK_FUNCTION(__game_frame)
 int __game_time_millis() { return (int)time_get_millis(); } ANK_FUNCTION(__game_time_millis)
 bool __game_session_active() {
     return game_session().active;
@@ -613,7 +614,7 @@ void js_register_game_functions(js_State *J) {
     REGISTER_GLOBAL_FUNCTION(J, js_game_get_image, "get_image", 1);
     REGISTER_GLOBAL_FUNCTION(J, js_register_console_command, "__register_console_command", 3);
 
-    animation_t::global_hashtime = game.frame;
+    animation_t::global_hashtime = frame_events().frame;
     for (config::FunctionIterator *s = config::FunctionIterator::tail; s; s = s->next) {
         s->func(J);
     }
@@ -787,7 +788,7 @@ ANK_FUNCTION_2(__window_plain_message_dialog_show)
 
 void config::refresh(archive arch) {
     g_config_arch = {arch.state};
-    animation_t::global_hashtime = game.frame;
+    animation_t::global_hashtime = frame_events().frame;
     for (ArchiveIterator *s = ArchiveIterator::tail; s; s = s->next) {
         s->func();
     }

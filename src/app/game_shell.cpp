@@ -1,5 +1,6 @@
 #include "game/game.h"
 #include "game/session.h"
+#include "core/frame_hooks.h"
 #include "core/thread_pools.h"
 #include "game/animation_timers.h"
 #include "sound/sound_music.h"
@@ -219,7 +220,7 @@ void game_t::update() {
 
 void game_t::frame_begin() {
     OZZY_PROFILER_FUNCTION();
-    frame++;
+    frame_events().frame++;
     g_camera.frame_begin();
     draw_phase::scope draw_scope;
     window_draw(false);

@@ -3,6 +3,7 @@
 #include "core/hvector.h"
 #include "core/xfunction.h"
 
+#include <cstdint>
 #include <mutex>
 
 template <typename Fn, size_t N>
@@ -51,6 +52,8 @@ struct frame_events_t {
     frame_hooks<serial_event_t, 8> on_serial_part;
     frame_hooks<frame_phase_ms_handler_t, 8> on_frame_phase_ms;
     frame_hooks<serial_event_t, 8> on_debug_ui_draw;
+
+    uint32_t frame = 0;
 };
 
 frame_events_t& frame_events();

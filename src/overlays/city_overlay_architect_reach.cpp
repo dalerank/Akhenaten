@@ -5,7 +5,7 @@
 #include "city/city_buildings.h"
 #include "figure/figure.h"
 #include "figure/figure_static_params.h"
-#include "game/game.h"
+#include "core/frame_hooks.h"
 #include "graphics/color.h"
 #include "graphics/graphics.h"
 #include "graphics/image.h"
@@ -26,10 +26,10 @@ city_overlay_architect_reach::city_overlay_architect_reach() {
 }
 
 void city_overlay_architect_reach::ensure_up_to_date() const {
-    if (last_update_frame == game.frame) {
+    if (last_update_frame == frame_events().frame) {
         return;
     }
-    last_update_frame = game.frame;
+    last_update_frame = frame_events().frame;
 
     object_info &oi = common_info_window::get_object_info();
 
