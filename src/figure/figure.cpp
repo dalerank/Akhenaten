@@ -26,7 +26,7 @@
 #include "core/profiler.h"
 #include "widget/widget_city.h"
 #include "figuretype/editor.h"
-#include "game/game.h"
+#include "graphics/painter.h"
 #include "game/game_config.h"
 #include "grid/routing/routing.h"
 #include "graphics/elements/tooltip.h"

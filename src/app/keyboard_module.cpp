@@ -1,5 +1,5 @@
 #include "window/console.h"
-#include "game/game.h"
+#include "app/game.h"
 #include "widget/debug_console.h"
 #include "game/game_events.h"
 #include "input/mouse.h"

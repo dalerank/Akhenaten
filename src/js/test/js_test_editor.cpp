@@ -11,7 +11,7 @@
 #include "core/log.h"
 #include "figure/formation.h"
 #include "game/file_editor.h"
-#include "game/game.h"
+#include "app/game.h"
 #include "game/resource.h"
 #include "grid/grid.h"
 #include "grid/terrain.h"

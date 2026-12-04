@@ -9,7 +9,7 @@
 #include "js/js.h"
 #include "js/js_register.h"
 #include "core/profiler.h"
-#include "game/game.h"
+#include "app/game.h"
 #include "core/frame_hooks.h"
 #include "input/scroll.h"
 #include "graphics/screen.h"

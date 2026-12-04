@@ -19,7 +19,7 @@
 #include "city/city_buildings.h"
 #include "grid/building.h"
 #include "grid/image_context.h"
-#include "game/game.h"
+#include "game/simulation.h"
 #include "game/game_config.h"
 
 #include <algorithm>

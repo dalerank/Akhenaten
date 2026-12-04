@@ -156,6 +156,8 @@ building/building_storage_yard.cpp -> graphics/image.h
 building/building_storage_yard.cpp -> graphics/image_groups.h
 building/building_storage_yard.cpp -> graphics/text.h
 building/building_storage_yard.cpp -> widget/city/ornaments.h
+building/building_temple_complex.cpp -> graphics/image.h
+building/building_temple_complex.cpp -> graphics/image_groups.h
 building/building_temple_complex.cpp -> graphics/view/lookup.h
 building/building_temple_complex_upgrade.cpp -> graphics/view/lookup.h
 building/building_temple_complex_upgrade.cpp -> graphics/view/view.h
@@ -263,6 +265,7 @@ figure/figure.cpp -> dev/debug.h
 figure/figure.cpp -> graphics/animkeys.h
 figure/figure.cpp -> graphics/elements/ui.h
 figure/figure.cpp -> graphics/elements/tooltip.h
+figure/figure.cpp -> graphics/painter.h
 figure/figure.cpp -> graphics/view/view.h
 figure/figure.cpp -> sound/sound_walker.h
 figure/figure.cpp -> widget/widget_city.h
@@ -397,8 +400,6 @@ game/autosave_module.cpp -> window/file_dialog_common.h
 game/file_editor.cpp -> graphics/image.h
 game/file_editor.cpp -> graphics/image_groups.h
 game/file_editor.cpp -> graphics/view/view.h
-game/game.cpp -> dev/debug.h
-game/game.h -> graphics/painter.h
 game/game_config.cpp -> dev/debug.h
 game/resource.cpp -> graphics/image_groups.h
 game/tokens.cpp -> graphics/image_groups.h
@@ -434,8 +435,8 @@ grid/canals.cpp -> building/building.h
 grid/canals.cpp -> building/building_irrigation_ditch.h
 grid/canals.cpp -> building/building_road.h
 grid/canals.cpp -> city/city_buildings.h
-grid/canals.cpp -> game/game.h
 grid/canals.cpp -> game/game_config.h
+grid/canals.cpp -> game/simulation.h
 grid/canals.cpp -> graphics/graphics.h
 grid/canals.cpp -> graphics/image.h
 grid/canals.cpp -> graphics/image_groups.h

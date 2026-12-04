@@ -1,8 +1,12 @@
-#include "game/game.h"
+#include "app/game.h"
+#include "game/game_events.h"
 #include "game/session.h"
 #include "core/frame_hooks.h"
 #include "core/thread_pools.h"
 #include "game/animation_timers.h"
+#include "game/simulation.h"
+#include "core/locale.h"
+#include "dev/debug.h"
 #include "sound/sound_music.h"
 #include "core/draw_phase.h"
 
@@ -38,6 +42,26 @@
 #include "graphics/view/view.h"
 #include "graphics/render_device.h"
 #include "content/mods.h"
+
+game_t game;
+
+declare_console_ref_int16(gameyear, g_simulation.simtime.year);
+declare_console_ref_uint8(gamemonth, g_simulation.simtime.month);
+
+declare_console_command_p(nextyear) {
+    g_simulation.simtime.advance_year();
+    g_simulation.advance_year();
+}
+
+void game_t::reload_language() {
+    locale_determine_language();
+}
+
+void game_t::frame_end() {
+    animation_timers().enabled = true;
+
+    frame_events().on_frame_end.run_queued();
+}
 
 int game_t::elapsed_ticks() {
     if (g_simulation.paused || !city_has_loaded) {

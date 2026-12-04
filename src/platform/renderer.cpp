@@ -15,7 +15,7 @@
 #include "graphics/residency_atlas.h"
 #include "graphics/texture_alpha.h"
 #include "graphics/view/view.h"
-#include "game/game.h"
+#include "app/game.h"
 #include "input/cursor.h"
 #include "resource/icons.h"
 

@@ -19,7 +19,8 @@
 #include "graphics/view/zoom.h"
 #include "grid/building.h"
 #include "grid/terrain.h"
-#include "game/game.h"
+#include "app/game.h"
+#include "graphics/painter.h"
 
 #include "building/construction/build_planner.h"
 #include "city/coverage.h"

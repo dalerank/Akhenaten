@@ -23,7 +23,7 @@
 #include "city/city_population.h"
 #include "dev/debug.h"
 #include "content/mods.h"
-#include "game/game.h"
+#include "app/game.h"
 #include "js/js_game.h"
 #include "window/autoconfig_window.h"
 

@@ -6,7 +6,7 @@
 #include "core/bstring.h"
 #include "core/log.h"
 #include "core/vfs/vfs.h"
-#include "game/game.h"
+#include "app/game.h"
 
 #include <cstring>
 #include <filesystem>

@@ -5,7 +5,7 @@
 #include "input/hotkey.h"
 #include "mujs/mujs.h"
 #include "window/file_dialog_common.h"
-#include "game/game.h"
+#include "app/game.h"
 #include "game/session.h"
 #include "game/resource.h"
 #include "game/mission.h"

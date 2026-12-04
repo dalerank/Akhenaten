@@ -20,7 +20,7 @@
 #include "app/app.h"
 #include "game/file_editor.h"
 #include "core/frame_hooks.h"
-#include "game/game.h"
+#include "app/game.h"
 #include "game/session.h"
 #include "game/game_config.h"
 #include "editor/editor.h"

@@ -5,7 +5,7 @@
 #include "editor/tool.h"
 #include "building/construction/build_planner.h"
 #include "building/construction/clear.h"
-#include "game/game.h"
+#include "app/game.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "game/game_events_history.h"

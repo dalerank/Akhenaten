@@ -1,11 +1,8 @@
 #pragma once
 
-#include "graphics/painter.h"
-#include "overlays/city_overlay_fwd.h"
-#include "core/xstring.h"
-#include "game/simulation.h"
-#include "game/game_events.h"
 #include "core/system_time.h"
+
+#include <cstdint>
 
 enum game_option {
     game_opt_none = 0 << 0,
