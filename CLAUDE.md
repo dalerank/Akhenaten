@@ -189,7 +189,7 @@ leave useful existing comments alone.
 
 ## Testing — integral tests
 
-`tests/*.js` is the integral test suite (572 files, numbered `000`-`571` in run order). It is a CI gate
+`tests/*.js` is the integral test suite (592 files, numbered `000`-`591` in run order). It is a CI gate
 (`.github/workflows/akhenaten_integral_tests.yml`); a red run blocks the PR.
 **This is the default way to verify a change.**
 
