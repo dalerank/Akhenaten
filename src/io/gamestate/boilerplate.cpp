@@ -445,7 +445,9 @@ void GamestateIO::start_loaded_file() {
 
         // traders / empire
         g_empire_map.init_scenario();
-        g_empire.init_cities();
+        if (game_session().last_loaded == e_session_custom_map) {
+            g_empire.init_cities();
+        }
         g_empire_traders.reset();
 
         // set up events
