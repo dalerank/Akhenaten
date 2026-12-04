@@ -32,11 +32,13 @@ struct font_config {
     uint8_t line_height;
     int8_t letter_spacing;
     // CJK packs reuse one rasterised glyph set across several styles to stay inside the
-    // 16-bit image-id budget (PACK_CUSTOM_FONT only owns 6500 ids). -1 = rasterise this
-    // style; >= 0 = share the glyph atlas of that e_font and tint it at draw time.
-    int8_t raster_of;
+    // 16-bit image-id budget (PACK_CUSTOM_FONT only owns 6500 ids). A shared_raster style draws
+    // the white glyphs of style raster_of and tints them at draw time.
+    bool shared_raster;
+    e_font raster_of;
 };
-ANK_CONFIG_STRUCT(font_config, type, size, bold, color, shadow_offset, line_height, letter_spacing, raster_of)
+ANK_CONFIG_STRUCT(font_config, type, size, bold, color, shadow_offset, line_height, letter_spacing, shared_raster,
+  raster_of)
 
 template <>
 struct stable_array_max_elements<font_config> {

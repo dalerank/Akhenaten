@@ -16,7 +16,7 @@
 
 ### 四步方案
 
-1. **光栅共享** —— `font_config` 新增 `int8_t raster_of`（默认 `-1`）。设为 `>= 0` 的样式复用该源样式的图集，
+1. **光栅共享** —— `font_config` 新增 `shared_raster` 与 `raster_of`。`shared_raster: true` 的样式复用 `raster_of` 源样式的图集，
    不再自己生成一份。只有 1 个样式真正生成光栅，2600 个字全部装得下。
 2. **绘制时着色** —— 共享光栅下字形烘焙为白色，由 `painter::img_letter()` 按样式应用颜色，
    `font_definition` 新增 `uint32_t color`。

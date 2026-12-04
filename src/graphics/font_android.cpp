@@ -134,7 +134,7 @@ bool fill_font_packer_android(image_packer &font_packer,
     }
 
     for (const auto &fconfig : font_configs) {
-        if (fconfig.raster_of >= 0) {
+        if (fconfig.shared_raster) {
             continue; // aliased style: glyphs are copied from its raster source
         }
         add_symbols_to_font_packer(font_packer, font_pack, make_span(resolved_font_data), fconfig, utf8_symbols, cp_index);

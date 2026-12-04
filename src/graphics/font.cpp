@@ -343,7 +343,7 @@ void font_atlas_regenerate() {
     // rasterise; the rest are aliased onto them and tinted at draw time.
     g_font_data.use_shared_rasters = false;
     for (const auto& cfg : font_configs) {
-        if (g_font_data.use_utf_font && cfg.raster_of >= 0) {
+        if (g_font_data.use_utf_font && cfg.shared_raster) {
             g_font_data.use_shared_rasters = true;
             break;
         }
@@ -351,7 +351,7 @@ void font_atlas_regenerate() {
 
     int raster_styles = 0;
     for (const auto& cfg : font_configs) {
-        if (!g_font_data.use_shared_rasters || cfg.raster_of < 0) {
+        if (!g_font_data.use_shared_rasters || !cfg.shared_raster) {
             ++raster_styles;
         }
     }
@@ -469,10 +469,10 @@ void font_atlas_regenerate() {
     // images are white, so each style's colour is applied by painter::img_letter().
     if (g_font_data.use_shared_rasters) {
         for (const auto& cfg : font_configs) {
-            if (cfg.raster_of < 0) {
+            if (!cfg.shared_raster) {
                 continue;
             }
-            const auto& src = g_font_data.mbsymbols[(e_font)cfg.raster_of];
+            const auto& src = g_font_data.mbsymbols[cfg.raster_of];
             if (src.empty()) {
                 logs::error("font: style %d aliases empty raster %d", (int)cfg.type, (int)cfg.raster_of);
                 continue;
