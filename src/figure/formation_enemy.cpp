@@ -414,7 +414,7 @@ enum e_enemy_target_found {
 // "advance" walks the formation to its spot around the army home, the regroup phase keeps the destination on
 // the army target, so the army marches.
 static void update_enemy_movement(formation* m, int target_found) {
-    const enemy_army& army = g_enemy_armies.get(m->invasion_id);
+    const enemy_army& army = enemy_armies().get(m->invasion_id);
     formation_state* state = &m->enemy_state;
     int& regroup = state->duration_regroup;
     int& advance = state->duration_advance;
@@ -520,7 +520,7 @@ static void update_enemy_movement(formation* m, int target_found) {
 // OG formation_enemy_update for one enemy formation (formation.c:539-619). target_found lives across the loop
 // like the OG local: the first formation of each invasion sets it, the others reuse it.
 void formations_t::update_enemy_formation(formation* m, int* target_found) {
-    enemy_army* army = enemy_army_get_editable(m->invasion_id);
+    enemy_army* army = enemy_armies().get_editable(m->invasion_id);
     if (enemy_army_is_stronger_than_batalions()) {
         army->ignore_pharaoh_soldiers = true;
     }
@@ -610,10 +610,10 @@ void formations_t::update_enemy_formation(formation* m, int* target_found) {
 
 void formations_t::enemy_update() {
     if (enemy_army_total_enemy_formations() <= 0) {
-        enemy_armies_clear_ignore_pharaoh_soldiers();
+        enemy_armies().clear_ignore_pharaoh_soldiers();
     } else {
         g_enemy_army_in_city.calculate_kingdome_influence();
-        g_enemy_armies.clear_formations();
+        enemy_armies().clear_formations();
 
         int target_found = ENEMY_TARGET_NONE;
         for (int i = 1; i < MAX_FORMATIONS; i++) {

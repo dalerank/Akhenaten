@@ -48,15 +48,14 @@ struct enemy_armies_t {
 
     std::array<enemy_army, MAX_ENEMY_ARMIES> data;
     const enemy_army& get(uint8_t invasion_id);
+    enemy_army* get_editable(uint8_t invasion_id);
     void clear_formations(void);
+    void clear_ignore_pharaoh_soldiers();
 };
 
-extern enemy_armies_t g_enemy_armies;
+enemy_armies_t& enemy_armies();
+
 extern enemy_army_in_city_t g_enemy_army_in_city;
-
-enemy_army* enemy_army_get_editable(uint8_t invasion_id);
-
-void enemy_armies_clear_ignore_pharaoh_soldiers();
 
 
 int enemy_army_total_enemy_formations(void);

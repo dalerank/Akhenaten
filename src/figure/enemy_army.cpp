@@ -5,9 +5,13 @@
 #include "grid/soldier_strength.h"
 #include "city/city_figures.h"
 #include "grid/enemy_strength.h"
+#include "core/xvalue.h"
 
-enemy_armies_t g_enemy_armies;
 enemy_army_in_city_t g_enemy_army_in_city;
+
+enemy_armies_t& enemy_armies() {
+    return xvalue<enemy_armies_t>::ref();
+}
 
 void enemy_armies_t::clear() {
     for (int i = 0; i < MAX_ENEMY_ARMIES; i++) {
@@ -28,13 +32,13 @@ const enemy_army& enemy_armies_t::get(uint8_t invasion_id) {
     return data[invasion_id];
 }
 
-enemy_army* enemy_army_get_editable(uint8_t invasion_id) {
-    return &g_enemy_armies.data[invasion_id];
+enemy_army* enemy_armies_t::get_editable(uint8_t invasion_id) {
+    return &data[invasion_id];
 }
 
-void enemy_armies_clear_ignore_pharaoh_soldiers() {
-    for (int i = 0; i < g_enemy_armies.MAX_ENEMY_ARMIES; i++) {
-        g_enemy_armies.data[i].ignore_pharaoh_soldiers = 0;
+void enemy_armies_t::clear_ignore_pharaoh_soldiers() {
+    for (int i = 0; i < MAX_ENEMY_ARMIES; i++) {
+        data[i].ignore_pharaoh_soldiers = 0;
     }
 }
 

@@ -80,7 +80,7 @@ ANK_FUNCTION(__enemy_army_total_enemy_formations)
 
 // 1 if this invasion met buildings_to_destroy and left; used for pak invasion refuse chains.
 int __enemy_army_achieved_destroy_goal(int invasion_id) {
-    enemy_army *army = enemy_army_get_editable((uint8_t)invasion_id);
+    enemy_army* army = enemy_armies().get_editable((uint8_t)invasion_id);
     if (!army || army->buildings_to_destroy == 0) {
         return 0;
     }

@@ -43,7 +43,7 @@ static enemy_army *enemy_army_this(js_State *J) {
     if (id < 0 || id >= enemy_armies_t::MAX_ENEMY_ARMIES) {
         return nullptr;
     }
-    return &g_enemy_armies.data[id];
+    return enemy_armies().get_editable(id);
 }
 
 static void js_push_enemy_army(js_State *J, int invasion_id) {
@@ -52,7 +52,7 @@ static void js_push_enemy_army(js_State *J, int invasion_id) {
         return;
     }
 
-    enemy_army *army = &g_enemy_armies.data[invasion_id];
+    enemy_army* army = enemy_armies().get_editable(invasion_id);
     js_pushobject(J, jsV_newobject(J, JS_COBJECT, g_enemy_army_proto));
     js_pushnumber(J, (double)invasion_id);
     js_setproperty(J, -2, js_intern("invasion_id"));

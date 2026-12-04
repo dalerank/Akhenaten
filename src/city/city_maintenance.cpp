@@ -106,7 +106,7 @@ void city_maintenance_t::destroy_by_enemy(building *b) {
         if (formation_id > 0) {
             formation* m = formations().get(formation_id);
             if (m->invasion_id > 0 && m->invasion_id < enemy_armies_t::MAX_ENEMY_ARMIES) {
-                enemy_army *army = enemy_army_get_editable(m->invasion_id);
+                enemy_army* army = enemy_armies().get_editable(m->invasion_id);
                 if (army->buildings_to_destroy > 0) {
                     army->buildings_destroyed++;
                 }

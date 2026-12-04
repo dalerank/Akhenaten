@@ -200,7 +200,7 @@ void __test_set_army_buildings_destroyed(int invasion_id, int count) {
     if (invasion_id <= 0 || invasion_id >= enemy_armies_t::MAX_ENEMY_ARMIES) {
         return;
     }
-    enemy_army* army = enemy_army_get_editable((uint8_t)invasion_id);
+    enemy_army* army = enemy_armies().get_editable((uint8_t)invasion_id);
     army->buildings_destroyed = (uint8_t)std::clamp(count, 0, 255);
 }
 ANK_FUNCTION_2(__test_set_army_buildings_destroyed);

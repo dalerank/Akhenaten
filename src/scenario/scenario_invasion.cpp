@@ -351,7 +351,7 @@ void invasions_t::process_bind_resolutions() {
         const uint16_t defeat_tag = b.on_defeat_tag;
         b = {};
 
-        enemy_army *army = enemy_army_get_editable(invasion_id);
+        enemy_army* army = enemy_armies().get_editable(invasion_id);
         const bool destroy_goal = army && army->buildings_to_destroy > 0
             && army->buildings_destroyed >= army->buildings_to_destroy;
 
@@ -721,7 +721,7 @@ tile2i invasions_t::launch_by_sea(invasion_opts_t& opts) {
     }
 
     if (opts.invasion_id > 0 && opts.invasion_id < enemy_armies_t::MAX_ENEMY_ARMIES) {
-        enemy_army* army = enemy_army_get_editable((uint8_t)opts.invasion_id);
+        enemy_army* army = enemy_armies().get_editable((uint8_t)opts.invasion_id);
         army->buildings_to_destroy = opts.want_destroy;
         army->buildings_destroyed = 0;
     }
@@ -794,7 +794,7 @@ tile2i invasions_t::launch(invasion_opts_t& opts) {
     // Apply destroy-goal to the army slot (JS want_destroy_buildings).
     // Without this, enemy_army_achieved_destroy_goal never returns true.
     if (opts.invasion_id > 0 && opts.invasion_id < enemy_armies_t::MAX_ENEMY_ARMIES && army.formations > 0) {
-        enemy_army* enemy = enemy_army_get_editable((uint8_t)opts.invasion_id);
+        enemy_army* enemy = enemy_armies().get_editable((uint8_t)opts.invasion_id);
         enemy->buildings_to_destroy = opts.want_destroy;
         enemy->buildings_destroyed = 0;
     }

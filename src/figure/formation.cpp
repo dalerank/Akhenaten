@@ -636,7 +636,7 @@ public:
     const char* name() const override { return "formation"; }
     void on_reset() override {
         formations().clear_all();
-        g_enemy_armies.clear();
+        enemy_armies().clear();
     }
     void register_steps(sim_schedule_t& schedule) override {
         schedule.add({sim_step_formations, SIM_PHASE_TICK, [](int tick) {
