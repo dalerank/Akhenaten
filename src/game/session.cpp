@@ -25,7 +25,7 @@ void game_session_t::init_state() {
 }
 
 void game_session_t::before_start_simulation() {
-    events::emit(event_advance_day::from_simtime(g_simulation.simtime));
+    events::emit(make_advance_event<event_advance_day>(g_simulation.simtime));
 }
 
 void game_session_t::reload_objects() {

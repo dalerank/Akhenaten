@@ -30,16 +30,11 @@ extern e_month_tokens_t e_month_tokens;
  */
 
 struct game_date_t {
-    union {
-        int32_t ym;
-        struct {
-            int16_t year;
-            int16_t month;
-        };
-    };
+    int16_t year;
+    int16_t month;
 
     game_date_t(int16_t y, int16_t m) : year(y), month(m) {}
-    bool operator==(const game_date_t &o) const { return o.ym == ym; }
+    bool operator==(const game_date_t& o) const { return o.year == year && o.month == month; }
 };
 
 struct day_result {
@@ -80,20 +75,14 @@ struct event_advance_date {
     int year, month, mday, abdday, years_since_start;
 };
 
-struct event_advance_day : public event_advance_date {
-    static event_advance_day from_simtime(const simulation_time_t &tm) {
-        return { tm.year, tm.month, tm.day, tm.absolute_day(true), tm.years_since_start() };
-    }
-};
+struct event_advance_day : public event_advance_date {};
+struct event_advance_week : public event_advance_date {};
+struct event_advance_month : public event_advance_date {};
 
-struct event_advance_week : public event_advance_date{
-    static event_advance_week from_simtime(const simulation_time_t & tm) {
-        return { tm.year, tm.month, tm.day, tm.absolute_day(true), tm.years_since_start() };
-    }
-};
-
-struct event_advance_month : public event_advance_date {
-    static event_advance_month from_simtime(const simulation_time_t &tm) {
-        return { tm.year, tm.month, tm.day, tm.absolute_day(true), tm.years_since_start() };
-    }
-};
+template <typename T>
+T make_advance_event(const simulation_time_t& tm) {
+    T event;
+    static_cast<event_advance_date&>(event)
+      = {tm.year, tm.month, tm.day, tm.absolute_day(true), tm.years_since_start()};
+    return event;
+}

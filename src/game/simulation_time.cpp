@@ -11,8 +11,6 @@
 
 e_month_tokens_t ANK_CONFIG_ENUM(e_month_tokens);
 
-simulation_t g_simulation;
-
 void simulation_time_t::init(int y) {
     tick = 0;
     day = 0;
@@ -80,12 +78,12 @@ public:
     void register_steps(sim_schedule_t& schedule) override {
         schedule.add({sim_step_random, SIM_PHASE_TICK_BEGIN, [](int) { random_generate_next(); }});
         schedule.add({sim_step_event_advance_day, SIM_PHASE_DAY,
-          [](int) { events::emit(event_advance_day::from_simtime(g_simulation.simtime)); }});
+          [](int) { events::emit(make_advance_event<event_advance_day>(g_simulation.simtime)); }});
         schedule.add({sim_step_event_advance_week, SIM_PHASE_WEEK,
-          [](int) { events::emit(event_advance_week::from_simtime(g_simulation.simtime)); }});
+          [](int) { events::emit(make_advance_event<event_advance_week>(g_simulation.simtime)); }});
         schedule.add({sim_step_random_month, SIM_PHASE_MONTH, [](int) { random_generate_next(); }});
         schedule.add({sim_step_event_advance_month, SIM_PHASE_MONTH_END,
-          [](int) { events::emit(event_advance_month::from_simtime(g_simulation.simtime)); }});
+          [](int) { events::emit(make_advance_event<event_advance_month>(g_simulation.simtime)); }});
         schedule.add({sim_step_simtime_year, SIM_PHASE_YEAR, [](int) { g_simulation.simtime.advance_year(); }});
     }
 };

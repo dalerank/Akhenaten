@@ -15,7 +15,6 @@ struct simulation_t {
     sim_schedule_t schedule;
 
     void register_system(sim_system* system);
-    sim_system* find_system(const char* name) const;
     void reset_systems() const;
     void run_load(e_load_phase phase) const;
     void reload_config() const;
