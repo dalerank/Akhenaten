@@ -167,8 +167,12 @@ static int clear_land_confirmed(bool measure_only, clear_confirm_t confirm) {
                     game_undo_add_building(b);
                 }
 
-                b->state = BUILDING_STATE_DELETED_BY_PLAYER;
                 b->is_deleted = 1;
+                if (measure_only) {
+                    continue;
+                }
+
+                b->state = BUILDING_STATE_DELETED_BY_PLAYER;
                 building* space = b;
                 const int max_parts = 128;
                 int iter = 0;
@@ -191,9 +195,7 @@ static int clear_land_confirmed(bool measure_only, clear_confirm_t confirm) {
                     space->state = BUILDING_STATE_DELETED_BY_PLAYER;
                 }
 
-                if (!measure_only) {
-                    map_building_tiles_remove(b->id, b->tile);
-                }
+                map_building_tiles_remove(b->id, b->tile);
             } else if (map_terrain_is(grid_offset, TERRAIN_CANAL)) {
                 map_terrain_remove(grid_offset, TERRAIN_CLEARABLE);
                 items_placed++;
