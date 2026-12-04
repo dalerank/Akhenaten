@@ -52,7 +52,7 @@ public:
     virtual void figure_before_action() override {}
     virtual void figure_action() override;
     virtual void kill() override;
-    virtual bool window_info_background(object_info &ctx) override;
+    virtual bool window_info_image(int &image_id) override;
     virtual void update_animation() override;
     virtual bool can_move_by_water() const override { return true; }
 

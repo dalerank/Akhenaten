@@ -16,7 +16,7 @@ public:
     virtual void figure_action() override;
     virtual void update_animation() override;
     virtual void main_image_update() override {}
-    virtual bool window_info_background(object_info &ctx) override;
+    virtual bool window_info_image(int &image_id) override;
 
     static figure *create(tile2i t);
 };

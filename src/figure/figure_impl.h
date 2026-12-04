@@ -32,7 +32,7 @@ public:
     virtual void figure_before_action() {}
     virtual void figure_roaming_action();
     virtual void figure_dying_action();
-    virtual bool window_info_background(object_info &ctx) { return false; }
+    virtual bool window_info_image(int &image_id) { return false; }
     virtual void draw_main_sprite(painter &ctx, vec2i pixel, int highlight);
     virtual void before_poof();
     virtual void poof();

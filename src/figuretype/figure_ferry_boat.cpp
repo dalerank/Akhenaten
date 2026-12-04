@@ -11,7 +11,6 @@
 #include "graphics/animkeys.h"
 #include "graphics/image.h"
 #include "graphics/elements/ui.h"
-#include "game/game.h"
 #include "game/game_events.h"
 #include "js/js_register.h"
 #include "figuretype/figure_cartpusher.h"
@@ -19,8 +18,6 @@
 #include "figuretype/figure_deliveryboy.h"
 
 #include <cstring>
-#include "city/object_info.h"
-#include "graphics/elements/lang_text.h"
 
 namespace {
 
@@ -407,10 +404,8 @@ void figure_ferry_boat::kill() {
     sink();
 }
 
-bool figure_ferry_boat::window_info_background(object_info &c) {
-    painter ctx = make_painter();
-    ctx.img_generic(anim(animkeys().big_image).first_img(), c.offset + vec2i{28, 112});
-    lang_text_draw(64, type(), c.offset.x + 92, c.offset.y + 139, FONT_NORMAL_BLACK_ON_DARK);
+bool figure_ferry_boat::window_info_image(int &image_id) {
+    image_id = anim(animkeys().big_image).first_img();
     return true;
 }
 

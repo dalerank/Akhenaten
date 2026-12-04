@@ -6,7 +6,6 @@
 #include "grid/water.h"
 #include "grid/figure.h"
 #include "city/city_message.h"
-#include "game/game.h"
 #include "game/game_config.h"
 #include "core/calc.h"
 #include "graphics/image.h"
@@ -21,8 +20,6 @@
 #include "js/js_register.h"
 #include "scenario/scenario.h"
 #include <algorithm>
-#include "city/object_info.h"
-#include "graphics/elements/lang_text.h"
 
 const e_fishing_boat_action_tokens_t ANK_CONFIG_ENUM(e_fishing_boat_action_tokens)
 
@@ -105,10 +102,8 @@ void figure_fishing_boat::kill() {
     figure_impl::kill();
 }
 
-bool figure_fishing_boat::window_info_background(object_info &c) {
-    painter ctx = make_painter();
-    ctx.img_generic(anim(animkeys().big_image).first_img(), c.offset + vec2i{28, 112});
-    lang_text_draw(64, type(), c.offset.x + 92, c.offset.y + 139, FONT_NORMAL_BLACK_ON_DARK);
+bool figure_fishing_boat::window_info_image(int &image_id) {
+    image_id = anim(animkeys().big_image).first_img();
     return true;
 }
 
