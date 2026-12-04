@@ -10,39 +10,22 @@
 
 const e_campaign_tokens_t ANK_CONFIG_ENUM(e_campaign_tokens);
 
-constexpr int MAX_MISSION_NAMES = 300;
-constexpr int MISSION_NAME_SIZE = 300;
-constexpr int MAX_MISSION_STEPS = 50;
-
-struct mission_data_t {
-    uint8_t map_names[MAX_MISSION_NAMES][MISSION_NAME_SIZE];
-    int map_name_nums = 0;
-
-    struct {
-        mission_step_t steps[MAX_MISSION_STEPS];
-        int num_steps = 0;
-    } campaigns[MAX_MISSION_CAMPAIGNS];
-    int num_campaigns = 0;
-};
-
-mission_data_t g_mission_data;
-
-bool game_has_campaign_data() {
-    return g_mission_data.num_campaigns > 0;
+missions_t& missions() {
+    static missions_t instance;
+    return instance;
 }
 
-int game_campaign_count() {
-    return g_mission_data.num_campaigns;
+bool missions_t::has_campaign_data() const {
+    return num_campaigns > 0;
 }
 
-struct campaign_mission_id {
-    int campaign_id = -1;
-    int step_index = -1;
-};
+int missions_t::campaign_count() const {
+    return num_campaigns;
+}
 
-static campaign_mission_id find_in_campaigns(int scenario_id) {
-    for (int c = 0; c < g_mission_data.num_campaigns; ++c) {
-        auto campaign = &g_mission_data.campaigns[c];
+missions_t::campaign_mission_id missions_t::find_in_campaigns(int scenario_id) const {
+    for (int c = 0; c < num_campaigns; ++c) {
+        auto campaign = &campaigns[c];
         for (int i = 0; i < campaign->num_steps; ++i) {
             auto step = &campaign->steps[i];
             if (step->scenario_id == scenario_id) {
@@ -53,33 +36,32 @@ static campaign_mission_id find_in_campaigns(int scenario_id) {
     return { -1, -1 };
 }
 
-const uint8_t* game_mission_get_name(int scenario_id) {
-    if (scenario_id < 0 || scenario_id >= g_mission_data.map_name_nums
-        || scenario_id >= MAX_MISSION_NAMES)
-        return g_mission_data.map_names[0];
-    return g_mission_data.map_names[scenario_id];
+const uint8_t* missions_t::name(int scenario_id) const {
+    if (scenario_id < 0 || scenario_id >= map_name_nums || scenario_id >= MAX_MISSION_NAMES)
+        return map_names[0];
+    return map_names[scenario_id];
 }
 
-const mission_step_t* get_campaign_mission_step_data(int campaign_id, int step_index) {
-    if (campaign_id < 0 || campaign_id >= g_mission_data.num_campaigns)
+const mission_step_t* missions_t::campaign_step(int campaign_id, int step_index) const {
+    if (campaign_id < 0 || campaign_id >= num_campaigns)
         return nullptr;
-    auto campaign = &g_mission_data.campaigns[campaign_id];
+    auto campaign = &campaigns[campaign_id];
     if (step_index < 0 || step_index >= campaign->num_steps)
         return nullptr;
     return &campaign->steps[step_index];
 }
 
-const mission_step_t* get_scenario_step_data(int scenario_id) {
+const mission_step_t* missions_t::scenario_step(int scenario_id) const {
     campaign_mission_id m = find_in_campaigns(scenario_id);
-    return get_campaign_mission_step_data(m.campaign_id, m.step_index);
+    return campaign_step(m.campaign_id, m.step_index);
 }
 
-int get_scenario_campaign_id(int scenario_id) {
+int missions_t::scenario_campaign_id(int scenario_id) const {
     if (scenario_id < SCENARIO_NULL || scenario_id >= SCENARIO_MAX) {
         return CAMPAIGN_NULL;
     }
 
-    auto step = get_scenario_step_data(scenario_id);
+    auto step = scenario_step(scenario_id);
     if (step != nullptr) {
         return step->campaign_id;
     }
@@ -87,11 +69,11 @@ int get_scenario_campaign_id(int scenario_id) {
     return CAMPAIGN_NULL;
 }
 
-int get_first_mission_in_campaign(int campaign_id) {
+int missions_t::first_mission_in_campaign(int campaign_id) const {
     if (campaign_id < CAMPAIGN_PHARAOH_PREDYNASTIC || campaign_id >= CAMPAIGN_MAX)
         return SCENARIO_NULL;
 
-    auto campaign = &g_mission_data.campaigns[campaign_id];
+    auto campaign = &campaigns[campaign_id];
     if (campaign->num_steps <= 0) {
         return SCENARIO_NULL;
     }
@@ -152,7 +134,7 @@ static void skip_choice_branch_fields(const uint8_t*& ptr, const uint8_t* endl) 
     ptr = get_value(ptr, endl, &tmp);
 }
 
-bool game_load_campaign_file() {
+bool missions_t::load_campaign_file() {
     const char* filename = "campaign.txt";
 
     buffer buf(TMP_BUFFER_SIZE);
@@ -196,8 +178,8 @@ bool game_load_campaign_file() {
                 data_line_idx = 0;
                 if (index_of_string((pcstr)ptr, string_from_ascii("MISSION_NAMES"), line_size)) {
                     action = -1;
-                } else if (g_mission_data.num_campaigns < MAX_MISSION_CAMPAIGNS) {
-                    g_mission_data.num_campaigns++;
+                } else if (num_campaigns < MAX_MISSION_CAMPAIGNS) {
+                    num_campaigns++;
                     action++;
                 } else {
                     logs::error("campaign.txt: more than %d campaigns, section ignored",
@@ -215,14 +197,14 @@ bool game_load_campaign_file() {
                         buf2.clear();
                         buf2.write_raw(ptr, name_size);
                         buf2.reset_offset();
-                        buf2.read_raw(g_mission_data.map_names[data_line_idx], name_size);
-                        g_mission_data.map_name_nums++;
+                        buf2.read_raw(map_names[data_line_idx], name_size);
+                        map_name_nums++;
                     }
-                } else if (g_mission_data.num_campaigns <= 0) {
+                } else if (num_campaigns <= 0) {
                     // A data row before the first [section] would index campaigns[-1].
                     logs::error("campaign.txt: data line outside any campaign section");
                 } else {
-                    auto campaign = &g_mission_data.campaigns[g_mission_data.num_campaigns - 1];
+                    auto campaign = &campaigns[num_campaigns - 1];
                     const bool mission_row
                       = index_of_string((pcstr)ptr, string_from_ascii("mission"), line_size);
                     if (mission_row && campaign->num_steps >= MAX_MISSION_STEPS) {
@@ -243,18 +225,17 @@ bool game_load_campaign_file() {
                             else
                                 step->path_ids[i] = -1;
                         }
-                        step->map_name = (step->scenario_id >= 0
-                            && step->scenario_id < MAX_MISSION_NAMES)
-                          ? (const uint8_t*)g_mission_data.map_names[step->scenario_id]
-                          : nullptr;
-                        step->campaign_id = g_mission_data.num_campaigns - 1;
+                        step->map_name = (step->scenario_id >= 0 && step->scenario_id < MAX_MISSION_NAMES)
+                                           ? (const uint8_t*)map_names[step->scenario_id]
+                                           : nullptr;
+                        step->campaign_id = num_campaigns - 1;
                         if (step->campaign_id == 0 && campaign->num_steps == 1)
                             step->mission_rank = 0;
                         if (campaign->num_steps > 1) {
                             step->previous_in_list = &campaign->steps[campaign->num_steps - 2];
                             step->previous_in_list->next_in_list = step;
-                        } else if (g_mission_data.num_campaigns > 1) {
-                            auto prev_campaign = &g_mission_data.campaigns[g_mission_data.num_campaigns - 2];
+                        } else if (num_campaigns > 1) {
+                            auto prev_campaign = &campaigns[num_campaigns - 2];
                             step->previous_in_list = &prev_campaign->steps[prev_campaign->num_steps - 1];
                             step->previous_in_list->next_in_list = step;
                         }
@@ -270,8 +251,8 @@ bool game_load_campaign_file() {
                         ptr = get_value(ptr, endl, &tmp_text);
                         if (step->scenario_id == -1)
                             step->path_ids[0] = 0;
-                        if (step->scenario_id == -1 && g_mission_data.num_campaigns > 1) {
-                            auto prev_campaign = &g_mission_data.campaigns[g_mission_data.num_campaigns - 2];
+                        if (step->scenario_id == -1 && num_campaigns > 1) {
+                            auto prev_campaign = &campaigns[num_campaigns - 2];
                             step->previous_in_list = &prev_campaign->steps[prev_campaign->num_steps - 1];
                             step->previous_in_list->next_in_list = step;
                         }
@@ -288,8 +269,8 @@ bool game_load_campaign_file() {
             ptr = endl + eol_size;
     } while (line_end);
 
-    for (int c = 0; c < g_mission_data.num_campaigns; ++c) {
-        auto campaign = &g_mission_data.campaigns[c];
+    for (int c = 0; c < num_campaigns; ++c) {
+        auto campaign = &campaigns[c];
         if (campaign->num_steps > 0) {
             campaign->steps[campaign->num_steps - 1].is_campaign_end = true;
         }

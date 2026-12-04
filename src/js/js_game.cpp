@@ -573,9 +573,19 @@ void __video_stop() { video_stop(); } ANK_FUNCTION(__video_stop)
 void __game_load_mission(int scenario_id, int start_immediately) { GamestateIO::load_mission(scenario_id, !!start_immediately); } ANK_FUNCTION_2(__game_load_mission)
 bool __game_load_map(pcstr filename_short, int start_immediately) { return GamestateIO::load_map(filename_short, true, !!start_immediately); } ANK_FUNCTION_2(__game_load_map)
 void __game_start_loaded_file() { GamestateIO::start_loaded_file(); } ANK_FUNCTION(__game_start_loaded_file)
-bool __game_mission_is_valid(int scenario_id) { const mission_step_t *s = get_scenario_step_data(scenario_id); return s && s->campaign_id >= 0; } ANK_FUNCTION_1(__game_mission_is_valid)
-bool __game_has_campaign_data() { return game_has_campaign_data(); } ANK_FUNCTION(__game_has_campaign_data)
-int __game_campaign_id_for_scenario(int scenario_id) { return get_scenario_campaign_id(scenario_id); } ANK_FUNCTION_1(__game_campaign_id_for_scenario)
+bool __game_mission_is_valid(int scenario_id) {
+    const mission_step_t* s = missions().scenario_step(scenario_id);
+    return s && s->campaign_id >= 0;
+}
+ANK_FUNCTION_1(__game_mission_is_valid)
+bool __game_has_campaign_data() {
+    return missions().has_campaign_data();
+}
+ANK_FUNCTION(__game_has_campaign_data)
+int __game_campaign_id_for_scenario(int scenario_id) {
+    return missions().scenario_campaign_id(scenario_id);
+}
+ANK_FUNCTION_1(__game_campaign_id_for_scenario)
 void __game_speech_stop() {
     sound_speech().stop();
 }

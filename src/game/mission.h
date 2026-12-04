@@ -130,15 +130,41 @@ enum {
     CAMPAIGN_MAX = MAX_MISSION_CAMPAIGNS
 };
 
-const uint8_t* game_mission_get_name(int scenario_id);
-const mission_step_t* get_campaign_mission_step_data(int campaign_id, int step_index);
-const mission_step_t* get_scenario_step_data(int scenario_id);
+struct missions_t {
+    enum {
+        MAX_MISSION_NAMES = 300,
+        MISSION_NAME_SIZE = 300,
+        MAX_MISSION_STEPS = 50,
+    };
 
-int get_scenario_campaign_id(int scenario_id);
-int get_first_mission_in_campaign(int campaign_id);
-int game_campaign_count();
+    bool load_campaign_file();
+    bool has_campaign_data() const;
+    int campaign_count() const;
+
+    const uint8_t* name(int scenario_id) const;
+    const mission_step_t* campaign_step(int campaign_id, int step_index) const;
+    const mission_step_t* scenario_step(int scenario_id) const;
+    int scenario_campaign_id(int scenario_id) const;
+    int first_mission_in_campaign(int campaign_id) const;
+
+private:
+    struct campaign_mission_id {
+        int campaign_id = -1;
+        int step_index = -1;
+    };
+
+    campaign_mission_id find_in_campaigns(int scenario_id) const;
+
+    uint8_t map_names[MAX_MISSION_NAMES][MISSION_NAME_SIZE];
+    int map_name_nums = 0;
+
+    struct {
+        mission_step_t steps[MAX_MISSION_STEPS];
+        int num_steps = 0;
+    } campaigns[MAX_MISSION_CAMPAIGNS];
+    int num_campaigns = 0;
+};
+
+missions_t& missions();
 
 bool game_scenario_beaten(int scenario_id);
-
-bool game_load_campaign_file();
-bool game_has_campaign_data();

@@ -146,7 +146,7 @@ bool game_init(game_opts opts) {
         return false;
     }
 
-    if (!g_args.no_resource() && !game_load_campaign_file()) {
+    if (!g_args.no_resource() && !missions().load_campaign_file()) {
         logs::error("unable to load campaign data");
         return false;
     }
