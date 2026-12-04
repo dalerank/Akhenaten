@@ -18,7 +18,6 @@
 #include "earthquake.h"
 #include "scenario_event_manager.h"
 #include "game/difficulty.h"
-#include "game/game.h"
 #include "game/mission.h"
 #include "dev/debug.h"
 #include "core/log.h"

@@ -432,7 +432,6 @@ grid/building_tiles.cpp -> building/building_farm.h
 grid/building_tiles.cpp -> building/building_temple_complex.h
 grid/building_tiles.cpp -> building/monuments.h
 grid/building_tiles.cpp -> city/city_buildings.h
-grid/building_tiles.cpp -> game/game.h
 grid/building_tiles.cpp -> graphics/image.h
 grid/building_tiles.cpp -> widget/city/ornaments.h
 grid/building_tiles.cpp -> widget/city/tile_draw.h

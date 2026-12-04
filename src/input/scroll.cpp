@@ -7,7 +7,6 @@
 #include "graphics/view/view.h" // g_camera
 #include "input/touch.h"
 #include "game/game_config.h"
-#include "game/game.h"
 #include "js/js_game.h"
 
 #include <cmath>

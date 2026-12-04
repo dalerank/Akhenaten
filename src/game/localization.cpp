@@ -4,7 +4,6 @@
 #include "core/app_module.h"
 #include "core/log.h"
 #include "core/xvalue.h"
-#include "game/game.h"
 #include "game/game_config.h"
 #include "js/js.h"
 #include "js/js_register.h"

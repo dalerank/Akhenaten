@@ -33,7 +33,6 @@
 #include "window/editor/starting_conditions.h"
 #include "window/editor/win_criteria.h"
 #include "window/select_list.h"
-#include "game/game.h"
 
 static void button_starting_conditions(int param1, int param2);
 static void button_requests(int param1, int param2);

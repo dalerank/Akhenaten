@@ -6,7 +6,6 @@
 #include "core/speed.h"
 #include "core/xvalue.h"
 #include "dev/debug.h"
-#include "game/game.h"
 #include "game/game_config.h"
 #include "game/simulation.h"
 #include "io/chunk_serializer.h"

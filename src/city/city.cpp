@@ -33,7 +33,6 @@
 #include "core/profiler.h"
 #include "core/calc.h"
 #include "game/difficulty.h"
-#include "game/game.h"
 #include "game/game_config.h"
 #include "scenario/scenario.h"
 #include "empire/empire_city.h"

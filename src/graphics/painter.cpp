@@ -1,7 +1,6 @@
 #include "graphics/painter.h"
 #include "core/main_thread.h"
 
-#include "game/game.h"
 #include "core/profiler.h"
 #include "graphics/graphics.h"
 #include "graphics/image.h"

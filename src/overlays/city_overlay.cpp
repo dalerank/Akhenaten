@@ -1,4 +1,5 @@
 ﻿#include "city_overlay.h"
+#include "game/game_events.h"
 
 #include "grid/building.h"
 #include "grid/terrain.h"
@@ -15,7 +16,6 @@
 #include "graphics/elements/lang_text.h"
 #include "game/game_config.h"
 
-#include "game/game.h"
 #include "city/city.h"
 #include "dev/debug.h"
 #include "js/js_game.h"

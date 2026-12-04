@@ -8,7 +8,6 @@
 #include "core/direction.h"
 #include "city/city.h"
 #include "game/localization.h"
-#include "game/game.h"
 
 #include "js/js_game.h"
 #include "js/js.h"

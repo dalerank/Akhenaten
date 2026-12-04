@@ -6,7 +6,6 @@
 #include "graphics/elements/ui.h"
 #include "graphics/image.h"
 #include "graphics/image_groups.h"
-#include "game/game.h"
 
 #define SCROLL_BUTTON_HEIGHT 26
 #define SCROLL_BUTTON_WIDTH 39

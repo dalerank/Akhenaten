@@ -36,7 +36,6 @@
 #include "dev/debug.h"
 #include "city/city_warnings.h"
 #include "game/difficulty.h"
-#include "game/game.h"
 #include "core/stable_array.h"
 #include "js/js_register.h"
 

@@ -14,7 +14,6 @@
 #include "figure/figure.h"
 #include "figuretype/figure_governor.h"
 #include "game/difficulty.h"
-#include "game/game.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "grid/building.h"

@@ -21,7 +21,6 @@
 #include "game/resource.h"
 #include "game/undo.h"
 #include "game/difficulty.h"
-#include "game/game.h"
 #include "graphics/view/view.h"
 #include "grid/building.h"
 #include "grid/building_tiles.h"

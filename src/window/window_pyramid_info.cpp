@@ -4,7 +4,6 @@
 #include "building/monuments.h"
 #include "city/city.h"
 #include "city/city_resource.h"
-#include "game/game.h"
 #include "game/resource.h"
 #include "window/building/common.h"
 #include "window/window_building_info.h"

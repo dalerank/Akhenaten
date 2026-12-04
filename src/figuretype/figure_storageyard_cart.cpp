@@ -8,7 +8,6 @@
 #include "grid/road_network.h"
 #include "graphics/graphics.h"
 #include "graphics/image.h"
-#include "game/game.h"
 #include "js/js_register.h"
 #include "game/game_config.h"
 

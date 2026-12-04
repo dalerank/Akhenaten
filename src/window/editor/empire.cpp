@@ -24,7 +24,6 @@
 #include "window/editor/window_editor.h"
 #include "game/game_events.h"
 #include "graphics/render_device.h"
-#include "game/game.h"
 
 const static int EMPIRE_WIDTH = 1200 + 32;
 const static int EMPIRE_HEIGHT = 1600 + 136 + 20;

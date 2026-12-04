@@ -6,7 +6,6 @@
 #include "city/city_health.h"
 #include "game/simulation.h"
 #include "core/app_module.h"
-#include "game/game.h"
 #include "game/sim_schedule.h"
 #include "city/buildings_chunks.h"
 #include "core/xvalue.h"

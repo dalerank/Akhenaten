@@ -12,7 +12,6 @@
 #include "figuretype/figure_enemy_transport.h"
 #include "figuretype/figure_enemy_warship.h"
 #include "game/difficulty.h"
-#include "game/game.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "grid/figure.h"

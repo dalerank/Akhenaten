@@ -1,4 +1,5 @@
 #include "window/window_warnings.h"
+#include "game/simulation.h"
 #include "game/localization.h"
 #include "window/message_dialog.h"
 
@@ -18,7 +19,6 @@
 #include "scenario/scenario.h"
 #include "game/game_config.h"
 #include "graphics/window.h"
-#include "game/game.h"
 #include "core/profiler.h"
 #include "input/mouse.h"
 

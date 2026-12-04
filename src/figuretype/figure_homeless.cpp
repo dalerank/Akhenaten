@@ -12,7 +12,6 @@
 #include "city/city_population.h"
 #include "game/game_events.h"
 #include "dev/debug.h"
-#include "game/game.h"
 #include "graphics/view/lookup.h"
 #include "js/js_register.h"
 

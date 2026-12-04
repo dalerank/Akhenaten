@@ -5,7 +5,6 @@
 #include "graphics/image_groups.h"
 #include "game/localization.h"
 #include "core/string.h"
-#include "game/game.h"
 #include "game/gods.h"
 #include "city/city_religion.h"
 #include "dev/debug.h"

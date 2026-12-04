@@ -17,7 +17,6 @@
 #include "core/random.h"
 #include "figuretype/figure_tomb_robber.h"
 #include "game/difficulty.h"
-#include "game/game.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "grid/road_access.h"

@@ -5,7 +5,6 @@
 #include "city/city.h"
 #include "empire/empire_map.h"
 #include "empire/empire.h"
-#include "game/game.h"
 #include "building/building_storage_yard.h"
 #include "building/building_storage_room.h"
 #include "grid/road_access.h"

@@ -5,7 +5,6 @@
 #include "empire/empire_traders.h"
 #include "figure_shipwreck.h"
 #include "building/building_dock.h"
-#include "game/game.h"
 #include "game/game_config.h"
 #include "empire/empire.h"
 #include "game/game_events.h"

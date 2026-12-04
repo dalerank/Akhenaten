@@ -12,7 +12,6 @@
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
 #include "figure/figure.h"
-#include "game/game.h"
 #include "game/undo.h"
 #include "city/city_resource.h"
 #include "city/city_message.h"

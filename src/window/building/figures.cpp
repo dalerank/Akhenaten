@@ -19,7 +19,6 @@
 #include "scenario/scenario.h"
 #include "widget/widget_city.h"
 #include "dev/debug.h"
-#include "game/game.h"
 
 int inventory_to_resource_id(int value) {
     switch (value) {

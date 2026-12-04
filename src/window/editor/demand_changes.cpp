@@ -19,7 +19,6 @@
 #include "window/editor/attributes.h"
 #include "window/editor/edit_demand_change.h"
 #include "window/editor/window_editor.h"
-#include "game/game.h"
 
 static void button_demand_change(int id, int param2);
 

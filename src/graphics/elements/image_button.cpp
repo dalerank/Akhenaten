@@ -6,7 +6,6 @@
 #include "graphics/elements/ui.h"
 #include "sound/sound.h"
 #include "core/custom_span.hpp"
-#include "game/game.h"
 
 #define PRESSED_EFFECT_MILLIS 100
 #define PRESSED_REPEAT_INITIAL_MILLIS 300

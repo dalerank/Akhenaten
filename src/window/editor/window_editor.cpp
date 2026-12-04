@@ -2,7 +2,6 @@
 
 #include "editor/editor.h"
 #include "editor/tool.h"
-#include "game/game.h"
 #include "graphics/image.h"
 #include "graphics/graphics.h"
 #include "graphics/elements/generic_button.h"

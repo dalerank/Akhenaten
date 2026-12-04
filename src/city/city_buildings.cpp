@@ -11,7 +11,6 @@
 #include "core/profiler.h"
 #include "city/city_warnings.h"
 #include "game/game_events.h"
-#include "game/game.h"
 #include "city/city_population.h"
 #include "grid/building.h"
 #include "grid/tiles.h"

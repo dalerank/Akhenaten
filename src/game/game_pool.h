@@ -2,7 +2,6 @@
 
 #include <vector>
 #include "core/pool.h"
-#include "game/game.h"
 #include "game/game_events.h"
 
 template<typename T, size_t N>

@@ -10,7 +10,6 @@
 #include "city/city_population.h"
 #include "core/vfs/vfs.h"
 #include "game/difficulty.h"
-#include "game/game.h"
 #include "game/game_config.h"
 #include "io/gamestate/boilerplate.h"
 #include "js/js_register.h"

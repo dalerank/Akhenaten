@@ -1,4 +1,5 @@
 ﻿#include "window_info.h"
+#include "game/game_events.h"
 
 #include "building/building.h"
 #include "city/city.h"
@@ -25,7 +26,6 @@
 #include "grid/road_access.h"
 #include "grid/sprite.h"
 #include "grid/terrain.h"
-#include "game/game.h"
 #include "game/animation_timers.h"
 #include "input/input.h"
 #include "window/window_advisors.h"

@@ -16,7 +16,6 @@
 #include "city/city_finance.h"
 #include "graphics/image.h"
 #include "graphics/graphics.h"
-#include "game/game.h"
 #include "graphics/elements/lang_text.h"
 #include "window/window_figure_info.h"
 #include "core/profiler.h"

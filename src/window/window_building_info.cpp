@@ -10,7 +10,6 @@
 #include "window/building/common.h"
 #include "window/message_dialog.h"
 #include "sound/sound.h"
-#include "game/game.h"
 #include "dev/debug.h"
 #include "core/variant.h"
 #include "js/js_struct.h"

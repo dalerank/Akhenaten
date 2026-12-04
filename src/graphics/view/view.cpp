@@ -20,7 +20,6 @@
 #include "scenario/scenario.h"
 #include "city/city.h"
 #include "figure/figure.h"
-#include "game/game.h"
 #include "input/mouse.h"
 #include "core/profiler.h"
 

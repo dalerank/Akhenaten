@@ -14,7 +14,6 @@
 #include "city/city.h"
 #include "city/city_figures.h"
 #include "city/city_temple_complexes.h"
-#include "game/game.h"
 #include "graphics/elements/ui.h"
 #include "graphics/graphics.h"
 #include "js/js_register.h"

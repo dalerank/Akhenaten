@@ -19,7 +19,6 @@
 #include "content/mods.h"
 #include "core/vfs/zipreader.hpp"
 
-#include "game/game.h"
 
 #include "js/js_register.h"
 #include "js/js.h"

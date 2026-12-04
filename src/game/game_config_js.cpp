@@ -2,7 +2,6 @@
 
 #include "building/construction/build_planner.h"
 #include "game/game_events.h"
-#include "game/game.h"
 #include "core/calc.h"
 #include "js/js_game.h"
 #include "core/profiler.h"

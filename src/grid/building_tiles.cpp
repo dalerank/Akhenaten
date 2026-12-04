@@ -22,7 +22,6 @@
 #include "grid/terrain.h"
 #include "grid/tiles.h"
 #include "grid/wall_material.h"
-#include "game/game.h"
 #include "city/city_buildings.h"
 
 static int north_tile_grid_offset(tile2i tile, int* size) {

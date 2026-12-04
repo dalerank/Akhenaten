@@ -13,7 +13,6 @@
 #include "game/game_events.h"
 #include "widget/debug_console.h"
 #include "graphics/view/lookup.h"
-#include "game/game.h"
 
 #include "js/js_register.h"
 

@@ -3,7 +3,6 @@
 #include "city/city_message.h"
 #include "graphics/image.h"
 #include "game/localization.h"
-#include "game/game.h"
 
 void ui::message_dialog_image::init_data(xstring text_id, int message_id, void (*background_callback)(void)) {
     message_dialog_base::init_data(text_id, message_id, background_callback);

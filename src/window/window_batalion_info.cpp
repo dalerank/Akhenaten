@@ -8,7 +8,6 @@
 #include "graphics/graphics.h"
 #include "window/building/common.h"
 #include "graphics/image.h"
-#include "game/game.h"
 #include "core/log.h"
 #include "figure/figure.h"
 #include "grid/building.h"

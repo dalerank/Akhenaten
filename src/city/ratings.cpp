@@ -19,7 +19,6 @@
 #include "game/game_config.h"
 #include "core/calc.h"
 #include "scenario/scenario.h"
-#include "game/game.h"
 #include "js/js_register.h"
 
 struct culture_rating_record {

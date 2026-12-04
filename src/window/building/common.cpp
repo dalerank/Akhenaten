@@ -12,7 +12,6 @@
 #include "graphics/text.h"
 #include "graphics/view/view.h"
 #include "sound/sound.h"
-#include "game/game.h"
 
 vec2i window_building_set_possible_position(vec2i offset, vec2i blocks) {
     int dialog_width = 16 * blocks.x;

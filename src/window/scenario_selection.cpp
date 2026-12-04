@@ -1,6 +1,5 @@
 #include "core/profiler.h"
 #include "core/tokenum.h"
-#include "game/game.h"
 #include "game/mission.h"
 #include "js/js_game.h"
 #include "scenario/scenario.h"

@@ -18,7 +18,6 @@
 #include "empire/trade_prices.h"
 #include "figure/figure.h"
 #include "game/difficulty.h"
-#include "game/game.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "game/resource.h"

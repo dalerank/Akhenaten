@@ -6,7 +6,6 @@
 #include "city/city_labor.h"
 #include "city/city_buildings.h"
 #include "game/resource.h"
-#include "game/game.h"
 #include "graphics/elements/panel.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/graphics.h"

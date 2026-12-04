@@ -1,7 +1,7 @@
 #include "city/constants.h"
+#include "game/simulation.h"
 #include "js/js_game.h"
 #include "game/difficulty.h"
-#include "game/game.h"
 #include "game/game_config.h"
 #include "platform/renderer.h"
 #include "dev/debug.h"

@@ -24,7 +24,6 @@
 #include "graphics/image.h"
 #include "graphics/graphics.h"
 #include "scenario/scenario.h"
-#include "game/game.h"
 #include "game/game_config.h"
 #include "graphics/elements/lang_text.h"
 #include "figuretype/figure_trader_ship.h"

@@ -13,7 +13,6 @@
 #include "graphics/font.h"
 #include "core/svector.h"
 #include "core/log.h"
-#include "game/game.h"
 #include "graphics/graphics.h"
 #include "graphics/elements/tooltip.h"
 #include "graphics/image.h"

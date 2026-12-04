@@ -1,4 +1,5 @@
 #include "building_granary.h"
+#include "game/game_events.h"
 
 #include "building/building_storage_yard.h"
 #include "city/city.h"
@@ -22,7 +23,6 @@
 #include "graphics/image.h"
 #include "widget/city/ornaments.h"
 #include "figure/figure.h"
-#include "game/game.h"
 #include "city/city_labor.h"
 #include "figuretype/figure_storageyard_cart.h"
 #include "grid/building_tiles.h"
