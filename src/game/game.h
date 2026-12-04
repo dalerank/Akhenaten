@@ -31,7 +31,6 @@ struct game_t {
     uint32_t frame = 0;
 
 
-    void reload_objects();
 
     void update();
     void update_tick(int simtick);
@@ -44,11 +43,8 @@ struct game_t {
     void frame_begin();
     void frame_end();
 
-    void init_state();
-    void start_session();
 
     void city_sounds_frame_begin();
-    void before_start_simulation();
     void handle_input_frame();
 
     void reload_language();

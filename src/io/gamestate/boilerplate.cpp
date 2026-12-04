@@ -66,8 +66,8 @@
 #include "grid/copper.h"
 #include "grid/clay.h"
 #include "grid/gems.h"
-#include "game/game.h"
 #include "game/session.h"
+#include "game/simulation.h"
 #include "editor/editor.h"
 #include "scenario/criteria.h"
 #include "scenario/demand_change.h"
@@ -501,7 +501,7 @@ void GamestateIO::start_loaded_file() {
     }
 
     city_before_start_simulation();
-    game.before_start_simulation();
+    game_session().before_start_simulation();
     game_session().active = true;
 
     const bool show_briefing = (game_session().last_loaded == e_session_mission);

@@ -31,7 +31,6 @@
 #include "figure/route.h"
 #include "grid/routing/routing.h"
 #include "file_schemas.h"
-#include "game/game.h"
 #include "game/session.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
@@ -76,7 +75,7 @@ const int GamestateLoadDetail::read_file_version(const char* filename, int offse
 
 void GamestateLoadDetail::pre_load() {
     OZZY_PROFILER_FUNCTION();
-    game.start_session();
+    game_session().start();
     map_image_context_init();
     map_random_init();
 

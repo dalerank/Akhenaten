@@ -50,7 +50,8 @@
 #include "scenario/empire.h"
 #include "scenario/scenario_invasion.h"
 #include "scenario/scenario.h"
-#include "game/game.h"
+#include "game/session.h"
+#include "game/simulation.h"
 #include "empire/empire_traders.h"
 
 #include <cstring>
@@ -61,7 +62,7 @@
 
 
 void game_file_editor_clear_data(void) {
-    game.start_session();
+    game_session().start();
     city_init_custom_map();
     events::emit(event_building_menu_update{"enable_all"});
 }

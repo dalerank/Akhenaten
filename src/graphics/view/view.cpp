@@ -25,6 +25,11 @@
 
 viewport_t g_camera;
 
+static void camera_start_session() {
+    g_camera.reset_orientation();
+}
+static events::session_subscriber g_camera_session(&camera_start_session);
+
 static const int X_DIRECTION_FOR_ORIENTATION[] = {1, 1, -1, -1};
 static const int Y_DIRECTION_FOR_ORIENTATION[] = {1, -1, -1, 1};
 

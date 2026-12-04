@@ -1,4 +1,5 @@
 #include "game/game.h"
+#include "game/session.h"
 #include "core/thread_pools.h"
 #include "game/animation_timers.h"
 #include "sound/sound_music.h"
@@ -142,7 +143,8 @@ bool game_init(game_opts opts) {
         sound_manager().init();
     }
 
-    game.init_state();
+    game_session().init_state();
+    g_camera.reset_orientation();
 
     if (g_args.is_editor()) {
         return game_init_editor();

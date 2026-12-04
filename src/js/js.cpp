@@ -21,7 +21,7 @@
 #include "content/mods.h"
 #include "scenario/scenario.h"
 #include "game/mission.h"
-#include "game/game.h"
+#include "game/session.h"
 #include "dev/debug.h"
 #include "input/mouse.h"
 #include "window/autoconfig_window.h"
@@ -1168,7 +1168,7 @@ void js_vm_frame_end() {
     }
     mission_id_t missionid(scenario().campaign_scenario_id);
     if (js_vm_sync(missionid.value())) {
-        game.reload_objects();
+        game_session().reload_objects();
     }
 }
 
