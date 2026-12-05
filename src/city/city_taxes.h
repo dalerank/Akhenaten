@@ -14,7 +14,7 @@ struct city_taxes_t {
     int32_t untaxed_nobles;
     int32_t estimated_uncollected;
     int32_t estimated_income;
-    int8_t tax_percentage = 7;
+    int8_t tax_percentage;
     int house_tax_bonus_percentage = 110;
     int8_t percentage_taxed_citizens;
     int8_t percentage_taxed_nobles;
@@ -51,8 +51,9 @@ ANK_CONFIG_PROPERTY(city_taxes_t, tax_percentage, percentage_taxed_people, estim
 // difficulty_tax_percentages); a mission may override it.
 struct finance_tax_rules_t {
     int_dcy tax_percentage;
+    int initial_tax_rate;
 };
-ANK_CONFIG_STRUCT(finance_tax_rules_t, tax_percentage)
+ANK_CONFIG_STRUCT(finance_tax_rules_t, tax_percentage, initial_tax_rate)
 extern finance_tax_rules_t finance_tax_rules;
 
 city_taxes_t& city_taxes();

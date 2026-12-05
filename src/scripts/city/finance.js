@@ -10,6 +10,7 @@ palace_treasury_shares {
 // may override it).
 finance_tax_rules {
   tax_percentage [50, 50, 50, 50, 50]
+  initial_tax_rate : 9
 }
 
 function city_finance_clamp_tax_percentage(v) {

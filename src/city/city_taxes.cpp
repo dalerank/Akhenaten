@@ -46,6 +46,7 @@ void ANK_REGISTER_APPLICATION_MODULE(register_taxes_system) {
 
 void city_taxes_t::reset() {
     *this = {};
+    tax_percentage = finance_tax_rules.initial_tax_rate;
 }
 
 int city_taxes_t::house_monthly_tax_units(building_house* house) const {
