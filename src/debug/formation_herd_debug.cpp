@@ -7,7 +7,7 @@
 #include "graphics/image_groups.h"
 #include "graphics/text.h"
 #include "graphics/view/view.h"
-#include "grid/hyena_strength.h"
+#include "city/map_hyena_strength.h"
 
 #include <vector>
 

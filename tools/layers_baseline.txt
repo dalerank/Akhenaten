@@ -413,9 +413,6 @@ grid/canals.cpp -> game/simulation_time.h
 grid/canals.cpp -> graphics/graphics.h
 grid/canals.cpp -> graphics/image.h
 grid/canals.cpp -> graphics/image_groups.h
-grid/enemy_strength.cpp -> city/city_figures.h
-grid/enemy_strength.cpp -> figure/figure.h
-grid/enemy_strength.cpp -> figuretype/figure_enemy.h
 grid/figure.cpp -> city/city_figures.h
 grid/figure.cpp -> graphics/image.h
 grid/figure.cpp -> graphics/view/view.h
@@ -432,10 +429,6 @@ grid/gardens.cpp -> building/building_garden.h
 grid/grid.cpp -> building/building.h
 grid/grid.cpp -> graphics/view/view.h
 grid/grid.cpp -> scenario/scenario.h
-grid/hyena_strength.cpp -> city/city_figures.h
-grid/hyena_strength.cpp -> figure/figure.h
-grid/hyena_strength.cpp -> figure/formation.h
-grid/hyena_strength.cpp -> figuretype/animal_hyena.h
 grid/image.cpp -> graphics/animation.h
 grid/image.cpp -> graphics/image.h
 grid/image.h -> graphics/image_desc.h
@@ -480,8 +473,6 @@ grid/routing/routing_terrain.cpp -> building/monuments.h
 grid/routing/routing_terrain.cpp -> city/city_buildings.h
 grid/routing/routing_terrain.cpp -> graphics/image.h
 grid/routing/routing_terrain.cpp -> graphics/image_groups.h
-grid/soldier_strength.cpp -> city/city_figures.h
-grid/soldier_strength.cpp -> figure/figure.h
 grid/terrain.cpp -> city/city_floods.h
 grid/tiles.cpp -> building/building_dike.h
 grid/tiles.cpp -> building/building_garden.h

@@ -1,4 +1,4 @@
-#include "hyena_strength.h"
+#include "map_hyena_strength.h"
 
 #include "figure/figure.h"
 #include "figure/formation.h"
@@ -22,7 +22,7 @@ void map_hyena_strength_add(tile2i tile, int radius, int amount) {
         grids().get(e_grid_id::hyena_strength).set(grid_offset, v + amount);
         if (map_has_figure_at(grid_offset)) {
             int fid = map_figure_id_get(grid_offset);
-            figure *f = figure_get(fid);
+            figure* f = figure_get(fid);
             if (::smart_cast<figure_hyena>(f)) {
                 grids().get(e_grid_id::hyena_strength).set(grid_offset, v + amount + 2);
             }
@@ -33,13 +33,13 @@ void map_hyena_strength_add(tile2i tile, int radius, int amount) {
     // Add strength in radius (for backward compatibility)
     grid_area area = map_grid_get_area(tile, 1, radius);
 
-    map_grid_area_foreach(area, [&] (tile2i t) {
+    map_grid_area_foreach(area, [&](tile2i t) {
         int grid_offset = t.grid_offset();
         int v = grids().get(e_grid_id::hyena_strength).get(grid_offset);
         grids().get(e_grid_id::hyena_strength).set(grid_offset, v + amount);
         if (map_has_figure_at(grid_offset)) {
             int fid = map_figure_id_get(grid_offset);
-            figure *f = figure_get(fid);
+            figure* f = figure_get(fid);
             if (::smart_cast<figure_hyena>(f)) {
                 grids().get(e_grid_id::hyena_strength).set(grid_offset, v + amount + 2);
             }
@@ -56,7 +56,7 @@ max_hyena_strength_tile map_hyena_strength_get_max(tile2i tile, int radius) {
 
     int max_value = 0;
     tile2i max_tile(0, 0);
-    map_grid_area_foreach(area, [&] (tile2i tile) {
+    map_grid_area_foreach(area, [&](tile2i tile) {
         int grid_offset = tile.grid_offset();
         if (
           routing().distance(grid_offset) > 0 && grids().get(e_grid_id::hyena_strength).get(grid_offset) > max_value) {
@@ -66,10 +66,10 @@ max_hyena_strength_tile map_hyena_strength_get_max(tile2i tile, int radius) {
     });
 
     if (max_value > 0) {
-        return { max_value, max_tile };
+        return {max_value, max_tile};
     }
 
-    return { 0, tile2i::invalid };
+    return {0, tile2i::invalid};
 }
 
 void map_hyena_strength_update() {
@@ -81,9 +81,9 @@ void map_hyena_strength_update() {
             int figures_num = 0;
             for (int fig = 0; fig < formation::max_figures_count; fig++) {
                 if (m->figures[fig] > 0) {
-                    figure *f = figure_get(m->figures[fig]);
+                    figure* f = figure_get(m->figures[fig]);
                     figures_num++;
-                    uint8_t radiuses[] = { 7, 7, 7, 6, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2 };
+                    uint8_t radiuses[] = {7, 7, 7, 6, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2};
                     if (f && f->state == FIGURE_STATE_ALIVE && f->type == FIGURE_HYENA) {
                         map_hyena_strength_add(f->tile, radiuses[figures_num], 1);
                     }

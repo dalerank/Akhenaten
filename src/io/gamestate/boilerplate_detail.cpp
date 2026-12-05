@@ -49,7 +49,7 @@
 #include "grid/property.h"
 #include "grid/random.h"
 #include "grid/road_network.h"
-#include "grid/soldier_strength.h"
+#include "city/map_soldier_strength.h"
 #include "grid/sprite.h"
 #include "grid/terrain.h"
 #include "grid/tiles.h"

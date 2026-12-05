@@ -26,7 +26,7 @@
 #include "figure/route.h"
 #include "building/building_storage.h"
 #include "graphics/elements/tooltip.h"
-#include "grid/enemy_strength.h"
+#include "city/map_enemy_strength.h"
 #include "grid/tiles.h"
 #include "js/js_register.h"
 #include "js/js_struct.h"

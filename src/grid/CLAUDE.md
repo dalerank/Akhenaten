@@ -16,7 +16,6 @@ Owns all tile map data and pathfinding. The game world is a fixed 228×228 tile 
 | `vegetation.h` | Plant growth data |
 | `water.h / canals.h / floodplain.h` | Water systems and flood mechanics |
 | `routing/routing.h` | Pathfinding: distance grids, terrain traversal, connectivity checks |
-| `*_strength.h` | Strength grids for soldier/enemy/animal units |
 
 ## Coordinate System
 

@@ -18,7 +18,7 @@
 #include "grid/figure.h"
 #include "grid/grid.h"
 #include "grid/routing/routing.h"
-#include "grid/soldier_strength.h"
+#include "city/map_soldier_strength.h"
 #include "grid/terrain.h"
 #include "core/flat_map.h"
 #include "js/js_register.h"

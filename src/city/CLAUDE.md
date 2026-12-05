@@ -20,6 +20,7 @@ The city simulation aggregate root. Owns all macro-level state: population, labo
 | `city_figures.h / .cpp` | Enemy/soldier/rioter counters |
 | `city_migration.h / .cpp` | Immigration/emigration mechanics |
 | `city_health.h / .cpp` | Disease, health value, mortuary coverage |
+| `map_*.h / .cpp` | Tile maps stamped from buildings and figures: desirability, crime, malaria risk, soldier/enemy/hyena strength (the grids stay in `grid/`) |
 
 ## Global Access
 

@@ -2,9 +2,9 @@
 
 #include "figure/formation.h"
 #include "game/game_environment.h"
-#include "grid/soldier_strength.h"
+#include "city/map_soldier_strength.h"
 #include "city/city_figures.h"
-#include "grid/enemy_strength.h"
+#include "city/map_enemy_strength.h"
 #include "core/xvalue.h"
 
 enemy_armies_t& enemy_armies() {
