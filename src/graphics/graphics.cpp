@@ -188,7 +188,7 @@ render_command_t& ImageDraw::create_command(painter& ctx, render_command_t::e_re
 
 render_command_t &ImageDraw::create_dcommand(render_command_t::e_render_type rt) {
     auto &command = g_render_debug_commands.emplace_back();
-    command.id = g_render_commands.size() - 1;
+    command.id = static_cast<uint32_t>(g_render_debug_commands.size() - 1);
     command.rtype = rt;
     command.tint = COLOR_MASK_NONE;
     command.use_sort_pixel = false;
