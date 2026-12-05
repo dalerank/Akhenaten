@@ -61,12 +61,7 @@ void building_mansion::on_before_collapse() {
         const int pct = difficulty().mansion_enemy_theft_pct();
         const int amount = calc_adjust_with_percentage<int>((int)city_kingdome().personal_savings, pct);
         if (amount > 0) {
-            if (city_kingdome().personal_savings >= (uint16_t)amount) {
-                city_kingdome().personal_savings -= (uint16_t)amount;
-            } else {
-                city_kingdome().personal_savings = 0;
-            }
-            city_finance().process_stolen(amount);
+            city_kingdome().lose_savings(amount);
             update_money_values();
             events::emit(event_city_warning{xstring("#thief_stole_savings")});
         }
@@ -254,12 +249,8 @@ void building_mansion::check_theft_from_mansions() {
                 continue;
             }
 
-            if (city_kingdome().personal_savings >= (uint16_t)steal_amount) {
-                city_kingdome().personal_savings -= (uint16_t)steal_amount;
-            } else {
-                city_kingdome().personal_savings = 0;
-            }
-            city_finance().process_stolen(steal_amount);
+            city_kingdome().lose_savings(steal_amount);
+            city_finance().crimes_this_month++;
             update_money_values();
 
             bool show_popup = (city_sentiment().last_mugger_message <= 0);

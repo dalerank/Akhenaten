@@ -118,11 +118,7 @@ void steal_from_destination(figure &f) {
         if (amount <= 0) {
             return;
         }
-        if (city_kingdome().personal_savings >= (uint16_t)amount) {
-            city_kingdome().personal_savings -= (uint16_t)amount;
-        } else {
-            city_kingdome().personal_savings = 0;
-        }
+        city_kingdome().lose_savings(amount);
         if (auto *m = b->dcast_mansion()) {
             auto &d = m->runtime_data();
             if (d.personal_savings_storage >= amount) {
@@ -131,7 +127,7 @@ void steal_from_destination(figure &f) {
                 d.personal_savings_storage = 0;
             }
         }
-        city_finance().process_stolen(amount);
+        city_finance().crimes_this_month++;
         show_robbery_warning("#thief_stole_savings");
         show_robbery_message("thief_stole_savings", amount, f.tile.grid_offset());
         return;
