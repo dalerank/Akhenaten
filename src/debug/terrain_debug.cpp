@@ -41,9 +41,9 @@ static void draw_unk_19_tile(vec2i pixel, tile2i point, painter &ctx) {
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_terrain_debug) {
-    g_debug.add_tile_render_handler("terrain_bits", draw_terrain_bits_tile);
-    g_debug.add_tile_render_handler("terrain_type", draw_terrain_type_tile);
-    g_debug.add_tile_render_handler("height", draw_height_tile);
-    g_debug.add_tile_render_handler("soil", draw_soil_tile);
-    g_debug.add_tile_render_handler("unk_19", draw_unk_19_tile);
+    game_debug().add_tile_render_handler("terrain_bits", draw_terrain_bits_tile);
+    game_debug().add_tile_render_handler("terrain_type", draw_terrain_type_tile);
+    game_debug().add_tile_render_handler("height", draw_height_tile);
+    game_debug().add_tile_render_handler("soil", draw_soil_tile);
+    game_debug().add_tile_render_handler("unk_19", draw_unk_19_tile);
 }

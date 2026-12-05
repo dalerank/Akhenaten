@@ -61,6 +61,6 @@ static void draw_grass_flood_flags_tile(vec2i pixel, tile2i point, painter &ctx)
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_fertility_debug) {
-    g_debug.add_tile_render_handler("grass_soil_depletion", draw_grass_soil_depletion_tile);
-    g_debug.add_tile_render_handler("grass_flood_flags", draw_grass_flood_flags_tile);
+    game_debug().add_tile_render_handler("grass_soil_depletion", draw_grass_soil_depletion_tile);
+    game_debug().add_tile_render_handler("grass_flood_flags", draw_grass_flood_flags_tile);
 }

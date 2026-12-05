@@ -14,5 +14,5 @@ static void draw_tile_random_tile(vec2i pixel, tile2i point, painter &ctx) {
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_tile_random_debug) {
-    g_debug.add_tile_render_handler("tile_random", draw_tile_random_tile);
+    game_debug().add_tile_render_handler("tile_random", draw_tile_random_tile);
 }

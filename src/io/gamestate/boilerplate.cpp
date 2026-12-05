@@ -99,7 +99,7 @@
 #include "io/io.h"
 #include "io/chunk_serializer.h"
 #include "js/js_register.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 #include "window/popup_dialog.h"
 
 

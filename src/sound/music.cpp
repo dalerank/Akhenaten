@@ -19,7 +19,7 @@
 #include "sound/sound.h"
 #include "js/js_register.h"
 
-#include "dev/debug.h"
+#include "core/console_command.h"
 #include <algorithm>
 #include <random>
 #include <string_view>

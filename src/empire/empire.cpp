@@ -7,7 +7,7 @@
 #include "game/sim_schedule.h"
 
 #include "core/profiler.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 #include "js/js_register.h"
 #include "empire/empire_traders.h"
 #include "city/buildings.h"

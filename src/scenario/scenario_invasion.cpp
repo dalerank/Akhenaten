@@ -28,7 +28,7 @@
 #include "grid/water.h"
 #include "scenario/scenario.h"
 #include "scenario/invasion_auto_resolve.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 #include "core/log.h"
 #include "core/svector.h"
 #include "empire/empire.h"

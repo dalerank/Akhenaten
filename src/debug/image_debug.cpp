@@ -21,6 +21,6 @@ static void draw_image_alt_tile(vec2i pixel, tile2i point, painter &ctx) {
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_image_debug) {
-    g_debug.add_tile_render_handler("image", draw_image_tile);
-    g_debug.add_tile_render_handler("image_alt", draw_image_alt_tile);
+    game_debug().add_tile_render_handler("image", draw_image_tile);
+    game_debug().add_tile_render_handler("image_alt", draw_image_alt_tile);
 }

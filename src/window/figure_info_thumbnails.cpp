@@ -1,7 +1,7 @@
 #include "figure_info_thumbnails.h"
 #include "core/xvalue.h"
 
-#include "dev/debug.h"
+#include "core/console_command.h"
 #include "graphics/painter.h"
 #include "js/js_game.h"
 #include "widget/widget_city.h"

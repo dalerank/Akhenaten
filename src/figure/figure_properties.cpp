@@ -150,9 +150,9 @@ void config_load_figure_properties(bool header) {
 
     bool common_open = ImGui::TreeNodeEx("Figure", ImGuiTreeNodeFlags_None, "Figure");
     if (common_open) {
-        if (g_debug_figure_id > 0) {
+        if (game_debug().figure_id > 0) {
             ImGui::BeginTable("split", 2, ImGuiTableFlags_BordersOuter | ImGuiTableFlags_Resizable);
-            figure *f = figure_get(g_debug_figure_id);
+            figure* f = figure_get(game_debug().figure_id);
             game_debug_show_properties_object("Figure", f);
             ImGui::EndTable();
         } else {

@@ -29,6 +29,6 @@ static void draw_tile_toph_tile(vec2i pixel, tile2i point, painter &ctx) {
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_tile_pos_debug) {
-    g_debug.add_tile_render_handler("tile_pos", draw_tile_pos_tile);
-    g_debug.add_tile_render_handler("tile_toph", draw_tile_toph_tile);
+    game_debug().add_tile_render_handler("tile_pos", draw_tile_pos_tile);
+    game_debug().add_tile_render_handler("tile_toph", draw_tile_toph_tile);
 }

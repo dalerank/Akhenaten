@@ -675,7 +675,7 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
 
     // PHASE 6: Draw debug overlays on top of everything else
     // These debug elements should be visible above all game elements for debugging purposes
-    g_debug.prepare_render_handlers();
+    game_debug().prepare_render_handlers();
     ctx.view->foreach_valid_map_tile(ctx, draw_debug_tile);
     debug_draw_figures(ctx);
 
@@ -688,7 +688,7 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
     ImageDraw::finalize_render(ctx);
 
     draw_screen_space_effects(ctx);
-    g_debug.draw_render_handlers(ctx);
+    game_debug().draw_render_handlers(ctx);
 }
 
 void screen_city_t::draw_current_select_tile(painter& ctx) {
@@ -1165,7 +1165,7 @@ void screen_city_t::draw_with_overlay(painter &ctx, int selected_figure_id) {
     ImageDraw::apply_render_commands(ctx, "draw_city_planer_overlay");
 
     // finally, draw these on top of everything else
-    g_debug.prepare_render_handlers();
+    game_debug().prepare_render_handlers();
     ctx.view->foreach_valid_map_tile(ctx, draw_debug_tile);
     debug_draw_figures(ctx);
 
@@ -1176,7 +1176,7 @@ void screen_city_t::draw_with_overlay(painter &ctx, int selected_figure_id) {
     ImageDraw::finalize_render(ctx);
 
     draw_screen_space_effects(ctx);
-    g_debug.draw_render_handlers(ctx);
+    game_debug().draw_render_handlers(ctx);
 }
 
 void screen_city_t::draw(painter &ctx) {

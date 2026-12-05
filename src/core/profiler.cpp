@@ -1,6 +1,6 @@
 #include "profiler.h"
 
-#include "dev/debug.h"
+#include "core/console_command.h"
 
 #if defined( TRACY_MEMORY_ENABLE )
 

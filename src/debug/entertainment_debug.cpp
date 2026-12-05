@@ -16,5 +16,5 @@ static void draw_overall_entertainment_tile(vec2i pixel, tile2i point, painter &
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_entertainment_debug) {
-    g_debug.add_tile_render_handler("overall_entertainment", draw_overall_entertainment_tile);
+    game_debug().add_tile_render_handler("overall_entertainment", draw_overall_entertainment_tile);
 }

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "dev/console_io.h"
+#include "core/console_io.h"
 #include "core/vfs/path.h"
 #include "core/xstring.h"
 

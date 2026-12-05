@@ -14,7 +14,6 @@ BUILDING_RUNTIME_DATA_IMPL(building_mortuary)
 #include "window/building/figures.h"
 #include "city/city.h"
 #include "city/city_resource.h"
-#include "dev/debug.h"
 #include "js/js_register.h"
 #include <iostream>
 

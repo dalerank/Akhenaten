@@ -24,6 +24,6 @@ static void draw_irrigation_value_tile(vec2i pixel, tile2i point, painter &ctx) 
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_irrigation_value_debug) {
-    g_debug.add_tile_render_handler("canals", draw_canals_tile);
-    g_debug.add_tile_render_handler("irrigation_value", draw_irrigation_value_tile);
+    game_debug().add_tile_render_handler("canals", draw_canals_tile);
+    game_debug().add_tile_render_handler("irrigation_value", draw_irrigation_value_tile);
 }

@@ -3,7 +3,7 @@
 #include "js/js_register.h"
 #include "core/random.h"
 #include "city/city_fishing_points.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 #include "game/game_config.h"
 #include "grid/grid.h"
 #include "grid/terrain.h"

@@ -13,7 +13,7 @@
 #include "graphics/image.h"
 #include "grid/figure.h"
 #include "city/city_figures.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 #include "widget/debug_console.h"
 #include "core/object_property.h"
 #include "figuretype/figure_docker.h"

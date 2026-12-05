@@ -9,7 +9,6 @@
 #include "graphics/screen.h"
 #include "core/thread_pools.h"
 
-#include "dev/debug.h"
 #include <vector>
 #include <deque>
 #include <algorithm>

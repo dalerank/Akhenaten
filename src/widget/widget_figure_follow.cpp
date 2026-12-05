@@ -8,7 +8,7 @@
 #include "core/log.h"
 #include "core/profiler.h"
 #include "core/system_time.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 #include "figure/figure.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/elements/panel.h"

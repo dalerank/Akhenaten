@@ -6,7 +6,7 @@
 #include "grid/property.h"
 #include "building/building_garden.h"
 #include "grid/tile_cache.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 
 
 declare_console_command_p(gardendecay) {

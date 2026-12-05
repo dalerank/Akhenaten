@@ -10,7 +10,7 @@
 #include "core/calc.h"
 #include "core/log.h"
 #include "core/random.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 #include "figuretype/figure_homeless.h"
 #include "game/game_events.h"
 #include "game/simulation_time.h"

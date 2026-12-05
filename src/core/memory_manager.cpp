@@ -1,7 +1,7 @@
 #include "core/memory_manager.h"
 
 #include "core/log.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 
 #include <algorithm>
 

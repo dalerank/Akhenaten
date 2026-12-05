@@ -88,7 +88,7 @@ static void draw_hyena_strength_tile(vec2i pixel, tile2i point, painter &ctx) {
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_animal_spawn_debug) {
-    g_debug.add_tile_render_handler("animal_spawn", draw_animal_spawn_tile);
-    g_debug.add_tile_render_handler("hyena_strength", draw_hyena_strength_tile);
-    g_debug.add_render_handler("animal_spawn_area", draw_animal_spawn_area);
+    game_debug().add_tile_render_handler("animal_spawn", draw_animal_spawn_tile);
+    game_debug().add_tile_render_handler("hyena_strength", draw_hyena_strength_tile);
+    game_debug().add_render_handler("animal_spawn_area", draw_animal_spawn_area);
 }

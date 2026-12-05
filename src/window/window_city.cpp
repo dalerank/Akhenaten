@@ -11,7 +11,6 @@
 #include "city/city_victory.h"
 #include "window/window_warnings.h"
 #include "core/profiler.h"
-#include "dev/debug.h"
 #include "graphics/painter.h"
 #include "game/simulation_time.h"
 #include "figure/formation.h"

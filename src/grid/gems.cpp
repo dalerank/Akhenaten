@@ -2,7 +2,7 @@
 #include "grid/gems_chunks.h"
 
 #include "core/log.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 #include "grid/grid.h"
 #include "grid/terrain.h"
 #include "io/io_buffer.h"

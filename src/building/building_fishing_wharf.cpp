@@ -16,7 +16,7 @@
 #include "graphics/elements/ui.h"
 #include "graphics/graphics.h"
 #include "js/js_register.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 
 BUILDING_RUNTIME_DATA_IMPL(building_fishing_wharf)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_fishing_wharf);

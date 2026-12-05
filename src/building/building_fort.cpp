@@ -28,7 +28,7 @@
 #include "game/game_config.h"
 
 #include "js/js_register.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 
 BUILDING_RUNTIME_DATA_IMPL(building_fort)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_fort_charioteers);

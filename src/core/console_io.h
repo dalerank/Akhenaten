@@ -26,8 +26,8 @@ public:
 
     void skip_rest() { _cur += ::strlen(_cur); }
 
-    template<size_t N>
-    bool next(bstring<N> &out) {
+    template <size_t N>
+    bool next(bstring<N>& out) {
         pcstr begin;
         size_t len;
         if (!token(begin, len)) {
@@ -38,12 +38,12 @@ public:
         return true;
     }
 
-    bool next(int &value) {
+    bool next(int& value) {
         bstring64 tok;
         if (!next(tok)) {
             return false;
         }
-        char *end = nullptr;
+        char* end = nullptr;
         const long v = ::strtol(tok.c_str(), &end, 10);
         if (end == tok.c_str() || *end) {
             return false;
@@ -52,12 +52,12 @@ public:
         return true;
     }
 
-    bool next(float &value) {
+    bool next(float& value) {
         bstring64 tok;
         if (!next(tok)) {
             return false;
         }
-        char *end = nullptr;
+        char* end = nullptr;
         const float v = ::strtof(tok.c_str(), &end);
         if (end == tok.c_str() || *end) {
             return false;
@@ -66,7 +66,7 @@ public:
         return true;
     }
 
-    bool next(bool &value) {
+    bool next(bool& value) {
         bstring64 tok;
         if (!next(tok)) {
             return false;
@@ -106,7 +106,7 @@ private:
         }
     }
 
-    bool token(pcstr &begin, size_t &len) {
+    bool token(pcstr& begin, size_t& len) {
         skip_ws();
         if (!*_cur) {
             return false;
@@ -137,8 +137,8 @@ public:
         write("\n", 1);
     }
 
-    template<typename... Args>
-    void printf(pcstr fmt, const Args &...args) {
+    template <typename... Args>
+    void printf(pcstr fmt, const Args&... args) {
         bstring1024 buf;
         buf.printf(fmt, args...);
         print(buf.c_str());
@@ -148,4 +148,4 @@ protected:
     ~console_output() = default;
 };
 
-using console_command_fn = std::function<void(console_args &, console_output &)>;
+using console_command_fn = std::function<void(console_args&, console_output&)>;

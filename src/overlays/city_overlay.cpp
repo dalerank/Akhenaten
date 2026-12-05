@@ -18,7 +18,6 @@
 #include "game/game_config.h"
 
 #include "city/city.h"
-#include "dev/debug.h"
 #include "js/js_game.h"
 #include "js/js_struct.h"
 

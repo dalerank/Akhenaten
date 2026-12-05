@@ -71,10 +71,10 @@ static void draw_routing_water_tile(vec2i pixel, tile2i point, painter &ctx) {
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_roads_debug) {
-    g_debug.add_tile_render_handler("roads", draw_roads_tile);
-    g_debug.add_tile_render_handler("routing_dist", draw_routing_dist_tile);
-    g_debug.add_tile_render_handler("routing_grid", draw_routing_grid_tile);
-    g_debug.add_tile_render_handler("routing_noncitizen", draw_routing_noncitizen_tile);
-    g_debug.add_tile_render_handler("routing_amphibia", draw_routing_amphibia_tile);
-    g_debug.add_tile_render_handler("routing_water", draw_routing_water_tile);
+    game_debug().add_tile_render_handler("roads", draw_roads_tile);
+    game_debug().add_tile_render_handler("routing_dist", draw_routing_dist_tile);
+    game_debug().add_tile_render_handler("routing_grid", draw_routing_grid_tile);
+    game_debug().add_tile_render_handler("routing_noncitizen", draw_routing_noncitizen_tile);
+    game_debug().add_tile_render_handler("routing_amphibia", draw_routing_amphibia_tile);
+    game_debug().add_tile_render_handler("routing_water", draw_routing_water_tile);
 }

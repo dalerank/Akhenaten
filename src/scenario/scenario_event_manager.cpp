@@ -38,7 +38,7 @@
 #include "city/city.h"
 #include "city/city_figures.h"
 #include "city/city_resource.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 #include "scenario/distant_battle.h"
 #include "scenario/scenario.h"
 #include "scenario/scenario_invasion.h"

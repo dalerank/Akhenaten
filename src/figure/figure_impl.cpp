@@ -29,7 +29,6 @@
 #include "js/js_register.h"
 #include "js/js_struct.h"
 
-#include "dev/debug.h"
 
 struct figure_es_ev { int fid; };
 ANK_REGISTER_STRUCT_WRITER(figure_es_ev, fid)

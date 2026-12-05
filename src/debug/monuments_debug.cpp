@@ -20,5 +20,5 @@ static void draw_monuments_tile(vec2i pixel, tile2i point, painter &ctx) {
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_monuments_debug) {
-    g_debug.add_tile_render_handler("monuments", draw_monuments_tile);
+    game_debug().add_tile_render_handler("monuments", draw_monuments_tile);
 }

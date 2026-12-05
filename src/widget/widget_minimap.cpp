@@ -18,7 +18,6 @@
 #include "game/game_events.h"
 #include "scenario/scenario.h"
 #include "graphics/painter.h"
-#include "dev/debug.h"
 
 #include <algorithm>
 

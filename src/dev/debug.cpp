@@ -41,14 +41,15 @@
 #include "graphics/screen.h"
 #include "city/city_figures.h"
 
+#include "core/xvalue.h"
 #include "js/js_game.h"
 
-int g_debug_figure_id = 0;
-
-game_debug_t g_debug;
+game_debug_t& game_debug() {
+    return xvalue<game_debug_t>::ref();
+}
 
 static void debug_subscribe_events() {
-    g_debug.subscribe_events();
+    game_debug().subscribe_events();
 }
 static events::session_subscriber g_debug_session(&debug_subscribe_events);
 
@@ -181,7 +182,7 @@ void debug_draw_tile_top_bb(int x, int y, int height, color color, int size) {
 
 void draw_debug_tile(vec2i pixel, tile2i point, painter &ctx) {
     OZZY_PROFILER_FUNCTION();
-    g_debug.draw_tile_render_handlers(pixel, point, ctx);
+    game_debug().draw_tile_render_handlers(pixel, point, ctx);
 }
 
 void set_debug_building_id(int bid) {
@@ -300,9 +301,7 @@ void config_show_debug_render_properties(bool header) {
         mode_names.push_back(name);
     };
 
-    g_debug.for_each_render_mode_name([&](const xstring &name) {
-        add_mode(name);
-    });
+    game_debug().for_each_render_mode_name([&](const xstring& name) { add_mode(name); });
 
     for (int i = e_debug_render_none + 1; i < e_debug_render_size; ++i) {
         xstring name = debug_render_token_leaf(e_debug_render_tokens.name((e_debug_render)i));

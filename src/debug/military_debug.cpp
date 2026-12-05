@@ -50,9 +50,9 @@ static void draw_enemy_strength_tile(vec2i pixel, tile2i point, painter &ctx) {
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_military_debug) {
-    g_debug.add_tile_render_handler("invasion_point", draw_invasion_point_tile);
-    g_debug.add_tile_render_handler("soldier_strength", draw_soldier_strength_tile);
-    g_debug.add_tile_render_handler("enemy_strength", draw_enemy_strength_tile);
+    game_debug().add_tile_render_handler("invasion_point", draw_invasion_point_tile);
+    game_debug().add_tile_render_handler("soldier_strength", draw_soldier_strength_tile);
+    game_debug().add_tile_render_handler("enemy_strength", draw_enemy_strength_tile);
 }
 
 // Dev helper (R7): spawn any land enemy figure type at tile or mouse.

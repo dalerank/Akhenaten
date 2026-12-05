@@ -55,5 +55,5 @@ static void draw_labor_tile(vec2i pixel, tile2i point, painter &ctx) {
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_labor_debug) {
-    g_debug.add_tile_render_handler("labor", draw_labor_tile);
+    game_debug().add_tile_render_handler("labor", draw_labor_tile);
 }

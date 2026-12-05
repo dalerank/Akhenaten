@@ -25,7 +25,7 @@ void figure_info_window::window_info_foreground(object_info &c) {
     common_info_window::window_info_foreground(c);
 
     figure *f = c.figure_get();
-    g_debug_figure_id = c.figure_get_id();
+    game_debug().figure_id = c.figure_get_id();
 
     int info_image = 0;
     if (f->dcast()->window_info_image(info_image)) {

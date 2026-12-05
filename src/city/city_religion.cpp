@@ -34,7 +34,7 @@
 #include "city_religion_ra.h"
 #include "city_religion_ptah.h"
 #include "city_religion_bast.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 #include "city/city_warnings.h"
 #include "game/difficulty.h"
 #include "core/stable_array.h"

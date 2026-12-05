@@ -16,7 +16,6 @@
 #include "io/chunk_serializer.h"
 #include "scenario/empire.h"
 #include "game/animation_timers.h"
-#include "dev/debug.h"
 #include "js/js_register.h"
 
 #include <vector>

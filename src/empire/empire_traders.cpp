@@ -17,7 +17,7 @@
 #include "game/simulation.h"
 #include "game/simulation_time.h"
 #include "game/game_events.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 #include "city/city.h"
 #include "city/city_figures.h"
 #include "core/log.h"

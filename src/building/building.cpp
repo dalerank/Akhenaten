@@ -54,7 +54,7 @@
 #include <algorithm>
 #include <cmath>
 
-#include "dev/debug.h"
+#include "core/console_command.h"
 #include "js/js_register.h"
 
 declare_console_command_p(destroytype) {

@@ -388,5 +388,5 @@ void ANK_REGISTER_APPLICATION_MODULE(register_city_clouds_module) {
     static clouds_system system;
     g_simulation.register_system(&system);
     screen_city().add_screen_space_effect([](painter& ctx) { clouds().draw_city(ctx); });
-    g_debug.add_render_handler("clouds", [](painter& ctx) { clouds().draw_debug(ctx); });
+    game_debug().add_render_handler("clouds", [](painter& ctx) { clouds().draw_debug(ctx); });
 }

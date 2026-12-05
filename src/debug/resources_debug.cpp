@@ -53,12 +53,12 @@ static void draw_gems_tile(vec2i pixel, tile2i point, painter &ctx) {
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_resources_debug) {
-    g_debug.add_tile_render_handler("sandstone", draw_sandstone_tile);
-    g_debug.add_tile_render_handler("stone", draw_stone_tile);
-    g_debug.add_tile_render_handler("limestone", draw_limestone_tile);
-    g_debug.add_tile_render_handler("granite", draw_granite_tile);
-    g_debug.add_tile_render_handler("golden", draw_golden_tile);
-    g_debug.add_tile_render_handler("clay", draw_clay_tile);
-    g_debug.add_tile_render_handler("copper", draw_copper_tile);
-    g_debug.add_tile_render_handler("gems", draw_gems_tile);
+    game_debug().add_tile_render_handler("sandstone", draw_sandstone_tile);
+    game_debug().add_tile_render_handler("stone", draw_stone_tile);
+    game_debug().add_tile_render_handler("limestone", draw_limestone_tile);
+    game_debug().add_tile_render_handler("granite", draw_granite_tile);
+    game_debug().add_tile_render_handler("golden", draw_golden_tile);
+    game_debug().add_tile_render_handler("clay", draw_clay_tile);
+    game_debug().add_tile_render_handler("copper", draw_copper_tile);
+    game_debug().add_tile_render_handler("gems", draw_gems_tile);
 }

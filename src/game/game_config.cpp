@@ -9,7 +9,7 @@
 #include <cstring>
 #include "core/svector.h"
 #include "js/js_register.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 
 #include <SDL.h>
 

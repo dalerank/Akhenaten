@@ -36,7 +36,7 @@
 #include "game/simulation_time.h"
 #include "js/js_register.h"
 #include "widget/widget_city.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 #include "scenario/scenario.h"
 
 #define MAX_DIR 4

@@ -39,7 +39,7 @@
 #include "widget/widget_sidebar.h"
 #include "game/localization.h"
 #include "core/log.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 #include "js/js_register.h"
 #include "graphics/elements/tooltip.h"
 #include "input/mouse.h"

@@ -24,6 +24,6 @@ static void draw_grass_level_tile(vec2i pixel, tile2i point, painter &ctx) {
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_moisture_debug) {
-    g_debug.add_tile_render_handler("moisture", draw_moisture_tile);
-    g_debug.add_tile_render_handler("grass_level", draw_grass_level_tile);
+    game_debug().add_tile_render_handler("moisture", draw_moisture_tile);
+    game_debug().add_tile_render_handler("grass_level", draw_grass_level_tile);
 }

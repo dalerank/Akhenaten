@@ -137,10 +137,10 @@ static void draw_river_shore_tile(vec2i pixel, tile2i point, painter &ctx) {
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_flood_order_debug) {
-    g_debug.add_tile_render_handler("flood_order", draw_flood_order_tile);
-    g_debug.add_tile_render_handler("floodplain_shore", draw_floodplain_shore_tile);
-    g_debug.add_tile_render_handler("river_shore", draw_river_shore_tile);
-    g_debug.add_render_handler("flood_order", draw_flood_order_ui);
+    game_debug().add_tile_render_handler("flood_order", draw_flood_order_tile);
+    game_debug().add_tile_render_handler("floodplain_shore", draw_floodplain_shore_tile);
+    game_debug().add_tile_render_handler("river_shore", draw_river_shore_tile);
+    game_debug().add_render_handler("flood_order", draw_flood_order_ui);
 }
 
 // Returns the cycle index for a calendar token (case-insensitive: JAN..DEC, MID_JAN..MID_DEC).

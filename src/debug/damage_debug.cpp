@@ -26,6 +26,6 @@ static void draw_damage_grid_tile(vec2i pixel, tile2i point, painter &ctx) {
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_damage_debug) {
-    g_debug.add_tile_render_handler("damage", draw_damage_tile);
-    g_debug.add_tile_render_handler("damage_grid", draw_damage_grid_tile);
+    game_debug().add_tile_render_handler("damage", draw_damage_tile);
+    game_debug().add_tile_render_handler("damage_grid", draw_damage_grid_tile);
 }

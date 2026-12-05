@@ -7,7 +7,7 @@
 #include "core/string.h"
 #include "game/gods.h"
 #include "city/city_religion.h"
-#include "dev/debug.h"
+#include "core/console_command.h"
 
 
 void ui::message_dialog_god::draw_foreground(UiFlags flags) {

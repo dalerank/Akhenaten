@@ -62,6 +62,6 @@ static void draw_tilesize_tile(vec2i pixel, tile2i point, painter &ctx) {
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_building_ids_debug) {
-    g_debug.add_tile_render_handler("building", draw_building_ids_tile);
-    g_debug.add_tile_render_handler("tilesize", draw_tilesize_tile);
+    game_debug().add_tile_render_handler("building", draw_building_ids_tile);
+    game_debug().add_tile_render_handler("tilesize", draw_tilesize_tile);
 }
