@@ -1,14 +1,10 @@
 #include "building_bricklayers_guild.h"
 
 #include "building/building_statue.h"
-#include "building/monument_mastaba_engine.h"
-#include "building/monument_pyramid_engine.h"
-#include "building/monuments.h"
 #include "city/city.h"
 #include "city/city_buildings.h"
-#include "core/random.h"
+#include "city/city_figures.h"
 #include "figuretype/figure_bricklayer.h"
-#include "game/resource.h"
 #include "js/js_register.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_bricklayers_guild);
@@ -36,20 +32,28 @@ building *building_bricklayers_guild::find_statue_task() {
 
 int building_bricklayers_guild::max_active_bricklayers() const {
     const int pct = worker_percentage();
-    if (pct >= 100) {
-        return 4;
-    }
-    if (pct >= 75) {
-        return 3;
-    }
-    if (pct >= 50) {
-        return 2;
+    for (const auto& tier : current_params().staff_tiers) {
+        if (pct >= tier.percent) {
+            return tier.figures;
+        }
     }
     return 0;
 }
 
+int building_bricklayers_guild::bricklayers_out() const {
+    int count = 0;
+    for (int i = 0; i < MAX_FIGURES; i++) {
+        figure* f = figure_get(i);
+        const bool counted = f->state == FIGURE_STATE_ALIVE || f->state == FIGURE_STATE_DYING;
+        if (counted && f->type == FIGURE_BRICKLAYER && f->has_home(&base)) {
+            count++;
+        }
+    }
+    return count;
+}
+
 bool building_bricklayers_guild::can_spawn_bricklayer() const {
-    return get_figures_number(FIGURE_BRICKLAYER) < max_active_bricklayers();
+    return bricklayers_out() < max_active_bricklayers();
 }
 
 void building_bricklayers_guild::spawn_figure() {
@@ -63,53 +67,7 @@ void building_bricklayers_guild::spawn_figure() {
     if (!can_spawn_bricklayer()) {
         return;
     }
-
-    // OG bricklayers guild: roam spawn when staffed; figure finds task while roaming.
-    // Remake: only spawn when mastaba/mudbrick block work or (feature) statue service exists.
-    bool has_block_work = false;
-    buildings_valid_do([&](building &b) {
-        if (has_block_work || !b.is_main()) {
-            return;
-        }
-        auto *mon = b.dcast_monument();
-        if (!mon || !mon->is_unfinished() || mon->phase() < 2) {
-            return;
-        }
-        if (mastaba_engine_is(&b)) {
-            if (!pyramid_main_state_get(b.id)) {
-                mastaba_engine_init(&b);
-                if (mon->phase() >= 2) {
-                    mastaba_engine_start_block_phase(&b);
-                }
-            }
-            auto *ms = pyramid_main_state_get(b.id);
-            if (ms && ms->block_phase_active && ms->remaining_blocks > 0 && mon->has_free_worker_slot()) {
-                has_block_work = true;
-            }
-            return;
-        }
-        if (pyramid_engine().is_mudbrick(&b)) {
-            if (!pyramid_main_state_get(b.id) || pyramid_main_state_get(b.id)->style != PYRAMID_STYLE_MUDBRICK) {
-                pyramid_engine_init_mudbrick(&b);
-                if (mon->phase() >= 2) {
-                    mastaba_engine_start_block_phase(&b);
-                }
-            }
-            auto *ms = pyramid_main_state_get(b.id);
-            if (ms && ms->style == PYRAMID_STYLE_MUDBRICK && ms->block_phase_active
-                && ms->remaining_blocks > 0 && mon->has_free_worker_slot()) {
-                has_block_work = true;
-            }
-        }
-    });
-
-    building *statue = nullptr;
-    if (!has_block_work && building_statue::guild_service_enabled()) {
-        statue = find_statue_task();
-    }
-    if (!has_block_work && !statue) {
-        return;
-    }
+    base.figure_spawn_delay = 0;
 
     figure *f = create_roaming_figure(FIGURE_BRICKLAYER, (e_figure_action)ACTION_0_BRICKLAYER_ROAM, BUILDING_SLOT_SERVICE);
     if (!f || !f->id) {
@@ -118,15 +76,5 @@ void building_bricklayers_guild::spawn_figure() {
 
     f->roam_length = 0;
     f->wait_ticks = 0;
-    auto *bricklayer = smart_cast<figure_bricklayer>(f);
-    if (!bricklayer) {
-        return;
-    }
-
-    if (has_block_work) {
-        bricklayer->try_find_task();
-        return;
-    }
-
-    bricklayer->assign_statue_task(statue);
+    base.progress = 0;
 }

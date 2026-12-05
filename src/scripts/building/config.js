@@ -61,7 +61,10 @@ building_bricklayers_guild = {
   input : {
     resource : RESOURCE_BRICKS
   }
-  min_houses_coverage : 100
+  min_houses_coverage : 50
+  staff_tiers : [
+    { percent:100, figures:4 }, { percent:75, figures:3 }, { percent:50, figures:2 }, { percent:25, figures:1 }
+  ]
   meta : { text_id:172, help_link:"message_construction_guilds" }
   building_size : 2
   cost: [ 20, 40, 80, 120, 200 ]

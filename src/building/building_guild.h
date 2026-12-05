@@ -2,6 +2,12 @@
 
 #include "building/building.h"
 
+struct guild_staff_tier {
+    uint8_t percent = 0;
+    uint8_t figures = 0;
+};
+ANK_CONFIG_STRUCT(guild_staff_tier, percent, figures)
+
 class building_guild : public building_impl {
 public:
     using inherited = building_impl;
