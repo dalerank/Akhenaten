@@ -25,6 +25,10 @@ building_small_mastaba {
     part_pairs [
       {first:1, second:2}, {first:3, second:4}, {first:0, second:5}, {first:6, second:7}, {first:8, second:9}
     ]
+    part_layers [
+      {part:0, layers:0}, {part:1, layers:0}, {part:2, layers:0}, {part:3, layers:0}, {part:4, layers:0}, {part:5, layers:0},
+      {part:6, layers:0}, {part:7, layers:0}, {part:8, layers:0}, {part:9, layers:0}
+    ]
 
     info_title_id[198, 18]
     fire_proof :  true
@@ -121,6 +125,12 @@ building_small_mastaba {
     part_pairs [
       {first:11, second:12}, {first:13, second:10}, {first:1, second:2}, {first:3, second:4}, {first:15, second:14}, {first:0, second:5},
       {first:6, second:7}, {first:8, second:9}, {first:17, second:16}, {first:19, second:20}
+    ]
+    part_layers [
+      {part:0, layers:0}, {part:1, layers:0}, {part:2, layers:0}, {part:3, layers:0}, {part:4, layers:0}, {part:5, layers:0},
+      {part:6, layers:0}, {part:7, layers:0}, {part:8, layers:0}, {part:9, layers:0}, {part:10, layers:0}, {part:11, layers:0},
+      {part:12, layers:0}, {part:13, layers:0}, {part:14, layers:0}, {part:15, layers:0}, {part:16, layers:0}, {part:17, layers:0},
+      {part:18, layers:0}, {part:19, layers:0}, {part:20, layers:0}
     ]
 
     info_title_id [198, 19]
@@ -224,6 +234,14 @@ building_small_mastaba {
       {first:21, second:22}, {first:23, second:24}, {first:25, second:10}, {first:11, second:12}, {first:26, second:13}, {first:1, second:2},
       {first:27, second:14}, {first:3, second:4}, {first:28, second:15}, {first:0, second:5}, {first:29, second:16}, {first:6, second:7},
       {first:30, second:17}, {first:8, second:9}, {first:31, second:18}, {first:19, second:20}, {first:32, second:33}, {first:34, second:35},
+    ]
+    part_layers [
+      {part:0, layers:0}, {part:1, layers:1}, {part:2, layers:1}, {part:3, layers:1}, {part:4, layers:1}, {part:5, layers:1},
+      {part:6, layers:1}, {part:7, layers:1}, {part:8, layers:1}, {part:9, layers:1}, {part:10, layers:1}, {part:11, layers:1},
+      {part:12, layers:1}, {part:13, layers:1}, {part:14, layers:1}, {part:15, layers:1}, {part:16, layers:1}, {part:17, layers:1},
+      {part:18, layers:1}, {part:19, layers:1}, {part:20, layers:1}, {part:21, layers:0}, {part:22, layers:0}, {part:23, layers:0},
+      {part:24, layers:0}, {part:25, layers:1}, {part:26, layers:1}, {part:27, layers:1}, {part:28, layers:1}, {part:29, layers:1},
+      {part:30, layers:1}, {part:31, layers:1}, {part:32, layers:0}, {part:33, layers:0}, {part:34, layers:0}, {part:35, layers:0}
     ]
 
     info_title_id [198, 20]

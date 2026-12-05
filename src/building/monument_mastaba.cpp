@@ -58,6 +58,11 @@ void building_mastaba::base_params::finalize_construction(e_building_type type) 
     construction.btype = type;
 }
 
+uint8_t building_mastaba::base_params::target_layers(int part) const {
+    auto it = std::find_if(part_layers.begin(), part_layers.end(), [part](auto& row) { return row.part == part; });
+    return it != part_layers.end() ? it->layers : 0;
+}
+
 void building_small_mastaba::static_params::archive_load(archive /*arch*/) {
     finalize_construction(BUILDING_SMALL_MASTABA);
 }

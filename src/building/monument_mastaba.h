@@ -18,6 +18,12 @@ struct mastaba_part {
 ANK_CONFIG_STRUCT(mastaba_part,
     type, offset, base)
 
+struct mastaba_part_layers {
+    uint8_t part = 0;
+    uint8_t layers = 0;
+};
+ANK_CONFIG_STRUCT(mastaba_part_layers, part, layers)
+
 // Matches construction.phases ids in mastaba.js (0..8). Values are stored in monument runtime.
 enum e_mastaba_phase : int8_t {
     MASTABA_PHASE_SITE = 0,        // sticks + grounded fade
@@ -68,8 +74,10 @@ public:
         hvector<pyramid_entry_point, 16> entry_points;
         // mastaba_part_pair_table for this size.
         hvector<pyramid_paired_parts, 20> part_pairs;
+        svector<mastaba_part_layers, 40> part_layers;
 
         void finalize_construction(e_building_type btype);
+        uint8_t target_layers(int part) const;
     };
 
     virtual const monument &config() const override;
@@ -123,9 +131,8 @@ public:
         void archive_load(archive arch);
     } BUILDING_STATIC_DATA_T;
 };
-ANK_CONFIG_STRUCT(building_small_mastaba::static_params,
-    init_tiles, config_north, config_east, config_south, config_west, construction,
-    part_count, brick_layers, entry_part, entry_points, part_pairs);
+ANK_CONFIG_STRUCT(building_small_mastaba::static_params, init_tiles, config_north, config_east, config_south,
+  config_west, construction, part_count, brick_layers, entry_part, entry_points, part_pairs, part_layers);
 
 class building_small_mastaba_part_side : public building_small_mastaba {
 public:
@@ -151,9 +158,8 @@ public:
         void archive_load(archive arch);
     } BUILDING_STATIC_DATA_T;
 };
-ANK_CONFIG_STRUCT(building_medium_mastaba::static_params,
-    init_tiles, config_north, config_east, config_south, config_west, construction,
-    part_count, brick_layers, entry_part, entry_points, part_pairs);
+ANK_CONFIG_STRUCT(building_medium_mastaba::static_params, init_tiles, config_north, config_east, config_south,
+  config_west, construction, part_count, brick_layers, entry_part, entry_points, part_pairs, part_layers);
 
 class building_medium_mastaba_part_side : public building_medium_mastaba {
 public:
@@ -179,9 +185,8 @@ public:
         void archive_load(archive arch);
     } BUILDING_STATIC_DATA_T;
 };
-ANK_CONFIG_STRUCT(building_large_mastaba::static_params,
-    init_tiles, config_north, config_east, config_south, config_west, construction,
-    part_count, brick_layers, entry_part, entry_points, part_pairs);
+ANK_CONFIG_STRUCT(building_large_mastaba::static_params, init_tiles, config_north, config_east, config_south,
+  config_west, construction, part_count, brick_layers, entry_part, entry_points, part_pairs, part_layers);
 
 class building_large_mastaba_part_side : public building_large_mastaba {
 public:

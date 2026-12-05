@@ -93,8 +93,10 @@ pyramid_part_state *monument_mastaba_engine::part_state(building_id part_id) {
     auto &ps = mon->runtime_data().og_part;
     // Inited if target_layers>0 (mastaba / inner pyramid) OR subtype>0 (square outer
     // ring may legitimately have target_layers==0) OR any progress/worker fields set.
-    const bool inited = ps.target_layers != 0 || ps.subtype != 0 || ps.blocks != 0
-        || ps.layer != 0 || ps.worker_figure_id != 0 || ps.stage != PYRAMID_STAGE_MAIN_MATERIAL;
+    building* head = mastaba_chain_head(b);
+    const bool inited = ps.target_layers != 0 || ps.subtype != 0 || ps.blocks != 0 || ps.layer != 0
+                        || ps.worker_figure_id != 0 || ps.stage != PYRAMID_STAGE_MAIN_MATERIAL
+                        || (head && main_state(head->id));
     return inited ? &ps : nullptr;
 }
 
@@ -245,7 +247,7 @@ void mastaba_engine_init(building *main) {
         ps = {};
         ps.size_variant = 0;
         ps.subtype = (uint8_t)i;
-        ps.target_layers = cfg.brick_layers;
+        ps.target_layers = cfg.target_layers(i);
         ps.stage = PYRAMID_STAGE_MAIN_MATERIAL;
         ps.worker_figure_id = 0;
     }
@@ -307,8 +309,7 @@ void monument_mastaba_engine::find_frontier(building *main, svector<building_id,
         if (!ps) {
             continue;
         }
-        // Mastaba: skip finished casing parts (stage!=0 and blocks==0).
-        if (ps->stage != 0 && ps->blocks == 0) {
+        if (ps->stage != 0) {
             continue;
         }
         int order = best ? frontier_order(*ps, *part_state(best)) : -1;
