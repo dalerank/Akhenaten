@@ -743,8 +743,7 @@ int akhenaten_launcher_t::run(int argc, char** argv) {
     g_app.subscribe_events();
     platform.append_startup_log("Startup: language reload");
 
-    localization().reload_files();
-    localization().reload_tables();
+    localization().set_language(game_features::gameopt_language.to_string());
 
     platform.append_startup_log("Startup: first frame");
     run_and_draw();

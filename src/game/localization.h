@@ -80,17 +80,20 @@ struct std::hash<loc_message> {
     std::size_t operator()(const loc_message& k) const noexcept { return (size_t)k.key; }
 };
 
+struct event_language_changed {
+    xstring lang;
+};
+
 class localization_t {
 public:
     using text_table = std::unordered_map<xstring_hash, loc_textid>;
     using game_messages_table = std::unordered_map<xstring, lang_message>;
 
     void load_config();
-    bool reload_files();
-    bool reload_tables();
+    bool set_language(const xstring& lang);
 
     const game_languages_vec& languages() const { return _languages; }
-    game_language current_language() const;
+    const game_language& current_language() const { return _current; }
 
     pcstr get_string(int group, int index) const;
     pcstr get_string(textid text) const { return get_string(text.group, text.id); }
@@ -101,8 +104,6 @@ public:
     xstring text_from_message(int id) const;
     pcstr month_name(int month) const;
 
-    bool language_changed = false;
-
     const lang_message& message(int id) const;
     const lang_message& message(xstring key) const;
     xstring message_key(int id) const;
@@ -111,16 +112,25 @@ public:
     bool android_load_base_en_direct(pcstr path);
 
 private:
-    void reload_game_messages(const xstring& table_name);
+    struct tables_t {
+        std::unordered_set<loc_base_textid> base;
+        text_table texts;
+        std::unordered_set<loc_message> event_messages;
+        game_messages_table game_messages;
+    };
+
+    game_language resolve_language(const xstring& lang) const;
+    bool load(const game_language& lang);
+    bool exec_files(const game_language& lang);
+    bool read_tables(const game_language& lang, tables_t& out) const;
 
     game_languages_vec _languages;
-    std::unordered_set<loc_base_textid> _base;
-    text_table _texts;
-    std::unordered_set<loc_message> _event_messages;
-    game_messages_table _game_messages;
+    game_language _current;
+    tables_t _tables;
 
     bool _android_base_en_loaded_direct = false;
     std::string _android_active_base_path;
+    std::unordered_set<loc_base_textid> _android_base;
 };
 
 localization_t& localization();

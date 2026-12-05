@@ -14,6 +14,7 @@
 #include "platform/platform.h"
 #include "window/autoconfig_window.h"
 #include "core/app_module.h"
+#include "game/game_events.h"
 #include "game/localization.h"
 
 #include <algorithm>
@@ -314,7 +315,7 @@ void font_atlas_regenerate() {
     return;
 #endif
 
-    xstring locale_short = game_features::gameopt_language.to_string();
+    xstring locale_short = localization().current_language().lang;
     if (!locale_short) {
         locale_short = "en";
     }
@@ -544,6 +545,10 @@ bool font_need_regeneration() {
     return g_font_data.needs_regeneration;
 }
 
+void ANK_PERMANENT_CALLBACK(event_language_changed, ev) {
+    g_font_data.needs_regeneration = true;
+}
+
 void ANK_REGISTER_APPLICATION_MODULE(font_module) {
     g_font_data.use_internal_only = font_options().internal_only;
 
@@ -556,8 +561,7 @@ void ANK_REGISTER_APPLICATION_MODULE(font_module) {
     }
 
     frame_events().on_serial_part.add([]() {
-        if (localization().language_changed || font_need_regeneration()) {
-            localization().language_changed = false;
+        if (font_need_regeneration()) {
             font_atlas_regenerate();
             autoconfig_window::refresh_all();
         }

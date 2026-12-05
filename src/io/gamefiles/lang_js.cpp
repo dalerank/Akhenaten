@@ -43,9 +43,8 @@ bool __game_language_set_current(xstring lang) {
     }
 
     game_features::gameopt_language = it->lang;
-    bool ok = localization().reload_files() && localization().reload_tables();
-    if (!ok) {
-        game_features::gameopt_language = "";
+    if (!localization().set_language(it->lang)) {
+        game_features::gameopt_language = localization().current_language().lang;
         window_plain_message_dialog_show("#TR_INVALID_LANGUAGE_TITLE", "#TR_INVALID_LANGUAGE_MESSAGE", SOURCE_LOCATION);
         return false;
     }

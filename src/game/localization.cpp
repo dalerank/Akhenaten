@@ -5,6 +5,7 @@
 #include "core/log.h"
 #include "core/xvalue.h"
 #include "game/game_config.h"
+#include "game/game_events.h"
 #include "js/js.h"
 #include "js/js_register.h"
 #include "platform/platform.h"
@@ -142,7 +143,7 @@ bool localization_t::android_load_base_en_direct(pcstr path) {
         return false;
     }
 
-    _base = std::move(loaded);
+    _android_base = std::move(loaded);
     _android_base_en_loaded_direct = true;
     platform.append_startup_log("Startup: localization base direct load done");
     return true;
@@ -150,29 +151,55 @@ bool localization_t::android_load_base_en_direct(pcstr path) {
 
 void localization_t::load_config() {
     g_config_arch.r("game_languages", _languages);
-    _texts.clear();
-    reload_files();
-    reload_tables();
-}
-
-bool localization_t::reload_files() {
-    _android_base_en_loaded_direct = false;
-    if constexpr (platform.is_android()) {
-        platform.append_startup_log("Startup: localized files reload begin");
-    }
     if (_languages.empty()) {
         logs::info("game_languages is empty, attempting to load localization.js");
         js_vm_load_file_and_exec(":localization.js");
-        config::refresh(js_vm_state());
+        g_config_arch.r("game_languages", _languages);
 
         if (_languages.empty()) {
             logs::error("Failed to load game_languages from localization.js");
         }
     }
 
-    const auto current_lang = current_language();
+    const xstring lang = !!_current.lang ? _current.lang : game_features::gameopt_language.to_string();
+    load(resolve_language(lang));
+}
 
-    const xstring localization_base_table = current_lang.base_table;
+bool localization_t::set_language(const xstring& lang) {
+    const game_language next = resolve_language(lang);
+    if (!!_current.lang && next.lang == _current.lang) {
+        return true;
+    }
+
+    return load(next);
+}
+
+bool localization_t::load(const game_language& lang) {
+    if (!exec_files(lang)) {
+        return false;
+    }
+
+    tables_t tables;
+    if (!read_tables(lang, tables)) {
+        return false;
+    }
+
+    const bool changed = _current.lang != lang.lang;
+    _tables = std::move(tables);
+    _current = lang;
+    if (changed) {
+        events::emit(event_language_changed{lang.lang});
+    }
+    return true;
+}
+
+bool localization_t::exec_files(const game_language& lang) {
+    _android_base_en_loaded_direct = false;
+    if constexpr (platform.is_android()) {
+        platform.append_startup_log("Startup: localized files reload begin");
+    }
+
+    const xstring localization_base_table = lang.base_table;
     if (localization_base_table.empty()) {
         logs::error("localization_base_table is empty, cannot load localization files");
         return false;
@@ -197,7 +224,7 @@ bool localization_t::reload_files() {
     }
 
     {
-        const xstring localization_table = current_lang.table;
+        const xstring localization_table = lang.table;
         if (localization_table.empty()) {
             logs::error("localization_table is empty, cannot load localization files");
             return false;
@@ -213,7 +240,7 @@ bool localization_t::reload_files() {
     }
 
     {
-        const xstring message_table = current_lang.message_table;
+        const xstring message_table = lang.message_table;
         if (!message_table.empty()) {
             vfs::path eventmsg_file(":", message_table.c_str(), ".js");
             const bool eventmsg_loaded = js_vm_load_file_and_exec(eventmsg_file.c_str());
@@ -225,7 +252,7 @@ bool localization_t::reload_files() {
     }
 
     {
-        const xstring game_message_table = current_lang.game_messages;
+        const xstring game_message_table = lang.game_messages;
         if (game_message_table.empty()) {
             logs::error("game_message_table is empty, cannot load game messages");
             return false;
@@ -237,8 +264,6 @@ bool localization_t::reload_files() {
             logs::error("Failed to load localization file: %s", lang_file.c_str());
             return false;
         }
-
-        reload_game_messages(game_message_table);
     }
 
     if constexpr (platform.is_android()) {
@@ -247,75 +272,57 @@ bool localization_t::reload_files() {
     return true;
 }
 
-void localization_t::reload_game_messages(const xstring& table_name) {
-    _game_messages.clear();
-
-    g_config_arch.r(table_name.c_str(), _game_messages);
-
-    game_messages_table game_messages_en;
-    g_config_arch.r("game_messages_en", game_messages_en);
-    lang_message dummy;
-    for (const auto& it : game_messages_en) {
-        auto result = _game_messages.insert({it.first, dummy});
-        if (result.second) {
-            result.first->second = it.second;
-        }
-    }
-}
-
-bool localization_t::reload_tables() {
-    const auto current_lang = current_language();
-    const xstring localization_table = current_lang.table;
-    const xstring localization_base_table = current_lang.base_table;
-    const xstring message_table = current_lang.message_table;
-
-    if (localization_table.empty()) {
+bool localization_t::read_tables(const game_language& lang, tables_t& out) const {
+    if (lang.table.empty()) {
         return false;
     }
 
     const bool read_base_tables = !_android_base_en_loaded_direct;
-    if (read_base_tables) {
-        _base.clear();
+    if (!read_base_tables) {
+        out.base = _android_base;
     }
-    _texts.clear();
-    _event_messages.clear();
 
-    auto loc_base_item_read = [this](archive a) {
+    auto loc_base_item_read = [&out](archive a) {
         int group = a.r_int("group");
         int id = a.r_int("id");
         loc_base_textid item(group, id);
         item.text = a.r_string("text");
 
-        _base.insert(item);
+        out.base.insert(item);
     };
 
     if (read_base_tables) {
-        g_config_arch.r_array(localization_base_table.c_str(), loc_base_item_read);
+        g_config_arch.r_array(lang.base_table.c_str(), loc_base_item_read);
     }
 
-    g_config_arch.r(localization_table.c_str(), _texts);
-    g_config_arch.r(message_table.c_str(), _event_messages);
+    g_config_arch.r(lang.table.c_str(), out.texts);
+    g_config_arch.r(lang.message_table.c_str(), out.event_messages);
 
     if (read_base_tables) {
         g_config_arch.r_array("localization_base_en", loc_base_item_read);
     }
 
-    g_config_arch.r_array("localization_en", [&](archive arch) {
+    g_config_arch.r_array("localization_en", [&out](archive arch) {
         text_table::mapped_type itemv;
         arch.r(itemv);
-        _texts.insert({str_hash(itemv.key), itemv});
+        out.texts.insert({str_hash(itemv.key), itemv});
     });
 
-    g_config_arch.insert("eventmsg_en", _event_messages);
+    g_config_arch.insert("eventmsg_en", out.event_messages);
 
-    language_changed = true;
+    g_config_arch.r(lang.game_messages.c_str(), out.game_messages);
+    game_messages_table game_messages_en;
+    g_config_arch.r("game_messages_en", game_messages_en);
+    for (const auto& it : game_messages_en) {
+        out.game_messages.insert(it);
+    }
 
     return true;
 }
 
-game_language localization_t::current_language() const {
+game_language localization_t::resolve_language(const xstring& lang) const {
     if (_languages.empty()) {
-        logs::error("game_languages is empty, cannot get current language");
+        logs::error("game_languages is empty, falling back to the built-in English tables");
         game_language default_lang;
         default_lang.lang = "en";
         default_lang.base_table = "localization_base_en";
@@ -325,9 +332,8 @@ game_language localization_t::current_language() const {
         return default_lang;
     }
 
-    const xstring current_lang = game_features::gameopt_language.to_string();
-    auto find_lang = std::find_if(_languages.begin(), _languages.end(),
-      [current_lang](const game_language& lang) { return lang.lang == current_lang; });
+    auto find_lang
+      = std::find_if(_languages.begin(), _languages.end(), [&lang](const game_language& l) { return l.lang == lang; });
 
     if (find_lang == _languages.end()) {
         return _languages.front();
@@ -347,9 +353,9 @@ pcstr localization_t::get_string(int group, int index) const {
     }
 
     loc_base_textid key(group, index);
-    auto it = _base.find(key);
+    auto it = _tables.base.find(key);
 
-    if (it != _base.end() && !it->text.empty()) {
+    if (it != _tables.base.end() && !it->text.empty()) {
         return it->text.c_str();
     }
 
@@ -363,8 +369,8 @@ pcstr localization_t::text_from_key(pcstr key) const {
         return "";
     }
 
-    auto it = _texts.find(str_hash(key));
-    if (it != _texts.end()) {
+    auto it = _tables.texts.find(str_hash(key));
+    if (it != _tables.texts.end()) {
         if (!it->second.text.empty()) {
             return it->second.text.c_str();
         }
@@ -380,8 +386,8 @@ xstring localization_t::xtext_from_key(const xstring& key) const {
         return "";
     }
 
-    auto it = _texts.find(str_hash(key));
-    if (it != _texts.end()) {
+    auto it = _tables.texts.find(str_hash(key));
+    if (it != _tables.texts.end()) {
         if (!it->second.text.empty()) {
             return it->second.text;
         }
@@ -394,8 +400,8 @@ xstring localization_t::xtext_from_key(const xstring& key) const {
 
 xstring localization_t::text_from_message(int id) const {
     static const xstring dummy("#message_table_of_contents");
-    auto it = _event_messages.find({(uint16_t)id});
-    return (it != _event_messages.end() ? it->text : dummy);
+    auto it = _tables.event_messages.find({(uint16_t)id});
+    return (it != _tables.event_messages.end() ? it->text : dummy);
 }
 
 pcstr localization_t::month_name(int month) const {
@@ -420,8 +426,8 @@ pcstr localization_t::month_name(int month) const {
 }
 
 uint16_t localization_t::message_uid(xstring key) const {
-    auto it = _game_messages.find(key);
-    if (it != _game_messages.end()) {
+    auto it = _tables.game_messages.find(key);
+    if (it != _tables.game_messages.end()) {
         return it->second.id;
     }
 
@@ -429,7 +435,7 @@ uint16_t localization_t::message_uid(xstring key) const {
 }
 
 xstring localization_t::message_key(int id) const {
-    for (const auto& it : _game_messages) {
+    for (const auto& it : _tables.game_messages) {
         if (it.second.id == id) {
             return it.first;
         }
@@ -439,8 +445,8 @@ xstring localization_t::message_key(int id) const {
 }
 
 const lang_message& localization_t::message(xstring key) const {
-    auto it = _game_messages.find(key);
-    if (it != _game_messages.end()) {
+    auto it = _tables.game_messages.find(key);
+    if (it != _tables.game_messages.end()) {
         return it->second;
     }
 
@@ -449,7 +455,7 @@ const lang_message& localization_t::message(xstring key) const {
 }
 
 const lang_message& localization_t::message(int id) const {
-    for (const auto& it : _game_messages) {
+    for (const auto& it : _tables.game_messages) {
         if (it.second.id == id) {
             return it.second;
         }
