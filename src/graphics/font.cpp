@@ -73,7 +73,6 @@ void game_language::decode_symbols(font_utf8_symbols_t& out) const {
     }
 }
 
-static int image_y_offset_none(const uint8_t *c, int image_height, int line_height);
 static int image_y_offset_default(const uint8_t *c, int image_height, int line_height);
 
 uint32_t base_color_for_font(e_font font) {
@@ -158,15 +157,6 @@ bool font_use_shared_rasters() {
     return g_font_data.use_shared_rasters;
 }
 
-static int image_y_offset_none(const uint8_t *c, int image_height, int line_height) {
-    int offset = image_height - line_height;
-    if ((offset < 0 || *c < 0x80) && !g_font_data.use_utf_font) {
-        offset = 0;
-    }
-
-    return offset;
-}
-
 static int image_y_offset_default(const uint8_t *c, int image_height, int line_height) {
     int offset = image_height - line_height;
     if (offset < 0) {
@@ -186,34 +176,34 @@ static int image_y_offset_default(const uint8_t *c, int image_height, int line_h
     return offset;
 }
 
-// Helper function to decode UTF-8 sequence to Unicode codepoint
 static uint32_t utf8_decode(const uint8_t* str, int* out_bytes) {
+    *out_bytes = 1;
+    int length = 0;
+    uint32_t code = 0;
     if (str[0] < 0x80) {
-        // 1-byte sequence (ASCII)
-        *out_bytes = 1;
         return str[0];
     } else if ((str[0] & 0xE0) == 0xC0) {
-        // 2-byte sequence
-        *out_bytes = 2;
-        return ((str[0] & 0x1F) << 6) | (str[1] & 0x3F);
+        length = 2;
+        code = str[0] & 0x1F;
     } else if ((str[0] & 0xF0) == 0xE0) {
-        // 3-byte sequence
-        *out_bytes = 3;
-        return ((str[0] & 0x0F) << 12) |
-               ((str[1] & 0x3F) << 6) |
-               (str[2] & 0x3F);
+        length = 3;
+        code = str[0] & 0x0F;
     } else if ((str[0] & 0xF8) == 0xF0) {
-        // 4-byte sequence
-        *out_bytes = 4;
-        return ((str[0] & 0x07) << 18) |
-               ((str[1] & 0x3F) << 12) |
-               ((str[2] & 0x3F) << 6) |
-               (str[3] & 0x3F);
+        length = 4;
+        code = str[0] & 0x07;
+    } else {
+        return 0xFFFD;
     }
 
-    // Invalid UTF-8 sequence
-    *out_bytes = 1;
-    return 0xFFFD; // Unicode replacement character
+    for (int i = 1; i < length; ++i) {
+        if ((str[i] & 0xC0) != 0x80) {
+            return 0xFFFD;
+        }
+        code = (code << 6) | (str[i] & 0x3F);
+    }
+
+    *out_bytes = length;
+    return code;
 }
 
 const font_definition* font_definition_for(e_font font) {
@@ -524,18 +514,10 @@ void font_enable_sg3_fallback() {
 void font_add_missing_glyph(uint32_t codepoint) {
     auto& data = g_font_data;
 
-    // Don't add if it's a control character or already exists
     if (codepoint < 32 || codepoint == 0xFFFD) {
         return;
     }
 
-    // Check if already in any font
-    auto it = std::find(data.missing_glyphs.begin(), data.missing_glyphs.end(), codepoint);
-    if (it != data.missing_glyphs.end()) {
-        return;
-    }
-
-    // Add to missing glyphs set
     if (data.missing_glyphs.insert(codepoint).second) {
         data.needs_regeneration = true;
     }
@@ -546,6 +528,7 @@ bool font_need_regeneration() {
 }
 
 void ANK_PERMANENT_CALLBACK(event_language_changed, ev) {
+    g_font_data.missing_glyphs.clear();
     g_font_data.needs_regeneration = true;
 }
 

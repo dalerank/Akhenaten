@@ -113,8 +113,6 @@ bool fill_font_packer_pc(image_packer &font_packer,
             continue; // aliased style: glyphs are copied from its raster source
         }
         add_symbols_to_font_packer(font_packer, font_pack, resolved_font_path.c_str(), fconfig, utf8_symbols, cp_index);
-        font_definition_ref(fconfig.type)->line_height = fconfig.line_height;
-        font_definition_ref(fconfig.type)->letter_spacing = fconfig.letter_spacing;
     }
     return true;
 }
