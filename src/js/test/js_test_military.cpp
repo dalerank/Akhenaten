@@ -54,27 +54,27 @@
 
 void __test_distant_battle_set_egyptian_strength(int strength) {
     if (strength <= 0) {
-        g_distant_battle.battle.egyptian_strength = 0;
-        g_distant_battle.battle.egyptian_months_to_travel_forth = 0;
+        distant_battles().battle.egyptian_strength = 0;
+        distant_battles().battle.egyptian_months_to_travel_forth = 0;
     } else {
-        g_distant_battle.battle.egyptian_strength = (uint8_t)std::min(255, strength);
-        g_distant_battle.battle.egyptian_months_to_travel_forth = 1;
+        distant_battles().battle.egyptian_strength = (uint8_t)std::min(255, strength);
+        distant_battles().battle.egyptian_months_to_travel_forth = 1;
     }
 }
 ANK_FUNCTION_1(__test_distant_battle_set_egyptian_strength);
 
 void __test_process_distant_battle_month() {
-    g_distant_battle.process_distant_battle_impl();
+    distant_battles().process_distant_battle_impl();
 }
 ANK_FUNCTION(__test_process_distant_battle_month);
 
 int __test_distant_battle_egyptian_strength() {
-    return (int)g_distant_battle.battle.egyptian_strength;
+    return (int)distant_battles().battle.egyptian_strength;
 }
 ANK_FUNCTION(__test_distant_battle_egyptian_strength);
 
 int __test_distant_battle_enemy_strength() {
-    return (int)g_distant_battle.battle.enemy_strength;
+    return (int)distant_battles().battle.enemy_strength;
 }
 ANK_FUNCTION(__test_distant_battle_enemy_strength);
 

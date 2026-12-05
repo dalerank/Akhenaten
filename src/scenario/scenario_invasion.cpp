@@ -43,7 +43,7 @@ const e_invasion_spawn_kind_tokens_t ANK_CONFIG_ENUM(e_invasion_spawn_kind_token
 
 // Skip OG attack popup when auto-resolve already queued this seq (quick-battle message sent).
 static void emit_local_invasion_attack_message(xstring msg_id, uint16_t seq, int grid_offset) {
-    if (g_invasion_auto_resolve.is_seq_frozen(seq)) {
+    if (invasion_auto_resolve().is_seq_frozen(seq)) {
         return;
     }
     events::emit(event_message{ true, msg_id, seq, grid_offset, SOURCE_LOCATION });
@@ -191,7 +191,7 @@ void invasions_t::clear(void) {
     }
     history_count = 0;
     history_next = 0;
-    g_invasion_auto_resolve.clear();
+    invasion_auto_resolve().clear();
 }
 
 // ONLY_VIA masters clone to ACTIVATED_* then return; drain those clones here so KR/siege/request
@@ -728,7 +728,7 @@ tile2i invasions_t::launch_by_sea(invasion_opts_t& opts) {
     }
 
     record_spawn(opts, sea_spawn, opts.size);
-    g_invasion_auto_resolve.maybe_enqueue(opts, (uint16_t)last_internal_invasion_id);
+    invasion_auto_resolve().maybe_enqueue(opts, (uint16_t)last_internal_invasion_id);
     return sea_spawn;
 }
 
@@ -808,7 +808,7 @@ tile2i invasions_t::launch(invasion_opts_t& opts) {
     }
 
     record_spawn(opts, invasion_tile, opts.size);
-    g_invasion_auto_resolve.maybe_enqueue(opts, (uint16_t)last_internal_invasion_id);
+    invasion_auto_resolve().maybe_enqueue(opts, (uint16_t)last_internal_invasion_id);
     return invasion_tile;
 }
 

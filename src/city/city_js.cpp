@@ -303,12 +303,12 @@ int __scenario_invasion_exists_upcoming() {
 ANK_FUNCTION(__scenario_invasion_exists_upcoming)
 
 int __distant_battle_kingdome_army_is_traveling() {
-    return g_distant_battle.kingdome_army_is_traveling();
+    return distant_battles().kingdome_army_is_traveling();
 }
 ANK_FUNCTION(__distant_battle_kingdome_army_is_traveling)
 
 int __distant_battle_months_until_battle() {
-    return g_distant_battle.battle.months_until_battle;
+    return distant_battles().battle.months_until_battle;
 }
 ANK_FUNCTION(__distant_battle_months_until_battle)
 

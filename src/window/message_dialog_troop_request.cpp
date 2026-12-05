@@ -41,9 +41,9 @@ void ui::message_dialog_troop_request::draw_city_message_text(const lang_message
     bstring1024 header;
     format_city_message_header(header);
 
-    int months_until_battle = g_distant_battle.battle.months_until_battle;
-    int enemy_strength = g_distant_battle.enemy_strength();
-    int distant_city_id = g_distant_battle.battle.city;
+    int months_until_battle = distant_battles().battle.months_until_battle;
+    int enemy_strength = distant_battles().enemy_strength();
+    int distant_city_id = distant_battles().battle.city;
 
     bstring1024 full_text;
 

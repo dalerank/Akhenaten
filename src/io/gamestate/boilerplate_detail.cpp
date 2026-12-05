@@ -106,7 +106,7 @@ void GamestateLoadDetail::post_load() {
     message_manager().init_problem_areas();
     game_undo_disable();
 
-    g_distant_battle.determine_distant_battle_city();
+    distant_battles().determine_distant_battle_city();
 
     int karmy = g_empire.init_distant_battle_travel_months(EMPIRE_OBJECT_KINGDOME_ARMY);
     scenario().distant_battle_set_kingdome_travel_months(karmy);
@@ -121,7 +121,7 @@ void GamestateLoadDetail::post_load() {
     city_fog_of_war().on_post_load();
 
     // Enhanced auto-resolve: honor feature after load, drop ghost pending, reopen UI.
-    g_invasion_auto_resolve.on_after_load();
+    invasion_auto_resolve().on_after_load();
 
     // building counts / storage
     city_resource().determine_available();

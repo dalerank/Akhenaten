@@ -619,7 +619,7 @@ void formations_t::enemy_update() {
         for (int i = 1; i < MAX_FORMATIONS; i++) {
             formation* m = get(i);
             if (m->in_use && !m->is_herd && !m->own_batalion) {
-                if (g_invasion_auto_resolve.is_formation_frozen(m)) {
+                if (invasion_auto_resolve().is_formation_frozen(m)) {
                     continue;
                 }
                 update_enemy_formation(m, &target_found);

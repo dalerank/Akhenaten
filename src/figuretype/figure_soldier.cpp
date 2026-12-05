@@ -574,7 +574,7 @@ void figure_soldier::figure_action() {
             base.formation_at_rest = 0;
             if (do_goto(base.destination_tile, TERRAIN_USAGE_ANIMAL, ACTION_9_SOLDIER_AT_DISTANT_BATTLE, ACTION_7_SOLDIER_GOING_TO_DISTANT_BATTLE)) {
                 base.action_state = ACTION_9_SOLDIER_AT_DISTANT_BATTLE;
-                g_distant_battle.dispatched_army.append_soldier(base.id);
+                distant_battles().dispatched_army.append_soldier(base.id);
                 return;
             }
 

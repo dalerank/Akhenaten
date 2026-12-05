@@ -98,4 +98,4 @@ ANK_CONFIG_PROPERTY(distant_battles_t::battle_state_t,
     enemy_months_traveled,
     egyptian_months_traveled)
 
-extern distant_battles_t g_distant_battle;
+distant_battles_t& distant_battles();

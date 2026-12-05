@@ -112,8 +112,8 @@ namespace {
     // OG reads abroad/returning from the troop request's state; here the dispatched
     // request is tracked by the distant battle it started.
     uint8_t request_text(const fleet_troop_requests& requests) {
-        const auto& battle = g_distant_battle.battle;
-        const int source = g_distant_battle.source_request_event_id;
+        const auto& battle = distant_battles().battle;
+        const int source = distant_battles().source_request_event_id;
         const bool by_sea = source >= 0 && troop_request_is_sea(source);
         if (battle.egyptian_months_to_travel_back > 0) {
             return by_sea ? MILITARY_TEXT_SAILING_BACK : MILITARY_TEXT_MARCHING_BACK;

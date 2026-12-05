@@ -13,7 +13,7 @@ namespace {
 
 void on_bool_feature_maybe_changed(xstring feature_name) {
     if (feature_name == "gameplay_enhanced_auto_resolve_invasions") {
-        g_invasion_auto_resolve.on_feature_maybe_changed();
+        invasion_auto_resolve().on_feature_maybe_changed();
     }
     if (feature_name == "gameplay_enhanced_flood_basins") {
         map_basin_mark_dirty();

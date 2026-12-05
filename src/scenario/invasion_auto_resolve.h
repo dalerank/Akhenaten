@@ -62,7 +62,7 @@ struct invasion_auto_resolve_t {
     void on_after_load();
 };
 
-extern invasion_auto_resolve_t g_invasion_auto_resolve;
+invasion_auto_resolve_t& invasion_auto_resolve();
 
 // True if this figure (or its formation) belongs to a frozen pending wave.
 bool invasion_auto_resolve_figure_immune(const figure *f);

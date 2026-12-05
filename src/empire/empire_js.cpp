@@ -165,10 +165,10 @@ void __imperial_dispatch_distant_battle() {
 ANK_FUNCTION(__imperial_dispatch_distant_battle)
 
 int __imperial_distant_battle_city_name_id() {
-    if (!g_distant_battle.has_distant_battle()) {
+    if (!distant_battles().has_distant_battle()) {
         return 0;
     }
-    const empire_city *c = g_empire.city(g_distant_battle.battle.city);
+    const empire_city* c = g_empire.city(distant_battles().battle.city);
     return c ? c->name_id : 0;
 }
 ANK_FUNCTION(__imperial_distant_battle_city_name_id)

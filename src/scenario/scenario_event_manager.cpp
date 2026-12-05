@@ -919,8 +919,8 @@ void event_manager_t::process_event_distant_battle(const event_ph_t& event, bool
     message_manager().post_full(true, "message_distant_battle", &event, caller_event_id, PHRASE_distant_battle_title_P,
       template_str, reason, event.event_id, 0);
 
-    g_distant_battle.init_distant_battle(event.amount.value);
-    g_distant_battle.battle.city = event.city_id;
+    distant_battles().init_distant_battle(event.amount.value);
+    distant_battles().battle.city = event.city_id;
 }
 
 void event_manager_t::process_event_city_under_siege(const event_ph_t& event, bool via_event_trigger, int chain_action_parent, int caller_event_id, int caller_event_var) {

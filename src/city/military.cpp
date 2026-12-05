@@ -70,7 +70,7 @@ void city_military_t::reset() {
 }
 
 int city_military_distant_battle_kingdome_months_traveled() {
-    return g_distant_battle.battle.egyptian_months_traveled;
+    return distant_battles().battle.egyptian_months_traveled;
 }
 void city_military_t::request_tower_sentry() {
     tower_sentry_request = 2;

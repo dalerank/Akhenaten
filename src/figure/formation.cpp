@@ -98,7 +98,7 @@ void formations_t::dispatch_batalions_to_distant_battle() {
     }
 
     if (num_legions > 0) {
-        g_distant_battle.dispatch_to_distant_battle(our_strength, num_soldiers);
+        distant_battles().dispatch_to_distant_battle(our_strength, num_soldiers);
     }
 }
 
@@ -556,8 +556,8 @@ void formations_t::calculate_figures() {
     city_military().update_totals();
 
     // Army wiped (bribe / combat / cheat) while quick-battle pending — drop without COMPLETED.
-    if (g_invasion_auto_resolve.has_pending()) {
-        g_invasion_auto_resolve.sweep_vanished();
+    if (invasion_auto_resolve().has_pending()) {
+        invasion_auto_resolve().sweep_vanished();
     }
 }
 

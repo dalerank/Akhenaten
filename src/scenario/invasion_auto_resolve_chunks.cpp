@@ -4,7 +4,7 @@
 #include "io/io_buffer.h"
 
 void invasion_auto_resolve_chunk::bind_data(io_buffer* iob) {
-    auto& ar = g_invasion_auto_resolve;
+    auto& ar = invasion_auto_resolve();
     iob->bind_u8(ar.count);
     uint8_t head_unused = 0;
     iob->bind_u8(head_unused); // was ar.head; keep layout
@@ -24,5 +24,5 @@ void invasion_auto_resolve_chunk::bind_data(io_buffer* iob) {
 
 void invasion_auto_resolve_chunk::load_defaults() {
     // saves older than v177 have no pending auto-resolve queue
-    g_invasion_auto_resolve = {};
+    invasion_auto_resolve() = {};
 }

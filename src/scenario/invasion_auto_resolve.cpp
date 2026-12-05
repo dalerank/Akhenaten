@@ -1,4 +1,5 @@
 #include "invasion_auto_resolve.h"
+#include "core/xvalue.h"
 #include "city/city_kingdome_relations.h"
 #include "game/simulation.h"
 #include "core/app_module.h"
@@ -26,7 +27,9 @@
 
 #include <cstring>
 
-invasion_auto_resolve_t g_invasion_auto_resolve;
+invasion_auto_resolve_t& invasion_auto_resolve() {
+    return xvalue<invasion_auto_resolve_t>::ref();
+}
 
 // Test-only: >=0 overrides player_strength(); -1 = live count.
 static int s_test_player_str_override = -1;
@@ -566,25 +569,25 @@ void invasion_auto_resolve_t::update_day() {
 }
 
 bool invasion_auto_resolve_figure_immune(const figure *f) {
-    if (!f || !g_invasion_auto_resolve.has_pending()) {
+    if (!f || !invasion_auto_resolve().has_pending()) {
         return false;
     }
     if (f->formation_id > 0) {
-        return g_invasion_auto_resolve.is_formation_frozen(formations().get(f->formation_id));
+        return invasion_auto_resolve().is_formation_frozen(formations().get(f->formation_id));
     }
     // Sea hulls store seq in runtime_data (no formation_id on the ship).
     figure *mut = const_cast<figure *>(f);
     if (auto *t = smart_cast<figure_enemy_transport>(mut)) {
-        return g_invasion_auto_resolve.is_seq_frozen((uint16_t)t->invasion_sequence());
+        return invasion_auto_resolve().is_seq_frozen((uint16_t)t->invasion_sequence());
     }
     if (auto *w = smart_cast<figure_enemy_warship>(mut)) {
-        return g_invasion_auto_resolve.is_seq_frozen((uint16_t)w->invasion_sequence());
+        return invasion_auto_resolve().is_seq_frozen((uint16_t)w->invasion_sequence());
     }
     return false;
 }
 
 bool invasion_auto_resolve_target_blocked(tile2i tile) {
-    if (!g_invasion_auto_resolve.has_pending() || !tile.valid()) {
+    if (!invasion_auto_resolve().has_pending() || !tile.valid()) {
         return false;
     }
     int fid = map_figure_id_get(tile);
@@ -602,24 +605,24 @@ bool invasion_auto_resolve_target_blocked(tile2i tile) {
 // --- JS / tests ---
 
 int __invasion_auto_resolve_pending_count() {
-    return g_invasion_auto_resolve.count;
+    return invasion_auto_resolve().count;
 }
 ANK_FUNCTION(__invasion_auto_resolve_pending_count)
 
 int __invasion_auto_resolve_head_days_left() {
-    const auto *h = g_invasion_auto_resolve.head_pending();
+    const auto* h = invasion_auto_resolve().head_pending();
     return h ? h->days_left : -1;
 }
 ANK_FUNCTION(__invasion_auto_resolve_head_days_left)
 
 int __invasion_auto_resolve_head_seq() {
-    const auto *h = g_invasion_auto_resolve.head_pending();
+    const auto* h = invasion_auto_resolve().head_pending();
     return h ? (int)h->seq : 0;
 }
 ANK_FUNCTION(__invasion_auto_resolve_head_seq)
 
 int __invasion_auto_resolve_head_invasion_id() {
-    const auto *h = g_invasion_auto_resolve.head_pending();
+    const auto* h = invasion_auto_resolve().head_pending();
     return h ? (int)h->invasion_id : 0;
 }
 ANK_FUNCTION(__invasion_auto_resolve_head_invasion_id)
@@ -631,33 +634,33 @@ int __invasion_auto_resolve_test_set_player_strength(int value) {
 ANK_FUNCTION_1(__invasion_auto_resolve_test_set_player_strength)
 
 int __invasion_auto_resolve_player_strength() {
-    return g_invasion_auto_resolve.player_strength();
+    return invasion_auto_resolve().player_strength();
 }
 ANK_FUNCTION(__invasion_auto_resolve_player_strength)
 
 int __invasion_auto_resolve_enemy_strength() {
-    const auto *h = g_invasion_auto_resolve.head_pending();
-    return h ? g_invasion_auto_resolve.enemy_strength_for_seq(h->seq) : 0;
+    const auto* h = invasion_auto_resolve().head_pending();
+    return h ? invasion_auto_resolve().enemy_strength_for_seq(h->seq) : 0;
 }
 ANK_FUNCTION(__invasion_auto_resolve_enemy_strength)
 
 int __invasion_auto_resolve_try_now() {
-    return g_invasion_auto_resolve.try_resolve_head() ? 1 : 0;
+    return invasion_auto_resolve().try_resolve_head() ? 1 : 0;
 }
 ANK_FUNCTION(__invasion_auto_resolve_try_now)
 
 void __invasion_auto_resolve_update_day() {
-    g_invasion_auto_resolve.update_day();
+    invasion_auto_resolve().update_day();
 }
 ANK_FUNCTION(__invasion_auto_resolve_update_day)
 
 int __invasion_auto_resolve_is_frozen(int invasion_id) {
     // Test helper: any pending wave with this invasion_id.
-    if (!g_invasion_auto_resolve.has_pending()) {
+    if (!invasion_auto_resolve().has_pending()) {
         return 0;
     }
-    for (int i = 0; i < g_invasion_auto_resolve.count; ++i) {
-        const auto &p = g_invasion_auto_resolve.queue[g_invasion_auto_resolve.order[i]];
+    for (int i = 0; i < invasion_auto_resolve().count; ++i) {
+        const auto& p = invasion_auto_resolve().queue[invasion_auto_resolve().order[i]];
         if (p.in_use && p.invasion_id == (uint8_t)invasion_id) {
             return 1;
         }
@@ -667,29 +670,29 @@ int __invasion_auto_resolve_is_frozen(int invasion_id) {
 ANK_FUNCTION_1(__invasion_auto_resolve_is_frozen)
 
 int __invasion_auto_resolve_is_seq_frozen(int seq) {
-    return g_invasion_auto_resolve.is_seq_frozen((uint16_t)seq) ? 1 : 0;
+    return invasion_auto_resolve().is_seq_frozen((uint16_t)seq) ? 1 : 0;
 }
 ANK_FUNCTION_1(__invasion_auto_resolve_is_seq_frozen)
 
 void __invasion_auto_resolve_show_window() {
-    if (g_invasion_auto_resolve.has_pending()) {
+    if (invasion_auto_resolve().has_pending()) {
         show_quick_battle_window();
     }
 }
 ANK_FUNCTION(__invasion_auto_resolve_show_window)
 
 void __invasion_auto_resolve_sweep() {
-    g_invasion_auto_resolve.sweep_vanished();
+    invasion_auto_resolve().sweep_vanished();
 }
 ANK_FUNCTION(__invasion_auto_resolve_sweep)
 
 class invasion_auto_resolve_system : public sim_system {
 public:
     const char* name() const override { return "invasion_auto_resolve"; }
-    void on_reset() override { g_invasion_auto_resolve = {}; }
+    void on_reset() override { invasion_auto_resolve() = {}; }
     void register_steps(sim_schedule_t& schedule) override {
         schedule.add(
-          {sim_step_invasion_auto_resolve, SIM_PHASE_DAY, [](int) { g_invasion_auto_resolve.update_day(); }});
+          {sim_step_invasion_auto_resolve, SIM_PHASE_DAY, [](int) { invasion_auto_resolve().update_day(); }});
     }
 };
 

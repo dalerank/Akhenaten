@@ -46,7 +46,7 @@ void ui::message_dialog_invasion::button_go_to_problem() {
 
     window_city_show();
 
-    if (g_invasion_auto_resolve.is_seq_frozen((uint16_t)player_msg.param1)) {
+    if (invasion_auto_resolve().is_seq_frozen((uint16_t)player_msg.param1)) {
         autoconfig_window::show("invasion_quick_battle_window");
     }
 }

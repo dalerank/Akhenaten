@@ -1,4 +1,5 @@
 #include "distant_battle.h"
+#include "core/xvalue.h"
 #include "city/city_kingdome_relations.h"
 #include "core/app_module.h"
 #include "game/sim_schedule.h"
@@ -28,7 +29,9 @@
 #include "scenario/request.h"
 #include "city/legion_requests.h"
 
-distant_battles_t g_distant_battle;
+distant_battles_t& distant_battles() {
+    return xvalue<distant_battles_t>::ref();
+}
 
 void distant_battles_t::clear() {
     battle.clear();
@@ -260,7 +263,7 @@ void distant_battles_t::update_month() {
 
             if (should_start_battle) {
                 events::emit(event_message{ true, "message_kingdome_requests_army", 0, 0, SOURCE_LOCATION });
-                g_distant_battle.init_distant_battle(scenario().invasions[i].amount);
+                distant_battles().init_distant_battle(scenario().invasions[i].amount);
                 return;
             }
         }
@@ -413,14 +416,14 @@ static int16_t resolve_source_request_event_id(int16_t linked) {
 }
 
 static int distant_battle_pct_loss(bool &won) {
-    if (g_distant_battle.battle.egyptian_strength < g_distant_battle.battle.enemy_strength) {
+    if (distant_battles().battle.egyptian_strength < distant_battles().battle.enemy_strength) {
         won = false;
         return 100;
     }
     won = true;
-    const int pct_advantage = calc_percentage<int>(
-        g_distant_battle.battle.egyptian_strength - g_distant_battle.battle.enemy_strength,
-        g_distant_battle.battle.egyptian_strength);
+    const int pct_advantage
+      = calc_percentage<int>(distant_battles().battle.egyptian_strength - distant_battles().battle.enemy_strength,
+        distant_battles().battle.egyptian_strength);
     if (pct_advantage < 10)
         return 70;
     if (pct_advantage < 25)
@@ -587,13 +590,13 @@ void distant_battles_t::update_time_traveled() {
 class distant_battle_system : public sim_system {
 public:
     const char* name() const override { return "distant_battle"; }
-    void on_reset() override { g_distant_battle.clear(); }
+    void on_reset() override { distant_battles().clear(); }
     void push_save_sections() override {
         g_chunk_io.push_chunk<city_distant_battle_chunk>(city_distant_battle_chunk::size, false);
     }
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_distant_battle, SIM_PHASE_DAY, [](int) { g_distant_battle.update_day(); }});
-        schedule.add({sim_step_distant_battle_month, SIM_PHASE_MONTH, [](int) { g_distant_battle.update_month(); }});
+        schedule.add({sim_step_distant_battle, SIM_PHASE_DAY, [](int) { distant_battles().update_day(); }});
+        schedule.add({sim_step_distant_battle_month, SIM_PHASE_MONTH, [](int) { distant_battles().update_month(); }});
     }
 };
 

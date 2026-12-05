@@ -234,7 +234,7 @@ uint16_t resolve_seq(uint16_t seq) {
     if (seq) {
         return seq;
     }
-    const auto *head = g_invasion_auto_resolve.head_pending();
+    const auto* head = invasion_auto_resolve().head_pending();
     return head ? head->seq : 0;
 }
 
@@ -291,8 +291,8 @@ int invasion_bribe_try(uint16_t seq) {
 
     // Clear bind / auto-resolve pending before despawn so month-tick cannot fake COMPLETED
     // and calculate_figures→sweep does not double-handle this seq.
-    if (g_invasion_auto_resolve.is_seq_frozen(seq)) {
-        g_invasion_auto_resolve.cancel_vanished(seq);
+    if (invasion_auto_resolve().is_seq_frozen(seq)) {
+        invasion_auto_resolve().cancel_vanished(seq);
     } else {
         invasions().force_outcome(seq, INVASION_OUTCOME_NONE);
     }
