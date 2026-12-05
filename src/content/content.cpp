@@ -21,9 +21,9 @@ int platform_file_manager_list_directory_contents(pcstr dir, int type, pcstr ext
         return LIST_ERROR;
     }
 
-#if defined(GAME_PLATFORM_ANDROID)
-    return android_get_directory_contents(dir ? dir : "", type, extension ? extension : "", callback);
-#endif
+    if constexpr (platform.is_android()) {
+        return android_get_directory_contents(dir ? dir : "", type, extension ? extension : "", callback);
+    }
 
     const path folder = content_path(dir ? dir : "");
     const std::filesystem::path fs_folder
@@ -61,15 +61,14 @@ int platform_file_manager_list_directory_contents(pcstr dir, int type, pcstr ext
 int platform_file_manager_set_base_path(pcstr path) {
     content_dir = path;
     content_clear_path_cache();
-#if defined(GAME_PLATFORM_ANDROID)
-    if (!path) {
-        logs::error("set_base_path: path was not set. Akhenaten will probably crash.");
-        return 0;
+    if constexpr (platform.is_android()) {
+        if (!path) {
+            logs::error("set_base_path: path was not set. Akhenaten will probably crash.");
+            return 0;
+        }
+        return android_set_base_path(path) != 0;
     }
-    return android_set_base_path(path) != 0;
-#else
     return true;
-#endif
 }
 
 pcstr platform_file_manager_get_base_path() {

@@ -25,9 +25,7 @@
 #include "dev/debug.h"
 #include "input/mouse.h"
 #include "window/autoconfig_window.h"
-#if defined(GAME_PLATFORM_ANDROID)
-#include "graphics/elements/lang_text.h"
-#endif
+#include "game/localization.h"
 
 #include <algorithm>
 #include <string>
@@ -524,14 +522,14 @@ int js_vm_load_file_and_exec(pcstr path) {
         return 0;
     }
 
-#if defined(GAME_PLATFORM_ANDROID)
-    if (strcmp(path, ":localization_base_en.js") == 0) {
-        if (localization().android_load_base_en_direct(path)) {
-            logs::info("Loaded localization base directly on Android: %s", path);
-            return 1;
+    if constexpr (platform.is_android()) {
+        if (strcmp(path, ":localization_base_en.js") == 0) {
+            if (localization().android_load_base_en_direct(path)) {
+                logs::info("Loaded localization base directly on Android: %s", path);
+                return 1;
+            }
         }
     }
-#endif
 
     const bool prefer_internal_script = platform.is_android() && (*path == ':');
 

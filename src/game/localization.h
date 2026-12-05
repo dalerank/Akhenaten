@@ -108,9 +108,7 @@ public:
     xstring message_key(int id) const;
     uint16_t message_uid(xstring key) const;
 
-#if defined(GAME_PLATFORM_ANDROID)
     bool android_load_base_en_direct(pcstr path);
-#endif
 
 private:
     void reload_game_messages(const xstring& table_name);
@@ -121,10 +119,8 @@ private:
     std::unordered_set<loc_message> _event_messages;
     game_messages_table _game_messages;
 
-#if defined(GAME_PLATFORM_ANDROID)
     bool _android_base_en_loaded_direct = false;
     std::string _android_active_base_path;
-#endif
 };
 
 localization_t& localization();

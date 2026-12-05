@@ -181,21 +181,20 @@ void platform_screen_t::destroy() {
 }
 
 bool platform_screen_t::resize(int pixel_width, int pixel_height, int save) {
-#if defined(GAME_PLATFORM_ANDROID)
-    constexpr int k_min_logical_w = 800;
-    constexpr int k_min_logical_h = 600;
-    const int max_fit_scale = SDL_min(pixel_width * 100 / k_min_logical_w,
-                                      pixel_height * 100 / k_min_logical_h);
-    int requested;
-    if (g_args.has_arg("display_scale_percentage")) {
-        requested = g_args.get_display_scale_percentage();
-    } else {
-        requested = (int)(android_get_screen_density() * 100.0f + 0.5f);
-        g_args.set_display_scale_percentage(SDL_min(requested, max_fit_scale));
-        requested = g_args.get_display_scale_percentage();
+    if constexpr (platform.is_android()) {
+        constexpr int k_min_logical_w = 800;
+        constexpr int k_min_logical_h = 600;
+        const int max_fit_scale = SDL_min(pixel_width * 100 / k_min_logical_w, pixel_height * 100 / k_min_logical_h);
+        int requested;
+        if (g_args.has_arg("display_scale_percentage")) {
+            requested = g_args.get_display_scale_percentage();
+        } else {
+            requested = (int)(android_get_screen_density() * 100.0f + 0.5f);
+            g_args.set_display_scale_percentage(SDL_min(requested, max_fit_scale));
+            requested = g_args.get_display_scale_percentage();
+        }
+        set_scale_percentage(SDL_min(requested, max_fit_scale), pixel_width, pixel_height);
     }
-    set_scale_percentage(SDL_min(requested, max_fit_scale), pixel_width, pixel_height);
-#endif
 
     const vec2i base = render_base_size(pixel_width, pixel_height);
     int logical_width = scale_pixels_to_logical(base.x);

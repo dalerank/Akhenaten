@@ -43,9 +43,7 @@
 
 #include <SDL.h>
 
-#if defined(GAME_PLATFORM_ANDROID)
 #include "platform/android/android.h"
-#endif
 
 #include <filesystem>
 #include <set>
@@ -390,31 +388,31 @@ bool akhenaten_launcher_t::validate_data_directory(bool support_window_options, 
               nullptr);
         }
 
-#if defined(GAME_PLATFORM_ANDROID)
-        if (again) {
-            const SDL_MessageBoxButtonData buttons[] = {{SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "OK"},
-              {SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "Cancel"}};
-            const SDL_MessageBoxData messageboxdata = {SDL_MESSAGEBOX_WARNING, NULL, "Wrong folder selected",
-              "The selected folder is not a proper Pharaoh folder.\n\n"
-              "Please select a path directly from either the internal storage "
-              "or the SD card, otherwise the path may not be recognised.\n\n"
-              "Press OK to select another folder or Cancel to exit.",
-              SDL_arraysize(buttons), buttons, NULL};
-            int result;
-            SDL_ShowMessageBox(&messageboxdata, &result);
-            if (!result) {
+        if constexpr (platform.is_android()) {
+            if (again) {
+                const SDL_MessageBoxButtonData buttons[] = {{SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "OK"},
+                  {SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "Cancel"}};
+                const SDL_MessageBoxData messageboxdata = {SDL_MESSAGEBOX_WARNING, NULL, "Wrong folder selected",
+                  "The selected folder is not a proper Pharaoh folder.\n\n"
+                  "Please select a path directly from either the internal storage "
+                  "or the SD card, otherwise the path may not be recognised.\n\n"
+                  "Press OK to select another folder or Cancel to exit.",
+                  SDL_arraysize(buttons), buttons, NULL};
+                int result;
+                SDL_ShowMessageBox(&messageboxdata, &result);
+                if (!result) {
+                    return abort_startup(-2);
+                }
+            }
+            again = true;
+            pcstr user_dir = android_show_pharaoh_path_dialog(again);
+            if (!user_dir || !*user_dir) {
+                platform.append_startup_log("Startup: no folder selected after retry");
                 return abort_startup(-2);
             }
+            platform.append_startup_log("Startup: retry folder selected");
+            g_args.set_data_directory(user_dir);
         }
-        again = true;
-        pcstr user_dir = android_show_pharaoh_path_dialog(again);
-        if (!user_dir || !*user_dir) {
-            platform.append_startup_log("Startup: no folder selected after retry");
-            return abort_startup(-2);
-        }
-        platform.append_startup_log("Startup: retry folder selected");
-        g_args.set_data_directory(user_dir);
-#endif
 
         if (support_window_options) {
             show_options_window(g_args);

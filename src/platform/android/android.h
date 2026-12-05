@@ -2,8 +2,6 @@
 
 #include "platform/platform.h"
 
-#if defined(GAME_PLATFORM_ANDROID)
-
 const char *android_show_pharaoh_path_dialog(int again);
 float android_get_screen_density();
 void android_clear_startup_log();
@@ -18,6 +16,3 @@ int android_create_directories(const char *path);
 int android_remove_directory(const char *path);
 
 void *android_open_asset(const char *asset, const char *mode);
-
-#endif // __ANDROID__
-

@@ -22,7 +22,6 @@ void ANK_REGISTER_APPLICATION_MODULE(register_localization_module) {
     textid::set_lookup([](int group, int index) { return localization().get_string(group, index); });
 }
 
-#if defined(GAME_PLATFORM_ANDROID)
 namespace {
     const char* skip_ws(const char* p, const char* end) {
         while (p < end && (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')) {
@@ -148,7 +147,6 @@ bool localization_t::android_load_base_en_direct(pcstr path) {
     platform.append_startup_log("Startup: localization base direct load done");
     return true;
 }
-#endif
 
 void localization_t::load_config() {
     g_config_arch.r("game_languages", _languages);
@@ -158,10 +156,10 @@ void localization_t::load_config() {
 }
 
 bool localization_t::reload_files() {
-#if defined(GAME_PLATFORM_ANDROID)
     _android_base_en_loaded_direct = false;
-    platform.append_startup_log("Startup: localized files reload begin");
-#endif
+    if constexpr (platform.is_android()) {
+        platform.append_startup_log("Startup: localized files reload begin");
+    }
     if (_languages.empty()) {
         logs::info("game_languages is empty, attempting to load localization.js");
         js_vm_load_file_and_exec(":localization.js");
@@ -182,14 +180,14 @@ bool localization_t::reload_files() {
     {
         vfs::path lang_base_file(":", localization_base_table.c_str(), ".js");
         bool lang_base_file_loaded = false;
-#if defined(GAME_PLATFORM_ANDROID)
-        _android_active_base_path = lang_base_file.c_str();
-        if (android_load_base_en_direct(lang_base_file.c_str())) {
-            logs::info("Loaded localization base directly on Android: %s", lang_base_file.c_str());
-            lang_base_file_loaded = true;
-        } else
-#endif
-        {
+        if constexpr (platform.is_android()) {
+            _android_active_base_path = lang_base_file.c_str();
+            if (android_load_base_en_direct(lang_base_file.c_str())) {
+                logs::info("Loaded localization base directly on Android: %s", lang_base_file.c_str());
+                lang_base_file_loaded = true;
+            }
+        }
+        if (!lang_base_file_loaded) {
             lang_base_file_loaded = js_vm_load_file_and_exec(lang_base_file.c_str());
         }
         if (!lang_base_file_loaded && localization_base_table == "localization_base_en") {
@@ -243,9 +241,9 @@ bool localization_t::reload_files() {
         reload_game_messages(game_message_table);
     }
 
-#if defined(GAME_PLATFORM_ANDROID)
-    platform.append_startup_log("Startup: localized files reload done");
-#endif
+    if constexpr (platform.is_android()) {
+        platform.append_startup_log("Startup: localized files reload done");
+    }
     return true;
 }
 
@@ -275,11 +273,7 @@ bool localization_t::reload_tables() {
         return false;
     }
 
-#if defined(GAME_PLATFORM_ANDROID)
     const bool read_base_tables = !_android_base_en_loaded_direct;
-#else
-    const bool read_base_tables = true;
-#endif
     if (read_base_tables) {
         _base.clear();
     }
