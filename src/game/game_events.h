@@ -4,6 +4,8 @@
 #include "core/xstring.h"
 #include "game/game_events_history.h"
 
+#include <type_traits>
+
 struct event_sound_effect {
     int effect;
     pcstr source_file = __builtin_FILE();
@@ -55,8 +57,25 @@ extern events::typed_queue g_city_events;
 extern events::typed_queue g_permanent_events;
 
 namespace events {
+    template <typename T, typename = void>
+    struct is_immediate : std::false_type {};
+
+    template <typename T>
+    struct is_immediate<T, std::enable_if_t<T::immediate>> : std::true_type {};
+
+    template <typename T>
+    inline void emit_now(const T& event, pcstr source_file = __builtin_FILE(), int source_line = __builtin_LINE()) {
+        g_city_events.directDispatch(event, event);
+        g_permanent_events.directDispatch(event, event);
+        events_history::log_event(source_file, source_line, event);
+    }
+
     template<typename T>
     inline void emit_at(pcstr source_file, int source_line, const T &event) {
+        if constexpr (is_immediate<T>::value) {
+            emit_now(event, source_file, source_line);
+            return;
+        }
         g_city_events.enqueue(event);
         g_permanent_events.enqueue(event);
         events_history::log_event(source_file, source_line, event);

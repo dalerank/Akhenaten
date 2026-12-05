@@ -23,11 +23,18 @@ enum e_finance_request_type {
 };
 
 struct event_finance_changed { int value; };
-struct event_finance_donation { int amount; };
+struct event_finance_donation {
+    int amount;
+    static constexpr bool immediate = true;
+};
 
 struct event_finance_change_wages { int value; };
 struct event_finance_change_tax { int value; };
-struct event_finance_request { e_finance_request_type type; int deben; };
+struct event_finance_request {
+    e_finance_request_type type;
+    int deben;
+    static constexpr bool immediate = true;
+};
 
 enum e_finance_value {
     e_finance_value_gold_delivered = 0,
