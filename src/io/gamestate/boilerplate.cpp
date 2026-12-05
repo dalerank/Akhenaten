@@ -69,6 +69,7 @@
 #include "game/session.h"
 #include "game/game_pace.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "editor/editor.h"
 #include "scenario/criteria.h"
 #include "scenario/demand_change.h"
@@ -442,7 +443,7 @@ void GamestateIO::start_loaded_file() {
         city_map().entry_point = scenario().map.entry_point;
         city_map().exit_point = scenario().map.exit_point;
 
-        g_simulation.simtime.init(scenario().start_year);
+        simtime().init(scenario().start_year);
 
         // traders / empire
         g_empire_map.init_scenario();

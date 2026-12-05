@@ -11,6 +11,7 @@
 #include "city/city_health.h"
 #include "city/city_labor.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "core/app_module.h"
 #include "city/city.h"
 #include "city/city_buildings.h"
@@ -229,8 +230,8 @@ mission_result_t city_make_mission_result(int scenario_id) {
     result.rating_kingdom = city_kingdome().rating;
     result.final_population = city_population().current;
     result.final_funds = city_finance().treasury;
-    result.completion_months = (uint32_t)(g_simulation.simtime.years_since_start() * simulation_time_t::months_in_year
-                                          + g_simulation.simtime.month + 1);
+    result.completion_months
+      = (uint32_t)(simtime().years_since_start() * simulation_time_t::months_in_year + simtime().month + 1);
     result.difficulty = difficulty().get();
     result.player_name = city_kingdome().player_name;
 

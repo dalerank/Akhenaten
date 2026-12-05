@@ -27,7 +27,7 @@
 #include "graphics/image_groups.h"
 #include "grid/figure.h"
 #include "grid/road_access.h"
-#include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "game/game_events.h"
 #include "game/game_config.h"
 #include "building/building_ferry.h"
@@ -124,9 +124,8 @@ void figure_trade_caravan::on_create() {
     }
     const uint16_t capacity
       = min_cap
-        + (range > 0
-             ? (random_hash(g_simulation.simtime.absolute_tick(), id(), RANDOM_SALT_KINGDOME_TRADER_CAPACITY) % range)
-             : 0);
+        + (range > 0 ? (random_hash(simtime().absolute_tick(), id(), RANDOM_SALT_KINGDOME_TRADER_CAPACITY) % range)
+                     : 0);
     d.capacity = std::clamp(capacity, min_cap, max_cap);
 }
 

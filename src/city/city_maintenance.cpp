@@ -1,6 +1,7 @@
 #include "city_maintenance.h"
 #include "city/ratings.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "core/app_module.h"
 #include "core/xvalue.h"
 #include "building/building_burning_ruin.h"

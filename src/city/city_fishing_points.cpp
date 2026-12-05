@@ -19,6 +19,7 @@
 #include "core/xvalue.h"
 #include "game/game_config.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 
 city_fishing_points_t& city_fishing_points() {
     return xvalue<city_fishing_points_t>::ref();
@@ -42,8 +43,7 @@ tile2i city_fishing_points_t::random_fishing_point(tile2i pos, bool free_only) {
         return tile2i::invalid;
     }
 
-    const uint32_t seed
-      = random_hash(g_simulation.simtime.absolute_tick(), pos.grid_offset(), RANDOM_SALT_FISHING_POINT);
+    const uint32_t seed = random_hash(simtime().absolute_tick(), pos.grid_offset(), RANDOM_SALT_FISHING_POINT);
     random_hash_shuffle_front(apoints, (int)apoints.size(), seed);
     for (auto p: apoints) {
         if (free_only) {

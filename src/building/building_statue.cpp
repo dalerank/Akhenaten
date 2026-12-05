@@ -10,7 +10,7 @@
 #include "graphics/image.h"
 #include "io/gamefiles/lang.h"
 #include "game/game_config.h"
-#include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "core/random.h"
 #include "window/building/common.h"
 #include "core/svector.h"
@@ -81,8 +81,7 @@ bool building_statue::guild_service_enabled() {
 void building_statue::on_create(int orientation) {
     base.orientation = orientation;
 
-    runtime_data().statue_offset
-      = random_hash(g_simulation.simtime.absolute_tick(), id(), RANDOM_SALT_STATUE_OFFSET) % 4;
+    runtime_data().statue_offset = random_hash(simtime().absolute_tick(), id(), RANDOM_SALT_STATUE_OFFSET) % 4;
 }
 
 void building_statue::on_place_update_tiles(int orientation, int variant) {

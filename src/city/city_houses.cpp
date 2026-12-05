@@ -13,6 +13,7 @@
 #include "core/profiler.h"
 #include "figure/service.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "game/game_config.h"
 #include "grid/routing/routing.h"
 #include "building/building_house.h"
@@ -138,7 +139,7 @@ void city_houses_t::process_evolve() {
     reset_demands();
     house_demands& demands = *this;
     bool has_expanded = false;
-    const int day = g_simulation.simtime.day;
+    const int day = simtime().day;
     buildings_house_do([&](building_house* house) {
         building& b = house->base;
         e_building_type save_type = house->type();

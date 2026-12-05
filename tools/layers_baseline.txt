@@ -436,7 +436,7 @@ grid/canals.cpp -> building/building_irrigation_ditch.h
 grid/canals.cpp -> building/building_road.h
 grid/canals.cpp -> city/city_buildings.h
 grid/canals.cpp -> game/game_config.h
-grid/canals.cpp -> game/simulation.h
+grid/canals.cpp -> game/simulation_time.h
 grid/canals.cpp -> graphics/graphics.h
 grid/canals.cpp -> graphics/image.h
 grid/canals.cpp -> graphics/image_groups.h

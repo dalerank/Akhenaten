@@ -12,7 +12,7 @@
 #include "core/profiler.h"
 #include "core/random.h"
 #include "figure/figure.h"
-#include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "game/game_config.h"
 #include "game/resource.h"
 #include "game/undo.h"
@@ -658,7 +658,7 @@ void building_sphinx::update_map_orientation(int /*map_orientation*/) {
 }
 
 void building_sphinx::animate_spots() {
-    const int now = g_simulation.simtime.absolute_tick();
+    const int now = simtime().absolute_tick();
     int steps = (g_spot_anim_tick < 0) ? 1 : std::clamp(now - g_spot_anim_tick, 0, 64);
     g_spot_anim_tick = now;
 

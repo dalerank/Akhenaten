@@ -3,6 +3,7 @@
 #include "core/xvalue.h"
 #include "city/city_finance_chunks.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "core/app_module.h"
 #include "city/city.h"
 #include "game/sim_schedule.h"
@@ -134,7 +135,7 @@ void city_finance_t::calculate_totals() {
 void city_finance_t::estimate_wages() {
     int monthly_wages = wages * city_labor().workers_employed / 10 / 12;
     this_year.expenses.wages = wages_so_far;
-    estimated_wages = (12 - g_simulation.simtime.month) * monthly_wages + wages_so_far;
+    estimated_wages = (12 - simtime().month) * monthly_wages + wages_so_far;
 }
 
 void city_finance_t::process_request(event_finance_request request) {

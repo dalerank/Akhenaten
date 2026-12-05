@@ -14,7 +14,7 @@
 #include "figuretype/figure_stonemason.h"
 #include "figuretype/figure_carpenter.h"
 #include "figuretype/figure_worker.h"
-#include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "game/game_events.h"
 #include "game/resource.h"
 #include "game/undo.h"
@@ -1025,7 +1025,7 @@ int building_sun_temple::building_image_get() const {
 }
 
 void building_sun_temple::animate_spots() {
-    const int now = g_simulation.simtime.absolute_tick();
+    const int now = simtime().absolute_tick();
     int steps = (g_spot_anim_tick < 0) ? 1 : std::clamp(now - g_spot_anim_tick, 0, 64);
     g_spot_anim_tick = now;
     const int view = camera_view();

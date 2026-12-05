@@ -5,6 +5,7 @@
 #include "city/city_message.h"
 #include "empire/empire.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "scenario/scenario.h"
 
 int scenario_empire_id() {
@@ -20,7 +21,7 @@ void scenario_empire_process_expansion() {
         return;
     }
 
-    if (g_simulation.simtime.year < scenario().empire.expansion_year + scenario().start_year) {
+    if (simtime().year < scenario().empire.expansion_year + scenario().start_year) {
         return;
     }
 

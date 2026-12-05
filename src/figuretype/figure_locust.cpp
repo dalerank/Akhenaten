@@ -2,6 +2,7 @@
 #include "city/city_houses.h"
 #include "core/app_module.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "game/sim_schedule.h"
 
 #include "building/building.h"
@@ -194,8 +195,8 @@ public:
     const char* name() const override { return "locust"; }
     void on_reset() override {}
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_locusts_month, SIM_PHASE_MONTH,
-          [](int) { figure_locust::update_month(g_simulation.simtime.month + 1); }});
+        schedule.add(
+          {sim_step_locusts_month, SIM_PHASE_MONTH, [](int) { figure_locust::update_month(simtime().month + 1); }});
     }
 };
 

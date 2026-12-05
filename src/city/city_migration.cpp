@@ -16,6 +16,7 @@
 #include "core/calc.h"
 #include "core/log.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "js/js_register.h"
@@ -246,10 +247,9 @@ void city_migration_t::update_month() {
         }
     });
 
-    logs::info("[migration] %d.%02d pop=%d room=%d/%d reachable_room=%d sentiment=%d unemp=%d%%",
-      g_simulation.simtime.year, g_simulation.simtime.month + 1, city_population().current,
-      city_population().room_in_houses, city_population().total_capacity, room_reachable, city_sentiment().value,
-      city_labor().unemployment_percentage);
+    logs::info("[migration] %d.%02d pop=%d room=%d/%d reachable_room=%d sentiment=%d unemp=%d%%", simtime().year,
+      simtime().month + 1, city_population().current, city_population().room_in_houses,
+      city_population().total_capacity, room_reachable, city_sentiment().value, city_labor().unemployment_percentage);
     logs::info("[migration] pct=%d (sent=%d unemp=%d) queue=%d/%d batch=%d/%d duration=%d/%d", percentage,
       percentage_by_sentiment, percentage_by_unemployments, immigration_queue_size, emigration_queue_size,
       immigration_amount_per_batch, emigration_amount_per_batch, immigration_duration, emigration_duration);

@@ -9,6 +9,7 @@
 #include "city/ratings_chunks.h"
 #include "city/city_sentiment.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "core/app_module.h"
 #include "game/sim_schedule.h"
 
@@ -155,7 +156,7 @@ void city_ratings_t::update(bool is_yearly_update) {
     }
     calculate_max_prosperity();
 
-    if (is_prosperity_update_month(g_simulation.simtime.month)) {
+    if (is_prosperity_update_month(simtime().month)) {
         update_prosperity_rating();
     }
 }

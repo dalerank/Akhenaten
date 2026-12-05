@@ -14,6 +14,7 @@
 #include "core/xvalue.h"
 #include "game/game_config.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "io/chunk_serializer.h"
 #include "js/js_register.h"
 #include "scenario/scenario.h"
@@ -106,14 +107,14 @@ void city_taxes_t::update_estimate() {
 
     int monthly_patricians = apply_tax_rate(monthly.collected_nobles);
     int monthly_plebs = apply_tax_rate(monthly.collected_citizens);
-    int estimated_rest_of_year = (12 - g_simulation.simtime.month) * (monthly_patricians + monthly_plebs);
+    int estimated_rest_of_year = (12 - simtime().month) * (monthly_patricians + monthly_plebs);
 
     city_finance().set_tax_income_this_year(yearly.collected_citizens + yearly.collected_nobles);
     estimated_income = yearly.collected_citizens + yearly.collected_nobles + estimated_rest_of_year;
 
     int uncollected_patricians = apply_tax_rate(monthly.uncollected_nobles);
     int uncollected_plebs = apply_tax_rate(monthly.uncollected_citizens);
-    int uncollected_rest_of_year = (12 - g_simulation.simtime.month) * (uncollected_patricians + uncollected_plebs);
+    int uncollected_rest_of_year = (12 - simtime().month) * (uncollected_patricians + uncollected_plebs);
     int uncollected_ytd = yearly.uncollected_citizens + yearly.uncollected_nobles;
     estimated_uncollected = uncollected_ytd + uncollected_rest_of_year;
     if (estimated_uncollected < 0) {

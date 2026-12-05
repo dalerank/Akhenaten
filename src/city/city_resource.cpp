@@ -1,6 +1,7 @@
 #include "city_resource.h"
 #include "core/app_module.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "game/sim_schedule.h"
 #include "city/city_resource_chunks.h"
 #include "core/xvalue.h"
@@ -622,8 +623,8 @@ public:
                           }
                           city_resource().calculate_food_stocks_and_supply_wheat();
                       }});
-        schedule.add({sim_step_food_weekly, SIM_PHASE_WEEK,
-          [](int) { city_resource().consume_food_weekly(g_simulation.simtime); }});
+        schedule.add(
+          {sim_step_food_weekly, SIM_PHASE_WEEK, [](int) { city_resource().consume_food_weekly(simtime()); }});
         schedule.add(
           {sim_step_food_monthly, SIM_PHASE_MONTH_CITY, [](int) { city_resource().consume_food_monthly(); }});
         schedule.add({sim_step_resource_month, SIM_PHASE_MONTH_CITY, [](int) { city_resource().advance_month(); }});

@@ -37,6 +37,7 @@
 #include "core/random.h"
 #include "core/xstring.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "figure/figure_impl.h"
 #include "figuretype/animal_asp.h"
 #include "figuretype/animal_lion.h"
@@ -321,7 +322,7 @@ static void __test_scenario_var_set_string(pcstr name, pcstr value) {
 ANK_FUNCTION_2(__test_scenario_var_set_string);
 
 static void __test_city_update_month() {
-    g_simulation.schedule.run(SIM_PHASE_MONTH_CITY, g_simulation.simtime.tick);
+    g_simulation.schedule.run(SIM_PHASE_MONTH_CITY, simtime().tick);
 }
 ANK_FUNCTION(__test_city_update_month);
 
@@ -452,7 +453,7 @@ static int __test_treasury() {
 ANK_FUNCTION(__test_treasury);
 
 static void __test_simtime_set_month(int month) {
-    g_simulation.simtime.month = std::clamp(month, 0, 11);
+    simtime().month = std::clamp(month, 0, 11);
 }
 ANK_FUNCTION_1(__test_simtime_set_month);
 

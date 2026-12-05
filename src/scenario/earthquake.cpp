@@ -8,7 +8,7 @@
 #include "core/calc.h"
 #include "core/random.h"
 #include "figure/figure.h"
-#include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "grid/building.h"
 #include "grid/canals.h"
 #include "grid/grid.h"
@@ -102,7 +102,7 @@ namespace {
         case EVENT_TRIGGER_BY_FAVOUR_IN_USE:
             return false;
         default:
-            return e.date() == g_simulation.simtime.date();
+            return e.date() == simtime().date();
         }
     }
 

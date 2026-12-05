@@ -34,7 +34,7 @@
 #include "game/autosave_module.h"
 #include "app/game.h"
 #include "game/game_pace.h"
-#include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "core/frame_hooks.h"
 #include "game/animation_timers.h"
 #include "game/session.h"
@@ -598,14 +598,14 @@ static int __test_run_ticks(int n) {
     }
     n = std::clamp(n, 0, 100000);
     if (g_args.integraltest_realtime()) {
-        const int target = g_simulation.simtime.absolute_tick(true) + n;
-        while (!g_app.quit && g_simulation.simtime.absolute_tick(true) < target) {
+        const int target = simtime().absolute_tick(true) + n;
+        while (!g_app.quit && simtime().absolute_tick(true) < target) {
             g_app.pump_one_frame();
         }
         return n;
     }
     for (int i = 0; i < n; ++i) {
-        game.update_tick(g_simulation.simtime.tick);
+        game.update_tick(simtime().tick);
         events::process();
     }
     return n;

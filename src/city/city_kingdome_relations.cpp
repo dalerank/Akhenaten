@@ -1,6 +1,7 @@
 #include "city_kingdome_relations.h"
 #include "city/city_population.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "core/app_module.h"
 #include "game/sim_schedule.h"
 #include "city/city_kingdome_relations_chunks.h"
@@ -88,7 +89,7 @@ void city_kingdome_t::update_debt_state() {
             messages::popup("message_out_of_money_again", 0, 0);
             months_in_debt = 0;
         }
-        if (g_simulation.simtime.day == 0) {
+        if (simtime().day == 0) {
             months_in_debt++;
         }
 
@@ -108,7 +109,7 @@ void city_kingdome_t::update_debt_state() {
             months_in_debt = 0;
         }
 
-        if (g_simulation.simtime.day == 0) {
+        if (simtime().day == 0) {
             months_in_debt++;
         }
 
@@ -334,11 +335,11 @@ void city_kingdome_t::advance_year() {
 
     // milestone
     int milestone_pct = 0;
-    if (scenario_criteria().milestone_year(25) == g_simulation.simtime.year) {
+    if (scenario_criteria().milestone_year(25) == simtime().year) {
         milestone_pct = 25;
-    } else if (scenario_criteria().milestone_year(50) == g_simulation.simtime.year) {
+    } else if (scenario_criteria().milestone_year(50) == simtime().year) {
         milestone_pct = 50;
-    } else if (scenario_criteria().milestone_year(75) == g_simulation.simtime.year) {
+    } else if (scenario_criteria().milestone_year(75) == simtime().year) {
         milestone_pct = 75;
     }
 

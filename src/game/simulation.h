@@ -2,12 +2,10 @@
 
 #include "game/sim_schedule.h"
 #include "game/sim_system.h"
-#include "game/simulation_time.h"
 
 #include <vector>
 
 struct simulation_t {
-    simulation_time_t simtime;
     sim_schedule_t schedule;
 
     void register_system(sim_system* system);

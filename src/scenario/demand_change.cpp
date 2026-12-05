@@ -6,7 +6,7 @@
 #include "empire/empire.h"
 #include "empire/empire_city.h"
 #include "empire/trade_route.h"
-#include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "scenario/scenario.h"
 
 void scenario_demand_change_init(void) {
@@ -22,8 +22,8 @@ void scenario_demand_change_process() {
         if (!scenario().demand_changes[i].year)
             continue;
 
-        if (g_simulation.simtime.year != scenario().demand_changes[i].year + scenario().start_year
-            || g_simulation.simtime.month != scenario().demand_changes[i].month) {
+        if (simtime().year != scenario().demand_changes[i].year + scenario().start_year
+            || simtime().month != scenario().demand_changes[i].month) {
             continue;
         }
 

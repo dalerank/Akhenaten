@@ -215,8 +215,8 @@ void city_local_cults_t::advance_month() {
         return;
     }
 
-    const int month = g_simulation.simtime.month;
-    const int year = g_simulation.simtime.year;
+    const int month = simtime().month;
+    const int year = simtime().year;
     for (int ri = 0; ri < (int)std::size(g_calendar_rites); ++ri) {
         const auto &rite = g_calendar_rites[ri];
         if ((int)rite.month != month) {

@@ -22,6 +22,7 @@
 #include "game/game_events.h"
 #include "game/sound_effect.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "game/game_config.h"
 #include "scenario/scenario.h"
 
@@ -196,8 +197,8 @@ int message_manager_t::alloc_message(xstring template_id) {
 
     msg.MM_text_id = localization().message_uid(template_id);
     msg.is_read = 0;
-    msg.year = g_simulation.simtime.year;
-    msg.month = g_simulation.simtime.month;
+    msg.year = simtime().year;
+    msg.month = simtime().month;
     // Queue slots use 0 as empty sentinel — sequences must start at 1.
     if (next_message_sequence <= 0) {
         next_message_sequence = 1;
@@ -568,8 +569,8 @@ static int has_problem_area(const city_message* msg, int lang_msg_type) {
         // Formations have not been updated yet because the invasion just started.
         // Invasions always start at the end of the month: return true when we're in
         // the next month
-        return (msg->month + 1) % simulation_time_t::months_in_year == g_simulation.simtime.month
-               && msg->year + (msg->month + 1) / simulation_time_t::months_in_year == g_simulation.simtime.year;
+        return (msg->month + 1) % simulation_time_t::months_in_year == simtime().month
+               && msg->year + (msg->month + 1) / simulation_time_t::months_in_year == simtime().year;
     }
     return 0;
 }
@@ -585,7 +586,7 @@ int message_manager_t::next_problem_area_grid_offset() {
     problem_count = 0;
     for (int i = 0; i < 999; i++) {
         city_message* msg = &messages[i];
-        if (msg->MM_text_id && msg->year >= g_simulation.simtime.year - 1) {
+        if (msg->MM_text_id && msg->year >= simtime().year - 1) {
             const lang_message& lang_msg = localization().message(get_text_id(msg->MM_text_id));
             int lang_msg_type = lang_msg.message_type;
             if (has_problem_area(msg, lang_msg_type))
@@ -600,7 +601,7 @@ int message_manager_t::next_problem_area_grid_offset() {
         problem_index = 0;
 
     int index = 0;
-    int current_year = g_simulation.simtime.year;
+    int current_year = simtime().year;
     for (int i = 0; i < 999; i++) {
         city_message* msg = &messages[i];
         if (msg->MM_text_id && msg->year >= current_year - 1) {

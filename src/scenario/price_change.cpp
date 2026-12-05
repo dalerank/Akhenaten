@@ -4,7 +4,7 @@
 #include "city/city_message.h"
 #include "core/random.h"
 #include "empire/trade_prices.h"
-#include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "scenario/scenario.h"
 
 void scenario_price_change_init(void) {
@@ -20,8 +20,8 @@ void scenario_price_change_process(void) {
         if (!scenario().price_changes[i].year)
             continue;
 
-        if (g_simulation.simtime.year != scenario().price_changes[i].year + scenario().start_year
-            || g_simulation.simtime.month != scenario().price_changes[i].month) {
+        if (simtime().year != scenario().price_changes[i].year + scenario().start_year
+            || simtime().month != scenario().price_changes[i].month) {
             continue;
         }
         int amount = scenario().price_changes[i].amount;

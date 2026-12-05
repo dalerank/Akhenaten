@@ -1,10 +1,10 @@
 #include "game/simulation_time_chunks.h"
 
 #include "io/io_buffer.h"
-#include "game/simulation.h"
+#include "game/simulation_time.h"
 
 void game_time_chunk::bind_data(io_buffer* iob) {
-    auto& data = g_simulation.simtime;
+    auto& data = simtime();
     // OG stores all of these as int32; BC years are negative and need the
     // sign-extension bytes.
     iob->bind(BIND_SIGNATURE_INT32, &data.tick);

@@ -1,5 +1,6 @@
 #include "simulation_time.h"
 #include "core/app_module.h"
+#include "core/xvalue.h"
 #include "game/game_events.h"
 #include "core/random.h"
 #include "game/sim_schedule.h"
@@ -10,6 +11,10 @@
 #include "js/js_register.h"
 
 e_month_tokens_t ANK_CONFIG_ENUM(e_month_tokens);
+
+simulation_time_t& simtime() {
+    return xvalue<simulation_time_t>::ref();
+}
 
 void simulation_time_t::init(int y) {
     tick = 0;
@@ -74,17 +79,17 @@ void simulation_time_t::advance_year() {
 class simulation_time_system : public sim_system {
 public:
     const char* name() const override { return "simulation_time"; }
-    void on_reset() override { g_simulation.simtime.init(2098); }
+    void on_reset() override { simtime().init(2098); }
     void register_steps(sim_schedule_t& schedule) override {
         schedule.add({sim_step_random, SIM_PHASE_TICK_BEGIN, [](int) { random_generate_next(); }});
         schedule.add({sim_step_event_advance_day, SIM_PHASE_DAY,
-          [](int) { events::emit(make_advance_event<event_advance_day>(g_simulation.simtime)); }});
+          [](int) { events::emit(make_advance_event<event_advance_day>(simtime())); }});
         schedule.add({sim_step_event_advance_week, SIM_PHASE_WEEK,
-          [](int) { events::emit(make_advance_event<event_advance_week>(g_simulation.simtime)); }});
+          [](int) { events::emit(make_advance_event<event_advance_week>(simtime())); }});
         schedule.add({sim_step_random_month, SIM_PHASE_MONTH, [](int) { random_generate_next(); }});
         schedule.add({sim_step_event_advance_month, SIM_PHASE_MONTH_END,
-          [](int) { events::emit(make_advance_event<event_advance_month>(g_simulation.simtime)); }});
-        schedule.add({sim_step_simtime_year, SIM_PHASE_YEAR, [](int) { g_simulation.simtime.advance_year(); }});
+          [](int) { events::emit(make_advance_event<event_advance_month>(simtime())); }});
+        schedule.add({sim_step_simtime_year, SIM_PHASE_YEAR, [](int) { simtime().advance_year(); }});
     }
 };
 

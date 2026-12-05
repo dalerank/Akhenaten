@@ -22,6 +22,7 @@
 #include "figuretype/figure_enemy_warship.h"
 #include "game/difficulty.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "grid/grid.h"
 #include "grid/terrain.h"
 #include "grid/water.h"
@@ -241,8 +242,8 @@ void invasions_t::record_spawn(const invasion_opts_t& opts, tile2i tile, int siz
     invasion_history_entry_t &h = history[history_next];
     h = {};
     h.seq = seq;
-    h.year = (int16_t)g_simulation.simtime.years_since_start();
-    h.month = (int8_t)g_simulation.simtime.month;
+    h.year = (int16_t)simtime().years_since_start();
+    h.month = (int8_t)simtime().month;
     h.invasion_id = (uint8_t)opts.invasion_id;
     h.enemy_type = (uint8_t)opts.enemy_type;
     h.mode = (uint8_t)opts.mode;
@@ -822,8 +823,8 @@ void invasions_t::process() {
         if (warning.months_to_go <= 0) {
             if (warning.handled != 1) {
                 warning.handled = 1;
-                warning.year_notified = g_simulation.simtime.year;
-                warning.month_notified = g_simulation.simtime.month;
+                warning.year_notified = simtime().year;
+                warning.month_notified = simtime().month;
                 if (warning.warning_years > 2)
                     events::emit(event_message{ false, "message_distant_battle", 0, 0, SOURCE_LOCATION });
                 else if (warning.warning_years > 1)
@@ -834,8 +835,8 @@ void invasions_t::process() {
             }
         }
 
-        if (g_simulation.simtime.year >= scenario().start_year + scenario().invasions[warning.invasion_id].year
-            && g_simulation.simtime.month >= scenario().invasions[warning.invasion_id].month) {
+        if (simtime().year >= scenario().start_year + scenario().invasions[warning.invasion_id].year
+            && simtime().month >= scenario().invasions[warning.invasion_id].month) {
             // invasion attack time has passed
             warning.in_use = 0;
             if (warning.warning_years > 1) {
@@ -881,8 +882,8 @@ void invasions_t::process() {
     // local uprisings
     for (int i = 0; i < MAX_INVASIONS; i++) {
         if (scenario().invasions[i].type == INVASION_TYPE_LOCAL_UPRISING) {
-            if (g_simulation.simtime.year == scenario().start_year + scenario().invasions[i].year
-                && g_simulation.simtime.month == scenario().invasions[i].month) {
+            if (simtime().year == scenario().start_year + scenario().invasions[i].year
+                && simtime().month == scenario().invasions[i].month) {
                 invasion_opts_t opts;
                 opts.enemy_type = ENEMY_0_BARBARIAN;
                 opts.size = scenario().invasions[i].amount;

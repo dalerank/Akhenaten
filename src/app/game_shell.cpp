@@ -6,6 +6,7 @@
 #include "game/animation_timers.h"
 #include "game/game_pace.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "core/locale.h"
 #include "dev/debug.h"
 #include "sound/sound_music.h"
@@ -46,11 +47,11 @@
 
 game_t game;
 
-declare_console_ref_int16(gameyear, g_simulation.simtime.year);
-declare_console_ref_uint8(gamemonth, g_simulation.simtime.month);
+declare_console_ref_int16(gameyear, simtime().year);
+declare_console_ref_uint8(gamemonth, simtime().month);
 
 declare_console_command_p(nextyear) {
-    g_simulation.simtime.advance_year();
+    simtime().advance_year();
     g_simulation.advance_year();
 }
 
@@ -230,7 +231,7 @@ void game_t::update() {
 
     int num_ticks = elapsed_ticks();
     for (int i = 0; i < num_ticks; i++) {
-        update_tick(g_simulation.simtime.tick);
+        update_tick(simtime().tick);
         // Above 100% speed one frame runs several ticks; handlers must see the tick that emitted the event.
         events::process();
     }

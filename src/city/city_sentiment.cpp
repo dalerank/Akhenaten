@@ -24,6 +24,7 @@
 #include "core/profiler.h"
 #include "game/difficulty.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "game/game_config.h"
 #include "city/coverage.h"
 
@@ -200,7 +201,7 @@ int city_sentiment_t::calc_contribution_monuments() {
 void city_sentiment_t::update_day() {
     last_mugger_message = std::max<short>(0, last_mugger_message--);
 
-    if (g_simulation.simtime.day % 8 == 0) {
+    if (simtime().day % 8 == 0) {
         update();
     }
 }

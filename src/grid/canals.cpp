@@ -19,7 +19,7 @@
 #include "city/city_buildings.h"
 #include "grid/building.h"
 #include "grid/image_context.h"
-#include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "game/game_config.h"
 
 #include <algorithm>
@@ -100,7 +100,7 @@ static bool canal_image_follows_water(int grid_offset) {
 }
 
 static bool basin_hold_pass_now() {
-    const uint32_t total_days = g_simulation.simtime.total_days;
+    const uint32_t total_days = simtime().total_days;
     if (total_days != s_hold_prev_total_days) {
         s_hold_prev_total_days = total_days;
         s_hold_subpass = 0;

@@ -6,6 +6,7 @@
 #include "game/animation_timers.h"
 #include "game/game_events.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "grid/grid.h"
 #include "grid/ring.h"
 
@@ -25,7 +26,7 @@ void game_session_t::init_state() {
 }
 
 void game_session_t::before_start_simulation() {
-    events::emit(make_advance_event<event_advance_day>(g_simulation.simtime));
+    events::emit(make_advance_event<event_advance_day>(simtime()));
 }
 
 void game_session_t::reload_objects() {

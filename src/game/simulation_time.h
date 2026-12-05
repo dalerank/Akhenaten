@@ -71,6 +71,8 @@ struct simulation_time_t {
     game_date_t date() const { return {years_since_start(), month}; }
 };
 
+simulation_time_t& simtime();
+
 struct event_advance_date {
     int year, month, mday, abdday, years_since_start;
 };

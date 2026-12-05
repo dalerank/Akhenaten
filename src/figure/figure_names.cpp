@@ -3,7 +3,7 @@
 #include "js/js_register.h"
 #include "core/random.h"
 #include "core/stable_array.h"
-#include "game/simulation.h"
+#include "game/simulation_time.h"
 
 using bstring32_vec = std::vector<bstring32>;
 template<> inline void archive::r<bstring32_vec>(pcstr name, bstring32_vec &v) { r_array_str(name, v); }
@@ -100,7 +100,7 @@ bstring32 figure_name_get(int type, figure_id id) {
         return figure_name.names[figure_name.id].c_str();
     }
 
-    const uint32_t name_hash = random_hash(id, g_simulation.simtime.absolute_tick(), RANDOM_SALT_FIGURE_NAME);
+    const uint32_t name_hash = random_hash(id, simtime().absolute_tick(), RANDOM_SALT_FIGURE_NAME);
 
     // If we have parts for generation, create name from three parts
     if (figure_name.names.empty() && 

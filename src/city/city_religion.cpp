@@ -3,6 +3,7 @@
 #include "city/city_kingdome_relations.h"
 #include "city/city_population.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 #include "core/app_module.h"
 #include "game/sim_schedule.h"
 #include "city/city_religion_chunks.h"
@@ -899,7 +900,7 @@ void city_gods_t::update() {
     //        BAST_houses_destruction();
 
     // at the start of every month
-    if (g_simulation.simtime.day == 0) {
+    if (simtime().day == 0) {
         update_monthly_data(randm_god);
     }
 }

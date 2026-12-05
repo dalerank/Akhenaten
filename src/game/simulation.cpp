@@ -1,4 +1,5 @@
 #include "game/simulation.h"
+#include "game/simulation_time.h"
 
 #include "city/ratings.h"
 #include "core/archive.h"
@@ -51,7 +52,7 @@ void simulation_t::update_tick(int simtick) {
     schedule.run(SIM_PHASE_TICK, simtick);
     schedule.run(SIM_PHASE_TICK_CITY_END, simtick);
 
-    if (simtime.advance_tick()) {
+    if (simtime().advance_tick()) {
         advance_day();
     }
 
@@ -59,30 +60,30 @@ void simulation_t::update_tick(int simtick) {
 }
 
 void simulation_t::advance_year() {
-    schedule.run(SIM_PHASE_YEAR, simtime.tick);
+    schedule.run(SIM_PHASE_YEAR, simtime().tick);
 }
 
 void simulation_t::advance_week() {
-    schedule.run(SIM_PHASE_WEEK, simtime.tick);
+    schedule.run(SIM_PHASE_WEEK, simtime().tick);
 }
 
 void simulation_t::advance_month() {
-    schedule.run(SIM_PHASE_MONTH_CITY, simtime.tick);
-    schedule.run(SIM_PHASE_MONTH, simtime.tick);
+    schedule.run(SIM_PHASE_MONTH_CITY, simtime().tick);
+    schedule.run(SIM_PHASE_MONTH, simtime().tick);
 
     // OG advance_month: the yearly update recomputes the ratings, so December does not also run the monthly one.
-    if (simtime.advance_month()) {
+    if (simtime().advance_month()) {
         advance_year();
     } else {
         city_ratings().update(/*yearly_update*/ false);
     }
 
-    schedule.run(SIM_PHASE_MONTH_END, simtime.tick);
+    schedule.run(SIM_PHASE_MONTH_END, simtime().tick);
 }
 
 void simulation_t::advance_day() {
     OZZY_PROFILER_FUNCTION();
-    day_result dr = simtime.advance_day();
+    day_result dr = simtime().advance_day();
     if (dr.month_advanced) {
         advance_month();
     }
@@ -91,5 +92,5 @@ void simulation_t::advance_day() {
         advance_week();
     }
 
-    schedule.run(SIM_PHASE_DAY, simtime.tick);
+    schedule.run(SIM_PHASE_DAY, simtime().tick);
 }
