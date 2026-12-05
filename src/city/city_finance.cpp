@@ -116,15 +116,6 @@ void city_finance_t::calculate_totals() {
                                + this_year.expenses.festivals + this_year.expenses.kingdome
                                + this_year.expenses.disasters;
 
-    last_year.income.total
-      = last_year.income.donated + last_year.income.taxes + last_year.income.exports + last_year.income.gold_delivered;
-
-    last_year.expenses.total = last_year.expenses.stolen + last_year.expenses.mayour_salary
-                               + last_year.expenses.accountant_salary + last_year.expenses.interest
-                               + last_year.expenses.construction + last_year.expenses.wages + last_year.expenses.imports
-                               + last_year.expenses.festivals + last_year.expenses.kingdome
-                               + last_year.expenses.disasters;
-
     last_year.net_in_out = last_year.income.total - last_year.expenses.total;
     this_year.net_in_out = this_year.income.total - this_year.expenses.total;
     this_year.balance = last_year.balance + this_year.net_in_out;
