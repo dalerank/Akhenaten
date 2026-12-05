@@ -66,6 +66,14 @@ void figure_bricklayer::assign_statue_task(building *statue) {
     advance_action(ACTION_1_BRICKLAYER_GO_TO_SITE);
 }
 
+void figure_bricklayer::leave_site(building* site) {
+    if (auto* impl = site ? site->dcast() : nullptr) {
+        impl->remove_worker(id());
+    }
+    advance_action(ACTION_0_BRICKLAYER_ROAM);
+    base.wait_ticks = 0;
+}
+
 bool figure_bricklayer::try_find_task() {
     if (building_monument_find_bricklayer_task(id())) {
         assign_monument_task(runtime_data().part_bid);
@@ -157,6 +165,8 @@ void figure_bricklayer::figure_action() {
             } else {
                 advance_action(ACTION_3_BRICKLAYER_RETURN_HOME);
             }
+        } else if (action_state() == ACTION_0_BRICKLAYER_ROAM || direction() == DIR_FIGURE_REROUTE) {
+            leave_site(b_dest);
         }
         break;
     }

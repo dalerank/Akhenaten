@@ -272,6 +272,9 @@ void building_mastaba::remove_worker(figure_id fid) {
 
 void building_mastaba::add_workers(figure_id fid) {
     auto &w = runtime_data().workers;
+    if (std::find(w.begin(), w.end(), fid) != w.end()) {
+        return;
+    }
     auto it = std::find(w.begin(), w.end(), 0);
     if (it != w.end()) {
         *it = fid;

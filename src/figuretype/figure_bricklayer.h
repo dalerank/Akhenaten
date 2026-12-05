@@ -49,6 +49,7 @@ public:
     void assign_monument_task(building_id part_id);
     void assign_statue_task(building *statue);
     bool try_find_task();
+    void leave_site(building* site);
 };
 ANK_CONFIG_STRUCT(figure_bricklayer::static_params,
     ghost_ticks, task_search_base, task_search_rand, guild_road_radius, climb_ticks)
