@@ -595,7 +595,7 @@ void city_resources_t::add_items(e_resource res, int amount) {
 
 void city_resources_t::was_added_warning(e_resource res) {
     xstring text;
-    text.printf("Added %s", resource_name(res));
+    text.printf("Added %s", resource_name(res).c_str());
     events::emit(event_city_warning{ text });
 }
 

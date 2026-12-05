@@ -33,7 +33,8 @@ bool g_preserve_active = false;
 
 bstring64 resource_js_token(e_resource r) {
     bstring64 token("RESOURCE_");
-    for (pcstr p = resource_name(r); p && *p; ++p) {
+    const xstring name = resource_name(r);
+    for (pcstr p = name.c_str(); p && *p; ++p) {
         char c[2] = {(char)std::toupper((unsigned char)*p), 0};
         token.cat(c);
     }

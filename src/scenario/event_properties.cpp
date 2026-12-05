@@ -57,7 +57,7 @@ void game_debug_show_properties_object(pcstr prefix, event_ph_t &e) {
         game_debug_show_property("event_trigger_type", (int8_t&)e.event_trigger_type);
 
         if (e.type == EVENT_TYPE_REQUEST) {
-            type_name.printf("%s [%d]", resource_name((e_resource)e.item.value), e.item.value);
+            type_name.printf("%s [%d]", resource_name((e_resource)e.item.value).c_str(), e.item.value);
             game_debug_show_property("<item.value>", type_name);
         }
 

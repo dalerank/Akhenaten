@@ -94,7 +94,7 @@ e_resource resource_type(const xstring &name) {
     return RESOURCE_NONE;
 }
 
-pcstr resource_name(e_resource resource) {
+xstring resource_name(e_resource resource) {
     switch (resource) {
     case RESOURCE_NONE: return "none";
     case RESOURCE_GRAIN: return "grain";

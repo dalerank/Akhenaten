@@ -23,7 +23,7 @@ void game_debug_show_properties_object(pcstr prefix, figure *f) {
     if (common_open) {
         game_debug_show_property("Kill", [f] { f->poof(); });
         game_debug_show_property("id", f->id, true);
-        game_debug_show_property("resource_id", resource_name(f->resource_id));
+        game_debug_show_property("resource_id", resource_name(f->resource_id).c_str());
         game_debug_show_property("resource_amount_full", f->resource_amount_full);
         game_debug_show_property("home_building_id", f->home_building_id);
         game_debug_show_property("destination_building_id", f->destination_building_id);

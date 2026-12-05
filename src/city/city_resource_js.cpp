@@ -60,7 +60,7 @@ void __city_resource_set_produce(int resource, bool val) {
 ANK_FUNCTION_2(__city_resource_set_produce)
 
 pcstr __city_resource_name(int resource) {
-    return resource_name((e_resource)resource);
+    return resource_name((e_resource)resource).c_str();
 }
 ANK_FUNCTION_1(__city_resource_name)
 

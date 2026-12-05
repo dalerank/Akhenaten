@@ -252,7 +252,7 @@ enum e_resource_unit {
     RESOURCE_UNIT_CHARIOT = 3
 };
 
-pcstr resource_name(e_resource resource);
+xstring resource_name(e_resource resource);
 e_resource resource_type(const xstring &name);
 int stack_units_by_resource(int resource);
 

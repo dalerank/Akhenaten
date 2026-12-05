@@ -24,7 +24,7 @@ void show_resource_block(pcstr label, const uint16_t resources[RESOURCES_MAX]) {
             continue;
         }
 
-        game_debug_show_property(resource_name(static_cast<e_resource>(resource)), amount);
+        game_debug_show_property(resource_name(static_cast<e_resource>(resource)).c_str(), amount);
     }
 
     ImGui::TreePop();
