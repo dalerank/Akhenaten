@@ -7,8 +7,7 @@
 void city_reload_objects();
 void city_on_post_load();
 void city_before_start_simulation();
-void city_init_custom_map();
-void city_init_campaign_mission();
+void city_init_funds();
 
 pcstr city_player_name();
 void city_set_player_name(xstring name);

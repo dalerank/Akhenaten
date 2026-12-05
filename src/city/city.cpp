@@ -197,15 +197,9 @@ void city_before_start_simulation() {
     events::emit(event_finance_changed{city_finance().treasury});
 }
 
-void city_init_custom_map() {
+void city_init_funds() {
     city_finance().treasury = scenario().startup_funds();
     city_finance().last_year.balance = city_finance().treasury;
-}
-
-void city_init_campaign_mission() {
-    city_finance().treasury = scenario().startup_funds();
-    city_finance().last_year.income.gold_delivered = 0;
-    city_finance().this_year.income.gold_delivered = 0;
 }
 
 

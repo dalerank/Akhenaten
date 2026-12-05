@@ -63,7 +63,7 @@
 
 void game_file_editor_clear_data(void) {
     game_session().start();
-    city_init_custom_map();
+    city_init_funds();
     events::emit(event_building_menu_update{"enable_all"});
 }
 

@@ -151,7 +151,7 @@ void GamestateLoadDetail::post_load() {
 
     case e_session_mission:
         game_features::gameopt_game_speed.set( 80 );
-        city_init_campaign_mission();
+        city_init_funds();
         empire().init_mission_resources(scenario().init_resources);
         // Pass JS player_rank from load_metadata � not campaign_scenario_id.
         city_kingdome().load_scenario(city_kingdome().player_rank, game_session().last_loaded);
@@ -163,7 +163,7 @@ void GamestateLoadDetail::post_load() {
         break;
 
     case e_session_custom_map:
-        city_init_custom_map();
+        city_init_funds();
         empire().init_mission_resources(scenario().init_resources);
         city_kingdome().load_scenario(city_kingdome().player_rank, game_session().last_loaded);
         events::emit(event_building_menu_update{ "stage_normal" });
