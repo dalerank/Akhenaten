@@ -1,7 +1,7 @@
 #include "app/app.h"
 #include "dev/debug.h"
 
-#include "grid/desirability.h"
+#include "city/map_desirability.h"
 #include "grid/gardens.h"
 
 static void draw_desirability_tile(vec2i pixel, tile2i point, painter &ctx) {

@@ -2,8 +2,8 @@
 
 #include "core/archive.h"
 #include "game/resource.h"
-#include "grid/desirability.h"
-#include "grid/crime.h"
+#include "city/map_desirability.h"
+#include "city/map_crime.h"
 
 class building;
 

@@ -1,4 +1,4 @@
-#include "malaria_risk.h"
+#include "map_malaria_risk.h"
 #include "city/city_buildings.h"
 
 #include "building/building.h"
@@ -83,13 +83,13 @@ void malaria_risk_t::add_to_terrain(tile2i tile, int size, int risk, int step, i
 }
 
 void malaria_risk_t::update_buildings() {
-    buildings_valid_do([this] (building &b) {
+    buildings_valid_do([this](building& b) {
         if (b.type == BUILDING_APOTHECARY && b.state == BUILDING_STATE_VALID && b.num_workers > 0) {
             add_to_terrain(b.tile, b.size, -30, 1, 0, 3);
         }
     });
 
-    buildings_valid_do([this] (building &b) {
+    buildings_valid_do([this](building& b) {
         if (b.type == BUILDING_WELL) {
             add_to_terrain(b.tile, b.size, -20, 1, 0, 4);
         }
@@ -103,15 +103,15 @@ void malaria_risk_t::update_terrain() {
         for (int x = 0; x < scenario_map_data()->width; x++, grid_offset++) {
             int terrain = map_terrain_get(grid_offset);
             tile2i tile(x, y);
-            
+
             if (terrain & TERRAIN_WATER) {
                 add_to_terrain(tile, 1, water_risk, 1, water_step_delta, water_risk_range);
             }
-            
+
             if (terrain & TERRAIN_FLOODPLAIN) {
                 add_to_terrain(tile, 1, floodplain_risk, 1, floodplain_step_delta, floodplain_risk_range);
             }
-            
+
             if (terrain & TERRAIN_MARSHLAND) {
                 add_to_terrain(tile, 1, marshland_risk, 1, marshland_step_delta, marshland_risk_range);
             }

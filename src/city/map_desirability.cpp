@@ -1,4 +1,4 @@
-#include "desirability.h"
+#include "map_desirability.h"
 #include "city/city_buildings.h"
 #include "grid/desirability_chunks.h"
 
@@ -72,9 +72,10 @@ void desirability_t::add_to_terrain(tile2i tile, int size, int desirability, int
 }
 
 void desirability_t::update_buildings() {
-    buildings_valid_do([this] (building &b) {
-        const auto &desirability = b.des_influence;
-        add_to_terrain(b.tile, b.size, desirability.value, desirability.step, desirability.step_size, desirability.range);
+    buildings_valid_do([this](building& b) {
+        const auto& desirability = b.des_influence;
+        add_to_terrain(b.tile, b.size, desirability.value, desirability.step, desirability.step_size,
+          desirability.range);
     });
 }
 
@@ -86,7 +87,7 @@ void desirability_t::update_terrain() {
             int terrain = map_terrain_get(grid_offset);
             tile2i tile(x, y);
             influence_t tileinf;
-            if (map_property_is_plaza_or_earthquake(tile)) {                
+            if (map_property_is_plaza_or_earthquake(tile)) {
                 if (terrain & TERRAIN_ROAD) {
                     tileinf = env_influence.plaza;
                 } else if (terrain & TERRAIN_ROCK) {

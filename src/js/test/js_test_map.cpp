@@ -17,7 +17,7 @@
 #include "grid/grid.h"
 #include "grid/image.h"
 #include "grid/limestone.h"
-#include "grid/malaria_risk.h"
+#include "city/map_malaria_risk.h"
 #include "grid/property.h"
 #include "grid/road_access.h"
 #include "grid/road_network.h"

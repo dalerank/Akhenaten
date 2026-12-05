@@ -8,7 +8,6 @@
 #include "grid/canals.h"
 #include "grid/building.h"
 #include "grid/building_tiles.h"
-#include "grid/desirability.h"
 #include "grid/elevation.h"
 #include "grid/figure.h"
 #include "grid/trees.h"

@@ -10,7 +10,7 @@
 #include "figure/formation_layout.h"
 #include "figure/route.h"
 #include "grid/building.h"
-#include "grid/desirability.h"
+#include "city/map_desirability.h"
 #include "grid/figure.h"
 #include "grid/grid.h"
 #include "grid/routing/routing.h"

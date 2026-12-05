@@ -17,7 +17,7 @@
 #include "game/resource.h"
 #include "game/game_config.h"
 #include "scenario/scenario.h"
-#include "grid/desirability.h"
+#include "city/map_desirability.h"
 #include "grid/building_tiles.h"
 #include "grid/terrain.h"
 #include "grid/routing/routing.h"

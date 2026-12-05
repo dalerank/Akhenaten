@@ -7,7 +7,7 @@
 #include "core/calc.h"
 #include "building/building.h"
 #include "building/building_house.h"
-#include "grid/malaria_risk.h"
+#include "city/map_malaria_risk.h"
 #include "grid/terrain.h"
 #include "city/city_buildings.h"
 #include "figuretype/figure_physician.h"

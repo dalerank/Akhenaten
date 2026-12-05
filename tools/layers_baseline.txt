@@ -413,12 +413,6 @@ grid/canals.cpp -> game/simulation_time.h
 grid/canals.cpp -> graphics/graphics.h
 grid/canals.cpp -> graphics/image.h
 grid/canals.cpp -> graphics/image_groups.h
-grid/crime.cpp -> building/building.h
-grid/crime.cpp -> building/building_house.h
-grid/crime.cpp -> city/city.h
-grid/crime.cpp -> city/city_buildings.h
-grid/desirability.cpp -> building/building.h
-grid/desirability.cpp -> city/city_buildings.h
 grid/enemy_strength.cpp -> city/city_figures.h
 grid/enemy_strength.cpp -> figure/figure.h
 grid/enemy_strength.cpp -> figuretype/figure_enemy.h
@@ -453,8 +447,6 @@ grid/irrigation_value.cpp -> building/building_irrigation_ditch.h
 grid/irrigation_value.cpp -> building/building_water_lift.h
 grid/irrigation_value.cpp -> city/city_buildings.h
 grid/irrigation_value.cpp -> game/game_config.h
-grid/malaria_risk.cpp -> building/building.h
-grid/malaria_risk.cpp -> city/city_buildings.h
 grid/natives.cpp -> building/building.h
 grid/natives.cpp -> city/buildings.h
 grid/natives.cpp -> city/city_buildings.h

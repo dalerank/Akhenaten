@@ -18,7 +18,7 @@
 #include "grid/canals.h"
 #include "grid/building_tiles.h"
 #include "grid/routing/routing.h"
-#include "grid/crime.h"
+#include "city/map_crime.h"
 #include "building/building_ferry.h"
 #include "building/building_house.h"
 #include "building/building_wall.h"

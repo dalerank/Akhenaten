@@ -26,7 +26,7 @@
 #include "city/city_labor.h"
 #include "figuretype/figure_storageyard_cart.h"
 #include "grid/building_tiles.h"
-#include "grid/desirability.h"
+#include "city/map_desirability.h"
 #include "grid/terrain.h"
 #include "js/js_register.h"
 #include <cmath>

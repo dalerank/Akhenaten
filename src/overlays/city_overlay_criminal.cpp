@@ -6,7 +6,7 @@
 #include "grid/building.h"
 #include "grid/terrain.h"
 #include "grid/image.h"
-#include "grid/crime.h"
+#include "city/map_crime.h"
 #include "grid/random.h"
 #include "graphics/color.h"
 #include "graphics/graphics.h"

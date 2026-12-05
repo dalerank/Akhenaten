@@ -2,7 +2,7 @@
 #include "dev/debug.h"
 #include "graphics/text.h"
 #include "grid/building.h"
-#include "grid/malaria_risk.h"
+#include "city/map_malaria_risk.h"
 #include "building/building.h"
 
 static void draw_malaria_risk_tile(vec2i pixel, tile2i point, painter &ctx) {

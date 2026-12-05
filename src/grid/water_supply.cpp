@@ -11,7 +11,6 @@
 #include "grid/building.h"
 #include "grid/moisture.h"
 #include "grid/building_tiles.h"
-#include "grid/desirability.h"
 #include "grid/grid.h"
 #include "grid/image.h"
 #include "grid/property.h"

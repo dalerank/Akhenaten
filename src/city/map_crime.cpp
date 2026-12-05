@@ -1,4 +1,4 @@
-#include "crime.h"
+#include "map_crime.h"
 
 #include "building/building.h"
 #include "building/building_house.h"
@@ -74,33 +74,33 @@ void crime_t::add_to_terrain(tile2i tile, int size, int crime, int step, int ste
 }
 
 void crime_t::update_buildings() {
-    buildings_valid_do([this] (building &b) {
-        const auto &crime_influence = b.crime_influence;
+    buildings_valid_do([this](building& b) {
+        const auto& crime_influence = b.crime_influence;
         if (crime_influence.size > 0 || crime_influence.value != 0) {
-            add_to_terrain(b.tile, b.size, crime_influence.value, crime_influence.step, crime_influence.step_size, crime_influence.range);
+            add_to_terrain(b.tile, b.size, crime_influence.value, crime_influence.step, crime_influence.step_size,
+              crime_influence.range);
         }
     });
 }
 
 void crime_t::update_houses() {
-    buildings_house_do([this] (building_house *house) {
+    buildings_house_do([this](building_house* house) {
         if (!house->house_population()) {
             return;
         }
 
-        auto &housed = house->runtime_data();
+        auto& housed = house->runtime_data();
         int criminal_active = housed.criminal_active;
-        
+
         if (criminal_active > 0) {
             int crime_value = criminal_active / 10; // 0-10
-            int range = 2; 
+            int range = 2;
             add_to_terrain(house->tile(), house->size(), crime_value, 1, -1, range);
         }
     });
 }
 
 void crime_t::update_terrain() {
-    
 }
 
 void crime_t::clear_map() {

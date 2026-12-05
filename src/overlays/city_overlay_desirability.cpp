@@ -4,7 +4,7 @@
 #include "grid/property.h"
 #include "grid/image.h"
 #include "grid/building.h"
-#include "grid/desirability.h"
+#include "city/map_desirability.h"
 #include "grid/random.h"
 #include "graphics/color.h"
 #include "graphics/graphics.h"

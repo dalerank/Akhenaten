@@ -25,7 +25,7 @@
 #include "graphics/view/view.h"
 #include "grid/canals.h"
 #include "grid/building.h"
-#include "grid/desirability.h"
+#include "city/map_desirability.h"
 #include "grid/elevation.h"
 #include "grid/figure.h"
 #include "grid/image.h"

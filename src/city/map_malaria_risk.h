@@ -36,10 +36,8 @@ struct malaria_risk_t {
     int get_max(tile2i tile, int size);
     int get_avg(tile2i tile, int size);
 };
-ANK_CONFIG_STRUCT(malaria_risk_t, max_risk, outside_map_risk, max_range,
-    water_risk, water_step_delta, water_risk_range,
-    floodplain_risk, floodplain_step_delta, floodplain_risk_range,
-    marshland_risk, marshland_step_delta, marshland_risk_range,
-    tree_risk, tree_step_delta, tree_risk_range)
+ANK_CONFIG_STRUCT(malaria_risk_t, max_risk, outside_map_risk, max_range, water_risk, water_step_delta, water_risk_range,
+  floodplain_risk, floodplain_step_delta, floodplain_risk_range, marshland_risk, marshland_step_delta,
+  marshland_risk_range, tree_risk, tree_step_delta, tree_risk_range)
 
 malaria_risk_t& malaria_risk();

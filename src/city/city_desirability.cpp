@@ -6,7 +6,7 @@
 #include "building/building.h"
 #include "grid/elevation.h"
 #include "city/city_buildings.h"
-#include "grid/desirability.h"
+#include "city/map_desirability.h"
 
 class desirability_system : public sim_system {
 public:
