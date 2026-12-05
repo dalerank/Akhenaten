@@ -119,7 +119,6 @@ enum e_sim_step : uint16_t {
     sim_step_temple_complexes,
     sim_step_buildings_year,
     sim_step_ratings_month,
-    sim_step_estimate_taxes,
     sim_step_event_advance_month,
     sim_step_food_weekly,
     sim_step_industry_nearby_houses,

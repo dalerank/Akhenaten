@@ -102,7 +102,6 @@ var T587_EXPECTED = [
     'SIM_PHASE_YEAR:sim_step_temple_complexes',
     'SIM_PHASE_YEAR:sim_step_buildings_year',
     'SIM_PHASE_MONTH_END:sim_step_ratings_month',
-    'SIM_PHASE_MONTH_END:sim_step_estimate_taxes',
     'SIM_PHASE_MONTH_END:sim_step_event_advance_month',
     'SIM_PHASE_WEEK:sim_step_food_weekly',
     'SIM_PHASE_WEEK:sim_step_industry_nearby_houses',

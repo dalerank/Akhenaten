@@ -32,7 +32,6 @@ public:
     const char* name() const override { return "taxes"; }
     void register_steps(sim_schedule_t& schedule) override {
         schedule.add({sim_step_taxes_month, SIM_PHASE_MONTH_CITY, [](int) { city_taxes().collect_monthly(); }});
-        schedule.add({sim_step_estimate_taxes, SIM_PHASE_MONTH_END, [](int) { city_taxes().update_estimate(); }});
         schedule.add({sim_step_taxes_year, SIM_PHASE_YEAR, [](int) { city_taxes().advance_year(); }});
     }
     void on_reset() override { city_taxes().reset(); }
@@ -80,10 +79,10 @@ int city_taxes_t::house_tax_units_from_income(int tax_income) const {
 void city_taxes_t::update_estimate() {
     monthly.collected_citizens = 0;
     monthly.collected_nobles = 0;
-    monthly.uncollected_citizens = 0;
-    monthly.uncollected_nobles = 0;
+    int uncollected_citizens = 0;
+    int uncollected_nobles = 0;
 
-    buildings_house_do([this](auto house) {
+    buildings_house_do([&](auto house) {
         if (!house->hsize()) {
             return;
         }
@@ -99,9 +98,9 @@ void city_taxes_t::update_estimate() {
             }
         } else {
             if (house->is_nobles()) {
-                monthly.uncollected_nobles += tax;
+                uncollected_nobles += tax;
             } else {
-                monthly.uncollected_citizens += tax;
+                uncollected_citizens += tax;
             }
         }
     });
@@ -113,8 +112,8 @@ void city_taxes_t::update_estimate() {
     city_finance().set_tax_income_this_year(yearly.collected_citizens + yearly.collected_nobles);
     estimated_income = yearly.collected_citizens + yearly.collected_nobles + estimated_rest_of_year;
 
-    int uncollected_patricians = apply_tax_rate(monthly.uncollected_nobles);
-    int uncollected_plebs = apply_tax_rate(monthly.uncollected_citizens);
+    int uncollected_patricians = apply_tax_rate(uncollected_nobles);
+    int uncollected_plebs = apply_tax_rate(uncollected_citizens);
     int uncollected_rest_of_year = (12 - simtime().month) * (uncollected_patricians + uncollected_plebs);
     int uncollected_ytd = yearly.uncollected_citizens + yearly.uncollected_nobles;
     estimated_uncollected = uncollected_ytd + uncollected_rest_of_year;
