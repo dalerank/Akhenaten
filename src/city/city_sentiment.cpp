@@ -32,21 +32,52 @@
 #include <numeric>
 #include "scenario/scenario.h"
 
-struct sentiment_tax_rate_t {
-    int tax_rate;
-    int sentiment;
+enum e_tax_sentiment_shape {
+    TAXED_SHARE_COLUMNS = 11,
+    TAXED_SHARE_PERCENT_STEP = 10,
 };
-ANK_CONFIG_STRUCT(sentiment_tax_rate_t, tax_rate, sentiment)
-svector<sentiment_tax_rate_t, 32> ANK_VARIABLE(sentiment_per_tax_rate);
 
-static int sentiment_for_tax_rate(int tax_rate) {
-    int sentiment = 0;
-    for (const auto& row : sentiment_per_tax_rate) {
-        if (row.tax_rate <= tax_rate) {
-            sentiment = row.sentiment;
+struct tax_sentiment_row_t {
+    int tax_rate;
+    svector<int, TAXED_SHARE_COLUMNS> by_taxed_share;
+};
+ANK_CONFIG_STRUCT(tax_sentiment_row_t, tax_rate, by_taxed_share)
+
+struct tax_sentiment_shift_t {
+    e_difficulty difficulty;
+    int shift;
+    xstring hint;
+};
+ANK_CONFIG_STRUCT(tax_sentiment_shift_t, difficulty, shift, hint)
+
+struct tax_sentiment_model_t {
+    xstring hint;
+    svector<tax_sentiment_shift_t, DIFFICULTY_MAX> difficulty_shift;
+    svector<tax_sentiment_row_t, 32> rows;
+};
+ANK_CONFIG_STRUCT(tax_sentiment_model_t, hint, difficulty_shift, rows)
+tax_sentiment_model_t ANK_VARIABLE(tax_sentiment_model);
+
+static int sentiment_for_taxes(int tax_rate, int percentage_taxed) {
+    int column = 0;
+    if (percentage_taxed != 0) {
+        column = std::min<int>((percentage_taxed + TAXED_SHARE_PERCENT_STEP) / TAXED_SHARE_PERCENT_STEP,
+          TAXED_SHARE_COLUMNS - 1);
+    }
+
+    int shift = 0;
+    for (const auto& level : tax_sentiment_model.difficulty_shift) {
+        if (level.difficulty == difficulty().get()) {
+            shift = level.shift;
         }
     }
-    return sentiment;
+
+    for (const auto& row : tax_sentiment_model.rows) {
+        if (row.tax_rate == tax_rate && column < (int)row.by_taxed_share.size()) {
+            return row.by_taxed_share[column] + shift;
+        }
+    }
+    return 0;
 }
 
 void city_sentiment_t::reset_protesters_criminals() {
@@ -215,7 +246,7 @@ void city_sentiment_t::update() {
     OZZY_PROFILER_FUNCTION();
     city_population().check_consistency();
 
-    contribution_taxes = sentiment_for_tax_rate(city_taxes().tax_percentage);
+    contribution_taxes = sentiment_for_taxes(city_taxes().tax_percentage, city_taxes().percentage_taxed_people);
     contribution_wages = calc_sentiment_contribution_wages();
     contribution_employment = calc_contribution_employment();
     contribution_religion_coverage = calc_contribution_religion_coverage();

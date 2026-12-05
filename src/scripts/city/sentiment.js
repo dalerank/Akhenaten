@@ -1,30 +1,40 @@
 log_info("akhenaten: city sentiment started")
 
-sentiment_per_tax_rate = [
-    { tax_rate: 0, sentiment: 3 }
-    { tax_rate: 1, sentiment: 2 }
-    { tax_rate: 2, sentiment: 2 }
-    { tax_rate: 3, sentiment: 2 }
-    { tax_rate: 4, sentiment: 1 }
-    { tax_rate: 5, sentiment: 1 }
-    { tax_rate: 6, sentiment: 1 }
-    { tax_rate: 7, sentiment: 0 }
-    { tax_rate: 8, sentiment: 0 }
-    { tax_rate: 9, sentiment: -1 }
-    { tax_rate: 10, sentiment: -2 }
-    { tax_rate: 11, sentiment: -2 }
-    { tax_rate: 12, sentiment: -3 }
-    { tax_rate: 13, sentiment: -3 }
-    { tax_rate: 14, sentiment: -3 }
-    { tax_rate: 15, sentiment: -5 }
-    { tax_rate: 16, sentiment: -5 }
-    { tax_rate: 17, sentiment: -5 }
-    { tax_rate: 18, sentiment: -5 }
-    { tax_rate: 19, sentiment: -6 }
-    { tax_rate: 20, sentiment: -6 }
-    { tax_rate: 21, sentiment: -6 }
-    { tax_rate: 22, sentiment: -6 }
-    { tax_rate: 23, sentiment: -6 }
-    { tax_rate: 24, sentiment: -6 }
-    { tax_rate: 25, sentiment: -6 }
-]
+tax_sentiment_model {
+    hint: "OG Tax_Sentiment_Model_Normal.txt; columns by the share of taxed people: 0%, 1-9%, 10-19%, 20-29%, 30-39%, 40-49%, 50-59%, 60-69%, 70-79%, 80-89%, 90-100%"
+    difficulty_shift: [
+        { difficulty: DIFFICULTY_VERY_EASY, shift: 3, hint: "Tax_Sentiment_Model_VeryEasy.txt is Normal + 3" }
+        { difficulty: DIFFICULTY_EASY, shift: 1, hint: "Tax_Sentiment_Model_Easy.txt is Normal + 1" }
+        { difficulty: DIFFICULTY_NORMAL, shift: 0, hint: "Tax_Sentiment_Model_Normal.txt" }
+        { difficulty: DIFFICULTY_HARD, shift: -1, hint: "Tax_Sentiment_Model_Hard.txt is Normal - 1" }
+        { difficulty: DIFFICULTY_VERY_HARD, shift: -2, hint: "Tax_Sentiment_Model_Impossible.txt is Normal - 2" }
+    ]
+    rows: [
+        { tax_rate: 0, by_taxed_share: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3] }
+        { tax_rate: 1, by_taxed_share: [3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 2] }
+        { tax_rate: 2, by_taxed_share: [3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2] }
+        { tax_rate: 3, by_taxed_share: [3, 3, 2, 1, 1, 1, 1, 1, 2, 2, 1] }
+        { tax_rate: 4, by_taxed_share: [3, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1] }
+        { tax_rate: 5, by_taxed_share: [3, 2, 1, 1, 0, 0, 0, 1, 1, 1, 1] }
+        { tax_rate: 6, by_taxed_share: [3, 2, 1, 0, 0, 0, 0, 0, 0, 1, 0] }
+        { tax_rate: 7, by_taxed_share: [3, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0] }
+        { tax_rate: 8, by_taxed_share: [3, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0] }
+        { tax_rate: 9, by_taxed_share: [3, 1, 1, 0, 0, -1, -1, 0, 0, 0, 0] }
+        { tax_rate: 10, by_taxed_share: [3, 1, 0, 0, 0, -1, -1, -1, 0, -1, -1] }
+        { tax_rate: 11, by_taxed_share: [3, 1, 0, 0, -1, -2, -2, -1, -1, -1, -1] }
+        { tax_rate: 12, by_taxed_share: [3, 1, 0, -1, -1, -2, -2, -2, -1, -1, -2] }
+        { tax_rate: 13, by_taxed_share: [3, 1, 0, -1, -2, -3, -3, -2, -2, -2, -2] }
+        { tax_rate: 14, by_taxed_share: [3, 1, 0, -1, -2, -3, -3, -3, -2, -2, -3] }
+        { tax_rate: 15, by_taxed_share: [3, 1, 0, -2, -3, -4, -4, -3, -3, -3, -3] }
+        { tax_rate: 16, by_taxed_share: [3, 1, -1, -2, -3, -5, -4, -4, -4, -4, -4] }
+        { tax_rate: 17, by_taxed_share: [3, 1, -1, -2, -4, -5, -5, -4, -4, -4, -4] }
+        { tax_rate: 18, by_taxed_share: [3, 1, -1, -3, -4, -5, -5, -5, -4, -4, -5] }
+        { tax_rate: 19, by_taxed_share: [3, 1, -1, -3, -5, -6, -6, -5, -5, -5, -5] }
+        { tax_rate: 20, by_taxed_share: [3, 1, -1, -3, -5, -6, -6, -6, -5, -5, -5] }
+        { tax_rate: 21, by_taxed_share: [3, 1, -1, -3, -5, -6, -6, -6, -6, -5, -6] }
+        { tax_rate: 22, by_taxed_share: [3, 1, -1, -4, -6, -7, -7, -6, -6, -6, -6] }
+        { tax_rate: 23, by_taxed_share: [3, 1, -2, -4, -6, -7, -7, -7, -6, -6, -6] }
+        { tax_rate: 24, by_taxed_share: [3, 1, -2, -4, -7, -8, -7, -7, -6, -6, -6] }
+        { tax_rate: 25, by_taxed_share: [3, 1, -2, -5, -8, -9, -8, -7, -7, -7, -7] }
+    ]
+}
