@@ -36,6 +36,7 @@ struct city_taxes_t {
     void update_estimate();
     void collect_monthly();
     void advance_year();
+    void change_rate(int delta);
     int house_monthly_tax_units(building_house* house) const;
     int apply_tax_rate(int amount) const;
     int house_tax_income(int units) const;
@@ -52,8 +53,10 @@ ANK_CONFIG_PROPERTY(city_taxes_t, tax_percentage, percentage_taxed_people, estim
 struct finance_tax_rules_t {
     int_dcy tax_percentage;
     int initial_tax_rate;
+    int min_tax_rate;
+    int max_tax_rate;
 };
-ANK_CONFIG_STRUCT(finance_tax_rules_t, tax_percentage, initial_tax_rate)
+ANK_CONFIG_STRUCT(finance_tax_rules_t, tax_percentage, initial_tax_rate, min_tax_rate, max_tax_rate)
 extern finance_tax_rules_t finance_tax_rules;
 
 city_taxes_t& city_taxes();

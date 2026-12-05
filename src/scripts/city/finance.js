@@ -11,23 +11,8 @@ palace_treasury_shares {
 finance_tax_rules {
   tax_percentage [50, 50, 50, 50, 50]
   initial_tax_rate : 9
-}
-
-function city_finance_clamp_tax_percentage(v) {
-    if (v < 0) return 0
-    if (v > 25) return 25
-    return v | 0
-}
-
-function city_finance_apply_tax_percentage(value) {
-    __city_taxes.tax_percentage = city_finance_clamp_tax_percentage(value)
-    __city_finance_update_estimate_taxes()
-    __city_finance_calculate_totals()
-}
-
-[es=event_finance_change_tax]
-function city_finance_on_change_tax(ev) {
-    city_finance_apply_tax_percentage(__city_taxes.tax_percentage + ev.value)
+  min_tax_rate : 0
+  max_tax_rate : 25
 }
 
 function make_finance_year(current) {

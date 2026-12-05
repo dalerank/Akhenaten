@@ -12,6 +12,7 @@
 #include "core/calc.h"
 #include "core/svector.h"
 #include "core/xvalue.h"
+#include "game/game_events.h"
 #include "game/game_config.h"
 #include "game/simulation.h"
 #include "game/simulation_time.h"
@@ -19,6 +20,7 @@
 #include "js/js_register.h"
 #include "scenario/scenario.h"
 
+#include <algorithm>
 #include <utility>
 
 finance_tax_rules_t ANK_VARIABLE(finance_tax_rules);
@@ -42,6 +44,11 @@ void ANK_REGISTER_APPLICATION_MODULE(register_taxes_system) {
     static taxes_system system;
     g_simulation.register_system(&system);
 }
+
+static void city_taxes_subscribe_events() {
+    events::subscribe([](event_finance_change_tax ev) { city_taxes().change_rate(ev.value); });
+}
+static events::session_subscriber g_city_taxes_session(&city_taxes_subscribe_events);
 
 void city_taxes_t::reset() {
     *this = {};
@@ -215,6 +222,13 @@ void city_taxes_t::collect_monthly() {
     percentage_taxed_nobles = calc_percentage(taxed_nobles, total_patricians);
     percentage_taxed_citizens = calc_percentage(taxed_citizens, total_plebs);
     percentage_taxed_people = calc_percentage(taxed_nobles + taxed_citizens, total_patricians + total_plebs);
+}
+
+void city_taxes_t::change_rate(int delta) {
+    tax_percentage
+      = (int8_t)std::clamp<int>(tax_percentage + delta, finance_tax_rules.min_tax_rate, finance_tax_rules.max_tax_rate);
+    update_estimate();
+    city_finance().calculate_totals();
 }
 
 void city_taxes_t::advance_year() {
