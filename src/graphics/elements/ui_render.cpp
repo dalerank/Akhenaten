@@ -143,9 +143,9 @@ void execute_ui_command(painter& ctx, const ui::cmd_t& cmd) {
 
     case cmd_t::cursor_insert: {
         const vec2i c = cmd.pos + vec2i{text_cursor_x_offset(), text_cursor_y_offset()};
-        graphics_draw_horizontal_line(vec2i{c.x - 3, c.x + 1}, c.y - 3, COLOR_WHITE);
-        graphics_draw_vertical_line(vec2i{c.x - 1, c.y - 3}, c.y + 13, COLOR_WHITE);
-        graphics_draw_horizontal_line(vec2i{c.x - 3, c.x + 1}, c.y + 14, COLOR_WHITE);
+        graphics_draw_horizontal_line(vec2i{c.x - 3, c.y - 3}, 4, COLOR_WHITE);
+        graphics_draw_vertical_line(vec2i{c.x - 1, c.y - 3}, 16, COLOR_WHITE);
+        graphics_draw_horizontal_line(vec2i{c.x - 3, c.y + 14}, 4, COLOR_WHITE);
         text_cursor_consume_capture();
         break;
     }
