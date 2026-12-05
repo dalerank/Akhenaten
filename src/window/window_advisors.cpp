@@ -9,6 +9,7 @@
 #include "city/city_taxes.h"
 #include "city/city_labor.h"
 #include "city/city_migration.h"
+#include "city/city_religion.h"
 #include "city/city_resource.h"
 #include "figure/formation.h"
 #include "js/js_game.h"
@@ -24,8 +25,9 @@ void window_advisors_prepare_opening() {
     city_migration().determine_reason();
 
     city_houses().calculate_culture_demands();
-    city_avg_coverage().update();
-    city_health().update_month();
+    city_coverage().update();
+    city_gods().calc_coverage();
+    city_health().update_coverage();
 
     city_resource().calculate_food_stocks_and_supply_wheat();
     formations().calculate_figures();
