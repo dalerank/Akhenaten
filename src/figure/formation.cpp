@@ -513,7 +513,7 @@ void formations_t::calculate_figures() {
         f->index_in_formation = index;
     }
 
-    enemy_army_totals_clear();
+    enemy_armies().totals_clear();
     for (int i = 1; i < MAX_FORMATIONS; i++) {
         formation* m = get(i);
         if (m->in_use && !m->is_herd) {
@@ -534,7 +534,7 @@ void formations_t::calculate_figures() {
                 if (m->figure_type == FIGURE_FCHARIOTEER)
                     total_strength += m->num_figures / 2;
 
-                enemy_army_totals_add_batalion_formation(total_strength);
+                enemy_armies().totals_add_batalion_formation(total_strength);
                 if (m->figure_type == FIGURE_STANDARD_BEARER) {
                     if (!was_halted && m->is_halted)
                         events::emit(event_sound_effect{SOUND_EFFECT_FORMATION_SHIELD});
@@ -547,7 +547,7 @@ void formations_t::calculate_figures() {
                 if (m->num_figures <= 0) {
                     clear(m->id);
                 } else {
-                    enemy_army_totals_add_enemy_formation(m->num_figures);
+                    enemy_armies().totals_add_enemy_formation(m->num_figures);
                 }
             }
         }

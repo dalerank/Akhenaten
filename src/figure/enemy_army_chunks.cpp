@@ -4,11 +4,12 @@
 #include "io/io_buffer.h"
 
 void iob_enemy_armies_stats_chunk::bind_data(io_buffer* iob) {
-    iob->bind_i32(g_enemy_army_in_city.enemy_formations);
-    iob->bind_i32(g_enemy_army_in_city.enemy_strength);
-    iob->bind_i32(g_enemy_army_in_city.batlion_formations);
-    iob->bind_i32(g_enemy_army_in_city.batalion_strength);
-    iob->bind_i32(g_enemy_army_in_city.days_since_pharaoh_influence_calculation);
+    auto& in_city = enemy_armies().in_city;
+    iob->bind_i32(in_city.enemy_formations);
+    iob->bind_i32(in_city.enemy_strength);
+    iob->bind_i32(in_city.batlion_formations);
+    iob->bind_i32(in_city.batalion_strength);
+    iob->bind_i32(in_city.days_since_pharaoh_influence_calculation);
     iob->bind____skip(256);
 
     auto& armies = enemy_armies().data;
@@ -30,6 +31,6 @@ void iob_enemy_armies_stats_chunk::bind_data(io_buffer* iob) {
 
 void iob_enemy_armies_stats_chunk::load_defaults() {
     // saves older than v170 carry no army stats at all
-    g_enemy_army_in_city = {};
+    enemy_armies().in_city = {};
     enemy_armies().clear();
 }

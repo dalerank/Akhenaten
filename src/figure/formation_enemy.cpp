@@ -521,7 +521,7 @@ static void update_enemy_movement(formation* m, int target_found) {
 // like the OG local: the first formation of each invasion sets it, the others reuse it.
 void formations_t::update_enemy_formation(formation* m, int* target_found) {
     enemy_army* army = enemy_armies().get_editable(m->invasion_id);
-    if (enemy_army_is_stronger_than_batalions()) {
+    if (enemy_armies().is_stronger_than_batalions()) {
         army->ignore_pharaoh_soldiers = true;
     }
 
@@ -609,10 +609,10 @@ void formations_t::update_enemy_formation(formation* m, int* target_found) {
 }
 
 void formations_t::enemy_update() {
-    if (enemy_army_total_enemy_formations() <= 0) {
+    if (enemy_armies().total_enemy_formations() <= 0) {
         enemy_armies().clear_ignore_pharaoh_soldiers();
     } else {
-        g_enemy_army_in_city.calculate_kingdome_influence();
+        enemy_armies().in_city.calculate_kingdome_influence();
         enemy_armies().clear_formations();
 
         int target_found = ENEMY_TARGET_NONE;

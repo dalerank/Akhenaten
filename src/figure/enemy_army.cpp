@@ -7,8 +7,6 @@
 #include "grid/enemy_strength.h"
 #include "core/xvalue.h"
 
-enemy_army_in_city_t g_enemy_army_in_city;
-
 enemy_armies_t& enemy_armies() {
     return xvalue<enemy_armies_t>::ref();
 }
@@ -25,7 +23,7 @@ void enemy_armies_t::clear() {
         data[i].buildings_destroyed = 0;
     }
 
-    g_enemy_army_in_city.clear();
+    in_city.clear();
 }
 
 const enemy_army& enemy_armies_t::get(uint8_t invasion_id) {
@@ -52,25 +50,25 @@ void enemy_armies_t::clear_formations() {
     }
 }
 
-void enemy_army_totals_clear(void) {
-    g_enemy_army_in_city.batlion_formations = 0;
-    g_enemy_army_in_city.batalion_strength = 0;
-    g_enemy_army_in_city.enemy_formations = 0;
-    g_enemy_army_in_city.enemy_strength = 0;
+void enemy_armies_t::totals_clear() {
+    in_city.batlion_formations = 0;
+    in_city.batalion_strength = 0;
+    in_city.enemy_formations = 0;
+    in_city.enemy_strength = 0;
 }
 
-void enemy_army_totals_add_batalion_formation(int strength) {
-    g_enemy_army_in_city.batlion_formations++;
-    g_enemy_army_in_city.batalion_strength += strength;
+void enemy_armies_t::totals_add_batalion_formation(int strength) {
+    in_city.batlion_formations++;
+    in_city.batalion_strength += strength;
 }
 
-void enemy_army_totals_add_enemy_formation(int strength) {
-    g_enemy_army_in_city.enemy_formations++;
-    g_enemy_army_in_city.enemy_strength += strength;
+void enemy_armies_t::totals_add_enemy_formation(int strength) {
+    in_city.enemy_formations++;
+    in_city.enemy_strength += strength;
 }
 
-int enemy_army_total_enemy_formations() {
-    return g_enemy_army_in_city.enemy_formations;
+int enemy_armies_t::total_enemy_formations() const {
+    return in_city.enemy_formations;
 }
 
 void enemy_army_in_city_t::calculate_kingdome_influence() {
@@ -122,6 +120,6 @@ void enemy_army_in_city_t::calculate_kingdome_influence() {
     }
 }
 
-int enemy_army_is_stronger_than_batalions() {
-    return g_enemy_army_in_city.enemy_strength > 2 * g_enemy_army_in_city.batalion_strength;
+bool enemy_armies_t::is_stronger_than_batalions() const {
+    return in_city.enemy_strength > 2 * in_city.batalion_strength;
 }

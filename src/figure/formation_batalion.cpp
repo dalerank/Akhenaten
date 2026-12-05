@@ -244,7 +244,8 @@ void formations_t::batalions_update() {
             }
 
         } else if (m->layout == FORMATION_MOP_UP) {
-            if ((enemy_army_total_enemy_formations() + city_figures().rioters + city_figures().attacking_natives) > 0) {
+            if ((enemy_armies().total_enemy_formations() + city_figures().rioters + city_figures().attacking_natives)
+                > 0) {
                 for (int n = 0; n < formation::max_figures_count; n++) {
                     if (m->figures[n] != 0) {
                         figure* f = figure_get(m->figures[n]);

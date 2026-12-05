@@ -23,7 +23,7 @@ constexpr int SENTRY_MAX_ROAM = 800;
 }
 
 void figure_tower_sentry::tower_sentry_pick_target() {
-    if (enemy_army_total_enemy_formations() <= 0) {
+    if (enemy_armies().total_enemy_formations() <= 0) {
         return;
     }
 

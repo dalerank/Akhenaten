@@ -66,7 +66,7 @@ void figure_constable::request_weapons_remake() {
 }
 
 bool figure_constable::fight_enemy() {
-    if (!city_figures().has_security_breach() && enemy_army_total_enemy_formations() <= 0) {
+    if (!city_figures().has_security_breach() && enemy_armies().total_enemy_formations() <= 0) {
         return false;
     }
 

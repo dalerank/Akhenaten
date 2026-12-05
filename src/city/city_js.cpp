@@ -75,7 +75,9 @@ int __formation_get_max_forts() {
 }
 ANK_FUNCTION(__formation_get_max_forts)
 
-int __enemy_army_total_enemy_formations() { return enemy_army_total_enemy_formations(); }
+int __enemy_army_total_enemy_formations() {
+    return enemy_armies().total_enemy_formations();
+}
 ANK_FUNCTION(__enemy_army_total_enemy_formations)
 
 // 1 if this invasion met buildings_to_destroy and left; used for pak invasion refuse chains.

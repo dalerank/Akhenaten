@@ -47,23 +47,17 @@ struct enemy_armies_t {
     void clear();
 
     std::array<enemy_army, MAX_ENEMY_ARMIES> data;
+    enemy_army_in_city_t in_city;
     const enemy_army& get(uint8_t invasion_id);
     enemy_army* get_editable(uint8_t invasion_id);
     void clear_formations(void);
     void clear_ignore_pharaoh_soldiers();
+
+    void totals_clear();
+    void totals_add_batalion_formation(int strength);
+    void totals_add_enemy_formation(int strength);
+    int total_enemy_formations() const;
+    bool is_stronger_than_batalions() const;
 };
 
 enemy_armies_t& enemy_armies();
-
-extern enemy_army_in_city_t g_enemy_army_in_city;
-
-
-int enemy_army_total_enemy_formations(void);
-
-void enemy_army_totals_clear(void);
-
-void enemy_army_totals_add_batalion_formation(int strength);
-
-void enemy_army_totals_add_enemy_formation(int strength);
-
-int enemy_army_is_stronger_than_batalions(void);
