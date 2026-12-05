@@ -5,7 +5,7 @@
 #include "core/direction.h"
 #include "core/speed.h"
 #include "graphics/screen.h"
-#include "graphics/view/view.h" // g_camera
+#include "graphics/view/view.h" // camera()
 #include "input/touch.h"
 #include "game/game_config.h"
 #include "js/js_game.h"
@@ -268,7 +268,7 @@ int scroll_t::get_direction(const mouse *m) {
     bool is_inside_window = m->is_inside_window;
     int width = screen_width();
     int height = screen_height();
-    if (g_screen.is_fullscreen() && m->x < width && m->y < height) {
+    if (screen_state().is_fullscreen() && m->x < width && m->y < height) {
         // For Windows 10, in fullscreen mode, on HiDPI screens, this is needed
         // to get scrolling to work
         is_inside_window = true;
@@ -391,7 +391,7 @@ bool scroll_t::set_speed_from_input(const mouse *m, type t) {
         int align_x = 0;
         int align_y = 0;
         if (t == type::city) {
-            vec2i camera_pixels = g_camera.camera_pixel_offset_internal;
+            vec2i camera_pixels = camera().camera_pixel_offset_internal;
             align_x = get_alignment_delta(dir.x, config.tile_x_pixels, camera_pixels.x);
             align_y = get_alignment_delta(dir.y, config.tile_y_pixels, camera_pixels.y);
         }

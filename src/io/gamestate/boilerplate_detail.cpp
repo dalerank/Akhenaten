@@ -99,7 +99,7 @@ void GamestateLoadDetail::post_load() {
     js_register_game_handlers(missionid.value());
 
     // camera
-    //    g_camera.refresh_camera_position();
+    //    camera().refresh_camera_position();
     //    city_view_refresh_viewport();
 
     // problems / overlays

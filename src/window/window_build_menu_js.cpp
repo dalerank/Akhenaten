@@ -10,10 +10,7 @@
 #include "widget/widget_city.h"
 #include "game/game_config.h"
 
-ANK_GLOBAL_OBJECT(g_screen_city, __screen_city,
-    capture_input,
-    current_tile,
-    selected_tile);
+ANK_GLOBAL_OBJECT(screen_city(), __screen_city, capture_input, current_tile, selected_tile);
 
 void __ui_city_planner_reset() {
     city_planner().reset();

@@ -37,7 +37,7 @@ static int init(pcstr title, pcstr message, pcstr info) {
 }
 
 static void draw_background(int) {
-    const vec2i base = g_screen.dialog_offset;
+    const vec2i base = screen_state().dialog_offset;
     ui::panel_abs(base + vec2i{80, 80}, {30, 12});
     ui::text_centered_abs(plain_message_dialog.title.c_str(), base + vec2i{80, 100}, 480, FONT_LARGE_BLACK_ON_LIGHT);
     ui::push(ui::cmd_t::text_multiline, ui::opt::Pos{base + vec2i{100, 140}}, ui::opt::BoxWidth{450},
@@ -46,7 +46,7 @@ static void draw_background(int) {
 }
 
 static void draw_foreground(int) {
-    image_buttons_push_commands(g_screen.dialog_offset + vec2i{80, 80}, buttons, 1);
+    image_buttons_push_commands(screen_state().dialog_offset + vec2i{80, 80}, buttons, 1);
 }
 
 static void close(void) {

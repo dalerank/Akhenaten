@@ -45,11 +45,11 @@ void figure_info_window::archive_load(archive arch) {
 }
 
 void figure_info_window::init(object_info &c) {
-    g_figure_info_thumbnails.clear();
+    figure_thumbnails().clear();
     for (size_t i = 0; i < c.figure_ids.size(); ++i) {
-        g_figure_info_thumbnails.prepare_thumbnail((int)i, c.figure_ids[i]);
+        figure_thumbnails().prepare_thumbnail((int)i, c.figure_ids[i]);
     }
-    g_figure_info_thumbnails.finish();
+    figure_thumbnails().finish();
 
     ui.check_errors = false;
     const int figure_id = c.figure_ids[c.figure_selected_index];

@@ -1,4 +1,5 @@
 #include "window/window_warnings.h"
+#include "core/xvalue.h"
 #include "game/game_pace.h"
 #include "game/localization.h"
 #include "window/message_dialog.h"
@@ -24,15 +25,17 @@
 
 #include <algorithm>
 
-window_warnings g_warning_manager;
+window_warnings& warning_manager() {
+    return xvalue<window_warnings>::ref();
+}
 
 static void warnings_subscribe_events() {
-    g_warning_manager.subscribe_events();
+    warning_manager().subscribe_events();
 }
 static events::session_subscriber g_warnings_session(&warnings_subscribe_events);
 
 void ANK_PERMANENT_CALLBACK(event_screen_resized, ev) {
-    g_warning_manager.clear_all();
+    warning_manager().clear_all();
 }
 
 void window_warnings::archive_load(archive arch) {

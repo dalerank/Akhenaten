@@ -54,10 +54,10 @@ static void draw_flags(vec2i pixel, tile2i point) {
 // }
 
 static void update_zoom_level() {
-    vec2i offset = g_camera.camera_position;
-    if (g_zoom.update_value(&offset)) {
-        g_camera.refresh_viewport();
-        g_camera.go_to_pixel(offset, true);
+    vec2i offset = camera().camera_position;
+    if (camera_zoom().update_value(&offset)) {
+        camera().refresh_viewport();
+        camera().go_to_pixel(offset, true);
         sound_city().decay_views();
     }
 }
@@ -66,22 +66,22 @@ void widget_map_editor_draw() {
     painter ctx = make_painter();
     auto &data = g_map_editor_data;
     update_zoom_level();
-    set_render_scale(ctx, g_zoom.get_scale());
+    set_render_scale(ctx, camera_zoom().get_scale());
     set_city_clip_rectangle(ctx);
 
-    g_screen_city.render_ctx.init();
+    screen_city().render_ctx.init();
     map_render_clear();
     ImageDraw::clear_render_commands();
 
     ctx.view->foreach_valid_map_tile(ctx,
-      [](vec2i pixel, tile2i tile, painter& ctx) { g_screen_city.draw_isometric_flat(pixel, tile, ctx); });
-    g_screen_city.apply_water_frames();
+      [](vec2i pixel, tile2i tile, painter& ctx) { screen_city().draw_isometric_flat(pixel, tile, ctx); });
+    screen_city().apply_water_frames();
     ctx.view->foreach_valid_map_tile(ctx,
-      [](vec2i pixel, tile2i tile, painter& ctx) { g_screen_city.draw_isometric_terrain_height(pixel, tile, ctx); });
+      [](vec2i pixel, tile2i tile, painter& ctx) { screen_city().draw_isometric_terrain_height(pixel, tile, ctx); });
     ImageDraw::apply_render_commands(ctx, "editor_draw_flat");
 
     ctx.view->foreach_valid_map_tile(ctx,
-      [](vec2i pixel, tile2i tile, painter& ctx) { g_screen_city.draw_isometric_nonterrain_height(pixel, tile, ctx); });
+      [](vec2i pixel, tile2i tile, painter& ctx) { screen_city().draw_isometric_nonterrain_height(pixel, tile, ctx); });
     ImageDraw::apply_render_commands(ctx, "editor_draw_height");
 
     map_editor_tool_draw(ctx, data.current_tile);
@@ -92,10 +92,10 @@ void widget_map_editor_draw() {
 }
 
 static void update_city_view_coords(int x, int y, tile2i* tile) {
-    screen_tile screen = g_camera.pixel_to_screentile({x, y});
+    screen_tile screen = camera().pixel_to_screentile({x, y});
     if (screen.x != -1 && screen.y != -1) {
-        *tile = g_camera.screen_to_tile(screen);
-        g_camera.set_selected_view_tile(screen);
+        *tile = camera().screen_to_tile(screen);
+        camera().set_selected_view_tile(screen);
     } else {
         *tile = tile2i::invalid;
     }
@@ -104,15 +104,15 @@ static void update_city_view_coords(int x, int y, tile2i* tile) {
 static void scroll_map(const mouse* m) {
     vec2i delta = scroll_state().get_delta(m, scroll_t::type::city);
     if (delta.x || delta.y) {
-        g_camera.scroll(delta.x, delta.y);
+        camera().scroll(delta.x, delta.y);
         sound_city().decay_views();
     }
 }
 
 static int input_coords_in_map(int x, int y) {
     vec2i view_pos, view_size;
-    view_pos = g_camera.offset;
-    view_size = g_camera.size_pixels;
+    view_pos = camera().offset;
+    view_size = camera().size_pixels;
 
     x -= view_pos.x;
     y -= view_pos.y;
@@ -125,8 +125,8 @@ static void handle_touch_scroll(const touch_t * t) {
     if (editor_tool().is_active()) {
         if (t->has_started) {
             vec2i view_pos, view_size;
-            view_pos = g_camera.offset;
-            view_size = g_camera.size_pixels;
+            view_pos = camera().offset;
+            view_size = camera().size_pixels;
             scroll_state().set_custom_margins(view_pos, view_size);
         }
         if (t->has_ended)
@@ -154,10 +154,10 @@ static void handle_touch_scroll(const touch_t * t) {
 
 static void handle_touch_zoom(const touch_t * first, const touch_t * last) {
     if (first->not_click())
-        g_zoom.handle_touch(first, last, g_zoom.get_percentage());
+        camera_zoom().handle_touch(first, last, camera_zoom().get_percentage());
 
     if (first->has_ended || last->has_ended)
-        g_zoom.end_touch();
+        camera_zoom().end_touch();
 }
 
 static void handle_last_touch(void) {
@@ -177,8 +177,8 @@ static bool handle_cancel_construction_button(const touch_t * t) {
         return false;
 
     vec2i view_pos, view_size;
-    view_pos = g_camera.offset;
-    view_size = g_camera.size_pixels;
+    view_pos = camera().offset;
+    view_size = camera().size_pixels;
 
     int box_size = 5 * 16;
     view_size.x -= box_size;
@@ -288,7 +288,7 @@ void widget_map_editor_handle_input(const mouse* m, const hotkeys* h) {
     scroll_map(m);
 
     if (m->is_touch) {
-        g_zoom.handle_mouse(m);
+        camera_zoom().handle_mouse(m);
         handle_touch();
     } else {
         if (m->right.went_down && input_coords_in_map(m->x, m->y) && !editor_tool().is_active())

@@ -141,7 +141,7 @@ void batalion_info_window::update_layout() {
         {2, FORMATION_DOUBLE_LINE_1}, {4, FORMATION_MOP_UP}},
     };
 
-    const int index = (g_camera.orientation == DIR_6_TOP_LEFT || g_camera.orientation == DIR_2_BOTTOM_RIGHT) ? 1 : 0;
+    const int index = (camera().orientation == DIR_6_TOP_LEFT || camera().orientation == DIR_2_BOTTOM_RIGHT) ? 1 : 0;
     const mode_t *offsets;
     if (m->figure_type == FIGURE_INFANTRY)
         offsets = OFFSETS_LEGIONARY[index];

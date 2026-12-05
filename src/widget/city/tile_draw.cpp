@@ -166,7 +166,7 @@ void draw_isometrics_overlay_flat(vec2i pixel, tile2i tile, painter &ctx) {
         return;
     }
 
-    const auto overlay = g_city_overlay.get();
+    const auto overlay = view_overlay().get();
     if (overlay->draw_custom_footprint(pixel, tile, ctx)) {
         /*nothing*/
 
@@ -197,7 +197,7 @@ void draw_isometrics_overlay_flat(vec2i pixel, tile2i tile, painter &ctx) {
         } else if (terrain & TERRAIN_BUILDING) {
             overlay->draw_building_footprint(ctx, pixel, tile, 0);
 
-        } else if (g_screen_city.render_ctx.is_raised_cliff_ground(map_image_at(tile))) {
+        } else if (screen_city().render_ctx.is_raised_cliff_ground(map_image_at(tile))) {
             map_render_set(tile, RENDER_RAISED_TILE);
 
         } else {
@@ -225,7 +225,7 @@ void draw_isometrics_overlay_height(vec2i pixel, tile2i point, painter &ctx) {
         return;
     }
 
-    const auto overlay = g_city_overlay.get();
+    const auto overlay = view_overlay().get();
     if (grid_offset < 0) {
         // Outside map: draw black tile
         //ImageDraw::isometric_from_drawtile(ctx, image_id_from_group(GROUP_TERRAIN_BLACK), pixel, 0);
@@ -263,5 +263,5 @@ void draw_isometrics_overlay_height(vec2i pixel, tile2i point, painter &ctx) {
         //}
     }
 
-    g_city_overlay.get()->draw_custom_top(pixel, point, ctx);
+    view_overlay().get()->draw_custom_top(pixel, point, ctx);
 }

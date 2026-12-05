@@ -101,11 +101,11 @@ void sound_figure_t::play(const event_sound_figure& ev) {
     pcstr group_name = e_figure_sound_tokens.name(group);
     pcstr variant_name = e_figure_sound_variant_tokens.name((e_figure_sound_variant)ev.variant);
 
-    const vec2i tile_pixel = g_camera.tile_to_pixel(f->tile) - g_camera.offset;
-    const int zoom = (int)g_zoom.get_percentage();
-    const vec2i pixel{tile_pixel.x * 100 / zoom + g_camera.offset.x, tile_pixel.y * 100 / zoom + g_camera.offset.y};
-    const int width = g_camera.size_pixels.x;
-    const int height = g_camera.screen_size.y;
+    const vec2i tile_pixel = camera().tile_to_pixel(f->tile) - camera().offset;
+    const int zoom = (int)camera_zoom().get_percentage();
+    const vec2i pixel{tile_pixel.x * 100 / zoom + camera().offset.x, tile_pixel.y * 100 / zoom + camera().offset.y};
+    const int width = camera().size_pixels.x;
+    const int height = camera().screen_size.y;
     bool quiet = false;
     if (pixel.x < 0 || pixel.y < 0 || pixel.x > width || pixel.y > height) {
         if (!heard_out_of_view(f->type)) {

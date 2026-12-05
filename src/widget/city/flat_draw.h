@@ -4,7 +4,7 @@
 
 class building;
 
-// Flat buildings view helpers (Enhanced QoL). Session flag: g_screen_city.buildings_flat_view.
+// Flat buildings view helpers (Enhanced QoL). Session flag: screen_city().buildings_flat_view.
 
 bool city_flat_feature_enabled();
 bool city_flat_view_active();

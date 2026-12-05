@@ -1,4 +1,5 @@
 #include "widget_figure_follow.h"
+#include "core/xvalue.h"
 
 #include "city/city_figures.h"
 #include "city/city_fog_of_war.h"
@@ -21,15 +22,15 @@
 
 #include <algorithm>
 
-declare_console_var_int(figure_follow_refresh_ms, 200)
-declare_console_var_int(figure_follow_size, 160)
-declare_console_var_int(figure_follow_offset_x, 0)
-declare_console_var_int(figure_follow_offset_y, 0)
+declare_console_var_int(figure_follow_refresh_ms, 200) declare_console_var_int(figure_follow_size, 160)
+  declare_console_var_int(figure_follow_offset_x, 0) declare_console_var_int(figure_follow_offset_y, 0)
 
-figure_follow_t g_figure_follow;
+    figure_follow_t& figure_follow() {
+    return xvalue<figure_follow_t>::ref();
+}
 
 static void figure_follow_session_start() {
-    g_figure_follow.stop();
+    figure_follow().stop();
 }
 static events::session_subscriber g_figure_follow_session(&figure_follow_session_start);
 

@@ -610,7 +610,7 @@ declare_console_command_p(spawn_enemy_warship) {
         spawn = tile2i(tilex, tiley);
     } else {
         const mouse &m = mouse::get();
-        spawn = g_screen_city.update_city_view_coords({m.x, m.y});
+        spawn = screen_city().update_city_view_coords({m.x, m.y});
     }
 
     if (!spawn.valid() || !map_water_find_free_tile(spawn)) {

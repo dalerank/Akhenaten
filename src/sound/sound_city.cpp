@@ -352,8 +352,8 @@ void sound_city_t::ambient_note(int channel, vec2i pixel) {
     }
 
     auto& a = ambient;
-    a.view_offset = g_camera.offset;
-    a.view_size = g_camera.size_pixels;
+    a.view_offset = camera().offset;
+    a.view_size = camera().size_pixels;
     const float dx = (float)(pixel.x - (a.view_offset.x + a.view_size.x / 2));
     const float dy = (float)(pixel.y - (a.view_offset.y + a.view_size.y / 2));
     const float dist = std::sqrt(dx * dx + dy * dy);
@@ -443,8 +443,8 @@ bool sound_city_t::ambient_play() {
         *slot = {c.channel, 0.f, c.gain, c.pan, now ? now : 1, true};
     }
 
-    const bool camera_moved = a.last_camera != g_camera.camera_position && a.last_camera != vec2i{-1, -1};
-    a.last_camera = g_camera.camera_position;
+    const bool camera_moved = a.last_camera != camera().camera_position && a.last_camera != vec2i{-1, -1};
+    a.last_camera = camera().camera_position;
     const float duck_target = camera_moved ? (float)cfg.duck_pct / 100.f : 1.f;
     a.duck = approach(a.duck, duck_target, dt / (float)std::max(1, cfg.duck_ms));
 

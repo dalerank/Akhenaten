@@ -255,7 +255,7 @@ static bool write_display_png(pcstr filename, bool notify) {
     if (!filename || !*filename) {
         return false;
     }
-    if (!image_create(g_screen.size(), 0, 1)) {
+    if (!image_create(screen_state().size(), 0, 1)) {
         logs::error("Unable to create memory for screenshot");
         return false;
     }
@@ -297,7 +297,7 @@ static void create_full_city_screenshot() {
     if (!g_window_manager.window_is("window_city") && !g_window_manager.window_is("window_city_military")) {
         return;
     }
-    viewport_t view = g_camera;
+    viewport_t view = camera();
 
     // Extra scroll margin (test framing) expands scroll_min into values that make
     // go_to_pixel(…, false) hit OOB screentile lookup — clear for the stitch pass.
@@ -335,13 +335,13 @@ static void create_full_city_screenshot() {
     }
     memset(canvas, 0, sizeof(color) * city_canvas_pixels.x * canvas_height);
 
-    const float saved_zoom = g_zoom.zoom;
-    const float saved_zoom_target = g_zoom.target;
+    const float saved_zoom = camera_zoom().zoom;
+    const float saved_zoom_target = camera_zoom().target;
 
     int error = 0;
     int base_height = image_set_loop_height_limits(mm_view.min.y, mm_view.max.y);
     int size;
-    g_zoom.set_value(100);
+    camera_zoom().set_value(100);
     graphics_set_clip_rectangle({0, TOP_MENU_HEIGHT}, {canvas_width, canvas_height});
 
     view.set_screen_size(canvas_width + widget_sidebar_city_offset_max(), canvas_height + TOP_MENU_HEIGHT);
@@ -365,7 +365,7 @@ static void create_full_city_screenshot() {
 
             view.go_to_pixel(vec2i{mm_view.min.x + width, current_height}, false);
             g_render.clear_screen();
-            g_screen_city.draw_without_overlay(local_context, 0);
+            screen_city().draw_without_overlay(local_context, 0);
             g_render.save_screen_buffer(local_context, &canvas[width], x_offset, TOP_MENU_HEIGHT + y_offset, image_section_width, canvas_height - y_offset, city_canvas_pixels.x);
         }
 
@@ -377,8 +377,8 @@ static void create_full_city_screenshot() {
         current_height += canvas_height;
     }
 
-    g_zoom.zoom = saved_zoom;
-    g_zoom.target = saved_zoom_target;
+    camera_zoom().zoom = saved_zoom;
+    camera_zoom().target = saved_zoom_target;
 
     graphics_reset_clip_rectangle();
 

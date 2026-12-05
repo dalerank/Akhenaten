@@ -99,7 +99,7 @@ bool platform_t::run_main_loop(platform_pump_frame_cb pump_frame, platform_shoul
 }
 
 void platform_t::screen_warp_mouse(int *x, int *y) {
-    g_platform_screen.warp_mouse(x, y);
+    platform_screen().warp_mouse(x, y);
 }
 
 void platform_t::show_virtual_keyboard(const uint8_t *text, int max_length) {

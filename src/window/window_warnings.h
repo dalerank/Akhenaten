@@ -47,4 +47,4 @@ struct window_warnings : autoconfig_window_t<window_warnings> {
     warning* new_warning();
 };
 
-extern window_warnings g_warning_manager;
+window_warnings& warning_manager();

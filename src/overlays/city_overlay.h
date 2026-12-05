@@ -91,7 +91,7 @@ struct city_view_overlay {
     void reset();
 };
 
-extern city_view_overlay g_city_overlay;
+city_view_overlay& view_overlay();
 
 template<e_overlay TYPE>
 struct city_overlay_t : public city_overlay {

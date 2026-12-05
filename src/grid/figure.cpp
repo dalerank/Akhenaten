@@ -105,7 +105,7 @@ xspan<figure_draw> map_figures_in_row(const viewport_t& view, tile2i tile) {
     vec2i pixel_begin_scr = view.pixel_to_viewport(pixel_begin);
     vec2i pixel_end_scr = view.pixel_to_viewport(pixel_end);
 
-    const float scale = g_zoom.get_scale();
+    const float scale = camera_zoom().get_scale();
     if (pixel_end_scr.x < 0 || pixel_end_scr.y < 0 || pixel_begin_scr.x * scale > view.size_pixels.x
         || pixel_begin_scr.y * scale > view.size_pixels.y) {
         return {};

@@ -31,7 +31,7 @@ static void draw_cancel_construction() {
     if (!mouse::get().is_touch || !editor_tool().is_active()) {
         return;
     }
-    vec2i view_size = g_camera.size_pixels;
+    vec2i view_size = camera().size_pixels;
     view_size.x -= 4 * 16;
     ui::panel({view_size.x - 4, 40}, {3, 2}, UiFlags_PanelInner);
     ui::eimage(image_id_from_group(GROUP_OK_CANCEL_SCROLL_BUTTONS) + 4, vec2i{view_size.x, 44});

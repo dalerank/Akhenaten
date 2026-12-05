@@ -187,7 +187,7 @@ bool akhenaten_launcher_t::crash_dialog_allowed() {
 }
 
 void akhenaten_launcher_t::show_crash_message(const char* title, const char* message) {
-    g_platform_screen.show_error_message_box(title, message);
+    platform_screen().show_error_message_box(title, message);
 }
 
 bool akhenaten_launcher_t::abort_startup(int code) {
@@ -438,18 +438,18 @@ bool akhenaten_launcher_t::create_window(bool options_window_shown) {
         game_features::gameopt_display_size.set(g_args.get_window_size());
     }
 
-    if (!g_platform_screen.create("Akhenaten", g_args.get_renderer(), g_args.is_fullscreen(),
+    if (!platform_screen().create("Akhenaten", g_args.get_renderer(), g_args.is_fullscreen(),
           g_args.get_display_scale_percentage(), g_args.get_window_size())) {
         logs::info("Exiting: SDL create window failed");
         return abort_startup(-2);
     }
 
-    g_screen.cli_fullscreen = g_args.is_fullscreen();
+    screen_state().cli_fullscreen = g_args.is_fullscreen();
     // The window was created from the cfg/CLI mode; keep the in-game flag in step with it.
-    g_screen.set_fullscreen(g_args.is_fullscreen());
+    screen_state().set_fullscreen(g_args.is_fullscreen());
     if (g_args.has_window_pos()) {
         const auto& pos = g_args.get_window_pos();
-        g_platform_screen.move(pos.x, pos.y);
+        platform_screen().move(pos.x, pos.y);
     }
     return true;
 }
@@ -613,7 +613,7 @@ void akhenaten_launcher_t::teardown() {
     logs::info("Exiting game");
     game.exit();
     js_vm_shutdown();
-    g_platform_screen.destroy();
+    platform_screen().destroy();
     SDL_Quit();
 }
 

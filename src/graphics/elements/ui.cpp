@@ -1608,8 +1608,8 @@ void ui::einput::load(archive arch, element* parent, items& elems) {
 
 void ui::einput::draw(UiFlags flags) {
     scr_pos = g_state.offset() + pos;
-    _box.x = scr_pos.x - g_screen.dialog_offset.x;
-    _box.y = scr_pos.y - g_screen.dialog_offset.y;
+    _box.x = scr_pos.x - screen_state().dialog_offset.x;
+    _box.y = scr_pos.y - screen_state().dialog_offset.y;
     _box.multiline = _multiline ? 1 : 0;
     _box.allow_punctuation = _allow_punctuation;
     _box.host_input = this;

@@ -19,4 +19,4 @@ private:
     svector<figure_snapshot, MAX_THUMBNAILS> figure_images_;
 };
 
-extern figure_info_thumbnails g_figure_info_thumbnails;
+figure_info_thumbnails& figure_thumbnails();

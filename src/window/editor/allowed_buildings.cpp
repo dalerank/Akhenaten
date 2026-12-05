@@ -82,7 +82,7 @@ void editor_check_zoo_resources(void) {
 
 static void draw_foreground(int) {
     editor_check_zoo_resources();
-    ui::begin_widget(g_screen.dialog_offset);
+    ui::begin_widget(screen_state().dialog_offset);
 
     ui::panel(vec2i{16, 32}, {38, 26}, UiFlags_PanelOuter);
 

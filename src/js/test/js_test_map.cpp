@@ -206,7 +206,7 @@ static void __test_figure_set_tile_raw(int fid, int x, int y) {
 ANK_FUNCTION_3(__test_figure_set_tile_raw);
 
 static void __test_map_figure_sort_by_y() {
-    map_figure_sort_by_y(g_camera);
+    map_figure_sort_by_y(camera());
 }
 ANK_FUNCTION(__test_map_figure_sort_by_y);
 

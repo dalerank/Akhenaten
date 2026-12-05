@@ -92,7 +92,7 @@ namespace ghost_draw {
     }
 
     vec2i end_pixel(const build_planner& planner) {
-        return g_camera.lookup_tile_to_pixel(planner.end);
+        return camera().lookup_tile_to_pixel(planner.end);
     }
 
     vec2i pixel_coord_offset(painter& ctx, const build_planner& planner, int row, int column) {

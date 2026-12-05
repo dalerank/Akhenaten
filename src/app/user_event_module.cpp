@@ -19,7 +19,7 @@ void user_event_module_t::handle_resize(SDL_Event* ev) {
         return;
     }
 
-    g_platform_screen.set_window_size(INTPTR(ev->user.data1), INTPTR(ev->user.data2));
+    platform_screen().set_window_size(INTPTR(ev->user.data1), INTPTR(ev->user.data2));
 }
 
 void user_event_module_t::handle_fullscreen(SDL_Event* ev) {
@@ -27,7 +27,7 @@ void user_event_module_t::handle_fullscreen(SDL_Event* ev) {
         return;
     }
 
-    g_platform_screen.set_fullscreen();
+    platform_screen().set_fullscreen();
 }
 
 void user_event_module_t::handle_windowed(SDL_Event* ev) {
@@ -35,7 +35,7 @@ void user_event_module_t::handle_windowed(SDL_Event* ev) {
         return;
     }
 
-    g_platform_screen.set_windowed();
+    platform_screen().set_windowed();
 }
 
 void user_event_module_t::handle_center_window(SDL_Event* ev) {
@@ -43,7 +43,7 @@ void user_event_module_t::handle_center_window(SDL_Event* ev) {
         return;
     }
 
-    g_platform_screen.center_window();
+    platform_screen().center_window();
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_user_event_module) {

@@ -53,7 +53,7 @@ static void draw_background(int) {
 
 static void draw_foreground(int) {
     auto& data = g_edit_price_change_data;
-    ui::begin_widget(g_screen.dialog_offset);
+    ui::begin_widget(screen_state().dialog_offset);
 
     ui::panel(vec2i{0, 100}, {38, 11}, UiFlags_PanelOuter);
     ui::label(44, 95, {20, 114}, FONT_LARGE_BLACK_ON_LIGHT);
@@ -98,7 +98,8 @@ static void set_year(int value) {
 }
 
 static void button_year(int param1, int param2) {
-    window_numeric_input_show(g_screen.dialog_offset.x + 100, g_screen.dialog_offset.y + 50, 3, 999, set_year);
+    window_numeric_input_show(screen_state().dialog_offset.x + 100, screen_state().dialog_offset.y + 50, 3, 999,
+      set_year);
 }
 
 static void set_resource(int value) {
@@ -107,7 +108,8 @@ static void set_resource(int value) {
 }
 
 static void button_resource(int param1, int param2) {
-    window_select_list_show(g_screen.dialog_offset.x + 25, g_screen.dialog_offset.y + 40, 23, 16, set_resource);
+    window_select_list_show(screen_state().dialog_offset.x + 25, screen_state().dialog_offset.y + 40, 23, 16,
+      set_resource);
 }
 
 static void button_toggle_rise(int param1, int param2) {
@@ -121,7 +123,8 @@ static void set_amount(int value) {
 }
 
 static void button_amount(int param1, int param2) {
-    window_numeric_input_show(g_screen.dialog_offset.x + 460, g_screen.dialog_offset.y + 50, 2, 99, set_amount);
+    window_numeric_input_show(screen_state().dialog_offset.x + 460, screen_state().dialog_offset.y + 50, 2, 99,
+      set_amount);
 }
 
 static void button_delete(int param1, int param2) {

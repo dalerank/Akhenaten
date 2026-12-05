@@ -1,4 +1,5 @@
 #include "platform/screen.h"
+#include "core/xvalue.h"
 
 #include "core/calc.h"
 #include "graphics/boilerplate.h"
@@ -14,7 +15,9 @@
 // SDL_log
 #include <SDL.h>
 
-platform_screen_t g_platform_screen;
+platform_screen_t& platform_screen() {
+    return xvalue<platform_screen_t>::ref();
+}
 
 SDL_Window* as_sdl_window(void* window) {
     return static_cast<SDL_Window*>(window);
@@ -73,7 +76,7 @@ void platform_screen_t::destroy() {
 }
 
 bool platform_screen_t::resize(int width, int height, int /*save*/) {
-    g_screen.set_resolution(width, height);
+    screen_state().set_resolution(width, height);
     return true;
 }
 
@@ -173,7 +176,7 @@ int system_is_fullscreen_only(void) {
 
 void system_reload_textures(void) {
     create_textures();
-    g_screen.set_resolution(VITA_DISPLAY_WIDTH, VITA_DISPLAY_HEIGHT);
+    screen_state().set_resolution(VITA_DISPLAY_WIDTH, VITA_DISPLAY_HEIGHT);
 }
 
 int system_save_screen_buffer(void* pixels) {

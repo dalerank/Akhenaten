@@ -34,19 +34,19 @@ pcstr display_options_video_get_mode(int index) {
 ANK_FUNCTION_1(display_options_video_get_mode)
 
 bool __display_options_is_fullscreen() {
-    return g_platform_screen.is_window_fullscreen();
+    return platform_screen().is_window_fullscreen();
 }
 ANK_FUNCTION(__display_options_is_fullscreen)
 
 // Resolution shown in the list: the fullscreen render resolution when fullscreen, else the window size.
 vec2i __display_options_get_resolution() {
-    const vec2i wsize = g_platform_screen.get_window_size();
-    return g_platform_screen.render_base_size(wsize.x, wsize.y);
+    const vec2i wsize = platform_screen().get_window_size();
+    return platform_screen().render_base_size(wsize.x, wsize.y);
 }
 ANK_FUNCTION(__display_options_get_resolution)
 
 void __display_options_set_fullscreen_resolution(int width, int height) {
-    g_platform_screen.set_fullscreen_resolution({width, height});
+    platform_screen().set_fullscreen_resolution({width, height});
 }
 ANK_FUNCTION_2(__display_options_set_fullscreen_resolution)
 
@@ -68,12 +68,12 @@ bool __platform_is_android() {
 ANK_FUNCTION(__platform_is_android)
 
 int __display_options_get_scale() {
-    return g_platform_screen.get_scale();
+    return platform_screen().get_scale();
 }
 ANK_FUNCTION(__display_options_get_scale)
 
 int __display_options_set_scale(int pct) {
-    return g_platform_screen.scale_display(pct);
+    return platform_screen().scale_display(pct);
 }
 ANK_FUNCTION_1(__display_options_set_scale)
 
@@ -83,6 +83,6 @@ void __display_options_save() {
 ANK_FUNCTION(__display_options_save)
 
 vec2i __display_options_get_window_size() {
-    return g_platform_screen.get_window_size();
+    return platform_screen().get_window_size();
 }
 ANK_FUNCTION(__display_options_get_window_size)

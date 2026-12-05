@@ -52,7 +52,7 @@ static void draw_background(int) {
 }
 
 static void draw_foreground(int) {
-    ui::begin_widget(g_screen.dialog_offset);
+    ui::begin_widget(screen_state().dialog_offset);
 
     ui::panel(vec2i{0, 0}, {40, 23}, UiFlags_PanelOuter);
     ui::label(44, 94, {20, 14}, FONT_LARGE_BLACK_ON_LIGHT);

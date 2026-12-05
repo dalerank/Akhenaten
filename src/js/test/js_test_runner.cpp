@@ -367,7 +367,7 @@ ANK_FUNCTION_1(__test_set_campaign_scenario_id);
 
 // Resizes the window behind the game's back, as a drag on its frame does: only the SIZE_CHANGED event follows.
 static void __test_window_os_resize(int w, int h) {
-    SDL_SetWindowSize((SDL_Window *)g_platform_screen.sdl_window(), w, h);
+    SDL_SetWindowSize((SDL_Window*)platform_screen().sdl_window(), w, h);
 }
 ANK_FUNCTION_2(__test_window_os_resize);
 
@@ -476,12 +476,12 @@ static void __test_camera_center_building(int bid) {
 
     // Instant collapse — animated widget_sidebar_expanded_collapse() leaves the
     // expanded chrome on screen until the slide finishes (and screenshots skip that).
-    g_camera.toggle_sidebar(1);
+    camera().toggle_sidebar(1);
 
     // Zoom OUT = higher percentage (zoom_min=25 is close-up, zoom_max=250 is far).
     // 180 fits a 20×20 two-tier stepped pyramid in a ~1200×770 collapsed viewport.
-    g_zoom.set_scale(180.f);
-    g_camera.set_extra_scroll_margin(120);
+    camera_zoom().set_scale(180.f);
+    camera().set_extra_scroll_margin(120);
 
     // Tall brick courses draw upward from the footprint. Aim slightly NW of the
     // geometric centre so the on-screen mass (not the SE tip) lands mid-viewport.
@@ -490,27 +490,27 @@ static void __test_camera_center_building(int bid) {
         const int aim = height_layers - 1;
         c = c.shifted(-aim, -aim);
     }
-    g_camera.go_to_mappoint(c);
+    camera().go_to_mappoint(c);
 
     logs::info("[test-camera] tile=%d,%d cam=%d,%d zoom=%.0f layers=%d collapsed=%d vp=%d,%d", c.x(), c.y(),
-      g_camera.camera_position.x, g_camera.camera_position.y, g_zoom.get_percentage(), height_layers,
-      (int)g_camera.sidebar_collapsed, g_camera.size_pixels.x, g_camera.size_pixels.y);
+      camera().camera_position.x, camera().camera_position.y, camera_zoom().get_percentage(), height_layers,
+      (int)camera().sidebar_collapsed, camera().size_pixels.x, camera().size_pixels.y);
 }
 ANK_FUNCTION_1(__test_camera_center_building);
 
 static void __camera_scroll(int dx, int dy) {
     // Unclamped nudge for screenshot framing.
-    g_camera.camera_position.x += dx;
-    g_camera.camera_position.y += dy;
-    g_camera.tile_internal.x = g_camera.camera_position.x / TILE_WIDTH_PIXELS;
-    g_camera.tile_internal.y = g_camera.camera_position.y / HALF_TILE_HEIGHT_PIXELS;
-    g_camera.tile_internal.y &= ~1;
-    g_camera.update_derived_camera_state();
+    camera().camera_position.x += dx;
+    camera().camera_position.y += dy;
+    camera().tile_internal.x = camera().camera_position.x / TILE_WIDTH_PIXELS;
+    camera().tile_internal.y = camera().camera_position.y / HALF_TILE_HEIGHT_PIXELS;
+    camera().tile_internal.y &= ~1;
+    camera().update_derived_camera_state();
 }
 ANK_FUNCTION_2(__camera_scroll);
 
 static void __camera_sidebar_collapsed(int collapsed) {
-    g_camera.toggle_sidebar(collapsed ? 1 : 0);
+    camera().toggle_sidebar(collapsed ? 1 : 0);
 }
 ANK_FUNCTION_1(__camera_sidebar_collapsed);
 

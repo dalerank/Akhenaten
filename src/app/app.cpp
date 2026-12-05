@@ -78,7 +78,7 @@ void app_handle_close_request() {
 
 void app_terminate(const char* message) noexcept {
     logs::critical("%s", message);
-    g_platform_screen.show_error_message_box("CRASHED", message);
+    platform_screen().show_error_message_box("CRASHED", message);
 
     std::terminate();
 }
@@ -127,13 +127,13 @@ void application_t::handle_window_event(void* ev) {
         mouse::ref().set_inside_window(0);
         break;
     case SDL_WINDOWEVENT_SIZE_CHANGED:
-        if (!g_platform_screen.ignore_window_size_changed()) {
-            g_platform_screen.resize(event.data1, event.data2, 1);
+        if (!platform_screen().ignore_window_size_changed()) {
+            platform_screen().resize(event.data1, event.data2, 1);
         }
         break;
     case SDL_WINDOWEVENT_MOVED:
         logs::info("Window move to coordinates x: %d y: %d\n", (int)event.data1, (int)event.data2);
-        g_platform_screen.move(event.data1, event.data2);
+        platform_screen().move(event.data1, event.data2);
         break;
 
     case SDL_WINDOWEVENT_SHOWN:
@@ -183,7 +183,7 @@ void application_t::subscribe_events() {
     events::subscribe_permanent([](event_app_center_screen ev) { app_post_event(USER_EVENT_CENTER_WINDOW); });
 
     events::subscribe_permanent(
-      [](event_app_toggle_fullscreen ev) { app_fullscreen(!g_platform_screen.is_window_fullscreen()); });
+      [](event_app_toggle_fullscreen ev) { app_fullscreen(!platform_screen().is_window_fullscreen()); });
 
     events::subscribe_permanent([](event_app_screenshot ev) { graphics_save_screenshot(SCREENSHOT_DISPLAY); });
 

@@ -1,4 +1,5 @@
 #include "window_city.h"
+#include "core/xvalue.h"
 #include "city/city_finance.h"
 #include "window/message_dialog.h"
 
@@ -39,7 +40,6 @@
 #include "input/scroll.h"
 #include "platform/platform.h"
 
-window_city g_window_city;
 
 static void button_cancel_construction(int, int) {
     logs::info("[build-btn] CANCEL callback build_type=%d in_progress=%d", (int)city_planner().build_type,
@@ -51,8 +51,8 @@ static void button_cancel_construction(int, int) {
 static void button_confirm_construction(int, int) {
     logs::info("[build-btn] CONFIRM callback build_type=%d in_progress=%d draggable=%d sel=%d cur=%d",
       (int)city_planner().build_type, city_planner().in_progress ? 1 : 0, city_planner().draggable() ? 1 : 0,
-      g_screen_city.selected_tile.grid_offset(), g_screen_city.current_tile.grid_offset());
-    g_screen_city.confirm_construction_placement();
+      screen_city().selected_tile.grid_offset(), screen_city().current_tile.grid_offset());
+    screen_city().confirm_construction_placement();
     logs::info("[build-btn] CONFIRM done build_type=%d in_progress=%d", (int)city_planner().build_type,
       city_planner().in_progress ? 1 : 0);
 }
@@ -70,7 +70,7 @@ static bool construction_buttons_visible() {
 }
 
 static vec2i construction_buttons_base_pos() {
-    return {g_camera.size_pixels.x - 4 * 16, 44};
+    return {camera().size_pixels.x - 4 * 16, 44};
 }
 
 static int construction_buttons_count() {
@@ -115,7 +115,7 @@ int window_city::draw_background(UiFlags flags) {
 }
 
 void window_city::draw_paused_panel() {
-    ui::dispatch_autoconfig_es_event(&g_window_city, __func__, {});
+    ui::dispatch_autoconfig_es_event(&window_city::instance(), __func__, {});
 }
 
 void window_city_draw_time_left_panel() {
@@ -200,7 +200,7 @@ static bool handle_construction_buttons(const mouse *m) {
                    "btns={cancel:(%d,%d,%dx%d) confirm:(%d,%d,%dx%d)} build=%d progress=%d",
           t->start_point.x, t->start_point.y, t->current_point.x, t->current_point.y, hit_start, hit_cur,
           in_region ? 1 : 0, t->has_started, t->has_ended, t->has_moved, t->was_click(), base.x, base.y,
-          g_camera.size_pixels.x, g_camera.size_pixels.y, base.x, base.y, construction_buttons[0].width,
+          camera().size_pixels.x, camera().size_pixels.y, base.x, base.y, construction_buttons[0].width,
           construction_buttons[0].height, base.x + construction_buttons[1].x, base.y + construction_buttons[1].y,
           construction_buttons[1].width, construction_buttons[1].height, (int)city_planner().build_type,
           city_planner().in_progress ? 1 : 0);
@@ -253,9 +253,9 @@ bool window_city_draw_construction_cost_and_size() {
         return false;
     }
 
-    ui::push(ui::cmd_t::clip_set, ui::opt::Pos{g_camera.offset}, ui::opt::Size{g_camera.size_pixels});
-    screen_tile screen = g_camera.selected_tile;
-    int inverted_scale = calc_percentage<int>(100, g_zoom.get_percentage());
+    ui::push(ui::cmd_t::clip_set, ui::opt::Pos{camera().offset}, ui::opt::Size{camera().size_pixels});
+    screen_tile screen = camera().selected_tile;
+    int inverted_scale = calc_percentage<int>(100, camera_zoom().get_percentage());
     int x = calc_adjust_with_percentage(screen.x, inverted_scale);
     int y = calc_adjust_with_percentage(screen.y, inverted_scale);
 
@@ -296,7 +296,7 @@ void window_city::draw_foreground(UiFlags flags) {
         draw_paused_panel();
         window_city_draw_time_left_panel();
         draw_construction_buttons();
-        g_figure_follow.draw_panel();
+        figure_follow().draw_panel();
     }
 
     window_city_draw_construction_cost_and_size();
@@ -326,7 +326,7 @@ static void cycle_legion(void) {
 
         if (current_legion_id > 0) {
             const formation* m = formations().get(current_legion_id);
-            g_camera.go_to_mappoint(m->home);
+            camera().go_to_mappoint(m->home);
         }
     }
 }
@@ -349,7 +349,7 @@ void window_city::handle_input(const mouse* m, const hotkeys* h) {
         return;
     }
 
-    if (g_figure_follow.handle_escape(h)) {
+    if (figure_follow().handle_escape(h)) {
         city_has_loaded = true;
         return;
     }
@@ -363,12 +363,12 @@ void window_city::handle_input(const mouse* m, const hotkeys* h) {
         return;
     }
 
-    if (g_figure_follow.handle_mouse(m)) {
+    if (figure_follow().handle_mouse(m)) {
         city_has_loaded = true;
         return;
     }
 
-    g_screen_city.handle_input(m, h);
+    screen_city().handle_input(m, h);
     city_has_loaded = true;
 }
 
@@ -378,11 +378,11 @@ void window_city::draw_all() {
 }
 
 void window_city_draw_all() {
-    g_window_city.draw_all();
+    window_city::instance().draw_all();
 }
 
 void window_city_draw_panels() {
-    g_window_city.draw_background(UiFlags_None);
+    window_city::instance().draw_background(UiFlags_None);
 }
 
 bool window_is_city_view() {
@@ -393,11 +393,11 @@ bool window_is_city_view() {
 
 void window_city_draw() {
     OZZY_PROFILER_FUNCTION();
-    g_figure_follow.capture_if_due();
+    figure_follow().capture_if_due();
     painter ctx = make_painter();
-    g_screen_city.draw(ctx);
+    screen_city().draw(ctx);
 
-    g_warning_manager.draw_foreground(0);
+    warning_manager().draw_foreground(0);
 }
 
 void window_city::init_city() {
@@ -412,17 +412,14 @@ static void window_city_subscribe_events() {
 static events::session_subscriber g_window_city_session(&window_city_subscribe_events);
 
 window_city &window_city::instance() {
-    return g_window_city;
+    return xvalue<window_city>::ref();
 }
 
 void window_city::show() {
-    static window_type window = {
-        "window_city",
-        [](int flags) { instance().draw_background(flags); },
-        [](int flags) { instance().draw_foreground(flags); },
-        [](const mouse *m, const hotkeys *h) { instance().handle_input(m, h); },
-        [](tooltip_context *c) { g_screen_city.draw_tooltip(c); }
-    };
+    static window_type window = {"window_city", [](int flags) { instance().draw_background(flags); },
+      [](int flags) { instance().draw_foreground(flags); },
+      [](const mouse* m, const hotkeys* h) { instance().handle_input(m, h); },
+      [](tooltip_context* c) { screen_city().draw_tooltip(c); }};
     window.sim_time_runs = true;
     window.city_sounds = true;
 

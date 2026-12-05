@@ -58,7 +58,7 @@ static void draw_background(int) {
 }
 
 static void draw_foreground(int) {
-    ui::begin_widget(g_screen.dialog_offset);
+    ui::begin_widget(screen_state().dialog_offset);
 
     ui::panel(vec2i{16, 32}, {38, 26}, UiFlags_PanelOuter);
 
@@ -178,7 +178,8 @@ static void button_rating_value(int rating, int param2) {
     default:
         return;
     }
-    window_numeric_input_show(g_screen.dialog_offset.x + 280, g_screen.dialog_offset.y + 100, 3, 100, callback);
+    window_numeric_input_show(screen_state().dialog_offset.x + 280, screen_state().dialog_offset.y + 100, 3, 100,
+      callback);
 }
 
 static void button_time_limit_toggle(int param1, int param2) {
@@ -186,7 +187,7 @@ static void button_time_limit_toggle(int param1, int param2) {
 }
 
 static void button_time_limit_years(int param1, int param2) {
-    window_numeric_input_show(g_screen.dialog_offset.x + 280, g_screen.dialog_offset.y + 200, 3, 999,
+    window_numeric_input_show(screen_state().dialog_offset.x + 280, screen_state().dialog_offset.y + 200, 3, 999,
       [](int value) { scenario_editor().set_time_limit(value); });
 }
 
@@ -195,7 +196,7 @@ static void button_survival_toggle(int param1, int param2) {
 }
 
 static void button_survival_years(int param1, int param2) {
-    window_numeric_input_show(g_screen.dialog_offset.x + 280, g_screen.dialog_offset.y + 200, 3, 999,
+    window_numeric_input_show(screen_state().dialog_offset.x + 280, screen_state().dialog_offset.y + 200, 3, 999,
       [](int value) { scenario_editor().set_survival_time(value); });
 }
 
@@ -204,7 +205,7 @@ static void button_population_toggle(int param1, int param2) {
 }
 
 static void button_population_value(int param1, int param2) {
-    window_numeric_input_show(g_screen.dialog_offset.x + 280, g_screen.dialog_offset.y + 200, 5, 99999,
+    window_numeric_input_show(screen_state().dialog_offset.x + 280, screen_state().dialog_offset.y + 200, 5, 99999,
       [](int value) { scenario_editor().set_population(value); });
 }
 

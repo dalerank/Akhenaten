@@ -39,10 +39,10 @@ static void city_hotkeys_subscribe_events() {
             window_city_show();
         }
 
-        if (g_city_overlay.current == overlay) {
-            g_city_overlay.set(OVERLAY_NONE);
+        if (view_overlay().current == overlay) {
+            view_overlay().set(OVERLAY_NONE);
         } else {
-            g_city_overlay.set(overlay);
+            view_overlay().set(overlay);
         }
     });
 
@@ -50,7 +50,7 @@ static void city_hotkeys_subscribe_events() {
         if (g_window_manager.window_is("window_city_military")) {
             window_city_show();
         }
-        g_city_overlay.toggle();
+        view_overlay().toggle();
     });
 
     events::subscribe([](event_toggle_flat_buildings) {

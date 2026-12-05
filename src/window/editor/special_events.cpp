@@ -49,7 +49,7 @@ static void draw_background(int) {
 }
 
 static void draw_foreground(int) {
-    ui::begin_widget(g_screen.dialog_offset);
+    ui::begin_widget(screen_state().dialog_offset);
 
     ui::panel(vec2i{16, 32}, {30, 26}, UiFlags_PanelOuter);
 
@@ -141,7 +141,7 @@ static void button_earthquake_severity(int param1, int param2) {
 }
 
 static void button_earthquake_year(int param1, int param2) {
-    window_numeric_input_show(g_screen.dialog_offset.x + 190, g_screen.dialog_offset.y + 100, 3, 999,
+    window_numeric_input_show(screen_state().dialog_offset.x + 190, screen_state().dialog_offset.y + 100, 3, 999,
       [](int value) { scenario_editor().earthquake_set_year(value); });
 }
 
@@ -150,7 +150,7 @@ static void button_gladiator_toggle(int param1, int param2) {
 }
 
 static void button_gladiator_year(int param1, int param2) {
-    window_numeric_input_show(g_screen.dialog_offset.x + 190, g_screen.dialog_offset.y + 100, 3, 999,
+    window_numeric_input_show(screen_state().dialog_offset.x + 190, screen_state().dialog_offset.y + 100, 3, 999,
       [](int value) { scenario_editor().gladiator_revolt_set_year(value); });
 }
 

@@ -58,4 +58,4 @@ private:
     void restore_window_decorations();
 };
 
-extern platform_screen_t g_platform_screen;
+platform_screen_t& platform_screen();

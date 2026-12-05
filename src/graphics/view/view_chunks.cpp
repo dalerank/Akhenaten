@@ -5,7 +5,7 @@
 #include "io/io_buffer.h"
 
 void city_view_orientation_chunk::bind_data(io_buffer* iob) {
-    auto& data = g_camera;
+    auto& data = camera();
 
     iob->bind(BIND_SIGNATURE_INT32, &data.orientation);
 
@@ -18,7 +18,7 @@ void city_view_orientation_chunk::bind_data(io_buffer* iob) {
 }
 
 void city_view_camera_chunk::bind_data(io_buffer* iob) {
-    auto& data = g_camera;
+    auto& data = camera();
 
     iob->bind(BIND_SIGNATURE_INT32, &data.tile_internal.x);
     iob->bind(BIND_SIGNATURE_INT32, &data.tile_internal.y);

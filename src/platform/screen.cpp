@@ -1,4 +1,5 @@
 #include "platform/screen.h"
+#include "core/xvalue.h"
 
 #include "core/calc.h"
 #include "core/log.h"
@@ -21,7 +22,9 @@
 
 #include <stdlib.h>
 
-platform_screen_t g_platform_screen;
+platform_screen_t& platform_screen() {
+    return xvalue<platform_screen_t>::ref();
+}
 
 namespace {
 SDL_Window* as_sdl_window(void* window) {
@@ -30,8 +33,8 @@ SDL_Window* as_sdl_window(void* window) {
 } // namespace
 
 static int get_max_scale_percentage(int pixel_width, int pixel_height) {
-    int width_scale_pct = pixel_width * 100 / g_platform_screen.minimum.x;
-    int height_scale_pct = pixel_height * 100 / g_platform_screen.minimum.y;
+    int width_scale_pct = pixel_width * 100 / platform_screen().minimum.x;
+    int height_scale_pct = pixel_height * 100 / platform_screen().minimum.y;
     return SDL_min(width_scale_pct, height_scale_pct);
 }
 
@@ -208,7 +211,7 @@ bool platform_screen_t::resize(int pixel_width, int pixel_height, int save) {
         // The first size (at startup, before any script ran) is not a change to re-layout for.
         const bool had_size = screen_width() > 0 && screen_height() > 0;
         const bool changed = had_size && (logical_width != screen_width() || logical_height != screen_height());
-        g_screen.set_resolution(logical_width, logical_height);
+        screen_state().set_resolution(logical_width, logical_height);
         if (changed) {
             js_vm_request_ui_relayout();
         }
@@ -273,7 +276,7 @@ void platform_screen_t::restore_window_decorations() {
 // Startup reads fullscreen from the cfg's window_mode, not gameopt_fullscreen: keep both in step.
 void platform_screen_t::store_window_mode(bool fullscreen) {
     g_args.set_window_mode(!fullscreen);
-    g_screen.cli_fullscreen = fullscreen;
+    screen_state().cli_fullscreen = fullscreen;
     arguments::store(g_args);
 }
 
@@ -306,7 +309,7 @@ int platform_screen_t::scale_display(int display_scale_percentage) {
 }
 
 void platform_screen_t::move(int x, int y) {
-    if (!g_screen.is_fullscreen()) {
+    if (!screen_state().is_fullscreen()) {
         pos.x = x;
         pos.y = y;
         centered = 0;
@@ -345,7 +348,7 @@ void platform_screen_t::set_fullscreen() {
         }
     }
 
-    g_screen.set_fullscreen(true);
+    screen_state().set_fullscreen(true);
     store_window_mode(true);
     refresh_render_size();
 }
@@ -365,7 +368,7 @@ void platform_screen_t::set_windowed() {
     if (SDL_GetWindowGrab(as_sdl_window(window)) == SDL_TRUE) {
         SDL_SetWindowGrab(as_sdl_window(window), SDL_FALSE);
     }
-    g_screen.set_fullscreen(false);
+    screen_state().set_fullscreen(false);
     store_window_mode(false);
     refresh_render_size();
 }
@@ -392,7 +395,7 @@ void platform_screen_t::set_window_size(int pixel_width, int pixel_height) {
     if (SDL_GetWindowGrab(as_sdl_window(window)) == SDL_TRUE) {
         SDL_SetWindowGrab(as_sdl_window(window), SDL_FALSE);
     }
-    g_screen.set_fullscreen(false);
+    screen_state().set_fullscreen(false);
     game_features::gameopt_display_size.set({pixel_width, pixel_height});
     g_args.set_window_size({pixel_width, pixel_height});
     store_window_mode(false);
@@ -416,7 +419,7 @@ void platform_screen_t::recreate_texture() {
         SDL_DisplayMode mode;
         SDL_GetWindowDisplayMode(as_sdl_window(window), &mode);
         const vec2i base = render_base_size(mode.w, mode.h);
-        g_screen.set_resolution(scale_pixels_to_logical(base.x), scale_pixels_to_logical(base.y));
+        screen_state().set_resolution(scale_pixels_to_logical(base.x), scale_pixels_to_logical(base.y));
         platform_renderer_create_render_texture(screen_width(), screen_height());
     }
 }

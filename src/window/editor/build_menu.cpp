@@ -92,8 +92,8 @@ static void draw_background(int) {
 }
 
 static int get_sidebar_x_offset(void) {
-    vec2i view_pos = g_camera.offset;
-    vec2i view_size = g_camera.size_pixels;
+    vec2i view_pos = camera().offset;
+    vec2i view_size = camera().size_pixels;
     return view_pos.x + view_size.x;
 }
 

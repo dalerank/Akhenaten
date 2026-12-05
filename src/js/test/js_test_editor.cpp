@@ -520,7 +520,7 @@ int __test_editor_map_generate_invalid_count(int first, int count) {
 ANK_FUNCTION_2(__test_editor_map_generate_invalid_count);
 
 static int __test_pending_water_frames() {
-    return g_screen_city.pending_water_frames();
+    return screen_city().pending_water_frames();
 }
 ANK_FUNCTION(__test_pending_water_frames);
 

@@ -21,7 +21,6 @@ struct window_city : public autoconfig_window_t<window_city> {
     void draw_all();
 };
 
-extern window_city g_window_city;
 extern bool city_has_loaded;
 
 // True for the three windows that show the city view and share its overlays.

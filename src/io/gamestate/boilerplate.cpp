@@ -463,7 +463,7 @@ void GamestateIO::start_loaded_file() {
 
     map_moisture_recompute_profile();
 
-    g_camera.init();
+    camera().init();
     map_orientation_update_buildings();
     // Corners first: the off-map ring mirrors them, and mirroring corners a later load has already cleared
     // would give that load a different ring.

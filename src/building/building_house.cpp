@@ -1446,8 +1446,8 @@ void building_house::update_fade_alpha() {
     auto &d = runtime_data();
 
     // Check if cursor is over this house building
-    extern screen_city_t g_screen_city;
-    tile2i current_tile = g_screen_city.current_tile;
+    screen_city_t& screen_city();
+    tile2i current_tile = screen_city().current_tile;
 
     bool is_hovered = false;
     if (current_tile.valid()) {

@@ -306,7 +306,7 @@ void clouds_t::draw(painter &ctx, const vec2i offset, const vec2i view_size) {
 void clouds_t::draw_debug(painter &ctx) {
     OZZY_PROFILER_FUNCTION();
 
-    const float scale = g_zoom.get_scale();
+    const float scale = camera_zoom().get_scale();
     const int view_w = (int)(ctx.view->size_pixels.x / scale) + 64;
     const int view_h = (int)(ctx.view->size_pixels.y / scale) + 64;
     char str[64];
@@ -367,7 +367,7 @@ void clouds_t::draw_city(painter &ctx) {
       ctx.view->camera_position.y - mm_view.min.y,
     };
 
-    const float zoom = g_zoom.get_scale();
+    const float zoom = camera_zoom().get_scale();
     const vec2i view_size = {
       std::max(1, (int)(ctx.view->size_pixels.x / zoom)),
       std::max(1, (int)(ctx.view->size_pixels.y / zoom)),
@@ -387,6 +387,6 @@ public:
 void ANK_REGISTER_APPLICATION_MODULE(register_city_clouds_module) {
     static clouds_system system;
     g_simulation.register_system(&system);
-    g_screen_city.add_screen_space_effect([](painter& ctx) { clouds().draw_city(ctx); });
+    screen_city().add_screen_space_effect([](painter& ctx) { clouds().draw_city(ctx); });
     g_debug.add_render_handler("clouds", [](painter& ctx) { clouds().draw_debug(ctx); });
 }

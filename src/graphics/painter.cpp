@@ -471,7 +471,7 @@ sprite_resource_icon::sprite_resource_icon(e_resource res) {
 
 painter make_painter() {
     painter ctx;
-    ctx.view = &g_camera;
+    ctx.view = &camera();
     ctx.renderer = g_render.renderer();
     ctx.global_render_scale = g_render.scale();
 

@@ -64,7 +64,7 @@ void tooltip_context::draw_tooltip_impl() {
 
     int height = 16 * lines + 10;
     int x, y;
-    if (mpos.x < g_screen.dialog_offset.x + width + 100) {
+    if (mpos.x < screen_state().dialog_offset.x + width + 100) {
         x = mpos.x + 20;
     } else {
         x = mpos.x - width - 20;
@@ -86,7 +86,7 @@ void tooltip_context::draw_tooltip_impl() {
     //    break;
     //default:
     {
-        if (mpos.y < g_screen.dialog_offset.y + 200)
+        if (mpos.y < screen_state().dialog_offset.y + 200)
             y = mpos.y + 40;
         else
             y = mpos.y - 62;
@@ -145,10 +145,10 @@ void tooltip_context::draw_overlay_tooltip() {
 }
 
 void tooltip_context::draw_tile_tooltip() {
-    screen_tile screen = g_camera.pixel_to_screentile({mpos.x, mpos.y});
+    screen_tile screen = camera().pixel_to_screentile({mpos.x, mpos.y});
     if (screen.x != -1 && screen.y != -1) {
-        tile2i tile = g_camera.screen_to_tile(screen);
-        g_camera.set_selected_view_tile(screen);
+        tile2i tile = camera().screen_to_tile(screen);
+        camera().set_selected_view_tile(screen);
 
         int x, y;
         int width = 60;

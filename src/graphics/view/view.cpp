@@ -1,6 +1,7 @@
 ﻿#include "view.h"
 
 #include <cmath>
+#include "core/xvalue.h"
 
 #include "io/io_buffer.h"
 #include "core/calc.h"
@@ -23,10 +24,12 @@
 #include "input/mouse.h"
 #include "core/profiler.h"
 
-viewport_t g_camera;
+viewport_t& camera() {
+    return xvalue<viewport_t>::ref();
+}
 
 static void camera_start_session() {
-    g_camera.reset_orientation();
+    camera().reset_orientation();
 }
 static events::session_subscriber g_camera_session(&camera_start_session);
 
@@ -37,7 +40,7 @@ carera_scrollable viewport_t::get_scrollable_pixel_limits(float p) {
     carera_scrollable result;
     result.min.x = scroll_min_screentile.x * TILE_WIDTH_PIXELS;
     result.min.y = scroll_min_screentile.y * HALF_TILE_HEIGHT_PIXELS;
-    p = p < 0 ? g_zoom.get_percentage() : p;
+    p = p < 0 ? camera_zoom().get_percentage() : p;
     result.max.x = scroll_max_screentile.x * TILE_WIDTH_PIXELS - calc_adjust_with_percentage<int>(size_pixels.x, p);
     result.max.y = scroll_max_screentile.y * HALF_TILE_HEIGHT_PIXELS - calc_adjust_with_percentage<int>(size_pixels.y, p);
 
@@ -67,7 +70,7 @@ bool viewport_t::can_update(float p) {
 }
 
 void viewport_t::set_viewport(int x_offset, int y_offset, int width, int height) {
-    const float zoom = g_zoom.get_percentage();
+    const float zoom = camera_zoom().get_percentage();
     offset = vec2i(x_offset, y_offset);
     size_pixels = vec2i{width - 2, height};
     size_tiles = vec2i{
@@ -234,8 +237,9 @@ void viewport_t::update_derived_camera_state() {
     };
     render_start_tile = {tile_internal.x - 4, tile_internal.y - 8};
     render_start_pixel = {
-        -(4 * TILE_WIDTH_PIXELS),
-        offset.y - 11 * HALF_TILE_HEIGHT_PIXELS + calc_adjust_with_percentage<int>(TOP_MENU_HEIGHT, g_zoom.get_percentage()),
+      -(4 * TILE_WIDTH_PIXELS),
+      offset.y - 11 * HALF_TILE_HEIGHT_PIXELS
+        + calc_adjust_with_percentage<int>(TOP_MENU_HEIGHT, camera_zoom().get_percentage()),
     };
     render_start_pixel -= camera_pixel_offset_internal;
     camera_corner_offset = screen_to_tile(tile_internal).grid_offset();
@@ -248,8 +252,8 @@ void viewport_t::update_derived_camera_state() {
         tile_internal.x * TILE_WIDTH_PIXELS + camera_position.x,
         tile_internal.y * HALF_TILE_HEIGHT_PIXELS + camera_position.y,
     };
-    const int tx = (int)(size_pixels.x / (TILE_WIDTH_PIXELS * g_zoom.get_scale()));
-    const int ty = (int)(2 * size_pixels.y / (TILE_HEIGHT_PIXELS * g_zoom.get_scale()));
+    const int tx = (int)(size_pixels.x / (TILE_WIDTH_PIXELS * camera_zoom().get_scale()));
+    const int ty = (int)(2 * size_pixels.y / (TILE_HEIGHT_PIXELS * camera_zoom().get_scale()));
     camera_max_tile = {
         scroll_max_screentile.x - tx,
         (scroll_max_screentile.y - ty) & ~1,
@@ -361,8 +365,8 @@ vec2i viewport_t::pixel_to_camera_coord(vec2i pixel, bool relative) const {
 
     pixel = pixel_to_viewport(pixel);
 
-    pixel.x = calc_adjust_with_percentage<int>(pixel.x, g_zoom.get_percentage());
-    pixel.y = calc_adjust_with_percentage<int>(pixel.y, g_zoom.get_percentage());
+    pixel.x = calc_adjust_with_percentage<int>(pixel.x, camera_zoom().get_percentage());
+    pixel.y = calc_adjust_with_percentage<int>(pixel.y, camera_zoom().get_percentage());
 
     pixel += relative ? vec2i{0, 0} : camera_position;
     return pixel;
@@ -407,7 +411,7 @@ void viewport_t::frame_begin() {
 
 void viewport_t::init() {
     screentile_lookup.calculate();
-    g_zoom.set_scale(100.0f);
+    camera_zoom().set_scale(100.0f);
     widget_minimap_invalidate();
 }
 

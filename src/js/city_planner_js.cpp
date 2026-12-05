@@ -221,7 +221,7 @@ bool __map_has_figure_at(tile2i tile) {
 ANK_FUNCTION_1(__map_has_figure_at);
 
 vec2i __lookup_tile_to_pixel(tile2i t) {
-    return g_camera.lookup_tile_to_pixel(t);
+    return camera().lookup_tile_to_pixel(t);
 }
 ANK_FUNCTION_1(__lookup_tile_to_pixel);
 

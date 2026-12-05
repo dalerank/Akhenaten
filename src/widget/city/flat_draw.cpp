@@ -40,7 +40,7 @@ bool city_flat_feature_enabled() {
 
 bool city_flat_view_active() {
     city_flat_view_sync_feature();
-    return g_screen_city.buildings_flat_view;
+    return screen_city().buildings_flat_view;
 }
 
 void city_flat_clear_raised() {
@@ -59,14 +59,14 @@ void city_flat_erase_raised(int main_building_id) {
 void city_flat_view_set(bool on) {
     ensure_mission_reset_hook();
     if (!city_flat_feature_enabled()) {
-        g_screen_city.buildings_flat_view = false;
+        screen_city().buildings_flat_view = false;
         city_flat_clear_raised();
         return;
     }
     if (!on) {
         city_flat_clear_raised();
     }
-    g_screen_city.buildings_flat_view = on;
+    screen_city().buildings_flat_view = on;
 }
 
 void city_flat_view_toggle() {
@@ -74,16 +74,16 @@ void city_flat_view_toggle() {
     if (!city_flat_feature_enabled()) {
         return;
     }
-    city_flat_view_set(!g_screen_city.buildings_flat_view);
+    city_flat_view_set(!screen_city().buildings_flat_view);
 }
 
 void city_flat_view_reset() {
-    g_screen_city.buildings_flat_view = false;
+    screen_city().buildings_flat_view = false;
     city_flat_clear_raised();
 }
 
 void city_flat_view_sync_feature() {
-    if (!city_flat_feature_enabled() && g_screen_city.buildings_flat_view) {
+    if (!city_flat_feature_enabled() && screen_city().buildings_flat_view) {
         city_flat_view_reset();
     }
 }
@@ -155,10 +155,10 @@ int city_flat_building_texture_id(const building &b) {
 
 bool city_flat_should_flatten_building(const building &b) {
     // Read-only: no sync_feature (called from parallel city draw workers).
-    if (!city_flat_feature_enabled() || !g_screen_city.buildings_flat_view) {
+    if (!city_flat_feature_enabled() || !screen_city().buildings_flat_view) {
         return false;
     }
-    if (g_city_overlay.current != OVERLAY_NONE) {
+    if (view_overlay().current != OVERLAY_NONE) {
         return false;
     }
     if (!city_flat_building_alive(b)) {

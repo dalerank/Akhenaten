@@ -162,7 +162,7 @@ bool game_init(game_opts opts) {
     }
 
     game_session().init_state();
-    g_camera.reset_orientation();
+    camera().reset_orientation();
 
     if (g_args.is_editor()) {
         return game_init_editor();
@@ -188,8 +188,8 @@ bool game_init_editor() {
     game_file_editor_clear_data();
     game_file_editor_create_scenario(2);
 
-    if (g_camera.sidebar_collapsed) {
-        g_camera.toggle_sidebar();
+    if (camera().sidebar_collapsed) {
+        camera().toggle_sidebar();
     }
 
     editor_set_active(1);
@@ -247,7 +247,7 @@ void game_t::update() {
 void game_t::frame_begin() {
     OZZY_PROFILER_FUNCTION();
     frame_events().frame++;
-    g_camera.frame_begin();
+    camera().frame_begin();
     draw_phase::scope draw_scope;
     window_draw(false);
 }

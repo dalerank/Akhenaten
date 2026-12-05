@@ -14,10 +14,18 @@ struct screen_t {
     void set_fullscreen(bool v);
 };
 
-extern screen_t g_screen;
+screen_t& screen_state();
 
-inline int screen_width() { return g_screen.width; }
-inline int screen_height() { return g_screen.height; }
+inline int screen_width() {
+    return screen_state().width;
+}
+inline int screen_height() {
+    return screen_state().height;
+}
 
-inline int screen_dialog_offset_x() { return g_screen.dialog_offset.x; }
-inline int screen_dialog_offset_y() { return g_screen.dialog_offset.y; }
+inline int screen_dialog_offset_x() {
+    return screen_state().dialog_offset.x;
+}
+inline int screen_dialog_offset_y() {
+    return screen_state().dialog_offset.y;
+}

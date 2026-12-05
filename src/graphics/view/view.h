@@ -113,4 +113,4 @@ struct figure_draw_cache_data_t;
 
 using minimap_draw_callback = void(vec2i pixel, tile2i point);
 
-extern viewport_t g_camera;
+viewport_t& camera();

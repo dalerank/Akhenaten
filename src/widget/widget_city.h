@@ -78,6 +78,6 @@ struct screen_city_t {
     bool allow_building_info(tile2i tile);
 };
 
-extern screen_city_t g_screen_city;
+screen_city_t& screen_city();
 
 void set_city_clip_rectangle(painter &ctx);

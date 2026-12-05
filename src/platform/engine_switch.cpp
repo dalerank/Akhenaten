@@ -72,10 +72,10 @@ namespace {
         argv = {program.u8string()};
 #endif
         argv.push_back(pharaoh_folder());
-        if (g_platform_screen.is_window_fullscreen()) {
+        if (platform_screen().is_window_fullscreen()) {
             argv.push_back("--fullscreen");
         } else {
-            const vec2i size = g_platform_screen.get_window_size();
+            const vec2i size = platform_screen().get_window_size();
             bstring32 size_arg;
             size_arg.printf("%dx%d", size.x, size.y);
             argv.push_back("--window");

@@ -92,8 +92,8 @@ static void create_blank_map(int size) {
     scenario_editor().create(size);
     clear_map_data();
     map_image_init_edges();
-    g_camera.go_to_corner_tile(screen_tile(76, 152), true);
-    g_camera.reset_orientation();
+    camera().go_to_corner_tile(screen_tile(76, 152), true);
+    camera().reset_orientation();
 }
 
 static void prepare_map_for_editing(void) {
@@ -115,7 +115,7 @@ static void prepare_map_for_editing(void) {
     map_natives_init_editor();
     routing().update_all();
 
-    g_camera.init();
+    camera().init();
     game_pace().paused = false;
 }
 

@@ -308,9 +308,9 @@ void game_debug_terrain_paint_draw() {
     const bool is_open = debug_windows().terrain_paint;
     if (is_open != s_prev_open) {
         if (is_open) {
-            g_camera.set_extra_scroll_margin(36);
+            camera().set_extra_scroll_margin(36);
         } else {
-            g_camera.set_extra_scroll_margin(0);
+            camera().set_extra_scroll_margin(0);
             editor_tool().deactivate();
         }
         s_prev_open = is_open;

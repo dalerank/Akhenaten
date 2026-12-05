@@ -31,7 +31,7 @@ static void draw_background(int) {
 }
 
 static void draw_foreground(int) {
-    ui::begin_widget(g_screen.dialog_offset);
+    ui::begin_widget(screen_state().dialog_offset);
 
     ui::panel(vec2i{128, 44}, {20, 10}, UiFlags_PanelOuter);
 
@@ -69,7 +69,8 @@ static void set_year(int value) {
 }
 
 static void button_year(int param1, int param2) {
-    window_numeric_input_show(g_screen.dialog_offset.x + 140, g_screen.dialog_offset.y + 80, 4, 9999, set_year);
+    window_numeric_input_show(screen_state().dialog_offset.x + 140, screen_state().dialog_offset.y + 80, 4, 9999,
+      set_year);
 }
 
 void window_editor_start_year_show(void) {

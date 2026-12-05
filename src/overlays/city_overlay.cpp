@@ -1,5 +1,6 @@
 ﻿#include "city_overlay.h"
 #include "game/game_events.h"
+#include "core/xvalue.h"
 
 #include "grid/building.h"
 #include "grid/terrain.h"
@@ -70,7 +71,7 @@ bool city_overlay::is_drawable_farm_corner(tile2i tile) const {
         return false;
     }
 
-    int map_orientation = g_camera.orientation;
+    int map_orientation = camera().orientation;
     int xy = map_property_multi_tile_xy(tile);
     if (map_orientation == DIR_0_TOP_RIGHT && xy == EDGE_X0Y2) {
         return true;
@@ -90,7 +91,7 @@ bool city_overlay::is_drawable_building_corner(tile2i tile, tile2i main, int siz
         return false;
     }
 
-    int map_orientation = g_camera.orientation;
+    int map_orientation = camera().orientation;
     tile2i offset_main;
     int offset = size - 1;
     if (map_orientation == DIR_0_TOP_RIGHT) {
@@ -125,42 +126,42 @@ const tooltips_t &city_overlay::get_tooltips(const xstring &level) const {
 }
 
 void __city_overlay_set_tooltip(pcstr text) {
-    if (const city_overlay* overlay = g_city_overlay.get()) {
+    if (const city_overlay* overlay = view_overlay().get()) {
         const_cast<city_overlay*>(overlay)->current_tooltip = localization().xtext_from_key(text);
     }
 }
 ANK_FUNCTION_1(__city_overlay_set_tooltip)
 
 void __city_overlay_set_column_height(int height) {
-    if (const city_overlay* overlay = g_city_overlay.get()) {
+    if (const city_overlay* overlay = view_overlay().get()) {
         const_cast<city_overlay *>(overlay)->current_column_height = height;
     }
 }
 ANK_FUNCTION_1(__city_overlay_set_column_height)
 
 void __city_overlay_set_column_color(int color) {
-    if (const city_overlay* overlay = g_city_overlay.get()) {
+    if (const city_overlay* overlay = view_overlay().get()) {
         const_cast<city_overlay *>(overlay)->current_column_color = color;
     }
 }
 ANK_FUNCTION_1(__city_overlay_set_column_color)
 
 void __city_overlay_set_show_figure(int show) {
-    if (const city_overlay* overlay = g_city_overlay.get()) {
+    if (const city_overlay* overlay = view_overlay().get()) {
         const_cast<city_overlay *>(overlay)->current_show_figure = (show != 0);
     }
 }
 ANK_FUNCTION_1(__city_overlay_set_show_figure)
 
 void __city_overlay_set_show_building(int show) {
-    if (const city_overlay* overlay = g_city_overlay.get()) {
+    if (const city_overlay* overlay = view_overlay().get()) {
         const_cast<city_overlay *>(overlay)->current_show_building = (show != 0);
     }
 }
 ANK_FUNCTION_1(__city_overlay_set_show_building)
 
 void __city_overlay_set_color_mask(int mask) {
-    if (const city_overlay* overlay = g_city_overlay.get()) {
+    if (const city_overlay* overlay = view_overlay().get()) {
         const_cast<city_overlay *>(overlay)->current_color_mask = (color)mask;
     }
 }
@@ -299,7 +300,7 @@ void city_overlay::draw_building_footprint(painter &ctx, vec2i pos, tile2i tile,
     if (show_building(b)) {
         color color_mask = color_mask_building_def(b);
         if (b->is_farm()) {
-            if (is_drawable_farmhouse(tile, g_camera.orientation)) {
+            if (is_drawable_farmhouse(tile, camera().orientation)) {
                 auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
                 command.image_id = map_image_at(tile);
                 command.pixel = pos;
@@ -462,13 +463,15 @@ void city_overlay::draw_building_top(vec2i pixel, tile2i tile, painter &ctx) con
     if (show_building(b)) {
         color color_mask = color_mask_building_def(b);
         map_render_set(tile, RENDER_TALL_TILE);
-        g_screen_city.draw_isometric_nonterrain_height(pixel, tile, color_mask, ctx);
+        screen_city().draw_isometric_nonterrain_height(pixel, tile, color_mask, ctx);
         return;
     }
 
     draw_overlay_building_column(b, pixel, tile, ctx);
 }
-city_view_overlay g_city_overlay;
+city_view_overlay& view_overlay() {
+    return xvalue<city_view_overlay>::ref();
+}
 
 void city_view_overlay::reset() {
     current = OVERLAY_NONE;
@@ -491,15 +494,15 @@ void city_view_overlay::set(e_overlay overlay) {
 }
 
 void ANK_PERMANENT_CALLBACK(event_game_mission_pre_load, ev) {
-    g_city_overlay.reset();
+    view_overlay().reset();
 }
 
 int __city_get_current_overlay() {
-    return g_city_overlay.current;
+    return view_overlay().current;
 }
 ANK_FUNCTION(__city_get_current_overlay)
 
 void __city_set_current_overlay(int overlay) {
-    g_city_overlay.set((e_overlay)overlay);
+    view_overlay().set((e_overlay)overlay);
 }
 ANK_FUNCTION_1(__city_set_current_overlay)

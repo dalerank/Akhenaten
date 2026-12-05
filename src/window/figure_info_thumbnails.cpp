@@ -1,14 +1,16 @@
 #include "figure_info_thumbnails.h"
+#include "core/xvalue.h"
 
 #include "dev/debug.h"
 #include "graphics/painter.h"
 #include "js/js_game.h"
 #include "widget/widget_city.h"
 
-declare_console_var_int(figure_small_image_x, -32)
-declare_console_var_int(figure_small_image_y, -48)
+declare_console_var_int(figure_small_image_x, -32) declare_console_var_int(figure_small_image_y, -48)
 
-figure_info_thumbnails g_figure_info_thumbnails;
+  figure_info_thumbnails& figure_thumbnails() {
+    return xvalue<figure_info_thumbnails>::ref();
+}
 
 void figure_info_thumbnails::clear() {
     figure_images_.clear();
@@ -27,7 +29,7 @@ void figure_info_thumbnails::prepare_thumbnail(int index, figure_id id) {
 
 void figure_info_thumbnails::finish() {
     painter ctx = make_painter();
-    g_screen_city.draw(ctx);
+    screen_city().draw(ctx);
 }
 
 int figure_info_thumbnails::texture(int index) const {
@@ -38,6 +40,6 @@ int figure_info_thumbnails::texture(int index) const {
 }
 
 int __figure_info_tab_texture(int index) {
-    return g_figure_info_thumbnails.texture(index);
+    return figure_thumbnails().texture(index);
 }
 ANK_FUNCTION_1(__figure_info_tab_texture)

@@ -26,10 +26,7 @@ void ank_global_obj_bind_field(js_State *J, js_StringNode name, tile2i *ptr) {
     js_setproperty(J, -2, name);
 }
 
-ANK_GLOBAL_OBJECT(g_screen, __screen,
-    width,
-    height,
-    dialog_offset);
+ANK_GLOBAL_OBJECT(screen_state(), __screen, width, height, dialog_offset);
 
 bool __game_paused() {
     return game_pace().paused;

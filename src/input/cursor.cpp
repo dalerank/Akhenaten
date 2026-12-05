@@ -414,7 +414,7 @@ void input_cursor_update(xstring window) {
         mouse_set_cursor(CURSOR_SWORD);
     } else if (window == "window_city_transport") {
         const int ship_id = window_city_transport_figure_id();
-        const tile2i tile = g_screen_city.current_tile;
+        const tile2i tile = screen_city().current_tile;
         const e_transport_pick_mode mode = window_city_transport_pick_mode();
         bool allowed = false;
         if (mode == TRANSPORT_PICK_FORMATION) {

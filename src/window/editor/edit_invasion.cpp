@@ -58,7 +58,7 @@ static void draw_background(int) {
 
 static void draw_foreground(int) {
     auto& data = g_edit_invasion_data;
-    ui::begin_widget(g_screen.dialog_offset);
+    ui::begin_widget(screen_state().dialog_offset);
 
     ui::panel(vec2i{0, 100}, {38, 11}, UiFlags_PanelOuter);
     ui::label(44, 22, {14, 114}, FONT_LARGE_BLACK_ON_LIGHT);
@@ -105,7 +105,8 @@ static void set_year(int value) {
 }
 
 static void button_year(int param1, int param2) {
-    window_numeric_input_show(g_screen.dialog_offset.x + 100, g_screen.dialog_offset.y + 50, 3, 999, set_year);
+    window_numeric_input_show(screen_state().dialog_offset.x + 100, screen_state().dialog_offset.y + 50, 3, 999,
+      set_year);
 }
 
 static void set_amount(int value) {
@@ -114,7 +115,8 @@ static void set_amount(int value) {
 }
 
 static void button_amount(int param1, int param2) {
-    window_numeric_input_show(g_screen.dialog_offset.x + 60, g_screen.dialog_offset.y + 50, 3, 200, set_amount);
+    window_numeric_input_show(screen_state().dialog_offset.x + 60, screen_state().dialog_offset.y + 50, 3, 200,
+      set_amount);
 }
 
 static void set_type(int value) {
@@ -123,7 +125,8 @@ static void set_type(int value) {
 }
 
 static void button_type(int param1, int param2) {
-    window_select_list_show(g_screen.dialog_offset.x + 100, g_screen.dialog_offset.y + 120, 34, 4, set_type);
+    window_select_list_show(screen_state().dialog_offset.x + 100, screen_state().dialog_offset.y + 120, 34, 4,
+      set_type);
 }
 
 static void set_from(int value) {
@@ -134,7 +137,8 @@ static void set_from(int value) {
 static void button_from(int param1, int param2) {
     auto& data = g_edit_invasion_data;
     if (data.invasion.type != INVASION_TYPE_DISTANT_BATTLE)
-        window_select_list_show(g_screen.dialog_offset.x + 330, g_screen.dialog_offset.y + 50, 35, 9, set_from);
+        window_select_list_show(screen_state().dialog_offset.x + 330, screen_state().dialog_offset.y + 50, 35, 9,
+          set_from);
 }
 
 static void set_attack(int value) {
@@ -145,7 +149,8 @@ static void set_attack(int value) {
 static void button_attack(int param1, int param2) {
     auto& data = g_edit_invasion_data;
     if (data.invasion.type != INVASION_TYPE_DISTANT_BATTLE)
-        window_select_list_show(g_screen.dialog_offset.x + 120, g_screen.dialog_offset.y + 120, 36, 5, set_attack);
+        window_select_list_show(screen_state().dialog_offset.x + 120, screen_state().dialog_offset.y + 120, 36, 5,
+          set_attack);
 }
 
 static void button_delete(int param1, int param2) {

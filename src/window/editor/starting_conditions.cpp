@@ -43,7 +43,7 @@ static void draw_background(int) {
 }
 
 static void draw_foreground(int) {
-    ui::begin_widget(g_screen.dialog_offset);
+    ui::begin_widget(screen_state().dialog_offset);
 
     ui::panel(vec2i{0, 28}, {30, 28}, UiFlags_PanelOuter);
 
@@ -102,7 +102,7 @@ static void handle_input(const mouse* m, const hotkeys* h) {
 }
 
 static void button_rank(int param1, int param2) {
-    window_select_list_show(g_screen.dialog_offset.x + 40, g_screen.dialog_offset.y + 56, 32, 10,
+    window_select_list_show(screen_state().dialog_offset.x + 40, screen_state().dialog_offset.y + 56, 32, 10,
       [](int value) { scenario_editor().set_player_rank(value); });
 }
 
@@ -111,12 +111,12 @@ static void button_start_year(int param1, int param2) {
 }
 
 static void button_initial_funds(int param1, int param2) {
-    window_numeric_input_show(g_screen.dialog_offset.x + 120, g_screen.dialog_offset.y + 56, 5, 99999,
+    window_numeric_input_show(screen_state().dialog_offset.x + 120, screen_state().dialog_offset.y + 56, 5, 99999,
       [](int value) { scenario_editor().set_initial_funds(value); });
 }
 
 static void button_rescue_loan(int param1, int param2) {
-    window_numeric_input_show(g_screen.dialog_offset.x + 120, g_screen.dialog_offset.y + 56, 5, 99999,
+    window_numeric_input_show(screen_state().dialog_offset.x + 120, screen_state().dialog_offset.y + 56, 5, 99999,
       [](int value) { scenario_editor().set_rescue_loan(value); });
 }
 
@@ -135,8 +135,8 @@ static void set_milestone_year(int value) {
 
 static void button_milestone(int milestone_pct, int param2) {
     dialog_milestone_pct = milestone_pct;
-    window_numeric_input_show(
-      g_screen.dialog_offset.x + 120, g_screen.dialog_offset.y + 210, 3, 999, set_milestone_year);
+    window_numeric_input_show(screen_state().dialog_offset.x + 120, screen_state().dialog_offset.y + 210, 3, 999,
+      set_milestone_year);
 }
 
 void window_editor_starting_conditions_show(void) {

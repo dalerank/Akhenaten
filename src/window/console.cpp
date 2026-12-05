@@ -39,7 +39,7 @@ static void init(void) {
 }
 
 static void draw_foreground(int) {
-    const vec2i base = g_screen.dialog_offset;
+    const vec2i base = screen_state().dialog_offset;
     ui::panel_abs(base + vec2i{128, 160}, {24, 8});
     ui::text_centered_abs("Console", base + vec2i{128, 172}, 384, FONT_LARGE_BLACK_ON_LIGHT);
     ui::text_abs(ui::str(13, 5), base + vec2i{352, 256}, FONT_NORMAL_BLACK_ON_LIGHT);

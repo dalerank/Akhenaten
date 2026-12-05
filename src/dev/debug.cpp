@@ -134,7 +134,7 @@ void debug_draw_sprite_box(int x, int y, const image_t* img, float scale, color 
 }
 
 void debug_draw_tile_box(int x, int y, color rect, color bb, int tile_size_x, int tile_size_y) {
-    float scale = g_zoom.get_scale();
+    float scale = camera_zoom().get_scale();
 
     int left_x = x;
     int left_y = y + HALF_TILE_HEIGHT_PIXELS;
@@ -161,7 +161,7 @@ void debug_draw_tile_box(int x, int y, color rect, color bb, int tile_size_x, in
 }
 
 void debug_draw_tile_top_bb(int x, int y, int height, color color, int size) {
-    float scale = g_zoom.get_scale();
+    float scale = camera_zoom().get_scale();
 
     int left_x = x;
     int left_bottom = y + HALF_TILE_HEIGHT_PIXELS;

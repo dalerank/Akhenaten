@@ -47,7 +47,7 @@ void city_view_foreach_minimap_tile(int x_offset, int y_offset, int absolute_x, 
         int x_abs = absolute_x - 4;
         for (int x_rel = -4; x_rel < width_tiles; x_rel++, x_abs++, screen_x += 2) {
             if (x_abs >= 0 && x_abs < (2 * GRID_LENGTH) + 1 && y_abs >= 0 && y_abs < (2 * GRID_LENGTH) + 1) {
-                tile2i tile = g_camera.screen_to_tile({ x_abs, y_abs });
+                tile2i tile = camera().screen_to_tile({x_abs, y_abs});
                 callback({ screen_x, screen_y }, tile);
             }
         }
@@ -127,15 +127,15 @@ int minimap_window::handle_mouse(const mouse *m) {
         float xx, yy;
         vec2i relative = get_mouse_relative_pos(m, xx, yy);
         if (relative.x > 0 && relative.y > 0) {
-            auto mm_view = g_camera.get_scrollable_pixel_limits();
-            vec2i view_pos = g_camera.offset;
-            vec2i view_size = g_camera.size_pixels;
+            auto mm_view = camera().get_scrollable_pixel_limits();
+            vec2i view_pos = camera().offset;
+            vec2i view_size = camera().size_pixels;
 
             mm_view.max += view_size;
             vec2i city_canvas_pixels = mm_view.max - mm_view.min;
             vec2i map_pos(city_canvas_pixels.x * xx, city_canvas_pixels.y * yy);
 
-            g_camera.go_to_pixel(mm_view.min + map_pos - view_size / 2, true);
+            camera().go_to_pixel(mm_view.min + map_pos - view_size / 2, true);
             widget_minimap_invalidate();
             mouse_last_coords = { m->x, m->y };
             return true;
@@ -182,8 +182,8 @@ void minimap_window::set_bounds(vec2i ds) {
     absolute_tile = tile2i((GRID_LENGTH - ds.x) / 2 + 1, ((2 * GRID_LENGTH) + 1 - ds.y) / 2);
 
     //    int camera_x, camera_y;
-    tile2i camera_tile = g_camera.camera_mappoint;
-    vec2i view_size_tiles = g_camera.size_tiles;
+    tile2i camera_tile = camera().camera_mappoint;
+    vec2i view_size_tiles = camera().size_tiles;
 
     if ((scenario_map_data()->width - ds.x) / 2 > 0) {
         if (camera_tile.x() < absolute_tile.x()) {
@@ -370,9 +370,9 @@ void minimap_window::draw_minimap_tile(vec2i screen, tile2i point) {
 }
 
 void minimap_window::draw_viewport_rectangle() {
-    tile2i camera_tile = g_camera.camera_mappoint;
-    vec2i camera_pixels = g_camera.camera_pixel_offset_internal;
-    vec2i view_size_tiles = g_camera.size_tiles;
+    tile2i camera_tile = camera().camera_mappoint;
+    vec2i camera_pixels = camera().camera_pixel_offset_internal;
+    vec2i view_size_tiles = camera().size_tiles;
 
     int x_offset = screen_offset.x + 2 * (camera_tile.x() - absolute_tile.x()) - 2 + camera_pixels.x / 30;
     x_offset = std::max(x_offset, screen_offset.x);
@@ -481,8 +481,8 @@ void rebuild_minimap_preview() {
         return;
     }
 
-    if (g_camera.screentile_lookup.tables.empty()) {
-        g_camera.init();
+    if (camera().screentile_lookup.tables.empty()) {
+        camera().init();
     }
 
     // Drop the previous preview texture. graphics_save_to_texture only reuses a

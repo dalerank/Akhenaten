@@ -39,6 +39,4 @@ struct zoom_t {
 };
 ANK_CONFIG_STRUCT(zoom_t, zoom_default, zoom_min, zoom_max, zoom_epsilon, zoom_lerp_coeff, zoom_speed)
 
-extern zoom_t g_zoom;
-
-
+zoom_t& camera_zoom();

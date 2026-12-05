@@ -1,4 +1,5 @@
 #include "widget/widget_city.h"
+#include "core/xvalue.h"
 #include "sound/sound_speech.h"
 #include "widget/city/placement_preview.h"
 #include "core/draw_phase.h"
@@ -94,7 +95,9 @@ struct city_view_postrender_ev {
 };
 ANK_REGISTER_STRUCT_WRITER(city_view_postrender_ev, reserved)
 
-screen_city_t g_screen_city;
+screen_city_t& screen_city() {
+    return xvalue<screen_city_t>::ref();
+}
 
 // Flat-pass workers draw the advanced water frame but must not write the image grid;
 // the main thread stores the queued frames once the workers have joined.
@@ -144,11 +147,11 @@ void set_city_clip_rectangle(painter &ctx) {
 
 void screen_city_t::update_zoom_level(painter &ctx) {
     OZZY_PROFILER_FUNCTION();
-    vec2i offset = g_camera.camera_position;
+    vec2i offset = camera().camera_position;
 
-    if (g_zoom.update_value(&offset)) {
-        g_camera.refresh_viewport();
-        g_camera.go_to_pixel(offset, true);
+    if (camera_zoom().update_value(&offset)) {
+        camera().refresh_viewport();
+        camera().go_to_pixel(offset, true);
         sound_city().decay_views();
     }
 }
@@ -156,11 +159,11 @@ void screen_city_t::update_zoom_level(painter &ctx) {
 void screen_city_t::scroll_map(const mouse* m) {
     vec2i delta = scroll_state().get_delta(m, scroll_t::type::city);
     if (delta.x || delta.y) {
-        const screen_tile before = g_camera.tile_internal;
-        g_camera.scroll(delta.x, delta.y);
+        const screen_tile before = camera().tile_internal;
+        camera().scroll(delta.x, delta.y);
         // OG halves the views once per scrolled tile (city_view.c); pixel scrolling would halve them every
         // frame and keep the city silent while the camera moves.
-        if (g_camera.tile_internal != before) {
+        if (camera().tile_internal != before) {
             sound_city().decay_views();
         }
     }
@@ -171,7 +174,7 @@ static tile2i city_planner_cursor_tile_from_mouse() {
     if (is_in_construction_buttons_region({m.x, m.y})) {
         return tile2i::invalid;
     }
-    return g_screen_city.update_city_view_coords({m.x, m.y});
+    return screen_city().update_city_view_coords({m.x, m.y});
 }
 
 static void city_planner_frame_update() {
@@ -179,22 +182,22 @@ static void city_planner_frame_update() {
 }
 
 tile2i screen_city_t::update_city_view_coords(vec2i pixel) {
-    if (!g_camera.contains_pixel(pixel)) {
+    if (!camera().contains_pixel(pixel)) {
         return tile2i::invalid;
     }
 
-    vec2i screen = g_camera.pixel_to_screentile(pixel);
+    vec2i screen = camera().pixel_to_screentile(pixel);
     if (screen.x != -1 && screen.y != -1) {
-        g_camera.set_selected_view_tile(screen);
-        return g_camera.screen_to_tile(screen);
+        camera().set_selected_view_tile(screen);
+        return camera().screen_to_tile(screen);
     }
 
     return tile2i::invalid;
 }
 
 int screen_city_t::input_coords_in_city(int x, int y) {
-    vec2i view_pos = g_camera.offset;
-    vec2i view_size = g_camera.size_pixels;
+    vec2i view_pos = camera().offset;
+    vec2i view_size = camera().size_pixels;
 
     x -= view_pos.x;
     y -= view_pos.y;
@@ -437,7 +440,7 @@ void screen_city_t::draw_figures_overlay(vec2i pixel, tile2i tile, painter &ctx)
             continue;
         }
 
-        if (!g_city_overlay.get()->show_figure(f.f)) {
+        if (!view_overlay().get()->show_figure(f.f)) {
             continue;
         }
 
@@ -1111,9 +1114,9 @@ void screen_city_t::draw_ornaments_overlay(vec2i pixel, tile2i point, painter &c
 
     if (b_id) {
         const building* b = city_buildings().at(grid_offset);
-        if (g_city_overlay.get()->show_building(b)) {
+        if (view_overlay().get()->show_building(b)) {
             color save = force_mask;
-            force_mask = g_city_overlay.get()->color_mask_building_def(b);
+            force_mask = view_overlay().get()->color_mask_building_def(b);
             draw_ornaments_and_animations_height(pixel, point, ctx);
             force_mask = save;
         }
@@ -1130,7 +1133,7 @@ void screen_city_t::draw_with_overlay(painter &ctx, int selected_figure_id) {
     this->selected_figure_id = selected_figure_id;
     city_flat_prepare_draw();
 
-    const auto overlay = g_city_overlay.get();
+    const auto overlay = view_overlay().get();
     if (!overlay) {
         return;
     }
@@ -1180,10 +1183,10 @@ void screen_city_t::draw(painter &ctx) {
     OZZY_PROFILER_FUNCTION();
     render_stats::phase_scope phase(render_stats::phase_record);
     update_zoom_level(ctx);
-    set_render_scale(ctx, g_zoom.get_scale());
+    set_render_scale(ctx, camera_zoom().get_scale());
     set_city_clip_rectangle(ctx);
 
-    if (g_city_overlay.get()) {
+    if (view_overlay().get()) {
         draw_with_overlay(ctx, 0);
     } else {
         draw_without_overlay(ctx, 0);
@@ -1201,7 +1204,7 @@ void screen_city_t::draw_for_figure(painter &ctx, int figure_id) {
     set_city_clip_rectangle(ctx);
     const bool was_read_only = std::exchange(animation_timers().redraw_read_only, true);
 
-    if (g_city_overlay.get()) {
+    if (view_overlay().get()) {
         draw_with_overlay(ctx, figure_id);
     } else {
         draw_without_overlay(ctx, figure_id);
@@ -1356,8 +1359,8 @@ void screen_city_t::handle_touch_scroll(const touch_t * t, bool fore_capture_inp
 
     if (city_planner().build_type) {
         if (t->has_started) {
-            vec2i view_pos = g_camera.offset;
-            vec2i view_size = g_camera.size_pixels;
+            vec2i view_pos = camera().offset;
+            vec2i view_size = camera().size_pixels;
             scroll_state().set_custom_margins(view_pos, view_size);
         }
         if (t->has_ended) {
@@ -1389,10 +1392,10 @@ void screen_city_t::handle_touch_scroll(const touch_t * t, bool fore_capture_inp
 
 static void handle_touch_zoom(const touch_t * first, const touch_t * last) {
     if (first->not_click())
-        g_zoom.handle_touch(first, last, g_zoom.get_percentage());
+        camera_zoom().handle_touch(first, last, camera_zoom().get_percentage());
 
     if (first->has_ended || last->has_ended)
-        g_zoom.end_touch();
+        camera_zoom().end_touch();
 }
 
 void screen_city_t::handle_first_touch(tile2i tile) {
@@ -1542,7 +1545,7 @@ void screen_city_t::military_map_click(int legion_formation_id, tile2i tile) {
 void screen_city_t::handle_input_military(const mouse *m, const hotkeys *h, int legion_formation_id) {
     current_tile = update_city_view_coords(*m);
 
-    if (!g_camera.sidebar_collapsed && widget_minimap_handle_mouse(m)) {
+    if (!camera().sidebar_collapsed && widget_minimap_handle_mouse(m)) {
         return;
     }
 
@@ -1559,7 +1562,7 @@ void screen_city_t::handle_input_military(const mouse *m, const hotkeys *h, int 
 
     if (m->right.went_up || h->escape_pressed) {
         capture_input = false;
-        g_warning_manager.clear_all();
+        warning_manager().clear_all();
         window_city_show();
         return;
     }
@@ -1796,7 +1799,7 @@ void screen_city_t::transport_map_click(int transport_figure_id, int pick_mode, 
 void screen_city_t::handle_input_transport(const mouse *m, const hotkeys *h, int transport_figure_id, int pick_mode) {
     current_tile = update_city_view_coords(*m);
 
-    if (!g_camera.sidebar_collapsed && widget_minimap_handle_mouse(m)) {
+    if (!camera().sidebar_collapsed && widget_minimap_handle_mouse(m)) {
         return;
     }
 
@@ -1814,7 +1817,7 @@ void screen_city_t::handle_input_transport(const mouse *m, const hotkeys *h, int
     if (m->right.went_up || h->escape_pressed) {
         capture_input = false;
         highlighted_formation = 0;
-        g_warning_manager.clear_all();
+        warning_manager().clear_all();
         window_city_show();
         return;
     }
@@ -1859,7 +1862,7 @@ void screen_city_t::handle_input_transport(const mouse *m, const hotkeys *h, int
 void screen_city_t::handle_input_warship(const mouse *m, const hotkeys *h, int warship_figure_id) {
     current_tile = update_city_view_coords(*m);
 
-    if (!g_camera.sidebar_collapsed && widget_minimap_handle_mouse(m)) {
+    if (!camera().sidebar_collapsed && widget_minimap_handle_mouse(m)) {
         return;
     }
 
@@ -1876,7 +1879,7 @@ void screen_city_t::handle_input_warship(const mouse *m, const hotkeys *h, int w
 
     if (m->right.went_up || h->escape_pressed) {
         capture_input = false;
-        g_warning_manager.clear_all();
+        warning_manager().clear_all();
         window_city_show();
         return;
     }
@@ -1907,11 +1910,11 @@ void screen_city_t::handle_mouse(const mouse* m) {
         city_planner().update(current_tile);
     }
 
-    const float old_zoom_target = g_zoom.ftarget();
+    const float old_zoom_target = camera_zoom().ftarget();
     painter ctx = make_painter();
-    g_zoom.handle_mouse(m);
-    if (!ctx.view->can_update(g_zoom.ftarget())) {
-        g_zoom.set_scale(old_zoom_target);
+    camera_zoom().handle_mouse(m);
+    if (!ctx.view->can_update(camera_zoom().ftarget())) {
+        camera_zoom().set_scale(old_zoom_target);
     }
 
     if (debug_windows().terrain_paint && editor_tool().is_active() && current_tile.valid()) {
@@ -1954,8 +1957,8 @@ void screen_city_t::handle_mouse(const mouse* m) {
     }
 
     bool action_in_warnings = false;
-    if (g_warning_manager.has_warnings()) {
-        action_in_warnings = g_warning_manager.handle_mouse(m);
+    if (warning_manager().has_warnings()) {
+        action_in_warnings = warning_manager().handle_mouse(m);
     }
 
     if (m->right.went_up && !action_in_warnings) {
@@ -2020,7 +2023,7 @@ void screen_city_t::handle_input(const mouse* m, const hotkeys* h) {
 }
 
 xstring screen_city_t::get_overlay_tooltip(tooltip_context *c, tile2i tile) {
-    const auto overlay = g_city_overlay.get();
+    const auto overlay = view_overlay().get();
     if (!overlay) {
         return {};
     }
@@ -2044,13 +2047,13 @@ xstring screen_city_t::get_overlay_tooltip(tooltip_context *c, tile2i tile) {
 }
 
 static const figure* get_figure_at_mouse(vec2i mouse_pos) {
-    tile2i tile = g_screen_city.update_city_view_coords(mouse_pos);
+    tile2i tile = screen_city().update_city_view_coords(mouse_pos);
 
     if (!tile.valid()) {
         return figure_get(0);
     }
 
-    vec2i center_pos = g_camera.lookup_tile_to_pixel(tile) + vec2i{ HALF_TILE_WIDTH_PIXELS, HALF_TILE_HEIGHT_PIXELS };
+    vec2i center_pos = camera().lookup_tile_to_pixel(tile) + vec2i{HALF_TILE_WIDTH_PIXELS, HALF_TILE_HEIGHT_PIXELS};
     const int radius = 30;
 
     grid_tiles tiles = map_grid_get_tiles(tile.shifted(-1, -1), tile.shifted(1, 1));
@@ -2093,7 +2096,7 @@ void screen_city_t::draw_tooltip(tooltip_context* c) {
     const figure* f = get_figure_at_mouse(c->mpos);
     f->draw_tooltip(c);
 
-    if (g_city_overlay.get()) {
+    if (view_overlay().get()) {
         c->high_priority = 1;
         c->text = get_overlay_tooltip(c, current_tile);
     }

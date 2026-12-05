@@ -20,23 +20,23 @@ namespace {
     class scoped_unzoom {
     public:
         explicit scoped_unzoom(viewport_t& view) {
-            if (g_zoom.get_percentage() != 100.f) {
-                g_zoom.set_value(100.f);
+            if (camera_zoom().get_percentage() != 100.f) {
+                camera_zoom().set_value(100.f);
                 view.refresh_viewport();
             }
         }
 
         ~scoped_unzoom() {
-            g_zoom.zoom = saved_zoom_;
-            g_zoom.target = saved_target_;
+            camera_zoom().zoom = saved_zoom_;
+            camera_zoom().target = saved_target_;
         }
 
         scoped_unzoom(const scoped_unzoom &) = delete;
         scoped_unzoom &operator=(const scoped_unzoom &) = delete;
 
     private:
-        const float saved_zoom_ = g_zoom.zoom;
-        const float saved_target_ = g_zoom.target;
+        const float saved_zoom_ = camera_zoom().zoom;
+        const float saved_target_ = camera_zoom().target;
     };
 
     // Keeps the whole crop inside the city viewport. Near a map edge the camera cannot centre
@@ -78,7 +78,7 @@ bool figure_snapshot::capture(int figure_id, int size, vec2i crop_offset, e_figu
         reset();
     }
 
-    viewport_t view = g_camera;
+    viewport_t view = camera();
     bool captured_ok = false;
     {
         const scoped_unzoom unzoom(view);
@@ -86,7 +86,7 @@ bool figure_snapshot::capture(int figure_id, int size, vec2i crop_offset, e_figu
 
         painter ctx = make_painter();
         ctx.view = &view;
-        g_screen_city.draw_for_figure(ctx, mode == e_figure_snapshot_mode::figure_only ? figure_id : 0);
+        screen_city().draw_for_figure(ctx, mode == e_figure_snapshot_mode::figure_only ? figure_id : 0);
 
         // Outside the viewport after the snap (map edge / stale sort skip): keep what we had.
         const vec2i coord = map_figure_draw_state(f->id).main_pos;

@@ -105,7 +105,7 @@ static void draw_background(int) {
 
 static void draw_foreground(int) {
     auto& data = g_editor_attributes_data;
-    ui::begin_widget(g_screen.dialog_offset);
+    ui::begin_widget(screen_state().dialog_offset);
     ui::panel(vec2i{0, 28}, {30, 28}, UiFlags_PanelOuter);
 
     input_box_draw(&scenario_description_input);
@@ -170,7 +170,7 @@ static void draw_foreground(int) {
     ui::button_border({18, 278}, {184, 144}, 0);
     ui::eimage(image_id_from_group(GROUP_EDITOR_SCENARIO_IMAGE) + scenario().image_id, {20, 280});
 
-    arrow_buttons_draw(image_arrows, 2, false, g_screen.dialog_offset);
+    arrow_buttons_draw(image_arrows, 2, false, screen_state().dialog_offset);
 
     ui::end_widget();
 }
@@ -206,7 +206,8 @@ static void set_enemy(int enemy) {
 
 static void button_enemy(int param1, int param2) {
     stop(1);
-    window_select_list_show(g_screen.dialog_offset.x + 12, g_screen.dialog_offset.y + 40, 37, 20, set_enemy);
+    window_select_list_show(screen_state().dialog_offset.x + 12, screen_state().dialog_offset.y + 40, 37, 20,
+      set_enemy);
 }
 
 static void button_invasions(int param1, int param2) {
@@ -254,8 +255,8 @@ static void button_generate_map(int param1, int param2) {
         s_landscape_sizes[i] = localization().get_string(44, 121 + i);
     }
     stop(1);
-    window_select_list_show_text(g_screen.dialog_offset.x + 50, g_screen.dialog_offset.y + 50,
-                                 make_span(s_landscape_sizes), landscape_size_selected);
+    window_select_list_show_text(screen_state().dialog_offset.x + 50, screen_state().dialog_offset.y + 50,
+      make_span(s_landscape_sizes), landscape_size_selected);
 }
 
 static void change_climate(int param1, int param2) {

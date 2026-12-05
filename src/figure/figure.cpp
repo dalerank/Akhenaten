@@ -78,7 +78,8 @@ declare_console_command_p(create_figure) {
     }
 
     const mouse& m = mouse::get();
-    tile2i current_tile = g_screen_city.update_city_view_coords(m);;
+    tile2i current_tile = screen_city().update_city_view_coords(m);
+    ;
     figure_create((e_figure_type)f_type, current_tile, 1);
 }
 
@@ -751,7 +752,7 @@ void figure::draw_debug(painter &ctx) {
     char str[10];
     vec2i pixel = ctx.view->lookup_tile_to_pixel(tile);
     pixel = adjust_pixel_offset(pixel);
-    float zoom_scale = g_zoom.get_scale();
+    float zoom_scale = camera_zoom().get_scale();
     pixel.x = (int)(pixel.x * zoom_scale);
     pixel.y = (int)(pixel.y * zoom_scale);
     int text_offset_x = (int)(-10 * zoom_scale);

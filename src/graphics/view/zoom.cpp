@@ -8,10 +8,14 @@
 #include "js/js_register.h"
 #include <cmath>
 
-zoom_t ANK_VARIABLE_N(g_zoom, "camera_zoom");
+static zoom_t ANK_VARIABLE_N(g_zoom, "camera_zoom");
+
+zoom_t& camera_zoom() {
+    return g_zoom;
+}
 
 static void start_touch(const touch_t * first, const touch_t * last, int scale) {
-    auto& data = g_zoom;
+    auto& data = camera_zoom();
 
     data.touch.active = true;
     data.input_offset = first->current_point;
@@ -159,11 +163,11 @@ float zoom_t::ftarget() { return target; }
 float zoom_t::fdelta() { return delta; }
 
 float zoom_t::get_scale() {
-    return 1.0f / (g_zoom.zoom / 100.0f);
+    return 1.0f / (camera_zoom().zoom / 100.0f);
 }
 
 float zoom_t::get_percentage() {
-    return (float)(int)(g_zoom.zoom + 0.5f);
+    return (float)(int)(camera_zoom().zoom + 0.5f);
 }
 
 void zoom_t::set_value(float z) {
@@ -178,5 +182,5 @@ void zoom_t::set_value(float z) {
 
 void zoom_t::set_scale(float z) {
     set_value(z);
-    g_camera.refresh_viewport();
+    camera().refresh_viewport();
 }

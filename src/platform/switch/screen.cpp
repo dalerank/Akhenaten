@@ -1,4 +1,5 @@
 #include "platform/screen.h"
+#include "core/xvalue.h"
 
 #include "SDL.h"
 
@@ -12,7 +13,9 @@
 
 #include "switch.h"
 
-platform_screen_t g_platform_screen;
+platform_screen_t& platform_screen() {
+    return xvalue<platform_screen_t>::ref();
+}
 
 namespace {
 SDL_Window* as_sdl_window(void* window) {
@@ -137,7 +140,7 @@ void platform_screen_t::destroy() {
 bool platform_screen_t::resize(int width, int height, int /*save*/) {
     setting_set_display(setting_fullscreen(), width, height);
     if (create_textures(width, height)) {
-        g_screen.set_resolution(width, height);
+        screen_state().set_resolution(width, height);
         return true;
     }
     return false;
@@ -261,7 +264,7 @@ void system_reload_textures(void) {
     int width = screen_width();
     int height = screen_height();
     create_textures(width, height);
-    g_screen.set_resolution(width, height);
+    screen_state().set_resolution(width, height);
 }
 
 int system_save_screen_buffer(void* pixels) {

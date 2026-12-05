@@ -49,4 +49,4 @@ private:
     vec2i last_panel_size_ = {-1, -1};
 };
 
-extern figure_follow_t g_figure_follow;
+figure_follow_t& figure_follow();
