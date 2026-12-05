@@ -31,7 +31,6 @@ function scenario_selection_add_campaign_missions(list, campaign_id, MAX_MANUAL_
             break
         }
         var sid = __game_campaign_mission_step_scenario_id(campaign_id, i)
-        // Leading choicescreen rows are placeholders (sid=-1); OG free_play skips them.
         if (sid < 0) {
             continue
         }
@@ -90,7 +89,7 @@ function window_scenario_selection_on_init(ev) {
         first_sid = scenario_selection_add_free_play_missions(list)
     } else if (individual) {
         window_scenario_selection.campaign_first_mission = -1
-        var periods = __game_has_campaign_data() ? (__game_campaign_count() | 0) : CAMPAIGN_PERIOD_COUNT
+        var periods = __game_campaign_count() | 0
         for (var c = 0; c < periods; c++) {
             var sid = scenario_selection_add_campaign_missions(list, c, MAX_MANUAL_ENTRIES)
             if (first_sid < 0 && sid >= 0) {

@@ -20,22 +20,11 @@ struct mission_id_t {
     inline const xstring &value() const { return _data; }
 };
 
-constexpr int MAX_MISSION_CHOICE_BRANCHES = 5;
 constexpr int MAX_MISSION_CAMPAIGNS = 10;
 
-// Loaded from campaign.txt; path_ids are legacy branch markers (unused at runtime).
 struct mission_step_t {
     int scenario_id = -1;
-    int intro_MM = -1;
-    int victory_text_id = -1;
-    // Every branch, not just the first: {-1} leaves the rest zeroed, and 0 is a valid path id.
-    int path_ids[MAX_MISSION_CHOICE_BRANCHES] = {-1, -1, -1, -1, -1};
-    const uint8_t* map_name = nullptr;
-    bool is_campaign_end = false;
     int campaign_id = -1;
-    int mission_rank = -1;
-    mission_step_t* previous_in_list = nullptr;
-    mission_step_t* next_in_list = nullptr;
 };
 
 enum {
@@ -132,16 +121,12 @@ enum {
 
 struct missions_t {
     enum {
-        MAX_MISSION_NAMES = 300,
-        MISSION_NAME_SIZE = 300,
         MAX_MISSION_STEPS = 50,
     };
 
-    bool load_campaign_file();
-    bool has_campaign_data() const;
+    void load_config();
     int campaign_count() const;
 
-    const uint8_t* name(int scenario_id) const;
     const mission_step_t* campaign_step(int campaign_id, int step_index) const;
     const mission_step_t* scenario_step(int scenario_id) const;
     int scenario_campaign_id(int scenario_id) const;
@@ -154,9 +139,6 @@ private:
     };
 
     campaign_mission_id find_in_campaigns(int scenario_id) const;
-
-    uint8_t map_names[MAX_MISSION_NAMES][MISSION_NAME_SIZE];
-    int map_name_nums = 0;
 
     struct {
         mission_step_t steps[MAX_MISSION_STEPS];

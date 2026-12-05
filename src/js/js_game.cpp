@@ -578,10 +578,6 @@ bool __game_mission_is_valid(int scenario_id) {
     return s && s->campaign_id >= 0;
 }
 ANK_FUNCTION_1(__game_mission_is_valid)
-bool __game_has_campaign_data() {
-    return missions().has_campaign_data();
-}
-ANK_FUNCTION(__game_has_campaign_data)
 int __game_campaign_id_for_scenario(int scenario_id) {
     return missions().scenario_campaign_id(scenario_id);
 }

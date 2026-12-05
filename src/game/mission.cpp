@@ -1,22 +1,60 @@
 #include "mission.h"
 
+#include "core/archive.h"
 #include "core/log.h"
-#include "core/buffer.h"
-#include "core/string.h"
-#include "core/vfs/vfs.h"
-#include "io/io.h"
+#include "core/svector.h"
 #include "game/player_profile.h"
 #include "js/js_register.h"
 
+#include <algorithm>
+
 const e_campaign_tokens_t ANK_CONFIG_ENUM(e_campaign_tokens);
+
+struct campaign_row {
+    e_campaign campaign;
+    svector<int16_t, missions_t::MAX_MISSION_STEPS> missions;
+    xstring hint;
+};
+ANK_CONFIG_STRUCT(campaign_row, campaign, missions, hint)
 
 missions_t& missions() {
     static missions_t instance;
     return instance;
 }
 
-bool missions_t::has_campaign_data() const {
-    return num_campaigns > 0;
+void ANK_REGISTER_CONFIG_ITERATOR(config_load_campaigns) {
+    missions().load_config();
+}
+
+void missions_t::load_config() {
+    svector<campaign_row, MAX_MISSION_CAMPAIGNS> rows;
+    g_config_arch.r("campaigns", rows);
+
+    for (auto& campaign : campaigns) {
+        campaign.num_steps = 0;
+    }
+    num_campaigns = 0;
+
+    for (const campaign_row& row : rows) {
+        if (row.campaign < CAMPAIGN_PHARAOH_PREDYNASTIC || row.campaign >= CAMPAIGN_PERIOD_COUNT) {
+            logs::warn("[campaigns] row \"%s\" has no valid campaign (%d)", row.hint.c_str(), (int)row.campaign);
+            continue;
+        }
+
+        auto& campaign = campaigns[row.campaign];
+        if (campaign.num_steps > 0) {
+            logs::warn("[campaigns] %s is listed twice, row \"%s\" ignored", e_campaign_tokens.name(row.campaign),
+              row.hint.c_str());
+            continue;
+        }
+
+        for (const int16_t scenario_id : row.missions) {
+            mission_step_t& step = campaign.steps[campaign.num_steps++];
+            step.scenario_id = scenario_id;
+            step.campaign_id = row.campaign;
+        }
+        num_campaigns = std::max<int>(num_campaigns, row.campaign + 1);
+    }
 }
 
 int missions_t::campaign_count() const {
@@ -34,12 +72,6 @@ missions_t::campaign_mission_id missions_t::find_in_campaigns(int scenario_id) c
         }
     }
     return { -1, -1 };
-}
-
-const uint8_t* missions_t::name(int scenario_id) const {
-    if (scenario_id < 0 || scenario_id >= map_name_nums || scenario_id >= MAX_MISSION_NAMES)
-        return map_names[0];
-    return map_names[scenario_id];
 }
 
 const mission_step_t* missions_t::campaign_step(int campaign_id, int step_index) const {
@@ -70,212 +102,15 @@ int missions_t::scenario_campaign_id(int scenario_id) const {
 }
 
 int missions_t::first_mission_in_campaign(int campaign_id) const {
-    if (campaign_id < CAMPAIGN_PHARAOH_PREDYNASTIC || campaign_id >= CAMPAIGN_MAX)
+    if (campaign_id < CAMPAIGN_PHARAOH_PREDYNASTIC || campaign_id >= num_campaigns)
         return SCENARIO_NULL;
 
     auto campaign = &campaigns[campaign_id];
-    if (campaign->num_steps <= 0) {
-        return SCENARIO_NULL;
-    }
-
-    // The list ends in a null next_in_list, and a campaign made of nothing but legacy
-    // choicescreen rows has no real scenario in it at all, so the walk has to be able to stop.
-    for (auto step = &campaign->steps[0]; step != nullptr; step = step->next_in_list) {
-        if (step->scenario_id != SCENARIO_NULL) {
-            return step->scenario_id;
-        }
-    }
-
-    return SCENARIO_NULL;
+    return campaign->num_steps > 0 ? campaign->steps[0].scenario_id : SCENARIO_NULL;
 }
 
 bool game_scenario_beaten(int scenario_id) {
     if (scenario_id < 0 || scenario_id >= SCENARIO_MAX)
         return false;
     return g_player.beaten(scenario_id);
-}
-
-constexpr int TMP_BUFFER_SIZE = 10000;
-static const uint8_t* skip_non_digits(const uint8_t* str) {
-    int safeguard = 0;
-    while (1) {
-        if (++safeguard >= 1000)
-            break;
-
-        if ((*str >= '0' && *str <= '9') || *str == '-')
-            break;
-
-        str++;
-    }
-    return str;
-}
-
-static const uint8_t* get_value(const uint8_t* ptr, const uint8_t* end_ptr, int* value) {
-    ptr = skip_non_digits(ptr);
-    *value = string_to_int(ptr);
-    int skip = index_of(ptr, ',', (int)(end_ptr - ptr));
-    if (skip == 0)
-        skip = index_of(ptr, '\n', (int)(end_ptr - ptr) + 2) - 1;
-    // Neither separator in reach: index_of answers 0, so skip is -1 and the pointer would walk
-    // backwards into what was already parsed. There is nothing left on this line.
-    if (skip < 0)
-        return end_ptr;
-    ptr += skip;
-    return ptr;
-}
-
-// Legacy campaign.txt fields consumed but not used for runtime branching.
-static void skip_choice_branch_fields(const uint8_t*& ptr, const uint8_t* endl) {
-    int tmp = 0;
-    ptr = skip_non_digits(ptr);
-    ptr = get_value(ptr, endl, &tmp);
-    ptr = get_value(ptr, endl, &tmp);
-    ptr = get_value(ptr, endl, &tmp);
-    ptr = get_value(ptr, endl, &tmp);
-}
-
-bool missions_t::load_campaign_file() {
-    const char* filename = "campaign.txt";
-
-    buffer buf(TMP_BUFFER_SIZE);
-    int filesize = io_read_file_into_buffer(filename, NOT_LOCALIZED, &buf, TMP_BUFFER_SIZE);
-    if (filesize == 0) {
-        logs::error("Campaign file not found");
-        return false;
-    }
-
-    buffer buf2(300);
-    int num_lines = 0;
-    int num_valid_lines = 0;
-    int line_end;
-    const uint8_t* haystack = buf.get_data();
-    const uint8_t* ptr = &haystack[0];
-    int action = -2;
-    int data_line_idx = 0;
-    do {
-        // Search only what is left of the file: the old bound let index_of read past the end of
-        // the buffer once ptr had moved into it.
-        const int remaining = filesize - (int)(ptr - haystack);
-        line_end = index_of(ptr, '\n', remaining);
-        int line_size = 0;
-        int eol_size = 0;
-        if (line_end == 0) {
-            line_size = remaining; // last line, nothing after it
-        } else {
-            // campaign.txt ships CRLF, but drop the '\r' only when it is really there:
-            // subtracting two from an LF-only copy ate the last character of every line.
-            line_size = line_end - 1;
-            eol_size = 1;
-            if (line_size > 0 && ptr[line_size - 1] == '\r') {
-                line_size--;
-                eol_size = 2;
-            }
-        }
-        const uint8_t* endl = ptr + line_size;
-        int comment = index_of(ptr, ';', line_size);
-        if (comment != 1 && line_size > 0) {
-            if (index_of(ptr, '[', line_size)) {
-                data_line_idx = 0;
-                if (index_of_string((pcstr)ptr, string_from_ascii("MISSION_NAMES"), line_size)) {
-                    action = -1;
-                } else if (num_campaigns < MAX_MISSION_CAMPAIGNS) {
-                    num_campaigns++;
-                    action++;
-                } else {
-                    logs::error("campaign.txt: more than %d campaigns, section ignored",
-                      MAX_MISSION_CAMPAIGNS);
-                }
-            } else {
-                if (action == -1) {
-                    // Both the row index and the row width come straight out of the file.
-                    if (data_line_idx < MAX_MISSION_NAMES) {
-                        int name_size = line_size;
-                        if (name_size > MISSION_NAME_SIZE - 1) {
-                            name_size = MISSION_NAME_SIZE - 1;
-                        }
-
-                        buf2.clear();
-                        buf2.write_raw(ptr, name_size);
-                        buf2.reset_offset();
-                        buf2.read_raw(map_names[data_line_idx], name_size);
-                        map_name_nums++;
-                    }
-                } else if (num_campaigns <= 0) {
-                    // A data row before the first [section] would index campaigns[-1].
-                    logs::error("campaign.txt: data line outside any campaign section");
-                } else {
-                    auto campaign = &campaigns[num_campaigns - 1];
-                    const bool mission_row
-                      = index_of_string((pcstr)ptr, string_from_ascii("mission"), line_size);
-                    if (mission_row && campaign->num_steps >= MAX_MISSION_STEPS) {
-                        logs::error("campaign.txt: more than %d missions in one campaign,"
-                          " row ignored", MAX_MISSION_STEPS);
-                    } else if (mission_row) {
-                        campaign->num_steps++;
-                        auto step = &campaign->steps[campaign->num_steps - 1];
-                        ptr = skip_non_digits(ptr);
-                        ptr = get_value(ptr, endl, &step->scenario_id);
-                        ptr = get_value(ptr, endl, &step->intro_MM);
-                        ptr = get_value(ptr, endl, &step->victory_text_id);
-                        for (int i = 0; i < MAX_MISSION_CHOICE_BRANCHES; ++i) {
-                            bool end_of_line = (index_of(ptr, '\n', line_size) == 1
-                                                || index_of(ptr, '\0', line_size) == 1);
-                            if (!end_of_line)
-                                ptr = get_value(ptr, endl, &step->path_ids[i]);
-                            else
-                                step->path_ids[i] = -1;
-                        }
-                        step->map_name = (step->scenario_id >= 0 && step->scenario_id < MAX_MISSION_NAMES)
-                                           ? (const uint8_t*)map_names[step->scenario_id]
-                                           : nullptr;
-                        step->campaign_id = num_campaigns - 1;
-                        if (step->campaign_id == 0 && campaign->num_steps == 1)
-                            step->mission_rank = 0;
-                        if (campaign->num_steps > 1) {
-                            step->previous_in_list = &campaign->steps[campaign->num_steps - 2];
-                            step->previous_in_list->next_in_list = step;
-                        } else if (num_campaigns > 1) {
-                            auto prev_campaign = &campaigns[num_campaigns - 2];
-                            step->previous_in_list = &prev_campaign->steps[prev_campaign->num_steps - 1];
-                            step->previous_in_list->next_in_list = step;
-                        }
-                    } else if (index_of_string((pcstr)ptr, string_from_ascii("choicescreen"), line_size)) {
-                        // Legacy choice-screen row: keep parser in sync, no runtime effect.
-                        if (campaign->num_steps == 0)
-                            campaign->num_steps++;
-                        auto step = &campaign->steps[campaign->num_steps - 1];
-                        int tmp_graphics = 0;
-                        int tmp_text = 0;
-                        ptr = skip_non_digits(ptr);
-                        ptr = get_value(ptr, endl, &tmp_graphics);
-                        ptr = get_value(ptr, endl, &tmp_text);
-                        if (step->scenario_id == -1)
-                            step->path_ids[0] = 0;
-                        if (step->scenario_id == -1 && num_campaigns > 1) {
-                            auto prev_campaign = &campaigns[num_campaigns - 2];
-                            step->previous_in_list = &prev_campaign->steps[prev_campaign->num_steps - 1];
-                            step->previous_in_list->next_in_list = step;
-                        }
-                    } else if (index_of_string((pcstr)ptr, string_from_ascii("choice"), line_size)) {
-                        skip_choice_branch_fields(ptr, endl);
-                    }
-                }
-                data_line_idx++;
-            }
-            num_valid_lines++;
-        }
-        num_lines++;
-        if (line_end)
-            ptr = endl + eol_size;
-    } while (line_end);
-
-    for (int c = 0; c < num_campaigns; ++c) {
-        auto campaign = &campaigns[c];
-        if (campaign->num_steps > 0) {
-            campaign->steps[campaign->num_steps - 1].is_campaign_end = true;
-        }
-    }
-
-    logs::info("Campaign mission data loaded");
-    return true;
 }

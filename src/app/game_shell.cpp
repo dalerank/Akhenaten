@@ -148,11 +148,6 @@ bool game_init(game_opts opts) {
         return false;
     }
 
-    if (!g_args.no_resource() && !missions().load_campaign_file()) {
-        logs::error("unable to load campaign data");
-        return false;
-    }
-
     mods_manager().init({g_args.get_mods_directory().c_str(), g_args.is_integral_tests()});
     mods_manager().load();
     mods_manager().remount();
