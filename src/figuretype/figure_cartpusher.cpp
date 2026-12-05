@@ -19,7 +19,6 @@
 #include "figure/movement.h"
 #include "figure/route.h"
 #include "game/resource.h"
-#include "graphics/image.h"
 #include "grid/figure.h"
 #include "grid/road_network.h"
 #include "grid/terrain.h"

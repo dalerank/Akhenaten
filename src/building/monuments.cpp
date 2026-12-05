@@ -9,7 +9,6 @@
 #include "building/monument_mausoleum.h"
 #include "building/monument_royal_tomb.h"
 #include "graphics/image.h"
-#include "graphics/image_groups.h"
 #include "graphics/view/view.h"
 #include "empire/empire.h"
 #include "figure/figure.h"

@@ -1,4 +1,3 @@
-#include "graphics/image.h"
 #include "core/draw_phase.h"
 
 #include "graphics/animation.h"

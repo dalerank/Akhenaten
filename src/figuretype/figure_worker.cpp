@@ -36,7 +36,6 @@
 #include "core/calc.h"
 #include "core/svector.h"
 #include "game/game_config.h"
-#include "graphics/image_groups.h"
 #include "grid/routing/routing.h"
 #include "js/js_game.h"
 

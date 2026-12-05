@@ -5,8 +5,6 @@
 #include "core/svector.h"
 #include "core/profiler.h"
 #include "game/game_config.h"
-#include "graphics/image.h"
-#include "graphics/image_groups.h"
 #include "grid/canals.h"
 #include "grid/building.h"
 #include "grid/moisture.h"

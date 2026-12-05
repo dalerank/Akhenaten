@@ -2,7 +2,6 @@
 
 #include "building/building_ferry.h"
 #include "figuretype/figure_cartpusher.h"
-#include "graphics/image_groups.h"
 #include "grid/vegetation.h"
 #include "game/game_config.h"
 #include "js/js_register.h"

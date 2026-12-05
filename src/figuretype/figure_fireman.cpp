@@ -2,7 +2,6 @@
 #include "game/game_events.h"
 #include "game/sound_effect.h"
 
-#include "graphics/image_groups.h"
 #include "grid/road_access.h"
 #include "core/calc.h"
 #include "figure_fireman.h"

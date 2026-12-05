@@ -3,7 +3,6 @@
 #include "empire_object.h"
 #include "game/game_config.h"
 #include "graphics/image.h"
-#include "graphics/image_groups.h"
 #include "game/localization.h"
 #include "js/js_register.h"
 

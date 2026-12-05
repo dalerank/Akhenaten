@@ -9,7 +9,6 @@
 #include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "graphics/animkeys.h"
-#include "graphics/image.h"
 #include "graphics/elements/ui.h"
 #include "game/game_events.h"
 #include "js/js_register.h"

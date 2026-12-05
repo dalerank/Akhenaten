@@ -8,7 +8,6 @@
 #include "figuretype/figure_missile.h"
 #include "game/game_events.h"
 #include "graphics/animkeys.h"
-#include "graphics/image.h"
 #include "js/js_register.h"
 #include "game/sound_effect.h"
 

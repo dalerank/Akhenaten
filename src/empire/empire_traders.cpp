@@ -7,8 +7,6 @@
 #include "empire/empire_object.h"
 #include "empire/empire_city.h"
 #include "empire/type.h"
-#include "graphics/image.h"
-#include "graphics/image_groups.h"
 #include "graphics/graphics.h"
 #include "figuretype/figure_kingdome_trader.h"
 #include "figuretype/figure_trader_ship.h"

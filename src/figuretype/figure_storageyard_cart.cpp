@@ -7,7 +7,6 @@
 #include "building/building_granary.h"
 #include "grid/road_network.h"
 #include "graphics/graphics.h"
-#include "graphics/image.h"
 #include "js/js_register.h"
 #include "game/game_config.h"
 

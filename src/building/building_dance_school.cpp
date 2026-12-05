@@ -9,7 +9,6 @@
 #include "graphics/elements/panel.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/graphics.h"
-#include "graphics/image.h"
 #include "io/gamefiles/lang.h"
 #include "game/game_config.h"
 #include "window/building/common.h"

@@ -24,7 +24,6 @@
 #include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "graphics/image_desc.h"
-#include "graphics/image_groups.h"
 #include "grid/figure.h"
 #include "grid/road_access.h"
 #include "game/simulation_time.h"

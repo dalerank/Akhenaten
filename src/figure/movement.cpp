@@ -9,7 +9,6 @@
 #include "core/calc.h"
 #include "figure/combat.h"
 #include "figure/route.h"
-#include "graphics/image_groups.h"
 #include "grid/bridge.h"
 #include "grid/building.h"
 #include "grid/figure.h"

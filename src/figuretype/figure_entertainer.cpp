@@ -9,7 +9,6 @@
 #include "building/building_entertainment.h"
 #include "grid/road_network.h"
 #include "grid/road_access.h"
-#include "graphics/image.h"
 #include "grid/building.h"
 #include "figure/service.h"
 #include "building/building_house.h"

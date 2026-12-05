@@ -3,7 +3,6 @@
 
 #include "core/profiler.h"
 #include "grid/canals_chunks.h"
-#include "graphics/image_groups.h"
 #include "graphics/image.h"
 #include "graphics/graphics.h"
 #include "grid/grid.h"

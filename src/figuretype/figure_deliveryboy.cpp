@@ -2,7 +2,6 @@
 
 #include "game/game_config.h"
 #include "graphics/graphics.h"
-#include "graphics/image.h"
 #include "city/city_figures.h"
 #include "building/building_bazaar.h"
 #include "figuretype/figure_cartpusher.h"

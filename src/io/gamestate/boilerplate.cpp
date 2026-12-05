@@ -33,7 +33,6 @@
 #include "empire/trader_handler.h"
 #include "game/mission.h"
 #include "game/undo.h"
-#include "graphics/image.h"
 #include "grid/canals.h"
 #include "grid/trees.h"
 #include "grid/building.h"

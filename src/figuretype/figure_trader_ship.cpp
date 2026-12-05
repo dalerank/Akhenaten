@@ -10,7 +10,6 @@
 #include "game/game_events.h"
 #include "city/city_message.h"
 #include "graphics/graphics.h"
-#include "graphics/image.h"
 #include "grid/figure.h"
 #include "city/city_figures.h"
 #include "core/console_command.h"

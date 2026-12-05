@@ -1,6 +1,5 @@
 #include "figure_drunkard.h"
 
-#include "graphics/image_groups.h"
 #include "grid/vegetation.h"
 #include "game/game_config.h"
 #include "city/city_buildings.h"
