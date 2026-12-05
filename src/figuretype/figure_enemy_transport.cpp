@@ -6,19 +6,16 @@
 #include "city/city_buildings.h"
 #include "city/city_warnings.h"
 #include "core/calc.h"
-#include "dev/debug.h"
 #include "figure/figure_names.h"
 #include "figure/route.h"
 #include "game/game_events.h"
 #include "grid/figure.h"
 #include "grid/terrain.h"
 #include "grid/water.h"
-#include "input/mouse.h"
 #include "js/js_register.h"
 #include "scenario/invasion_auto_resolve.h"
 #include "scenario/scenario.h"
 #include "scenario/scenario_invasion.h"
-#include "widget/widget_city.h"
 
 const e_action_enemy_transport_tokens_t ANK_CONFIG_ENUM(e_action_enemy_transport_tokens)
 
@@ -352,32 +349,4 @@ void figure_enemy_transport::update_animation() {
         return;
     }
     image_set_animation(runtime_data().moving ? "swim" : "idle");
-}
-
-declare_console_command_p(spawn_enemy_transport) {
-    e_enemy_type enemy = (e_enemy_type)args.next_int(0);
-    int tilex = args.next_int(0);
-    int tiley = args.next_int(0);
-
-    tile2i spawn = tile2i::invalid;
-    if (tilex >= 0 && tiley >= 0) {
-        spawn = tile2i(tilex, tiley);
-    } else {
-        const mouse &m = mouse::get();
-        spawn = screen_city().update_city_view_coords({m.x, m.y});
-    }
-
-    if (!spawn.valid() || !map_water_find_free_tile(spawn)) {
-        events::emit(event_city_warning{ "No water tile for enemy transport" });
-        return;
-    }
-
-    figure* f = figure_create(enemy_transport_type_for(enemy), spawn, DIR_0_TOP_RIGHT);
-    if (!f || !f->is_valid()) {
-        events::emit(event_city_warning{ "Failed to spawn enemy transport" });
-        return;
-    }
-    f->faction_id = 0;
-
-    events::emit(event_city_warning{ "Spawned enemy transport" });
 }

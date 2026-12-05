@@ -10,9 +10,6 @@
 #include "figure/formation_layout.h"
 #include "grid/road_access.h"
 #include "scenario/invasion_auto_resolve.h"
-#include "dev/debug.h"
-#include "input/mouse.h"
-#include "widget/widget_city.h"
 #include "core/core.h"
 #include "core/string.h"
 #include "game/game_events.h"
@@ -181,51 +178,4 @@ void figure_enemy::before_poof() {
 }
 
 void figure_enemy::leave_city() {
-}
-
-// Dev helper (R7): spawn any land enemy figure type at tile or mouse.
-declare_console_command_p(spawn_enemy_figure) {
-    e_figure_type ftype = (e_figure_type)args.next_int(0);
-    bstring32 sx;
-    bstring32 sy;
-    const bool have_x = args.next(sx);
-    const bool have_y = have_x && args.next(sy);
-
-    if (ftype <= FIGURE_NONE || ftype >= FIGURE_MAX) {
-        events::emit(event_city_warning{ "spawn_enemy_figure: bad type" });
-        return;
-    }
-
-    tile2i spawn = tile2i::invalid;
-    if (have_x && have_y) {
-        int tilex = 0;
-        int tiley = 0;
-        parse_integer(sx, tilex);
-        parse_integer(sy, tiley);
-        if (tilex >= 0 && tiley >= 0) {
-            spawn = tile2i(tilex, tiley);
-        }
-    }
-    if (!spawn.valid()) {
-        const mouse &m = mouse::get();
-        spawn = screen_city().update_city_view_coords({m.x, m.y});
-    }
-
-    if (!spawn.valid()) {
-        events::emit(event_city_warning{ "spawn_enemy_figure: bad tile" });
-        return;
-    }
-
-    figure *f = figure_create(ftype, spawn, DIR_0_TOP_RIGHT);
-    if (!f || !f->is_valid() || !f->is_enemy()) {
-        if (f && f->is_valid()) {
-            f->poof();
-        }
-        events::emit(event_city_warning{ "spawn_enemy_figure: create failed (need enemy type)" });
-        return;
-    }
-    f->faction_id = 0;
-    f->action_state = f->dcast_enemy()->enemy_initial_action();
-
-    events::emit(event_city_warning{ "Spawned enemy figure" });
 }
