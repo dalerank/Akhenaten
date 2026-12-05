@@ -77,7 +77,7 @@ static void clear_map_data(void) {
     map_sprite_clear();
     map_bridge_grids_clear();
     map_random_clear();
-    g_desirability.clear_map();
+    desirability().clear_map();
     map_elevation_clear();
     map_soldier_strength_clear();
     map_road_network_clear();

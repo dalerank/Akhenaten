@@ -332,7 +332,7 @@ void map_basin_rebuild() {
 
     if (!game_features::gameplay_enhanced_flood_basins.to_bool()) {
         // OG keeps the saved IRRIGATION_RANGE; a clipped stamp left by a flag toggle goes at the next water update.
-        g_irrigation_value.update();
+        irrigation_value().update();
         return;
     }
 
@@ -379,7 +379,7 @@ void map_basin_rebuild() {
     // Place/clear/undo change basin_id but leave TERRAIN_IRRIGATION_RANGE until the
     // next canal day — restamp now so radius-2 cannot keep leaking across a new crest.
     map_irrigation_restamp_from_wet_canals();
-    g_irrigation_value.update();
+    irrigation_value().update();
 }
 
 void map_basin_rebuild_dirty() {

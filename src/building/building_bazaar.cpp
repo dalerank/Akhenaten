@@ -809,7 +809,7 @@ void building_bazaar::update_graphic() {
         return;
     }
 
-    const bool is_fancy = g_desirability.get(base.tile) <= current_params().fancy_treshold_desirability;
+    const bool is_fancy = desirability().get(base.tile) <= current_params().fancy_treshold_desirability;
     base.set_flag(e_building_fancy, is_fancy);
 
     const xstring &animkey = is_fancy ? animkeys().base : animkeys().fancy;
@@ -883,7 +883,7 @@ void building_bazaar::maintain_fancy_second_trader() {
     }
 
     // OG: second trader only while desirability > fancy threshold (image_bazaar_fancy).
-    const int desir = g_desirability.get(base.tile);
+    const int desir = desirability().get(base.tile);
     if (desir <= current_params().fancy_treshold_desirability) {
         return;
     }

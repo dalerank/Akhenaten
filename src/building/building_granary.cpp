@@ -671,7 +671,7 @@ void building_granary::update_graphic() {
         return;
     }
 
-    const bool is_fancy = g_desirability.get(base.tile) > current_params().fancy_treshold_desirability;
+    const bool is_fancy = desirability().get(base.tile) > current_params().fancy_treshold_desirability;
     base.set_flag(e_building_fancy, is_fancy);
 
     const xstring &animkey = is_fancy ? animkeys().fancy : animkeys().base;

@@ -34,12 +34,12 @@ bool building_road::is_paved(tile2i tile) {
         return false;
     }
 
-    int desirability = g_desirability.get(tile.grid_offset());
-    if (desirability > 4) {
+    int tile_desirability = desirability().get(tile.grid_offset());
+    if (tile_desirability > 4) {
         return true;
     }
 
-    if (desirability > 0 && map_terrain_is(tile, TERRAIN_FOUNTAIN_RANGE)) {
+    if (tile_desirability > 0 && map_terrain_is(tile, TERRAIN_FOUNTAIN_RANGE)) {
         return true;
     }
 

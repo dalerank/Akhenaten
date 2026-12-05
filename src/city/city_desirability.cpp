@@ -20,7 +20,7 @@ private:
     static void update_buildings() {
         OZZY_PROFILER_SECTION(_, "Game/Run/Tick/Building Update Desirability");
         buildings_valid_do([](building& b) {
-            b.current_desirability = g_desirability.get_max(b.tile, b.size);
+            b.current_desirability = desirability().get_max(b.tile, b.size);
             if (b.is_adjacent_to_water) {
                 b.current_desirability += 10;
             }

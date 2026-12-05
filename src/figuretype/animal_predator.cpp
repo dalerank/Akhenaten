@@ -143,7 +143,7 @@ namespace {
             for (int side = 0; side < 4; side++) {
                 for (int i = 0; i < size; i++) {
                     const tile2i t(x, y);
-                    if (map_grid_is_inside(t, 1) && !g_desirability.get(t.grid_offset())
+                    if (map_grid_is_inside(t, 1) && !desirability().get(t.grid_offset())
                         && !map_terrain_is(t, TERRAIN_DIKE) && predator_terrain_allowed(p, t)
                         && routing().animal_can_travel(center, t)) {
                         out = t;

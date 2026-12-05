@@ -272,13 +272,13 @@ bool city_animals_t::get_free_tile(int x, int y, int allow_negative_desirability
                     return 0;
                 }
 
-                int desirability = g_desirability.get(grid_offset);
+                int tile_desirability = desirability().get(grid_offset);
                 if (allow_negative_desirability) {
-                    if (desirability > 1) {
+                    if (tile_desirability > 1) {
                         return false;
                     }
 
-                } else if (desirability) {
+                } else if (tile_desirability) {
                     return false;
                 }
 

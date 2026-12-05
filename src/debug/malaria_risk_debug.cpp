@@ -11,7 +11,7 @@ static void draw_malaria_risk_tile(vec2i pixel, tile2i point, painter &ctx) {
     const int y = pixel.y;
     char str[64];
 
-    const int risk = g_malaria_risk.get(grid_offset);
+    const int risk = malaria_risk().get(grid_offset);
     if (risk > 0) {
         const color risk_color = (risk < 30) ? COLOR_LIGHT_GREEN : (risk < 60) ? COLOR_YELLOW : COLOR_LIGHT_RED;
         debug_text(ctx, str, x, y + 10, 0, "", risk, risk_color);

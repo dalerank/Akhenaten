@@ -35,4 +35,4 @@ ANK_CONFIG_STRUCT(desirability_t::influence_t, size, value, step, step_size, ran
 ANK_CONFIG_STRUCT(desirability_t::env_influence_t, plaza, earthquake, garden, rubble)
 ANK_CONFIG_STRUCT(desirability_t, env_influence)
 
-extern desirability_t g_desirability;
+desirability_t& desirability();

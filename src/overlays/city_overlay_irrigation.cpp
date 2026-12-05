@@ -19,7 +19,7 @@
 #include <algorithm>
 
 int __irrigation_value_at_tile(int x, int y) {
-    return g_irrigation_value.get(tile2i(x, y).grid_offset());
+    return irrigation_value().get(tile2i(x, y).grid_offset());
 }
 ANK_FUNCTION_2(__irrigation_value_at_tile)
 
@@ -55,8 +55,8 @@ void city_overlay_irrigation::draw_custom_top(vec2i pixel, tile2i point, painter
     }
 
     if (map_terrain_is(grid_offset, TERRAIN_CANAL) || map_terrain_is(grid_offset, TERRAIN_FLOODPLAIN)
-        || map_terrain_is(grid_offset, TERRAIN_BUILDING) || g_irrigation_value.get(grid_offset) > 0) {
-        int offset = get_irrigation_image_offset(g_irrigation_value.get(grid_offset));
+        || map_terrain_is(grid_offset, TERRAIN_BUILDING) || irrigation_value().get(grid_offset) > 0) {
+        int offset = get_irrigation_image_offset(irrigation_value().get(grid_offset));
         auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
         command.image_id = image_id_from_group(GROUP_TERRAIN_DESIRABILITY) + offset;
         command.pixel = pixel;

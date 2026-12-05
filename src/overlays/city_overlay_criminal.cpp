@@ -63,7 +63,7 @@ int city_overlay_crime::get_column_height(const building* b) const {
 
 bool city_overlay_crime::draw_custom_footprint(vec2i pixel, tile2i point, painter &ctx) const {
     int grid_offset = point.grid_offset();
-    int crime_level = g_crime.get(grid_offset);
+    int crime_level = crime().get(grid_offset);
 
     color color_mask = map_property_is_deleted(grid_offset) ? COLOR_MASK_RED : 0;
     if (map_terrain_is(grid_offset, terrain_on_crime_overlay()) && !map_terrain_is(grid_offset, TERRAIN_BUILDING)) {

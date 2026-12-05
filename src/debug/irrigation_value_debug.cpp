@@ -14,7 +14,7 @@ static void draw_canals_tile(vec2i pixel, tile2i point, painter &ctx) {
 }
 
 static void draw_irrigation_value_tile(vec2i pixel, tile2i point, painter &ctx) {
-    const int irrigation = g_irrigation_value.get(point.grid_offset());
+    const int irrigation = irrigation_value().get(point.grid_offset());
     if (irrigation == 0)
         return;
 

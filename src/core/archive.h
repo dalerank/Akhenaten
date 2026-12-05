@@ -953,12 +953,22 @@ namespace archive_helper {                                                      
     ANK_DECLARE_CONFIG_ITERATOR(config_load_ ## a); \
     void config_load_ ## a() { a.archive_unload(); const bool ok = g_config_arch.r_section(a.archive_section(), [] (archive arch) { a.archive_load(arch); }); verify_no_crash(ok && "Variable not exist in config:" #a); a.archive_init(); }
 
-#define ANK_CONFIG_OBJECT_VARIABLE_N(a, name)                   \
-    ANK_DECLARE_CONFIG_ITERATOR(config_load_ ## a);             \
-    void config_load_ ## a() {                                  \
-        call_unload_if_exists(a);                               \
-        const bool ok = g_config_arch.r(name, a);               \
-        call_init_if_exists(a);                                 \
+#define ANK_CONFIG_OBJECT_VARIABLE_N(a, name)                              \
+    ANK_DECLARE_CONFIG_ITERATOR(config_load_##a);                          \
+    void config_load_##a() {                                               \
+        call_unload_if_exists(a);                                          \
+        const bool ok = g_config_arch.r(name, a);                          \
+        call_init_if_exists(a);                                            \
+        verify_no_crash_var(ok, "Variable not exist in config: %s", name); \
+    }
+
+#define ANK_CONFIG_ACCESSOR_N(accessor, name)                              \
+    ANK_DECLARE_CONFIG_ITERATOR(config_load_##accessor);                   \
+    void config_load_##accessor() {                                        \
+        auto& a = accessor();                                              \
+        call_unload_if_exists(a);                                          \
+        const bool ok = g_config_arch.r(name, a);                          \
+        call_init_if_exists(a);                                            \
         verify_no_crash_var(ok, "Variable not exist in config: %s", name); \
     }
 

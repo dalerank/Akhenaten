@@ -7,6 +7,7 @@
 #include "building/building_irrigation_ditch.h"
 #include "core/calc.h"
 #include "core/profiler.h"
+#include "core/xvalue.h"
 #include "game/game_config.h"
 #include "grid/basin.h"
 #include "grid/grid.h"
@@ -16,7 +17,9 @@
 #include "io/io_buffer.h"
 
 
-irrigation_value_t g_irrigation_value;
+irrigation_value_t& irrigation_value() {
+    return xvalue<irrigation_value_t>::ref();
+}
 
 namespace {
 

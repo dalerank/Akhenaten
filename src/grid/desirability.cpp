@@ -5,6 +5,7 @@
 #include "building/building.h"
 #include "core/calc.h"
 #include "core/profiler.h"
+#include "core/xvalue.h"
 #include "grid/grid.h"
 #include "grid/property.h"
 #include "grid/ring.h"
@@ -12,7 +13,10 @@
 #include "io/io_buffer.h"
 #include "js/js_game.h"
 
-desirability_t ANK_VARIABLE_N(g_desirability, "desirability");
+desirability_t& desirability() {
+    return xvalue<desirability_t>::ref();
+}
+ANK_CONFIG_ACCESSOR_N(desirability, "desirability");
 
 void desirability_t::add_to_terrain_at_distance(tile2i tile, int size, int distance, int desirability) {
     int partially_outside_map = 0;
@@ -158,11 +162,11 @@ int desirability_t::get_avg(tile2i tile, int size) {
 }
 
 int __desirability_get_avg(tile2i tile, int size) {
-    return g_desirability.get_avg(tile, size);
+    return desirability().get_avg(tile, size);
 }
 ANK_FUNCTION_2(__desirability_get_avg)
 
 int __desirability_at_tile(int x, int y) {
-    return g_desirability.get(tile2i(x, y));
+    return desirability().get(tile2i(x, y));
 }
 ANK_FUNCTION_2(__desirability_at_tile)

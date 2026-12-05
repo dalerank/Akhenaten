@@ -19,8 +19,8 @@ void building_update_malaria_risk(void) {
     const bool physician_og = !game_features::gameplay_change_physician_service_cap.to_bool();
     const bool apothecary_remake = game_features::gameplay_change_apothecary_remake.to_bool();
     const int physician_reduction = figure_physician::current_params().malaria_risk_reduction;
-    buildings_valid_do([&] (building &b) {
-        int risk = g_malaria_risk.get_max(b.tile, b.size);
+    buildings_valid_do([&](building& b) {
+        int risk = malaria_risk().get_max(b.tile, b.size);
 
         int base_terrain_risk = 0;
 
@@ -68,7 +68,7 @@ void building_update_malaria_risk(void) {
 }
 
 int __malaria_risk_at_tile(int x, int y) {
-    return g_malaria_risk.get(tile2i(x, y));
+    return malaria_risk().get(tile2i(x, y));
 }
 ANK_FUNCTION_2(__malaria_risk_at_tile)
 
@@ -77,7 +77,7 @@ public:
     const char* name() const override { return "malaria_risk"; }
     void on_reset() override {}
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_malaria_risk, SIM_PHASE_TICK, [](int) { g_malaria_risk.update(); }, 37});
+        schedule.add({sim_step_malaria_risk, SIM_PHASE_TICK, [](int) { malaria_risk().update(); }, 37});
         schedule.add({sim_step_building_malaria_risk, SIM_PHASE_TICK, [](int) { building_update_malaria_risk(); }, 46});
     }
 };

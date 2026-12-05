@@ -166,7 +166,7 @@ static int __test_grid_offset_xy(int x, int y) {
 ANK_FUNCTION_2(__test_grid_offset_xy);
 
 static void __test_update_malaria_risk() {
-    g_malaria_risk.update();
+    malaria_risk().update();
     building_update_malaria_risk();
 }
 ANK_FUNCTION(__test_update_malaria_risk);

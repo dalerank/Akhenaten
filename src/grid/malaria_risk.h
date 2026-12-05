@@ -42,5 +42,4 @@ ANK_CONFIG_STRUCT(malaria_risk_t, max_risk, outside_map_risk, max_range,
     marshland_risk, marshland_step_delta, marshland_risk_range,
     tree_risk, tree_step_delta, tree_risk_range)
 
-extern malaria_risk_t g_malaria_risk;
-
+malaria_risk_t& malaria_risk();

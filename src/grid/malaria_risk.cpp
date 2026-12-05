@@ -5,6 +5,7 @@
 #include "building/building_type.h"
 #include "core/calc.h"
 #include "core/profiler.h"
+#include "core/xvalue.h"
 #include "grid/grid.h"
 #include "grid/property.h"
 #include "grid/ring.h"
@@ -13,11 +14,15 @@
 #include "io/io_buffer.h"
 
 
-malaria_risk_t ANK_VARIABLE_N(g_malaria_risk, "malaria_risk");
+malaria_risk_t& malaria_risk() {
+    return xvalue<malaria_risk_t>::ref();
+}
+ANK_CONFIG_ACCESSOR_N(malaria_risk, "malaria_risk");
 
 static void add_tree_malaria_reduction(int grid_offset) {
     tile2i tile(grid_offset);
-    g_malaria_risk.add_to_terrain(tile, 1, g_malaria_risk.tree_risk, 1, g_malaria_risk.tree_step_delta, g_malaria_risk.tree_risk_range);
+    malaria_risk().add_to_terrain(tile, 1, malaria_risk().tree_risk, 1, malaria_risk().tree_step_delta,
+      malaria_risk().tree_risk_range);
 }
 
 void malaria_risk_t::add_to_terrain_at_distance(tile2i tile, int size, int distance, int risk) {

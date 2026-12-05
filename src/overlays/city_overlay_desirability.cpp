@@ -86,12 +86,12 @@ bool city_overlay_desirability::draw_custom_footprint(vec2i pixel, tile2i point,
         command.mask = color_mask;
         command.location = SOURCE_LOCATION;
 
-    } else if (map_terrain_is(grid_offset, TERRAIN_BUILDING) || g_desirability.get(grid_offset)) {
+    } else if (map_terrain_is(grid_offset, TERRAIN_BUILDING) || desirability().get(grid_offset)) {
         if (has_deleted_building(grid_offset)) {
             color_mask = COLOR_MASK_RED;
         }
 
-        int offset = get_desirability_image_offset(g_desirability.get(grid_offset));
+        int offset = get_desirability_image_offset(desirability().get(grid_offset));
         int img_id = image_id_from_group(GROUP_TERRAIN_DESIRABILITY);
 
         auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile_full);

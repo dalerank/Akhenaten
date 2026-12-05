@@ -4,6 +4,7 @@
 #include "building/building_house.h"
 #include "core/calc.h"
 #include "core/profiler.h"
+#include "core/xvalue.h"
 #include "grid/grid.h"
 #include "grid/property.h"
 #include "grid/ring.h"
@@ -14,7 +15,10 @@
 #include "js/js_game.h"
 
 
-crime_t ANK_VARIABLE_N(g_crime, "crime");
+crime_t& crime() {
+    return xvalue<crime_t>::ref();
+}
+ANK_CONFIG_ACCESSOR_N(crime, "crime");
 
 void crime_t::add_to_terrain_at_distance(tile2i tile, int size, int distance, int crime) {
     int partially_outside_map = 0;
@@ -151,6 +155,6 @@ int crime_t::get_avg(tile2i tile, int size) {
 }
 
 int __crime_at_tile(int x, int y) {
-    return g_crime.get(tile2i(x, y));
+    return crime().get(tile2i(x, y));
 }
 ANK_FUNCTION_2(__crime_at_tile)

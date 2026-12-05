@@ -33,5 +33,4 @@ ANK_CONFIG_STRUCT(crime_t::influence_t, size, value, step, step_size, range)
 ANK_CONFIG_STRUCT(crime_t::env_influence_t, gold_rock)
 ANK_CONFIG_STRUCT(crime_t, env_influence)
 
-extern crime_t g_crime;
-
+crime_t& crime();

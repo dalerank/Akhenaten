@@ -19,5 +19,4 @@ struct irrigation_value_t {
     int get_avg(tile2i tile, int size);
 };
 
-extern irrigation_value_t g_irrigation_value;
-
+irrigation_value_t& irrigation_value();

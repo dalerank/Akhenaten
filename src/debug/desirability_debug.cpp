@@ -5,7 +5,7 @@
 #include "grid/gardens.h"
 
 static void draw_desirability_tile(vec2i pixel, tile2i point, painter &ctx) {
-    const int d = g_desirability.get(point.grid_offset());
+    const int d = desirability().get(point.grid_offset());
     if (d == 0)
         return;
 

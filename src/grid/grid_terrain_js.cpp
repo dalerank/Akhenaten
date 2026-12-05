@@ -327,12 +327,12 @@ void __map_tiles_update_region_canals(tile2i pmin, tile2i pmax) {
 ANK_FUNCTION_2(__map_tiles_update_region_canals);
 
 void __irrigation_value_update() {
-    g_irrigation_value.update();
+    irrigation_value().update();
 }
 ANK_FUNCTION(__irrigation_value_update);
 
 int __irrigation_value_get(tile2i tile) {
-    return g_irrigation_value.get(tile);
+    return irrigation_value().get(tile);
 }
 ANK_FUNCTION_1(__irrigation_value_get);
 
