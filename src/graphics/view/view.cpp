@@ -262,13 +262,13 @@ void viewport_t::update_derived_camera_state() {
         size_pixels.x / TILE_WIDTH_PIXELS,
         size_pixels.y / TILE_HEIGHT_PIXELS,
     };
-    mouse_viewport = {g_mouse.x - offset.x, g_mouse.y - offset.y};
-    mouse_camera_coord = pixel_to_camera_coord({g_mouse.x, g_mouse.y}, false);
+    mouse_viewport = {mouse::ref().x - offset.x, mouse::ref().y - offset.y};
+    mouse_camera_coord = pixel_to_camera_coord({mouse::ref().x, mouse::ref().y}, false);
     mouse_camera_offset = {
         mouse_camera_coord.x % TILE_WIDTH_PIXELS,
         mouse_camera_coord.y % TILE_HEIGHT_PIXELS,
     };
-    const tile2i mouse_tile = screen_to_tile(pixel_to_screentile({g_mouse.x, g_mouse.y}));
+    const tile2i mouse_tile = screen_to_tile(pixel_to_screentile({mouse::ref().x, mouse::ref().y}));
     mouse_grid_offset = MAP_OFFSET(mouse_tile.x(), mouse_tile.y());
     mouse_terrain_type = xstring(get_terrain_type("type: ", mouse_tile).c_str());
     mouse_tile_pixel = lookup_tile_to_pixel(mouse_tile);

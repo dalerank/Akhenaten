@@ -43,4 +43,4 @@ struct hotkeys {
     void reset();
 };
 
-extern hotkeys g_hotkeys;
+hotkeys& hotkey_state();

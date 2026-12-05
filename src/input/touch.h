@@ -69,4 +69,4 @@ private:
     void handle_mouse_direct();
 };
 
-extern touch_input_t g_touch;
+touch_input_t& touch_input();

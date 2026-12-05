@@ -26,13 +26,13 @@ void platform_touch_start(SDL_TouchFingerEvent* event) {
     if (event->touchId == 1)
         return;
 #endif
-    g_touch.finger_down(event->fingerId, get_touch_coordinates(event->x, event->y), event->timestamp);
+    touch_input().finger_down(event->fingerId, get_touch_coordinates(event->x, event->y), event->timestamp);
 }
 
 void platform_touch_move(SDL_TouchFingerEvent* event) {
-    g_touch.finger_move(event->fingerId, get_touch_coordinates(event->x, event->y), event->timestamp);
+    touch_input().finger_move(event->fingerId, get_touch_coordinates(event->x, event->y), event->timestamp);
 }
 
 void platform_touch_end(SDL_TouchFingerEvent* event) {
-    g_touch.finger_up(event->fingerId, event->timestamp);
+    touch_input().finger_up(event->fingerId, event->timestamp);
 }

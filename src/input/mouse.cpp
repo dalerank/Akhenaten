@@ -1,4 +1,5 @@
 #include "input/mouse.h"
+#include "core/xvalue.h"
 
 #include "graphics/screen.h"
 #include "input/touch.h"
@@ -6,13 +7,11 @@
 
 #include <SDL_mouse.h>
 
-mouse g_mouse;
-
 const mouse& mouse::get() {
-    return g_mouse;
+    return ref();
 }
 mouse& mouse::ref() {
-    return g_mouse;
+    return xvalue<mouse>::ref();
 }
 
 void mouse_button::clear() {
@@ -34,14 +33,14 @@ void mouse_button::update() {
 void mouse::set_from_touch(const touch_t* first, const touch_t* last) {
     x = first->current_point.x;
     y = first->current_point.y;
-    scrolled = g_touch.get_scroll();
+    scrolled = touch_input().get_scroll();
     is_inside_window = !first->has_ended;
     is_touch = 1;
 
     left.system_change = mouse_button::SYSTEM_NONE;
     right.system_change = mouse_button::SYSTEM_NONE;
 
-    if (g_touch.is_scroll()) {
+    if (touch_input().is_scroll()) {
         reset_button_state();
         return;
     }
@@ -49,7 +48,7 @@ void mouse::set_from_touch(const touch_t* first, const touch_t* last) {
     left.is_down = (!first->has_ended && first->in_use);
     left.went_down = first->has_started;
     left.went_up = first->has_ended;
-    left.double_click = g_touch.was_double_click(*first);
+    left.double_click = touch_input().was_double_click(*first);
 
     right.is_down = (!last->has_ended && last->in_use);
     right.went_down = last->has_started;
@@ -105,7 +104,7 @@ void mouse::init() {
     relative_mode = false;
     relative_mode_restore = {0, 0};
     set_inside_window(true);
-    g_touch.clear_all();
+    touch_input().clear_all();
 }
 
 vec2i mouse::relative_state() {

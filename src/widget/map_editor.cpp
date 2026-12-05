@@ -102,7 +102,7 @@ static void update_city_view_coords(int x, int y, tile2i* tile) {
 }
 
 static void scroll_map(const mouse* m) {
-    vec2i delta = g_scroll.get_delta(m, scroll_t::type::city);
+    vec2i delta = scroll_state().get_delta(m, scroll_t::type::city);
     if (delta.x || delta.y) {
         g_camera.scroll(delta.x, delta.y);
         sound_city().decay_views();
@@ -127,21 +127,21 @@ static void handle_touch_scroll(const touch_t * t) {
             vec2i view_pos, view_size;
             view_pos = g_camera.offset;
             view_size = g_camera.size_pixels;
-            g_scroll.set_custom_margins(view_pos, view_size);
+            scroll_state().set_custom_margins(view_pos, view_size);
         }
         if (t->has_ended)
-            g_scroll.restore_margins();
+            scroll_state().restore_margins();
 
         return;
     }
-    g_scroll.restore_margins();
+    scroll_state().restore_margins();
 
     if (!data.capture_input)
         return;
 
-    int was_click = g_touch.latest()->was_click();
+    int was_click = touch_input().latest()->was_click();
     if (t->has_started || was_click) {
-        g_scroll.drag_start(scroll_t::drag_source::touch);
+        scroll_state().drag_start(scroll_t::drag_source::touch);
         return;
     }
 
@@ -149,7 +149,7 @@ static void handle_touch_scroll(const touch_t * t) {
         return;
 
     if (t->has_ended)
-        g_scroll.drag_end();
+        scroll_state().drag_end();
 }
 
 static void handle_touch_zoom(const touch_t * first, const touch_t * last) {
@@ -161,7 +161,7 @@ static void handle_touch_zoom(const touch_t * first, const touch_t * last) {
 }
 
 static void handle_last_touch(void) {
-    const touch_t* last = g_touch.latest();
+    const touch_t* last = touch_input().latest();
     if (!last->in_use)
         return;
     if (last->was_click()) {
@@ -169,7 +169,7 @@ static void handle_last_touch(void) {
         return;
     }
     if (last->not_click())
-        handle_touch_zoom(g_touch.earliest(), last);
+        handle_touch_zoom(touch_input().earliest(), last);
 }
 
 static bool handle_cancel_construction_button(const touch_t * t) {
@@ -193,7 +193,7 @@ static bool handle_cancel_construction_button(const touch_t * t) {
 
 static void handle_first_touch(tile2i tile) {
     auto &data = g_map_editor_data;
-    const touch_t* first = g_touch.earliest();
+    const touch_t* first = touch_input().earliest();
 
     if (first->was_click()) {
         if (handle_cancel_construction_button(first))
@@ -262,9 +262,9 @@ static void handle_first_touch(tile2i tile) {
 
 static void handle_touch(void) {
     auto &data = g_map_editor_data;
-    const touch_t* first = g_touch.earliest();
+    const touch_t* first = touch_input().earliest();
     if (!first->in_use) {
-        g_scroll.restore_margins();
+        scroll_state().restore_margins();
         return;
     }
 
@@ -273,7 +273,7 @@ static void handle_touch(void) {
 
     if (first->has_started && input_coords_in_map(first->current_point.x, first->current_point.y)) {
         data.capture_input = true;
-        g_scroll.restore_margins();
+        scroll_state().restore_margins();
     }
 
     handle_last_touch();
@@ -292,11 +292,11 @@ void widget_map_editor_handle_input(const mouse* m, const hotkeys* h) {
         handle_touch();
     } else {
         if (m->right.went_down && input_coords_in_map(m->x, m->y) && !editor_tool().is_active())
-            g_scroll.drag_start(scroll_t::drag_source::mouse);
+            scroll_state().drag_start(scroll_t::drag_source::mouse);
 
         if (m->right.went_up) {
             if (!editor_tool().is_active()) {
-                int has_scrolled = g_scroll.drag_end();
+                int has_scrolled = scroll_state().drag_end();
                 if (!has_scrolled)
                     editor_tool().deactivate();
 

@@ -1,4 +1,5 @@
 #include "keyboard.h"
+#include "core/xvalue.h"
 
 #include "core/encoding.h"
 #include "core/string.h"
@@ -11,7 +12,9 @@
 
 #include <array>
 
-keyboard_t g_keyboard;
+keyboard_t& keyboard() {
+    return xvalue<keyboard_t>::ref();
+}
 
 namespace {
 

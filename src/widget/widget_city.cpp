@@ -154,7 +154,7 @@ void screen_city_t::update_zoom_level(painter &ctx) {
 }
 
 void screen_city_t::scroll_map(const mouse* m) {
-    vec2i delta = g_scroll.get_delta(m, scroll_t::type::city);
+    vec2i delta = scroll_state().get_delta(m, scroll_t::type::city);
     if (delta.x || delta.y) {
         const screen_tile before = g_camera.tile_internal;
         g_camera.scroll(delta.x, delta.y);
@@ -1358,23 +1358,23 @@ void screen_city_t::handle_touch_scroll(const touch_t * t, bool fore_capture_inp
         if (t->has_started) {
             vec2i view_pos = g_camera.offset;
             vec2i view_size = g_camera.size_pixels;
-            g_scroll.set_custom_margins(view_pos, view_size);
+            scroll_state().set_custom_margins(view_pos, view_size);
         }
         if (t->has_ended) {
-            g_scroll.restore_margins();
+            scroll_state().restore_margins();
         }
 
         return;
     }
-    g_scroll.restore_margins();
+    scroll_state().restore_margins();
 
     if (!capture_input) {
         return;
     }
 
-    int was_click = g_touch.latest()->was_click();
+    int was_click = touch_input().latest()->was_click();
     if (t->has_started || was_click) {
-        g_scroll.drag_start(scroll_t::drag_source::touch);
+        scroll_state().drag_start(scroll_t::drag_source::touch);
         return;
     }
 
@@ -1383,7 +1383,7 @@ void screen_city_t::handle_touch_scroll(const touch_t * t, bool fore_capture_inp
     }
 
     if (t->has_ended) {
-        g_scroll.drag_end();
+        scroll_state().drag_end();
     }
 }
 
@@ -1396,7 +1396,7 @@ static void handle_touch_zoom(const touch_t * first, const touch_t * last) {
 }
 
 void screen_city_t::handle_first_touch(tile2i tile) {
-    const touch_t* first = g_touch.earliest();
+    const touch_t* first = touch_input().earliest();
     e_building_type type = city_planner().build_type;
 
     if (first->was_click()) {
@@ -1405,7 +1405,7 @@ void screen_city_t::handle_first_touch(tile2i tile) {
         }
 
         if (type == BUILDING_NONE && allow_building_info(tile)) {
-            g_scroll.drag_end();
+            scroll_state().drag_end();
             capture_input = false;
             events::emit(event_show_tile_info{ tile, false, SOURCE_LOCATION });
             return;
@@ -1469,19 +1469,19 @@ void screen_city_t::handle_first_touch(tile2i tile) {
 }
 
 static void handle_last_touch(void) {
-    const touch_t* last = g_touch.latest();
+    const touch_t* last = touch_input().latest();
     if (!last->in_use)
         return;
 
     if (last->not_click()) {
-        handle_touch_zoom(g_touch.earliest(), last);
+        handle_touch_zoom(touch_input().earliest(), last);
     }
 }
 
 void screen_city_t::handle_touch() {
-    const touch_t* first = g_touch.earliest();
+    const touch_t* first = touch_input().earliest();
     if (!first->in_use) {
-        g_scroll.restore_margins();
+        scroll_state().restore_margins();
         return;
     }
 
@@ -1501,7 +1501,7 @@ void screen_city_t::handle_touch() {
 
     if (first->has_started && input_coords_in_city(first->current_point.x, first->current_point.y)) {
         capture_input = true;
-        g_scroll.restore_margins();
+        scroll_state().restore_margins();
     }
 
     handle_last_touch();
@@ -1547,7 +1547,7 @@ void screen_city_t::handle_input_military(const mouse *m, const hotkeys *h, int 
     }
 
     if (m->is_touch || h->escape_pressed) {
-        const touch_t* t = g_touch.earliest();
+        const touch_t* t = touch_input().earliest();
         if (!t->in_use) {
             return;
         }
@@ -1567,7 +1567,7 @@ void screen_city_t::handle_input_military(const mouse *m, const hotkeys *h, int 
     current_tile = update_city_view_coords(*m);
 
     const bool m_left_down = (!m->is_touch && m->left.went_down);
-    const auto* early_touch = g_touch.earliest();
+    const auto* early_touch = touch_input().earliest();
     const bool m_has_touch = (m->is_touch && m->left.went_up && early_touch->was_click());
 
     if (m_left_down || m_has_touch) {
@@ -1801,7 +1801,7 @@ void screen_city_t::handle_input_transport(const mouse *m, const hotkeys *h, int
     }
 
     if (m->is_touch || h->escape_pressed) {
-        const touch_t* t = g_touch.earliest();
+        const touch_t* t = touch_input().earliest();
         if (!t->in_use) {
             return;
         }
@@ -1848,7 +1848,7 @@ void screen_city_t::handle_input_transport(const mouse *m, const hotkeys *h, int
     }
 
     const bool m_left_down = (!m->is_touch && m->left.went_down);
-    const auto* early_touch = g_touch.earliest();
+    const auto* early_touch = touch_input().earliest();
     const bool m_has_touch = (m->is_touch && m->left.went_up && early_touch->was_click());
 
     if (m_left_down || m_has_touch) {
@@ -1864,7 +1864,7 @@ void screen_city_t::handle_input_warship(const mouse *m, const hotkeys *h, int w
     }
 
     if (m->is_touch || h->escape_pressed) {
-        const touch_t* t = g_touch.earliest();
+        const touch_t* t = touch_input().earliest();
         if (!t->in_use) {
             return;
         }
@@ -1891,7 +1891,7 @@ void screen_city_t::handle_input_warship(const mouse *m, const hotkeys *h, int w
     current_tile = update_city_view_coords(*m);
 
     const bool m_left_down = (!m->is_touch && m->left.went_down);
-    const auto* early_touch = g_touch.earliest();
+    const auto* early_touch = touch_input().earliest();
     const bool m_has_touch = (m->is_touch && m->left.went_up && early_touch->was_click());
 
     if (m_left_down || m_has_touch) {
@@ -1950,7 +1950,7 @@ void screen_city_t::handle_mouse(const mouse* m) {
 
     if (!!game_features::gameopt_middle_mouse_camera_pan && m->middle.went_down && input_coords_in_city(m->x, m->y)
         && !city_planner().build_type) {
-        g_scroll.drag_start(scroll_t::drag_source::middle_mouse_pan);
+        scroll_state().drag_start(scroll_t::drag_source::middle_mouse_pan);
     }
 
     bool action_in_warnings = false;
@@ -1986,7 +1986,7 @@ void screen_city_t::handle_mouse(const mouse* m) {
     }
 
     if (m->middle.went_up) {
-        g_scroll.drag_end();
+        scroll_state().drag_end();
     }
 }
 void screen_city_t::handle_escape(const hotkeys *h) {

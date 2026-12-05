@@ -13,35 +13,27 @@ void ank_global_obj_bind_field(js_State *J, js_StringNode name, mouse_button *pt
     js_setproperty(J, -2, name);
 }
 
-ANK_GLOBAL_OBJECT(g_mouse, __mouse,
-    x,
-    y,
-    scrolled,
-    left,
-    middle,
-    right,
-    is_inside_window,
-    is_touch);
+ANK_GLOBAL_OBJECT(mouse::ref(), __mouse, x, y, scrolled, left, middle, right, is_inside_window, is_touch);
 
 void __mouse_reset_up_state() { mouse::ref().reset_up_state(); }
 ANK_FUNCTION(__mouse_reset_up_state)
 
 vec2i __touch_earliest_current() {
-    return g_touch.earliest()->current_point;
+    return touch_input().earliest()->current_point;
 }
 ANK_FUNCTION(__touch_earliest_current)
 
 int __touch_earliest_has_started() {
-    return g_touch.earliest()->has_started;
+    return touch_input().earliest()->has_started;
 }
 ANK_FUNCTION(__touch_earliest_has_started)
 
 int __touch_earliest_has_ended() {
-    return g_touch.earliest()->has_ended;
+    return touch_input().earliest()->has_ended;
 }
 ANK_FUNCTION(__touch_earliest_has_ended)
 
 int __touch_earliest_was_click() {
-    return g_touch.earliest()->was_click();
+    return touch_input().earliest()->was_click();
 }
 ANK_FUNCTION(__touch_earliest_was_click)

@@ -317,23 +317,23 @@ static void determine_selected_object(const mouse* m) {
 
 static void handle_input(const mouse* m, const hotkeys* h) {
     auto &data = g_window_empire;
-    vec2i position = g_scroll.get_delta(m, scroll_t::type::empire);
+    vec2i position = scroll_state().get_delta(m, scroll_t::type::empire);
     if (position.x || position.y) {
         empire_map().scroll_map(position);
     }
 
     if (m->is_touch) {
-        const touch_t* t = g_touch.earliest();
+        const touch_t* t = touch_input().earliest();
         if (!is_outside_map(t->current_point.x, t->current_point.y)) {
             if (t->has_started) {
                 data.is_scrolling = 1;
-                g_scroll.drag_start(scroll_t::drag_source::touch);
+                scroll_state().drag_start(scroll_t::drag_source::touch);
             }
         }
         if (t->has_ended) {
             data.is_scrolling = 0;
             data.finished_scroll = !t->was_click();
-            g_scroll.drag_end();
+            scroll_state().drag_end();
         }
     }
     data.focus_button_id = 0;

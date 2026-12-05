@@ -18,7 +18,7 @@ void platform_setup_begin() {
 }
 
 void platform_run_init_callback() {
-    g_touch.set_mode(e_touch_mode::touchpad);
+    touch_input().set_mode(e_touch_mode::touchpad);
 }
 
 void platform_run_per_frame_callback() {

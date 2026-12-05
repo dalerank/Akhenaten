@@ -88,7 +88,7 @@ int game_t::elapsed_ticks() {
         return 0;
     }
 
-    if (g_scroll.in_progress() && !g_scroll.is_smooth()) {
+    if (scroll_state().in_progress() && !scroll_state().is_smooth()) {
         return 0;
     }
 
@@ -262,7 +262,7 @@ void game_t::city_sounds_frame_begin() {
 void game_t::handle_input_frame() {
     OZZY_PROFILER_FUNCTION();
     const mouse& m = mouse::get();
-    const hotkeys* h = &g_hotkeys;
+    const hotkeys* h = &hotkey_state();
 
     g_window_manager.handle_input(&m, h);
 

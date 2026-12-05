@@ -54,11 +54,11 @@ static void init(int x, int y, int max_digits, int max_value, void (*callback)(i
     data.num_digits = 0;
     data.value = 0;
     data.focus_button_id = 0;
-    g_keyboard.start_capture_numeric(input_number);
+    keyboard().start_capture_numeric(input_number);
 }
 
 static void close(void) {
-    g_keyboard.stop_capture_numeric();
+    keyboard().stop_capture_numeric();
     window_go_back();
 }
 

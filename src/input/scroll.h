@@ -138,7 +138,7 @@ private:
     bool set_speed_from_input(const mouse *m, type t);
 };
 
-extern scroll_t g_scroll;
+scroll_t& scroll_state();
 
 ANK_CONFIG_STRUCT(scroll_t::config_t,
     mouse_border,

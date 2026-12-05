@@ -1,4 +1,5 @@
 #include "input/touch.h"
+#include "core/xvalue.h"
 
 #include "input/mouse.h"
 
@@ -10,7 +11,9 @@ constexpr int SCROLL_FINGER_RADIUS = 25;
 constexpr time_millis MILLIS_TOLERANCE_BETWEEN_LAST_MOVE_AND_TOUCH_END = 60;
 constexpr time_millis STALE_TOUCH_TIME = 3000;
 
-touch_input_t g_touch;
+touch_input_t& touch_input() {
+    return xvalue<touch_input_t>::ref();
+}
 
 bool touch_t::start_delayed() const {
     return has_started && !has_moved && !has_ended && ((time_get_millis() - start_time) < CLICK_TIME / 2);

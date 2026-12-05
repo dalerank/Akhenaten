@@ -87,4 +87,4 @@ private:
     void update_viewport(bool has_changed);
 };
 
-extern keyboard_t g_keyboard;
+keyboard_t& keyboard();

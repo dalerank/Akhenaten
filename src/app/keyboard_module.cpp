@@ -29,35 +29,35 @@ void keyboard_module_t::handle_key_down(SDL_Event* ev) {
     case SDLK_KP_ENTER:
         // only send enter if no modifier is also down
         if ((event->keysym.mod & (KMOD_CTRL | KMOD_ALT | KMOD_GUI)) == 0)
-            g_keyboard.press_return();
+            keyboard().press_return();
 
         break;
     case SDLK_BACKSPACE:
-        g_keyboard.press_backspace();
+        keyboard().press_backspace();
         break;
     case SDLK_DELETE:
-        g_keyboard.press_delete();
+        keyboard().press_delete();
         break;
     case SDLK_INSERT:
-        g_keyboard.press_insert();
+        keyboard().press_insert();
         break;
     case SDLK_LEFT:
-        g_keyboard.press_left();
+        keyboard().press_left();
         break;
     case SDLK_RIGHT:
-        g_keyboard.press_right();
+        keyboard().press_right();
         break;
     case SDLK_UP:
-        g_keyboard.press_left();
+        keyboard().press_left();
         break;
     case SDLK_DOWN:
-        g_keyboard.press_right();
+        keyboard().press_right();
         break;
     case SDLK_HOME:
-        g_keyboard.press_home();
+        keyboard().press_home();
         break;
     case SDLK_END:
-        g_keyboard.press_end();
+        keyboard().press_end();
         break;
     case SDLK_AC_BACK:
     case SDLK_ESCAPE:
@@ -86,7 +86,7 @@ void keyboard_module_t::handle_key_down(SDL_Event* ev) {
     // when a text field is capturing input, suppress global hotkeys so typing
     // characters like digits or '-' doesn't trigger advisor/menu shortcuts.
     // Escape is allowed through so dialogs can still be cancelled.
-    if (g_keyboard.is_capturing() && key != KEY_ESCAPE) {
+    if (keyboard().is_capturing() && key != KEY_ESCAPE) {
         return;
     }
 
@@ -121,7 +121,7 @@ void keyboard_module_t::handle_text(SDL_Event* event) {
     }
 
     SDL_TextInputEvent* text_event = &event->text;
-    g_keyboard.set_text(text_event->text);
+    keyboard().set_text(text_event->text);
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_keyboard_module) {

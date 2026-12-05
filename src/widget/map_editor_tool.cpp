@@ -135,7 +135,7 @@ static void draw_map_flag(int x, int y, int is_ok) {
 }
 
 void map_editor_tool_draw(painter &ctx, tile2i tile) {
-    if (!tile.grid_offset() || g_scroll.in_progress() || !editor_tool().is_active())
+    if (!tile.grid_offset() || scroll_state().in_progress() || !editor_tool().is_active())
         return;
 
     int type = editor_tool().type();

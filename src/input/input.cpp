@@ -9,6 +9,6 @@ bool input_go_back_requested(const mouse* m, const hotkeys* h) {
 }
 
 bool __input_go_back_requested() {
-    return input_go_back_requested(&mouse::get(), &g_hotkeys);
+    return input_go_back_requested(&mouse::get(), &hotkey_state());
 }
 ANK_FUNCTION(__input_go_back_requested)

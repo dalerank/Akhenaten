@@ -1,6 +1,7 @@
 ﻿#include "scroll.h"
 
 #include "core/calc.h"
+#include "core/xvalue.h"
 #include "core/direction.h"
 #include "core/speed.h"
 #include "graphics/screen.h"
@@ -12,24 +13,17 @@
 #include <cmath>
 #include <cstdlib>
 
-scroll_t g_scroll;
-
-void ANK_REGISTER_CONFIG_ITERATOR(config_load_scroll_config) {
-    g_config_arch.r("scroll_config", g_scroll.config);
+scroll_t& scroll_state() {
+    return xvalue<scroll_t>::ref();
 }
 
-ANK_GLOBAL_OBJECT(g_scroll.config, __scroll_config,
-    mouse_border,
-    touch_border,
-    drag_min_delta,
-    drag_decay_time,
-    regular_decay_time,
-    key_wait_time_after_hold,
-    key_pressed,
-    key_max_value,
-    tile_x_pixels,
-    tile_y_pixels,
-    mouse_pan_log_k)
+void ANK_REGISTER_CONFIG_ITERATOR(config_load_scroll_config) {
+    g_config_arch.r("scroll_config", scroll_state().config);
+}
+
+ANK_GLOBAL_OBJECT(scroll_state().config, __scroll_config, mouse_border, touch_border, drag_min_delta, drag_decay_time,
+  regular_decay_time, key_wait_time_after_hold, key_pressed, key_max_value, tile_x_pixels, tile_y_pixels,
+  mouse_pan_log_k)
 
 float scroll_t::dampen_mouse_relative_pan_delta(float d) const {
     const float a = std::fabs(d);
@@ -190,7 +184,7 @@ void scroll_t::drag_start(drag_source source) {
     drag.delta = {0, 0};
     drag.travel = {0, 0};
     if (!drag.is_touch)
-        g_mouse.relative_state();
+        mouse::ref().relative_state();
 
     clear_speed();
 }
@@ -201,7 +195,7 @@ bool scroll_t::set_speed_from_drag(bool keep_delta) {
     int delta_x = 0;
     int delta_y = 0;
     if (!drag.is_touch) {
-        const vec2i relative = g_mouse.relative_state();
+        const vec2i relative = mouse::ref().relative_state();
         float fx = dampen_mouse_relative_pan_delta((float)relative.x);
         float fy = dampen_mouse_relative_pan_delta((float)relative.y);
         if (drag.apply_middle_mouse_pan_speed) {
@@ -217,7 +211,7 @@ bool scroll_t::set_speed_from_drag(bool keep_delta) {
         delta_x = (int)std::lround(fx);
         delta_y = (int)std::lround(fy);
     } else {
-        const touch_t* t = g_touch.earliest();
+        const touch_t* t = touch_input().earliest();
         delta_x = -t->frame_movement.x;
         delta_y = -t->frame_movement.y;
     }
@@ -247,9 +241,9 @@ bool scroll_t::drag_end() {
     drag.apply_middle_mouse_pan_speed = false;
 
     if (!drag.is_touch)
-        g_mouse.set_relative_mode(false);
+        mouse::ref().set_relative_mode(false);
     else if (has_scrolled) {
-        const touch_t* t = g_touch.earliest();
+        const touch_t* t = touch_input().earliest();
         speed_set_target(speed.x, -t->frame_movement.x, SPEED_CHANGE_IMMEDIATE, 1);
         speed_set_target(speed.y, -t->frame_movement.y, SPEED_CHANGE_IMMEDIATE, 1);
     }
@@ -442,7 +436,7 @@ vec2i scroll_t::get_delta(const mouse* m, type t) {
 
 void scroll_t::stop() {
     clear_speed();
-    g_mouse.set_relative_mode(false);
+    mouse::ref().set_relative_mode(false);
     is_scrolling = false;
     constant_input = false;
     drag.active = false;
@@ -468,21 +462,21 @@ void scroll_t::arrow(arrow_dir which, int value) {
 }
 
 void __scroll_arrow(int which, int value) {
-    g_scroll.arrow(static_cast<scroll_t::arrow_dir>(which), value);
+    scroll_state().arrow(static_cast<scroll_t::arrow_dir>(which), value);
 }
 ANK_FUNCTION_2(__scroll_arrow)
 
 vec2i __scroll_get_delta_empire() {
-    return g_scroll.get_delta(&mouse::get(), scroll_t::type::empire);
+    return scroll_state().get_delta(&mouse::get(), scroll_t::type::empire);
 }
 ANK_FUNCTION(__scroll_get_delta_empire)
 
 void __scroll_drag_start(int source) {
-    g_scroll.drag_start(static_cast<scroll_t::drag_source>(source));
+    scroll_state().drag_start(static_cast<scroll_t::drag_source>(source));
 }
 ANK_FUNCTION_1(__scroll_drag_start)
 
 void __scroll_drag_end() {
-    g_scroll.drag_end();
+    scroll_state().drag_end();
 }
 ANK_FUNCTION(__scroll_drag_end)

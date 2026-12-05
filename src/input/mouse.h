@@ -62,8 +62,6 @@ private:
     time_millis last_click = 0;
 };
 
-extern mouse g_mouse;
-
 /**
  * Set cursor to the specified cursor in @link input/cursor.h @endlink
  * @param cursor_id Cursor to set

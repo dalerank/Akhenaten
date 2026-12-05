@@ -27,8 +27,8 @@ static void noop_input(const mouse* m, const hotkeys* h) {
 
 static void reset_input() {
     mouse::ref().reset_button_state();
-    g_touch.reset(true);
-    g_scroll.stop();
+    touch_input().reset(true);
+    scroll_state().stop();
 }
 
 static void set_current_window(window_type* window) {
@@ -109,12 +109,12 @@ void window_go_back() {
 
 void windows_manager_t::update_input_after() {
     auto& data = g_window_manager;
-    g_touch.reset(false);
+    touch_input().reset(false);
     mouse::ref().reset_scroll();
     if (data.current_window) {
         input_cursor_update(data.current_window->id);
     }
-    g_hotkeys.reset();
+    hotkey_state().reset();
 }
 
 void windows_manager_t::handle_input(const mouse *m, const hotkeys *h) {
@@ -134,7 +134,7 @@ void window_draw(int force) {
     // draw the current (top) window in the queue
     ui::begin_frame();
 
-    if (!g_touch.to_mouse()) {
+    if (!touch_input().to_mouse()) {
         mouse::ref().determine_button_state(); // touch overrides mouse
     }
 

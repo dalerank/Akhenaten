@@ -715,7 +715,7 @@ int akhenaten_launcher_t::run(int argc, char** argv) {
     archive_check::report_keys = g_args.is("log_config_keys", false) || !g_args.get_str("config_keys_baseline").empty();
 
     if (g_args.no_mouse() || g_args.is_integral_tests()) {
-        g_scroll.set_mouse_input(false);
+        scroll_state().set_mouse_input(false);
     }
 
     crash_hooks().dialog_allowed = crash_dialog_allowed;
@@ -739,7 +739,7 @@ int akhenaten_launcher_t::run(int argc, char** argv) {
 
     g_app.run_frame = [this] { run_and_draw(); };
 
-    g_mouse.init();
+    mouse::ref().init();
 
     game_imgui_overlay_init();
     g_app.subscribe_events();

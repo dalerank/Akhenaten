@@ -121,10 +121,10 @@ void application_t::handle_window_event(void* ev) {
     const SDL_WindowEvent& event = ((SDL_Event*)ev)->window;
     switch (event.event) {
     case SDL_WINDOWEVENT_ENTER:
-        g_mouse.set_inside_window(1);
+        mouse::ref().set_inside_window(1);
         break;
     case SDL_WINDOWEVENT_LEAVE:
-        g_mouse.set_inside_window(0);
+        mouse::ref().set_inside_window(0);
         break;
     case SDL_WINDOWEVENT_SIZE_CHANGED:
         if (!g_platform_screen.ignore_window_size_changed()) {

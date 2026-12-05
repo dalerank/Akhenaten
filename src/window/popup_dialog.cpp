@@ -94,7 +94,7 @@ void popup_dialog::ui_draw_foreground(UiFlags flags) {
 }
 
 int popup_dialog::ui_handle_mouse(const mouse *m) {
-    const hotkeys* h = &g_hotkeys;
+    const hotkeys* h = &hotkey_state();
 
     if (num_buttons || ui["btn_close"].enabled) {
         ui.begin_widget(pos);

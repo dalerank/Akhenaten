@@ -172,9 +172,9 @@ static bool handle_construction_buttons(const mouse *m) {
     construction_buttons[1].enabled = count > 1;
 
     const vec2i base = construction_buttons_base_pos();
-    // g_touch.earliest() hides fingers for ~150ms (start_delayed). Button downs
+    // touch_input().earliest() hides fingers for ~150ms (start_delayed). Button downs
     // in that window never latched; use the raw finger and decide by start_point.
-    const touch_t* t = (m->is_touch || platform.is_android()) ? g_touch.earliest_raw() : nullptr;
+    const touch_t* t = (m->is_touch || platform.is_android()) ? touch_input().earliest_raw() : nullptr;
     if (!t || !t->in_use) {
         construction_button_pressed = -1;
         construction_buttons[0].pressed = 0;
@@ -242,7 +242,7 @@ bool window_city_draw_construction_cost_and_size() {
         return false;
     }
 
-    if (g_scroll.in_progress()) {
+    if (scroll_state().in_progress()) {
         return false;
     }
 
