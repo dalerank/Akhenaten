@@ -88,10 +88,13 @@ function mission3_on_start(ev) {
 		city.use_building(BUILDING_PERSONAL_MANSION, true)
 	}
 
-	city.set_advisor_available(ADVISOR_LABOR, 1)
-	city.set_advisor_available(ADVISOR_ENTERTAINMENT, 1)
-	city.set_advisor_available(ADVISOR_RELIGION, 1)
-	city.set_advisor_available(ADVISOR_FINANCIAL, 1)
+	city.set_advisor_available(ADVISOR_MILITARY, 0)
+	city.set_advisor_available(ADVISOR_FLEET, 0)
+	city.set_advisor_available(ADVISOR_RATINGS, 0)
+	city.set_advisor_available(ADVISOR_TRADE, 0)
+	city.set_advisor_available(ADVISOR_EDUCATION, 0)
+	city.set_advisor_available(ADVISOR_CHIEF, 0)
+	city.set_advisor_available(ADVISOR_MONUMENTS, 0)
 }
 
 [event=event_storageyard_stocks_calculated, mission=mission3]

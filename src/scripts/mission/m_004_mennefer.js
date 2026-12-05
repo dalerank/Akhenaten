@@ -266,8 +266,13 @@ function mission4_on_start(ev) {
 	empire.set_id(1)
 	empire.set_expanded(false)
 
+	city.set_advisor_available(ADVISOR_MILITARY, 0)
+	city.set_advisor_available(ADVISOR_FLEET, 0)
+	city.set_advisor_available(ADVISOR_TRADE, mission.papyrus_made_handled)
+	city.set_advisor_available(ADVISOR_EDUCATION, mission.spacious_apartment_built)
+	city.set_advisor_available(ADVISOR_MONUMENTS, mission.bricks_bought_handled)
+
 	if (mission.papyrus_made_handled) {
-		city.set_advisor_available(ADVISOR_TRADE, 1)
 		city.use_building(BUILDING_DOCK, true)
 		city.set_empire_available(1)
 	}
@@ -276,24 +281,12 @@ function mission4_on_start(ev) {
 		city.use_building(BUILDING_REED_GATHERER, true)
 		city.use_building(BUILDING_PAPYRUS_WORKSHOP, true)
 		city.use_building(BUILDING_SCRIBAL_SCHOOL, true)
-		city.set_advisor_available(ADVISOR_EDUCATION, 1)
 	}
 
 	if (mission.bricks_bought_handled) {
 		city.use_building(BUILDING_BRICKLAYERS_GUILD, true)
 		city.use_building(BUILDING_SMALL_MASTABA, true)
-		city.set_advisor_available(ADVISOR_MONUMENTS, 1)
 	}
-
-	city.set_advisor_available(ADVISOR_LABOR, 1)
-	city.set_advisor_available(ADVISOR_KINGDOM, 1)
-	city.set_advisor_available(ADVISOR_RATINGS, 1)
-	city.set_advisor_available(ADVISOR_POPULATION, 1)
-	city.set_advisor_available(ADVISOR_HEALTH, 1)
-	city.set_advisor_available(ADVISOR_ENTERTAINMENT, 1)
-	city.set_advisor_available(ADVISOR_RELIGION, 1)
-	city.set_advisor_available(ADVISOR_FINANCIAL, 1)
-	city.set_advisor_available(ADVISOR_CHIEF, 1)
 }
 
 [event=event_advance_day, mission=mission4]

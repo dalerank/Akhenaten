@@ -5,12 +5,16 @@
 #include "game/sim_system.h"
 #include "game/simulation.h"
 
+#include <algorithm>
+#include <iterator>
+
 city_advisors_t& city_advisors() {
     return xvalue<city_advisors_t>::ref();
 }
 
 void city_advisors_t::reset() {
     *this = {};
+    std::fill(std::begin(advisors), std::end(advisors), AVAILABLE);
 }
 
 class advisors_sim_system : public sim_system {
