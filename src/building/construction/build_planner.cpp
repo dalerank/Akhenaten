@@ -1,4 +1,5 @@
 #include "build_planner.h"
+#include "core/xvalue.h"
 #include "core/draw_phase.h"
 
 #include <algorithm>
@@ -74,11 +75,13 @@ enum e_place_reservoir {
     PLACE_RESERVOIR_EXISTS = 2
 };
 
-build_planner g_city_planner;
+build_planner& city_planner() {
+    return xvalue<build_planner>::ref();
+}
 
 static void city_planner_subscribe_events() {
-    g_city_planner.reset();
-    g_city_planner.subscribe_events();
+    city_planner().reset();
+    city_planner().subscribe_events();
 }
 static events::session_subscriber g_city_planner_session(&city_planner_subscribe_events);
 
@@ -139,9 +142,9 @@ bool build_planner::ghost_mark_deleting(tile2i tile) {
 }
 
 void build_planner::mark_construction(tile2i tile, vec2i size, int terrain, bool absolute_xy) {
-    if (g_city_planner.can_be_placed() == CAN_PLACE
+    if (city_planner().can_be_placed() == CAN_PLACE
         && map_building_tiles_mark_construction(tile, size.x, size.y, terrain, absolute_xy)) {
-        g_city_planner.draw_as_constructing = true;
+        city_planner().draw_as_constructing = true;
     }
 }
 

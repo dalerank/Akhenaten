@@ -223,7 +223,7 @@ public:
     bool attach_temple_upgrade(int upgrade_param, int grid_offset);
 };
 
-extern build_planner g_city_planner;
+build_planner& city_planner();
 
 namespace ghost_draw {
     void draw_building_ghost(painter& ctx, int image_id, vec2i pixel, color color_mask = COLOR_MASK_GREEN);

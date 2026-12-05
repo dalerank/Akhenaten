@@ -16,7 +16,7 @@ ANK_GLOBAL_OBJECT(g_screen_city, __screen_city,
     selected_tile);
 
 void __ui_city_planner_reset() {
-    g_city_planner.reset();
+    city_planner().reset();
 }
 ANK_FUNCTION(__ui_city_planner_reset)
 

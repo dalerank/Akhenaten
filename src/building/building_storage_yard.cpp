@@ -872,7 +872,7 @@ storage_worker_task building_storage_yard::determine_worker_task() {
 }
 
 void building_storage_yard::on_create(int orientation) {
-    base.orientation = g_city_planner.global_rotation;
+    base.orientation = city_planner().global_rotation;
 
     if (!!game_features::gameplay_change_warehouses_dont_accept) {
         building_storage_accept_none(base.storage_id);
@@ -908,7 +908,7 @@ static int storage_yard_hut_corner(int global_rotation) {
 
 void building_storage_yard::on_place_update_tiles(int orientation, int variant) {
     tile2i offset[9] = {{0, 0}, {0, 1}, {1, 0}, {1, 1}, {0, 2}, {2, 0}, {1, 2}, {2, 1}, {2, 2}};
-    int corner = storage_yard_hut_corner(g_city_planner.global_rotation);
+    int corner = storage_yard_hut_corner(city_planner().global_rotation);
 
     base.storage_id = building_storage_create(BUILDING_STORAGE_YARD, base.id);
     base.prev_part_building_id = 0;

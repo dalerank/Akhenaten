@@ -175,7 +175,7 @@ static tile2i city_planner_cursor_tile_from_mouse() {
 }
 
 static void city_planner_frame_update() {
-    g_city_planner.update(city_planner_cursor_tile_from_mouse());
+    city_planner().update(city_planner_cursor_tile_from_mouse());
 }
 
 tile2i screen_city_t::update_city_view_coords(vec2i pixel) {
@@ -298,7 +298,7 @@ void screen_city_t::draw_building_road_access_marker(painter &ctx) {
     }
 
     // Ghost placement draws its own marker; info window already highlights via waypoints.
-    if (g_city_planner.build_type != BUILDING_NONE) {
+    if (city_planner().build_type != BUILDING_NONE) {
         return;
     }
     if (g_window_manager.window_is("window_building_info")) {
@@ -344,7 +344,7 @@ void screen_city_t::draw_recorded_delivery_paths(painter &ctx) {
     if (!(keyboard_t::modifiers() & KEY_MOD_ALT)) {
         return;
     }
-    if (g_city_planner.build_type != BUILDING_NONE) {
+    if (city_planner().build_type != BUILDING_NONE) {
         return;
     }
 
@@ -753,7 +753,7 @@ void screen_city_t::draw_isometric_flat(vec2i pixel, tile2i tile, painter &ctx) 
     int building_id = map_building_at(tile);
 
     color color_mask = COLOR_MASK_NONE;
-    bool deletion_tool = (g_city_planner.build_type == BUILDING_CLEAR_LAND && g_city_planner.end == tile);
+    bool deletion_tool = (city_planner().build_type == BUILDING_CLEAR_LAND && city_planner().end == tile);
     if (deletion_tool || map_property_is_deleted(tile)) {
         color_mask = COLOR_MASK_RED;
     }
@@ -906,7 +906,7 @@ void screen_city_t::draw_isometric_nonterrain_height(vec2i pixel, tile2i tile, p
     int building_id = map_building_at(grid_offset);
 
     color color_mask = force_mask;
-    bool deletion_tool = (g_city_planner.build_type == BUILDING_CLEAR_LAND && g_city_planner.end == tile);
+    bool deletion_tool = (city_planner().build_type == BUILDING_CLEAR_LAND && city_planner().end == tile);
     if (deletion_tool || map_property_is_deleted(tile) || drawing_building_as_deleted(building_id)) {
         color_mask = COLOR_MASK_RED;
     }
@@ -1012,7 +1012,7 @@ void screen_city_t::draw_isometric_terrain_height(vec2i pixel, tile2i tile, pain
 
     map_render_set(tile, 0);
     color color_mask = COLOR_MASK_NONE;
-    bool deletion_tool = (g_city_planner.build_type == BUILDING_CLEAR_LAND && g_city_planner.end == tile);
+    bool deletion_tool = (city_planner().build_type == BUILDING_CLEAR_LAND && city_planner().end == tile);
     if (deletion_tool || map_property_is_deleted(tile)) {
         color_mask = COLOR_MASK_RED;
     }
@@ -1214,17 +1214,17 @@ void screen_city_t::draw_for_figure(painter &ctx, int figure_id) {
 // INPUT HANDLING
 
 static void build_move(tile2i tile) {
-    if (!g_city_planner.in_progress)
+    if (!city_planner().in_progress)
         return;
-    g_city_planner.construction_update(tile);
+    city_planner().construction_update(tile);
 }
 
 static void build_end(void) {
-    if (g_city_planner.in_progress) {
-        if (g_city_planner.build_type != BUILDING_NONE)
+    if (city_planner().in_progress) {
+        if (city_planner().build_type != BUILDING_NONE)
             sound_manager().play_effect(SOUND_EFFECT_BUILD);
 
-        g_city_planner.construction_finalize();
+        city_planner().construction_finalize();
     }
 }
 
@@ -1294,24 +1294,24 @@ bool screen_city_t::handle_legion_click(tile2i tile) {
 
 void screen_city_t::confirm_construction_placement() {
     logs::info("[build-btn] confirm_place enter type=%d progress=%d drag=%d sel=%d(%d,%d) cur=%d(%d,%d)",
-               (int)g_city_planner.build_type, g_city_planner.in_progress ? 1 : 0, g_city_planner.draggable() ? 1 : 0,
-               selected_tile.grid_offset(), selected_tile.x(), selected_tile.y(), current_tile.grid_offset(),
-               current_tile.x(), current_tile.y());
+      (int)city_planner().build_type, city_planner().in_progress ? 1 : 0, city_planner().draggable() ? 1 : 0,
+      selected_tile.grid_offset(), selected_tile.x(), selected_tile.y(), current_tile.grid_offset(), current_tile.x(),
+      current_tile.y());
 
-    if (!g_city_planner.build_type) {
+    if (!city_planner().build_type) {
         logs::info("[build-btn] confirm_place abort: no build_type");
         return;
     }
 
-    if (g_city_planner.draggable() && g_city_planner.in_progress) {
+    if (city_planner().draggable() && city_planner().in_progress) {
         logs::info("[build-btn] confirm_place branch=drag_finalize");
         if (selected_tile.valid()) {
             build_move(selected_tile);
         }
         build_end();
         clear_current_tile();
-        logs::info("[build-btn] confirm_place exit type=%d progress=%d", (int)g_city_planner.build_type,
-                   g_city_planner.in_progress ? 1 : 0);
+        logs::info("[build-btn] confirm_place exit type=%d progress=%d", (int)city_planner().build_type,
+          city_planner().in_progress ? 1 : 0);
         return;
     }
 
@@ -1323,14 +1323,14 @@ void screen_city_t::confirm_construction_placement() {
     }
 
     logs::info("[build-btn] confirm_place branch=start_move_end tile=%d(%d,%d) was_progress=%d", place.grid_offset(),
-               place.x(), place.y(), g_city_planner.in_progress ? 1 : 0);
-    if (!g_city_planner.in_progress)
-        g_city_planner.construction_start(place);
+      place.x(), place.y(), city_planner().in_progress ? 1 : 0);
+    if (!city_planner().in_progress)
+        city_planner().construction_start(place);
     build_move(place);
     build_end();
     clear_current_tile();
-    logs::info("[build-btn] confirm_place exit type=%d progress=%d", (int)g_city_planner.build_type,
-               g_city_planner.in_progress ? 1 : 0);
+    logs::info("[build-btn] confirm_place exit type=%d progress=%d", (int)city_planner().build_type,
+      city_planner().in_progress ? 1 : 0);
 }
 
 void screen_city_t::handle_touch_scroll(const touch_t * t, bool fore_capture_input) {
@@ -1354,7 +1354,7 @@ void screen_city_t::handle_touch_scroll(const touch_t * t, bool fore_capture_inp
 
     holder_capture_input capture_holder(*this, t, fore_capture_input);
 
-    if (g_city_planner.build_type) {
+    if (city_planner().build_type) {
         if (t->has_started) {
             vec2i view_pos = g_camera.offset;
             vec2i view_size = g_camera.size_pixels;
@@ -1397,7 +1397,7 @@ static void handle_touch_zoom(const touch_t * first, const touch_t * last) {
 
 void screen_city_t::handle_first_touch(tile2i tile) {
     const touch_t* first = g_touch.earliest();
-    e_building_type type = g_city_planner.build_type;
+    e_building_type type = city_planner().build_type;
 
     if (first->was_click()) {
         if (handle_legion_click(tile) || handle_warship_click(tile) || handle_transport_click(tile)) {
@@ -1417,10 +1417,10 @@ void screen_city_t::handle_first_touch(tile2i tile) {
     if (!input_coords_in_city(first->current_point.x, first->current_point.y) || type == BUILDING_NONE)
         return;
 
-    if (g_city_planner.draggable()) {
-        if (!g_city_planner.in_progress) {
+    if (city_planner().draggable()) {
+        if (!city_planner().in_progress) {
             if (first->has_started) {
-                g_city_planner.construction_start(tile);
+                city_planner().construction_start(tile);
                 new_start_grid_offset = 0;
             }
         } else {
@@ -1432,8 +1432,8 @@ void screen_city_t::handle_first_touch(tile2i tile) {
             if (first->not_click() && new_start_grid_offset) {
                 new_start_grid_offset = 0;
                 selected_tile.set(0);
-                g_city_planner.construction_cancel();
-                g_city_planner.construction_start(tile);
+                city_planner().construction_cancel();
+                city_planner().construction_start(tile);
             }
             build_move(tile);
             if (selected_tile.grid_offset() != tile.grid_offset())
@@ -1459,7 +1459,7 @@ void screen_city_t::handle_first_touch(tile2i tile) {
 
     if (first->was_click() && first->has_ended && capture_input
         && has_confirmed_construction(selected_tile, tile, size)) {
-        g_city_planner.construction_start(selected_tile);
+        city_planner().construction_start(selected_tile);
         build_move(selected_tile);
         build_end();
         clear_current_tile();
@@ -1485,18 +1485,18 @@ void screen_city_t::handle_touch() {
         return;
     }
 
-    if (g_city_planner.build_type && (first->has_started || first->has_ended)) {
+    if (city_planner().build_type && (first->has_started || first->has_ended)) {
         logs::info("[build-btn] CITY touch leaked start=(%d,%d) cur=(%d,%d) started=%d ended=%d click=%d",
           first->start_point.x, first->start_point.y, first->current_point.x, first->current_point.y,
           first->has_started, first->has_ended, first->was_click());
     }
 
-    if (!g_city_planner.in_progress || input_coords_in_city(first->current_point.x, first->current_point.y)) {
+    if (!city_planner().in_progress || input_coords_in_city(first->current_point.x, first->current_point.y)) {
         current_tile = update_city_view_coords(first->current_point);
     }
 
-    if (g_city_planner.build_type && !g_city_planner.in_progress) {
-        g_city_planner.update_hover(current_tile);
+    if (city_planner().build_type && !city_planner().in_progress) {
+        city_planner().update_hover(current_tile);
     }
 
     if (first->has_started && input_coords_in_city(first->current_point.x, first->current_point.y)) {
@@ -1511,7 +1511,7 @@ void screen_city_t::handle_touch() {
         capture_input = false;
     }
 
-    g_city_planner.draw_as_constructing = false;
+    city_planner().draw_as_constructing = false;
 }
 
 void screen_city_t::military_map_click(int legion_formation_id, tile2i tile) {
@@ -1903,8 +1903,8 @@ void screen_city_t::handle_input_warship(const mouse *m, const hotkeys *h, int w
 void screen_city_t::handle_mouse(const mouse* m) {
     current_tile = update_city_view_coords(*m);
 
-    if (g_city_planner.build_type) {
-        g_city_planner.update(current_tile);
+    if (city_planner().build_type) {
+        city_planner().update(current_tile);
     }
 
     const float old_zoom_target = g_zoom.ftarget();
@@ -1930,26 +1930,26 @@ void screen_city_t::handle_mouse(const mouse* m) {
         return;
     }
 
-    g_city_planner.draw_as_constructing = false;
+    city_planner().draw_as_constructing = false;
     if (m->left.went_down) {
         if (handle_legion_click(current_tile) || handle_warship_click(current_tile) || handle_transport_click(current_tile)) {
             return;
         }
 
-        g_city_planner.construction_start(current_tile);
+        city_planner().construction_start(current_tile);
 
         build_move(current_tile);
-    } else if ((m->left.is_down || g_city_planner.in_progress) && !g_city_planner.draggable()) {
+    } else if ((m->left.is_down || city_planner().in_progress) && !city_planner().draggable()) {
         build_move(current_tile);
     }
 
-    if (m->left.went_up && g_city_planner.in_progress) {
+    if (m->left.went_up && city_planner().in_progress) {
         build_end();
-        g_city_planner.update(current_tile);
+        city_planner().update(current_tile);
     }
 
-    if (!!game_features::gameopt_middle_mouse_camera_pan
-        && m->middle.went_down && input_coords_in_city(m->x, m->y) && !g_city_planner.build_type) {
+    if (!!game_features::gameopt_middle_mouse_camera_pan && m->middle.went_down && input_coords_in_city(m->x, m->y)
+        && !city_planner().build_type) {
         g_scroll.drag_start(scroll_t::drag_source::middle_mouse_pan);
     }
 
@@ -1959,16 +1959,16 @@ void screen_city_t::handle_mouse(const mouse* m) {
     }
 
     if (m->right.went_up && !action_in_warnings) {
-        if (g_city_planner.construction_active()) {
-            g_city_planner.construction_cancel();
-            g_city_planner.update(current_tile);
+        if (city_planner().construction_active()) {
+            city_planner().construction_cancel();
+            city_planner().update(current_tile);
         } else {
             // Ctrl+RMB raises one building while flat view is On (no build tool).
             // Empty / invalid tile must fall through to building info.
             bool raised = false;
             const bool ctrl = (SDL_GetModState() & KMOD_CTRL) != 0;
-            if (ctrl && city_flat_view_active() && !g_city_planner.build_type
-                && input_coords_in_city(m->x, m->y) && current_tile.valid()) {
+            if (ctrl && city_flat_view_active() && !city_planner().build_type && input_coords_in_city(m->x, m->y)
+                && current_tile.valid()) {
                 building* b = city_buildings().at(current_tile);
                 if (b && city_flat_building_alive(*b)) {
                     building *main_b = b->main();
@@ -1994,8 +1994,8 @@ void screen_city_t::handle_escape(const hotkeys *h) {
         return;
     }
 
-    if (g_city_planner.build_type) {
-        g_city_planner.construction_cancel();
+    if (city_planner().build_type) {
+        city_planner().construction_cancel();
         return;
     }
 
@@ -2016,7 +2016,7 @@ void screen_city_t::handle_input(const mouse* m, const hotkeys* h) {
     if (m->is_touch || h->escape_pressed) {
         city_planner_frame_update();
     }
-    g_city_planner.ghost_mark_deleting(current_tile);
+    city_planner().ghost_mark_deleting(current_tile);
 }
 
 xstring screen_city_t::get_overlay_tooltip(tooltip_context *c, tile2i tile) {

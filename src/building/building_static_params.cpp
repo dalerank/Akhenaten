@@ -73,7 +73,7 @@ void add_building(building *b, int orientation, int variant) {
             map_building_tiles_add(b->id, b->tile, b->size, image_id, TERRAIN_BUILDING);
             map_terrain_add_triumphal_arch_roads(b->tile.x(), b->tile.y(), orientation);
             city_buildings_build_triumphal_obelisk();
-            g_city_planner.reset();
+            city_planner().reset();
         }
         break;
 

@@ -84,7 +84,7 @@ building_gatehouse::back_tile_orientation building_gatehouse::second_part_tile(t
     if (first.road != second.road) {
         picked = first.road ? &first : &second;
     } else if (first.road && second.road) {
-        picked = (g_city_planner.road_orientation == 2) ? &second : &first;
+        picked = (city_planner().road_orientation == 2) ? &second : &first;
     } else if (second.ok) {
         picked = &second;
     } else if (first.ok) {

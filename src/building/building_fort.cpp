@@ -83,7 +83,7 @@ static uint8_t free_batalion_index() {
 }
 
 int building_fort::placement_rotation() {
-    return game_features::gameplay_change_fort_rotation.to_bool() ? g_city_planner.global_rotation : 0;
+    return game_features::gameplay_change_fort_rotation.to_bool() ? city_planner().global_rotation : 0;
 }
 
 formation_id building_fort::create_batalion() {

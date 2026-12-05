@@ -25,7 +25,7 @@ void building_temple_complex_altar::preview::ghost_preview(build_planner &planer
     const auto &params = building_static_params::get(planer.build_type);
 
     int city_orientation = map_view_orientation() / 2;
-    int orientation = (g_city_planner.global_rotation + city_orientation) % 4;
+    int orientation = (city_planner().global_rotation + city_orientation) % 4;
     pcstr orienation_key_fancy[] = { "fancy_n", "fancy_e", "fancy_s", "fancy_w" };
 
     int image_id = params.first_img(orienation_key_fancy[orientation]);
@@ -67,7 +67,7 @@ void building_temple_complex_oracle::preview::ghost_preview(build_planner &plane
     const auto &params = building_static_params::get(planer.build_type);
 
     int city_orientation = map_view_orientation() / 2;
-    int orientation = (g_city_planner.global_rotation + city_orientation) % 4;
+    int orientation = (city_planner().global_rotation + city_orientation) % 4;
     pcstr orienation_key_fancy[] = { "fancy_n", "fancy_e", "fancy_s", "fancy_w" };
 
     int image_id = params.first_img(orienation_key_fancy[orientation]);
@@ -107,7 +107,7 @@ int building_temple_complex_oracle::preview::construction_place(build_planner &p
 
 void building_temple_complex_altar::update_map_orientation(int _) {
     int city_orientation = map_view_orientation() / 2;
-    int orientation = (g_city_planner.global_rotation + city_orientation) % 4;
+    int orientation = (city_planner().global_rotation + city_orientation) % 4;
     auto complex = ::smart_cast<building_temple_complex *>(main());
     pcstr orienation_key_base[] = { "base_n", "base_e", "base_s", "base_w" };
     pcstr orienation_key_fancy[] = { "fancy_n", "fancy_e", "fancy_s", "fancy_w" };
@@ -121,7 +121,7 @@ void building_temple_complex_altar::update_map_orientation(int _) {
 
 void building_temple_complex_oracle::update_map_orientation(int _) {
     int city_orientation = map_view_orientation() / 2;
-    int orientation = (g_city_planner.global_rotation + city_orientation) % 4;
+    int orientation = (city_planner().global_rotation + city_orientation) % 4;
     auto complex = ::smart_cast<building_temple_complex *>(main());
     pcstr orienation_key_base[] = { "base_n", "base_e", "base_s", "base_w" };
     pcstr orienation_key_fancy[] = { "fancy_n", "fancy_e", "fancy_s", "fancy_w" };

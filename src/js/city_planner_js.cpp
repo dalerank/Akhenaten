@@ -21,103 +21,88 @@
 #include "mujs/mujs.h"
 
 static painter planner_painter() {
-    return g_city_planner.draw_ctx ? *g_city_planner.draw_ctx : make_painter();
+    return city_planner().draw_ctx ? *city_planner().draw_ctx : make_painter();
 }
 
-ANK_GLOBAL_OBJECT(g_city_planner, __city_planner,
-    build_type,
-    in_progress,
-    draw_as_constructing,
-    construction_update_items,
-    should_update_land_routing,
-    finalize_check_result,
-    need_flag_result,
-    preview_allow_result,
-    absolute_orientation,
-    relative_orientation,
-    building_variant,
-    custom_building_variant,
-    start,
-    end,
-    total_cost,
-    global_rotation,
-    road_orientation
-);
+ANK_GLOBAL_OBJECT(city_planner(), __city_planner, build_type, in_progress, draw_as_constructing,
+  construction_update_items, should_update_land_routing, finalize_check_result, need_flag_result, preview_allow_result,
+  absolute_orientation, relative_orientation, building_variant, custom_building_variant, start, end, total_cost,
+  global_rotation, road_orientation);
 
 void __city_planner_reset() {
-    g_city_planner.reset();
+    city_planner().reset();
 }
 ANK_FUNCTION(__city_planner_reset)
 
 void __city_planner_update(int x, int y) {
-    g_city_planner.update(tile2i(x, y));
+    city_planner().update(tile2i(x, y));
 }
 ANK_FUNCTION_2(__city_planner_update);
 
 int __city_planner_can_be_placed() {
-    return g_city_planner.can_be_placed();
+    return city_planner().can_be_placed();
 }
 ANK_FUNCTION(__city_planner_can_be_placed);
 
 void __city_planner_construction_start(int x, int y) {
-    g_city_planner.construction_start(tile2i(x, y));
+    city_planner().construction_start(tile2i(x, y));
 }
 ANK_FUNCTION_2(__city_planner_construction_start);
 
 void __city_planner_construction_update(int x, int y) {
-    g_city_planner.construction_update(tile2i(x, y));
+    city_planner().construction_update(tile2i(x, y));
 }
 ANK_FUNCTION_2(__city_planner_construction_update);
 
 void __city_planner_construction_finalize() {
-    g_city_planner.construction_finalize();
+    city_planner().construction_finalize();
 }
 ANK_FUNCTION(__city_planner_construction_finalize);
 
 void __city_planner_construction_cancel() {
-    g_city_planner.construction_cancel();
+    city_planner().construction_cancel();
 }
 ANK_FUNCTION(__city_planner_construction_cancel);
 
 void __city_planner_update_orientations() {
-    g_city_planner.update_orientations();
+    city_planner().update_orientations();
 }
 ANK_FUNCTION(__city_planner_update_orientations);
 
 void __city_planner_next_building_variant() {
-    g_city_planner.next_building_variant();
+    city_planner().next_building_variant();
 }
 ANK_FUNCTION(__city_planner_next_building_variant);
 
 void __city_planner_set_tiles_building(int image_id, int size) {
-    g_city_planner.set_tiles_building(image_id, size);
+    city_planner().set_tiles_building(image_id, size);
 }
 ANK_FUNCTION_2(__city_planner_set_tiles_building);
 
 void __city_planner_init_tiles(int size_x, int size_y) {
-    g_city_planner.init_tiles(size_x, size_y);
+    city_planner().init_tiles(size_x, size_y);
 }
 ANK_FUNCTION_2(__city_planner_init_tiles);
 
 void __city_planner_update_tiles_building(int image_id) {
-    g_city_planner.update_tiles_building(image_id);
+    city_planner().update_tiles_building(image_id);
 }
 ANK_FUNCTION_1(__city_planner_update_tiles_building);
 
 void __city_planner_draw_tile_graphics_array(tile2i start, tile2i end, vec2i pixel) {
     painter ctx = planner_painter();
-    ghost_draw::draw_tile_graphics_array(g_city_planner, ctx);
+    ghost_draw::draw_tile_graphics_array(city_planner(), ctx);
 }
 ANK_FUNCTION_3(__city_planner_draw_tile_graphics_array);
 
 int __city_planner_last_created_building_id() {
-    building *b = g_city_planner.last_created_building;
+    building* b = city_planner().last_created_building;
     return (b && b->id > 0) ? b->id : 0;
 }
 ANK_FUNCTION(__city_planner_last_created_building_id);
 
 void __city_planner_validate_last_created() {
-    building *b = g_city_planner.last_created_building;
+    building* b = city_planner().last_created_building;
     if (!b || b->id <= 0) {
         return;
     }
@@ -198,7 +183,7 @@ int __city_planner_tile_grid_offset(int orientation, int index) {
 ANK_FUNCTION_2(__city_planner_tile_grid_offset);
 
 void __city_planner_set_warning(xstring warning) {
-    g_city_planner.set_warning(warning);
+    city_planner().set_warning(warning);
 }
 ANK_FUNCTION_1(__city_planner_set_warning);
 

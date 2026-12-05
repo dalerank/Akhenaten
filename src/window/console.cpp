@@ -92,7 +92,7 @@ void window_console_show() {
 }
 
 void window_show_cheat_console(bool) {
-    g_city_planner.reset();
+    city_planner().reset();
     window_city_show();
     window_console_show();
 }

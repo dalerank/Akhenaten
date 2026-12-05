@@ -42,20 +42,19 @@
 window_city g_window_city;
 
 static void button_cancel_construction(int, int) {
-    logs::info("[build-btn] CANCEL callback build_type=%d in_progress=%d", (int)g_city_planner.build_type,
-               g_city_planner.in_progress ? 1 : 0);
-    g_city_planner.construction_cancel();
-    logs::info("[build-btn] CANCEL done build_type=%d", (int)g_city_planner.build_type);
+    logs::info("[build-btn] CANCEL callback build_type=%d in_progress=%d", (int)city_planner().build_type,
+      city_planner().in_progress ? 1 : 0);
+    city_planner().construction_cancel();
+    logs::info("[build-btn] CANCEL done build_type=%d", (int)city_planner().build_type);
 }
 
 static void button_confirm_construction(int, int) {
     logs::info("[build-btn] CONFIRM callback build_type=%d in_progress=%d draggable=%d sel=%d cur=%d",
-               (int)g_city_planner.build_type, g_city_planner.in_progress ? 1 : 0,
-               g_city_planner.draggable() ? 1 : 0, g_screen_city.selected_tile.grid_offset(),
-               g_screen_city.current_tile.grid_offset());
+      (int)city_planner().build_type, city_planner().in_progress ? 1 : 0, city_planner().draggable() ? 1 : 0,
+      g_screen_city.selected_tile.grid_offset(), g_screen_city.current_tile.grid_offset());
     g_screen_city.confirm_construction_placement();
-    logs::info("[build-btn] CONFIRM done build_type=%d in_progress=%d", (int)g_city_planner.build_type,
-               g_city_planner.in_progress ? 1 : 0);
+    logs::info("[build-btn] CONFIRM done build_type=%d in_progress=%d", (int)city_planner().build_type,
+      city_planner().in_progress ? 1 : 0);
 }
 
 // Hit boxes match the 3x2 panels (48x32); drawn image stays 39x26 via image_buttons_draw.
@@ -67,7 +66,7 @@ static image_button construction_buttons[] = {
 static int construction_button_pressed = -1;
 
 static bool construction_buttons_visible() {
-    return (platform.is_android() || mouse::get().is_touch) && g_city_planner.build_type;
+    return (platform.is_android() || mouse::get().is_touch) && city_planner().build_type;
 }
 
 static vec2i construction_buttons_base_pos() {
@@ -203,8 +202,8 @@ static bool handle_construction_buttons(const mouse *m) {
           in_region ? 1 : 0, t->has_started, t->has_ended, t->has_moved, t->was_click(), base.x, base.y,
           g_camera.size_pixels.x, g_camera.size_pixels.y, base.x, base.y, construction_buttons[0].width,
           construction_buttons[0].height, base.x + construction_buttons[1].x, base.y + construction_buttons[1].y,
-          construction_buttons[1].width, construction_buttons[1].height, (int)g_city_planner.build_type,
-          g_city_planner.in_progress ? 1 : 0);
+          construction_buttons[1].width, construction_buttons[1].height, (int)city_planner().build_type,
+          city_planner().in_progress ? 1 : 0);
     }
 
     // Whole gesture: only steal if finger began on or in region of buttons.
@@ -239,7 +238,7 @@ static bool handle_construction_buttons(const mouse *m) {
 }
 
 bool window_city_draw_construction_cost_and_size() {
-    if (!g_city_planner.in_progress) {
+    if (!city_planner().in_progress) {
         return false;
     }
 
@@ -248,8 +247,8 @@ bool window_city_draw_construction_cost_and_size() {
     }
 
     int size_x, size_y;
-    int cost = g_city_planner.total_cost;
-    int has_size = g_city_planner.get_total_drag_size(&size_x, &size_y);
+    int cost = city_planner().total_cost;
+    int has_size = city_planner().get_total_drag_size(&size_x, &size_y);
     if (!cost && !has_size) {
         return false;
     }
@@ -344,8 +343,8 @@ int window_city::handle_mouse(const mouse* m) {
 void window_city::handle_input(const mouse* m, const hotkeys* h) {
     window_city_handle_hotkeys(h);
 
-    if (h && h->escape_pressed && g_city_planner.build_type) {
-        g_city_planner.construction_cancel();
+    if (h && h->escape_pressed && city_planner().build_type) {
+        city_planner().construction_cancel();
         city_has_loaded = true;
         return;
     }
@@ -355,7 +354,7 @@ void window_city::handle_input(const mouse* m, const hotkeys* h) {
         return;
     }
 
-    if (!g_city_planner.in_progress) {
+    if (!city_planner().in_progress) {
         ui::dispatch_autoconfig_es_event(this, "handle_top_menu", {});
     }
 

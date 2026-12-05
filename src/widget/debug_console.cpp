@@ -349,7 +349,7 @@ void game_debug_terrain_paint_draw() {
         if (ImGui::Button(b.label, ImVec2(-FLT_MIN, 0))) {
             editor_tool().set_type(b.tool);
             // selecting a brush cancels any pending building placement
-            g_city_planner.construction_cancel();
+            city_planner().construction_cancel();
         }
         if (selected) {
             ImGui::PopStyleColor();

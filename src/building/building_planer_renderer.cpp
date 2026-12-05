@@ -275,17 +275,17 @@ void building_planer_renderer::setup_preview_graphics(build_planner &planer) con
 int building_planer_renderer::setup_building_variant(e_building_type type, tile2i tile, int variant) const {
     const auto &params = building_static_params::get(type);
 
-    g_city_planner.custom_building_variant = variant;
-    es_t(building_variant_ev{ type, tile, variant, g_city_planner.relative_orientation }, params.name, __func__);
-    return g_city_planner.custom_building_variant;
+    city_planner().custom_building_variant = variant;
+    es_t(building_variant_ev{type, tile, variant, city_planner().relative_orientation}, params.name, __func__);
+    return city_planner().custom_building_variant;
 }
 
 int building_planer_renderer::next_building_variant(e_building_type type, tile2i tile, int variant) const {
     const auto &params = building_static_params::get(type);
 
-    g_city_planner.custom_building_variant = (variant + 1) % 4;
-    es_t(building_variant_ev{ type, tile, variant, g_city_planner.relative_orientation }, params.name, __func__);
-    return g_city_planner.custom_building_variant;
+    city_planner().custom_building_variant = (variant + 1) % 4;
+    es_t(building_variant_ev{type, tile, variant, city_planner().relative_orientation}, params.name, __func__);
+    return city_planner().custom_building_variant;
 }
 
 int building_planer_renderer::update_relative_orientation(build_planner &planer, tile2i tile, int global_orientation) const {

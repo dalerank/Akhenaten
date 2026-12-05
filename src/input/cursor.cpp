@@ -423,7 +423,7 @@ void input_cursor_update(xstring window) {
             allowed = transport_cursor_can_land(ship_id, tile);
         }
         mouse_set_cursor(allowed ? CURSOR_SWORD : CURSOR_ARROW);
-    } else if (window == "window_city" && g_city_planner.build_type == BUILDING_CLEAR_LAND) {
+    } else if (window == "window_city" && city_planner().build_type == BUILDING_CLEAR_LAND) {
         mouse_set_cursor(CURSOR_SHOVEL);
     } else {
         mouse_set_cursor(CURSOR_ARROW);

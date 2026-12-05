@@ -131,7 +131,7 @@ namespace {
 
 void placement_preview::draw(painter& ctx) {
     OZZY_PROFILER_FUNCTION();
-    build_planner& planner = g_city_planner;
+    build_planner& planner = city_planner();
     struct restore_draw_ctx {
         painter*& slot;
         painter* previous;
