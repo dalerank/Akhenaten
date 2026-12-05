@@ -5,6 +5,7 @@
 #include "core/profiler.h"
 #include "js/js_game.h"
 #include "js/js_global_object.h"
+#include "scenario/scenario.h"
 
 void ank_global_obj_bind_field(js_State* J, js_StringNode name, city_finance_t::treasury_t* ptr) {
     J->bind_property(name, &ptr->value);
@@ -20,6 +21,17 @@ void __city_finance_pay_monthly_wages() {
     city_finance().pay_monthly_wages();
 }
 ANK_FUNCTION(__city_finance_pay_monthly_wages)
+
+int __city_finance_interest_rate() {
+    return scenario().debt_interest();
+}
+ANK_FUNCTION(__city_finance_interest_rate)
+
+int __city_finance_requests_and_festivals(bool this_year) {
+    auto& year = this_year ? city_finance().this_year.expenses : city_finance().last_year.expenses;
+    return year.requests_and_festivals();
+}
+ANK_FUNCTION_1(__city_finance_requests_and_festivals)
 
 std::optional<bvariant> __city_finance_income(pcstr property, bool this_year) {
     auto& year = this_year ? city_finance().this_year.income : city_finance().last_year.income;

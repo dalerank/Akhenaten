@@ -60,7 +60,7 @@ function advisor_financial_window_update(window) {
     window.treasury.font = (ctreasury < 0) ? FONT_NORMAL_YELLOW : FONT_NORMAL_WHITE_ON_DARK
 
     window.tax_value.text = city.taxes.tax_percentage + "% " + __loc(60, 4) + " " + __loc("#debens") + " " + city.taxes.estimated_income
-    window.tax_payers.text = city.taxes.percentage_taxed_people + "% " + __loc(60, 5) + " " + __loc(60, 22) + " " + city.taxes.estimated_uncollected + " Db"
+    window.tax_payers.text = city.taxes.percentage_taxed_people + "% " + __loc(60, 5) + " " + city.taxes.estimated_uncollected + " Db " + __loc(60, 23)
 }
 
 function advisor_financial_window_update_incomes(window) {
@@ -143,6 +143,13 @@ function advisor_financial_window_update_expenses(window) {
         return y + 15
     }
 
+    function draw_balance_row(text, y, value_last_year, value_this_year) {
+        ui.label(text, vec2i(row_text_x, y), FONT_NORMAL_BLACK_ON_LIGHT)
+        ui.label(String(value_last_year), vec2i(row_last_year_x, y), FONT_NORMAL_BLACK_ON_LIGHT)
+        ui.label(String(value_this_year), vec2i(row_this_year_x, y), FONT_NORMAL_BLACK_ON_LIGHT)
+        return y + 15
+    }
+
     // EXPENSES rows
     line_y = draw_row(__loc(60, 11), line_y, last_year.expenses.imports, this_year.expenses.imports)
     line_y = draw_row(__loc(60, 12), line_y, last_year.expenses.wages, this_year.expenses.wages)
@@ -152,18 +159,18 @@ function advisor_financial_window_update_expenses(window) {
             city.finance.wages_grain_deben_so_far | 0)
     }
     line_y = draw_row(__loc(60, 13), line_y, last_year.expenses.construction, this_year.expenses.construction)
-    line_y = draw_row(__loc(60, 14), line_y, last_year.expenses.interest, this_year.expenses.interest)
+    line_y = draw_row(__loc(60, 14) + " " + __city_finance_interest_rate() + "%", line_y, last_year.expenses.interest, this_year.expenses.interest)
+    line_y = draw_row(__loc(60, 15), line_y, last_year.expenses.mayour_salary, this_year.expenses.mayour_salary)
     line_y = draw_row(__loc(60, 16), line_y, last_year.expenses.stolen, this_year.expenses.stolen)
     line_y = draw_row(__loc(60, 21), line_y, last_year.expenses.tribute, this_year.expenses.tribute)
-    line_y = draw_row(__loc(60, 22), line_y, last_year.expenses.festivals, this_year.expenses.festivals)
-    line_y = draw_row(__loc(60, 23), line_y, last_year.expenses.kingdome, this_year.expenses.kingdome)
-    line_y = draw_row(__loc(60, 24), line_y, last_year.expenses.disasters, this_year.expenses.disasters)
+    line_y = draw_row(__loc(60, 22), line_y, __city_finance_requests_and_festivals(false), __city_finance_requests_and_festivals(true))
 
     ui.line(true, vec2i(line_start_x, line_y), line_size_x);
     line_y += 5
 
     line_y = draw_row(__loc(60, 17), line_y, last_year.expenses.total, this_year.expenses.total)
     line_y = draw_net_row(__loc(60, 18), line_y, last_year.net_in_out, this_year.net_in_out)
+    line_y = draw_balance_row(__loc(60, 19), line_y, last_year.balance, this_year.balance)
 
     if (game_features.get('gameplay_enhanced_historical_economy')) {
         ui.label(__loc("#finance_historical_economy_hint"), vec2i(row_text_x, line_y + 4), FONT_NORMAL_BLACK_ON_LIGHT)

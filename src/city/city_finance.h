@@ -64,6 +64,8 @@ struct finance_overview {
         uint16_t disasters;
         uint16_t mayour_salary;
         int total;
+
+        int requests_and_festivals() const { return festivals + kingdome + disasters; }
     } expenses;
 
     int net_in_out;
