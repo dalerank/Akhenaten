@@ -241,6 +241,7 @@ namespace og {
         assign(city_kingdome().personal_savings, p.personal_savings);
         assign(city_finance().last_year.income.donated, p.donated_last_year);
         assign(city_finance().this_year.income.donated, p.donated_this_year);
+        assign(city_finance().cheated_money, p.cheats_used);
         assign(city_figures().animals_number, p.animals);
         assign(city_trade().docker_import_resource, p.docker_import_resource);
         assign(city_trade().docker_export_resource, p.docker_export_resource);

@@ -134,6 +134,7 @@ struct city_finance_t {
     void record_stolen(int stolen);
     void update_interest();
     void process_request(event_finance_request request);
+    void cheat_add_money(int amount);
     void calculate_totals();
     void distribute_treasury();
     void reset();

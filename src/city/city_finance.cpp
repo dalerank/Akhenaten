@@ -186,6 +186,11 @@ void city_finance_t::process_request(event_finance_request request) {
     }
 }
 
+void city_finance_t::cheat_add_money(int amount) {
+    treasury += amount;
+    cheated_money += amount;
+}
+
 void city_finance_t::pay_monthly_wages() {
     int monthly_wages = wages * city_labor().workers_employed / 10 / 12;
     int treasury_pay = monthly_wages;

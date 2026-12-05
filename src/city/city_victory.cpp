@@ -244,5 +244,5 @@ int city_victory_score(int months, int monument_weight) {
     double score = monument_part + rating_part;
     score = score + (double)(int)city_finance().treasury / (m * 0.03333333333333333);
     score = score * (((double)difficulty().get() + 1.0) * 0.3333333333333333);
-    return (int)(int64_t)score;
+    return (int)(int64_t)score - city_finance().cheated_money;
 }

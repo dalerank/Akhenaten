@@ -324,7 +324,7 @@ function console_command_addmoney(args) {
     if (money <= 0) {
         money = 100
     }
-    emit event_finance_donation{ amount: money }
+    __city_finance_cheat_add_money(money)
     city.warnings.show("Added money")
 }
 
