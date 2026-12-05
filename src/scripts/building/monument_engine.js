@@ -8,4 +8,6 @@ monument_engine_config {
     block_ticks_b: 69
     casing_ticks: 50
     default_bricks_per_block: 100
+    units_per_block: 2
+    material_per_load: 400
 }

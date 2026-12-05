@@ -698,6 +698,18 @@ int building_mastaba::needs_resource(e_resource resource, int phase) const {
     return building_monument::needs_resource(resource, phase);
 }
 
+int building_mastaba::remaining_resource_need(e_resource resource) const {
+    if (resource != RESOURCE_BRICKS) {
+        return building_monument::remaining_resource_need(resource);
+    }
+    if (is_finished()) {
+        return 0;
+    }
+    const auto* ms = pyramid_main_state_get(id());
+    const int blocks = ms ? ms->remaining_blocks : brick_blocks_total();
+    return blocks / monument_engine_config.units_per_block * monument_engine_config.material_per_load;
+}
+
 int building_mastaba::try_assign_bricklayer(figure_id fid) {
     return mastaba_engine_try_assign_bricklayer(&base, fid);
 }

@@ -25,10 +25,11 @@ struct monument_engine_config_t {
     int block_ticks_b = 69;
     int casing_ticks = 50;
     int default_bricks_per_block = 100;
+    int units_per_block = 2;
+    int material_per_load = 400;
 };
-ANK_CONFIG_STRUCT(monument_engine_config_t,
-    mastaba_max_parts, blocks_per_layer,
-    block_ticks_a, block_ticks_b, casing_ticks, default_bricks_per_block)
+ANK_CONFIG_STRUCT(monument_engine_config_t, mastaba_max_parts, blocks_per_layer, block_ticks_a, block_ticks_b,
+  casing_ticks, default_bricks_per_block, units_per_block, material_per_load)
 
 extern monument_engine_config_t monument_engine_config;
 

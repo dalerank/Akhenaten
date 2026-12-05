@@ -84,6 +84,7 @@ public:
 
     virtual int needs_resource(e_resource resource) const override;
     virtual int needs_resource(e_resource resource, int phase) const override;
+    virtual int remaining_resource_need(e_resource resource) const override;
     virtual bool need_workers() const override;
     virtual bool need_bricklayers() override;
     virtual int needs_bricklayers(int ph_id) const override;
