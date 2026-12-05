@@ -45,12 +45,12 @@ void distant_battles_t::battle_state_t::clear() {
 
 const army_path &distant_battles_t::get_path() {
     if (dispatched_army.path.empty()) {
-        const empire_object *capital = g_empire.ourcity_object();
+        const empire_object* capital = empire().ourcity_object();
         if (!capital || !battle.city) {
             return dispatched_army.path;
         }
 
-        const empire_city* battle_city = g_empire.city(battle.city);
+        const empire_city* battle_city = empire().city(battle.city);
         if (!battle_city) {
             return dispatched_army.path;
         }
@@ -273,7 +273,7 @@ void distant_battles_t::update_month() {
 }
 
 void distant_battles_t::determine_distant_battle_city() {
-    battle.city = g_empire.get_city_vulnerable();
+    battle.city = empire().get_city_vulnerable();
 }
 
 bool distant_battles_t::city_is_egyptian() {
@@ -320,7 +320,7 @@ void distant_battles_t::process_distant_battle_impl() {
 
 void distant_battles_t::set_city_vulnerable() {
     if (battle.city) {
-        g_empire.city(battle.city)->set_vulnerable();
+        empire().city(battle.city)->set_vulnerable();
     }
 }
 
@@ -341,7 +341,7 @@ void distant_battles_t::update_aftermath() {
 
 void distant_battles_t::set_city_foreign() {
     if (battle.city) {
-        g_empire.city(battle.city)->set_foreign();
+        empire().city(battle.city)->set_foreign();
     }
 
     battle.city_foreign_months_left = 24;
@@ -509,7 +509,7 @@ void distant_battles_t::fight_distant_battle() {
             dispatched_army.state = dispatched_army_t::state_returning_win;
 
             if (!request_linked) {
-                const auto city = g_empire.city(battle.city);
+                const auto city = empire().city(battle.city);
                 if (city && city->get_empire_object()) {
                     uint16_t rtag
                       = random_hash(simtime().absolute_day(true), battle.city, RANDOM_SALT_DISTANT_BATTLE_TAG) % 0xffff;

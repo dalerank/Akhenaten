@@ -40,7 +40,7 @@ constexpr uint8_t TRADE_SHIP_IDLE_TICKS_MAX = 10;
 void ANK_PERMANENT_CALLBACK(event_trade_ship_arrival, ev) {
     tile2i river_entry = scenario().map.river_entry_point;
 
-    auto* emp_city = g_empire.city(ev.cid);
+    auto* emp_city = empire().city(ev.cid);
 
     if (!emp_city || !emp_city->in_use) {
         return;
@@ -178,12 +178,12 @@ void figure_trade_ship::populate_import_budgets() {
         slot.remaining_chunks = 0;
     }
 
-    auto* emp_city = g_empire.city(d.empire_city.handle);
+    auto* emp_city = empire().city(d.empire_city.handle);
     if (!emp_city) {
         return;
     }
 
-    const resource_list importable = g_empire.importable_resources_from_city(d.empire_city.handle);
+    const resource_list importable = empire().importable_resources_from_city(d.empire_city.handle);
     auto& route = emp_city->get_route();
 
     const bool per_good = empire_trader_ignore_total_bag();
@@ -265,7 +265,7 @@ void figure_trade_ship::on_destroy() {
     // reaches estate_returning_home — if the ship dies via kill(), demolished dock,
     // or any path that skips back_to_city(), is_active stays true forever and the
     // route fills up to its 2-trader cap with ghosts.
-    auto& trader = g_empire_traders.traders[runtime_data().trader.handle];
+    auto& trader = empire_traders().traders[runtime_data().trader.handle];
     trader.is_active = false;
 
     // Release the dock slot. Otherwise the next ship is rejected by

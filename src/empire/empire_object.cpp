@@ -66,7 +66,7 @@ void empire_t::hide_unused_city_objects() {
             continue;
         }
 
-        empire_city *city = g_empire.city(full.city_name_id);
+        empire_city* city = empire().city(full.city_name_id);
         if (!city || !city->in_use) {
             full.in_use = 0;
         }
@@ -211,14 +211,14 @@ void empire_t::load_empire_cities(archive arch, bool preserve_runtime) {
 
         int name_id = name_id_field;
         if (name_id < 0) {
-            name_id = g_empire.find_city_name_id(name.c_str());
+            name_id = empire().find_city_name_id(name.c_str());
         }
         if (name_id < 0 || name_id >= empire_t::MAX_CITIES) {
             logs::info("empire: unknown city name '%s'", name.c_str() ? name.c_str() : "");
             return;
         }
 
-        empire_city *city = g_empire.city(name_id);
+        empire_city* city = empire().city(name_id);
         if (!city) {
             return;
         }
@@ -243,9 +243,9 @@ void empire_t::load_empire_cities(archive arch, bool preserve_runtime) {
             const bool fresh_slot = (object_id < 0);
 
             if (object_id < 0) {
-                object_id = g_empire.alloc_empire_object();
+                object_id = empire().alloc_empire_object();
             }
-            full = object_id >= 0 ? g_empire.ref_full_object(object_id) : nullptr;
+            full = object_id >= 0 ? empire().ref_full_object(object_id) : nullptr;
 
             if (!full) {
                 logs::info("empire: failed to allocate city object for '%s'", name.c_str() ? name.c_str() : "");
@@ -319,7 +319,7 @@ void empire_t::load_empire_cities(archive arch, bool preserve_runtime) {
         city->name_str = empire_city::get_display_name(city->name_id);
 
         if (city->can_trade()) {
-            g_empire.set_trade_route_type(city->route_id, city->is_sea_trade);
+            empire().set_trade_route_type(city->route_id, city->is_sea_trade);
             apply_scripted_trade_route_limits(city, entry, preserve_runtime);
         }
     });
@@ -377,17 +377,17 @@ static full_empire_object *begin_script_map_object(archive arch, e_empire_object
     const int idx = arch.r_int("idx", -1);
     full_empire_object *full = nullptr;
     if (idx >= 0) {
-        full = g_empire.ref_full_object(idx);
+        full = empire().ref_full_object(idx);
         if (!full) {
             logs::info("empire: invalid map object idx=%d", idx);
             return nullptr;
         }
     } else {
-        const int allocated = g_empire.alloc_empire_object();
+        const int allocated = empire().alloc_empire_object();
         if (allocated < 0) {
             return nullptr;
         }
-        full = g_empire.ref_full_object(allocated);
+        full = empire().ref_full_object(allocated);
     }
 
     full->in_use = 1;
@@ -458,7 +458,7 @@ void empire_t::load_empire_texts(archive arch) {
             return;
         }
 
-        const int resolved = g_empire.find_region_name_id(name.c_str());
+        const int resolved = empire().find_region_name_id(name.c_str());
         if (resolved < 0) {
             logs::info("empire: unknown region text name '%s'", name.c_str() ? name.c_str() : "");
             full->in_use = 0;
@@ -579,7 +579,7 @@ void empire_t::init_cities() {
 
         full_empire_object* obj = &objects[i];
         obj->obj.trade_route_id = std::clamp<uint8_t>(obj->obj.trade_route_id, 0, MAX_ROUTES - 1);
-        empire_city* city = g_empire.city(obj->city_name_id);
+        empire_city* city = empire().city(obj->city_name_id);
         if (!city) {
             logs::warn("empire: skip city object %d with invalid city_name_id=%d", i, obj->city_name_id);
             continue;
@@ -601,8 +601,8 @@ void empire_t::init_cities() {
                 continue;
             }
 
-            city->sells_resource[resource] = g_empire.city_sells_resource(i, resource, true);
-            city->buys_resource[resource] = g_empire.city_buys_resource(i, resource, true);
+            city->sells_resource[resource] = empire().city_sells_resource(i, resource, true);
+            city->buys_resource[resource] = empire().city_buys_resource(i, resource, true);
 
             int amount;
             switch (get_trade_amount_code(i, resource)) {
@@ -655,7 +655,7 @@ const empire_object* empire_t::get_object(int object_id) const {
 }
 
 const empire_object* empire_t::ourcity_object() const {
-    auto const &cities = g_empire.get_cities();
+    auto const& cities = empire().get_cities();
     auto it = std::find_if(cities.begin(), cities.end(), [] (auto &city) { return (city.in_use && (city.type == EMPIRE_CITY_OURS)); });
 
     verify_no_crash(it != cities.end());
@@ -714,7 +714,7 @@ int empire_t::get_closest_object(vec2i pos, int* distance) const {
 
         if (obj->type == EMPIRE_OBJECT_CITY) {
             const int city_id = get_city_for_object(i);
-            const empire_city* ecity = city_id ? g_empire.city(city_id) : nullptr;
+            const empire_city* ecity = city_id ? empire().city(city_id) : nullptr;
             if (!ecity || !ecity->is_selectable_on_empire_map()) {
                 continue;
             }
@@ -753,10 +753,10 @@ bool empire_t::city_buys_resource(int object_id, e_resource resource, bool from_
                 return true;
         }
         return false;
-    } 
+    }
 
-    int city_id = g_empire.get_city_for_object(object_id);
-    const empire_city* city = g_empire.city(city_id);
+    int city_id = empire().get_city_for_object(object_id);
+    const empire_city* city = empire().city(city_id);
     return city->buys_resource[resource];
 }
 
@@ -773,10 +773,10 @@ bool empire_t::city_sells_resource(int object_id, e_resource resource, bool from
                 return true;
         }
         return false;
-    } 
-    
-    int city_id = g_empire.get_city_for_object(object_id);
-    const empire_city* city = g_empire.city(city_id);
+    }
+
+    int city_id = empire().get_city_for_object(object_id);
+    const empire_city* city = empire().city(city_id);
     return city->sells_resource[resource];
 }
 

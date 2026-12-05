@@ -92,12 +92,12 @@ int __map_rubble_building_type(int bid) {
 ANK_FUNCTION_1(__map_rubble_building_type)
 
 bool __city_resource_can_produce(int resource) {
-    return g_empire.can_produce_resource((e_resource)resource);
+    return empire().can_produce_resource((e_resource)resource);
 }
 ANK_FUNCTION_1(__city_resource_can_produce)
 
 bool __city_resource_can_import(int resource, bool check_if_import) {
-    return g_empire.can_import_resource((e_resource)resource, check_if_import);
+    return empire().can_import_resource((e_resource)resource, check_if_import);
 }
 ANK_FUNCTION_2(__city_resource_can_import)
 

@@ -311,7 +311,7 @@ void ui::message_dialog_base::eventmsg_template_combine(pcstr template_ptr, T& b
     int city_name_id = 0;
 
     if (phrase_modifier) {
-        empire_city* city = g_empire.city(msg.req_city_past);
+        empire_city* city = empire().city(msg.req_city_past);
         if (city != nullptr) {
             city_name_id = city->name_id;
         }
@@ -319,7 +319,7 @@ void ui::message_dialog_base::eventmsg_template_combine(pcstr template_ptr, T& b
         int value = hresource.stack_proper_quantity(msg.req_amount_past);
         amount.printf("%d", value);
     } else {
-        empire_city *city = g_empire.city(msg.req_city);
+        empire_city* city = empire().city(msg.req_city);
         if (city != nullptr) {
             city_name_id = city->name_id;
         }

@@ -61,4 +61,4 @@ private:
     static bool route_starts_at_ourcity(const map_route_object& route);
 };
 
-extern empire_markers_t g_empire_markers;
+empire_markers_t& empire_markers();

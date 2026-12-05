@@ -33,13 +33,13 @@ bool figure_is_alive_soldier(int figure_id) {
 bool troop_request_is_sea(int event_id) {
     const event_ph_t* ev = scenario().events.at(event_id);
     if (ev && ev->city_id > 0) {
-        empire_city *city = g_empire.city(ev->city_id);
+        empire_city* city = empire().city(ev->city_id);
         if (city) {
             return city->is_sea_trade;
         }
-        const int route = g_empire.trade_route_for_city(ev->city_id);
+        const int route = empire().trade_route_for_city(ev->city_id);
         if (route > 0) {
-            return g_empire.is_sea_trade_route(route);
+            return empire().is_sea_trade_route(route);
         }
     }
     // No city/route: sea if any empire-service legion is already aboard a transport.

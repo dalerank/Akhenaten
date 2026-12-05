@@ -168,4 +168,4 @@ private:
     empire_city cities[MAX_CITIES] = {};
 };
 
-extern empire_t g_empire;
+empire_t& empire();

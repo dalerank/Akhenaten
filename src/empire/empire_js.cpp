@@ -15,7 +15,7 @@
 #include "js/js_game.h"
 
 std::optional<bvariant> __empire_get_city_object_property(int cid, pcstr property) {
-    const auto *empire_city = g_empire.city(cid);
+    const auto* empire_city = empire().city(cid);
     if (!empire_city) {
         return {};
     }
@@ -28,7 +28,7 @@ std::optional<bvariant> __empire_get_city_object_property(int cid, pcstr propert
 ANK_FUNCTION_2(__empire_get_city_object_property)
 
 std::optional<bvariant> __empire_get_ourcity_property(pcstr property) {
-    const auto *ourcity_obj = g_empire.ourcity_object();
+    const auto* ourcity_obj = empire().ourcity_object();
     if (!ourcity_obj) {
         return {};
     }
@@ -40,62 +40,62 @@ ANK_FUNCTION_1(__empire_get_ourcity_property)
 
 /** 1-based selected object pick; 0 if none. */
 int __empire_map_selected_object() {
-    return g_empire_map.selected_object();
+    return empire_map().selected_object();
 }
 ANK_FUNCTION(__empire_map_selected_object)
 
 void __empire_map_select_object(vec2i pos) {
-    g_empire_map.select_object(pos);
+    empire_map().select_object(pos);
 }
 ANK_FUNCTION_1(__empire_map_select_object)
 
 void __empire_map_scroll_map(vec2i delta) {
-    g_empire_map.scroll_map(delta);
+    empire_map().scroll_map(delta);
 }
 ANK_FUNCTION_1(__empire_map_scroll_map)
 
 void __empire_map_clear_selected_object() {
-    g_empire_map.clear_selected_object();
+    empire_map().clear_selected_object();
 }
 ANK_FUNCTION(__empire_map_clear_selected_object)
 
 void __empire_markers_update() {
-    g_empire_markers.update();
+    empire_markers().update();
 }
 ANK_FUNCTION(__empire_markers_update)
 
 int __empire_markers_count() {
-    return (int)g_empire_markers.markers.size();
+    return (int)empire_markers().markers.size();
 }
 ANK_FUNCTION(__empire_markers_count)
 
 std::optional<bvariant> __empire_marker_get_property(int index, pcstr property) {
-    if (index < 0 || index >= (int)g_empire_markers.markers.size()) {
+    if (index < 0 || index >= (int)empire_markers().markers.size()) {
         return {};
     }
-    return archive_helper::get(g_empire_markers.markers[index], property, true);
+    return archive_helper::get(empire_markers().markers[index], property, true);
 }
 ANK_FUNCTION_2(__empire_marker_get_property)
 
 void __empire_marker_set_size(int index, vec2i size) {
-    g_empire_markers.set_size(index, size);
+    empire_markers().set_size(index, size);
 }
 ANK_FUNCTION_2(__empire_marker_set_size)
 
 int __empire_markers_selected_kind() {
-    const empire_marker_t* m = g_empire_markers.selected();
+    const empire_marker_t* m = empire_markers().selected();
     return m ? m->kind : -1;
 }
 ANK_FUNCTION(__empire_markers_selected_kind)
 
 void __empire_markers_clear_selection() {
-    g_empire_markers.clear_selection();
+    empire_markers().clear_selection();
 }
 ANK_FUNCTION(__empire_markers_clear_selection)
 
 int __empire_luxury_goods_traded_sum() {
     int sum = 0;
-    for (const auto &route : g_empire.get_routes()) {
+    for (const auto& route : empire().get_routes()) {
         sum += route.traded(RESOURCE_LUXURY_GOODS);
     }
     return sum;
@@ -103,33 +103,33 @@ int __empire_luxury_goods_traded_sum() {
 ANK_FUNCTION(__empire_luxury_goods_traded_sum)
 
 std::optional<bvariant> __empire_trader_get_property(int index, pcstr property) {
-    if (index < 0 || index >= g_empire_traders.traders.size()) {
+    if (index < 0 || index >= empire_traders().traders.size()) {
         return {};
     }
-    return archive_helper::get(g_empire_traders.traders[index], property, true);
+    return archive_helper::get(empire_traders().traders[index], property, true);
 }
 ANK_FUNCTION_2(__empire_trader_get_property)
 
 bool __empire_trader_faces_left(int index) {
-    if (index < 0 || index >= (int)g_empire_traders.traders.size()) {
+    if (index < 0 || index >= (int)empire_traders().traders.size()) {
         return false;
     }
-    return g_empire_traders.traders[index].faces_left();
+    return empire_traders().traders[index].faces_left();
 }
 ANK_FUNCTION_1(__empire_trader_faces_left)
 
 vec2i __empire_map_adjust_scroll(vec2i pos) {
-    return g_empire_map.adjust_scroll(pos);
+    return empire_map().adjust_scroll(pos);
 }
 ANK_FUNCTION_1(__empire_map_adjust_scroll)
 
 vec2i __empire_map_get_scroll() {
-    return g_empire_map.get_scroll();
+    return empire_map().get_scroll();
 }
 ANK_FUNCTION(__empire_map_get_scroll)
 
 void __empire_map_set_viewport(vec2i size) {
-    g_empire_map.set_viewport(size);
+    empire_map().set_viewport(size);
 }
 ANK_FUNCTION_1(__empire_map_set_viewport)
 
@@ -139,7 +139,7 @@ int __empire_trade_route_num_points(int route_id) {
     if (route_id < 0 || route_id >= EMPIRE_TRADE_ROUTE_COUNT) {
         return 0;
     }
-    const map_route_object& obj = g_empire.get_route_object(route_id);
+    const map_route_object& obj = empire().get_route_object(route_id);
     if (!obj.in_use) {
         return 0;
     }
@@ -151,7 +151,7 @@ vec2i __empire_trade_route_point(int route_id, int index) {
     if (route_id < 0 || route_id >= EMPIRE_TRADE_ROUTE_COUNT) {
         return {0, 0};
     }
-    const map_route_object& obj = g_empire.get_route_object(route_id);
+    const map_route_object& obj = empire().get_route_object(route_id);
     if (!obj.in_use || index < 0 || index >= obj.num_points) {
         return {0, 0};
     }
@@ -168,7 +168,7 @@ int __imperial_distant_battle_city_name_id() {
     if (!distant_battles().has_distant_battle()) {
         return 0;
     }
-    const empire_city* c = g_empire.city(distant_battles().battle.city);
+    const empire_city* c = empire().city(distant_battles().battle.city);
     return c ? c->name_id : 0;
 }
 ANK_FUNCTION(__imperial_distant_battle_city_name_id)
@@ -197,18 +197,18 @@ void __empire_expand() {
     if (scenario().empire.is_expanded) {
         return;
     }
-    g_empire.expand();
+    empire().expand();
     scenario().empire.is_expanded = 1;
     messages::popup("message_empire_has_expanded", 0, 0);
 }
 ANK_FUNCTION(__empire_expand)
 
 int __empire_update_map_animation(int object_index, int image_id) {
-    const empire_object* obj = g_empire.get_object(object_index);
+    const empire_object* obj = empire().get_object(object_index);
     if (!obj || image_id <= 0) {
         return 0;
     }
-    return g_empire.update_animation(object_index, *obj, image_id);
+    return empire().update_animation(object_index, *obj, image_id);
 }
 ANK_FUNCTION_2(__empire_update_map_animation)
 

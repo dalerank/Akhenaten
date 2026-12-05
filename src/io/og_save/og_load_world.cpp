@@ -89,7 +89,7 @@ namespace og {
         // The camera is presentation state: start_loaded_file places it, so the OG view position is not taken.
 
         // Open routes and traded amounts are city progress; which cities and routes exist is the mission's.
-        auto cities = g_empire.get_cities();
+        auto cities = empire().get_cities();
         for (const empire_city& og_city : s.empire_cities) {
             if (!og_city.in_use) {
                 continue;
@@ -106,7 +106,7 @@ namespace og {
             }
         }
 
-        auto routes = g_empire.get_routes();
+        auto routes = empire().get_routes();
         const int32_t* limits = s.array<int32_t>(CHUNK_TRADE_ROUTE_LIMITS);
         const int32_t* traded = s.array<int32_t>(CHUNK_TRADE_ROUTE_TRADED);
         const int og_routes = (int)(s.chunks[CHUNK_TRADE_ROUTE_LIMITS].size() / (sizeof(int32_t) * RESOURCE_MAX));

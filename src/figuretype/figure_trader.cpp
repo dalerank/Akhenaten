@@ -32,9 +32,8 @@ bool figure_trader::can_buy(building* b, empire_city_handle city) const {
     building_storage_room* space = warehouse->room();
     while (space) {
         const e_resource resource = space->resource();
-        if (space->stored_first().value >= 100
-            && !session.buy_full(resource)
-            && g_empire.can_export_resource_to_city(city.handle, resource)) {
+        if (space->stored_first().value >= 100 && !session.buy_full(resource)
+            && empire().can_export_resource_to_city(city.handle, resource)) {
             return true;
         }
         space = space->next_room();
@@ -65,7 +64,7 @@ bool figure_trader::can_sell(building* b, empire_city_handle city) const {
     int num_importable = 0;
     for (e_resource r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
         if (!warehouse->is_not_accepting(r) && !session.sell_full(r)) {
-            if (g_empire.can_import_resource_from_city(city.handle, r))
+            if (empire().can_import_resource_from_city(city.handle, r))
                 num_importable++;
         }
     }
@@ -75,16 +74,14 @@ bool figure_trader::can_sell(building* b, empire_city_handle city) const {
 
     int can_import = 0;
     e_resource resource = city_trade().current_caravan_import();
-    if (!warehouse->is_not_accepting(resource)
-        && !session.sell_full(resource)
-        && g_empire.can_import_resource_from_city(city.handle, resource)) {
+    if (!warehouse->is_not_accepting(resource) && !session.sell_full(resource)
+        && empire().can_import_resource_from_city(city.handle, resource)) {
         can_import = 1;
     } else {
         for (int i = RESOURCES_MIN; i < RESOURCES_MAX; i++) {
             resource = city_trade().next_caravan_import();
-            if (!warehouse->is_not_accepting(resource)
-                && !session.sell_full(resource)
-                && g_empire.can_import_resource_from_city(city.handle, resource)) {
+            if (!warehouse->is_not_accepting(resource) && !session.sell_full(resource)
+                && empire().can_import_resource_from_city(city.handle, resource)) {
                 can_import = 1;
                 break;
             }
@@ -103,7 +100,7 @@ bool figure_trader::can_sell(building* b, empire_city_handle city) const {
                 }
 
                 if (!session.sell_full(space->resource())
-                    && g_empire.can_import_resource_from_city(city.handle, space->resource())) {
+                    && empire().can_import_resource_from_city(city.handle, space->resource())) {
                     return true;
                 }
             }
@@ -119,7 +116,7 @@ int figure_trader::get_closest_storageyard(tile2i tile, empire_city_handle city,
 
     resource_list exportable;
     if (drop_total || total_bought() < max_capacity()) {
-        exportable = g_empire.exportable_resources_from_city(city.handle);
+        exportable = empire().exportable_resources_from_city(city.handle);
         for (auto &entry : exportable) {
             if (entry.value && session.buy_full(entry.type)) {
                 entry.value = 0;
@@ -129,7 +126,7 @@ int figure_trader::get_closest_storageyard(tile2i tile, empire_city_handle city,
 
     resource_list importable;
     if (drop_total || base.get_carrying_amount() < max_capacity()) {
-        importable = g_empire.importable_resources_from_city(city.handle);
+        importable = empire().importable_resources_from_city(city.handle);
         for (auto &entry : importable) {
             if (entry.value && session.sell_full(entry.type)) {
                 entry.value = 0;
@@ -163,9 +160,8 @@ int figure_trader::get_closest_storageyard(tile2i tile, empire_city_handle city,
         const storage_t* s = warehouse->storage();
         int num_imports_for_warehouse = 0;
         for (e_resource r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
-            if (!warehouse->is_not_accepting(r)
-                && importable[r]
-                && g_empire.can_import_resource_from_city(city.handle, r)) {
+            if (!warehouse->is_not_accepting(r) && importable[r]
+                && empire().can_import_resource_from_city(city.handle, r)) {
                 num_imports_for_warehouse++;
             }
         }

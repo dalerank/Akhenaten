@@ -272,8 +272,8 @@ int building_dock::match_score_for_ship(int ship_id) const {
     }
 
     empire_city_handle city = ship->empire_city();
-    const resource_list importable = g_empire.importable_resources_from_city(city.handle);
-    const resource_list exportable = g_empire.exportable_resources_from_city(city.handle);
+    const resource_list importable = empire().importable_resources_from_city(city.handle);
+    const resource_list exportable = empire().exportable_resources_from_city(city.handle);
 
     resource_list import_focus;
     bool budgets_populated = false;

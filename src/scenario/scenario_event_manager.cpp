@@ -310,7 +310,7 @@ void event_manager_t::create_distant_battle(int tag, pcstr city, vec2i pos) {
     event.time.year = simtime().years_since_start();
     event.time.month = simtime().month;
     event.tag_id = tag;
-    const auto city_ptr = g_empire.city(city);
+    const auto city_ptr = empire().city(city);
     event.city_id = city_ptr ? city_ptr->name_id : 0;
     event.location_fields = { -1, -1, -1, -1 };
     //event.sender_faction = sender_faction;
@@ -327,7 +327,7 @@ void event_manager_t::win_distant_battle(int tag, pcstr city, vec2i pos) {
     event.time.year = simtime().years_since_start();
     event.time.month = simtime().month;
     event.tag_id = tag;
-    const auto city_ptr = g_empire.city(city);
+    const auto city_ptr = empire().city(city);
     event.city_id = city_ptr ? city_ptr->name_id : 0;
     event.location_fields = { -1, -1, -1, -1 };
     //event.sender_faction = sender_faction;
@@ -1292,14 +1292,14 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
             const e_resource resource = (e_resource)event.item.value;
             const bool is_rise = (event.type == EVENT_TYPE_DEMAND_INCREASE);
             int touched_city_id = 0;
-            for (auto &city : g_empire.get_cities()) {
+            for (auto& city : empire().get_cities()) {
                 if (!city.in_use || !city.is_open || city.route_id <= 0) {
                     continue;
                 }
                 if (!city.buys_resource[resource] && !city.sells_resource[resource]) {
                     continue;
                 }
-                auto &route = g_empire.get_route(city.route_id);
+                auto& route = empire().get_route(city.route_id);
                 const bool changed = is_rise ? route.increase_limit(resource) : route.decrease_limit(resource);
                 if (changed && !touched_city_id) {
                     touched_city_id = city.name_id;
@@ -1407,7 +1407,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
     case EVENT_TYPE_CITY_STATUS_CHANGE: {
             empire_city *city = nullptr;
             if (event.city_id >= 0) {
-                city = g_empire.city(event.city_id);
+                city = empire().city(event.city_id);
             }
             if (!city || !city->in_use) {
                 logs::debug("EVENT_TYPE_CITY_STATUS_CHANGE: no city for id=%d subtype=%d",
@@ -1422,7 +1422,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
                 if (!city->change_type(empire_city_fall_to_enemy)) {
                     break;
                 }
-                if (full_empire_object* full = g_empire.ref_full_object(city->empire_object_id)) {
+                if (full_empire_object* full = empire().ref_full_object(city->empire_object_id)) {
                     full->city_type = city->type;
                 }
                 message_manager().post_full(true, "message_template_city_fell_to_enemy", &event, caller_event_id,
@@ -1436,7 +1436,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
                 if (!city->change_type(empire_city_conquest)) {
                     break;
                 }
-                if (full_empire_object* full = g_empire.ref_full_object(city->empire_object_id)) {
+                if (full_empire_object* full = empire().ref_full_object(city->empire_object_id)) {
                     full->city_type = city->type;
                 }
                 message_manager().post_full(true, "message_template_foreign_city_conquered", &event, caller_event_id,
@@ -1448,7 +1448,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
                 // Unlock trading type (e.g. PHARAOH → PHARAOH_TRADING) and open the route.
                 city->set_trade_enabled(true);
                 city->is_open = true;
-                if (full_empire_object *full = g_empire.ref_full_object(city->empire_object_id)) {
+                if (full_empire_object* full = empire().ref_full_object(city->empire_object_id)) {
                     full->trade_route_open = 1;
                     full->city_type = city->type;
                 }
@@ -1460,7 +1460,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
             case EVENT_SUBTYPE_LOST_TRADE_ROUTE:
                 // Close the route only — do not demote type / wipe sells-buys (temporary loss).
                 city->is_open = false;
-                if (full_empire_object *full = g_empire.ref_full_object(city->empire_object_id)) {
+                if (full_empire_object* full = empire().ref_full_object(city->empire_object_id)) {
                     full->trade_route_open = 0;
                 }
                 message_manager().post_full(true, "message_template_general", &event, caller_event_id,

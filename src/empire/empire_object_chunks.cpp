@@ -9,7 +9,7 @@
 void empire_map_objects_chunk::bind_data(io_buffer* iob) {
     logs::info("iob_empire_map_objects");
     for (int i = 0; i < empire_t::MAX_MAP_OBJECTS; i++) {
-        full_empire_object* full = g_empire.ref_full_object(i);
+        full_empire_object* full = empire().ref_full_object(i);
         empire_object* obj = &full->obj;
         obj->id = i;
         //
@@ -63,7 +63,7 @@ void empire_map_objects_chunk::bind_data(io_buffer* iob) {
 void empire_map_routes_chunk::bind_data(io_buffer* iob) {
     logs::info("iob_empire_map_routes");
     for (int id = 0; id < empire_t::MAX_ROUTE_OBJECTS; id++) {
-        map_route_object& obj = g_empire.ref_route_object(id);
+        map_route_object& obj = empire().ref_route_object(id);
 
         iob->bind(BIND_SIGNATURE_UINT32, &obj.unk_header[0]); // 05 00 00 00
         iob->bind(BIND_SIGNATURE_UINT32, &obj.unk_header[1]); // 00 00 00 00

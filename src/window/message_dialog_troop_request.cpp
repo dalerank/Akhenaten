@@ -48,7 +48,7 @@ void ui::message_dialog_troop_request::draw_city_message_text(const lang_message
     bstring1024 full_text;
 
     if (months_until_battle > 0 && distant_city_id >= 0) {
-        const empire_city* distant_city = g_empire.city(distant_city_id);
+        const empire_city* distant_city = empire().city(distant_city_id);
         xstring city_name = distant_city ? ui::str(21, distant_city->name_id) : xstring("Unknown City");
 
         int strength_text_id = 75;

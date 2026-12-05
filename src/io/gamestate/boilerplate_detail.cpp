@@ -95,7 +95,7 @@ void GamestateLoadDetail::post_load() {
     scenario().load_metadata(missionid, is_new_mission);
     js_register_mission_vars(scenario().vars);
 
-    g_empire.load_mission_metadata(missionid, /*preserve_runtime=*/!is_new_mission);
+    empire().load_mission_metadata(missionid, /*preserve_runtime=*/!is_new_mission);
     js_register_game_handlers(missionid.value());
 
     // camera
@@ -108,10 +108,10 @@ void GamestateLoadDetail::post_load() {
 
     distant_battles().determine_distant_battle_city();
 
-    int karmy = g_empire.init_distant_battle_travel_months(EMPIRE_OBJECT_KINGDOME_ARMY);
+    int karmy = empire().init_distant_battle_travel_months(EMPIRE_OBJECT_KINGDOME_ARMY);
     scenario().distant_battle_set_kingdome_travel_months(karmy);
 
-    int kenemy = g_empire.init_distant_battle_travel_months(EMPIRE_OBJECT_ENEMY_ARMY);
+    int kenemy = empire().init_distant_battle_travel_months(EMPIRE_OBJECT_ENEMY_ARMY);
     scenario().distant_battle_set_enemy_travel_months(kenemy);
 
     //map
@@ -132,7 +132,7 @@ void GamestateLoadDetail::post_load() {
     city_resource().calculate_storageyard_stocks();
     building_storage_reset_building_ids();
     city_avg_coverage().update();
-    g_empire_traders.purge_dead();
+    empire_traders().purge_dead();
 
     city_gods().ra_no_traders_months_left = std::clamp<int>(city_gods().ra_no_traders_months_left, 0, 12);
     city_gods().ra_harshly_reduced_trading_months_left
@@ -152,7 +152,7 @@ void GamestateLoadDetail::post_load() {
     case e_session_mission:
         game_features::gameopt_game_speed.set( 80 );
         city_init_campaign_mission();
-        g_empire.init_mission_resources(scenario().init_resources);
+        empire().init_mission_resources(scenario().init_resources);
         // Pass JS player_rank from load_metadata � not campaign_scenario_id.
         city_kingdome().load_scenario(city_kingdome().player_rank, game_session().last_loaded);
         events::emit(event_building_menu_update{ "stage_normal" });
@@ -164,7 +164,7 @@ void GamestateLoadDetail::post_load() {
 
     case e_session_custom_map:
         city_init_custom_map();
-        g_empire.init_mission_resources(scenario().init_resources);
+        empire().init_mission_resources(scenario().init_resources);
         city_kingdome().load_scenario(city_kingdome().player_rank, game_session().last_loaded);
         events::emit(event_building_menu_update{ "stage_normal" });
         break;

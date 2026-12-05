@@ -16,7 +16,7 @@ void ANK_FUNCTION_UNIFIED(__city_create_good_request)(const bvariant_map &args) 
     int8_t city_id = (int8_t)args.i32("city_id", -1);
     const xstring city_name = args.s("city");
     if (city_id < 0 && !city_name.empty()) {
-        city_id = (int8_t)g_empire.find_city_name_id(city_name.c_str());
+        city_id = (int8_t)empire().find_city_name_id(city_name.c_str());
     }
     scenario().events.create_good_request(args.n("tag_id"), (e_resource)args.n("resource"), args.n("amount"),
       args.n("months_initial"), (int8_t)args.i32("subtype", 0),
@@ -113,7 +113,7 @@ void ANK_FUNCTION_UNIFIED(__city_create_chain_event)(const bvariant_map &args) {
     int8_t city_id = (int8_t)args.i32("city_id", -1);
     const xstring city_name = args.s("city");
     if (city_id < 0 && !city_name.empty()) {
-        city_id = (int8_t)g_empire.find_city_name_id(city_name.c_str());
+        city_id = (int8_t)empire().find_city_name_id(city_name.c_str());
     }
 
     const e_resource resource = (e_resource)args.i32("resource", args.i32("item", RESOURCE_NONE));

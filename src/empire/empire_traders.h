@@ -59,4 +59,4 @@ private:
 };
 ANK_CONFIG_STRUCT(empire_traders_manager, ship_movement_delay, land_movement_delay)
 
-extern empire_traders_manager g_empire_traders;
+empire_traders_manager& empire_traders();

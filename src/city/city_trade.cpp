@@ -28,7 +28,7 @@ void city_trade_t::update() {
 
     num_sea_routes = 0;
     num_land_routes = 0;
-    city_resource().luxury_goods_kinds = g_empire.count_luxury_goods_kinds();
+    city_resource().luxury_goods_kinds = empire().count_luxury_goods_kinds();
 
     // Update trade problems
     if (land_trade_problem_duration > 0) {
@@ -43,7 +43,7 @@ void city_trade_t::update() {
         sea_trade_problem_duration = 0;
     }
 
-    g_empire.generate_traders();
+    empire().generate_traders();
 }
 
 int city_trade_t::recommended_keep(int good_index) const {

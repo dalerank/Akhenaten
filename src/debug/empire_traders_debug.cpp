@@ -43,7 +43,7 @@ void config_show_empire_traders_properties(bool header) {
     }
 
     bool has_active_traders = false;
-    for (const auto &trader : g_empire_traders.traders) {
+    for (const auto& trader : empire_traders().traders) {
         if (trader.is_active) {
             has_active_traders = true;
             break;
@@ -54,7 +54,7 @@ void config_show_empire_traders_properties(bool header) {
         ImGui::TextUnformatted("No active empire traders");
     } else {
         ImGui::BeginTable("EmpireTraders", 2, ImGuiTableFlags_BordersOuter | ImGuiTableFlags_Resizable);
-        for (auto &trader : g_empire_traders.traders) {
+        for (auto& trader : empire_traders().traders) {
             if (!trader.is_active) {
                 continue;
             }

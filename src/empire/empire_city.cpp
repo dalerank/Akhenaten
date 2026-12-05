@@ -128,7 +128,7 @@ void empire_city::set_trade_enabled(bool enabled) {
         clear_trade_resources();
     }
 
-    if (full_empire_object *full = g_empire.ref_full_object(empire_object_id)) {
+    if (full_empire_object* full = empire().ref_full_object(empire_object_id)) {
         full->city_type = type;
     }
 }
@@ -144,19 +144,19 @@ bool empire_city::is_selectable_on_empire_map() const {
 }
 
 trade_route &empire_city::get_route() {
-    return g_empire.get_route(route_id);
+    return empire().get_route(route_id);
 }
 
 const trade_route &empire_city::get_route() const {
-    return g_empire.get_route(route_id);
+    return empire().get_route(route_id);
 }
 
 const empire_object *empire_city::get_empire_object() const {
-    return g_empire.get_object(empire_object_id);
+    return empire().get_object(empire_object_id);
 }
 
 const full_empire_object *empire_city::get_full_empire_object() const {
-    return g_empire.get_full_object(empire_object_id);
+    return empire().get_full_object(empire_object_id);
 }
 
 int empire_city::get_free_slot(int max_traders) const {
@@ -278,13 +278,13 @@ bstring32 empire_city::get_display_name(int nid) {
 }
 
 const trade_route& empire_city_handle::get_route() const {
-    auto city = g_empire.city(handle);
-    return g_empire.get_route(city->route_id);
+    auto city = empire().city(handle);
+    return empire().get_route(city->route_id);
 }
 
 trade_route& empire_city_handle::get_route() {
-    auto city = g_empire.city(handle);
-    return g_empire.get_route(city->route_id);
+    auto city = empire().city(handle);
+    return empire().get_route(city->route_id);
 }
 
 bool empire_city_handle::buys_resource(e_resource r) const {
@@ -309,14 +309,14 @@ xstring empire_city_handle::name() const {
     return xstring(name);
 }
 
-empire_city& empire_city_handle::ref() { 
-    return *g_empire.city(handle);
+empire_city& empire_city_handle::ref() {
+    return *empire().city(handle);
 }
 
 const empire_city& empire_city_handle::ref() const {
-    return *g_empire.city(handle);
+    return *empire().city(handle);
 }
 
 empire_city& empire_city_handle::operator*() {
-    return *g_empire.city(handle);
+    return *empire().city(handle);
 }

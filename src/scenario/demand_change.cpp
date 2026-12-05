@@ -29,16 +29,16 @@ void scenario_demand_change_process() {
 
         int route = scenario().demand_changes[i].route_id;
         e_resource resource = scenario().demand_changes[i].resource;
-        int city_id = g_empire.get_city_for_trade_route(route);
+        int city_id = empire().get_city_for_trade_route(route);
         city_id = std::max(0, city_id);
 
-        auto &trade_route = g_empire.get_route(route);
+        auto& trade_route = empire().get_route(route);
         if (scenario().demand_changes[i].is_rise) {
-            if (trade_route.increase_limit(resource) && g_empire.is_trade_route_open(route))
+            if (trade_route.increase_limit(resource) && empire().is_trade_route_open(route))
                 events::emit(event_message{ true, "message_increased_trading", city_id, resource, SOURCE_LOCATION });
 
         } else {
-            if (trade_route.decrease_limit(resource) && g_empire.is_trade_route_open(route)) {
+            if (trade_route.decrease_limit(resource) && empire().is_trade_route_open(route)) {
                 if (trade_route.limit(resource) > 0)
                     events::emit(event_message{ true, "message_decreased_trading", city_id, resource, SOURCE_LOCATION });
                 else {

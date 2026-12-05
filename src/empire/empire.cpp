@@ -1,4 +1,5 @@
 #include "empire.h"
+#include "core/xvalue.h"
 #include "empire/empire_object.h"
 #include "city/city_religion.h"
 #include "city/city_resource.h"
@@ -33,7 +34,9 @@
 #include <array>
 
 //empire_t ANK_VARIABLE_N(g_empire, "empire");
-empire_t g_empire;
+empire_t& empire() {
+    return xvalue<empire_t>::ref();
+}
 empire_trade_rules_t ANK_VARIABLE(empire_trade_rules);
 
 #ifndef _WIN32
@@ -53,7 +56,7 @@ declare_console_command_p(save_empire_routes) {
     fputs("var empire_routes = [\n", fp);
 
     for (int id = 0; id < MAX_ROUTE_OBJECTS; id++) {
-        const map_route_object& obj = g_empire.get_route_object(id);
+        const map_route_object& obj = empire().get_route_object(id);
         if (!obj.in_use) {
             continue;
         }
@@ -67,9 +70,9 @@ declare_console_command_p(save_empire_routes) {
         }
         fputs("\t]\n", fp);
 
-        int city_id = g_empire.get_city_for_trade_route(id);
-        const empire_city& city = *g_empire.city(city_id);
-        const empire_city& ourcity = g_empire.ourcity();
+        int city_id = empire().get_city_for_trade_route(id);
+        const empire_city& city = *empire().city(city_id);
+        const empire_city& ourcity = empire().ourcity();
 
         fprintf(fp, "\tstart : \"%s\"\n", localization().get_string(21, city.name_id));
         fprintf(fp, "\told_name : \"%s\"\n", localization().get_string(195, city.name_id));
@@ -109,7 +112,7 @@ void empire_t::load_mission_metadata(const mission_id_t &missionid, bool preserv
         // When true: ignore all pak cities and show only cities listed in JS (including ours).
         const bool hide_pak_cities = arch.r_bool("hide_pak_cities", false);
         if (hide_pak_cities) {
-            for (auto &city : g_empire.get_cities()) {
+            for (auto& city : empire().get_cities()) {
                 if (!city.in_use) {
                     continue;
                 }
@@ -117,27 +120,27 @@ void empire_t::load_mission_metadata(const mission_id_t &missionid, bool preserv
             }
         }
 
-        g_empire.load_empire_cities(arch, preserve_runtime);
+        empire().load_empire_cities(arch, preserve_runtime);
 
         if (hide_pak_cities) {
-            g_empire.hide_unused_city_objects();
+            empire().hide_unused_city_objects();
         }
 
         if (arch.r_bool("hide_pak_routes", false)) {
-            g_empire.clear_route_objects();
+            empire().clear_route_objects();
         }
-        g_empire.load_empire_routes(arch);
+        empire().load_empire_routes(arch);
 
         if (arch.r_bool("hide_pak_objects", false)) {
-            g_empire.hide_non_city_objects();
+            empire().hide_non_city_objects();
         }
-        g_empire.load_empire_texts(arch);
-        g_empire.load_empire_ornaments(arch);
-        g_empire.load_empire_battle_icons(arch);
-        g_empire.load_empire_land_routes(arch);
-        g_empire.load_empire_sea_routes(arch);
-        g_empire.load_empire_kingdome_armies(arch);
-        g_empire.load_empire_enemy_armies(arch);
+        empire().load_empire_texts(arch);
+        empire().load_empire_ornaments(arch);
+        empire().load_empire_battle_icons(arch);
+        empire().load_empire_land_routes(arch);
+        empire().load_empire_sea_routes(arch);
+        empire().load_empire_kingdome_armies(arch);
+        empire().load_empire_enemy_armies(arch);
     });
 
     if (preserve_runtime) {
@@ -250,7 +253,7 @@ void empire_t::expand() {
         } else {
             continue;
         }
-        g_empire.object_set_expanded(city.empire_object_id, city.type);
+        empire().object_set_expanded(city.empire_object_id, city.type);
     }
 }
 
@@ -380,8 +383,8 @@ resource_list empire_t::exportable_resources_from_city(int city_id) {
 }
 
 bool empire_t::can_export_resource_to_city(int city_id, e_resource resource) {
-    empire_city* city = g_empire.city(city_id);
-    trade_route &trade_route = g_empire.get_route(city->route_id);
+    empire_city* city = empire().city(city_id);
+    trade_route& trade_route = empire().get_route(city->route_id);
     if (city_id && trade_route.limit_reached(resource)) {
         // quota reached
         return false;
@@ -427,7 +430,7 @@ bool empire_t::can_import_resource_from_city(int city_id, e_resource resource) {
         return false;
     }
 
-    trade_route &trade_route = g_empire.get_route(city->route_id);
+    trade_route& trade_route = empire().get_route(city->route_id);
     if (trade_route.limit_reached(resource)) {
         return false;
     }
@@ -462,8 +465,8 @@ void empire_t::end_all_sieges() {
 // Console commands for testing siege functionality
 declare_console_command_p(siege_city) {
     int city_id = args.next_int(0);
-    
-    empire_city* city = g_empire.city(city_id);
+
+    empire_city* city = empire().city(city_id);
     if (city && city->in_use && city->can_trade()) {
         city->set_under_siege(true);
         out.printf("City %d is now under siege!\n", city_id);
@@ -476,10 +479,10 @@ declare_console_command_p(end_siege) {
     int city_id = args.next_int(0);
     
     if (city_id == 0) {
-        g_empire.end_all_sieges();
+        empire().end_all_sieges();
         out.println("All sieges ended!");
     } else {
-        g_empire.end_siege(city_id);
+        empire().end_siege(city_id);
         out.printf("Siege ended for city %d\n", city_id);
     }
 }
@@ -487,7 +490,7 @@ declare_console_command_p(end_siege) {
 declare_console_command_p(list_cities) {
     out.println("Empire Cities Status:");
     for (int i = 0; i < empire_t::MAX_CITIES; i++) {
-        empire_city* city = g_empire.city(i);
+        empire_city* city = empire().city(i);
         if (city && city->in_use) {
             out.printf("City %d: Type=%d, Open=%s, Sieged=%s, CanTrade=%s\n", i, (int)city->type,
                        city->is_open ? "Yes" : "No",
@@ -500,11 +503,11 @@ declare_console_command_p(list_cities) {
 class empire_system : public sim_system {
 public:
     const char* name() const override { return "empire"; }
-    void on_reset() override { g_empire.clear_cities_data(); }
+    void on_reset() override { empire().clear_cities_data(); }
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_empire_month, SIM_PHASE_MONTH, [](int) { g_empire.update_month(); }});
+        schedule.add({sim_step_empire_month, SIM_PHASE_MONTH, [](int) { empire().update_month(); }});
         schedule.add(
-          {sim_step_yearly_trade_amounts, SIM_PHASE_YEAR, [](int) { g_empire.reset_yearly_trade_amounts(); }});
+          {sim_step_yearly_trade_amounts, SIM_PHASE_YEAR, [](int) { empire().reset_yearly_trade_amounts(); }});
     }
 };
 
@@ -514,7 +517,7 @@ void ANK_REGISTER_APPLICATION_MODULE(register_empire_system) {
 }
 
 empire_city& empire_t::ourcity() {
-    auto const& cities = g_empire.get_cities();
+    auto const& cities = empire().get_cities();
     auto it = std::find_if(cities.begin(), cities.end(),
       [](auto& city) { return (city.in_use && (city.type == EMPIRE_CITY_OURS)); });
 
@@ -535,7 +538,7 @@ void empire_t::set_produce_resource(e_resource resource, bool v) {
 bool empire_t::available_resource(e_resource resource) {
     e_resource raw_resource = get_raw_resource(resource);
     // finished goods: check imports of raw materials
-    if (raw_resource != resource && g_empire.can_import_resource(raw_resource, false)) {
+    if (raw_resource != resource && empire().can_import_resource(raw_resource, false)) {
         return true;
     }
 
@@ -576,14 +579,14 @@ bool empire_t::generate_trader_from(empire_city& city) {
         const bool has_river_entry = scenario().map.river_entry_point.valid();
         const bool can_sea_trade = !city_trade().has_sea_problems();
         if (has_doks && has_river_entry && can_sea_trade) {
-            g_empire_traders.create_trader(city.route_id, -1);
+            empire_traders().create_trader(city.route_id, -1);
             return true;
         }
     } else {
         // generate caravan and donkeys
         if (!city_trade().has_land_problems()) {
             // caravan head
-            g_empire_traders.create_trader(city.route_id, -1);
+            empire_traders().create_trader(city.route_id, -1);
             return true;
         }
     }

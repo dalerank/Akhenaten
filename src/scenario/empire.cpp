@@ -25,7 +25,7 @@ void scenario_empire_process_expansion() {
         return;
     }
 
-    g_empire.expand();
+    empire().expand();
 
     scenario().empire.is_expanded = 1;
     messages::popup("message_empire_has_expanded", 0, 0);

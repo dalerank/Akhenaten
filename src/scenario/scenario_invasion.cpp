@@ -392,7 +392,7 @@ const invasion_history_entry_t* invasions_t::history_at(int index) const {
 void invasions_t::init() {
     clear();
     int path_current = 1;
-    int path_max = g_empire.get_max_invasion_path();
+    int path_max = empire().get_max_invasion_path();
 
     if (path_max == 0) {
         return;
@@ -415,7 +415,7 @@ void invasions_t::init() {
         }
 
         for (int year = 1; year < 8; year++) {
-            const empire_object* obj = g_empire.get_battle_icon(path_current, year);
+            const empire_object* obj = empire().get_battle_icon(path_current, year);
             if (!obj) {
                 continue;
             }

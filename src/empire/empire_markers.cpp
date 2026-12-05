@@ -1,4 +1,5 @@
 #include "empire/empire_markers.h"
+#include "core/xvalue.h"
 
 #include "core/calc.h"
 #include "empire/empire.h"
@@ -12,14 +13,16 @@
 
 const e_empire_marker_kind_tokens_t ANK_CONFIG_ENUM(e_empire_marker_kind_tokens);
 empire_markers_rules_t ANK_VARIABLE(empire_markers_rules);
-empire_markers_t g_empire_markers;
+empire_markers_t& empire_markers() {
+    return xvalue<empire_markers_t>::ref();
+}
 
 const map_route_object* empire_markers_t::marker_route(int route_id) {
     // OG io/empire_file.c: route 0 never has a path.
     if (route_id <= 0 || route_id >= EMPIRE_ROUTES) {
         return nullptr;
     }
-    const map_route_object& route = g_empire.get_route_object(route_id);
+    const map_route_object& route = empire().get_route_object(route_id);
     return (route.in_use && route.num_points > 1 && route.path_length > 0) ? &route : nullptr;
 }
 
@@ -33,7 +36,7 @@ vec2i empire_markers_t::route_point_at_percent(const map_route_object& route, in
 
 // OG empire.c empire_route_find_for_city: whether the route begins at our city (the end nearer to it).
 bool empire_markers_t::route_starts_at_ourcity(const map_route_object& route) {
-    const empire_object* ours = g_empire.ourcity_object();
+    const empire_object* ours = empire().ourcity_object();
     if (!ours) {
         return false;
     }

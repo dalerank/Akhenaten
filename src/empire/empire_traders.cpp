@@ -25,22 +25,26 @@
 #include "js/js_register.h"
 #include "scenario/empire.h"
 
-empire_traders_manager ANK_VARIABLE_N(g_empire_traders, "empire_traders");
+static empire_traders_manager ANK_VARIABLE_N(g_empire_traders, "empire_traders");
+
+empire_traders_manager& empire_traders() {
+    return g_empire_traders;
+}
 
 declare_console_command_p(empire_traders_reset) {
-    g_empire_traders.clear_all();
+    empire_traders().clear_all();
     logs::info("Cleared all empire traders");
 };
 
 declare_console_command_p(empire_traders_create) {
     int city_id = args.next_int(0);
 
-    const empire_city &city = *g_empire.city(city_id);
-    g_empire_traders.create_trader(city.route_id, -1);
+    const empire_city& city = *empire().city(city_id);
+    empire_traders().create_trader(city.route_id, -1);
 };
 
 declare_console_command_p(empire_traders_update) {
-    g_empire_traders.update();
+    empire_traders().update();
     logs::info("Updated all empire traders");
 };
 
@@ -64,7 +68,7 @@ void empire_trader::update() {
         return;
     }
 
-    const map_route_object& route = g_empire.get_route_object(trade_route_id);
+    const map_route_object& route = empire().get_route_object(trade_route_id);
     if (!route.in_use || route.num_points == 0) {
         is_active = false;
         return;
@@ -88,7 +92,7 @@ void empire_trader::update() {
 bool empire_trader::is_at_destination() const {
     // destination_city_id is uint8_t, so a "< 0" sentinel check is impossible here;
     // an unset/invalid destination is caught by the route checks below instead.
-    const map_route_object& route = g_empire.get_route_object(trade_route_id);
+    const map_route_object& route = empire().get_route_object(trade_route_id);
     if (!route.in_use || route.num_points == 0) {
         return false;
     }
@@ -103,13 +107,13 @@ bool empire_trader::faces_left() const {
 
     int heading_city_id = destination_city_id;
     if (state == estate_returning_home) {
-        heading_city_id = g_empire.get_city_for_trade_route(trade_route_id);
+        heading_city_id = empire().get_city_for_trade_route(trade_route_id);
     }
     if (heading_city_id < 0) {
         return false;
     }
 
-    const empire_city *city = g_empire.city(heading_city_id);
+    const empire_city* city = empire().city(heading_city_id);
     if (!city || !city->in_use) {
         return false;
     }
@@ -128,13 +132,13 @@ void empire_trader::complete_trade() {
         state = estate_trading;
         current_route_point = 0;
 
-        const map_route_object &route = g_empire.get_route_object(trade_route_id);
+        const map_route_object& route = empire().get_route_object(trade_route_id);
         if (route.in_use && route.num_points > 0) {
             current_position = route.points[route.num_points - 1].p;
         }
         movement_delay = 10;
 
-        int city_id = g_empire.get_city_for_trade_route(trade_route_id);
+        int city_id = empire().get_city_for_trade_route(trade_route_id);
         verify_no_crash(id != 0);
 
         if (is_ship) {
@@ -179,10 +183,10 @@ void empire_traders_manager::create_trader(int trade_route_id, int destination_c
     }
 
     if (destination_city_id == -1) {
-        destination_city_id = g_empire.ourcity().name_id;
+        destination_city_id = empire().ourcity().name_id;
     }
 
-    const map_route_object& route = g_empire.get_route_object(trade_route_id);
+    const map_route_object& route = empire().get_route_object(trade_route_id);
     trader->trade_route_id = trade_route_id;
     trader->destination_city_id = destination_city_id;
     trader->current_route_point = 0;
@@ -193,8 +197,8 @@ void empire_traders_manager::create_trader(int trade_route_id, int destination_c
 
     vec2i movement_delay_range = trader->is_ship ? ship_movement_delay : land_movement_delay;
     if (trader->is_ship) {
-        const int city_id = g_empire.get_city_for_trade_route(trade_route_id);
-        if (auto *emp_city = g_empire.city(city_id)) {
+        const int city_id = empire().get_city_for_trade_route(trade_route_id);
+        if (auto* emp_city = empire().city(city_id)) {
             if (emp_city->ship_movement_delay_min != 0) {
                 movement_delay_range.x = emp_city->ship_movement_delay_min;
             }
@@ -281,7 +285,7 @@ void empire_traders_manager::purge_dead() {
     free_stale_dock_ships(BUILDING_DOCK_UP);
 
     int freed_city = 0;
-    for (auto& city : g_empire.get_cities()) {
+    for (auto& city : empire().get_cities()) {
         for (int i = 0; i < 3; ++i) {
             int fid = city.trader_figure_ids[i];
             if (fid == 0) {
@@ -315,7 +319,7 @@ empire_trader* empire_traders_manager::get_free_trader() {
 }
 
 vec2i empire_traders_manager::get_position_on_route(int route_id, int point_index) {
-    const map_route_object& route = g_empire.get_route_object(route_id);
+    const map_route_object& route = empire().get_route_object(route_id);
     if (route.in_use && point_index < route.num_points) {
         return route.points[point_index].p;
     }
@@ -325,9 +329,9 @@ vec2i empire_traders_manager::get_position_on_route(int route_id, int point_inde
 class empire_traders_system : public sim_system {
 public:
     const char* name() const override { return "empire_traders"; }
-    void on_reset() override { g_empire_traders.reset(); }
+    void on_reset() override { empire_traders().reset(); }
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_empire_traders, SIM_PHASE_TICK, [](int) { g_empire_traders.update(); }, 32});
+        schedule.add({sim_step_empire_traders, SIM_PHASE_TICK, [](int) { empire_traders().update(); }, 32});
     }
 };
 

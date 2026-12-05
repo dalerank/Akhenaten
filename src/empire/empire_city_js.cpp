@@ -28,7 +28,7 @@ static int empire_city_this_id(js_State* J) {
 
 /** nullptr if id invalid or city not in use */
 static empire_city* empire_city_this_active(js_State* J) {
-    empire_city* city = g_empire.city(empire_city_this_id(J));
+    empire_city* city = empire().city(empire_city_this_id(J));
     return (city && city->in_use) ? city : nullptr;
 }
 
@@ -40,7 +40,7 @@ static int empire_object_this_slot(js_State* J) {
 }
 
 static empire_object* empire_object_this_ptr(js_State* J) {
-    full_empire_object* full = g_empire.ref_full_object(empire_object_this_slot(J));
+    full_empire_object* full = empire().ref_full_object(empire_object_this_slot(J));
     return full ? &full->obj : nullptr;
 }
 
@@ -54,7 +54,7 @@ static void empire_object_proto___property_getter(js_State* J) {
     }
 
     if (prop == "city_id") {
-        J->push(g_empire.get_city_for_object(slot));
+        J->push(empire().get_city_for_object(slot));
         return;
     }
 
@@ -69,7 +69,7 @@ static void empire_object_proto_toString(js_State* J) {
 }
 
 static void js_push_empire_object(js_State* J, int slot) {
-    full_empire_object* full = g_empire.ref_full_object(slot);
+    full_empire_object* full = empire().ref_full_object(slot);
     js_pushobject(J, jsV_newobject(J, JS_COBJECT, g_empire_object_proto));
     js_pushnumber(J, (double)slot);
     js_setproperty(J, -2, js_intern("id"));
@@ -84,7 +84,7 @@ static void jsB_new_EmpireObject(js_State* J) {
 static void empire_city_map_proto___property_getter(js_State* J) {
     const int cid = empire_city_this_id(J);
     xstring prop = js_toxstring(J, 1);
-    const empire_city* city = g_empire.city(cid);
+    const empire_city* city = empire().city(cid);
     if (!city) {
         js_helpers::js_push_void(J);
         return;
@@ -106,12 +106,12 @@ static void empire_city_map_proto_toString(js_State* J) {
 }
 
 static void js_push_empire_city_object(js_State* J, int id, js_Object* proto) {
-    empire_city* c = g_empire.city(id);
+    empire_city* c = empire().city(id);
     if (!c || !c->in_use) {
         id = 0;
-        c = g_empire.city(id);
+        c = empire().city(id);
     }
-    full_empire_object* full = (c && c->in_use) ? g_empire.ref_full_object(c->empire_object_id) : nullptr;
+    full_empire_object* full = (c && c->in_use) ? empire().ref_full_object(c->empire_object_id) : nullptr;
     js_pushobject(J, jsV_newobject(J, JS_COBJECT, proto));
     js_pushnumber(J, (double)id);
     js_setproperty(J, -2, js_intern("id"));
@@ -119,11 +119,11 @@ static void js_push_empire_city_object(js_State* J, int id, js_Object* proto) {
 }
 
 static void js_push_empire_city(js_State* J, int id, js_Object* proto) {
-    empire_city* c = g_empire.city(id);
+    empire_city* c = empire().city(id);
     if (!c || !c->in_use) {
         id = 0;
     }
-    empire_city* cobj_slot = g_empire.city(id);
+    empire_city* cobj_slot = empire().city(id);
     js_pushobject(J, jsV_newobject(J, JS_COBJECT, proto));
     js_pushnumber(J, (double)id);
     js_setproperty(J, -2, js_intern("id"));
@@ -238,10 +238,10 @@ static int empire_trader_this_index(js_State* J) {
 
 static empire_trader* empire_trader_this_ptr(js_State* J) {
     const int index = empire_trader_this_index(J);
-    if (index < 0 || index >= (int)g_empire_traders.traders.size()) {
+    if (index < 0 || index >= (int)empire_traders().traders.size()) {
         return nullptr;
     }
-    return &g_empire_traders.traders[index];
+    return &empire_traders().traders[index];
 }
 
 static void empire_trader_proto_current_position(js_State* J) {
@@ -262,8 +262,8 @@ static void empire_trader_proto_toString(js_State* J) {
 
 static void js_push_empire_trader(js_State* J, int index) {
     empire_trader* t = nullptr;
-    if (index >= 0 && index < (int)g_empire_traders.traders.size()) {
-        t = &g_empire_traders.traders[index];
+    if (index >= 0 && index < (int)empire_traders().traders.size()) {
+        t = &empire_traders().traders[index];
     }
     js_pushobject(J, jsV_newobject(J, JS_COBJECT, g_empire_trader_proto));
     js_pushnumber(J, (double)index);

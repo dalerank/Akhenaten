@@ -1,4 +1,5 @@
 #include "empire_map.h"
+#include "core/xvalue.h"
 
 #include "city/constants.h"
 #include "city/city_resource.h"
@@ -16,7 +17,9 @@
 #include <climits>
 #include <string.h>
 
-empire_map_t g_empire_map;
+empire_map_t& empire_map() {
+    return xvalue<empire_map_t>::ref();
+}
 
 const static vec2i EMPIRE_SIZE{1200, 1600};
 
@@ -95,7 +98,7 @@ int empire_map_t::selected_object() {
 
 void empire_map_t::clear_selected_object() {
     selected_obj = 0;
-    g_empire_markers.clear_selection();
+    empire_markers().clear_selection();
 }
 
 void empire_map_t::select_object(vec2i pos) {
@@ -103,9 +106,9 @@ void empire_map_t::select_object(vec2i pos) {
     int map_y = pos.y + scroll_y;
 
     int distance = 0;
-    selected_obj = g_empire.get_closest_object(vec2i(map_x, map_y), &distance);
+    selected_obj = empire().get_closest_object(vec2i(map_x, map_y), &distance);
     // OG empire_map_object_at_mouse: an event marker nearer than the object takes the click.
-    if (g_empire_markers.select(vec2i(map_x, map_y), selected_obj ? distance : INT_MAX)) {
+    if (empire_markers().select(vec2i(map_x, map_y), selected_obj ? distance : INT_MAX)) {
         selected_obj = 0;
     }
 }

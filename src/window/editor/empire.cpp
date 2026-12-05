@@ -144,8 +144,8 @@ static void draw_empire_object(int object_index, const empire_object &obj) {
     }
 
     if (obj.type == EMPIRE_OBJECT_CITY) {
-        int city_id = g_empire.get_city_for_object(object_index);
-        const empire_city* city = g_empire.city(city_id);
+        int city_id = empire().get_city_for_object(object_index);
+        const empire_city* city = empire().city(city_id);
         const int typed_id = city ? empire_city_images.image_id(city->type, false) : 0;
         if (typed_id > 0) {
             image_id = typed_id;
@@ -161,7 +161,7 @@ static void draw_empire_object(int object_index, const empire_object &obj) {
     ui::eimage(image_id, vec2i{data.draw_offset.x + pos.x, data.draw_offset.y + pos.y});
     const image_t* img = image_get(image_id);
     if (img && img->animation.speed_id) {
-        int new_animation = g_empire.update_animation(object_index, obj, image_id);
+        int new_animation = empire().update_animation(object_index, obj, image_id);
         ui::eimage(image_id + new_animation, data.draw_offset + pos + img->animation.sprite_offset);
     }
 }
@@ -173,14 +173,14 @@ static void window_editor_draw_map() {
     ui::push(ui::cmd_t::clip_set, ui::opt::Pos{vec2i{data.p_min.x + 16, data.p_min.y + 16}},
       ui::opt::Size{vec2i{viewport_width, viewport_height}});
 
-    g_empire_map.set_viewport(vec2i(viewport_width, viewport_height));
+    empire_map().set_viewport(vec2i(viewport_width, viewport_height));
 
     data.draw_offset.x = data.p_min.x + 16;
     data.draw_offset.y = data.p_min.y + 16;
-    data.draw_offset = g_empire_map.adjust_scroll(data.draw_offset);
+    data.draw_offset = empire_map().adjust_scroll(data.draw_offset);
     ui::eimage(image_id_from_group(GROUP_EDITOR_EMPIRE_MAP), data.draw_offset);
 
-    g_empire.foreach_object([](int object_index, const empire_object &obj) { draw_empire_object(object_index, obj); });
+    empire().foreach_object([](int object_index, const empire_object& obj) { draw_empire_object(object_index, obj); });
 
     ui::push(ui::cmd_t::clip_reset);
 }
@@ -238,7 +238,7 @@ static void draw_city_info(const empire_city* city) {
         width += ui::text(ui::str(47, 1), {x_offset + 20 + width, y_offset}, FONT_NORMAL_BLACK_ON_DARK);
         int resource_x_offset = x_offset + 30 + width;
         for (e_resource r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
-            if (g_empire.city_sells_resource(city->empire_object_id, r, false)) {
+            if (empire().city_sells_resource(city->empire_object_id, r, false)) {
                 draw_resource(r, 0, resource_x_offset, y_offset - 9);
                 resource_x_offset += 32;
             }
@@ -249,7 +249,7 @@ static void draw_city_info(const empire_city* city) {
         width += ui::text(ui::str(47, 5), {x_offset + 20 + width, y_offset}, FONT_NORMAL_BLACK_ON_DARK);
         int resource_x_offset = x_offset + 30 + width;
         for (const auto &r: resource_list::all) {
-            if (g_empire.city_sells_resource(city->empire_object_id, r.type, false)) {
+            if (empire().city_sells_resource(city->empire_object_id, r.type, false)) {
                 int limit = city->get_route().limit(r.type);
                 draw_resource(r.type, limit, resource_x_offset, y_offset - 9);
                 resource_x_offset += 32;
@@ -259,7 +259,7 @@ static void draw_city_info(const empire_city* city) {
         resource_x_offset += ui::text(ui::str(47, 4), {resource_x_offset, y_offset}, FONT_NORMAL_BLACK_ON_DARK);
         resource_x_offset += 10;
         for (const auto &r: resource_list::all) {
-            if (g_empire.city_buys_resource(city->empire_object_id, r.type, false)) {
+            if (empire().city_buys_resource(city->empire_object_id, r.type, false)) {
                 int limit = city->get_route().limit(r.type);
                 draw_resource(r.type, limit, resource_x_offset, y_offset - 9);
                 resource_x_offset += 32;
@@ -291,11 +291,11 @@ static void draw_foreground(int) {
     window_editor_draw_map();
 
     const empire_city* city = nullptr;
-    int selected_object = g_empire_map.selected_object();
+    int selected_object = empire_map().selected_object();
     if (selected_object) {
-        const empire_object* object = g_empire.get_object(selected_object - 1);
+        const empire_object* object = empire().get_object(selected_object - 1);
         if (object && object->type == EMPIRE_OBJECT_CITY) {
-            city = g_empire.city(g_empire.get_city_for_object(selected_object - 1));
+            city = empire().city(empire().get_city_for_object(selected_object - 1));
         }
     }
     draw_panel_buttons(city);
@@ -312,14 +312,14 @@ static void determine_selected_object(const mouse* m) {
         data.finished_scroll = 0;
         return;
     }
-    g_empire_map.select_object(vec2i{m->x - data.p_min.x - 16, m->y - data.p_min.y - 16});
+    empire_map().select_object(vec2i{m->x - data.p_min.x - 16, m->y - data.p_min.y - 16});
 }
 
 static void handle_input(const mouse* m, const hotkeys* h) {
     auto &data = g_window_empire;
     vec2i position = g_scroll.get_delta(m, scroll_t::type::empire);
     if (position.x || position.y) {
-        g_empire_map.scroll_map(position);
+        empire_map().scroll_map(position);
     }
 
     if (m->is_touch) {
@@ -340,7 +340,7 @@ static void handle_input(const mouse* m, const hotkeys* h) {
     if (!arrow_buttons_handle_mouse(m, /*{data.p_min.x + 20, data.p_max.y - 100},*/ arrow_buttons_empire, 2, 0)) {
         if (!generic_buttons_handle_mouse(m, {data.p_min.x + 20, data.p_max.y - 100}, generic_button_ok, 1, &data.focus_button_id, nullptr)) {
             determine_selected_object(m);
-            if (!g_empire_map.selected_object() && input_go_back_requested(m, h)) {
+            if (!empire_map().selected_object() && input_go_back_requested(m, h)) {
                 window_editor_map_show();
             }
         }

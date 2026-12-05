@@ -4,7 +4,7 @@
 #include "empire/empire.h"
 
 void trade_routes_limits_chunk::bind_data(io_buffer* iob) {
-    auto data = g_empire.get_routes();
+    auto data = empire().get_routes();
     for (int route_id = 0; route_id < empire_t::MAX_ROUTES; route_id++) {
         auto& resources = data[route_id].resources;
         for (const auto& r : resource_list::values) {
@@ -22,7 +22,7 @@ void trade_routes_limits_chunk::bind_data(io_buffer* iob) {
 }
 
 void trade_routes_traded_chunk::bind_data(io_buffer* iob) {
-    auto data = g_empire.get_routes();
+    auto data = empire().get_routes();
     for (int route_id = 0; route_id < empire_t::MAX_ROUTES; route_id++) {
         auto& resources = data[route_id].resources;
         for (const auto& r : resource_list::values) {

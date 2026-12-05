@@ -117,18 +117,18 @@ static int __test_trade_export_keep(int resource) {
 ANK_FUNCTION_1(__test_trade_export_keep);
 
 static bool __test_empire_can_export_to(int city_id, int resource) {
-    if (!g_empire.city(city_id) || resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
+    if (!empire().city(city_id) || resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return false;
     }
-    return g_empire.can_export_resource_to_city(city_id, (e_resource)resource);
+    return empire().can_export_resource_to_city(city_id, (e_resource)resource);
 }
 ANK_FUNCTION_2(__test_empire_can_export_to);
 
 static bool __test_empire_can_import_from(int city_id, int resource) {
-    if (!g_empire.city(city_id) || resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
+    if (!empire().city(city_id) || resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return false;
     }
-    return g_empire.can_import_resource_from_city(city_id, (e_resource)resource);
+    return empire().can_import_resource_from_city(city_id, (e_resource)resource);
 }
 ANK_FUNCTION_2(__test_empire_can_import_from);
 
@@ -136,13 +136,13 @@ static int __test_empire_import_stock_limit(int resource) {
     if (resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return 0;
     }
-    return g_empire.import_stock_limit((e_resource)resource);
+    return empire().import_stock_limit((e_resource)resource);
 }
 ANK_FUNCTION_1(__test_empire_import_stock_limit);
 
 // Makes city_id trade only `resource` (buys and sells) with the given route limit; -1 when the slot is unused.
 static int __test_empire_city_trade_only(int city_id, int resource, int limit) {
-    empire_city* city = g_empire.city(city_id);
+    empire_city* city = empire().city(city_id);
     if (!city || !city->in_use || resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return -1;
     }
@@ -159,7 +159,7 @@ static int __test_empire_city_trade_only(int city_id, int resource, int limit) {
 ANK_FUNCTION_3(__test_empire_city_trade_only);
 
 static bool __test_empire_city_add_trade(int city_id, int resource, int limit) {
-    empire_city* city = g_empire.city(city_id);
+    empire_city* city = empire().city(city_id);
     if (!city || !city->in_use || resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return false;
     }
@@ -170,20 +170,20 @@ static bool __test_empire_city_add_trade(int city_id, int resource, int limit) {
 ANK_FUNCTION_3(__test_empire_city_add_trade);
 
 static int __test_empire_city_trader_size(int city_id) {
-    empire_city* city = g_empire.city(city_id);
+    empire_city* city = empire().city(city_id);
     return city ? city->trader_size() : -1;
 }
 ANK_FUNCTION_1(__test_empire_city_trader_size);
 
 static int __test_empire_city_free_trader_slot(int city_id) {
-    empire_city* city = g_empire.city(city_id);
+    empire_city* city = empire().city(city_id);
     return city ? city->free_trader_slot() : -1;
 }
 ANK_FUNCTION_1(__test_empire_city_free_trader_slot);
 
 // Marks trader slots as taken (fid != 0) without spawning figures.
 static void __test_empire_city_set_trader_figure(int city_id, int slot, int fid) {
-    empire_city* city = g_empire.city(city_id);
+    empire_city* city = empire().city(city_id);
     if (city && slot >= 0 && slot < (int)std::size(city->trader_figure_ids)) {
         city->trader_figure_ids[slot] = fid;
     }
@@ -191,7 +191,7 @@ static void __test_empire_city_set_trader_figure(int city_id, int slot, int fid)
 ANK_FUNCTION_3(__test_empire_city_set_trader_figure);
 
 static void __test_empire_city_set_trader_blocked(int city_id, int blocked) {
-    if (empire_city* city = g_empire.city(city_id)) {
+    if (empire_city* city = empire().city(city_id)) {
         city->trader_blocked = blocked;
     }
 }
@@ -205,7 +205,7 @@ static int __test_empire_set_max_traders_per_city(int count) {
 ANK_FUNCTION_1(__test_empire_set_max_traders_per_city);
 
 static void __test_empire_close_cities() {
-    for (auto& city : g_empire.get_cities()) {
+    for (auto& city : empire().get_cities()) {
         city.is_open = false;
     }
 }
@@ -213,7 +213,7 @@ ANK_FUNCTION(__test_empire_close_cities);
 
 // Makes empire city `slot` an open luxury seller with the culture of `name_id`, on `route_id` with a limit.
 static void __test_empire_city_luxury_source(int slot, int name_id, int route_id) {
-    empire_city* city = g_empire.city(slot);
+    empire_city* city = empire().city(slot);
     if (!city || route_id < 0 || route_id >= empire_t::MAX_ROUTES) {
         return;
     }
@@ -222,12 +222,12 @@ static void __test_empire_city_luxury_source(int slot, int name_id, int route_id
     city->name_id = (uint8_t)name_id;
     city->route_id = route_id;
     city->sells_resource[RESOURCE_LUXURY_GOODS] = true;
-    g_empire.get_route(route_id).set_limit(RESOURCE_LUXURY_GOODS, 1500);
+    empire().get_route(route_id).set_limit(RESOURCE_LUXURY_GOODS, 1500);
 }
 ANK_FUNCTION_3(__test_empire_city_luxury_source);
 
 static int __test_city_update_luxury_goods_kinds() {
-    city_resource().luxury_goods_kinds = g_empire.count_luxury_goods_kinds();
+    city_resource().luxury_goods_kinds = empire().count_luxury_goods_kinds();
     return city_resource().luxury_goods_kinds;
 }
 ANK_FUNCTION(__test_city_update_luxury_goods_kinds);
@@ -358,7 +358,7 @@ static int __test_empire_trader_has_traded_max(int bought, int sold, int capacit
     if (!h.valid()) {
         return -1;
     }
-    auto& t = g_empire_traders.traders[h.handle];
+    auto& t = empire_traders().traders[h.handle];
     t.bought_amount = (uint16_t)std::max(0, bought);
     t.sold_amount = (uint16_t)std::max(0, sold);
     const int result = h.has_traded_max(capacity) ? 1 : 0;
@@ -383,7 +383,7 @@ static int __test_empire_trader_buy_full_at(int resource, int amount) {
     if (!h.valid()) {
         return -1;
     }
-    auto& t = g_empire_traders.traders[h.handle];
+    auto& t = empire_traders().traders[h.handle];
     const e_resource r = (e_resource)std::clamp(resource, 0, (int)RESOURCES_MAX - 1);
     t.bought_resources[r] = (uint16_t)std::max(0, amount);
     t.bought_amount = t.bought_resources[r];
@@ -399,7 +399,7 @@ static int __test_empire_trader_two_goods_buy_full(int pottery_amt, int beer_amt
     if (!h.valid()) {
         return -1;
     }
-    auto& t = g_empire_traders.traders[h.handle];
+    auto& t = empire_traders().traders[h.handle];
     t.bought_resources[RESOURCE_POTTERY] = (uint16_t)std::max(0, pottery_amt);
     t.bought_resources[RESOURCE_BEER] = (uint16_t)std::max(0, beer_amt);
     t.bought_amount = (uint16_t)(t.bought_resources[RESOURCE_POTTERY] + t.bought_resources[RESOURCE_BEER]);
@@ -414,7 +414,7 @@ static int __test_empire_trader_buy_room_at(int resource, int amount) {
     if (!h.valid()) {
         return -1;
     }
-    auto& t = g_empire_traders.traders[h.handle];
+    auto& t = empire_traders().traders[h.handle];
     const e_resource r = (e_resource)std::clamp(resource, 0, (int)RESOURCES_MAX - 1);
     t.bought_resources[r] = (uint16_t)std::max(0, amount);
     const int result = h.buy_room(r);
@@ -429,7 +429,7 @@ static int __test_empire_trader_create_with(int resource, int bought, int sold) 
     if (!h.valid()) {
         return -1;
     }
-    auto& t = g_empire_traders.traders[h.handle];
+    auto& t = empire_traders().traders[h.handle];
     const e_resource r = (e_resource)std::clamp(resource, 0, (int)RESOURCES_MAX - 1);
     t.bought_resources[r] = (uint16_t)std::max(0, bought);
     t.sold_resources[r] = (uint16_t)std::max(0, sold);
@@ -438,26 +438,26 @@ static int __test_empire_trader_create_with(int resource, int bought, int sold) 
 ANK_FUNCTION_3(__test_empire_trader_create_with);
 
 static int __test_empire_trader_bought_at(int handle, int resource) {
-    if (handle < 0 || handle >= (int)g_empire_traders.traders.size()) {
+    if (handle < 0 || handle >= (int)empire_traders().traders.size()) {
         return -1;
     }
     const e_resource r = (e_resource)std::clamp(resource, 0, (int)RESOURCES_MAX - 1);
-    return g_empire_traders.traders[handle].bought_resources[r];
+    return empire_traders().traders[handle].bought_resources[r];
 }
 ANK_FUNCTION_2(__test_empire_trader_bought_at);
 
 static int __test_empire_trader_sold_at(int handle, int resource) {
-    if (handle < 0 || handle >= (int)g_empire_traders.traders.size()) {
+    if (handle < 0 || handle >= (int)empire_traders().traders.size()) {
         return -1;
     }
     const e_resource r = (e_resource)std::clamp(resource, 0, (int)RESOURCES_MAX - 1);
-    return g_empire_traders.traders[handle].sold_resources[r];
+    return empire_traders().traders[handle].sold_resources[r];
 }
 ANK_FUNCTION_2(__test_empire_trader_sold_at);
 
 static void __test_empire_trader_release(int handle) {
-    if (handle >= 0 && handle < (int)g_empire_traders.traders.size()) {
-        g_empire_traders.traders[handle].is_active = false;
+    if (handle >= 0 && handle < (int)empire_traders().traders.size()) {
+        empire_traders().traders[handle].is_active = false;
     }
 }
 ANK_FUNCTION_1(__test_empire_trader_release);

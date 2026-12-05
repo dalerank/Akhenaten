@@ -42,8 +42,8 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_trade_caravan);
 
 void ANK_PERMANENT_CALLBACK(event_trade_caravan_arrival, ev) {
     tile2i entry = city_map().entry_point;
-    auto *emp_city = g_empire.city(ev.cid);
-    
+    auto* emp_city = empire().city(ev.cid);
+
     if (!emp_city || !emp_city->in_use) {
         return;
     }

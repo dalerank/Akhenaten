@@ -73,7 +73,7 @@ static bool food_supply_is_food_farm(e_building_type type) {
 static int food_supply_imports() {
     const auto& rules = city_food_supply_rules;
     int imports = 0;
-    for (const auto& c : g_empire.get_cities()) {
+    for (const auto& c : empire().get_cities()) {
         const bool trading = (c.type == EMPIRE_CITY_PHARAOH_TRADING || c.type == EMPIRE_CITY_EGYPTIAN_TRADING
                               || c.type == EMPIRE_CITY_FOREIGN_TRADING);
         if (!c.in_use || !trading || !c.is_open) {

@@ -70,8 +70,8 @@ static void init(int id) {
 
     data.num_routes = 0;
     for (int i = 1; i < MAX_ROUTES; i++) {
-        int city_id = g_empire.get_city_for_trade_route(i);
-        empire_city* city = g_empire.city(city_id);
+        int city_id = empire().get_city_for_trade_route(i);
+        empire_city* city = empire().city(city_id);
         if (city && (city->type == EMPIRE_CITY_PHARAOH || city->type == EMPIRE_CITY_EGYPTIAN_TRADING)) {
             create_display_name(i, localization().get_string(21, city->name_id));
 

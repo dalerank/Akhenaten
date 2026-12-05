@@ -97,7 +97,7 @@ static void create_blank_map(int size) {
 }
 
 static void prepare_map_for_editing(void) {
-    g_empire.init_cities();
+    empire().init_cities();
 
     city_figures().init_figures();
     figure_create_editor_flags();
@@ -181,10 +181,10 @@ int game_file_editor_write_scenario(const char* scenario_file) {
     scenario_editor().set_native_images(image_id_from_group(GROUP_EDITOR_BUILDING_NATIVE),
       image_id_from_group(GROUP_EDITOR_BUILDING_NATIVE) + 2, image_id_from_group(GROUP_EDITOR_BUILDING_CROPS));
 
-    int karmy = g_empire.init_distant_battle_travel_months(EMPIRE_OBJECT_KINGDOME_ARMY);
+    int karmy = empire().init_distant_battle_travel_months(EMPIRE_OBJECT_KINGDOME_ARMY);
     scenario().distant_battle_set_kingdome_travel_months(karmy);
 
-    int kenemy = g_empire.init_distant_battle_travel_months(EMPIRE_OBJECT_ENEMY_ARMY);
+    int kenemy = empire().init_distant_battle_travel_months(EMPIRE_OBJECT_ENEMY_ARMY);
     scenario().distant_battle_set_enemy_travel_months(kenemy);
 
     // ED4b: strip request events from the map blob; persist them in *.meta.js instead.

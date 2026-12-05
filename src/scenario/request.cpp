@@ -191,11 +191,11 @@ static void request_active(event_ph_t& event, int caller_event_id) {
 }
 
 int scenario_requests_t::route(const event_ph_t& e) const {
-    empire_city* city = e.city_id >= 0 ? g_empire.city(e.city_id) : nullptr;
+    empire_city* city = e.city_id >= 0 ? empire().city(e.city_id) : nullptr;
     if (!city || !city->in_use || city->route_id <= 0) {
         return -1;
     }
-    const map_route_object& route = g_empire.get_route_object(city->route_id);
+    const map_route_object& route = empire().get_route_object(city->route_id);
     if (!route.in_use || route.num_points <= 1) {
         return -1;
     }
@@ -208,7 +208,7 @@ int scenario_requests_t::travel_months(const event_ph_t& e) const {
     if (route_id < 0) {
         return 0;
     }
-    const map_route_object& route = g_empire.get_route_object(route_id);
+    const map_route_object& route = empire().get_route_object(route_id);
     return route.step() > 0 ? route.travel_months() : 0;
 }
 

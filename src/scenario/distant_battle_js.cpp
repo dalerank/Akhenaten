@@ -42,11 +42,11 @@ void __distant_battle_cheat_setup_test(int enemy_strength, int city_id) {
         cid = distant_battles().battle.city;
     }
 
-    empire_city* picked = g_empire.city(cid);
+    empire_city* picked = empire().city(cid);
     if (!picked || !picked->in_use || !picked->get_empire_object()) {
         cid = 0;
         for (int i = 0; i < empire_t::MAX_CITIES; i++) {
-            empire_city* c = g_empire.city(i);
+            empire_city* c = empire().city(i);
             if (c && c->in_use && c->get_empire_object()
                 && (c->type == EMPIRE_CITY_FOREIGN || c->type == EMPIRE_CITY_FOREIGN_TRADING)) {
                 cid = i;

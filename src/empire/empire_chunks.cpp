@@ -5,7 +5,7 @@
 
 void empire_cities_chunk::bind_data(io_buffer* iob) {
     for (int i = 0; i < empire_t::MAX_CITIES; i++) {
-        empire_city& city = g_empire.get_cities()[i];
+        empire_city& city = empire().get_cities()[i];
         city.lookup_id = i;
         iob->bind_u8(city.in_use);
         uint8_t reserved = 0;

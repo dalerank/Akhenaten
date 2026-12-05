@@ -240,11 +240,11 @@ bool GamestateIO::load_mission(const int scenario_id, bool start_immediately) {
     // Scenario selection loads with start_immediately=false, so start_loaded_file()
     // (which also calls init_cities) never runs. post_load() needs EMPIRE_CITY_OURS via
     // update_allowed_foods() — rebuild cities from empire objects first.
-    g_empire.init_cities();
+    empire().init_cities();
 
     GamestateLoadDetail::post_load();
 
-    g_empire.fix_trade_routes();
+    empire().fix_trade_routes();
 
     // finish loading and start
     if (start_immediately) {
@@ -382,7 +382,7 @@ bool GamestateIO::load_map(pcstr filename, bool relative, bool start_immediately
     game_session().last_loaded_mission = filename;
     scenario().campaign_scenario_id = get_custom_mission_id(filename);
     // temp hack, custom map missions have no cities
-    auto cities = g_empire.get_cities();
+    auto cities = empire().get_cities();
     cities[0].type = EMPIRE_CITY_OURS;
     cities[0].in_use = true;
     // temp hack
@@ -446,11 +446,11 @@ void GamestateIO::start_loaded_file() {
         simtime().init(scenario().start_year);
 
         // traders / empire
-        g_empire_map.init_scenario();
+        empire_map().init_scenario();
         if (game_session().last_loaded == e_session_custom_map) {
-            g_empire.init_cities();
+            empire().init_cities();
         }
-        g_empire_traders.reset();
+        empire_traders().reset();
 
         // set up events
         scenario_revolt_init();

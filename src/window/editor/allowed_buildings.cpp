@@ -55,7 +55,7 @@ static void draw_background(int) {
 }
 
 static bool empire_city_sells(e_resource resource) {
-    for (const auto &city : g_empire.get_cities()) {
+    for (const auto& city : empire().get_cities()) {
         if (city.in_use && city.sells_resource[resource]) {
             return true;
         }
@@ -71,7 +71,7 @@ void editor_check_zoo_resources(void) {
         return;
     }
     // Straw ignores other cities' grain; only our city producing grain counts.
-    const bool straw = empire_city_sells(RESOURCE_STRAW) || g_empire.can_produce_resource(RESOURCE_GRAIN);
+    const bool straw = empire_city_sells(RESOURCE_STRAW) || empire().can_produce_resource(RESOURCE_GRAIN);
     if (empire_city_sells(RESOURCE_GAMEMEAT) && straw) {
         return;
     }

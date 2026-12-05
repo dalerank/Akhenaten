@@ -124,7 +124,7 @@ int figure_docker::import_loads(building_storage_yard *warehouse, e_resource res
     }
 
     const int accept_room = warehouse->accepting_amount(resource) - warehouse->amount(resource);
-    const int stock_room = g_empire.import_stock_limit(resource) - city_resource().yards_stored(resource);
+    const int stock_room = empire().import_stock_limit(resource) - city_resource().yards_stored(resource);
     const int amount = std::min({ max_amount, free_room, accept_room, stock_room });
     return amount > 0 ? amount / docker_load() : 0;
 }
@@ -250,7 +250,7 @@ int figure_docker::try_export_resource(building *b, e_resource resource, empire_
 // dock orders, per-visit import budgets). Score 32, -8 per empty room, -4 per room of the resource
 // under 400; only yards scoring under 32 compete, by score + distance from the docker.
 building_dest figure_docker::get_closest_warehouse_for_import(tile2i pos, empire_city_handle city, int distance_from_entry, int road_network_id, building_dock *dock, e_resource &import_resource) {
-    const resource_list importable = g_empire.importable_resources_from_city(city.handle);
+    const resource_list importable = empire().importable_resources_from_city(city.handle);
 
     figure_trade_ship *ship = nullptr;
     if (dock && dock->runtime_data().trade_ship) {
@@ -346,7 +346,7 @@ building_dest figure_docker::get_closest_warehouse_for_import(tile2i pos, empire
 // OG figure_docker_get_closest_warehouse_for_export: yards holding at least a load of the round-robin
 // export resource; score 32, -1 per room holding it.
 building_dest figure_docker::get_closest_warehouse_for_export(tile2i pos, empire_city_handle city, int distance_from_entry, int road_network_id, building_dock *dock, e_resource &export_resource) {
-    const resource_list exportable = g_empire.exportable_resources_from_city(city.handle);
+    const resource_list exportable = empire().exportable_resources_from_city(city.handle);
 
     figure_trade_ship *ship = nullptr;
     if (dock && dock->runtime_data().trade_ship) {

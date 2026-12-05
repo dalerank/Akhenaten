@@ -51,15 +51,15 @@ int construction_warnings_t::stored(e_resource r) const {
 }
 
 bool construction_warnings_t::can_produce(e_resource r) const {
-    return r != RESOURCE_NONE && g_empire.can_produce_resource(r);
+    return r != RESOURCE_NONE && empire().can_produce_resource(r);
 }
 
 bool construction_warnings_t::can_import(e_resource r) const {
-    return g_empire.can_import_resource(r, true);
+    return empire().can_import_resource(r, true);
 }
 
 bool construction_warnings_t::could_import(e_resource r) const {
-    return g_empire.can_import_resource(r, false);
+    return empire().can_import_resource(r, false);
 }
 
 bool construction_warnings_t::imported(e_resource r) const {

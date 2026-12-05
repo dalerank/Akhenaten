@@ -29,6 +29,6 @@ private:
     void check_scroll_boundaries();
 };
 
-extern empire_map_t g_empire_map;
+empire_map_t& empire_map();
 
 void empire_load_editor(int empire_id, int viewport_width, int viewport_height);
