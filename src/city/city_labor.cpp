@@ -544,12 +544,7 @@ public:
         g_chunk_io.push_chunk<labor_storage_priority_chunk>(4, false);
     }
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_labor, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 25) {
-                              return;
-                          }
-                          city_labor().update();
-                      }});
+        schedule.add({sim_step_labor, SIM_PHASE_TICK, [](int) { city_labor().update(); }, 25});
     }
 };
 

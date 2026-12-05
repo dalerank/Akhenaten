@@ -628,24 +628,11 @@ public:
     void register_steps(sim_schedule_t& schedule) override {
         schedule.add({sim_step_housing_type_counts, SIM_PHASE_TICK_BEGIN,
           [](int) { city_population().housing_type_counts_update(); }});
-        schedule.add({sim_step_population_room, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 22) {
-                              return;
-                          }
-                          city_population().update_room();
-                      }});
-        schedule.add({sim_step_population_migration, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 23) {
-                              return;
-                          }
-                          city_population().update_migration();
-                      }});
-        schedule.add({sim_step_evict_overcrowded, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 24) {
-                              return;
-                          }
-                          city_population().evict_overcrowded();
-                      }});
+        schedule.add({sim_step_population_room, SIM_PHASE_TICK, [](int) { city_population().update_room(); }, 22});
+        schedule.add(
+          {sim_step_population_migration, SIM_PHASE_TICK, [](int) { city_population().update_migration(); }, 23});
+        schedule.add(
+          {sim_step_evict_overcrowded, SIM_PHASE_TICK, [](int) { city_population().evict_overcrowded(); }, 24});
         schedule.add({sim_step_population_day, SIM_PHASE_DAY, [](int) { city_population().update_day(); }});
         schedule.add(
           {sim_step_population_at_levels, SIM_PHASE_MONTH_CITY, [](int) { city_population().count_at_levels(); }});

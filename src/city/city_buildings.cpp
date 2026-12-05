@@ -356,12 +356,7 @@ public:
     const char* name() const override { return "building_states"; }
     void on_reset() override {}
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_building_state, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 40) {
-                              return;
-                          }
-                          city_buildings().update_state();
-                      }});
+        schedule.add({sim_step_building_state, SIM_PHASE_TICK, [](int) { city_buildings().update_state(); }, 40});
     }
 };
 

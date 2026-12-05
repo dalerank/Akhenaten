@@ -301,42 +301,15 @@ public:
     void on_reset() override { city_houses().reset(); }
     void push_save_sections() override { g_chunk_io.push_chunk<city_houses_chunk>(city_houses_chunk::size, false); }
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_house_service_decay, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 9) {
-                              return;
-                          }
-                          city_houses().decay_services();
-                      }});
-        schedule.add({sim_step_houses_covered_decay, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 12) {
-                              return;
-                          }
-                          city_houses().decay_houses_covered();
-                      }});
-        schedule.add({sim_step_house_health, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 35) {
-                              return;
-                          }
-                          city_houses().update_health();
-                      }});
-        schedule.add({sim_step_culture_aggregates, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 36) {
-                              return;
-                          }
-                          city_houses().calculate_culture_aggregates();
-                      }});
-        schedule.add({sim_step_house_evolve, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 39) {
-                              return;
-                          }
-                          city_houses().process_evolve();
-                      }});
-        schedule.add({sim_step_house_tax_coverage_decay, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 48) {
-                              return;
-                          }
-                          city_houses().decay_tax_coverage();
-                      }});
+        schedule.add({sim_step_house_service_decay, SIM_PHASE_TICK, [](int) { city_houses().decay_services(); }, 9});
+        schedule.add(
+          {sim_step_houses_covered_decay, SIM_PHASE_TICK, [](int) { city_houses().decay_houses_covered(); }, 12});
+        schedule.add({sim_step_house_health, SIM_PHASE_TICK, [](int) { city_houses().update_health(); }, 35});
+        schedule.add(
+          {sim_step_culture_aggregates, SIM_PHASE_TICK, [](int) { city_houses().calculate_culture_aggregates(); }, 36});
+        schedule.add({sim_step_house_evolve, SIM_PHASE_TICK, [](int) { city_houses().process_evolve(); }, 39});
+        schedule.add(
+          {sim_step_house_tax_coverage_decay, SIM_PHASE_TICK, [](int) { city_houses().decay_tax_coverage(); }, 48});
     }
 };
 

@@ -83,12 +83,8 @@ public:
     const char* name() const override { return "government"; }
     void on_reset() override {}
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_distribute_treasury, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 34) {
-                              return;
-                          }
-                          city_finance().distribute_treasury();
-                      }});
+        schedule.add(
+          {sim_step_distribute_treasury, SIM_PHASE_TICK, [](int) { city_finance().distribute_treasury(); }, 34});
     }
 };
 

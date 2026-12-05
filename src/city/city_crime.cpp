@@ -175,18 +175,8 @@ public:
     const char* name() const override { return "crime"; }
     void on_reset() override {}
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_crime, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 30) {
-                              return;
-                          }
-                          g_crime.update();
-                      }});
-        schedule.add({sim_step_criminals, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 45) {
-                              return;
-                          }
-                          city_crime().generate_criminals();
-                      }});
+        schedule.add({sim_step_crime, SIM_PHASE_TICK, [](int) { g_crime.update(); }, 30});
+        schedule.add({sim_step_criminals, SIM_PHASE_TICK, [](int) { city_crime().generate_criminals(); }, 45});
         schedule.add({sim_step_criminals_day, SIM_PHASE_DAY, [](int) { city_crime().update_day(); }});
     }
 };

@@ -390,12 +390,8 @@ public:
         g_chunk_io.push_chunk<city_sentiment_chunk>(city_sentiment_chunk::size, false);
     }
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_reset_protesters, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 44) {
-                              return;
-                          }
-                          city_sentiment().reset_protesters_criminals();
-                      }});
+        schedule.add(
+          {sim_step_reset_protesters, SIM_PHASE_TICK, [](int) { city_sentiment().reset_protesters_criminals(); }, 44});
         schedule.add({sim_step_sentiment, SIM_PHASE_DAY, [](int) { city_sentiment().update_day(); }});
     }
 };

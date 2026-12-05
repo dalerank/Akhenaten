@@ -104,12 +104,7 @@ public:
     const char* name() const override { return "coverage"; }
     void on_reset() override { city_coverage().reset(); }
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_coverage, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 33) {
-                              return;
-                          }
-                          city_coverage().update();
-                      }});
+        schedule.add({sim_step_coverage, SIM_PHASE_TICK, [](int) { city_coverage().update(); }, 33});
     }
 };
 
@@ -121,12 +116,7 @@ public:
         g_chunk_io.push_chunk<city_avg_coverage_chunk>(city_avg_coverage_chunk::size, false);
     }
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_avg_coverage_49, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 49) {
-                              return;
-                          }
-                          city_avg_coverage().update();
-                      }});
+        schedule.add({sim_step_avg_coverage_49, SIM_PHASE_TICK, [](int) { city_avg_coverage().update(); }, 49});
     }
 };
 

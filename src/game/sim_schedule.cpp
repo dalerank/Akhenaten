@@ -42,7 +42,7 @@ span_const<sim_step> sim_schedule_t::steps() {
 void sim_schedule_t::run(e_sim_phase phase, int tick) {
     check();
     for (const sim_step& step : _steps) {
-        if (step.phase != phase) {
+        if (step.phase != phase || (step.slot >= 0 && step.slot != tick)) {
             continue;
         }
         step.run(tick);

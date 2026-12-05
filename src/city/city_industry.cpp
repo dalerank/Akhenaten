@@ -302,18 +302,9 @@ public:
     const char* name() const override { return "industry"; }
     void on_reset() override {}
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_industry_production, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 20) {
-                              return;
-                          }
-                          city_industry().update_production();
-                      }});
-        schedule.add({sim_step_farms, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 33) {
-                              return;
-                          }
-                          building_industry_update_farms();
-                      }});
+        schedule.add(
+          {sim_step_industry_production, SIM_PHASE_TICK, [](int) { city_industry().update_production(); }, 20});
+        schedule.add({sim_step_farms, SIM_PHASE_TICK, [](int) { building_industry_update_farms(); }, 33});
         schedule.add({sim_step_industry_nearby_houses, SIM_PHASE_WEEK,
           [](int) { city_industry().update_nearby_houses_weekly(); }});
     }

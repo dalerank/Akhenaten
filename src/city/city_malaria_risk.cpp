@@ -77,18 +77,8 @@ public:
     const char* name() const override { return "malaria_risk"; }
     void on_reset() override {}
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_malaria_risk, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 37) {
-                              return;
-                          }
-                          g_malaria_risk.update();
-                      }});
-        schedule.add({sim_step_building_malaria_risk, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 46) {
-                              return;
-                          }
-                          building_update_malaria_risk();
-                      }});
+        schedule.add({sim_step_malaria_risk, SIM_PHASE_TICK, [](int) { g_malaria_risk.update(); }, 37});
+        schedule.add({sim_step_building_malaria_risk, SIM_PHASE_TICK, [](int) { building_update_malaria_risk(); }, 46});
     }
 };
 

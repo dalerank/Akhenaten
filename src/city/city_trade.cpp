@@ -260,18 +260,8 @@ public:
     void on_reset() override { city_trade().reset(); }
     void push_save_sections() override { g_chunk_io.push_chunk<city_trade_chunk>(city_trade_chunk::size, false); }
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_trade_export_keep, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 11) {
-                              return;
-                          }
-                          city_trade().update_export_keep();
-                      }});
-        schedule.add({sim_step_trade, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 32) {
-                              return;
-                          }
-                          city_trade().update();
-                      }});
+        schedule.add({sim_step_trade_export_keep, SIM_PHASE_TICK, [](int) { city_trade().update_export_keep(); }, 11});
+        schedule.add({sim_step_trade, SIM_PHASE_TICK, [](int) { city_trade().update(); }, 32});
     }
 };
 

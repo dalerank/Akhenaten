@@ -327,12 +327,7 @@ public:
     const char* name() const override { return "empire_traders"; }
     void on_reset() override { g_empire_traders.reset(); }
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_empire_traders, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 32) {
-                              return;
-                          }
-                          g_empire_traders.update();
-                      }});
+        schedule.add({sim_step_empire_traders, SIM_PHASE_TICK, [](int) { g_empire_traders.update(); }, 32});
     }
 };
 

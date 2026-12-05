@@ -11,13 +11,13 @@ enum e_sim_phase : uint8_t {
     SIM_PHASE_TICK_BEGIN,
     SIM_PHASE_TICK,
     SIM_PHASE_TICK_CITY_END,
-    SIM_PHASE_TICK_END,
-    SIM_PHASE_DAY,
-    SIM_PHASE_WEEK,
     SIM_PHASE_MONTH_CITY,
     SIM_PHASE_MONTH,
-    SIM_PHASE_MONTH_END,
     SIM_PHASE_YEAR,
+    SIM_PHASE_MONTH_END,
+    SIM_PHASE_WEEK,
+    SIM_PHASE_DAY,
+    SIM_PHASE_TICK_END,
     SIM_PHASE_COUNT
 };
 
@@ -77,24 +77,6 @@ enum e_sim_step : uint16_t {
     sim_step_house_tax_coverage_decay,
     sim_step_avg_coverage_49,
     sim_step_plagues,
-    sim_step_figures,
-    sim_step_scenario,
-    sim_step_fog_of_war,
-    sim_step_distant_battle,
-    sim_step_invasion_auto_resolve,
-    sim_step_sentiment,
-    sim_step_criminals_day,
-    sim_step_funeral_walkers,
-    sim_step_plague_day,
-    sim_step_flotsam,
-    sim_step_buildings_day,
-    sim_step_figures_day,
-    sim_step_population_day,
-    sim_step_victory,
-    sim_step_event_advance_day,
-    sim_step_food_weekly,
-    sim_step_industry_nearby_houses,
-    sim_step_event_advance_week,
     sim_step_migration_month,
     sim_step_health_month,
     sim_step_population_at_levels,
@@ -124,8 +106,6 @@ enum e_sim_step : uint16_t {
     sim_step_roads_images,
     sim_step_land_citizen_routing,
     sim_step_locusts_month,
-    sim_step_estimate_taxes,
-    sim_step_event_advance_month,
     sim_step_empire_expansion,
     sim_step_undo_disable,
     sim_step_simtime_year,
@@ -138,6 +118,27 @@ enum e_sim_step : uint16_t {
     sim_step_ratings_year,
     sim_step_temple_complexes,
     sim_step_buildings_year,
+    sim_step_ratings_month,
+    sim_step_estimate_taxes,
+    sim_step_event_advance_month,
+    sim_step_food_weekly,
+    sim_step_industry_nearby_houses,
+    sim_step_event_advance_week,
+    sim_step_distant_battle,
+    sim_step_invasion_auto_resolve,
+    sim_step_sentiment,
+    sim_step_criminals_day,
+    sim_step_funeral_walkers,
+    sim_step_plague_day,
+    sim_step_flotsam,
+    sim_step_buildings_day,
+    sim_step_figures_day,
+    sim_step_population_day,
+    sim_step_victory,
+    sim_step_event_advance_day,
+    sim_step_figures,
+    sim_step_scenario,
+    sim_step_fog_of_war,
 
     sim_step_count
 };
@@ -146,6 +147,7 @@ struct sim_step {
     e_sim_step id;
     e_sim_phase phase;
     void (*run)(int tick);
+    int8_t slot = -1;
 };
 
 class sim_schedule_t {

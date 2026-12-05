@@ -614,6 +614,9 @@ static pcstr __test_sim_schedule() {
         out += sim_schedule_t::phase_name(step.phase).c_str();
         out += ":";
         out += sim_schedule_t::step_name(step.id).c_str();
+        if (step.slot >= 0) {
+            out += "@" + std::to_string(step.slot);
+        }
         out += ";";
     }
     return out.c_str();

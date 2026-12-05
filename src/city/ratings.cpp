@@ -176,6 +176,12 @@ public:
     void push_save_sections() override { g_chunk_io.push_chunk<city_ratings_chunk>(city_ratings_chunk::size, false); }
     void register_steps(sim_schedule_t& schedule) override {
         schedule.add({sim_step_ratings_year, SIM_PHASE_YEAR, [](int) { city_ratings().update(true); }});
+        // OG advance_month: the yearly update recomputes the ratings, so December does not also run the monthly one.
+        schedule.add({sim_step_ratings_month, SIM_PHASE_MONTH_END, [](int) {
+                          if (simtime().month != MONTH_JANUARY) {
+                              city_ratings().update(false);
+                          }
+                      }});
     }
 };
 

@@ -13,12 +13,7 @@ public:
     const char* name() const override { return "desirability"; }
     void on_reset() override {}
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_building_desirability, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 38) {
-                              return;
-                          }
-                          update_buildings();
-                      }});
+        schedule.add({sim_step_building_desirability, SIM_PHASE_TICK, [](int) { update_buildings(); }, 38});
     }
 
 private:

@@ -605,24 +605,11 @@ public:
     void on_reset() override { city_resource().reset(); }
     void push_save_sections() override { g_chunk_io.push_chunk<city_resource_chunk>(city_resource_chunk::size, false); }
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_stocks, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 8) {
-                              return;
-                          }
-                          city_resource().calculate_stocks();
-                      }});
-        schedule.add({sim_step_storageyard_stocks, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 16) {
-                              return;
-                          }
-                          city_resource().calculate_storageyard_stocks();
-                      }});
-        schedule.add({sim_step_food_stocks, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 17) {
-                              return;
-                          }
-                          city_resource().calculate_food_stocks_and_supply_wheat();
-                      }});
+        schedule.add({sim_step_stocks, SIM_PHASE_TICK, [](int) { city_resource().calculate_stocks(); }, 8});
+        schedule.add({sim_step_storageyard_stocks, SIM_PHASE_TICK,
+          [](int) { city_resource().calculate_storageyard_stocks(); }, 16});
+        schedule.add({sim_step_food_stocks, SIM_PHASE_TICK,
+          [](int) { city_resource().calculate_food_stocks_and_supply_wheat(); }, 17});
         schedule.add(
           {sim_step_food_weekly, SIM_PHASE_WEEK, [](int) { city_resource().consume_food_weekly(simtime()); }});
         schedule.add(

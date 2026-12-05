@@ -1,7 +1,6 @@
 #include "game/simulation.h"
 #include "game/simulation_time.h"
 
-#include "city/ratings.h"
 #include "core/archive.h"
 #include "core/core.h"
 #include "core/profiler.h"
@@ -71,11 +70,8 @@ void simulation_t::advance_month() {
     schedule.run(SIM_PHASE_MONTH_CITY, simtime().tick);
     schedule.run(SIM_PHASE_MONTH, simtime().tick);
 
-    // OG advance_month: the yearly update recomputes the ratings, so December does not also run the monthly one.
     if (simtime().advance_month()) {
         advance_year();
-    } else {
-        city_ratings().update(/*yearly_update*/ false);
     }
 
     schedule.run(SIM_PHASE_MONTH_END, simtime().tick);

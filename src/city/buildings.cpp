@@ -389,38 +389,18 @@ public:
         g_chunk_io.push_chunk<city_buildings_chunk>(city_buildings_chunk::size, false);
     }
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_generate_figures, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 31) {
-                              return;
-                          }
-                          city_building_stats().generate_figures();
-                      }});
+        schedule.add(
+          {sim_step_generate_figures, SIM_PHASE_TICK, [](int) { city_building_stats().generate_figures(); }, 31});
         schedule.add(
           {sim_step_buildings_tick, SIM_PHASE_TICK_BEGIN, [](int) { city_building_stats().update_tick(false); }});
-        schedule.add({sim_step_open_water_access, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 19) {
-                              return;
-                          }
-                          city_building_stats().update_open_water_access();
-                      }});
-        schedule.add({sim_step_water_supply, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 27) {
-                              return;
-                          }
-                          city_building_stats().update_water_supply();
-                      }});
-        schedule.add({sim_step_religion_supply, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 28) {
-                              return;
-                          }
-                          city_building_stats().update_religion_supply_houses();
-                      }});
-        schedule.add({sim_step_building_counters, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 33) {
-                              return;
-                          }
-                          city_building_stats().update_counters();
-                      }});
+        schedule.add({sim_step_open_water_access, SIM_PHASE_TICK,
+          [](int) { city_building_stats().update_open_water_access(); }, 19});
+        schedule.add(
+          {sim_step_water_supply, SIM_PHASE_TICK, [](int) { city_building_stats().update_water_supply(); }, 27});
+        schedule.add({sim_step_religion_supply, SIM_PHASE_TICK,
+          [](int) { city_building_stats().update_religion_supply_houses(); }, 28});
+        schedule.add(
+          {sim_step_building_counters, SIM_PHASE_TICK, [](int) { city_building_stats().update_counters(); }, 33});
         schedule.add({sim_step_buildings_day, SIM_PHASE_DAY, [](int) { city_building_stats().update_day(); }});
         schedule.add(
           {sim_step_buildings_month, SIM_PHASE_MONTH_CITY, [](int) { city_building_stats().update_month(); }});

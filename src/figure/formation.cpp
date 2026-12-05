@@ -639,18 +639,8 @@ public:
         enemy_armies().clear();
     }
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_formations, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 5) {
-                              return;
-                          }
-                          formations().update_all(false);
-                      }});
-        schedule.add({sim_step_formations_skip_morale, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 29) {
-                              return;
-                          }
-                          formations().update_all(true);
-                      }});
+        schedule.add({sim_step_formations, SIM_PHASE_TICK, [](int) { formations().update_all(false); }, 5});
+        schedule.add({sim_step_formations_skip_morale, SIM_PHASE_TICK, [](int) { formations().update_all(true); }, 29});
         schedule.add(
           {sim_step_morale_at_rest, SIM_PHASE_MONTH, [](int) { formations().update_monthly_morale_at_rest(); }});
     }

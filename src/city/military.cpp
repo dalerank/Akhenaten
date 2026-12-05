@@ -92,12 +92,8 @@ public:
     void on_reset() override { city_military().reset(); }
     void push_save_sections() override { g_chunk_io.push_chunk<city_military_chunk>(city_military_chunk::size, false); }
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_tower_sentry_decay, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 31) {
-                              return;
-                          }
-                          city_military().decay_tower_sentry_request();
-                      }});
+        schedule.add(
+          {sim_step_tower_sentry_decay, SIM_PHASE_TICK, [](int) { city_military().decay_tower_sentry_request(); }, 31});
     }
 };
 

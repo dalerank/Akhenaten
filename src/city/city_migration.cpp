@@ -327,12 +327,7 @@ public:
         g_chunk_io.push_chunk<city_migration_chunk>(city_migration_chunk::size, false);
     }
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_migration, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 23) {
-                              return;
-                          }
-                          city_migration().update();
-                      }});
+        schedule.add({sim_step_migration, SIM_PHASE_TICK, [](int) { city_migration().update(); }, 23});
         schedule.add({sim_step_migration_month, SIM_PHASE_MONTH_CITY, [](int) { city_migration().update_month(); }});
         schedule.add({sim_step_migration_year, SIM_PHASE_YEAR, [](int) { city_migration().advance_year(); }});
     }

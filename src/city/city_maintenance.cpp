@@ -413,24 +413,12 @@ public:
     const char* name() const override { return "maintenance"; }
     void on_reset() override { city_maintenance().reset(); }
     void register_steps(sim_schedule_t& schedule) override {
-        schedule.add({sim_step_kingdome_access, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 21) {
-                              return;
-                          }
-                          city_maintenance().check_kingdome_access();
-                      }});
-        schedule.add({sim_step_burning_ruins, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 43) {
-                              return;
-                          }
-                          city_maintenance().update_burning_ruins();
-                      }});
-        schedule.add({sim_step_building_destroying, SIM_PHASE_TICK, [](int tick) {
-                          if (tick != 44) {
-                              return;
-                          }
-                          city_maintenance().check_building_destroying();
-                      }});
+        schedule.add(
+          {sim_step_kingdome_access, SIM_PHASE_TICK, [](int) { city_maintenance().check_kingdome_access(); }, 21});
+        schedule.add(
+          {sim_step_burning_ruins, SIM_PHASE_TICK, [](int) { city_maintenance().update_burning_ruins(); }, 43});
+        schedule.add({sim_step_building_destroying, SIM_PHASE_TICK,
+          [](int) { city_maintenance().check_building_destroying(); }, 44});
     }
 };
 
