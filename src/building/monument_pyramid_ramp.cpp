@@ -21,7 +21,7 @@
 #include <vector>
 
 int pyramid_ramp_og_subtype(int part_count, tile2i footprint_nw, tile2i part_tile) {
-    auto &engine = g_monument_pyramid_engine;
+    auto& engine = pyramid_engine();
     const int n = std::clamp(part_count, 0, (int)PYRAMID_PARTS_CAPACITY);
     const auto &offsets = engine.part_grid_offsets();
     int min_dx = 0, min_dy = 0;
@@ -44,10 +44,10 @@ int pyramid_engine_part_needs_ramp(building_id part_id) {
         return PYRAMID_RAMP_NONE;
     }
     building *head = part->main();
-    if (!head || !g_monument_pyramid_engine.uses_block_engine(head)) {
+    if (!head || !pyramid_engine().uses_block_engine(head)) {
         return PYRAMID_RAMP_NONE;
     }
-    const e_pyramid_style style = g_monument_pyramid_engine.style_of(head);
+    const e_pyramid_style style = pyramid_engine().style_of(head);
     if (style == PYRAMID_STYLE_NONE || style == PYRAMID_STYLE_MASTABA) {
         return PYRAMID_RAMP_NONE;
     }
@@ -63,8 +63,8 @@ int pyramid_engine_part_needs_ramp(building_id part_id) {
     }
 
     const int subtype = ps->subtype;
-    const int height = g_monument_pyramid_engine.part_height(*ps);
-    for (const auto &ramp : g_monument_pyramid_engine.ramp_specs_for(head)) {
+    const int height = pyramid_engine().part_height(*ps);
+    for (const auto& ramp : pyramid_engine().ramp_specs_for(head)) {
         if (ramp.part != subtype) {
             continue;
         }
@@ -80,8 +80,8 @@ int pyramid_engine_part_needs_ramp(building_id part_id) {
 }
 
 bool pyramid_engine_has_ramp_work(building *main) {
-    building *head = g_monument_pyramid_engine.chain_head(main);
-    if (!head || !g_monument_pyramid_engine.uses_block_engine(head)) {
+    building* head = pyramid_engine().chain_head(main);
+    if (!head || !pyramid_engine().uses_block_engine(head)) {
         return false;
     }
     auto *ms = pyramid_main_state_get(head->id);
@@ -89,7 +89,7 @@ bool pyramid_engine_has_ramp_work(building *main) {
         return false;
     }
     svector<building *, PYRAMID_PARTS_CAPACITY> parts;
-    g_monument_pyramid_engine.collect_parts(head, parts);
+    pyramid_engine().collect_parts(head, parts);
     for (building *p : parts) {
         if (pyramid_engine_part_needs_ramp(p->id) != PYRAMID_RAMP_NONE) {
             return true;
@@ -99,15 +99,15 @@ bool pyramid_engine_has_ramp_work(building *main) {
 }
 
 building_id pyramid_engine_find_ramp_part(building *main, figure_id claim_fid) {
-    building *head = g_monument_pyramid_engine.chain_head(main);
+    building* head = pyramid_engine().chain_head(main);
     if (!head) {
         return 0;
     }
     svector<building *, PYRAMID_PARTS_CAPACITY> parts;
-    g_monument_pyramid_engine.collect_parts(head, parts);
+    pyramid_engine().collect_parts(head, parts);
 
     // OG: walk ramp schedule in order; first needing part wins (busy → skip pyramid).
-    for (const auto &ramp : g_monument_pyramid_engine.ramp_specs_for(head)) {
+    for (const auto& ramp : pyramid_engine().ramp_specs_for(head)) {
         building *part = nullptr;
         for (building *p : parts) {
             auto *ps = pyramid_part_state_get(p->id);
@@ -145,12 +145,12 @@ static pyramid_ramp_sprite pyramid_ramp_sprite_get(building& part, const pyramid
     if (!head) {
         return {};
     }
-    const e_pyramid_style style = g_monument_pyramid_engine.style_of(head);
+    const e_pyramid_style style = pyramid_engine().style_of(head);
     if (style == PYRAMID_STYLE_NONE || style == PYRAMID_STYLE_MASTABA) {
         return {};
     }
 
-    auto &engine = g_monument_pyramid_engine;
+    auto& engine = pyramid_engine();
     // OG uses pyramid_part_layout[size][subtype].kind — not full-footprint geometry
     // (inner-ring edge parts stay EDGE_BOTTOM_* so they still get ramp sprites).
     int kind = engine.layout_kind(head, ps.subtype);
@@ -194,19 +194,19 @@ void pyramid_engine_clear_part_ramps(building_id part_id) {
 }
 
 void pyramid_engine_clear_all_ramps(building *main) {
-    building *head = g_monument_pyramid_engine.chain_head(main);
+    building* head = pyramid_engine().chain_head(main);
     if (!head) {
         return;
     }
     svector<building *, PYRAMID_PARTS_CAPACITY> parts;
-    g_monument_pyramid_engine.collect_parts(head, parts);
+    pyramid_engine().collect_parts(head, parts);
     for (building *p : parts) {
         pyramid_engine_clear_part_ramps(p->id);
     }
 }
 
 void pyramid_engine_set_force_show_ramps(building *main, bool enable) {
-    auto &engine = g_monument_pyramid_engine;
+    auto& engine = pyramid_engine();
     building *head = engine.chain_head(main);
     if (!head || !engine.uses_block_engine(head)) {
         return;
@@ -292,7 +292,7 @@ void pyramid_engine_build_ramp(building_id part_id) {
     if (!head) {
         return;
     }
-    const e_pyramid_style style = g_monument_pyramid_engine.style_of(head);
+    const e_pyramid_style style = pyramid_engine().style_of(head);
     if (style == PYRAMID_STYLE_NONE || style == PYRAMID_STYLE_MASTABA) {
         return;
     }
@@ -300,19 +300,20 @@ void pyramid_engine_build_ramp(building_id part_id) {
         return;
     }
 
-    for (const auto &ramp : g_monument_pyramid_engine.ramp_specs_for(head)) {
+    for (const auto& ramp : pyramid_engine().ramp_specs_for(head)) {
         if (ramp.part != ps->subtype) {
             continue;
         }
         int height = 0;
         int link = 0;
         bool is_first = false;
-        if (ramp.ramp1_height > 0 && ramp.ramp1_height <= g_monument_pyramid_engine.part_height(*ps) && ps->ramp1_height == 0) {
+        if (ramp.ramp1_height > 0 && ramp.ramp1_height <= pyramid_engine().part_height(*ps) && ps->ramp1_height == 0) {
             height = ramp.ramp1_height;
             link = ramp.ramp1_linked_part;
             ps->ramp1_height = (uint8_t)height;
             is_first = true;
-        } else if (ramp.ramp2_height > 0 && ramp.ramp2_height <= g_monument_pyramid_engine.part_height(*ps) && ps->ramp2_height == 0) {
+        } else if (
+          ramp.ramp2_height > 0 && ramp.ramp2_height <= pyramid_engine().part_height(*ps) && ps->ramp2_height == 0) {
             height = ramp.ramp2_height;
             link = ramp.ramp2_linked_part;
             ps->ramp2_height = (uint8_t)height;
@@ -326,7 +327,7 @@ void pyramid_engine_build_ramp(building_id part_id) {
         }
         // Linked part shares height (stepped). Find by subtype.
         svector<building *, PYRAMID_PARTS_CAPACITY> parts;
-        g_monument_pyramid_engine.collect_parts(head, parts);
+        pyramid_engine().collect_parts(head, parts);
         for (building *lp : parts) {
             auto *lps = pyramid_part_state_get(lp->id);
             if (!lps || lps->subtype != (uint8_t)link) {
@@ -346,12 +347,12 @@ void pyramid_engine_build_ramp(building_id part_id) {
 
 static int pyramid_ramp_sprite_for(building &part, const pyramid_part_state &ps, uint8_t height) {
     building *head = part.main();
-    const e_pyramid_style style = head ? g_monument_pyramid_engine.style_of(head) : PYRAMID_STYLE_NONE;
+    const e_pyramid_style style = head ? pyramid_engine().style_of(head) : PYRAMID_STYLE_NONE;
     if (style != PYRAMID_STYLE_STEPPED || height == 0) {
         return 0;
     }
-    int kind = g_monument_pyramid_engine.layout_kind(head, ps.subtype);
-    kind = g_monument_pyramid_engine.rotated_kind(kind, map_view_orientation() / 2);
+    int kind = pyramid_engine().layout_kind(head, ps.subtype);
+    kind = pyramid_engine().rotated_kind(kind, map_view_orientation() / 2);
     if (kind >= PYRAMID_PART_EDGE_TOP_LEFT) {
         return (height - 1) % 3;
     }
@@ -365,7 +366,7 @@ static int pyramid_ramp_sprite_for(building &part, const pyramid_part_state &ps,
 
 static vec2i pyramid_ramp_stepped_shift(building &part, int image_id) {
     building *head = part.main();
-    const e_pyramid_style style = head ? g_monument_pyramid_engine.style_of(head) : PYRAMID_STYLE_NONE;
+    const e_pyramid_style style = head ? pyramid_engine().style_of(head) : PYRAMID_STYLE_NONE;
     if (style != PYRAMID_STYLE_STEPPED) {
         return {};
     }
@@ -428,7 +429,7 @@ static building *pyramid_ramp_neighbour_at(building &part, int32_t delta) {
     if (!head || neighbor->main() != head) {
         return nullptr;
     }
-    if (!g_monument_pyramid_engine.uses_block_engine(neighbor)) {
+    if (!pyramid_engine().uses_block_engine(neighbor)) {
         return nullptr;
     }
     return neighbor;
@@ -445,7 +446,7 @@ static tile2i pyramid_part_draw_anchor(building &part) {
 
 static building *pyramid_ramp_link_neighbor(building &part, const pyramid_part_state &ps) {
     building *head = part.main();
-    const e_pyramid_style style = head ? g_monument_pyramid_engine.style_of(head) : PYRAMID_STYLE_NONE;
+    const e_pyramid_style style = head ? pyramid_engine().style_of(head) : PYRAMID_STYLE_NONE;
     if (ps.ramp1_height < 7 || style == PYRAMID_STYLE_NONE || style == PYRAMID_STYLE_MASTABA) {
         return nullptr;
     }
@@ -458,8 +459,8 @@ static building *pyramid_ramp_link_neighbor(building &part, const pyramid_part_s
     if (!special) {
         return nullptr;
     }
-    int kind = g_monument_pyramid_engine.layout_kind(head, ps.subtype);
-    kind = g_monument_pyramid_engine.rotated_kind(kind, map_view_orientation() / 2);
+    int kind = pyramid_engine().layout_kind(head, ps.subtype);
+    kind = pyramid_engine().rotated_kind(kind, map_view_orientation() / 2);
     const bool attach = (style == PYRAMID_STYLE_STEPPED)
         ? (kind != PYRAMID_PART_CORNER_TOP && kind != PYRAMID_PART_EDGE_TOP_LEFT
             && kind != PYRAMID_PART_EDGE_TOP_RIGHT)
@@ -477,11 +478,11 @@ static vec2i pyramid_ramp_origin_for_part(const viewport_t& view, building& part
     const tile2i anchor = pyramid_part_draw_anchor(part);
     const vec2i anchor_px = view.lookup_tile_to_pixel(anchor);
     building* head = part.main();
-    const e_pyramid_style style = head ? g_monument_pyramid_engine.style_of(head) : PYRAMID_STYLE_NONE;
+    const e_pyramid_style style = head ? pyramid_engine().style_of(head) : PYRAMID_STYLE_NONE;
     const auto* ps = pyramid_part_state_get(part.id);
     int lift = 0;
     if (ps && style == PYRAMID_STYLE_BENT) {
-        lift = g_monument_pyramid_engine.bent_layer_pixel_height((int)ps->size_variant, (int)ps->layer);
+        lift = pyramid_engine().bent_layer_pixel_height((int)ps->size_variant, (int)ps->layer);
     } else if (ps && (style == PYRAMID_STYLE_TRUE || style == PYRAMID_STYLE_MUDBRICK)) {
         lift = TILE_HEIGHT_PIXELS * 3 * (int)ps->layer;
     } else if (auto* mon = part.dcast_monument()) {

@@ -57,7 +57,7 @@ private:
     void apply_block_placed(building *head, pyramid_main_state &ms, pyramid_part_state &ps);
 };
 
-extern monument_mastaba_engine g_monument_mastaba_engine;
+monument_mastaba_engine& mastaba_engine();
 
 building *mastaba_chain_head(building *any_part);
 void mastaba_collect_parts(building *any_part, svector<building *, MASTABA_PARTS_CAPACITY> &out);

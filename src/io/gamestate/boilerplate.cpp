@@ -496,11 +496,11 @@ void GamestateIO::start_loaded_file() {
     events::emit(event_mission_start{scenario().campaign_scenario_id});
 
     if (game_session().last_loaded == e_session_mission) {
-        g_campaign_carry.activate_for_mission(scenario().carry_troops_mask);
-        g_campaign_carry.post_notice_if_needed();
+        campaign_carry().activate_for_mission(scenario().carry_troops_mask);
+        campaign_carry().post_notice_if_needed();
         // Monument store survives missions without carry_monuments (e.g. Maritis 50).
         if (scenario().carry_monuments) {
-            g_campaign_carry.apply_monuments();
+            campaign_carry().apply_monuments();
         }
     }
 

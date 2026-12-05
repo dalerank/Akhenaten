@@ -88,7 +88,7 @@ void building_bricklayers_guild::spawn_figure() {
             }
             return;
         }
-        if (g_monument_pyramid_engine.is_mudbrick(&b)) {
+        if (pyramid_engine().is_mudbrick(&b)) {
             if (!pyramid_main_state_get(b.id) || pyramid_main_state_get(b.id)->style != PYRAMID_STYLE_MUDBRICK) {
                 pyramid_engine_init_mudbrick(&b);
                 if (mon->phase() >= 2) {

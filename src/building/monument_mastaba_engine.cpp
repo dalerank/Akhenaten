@@ -1,4 +1,5 @@
 #include "monument_mastaba_engine.h"
+#include "core/xvalue.h"
 
 #include "building/monument_mastaba.h"
 #include "building/monument_pyramid_engine.h"
@@ -14,7 +15,9 @@
 #include <algorithm>
 
 monument_engine_config_t ANK_VARIABLE(monument_engine_config);
-monument_mastaba_engine g_monument_mastaba_engine;
+monument_mastaba_engine& mastaba_engine() {
+    return xvalue<monument_mastaba_engine>::ref();
+}
 
 int monument_mastaba_engine::part_height(const pyramid_part_state &p) const {
     return p.blocks + p.layer * monument_engine_config.blocks_per_layer;
@@ -138,7 +141,7 @@ static int __pyramid_find_mason_waiting(int bid) {
     if (mastaba_engine_is(head)) {
         return mastaba_engine_find_mason_waiting_for_block(head);
     }
-    return g_monument_pyramid_figure.find_mason_waiting_for_block(head, 0);
+    return pyramid_figure_engine().find_mason_waiting_for_block(head, 0);
 }
 ANK_FUNCTION_1(__pyramid_find_mason_waiting)
 
@@ -182,19 +185,19 @@ void mastaba_collect_parts(building *any_part, svector<building *, MASTABA_PARTS
 }
 
 pyramid_main_state *pyramid_main_state_get(building_id main_id) {
-    return g_monument_mastaba_engine.main_state(main_id);
+    return mastaba_engine().main_state(main_id);
 }
 
 pyramid_part_state *pyramid_part_state_get(building_id part_id) {
-    return g_monument_mastaba_engine.part_state(part_id);
+    return mastaba_engine().part_state(part_id);
 }
 
 void mastaba_engine_clear_building(building_id id) {
-    g_monument_mastaba_engine.clear_building(id);
+    mastaba_engine().clear_building(id);
 }
 
 void mastaba_engine_clear_all() {
-    g_monument_mastaba_engine.clear_all();
+    mastaba_engine().clear_all();
 }
 
 bool mastaba_engine_is(building *b) {
@@ -227,7 +230,7 @@ void mastaba_engine_init(building *main) {
         return;
     }
 
-    pyramid_main_state &ms = g_monument_mastaba_engine.ensure_main(head->id);
+    pyramid_main_state& ms = mastaba_engine().ensure_main(head->id);
     ms.style = PYRAMID_STYLE_MASTABA;
     ms.size_variant = 0;
     int total_blocks = 0;
@@ -238,7 +241,7 @@ void mastaba_engine_init(building *main) {
     ms.block_phase_active = 0;
 
     for (int i = 0; i < n_parts; i++) {
-        pyramid_part_state &ps = g_monument_mastaba_engine.ensure_part(parts[i]->id);
+        pyramid_part_state& ps = mastaba_engine().ensure_part(parts[i]->id);
         ps = {};
         ps.size_variant = 0;
         ps.subtype = (uint8_t)i;
@@ -321,7 +324,7 @@ void monument_mastaba_engine::find_frontier(building *main, svector<building_id,
 }
 
 void mastaba_engine_find_frontier(building *main, svector<building_id, MASTABA_PARTS_CAPACITY> &frontier) {
-    g_monument_mastaba_engine.find_frontier(main, frontier);
+    mastaba_engine().find_frontier(main, frontier);
 }
 
 bool mastaba_engine_part_has_active_worker(building_id part_id) {
@@ -524,7 +527,7 @@ int monument_mastaba_engine::boost_blocks(building *main, int max_count) {
     while (placed < limit && ms->remaining_blocks > 0) {
         svector<building_id, MASTABA_PARTS_CAPACITY> frontier;
         find_frontier(head, frontier);
-        g_monument_pyramid_figure.sort_frontier(frontier.data(), (int)frontier.size());
+        pyramid_figure_engine().sort_frontier(frontier.data(), (int)frontier.size());
         if (frontier.empty()) {
             break;
         }
@@ -541,11 +544,11 @@ int monument_mastaba_engine::boost_blocks(building *main, int max_count) {
 }
 
 void mastaba_engine_place_block(building_id part_id, figure_id fid) {
-    g_monument_mastaba_engine.place_block(part_id, fid);
+    mastaba_engine().place_block(part_id, fid);
 }
 
 int mastaba_engine_boost_blocks(building *main, int max_count) {
-    return g_monument_mastaba_engine.boost_blocks(main, max_count);
+    return mastaba_engine().boost_blocks(main, max_count);
 }
 
 building_id mastaba_engine_find_mason_waiting_for_block(building *main) {

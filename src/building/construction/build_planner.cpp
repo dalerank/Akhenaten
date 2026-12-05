@@ -1032,7 +1032,7 @@ bool build_planner::place() {
 
     // CO2b: OG-style — building anything except a land fort drops pending troop carry.
     if (!campaign_carry_is_fort_building(build_type)) {
-        g_campaign_carry.expire_pending_troops();
+        campaign_carry().expire_pending_troops();
     }
 
     return true;

@@ -308,7 +308,7 @@ ANK_FUNCTION_1(__pyramid_remaining_blocks);
 
 static int __pyramid_casing_total(int bid) {
     building* b = building_get(bid);
-    return b ? g_monument_pyramid_engine.casing_total(b) : -1;
+    return b ? pyramid_engine().casing_total(b) : -1;
 }
 ANK_FUNCTION_1(__pyramid_casing_total);
 
@@ -318,7 +318,7 @@ static void __pyramid_start_block_phase(int bid) {
     if (!head) {
         return;
     }
-    if (g_monument_pyramid_engine.uses_block_engine(head)) {
+    if (pyramid_engine().uses_block_engine(head)) {
         pyramid_engine_init(head);
         pyramid_engine_start_block_phase(head);
         return;
@@ -358,8 +358,8 @@ static int __test_pyramid_park_waiting_mason(int bid, int fid) {
     }
     f->set_destination(head);
     f->terrain_usage = TERRAIN_USAGE_ANY;
-    g_monument_pyramid_figure.set_work_part_bid(f, frontier[0]);
-    g_monument_pyramid_figure.walk_mode(f) = PYRAMID_WALK_ON_LAYER;
+    pyramid_figure_engine().set_work_part_bid(f, frontier[0]);
+    pyramid_figure_engine().walk_mode(f) = PYRAMID_WALK_ON_LAYER;
     f->action_state
       = f->type == FIGURE_BRICKLAYER ? ACTION_8_BRICKLAYER_WAIT_FOR_BLOCK : ACTION_19_MASON_WAIT_FOR_BLOCK;
     return frontier[0];
@@ -394,10 +394,10 @@ static int __test_pyramid_park_pair_masons(int bid, int fid_a, int fid_b) {
         }
         pyramid_part_state_get(first)->worker_figure_id = (figure_id)fid_a;
         pyramid_part_state_get(second)->worker_figure_id = (figure_id)fid_b;
-        g_monument_pyramid_figure.set_work_part_bid(fa, first);
-        g_monument_pyramid_figure.set_work_part_bid(fb, second);
-        g_monument_pyramid_figure.walk_mode(fa) = PYRAMID_WALK_ON_LAYER;
-        g_monument_pyramid_figure.walk_mode(fb) = PYRAMID_WALK_ON_LAYER;
+        pyramid_figure_engine().set_work_part_bid(fa, first);
+        pyramid_figure_engine().set_work_part_bid(fb, second);
+        pyramid_figure_engine().walk_mode(fa) = PYRAMID_WALK_ON_LAYER;
+        pyramid_figure_engine().walk_mode(fb) = PYRAMID_WALK_ON_LAYER;
         fa->action_state = ACTION_8_BRICKLAYER_WAIT_FOR_BLOCK;
         fb->action_state = ACTION_8_BRICKLAYER_WAIT_FOR_BLOCK;
         return first;
@@ -420,8 +420,8 @@ static int __test_pyramid_casing_part(int bid, int fid) {
     f->set_destination(head);
     f->destination_tile = head->tile;
     f->terrain_usage = TERRAIN_USAGE_ANY;
-    g_monument_pyramid_figure.set_work_part_bid(f, head->id);
-    g_monument_pyramid_figure.walk_mode(f) = PYRAMID_WALK_ON_LAYER;
+    pyramid_figure_engine().set_work_part_bid(f, head->id);
+    pyramid_figure_engine().walk_mode(f) = PYRAMID_WALK_ON_LAYER;
     return head->id;
 }
 ANK_FUNCTION_2(__test_pyramid_casing_part);
@@ -433,7 +433,7 @@ static int __test_pyramid_boost_until_ramp(int bid) {
         return 0;
     }
     svector<building*, PYRAMID_PARTS_CAPACITY> parts;
-    g_monument_pyramid_engine.collect_parts(head, parts);
+    pyramid_engine().collect_parts(head, parts);
     for (int step = 0; step < 4000; ++step) {
         svector<uint8_t, PYRAMID_PARTS_CAPACITY> before;
         for (building* p : parts) {
@@ -469,7 +469,7 @@ static int __test_pyramid_level_layer(int part_id) {
         return 0;
     }
     svector<building*, PYRAMID_PARTS_CAPACITY> parts;
-    g_monument_pyramid_engine.collect_parts(head, parts);
+    pyramid_engine().collect_parts(head, parts);
     int changed = 0;
     for (building* p : parts) {
         auto* ps = pyramid_part_state_get(p->id);

@@ -45,7 +45,7 @@ void figure_sled_puller::figure_action() {
         return;
     }
     if (game_features::gameplay_change_sled_pullers_flee.to_bool() && enemy_near()) {
-        g_monument_pyramid_figure.drop_train(id());
+        pyramid_figure_engine().drop_train(id());
         return;
     }
     pyramid_figure_train_follow(id(), 0);

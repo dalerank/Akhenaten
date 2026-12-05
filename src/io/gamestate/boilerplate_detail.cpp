@@ -188,7 +188,7 @@ bool GamestateLoadDetail::load_mission_map_raw(int scenario_id, const char *map_
     // Map files do not store carry savings / troops / campaign rank; preserve across pre_load().
     const uint16_t saved_carry = city_kingdome().campaign_carry_personal_savings;
     const int32_t saved_rank = scenario().campaign_mission_rank;
-    const campaign_carry_t saved_troops = g_campaign_carry;
+    const campaign_carry_t saved_troops = campaign_carry();
 
     pre_load();
     vfs::path full = vfs::path(map_path).resolve();
@@ -199,7 +199,7 @@ bool GamestateLoadDetail::load_mission_map_raw(int scenario_id, const char *map_
 
     city_kingdome().campaign_carry_personal_savings = saved_carry;
     scenario().campaign_mission_rank = saved_rank;
-    g_campaign_carry = saved_troops;
+    campaign_carry() = saved_troops;
 
     // Campaign session so post_load() applies JS metadata as a new mission (not custom-map hacks).
     game_session().last_loaded = e_session_mission;

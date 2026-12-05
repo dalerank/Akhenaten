@@ -1,4 +1,5 @@
 #include "city/campaign_carry.h"
+#include "core/xvalue.h"
 
 #include "building/building.h"
 #include "building/monument_pharos_lighthouse.h"
@@ -25,7 +26,9 @@
 #include <algorithm>
 #include <cstring>
 
-campaign_carry_t g_campaign_carry;
+campaign_carry_t& campaign_carry() {
+    return xvalue<campaign_carry_t>::ref();
+}
 
 e_troop_carry_slot troop_carry_slot_for_building(e_building_type type) {
     switch (type) {

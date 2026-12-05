@@ -1,4 +1,5 @@
 #include "monument_pyramid_figure.h"
+#include "core/xvalue.h"
 #include "grid/orientation.h"
 
 #include "building/monument_mastaba.h"
@@ -22,14 +23,16 @@
 #include <algorithm>
 #include <cmath>
 
-monument_pyramid_figure g_monument_pyramid_figure;
+monument_pyramid_figure& pyramid_figure_engine() {
+    return xvalue<monument_pyramid_figure>::ref();
+}
 
 building *monument_pyramid_figure::chain_head_for(building *any) const {
     if (!any) {
         return nullptr;
     }
-    if (g_monument_pyramid_engine.uses_block_engine(any)) {
-        return g_monument_pyramid_engine.chain_head(any);
+    if (pyramid_engine().uses_block_engine(any)) {
+        return pyramid_engine().chain_head(any);
     }
     if (mastaba_engine_is(any)) {
         return mastaba_chain_head(any);
@@ -47,8 +50,8 @@ int monument_pyramid_figure::part_height_of(building_id part_id) const {
     }
     building *part = building_get(part_id);
     building *head = part ? chain_head_for(part) : nullptr;
-    if (head && g_monument_pyramid_engine.uses_block_engine(head)) {
-        return g_monument_pyramid_engine.part_height(*ps);
+    if (head && pyramid_engine().uses_block_engine(head)) {
+        return pyramid_engine().part_height(*ps);
     }
     return ps->blocks + ps->layer * monument_engine_config.blocks_per_layer;
 }
@@ -57,9 +60,9 @@ building_id monument_pyramid_figure::part_id_by_subtype(building *head, int subt
     if (!head || subtype < 0) {
         return 0;
     }
-    if (g_monument_pyramid_engine.uses_block_engine(head) && !mastaba_engine_is(head)) {
+    if (pyramid_engine().uses_block_engine(head) && !mastaba_engine_is(head)) {
         svector<building *, PYRAMID_PARTS_CAPACITY> parts;
-        g_monument_pyramid_engine.collect_parts(head, parts);
+        pyramid_engine().collect_parts(head, parts);
         for (building *p : parts) {
             auto *ps = pyramid_part_state_get(p->id);
             if (ps && ps->subtype == (uint8_t)subtype) {
@@ -111,8 +114,8 @@ int monument_pyramid_figure::rotated_tile_kind(building *part) const {
     }
 
     int kind = PYRAMID_PART_INNER;
-    if (g_monument_pyramid_engine.uses_block_engine(head) && !mastaba_engine_is(head)) {
-        const int size = g_monument_pyramid_engine.size_variant(head);
+    if (pyramid_engine().uses_block_engine(head) && !mastaba_engine_is(head)) {
+        const int size = pyramid_engine().size_variant(head);
         const int idx = size * PYRAMID_PARTS_CAPACITY + ps->subtype;
         if (idx >= 0 && idx < (int)pyramid_engine_config.part_kinds.size()) {
             kind = pyramid_engine_config.part_kinds[idx];
@@ -443,7 +446,7 @@ int monument_pyramid_figure::first_frontier_height(building *head) const {
     if (!head) {
         return 0;
     }
-    if (g_monument_pyramid_engine.uses_block_engine(head)) {
+    if (pyramid_engine().uses_block_engine(head)) {
         svector<building_id, PYRAMID_PARTS_CAPACITY> frontier;
         pyramid_engine_find_frontier(head, frontier);
         if (frontier.empty()) {
@@ -527,7 +530,7 @@ int monument_pyramid_figure::ramp_next_step(figure_id fid, building_id part_id, 
     // OG: stonemason at casing frontier → NEXT_CASING_PART via RAMP_HANDLED.
     if (mode == 0 && f->type == FIGURE_STONEMASON) {
         svector<building_id, PYRAMID_PARTS_CAPACITY> frontier;
-        if (g_monument_pyramid_engine.uses_block_engine(head) && !mastaba_engine_is(head)) {
+        if (pyramid_engine().uses_block_engine(head) && !mastaba_engine_is(head)) {
             pyramid_engine_find_frontier(head, frontier);
         }
         if (!frontier.empty()) {
@@ -848,8 +851,8 @@ void monument_pyramid_figure::walk_on_ramp(figure_id fid, int mode, int fail_act
     building *part = building_get(part_id);
     building *head = part ? chain_head_for(part) : nullptr;
     const bool on_monument = head
-        && (g_monument_pyramid_engine.uses_block_engine(head) || mastaba_engine_is(head)
-            || head->dcast_pyramid() || head->dcast_monument());
+                             && (pyramid_engine().uses_block_engine(head) || mastaba_engine_is(head)
+                                 || head->dcast_pyramid() || head->dcast_monument());
     if (!part || !on_monument) {
         f->poof();
         return;
@@ -902,12 +905,12 @@ int monument_pyramid_figure::claim_next_part(figure_id fid, int set_height, int 
         return 0;
     }
     building *head = chain_head_for(part);
-    if (!head || (!g_monument_pyramid_engine.uses_block_engine(head) && !mastaba_engine_is(head))) {
+    if (!head || (!pyramid_engine().uses_block_engine(head) && !mastaba_engine_is(head))) {
         return 0;
     }
 
     svector<building_id, PYRAMID_PARTS_CAPACITY> frontier;
-    if (g_monument_pyramid_engine.uses_block_engine(head) && !mastaba_engine_is(head)) {
+    if (pyramid_engine().uses_block_engine(head) && !mastaba_engine_is(head)) {
         pyramid_engine_find_frontier(head, frontier);
     } else {
         svector<building_id, MASTABA_PARTS_CAPACITY> mastaba_frontier;
@@ -951,8 +954,7 @@ int monument_pyramid_figure::claim_next_part(figure_id fid, int set_height, int 
     const int ref_x = ref->tile.x();
     const int ref_y = ref->tile.y();
 
-    const e_pyramid_style style
-      = mastaba_engine_is(head) ? PYRAMID_STYLE_MASTABA : g_monument_pyramid_engine.style_of(head);
+    const e_pyramid_style style = mastaba_engine_is(head) ? PYRAMID_STYLE_MASTABA : pyramid_engine().style_of(head);
     building_id best_id = 0;
     int best_distance = 0;
     int best_pair_waiting = 0;
@@ -965,9 +967,8 @@ int monument_pyramid_figure::claim_next_part(figure_id fid, int set_height, int 
             continue;
         }
 
-        const bool needs_main = g_monument_pyramid_engine.uses_block_engine(head)
-                                  ? g_monument_pyramid_engine.needs_main_material(*ps, style)
-                                  : true;
+        const bool needs_main
+          = pyramid_engine().uses_block_engine(head) ? pyramid_engine().needs_main_material(*ps, style) : true;
         switch (style) {
         case PYRAMID_STYLE_MASTABA:
         case PYRAMID_STYLE_TRUE:
@@ -1158,7 +1159,7 @@ void monument_pyramid_figure::stonemason_arrive_part(figure_id fid) {
 }
 
 static void collect_frontier(building* head, svector<building_id, PYRAMID_PARTS_CAPACITY>& frontier) {
-    if (g_monument_pyramid_engine.uses_block_engine(head) && !mastaba_engine_is(head)) {
+    if (pyramid_engine().uses_block_engine(head) && !mastaba_engine_is(head)) {
         pyramid_engine_find_frontier(head, frontier);
     } else if (mastaba_engine_is(head)) {
         svector<building_id, MASTABA_PARTS_CAPACITY> mf;
@@ -1266,13 +1267,13 @@ int monument_pyramid_figure::laborer_can_enter_ramp(figure_id fid) const {
     building_id part_id = map_building_at(f->destination_tile);
     building *part = building_get(part_id);
     building *head = part ? chain_head_for(part) : nullptr;
-    if (!part_id || !head || (!g_monument_pyramid_engine.uses_block_engine(head) && !mastaba_engine_is(head))) {
+    if (!part_id || !head || (!pyramid_engine().uses_block_engine(head) && !mastaba_engine_is(head))) {
         return 1;
     }
     const int remaining = f->routing_path_length - f->routing_path_current_tile;
     svector<building *, PYRAMID_PARTS_CAPACITY> parts;
-    if (g_monument_pyramid_engine.uses_block_engine(head) && !mastaba_engine_is(head)) {
-        g_monument_pyramid_engine.collect_parts(head, parts);
+    if (pyramid_engine().uses_block_engine(head) && !mastaba_engine_is(head)) {
+        pyramid_engine().collect_parts(head, parts);
     } else {
         svector<building *, MASTABA_PARTS_CAPACITY> mp;
         mastaba_collect_parts(head, mp);
@@ -1315,7 +1316,7 @@ void monument_pyramid_figure::laborer_pair_with_mason(figure_id fid) {
     }
     building *part = building_get(part_id);
     building *head = part ? chain_head_for(part) : nullptr;
-    if (!part_id || !head || (!g_monument_pyramid_engine.uses_block_engine(head) && !mastaba_engine_is(head))) {
+    if (!part_id || !head || (!pyramid_engine().uses_block_engine(head) && !mastaba_engine_is(head))) {
         return;
     }
 
@@ -1356,7 +1357,7 @@ void monument_pyramid_figure::laborer_pair_with_mason(figure_id fid) {
         mason_part_id = work_part_bid(mason);
     }
     svector<building_id, PYRAMID_PARTS_CAPACITY> frontier;
-    if (g_monument_pyramid_engine.uses_block_engine(head) && !mastaba_engine_is(head)) {
+    if (pyramid_engine().uses_block_engine(head) && !mastaba_engine_is(head)) {
         pyramid_engine_find_frontier(head, frontier);
     } else {
         svector<building_id, MASTABA_PARTS_CAPACITY> mf;
@@ -1380,8 +1381,8 @@ void monument_pyramid_figure::laborer_pair_with_mason(figure_id fid) {
     figure_id best_mason_id = 0;
     figure_id best_laborer_id = 0;
     svector<building *, PYRAMID_PARTS_CAPACITY> parts;
-    if (g_monument_pyramid_engine.uses_block_engine(head) && !mastaba_engine_is(head)) {
-        g_monument_pyramid_engine.collect_parts(head, parts);
+    if (pyramid_engine().uses_block_engine(head) && !mastaba_engine_is(head)) {
+        pyramid_engine().collect_parts(head, parts);
     } else {
         svector<building *, MASTABA_PARTS_CAPACITY> mp;
         mastaba_collect_parts(head, mp);

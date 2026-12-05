@@ -21,8 +21,8 @@ public:
     const char* name() const override { return "mission"; }
     void on_reset() override {
         city_mission().reset();
-        g_campaign_carry.clear_troops();
-        g_campaign_carry.clear_monuments();
+        campaign_carry().clear_troops();
+        campaign_carry().clear_monuments();
     }
     void push_save_sections() override { g_chunk_io.push_chunk<city_mission_chunk>(city_mission_chunk::size, false); }
 };

@@ -69,7 +69,7 @@ void figure_carpenter::assign_monument_task(building *monument) {
 
     // OG pyramid_find_ramp_task: claim the ramp part before walking to the site
     // so climb mode 1 can keep worker_has_ramp_part / needs_ramp alive.
-    if (monument->dcast_pyramid() && g_monument_pyramid_engine.uses_block_engine(monument)
+    if (monument->dcast_pyramid() && pyramid_engine().uses_block_engine(monument)
         && pyramid_engine_has_ramp_work(monument)) {
         rd.ramp_part_bid = pyramid_engine_find_ramp_part(monument, id());
     }

@@ -95,56 +95,56 @@ private:
     void walk_to_entry(figure_id fid, building_id part_id, int mode, const pyramid_entry_point &entry);
 };
 
-extern monument_pyramid_figure g_monument_pyramid_figure;
+monument_pyramid_figure& pyramid_figure_engine();
 
 inline void pyramid_figure_start_climb(figure_id fid) {
-    g_monument_pyramid_figure.start_climb(fid);
+    pyramid_figure_engine().start_climb(fid);
 }
 inline void pyramid_figure_set_walk_target(figure_id fid, building_id part_id, int height, bool set_walk_mode) {
-    g_monument_pyramid_figure.set_walk_target(fid, part_id, height, set_walk_mode);
+    pyramid_figure_engine().set_walk_target(fid, part_id, height, set_walk_mode);
 }
 inline int pyramid_figure_climb_step(figure_id fid, int step) {
-    return g_monument_pyramid_figure.climb_step(fid, step);
+    return pyramid_figure_engine().climb_step(fid, step);
 }
 inline void pyramid_figure_snap_to_part(figure_id fid) {
-    g_monument_pyramid_figure.snap_to_part(fid);
+    pyramid_figure_engine().snap_to_part(fid);
 }
 inline void pyramid_figure_walk_on_ramp(figure_id fid, int mode, int fail_action, int next_action) {
-    g_monument_pyramid_figure.walk_on_ramp(fid, mode, fail_action, next_action);
+    pyramid_figure_engine().walk_on_ramp(fid, mode, fail_action, next_action);
 }
 inline void pyramid_figure_find_next_part(figure_id fid, int set_height, int fail_action, int done_action, int next_action) {
-    g_monument_pyramid_figure.find_next_part(fid, set_height, fail_action, done_action, next_action);
+    pyramid_figure_engine().find_next_part(fid, set_height, fail_action, done_action, next_action);
 }
 inline void pyramid_stonemason_arrive_part(figure_id fid) {
-    g_monument_pyramid_figure.stonemason_arrive_part(fid);
+    pyramid_figure_engine().stonemason_arrive_part(fid);
 }
 inline int pyramid_laborer_can_enter_ramp(figure_id fid) {
-    return g_monument_pyramid_figure.laborer_can_enter_ramp(fid);
+    return pyramid_figure_engine().laborer_can_enter_ramp(fid);
 }
 inline void pyramid_laborer_pair_with_mason(figure_id fid) {
-    g_monument_pyramid_figure.laborer_pair_with_mason(fid);
+    pyramid_figure_engine().laborer_pair_with_mason(fid);
 }
 inline void pyramid_figure_follow_closely(figure_id fid, figure_id leader_id, int climb_step_n, int distance) {
-    g_monument_pyramid_figure.follow_closely(fid, leader_id, climb_step_n, distance);
+    pyramid_figure_engine().follow_closely(fid, leader_id, climb_step_n, distance);
 }
 inline figure_id pyramid_figure_find_train_leader(figure_id fid, int *position) {
-    return g_monument_pyramid_figure.find_train_leader(fid, position);
+    return pyramid_figure_engine().find_train_leader(fid, position);
 }
 inline void pyramid_figure_train_follow(figure_id fid, int is_sled) {
-    g_monument_pyramid_figure.train_follow(fid, is_sled);
+    pyramid_figure_engine().train_follow(fid, is_sled);
 }
 inline void pyramid_figure_spawn_sled_train(figure_id laborer_fid) {
-    g_monument_pyramid_figure.spawn_sled_train(laborer_fid);
+    pyramid_figure_engine().spawn_sled_train(laborer_fid);
 }
 inline void pyramid_figure_spawn_single_sled(figure_id laborer_fid) {
-    g_monument_pyramid_figure.spawn_single_sled(laborer_fid);
+    pyramid_figure_engine().spawn_single_sled(laborer_fid);
 }
 inline pyramid_figure_work_t *pyramid_figure_work_data(figure *f) {
-    return g_monument_pyramid_figure.work_data(f);
+    return pyramid_figure_engine().work_data(f);
 }
 inline uint8_t &pyramid_figure_walk_mode(figure *f) {
-    return g_monument_pyramid_figure.walk_mode(f);
+    return pyramid_figure_engine().walk_mode(f);
 }
 inline building_id pyramid_figure_work_part_bid(figure *f) {
-    return g_monument_pyramid_figure.work_part_bid(f);
+    return pyramid_figure_engine().work_part_bid(f);
 }

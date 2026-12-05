@@ -85,8 +85,7 @@ void figure_stonemason::figure_action() {
         const bool to_obelisk = b_dest->dcast_obelisk() != nullptr || b_dest->dcast_sphinx() != nullptr
                                 || b_dest->dcast_royal_tomb() != nullptr || b_dest->dcast_abu_simbel() != nullptr
                                 || (sun && sun->part_index() == 0);
-        const bool to_og_pyramid = b_dest->dcast_pyramid()
-            && g_monument_pyramid_engine.uses_block_engine(b_dest);
+        const bool to_og_pyramid = b_dest->dcast_pyramid() && pyramid_engine().uses_block_engine(b_dest);
         short arrived = to_obelisk
             ? (short)ACTION_9_MASON_WORK_OBELISK
             : (to_og_pyramid ? (short)ACTION_16_MASON_CLIMB_RAMP : (short)ACTION_7_MASON_LOOKING_FOR_WORK_TILE);
@@ -204,7 +203,7 @@ void figure_stonemason::figure_action() {
         auto &rd = runtime_data();
         building_id part_id = rd.part_bid ? rd.part_bid : pyramid_figure_work_part_bid(&base);
         // Casing ticks via shared place_block path when wired; otherwise linger then home.
-        if (part_id && g_monument_pyramid_engine.uses_block_engine(b_dest)) {
+        if (part_id && pyramid_engine().uses_block_engine(b_dest)) {
             pyramid_engine_place_block(part_id, id());
         } else {
             advance_action(ACTION_6_MASON_RETURN_HOME);

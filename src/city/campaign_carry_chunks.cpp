@@ -5,7 +5,7 @@
 
 void campaign_carry_troops_chunk::bind_data(io_buffer* iob) {
     for (int i = 0; i < TROOP_CARRY_MAX; i++) {
-        auto& s = g_campaign_carry.troops[i];
+        auto& s = campaign_carry().troops[i];
         iob->bind_u8(s.has_data);
         iob->bind_u8(s.pending);
         iob->bind_u8(s.num_figures);
@@ -13,7 +13,7 @@ void campaign_carry_troops_chunk::bind_data(io_buffer* iob) {
         iob->bind_i16(s.morale);
         iob->bind_u16(s.experience);
     }
-    iob->bind_u8(g_campaign_carry.notice_posted);
+    iob->bind_u8(campaign_carry().notice_posted);
     iob->bind____skip(7);
 }
 
@@ -22,12 +22,12 @@ void campaign_carry_troops_chunk::load_defaults() {
     // save without this chunk would keep the
     // previous session's snapshot - the exact bug
     // pre_load() was patched for
-    g_campaign_carry.clear_troops();
+    campaign_carry().clear_troops();
 }
 
 void campaign_carry_monuments_chunk::bind_data(io_buffer* iob) {
     for (int i = 0; i < CAMPAIGN_CARRY_MONUMENT_MAX; i++) {
-        auto& s = g_campaign_carry.monuments[i];
+        auto& s = campaign_carry().monuments[i];
         iob->bind_u8(s.has_data);
         iob->bind_u8(s.orientation);
         iob->bind_u8(s.variant);
@@ -39,5 +39,5 @@ void campaign_carry_monuments_chunk::bind_data(io_buffer* iob) {
 }
 
 void campaign_carry_monuments_chunk::load_defaults() {
-    g_campaign_carry.clear_monuments();
+    campaign_carry().clear_monuments();
 }

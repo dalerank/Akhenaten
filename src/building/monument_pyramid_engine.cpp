@@ -1,4 +1,5 @@
 #include "monument_pyramid_engine.h"
+#include "core/xvalue.h"
 
 #include "building/monument_mastaba_engine.h"
 #include "building/monument_pyramid.h"
@@ -17,7 +18,9 @@
 #include <algorithm>
 
 pyramid_engine_config_t ANK_VARIABLE(pyramid_engine_config);
-monument_pyramid_engine g_monument_pyramid_engine;
+monument_pyramid_engine& pyramid_engine() {
+    return xvalue<monument_pyramid_engine>::ref();
+}
 
 building *monument_pyramid_engine::chain_head(building *any_part) const {
     if (!any_part) {
@@ -288,8 +291,8 @@ void pyramid_engine_init(building *main) {
     if (!main) {
         return;
     }
-    building *head = g_monument_pyramid_engine.chain_head(main);
-    auto &engine = g_monument_pyramid_engine;
+    building* head = pyramid_engine().chain_head(main);
+    auto& engine = pyramid_engine();
     if (!head || !engine.uses_block_engine(head)) {
         return;
     }
@@ -304,7 +307,7 @@ void pyramid_engine_init(building *main) {
         return;
     }
 
-    pyramid_main_state &ms = g_monument_mastaba_engine.ensure_main(head->id);
+    pyramid_main_state& ms = mastaba_engine().ensure_main(head->id);
     ms.style = style;
     ms.size_variant = (uint8_t)size_variant;
     ms.remaining_blocks = (uint16_t)engine.block_total(head);
@@ -315,7 +318,7 @@ void pyramid_engine_init(building *main) {
         nw = pyr->footprint_nw();
     }
     for (int i = 0; i < n_parts; i++) {
-        pyramid_part_state &ps = g_monument_mastaba_engine.ensure_part(parts[i]->id);
+        pyramid_part_state& ps = mastaba_engine().ensure_part(parts[i]->id);
         ps = {};
         ps.size_variant = (uint8_t)size_variant;
         const int og = pyramid_ramp_og_subtype(expect > 0 ? expect : n_parts, nw, parts[i]->tile);
@@ -331,11 +334,11 @@ void pyramid_engine_init_mudbrick(building *main) {
 }
 
 void pyramid_engine_start_block_phase(building *main) {
-    building *head = g_monument_pyramid_engine.chain_head(main);
+    building* head = pyramid_engine().chain_head(main);
     if (!head) {
         return;
     }
-    if (!g_monument_pyramid_engine.uses_block_engine(head)) {
+    if (!pyramid_engine().uses_block_engine(head)) {
         return;
     }
     auto *existing = pyramid_main_state_get(head->id);
@@ -348,7 +351,7 @@ void pyramid_engine_start_block_phase(building *main) {
     }
 
     svector<building *, PYRAMID_PARTS_CAPACITY> parts;
-    g_monument_pyramid_engine.collect_parts(head, parts);
+    pyramid_engine().collect_parts(head, parts);
     for (building *p : parts) {
         if (auto *ps = pyramid_part_state_get(p->id)) {
             ps->stage = PYRAMID_STAGE_MAIN_MATERIAL;
@@ -358,14 +361,14 @@ void pyramid_engine_start_block_phase(building *main) {
         }
         pyramid_engine_clear_part_ramps(p->id);
     }
-    ms->remaining_blocks = (uint16_t)g_monument_pyramid_engine.block_total(head);
+    ms->remaining_blocks = (uint16_t)pyramid_engine().block_total(head);
     ms->block_phase_active = 1;
 }
 
 bool pyramid_engine_blocks_finished(building *main) {
-    building *head = g_monument_pyramid_engine.chain_head(main);
+    building* head = pyramid_engine().chain_head(main);
     auto *ms = pyramid_main_state_get(head ? head->id : 0);
-    if (!ms || !g_monument_pyramid_engine.uses_block_engine(head) || !ms->block_phase_active) {
+    if (!ms || !pyramid_engine().uses_block_engine(head) || !ms->block_phase_active) {
         return false;
     }
     return ms->remaining_blocks == 0;
@@ -493,7 +496,7 @@ void monument_pyramid_engine::find_frontier(building *main, svector<building_id,
 }
 
 void pyramid_engine_find_frontier(building *main, svector<building_id, PYRAMID_PARTS_CAPACITY> &frontier) {
-    g_monument_pyramid_engine.find_frontier(main, frontier);
+    pyramid_engine().find_frontier(main, frontier);
 }
 
 bool pyramid_engine_part_has_active_worker(building_id part_id) {
@@ -595,9 +598,8 @@ void monument_pyramid_engine::place_block(building_id part_id, figure_id fid) {
             pyramid_figure_find_next_part(fid, 1, return_home, next_action, climb_action);
         } else {
             f->advance_action(next_action);
-            auto* work = g_monument_pyramid_figure.work_data(f);
-            pyramid_figure_set_walk_target(fid, g_monument_pyramid_figure.next_on_ring(work->part), work->height,
-              false);
+            auto* work = pyramid_figure_engine().work_data(f);
+            pyramid_figure_set_walk_target(fid, pyramid_figure_engine().next_on_ring(work->part), work->height, false);
         }
         return;
     }
@@ -626,15 +628,15 @@ void monument_pyramid_engine::place_block(building_id part_id, figure_id fid) {
             walk = PYRAMID_WALK_NONE;
             return;
         }
-        auto* work = g_monument_pyramid_figure.work_data(f);
-        pyramid_figure_set_walk_target(fid, g_monument_pyramid_figure.next_on_ring(work->part), work->height, true);
+        auto* work = pyramid_figure_engine().work_data(f);
+        pyramid_figure_set_walk_target(fid, pyramid_figure_engine().next_on_ring(work->part), work->height, true);
         return;
     }
     pyramid_figure_find_next_part(fid, 0, return_home, next_action, climb_action);
 }
 
 void pyramid_engine_place_block(building_id part_id, figure_id fid) {
-    g_monument_pyramid_engine.place_block(part_id, fid);
+    pyramid_engine().place_block(part_id, fid);
 }
 
 int monument_pyramid_engine::boost_blocks(building *main, int max_count) {
@@ -669,7 +671,7 @@ int monument_pyramid_engine::boost_blocks(building *main, int max_count) {
     while (placed < limit && ms->remaining_blocks > 0) {
         svector<building_id, PYRAMID_PARTS_CAPACITY> frontier;
         find_frontier(head, frontier);
-        g_monument_pyramid_figure.sort_frontier(frontier.data(), (int)frontier.size());
+        pyramid_figure_engine().sort_frontier(frontier.data(), (int)frontier.size());
         if (frontier.empty()) {
             // Remake part target_layers can saturate before OG block_total —
             // still burn remaining so sync_footprint_layers / finish can complete.
@@ -700,13 +702,13 @@ int monument_pyramid_engine::boost_blocks(building *main, int max_count) {
 }
 
 int pyramid_engine_boost_blocks(building *main, int max_count) {
-    return g_monument_pyramid_engine.boost_blocks(main, max_count);
+    return pyramid_engine().boost_blocks(main, max_count);
 }
 
 int pyramid_engine_try_assign_bricklayer(building *main, figure_id fid) {
     figure *f = figure_get(fid);
-    building *head = g_monument_pyramid_engine.chain_head(main);
-    if (!f || !head || !g_monument_pyramid_engine.is_mudbrick(head)) {
+    building* head = pyramid_engine().chain_head(main);
+    if (!f || !head || !pyramid_engine().is_mudbrick(head)) {
         return 0;
     }
     auto *mon = head->dcast_monument();
@@ -730,7 +732,7 @@ int pyramid_engine_try_assign_bricklayer(building *main, figure_id fid) {
         if (!ps || pyramid_engine_part_needs_ramp(part_id) != PYRAMID_RAMP_NONE) {
             continue;
         }
-        if (!g_monument_pyramid_engine.needs_main_material(*ps, ms->style)) {
+        if (!pyramid_engine().needs_main_material(*ps, ms->style)) {
             continue;
         }
         if (ps->worker_figure_id && pyramid_engine_part_has_active_worker(part_id)) {
@@ -759,12 +761,12 @@ int pyramid_engine_try_assign_bricklayer(building *main, figure_id fid) {
 }
 
 building_id pyramid_engine_find_mason_waiting_for_block(building *main) {
-    building *head = g_monument_pyramid_engine.chain_head(main);
+    building* head = pyramid_engine().chain_head(main);
     if (!head) {
         return 0;
     }
     svector<building *, PYRAMID_PARTS_CAPACITY> parts;
-    g_monument_pyramid_engine.collect_parts(head, parts);
+    pyramid_engine().collect_parts(head, parts);
     for (building *p : parts) {
         auto *ps = pyramid_part_state_get(p->id);
         if (!ps || !ps->worker_figure_id) {
@@ -786,7 +788,7 @@ building_id pyramid_engine_find_mason_waiting_for_block(building *main) {
 
 e_resource pyramid_engine_block_material(building_id part_id) {
     building* part = building_get(part_id);
-    building* head = (part && part->id) ? g_monument_pyramid_engine.chain_head(part) : nullptr;
+    building* head = (part && part->id) ? pyramid_engine().chain_head(part) : nullptr;
     auto* ps = pyramid_part_state_get(part_id);
     if (!head || !ps) {
         return RESOURCE_NONE;
@@ -794,9 +796,9 @@ e_resource pyramid_engine_block_material(building_id part_id) {
     if (mastaba_engine_is(head)) {
         return RESOURCE_BRICKS;
     }
-    const e_pyramid_style style = g_monument_pyramid_engine.style_of(head);
-    if (g_monument_pyramid_engine.needs_main_material(*ps, style)) {
-        return g_monument_pyramid_engine.is_mudbrick(head) ? RESOURCE_BRICKS : RESOURCE_STONE;
+    const e_pyramid_style style = pyramid_engine().style_of(head);
+    if (pyramid_engine().needs_main_material(*ps, style)) {
+        return pyramid_engine().is_mudbrick(head) ? RESOURCE_BRICKS : RESOURCE_STONE;
     }
     return style == PYRAMID_STYLE_STEPPED ? RESOURCE_STONE : RESOURCE_LIMESTONE;
 }
@@ -814,11 +816,11 @@ void pyramid_engine_laborer_deliver_block(figure_id mason_fid) {
         return;
     }
     mason->wait_ticks = 0;
-    g_monument_pyramid_figure.wake_pair_mason(mason_fid);
+    pyramid_figure_engine().wake_pair_mason(mason_fid);
 }
 
 tile2i pyramid_engine_entry_tile(building *main) {
-    building *head = g_monument_pyramid_engine.chain_head(main);
+    building* head = pyramid_engine().chain_head(main);
     if (!head) {
         return tile2i::invalid;
     }

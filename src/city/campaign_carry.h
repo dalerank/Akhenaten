@@ -66,7 +66,7 @@ struct campaign_carry_t {
     void apply_monuments();
 };
 
-extern campaign_carry_t g_campaign_carry;
+campaign_carry_t& campaign_carry();
 
 e_troop_carry_slot troop_carry_slot_for_building(e_building_type type);
 e_troop_carry_slot troop_carry_slot_for_figure(e_figure_type type);

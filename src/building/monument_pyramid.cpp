@@ -86,10 +86,10 @@ static int og_pyramid_part_image(building& part, const pyramid_part_state& ps, b
     }
     const int half_first = params.first_img("half_bricks");
     const int bent0 = half_first > 0 ? half_first : pyramid0 + 111;
-    int kind = g_monument_pyramid_engine.layout_kind(head, ps.subtype);
-    kind = g_monument_pyramid_engine.rotated_kind(kind, view);
-    const bool half = style == PYRAMID_STYLE_BENT
-                      && g_monument_pyramid_engine.bent_is_half_layer((int)ps.size_variant, (int)ps.layer);
+    int kind = pyramid_engine().layout_kind(head, ps.subtype);
+    kind = pyramid_engine().rotated_kind(kind, view);
+    const bool half
+      = style == PYRAMID_STYLE_BENT && pyramid_engine().bent_is_half_layer((int)ps.size_variant, (int)ps.layer);
     if (finished || ps.stage == PYRAMID_STAGE_CASING) {
         const int blocks = finished ? 0 : (int)ps.blocks;
         return half ? bent0 + (5 - blocks) * 8 + kind : pyramid0 + (11 - blocks) * 8 + kind;
@@ -1052,7 +1052,7 @@ void building_stepped_pyramid::sync_ring_layers() {
     if (pyramid_style_draws_og_parts(ms->style) || pyramid_style_draws_og_parts(pyramid_params().pyramide_type)) {
         return;
     }
-    const int total = g_monument_pyramid_engine.block_total(&base);
+    const int total = pyramid_engine().block_total(&base);
     const int done = total - (int)ms->remaining_blocks;
     sync_footprint_layers(done, total);
 }
@@ -1136,7 +1136,7 @@ void building_stepped_pyramid::finish_block_construction() {
     // Bent stays flat in remake coords — OG part draw supplies bent_pixel_heights.
     auto *ms = pyramid_main_state_get(id());
     const e_pyramid_style finish_style = ms ? ms->style : pyramid_params().pyramide_type;
-    const int total = ms ? g_monument_pyramid_engine.block_total(&base) : 0;
+    const int total = ms ? pyramid_engine().block_total(&base) : 0;
     if (total > 0 && !pyramid_style_draws_og_parts(finish_style)) {
         sync_footprint_layers(total, total);
     }
@@ -1202,7 +1202,7 @@ bool building_pyramid::need_stonemason() {
             return false;
         }
 
-        if (g_monument_pyramid_engine.block_phase_active(&base)) {
+        if (pyramid_engine().block_phase_active(&base)) {
             return need_workers();
         }
         const int p = phase();
@@ -2240,7 +2240,7 @@ int building_stepped_pyramid::remake_part_course(int layer, bool polished) const
     if (!ms || ms->style == PYRAMID_STYLE_NONE || ms->style == PYRAMID_STYLE_MASTABA) {
         return 5;
     }
-    const int total = g_monument_pyramid_engine.block_total(&base);
+    const int total = pyramid_engine().block_total(&base);
     if (polished) {
         if (!is_finished() && ms->block_phase_active && ms->remaining_blocks > 0) {
             const int done = total - (int)ms->remaining_blocks;
@@ -2324,7 +2324,7 @@ bool building_stepped_pyramid::draw_completed_height_ornaments(painter &ctx, vec
             return true;
         }
         const int size_variant = (int)ps->size_variant;
-        const int lift = bent ? g_monument_pyramid_engine.bent_layer_pixel_height(size_variant, (int)ps->layer)
+        const int lift = bent ? pyramid_engine().bent_layer_pixel_height(size_variant, (int)ps->layer)
                               : (int)ps->layer * TILE_HEIGHT_PIXELS * 3;
         // OG's (+half_w+1, -half_h) draw shift is already folded into drawtile here.
         const vec2i pixel = anchor_px - vec2i{0, lift};
@@ -2990,7 +2990,7 @@ bool building_small_bent_pyramid::use_polish_sprites_for_layer(int /*layer*/) co
     if (!ms || !ms->block_phase_active || ms->remaining_blocks == 0) {
         return false;
     }
-    const int casing = g_monument_pyramid_engine.casing_total(head);
+    const int casing = pyramid_engine().casing_total(head);
     return casing > 0 && (int)ms->remaining_blocks <= casing;
 }
 
@@ -3042,7 +3042,7 @@ bool building_medium_bent_pyramid::use_polish_sprites_for_layer(int /*layer*/) c
     if (!ms || !ms->block_phase_active || ms->remaining_blocks == 0) {
         return false;
     }
-    const int casing = g_monument_pyramid_engine.casing_total(head);
+    const int casing = pyramid_engine().casing_total(head);
     return casing > 0 && (int)ms->remaining_blocks <= casing;
 }
 

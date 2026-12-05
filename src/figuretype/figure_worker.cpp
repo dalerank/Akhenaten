@@ -57,8 +57,7 @@ bool figure_worker::uses_ramp_climb(building *monument) const {
     if (!head) {
         return false;
     }
-    return mastaba_engine_is(head)
-        || (g_monument_pyramid_engine.uses_block_engine(head) && !mastaba_engine_is(head));
+    return mastaba_engine_is(head) || (pyramid_engine().uses_block_engine(head) && !mastaba_engine_is(head));
 }
 
 tile2i figure_worker::ramp_entry_tile(building *monument) const {
@@ -378,7 +377,7 @@ e_resource figure_worker::block_material_for(building *monument, figure_id mason
         return RESOURCE_MARBLE;
     }
 
-    e_pyramid_style style = g_monument_pyramid_engine.style_of(head);
+    e_pyramid_style style = pyramid_engine().style_of(head);
     if (mastaba_engine_is(head)) {
         style = PYRAMID_STYLE_MASTABA;
     }
@@ -393,7 +392,7 @@ e_resource figure_worker::block_material_for(building *monument, figure_id mason
 
     bool needs_main = true;
     if (auto *ps = pyramid_part_state_get(part_id)) {
-        needs_main = g_monument_pyramid_engine.needs_main_material(*ps, style);
+        needs_main = pyramid_engine().needs_main_material(*ps, style);
     }
 
     const bool mudbrick = style == PYRAMID_STYLE_MUDBRICK || style == PYRAMID_STYLE_MASTABA;
@@ -925,7 +924,7 @@ void figure_worker::find_work() {
                 mason_id = laborer_cleopatra_mason_waiting(&b);
                 has_work = mason_id != 0;
             } else {
-                mason_id = g_monument_pyramid_figure.find_mason_waiting_for_block(&b, 0);
+                mason_id = pyramid_figure_engine().find_mason_waiting_for_block(&b, 0);
                 has_work = mason_id != 0 || laborer_mastaba_wants_clay(&b, id(), (int)p.load);
             }
             if (!has_work) {
@@ -1521,9 +1520,7 @@ void figure_worker::figure_action() {
         }
         if (!mason_part || (!pyramid_engine_part_has_active_worker(mason_part) && !mastaba_engine_part_has_active_worker(mason_part))) {
             building *head = b_dest ? (b_dest->main() ? b_dest->main() : b_dest) : nullptr;
-            figure_id new_mason = head
-                ? g_monument_pyramid_figure.find_mason_waiting_for_block(head, 1)
-                : 0;
+            figure_id new_mason = head ? pyramid_figure_engine().find_mason_waiting_for_block(head, 1) : 0;
             if (new_mason) {
                 base.leading_figure_id = (int16_t)new_mason;
                 rd.mason_fid = new_mason;

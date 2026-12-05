@@ -171,7 +171,7 @@ private:
     void apply_block_placed(building *head, pyramid_main_state &ms, pyramid_part_state &ps);
 };
 
-extern monument_pyramid_engine g_monument_pyramid_engine;
+monument_pyramid_engine& pyramid_engine();
 
 void pyramid_engine_clear_all();
 void pyramid_engine_init(building *main);

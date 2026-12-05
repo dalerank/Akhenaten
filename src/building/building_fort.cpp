@@ -157,7 +157,7 @@ void building_fort::on_place_update_tiles(int orientation, int variant) {
 
     base.formation_id = create_batalion();
     ground->formation_id = base.formation_id;
-    g_campaign_carry.try_apply_to_fort(type(), base.formation_id);
+    campaign_carry().try_apply_to_fort(type(), base.formation_id);
 }
 
 void building_fort::remove_batalion() {
@@ -180,7 +180,7 @@ void building_fort::remove_batalion() {
 
 void building_fort::on_destroy() {
     if (game_features::gameplay_change_fort_refund_carry_troops.to_bool()) {
-        g_campaign_carry.refund_fort_if_applied(type());
+        campaign_carry().refund_fort_if_applied(type());
     }
     remove_batalion();
 }
