@@ -112,5 +112,5 @@ int missions_t::first_mission_in_campaign(int campaign_id) const {
 bool game_scenario_beaten(int scenario_id) {
     if (scenario_id < 0 || scenario_id >= SCENARIO_MAX)
         return false;
-    return g_player.beaten(scenario_id);
+    return player_profile().beaten(scenario_id);
 }

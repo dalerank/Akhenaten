@@ -1,16 +1,33 @@
 #include "player_profile.h"
 
 #include "core/vfs/vfs.h"
+#include "core/app_module.h"
 #include "core/buffer.h"
 #include "core/log.h"
 #include "core/string.h"
+#include "core/xvalue.h"
+#include "city/city.h"
 #include "game/game_config.h"
+#include "game/game_events.h"
 #include "io/gamestate/boilerplate.h"
 #include "io/io.h"
+#include "scenario/scenario.h"
 
 #include <algorithm>
 
-player_profile_t g_player;
+player_profile_t& player_profile() {
+    return xvalue<player_profile_t>::ref();
+}
+
+void ANK_REGISTER_APPLICATION_MODULE(register_player_profile_module) {
+    events::subscribe_permanent([](event_mission_won ev) {
+        if (scenario().scmode != e_scenario_normal) {
+            return;
+        }
+        player_profile().record_win(city_make_mission_result(ev.scenario_id));
+        player_profile().save();
+    });
+}
 
 namespace {
 
@@ -72,7 +89,7 @@ bool player_profile_t::create(pcstr player_name) {
     // A fresh dynasty becomes the current one, so its folder and its (empty) progress are
     // what the rest of the game sees. write_family_marker() derives the folder from the
     // configured player name, which select() publishes.
-    g_player.select(player_name);
+    player_profile().select(player_name);
     return GamestateIO::write_family_marker();
 }
 
@@ -84,8 +101,8 @@ bool player_profile_t::remove(pcstr player_name) {
     vfs::remove_folder(fullpath_player_folder(player_name));
     vfs::file_remove(vfs::path(vfs::save_folder().c_str(), "/", player_name, ".dat"));
 
-    if (g_player.name == player_name) {
-        g_player.select("");
+    if (player_profile().name == player_name) {
+        player_profile().select("");
     }
 
     return true;

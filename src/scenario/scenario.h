@@ -26,6 +26,7 @@ struct event_mission_start { int id; };
 struct event_mission_won {
     int scenario_id;
     int next_scenario_id;
+    static constexpr bool immediate = true;
 };
 
 /** Emitted at end of GamestateIO post_load() after city/on_post_load (save, mission pak, map). */

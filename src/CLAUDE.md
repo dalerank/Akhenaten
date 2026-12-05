@@ -44,7 +44,8 @@ project-specific value types, frame arena). Read `src/mujs/CLAUDE.md` before tou
 g_city           // city_t — city simulation aggregate root
 g_window_manager // windows_manager_t — modal window stack
 g_chunk_io       // ChunkSerializer — save/map/pak chunk schema I/O
-g_player         // player_profile_t — current dynasty: name, campaign progress, last autosave
+player_profile() // player_profile_t module — current dynasty: name, campaign progress, last autosave;
+                 // records a campaign win itself on event_mission_won
 g_highscores     // highscores_t — Save/highscore.jas table, one per installation
 ```
 

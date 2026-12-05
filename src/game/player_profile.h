@@ -31,4 +31,4 @@ private:
     void find_last_autosave();
 };
 
-extern player_profile_t g_player;
+player_profile_t& player_profile();

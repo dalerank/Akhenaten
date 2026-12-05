@@ -28,26 +28,20 @@ void __game_delete_player(pcstr name) {
 ANK_FUNCTION_1(__game_delete_player)
 
 void __game_load_player_data(pcstr name) {
-    g_player.select(name);
+    player_profile().select(name);
 }
 ANK_FUNCTION_1(__game_load_player_data)
 
 pcstr __game_get_last_autosave() {
-    return g_player.last_autosave();
+    return player_profile().last_autosave();
 }
 ANK_FUNCTION(__game_get_last_autosave)
 
-void __game_player_record_mission_win(int scenario_id) {
-    g_player.record_win(city_make_mission_result(scenario_id));
-    g_player.save();
-}
-ANK_FUNCTION_1(__game_player_record_mission_win)
-
 // Records of the current profile, one accessor per field the mission select screen shows.
-#define PLAYER_SCENARIO_RECORD_GETTER(fname, field)     \
-    int fname(int scenario_id) {                        \
-        return (int)g_player.record(scenario_id).field; \
-    }                                                   \
+#define PLAYER_SCENARIO_RECORD_GETTER(fname, field)             \
+    int fname(int scenario_id) {                                \
+        return (int)player_profile().record(scenario_id).field; \
+    }                                                           \
     ANK_FUNCTION_1(fname)
 
 PLAYER_SCENARIO_RECORD_GETTER(__game_player_scenario_record_completion_months, completion_months)

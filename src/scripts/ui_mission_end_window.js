@@ -278,10 +278,6 @@ function mission_end_advance_to_next_mission() {
     // Snapshot troops while the won city still exists; terminus clears inside the handler.
     emit event_mission_won { scenario_id: completed_id, next_scenario_id: next_scenario_id }
 
-    if (is_campaign) {
-        __game_player_record_mission_win(completed_id)
-    }
-
     scenario.campaign_mission_rank = next_rank
     city.kingdome.player_name = city.kingdome.campaign_player_name
     scenario.has_won = 0
