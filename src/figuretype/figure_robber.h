@@ -19,9 +19,14 @@ public:
     FIGURE_METAINFO(FIGURE_ROBBER, figure_robber)
     figure_robber(figure *f) : figure_impl(f) {}
 
+    struct static_params : public figure_static_params {
+        int16_t cart_theft_amount;
+    } FIGURE_STATIC_DATA_T;
+
     virtual void on_create() override {}
     virtual void figure_action() override;
     virtual void update_animation() override;
 
     static void create(building *b);
 };
+ANK_CONFIG_STRUCT(figure_robber::static_params, cart_theft_amount)

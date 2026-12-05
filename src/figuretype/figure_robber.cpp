@@ -242,9 +242,10 @@ void figure_robber::figure_action() {
         case ACTION_10_ROBBER_FLEEING:
             // Gold-cart flee works in remake too (OG supplement).
             if (++base.wait_ticks > 10) {
-                city_finance().process_stolen(100);
+                const int amount = current_params().cart_theft_amount;
+                city_finance().record_stolen(amount);
                 show_robbery_warning("#gold_miner_robbed");
-                show_robbery_message("message_tutorial_crime", 100, tile().grid_offset());
+                show_robbery_message("message_tutorial_crime", amount, tile().grid_offset());
                 poof();
             }
             break;
@@ -303,9 +304,10 @@ void figure_robber::figure_action() {
 
     case ACTION_10_ROBBER_FLEEING:
         if (++base.wait_ticks > 10) {
-            city_finance().process_stolen(100);
+            const int amount = current_params().cart_theft_amount;
+            city_finance().record_stolen(amount);
             show_robbery_warning("#gold_miner_robbed");
-            show_robbery_message("message_tutorial_crime", 100, tile().grid_offset());
+            show_robbery_message("message_tutorial_crime", amount, tile().grid_offset());
             poof();
         }
         break;

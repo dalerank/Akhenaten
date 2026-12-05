@@ -122,6 +122,7 @@ struct city_finance_t {
     int raise_wages_kingdome();
     int lower_wages_kingdome();
     void process_stolen(int stolen);
+    void record_stolen(int stolen);
     void update_interest();
     void process_request(event_finance_request request);
     void calculate_totals();

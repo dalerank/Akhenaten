@@ -97,6 +97,10 @@ bool city_finance_t::is_out_of_money() const {
 
 void city_finance_t::process_stolen(int stolen) {
     treasury -= stolen;
+    record_stolen(stolen);
+}
+
+void city_finance_t::record_stolen(int stolen) {
     this_year.expenses.stolen += stolen;
     crimes_this_month++;
     gold_stolen_this_month += stolen;

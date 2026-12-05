@@ -31,6 +31,7 @@ figure_robber {
 	max_damage : 12
 	terrain_usage : TERRAIN_USAGE_ANY
 	max_amount : 25
+	cart_theft_amount : 100
 }
 
 function figure_robber_gods_are_angry() {
