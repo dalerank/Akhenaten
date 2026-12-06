@@ -1,6 +1,7 @@
 #include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "graphics/painter.h"
+#include "core/main_thread.h"
 
 #include "core/profiler.h"
 #include "graphics/render_device.h"
@@ -10,6 +11,7 @@
 
 #include <vector>
 #include <algorithm>
+#include <cassert>
 #include <queue>
 
 ImageDraw::render_command_vec g_render_commands;
@@ -169,6 +171,9 @@ void ImageDraw::merge_block_commands_into_global(const render_command_block& blo
 }
 
 render_command_t& ImageDraw::create_command(painter& ctx, render_command_t::e_render_type rt) {
+    if (!ctx.command_buffer) {
+        main_thread::check("ImageDraw::create_command");
+    }
     render_command_vec* dst = ctx.command_buffer ? ctx.command_buffer : &g_render_commands;
     auto& command = dst->emplace_back();
     command.id = static_cast<uint32_t>(dst->size() - 1);
@@ -195,6 +200,9 @@ render_command_t& ImageDraw::create_subcommand(painter& ctx, render_command_t::e
     OZZY_PROFILER_FUNCTION();
     render_command_vec* cmds = ctx.command_buffer ? ctx.command_buffer : &g_render_commands;
     render_command_vec* subcmds = ctx.subcommand_buffer ? ctx.subcommand_buffer : &g_render_subcommands;
+    if (!ctx.command_buffer || !ctx.subcommand_buffer) {
+        main_thread::check("ImageDraw::create_subcommand");
+    }
 
     if (cmds->empty()) {
         return create_command(ctx, rt);
@@ -214,6 +222,7 @@ render_command_t& ImageDraw::create_subcommand(painter& ctx, render_command_t::e
         (*cmds)[last_idx].start_subcommand = new_idx;
         (*cmds)[last_idx].finish_subcommand = new_idx;
     } else {
+        assert((*cmds)[last_idx].finish_subcommand == new_idx - 1);
         (*cmds)[last_idx].finish_subcommand = new_idx;
     }
 
