@@ -258,20 +258,6 @@ void fonts_t::set_letter_id(e_font font, uint32_t character, int imgid, vec2i be
     mbmap[character] = { character, imgid, bearing };
 }
 
-static game_language font_language() {
-    xstring locale_short = localization().current_language().lang;
-    if (!locale_short) {
-        locale_short = "en";
-    }
-
-    for (const auto& l : localization().languages()) {
-        if (l.lang == locale_short) {
-            return l;
-        }
-    }
-    return {};
-}
-
 std::string fonts_t::atlas_key(const game_language& lang) const {
     auto str = [](const xstring& s) { return std::string(s.c_str() ? s.c_str() : ""); };
     std::string key
@@ -293,14 +279,200 @@ void fonts_t::refresh() {
     const auto& font_pack = *images().slot(PACK_CUSTOM_FONT);
     const bool atlas_built
       = font_pack.handle && font_pack.handle == _atlas_pak && font_pack.entries_num == _atlas_entries;
-    if (atlas_built && !_dirty && _atlas_key == atlas_key(font_language())) {
+    if (atlas_built && !_dirty && _atlas_key == atlas_key(localization().current_language())) {
         return;
     }
     regenerate();
 }
 
+void fonts_t::select_mode(const game_language& lang) {
+    _ttf_layout = !lang.is_bitmap_font || !image_pak_is_loaded(PACK_FONT) || !custom_font.empty();
+    if (_mode != e_font_mode::internal_glcd) {
+        _mode = _ttf_layout ? e_font_mode::ttf : e_font_mode::sg3_bitmap;
+    }
+
+    // CJK packs reuse one rasterised atlas across several styles: PACK_CUSTOM_FONT owns only
+    // 6500 image ids, so 11 styles x N ideographs never fits. Count the styles that really
+    // rasterise; the rest are aliased onto them and tinted at draw time.
+    _shared_rasters = false;
+    for (const auto& cfg : lang.font_configs) {
+        if (_ttf_layout && cfg.shared_raster) {
+            _shared_rasters = true;
+            break;
+        }
+    }
+}
+
+int fonts_t::raster_styles(const font_configs_t& font_configs) const {
+    int count = 0;
+    for (const auto& cfg : font_configs) {
+        if (!_shared_rasters || !cfg.shared_raster) {
+            ++count;
+        }
+    }
+    return std::max(count, 1);
+}
+
+void fonts_t::apply_font_configs(const font_configs_t& font_configs) {
+    // Reset before applying font_configs so a previous session's tweaks never leak into an EN run.
+    _font_definitions = DEFINITIONS_DEFAULT;
+
+    for (const auto& cfg : font_configs) {
+        font_definition* def = definition_ref(cfg.type);
+        def->line_height = cfg.line_height;
+        def->letter_spacing = cfg.letter_spacing;
+        def->color = cfg.color;
+    }
+}
+
+font_utf8_symbols_t fonts_t::symbol_set(const game_language& lang) const {
+    font_utf8_symbols_t symbols;
+    lang.decode_symbols(symbols);
+
+    // Add basic latin characters (ASCII 32-126) to ensure they are always generated from the TTF font
+    // This ensures visual consistency between latin and UTF-8 characters
+    for (uint32_t codepoint = 0; codepoint <= 126; ++codepoint) {
+        symbols.push_back(codepoint);
+    }
+
+    for (uint32_t missing_codepoint : _missing_glyphs) {
+        symbols.push_back(missing_codepoint);
+    }
+
+    std::sort(symbols.begin(), symbols.end());
+    symbols.erase(std::unique(symbols.begin(), symbols.end()), symbols.end());
+    return symbols;
+}
+
+static void drop_symbols_over_id_budget(font_utf8_symbols_t& symbols, int raster_styles,
+  const imagepak_handle& font_pack) {
+    const int glyph_ids = std::max(0, image_pak_ids_end(PACK_CUSTOM_FONT) - font_pack.index);
+    const size_t max_symbols = glyph_ids / (size_t)raster_styles;
+    if (symbols.size() > max_symbols) {
+        logs::error("font: glyph ids do not fit in the %d ids from %d, %u of %u codepoints dropped", glyph_ids,
+          font_pack.index, (unsigned)(symbols.size() - max_symbols), (unsigned)symbols.size());
+        symbols.resize(max_symbols);
+    }
+}
+
+void fonts_t::clear_atlas(imagepak_handle& font_pack) {
+    image_invalidate_pak_cache(PACK_CUSTOM_FONT);
+    for (auto& mbmap : _mbsymbols) {
+        mbmap.clear();
+    }
+
+    font_pack.handle->cleanup_and_destroy();
+    font_pack.handle->images_array.clear();
+    font_pack.handle->entries_num = 0;
+    images().set_pak_entries(PACK_CUSTOM_FONT, 0);
+}
+
+bool fonts_t::rasterize_glyphs(image_packer& font_packer, imagepak_handle& font_pack, const game_language& lang,
+  const font_utf8_symbols_t& symbols) {
+    vfs::path symbols_font = custom_font.empty() ? lang.font.c_str() : custom_font.c_str();
+
+    fn_fill_font_packer_t fill_font_packer = fill_font_packer_pc;
+    if (_mode == e_font_mode::internal_glcd) {
+        fill_font_packer = fill_font_packer_internal_only;
+    } else if constexpr (platform.is_android()) {
+        fill_font_packer = fill_font_packer_android;
+    }
+
+    int cp_index = 0;
+    if (fill_font_packer(font_packer, font_pack, lang.font_configs, symbols, symbols_font, cp_index)) {
+        return true;
+    }
+
+    // TTF missing or unreadable (common for incomplete installs) — use embedded 5x7.
+    logs::warn("font: TTF fill failed (%s) — using embedded GLCD fallback", symbols_font.c_str());
+    cp_index = 0;
+    font_pack.handle->images_array.clear();
+    return fill_font_packer_internal_only(font_packer, font_pack, lang.font_configs, symbols, symbols_font, cp_index);
+}
+
+void fonts_t::place_glyphs(image_packer& font_packer, imagepak_handle& font_pack, vec2i max_texture_sizes) {
+    font_packer.options.fail_policy = IMAGE_PACKER_NEW_IMAGE;
+    font_packer.options.reduce_image_size = 1;
+    font_packer.options.sort_by = IMAGE_PACKER_SORT_BY_AREA;
+
+    image_packer_pack(font_packer);
+
+    font_pack.handle->atlas_pages.reserve(font_packer.result.pages_needed);
+    for (uint32_t i = 0; i < font_packer.result.pages_needed; ++i) {
+        atlas_data_t atlas_data;
+        atlas_data.width = i == font_packer.result.pages_needed - 1 ? font_packer.result.last_image_width : max_texture_sizes.x;
+        atlas_data.height = i == font_packer.result.pages_needed - 1 ? font_packer.result.last_image_height : max_texture_sizes.y;
+        atlas_data.bmp_size = atlas_data.width * atlas_data.height;
+        atlas_data.temp.pixel_buffer = new color[atlas_data.bmp_size];
+        memset(atlas_data.temp.pixel_buffer, 0, atlas_data.bmp_size * sizeof(uint32_t));
+        atlas_data.texture = nullptr;
+        font_pack.handle->atlas_pages.push_back(atlas_data);
+    }
+
+    for (int i = 0; i < font_pack.handle->images_array.size(); i++) {
+        image_t &img = font_pack.handle->images_array.at(i);
+
+        image_packer_rect &rect = font_packer.rects[i];
+        img.atlas.index = rect.output.image_index;
+        atlas_data_t *p_data = &font_pack.handle->atlas_pages.at(img.atlas.index);
+        img.atlas.p_atlas = p_data;
+        img.atlas.offset = rect.output.pos;
+
+        image_copy_to_atlas(img);
+
+        int image_id = font_pack.handle->global_image_index_offset + i;
+        assert(image_id < 0xffff);
+        imagepak::update_max_imgid(image_id);
+
+        set_letter_id((e_font)img.temp.font_type, img.temp.symdeck, image_id, {img.temp.bearing_x, img.temp.bearing_y});
+    }
+}
+
+void fonts_t::alias_shared_rasters(const font_configs_t& font_configs) {
+    if (!_shared_rasters) {
+        return;
+    }
+
+    // Styles that do not own a raster alias the glyph map of their source style. The glyph
+    // images are white, so each style's colour is applied by painter::img_letter().
+    for (const auto& cfg : font_configs) {
+        if (!cfg.shared_raster) {
+            continue;
+        }
+        const auto& src = _mbsymbols[cfg.raster_of];
+        if (src.empty()) {
+            logs::error("font: style %d aliases empty raster %d", (int)cfg.type, (int)cfg.raster_of);
+            continue;
+        }
+        _mbsymbols[cfg.type] = src;
+    }
+}
+
+static void upload_atlas(imagepak_handle& font_pack) {
+    for (int i = 0; i < font_pack.handle->atlas_pages.size(); ++i) {
+        atlas_data_t &atlas_data = font_pack.handle->atlas_pages.at(i);
+        atlas_data.texture = g_render.create_texture_from_buffer(atlas_data.temp.pixel_buffer, atlas_data.width, atlas_data.height);
+        assert(atlas_data.texture != nullptr);
+        g_memory.track_pack_texture(font_pack.handle->name.c_str(), atlas_data.width, atlas_data.height, true);
+
+#ifndef __ANDROID__
+        // Keep pixel buffer on Android for GPU context-loss recreate (same as imagepak).
+        delete[] atlas_data.temp.pixel_buffer;
+        atlas_data.temp.pixel_buffer = nullptr;
+#endif
+    }
+
+    for (int i = 0; i < font_pack.handle->images_array.size(); ++i) {
+        image_t &img = font_pack.handle->images_array.at(i);
+        SDL_FreeSurface((SDL_Surface *)img.temp.surface);
+        img.temp.surface = nullptr;
+    }
+
+    font_pack.handle->entries_num = font_pack.handle->images_array.size();
+    images().set_pak_entries(PACK_CUSTOM_FONT, font_pack.handle->entries_num);
+}
+
 void fonts_t::regenerate() {
-    image_packer font_packer;
     auto& font_pack = *images().slot(PACK_CUSTOM_FONT);
 
     if (!font_pack.handle) {
@@ -317,193 +489,33 @@ void fonts_t::regenerate() {
     return;
 #endif
 
-    game_language lang_font = font_language();
-    std::string key = atlas_key(lang_font);
+    const game_language& lang = localization().current_language();
+    std::string key = atlas_key(lang);
 
-    vfs::path symbols_font = lang_font.font.c_str();
-    const font_configs_t& font_configs = lang_font.font_configs;
-    const bool uses_bitmap_font = lang_font.is_bitmap_font;
-    font_utf8_symbols_t utf8_symbols;
-    lang_font.decode_symbols(utf8_symbols);
+    select_mode(lang);
+    const int styles = raster_styles(lang.font_configs);
+    apply_font_configs(lang.font_configs);
 
-    _ttf_layout = !uses_bitmap_font || !image_pak_is_loaded(PACK_FONT) || !custom_font.empty();
-    if (_mode != e_font_mode::internal_glcd) {
-        _mode = _ttf_layout ? e_font_mode::ttf : e_font_mode::sg3_bitmap;
+    font_utf8_symbols_t symbols = symbol_set(lang);
+    if (symbols.empty()) {
+        return;
     }
+    drop_symbols_over_id_budget(symbols, styles, font_pack);
 
-    // CJK packs reuse one rasterised atlas across several styles: PACK_CUSTOM_FONT owns only
-    // 6500 image ids, so 11 styles x N ideographs never fits. Count the styles that really
-    // rasterise; the rest are aliased onto them and tinted at draw time.
-    _shared_rasters = false;
-    for (const auto& cfg : font_configs) {
-        if (_ttf_layout && cfg.shared_raster) {
-            _shared_rasters = true;
-            break;
-        }
-    }
+    clear_atlas(font_pack);
 
-    int raster_styles = 0;
-    for (const auto& cfg : font_configs) {
-        if (!_shared_rasters || !cfg.shared_raster) {
-            ++raster_styles;
-        }
-    }
-    if (raster_styles == 0) {
-        raster_styles = 1;
-    }
+    image_packer font_packer;
+    const vec2i max_texture_sizes = g_render.get_max_image_size();
+    font_packer.init(symbols.size() * (size_t)styles, max_texture_sizes);
 
-    // Reset before applying font_configs so a previous session's tweaks never leak into an EN run.
-    _font_definitions = DEFINITIONS_DEFAULT;
-
-    for (const auto& cfg : font_configs) {
-        font_definition* def = definition_ref(cfg.type);
-        def->line_height = cfg.line_height;
-        def->letter_spacing = cfg.letter_spacing;
-        def->color = cfg.color;
-    }
-
-    // Add basic latin characters (ASCII 32-126) to ensure they are always generated from the TTF font
-    // This ensures visual consistency between latin and UTF-8 characters
-    for (uint32_t codepoint = 0; codepoint <= 126; ++codepoint) {
-        utf8_symbols.push_back(codepoint);
-    }
-
-    // Add missing glyphs to the list
-    for (uint32_t missing_codepoint : _missing_glyphs) {
-        utf8_symbols.push_back(missing_codepoint);
-    }
-
-    std::sort(utf8_symbols.begin(), utf8_symbols.end());
-    utf8_symbols.erase(std::unique(utf8_symbols.begin(), utf8_symbols.end()), utf8_symbols.end());
-
-    if (utf8_symbols.empty()) {
+    if (!rasterize_glyphs(font_packer, font_pack, lang, symbols)) {
+        _dirty = false;
         return;
     }
 
-    const int glyph_ids = std::max(0, image_pak_ids_end(PACK_CUSTOM_FONT) - font_pack.index);
-    const size_t max_symbols = glyph_ids / (size_t)raster_styles;
-    if (utf8_symbols.size() > max_symbols) {
-        logs::error("font: glyph ids do not fit in the %d ids from %d, %u of %u codepoints dropped", glyph_ids,
-          font_pack.index, (unsigned)(utf8_symbols.size() - max_symbols), (unsigned)utf8_symbols.size());
-        utf8_symbols.resize(max_symbols);
-    }
-
-    image_invalidate_pak_cache(PACK_CUSTOM_FONT);
-    for (auto& mbmap : _mbsymbols) {
-        mbmap.clear();
-    }
-
-    font_pack.handle->cleanup_and_destroy();
-    font_pack.handle->images_array.clear();
-    font_pack.handle->entries_num = 0;
-    images().set_pak_entries(PACK_CUSTOM_FONT, 0);
-
-    // Initialize packer
-    vec2i max_texture_sizes = g_render.get_max_image_size();
-    font_packer.init(utf8_symbols.size() * (size_t)raster_styles, max_texture_sizes);
-
-    int cp_index = 0;
-    if (!custom_font.empty()) {
-        symbols_font = custom_font.c_str();
-    }
-
-    fn_fill_font_packer_t fill_font_packer = fill_font_packer_pc;
-    if (_mode == e_font_mode::internal_glcd) {
-        fill_font_packer = fill_font_packer_internal_only;
-    } else if constexpr (platform.is_android()) {
-        fill_font_packer = fill_font_packer_android;
-    }
-
-    if (!fill_font_packer(font_packer, font_pack, font_configs, utf8_symbols, symbols_font, cp_index)) {
-        // TTF missing or unreadable (common for incomplete installs) — use embedded 5x7.
-        logs::warn("font: TTF fill failed (%s) — using embedded GLCD fallback", symbols_font.c_str());
-        cp_index = 0;
-        font_pack.handle->images_array.clear();
-        if (!fill_font_packer_internal_only(font_packer, font_pack, font_configs, utf8_symbols, symbols_font, cp_index)) {
-            _dirty = false;
-            return;
-        }
-    }
-
-    // Pack images into atlas
-    font_packer.options.fail_policy = IMAGE_PACKER_NEW_IMAGE;
-    font_packer.options.reduce_image_size = 1;
-    font_packer.options.sort_by = IMAGE_PACKER_SORT_BY_AREA;
-
-    image_packer_pack(font_packer);
-
-    // Create atlas pages
-    font_pack.handle->atlas_pages.reserve(font_packer.result.pages_needed);
-    for (uint32_t i = 0; i < font_packer.result.pages_needed; ++i) {
-        atlas_data_t atlas_data;
-        atlas_data.width = i == font_packer.result.pages_needed - 1 ? font_packer.result.last_image_width : max_texture_sizes.x;
-        atlas_data.height = i == font_packer.result.pages_needed - 1 ? font_packer.result.last_image_height : max_texture_sizes.y;
-        atlas_data.bmp_size = atlas_data.width * atlas_data.height;
-        atlas_data.temp.pixel_buffer = new color[atlas_data.bmp_size];
-        memset(atlas_data.temp.pixel_buffer, 0, atlas_data.bmp_size * sizeof(uint32_t));
-        atlas_data.texture = nullptr;
-        font_pack.handle->atlas_pages.push_back(atlas_data);
-    }
-
-    // Finish filling in image and atlas information.
-    for (int i = 0; i < font_pack.handle->images_array.size(); i++) {
-        image_t &img = font_pack.handle->images_array.at(i);
-
-        image_packer_rect &rect = font_packer.rects[i];
-        img.atlas.index = rect.output.image_index;
-        atlas_data_t *p_data = &font_pack.handle->atlas_pages.at(img.atlas.index);
-        img.atlas.p_atlas = p_data;
-        img.atlas.offset = rect.output.pos;
-
-        // Load and convert image bitmap data
-        image_copy_to_atlas(img);
-
-        int image_id = font_pack.handle->global_image_index_offset + i;
-        assert(image_id < 0xffff);
-        imagepak::update_max_imgid(image_id);
-
-        set_letter_id((e_font)img.temp.font_type, img.temp.symdeck, image_id, {img.temp.bearing_x, img.temp.bearing_y});
-    }
-
-    // Styles that do not own a raster alias the glyph map of their source style. The glyph
-    // images are white, so each style's colour is applied by painter::img_letter().
-    if (_shared_rasters) {
-        for (const auto& cfg : font_configs) {
-            if (!cfg.shared_raster) {
-                continue;
-            }
-            const auto& src = _mbsymbols[cfg.raster_of];
-            if (src.empty()) {
-                logs::error("font: style %d aliases empty raster %d", (int)cfg.type, (int)cfg.raster_of);
-                continue;
-            }
-            _mbsymbols[cfg.type] = src;
-        }
-    }
-
-    // Create textures from atlas data
-    for (int i = 0; i < font_pack.handle->atlas_pages.size(); ++i) {
-        atlas_data_t &atlas_data = font_pack.handle->atlas_pages.at(i);
-        atlas_data.texture = g_render.create_texture_from_buffer(atlas_data.temp.pixel_buffer, atlas_data.width, atlas_data.height);
-        assert(atlas_data.texture != nullptr);
-        g_memory.track_pack_texture(font_pack.handle->name.c_str(), atlas_data.width, atlas_data.height, true);
-
-#ifndef __ANDROID__
-        // Keep pixel buffer on Android for GPU context-loss recreate (same as imagepak).
-        delete[] atlas_data.temp.pixel_buffer;
-        atlas_data.temp.pixel_buffer = nullptr;
-#endif
-    }
-
-    // Remove pointers to raw data buffer in the images
-    for (int i = 0; i < font_pack.handle->images_array.size(); ++i) {
-        image_t &img = font_pack.handle->images_array.at(i);
-        SDL_FreeSurface((SDL_Surface *)img.temp.surface);
-        img.temp.surface = nullptr;
-    }
-
-    font_pack.handle->entries_num = font_pack.handle->images_array.size();
-    images().set_pak_entries(PACK_CUSTOM_FONT, font_pack.handle->entries_num);
+    place_glyphs(font_packer, font_pack, max_texture_sizes);
+    alias_shared_rasters(lang.font_configs);
+    upload_atlas(font_pack);
     image_packer_reset(font_packer);
 
     _atlas_key = std::move(key);

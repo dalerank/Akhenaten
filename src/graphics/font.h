@@ -111,6 +111,15 @@ private:
     font_definition* definition_ref(e_font font);
     void set_letter_id(e_font font, uint32_t character, int imgid, vec2i bearing);
     std::string atlas_key(const game_language& lang) const;
+    void select_mode(const game_language& lang);
+    int raster_styles(const font_configs_t& font_configs) const;
+    void apply_font_configs(const font_configs_t& font_configs);
+    font_utf8_symbols_t symbol_set(const game_language& lang) const;
+    void clear_atlas(imagepak_handle& font_pack);
+    bool rasterize_glyphs(image_packer& font_packer, imagepak_handle& font_pack, const game_language& lang,
+      const font_utf8_symbols_t& symbols);
+    void place_glyphs(image_packer& font_packer, imagepak_handle& font_pack, vec2i max_texture_sizes);
+    void alias_shared_rasters(const font_configs_t& font_configs);
 
     const int* _font_mapping = nullptr;
     std::array<font_definition, FONT_TYPES_MAX> _font_definitions;
