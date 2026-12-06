@@ -65,6 +65,15 @@ static void image_dequeue_pak(int pak_id) {
     }
 }
 
+static void image_set_pak_status(int pak_id, e_imagepak_load_status status) {
+    if (status == IMAGEPAK_LOAD_QUEUED) {
+        g_image_data->load_queue.push_back(pak_id);
+    } else {
+        image_dequeue_pak(pak_id);
+    }
+    g_image_data->pak_list[pak_id].load_status = status;
+}
+
 void image_unload_pak(int pak_id) {
     if (!g_image_data || pak_id < 0 || pak_id >= static_cast<int>(g_image_data->pak_list.size())) {
         return;
@@ -75,13 +84,12 @@ void image_unload_pak(int pak_id) {
     auto& pak = g_image_data->pak_list[pak_id];
     delete pak.handle;
     pak.handle = nullptr;
-    pak.load_status = IMAGEPAK_LOAD_IDLE;
-    image_dequeue_pak(pak_id);
+    image_set_pak_status(pak_id, IMAGEPAK_LOAD_IDLE);
 }
 
 static void image_fail_pak(int pak_id) {
     image_unload_pak(pak_id);
-    g_image_data->pak_list[pak_id].load_status = IMAGEPAK_LOAD_FAILED;
+    image_set_pak_status(pak_id, IMAGEPAK_LOAD_FAILED);
 }
 
 static int image_find_pak_id_by_name(const xstring &name) {
@@ -127,7 +135,7 @@ static pak_source pak_source_of(const imagepak_handle& pak) {
 static bool image_load_pak(int pak_id, const pak_source& source) {
     auto& pak = g_image_data->pak_list[pak_id];
     image_unload_pak(pak_id);
-    pak.load_status = IMAGEPAK_LOAD_LOADING;
+    image_set_pak_status(pak_id, IMAGEPAK_LOAD_LOADING);
     pak.handle = new imagepak(static_cast<uint8_t>(pak_id), source.name, source.first_image_id, source.system_sprites,
       source.fonts, source.custom, source.compact);
     if (source.range_from_file) {
@@ -141,7 +149,7 @@ static bool image_load_pak(int pak_id, const pak_source& source) {
     }
 
     pak.entries_num = pak.handle->get_entry_count();
-    pak.load_status = IMAGEPAK_LOAD_LOADED;
+    image_set_pak_status(pak_id, IMAGEPAK_LOAD_LOADED);
     return true;
 }
 
@@ -225,8 +233,7 @@ static bool image_ensure_pak_loaded(int pak_id, e_pak_load_caller caller) {
         if (pak.entries_num == 0) {
             pak.entries_num = pak.handle->get_entry_count();
         }
-        pak.load_status = IMAGEPAK_LOAD_LOADED;
-        image_dequeue_pak(pak_id);
+        image_set_pak_status(pak_id, IMAGEPAK_LOAD_LOADED);
         return true;
     }
 
@@ -282,8 +289,7 @@ bool image_request_pak(int pak_id) {
         return true;
     }
 
-    pak.load_status = IMAGEPAK_LOAD_QUEUED;
-    g_image_data->load_queue.push_back(pak_id);
+    image_set_pak_status(pak_id, IMAGEPAK_LOAD_QUEUED);
     logs::info("VFS: pak-queue: enqueued id=%d name=%s queue_size=%zu",
                pak_id, pak.name.c_str(), g_image_data->load_queue.size());
     return true;
@@ -352,7 +358,7 @@ void image_load_paks() {
         fontpack.id = PACK_FONT;
         image_load_pak(PACK_FONT, pharaoh_fonts);
     } else {
-        fontpack.load_status = IMAGEPAK_LOAD_LOADED;
+        image_set_pak_status(PACK_FONT, IMAGEPAK_LOAD_LOADED);
     }
     data.fonts_loaded = fontpack.load_status == IMAGEPAK_LOAD_LOADED;
 
