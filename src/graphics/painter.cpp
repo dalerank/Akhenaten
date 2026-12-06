@@ -2,9 +2,6 @@
 #include "core/main_thread.h"
 
 #include "core/profiler.h"
-#include "graphics/render_queue.h"
-#include "graphics/img_flags.h"
-#include "graphics/font.h"
 #include "graphics/image.h"
 #include "graphics/render_stats.h"
 #include "graphics/residency_atlas.h"
@@ -14,8 +11,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <string>
-#include <unordered_map>
 
 #include <SDL.h>
 
@@ -215,10 +210,7 @@ bool painter::draw_impl(SDL_Texture* texture, vec2i pos, vec2i offset, vec2i siz
     const float x_scale_factor = scale_x * global_render_scale;
     const float y_scale_factor = scale_y * global_render_scale;
     const float overall_scale_factor = std::min(x_scale_factor, y_scale_factor);
-    bool DOWNSCALED_CITY = false;
-    if (this->global_render_scale < 1.0f) {
-        DOWNSCALED_CITY = true;
-    }
+    const bool downscaled = global_render_scale < 1.0f;
 
     SDL_Texture *draw_tex = nullptr;
     SDL_Rect texture_coords;
@@ -251,7 +243,7 @@ bool painter::draw_impl(SDL_Texture* texture, vec2i pos, vec2i offset, vec2i siz
     const int blend = straight ? (int)SDL_BLENDMODE_BLEND : (int)g_render.premult_alpha();
 
     SDL_FRect screen_coords;
-    if (DOWNSCALED_CITY) {
+    if (downscaled) {
         // hack to prevent ugly dark borders around sprites -- yes, there's DEFINITELY a better way to do this,
         // but I can't be arsed to find it. I tried, I gave up.
         screen_coords = {static_cast<float>(pos.x * this->global_render_scale - 0.25),
