@@ -5,6 +5,7 @@
 #include "figure/figure.h"
 #include "graphics/painter.h"
 #include "graphics/graphics.h"
+#include "graphics/render_device.h"
 #include "graphics/view/view.h"
 #include "graphics/view/zoom.h"
 #include "widget/widget_city.h"
@@ -60,7 +61,7 @@ void figure_snapshot::swap(figure_snapshot &other) noexcept {
 
 void figure_snapshot::reset() {
     if (texture_id_) {
-        graphics_delete_saved_texture(texture_id_);
+        g_render.delete_saved_texture(texture_id_);
         texture_id_ = 0;
     }
     size_ = 0;
@@ -92,7 +93,7 @@ bool figure_snapshot::capture(int figure_id, int size, vec2i crop_offset, e_figu
         const vec2i coord = map_figure_draw_state(f->id).main_pos;
         if (coord.x > 0 || coord.y > 0) {
             const vec2i crop = clamp_crop_to_viewport(view, coord + crop_offset, size);
-            if (const int captured = graphics_save_to_texture(texture_id_, crop, {size, size})) {
+            if (const int captured = g_render.save_texture_from_screen(texture_id_, crop, size, size)) {
                 texture_id_ = captured;
                 size_ = size;
                 captured_ok = true;

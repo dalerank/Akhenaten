@@ -6,7 +6,7 @@ Rendering abstraction over SDL2. Owns the painter, image atlas, fonts, and the U
 
 | File | Purpose |
 |------|---------|
-| `graphics.h / .cpp` | Clipping, primitives, saved textures |
+| `graphics.h / .cpp` | `ImgFlags`, textured background draw (lines, rects, clip and saved textures: `g_render` or `painter`) |
 | `render_queue.h / .cpp` | Render command queue (`render_queue()`): records, sort, execute through `painter` |
 | `painter.h / .cpp` | Sprite drawing: scaling, software clip, atlas lookup; draws through `g_render` |
 | `render_device.h` | Render device interface (`g_render`, `sprite_draw_t`); implemented in `platform/renderer.cpp` |

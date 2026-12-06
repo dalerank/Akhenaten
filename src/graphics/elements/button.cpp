@@ -1,6 +1,7 @@
 #include "button.h"
 
 #include "graphics/graphics.h"
+#include "graphics/render_device.h"
 #include "graphics/image.h"
 #include "graphics/view/view.h"
 #include "graphics/painter.h"
@@ -45,5 +46,5 @@ void ui::textured::button_border_draw(vec2i pos, vec2i size, bool has_focus) {
 }
 
 bool mouse_inside_clip(vec2i p) {
-    return graphics_inside_clip_rectangle(p);
+    return g_render.inside_clip_rectangle(p);
 }

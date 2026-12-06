@@ -87,7 +87,7 @@ void widget_map_editor_draw() {
     map_editor_tool_draw(ctx, data.current_tile);
     render_queue().sort_and_execute(ctx, "editor_draw_tool");
 
-    graphics_reset_clip_rectangle();
+    g_render.reset_clip_rectangle();
     set_render_scale(ctx, 1.0f);
 }
 

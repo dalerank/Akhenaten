@@ -2,6 +2,7 @@
 
 #include "graphics/color.h"
 #include "graphics/graphics.h"
+#include "graphics/render_device.h"
 #include "graphics/screen.h"
 #include "graphics/painter.h"
 void ui::no_resource::graphics_draw_background(painter& ctx, int image_id, float scale, vec2i offset, bool fit) {
@@ -15,8 +16,8 @@ void ui::no_resource::graphics_draw_background(painter& ctx, int image_id, float
 
 void ui::no_resource::button_border_fill(vec2i pos, vec2i size, bool hovered) {
     const color fill = hovered ? COLOR_LIGHT_BLUE : 0xff505050;
-    graphics_fill_rect(pos, size, fill);
-    graphics_draw_rect(pos, size, COLOR_WHITE);
+    g_render.fill_rect(pos, size, fill);
+    g_render.draw_rect(pos, size, COLOR_WHITE);
 }
 
 void ui::no_resource::large_label_fill(vec2i pos, int width_blocks, int type) {

@@ -4,6 +4,7 @@
 #include "graphics/painter.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/font.h"
+#include "graphics/render_device.h"
 #include "graphics/render_stats.h"
 #include "graphics/video.h"
 
@@ -32,11 +33,11 @@ void execute_ui_command(painter& ctx, const ui::cmd_t& cmd) {
         break;
 
     case cmd_t::h_line:
-        graphics_draw_horizontal_line(cmd.pos, cmd.box_width, cmd.clr);
+        g_render.draw_line(cmd.pos, cmd.pos + vec2i{cmd.box_width, 0}, cmd.clr);
         break;
 
     case cmd_t::v_line:
-        graphics_draw_vertical_line(cmd.pos, cmd.box_width, cmd.clr);
+        g_render.draw_line(cmd.pos, cmd.pos + vec2i{0, cmd.box_width}, cmd.clr);
         break;
 
     case cmd_t::panel_outer:
@@ -91,11 +92,11 @@ void execute_ui_command(painter& ctx, const ui::cmd_t& cmd) {
     }
 
     case cmd_t::clip_set:
-        graphics_set_clip_rectangle(cmd.pos, cmd.size);
+        g_render.set_clip_rectangle(cmd.pos, cmd.size.x, cmd.size.y);
         break;
 
     case cmd_t::clip_reset:
-        graphics_reset_clip_rectangle();
+        g_render.reset_clip_rectangle();
         break;
 
     case cmd_t::button_border:
@@ -107,7 +108,7 @@ void execute_ui_command(painter& ctx, const ui::cmd_t& cmd) {
         break;
 
     case cmd_t::shade_rect:
-        graphics_shade_rect(cmd.pos, cmd.size, cmd.image_id);
+        ctx.fill_rect(cmd.pos, cmd.size, color(cmd.image_id) << COLOR_BITSHIFT_ALPHA);
         break;
 
     case cmd_t::large_label: {
@@ -143,21 +144,21 @@ void execute_ui_command(painter& ctx, const ui::cmd_t& cmd) {
 
     case cmd_t::cursor_insert: {
         const vec2i c = cmd.pos + vec2i{text_cursor_x_offset(), text_cursor_y_offset()};
-        graphics_draw_horizontal_line(vec2i{c.x - 3, c.y - 3}, 4, COLOR_WHITE);
-        graphics_draw_vertical_line(vec2i{c.x - 1, c.y - 3}, 16, COLOR_WHITE);
-        graphics_draw_horizontal_line(vec2i{c.x - 3, c.y + 14}, 4, COLOR_WHITE);
+        g_render.draw_line(vec2i{c.x - 3, c.y - 3}, vec2i{c.x + 1, c.y - 3}, COLOR_WHITE);
+        g_render.draw_line(vec2i{c.x - 1, c.y - 3}, vec2i{c.x - 1, c.y + 13}, COLOR_WHITE);
+        g_render.draw_line(vec2i{c.x - 3, c.y + 14}, vec2i{c.x + 1, c.y + 14}, COLOR_WHITE);
         text_cursor_consume_capture();
         break;
     }
     case cmd_t::cursor_block: {
         const int w = cmd.box_width > 0 ? cmd.box_width : text_cursor_width();
-        graphics_fill_rect(cmd.pos + vec2i{text_cursor_x_offset(), 14}, vec2i{w, 2}, COLOR_WHITE);
+        ctx.fill_rect(cmd.pos + vec2i{text_cursor_x_offset(), 14}, vec2i{w, 2}, COLOR_WHITE);
         text_cursor_consume_capture();
         break;
     }
 
     case cmd_t::saved_texture:
-        graphics_draw_from_texture(cmd.image_id, cmd.pos, cmd.size);
+        g_render.draw_saved_texture_to_screen(cmd.image_id, cmd.pos.x, cmd.pos.y, cmd.size.x, cmd.size.y);
         break;
 
     case cmd_t::background:
@@ -165,11 +166,11 @@ void execute_ui_command(painter& ctx, const ui::cmd_t& cmd) {
         break;
 
     case cmd_t::line:
-        graphics_draw_line(cmd.pos, cmd.size, cmd.clr);
+        g_render.draw_line(cmd.pos, cmd.size, cmd.clr);
         break;
 
     case cmd_t::pixel:
-        graphics_draw_pixel(cmd.pos, cmd.clr);
+        g_render.draw_pixel(cmd.pos, cmd.clr);
         break;
 
     case cmd_t::panel_outer_exact:

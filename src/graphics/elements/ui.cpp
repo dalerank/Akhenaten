@@ -11,6 +11,7 @@
 #include "panel.h"
 #include "graphics/text.h"
 #include "graphics/font.h"
+#include "graphics/render_device.h"
 #include "core/svector.h"
 #include "core/log.h"
 #include "graphics/graphics.h"
@@ -663,7 +664,7 @@ generic_button& ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, 
         generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4, button_none, button_none, 0, 0});
     generic_button& gbutton = g_state.buttons.back().g_button;
     gbutton.hovered = (is_mouse_over(gbutton, vec2i{0, 0}) || selected) && !readonly;
-    gbutton.clip = graphics_clip_rectangle();
+    gbutton.clip = g_render.clip_rectangle();
 
     if (small_panel) {
         push(cmd_t::small_panel, Pos{offset + pos}, BoxWidth{size.x / 16}, ImageId{gbutton.hovered ? 1 : 2},

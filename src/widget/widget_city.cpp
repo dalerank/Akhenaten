@@ -142,7 +142,7 @@ void set_city_clip_rectangle(painter &ctx) {
     OZZY_PROFILER_FUNCTION();
     vec2i view_pos = ctx.view->offset;
     vec2i view_size = ctx.view->size_pixels;
-    graphics_set_clip_rectangle(view_pos, view_size);
+    g_render.set_clip_rectangle(view_pos, view_size.x, view_size.y);
 }
 
 void screen_city_t::update_zoom_level(painter &ctx) {
@@ -1190,7 +1190,7 @@ void screen_city_t::draw(painter &ctx) {
         draw_without_overlay(ctx, 0);
     }
 
-    graphics_reset_clip_rectangle();
+    g_render.reset_clip_rectangle();
     set_render_scale(ctx, 1.0f);
 }
 
@@ -1209,7 +1209,7 @@ void screen_city_t::draw_for_figure(painter &ctx, int figure_id) {
     }
 
     animation_timers().redraw_read_only = was_read_only;
-    graphics_reset_clip_rectangle();
+    g_render.reset_clip_rectangle();
 }
 
 // INPUT HANDLING

@@ -2,34 +2,9 @@
 #include "graphics/image.h"
 #include "graphics/painter.h"
 
-#include "graphics/render_device.h"
 #include "graphics/screen.h"
 
 #include <algorithm>
-
-void graphics_draw_line(vec2i start, vec2i end, color color) {
-    g_render.draw_line(start, end, color);
-}
-void graphics_draw_vertical_line(vec2i start, int ny, color color) {
-    g_render.draw_line(start, vec2i{start.x, start.y + ny}, color);
-}
-void graphics_draw_horizontal_line(vec2i start, int nx, color color) {
-    g_render.draw_line(start, vec2i{start.x + nx, start.y}, color);
-}
-void graphics_draw_pixel(vec2i pixel, color color) {
-    g_render.draw_pixel(pixel, color);
-}
-void graphics_draw_rect(vec2i start, vec2i size, color color) {
-    g_render.draw_rect(start, size, color);
-}
-void graphics_fill_rect(vec2i start, vec2i size, color color) {
-    g_render.fill_rect(start, size, color);
-}
-
-void graphics_shade_rect(vec2i start, vec2i size, int darkness) {
-    color alpha = (darkness << COLOR_BITSHIFT_ALPHA);
-    g_render.fill_rect(start, size, alpha);
-}
 
 void ui::textured::graphics_draw_background(painter& ctx, int image_id, float scale, vec2i offset, bool fit) {
     const image_t* img = image_get(image_id);

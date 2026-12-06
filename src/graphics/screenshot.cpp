@@ -342,7 +342,7 @@ static void create_full_city_screenshot() {
     int base_height = image_set_loop_height_limits(mm_view.min.y, mm_view.max.y);
     int size;
     camera_zoom().set_value(100);
-    graphics_set_clip_rectangle({0, TOP_MENU_HEIGHT}, {canvas_width, canvas_height});
+    g_render.set_clip_rectangle({0, TOP_MENU_HEIGHT}, canvas_width, canvas_height);
 
     view.set_screen_size(canvas_width + widget_sidebar_city_offset_max(), canvas_height + TOP_MENU_HEIGHT);
     int current_height = base_height;
@@ -380,7 +380,7 @@ static void create_full_city_screenshot() {
     camera_zoom().zoom = saved_zoom;
     camera_zoom().target = saved_zoom_target;
 
-    graphics_reset_clip_rectangle();
+    g_render.reset_clip_rectangle();
 
     if (!error) {
         image_finish();

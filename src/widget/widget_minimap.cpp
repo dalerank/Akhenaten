@@ -4,6 +4,7 @@
 #include "core/profiler.h"
 #include "graphics/elements/ui.h"
 #include "graphics/graphics.h"
+#include "graphics/render_device.h"
 #include "graphics/screen.h"
 #include "graphics/view/lookup.h"
 #include "graphics/view/view.h"
@@ -226,7 +227,7 @@ bool minimap_window::draw_figure(vec2i screen, tile2i point) {
     }
 
     if (immediate) {
-        graphics_draw_pixel(screen, color);
+        g_render.draw_pixel(screen, color);
     } else {
         ui::push(ui::cmd_t::pixel, ui::opt::Pos{screen}, ui::opt::TextColor{color});
     }
@@ -387,7 +388,7 @@ void minimap_window::draw_viewport_rectangle() {
 }
 
 void minimap_window::clear() {
-    graphics_clear_saved_texture(cached_texture, 0xff000000);
+    g_render.clear_saved_texture(cached_texture, 0xff000000);
 }
 
 void minimap_window::draw(UiFlags flags) {
@@ -484,11 +485,11 @@ void rebuild_minimap_preview() {
         camera().init();
     }
 
-    // Drop the previous preview texture. graphics_save_to_texture only reuses a
+    // Drop the previous preview texture. g_render.save_texture_from_screen only reuses a
     // texture of the same size, and the saved-texture pool holds 8 entries, so
     // leaking one per rebuild overflows it after a handful of map clicks.
     if (g_minimap_preview.texture_id > 0) {
-        graphics_delete_saved_texture(g_minimap_preview.texture_id);
+        g_render.delete_saved_texture(g_minimap_preview.texture_id);
         g_minimap_preview.texture_id = 0;
     }
 
@@ -526,12 +527,12 @@ void rebuild_minimap_preview() {
     g_minimap_window.enemy_color = ENEMY_COLOR_BY_CLIMATE[scenario().climate];
     g_minimap_window.cached_texture = g_minimap_preview.texture_id;
 
-    graphics_set_clip_rectangle(capture_pos, native);
+    g_render.set_clip_rectangle(capture_pos, native.x, native.y);
     fill_with_minimap_water(capture_pos, native);
     g_minimap_window.immediate = true;
     g_minimap_window.draw(UiFlags_None);
     g_minimap_window.immediate = false;
-    g_minimap_preview.texture_id = graphics_save_to_texture(-1, capture_pos, native);
+    g_minimap_preview.texture_id = g_render.save_texture_from_screen(-1, capture_pos, native.x, native.y);
 
     vec2i final_size = native;
     const vec2i target = g_minimap_preview.generate_size;
@@ -544,12 +545,12 @@ void rebuild_minimap_preview() {
         };
         const int src_id = g_minimap_preview.texture_id;
 
-        graphics_reset_clip_rectangle();
-        graphics_set_clip_rectangle(capture_pos, target);
+        g_render.reset_clip_rectangle();
+        g_render.set_clip_rectangle(capture_pos, target.x, target.y);
         fill_with_minimap_water(capture_pos, target);
-        graphics_draw_from_texture(src_id, centered, fitted);
-        g_minimap_preview.texture_id = graphics_save_to_texture(-1, capture_pos, target);
-        graphics_delete_saved_texture(src_id);
+        g_render.draw_saved_texture_to_screen(src_id, centered.x, centered.y, fitted.x, fitted.y);
+        g_minimap_preview.texture_id = g_render.save_texture_from_screen(-1, capture_pos, target.x, target.y);
+        g_render.delete_saved_texture(src_id);
         final_size = target;
     }
 
@@ -558,10 +559,10 @@ void rebuild_minimap_preview() {
         std::max(native.x, final_size.x),
         std::max(native.y, final_size.y),
     };
-    graphics_reset_clip_rectangle();
-    graphics_set_clip_rectangle(capture_pos, wipe);
+    g_render.reset_clip_rectangle();
+    g_render.set_clip_rectangle(capture_pos, wipe.x, wipe.y);
     make_painter().fill_rect(capture_pos, wipe, COLOR_BLACK);
-    graphics_reset_clip_rectangle();
+    g_render.reset_clip_rectangle();
 
     g_minimap_window.draw_size = saved_draw_size;
     g_minimap_window.absolute_tile = saved_absolute;
