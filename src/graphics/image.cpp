@@ -616,18 +616,13 @@ const image_t* image_get(int id) {
 }
 
 const image_t* image_letter(int letter_id) {
-    auto& data = *g_image_data;
-    auto fontpak = data.pak_list[PACK_FONT].handle;
-    if (letter_id >= IMAGE_FONT_MULTIBYTE_OFFSET) {
+    constexpr int letter_ids_from_here_are_image_ids = IMAGE_FONT_MULTIBYTE_OFFSET;
+    if (letter_id >= letter_ids_from_here_are_image_ids) {
         return image_get(letter_id);
     }
 
-    if (letter_id < IMAGE_FONT_MULTIBYTE_OFFSET) {
-        const int image_id = image_id_from_group(PACK_FONT, 1) + letter_id;
-        return image_get(image_id);
-    }
-
-    return nullptr;
+    const int font_glyph_offset = letter_id;
+    return image_get(image_id_from_group(PACK_FONT, 1) + font_glyph_offset);
 }
 
 int image_t::isometric_size() const {
