@@ -192,8 +192,8 @@ void execute_ui_command(painter& ctx, const ui::cmd_t& cmd) {
     case cmd_t::texture_icon:
         if (cmd.sdl_texture) {
             painter tex_ctx = make_painter();
-            tex_ctx.draw((SDL_Texture*)cmd.sdl_texture, cmd.pos, {0, 0}, cmd.size, cmd.mask, cmd.scale, cmd.scale, 0,
-              (ImgFlags)cmd.img_flags);
+            tex_ctx.draw(sprite_request{(SDL_Texture*)cmd.sdl_texture, {0, 0}, cmd.size, cmd.pos, cmd.scale, cmd.scale,
+              cmd.mask, 0, (ImgFlags)cmd.img_flags});
         }
         break;
 

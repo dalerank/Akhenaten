@@ -1,6 +1,7 @@
 #include "graphics/residency_atlas.h"
 
 #include "graphics/render_stats.h"
+#include "graphics/sprite_clip.h"
 
 #include "graphics/render_device.h"
 #include "core/frame_hooks.h"
@@ -617,7 +618,8 @@ void snapshot_counters() {
 
 }
 
-bool resolve(SDL_Texture* src, vec2i offset, vec2i size, bool grayscale, SDL_Texture*& out_tex, SDL_Rect& out_src) {
+bool resolve(SDL_Texture* src, vec2i offset, vec2i size, bool grayscale, SDL_Texture*& out_tex,
+  sprite_src_rect& out_src) {
     if (!g_enabled || src == nullptr) {
         return false;
     }
@@ -656,7 +658,7 @@ bool resolve(SDL_Texture* src, vec2i offset, vec2i size, bool grayscale, SDL_Tex
     }
 
     out_tex = g_atlas;
-    out_src = SDL_Rect{it->second.x, it->second.y, it->second.w, it->second.h};
+    out_src = sprite_src_rect{it->second.x, it->second.y, it->second.w, it->second.h};
     g_cnt_hit.fetch_add(1, std::memory_order_relaxed);
     return true;
 }

@@ -248,7 +248,8 @@ void clouds_t::draw_cloud(painter &ctx, const image_t *img, const vec2i pos, con
         img->height,
     };
 
-    ctx.draw(texture, pos, img->atlas.offset, size, color, scale_x, scale_y, angle, ImgFlag_Alpha, true);
+    ctx.draw(sprite_request{
+      texture, img->atlas.offset, size, pos, scale_x, scale_y, color, angle, ImgFlag_Alpha | ImgFlag_Linear});
 }
 
 void clouds_t::draw(painter &ctx, const vec2i offset, const vec2i view_size) {

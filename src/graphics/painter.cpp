@@ -7,29 +7,115 @@
 #include "graphics/residency_atlas.h"
 #include "graphics/texture_alpha.h"
 #include "graphics/render_device.h"
+#include "graphics/sprite_clip.h"
 #include "graphics/view/view.h"
 
 #include <algorithm>
-#include <cmath>
 
-#include <SDL.h>
+struct sprite_source {
+    SDL_Texture* texture = nullptr;
+    sprite_src_rect src;
+    bool resident = false;
+};
 
-void painter::draw(SDL_Texture *texture, vec2i pos, vec2i offset, vec2i size, color color, float scale_x, float scale_y,
-                   double angle, ImgFlags flags, const bool force_linear) {
-    OZZY_PROFILER_FUNCTION();
-    const bool use_grayscale = !!(flags & ImgFlag_Grayscale);
-    const bool drawn = use_grayscale
-                         ? draw_grayscale(texture, pos, offset, size, scale_x, scale_y, angle,
-                             flags & ~ImgFlag_Grayscale, force_linear)
-                         : draw_impl(texture, pos, offset, size, color, scale_x, scale_y, angle, flags, force_linear);
-
-    const bool debug = !!(flags & ImgFlag_Debug);
-    if (debug && drawn) {
-        const vec2i scaled_size{
-          (int)(size.x * scale_x * global_render_scale), (int)(size.y * scale_y * global_render_scale)};
-        render_queue().push_debug(render_command_t::ert_draw_rect, render_cmd::Pixel{pos * global_render_scale},
-          render_cmd::Size{scaled_size}, render_cmd::Mask{COLOR_RED}, render_cmd::Location{SOURCE_LOCATION});
+static bool choose_source(const sprite_request& req, bool grayscale, sprite_source& out) {
+    const bool found
+      = res_atlas::enabled() && res_atlas::resolve(req.texture, req.offset, req.size, grayscale, out.texture, out.src);
+    out.resident = found && res_atlas::render_enabled();
+    if (out.resident) {
+        return true;
     }
+
+    out.texture = grayscale ? g_render.grayscale_texture(req.texture, req.offset, req.size) : req.texture;
+    if (out.texture == nullptr) {
+        return false;
+    }
+    out.src = grayscale ? sprite_src_rect{0, 0, req.size.x, req.size.y}
+                        : sprite_src_rect{req.offset.x, req.offset.y, req.size.x, req.size.y};
+    return true;
+}
+
+struct sprite_tint {
+    uint8_t r, g, b, a;
+    int blend;
+};
+
+static sprite_tint tint_and_blend(color tint, ImgFlags flags, SDL_Texture* texture) {
+    int mod_r = (tint & COLOR_CHANNEL_RED) >> COLOR_BITSHIFT_RED;
+    int mod_g = (tint & COLOR_CHANNEL_GREEN) >> COLOR_BITSHIFT_GREEN;
+    int mod_b = (tint & COLOR_CHANNEL_BLUE) >> COLOR_BITSHIFT_BLUE;
+    const int mod_a = (tint & COLOR_CHANNEL_ALPHA) >> COLOR_BITSHIFT_ALPHA;
+
+    // Faded draws stay in the premultiplied blend mode by scaling the tint with the alpha, so a
+    // run of sprites never switches blend mode (which ends an SDL batch). Only PNG textures with
+    // straight alpha keep the plain blend.
+    const bool alpha = !!(flags & ImgFlag_Alpha);
+    const bool straight = alpha && texture_alpha::is_straight(texture);
+    if (alpha && !straight) {
+        mod_r = (mod_r * mod_a + 127) / 255;
+        mod_g = (mod_g * mod_a + 127) / 255;
+        mod_b = (mod_b * mod_a + 127) / 255;
+    }
+    const int blend = straight ? (int)g_render.straight_alpha() : (int)g_render.premult_alpha();
+    return {(uint8_t)mod_r, (uint8_t)mod_g, (uint8_t)mod_b, (uint8_t)mod_a, blend};
+}
+
+static sprite_dst_rect place_sprite(vec2i pos, vec2i size, float render_scale, float x_scale_factor,
+  float y_scale_factor) {
+    if (render_scale < 1.0f) {
+        // hack to prevent ugly dark borders around sprites -- yes, there's DEFINITELY a better way to do this,
+        // but I can't be arsed to find it. I tried, I gave up.
+        return {static_cast<float>(pos.x * render_scale - 0.25), static_cast<float>(pos.y * render_scale - 0.25),
+          static_cast<float>(size.x * x_scale_factor + 0.5), static_cast<float>(size.y * y_scale_factor + 0.5)};
+    }
+    return {pos.x * render_scale, pos.y * render_scale, size.x * x_scale_factor, size.y * y_scale_factor};
+}
+
+static bool submit_sprite(const sprite_request& req, float render_scale) {
+    if (req.texture == nullptr) {
+        return false;
+    }
+
+    const bool grayscale = !!(req.flags & ImgFlag_Grayscale);
+    sprite_source source;
+    if (!choose_source(req, grayscale, source)) {
+        return false;
+    }
+
+    color tint = grayscale ? COLOR_WHITE : req.tint;
+    if (!tint) {
+        tint = COLOR_MASK_NONE;
+    }
+    const sprite_tint mod = tint_and_blend(tint, req.flags, req.texture);
+
+    const float x_scale_factor = req.scale_x * render_scale;
+    const float y_scale_factor = req.scale_y * render_scale;
+    sprite_dst_rect dst = place_sprite(req.pos, req.size, render_scale, x_scale_factor, y_scale_factor);
+
+    const bool mirrored = !!(req.flags & ImgFlag_Mirrored);
+    const rect clip = g_render.clip_rectangle();
+    if (clip.valid() && req.angle == 0.0 && !clip_sprite(source.src, dst, clip, mirrored)) {
+        return false;
+    }
+
+    const bool linear = !!(req.flags & ImgFlag_Linear) || std::min(x_scale_factor, y_scale_factor) < 1.0f;
+    render_stats::note_draw(source.texture, mod.blend, linear, source.resident);
+    g_render.draw_sprite(sprite_draw_t{g_render.material(source.texture, mod.blend, linear), source.src.x, source.src.y,
+      source.src.w, source.src.h, dst.x, dst.y, dst.w, dst.h, mod.r, mod.g, mod.b, mod.a, req.angle, mirrored});
+    return true;
+}
+
+void painter::draw(const sprite_request& req) {
+    main_thread::check("painter::draw");
+    OZZY_PROFILER_FUNCTION();
+    if (!submit_sprite(req, global_render_scale) || !(req.flags & ImgFlag_Debug)) {
+        return;
+    }
+
+    const vec2i scaled_size{
+      (int)(req.size.x * req.scale_x * global_render_scale), (int)(req.size.y * req.scale_y * global_render_scale)};
+    render_queue().push_debug(render_command_t::ert_draw_rect, render_cmd::Pixel{req.pos * global_render_scale},
+      render_cmd::Size{scaled_size}, render_cmd::Mask{COLOR_RED}, render_cmd::Location{SOURCE_LOCATION});
 }
 
 void painter::draw_image(const image_t *img, vec2i pos, color color, float scale, ImgFlags flags) {
@@ -46,7 +132,7 @@ void painter::draw_image(const image_t *img, vec2i pos, color color, float scale
     vec2i offset = img->atlas.offset;
     vec2i size = { img->width, img->height };
     if (offset.x >= 0 && offset.y >= 0) {
-        draw(img->atlas.p_atlas->texture, pos, offset, size, color, scale, scale, 0, flags);
+        draw(sprite_request{img->atlas.p_atlas->texture, offset, size, pos, scale, scale, color, 0, flags});
     }
 }
 
@@ -193,161 +279,6 @@ const image_t* painter::img_isometric(int image_id, vec2i p, color color_mask, f
         draw_drawtile(img->isometric_top, p, color_mask, scale, flags);
     }
     return img;
-}
-
-bool painter::draw_impl(SDL_Texture* texture, vec2i pos, vec2i offset, vec2i size, color color, float scale_x,
-  float scale_y, double angle, ImgFlags flags, const bool force_linear, const bool grayscale) {
-    main_thread::check("painter::draw_impl");
-    OZZY_PROFILER_FUNCTION();
-    if (texture == nullptr) {
-        return false;
-    }
-
-    if (!color) {
-        color = COLOR_MASK_NONE;
-    }
-
-    const float x_scale_factor = scale_x * global_render_scale;
-    const float y_scale_factor = scale_y * global_render_scale;
-    const float overall_scale_factor = std::min(x_scale_factor, y_scale_factor);
-    const bool downscaled = global_render_scale < 1.0f;
-
-    SDL_Texture *draw_tex = nullptr;
-    SDL_Rect texture_coords;
-    const bool found
-      = res_atlas::enabled() && res_atlas::resolve(texture, offset, size, grayscale, draw_tex, texture_coords);
-    const bool resident = found && res_atlas::render_enabled();
-    if (!resident) {
-        draw_tex = grayscale ? g_render.grayscale_texture(texture, offset, size) : texture;
-        if (draw_tex == nullptr) {
-            return false;
-        }
-        texture_coords = grayscale ? SDL_Rect{0, 0, size.x, size.y} : SDL_Rect{offset.x, offset.y, size.x, size.y};
-    }
-
-    int mod_r = (color & COLOR_CHANNEL_RED) >> COLOR_BITSHIFT_RED;
-    int mod_g = (color & COLOR_CHANNEL_GREEN) >> COLOR_BITSHIFT_GREEN;
-    int mod_b = (color & COLOR_CHANNEL_BLUE) >> COLOR_BITSHIFT_BLUE;
-    const int mod_a = (color & COLOR_CHANNEL_ALPHA) >> COLOR_BITSHIFT_ALPHA;
-
-    // Faded draws stay in the premultiplied blend mode by scaling the tint with the alpha, so a
-    // run of sprites never switches blend mode (which ends an SDL batch). Only PNG textures with
-    // straight alpha keep the plain blend.
-    const bool alpha = !!(flags & ImgFlag_Alpha);
-    const bool straight = alpha && texture_alpha::is_straight(texture);
-    if (alpha && !straight) {
-        mod_r = (mod_r * mod_a + 127) / 255;
-        mod_g = (mod_g * mod_a + 127) / 255;
-        mod_b = (mod_b * mod_a + 127) / 255;
-    }
-    const int blend = straight ? (int)SDL_BLENDMODE_BLEND : (int)g_render.premult_alpha();
-
-    SDL_FRect screen_coords;
-    if (downscaled) {
-        // hack to prevent ugly dark borders around sprites -- yes, there's DEFINITELY a better way to do this,
-        // but I can't be arsed to find it. I tried, I gave up.
-        screen_coords = {static_cast<float>(pos.x * this->global_render_scale - 0.25),
-                         static_cast<float>(pos.y * this->global_render_scale - 0.25),
-                         static_cast<float>(size.x * x_scale_factor + 0.5),
-                         static_cast<float>(size.y * y_scale_factor + 0.5)};
-    } else {
-        screen_coords = {pos.x * this->global_render_scale,
-                         pos.y * this->global_render_scale,
-                         size.x * x_scale_factor,
-                         size.y * y_scale_factor};
-    }
-
-    {
-        const rect clip = g_render.clip_rectangle();
-        if (clip.valid() && angle == 0.0) {
-            const float clip_l = (float)clip.mn.x;
-            const float clip_t = (float)clip.mn.y;
-            const float clip_r = (float)clip.mx.x;
-            const float clip_b = (float)clip.mx.y;
-
-            if (screen_coords.x + screen_coords.w <= clip_l || screen_coords.x >= clip_r
-                || screen_coords.y + screen_coords.h <= clip_t || screen_coords.y >= clip_b
-                || screen_coords.w <= 0.f || screen_coords.h <= 0.f) {
-                return false;
-            }
-
-            const bool mirrored = !!(flags & ImgFlag_Mirrored);
-            const SDL_FRect full_dst = screen_coords;
-            const SDL_Rect full_src = texture_coords;
-            float src_x = (float)texture_coords.x;
-            float src_y = (float)texture_coords.y;
-            float src_w = (float)texture_coords.w;
-            float src_h = (float)texture_coords.h;
-
-            if (screen_coords.x < clip_l) {
-                const float cut = clip_l - screen_coords.x;
-                const float cut_src = cut * (src_w / screen_coords.w);
-                if (!mirrored) {
-                    src_x += cut_src;
-                }
-                src_w -= cut_src;
-                screen_coords.x = clip_l;
-                screen_coords.w -= cut;
-            }
-            if (screen_coords.w > 0.f && screen_coords.x + screen_coords.w > clip_r) {
-                const float cut = screen_coords.x + screen_coords.w - clip_r;
-                const float cut_src = cut * (src_w / screen_coords.w);
-                if (mirrored) {
-                    src_x += cut_src;
-                }
-                src_w -= cut_src;
-                screen_coords.w -= cut;
-            }
-            if (screen_coords.h > 0.f && screen_coords.y < clip_t) {
-                const float cut = clip_t - screen_coords.y;
-                const float cut_src = cut * (src_h / screen_coords.h);
-                src_y += cut_src;
-                src_h -= cut_src;
-                screen_coords.y = clip_t;
-                screen_coords.h -= cut;
-            }
-            if (screen_coords.h > 0.f && screen_coords.y + screen_coords.h > clip_b) {
-                const float cut = screen_coords.y + screen_coords.h - clip_b;
-                const float cut_src = cut * (src_h / screen_coords.h);
-                src_h -= cut_src;
-                screen_coords.h -= cut;
-            }
-
-            // Keep src/dst aspect matched: round src after float clip, then drop
-            // draws that would leave a sub-pixel garbage column at the edge.
-            texture_coords.x = (int)std::lround(src_x);
-            texture_coords.y = (int)std::lround(src_y);
-            texture_coords.w = (int)std::lround(src_w);
-            texture_coords.h = (int)std::lround(src_h);
-            if (texture_coords.w <= 0 || texture_coords.h <= 0
-                || screen_coords.w < 0.5f || screen_coords.h < 0.5f) {
-                return false;
-            }
-
-            // Re-place dst from the rounded src: rounding shifts the src by up to half a texel, which
-            // at zoom-in is several pixels and opens a gap along the row of tiles crossing the clip edge.
-            // The overhang this leaves past the clip edge is cut by the renderer's clip rect.
-            const float kx = full_dst.w / (float)full_src.w;
-            const float ky = full_dst.h / (float)full_src.h;
-            const float lead_x = (float)(texture_coords.x - full_src.x) * kx;
-            screen_coords.w = (float)texture_coords.w * kx;
-            screen_coords.h = (float)texture_coords.h * ky;
-            screen_coords.x = mirrored ? full_dst.x + full_dst.w - lead_x - screen_coords.w : full_dst.x + lead_x;
-            screen_coords.y = full_dst.y + (float)(texture_coords.y - full_src.y) * ky;
-        }
-    }
-
-    const bool linear = force_linear || overall_scale_factor < 1.0f;
-    render_stats::note_draw(draw_tex, blend, linear, resident);
-    g_render.draw_sprite(sprite_draw_t{g_render.material(draw_tex, blend, linear), texture_coords.x, texture_coords.y, texture_coords.w, texture_coords.h,
-      screen_coords.x, screen_coords.y, screen_coords.w, screen_coords.h, (uint8_t)mod_r, (uint8_t)mod_g,
-      (uint8_t)mod_b, (uint8_t)mod_a, angle, !!(flags & ImgFlag_Mirrored)});
-    return true;
-}
-
-auto painter::draw_grayscale(SDL_Texture* texture, vec2i pos, vec2i offset, vec2i size, float scale_x, float scale_y,
-  double angle, ImgFlags flags, bool force_linear) -> bool {
-    return draw_impl(texture, pos, offset, size, COLOR_WHITE, scale_x, scale_y, angle, flags, force_linear, true);
 }
 
 painter make_painter() {

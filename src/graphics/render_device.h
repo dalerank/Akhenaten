@@ -80,6 +80,7 @@ struct graphics_renderer_interface {
     void clear_saved_texture(int image_id, color clr);
     void set_texture_scale_mode(SDL_Texture* texture, float scale_factor, bool force_linear);
     unsigned int premult_alpha();
+    unsigned int straight_alpha();
 
     vec2i get_max_image_size();
 

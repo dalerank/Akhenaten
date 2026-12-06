@@ -9,6 +9,7 @@ enum ImgFlag_ {
     ImgFlag_Mirrored = (1 << 3),
     ImgFlag_InternalOffset = (1 << 4),
     ImgFlag_Debug = (1 << 5),
+    ImgFlag_Linear = (1 << 6),
 };
 
 using ImgFlags = uint32_t;

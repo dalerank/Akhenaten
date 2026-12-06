@@ -9,7 +9,8 @@ Rendering abstraction over SDL2. Owns the painter, image atlas, fonts, and the U
 | `img_flags.h` | `ImgFlags` for painter draws (lines, rects, clip and saved textures go through `g_render` or `painter`) |
 | `graphics.h` | Only `image.h` + `img_flags.h` + `render_queue.h`, for the four `building/` files whose include of it is a baselined layer violation; new code includes the specific header |
 | `render_queue.h / .cpp` | Render command queue (`render_queue()`): records, sort, execute through `painter` |
-| `painter.h / .cpp` | Sprite drawing: scaling, software clip, atlas lookup; draws through `g_render` |
+| `painter.h / .cpp` | Sprite drawing: image anchoring, `sprite_request` submission (atlas lookup, tint, scaling); draws through `g_render` |
+| `sprite_clip.h / .cpp` | `clip_sprite`: software clip of a sprite's source/screen rects against the clip rectangle |
 | `render_device.h` | Render device interface (`g_render`, `sprite_draw_t`); implemented in `platform/renderer.cpp` |
 | `screen.h / .cpp` | Global screen state (width, height, dialog offset) |
 | `image.h / .cpp` | Image atlas management: SDL texture loading/caching |
@@ -72,9 +73,11 @@ non-ground record). The sort moves keys; records stay where they were recorded.
 
 ### painter → device
 
-`painter` resolves the image, swaps the texture for a residency-atlas page rect
-(`res_atlas::resolve`), computes scale and the software clip and hands a `sprite_draw_t` to
-`g_render.draw_sprite`. The device (`platform/renderer.cpp`) queues sprites; `flush_sprites()` merges
+`painter` resolves the image and anchors it; every sprite then goes through `painter::draw(sprite_request)`
+(texture, source offset/size, position, scale, tint, angle, `ImgFlags`: `ImgFlag_Grayscale` draws the gray copy,
+`ImgFlag_Linear` forces linear filtering). It picks the source (residency-atlas slot from `res_atlas::resolve`, the
+gray copy or the original texture), the tint and blend, scales to screen coordinates, clips with `clip_sprite`
+(`sprite_clip.h`) and hands a `sprite_draw_t` to `g_render.draw_sprite`. The device (`platform/renderer.cpp`) queues sprites; `flush_sprites()` merges
 consecutive sprites with the same material and clip into one `SDL_RenderGeometry`. Every primitive,
 texture create/destroy or read-back flushes the queue first.
 

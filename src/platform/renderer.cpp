@@ -622,6 +622,10 @@ unsigned int graphics_renderer_interface::premult_alpha() {
     return ::premult_alpha;
 }
 
+unsigned int graphics_renderer_interface::straight_alpha() {
+    return SDL_BLENDMODE_BLEND;
+}
+
 void graphics_renderer_interface::create_custom_texture(int type, int width, int height) {
     flush_sprites();
     auto &data = g_renderer_data;
