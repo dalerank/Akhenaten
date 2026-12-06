@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <array>
+#include <limits>
 
 #include "graphics/render_device.h"
 
@@ -474,25 +475,30 @@ const image_t *image_next_close_get(image_desc desc, bool &last, int &last_index
         return nullptr;
     }
 
-    auto ids = pak->image_ids();
-    svector<uint16_t, imagepak::PAK_GROUPS_MAX> sorted_ids;
-    std::copy(ids.begin(), ids.end(), std::back_inserter(sorted_ids));
-    const int start = ids[desc.id];
-
-    std::sort(sorted_ids.begin(), sorted_ids.end());
-    auto it = std::lower_bound(sorted_ids.begin(), sorted_ids.end(), start);
-    if (it == sorted_ids.end()) {
+    const auto ids = pak->image_ids();
+    if (desc.id < 0 || desc.id >= static_cast<int>(ids.size())) {
         return nullptr;
     }
 
-    if (*it == sorted_ids.back()) {
+    const int start = ids[desc.id];
+    int groups_at_start = 0;
+    int max_start = start;
+    int next_start = std::numeric_limits<int>::max();
+    for (const uint16_t group_start : ids) {
+        groups_at_start += (group_start == start) ? 1 : 0;
+        max_start = std::max<int>(max_start, group_start);
+        if (group_start > start) {
+            next_start = std::min<int>(next_start, group_start);
+        }
+    }
+
+    if (start == max_start) {
         last = true;
         last_index = pak->get_entry_count();
         return nullptr;
     }
 
-    const int end = *(it + 1);
-
+    const int end = (groups_at_start > 1) ? start : next_start;
     return pak->get_image(end, true);
 }
 
