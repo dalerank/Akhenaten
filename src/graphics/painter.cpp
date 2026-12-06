@@ -158,6 +158,11 @@ const image_t *painter::img_generic(const image_t *img, vec2i p, color color_mas
     return img;
 }
 
+void painter::draw_drawtile(const image_t* img, vec2i pos, color color_mask, float scale, ImgFlags flags) {
+    pos.y += HALF_TILE_HEIGHT_PIXELS * (img->isometric_size() + 1) - img->height;
+    draw_image(img, pos, color_mask, scale, flags);
+}
+
 const image_t *painter::isometric_from_drawtile(int image_id, vec2i pos, color color_mask, ImgFlags flags) {
     OZZY_PROFILER_FUNCTION();
 
@@ -166,9 +171,7 @@ const image_t *painter::isometric_from_drawtile(int image_id, vec2i pos, color c
         return nullptr;
     }
 
-    pos.y += HALF_TILE_HEIGHT_PIXELS * (img->isometric_size() + 1) - img->height;
-
-    draw_image(img, pos, color_mask, 1.f, flags);
+    draw_drawtile(img, pos, color_mask, 1.f, flags);
     return img;
 }
 
@@ -176,17 +179,12 @@ const image_t *painter::isometric_from_drawtile_top(int image_id, vec2i pos, col
     OZZY_PROFILER_FUNCTION();
 
     const image_t *img = image_get(image_id);
-    if (!img) {
+    if (!img || !img->isometric_top) {
         return nullptr;
     }
-    const image_t *img_top = img->isometric_top;
-    if (!img_top) {
-        return nullptr;
-    }
-    pos.y += HALF_TILE_HEIGHT_PIXELS * (img_top->isometric_size() + 1) - img_top->height;
 
-    draw_image(img_top, pos, color_mask, 1.f, flags);
-    return img_top;
+    draw_drawtile(img->isometric_top, pos, color_mask, 1.f, flags);
+    return img->isometric_top;
 }
 
 const image_t* painter::img_isometric(int image_id, vec2i p, color color_mask, float scale, ImgFlags flags) {
@@ -195,8 +193,11 @@ const image_t* painter::img_isometric(int image_id, vec2i p, color color_mask, f
         return nullptr;
     }
     const int ydiff = img->isometric_size() * HALF_TILE_HEIGHT_PIXELS;
-    isometric_from_drawtile(image_id, p + vec2i{0, ydiff}, color_mask, flags);
-    return isometric_from_drawtile_top(image_id, p, color_mask, flags);
+    draw_drawtile(img, p + vec2i{0, ydiff}, color_mask, scale, flags);
+    if (img->isometric_top) {
+        draw_drawtile(img->isometric_top, p, color_mask, scale, flags);
+    }
+    return img;
 }
 
 bool painter::draw_impl(SDL_Texture* texture, vec2i pos, vec2i offset, vec2i size, color color, float scale_x,
