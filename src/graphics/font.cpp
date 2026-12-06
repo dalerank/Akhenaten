@@ -19,12 +19,16 @@
 #include "SDL_surface.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <cstring>
 #include <set>
+#include <string>
 #include <vector>
 
+static void font_atlas_refresh();
+
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_external_fonts) {
-    font_atlas_regenerate();
+    font_atlas_refresh();
 }
 
 const e_font_tokens_t ANK_CONFIG_ENUM(e_font_tokens);
@@ -141,6 +145,9 @@ struct font_data_t {
     // (font_config::raster_of). Glyphs are then baked white and tinted per style.
     bool use_shared_rasters = false;
     fn_fill_font_packer_t fill_font_packer = nullptr;
+    std::string atlas_key;
+    const imagepak* atlas_pak = nullptr;
+    uint32_t atlas_entries = 0;
 };
 
 font_data_t g_font_data;
@@ -291,6 +298,47 @@ const font_mbsybols_t &font_get_symbols() {
     return g_font_data.mbsymbols;
 }
 
+static game_language font_language() {
+    xstring locale_short = localization().current_language().lang;
+    if (!locale_short) {
+        locale_short = "en";
+    }
+
+    for (const auto& l : localization().languages()) {
+        if (l.lang == locale_short) {
+            return l;
+        }
+    }
+    return {};
+}
+
+static std::string font_atlas_key(const game_language& lang) {
+    auto str = [](const xstring& s) { return std::string(s.c_str() ? s.c_str() : ""); };
+    std::string key = str(lang.lang) + '\n' + str(lang.font) + '\n' + str(lang.symbols) + '\n'
+                      + str(font_options().custom_font) + '\n';
+    key += lang.is_bitmap_font ? '1' : '0';
+    key += g_font_data.force_utf_font ? '1' : '0';
+    key += g_font_data.use_internal_only ? '1' : '0';
+    for (const auto& cfg : lang.font_configs) {
+        char row[128];
+        snprintf(row, sizeof(row), "\n%d %08x %d %d %d %d %d %d %d", (int)cfg.type, cfg.color, (int)cfg.bold,
+          (int)cfg.shadow_offset, (int)cfg.size, (int)cfg.line_height, (int)cfg.letter_spacing, (int)cfg.shared_raster,
+          (int)cfg.raster_of);
+        key += row;
+    }
+    return key;
+}
+
+static void font_atlas_refresh() {
+    const auto& font_pack = *images().slot(PACK_CUSTOM_FONT);
+    const bool atlas_built = font_pack.handle && font_pack.handle == g_font_data.atlas_pak
+                             && font_pack.entries_num == g_font_data.atlas_entries;
+    if (atlas_built && !g_font_data.needs_regeneration && g_font_data.atlas_key == font_atlas_key(font_language())) {
+        return;
+    }
+    font_atlas_regenerate();
+}
+
 void font_atlas_regenerate() {
     image_packer font_packer;
     auto& font_pack = *images().slot(PACK_CUSTOM_FONT);
@@ -306,18 +354,8 @@ void font_atlas_regenerate() {
     return;
 #endif
 
-    xstring locale_short = localization().current_language().lang;
-    if (!locale_short) {
-        locale_short = "en";
-    }
-
-    game_language lang_font;
-    for (const auto& l : localization().languages()) {
-        if (l.lang == locale_short) {
-            lang_font = l;
-            break;
-        }
-    }
+    game_language lang_font = font_language();
+    std::string atlas_key = font_atlas_key(lang_font);
 
     vfs::path symbols_font = lang_font.font.c_str();
     const font_configs_t& font_configs = lang_font.font_configs;
@@ -498,6 +536,9 @@ void font_atlas_regenerate() {
     images().set_pak_entries(PACK_CUSTOM_FONT, font_pack.handle->entries_num);
     image_packer_reset(font_packer);
 
+    g_font_data.atlas_key = std::move(atlas_key);
+    g_font_data.atlas_pak = font_pack.handle;
+    g_font_data.atlas_entries = font_pack.entries_num;
     g_font_data.needs_regeneration = false;
 }
 
