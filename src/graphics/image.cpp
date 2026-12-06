@@ -263,9 +263,28 @@ bool images_t::load_pak(int pak_id, const pak_source& source) {
     return true;
 }
 
-bool images_t::is_loaded(int pak_id) const {
+images_t::e_pak_state images_t::state(int pak_id) const {
     const imagepak_handle* pak = slot(pak_id);
-    return pak != nullptr && pak->handle != nullptr && pak->load_status == IMAGEPAK_LOAD_LOADED;
+    if (pak == nullptr || (pak->name.empty() && pak->handle == nullptr)) {
+        return e_pak_state::unknown;
+    }
+
+    switch (pak->load_status) {
+    case IMAGEPAK_LOAD_FAILED:
+        return e_pak_state::failed;
+    case IMAGEPAK_LOAD_LOADING:
+        return e_pak_state::loading;
+    case IMAGEPAK_LOAD_QUEUED:
+        return e_pak_state::queued;
+    case IMAGEPAK_LOAD_LOADED:
+        return pak->handle != nullptr ? e_pak_state::ready : e_pak_state::idle;
+    default:
+        return e_pak_state::idle;
+    }
+}
+
+bool images_t::is_loaded(int pak_id) const {
+    return state(pak_id) == e_pak_state::ready;
 }
 
 int images_t::ids_end(int pak_id) {
@@ -307,17 +326,14 @@ bool images_t::worker_requested(int pak_id) {
 }
 
 bool images_t::loaded_for_worker(int pak_id) {
-    const imagepak_handle* pak = slot(pak_id);
-    if (pak == nullptr || (pak->name.empty() && pak->handle == nullptr)) {
-        return false;
-    }
-
-    if (pak->load_status == IMAGEPAK_LOAD_FAILED || pak->load_status == IMAGEPAK_LOAD_LOADING) {
-        return false;
-    }
-
-    if (pak->load_status == IMAGEPAK_LOAD_LOADED && pak->handle != nullptr) {
+    switch (state(pak_id)) {
+    case e_pak_state::ready:
         return true;
+    case e_pak_state::idle:
+    case e_pak_state::queued:
+        break;
+    default:
+        return false;
     }
 
     std::scoped_lock lock(worker_requests_mutex);
@@ -330,47 +346,20 @@ bool images_t::loaded_for_worker(int pak_id) {
 bool images_t::ensure_loaded(int pak_id, e_load_caller caller) {
     OZZY_PROFILER_FUNCTION();
 
-    imagepak_handle* slot_ptr = slot(pak_id);
-    if (slot_ptr == nullptr) {
-        return false;
-    }
-
     if (!main_thread::is()) {
         return loaded_for_worker(pak_id);
     }
 
-    auto& pak = *slot_ptr;
-    if (pak.name.empty() && pak.handle == nullptr) {
-        return false;
-    }
-
-    if (pak.load_status == IMAGEPAK_LOAD_FAILED) {
-        return false;
-    }
-
-    if (pak.load_status == IMAGEPAK_LOAD_LOADED && pak.handle != nullptr) {
+    const e_pak_state pak_state = state(pak_id);
+    if (pak_state == e_pak_state::ready) {
         return true;
     }
-
-    if (pak.load_status == IMAGEPAK_LOAD_LOADING) {
+    if (pak_state != e_pak_state::idle && pak_state != e_pak_state::queued) {
         return false;
     }
 
-    if (pak.handle != nullptr) {
-        if (!image_pak_load_succeeded(pak.handle)) {
-            fail(pak_id);
-            return false;
-        }
-        if (pak.entries_num == 0) {
-            pak.entries_num = pak.handle->get_entry_count();
-            layout_changed();
-        }
-        set_status(pak_id, IMAGEPAK_LOAD_LOADED);
-        return true;
-    }
-
-    const bool was_queued = pak.load_status == IMAGEPAK_LOAD_QUEUED;
-    if (was_queued && caller == load_sync) {
+    auto& pak = pak_list[pak_id];
+    if (pak_state == e_pak_state::queued && caller == load_sync) {
         dequeue(pak_id);
         logs::info("VFS: pak-queue: sync load id=%d name=%s", pak_id, pak.name.c_str());
     }
@@ -403,18 +392,19 @@ bool images_t::request(int pak_id) {
         return false;
     }
 
-    if (pak.load_status == IMAGEPAK_LOAD_FAILED) {
+    const e_pak_state pak_state = state(pak_id);
+    if (pak_state == e_pak_state::failed) {
         return false;
     }
 
-    if (pak.load_status == IMAGEPAK_LOAD_LOADED && pak.handle != nullptr) {
+    if (pak_state == e_pak_state::ready) {
         if (_options.log_resources) {
             logs::info("VFS: pak-queue: already loaded id=%d name=%s", pak_id, pak.name.c_str());
         }
         return true;
     }
 
-    if (pak.load_status == IMAGEPAK_LOAD_QUEUED || pak.load_status == IMAGEPAK_LOAD_LOADING) {
+    if (pak_state == e_pak_state::queued || pak_state == e_pak_state::loading) {
         if (_options.log_resources) {
             logs::info("VFS: pak-queue: already queued id=%d name=%s status=%d",
                        pak_id, pak.name.c_str(), static_cast<int>(pak.load_status));
@@ -460,20 +450,17 @@ void images_t::pump() {
     const int pak_id = load_queue.front();
     load_queue.erase(load_queue.begin());
 
-    imagepak_handle* slot_ptr = slot(pak_id);
-    if (slot_ptr == nullptr) {
+    const imagepak_handle* pak = slot(pak_id);
+    if (pak == nullptr) {
         return;
     }
 
-    auto& pak = *slot_ptr;
-    if (pak.load_status == IMAGEPAK_LOAD_LOADED && pak.handle != nullptr) {
-        return;
-    }
-    if (pak.load_status == IMAGEPAK_LOAD_LOADING) {
+    const e_pak_state pak_state = state(pak_id);
+    if (pak_state == e_pak_state::ready || pak_state == e_pak_state::loading) {
         return;
     }
 
-    logs::info("VFS: pak-queue: pump start id=%d name=%s", pak_id, pak.name.c_str());
+    logs::info("VFS: pak-queue: pump start id=%d name=%s", pak_id, pak->name.c_str());
     ensure_loaded(pak_id, load_from_queue);
 }
 

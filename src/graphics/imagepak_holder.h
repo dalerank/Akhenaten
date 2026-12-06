@@ -112,6 +112,9 @@ public:
 
 private:
     enum e_load_caller { load_sync, load_from_queue };
+    enum class e_pak_state { unknown, failed, idle, queued, loading, ready };
+
+    e_pak_state state(int pak_id) const;
 
     bool ensure_loaded(int pak_id, e_load_caller caller);
     bool loaded_for_worker(int pak_id);
