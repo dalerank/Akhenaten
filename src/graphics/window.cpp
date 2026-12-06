@@ -128,6 +128,7 @@ void window_draw() {
     if (!touch_input().to_mouse()) {
         mouse::ref().determine_button_state(); // touch overrides mouse
     }
+    mouse::ref().update_frame_delta();
 
     window_type* w = data.current_window;
     if (!w) {

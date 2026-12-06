@@ -183,8 +183,6 @@ void scroll_t::drag_start(drag_source source) {
     drag.moved = false;
     drag.delta = {0, 0};
     drag.travel = {0, 0};
-    if (!drag.is_touch)
-        mouse::ref().relative_state();
 
     clear_speed();
 }
@@ -195,7 +193,7 @@ bool scroll_t::set_speed_from_drag(bool keep_delta) {
     int delta_x = 0;
     int delta_y = 0;
     if (!drag.is_touch) {
-        const vec2i relative = mouse::ref().relative_state();
+        const vec2i relative = mouse::get().frame_delta();
         float fx = dampen_mouse_relative_pan_delta((float)relative.x);
         float fy = dampen_mouse_relative_pan_delta((float)relative.y);
         if (drag.apply_middle_mouse_pan_speed) {

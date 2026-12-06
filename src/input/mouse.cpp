@@ -5,8 +5,6 @@
 #include "input/touch.h"
 #include "platform/platform.h"
 
-#include <SDL_mouse.h>
-
 const mouse& mouse::get() {
     return ref();
 }
@@ -111,12 +109,6 @@ void mouse::init() {
     touch_input().clear_all();
 }
 
-vec2i mouse::relative_state() {
-    vec2i delta;
-    SDL_GetRelativeMouseState(&delta.x, &delta.y);
-    return delta;
-}
-
 vec2i mouse::warp_position(vec2i p) {
     platform.screen_warp_mouse(&p.x, &p.y);
     return p;
@@ -124,6 +116,11 @@ vec2i mouse::warp_position(vec2i p) {
 
 void mouse::move_relative(vec2i delta) {
     set_position(warp_position(pos() + delta));
+}
+
+void mouse::update_frame_delta() {
+    delta = pos() - prev_pos;
+    prev_pos = pos();
 }
 
 void mouse::determine_button_state() {

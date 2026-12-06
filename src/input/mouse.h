@@ -37,10 +37,10 @@ struct mouse : public vec2i {
 
     void init();
     vec2i pos() const { return *this; }
+    vec2i frame_delta() const { return delta; }
     const mouse* in_dialog() const;
 
     void set_inside_window(bool inside);
-    vec2i relative_state();
     vec2i warp_position(vec2i p);
     void move_relative(vec2i delta);
 
@@ -54,8 +54,11 @@ struct mouse : public vec2i {
     void reset_scroll();
     void reset_button_state();
     void determine_button_state();
+    void update_frame_delta();
 
 private:
+    vec2i prev_pos;
+    vec2i delta;
     static constexpr time_millis DOUBLE_CLICK_TIME = 500;
 
     time_millis last_click = 0;
