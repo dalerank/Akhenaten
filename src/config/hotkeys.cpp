@@ -136,7 +136,7 @@ void game_hotkeys::load() {
         e_key_mode vmodifiers;
 
         hotkey_mapping_state* states[] = { &it->state, &it->alt };
-        for (size_t i = 0; i < value.size(); ++i) {
+        for (size_t i = 0; i < value.size() && i < std::size(states); ++i) {
             if (key_combination_from_name(value[i].c_str(), vkey, vmodifiers)) {
                 states[i]->key = vkey;
                 states[i]->modifiers = vmodifiers;
@@ -166,6 +166,17 @@ void game_hotkeys::install() {
     events::emit(event_hotkey_bindings_changed{ 0 });
 }
 
+static void write_js_string(FILE* fp, pcstr str) {
+    fputc('"', fp);
+    for (; *str; ++str) {
+        if (*str == '\\' || *str == '"') {
+            fputc('\\', fp);
+        }
+        fputc(*str, fp);
+    }
+    fputc('"', fp);
+}
+
 void game_hotkeys::save() {
     vfs::path fs_file = vfs::path(CONF_HOTKEYS).resolve();
     FILE *fp = vfs::file_open_os(fs_file, "wt");
@@ -181,12 +192,11 @@ void game_hotkeys::save() {
             continue;
         }
 
-        char primary[100];
-        strncpy(primary, key_combination_name(m.state.key, m.state.modifiers), sizeof(primary) - 1);
-        primary[sizeof(primary) - 1] = 0;
-        pcstr alt = key_combination_name(m.alt.key, m.alt.modifiers);
-
-        fprintf(fp, "  %s: [\"%s\", \"%s\"],\n", m.name.c_str(), primary, alt);
+        fprintf(fp, "  %s: [", m.name.c_str());
+        write_js_string(fp, key_combination_name(m.state.key, m.state.modifiers));
+        fprintf(fp, ", ");
+        write_js_string(fp, key_combination_name(m.alt.key, m.alt.modifiers));
+        fprintf(fp, "],\n");
     }
     fprintf(fp, "}\n");
     vfs::file_close_os(fp);
