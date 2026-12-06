@@ -2,9 +2,12 @@
 
 #include "core/vec2i.h"
 
+constexpr int dialog_base_width = 640;
+constexpr int dialog_base_height = 480;
+
 struct screen_t {
-    int width;
-    int height;
+    int width = 0;
+    int height = 0;
     vec2i dialog_offset;
     bool cli_fullscreen = false;
 
@@ -21,11 +24,4 @@ inline int screen_width() {
 }
 inline int screen_height() {
     return screen_state().height;
-}
-
-inline int screen_dialog_offset_x() {
-    return screen_state().dialog_offset.x;
-}
-inline int screen_dialog_offset_y() {
-    return screen_state().dialog_offset.y;
 }

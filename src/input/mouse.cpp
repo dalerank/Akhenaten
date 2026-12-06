@@ -178,7 +178,7 @@ const mouse* mouse::in_dialog() const {
     dialog.is_inside_window = is_inside_window;
     dialog.is_touch = is_touch;
 
-    dialog.x = x - screen_dialog_offset_x();
-    dialog.y = y - screen_dialog_offset_y();
+    dialog.x = x - screen_state().dialog_offset.x;
+    dialog.y = y - screen_state().dialog_offset.y;
     return &dialog;
 }
