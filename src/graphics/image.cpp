@@ -526,8 +526,10 @@ void images_t::load_all() {
         const pak_source pharaoh_fonts{"Pharaoh_Fonts", pharaoh_fonts_first_image_id, false, true, false, false, true};
         fontpack.id = PACK_FONT;
         load_pak(PACK_FONT, pharaoh_fonts);
-    } else {
+    } else if (image_pak_load_succeeded(fontpack.handle)) {
         set_status(PACK_FONT, IMAGEPAK_LOAD_LOADED);
+    } else {
+        fail(PACK_FONT);
     }
     fonts_loaded = fontpack.load_status == IMAGEPAK_LOAD_LOADED;
 
