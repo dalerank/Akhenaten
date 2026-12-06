@@ -2,10 +2,11 @@
 
 #include "core/encoding.h"
 #include "core/log.h"
-#include "graphics/image.h"
 
 #include <stdlib.h>
 #include <string.h>
+
+constexpr int IMAGE_FONT_MULTIBYTE_KOREAN_MAX_CHARS = 2350;
 
 typedef struct {
     uint16_t cp949;

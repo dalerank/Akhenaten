@@ -53,10 +53,6 @@ struct imagepak_holder_t {
     bool fonts_loaded = false;
     bool allow_updata_on_load = false;
     bool common_inited = false;
-    int font_base_offset;
-
-    color *tmp_image_data = nullptr;
-    int last_active_index = -1;
 
     stable_array<imagepak_handle> pak_list;
     std::unique_ptr<std::atomic<const image_t*>[]> image_cache;

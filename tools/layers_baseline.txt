@@ -200,9 +200,6 @@ core/archive.h -> grid/point.h
 core/buffer.cpp -> grid/point.h
 core/buffer.h -> grid/point.h
 core/calc.h -> grid/point.h
-core/encoding/korean.cpp -> graphics/image.h
-core/encoding/simp_chinese.cpp -> graphics/image.h
-core/encoding/trad_chinese.cpp -> graphics/image.h
 core/random.h -> grid/point.h
 core/variant.cpp -> game/game_pool.h
 core/variant.h -> grid/grid_area.h

@@ -8,14 +8,6 @@
 #include "graphics/image_desc.h"
 #include "graphics/image_groups.h"
 
-#define IMAGE_FONT_MULTIBYTE_OFFSET 10000
-#define IMAGE_FONT_MULTIBYTE_TRAD_CHINESE_MAX_CHARS 2188
-#define IMAGE_FONT_MULTIBYTE_SIMP_CHINESE_MAX_CHARS 2130
-#define IMAGE_FONT_MULTIBYTE_KOREAN_MAX_CHARS 2350
-
-#define IMAGE_ATLAS_BIT_OFFSET 28
-#define IMAGE_ATLAS_BIT_MASK 0x0fffffff
-
 enum e_image_type {
     IMAGE_TYPE_WITH_TRANSPARENCY = 0,
     IMAGE_TYPE_FULLY_OPAQUE = 1,
@@ -133,8 +125,6 @@ struct image_t {
     image_desc desc() const { return { pak_id, group_id, group_index }; }
 };
 
-extern int terrain_ph_offset;
-
 bool image_data_fonts_ready();
 bool image_data_render_on_new_loadpacks();
 bool image_load_paks();
@@ -160,8 +150,7 @@ image_desc image_desc_from_name(const xstring &name);
 
 const image_t *image_get(int id);
 const image_t *image_get(int pak, int id, int offset = 0);
-const image_t *image_get(image_desc desc);
-const image_t *image_get(const xstring &name);
+const image_t* image_get(image_desc desc);
 
 const image_t *image_letter(int letter_id);
 const image_t *image_next_close_get(image_desc desc, bool &last, int &last_index);

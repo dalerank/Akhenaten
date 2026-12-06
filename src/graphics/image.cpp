@@ -312,7 +312,6 @@ bool image_load_paks() {
     auto& data = *g_image_data;
     data.fonts_loaded = false;
     data.allow_updata_on_load = true;
-    data.font_base_offset = 0;
     data.load_queue.clear();
 
     auto &fontpack = data.pak_list[PACK_FONT];
@@ -616,7 +615,7 @@ const image_t* image_get(int id) {
 }
 
 const image_t* image_letter(int letter_id) {
-    constexpr int letter_ids_from_here_are_image_ids = IMAGE_FONT_MULTIBYTE_OFFSET;
+    constexpr int letter_ids_from_here_are_image_ids = 10000;
     if (letter_id >= letter_ids_from_here_are_image_ids) {
         return image_get(letter_id);
     }

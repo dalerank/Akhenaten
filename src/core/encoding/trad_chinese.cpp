@@ -2,10 +2,11 @@
 
 #include "core/encoding.h"
 #include "core/log.h"
-#include "graphics/image.h"
 
 #include <stdlib.h>
 #include <string.h>
+
+constexpr int IMAGE_FONT_MULTIBYTE_TRAD_CHINESE_MAX_CHARS = 2188;
 
 typedef struct {
     uint16_t internal;
