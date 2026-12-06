@@ -50,7 +50,7 @@ void city_overlay_irrigation::draw_custom_top(vec2i pixel, tile2i point, painter
         command.image_id = map_image_at(grid_offset);
         command.pixel = pixel;
         command.mask = color_mask;
-        command.location = SOURCE_LOCATION;
+        command.set_location(SOURCE_LOCATION);
         return;
     }
 
@@ -61,7 +61,7 @@ void city_overlay_irrigation::draw_custom_top(vec2i pixel, tile2i point, painter
         command.image_id = image_id_from_group(GROUP_TERRAIN_DESIRABILITY) + offset;
         command.pixel = pixel;
         command.mask = color_mask;
-        command.location = SOURCE_LOCATION;
+        command.set_location(SOURCE_LOCATION);
         return;
     }
 
@@ -69,7 +69,7 @@ void city_overlay_irrigation::draw_custom_top(vec2i pixel, tile2i point, painter
     command.image_id = map_image_at(grid_offset);
     command.pixel = pixel;
     command.mask = color_mask;
-    command.location = SOURCE_LOCATION;
+    command.set_location(SOURCE_LOCATION);
 }
 
 int city_overlay_irrigation::get_column_height(const building *b) const {

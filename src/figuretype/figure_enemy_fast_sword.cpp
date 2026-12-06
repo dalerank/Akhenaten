@@ -327,7 +327,7 @@ void figure_enemy_fast_sword::debug_draw(painter &ctx) {
             command.image_id = map_image_at(target_building->tile);
             command.pixel = target_coords;
             command.mask = COLOR_LIGHT_RED;
-            command.location = SOURCE_LOCATION;
+            command.set_location(SOURCE_LOCATION);
         }
     }
 
@@ -337,7 +337,7 @@ void figure_enemy_fast_sword::debug_draw(painter &ctx) {
         command.image_id = map_image_at(base.destination_tile);
         command.pixel = target_coords;
         command.mask = COLOR_LIGHT_BLUE;
-        command.location = SOURCE_LOCATION;
+        command.set_location(SOURCE_LOCATION);
     }
 
     {
@@ -346,7 +346,7 @@ void figure_enemy_fast_sword::debug_draw(painter &ctx) {
         command.image_id = map_image_at(m->destination);
         command.pixel = target_coords;
         command.mask = COLOR_BLUE;
-        command.location = SOURCE_LOCATION;
+        command.set_location(SOURCE_LOCATION);
     }
 
     // Draw target figure

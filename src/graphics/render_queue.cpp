@@ -208,52 +208,54 @@ void render_queue_t::execute(painter& ctx, const render_command_t& command) {
     OZZY_PROFILER_FUNCTION();
     const uint32_t mask = command.tint == COLOR_MASK_NONE ? command.mask : color_mul(command.mask, command.tint);
 
+#ifdef TRACY_ENABLE
     if (command.location != nullptr) {
         OZZY_PROFILER_TAG("location", command.location);
     }
+#endif
 
     switch (command.rtype) {
-    case render_command_t::ert_drawtile: {
-        ctx.isometric_from_drawtile(command.image_id, command.pixel, mask, command.flags);
-    } break;
-
-    case render_command_t::ert_drawtile_top: {
-        ctx.isometric_from_drawtile_top(command.image_id, command.pixel, mask, command.flags);
-    } break;
-
+    case render_command_t::ert_drawtile:
     case render_command_t::ert_drawtile_full: {
         const image_t* img = ctx.isometric_from_drawtile(command.image_id, command.pixel, mask, command.flags);
-        int offset_y = image_iso_top_offset_y(img);
-        const vec2i pixel = command.pixel - vec2i{0, offset_y};
-        ctx.isometric_from_drawtile_top(command.image_id, pixel, mask, command.flags);
-    } break;
+        if (command.rtype == render_command_t::ert_drawtile_full) {
+            const vec2i top_pixel = command.pixel - vec2i{0, image_iso_top_offset_y(img)};
+            ctx.isometric_from_drawtile_top(command.image_id, top_pixel, mask, command.flags);
+        }
+        break;
+    }
 
-    case render_command_t::ert_generic: {
+    case render_command_t::ert_drawtile_top:
+        ctx.isometric_from_drawtile_top(command.image_id, command.pixel, mask, command.flags);
+        break;
+
+    case render_command_t::ert_generic:
         ctx.img_generic(command.image_id, command.pixel, mask, command.scale, command.flags);
-    } break;
+        break;
 
-    case render_command_t::ert_ornament: {
+    case render_command_t::ert_ornament:
         ctx.img_ornament(command.image_id, command.base_id, command.pixel.x, command.pixel.y, mask, command.scale);
-    } break;
+        break;
 
-    case render_command_t::ert_sprite: {
+    case render_command_t::ert_sprite:
         ctx.img_sprite(command.image_id, command.pixel, mask, command.scale, command.flags);
-    } break;
+        break;
 
-    case render_command_t::ert_from_below: {
+    case render_command_t::ert_from_below:
         ctx.img_from_below(command.image_id, command.pixel.x, command.pixel.y, mask, command.scale);
-    } break;
+        break;
 
     case render_command_t::ert_draw_rect:
         ctx.draw_rect(command.pixel, command.size, mask);
         break;
+
+    case render_command_t::ert_none:
+        break;
     }
 
-    int sid = command.start_subcommand;
-    if (sid != -1) {
-        for (sid = command.start_subcommand; sid <= command.finish_subcommand; ++sid) {
-            const render_command_t* subcommand = &subcommands_[sid];
-            execute(ctx, *subcommand);
+    if (command.start_subcommand != -1) {
+        for (int sid = command.start_subcommand; sid <= command.finish_subcommand; ++sid) {
+            execute(ctx, subcommands_[sid]);
         }
     }
 }

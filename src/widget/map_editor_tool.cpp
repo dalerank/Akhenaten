@@ -25,7 +25,7 @@ static render_command_t& push_tool_command(render_command_t::e_render_type type,
     command.pixel = pixel;
     command.mask = mask;
     command.use_sort_pixel = true;
-    command.location = SOURCE_LOCATION;
+    command.set_location(SOURCE_LOCATION);
     return command;
 }
 

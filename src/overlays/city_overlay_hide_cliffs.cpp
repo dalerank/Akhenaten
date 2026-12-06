@@ -36,7 +36,7 @@ bool city_overlay_hide_cliffs::draw_custom_footprint(vec2i pixel, tile2i point, 
             command.image_id = image_id_from_group(GROUP_TERRAIN_EMPTY_LAND) + (map_random_get(grid_offset) & 7);
             command.pixel = pixel;
             command.mask = color_mask;
-            command.location = SOURCE_LOCATION;
+            command.set_location(SOURCE_LOCATION);
         }
         return true;
     }

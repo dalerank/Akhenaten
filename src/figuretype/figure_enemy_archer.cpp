@@ -313,7 +313,7 @@ void figure_enemy_archer::debug_draw(painter &ctx) {
             command.image_id = map_image_at(target_building->tile);
             command.pixel = target_coords;
             command.mask = COLOR_LIGHT_RED;
-            command.location = SOURCE_LOCATION;
+            command.set_location(SOURCE_LOCATION);
         }
     }
 
@@ -323,7 +323,7 @@ void figure_enemy_archer::debug_draw(painter &ctx) {
         command.image_id = map_image_at(base.destination_tile);
         command.pixel = target_coords;
         command.mask = COLOR_LIGHT_BLUE;
-        command.location = SOURCE_LOCATION;
+        command.set_location(SOURCE_LOCATION);
     }
 
     {
@@ -333,7 +333,7 @@ void figure_enemy_archer::debug_draw(painter &ctx) {
         command.image_id = map_image_at(d.last_target);
         command.pixel = target_coords;
         command.mask = COLOR_RED;
-        command.location = SOURCE_LOCATION;
+        command.set_location(SOURCE_LOCATION);
     }
 
     if (base.target_figure_id > 0) {

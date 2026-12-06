@@ -13,7 +13,7 @@ namespace ghost_draw {
         command.image_id = image_id;
         command.pixel = pixel;
         command.mask = color_mask;
-        command.location = SOURCE_LOCATION;
+        command.set_location(SOURCE_LOCATION);
     }
 
     void draw_ghost_overlay(painter& ctx, int image_id, vec2i pixel) {
@@ -22,7 +22,7 @@ namespace ghost_draw {
         command.pixel = pixel;
         command.mask = COLOR_MASK_GREEN;
         command.scale = 1.f;
-        command.location = SOURCE_LOCATION;
+        command.set_location(SOURCE_LOCATION);
     }
 
     void draw_from_below(painter& ctx, int image_id, vec2i pixel, color color_mask) {
@@ -31,7 +31,7 @@ namespace ghost_draw {
         command.pixel = pixel;
         command.mask = color_mask;
         command.scale = 1.f;
-        command.location = SOURCE_LOCATION;
+        command.set_location(SOURCE_LOCATION);
     }
 
     void draw_overlay_tile(painter& ctx, int image_id, vec2i pixel, color color_mask, float scale) {
@@ -40,7 +40,7 @@ namespace ghost_draw {
         command.pixel = pixel;
         command.mask = color_mask;
         command.scale = scale;
-        command.location = SOURCE_LOCATION;
+        command.set_location(SOURCE_LOCATION);
     }
 
     void draw_ground_tile(painter& ctx, vec2i pixel, color color_mask) {
@@ -50,7 +50,7 @@ namespace ghost_draw {
         command.pixel = pixel;
         command.mask = color_mask;
         command.scale = 1.f;
-        command.location = SOURCE_LOCATION;
+        command.set_location(SOURCE_LOCATION);
     }
 
     void draw_ground_isometric(painter& ctx, int image_id, vec2i pixel, color color_mask) {
@@ -66,7 +66,7 @@ namespace ghost_draw {
         base.use_sort_pixel = true;
         base.sort_pixel = pixel;
         base.mask = color_mask;
-        base.location = SOURCE_LOCATION;
+        base.set_location(SOURCE_LOCATION);
 
         auto& top = render_queue().push(ctx, render_command_t::ert_drawtile_top);
         top.layer = render_command_t::layer_ground;
@@ -75,7 +75,7 @@ namespace ghost_draw {
         top.use_sort_pixel = true;
         top.sort_pixel = pixel;
         top.mask = color_mask;
-        top.location = SOURCE_LOCATION;
+        top.set_location(SOURCE_LOCATION);
     }
 
     void draw_partially_blocked(painter& ctx, int fully_blocked, const blocked_tile_vec& blocked_tiles) {
@@ -119,13 +119,13 @@ namespace ghost_draw {
                     command.image_id = image_id;
                     command.pixel = pixel_coord_offset(ctx, planner, row, column);
                     command.mask = COLOR_MASK_GREEN;
-                    command.location = SOURCE_LOCATION;
+                    command.set_location(SOURCE_LOCATION);
                 } else if (image_id < 0) {
                     auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
                     command.image_id = image_id_from_group(GROUP_TERRAIN_BLACK);
                     command.pixel = pixel_coord_offset(ctx, planner, row, column);
                     command.mask = COLOR_MASK_GREEN;
-                    command.location = SOURCE_LOCATION;
+                    command.set_location(SOURCE_LOCATION);
                 }
             }
         }

@@ -138,7 +138,7 @@ bool city_overlay_architect_reach::draw_custom_footprint(vec2i pixel, tile2i poi
             command.image_id = img_id;
             command.pixel = pixel;
             command.mask = color_mask;
-            command.location = SOURCE_LOCATION;
+            command.set_location(SOURCE_LOCATION);
             return true;
         }
 
@@ -149,7 +149,7 @@ bool city_overlay_architect_reach::draw_custom_footprint(vec2i pixel, tile2i poi
             command.image_id = img_id;
             command.pixel = pixel;
             command.mask = color_mask;
-            command.location = SOURCE_LOCATION;
+            command.set_location(SOURCE_LOCATION);
             return true;
         }
 
@@ -167,7 +167,7 @@ bool city_overlay_architect_reach::draw_custom_footprint(vec2i pixel, tile2i poi
             command.image_id = img_id;
             command.pixel = pixel;
             command.mask = color_mask;
-            command.location = SOURCE_LOCATION;
+            command.set_location(SOURCE_LOCATION);
             return true;
         }
     }

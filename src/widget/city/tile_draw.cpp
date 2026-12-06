@@ -100,7 +100,7 @@ void draw_raised_cliff_ground(vec2i pixel, int image_id, color mask, painter& ct
     command.mask = mask;
     command.use_sort_pixel = true;
     command.sort_pixel = pixel;
-    command.location = SOURCE_LOCATION;
+    command.set_location(SOURCE_LOCATION);
 }
 
 bool drawing_building_as_deleted(building* b) {
@@ -150,7 +150,7 @@ void draw_isometrics_overlay_flat(vec2i pixel, tile2i tile, painter &ctx) {
         command.image_id = image_id_from_group(GROUP_TERRAIN_BLACK);
         command.pixel = pixel;
         command.mask = COLOR_MASK_NONE;
-        command.location = SOURCE_LOCATION;
+        command.set_location(SOURCE_LOCATION);
         return;
     }
 
@@ -160,7 +160,7 @@ void draw_isometrics_overlay_flat(vec2i pixel, tile2i tile, painter &ctx) {
         command.image_id = image_id_from_group(GROUP_TERRAIN_BLACK);
         command.pixel = pixel;
         command.mask = COLOR_BLACK;
-        command.location = SOURCE_LOCATION;
+        command.set_location(SOURCE_LOCATION);
         map_render_set(tile, 0);
         return;
     }
@@ -179,7 +179,7 @@ void draw_isometrics_overlay_flat(vec2i pixel, tile2i tile, painter &ctx) {
             command.image_id = map_image_at(tile);
             command.pixel = pixel;
             command.mask = COLOR_MASK_NONE;
-            command.location = SOURCE_LOCATION;
+            command.set_location(SOURCE_LOCATION);
 
             const image_t* img = image_get(command.image_id);
             map_render_set(tile, image_has_isometric_top_pixels(img) ? RENDER_TALL_TILE : 0);
@@ -191,7 +191,7 @@ void draw_isometrics_overlay_flat(vec2i pixel, tile2i tile, painter &ctx) {
             command.image_id = map_image_at(tile);
             command.pixel = pixel;
             command.mask = mode_highlighted[mode];
-            command.location = SOURCE_LOCATION;
+            command.set_location(SOURCE_LOCATION);
 
         } else if (terrain & TERRAIN_BUILDING) {
             overlay->draw_building_footprint(ctx, pixel, tile, 0);
@@ -204,7 +204,7 @@ void draw_isometrics_overlay_flat(vec2i pixel, tile2i tile, painter &ctx) {
             command.image_id = map_image_at(tile);
             command.pixel = pixel;
             command.mask = COLOR_MASK_NONE;
-            command.location = SOURCE_LOCATION;
+            command.set_location(SOURCE_LOCATION);
 
             const image_t* img = image_get(command.image_id);
             map_render_set(tile, image_has_isometric_top_pixels(img) ? RENDER_TALL_TILE : 0);
@@ -242,7 +242,7 @@ void draw_isometrics_overlay_height(vec2i pixel, tile2i point, painter &ctx) {
             command.pixel = pixel - vec2i(0, offset_y);
             command.use_sort_pixel = true;
             command.sort_pixel = pixel;
-            command.location = SOURCE_LOCATION;
+            command.set_location(SOURCE_LOCATION);
         }
 
         //int terrain = map_terrain_get(grid_offset);

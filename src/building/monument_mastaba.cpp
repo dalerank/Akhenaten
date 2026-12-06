@@ -428,7 +428,7 @@ static void mastaba_draw_stick_at(painter &ctx, tile2i tile, tile2i expected, in
     command.mask = color_mask;
     command.use_sort_pixel = true;
     command.sort_pixel = offset + vec2i(0, 1);
-    command.location = SOURCE_LOCATION;
+    command.set_location(SOURCE_LOCATION);
 }
 
 void building_mastaba::draw_flat_phase_site(painter &ctx, color color_mask, const vec2i tiles_size, int image_grounded, int image_stick) {

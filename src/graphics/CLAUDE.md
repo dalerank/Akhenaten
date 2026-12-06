@@ -64,7 +64,7 @@ Rendering abstraction over SDL2. Owns the painter, image atlas, fonts, and the U
 
 ### Records
 
-`render_command_t` (`render_queue.h`, trivially copyable, ~80 bytes): `rtype`, `layer`
+`render_command_t` (`render_queue.h`, trivially copyable, 72 bytes; 60 without Tracy, where the `location` tag is compiled out): `rtype`, `layer`
 (`layer_ground` sorts before `layer_scene`), `image_id`, `pixel`, an optional `sort_pixel`,
 `mask`, `scale`, `flags`, and `start_subcommand..finish_subcommand` — a range in the subcommand
 buffer drawn right after the parent, in order (`push_sub` attaches to the last

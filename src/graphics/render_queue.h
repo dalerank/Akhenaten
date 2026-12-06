@@ -39,10 +39,20 @@ struct render_command_t {
     uint32_t flags = 0;
     vec2i pixel = {};
     vec2i sort_pixel = {};
+#ifdef TRACY_ENABLE
     const char* location = nullptr;
+#endif
 
     int start_subcommand = -1;
     int finish_subcommand = -1;
+
+    void set_location(const char* loc) {
+#ifdef TRACY_ENABLE
+        location = loc;
+#else
+        (void)loc;
+#endif
+    }
 };
 static_assert(std::is_trivially_copyable_v<render_command_t>, "render_command_t must be trivially copyable");
 
@@ -112,7 +122,7 @@ namespace render_cmd {
         cmd.flags = f.value;
     }
     inline void apply(render_command_t& cmd, const Location& loc) {
-        cmd.location = loc.value;
+        cmd.set_location(loc.value);
     }
     inline void apply(render_command_t& cmd, const UseSortPixel& u) {
         cmd.use_sort_pixel = u.value;

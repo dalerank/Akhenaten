@@ -1730,7 +1730,7 @@ bool building_stepped_pyramid::draw_unfinished_height_ornaments(painter &ctx, ve
         command.mask = color_mask;
         command.use_sort_pixel = true;
         command.sort_pixel = point + vec2i(0, 1);
-        command.location = SOURCE_LOCATION;
+        command.set_location(SOURCE_LOCATION);
     }
 
     // Flat view: keep light construction cues only — no tall height_impl tiers.
@@ -1765,7 +1765,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
         command.pixel = ctx.view->lookup_tile_to_pixel(access_point());
         command.use_sort_pixel = true;
         command.sort_pixel = command.pixel + vec2i(0, 1);
-        command.location = SOURCE_LOCATION;
+        command.set_location(SOURCE_LOCATION);
     }
 
     int clear_land_id = first_img(animkeys().clear_land);
@@ -1789,7 +1789,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
                     command.flags = ImgFlag_Alpha;
                     command.use_sort_pixel = true;
                     command.sort_pixel = offset + vec2i(0, 1);
-                    command.location = SOURCE_LOCATION;
+                    command.set_location(SOURCE_LOCATION);
                 }
             }
         }
@@ -1805,7 +1805,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
             command.mask = color_mask;
             command.use_sort_pixel = true;
             command.sort_pixel = offset + vec2i(0, 1);
-            command.location = SOURCE_LOCATION;
+            command.set_location(SOURCE_LOCATION);
         }
 
         tile2i right_top = base.tile.shifted(1, 0);
@@ -1817,7 +1817,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
             command.mask = color_mask;
             command.use_sort_pixel = true;
             command.sort_pixel = offset + vec2i(0, 1);
-            command.location = SOURCE_LOCATION;
+            command.set_location(SOURCE_LOCATION);
         }
 
         tile2i left_bottom = base.tile.shifted(0, 1);
@@ -1829,7 +1829,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
             command.mask = color_mask;
             command.use_sort_pixel = true;
             command.sort_pixel = offset + vec2i(0, 1);
-            command.location = SOURCE_LOCATION;
+            command.set_location(SOURCE_LOCATION);
         }
 
         tile2i right_bottom = base.tile.shifted(1, 1);
@@ -1841,7 +1841,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
             command.mask = color_mask;
             command.use_sort_pixel = true;
             command.sort_pixel = offset + vec2i(0, 1);
-            command.location = SOURCE_LOCATION;
+            command.set_location(SOURCE_LOCATION);
         }
     } else if (monumentd.phase == 1) {
         for (int dy = 0; dy < base.size; dy++) {
@@ -1856,7 +1856,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
                     command.mask = color_mask;
                     command.use_sort_pixel = true;
                     command.sort_pixel = offset + vec2i(0, 1);
-                    command.location = SOURCE_LOCATION;
+                    command.set_location(SOURCE_LOCATION);
                 }
 
                 if (progress > 0 && progress <= 200) {
@@ -1867,7 +1867,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
                     command.pixel = offset;
                     command.mask = ((0xff * progress / 200) << COLOR_BITSHIFT_ALPHA) | (color_mask & 0x00ffffff);
                     command.flags = ImgFlag_Alpha;
-                    command.location = SOURCE_LOCATION;
+                    command.set_location(SOURCE_LOCATION);
                 }
             }
         }
@@ -1888,7 +1888,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
                     command.mask = color_mask;
                     command.use_sort_pixel = true;
                     command.sort_pixel = offset + vec2i(0, 1);
-                    command.location = SOURCE_LOCATION;
+                    command.set_location(SOURCE_LOCATION);
 
                     int channel_img = get_channel_image(base.orientation, ntile, fnw, fnw.shifted(tiles_size.y - 1, tiles_size.x - 1), channel_base_id);
                     if (channel_img > 0 && progress > 0) {
@@ -1899,7 +1899,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
                         const uint8_t alpha = (0xff * progress / 200);
                         channel_command.mask = ((alpha << COLOR_BITSHIFT_ALPHA) | (color_mask & 0x00ffffff));
                         channel_command.flags = (progress < 200) ? ImgFlag_Alpha : 0;
-                        channel_command.location = SOURCE_LOCATION;
+                        channel_command.set_location(SOURCE_LOCATION);
                     }
                 } else {
                     int channel_img = get_channel_image(base.orientation, ntile, fnw, fnw.shifted(tiles_size.y - 1, tiles_size.x - 1), channel_base_id);
@@ -1909,7 +1909,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
                     command.mask = color_mask;
                     command.use_sort_pixel = true;
                     command.sort_pixel = offset + vec2i(0, 1);
-                    command.location = SOURCE_LOCATION;
+                    command.set_location(SOURCE_LOCATION);
                 }
             }
         }
@@ -2009,7 +2009,7 @@ void building_stepped_pyramid::draw_phase_3_5_tile(painter& ctx, color color_mas
                 command.mask = color_mask;
                 command.use_sort_pixel = true;
                 command.sort_pixel = offset + vec2i(0, 1);
-                command.location = SOURCE_LOCATION;
+                command.set_location(SOURCE_LOCATION);
 
                 int ditch_water_img = get_channel_image(base.orientation, ntile, fnw, end, channel_base_id_2);
                 if (ditch_water_img > 0 && progress > 0) {
@@ -2020,7 +2020,7 @@ void building_stepped_pyramid::draw_phase_3_5_tile(painter& ctx, color color_mas
                     const uint8_t alpha = (0xff * progress / 200);
                     channel_command.mask = ((alpha << COLOR_BITSHIFT_ALPHA) | (color_mask & 0x00ffffff));
                     channel_command.flags = (progress < 200) ? ImgFlag_Alpha : 0;
-                    channel_command.location = SOURCE_LOCATION;
+                    channel_command.set_location(SOURCE_LOCATION);
                 }
             } else {
                 int channel_img = get_channel_image(base.orientation, ntile, fnw, end, channel_base_id_2);
@@ -2030,7 +2030,7 @@ void building_stepped_pyramid::draw_phase_3_5_tile(painter& ctx, color color_mas
                 command.mask = color_mask;
                 command.use_sort_pixel = true;
                 command.sort_pixel = offset + vec2i(0, 1);
-                command.location = SOURCE_LOCATION;
+                command.set_location(SOURCE_LOCATION);
             }
         }
     }
