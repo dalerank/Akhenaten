@@ -439,9 +439,8 @@ bool akhenaten_launcher_t::create_window(bool options_window_shown) {
         return abort_startup(-2);
     }
 
-    screen_state().cli_fullscreen = g_args.is_fullscreen();
     // The window was created from the cfg/CLI mode; keep the in-game flag in step with it.
-    screen_state().set_fullscreen(g_args.is_fullscreen());
+    game_features::gameopt_fullscreen.set(g_args.is_fullscreen());
     if (g_args.has_window_pos()) {
         const auto& pos = g_args.get_window_pos();
         platform_screen().move(pos.x, pos.y);

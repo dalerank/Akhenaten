@@ -274,7 +274,6 @@ void platform_screen_t::restore_window_decorations() {
 // Startup reads fullscreen from the cfg's window_mode, not gameopt_fullscreen: keep both in step.
 void platform_screen_t::store_window_mode(bool fullscreen) {
     g_args.set_window_mode(!fullscreen);
-    screen_state().cli_fullscreen = fullscreen;
     arguments::store(g_args);
 }
 
@@ -307,7 +306,7 @@ int platform_screen_t::scale_display(int display_scale_percentage) {
 }
 
 void platform_screen_t::move(int x, int y) {
-    if (!screen_state().is_fullscreen()) {
+    if (!is_window_fullscreen()) {
         pos.x = x;
         pos.y = y;
         centered = 0;
@@ -346,7 +345,7 @@ void platform_screen_t::set_fullscreen() {
         }
     }
 
-    screen_state().set_fullscreen(true);
+    game_features::gameopt_fullscreen.set(true);
     store_window_mode(true);
     refresh_render_size();
 }
@@ -366,7 +365,7 @@ void platform_screen_t::set_windowed() {
     if (SDL_GetWindowGrab(as_sdl_window(window)) == SDL_TRUE) {
         SDL_SetWindowGrab(as_sdl_window(window), SDL_FALSE);
     }
-    screen_state().set_fullscreen(false);
+    game_features::gameopt_fullscreen.set(false);
     store_window_mode(false);
     refresh_render_size();
 }
@@ -393,7 +392,7 @@ void platform_screen_t::set_window_size(int pixel_width, int pixel_height) {
     if (SDL_GetWindowGrab(as_sdl_window(window)) == SDL_TRUE) {
         SDL_SetWindowGrab(as_sdl_window(window), SDL_FALSE);
     }
-    screen_state().set_fullscreen(false);
+    game_features::gameopt_fullscreen.set(false);
     game_features::gameopt_display_size.set({pixel_width, pixel_height});
     g_args.set_window_size({pixel_width, pixel_height});
     store_window_mode(false);

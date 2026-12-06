@@ -1,21 +1,12 @@
 ﻿#include "screen.h"
 
 #include "core/xvalue.h"
-#include "game/game_config.h"
 #include "game/game_events.h"
 #include "graphics/view/view.h"
 #include "graphics/render_device.h"
 
 screen_t& screen_state() {
     return xvalue<screen_t>::ref();
-}
-
-bool screen_t::is_fullscreen(bool check_cli) const {
-    return game_features::gameopt_fullscreen.to_bool() && (check_cli ? cli_fullscreen : true);
-}
-
-void screen_t::set_fullscreen(bool v) {
-    game_features::gameopt_fullscreen.set(v);
 }
 
 void screen_t::set_resolution(int w, int h) {

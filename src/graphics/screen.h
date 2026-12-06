@@ -9,12 +9,9 @@ struct screen_t {
     int width = 0;
     int height = 0;
     vec2i dialog_offset;
-    bool cli_fullscreen = false;
 
     vec2i size() const { return {width, height}; }
     void set_resolution(int width, int height);
-    bool is_fullscreen(bool check_cli = true) const;
-    void set_fullscreen(bool v);
 };
 
 screen_t& screen_state();
