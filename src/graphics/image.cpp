@@ -176,24 +176,16 @@ void images_t::rebuild_layout() {
     layout_dirty = false;
 }
 
-const imagepak_layout_t* images_t::layout_for_read() {
-    if (layout_dirty) {
-        if (!main_thread::is()) {
-            return nullptr;
-        }
+const imagepak_layout_t& images_t::layout_view() {
+    if (main_thread::is() && layout_dirty) {
         rebuild_layout();
     }
-    return &layout;
+    return layout;
 }
 
-int images_t::find_pak_scan(const xstring& key) const {
-    for (size_t i = 0; i < pak_list.size(); ++i) {
-        const auto& pak = pak_list[i];
-        if (!pak.config.name.empty() && pak.config.name == key) {
-            return static_cast<int>(i);
-        }
-    }
-    return -1;
+void images_t::prepare_worker_reads() {
+    main_thread::check("images_t::prepare_worker_reads");
+    layout_view();
 }
 
 int images_t::find_pak(const xstring& name) {
@@ -205,13 +197,9 @@ int images_t::find_pak(const xstring& name) {
       = std::any_of(name.c_str(), name.c_str() + name.size(), [](char c) { return std::tolower(c) != c; });
     const xstring key = has_upper ? name.tolower() : name;
 
-    const imagepak_layout_t* paks_layout = layout_for_read();
-    if (paks_layout == nullptr) {
-        return find_pak_scan(key);
-    }
-
-    const auto it = paks_layout->pak_by_name.find(key);
-    return it == paks_layout->pak_by_name.end() ? -1 : it->second;
+    const imagepak_layout_t& paks_layout = layout_view();
+    const auto it = paks_layout.pak_by_name.find(key);
+    return it == paks_layout.pak_by_name.end() ? -1 : it->second;
 }
 
 static bool image_pak_load_succeeded(const imagepak *pak) {
@@ -290,18 +278,9 @@ int images_t::ids_end(int pak_id) {
     }
 
     const int start = pak->config.index;
-    if (const imagepak_layout_t* paks_layout = layout_for_read()) {
-        const auto next = std::upper_bound(paks_layout->named_starts.begin(), paks_layout->named_starts.end(), start);
-        return (next == paks_layout->named_starts.end() || *next >= IMAGE_CACHE_SIZE) ? IMAGE_CACHE_SIZE : *next;
-    }
-
-    int end = IMAGE_CACHE_SIZE;
-    for (const auto& other : pak_list) {
-        if (!other.config.name.empty() && other.config.index > start && other.config.index < end) {
-            end = other.config.index;
-        }
-    }
-    return end;
+    const imagepak_layout_t& paks_layout = layout_view();
+    const auto next = std::upper_bound(paks_layout.named_starts.begin(), paks_layout.named_starts.end(), start);
+    return (next == paks_layout.named_starts.end() || *next >= IMAGE_CACHE_SIZE) ? IMAGE_CACHE_SIZE : *next;
 }
 
 int images_t::loaded_count() const {
@@ -724,43 +703,24 @@ const image_t* images_t::get(int id) {
         return img;
     };
 
-    if (const imagepak_layout_t* paks_layout = layout_for_read()) {
-        const auto& segments = paks_layout->segments;
-        auto segment = std::upper_bound(segments.begin(), segments.end(), id,
-          [](int value, const image_id_segment& s) { return value < s.begin; });
-        if (segment == segments.begin()) {
-            return nullptr;
-        }
-        --segment;
-
-        svector<uint8_t, IMAGE_PAK_SLOTS> candidates;
-        for (int i = 0; i < segment->paks_num; ++i) {
-            candidates.push_back(paks_layout->segment_paks[segment->first_pak + i]);
-        }
-        for (const uint8_t pakidx : candidates) {
-            if (const image_t* img = image_from_pak(pakidx)) {
-                return img;
-            }
-        }
+    const imagepak_layout_t& paks_layout = layout_view();
+    const auto& segments = paks_layout.segments;
+    auto segment = std::upper_bound(segments.begin(), segments.end(), id,
+      [](int value, const image_id_segment& s) { return value < s.begin; });
+    if (segment == segments.begin()) {
         return nullptr;
     }
+    --segment;
 
-    for (uint8_t pakidx = first_pak_slot; pakidx < pak_list.size(); ++pakidx) {
-        const auto& pak = pak_list[pakidx];
-        if (pak.config.index < 0) {
-            continue;
-        }
-
-        const bool is_pak_id = (id >= pak.config.index && id < pak.config.index + static_cast<int>(pak.entries_num));
-        if (!is_pak_id) {
-            continue;
-        }
-
+    svector<uint8_t, IMAGE_PAK_SLOTS> candidates;
+    for (int i = 0; i < segment->paks_num; ++i) {
+        candidates.push_back(paks_layout.segment_paks[segment->first_pak + i]);
+    }
+    for (const uint8_t pakidx : candidates) {
         if (const image_t* img = image_from_pak(pakidx)) {
             return img;
         }
     }
-
     return nullptr;
 }
 

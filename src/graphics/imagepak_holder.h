@@ -108,6 +108,7 @@ public:
     void unload(int pak_id);
     void invalidate_cache(int pak_id);
     void recreate_textures();
+    void prepare_worker_reads();
 
     const image_t* get(int id);
     imagepak* pak_with_groups(int pak_id);
@@ -128,8 +129,7 @@ private:
     void set_status(int pak_id, e_imagepak_load_status status);
     void layout_changed() { layout_dirty = true; }
     void rebuild_layout();
-    const imagepak_layout_t* layout_for_read();
-    int find_pak_scan(const xstring& key) const;
+    const imagepak_layout_t& layout_view();
 
     bool common_inited = false;
     options_t _options;

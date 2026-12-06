@@ -5,6 +5,7 @@
 #include "core/draw_phase.h"
 
 #include "graphics/image.h"
+#include "graphics/imagepak_holder.h"
 #include "graphics/render_queue.h"
 #include "graphics/img_flags.h"
 #include "core/hvector.h"
@@ -565,6 +566,7 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
         render_queue().prepare_blocks(num_blocks);
         hvector<std::future<void>, 32> futures;
 
+        images().prepare_worker_reads();
         for (size_t blk = 0; blk < num_blocks; blk++) {
             const int y_start = block_start(blk);
             const int y_end = block_start(blk + 1);
@@ -589,6 +591,7 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
         g_water_frame_queue.apply();
         sound_city().view_queue.apply();
 
+        images().prepare_worker_reads();
         for (size_t blk = 0; blk < num_blocks; blk++) {
             const int y_start = block_start(blk);
             const int y_end = block_start(blk + 1);
@@ -630,6 +633,7 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
         render_queue().prepare_blocks(num_blocks);
         hvector<std::future<void>, 32> futures;
 
+        images().prepare_worker_reads();
         for (size_t blk = 0; blk < num_blocks; blk++) {
             const int y_start = block_start(blk);
             const int y_end = block_start(blk + 1);
