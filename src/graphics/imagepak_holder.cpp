@@ -12,11 +12,13 @@ void images_t::load_config() {
         return;
     }
 
-    g_config_arch.r("imagepaks", pak_list);
+    stable_array<imagepak_config> configs;
+    g_config_arch.r("imagepaks", configs);
 
-    for (auto& pak : pak_list) {
-        bstring256 pak_name = pak.name.empty() ? "" : pak.name.c_str();
-        pak.name = pak_name.tolower();
+    for (size_t i = 0; i < pak_list.size(); ++i) {
+        pak_list[i].config = configs[i];
+        bstring256 pak_name = configs[i].name.empty() ? "" : configs[i].name.c_str();
+        pak_list[i].config.name = pak_name.tolower();
     }
     layout_changed();
 

@@ -5,6 +5,7 @@
 #include "core/archive.h"
 #include "core/hvector.h"
 
+#include <array>
 #include <atomic>
 #include <memory>
 #include <mutex>
@@ -20,35 +21,37 @@ enum e_imagepak_load_status : uint8_t {
     IMAGEPAK_LOAD_FAILED,
 };
 
-struct imagepak_handle {
+struct imagepak_config {
     xstring name;
     int16_t id = -1;
     int index = -1;
-    uint32_t entries_num = 0;
     bool system = false;
     bool custom = false;
-    bool delayed = true;
+    bool delayed = false;
     // Drop SYSTEM.BMP index slots when system:false. Only for dense packs (sphinx/obelisk).
     // Classic Pharaoh packs must keep the 201-slot layout — map absolute image IDs depend on it.
     bool compact = false;
-    imagepak *handle = nullptr;
-    e_imagepak_load_status load_status = IMAGEPAK_LOAD_IDLE;
 };
-ANK_CONFIG_STRUCT(imagepak_handle, name, id, index, entries_num, system, custom, delayed, compact)
+ANK_CONFIG_STRUCT(imagepak_config, name, id, index, system, custom, delayed, compact)
 
-template<>
-struct stable_array_max_elements<imagepak_handle> {
+template <>
+struct stable_array_max_elements<imagepak_config> {
     enum { max_elements = 192 };
 };
 
-constexpr int IMAGE_PAK_SLOTS = stable_array_max_elements<imagepak_handle>::max_elements;
+constexpr int IMAGE_PAK_SLOTS = stable_array_max_elements<imagepak_config>::max_elements;
 constexpr int IMAGE_CACHE_SIZE = 65 * 1024;
 
-template<>
-struct std::hash<imagepak_handle> {
-    [[nodiscard]] size_t operator()(const imagepak_handle &h) const noexcept {
-        return h.id;
-    }
+template <>
+struct std::hash<imagepak_config> {
+    [[nodiscard]] size_t operator()(const imagepak_config& h) const noexcept { return h.id; }
+};
+
+struct imagepak_slot {
+    imagepak_config config;
+    std::unique_ptr<imagepak> handle;
+    e_imagepak_load_status load_status = IMAGEPAK_LOAD_IDLE;
+    uint32_t entries_num = 0;
 };
 
 struct image_id_segment {
@@ -83,9 +86,9 @@ public:
     void load_config();
     void load_all();
 
-    imagepak_handle* slot(int pak_id);
-    const imagepak_handle* slot(int pak_id) const;
-    const stable_array<imagepak_handle>& paks() const { return pak_list; }
+    imagepak_slot* slot(int pak_id);
+    const imagepak_slot* slot(int pak_id) const;
+    const std::array<imagepak_slot, IMAGE_PAK_SLOTS>& paks() const { return pak_list; }
     int find_pak(const xstring& name);
     int ids_end(int pak_id);
     bool is_loaded(int pak_id) const;
@@ -120,6 +123,7 @@ private:
     bool loaded_for_worker(int pak_id);
     bool load_pak(int pak_id, const pak_source& source);
     void fail(int pak_id);
+    void reset_slot(int pak_id, const imagepak_config& config, uint32_t entries);
     void dequeue(int pak_id);
     void set_status(int pak_id, e_imagepak_load_status status);
     void layout_changed() { layout_dirty = true; }
@@ -132,7 +136,7 @@ private:
     bool _fonts_ready = false;
     bool _startup_loading = false;
 
-    stable_array<imagepak_handle> pak_list;
+    std::array<imagepak_slot, IMAGE_PAK_SLOTS> pak_list;
     std::unique_ptr<std::atomic<const image_t*>[]> image_cache;
     size_t image_cache_size = 0;
     hvector<int, 32> load_queue;

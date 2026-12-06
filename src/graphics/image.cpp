@@ -41,11 +41,11 @@ int image_copy_to_atlas(const image_t &img) {
     return pixels_count;
 }
 
-imagepak_handle* images_t::slot(int pak_id) {
+imagepak_slot* images_t::slot(int pak_id) {
     return (pak_id >= 0 && pak_id < static_cast<int>(pak_list.size())) ? &pak_list[pak_id] : nullptr;
 }
 
-const imagepak_handle* images_t::slot(int pak_id) const {
+const imagepak_slot* images_t::slot(int pak_id) const {
     return (pak_id >= 0 && pak_id < static_cast<int>(pak_list.size())) ? &pak_list[pak_id] : nullptr;
 }
 
@@ -71,7 +71,7 @@ void images_t::set_status(int pak_id, e_imagepak_load_status status) {
 }
 
 void images_t::unload(int pak_id) {
-    imagepak_handle* pak = slot(pak_id);
+    imagepak_slot* pak = slot(pak_id);
     if (pak == nullptr) {
         return;
     }
@@ -83,8 +83,7 @@ void images_t::unload(int pak_id) {
 
     // Before delete: the cache range comes from the live handle.
     invalidate_cache(pak_id);
-    delete pak->handle;
-    pak->handle = nullptr;
+    pak->handle.reset();
     set_status(pak_id, IMAGEPAK_LOAD_IDLE);
 }
 
@@ -94,41 +93,38 @@ void images_t::fail(int pak_id) {
 }
 
 void images_t::set_pak_entries(int pak_id, uint32_t entries) {
-    if (imagepak_handle* pak = slot(pak_id)) {
+    if (imagepak_slot* pak = slot(pak_id)) {
         pak->entries_num = entries;
         layout_changed();
     }
 }
 
-void images_t::mount_mod_pak(int pak_id, const xstring& name, int first_image_id, uint32_t entries) {
-    imagepak_handle* pak = slot(pak_id);
-    if (pak == nullptr || (pak->handle && pak->name == name)) {
-        return;
-    }
-
+void images_t::reset_slot(int pak_id, const imagepak_config& config, uint32_t entries) {
     unload(pak_id);
-    pak->entries_num = entries;
-    pak->index = first_image_id;
-    pak->id = pak_id;
-    pak->name = name;
-    pak->delayed = true;
-    pak->custom = true;
+    pak_list[pak_id].config = config;
+    pak_list[pak_id].entries_num = entries;
     layout_changed();
 }
 
-void images_t::unmount_mod_pak(int pak_id) {
-    imagepak_handle* pak = slot(pak_id);
-    if (pak == nullptr) {
+void images_t::mount_mod_pak(int pak_id, const xstring& name, int first_image_id, uint32_t entries) {
+    const imagepak_slot* pak = slot(pak_id);
+    if (pak == nullptr || (pak->handle && pak->config.name == name)) {
         return;
     }
 
-    unload(pak_id);
-    pak->entries_num = 0;
-    pak->index = 0;
-    pak->id = 0;
-    pak->delayed = true;
-    pak->name = xstring();
-    layout_changed();
+    imagepak_config config;
+    config.name = name;
+    config.id = static_cast<int16_t>(pak_id);
+    config.index = first_image_id;
+    config.custom = true;
+    config.delayed = true;
+    reset_slot(pak_id, config, entries);
+}
+
+void images_t::unmount_mod_pak(int pak_id) {
+    if (slot(pak_id) != nullptr) {
+        reset_slot(pak_id, imagepak_config{}, 0);
+    }
 }
 
 void images_t::rebuild_layout() {
@@ -141,12 +137,12 @@ void images_t::rebuild_layout() {
     std::vector<int> bounds;
     for (uint8_t pakidx = first_pak_slot; pakidx < pak_list.size(); ++pakidx) {
         const auto& pak = pak_list[pakidx];
-        const int end = pak.index + static_cast<int>(pak.entries_num);
-        if (pak.index < 0 || end <= pak.index) {
+        const int end = pak.config.index + static_cast<int>(pak.entries_num);
+        if (pak.config.index < 0 || end <= pak.config.index) {
             continue;
         }
-        ranges.push_back({pak.index, end, pakidx});
-        bounds.push_back(pak.index);
+        ranges.push_back({pak.config.index, end, pakidx});
+        bounds.push_back(pak.config.index);
         bounds.push_back(end);
     }
     std::sort(bounds.begin(), bounds.end());
@@ -169,11 +165,11 @@ void images_t::rebuild_layout() {
     layout.pak_by_name.clear();
     for (size_t i = 0; i < pak_list.size(); ++i) {
         const auto& pak = pak_list[i];
-        if (pak.name.empty()) {
+        if (pak.config.name.empty()) {
             continue;
         }
-        layout.named_starts.push_back(pak.index);
-        layout.pak_by_name.emplace(pak.name, static_cast<int>(i));
+        layout.named_starts.push_back(pak.config.index);
+        layout.pak_by_name.emplace(pak.config.name, static_cast<int>(i));
     }
     std::sort(layout.named_starts.begin(), layout.named_starts.end());
 
@@ -193,7 +189,7 @@ const imagepak_layout_t* images_t::layout_for_read() {
 int images_t::find_pak_scan(const xstring& key) const {
     for (size_t i = 0; i < pak_list.size(); ++i) {
         const auto& pak = pak_list[i];
-        if (!pak.name.empty() && pak.name == key) {
+        if (!pak.config.name.empty() && pak.config.name == key) {
             return static_cast<int>(i);
         }
     }
@@ -235,8 +231,8 @@ struct pak_source {
     bool range_from_file;
 };
 
-static pak_source pak_source_of(const imagepak_handle& pak) {
-    return {pak.name, pak.index, pak.system, false, pak.custom, pak.compact, false};
+static pak_source pak_source_of(const imagepak_slot& pak) {
+    return {pak.config.name, pak.config.index, pak.config.system, false, pak.config.custom, pak.config.compact, false};
 }
 
 bool images_t::load_pak(int pak_id, const pak_source& source) {
@@ -244,15 +240,15 @@ bool images_t::load_pak(int pak_id, const pak_source& source) {
     auto& pak = pak_list[pak_id];
     unload(pak_id);
     set_status(pak_id, IMAGEPAK_LOAD_LOADING);
-    pak.handle = new imagepak(static_cast<uint8_t>(pak_id), source.name, source.first_image_id, source.system_sprites,
-      source.fonts, source.custom, source.compact);
+    pak.handle.reset(new imagepak(static_cast<uint8_t>(pak_id), source.name, source.first_image_id,
+      source.system_sprites, source.fonts, source.custom, source.compact));
     if (source.range_from_file) {
         pak.entries_num = pak.handle->get_entry_count();
-        pak.index = pak.handle->global_image_index_offset;
+        pak.config.index = pak.handle->global_image_index_offset;
         layout_changed();
     }
 
-    if (!image_pak_load_succeeded(pak.handle)) {
+    if (!image_pak_load_succeeded(pak.handle.get())) {
         fail(pak_id);
         return false;
     }
@@ -264,8 +260,8 @@ bool images_t::load_pak(int pak_id, const pak_source& source) {
 }
 
 images_t::e_pak_state images_t::state(int pak_id) const {
-    const imagepak_handle* pak = slot(pak_id);
-    if (pak == nullptr || (pak->name.empty() && pak->handle == nullptr)) {
+    const imagepak_slot* pak = slot(pak_id);
+    if (pak == nullptr || (pak->config.name.empty() && pak->handle == nullptr)) {
         return e_pak_state::unknown;
     }
 
@@ -288,12 +284,12 @@ bool images_t::is_loaded(int pak_id) const {
 }
 
 int images_t::ids_end(int pak_id) {
-    const imagepak_handle* pak = slot(pak_id);
+    const imagepak_slot* pak = slot(pak_id);
     if (pak == nullptr) {
         return 0;
     }
 
-    const int start = pak->index;
+    const int start = pak->config.index;
     if (const imagepak_layout_t* paks_layout = layout_for_read()) {
         const auto next = std::upper_bound(paks_layout->named_starts.begin(), paks_layout->named_starts.end(), start);
         return (next == paks_layout->named_starts.end() || *next >= IMAGE_CACHE_SIZE) ? IMAGE_CACHE_SIZE : *next;
@@ -301,8 +297,8 @@ int images_t::ids_end(int pak_id) {
 
     int end = IMAGE_CACHE_SIZE;
     for (const auto& other : pak_list) {
-        if (!other.name.empty() && other.index > start && other.index < end) {
-            end = other.index;
+        if (!other.config.name.empty() && other.config.index > start && other.config.index < end) {
+            end = other.config.index;
         }
     }
     return end;
@@ -361,19 +357,19 @@ bool images_t::ensure_loaded(int pak_id, e_load_caller caller) {
     auto& pak = pak_list[pak_id];
     if (pak_state == e_pak_state::queued && caller == load_sync) {
         dequeue(pak_id);
-        logs::info("VFS: pak-queue: sync load id=%d name=%s", pak_id, pak.name.c_str());
+        logs::info("VFS: pak-queue: sync load id=%d name=%s", pak_id, pak.config.name.c_str());
     }
 
     const Uint32 t0 = SDL_GetTicks();
 
     if (!load_pak(pak_id, pak_source_of(pak))) {
-        logs::warn("VFS: pak-queue: fail id=%d name=%s", pak_id, pak.name.c_str());
+        logs::warn("VFS: pak-queue: fail id=%d name=%s", pak_id, pak.config.name.c_str());
         return false;
     }
 
     const Uint32 elapsed = SDL_GetTicks() - t0;
-    logs::info("VFS: pak-queue: done id=%d name=%s entries=%u pages=%zu ms=%u",
-               pak_id, pak.name.c_str(), pak.entries_num, pak.handle->atlas_pages.size(), elapsed);
+    logs::info("VFS: pak-queue: done id=%d name=%s entries=%u pages=%zu ms=%u", pak_id, pak.config.name.c_str(),
+      pak.entries_num, pak.handle->atlas_pages.size(), elapsed);
     return true;
 }
 
@@ -382,13 +378,13 @@ bool images_t::ensure_loaded(int pak_id) {
 }
 
 bool images_t::request(int pak_id) {
-    imagepak_handle* slot_ptr = slot(pak_id);
+    imagepak_slot* slot_ptr = slot(pak_id);
     if (slot_ptr == nullptr) {
         return false;
     }
 
     auto& pak = *slot_ptr;
-    if (pak.name.empty()) {
+    if (pak.config.name.empty()) {
         return false;
     }
 
@@ -399,21 +395,22 @@ bool images_t::request(int pak_id) {
 
     if (pak_state == e_pak_state::ready) {
         if (_options.log_resources) {
-            logs::info("VFS: pak-queue: already loaded id=%d name=%s", pak_id, pak.name.c_str());
+            logs::info("VFS: pak-queue: already loaded id=%d name=%s", pak_id, pak.config.name.c_str());
         }
         return true;
     }
 
     if (pak_state == e_pak_state::queued || pak_state == e_pak_state::loading) {
         if (_options.log_resources) {
-            logs::info("VFS: pak-queue: already queued id=%d name=%s status=%d",
-                       pak_id, pak.name.c_str(), static_cast<int>(pak.load_status));
+            logs::info("VFS: pak-queue: already queued id=%d name=%s status=%d", pak_id, pak.config.name.c_str(),
+              static_cast<int>(pak.load_status));
         }
         return true;
     }
 
     set_status(pak_id, IMAGEPAK_LOAD_QUEUED);
-    logs::info("VFS: pak-queue: enqueued id=%d name=%s queue_size=%zu", pak_id, pak.name.c_str(), load_queue.size());
+    logs::info("VFS: pak-queue: enqueued id=%d name=%s queue_size=%zu", pak_id, pak.config.name.c_str(),
+      load_queue.size());
     return true;
 }
 
@@ -450,7 +447,7 @@ void images_t::pump() {
     const int pak_id = load_queue.front();
     load_queue.erase(load_queue.begin());
 
-    const imagepak_handle* pak = slot(pak_id);
+    const imagepak_slot* pak = slot(pak_id);
     if (pak == nullptr) {
         return;
     }
@@ -460,7 +457,7 @@ void images_t::pump() {
         return;
     }
 
-    logs::info("VFS: pak-queue: pump start id=%d name=%s", pak_id, pak->name.c_str());
+    logs::info("VFS: pak-queue: pump start id=%d name=%s", pak_id, pak->config.name.c_str());
     ensure_loaded(pak_id, load_from_queue);
 }
 
@@ -473,9 +470,9 @@ void images_t::load_all() {
     auto& fontpack = pak_list[PACK_FONT];
     if (!fontpack.handle) {
         const pak_source pharaoh_fonts{"Pharaoh_Fonts", pharaoh_fonts_first_image_id, false, true, false, false, true};
-        fontpack.id = PACK_FONT;
+        fontpack.config.id = PACK_FONT;
         load_pak(PACK_FONT, pharaoh_fonts);
-    } else if (image_pak_load_succeeded(fontpack.handle)) {
+    } else if (image_pak_load_succeeded(fontpack.handle.get())) {
         set_status(PACK_FONT, IMAGEPAK_LOAD_LOADED);
     } else {
         fail(PACK_FONT);
@@ -484,28 +481,29 @@ void images_t::load_all() {
 
     for (uint8_t pakidx = 0; pakidx < pak_list.size(); ++pakidx) {
         auto& imgpak = pak_list[pakidx];
-        if (imgpak.name.empty()) {
+        if (imgpak.config.name.empty()) {
             continue;
         }
 
         imagepak::useridx_update(pakidx);
 
-        const int pack_entries = imagepak::get_entries_num(imgpak.name, imgpak.system, imgpak.compact);
+        const int pack_entries
+          = imagepak::get_entries_num(imgpak.config.name, imgpak.config.system, imgpak.config.compact);
         if (pack_entries > 0) {
             imgpak.entries_num = pack_entries;
             layout_changed();
-            imagepak::update_max_imgid(imgpak.index + imgpak.entries_num);
+            imagepak::update_max_imgid(imgpak.config.index + imgpak.entries_num);
         }
 
-        if (imgpak.delayed) {
+        if (imgpak.config.delayed) {
             continue;
         }
 
         // Already loaded early (sync ensure before load_all) — do not reload.
         if (imgpak.handle && imgpak.load_status == IMAGEPAK_LOAD_LOADED) {
             if (_options.log_resources) {
-                logs::info("VFS: Pack %d (%s) already loaded - %d groups, %d entries",
-                           pakidx, imgpak.name.c_str(), imgpak.handle->image_ids().size(), imgpak.entries_num);
+                logs::info("VFS: Pack %d (%s) already loaded - %d groups, %d entries", pakidx,
+                  imgpak.config.name.c_str(), imgpak.handle->image_ids().size(), imgpak.entries_num);
             }
             continue;
         }
@@ -514,15 +512,15 @@ void images_t::load_all() {
 
         if (_options.log_resources) {
             if (imgpak.handle) {
-                logs::info("VFS: Pack %d (%s) loaded - %d groups, %d entries",
-                           pakidx, imgpak.name.c_str(), imgpak.handle->image_ids().size(), imgpak.entries_num);
+                logs::info("VFS: Pack %d (%s) loaded - %d groups, %d entries", pakidx, imgpak.config.name.c_str(),
+                  imgpak.handle->image_ids().size(), imgpak.entries_num);
             } else {
-                logs::warn("VFS: Pack %d (%s) failed to load", pakidx, imgpak.name.c_str());
+                logs::warn("VFS: Pack %d (%s) failed to load", pakidx, imgpak.config.name.c_str());
             }
         }
 
         if (imgpak.handle && imgpak.handle->image_ids().size() == 0) {
-            logs::warn("load_all: pack %d (%s) loaded but has 0 groups", pakidx, imgpak.name.c_str());
+            logs::warn("load_all: pack %d (%s) loaded but has 0 groups", pakidx, imgpak.config.name.c_str());
         }
     }
 
@@ -545,11 +543,11 @@ imagepak* images_t::pak_by_name(const xstring& name) {
         return nullptr;
     }
 
-    return pak_list[pak_id].handle;
+    return pak_list[pak_id].handle.get();
 }
 
 imagepak* images_t::pak_with_groups(int pak_id) {
-    const imagepak_handle* pak = slot(pak_id);
+    const imagepak_slot* pak = slot(pak_id);
     if (pak == nullptr) {
         logs::error("pak_with_groups: invalid pack %d", pak_id);
         return nullptr;
@@ -565,10 +563,10 @@ imagepak* images_t::pak_with_groups(int pak_id) {
 
     if (pak->handle->image_ids().size() == 0) {
         logs::error("pak_with_groups: pack %d (%s) loaded but has 0 groups - pack file may be missing or corrupted",
-          pak_id, pak->name.c_str());
+          pak_id, pak->config.name.c_str());
         return nullptr;
     }
-    return pak->handle;
+    return pak->handle.get();
 }
 
 int image_id_from_group(int collection, int group) {
@@ -645,12 +643,12 @@ const image_t *image_next_close_get(image_desc desc, bool &last, int &last_index
 }
 
 void images_t::invalidate_cache(int pak_id) {
-    const imagepak_handle* pak = slot(pak_id);
+    const imagepak_slot* pak = slot(pak_id);
     if (pak == nullptr) {
         return;
     }
 
-    int begin = pak->index;
+    int begin = pak->config.index;
     int count = static_cast<int>(pak->entries_num);
     if (pak->handle) {
         if (pak->handle->global_image_index_offset >= 0) {
@@ -673,7 +671,7 @@ void images_t::invalidate_cache(int pak_id) {
 void images_t::recreate_textures() {
     bool regenerate_fonts = false;
     for (int pak_id = 0; pak_id < static_cast<int>(pak_list.size()); ++pak_id) {
-        imagepak* pak = pak_list[pak_id].handle;
+        imagepak* pak = pak_list[pak_id].handle.get();
         if (!pak || pak->atlas_pages.empty()) {
             continue;
         }
@@ -749,11 +747,11 @@ const image_t* images_t::get(int id) {
 
     for (uint8_t pakidx = first_pak_slot; pakidx < pak_list.size(); ++pakidx) {
         const auto& pak = pak_list[pakidx];
-        if (pak.index < 0) {
+        if (pak.config.index < 0) {
             continue;
         }
 
-        const bool is_pak_id = (id >= pak.index && id < pak.index + static_cast<int>(pak.entries_num));
+        const bool is_pak_id = (id >= pak.config.index && id < pak.config.index + static_cast<int>(pak.entries_num));
         if (!is_pak_id) {
             continue;
         }

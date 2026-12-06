@@ -253,9 +253,9 @@ std::string fonts_t::atlas_key(const game_language& lang) const {
     return key;
 }
 
-bool fonts_t::atlas_current(const imagepak_handle& font_pack, const game_language& lang) const {
+bool fonts_t::atlas_current(const imagepak_slot& font_pack, const game_language& lang) const {
     const bool atlas_built
-      = font_pack.handle && font_pack.handle == _atlas_pak && font_pack.entries_num == _atlas_entries;
+      = font_pack.handle && font_pack.handle.get() == _atlas_pak && font_pack.entries_num == _atlas_entries;
     return atlas_built && _atlas_key == atlas_key(lang);
 }
 
@@ -339,22 +339,22 @@ font_utf8_symbols_t fonts_t::symbol_set(const game_language& lang) const {
     return symbols;
 }
 
-static int glyph_id_budget(const imagepak_handle& font_pack) {
-    return std::max(0, images().ids_end(PACK_CUSTOM_FONT) - font_pack.index);
+static int glyph_id_budget(const imagepak_slot& font_pack) {
+    return std::max(0, images().ids_end(PACK_CUSTOM_FONT) - font_pack.config.index);
 }
 
 static void drop_symbols_over_id_budget(font_utf8_symbols_t& symbols, int raster_styles,
-  const imagepak_handle& font_pack) {
+  const imagepak_slot& font_pack) {
     const int glyph_ids = glyph_id_budget(font_pack);
     const size_t max_symbols = glyph_ids / (size_t)raster_styles;
     if (symbols.size() > max_symbols) {
         logs::error("font: glyph ids do not fit in the %d ids from %d, %u of %u codepoints dropped", glyph_ids,
-          font_pack.index, (unsigned)(symbols.size() - max_symbols), (unsigned)symbols.size());
+          font_pack.config.index, (unsigned)(symbols.size() - max_symbols), (unsigned)symbols.size());
         symbols.resize(max_symbols);
     }
 }
 
-void fonts_t::clear_atlas(imagepak_handle& font_pack) {
+void fonts_t::clear_atlas(imagepak_slot& font_pack) {
     images().invalidate_cache(PACK_CUSTOM_FONT);
     for (auto& mbmap : _mbsymbols) {
         mbmap.clear();
@@ -367,7 +367,7 @@ void fonts_t::clear_atlas(imagepak_handle& font_pack) {
     images().set_pak_entries(PACK_CUSTOM_FONT, 0);
 }
 
-static void add_glyph_image(image_packer_rect& rect, imagepak_handle& font_pack, const font_config& cfg,
+static void add_glyph_image(image_packer_rect& rect, imagepak_slot& font_pack, const font_config& cfg,
   uint32_t codepoint, const font_glyph_bitmap& bitmap, int sgx_index) {
     image_t img;
     img.pak_name = font_pack.handle->name;
@@ -458,8 +458,8 @@ static int rasterized_styles(const font_configs_t& font_configs) {
     return count;
 }
 
-void fonts_t::rasterize_glyphs(image_packer& font_packer, imagepak_handle& font_pack,
-  const font_configs_t& font_configs, span_const<uint32_t> codepoints) {
+void fonts_t::rasterize_glyphs(image_packer& font_packer, imagepak_slot& font_pack, const font_configs_t& font_configs,
+  span_const<uint32_t> codepoints) {
     const int first_image = (int)font_pack.handle->images_array.size();
     int rect_index = 0;
     font_glyph_bitmap bitmap;
@@ -475,7 +475,7 @@ void fonts_t::rasterize_glyphs(image_packer& font_packer, imagepak_handle& font_
     }
 }
 
-void fonts_t::place_glyphs(image_packer& font_packer, imagepak_handle& font_pack, vec2i max_texture_sizes,
+void fonts_t::place_glyphs(image_packer& font_packer, imagepak_slot& font_pack, vec2i max_texture_sizes,
   int first_image) {
     font_packer.options.fail_policy = IMAGE_PACKER_NEW_IMAGE;
     font_packer.options.reduce_image_size = 1;
@@ -540,7 +540,7 @@ void fonts_t::alias_shared_rasters(const font_configs_t& font_configs) {
     }
 }
 
-static void upload_atlas(imagepak_handle& font_pack, int first_page, int first_image) {
+static void upload_atlas(imagepak_slot& font_pack, int first_page, int first_image) {
     for (int i = first_page; i < font_pack.handle->atlas_pages.size(); ++i) {
         atlas_data_t &atlas_data = font_pack.handle->atlas_pages.at(i);
         atlas_data.texture = g_render.create_texture_from_buffer(atlas_data.temp.pixel_buffer, atlas_data.width, atlas_data.height);
@@ -643,7 +643,7 @@ void fonts_t::regenerate() {
     image_packer_reset(font_packer);
 
     _atlas_key = std::move(key);
-    _atlas_pak = font_pack.handle;
+    _atlas_pak = font_pack.handle.get();
     _atlas_entries = font_pack.entries_num;
     _dirty = false;
 }

@@ -9,18 +9,19 @@
 
 ANK_REGISTER_PROPS_ITERATOR(dev_sprite_tool);
 
-bool game_debug_show_properties_object(const imagepak_handle& ipak) {
-    ImGui::PushID(0x82000000 | ipak.id);
+bool game_debug_show_properties_object(const imagepak_slot& ipak) {
+    ImGui::PushID(0x82000000 | ipak.config.id);
 
     ImGui::TableNextRow();
     ImGui::TableSetColumnIndex(0);
     ImGui::AlignTextToFramePadding();
-    bool common_open = ImGui::TreeNodeEx((void*)ipak.name.c_str(), ImGuiTreeNodeFlags_None, "%s (%s%d)", ipak.name.c_str(), ipak.handle ? "" : "unloaded,", ipak.entries_num - 201);
+    bool common_open = ImGui::TreeNodeEx((void*)ipak.config.name.c_str(), ImGuiTreeNodeFlags_None, "%s (%s%d)",
+      ipak.config.name.c_str(), ipak.handle ? "" : "unloaded,", ipak.entries_num - 201);
     ImGui::TableSetColumnIndex(1);
 
     bool go = true;
     if (common_open) {
-        images().ensure_loaded(ipak.id);
+        images().ensure_loaded(ipak.config.id);
 
         const auto &names = ipak.handle->names();
         const auto &ids = ipak.handle->image_ids(); 
@@ -30,11 +31,12 @@ bool game_debug_show_properties_object(const imagepak_handle& ipak) {
             ImGui::TableNextRow();
             ImGui::TableSetColumnIndex(0);
             ImGui::AlignTextToFramePadding();
-            image_t* img = const_cast<image_t*>(image_get(image_desc{ipak.id, i, 0}));
+            image_t* img = const_cast<image_t*>(image_get(image_desc{ipak.config.id, i, 0}));
 
             bool hdr_last = false;
             int hdr_last_index = 0;
-            const image_t *hdr_next_section_img = const_cast<image_t *>(image_next_close_get(image_desc{ ipak.id, i, 0 }, hdr_last, hdr_last_index));
+            const image_t* hdr_next_section_img
+              = const_cast<image_t*>(image_next_close_get(image_desc{ipak.config.id, i, 0}, hdr_last, hdr_last_index));
             const int section_len = hdr_last ? (hdr_last_index - img->sgx_index) : (hdr_next_section_img->sgx_index - img->sgx_index);
 
             bool anim_open = ImGui::TreeNodeEx(img, ImGuiTreeNodeFlags_None, "%s (%d)", img->bmp.name.c_str(), section_len);
@@ -58,8 +60,11 @@ bool game_debug_show_properties_object(const imagepak_handle& ipak) {
                     ImGui::SetNextItemWidth(-FLT_MIN);
 
                     ImGui::Text("id:%d", i);
-                    ImGui::SameLine(); ImGui::SetNextItemWidth(60); ImGui::Text("%s", e_pack_type_tokens.name((e_pack)ipak.id));
-                    ImGui::SameLine(); ImGui::Text("index:%d", ipak.index);
+                    ImGui::SameLine();
+                    ImGui::SetNextItemWidth(60);
+                    ImGui::Text("%s", e_pack_type_tokens.name((e_pack)ipak.config.id));
+                    ImGui::SameLine();
+                    ImGui::Text("index:%d", ipak.config.index);
                     ImGui::SameLine(); ImGui::Text("i_offset:%d", ioffset);
                     int item_current = img->debug.animate;
                     pcstr animate_mode[] = { "None", "Figure", "Simple", "Raw" };
@@ -123,7 +128,8 @@ bool game_debug_show_properties_object(const imagepak_handle& ipak) {
                                 img->debug.frame = 0;
                                 break;
                             }
-                            const image_t *animg = image_get(image_desc{ ipak.id, i, int16_t(img->debug.frame * 8 + dir) });
+                            const image_t* animg
+                              = image_get(image_desc{ipak.config.id, i, int16_t(img->debug.frame * 8 + dir)});
                             maxImageSize(animg, msize);
                         }
 
@@ -131,9 +137,10 @@ bool game_debug_show_properties_object(const imagepak_handle& ipak) {
                         msize.y += 16;
                         const int dir_max = (img->debug.animate == 1) ? 8 : 1;
                         for (int dir = 0; dir < dir_max; ++dir) {
-                            const image_t *animg = (img->debug.animate == 1)
-                                ? image_get(image_desc{ ipak.id, i, int16_t(img->debug.frame * 8 + dir) })
-                                : image_get(image_desc{ ipak.id, i, int16_t(img->debug.frame) });
+                            const image_t* animg
+                              = (img->debug.animate == 1)
+                                  ? image_get(image_desc{ipak.config.id, i, int16_t(img->debug.frame * 8 + dir)})
+                                  : image_get(image_desc{ipak.config.id, i, int16_t(img->debug.frame)});
                             drawImage(animg, dir, msize);
                             ImGui::SameLine();
                         }
@@ -150,7 +157,8 @@ bool game_debug_show_properties_object(const imagepak_handle& ipak) {
                     } else if (img->debug.animate == 3) {
                         bool last = false;
                         int last_index = 0;
-                        const image_t *next_section_img = const_cast<image_t *>(image_next_close_get(image_desc{ ipak.id, i, 0 }, last, last_index));
+                        const image_t* next_section_img = const_cast<image_t*>(
+                          image_next_close_get(image_desc{ipak.config.id, i, 0}, last, last_index));
                         const int section_len = last ? (last_index - img->sgx_index) : (next_section_img->sgx_index - img->sgx_index);
                         
                         int sumsize = 0;
@@ -195,7 +203,7 @@ void dev_sprite_tool(bool header) {
 
     if (_debug_sprites_open && ImGui::BeginTable("split", 2, ImGuiTableFlags_BordersOuter | ImGuiTableFlags_Resizable)) {
         for (const auto& imgpak : images().paks()) {
-            if (imgpak.name.empty()) {
+            if (imgpak.config.name.empty()) {
                 continue;
             }
 
