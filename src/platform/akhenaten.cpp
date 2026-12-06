@@ -101,9 +101,9 @@ static const char *const ENGINE_DATA_FILES[] = {
 
 // Abort when engine packs are missing from Data/ (or data/ on case-sensitive FS).
 static void apply_arguments() {
-    image_options().no_resource = g_args.no_resource();
-    image_options().log_resources = g_args.is_log_resources();
-    image_options().save_debug_texture = g_args.is_save_debug_texture();
+    images().options.no_resource = g_args.no_resource();
+    images().options.log_resources = g_args.is_log_resources();
+    images().options.save_debug_texture = g_args.is_save_debug_texture();
 
     font_options().internal_only = g_args.no_resource();
     font_options().custom_font = g_args.get_custom_font();
@@ -601,7 +601,6 @@ bool akhenaten_launcher_t::setup() {
     // After the window exists (required for cursor init on Nintendo Switch).
     g_app.register_modules();
 
-    image_data_init(); // image paks structures init
     add_scripts_folders();
     return init_game();
 }

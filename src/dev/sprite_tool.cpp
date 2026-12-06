@@ -8,7 +8,7 @@
 
 ANK_REGISTER_PROPS_ITERATOR(dev_sprite_tool);
 
-bool game_debug_show_properties_object(imagepak_handle &ipak) {
+bool game_debug_show_properties_object(const imagepak_handle& ipak) {
     ImGui::PushID(0x82000000 | ipak.id);
 
     ImGui::TableNextRow();
@@ -193,7 +193,7 @@ void dev_sprite_tool(bool header) {
     } 
 
     if (_debug_sprites_open && ImGui::BeginTable("split", 2, ImGuiTableFlags_BordersOuter | ImGuiTableFlags_Resizable)) {
-        for (auto &imgpak : g_image_data->pak_list) {
+        for (const auto& imgpak : images().paks()) {
             if (imgpak.name.empty()) {
                 continue;
             }

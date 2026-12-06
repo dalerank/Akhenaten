@@ -284,7 +284,7 @@ static void create_window_screenshot() {
 }
 
 bool graphics_write_display_png(pcstr path) {
-    if (image_options().no_resource) {
+    if (images().options.no_resource) {
         logs::info("Screenshot skipped (--no-resource)");
         return false;
     }
@@ -431,7 +431,7 @@ static void create_minimap_screenshot() {
 
 void graphics_save_screenshot(screenshot_type type) {
     // Build farm / hermetic runs use --no-resource (no Pharaoh packs); skip PNG capture.
-    if (image_options().no_resource) {
+    if (images().options.no_resource) {
         logs::info("Screenshot skipped (--no-resource)");
         return;
     }

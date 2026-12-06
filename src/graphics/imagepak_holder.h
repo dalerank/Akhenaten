@@ -64,9 +64,61 @@ struct imagepak_layout_t {
     std::unordered_map<xstring, int> pak_by_name;
 };
 
-struct imagepak_holder_t {
+struct pak_source;
+
+class images_t {
+public:
+    struct options_t {
+        bool no_resource = false;
+        bool log_resources = false;
+        bool save_debug_texture = false;
+    };
+
+    options_t options;
     bool fonts_loaded = false;
     bool allow_updata_on_load = false;
+
+    void load_config();
+    void load_all();
+
+    imagepak_handle* slot(int pak_id);
+    const imagepak_handle* slot(int pak_id) const;
+    const stable_array<imagepak_handle>& paks() const { return pak_list; }
+    int find_pak(const xstring& name);
+    int ids_end(int pak_id);
+    bool is_loaded(int pak_id) const;
+    int loaded_count() const;
+    bool image_cached(int id) const;
+    bool worker_requested(int pak_id);
+
+    void set_pak_entries(int pak_id, uint32_t entries);
+    void mount_mod_pak(int pak_id, const xstring& name, int first_image_id, uint32_t entries);
+    void unmount_mod_pak(int pak_id);
+
+    bool request(int pak_id);
+    bool ensure_loaded(int pak_id);
+    void pump();
+    void unload(int pak_id);
+    void invalidate_cache(int pak_id);
+    void recreate_textures();
+
+    const image_t* get(int id);
+    imagepak* pak_with_groups(int pak_id);
+    imagepak* pak_by_name(const xstring& name);
+
+private:
+    enum e_load_caller { load_sync, load_from_queue };
+
+    bool ensure_loaded(int pak_id, e_load_caller caller);
+    bool load_pak(int pak_id, const pak_source& source);
+    void fail(int pak_id);
+    void dequeue(int pak_id);
+    void set_status(int pak_id, e_imagepak_load_status status);
+    void layout_changed() { layout_dirty = true; }
+    void rebuild_layout();
+    const imagepak_layout_t* layout_for_read();
+    int find_pak_scan(const xstring& key) const;
+
     bool common_inited = false;
 
     stable_array<imagepak_handle> pak_list;
@@ -83,16 +135,6 @@ struct imagepak_holder_t {
     hvector<int, 32> worker_requests;
 };
 
-struct image_options_t {
-    bool no_resource = false;
-    bool log_resources = false;
-    bool save_debug_texture = false;
-};
+images_t& images();
 
-image_options_t& image_options();
-
-void image_data_init();
 void image_data_touch(const imagepak_handle& h);
-void image_paks_layout_changed();
-
-extern imagepak_holder_t *g_image_data;

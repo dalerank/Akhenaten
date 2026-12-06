@@ -601,16 +601,7 @@ void mods_manager_t::remount() {
             if (!mod.folder) {
                 vfs::mount_pack(mod.path);
 
-                auto& modpack = g_image_data->pak_list[mod.useridx];
-                if (!modpack.handle) {
-                    modpack.entries_num = mod.entries_num;
-                    modpack.index = mod.start_index;
-                    modpack.id = mod.useridx;
-                    modpack.name = mod.name;
-                    modpack.delayed = true;
-                    modpack.custom = true;
-                    image_paks_layout_changed();
-                }
+                images().mount_mod_pak(mod.useridx, mod.name, mod.start_index, mod.entries_num);
             }
 
             if (!mod.mounted) {
@@ -623,17 +614,7 @@ void mods_manager_t::remount() {
             if (!mod.folder) {
                 vfs::umount_pack(mod.path);
 
-                auto& modpack = g_image_data->pak_list[mod.useridx];
-                if (modpack.handle) {
-                    image_unload_pak(mod.useridx);
-
-                    modpack.entries_num = 0;
-                    modpack.index = 0;
-                    modpack.id = 0;
-                    modpack.delayed = true;
-                    modpack.name = xstring();
-                    image_paks_layout_changed();
-                }
+                images().unmount_mod_pak(mod.useridx);
             }
 
             if (mod.mounted) {

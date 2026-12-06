@@ -292,7 +292,7 @@ const font_mbsybols_t &font_get_symbols() {
 
 void font_atlas_regenerate() {
     image_packer font_packer;
-    auto &font_pack = g_image_data->pak_list[PACK_CUSTOM_FONT];
+    auto& font_pack = *images().slot(PACK_CUSTOM_FONT);
 
     if (!font_pack.handle) {
         return;
@@ -394,8 +394,7 @@ void font_atlas_regenerate() {
     font_pack.handle->cleanup_and_destroy();
     font_pack.handle->images_array.clear();
     font_pack.handle->entries_num = 0;
-    font_pack.entries_num = 0;
-    image_paks_layout_changed();
+    images().set_pak_entries(PACK_CUSTOM_FONT, 0);
 
     // Initialize packer
     vec2i max_texture_sizes = g_render.get_max_image_size();
@@ -495,8 +494,7 @@ void font_atlas_regenerate() {
     }
 
     font_pack.handle->entries_num = font_pack.handle->images_array.size();
-    font_pack.entries_num = font_pack.handle->entries_num;
-    image_paks_layout_changed();
+    images().set_pak_entries(PACK_CUSTOM_FONT, font_pack.handle->entries_num);
     image_packer_reset(font_packer);
 
     g_font_data.needs_regeneration = false;
@@ -507,10 +505,8 @@ void font_enable_sg3_fallback() {
     g_font_data.force_utf_font = true;
     g_font_data.use_utf_font = true;
     font_atlas_regenerate();
-    if (g_image_data) {
-        // Treat custom atlas as the active font pack for readiness checks.
-        g_image_data->fonts_loaded = !g_font_data.mbsymbols[FONT_SMALL_PLAIN].empty();
-    }
+    // Treat custom atlas as the active font pack for readiness checks.
+    images().fonts_loaded = !g_font_data.mbsymbols[FONT_SMALL_PLAIN].empty();
 }
 
 void font_add_missing_glyph(uint32_t codepoint) {

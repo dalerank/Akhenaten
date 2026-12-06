@@ -93,13 +93,7 @@ static void __test_gardens_update_all() {
 ANK_FUNCTION(__test_gardens_update_all);
 
 static int test_pak_id(pcstr name) {
-    const xstring key = xstring(name).tolower();
-    for (size_t i = 0; i < g_image_data->pak_list.size(); ++i) {
-        if (g_image_data->pak_list[i].name == key) {
-            return static_cast<int>(i);
-        }
-    }
-    return -1;
+    return images().find_pak(xstring(name));
 }
 
 static bool __test_image_exists(int id) {
@@ -108,14 +102,13 @@ static bool __test_image_exists(int id) {
 ANK_FUNCTION_1(__test_image_exists);
 
 static bool __test_image_cached(int id) {
-    return id >= 0 && static_cast<size_t>(id) < g_image_data->image_cache_size
-           && g_image_data->image_cache[id].load() != nullptr;
+    return images().image_cached(id);
 }
 ANK_FUNCTION_1(__test_image_cached);
 
 static int __test_pak_first_image(pcstr name) {
     const int pak_id = test_pak_id(name);
-    return pak_id < 0 ? -1 : g_image_data->pak_list[pak_id].index;
+    return pak_id < 0 ? -1 : images().slot(pak_id)->index;
 }
 ANK_FUNCTION_1(__test_pak_first_image);
 
@@ -140,13 +133,8 @@ static bool __test_pak_ensure_from_worker(pcstr name) {
     std::thread worker([&] { worker_result = image_ensure_pak_loaded(pak_id); });
     worker.join();
 
-    const auto& pak = g_image_data->pak_list[pak_id];
-    bool queued = false;
-    {
-        std::scoped_lock lock(g_image_data->worker_requests_mutex);
-        const auto& requests = g_image_data->worker_requests;
-        queued = std::find(requests.begin(), requests.end(), pak_id) != requests.end();
-    }
+    const auto& pak = *images().slot(pak_id);
+    const bool queued = images().worker_requested(pak_id);
     return !worker_result && pak.handle == nullptr && pak.load_status == IMAGEPAK_LOAD_IDLE && queued;
 }
 ANK_FUNCTION_1(__test_pak_ensure_from_worker);

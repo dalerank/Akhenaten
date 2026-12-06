@@ -30,7 +30,7 @@ void config_load_font_preview_properties(bool header) {
     ImGui::Checkbox("Show Atlas Texture", &g_show_atlas);                             
     if (g_show_atlas) {
         painter ctx = make_painter();
-        const auto &font_pack = g_image_data->pak_list[PACK_CUSTOM_FONT];
+        const auto& font_pack = *images().slot(PACK_CUSTOM_FONT);
         const auto &atlas = font_pack.handle->atlas_pages.front();
         
         ui::fill_rect({ 0, 0 }, { atlas.width, atlas.height }, 0xc8c8c8ff);
