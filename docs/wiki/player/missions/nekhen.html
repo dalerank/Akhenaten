@@ -300,7 +300,7 @@
 
       <!-- ─── Tutorial sequence ─────────────────────────────── -->
       <h2 id="tutorial">Tutorial sequence</h2>
-      <p>Most civic, farm, pottery, religion, and entertainment buildings are available from the start. Tax Collector and Personal Mansion unlock after beer production. Population, Health, Labor, Kingdom, Entertainment, Religion, and Financial advisors are enabled on start; Military, Fleet, Ratings, Trade, Education, Chief, and Monuments stay closed; empire map is off.</p>
+      <p>Most civic, farm, pottery, religion, and entertainment buildings are available from the start. Tax Collector and Personal Mansion unlock after beer production. Population, Health, Labor, Kingdom, Entertainment, and Religion advisors are enabled on start; Financial and Chief open with the beer milestone; Military, Fleet, Ratings, Trade, Education, and Monuments stay closed; empire map is off.</p>
 
       <div class="tutorial-step">
         <span class="step-tag">Start</span>
@@ -312,7 +312,7 @@
       </div>
       <div class="tutorial-step">
         <span class="step-tag">300 beer in yards</span>
-        <span>When Storage Yards collectively hold ≥ <strong>300 beer</strong> (<code>mission.beer_stored</code>), Tax Collector and Personal Mansion unlock and <code>message_tutorial_finances</code> pops up. Tooltip then asks to brew beer (<code>#mission3_brew_beer</code>) until that milestone fires.</span>
+        <span>When Storage Yards collectively hold ≥ <strong>300 beer</strong> (<code>mission.beer_stored</code>), Tax Collector and Personal Mansion unlock, the Financial and Chief advisors open, and <code>message_tutorial_finances</code> pops up. Tooltip then asks to brew beer (<code>#mission3_brew_beer</code>) until that milestone fires.</span>
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Build Tax Collector</span>
@@ -406,31 +406,31 @@
             <ul class="event-list">
               <li>
                 <span class="ev-name">event_mission_start</span>
-                <span class="ev-line">~67</span>
-                <span class="ev-desc">Shows <code>message_developing_culture</code>; disables empire; restores Tax Collector / Mansion if beer flag already set; closes the Military, Fleet, Ratings, Trade, Education, Chief, and Monuments advisors (the rest stay open); binds goal tooltip.</span>
+                <span class="ev-line">~82</span>
+                <span class="ev-desc">Shows <code>message_developing_culture</code>; disables empire; restores Tax Collector / Mansion if beer flag already set; closes the Military, Fleet, Ratings, Trade, Education, and Monuments advisors, and the Financial and Chief advisors until the beer flag is set (the rest stay open); binds goal tooltip.</span>
                 <span class="ev-fn">mission3_on_start</span>
               </li>
               <li>
                 <span class="ev-name">event_storageyard_stocks_calculated</span>
-                <span class="ev-line">~82</span>
-                <span class="ev-desc">When total beer in yards ≥ 300: unlock Tax Collector + Personal Mansion; popup <code>message_tutorial_finances</code>.</span>
+                <span class="ev-line">~102</span>
+                <span class="ev-desc">When total beer in yards ≥ 300: unlock Tax Collector + Personal Mansion; open the Financial and Chief advisors; popup <code>message_tutorial_finances</code>.</span>
                 <span class="ev-fn">mission3_warehouse_beer_check</span>
               </li>
               <li>
                 <span class="ev-name">event_building_create</span>
-                <span class="ev-line">~102</span>
+                <span class="ev-line">~124</span>
                 <span class="ev-desc">Sets <code>tax_collector_built</code> when a Tax Collector is placed.</span>
                 <span class="ev-fn">mission3_on_build_tax_collector</span>
               </li>
               <li>
                 <span class="ev-name">event_advance_day</span>
-                <span class="ev-line">~117</span>
+                <span class="ev-line">~139</span>
                 <span class="ev-desc">Sets <code>modest_houses_reached</code> when ≥ 10 houses are at Modest Homestead or higher.</span>
                 <span class="ev-fn">mission3_handle_modest_houses</span>
               </li>
               <li>
                 <span class="ev-name">event_update_victory_state</span>
-                <span class="ev-line">~138</span>
+                <span class="ev-line">~152</span>
                 <span class="ev-desc">Gates victory on beer + tax flags and the 3-day post-action delay.</span>
                 <span class="ev-fn">mission3_handle_victory_state</span>
               </li>

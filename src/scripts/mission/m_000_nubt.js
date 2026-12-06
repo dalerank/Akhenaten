@@ -11,8 +11,7 @@ log_info("akhenaten: mission 0 nubt started")
 // Enemies:   none.
 // Timeline:  only vacant lots, clear land and roads at start; population capped at 250. First fire —
 //            firehouse; first collapse — architect's post; population 150 — hunting lodge, granary, bazaar
-//            (the population advisor opens once a granary is built); 400 game meat in a granary — water
-//            supply.
+//            and the population advisor; 400 game meat in a granary — water supply.
 //
 // Notes for developers:
 // - Victory also waits a few days after the last tutorial step (victory_last_action_delay); the win
@@ -94,7 +93,7 @@ function mission0_on_start(ev) {
     city.use_building(BUILDING_GRANARY, mission.tutorial_granary_opened)
 	city.use_building(BUILDING_BAZAAR, mission.tutorial_granary_opened)
 
-	city.set_advisor_available(ADVISOR_POPULATION, mission.granary_built)
+	city.set_advisor_available(ADVISOR_POPULATION, mission.tutorial_granary_opened)
 	city.use_building(BUILDING_FIREHOUSE, mission.tutorial_fire_handled)
 	city.use_building(BUILDING_ARCHITECT_POST, mission.tutorial_collapsed_handled)
 	city.use_building(BUILDING_WATER_SUPPLY, mission.tutorial_gamemeat_stored)
@@ -156,6 +155,7 @@ function mission0_handle_population_for_granary(ev) {
 	city.use_building(BUILDING_HUNTING_LODGE, true)
 	city.use_building(BUILDING_GRANARY, true)
 	city.use_building(BUILDING_BAZAAR, true)
+	city.set_advisor_available(ADVISOR_POPULATION, 1)
 
 	mission.last_action_time = game.absolute_day
 	mission.tutorial_granary_opened = true
@@ -176,8 +176,6 @@ function mission0_on_build_granary(ev) {
 
     mission.last_action_time = game.absolute_day
     mission.granary_built = true
-
-	city.set_advisor_available(ADVISOR_POPULATION, 1)
 }
 
 [event=event_granary_resource_added, mission=mission0]

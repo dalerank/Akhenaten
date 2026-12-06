@@ -9,7 +9,7 @@ log_info("akhenaten: mission 3 started")
 // Monuments: none.
 // Trade:     none (empire map off).
 // Enemies:   none.
-// Timeline:  300 beer stored — tax collector and personal mansion.
+// Timeline:  300 beer stored — tax collector, personal mansion, finance and chief advisors.
 //
 // Notes for developers:
 // - modest_houses_reached (10 modest homesteads) only drives the goal tooltip; it is not a victory step.
@@ -93,7 +93,8 @@ function mission3_on_start(ev) {
 	city.set_advisor_available(ADVISOR_RATINGS, 0)
 	city.set_advisor_available(ADVISOR_TRADE, 0)
 	city.set_advisor_available(ADVISOR_EDUCATION, 0)
-	city.set_advisor_available(ADVISOR_CHIEF, 0)
+	city.set_advisor_available(ADVISOR_FINANCIAL, mission.beer_stored_handled)
+	city.set_advisor_available(ADVISOR_CHIEF, mission.beer_stored_handled)
 	city.set_advisor_available(ADVISOR_MONUMENTS, 0)
 }
 
@@ -113,6 +114,8 @@ function mission3_warehouse_beer_check(ev) {
 
 	city.use_building(BUILDING_TAX_COLLECTOR, true)
 	city.use_building(BUILDING_PERSONAL_MANSION, true)
+	city.set_advisor_available(ADVISOR_FINANCIAL, 1)
+	city.set_advisor_available(ADVISOR_CHIEF, 1)
 
 	ui.popup_message("message_tutorial_finances")
 }

@@ -446,7 +446,7 @@
             <ul class="event-list">
               <li>
                 <span class="ev-name">event_mission_start</span>
-                <span class="ev-line">line 68</span>
+                <span class="ev-line">line 84</span>
                 <span class="ev-desc">Restores mid-tutorial state on load/restart — re-unlocks any buildings whose tutorial step was already completed, so resuming a save never leaves the player without previously earned buildings.</span>
                 <span class="ev-fn">mission0_on_start</span>
                 <span></span>
@@ -460,49 +460,49 @@
               </li>
               <li>
                 <span class="ev-name">event_fire_damage</span>
-                <span class="ev-line">line 104</span>
+                <span class="ev-line">line 120</span>
                 <span class="ev-desc">Responds to the first natural fire (accumulated fire risk); unlocks <code>BUILDING_FIREHOUSE</code> and shows <code>message_fire_in_the_village</code> (ID 252). Sets <code>tutorial_fire_handled = true</code>.</span>
                 <span class="ev-fn">mission0_handle_fire</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_collase_damage</span>
-                <span class="ev-line">line 117</span>
+                <span class="ev-line">line 133</span>
                 <span class="ev-desc">Unlocks <code>BUILDING_ARCHITECT_POST</code> and shows collapse tutorial message (ID 253) the first time any building collapses. Note: the event name has a typo in the engine (<code>collase</code> not <code>collapse</code>).</span>
                 <span class="ev-fn">mission0_handle_collapse</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_population_changed</span>
-                <span class="ev-line">line 130</span>
+                <span class="ev-line">line 146</span>
                 <span class="ev-desc">Triggers at population ≥ 150 (configurable via <code>granary_open_population</code>). Unlocks Hunting Lodge, Granary, and Bazaar; shows food tutorial (message ID 239); makes Population Advisor available.</span>
                 <span class="ev-fn">mission0_handle_population_for_granary</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_advance_day · build granary</span>
-                <span class="ev-line">line 150</span>
-                <span class="ev-desc">Watches daily for the first Granary to be placed. When found, enables the Population Advisor panel.</span>
+                <span class="ev-line">line 167</span>
+                <span class="ev-desc">Watches daily for the first Granary to be placed and records <code>granary_built</code> (a victory step).</span>
                 <span class="ev-fn">mission0_on_build_granary</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_granary_resource_added</span>
-                <span class="ev-line">line 167</span>
+                <span class="ev-line">line 182</span>
                 <span class="ev-desc">Fires when food is added to any Granary. Once game meat in a single granary reaches 400 units (configurable via <code>granary_meat_stored</code>), unlocks <code>BUILDING_WATER_SUPPLY</code> and shows clean water tutorial (message ID 255).</span>
                 <span class="ev-fn">mission0_on_filled_granary</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_update_victory_state</span>
-                <span class="ev-line">line 187</span>
+                <span class="ev-line">line 202</span>
                 <span class="ev-desc">Called each tick to compute whether the win conditions are met. All four tutorial flags plus a cooldown since the last tutorial action must be true before victory is granted. Change <code>victory_last_action_delay</code> to shorten or lengthen the delay.</span>
                 <span class="ev-fn">mission0_handle_victory_state</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_migration_update</span>
-                <span class="ev-line">line 198</span>
+                <span class="ev-line">line 213</span>
                 <span class="ev-desc">Caps unemployment swing at ±10 percentage points, preventing the early city from stalling on a bad immigration roll.</span>
                 <span class="ev-fn">mission0_handle_population_cap</span>
                 <span></span>
