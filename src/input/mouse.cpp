@@ -118,9 +118,16 @@ void mouse::move_relative(vec2i delta) {
     set_position(warp_position(pos() + delta));
 }
 
-void mouse::update_frame_delta() {
+void mouse::begin_frame() {
+    if (!touch_input().to_mouse()) {
+        determine_button_state();
+    }
     delta = pos() - prev_pos;
     prev_pos = pos();
+}
+
+void mouse::end_frame() {
+    scrolled = SCROLL_NONE;
 }
 
 void mouse::determine_button_state() {

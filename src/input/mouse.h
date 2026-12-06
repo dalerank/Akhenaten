@@ -54,7 +54,8 @@ struct mouse : public vec2i {
     void reset_scroll();
     void reset_button_state();
     void determine_button_state();
-    void update_frame_delta();
+    void begin_frame();
+    void end_frame();
 
 private:
     vec2i prev_pos;

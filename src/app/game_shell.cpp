@@ -27,6 +27,8 @@
 #include "graphics/video.h"
 #include "graphics/window.h"
 #include "input/scroll.h"
+#include "input/mouse.h"
+#include "input/touch.h"
 #include "game/game_config.h"
 #include "config/hotkeys.h"
 #include "io/gamefiles/lang.h"
@@ -241,6 +243,7 @@ void game_t::frame_begin() {
     OZZY_PROFILER_FUNCTION();
     frame_events().frame++;
     camera().frame_begin();
+    mouse::ref().begin_frame();
     draw_phase::scope draw_scope;
     window_draw();
 }
@@ -259,6 +262,8 @@ void game_t::handle_input_frame() {
 
     g_window_manager.handle_input(&m, h);
 
+    mouse::ref().end_frame();
+    touch_input().reset(false);
     g_window_manager.update_input_after();
 }
 

@@ -34,11 +34,15 @@ Rendering abstraction over SDL2. Owns the painter, image atlas, fonts, and the U
 `akhenaten_launcher_t::run_and_draw()` (`platform/akhenaten.cpp`), in order:
 
 1. `game.update()` — simulation ticks.
-2. `game.frame_begin()` under `draw_phase::scope` — the window stack draws itself
+2. `game.frame_begin()` — first `mouse::begin_frame()` (`input/mouse.cpp`): the button edges
+   (`went_down`/`went_up`/`double_click`) and `frame_delta()` of this frame, or the touch translation;
+   then, under `draw_phase::scope`, the window stack draws itself
    (`graphics/window.cpp`). During this phase the simulation must not change:
    `draw_phase::check_write` logs `[draw-phase] ... writes the simulation during the draw`
    (tests 289, 334, 572, 581 check that drawing leaves the saved state unchanged).
-3. `game.handle_input_frame()` — input, planner.
+3. `game.handle_input_frame()` — input, planner; then `mouse::end_frame()` (the wheel steps are
+   cleared), the touch reset and the cursor update. OG order (`game/run.c`): mouse_update, draw, input,
+   clear clicks. `graphics/window.cpp` only resets the input when the window changes.
 4. `frame_events().on_pre_present.run()` — the residency atlas packs this frame's misses and blits them onto
    its page. `g_render.renderer()` flushes the queued sprites first, so code that calls SDL itself
    (the atlas, ImGui) always draws after them.

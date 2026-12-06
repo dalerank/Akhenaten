@@ -101,8 +101,6 @@ void window_go_back() {
 }
 
 void windows_manager_t::update_input_after() {
-    touch_input().reset(false);
-    mouse::ref().reset_scroll();
     if (current_window) {
         input_cursor_update(current_window->id);
     }
@@ -124,11 +122,6 @@ void windows_manager_t::handle_tooltip(const mouse *m) {
 void window_draw() {
     auto& data = g_window_manager;
     ui::begin_frame();
-
-    if (!touch_input().to_mouse()) {
-        mouse::ref().determine_button_state(); // touch overrides mouse
-    }
-    mouse::ref().update_frame_delta();
 
     window_type* w = data.current_window;
     if (!w) {
