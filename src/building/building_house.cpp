@@ -1487,7 +1487,7 @@ bool building_house::draw_ornaments_and_animations_height(painter &ctx, vec2i po
             const auto& ranim = params.variants_merged_inside[d.image_key];
 
             if (ranim.first_img() > 0) {
-                auto &command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile);
+                auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile);
                 command.image_id = ranim.first_img();
                 command.pixel = point;
                 command.mask = (d.fade_alpha << COLOR_BITSHIFT_ALPHA) | (color_mask != 0 ? (color_mask & 0x00FFFFFF) : 0x00FFFFFF);

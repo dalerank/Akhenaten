@@ -32,7 +32,7 @@ bool city_overlay_hide_cliffs::draw_custom_footprint(vec2i pixel, tile2i point, 
     const int cliff_bits = TERRAIN_ELEVATION | TERRAIN_ACCESS_RAMP;
     if (map_terrain_is(grid_offset, cliff_bits) && !map_terrain_is(grid_offset, TERRAIN_BUILDING)) {
         if (map_property_is_draw_tile(grid_offset)) {
-            auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+            auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
             command.image_id = image_id_from_group(GROUP_TERRAIN_EMPTY_LAND) + (map_random_get(grid_offset) & 7);
             command.pixel = pixel;
             command.mask = color_mask;

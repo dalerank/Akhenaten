@@ -26,9 +26,9 @@ struct painter {
     SDL_Renderer *renderer;
     float global_render_scale;
 
-    /// When non-null, ImageDraw::create_command/create_subcommand push here instead of globals (for parallel tile rendering).
-    ImageDraw::render_command_vec* command_buffer = nullptr;
-    ImageDraw::render_command_vec* subcommand_buffer = nullptr;
+    /// When non-null, render_queue_t::push/push_sub push here instead of globals (for parallel tile rendering).
+    render_command_vec* command_buffer = nullptr;
+    render_command_vec* subcommand_buffer = nullptr;
     uint32_t tile_tint = COLOR_MASK_NONE;
 
     void draw( SDL_Texture *texture, vec2i pos, vec2i offset, vec2i size, color color = COLOR_MASK_NONE,

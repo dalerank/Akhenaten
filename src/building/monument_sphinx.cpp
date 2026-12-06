@@ -702,7 +702,7 @@ bool building_sphinx::draw_ornaments_and_animations_height(painter& ctx, vec2i p
                vec2i{PARTS * PART_SIZE - 1, PART_SIZE - 1}}) {
             max_y = std::max(max_y, ctx.view->lookup_tile_to_pixel(origin.shifted(corner.x, corner.y)).y);
         }
-        auto& anchor = ImageDraw::create_command(ctx, render_command_t::ert_none);
+        auto& anchor = render_queue().push(ctx, render_command_t::ert_none);
         anchor.pixel = point;
         anchor.use_sort_pixel = true;
         anchor.sort_pixel = vec2i{point.x, max_y};
@@ -737,7 +737,7 @@ bool building_sphinx::draw_ornaments_and_animations_height(painter& ctx, vec2i p
         if (!image) {
             continue;
         }
-        auto& command = ImageDraw::create_subcommand(ctx, render_command_t::ert_generic);
+        auto& command = render_queue().push_sub(ctx, render_command_t::ert_generic);
         command.image_id = image_id;
         command.pixel = point + vec2i{x, y} - image->animation.sprite_offset;
         command.mask = color_mask;

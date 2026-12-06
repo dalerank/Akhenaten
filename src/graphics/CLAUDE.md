@@ -6,7 +6,8 @@ Rendering abstraction over SDL2. Owns the painter, image atlas, fonts, and the U
 
 | File | Purpose |
 |------|---------|
-| `graphics.h / .cpp` | Central render API: clipping, primitives, render commands |
+| `graphics.h / .cpp` | Clipping, primitives, saved textures |
+| `render_queue.h / .cpp` | Render command queue (`render_queue()`): records, sort, execute through `painter` |
 | `painter.h / .cpp` | Sprite drawing: scaling, software clip, atlas lookup; draws through `g_render` |
 | `render_device.h` | Render device interface (`g_render`, `sprite_draw_t`); implemented in `platform/renderer.cpp` |
 | `screen.h / .cpp` | Global screen state (width, height, dialog offset) |
@@ -44,15 +45,14 @@ Rendering abstraction over SDL2. Owns the painter, image atlas, fonts, and the U
 
 - The visible tile rows are split into blocks, one task per block on `threading::task_pool()`. A worker gets a
   copy of the `painter` whose `command_buffer` / `subcommand_buffer` point at its block
-  (`ImageDraw::parallel_block_commands(blk)`), and writes `render_command_t` records — it draws nothing.
-- `ImageDraw::merge_block_commands_into_global` appends the blocks in row order, renumbers `id`
-  and rebases the subcommand ranges.
-- `ImageDraw::apply_render_commands` sorts by (layer, sort y, sort x descending, id) — above 256 records
+  (`render_queue().block_commands(blk)`), and writes `render_command_t` records — it draws nothing.
+- `render_queue().merge_blocks()` appends the blocks in row order and rebases the subcommand ranges.
+- `render_queue().sort_and_execute` sorts 16-byte keys (layer, sort y, sort x descending, record index) — above 256 records
   the blocks are sorted in parallel and merged — then executes every record through `painter` on the
   main thread and clears the list.
 - Two such passes: flat (ground, flat figures/ornaments, then terrain height) and height
   (buildings, animations, figures). Then single-threaded passes push records the same way:
-  placement preview, post-processing effects, debug. `finalize_render` runs the debug records.
+  placement preview, post-processing effects, debug. `finalize` runs the debug records.
   The overlay view (`draw_with_overlay`) walks the tiles on the main thread only.
 - Workers must not write anything shared. What a tile draw has to change goes through a queue
   applied on the main thread between the passes: water animation frames (`g_water_frame_queue` in
@@ -62,11 +62,11 @@ Rendering abstraction over SDL2. Owns the painter, image atlas, fonts, and the U
 
 ### Records
 
-`render_command_t` (`graphics.h`, trivially copyable, ~80 bytes): `rtype`, `layer`
+`render_command_t` (`render_queue.h`, trivially copyable, ~80 bytes): `rtype`, `layer`
 (`layer_ground` sorts before `layer_scene`), `image_id`, `pixel`, an optional `sort_pixel`,
 `mask`, `scale`, `flags`, and `start_subcommand..finish_subcommand` — a range in the subcommand
-buffer drawn right after the parent, in order (`create_subcommand` attaches to the last
-non-ground record). The sort moves whole records.
+buffer drawn right after the parent, in order (`push_sub` attaches to the last
+non-ground record). The sort moves keys; records stay where they were recorded.
 
 ### painter → device
 

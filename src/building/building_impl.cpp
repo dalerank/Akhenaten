@@ -310,7 +310,8 @@ bool building_impl::draw_ornaments_and_animations_height(painter &ctx, vec2i poi
     if (base.has_plague) {
         int skull_img = image_id_from_group(GROUP_PLAGUE_SKULL);
 
-        ImageDraw::generic_sub(ctx, ImageId{skull_img}, Pixel{vec2i{point.x + 18, point.y - 32}}, Mask{color_mask});
+        render_queue().push_sub(ctx, render_command_t::ert_generic, ImageId{skull_img},
+          Pixel{vec2i{point.x + 18, point.y - 32}}, Mask{color_mask});
     }
 
     if (current_params().flags.draw_normal_anim) {
@@ -369,7 +370,8 @@ void building_impl::draw_normal_anim(painter &ctx, const animation_context &rani
     }
 
     vec2i pos = pixel + ranim.pos;
-    ImageDraw::generic_sub(ctx, ImageId{ranim.start_frame() + ranim.current_frame()}, Pixel{pos}, Mask{mask}, Flags{ranim.flags});
+    render_queue().push_sub(ctx, render_command_t::ert_generic, ImageId{ranim.start_frame() + ranim.current_frame()},
+      Pixel{pos}, Mask{mask}, Flags{ranim.flags});
 }
 
 void building_impl::draw_tooltip(tooltip_context *c) const {
@@ -662,7 +664,7 @@ void building_impl::on_tick(bool refresh_only) {
     }
 }
 void building_impl::draw_colored_tile(painter& ctx, vec2i pixel, color mask) {
-    auto& command = ImageDraw::create_command(ctx, render_command_t::ert_generic);
+    auto& command = render_queue().push(ctx, render_command_t::ert_generic);
     command.image_id = image_id_from_group(GROUP_TERRAIN_OVERLAY_COLORED);
     command.pixel = pixel;
     command.mask = mask;

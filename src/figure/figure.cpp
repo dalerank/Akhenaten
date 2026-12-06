@@ -604,8 +604,8 @@ vec2i figure::cart_sprite_pixel() const {
 
 void figure::draw_cart_sprite(painter &ctx, vec2i pixel, int highlight) {
     const image_t *img = image_get(cart_image_id);
-    ImageDraw::sprite(ctx, ImageId{cart_image_id}, Pixel{pixel}, Mask{COLOR_MASK_NONE}, UseSortPixel{true},
-      SortPixel{map_figure_draw_state(id).sort_pixel});
+    render_queue().push(ctx, render_command_t::ert_sprite, ImageId{cart_image_id}, Pixel{pixel}, Mask{COLOR_MASK_NONE},
+      UseSortPixel{true}, SortPixel{map_figure_draw_state(id).sort_pixel});
 }
 
 bool figure::do_returnhome(e_terrain_usage terrainchoice, short NEXT_ACTION) {
@@ -702,7 +702,7 @@ void figure::draw_main_sprite(painter &ctx, vec2i pixel, int highlight) {
     OZZY_PROFILER_FUNCTION();
 
     const image_t *img = image_get(main_image_id);
-    auto& command = ImageDraw::create_command(ctx, render_command_t::ert_sprite);
+    auto& command = render_queue().push(ctx, render_command_t::ert_sprite);
     command.image_id = main_image_id;
     command.pixel = pixel;
     command.mask = COLOR_MASK_NONE;

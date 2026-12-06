@@ -220,7 +220,7 @@ static void draw_TEST(vec2i pixel, tile2i point, painter &ctx) {
     const auto &params = building_static_params::get(BUILDING_GARDENS);
     const auto &anim = params.base_img();
     if (map_grid_inside_map_area(grid_offset, 1)) {
-        auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
         command.image_id = anim;
         command.pixel = pixel;
         command.mask = COLOR_CHANNEL_GREEN;
@@ -523,7 +523,7 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
     // Clear previous frame's rendering state
     // Reset all tile render flags and clear the command buffer for image drawing operations
     map_render_clear();
-    ImageDraw::clear_render_commands();
+    render_queue().clear();
 
     ctx.view->clear_mappoint_pixelcoord();
 
@@ -559,7 +559,7 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
             return static_cast<int>(blk * block_size + (blk < remainder ? blk : remainder));
         };
 
-        ImageDraw::prepare_parallel_render_blocks(num_blocks);
+        render_queue().prepare_blocks(num_blocks);
         hvector<std::future<void>, 32> futures;
 
         for (size_t blk = 0; blk < num_blocks; blk++) {
@@ -567,8 +567,8 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
             const int y_end = block_start(blk + 1);
             futures.push_back(threading::task_pool().submit_task([this, &ctx, y_start, y_end, blk]() {
                 painter worker_ctx = ctx;
-                worker_ctx.command_buffer = &ImageDraw::parallel_block_commands(blk);
-                worker_ctx.subcommand_buffer = &ImageDraw::parallel_block_subcommands(blk);
+                worker_ctx.command_buffer = &render_queue().block_commands(blk);
+                worker_ctx.subcommand_buffer = &render_queue().block_subcommands(blk);
                 worker_ctx.view->foreach_valid_map_tile_rows(
                   worker_ctx, y_start, y_end,
                   [this](vec2i pixel, tile2i tile, painter& ctx) { draw_isometric_flat(pixel, tile, ctx); },
@@ -591,8 +591,8 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
             const int y_end = block_start(blk + 1);
             futures.push_back(threading::task_pool().submit_task([this, &ctx, y_start, y_end, blk]() {
                 painter worker_ctx = ctx;
-                worker_ctx.command_buffer = &ImageDraw::parallel_block_commands(blk);
-                worker_ctx.subcommand_buffer = &ImageDraw::parallel_block_subcommands(blk);
+                worker_ctx.command_buffer = &render_queue().block_commands(blk);
+                worker_ctx.subcommand_buffer = &render_queue().block_subcommands(blk);
                 worker_ctx.view->foreach_valid_map_tile_rows(worker_ctx, y_start, y_end,
                   [this](vec2i pixel, tile2i tile, painter& ctx) { draw_isometric_terrain_height(pixel, tile, ctx); });
             }));
@@ -601,11 +601,10 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
         for (auto &f : futures) {
             f.wait();
         }
-        ImageDraw::merge_block_commands_into_global(ImageDraw::parallel_block_commands(),
-            ImageDraw::parallel_block_subcommands());
+        render_queue().merge_blocks();
     }
 
-    ImageDraw::apply_render_commands(ctx, "draw_flat");
+    render_queue().sort_and_execute(ctx, "draw_flat");
 
     // PHASE 4: Draw height-based elements (buildings, decorations, and figures)
     // This includes buildings with height, animated decorations, and all figures (people, animals, etc.)
@@ -625,7 +624,7 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
             return static_cast<int>(blk * block_size + (blk < remainder ? blk : remainder));
         };
 
-        ImageDraw::prepare_parallel_render_blocks(num_blocks);
+        render_queue().prepare_blocks(num_blocks);
         hvector<std::future<void>, 32> futures;
 
         for (size_t blk = 0; blk < num_blocks; blk++) {
@@ -633,8 +632,8 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
             const int y_end = block_start(blk + 1);
             futures.push_back(threading::task_pool().submit_task([this, &ctx, y_start, y_end, blk]() {
                 painter worker_ctx = ctx;
-                worker_ctx.command_buffer = &ImageDraw::parallel_block_commands()[blk];
-                worker_ctx.subcommand_buffer = &ImageDraw::parallel_block_subcommands()[blk];
+                worker_ctx.command_buffer = &render_queue().block_commands(blk);
+                worker_ctx.subcommand_buffer = &render_queue().block_subcommands(blk);
                 worker_ctx.view->foreach_valid_map_tile_rows(
                   worker_ctx, y_start, y_end,
                   [this](vec2i pixel, tile2i tile, painter& ctx) {
@@ -650,12 +649,11 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
         for (auto &f : futures) {
             f.wait();
         }
-        ImageDraw::merge_block_commands_into_global(ImageDraw::parallel_block_commands(),
-            ImageDraw::parallel_block_subcommands());
+        render_queue().merge_blocks();
     }
 
     // Apply all render commands from phase 4
-    ImageDraw::apply_render_commands(ctx, "draw_height_based_tiles");
+    render_queue().sort_and_execute(ctx, "draw_height_based_tiles");
 
     // Draw the city planner overlay (construction previews, ghost buildings) if no figure is selected
     // When a figure is selected, we skip the planner drawing to avoid visual clutter
@@ -671,7 +669,7 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
     ctx.view->foreach_valid_map_tile(ctx,
       [this](vec2i pixel, tile2i tile, painter& ctx) { draw_postrender_building_effects(pixel, tile, ctx); });
 
-    ImageDraw::apply_render_commands(ctx, "draw_post_processing_tile");
+    render_queue().sort_and_execute(ctx, "draw_post_processing_tile");
 
     // PHASE 6: Draw debug overlays on top of everything else
     // These debug elements should be visible above all game elements for debugging purposes
@@ -679,13 +677,13 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
     ctx.view->foreach_valid_map_tile(ctx, draw_debug_tile);
     debug_draw_figures(ctx);
 
-    ImageDraw::apply_render_commands(ctx, "draw_debug_tile");
+    render_queue().sort_and_execute(ctx, "draw_debug_tile");
 
     draw_current_select_tile(ctx);
 
     // Finalize the rendering by completing any remaining render operations
     // This ensures all graphics commands are flushed and the frame is ready
-    ImageDraw::finalize_render(ctx);
+    render_queue().finalize(ctx);
 
     draw_screen_space_effects(ctx);
     game_debug().draw_render_handlers(ctx);
@@ -729,7 +727,7 @@ void screen_city_t::debug_draw_figures(painter &ctx) {
 }
 
 static void draw_unexplored_tile(vec2i pixel, tile2i tile, painter& ctx) {
-    auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+    auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
     command.image_id = image_id_from_group(GROUP_TERRAIN_BLACK);
     command.pixel = pixel;
     command.mask = COLOR_BLACK;
@@ -744,7 +742,7 @@ void screen_city_t::draw_isometric_flat(vec2i pixel, tile2i tile, painter &ctx) 
     const bool is_water = map_terrain_is(tile, TERRAIN_WATER);
     const bool outside_map = is_tree && is_water;
     if (!tile.valid() || outside_map) {
-        auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
         command.image_id = image_id_from_group(GROUP_TERRAIN_UGLY_GRASS);
         command.pixel = pixel;
         command.mask = COLOR_MASK_NONE;
@@ -855,7 +853,7 @@ void screen_city_t::draw_isometric_flat(vec2i pixel, tile2i tile, painter &ctx) 
 
     {
         OZZY_PROFILER_SECTION(_, "ert_drawtile")
-        auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
         command.image_id = image_id;
         command.pixel = pixel;
         command.mask = color_mask;
@@ -868,7 +866,7 @@ void screen_city_t::draw_isometric_flat(vec2i pixel, tile2i tile, painter &ctx) 
         int image_alt_id = (image_alt_value & 0x00ffffff);
         uint8_t image_alt_alpha = ((image_alt_value & 0xff000000) >> 24);
         if (image_alt_id > 0 && image_alt_alpha > 0) {
-            auto &command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile);
+            auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile);
             command.image_id = image_alt_id;
             command.pixel = pixel;
             command.mask = (0x00ffffff | (image_alt_alpha << 24));
@@ -893,7 +891,7 @@ void screen_city_t::draw_isometric_nonterrain_height(vec2i pixel, tile2i tile, p
     int grid_offset = tile.grid_offset();
     // black tile outside of map
     if (grid_offset < 0) {
-        auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
         command.image_id = image_id_from_group(GROUP_TERRAIN_BLACK);
         command.pixel = pixel;
         command.mask = COLOR_BLACK;
@@ -954,7 +952,7 @@ void screen_city_t::draw_isometric_nonterrain_height(vec2i pixel, tile2i tile, p
     int image_id = map_image_at(grid_offset);
     if (tall_flat_tile) {
         {
-            auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile_top);
+            auto& command = render_queue().push(ctx, render_command_t::ert_drawtile_top);
             command.image_id = image_id;
             const image_t* img = image_get(image_id);
             int offset_y = image_iso_top_offset_y(img);
@@ -969,7 +967,7 @@ void screen_city_t::draw_isometric_nonterrain_height(vec2i pixel, tile2i tile, p
         int image_alt_id = (image_alt_value & 0x00ffffff);
         uint8_t image_alt_alpha = ((image_alt_value & 0xff000000) >> 24);
         if (image_alt_id > 0 && image_alt_alpha > 0) {
-            auto& command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile_top);
+            auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile_top);
             const image_t *img = image_get(image_alt_id);
             int offset_y = image_iso_top_offset_y(img);
             command.image_id = image_alt_id;
@@ -986,7 +984,7 @@ void screen_city_t::draw_isometric_terrain_height(vec2i pixel, tile2i tile, pain
     OZZY_PROFILER_FUNCTION();
     // black tile outside of map
     if (!tile.valid()) {
-        auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
         command.image_id = image_id_from_group(GROUP_TERRAIN_BLACK);
         command.pixel = pixel;
         command.mask = COLOR_BLACK;
@@ -1023,7 +1021,7 @@ void screen_city_t::draw_isometric_terrain_height(vec2i pixel, tile2i tile, pain
     map_render_add(tile.grid_offset(), RENDER_TALL_TILE_DRAWN);
     {
         int image_id = map_image_at(tile);
-        auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile_top);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile_top);
         const image_t *img = image_get(image_id);
         int offset_y = image_iso_top_offset_y(img) - 1;
         command.image_id = image_id;
@@ -1039,7 +1037,7 @@ void screen_city_t::draw_isometric_terrain_height(vec2i pixel, tile2i tile, pain
         int image_alt_id = (image_alt_value & 0x00ffffff);
         uint8_t image_alt_alpha = ((image_alt_value & 0xff000000) >> 24);
         if (image_alt_id > 0 && image_alt_alpha > 0) {
-            auto &command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile_top);
+            auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile_top);
             command.image_id = image_alt_id;
             const image_t *img = image_get(image_alt_id);
             int offset_y = image_iso_top_offset_y(img) - 1;
@@ -1096,7 +1094,7 @@ void screen_city_t::draw_ornaments_and_animations_height(vec2i point, tile2i til
     // pixel. That shows up as crushed/mis-layered sprites on the left viewport
     // edge when a tall monument is partially off-screen. ert_none draws nothing.
     {
-        auto &anchor = ImageDraw::create_command(ctx, render_command_t::ert_none);
+        auto& anchor = render_queue().push(ctx, render_command_t::ert_none);
         anchor.pixel = point;
         anchor.use_sort_pixel = true;
         anchor.sort_pixel = point;
@@ -1140,21 +1138,21 @@ void screen_city_t::draw_with_overlay(painter &ctx, int selected_figure_id) {
 
     render_ctx.init();
     map_render_clear();
-    ImageDraw::clear_render_commands();
+    render_queue().clear();
 
     ctx.view->foreach_valid_map_tile(ctx, update_tile_coords);
 
     map_figure_sort_by_y(*ctx.view);
     ctx.view->foreach_valid_map_tile(ctx, draw_isometrics_overlay_flat);
 
-    ImageDraw::apply_render_commands(ctx, "draw_isometrics_overlay_flat");
+    render_queue().sort_and_execute(ctx, "draw_isometrics_overlay_flat");
 
     ctx.view->foreach_valid_map_tile(
       ctx, draw_isometrics_overlay_height,
       [this](vec2i pixel, tile2i tile, painter& ctx) { draw_ornaments_overlay(pixel, tile, ctx); },
       [this](vec2i pixel, tile2i tile, painter& ctx) { draw_figures_overlay(pixel, tile, ctx); });
 
-    ImageDraw::apply_render_commands(ctx, "draw_ornaments_figures_overlay");
+    render_queue().sort_and_execute(ctx, "draw_ornaments_figures_overlay");
 
     placement_preview::draw(ctx);
 
@@ -1162,18 +1160,18 @@ void screen_city_t::draw_with_overlay(painter &ctx, int selected_figure_id) {
     draw_recorded_delivery_paths(ctx);
     js_event(city_view_postrender_ev{}, "city_view", "postrender");
 
-    ImageDraw::apply_render_commands(ctx, "draw_city_planer_overlay");
+    render_queue().sort_and_execute(ctx, "draw_city_planer_overlay");
 
     // finally, draw these on top of everything else
     game_debug().prepare_render_handlers();
     ctx.view->foreach_valid_map_tile(ctx, draw_debug_tile);
     debug_draw_figures(ctx);
 
-    ImageDraw::apply_render_commands(ctx, "debug_draw_figures");
+    render_queue().sort_and_execute(ctx, "debug_draw_figures");
 
     draw_current_select_tile(ctx);
 
-    ImageDraw::finalize_render(ctx);
+    render_queue().finalize(ctx);
 
     draw_screen_space_effects(ctx);
     game_debug().draw_render_handlers(ctx);

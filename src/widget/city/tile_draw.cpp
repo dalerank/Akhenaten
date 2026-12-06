@@ -94,7 +94,7 @@ bool local_render_context_t::is_raised_cliff_ground(int image_id) const {
 }
 
 void draw_raised_cliff_ground(vec2i pixel, int image_id, color mask, painter& ctx) {
-    auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile_full);
+    auto& command = render_queue().push(ctx, render_command_t::ert_drawtile_full);
     command.image_id = image_id;
     command.pixel = pixel - vec2i{0, CLIFF_RAISE};
     command.mask = mask;
@@ -146,7 +146,7 @@ void draw_isometrics_overlay_flat(vec2i pixel, tile2i tile, painter &ctx) {
     if (!tile.valid()) {
         // Outside map: draw black tile
 
-        auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
         command.image_id = image_id_from_group(GROUP_TERRAIN_BLACK);
         command.pixel = pixel;
         command.mask = COLOR_MASK_NONE;
@@ -156,7 +156,7 @@ void draw_isometrics_overlay_flat(vec2i pixel, tile2i tile, painter &ctx) {
 
     fog_tile_scope fog(ctx, tile);
     if (fog.unexplored()) {
-        auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
         command.image_id = image_id_from_group(GROUP_TERRAIN_BLACK);
         command.pixel = pixel;
         command.mask = COLOR_BLACK;
@@ -175,7 +175,7 @@ void draw_isometrics_overlay_flat(vec2i pixel, tile2i tile, painter &ctx) {
             overlay->draw_flattened_footprint_anysize(pixel, 1, 1, 0, 0, ctx);
 
         } else if (!!(terrain & TERRAIN_CANAL)) {
-            auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+            auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
             command.image_id = map_image_at(tile);
             command.pixel = pixel;
             command.mask = COLOR_MASK_NONE;
@@ -187,7 +187,7 @@ void draw_isometrics_overlay_flat(vec2i pixel, tile2i tile, painter &ctx) {
         } else if (map_is_highlighted(tile)) {
             e_highlight_mode mode = map_is_highlighted(tile);
 
-            auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+            auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
             command.image_id = map_image_at(tile);
             command.pixel = pixel;
             command.mask = mode_highlighted[mode];
@@ -200,7 +200,7 @@ void draw_isometrics_overlay_flat(vec2i pixel, tile2i tile, painter &ctx) {
             map_render_set(tile, RENDER_RAISED_TILE);
 
         } else {
-            auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+            auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
             command.image_id = map_image_at(tile);
             command.pixel = pixel;
             command.mask = COLOR_MASK_NONE;
@@ -233,7 +233,7 @@ void draw_isometrics_overlay_height(vec2i pixel, tile2i point, painter &ctx) {
         if (map_render_is(grid_offset, RENDER_RAISED_TILE)) {
             draw_raised_cliff_ground(pixel, map_image_at(grid_offset), COLOR_MASK_NONE, ctx);
         } else if (tall_flat_tile) {
-            auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile_top);
+            auto& command = render_queue().push(ctx, render_command_t::ert_drawtile_top);
 
             int image_id = map_image_at(grid_offset);
             const image_t *img = image_get(image_id);

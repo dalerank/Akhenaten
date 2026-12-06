@@ -7,7 +7,7 @@
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_ship_bridge);
 
 static void enqueue_ship_bridge_image(painter &ctx, int image_id, vec2i pixel, color color_mask) {
-    auto &command = ImageDraw::create_command(ctx, render_command_t::ert_generic);
+    auto& command = render_queue().push(ctx, render_command_t::ert_generic);
     command.image_id = image_id;
     command.pixel = pixel;
     command.mask = color_mask;

@@ -1435,7 +1435,7 @@ void building_stepped_pyramid::preview_renderer::ghost_preview(build_planner &pl
             vec2i p = pixel_nw + (vec2i(-30, 15) * i) + (vec2i(30, 15) * j);
             int tile_img = get_image(nw.shifted(i, j), nw, size_b);
 
-            auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile_full);
+            auto& command = render_queue().push(ctx, render_command_t::ert_drawtile_full);
             command.image_id = tile_img;
             command.pixel = p;
             command.mask = COLOR_MASK_GREEN;
@@ -1724,7 +1724,7 @@ bool building_stepped_pyramid::draw_unfinished_height_ornaments(painter &ctx, ve
     }
 
     if (phase() == 6 && runtime_data().alt_image > 0) {
-        auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
         command.image_id = runtime_data().alt_image;
         command.pixel = point;
         command.mask = color_mask;
@@ -1760,7 +1760,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
     }
 
     if (is_main()) {
-        auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
         command.image_id = first_img(animkeys().enter);
         command.pixel = ctx.view->lookup_tile_to_pixel(access_point());
         command.use_sort_pixel = true;
@@ -1782,7 +1782,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
                 uint32_t progress = map_monuments_get_progress(ntile);
 
                 if (progress > 0 && progress <= 200) {
-                    auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+                    auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
                     command.image_id = image_grounded + ((dy * 4 + dx) & 7);
                     command.pixel = offset;
                     command.mask = ((0xff * progress / 200) << COLOR_BITSHIFT_ALPHA) | (color_mask & 0x00ffffff);
@@ -1799,7 +1799,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
         tile2i left_top = base.tile.shifted(0, 0);
         if (left_top == fnw && map_monuments_get_progress(left_top) == 0) {
             vec2i offset = ctx.view->lookup_tile_to_pixel(left_top);
-            auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+            auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
             command.image_id = image_stick;
             command.pixel = offset;
             command.mask = color_mask;
@@ -1811,7 +1811,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
         tile2i right_top = base.tile.shifted(1, 0);
         if (right_top == fnw.shifted(tiles_size.y - 1, 0) && map_monuments_get_progress(right_top) == 0) {
             vec2i offset = ctx.view->lookup_tile_to_pixel(right_top);
-            auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+            auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
             command.image_id = image_stick;
             command.pixel = offset;
             command.mask = color_mask;
@@ -1823,7 +1823,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
         tile2i left_bottom = base.tile.shifted(0, 1);
         if (left_bottom == fnw.shifted(0, tiles_size.x - 1) && map_monuments_get_progress(left_bottom) == 0) {
             vec2i offset = ctx.view->lookup_tile_to_pixel(left_bottom);
-            auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+            auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
             command.image_id = image_stick;
             command.pixel = offset;
             command.mask = color_mask;
@@ -1835,7 +1835,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
         tile2i right_bottom = base.tile.shifted(1, 1);
         if (right_bottom == fnw.shifted(tiles_size.y - 1, tiles_size.x - 1) && map_monuments_get_progress(right_bottom) == 0) {
             vec2i offset = ctx.view->lookup_tile_to_pixel(right_bottom);
-            auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+            auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
             command.image_id = image_stick;
             command.pixel = offset;
             command.mask = color_mask;
@@ -1850,7 +1850,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
                 vec2i offset = ctx.view->lookup_tile_to_pixel(ntile);
                 uint32_t progress = map_monuments_get_progress(ntile);
                 if (progress < 200) {
-                    auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+                    auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
                     command.image_id = image_grounded + ((dy * 4 + dx) & 7);
                     command.pixel = offset;
                     command.mask = color_mask;
@@ -1862,7 +1862,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
                 if (progress > 0 && progress <= 200) {
                     int img = get_image(current_params(), base.orientation, base.tile.shifted(dx, dy), fnw, fnw.shifted(tiles_size.y - 1, tiles_size.x - 1));
 
-                    auto& command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile);
+                    auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile);
                     command.image_id = img;
                     command.pixel = offset;
                     command.mask = ((0xff * progress / 200) << COLOR_BITSHIFT_ALPHA) | (color_mask & 0x00ffffff);
@@ -1882,7 +1882,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
                 if (progress < 200) {
                     int img = get_image(current_params(), base.orientation, base.tile.shifted(dx, dy), fnw, fnw.shifted(tiles_size.y - 1, tiles_size.x - 1));
 
-                    auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+                    auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
                     command.image_id = img;
                     command.pixel = offset;
                     command.mask = color_mask;
@@ -1892,8 +1892,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
 
                     int channel_img = get_channel_image(base.orientation, ntile, fnw, fnw.shifted(tiles_size.y - 1, tiles_size.x - 1), channel_base_id);
                     if (channel_img > 0 && progress > 0) {
-
-                        auto &channel_command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile);
+                        auto& channel_command = render_queue().push_sub(ctx, render_command_t::ert_drawtile);
                         channel_command.image_id = channel_img;
                         channel_command.pixel = offset;
 
@@ -1904,7 +1903,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
                     }
                 } else {
                     int channel_img = get_channel_image(base.orientation, ntile, fnw, fnw.shifted(tiles_size.y - 1, tiles_size.x - 1), channel_base_id);
-                    auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+                    auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
                     command.image_id = channel_img;
                     command.pixel = offset;
                     command.mask = color_mask;
@@ -2004,7 +2003,7 @@ void building_stepped_pyramid::draw_phase_3_5_tile(painter& ctx, color color_mas
             if (progress < 200) {
                 int ditch_empty_img = get_channel_image(base.orientation, ntile, fnw, end, channel_base_id_1);
 
-                auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+                auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
                 command.image_id = ditch_empty_img;
                 command.pixel = offset;
                 command.mask = color_mask;
@@ -2014,8 +2013,7 @@ void building_stepped_pyramid::draw_phase_3_5_tile(painter& ctx, color color_mas
 
                 int ditch_water_img = get_channel_image(base.orientation, ntile, fnw, end, channel_base_id_2);
                 if (ditch_water_img > 0 && progress > 0) {
-
-                    auto &channel_command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile);
+                    auto& channel_command = render_queue().push_sub(ctx, render_command_t::ert_drawtile);
                     channel_command.image_id = ditch_water_img;
                     channel_command.pixel = offset;
 
@@ -2026,7 +2024,7 @@ void building_stepped_pyramid::draw_phase_3_5_tile(painter& ctx, color color_mas
                 }
             } else {
                 int channel_img = get_channel_image(base.orientation, ntile, fnw, end, channel_base_id_2);
-                auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+                auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
                 command.image_id = channel_img;
                 command.pixel = offset;
                 command.mask = color_mask;
@@ -2146,7 +2144,7 @@ void building_stepped_pyramid::draw_ornaments_and_animations_stairs_impl(painter
 
     const auto &stair = stairs[d.stair_index];
     if (phase() >= stair.phase) {
-        auto &command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile_full);
+        auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile_full);
         command.image_id = stair.tex.first_img();
         command.pixel = point + stair.offset;
         command.mask = color_mask;
@@ -2192,7 +2190,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_hight_impl(painter 
         if (L >= 0 && L < nlayers) {
             auto layer_area = get_layer_area(L);
             int img = get_bricks_image(base.orientation, tile, layer_area.begin, layer_area.end, 5);
-            auto &command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile_full);
+            auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile_full);
             command.image_id = img;
             command.pixel = anchor_px - vec2i{0, TILE_HEIGHT_PIXELS * 3 * L};
             command.mask = color_mask;
@@ -2204,7 +2202,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_hight_impl(painter 
         // Upper tiers sit on a flat underlay at the previous ledge (L0 has none).
         if (building_L >= 1) {
             int layer_img = current_params().first_img("base_bricks") + 5;
-            auto &command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile_full);
+            auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile_full);
             command.image_id = layer_img;
             command.pixel = anchor_px - vec2i{0, TILE_HEIGHT_PIXELS * 3 * (building_L - 1)};
             command.mask = color_mask;
@@ -2216,7 +2214,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_hight_impl(painter 
         if (base_level > 0) {
             auto layer_area = get_layer_area(building_L);
             int img = get_bricks_image(base.orientation, tile, layer_area.begin, layer_area.end, base_level - 1);
-            auto &command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile_full);
+            auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile_full);
             command.image_id = img;
             command.pixel = anchor_px - vec2i{0, TILE_HEIGHT_PIXELS * 3 * building_L};
             command.mask = color_mask;
@@ -2327,7 +2325,7 @@ bool building_stepped_pyramid::draw_completed_height_ornaments(painter &ctx, vec
                               : (int)ps->layer * TILE_HEIGHT_PIXELS * 3;
         // OG's (+half_w+1, -half_h) draw shift is already folded into drawtile here.
         const vec2i pixel = anchor_px - vec2i{0, lift};
-        auto& full = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile_full);
+        auto& full = render_queue().push_sub(ctx, render_command_t::ert_drawtile_full);
         full.image_id = img;
         full.pixel = pixel;
         full.mask = color_mask;
@@ -2348,7 +2346,7 @@ bool building_stepped_pyramid::draw_completed_height_ornaments(painter &ctx, vec
     if (L >= 1 && !polished) {
         int under_img = current_params().first_img("base_bricks") + course;
         if (under_img > course) {
-            auto &under = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile_full);
+            auto& under = render_queue().push_sub(ctx, render_command_t::ert_drawtile_full);
             under.image_id = under_img;
             under.pixel = anchor_px - vec2i{0, TILE_HEIGHT_PIXELS * 3 * (L - 1)};
             under.mask = color_mask;
@@ -2363,7 +2361,7 @@ bool building_stepped_pyramid::draw_completed_height_ornaments(painter &ctx, vec
     const int lift = TILE_HEIGHT_PIXELS * 3 * L;
     const vec2i pixel = anchor_px - vec2i{0, lift};
 
-    auto &command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile_full);
+    auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile_full);
     command.image_id = img;
     command.pixel = pixel;
     command.mask = color_mask;

@@ -397,7 +397,7 @@ static void pyramid_ramp_draw_sprites(painter &ctx, building &part, vec2i part_a
     if (ps->ramp1_height) {
         const int sprite = pyramid_ramp_sprite_for(part, *ps, ps->ramp1_height);
         const int image_id = ramp.image + sprite;
-        auto &cmd = ImageDraw::create_subcommand(ctx, render_command_t::ert_generic);
+        auto& cmd = render_queue().push_sub(ctx, render_command_t::ert_generic);
         cmd.image_id = image_id;
         cmd.pixel = part_anchor_px + ramp.offset1 + pyramid_ramp_stepped_shift(part, image_id);
         cmd.mask = mask;
@@ -405,7 +405,7 @@ static void pyramid_ramp_draw_sprites(painter &ctx, building &part, vec2i part_a
     if (ps->ramp2_height) {
         const int sprite = pyramid_ramp_sprite_for(part, *ps, ps->ramp2_height);
         const int image_id = ramp.image + sprite;
-        auto &cmd = ImageDraw::create_subcommand(ctx, render_command_t::ert_generic);
+        auto& cmd = render_queue().push_sub(ctx, render_command_t::ert_generic);
         cmd.image_id = image_id;
         cmd.pixel = part_anchor_px + ramp.offset2 + pyramid_ramp_stepped_shift(part, image_id);
         cmd.mask = mask;

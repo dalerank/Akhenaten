@@ -56,7 +56,7 @@ bool city_overlay_water::draw_custom_footprint(vec2i pixel, tile2i tile, painter
         if (city_buildings().at(tile)->type == BUILDING_ROADBLOCK) {
             city_overlay::draw_building_footprint(ctx, pixel, tile, 0);
         } else if (map_property_is_draw_tile(tile)) {
-            auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile_full);
+            auto& command = render_queue().push(ctx, render_command_t::ert_drawtile_full);
             command.image_id = map_image_at(tile);
             command.pixel = pixel;
             command.mask = COLOR_MASK_NONE;
@@ -88,7 +88,7 @@ bool city_overlay_water::draw_custom_footprint(vec2i pixel, tile2i tile, painter
         image_id += 1;
         break;
     }
-    auto &command = ImageDraw::create_command(ctx, render_command_t::ert_generic);
+    auto& command = render_queue().push(ctx, render_command_t::ert_generic);
     command.image_id = image_id;
     command.pixel = pixel;
     command.mask = COLOR_MASK_NONE;

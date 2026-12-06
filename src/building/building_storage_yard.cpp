@@ -232,7 +232,7 @@ bool building_storage_yard::draw_ornaments_and_animations_height(painter &ctx, v
     draw_normal_anim(ctx, point, tile, color_mask);
 
     const auto &cover = anim("cover");
-    auto& command = ImageDraw::create_subcommand(ctx, render_command_t::ert_generic);
+    auto& command = render_queue().push_sub(ctx, render_command_t::ert_generic);
     command.image_id = cover.first_img();
     command.pixel = point + cover.pos;
     command.mask = color_mask;

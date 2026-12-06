@@ -46,7 +46,7 @@ void city_overlay_irrigation::draw_custom_top(vec2i pixel, tile2i point, painter
     color color_mask = 0;
 
     if (map_terrain_is(grid_offset, terrain_on_irrigation_overlay()) && !map_terrain_is(grid_offset, TERRAIN_BUILDING)) {
-        auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
         command.image_id = map_image_at(grid_offset);
         command.pixel = pixel;
         command.mask = color_mask;
@@ -57,7 +57,7 @@ void city_overlay_irrigation::draw_custom_top(vec2i pixel, tile2i point, painter
     if (map_terrain_is(grid_offset, TERRAIN_CANAL) || map_terrain_is(grid_offset, TERRAIN_FLOODPLAIN)
         || map_terrain_is(grid_offset, TERRAIN_BUILDING) || irrigation_value().get(grid_offset) > 0) {
         int offset = get_irrigation_image_offset(irrigation_value().get(grid_offset));
-        auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
         command.image_id = image_id_from_group(GROUP_TERRAIN_DESIRABILITY) + offset;
         command.pixel = pixel;
         command.mask = color_mask;
@@ -65,7 +65,7 @@ void city_overlay_irrigation::draw_custom_top(vec2i pixel, tile2i point, painter
         return;
     }
 
-    auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+    auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
     command.image_id = map_image_at(grid_offset);
     command.pixel = pixel;
     command.mask = color_mask;

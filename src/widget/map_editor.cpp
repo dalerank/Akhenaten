@@ -71,21 +71,21 @@ void widget_map_editor_draw() {
 
     screen_city().render_ctx.init();
     map_render_clear();
-    ImageDraw::clear_render_commands();
+    render_queue().clear();
 
     ctx.view->foreach_valid_map_tile(ctx,
       [](vec2i pixel, tile2i tile, painter& ctx) { screen_city().draw_isometric_flat(pixel, tile, ctx); });
     screen_city().apply_water_frames();
     ctx.view->foreach_valid_map_tile(ctx,
       [](vec2i pixel, tile2i tile, painter& ctx) { screen_city().draw_isometric_terrain_height(pixel, tile, ctx); });
-    ImageDraw::apply_render_commands(ctx, "editor_draw_flat");
+    render_queue().sort_and_execute(ctx, "editor_draw_flat");
 
     ctx.view->foreach_valid_map_tile(ctx,
       [](vec2i pixel, tile2i tile, painter& ctx) { screen_city().draw_isometric_nonterrain_height(pixel, tile, ctx); });
-    ImageDraw::apply_render_commands(ctx, "editor_draw_height");
+    render_queue().sort_and_execute(ctx, "editor_draw_height");
 
     map_editor_tool_draw(ctx, data.current_tile);
-    ImageDraw::apply_render_commands(ctx, "editor_draw_tool");
+    render_queue().sort_and_execute(ctx, "editor_draw_tool");
 
     graphics_reset_clip_rectangle();
     set_render_scale(ctx, 1.0f);

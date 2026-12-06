@@ -29,7 +29,7 @@ void city_overlay_flood_basin::draw_custom_top(vec2i pixel, tile2i point, painte
     color color_mask = 0;
 
     if (!game_features::gameplay_enhanced_flood_basins.to_bool()) {
-        auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
         command.image_id = map_image_at(grid_offset);
         command.pixel = pixel;
         command.mask = color_mask;
@@ -39,7 +39,7 @@ void city_overlay_flood_basin::draw_custom_top(vec2i pixel, tile2i point, painte
 
     // Crest: amber tint so the embankment reads against sealed interiors.
     if (map_terrain_is(grid_offset, TERRAIN_DIKE)) {
-        auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
         command.image_id = map_image_at(grid_offset);
         command.pixel = pixel;
         command.mask = COLOR_MASK_AMBER_40;
@@ -48,7 +48,7 @@ void city_overlay_flood_basin::draw_custom_top(vec2i pixel, tile2i point, painte
     }
 
     if (map_terrain_is(grid_offset, terrain_keep_normal()) && !map_terrain_is(grid_offset, TERRAIN_BUILDING)) {
-        auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
         command.image_id = map_image_at(grid_offset);
         command.pixel = pixel;
         command.mask = color_mask;
@@ -63,7 +63,7 @@ void city_overlay_flood_basin::draw_custom_top(vec2i pixel, tile2i point, painte
         if (basin_id != 0) {
             offset = 3 + (int)(basin_id % 4); // distinct soft bands per basin
         }
-        auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
         command.image_id = image_id_from_group(GROUP_TERRAIN_DESIRABILITY) + offset;
         command.pixel = pixel;
         command.mask = color_mask;
@@ -71,7 +71,7 @@ void city_overlay_flood_basin::draw_custom_top(vec2i pixel, tile2i point, painte
         return;
     }
 
-    auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+    auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
     command.image_id = map_image_at(grid_offset);
     command.pixel = pixel;
     command.mask = color_mask;

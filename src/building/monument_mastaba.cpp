@@ -423,7 +423,7 @@ static void mastaba_draw_stick_at(painter &ctx, tile2i tile, tile2i expected, in
     }
 
     vec2i offset = ctx.view->lookup_tile_to_pixel(tile);
-    auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+    auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
     command.image_id = image_stick;
     command.pixel = offset;
     command.mask = color_mask;
@@ -444,7 +444,7 @@ void building_mastaba::draw_flat_phase_site(painter &ctx, color color_mask, cons
             }
 
             vec2i offset = ctx.view->lookup_tile_to_pixel(ntile);
-            auto &command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile);
+            auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile);
             command.image_id = image_grounded + ((dy * 4 + dx) & 7);
             command.pixel = offset;
             command.mask = mastaba_progress_alpha_mask(progress, color_mask);
@@ -471,14 +471,14 @@ void building_mastaba::draw_flat_phase_foundation(painter &ctx, color color_mask
             uint32_t progress = map_monuments_get_progress(ntile);
 
             if (progress < 200) {
-                auto &command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile);
+                auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile);
                 command.image_id = image_grounded + ((dy * 4 + dx) & 7);
                 command.pixel = offset;
                 command.mask = color_mask;
             }
 
             if (progress > 0 && progress <= 200) {
-                auto &command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile);
+                auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile);
                 command.image_id = get_image(base.orientation, ntile, main->tile, end);
                 command.pixel = offset;
                 command.mask = mastaba_progress_alpha_mask(progress, color_mask);
@@ -501,7 +501,7 @@ void building_mastaba::draw_flat_phase_bricks(painter &ctx, color color_mask, co
             }
 
             vec2i offset = ctx.view->lookup_tile_to_pixel(ntile);
-            auto &command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile);
+            auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile);
             command.image_id = get_image(base.orientation, ntile, main->tile, end);
             command.pixel = offset;
             command.mask = color_mask;
@@ -604,7 +604,7 @@ void building_mastaba::draw_height_bricks(painter& ctx, color color_mask, const 
         if (img <= 0) {
             continue;
         }
-        auto& command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile_full);
+        auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile_full);
         command.image_id = img;
         command.pixel = ctx.view->lookup_tile_to_pixel(tile) + city_offset;
         command.mask = color_mask;

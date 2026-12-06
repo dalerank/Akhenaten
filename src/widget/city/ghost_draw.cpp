@@ -9,7 +9,7 @@
 namespace ghost_draw {
 
     void draw_building_ghost(painter& ctx, int image_id, vec2i pixel, color color_mask) {
-        auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile_full);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile_full);
         command.image_id = image_id;
         command.pixel = pixel;
         command.mask = color_mask;
@@ -17,7 +17,7 @@ namespace ghost_draw {
     }
 
     void draw_ghost_overlay(painter& ctx, int image_id, vec2i pixel) {
-        auto& command = ImageDraw::create_subcommand(ctx, render_command_t::ert_generic);
+        auto& command = render_queue().push_sub(ctx, render_command_t::ert_generic);
         command.image_id = image_id;
         command.pixel = pixel;
         command.mask = COLOR_MASK_GREEN;
@@ -26,7 +26,7 @@ namespace ghost_draw {
     }
 
     void draw_from_below(painter& ctx, int image_id, vec2i pixel, color color_mask) {
-        auto& command = ImageDraw::create_subcommand(ctx, render_command_t::ert_from_below);
+        auto& command = render_queue().push_sub(ctx, render_command_t::ert_from_below);
         command.image_id = image_id;
         command.pixel = pixel;
         command.mask = color_mask;
@@ -35,7 +35,7 @@ namespace ghost_draw {
     }
 
     void draw_overlay_tile(painter& ctx, int image_id, vec2i pixel, color color_mask, float scale) {
-        auto& command = ImageDraw::create_command(ctx, render_command_t::ert_generic);
+        auto& command = render_queue().push(ctx, render_command_t::ert_generic);
         command.image_id = image_id;
         command.pixel = pixel;
         command.mask = color_mask;
@@ -44,7 +44,7 @@ namespace ghost_draw {
     }
 
     void draw_ground_tile(painter& ctx, vec2i pixel, color color_mask) {
-        auto& command = ImageDraw::create_command(ctx, render_command_t::ert_generic);
+        auto& command = render_queue().push(ctx, render_command_t::ert_generic);
         command.layer = render_command_t::layer_ground;
         command.image_id = image_id_from_group(GROUP_TERRAIN_OVERLAY_COLORED);
         command.pixel = pixel;
@@ -59,7 +59,7 @@ namespace ghost_draw {
             return;
         }
         const int ydiff = img->isometric_size() * HALF_TILE_HEIGHT_PIXELS;
-        auto& base = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+        auto& base = render_queue().push(ctx, render_command_t::ert_drawtile);
         base.layer = render_command_t::layer_ground;
         base.image_id = image_id;
         base.pixel = pixel + vec2i{0, ydiff};
@@ -68,7 +68,7 @@ namespace ghost_draw {
         base.mask = color_mask;
         base.location = SOURCE_LOCATION;
 
-        auto& top = ImageDraw::create_command(ctx, render_command_t::ert_drawtile_top);
+        auto& top = render_queue().push(ctx, render_command_t::ert_drawtile_top);
         top.layer = render_command_t::layer_ground;
         top.image_id = image_id;
         top.pixel = pixel;
@@ -115,13 +115,13 @@ namespace ghost_draw {
 
                 int image_id = planner.tile_graphics(row, column);
                 if (image_id > 0) {
-                    auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile_full);
+                    auto& command = render_queue().push(ctx, render_command_t::ert_drawtile_full);
                     command.image_id = image_id;
                     command.pixel = pixel_coord_offset(ctx, planner, row, column);
                     command.mask = COLOR_MASK_GREEN;
                     command.location = SOURCE_LOCATION;
                 } else if (image_id < 0) {
-                    auto& command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+                    auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
                     command.image_id = image_id_from_group(GROUP_TERRAIN_BLACK);
                     command.pixel = pixel_coord_offset(ctx, planner, row, column);
                     command.mask = COLOR_MASK_GREEN;

@@ -799,8 +799,8 @@ static int __test_house_image_id(int bid) {
 ANK_FUNCTION_1(__test_house_image_id);
 
 static int __test_planner_preview_red_tiles() {
-    ImageDraw::render_command_vec commands;
-    ImageDraw::render_command_vec subcommands;
+    render_command_vec commands;
+    render_command_vec subcommands;
     painter ctx = make_painter();
     ctx.command_buffer = &commands;
     ctx.subcommand_buffer = &subcommands;

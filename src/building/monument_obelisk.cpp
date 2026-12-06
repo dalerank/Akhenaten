@@ -385,7 +385,7 @@ bool building_obelisk::draw_ornaments_and_animations_height(painter &ctx, vec2i 
     if (ladder_st && !ladder_st->ladders.empty()) {
         if (ladder_img > 0) {
             for (const auto &off : ladder_st->ladders) {
-                auto &command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile);
+                auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile);
                 command.image_id = ladder_img;
                 command.pixel = point + off;
                 command.mask = color_mask;
@@ -403,7 +403,7 @@ bool building_obelisk::draw_ornaments_and_animations_height(painter &ctx, vec2i 
         if (!f || !f->is_alive() || f->main_image_id <= 0) {
             return;
         }
-        auto &command = ImageDraw::create_subcommand(ctx, render_command_t::ert_sprite);
+        auto& command = render_queue().push_sub(ctx, render_command_t::ert_sprite);
         command.image_id = f->main_image_id;
         command.pixel = point + work_off;
         command.mask = color_mask;

@@ -309,7 +309,7 @@ void figure_enemy_archer::debug_draw(painter &ctx) {
             }
             vec2i target_coords = ctx.view->lookup_tile_to_pixel(target_building->tile.shifted(offset));
 
-            auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile_full);
+            auto& command = render_queue().push(ctx, render_command_t::ert_drawtile_full);
             command.image_id = map_image_at(target_building->tile);
             command.pixel = target_coords;
             command.mask = COLOR_LIGHT_RED;
@@ -319,7 +319,7 @@ void figure_enemy_archer::debug_draw(painter &ctx) {
 
     {
         vec2i target_coords = ctx.view->lookup_tile_to_pixel(base.destination_tile);
-        auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
         command.image_id = map_image_at(base.destination_tile);
         command.pixel = target_coords;
         command.mask = COLOR_LIGHT_BLUE;
@@ -329,7 +329,7 @@ void figure_enemy_archer::debug_draw(painter &ctx) {
     {
         auto &d = runtime_data();
         vec2i target_coords = ctx.view->lookup_tile_to_pixel(d.last_target);
-        auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile);
+        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
         command.image_id = map_image_at(d.last_target);
         command.pixel = target_coords;
         command.mask = COLOR_RED;

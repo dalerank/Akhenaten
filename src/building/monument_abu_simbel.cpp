@@ -408,7 +408,7 @@ bool building_abu_simbel::draw_ornaments_and_animations_height(painter& ctx, vec
         if (!scaffold_raised(sc.name, stage()) || first <= 0) {
             continue;
         }
-        auto& command = ImageDraw::create_subcommand(ctx, render_command_t::ert_drawtile);
+        auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile);
         command.image_id = first + (view & 1);
         command.pixel = point + (view == 0 ? sc.view0 : sc.view3);
         command.mask = mask;

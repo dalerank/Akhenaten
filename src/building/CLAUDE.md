@@ -89,8 +89,8 @@ When moving building placement preview from C++ `preview::ghost_preview` into Mu
    command type fits (`ert_from_below`, `ert_drawtile_full`, …).
 
 3. **Draw order.** Match the old C++ sequence: first a parent command (`draw_ghost` /
-   `create_command`), then overlays as subcommands (`draw_from_below` /
-   `draw_ghost_overlay` use `create_subcommand`). Wrong order breaks attachment to the
+   `render_queue().push`), then overlays as subcommands (`draw_from_below` /
+   `draw_ghost_overlay` use `push_sub`). Wrong order breaks attachment to the
    ghost tile. Reference: farm preview in `src/scripts/building/farm.js`
    (`building_farm_ghost_preview`).
 

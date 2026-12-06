@@ -343,7 +343,7 @@ void building_impl::draw_overlay_anims(painter &ctx, vec2i point, color color_ma
             const int stacks = std::min(amount, (int)ov.max_count);
             vec2i pos = ov.pos;
             for (int i = 0; i < stacks; ++i) {
-                auto &command = ImageDraw::create_subcommand(ctx, render_command_t::ert_generic);
+                auto& command = render_queue().push_sub(ctx, render_command_t::ert_generic);
                 command.image_id = img;
                 command.pixel = point + pos;
                 command.mask = color_mask;
@@ -355,7 +355,7 @@ void building_impl::draw_overlay_anims(painter &ctx, vec2i point, color color_ma
                 frame = std::min(frame, (int)ov.max_frames - 1);
             }
             frame = std::min(frame, (int)ov.max_count);
-            auto &command = ImageDraw::create_subcommand(ctx, render_command_t::ert_generic);
+            auto& command = render_queue().push_sub(ctx, render_command_t::ert_generic);
             command.image_id = img + frame;
             command.pixel = point + ov.pos;
             command.mask = color_mask;

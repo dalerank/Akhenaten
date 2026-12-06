@@ -20,7 +20,7 @@ static const int Y_VIEW_OFFSETS[MAX_TILES] = {0, 15, 15, 30};
 static render_command_t& push_tool_command(render_command_t::e_render_type type, int image_id, vec2i pixel,
   color mask) {
     painter ctx = make_painter();
-    render_command_t& command = ImageDraw::create_command(ctx, type);
+    render_command_t& command = render_queue().push(ctx, type);
     command.image_id = image_id;
     command.pixel = pixel;
     command.mask = mask;

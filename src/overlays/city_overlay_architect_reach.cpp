@@ -134,7 +134,7 @@ bool city_overlay_architect_reach::draw_custom_footprint(vec2i pixel, tile2i poi
         if (source_bid && dist >= 0) {
             const int img_id = image_id_from_group(GROUP_TERRAIN_DESIRABILITY)
                 + reach_image_offset(dist, last_max_tiles);
-            auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile_full);
+            auto& command = render_queue().push(ctx, render_command_t::ert_drawtile_full);
             command.image_id = img_id;
             command.pixel = pixel;
             command.mask = color_mask;
@@ -145,7 +145,7 @@ bool city_overlay_architect_reach::draw_custom_footprint(vec2i pixel, tile2i poi
         if (source_bid) {
             // Unreachable road while a source is selected
             const int img_id = image_id_from_group(GROUP_TERRAIN_DESIRABILITY) + 2;
-            auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile_full);
+            auto& command = render_queue().push(ctx, render_command_t::ert_drawtile_full);
             command.image_id = img_id;
             command.pixel = pixel;
             command.mask = color_mask;
@@ -163,7 +163,7 @@ bool city_overlay_architect_reach::draw_custom_footprint(vec2i pixel, tile2i poi
         if (b && (b->type == BUILDING_PLAZA || b->type == BUILDING_ROAD || b->type == BUILDING_ROADBLOCK)) {
             const int img_id = image_id_from_group(GROUP_TERRAIN_DESIRABILITY)
                 + reach_image_offset(dist, last_max_tiles);
-            auto &command = ImageDraw::create_command(ctx, render_command_t::ert_drawtile_full);
+            auto& command = render_queue().push(ctx, render_command_t::ert_drawtile_full);
             command.image_id = img_id;
             command.pixel = pixel;
             command.mask = color_mask;
