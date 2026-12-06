@@ -22,8 +22,6 @@ void images_t::load_config() {
     }
     layout_changed();
 
-    image_cache_size = IMAGE_CACHE_SIZE;
-    image_cache.reset(new std::atomic<const image_t*>[image_cache_size]());
     common_inited = true;
 }
 

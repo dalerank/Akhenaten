@@ -86,9 +86,9 @@ namespace {
     bool mods_reserve_pack(pcstr name, int entries_num, mod_pack_slot& slot) {
         const int useridx = imagepak::get_max_useridx() + 1;
         const int start_index = imagepak::get_maxseen_imgid() + 1;
-        if (useridx >= IMAGE_PAK_SLOTS || start_index + entries_num > IMAGE_CACHE_SIZE) {
+        if (useridx >= IMAGE_PAK_SLOTS || start_index + entries_num > IMAGE_ID_LIMIT) {
             logs::error("[mods] %s does not fit: pak slot %d of %d, image ids %d..%d of %d", name, useridx,
-              IMAGE_PAK_SLOTS, start_index, start_index + entries_num, IMAGE_CACHE_SIZE);
+              IMAGE_PAK_SLOTS, start_index, start_index + entries_num, IMAGE_ID_LIMIT);
             return false;
         }
         slot = {useridx, start_index, entries_num};

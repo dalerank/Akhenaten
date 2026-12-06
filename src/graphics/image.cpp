@@ -147,6 +147,9 @@ void images_t::rebuild_layout() {
     }
     std::sort(bounds.begin(), bounds.end());
     bounds.erase(std::unique(bounds.begin(), bounds.end()), bounds.end());
+    if (!bounds.empty()) {
+        grow_cache(bounds.back());
+    }
 
     layout.segments.clear();
     layout.segment_paks.clear();
@@ -174,6 +177,20 @@ void images_t::rebuild_layout() {
     std::sort(layout.named_starts.begin(), layout.named_starts.end());
 
     layout_dirty = false;
+}
+
+void images_t::grow_cache(int ids_end) {
+    if (ids_end <= 0 || static_cast<size_t>(ids_end) <= image_cache_size) {
+        return;
+    }
+
+    main_thread::check("images_t::grow_cache");
+    std::unique_ptr<std::atomic<const image_t*>[]> grown(new std::atomic<const image_t*>[ids_end]());
+    for (size_t id = 0; id < image_cache_size; ++id) {
+        grown[id].store(image_cache[id].load(std::memory_order_relaxed), std::memory_order_relaxed);
+    }
+    image_cache = std::move(grown);
+    image_cache_size = static_cast<size_t>(ids_end);
 }
 
 const imagepak_layout_t& images_t::layout_view() {
@@ -280,7 +297,7 @@ int images_t::ids_end(int pak_id) {
     const int start = pak->config.index;
     const imagepak_layout_t& paks_layout = layout_view();
     const auto next = std::upper_bound(paks_layout.named_starts.begin(), paks_layout.named_starts.end(), start);
-    return (next == paks_layout.named_starts.end() || *next >= IMAGE_CACHE_SIZE) ? IMAGE_CACHE_SIZE : *next;
+    return (next == paks_layout.named_starts.end() || *next >= IMAGE_ID_LIMIT) ? IMAGE_ID_LIMIT : *next;
 }
 
 int images_t::loaded_count() const {
@@ -684,12 +701,18 @@ const image_t* images_t::get(int id) {
         return nullptr;
     }
 
-    if (static_cast<size_t>(id) >= image_cache_size) {
-        return nullptr;
+    if (static_cast<size_t>(id) < image_cache_size) {
+        if (const image_t* cached = image_cache[id].load(std::memory_order_acquire)) {
+            return cached;
+        }
     }
 
-    if (const image_t* cached = image_cache[id].load(std::memory_order_acquire)) {
-        return cached;
+    const imagepak_layout_t& paks_layout = layout_view();
+    if (static_cast<size_t>(id) >= image_cache_size) {
+        if (!id_outside_logged.exchange(true)) {
+            logs::warn("image: id %d is outside every pack range (ids end at %zu)", id, image_cache_size);
+        }
+        return nullptr;
     }
 
     auto image_from_pak = [&](uint8_t pakidx) -> const image_t* {
@@ -703,7 +726,6 @@ const image_t* images_t::get(int id) {
         return img;
     };
 
-    const imagepak_layout_t& paks_layout = layout_view();
     const auto& segments = paks_layout.segments;
     auto segment = std::upper_bound(segments.begin(), segments.end(), id,
       [](int value, const image_id_segment& s) { return value < s.begin; });

@@ -40,7 +40,7 @@ struct stable_array_max_elements<imagepak_config> {
 };
 
 constexpr int IMAGE_PAK_SLOTS = stable_array_max_elements<imagepak_config>::max_elements;
-constexpr int IMAGE_CACHE_SIZE = 65 * 1024;
+constexpr int IMAGE_ID_LIMIT = 65 * 1024;
 
 template <>
 struct std::hash<imagepak_config> {
@@ -129,6 +129,7 @@ private:
     void set_status(int pak_id, e_imagepak_load_status status);
     void layout_changed() { layout_dirty = true; }
     void rebuild_layout();
+    void grow_cache(int ids_end);
     const imagepak_layout_t& layout_view();
 
     bool common_inited = false;
@@ -139,6 +140,7 @@ private:
     std::array<imagepak_slot, IMAGE_PAK_SLOTS> pak_list;
     std::unique_ptr<std::atomic<const image_t*>[]> image_cache;
     size_t image_cache_size = 0;
+    std::atomic<bool> id_outside_logged = false;
     hvector<int, 32> load_queue;
 
     bool layout_dirty = true;
