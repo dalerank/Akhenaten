@@ -187,7 +187,7 @@ const image_t* painter::img_isometric(int image_id, vec2i p, color color_mask, f
     if (!img) {
         return nullptr;
     }
-    const int ydiff = img->isometric_size() * HALF_TILE_HEIGHT_PIXELS;
+    const int ydiff = image_iso_top_offset_y(img);
     draw_drawtile(img, p + vec2i{0, ydiff}, color_mask, scale, flags);
     if (img->isometric_top) {
         draw_drawtile(img->isometric_top, p, color_mask, scale, flags);
