@@ -6,7 +6,6 @@
 #include "city/city.h"
 #include "city/city_population.h"
 #include "graphics/image.h"
-#include "graphics/graphics.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/screen.h"
 #include "graphics/text.h"

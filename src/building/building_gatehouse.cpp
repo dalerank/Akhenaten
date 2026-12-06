@@ -10,7 +10,6 @@
 #include "window/building/common.h"
 #include "graphics/elements/ui.h"
 #include "io/gamefiles/lang.h"
-#include "graphics/graphics.h"
 #include "widget/city/ornaments.h"
 #include "construction/build_planner.h"
 #include "grid/image.h"

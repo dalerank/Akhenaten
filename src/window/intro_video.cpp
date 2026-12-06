@@ -3,7 +3,6 @@
 
 #include "core/log.h"
 #include "core/vfs/vfs.h"
-#include "graphics/graphics.h"
 #include "graphics/elements/ui.h"
 #include "graphics/screen.h"
 #include "graphics/video.h"

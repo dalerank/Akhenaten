@@ -4,7 +4,6 @@
 #include "core/profiler.h"
 #include "grid/canals_chunks.h"
 #include "graphics/image.h"
-#include "graphics/graphics.h"
 #include "grid/grid.h"
 #include "grid/image.h"
 #include "grid/tiles.h"

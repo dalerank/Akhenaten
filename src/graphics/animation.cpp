@@ -4,7 +4,7 @@
 
 #include "graphics/image_desc.h"
 #include "graphics/image.h"
-#include "graphics/graphics.h"
+#include "graphics/img_flags.h"
 
 int animation_t::global_hashtime = 0;
 animation_t animations_t::dummy;

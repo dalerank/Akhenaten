@@ -4,7 +4,7 @@
 #include "graphics/no_resource_ui.h"
 #include "graphics/elements/button.h"
 #include "graphics/elements/panel.h"
-#include "graphics/graphics.h"
+#include "graphics/elements/background.h"
 #include "core/app_module.h"
 
 void (*button_border_draw)(vec2i, vec2i, bool) = ui::textured::button_border_draw;

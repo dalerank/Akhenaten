@@ -1,7 +1,6 @@
 #include "image_button.h"
 
 #include "game/localization.h"
-#include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "graphics/elements/ui.h"
 #include "sound/sound.h"

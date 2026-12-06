@@ -3,7 +3,6 @@
 #include "building/building.h"
 #include "core/profiler.h"
 #include "graphics/elements/ui.h"
-#include "graphics/graphics.h"
 #include "graphics/render_device.h"
 #include "graphics/screen.h"
 #include "graphics/view/lookup.h"

@@ -14,7 +14,6 @@
 #include "figure/movement.h"
 #include "figure/route.h"
 #include "game/resource.h"
-#include "graphics/graphics.h"
 #include "graphics/elements/ui.h"
 #include "game/game_config.h"
 #include "grid/building.h"

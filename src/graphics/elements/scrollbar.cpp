@@ -1,7 +1,6 @@
 #include "scrollbar.h"
 
 #include "core/calc.h"
-#include "graphics/graphics.h"
 #include "graphics/elements/image_button.h"
 #include "graphics/elements/ui.h"
 #include "graphics/image.h"

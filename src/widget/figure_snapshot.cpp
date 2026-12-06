@@ -4,7 +4,6 @@
 #include "city/city_figures.h"
 #include "figure/figure.h"
 #include "graphics/painter.h"
-#include "graphics/graphics.h"
 #include "graphics/render_device.h"
 #include "graphics/view/view.h"
 #include "graphics/view/zoom.h"

@@ -1,6 +1,5 @@
 #include "building_ship_bridge.h"
 
-#include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "js/js_register.h"
 

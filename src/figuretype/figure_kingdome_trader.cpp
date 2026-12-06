@@ -21,7 +21,6 @@
 #include "figure/movement.h"
 #include "figure/route.h"
 #include "empire/trader_handler.h"
-#include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "graphics/image_desc.h"
 #include "grid/figure.h"

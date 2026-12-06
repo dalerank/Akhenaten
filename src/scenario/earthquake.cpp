@@ -2,7 +2,6 @@
 
 #include "building/building.h"
 #include "building/building_wall.h"
-#include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "city/city_message.h"
 #include "core/calc.h"

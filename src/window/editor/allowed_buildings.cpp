@@ -1,6 +1,6 @@
 #include "allowed_buildings.h"
 
-#include "graphics/graphics.h"
+#include "graphics/font.h"
 #include "graphics/color.h"
 #include "graphics/elements/button.h"
 #include "graphics/elements/ui.h"

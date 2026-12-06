@@ -13,7 +13,7 @@
 #include "graphics/elements/lang_text.h"
 #include "graphics/elements/panel.h"
 #include "graphics/elements/ui.h"
-#include "graphics/graphics.h"
+#include "graphics/font.h"
 #include "graphics/screen.h"
 #include "input/mouse.h"
 #include "input/hotkey.h"

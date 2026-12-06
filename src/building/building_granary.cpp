@@ -19,7 +19,6 @@
 #include "game/sound_effect.h"
 #include "graphics/image_desc.h"
 #include "graphics/color.h"
-#include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "widget/city/ornaments.h"
 #include "figure/figure.h"

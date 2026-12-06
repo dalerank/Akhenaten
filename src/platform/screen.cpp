@@ -4,7 +4,6 @@
 #include "core/calc.h"
 #include "core/log.h"
 #include "app/game.h"
-#include "graphics/graphics.h"
 #include "graphics/elements/menu.h"
 #include "graphics/image.h"
 #include "graphics/screen.h"

@@ -25,7 +25,7 @@
 #include "grid/building_tiles.h"
 #include "grid/figure.h"
 #include "graphics/view/lookup.h"
-#include "graphics/graphics.h"
+#include "core/hvector.h"
 #include "graphics/elements/panel.h"
 #include "graphics/elements/lang_text.h"
 #include "figuretype/figure_worker.h"

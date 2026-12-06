@@ -13,8 +13,6 @@
 #include "graphics/imagepak_holder.h"
 #include "graphics/render_device.h"
 #include "graphics/screen.h"
-#include "graphics/graphics.h"
-#include "graphics/graphics.h"
 #include "graphics/elements/menu.h"
 #include "graphics/screen.h"
 #include "graphics/window.h"

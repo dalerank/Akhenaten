@@ -16,7 +16,6 @@
 #include "game/game_config.h"
 #include "game/resource.h"
 #include "game/undo.h"
-#include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "graphics/view/lookup.h"
 #include "grid/building_tiles.h"

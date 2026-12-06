@@ -55,7 +55,6 @@
 #include "misc/cpp/imgui_stdlib.h"
 
 #include "dev/perfmon_nanoprofiler.h"
-#include "graphics/graphics.h"
 #include "graphics/elements/lang_text.h"
 #include "core/archive.h"
 

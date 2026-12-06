@@ -1,7 +1,7 @@
 #include "requests.h"
 
 #include "game/resource.h"
-#include "graphics/graphics.h"
+#include "graphics/font.h"
 #include "graphics/image.h"
 #include "graphics/elements/button.h"
 #include "graphics/elements/ui.h"

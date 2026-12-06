@@ -1,6 +1,5 @@
 #include "button.h"
 
-#include "graphics/graphics.h"
 #include "graphics/render_device.h"
 #include "graphics/image.h"
 #include "graphics/view/view.h"

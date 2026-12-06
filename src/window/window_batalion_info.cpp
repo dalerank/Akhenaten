@@ -5,7 +5,7 @@
 
 #include "figure/formation.h"
 #include "city/object_info.h"
-#include "graphics/graphics.h"
+#include "graphics/font.h"
 #include "window/building/common.h"
 #include "graphics/image.h"
 #include "core/log.h"

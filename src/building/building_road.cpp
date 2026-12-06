@@ -9,7 +9,6 @@
 #include "grid/canals.h"
 #include "grid/property.h"
 #include "grid/road_canal.h"
-#include "graphics/graphics.h"
 #include "building/building_static_params.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_road);

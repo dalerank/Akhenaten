@@ -2,7 +2,6 @@
 
 #include "core/profiler.h"
 #include "graphics/image.h"
-#include "graphics/graphics.h"
 #include "graphics/elements/image_button.h"
 #include "graphics/screen.h"
 #include "graphics/text.h"

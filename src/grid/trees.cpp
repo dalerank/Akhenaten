@@ -4,7 +4,6 @@
 #include "core/profiler.h"
 #include "core/xvalue.h"
 #include "game/resource.h"
-#include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "graphics/image_groups.h"
 #include "grid/canals.h"

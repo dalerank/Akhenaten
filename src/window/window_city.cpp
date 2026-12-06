@@ -14,7 +14,7 @@
 #include "graphics/painter.h"
 #include "game/simulation_time.h"
 #include "figure/formation.h"
-#include "graphics/graphics.h"
+#include "graphics/font.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/elements/panel.h"
 #include "graphics/image.h"

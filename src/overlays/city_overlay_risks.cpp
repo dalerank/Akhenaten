@@ -1,6 +1,6 @@
 #include "city_overlay_risks.h"
 
-#include "graphics/graphics.h"
+#include "graphics/render_queue.h"
 #include "graphics/image.h"
 #include "grid/building.h"
 #include "grid/image.h"

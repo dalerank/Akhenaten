@@ -1,7 +1,6 @@
 #include "window.h"
 
 #include "core/profiler.h"
-#include "graphics/graphics.h"
 #include "input/cursor.h"
 #include "input/scroll.h"
 #include "graphics/elements/ui.h"

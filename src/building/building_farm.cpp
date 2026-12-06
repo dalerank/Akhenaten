@@ -19,7 +19,6 @@
 #include "graphics/elements/lang_text.h"
 #include "graphics/view/view.h"
 #include "graphics/text.h"
-#include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "grid/floodplain.h"
 #include "grid/building_tiles.h"

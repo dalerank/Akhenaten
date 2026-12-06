@@ -8,7 +8,6 @@
 #include "core/profiler.h"
 #include "graphics/painter.h"
 #include "game/undo.h"
-#include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "graphics/view/view.h"
 #include "grid/building.h"

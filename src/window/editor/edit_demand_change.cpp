@@ -3,7 +3,7 @@
 #include "core/string.h"
 #include "empire/empire.h"
 #include "empire/type.h"
-#include "graphics/graphics.h"
+#include "graphics/font.h"
 #include "graphics/elements/button.h"
 #include "graphics/elements/ui.h"
 #include "graphics/elements/generic_button.h"

@@ -4,7 +4,6 @@
 
 #include "core/log.h"
 #include "core/system_time.h"
-#include "graphics/graphics.h"
 #include "core/vfs/dir.h"
 #include "core/vfs/vfs.h"
 #include "io/gamefiles/bink.h"

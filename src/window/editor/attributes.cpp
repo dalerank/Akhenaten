@@ -4,7 +4,7 @@
 #include "core/custom_span.hpp"
 #include "game/file_editor.h"
 #include "game/resource.h"
-#include "graphics/graphics.h"
+#include "graphics/font.h"
 #include "graphics/elements/arrow_button.h"
 #include "graphics/elements/ui.h"
 #include "graphics/elements/button.h"

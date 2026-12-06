@@ -5,7 +5,7 @@
 #include "grid/property.h"
 #include "grid/image.h"
 #include "graphics/image.h"
-#include "graphics/graphics.h"
+#include "graphics/render_queue.h"
 #include "building/building.h"
 #include "widget/city/tile_draw.h"
 #include "city/city_buildings.h"

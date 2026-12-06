@@ -1,7 +1,6 @@
 #include "imui.h"
 
 #include "graphics/elements/panel.h"
-#include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "core/vec2i.h"
 #include "imgui_internal.h"

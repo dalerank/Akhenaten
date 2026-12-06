@@ -4,7 +4,7 @@
 #include "editor/tool.h"
 #include "building/building.h"
 #include "editor/tool_restriction.h"
-#include "graphics/graphics.h"
+#include "graphics/render_queue.h"
 #include "graphics/image.h"
 #include "graphics/view/view.h" // screen_tile / map_tile_to_view, no longer via scroll.h
 #include "grid/terrain.h"

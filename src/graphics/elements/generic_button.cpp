@@ -1,7 +1,6 @@
 #include "generic_button.h"
 
 #include "input/mouse.h"
-#include "graphics/graphics.h"
 #include "game/localization.h"
 
 static int get_button(const mouse* m, vec2i pos, const generic_button* buttons, int num_buttons) {

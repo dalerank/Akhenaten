@@ -3,7 +3,7 @@
 #include "city/city.h"
 #include "city/ratings.h"
 #include "core/bstring.h"
-#include "graphics/graphics.h"
+#include "graphics/font.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/elements/ui.h"
 #include "graphics/screen.h"

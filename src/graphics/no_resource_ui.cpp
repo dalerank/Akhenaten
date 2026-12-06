@@ -1,7 +1,6 @@
 #include "no_resource_ui.h"
 
 #include "graphics/color.h"
-#include "graphics/graphics.h"
 #include "graphics/render_device.h"
 #include "graphics/screen.h"
 #include "graphics/painter.h"

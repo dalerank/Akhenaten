@@ -1,7 +1,7 @@
-#include "graphics/graphics.h"
+#include "graphics/elements/background.h"
+
 #include "graphics/image.h"
 #include "graphics/painter.h"
-
 #include "graphics/screen.h"
 
 #include <algorithm>

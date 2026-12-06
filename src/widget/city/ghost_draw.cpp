@@ -1,6 +1,6 @@
 #include "building/construction/build_planner.h"
 
-#include "graphics/graphics.h"
+#include "graphics/render_queue.h"
 #include "graphics/image.h"
 #include "graphics/view/view.h"
 

@@ -1,7 +1,7 @@
 #include "text.h"
 
 #include "core/string.h"
-#include "graphics/graphics.h"
+#include "graphics/font.h"
 #include "graphics/image.h"
 #include "graphics/view/view.h"
 #include "graphics/painter.h"

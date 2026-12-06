@@ -7,7 +7,7 @@
 #include "city/map_desirability.h"
 #include "grid/random.h"
 #include "graphics/color.h"
-#include "graphics/graphics.h"
+#include "graphics/render_queue.h"
 #include "graphics/image.h"
 #include "game/game_config.h"
 #include "city/city_buildings.h"

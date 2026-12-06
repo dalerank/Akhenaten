@@ -2,7 +2,9 @@
 #include "core/main_thread.h"
 
 #include "core/profiler.h"
-#include "graphics/graphics.h"
+#include "graphics/render_queue.h"
+#include "graphics/img_flags.h"
+#include "graphics/font.h"
 #include "graphics/image.h"
 #include "graphics/render_stats.h"
 #include "graphics/residency_atlas.h"

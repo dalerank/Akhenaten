@@ -2,7 +2,7 @@
 
 #include "editor/tool.h"
 #include "graphics/image.h"
-#include "graphics/graphics.h"
+#include "graphics/font.h"
 #include "graphics/elements/image_button.h"
 #include "graphics/elements/ui.h"
 #include "graphics/view/view.h"

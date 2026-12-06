@@ -6,7 +6,6 @@
 #include "game/game_events.h"
 #include "graphics/view/view.h"
 #include "graphics/render_device.h"
-#include "graphics/graphics.h"
 #include "window.h"
 
 screen_t& screen_state() {

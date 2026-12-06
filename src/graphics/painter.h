@@ -5,7 +5,8 @@
 #include "color.h"
 #include "game/resource.h"
 #include "graphics/image_desc.h"
-#include "graphics/graphics.h"
+#include "graphics/render_queue.h"
+#include "graphics/img_flags.h"
 
 struct viewport_t;
 struct SDL_Renderer;

@@ -3,7 +3,6 @@
 #include "editor/editor.h"
 #include "editor/tool.h"
 #include "graphics/image.h"
-#include "graphics/graphics.h"
 #include "graphics/elements/generic_button.h"
 #include "graphics/elements/ui.h"
 #include "graphics/elements/lang_text.h"

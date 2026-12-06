@@ -9,7 +9,6 @@
 #include "game/game_config.h"
 #include "core/calc.h"
 #include "graphics/image.h"
-#include "graphics/graphics.h"
 #include "graphics/elements/ui.h"
 #include "graphics/image_desc.h"
 #include "building/building_fishing_wharf.h"

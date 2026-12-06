@@ -10,7 +10,6 @@
 #include "core/direction.h"
 #include "core/draw_phase.h"
 #include "figure/figure.h"
-#include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "grid/building.h"
 #include "grid/grid.h"

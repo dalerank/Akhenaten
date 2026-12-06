@@ -8,7 +8,6 @@
 #include "figure/figure_phrase.h"
 #include "empire/trader_handler.h"
 #include "graphics/image.h"
-#include "graphics/graphics.h"
 #include "graphics/elements/generic_button.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/elements/panel.h"

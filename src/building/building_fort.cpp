@@ -13,7 +13,7 @@
 #include "graphics/view/view.h"
 #include "graphics/view/lookup.h"
 #include "graphics/image.h"
-#include "graphics/graphics.h"
+#include "core/hvector.h"
 #include "graphics/elements/ui.h"
 #include "grid/grid.h"
 #include "grid/terrain.h"

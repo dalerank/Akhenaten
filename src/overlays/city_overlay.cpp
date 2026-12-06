@@ -8,7 +8,7 @@
 #include "grid/image.h"
 #include "core/direction.h"
 #include "widget/city/tile_draw.h"
-#include "graphics/graphics.h"
+#include "graphics/render_queue.h"
 #include "figure/figure.h"
 #include "graphics/image.h"
 #include "widget/widget_city.h"

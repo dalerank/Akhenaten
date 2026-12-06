@@ -11,7 +11,6 @@
 #include "grid/property.h"
 #include "grid/image.h"
 #include "game/game_config.h"
-#include "graphics/graphics.h"
 #include "widget/city/ornaments.h"
 
 const e_highlight_mode_tokens_t ANK_CONFIG_ENUM(e_highlight_mode_tokens);

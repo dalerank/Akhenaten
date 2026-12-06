@@ -1,7 +1,6 @@
 #include "building_bridge.h"
 
 #include "building_ship_bridge.h"
-#include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "grid/bridge_grid.h"
 #include "grid/property.h"

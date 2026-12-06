@@ -21,7 +21,6 @@
 #include "game/resource.h"
 #include "graphics/image.h"
 #include "graphics/image_groups.h"
-#include "graphics/graphics.h"
 #include "grid/building.h"
 #include "grid/building_tiles.h"
 #include "grid/grid.h"

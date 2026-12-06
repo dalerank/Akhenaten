@@ -18,7 +18,6 @@
 #include "city/constants.h"
 #include "empire/empire.h"
 #include "figure/formation.h"
-#include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "graphics/elements/image_button.h"
 #include "graphics/elements/lang_text.h"

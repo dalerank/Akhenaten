@@ -22,7 +22,6 @@
 #include "grid/terrain.h"
 #include "grid/building.h"
 #include "graphics/image.h"
-#include "graphics/graphics.h"
 #include "scenario/scenario.h"
 #include "game/game_config.h"
 #include "graphics/elements/lang_text.h"

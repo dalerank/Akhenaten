@@ -18,7 +18,6 @@ BUILDING_RUNTIME_DATA_IMPL(building_shipyard)
 #include "game/resource.h"
 #include "graphics/elements/panel.h"
 #include "graphics/elements/lang_text.h"
-#include "graphics/graphics.h"
 #include "graphics/text.h"
 #include "io/gamefiles/lang.h"
 #include "game/game_config.h"

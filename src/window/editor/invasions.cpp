@@ -1,6 +1,6 @@
 #include "invasions.h"
 
-#include "graphics/graphics.h"
+#include "graphics/font.h"
 #include "graphics/elements/generic_button.h"
 #include "graphics/elements/ui.h"
 #include "graphics/screen.h"

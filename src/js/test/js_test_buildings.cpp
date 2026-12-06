@@ -32,7 +32,7 @@
 #include "game/simulation_time.h"
 #include "game/game_events.h"
 #include "game/resource.h"
-#include "graphics/graphics.h"
+#include "graphics/render_queue.h"
 #include "graphics/image.h"
 #include "graphics/painter.h"
 #include "grid/grid.h"

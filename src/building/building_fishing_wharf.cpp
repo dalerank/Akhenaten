@@ -14,7 +14,6 @@
 #include "core/random.h"
 #include "widget/city/ornaments.h"
 #include "graphics/elements/ui.h"
-#include "graphics/graphics.h"
 #include "js/js_register.h"
 #include "core/console_command.h"
 

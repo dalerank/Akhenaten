@@ -7,7 +7,7 @@
 #include "core/log.h"
 #include "core/profiler.h"
 #include "widget/debug_console.h"
-#include "graphics/graphics.h"
+#include "graphics/font.h"
 #include "building/construction/build_planner.h"
 #include "graphics/elements/image_button.h"
 #include "graphics/elements/lang_text.h"

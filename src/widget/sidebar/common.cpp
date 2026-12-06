@@ -2,7 +2,6 @@
 
 #include "graphics/image.h"
 #include "graphics/elements/ui.h"
-#include "graphics/graphics.h"
 #include "graphics/screen.h"
 #include "graphics/view/view.h"
 

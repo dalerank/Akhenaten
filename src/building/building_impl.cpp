@@ -32,7 +32,6 @@
 #include "js/js_struct.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
-#include "graphics/graphics.h"
 
 #include <algorithm>
 #include <cmath>

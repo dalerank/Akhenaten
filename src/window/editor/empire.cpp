@@ -7,7 +7,7 @@
 #include "empire/trade_route.h"
 #include "empire/type.h"
 #include "graphics/image.h"
-#include "graphics/graphics.h"
+#include "graphics/font.h"
 #include "graphics/elements/arrow_button.h"
 #include "graphics/elements/ui.h"
 #include "graphics/elements/generic_button.h"

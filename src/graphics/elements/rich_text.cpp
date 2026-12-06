@@ -2,7 +2,7 @@
 
 #include "core/calc.h"
 #include "core/string.h"
-#include "graphics/graphics.h"
+#include "graphics/font.h"
 #include "graphics/elements/image_button.h"
 #include "graphics/view/view.h"
 #include "graphics/elements/panel.h"

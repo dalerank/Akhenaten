@@ -4,7 +4,7 @@
 #include "figure/figure.h"
 #include "game/game_config.h"
 #include "graphics/color.h"
-#include "graphics/graphics.h"
+#include "graphics/render_queue.h"
 #include "graphics/image.h"
 #include "graphics/image_groups.h"
 #include "grid/basin.h"

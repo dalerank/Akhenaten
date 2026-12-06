@@ -4,7 +4,7 @@
 #include "building/construction/build_planner.h"
 #include "graphics/view/view.h"
 #include "building/monuments.h"
-#include "graphics/graphics.h"
+#include "graphics/render_queue.h"
 #include "widget/city/fog_tile.h"
 #include "graphics/image.h"
 #include "grid/building.h"

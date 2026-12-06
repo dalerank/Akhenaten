@@ -2,7 +2,7 @@
 
 #include "editor/tool.h"
 #include "widget/widget_city.h"
-#include "graphics/graphics.h"
+#include "graphics/render_queue.h"
 #include "graphics/image.h"
 #include "graphics/elements/menu.h"
 #include "graphics/view/view.h"

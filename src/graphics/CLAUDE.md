@@ -6,7 +6,8 @@ Rendering abstraction over SDL2. Owns the painter, image atlas, fonts, and the U
 
 | File | Purpose |
 |------|---------|
-| `graphics.h / .cpp` | `ImgFlags`, textured background draw (lines, rects, clip and saved textures: `g_render` or `painter`) |
+| `img_flags.h` | `ImgFlags` for painter draws (lines, rects, clip and saved textures go through `g_render` or `painter`) |
+| `graphics.h` | Only `image.h` + `img_flags.h` + `render_queue.h`, for the four `building/` files whose include of it is a baselined layer violation; new code includes the specific header |
 | `render_queue.h / .cpp` | Render command queue (`render_queue()`): records, sort, execute through `painter` |
 | `painter.h / .cpp` | Sprite drawing: scaling, software clip, atlas lookup; draws through `g_render` |
 | `render_device.h` | Render device interface (`g_render`, `sprite_draw_t`); implemented in `platform/renderer.cpp` |
@@ -24,6 +25,7 @@ Rendering abstraction over SDL2. Owns the painter, image atlas, fonts, and the U
 | `elements/generic_button.h` | Simple button model with callbacks |
 | `elements/scrollbar.h` | Scrollbar state and input |
 | `elements/panel.h` | Panel rendering (outer/inner styles) |
+| `elements/background.h` | Textured full-screen background (`ui::textured::graphics_draw_background`) |
 | `elements/imui.h / .cpp` | ImGui integration (debug/overlay UIs only) |
 
 ## Frame

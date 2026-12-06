@@ -23,7 +23,6 @@
 #include "grid/routing/routing.h"
 #include "graphics/image.h"
 #include "building/building_granary.h"
-#include "graphics/graphics.h"
 #include "game/simulation_time.h"
 #include "widget/city/ornaments.h"
 #include "js/js_register.h"

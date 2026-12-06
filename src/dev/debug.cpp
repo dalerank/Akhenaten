@@ -8,7 +8,8 @@
 #include "core/string.h"
 #include "graphics/text.h"
 
-#include "graphics/graphics.h"
+#include "graphics/font.h"
+#include "core/hvector.h"
 #include "widget/debug_console.h"
 #include "imgui.h"
 #include "imgui_internal.h"

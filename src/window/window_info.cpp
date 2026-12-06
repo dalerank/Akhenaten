@@ -9,7 +9,7 @@
 #include "overlays/city_overlay.h"
 #include "core/calc.h"
 #include "figure/figure.h"
-#include "graphics/graphics.h"
+#include "graphics/font.h"
 #include "graphics/image.h"
 #include "graphics/screen.h"
 #include "graphics/text.h"

@@ -4,7 +4,6 @@
 #include "figuretype/figure_cartpusher.h"
 #include "grid/vegetation.h"
 #include "game/game_config.h"
-#include "graphics/graphics.h"
 #include "js/js_register.h"
 
 const e_lumberjack_action_tokens_t ANK_CONFIG_ENUM(e_lumberjack_action_tokens)
