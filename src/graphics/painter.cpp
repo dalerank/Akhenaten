@@ -41,16 +41,6 @@ void painter::draw(SDL_Texture *texture, vec2i pos, vec2i offset, vec2i size, co
     }
 }
 
-void painter::draw_image_part(const image_t *img, int offset, vec2i pos, color color, float scale, ImgFlags flags) {
-    if (img == nullptr || !img->atlas.p_atlas) {
-        return;
-    }
-
-    vec2i atlas_offset = img->atlas.offset;
-    vec2i size = { img->width, (img->height - offset) / 2 + offset };
-    draw(img->atlas.p_atlas->texture, pos, atlas_offset, size, color, scale, scale, 0, flags);
-}
-
 void painter::draw_image(const image_t *img, vec2i pos, color color, float scale, ImgFlags flags) {
     OZZY_PROFILER_FUNCTION();
 
@@ -66,22 +56,6 @@ void painter::draw_image(const image_t *img, vec2i pos, color color, float scale
     vec2i size = { img->width, img->height };
     if (offset.x >= 0 && offset.y >= 0) {
         draw(img->atlas.p_atlas->texture, pos, offset, size, color, scale, scale, 0, flags);
-    }
-}
-
-void painter::draw_image_grayscale(const image_t *img, vec2i pos, float scale, ImgFlags flags) {
-    if (!img) {
-        return;
-    }
-
-    if (!img->atlas.p_atlas) {
-        return;
-    }
-
-    vec2i offset = img->atlas.offset;
-    vec2i size = { img->width, img->height };
-    if (offset.x >= 0 && offset.y >= 0) {
-        draw(img->atlas.p_atlas->texture, pos, offset, size, scale, scale, 0, flags);
     }
 }
 
@@ -298,15 +272,6 @@ bool painter::draw_impl(SDL_Texture* texture, vec2i pos, vec2i offset, vec2i siz
     }
     const int blend = straight ? (int)SDL_BLENDMODE_BLEND : (int)g_render.premult_alpha();
 
-    // uncomment here if you want save something from atlases
-    int k = 0;
-    if (k == 1) {
-        char filename[32] = {0};
-        static int index = 0;
-        sprintf(filename, "%u_img.bmp", index);
-        g_render.save_texture_to_file(filename, draw_tex);
-    }
-
     SDL_FRect screen_coords;
     if (DOWNSCALED_CITY) {
         // hack to prevent ugly dark borders around sprites -- yes, there's DEFINITELY a better way to do this,
@@ -452,21 +417,6 @@ auto painter::draw_grayscale(SDL_Texture* texture, vec2i pos, vec2i offset, vec2
     }
 
     return draw_impl(grtx, pos, vec2i{0, 0}, size, COLOR_WHITE, scale_x, scale_y, angle, flags, force_linear);
-}
-
-void painter::draw(const sprite &spr, vec2i pos, color color_mask, float scale_x, float scale_y, double angle, ImgFlags flags, const bool force_linear) {
-    if (spr.img == nullptr || !spr.img->atlas.p_atlas) {
-        return;
-    }
-
-    vec2i offset = spr.img->atlas.offset;
-    vec2i size = spr.img->size();
-    draw(spr.img->atlas.p_atlas->texture, pos, offset, size, color_mask, scale_x, scale_y, angle, flags, force_linear);
-}
-
-sprite_resource_icon::sprite_resource_icon(e_resource res) {
-    int image_id = image_id_resource_icon(res);
-    img = image_get(image_id);
 }
 
 painter make_painter() {
