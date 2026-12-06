@@ -20,6 +20,12 @@ void mouse_button::clear() {
     went_up = false;
     double_click = false;
     system_change = SYSTEM_NONE;
+    physical_down = false;
+}
+
+void mouse_button::press(bool down) {
+    system_change |= down ? SYSTEM_DOWN : SYSTEM_UP;
+    physical_down = down;
 }
 
 void mouse_button::update() {
@@ -27,7 +33,7 @@ void mouse_button::update() {
     went_up = (system_change & SYSTEM_UP) == SYSTEM_UP;
     double_click = (system_change & SYSTEM_DOUBLE_CLICK) == SYSTEM_DOUBLE_CLICK;
     system_change = SYSTEM_NONE;
-    is_down = (is_down || went_down) && !went_up;
+    is_down = physical_down;
 }
 
 void mouse::set_from_touch(const touch_t* first, const touch_t* last) {
@@ -69,7 +75,7 @@ void mouse::set_position(vec2i p) {
 }
 
 void mouse::set_left_down(bool down) {
-    left.system_change |= down ? mouse_button::SYSTEM_DOWN : mouse_button::SYSTEM_UP;
+    left.press(down);
     is_touch = 0;
     is_inside_window = 1;
     if (!down) {
@@ -82,14 +88,14 @@ void mouse::set_left_down(bool down) {
 }
 
 void mouse::set_middle_down(bool down) {
-    middle.system_change |= down ? mouse_button::SYSTEM_DOWN : mouse_button::SYSTEM_UP;
+    middle.press(down);
     is_touch = 0;
     is_inside_window = 1;
     last_click = 0;
 }
 
 void mouse::set_right_down(bool down) {
-    right.system_change |= down ? mouse_button::SYSTEM_DOWN : mouse_button::SYSTEM_UP;
+    right.press(down);
     is_touch = 0;
     is_inside_window = 1;
     last_click = 0;

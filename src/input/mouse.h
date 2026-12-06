@@ -11,7 +11,9 @@ struct mouse_button {
     bool went_up = false;      /**< Mouse button went up during this cycle */
     bool double_click = false; /**< Mouse double clicked during this cycle */
     int system_change = SYSTEM_NONE;
+    bool physical_down = false;
 
+    void press(bool down);
     void clear();
     void update();
 };
