@@ -744,3 +744,33 @@ void encoding_utf8_to_utf16(const char* input, uint16_t* output) {
 
     *output = '\0';
 }
+
+uint32_t encoding_utf8_decode(const uint8_t* str, int* out_bytes) {
+    *out_bytes = 1;
+    int length = 0;
+    uint32_t code = 0;
+    if (str[0] < 0x80) {
+        return str[0];
+    } else if ((str[0] & 0xE0) == 0xC0) {
+        length = 2;
+        code = str[0] & 0x1F;
+    } else if ((str[0] & 0xF0) == 0xE0) {
+        length = 3;
+        code = str[0] & 0x0F;
+    } else if ((str[0] & 0xF8) == 0xF0) {
+        length = 4;
+        code = str[0] & 0x07;
+    } else {
+        return 0xFFFD;
+    }
+
+    for (int i = 1; i < length; ++i) {
+        if ((str[i] & 0xC0) != 0x80) {
+            return 0xFFFD;
+        }
+        code = (code << 6) | (str[i] & 0x3F);
+    }
+
+    *out_bytes = length;
+    return code;
+}

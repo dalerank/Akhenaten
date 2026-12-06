@@ -33,53 +33,6 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_external_fonts) {
 
 const e_font_tokens_t ANK_CONFIG_ENUM(e_font_tokens);
 
-void game_language::decode_symbols(font_utf8_symbols_t& out) const {
-    if (symbols.empty()) {
-        return;
-    }
-
-    // CJK packs carry a few thousand codepoints in the symbols list; the original 1024
-    // capacity silently overflowed svector and corrupted the stack (crash on load).
-    svector<bstring32, 8192> data_str;
-    string_to_array_t(data_str, symbols.c_str(), ',');
-
-    svector<uint64_t, 8192> data;
-    for (const auto& x : data_str) {
-        char sym[8] = {0};
-        memcpy(sym, (uint32_t*)x.c_str(), 4);
-        data.push_back(*(uint64_t*)sym);
-    }
-
-    for (const auto& sym : data) {
-        uint8_t symbol_len = strlen((pcstr)&sym);
-        uint32_t symdec = 0;
-        switch (symbol_len) {
-        case 1: // single byte
-            symdec = *(uint8_t*)&sym;
-            break;
-        case 2: { // two bytes - UTF-8 decoding for 2-byte sequences
-            uint8_t* symdata = (uint8_t*)&sym;
-            symdec = ((symdata[0] & 0x1F) << 6) | (symdata[1] & 0x3F);
-        } break;
-        case 3: { // three bytes (most common for non-ASCII)
-            // UTF-8 decoding for 3-byte sequences
-            uint8_t* symdata = (uint8_t*)&sym;
-            symdec = ((symdata[0] & 0x0F) << 12) | ((symdata[1] & 0x3F) << 6) | (symdata[2] & 0x3F);
-        } break;
-        case 4: { // four bytes - UTF-8 decoding for 4-byte sequences
-            uint8_t* symdata = (uint8_t*)&sym;
-            symdec = ((symdata[0] & 0x07) << 18) | ((symdata[1] & 0x3F) << 12) | ((symdata[2] & 0x3F) << 6)
-                     | (symdata[3] & 0x3F);
-        } break;
-        default:
-            return;
-        }
-        out.push_back(symdec);
-    }
-}
-
-static int image_y_offset_default(const uint8_t *c, int image_height, int line_height);
-
 static const int CHAR_TO_FONT_IMAGE_DEFAULT[] = {
   0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x00, 0x01, 0x01, 0x01, 0x00,
   0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3F, 0x40, 0x00, 0x00, 0x41,
@@ -98,18 +51,18 @@ static const int CHAR_TO_FONT_IMAGE_DEFAULT[] = {
 };
 
 static const std::array<font_definition, FONT_TYPES_MAX> DEFINITIONS_DEFAULT = { {
-     {FONT_SMALL_PLAIN, 0, 0, 6, 1, 11, image_y_offset_default},
-     {FONT_NORMAL_BLACK_ON_LIGHT, 134, 0, 6, 0, 11, image_y_offset_default},
-     {FONT_NORMAL_WHITE_ON_DARK, 268, 0, 6, 0, 11, image_y_offset_default},
-     {FONT_NORMAL_YELLOW, 402, 0, 6, 0, 11, image_y_offset_default},
-     {FONT_NORMAL_BLUE, 536, 0, 8, 1, 11, image_y_offset_default},
-     {FONT_LARGE_BLACK_ON_LIGHT, 670, 0, 8, 0, 23, image_y_offset_default},
-     {FONT_LARGE_BLACK_ON_DARK, 804, 0, 8, 0, 23, image_y_offset_default},
-     {FONT_SMALL_OUTLINED, 938, 0, 2, -1, 11, image_y_offset_default},
-     {FONT_NORMAL_BLACK_ON_DARK, 1072, 0, 6, 0, 11, image_y_offset_default},
-     {FONT_SMALL_SHADED, 1206, 0, 6, 2, 11, image_y_offset_default},
+     {FONT_SMALL_PLAIN, 0, 0, 6, 1, 11},
+     {FONT_NORMAL_BLACK_ON_LIGHT, 134, 0, 6, 0, 11},
+     {FONT_NORMAL_WHITE_ON_DARK, 268, 0, 6, 0, 11},
+     {FONT_NORMAL_YELLOW, 402, 0, 6, 0, 11},
+     {FONT_NORMAL_BLUE, 536, 0, 8, 1, 11},
+     {FONT_LARGE_BLACK_ON_LIGHT, 670, 0, 8, 0, 23},
+     {FONT_LARGE_BLACK_ON_DARK, 804, 0, 8, 0, 23},
+     {FONT_SMALL_OUTLINED, 938, 0, 2, -1, 11},
+     {FONT_NORMAL_BLACK_ON_DARK, 1072, 0, 6, 0, 11},
+     {FONT_SMALL_SHADED, 1206, 0, 6, 2, 11},
      // Main-menu buttons: image_offset 134 = original NORMAL bitmap; non-EN gets an 18px TTF.
-     {FONT_MENU_BLACK_ON_LIGHT, 134, 0, 6, 0, 14, image_y_offset_default}
+     {FONT_MENU_BLACK_ON_LIGHT, 134, 0, 6, 0, 14}
 } };
 
 enum E_MULTIBYTE {
@@ -141,13 +94,13 @@ uint32_t fonts_t::base_color(e_font font) const {
     return COLOR_MASK_NONE;
 }
 
-static int image_y_offset_default(const uint8_t *c, int image_height, int line_height) {
+int fonts_t::image_y_offset(const uint8_t* c, int image_height, int line_height) const {
     int offset = image_height - line_height;
     if (offset < 0) {
         offset = 0;
     }
 
-    const bool use_utf_font = fonts().ttf_layout();
+    const bool use_utf_font = _ttf_layout;
     // UTF-8 lead bytes of Latin-1 letters (U+0080..U+00FF) sit on the same baseline as ASCII in the bitmap font.
     const bool latin1_lead = (*c == 0xC2 || *c == 0xC3);
     if ((*c < 0x80 || *c == 0xE7 || latin1_lead) && !use_utf_font) {
@@ -159,36 +112,6 @@ static int image_y_offset_default(const uint8_t *c, int image_height, int line_h
     }
 
     return offset;
-}
-
-static uint32_t utf8_decode(const uint8_t* str, int* out_bytes) {
-    *out_bytes = 1;
-    int length = 0;
-    uint32_t code = 0;
-    if (str[0] < 0x80) {
-        return str[0];
-    } else if ((str[0] & 0xE0) == 0xC0) {
-        length = 2;
-        code = str[0] & 0x1F;
-    } else if ((str[0] & 0xF0) == 0xE0) {
-        length = 3;
-        code = str[0] & 0x0F;
-    } else if ((str[0] & 0xF8) == 0xF0) {
-        length = 4;
-        code = str[0] & 0x07;
-    } else {
-        return 0xFFFD;
-    }
-
-    for (int i = 1; i < length; ++i) {
-        if ((str[i] & 0xC0) != 0x80) {
-            return 0xFFFD;
-        }
-        code = (code << 6) | (str[i] & 0x3F);
-    }
-
-    *out_bytes = length;
-    return code;
 }
 
 const font_definition* fonts_t::definition(e_font font) const {
@@ -211,21 +134,10 @@ bool fonts_t::can_display(const uint8_t* character) {
     return glyph.imagid >= 0;
 }
 
-bool fonts_t::has_letter(const font_definition* def, const uint8_t* str) const {
-    const auto& mbmap = glyphs(def->font);
-    int num_bytes = 0;
-    const uint32_t code = utf8_decode(str, &num_bytes);
-    auto it = mbmap.find(code);
-    if (it != mbmap.end()) {
-        return true;
-    }
-    return (!_ttf_layout && code < 256 && _font_mapping[code] != 0);
-}
-
 font_glyph fonts_t::letter_id(const font_definition* def, const uint8_t* str, int* num_bytes) {
     if (_mode != e_font_mode::sg3_bitmap) {
         const auto& mbmap = glyphs(def->font);
-        const uint32_t code = utf8_decode(str, num_bytes);
+        const uint32_t code = encoding_utf8_decode(str, num_bytes);
         auto it = mbmap.find(code);
         if (it != mbmap.end()) {
             return it->second;
@@ -234,7 +146,7 @@ font_glyph fonts_t::letter_id(const font_definition* def, const uint8_t* str, in
         add_missing_glyph(code);
         return { 0xffffffff, -1 };
     } else if (*str >= 0x80) {
-        const uint32_t code = utf8_decode(str, num_bytes);
+        const uint32_t code = encoding_utf8_decode(str, num_bytes);
         if (code < 256 && _font_mapping[code]) {
             font_glyph r;
             r.code = code;
@@ -578,11 +490,11 @@ static void upload_atlas(imagepak_handle& font_pack, int first_page, int first_i
         assert(atlas_data.texture != nullptr);
         g_memory.track_pack_texture(font_pack.handle->name.c_str(), atlas_data.width, atlas_data.height, true);
 
-#ifndef __ANDROID__
-        // Keep pixel buffer on Android for GPU context-loss recreate (same as imagepak).
-        delete[] atlas_data.temp.pixel_buffer;
-        atlas_data.temp.pixel_buffer = nullptr;
-#endif
+        if constexpr (!platform.is_android()) {
+            // Keep pixel buffer on Android for GPU context-loss recreate (same as imagepak).
+            delete[] atlas_data.temp.pixel_buffer;
+            atlas_data.temp.pixel_buffer = nullptr;
+        }
     }
 
     for (int i = first_image; i < font_pack.handle->images_array.size(); ++i) {
@@ -634,15 +546,15 @@ void fonts_t::regenerate() {
         return;
     }
 
-#ifdef __EMSCRIPTEN__
-    // On Emscripten do not load custom TTF fonts; use built-in Pharaoh_Fonts only
-    _ttf_layout = false;
-    if (_mode == e_font_mode::ttf) {
-        _mode = e_font_mode::sg3_bitmap;
+    if constexpr (platform.is_emscripten()) {
+        // On Emscripten do not load custom TTF fonts; use built-in Pharaoh_Fonts only
+        _ttf_layout = false;
+        if (_mode == e_font_mode::ttf) {
+            _mode = e_font_mode::sg3_bitmap;
+        }
+        _dirty = false;
+        return;
     }
-    _dirty = false;
-    return;
-#endif
 
     const game_language& lang = localization().current_language();
     std::string key = atlas_key(lang);

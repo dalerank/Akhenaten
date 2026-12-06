@@ -2,6 +2,7 @@
 
 #include "core/vfs/vfs.h"
 #include "core/app_module.h"
+#include "core/encoding.h"
 #include "core/log.h"
 #include "core/xvalue.h"
 #include "game/game_config.h"
@@ -163,6 +164,26 @@ void localization_t::load_config() {
 
     const xstring lang = !!_current.lang ? _current.lang : game_features::gameopt_language.to_string();
     load(resolve_language(lang));
+}
+
+void game_language::decode_symbols(font_utf8_symbols_t& out) const {
+    if (symbols.empty()) {
+        return;
+    }
+
+    // CJK packs carry a few thousand codepoints in the symbols list; the original 1024
+    // capacity silently overflowed svector and corrupted the stack (crash on load).
+    svector<bstring32, 8192> data_str;
+    string_to_array_t(data_str, symbols.c_str(), ',');
+
+    for (const auto& x : data_str) {
+        const uint8_t* sym = (const uint8_t*)x.c_str();
+        if (!*sym) {
+            return;
+        }
+        int num_bytes = 0;
+        out.push_back(encoding_utf8_decode(sym, &num_bytes));
+    }
 }
 
 bool localization_t::set_language(const xstring& lang) {

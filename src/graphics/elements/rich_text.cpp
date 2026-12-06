@@ -320,7 +320,7 @@ void rich_text_t::draw_line(painter &ctx, pcstr str, int x, int y, color clr, bo
                     const image_t* img = image_letter(glyph.imagid);
                     if (img) {
                         if (!measure_only) {
-                            int height = def->image_y_offset((const uint8_t *)str, img->height, def->line_height);
+                            int height = fonts().image_y_offset((const uint8_t*)str, img->height, def->line_height);
                             ctx.img_letter(img, def->font, glyph.imagid, x, y - height - glyph.bearing.y, clr);
                         }
                         // Same word-end rule as the measuring code: no spacing after the last letter of a word.

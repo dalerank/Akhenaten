@@ -46,15 +46,6 @@ struct font_definition {
     int letter_spacing;
     int line_height;
 
-    /**
-     * Returns the height offset for the specified character
-     * @param c Character
-     * @param image_height Height of the letter image
-     * @param line_height Line height for the font
-     * @return Offset to subtract from y coordinate
-     */
-    int (*image_y_offset)(const uint8_t* c, int image_height, int line_height);
-
     // Style colour from the localization font_config. Only consulted when the active pack
     // shares one white glyph atlas between styles (see font_config::raster_of).
     uint32_t color = 0xffffffffu;
@@ -80,7 +71,6 @@ public:
      * @return Letter ID to feed into image_letter(), or -1 if c is no letter
      */
     font_glyph letter_id(const font_definition* def, const uint8_t* str, int* num_bytes);
-    bool has_letter(const font_definition* def, const uint8_t* str) const;
 
     /**
      * Checks whether the font has a glyph for the passed character
@@ -88,6 +78,15 @@ public:
      * @return Boolean true if this character can be drawn on the screen, false otherwise
      */
     bool can_display(const uint8_t* character);
+
+    /**
+     * Returns the height offset for the specified character
+     * @param c Character
+     * @param image_height Height of the letter image
+     * @param line_height Line height for the font
+     * @return Offset to subtract from y coordinate
+     */
+    int image_y_offset(const uint8_t* c, int image_height, int line_height) const;
 
     // True while glyphs sit on the TTF baseline (non-English, English with --font, or no Pharaoh_Fonts.sg3).
     bool ttf_layout() const { return _ttf_layout; }
