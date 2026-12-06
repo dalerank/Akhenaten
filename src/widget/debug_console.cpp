@@ -3,6 +3,7 @@
 #include "core/custom_span.hpp"
 #include "core/log.h"
 #include "graphics/screen.h"
+#include "input/mouse.h"
 #include "graphics/text.h"
 #include "core/frame_hooks.h"
 #include "dev/imgui_qconsole.h"
@@ -437,6 +438,19 @@ void game_imgui_overlay_draw() {
     ImGui_ImplSDLRenderer2_RenderDrawData(ImGui::GetDrawData(), g_render.renderer());
 }
 
+static bool game_holds_mouse_button(Uint8 button) {
+    const mouse& m = mouse::get();
+    switch (button) {
+    case SDL_BUTTON_LEFT:
+        return m.left.physical_down;
+    case SDL_BUTTON_MIDDLE:
+        return m.middle.physical_down;
+    case SDL_BUTTON_RIGHT:
+        return m.right.physical_down;
+    }
+    return false;
+}
+
 bool game_imgui_overlay_handle_event(void *e) {
     const SDL_Event *event = (const SDL_Event *)e;
 
@@ -461,6 +475,10 @@ bool game_imgui_overlay_handle_event(void *e) {
     }
 
     ImGui_ImplSDL2_ProcessEvent(event);
+
+    if (event->type == SDL_MOUSEBUTTONUP && game_holds_mouse_button(event->button.button)) {
+        return false;
+    }
 
     if (debug_windows().console) {
         return true;
