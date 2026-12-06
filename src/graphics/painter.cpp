@@ -136,68 +136,71 @@ void painter::draw_image(const image_t *img, vec2i pos, color color, float scale
     }
 }
 
-const image_t* painter::img_generic(int image_id, vec2i p, color color_mask, float scale, ImgFlags flags) {
+static vec2i sprite_anchor(const image_t& img, vec2i p, bool mirrored) {
+    const vec2i offset = img.animation.sprite_offset;
+    return p - vec2i{mirrored ? img.width - offset.x : offset.x, offset.y};
+}
+
+static vec2i drawtile_anchor(const image_t& img, vec2i p) {
+    return p + vec2i{0, HALF_TILE_HEIGHT_PIXELS * (img.isometric_size() + 1) - img.height};
+}
+
+static vec2i ornament_anchor(const image_t& base, vec2i p) {
+    return drawtile_anchor(base, p + base.animation.sprite_offset);
+}
+
+static vec2i from_below_anchor(const image_t& img, vec2i p) {
+    return p - vec2i{0, img.height};
+}
+
+void painter::img_generic(int image_id, vec2i p, color color_mask, float scale, ImgFlags flags) {
     OZZY_PROFILER_FUNCTION();
-    return img_generic(image_get(image_id), p, color_mask, scale, flags);
+    img_generic(image_get(image_id), p, color_mask, scale, flags);
 }
 
-const image_t *painter::img_generic(const image_desc &imgd, vec2i p, color color_mask, float scale) {
-    const image_t *img = image_get(imgd);
-    draw_image(img, p, color_mask, scale);
-    return img;
+void painter::img_generic(const image_desc& imgd, vec2i p, color color_mask, float scale) {
+    draw_image(image_get(imgd), p, color_mask, scale);
 }
 
-const image_t *painter::img_sprite(int image_id, vec2i p, color color_mask, float scale, ImgFlags flags) {
+void painter::img_sprite(int image_id, vec2i p, color color_mask, float scale, ImgFlags flags) {
     OZZY_PROFILER_FUNCTION();
 
     const image_t *img = image_get(image_id);
     if (!img) {
-        return nullptr;
+        return;
     }
 
-    bool mirrored = (img->offset_mirror != 0);
-
+    const bool mirrored = (img->offset_mirror != 0);
     if (mirrored) {
         img = img->mirrored_img;
         if (!img) {
-            return nullptr;
+            return;
         }
-        p.x -= (img->width - img->animation.sprite_offset.x);
-    } else {
-        p.x -= img->animation.sprite_offset.x;
+        flags |= ImgFlag_Mirrored;
     }
 
-    flags |= (mirrored ? ImgFlag_Mirrored : ImgFlag_None);
-
-    p.y -= img->animation.sprite_offset.y;
-    draw_image(img, p, color_mask, scale, flags);
-
-    return img;
+    draw_image(img, sprite_anchor(*img, p, mirrored), color_mask, scale, flags);
 }
 
-const image_t* painter::img_ornament(int image_id, int base_id, vec2i p, color color_mask, float scale) {
+void painter::img_ornament(int image_id, int base_id, vec2i p, color color_mask, float scale) {
     OZZY_PROFILER_FUNCTION();
 
     const image_t *img = image_get(image_id);
     const image_t *base = image_get(base_id);
     if (!img || !base) {
-        return nullptr;
+        return;
     }
-    int ydiff = HALF_TILE_HEIGHT_PIXELS * (base->isometric_size() + 1);
-    p += base->animation.sprite_offset + vec2i{0, ydiff - base->height};
-    draw_image(img, p, color_mask, scale);
-    return img;
+    draw_image(img, ornament_anchor(*base, p), color_mask, scale);
 }
 
-const image_t* painter::img_from_below(int image_id, vec2i p, color color_mask, float scale) {
+void painter::img_from_below(int image_id, vec2i p, color color_mask, float scale) {
     OZZY_PROFILER_FUNCTION();
 
     const image_t *img = image_get(image_id);
     if (!img) {
-        return nullptr;
+        return;
     }
-    draw_image(img, p - vec2i{0, img->height}, color_mask, scale);
-    return img;
+    draw_image(img, from_below_anchor(*img, p), color_mask, scale);
 }
 
 void painter::fill_rect(vec2i start, vec2i size, color color) {
@@ -210,8 +213,7 @@ void painter::draw_rect(vec2i start, vec2i size, color color) {
     g_render.draw_rect(start, size, color);
 }
 
-const image_t* painter::img_letter(const image_t* img, e_font font, int letter_id, vec2i p, color color_mask,
-  float scale) {
+void painter::img_letter(const image_t* img, e_font font, int letter_id, vec2i p, color color_mask, float scale) {
     const font_definition* def = fonts().definition(font);
     if (!color_mask) {
         color_mask = def->tint;
@@ -222,12 +224,11 @@ const image_t* painter::img_letter(const image_t* img, e_font font, int letter_i
     }
 
     draw_image(img, p, color_mask, scale);
-    return img;
 }
 
-const image_t *painter::img_generic(const image_t *img, vec2i p, color color_mask, float scale, ImgFlags flags) {
+void painter::img_generic(const image_t* img, vec2i p, color color_mask, float scale, ImgFlags flags) {
     if (!img) {
-        return nullptr;
+        return;
     }
 
     vec2i offset{ 0, 0 };
@@ -236,12 +237,6 @@ const image_t *painter::img_generic(const image_t *img, vec2i p, color color_mas
     }
 
     draw_image(img, p - offset, color_mask, scale, flags);
-    return img;
-}
-
-void painter::draw_drawtile(const image_t* img, vec2i pos, color color_mask, float scale, ImgFlags flags) {
-    pos.y += HALF_TILE_HEIGHT_PIXELS * (img->isometric_size() + 1) - img->height;
-    draw_image(img, pos, color_mask, scale, flags);
 }
 
 const image_t *painter::isometric_from_drawtile(int image_id, vec2i pos, color color_mask, ImgFlags flags) {
@@ -252,33 +247,31 @@ const image_t *painter::isometric_from_drawtile(int image_id, vec2i pos, color c
         return nullptr;
     }
 
-    draw_drawtile(img, pos, color_mask, 1.f, flags);
+    draw_image(img, drawtile_anchor(*img, pos), color_mask, 1.f, flags);
     return img;
 }
 
-const image_t *painter::isometric_from_drawtile_top(int image_id, vec2i pos, color color_mask, ImgFlags flags) {
+void painter::isometric_from_drawtile_top(int image_id, vec2i pos, color color_mask, ImgFlags flags) {
     OZZY_PROFILER_FUNCTION();
 
     const image_t *img = image_get(image_id);
     if (!img || !img->isometric_top) {
-        return nullptr;
+        return;
     }
 
-    draw_drawtile(img->isometric_top, pos, color_mask, 1.f, flags);
-    return img->isometric_top;
+    draw_image(img->isometric_top, drawtile_anchor(*img->isometric_top, pos), color_mask, 1.f, flags);
 }
 
-const image_t* painter::img_isometric(int image_id, vec2i p, color color_mask, float scale, ImgFlags flags) {
+void painter::img_isometric(int image_id, vec2i p, color color_mask, float scale, ImgFlags flags) {
     const image_t* img = image_get(image_id);
     if (!img) {
-        return nullptr;
+        return;
     }
     const int ydiff = image_iso_top_offset_y(img);
-    draw_drawtile(img, p + vec2i{0, ydiff}, color_mask, scale, flags);
+    draw_image(img, drawtile_anchor(*img, p + vec2i{0, ydiff}), color_mask, scale, flags);
     if (img->isometric_top) {
-        draw_drawtile(img->isometric_top, p, color_mask, scale, flags);
+        draw_image(img->isometric_top, drawtile_anchor(*img->isometric_top, p), color_mask, scale, flags);
     }
-    return img;
 }
 
 painter make_painter() {

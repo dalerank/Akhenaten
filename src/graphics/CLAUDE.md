@@ -75,7 +75,8 @@ non-ground record). The sort moves keys; records stay where they were recorded.
 
 ### painter → device
 
-`painter` resolves the image and anchors it; every sprite then goes through `painter::draw(sprite_request)`
+`painter::img_*` resolve the image and anchor it (pure `*_anchor` helpers in `painter.cpp`); they return nothing
+except `isometric_from_drawtile`, whose image `render_queue` reads. Every sprite then goes through `painter::draw(sprite_request)`
 (texture, source offset/size, position, scale, tint, angle, `ImgFlags`: `ImgFlag_Grayscale` draws the gray copy,
 `ImgFlag_Linear` forces linear filtering). It picks the source (residency-atlas slot from `res_atlas::resolve`, the
 gray copy or the original texture), the tint and blend, scales to screen coordinates, clips with `clip_sprite`
