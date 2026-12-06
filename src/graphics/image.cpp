@@ -858,7 +858,7 @@ const image_t* image_letter(int letter_id) {
     }
 
     const int font_glyph_offset = letter_id;
-    return image_get(image_id_from_group(PACK_FONT, 1) + font_glyph_offset);
+    return image_get(image_id_from_group(PACK_FONT, 1, font_glyph_offset));
 }
 
 int image_t::isometric_size() const {
