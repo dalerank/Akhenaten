@@ -61,6 +61,11 @@ void __city_finance_update_estimate_taxes() {
 }
 ANK_FUNCTION(__city_finance_update_estimate_taxes)
 
+int __city_taxes_yearly_uncollected() {
+    return city_taxes().yearly_uncollected();
+}
+ANK_FUNCTION(__city_taxes_yearly_uncollected)
+
 void __city_finance_collect_monthly_taxes() {
     city_taxes().collect_monthly();
 }

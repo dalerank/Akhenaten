@@ -1,4 +1,5 @@
-﻿// PF0/FN1 smoke: estimated_uncollected mirrors coverage + tax %; never negative.
+﻿// FN1 smoke: the finance advisor's "uncollected this year" (OG yearly_uncollected_plebs + nobles) grows only from
+// houses without tax coverage, and with the tax rate.
 // Markers:
 //   [test-marker] finance_unc_nonneg_ok
 //   [test-marker] finance_unc_uncovered_ok
@@ -7,7 +8,7 @@
 //   [test-marker] finance_estimate_all_ok
 
 function run_test() {
-    __log_info_native('[test:055] prosperity/finance estimate (FN1)')
+    __log_info_native('[test:055] finance advisor yearly uncollected (FN1)')
     test_reload_city_session('data/default.map')
     __test_pump_frames(2)
 
@@ -28,37 +29,31 @@ function run_test() {
         return
     }
 
-    house.tax_coverage = 0
-    __city_taxes.tax_percentage = 10
-    __city_finance_update_estimate_taxes()
-
-    var unc0 = city.taxes.estimated_uncollected | 0
-    if (unc0 < 0) {
-        __log_info_native('[test:055] estimated_uncollected negative: ' + unc0)
+    var unc_start = __city_taxes_yearly_uncollected() | 0
+    if (unc_start < 0) {
+        __log_info_native('[test:055] yearly uncollected negative: ' + unc_start)
         __test_signal_ready()
         return
     }
     __log_marker('finance_unc_nonneg_ok')
 
-    if (unc0 <= 0) {
-        __log_info_native('[test:055] uncovered house should project uncollected > 0, got '
-            + unc0)
+    house.tax_coverage = 0
+    __city_taxes.tax_percentage = 10
+    __city_finance_collect_monthly_taxes()
+    var unc_month = (__city_taxes_yearly_uncollected() | 0) - unc_start
+    if (unc_month <= 0) {
+        __log_info_native('[test:055] uncovered house should add uncollected, got ' + unc_month)
         __test_signal_ready()
         return
     }
     __log_marker('finance_unc_uncovered_ok')
 
     house.tax_coverage = 50
-    __city_finance_update_estimate_taxes()
-    var unc_cov = city.taxes.estimated_uncollected | 0
-    if (unc_cov < 0) {
-        __log_info_native('[test:055] covered estimate negative: ' + unc_cov)
-        __test_signal_ready()
-        return
-    }
-    if (unc_cov >= unc0) {
-        __log_info_native('[test:055] covering house should lower uncollected: unc0='
-            + unc0 + ' unc_cov=' + unc_cov)
+    var unc_before_covered = __city_taxes_yearly_uncollected() | 0
+    __city_finance_collect_monthly_taxes()
+    var unc_covered = (__city_taxes_yearly_uncollected() | 0) - unc_before_covered
+    if (unc_covered != 0) {
+        __log_info_native('[test:055] covered house should add nothing uncollected, got ' + unc_covered)
         __test_signal_ready()
         return
     }
@@ -66,11 +61,11 @@ function run_test() {
 
     house.tax_coverage = 0
     __city_taxes.tax_percentage = 20
-    __city_finance_update_estimate_taxes()
-    var unc_hi = city.taxes.estimated_uncollected | 0
-    if (unc_hi <= unc0) {
-        __log_info_native('[test:055] higher tax% should raise uncollected: unc0='
-            + unc0 + ' unc_hi=' + unc_hi)
+    var unc_before_hi = __city_taxes_yearly_uncollected() | 0
+    __city_finance_collect_monthly_taxes()
+    var unc_hi = (__city_taxes_yearly_uncollected() | 0) - unc_before_hi
+    if (unc_hi <= unc_month) {
+        __log_info_native('[test:055] higher tax% should add more uncollected: month=' + unc_month + ' hi=' + unc_hi)
         __test_signal_ready()
         return
     }

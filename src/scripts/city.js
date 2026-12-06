@@ -109,7 +109,6 @@ city {
     taxes {
         __property_getter: __city_get_taxes_property
         @percentage_taxed_people { }
-        @estimated_uncollected { }
         @estimated_income { }
         @house_tax_bonus_percentage { }
     }

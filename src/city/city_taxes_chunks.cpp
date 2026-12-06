@@ -20,7 +20,7 @@ void city_taxes_chunk::bind_data(io_buffer* iob) {
     iob->bind(BIND_SIGNATURE_INT32, &taxes.monthly.uncollected_citizens);
     iob->bind(BIND_SIGNATURE_INT32, &taxes.monthly.collected_nobles);
     iob->bind(BIND_SIGNATURE_INT32, &taxes.monthly.uncollected_nobles);
-    iob->bind(BIND_SIGNATURE_INT32, &taxes.estimated_uncollected);
+    iob->bind____skip(4);
     iob->bind(BIND_SIGNATURE_INT32, &taxes.estimated_income);
     verify_no_crash(iob->get_offset() == city_taxes_chunk::size);
 }

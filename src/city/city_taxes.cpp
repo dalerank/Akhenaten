@@ -86,9 +86,6 @@ int city_taxes_t::house_tax_units_from_income(int tax_income) const {
 void city_taxes_t::update_estimate() {
     monthly.collected_citizens = 0;
     monthly.collected_nobles = 0;
-    int uncollected_citizens = 0;
-    int uncollected_nobles = 0;
-
     buildings_house_do([&](auto house) {
         if (!house->hsize()) {
             return;
@@ -97,18 +94,13 @@ void city_taxes_t::update_estimate() {
         auto& housed = house->runtime_data();
         const int tax = housed.population * house->model().tax_multiplier;
 
-        if (housed.tax_coverage) {
-            if (house->is_nobles()) {
-                monthly.collected_nobles += tax;
-            } else {
-                monthly.collected_citizens += tax;
-            }
+        if (!housed.tax_coverage) {
+            return;
+        }
+        if (house->is_nobles()) {
+            monthly.collected_nobles += tax;
         } else {
-            if (house->is_nobles()) {
-                uncollected_nobles += tax;
-            } else {
-                uncollected_citizens += tax;
-            }
+            monthly.collected_citizens += tax;
         }
     });
 
@@ -118,15 +110,6 @@ void city_taxes_t::update_estimate() {
 
     city_finance().set_tax_income_this_year(yearly.collected_citizens + yearly.collected_nobles);
     estimated_income = yearly.collected_citizens + yearly.collected_nobles + estimated_rest_of_year;
-
-    int uncollected_patricians = apply_tax_rate(uncollected_nobles);
-    int uncollected_plebs = apply_tax_rate(uncollected_citizens);
-    int uncollected_rest_of_year = (12 - simtime().month) * (uncollected_patricians + uncollected_plebs);
-    int uncollected_ytd = yearly.uncollected_citizens + yearly.uncollected_nobles;
-    estimated_uncollected = uncollected_ytd + uncollected_rest_of_year;
-    if (estimated_uncollected < 0) {
-        estimated_uncollected = 0;
-    }
 }
 
 void city_taxes_t::collect_monthly() {
