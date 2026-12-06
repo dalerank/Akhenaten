@@ -4,6 +4,7 @@
 #include "city/city_buildings.h"
 #include "city/coverage.h"
 #include "city/city_houses_chunks.h"
+#include "city/city_population.h"
 #include "core/xvalue.h"
 #include "io/chunk_serializer.h"
 #include "core/app_module.h"
@@ -51,6 +52,7 @@ void city_houses_t::update_health() {
             bool has_death_today = (randm < chance_death);
             if (has_death_today && house->house_population() > 0) {
                 house->change_population(-1);
+                city_population().remove(1);
             }
         }
     });
