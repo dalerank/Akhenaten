@@ -40,6 +40,7 @@
 #include "game/session.h"
 #include "game/game_events.h"
 #include "graphics/image.h"
+#include "grid/tile_pixels.h"
 #include "graphics/image_groups.h"
 #include "graphics/view/view.h"
 #include "graphics/view/zoom.h"

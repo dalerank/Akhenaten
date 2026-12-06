@@ -9,6 +9,7 @@
 #include "city/city_warnings.h"
 #include "graphics/elements/menu.h"
 #include "graphics/image.h"
+#include "grid/tile_pixels.h"
 #include "grid/image.h"
 #include "grid/orientation.h"
 #include "lookup.h"

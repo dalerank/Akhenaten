@@ -15,9 +15,11 @@
 #include "graphics/text.h"
 #include "graphics/screen.h"
 #include "graphics/image.h"
+#include "grid/tile_pixels.h"
 #include "graphics/residency_atlas.h"
 #include "content/mods.h"
 #include "core/vfs/zipreader.hpp"
+#include "SDL_surface.h"
 
 
 #include "js/js_register.h"

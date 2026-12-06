@@ -13,6 +13,7 @@
 #include "figuretype/figure_enemy_archer.h"
 #include "figuretype/figure_enemy_spearman.h"
 #include "figuretype/figure_war_ship.h"
+#include "SDL_stdinc.h"
 #include "figuretype/figure_hunter.h"
 #include "figuretype/animal_ostrich.h"
 #include "figuretype/figure_birds.h"

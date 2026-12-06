@@ -4,6 +4,7 @@
 #include "core/custom_span.hpp"
 #include "fontgen/dynamic_atlas.h"
 #include "window/popup_dialog.h"
+#include "SDL_surface.h"
 
 #include <vector>
 

@@ -1,4 +1,5 @@
 #include "image.h"
+#include "grid/tile_pixels.h"
 #include "core/main_thread.h"
 #include "font.h"
 #include "image_groups.h"

@@ -5,6 +5,7 @@
 #include "core/direction.h"
 #include "core/custom_span.hpp"
 #include "graphics/image.h"
+#include "grid/tile_pixels.h"
 #include "widget/city/tile_draw.h"
 #include "widget/city/flat_draw.h"
 #include "window/building/common.h"

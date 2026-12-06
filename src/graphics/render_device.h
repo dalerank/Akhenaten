@@ -4,12 +4,12 @@
 #include "core/string.h"
 #include "core/vec2i.h"
 #include "graphics/color.h"
+#include "graphics/texture_handle.h"
 
 #include <cstdint>
 
 struct painter;
 struct image_t;
-struct SDL_Texture;
 struct SDL_Renderer;
 struct SDL_Window;
 

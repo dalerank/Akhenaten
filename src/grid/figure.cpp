@@ -5,6 +5,7 @@
 #include "grid/grid.h"
 #include "io/io_buffer.h"
 #include "graphics/image.h"
+#include "grid/tile_pixels.h"
 #include "graphics/view/view.h"
 #include "city/city_figures.h"
 #include "core/profiler.h"

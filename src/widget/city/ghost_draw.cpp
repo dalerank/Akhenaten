@@ -2,6 +2,7 @@
 
 #include "graphics/render_queue.h"
 #include "graphics/image.h"
+#include "grid/tile_pixels.h"
 #include "graphics/view/view.h"
 
 #include <cmath>

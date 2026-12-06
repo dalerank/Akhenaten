@@ -141,3 +141,12 @@ inline color color_lerp(color from, color to, int step, int steps) {
     return channel(COLOR_BITSHIFT_ALPHA) | channel(COLOR_BITSHIFT_RED) | channel(COLOR_BITSHIFT_GREEN)
            | channel(COLOR_BITSHIFT_BLUE);
 }
+
+inline color image_to_32_bit(uint16_t c) {
+    return ALPHA_OPAQUE | ((c & 0x7c00) << 9) | ((c & 0x7000) << 4) | ((c & 0x3e0) << 6) | ((c & 0x380) << 1)
+           | ((c & 0x1f) << 3) | ((c & 0x1c) >> 2);
+}
+
+inline color image_to_argb(uint32_t c) {
+    return (((c >> 24) & 0xff) << 24) | (((c & 0xff) << 16) | (((c >> 8) & 0xff) << 8) | ((c >> 16) & 0xff));
+}

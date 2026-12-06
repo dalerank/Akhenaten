@@ -5,6 +5,7 @@
 
 #include "dev/debug.h"
 #include "graphics/screen.h"
+#include "grid/tile_pixels.h"
 
 ANK_REGISTER_PROPS_ITERATOR(dev_sprite_tool);
 

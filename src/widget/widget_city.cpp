@@ -8,6 +8,7 @@
 #include "graphics/render_queue.h"
 #include "graphics/img_flags.h"
 #include "core/hvector.h"
+#include "grid/tile_pixels.h"
 #include "graphics/render_stats.h"
 #include "graphics/view/lookup.h"
 #include "graphics/view/view.h"

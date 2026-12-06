@@ -3,6 +3,7 @@
 #include "core/bstring.h"
 #include "core/log.h"
 #include "fontgen/dynamic_atlas.h"
+#include "SDL_surface.h"
 
 template<typename TSymbols>
 inline void add_symbols_to_font_packer(image_packer &font_packer,

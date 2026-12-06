@@ -1,12 +1,13 @@
 #pragma once
 
-#include "SDL_render.h"
 #include "core/encoding.h"
 #include "core/xstring.h"
 #include "core/vec2i.h"
 #include "graphics/color.h"
 #include "graphics/image_desc.h"
 #include "graphics/image_groups.h"
+#include "graphics/texture_handle.h"
+#include "grid/tile_pixels.h"
 
 enum e_image_type {
     IMAGE_TYPE_WITH_TRANSPARENCY = 0,
@@ -19,14 +20,9 @@ enum e_image_type {
     IMAGE_TYPE_MOD = 40
 };
 
-#define TILE_WIDTH_PIXELS 60
-#define TILE_HEIGHT_PIXELS 30
-#define HALF_TILE_WIDTH_PIXELS 30
-#define HALF_TILE_HEIGHT_PIXELS 15
-
 // typedef struct image;
 struct atlas_data_t {
-    SDL_Texture* texture = nullptr;
+    texture_handle texture = nullptr;
     struct {
         color *pixel_buffer = nullptr;
     } temp;
@@ -167,12 +163,4 @@ inline bool image_has_isometric_top_pixels(const image_t *img) {
     return img && (img->isometric_top_height > 0 || (img->has_isometric_top && img->isometric_box_height > 0));
 }
 
-int image_copy_to_atlas(const image_t &img);
-
-inline color image_to_32_bit(uint16_t c) {
-    return ALPHA_OPAQUE | ((c & 0x7c00) << 9) | ((c & 0x7000) << 4) | ((c & 0x3e0) << 6) | ((c & 0x380) << 1) | ((c & 0x1f) << 3) | ((c & 0x1c) >> 2);
-}
-
-inline color image_to_argb(uint32_t c) {
-    return (((c >> 24) & 0xff) << 24) | (((c & 0xff) << 16) | (((c >> 8) & 0xff) << 8) | ((c >> 16) & 0xff));
-}
+int image_copy_to_atlas(const image_t& img);

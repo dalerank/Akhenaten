@@ -1,0 +1,6 @@
+#pragma once
+
+#define TILE_WIDTH_PIXELS       60
+#define TILE_HEIGHT_PIXELS      30
+#define HALF_TILE_WIDTH_PIXELS  30
+#define HALF_TILE_HEIGHT_PIXELS 15

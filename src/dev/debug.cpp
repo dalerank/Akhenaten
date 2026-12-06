@@ -20,6 +20,7 @@
 #include "graphics/view/zoom.h"
 #include "grid/building.h"
 #include "grid/terrain.h"
+#include "grid/tile_pixels.h"
 #include "app/game.h"
 #include "graphics/painter.h"
 

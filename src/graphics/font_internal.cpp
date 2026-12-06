@@ -1,6 +1,7 @@
 #include "graphics/font.h"
 
 #include "graphics/image.h"
+#include "SDL_surface.h"
 
 #include <algorithm>
 #include <cstring>

@@ -16,6 +16,7 @@
 #include "core/app_module.h"
 #include "game/game_events.h"
 #include "game/localization.h"
+#include "SDL_surface.h"
 
 #include <algorithm>
 #include <cstring>

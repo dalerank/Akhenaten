@@ -11,6 +11,7 @@
 #include "figure/figure.h"
 #include "graphics/font.h"
 #include "graphics/image.h"
+#include "grid/tile_pixels.h"
 #include "graphics/screen.h"
 #include "graphics/text.h"
 #include "graphics/view/view.h"
