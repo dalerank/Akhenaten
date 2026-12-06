@@ -17,21 +17,21 @@ render_queue_t& render_queue() {
 }
 
 render_command_t& render_queue_t::push(painter& ctx, render_command_t::e_render_type rt) {
-    if (!ctx.command_buffer) {
+    if (!ctx.recording.commands) {
         main_thread::check("render_queue_t::push");
     }
-    render_command_vec* dst = ctx.command_buffer ? ctx.command_buffer : &commands_;
+    render_command_vec* dst = ctx.recording.commands ? ctx.recording.commands : &commands_;
     auto& command = dst->emplace_back();
     command.rtype = rt;
-    command.tint = ctx.tile_tint;
+    command.tint = ctx.recording.tile_tint;
     return command;
 }
 
 render_command_t& render_queue_t::push_sub(painter& ctx, render_command_t::e_render_type rt) {
     OZZY_PROFILER_FUNCTION();
-    render_command_vec* cmds = ctx.command_buffer ? ctx.command_buffer : &commands_;
-    render_command_vec* subcmds = ctx.subcommand_buffer ? ctx.subcommand_buffer : &subcommands_;
-    if (!ctx.command_buffer || !ctx.subcommand_buffer) {
+    render_command_vec* cmds = ctx.recording.commands ? ctx.recording.commands : &commands_;
+    render_command_vec* subcmds = ctx.recording.subcommands ? ctx.recording.subcommands : &subcommands_;
+    if (!ctx.recording.commands || !ctx.recording.subcommands) {
         main_thread::check("render_queue_t::push_sub");
     }
 
@@ -58,7 +58,7 @@ render_command_t& render_queue_t::push_sub(painter& ctx, render_command_t::e_ren
     }
 
     subcommand.rtype = rt;
-    subcommand.tint = ctx.tile_tint;
+    subcommand.tint = ctx.recording.tile_tint;
     return subcommand;
 }
 

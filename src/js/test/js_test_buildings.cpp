@@ -802,8 +802,8 @@ static int __test_planner_preview_red_tiles() {
     render_command_vec commands;
     render_command_vec subcommands;
     painter ctx = make_painter();
-    ctx.command_buffer = &commands;
-    ctx.subcommand_buffer = &subcommands;
+    ctx.recording.commands = &commands;
+    ctx.recording.subcommands = &subcommands;
     placement_preview::draw(ctx);
     int red = 0;
     for (const render_command_t& c : commands) {

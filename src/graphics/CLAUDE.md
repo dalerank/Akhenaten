@@ -47,8 +47,10 @@ Rendering abstraction over SDL2. Owns the painter, image atlas, fonts, and the U
 ### City view (`widget/widget_city.cpp`, `screen_city_t::draw`)
 
 - The visible tile rows are split into blocks, one task per block on `threading::task_pool()`. A worker gets a
-  copy of the `painter` whose `command_buffer` / `subcommand_buffer` point at its block
+  copy of the `painter` whose `recording.commands` / `recording.subcommands` point at its block
   (`render_queue().block_commands(blk)`), and writes `render_command_t` records — it draws nothing.
+  `painter::recording` (those two buffers and the fog `tile_tint`) is read only by `render_queue_t::push` /
+  `push_sub`; drawing never looks at it.
 - `render_queue().merge_blocks()` appends the blocks in row order and rebases the subcommand ranges.
 - `render_queue().sort_and_execute` sorts 16-byte keys (layer, sort y, sort x descending, record index) — above 256 records
   the blocks are sorted in parallel and merged — then executes every record through `painter` on the

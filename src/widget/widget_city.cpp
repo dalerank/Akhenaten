@@ -572,8 +572,8 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
             const int y_end = block_start(blk + 1);
             futures.push_back(threading::task_pool().submit_task([this, &ctx, y_start, y_end, blk]() {
                 painter worker_ctx = ctx;
-                worker_ctx.command_buffer = &render_queue().block_commands(blk);
-                worker_ctx.subcommand_buffer = &render_queue().block_subcommands(blk);
+                worker_ctx.recording.commands = &render_queue().block_commands(blk);
+                worker_ctx.recording.subcommands = &render_queue().block_subcommands(blk);
                 worker_ctx.view->foreach_valid_map_tile_rows(
                   worker_ctx, y_start, y_end,
                   [this](vec2i pixel, tile2i tile, painter& ctx) { draw_isometric_flat(pixel, tile, ctx); },
@@ -597,8 +597,8 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
             const int y_end = block_start(blk + 1);
             futures.push_back(threading::task_pool().submit_task([this, &ctx, y_start, y_end, blk]() {
                 painter worker_ctx = ctx;
-                worker_ctx.command_buffer = &render_queue().block_commands(blk);
-                worker_ctx.subcommand_buffer = &render_queue().block_subcommands(blk);
+                worker_ctx.recording.commands = &render_queue().block_commands(blk);
+                worker_ctx.recording.subcommands = &render_queue().block_subcommands(blk);
                 worker_ctx.view->foreach_valid_map_tile_rows(worker_ctx, y_start, y_end,
                   [this](vec2i pixel, tile2i tile, painter& ctx) { draw_isometric_terrain_height(pixel, tile, ctx); });
             }));
@@ -639,8 +639,8 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
             const int y_end = block_start(blk + 1);
             futures.push_back(threading::task_pool().submit_task([this, &ctx, y_start, y_end, blk]() {
                 painter worker_ctx = ctx;
-                worker_ctx.command_buffer = &render_queue().block_commands(blk);
-                worker_ctx.subcommand_buffer = &render_queue().block_subcommands(blk);
+                worker_ctx.recording.commands = &render_queue().block_commands(blk);
+                worker_ctx.recording.subcommands = &render_queue().block_subcommands(blk);
                 worker_ctx.view->foreach_valid_map_tile_rows(
                   worker_ctx, y_start, y_end,
                   [this](vec2i pixel, tile2i tile, painter& ctx) {

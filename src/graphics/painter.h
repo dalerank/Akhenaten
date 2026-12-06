@@ -27,10 +27,13 @@ struct painter {
     viewport_t* view;
     float global_render_scale;
 
-    /// When non-null, render_queue_t::push/push_sub push here instead of globals (for parallel tile rendering).
-    render_command_vec* command_buffer = nullptr;
-    render_command_vec* subcommand_buffer = nullptr;
-    uint32_t tile_tint = COLOR_MASK_NONE;
+    struct recording_t {
+        /// When non-null, render_queue_t::push/push_sub push here instead of globals (for parallel tile rendering).
+        render_command_vec* commands = nullptr;
+        render_command_vec* subcommands = nullptr;
+        uint32_t tile_tint = COLOR_MASK_NONE;
+    };
+    recording_t recording;
 
     void draw(const sprite_request& req);
 
