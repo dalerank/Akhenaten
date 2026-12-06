@@ -271,19 +271,12 @@ void window_info_show(const tile2i& point, bool avoid_mouse) {
         }
     };
 
-    auto draw_refresh = [] () {
-        if (def_object_info.ui) {
-            def_object_info.ui->window_info_background(def_object_info);
-        }
-    };
-
     static window_type window = {
-        "window_building_info",
-        window_info_draw_background,
-        window_info_draw_foreground,
-        window_info_handle_input,
-        get_tooltip,
-        draw_refresh,
+      "window_building_info",
+      window_info_draw_background,
+      window_info_draw_foreground,
+      window_info_handle_input,
+      get_tooltip,
     };
 
     window_info_init(point, avoid_mouse);

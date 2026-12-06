@@ -12,30 +12,31 @@ struct window_type {
     xfunction <void(int)> draw_background;
     xfunction <void(int)> draw_foreground;
     xfunction <void(const mouse*, const hotkeys*)> handle_input;
-    xfunction <void(tooltip_context*)> draw_tooltip;
-    xfunction <void()> draw_refresh;
+    xfunction<void(tooltip_context*)> draw_tooltip;
     bool sim_time_runs = false;
+    bool stack_root = false;
     bool city_sounds = false;
 };
 
+constexpr int window_stack_capacity = 6;
+
 struct windows_manager_t {
-    std::array<window_type, 6> window_queue;
+    std::array<window_type, window_stack_capacity> window_queue;
     int queue_index;
+    int depth;
     window_type *current_window;
     int underlying_windows_redrawing;
 
+    int index_at_depth(int depth_below_top) const;
     void update_input_after();
     void handle_input(const mouse *m, const hotkeys *h);
     void handle_tooltip(const mouse *m);
     bool window_is(xstring id);
-
-    static xstring window_city;
-    static xstring window_main_menu;
 };
 
 extern windows_manager_t g_window_manager;
 
-void window_draw(int force);
+void window_draw();
 
 void window_draw_underlying_window(int);
 

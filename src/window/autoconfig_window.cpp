@@ -94,6 +94,7 @@ void autoconfig_window::archive_load(archive arch) {
     draw_underlying = arch.r_bool("draw_underlying", false);
     defer_relayout = arch.r_bool("defer_relayout", false);
     sim_time_runs = arch.r_bool("sim_time_runs");
+    stack_root = arch.r_bool("stack_root", false);
 }
 
 void autoconfig_window::go_back() {
@@ -216,6 +217,7 @@ void autoconfig_window::show(xstring section) {
        [section] (const mouse *m, const hotkeys *h) { auto *w = get_window_current(section); if (w) w->ui_handle_mouse(m); }
     };
     s_script_window_type.sim_time_runs = w->sim_time_runs;
+    s_script_window_type.stack_root = w->stack_root;
     w->init();
     window_show(&s_script_window_type);
 }

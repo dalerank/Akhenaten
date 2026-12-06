@@ -37,6 +37,7 @@ struct autoconfig_window : public ui::widget {
     // window and drop its unsaved state); the window keeps itself centred instead.
     bool defer_relayout = false;
     bool sim_time_runs = false;
+    bool stack_root = false;
     xstring help_id;
 
     struct deferred_event {

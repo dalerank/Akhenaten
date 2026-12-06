@@ -242,7 +242,7 @@ void game_t::frame_begin() {
     frame_events().frame++;
     camera().frame_begin();
     draw_phase::scope draw_scope;
-    window_draw(false);
+    window_draw();
 }
 
 void game_t::city_sounds_frame_begin() {

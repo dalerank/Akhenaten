@@ -820,7 +820,7 @@ static bool ui_relayout_ready() {
         return false;
     }
     // A popup over a deferring window draws it underneath, so the reload would rebuild that one too.
-    for (int depth = 0; depth < 6; ++depth) {
+    for (int depth = 0; depth < window_stack_capacity; ++depth) {
         const xstring id = window_get_id_at_depth(depth);
         if (autoconfig_window::defers_relayout(id)) {
             return false;

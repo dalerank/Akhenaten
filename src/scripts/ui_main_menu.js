@@ -44,6 +44,7 @@ function main_menu_update_now(window) {
 
 [es=window]
 window_main_menu {
+	stack_root: true
 	ui {
 		background    : { type:"background", path:"pharaoh_unloaded/title_00001" }
 
