@@ -20,6 +20,7 @@ void building_storage_room::on_create(int orientation) {
 
 void building_storage_room::on_post_load() {
     building_impl::on_post_load();
+    base.size = current_params().building_size;
     update_image();
 }
 
