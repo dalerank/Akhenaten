@@ -2,10 +2,18 @@
 
 #include "building/building_house_demands.h"
 
+struct culture_demands_t {
+    int health;
+    int religion;
+    int education;
+    int entertainment;
+};
+ANK_CONFIG_PROPERTY(culture_demands_t, health, religion, education, entertainment)
+
 struct city_houses_t : house_demands {
     void reset();
     void reset_demands();
-    void calculate_culture_demands();
+    culture_demands_t culture_demands() const;
     void update_health();
     void decay_tax_coverage();
     void decay_services();

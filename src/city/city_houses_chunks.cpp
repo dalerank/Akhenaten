@@ -24,10 +24,7 @@ void city_houses_chunk::bind_data(io_buffer* iob) {
     iob->bind(BIND_SIGNATURE_INT32, &city_houses().missing.third_religion);
     iob->bind(BIND_SIGNATURE_INT32, &city_houses().requiring.religion);
     iob->bind(BIND_SIGNATURE_INT32, &city_houses().missing.entertainment);
-    iob->bind(BIND_SIGNATURE_UINT8, &city_houses().health);
-    iob->bind(BIND_SIGNATURE_INT32, &city_houses().religion);
-    iob->bind(BIND_SIGNATURE_INT32, &city_houses().education);
-    iob->bind(BIND_SIGNATURE_INT32, &city_houses().entertainment);
+    iob->bind____skip(13);
     iob->bind(BIND_SIGNATURE_INT32, &city_houses().missing.second_luxury);
     iob->bind(BIND_SIGNATURE_INT32, &city_houses().requiring.more_courthouse);
     iob->bind(BIND_SIGNATURE_INT32, &city_houses().missing.any_courthouse);

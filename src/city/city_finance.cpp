@@ -15,6 +15,7 @@
 #include "city/city_kingdome_relations.h"
 #include "city/city_labor.h"
 #include "city/city_population.h"
+#include "city/city_taxes.h"
 #include "game/game_events.h"
 #include "core/calc.h"
 #include "game/difficulty.h"
@@ -55,7 +56,6 @@ void city_finance_t::subscribe_events() {
     events::subscribe([](event_finance_change_wages ev) {
         auto& finance = city_finance();
         finance.change_wages(ev.value);
-        finance.estimate_wages();
         finance.calculate_totals();
     });
 }
@@ -99,32 +99,32 @@ void city_finance_t::record_stolen(int stolen) {
     gold_stolen_this_month += stolen;
 }
 
-void city_finance_t::update_interest() {
-    this_year.expenses.interest = interest_so_far;
+finance_overview city_finance_t::this_year_view() const {
+    finance_overview year = this_year;
+    year.income.taxes = city_taxes().yearly_collected();
+    year.expenses.wages = wages_so_far;
+    year.expenses.interest = interest_so_far;
+    year.expenses.salary = salary_so_far;
+    year.expenses.tribute = 0;
+
+    year.income.total = year.income.donated + year.income.taxes + year.income.exports + year.income.gold_delivered;
+    year.expenses.total = year.expenses.stolen + year.expenses.salary + year.expenses.interest
+                          + year.expenses.construction + year.expenses.wages + year.expenses.imports
+                          + year.expenses.festivals + year.expenses.kingdome + year.expenses.disasters;
+    year.net_in_out = year.income.total - year.expenses.total;
+    year.balance = last_year.balance + year.net_in_out;
+    return year;
+}
+
+finance_overview city_finance_t::last_year_view() const {
+    finance_overview year = last_year;
+    year.net_in_out = year.income.total - year.expenses.total;
+    return year;
 }
 
 void city_finance_t::calculate_totals() {
-    this_year.expenses.salary = salary_so_far;
-
-    this_year.income.total
-      = this_year.income.donated + this_year.income.taxes + this_year.income.exports + this_year.income.gold_delivered;
-
-    this_year.expenses.total = this_year.expenses.stolen + this_year.expenses.salary + this_year.expenses.interest
-                               + this_year.expenses.construction + this_year.expenses.wages + this_year.expenses.imports
-                               + this_year.expenses.festivals + this_year.expenses.kingdome
-                               + this_year.expenses.disasters;
-
-    last_year.net_in_out = last_year.income.total - last_year.expenses.total;
-    this_year.net_in_out = this_year.income.total - this_year.expenses.total;
-    this_year.balance = last_year.balance + this_year.net_in_out;
-
-    this_year.expenses.tribute = 0;
-}
-
-void city_finance_t::estimate_wages() {
-    int monthly_wages = wages * city_labor().workers_employed / 10 / 12;
-    this_year.expenses.wages = wages_so_far;
-    estimated_wages = (12 - simtime().month) * monthly_wages + wages_so_far;
+    this_year = this_year_view();
+    last_year.net_in_out = last_year_view().net_in_out;
 }
 
 void city_finance_t::process_request(event_finance_request request) {

@@ -49,7 +49,6 @@ function advisor_portrait_image(advisor) {
 }
 
 function window_advisors_show() {
-    window_advisors_prepare_opening()
     var section = advisor_autoconfig_section(game.last_advisor)
     if (!section) {
         return
@@ -63,7 +62,6 @@ function window_advisors_show_advisor(advisor) {
         city.warnings.show(avail === 0 ? "#not_available_in_this_assignment" : "#not_available_yet")
         return 0
     }
-    window_advisors_prepare_opening()
     game.last_advisor = advisor
     var section = advisor_autoconfig_section(advisor)
     if (!section) {

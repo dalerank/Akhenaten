@@ -98,7 +98,6 @@ struct city_finance_t {
     } treasury;
     int8_t wages;
     int8_t wages_kingdome;
-    int32_t estimated_wages;
     finance_overview last_year;
     finance_overview this_year;
     int32_t interest_so_far;
@@ -122,7 +121,6 @@ struct city_finance_t {
 
     void init();
     bool is_out_of_money() const;
-    void estimate_wages();
     void advance_month();
     void pay_monthly_wages();
     void advance_year();
@@ -131,9 +129,10 @@ struct city_finance_t {
     int lower_wages_kingdome();
     void process_stolen(int stolen);
     void record_stolen(int stolen);
-    void update_interest();
     void process_request(event_finance_request request);
     void cheat_add_money(int amount);
+    finance_overview this_year_view() const;
+    finance_overview last_year_view() const;
     void calculate_totals();
     void distribute_treasury();
     void reset();

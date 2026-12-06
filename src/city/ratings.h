@@ -24,6 +24,17 @@ enum e_prosperity_reason {
     e_prosperity_reason_trade = 11,
 };
 
+struct culture_rating_t {
+    int rating;
+    int explanation;
+};
+
+struct prosperity_explanation_t {
+    int trend;
+    int reason;
+};
+ANK_CONFIG_PROPERTY(prosperity_explanation_t, trend, reason)
+
 struct city_ratings_t {
     int32_t culture;
     int32_t prosperity;
@@ -45,8 +56,10 @@ struct city_ratings_t {
     static bool is_prosperity_update_month(int month);
 
     void update(bool is_yearly_update);
+    culture_rating_t culture_rating_now() const;
     void update_culture_rating();
     void update_prosperity_rating();
+    prosperity_explanation_t prosperity_explanation_now() const;
     void update_prosperity_explanation();
     void calculate_max_prosperity();
     void monument_building_destroyed(e_building_type type);

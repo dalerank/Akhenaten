@@ -105,10 +105,20 @@ std::optional<bvariant> __city_get_rating_property(pcstr property) {
 }
 ANK_FUNCTION_1(__city_get_rating_property)
 
-void __city_rating_update_prosperity_explanation() {
-    city_ratings().update_prosperity_explanation();
+std::optional<bvariant> __city_rating_prosperity_explanation_now(pcstr property) {
+    return archive_helper::get(city_ratings().prosperity_explanation_now(), property, true);
 }
-ANK_FUNCTION(__city_rating_update_prosperity_explanation)
+ANK_FUNCTION_1(__city_rating_prosperity_explanation_now)
+
+int __city_rating_culture_now() {
+    return city_ratings().culture_rating_now().rating;
+}
+ANK_FUNCTION(__city_rating_culture_now)
+
+int __city_rating_culture_explanation_now() {
+    return city_ratings().culture_rating_now().explanation;
+}
+ANK_FUNCTION(__city_rating_culture_explanation_now)
 
 std::optional<bvariant> __city_get_avg_coverage_property(pcstr property) {
     return archive_helper::get(city_avg_coverage(), property, true);
@@ -469,8 +479,7 @@ std::optional<bvariant> __city_get_coverage_property(pcstr property) {
 ANK_FUNCTION_1(__city_get_coverage_property)
 
 std::optional<bvariant> __city_get_house_demands_property(pcstr property) {
-    house_demands& demands = city_houses();
-    return archive_helper::get(demands, property, true);
+    return archive_helper::get(city_houses().culture_demands(), property, true);
 }
 ANK_FUNCTION_1(__city_get_house_demands_property)
 

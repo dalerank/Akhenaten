@@ -58,58 +58,57 @@ void city_houses_t::update_health() {
     });
 }
 
-void city_houses_t::calculate_culture_demands() {
+culture_demands_t city_houses_t::culture_demands() const {
+    culture_demands_t d{};
     // OG finance_estimates.c: the health advisor's demand (1 courthouse, 2 dentist, 3 health, 4 no courthouse at all).
-    health = 0;
     int max = 0;
     if (missing.courthouse > 0 || missing.any_courthouse > 0) {
         if (missing.courthouse < missing.any_courthouse) {
-            health = 4;
+            d.health = 4;
             max = missing.any_courthouse;
         } else {
-            health = 1;
+            d.health = 1;
             max = missing.courthouse;
         }
     }
 
     if (max < missing.dentist) {
-        health = 2;
+        d.health = 2;
         max = missing.dentist;
     }
 
     if (max < missing.health) {
-        health = 3;
+        d.health = 3;
     }
 
     // education
-    education = 0;
     if (missing.more_education > missing.education)
-        education = 1; // schools(academies?)
+        d.education = 1; // schools(academies?)
     else if (missing.more_education < missing.education)
-        education = 2; // libraries
+        d.education = 2; // libraries
     else if (missing.more_education || missing.education)
-        education = 3; // more education
+        d.education = 3; // more education
 
     // entertainment
-    entertainment = 0;
     if (missing.entertainment > missing.more_entertainment)
-        entertainment = 1;
+        d.entertainment = 1;
     else if (missing.more_entertainment)
-        entertainment = 2;
+        d.entertainment = 2;
 
     // religion
-    religion = 0;
     max = 0;
     if (missing.religion > max) {
-        religion = 1;
+        d.religion = 1;
         max = missing.religion;
     }
     if (missing.second_religion > max) {
-        religion = 2;
+        d.religion = 2;
         max = missing.second_religion;
     }
     if (missing.third_religion > max)
-        religion = 3;
+        d.religion = 3;
+
+    return d;
 }
 
 void city_houses_t::decay_houses_covered() {

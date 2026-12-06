@@ -115,7 +115,7 @@ void city_ratings_t::monument_record_rioter() {
     monument_riot_cause = city_sentiment().low_mood_cause;
 }
 
-void city_ratings_t::update_culture_rating() {
+culture_rating_t city_ratings_t::culture_rating_now() const {
     const auto& records = culture_rating.records;
     int lowest_points = 100;
     int lowest_index = 0;
@@ -138,15 +138,20 @@ void city_ratings_t::update_culture_rating() {
         }
     }
 
-    culture = lowest_points + bonus;
+    int rating = lowest_points + bonus;
 
     if (!!game_features::gameplay_jewels_workshops_culture_bonus) {
         const int active_jewels_workshops = city_building_stats().buildings[BUILDING_JEWELS_WORKSHOP].active;
-        culture += active_jewels_workshops / 3;
+        rating += active_jewels_workshops / 3;
     }
 
-    culture = calc_bound(culture, 0, 100);
-    culture_explanation = lowest_index;
+    return {calc_bound(rating, 0, 100), lowest_index};
+}
+
+void city_ratings_t::update_culture_rating() {
+    const culture_rating_t now = culture_rating_now();
+    culture = now.rating;
+    culture_explanation = now.explanation;
 }
 
 void city_ratings_t::update(bool is_yearly_update) {

@@ -227,13 +227,8 @@ namespace og {
             assign(city_gods().gods[i].months_since_festival, p.god_months_since_festival[i]);
         }
         assign(city_gods().least_happy_god, p.least_happy_god);
-        assign(city_migration().no_immigration_cause, p.no_immigration_cause);
         assign(city_sentiment().protesters, p.protesters);
         assign(city_sentiment().criminals, p.thefts);
-        assign(city_houses().health, p.health_demand);
-        assign(city_houses().religion, p.religion_demand);
-        assign(city_houses().education, p.education_demand);
-        assign(city_houses().entertainment, p.entertainment_demand);
         assign(city_figures().rioters, p.rioters);
         assign(city_ratings().culture_explanation, p.culture_explanation);
         assign(city_ratings().prosperity_explanation, p.prosperity_explanation);
@@ -279,7 +274,6 @@ namespace og {
         assign(city_resource().granaries.not_operating_with_food, p.granaries_not_operating_with_food);
         assign(city_gods().ra_150_export_profits_months_left, p.ra_exports_bonus_months);
         assign(city_gods().angry_message_delay, p.gods_angry_message_delay);
-        assign(city_taxes().estimated_income, p.estimated_tax_income);
         city_building_stats().distribution_center = tile2i(p.distribution_center_x, p.distribution_center_y);
         assign(city_building_stats().distribution_center_building_id, p.distribution_center_building_id);
         assign(city_building_stats().distribution_center_placed, p.distribution_center_placed);
@@ -299,7 +293,6 @@ namespace og {
         assign(city_sound().march_horse, p.sound_march_horse);
         assign(city_sentiment().include_huts, p.sentiment_food_toggle);
         assign(city_population().highest_ever, p.population_highest_ever);
-        assign(city_finance().estimated_wages, p.estimated_wages);
         assign(city_ratings().prosperity_max, p.prosperity_max);
         for (int i = 0; i < 10; i++) {
             assign(city_map().largest_road_networks[i].id, p.largest_road_networks[i].id);

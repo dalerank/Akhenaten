@@ -109,7 +109,7 @@ city {
     taxes {
         __property_getter: __city_get_taxes_property
         @percentage_taxed_people { }
-        @estimated_income { }
+        @estimated_income { get: __city_taxes_estimated_income }
         @house_tax_bonus_percentage { }
     }
 
@@ -130,7 +130,7 @@ city {
         __property_getter: __city_get_migration_property
         @newcomers { }
         @percentage { }
-        @no_immigration_cause { }
+        @no_immigration_cause { get: __city_migration_problems_cause }
     }
 
     warnings {

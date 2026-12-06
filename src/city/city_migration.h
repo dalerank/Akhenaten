@@ -42,7 +42,6 @@ struct city_migration_t {
     int16_t percentage_by_sentiment;
     int16_t percentage_by_unemployments;
     int32_t population_cap;
-    int8_t no_immigration_cause;
     int8_t emigration_message_shown;
     uint16_t nobles_leave_city_this_year;
     uint16_t newcomers;
@@ -50,7 +49,7 @@ struct city_migration_t {
     bool migration_cap;
     bool invading_cap;
 
-    int problems_cause() const { return no_immigration_cause; }
+    int problems_cause() const;
 
     svector<condition, 16> conditions;
     std::unordered_map<xstring, int> cap_reasons;
@@ -73,11 +72,10 @@ struct city_migration_t {
     void create_migrants();
     void create_emigrants(int num_people);
     void create_immigrants(int num_people);
-    void determine_reason();
     int no_room_for_immigrants();
     void advance_year() { nobles_leave_city_this_year = 0; }
     void reset_newcomers() { newcomers = 0; }
 };
-ANK_CONFIG_PROPERTY(city_migration_t, newcomers, percentage, no_immigration_cause)
+ANK_CONFIG_PROPERTY(city_migration_t, newcomers, percentage)
 
 city_migration_t& city_migration();

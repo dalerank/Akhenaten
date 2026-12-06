@@ -191,7 +191,6 @@ function advisor_religion_window_init(window) {
 	for (var gi = 0; gi < gods.length; gi++) {
 		list.add_item("god", gi)
 	}
-	__city_religion_calculate_least_happy_god()
 
 	advisor_religion_window.needs_sync = true
 

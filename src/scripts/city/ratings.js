@@ -67,11 +67,12 @@ city.rating = {
     @prosperity_explanation {}
     @prosperity_trend {}
     @kingdom { get: __city_rating_kingdom }
+    @culture_now { get: __city_rating_culture_now }
 }
 
 // OG: the index of the lowest culture record (ratings advisor text 53/(9 + index)).
 city.rating.get_culture_explanation = function() {
-	return city.rating.culture_explanation
+	return __city_rating_culture_explanation_now()
 }
 
 city.rating.get_monument_explanation = function() {
@@ -105,8 +106,7 @@ city.rating.get_monument_explanation = function() {
 
 // OG ratings advisor: recomputes the explanation on open; text 53/(20 + trend) then 53/(20 + reason).
 city.rating.get_prosperity_explanation = function() {
-	__city_rating_update_prosperity_explanation()
-	return { trend: city.rating.prosperity_trend, reason: city.rating.prosperity_explanation }
+	return { trend: __city_rating_prosperity_explanation_now("trend"), reason: __city_rating_prosperity_explanation_now("reason") }
 }
 
 city.rating.get_kingdom_explanation = function() {

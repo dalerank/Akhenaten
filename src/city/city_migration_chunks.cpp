@@ -19,7 +19,7 @@ void city_migration_chunk::bind_data(io_buffer* iob) {
     iob->bind(BIND_SIGNATURE_UINT16, &migration.nobles_leave_city_this_year);
     iob->bind(BIND_SIGNATURE_UINT8, &migration.percentage_by_sentiment);
     iob->bind(BIND_SIGNATURE_INT32, &migration.population_cap);
-    iob->bind(BIND_SIGNATURE_INT8, &migration.no_immigration_cause);
+    iob->bind____skip(1);
     iob->bind(BIND_SIGNATURE_UINT8, &migration.emigration_message_shown);
     verify_no_crash(iob->get_offset() == city_migration_chunk::size);
 }

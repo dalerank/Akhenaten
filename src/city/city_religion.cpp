@@ -905,34 +905,36 @@ void city_gods_t::update() {
     }
 }
 
-bool city_gods_t::calculate_least_happy_god() {
+e_god city_gods_t::find_least_happy_god() const {
     e_god max_god = GOD_UNKNOWN;
     int max_wrath = 0;
     // first, check who's the most enraged (number of bolts)
-    const auto& known = known_gods();
-    for (auto* god : known) {
-        if (god->wrath_bolts > max_wrath) {
-            max_god = god->type;
-            max_wrath = god->wrath_bolts;
+    for (const god_state& god : gods) {
+        if (god.is_known != GOD_STATUS_UNKNOWN && god.wrath_bolts > max_wrath) {
+            max_god = god.type;
+            max_wrath = god.wrath_bolts;
         }
     }
 
     if (max_god != GOD_UNKNOWN) {
-        least_happy_god = max_god;
-        return true;
+        return max_god;
     }
 
     int min_happiness = 40;
     // lastly, check who's the least happy
-    for (auto* god : known) {
-        if (god->mood < min_happiness) {
-            max_god = god->type;
-            min_happiness = god->mood;
+    for (const god_state& god : gods) {
+        if (god.is_known != GOD_STATUS_UNKNOWN && god.mood < min_happiness) {
+            max_god = god.type;
+            min_happiness = god.mood;
         }
     }
 
-    least_happy_god = max_god;
-    return max_god > 0;
+    return max_god;
+}
+
+bool city_gods_t::calculate_least_happy_god() {
+    least_happy_god = find_least_happy_god();
+    return least_happy_god != GOD_OSIRIS || gods[GOD_OSIRIS].wrath_bolts > 0;
 }
 
 int city_gods_t::god_happiness(e_god god_id) {

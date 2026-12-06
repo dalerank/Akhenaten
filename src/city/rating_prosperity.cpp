@@ -262,38 +262,35 @@ void city_ratings_t::update_prosperity_rating() {
 }
 
 // OG city_ratings_prosperity_explanation: the trend of the change and its most severe reason.
-void city_ratings_t::update_prosperity_explanation() {
+prosperity_explanation_t city_ratings_t::prosperity_explanation_now() const {
     const prosperity_inputs in = collect_prosperity_inputs();
     const prosperity_change_t c = prosperity_change(in, in.construction_this_year);
     const int change = c.change;
 
     if (change == 0 || (prosperity < 1 && simtime().year == scenario().start_year)) {
-        prosperity_explanation = e_prosperity_reason_none;
-        prosperity_trend = e_prosperity_same;
-        return;
+        return {e_prosperity_same, e_prosperity_reason_none};
     }
 
     if (change < 1) {
-        prosperity_trend = e_prosperity_falling;
-        prosperity_explanation = c.reason;
-        return;
+        return {e_prosperity_falling, c.reason};
     }
 
-    prosperity_trend = e_prosperity_rising;
     const int max = prosperity_max;
     if ((prosperity + change) <= max) {
-        prosperity_explanation = (c.severity == 0) ? e_prosperity_reason_none : c.reason;
-        return;
+        return {e_prosperity_rising, (c.severity == 0) ? e_prosperity_reason_none : c.reason};
     }
 
     if (prosperity <= max) {
-        prosperity_trend = (max <= prosperity) ? e_prosperity_same : e_prosperity_rising;
-        prosperity_explanation = e_prosperity_reason_at_cap;
-        return;
+        return {(max <= prosperity) ? e_prosperity_same : e_prosperity_rising, e_prosperity_reason_at_cap};
     }
 
-    prosperity_trend = e_prosperity_falling;
-    prosperity_explanation = e_prosperity_reason_at_cap;
+    return {e_prosperity_falling, e_prosperity_reason_at_cap};
+}
+
+void city_ratings_t::update_prosperity_explanation() {
+    const prosperity_explanation_t now = prosperity_explanation_now();
+    prosperity_trend = now.trend;
+    prosperity_explanation = now.reason;
 }
 
 // OG city_ratings_prosperity_cap: the house models' prosperity weighted by the people living in them.

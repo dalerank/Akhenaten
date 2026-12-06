@@ -41,7 +41,7 @@ function advisor_ratings_draw_rating_button(elm, value, goal) {
 
 [es=(advisor_ratings_window, ondraw_culture_button)]
 function advisor_ratings_ondraw_culture_button(window) {
-	advisor_ratings_draw_rating_button(window.rating_culture, city.rating.culture, city.winning.culture.goal)
+	advisor_ratings_draw_rating_button(window.rating_culture, city.rating.culture_now, city.winning.culture.goal)
 }
 
 [es=(advisor_ratings_window, ondraw_prosperity_button)]
@@ -72,7 +72,7 @@ function advisor_ratings_select_culture(window) {
 	var expl = city.rating.get_culture_explanation()
 	window.advice_header.text = __loc(53, 1)
 	advisor_ratings_select_button(window, window.rating_culture)
-	window.advice_text.text = (city.rating.culture <= 90) ? __loc(53, 9 + expl) : __loc(53, 65)
+	window.advice_text.text = (city.rating.culture_now <= 90) ? __loc(53, 9 + expl) : __loc(53, 65)
 }
 
 [es=(advisor_ratings_window, select_prosperity)]

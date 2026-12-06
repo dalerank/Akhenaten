@@ -758,9 +758,7 @@ static int __test_house_has_requirements(int bid, int for_upgrade) {
         return -100;
     }
     city_houses().reset_demands();
-    const int result = house->has_required_goods_and_services(for_upgrade, &city_houses());
-    city_houses().calculate_culture_demands();
-    return result;
+    return house->has_required_goods_and_services(for_upgrade, &city_houses());
 }
 ANK_FUNCTION_2(__test_house_has_requirements);
 

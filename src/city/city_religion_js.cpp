@@ -24,13 +24,8 @@ xstring __city_god_name(int god_index) {
 }
 ANK_FUNCTION_1(__city_god_name)
 
-void __city_religion_calculate_least_happy_god() {
-    city_gods().calculate_least_happy_god();
-}
-ANK_FUNCTION(__city_religion_calculate_least_happy_god)
-
 int __city_religion_least_happy_god() {
-    return (int)city_gods().least_happy_god;
+    return (int)city_gods().find_least_happy_god();
 }
 ANK_FUNCTION(__city_religion_least_happy_god)
 

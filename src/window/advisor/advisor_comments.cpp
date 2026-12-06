@@ -738,7 +738,7 @@ advisor_city_state advisor_city_state_current() {
     s.refused_immigrants_today = city_migration().refused_immigrants_today;
     s.room_in_houses = city_population().room_in_houses;
     s.migration_percentage = city_migration().percentage;
-    s.no_immigration_cause = city_migration().no_immigration_cause;
+    s.no_immigration_cause = city_migration().problems_cause();
     s.unemployment_percentage = city_labor().unemployment_percentage;
     s.workers_needed = city_labor().workers_needed;
     s.kingdom_supplies_grain = scenario().kingdom_supplies_grain;

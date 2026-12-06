@@ -83,9 +83,9 @@ int city_taxes_t::house_tax_units_from_income(int tax_income) const {
     return tax_income / std::max(tax_rate_scale(), 1);
 }
 
-void city_taxes_t::update_estimate() {
-    monthly.collected_citizens = 0;
-    monthly.collected_nobles = 0;
+int city_taxes_t::estimated_income() const {
+    int collected_citizens = 0;
+    int collected_nobles = 0;
     buildings_house_do([&](auto house) {
         if (!house->hsize()) {
             return;
@@ -98,18 +98,14 @@ void city_taxes_t::update_estimate() {
             return;
         }
         if (house->is_nobles()) {
-            monthly.collected_nobles += tax;
+            collected_nobles += tax;
         } else {
-            monthly.collected_citizens += tax;
+            collected_citizens += tax;
         }
     });
 
-    int monthly_patricians = apply_tax_rate(monthly.collected_nobles);
-    int monthly_plebs = apply_tax_rate(monthly.collected_citizens);
-    int estimated_rest_of_year = (12 - simtime().month) * (monthly_patricians + monthly_plebs);
-
-    city_finance().set_tax_income_this_year(yearly.collected_citizens + yearly.collected_nobles);
-    estimated_income = yearly.collected_citizens + yearly.collected_nobles + estimated_rest_of_year;
+    const int monthly_income = apply_tax_rate(collected_nobles) + apply_tax_rate(collected_citizens);
+    return yearly_collected() + (12 - simtime().month) * monthly_income;
 }
 
 void city_taxes_t::collect_monthly() {
@@ -191,6 +187,7 @@ void city_taxes_t::collect_monthly() {
     yearly.collected_citizens += collected_citizens;
     yearly.uncollected_nobles += apply_tax_rate(monthly.uncollected_nobles);
     yearly.uncollected_citizens += apply_tax_rate(monthly.uncollected_citizens);
+    city_finance().set_tax_income_this_year(yearly_collected());
 
     if (collectors_keep_taxes) {
         for (auto& c : collectors) {
@@ -210,7 +207,6 @@ void city_taxes_t::collect_monthly() {
 void city_taxes_t::change_rate(int delta) {
     tax_percentage
       = (int8_t)std::clamp<int>(tax_percentage + delta, finance_tax_rules.min_tax_rate, finance_tax_rules.max_tax_rate);
-    update_estimate();
     city_finance().calculate_totals();
 }
 
@@ -220,6 +216,7 @@ void city_taxes_t::advance_year() {
     yearly.collected_nobles = 0;
     yearly.uncollected_citizens = 0;
     yearly.uncollected_nobles = 0;
+    city_finance().set_tax_income_this_year(0);
 
     buildings_house_do([](auto house) {
         if (house->state() == BUILDING_STATE_VALID) {

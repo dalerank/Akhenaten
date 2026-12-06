@@ -62,7 +62,6 @@ namespace {
         uint8_t tribute_not_paid_last_year;
         uint8_t tribute_not_paid_total_years;
         int32_t wage_rate_paid_last_year;
-        int32_t estimated_wages;
         int32_t crimes_this_month;
         int32_t gold_stolen_this_month;
 
@@ -115,7 +114,7 @@ namespace {
             iob->bind_u8(tribute_not_paid_last_year);
             iob->bind_u8(tribute_not_paid_total_years);
             iob->bind_i32(wage_rate_paid_last_year);
-            iob->bind_i32(estimated_wages);
+            iob->bind____skip(4);
             iob->bind_i32(crimes_this_month);
             iob->bind_i32(gold_stolen_this_month);
             verify_no_crash(iob->get_offset() == size);
@@ -171,7 +170,6 @@ namespace {
             finance.tribute_not_paid_last_year = tribute_not_paid_last_year != 0;
             finance.tribute_not_paid_total_years = tribute_not_paid_total_years;
             finance.wage_rate_paid_last_year = wage_rate_paid_last_year;
-            finance.estimated_wages = estimated_wages;
             finance.crimes_this_month = crimes_this_month;
             finance.gold_stolen_this_month = gold_stolen_this_month;
             finance.wages_grain_deben_so_far = 0;
@@ -230,7 +228,7 @@ void city_finance_chunk::bind_data(io_buffer* iob) {
     iob->bind(BIND_SIGNATURE_UINT8, &finance.tribute_not_paid_last_year);
     iob->bind(BIND_SIGNATURE_UINT8, &finance.tribute_not_paid_total_years);
     iob->bind(BIND_SIGNATURE_INT32, &finance.wage_rate_paid_last_year);
-    iob->bind(BIND_SIGNATURE_INT32, &finance.estimated_wages);
+    iob->bind____skip(4);
     iob->bind(BIND_SIGNATURE_INT32, &finance.crimes_this_month);
     iob->bind(BIND_SIGNATURE_INT32, &finance.gold_stolen_this_month);
     iob->bind(BIND_SIGNATURE_INT32, &finance.wages_grain_deben_so_far);

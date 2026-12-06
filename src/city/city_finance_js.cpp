@@ -11,7 +11,7 @@ void ank_global_obj_bind_field(js_State* J, js_StringNode name, city_finance_t::
     J->bind_property(name, &ptr->value);
 }
 
-ANK_GLOBAL_OBJECT(city_finance(), __city_finance, treasury, wages, wages_kingdome, estimated_wages, wages_so_far,
+ANK_GLOBAL_OBJECT(city_finance(), __city_finance, treasury, wages, wages_kingdome, wages_so_far,
   wages_grain_deben_so_far, wages_grain_deben_last_year, cheated_money, tribute_not_paid_last_year,
   wage_rate_paid_this_year, wage_rate_paid_last_year);
 
@@ -39,27 +39,27 @@ int __city_finance_requests_and_festivals(bool this_year) {
 ANK_FUNCTION_1(__city_finance_requests_and_festivals)
 
 std::optional<bvariant> __city_finance_income(pcstr property, bool this_year) {
-    auto& year = this_year ? city_finance().this_year.income : city_finance().last_year.income;
-    return archive_helper::get(year, property, true);
+    const finance_overview year = this_year ? city_finance().this_year_view() : city_finance().last_year_view();
+    return archive_helper::get(year.income, property, true);
 }
 ANK_FUNCTION_2(__city_finance_income)
 
 std::optional<bvariant> __city_finance_expenses(pcstr property, bool this_year) {
-    auto& year = this_year ? city_finance().this_year.expenses : city_finance().last_year.expenses;
-    return archive_helper::get(year, property, true);
+    const finance_overview year = this_year ? city_finance().this_year_view() : city_finance().last_year_view();
+    return archive_helper::get(year.expenses, property, true);
 }
 ANK_FUNCTION_2(__city_finance_expenses)
 
 std::optional<bvariant> __city_finance_overview(pcstr property, bool this_year) {
-    auto& year = this_year ? city_finance().this_year : city_finance().last_year;
+    const finance_overview year = this_year ? city_finance().this_year_view() : city_finance().last_year_view();
     return archive_helper::get(year, property, true);
 }
 ANK_FUNCTION_2(__city_finance_overview)
 
-void __city_finance_update_estimate_taxes() {
-    city_taxes().update_estimate();
+int __city_taxes_estimated_income() {
+    return city_taxes().estimated_income();
 }
-ANK_FUNCTION(__city_finance_update_estimate_taxes)
+ANK_FUNCTION(__city_taxes_estimated_income)
 
 int __city_taxes_yearly_uncollected() {
     return city_taxes().yearly_uncollected();

@@ -136,6 +136,7 @@ struct city_gods_t {
     void update_mood(e_god randm_god);
     void update_monthly_data(e_god randm_god);
     void set_god_known(e_god god, e_god_status v);
+    e_god find_least_happy_god() const;
     bool calculate_least_happy_god();
     bool PTAH_industry_restock();
     bool PTAH_warehouse_destruction();

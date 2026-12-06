@@ -255,8 +255,8 @@ void city_migration_t::update_month() {
       immigration_amount_per_batch, emigration_amount_per_batch, immigration_duration, emigration_duration);
     logs::info("[migration] newcomers=%d last_day immigrated=%d emigrated=%d refused=%d cause=%d cap=%d "
                "invading=%d pop_cap=%d",
-      newcomers, immigrated_today, emigrated_today, refused_immigrants_today, no_immigration_cause,
-      migration_cap ? 1 : 0, invading_cap ? 1 : 0, population_cap);
+      newcomers, immigrated_today, emigrated_today, refused_immigrants_today, problems_cause(), migration_cap ? 1 : 0,
+      invading_cap ? 1 : 0, population_cap);
     logs::info("[migration] houses=%d with_room=%d no_entry=%d immigrant_slot=%d (dead=%d) vacant=%d/%d",
                houses_total, houses_with_room, houses_no_entry,
                houses_immigrant_slot, houses_immigrant_slot_dead,
@@ -280,26 +280,20 @@ void city_migration_t::update() {
     events::emit(event_migration_update{city_population().current});
 }
 
-void city_migration_t::determine_reason() {
+int city_migration_t::problems_cause() const {
     switch (city_sentiment().low_mood_cause) {
     case LOW_MOOD_NO_FOOD:
-        no_immigration_cause = 2;
-        break;
+        return 2;
     case LOW_MOOD_NO_JOBS:
-        no_immigration_cause = 1;
-        break;
+        return 1;
     case LOW_MOOD_HIGH_TAXES:
-        no_immigration_cause = 3;
-        break;
+        return 3;
     case LOW_MOOD_LOW_WAGES:
-        no_immigration_cause = 0;
-        break;
+        return 0;
     case LOW_MOOD_MANY_TENTS:
-        no_immigration_cause = 4;
-        break;
+        return 4;
     default:
-        no_immigration_cause = 5;
-        break;
+        return 5;
     }
 }
 

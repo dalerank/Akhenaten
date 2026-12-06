@@ -12,7 +12,6 @@ struct city_taxes_t {
     int32_t taxed_nobles;
     int32_t untaxed_citizens;
     int32_t untaxed_nobles;
-    int32_t estimated_income;
     int8_t tax_percentage;
     int house_tax_bonus_percentage = 110;
     int8_t percentage_taxed_citizens;
@@ -32,12 +31,13 @@ struct city_taxes_t {
     } monthly;
 
     void reset();
-    void update_estimate();
+    int estimated_income() const;
     void collect_monthly();
     void advance_year();
     void change_rate(int delta);
     int house_monthly_tax_units(building_house* house) const;
     int apply_tax_rate(int amount) const;
+    int yearly_collected() const { return yearly.collected_citizens + yearly.collected_nobles; }
     int yearly_uncollected() const { return yearly.uncollected_citizens + yearly.uncollected_nobles; }
     int house_tax_income(int units) const;
     int house_tax_units_from_income(int tax_income) const;
@@ -45,7 +45,7 @@ struct city_taxes_t {
 private:
     int tax_rate_scale() const;
 };
-ANK_CONFIG_PROPERTY(city_taxes_t, tax_percentage, percentage_taxed_people, estimated_income, house_tax_bonus_percentage)
+ANK_CONFIG_PROPERTY(city_taxes_t, tax_percentage, percentage_taxed_people, house_tax_bonus_percentage)
 
 // tax_percentage: per difficulty, the percent of the taxed amount the city keeps (OG
 // difficulty_tax_percentages); a mission may override it.

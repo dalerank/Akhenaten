@@ -14,7 +14,6 @@ function migration_debug_draw_properties(ev) {
     imgui.property_input("emigration_message_shown", __city_migration, "emigration_message_shown")
     imgui.property_input("newcomers", __city_migration, "newcomers")
     imgui.property_input("percentage", __city_migration, "percentage")
-    imgui.property_input("no_immigration_cause", __city_migration, "no_immigration_cause")
     imgui.property_input("refused_immigrants_today", __city_migration, "refused_immigrants_today")
     imgui.property_input("emigrated_today", __city_migration, "emigrated_today")
     imgui.property_input("immigrated_today", __city_migration, "immigrated_today")
