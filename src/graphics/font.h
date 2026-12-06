@@ -31,6 +31,8 @@ struct imagepak_handle;
 class imagepak;
 struct game_language;
 
+enum class e_font_mode : uint8_t { sg3_bitmap, ttf, internal_glcd };
+
 struct font_definition {
     e_font font;
     int image_offset;
@@ -90,11 +92,11 @@ public:
      */
     bool can_display(const uint8_t* character);
 
-    // True while the dynamic TTF atlas is active (non-English, or English with --font).
-    bool use_utf() const { return _use_utf_font; }
+    // True while glyphs sit on the TTF baseline (non-English, English with --font, or no Pharaoh_Fonts.sg3).
+    bool ttf_layout() const { return _ttf_layout; }
 
     // True when styles alias one shared glyph atlas and are tinted at draw time.
-    bool use_shared_rasters() const { return _use_shared_rasters; }
+    bool use_shared_rasters() const { return _shared_rasters; }
 
     uint32_t base_color(e_font font) const;
 
@@ -102,7 +104,7 @@ public:
     void refresh();
     void enable_sg3_fallback();
     void add_missing_glyph(uint32_t codepoint);
-    bool need_regeneration() const { return _needs_regeneration; }
+    bool dirty() const { return _dirty; }
     void language_changed();
 
 private:
@@ -114,13 +116,12 @@ private:
     std::array<font_definition, FONT_TYPES_MAX> _font_definitions;
     font_mbsybols_t _mbsymbols;
     std::set<uint32_t> _missing_glyphs;
-    bool _use_utf_font = false;
-    bool _force_utf_font = false; // set when Pharaoh_Fonts.sg3 is unavailable
-    bool _needs_regeneration = false;
-    bool _use_internal_only = false;
+    e_font_mode _mode = e_font_mode::sg3_bitmap;
+    bool _ttf_layout = false;
+    bool _dirty = false;
     // True when the active localization reuses glyph atlases across styles
     // (font_config::raster_of). Glyphs are then baked white and tinted per style.
-    bool _use_shared_rasters = false;
+    bool _shared_rasters = false;
     std::string _atlas_key;
     const imagepak* _atlas_pak = nullptr;
     uint32_t _atlas_entries = 0;
