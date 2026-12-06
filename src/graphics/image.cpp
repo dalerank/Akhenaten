@@ -147,7 +147,9 @@ int image_paks_loaded_count() {
     return count;
 }
 
-bool image_ensure_pak_loaded(int pak_id) {
+enum e_pak_load_caller { pak_load_sync, pak_load_from_queue };
+
+static bool image_ensure_pak_loaded(int pak_id, e_pak_load_caller caller) {
     OZZY_PROFILER_FUNCTION();
 
     if (!g_image_data || pak_id < 0 || pak_id >= static_cast<int>(g_image_data->pak_list.size())) {
@@ -194,7 +196,7 @@ bool image_ensure_pak_loaded(int pak_id) {
     }
 
     const bool was_queued = pak.load_status == IMAGEPAK_LOAD_QUEUED;
-    if (was_queued) {
+    if (was_queued && caller == pak_load_sync) {
         image_dequeue_pak(pak_id);
         logs::info("VFS: pak-queue: sync load id=%d name=%s", pak_id, pak.name.c_str());
     }
@@ -218,6 +220,10 @@ bool image_ensure_pak_loaded(int pak_id) {
     logs::info("VFS: pak-queue: done id=%d name=%s entries=%u pages=%zu ms=%u",
                pak_id, pak.name.c_str(), pak.entries_num, pak.handle->atlas_pages.size(), elapsed);
     return true;
+}
+
+bool image_ensure_pak_loaded(int pak_id) {
+    return image_ensure_pak_loaded(pak_id, pak_load_sync);
 }
 
 bool image_request_pak(int pak_id) {
@@ -302,10 +308,8 @@ void image_paks_pump() {
         return;
     }
 
-    // Already removed from queue; avoid "sync load" log inside ensure.
-    pak.load_status = IMAGEPAK_LOAD_IDLE;
     logs::info("VFS: pak-queue: pump start id=%d name=%s", pak_id, pak.name.c_str());
-    image_ensure_pak_loaded(pak_id);
+    image_ensure_pak_loaded(pak_id, pak_load_from_queue);
 }
 
 bool image_load_paks() {
