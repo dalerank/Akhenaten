@@ -2,17 +2,17 @@ log_info("akhenaten: font tables started")
 
 font_tables {
     definitions: [
-        { font: FONT_SMALL_PLAIN, image_offset: 0, multibyte_image_offset: 0, space_width: 6, letter_spacing: 1, line_height: 11, hint: "small plain" }
-        { font: FONT_NORMAL_BLACK_ON_LIGHT, image_offset: 134, multibyte_image_offset: 0, space_width: 6, letter_spacing: 0, line_height: 11, hint: "normal black on light" }
-        { font: FONT_NORMAL_WHITE_ON_DARK, image_offset: 268, multibyte_image_offset: 0, space_width: 6, letter_spacing: 0, line_height: 11, hint: "normal white on dark" }
-        { font: FONT_NORMAL_YELLOW, image_offset: 402, multibyte_image_offset: 0, space_width: 6, letter_spacing: 0, line_height: 11, hint: "normal yellow" }
-        { font: FONT_NORMAL_BLUE, image_offset: 536, multibyte_image_offset: 0, space_width: 8, letter_spacing: 1, line_height: 11, hint: "normal blue" }
-        { font: FONT_LARGE_BLACK_ON_LIGHT, image_offset: 670, multibyte_image_offset: 0, space_width: 8, letter_spacing: 0, line_height: 23, hint: "large black on light" }
-        { font: FONT_LARGE_BLACK_ON_DARK, image_offset: 804, multibyte_image_offset: 0, space_width: 8, letter_spacing: 0, line_height: 23, hint: "large black on dark" }
-        { font: FONT_SMALL_OUTLINED, image_offset: 938, multibyte_image_offset: 0, space_width: 2, letter_spacing: -1, line_height: 11, hint: "small outlined" }
-        { font: FONT_NORMAL_BLACK_ON_DARK, image_offset: 1072, multibyte_image_offset: 0, space_width: 6, letter_spacing: 0, line_height: 11, hint: "normal black on dark" }
-        { font: FONT_SMALL_SHADED, image_offset: 1206, multibyte_image_offset: 0, space_width: 6, letter_spacing: 2, line_height: 11, hint: "small shaded" }
-        { font: FONT_MENU_BLACK_ON_LIGHT, image_offset: 134, multibyte_image_offset: 0, space_width: 6, letter_spacing: 0, line_height: 14, hint: "main-menu buttons: the NORMAL bitmap block; non-EN languages get an 18px TTF" }
+        { font: FONT_SMALL_PLAIN, image_offset: 0, multibyte_image_offset: 0, space_width: 6, letter_spacing: 1, line_height: 11, tint: COLOR_FONT_PLAIN, hint: "small plain" }
+        { font: FONT_NORMAL_BLACK_ON_LIGHT, image_offset: 134, multibyte_image_offset: 0, space_width: 6, letter_spacing: 0, line_height: 11, tint: COLOR_MASK_NONE, hint: "normal black on light" }
+        { font: FONT_NORMAL_WHITE_ON_DARK, image_offset: 268, multibyte_image_offset: 0, space_width: 6, letter_spacing: 0, line_height: 11, tint: COLOR_MASK_NONE, shadow_color: COLOR_FONT_SHADOW, shadow_offset: { x: -1, y: -1 }, bitmap_shadow_passes: 0, ttf_shadow_passes: 1, hint: "normal white on dark; the original bitmaps bake a dark top-left shadow next to each stroke, TTF glyphs draw it" }
+        { font: FONT_NORMAL_YELLOW, image_offset: 402, multibyte_image_offset: 0, space_width: 6, letter_spacing: 0, line_height: 11, tint: COLOR_MASK_NONE, shadow_color: COLOR_FONT_SHADOW, shadow_offset: { x: -1, y: -1 }, bitmap_shadow_passes: 0, ttf_shadow_passes: 1, hint: "normal yellow; the original bitmaps bake a dark top-left shadow next to each stroke, TTF glyphs draw it" }
+        { font: FONT_NORMAL_BLUE, image_offset: 536, multibyte_image_offset: 0, space_width: 8, letter_spacing: 1, line_height: 11, tint: COLOR_MASK_NONE, hint: "normal blue" }
+        { font: FONT_LARGE_BLACK_ON_LIGHT, image_offset: 670, multibyte_image_offset: 0, space_width: 8, letter_spacing: 0, line_height: 23, tint: COLOR_MASK_NONE, hint: "large black on light" }
+        { font: FONT_LARGE_BLACK_ON_DARK, image_offset: 804, multibyte_image_offset: 0, space_width: 8, letter_spacing: 0, line_height: 23, tint: COLOR_MASK_NONE, hint: "large black on dark" }
+        { font: FONT_SMALL_OUTLINED, image_offset: 938, multibyte_image_offset: 0, space_width: 2, letter_spacing: -1, line_height: 11, tint: COLOR_FONT_PLAIN, hint: "small outlined" }
+        { font: FONT_NORMAL_BLACK_ON_DARK, image_offset: 1072, multibyte_image_offset: 0, space_width: 6, letter_spacing: 0, line_height: 11, tint: COLOR_MASK_NONE, hint: "normal black on dark" }
+        { font: FONT_SMALL_SHADED, image_offset: 1206, multibyte_image_offset: 0, space_width: 6, letter_spacing: 2, line_height: 11, tint: COLOR_FONT_PLAIN, shadow_color: COLOR_BLACK, shadow_offset: { x: 1, y: 1 }, bitmap_shadow_passes: 1, ttf_shadow_passes: 3, hint: "small shaded; thin antialiased TTF glyphs wash a single black pass out, three passes match the opaque 1-bit bitmap shadow" }
+        { font: FONT_MENU_BLACK_ON_LIGHT, image_offset: 134, multibyte_image_offset: 0, space_width: 6, letter_spacing: 0, line_height: 14, tint: COLOR_MASK_NONE, hint: "main-menu buttons: the NORMAL bitmap block; non-EN languages get an 18px TTF" }
     ]
 
     sg3_glyphs: [

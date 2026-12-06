@@ -49,6 +49,19 @@ struct font_definition {
     // Style colour from the localization font_config. Only consulted when the active pack
     // shares one white glyph atlas between styles (see font_config::raster_of).
     uint32_t color = 0xffffffffu;
+
+    uint32_t tint = 0;
+    uint32_t shadow_color = 0;
+    vec2i shadow_offset;
+    int shadow_passes = 0;
+};
+
+struct font_letter_style {
+    uint32_t tint = 0;
+    uint32_t shadow_color = 0;
+    vec2i shadow_offset;
+    int bitmap_shadow_passes = 0;
+    int ttf_shadow_passes = 0;
 };
 
 class fonts_t {
@@ -94,8 +107,6 @@ public:
     // True when styles alias one shared glyph atlas and are tinted at draw time.
     bool use_shared_rasters() const { return _shared_rasters; }
 
-    uint32_t base_color(e_font font) const;
-
     void load_tables();
     void regenerate();
     void refresh();
@@ -113,6 +124,7 @@ private:
     void select_mode(const game_language& lang);
     int raster_styles(const font_configs_t& font_configs) const;
     void apply_font_configs(const font_configs_t& font_configs);
+    void resolve_letter_styles();
     font_utf8_symbols_t symbol_set(const game_language& lang) const;
     void clear_atlas(imagepak_handle& font_pack);
     bool atlas_current(const imagepak_handle& font_pack, const game_language& lang) const;
@@ -125,6 +137,7 @@ private:
 
     std::array<int, 256> _sg3_glyphs{};
     std::array<font_definition, FONT_TYPES_MAX> _default_definitions{};
+    std::array<font_letter_style, FONT_TYPES_MAX> _letter_styles{};
     std::array<font_definition, FONT_TYPES_MAX> _font_definitions{};
     bool _tables_loaded = false;
     font_mbsybols_t _mbsymbols;

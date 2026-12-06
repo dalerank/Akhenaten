@@ -5,6 +5,7 @@
 #include "core/memory_manager.h"
 #include "image.h"
 #include "js/js_register.h"
+#include "graphics/color.h"
 #include "graphics/font_raster.h"
 #include "graphics/imagepak_holder.h"
 #include "graphics/render_device.h"
@@ -34,10 +35,15 @@ struct font_definition_row {
     int32_t space_width = 0;
     int32_t letter_spacing = 0;
     int32_t line_height = 0;
+    uint32_t tint = 0;
+    uint32_t shadow_color = 0;
+    vec2i shadow_offset;
+    int32_t bitmap_shadow_passes = 0;
+    int32_t ttf_shadow_passes = 0;
     xstring hint;
 };
 ANK_CONFIG_STRUCT(font_definition_row, font, image_offset, multibyte_image_offset, space_width, letter_spacing,
-  line_height, hint)
+  line_height, tint, shadow_color, shadow_offset, bitmap_shadow_passes, ttf_shadow_passes, hint)
 
 struct font_glyph_row {
     int32_t code = 0;
@@ -82,6 +88,11 @@ static bool same_definitions(const font_definition& a, const font_definition& b)
            && a.color == b.color;
 }
 
+static bool same_letter_styles(const font_letter_style& a, const font_letter_style& b) {
+    return a.tint == b.tint && a.shadow_color == b.shadow_color && a.shadow_offset == b.shadow_offset
+           && a.bitmap_shadow_passes == b.bitmap_shadow_passes && a.ttf_shadow_passes == b.ttf_shadow_passes;
+}
+
 void fonts_t::load_tables() {
     font_tables_t tables;
     if (!g_config_arch.r("font_tables", tables)) {
@@ -90,12 +101,15 @@ void fonts_t::load_tables() {
     }
 
     std::array<font_definition, FONT_TYPES_MAX> definitions{};
+    std::array<font_letter_style, FONT_TYPES_MAX> letter_styles{};
     for (const auto& row : tables.definitions) {
         if (row.font < 0 || row.font >= FONT_TYPES_MAX) {
             continue;
         }
         definitions[row.font] = {
           row.font, row.image_offset, row.multibyte_image_offset, row.space_width, row.letter_spacing, row.line_height};
+        letter_styles[row.font]
+          = {row.tint, row.shadow_color, row.shadow_offset, row.bitmap_shadow_passes, row.ttf_shadow_passes};
     }
 
     std::array<int, 256> glyphs{};
@@ -107,28 +121,33 @@ void fonts_t::load_tables() {
 
     const bool same
       = glyphs == _sg3_glyphs
-        && std::equal(definitions.begin(), definitions.end(), _default_definitions.begin(), same_definitions);
+        && std::equal(definitions.begin(), definitions.end(), _default_definitions.begin(), same_definitions)
+        && std::equal(letter_styles.begin(), letter_styles.end(), _letter_styles.begin(), same_letter_styles);
     if (_tables_loaded && same) {
         return;
     }
 
     _default_definitions = definitions;
+    _letter_styles = letter_styles;
     _sg3_glyphs = glyphs;
     _font_definitions = _default_definitions;
+    resolve_letter_styles();
     _dirty |= _tables_loaded;
     _tables_loaded = true;
 }
 
-uint32_t fonts_t::base_color(e_font font) const {
-    if (_shared_rasters) {
-        // Glyphs are baked white and every style keeps its own colour in the definition.
-        const font_definition* def = definition(font);
-        return (def && def->color) ? def->color : COLOR_MASK_NONE;
+void fonts_t::resolve_letter_styles() {
+    for (auto& def : _font_definitions) {
+        const font_letter_style& style = _letter_styles[def.font];
+        def.tint = style.tint;
+        if (_shared_rasters) {
+            // Glyphs are baked white and every style keeps its own colour in the definition.
+            def.tint = def.color ? def.color : COLOR_MASK_NONE;
+        }
+        def.shadow_color = style.shadow_color;
+        def.shadow_offset = style.shadow_offset;
+        def.shadow_passes = _ttf_layout ? style.ttf_shadow_passes : style.bitmap_shadow_passes;
     }
-
-    if (font == FONT_SMALL_PLAIN || font == FONT_SMALL_OUTLINED || font == FONT_SMALL_SHADED)
-        return COLOR_FONT_PLAIN;
-    return COLOR_MASK_NONE;
 }
 
 int fonts_t::image_y_offset(const uint8_t* c, int image_height, int line_height) const {
@@ -298,6 +317,7 @@ void fonts_t::apply_font_configs(const font_configs_t& font_configs) {
         def->letter_spacing = cfg.letter_spacing;
         def->color = cfg.color;
     }
+    resolve_letter_styles();
 }
 
 font_utf8_symbols_t fonts_t::symbol_set(const game_language& lang) const {
@@ -589,6 +609,7 @@ void fonts_t::regenerate() {
         if (_mode == e_font_mode::ttf) {
             _mode = e_font_mode::sg3_bitmap;
         }
+        resolve_letter_styles();
         _dirty = false;
         return;
     }
@@ -633,6 +654,7 @@ void fonts_t::enable_sg3_fallback() {
     if (_mode != e_font_mode::internal_glcd) {
         _mode = e_font_mode::ttf;
     }
+    resolve_letter_styles();
     regenerate();
     // Treat custom atlas as the active font pack for readiness checks.
     images().fonts_loaded = !glyphs(FONT_SMALL_PLAIN).empty();
