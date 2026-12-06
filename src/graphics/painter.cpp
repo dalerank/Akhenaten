@@ -12,6 +12,7 @@
 #include "graphics/render_device.h"
 #include "graphics/view/view.h"
 
+#include <algorithm>
 #include <cmath>
 #include <string>
 #include <unordered_map>
@@ -223,7 +224,7 @@ bool painter::draw_impl(SDL_Texture* texture, vec2i pos, vec2i offset, vec2i siz
 
     const float x_scale_factor = scale_x * global_render_scale;
     const float y_scale_factor = scale_y * global_render_scale;
-    const float overall_scale_factor = scale_x == scale_y ? x_scale_factor : this->global_render_scale;
+    const float overall_scale_factor = std::min(x_scale_factor, y_scale_factor);
     bool DOWNSCALED_CITY = false;
     if (this->global_render_scale < 1.0f) {
         DOWNSCALED_CITY = true;
