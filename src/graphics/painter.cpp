@@ -42,7 +42,7 @@ void painter::draw(SDL_Texture *texture, vec2i pos, vec2i offset, vec2i size, co
 }
 
 void painter::draw_image_part(const image_t *img, int offset, vec2i pos, color color, float scale, ImgFlags flags) {
-    if (img == nullptr) {
+    if (img == nullptr || !img->atlas.p_atlas) {
         return;
     }
 
@@ -131,6 +131,9 @@ const image_t *painter::img_sprite(int image_id, vec2i p, color color_mask, floa
 
     if (mirrored) {
         img = img->mirrored_img;
+        if (!img) {
+            return nullptr;
+        }
         p.x -= (img->width - img->animation.sprite_offset.x);
     } else {
         p.x -= img->animation.sprite_offset.x;
@@ -195,6 +198,10 @@ const image_t *painter::img_letter(const image_t *img, e_font font, int letter_i
 }
 
 const image_t *painter::img_generic(const image_t *img, vec2i p, color color_mask, float scale, ImgFlags flags) {
+    if (!img) {
+        return nullptr;
+    }
+
     vec2i offset{ 0, 0 };
     if (!!(flags & ImgFlag_InternalOffset)) {
         offset = img->animation.sprite_offset;
@@ -447,7 +454,7 @@ auto painter::draw_grayscale(SDL_Texture *texture, vec2i pos, vec2i offset, vec2
 }
 
 void painter::draw(const sprite &spr, vec2i pos, color color_mask, float scale_x, float scale_y, double angle, ImgFlags flags, const bool force_linear) {
-    if (spr.img == nullptr) {
+    if (spr.img == nullptr || !spr.img->atlas.p_atlas) {
         return;
     }
 
