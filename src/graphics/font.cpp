@@ -1,6 +1,5 @@
 #include "font.h"
 
-#include "core/encoding/trad_chinese.h"
 #include "core/log.h"
 #include "core/memory_manager.h"
 #include "image.h"
