@@ -14,6 +14,7 @@
 #include "city/city_message.h"
 #include "city/city.h"
 #include "city/city_trade.h"
+#include "city/city_finance.h"
 #include "city/city_resource_handle.h"
 #include "city/city_population.h"
 #include "scenario/scenario.h"
@@ -413,6 +414,10 @@ bool empire_t::can_export_resource_to_city(int city_id, e_resource resource) {
 }
 
 bool empire_t::can_import_resource_from_city(int city_id, e_resource resource) {
+    if (city_finance().treasury < empire_trade_rules.import_debt_limit) {
+        return false;
+    }
+
     empire_city* city = this->city(city_id);
     if (!city->sells_resource[resource]) {
         return false;

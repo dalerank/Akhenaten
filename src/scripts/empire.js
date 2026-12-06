@@ -74,6 +74,7 @@ empire_city_fall_to_enemy {
 empire_trade_rules {
     // Traders a city may have in ours at once (OG 3); a route with small limits sends fewer.
     max_traders_per_city : 3
+    import_debt_limit : -4999
     trader_limit_small : 1500
     trader_limit_medium : 2500
 
