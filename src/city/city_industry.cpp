@@ -172,11 +172,9 @@ void building_industry_update_farms(void) {
         // Truncate base first (OG / remake meadow parity). Basin bonus applied after.
         int progress_step = (int)((float)fert * get_farm_produce_uptick_per_day(b)); // 0.16f
 
-        // Sealed basin holds moisture → slightly faster progress while labor is present.
         if (is_floodplain && game_features::gameplay_enhanced_flood_basins.to_bool()
             && map_basin_is_sealed_at(b.tile) && progress_step > 0) {
-            // Round +15%; if trunc would be a no-op, force +1 so low fert still benefits.
-            int boosted = (progress_step * 115 + 50) / 100;
+            int boosted = (progress_step * (100 + flood_basin_rules.farm_progress_bonus_pct) + 50) / 100;
             if (boosted <= progress_step) {
                 boosted = progress_step + 1;
             }

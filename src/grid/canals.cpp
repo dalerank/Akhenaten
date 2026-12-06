@@ -44,10 +44,6 @@ void map_add_irrigation_range(tile2i tile, int size, int radius) {
 
 namespace {
 
-    // Enhanced flood basins: a canal in a sealed basin keeps its water for a while after the supply stops,
-    // losing one level every other water update (the old river level 5 at half rate, ~10 days).
-    constexpr int BASIN_CANAL_HOLD_LEVEL = 5;
-
     // Seeded from total_days so a load does not reset the hold parity; the subpass covers several
     // updates on one day (tests). Reset on load, or an in-process load of the same day keeps a stale subpass.
     uint32_t s_hold_prev_total_days = UINT32_MAX;
@@ -130,7 +126,7 @@ void map_canals_reset_water_supply() {
 
             int level = 0;
             if (basins && map_basin_is_sealed_at(grid_offset)) {
-                level = std::min(map_canal_at(grid_offset), BASIN_CANAL_HOLD_LEVEL);
+                level = std::min(map_canal_at(grid_offset), flood_basin_rules.canal_hold_level);
                 level = std::max(level - (hold_pass ? 1 : 0), 0);
             }
             map_canal_set(grid_offset, level);
@@ -167,7 +163,7 @@ void map_canal_fill_from_offset(tile2i tile) {
         }
 
         const bool held = basins && map_basin_is_sealed_at(grid_offset);
-        map_canal_set(grid_offset, held ? BASIN_CANAL_HOLD_LEVEL : 1);
+        map_canal_set(grid_offset, held ? flood_basin_rules.canal_hold_level : 1);
         grids().get(e_grid_id::canals_filled).set(grid_offset, 1);
         map_tiles_set_canal_image(grid_offset);
         const int image_id = map_image_at(grid_offset);

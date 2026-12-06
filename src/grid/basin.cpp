@@ -3,6 +3,8 @@
 #include "grid/grid.h"
 #include "grid/terrain.h"
 
+flood_basin_rules_t ANK_VARIABLE(flood_basin_rules);
+
 uint16_t map_basin_id_at(int grid_offset) {
     if (!map_grid_is_valid_offset(grid_offset)) {
         return 0;

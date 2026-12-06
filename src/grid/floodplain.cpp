@@ -591,8 +591,6 @@ void map_soil_set_depletion(int grid_offset, int malus) {
     grids().get(e_grid_id::soil_fertility).set(grid_offset, std::clamp(new_fert, 3, 99));
 }
 
-// Sealed-basin fertility bump after inundation restore.
-// Poor floods get a slightly larger % (partial compensation); never exceeds fert cap 99.
 void map_floodplain_apply_basin_fertility_bonus(int grid_offset) {
     if (!game_features::gameplay_enhanced_flood_basins.to_bool()) {
         return;
@@ -604,12 +602,11 @@ void map_floodplain_apply_basin_fertility_bonus(int grid_offset) {
         return;
     }
 
-    constexpr int BONUS_PCT_AT_PERFECT = 12; // quality_current == 100
-    constexpr int BONUS_PCT_AT_NONE = 22;    // quality_current == 0
-
+    const int pct_perfect = flood_basin_rules.fertility_bonus_pct_perfect_flood;
+    const int pct_none = flood_basin_rules.fertility_bonus_pct_no_flood;
     const int fert = map_get_fertility(grid_offset, FERT_WITH_MALUS);
     const int q = std::clamp(floods().quality_current, 0, 100);
-    const int pct = BONUS_PCT_AT_PERFECT + (100 - q) * (BONUS_PCT_AT_NONE - BONUS_PCT_AT_PERFECT) / 100;
+    const int pct = pct_perfect + (100 - q) * (pct_none - pct_perfect) / 100;
     const int add = std::max(1, fert * pct / 100);
     map_update_tile_fertility(grid_offset, add);
 }

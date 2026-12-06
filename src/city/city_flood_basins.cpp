@@ -21,9 +21,6 @@
 
 namespace {
 
-    constexpr int BASIN_MIN_AREA = 4;
-    constexpr int BASIN_MAX_AREA = 200;
-    constexpr int MAX_DIKE_CREST_RUN = 6;
     constexpr uint8_t CREST_RUN_UNSET = 0xFF;
 
     const vec2i ADJACENT_DIRS[4] = {vec2i(0, -1), vec2i(1, 0), vec2i(0, 1), vec2i(-1, 0)};
@@ -173,7 +170,7 @@ bool flood_basins_t::dikes_seal_component() {
         const bool on_dike = map_terrain_is(tile, TERRAIN_DIKE);
 
         if (!on_dike && !in_component[(size_t)cur.offset]) {
-            if (cur.dike_run > 0 && cur.dike_run <= MAX_DIKE_CREST_RUN) {
+            if (cur.dike_run > 0 && cur.dike_run <= flood_basin_rules.max_dike_crest_run) {
                 sealed_by_dikes = true;
                 break;
             }
@@ -197,7 +194,7 @@ bool flood_basins_t::dikes_seal_component() {
             uint8_t next_run = 0;
             if (next_dike) {
                 next_run = (uint8_t)std::min(cur.dike_run + 1, 255);
-                if (next_run > MAX_DIKE_CREST_RUN) {
+                if (next_run > flood_basin_rules.max_dike_crest_run) {
                     continue;
                 }
             } else if (on_dike) {
@@ -243,7 +240,8 @@ void flood_basins_t::rebuild() {
         }
 
         const int area = fill_component(grid_offset);
-        if (area >= BASIN_MIN_AREA && area <= BASIN_MAX_AREA && next_id < BASIN_ID_VISITED && dikes_seal_component()) {
+        if (area >= flood_basin_rules.min_area && area <= flood_basin_rules.max_area && next_id < BASIN_ID_VISITED
+            && dikes_seal_component()) {
             for (int tile_offset : component) {
                 ids.set(tile_offset, next_id);
             }
@@ -319,7 +317,8 @@ void flood_basins_t::breach_by_destructive_flood() {
     if (!game_features::gameplay_enhanced_flood_basins.to_bool()) {
         return;
     }
-    const int max_tiles = 1 + (anti_scum_random_15bit() % 3);
+    const int min_tiles = flood_basin_rules.breach_min_tiles;
+    const int max_tiles = min_tiles + (anti_scum_random_15bit() % (flood_basin_rules.breach_max_tiles - min_tiles + 1));
     int first_offset = -1;
     if (breach_perimeter(max_tiles, &first_offset) > 0) {
         messages::popup("message_dike_breach", 0, first_offset >= 0 ? first_offset : 0);
