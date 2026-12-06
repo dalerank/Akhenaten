@@ -312,7 +312,8 @@ void image_paks_pump() {
     image_ensure_pak_loaded(pak_id, pak_load_from_queue);
 }
 
-bool image_load_paks() {
+void image_load_paks() {
+    constexpr int pharaoh_fonts_first_image_id = 18765;
     auto& data = *g_image_data;
     data.fonts_loaded = false;
     data.allow_updata_on_load = true;
@@ -320,7 +321,7 @@ bool image_load_paks() {
 
     auto &fontpack = data.pak_list[PACK_FONT];
     if (!fontpack.handle) {
-        fontpack.handle = new imagepak(PACK_FONT, "Pharaoh_Fonts", 18765, false, true);
+        fontpack.handle = new imagepak(PACK_FONT, "Pharaoh_Fonts", pharaoh_fonts_first_image_id, false, true);
         fontpack.entries_num = fontpack.handle->get_entry_count();
         fontpack.index = fontpack.handle->global_image_index_offset;
         fontpack.id = PACK_FONT;
@@ -391,8 +392,6 @@ bool image_load_paks() {
     if (!data.fonts_loaded) {
         font_enable_sg3_fallback();
     }
-
-    return true;
 }
 
 static imagepak* pak_from_collection_name(const xstring &name) {

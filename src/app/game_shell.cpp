@@ -143,10 +143,7 @@ bool game_init(game_opts opts) {
     const vfs::path user_maps = vfs::user_maps_folder();
     vfs::create_folders(user_maps.empty() ? data_folder(vfs::MAPS_FOLDER) : user_maps);
 
-    if (!image_load_paks()) {
-        logs::error("unable to load main graphics");
-        return false;
-    }
+    image_load_paks();
 
     mods_manager().init({g_args.get_mods_directory().c_str(), g_args.is_integral_tests()});
     mods_manager().load();

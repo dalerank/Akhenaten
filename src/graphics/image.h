@@ -127,7 +127,7 @@ struct image_t {
 
 bool image_data_fonts_ready();
 bool image_data_render_on_new_loadpacks();
-bool image_load_paks();
+void image_load_paks();
 
 bool image_request_pak(int pak_id);
 bool image_request_pak(const xstring &name);
