@@ -77,7 +77,6 @@ struct render_command_t {
     uint32_t tint = COLOR_MASK_NONE;
     float scale = 1.f;
     uint32_t flags = 0;
-    uint32_t id = 0;
     vec2i pixel = {};
     vec2i sort_pixel = {};
     pcstr location = nullptr;

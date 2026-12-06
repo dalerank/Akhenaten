@@ -15,11 +15,30 @@
 #include <queue>
 
 ImageDraw::render_command_vec g_render_commands;
-ImageDraw::render_command_vec g_render_draw_temp_commands;
 ImageDraw::render_command_vec g_render_subcommands;
 ImageDraw::render_command_vec g_render_debug_commands;
 ImageDraw::render_command_block g_parallel_block_commands;
 ImageDraw::render_command_block g_parallel_block_subcommands;
+
+namespace {
+    struct render_sort_key {
+        uint64_t hi;
+        uint64_t lo;
+
+        uint32_t index() const { return static_cast<uint32_t>(lo); }
+        bool operator<(const render_sort_key& rhs) const { return hi != rhs.hi ? hi < rhs.hi : lo < rhs.lo; }
+    };
+
+    render_sort_key make_sort_key(const render_command_t& command, uint32_t index) {
+        const vec2i p = command.use_sort_pixel ? command.sort_pixel : command.pixel;
+        const uint32_t y_ascending = static_cast<uint32_t>(p.y) ^ 0x80000000u;
+        const uint32_t x_descending = ~(static_cast<uint32_t>(p.x) ^ 0x80000000u);
+        return {(uint64_t(command.layer) << 32) | y_ascending, (uint64_t(x_descending) << 32) | index};
+    }
+
+    std::vector<render_sort_key> g_render_sort_keys;
+    std::vector<render_sort_key> g_render_sort_merged;
+} // namespace
 
 void graphics_draw_line(vec2i start, vec2i end, color color) {
     g_render.draw_line(start, end, color);
@@ -164,7 +183,6 @@ void ImageDraw::merge_block_commands_into_global(const render_command_block& blo
                 c.start_subcommand += static_cast<int>(sub_offset);
                 c.finish_subcommand += static_cast<int>(sub_offset);
             }
-            c.id = static_cast<uint32_t>(g_render_commands.size());
             g_render_commands.push_back(c);
         }
     }
@@ -176,15 +194,13 @@ render_command_t& ImageDraw::create_command(painter& ctx, render_command_t::e_re
     }
     render_command_vec* dst = ctx.command_buffer ? ctx.command_buffer : &g_render_commands;
     auto& command = dst->emplace_back();
-    command.id = static_cast<uint32_t>(dst->size() - 1);
     command.rtype = rt;
     command.tint = ctx.tile_tint;
     return command;
 }
 
 render_command_t &ImageDraw::create_dcommand(render_command_t::e_render_type rt) {
-    auto &command = g_render_debug_commands.emplace_back();
-    command.id = static_cast<uint32_t>(g_render_debug_commands.size() - 1);
+    auto& command = g_render_debug_commands.emplace_back();
     command.rtype = rt;
     return command;
 }
@@ -240,34 +256,27 @@ void ImageDraw::clear_render_commands() {
 void ImageDraw::apply_render_commands(painter& ctx, std::string_view p) {
     OZZY_PROFILER_SECTION(_, p);
     render_stats::recorded_scope recorded;
+    auto& vec = g_render_commands;
+    auto& keys = g_render_sort_keys;
+    const size_t n = vec.size();
     {
         OZZY_PROFILER_SECTION(_, "sort");
         render_stats::phase_scope phase(render_stats::phase_sort);
-        auto sort_less = [](const render_command_t& lhs, const render_command_t& rhs) {
-            if (lhs.layer != rhs.layer) {
-                return lhs.layer < rhs.layer;
-            }
-            const vec2i lhs_sort = lhs.use_sort_pixel ? lhs.sort_pixel : lhs.pixel;
-            const vec2i rhs_sort = rhs.use_sort_pixel ? rhs.sort_pixel : rhs.pixel;
-            if (lhs_sort.y != rhs_sort.y) {
-                return lhs_sort.y < rhs_sort.y;
-            }
-            if (lhs_sort.x != rhs_sort.x) {
-                return lhs_sort.x > rhs_sort.x;
-            }
-            return lhs.id < rhs.id;
-        };
-
-        auto& vec = g_render_commands;
-        const size_t n = vec.size();
+        keys.resize(n);
         const size_t num_threads = static_cast<size_t>(threading::task_pool().get_thread_count());
 
         if (n < 256 || num_threads < 2) {
-            std::sort(vec.begin(), vec.end(), sort_less);
+            for (size_t i = 0; i < n; ++i) {
+                keys[i] = make_sort_key(vec[i], static_cast<uint32_t>(i));
+            }
+            std::sort(keys.begin(), keys.end());
         } else {
-            auto futures = threading::task_pool().submit_blocks(size_t(0), n, [&vec, sort_less](size_t start, size_t end) {
+            auto futures = threading::task_pool().submit_blocks(size_t(0), n, [&vec, &keys](size_t start, size_t end) {
                 OZZY_PROFILER_SECTION(_, "parallel_sort");
-                std::sort(vec.begin() + start, vec.begin() + end, sort_less);
+                for (size_t i = start; i < end; ++i) {
+                    keys[i] = make_sort_key(vec[i], static_cast<uint32_t>(i));
+                }
+                std::sort(keys.begin() + start, keys.begin() + end);
             });
             futures.wait();
 
@@ -278,19 +287,18 @@ void ImageDraw::apply_render_commands(painter& ctx, std::string_view p) {
                 return b * block_size + (b < remainder ? b : remainder);
             };
 
-            g_render_draw_temp_commands.clear();
-            g_render_draw_temp_commands.reserve(n);
-            using It = render_command_vec::iterator;
+            auto& merged = g_render_sort_merged;
+            merged.clear();
+            merged.reserve(n);
+            using It = std::vector<render_sort_key>::iterator;
             hvector<std::pair<It, It>, 64> segments;
             for (size_t b = 0; b < num_blocks; ++b) {
                 size_t s = boundary(b), e = boundary(b + 1);
                 if (s < e) {
-                    segments.push_back({ vec.begin() + s, vec.begin() + e });
+                    segments.push_back({keys.begin() + s, keys.begin() + e});
                 }
             }
-            auto heap_comp = [&sort_less, &segments](size_t i, size_t j) {
-                return sort_less(*segments[j].first, *segments[i].first);
-            };
+            auto heap_comp = [&segments](size_t i, size_t j) { return *segments[j].first < *segments[i].first; };
             std::priority_queue<size_t, hvector<size_t, 256>, decltype(heap_comp)> pq(heap_comp);
             for (size_t i = 0; i < segments.size(); ++i) {
                 pq.push(i);
@@ -306,24 +314,24 @@ void ImageDraw::apply_render_commands(painter& ctx, std::string_view p) {
                     ++run_end;
                     if (run_end == seg_end)
                         break;
-                    if (!pq.empty() && sort_less(*segments[pq.top()].first, *run_end))
+                    if (!pq.empty() && *segments[pq.top()].first < *run_end)
                         break;
                 }
-                g_render_draw_temp_commands.insert(g_render_draw_temp_commands.end(), cur, run_end);
+                merged.insert(merged.end(), cur, run_end);
                 segments[i].first = run_end;
                 if (run_end != seg_end)
                     pq.push(i);
             }
             // swap, not move: both buffers keep their capacity for the next phase.
-            vec.swap(g_render_draw_temp_commands);
+            keys.swap(merged);
         }
     }
 
     {
         OZZY_PROFILER_SECTION(_, "draw");
         render_stats::phase_scope phase(render_stats::phase_execute);
-        for (const auto &command : g_render_commands) {
-            execute_render_command(ctx, command);
+        for (const render_sort_key& key : keys) {
+            execute_render_command(ctx, vec[key.index()]);
         }
     }
 
