@@ -110,6 +110,41 @@ static bool image_pak_load_succeeded(const imagepak *pak) {
     return pak != nullptr && !pak->atlas_pages.empty();
 }
 
+struct pak_source {
+    xstring name;
+    int first_image_id;
+    bool system_sprites;
+    bool fonts;
+    bool custom;
+    bool compact;
+    bool range_from_file;
+};
+
+static pak_source pak_source_of(const imagepak_handle& pak) {
+    return {pak.name, pak.index, pak.system, false, pak.custom, pak.compact, false};
+}
+
+static bool image_load_pak(int pak_id, const pak_source& source) {
+    auto& pak = g_image_data->pak_list[pak_id];
+    image_unload_pak(pak_id);
+    pak.load_status = IMAGEPAK_LOAD_LOADING;
+    pak.handle = new imagepak(static_cast<uint8_t>(pak_id), source.name, source.first_image_id, source.system_sprites,
+      source.fonts, source.custom, source.compact);
+    if (source.range_from_file) {
+        pak.entries_num = pak.handle->get_entry_count();
+        pak.index = pak.handle->global_image_index_offset;
+    }
+
+    if (!image_pak_load_succeeded(pak.handle)) {
+        image_fail_pak(pak_id);
+        return false;
+    }
+
+    pak.entries_num = pak.handle->get_entry_count();
+    pak.load_status = IMAGEPAK_LOAD_LOADED;
+    return true;
+}
+
 bool image_pak_is_loaded(int pak_id) {
     if (!g_image_data || pak_id < 0 || pak_id >= static_cast<int>(g_image_data->pak_list.size())) {
         return false;
@@ -203,18 +238,10 @@ static bool image_ensure_pak_loaded(int pak_id, e_pak_load_caller caller) {
 
     const Uint32 t0 = SDL_GetTicks();
 
-    image_unload_pak(pak_id);
-    pak.load_status = IMAGEPAK_LOAD_LOADING;
-    pak.handle = new imagepak(static_cast<uint8_t>(pak_id), pak.name, pak.index, pak.system, false, pak.custom, pak.compact);
-
-    if (!image_pak_load_succeeded(pak.handle)) {
+    if (!image_load_pak(pak_id, pak_source_of(pak))) {
         logs::warn("VFS: pak-queue: fail id=%d name=%s", pak_id, pak.name.c_str());
-        image_fail_pak(pak_id);
         return false;
     }
-
-    pak.entries_num = pak.handle->get_entry_count();
-    pak.load_status = IMAGEPAK_LOAD_LOADED;
 
     const Uint32 elapsed = SDL_GetTicks() - t0;
     logs::info("VFS: pak-queue: done id=%d name=%s entries=%u pages=%zu ms=%u",
@@ -321,15 +348,9 @@ void image_load_paks() {
 
     auto &fontpack = data.pak_list[PACK_FONT];
     if (!fontpack.handle) {
-        fontpack.handle = new imagepak(PACK_FONT, "Pharaoh_Fonts", pharaoh_fonts_first_image_id, false, true);
-        fontpack.entries_num = fontpack.handle->get_entry_count();
-        fontpack.index = fontpack.handle->global_image_index_offset;
+        const pak_source pharaoh_fonts{"Pharaoh_Fonts", pharaoh_fonts_first_image_id, false, true, false, false, true};
         fontpack.id = PACK_FONT;
-        if (image_pak_load_succeeded(fontpack.handle)) {
-            fontpack.load_status = IMAGEPAK_LOAD_LOADED;
-        } else {
-            image_fail_pak(PACK_FONT);
-        }
+        image_load_pak(PACK_FONT, pharaoh_fonts);
     } else {
         fontpack.load_status = IMAGEPAK_LOAD_LOADED;
     }
@@ -362,14 +383,7 @@ void image_load_paks() {
             continue;
         }
 
-        image_unload_pak(pakidx);
-        imgpak.handle = new imagepak(pakidx, imgpak.name, imgpak.index, imgpak.system, false, imgpak.custom, imgpak.compact);
-        if (image_pak_load_succeeded(imgpak.handle)) {
-            imgpak.entries_num = imgpak.handle->get_entry_count();
-            imgpak.load_status = IMAGEPAK_LOAD_LOADED;
-        } else {
-            image_fail_pak(pakidx);
-        }
+        image_load_pak(pakidx, pak_source_of(imgpak));
 
         if (image_options().log_resources) {
             if (imgpak.handle) {
