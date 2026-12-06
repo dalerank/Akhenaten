@@ -27,17 +27,17 @@ void painter::draw(SDL_Texture *texture, vec2i pos, vec2i offset, vec2i size, co
                    double angle, ImgFlags flags, const bool force_linear) {
     OZZY_PROFILER_FUNCTION();
     const bool use_grayscale = !!(flags & ImgFlag_Grayscale);
-    if (!use_grayscale) {
-        draw_impl(texture, pos, offset, size, color, scale_x, scale_y, angle, flags, force_linear);
-    } else {
-        draw_grayscale(texture, pos, offset, size, scale_x, scale_y, angle, flags & ~ImgFlag_Grayscale, force_linear);
-    }
+    const bool drawn = use_grayscale
+                         ? draw_grayscale(texture, pos, offset, size, scale_x, scale_y, angle,
+                             flags & ~ImgFlag_Grayscale, force_linear)
+                         : draw_impl(texture, pos, offset, size, color, scale_x, scale_y, angle, flags, force_linear);
 
     const bool debug = !!(flags & ImgFlag_Debug);
-    if (debug) {
+    if (debug && drawn) {
+        const vec2i scaled_size{
+          (int)(size.x * scale_x * global_render_scale), (int)(size.y * scale_y * global_render_scale)};
         render_queue().push_debug(render_command_t::ert_draw_rect, render_cmd::Pixel{pos * global_render_scale},
-          render_cmd::Size{size * global_render_scale}, render_cmd::Mask{COLOR_RED},
-          render_cmd::Location{SOURCE_LOCATION});
+          render_cmd::Size{scaled_size}, render_cmd::Mask{COLOR_RED}, render_cmd::Location{SOURCE_LOCATION});
     }
 }
 
@@ -252,12 +252,12 @@ const image_t* painter::img_isometric(int image_id, vec2i p, color color_mask, f
     return isometric_from_drawtile_top(image_id, p, color_mask, flags);
 }
 
-void painter::draw_impl(SDL_Texture *texture, vec2i pos, vec2i offset, vec2i size, color color, float scale_x,
-                        float scale_y, double angle, ImgFlags flags, const bool force_linear) {
+bool painter::draw_impl(SDL_Texture* texture, vec2i pos, vec2i offset, vec2i size, color color, float scale_x,
+  float scale_y, double angle, ImgFlags flags, const bool force_linear) {
     main_thread::check("painter::draw_impl");
     OZZY_PROFILER_FUNCTION();
     if (texture == nullptr) {
-        return;
+        return false;
     }
 
     if (!color) {
@@ -333,7 +333,7 @@ void painter::draw_impl(SDL_Texture *texture, vec2i pos, vec2i offset, vec2i siz
             if (screen_coords.x + screen_coords.w <= clip_l || screen_coords.x >= clip_r
                 || screen_coords.y + screen_coords.h <= clip_t || screen_coords.y >= clip_b
                 || screen_coords.w <= 0.f || screen_coords.h <= 0.f) {
-                return;
+                return false;
             }
 
             const bool mirrored = !!(flags & ImgFlag_Mirrored);
@@ -386,7 +386,7 @@ void painter::draw_impl(SDL_Texture *texture, vec2i pos, vec2i offset, vec2i siz
             texture_coords.h = (int)std::lround(src_h);
             if (texture_coords.w <= 0 || texture_coords.h <= 0
                 || screen_coords.w < 0.5f || screen_coords.h < 0.5f) {
-                return;
+                return false;
             }
 
             // Re-place dst from the rounded src: rounding shifts the src by up to half a texel, which
@@ -407,6 +407,7 @@ void painter::draw_impl(SDL_Texture *texture, vec2i pos, vec2i offset, vec2i siz
     g_render.draw_sprite(sprite_draw_t{g_render.material(draw_tex, blend, linear), texture_coords.x, texture_coords.y, texture_coords.w, texture_coords.h,
       screen_coords.x, screen_coords.y, screen_coords.w, screen_coords.h, (uint8_t)mod_r, (uint8_t)mod_g,
       (uint8_t)mod_b, (uint8_t)mod_a, angle, !!(flags & ImgFlag_Mirrored)});
+    return true;
 }
 
 void painter::forget_grayscale_textures() {
@@ -438,19 +439,19 @@ SDL_Texture* painter::convertToGrayscale(SDL_Texture *tx, vec2i offset, vec2i si
     return gray_tx_ptr;
 }
 
-auto painter::draw_grayscale(SDL_Texture *texture, vec2i pos, vec2i offset, vec2i size, float scale_x, float scale_y,
-                             double angle, ImgFlags flags, bool force_linear) -> void {
+auto painter::draw_grayscale(SDL_Texture* texture, vec2i pos, vec2i offset, vec2i size, float scale_x, float scale_y,
+  double angle, ImgFlags flags, bool force_linear) -> bool {
     OZZY_PROFILER_FUNCTION();
     if (texture == nullptr) {
-        return;
+        return false;
     }
 
     SDL_Texture *grtx = convertToGrayscale(texture, offset, size);
-    if (!grtx) { 
-        return;
+    if (!grtx) {
+        return false;
     }
 
-    draw_impl(grtx, pos, vec2i{ 0, 0 }, size, COLOR_WHITE, scale_x, scale_y, angle, flags, force_linear);
+    return draw_impl(grtx, pos, vec2i{0, 0}, size, COLOR_WHITE, scale_x, scale_y, angle, flags, force_linear);
 }
 
 void painter::draw(const sprite &spr, vec2i pos, color color_mask, float scale_x, float scale_y, double angle, ImgFlags flags, const bool force_linear) {
