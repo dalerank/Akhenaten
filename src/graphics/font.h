@@ -9,28 +9,17 @@
 #include <stdint.h>
 #include <unordered_map>
 #include <array>
+#include <set>
+#include <string>
 
 using e_font_tokens_t = token_holder<e_font, FONT_SMALL_PLAIN, FONT_TYPES_MAX>;
 extern const e_font_tokens_t e_font_tokens;
-
-// True while the dynamic TTF atlas is active (non-English, or English with --font).
-struct font_options_t {
-    bool internal_only = false;
-    xstring custom_font;
-};
-
-font_options_t& font_options();
-
-bool font_use_utf();
-
-// True when styles alias one shared glyph atlas and are tinted at draw time.
-bool font_use_shared_rasters();
 
 using fonts_vec = std::array<e_font, 2>;
 
 struct font_glyph {
     uint32_t code; // code point
-    int imagid; // texture
+    int imagid;    // texture
     vec2i bearing;
 };
 
@@ -39,6 +28,8 @@ using font_mbsybols_t = std::array<multibyte_map_t, FONT_TYPES_MAX>;
 
 struct image_packer;
 struct imagepak_handle;
+class imagepak;
+struct game_language;
 
 struct font_definition {
     e_font font;
@@ -55,67 +46,84 @@ struct font_definition {
      * @param line_height Line height for the font
      * @return Offset to subtract from y coordinate
      */
-    int (*image_y_offset)(const uint8_t *c, int image_height, int line_height);
+    int (*image_y_offset)(const uint8_t* c, int image_height, int line_height);
 
     // Style colour from the localization font_config. Only consulted when the active pack
     // shares one white glyph atlas between styles (see font_config::raster_of).
     uint32_t color = 0xffffffffu;
 };
 
-/**
- * Gets the font definition for the specified font
- * @param font Font
- * @return Font definition
- */
-const font_definition* font_definition_for(e_font font);
-font_definition* font_definition_ref(e_font font);
+bool fill_font_packer_internal_only(image_packer& font_packer, imagepak_handle font_pack,
+  const font_configs_t& font_configs, const font_utf8_symbols_t& utf8_symbols, vfs::path symbols_font, int& cp_index);
 
-/**
- * Checks whether the font has a glyph for the passed character
- * @param character Character to check
- * @return Boolean true if this character can be drawn on the screen, false otherwise
- */
-bool font_can_display(const uint8_t* character);
+bool fill_font_packer_android(image_packer& font_packer, imagepak_handle font_pack, const font_configs_t& font_configs,
+  const font_utf8_symbols_t& utf8_symbols, vfs::path symbols_font, int& cp_index);
 
-/**
- * Gets the letter ID for the specified character and font
- * @param def Font definition
- * @param str Character string
- * @param num_bytes Out: number of bytes consumed by letter
- * @return Letter ID to feed into image_letter(), or -1 if c is no letter
- */
-font_glyph font_letter_id(const font_definition* def, const uint8_t* str, int* num_bytes);
-bool font_has_letter(const font_definition *def, const uint8_t *str);
-void font_set_letter_id(e_font font, uint32_t character, int imgid, vec2i bearing);
+bool fill_font_packer_pc(image_packer& font_packer, imagepak_handle font_pack, const font_configs_t& font_configs,
+  const font_utf8_symbols_t& utf8_symbols, vfs::path symbols_font, int& cp_index);
 
-bool fill_font_packer_internal_only(image_packer& font_packer,
-                                    imagepak_handle font_pack,
-                                    const font_configs_t &font_configs,
-                                    const font_utf8_symbols_t &utf8_symbols,
-                                    vfs::path symbols_font,
-                                    int &cp_index);
+class fonts_t {
+public:
+    fonts_t();
 
-bool fill_font_packer_android(image_packer& font_packer,
-                              imagepak_handle font_pack,
-                              const font_configs_t &font_configs,
-                              const font_utf8_symbols_t &utf8_symbols,
-                              vfs::path symbols_font,
-                              int &cp_index);
+    bool internal_only = false;
+    xstring custom_font;
 
-bool fill_font_packer_pc(image_packer& font_packer,
-                         imagepak_handle font_pack,
-                         const font_configs_t &font_configs,
-                         const font_utf8_symbols_t &utf8_symbols,
-                         vfs::path symbols_font,
-                         int &cp_index);
+    void init();
 
+    const font_definition* definition(e_font font) const;
 
-void font_atlas_regenerate();
-void font_add_missing_glyph(uint32_t codepoint);
-uint32_t base_color_for_font(e_font font);
+    /**
+     * Gets the letter ID for the specified character and font
+     * @param def Font definition
+     * @param str Character string
+     * @param num_bytes Out: number of bytes consumed by letter
+     * @return Letter ID to feed into image_letter(), or -1 if c is no letter
+     */
+    font_glyph letter_id(const font_definition* def, const uint8_t* str, int* num_bytes);
+    bool has_letter(const font_definition* def, const uint8_t* str) const;
 
-void font_enable_sg3_fallback();
+    /**
+     * Checks whether the font has a glyph for the passed character
+     * @param character Character to check
+     * @return Boolean true if this character can be drawn on the screen, false otherwise
+     */
+    bool can_display(const uint8_t* character);
 
-bool font_need_regeneration();
+    // True while the dynamic TTF atlas is active (non-English, or English with --font).
+    bool use_utf() const { return _use_utf_font; }
 
-const font_mbsybols_t &font_get_symbols();
+    // True when styles alias one shared glyph atlas and are tinted at draw time.
+    bool use_shared_rasters() const { return _use_shared_rasters; }
+
+    uint32_t base_color(e_font font) const;
+
+    void regenerate();
+    void refresh();
+    void enable_sg3_fallback();
+    void add_missing_glyph(uint32_t codepoint);
+    bool need_regeneration() const { return _needs_regeneration; }
+    void language_changed();
+
+private:
+    font_definition* definition_ref(e_font font);
+    void set_letter_id(e_font font, uint32_t character, int imgid, vec2i bearing);
+    std::string atlas_key(const game_language& lang) const;
+
+    const int* _font_mapping = nullptr;
+    std::array<font_definition, FONT_TYPES_MAX> _font_definitions;
+    font_mbsybols_t _mbsymbols;
+    std::set<uint32_t> _missing_glyphs;
+    bool _use_utf_font = false;
+    bool _force_utf_font = false; // set when Pharaoh_Fonts.sg3 is unavailable
+    bool _needs_regeneration = false;
+    bool _use_internal_only = false;
+    // True when the active localization reuses glyph atlases across styles
+    // (font_config::raster_of). Glyphs are then baked white and tinted per style.
+    bool _use_shared_rasters = false;
+    std::string _atlas_key;
+    const imagepak* _atlas_pak = nullptr;
+    uint32_t _atlas_entries = 0;
+};
+
+fonts_t& fonts();

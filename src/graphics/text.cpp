@@ -121,10 +121,10 @@ void text_draw_cursor(int x_offset, int y_offset, int is_insert, vec2i base_scre
 }
 
 int get_letter_height(const uint8_t* str, e_font font) {
-    const font_definition* def = font_definition_for(font);
+    const font_definition* def = fonts().definition(font);
     int num_bytes = 1;
 
-    const auto glyph = font_letter_id(def, str, &num_bytes);
+    const auto glyph = fonts().letter_id(def, str, &num_bytes);
     if (glyph.imagid < 0) {
         return 0;
     }
@@ -137,7 +137,7 @@ int text_get_width(const uint8_t* str, e_font font) {
         return 0;
     }
 
-    const font_definition* def = font_definition_for(font);
+    const font_definition* def = fonts().definition(font);
     int maxlen = 10000;
     int width = 0;
 
@@ -146,7 +146,7 @@ int text_get_width(const uint8_t* str, e_font font) {
         if (*str == ' ')
             width += def->space_width;
         else {
-            const auto glyph = font_letter_id(def, str, &num_bytes);
+            const auto glyph = fonts().letter_id(def, str, &num_bytes);
             if (glyph.imagid >= 0) {
                 const image_t* img = image_letter(glyph.imagid);
                 if (img != nullptr) {
@@ -169,7 +169,7 @@ int get_letter_width(const uint8_t* str, const font_definition* def, int* num_by
         return def->space_width;
     }
 
-    const auto glyph = font_letter_id(def, str, num_bytes);
+    const auto glyph = fonts().letter_id(def, str, num_bytes);
     if (glyph.imagid >= 0) {
         const image_t *letter = image_letter(glyph.imagid);
         return letter ? letter->width + def->letter_spacing : 0;
@@ -179,7 +179,7 @@ int get_letter_width(const uint8_t* str, const font_definition* def, int* num_by
 }
 
 static int get_word_width(const uint8_t* str, e_font font, int* out_num_chars) {
-    const font_definition* def = font_definition_for(font);
+    const font_definition* def = fonts().definition(font);
     int width = 0;
     int guard = 0;
     int word_char_seen = 0;
@@ -203,7 +203,7 @@ static int get_word_width(const uint8_t* str, e_font font, int* out_num_chars) {
             num_chars += 1;
         } else {
             // Normal character (including UTF-8 multi-byte sequences)
-            const auto glyph = font_letter_id(def, str, &num_bytes);
+            const auto glyph = fonts().letter_id(def, str, &num_bytes);
             if (glyph.imagid >= 0) {
                 const image_t* img = image_letter(glyph.imagid);
                 if (img != nullptr) {
@@ -234,7 +234,7 @@ static int get_word_width(const uint8_t* str, e_font font, int* out_num_chars) {
 }
 
 uint32_t text_get_max_length_for_width(const uint8_t* str, int length, e_font font, unsigned int requested_width, int invert) {
-    const font_definition* def = font_definition_for(font);
+    const font_definition* def = fonts().definition(font);
     if (!length)
         length = string_length(str);
 
@@ -305,7 +305,7 @@ uint32_t text_get_max_length_for_width(const uint8_t* str, int length, e_font fo
 
 void text_ellipsize(uint8_t* str, e_font font, int requested_width) {
     uint8_t* orig_str = str;
-    const font_definition* def = font_definition_for(font);
+    const font_definition* def = fonts().definition(font);
     int ellipsis_width = get_ellipsis_width(font);
     int maxlen = 10000;
     int width = 0;
@@ -318,7 +318,7 @@ void text_ellipsize(uint8_t* str, e_font font, int requested_width) {
         if (*str == ' ')
             width += def->space_width;
         else {
-            const auto glyph = font_letter_id(def, str, &num_bytes);
+            const auto glyph = fonts().letter_id(def, str, &num_bytes);
             if (glyph.imagid >= 0) {
                 const image_t *letter = image_letter(glyph.imagid);
                 if (letter) {
@@ -352,7 +352,7 @@ int text_draw(const uint8_t *str, int x, int y, e_font font, color color) {
 int text_draw(painter &ctx, const uint8_t* str, int x, int y, e_font font, color color, float scale) {
     y = y - 3;
 
-    const font_definition* def = font_definition_for(font);
+    const font_definition* def = fonts().definition(font);
     if (!def) {
         return 0;
     }
@@ -373,7 +373,7 @@ int text_draw(painter &ctx, const uint8_t* str, int x, int y, e_font font, color
         int num_bytes = 1;
 
         if ((unsigned char)*str >= ' ') {
-            auto glyph = font_letter_id(def, str, &num_bytes);
+            auto glyph = fonts().letter_id(def, str, &num_bytes);
             int width = 0;
 
             // '@' is the Julius invisible number-prefix marker (no glyph in Pharaoh_Fonts).
@@ -385,7 +385,7 @@ int text_draw(painter &ctx, const uint8_t* str, int x, int y, e_font font, color
             }
 
             if (glyph.imagid < 0) {
-                glyph = font_letter_id(def, (uint8_t*)"?", &num_bytes);
+                glyph = fonts().letter_id(def, (uint8_t*)"?", &num_bytes);
             }
 
             if (*str == ' ' || *str == '_') {
@@ -559,7 +559,7 @@ static bool multiline_take_next_line(pcstr* io_str, int* io_has_more, pcstr full
 }
 
 int text_draw_multiline(xstring strkey, vec2i offset, int box_width, e_font font, uint32_t color) {
-    int line_height = font_definition_for(font)->line_height;
+    int line_height = fonts().definition(font)->line_height;
     if (line_height < 11)
         line_height = 11;
 
@@ -588,7 +588,7 @@ int text_draw_multiline(xstring strkey, vec2i offset, int box_width, e_font font
 }
 
 int text_draw_multiline_centered(xstring strkey, vec2i offset, int box_width, e_font font, uint32_t color) {
-    int line_height = font_definition_for(font)->line_height;
+    int line_height = fonts().definition(font)->line_height;
     if (line_height < 11) {
         line_height = 11;
     }
@@ -628,7 +628,7 @@ bool text_multiline_cursor_screen_pos(pcstr utf8_full, int cursor_utf8_byte, vec
         cursor_utf8_byte = full_len;
     }
 
-    int line_height = font_definition_for(font)->line_height;
+    int line_height = fonts().definition(font)->line_height;
     if (line_height < 11) {
         line_height = 11;
     }

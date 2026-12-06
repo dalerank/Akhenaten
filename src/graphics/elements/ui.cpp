@@ -415,7 +415,7 @@ void ui::panel_abs(vec2i pos, vec2i size_blocks, UiFlags flags) {
 }
 
 static int text_advance(pcstr str, e_font font) {
-    const font_definition* def = font_definition_for(font);
+    const font_definition* def = fonts().definition(font);
     if (!str || !*str || !def) {
         return 0;
     }
@@ -692,7 +692,7 @@ generic_button& ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, 
         font = fonts[0];
     }
 
-    const int symbolh = font_definition_for(font)->line_height;
+    const int symbolh = ::fonts().definition(font)->line_height;
     if (splittext) {
         svector<bstring128, 4> labels;
         string_to_array_t(labels, label, '\n');
@@ -2286,7 +2286,7 @@ void ui::etext::draw(UiFlags flags) {
     } else if (!!(_flags & UiFlags_AlignCentered)) {
         int additionaly = 0;
         if (pxsize().y > 0) {
-            const int symbolh = font_definition_for(_font)->line_height;
+            const int symbolh = fonts().definition(_font)->line_height;
             additionaly = ((size.y - symbolh) * 0.5f);
         }
         if (_shadow_color) {
@@ -2296,7 +2296,7 @@ void ui::etext::draw(UiFlags flags) {
         push(cmd_t::text_centered, Pos{scr_pos + vec2i{0, additionaly}}, BoxWidth{size.x}, Font{_font},
           TextColor{_color}, Caption{_text.c_str()});
     } else if (!!(_flags & UiFlags_AlignYCentered)) {
-        const int symbolh = font_definition_for(_font)->line_height;
+        const int symbolh = fonts().definition(_font)->line_height;
         if (_shadow_color) {
             push(cmd_t::text_colored, Pos{scr_pos + vec2i{1, (size.y - symbolh) / 2}}, Font{_font},
               TextColor{_shadow_color}, Caption{_text.c_str()});
@@ -2304,7 +2304,7 @@ void ui::etext::draw(UiFlags flags) {
         push(cmd_t::text_colored, Pos{scr_pos + vec2i{0, (size.y - symbolh) / 2}}, Font{_font}, TextColor{_color},
           Caption{_text.c_str()});
     } else if (!!(_flags & UiFlags_Rich)) {
-        const int symbolh = font_definition_for(_font)->line_height;
+        const int symbolh = fonts().definition(_font)->line_height;
         int maxlines = pxsize().y > 0 ? std::max(1, pxsize().y / symbolh) : 0xff;
 
         int rwrap = _wrap <= 0 ? size.x : _wrap;

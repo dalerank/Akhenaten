@@ -182,11 +182,11 @@ void painter::draw_rect(vec2i start, vec2i size, color color) {
 
 const image_t *painter::img_letter(const image_t *img, e_font font, int letter_id, int x, int y, color color_mask, float scale) {
     if (!color_mask) {
-        color_mask = base_color_for_font(font);
+        color_mask = fonts().base_color(font);
     }
 
     if (font == FONT_SMALL_SHADED) {
-        if (font_use_utf()) {
+        if (fonts().use_utf()) {
             // Thin antialiased TTF glyphs wash a single black pass out; accumulate it to
             // match the opaque 1-bit bitmap shadow.
             draw_image(img, vec2i{ x + 1, y + 1 }, COLOR_BLACK, scale);
@@ -197,7 +197,7 @@ const image_t *painter::img_letter(const image_t *img, e_font font, int letter_i
         }
     }
 
-    if (font_use_utf() && (font == FONT_NORMAL_WHITE_ON_DARK || font == FONT_NORMAL_YELLOW)) {
+    if (fonts().use_utf() && (font == FONT_NORMAL_WHITE_ON_DARK || font == FONT_NORMAL_YELLOW)) {
         // The original bitmaps bake a dark top-left shadow next to each stroke.
         draw_image(img, vec2i{ x - 1, y - 1 }, COLOR_FONT_SHADOW, scale);
     }

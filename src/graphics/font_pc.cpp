@@ -18,7 +18,7 @@ inline void add_symbols_to_font_packer(image_packer &font_packer,
 
         // Aliased styles reuse another style's atlas, so every raster is baked white and
         // recoloured per style by painter::img_letter().
-        const uint32_t bake_color = font_use_shared_rasters() ? 0xffffffffu : fconfig.color;
+        const uint32_t bake_color = fonts().use_shared_rasters() ? 0xffffffffu : fconfig.color;
         uint8_t colors[4] = {
             uint8_t((bake_color >> 16) & 0xff),
             uint8_t((bake_color >> 8) & 0xff),

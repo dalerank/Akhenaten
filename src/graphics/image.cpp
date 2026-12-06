@@ -579,7 +579,7 @@ void images_t::load_all() {
       loaded_count(), is_loaded(PACK_SPR_MAIN) ? 1 : 0);
 
     if (!fonts_loaded) {
-        font_enable_sg3_fallback();
+        fonts().enable_sg3_fallback();
     }
 }
 
@@ -770,7 +770,7 @@ void images_t::recreate_textures() {
     }
 
     if (regenerate_fonts) {
-        font_atlas_regenerate();
+        fonts().regenerate();
     }
 }
 

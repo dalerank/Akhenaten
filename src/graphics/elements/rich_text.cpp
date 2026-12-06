@@ -68,8 +68,8 @@ int rich_text_t::init(pcstr text, vec2i ptext, int width_blocks, int height_bloc
 }
 
 void rich_text_t::set_fonts(e_font normal_font, e_font link_font) {
-    normal_font_def = font_definition_for(normal_font);
-    link_font_def = font_definition_for(link_font);
+    normal_font_def = fonts().definition(normal_font);
+    link_font_def = fonts().definition(link_font);
 }
 
 void rich_text_t::reset(int scroll_position) {
@@ -127,7 +127,7 @@ int rich_text_t::get_lexem_width(pcstr str, int in_link) {
             num_bytes = 1;
         } else if ((unsigned char)*str > ' ') {
             // normal char
-            const auto glyph = font_letter_id(normal_font_def, (const uint8_t*)str, &num_bytes);
+            const auto glyph = fonts().letter_id(normal_font_def, (const uint8_t*)str, &num_bytes);
             if (glyph.imagid >= 0) {
                 const image_t *letter = image_letter(glyph.imagid);
                 if (letter) {
@@ -207,7 +207,7 @@ int rich_text_t::get_word_width(pcstr str, int in_link, int* num_chars) {
             word_char_seen = 1;
         } else if ((unsigned char)*str > ' ') {
             // normal char
-            const auto glyph = font_letter_id(normal_font_def, (const uint8_t*)str, &num_bytes);
+            const auto glyph = fonts().letter_id(normal_font_def, (const uint8_t*)str, &num_bytes);
             if (glyph.imagid >= 0) {
                 const image_t *letter = image_letter(glyph.imagid);
                 if (letter) {
@@ -256,7 +256,7 @@ void rich_text_t::draw_line(painter &ctx, pcstr str, int x, int y, color clr, bo
             if (*(str + 1) == 'Y') {
                 str += 2;
                 long_colored_string = true;
-                def = font_definition_for(FONT_NORMAL_YELLOW);
+                def = fonts().definition(FONT_NORMAL_YELLOW);
             } else if (*(str + 1) == 'I') {
                 str += 2; // skip @I
                 int small_image_id = atoi(str);
@@ -308,7 +308,7 @@ void rich_text_t::draw_line(painter &ctx, pcstr str, int x, int y, color clr, bo
                 num_bytes = 1;
                 start_link = 0;
             } else {
-                const auto glyph = font_letter_id(def, (const uint8_t*)str, &num_bytes);
+                const auto glyph = fonts().letter_id(def, (const uint8_t*)str, &num_bytes);
                 if (glyph.imagid >= 0) {
                     if (start_link) {
                         if (num_bytes > 2) {

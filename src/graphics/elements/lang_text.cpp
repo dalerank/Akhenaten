@@ -13,11 +13,11 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_localization) {
 
 int lang_text_get_width(int group, int number, e_font font) {
     pcstr str = localization().get_string(group, number);
-    return text_get_width(str, font) + font_definition_for(font)->space_width;
+    return text_get_width(str, font) + fonts().definition(font)->space_width;
 }
 
 int lang_text_get_width(const char* str, e_font font) {
-    return text_get_width((const uint8_t*)str, font) + font_definition_for(font)->space_width;
+    return text_get_width((const uint8_t*)str, font) + fonts().definition(font)->space_width;
 }
 
 int lang_text_draw(int group, int number, int x_offset, int y_offset, e_font font, int box_width) {

@@ -77,7 +77,7 @@ static const uint8_t* font_test_str_ascii = (uint8_t*)(char*)"abcdefghijklmnopqr
 static const uint8_t* font_test_str_extended = (uint8_t*)(char*)"äáàâëéèêïíìîöóòôüúùûçñæßÄÉÜÑÆŒœÁÂÀÊÈÍÎÌÓÔÒÖÚÛÙ¡¿^°ÅØåø";
 
 static void debug_font_line(int* y, e_font font) {
-    int line_height = font_definition_for(font)->line_height;
+    int line_height = fonts().definition(font)->line_height;
     if (line_height < 11)
         line_height = 11;
     line_height += 5;

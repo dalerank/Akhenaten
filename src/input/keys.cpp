@@ -62,7 +62,7 @@ namespace {
 
         std::array<uint8_t, 10> internal_name{};
         encoding_from_utf8(key_name, internal_name.data(), (int)internal_name.size());
-        return font_can_display(internal_name.data());
+        return fonts().can_display(internal_name.data());
     }
 
     pcstr special_key_display_name(char c) {

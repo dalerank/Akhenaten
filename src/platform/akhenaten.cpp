@@ -105,8 +105,8 @@ static void apply_arguments() {
     images().options.log_resources = g_args.is_log_resources();
     images().options.save_debug_texture = g_args.is_save_debug_texture();
 
-    font_options().internal_only = g_args.no_resource();
-    font_options().custom_font = g_args.get_custom_font();
+    fonts().internal_only = g_args.no_resource();
+    fonts().custom_font = g_args.get_custom_font();
 
     graphics_set_screenshot_dir(g_args.get_screenshot_dir().c_str());
 

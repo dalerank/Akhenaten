@@ -233,7 +233,7 @@ static int convert_font_glyph_to_bigger_space(buffer* buf, const image_t* img) {
 }
 
 static void create_special_fonts(std::vector<image_t>* images, int start_index) {
-    for (int i = font_definition_for(FONT_SMALL_OUTLINED)->image_offset; i < images->size() - start_index; ++i) {
+    for (int i = fonts().definition(FONT_SMALL_OUTLINED)->image_offset; i < images->size() - start_index; ++i) {
         const image_t* img = &images->at(i + start_index);
         image_packer_rect* rect = &packer.rects[i + start_index];
         rect->input.width = img->width + 2;
@@ -242,10 +242,10 @@ static void create_special_fonts(std::vector<image_t>* images, int start_index) 
 }
 static bool is_font_glyph_in_range(const image_t &img, e_font font_start, e_font font_end) {
     int i = img.sgx_index - 201;
-    int starting_offset = font_definition_for(font_start)->image_offset;
+    int starting_offset = fonts().definition(font_start)->image_offset;
     int ending_offset = -1;
     if (font_end != FONT_TYPES_MAX)
-        ending_offset = font_definition_for(font_end)->image_offset;
+        ending_offset = fonts().definition(font_end)->image_offset;
     if (i >= starting_offset && (i < ending_offset || font_end == FONT_TYPES_MAX))
         return true;
     return false;
