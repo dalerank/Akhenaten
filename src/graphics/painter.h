@@ -44,15 +44,12 @@ struct painter {
     void fill_rect(vec2i p, vec2i size, color color);
     void draw_rect(vec2i p, vec2i size, color color);
 
-    static void forget_grayscale_textures();
-
 protected:
     bool draw_grayscale(SDL_Texture* texture, vec2i pos, vec2i offset, vec2i size, float scale_x = 1.f,
       float scale_y = 1.f, double angle = 0, ImgFlags flags = ImgFlag_None, bool force_linear = false);
     bool draw_impl(SDL_Texture* texture, vec2i pos, vec2i offset, vec2i size, color color = COLOR_MASK_NONE,
       float scale_x = 1.f, float scale_y = 1.f, double angle = 0, ImgFlags flags = ImgFlag_None,
-      bool force_linear = false);
-    SDL_Texture *convertToGrayscale(SDL_Texture *tx, vec2i offset, vec2i size);
+      bool force_linear = false, bool grayscale = false);
 };
 
 painter make_painter();

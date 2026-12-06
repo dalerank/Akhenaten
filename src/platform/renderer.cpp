@@ -25,7 +25,10 @@
 
 #include <string.h>
 #include <algorithm>
+#include <climits>
+#include <map>
 #include <set>
+#include <tuple>
 #include <vector>
 #include <utility>
 #include <string>
@@ -144,6 +147,8 @@ struct renderer_data_t {
         SDL_Rect former_viewport = {};
         render_clip_t former_clip = {};
     } saved_texture_target;
+
+    std::map<std::tuple<SDL_Texture*, int, int, int, int>, SDL_Texture*> grayscale_textures;
 
     int supports_yuv_textures;
     bool is_opengl_context;
@@ -382,14 +387,26 @@ void graphics_renderer_interface::draw_sprite(const sprite_draw_t& sprite) {
     g_sprite_list.back().clip = current_clip_id();
 }
 
+static void forget_grayscale_of(SDL_Texture* source) {
+    auto& textures = g_renderer_data.grayscale_textures;
+    auto it = textures.lower_bound(std::make_tuple(source, INT_MIN, INT_MIN, INT_MIN, INT_MIN));
+    while (it != textures.end() && std::get<0>(it->first) == source) {
+        if (it->second) {
+            SDL_DestroyTexture(it->second);
+        }
+        it = textures.erase(it);
+    }
+}
+
 void graphics_renderer_interface::destroy_texture(SDL_Texture* texture) {
     flush_sprites();
     if (texture) {
+        forget_grayscale_of(texture);
         SDL_DestroyTexture(texture);
     }
 }
 
-SDL_Texture* graphics_renderer_interface::create_grayscale_texture(SDL_Texture* tx, vec2i offset, vec2i size) {
+static SDL_Texture* create_grayscale_texture(SDL_Texture* tx, vec2i offset, vec2i size) {
     flush_sprites();
     auto& data = g_renderer_data;
     uint32_t format;
@@ -467,6 +484,31 @@ SDL_Texture* graphics_renderer_interface::create_grayscale_texture(SDL_Texture* 
     SDL_Texture* gray_tx_ptr = SDL_CreateTextureFromSurface(data.renderer, surface);
     SDL_FreeSurface(surface);
     return gray_tx_ptr;
+}
+
+SDL_Texture* graphics_renderer_interface::grayscale_texture(SDL_Texture* source, vec2i offset, vec2i size) {
+    if (!source) {
+        return nullptr;
+    }
+    auto& textures = g_renderer_data.grayscale_textures;
+    const auto key = std::make_tuple(source, offset.x, offset.y, size.x, size.y);
+    auto it = textures.find(key);
+    if (it != textures.end()) {
+        return it->second;
+    }
+    SDL_Texture* gray = create_grayscale_texture(source, offset, size);
+    textures.emplace(key, gray);
+    return gray;
+}
+
+void graphics_renderer_interface::forget_grayscale_textures() {
+    flush_sprites();
+    for (const auto& entry : g_renderer_data.grayscale_textures) {
+        if (entry.second) {
+            SDL_DestroyTexture(entry.second);
+        }
+    }
+    g_renderer_data.grayscale_textures.clear();
 }
 
 void graphics_renderer_interface::clear_screen(void) {
@@ -570,6 +612,7 @@ void graphics_renderer_interface::create_custom_texture(int type, int width, int
     flush_sprites();
     auto &data = g_renderer_data;
     if (data.custom_textures[type].texture) {
+        forget_grayscale_of(data.custom_textures[type].texture);
         SDL_DestroyTexture(data.custom_textures[type].texture);
         data.custom_textures[type].texture = 0;
     }
@@ -1116,6 +1159,7 @@ void load_unpacked_image(const image_t* img, const color* pixels) {
     data.unpacked_images[index].id = unpacked_image_id;
 
     if (data.unpacked_images[index].texture) {
+        forget_grayscale_of(data.unpacked_images[index].texture);
         SDL_DestroyTexture(data.unpacked_images[index].texture);
         data.unpacked_images[index].texture = 0;
     }
@@ -1134,6 +1178,7 @@ void load_unpacked_image(const image_t* img, const color* pixels) {
             SDL_FreeSurface(surface);
             return;
         }
+        forget_grayscale_of(data.unpacked_images[oldest_texture_index].texture);
         SDL_DestroyTexture(data.unpacked_images[oldest_texture_index].texture);
         data.unpacked_images[oldest_texture_index].texture = 0;
         data.unpacked_images[index].texture = SDL_CreateTextureFromSurface(data.renderer, surface);
@@ -1687,7 +1732,7 @@ void platform_renderer_invalidate_all_textures() {
 
     platform_renderer_invalidate_target_textures();
     images().recreate_textures();
-    painter::forget_grayscale_textures();
+    g_render.forget_grayscale_textures();
     icon_textures_forget();
 }
 

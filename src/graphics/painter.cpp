@@ -19,11 +19,6 @@
 
 #include <SDL.h>
 
-#include <map>
-#include <tuple>
-
-std::map<std::tuple<SDL_Texture*, int, int, int, int>, SDL_Texture*> grayscaled_txs;
-
 void painter::draw(SDL_Texture *texture, vec2i pos, vec2i offset, vec2i size, color color, float scale_x, float scale_y,
                    double angle, ImgFlags flags, const bool force_linear) {
     OZZY_PROFILER_FUNCTION();
@@ -205,7 +200,7 @@ const image_t* painter::img_isometric(int image_id, vec2i p, color color_mask, f
 }
 
 bool painter::draw_impl(SDL_Texture* texture, vec2i pos, vec2i offset, vec2i size, color color, float scale_x,
-  float scale_y, double angle, ImgFlags flags, const bool force_linear) {
+  float scale_y, double angle, ImgFlags flags, const bool force_linear, const bool grayscale) {
     main_thread::check("painter::draw_impl");
     OZZY_PROFILER_FUNCTION();
     if (texture == nullptr) {
@@ -226,11 +221,15 @@ bool painter::draw_impl(SDL_Texture* texture, vec2i pos, vec2i offset, vec2i siz
 
     SDL_Texture *draw_tex = nullptr;
     SDL_Rect texture_coords;
-    const bool found = res_atlas::enabled() && res_atlas::resolve(texture, offset, size, draw_tex, texture_coords);
+    const bool found
+      = !grayscale && res_atlas::enabled() && res_atlas::resolve(texture, offset, size, draw_tex, texture_coords);
     const bool resident = found && res_atlas::render_enabled();
     if (!resident) {
-        draw_tex = texture;
-        texture_coords = SDL_Rect{offset.x, offset.y, size.x, size.y};
+        draw_tex = grayscale ? g_render.grayscale_texture(texture, offset, size) : texture;
+        if (draw_tex == nullptr) {
+            return false;
+        }
+        texture_coords = grayscale ? SDL_Rect{0, 0, size.x, size.y} : SDL_Rect{offset.x, offset.y, size.x, size.y};
     }
 
     int mod_r = (color & COLOR_CHANNEL_RED) >> COLOR_BITSHIFT_RED;
@@ -353,48 +352,9 @@ bool painter::draw_impl(SDL_Texture* texture, vec2i pos, vec2i offset, vec2i siz
     return true;
 }
 
-void painter::forget_grayscale_textures() {
-    for (const auto& entry : grayscaled_txs) {
-        if (entry.second) {
-            g_render.destroy_texture(entry.second);
-        }
-    }
-    grayscaled_txs.clear();
-}
-
-SDL_Texture* painter::convertToGrayscale(SDL_Texture *tx, vec2i offset, vec2i size) {
-    if (!tx) {
-        return nullptr;
-    }
-
-    const auto key = std::make_tuple(tx, offset.x, offset.y, size.x, size.y);
-    auto it = grayscaled_txs.find(key);
-    if (it != grayscaled_txs.end()) {
-        return it->second;
-    }
-
-    SDL_Texture* gray_tx_ptr = g_render.create_grayscale_texture(tx, offset, size);
-    if (gray_tx_ptr && texture_alpha::is_straight(tx)) {
-        texture_alpha::mark_straight(gray_tx_ptr);
-    }
-    grayscaled_txs[key] = gray_tx_ptr;
-
-    return gray_tx_ptr;
-}
-
 auto painter::draw_grayscale(SDL_Texture* texture, vec2i pos, vec2i offset, vec2i size, float scale_x, float scale_y,
   double angle, ImgFlags flags, bool force_linear) -> bool {
-    OZZY_PROFILER_FUNCTION();
-    if (texture == nullptr) {
-        return false;
-    }
-
-    SDL_Texture *grtx = convertToGrayscale(texture, offset, size);
-    if (!grtx) {
-        return false;
-    }
-
-    return draw_impl(grtx, pos, vec2i{0, 0}, size, COLOR_WHITE, scale_x, scale_y, angle, flags, force_linear);
+    return draw_impl(texture, pos, offset, size, COLOR_WHITE, scale_x, scale_y, angle, flags, force_linear, true);
 }
 
 painter make_painter() {
