@@ -217,10 +217,10 @@ static int image_write_rows(const color *canvas, int canvas_width) {
     return 1;
 }
 
-static int image_write_canvas(painter &ctx) {
+static int image_write_canvas() {
     color *pixels = 0;
     pixels = (color *)malloc(sizeof(color) * screenshot.width * screenshot.height);
-    if (!g_render.save_screen_buffer(ctx, pixels, 0, 0, screen_width(), screen_height(), screen_width())) {
+    if (!g_render.save_screen_buffer(pixels, 0, 0, screen_width(), screen_height(), screen_width())) {
         free(pixels);
         return 0;
     }
@@ -263,8 +263,7 @@ static bool write_display_png(pcstr filename, bool notify) {
         return false;
     }
 
-    painter ctx = make_painter();
-    if (!image_write_canvas(ctx)) {
+    if (!image_write_canvas()) {
         logs::error("Error writing image");
         image_free();
         return false;
@@ -348,7 +347,6 @@ static void create_full_city_screenshot() {
     painter local_context;
     local_context.view = &view;
     local_context.global_render_scale = 1.f;
-    local_context.renderer = g_render.renderer();
 
     while ((size = image_request_rows()) != 0) {
         int y_offset = (current_height + canvas_height > mm_view.max.y) ? canvas_height - (mm_view.max.y - current_height) - TILE_Y_SIZE : 0;
@@ -364,7 +362,8 @@ static void create_full_city_screenshot() {
             view.go_to_pixel(vec2i{mm_view.min.x + width, current_height}, false);
             g_render.clear_screen();
             screen_city().draw_without_overlay(local_context, 0);
-            g_render.save_screen_buffer(local_context, &canvas[width], x_offset, TOP_MENU_HEIGHT + y_offset, image_section_width, canvas_height - y_offset, city_canvas_pixels.x);
+            g_render.save_screen_buffer(&canvas[width], x_offset, TOP_MENU_HEIGHT + y_offset, image_section_width,
+              canvas_height - y_offset, city_canvas_pixels.x);
         }
 
         if (!image_write_rows(canvas, city_canvas_pixels.x)) {
@@ -414,13 +413,12 @@ static void create_minimap_screenshot() {
         image_free();
         return;
     }
-    painter ctx = make_painter();
 
     memset(canvas, 0, sizeof(color) * width_pixels * height_pixels);
     widget_minimap_draw({0, 0}, 1);
     g_render.clear_screen();
     g_render.draw_custom_texture(CUSTOM_IMAGE_MINIMAP, 0, 0, 1 / MINIMAP_SCALE);
-    g_render.save_screen_buffer(ctx, canvas, 0, 0, width_pixels, height_pixels, width_pixels);
+    g_render.save_screen_buffer(canvas, 0, 0, width_pixels, height_pixels, width_pixels);
     if (image_write_rows(canvas, width_pixels)) {
         image_finish();
         logs::info("Saved city map screenshot:", filename, 0);

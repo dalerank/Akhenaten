@@ -422,7 +422,6 @@ auto painter::draw_grayscale(SDL_Texture* texture, vec2i pos, vec2i offset, vec2
 painter make_painter() {
     painter ctx;
     ctx.view = &camera();
-    ctx.renderer = g_render.renderer();
     ctx.global_render_scale = g_render.scale();
 
     return ctx;

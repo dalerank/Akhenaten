@@ -56,7 +56,7 @@ struct graphics_renderer_interface {
     uint16_t material(SDL_Texture* texture, int blend, bool linear);
     void draw_sprite(const sprite_draw_t& sprite);
 
-    bool save_screen_buffer(painter& ctx, color* pixels, int x, int y, int width, int height, int row_width);
+    bool save_screen_buffer(color* pixels, int x, int y, int width, int height, int row_width);
 
     void create_custom_texture(int type, int width, int height);
     int has_custom_texture(int type);

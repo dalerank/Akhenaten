@@ -155,10 +155,13 @@ renderer_data_t g_renderer_data;
 
 static void flush_sprites();
 
-bool graphics_renderer_interface::save_screen_buffer(painter &ctx, color* pixels, int x, int y, int width, int height, int row_width) {
+bool graphics_renderer_interface::save_screen_buffer(color* pixels, int x, int y, int width, int height,
+  int row_width) {
     flush_sprites();
     SDL_Rect rect = {x, y, width, height};
-    return SDL_RenderReadPixels(ctx.renderer, &rect, SDL_PIXELFORMAT_ARGB8888, pixels, row_width * sizeof(color)) == 0;
+    return SDL_RenderReadPixels(g_renderer_data.renderer, &rect, SDL_PIXELFORMAT_ARGB8888, pixels,
+             row_width * sizeof(color))
+           == 0;
 }
 
 void graphics_renderer_interface::draw_line(vec2i start, vec2i end, color color) {

@@ -308,8 +308,7 @@ void video_writer_t::on_frame_end() {
 
     last_capture_ms = now;
 
-    ::painter ctx = make_painter();
-    if (!g_render.save_screen_buffer(ctx, slots[slot].data(), 0, 0, (int)sw, (int)sh, (int)sw)) {
+    if (!g_render.save_screen_buffer(slots[slot].data(), 0, 0, (int)sw, (int)sh, (int)sw)) {
         logs::error("VideoCapture: save_screen_buffer failed");
         last_capture_ms = 0;
         std::lock_guard<std::mutex> lock(queue_mu);

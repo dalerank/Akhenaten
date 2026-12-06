@@ -8,13 +8,11 @@
 #include "graphics/img_flags.h"
 
 struct viewport_t;
-struct SDL_Renderer;
 struct SDL_Texture;
 struct image_t;
 
 struct painter {
-    viewport_t *view;
-    SDL_Renderer *renderer;
+    viewport_t* view;
     float global_render_scale;
 
     /// When non-null, render_queue_t::push/push_sub push here instead of globals (for parallel tile rendering).
