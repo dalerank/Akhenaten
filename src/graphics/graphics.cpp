@@ -115,7 +115,7 @@ void ImageDraw::execute_render_command(painter& ctx, const render_command_t& com
         break;
 
     case render_command_t::ert_draw_rect:
-        ctx.draw_rect(command.pixel, command.size, COLOR_RED);
+        ctx.draw_rect(command.pixel, command.size, mask);
         break;
     }
 
