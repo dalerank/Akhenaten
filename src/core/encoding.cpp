@@ -774,3 +774,8 @@ uint32_t encoding_utf8_decode(const uint8_t* str, int* out_bytes) {
     *out_bytes = length;
     return code;
 }
+
+bool encoding_is_cjk_codepoint(uint32_t cp) {
+    return (cp >= 0x2E80 && cp <= 0x9FFF) || (cp >= 0xAC00 && cp <= 0xD7AF) || (cp >= 0xF900 && cp <= 0xFAFF)
+           || (cp >= 0xFE30 && cp <= 0xFE4F) || (cp >= 0xFF00 && cp <= 0xFF65);
+}

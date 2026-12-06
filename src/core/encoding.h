@@ -64,5 +64,6 @@ void encoding_utf16_to_utf8(const uint16_t* input, char* output);
 void encoding_utf8_to_utf16(const char* input, uint16_t* output);
 
 uint32_t encoding_utf8_decode(const uint8_t* str, int* out_bytes);
+bool encoding_is_cjk_codepoint(uint32_t cp);
 
 #endif // CORE_ENCODING_H
