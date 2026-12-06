@@ -234,7 +234,7 @@ void render_queue_t::execute(painter& ctx, const render_command_t& command) {
         break;
 
     case render_command_t::ert_ornament:
-        ctx.img_ornament(command.image_id, command.base_id, command.pixel.x, command.pixel.y, mask, command.scale);
+        ctx.img_ornament(command.image_id, command.base_id, command.pixel, mask, command.scale);
         break;
 
     case render_command_t::ert_sprite:
@@ -242,7 +242,7 @@ void render_queue_t::execute(painter& ctx, const render_command_t& command) {
         break;
 
     case render_command_t::ert_from_below:
-        ctx.img_from_below(command.image_id, command.pixel.x, command.pixel.y, mask, command.scale);
+        ctx.img_from_below(command.image_id, command.pixel, mask, command.scale);
         break;
 
     case render_command_t::ert_draw_rect:

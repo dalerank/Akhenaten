@@ -394,7 +394,8 @@ int text_draw(painter &ctx, const uint8_t* str, int x, int y, e_font font, color
                 const image_t* img = image_letter(glyph.imagid);
                 if (img != nullptr) {
                     int height = fonts().image_y_offset(str, img->height, def->line_height);
-                    ctx.img_letter(img, font, glyph.imagid, current_x, y - height - glyph.bearing.y, color, scale);
+                    ctx.img_letter(img, font, glyph.imagid, vec2i{current_x, y - height - glyph.bearing.y}, color,
+                      scale);
                     // get_word_width()/get_letter_width() count spacing only between letters of a word.
                     const bool word_ends = str[num_bytes] == ' ' || str[num_bytes] == '_' || str[num_bytes] == '\n' || str[num_bytes] == 0;
                     width = (img->width + (word_ends ? 0 : def->letter_spacing)) * scale;

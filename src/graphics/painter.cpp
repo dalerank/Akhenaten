@@ -104,7 +104,7 @@ const image_t *painter::img_sprite(int image_id, vec2i p, color color_mask, floa
     return img;
 }
 
-const image_t *painter::img_ornament(int image_id, int base_id, int x, int y, color color_mask, float scale) {
+const image_t* painter::img_ornament(int image_id, int base_id, vec2i p, color color_mask, float scale) {
     OZZY_PROFILER_FUNCTION();
 
     const image_t *img = image_get(image_id);
@@ -113,20 +113,19 @@ const image_t *painter::img_ornament(int image_id, int base_id, int x, int y, co
         return nullptr;
     }
     int ydiff = HALF_TILE_HEIGHT_PIXELS * (base->isometric_size() + 1);
-    x += base->animation.sprite_offset.x;
-    y += base->animation.sprite_offset.y - base->height + ydiff;
-    draw_image(img, vec2i{ x, y }, color_mask, scale);
+    p += base->animation.sprite_offset + vec2i{0, ydiff - base->height};
+    draw_image(img, p, color_mask, scale);
     return img;
 }
 
-const image_t *painter::img_from_below(int image_id, int x, int y, color color_mask, float scale) {
+const image_t* painter::img_from_below(int image_id, vec2i p, color color_mask, float scale) {
     OZZY_PROFILER_FUNCTION();
 
     const image_t *img = image_get(image_id);
     if (!img) {
         return nullptr;
     }
-    draw_image(img, vec2i{ x, y - img->height }, color_mask, scale);
+    draw_image(img, p - vec2i{0, img->height}, color_mask, scale);
     return img;
 }
 
@@ -140,17 +139,18 @@ void painter::draw_rect(vec2i start, vec2i size, color color) {
     g_render.draw_rect(start, size, color);
 }
 
-const image_t *painter::img_letter(const image_t *img, e_font font, int letter_id, int x, int y, color color_mask, float scale) {
+const image_t* painter::img_letter(const image_t* img, e_font font, int letter_id, vec2i p, color color_mask,
+  float scale) {
     const font_definition* def = fonts().definition(font);
     if (!color_mask) {
         color_mask = def->tint;
     }
 
     for (int i = 0; i < def->shadow_passes; ++i) {
-        draw_image(img, vec2i{x, y} + def->shadow_offset, def->shadow_color, scale);
+        draw_image(img, p + def->shadow_offset, def->shadow_color, scale);
     }
 
-    draw_image(img, vec2i{ x, y }, color_mask, scale);
+    draw_image(img, p, color_mask, scale);
     return img;
 }
 
