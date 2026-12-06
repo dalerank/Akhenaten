@@ -145,4 +145,4 @@ inline bool image_has_isometric_top_pixels(const image_t *img) {
     return img && (img->isometric_top_height > 0 || (img->has_isometric_top && img->isometric_box_height > 0));
 }
 
-int image_copy_to_atlas(const image_t& img);
+int image_copy_to_atlas(const image_t& img, const color* pixels);

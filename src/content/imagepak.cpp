@@ -737,7 +737,7 @@ bool imagepak::load_zip_pak(vfs::path pak, int starting_index) {
         img.atlas.offset = rect.output.pos;
 
         // load and convert image bitmap data
-        image_copy_to_atlas(img);
+        image_copy_to_atlas(img, static_cast<const color*>(static_cast<SDL_Surface*>(img.temp.surface)->pixels));
     }
 
     // create textures from atlas data

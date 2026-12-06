@@ -13,8 +13,7 @@
 #include "core/svector.h"
 #include "core/log.h"
 #include "core/profiler.h"
-
-#include <SDL.h>
+#include "core/system_time.h"
 
 #include <algorithm>
 #include <array>
@@ -25,10 +24,9 @@
 
 constexpr uint8_t first_pak_slot = PACK_NONE + 1;
 
-int image_copy_to_atlas(const image_t &img) {
+int image_copy_to_atlas(const image_t& img, const color* pixels) {
     int pixels_count = 0;
     atlas_data_t *p_atlas = img.atlas.p_atlas;
-    color *pixels = (color *)((SDL_Surface *)img.temp.surface)->pixels;
 
     for (int y = 0; y < img.height; y++) {
         color *pixel = &p_atlas->temp.pixel_buffer[(img.atlas.offset.y + y) * p_atlas->width + img.atlas.offset.x];
@@ -356,14 +354,15 @@ bool images_t::ensure_loaded(int pak_id, e_load_caller caller) {
         logs::info("VFS: pak-queue: sync load id=%d name=%s", pak_id, pak.config.name.c_str());
     }
 
-    const Uint32 t0 = SDL_GetTicks();
+    timer load_timer;
+    load_timer.start();
 
     if (!load_pak(pak_id, pak_source_of(pak))) {
         logs::warn("VFS: pak-queue: fail id=%d name=%s", pak_id, pak.config.name.c_str());
         return false;
     }
 
-    const Uint32 elapsed = SDL_GetTicks() - t0;
+    const uint32_t elapsed = load_timer.get_elapsed_ms();
     logs::info("VFS: pak-queue: done id=%d name=%s entries=%u pages=%zu ms=%u", pak_id, pak.config.name.c_str(),
       pak.entries_num, pak.handle->atlas_pages.size(), elapsed);
     return true;

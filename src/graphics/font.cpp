@@ -511,7 +511,7 @@ void fonts_t::place_glyphs(image_packer& font_packer, imagepak_slot& font_pack, 
         img.atlas.p_atlas = p_data;
         img.atlas.offset = rect.output.pos;
 
-        image_copy_to_atlas(img);
+        image_copy_to_atlas(img, static_cast<const color*>(static_cast<SDL_Surface*>(img.temp.surface)->pixels));
 
         int image_id = font_pack.handle->global_image_index_offset + i;
         assert(image_id < 0xffff);
