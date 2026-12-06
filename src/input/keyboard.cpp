@@ -205,10 +205,16 @@ e_key_mode keyboard_t::modifiers() {
 
 void keyboard_t::include_cursor_in_viewport() {
     // first check if we can keep the viewport
-    int new_start = viewport_start;
-    int new_end = text_get_max_length_for_width(text, length - new_start, font, box_width, 0);
-    if (cursor_position >= new_start && cursor_position < new_end && new_start + new_end < length)
+    const int new_start = viewport_start;
+    const int fit = new_start < length
+                      ? text_get_max_length_for_width(text + new_start, length - new_start, font, box_width, 0)
+                      : 0;
+    if (cursor_position >= new_start && cursor_position < new_start + fit) {
+        if (new_start + fit >= length) {
+            set_viewport_to_end();
+        }
         return;
+    }
     if (cursor_position <= viewport_cursor_position) {
         // move toward start
         int maxlen
