@@ -186,7 +186,7 @@ bool GamestateLoadDetail::load_mission_map_raw(int scenario_id, const char *map_
     }
 
     // Map files do not store carry savings / troops / campaign rank; preserve across pre_load().
-    const uint16_t saved_carry = city_kingdome().campaign_carry_personal_savings;
+    const int32_t saved_carry = city_kingdome().campaign_carry_personal_savings;
     const int32_t saved_rank = scenario().campaign_mission_rank;
     const campaign_carry_t saved_troops = campaign_carry();
 

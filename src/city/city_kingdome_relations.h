@@ -32,10 +32,10 @@ struct city_kingdome_t {
     uint8_t salary_amount;
     int8_t kingdom_salary_penalty;
     int32_t donate_amount;
-    uint16_t personal_savings;
+    int32_t personal_savings;
     // Savings carried over from the previous campaign mission
     //  survives pre_load and is applied on next mission start
-    uint16_t campaign_carry_personal_savings;
+    int32_t campaign_carry_personal_savings;
     xstring player_name_adversary;
     xstring player_name;
     // Temp storage for carrying over player name to next campaign mission

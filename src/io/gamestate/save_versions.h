@@ -51,6 +51,6 @@
 //  202 akhenaten: royal tombs in the OG part-chain layout (part, stage, work, worker, lamp stock per record)
 //  203 akhenaten: city state in one section per area (city_finance, city_population, ...) instead of the OG city_player
 //  layout
-//  204 akhenaten: city_finance ledger as int32, OG salary slots, grain wages saved
+//  204 akhenaten: city_finance ledger and city_kingdome savings as int32, OG salary slots, grain wages saved
 constexpr uint32_t latest_save_version = 204;
 constexpr uint32_t min_save_version = 203;
