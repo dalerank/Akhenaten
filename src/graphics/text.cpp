@@ -501,9 +501,7 @@ static bool multiline_take_next_line(pcstr* io_str, int* io_has_more, pcstr full
         return false;
     }
 
-    for (int i = 0; i < 1000; i++) {
-        tmp_line[i] = 0;
-    }
+    constexpr int line_capacity = (int)sizeof(tmp_line) - 1;
 
     pcstr line_byte_begin = *io_str;
     pcstr str = *io_str;
@@ -530,6 +528,16 @@ static bool multiline_take_next_line(pcstr* io_str, int* io_has_more, pcstr full
             visual_begin_set = true;
         }
 
+        if (line_index + word_num_chars > line_capacity) {
+            if (line_index > 0) {
+                break;
+            }
+            word_num_chars = line_capacity;
+            while (word_num_chars > 0 && (((const uint8_t*)str)[word_num_chars] & 0xC0) == 0x80) {
+                --word_num_chars;
+            }
+        }
+
         for (int i = 0; i < word_num_chars; i++) {
             tmp_line[line_index++] = *str++;
         }
@@ -549,6 +557,7 @@ static bool multiline_take_next_line(pcstr* io_str, int* io_has_more, pcstr full
         }
     }
 
+    tmp_line[line_index] = 0;
     *io_str = str;
     *io_has_more = has_more;
     *out_begin_idx = (int)(line_byte_begin - full_start);
