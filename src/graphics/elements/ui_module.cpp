@@ -13,9 +13,9 @@ void (*large_label_draw)(vec2i, int, int) = ui::textured::large_label_draw;
 
 void ANK_REGISTER_APPLICATION_MODULE(ui_module_init) {
     button_border_draw
-      = images().options.no_resource ? ui::no_resource::button_border_fill : ui::textured::button_border_draw;
-    graphics_draw_background = images().options.no_resource ? ui::no_resource::graphics_draw_background
-                                                            : ui::textured::graphics_draw_background;
+      = images().options().no_resource ? ui::no_resource::button_border_fill : ui::textured::button_border_draw;
+    graphics_draw_background = images().options().no_resource ? ui::no_resource::graphics_draw_background
+                                                              : ui::textured::graphics_draw_background;
     large_label_draw
-      = images().options.no_resource ? ui::no_resource::large_label_fill : ui::textured::large_label_draw;
+      = images().options().no_resource ? ui::no_resource::large_label_fill : ui::textured::large_label_draw;
 }

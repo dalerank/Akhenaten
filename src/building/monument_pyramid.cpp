@@ -267,7 +267,6 @@ int annex_building_image(e_building_type complex_type, e_building_type annex_typ
 
     const auto &ax = building_static_params::get(annex_type).animations["base"];
     const int group = ax.id > 0 ? ax.id : 9;
-    image_ensure_pak_loaded(pack);
     const int base = image_id_from_group(pack, group);
     if (base <= 0) {
         return 0;

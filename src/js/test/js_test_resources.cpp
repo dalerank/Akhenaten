@@ -44,12 +44,12 @@ static bool __test_data_dir_from_cli() {
 ANK_FUNCTION(__test_data_dir_from_cli);
 
 static int __test_paks_loaded() {
-    return image_paks_loaded_count();
+    return images().loaded_count();
 }
 ANK_FUNCTION(__test_paks_loaded);
 
 static bool __test_pak_loaded(pcstr name) {
-    return image_pak_is_loaded(xstring(name));
+    return images().is_loaded(images().find_pak(xstring(name)));
 }
 ANK_FUNCTION_1(__test_pak_loaded);
 
@@ -113,7 +113,7 @@ static int __test_pak_first_image(pcstr name) {
 ANK_FUNCTION_1(__test_pak_first_image);
 
 static void __test_image_unload_pak(pcstr name) {
-    image_unload_pak(test_pak_id(name));
+    images().unload(test_pak_id(name));
 }
 ANK_FUNCTION_1(__test_image_unload_pak);
 
@@ -128,9 +128,9 @@ static bool __test_pak_ensure_from_worker(pcstr name) {
     if (pak_id < 0) {
         return false;
     }
-    image_unload_pak(pak_id);
+    images().unload(pak_id);
     bool worker_result = true;
-    std::thread worker([&] { worker_result = image_ensure_pak_loaded(pak_id); });
+    std::thread worker([&] { worker_result = images().ensure_loaded(pak_id); });
     worker.join();
 
     const auto& pak = *images().slot(pak_id);

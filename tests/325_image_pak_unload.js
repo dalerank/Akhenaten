@@ -1,6 +1,6 @@
 // image_get caches only what it returns (a miss used to cache image 98 of Pharaoh_General, so the
 // second lookup of a missing id returned someone else's sprite), image_id_from_group keeps a missing
-// pack missing at any offset, and image_unload_pak drops the handle, the status and the cache range.
+// pack missing at any offset, and images().unload drops the handle, the status and the cache range.
 
 var __test325_ok = false
 

@@ -10,6 +10,7 @@
 #include "platform/screen.h"
 #include "platform/cursor.h"
 #include "graphics/image_groups.h"
+#include "graphics/imagepak_holder.h"
 #include "graphics/painter.h"
 #include "graphics/render_stats.h"
 #include "graphics/residency_atlas.h"
@@ -1685,7 +1686,7 @@ void platform_renderer_invalidate_all_textures() {
     }
 
     platform_renderer_invalidate_target_textures();
-    image_recreate_all_textures();
+    images().recreate_textures();
     painter::forget_grayscale_textures();
     icon_textures_forget();
 }

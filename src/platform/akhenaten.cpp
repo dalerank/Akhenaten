@@ -101,9 +101,7 @@ static const char *const ENGINE_DATA_FILES[] = {
 
 // Abort when engine packs are missing from Data/ (or data/ on case-sensitive FS).
 static void apply_arguments() {
-    images().options.no_resource = g_args.no_resource();
-    images().options.log_resources = g_args.is_log_resources();
-    images().options.save_debug_texture = g_args.is_save_debug_texture();
+    images().set_options({g_args.no_resource(), g_args.is_log_resources(), g_args.is_save_debug_texture()});
 
     fonts().internal_only = g_args.no_resource();
     fonts().custom_font = g_args.get_custom_font();
@@ -633,7 +631,7 @@ void akhenaten_launcher_t::run_and_draw() {
             game.update();
         }
 
-        image_paks_pump();
+        images().pump();
 
         Uint32 time_between_run_and_draw = SDL_GetTicks();
 

@@ -241,7 +241,7 @@ std::string fonts_t::atlas_key(const game_language& lang) const {
     std::string key
       = str(lang.lang) + '\n' + str(lang.font) + '\n' + str(lang.symbols) + '\n' + str(custom_font) + '\n';
     key += lang.is_bitmap_font ? '1' : '0';
-    key += image_pak_is_loaded(PACK_FONT) ? '1' : '0';
+    key += images().is_loaded(PACK_FONT) ? '1' : '0';
     key += internal_only ? '1' : '0';
     for (const auto& cfg : lang.font_configs) {
         char row[128];
@@ -280,7 +280,7 @@ void fonts_t::update() {
 }
 
 void fonts_t::select_mode(const game_language& lang) {
-    _ttf_layout = !lang.is_bitmap_font || !image_pak_is_loaded(PACK_FONT) || !custom_font.empty();
+    _ttf_layout = !lang.is_bitmap_font || !images().is_loaded(PACK_FONT) || !custom_font.empty();
     if (_mode != e_font_mode::internal_glcd) {
         _mode = _ttf_layout ? e_font_mode::ttf : e_font_mode::sg3_bitmap;
     }
@@ -340,7 +340,7 @@ font_utf8_symbols_t fonts_t::symbol_set(const game_language& lang) const {
 }
 
 static int glyph_id_budget(const imagepak_handle& font_pack) {
-    return std::max(0, image_pak_ids_end(PACK_CUSTOM_FONT) - font_pack.index);
+    return std::max(0, images().ids_end(PACK_CUSTOM_FONT) - font_pack.index);
 }
 
 static void drop_symbols_over_id_budget(font_utf8_symbols_t& symbols, int raster_styles,
@@ -355,7 +355,7 @@ static void drop_symbols_over_id_budget(font_utf8_symbols_t& symbols, int raster
 }
 
 void fonts_t::clear_atlas(imagepak_handle& font_pack) {
-    image_invalidate_pak_cache(PACK_CUSTOM_FONT);
+    images().invalidate_cache(PACK_CUSTOM_FONT);
     for (auto& mbmap : _mbsymbols) {
         mbmap.clear();
     }
@@ -581,7 +581,7 @@ bool fonts_t::append_pending_glyphs() {
     const std::vector<uint32_t> codepoints(_pending_glyphs.begin(), _pending_glyphs.end());
     _pending_glyphs.clear();
 
-    image_invalidate_pak_cache(PACK_CUSTOM_FONT);
+    images().invalidate_cache(PACK_CUSTOM_FONT);
     image_packer font_packer;
     const vec2i max_texture_sizes = g_render.get_max_image_size();
     font_packer.init(count, max_texture_sizes);
@@ -657,7 +657,7 @@ void fonts_t::enable_sg3_fallback() {
     resolve_letter_styles();
     regenerate();
     // Treat custom atlas as the active font pack for readiness checks.
-    images().fonts_loaded = !glyphs(FONT_SMALL_PLAIN).empty();
+    images().set_fonts_ready(!glyphs(FONT_SMALL_PLAIN).empty());
 }
 
 void fonts_t::add_missing_glyph(uint32_t codepoint) {

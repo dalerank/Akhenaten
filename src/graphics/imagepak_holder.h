@@ -74,9 +74,11 @@ public:
         bool save_debug_texture = false;
     };
 
-    options_t options;
-    bool fonts_loaded = false;
-    bool allow_updata_on_load = false;
+    const options_t& options() const { return _options; }
+    void set_options(const options_t& opts) { _options = opts; }
+    bool fonts_ready() const { return _fonts_ready; }
+    void set_fonts_ready(bool ready) { _fonts_ready = ready; }
+    bool startup_loading() const { return _startup_loading; }
 
     void load_config();
     void load_all();
@@ -96,8 +98,10 @@ public:
     void unmount_mod_pak(int pak_id);
 
     bool request(int pak_id);
+    bool request(const xstring& name);
     bool ensure_loaded(int pak_id);
     void pump();
+    // The only way to drop a pack: clears its image cache range, deletes the handle and resets the status.
     void unload(int pak_id);
     void invalidate_cache(int pak_id);
     void recreate_textures();
@@ -121,6 +125,9 @@ private:
     int find_pak_scan(const xstring& key) const;
 
     bool common_inited = false;
+    options_t _options;
+    bool _fonts_ready = false;
+    bool _startup_loading = false;
 
     stable_array<imagepak_handle> pak_list;
     std::unique_ptr<std::atomic<const image_t*>[]> image_cache;
@@ -137,5 +144,3 @@ private:
 };
 
 images_t& images();
-
-void image_data_touch(const imagepak_handle& h);

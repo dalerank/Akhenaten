@@ -829,7 +829,7 @@ bool has_required_game_files(pcstr dir) {
         logs::warn("install check: missing Data/ folder under %s", root.c_str());
         return false;
     }
-    // Pharaoh_Fonts.sg3 is optional — image_load_paks falls back to TTF/GLCD.
+    // Pharaoh_Fonts.sg3 is optional — images().load_all() falls back to TTF/GLCD.
     const fs::path expansion = find_entry_any_case(data, "Expansion.sg3");
     const fs::path sprmain2 = find_entry_any_case(data, "SprMain2.sg3");
     const bool cleopatra = (!expansion.empty() && fs::is_regular_file(expansion, ec))

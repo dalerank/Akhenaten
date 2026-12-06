@@ -23,6 +23,7 @@
 #include "editor/editor.h"
 #include "game/file_editor.h"
 #include "graphics/image.h"
+#include "graphics/imagepak_holder.h"
 #include "graphics/video.h"
 #include "graphics/window.h"
 #include "input/scroll.h"
@@ -143,7 +144,7 @@ bool game_init(game_opts opts) {
     const vfs::path user_maps = vfs::user_maps_folder();
     vfs::create_folders(user_maps.empty() ? data_folder(vfs::MAPS_FOLDER) : user_maps);
 
-    image_load_paks();
+    images().load_all();
 
     mods_manager().init({g_args.get_mods_directory().c_str(), g_args.is_integral_tests()});
     mods_manager().load();

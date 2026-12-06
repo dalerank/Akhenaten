@@ -20,7 +20,7 @@ bool game_debug_show_properties_object(const imagepak_handle& ipak) {
 
     bool go = true;
     if (common_open) {
-        image_data_touch(ipak);
+        images().ensure_loaded(ipak.id);
 
         const auto &names = ipak.handle->names();
         const auto &ids = ipak.handle->image_ids(); 

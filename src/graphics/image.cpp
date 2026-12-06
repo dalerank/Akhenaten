@@ -41,18 +41,6 @@ int image_copy_to_atlas(const image_t &img) {
     return pixels_count;
 }
 
-void image_data_touch(const imagepak_handle& h) {
-    images().ensure_loaded(h.id);
-}
-
-bool image_data_fonts_ready() {
-    return images().fonts_loaded;
-}
-
-bool image_data_render_on_new_loadpacks() {
-    return images().allow_updata_on_load;
-}
-
 imagepak_handle* images_t::slot(int pak_id) {
     return (pak_id >= 0 && pak_id < static_cast<int>(pak_list.size())) ? &pak_list[pak_id] : nullptr;
 }
@@ -68,7 +56,7 @@ void images_t::dequeue(int pak_id) {
     }
 
     load_queue.erase(it);
-    if (options.log_resources) {
+    if (_options.log_resources) {
         logs::info("VFS: pak-queue: dequeue on sync id=%d queue_size=%zu", pak_id, load_queue.size());
     }
 }
@@ -280,14 +268,6 @@ bool images_t::is_loaded(int pak_id) const {
     return pak != nullptr && pak->handle != nullptr && pak->load_status == IMAGEPAK_LOAD_LOADED;
 }
 
-bool image_pak_is_loaded(int pak_id) {
-    return images().is_loaded(pak_id);
-}
-
-bool image_pak_is_loaded(const xstring &name) {
-    return images().is_loaded(images().find_pak(name));
-}
-
 int images_t::ids_end(int pak_id) {
     const imagepak_handle* pak = slot(pak_id);
     if (pak == nullptr) {
@@ -309,20 +289,12 @@ int images_t::ids_end(int pak_id) {
     return end;
 }
 
-int image_pak_ids_end(int pak_id) {
-    return images().ids_end(pak_id);
-}
-
 int images_t::loaded_count() const {
     int count = 0;
     for (size_t i = 0; i < pak_list.size(); ++i) {
         count += is_loaded(static_cast<int>(i)) ? 1 : 0;
     }
     return count;
-}
-
-int image_paks_loaded_count() {
-    return images().loaded_count();
 }
 
 bool images_t::image_cached(int id) const {
@@ -420,10 +392,6 @@ bool images_t::ensure_loaded(int pak_id) {
     return ensure_loaded(pak_id, load_sync);
 }
 
-bool image_ensure_pak_loaded(int pak_id) {
-    return images().ensure_loaded(pak_id);
-}
-
 bool images_t::request(int pak_id) {
     imagepak_handle* slot_ptr = slot(pak_id);
     if (slot_ptr == nullptr) {
@@ -440,14 +408,14 @@ bool images_t::request(int pak_id) {
     }
 
     if (pak.load_status == IMAGEPAK_LOAD_LOADED && pak.handle != nullptr) {
-        if (options.log_resources) {
+        if (_options.log_resources) {
             logs::info("VFS: pak-queue: already loaded id=%d name=%s", pak_id, pak.name.c_str());
         }
         return true;
     }
 
     if (pak.load_status == IMAGEPAK_LOAD_QUEUED || pak.load_status == IMAGEPAK_LOAD_LOADING) {
-        if (options.log_resources) {
+        if (_options.log_resources) {
             logs::info("VFS: pak-queue: already queued id=%d name=%s status=%d",
                        pak_id, pak.name.c_str(), static_cast<int>(pak.load_status));
         }
@@ -459,17 +427,13 @@ bool images_t::request(int pak_id) {
     return true;
 }
 
-bool image_request_pak(int pak_id) {
-    return images().request(pak_id);
-}
-
-bool image_request_pak(const xstring &name) {
-    const int pak_id = images().find_pak(name);
+bool images_t::request(const xstring& name) {
+    const int pak_id = find_pak(name);
     if (pak_id < 0) {
         logs::warn("VFS: pak-queue: request unknown name=%s", name.c_str());
         return false;
     }
-    return images().request(pak_id);
+    return request(pak_id);
 }
 
 void images_t::pump() {
@@ -513,14 +477,10 @@ void images_t::pump() {
     ensure_loaded(pak_id, load_from_queue);
 }
 
-void image_paks_pump() {
-    images().pump();
-}
-
 void images_t::load_all() {
     constexpr int pharaoh_fonts_first_image_id = 18765;
-    fonts_loaded = false;
-    allow_updata_on_load = true;
+    _fonts_ready = false;
+    _startup_loading = true;
     load_queue.clear();
 
     auto& fontpack = pak_list[PACK_FONT];
@@ -533,7 +493,7 @@ void images_t::load_all() {
     } else {
         fail(PACK_FONT);
     }
-    fonts_loaded = fontpack.load_status == IMAGEPAK_LOAD_LOADED;
+    _fonts_ready = fontpack.load_status == IMAGEPAK_LOAD_LOADED;
 
     for (uint8_t pakidx = 0; pakidx < pak_list.size(); ++pakidx) {
         auto& imgpak = pak_list[pakidx];
@@ -554,9 +514,9 @@ void images_t::load_all() {
             continue;
         }
 
-        // Already loaded early (sync ensure before image_load_paks) — do not reload.
+        // Already loaded early (sync ensure before load_all) — do not reload.
         if (imgpak.handle && imgpak.load_status == IMAGEPAK_LOAD_LOADED) {
-            if (options.log_resources) {
+            if (_options.log_resources) {
                 logs::info("VFS: Pack %d (%s) already loaded - %d groups, %d entries",
                            pakidx, imgpak.name.c_str(), imgpak.handle->image_ids().size(), imgpak.entries_num);
             }
@@ -565,7 +525,7 @@ void images_t::load_all() {
 
         load_pak(pakidx, pak_source_of(imgpak));
 
-        if (options.log_resources) {
+        if (_options.log_resources) {
             if (imgpak.handle) {
                 logs::info("VFS: Pack %d (%s) loaded - %d groups, %d entries",
                            pakidx, imgpak.name.c_str(), imgpak.handle->image_ids().size(), imgpak.entries_num);
@@ -575,21 +535,17 @@ void images_t::load_all() {
         }
 
         if (imgpak.handle && imgpak.handle->image_ids().size() == 0) {
-            logs::warn("image_load_paks: pack %d (%s) loaded but has 0 groups", pakidx, imgpak.name.c_str());
+            logs::warn("load_all: pack %d (%s) loaded but has 0 groups", pakidx, imgpak.name.c_str());
         }
     }
 
-    allow_updata_on_load = false;
+    _startup_loading = false;
     logs::info("[resources] data_dir=%s paks_loaded=%d pharaoh_art=%d", vfs::platform_file_manager_get_base_path(),
       loaded_count(), is_loaded(PACK_SPR_MAIN) ? 1 : 0);
 
-    if (!fonts_loaded) {
+    if (!_fonts_ready) {
         fonts().enable_sg3_fallback();
     }
-}
-
-void image_load_paks() {
-    images().load_all();
 }
 
 imagepak* images_t::pak_by_name(const xstring& name) {
@@ -727,14 +683,6 @@ void images_t::invalidate_cache(int pak_id) {
     }
 }
 
-void image_invalidate_pak_cache(int pak_id) {
-    images().invalidate_cache(pak_id);
-}
-
-void image_unload_pak(int pak_id) {
-    images().unload(pak_id);
-}
-
 void images_t::recreate_textures() {
     bool regenerate_fonts = false;
     for (int pak_id = 0; pak_id < static_cast<int>(pak_list.size()); ++pak_id) {
@@ -763,10 +711,6 @@ void images_t::recreate_textures() {
     if (regenerate_fonts) {
         fonts().regenerate();
     }
-}
-
-void image_recreate_all_textures() {
-    images().recreate_textures();
 }
 
 const image_t* images_t::get(int id) {

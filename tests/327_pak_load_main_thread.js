@@ -1,5 +1,5 @@
 // Packs load only on the main thread: a render worker that hits an unloaded pack queues it and draws
-// without it; the next frame's image_paks_pump loads it on the main thread.
+// without it; the next frame's images().pump() loads it on the main thread.
 
 var __test327_ok = false
 
