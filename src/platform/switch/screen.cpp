@@ -238,7 +238,7 @@ void platform_screen_render(void) {
     SDL_RenderCopy(SDL.renderer, SDL.texture_ui, NULL, NULL);
 
     const mouse* mouse = mouse_get();
-    if (!mouse->is_touch) {
+    if (!mouse->is_touch && current_cursor) {
         SDL_Rect dst;
         dst.x = ((mouse->x - current_cursor->hotspot_x) * SWITCH_PIXEL_WIDTH) / SWITCH_DISPLAY_WIDTH;
         dst.y = ((mouse->y - current_cursor->hotspot_y) * SWITCH_PIXEL_HEIGHT) / SWITCH_DISPLAY_HEIGHT;

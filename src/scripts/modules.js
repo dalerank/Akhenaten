@@ -10,6 +10,7 @@ import game_feature_groups
 import game_speed
 import difficulty
 import scroll
+import cursors
 import hotkey_defaults
 import hotkey_actions
 import scenario

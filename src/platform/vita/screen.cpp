@@ -154,7 +154,7 @@ void platform_screen_render(void) {
     vita2d_draw_texture(tex_buffer_ui, 0, 0);
 
     const mouse* mouse = mouse_get();
-    if (!mouse->is_touch) {
+    if (!mouse->is_touch && current_cursor) {
         vita2d_draw_texture(current_cursor->texture,
                             mouse->x - current_cursor->hotspot_x,
                             mouse->y - current_cursor->hotspot_y);

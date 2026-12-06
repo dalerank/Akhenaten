@@ -21,17 +21,7 @@ vita2d_texture* init_cursor(const cursor* c) {
 
     for (int y = 0; y < c->height; y++) {
         for (int x = 0; x < c->width; x++) {
-            switch (c->data[y * c->width + x]) {
-            case '#':
-                cursor_buf[y * CURSOR_SIZE + x] = ALPHA_OPAQUE | COLOR_BLACK;
-                break;
-            case '\'':
-                cursor_buf[y * CURSOR_SIZE + x] = ALPHA_OPAQUE | COLOR_WHITE;
-                break;
-            case ' ':
-                cursor_buf[y * CURSOR_SIZE + x] = ALPHA_TRANSPARENT;
-                break;
-            }
+            cursor_buf[y * CURSOR_SIZE + x] = input_cursor_color(c->data[y * c->width + x]);
         }
     }
 
@@ -45,18 +35,31 @@ cursor_scale platform_cursor_t::scale_for(int /*scale_percentage*/) {
     return CURSOR_SCALE_1;
 }
 
-void platform_cursor_t::init(int /*scale_percentage*/) {
+void platform_cursor_t::init(int percentage) {
+    scale_percentage = percentage;
+}
+
+void platform_cursor_t::build() {
+    built_generation = input_cursor_generation();
     for (int i = 0; i < CURSOR_MAX; i++) {
+        if (cursors[i].texture) {
+            vita2d_free_texture(cursors[i].texture);
+        }
         const cursor* c = input_cursor_data((cursor_shape)i, CURSOR_SCALE_1);
         cursors[i].texture = init_cursor(c);
         cursors[i].hotspot_x = c->hotspot_x;
         cursors[i].hotspot_y = c->hotspot_y;
     }
-    set(CURSOR_ARROW);
 }
 
 void platform_cursor_t::set(int cursor_id) {
     current_id = cursor_id;
+    if (input_cursor_generation() == 0) {
+        return;
+    }
+    if (built_generation != input_cursor_generation()) {
+        build();
+    }
     current_cursor = &cursors[cursor_id];
 }
 
