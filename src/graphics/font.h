@@ -96,6 +96,7 @@ public:
 
     uint32_t base_color(e_font font) const;
 
+    void load_tables();
     void regenerate();
     void refresh();
     void update();
@@ -122,8 +123,10 @@ private:
     bool append_pending_glyphs();
     void alias_shared_rasters(const font_configs_t& font_configs);
 
-    const int* _font_mapping = nullptr;
-    std::array<font_definition, FONT_TYPES_MAX> _font_definitions;
+    std::array<int, 256> _sg3_glyphs{};
+    std::array<font_definition, FONT_TYPES_MAX> _default_definitions{};
+    std::array<font_definition, FONT_TYPES_MAX> _font_definitions{};
+    bool _tables_loaded = false;
     font_mbsybols_t _mbsymbols;
     std::array<e_font, FONT_TYPES_MAX> _raster_of;
     std::set<uint32_t> _missing_glyphs;

@@ -37,6 +37,7 @@ import imagepaks
 import missions
 import figures
 import localization
+import fonts
 import building_menu
 import desirability
 import kingdome_relation
