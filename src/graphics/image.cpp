@@ -23,6 +23,8 @@
 
 #include "graphics/render_device.h"
 
+constexpr uint8_t first_pak_slot = PACK_NONE + 1;
+
 int image_copy_to_atlas(const image_t &img) {
     int pixels_count = 0;
     atlas_data_t *p_atlas = img.atlas.p_atlas;
@@ -149,7 +151,7 @@ void images_t::rebuild_layout() {
     };
     svector<pak_range, IMAGE_PAK_SLOTS> ranges;
     std::vector<int> bounds;
-    for (uint8_t pakidx = 1; pakidx < pak_list.size(); ++pakidx) {
+    for (uint8_t pakidx = first_pak_slot; pakidx < pak_list.size(); ++pakidx) {
         const auto& pak = pak_list[pakidx];
         const int end = pak.index + static_cast<int>(pak.entries_num);
         if (pak.index < 0 || end <= pak.index) {
@@ -606,7 +608,7 @@ imagepak* images_t::pak_by_name(const xstring& name) {
 imagepak* images_t::pak_with_groups(int pak_id) {
     const imagepak_handle* pak = slot(pak_id);
     if (pak == nullptr) {
-        logs::error("pak_from_collection_id: invalid collection %d", pak_id);
+        logs::error("pak_with_groups: invalid pack %d", pak_id);
         return nullptr;
     }
 
@@ -619,8 +621,7 @@ imagepak* images_t::pak_with_groups(int pak_id) {
     }
 
     if (pak->handle->image_ids().size() == 0) {
-        logs::error(
-          "pak_from_collection_id: pack %d (%s) loaded but has 0 groups - pack file may be missing or corrupted",
+        logs::error("pak_with_groups: pack %d (%s) loaded but has 0 groups - pack file may be missing or corrupted",
           pak_id, pak->name.c_str());
         return nullptr;
     }
@@ -815,7 +816,7 @@ const image_t* images_t::get(int id) {
         return nullptr;
     }
 
-    for (uint8_t pakidx = 1; pakidx < pak_list.size(); ++pakidx) {
+    for (uint8_t pakidx = first_pak_slot; pakidx < pak_list.size(); ++pakidx) {
         const auto& pak = pak_list[pakidx];
         if (pak.index < 0) {
             continue;
