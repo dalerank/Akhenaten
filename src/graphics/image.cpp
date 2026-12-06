@@ -112,10 +112,11 @@ void images_t::set_pak_entries(int pak_id, uint32_t entries) {
 
 void images_t::mount_mod_pak(int pak_id, const xstring& name, int first_image_id, uint32_t entries) {
     imagepak_handle* pak = slot(pak_id);
-    if (pak == nullptr || pak->handle) {
+    if (pak == nullptr || (pak->handle && pak->name == name)) {
         return;
     }
 
+    unload(pak_id);
     pak->entries_num = entries;
     pak->index = first_image_id;
     pak->id = pak_id;
@@ -127,7 +128,7 @@ void images_t::mount_mod_pak(int pak_id, const xstring& name, int first_image_id
 
 void images_t::unmount_mod_pak(int pak_id) {
     imagepak_handle* pak = slot(pak_id);
-    if (pak == nullptr || !pak->handle) {
+    if (pak == nullptr) {
         return;
     }
 
