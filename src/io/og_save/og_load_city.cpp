@@ -153,11 +153,11 @@ namespace og {
         assign(city_finance().this_year.expenses.stolen, p.stolen_this_year);
         assign(city_finance().last_year.expenses.construction, p.construction_last_year);
         assign(city_finance().this_year.expenses.construction, p.construction_this_year);
-        assign(city_finance().last_year.expenses.accountant_salary, p.salary_last_year);
-        assign(city_finance().this_year.expenses.accountant_salary, p.salary_this_year);
+        assign(city_finance().last_year.expenses.salary, p.salary_last_year);
+        assign(city_finance().this_year.expenses.salary, p.salary_this_year);
         assign(city_kingdome().salary_amount, p.salary_amount);
         assign(city_kingdome().salary_rank, p.salary_rank);
-        assign(city_finance().this_year.expenses.mayour_salary, p.salary_so_far);
+        assign(city_finance().salary_so_far, p.salary_so_far);
         assign(city_finance().last_year.income.total, p.income_last_year);
         assign(city_finance().this_year.income.total, p.income_this_year);
         assign(city_finance().last_year.expenses.total, p.expenses_last_year);

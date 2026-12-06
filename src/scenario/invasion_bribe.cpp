@@ -221,12 +221,8 @@ int clamp_bribe_cost(int cost_raw) {
 }
 
 void pay_bribe_deben(int cost) {
-    // Debit treasury in full. Saturate disasters uint16 so a full line never blocks bribe
-    // and never wraps the advisor value.
     city_finance().treasury -= cost;
-    uint16_t& disasters = city_finance().this_year.expenses.disasters;
-    const int sum = (int)disasters + cost;
-    disasters = (uint16_t)std::min(sum, 65535);
+    city_finance().this_year.expenses.disasters += cost;
     city_finance().calculate_totals();
 }
 

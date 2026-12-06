@@ -124,7 +124,7 @@ namespace {
         in.income = last.income.gold_delivered + last.income.donated + last.income.taxes + last.income.exports;
         in.construction_last_year = last.expenses.construction;
         in.construction_this_year = city_finance().this_year.expenses.construction;
-        in.expenses = last.expenses.mayour_salary + last.expenses.interest + last.expenses.wages + last.expenses.imports
+        in.expenses = last.expenses.salary + last.expenses.interest + last.expenses.wages + last.expenses.imports
                       + in.construction_last_year;
         in.imports = last.expenses.imports;
         in.exports = last.income.exports;

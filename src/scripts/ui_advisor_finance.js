@@ -160,7 +160,7 @@ function advisor_financial_window_update_expenses(window) {
     }
     line_y = draw_row(__loc(60, 13), line_y, last_year.expenses.construction, this_year.expenses.construction)
     line_y = draw_row(__loc(60, 14) + " " + __city_finance_interest_rate() + "%", line_y, last_year.expenses.interest, this_year.expenses.interest)
-    line_y = draw_row(__loc(60, 15), line_y, last_year.expenses.mayour_salary, this_year.expenses.mayour_salary)
+    line_y = draw_row(__loc(60, 15), line_y, last_year.expenses.salary, this_year.expenses.salary)
     line_y = draw_row(__loc(60, 16), line_y, last_year.expenses.stolen, this_year.expenses.stolen)
     line_y = draw_row(__loc(60, 21), line_y, last_year.expenses.tribute, this_year.expenses.tribute)
     line_y = draw_row(__loc(60, 22), line_y, __city_finance_requests_and_festivals(false), __city_finance_requests_and_festivals(true))

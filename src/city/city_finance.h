@@ -45,24 +45,23 @@ enum e_finance_value {
 struct finance_overview {
     struct income_t {
         int taxes;
-        uint16_t exports;
-        uint16_t gold_delivered;
+        int32_t exports;
+        int32_t gold_delivered;
         int donated;
         int total;
     } income;
 
     struct expenses_t {
-        uint16_t imports;
-        uint16_t wages;
-        uint16_t construction;
-        uint16_t interest;
-        uint16_t accountant_salary;
-        uint16_t stolen;
-        uint16_t tribute;
-        uint16_t festivals;
-        uint16_t kingdome;
-        uint16_t disasters;
-        uint16_t mayour_salary;
+        int32_t imports;
+        int32_t wages;
+        int32_t construction;
+        int32_t interest;
+        int32_t salary;
+        int32_t stolen;
+        int32_t tribute;
+        int32_t festivals;
+        int32_t kingdome;
+        int32_t disasters;
         int total;
 
         int requests_and_festivals() const { return festivals + kingdome + disasters; }
@@ -77,9 +76,8 @@ ANK_CONFIG_PROPERTY(finance_overview,
 ANK_CONFIG_PROPERTY(finance_overview::income_t,
     taxes, exports, donated, gold_delivered, total)
 
-ANK_CONFIG_PROPERTY(finance_overview::expenses_t,
-    imports, wages, construction, interest, accountant_salary,
-    stolen, tribute, festivals, kingdome, disasters, mayour_salary, total)
+ANK_CONFIG_PROPERTY(finance_overview::expenses_t, imports, wages, construction, interest, salary, stolen, tribute,
+  festivals, kingdome, disasters, total)
 
 struct palace_treasury_shares_t {
     int tax_collector_weight = 2;
@@ -103,7 +101,8 @@ struct city_finance_t {
     int32_t estimated_wages;
     finance_overview last_year;
     finance_overview this_year;
-    int16_t interest_so_far;
+    int32_t interest_so_far;
+    int32_t salary_so_far;
     int32_t wages_so_far;
     int32_t wages_grain_deben_so_far;
     int32_t wages_grain_deben_last_year;

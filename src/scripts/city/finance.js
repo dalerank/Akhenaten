@@ -43,7 +43,7 @@ function make_finance_expenses(current) {
         @wages { }
         @construction { }
         @interest { }
-        @mayour_salary { }
+        @salary { }
         @stolen { }
         @tribute { }
         @festivals { }

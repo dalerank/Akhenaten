@@ -58,13 +58,6 @@ void city_finance_t::subscribe_events() {
         finance.estimate_wages();
         finance.calculate_totals();
     });
-
-    // HE2 runtime-only counters (not in save): clear after load / new mission.
-    events::subscribe([](event_level_post_load) {
-        auto& finance = city_finance();
-        finance.wages_grain_deben_so_far = 0;
-        finance.wages_grain_deben_last_year = 0;
-    });
 }
 
 void city_finance_t::change_wages(int amount) {
@@ -111,11 +104,12 @@ void city_finance_t::update_interest() {
 }
 
 void city_finance_t::calculate_totals() {
+    this_year.expenses.salary = salary_so_far;
+
     this_year.income.total
       = this_year.income.donated + this_year.income.taxes + this_year.income.exports + this_year.income.gold_delivered;
 
-    this_year.expenses.total = this_year.expenses.stolen + this_year.expenses.mayour_salary
-                               + this_year.expenses.accountant_salary + this_year.expenses.interest
+    this_year.expenses.total = this_year.expenses.stolen + this_year.expenses.salary + this_year.expenses.interest
                                + this_year.expenses.construction + this_year.expenses.wages + this_year.expenses.imports
                                + this_year.expenses.festivals + this_year.expenses.kingdome
                                + this_year.expenses.disasters;
@@ -161,7 +155,7 @@ void city_finance_t::process_request(event_finance_request request) {
         break;
 
     case efinance_request_personal_salary:
-        this_year.expenses.mayour_salary += request.deben;
+        salary_so_far += request.deben;
         city_kingdome().personal_savings += request.deben;
         treasury -= request.deben;
         break;
@@ -279,10 +273,8 @@ void city_finance_t::copy_amounts_to_last_year() {
     interest_so_far = 0;
 
     // salary
-    last_year.expenses.accountant_salary = this_year.expenses.accountant_salary;
-    this_year.expenses.accountant_salary = 0;
-    last_year.expenses.mayour_salary = this_year.expenses.mayour_salary;
-    this_year.expenses.mayour_salary = 0;
+    last_year.expenses.salary = salary_so_far;
+    salary_so_far = 0;
 
     // sundries
     last_year.expenses.festivals = this_year.expenses.festivals;
@@ -306,10 +298,9 @@ void city_finance_t::pay_tribute() {
     const int population = city_population().current;
     int income
       = last_year.income.donated + last_year.income.taxes + last_year.income.exports + last_year.income.gold_delivered;
-    int expenses = last_year.expenses.stolen + last_year.expenses.mayour_salary + last_year.expenses.accountant_salary
-                   + last_year.expenses.interest + last_year.expenses.construction + last_year.expenses.wages
-                   + last_year.expenses.imports + last_year.expenses.festivals + last_year.expenses.kingdome
-                   + last_year.expenses.disasters;
+    int expenses = last_year.expenses.stolen + last_year.expenses.salary + last_year.expenses.interest
+                   + last_year.expenses.construction + last_year.expenses.wages + last_year.expenses.imports
+                   + last_year.expenses.festivals + last_year.expenses.kingdome + last_year.expenses.disasters;
 
     tribute_not_paid_last_year = 0;
     if (treasury <= 0) {

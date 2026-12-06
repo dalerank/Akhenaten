@@ -578,7 +578,7 @@ static void __test_finance_last_year_set(pcstr field, int value) {
     else if (name == "interest")
         f.last_year.expenses.interest = value;
     else if (name == "salary")
-        f.last_year.expenses.mayour_salary = value;
+        f.last_year.expenses.salary = value;
     else if (name == "income_total")
         f.last_year.income.total = value;
     else if (name == "expenses_total")
