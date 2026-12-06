@@ -17,6 +17,7 @@
 #include "empire/empire_map.h"
 #include "empire/trade_prices.h"
 #include "empire/trade_route.h"
+#include "empire/empire_traders.h"
 #include "figure/combat.h"
 #include "figure/movement.h"
 #include "figure/route.h"
@@ -42,18 +43,20 @@ void ANK_PERMANENT_CALLBACK(event_trade_caravan_arrival, ev) {
     tile2i entry = city_map().entry_point;
     auto* emp_city = empire().city(ev.cid);
 
+    if (!ev.tid) {
+        assert(false);
+        return;
+    }
+
     if (!emp_city || !emp_city->in_use) {
+        empire_traders().remove_trader(ev.tid);
         return;
     }
 
     // Find first available trader slot
     const int empire_trader_index = emp_city->get_free_slot();
     if (empire_trader_index == -1) {
-        return;
-    }
-
-    if (!ev.tid) {
-        assert(false);
+        empire_traders().remove_trader(ev.tid);
         return;
     }
 
@@ -130,6 +133,15 @@ void figure_trade_caravan::on_create() {
 void figure_trade_caravan::on_destroy() {
     figure_trader::on_destroy();
     empire_city().remove_trader(id());
+
+    auto& traders = empire_traders().traders;
+    const uint8_t handle = runtime_data().trader.handle;
+    if (handle == 0 || handle >= traders.size()) {
+        return;
+    }
+    if (traders[handle].state == empire_trader::estate_trading) {
+        traders[handle].is_active = false;
+    }
 }
 
 void figure_trade_caravan::figure_action() {

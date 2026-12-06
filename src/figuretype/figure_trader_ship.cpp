@@ -41,12 +41,14 @@ void ANK_PERMANENT_CALLBACK(event_trade_ship_arrival, ev) {
     auto* emp_city = empire().city(ev.cid);
 
     if (!emp_city || !emp_city->in_use) {
+        empire_traders().remove_trader(ev.tid);
         return;
     }
 
     // Find first available trader slot
     const int empire_trader_index = emp_city->get_free_slot();
     if (empire_trader_index == -1) {
+        empire_traders().remove_trader(ev.tid);
         return;
     }
 

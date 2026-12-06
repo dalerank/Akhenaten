@@ -44,7 +44,7 @@ class empire_traders_manager {
 public:
     void reset();
     void update();
-    void create_trader(int trade_route_id, int destination_city_id);
+    bool send_trader(int city_id);
     void remove_trader(int trader_id);
     void clear_all();
     void purge_dead();

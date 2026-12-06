@@ -554,10 +554,6 @@ void empire_t::init_mission_resources(const resource_allow_vec& resources) {
 }
 
 bool empire_t::generate_trader_from(empire_city& city) {
-    if (city_gods().ra_no_traders_months_left > 0) {
-        return false;
-    }
-
     if (city.free_trader_slot() < 0) {
         return false;
     }
@@ -573,22 +569,19 @@ bool empire_t::generate_trader_from(empire_city& city) {
     city.trader_entry_delay
       = city.trader_entry_delay_override != 0 ? city.trader_entry_delay_override : default_entry_delay;
 
+    if (city_gods().ra_no_traders_months_left > 0) {
+        return false;
+    }
+
     if (city.is_sea_trade) {
-        // generate ship
         const bool has_doks = city_building_stats().has_working_dock();
         const bool has_river_entry = scenario().map.river_entry_point.valid();
-        const bool can_sea_trade = !city_trade().has_sea_problems();
-        if (has_doks && has_river_entry && can_sea_trade) {
-            empire_traders().create_trader(city.route_id, -1);
-            return true;
+        if (!has_doks || !has_river_entry || city_trade().has_sea_problems()) {
+            return false;
         }
-    } else {
-        // generate caravan and donkeys
-        if (!city_trade().has_land_problems()) {
-            // caravan head
-            empire_traders().create_trader(city.route_id, -1);
-            return true;
-        }
+    } else if (city_trade().has_land_problems()) {
+        return false;
     }
-    return false;
+
+    return empire_traders().send_trader(std::distance(cities, &city));
 }

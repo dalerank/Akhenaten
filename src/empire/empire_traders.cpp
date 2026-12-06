@@ -36,8 +36,7 @@ declare_console_command_p(empire_traders_reset) {
 declare_console_command_p(empire_traders_create) {
     int city_id = args.next_int(0);
 
-    const empire_city& city = *empire().city(city_id);
-    empire_traders().create_trader(city.route_id, -1);
+    empire_traders().send_trader(city_id);
 };
 
 declare_console_command_p(empire_traders_update) {
@@ -162,46 +161,34 @@ void empire_traders_manager::update() {
     }
 }
 
-void empire_traders_manager::create_trader(int trade_route_id, int destination_city_id) {
-    int traders_on_route = 0;
-    for (auto &trader : traders) {
-        if (trader.is_active && trader.trade_route_id == trade_route_id) {
-            traders_on_route++;
-        }
-    }
-
-    if (traders_on_route >= empire_trade_rules.max_traders_per_city) {
-        return;
+bool empire_traders_manager::send_trader(int city_id) {
+    empire_city* city = empire().city(city_id);
+    if (!city || !city->in_use) {
+        return false;
     }
 
     empire_trader* trader = get_free_trader();
     if (!trader) {
-        return;
+        return false;
     }
 
-    if (destination_city_id == -1) {
-        destination_city_id = empire().ourcity().name_id;
-    }
-
+    const int trade_route_id = city->route_id;
     const map_route_object& route = empire().get_route_object(trade_route_id);
     trader->trade_route_id = trade_route_id;
-    trader->destination_city_id = destination_city_id;
+    trader->destination_city_id = empire().ourcity().name_id;
     trader->current_route_point = 0;
     trader->movement_delay = 0;
     trader->is_active = true;
-    trader->state = empire_trader::estate_moving_to_destination;
+    trader->state = empire_trader::estate_trading;
     trader->is_ship = (route.route_type == 2);
 
     vec2i movement_delay_range = trader->is_ship ? ship_movement_delay : land_movement_delay;
     if (trader->is_ship) {
-        const int city_id = empire().get_city_for_trade_route(trade_route_id);
-        if (auto* emp_city = empire().city(city_id)) {
-            if (emp_city->ship_movement_delay_min != 0) {
-                movement_delay_range.x = emp_city->ship_movement_delay_min;
-            }
-            if (emp_city->ship_movement_delay_max != 0) {
-                movement_delay_range.y = emp_city->ship_movement_delay_max;
-            }
+        if (city->ship_movement_delay_min != 0) {
+            movement_delay_range.x = city->ship_movement_delay_min;
+        }
+        if (city->ship_movement_delay_max != 0) {
+            movement_delay_range.y = city->ship_movement_delay_max;
         }
     }
     // guard against modulo-by-zero when the config/city delay range max is 0
@@ -210,9 +197,15 @@ void empire_traders_manager::create_trader(int trade_route_id, int destination_c
       random_hash(simtime().absolute_tick(), trader->id, RANDOM_SALT_EMPIRE_TRADER_DELAY) % delay_max_bound);
 
     if (route.in_use && route.num_points > 0) {
-        const auto &point = route.points[0];
-        trader->current_position = point.p;
+        trader->current_position = route.points[route.num_points - 1].p;
     }
+
+    if (city->is_sea_trade) {
+        events::emit_now(event_trade_ship_arrival{city_id, trader->id, SOURCE_LOCATION});
+    } else {
+        events::emit_now(event_trade_caravan_arrival{city_id, trader->id, SOURCE_LOCATION});
+    }
+    return trader->is_active;
 }
 
 void empire_traders_manager::remove_trader(int trader_id) {
