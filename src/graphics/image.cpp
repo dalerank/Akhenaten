@@ -700,19 +700,6 @@ const image_t *image_next_close_get(image_desc desc, bool &last, int &last_index
     return pak->get_image(end, true);
 }
 
-const image_t *image_get(int pak, int id, int offset) {
-    imagepak* handle = images().pak_with_groups(pak);
-    if (handle == nullptr) {
-        return nullptr;
-    }
-
-    const int img_id = image_offset(handle->get_global_image_index(id), offset);
-    if (img_id < 0) {
-        return nullptr;
-    }
-    return handle->get_image(img_id, true);
-}
-
 void images_t::invalidate_cache(int pak_id) {
     const imagepak_handle* pak = slot(pak_id);
     if (pak == nullptr) {

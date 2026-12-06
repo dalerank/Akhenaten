@@ -145,7 +145,6 @@ int image_id_from_group(int collection, int group, int offset);
 image_desc image_desc_from_name(const xstring &name);
 
 const image_t *image_get(int id);
-const image_t *image_get(int pak, int id, int offset = 0);
 const image_t* image_get(image_desc desc);
 
 const image_t *image_letter(int letter_id);
