@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/custom_span.hpp"
 #include "core/encoding.h"
 #include "core/tokenum.h"
 #include "core/xstring.h"
@@ -11,6 +12,7 @@
 #include <stdint.h>
 #include <unordered_map>
 #include <array>
+#include <memory>
 #include <set>
 #include <string>
 
@@ -32,6 +34,7 @@ struct image_packer;
 struct imagepak_handle;
 class imagepak;
 struct game_language;
+class font_rasterizer;
 
 enum class e_font_mode : uint8_t { sg3_bitmap, ttf, internal_glcd };
 
@@ -60,6 +63,7 @@ struct font_definition {
 class fonts_t {
 public:
     fonts_t();
+    ~fonts_t();
 
     bool internal_only = false;
     xstring custom_font;
@@ -95,9 +99,9 @@ public:
 
     void regenerate();
     void refresh();
+    void update();
     void enable_sg3_fallback();
     void add_missing_glyph(uint32_t codepoint);
-    bool dirty() const { return _dirty; }
     void language_changed();
 
 private:
@@ -111,9 +115,12 @@ private:
     void apply_font_configs(const font_configs_t& font_configs);
     font_utf8_symbols_t symbol_set(const game_language& lang) const;
     void clear_atlas(imagepak_handle& font_pack);
-    void rasterize_glyphs(image_packer& font_packer, imagepak_handle& font_pack, const game_language& lang,
-      const font_utf8_symbols_t& symbols);
-    void place_glyphs(image_packer& font_packer, imagepak_handle& font_pack, vec2i max_texture_sizes);
+    bool atlas_current(const imagepak_handle& font_pack, const game_language& lang) const;
+    void make_rasterizer(const game_language& lang);
+    void rasterize_glyphs(image_packer& font_packer, imagepak_handle& font_pack, const font_configs_t& font_configs,
+      span_const<uint32_t> codepoints);
+    void place_glyphs(image_packer& font_packer, imagepak_handle& font_pack, vec2i max_texture_sizes, int first_image);
+    bool append_pending_glyphs();
     void alias_shared_rasters(const font_configs_t& font_configs);
 
     const int* _font_mapping = nullptr;
@@ -121,6 +128,8 @@ private:
     font_mbsybols_t _mbsymbols;
     std::array<e_font, FONT_TYPES_MAX> _raster_of;
     std::set<uint32_t> _missing_glyphs;
+    std::set<uint32_t> _pending_glyphs;
+    std::unique_ptr<font_rasterizer> _rasterizer;
     e_font_mode _mode = e_font_mode::sg3_bitmap;
     bool _ttf_layout = false;
     bool _dirty = false;
