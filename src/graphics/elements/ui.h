@@ -604,6 +604,7 @@ namespace ui {
         static const xstring ONUNHOVER_EVENT;
         static const xstring ONDOUBLECLICK_EVENT;
         static const xstring ONINPUT_EVENT;
+        static const xstring ONACCEPT_EVENT;
         static const xstring ONRENDER_ITEM;
         static const xstring EMPTY_JS_REF;
     };
@@ -695,6 +696,7 @@ namespace ui {
         bool _multiline = false;
 
         void stop_input();
+        bool handle_accept();
 
         virtual void draw(UiFlags flags) override;
         virtual void load(archive elem, element* parent, items& elems) override;

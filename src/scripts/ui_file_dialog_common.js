@@ -74,7 +74,7 @@ file_dialog_chrome_base {
         background: outer_panel({ size: [24, 21] })
         title: text({ pos: [0, 14], size: [px(24), 22], align: "center", font: FONT_LARGE_BLACK_ON_LIGHT, text: "" })
         filename: input({ pos: [16, 44], size: [20, 2], font: FONT_NORMAL_WHITE_ON_DARK, max_length: 63, allow_punctuation: 1
-                          oninput_event: "on_filename_input" })
+                          oninput_event: "on_filename_input", onaccept_event: "on_ok" })
 
         files: scrollable_list({ pos: [16, 76], size: [20, 13], view_items: 12
                                  use_file_finder: true

@@ -6,7 +6,7 @@ window_new_career {
         background_image: background({pack:PACK_UNLOADED, id:31})
         background : outer_panel({size[24, 22]})
         title      : text_center({pos[0, 12], size[px(24), 20], font:FONT_LARGE_BLACK_ON_LIGHT, text[31, 0]})
-        player_name: input({margin{left:32, top:48}, size[20, 2], font:FONT_NORMAL_WHITE_ON_DARK, max_length:31, allow_punctuation:1})
+        player_name: input({margin{left:32, top:48}, size[20, 2], font:FONT_NORMAL_WHITE_ON_DARK, max_length:31, allow_punctuation:1, onaccept_event: "ok"})
         names_title: text({pos[32, 84], text[13, 8], font:FONT_NORMAL_BLACK_ON_LIGHT})
         name_list  : scrollable_list({
             margin{left:16, top:104}

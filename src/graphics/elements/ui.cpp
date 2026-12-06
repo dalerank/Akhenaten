@@ -28,6 +28,7 @@
 #include "game/game_pool.h"
 #include "core/profiler.h"
 #include "widget/input_box.h"
+#include "input/keyboard.h"
 #include "input/mouse.h"
 #include "graphics/screen.h"
 #include "window/message_dialog.h"
@@ -53,6 +54,7 @@ void reset_ui_command_queue();
     const xstring element::ONRCLICK_EVENT{"onrclick_event"};
     const xstring element::ONDOUBLECLICK_EVENT{"ondoubleclick_event"};
     const xstring element::ONINPUT_EVENT{"oninput_event"};
+    const xstring element::ONACCEPT_EVENT{"onaccept_event"};
     const xstring element::ONRENDER_ITEM{"onrender_item"};
     const xstring element::ONHOVER_EVENT{"onhover_event"};
     const xstring element::ONUNHOVER_EVENT{"onunhover_event"};
@@ -569,6 +571,11 @@ bool ui::handle_mouse(const mouse* m) {
     const mouse* m_dialog = &dialog_mouse;
     for (int i = (int)g_state.input_boxes.size() - 1; i >= 0 && !handle; --i) {
         handle |= !!input_box_handle_mouse(m_dialog, g_state.input_boxes[i]);
+    }
+
+    for (int i = (int)g_state.input_boxes.size() - 1; i >= 0 && !handle; --i) {
+        ui::einput* host = g_state.input_boxes[i]->host_input;
+        handle |= host && host->handle_accept();
     }
 
     return handle;
@@ -1606,6 +1613,7 @@ void ui::einput::load(archive arch, element* parent, items& elems) {
     _box.host_input = nullptr;
     set_ref(ONINPUT, arch.r_function("oninput"));
     set_event(ONINPUT_EVENT, arch.r_string(ONINPUT_EVENT.c_str()));
+    set_event(ONACCEPT_EVENT, arch.r_string(ONACCEPT_EVENT.c_str()));
 }
 
 void ui::einput::draw(UiFlags flags) {
@@ -1636,6 +1644,18 @@ void ui::einput::draw(UiFlags flags) {
             js_call_function(js_ref(ONINPUT), bvariant_map{{"value", value}});
         }
     }
+}
+
+bool ui::einput::handle_accept() {
+    const xstring onaccept_event = event_name(ONACCEPT_EVENT);
+    if (onaccept_event.empty() || !keyboard().is_capturing_buffer((const uint8_t*)_buffer.c_str())) {
+        return false;
+    }
+    if (!keyboard().input_is_accepted()) {
+        return false;
+    }
+    dispatch_autoconfig_es_event(get_current_widget(), onaccept_event, bvariant_map{{"value", xstring(get_value())}});
+    return true;
 }
 
 pcstr ui::einput::get_value() const {
