@@ -55,7 +55,7 @@
 #include "grid/wall_material.h"
 #include "grid/moisture.h"
 #include "grid/floodplain.h"
-#include "grid/basin.h"
+#include "city/city_flood_basins.h"
 #include "grid/water.h"
 #include "grid/sandstone.h"
 #include "grid/stone.h"
@@ -471,7 +471,7 @@ void GamestateIO::start_loaded_file() {
 
     // river / garden tiles refresh
     build_terrain_caches();
-    map_basin_rebuild();
+    flood_basins().rebuild();
     canals_reset_hold_phase();
 
     // routing

@@ -23,7 +23,7 @@
 #include "grid/tiles.h"
 #include "game/game_config.h"
 #include "building/building_burning_ruin.h"
-#include "grid/basin.h"
+#include "city/city_flood_basins.h"
 
 struct clear_confirm_t {
     tile2i cstart = tile2i();
@@ -259,8 +259,7 @@ static int clear_land_confirmed(bool measure_only, clear_confirm_t confirm) {
         routing().update_walls();
         routing().update_water();
         if (dike_touched) {
-            map_basin_mark_dirty();
-            map_basin_rebuild_dirty();
+            flood_basins().rebuild();
         }
         if (!!game_features::gameplay_change_immediate_delete) {
             city_buildings().update_state();

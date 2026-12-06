@@ -7,7 +7,7 @@
 #include "core/profiler.h"
 #include "widget/debug_console.h"
 #include "scenario/invasion_auto_resolve.h"
-#include "grid/basin.h"
+#include "city/city_flood_basins.h"
 
 namespace {
 
@@ -16,9 +16,7 @@ void on_bool_feature_maybe_changed(xstring feature_name) {
         invasion_auto_resolve().on_feature_maybe_changed();
     }
     if (feature_name == "gameplay_enhanced_flood_basins") {
-        map_basin_mark_dirty();
-        // Rebuild restamps IRRIGATION_RANGE and refreshes irrigation_value.
-        map_basin_rebuild_dirty();
+        flood_basins().rebuild();
         events::emit(event_building_menu_update{ "apply_enhanced" });
     }
     if (feature_name == "gameplay_enhanced_food_mill"

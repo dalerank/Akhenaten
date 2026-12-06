@@ -310,9 +310,6 @@ game/undo.cpp -> graphics/image.h
 game/undo.cpp -> graphics/image_groups.h
 game/undo.cpp -> graphics/window.h
 graphics/view/view.cpp -> dev/debug.h
-grid/basin.cpp -> building/building.h
-grid/basin.cpp -> building/building_dike.h
-grid/basin.cpp -> game/game_config.h
 grid/bridge.cpp -> building/building_bridge.h
 grid/bridge_grid.cpp -> graphics/image.h
 grid/bridge_grid.cpp -> graphics/image_desc.h

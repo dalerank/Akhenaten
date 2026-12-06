@@ -13,7 +13,7 @@
 #include "grid/tiles.h"
 #include "js/js_register.h"
 
-#include "grid/basin.h"
+#include "city/city_flood_basins.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_dike);
 
@@ -123,8 +123,7 @@ int building_dike::place_dike(bool measure_only, tile2i start, tile2i end) {
     auto result = place_routed_building(start, end, ROUTED_BUILDING_DIKE);
     if (result.ok && !measure_only) {
         routing().update_land();
-        map_basin_mark_dirty();
-        map_basin_rebuild_dirty();
+        flood_basins().rebuild();
     }
 
     return result.ok ? result.items : 0;

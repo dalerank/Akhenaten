@@ -29,7 +29,7 @@
 #include "js/js_game.h"
 #include "scenario/earthquake.h"
 #include "grid/wall_material.h"
-#include "grid/basin.h"
+#include "city/city_flood_basins.h"
 
 #include <string.h>
 
@@ -309,10 +309,8 @@ void game_undo_perform() {
 
     routing().update_land();
     routing().update_walls();
-    // CLEAR_LAND may restore/remove dikes; DIKE undo restores embankment terrain.
     if (data.type == BUILDING_CLEAR_LAND || data.type == BUILDING_DIKE) {
-        map_basin_mark_dirty();
-        map_basin_rebuild_dirty();
+        flood_basins().rebuild();
     }
     data.num_buildings = 0;
     int vacant_lot_image = building_static_params::get(BUILDING_HOUSE_VACANT_LOT).base_img();

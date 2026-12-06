@@ -23,6 +23,7 @@
 #include "grid/building.h"
 #include "building/building_irrigation_ditch.h"
 #include "city/city.h"
+#include "city/city_flood_basins.h"
 #include "graphics/image.h"
 #include "graphics/image_groups.h"
 #include "core/profiler.h"
@@ -229,17 +230,17 @@ bool __map_basin_is_sealed_at(tile2i tile) {
 ANK_FUNCTION_1(__map_basin_is_sealed_at);
 
 int __map_basin_count() {
-    return map_basin_count();
+    return flood_basins().count();
 }
 ANK_FUNCTION(__map_basin_count);
 
 int __map_basin_area(int basin_id) {
-    return map_basin_area((uint16_t)basin_id);
+    return flood_basins().area((uint16_t)basin_id);
 }
 ANK_FUNCTION_1(__map_basin_area);
 
 int __map_basin_farm_count(int basin_id) {
-    return map_basin_farm_count((uint16_t)basin_id);
+    return flood_basins().farm_count((uint16_t)basin_id);
 }
 ANK_FUNCTION_1(__map_basin_farm_count);
 
@@ -249,12 +250,12 @@ int __map_basin_adjacent_id(tile2i tile) {
 ANK_FUNCTION_1(__map_basin_adjacent_id);
 
 void __map_basin_rebuild() {
-    map_basin_rebuild();
+    flood_basins().rebuild();
 }
 ANK_FUNCTION(__map_basin_rebuild);
 
 int __map_basin_breach_perimeter(int max_tiles) {
-    return map_basin_breach_perimeter(max_tiles, nullptr);
+    return flood_basins().breach_perimeter(max_tiles);
 }
 ANK_FUNCTION_1(__map_basin_breach_perimeter);
 
