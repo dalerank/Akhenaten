@@ -690,7 +690,6 @@ namespace ui {
         input_box _box;
         bstring<8192> _buffer;
         bstring<8192> _last_buffer;
-        mutable xstring _value_utf8_cache;
         bool _started = false;
         int _allow_punctuation = 1;
         bool _multiline = false;

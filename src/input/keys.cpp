@@ -1,7 +1,6 @@
 #include "keys.h"
 
 #include "core/bstring.h"
-#include "core/encoding.h"
 #include "input/keyboard.h"
 #include "graphics/font.h"
 
@@ -54,15 +53,6 @@ namespace {
                 return (e_key)i;
         }
         return KEY_NONE;
-    }
-
-    bool can_display(pcstr key_name) {
-        if (!encoding_can_display(key_name))
-            return false;
-
-        std::array<uint8_t, 10> internal_name{};
-        encoding_from_utf8(key_name, internal_name.data(), (int)internal_name.size());
-        return fonts().can_display(internal_name.data());
     }
 
     pcstr special_key_display_name(char c) {
@@ -145,7 +135,6 @@ bool key_combination_from_name(pcstr name, e_key& key, e_key_mode& modifiers) {
 
 const uint8_t* key_combination_display_name(int key, int modifiers) {
     static bstring<100> result;
-    static std::array<uint8_t, 100> str_result;
 
     result.clear();
     for (e_key_mode mod : {KEY_MOD_CTRL, KEY_MOD_ALT, KEY_MOD_GUI, KEY_MOD_SHIFT}) {
@@ -162,11 +151,10 @@ const uint8_t* key_combination_display_name(int key, int modifiers) {
             key_name = special;
         }
         result.cat(key_name);
-    } else if (can_display(key_name)) {
+    } else if (fonts().can_display((const uint8_t*)key_name)) {
         result.cat(key_name);
     } else {
         result.cat("? (", key_display_names[key], ")");
     }
-    encoding_from_utf8(result.c_str(), str_result.data(), (int)str_result.size());
-    return str_result.data();
+    return (const uint8_t*)result.c_str();
 }

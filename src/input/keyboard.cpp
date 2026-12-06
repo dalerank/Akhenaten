@@ -10,7 +10,7 @@
 
 #include <SDL.h>
 
-#include <array>
+#include <algorithm>
 
 keyboard_t& keyboard() {
     return xvalue<keyboard_t>::ref();
@@ -117,14 +117,14 @@ namespace {
       {SDL_SCANCODE_NONUSBACKSLASH, KEY_NON_US},
     };
 
-    int get_char_bytes(const uint8_t* str) {
-        return str[0] >= 0x80 && encoding_is_multibyte() ? 2 : 1;
+    int utf8_char_bytes(const uint8_t* str) {
+        return encoding_get_utf8_character_bytes((char)str[0]);
     }
 
 } // namespace
 
 int keyboard_t::get_current_char_bytes() const {
-    return get_char_bytes(&text[cursor_position]);
+    return std::min(utf8_char_bytes(&text[cursor_position]), length - cursor_position);
 }
 
 void keyboard_t::set_viewport_to_start() {
@@ -333,7 +333,7 @@ void keyboard_t::shift_right(int start, int end) {
 }
 
 void keyboard_t::insert_char(const uint8_t* value, int bytes) {
-    if (length + bytes == max_length) {
+    if (length + bytes >= max_length) {
         return;
     }
 
@@ -362,8 +362,13 @@ void keyboard_t::remove_current_char() {
 }
 
 void keyboard_t::add_char(const uint8_t* value, int bytes) {
-    if (!insert && cursor_position < length)
+    const int replaced = (!insert && cursor_position < length) ? get_current_char_bytes() : 0;
+    if (length - replaced + bytes >= max_length) {
+        return;
+    }
+    if (replaced) {
         remove_current_char();
+    }
 
     insert_char(value, bytes);
 }
@@ -379,15 +384,8 @@ void keyboard_t::press_return() {
 }
 
 void keyboard_t::move_cursor_left() {
-    if (encoding_is_multibyte()) {
-        int i = 0;
-        int bytes = 0;
-        while (i + bytes < cursor_position) {
-            i += bytes;
-            bytes = text[i] >= 0x80 ? 2 : 1;
-        }
-        cursor_position = i;
-    } else {
+    cursor_position--;
+    while (cursor_position > 0 && (text[cursor_position] & 0xC0) == 0x80) {
         cursor_position--;
     }
 }
@@ -443,7 +441,7 @@ void keyboard_t::press_end() {
     }
 }
 
-int keyboard_t::press_character(const uint8_t* value) {
+void keyboard_t::press_character(const uint8_t* value, int bytes) {
     const uint8_t c = value[0];
 
     bool add = false;
@@ -459,16 +457,13 @@ int keyboard_t::press_character(const uint8_t* value) {
         add = true;
     else if (c == ',' || c == '.' || c == '?' || c == '!')
         add = allow_punctuation;
-    else if (c >= 0x80) { // do not check non-ascii for valid characters
-        add = true;
-    }
+    else if (c >= 0x80)
+        add = fonts().can_display(value);
 
-    int bytes = get_char_bytes(value);
     if (add) {
         add_char(value, bytes);
         update_viewport(true);
     }
-    return bytes;
 }
 
 void keyboard_t::set_text(pcstr text_utf8) {
@@ -482,11 +477,16 @@ void keyboard_t::set_text(pcstr text_utf8) {
     if (!capture)
         return;
 
-    std::array<uint8_t, 100> internal_chars{};
-    encoding_from_utf8(text_utf8, internal_chars.data(), (int)internal_chars.size());
-
-    int index = 0;
-    while (internal_chars[index]) {
-        index += press_character(&internal_chars[index]);
+    const uint8_t* str = (const uint8_t*)text_utf8;
+    while (*str) {
+        const int bytes = utf8_char_bytes(str);
+        int available = 1;
+        while (available < bytes && str[available]) {
+            available++;
+        }
+        if (available == bytes) {
+            press_character(str, bytes);
+        }
+        str += available;
     }
 }

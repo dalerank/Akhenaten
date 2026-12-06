@@ -1,9 +1,8 @@
 #include "input_box.h"
 
-#include "core/encoding.h"
 #include "core/string.h"
 
-#include <cstring>
+#include <algorithm>
 #include "graphics/elements/ui.h"
 #include "input/keyboard.h"
 #include "graphics/screen.h"
@@ -64,30 +63,18 @@ void input_box_draw(const input_box* box) {
 
     if (box->multiline) {
         const int box_width_px = (box->width_blocks - 2) * INPUT_BOX_BLOCK_SIZE;
-        char utf8_buf[8192];
-        encoding_to_utf8(box->text, utf8_buf, (int)sizeof(utf8_buf), encoding_system_uses_decomposed());
         const vec2i text_origin = base + vec2i{text_x, text_y - 3};
         ui::push(ui::cmd_t::clip_set, Pos{base + vec2i{box->x, box->y}}, Size{panel_px});
         ui::push(ui::cmd_t::text_multiline, Pos{text_origin}, BoxWidth{box_width_px}, Font{box->font}, TextColor{0},
-          Caption{utf8_buf});
+          Caption{(pcstr)box->text});
         ui::push(ui::cmd_t::clip_reset);
 
         const int caret_here = keyboard().is_capturing_buffer(box->text);
         if (caret_here) {
-            uint8_t prefix_internal[8192];
-            int ci = keyboard().get_cursor_abs_offset();
-            const int text_len = string_length(box->text);
-            if (ci > text_len) {
-                ci = text_len;
-            }
-            memcpy(prefix_internal, box->text, ci);
-            prefix_internal[ci] = 0;
-            char prefix_utf8[8192];
-            encoding_to_utf8(prefix_internal, prefix_utf8, (int)sizeof(prefix_utf8), encoding_system_uses_decomposed());
-            const int cursor_utf8_byte = (int)strlen(prefix_utf8);
-
+            const int cursor_byte = std::min(keyboard().get_cursor_abs_offset(), string_length(box->text));
             vec2i caret_screen;
-            text_multiline_cursor_screen_pos(utf8_buf, cursor_utf8_byte, text_origin, box_width_px, box->font, &caret_screen);
+            text_multiline_cursor_screen_pos((pcstr)box->text, cursor_byte, text_origin, box_width_px, box->font,
+              &caret_screen);
             text_draw_cursor(0, 0, keyboard().is_insert(), caret_screen);
         }
     } else {

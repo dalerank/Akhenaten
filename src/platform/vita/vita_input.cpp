@@ -2,6 +2,7 @@
 #include "vita.h"
 #include "vita_keyboard.h"
 #include <cmath>
+#include <cstdio>
 
 #include "core/calc.h"
 #include "core/encoding.h"
@@ -92,7 +93,7 @@ void platform_per_frame_callback(void) {
 
 void vita_show_virtual_keyboard(const uint8_t *text, int max_length) {
     vkbd.max_length = calc_bound(max_length, 0, MAX_VKBD_TEXT_SIZE);
-    encoding_to_utf8(text, vkbd.utf8_text, MAX_VKBD_TEXT_SIZE, 0);
+    snprintf(vkbd.utf8_text, MAX_VKBD_TEXT_SIZE, "%s", (const char*)text);
     vkbd.requested = 1;
 }
 

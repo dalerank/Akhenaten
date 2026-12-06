@@ -76,7 +76,7 @@ private:
     void move_cursor_left();
     void move_cursor_right();
     void insert_char(const uint8_t* value, int bytes);
-    int press_character(const uint8_t* value);
+    void press_character(const uint8_t* value, int bytes);
     void remove_current_char();
     void add_char(const uint8_t* value, int bytes);
     int get_current_char_bytes() const;

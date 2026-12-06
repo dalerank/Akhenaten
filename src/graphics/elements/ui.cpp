@@ -28,7 +28,6 @@
 #include "game/game_pool.h"
 #include "core/profiler.h"
 #include "widget/input_box.h"
-#include "core/encoding.h"
 #include "input/mouse.h"
 #include "graphics/screen.h"
 #include "window/message_dialog.h"
@@ -1640,15 +1639,11 @@ void ui::einput::draw(UiFlags flags) {
 }
 
 pcstr ui::einput::get_value() const {
-    char utf8_buf[8192 * 4];
-    encoding_to_utf8((const uint8_t*)_buffer.c_str(), utf8_buf, (int)sizeof(utf8_buf), encoding_system_uses_decomposed());
-    auto* self = const_cast<einput*>(this);
-    self->_value_utf8_cache = utf8_buf;
-    return self->_value_utf8_cache.c_str();
+    return _buffer.c_str();
 }
 
 void ui::einput::set_value(pcstr utf8) {
-    encoding_from_utf8(utf8 ? utf8 : "", (uint8_t*)_buffer.data(), (int)bstring<8192>::capacity);
+    _buffer = utf8;
     if (_started) {
         input_box_refresh_text(&_box);
         _last_buffer = _buffer;
