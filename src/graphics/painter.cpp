@@ -222,7 +222,7 @@ bool painter::draw_impl(SDL_Texture* texture, vec2i pos, vec2i offset, vec2i siz
     SDL_Texture *draw_tex = nullptr;
     SDL_Rect texture_coords;
     const bool found
-      = !grayscale && res_atlas::enabled() && res_atlas::resolve(texture, offset, size, draw_tex, texture_coords);
+      = res_atlas::enabled() && res_atlas::resolve(texture, offset, size, grayscale, draw_tex, texture_coords);
     const bool resident = found && res_atlas::render_enabled();
     if (!resident) {
         draw_tex = grayscale ? g_render.grayscale_texture(texture, offset, size) : texture;

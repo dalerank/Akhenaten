@@ -45,8 +45,9 @@ enum e_atlas_limits {
 struct key_t {
     SDL_Texture *tex;
     int ox, oy, w, h;
+    bool gray;
     bool operator==(const key_t &o) const {
-        return tex == o.tex && ox == o.ox && oy == o.oy && w == o.w && h == o.h;
+        return tex == o.tex && ox == o.ox && oy == o.oy && w == o.w && h == o.h && gray == o.gray;
     }
 };
 
@@ -58,6 +59,7 @@ struct key_hash {
         mix(k.oy);
         mix(k.w);
         mix(k.h);
+        mix(k.gray);
         return h;
     }
 };
@@ -71,6 +73,7 @@ struct blit_t {
     SDL_Texture *src;
     SDL_Rect srcrect;
     SDL_Rect dstrect;
+    bool gray;
 };
 
 struct skyline_node {
@@ -270,11 +273,35 @@ void flush_pending() {
     if (had_clip) {
         SDL_RenderGetClipRect(r, &prev_clip);
     }
+
+    std::vector<SDL_Texture*> gray_copies;
+    for (blit_t& b : g_pending) {
+        if (!b.gray) {
+            continue;
+        }
+        SDL_Texture* gray
+          = g_render.take_grayscale_texture(b.src, vec2i{b.srcrect.x, b.srcrect.y}, vec2i{b.srcrect.w, b.srcrect.h});
+        if (!gray) {
+            auto it = g_slots.find(key_t{b.src, b.srcrect.x, b.srcrect.y, b.srcrect.w, b.srcrect.h, true});
+            if (it != g_slots.end()) {
+                it->second.ready = false;
+            }
+            b.src = nullptr;
+            continue;
+        }
+        gray_copies.push_back(gray);
+        b.src = gray;
+        b.srcrect = SDL_Rect{0, 0, b.srcrect.w, b.srcrect.h};
+    }
+
     SDL_RenderSetClipRect(r, nullptr);
     SDL_SetRenderTarget(r, g_atlas);
     SDL_RenderSetViewport(r, nullptr);
 
     for (const blit_t &b : g_pending) {
+        if (!b.src) {
+            continue;
+        }
         SDL_BlendMode old_mode = SDL_BLENDMODE_BLEND;
         SDL_GetTextureBlendMode(b.src, &old_mode);
         Uint8 old_r = 255, old_g = 255, old_b = 255, old_a = 255;
@@ -295,6 +322,10 @@ void flush_pending() {
     SDL_SetRenderTarget(r, prev);
     SDL_RenderSetViewport(r, &prev_vp);
     SDL_RenderSetClipRect(r, had_clip ? &prev_clip : nullptr);
+
+    for (SDL_Texture* gray : gray_copies) {
+        SDL_DestroyTexture(gray);
+    }
 }
 
 void draw_preview() {
@@ -479,7 +510,7 @@ bool pack_batch() {
             g_packed_sources.insert(k.tex);
             ++g_distinct;
             g_used_area += (int64_t)k.w * k.h;
-            g_pending.push_back(blit_t{k.tex, {k.ox, k.oy, k.w, k.h}, {rx, ry, k.w, k.h}});
+            g_pending.push_back(blit_t{k.tex, {k.ox, k.oy, k.w, k.h}, {rx, ry, k.w, k.h}, k.gray});
         } else {
             all_fit = false;
         }
@@ -542,7 +573,10 @@ void collect_requests() {
         if (a.w != b.w) {
             return a.w < b.w;
         }
-        return a.h < b.h;
+        if (a.h != b.h) {
+            return a.h < b.h;
+        }
+        return a.gray < b.gray;
     });
     g_batch.erase(std::unique(g_batch.begin(), g_batch.end()), g_batch.end());
 }
@@ -583,7 +617,7 @@ void snapshot_counters() {
 
 }
 
-bool resolve(SDL_Texture* src, vec2i offset, vec2i size, SDL_Texture*& out_tex, SDL_Rect& out_src) {
+bool resolve(SDL_Texture* src, vec2i offset, vec2i size, bool grayscale, SDL_Texture*& out_tex, SDL_Rect& out_src) {
     if (!g_enabled || src == nullptr) {
         return false;
     }
@@ -602,7 +636,7 @@ bool resolve(SDL_Texture* src, vec2i offset, vec2i size, SDL_Texture*& out_tex, 
         return false;
     }
 
-    const key_t k{src, offset.x, offset.y, size.x, size.y};
+    const key_t k{src, offset.x, offset.y, size.x, size.y, grayscale};
 
     if (g_atlas == nullptr) {
         requests().keys.insert(k);

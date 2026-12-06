@@ -124,6 +124,9 @@ so consecutive draws share one texture.
   fit draw from their pak pages and one warning is logged.
 - `painter` calls `res_atlas::resolve()` to swap a draw onto the page; a miss falls back
   to the original texture, so correctness never depends on the atlas.
+- An `ImgFlag_Grayscale` draw resolves with the gray bit: its slot gets the pixels of
+  `g_render.take_grayscale_texture()` when packed. On a miss painter draws `g_render.grayscale_texture()`, a cache
+  in `platform/renderer.cpp` that `destroy_texture()` drops together with the source texture.
 - Anything that reloads or frees image paks must `invalidate()` / `forget_source()`, or
   the page keeps stale rects.
 - SDL queues draws only with `SDL_HINT_RENDER_BATCHING`, which it drops for a renderer chosen by name;

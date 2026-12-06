@@ -501,6 +501,20 @@ SDL_Texture* graphics_renderer_interface::grayscale_texture(SDL_Texture* source,
     return gray;
 }
 
+SDL_Texture* graphics_renderer_interface::take_grayscale_texture(SDL_Texture* source, vec2i offset, vec2i size) {
+    if (!source) {
+        return nullptr;
+    }
+    auto& textures = g_renderer_data.grayscale_textures;
+    auto it = textures.find(std::make_tuple(source, offset.x, offset.y, size.x, size.y));
+    if (it == textures.end()) {
+        return create_grayscale_texture(source, offset, size);
+    }
+    SDL_Texture* gray = it->second;
+    textures.erase(it);
+    return gray;
+}
+
 void graphics_renderer_interface::forget_grayscale_textures() {
     flush_sprites();
     for (const auto& entry : g_renderer_data.grayscale_textures) {
