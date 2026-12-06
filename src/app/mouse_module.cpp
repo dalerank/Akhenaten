@@ -62,8 +62,8 @@ void mouse_module_t::handle_wheel(SDL_Event* ev) {
         return;
     }
 
-    if (ev->wheel.which != SDL_TOUCH_MOUSEID) {
-        mouse::ref().set_scroll(ev->wheel.y > 0 ? SCROLL_UP : ev->wheel.y < 0 ? SCROLL_DOWN : SCROLL_NONE);
+    if (ev->wheel.which != SDL_TOUCH_MOUSEID && ev->wheel.y != 0) {
+        mouse::ref().add_scroll(ev->wheel.y > 0 ? SCROLL_UP : SCROLL_DOWN);
     }
 }
 

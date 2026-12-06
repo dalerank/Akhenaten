@@ -110,10 +110,10 @@ int scrollbar_handle_mouse(scrollbar_t* scrollbar, const mouse* m) {
 
     const vec2i offset = scrollbar->offset;
     g_scrollbar_current = scrollbar;
-    if (m->scrolled == SCROLL_DOWN) {
-        text_scroll(1, 3);
-    } else if (m->scrolled == SCROLL_UP) {
-        text_scroll(0, 3);
+    if (m->scrolled > 0) {
+        text_scroll(1, 3 * m->scrolled);
+    } else if (m->scrolled < 0) {
+        text_scroll(0, -3 * m->scrolled);
     }
 
     int tmp_btn_id;

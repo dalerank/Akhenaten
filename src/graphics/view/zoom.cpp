@@ -71,7 +71,7 @@ void zoom_t::handle_mouse(const mouse* m) {
         // wheel can never return to exactly 100%: any other value takes the downscaled draw path, which
         // shows tile seams and edge bleeding.
         const float step = zoom_speed;
-        const float stepped = target + (m->scrolled == SCROLL_DOWN ? step : -step);
+        const float stepped = target + m->scrolled * step;
         const float snapped = zoom_default + std::round((stepped - zoom_default) / step) * step;
         target = std::clamp(snapped, zoom_min, zoom_max);
     }

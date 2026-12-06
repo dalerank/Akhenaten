@@ -132,8 +132,8 @@ void mouse::determine_button_state() {
     right.update();
 }
 
-void mouse::set_scroll(int state) {
-    scrolled = state;
+void mouse::add_scroll(int step) {
+    scrolled += step;
     is_touch = 0;
     is_inside_window = 1;
 }

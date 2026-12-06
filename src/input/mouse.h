@@ -48,7 +48,7 @@ struct mouse : public vec2i {
     void set_left_down(bool down);
     void set_middle_down(bool down);
     void set_right_down(bool down);
-    void set_scroll(int state);
+    void add_scroll(int step);
     void set_from_touch(const touch_t* first, const touch_t* last);
     void reset_up_state();
     void reset_scroll();
