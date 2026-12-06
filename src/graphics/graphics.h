@@ -78,7 +78,6 @@ struct render_command_t {
     float scale = 1.f;
     uint32_t flags = 0;
     uint32_t id = 0;
-    uint32_t tag = 0;
     vec2i pixel = {};
     vec2i sort_pixel = {};
     pcstr location = nullptr;

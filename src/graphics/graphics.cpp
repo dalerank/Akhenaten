@@ -3,14 +3,12 @@
 #include "graphics/painter.h"
 
 #include "core/profiler.h"
-#include "core/log.h"
 #include "graphics/render_device.h"
 #include "graphics/render_stats.h"
 #include "graphics/screen.h"
 #include "core/thread_pools.h"
 
 #include <vector>
-#include <deque>
 #include <algorithm>
 #include <queue>
 
@@ -73,20 +71,19 @@ void ImageDraw::execute_render_command(painter& ctx, const render_command_t& com
         OZZY_PROFILER_TAG("location", command.location);
     }
 
-    const image_t *img = nullptr;
     switch (command.rtype) {
     case render_command_t::ert_drawtile: {
-        img = ctx.isometric_from_drawtile(command.image_id, command.pixel, mask, command.flags);
+        ctx.isometric_from_drawtile(command.image_id, command.pixel, mask, command.flags);
         }
         break;
 
     case render_command_t::ert_drawtile_top: {
-        img = ctx.isometric_from_drawtile_top(command.image_id, command.pixel, mask, command.flags);
+        ctx.isometric_from_drawtile_top(command.image_id, command.pixel, mask, command.flags);
         }
         break;
 
     case render_command_t::ert_drawtile_full: {
-        img = ctx.isometric_from_drawtile(command.image_id, command.pixel, mask, command.flags);
+        const image_t* img = ctx.isometric_from_drawtile(command.image_id, command.pixel, mask, command.flags);
         int offset_y = image_iso_top_offset_y(img);
         const vec2i pixel = command.pixel - vec2i{0, offset_y};
         ctx.isometric_from_drawtile_top(command.image_id, pixel, mask, command.flags);
@@ -94,23 +91,22 @@ void ImageDraw::execute_render_command(painter& ctx, const render_command_t& com
         break;
 
     case render_command_t::ert_generic: {
-        img = ctx.img_generic(command.image_id, command.pixel, mask, command.scale, command.flags);
+        ctx.img_generic(command.image_id, command.pixel, mask, command.scale, command.flags);
         }
         break;
 
     case render_command_t::ert_ornament: {
-        img
-          = ctx.img_ornament(command.image_id, command.base_id, command.pixel.x, command.pixel.y, mask, command.scale);
+        ctx.img_ornament(command.image_id, command.base_id, command.pixel.x, command.pixel.y, mask, command.scale);
         }
         break;
 
     case render_command_t::ert_sprite: {
-        img = ctx.img_sprite(command.image_id, command.pixel, mask, command.scale, command.flags);
+        ctx.img_sprite(command.image_id, command.pixel, mask, command.scale, command.flags);
         }
         break;
 
     case render_command_t::ert_from_below: {
-        img = ctx.img_from_below(command.image_id, command.pixel.x, command.pixel.y, mask, command.scale);
+        ctx.img_from_below(command.image_id, command.pixel.x, command.pixel.y, mask, command.scale);
         }
         break;
 
@@ -177,12 +173,7 @@ render_command_t& ImageDraw::create_command(painter& ctx, render_command_t::e_re
     auto& command = dst->emplace_back();
     command.id = static_cast<uint32_t>(dst->size() - 1);
     command.rtype = rt;
-    command.use_sort_pixel = false;
-    command.layer = render_command_t::layer_scene;
     command.tint = ctx.tile_tint;
-    command.sort_pixel = {};
-    command.start_subcommand = -1;
-    command.finish_subcommand = -1;
     return command;
 }
 
@@ -190,11 +181,6 @@ render_command_t &ImageDraw::create_dcommand(render_command_t::e_render_type rt)
     auto &command = g_render_debug_commands.emplace_back();
     command.id = static_cast<uint32_t>(g_render_debug_commands.size() - 1);
     command.rtype = rt;
-    command.tint = COLOR_MASK_NONE;
-    command.use_sort_pixel = false;
-    command.sort_pixel = {};
-    command.start_subcommand = -1;
-    command.finish_subcommand = -1;
     return command;
 }
 
@@ -227,19 +213,12 @@ render_command_t& ImageDraw::create_subcommand(painter& ctx, render_command_t::e
     if ((*cmds)[last_idx].start_subcommand == -1) {
         (*cmds)[last_idx].start_subcommand = new_idx;
         (*cmds)[last_idx].finish_subcommand = new_idx;
-        subcommand.id = 0;
     } else {
-        int current_idx = (*cmds)[last_idx].finish_subcommand;
         (*cmds)[last_idx].finish_subcommand = new_idx;
-        subcommand.id = (*subcmds)[current_idx].id + 1;
     }
 
     subcommand.rtype = rt;
     subcommand.tint = ctx.tile_tint;
-    subcommand.use_sort_pixel = false;
-    subcommand.sort_pixel = {};
-    subcommand.start_subcommand = -1;
-    subcommand.finish_subcommand = -1;
     return subcommand;
 }
 
