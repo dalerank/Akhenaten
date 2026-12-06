@@ -503,21 +503,16 @@ const image_t *image_next_close_get(image_desc desc, bool &last, int &last_index
 }
 
 const image_t *image_get(int pak, int id, int offset) {
-    auto& data = *g_image_data;
-    if (pak < 0 || pak >= static_cast<int>(data.pak_list.size())) {
+    imagepak* handle = pak_from_collection_id(pak);
+    if (handle == nullptr) {
         return nullptr;
     }
 
-    if (!image_ensure_pak_loaded(pak)) {
-        return nullptr;
-    }
-
-    auto &pakref = data.pak_list[pak];
-    const int img_id = image_offset(pakref.handle->get_global_image_index(id), offset);
+    const int img_id = image_offset(handle->get_global_image_index(id), offset);
     if (img_id < 0) {
         return nullptr;
     }
-    return pakref.handle->get_image(img_id, true);
+    return handle->get_image(img_id, true);
 }
 
 void image_invalidate_pak_cache(int pak_id) {
