@@ -18,8 +18,6 @@ int text_cursor_x_offset(void);
 int text_cursor_y_offset(void);
 int text_cursor_width(void);
 
-int get_letter_height(const uint8_t *str, e_font font);
-int get_letter_width(const uint8_t *str, const font_definition *def, int *num_bytes);
 int text_get_width(const uint8_t* str, e_font font);
 inline int text_get_width(pcstr str, e_font font) { return text_get_width((const uint8_t*)str, font); }
 uint32_t text_get_max_length_for_width(const uint8_t* str, int length, e_font font, unsigned int requested_width, int invert);
@@ -34,13 +32,8 @@ inline void text_draw_centered(xstring str, int x, int y, int box_width, e_font 
 int text_draw_left(pcstr str, int x, int y, e_font font, color color);
 
 int text_draw_number(int value, char prefix, const char* postfix, int x_offset, int y_offset, e_font font);
-int text_draw_number_colored(int value, char prefix, const char* postfix, int x_offset, int y_offset, e_font font, color color);
-int text_draw_percentage(int value, int x_offset, int y_offset, e_font font);
-
-int text_draw_label_and_number(const char* label, int value, const char* postfix, int x_offset, int y_offset, e_font font, color color);
-void text_draw_label_and_number_centered(const char* label, int value, const char* postfix, int x_offset, int y_offset, int box_width, e_font font, color color);
-
-void text_draw_number_centered_colored(int value, int x_offset, int y_offset, int box_width, e_font font, color color);
+int text_draw_number_colored(int value, char prefix, const char* postfix, int x_offset, int y_offset, e_font font,
+  color color);
 
 int text_draw_multiline(xstring str, vec2i offset, int box_width, e_font font, uint32_t color);
 int text_draw_multiline_centered(xstring str, vec2i offset, int box_width, e_font font, uint32_t color);

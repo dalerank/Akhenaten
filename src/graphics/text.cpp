@@ -120,18 +120,6 @@ void text_draw_cursor(int x_offset, int y_offset, int is_insert, vec2i base_scre
     }
 }
 
-int get_letter_height(const uint8_t* str, e_font font) {
-    const font_definition* def = fonts().definition(font);
-    int num_bytes = 1;
-
-    const auto glyph = fonts().letter_id(def, str, &num_bytes);
-    if (glyph.imagid < 0) {
-        return 0;
-    }
-    const image_t *letter = image_letter(glyph.imagid);
-    return letter ? letter->height : 0;
-}
-
 int text_get_width(const uint8_t* str, e_font font) {
     if (!str) {
         return 0;
@@ -163,7 +151,7 @@ int text_get_width(const uint8_t* str, e_font font) {
     return width;
 }
 
-int get_letter_width(const uint8_t* str, const font_definition* def, int* num_bytes) {
+static int get_letter_width(const uint8_t* str, const font_definition* def, int* num_bytes) {
     *num_bytes = 1;
     if (*str == ' ') {
         return def->space_width;
@@ -464,32 +452,6 @@ int text_draw_number_colored(int value, char prefix, const char* postfix, int x_
     uint8_t str[NUMBER_BUFFER_LENGTH];
     number_to_string(str, value, prefix, postfix);
     return text_draw(str, x_offset, y_offset, font, color);
-}
-
-void text_draw_number_centered_colored(int value, int x_offset, int y_offset, int box_width, e_font font, color color) {
-    uint8_t str[NUMBER_BUFFER_LENGTH];
-    number_to_string(str, value, '@', " ");
-    text_draw_centered(str, x_offset, y_offset, box_width, font, color);
-}
-
-int text_draw_percentage(int value, int x_offset, int y_offset, e_font font) {
-    uint8_t str[NUMBER_BUFFER_LENGTH];
-    number_to_string(str, value, '@', "%");
-    return text_draw(str, x_offset, y_offset, font, 0);
-}
-
-int text_draw_label_and_number(const char* label, int value, const char* postfix, int x_offset, int y_offset, e_font font, color color) {
-    uint8_t str[2 * NUMBER_BUFFER_LENGTH];
-    uint8_t* pos = label ? string_copy((const uint8_t*)label, str, NUMBER_BUFFER_LENGTH) : str;
-    number_to_string(pos, value, '@', postfix);
-    return text_draw(str, x_offset, y_offset, font, color);
-}
-
-void text_draw_label_and_number_centered(const char* label, int value, const char* postfix, int x_offset, int y_offset, int box_width, e_font font, color color) {
-    uint8_t str[2 * NUMBER_BUFFER_LENGTH];
-    uint8_t* pos = label ? string_copy((const uint8_t*)label, str, NUMBER_BUFFER_LENGTH) : str;
-    number_to_string(pos, value, '@', postfix);
-    text_draw_centered(str, x_offset, y_offset, box_width, font, color);
 }
 
 static bool multiline_take_next_line(pcstr* io_str, int* io_has_more, pcstr full_start, int box_width, e_font font, int* out_begin_idx,
