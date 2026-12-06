@@ -15,6 +15,7 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_imagepaks_config) {
         bstring256 pak_name = pak.name.empty() ? "" : pak.name.c_str();
         pak.name = pak_name.tolower();
     }
+    image_paks_layout_changed();
 
     g_image_data->image_cache_size = IMAGE_CACHE_SIZE;
     g_image_data->image_cache.reset(new std::atomic<const image_t*>[g_image_data->image_cache_size]());

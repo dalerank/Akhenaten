@@ -9,6 +9,8 @@
 #include <memory>
 #include <mutex>
 #include <thread>
+#include <unordered_map>
+#include <vector>
 
 enum e_imagepak_load_status : uint8_t {
     IMAGEPAK_LOAD_IDLE = 0,
@@ -49,6 +51,19 @@ struct std::hash<imagepak_handle> {
     }
 };
 
+struct image_id_segment {
+    int begin;
+    uint16_t first_pak;
+    uint16_t paks_num;
+};
+
+struct imagepak_layout_t {
+    std::vector<image_id_segment> segments;
+    std::vector<uint8_t> segment_paks;
+    std::vector<int> named_starts;
+    std::unordered_map<xstring, int> pak_by_name;
+};
+
 struct imagepak_holder_t {
     bool fonts_loaded = false;
     bool allow_updata_on_load = false;
@@ -58,6 +73,9 @@ struct imagepak_holder_t {
     std::unique_ptr<std::atomic<const image_t*>[]> image_cache;
     size_t image_cache_size = 0;
     hvector<int, 32> load_queue;
+
+    bool layout_dirty = true;
+    imagepak_layout_t layout;
 
     // Packs load only on the main thread (SDL textures, unsynchronized pak_list); render workers
     // that hit an unloaded pack leave the id here and draw without it until the main thread loads it.
@@ -75,5 +93,6 @@ image_options_t& image_options();
 
 void image_data_init();
 void image_data_touch(const imagepak_handle& h);
+void image_paks_layout_changed();
 
 extern imagepak_holder_t *g_image_data;

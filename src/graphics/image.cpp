@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <limits>
 
 #include "graphics/render_device.h"
@@ -92,23 +93,101 @@ static void image_fail_pak(int pak_id) {
     image_set_pak_status(pak_id, IMAGEPAK_LOAD_FAILED);
 }
 
-static int image_find_pak_id_by_name(const xstring &name) {
-    if (!g_image_data || name.empty()) {
-        return -1;
+void image_paks_layout_changed() {
+    if (g_image_data) {
+        g_image_data->layout_dirty = true;
+    }
+}
+
+static void image_rebuild_layout() {
+    auto& data = *g_image_data;
+    auto& layout = data.layout;
+
+    struct pak_range {
+        int begin;
+        int end;
+        uint8_t pak_id;
+    };
+    svector<pak_range, IMAGE_PAK_SLOTS> ranges;
+    std::vector<int> bounds;
+    for (uint8_t pakidx = 1; pakidx < data.pak_list.size(); ++pakidx) {
+        const auto& pak = data.pak_list[pakidx];
+        const int end = pak.index + static_cast<int>(pak.entries_num);
+        if (pak.index < 0 || end <= pak.index) {
+            continue;
+        }
+        ranges.push_back({pak.index, end, pakidx});
+        bounds.push_back(pak.index);
+        bounds.push_back(end);
+    }
+    std::sort(bounds.begin(), bounds.end());
+    bounds.erase(std::unique(bounds.begin(), bounds.end()), bounds.end());
+
+    layout.segments.clear();
+    layout.segment_paks.clear();
+    for (const int begin : bounds) {
+        image_id_segment segment{begin, static_cast<uint16_t>(layout.segment_paks.size()), 0};
+        for (const auto& range : ranges) {
+            if (range.begin <= begin && begin < range.end) {
+                layout.segment_paks.push_back(range.pak_id);
+                ++segment.paks_num;
+            }
+        }
+        layout.segments.push_back(segment);
     }
 
-    xstring key = xstring(name).tolower();
-
-    for (size_t i = 0; i < g_image_data->pak_list.size(); ++i) {
-        const auto &pak = g_image_data->pak_list[i];
+    layout.named_starts.clear();
+    layout.pak_by_name.clear();
+    for (size_t i = 0; i < data.pak_list.size(); ++i) {
+        const auto& pak = data.pak_list[i];
         if (pak.name.empty()) {
             continue;
         }
-        if (pak.name == key) {
+        layout.named_starts.push_back(pak.index);
+        layout.pak_by_name.emplace(pak.name, static_cast<int>(i));
+    }
+    std::sort(layout.named_starts.begin(), layout.named_starts.end());
+
+    data.layout_dirty = false;
+}
+
+static const imagepak_layout_t* image_layout_for_read() {
+    auto& data = *g_image_data;
+    if (data.layout_dirty) {
+        if (!main_thread::is()) {
+            return nullptr;
+        }
+        image_rebuild_layout();
+    }
+    return &data.layout;
+}
+
+static int image_find_pak_id_by_name_scan(const xstring& key) {
+    for (size_t i = 0; i < g_image_data->pak_list.size(); ++i) {
+        const auto& pak = g_image_data->pak_list[i];
+        if (!pak.name.empty() && pak.name == key) {
             return static_cast<int>(i);
         }
     }
     return -1;
+}
+
+static int image_find_pak_id_by_name(const xstring& name) {
+    if (!g_image_data || name.empty()) {
+        return -1;
+    }
+
+    const bool has_upper
+      = std::any_of(name.c_str(), name.c_str() + name.size(), [](char c) { return std::tolower(c) != c; });
+    const xstring key = has_upper ? name.tolower() : name;
+
+    const imagepak_layout_t* layout = image_layout_for_read();
+    if (layout == nullptr) {
+        return image_find_pak_id_by_name_scan(key);
+    }
+
+    const auto it = layout->pak_by_name.find(key);
+    return it == layout->pak_by_name.end() ? -1 : it->second;
 }
 
 static bool image_pak_load_succeeded(const imagepak *pak) {
@@ -141,6 +220,7 @@ static bool image_load_pak(int pak_id, const pak_source& source) {
     if (source.range_from_file) {
         pak.entries_num = pak.handle->get_entry_count();
         pak.index = pak.handle->global_image_index_offset;
+        image_paks_layout_changed();
     }
 
     if (!image_pak_load_succeeded(pak.handle)) {
@@ -149,6 +229,7 @@ static bool image_load_pak(int pak_id, const pak_source& source) {
     }
 
     pak.entries_num = pak.handle->get_entry_count();
+    image_paks_layout_changed();
     image_set_pak_status(pak_id, IMAGEPAK_LOAD_LOADED);
     return true;
 }
@@ -170,6 +251,11 @@ int image_pak_ids_end(int pak_id) {
         return 0;
     }
     const int start = g_image_data->pak_list[pak_id].index;
+    if (const imagepak_layout_t* layout = image_layout_for_read()) {
+        const auto next = std::upper_bound(layout->named_starts.begin(), layout->named_starts.end(), start);
+        return (next == layout->named_starts.end() || *next >= IMAGE_CACHE_SIZE) ? IMAGE_CACHE_SIZE : *next;
+    }
+
     int end = IMAGE_CACHE_SIZE;
     for (const auto& pak : g_image_data->pak_list) {
         if (!pak.name.empty() && pak.index > start && pak.index < end) {
@@ -232,6 +318,7 @@ static bool image_ensure_pak_loaded(int pak_id, e_pak_load_caller caller) {
         }
         if (pak.entries_num == 0) {
             pak.entries_num = pak.handle->get_entry_count();
+            image_paks_layout_changed();
         }
         image_set_pak_status(pak_id, IMAGEPAK_LOAD_LOADED);
         return true;
@@ -373,6 +460,7 @@ void image_load_paks() {
         const int pack_entries = imagepak::get_entries_num(imgpak.name, imgpak.system, imgpak.compact);
         if (pack_entries > 0) {
             imgpak.entries_num = pack_entries;
+            image_paks_layout_changed();
             imagepak::update_max_imgid(imgpak.index + imgpak.entries_num);
         }
 
@@ -611,9 +699,40 @@ const image_t* image_get(int id) {
         return cached;
     }
 
-    const image_t* img = nullptr;
+    auto image_from_pak = [&](uint8_t pakidx) -> const image_t* {
+        if (!image_ensure_pak_loaded(pakidx)) {
+            return nullptr;
+        }
+        const image_t* img = data.pak_list[pakidx].handle->get_image(id);
+        if (img != nullptr) {
+            data.image_cache[id].store(img, std::memory_order_release);
+        }
+        return img;
+    };
+
+    if (const imagepak_layout_t* layout = image_layout_for_read()) {
+        const auto& segments = layout->segments;
+        auto segment = std::upper_bound(segments.begin(), segments.end(), id,
+          [](int value, const image_id_segment& s) { return value < s.begin; });
+        if (segment == segments.begin()) {
+            return nullptr;
+        }
+        --segment;
+
+        svector<uint8_t, IMAGE_PAK_SLOTS> candidates;
+        for (int i = 0; i < segment->paks_num; ++i) {
+            candidates.push_back(layout->segment_paks[segment->first_pak + i]);
+        }
+        for (const uint8_t pakidx : candidates) {
+            if (const image_t* img = image_from_pak(pakidx)) {
+                return img;
+            }
+        }
+        return nullptr;
+    }
+
     for (uint8_t pakidx = 1; pakidx < data.pak_list.size(); ++pakidx) {
-        auto &pak = data.pak_list[pakidx];
+        const auto& pak = data.pak_list[pakidx];
         if (pak.index < 0) {
             continue;
         }
@@ -623,13 +742,7 @@ const image_t* image_get(int id) {
             continue;
         }
 
-        if (!image_ensure_pak_loaded(pakidx)) {
-            continue;
-        }
-
-        img = pak.handle->get_image(id);
-        if (img != nullptr) {
-            data.image_cache[id].store(img, std::memory_order_release);
+        if (const image_t* img = image_from_pak(pakidx)) {
             return img;
         }
     }

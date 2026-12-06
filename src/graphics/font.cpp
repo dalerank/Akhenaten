@@ -395,6 +395,7 @@ void font_atlas_regenerate() {
     font_pack.handle->images_array.clear();
     font_pack.handle->entries_num = 0;
     font_pack.entries_num = 0;
+    image_paks_layout_changed();
 
     // Initialize packer
     vec2i max_texture_sizes = g_render.get_max_image_size();
@@ -495,6 +496,7 @@ void font_atlas_regenerate() {
 
     font_pack.handle->entries_num = font_pack.handle->images_array.size();
     font_pack.entries_num = font_pack.handle->entries_num;
+    image_paks_layout_changed();
     image_packer_reset(font_packer);
 
     g_font_data.needs_regeneration = false;

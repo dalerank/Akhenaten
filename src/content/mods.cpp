@@ -609,6 +609,7 @@ void mods_manager_t::remount() {
                     modpack.name = mod.name;
                     modpack.delayed = true;
                     modpack.custom = true;
+                    image_paks_layout_changed();
                 }
             }
 
@@ -631,6 +632,7 @@ void mods_manager_t::remount() {
                     modpack.id = 0;
                     modpack.delayed = true;
                     modpack.name = xstring();
+                    image_paks_layout_changed();
                 }
             }
 
