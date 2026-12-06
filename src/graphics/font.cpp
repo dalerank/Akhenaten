@@ -124,6 +124,7 @@ fonts_t& fonts() {
 }
 
 fonts_t::fonts_t() : _font_mapping(CHAR_TO_FONT_IMAGE_DEFAULT), _font_definitions(DEFINITIONS_DEFAULT) {
+    reset_raster_of();
 }
 
 uint32_t fonts_t::base_color(e_font font) const {
@@ -209,7 +210,7 @@ bool fonts_t::can_display(const uint8_t* character) {
 }
 
 bool fonts_t::has_letter(const font_definition* def, const uint8_t* str) const {
-    const auto& mbmap = _mbsymbols[def->font];
+    const auto& mbmap = glyphs(def->font);
     int num_bytes = 0;
     const uint32_t code = utf8_decode(str, &num_bytes);
     auto it = mbmap.find(code);
@@ -221,7 +222,7 @@ bool fonts_t::has_letter(const font_definition* def, const uint8_t* str) const {
 
 font_glyph fonts_t::letter_id(const font_definition* def, const uint8_t* str, int* num_bytes) {
     if (_mode != e_font_mode::sg3_bitmap) {
-        const auto& mbmap = _mbsymbols[def->font];
+        const auto& mbmap = glyphs(def->font);
         const uint32_t code = utf8_decode(str, num_bytes);
         auto it = mbmap.find(code);
         if (it != mbmap.end()) {
@@ -252,6 +253,12 @@ font_glyph fonts_t::letter_id(const font_definition* def, const uint8_t* str, in
     }
 
     return { 0xffffffff, -1 };
+}
+
+void fonts_t::reset_raster_of() {
+    for (int i = 0; i < FONT_TYPES_MAX; ++i) {
+        _raster_of[i] = (e_font)i;
+    }
 }
 
 void fonts_t::set_letter_id(e_font font, uint32_t character, int imgid, vec2i bearing) {
@@ -361,6 +368,7 @@ void fonts_t::clear_atlas(imagepak_handle& font_pack) {
     for (auto& mbmap : _mbsymbols) {
         mbmap.clear();
     }
+    reset_raster_of();
 
     font_pack.handle->cleanup_and_destroy();
     font_pack.handle->images_array.clear();
@@ -516,12 +524,11 @@ void fonts_t::alias_shared_rasters(const font_configs_t& font_configs) {
         if (!cfg.shared_raster) {
             continue;
         }
-        const auto& src = _mbsymbols[cfg.raster_of];
-        if (src.empty()) {
+        if (glyphs(cfg.raster_of).empty()) {
             logs::error("font: style %d aliases empty raster %d", (int)cfg.type, (int)cfg.raster_of);
             continue;
         }
-        _mbsymbols[cfg.type] = src;
+        _raster_of[cfg.type] = _raster_of[cfg.raster_of];
     }
 }
 
@@ -606,7 +613,7 @@ void fonts_t::enable_sg3_fallback() {
     }
     regenerate();
     // Treat custom atlas as the active font pack for readiness checks.
-    images().fonts_loaded = !_mbsymbols[FONT_SMALL_PLAIN].empty();
+    images().fonts_loaded = !glyphs(FONT_SMALL_PLAIN).empty();
 }
 
 void fonts_t::add_missing_glyph(uint32_t codepoint) {

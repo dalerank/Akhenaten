@@ -103,6 +103,8 @@ public:
 private:
     font_definition* definition_ref(e_font font);
     void set_letter_id(e_font font, uint32_t character, int imgid, vec2i bearing);
+    void reset_raster_of();
+    const multibyte_map_t& glyphs(e_font font) const { return _mbsymbols[_raster_of[font]]; }
     std::string atlas_key(const game_language& lang) const;
     void select_mode(const game_language& lang);
     int raster_styles(const font_configs_t& font_configs) const;
@@ -117,6 +119,7 @@ private:
     const int* _font_mapping = nullptr;
     std::array<font_definition, FONT_TYPES_MAX> _font_definitions;
     font_mbsybols_t _mbsymbols;
+    std::array<e_font, FONT_TYPES_MAX> _raster_of;
     std::set<uint32_t> _missing_glyphs;
     e_font_mode _mode = e_font_mode::sg3_bitmap;
     bool _ttf_layout = false;
