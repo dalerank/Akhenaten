@@ -26,7 +26,7 @@ constexpr uint8_t first_pak_slot = PACK_NONE + 1;
 
 int image_copy_to_atlas(const image_t& img, const color* pixels) {
     int pixels_count = 0;
-    atlas_data_t *p_atlas = img.atlas.p_atlas;
+    atlas_data_t* p_atlas = img.atlas.p_atlas;
 
     for (int y = 0; y < img.height; y++) {
         color *pixel = &p_atlas->temp.pixel_buffer[(img.atlas.offset.y + y) * p_atlas->width + img.atlas.offset.x];

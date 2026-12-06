@@ -118,7 +118,7 @@ void painter::draw(const sprite_request& req) {
       render_cmd::Size{scaled_size}, render_cmd::Mask{COLOR_RED}, render_cmd::Location{SOURCE_LOCATION});
 }
 
-void painter::draw_image(const image_t *img, vec2i pos, color color, float scale, ImgFlags flags) {
+void painter::draw_image(const image_t* img, vec2i pos, color color, float scale, ImgFlags flags) {
     OZZY_PROFILER_FUNCTION();
 
     if (!img) {
