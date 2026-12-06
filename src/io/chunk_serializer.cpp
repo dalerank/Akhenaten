@@ -59,6 +59,9 @@ buffer* ChunkSerializer::push_chunk(int size, bool compressed, const char* name,
     chunk.present = false;
     chunk.iob = iob;
     chunk.VALID = (iob != nullptr);
+    if (iob != nullptr) {
+        iob->set_file_version(file_version);
+    }
 
     if (::strlen(name) > svx::NAME_LEN) {
         logs::error("chunk name [%s] is longer than %d chars and will not fit a section header",

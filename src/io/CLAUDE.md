@@ -80,6 +80,14 @@ Typed bind/read/write over a chunk buffer. `io_chunk_of<T>` adapts a chunk type 
 3. Bump `latest_save_version` only if existing field layout/meaning changes — or when gating the new chunk with `if (file_version > N)` until the version cascade is cleaned up.
 4. Do not rename existing chunk names without an alias plan — names are part of the `.svx` format.
 
+## Changing a Chunk Layout
+
+Bind code never branches on the save version. To change the fields of an existing chunk, bump `latest_save_version`,
+give the chunk `static constexpr int layout_version = <that version>;` and `static void load_layout(io_buffer* iob, int file_version)`,
+and freeze the previous layout in its `_chunks.cpp` as `<chunk>_layout<V>`: `load(iob)` reads the old bytes exactly,
+`upgrade()` moves them to the current state. `io_chunk_of` calls `load_layout` when the file is older than
+`layout_version`; `bind_data` reads and writes only the latest layout. Example: `city/city_finance_chunks.cpp`.
+
 ## Mods
 
 Not part of `io/`. The mod system lives in `src/content/mods.{h,cpp}` (mounting, script/sound

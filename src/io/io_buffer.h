@@ -249,9 +249,12 @@ public:
 
     bool is_optional() const { return presence == optional; }
     virtual void load_defaults() {}
+    void set_file_version(int version) { file_version = version; }
+    int get_file_version() const { return file_version; }
 
 private:
     e_presence presence;
+    int file_version = 0;
 };
 
 template <typename T, typename = void>
@@ -263,6 +266,11 @@ template <typename T, typename = void>
 struct io_chunk_has_defaults : std::false_type {};
 template <typename T>
 struct io_chunk_has_defaults<T, std::void_t<decltype(T::load_defaults())>> : std::true_type {};
+
+template <typename T, typename = void>
+struct io_chunk_has_layouts : std::false_type {};
+template <typename T>
+struct io_chunk_has_layouts<T, std::void_t<decltype(T::load_layout(nullptr, 0))>> : std::true_type {};
 
 template <typename T>
 class io_chunk_of : public io_chunk {
@@ -279,6 +287,12 @@ public:
 
 protected:
     void bind_data() override {
+        if constexpr (io_chunk_has_layouts<T>::value) {
+            if (is_read_access() && get_file_version() < T::layout_version) {
+                T::load_layout(this, get_file_version());
+                return;
+            }
+        }
         if constexpr (io_chunk_has_bind<T>::value) {
             T::bind_data(this);
         }
