@@ -1,5 +1,6 @@
 #include "image.h"
 #include "grid/tile_pixels.h"
+#include "core/draw_phase.h"
 #include "core/main_thread.h"
 #include "font.h"
 #include "image_groups.h"
@@ -83,6 +84,11 @@ void images_t::unload(int pak_id) {
     imagepak_handle* pak = slot(pak_id);
     if (pak == nullptr) {
         return;
+    }
+
+    main_thread::check("images_t::unload");
+    if (pak->load_status == IMAGEPAK_LOAD_LOADED) {
+        draw_phase::check_write("images_t::unload");
     }
 
     // Before delete: the cache range comes from the live handle.
@@ -243,6 +249,7 @@ static pak_source pak_source_of(const imagepak_handle& pak) {
 }
 
 bool images_t::load_pak(int pak_id, const pak_source& source) {
+    main_thread::check("images_t::load_pak");
     auto& pak = pak_list[pak_id];
     unload(pak_id);
     set_status(pak_id, IMAGEPAK_LOAD_LOADING);
@@ -324,12 +331,37 @@ bool images_t::worker_requested(int pak_id) {
     return std::find(worker_requests.begin(), worker_requests.end(), pak_id) != worker_requests.end();
 }
 
+bool images_t::loaded_for_worker(int pak_id) {
+    const imagepak_handle* pak = slot(pak_id);
+    if (pak == nullptr || (pak->name.empty() && pak->handle == nullptr)) {
+        return false;
+    }
+
+    if (pak->load_status == IMAGEPAK_LOAD_FAILED || pak->load_status == IMAGEPAK_LOAD_LOADING) {
+        return false;
+    }
+
+    if (pak->load_status == IMAGEPAK_LOAD_LOADED && pak->handle != nullptr) {
+        return true;
+    }
+
+    std::scoped_lock lock(worker_requests_mutex);
+    if (std::find(worker_requests.begin(), worker_requests.end(), pak_id) == worker_requests.end()) {
+        worker_requests.push_back(pak_id);
+    }
+    return false;
+}
+
 bool images_t::ensure_loaded(int pak_id, e_load_caller caller) {
     OZZY_PROFILER_FUNCTION();
 
     imagepak_handle* slot_ptr = slot(pak_id);
     if (slot_ptr == nullptr) {
         return false;
+    }
+
+    if (!main_thread::is()) {
+        return loaded_for_worker(pak_id);
     }
 
     auto& pak = *slot_ptr;
@@ -346,14 +378,6 @@ bool images_t::ensure_loaded(int pak_id, e_load_caller caller) {
     }
 
     if (pak.load_status == IMAGEPAK_LOAD_LOADING) {
-        return false;
-    }
-
-    if (!main_thread::is()) {
-        std::scoped_lock lock(worker_requests_mutex);
-        if (std::find(worker_requests.begin(), worker_requests.end(), pak_id) == worker_requests.end()) {
-            worker_requests.push_back(pak_id);
-        }
         return false;
     }
 

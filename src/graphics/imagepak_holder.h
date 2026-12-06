@@ -110,6 +110,7 @@ private:
     enum e_load_caller { load_sync, load_from_queue };
 
     bool ensure_loaded(int pak_id, e_load_caller caller);
+    bool loaded_for_worker(int pak_id);
     bool load_pak(int pak_id, const pak_source& source);
     void fail(int pak_id);
     void dequeue(int pak_id);
