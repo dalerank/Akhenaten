@@ -3,8 +3,10 @@
 #include "core/encoding.h"
 #include "core/tokenum.h"
 #include "core/xstring.h"
-#include "font_common.h"
+#include "config/font_config.h"
+#include "core/vec2i.h"
 #include "core/vfs/dir.h"
+#include "graphics/image.h"
 
 #include <stdint.h>
 #include <unordered_map>
@@ -54,15 +56,6 @@ struct font_definition {
     // shares one white glyph atlas between styles (see font_config::raster_of).
     uint32_t color = 0xffffffffu;
 };
-
-bool fill_font_packer_internal_only(image_packer& font_packer, imagepak_handle font_pack,
-  const font_configs_t& font_configs, const font_utf8_symbols_t& utf8_symbols, vfs::path symbols_font, int& cp_index);
-
-bool fill_font_packer_android(image_packer& font_packer, imagepak_handle font_pack, const font_configs_t& font_configs,
-  const font_utf8_symbols_t& utf8_symbols, vfs::path symbols_font, int& cp_index);
-
-bool fill_font_packer_pc(image_packer& font_packer, imagepak_handle font_pack, const font_configs_t& font_configs,
-  const font_utf8_symbols_t& utf8_symbols, vfs::path symbols_font, int& cp_index);
 
 class fonts_t {
 public:
@@ -116,7 +109,7 @@ private:
     void apply_font_configs(const font_configs_t& font_configs);
     font_utf8_symbols_t symbol_set(const game_language& lang) const;
     void clear_atlas(imagepak_handle& font_pack);
-    bool rasterize_glyphs(image_packer& font_packer, imagepak_handle& font_pack, const game_language& lang,
+    void rasterize_glyphs(image_packer& font_packer, imagepak_handle& font_pack, const game_language& lang,
       const font_utf8_symbols_t& symbols);
     void place_glyphs(image_packer& font_packer, imagepak_handle& font_pack, vec2i max_texture_sizes);
     void alias_shared_rasters(const font_configs_t& font_configs);

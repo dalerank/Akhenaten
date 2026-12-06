@@ -1,119 +1,68 @@
-#include "graphics/font.h"
-#include "core/vfs/vfs.h"
-#include "core/bstring.h"
+#include "graphics/font_raster.h"
+
+#include "core/custom_span.hpp"
 #include "core/log.h"
+#include "graphics/font.h"
 #include "fontgen/dynamic_atlas.h"
-#include "SDL_surface.h"
 
-template<typename TSymbols>
-inline void add_symbols_to_font_packer(image_packer &font_packer,
-                                       imagepak_handle font_pack,
-                                       pcstr symbols_font,
-                                       font_config fconfig,
-                                       const TSymbols &utf8_symbols,
-                                       int &cp_index) {
-    for (const auto &codepoint : utf8_symbols) {
-        DynamicFont::Charset charset;
-        charset.AddCodepoint(codepoint);
+#include <cstring>
+#include <string>
 
-        // Aliased styles reuse another style's atlas, so every raster is baked white and
-        // recoloured per style by painter::img_letter().
-        const uint32_t bake_color = fonts().use_shared_rasters() ? 0xffffffffu : fconfig.color;
-        uint8_t colors[4] = {
-            uint8_t((bake_color >> 16) & 0xff),
-            uint8_t((bake_color >> 8) & 0xff),
-            uint8_t((bake_color >> 0) & 0xff),
-            uint8_t((bake_color >> 24) & 0xff)
-        };
-        // padding=0, fit=true to create bitmaps with exact glyph dimensions
-        DynamicFont::Atlas atlas(symbols_font, fconfig.size, charset, DynamicFont::RenderMode::COLOR, 0, true, colors, fconfig.bold, fconfig.shadow_offset);
+namespace {
+    class ttf_rasterizer : public font_rasterizer {
+    public:
+        explicit ttf_rasterizer(std::string path) : _path(std::move(path)) {}
 
-        const auto &bitmap = atlas.GetBitmap();
+        explicit ttf_rasterizer(std::vector<uint8_t> bytes) : _bytes(std::move(bytes)), _memory(true) {}
 
-        image_t img;
-        img.pak_name = font_pack.handle->name;
-        img.sgx_index = cp_index;
-        img.data_length = -1;
-        img.uncompressed_length = -1;
-        img.unk00 = -1;
-        img.start_index = font_pack.handle->global_image_index_offset;
-        img.offset_mirror = 0;
+        void rasterize(const font_config& cfg, uint32_t codepoint, font_glyph_bitmap& out) override {
+            DynamicFont::Charset charset;
+            charset.AddCodepoint(codepoint);
 
-        uint32_t Rmask = 0x000000FF;
-        uint32_t Gmask = 0x0000FF00;
-        uint32_t Bmask = 0x00FF0000;
-        uint32_t Amask = 0xFF000000;
+            // Aliased styles reuse another style's atlas, so every raster is baked white and
+            // recoloured per style by painter::img_letter().
+            const uint32_t bake_color = fonts().use_shared_rasters() ? 0xffffffffu : cfg.color;
+            uint8_t colors[4] = {uint8_t((bake_color >> 16) & 0xff), uint8_t((bake_color >> 8) & 0xff),
+              uint8_t((bake_color >> 0) & 0xff), uint8_t((bake_color >> 24) & 0xff)};
 
-        SDL_Surface *surface = SDL_CreateRGBSurface(SDL_SWSURFACE, bitmap.Width(), bitmap.Height(), 32, Rmask, Gmask, Bmask, Amask);
-        if (surface) {
-            size_t byteToCopy = bitmap.Width() * bitmap.Height() * 4;
-            memcpy(surface->pixels, bitmap.Data().data(), byteToCopy);
+            if (_memory) {
+                DynamicFont::Atlas atlas(make_span(_bytes), cfg.size, charset, DynamicFont::RenderMode::COLOR, 0, true,
+                  colors, cfg.bold, cfg.shadow_offset);
+                copy_glyph(atlas, out);
+            } else {
+                // padding=0, fit=true to create bitmaps with exact glyph dimensions
+                DynamicFont::Atlas atlas(_path, cfg.size, charset, DynamicFont::RenderMode::COLOR, 0, true, colors,
+                  cfg.bold, cfg.shadow_offset);
+                copy_glyph(atlas, out);
+            }
         }
 
-        img.width = surface ? surface->w : 0;
-        img.height = surface ? surface->h : 0;
-        img.temp.surface = (void *)surface;
-        const auto &glyph = atlas.GetGlyphs().GetGlyphByIndex(0);
-        img.temp.bearing_x = glyph.bearingX;
-        img.temp.bearing_y = glyph.bearingY;
-        img.temp.symdeck = codepoint;
-        img.temp.font_type = fconfig.type;
+    private:
+        static void copy_glyph(const DynamicFont::Atlas& atlas, font_glyph_bitmap& out) {
+            const auto& bitmap = atlas.GetBitmap();
+            out.width = (int)bitmap.Width();
+            out.height = (int)bitmap.Height();
+            out.pixels.resize((size_t)out.width * (size_t)out.height);
+            memcpy(out.pixels.data(), bitmap.Data().data(), out.pixels.size() * sizeof(uint32_t));
+            const auto& glyph = atlas.GetGlyphs().GetGlyphByIndex(0);
+            out.bearing = {glyph.bearingX, glyph.bearingY};
+        }
 
-        img.unk03 = -1;
-        img.animation.num_sprites = -1;
-        img.animation.unk04 = -1;
-        img.animation.sprite_offset = { -1, -1 };
-        img.animation.unk05 = -1;
-        img.animation.unk06 = -1;
-        img.animation.unk07 = -1;
-        img.animation.unk08 = -1;
-        img.animation.unk09 = -1;
-        img.animation.can_reverse = false;
-        img.animation.unk10 = -1;
-        img.type = -1;
-        img.is_fully_compressed = false;
-        img.is_external = false;
-        img.has_isometric_top = false;
-        img.unk11 = -1;
-        img.unk12 = -1;
-        img.bmp.group_id = 0;
-        img.bmp.name = "custom_font";
-        img.bmp.entry_index = 0;
-        img.unk13 = -1;
-        img.animation.speed_id = 1;
-        img.unk14 = -1;
-        img.unk15 = -1;
-        img.unk16 = -1;
-        img.unk17 = -1;
-        img.unk18 = -1;
-        img.unk20 = -1;
+        std::string _path;
+        std::vector<uint8_t> _bytes;
+        bool _memory = false;
+    };
+} // namespace
 
-        image_packer_rect *rect = &font_packer.rects[cp_index];
-        rect->input.width = img.width;
-        rect->input.height = img.height;
-
-        font_pack.handle->images_array.push_back(img);
-        cp_index++;
-    }
+std::unique_ptr<font_rasterizer> font_rasterizer_ttf_bytes(std::vector<uint8_t> bytes) {
+    return std::make_unique<ttf_rasterizer>(std::move(bytes));
 }
 
-bool fill_font_packer_pc(image_packer &font_packer,
-                         imagepak_handle font_pack,
-                         const font_configs_t &font_configs,
-                         const font_utf8_symbols_t &utf8_symbols,
-                         vfs::path symbols_font,
-                         int &cp_index) {
-    vfs::path resolved_font_path = symbols_font.resolve();
+std::unique_ptr<font_rasterizer> font_rasterizer_ttf_file(vfs::path font) {
+    vfs::path resolved_font_path = font.resolve();
     if (!vfs::file_exists(resolved_font_path)) {
         logs::warn("font: TTF not found: %s", resolved_font_path.c_str());
-        return false;
+        return nullptr;
     }
-
-    for (const auto &fconfig : font_configs) {
-        if (fconfig.shared_raster) {
-            continue; // aliased style: glyphs are copied from its raster source
-        }
-        add_symbols_to_font_packer(font_packer, font_pack, resolved_font_path.c_str(), fconfig, utf8_symbols, cp_index);
-    }
-    return true;
+    return std::make_unique<ttf_rasterizer>(std::string(resolved_font_path.c_str()));
 }

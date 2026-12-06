@@ -5,6 +5,7 @@
 #include "core/memory_manager.h"
 #include "image.h"
 #include "js/js_register.h"
+#include "graphics/font_raster.h"
 #include "graphics/imagepak_holder.h"
 #include "graphics/render_device.h"
 #include "content/atlas_packer.h"
@@ -367,27 +368,103 @@ void fonts_t::clear_atlas(imagepak_handle& font_pack) {
     images().set_pak_entries(PACK_CUSTOM_FONT, 0);
 }
 
-bool fonts_t::rasterize_glyphs(image_packer& font_packer, imagepak_handle& font_pack, const game_language& lang,
-  const font_utf8_symbols_t& symbols) {
-    vfs::path symbols_font = custom_font.empty() ? lang.font.c_str() : custom_font.c_str();
+static void add_glyph_image(image_packer& font_packer, imagepak_handle& font_pack, const font_config& cfg,
+  uint32_t codepoint, const font_glyph_bitmap& bitmap, int cp_index) {
+    image_t img;
+    img.pak_name = font_pack.handle->name;
+    img.sgx_index = cp_index;
+    img.data_length = -1;
+    img.uncompressed_length = -1;
+    img.unk00 = -1;
+    img.start_index = font_pack.handle->global_image_index_offset;
+    img.offset_mirror = 0;
 
-    fn_fill_font_packer_t fill_font_packer = fill_font_packer_pc;
+    uint32_t Rmask = 0x000000FF;
+    uint32_t Gmask = 0x0000FF00;
+    uint32_t Bmask = 0x00FF0000;
+    uint32_t Amask = 0xFF000000;
+
+    SDL_Surface* surface
+      = SDL_CreateRGBSurface(SDL_SWSURFACE, bitmap.width, bitmap.height, 32, Rmask, Gmask, Bmask, Amask);
+    if (surface) {
+        memcpy(surface->pixels, bitmap.pixels.data(), bitmap.pixels.size() * sizeof(uint32_t));
+    }
+
+    img.width = surface ? surface->w : 0;
+    img.height = surface ? surface->h : 0;
+    img.temp.surface = (void*)surface;
+    img.temp.bearing_x = bitmap.bearing.x;
+    img.temp.bearing_y = bitmap.bearing.y;
+    img.temp.symdeck = codepoint;
+    img.temp.font_type = cfg.type;
+
+    img.unk03 = -1;
+    img.animation.num_sprites = -1;
+    img.animation.unk04 = -1;
+    img.animation.sprite_offset = {-1, -1};
+    img.animation.unk05 = -1;
+    img.animation.unk06 = -1;
+    img.animation.unk07 = -1;
+    img.animation.unk08 = -1;
+    img.animation.unk09 = -1;
+    img.animation.can_reverse = false;
+    img.animation.unk10 = -1;
+    img.type = -1;
+    img.is_fully_compressed = false;
+    img.is_external = false;
+    img.has_isometric_top = false;
+    img.unk11 = -1;
+    img.unk12 = -1;
+    img.bmp.group_id = 0;
+    img.bmp.name = "custom_font";
+    img.bmp.entry_index = 0;
+    img.unk13 = -1;
+    img.animation.speed_id = 1;
+    img.unk14 = -1;
+    img.unk15 = -1;
+    img.unk16 = -1;
+    img.unk17 = -1;
+    img.unk18 = -1;
+    img.unk20 = -1;
+
+    image_packer_rect* rect = &font_packer.rects[cp_index];
+    rect->input.width = img.width;
+    rect->input.height = img.height;
+
+    font_pack.handle->images_array.push_back(img);
+}
+
+void fonts_t::rasterize_glyphs(image_packer& font_packer, imagepak_handle& font_pack, const game_language& lang,
+  const font_utf8_symbols_t& symbols) {
+    const vfs::path symbols_font = custom_font.empty() ? lang.font.c_str() : custom_font.c_str();
+
+    std::unique_ptr<font_rasterizer> rasterizer;
     if (_mode == e_font_mode::internal_glcd) {
-        fill_font_packer = fill_font_packer_internal_only;
+        rasterizer = font_rasterizer_glcd();
     } else if constexpr (platform.is_android()) {
-        fill_font_packer = fill_font_packer_android;
+        rasterizer = font_rasterizer_ttf_android(symbols_font);
+    } else {
+        rasterizer = font_rasterizer_ttf_file(symbols_font);
+    }
+
+    if (!rasterizer) {
+        // TTF missing or unreadable (common for incomplete installs) — use embedded 5x7.
+        logs::warn("font: TTF fill failed (%s) — using embedded GLCD fallback", symbols_font.c_str());
+        rasterizer = font_rasterizer_glcd();
     }
 
     int cp_index = 0;
-    if (fill_font_packer(font_packer, font_pack, lang.font_configs, symbols, symbols_font, cp_index)) {
-        return true;
+    font_glyph_bitmap bitmap;
+    for (const auto& cfg : lang.font_configs) {
+        if (cfg.shared_raster) {
+            continue; // aliased style: glyphs are copied from its raster source
+        }
+        for (uint32_t codepoint : symbols) {
+            rasterizer->rasterize(cfg, codepoint, bitmap);
+            add_glyph_image(font_packer, font_pack, cfg, codepoint, bitmap, cp_index);
+            ++cp_index;
+        }
     }
-
-    // TTF missing or unreadable (common for incomplete installs) — use embedded 5x7.
-    logs::warn("font: TTF fill failed (%s) — using embedded GLCD fallback", symbols_font.c_str());
-    cp_index = 0;
-    font_pack.handle->images_array.clear();
-    return fill_font_packer_internal_only(font_packer, font_pack, lang.font_configs, symbols, symbols_font, cp_index);
 }
 
 void fonts_t::place_glyphs(image_packer& font_packer, imagepak_handle& font_pack, vec2i max_texture_sizes) {
@@ -508,10 +585,7 @@ void fonts_t::regenerate() {
     const vec2i max_texture_sizes = g_render.get_max_image_size();
     font_packer.init(symbols.size() * (size_t)styles, max_texture_sizes);
 
-    if (!rasterize_glyphs(font_packer, font_pack, lang, symbols)) {
-        _dirty = false;
-        return;
-    }
+    rasterize_glyphs(font_packer, font_pack, lang, symbols);
 
     place_glyphs(font_packer, font_pack, max_texture_sizes);
     alias_shared_rasters(lang.font_configs);

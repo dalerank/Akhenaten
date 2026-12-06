@@ -1,7 +1,4 @@
-#include "graphics/font.h"
-
-#include "graphics/image.h"
-#include "SDL_surface.h"
+#include "graphics/font_raster.h"
 
 #include <algorithm>
 #include <cstring>
@@ -36,29 +33,23 @@ const uint8_t ascii_5x7_glcd[96 * 5] = {
     0x00, 0x00, 0x77, 0x00, 0x00, 0x00, 0x41, 0x36, 0x08, 0x00, 0x02, 0x01, 0x02, 0x04, 0x02, 0x3c, 0x26, 0x23, 0x26, 0x3c,
 };
 
-template<typename TSymbols>
-static void add_glcd_symbols_to_font_packer(image_packer& font_packer, imagepak_handle font_pack, font_config fconfig, const TSymbols &utf8_symbols, int &cp_index) {
-    for (const auto codepoint : utf8_symbols) {
-        unsigned char draw_ch = '?';
-        if (codepoint >= 32u && codepoint <= 127u) {
-            draw_ch = static_cast<unsigned char>(codepoint);
-        }
+namespace {
+    class glcd_rasterizer : public font_rasterizer {
+    public:
+        void rasterize(const font_config& cfg, uint32_t codepoint, font_glyph_bitmap& out) override {
+            unsigned char draw_ch = '?';
+            if (codepoint >= 32u && codepoint <= 127u) {
+                draw_ch = static_cast<unsigned char>(codepoint);
+            }
 
-        const int scale = std::max(1, (int)fconfig.size / 7);
-        const int gw = 5 * scale;
-        const int gh = 7 * scale;
+            const int scale = std::max(1, (int)cfg.size / 7);
+            out.width = 5 * scale;
+            out.height = 7 * scale;
+            out.bearing = {0, (int)cfg.line_height - out.height};
+            out.pixels.assign((size_t)out.width * (size_t)out.height, 0);
 
-        uint32_t Rmask = 0x000000FF;
-        uint32_t Gmask = 0x0000FF00;
-        uint32_t Bmask = 0x00FF0000;
-        uint32_t Amask = 0xFF000000;
-
-        SDL_Surface *surface = SDL_CreateRGBSurface(SDL_SWSURFACE, gw, gh, 32, Rmask, Gmask, Bmask, Amask);
-        const color fg_pix = fconfig.color;
-        if (surface) {
-            memset(surface->pixels, 0, (size_t)surface->h * (size_t)surface->pitch);
-            uint8_t *base = (uint8_t *)surface->pixels;
-            const uint8_t *colbits = &ascii_5x7_glcd[(draw_ch - 32) * 5];
+            const uint32_t fg_pix = cfg.color;
+            const uint8_t* colbits = &ascii_5x7_glcd[(draw_ch - 32) * 5];
             for (int col = 0; col < 5; ++col) {
                 uint8_t line = colbits[col];
                 for (int bitrow = 0; bitrow < 7; ++bitrow, line >>= 1) {
@@ -67,81 +58,16 @@ static void add_glcd_symbols_to_font_packer(image_packer& font_packer, imagepak_
                             for (int dx = 0; dx < scale; ++dx) {
                                 const int px = col * scale + dx;
                                 const int py = bitrow * scale + dy;
-                                auto *pixel = (uint32_t *)(base + py * surface->pitch + px * 4);
-                                *pixel = fg_pix;
+                                out.pixels[(size_t)py * out.width + px] = fg_pix;
                             }
                         }
                     }
                 }
             }
         }
+    };
+} // namespace
 
-        image_t img;
-        img.pak_name = font_pack.handle->name;
-        img.sgx_index = cp_index;
-        img.data_length = -1;
-        img.uncompressed_length = -1;
-        img.unk00 = -1;
-        img.start_index = font_pack.handle->global_image_index_offset;
-        img.offset_mirror = 0;
-
-        img.width = surface ? surface->w : 0;
-        img.height = surface ? surface->h : 0;
-        img.temp.surface = (void *)surface;
-        img.temp.bearing_x = 0;
-        img.temp.bearing_y = (int)fconfig.line_height - gh;
-        img.temp.symdeck = codepoint;
-        img.temp.font_type = fconfig.type;
-
-        img.unk03 = -1;
-        img.animation.num_sprites = -1;
-        img.animation.unk04 = -1;
-        img.animation.sprite_offset = { -1, -1 };
-        img.animation.unk05 = -1;
-        img.animation.unk06 = -1;
-        img.animation.unk07 = -1;
-        img.animation.unk08 = -1;
-        img.animation.unk09 = -1;
-        img.animation.can_reverse = false;
-        img.animation.unk10 = -1;
-        img.type = -1;
-        img.is_fully_compressed = false;
-        img.is_external = false;
-        img.has_isometric_top = false;
-        img.unk11 = -1;
-        img.unk12 = -1;
-        img.bmp.group_id = 0;
-        img.bmp.name = "custom_font";
-        img.bmp.entry_index = 0;
-        img.unk13 = -1;
-        img.animation.speed_id = 1;
-        img.unk14 = -1;
-        img.unk15 = -1;
-        img.unk16 = -1;
-        img.unk17 = -1;
-        img.unk18 = -1;
-        img.unk20 = -1;
-
-        image_packer_rect *rect = &font_packer.rects[cp_index];
-        rect->input.width = img.width;
-        rect->input.height = img.height;
-
-        font_pack.handle->images_array.push_back(img);
-        cp_index++;
-    }
-}
-
-bool fill_font_packer_internal_only(image_packer& font_packer,
-                                    imagepak_handle font_pack,
-                                    const font_configs_t &font_configs,
-                                    const font_utf8_symbols_t &utf8_symbols,
-                                    vfs::path /*symbols_font*/,
-                                    int &cp_index) {
-    for (const auto &fconfig : font_configs) {
-        if (fconfig.shared_raster) {
-            continue; // aliased style: glyphs are copied from its raster source
-        }
-        add_glcd_symbols_to_font_packer(font_packer, font_pack, fconfig, utf8_symbols, cp_index);
-    }
-    return true;
+std::unique_ptr<font_rasterizer> font_rasterizer_glcd() {
+    return std::make_unique<glcd_rasterizer>();
 }
