@@ -1513,9 +1513,6 @@ function mission36_on_start(ev) {
 	__scenario_monuments.first = 26
 	__scenario_monuments.second = 4
 	__scenario_monuments.third = 3
-	for (var i = ADVISOR_NONE + 1; i <= ADVISOR_DIPLOMACY; i++) {
-		city.set_advisor_available(i, 1)
-	}
 }
 
 // pak i=0, 1, 5, 8 (chains the henna request i=6 as it attacks), 11 (recurring), 56 (after troops-70 fails).

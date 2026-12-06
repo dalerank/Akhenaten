@@ -487,9 +487,6 @@ function mission46_on_start(ev) {
 	empire.set_expanded(false)
 	city.set_empire_available(1)
 	city.set_scenario_enemy_id(ENEMY_8_NUBIAN)
-	for (var i = ADVISOR_NONE + 1; i <= ADVISOR_DIPLOMACY; i++) {
-		city.set_advisor_available(i, 1)
-	}
 }
 
 // pak i=6..9: the calendar invasions of the scenario enemy. The map has no invasion points, so they come in by

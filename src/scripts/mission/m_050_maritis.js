@@ -669,9 +669,6 @@ function mission50_on_start(ev) {
 	empire.set_expanded(false)
 	city.set_empire_available(1)
 	city.set_scenario_enemy_id(ENEMY_9_PERSIAN)
-	for (var i = ADVISOR_NONE + 1; i <= ADVISOR_DIPLOMACY; i++) {
-		city.set_advisor_available(i, 1)
-	}
 }
 
 // pak i=3: the calendar Egyptian invasion; as it attacks it chains i=4, 25 more due a month later (its time.year),

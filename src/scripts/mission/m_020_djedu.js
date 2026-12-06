@@ -805,9 +805,6 @@ function mission20_on_start(ev) {
 	empire.set_expanded(false)
 	city.set_empire_available(1)
 	city.set_scenario_enemy_id(ENEMY_5_HYKSOS)
-	for (var i = ADVISOR_NONE + 1; i <= ADVISOR_DIPLOMACY; i++) {
-		city.set_advisor_available(i, 1)
-	}
 	mission20_ensure_oil_kr_and_gamemeat_i5()
 	mission20_ensure_fish_i12_leaves()
 	mission20_ensure_fish_i21_leaves()

@@ -1586,7 +1586,4 @@ function mission37_on_start(ev) {
 	__scenario_monuments.first = 27
 	__scenario_monuments.second = 7
 	__scenario_monuments.third = 5
-	for (var i = ADVISOR_NONE + 1; i <= ADVISOR_DIPLOMACY; i++) {
-		city.set_advisor_available(i, 1)
-	}
 }

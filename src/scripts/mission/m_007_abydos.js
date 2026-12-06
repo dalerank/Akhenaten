@@ -459,9 +459,6 @@ function mission7_on_start(ev) {
 	empire.set_id(0)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	for (var i = ADVISOR_NONE + 1; i <= ADVISOR_DIPLOMACY; i++) {
-		city.set_advisor_available(i, 1)
-	}
 }
 
 // pak: year=2 month=8 PERFECT_FLOOD recurring — fire every year in month 8 from year 2

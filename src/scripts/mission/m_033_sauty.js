@@ -740,9 +740,6 @@ function mission33_on_start(ev) {
 	__scenario_monuments.first = 4
 	__scenario_monuments.second = 4
 	__scenario_monuments.third = 4
-	for (var i = ADVISOR_NONE + 1; i <= ADVISOR_DIPLOMACY; i++) {
-		city.set_advisor_available(i, 1)
-	}
 	mission33_ensure_chain_leaves()
 }
 

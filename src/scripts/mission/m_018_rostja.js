@@ -681,9 +681,6 @@ function mission18_on_start(ev) {
 	empire.set_expanded(false)
 	city.set_empire_available(1)
 	city.set_scenario_enemy_id(ENEMY_5_HYKSOS)
-	for (var i = ADVISOR_NONE + 1; i <= ADVISOR_DIPLOMACY; i++) {
-		city.set_advisor_available(i, 1)
-	}
 
 	mission18_ensure_shared_kr_leaves()
 	mission18_ensure_gems_ladder_leaves()

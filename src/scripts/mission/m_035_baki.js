@@ -770,9 +770,6 @@ function mission35_on_start(ev) {
 	__scenario_monuments.first = 25
 	__scenario_monuments.second = 4
 	__scenario_monuments.third = 3
-	for (var i = ADVISOR_NONE + 1; i <= ADVISOR_DIPLOMACY; i++) {
-		city.set_advisor_available(i, 1)
-	}
 	mission35_ensure_all_leaves()
 }
 

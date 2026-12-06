@@ -687,9 +687,6 @@ function mission24_on_start(ev) {
 	empire.set_expanded(false)
 	city.set_empire_available(1)
 	city.set_scenario_enemy_id(ENEMY_6_KUSHITE)
-	for (var i = ADVISOR_NONE + 1; i <= ADVISOR_DIPLOMACY; i++) {
-		city.set_advisor_available(i, 1)
-	}
 	mission24_ensure_fish_leaves()
 	mission24_ensure_oil_i4_leaves()
 	mission24_ensure_troops_i10_leaves()

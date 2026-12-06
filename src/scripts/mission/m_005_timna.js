@@ -394,9 +394,6 @@ function mission5_on_start(ev) {
 	empire.set_id(1)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	for (var i = ADVISOR_NONE + 1; i <= ADVISOR_DIPLOMACY; i++) {
-		city.set_advisor_available(i, 1)
-	}
 }
 
 // pak: year=0 month=8 copper 5 / 9mo; ok→rep+4, refuse→rep-2, late→rep-1
