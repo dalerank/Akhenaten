@@ -96,7 +96,6 @@ enum e_key {
     KEY_KP_MINUS,
     KEY_KP_MULTIPLY,
     KEY_KP_DIVIDE,
-    KEY_TYPE_KP_TILDA,
     // the key next to left shift on ISO (Non-US) keyboards, usually \ or <
     KEY_NON_US,
     KEY_MAX_ITEMS

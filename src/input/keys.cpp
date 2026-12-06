@@ -11,22 +11,22 @@
 
 namespace {
 
-    using key_name_table = std::array<pcstr, KEY_MAX_ITEMS>;
-
-    constexpr key_name_table key_names = {"", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O",
-      "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=",
+    constexpr pcstr key_names[] = {"", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P",
+      "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=",
       "Enter", "Esc", "Backspace", "Tab", "Space", "[", "]", "\\", ";", "'", "`", ",", ".", "/", "F1", "F2", "F3", "F4",
       "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "Insert", "Delete", "Home", "End", "PageUp", "PageDown",
       "Right", "Left", "Down", "Up", "Kp1", "Kp2", "Kp3", "Kp4", "Kp5", "Kp6", "Kp7", "Kp8", "Kp9", "Kp0", "Kp.", "Kp+",
-      "Kp-", "Kp*", "Kp/", "NonUS", "~"};
+      "Kp-", "Kp*", "Kp/", "NonUS"};
+    static_assert(std::size(key_names) == KEY_MAX_ITEMS);
 
-    constexpr key_name_table key_display_names = {"", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
-      "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0",
-      "-", "=", "Enter", "Esc", "Backspace", "Tab", "Space", "Left bracket", "Right bracket", "Backslash", ";", "'",
+    constexpr pcstr key_display_names[] = {"", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N",
+      "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-",
+      "=", "Enter", "Esc", "Backspace", "Tab", "Space", "Left bracket", "Right bracket", "Backslash", ";", "'",
       "Backtick", ",", ".", "/", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "Insert",
       "Delete", "Home", "End", "PageUp", "PageDown", "Right", "Left", "Down", "Up", "Keypad 1", "Keypad 2", "Keypad 3",
       "Keypad 4", "Keypad 5", "Keypad 6", "Keypad 7", "Keypad 8", "Keypad 9", "Keypad 0", "Keypad .", "Keypad +",
-      "Keypad -", "Keypad *", "Keypad /", "NonUS", "~"};
+      "Keypad -", "Keypad *", "Keypad /", "NonUS"};
+    static_assert(std::size(key_display_names) == KEY_MAX_ITEMS);
 
     struct modifier_name {
         e_key_mode modifier;
