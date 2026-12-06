@@ -270,8 +270,6 @@ font_glyph font_letter_id(const font_definition* def, const uint8_t* str, int* n
             r.imagid = data.font_mapping[code] + def->image_offset - 1;
             return r;
         }
-
-        font_add_missing_glyph(code);
     } else {
         *num_bytes = 1;
         if (!data.font_mapping[*str]) {
