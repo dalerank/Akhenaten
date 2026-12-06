@@ -37,7 +37,7 @@ function run_test() {
     t512 = { name: city.kingdome.player_name }
 
     var path = __highscores_path()
-    var user_dir = __test_user_dir().replace(/[\/\\]+$/, '')
+    var user_dir = __test_user_dir().replace(/\\/g, '/').replace(/\/+$/, '')
     if (path != user_dir + '/highscore.jas') {
         return test401_fail('path ' + path + ' is not in the user dir ' + __test_user_dir())
     }
