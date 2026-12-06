@@ -8,7 +8,6 @@
 #include "platform/arguments.h"
 #include "platform/platform.h"
 #include "platform/screen.h"
-#include "platform/cursor.h"
 #include "graphics/image_groups.h"
 #include "graphics/imagepak_holder.h"
 #include "graphics/painter.h"
@@ -17,7 +16,6 @@
 #include "graphics/texture_alpha.h"
 #include "graphics/view/view.h"
 #include "app/game.h"
-#include "input/cursor.h"
 #include "resource/icons.h"
 
 #include <SDL.h>
@@ -107,14 +105,6 @@ struct renderer_data_t {
     std::vector<uint8_t> filter_output_pixels;
     SDL_GLContext main_gl_context;
     int is_software_renderer;
-
-    struct {
-        SDL_Texture* texture;
-        int size;
-        struct {
-            int x, y;
-        } hotspot;
-    } cursors[CURSOR_MAX];
 
     struct {
         SDL_Texture* texture;
@@ -1779,23 +1769,6 @@ void platform_renderer_invalidate_target_textures() {
     platform_renderer_create_render_texture(screen_width(), screen_height());
 }
 
-#ifdef PLATFORM_USE_SOFTWARE_CURSOR
-static void draw_software_mouse_cursor(void) {
-    const mouse* mouse = mouse_get();
-    if (!mouse->is_touch) {
-        cursor_shape current = xvalue<platform_cursor_t>::ref().current();
-        int size = calc_adjust_with_percentage(data.cursors[current].size,
-          calc_percentage(100, platform_screen().get_scale()));
-        SDL_Rect dst;
-        dst.x = mouse->x - data.cursors[current].hotspot.x;
-        dst.y = mouse->y - data.cursors[current].hotspot.y;
-        dst.w = size;
-        dst.h = size;
-        SDL_RenderCopy(data.renderer, data.cursors[current].texture, NULL, &dst);
-    }
-}
-#endif
-
 void graphics_renderer_interface::apply_filter() {
     flush_sprites();
     auto &data = g_renderer_data;
@@ -1873,31 +1846,9 @@ void platform_renderer_render() {
         SDL_RenderCopy(data.renderer, data.render_texture, NULL, NULL);
     }
 
-#ifdef PLATFORM_USE_SOFTWARE_CURSOR
-        draw_software_mouse_cursor();
-#endif
-
     SDL_RenderPresent(data.renderer);
     SDL_SetRenderTarget(data.renderer, data.render_texture);
     data.clip = {};
-}
-
-void platform_renderer_generate_mouse_cursor_texture(int cursor_id, int size, const color* pixels, int hotspot_x, int hotspot_y) {
-    flush_sprites();
-    auto &data = g_renderer_data;
-    if (data.cursors[cursor_id].texture) {
-        SDL_DestroyTexture(data.cursors[cursor_id].texture);
-        SDL_memset(&data.cursors[cursor_id], 0, sizeof(data.cursors[cursor_id]));
-    }
-    data.cursors[cursor_id].texture = SDL_CreateTexture(data.renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, size, size);
-    if (!data.cursors[cursor_id].texture) {
-        return;
-    }
-    SDL_UpdateTexture(data.cursors[cursor_id].texture, NULL, pixels, size * sizeof(color));
-    data.cursors[cursor_id].hotspot.x = hotspot_x;
-    data.cursors[cursor_id].hotspot.y = hotspot_y;
-    data.cursors[cursor_id].size = size;
-    SDL_SetTextureBlendMode(data.cursors[cursor_id].texture, SDL_BLENDMODE_BLEND);
 }
 
 void platform_renderer_pause() {

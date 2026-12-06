@@ -101,8 +101,6 @@ void mouse::set_inside_window(bool inside) {
 }
 
 void mouse::init() {
-    relative_mode = false;
-    relative_mode_restore = {0, 0};
     set_inside_window(true);
     touch_input().clear_all();
 }
@@ -116,24 +114,6 @@ vec2i mouse::relative_state() {
 vec2i mouse::warp_position(vec2i p) {
     platform.screen_warp_mouse(&p.x, &p.y);
     return p;
-}
-
-void mouse::set_relative_mode(bool enabled) {
-    if (enabled == relative_mode)
-        return;
-
-    if (enabled) {
-        SDL_GetMouseState(&relative_mode_restore.x, &relative_mode_restore.y);
-        SDL_SetRelativeMouseMode(SDL_TRUE);
-        // Discard the first value, which is incorrect
-        // (the first one gives the relative position to center of window)
-        relative_state();
-    } else {
-        SDL_SetRelativeMouseMode(SDL_FALSE);
-        relative_mode_restore = warp_position(relative_mode_restore);
-        set_position(relative_mode_restore);
-    }
-    relative_mode = enabled;
 }
 
 void mouse::move_relative(vec2i delta) {

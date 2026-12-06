@@ -240,9 +240,7 @@ bool scroll_t::drag_end() {
     drag.moved = false;
     drag.apply_middle_mouse_pan_speed = false;
 
-    if (!drag.is_touch)
-        mouse::ref().set_relative_mode(false);
-    else if (has_scrolled) {
+    if (drag.is_touch && has_scrolled) {
         const touch_t* t = touch_input().earliest();
         speed_set_target(speed.x, -t->frame_movement.x, SPEED_CHANGE_IMMEDIATE, 1);
         speed_set_target(speed.y, -t->frame_movement.y, SPEED_CHANGE_IMMEDIATE, 1);
@@ -436,7 +434,6 @@ vec2i scroll_t::get_delta(const mouse* m, type t) {
 
 void scroll_t::stop() {
     clear_speed();
-    mouse::ref().set_relative_mode(false);
     is_scrolling = false;
     constant_input = false;
     drag.active = false;

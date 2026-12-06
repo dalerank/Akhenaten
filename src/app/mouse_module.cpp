@@ -16,9 +16,7 @@ void mouse_module_t::handle_mouse_button(SDL_MouseButtonEvent* event, int is_dow
     auto& m = mouse::ref();
     // Already logical: SDL_RenderSetLogicalSize's event watch maps window pixels.
     // Scaling again shifts the cursor whenever interface scale is not 100%.
-    if (!SDL_GetRelativeMouseMode()) {
-        m.set_position({event->x, event->y});
-    }
+    m.set_position({event->x, event->y});
 
     if (event->button == SDL_BUTTON_LEFT) {
         m.set_left_down(is_down);
@@ -34,7 +32,7 @@ void mouse_module_t::handle_motion(SDL_Event* ev) {
         return;
     }
 
-    if (ev->motion.which != SDL_TOUCH_MOUSEID && !SDL_GetRelativeMouseMode()) {
+    if (ev->motion.which != SDL_TOUCH_MOUSEID) {
         mouse::ref().set_position({ev->motion.x, ev->motion.y});
     }
 }

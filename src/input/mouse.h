@@ -38,7 +38,6 @@ struct mouse : public vec2i {
     const mouse* in_dialog() const;
 
     void set_inside_window(bool inside);
-    void set_relative_mode(bool enabled);
     vec2i relative_state();
     vec2i warp_position(vec2i p);
     void move_relative(vec2i delta);
@@ -57,8 +56,6 @@ struct mouse : public vec2i {
 private:
     static constexpr time_millis DOUBLE_CLICK_TIME = 500;
 
-    bool relative_mode = false;
-    vec2i relative_mode_restore;
     time_millis last_click = 0;
 };
 
