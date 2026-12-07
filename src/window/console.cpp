@@ -50,7 +50,8 @@ static void draw_foreground(int) {
 }
 
 static void handle_input(const mouse* m, const hotkeys* h) {
-    const mouse* m_dialog = m->in_dialog();
+    const mouse dialog_mouse = m->in_dialog();
+    const mouse* m_dialog = &dialog_mouse;
     if (input_box_handle_mouse(m_dialog, &command_input) || image_buttons_handle_mouse(m_dialog, {159, 249}, image_buttons, 2, 0)) {
         return;
     }

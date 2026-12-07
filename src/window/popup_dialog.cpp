@@ -112,8 +112,7 @@ int popup_dialog::ui_handle_mouse(const mouse *m) {
         return 1;
     }
 
-    mouse::ref().reset_up_state();
-    mouse::ref().reset_scroll();
+    mouse::ref().consume();
     return 1;
 }
 

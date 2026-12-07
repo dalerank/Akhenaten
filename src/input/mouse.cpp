@@ -57,7 +57,7 @@ void mouse::set_from_touch(touch_input_t& touch) {
     y = first->current_point.y;
     scrolled = touch.get_scroll();
     is_inside_window = !first->has_ended;
-    is_touch = 1;
+    is_touch = true;
 
     left.system_change = mouse_button::SYSTEM_NONE;
     right.system_change = mouse_button::SYSTEM_NONE;
@@ -86,8 +86,8 @@ void mouse::set_position(vec2i p) {
     right.track(move);
     x = p.x;
     y = p.y;
-    is_touch = 0;
-    is_inside_window = 1;
+    is_touch = false;
+    is_inside_window = true;
 }
 
 void mouse::set_left_down(bool down, int clicks) {
@@ -95,25 +95,25 @@ void mouse::set_left_down(bool down, int clicks) {
     if (!down && clicks >= 2) {
         left.system_change |= mouse_button::SYSTEM_DOUBLE_CLICK;
     }
-    is_touch = 0;
-    is_inside_window = 1;
+    is_touch = false;
+    is_inside_window = true;
 }
 
 void mouse::set_middle_down(bool down) {
     middle.press(down, pos());
-    is_touch = 0;
-    is_inside_window = 1;
+    is_touch = false;
+    is_inside_window = true;
 }
 
 void mouse::set_right_down(bool down) {
     right.press(down, pos());
-    is_touch = 0;
-    is_inside_window = 1;
+    is_touch = false;
+    is_inside_window = true;
 }
 
 void mouse::set_inside_window(bool inside) {
     is_inside_window = inside;
-    is_touch = 0;
+    is_touch = false;
 }
 
 void mouse::init() {
@@ -151,18 +151,15 @@ void mouse::determine_button_state() {
 
 void mouse::add_scroll(int step) {
     scrolled += step;
-    is_touch = 0;
-    is_inside_window = 1;
+    is_touch = false;
+    is_inside_window = true;
 }
 
-void mouse::reset_scroll() {
-    scrolled = SCROLL_NONE;
-}
-
-void mouse::reset_up_state() {
+void mouse::consume() {
     left.went_up = false;
     middle.went_up = false;
     right.went_up = false;
+    scrolled = SCROLL_NONE;
 }
 
 void mouse::reset_button_state() {
@@ -171,18 +168,11 @@ void mouse::reset_button_state() {
     right.clear();
 }
 
-const mouse* mouse::in_dialog() const {
-    static mouse dialog;
-    dialog.left = left;
-    dialog.middle = middle;
-    dialog.right = right;
-    dialog.scrolled = scrolled;
-    dialog.is_inside_window = is_inside_window;
-    dialog.is_touch = is_touch;
-
+mouse mouse::in_dialog() const {
+    mouse dialog = *this;
     dialog.x = x - screen_state().dialog_offset.x;
     dialog.y = y - screen_state().dialog_offset.y;
-    return &dialog;
+    return dialog;
 }
 
 bool mouse::release_emulated_click() {
@@ -235,7 +225,7 @@ void mouse::touchpad_from_touch(touch_input_t& touch) {
 bool mouse::apply_touch(touch_input_t& touch) {
     const touch_t* first = touch.earliest();
     if (!first->in_use) {
-        is_touch = 0;
+        is_touch = false;
         if (emulated_click != e_emulated_click::none) {
             return release_emulated_click();
         }

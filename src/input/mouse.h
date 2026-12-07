@@ -6,10 +6,10 @@
 struct mouse_button {
     enum e_system_change { SYSTEM_NONE = 0, SYSTEM_UP = 1, SYSTEM_DOWN = 2, SYSTEM_DOUBLE_CLICK = 4 };
 
-    bool is_down = false;      /**< Mouse button is down */
-    bool went_down = false;    /**< Mouse button went down during this cycle */
-    bool went_up = false;      /**< Mouse button went up during this cycle */
-    bool double_click = false; /**< Mouse double clicked during this cycle */
+    bool is_down = false;
+    bool went_down = false;
+    bool went_up = false;
+    bool double_click = false;
     int system_change = SYSTEM_NONE;
     bool physical_down = false;
     vec2i press_pos;
@@ -24,12 +24,12 @@ struct mouse_button {
 };
 
 struct mouse : public vec2i {
-    int scrolled = SCROLL_NONE; /**< Scroll state (up/down/none) */
-    mouse_button left;          /**< Left mouse button */
-    mouse_button middle;        /**< Middle mouse button */
-    mouse_button right;         /**< Right mouse button */
-    int is_inside_window = 0;   /**< Whether the mouse is in the window */
-    int is_touch = 0;           /**< Whether the mouse is a translated touch event */
+    int scrolled = SCROLL_NONE;
+    mouse_button left;
+    mouse_button middle;
+    mouse_button right;
+    bool is_inside_window = false;
+    bool is_touch = false;
 
     static const mouse &get();
     static mouse &ref();
@@ -37,7 +37,7 @@ struct mouse : public vec2i {
     void init();
     vec2i pos() const { return *this; }
     vec2i frame_delta() const { return delta; }
-    const mouse* in_dialog() const;
+    mouse in_dialog() const;
 
     void set_inside_window(bool inside);
 
@@ -46,8 +46,7 @@ struct mouse : public vec2i {
     void set_middle_down(bool down);
     void set_right_down(bool down);
     void add_scroll(int step);
-    void reset_up_state();
-    void reset_scroll();
+    void consume();
     void reset_button_state();
     void determine_button_state();
     void begin_frame(touch_input_t& touch);
@@ -68,8 +67,4 @@ private:
     vec2i delta;
 };
 
-/**
- * Set cursor to the specified cursor in @link input/cursor.h @endlink
- * @param cursor_id Cursor to set
- */
 void mouse_set_cursor(int cursor_id);

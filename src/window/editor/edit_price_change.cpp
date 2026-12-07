@@ -83,7 +83,8 @@ static void draw_foreground(int) {
 
 static void handle_input(const mouse* m, const hotkeys* h) {
     auto& data = g_edit_price_change_data;
-    if (generic_buttons_handle_mouse(m->in_dialog(), {0, 0}, buttons, 6, &data.focus_button_id, nullptr)) {
+    const mouse dialog_mouse = m->in_dialog();
+    if (generic_buttons_handle_mouse(&dialog_mouse, {0, 0}, buttons, 6, &data.focus_button_id, nullptr)) {
         return;
     }
 

@@ -130,8 +130,7 @@ int autoconfig_window::ui_handle_mouse(const mouse *m) {
     ui.end_widget();
 
     if (is_modal()) {
-        mouse::ref().reset_up_state();
-        mouse::ref().reset_scroll();
+        mouse::ref().consume();
         return 1;
     }
 

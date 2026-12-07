@@ -177,7 +177,8 @@ static void draw_foreground(int) {
 
 static void handle_input(const mouse* m, const hotkeys* h) {
     auto& data = g_editor_attributes_data;
-    const mouse* m_dialog = m->in_dialog();
+    const mouse dialog_mouse = m->in_dialog();
+    const mouse* m_dialog = &dialog_mouse;
     if (input_box_handle_mouse(m_dialog, &scenario_description_input)
         || generic_buttons_handle_mouse(m_dialog, {0, 0}, buttons, 11, &data.focus_button_id, nullptr)
         || arrow_buttons_handle_mouse(m_dialog, image_arrows, 2, 0)

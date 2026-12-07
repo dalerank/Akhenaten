@@ -470,7 +470,8 @@ bool ui::message_dialog_base::handle_input_video(const mouse* m_dialog, const la
 
 int ui::message_dialog_base::ui_handle_mouse(const mouse *m) {
     const hotkeys* h = &hotkey_state();
-    const mouse* m_dialog = m->in_dialog();
+    const mouse dialog_mouse = m->in_dialog();
+    const mouse* m_dialog = &dialog_mouse;
     const lang_message& msg = localization().message(text_id);
 
     bool handled = false;
@@ -491,8 +492,7 @@ int ui::message_dialog_base::ui_handle_mouse(const mouse *m) {
         return 1;
     }
 
-    mouse::ref().reset_up_state();
-    mouse::ref().reset_scroll();
+    mouse::ref().consume();
     return 1;
 }
 
