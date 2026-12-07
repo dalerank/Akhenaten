@@ -41,7 +41,9 @@ void input_box_stop(input_box* box) {
 }
 
 void input_box_refresh_text(input_box* box) {
-    keyboard().refresh();
+    if (keyboard().is_capturing_buffer(box->text)) {
+        keyboard().refresh();
+    }
 }
 
 int input_box_is_accepted(input_box* box) {

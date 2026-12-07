@@ -1624,14 +1624,17 @@ void ui::einput::draw(UiFlags flags) {
     _box.allow_punctuation = _allow_punctuation;
     _box.host_input = this;
     _box.text = (uint8_t*)_buffer.data();
-    if (!_started) {
+    const bool is_readonly = readonly || !!(flags & UiFlags_Readonly);
+    if (!_started && !is_readonly) {
         input_box_start(&_box, (uint8_t*)_buffer.data(), _box.max_length, _allow_punctuation);
         _started = true;
         g_state.active_input = this;
         _last_buffer = _buffer;
     }
 
-    g_state.input_boxes.push_back(&_box);
+    if (!is_readonly) {
+        g_state.input_boxes.push_back(&_box);
+    }
     input_box_draw(&_box);
 
     if (_buffer != _last_buffer) {
@@ -1663,7 +1666,11 @@ pcstr ui::einput::get_value() const {
 }
 
 void ui::einput::set_value(pcstr utf8) {
-    _buffer = utf8;
+    pcstr value = utf8 ? utf8 : "";
+    if (_buffer == value) {
+        return;
+    }
+    _buffer = value;
     if (_started) {
         input_box_refresh_text(&_box);
         _last_buffer = _buffer;
