@@ -18,7 +18,6 @@ struct event_save_scenario { int value; };
 struct event_load_scenario { int value; };
 struct event_quicksave { int value; };
 struct event_quickload { int value; };
-struct event_debug_tile_change { int value; };
 struct event_debug_render_change { int value; };
 struct event_rotate_building { int value; };
 struct event_city_building_mode { int value; };

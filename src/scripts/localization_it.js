@@ -260,9 +260,6 @@ localization_it = [
   {key:"#TR_HOTKEY_ARROW_RIGHT", text:"Destra"}
   {key:"#TR_HOTKEY_TOGGLE_FULLSCREEN", text:"Tutto schermo"}
   {key:"#TR_HOTKEY_CENTER_WINDOW", text:"Centra la finestra"}
-  {key:"#TR_HOTKEY_RESIZE_TO_640", text:"Finestra a 640x480"}
-  {key:"#TR_HOTKEY_RESIZE_TO_800", text:"Finestra a 800x600"}
-  {key:"#TR_HOTKEY_RESIZE_TO_1024", text:"Finestra a 1024x768"}
   {key:"#TR_HOTKEY_SAVE_SCREENSHOT", text:"Salva l'immagine"}
   {key:"#TR_HOTKEY_SAVE_CITY_SCREENSHOT", text:"Salva l'immagine dell'intera città"}
   {key:"#TR_HOTKEY_LOAD_FILE", text:"Carica file"}

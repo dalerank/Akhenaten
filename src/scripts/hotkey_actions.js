@@ -27,8 +27,6 @@ function hotkey_scroll_arrow(action, is_down) {
 function hotkey_action_is_repeatable(action) {
     return action === HOTKEY_INCREASE_GAME_SPEED
         || action === HOTKEY_DECREASE_GAME_SPEED
-        || action === HOTKEY_DEBUG_1_UP
-        || action === HOTKEY_DEBUG_1_DOWN
         || action === HOTKEY_DEBUG_RENDER_UP
         || action === HOTKEY_DEBUG_RENDER_DOWN
 }
@@ -214,8 +212,6 @@ var hotkey_actions = {
         [HOTKEY_SAVE_SCREENSHOT, function(a) { emit event_app_screenshot{ value: a } }],
         [HOTKEY_SAVE_CITY_SCREENSHOT, function(a) { emit event_app_city_screenshot{ value: a } }],
         [HOTKEY_COPY_BUILD, function(a) { emit event_copy_build_from_cursor{ value: 1 } }],
-        [HOTKEY_DEBUG_1_UP, function(a) { emit event_debug_tile_change{ value: 1 } }],
-        [HOTKEY_DEBUG_1_DOWN, function(a) { emit event_debug_tile_change{ value: -1 } }],
         [HOTKEY_DEBUG_RENDER_UP, function(a) { emit event_debug_render_change{ value: 1 } }],
         [HOTKEY_DEBUG_RENDER_DOWN, function(a) { emit event_debug_render_change{ value: -1 } }]
     ])

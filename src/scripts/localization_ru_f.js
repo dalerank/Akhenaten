@@ -204,9 +204,6 @@ localization_ru_f = [
     { key:"#TR_HOTKEY_ARROW_RIGHT", text:"Вправо"}
     { key:"#TR_HOTKEY_TOGGLE_FULLSCREEN", text:"Переключить на полный экран"}
     { key:"#TR_HOTKEY_CENTER_WINDOW", text:"Окно по центру"}
-    { key:"#TR_HOTKEY_RESIZE_TO_640", text:"Задать размер окна 640x480"}
-    { key:"#TR_HOTKEY_RESIZE_TO_800", text:"Задать размер окна 800x600"}
-    { key:"#TR_HOTKEY_RESIZE_TO_1024", text:"Задать размер окна 1024x768"}
     { key:"#TR_HOTKEY_SAVE_SCREENSHOT", text:"Сохранить скриншот"}
     { key:"#TR_HOTKEY_SAVE_CITY_SCREENSHOT", text:"Сохранить скриншот всего города"}
     { key:"#TR_HOTKEY_LOAD_FILE", text:"Загрузить файл"}

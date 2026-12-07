@@ -257,9 +257,6 @@ localization_hu = [
   {key:"#TR_HOTKEY_ARROW_RIGHT", text:"Jobbra"}
   {key:"#TR_HOTKEY_TOGGLE_FULLSCREEN", text:"Teljes képernyő be/ki"}
   {key:"#TR_HOTKEY_CENTER_WINDOW", text:"Ablak középre igazítása"}
-  {key:"#TR_HOTKEY_RESIZE_TO_640", text:"Ablakméret: 640×480"}
-  {key:"#TR_HOTKEY_RESIZE_TO_800", text:"Ablakméret: 800×600"}
-  {key:"#TR_HOTKEY_RESIZE_TO_1024", text:"Ablakméret: 1024×768"}
   {key:"#TR_HOTKEY_SAVE_SCREENSHOT", text:"Képernyőkép mentése"}
   {key:"#TR_HOTKEY_SAVE_CITY_SCREENSHOT", text:"Teljes város képernyőképének mentése"}
   {key:"#TR_HOTKEY_LOAD_FILE", text:"Játék betöltése"}

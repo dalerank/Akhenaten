@@ -220,9 +220,6 @@ localization_de = [
   {key:"#TR_HOTKEY_ARROW_RIGHT", text:"Rechts"}
   {key:"#TR_HOTKEY_TOGGLE_FULLSCREEN", text:"Vollbild umschalten"}
   {key:"#TR_HOTKEY_CENTER_WINDOW", text:"Fenster zentrieren"}
-  {key:"#TR_HOTKEY_RESIZE_TO_640", text:"Fenstergröße auf 640x480 ändern"}
-  {key:"#TR_HOTKEY_RESIZE_TO_800", text:"Fenstergröße auf 800x600 ändern"}
-  {key:"#TR_HOTKEY_RESIZE_TO_1024", text:"Fenstergröße auf 1024x768 ändern"}
   {key:"#TR_HOTKEY_SAVE_SCREENSHOT", text:"Screenshot speichern"}
   {key:"#TR_HOTKEY_SAVE_CITY_SCREENSHOT", text:"Vollständigen Stadt-Screenshot speichern"}
   {key:"#TR_HOTKEY_LOAD_FILE", text:"Datei laden"}

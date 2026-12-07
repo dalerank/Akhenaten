@@ -75,8 +75,6 @@ hotkey_defaults {
         { action: HOTKEY_SAVE_SCREENSHOT, name: "save_screenshot", keys: ["F12"] }
         { action: HOTKEY_SAVE_CITY_SCREENSHOT, name: "save_city_screenshot", keys: ["Ctrl F12"] }
         { action: HOTKEY_TOGGLE_FLAT_BUILDINGS, name: "toggle_flat_buildings", keys: ["Shift F"] }
-        { action: HOTKEY_DEBUG_1_UP, name: "debug_range1_up", keys: ["Ctrl PageUp"] }
-        { action: HOTKEY_DEBUG_1_DOWN, name: "debug_range1_down", keys: ["Ctrl PageDown"] }
         { action: HOTKEY_DEBUG_RENDER_UP, name: "debug_range2_up", keys: ["Alt PageUp"] }
         { action: HOTKEY_DEBUG_RENDER_DOWN, name: "debug_range2_down", keys: ["Alt PageDown"] }
     ]

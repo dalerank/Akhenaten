@@ -324,9 +324,6 @@ localization_en = [
   {key:"#TR_HOTKEY_ARROW_RIGHT", text:"Right"}
   {key:"#TR_HOTKEY_TOGGLE_FULLSCREEN", text:"Toggle fullscreen"}
   {key:"#TR_HOTKEY_CENTER_WINDOW", text:"Center window"}
-  {key:"#TR_HOTKEY_RESIZE_TO_640", text:"Resize window to 640x480"}
-  {key:"#TR_HOTKEY_RESIZE_TO_800", text:"Resize window to 800x600"}
-  {key:"#TR_HOTKEY_RESIZE_TO_1024", text:"Resize window to 1024x768"}
   {key:"#TR_HOTKEY_SAVE_SCREENSHOT", text:"Save screenshot"}
   {key:"#TR_HOTKEY_SAVE_CITY_SCREENSHOT", text:"Save full city screenshot"}
   {key:"#TR_HOTKEY_LOAD_FILE", text:"Load file"}

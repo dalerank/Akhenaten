@@ -322,9 +322,6 @@ localization_zh = [
     { key:"#TR_HOTKEY_ARROW_RIGHT", text:"右" }
     { key:"#TR_HOTKEY_TOGGLE_FULLSCREEN", text:"切换全屏" }
     { key:"#TR_HOTKEY_CENTER_WINDOW", text:"窗口居中" }
-    { key:"#TR_HOTKEY_RESIZE_TO_640", text:"窗口调整为 640x480" }
-    { key:"#TR_HOTKEY_RESIZE_TO_800", text:"窗口调整为 800x600" }
-    { key:"#TR_HOTKEY_RESIZE_TO_1024", text:"窗口调整为 1024x768" }
     { key:"#TR_HOTKEY_SAVE_SCREENSHOT", text:"保存截图" }
     { key:"#TR_HOTKEY_SAVE_CITY_SCREENSHOT", text:"保存全城截图" }
     { key:"#TR_HOTKEY_LOAD_FILE", text:"读取存档" }
