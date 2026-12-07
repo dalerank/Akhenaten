@@ -506,6 +506,24 @@ localization_en = [
   {key:"#TR_HOTKEY_SET_BOOKMARK_3", text:"Set bookmark 3"}
   {key:"#TR_HOTKEY_SET_BOOKMARK_4", text:"Set bookmark 4"}
   {key:"#TR_HOTKEY_EDITOR_TOGGLE_BATTLE_INFO", text:"Toggle battle info"}
+  {key:"#TR_HOTKEY_HEADER_MILITARY_ORDERS", text:"Military orders"}
+  {key:"#TR_HOTKEY_LEGION_CHARGE", text:"Company: charge (charioteers)"}
+  {key:"#TR_HOTKEY_LEGION_RETURN_TO_FORT", text:"Company: return to fort"}
+  {key:"#TR_HOTKEY_LEGION_HOLD_LOOSE", text:"Company: loose formation"}
+  {key:"#TR_HOTKEY_LEGION_MOP_UP", text:"Company: mop up"}
+  {key:"#TR_HOTKEY_LEGION_ENGAGE", text:"Company: engage"}
+  {key:"#TR_HOTKEY_LEGION_TOGGLE_LAYOUT", text:"Company: turn formation"}
+  {key:"#TR_HOTKEY_LEGION_HOLD_TIGHT", text:"Company: tight formation"}
+  {key:"#TR_HOTKEY_TRANSPORT_HOLD", text:"Transport ship: hold position"}
+  {key:"#TR_HOTKEY_TRANSPORT_EVADE", text:"Transport ship: evade"}
+  {key:"#TR_HOTKEY_TRANSPORT_TO_LEGION", text:"Transport ship: board or land troops"}
+  {key:"#TR_HOTKEY_TRANSPORT_REPAIR", text:"Transport ship: repair"}
+  {key:"#TR_HOTKEY_TRANSPORT_RETURN", text:"Transport ship: return to wharf"}
+  {key:"#TR_HOTKEY_WARSHIP_HOLD", text:"Warship: hold position"}
+  {key:"#TR_HOTKEY_WARSHIP_PATROL", text:"Warship: patrol"}
+  {key:"#TR_HOTKEY_WARSHIP_HUNT", text:"Warship: hunt"}
+  {key:"#TR_HOTKEY_WARSHIP_REPAIR", text:"Warship: repair"}
+  {key:"#TR_HOTKEY_WARSHIP_RETURN", text:"Warship: return to wharf"}
   {key:"#TR_HOTKEY_EDIT_TITLE", text:"Press new hotkey"}
   {key:"#TR_HOTKEY_DUPLICATE_TITLE", text:"Hotkey already used"}
   {key:"#TR_HOTKEY_DUPLICATE_MESSAGE", text:"This key is already assigned to '{0}'."}

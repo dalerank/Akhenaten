@@ -366,6 +366,24 @@ localization_ru = [
     { key:"#TR_HOTKEY_SET_BOOKMARK_3", text:"Назначить закладку 3"}
     { key:"#TR_HOTKEY_SET_BOOKMARK_4", text:"Назначить закладку 4"}
     { key:"#TR_HOTKEY_EDITOR_TOGGLE_BATTLE_INFO", text:"Информация боя"}
+    { key:"#TR_HOTKEY_HEADER_MILITARY_ORDERS", text:"Военные приказы"}
+    { key:"#TR_HOTKEY_LEGION_CHARGE", text:"Рота: атака (колесницы)"}
+    { key:"#TR_HOTKEY_LEGION_RETURN_TO_FORT", text:"Рота: вернуться в форт"}
+    { key:"#TR_HOTKEY_LEGION_HOLD_LOOSE", text:"Рота: свободный строй"}
+    { key:"#TR_HOTKEY_LEGION_MOP_UP", text:"Рота: зачистка"}
+    { key:"#TR_HOTKEY_LEGION_ENGAGE", text:"Рота: в бой"}
+    { key:"#TR_HOTKEY_LEGION_TOGGLE_LAYOUT", text:"Рота: развернуть строй"}
+    { key:"#TR_HOTKEY_LEGION_HOLD_TIGHT", text:"Рота: плотный строй"}
+    { key:"#TR_HOTKEY_TRANSPORT_HOLD", text:"Транспорт: стоять на месте"}
+    { key:"#TR_HOTKEY_TRANSPORT_EVADE", text:"Транспорт: уклоняться"}
+    { key:"#TR_HOTKEY_TRANSPORT_TO_LEGION", text:"Транспорт: посадка или высадка войск"}
+    { key:"#TR_HOTKEY_TRANSPORT_REPAIR", text:"Транспорт: ремонт"}
+    { key:"#TR_HOTKEY_TRANSPORT_RETURN", text:"Транспорт: вернуться к причалу"}
+    { key:"#TR_HOTKEY_WARSHIP_HOLD", text:"Боевой корабль: стоять на месте"}
+    { key:"#TR_HOTKEY_WARSHIP_PATROL", text:"Боевой корабль: патруль"}
+    { key:"#TR_HOTKEY_WARSHIP_HUNT", text:"Боевой корабль: охота"}
+    { key:"#TR_HOTKEY_WARSHIP_REPAIR", text:"Боевой корабль: ремонт"}
+    { key:"#TR_HOTKEY_WARSHIP_RETURN", text:"Боевой корабль: вернуться к причалу"}
     { key:"#TR_HOTKEY_EDIT_TITLE", text:"Нажмите клавишу"}
     { key:"#TR_HOTKEY_DUPLICATE_TITLE", text:"Клавиша уже используется"}
     { key:"#TR_HOTKEY_DUPLICATE_MESSAGE", text:"Эта клавиша уже назначена на «{0}»."}

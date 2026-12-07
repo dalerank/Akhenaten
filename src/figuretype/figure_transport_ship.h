@@ -84,6 +84,7 @@ public:
     void set_evade_order();
     void set_hold_order();
     void set_repair_order();
+    void return_to_wharf();
     void begin_kingdom_request();
     void return_from_kingdom_request(tile2i landing);
 

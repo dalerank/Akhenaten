@@ -13,6 +13,14 @@
 #include "graphics/window.h"
 #include "input/scroll.h"
 #include "window/js_window_registry.h"
+#include "city/object_info.h"
+#include "figuretype/figure_transport_ship.h"
+#include "figuretype/figure_war_ship.h"
+#include "window/window_batalion_info.h"
+#include "window/window_city_military.h"
+#include "window/window_city_transport.h"
+#include "window/window_city_warship.h"
+#include "window/window_info.h"
 
 #include <SDL.h>
 
@@ -69,7 +77,7 @@ static scroll_t::arrow_dir hotkey_arrow_dir(e_hotkey_action action) {
     }
 }
 
-static void hotkey_fire(const hotkey_mapping& mapping) {
+static void hotkey_fire(const hotkey_mapping& mapping, e_hotkey_window window) {
     const int a = mapping.action;
     if (mapping.advisor != ADVISOR_NONE) {
         events::emit(event_show_advisor{mapping.advisor});
@@ -172,6 +180,29 @@ static void hotkey_fire(const hotkey_mapping& mapping) {
     case HOTKEY_DEBUG_RENDER_DOWN:
         events::emit(event_debug_render_change{-1});
         break;
+    case HOTKEY_LEGION_CHARGE:
+    case HOTKEY_LEGION_RETURN_TO_FORT:
+    case HOTKEY_LEGION_HOLD_LOOSE:
+    case HOTKEY_LEGION_MOP_UP:
+    case HOTKEY_LEGION_ENGAGE:
+    case HOTKEY_LEGION_TOGGLE_LAYOUT:
+    case HOTKEY_LEGION_HOLD_TIGHT:
+        window_city_military_order(mapping.action, window == HOTKEY_WINDOW_LEGION_INFO);
+        break;
+    case HOTKEY_TRANSPORT_HOLD:
+    case HOTKEY_TRANSPORT_EVADE:
+    case HOTKEY_TRANSPORT_TO_LEGION:
+    case HOTKEY_TRANSPORT_REPAIR:
+    case HOTKEY_TRANSPORT_RETURN:
+        window_city_transport_order(mapping.action, window == HOTKEY_WINDOW_TRANSPORT_INFO);
+        break;
+    case HOTKEY_WARSHIP_HOLD:
+    case HOTKEY_WARSHIP_PATROL:
+    case HOTKEY_WARSHIP_HUNT:
+    case HOTKEY_WARSHIP_REPAIR:
+    case HOTKEY_WARSHIP_RETURN:
+        window_city_warship_order(mapping.action, window == HOTKEY_WINDOW_WARSHIP_INFO);
+        break;
     default:
         break;
     }
@@ -191,6 +222,21 @@ static e_hotkey_window hotkey_current_window() {
     if (id == "window_city_warship") {
         return HOTKEY_WINDOW_WARSHIP;
     }
+    if (id == "window_building_info") {
+        object_info& info = common_info_window::get_object_info();
+        if (info.ui == &batalion_infow) {
+            return HOTKEY_WINDOW_LEGION_INFO;
+        }
+        if (!info.figure_ids.empty()) {
+            figure* f = info.figure_get();
+            if (smart_cast<figure_warship>(f)) {
+                return HOTKEY_WINDOW_WARSHIP_INFO;
+            }
+            if (smart_cast<figure_transport_ship>(f)) {
+                return HOTKEY_WINDOW_TRANSPORT_INFO;
+            }
+        }
+    }
     if (js_window_registry::instance().is_advisor_window(id)) {
         return HOTKEY_WINDOW_ADVISORS;
     }
@@ -203,7 +249,8 @@ static void hotkey_handle_key(e_key key, e_key_mode modifiers, bool pressed, boo
         return;
     }
 
-    const hotkey_match matched = hotkey_bindings().match(key, modifiers, pressed, repeat, hotkey_current_window());
+    const e_hotkey_window window = hotkey_current_window();
+    const hotkey_match matched = hotkey_bindings().match(key, modifiers, pressed, repeat, window);
     for (e_hotkey_action arrow : matched.arrows) {
         scroll_state().arrow(hotkey_arrow_dir(arrow), pressed);
     }
@@ -214,7 +261,7 @@ static void hotkey_handle_key(e_key key, e_key_mode modifiers, bool pressed, boo
         hotkey_state().escape_pressed = 1;
     }
     for (const hotkey_mapping* mapping : matched.fired) {
-        hotkey_fire(*mapping);
+        hotkey_fire(*mapping, window);
     }
 }
 

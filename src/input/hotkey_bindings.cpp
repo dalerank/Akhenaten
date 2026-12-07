@@ -61,7 +61,8 @@ static void warn_duplicate_defaults(const std::array<hotkey_mapping, 128>& defau
             }
             for (const bound_key& other : bound) {
                 if (other.state.key != state.key || other.state.modifiers != state.modifiers
-                    || other.mapping == &mapping) {
+                    || other.mapping == &mapping
+                    || !((!other.mapping->windows && !mapping.windows) || (other.mapping->windows & mapping.windows))) {
                     continue;
                 }
                 const bool already = std::any_of(warned.begin(), warned.end(), [&](const warned_key& w) {
@@ -217,6 +218,12 @@ hotkey_match hotkey_bindings_t::match(e_key key, e_key_mode modifiers, bool pres
                 break;
             }
         }
+    }
+
+    const bool window_specific = std::any_of(result.fired.begin(), result.fired.end(),
+      [](const hotkey_mapping* mapping) { return mapping->windows != 0; });
+    if (window_specific) {
+        std::erase_if(result.fired, [](const hotkey_mapping* mapping) { return mapping->windows == 0; });
     }
 
     if (pressed && modifiers == KEY_MOD_NONE) {

@@ -75,6 +75,23 @@ hotkey_defaults {
         { action: HOTKEY_SAVE_SCREENSHOT, name: "save_screenshot", keys: ["F12"] }
         { action: HOTKEY_SAVE_CITY_SCREENSHOT, name: "save_city_screenshot", keys: ["Ctrl F12"] }
         { action: HOTKEY_TOGGLE_FLAT_BUILDINGS, name: "toggle_flat_buildings", keys: ["Shift F"] }
+        { action: HOTKEY_LEGION_CHARGE, name: "legion_charge", keys: ["C"], windows: [HOTKEY_WINDOW_LEGION, HOTKEY_WINDOW_LEGION_INFO] }
+        { action: HOTKEY_LEGION_RETURN_TO_FORT, name: "legion_return_to_fort", keys: ["F"], windows: [HOTKEY_WINDOW_LEGION, HOTKEY_WINDOW_LEGION_INFO] }
+        { action: HOTKEY_LEGION_HOLD_LOOSE, name: "legion_hold_loose", keys: ["L"], windows: [HOTKEY_WINDOW_LEGION, HOTKEY_WINDOW_LEGION_INFO] }
+        { action: HOTKEY_LEGION_MOP_UP, name: "legion_mop_up", keys: ["M"], windows: [HOTKEY_WINDOW_LEGION, HOTKEY_WINDOW_LEGION_INFO] }
+        { action: HOTKEY_LEGION_ENGAGE, name: "legion_engage", keys: ["N"], windows: [HOTKEY_WINDOW_LEGION, HOTKEY_WINDOW_LEGION_INFO] }
+        { action: HOTKEY_LEGION_TOGGLE_LAYOUT, name: "legion_toggle_layout", keys: ["R"], windows: [HOTKEY_WINDOW_LEGION, HOTKEY_WINDOW_LEGION_INFO] }
+        { action: HOTKEY_LEGION_HOLD_TIGHT, name: "legion_hold_tight", keys: ["T"], windows: [HOTKEY_WINDOW_LEGION, HOTKEY_WINDOW_LEGION_INFO] }
+        { action: HOTKEY_TRANSPORT_HOLD, name: "transport_hold", keys: ["H"], windows: [HOTKEY_WINDOW_TRANSPORT, HOTKEY_WINDOW_TRANSPORT_INFO] }
+        { action: HOTKEY_TRANSPORT_EVADE, name: "transport_evade", keys: ["E"], windows: [HOTKEY_WINDOW_TRANSPORT, HOTKEY_WINDOW_TRANSPORT_INFO] }
+        { action: HOTKEY_TRANSPORT_TO_LEGION, name: "transport_to_legion", keys: ["K"], windows: [HOTKEY_WINDOW_TRANSPORT, HOTKEY_WINDOW_TRANSPORT_INFO] }
+        { action: HOTKEY_TRANSPORT_REPAIR, name: "transport_repair", keys: ["R"], windows: [HOTKEY_WINDOW_TRANSPORT, HOTKEY_WINDOW_TRANSPORT_INFO] }
+        { action: HOTKEY_TRANSPORT_RETURN, name: "transport_return", keys: ["W"], windows: [HOTKEY_WINDOW_TRANSPORT, HOTKEY_WINDOW_TRANSPORT_INFO] }
+        { action: HOTKEY_WARSHIP_HOLD, name: "warship_hold", keys: ["H"], windows: [HOTKEY_WINDOW_WARSHIP, HOTKEY_WINDOW_WARSHIP_INFO] }
+        { action: HOTKEY_WARSHIP_PATROL, name: "warship_patrol", keys: ["N"], windows: [HOTKEY_WINDOW_WARSHIP, HOTKEY_WINDOW_WARSHIP_INFO] }
+        { action: HOTKEY_WARSHIP_HUNT, name: "warship_hunt", keys: ["A"], windows: [HOTKEY_WINDOW_WARSHIP, HOTKEY_WINDOW_WARSHIP_INFO] }
+        { action: HOTKEY_WARSHIP_REPAIR, name: "warship_repair", keys: ["R"], windows: [HOTKEY_WINDOW_WARSHIP, HOTKEY_WINDOW_WARSHIP_INFO] }
+        { action: HOTKEY_WARSHIP_RETURN, name: "warship_return", keys: ["W"], windows: [HOTKEY_WINDOW_WARSHIP, HOTKEY_WINDOW_WARSHIP_INFO] }
         { action: HOTKEY_DEBUG_RENDER_UP, name: "debug_range2_up", keys: ["Alt PageUp"], repeat: true }
         { action: HOTKEY_DEBUG_RENDER_DOWN, name: "debug_range2_down", keys: ["Alt PageDown"], repeat: true }
     ]

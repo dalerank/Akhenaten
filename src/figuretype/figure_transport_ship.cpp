@@ -644,6 +644,15 @@ void figure_transport_ship::set_repair_order() {
     go_to_best_shipwright();
 }
 
+void figure_transport_ship::return_to_wharf() {
+    building* b = home();
+    auto* wharf = b ? b->dcast_transport_wharf() : nullptr;
+    if (!wharf) {
+        return;
+    }
+    move_to_wharf(wharf->id(), wharf->get_water_access_tiles().point_a);
+}
+
 void figure_transport_ship::begin_kingdom_request() {
     tile2i entry = scenario().map.river_entry_point;
     if (!entry.valid()) {
