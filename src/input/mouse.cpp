@@ -5,6 +5,8 @@
 #include "input/touch.h"
 #include "platform/platform.h"
 
+#include <cstdlib>
+
 const mouse& mouse::get() {
     return ref();
 }
@@ -21,9 +23,23 @@ void mouse_button::clear() {
     physical_down = false;
 }
 
-void mouse_button::press(bool down) {
+bool mouse_button::dragged() const {
+    return travel > touch_config().not_moving_range;
+}
+
+void mouse_button::press(bool down, vec2i pos) {
     system_change |= down ? SYSTEM_DOWN : SYSTEM_UP;
     physical_down = down;
+    if (down) {
+        press_pos = pos;
+        travel = 0;
+    }
+}
+
+void mouse_button::track(vec2i move) {
+    if (physical_down) {
+        travel += std::abs(move.x) + std::abs(move.y);
+    }
 }
 
 void mouse_button::update() {
@@ -64,6 +80,10 @@ void mouse::set_from_touch(touch_input_t& touch) {
 }
 
 void mouse::set_position(vec2i p) {
+    const vec2i move = p - pos();
+    left.track(move);
+    middle.track(move);
+    right.track(move);
     x = p.x;
     y = p.y;
     is_touch = 0;
@@ -71,7 +91,7 @@ void mouse::set_position(vec2i p) {
 }
 
 void mouse::set_left_down(bool down, int clicks) {
-    left.press(down);
+    left.press(down, pos());
     if (!down && clicks >= 2) {
         left.system_change |= mouse_button::SYSTEM_DOUBLE_CLICK;
     }
@@ -80,13 +100,13 @@ void mouse::set_left_down(bool down, int clicks) {
 }
 
 void mouse::set_middle_down(bool down) {
-    middle.press(down);
+    middle.press(down, pos());
     is_touch = 0;
     is_inside_window = 1;
 }
 
 void mouse::set_right_down(bool down) {
-    right.press(down);
+    right.press(down, pos());
     is_touch = 0;
     is_inside_window = 1;
 }

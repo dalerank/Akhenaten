@@ -17,3 +17,11 @@ scroll_config {
     step_city: [60, 44, 30, 20, 16, 12, 10, 8, 6, 4, 2]
     step_empire: [20, 15, 10, 7, 5, 4, 3, 3, 2, 2, 1]
 }
+
+touch_config {
+    click_time: 300
+    not_moving_range: 5
+    scroll_finger_radius: 25
+    move_end_tolerance: 60
+    stale_touch_time: 3000
+}

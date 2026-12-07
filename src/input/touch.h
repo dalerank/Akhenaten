@@ -10,6 +10,16 @@ constexpr int MAX_ACTIVE_TOUCHES = 2;
 
 enum e_scroll { SCROLL_NONE = 0, SCROLL_UP = -1, SCROLL_DOWN = 1 };
 
+struct touch_config_t {
+    time_millis click_time = 300;
+    int not_moving_range = 5;
+    int scroll_finger_radius = 25;
+    time_millis move_end_tolerance = 60;
+    time_millis stale_touch_time = 3000;
+};
+
+const touch_config_t& touch_config();
+
 enum class e_touch_mode { original = 0, touchpad = 1, direct = 2, count = 3 };
 
 struct touch_t {

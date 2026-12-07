@@ -12,8 +12,13 @@ struct mouse_button {
     bool double_click = false; /**< Mouse double clicked during this cycle */
     int system_change = SYSTEM_NONE;
     bool physical_down = false;
+    vec2i press_pos;
+    int travel = 0;
 
-    void press(bool down);
+    bool dragged() const;
+    bool clicked() const { return went_up && !dragged(); }
+    void press(bool down, vec2i pos);
+    void track(vec2i move);
     void clear();
     void update();
 };

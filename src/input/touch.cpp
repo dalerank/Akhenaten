@@ -1,29 +1,38 @@
 #include "input/touch.h"
+#include "core/archive.h"
 #include "core/xvalue.h"
 
 #include <cstdlib>
 
-constexpr time_millis CLICK_TIME = 300;
-constexpr int NOT_MOVING_RANGE = 5;
-constexpr int SCROLL_FINGER_RADIUS = 25;
-constexpr time_millis MILLIS_TOLERANCE_BETWEEN_LAST_MOVE_AND_TOUCH_END = 60;
-constexpr time_millis STALE_TOUCH_TIME = 3000;
+static touch_config_t g_touch_config;
+
+ANK_CONFIG_STRUCT(touch_config_t, click_time, not_moving_range, scroll_finger_radius, move_end_tolerance,
+  stale_touch_time)
+
+void ANK_REGISTER_CONFIG_ITERATOR(config_load_touch_config) {
+    g_config_arch.r("touch_config", g_touch_config);
+}
+
+const touch_config_t& touch_config() {
+    return g_touch_config;
+}
 
 touch_input_t& touch_input() {
     return xvalue<touch_input_t>::ref();
 }
 
 bool touch_t::start_delayed() const {
-    return has_started && !has_moved && !has_ended && ((time_get_millis() - start_time) < CLICK_TIME / 2);
+    return has_started && !has_moved && !has_ended
+           && ((time_get_millis() - start_time) < g_touch_config.click_time / 2);
 }
 
 bool touch_t::not_click() const {
-    return has_moved || (!has_ended && (time_get_millis() - start_time) >= CLICK_TIME)
-           || (has_ended && (last_change_time - start_time) >= CLICK_TIME);
+    return has_moved || (!has_ended && (time_get_millis() - start_time) >= g_touch_config.click_time)
+           || (has_ended && (last_change_time - start_time) >= g_touch_config.click_time);
 }
 
 bool touch_t::was_click() const {
-    return has_ended && !has_moved && (last_change_time - start_time) < CLICK_TIME;
+    return has_ended && !has_moved && (last_change_time - start_time) < g_touch_config.click_time;
 }
 
 const touch_t* touch_input_t::earliest() const {
@@ -80,7 +89,7 @@ int touch_input_t::active_count() const {
 
 bool touch_input_t::was_double_click(const touch_t& t) const {
     return t.was_click() && old_touch.was_click() && (t.start_time > old_touch.last_change_time)
-           && (t.start_time - old_touch.last_change_time) < CLICK_TIME;
+           && (t.start_time - old_touch.last_change_time) < g_touch_config.click_time;
 }
 
 bool touch_input_t::is_scroll() const {
@@ -89,7 +98,7 @@ bool touch_input_t::is_scroll() const {
 
     const touch_t* first = earliest();
     const touch_t* last = latest();
-    return ((last->start_time - first->start_time) < CLICK_TIME) && !last->was_click();
+    return ((last->start_time - first->start_time) < g_touch_config.click_time) && !last->was_click();
 }
 
 int touch_input_t::get_scroll() {
@@ -103,11 +112,11 @@ int touch_input_t::get_scroll() {
 
     int delta_x = abs((first->current_point.x - first->start_point.x) - (last->current_point.x - last->start_point.x));
     int delta_y = abs((first->current_point.y - first->start_point.y) - (last->current_point.y - last->start_point.y));
-    if (delta_x > SCROLL_FINGER_RADIUS || delta_y > SCROLL_FINGER_RADIUS)
+    if (delta_x > g_touch_config.scroll_finger_radius || delta_y > g_touch_config.scroll_finger_radius)
         return SCROLL_NONE;
 
     int delta = first->current_point.y - last_scroll_position;
-    if (abs(delta) < NOT_MOVING_RANGE * 2)
+    if (abs(delta) < g_touch_config.not_moving_range * 2)
         return SCROLL_NONE;
 
     last_scroll_position = first->current_point.y;
@@ -160,8 +169,8 @@ void touch_input_t::finger_move(int64_t finger_id, vec2i current_coords, time_mi
     touch_t& t = finger[index];
     t.last_change_time = current_time;
     t.current_point = current_coords;
-    if ((abs(current_coords.x - t.start_point.x) > NOT_MOVING_RANGE)
-        || (abs(current_coords.y - t.start_point.y) > NOT_MOVING_RANGE))
+    if ((abs(current_coords.x - t.start_point.x) > g_touch_config.not_moving_range)
+        || (abs(current_coords.y - t.start_point.y) > g_touch_config.not_moving_range))
         t.has_moved = true;
 }
 
@@ -173,7 +182,7 @@ void touch_input_t::finger_up(int64_t finger_id, time_millis current_time) {
     touch_t& t = finger[index];
     t.has_ended = true;
     // This is needed because sometimes SDL waits for up to three frames to register the touch end
-    if (current_time - t.last_change_time < MILLIS_TOLERANCE_BETWEEN_LAST_MOVE_AND_TOUCH_END)
+    if (current_time - t.last_change_time < g_touch_config.move_end_tolerance)
         t.frame_movement = t.last_movement;
 
     finger_ids[index] = 0;
@@ -193,7 +202,7 @@ void touch_input_t::reset(bool reset_old_touch) {
         if (!t.in_use)
             continue;
 
-        if (!t.has_ended && (now - t.last_change_time > STALE_TOUCH_TIME)) {
+        if (!t.has_ended && (now - t.last_change_time > g_touch_config.stale_touch_time)) {
             t.has_ended = true;
         }
 
