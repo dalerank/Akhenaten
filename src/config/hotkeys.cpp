@@ -1,7 +1,6 @@
 #include "hotkeys.h"
 
 #include "input/hotkey.h"
-#include "input/keyboard.h"
 #include "core/vfs/vfs.h"
 #include "core/log.h"
 #include "game/game_events.h"
@@ -13,9 +12,6 @@
 #include <iterator>
 #include <stdio.h>
 #include <string.h>
-
-#define MAX_LINE 100
-#define MAX_MAPPINGS HOTKEY_MAX_ITEMS * 2
 
 static const char *CONF_HOTKEYS = "hotkeys.conf";
 
@@ -40,8 +36,6 @@ namespace game_hotkeys {
     std::array<hotkey_mapping, 128> _defaults = {};
 
     void load_defaults();
-    void set_mapping(bool alt, e_key key, e_key_mode modifiers, e_hotkey_action action);
-    void set_layout_mapping(pcstr name, e_key default_key, e_key_mode modifiers, e_hotkey_action action);
 }
 
 void game_hotkeys::load_defaults() {
@@ -64,25 +58,6 @@ void game_hotkeys::load_defaults() {
             }
         }
     }
-}
-
-void game_hotkeys::set_mapping(bool alt, e_key key, e_key_mode modifiers, e_hotkey_action action) {
-    hotkey_mapping& mapping = _hotkeys[action];
-
-    auto &state = alt ? mapping.alt : mapping.state;
-
-    state.key = key;
-    state.modifiers = modifiers;
-    mapping.action = action;
-}
-
-void game_hotkeys::set_layout_mapping(pcstr name, e_key default_key, e_key_mode modifiers, e_hotkey_action action) {
-    e_key key = keyboard_t::key_for_symbol(name);
-    if (key == KEY_NONE) {
-        logs::info("No key found on layout for: %s", name);
-        key = default_key;
-    }
-    set_mapping(false, key, modifiers, action);
 }
 
 void game_hotkeys::init_defaults(void) {

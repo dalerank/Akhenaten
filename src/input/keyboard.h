@@ -46,7 +46,6 @@ struct keyboard_t {
     void set_text(pcstr text_utf8);
 
     static pcstr key_name(int key);
-    static e_key key_for_symbol(pcstr name);
     static e_key get_key_from_scancode(int scancode);
     static pcstr key_modifier_name(int modifier);
     static e_key_mode modifiers_from_sdl(int sdl_mod);

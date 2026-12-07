@@ -138,18 +138,6 @@ void keyboard_t::set_viewport_to_end() {
     viewport_start = length - maxlen;
 }
 
-e_key keyboard_t::key_for_symbol(pcstr name) {
-    SDL_Keycode keycode = SDL_GetKeyFromName(name);
-    if (keycode == SDLK_UNKNOWN)
-        return KEY_NONE;
-
-    SDL_Scancode scancode = SDL_GetScancodeFromKey(keycode);
-    if (scancode == SDL_SCANCODE_UNKNOWN)
-        return KEY_NONE;
-
-    return get_key_from_scancode(scancode);
-}
-
 pcstr keyboard_t::key_name(int key) {
     SDL_Scancode scancode = (SDL_Scancode)get_scancode_from_key(key);
     return SDL_GetKeyName(SDL_GetKeyFromScancode(scancode));

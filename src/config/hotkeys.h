@@ -107,9 +107,6 @@ struct hotkey_mapping {
 };
 
 namespace game_hotkeys {
-    xspan<hotkey_mapping *> all();
-    hotkey_mapping *find(const xstring &name);
-
     void load();
     void save(void);
     void init_defaults();
@@ -125,4 +122,4 @@ namespace game_hotkeys {
 
     void set_hotkey(const hotkey_mapping &mapping);
     void install();
-}
+} // namespace game_hotkeys
