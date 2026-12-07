@@ -356,7 +356,6 @@ bool scroll_t::set_speed_from_input(const mouse *m, type t) {
         clear_speed();
 
     vec2i dir = SCROLL_DIRECTION[direction];
-    int y_fraction = t == type::city ? 2 : 1;
     const auto &steps = config.steps_for(t);
 
     if (!game_features::gameui_smooth_scrolling && !limits.active) {
@@ -370,10 +369,11 @@ bool scroll_t::set_speed_from_input(const mouse *m, type t) {
             align_y = get_alignment_delta(dir.y, TILE_HEIGHT_PIXELS, camera_pixels.y);
         }
         speed_set_target(speed.x, (step + align_x) * dir.x * do_scroll, SPEED_CHANGE_IMMEDIATE, 0);
-        speed_set_target(speed.y, ((step / y_fraction) + align_y) * dir.y * do_scroll, SPEED_CHANGE_IMMEDIATE, 0);
+        speed_set_target(speed.y, (step + align_y) * dir.y * do_scroll, SPEED_CHANGE_IMMEDIATE, 0);
         return true;
     }
 
+    int y_fraction = t == type::city ? 2 : 1;
     int max_speed = steps[speed_factor()];
     int max_speed_x = max_speed * dir.x;
     int max_speed_y = (max_speed / y_fraction) * dir.y;
