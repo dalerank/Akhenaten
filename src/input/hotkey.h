@@ -4,6 +4,11 @@
 #include "input/hotkey_bindings.h"
 
 struct event_hotkey_overlay { int value; };
+struct event_hotkey_editor_key {
+    int key;
+    int modifiers;
+    int pressed;
+};
 struct event_toggle_overlay { int value; };
 struct event_toggle_pause { int value; };
 struct event_change_gamespeed { bool increase; };
@@ -30,10 +35,9 @@ struct event_toggle_flat_buildings { int value; };
 struct event_toggle_legion { int value; };
 struct event_copy_build_from_cursor { int value; };
 struct event_show_main_menu { bool play_intro; };
-struct event_exit_to_menu_requested { int reserved; };
-struct event_hotkey_fired { int action; };
-struct event_hotkey_key { int key; int modifiers; int pressed; int repeat; };
-struct event_hotkey_bindings_changed { int reserved; };
+struct event_exit_to_menu_requested {
+    int reserved;
+};
 
 struct hotkeys {
     int enter_pressed = 0;

@@ -424,11 +424,6 @@ void scroll_t::arrow(arrow_dir which, bool down) {
     }
 }
 
-void __scroll_arrow(int which, int value) {
-    scroll_state().arrow(static_cast<scroll_t::arrow_dir>(which), value != 0);
-}
-ANK_FUNCTION_2(__scroll_arrow)
-
 vec2i __scroll_get_delta_empire() {
     return scroll_state().intent(&mouse::get(), scroll_t::type::empire).delta;
 }

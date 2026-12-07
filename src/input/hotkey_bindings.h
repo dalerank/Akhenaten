@@ -1,8 +1,12 @@
 #pragma once
 
 #include "input/keys.h"
+#include "building/building_type.h"
+#include "city/constants.h"
+#include "core/svector.h"
 #include "core/xstring.h"
 #include "core/tokenum.h"
+#include "overlays/city_overlay_fwd.h"
 
 #include <array>
 
@@ -101,8 +105,19 @@ struct hotkey_mapping {
     hotkey_mapping_state state;
     hotkey_mapping_state alt;
     e_hotkey_action action = HOTKEY_NONE;
+    bool repeat = false;
+    e_advisor advisor = ADVISOR_NONE;
+    e_building_type building = BUILDING_NONE;
+    e_overlay overlay = OVERLAY_NONE;
 
     hotkey_mapping() : name("unknown") {}
+};
+
+struct hotkey_match {
+    svector<const hotkey_mapping*, 8> fired;
+    svector<e_hotkey_action, 4> arrows;
+    bool enter = false;
+    bool escape = false;
 };
 
 class hotkey_bindings_t {
@@ -113,7 +128,7 @@ public:
     const hotkey_mapping* hotkey_default(e_hotkey_action action) const;
     const hotkey_mapping* hotkey_for_action(e_hotkey_action action) const;
     void set_hotkey(const hotkey_mapping& mapping);
-    void install();
+    hotkey_match match(e_key key, e_key_mode modifiers, bool pressed, bool repeat) const;
 
 private:
     void load_defaults();

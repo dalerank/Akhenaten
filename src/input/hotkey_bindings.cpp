@@ -24,8 +24,12 @@ struct hotkey_default_row {
     e_hotkey_action action = HOTKEY_NONE;
     xstring name;
     svector<xstring, 2> keys;
+    bool repeat = false;
+    e_advisor advisor = ADVISOR_NONE;
+    e_building_type building = BUILDING_NONE;
+    e_overlay overlay = OVERLAY_NONE;
 };
-ANK_CONFIG_STRUCT(hotkey_default_row, action, name, keys)
+ANK_CONFIG_STRUCT(hotkey_default_row, action, name, keys, repeat, advisor, building, overlay)
 
 struct hotkey_defaults_t {
     svector<hotkey_default_row, HOTKEY_MAX_ITEMS> mappings;
@@ -88,6 +92,10 @@ void hotkey_bindings_t::load_defaults() {
         hotkey_mapping& mapping = _defaults[row.action];
         mapping.name = row.name;
         mapping.action = row.action;
+        mapping.repeat = row.repeat;
+        mapping.advisor = row.advisor;
+        mapping.building = row.building;
+        mapping.overlay = row.overlay;
         hotkey_mapping_state* states[] = {&mapping.state, &mapping.alt};
         for (size_t i = 0; i < row.keys.size() && i < std::size(states); ++i) {
             if (!key_combination_from_name(row.keys[i].c_str(), states[i]->key, states[i]->modifiers)) {
@@ -170,12 +178,45 @@ void hotkey_bindings_t::load() {
         && plaza.state.modifiers == KEY_MOD_NONE) {
         plaza.state.modifiers = KEY_MOD_CTRL;
     }
-
-    install();
 }
 
-void hotkey_bindings_t::install() {
-    events::emit(event_hotkey_bindings_changed{0});
+static bool hotkey_action_is_arrow(e_hotkey_action action) {
+    return action == HOTKEY_ARROW_UP || action == HOTKEY_ARROW_DOWN || action == HOTKEY_ARROW_LEFT
+           || action == HOTKEY_ARROW_RIGHT;
+}
+
+hotkey_match hotkey_bindings_t::match(e_key key, e_key_mode modifiers, bool pressed, bool repeat) const {
+    hotkey_match result;
+    if (key == KEY_NONE) {
+        return result;
+    }
+
+    for (const hotkey_mapping& mapping : _hotkeys) {
+        if (mapping.action == HOTKEY_NONE) {
+            continue;
+        }
+
+        const bool arrow = hotkey_action_is_arrow(mapping.action);
+        for (const hotkey_mapping_state& state : {mapping.state, mapping.alt}) {
+            if (state.key != key) {
+                continue;
+            }
+            if (arrow) {
+                result.arrows.push_back(mapping.action);
+                break;
+            }
+            if (pressed && state.modifiers == modifiers && (!repeat || mapping.repeat)) {
+                result.fired.push_back(&mapping);
+                break;
+            }
+        }
+    }
+
+    if (pressed && modifiers == KEY_MOD_NONE) {
+        result.enter = (key == KEY_ENTER);
+        result.escape = (key == KEY_ESCAPE);
+    }
+    return result;
 }
 
 static void write_js_string(FILE* fp, pcstr str) {

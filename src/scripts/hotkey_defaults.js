@@ -9,52 +9,52 @@ hotkey_defaults {
         { action: HOTKEY_TOGGLE_PAUSE, name: "toggle_pause", keys: ["P"] }
         { action: HOTKEY_TOGGLE_OVERLAY, name: "toggle_overlay", keys: ["Space"] }
         { action: HOTKEY_CYCLE_LEGION, name: "cycle_legion", keys: ["L"] }
-        { action: HOTKEY_INCREASE_GAME_SPEED, name: "increase_game_speed", keys: ["]"] }
-        { action: HOTKEY_DECREASE_GAME_SPEED, name: "decrease_game_speed", keys: ["["] }
+        { action: HOTKEY_INCREASE_GAME_SPEED, name: "increase_game_speed", keys: ["]"], repeat: true }
+        { action: HOTKEY_DECREASE_GAME_SPEED, name: "decrease_game_speed", keys: ["["], repeat: true }
         { action: HOTKEY_ROTATE_MAP_LEFT, name: "rotate_map_left", keys: ["PageUp"] }
         { action: HOTKEY_ROTATE_MAP_RIGHT, name: "rotate_map_right", keys: ["PageDown"] }
         { action: HOTKEY_ROTATE_MAP_NORTH, name: "rotate_map_north", keys: ["Home"] }
-        { action: HOTKEY_BUILD_VACANT_HOUSE, name: "build_vacant_house", keys: [] }
-        { action: HOTKEY_BUILD_CLEAR_LAND, name: "build_clear_land", keys: [] }
-        { action: HOTKEY_BUILD_ROAD, name: "build_road", keys: [] }
-        { action: HOTKEY_BUILD_PLAZA, name: "build_plaza", keys: [] }
-        { action: HOTKEY_BUILD_GARDENS, name: "build_gardens", keys: [] }
-        { action: HOTKEY_BUILD_FIREHOUSE, name: "build_firehouse", keys: [] }
-        { action: HOTKEY_BUILD_ARCHITECT, name: "build_architect", keys: [] }
-        { action: HOTKEY_BUILD_APOTHECARY, name: "build_apothecary", keys: [] }
-        { action: HOTKEY_BUILD_GRANARY, name: "build_granary", keys: [] }
-        { action: HOTKEY_BUILD_STORAGE_YARD, name: "build_storage_yard", keys: [] }
-        { action: HOTKEY_BUILD_BAZAAR, name: "build_bazaar", keys: [] }
-        { action: HOTKEY_BUILD_WALL, name: "build_wall", keys: [] }
-        { action: HOTKEY_BUILD_GATEHOUSE, name: "build_gatehouse", keys: [] }
-        { action: HOTKEY_BUILD_WATERLIFT, name: "build_waterlift", keys: [] }
-        { action: HOTKEY_BUILD_CANAL, name: "build_canal", keys: [] }
-        { action: HOTKEY_BUILD_WATER_SUPPLY, name: "build_water_supply", keys: [] }
-        { action: HOTKEY_BUILD_ROADBLOCK, name: "build_roadblock", keys: [] }
+        { action: HOTKEY_BUILD_VACANT_HOUSE, name: "build_vacant_house", keys: [], building: BUILDING_HOUSE_VACANT_LOT }
+        { action: HOTKEY_BUILD_CLEAR_LAND, name: "build_clear_land", keys: [], building: BUILDING_CLEAR_LAND }
+        { action: HOTKEY_BUILD_ROAD, name: "build_road", keys: [], building: BUILDING_ROAD }
+        { action: HOTKEY_BUILD_PLAZA, name: "build_plaza", keys: [], building: BUILDING_PLAZA }
+        { action: HOTKEY_BUILD_GARDENS, name: "build_gardens", keys: [], building: BUILDING_GARDENS }
+        { action: HOTKEY_BUILD_FIREHOUSE, name: "build_firehouse", keys: [], building: BUILDING_FIREHOUSE }
+        { action: HOTKEY_BUILD_ARCHITECT, name: "build_architect", keys: [], building: BUILDING_ARCHITECT_POST }
+        { action: HOTKEY_BUILD_APOTHECARY, name: "build_apothecary", keys: [], building: BUILDING_APOTHECARY }
+        { action: HOTKEY_BUILD_GRANARY, name: "build_granary", keys: [], building: BUILDING_GRANARY }
+        { action: HOTKEY_BUILD_STORAGE_YARD, name: "build_storage_yard", keys: [], building: BUILDING_STORAGE_YARD }
+        { action: HOTKEY_BUILD_BAZAAR, name: "build_bazaar", keys: [], building: BUILDING_BAZAAR }
+        { action: HOTKEY_BUILD_WALL, name: "build_wall", keys: [], building: BUILDING_MUD_WALL }
+        { action: HOTKEY_BUILD_GATEHOUSE, name: "build_gatehouse", keys: [], building: BUILDING_MUD_GATEHOUSE }
+        { action: HOTKEY_BUILD_WATERLIFT, name: "build_waterlift", keys: [], building: BUILDING_WATER_LIFT }
+        { action: HOTKEY_BUILD_CANAL, name: "build_canal", keys: [], building: BUILDING_IRRIGATION_DITCH }
+        { action: HOTKEY_BUILD_WATER_SUPPLY, name: "build_water_supply", keys: [], building: BUILDING_WATER_SUPPLY }
+        { action: HOTKEY_BUILD_ROADBLOCK, name: "build_roadblock", keys: [], building: BUILDING_ROADBLOCK }
         { action: HOTKEY_COPY_BUILD, name: "copy_build", keys: [] }
-        { action: HOTKEY_SHOW_ADVISOR_LABOR, name: "show_advisor_labor", keys: ["`"] }
-        { action: HOTKEY_SHOW_ADVISOR_MILITARY, name: "show_advisor_military", keys: ["1", "Kp1"] }
-        { action: HOTKEY_SHOW_ADVISOR_KINGDOME, name: "show_advisor_kingdome", keys: ["2", "Kp2"] }
-        { action: HOTKEY_SHOW_ADVISOR_RATINGS, name: "show_advisor_ratings", keys: ["3", "Kp3"] }
-        { action: HOTKEY_SHOW_ADVISOR_TRADE, name: "show_advisor_trade", keys: ["4", "Kp4"] }
-        { action: HOTKEY_SHOW_ADVISOR_POPULATION, name: "show_advisor_population", keys: ["5", "Kp5"] }
-        { action: HOTKEY_SHOW_ADVISOR_HEALTH, name: "show_advisor_health", keys: ["6", "Kp6"] }
-        { action: HOTKEY_SHOW_ADVISOR_EDUCATION, name: "show_advisor_education", keys: ["7", "Kp7"] }
-        { action: HOTKEY_SHOW_ADVISOR_ENTERTAINMENT, name: "show_advisor_entertainment", keys: ["8", "Kp8"] }
-        { action: HOTKEY_SHOW_ADVISOR_RELIGION, name: "show_advisor_religion", keys: ["9", "Kp9"] }
-        { action: HOTKEY_SHOW_ADVISOR_FINANCIAL, name: "show_advisor_financial", keys: ["0", "Kp0"] }
-        { action: HOTKEY_SHOW_ADVISOR_CHIEF, name: "show_advisor_chief", keys: ["-", "Kp-"] }
-        { action: HOTKEY_SHOW_ADVISOR_MONUMENTS, name: "show_advisor_monuments", keys: ["="] }
-        { action: HOTKEY_SHOW_ADVISOR_HOUSING, name: "show_advisor_housing", keys: [] }
-        { action: HOTKEY_SHOW_OVERLAY_WATER, name: "show_overlay_water", keys: ["W"] }
-        { action: HOTKEY_SHOW_OVERLAY_FIRE, name: "show_overlay_fire", keys: ["F"] }
-        { action: HOTKEY_SHOW_OVERLAY_DAMAGE, name: "show_overlay_damage", keys: ["D"] }
-        { action: HOTKEY_SHOW_OVERLAY_CRIME, name: "show_overlay_crime", keys: ["C"] }
-        { action: HOTKEY_SHOW_OVERLAY_PROBLEMS, name: "show_overlay_problems", keys: ["T"] }
-        { action: HOTKEY_SHOW_OVERLAY_TAX_INCOME, name: "show_overlay_tax_income", keys: ["X"] }
-        { action: HOTKEY_SHOW_OVERLAY_MALARIA_RISK, name: "show_overlay_malaria_risk", keys: ["Y"] }
-        { action: HOTKEY_SHOW_OVERLAY_DISEASE, name: "show_overlay_disease", keys: ["Z"] }
-        { action: HOTKEY_SHOW_OVERLAY_HIDE_CLIFFS, name: "show_overlay_hide_cliffs", keys: ["H"] }
+        { action: HOTKEY_SHOW_ADVISOR_LABOR, name: "show_advisor_labor", keys: ["`"], advisor: ADVISOR_LABOR }
+        { action: HOTKEY_SHOW_ADVISOR_MILITARY, name: "show_advisor_military", keys: ["1", "Kp1"], advisor: ADVISOR_MILITARY }
+        { action: HOTKEY_SHOW_ADVISOR_KINGDOME, name: "show_advisor_kingdome", keys: ["2", "Kp2"], advisor: ADVISOR_KINGDOM }
+        { action: HOTKEY_SHOW_ADVISOR_RATINGS, name: "show_advisor_ratings", keys: ["3", "Kp3"], advisor: ADVISOR_RATINGS }
+        { action: HOTKEY_SHOW_ADVISOR_TRADE, name: "show_advisor_trade", keys: ["4", "Kp4"], advisor: ADVISOR_TRADE }
+        { action: HOTKEY_SHOW_ADVISOR_POPULATION, name: "show_advisor_population", keys: ["5", "Kp5"], advisor: ADVISOR_POPULATION }
+        { action: HOTKEY_SHOW_ADVISOR_HEALTH, name: "show_advisor_health", keys: ["6", "Kp6"], advisor: ADVISOR_HEALTH }
+        { action: HOTKEY_SHOW_ADVISOR_EDUCATION, name: "show_advisor_education", keys: ["7", "Kp7"], advisor: ADVISOR_EDUCATION }
+        { action: HOTKEY_SHOW_ADVISOR_ENTERTAINMENT, name: "show_advisor_entertainment", keys: ["8", "Kp8"], advisor: ADVISOR_ENTERTAINMENT }
+        { action: HOTKEY_SHOW_ADVISOR_RELIGION, name: "show_advisor_religion", keys: ["9", "Kp9"], advisor: ADVISOR_RELIGION }
+        { action: HOTKEY_SHOW_ADVISOR_FINANCIAL, name: "show_advisor_financial", keys: ["0", "Kp0"], advisor: ADVISOR_FINANCIAL }
+        { action: HOTKEY_SHOW_ADVISOR_CHIEF, name: "show_advisor_chief", keys: ["-", "Kp-"], advisor: ADVISOR_CHIEF }
+        { action: HOTKEY_SHOW_ADVISOR_MONUMENTS, name: "show_advisor_monuments", keys: ["="], advisor: ADVISOR_MONUMENTS }
+        { action: HOTKEY_SHOW_ADVISOR_HOUSING, name: "show_advisor_housing", keys: [], advisor: ADVISOR_HOUSING }
+        { action: HOTKEY_SHOW_OVERLAY_WATER, name: "show_overlay_water", keys: ["W"], overlay: OVERLAY_WATER }
+        { action: HOTKEY_SHOW_OVERLAY_FIRE, name: "show_overlay_fire", keys: ["F"], overlay: OVERLAY_FIRE }
+        { action: HOTKEY_SHOW_OVERLAY_DAMAGE, name: "show_overlay_damage", keys: ["D"], overlay: OVERLAY_DAMAGE }
+        { action: HOTKEY_SHOW_OVERLAY_CRIME, name: "show_overlay_crime", keys: ["C"], overlay: OVERLAY_CRIME }
+        { action: HOTKEY_SHOW_OVERLAY_PROBLEMS, name: "show_overlay_problems", keys: ["T"], overlay: OVERLAY_PROBLEMS }
+        { action: HOTKEY_SHOW_OVERLAY_TAX_INCOME, name: "show_overlay_tax_income", keys: ["X"], overlay: OVERLAY_TAX_INCOME }
+        { action: HOTKEY_SHOW_OVERLAY_MALARIA_RISK, name: "show_overlay_malaria_risk", keys: ["Y"], overlay: OVERLAY_MALARIA_RISK }
+        { action: HOTKEY_SHOW_OVERLAY_DISEASE, name: "show_overlay_disease", keys: ["Z"], overlay: OVERLAY_DISEASE }
+        { action: HOTKEY_SHOW_OVERLAY_HIDE_CLIFFS, name: "show_overlay_hide_cliffs", keys: ["H"], overlay: OVERLAY_HIDE_CLIFFS }
         { action: HOTKEY_EDITOR_TOGGLE_BATTLE_INFO, name: "editor_toggle_battle_info", keys: ["Ctrl A"] }
         { action: HOTKEY_LOAD_FILE, name: "load_file", keys: ["Ctrl O"] }
         { action: HOTKEY_SAVE_FILE, name: "save_file", keys: ["Ctrl S"] }
@@ -75,7 +75,7 @@ hotkey_defaults {
         { action: HOTKEY_SAVE_SCREENSHOT, name: "save_screenshot", keys: ["F12"] }
         { action: HOTKEY_SAVE_CITY_SCREENSHOT, name: "save_city_screenshot", keys: ["Ctrl F12"] }
         { action: HOTKEY_TOGGLE_FLAT_BUILDINGS, name: "toggle_flat_buildings", keys: ["Shift F"] }
-        { action: HOTKEY_DEBUG_RENDER_UP, name: "debug_range2_up", keys: ["Alt PageUp"] }
-        { action: HOTKEY_DEBUG_RENDER_DOWN, name: "debug_range2_down", keys: ["Alt PageDown"] }
+        { action: HOTKEY_DEBUG_RENDER_UP, name: "debug_range2_up", keys: ["Alt PageUp"], repeat: true }
+        { action: HOTKEY_DEBUG_RENDER_DOWN, name: "debug_range2_down", keys: ["Alt PageDown"], repeat: true }
     ]
 }

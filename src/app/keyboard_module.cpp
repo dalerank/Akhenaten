@@ -8,6 +8,10 @@
 #include "input/keys.h"
 #include "app/app.h"
 #include "platform/platform.h"
+#include "core/app_events.h"
+#include "editor/editor.h"
+#include "graphics/window.h"
+#include "input/scroll.h"
 
 #include <SDL.h>
 
@@ -48,6 +52,148 @@ static bool is_typing_key(e_key key, e_key_mode mod) {
         return true;
     default:
         return false;
+    }
+}
+
+static scroll_t::arrow_dir hotkey_arrow_dir(e_hotkey_action action) {
+    switch (action) {
+    case HOTKEY_ARROW_DOWN:
+        return scroll_t::arrow_dir::down;
+    case HOTKEY_ARROW_LEFT:
+        return scroll_t::arrow_dir::left;
+    case HOTKEY_ARROW_RIGHT:
+        return scroll_t::arrow_dir::right;
+    default:
+        return scroll_t::arrow_dir::up;
+    }
+}
+
+static void hotkey_fire(const hotkey_mapping& mapping) {
+    const int a = mapping.action;
+    if (mapping.advisor != ADVISOR_NONE) {
+        events::emit(event_show_advisor{mapping.advisor});
+        return;
+    }
+    if (mapping.building != BUILDING_NONE) {
+        events::emit(event_city_building_mode{mapping.building});
+        return;
+    }
+    if (mapping.overlay != OVERLAY_NONE) {
+        events::emit(event_hotkey_overlay{mapping.overlay});
+        return;
+    }
+
+    switch (mapping.action) {
+    case HOTKEY_TOGGLE_PAUSE:
+        events::emit(event_toggle_pause{a});
+        break;
+    case HOTKEY_TOGGLE_OVERLAY:
+        events::emit(event_toggle_overlay{a});
+        break;
+    case HOTKEY_TOGGLE_FLAT_BUILDINGS:
+        events::emit(event_toggle_flat_buildings{a});
+        break;
+    case HOTKEY_CYCLE_LEGION:
+        events::emit(event_toggle_legion{a});
+        break;
+    case HOTKEY_INCREASE_GAME_SPEED:
+        events::emit(event_change_gamespeed{true});
+        break;
+    case HOTKEY_DECREASE_GAME_SPEED:
+        events::emit(event_change_gamespeed{false});
+        break;
+    case HOTKEY_ROTATE_MAP_LEFT:
+    case HOTKEY_ROTATE_MAP_RIGHT:
+        events::emit(event_rotate_map{a});
+        break;
+    case HOTKEY_ROTATE_MAP_NORTH:
+        events::emit(event_rotate_map_reset{a});
+        break;
+    case HOTKEY_EDITOR_TOGGLE_BATTLE_INFO:
+        events::emit(event_editor_toggle_battle_info{a});
+        break;
+    case HOTKEY_LOAD_FILE:
+        if (editor_is_active()) {
+            events::emit(event_load_scenario{a});
+        } else {
+            events::emit(event_load_city{a});
+        }
+        break;
+    case HOTKEY_SAVE_FILE:
+        if (editor_is_active()) {
+            events::emit(event_save_scenario{a});
+        } else {
+            events::emit(event_save_city{a});
+        }
+        break;
+    case HOTKEY_QUICKSAVE:
+        events::emit(event_quicksave{a});
+        break;
+    case HOTKEY_QUICKLOAD:
+        events::emit(event_quickload{a});
+        break;
+    case HOTKEY_ROTATE_BUILDING:
+        events::emit(event_rotate_building{a});
+        break;
+    case HOTKEY_CHANGE_BUILDING_VARIANT:
+        events::emit(event_change_building_variant{a});
+        break;
+    case HOTKEY_GO_TO_BOOKMARK_1:
+    case HOTKEY_GO_TO_BOOKMARK_2:
+    case HOTKEY_GO_TO_BOOKMARK_3:
+    case HOTKEY_GO_TO_BOOKMARK_4:
+        events::emit(event_goto_bookmark{a - HOTKEY_GO_TO_BOOKMARK_1});
+        break;
+    case HOTKEY_SET_BOOKMARK_1:
+    case HOTKEY_SET_BOOKMARK_2:
+    case HOTKEY_SET_BOOKMARK_3:
+    case HOTKEY_SET_BOOKMARK_4:
+        events::emit(event_set_bookmark{a - HOTKEY_SET_BOOKMARK_1});
+        break;
+    case HOTKEY_CENTER_WINDOW:
+        events::emit(event_app_center_screen{a});
+        break;
+    case HOTKEY_TOGGLE_FULLSCREEN:
+        events::emit(event_app_toggle_fullscreen{a});
+        break;
+    case HOTKEY_SAVE_SCREENSHOT:
+        events::emit(event_app_screenshot{a});
+        break;
+    case HOTKEY_SAVE_CITY_SCREENSHOT:
+        events::emit(event_app_city_screenshot{a});
+        break;
+    case HOTKEY_COPY_BUILD:
+        events::emit(event_copy_build_from_cursor{1});
+        break;
+    case HOTKEY_DEBUG_RENDER_UP:
+        events::emit(event_debug_render_change{1});
+        break;
+    case HOTKEY_DEBUG_RENDER_DOWN:
+        events::emit(event_debug_render_change{-1});
+        break;
+    default:
+        break;
+    }
+}
+
+static void hotkey_handle_key(e_key key, e_key_mode modifiers, bool pressed, bool repeat) {
+    if (g_window_manager.window_is("window_hotkey_editor")) {
+        events::emit(event_hotkey_editor_key{key, modifiers, pressed});
+        return;
+    }
+
+    const hotkey_match matched = hotkey_bindings().match(key, modifiers, pressed, repeat);
+    for (e_hotkey_action arrow : matched.arrows) {
+        scroll_state().arrow(hotkey_arrow_dir(arrow), pressed);
+    }
+    if (matched.enter) {
+        hotkey_state().enter_pressed = 1;
+    }
+    if (matched.escape) {
+        hotkey_state().escape_pressed = 1;
+    }
+    for (const hotkey_mapping* mapping : matched.fired) {
+        hotkey_fire(*mapping);
     }
 }
 
@@ -125,7 +271,7 @@ void keyboard_module_t::handle_key_down(SDL_Event* ev) {
         return;
     }
 
-    events::emit(event_hotkey_key{key, mod, 1, event->repeat});
+    hotkey_handle_key(key, mod, true, event->repeat != 0);
 }
 
 void keyboard_module_t::handle_key_up(SDL_Event* ev) {
@@ -146,8 +292,8 @@ void keyboard_module_t::handle_key_up(SDL_Event* ev) {
     }
 
     e_key key = (e_key)platform.key_from_scancode(event->keysym.scancode);
-    int mod = platform.key_modifiers(event->keysym.mod);
-    events::emit(event_hotkey_key{key, mod, 0, 0});
+    e_key_mode mod = (e_key_mode)platform.key_modifiers(event->keysym.mod);
+    hotkey_handle_key(key, mod, false, false);
 }
 
 void keyboard_module_t::handle_text(SDL_Event* event) {

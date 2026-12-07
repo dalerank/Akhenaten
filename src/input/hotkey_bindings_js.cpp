@@ -2,7 +2,6 @@
 
 #include "input/keys.h"
 #include "input/hotkey.h"
-#include "core/app_events.h"
 #include "game/game_events.h"
 #include "js/js_events.h"
 #include "js/js_game.h"
@@ -16,23 +15,7 @@ struct event_hotkey_editor_result {
 };
 ANK_SCRIPT_EVENT(event_hotkey_editor_result, action, is_alt, key, modifiers)
 
-struct event_hotkey_editor_key {
-    int key;
-    int modifiers;
-    int pressed;
-};
 ANK_SCRIPT_EVENT(event_hotkey_editor_key, key, modifiers, pressed)
-
-ANK_SCRIPT_EVENT(event_hotkey_fired, action)
-ANK_SCRIPT_EVENT(event_hotkey_overlay, value)
-ANK_SCRIPT_EVENT(event_toggle_overlay, value)
-ANK_SCRIPT_EVENT(event_toggle_flat_buildings, value)
-ANK_SCRIPT_EVENT(event_toggle_legion, value)
-ANK_SCRIPT_EVENT(event_editor_toggle_battle_info, value)
-ANK_SCRIPT_EVENT(event_debug_render_change, value)
-ANK_SCRIPT_EVENT(event_app_center_screen, value)
-ANK_SCRIPT_EVENT(event_app_screenshot, value)
-ANK_SCRIPT_EVENT(event_app_city_screenshot, value)
 
 static bvariant_map hotkey_mapping_to_js(const hotkey_mapping* mapping) {
     bvariant_map result;
@@ -68,11 +51,10 @@ void __hotkey_set_mapping(int action, int key, int modifiers, int alt_key, int a
 }
 ANK_FUNCTION_5(__hotkey_set_mapping)
 
-void __hotkey_save_and_install() {
+void __hotkey_save() {
     hotkey_bindings().save();
-    hotkey_bindings().install();
 }
-ANK_FUNCTION(__hotkey_save_and_install)
+ANK_FUNCTION(__hotkey_save)
 
 xstring __hotkey_key_display_name(int key, int modifiers) {
     return xstring(key_combination_display_name(key, modifiers).c_str());

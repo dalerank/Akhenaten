@@ -103,7 +103,7 @@ function hotkey_config_on_save() {
         var m = mappings[action]
         __hotkey_set_mapping(+action, m.key, m.modifiers, m.alt_key, m.alt_modifiers)
     }
-    __hotkey_save_and_install()
+    __hotkey_save()
     window_go_back()
 }
 
