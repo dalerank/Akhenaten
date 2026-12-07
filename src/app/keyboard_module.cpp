@@ -17,6 +17,40 @@ struct keyboard_module_t {
     void handle_text(SDL_Event* ev);
 };
 
+static bool is_typing_key(e_key key, e_key_mode mod) {
+    if (!keyboard().is_capturing() || key == KEY_ESCAPE) {
+        return false;
+    }
+    if (mod & (KEY_MOD_CTRL | KEY_MOD_ALT | KEY_MOD_GUI)) {
+        return false;
+    }
+    const bool produces_text = (key >= KEY_A && key <= KEY_EQUALS) || (key >= KEY_SPACE && key <= KEY_SLASH)
+                               || (key >= KEY_KP_1 && key <= KEY_KP_DIVIDE) || key == KEY_NON_US;
+    if (produces_text) {
+        return true;
+    }
+    if (!keyboard().is_capturing_text()) {
+        return false;
+    }
+    switch (key) {
+    case KEY_ENTER:
+    case KEY_BACKSPACE:
+    case KEY_DELETE:
+    case KEY_INSERT:
+    case KEY_LEFT:
+    case KEY_RIGHT:
+    case KEY_HOME:
+    case KEY_END:
+    case KEY_UP:
+    case KEY_DOWN:
+    case KEY_PAGEUP:
+    case KEY_PAGEDOWN:
+        return true;
+    default:
+        return false;
+    }
+}
+
 void keyboard_module_t::handle_key_down(SDL_Event* ev) {
     if (SDL_KEYDOWN != ev->type) {
         return;
@@ -48,10 +82,14 @@ void keyboard_module_t::handle_key_down(SDL_Event* ev) {
         keyboard().press_right();
         break;
     case SDLK_UP:
-        keyboard().press_left();
-        break;
     case SDLK_DOWN:
-        keyboard().press_right();
+    case SDLK_PAGEUP:
+    case SDLK_PAGEDOWN:
+        if ((event->keysym.mod & (KMOD_CTRL | KMOD_ALT | KMOD_GUI)) == 0) {
+            const int dir = (event->keysym.sym == SDLK_UP || event->keysym.sym == SDLK_PAGEUP) ? -1 : 1;
+            const bool page = event->keysym.sym == SDLK_PAGEUP || event->keysym.sym == SDLK_PAGEDOWN;
+            keyboard().press_list_scroll(page ? 0 : dir, page ? dir : 0);
+        }
         break;
     case SDLK_HOME:
         keyboard().press_home();
@@ -83,10 +121,7 @@ void keyboard_module_t::handle_key_down(SDL_Event* ev) {
     e_key key = keyboard_t::get_key_from_scancode(event->keysym.scancode);
     e_key_mode mod = keyboard_t::modifiers_from_sdl(event->keysym.mod);
 
-    // when a text field is capturing input, suppress global hotkeys so typing
-    // characters like digits or '-' doesn't trigger advisor/menu shortcuts.
-    // Escape is allowed through so dialogs can still be cancelled.
-    if (keyboard().is_capturing() && key != KEY_ESCAPE) {
+    if (is_typing_key(key, mod)) {
         return;
     }
 

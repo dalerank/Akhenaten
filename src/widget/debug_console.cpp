@@ -458,11 +458,8 @@ bool game_imgui_overlay_handle_event(void *e) {
     if (event->type == SDL_KEYDOWN) {
         int key = event->key.keysym.scancode;
 
-        if (key == SDL_SCANCODE_GRAVE) {
+        if (key == SDL_SCANCODE_GRAVE && (debug_windows().console || !keyboard().is_capturing())) {
             game_toggle_debug_console();
-        } else if (key == SDL_SCANCODE_F4) {
-            events::emit(event_debug_hotkey{ keyboard_t::get_key_from_scancode(key) });
-            return true;
         }
     }
 

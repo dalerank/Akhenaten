@@ -87,6 +87,7 @@ public:
     void refresh_scrollbar();
     void clamp_scrollbar_position();
     void scroll_to_entry(int entry_idx);
+    void scroll_by(int lines);
     void set_view_items(int view_items);
     int view_items() const { return ui_params.view_items; }
 

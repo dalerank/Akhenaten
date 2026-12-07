@@ -10,7 +10,6 @@
 #include "game/game_events.h"
 #include "graphics/render_stats.h"
 #include "graphics/residency_atlas.h"
-#include "input/keys.h"
 #include "js/js.h"
 #include "core/log.h"
 #include "platform/renderer.h"
@@ -167,12 +166,6 @@ void ANK_REGISTER_APPLICATION_MODULE(register_perfmon_module) {
       [&module](double game_update_ms, double draw_ms) { module.set_phase_ms(game_update_ms, draw_ms); });
     frame_events().on_debug_ui_draw.add([&module]() { module.draw(); });
     frame_events().on_serial_part.add([]() { Perfmon::NanoProfiler::Clear(); });
-
-    events::subscribe_permanent([&module](event_debug_hotkey ev) {
-        if (ev.key == KEY_F4) {
-            module.visible = true;
-        }
-    });
 
     bind_debug_command("perfmon", [&module](console_args &, console_output &out) {
         module.visible = !module.visible;

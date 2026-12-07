@@ -24,7 +24,8 @@ struct keyboard_t {
     void hide_virtual();
 
     bool input_is_accepted();
-    bool is_capturing() const { return capture; }
+    bool is_capturing() const { return capture || capture_numeric; }
+    bool is_capturing_text() const { return capture; }
     bool is_capturing_buffer(const uint8_t* buf) const { return capture && text == buf; }
     bool is_insert() const { return insert; }
     int get_cursor_position() const { return cursor_position - viewport_start; }
@@ -40,6 +41,8 @@ struct keyboard_t {
     void press_right();
     void press_home();
     void press_end();
+    void press_list_scroll(int lines, int pages);
+    int take_list_scroll(int page_lines);
     void set_text(pcstr text_utf8);
 
     static pcstr key_name(int key);
@@ -72,6 +75,8 @@ private:
     e_font font = FONT_SMALL_PLAIN;
     bool multiline = false;
     bool overlay_text_input = false;
+    int list_scroll_lines = 0;
+    int list_scroll_pages = 0;
 
     void shift_right(int start, int end);
     void shift_left(int start, int end);

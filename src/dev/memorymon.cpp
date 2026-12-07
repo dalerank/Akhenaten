@@ -7,7 +7,6 @@
 #include "core/xvalue.h"
 #include "core/frame_hooks.h"
 #include "game/game_events.h"
-#include "input/keys.h"
 #include "widget/debug_console.h"
 
 #include "imgui.h"
@@ -126,12 +125,6 @@ void game_memorymon_t::draw() {
 void ANK_REGISTER_APPLICATION_MODULE(register_memorymon_module) {
     auto &module = xvalue<game_memorymon_t>::ref();
     frame_events().on_debug_ui_draw.add([&module]() { module.draw(); });
-
-    events::subscribe_permanent([&module](event_debug_hotkey ev) {
-        if (ev.key == KEY_F4) {
-            module.visible = true;
-        }
-    });
 
     bind_debug_command("memorymon", [&module](console_args &, console_output &out) {
         module.visible = !module.visible;

@@ -578,6 +578,12 @@ bool ui::handle_mouse(const mouse* m) {
         handle |= host && host->handle_accept();
     }
 
+    scrollable_list* keyboard_list = g_state.scrollable_lists.empty() ? nullptr : g_state.scrollable_lists.back();
+    const int list_lines = keyboard().take_list_scroll(keyboard_list ? keyboard_list->view_items() : 0);
+    if (keyboard_list && list_lines) {
+        keyboard_list->scroll_by(list_lines);
+    }
+
     return handle;
 }
 

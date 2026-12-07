@@ -261,6 +261,11 @@ void scrollable_list::set_view_items(int view_items) {
     }
 }
 
+void scrollable_list::scroll_by(int lines) {
+    scrollbar.scroll_position
+      = std::clamp(scrollbar.scroll_position + lines, 0, std::max(0, scrollbar.max_scroll_position));
+}
+
 void scrollable_list::scroll_to_entry(int entry_idx) {
     if (entry_idx < 0 || entry_idx >= _items_count) {
         return;
