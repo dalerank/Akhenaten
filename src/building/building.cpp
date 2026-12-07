@@ -14,7 +14,6 @@
 #include "city/city_warnings.h"
 #include "game/game_events.h"
 #include "widget/city/ornaments.h"
-#include "widget/city/flat_draw.h"
 #include "core/svector.h"
 #include "core/profiler.h"
 #include "figure/formation.h"
@@ -456,14 +455,9 @@ void building::clear_related_data() {
         city_buildings_remove_triumphal_obelisk();
     }
 
-    // Flat view raised set: drop this id and main id (parts share main).
     if (id > 0) {
-        city_flat_erase_raised(id);
-        if (const building *m = main()) {
-            if (m->id > 0 && m->id != id) {
-                city_flat_erase_raised(m->id);
-            }
-        }
+        const building* m = main();
+        events::emit(event_building_destroyed{id, m ? m->id : id});
     }
 
     dcast()->on_destroy();
@@ -569,7 +563,7 @@ void building::destroy_by_collapse() {
 
     destroy_reason = e_destroy_collapse;
     state = BUILDING_STATE_RUBBLE;
-    city_flat_erase_raised(id);
+    events::emit(event_building_destroyed{id, id});
     dcast()->on_before_collapse();
     map_building_tiles_set_rubble(id, tile, size);
     figure_create_explosion_cloud(tile, size);
@@ -584,7 +578,7 @@ void building::destroy_by_enemy() {
 
     destroy_reason = e_destroy_enemy;
     state = BUILDING_STATE_RUBBLE;
-    city_flat_erase_raised(id);
+    events::emit(event_building_destroyed{id, id});
     dcast()->on_before_collapse();
     map_building_tiles_set_rubble(id, tile, size);
     figure_create_explosion_cloud(tile, size);
@@ -599,7 +593,7 @@ void building::destroy_by_flooded() {
 
     destroy_reason = e_destroy_flooded;
     state = BUILDING_STATE_RUBBLE;
-    city_flat_erase_raised(id);
+    events::emit(event_building_destroyed{id, id});
     dcast()->on_before_flooded();
     map_building_tiles_set_rubble(id, tile, size);
     destroy_linked_parts(false);

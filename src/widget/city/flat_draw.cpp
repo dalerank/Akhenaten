@@ -34,6 +34,11 @@ void ensure_mission_reset_hook() {
 
 } // namespace
 
+void ANK_PERMANENT_CALLBACK(event_building_destroyed, ev) {
+    city_flat_erase_raised(ev.bid);
+    city_flat_erase_raised(ev.main_bid);
+}
+
 bool city_flat_feature_enabled() {
     return !!game_features::gameui_flat_buildings;
 }

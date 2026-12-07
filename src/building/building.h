@@ -108,6 +108,11 @@ struct building_static_params;
 building* building_get(building_id id);
 
 struct event_building_create { building_id bid; };
+struct event_building_destroyed {
+    building_id bid;
+    building_id main_bid;
+    static constexpr bool immediate = true;
+};
 struct event_building_enemy_damage {
     int grid_offset;
     int damage;
