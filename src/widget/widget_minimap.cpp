@@ -12,6 +12,7 @@
 #include "grid/property.h"
 #include "grid/random.h"
 #include "grid/terrain.h"
+#include "input/scroll.h"
 #include "city/city_buildings.h"
 #include "city/city_fog_of_war.h"
 #include "game/game_events.h"
@@ -100,46 +101,28 @@ void minimap_window::subscribe_events() {
     events::subscribe([](event_fog_explored ev) { widget_minimap_invalidate(); });
 }
 
-vec2i minimap_window::get_mouse_relative_pos(const mouse *m, float &xx, float &yy) {
-    rel_mouse = { m->x - screen_offset.x, m->y - screen_offset.y };
-    xx = rel_mouse.x / (float)size.x;
-    yy = rel_mouse.y / (float)size.y;
-
-    return rel_mouse;
-}
-
 int minimap_window::handle_mouse(const mouse *m) {
     set_bounds(draw_size);
 
-    if (!is_in_minimap(m) || m->left.went_up || m->right.went_up) {
-        mouse_last_coords = { -1, -1 };
+    if (!is_in_minimap(m) || (!m->left.went_down && !m->right.went_down)) {
         return false;
     }
 
-    bool mouse_is_moving = false;
-    if (m->x != mouse_last_coords.x || m->y != mouse_last_coords.y) {
-        mouse_is_moving = true;
+    tile2i clicked = tile2i::invalid;
+    city_view_foreach_minimap_tile(screen_offset.x, screen_offset.y, absolute_tile.x(), absolute_tile.y(), draw_size.x,
+      draw_size.y, [&](vec2i screen, tile2i point) {
+          if (screen.y == m->y && (screen.x == m->x || screen.x + 1 == m->x)) {
+              clicked = point;
+          }
+      });
+    if (!clicked.valid()) {
+        return false;
     }
 
-    if ((m->left.went_down || m->right.went_down) || ((m->left.is_down || m->right.is_down) && mouse_is_moving)) {
-        float xx, yy;
-        vec2i relative = get_mouse_relative_pos(m, xx, yy);
-        if (relative.x > 0 && relative.y > 0) {
-            auto mm_view = camera().get_scrollable_pixel_limits();
-            vec2i view_pos = camera().offset;
-            vec2i view_size = camera().size_pixels;
-
-            mm_view.max += view_size;
-            vec2i city_canvas_pixels = mm_view.max - mm_view.min;
-            vec2i map_pos(city_canvas_pixels.x * xx, city_canvas_pixels.y * yy);
-
-            camera().go_to_pixel(mm_view.min + map_pos - view_size / 2, true);
-            widget_minimap_invalidate();
-            mouse_last_coords = { m->x, m->y };
-            return true;
-        }
-    }
-    return false;
+    camera().go_to_mappoint(clicked);
+    scroll_state().jump();
+    widget_minimap_invalidate();
+    return true;
 }
 
 bool minimap_window::is_in_minimap(const mouse *m) {

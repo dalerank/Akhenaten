@@ -50,7 +50,8 @@ struct scroll_t {
     bool in_progress() const;
 
     scroll_intent intent(const mouse* m, type t);
-    bool blocks_sim_ticks() const;
+    bool blocks_sim_ticks();
+    void jump();
 
     void drag_start(drag_source source);
     bool drag_end();
@@ -114,6 +115,7 @@ private:
     bool window_focused = true;
     bool is_scrolling = false;
     bool tile_step = false;
+    bool jumped = false;
     arrows_t arrows;
     drag_t drag;
     camera_speed_t speed;

@@ -15,8 +15,6 @@ struct minimap_window : public autoconfig_window_t<minimap_window> {
     vec2i size;
     int cache_width;
     color enemy_color;
-    vec2i rel_mouse;
-    vec2i mouse_last_coords;
     int refresh_requested;
     bool draw_force = false;
     bool immediate = false;
@@ -55,7 +53,6 @@ struct minimap_window : public autoconfig_window_t<minimap_window> {
 
     bool is_in_minimap(const mouse *m);
     bool draw_figure(vec2i screen, tile2i point);
-    vec2i get_mouse_relative_pos(const mouse *m, float &xx, float &yy);
     void set_bounds(vec2i draw_size);
     void draw_uncached(vec2i offset);
     void draw_minimap_tile(vec2i screen, tile2i point);

@@ -389,8 +389,14 @@ scroll_intent scroll_t::intent(const mouse* m, type t) {
     return result;
 }
 
-bool scroll_t::blocks_sim_ticks() const {
-    return in_progress() && !is_smooth();
+bool scroll_t::blocks_sim_ticks() {
+    const bool jumped_now = jumped;
+    jumped = false;
+    return jumped_now || (in_progress() && !is_smooth());
+}
+
+void scroll_t::jump() {
+    jumped = true;
 }
 
 void scroll_t::stop() {
