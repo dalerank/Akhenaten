@@ -38,6 +38,8 @@ autoconfig_windows& autoconfig_registry() {
 }
 
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_autoconfig_windows) {
+    ui::stop_active_input();
+    ui::clear_active_elements();
     for (auto& w : autoconfig_registry()) {
         w.second->load(w.second->get_section());
     }
