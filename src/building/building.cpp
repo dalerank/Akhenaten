@@ -21,7 +21,6 @@
 #include "game/resource.h"
 #include "game/undo.h"
 #include "game/difficulty.h"
-#include "graphics/view/view.h"
 #include "grid/building.h"
 #include "grid/building_tiles.h"
 #include "city/map_desirability.h"
@@ -309,55 +308,6 @@ void building_impl::seed_default_overlays() {
     for (const auto &kv : current_params().overlay_anims) {
         if (kv.second.default_active) {
             add_overlay(kv.first);
-        }
-    }
-}
-
-void building_impl::draw_overlay_anims(painter &ctx, vec2i point, color color_mask) const {
-    for (const auto &ov : base.overlay_anims) {
-        const int img = ov.first_img();
-        if (img <= 0) {
-            continue;
-        }
-
-        int amount = 0;
-        if (ov.resource != RESOURCE_NONE) {
-            const int units = (int)ceil((float)stored_amount(ov.resource) / 100.0f);
-            if (ov.stack) {
-                amount = units;
-                if (amount <= 0) {
-                    continue;
-                }
-            } else {
-                amount = units - 1;
-                if (amount < 0) {
-                    continue;
-                }
-            }
-        } else if (ov.stack) {
-            amount = 1;
-        }
-
-        if (ov.stack) {
-            const int stacks = std::min(amount, (int)ov.max_count);
-            vec2i pos = ov.pos;
-            for (int i = 0; i < stacks; ++i) {
-                auto& command = render_queue().push_sub(ctx, render_command_t::ert_generic);
-                command.image_id = img;
-                command.pixel = point + pos;
-                command.mask = color_mask;
-                pos += ov.step;
-            }
-        } else {
-            int frame = amount;
-            if (ov.max_frames > 0) {
-                frame = std::min(frame, (int)ov.max_frames - 1);
-            }
-            frame = std::min(frame, (int)ov.max_count);
-            auto& command = render_queue().push_sub(ctx, render_command_t::ert_generic);
-            command.image_id = img + frame;
-            command.pixel = point + ov.pos;
-            command.mask = color_mask;
         }
     }
 }
