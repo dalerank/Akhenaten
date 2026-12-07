@@ -185,8 +185,6 @@ building/monument_sun_temple.cpp -> graphics/image.h
 building/monument_sun_temple.cpp -> graphics/view/lookup.h
 building/monuments.cpp -> graphics/image.h
 building/monuments.cpp -> graphics/view/view.h
-config/hotkeys.cpp -> input/hotkey.h
-config/hotkeys.h -> input/keys.h
 content/content.cpp -> platform/android/android.h
 content/content.cpp -> platform/vita/vita.h
 content/content_android.cpp -> platform/android/android.h

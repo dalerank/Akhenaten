@@ -1,4 +1,4 @@
-#include "hotkeys.h"
+#include "hotkey_bindings.h"
 
 #include "input/hotkey.h"
 #include "core/vfs/vfs.h"
@@ -8,15 +8,16 @@
 #include "core/svector.h"
 #include "core/archive.h"
 #include "core/core.h"
+#include "core/xvalue.h"
 
 #include <iterator>
 #include <stdio.h>
 #include <string.h>
 
-static const char *CONF_HOTKEYS = "hotkeys.conf";
+static const char* CONF_HOTKEYS = "hotkeys.conf";
 
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_game_hotkeys) {
-    game_hotkeys::load();
+    hotkey_bindings().load();
 }
 
 struct hotkey_default_row {
@@ -31,14 +32,11 @@ struct hotkey_defaults_t {
 };
 ANK_CONFIG_STRUCT(hotkey_defaults_t, mappings)
 
-namespace game_hotkeys {
-    std::array<hotkey_mapping, 128> _hotkeys = {};
-    std::array<hotkey_mapping, 128> _defaults = {};
-
-    void load_defaults();
+hotkey_bindings_t& hotkey_bindings() {
+    return xvalue<hotkey_bindings_t>::ref();
 }
 
-void game_hotkeys::load_defaults() {
+void hotkey_bindings_t::load_defaults() {
     _defaults.fill(hotkey_mapping{});
     hotkey_defaults_t config;
     const bool ok = g_config_arch.r("hotkey_defaults", config);
@@ -60,15 +58,15 @@ void game_hotkeys::load_defaults() {
     }
 }
 
-void game_hotkeys::init_defaults(void) {
+void hotkey_bindings_t::init_defaults() {
     _hotkeys = _defaults;
 }
 
-const hotkey_mapping* game_hotkeys::hotkey_for_action(e_hotkey_action action) {
+const hotkey_mapping* hotkey_bindings_t::hotkey_for_action(e_hotkey_action action) const {
     return &_hotkeys[action];
 }
 
-void game_hotkeys::set_hotkey(const hotkey_mapping &mapping) {
+void hotkey_bindings_t::set_hotkey(const hotkey_mapping& mapping) {
     if (mapping.action < 0 || mapping.action >= HOTKEY_MAX_ITEMS) {
         return;
     }
@@ -80,7 +78,7 @@ void game_hotkeys::set_hotkey(const hotkey_mapping &mapping) {
     _hotkeys[mapping.action].alt.modifiers = mapping.alt.modifiers;
 }
 
-const hotkey_mapping* game_hotkeys::hotkey_default(e_hotkey_action action) {
+const hotkey_mapping* hotkey_bindings_t::hotkey_default(e_hotkey_action action) const {
     if ((int)action < 0 || action >= HOTKEY_MAX_ITEMS) {
         return nullptr;
     }
@@ -88,20 +86,19 @@ const hotkey_mapping* game_hotkeys::hotkey_default(e_hotkey_action action) {
     return &_defaults[action];
 }
 
-void game_hotkeys::load() {
+void hotkey_bindings_t::load() {
     load_defaults();
     init_defaults();
-    
-    g_config_arch.r_objects("game_hotkeys", [&] (xstring key, archive arch) {
+
+    g_config_arch.r_objects("game_hotkeys", [&](xstring key, archive arch) {
         auto value = arch.to_array_str();
 
         if (value.empty()) {
             return;
         }
 
-        auto it = std::find_if(_hotkeys.begin(), _hotkeys.end(), [key] (const hotkey_mapping &m) {
-            return m.name == key;
-        });
+        auto it
+          = std::find_if(_hotkeys.begin(), _hotkeys.end(), [key](const hotkey_mapping& m) { return m.name == key; });
 
         if (it == _hotkeys.end()) {
             return;
@@ -110,7 +107,7 @@ void game_hotkeys::load() {
         e_key vkey;
         e_key_mode vmodifiers;
 
-        hotkey_mapping_state* states[] = { &it->state, &it->alt };
+        hotkey_mapping_state* states[] = {&it->state, &it->alt};
         for (size_t i = 0; i < value.size() && i < std::size(states); ++i) {
             if (key_combination_from_name(value[i].c_str(), vkey, vmodifiers)) {
                 states[i]->key = vkey;
@@ -121,24 +118,24 @@ void game_hotkeys::load() {
 
     // Cleopatra overlays claim bare Y/Z/H. Old conf may still bind vacant house /
     // plaza there — move those build shortcuts to Ctrl+H / Ctrl+Z when they collide.
-    auto &hide = _hotkeys[HOTKEY_SHOW_OVERLAY_HIDE_CLIFFS];
-    auto &vacant = _hotkeys[HOTKEY_BUILD_VACANT_HOUSE];
-    if (hide.state.key == KEY_H && hide.state.modifiers == KEY_MOD_NONE
-        && vacant.state.key == KEY_H && vacant.state.modifiers == KEY_MOD_NONE) {
+    auto& hide = _hotkeys[HOTKEY_SHOW_OVERLAY_HIDE_CLIFFS];
+    auto& vacant = _hotkeys[HOTKEY_BUILD_VACANT_HOUSE];
+    if (hide.state.key == KEY_H && hide.state.modifiers == KEY_MOD_NONE && vacant.state.key == KEY_H
+        && vacant.state.modifiers == KEY_MOD_NONE) {
         vacant.state.modifiers = KEY_MOD_CTRL;
     }
-    auto &disease = _hotkeys[HOTKEY_SHOW_OVERLAY_DISEASE];
-    auto &plaza = _hotkeys[HOTKEY_BUILD_PLAZA];
-    if (disease.state.key == KEY_Z && disease.state.modifiers == KEY_MOD_NONE
-        && plaza.state.key == KEY_Z && plaza.state.modifiers == KEY_MOD_NONE) {
+    auto& disease = _hotkeys[HOTKEY_SHOW_OVERLAY_DISEASE];
+    auto& plaza = _hotkeys[HOTKEY_BUILD_PLAZA];
+    if (disease.state.key == KEY_Z && disease.state.modifiers == KEY_MOD_NONE && plaza.state.key == KEY_Z
+        && plaza.state.modifiers == KEY_MOD_NONE) {
         plaza.state.modifiers = KEY_MOD_CTRL;
     }
 
     install();
 }
 
-void game_hotkeys::install() {
-    events::emit(event_hotkey_bindings_changed{ 0 });
+void hotkey_bindings_t::install() {
+    events::emit(event_hotkey_bindings_changed{0});
 }
 
 static void write_js_string(FILE* fp, pcstr str) {
@@ -152,9 +149,9 @@ static void write_js_string(FILE* fp, pcstr str) {
     fputc('"', fp);
 }
 
-void game_hotkeys::save() {
+void hotkey_bindings_t::save() {
     vfs::path fs_file = vfs::path(CONF_HOTKEYS).resolve();
-    FILE *fp = vfs::file_open_os(fs_file, "wt");
+    FILE* fp = vfs::file_open_os(fs_file, "wt");
     if (!fp) {
         logs::error("Unable to write hotkey configuration file %s", CONF_HOTKEYS);
         return;
@@ -162,7 +159,7 @@ void game_hotkeys::save() {
 
     fprintf(fp, "var game_hotkeys = {\n");
     for (int i = 0; i < HOTKEY_MAX_ITEMS; ++i) {
-        const hotkey_mapping &m = _hotkeys[i];
+        const hotkey_mapping& m = _hotkeys[i];
         if (m.name.empty() || m.name == "unknown") {
             continue;
         }

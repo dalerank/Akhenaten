@@ -1,7 +1,7 @@
 #pragma once
 
 #include "input/keys.h"
-#include "config/hotkeys.h"
+#include "input/hotkey_bindings.h"
 
 struct event_hotkey_overlay { int value; };
 struct event_toggle_overlay { int value; };

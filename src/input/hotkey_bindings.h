@@ -2,8 +2,9 @@
 
 #include "input/keys.h"
 #include "core/xstring.h"
-#include "core/custom_span.hpp"
 #include "core/tokenum.h"
+
+#include <array>
 
 enum e_hotkey_action {
     HOTKEY_NONE = 0,
@@ -106,20 +107,21 @@ struct hotkey_mapping {
     hotkey_mapping() : name("unknown") {}
 };
 
-namespace game_hotkeys {
+class hotkey_bindings_t {
+public:
     void load();
-    void save(void);
+    void save();
     void init_defaults();
-
- /**
- * Get default mapping for action
- * @param action Action
- * @return Mapping, may be an empty mapping. Only returns NULL on invalid input
- */
-    const hotkey_mapping *hotkey_default(e_hotkey_action action);
-
-    const hotkey_mapping *hotkey_for_action(e_hotkey_action action);
-
-    void set_hotkey(const hotkey_mapping &mapping);
+    const hotkey_mapping* hotkey_default(e_hotkey_action action) const;
+    const hotkey_mapping* hotkey_for_action(e_hotkey_action action) const;
+    void set_hotkey(const hotkey_mapping& mapping);
     void install();
-} // namespace game_hotkeys
+
+private:
+    void load_defaults();
+
+    std::array<hotkey_mapping, 128> _hotkeys = {};
+    std::array<hotkey_mapping, 128> _defaults = {};
+};
+
+hotkey_bindings_t& hotkey_bindings();

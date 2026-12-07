@@ -30,7 +30,7 @@
 #include "input/mouse.h"
 #include "input/touch.h"
 #include "game/game_config.h"
-#include "config/hotkeys.h"
+#include "input/hotkey_bindings.h"
 #include "io/gamefiles/lang.h"
 #include "core/vfs/vfs.h"
 #include "platform/arguments.h"
@@ -120,7 +120,7 @@ bool game_t::check_valid() {
 
     const auto game_speed = (int)calc_bound(game_features::gameopt_game_speed.to_int(), 10, 1000);
     game_features::gameopt_game_speed.set(game_speed);
-    game_hotkeys::load(); // hotkeys.conf
+    hotkey_bindings().load(); // hotkeys.conf
     scenario().init();
     random_init();
 
