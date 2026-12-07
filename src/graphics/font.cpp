@@ -184,9 +184,12 @@ font_definition* fonts_t::definition_ref(e_font font) {
 }
 
 bool fonts_t::can_display(const uint8_t* character) {
-    int dummy;
-    const auto glyph = letter_id(&_font_definitions[FONT_NORMAL_BLACK_ON_LIGHT], character, &dummy);
-    return glyph.imagid >= 0;
+    int num_bytes = 1;
+    const auto glyph = letter_id(&_font_definitions[FONT_NORMAL_BLACK_ON_LIGHT], character, &num_bytes);
+    if (glyph.imagid >= 0) {
+        return true;
+    }
+    return _mode != e_font_mode::sg3_bitmap && _pending_glyphs.count(encoding_utf8_decode(character, &num_bytes)) > 0;
 }
 
 font_glyph fonts_t::letter_id(const font_definition* def, const uint8_t* str, int* num_bytes) {
