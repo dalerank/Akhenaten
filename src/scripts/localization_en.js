@@ -344,6 +344,7 @@ localization_en = [
   {key:"#TR_HOTKEY_CYCLE_LEGION", text:"Cycle through legions"}
   {key:"#TR_HOTKEY_ROTATE_MAP_LEFT", text:"Rotate map left"}
   {key:"#TR_HOTKEY_ROTATE_MAP_RIGHT", text:"Rotate map right"}
+  {key:"#TR_HOTKEY_ROTATE_MAP_NORTH", text:"Rotate map to north"}
   {key:"#TR_HOTKEY_SHOW_ADVISOR_LABOR", text:"Labor advisor"}
   {key:"#TR_HOTKEY_SHOW_ADVISOR_MILITARY", text:"Military advisor"}
   {key:"#TR_HOTKEY_SHOW_ADVISOR_IMPERIAL", text:"Imperial advisor"}
@@ -356,6 +357,7 @@ localization_en = [
   {key:"#TR_HOTKEY_SHOW_ADVISOR_RELIGION", text:"Religion advisor"}
   {key:"#TR_HOTKEY_SHOW_ADVISOR_FINANCIAL", text:"Financial advisor"}
   {key:"#TR_HOTKEY_SHOW_ADVISOR_CHIEF", text:"Chief advisor"}
+  {key:"#TR_HOTKEY_SHOW_ADVISOR_MONUMENTS", text:"Monuments advisor"}
   {key:"#TR_HOTKEY_SHOW_ADVISOR_HOUSING", text:"Housing advisor"}
   {key:"#TR_HOTKEY_TOGGLE_OVERLAY", text:"Toggle current overlay"}
   {key:"#TR_HOTKEY_SHOW_OVERLAY_WATER", text:"Show water overlay"}
@@ -384,6 +386,7 @@ localization_en = [
   {key:"#TR_HOTKEY_BUILD_WATER_SUPPLY", group:28, id:180}
   {key:"#TR_HOTKEY_BUILD_ROADBLOCK", group:28, id:138}
   {key:"#TR_HOTKEY_SHOW_OVERLAY_PROBLEMS", text:"Problems overlay"}
+  {key:"#TR_HOTKEY_SHOW_OVERLAY_TAX_INCOME", text:"Tax income overlay"}
   {key:"#TR_HOTKEY_SHOW_OVERLAY_MALARIA_RISK", text:"Malaria risk overlay"}
   {key:"#TR_HOTKEY_SHOW_OVERLAY_DISEASE", text:"Disease overlay"}
   {key:"#TR_HOTKEY_SHOW_OVERLAY_HIDE_CLIFFS", text:"Hide cliffs overlay"}

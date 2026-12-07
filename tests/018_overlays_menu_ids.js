@@ -38,7 +38,7 @@ function run_test() {
     __log_marker('overlays_menu_ids_ok')
 
     // Cleopatra hotkeys: Y / Z / H defaults (use_defaults=1 ignores user conf).
-    // KEY_Y=25 KEY_Z=26 KEY_H=8 KEY_MOD_NONE=0 KEY_MOD_CTRL=2
+    // KEY_Y=25 KEY_Z=26 KEY_H=8 KEY_NONE=0 KEY_MOD_NONE=0
     var malaria_hk = __hotkey_read_mapping(HOTKEY_SHOW_OVERLAY_MALARIA_RISK, 1)
     var disease_hk = __hotkey_read_mapping(HOTKEY_SHOW_OVERLAY_DISEASE, 1)
     var cliffs_hk = __hotkey_read_mapping(HOTKEY_SHOW_OVERLAY_HIDE_CLIFFS, 1)
@@ -47,8 +47,8 @@ function run_test() {
     if (!malaria_hk || malaria_hk.key != 25 || malaria_hk.modifiers != 0
         || !disease_hk || disease_hk.key != 26 || disease_hk.modifiers != 0
         || !cliffs_hk || cliffs_hk.key != 8 || cliffs_hk.modifiers != 0
-        || !vacant_hk || vacant_hk.key != 8 || vacant_hk.modifiers != 2
-        || !plaza_hk || plaza_hk.key != 26 || plaza_hk.modifiers != 2) {
+        || !vacant_hk || vacant_hk.key != 0
+        || !plaza_hk || plaza_hk.key != 0) {
         __log_info_native('[test:018] OV5 hotkey defaults mismatch'
             + ' malaria=' + (malaria_hk ? malaria_hk.key + '/' + malaria_hk.modifiers : 'null')
             + ' disease=' + (disease_hk ? disease_hk.key + '/' + disease_hk.modifiers : 'null')

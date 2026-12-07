@@ -268,6 +268,7 @@ localization_ru = [
     { key:"#TR_HOTKEY_CYCLE_LEGION", text:"Следующий легион"}
     { key:"#TR_HOTKEY_ROTATE_MAP_LEFT", text:"Повернуть карту влево"}
     { key:"#TR_HOTKEY_ROTATE_MAP_RIGHT", text:"Повернуть карту вправо"}
+    { key:"#TR_HOTKEY_ROTATE_MAP_NORTH", text:"Повернуть карту на север"}
     { key:"#TR_HOTKEY_SHOW_ADVISOR_LABOR", text:"Советник по труду"}
     { key:"#TR_HOTKEY_SHOW_ADVISOR_MILITARY", text:"Военный советник"}
     { key:"#TR_HOTKEY_SHOW_ADVISOR_IMPERIAL", text:"Советник по делам империи"}
@@ -280,6 +281,7 @@ localization_ru = [
     { key:"#TR_HOTKEY_SHOW_ADVISOR_RELIGION", text:"Советник по религии"}
     { key:"#TR_HOTKEY_SHOW_ADVISOR_FINANCIAL", text:"Финансовый советник"}
     { key:"#TR_HOTKEY_SHOW_ADVISOR_CHIEF", text:"Главный советник"}
+    { key:"#TR_HOTKEY_SHOW_ADVISOR_MONUMENTS", text:"Советник по монументам"}
     { key:"#TR_HOTKEY_TOGGLE_OVERLAY", text:"Переключить текущий слой"}
     { key:"#TR_HOTKEY_SHOW_OVERLAY_WATER", text:"Включить слой водоснабжения"}
     { key:"#TR_HOTKEY_SHOW_OVERLAY_FIRE", text:"Включить слой риска пожара"}
@@ -291,6 +293,7 @@ localization_ru = [
     { key:"#TR_HOTKEY_SHOW_OVERLAY_DAMAGE", text:"Включить слой риска разрушения"}
     { key:"#TR_HOTKEY_SHOW_OVERLAY_CRIME", text:"Включить слой риска преступлений"}
     { key:"#TR_HOTKEY_SHOW_OVERLAY_PROBLEMS", text:"Слой проблем"}
+    { key:"#TR_HOTKEY_SHOW_OVERLAY_TAX_INCOME", text:"Слой налогов"}
     { key:"#TR_HOTKEY_SHOW_OVERLAY_MALARIA_RISK", text:"Слой риска малярии"}
     { key:"#TR_HOTKEY_SHOW_OVERLAY_DISEASE", text:"Слой болезни"}
     { key:"#TR_HOTKEY_SHOW_OVERLAY_HIDE_CLIFFS", text:"Скрыть скалы"}

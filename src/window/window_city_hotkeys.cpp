@@ -24,6 +24,9 @@ static void city_hotkeys_subscribe_events() {
         case HOTKEY_SHOW_OVERLAY_PROBLEMS:
             overlay = OVERLAY_PROBLEMS;
             break;
+        case HOTKEY_SHOW_OVERLAY_TAX_INCOME:
+            overlay = OVERLAY_TAX_INCOME;
+            break;
         case HOTKEY_SHOW_OVERLAY_MALARIA_RISK:
             overlay = OVERLAY_MALARIA_RISK;
             break;

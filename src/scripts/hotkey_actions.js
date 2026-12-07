@@ -139,6 +139,7 @@ var hotkey_actions = {
         [HOTKEY_SHOW_ADVISOR_RELIGION, ADVISOR_RELIGION],
         [HOTKEY_SHOW_ADVISOR_FINANCIAL, ADVISOR_FINANCIAL],
         [HOTKEY_SHOW_ADVISOR_CHIEF, ADVISOR_CHIEF],
+        [HOTKEY_SHOW_ADVISOR_MONUMENTS, ADVISOR_MONUMENTS],
         [HOTKEY_SHOW_ADVISOR_HOUSING, ADVISOR_HOUSING]
     ]),
     buildings: hotkey_map_from_pairs([
@@ -166,6 +167,7 @@ var hotkey_actions = {
         [HOTKEY_SHOW_OVERLAY_DAMAGE, 1],
         [HOTKEY_SHOW_OVERLAY_CRIME, 1],
         [HOTKEY_SHOW_OVERLAY_PROBLEMS, 1],
+        [HOTKEY_SHOW_OVERLAY_TAX_INCOME, 1],
         [HOTKEY_SHOW_OVERLAY_MALARIA_RISK, 1],
         [HOTKEY_SHOW_OVERLAY_DISEASE, 1],
         [HOTKEY_SHOW_OVERLAY_HIDE_CLIFFS, 1]
@@ -179,6 +181,7 @@ var hotkey_actions = {
         [HOTKEY_DECREASE_GAME_SPEED, function(a) { emit event_change_gamespeed{ increase: false } }],
         [HOTKEY_ROTATE_MAP_LEFT, function(a) { emit event_rotate_map{ value: a } }],
         [HOTKEY_ROTATE_MAP_RIGHT, function(a) { emit event_rotate_map{ value: a } }],
+        [HOTKEY_ROTATE_MAP_NORTH, function(a) { emit event_rotate_map_reset{ value: a } }],
         [HOTKEY_EDITOR_TOGGLE_BATTLE_INFO, function(a) { emit event_editor_toggle_battle_info{ value: a } }],
         [HOTKEY_LOAD_FILE, function(a) {
             if (game.editor_is_active()) {
