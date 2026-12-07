@@ -221,7 +221,6 @@ localization_sp = [
   {key:"#TR_CONFIG_OG_ARCHITECT", text:"Arquitecto original de Faraón (resta daño, repara muros)"},
   {key:"#TR_CONFIG_OG_FIREMAN", text:"Bombero original de Faraón (resta riesgo de incendio, detecta incendios más lejos)"},
   {key:"#TR_CONFIG_OG_WAREHOUSEMAN", text:"Carro del patio de almacenamiento original de Faraón (cantidades de recogida, desaparición sin destino, peculiaridad al tomar del granero)"},
-  {key:"#TR_CONFIG_OG_TRADER", text:"Caravana comercial original de Faraón (capacidad fija de 800, compra y venta en cada tick)"},
   {key:"#TR_CONFIG_CART_SPEED_DEPENDS_QUANTITY", text:"La velocidad del carro depende de la cantidad del recurso"},
   {key:"#TR_CONFIG_CH_CITIZEN_ROAD_OFFSET", text:"Usar desplazamientos distintos para los ciudadanos en la carretera"},
   {key:"#TR_CONFIG_CH_WORK_CAMP_ONE_WORKER_PER_MONTH", text:"El campamento de trabajo genera un trabajador al mes"},

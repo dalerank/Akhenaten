@@ -108,17 +108,15 @@ void figure_trade_caravan::debug_show_properties() {
 void figure_trade_caravan::on_create() {
     figure_trader::on_create();
     auto &d = runtime_data();
-    const auto &params = current_params();
-    // OG: fixed 8×100 loads (= max_capacity). Remake rolls; Enhanced 1600 raises the ceiling.
-    if (!!game_features::gameplay_og_trader
-        && !game_features::gameplay_change_trader_capacity_1600.to_bool()) {
-        d.capacity = params.max_capacity;
-        return;
-    }
-    const uint16_t min_cap = params.min_capacity;
+    const auto& params = current_params();
     const uint16_t max_cap = game_features::gameplay_change_trader_capacity_1600.to_bool()
         ? 1600
         : params.max_capacity;
+    if (!game_features::gameplay_change_trader_random_capacity) {
+        d.capacity = max_cap;
+        return;
+    }
+    const uint16_t min_cap = params.min_capacity;
     uint16_t range = params.capacity_random;
     if (game_features::gameplay_change_trader_capacity_1600.to_bool() || range == 0) {
         range = (max_cap >= min_cap) ? (uint16_t)(max_cap - min_cap + 1) : 1;

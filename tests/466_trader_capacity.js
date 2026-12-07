@@ -21,6 +21,7 @@ function run_test() {
     test_reload_city_session('data/default.map')
 
     game_features.set('gameplay_change_trader_capacity_1600', false)
+    game_features.set('gameplay_change_trader_random_capacity', true)
 
     var params_max = __test_trader_static_max_capacity(FIGURE_TRADE_CARAVAN)
     var params_rand = __test_trader_static_capacity_random(FIGURE_TRADE_CARAVAN)
@@ -144,6 +145,7 @@ function run_test() {
     __test466_htm_ok = true
 
     game_features.set('gameplay_change_trader_capacity_1600', false)
+    game_features.set('gameplay_change_trader_random_capacity', false)
     city.figures.remove_figures(FIGURE_TRADE_CARAVAN)
     city.figures.remove_figures(FIGURE_TRADE_SHIP)
     __test_signal_ready()

@@ -150,7 +150,6 @@ namespace game_features {
     extern game_feature gameplay_og_architect;
     extern game_feature gameplay_og_fireman;
     extern game_feature gameplay_og_warehouseman;
-    extern game_feature gameplay_og_trader;
     extern game_feature gameui_draw_fps;
     extern game_feature gameplay_change_cart_speed_depends_quntity;
     extern game_feature gameplay_change_citizen_road_offset;
@@ -235,6 +234,7 @@ namespace game_features {
     extern game_feature gameplay_pause_sim_while_building;
     extern game_feature gameplay_change_disaster_events_use_amount;
     extern game_feature gameplay_change_trader_capacity_1600;
+    extern game_feature gameplay_change_trader_random_capacity;
     extern game_feature gameplay_change_trader_per_good_1600;
     extern game_feature gameplay_bast_lion_raid;
     extern game_feature gameplay_seth_asp_raid;

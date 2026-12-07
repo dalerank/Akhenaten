@@ -33,7 +33,7 @@ game_feature_groups = [
         id: "fixes", title: "#TR_CONFIG_HEADER_FIXES",
         features: ["gameplay_fix_immigration", "gameplay_fix_100y_ghosts", "gameplay_fix_editor_events",
                    "gameplay_fix_farm_produce_quantity", "gameplay_og_architect", "gameplay_og_fireman",
-                   "gameplay_og_warehouseman", "gameplay_og_trader"]
+                   "gameplay_og_warehouseman"]
     }
     {
         id: "city", title: "#TR_CONFIG_HEADER_CITY",
@@ -79,6 +79,7 @@ game_feature_groups = [
                    "gameplay_change_bazaar_demand_from_trader", "gameplay_change_market_distribute_remake",
                    "gameplay_change_delivery_boy_goes_to_market_alone", "gameplay_change_dock_double_haul",
                    "gameplay_change_dock_smart_routing", "gameplay_change_trader_capacity_1600",
+                   "gameplay_change_trader_random_capacity",
                    "gameplay_change_trader_per_good_1600"]
     }
     {

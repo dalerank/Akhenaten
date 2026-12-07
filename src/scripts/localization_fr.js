@@ -403,7 +403,6 @@ localization_fr = [
   { key:"#TR_CONFIG_OG_ARCHITECT", text:"Architecte du Pharaon original (réduit les dégâts, répare les murs)" }
   { key:"#TR_CONFIG_OG_FIREMAN", text:"Pompier du Pharaon original (réduit le risque d'incendie, détecte les feux de plus loin)" }
   { key:"#TR_CONFIG_OG_WAREHOUSEMAN", text:"Charrette d'entrepôt du Pharaon original (quantités, disparition sans cible, particularité des greniers)" }
-  { key:"#TR_CONFIG_OG_TRADER", text:"Caravane commerciale du Pharaon original (capacité fixe de 800, achat et vente à chaque tour)" }
   { key:"#TR_CONFIG_CART_SPEED_DEPENDS_QUANTITY", text:"La vitesse des charrettes dépend de la quantité transportée" }
   { key:"#TR_CONFIG_CH_CITIZEN_ROAD_OFFSET", text:"Décalages différents pour les citoyens sur la route" }
   { key:"#TR_CONFIG_CH_WORK_CAMP_ONE_WORKER_PER_MONTH", text:"Le camp de travail produit un ouvrier par mois" }

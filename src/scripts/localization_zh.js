@@ -248,7 +248,6 @@ localization_zh = [
     { key:"#TR_CONFIG_OG_ARCHITECT", text:"原版《法老》建筑师（扣除损坏、修复城墙）" }
     { key:"#TR_CONFIG_OG_FIREMAN", text:"原版《法老》消防员（扣除火灾风险、探测更远的火情）" }
     { key:"#TR_CONFIG_OG_WAREHOUSEMAN", text:"原版《法老》堆场推车（取货数量、无目标消失、粮仓取货怪癖）" }
-    { key:"#TR_CONFIG_OG_TRADER", text:"原版《法老》贸易商队（固定 800 容量，每刻买卖）" }
     { key:"#TR_CONFIG_CART_SPEED_DEPENDS_QUANTITY", text:"推车速度取决于货物数量" }
     { key:"#TR_CONFIG_CH_CITIZEN_ROAD_OFFSET", text:"市民在道路上使用不同的偏移" }
     { key:"#TR_CONFIG_CH_WORK_CAMP_ONE_WORKER_PER_MONTH", text:"劳动营每月生成一名工人" }

@@ -120,6 +120,7 @@ localization_ru = [
     { key:"#TR_CONFIG_FERRY_REMAKE", text:"Паром-ремейк: пристань связывается с ближайшей соседней, а не с поставленной в паре (не как в оригинале)"}
     { key:"#TR_CONFIG_WOOD_CUTTER_SINGLE_GATHERER", text:"Лесорубы: один дровосек + любой TERRAIN_TREE (ремейк; в оригинале 1/2/3 по штату и только выросшие деревья)"}
     { key:"#TR_CONFIG_TRADER_CAPACITY_1600", text:"Большая вместимость торговцев (1600 за визит; не годовой лимит империи)"}
+    { key:"#TR_CONFIG_TRADER_RANDOM_CAPACITY", text:"Случайная вместимость торгового каравана (от 100 до полной; в оригинале всегда полные 8 грузов)"}
     { key:"#TR_CONFIG_TRADER_PER_GOOD_1600", text:"New Era: до 1600 каждого товара за визит (не годовой лимит; не только общий мешок)"}
     { key:"#trader_capacity_per_good", text:"Вместимость (за товар)"}
     { key:"#TR_CONFIG_BAST_LION_RAID", text:"Гнев Бастет: набег львов из храмов/зоопарка (TEMP Enhanced)"}
@@ -224,7 +225,6 @@ localization_ru = [
     { key:"#TR_CONFIG_OG_ARCHITECT", text:"Оригинальный архитектор Pharaoh (вычитание урона, ремонт стен)"}
     { key:"#TR_CONFIG_OG_FIREMAN", text:"Оригинальный пожарный Pharaoh (вычитание риска огня, дальше видит пожары)"}
     { key:"#TR_CONFIG_OG_WAREHOUSEMAN", text:"Оригинальная тележка склада Pharaoh (объём забора, despawn без цели, quirk амбара)"}
-    { key:"#TR_CONFIG_OG_TRADER", text:"Оригинальный торговый караван Pharaoh (фиксированная вместимость 800, покупка и продажа за тик)"}
     { key:"#TR_HOTKEY_TITLE", text:"Настройки горячих клавиш Ozzy"}
     { key:"#TR_HOTKEY_LABEL", text:"Основная"}
     { key:"#TR_HOTKEY_ALTERNATIVE_LABEL", text:"Альтернативная"}
