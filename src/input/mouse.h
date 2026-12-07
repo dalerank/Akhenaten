@@ -37,7 +37,7 @@ struct mouse : public vec2i {
     void set_inside_window(bool inside);
 
     void set_position(vec2i p);
-    void set_left_down(bool down);
+    void set_left_down(bool down, int clicks = 1);
     void set_middle_down(bool down);
     void set_right_down(bool down);
     void add_scroll(int step);
@@ -61,9 +61,6 @@ private:
     e_emulated_click emulated_click = e_emulated_click::none;
     vec2i prev_pos;
     vec2i delta;
-    static constexpr time_millis DOUBLE_CLICK_TIME = 500;
-
-    time_millis last_click = 0;
 };
 
 /**

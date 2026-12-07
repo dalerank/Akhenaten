@@ -64,41 +64,31 @@ void mouse::set_from_touch(touch_input_t& touch) {
 }
 
 void mouse::set_position(vec2i p) {
-    if (p.x != x || p.y != y) {
-        last_click = 0;
-    }
-
     x = p.x;
     y = p.y;
     is_touch = 0;
     is_inside_window = 1;
 }
 
-void mouse::set_left_down(bool down) {
+void mouse::set_left_down(bool down, int clicks) {
     left.press(down);
+    if (!down && clicks >= 2) {
+        left.system_change |= mouse_button::SYSTEM_DOUBLE_CLICK;
+    }
     is_touch = 0;
     is_inside_window = 1;
-    if (!down) {
-        time_millis now = time_get_millis();
-        left.system_change |= ((last_click < now) && ((now - last_click) <= DOUBLE_CLICK_TIME))
-                                ? mouse_button::SYSTEM_DOUBLE_CLICK
-                                : mouse_button::SYSTEM_NONE;
-        last_click = now;
-    }
 }
 
 void mouse::set_middle_down(bool down) {
     middle.press(down);
     is_touch = 0;
     is_inside_window = 1;
-    last_click = 0;
 }
 
 void mouse::set_right_down(bool down) {
     right.press(down);
     is_touch = 0;
     is_inside_window = 1;
-    last_click = 0;
 }
 
 void mouse::set_inside_window(bool inside) {
@@ -156,7 +146,6 @@ void mouse::reset_up_state() {
 }
 
 void mouse::reset_button_state() {
-    last_click = 0;
     left.clear();
     middle.clear();
     right.clear();

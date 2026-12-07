@@ -11,7 +11,7 @@ static void handle_button(const SDL_MouseButtonEvent& event, bool down) {
 
     switch (event.button) {
     case SDL_BUTTON_LEFT:
-        m.set_left_down(down);
+        m.set_left_down(down, event.clicks);
         break;
     case SDL_BUTTON_MIDDLE:
         m.set_middle_down(down);
