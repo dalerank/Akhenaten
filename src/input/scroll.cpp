@@ -1,17 +1,23 @@
 ﻿#include "scroll.h"
 
+#include "core/archive.h"
 #include "core/calc.h"
 #include "core/xvalue.h"
 #include "core/direction.h"
 #include "core/speed.h"
 #include "graphics/screen.h"
-#include "graphics/view/view.h" // camera()
+#include "graphics/view/view.h"
+#include "input/mouse.h"
 #include "input/touch.h"
 #include "game/game_config.h"
 #include "js/js_game.h"
 
 #include <cmath>
 #include <cstdlib>
+
+ANK_CONFIG_STRUCT(scroll_t::config_t, mouse_border, touch_border, drag_min_delta, drag_decay_time, regular_decay_time,
+  key_wait_time_after_hold, tile_x_pixels, tile_y_pixels, mouse_pan_log_k, direction_x, direction_y, step_city,
+  step_empire)
 
 scroll_t& scroll_state() {
     return xvalue<scroll_t>::ref();
@@ -22,8 +28,7 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_scroll_config) {
 }
 
 ANK_GLOBAL_OBJECT(scroll_state().config, __scroll_config, mouse_border, touch_border, drag_min_delta, drag_decay_time,
-  regular_decay_time, key_wait_time_after_hold, key_pressed, key_max_value, tile_x_pixels, tile_y_pixels,
-  mouse_pan_log_k)
+  regular_decay_time, key_wait_time_after_hold, tile_x_pixels, tile_y_pixels, mouse_pan_log_k)
 
 float scroll_t::dampen_mouse_relative_pan_delta(float d) const {
     const float a = std::fabs(d);
@@ -40,36 +45,22 @@ void scroll_t::clear_speed() {
     speed.decaying = false;
 }
 
-int scroll_t::arrow_value(arrow_key_t& arrow) {
-    if (arrow.state == key_state::axis)
-        return arrow.value;
-
+bool scroll_t::arrow_value(arrow_key_t& arrow) {
     if (!!game_features::gameui_smooth_scrolling) {
         return arrow.state != key_state::unpressed;
     }
 
     if (arrow.state == key_state::pressed) {
         arrow.state = key_state::held;
-        return 1;
+        return true;
     }
-    if (arrow.state == key_state::held && time_get_millis() - arrow.last_change >= config.key_wait_time_after_hold)
-        return 1;
-
-    return 0;
-}
-
-float scroll_t::arrow_normalized_value(arrow_key_t& arrow) {
-    int v = arrow_value(arrow);
-    if (v == config.key_pressed)
-        return 1.0f;
-
-    return fminf(arrow.value / config.key_max_value, 1.0f);
+    return arrow.state == key_state::held && time_get_millis() - arrow.last_change >= config.key_wait_time_after_hold;
 }
 
 void scroll_t::restart_arrow_unless(arrow_key_t& arrow, const arrow_key_t* exception) {
     if (&arrow == exception)
         return;
-    if (arrow.state != key_state::unpressed && arrow.state != key_state::axis) {
+    if (arrow.state != key_state::unpressed) {
         arrow.state = key_state::pressed;
         arrow.last_change = time_get_millis();
     }
@@ -83,27 +74,13 @@ void scroll_t::restart_arrows_except(const arrow_key_t* arrow) {
     restart_arrow_unless(arrows.right, arrow);
 }
 
-scroll_t::key_state scroll_t::key_state_for_value(int value) const {
-    if (!value)
-        return key_state::unpressed;
-
-    if (value == config.key_pressed)
-        return key_state::pressed;
-
-    return key_state::axis;
-}
-
-void scroll_t::set_arrow(arrow_key_t& arrow, int new_value) {
-    const key_state new_state = key_state_for_value(new_value);
-    if (new_state != key_state::axis && new_state != key_state::unpressed && arrow.state != key_state::unpressed)
+void scroll_t::set_arrow(arrow_key_t& arrow, bool down) {
+    if (down && arrow.state != key_state::unpressed)
         return;
-    // Key should retain axis state even if its value is zero
-    if (arrow.state != key_state::axis || new_state != key_state::unpressed)
-        arrow.state = new_state;
 
-    arrow.value = new_value;
+    arrow.state = down ? key_state::pressed : key_state::unpressed;
     arrow.last_change = time_get_millis();
-    if (new_state != key_state::axis && !game_features::gameui_smooth_scrolling)
+    if (!game_features::gameui_smooth_scrolling)
         restart_arrows_except(&arrow);
 }
 
@@ -123,9 +100,8 @@ bool scroll_t::should_scroll() {
     time_millis current_time = time_get_millis();
     time_millis diff = current_time - last_time;
     unsigned int scroll_delay = speed_factor();
-    int further_delay = constant_input ? 20 - (int)(fmaxf(speed.modifier_x, speed.modifier_y) * 20) : 0;
     if (scroll_delay < 10) { // 0% = 10 = no scroll at all
-        if (diff >= 12 * (scroll_delay + further_delay) + 2) {
+        if (diff >= 12 * scroll_delay + 2) {
             last_time = current_time;
             return true;
         }
@@ -249,15 +225,8 @@ bool scroll_t::drag_end() {
     return has_scrolled;
 }
 
-bool scroll_t::set_arrow_input(arrow_key_t& arrow, const arrow_key_t* opposite_arrow, float& modifier) {
-    if (arrow_value(arrow) && (!opposite_arrow || !opposite_arrow->is_active())) {
-        if (arrow.state == key_state::axis) {
-            constant_input = true;
-            modifier = arrow_normalized_value(arrow);
-        }
-        return true;
-    }
-    return false;
+bool scroll_t::set_arrow_input(arrow_key_t& arrow, const arrow_key_t* opposite_arrow) {
+    return arrow_value(arrow) && (!opposite_arrow || !opposite_arrow->is_active());
 }
 
 int scroll_t::get_direction(const mouse *m) {
@@ -279,7 +248,6 @@ int scroll_t::get_direction(const mouse *m) {
     int border = config.mouse_border;
     int x = m->x;
     int y = m->y;
-    constant_input = false;
     speed.modifier_x = 0.0f;
     speed.modifier_y = 0.0f;
     if (limits.active) {
@@ -288,7 +256,6 @@ int scroll_t::get_direction(const mouse *m) {
         height = limits.size.y;
         x -= limits.pos.x;
         y -= limits.pos.y;
-        constant_input = true;
     }
     // mouse near map edge
     // NOTE: using <= width/height (instead of <) to compensate for rounding
@@ -310,13 +277,12 @@ int scroll_t::get_direction(const mouse *m) {
             speed.modifier_y = 1 - (height - y) / (float)border;
         }
     }
-    // keyboard/joystick arrow keys
-    left |= set_arrow_input(arrows.left, nullptr, speed.modifier_x);
-    right |= set_arrow_input(arrows.right, &arrows.left, speed.modifier_x);
-    top |= set_arrow_input(arrows.up, nullptr, speed.modifier_y);
-    bottom |= set_arrow_input(arrows.down, &arrows.up, speed.modifier_y);
+    left |= set_arrow_input(arrows.left, nullptr);
+    right |= set_arrow_input(arrows.right, &arrows.left);
+    top |= set_arrow_input(arrows.up, nullptr);
+    bottom |= set_arrow_input(arrows.down, &arrows.up);
 
-    if (constant_input) {
+    if (limits.active) {
         if (!speed.modifier_x)
             speed.modifier_x = speed.modifier_y;
 
@@ -400,7 +366,7 @@ bool scroll_t::set_speed_from_input(const mouse *m, type t) {
     int max_speed_x = max_speed * dir.x;
     int max_speed_y = (max_speed / y_fraction) * dir.y;
 
-    if (!constant_input) {
+    if (!limits.active) {
         if (speed_get_current_direction(speed.x) * dir.x < 0)
             speed_invert(speed.x);
 
@@ -433,31 +399,30 @@ vec2i scroll_t::get_delta(const mouse* m, type t) {
 void scroll_t::stop() {
     clear_speed();
     is_scrolling = false;
-    constant_input = false;
     drag.active = false;
     drag.apply_middle_mouse_pan_speed = false;
     limits.active = false;
 }
 
-void scroll_t::arrow(arrow_dir which, int value) {
+void scroll_t::arrow(arrow_dir which, bool down) {
     switch (which) {
     case arrow_dir::up:
-        set_arrow(arrows.up, value);
+        set_arrow(arrows.up, down);
         break;
     case arrow_dir::down:
-        set_arrow(arrows.down, value);
+        set_arrow(arrows.down, down);
         break;
     case arrow_dir::left:
-        set_arrow(arrows.left, value);
+        set_arrow(arrows.left, down);
         break;
     case arrow_dir::right:
-        set_arrow(arrows.right, value);
+        set_arrow(arrows.right, down);
         break;
     }
 }
 
 void __scroll_arrow(int which, int value) {
-    scroll_state().arrow(static_cast<scroll_t::arrow_dir>(which), value);
+    scroll_state().arrow(static_cast<scroll_t::arrow_dir>(which), value != 0);
 }
 ANK_FUNCTION_2(__scroll_arrow)
 

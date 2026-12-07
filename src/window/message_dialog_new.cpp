@@ -32,7 +32,6 @@
 #include "core/vfs/vfs.h"
 #include "input/input.h"
 #include "input/mouse.h"
-#include "input/scroll.h"
 #include "graphics/elements/ui.h"
 #include "graphics/elements/ui_js.h"
 #include "io/gamefiles/lang.h"

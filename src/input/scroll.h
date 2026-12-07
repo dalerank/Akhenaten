@@ -1,10 +1,11 @@
 #pragma once
 
-#include "input/mouse.h"
 #include "core/speed.h"
-#include "core/archive.h"
+#include "core/vec2i.h"
 
 #include <array>
+
+struct mouse;
 
 struct scroll_t {
     enum class type {
@@ -32,8 +33,6 @@ struct scroll_t {
         int drag_decay_time = 350;
         int regular_decay_time = 75;
         int key_wait_time_after_hold = 500;
-        int key_pressed = 1;
-        float key_max_value = 30000.0f;
         int tile_x_pixels = 60;
         int tile_y_pixels = 30;
         float mouse_pan_log_k = 0.052f;
@@ -62,7 +61,7 @@ struct scroll_t {
     void set_custom_margins(vec2i pos, vec2i size);
     void restore_margins();
 
-    void arrow(arrow_dir which, int value);
+    void arrow(arrow_dir which, bool down);
     void set_mouse_input(bool enabled);
 
 private:
@@ -70,15 +69,13 @@ private:
         unpressed = 0,
         pressed = 1,
         held = 2,
-        axis = 3,
     };
 
     struct arrow_key_t {
         key_state state = key_state::unpressed;
-        int value = 0;
         time_millis last_change = 0;
 
-        bool is_active() const { return value != 0; }
+        bool is_active() const { return state != key_state::unpressed; }
     };
 
     struct arrows_t {
@@ -113,7 +110,6 @@ private:
 
     bool mouse_input = true;
     bool is_scrolling = false;
-    bool constant_input = false;
     arrows_t arrows;
     drag_t drag;
     camera_speed_t speed;
@@ -124,13 +120,11 @@ private:
     int speed_factor() const;
     void clear_speed();
     float dampen_mouse_relative_pan_delta(float d) const;
-    key_state key_state_for_value(int value) const;
-    int arrow_value(arrow_key_t& arrow);
-    float arrow_normalized_value(arrow_key_t& arrow);
-    void set_arrow(arrow_key_t& arrow, int value);
+    bool arrow_value(arrow_key_t& arrow);
+    void set_arrow(arrow_key_t& arrow, bool down);
     void restart_arrow_unless(arrow_key_t& arrow, const arrow_key_t* exception);
     void restart_arrows_except(const arrow_key_t* arrow);
-    bool set_arrow_input(arrow_key_t& arrow, const arrow_key_t* opposite_arrow, float& modifier);
+    bool set_arrow_input(arrow_key_t& arrow, const arrow_key_t* opposite_arrow);
     int get_direction(const mouse *m);
     static int direction_from_sides(bool top, bool left, bool bottom, bool right);
     static int get_alignment_delta(int direction, int camera_max_offset, int camera_offset);
@@ -139,20 +133,3 @@ private:
 };
 
 scroll_t& scroll_state();
-
-ANK_CONFIG_STRUCT(scroll_t::config_t,
-    mouse_border,
-    touch_border,
-    drag_min_delta,
-    drag_decay_time,
-    regular_decay_time,
-    key_wait_time_after_hold,
-    key_pressed,
-    key_max_value,
-    tile_x_pixels,
-    tile_y_pixels,
-    mouse_pan_log_k,
-    direction_x,
-    direction_y,
-    step_city,
-    step_empire)

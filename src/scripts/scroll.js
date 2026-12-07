@@ -7,8 +7,6 @@ scroll_config {
     drag_decay_time: 350
     regular_decay_time: 75
     key_wait_time_after_hold: 500
-    key_pressed: 1
-    key_max_value: 30000.0
     tile_x_pixels: 60
     tile_y_pixels: 30
     mouse_pan_log_k: 0.052
