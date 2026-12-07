@@ -66,7 +66,7 @@ static void warn_duplicate_defaults(const std::array<hotkey_mapping, 128>& defau
                 if (!already && warned.size() < warned.capacity()) {
                     warned.push_back({state, other.mapping->action, mapping.action});
                     logs::warn("[hotkeys] default key %s is bound to both %s and %s",
-                      key_combination_name(state.key, state.modifiers), other.mapping->name.c_str(),
+                      key_combination_name(state.key, state.modifiers).c_str(), other.mapping->name.c_str(),
                       mapping.name.c_str());
                 }
             }
@@ -205,9 +205,9 @@ void hotkey_bindings_t::save() {
         }
 
         fprintf(fp, "  %s: [", m.name.c_str());
-        write_js_string(fp, key_combination_name(m.state.key, m.state.modifiers));
+        write_js_string(fp, key_combination_name(m.state.key, m.state.modifiers).c_str());
         fprintf(fp, ", ");
-        write_js_string(fp, key_combination_name(m.alt.key, m.alt.modifiers));
+        write_js_string(fp, key_combination_name(m.alt.key, m.alt.modifiers).c_str());
         fprintf(fp, "],\n");
     }
     fprintf(fp, "}\n");

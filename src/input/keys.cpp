@@ -97,16 +97,15 @@ namespace {
 
 } // namespace
 
-pcstr key_combination_name(e_key key, e_key_mode modifiers) {
-    static bstring<100> name;
-    name.clear();
+bstring64 key_combination_name(e_key key, e_key_mode modifiers) {
+    bstring64 name;
     for (const modifier_name& modname : modifier_names) {
         if (modifiers & modname.modifier) {
             name.cat(modname.name, " ");
         }
     }
     name.cat(key_names[key]);
-    return name.c_str();
+    return name;
 }
 
 bool key_combination_from_name(pcstr name, e_key& key, e_key_mode& modifiers) {
@@ -134,17 +133,16 @@ bool key_combination_from_name(pcstr name, e_key& key, e_key_mode& modifiers) {
     return key != KEY_NONE;
 }
 
-const uint8_t* key_combination_display_name(int key, int modifiers) {
-    static bstring<100> result;
-
-    result.clear();
+bstring128 key_combination_display_name(int key, int modifiers) {
+    bstring128 result;
     for (e_key_mode mod : {KEY_MOD_CTRL, KEY_MOD_ALT, KEY_MOD_GUI, KEY_MOD_SHIFT}) {
         if (modifiers & mod) {
             result.cat(keyboard_t::key_modifier_name(mod), " ");
         }
     }
 
-    pcstr key_name = platform.key_name(key);
+    const bstring32 sdl_key_name = platform.key_name(key);
+    pcstr key_name = sdl_key_name.c_str();
     if ((key_name[0] & 0x80) == 0) {
         if (key_name[0] == '\0') {
             key_name = key_display_names[key];
@@ -157,5 +155,5 @@ const uint8_t* key_combination_display_name(int key, int modifiers) {
     } else {
         result.cat("? (", key_display_names[key], ")");
     }
-    return (const uint8_t*)result.c_str();
+    return result;
 }

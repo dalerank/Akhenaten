@@ -233,8 +233,8 @@ int platform_t::scancode_from_key(int key) {
     return SDL_SCANCODE_UNKNOWN;
 }
 
-pcstr platform_t::key_name(int key) {
-    return SDL_GetKeyName(SDL_GetKeyFromScancode((SDL_Scancode)scancode_from_key(key)));
+bstring32 platform_t::key_name(int key) {
+    return bstring32(SDL_GetKeyName(SDL_GetKeyFromScancode((SDL_Scancode)scancode_from_key(key))));
 }
 
 int platform_t::key_modifiers(int sdl_mod) {

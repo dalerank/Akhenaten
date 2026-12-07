@@ -76,8 +76,7 @@ void __hotkey_save_and_install() {
 ANK_FUNCTION(__hotkey_save_and_install)
 
 xstring __hotkey_key_display_name(int key, int modifiers) {
-    const uint8_t* name = key_combination_display_name(key, modifiers);
-    return name ? xstring((pcstr)name) : xstring();
+    return xstring(key_combination_display_name(key, modifiers).c_str());
 }
 ANK_FUNCTION_2(__hotkey_key_display_name)
 

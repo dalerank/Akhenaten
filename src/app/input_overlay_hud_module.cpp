@@ -17,7 +17,7 @@ struct input_overlay_hud_module_t {
     void draw(hud_end_context_t* ctx);
 };
 
-static void collect_input_labels(svector<pcstr, 32>& labels) {
+static void collect_input_labels(svector<bstring32, 32>& labels) {
     const mouse& m = mouse::get();
 
     if (m.left.is_down) {
@@ -66,7 +66,7 @@ void input_overlay_hud_module_t::draw(hud_end_context_t* ctx) {
         return;
     }
 
-    svector<pcstr, 32> labels;
+    svector<bstring32, 32> labels;
     collect_input_labels(labels);
     if (labels.empty()) {
         return;
@@ -93,8 +93,8 @@ void input_overlay_hud_module_t::draw(hud_end_context_t* ctx) {
         x = 0;
     }
 
-    for (pcstr label : labels) {
-        ui::text_abs(label, {x, y}, FONT_SMALL_OUTLINED, COLOR_WHITE);
+    for (const bstring32& label : labels) {
+        ui::text_abs(label.c_str(), {x, y}, FONT_SMALL_OUTLINED, COLOR_WHITE);
         y += line_height;
     }
 }
