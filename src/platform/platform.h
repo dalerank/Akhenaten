@@ -211,6 +211,8 @@ struct platform_t {
 
     void show_virtual_keyboard(const uint8_t* text, int max_length);
     void hide_virtual_keyboard();
+    void set_text_input(bool active);
+    void set_text_input_rect(int x, int y, int width, int height);
 };
 
 extern platform_t platform;

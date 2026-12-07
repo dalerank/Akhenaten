@@ -431,6 +431,7 @@ void game_imgui_overlay_begin_frame() {
     ImGui_ImplSDLRenderer2_NewFrame();
     ImGui_ImplSDL2_NewFrame();
     ImGui::NewFrame();
+    keyboard().set_overlay_text_input(ImGui::GetIO().WantTextInput);
 }
 
 void game_imgui_overlay_draw() {

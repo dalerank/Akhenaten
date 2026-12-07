@@ -4,6 +4,7 @@
 #include "core/bstring.h"
 #include "core/log.h"
 #include "platform/arguments.h"
+#include "graphics/screen.h"
 
 #include <SDL.h>
 
@@ -108,6 +109,34 @@ void platform_t::show_virtual_keyboard(const uint8_t *text, int max_length) {
 
 void platform_t::hide_virtual_keyboard() {
     platform_hide_virtual_keyboard();
+}
+
+void platform_t::set_text_input(bool active) {
+    if constexpr (!(is_windows() || is_linux() || (is_macos() && !is_ios()))) {
+        return;
+    }
+    if (active == (SDL_IsTextInputActive() == SDL_TRUE)) {
+        return;
+    }
+    if (active) {
+        SDL_StartTextInput();
+    } else {
+        SDL_StopTextInput();
+    }
+}
+
+void platform_t::set_text_input_rect(int x, int y, int width, int height) {
+    const int logical_w = screen_width();
+    const int logical_h = screen_height();
+    if (logical_w <= 0 || logical_h <= 0) {
+        return;
+    }
+    const vec2i wsize = platform_screen().get_window_size();
+    const float s = SDL_min((float)wsize.x / logical_w, (float)wsize.y / logical_h);
+    const float ox = (wsize.x - logical_w * s) * 0.5f;
+    const float oy = (wsize.y - logical_h * s) * 0.5f;
+    SDL_Rect rect = {(int)(ox + x * s), (int)(oy + y * s), (int)(width * s), (int)(height * s)};
+    SDL_SetTextInputRect(&rect);
 }
 
 bool platform_t::file_manager_should_case_correct_file() {

@@ -19,6 +19,7 @@ struct keyboard_t {
     void stop_capture_numeric();
 
     void set_input_rect(int x, int y, int width, int height);
+    void set_overlay_text_input(bool active);
     void show_virtual(const uint8_t *text, int max_length);
     void hide_virtual();
 
@@ -70,6 +71,7 @@ private:
     int box_width = 0;
     e_font font = FONT_SMALL_PLAIN;
     bool multiline = false;
+    bool overlay_text_input = false;
 
     void shift_right(int start, int end);
     void shift_left(int start, int end);
@@ -85,6 +87,7 @@ private:
     void set_viewport_to_end();
     void include_cursor_in_viewport();
     void update_viewport(bool has_changed);
+    void update_text_input();
 };
 
 keyboard_t& keyboard();

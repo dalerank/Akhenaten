@@ -10,14 +10,19 @@
 
 using namespace ui::opt;
 
+static void set_text_input_rect(const input_box* box) {
+    const vec2i base = screen_state().dialog_offset;
+    keyboard().set_input_rect(base.x + box->x, base.y + box->y, box->width_blocks * INPUT_BOX_BLOCK_SIZE,
+      box->height_blocks * INPUT_BOX_BLOCK_SIZE);
+}
+
 void input_box_start(input_box* box, uint8_t* text, int length, int allow_punctuation) {
     box->text = text;
     box->max_length = length;
     box->allow_punctuation = allow_punctuation;
     int text_width = (box->width_blocks - 2) * INPUT_BOX_BLOCK_SIZE;
     keyboard().start_capture(text, length, allow_punctuation, text_width, box->font, box->multiline);
-    keyboard().set_input_rect(box->x, box->y, box->width_blocks * INPUT_BOX_BLOCK_SIZE,
-      box->height_blocks * INPUT_BOX_BLOCK_SIZE);
+    set_text_input_rect(box);
     keyboard().show_virtual(box->text, box->max_length);
 }
 
@@ -28,8 +33,7 @@ void input_box_pause(input_box* box) {
 void input_box_resume(input_box* box) {
     keyboard().resume_capture();
     if (box->text) {
-        keyboard().set_input_rect(box->x, box->y, box->width_blocks * INPUT_BOX_BLOCK_SIZE,
-          box->height_blocks * INPUT_BOX_BLOCK_SIZE);
+        set_text_input_rect(box);
         keyboard().show_virtual(box->text, box->max_length);
     }
 }
@@ -107,6 +111,7 @@ int input_box_handle_mouse(const mouse* m, const input_box* box) {
         if (box->host_input) {
             ui::set_active_text_input(box->host_input);
         }
+        set_text_input_rect(box);
         keyboard().show_virtual(box->text, box->max_length);
     } else {
         keyboard().hide_virtual();

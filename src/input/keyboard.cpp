@@ -273,6 +273,7 @@ void keyboard_t::start_capture(uint8_t* text, int max_length, bool allow_punctua
     this->font = font;
     this->multiline = multiline;
     update_viewport(true);
+    update_text_input();
 }
 
 void keyboard_t::refresh() {
@@ -282,8 +283,16 @@ void keyboard_t::refresh() {
 }
 
 void keyboard_t::set_input_rect(int x, int y, int width, int height) {
-    SDL_Rect rect = {x, y, width, height};
-    SDL_SetTextInputRect(&rect);
+    platform.set_text_input_rect(x, y, width, height);
+}
+
+void keyboard_t::set_overlay_text_input(bool active) {
+    overlay_text_input = active;
+    update_text_input();
+}
+
+void keyboard_t::update_text_input() {
+    platform.set_text_input(capture || capture_numeric || overlay_text_input);
 }
 
 void keyboard_t::show_virtual(const uint8_t *text, int max_length) {
@@ -296,10 +305,12 @@ void keyboard_t::hide_virtual() {
 
 void keyboard_t::resume_capture() {
     capture = true;
+    update_text_input();
 }
 
 void keyboard_t::pause_capture() {
     capture = false;
+    update_text_input();
     hide_virtual();
 }
 
@@ -311,17 +322,20 @@ void keyboard_t::stop_capture() {
     max_length = 0;
     accepted = false;
     multiline = false;
+    update_text_input();
     hide_virtual();
 }
 
 void keyboard_t::start_capture_numeric(numeric_callback callback) {
     capture_numeric = true;
     capture_numeric_callback = callback;
+    update_text_input();
 }
 
 void keyboard_t::stop_capture_numeric() {
     capture_numeric = false;
     capture_numeric_callback = nullptr;
+    update_text_input();
 }
 
 bool keyboard_t::input_is_accepted() {
