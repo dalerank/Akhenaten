@@ -243,7 +243,7 @@ void game_t::frame_begin() {
     OZZY_PROFILER_FUNCTION();
     frame_events().frame++;
     camera().frame_begin();
-    mouse::ref().begin_frame();
+    mouse::ref().begin_frame(touch_input());
     draw_phase::scope draw_scope;
     window_draw();
 }

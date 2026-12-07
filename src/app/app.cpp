@@ -17,7 +17,6 @@
 #include "graphics/screenshot.h"
 #include "graphics/elements/ui.h"
 #include "core/log.h"
-#include "input/mouse.h"
 #include "js/js_events.h"
 #include "js/js_register.h"
 #include "scenario/scenario.h"
@@ -120,12 +119,6 @@ void application_t::handle_window_event(void* ev) {
     }
     const SDL_WindowEvent& event = ((SDL_Event*)ev)->window;
     switch (event.event) {
-    case SDL_WINDOWEVENT_ENTER:
-        mouse::ref().set_inside_window(1);
-        break;
-    case SDL_WINDOWEVENT_LEAVE:
-        mouse::ref().set_inside_window(0);
-        break;
     case SDL_WINDOWEVENT_SIZE_CHANGED:
         if (!platform_screen().ignore_window_size_changed()) {
             platform_screen().resize(event.data1, event.data2, 1);
@@ -203,6 +196,7 @@ void application_t::handle_sdl_event(void* ev) {
     switch (sdl_event->type) {
     case SDL_WINDOWEVENT:
         handle_window_event(&sdl_event->window);
+        handle_mouse_event(sdl_event);
         break;
 
     case SDL_KEYDOWN:

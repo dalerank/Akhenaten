@@ -1,8 +1,6 @@
 #include "input/touch.h"
 #include "core/xvalue.h"
 
-#include "input/mouse.h"
-
 #include <cstdlib>
 
 constexpr time_millis CLICK_TIME = 300;
@@ -186,8 +184,6 @@ void touch_input_t::clear_all() {
     finger_ids.fill(0);
     old_touch = {};
     last_scroll_position = 0;
-    touchpad_mode_click_type = e_emulated_click::none;
-    mouse::ref().is_touch = 0;
 }
 
 void touch_input_t::reset(bool reset_old_touch) {
@@ -229,86 +225,6 @@ bool touch_input_t::any_went_up() const {
             return true;
     }
     return false;
-}
-
-bool touch_input_t::handle_emulated_mouse_clicks() {
-    auto &m = mouse::ref();
-    m.reset_scroll();
-    switch (touchpad_mode_click_type) {
-    case e_emulated_click::left:
-        m.set_left_down(false);
-        break;
-    case e_emulated_click::right:
-        m.set_right_down(false);
-        break;
-    default:
-        m.reset_button_state();
-        return false;
-    }
-    m.determine_button_state();
-    touchpad_mode_click_type = e_emulated_click::none;
-    return true;
-}
-
-void touch_input_t::handle_mouse_touchpad() {
-    auto &m = mouse::ref();
-    if (handle_emulated_mouse_clicks())
-        return;
-
-    int num_fingers = active_count();
-
-    if (!num_fingers)
-        return;
-
-    if (any_went_up()) {
-        if (num_fingers == 1 && earliest()->was_click()) {
-            m.set_left_down(true);
-            m.determine_button_state();
-            touchpad_mode_click_type = e_emulated_click::left;
-        } else if (num_fingers == 2 && (earliest()->was_click() || latest()->was_click())) {
-            m.set_right_down(true);
-            m.determine_button_state();
-            touchpad_mode_click_type = e_emulated_click::right;
-        }
-    } else {
-        const touch_t* t = earliest();
-        if (!t->has_moved)
-            return;
-        m.move_relative(t->frame_movement);
-    }
-}
-
-void touch_input_t::handle_mouse_direct() {
-    auto &m = mouse::ref();
-    m.reset_scroll();
-    m.reset_button_state();
-
-    m.set_position(m.warp_position(earliest()->current_point));
-}
-
-bool touch_input_t::to_mouse() {
-    const touch_t* first = earliest();
-    auto &m = mouse::ref();
-
-    if (!first->in_use) {
-        m.is_touch = 0;
-        if (touchpad_mode_click_type != e_emulated_click::none)
-            return handle_emulated_mouse_clicks();
-
-        return false;
-    }
-    switch (mode) {
-    case e_touch_mode::touchpad:
-        handle_mouse_touchpad();
-        break;
-    case e_touch_mode::direct:
-        handle_mouse_direct();
-        break;
-    default:
-        m.set_from_touch(first, latest());
-        break;
-    }
-    return true;
 }
 
 void touch_input_t::cycle_mode() {

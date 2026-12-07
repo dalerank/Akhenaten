@@ -8,6 +8,8 @@
 
 constexpr int MAX_ACTIVE_TOUCHES = 2;
 
+enum e_scroll { SCROLL_NONE = 0, SCROLL_UP = -1, SCROLL_DOWN = 1 };
+
 enum class e_touch_mode { original = 0, touchpad = 1, direct = 2, count = 3 };
 
 struct touch_t {
@@ -46,27 +48,21 @@ struct touch_input_t {
     void finger_move(int64_t finger_id, vec2i current_coords, time_millis current_time);
     void finger_up(int64_t finger_id, time_millis current_time);
 
-    bool to_mouse();
+    bool any_went_up() const;
 
+    e_touch_mode get_mode() const { return mode; }
     void set_mode(e_touch_mode m) { mode = m; }
     void cycle_mode();
 
 private:
-    enum class e_emulated_click { none, left, right };
-
     std::array<touch_t, MAX_ACTIVE_TOUCHES + 1> finger{};
     std::array<int64_t, MAX_ACTIVE_TOUCHES> finger_ids{};
     touch_t old_touch;
     int last_scroll_position = 0;
     e_touch_mode mode = e_touch_mode::original;
-    e_emulated_click touchpad_mode_click_type = e_emulated_click::none;
 
     int index_of_finger(int64_t finger_id) const;
     int unused_index() const;
-    bool any_went_up() const;
-    bool handle_emulated_mouse_clicks();
-    void handle_mouse_touchpad();
-    void handle_mouse_direct();
 };
 
 touch_input_t& touch_input();
