@@ -27,7 +27,7 @@ struct scroll_t {
     };
 
     struct config_t {
-        int mouse_border = 5;
+        int mouse_border = 1;
         int touch_border = 100;
         int drag_min_delta = 4;
         int drag_decay_time = 350;

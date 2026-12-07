@@ -1,7 +1,7 @@
 log_info("akhenaten: scroll_config started")
 
 scroll_config {
-    mouse_border: 5
+    mouse_border: 1
     touch_border: 100
     drag_min_delta: 4
     drag_decay_time: 350
