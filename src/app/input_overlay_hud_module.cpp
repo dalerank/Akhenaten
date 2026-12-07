@@ -9,6 +9,7 @@
 #include "input/keyboard.h"
 #include "input/keys.h"
 #include "input/mouse.h"
+#include "platform/platform.h"
 
 #include <SDL.h>
 
@@ -45,11 +46,11 @@ static void collect_input_labels(svector<pcstr, 32>& labels) {
 
     const Uint8* state = SDL_GetKeyboardState(nullptr);
     for (int key = KEY_A; key < KEY_MAX_ITEMS; key++) {
-        const uint32_t scancode = keyboard_t::get_scancode_from_key(key);
+        const uint32_t scancode = platform.scancode_from_key(key);
         if (scancode == SDL_SCANCODE_UNKNOWN || !state[scancode]) {
             continue;
         }
-        labels.push_back(keyboard_t::key_name(key));
+        labels.push_back(platform.key_name(key));
     }
 }
 

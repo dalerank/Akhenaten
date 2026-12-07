@@ -118,8 +118,8 @@ void keyboard_module_t::handle_key_down(SDL_Event* ev) {
     if (debug_windows().console) {
         return;
     }
-    e_key key = keyboard_t::get_key_from_scancode(event->keysym.scancode);
-    e_key_mode mod = keyboard_t::modifiers_from_sdl(event->keysym.mod);
+    e_key key = (e_key)platform.key_from_scancode(event->keysym.scancode);
+    e_key_mode mod = (e_key_mode)platform.key_modifiers(event->keysym.mod);
 
     if (is_typing_key(key, mod)) {
         return;
@@ -145,8 +145,8 @@ void keyboard_module_t::handle_key_up(SDL_Event* ev) {
         return;
     }
 
-    e_key key = keyboard_t::get_key_from_scancode(event->keysym.scancode);
-    int mod = keyboard_t::modifiers_from_sdl(event->keysym.mod);
+    e_key key = (e_key)platform.key_from_scancode(event->keysym.scancode);
+    int mod = platform.key_modifiers(event->keysym.mod);
     events::emit(event_hotkey_key{key, mod, 0, 0});
 }
 

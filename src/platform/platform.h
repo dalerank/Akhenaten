@@ -213,6 +213,11 @@ struct platform_t {
     void hide_virtual_keyboard();
     void set_text_input(bool active);
     void set_text_input_rect(int x, int y, int width, int height);
+    int key_from_scancode(int scancode);
+    int scancode_from_key(int key);
+    pcstr key_name(int key);
+    int key_modifiers(int sdl_mod);
+    int key_modifiers();
 };
 
 extern platform_t platform;

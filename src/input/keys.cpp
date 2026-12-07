@@ -3,6 +3,7 @@
 #include "core/bstring.h"
 #include "input/keyboard.h"
 #include "graphics/font.h"
+#include "platform/platform.h"
 
 #include <array>
 #include <initializer_list>
@@ -143,7 +144,7 @@ const uint8_t* key_combination_display_name(int key, int modifiers) {
         }
     }
 
-    pcstr key_name = keyboard_t::key_name(key);
+    pcstr key_name = platform.key_name(key);
     if ((key_name[0] & 0x80) == 0) {
         if (key_name[0] == '\0') {
             key_name = key_display_names[key];
