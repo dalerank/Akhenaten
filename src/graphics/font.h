@@ -148,6 +148,7 @@ private:
     e_font_mode _mode = e_font_mode::sg3_bitmap;
     bool _ttf_layout = false;
     bool _dirty = false;
+    bool _reload_windows = false;
     // True when the active localization reuses glyph atlases across styles
     // (font_config::raster_of). Glyphs are then baked white and tinted per style.
     bool _shared_rasters = false;

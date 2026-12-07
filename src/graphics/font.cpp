@@ -275,7 +275,11 @@ void fonts_t::update() {
     if (!append_pending_glyphs()) {
         regenerate();
     }
-    autoconfig_window::refresh_all();
+
+    if (_reload_windows) {
+        _reload_windows = false;
+        autoconfig_window::refresh_all();
+    }
 }
 
 void fonts_t::select_mode(const game_language& lang) {
@@ -674,6 +678,7 @@ void fonts_t::language_changed() {
     _missing_glyphs.clear();
     _pending_glyphs.clear();
     _dirty = true;
+    _reload_windows = true;
 }
 
 void fonts_t::init() {
