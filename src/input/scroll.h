@@ -33,19 +33,13 @@ struct scroll_t {
         int drag_decay_time = 350;
         int regular_decay_time = 75;
         int key_wait_time_after_hold = 500;
-        int tile_x_pixels = 60;
-        int tile_y_pixels = 30;
+        int ms_per_step = 12;
+        int ms_min = 2;
         float mouse_pan_log_k = 0.052f;
-        std::array<int, 9> direction_x{{0, 1, 1, 1, 0, -1, -1, -1, 0}};
-        std::array<int, 9> direction_y{{-1, -1, 0, 1, 1, 1, 0, -1, 0}};
         std::array<int, 11> step_city{{60, 44, 30, 20, 16, 12, 10, 8, 6, 4, 2}};
         std::array<int, 11> step_empire{{20, 15, 10, 7, 5, 4, 3, 3, 2, 2, 1}};
 
         const std::array<int, 11>& steps_for(type t) const { return t == type::city ? step_city : step_empire; }
-
-        vec2i direction(int dir) const {
-            return {direction_x[dir], direction_y[dir]};
-        }
     } config;
 
     bool in_progress() const;

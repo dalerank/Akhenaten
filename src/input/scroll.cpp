@@ -7,6 +7,7 @@
 #include "core/speed.h"
 #include "graphics/screen.h"
 #include "graphics/view/view.h"
+#include "grid/tile_pixels.h"
 #include "input/mouse.h"
 #include "input/touch.h"
 #include "game/game_config.h"
@@ -16,8 +17,19 @@
 #include <cstdlib>
 
 ANK_CONFIG_STRUCT(scroll_t::config_t, mouse_border, touch_border, drag_min_delta, drag_decay_time, regular_decay_time,
-  key_wait_time_after_hold, tile_x_pixels, tile_y_pixels, mouse_pan_log_k, direction_x, direction_y, step_city,
-  step_empire)
+  key_wait_time_after_hold, ms_per_step, ms_min, mouse_pan_log_k, step_city, step_empire)
+
+static const vec2i SCROLL_DIRECTION[DIR_8_NONE + 1] = {
+  {0, -1},
+  {1, -1},
+  {1, 0},
+  {1, 1},
+  {0, 1},
+  {-1, 1},
+  {-1, 0},
+  {-1, -1},
+  {0, 0},
+};
 
 scroll_t& scroll_state() {
     return xvalue<scroll_t>::ref();
@@ -28,7 +40,7 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_scroll_config) {
 }
 
 ANK_GLOBAL_OBJECT(scroll_state().config, __scroll_config, mouse_border, touch_border, drag_min_delta, drag_decay_time,
-  regular_decay_time, key_wait_time_after_hold, tile_x_pixels, tile_y_pixels, mouse_pan_log_k)
+  regular_decay_time, key_wait_time_after_hold, ms_per_step, ms_min, mouse_pan_log_k)
 
 float scroll_t::dampen_mouse_relative_pan_delta(float d) const {
     const float a = std::fabs(d);
@@ -101,7 +113,7 @@ bool scroll_t::should_scroll() {
     time_millis diff = current_time - last_time;
     unsigned int scroll_delay = speed_factor();
     if (scroll_delay < 10) { // 0% = 10 = no scroll at all
-        if (diff >= 12 * scroll_delay + 2) {
+        if (diff >= config.ms_per_step * scroll_delay + config.ms_min) {
             last_time = current_time;
             return true;
         }
@@ -343,7 +355,7 @@ bool scroll_t::set_speed_from_input(const mouse *m, type t) {
     if (speed.decaying)
         clear_speed();
 
-    vec2i dir = config.direction(direction);
+    vec2i dir = SCROLL_DIRECTION[direction];
     int y_fraction = t == type::city ? 2 : 1;
     const auto &steps = config.steps_for(t);
 
@@ -354,8 +366,8 @@ bool scroll_t::set_speed_from_input(const mouse *m, type t) {
         int align_y = 0;
         if (t == type::city) {
             vec2i camera_pixels = camera().camera_pixel_offset_internal;
-            align_x = get_alignment_delta(dir.x, config.tile_x_pixels, camera_pixels.x);
-            align_y = get_alignment_delta(dir.y, config.tile_y_pixels, camera_pixels.y);
+            align_x = get_alignment_delta(dir.x, TILE_WIDTH_PIXELS, camera_pixels.x);
+            align_y = get_alignment_delta(dir.y, TILE_HEIGHT_PIXELS, camera_pixels.y);
         }
         speed_set_target(speed.x, (step + align_x) * dir.x * do_scroll, SPEED_CHANGE_IMMEDIATE, 0);
         speed_set_target(speed.y, ((step / y_fraction) + align_y) * dir.y * do_scroll, SPEED_CHANGE_IMMEDIATE, 0);
