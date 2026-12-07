@@ -98,6 +98,12 @@ public:
         uint16_t image_id;
         uint8_t fade_alpha;
         uint8_t frog_infest_days;
+        uint16_t disease_risk;
+        uint16_t malaria_risk;
+        uint8_t sick_months;
+        uint8_t plague_distance;
+        uint8_t marsh_distance;
+        uint8_t water_distance;
         xstring evolve_text;
         xstring image_key;
     } BUILDING_RUNTIME_DATA_T;
@@ -170,9 +176,9 @@ public:
 ANK_CONFIG_PROPERTY(building_house::runtime_data_t, population, tax_coverage, tax_bonus, house_happiness, entertainment,
   water_supply, bazaar_access, education, school, library, academy, magistrate, num_gods, shrine_access, dentist,
   apothecary, health, mortuary, physician, booth_juggler, bandstand_juggler, senet_player, zookeeper, criminal_active,
-  no_space_to_expand, fancy_bazaar_access, worst_desirability_building_id, frog_infest_days, evolve_text,
-  unreachable_ticks, days_without_food, num_foods, hsize, tax_income, temple_osiris, temple_ra, temple_ptah,
-  temple_seth, temple_bast)
+  no_space_to_expand, fancy_bazaar_access, worst_desirability_building_id, frog_infest_days, disease_risk, sick_months,
+  plague_distance, evolve_text, unreachable_ticks, days_without_food, num_foods, hsize, tax_income, temple_osiris,
+  temple_ra, temple_ptah, temple_seth, temple_bast)
 
 // --- Individual housing tiers -------------------------------------------------
 // some info shared with vacant lot, so this is unique twice-config class

@@ -109,6 +109,7 @@ localization_en = [
   {key:"#TR_CONFIG_WALKER_PHRASES_REMAKE", text:"Walker phrases remake: each walker picks its own lines, soldiers and enemies talk too (not original Pharaoh)"}
   {key:"#TR_CONFIG_PROTESTOR_HUNT_NOBLES", text:"Protestors hunt noble citizens and manor/estate houses (not original Pharaoh)"}
   {key:"#TR_CONFIG_PLAGUED_CITIZEN_REMAKE", text:"Plague carrier remake: one per sick house, cured near herbalists, corpse fades (not original Pharaoh)"}
+  {key:"#TR_CONFIG_REMAKE_DISEASE", text:"Disease remake: plague kills one resident a day by service coverage instead of OG house malaria and disease risks (not original Pharaoh)"}
   {key:"#TR_CONFIG_FISHING_BOAT_REMAKE", text:"Fishing-boat remake: faster with staff, half load, sticky spots, soft lose-home (not original Pharaoh)"}
   {key:"#TR_CONFIG_FERRY_REMAKE", text:"Ferry remake: landings pair with the nearest landing nearby instead of the one placed with them (not original Pharaoh)"}
   {key:"#TR_CONFIG_BAZAAR_MULTI_BUYERS", text:"Bazaars can send two buyers at once (food + goods)"}

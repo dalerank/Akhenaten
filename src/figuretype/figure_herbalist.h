@@ -20,6 +20,10 @@ public:
     FIGURE_METAINFO(FIGURE_HERBALIST, figure_herbalist)
     figure_herbalist(figure *f) : figure_impl(f) {}
 
+    struct static_params : public figure_static_params {
+        int malaria_risk_reduction;
+    } FIGURE_STATIC_DATA_T;
+
     struct runtime_data_t {
         short see_low_health;
     } FIGURE_RUNTIME_DATA_T;
@@ -30,3 +34,4 @@ public:
     virtual int provide_service() override;
     virtual figure_sound_t get_sound_reaction(xstring key) const override;
 };
+ANK_CONFIG_STRUCT(figure_herbalist::static_params, malaria_risk_reduction)

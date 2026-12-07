@@ -93,6 +93,7 @@ int city_population_t::remove_from_houses(int num_people) {
 void city_population_t::update_room() {
     OZZY_PROFILER_FUNCTION();
     clear_capacity();
+    const bool remake_disease = !!game_features::gameplay_change_remake_disease;
 
     buildings_house_do([&] (building_house *house) {
         if (house->distance_from_entry() <= 0) {
@@ -103,7 +104,7 @@ void city_population_t::update_room() {
         const int mul = house->is_merged() ? 4 : 1;
         int max_pop = house->model().max_people * mul;
 
-        if (house->runtime_data().frog_infest_days > 0 || house->base.has_plague) {
+        if (house->runtime_data().frog_infest_days > 0 || (remake_disease && house->base.has_plague)) {
             max_pop = people;
         }
 

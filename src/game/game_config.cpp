@@ -109,6 +109,8 @@ namespace game_features {
     // OG: one per outbreak, cured on a shared tile, corpse stays.
     game_feature gameplay_change_plagued_citizen_remake{
       "gameplay_change_plagued_citizen_remake", "#TR_CONFIG_PLAGUED_CITIZEN_REMAKE", false, false};
+    game_feature gameplay_change_remake_disease{
+      "gameplay_change_remake_disease", "#TR_CONFIG_REMAKE_DISEASE", false, false};
     game_feature gameplay_change_bazaar_multi_buyers{ "gameplay_change_bazaar_multi_buyers", "#TR_CONFIG_BAZAAR_MULTI_BUYERS", false, false };
     game_feature gameplay_change_bazaar_buyer_spawn_timer{ "gameplay_change_bazaar_buyer_spawn_timer", "#TR_CONFIG_BAZAAR_BUYER_SPAWN_TIMER", false, false };
     game_feature gameplay_change_bazaar_demand_from_trader{ "gameplay_change_bazaar_demand_from_trader", "#TR_CONFIG_BAZAAR_DEMAND_FROM_TRADER", false, false };

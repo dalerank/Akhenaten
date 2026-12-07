@@ -2,6 +2,7 @@
 
 #include "core/profiler.h"
 #include "building/building_house.h"
+#include "city/city_health.h"
 #include "figure/service.h"
 #include "game/game_config.h"
 #include "grid/building.h"
@@ -44,11 +45,16 @@ void figure_physician::figure_before_action() {
 }
 
 int figure_physician::provide_service() {
+    const int reduction = current_params().disease_risk_reduction;
     if (!game_features::gameplay_change_physician_service_cap.to_bool()) {
         int houses = 0;
         map_grid_area_foreach(map_grid_get_area(tile(), 1, 2), [&] (tile2i t) {
             const int bid = map_building_at(t.grid_offset());
-            auto house = bid ? building_get(bid)->dcast_house() : nullptr;
+            building* b = bid ? building_get(bid) : nullptr;
+            if (b) {
+                city_health_t::lower_disease_risk(*b, reduction);
+            }
+            auto house = b ? b->dcast_house() : nullptr;
             if (house && house->house_population() > 0) {
                 house->runtime_data().physician = MAX_COVERAGE;
                 houses++;
@@ -68,7 +74,8 @@ int figure_physician::provide_service() {
     }
 
     int heal_amount = current_params().health_heal_amount;
-    int houses_serviced = figure_provide_service(tile(), &base, [&] (building *b, figure *f) {
+    int houses_serviced = figure_provide_service(tile(), &base, [&](building* b, figure* f) {
+        city_health_t::lower_disease_risk(*b, reduction);
         auto house = b->dcast_house();
         if (!house || house->house_population() <= 0) {
             return;

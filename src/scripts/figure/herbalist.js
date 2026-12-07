@@ -27,6 +27,7 @@ figure_herbalist {
 	terrain_usage : TERRAIN_USAGE_ROADS
 	max_roam_length : 384
 	permission : epermission_medicine
+	malaria_risk_reduction : 25
 }
 
 function figure_herbalist_gods_are_angry() {

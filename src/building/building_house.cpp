@@ -220,6 +220,10 @@ void building_house::bind_dynamic(io_buffer* iob) {
     iob->bind_u8(d.frog_infest_days);
     iob->bind_u32(d.last_update_day);
     iob->bind_u8(d.tax_bonus);
+    iob->bind_u16(d.disease_risk);
+    iob->bind_u16(d.malaria_risk);
+    iob->bind_u8(d.sick_months);
+    iob->bind_u8(d.plague_distance);
 }
 
 void building_house::highlight_waypoints() {
@@ -471,7 +475,7 @@ void building_house::change_to_vacant_lot() {
 }
 
 bool building_house::is_vacant_lot() const {
-    if (runtime_data().frog_infest_days > 0) {
+    if (runtime_data().frog_infest_days > 0 || base.has_plague) {
         return false;
     }
     return house_population() == 0;

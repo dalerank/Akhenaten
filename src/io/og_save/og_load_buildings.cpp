@@ -53,6 +53,10 @@ namespace og {
             OG_DEMAND_BEER = 3,
         };
 
+        enum e_og_house_sick {
+            OG_HOUSE_SICK_DISEASE = 1,
+        };
+
         bool is_dropped(int og_type) {
             return og_type == OG_TYPE_TEMPLE_COMPLEX_ALTAR || og_type == OG_TYPE_TEMPLE_COMPLEX_ORACLE;
         }
@@ -138,6 +142,11 @@ namespace og {
             d.temple_seth = h.temple[3];
             d.temple_bast = h.temple[4];
             d.no_space_to_expand = h.no_space_to_expand;
+            d.disease_risk = (uint16_t)std::clamp<int32_t>(og.house_plague_risk, 0, UINT16_MAX);
+            d.malaria_risk = (uint16_t)std::clamp<int32_t>(og.house_malaria_risk, 0, UINT16_MAX);
+            d.sick_months = (uint8_t)std::clamp<int32_t>(og.house_sick_months, 0, UINT8_MAX);
+            d.plague_distance = (uint8_t)std::clamp<int32_t>(og.house_plague_distance, 0, UINT8_MAX);
+            house.base.has_plague = (h.is_sick == OG_HOUSE_SICK_DISEASE);
             d.num_foods = h.food_types;
             d.entertainment = h.entertainment;
             d.education = h.education;

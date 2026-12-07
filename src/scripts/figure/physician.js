@@ -29,6 +29,7 @@ figure_physician {
 	permission : epermission_medicine
 	health_heal_amount : 1
 	malaria_risk_reduction : 25
+	disease_risk_reduction : 25
 }
 
 function figure_physician_gods_are_angry() {

@@ -181,6 +181,10 @@ void js_register_game_constants(js_State* J) {
     _R(FLOOD_STATE_RESTING)
     _R(FLOOD_STATE_FARMABLE)
 
+    _R(CLIMATE_CENTRAL)
+    _R(CLIMATE_NORTHERN)
+    _R(CLIMATE_DESERT)
+
     _R(TERRAIN_NONE)
     _R(TERRAIN_TREE)
     _R(TERRAIN_ROCK)

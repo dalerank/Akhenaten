@@ -9,10 +9,16 @@
 #include "city/city_animals.h"
 #include "city/city_buildings.h"
 #include "core/calc.h"
+#include "game/game_config.h"
 
 declare_console_ref_bool(allow_span_ostrich, city_animals().allow_spawn_ostrich);
 
 declare_console_command_p(plague_start) {
+    if (!game_features::gameplay_change_remake_disease) {
+        city_health().start_plague(true);
+        return;
+    }
+
     int plague_people = args.next_int(100);
 
     int total_population = 0;
@@ -30,6 +36,8 @@ declare_console_command_p(plague_no) {
         building& main = house->main()->base;
         main.disease_days = 0;
         main.has_plague = false;
+        house->runtime_data().sick_months = 0;
+        house->runtime_data().plague_distance = 0;
         if (house->house_population() > 0) {
             main.common_health = 100;
         }

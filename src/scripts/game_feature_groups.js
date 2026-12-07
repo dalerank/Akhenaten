@@ -99,7 +99,7 @@ game_feature_groups = [
                    "gameplay_change_fort_refund_carry_troops", "gameplay_change_recruit_nearest_fort",
                    "gameplay_recruiter_not_need_forts", "gameplay_change_tower_sentries_go_offroad",
                    "gameplay_change_police_weapons", "gameplay_change_robber_remake", "gameplay_change_tomb_robber_remake",
-                   "gameplay_change_protestor_hunt_nobles", "gameplay_change_plagued_citizen_remake",
+                   "gameplay_change_protestor_hunt_nobles", "gameplay_change_plagued_citizen_remake", "gameplay_change_remake_disease",
                    "gameplay_change_disaster_events_use_amount", "gameplay_bast_lion_raid", "gameplay_seth_asp_raid",
                    "gameplay_ptah_scorpion_raid", "gameplay_change_has_animals", "gameplay_hyenas_block"]
     }

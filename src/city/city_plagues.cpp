@@ -2,6 +2,7 @@
 #include "building/building_house.h"
 #include "city/city_buildings.h"
 #include "game/sim_schedule.h"
+#include "game/game_config.h"
 
 #include "core/app_module.h"
 #include "core/xvalue.h"
@@ -39,12 +40,13 @@ void city_plagues_t::decrease_countdowns() {
 }
 
 void city_plagues_t::update_day() {
-    buildings_house_do([](auto house) {
+    const bool remake_disease = !!game_features::gameplay_change_remake_disease;
+    buildings_house_do([remake_disease](auto house) {
         if (!house->hsize()) {
             return;
         }
 
-        if (house->base.has_plague && house->base.disease_days > 0) {
+        if (remake_disease && house->base.has_plague && house->base.disease_days > 0) {
             house->base.disease_days--;
             house->base.has_plague = (house->base.disease_days > 0);
         }

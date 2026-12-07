@@ -29,7 +29,8 @@ void city_houses_t::reset() {
 
 void city_houses_t::update_health() {
     OZZY_PROFILER_FUNCTION();
-    buildings_house_do([] (auto house) {
+    const bool remake_disease = !!game_features::gameplay_change_remake_disease;
+    buildings_house_do([remake_disease](auto house) {
         if (house->house_population() <= 0) {
             return;
         }
@@ -45,7 +46,7 @@ void city_houses_t::update_health() {
         b.common_health += ((b.common_health < target_common_health) ? +1 : -1);
         b.common_health = std::clamp<int8_t>(b.common_health, 0, 100);
 
-        if (b.has_plague) {
+        if (remake_disease && b.has_plague) {
             random_generate_next();
             int chance_death = std::max(100 - b.common_health, 10);
             int randm = (random_short() % 99 + 1);

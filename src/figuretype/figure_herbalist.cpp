@@ -5,6 +5,7 @@
 #include "figure/service.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "building/building_house.h"
+#include "city/city_health.h"
 #include "game/game_config.h"
 #include "grid/building.h"
 #include "grid/grid.h"
@@ -56,13 +57,17 @@ figure_sound_t figure_herbalist::get_sound_reaction(xstring key) const {
 }
 
 int figure_herbalist::provide_service() {
+    const int reduction = current_params().malaria_risk_reduction;
     if (!game_features::gameplay_change_apothecary_remake.to_bool()) {
-        // OG: inhabited houses in radius 2 get access 96. No health floor, no malaria cut,
+        // OG: inhabited houses in radius 2 get access 96. No health floor,
         // no plague-citizen cure. see_low_health feeds remake phrases (kept on purpose).
         int houses = 0;
         map_grid_area_foreach(map_grid_get_area(tile(), 1, 2), [&] (tile2i t) {
             const int bid = map_building_at(t.grid_offset());
             building *b = bid ? building_get(bid) : nullptr;
+            if (b) {
+                city_health_t::lower_malaria_risk(*b, reduction);
+            }
             auto house = b ? b->dcast_house() : nullptr;
             if (!house || house->house_population() <= 0) {
                 return;
@@ -76,7 +81,8 @@ int figure_herbalist::provide_service() {
         return houses;
     }
 
-    int houses_serviced = figure_provide_service(tile(), &base, [&] (building *b, figure*) {
+    int houses_serviced = figure_provide_service(tile(), &base, [&](building* b, figure*) {
+        city_health_t::lower_malaria_risk(*b, reduction);
         runtime_data().see_low_health += (b->common_health < 20) ? 1 : 0;
         b->common_health = std::max<uint8_t>(b->common_health, 50);
 

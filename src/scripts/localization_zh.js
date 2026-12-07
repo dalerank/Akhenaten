@@ -109,6 +109,7 @@ localization_zh = [
     { key:"#TR_CONFIG_WALKER_PHRASES_REMAKE", text:"行人台词重制：每个行人自行选句，士兵与敌人也会说话（非原版《法老》）" }
     { key:"#TR_CONFIG_PROTESTOR_HUNT_NOBLES", text:"抗议者会追猎贵族市民与庄园/宅邸（非原版《法老》）" }
     { key:"#TR_CONFIG_PLAGUED_CITIZEN_REMAKE", text:"疫病携带者重制：每座病宅一名，靠近药师可治愈，尸体会淡出（非原版《法老》）" }
+    { key:"#TR_CONFIG_REMAKE_DISEASE", text:"疾病重制：瘟疫按服务覆盖每天杀死一名居民，取代原版住宅疟疾与疾病风险（非原版《法老》）" }
     { key:"#TR_CONFIG_FISHING_BOAT_REMAKE", text:"渔船重制：配员后更快、半载、固定渔点、温和的失家处理（非原版《法老》）" }
     { key:"#TR_CONFIG_FERRY_REMAKE", text:"渡船重制：与附近最近的渡口配对，而非与同时建造的那座（非原版《法老》）" }
     { key:"#TR_CONFIG_BAZAAR_MULTI_BUYERS", text:"集市可同时派出两名采购员（食物 + 货物）" }
