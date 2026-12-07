@@ -161,7 +161,8 @@ ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--no-logo", "no_logo", true, "skip logo scre
 ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--nointro", "nointro", true, "skip the intro video on startup");
 ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--no-update", "no_update", true,
   "do not check for or download a newer build (CI builds only)");
-ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--nomouse", "nomouse", true, "disable mouse-driven input (e.g. edge/drag camera scrolling); useful for tests/screenshots");
+ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--nomouse", "nomouse", true,
+  "disable edge scrolling (the cursor at the screen border); arrows and drags still move the camera");
 ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--logjsfiles", "logjsfiles", true, "print logs which files open with js");
 ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--log-js-handlers", "log_js_handlers", true, "print logs when JavaScript event handlers are registered");
 ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--nocrashdlg", "crashdlg", false, "do not show crash dialog");

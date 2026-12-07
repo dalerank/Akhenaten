@@ -56,7 +56,7 @@ struct scroll_t {
     void restore_margins();
 
     void arrow(arrow_dir which, bool down);
-    void set_mouse_input(bool enabled);
+    void set_edge_input(bool enabled);
 
 private:
     enum class key_state {
@@ -102,7 +102,7 @@ private:
         vec2i size;
     };
 
-    bool mouse_input = true;
+    bool edge_input = true;
     bool is_scrolling = false;
     arrows_t arrows;
     drag_t drag;

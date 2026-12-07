@@ -273,7 +273,7 @@ int scroll_t::get_direction(const mouse *m) {
     // NOTE: using <= width/height (instead of <) to compensate for rounding
     // errors caused by scaling the display. SDL adds a 1px border to either
     // the right or the bottom when the aspect ratio does not match exactly.
-    if ((!m->is_touch || limits.active) && (x >= 0 && x <= width && y >= 0 && y <= height)) {
+    if (edge_input && (!m->is_touch || limits.active) && (x >= 0 && x <= width && y >= 0 && y <= height)) {
         if (x < border) {
             left = true;
             speed.modifier_x = 1 - x / (float)border;
@@ -327,19 +327,11 @@ int scroll_t::get_alignment_delta(int direction, int camera_max_offset, int came
                                                         : (camera_offset * -direction);
 }
 
-void scroll_t::set_mouse_input(bool enabled) {
-    mouse_input = enabled;
-    if (!mouse_input) {
-        clear_speed();
-    }
+void scroll_t::set_edge_input(bool enabled) {
+    edge_input = enabled;
 }
 
-bool scroll_t::set_speed_from_input(const mouse *m, type t) {
-    if (!mouse_input) {
-        clear_speed();
-        return false;
-    }
-
+bool scroll_t::set_speed_from_input(const mouse* m, type t) {
     const bool keep_inertia = !!game_features::gameui_keep_camera_inertia;
     if (set_speed_from_drag(keep_inertia)) {
         return true;

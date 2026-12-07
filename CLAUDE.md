@@ -81,7 +81,7 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 --no-logo             skip the logo screen, go straight to the main menu
 --nointro             skip the intro video on startup
 --no-update           do not check for or download a newer build (the updater exists only in CI builds)
---nomouse             disable mouse-driven input (edge/drag camera scrolling) — for tests/screenshots
+--nomouse             disable edge scrolling (cursor at the screen border); arrows and drags still work — for screenshots
 --config              show configuration dialog on startup
 --noconfig-window     skip configuration dialog on startup (even without akhenaten.cfg)
 --og                  force original Pharaoh behavior (disable all Enhanced / gameplay-change features)

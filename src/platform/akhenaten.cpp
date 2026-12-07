@@ -708,7 +708,7 @@ int akhenaten_launcher_t::run(int argc, char** argv) {
     archive_check::report_keys = g_args.is("log_config_keys", false) || !g_args.get_str("config_keys_baseline").empty();
 
     if (g_args.no_mouse() || g_args.is_integral_tests()) {
-        scroll_state().set_mouse_input(false);
+        scroll_state().set_edge_input(false);
     }
 
     crash_hooks().dialog_allowed = crash_dialog_allowed;
