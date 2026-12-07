@@ -121,7 +121,6 @@ private:
     bool set_arrow_input(arrow_key_t& arrow, const arrow_key_t* opposite_arrow);
     int get_direction(const mouse *m);
     static int direction_from_sides(bool top, bool left, bool bottom, bool right);
-    static int get_alignment_delta(int direction, int camera_max_offset, int camera_offset);
     bool set_speed_from_drag(bool keep_delta);
     bool set_speed_from_input(const mouse *m, type t);
 };

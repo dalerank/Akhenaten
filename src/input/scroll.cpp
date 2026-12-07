@@ -7,7 +7,6 @@
 #include "core/speed.h"
 #include "graphics/screen.h"
 #include "graphics/view/view.h"
-#include "grid/tile_pixels.h"
 #include "input/mouse.h"
 #include "input/touch.h"
 #include "game/game_config.h"
@@ -305,28 +304,6 @@ int scroll_t::get_direction(const mouse *m) {
     return direction_from_sides(top, left, bottom, right);
 }
 
-int scroll_t::get_alignment_delta(int direction, int camera_max_offset, int camera_offset) {
-    if (camera_offset == 0)
-        return 0;
-
-    int calc_direction = SPEED_DIRECTION_STOPPED;
-    switch (direction) {
-    case SPEED_DIRECTION_STOPPED:
-        calc_direction = (camera_offset >= camera_max_offset / 2) ? SPEED_DIRECTION_POSITIVE : SPEED_DIRECTION_NEGATIVE;
-        direction = SPEED_DIRECTION_POSITIVE;
-        break;
-    case SPEED_DIRECTION_NEGATIVE:
-        calc_direction
-          = (camera_offset >= camera_max_offset * 0.666667) ? SPEED_DIRECTION_POSITIVE : SPEED_DIRECTION_NEGATIVE;
-        break;
-    default:
-        calc_direction = (camera_offset >= camera_max_offset / 3) ? SPEED_DIRECTION_POSITIVE : SPEED_DIRECTION_NEGATIVE;
-        break;
-    }
-    return (calc_direction == SPEED_DIRECTION_POSITIVE) ? (camera_max_offset - camera_offset)
-                                                        : (camera_offset * -direction);
-}
-
 void scroll_t::set_edge_input(bool enabled) {
     edge_input = enabled;
 }
@@ -352,16 +329,18 @@ bool scroll_t::set_speed_from_input(const mouse* m, type t) {
 
     if (!game_features::gameui_smooth_scrolling && !limits.active) {
         const int do_scroll = should_scroll() ? 1 : 0;
-        int step = steps[0];
-        int align_x = 0;
-        int align_y = 0;
+        const int step = steps[0];
+        vec2i step_delta = {step * dir.x, step * dir.y};
         if (t == type::city) {
-            vec2i camera_pixels = camera().camera_pixel_offset_internal;
-            align_x = get_alignment_delta(dir.x, TILE_WIDTH_PIXELS, camera_pixels.x);
-            align_y = get_alignment_delta(dir.y, TILE_HEIGHT_PIXELS, camera_pixels.y);
+            const vec2i pos = camera().camera_position;
+            const vec2i target = viewport_t::snap_to_tile(pos, dir);
+            if (target.x != pos.x)
+                step_delta.x = target.x - pos.x;
+            if (target.y != pos.y)
+                step_delta.y = target.y - pos.y;
         }
-        speed_set_target(speed.x, (step + align_x) * dir.x * do_scroll, SPEED_CHANGE_IMMEDIATE, 0);
-        speed_set_target(speed.y, (step + align_y) * dir.y * do_scroll, SPEED_CHANGE_IMMEDIATE, 0);
+        speed_set_target(speed.x, step_delta.x * do_scroll, SPEED_CHANGE_IMMEDIATE, 0);
+        speed_set_target(speed.y, step_delta.y * do_scroll, SPEED_CHANGE_IMMEDIATE, 0);
         return true;
     }
 

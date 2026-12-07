@@ -62,6 +62,7 @@ struct viewport_t {
     void go_to_screen_tile(screen_tile screen, bool validate);
     void go_to_mappoint(tile2i point);
     void scroll(int x, int y);
+    static vec2i snap_to_tile(vec2i pixel, vec2i dir);
     void set_selected_view_tile(const vec2i &tile);
     carera_scrollable get_scrollable_pixel_limits(float p = -1.f);
     vec2i get_camera_scrollable_viewspace_clip() const;

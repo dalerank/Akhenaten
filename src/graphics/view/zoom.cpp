@@ -129,14 +129,7 @@ bool zoom_t::update_value(vec2i* camera_position) {
         camera_position->y -= new_offset.y - old_offset.y;
 
         if (!game_features::gameui_smooth_scrolling && !touch.active) {
-            int remaining_x = camera_position->x & 60;
-            int remaining_y = camera_position->y & 15;
-            if (remaining_x >= 30)
-                remaining_x -= 60;
-            if (remaining_y >= 8)
-                remaining_y -= 15;
-            camera_position->x -= remaining_x;
-            camera_position->y -= remaining_y;
+            *camera_position = viewport_t::snap_to_tile(*camera_position, {0, 0});
         }
     } else {
         // Use float calculations to avoid precision loss and jitter

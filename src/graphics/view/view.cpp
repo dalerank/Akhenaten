@@ -185,6 +185,24 @@ void viewport_t::scroll(int x, int y) {
     validate_camera_position();
 }
 
+static int snap_axis(int pixel, int grid, int dir) {
+    int rest = pixel % grid;
+    if (rest < 0) {
+        rest += grid;
+    }
+    if (rest == 0) {
+        return pixel;
+    }
+    if (dir > 0 || (dir == 0 && rest * 2 >= grid)) {
+        return pixel - rest + grid;
+    }
+    return pixel - rest;
+}
+
+vec2i viewport_t::snap_to_tile(vec2i pixel, vec2i dir) {
+    return {snap_axis(pixel.x, TILE_WIDTH_PIXELS, dir.x), snap_axis(pixel.y, TILE_HEIGHT_PIXELS, dir.y)};
+}
+
 void viewport_t::set_selected_view_tile(const vec2i &tile) {
     int screen_x_offset = tile.x - tile_internal.x;
     int y_view_offset = tile.y - tile_internal.y;
