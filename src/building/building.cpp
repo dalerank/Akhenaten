@@ -36,7 +36,6 @@
 #include "grid/tiles.h"
 #include "io/io_buffer.h"
 #include "monuments.h"
-#include "overlays/city_overlay.h"
 #include "city/city.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
