@@ -18,6 +18,8 @@
 ANK_CONFIG_STRUCT(scroll_t::config_t, mouse_border, touch_border, drag_min_delta, drag_decay_time, regular_decay_time,
   key_wait_time_after_hold, ms_per_step, ms_min, mouse_pan_log_k, step_city, step_empire)
 
+static constexpr int SCROLL_STEPS = 10;
+
 static const vec2i SCROLL_DIRECTION[DIR_8_NONE + 1] = {
   {0, -1},
   {1, -1},
@@ -100,7 +102,7 @@ bool scroll_t::in_progress() const {
 }
 
 int scroll_t::speed_factor() const {
-    return calc_bound((100 - game_features::gameopt_scroll_speed.to_int()) / 10, 0, 10);
+    return calc_bound((100 - game_features::gameopt_scroll_speed.to_int()) / 10, 0, SCROLL_STEPS);
 }
 
 bool scroll_t::is_smooth() const {
@@ -111,7 +113,7 @@ bool scroll_t::should_scroll() {
     time_millis current_time = time_get_millis();
     time_millis diff = current_time - last_time;
     unsigned int scroll_delay = speed_factor();
-    if (scroll_delay < 10) { // 0% = 10 = no scroll at all
+    if (scroll_delay < SCROLL_STEPS) {
         if (diff >= config.ms_per_step * scroll_delay + config.ms_min) {
             last_time = current_time;
             return true;
@@ -170,6 +172,8 @@ void scroll_t::drag_start(drag_source source) {
     drag.moved = false;
     drag.delta = {0, 0};
     drag.travel = {0, 0};
+    drag.sample_time = time_get_millis();
+    drag.frame_ms = SPEED_FRAME_TIME_MS;
 
     clear_speed();
 }
@@ -177,12 +181,18 @@ void scroll_t::drag_start(drag_source source) {
 bool scroll_t::set_speed_from_drag(bool keep_delta) {
     if (!drag.active)
         return false;
+    const time_millis now = time_get_millis();
+    if (now > drag.sample_time) {
+        drag.frame_ms = (double)(now - drag.sample_time);
+        drag.sample_time = now;
+    }
     int delta_x = 0;
     int delta_y = 0;
     if (!drag.is_touch) {
         const vec2i relative = mouse::get().frame_delta();
-        float fx = dampen_mouse_relative_pan_delta((float)relative.x);
-        float fy = dampen_mouse_relative_pan_delta((float)relative.y);
+        const float frames = (float)(drag.frame_ms / SPEED_FRAME_TIME_MS);
+        float fx = dampen_mouse_relative_pan_delta(relative.x / frames) * frames;
+        float fy = dampen_mouse_relative_pan_delta(relative.y / frames) * frames;
         if (drag.apply_middle_mouse_pan_speed) {
             float s = game_features::gameopt_middle_mouse_pan_speed.to_float();
             if (s < 0.f)
@@ -227,8 +237,9 @@ bool scroll_t::drag_end() {
 
     if (drag.is_touch && has_scrolled) {
         const touch_t* t = touch_input().earliest();
-        speed_set_target(speed.x, -t->frame_movement.x, SPEED_CHANGE_IMMEDIATE, 1);
-        speed_set_target(speed.y, -t->frame_movement.y, SPEED_CHANGE_IMMEDIATE, 1);
+        const double frames = drag.frame_ms / SPEED_FRAME_TIME_MS;
+        speed_set_target(speed.x, -t->frame_movement.x / frames, SPEED_CHANGE_IMMEDIATE, 1);
+        speed_set_target(speed.y, -t->frame_movement.y / frames, SPEED_CHANGE_IMMEDIATE, 1);
     }
     speed_set_target(speed.x, 0, config.drag_decay_time, 1);
     speed_set_target(speed.y, 0, config.drag_decay_time, 1);
@@ -321,7 +332,7 @@ bool scroll_t::set_speed_from_input(const mouse* m, type t) {
         return true;
     }
 
-    int direction = get_direction(m);
+    int direction = speed_factor() < SCROLL_STEPS ? get_direction(m) : DIR_8_NONE;
     if (direction == DIR_8_NONE) {
         time_millis time = !!game_features::gameui_smooth_scrolling ? config.regular_decay_time : SPEED_CHANGE_IMMEDIATE;
         speed_set_target(speed.x, 0, time, 1);

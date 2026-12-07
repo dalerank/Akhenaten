@@ -87,6 +87,8 @@ private:
         bool moved = false;
         vec2i delta;
         vec2i travel;
+        time_millis sample_time = 0;
+        double frame_ms = SPEED_FRAME_TIME_MS;
     };
 
     struct camera_speed_t {

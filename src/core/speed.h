@@ -14,6 +14,8 @@
  */
 #define SPEED_CHANGE_IMMEDIATE 0
 
+constexpr double SPEED_FRAME_TIME_MS = 16.67;
+
 /**
  * Speed direction constants
  */
