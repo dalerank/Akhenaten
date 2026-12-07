@@ -105,6 +105,11 @@ void god_bast_t::perform_major_curse() {
 }
 
 void god_bast_t::perform_malaria_plague() {
+    if (!game_features::gameplay_change_remake_disease) {
+        city_health().start_plague(true);
+        return;
+    }
+
     // Bast minor curse: happiness hit + force city plague (plague carriers via start_disease).
     city_houses().set_max_happiness(50);
     city_houses().change_happiness(-5);
