@@ -36,6 +36,45 @@ hotkey_bindings_t& hotkey_bindings() {
     return xvalue<hotkey_bindings_t>::ref();
 }
 
+static void warn_duplicate_defaults(const std::array<hotkey_mapping, 128>& defaults) {
+    struct warned_key {
+        hotkey_mapping_state state;
+        e_hotkey_action first;
+        e_hotkey_action second;
+    };
+    static svector<warned_key, 32> warned;
+
+    struct bound_key {
+        const hotkey_mapping* mapping;
+        hotkey_mapping_state state;
+    };
+    svector<bound_key, HOTKEY_MAX_ITEMS * 2> bound;
+    for (const hotkey_mapping& mapping : defaults) {
+        for (const hotkey_mapping_state& state : {mapping.state, mapping.alt}) {
+            if (state.key == KEY_NONE) {
+                continue;
+            }
+            for (const bound_key& other : bound) {
+                if (other.state.key != state.key || other.state.modifiers != state.modifiers
+                    || other.mapping == &mapping) {
+                    continue;
+                }
+                const bool already = std::any_of(warned.begin(), warned.end(), [&](const warned_key& w) {
+                    return w.state.key == state.key && w.state.modifiers == state.modifiers
+                           && w.first == other.mapping->action && w.second == mapping.action;
+                });
+                if (!already && warned.size() < warned.capacity()) {
+                    warned.push_back({state, other.mapping->action, mapping.action});
+                    logs::warn("[hotkeys] default key %s is bound to both %s and %s",
+                      key_combination_name(state.key, state.modifiers), other.mapping->name.c_str(),
+                      mapping.name.c_str());
+                }
+            }
+            bound.push_back({&mapping, state});
+        }
+    }
+}
+
 void hotkey_bindings_t::load_defaults() {
     _defaults.fill(hotkey_mapping{});
     hotkey_defaults_t config;
@@ -56,6 +95,8 @@ void hotkey_bindings_t::load_defaults() {
             }
         }
     }
+
+    warn_duplicate_defaults(_defaults);
 }
 
 void hotkey_bindings_t::init_defaults() {
@@ -92,11 +133,6 @@ void hotkey_bindings_t::load() {
 
     g_config_arch.r_objects("game_hotkeys", [&](xstring key, archive arch) {
         auto value = arch.to_array_str();
-
-        if (value.empty()) {
-            return;
-        }
-
         auto it
           = std::find_if(_hotkeys.begin(), _hotkeys.end(), [key](const hotkey_mapping& m) { return m.name == key; });
 
@@ -104,14 +140,18 @@ void hotkey_bindings_t::load() {
             return;
         }
 
-        e_key vkey;
-        e_key_mode vmodifiers;
-
         hotkey_mapping_state* states[] = {&it->state, &it->alt};
-        for (size_t i = 0; i < value.size() && i < std::size(states); ++i) {
-            if (key_combination_from_name(value[i].c_str(), vkey, vmodifiers)) {
-                states[i]->key = vkey;
-                states[i]->modifiers = vmodifiers;
+        for (size_t i = 0; i < std::size(states); ++i) {
+            if (i >= value.size() || value[i].empty()) {
+                *states[i] = hotkey_mapping_state{};
+                continue;
+            }
+
+            hotkey_mapping_state parsed;
+            if (key_combination_from_name(value[i].c_str(), parsed.key, parsed.modifiers)) {
+                *states[i] = parsed;
+            } else {
+                logs::warn("[hotkeys] %s: unknown key %s", key.c_str(), value[i].c_str());
             }
         }
     });
