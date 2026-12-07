@@ -42,6 +42,7 @@
 #include "grid/road_access.h"
 #include "grid/routing/routing.h"
 #include "input/scroll.h"
+#include "widget/camera_scroll.h"
 #include "input/keyboard.h"
 #include "game/game_config.h"
 #include "io/gamefiles/lang.h"
@@ -157,19 +158,6 @@ void screen_city_t::update_zoom_level(painter &ctx) {
         camera().refresh_viewport();
         camera().go_to_pixel(offset, true);
         sound_city().decay_views();
-    }
-}
-
-void screen_city_t::scroll_map(const mouse* m) {
-    vec2i delta = scroll_state().get_delta(m, scroll_t::type::city);
-    if (delta.x || delta.y) {
-        const screen_tile before = camera().tile_internal;
-        camera().scroll(delta.x, delta.y);
-        // OG halves the views once per scrolled tile (city_view.c); pixel scrolling would halve them every
-        // frame and keep the city silent while the camera moves.
-        if (camera().tile_internal != before) {
-            sound_city().decay_views();
-        }
     }
 }
 
@@ -1361,38 +1349,7 @@ void screen_city_t::handle_touch_scroll(const touch_t * t, bool fore_capture_inp
     };
 
     holder_capture_input capture_holder(*this, t, fore_capture_input);
-
-    if (city_planner().build_type) {
-        if (t->has_started) {
-            vec2i view_pos = camera().offset;
-            vec2i view_size = camera().size_pixels;
-            scroll_state().set_custom_margins(view_pos, view_size);
-        }
-        if (t->has_ended) {
-            scroll_state().restore_margins();
-        }
-
-        return;
-    }
-    scroll_state().restore_margins();
-
-    if (!capture_input) {
-        return;
-    }
-
-    int was_click = touch_input().latest()->was_click();
-    if (t->has_started || was_click) {
-        scroll_state().drag_start(scroll_t::drag_source::touch);
-        return;
-    }
-
-    if (!t->not_click()) {
-        return;
-    }
-
-    if (t->has_ended) {
-        scroll_state().drag_end();
-    }
+    camera_scroll_touch(t, city_planner().build_type != BUILDING_NONE, capture_input);
 }
 
 static void handle_touch_zoom(const touch_t * first, const touch_t * last) {
@@ -1563,7 +1520,7 @@ void screen_city_t::handle_input_military(const mouse *m, const hotkeys *h, int 
         handle_touch_scroll(t, true);
     }
 
-    scroll_map(m);
+    camera_scroll_update(m);
 
     if (m->right.went_up || h->escape_pressed) {
         capture_input = false;
@@ -1817,7 +1774,7 @@ void screen_city_t::handle_input_transport(const mouse *m, const hotkeys *h, int
         handle_touch_scroll(t, true);
     }
 
-    scroll_map(m);
+    camera_scroll_update(m);
 
     if (m->right.went_up || h->escape_pressed) {
         capture_input = false;
@@ -1880,7 +1837,7 @@ void screen_city_t::handle_input_warship(const mouse *m, const hotkeys *h, int w
         handle_touch_scroll(t, true);
     }
 
-    scroll_map(m);
+    camera_scroll_update(m);
 
     if (m->right.went_up || h->escape_pressed) {
         capture_input = false;
@@ -2011,7 +1968,7 @@ void screen_city_t::handle_escape(const hotkeys *h) {
 }
 
 void screen_city_t::handle_input(const mouse* m, const hotkeys* h) {
-    scroll_map(m);
+    camera_scroll_update(m);
 
     if (m->is_touch) {
         handle_touch();

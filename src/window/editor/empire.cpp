@@ -317,7 +317,7 @@ static void determine_selected_object(const mouse* m) {
 
 static void handle_input(const mouse* m, const hotkeys* h) {
     auto &data = g_window_empire;
-    vec2i position = scroll_state().get_delta(m, scroll_t::type::empire);
+    vec2i position = scroll_state().intent(m, scroll_t::type::empire).delta;
     if (position.x || position.y) {
         empire_map().scroll_map(position);
     }

@@ -21,6 +21,7 @@
 #include "widget/city/tile_draw.h"
 #include "city/city_figures.h"
 #include "widget/map_editor_tool.h"
+#include "widget/camera_scroll.h"
 #include "graphics/painter.h"
 
 struct map_editor_data_t {
@@ -101,14 +102,6 @@ static void update_city_view_coords(int x, int y, tile2i* tile) {
     }
 }
 
-static void scroll_map(const mouse* m) {
-    vec2i delta = scroll_state().get_delta(m, scroll_t::type::city);
-    if (delta.x || delta.y) {
-        camera().scroll(delta.x, delta.y);
-        sound_city().decay_views();
-    }
-}
-
 static int input_coords_in_map(int x, int y) {
     vec2i view_pos, view_size;
     view_pos = camera().offset;
@@ -118,38 +111,6 @@ static int input_coords_in_map(int x, int y) {
     y -= view_pos.y;
 
     return (x >= 0 && x < view_size.x && y >= 0 && y < view_size.y);
-}
-
-static void handle_touch_scroll(const touch_t * t) {
-    auto &data = g_map_editor_data;
-    if (editor_tool().is_active()) {
-        if (t->has_started) {
-            vec2i view_pos, view_size;
-            view_pos = camera().offset;
-            view_size = camera().size_pixels;
-            scroll_state().set_custom_margins(view_pos, view_size);
-        }
-        if (t->has_ended)
-            scroll_state().restore_margins();
-
-        return;
-    }
-    scroll_state().restore_margins();
-
-    if (!data.capture_input)
-        return;
-
-    int was_click = touch_input().latest()->was_click();
-    if (t->has_started || was_click) {
-        scroll_state().drag_start(scroll_t::drag_source::touch);
-        return;
-    }
-
-    if (!t->not_click())
-        return;
-
-    if (t->has_ended)
-        scroll_state().drag_end();
 }
 
 static void handle_touch_zoom(const touch_t * first, const touch_t * last) {
@@ -200,7 +161,7 @@ static void handle_first_touch(tile2i tile) {
             return;
     }
 
-    handle_touch_scroll(first);
+    camera_scroll_touch(first, editor_tool().is_active(), data.capture_input);
 
     if (!input_coords_in_map(first->current_point.x, first->current_point.y))
         return;
@@ -285,7 +246,7 @@ static void handle_touch(void) {
 
 void widget_map_editor_handle_input(const mouse* m, const hotkeys* h) {
     auto &data = g_map_editor_data;
-    scroll_map(m);
+    camera_scroll_update(m);
 
     if (m->is_touch) {
         camera_zoom().handle_mouse(m);

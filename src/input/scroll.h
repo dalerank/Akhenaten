@@ -7,6 +7,11 @@
 
 struct mouse;
 
+struct scroll_intent {
+    vec2i delta;
+    bool tile_step = false;
+};
+
 struct scroll_t {
     enum class type {
         city = 0,
@@ -43,9 +48,9 @@ struct scroll_t {
     } config;
 
     bool in_progress() const;
-    bool is_smooth() const;
 
-    vec2i get_delta(const mouse *m, type t);
+    scroll_intent intent(const mouse* m, type t);
+    bool blocks_sim_ticks() const;
 
     void drag_start(drag_source source);
     bool drag_end();
@@ -108,12 +113,14 @@ private:
     bool edge_input = true;
     bool window_focused = true;
     bool is_scrolling = false;
+    bool tile_step = false;
     arrows_t arrows;
     drag_t drag;
     camera_speed_t speed;
     time_millis last_time = 0;
     margins_t limits;
 
+    bool is_smooth() const;
     bool should_scroll();
     int speed_factor() const;
     void clear_speed();

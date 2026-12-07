@@ -91,7 +91,7 @@ int game_t::elapsed_ticks() {
         return 0;
     }
 
-    if (scroll_state().in_progress() && !scroll_state().is_smooth()) {
+    if (scroll_state().blocks_sim_ticks()) {
         return 0;
     }
 

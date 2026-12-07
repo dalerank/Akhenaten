@@ -37,8 +37,7 @@ struct screen_city_t {
     xstring get_overlay_tooltip(tooltip_context *c, tile2i tile);
     void confirm_construction_placement();
     bool handle_legion_click(tile2i tile);
-    void update_zoom_level(painter &ctx);
-    void scroll_map(const mouse *m);
+    void update_zoom_level(painter& ctx);
     tile2i update_city_view_coords(vec2i pixel);
     void handle_input_military(const mouse *m, const hotkeys *h, int legion_formation_id);
     void military_map_click(int legion_formation_id, tile2i tile);

@@ -6,7 +6,6 @@
 #include "core/direction.h"
 #include "core/speed.h"
 #include "graphics/screen.h"
-#include "graphics/view/view.h"
 #include "input/mouse.h"
 #include "input/touch.h"
 #include "game/game_config.h"
@@ -327,6 +326,7 @@ void scroll_t::set_window_focus(bool focused) {
 }
 
 bool scroll_t::set_speed_from_input(const mouse* m, type t) {
+    tile_step = false;
     const bool keep_inertia = !!game_features::gameui_keep_camera_inertia;
     if (set_speed_from_drag(keep_inertia)) {
         return true;
@@ -347,18 +347,10 @@ bool scroll_t::set_speed_from_input(const mouse* m, type t) {
 
     if (!game_features::gameui_smooth_scrolling && !limits.active) {
         const int do_scroll = should_scroll() ? 1 : 0;
-        const int step = steps[0];
-        vec2i step_delta = {step * dir.x, step * dir.y};
-        if (t == type::city) {
-            const vec2i pos = camera().camera_position;
-            const vec2i target = viewport_t::snap_to_tile(pos, dir);
-            if (target.x != pos.x)
-                step_delta.x = target.x - pos.x;
-            if (target.y != pos.y)
-                step_delta.y = target.y - pos.y;
-        }
-        speed_set_target(speed.x, step_delta.x * do_scroll, SPEED_CHANGE_IMMEDIATE, 0);
-        speed_set_target(speed.y, step_delta.y * do_scroll, SPEED_CHANGE_IMMEDIATE, 0);
+        const int step = steps[0] * do_scroll;
+        speed_set_target(speed.x, step * dir.x, SPEED_CHANGE_IMMEDIATE, 0);
+        speed_set_target(speed.y, step * dir.y, SPEED_CHANGE_IMMEDIATE, 0);
+        tile_step = t == type::city;
         return true;
     }
 
@@ -387,14 +379,18 @@ bool scroll_t::set_speed_from_input(const mouse* m, type t) {
     return true;
 }
 
-vec2i scroll_t::get_delta(const mouse* m, type t) {
+scroll_intent scroll_t::intent(const mouse* m, type t) {
     is_scrolling = set_speed_from_input(m, t);
-    vec2i delta{speed_get_delta(speed.x), speed_get_delta(speed.y)};
+    const scroll_intent result{{speed_get_delta(speed.x), speed_get_delta(speed.y)}, tile_step};
     if (!is_scrolling) {
         speed.decaying = speed_is_changing(speed.x) || speed_is_changing(speed.y);
         is_scrolling = speed.decaying;
     }
-    return delta;
+    return result;
+}
+
+bool scroll_t::blocks_sim_ticks() const {
+    return in_progress() && !is_smooth();
 }
 
 void scroll_t::stop() {
@@ -428,7 +424,7 @@ void __scroll_arrow(int which, int value) {
 ANK_FUNCTION_2(__scroll_arrow)
 
 vec2i __scroll_get_delta_empire() {
-    return scroll_state().get_delta(&mouse::get(), scroll_t::type::empire);
+    return scroll_state().intent(&mouse::get(), scroll_t::type::empire).delta;
 }
 ANK_FUNCTION(__scroll_get_delta_empire)
 
