@@ -855,6 +855,7 @@ static bool map_figure_chain_has(tile2i tile, int figure_id) {
 
 static void city_blood_river_start(event_ph_t& event) {
     const int amount = std::clamp<int>(event.amount.value, BLOOD_RIVER_MIN_AMOUNT, BLOOD_RIVER_MAX_AMOUNT);
+    const bool remake_disease = !!game_features::gameplay_change_remake_disease;
     const int limit = std::max(scenario().map.width, scenario().map.height);
     std::vector<tile2i> water;
     for (int y = 0; y < scenario().map.height; y++) {
@@ -869,10 +870,16 @@ static void city_blood_river_start(event_ph_t& event) {
         if (!house->hsize()) {
             return;
         }
-        const int distance = nearest_water_distance(house->tile(), water, limit);
-        const int risk = BLOOD_RIVER_RISK / (distance + 1);
-        house->base.malaria_risk = (uint8_t)std::min<int>(255, house->base.malaria_risk + risk);
         auto& housed = house->runtime_data();
+        const int distance
+          = remake_disease ? nearest_water_distance(house->tile(), water, limit) : housed.water_distance;
+        const int risk = BLOOD_RIVER_RISK / (distance + 1);
+        if (remake_disease) {
+            house->base.malaria_risk = (uint8_t)std::min<int>(255, house->base.malaria_risk + risk);
+        } else {
+            housed.malaria_risk = (uint16_t)std::min<int>(UINT16_MAX, housed.malaria_risk + risk);
+            housed.disease_risk = (uint16_t)std::min<int>(UINT16_MAX, housed.disease_risk + risk);
+        }
         const int water_supply_cap = distance * BLOOD_RIVER_WATER_SUPPLY_PER_DISTANCE;
         if (water_supply_cap < housed.water_supply) {
             housed.water_supply = (uint8_t)water_supply_cap;
