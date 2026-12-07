@@ -1,5 +1,6 @@
 #include "app/app.h"
 #include "input/mouse.h"
+#include "platform/arguments.h"
 
 #include <SDL.h>
 
@@ -33,7 +34,25 @@ static void handle_window(const SDL_WindowEvent& event) {
     }
 }
 
+static Uint32 event_window_id(const SDL_Event& ev) {
+    switch (ev.type) {
+    case SDL_MOUSEMOTION:
+        return ev.motion.windowID;
+    case SDL_MOUSEBUTTONDOWN:
+    case SDL_MOUSEBUTTONUP:
+        return ev.button.windowID;
+    case SDL_MOUSEWHEEL:
+        return ev.wheel.windowID;
+    case SDL_WINDOWEVENT:
+        return ev.window.windowID;
+    }
+    return 0;
+}
+
 static void handle_mouse_event(const SDL_Event& ev) {
+    if (g_args.is_integral_tests() && event_window_id(ev) != 0) {
+        return;
+    }
     switch (ev.type) {
     case SDL_MOUSEMOTION:
         if (ev.motion.which != SDL_TOUCH_MOUSEID) {
