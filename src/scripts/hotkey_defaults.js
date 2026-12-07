@@ -6,14 +6,14 @@ hotkey_defaults {
         { action: HOTKEY_ARROW_DOWN, name: "arrow_down", keys: ["Down"] }
         { action: HOTKEY_ARROW_LEFT, name: "arrow_left", keys: ["Left"] }
         { action: HOTKEY_ARROW_RIGHT, name: "arrow_right", keys: ["Right"] }
-        { action: HOTKEY_TOGGLE_PAUSE, name: "toggle_pause", keys: ["P"] }
-        { action: HOTKEY_TOGGLE_OVERLAY, name: "toggle_overlay", keys: ["Space"] }
-        { action: HOTKEY_CYCLE_LEGION, name: "cycle_legion", keys: ["L"] }
-        { action: HOTKEY_INCREASE_GAME_SPEED, name: "increase_game_speed", keys: ["]"], repeat: true }
-        { action: HOTKEY_DECREASE_GAME_SPEED, name: "decrease_game_speed", keys: ["["], repeat: true }
-        { action: HOTKEY_ROTATE_MAP_LEFT, name: "rotate_map_left", keys: ["PageUp"] }
-        { action: HOTKEY_ROTATE_MAP_RIGHT, name: "rotate_map_right", keys: ["PageDown"] }
-        { action: HOTKEY_ROTATE_MAP_NORTH, name: "rotate_map_north", keys: ["Home"] }
+        { action: HOTKEY_TOGGLE_PAUSE, name: "toggle_pause", keys: ["P"], windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_LEGION, HOTKEY_WINDOW_TRANSPORT, HOTKEY_WINDOW_WARSHIP] }
+        { action: HOTKEY_TOGGLE_OVERLAY, name: "toggle_overlay", keys: ["Space"], windows: [HOTKEY_WINDOW_CITY] }
+        { action: HOTKEY_CYCLE_LEGION, name: "cycle_legion", keys: ["L"], windows: [HOTKEY_WINDOW_CITY] }
+        { action: HOTKEY_INCREASE_GAME_SPEED, name: "increase_game_speed", keys: ["]"], repeat: true, windows: [HOTKEY_WINDOW_CITY] }
+        { action: HOTKEY_DECREASE_GAME_SPEED, name: "decrease_game_speed", keys: ["["], repeat: true, windows: [HOTKEY_WINDOW_CITY] }
+        { action: HOTKEY_ROTATE_MAP_LEFT, name: "rotate_map_left", keys: ["PageUp"], windows: [HOTKEY_WINDOW_CITY] }
+        { action: HOTKEY_ROTATE_MAP_RIGHT, name: "rotate_map_right", keys: ["PageDown"], windows: [HOTKEY_WINDOW_CITY] }
+        { action: HOTKEY_ROTATE_MAP_NORTH, name: "rotate_map_north", keys: ["Home"], windows: [HOTKEY_WINDOW_CITY] }
         { action: HOTKEY_BUILD_VACANT_HOUSE, name: "build_vacant_house", keys: [], building: BUILDING_HOUSE_VACANT_LOT }
         { action: HOTKEY_BUILD_CLEAR_LAND, name: "build_clear_land", keys: [], building: BUILDING_CLEAR_LAND }
         { action: HOTKEY_BUILD_ROAD, name: "build_road", keys: [], building: BUILDING_ROAD }
@@ -32,29 +32,29 @@ hotkey_defaults {
         { action: HOTKEY_BUILD_WATER_SUPPLY, name: "build_water_supply", keys: [], building: BUILDING_WATER_SUPPLY }
         { action: HOTKEY_BUILD_ROADBLOCK, name: "build_roadblock", keys: [], building: BUILDING_ROADBLOCK }
         { action: HOTKEY_COPY_BUILD, name: "copy_build", keys: [] }
-        { action: HOTKEY_SHOW_ADVISOR_LABOR, name: "show_advisor_labor", keys: ["`"], advisor: ADVISOR_LABOR }
-        { action: HOTKEY_SHOW_ADVISOR_MILITARY, name: "show_advisor_military", keys: ["1", "Kp1"], advisor: ADVISOR_MILITARY }
-        { action: HOTKEY_SHOW_ADVISOR_KINGDOME, name: "show_advisor_kingdome", keys: ["2", "Kp2"], advisor: ADVISOR_KINGDOM }
-        { action: HOTKEY_SHOW_ADVISOR_RATINGS, name: "show_advisor_ratings", keys: ["3", "Kp3"], advisor: ADVISOR_RATINGS }
-        { action: HOTKEY_SHOW_ADVISOR_TRADE, name: "show_advisor_trade", keys: ["4", "Kp4"], advisor: ADVISOR_TRADE }
-        { action: HOTKEY_SHOW_ADVISOR_POPULATION, name: "show_advisor_population", keys: ["5", "Kp5"], advisor: ADVISOR_POPULATION }
-        { action: HOTKEY_SHOW_ADVISOR_HEALTH, name: "show_advisor_health", keys: ["6", "Kp6"], advisor: ADVISOR_HEALTH }
-        { action: HOTKEY_SHOW_ADVISOR_EDUCATION, name: "show_advisor_education", keys: ["7", "Kp7"], advisor: ADVISOR_EDUCATION }
-        { action: HOTKEY_SHOW_ADVISOR_ENTERTAINMENT, name: "show_advisor_entertainment", keys: ["8", "Kp8"], advisor: ADVISOR_ENTERTAINMENT }
-        { action: HOTKEY_SHOW_ADVISOR_RELIGION, name: "show_advisor_religion", keys: ["9", "Kp9"], advisor: ADVISOR_RELIGION }
-        { action: HOTKEY_SHOW_ADVISOR_FINANCIAL, name: "show_advisor_financial", keys: ["0", "Kp0"], advisor: ADVISOR_FINANCIAL }
-        { action: HOTKEY_SHOW_ADVISOR_CHIEF, name: "show_advisor_chief", keys: ["-", "Kp-"], advisor: ADVISOR_CHIEF }
-        { action: HOTKEY_SHOW_ADVISOR_MONUMENTS, name: "show_advisor_monuments", keys: ["="], advisor: ADVISOR_MONUMENTS }
-        { action: HOTKEY_SHOW_ADVISOR_HOUSING, name: "show_advisor_housing", keys: [], advisor: ADVISOR_HOUSING }
-        { action: HOTKEY_SHOW_OVERLAY_WATER, name: "show_overlay_water", keys: ["W"], overlay: OVERLAY_WATER }
-        { action: HOTKEY_SHOW_OVERLAY_FIRE, name: "show_overlay_fire", keys: ["F"], overlay: OVERLAY_FIRE }
-        { action: HOTKEY_SHOW_OVERLAY_DAMAGE, name: "show_overlay_damage", keys: ["D"], overlay: OVERLAY_DAMAGE }
-        { action: HOTKEY_SHOW_OVERLAY_CRIME, name: "show_overlay_crime", keys: ["C"], overlay: OVERLAY_CRIME }
-        { action: HOTKEY_SHOW_OVERLAY_PROBLEMS, name: "show_overlay_problems", keys: ["T"], overlay: OVERLAY_PROBLEMS }
-        { action: HOTKEY_SHOW_OVERLAY_TAX_INCOME, name: "show_overlay_tax_income", keys: ["X"], overlay: OVERLAY_TAX_INCOME }
-        { action: HOTKEY_SHOW_OVERLAY_MALARIA_RISK, name: "show_overlay_malaria_risk", keys: ["Y"], overlay: OVERLAY_MALARIA_RISK }
-        { action: HOTKEY_SHOW_OVERLAY_DISEASE, name: "show_overlay_disease", keys: ["Z"], overlay: OVERLAY_DISEASE }
-        { action: HOTKEY_SHOW_OVERLAY_HIDE_CLIFFS, name: "show_overlay_hide_cliffs", keys: ["H"], overlay: OVERLAY_HIDE_CLIFFS }
+        { action: HOTKEY_SHOW_ADVISOR_LABOR, name: "show_advisor_labor", keys: ["`"], advisor: ADVISOR_LABOR, windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_ADVISORS] }
+        { action: HOTKEY_SHOW_ADVISOR_MILITARY, name: "show_advisor_military", keys: ["1", "Kp1"], advisor: ADVISOR_MILITARY, windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_ADVISORS] }
+        { action: HOTKEY_SHOW_ADVISOR_KINGDOME, name: "show_advisor_kingdome", keys: ["2", "Kp2"], advisor: ADVISOR_KINGDOM, windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_ADVISORS] }
+        { action: HOTKEY_SHOW_ADVISOR_RATINGS, name: "show_advisor_ratings", keys: ["3", "Kp3"], advisor: ADVISOR_RATINGS, windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_ADVISORS] }
+        { action: HOTKEY_SHOW_ADVISOR_TRADE, name: "show_advisor_trade", keys: ["4", "Kp4"], advisor: ADVISOR_TRADE, windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_ADVISORS] }
+        { action: HOTKEY_SHOW_ADVISOR_POPULATION, name: "show_advisor_population", keys: ["5", "Kp5"], advisor: ADVISOR_POPULATION, windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_ADVISORS] }
+        { action: HOTKEY_SHOW_ADVISOR_HEALTH, name: "show_advisor_health", keys: ["6", "Kp6"], advisor: ADVISOR_HEALTH, windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_ADVISORS] }
+        { action: HOTKEY_SHOW_ADVISOR_EDUCATION, name: "show_advisor_education", keys: ["7", "Kp7"], advisor: ADVISOR_EDUCATION, windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_ADVISORS] }
+        { action: HOTKEY_SHOW_ADVISOR_ENTERTAINMENT, name: "show_advisor_entertainment", keys: ["8", "Kp8"], advisor: ADVISOR_ENTERTAINMENT, windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_ADVISORS] }
+        { action: HOTKEY_SHOW_ADVISOR_RELIGION, name: "show_advisor_religion", keys: ["9", "Kp9"], advisor: ADVISOR_RELIGION, windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_ADVISORS] }
+        { action: HOTKEY_SHOW_ADVISOR_FINANCIAL, name: "show_advisor_financial", keys: ["0", "Kp0"], advisor: ADVISOR_FINANCIAL, windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_ADVISORS] }
+        { action: HOTKEY_SHOW_ADVISOR_CHIEF, name: "show_advisor_chief", keys: ["-", "Kp-"], advisor: ADVISOR_CHIEF, windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_ADVISORS] }
+        { action: HOTKEY_SHOW_ADVISOR_MONUMENTS, name: "show_advisor_monuments", keys: ["="], advisor: ADVISOR_MONUMENTS, windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_ADVISORS] }
+        { action: HOTKEY_SHOW_ADVISOR_HOUSING, name: "show_advisor_housing", keys: [], advisor: ADVISOR_HOUSING, windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_ADVISORS] }
+        { action: HOTKEY_SHOW_OVERLAY_WATER, name: "show_overlay_water", keys: ["W"], overlay: OVERLAY_WATER, windows: [HOTKEY_WINDOW_CITY] }
+        { action: HOTKEY_SHOW_OVERLAY_FIRE, name: "show_overlay_fire", keys: ["F"], overlay: OVERLAY_FIRE, windows: [HOTKEY_WINDOW_CITY] }
+        { action: HOTKEY_SHOW_OVERLAY_DAMAGE, name: "show_overlay_damage", keys: ["D"], overlay: OVERLAY_DAMAGE, windows: [HOTKEY_WINDOW_CITY] }
+        { action: HOTKEY_SHOW_OVERLAY_CRIME, name: "show_overlay_crime", keys: ["C"], overlay: OVERLAY_CRIME, windows: [HOTKEY_WINDOW_CITY] }
+        { action: HOTKEY_SHOW_OVERLAY_PROBLEMS, name: "show_overlay_problems", keys: ["T"], overlay: OVERLAY_PROBLEMS, windows: [HOTKEY_WINDOW_CITY] }
+        { action: HOTKEY_SHOW_OVERLAY_TAX_INCOME, name: "show_overlay_tax_income", keys: ["X"], overlay: OVERLAY_TAX_INCOME, windows: [HOTKEY_WINDOW_CITY] }
+        { action: HOTKEY_SHOW_OVERLAY_MALARIA_RISK, name: "show_overlay_malaria_risk", keys: ["Y"], overlay: OVERLAY_MALARIA_RISK, windows: [HOTKEY_WINDOW_CITY] }
+        { action: HOTKEY_SHOW_OVERLAY_DISEASE, name: "show_overlay_disease", keys: ["Z"], overlay: OVERLAY_DISEASE, windows: [HOTKEY_WINDOW_CITY] }
+        { action: HOTKEY_SHOW_OVERLAY_HIDE_CLIFFS, name: "show_overlay_hide_cliffs", keys: ["H"], overlay: OVERLAY_HIDE_CLIFFS, windows: [HOTKEY_WINDOW_CITY] }
         { action: HOTKEY_EDITOR_TOGGLE_BATTLE_INFO, name: "editor_toggle_battle_info", keys: ["Ctrl A"] }
         { action: HOTKEY_LOAD_FILE, name: "load_file", keys: ["Ctrl O"] }
         { action: HOTKEY_SAVE_FILE, name: "save_file", keys: ["Ctrl S"] }
@@ -62,14 +62,14 @@ hotkey_defaults {
         { action: HOTKEY_QUICKLOAD, name: "quickload", keys: [] }
         { action: HOTKEY_ROTATE_BUILDING, name: "rotate_building", keys: ["R"] }
         { action: HOTKEY_CHANGE_BUILDING_VARIANT, name: "change_building_variant", keys: ["Ctrl R"] }
-        { action: HOTKEY_GO_TO_BOOKMARK_1, name: "go_to_bookmark_1", keys: ["F1"] }
-        { action: HOTKEY_GO_TO_BOOKMARK_2, name: "go_to_bookmark_2", keys: ["F2"] }
-        { action: HOTKEY_GO_TO_BOOKMARK_3, name: "go_to_bookmark_3", keys: ["F3"] }
-        { action: HOTKEY_GO_TO_BOOKMARK_4, name: "go_to_bookmark_4", keys: ["F4"] }
-        { action: HOTKEY_SET_BOOKMARK_1, name: "set_bookmark_1", keys: ["Ctrl F1"] }
-        { action: HOTKEY_SET_BOOKMARK_2, name: "set_bookmark_2", keys: ["Ctrl F2"] }
-        { action: HOTKEY_SET_BOOKMARK_3, name: "set_bookmark_3", keys: ["Ctrl F3"] }
-        { action: HOTKEY_SET_BOOKMARK_4, name: "set_bookmark_4", keys: ["Ctrl F4"] }
+        { action: HOTKEY_GO_TO_BOOKMARK_1, name: "go_to_bookmark_1", keys: ["F1"], windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_LEGION] }
+        { action: HOTKEY_GO_TO_BOOKMARK_2, name: "go_to_bookmark_2", keys: ["F2"], windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_LEGION] }
+        { action: HOTKEY_GO_TO_BOOKMARK_3, name: "go_to_bookmark_3", keys: ["F3"], windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_LEGION] }
+        { action: HOTKEY_GO_TO_BOOKMARK_4, name: "go_to_bookmark_4", keys: ["F4"], windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_LEGION] }
+        { action: HOTKEY_SET_BOOKMARK_1, name: "set_bookmark_1", keys: ["Ctrl F1"], windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_LEGION, HOTKEY_WINDOW_TRANSPORT, HOTKEY_WINDOW_WARSHIP] }
+        { action: HOTKEY_SET_BOOKMARK_2, name: "set_bookmark_2", keys: ["Ctrl F2"], windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_LEGION, HOTKEY_WINDOW_TRANSPORT, HOTKEY_WINDOW_WARSHIP] }
+        { action: HOTKEY_SET_BOOKMARK_3, name: "set_bookmark_3", keys: ["Ctrl F3"], windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_LEGION, HOTKEY_WINDOW_TRANSPORT, HOTKEY_WINDOW_WARSHIP] }
+        { action: HOTKEY_SET_BOOKMARK_4, name: "set_bookmark_4", keys: ["Ctrl F4"], windows: [HOTKEY_WINDOW_CITY, HOTKEY_WINDOW_LEGION, HOTKEY_WINDOW_TRANSPORT, HOTKEY_WINDOW_WARSHIP] }
         { action: HOTKEY_CENTER_WINDOW, name: "center_screen", keys: ["F5"] }
         { action: HOTKEY_TOGGLE_FULLSCREEN, name: "toggle_fullscreen_alt", keys: ["F6"] }
         { action: HOTKEY_SAVE_SCREENSHOT, name: "save_screenshot", keys: ["F12"] }

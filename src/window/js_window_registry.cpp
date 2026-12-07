@@ -7,6 +7,7 @@
 #include "graphics/elements/ui_js.h"
 #include "core/log.h"
 #include "city/constants.h"
+#include <algorithm>
 #include <cstring>
 
 hvector<std::unique_ptr<js_building_info_window>, 32> building_windows;
@@ -147,4 +148,9 @@ advisor_window *js_window_registry::get_advisor_window(e_advisor adv) const {
     }
 
     return advisor_windows[adv].get();
+}
+
+bool js_window_registry::is_advisor_window(xstring id) const {
+    return std::any_of(advisor_windows.begin(), advisor_windows.end(),
+      [&id](const std::unique_ptr<js_advisor_window>& w) { return w && w->window_name == id; });
 }

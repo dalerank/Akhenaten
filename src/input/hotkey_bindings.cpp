@@ -28,8 +28,9 @@ struct hotkey_default_row {
     e_advisor advisor = ADVISOR_NONE;
     e_building_type building = BUILDING_NONE;
     e_overlay overlay = OVERLAY_NONE;
+    svector<e_hotkey_window, HOTKEY_WINDOW_MAX> windows;
 };
-ANK_CONFIG_STRUCT(hotkey_default_row, action, name, keys, repeat, advisor, building, overlay)
+ANK_CONFIG_STRUCT(hotkey_default_row, action, name, keys, repeat, advisor, building, overlay, windows)
 
 struct hotkey_defaults_t {
     svector<hotkey_default_row, HOTKEY_MAX_ITEMS> mappings;
@@ -96,6 +97,10 @@ void hotkey_bindings_t::load_defaults() {
         mapping.advisor = row.advisor;
         mapping.building = row.building;
         mapping.overlay = row.overlay;
+        mapping.windows = 0;
+        for (e_hotkey_window window : row.windows) {
+            mapping.windows |= 1u << window;
+        }
         hotkey_mapping_state* states[] = {&mapping.state, &mapping.alt};
         for (size_t i = 0; i < row.keys.size() && i < std::size(states); ++i) {
             if (!key_combination_from_name(row.keys[i].c_str(), states[i]->key, states[i]->modifiers)) {
@@ -185,7 +190,8 @@ static bool hotkey_action_is_arrow(e_hotkey_action action) {
            || action == HOTKEY_ARROW_RIGHT;
 }
 
-hotkey_match hotkey_bindings_t::match(e_key key, e_key_mode modifiers, bool pressed, bool repeat) const {
+hotkey_match hotkey_bindings_t::match(e_key key, e_key_mode modifiers, bool pressed, bool repeat,
+  e_hotkey_window window) const {
     hotkey_match result;
     if (key == KEY_NONE) {
         return result;
@@ -197,6 +203,7 @@ hotkey_match hotkey_bindings_t::match(e_key key, e_key_mode modifiers, bool pres
         }
 
         const bool arrow = hotkey_action_is_arrow(mapping.action);
+        const bool allowed = !mapping.windows || (mapping.windows & (1u << window));
         for (const hotkey_mapping_state& state : {mapping.state, mapping.alt}) {
             if (state.key != key) {
                 continue;
@@ -205,7 +212,7 @@ hotkey_match hotkey_bindings_t::match(e_key key, e_key_mode modifiers, bool pres
                 result.arrows.push_back(mapping.action);
                 break;
             }
-            if (pressed && state.modifiers == modifiers && (!repeat || mapping.repeat)) {
+            if (allowed && pressed && state.modifiers == modifiers && (!repeat || mapping.repeat)) {
                 result.fired.push_back(&mapping);
                 break;
             }

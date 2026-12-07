@@ -12,6 +12,7 @@
 #include "editor/editor.h"
 #include "graphics/window.h"
 #include "input/scroll.h"
+#include "window/js_window_registry.h"
 
 #include <SDL.h>
 
@@ -176,13 +177,33 @@ static void hotkey_fire(const hotkey_mapping& mapping) {
     }
 }
 
+static e_hotkey_window hotkey_current_window() {
+    const xstring id = window_get_id();
+    if (id == "window_city") {
+        return HOTKEY_WINDOW_CITY;
+    }
+    if (id == "window_city_military") {
+        return HOTKEY_WINDOW_LEGION;
+    }
+    if (id == "window_city_transport") {
+        return HOTKEY_WINDOW_TRANSPORT;
+    }
+    if (id == "window_city_warship") {
+        return HOTKEY_WINDOW_WARSHIP;
+    }
+    if (js_window_registry::instance().is_advisor_window(id)) {
+        return HOTKEY_WINDOW_ADVISORS;
+    }
+    return HOTKEY_WINDOW_OTHER;
+}
+
 static void hotkey_handle_key(e_key key, e_key_mode modifiers, bool pressed, bool repeat) {
     if (g_window_manager.window_is("window_hotkey_editor")) {
         events::emit(event_hotkey_editor_key{key, modifiers, pressed});
         return;
     }
 
-    const hotkey_match matched = hotkey_bindings().match(key, modifiers, pressed, repeat);
+    const hotkey_match matched = hotkey_bindings().match(key, modifiers, pressed, repeat, hotkey_current_window());
     for (e_hotkey_action arrow : matched.arrows) {
         scroll_state().arrow(hotkey_arrow_dir(arrow), pressed);
     }

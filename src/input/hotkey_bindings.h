@@ -95,6 +95,18 @@ enum e_hotkey_action {
 
 using e_hotkey_action_tokens_t = token_holder<e_hotkey_action, HOTKEY_NONE, HOTKEY_MAX_ITEMS>;
 
+enum e_hotkey_window {
+    HOTKEY_WINDOW_OTHER = 0,
+    HOTKEY_WINDOW_CITY,
+    HOTKEY_WINDOW_LEGION,
+    HOTKEY_WINDOW_TRANSPORT,
+    HOTKEY_WINDOW_WARSHIP,
+    HOTKEY_WINDOW_ADVISORS,
+    HOTKEY_WINDOW_MAX
+};
+
+using e_hotkey_window_tokens_t = token_holder<e_hotkey_window, HOTKEY_WINDOW_OTHER, HOTKEY_WINDOW_MAX>;
+
 struct hotkey_mapping_state {
     e_key key = KEY_NONE;
     e_key_mode modifiers = KEY_MOD_NONE;
@@ -109,6 +121,7 @@ struct hotkey_mapping {
     e_advisor advisor = ADVISOR_NONE;
     e_building_type building = BUILDING_NONE;
     e_overlay overlay = OVERLAY_NONE;
+    uint32_t windows = 0;
 
     hotkey_mapping() : name("unknown") {}
 };
@@ -128,7 +141,7 @@ public:
     const hotkey_mapping* hotkey_default(e_hotkey_action action) const;
     const hotkey_mapping* hotkey_for_action(e_hotkey_action action) const;
     void set_hotkey(const hotkey_mapping& mapping);
-    hotkey_match match(e_key key, e_key_mode modifiers, bool pressed, bool repeat) const;
+    hotkey_match match(e_key key, e_key_mode modifiers, bool pressed, bool repeat, e_hotkey_window window) const;
 
 private:
     void load_defaults();

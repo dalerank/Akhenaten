@@ -62,3 +62,4 @@ xstring __hotkey_key_display_name(int key, int modifiers) {
 ANK_FUNCTION_2(__hotkey_key_display_name)
 
 e_hotkey_action_tokens_t ANK_CONFIG_ENUM(e_hotkey_action_tokens);
+e_hotkey_window_tokens_t ANK_CONFIG_ENUM(e_hotkey_window_tokens);

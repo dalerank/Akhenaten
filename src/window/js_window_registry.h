@@ -71,4 +71,5 @@ public:
     static js_window_registry& instance();
 
     advisor_window* get_advisor_window(e_advisor adv) const;
+    bool is_advisor_window(xstring id) const;
 };
