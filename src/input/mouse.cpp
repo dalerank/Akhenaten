@@ -1,5 +1,7 @@
 #include "input/mouse.h"
 #include "core/xvalue.h"
+#include "game/game_events.h"
+#include "game/sound_effect.h"
 
 #include "graphics/screen.h"
 #include "input/touch.h"
@@ -134,6 +136,9 @@ void mouse::move_relative(vec2i delta) {
 void mouse::begin_frame(touch_input_t& touch) {
     if (!apply_touch(touch)) {
         determine_button_state();
+    }
+    if (left.went_down && !is_touch) {
+        events::emit(event_sound_effect{SOUND_EFFECT_ICON});
     }
     delta = pos() - prev_pos;
     prev_pos = pos();
