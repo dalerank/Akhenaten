@@ -307,6 +307,53 @@ localization_en = [
   {key:"#TR_CONFIG_ANIMALS", text:"Change animals"}
   {key:"#TR_CONFIG_FLOTSAM", text:"Flotsam"}
   {key:"#TR_GAMEPLAY_GOD_DISABLED", text:"God disabled"}
+  {key:"#TR_KEY_MINUS", text:"Minus"}
+  {key:"#TR_KEY_EQUALS", text:"Equals"}
+  {key:"#TR_KEY_ENTER", text:"Enter"}
+  {key:"#TR_KEY_ESCAPE", text:"Esc"}
+  {key:"#TR_KEY_BACKSPACE", text:"Backspace"}
+  {key:"#TR_KEY_TAB", text:"Tab"}
+  {key:"#TR_KEY_SPACE", text:"Space"}
+  {key:"#TR_KEY_LEFT_BRACKET", text:"Left bracket"}
+  {key:"#TR_KEY_RIGHT_BRACKET", text:"Right bracket"}
+  {key:"#TR_KEY_BACKSLASH", text:"Backslash"}
+  {key:"#TR_KEY_SEMICOLON", text:"Semicolon"}
+  {key:"#TR_KEY_APOSTROPHE", text:"Apostrophe"}
+  {key:"#TR_KEY_GRAVE", text:"Backtick"}
+  {key:"#TR_KEY_COMMA", text:"Comma"}
+  {key:"#TR_KEY_PERIOD", text:"Period"}
+  {key:"#TR_KEY_SLASH", text:"Slash"}
+  {key:"#TR_KEY_INSERT", text:"Insert"}
+  {key:"#TR_KEY_DELETE", text:"Delete"}
+  {key:"#TR_KEY_HOME", text:"Home"}
+  {key:"#TR_KEY_END", text:"End"}
+  {key:"#TR_KEY_PAGE_UP", text:"PageUp"}
+  {key:"#TR_KEY_PAGE_DOWN", text:"PageDown"}
+  {key:"#TR_KEY_RIGHT", text:"Right"}
+  {key:"#TR_KEY_LEFT", text:"Left"}
+  {key:"#TR_KEY_DOWN", text:"Down"}
+  {key:"#TR_KEY_UP", text:"Up"}
+  {key:"#TR_KEY_KP_1", text:"Keypad 1"}
+  {key:"#TR_KEY_KP_2", text:"Keypad 2"}
+  {key:"#TR_KEY_KP_3", text:"Keypad 3"}
+  {key:"#TR_KEY_KP_4", text:"Keypad 4"}
+  {key:"#TR_KEY_KP_5", text:"Keypad 5"}
+  {key:"#TR_KEY_KP_6", text:"Keypad 6"}
+  {key:"#TR_KEY_KP_7", text:"Keypad 7"}
+  {key:"#TR_KEY_KP_8", text:"Keypad 8"}
+  {key:"#TR_KEY_KP_9", text:"Keypad 9"}
+  {key:"#TR_KEY_KP_0", text:"Keypad 0"}
+  {key:"#TR_KEY_KP_PERIOD", text:"Keypad ."}
+  {key:"#TR_KEY_KP_PLUS", text:"Keypad +"}
+  {key:"#TR_KEY_KP_MINUS", text:"Keypad -"}
+  {key:"#TR_KEY_KP_MULTIPLY", text:"Keypad *"}
+  {key:"#TR_KEY_KP_DIVIDE", text:"Keypad /"}
+  {key:"#TR_KEY_NON_US", text:"NonUS"}
+  {key:"#TR_KEY_MOD_CTRL", text:"Ctrl"}
+  {key:"#TR_KEY_MOD_ALT", text:"Alt"}
+  {key:"#TR_KEY_MOD_GUI", text:"Gui"}
+  {key:"#TR_KEY_MOD_CMD", text:"Cmd"}
+  {key:"#TR_KEY_MOD_SHIFT", text:"Shift"}
   {key:"#TR_HOTKEY_TITLE", text:"Hotkeys configuration"}
   {key:"#TR_HOTKEY_LABEL", text:"Hotkey"}
   {key:"#TR_HOTKEY_ALTERNATIVE_LABEL", text:"Alternative"}

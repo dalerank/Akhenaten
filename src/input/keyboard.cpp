@@ -37,21 +37,6 @@ void keyboard_t::set_viewport_to_end() {
     viewport_start = length - maxlen;
 }
 
-pcstr keyboard_t::key_modifier_name(int modifier) {
-    switch (modifier) {
-    case KEY_MOD_CTRL:
-        return "Ctrl";
-    case KEY_MOD_SHIFT:
-        return "Shift";
-    case KEY_MOD_GUI:
-        return platform.is_macos() ? "Cmd" : "Gui";
-    case KEY_MOD_ALT:
-        return "Alt";
-    default:
-        return "";
-    }
-}
-
 e_key_mode keyboard_t::modifiers() {
     return (e_key_mode)platform.key_modifiers();
 }

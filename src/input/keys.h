@@ -114,4 +114,6 @@ bstring64 key_combination_name(e_key key, e_key_mode modifiers);
 
 bool key_combination_from_name(pcstr name, e_key &key, e_key_mode &modifiers);
 
+pcstr key_modifier_display_name(e_key_mode modifier);
+
 bstring128 key_combination_display_name(int key, int modifiers);

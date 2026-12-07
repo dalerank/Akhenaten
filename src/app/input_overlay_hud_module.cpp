@@ -32,16 +32,16 @@ static void collect_input_labels(svector<bstring32, 32>& labels) {
 
     const SDL_Keymod mod = SDL_GetModState();
     if (mod & KMOD_SHIFT) {
-        labels.push_back(keyboard_t::key_modifier_name(KEY_MOD_SHIFT));
+        labels.push_back(key_modifier_display_name(KEY_MOD_SHIFT));
     }
     if (mod & KMOD_CTRL) {
-        labels.push_back(keyboard_t::key_modifier_name(KEY_MOD_CTRL));
+        labels.push_back(key_modifier_display_name(KEY_MOD_CTRL));
     }
     if (mod & KMOD_ALT) {
-        labels.push_back(keyboard_t::key_modifier_name(KEY_MOD_ALT));
+        labels.push_back(key_modifier_display_name(KEY_MOD_ALT));
     }
     if (mod & KMOD_GUI) {
-        labels.push_back(keyboard_t::key_modifier_name(KEY_MOD_GUI));
+        labels.push_back(key_modifier_display_name(KEY_MOD_GUI));
     }
 
     const Uint8* state = SDL_GetKeyboardState(nullptr);

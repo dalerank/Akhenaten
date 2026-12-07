@@ -45,7 +45,6 @@ struct keyboard_t {
     int take_list_scroll(int page_lines);
     void set_text(pcstr text_utf8);
 
-    static pcstr key_modifier_name(int modifier);
     static e_key_mode modifiers();
 
 private:
