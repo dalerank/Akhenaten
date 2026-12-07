@@ -244,7 +244,7 @@ int scroll_t::get_direction(const mouse *m) {
     bool is_inside_window = m->is_inside_window;
     int width = screen_width();
     int height = screen_height();
-    if (game_features::gameopt_fullscreen.to_bool() && m->x < width && m->y < height) {
+    if (window_focused && game_features::gameopt_fullscreen.to_bool() && m->x < width && m->y < height) {
         // For Windows 10, in fullscreen mode, on HiDPI screens, this is needed
         // to get scrolling to work
         is_inside_window = true;
@@ -306,6 +306,13 @@ int scroll_t::get_direction(const mouse *m) {
 
 void scroll_t::set_edge_input(bool enabled) {
     edge_input = enabled;
+}
+
+void scroll_t::set_window_focus(bool focused) {
+    window_focused = focused;
+    if (!focused) {
+        stop();
+    }
 }
 
 bool scroll_t::set_speed_from_input(const mouse* m, type t) {

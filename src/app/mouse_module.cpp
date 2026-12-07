@@ -1,5 +1,6 @@
 #include "app/app.h"
 #include "input/mouse.h"
+#include "input/scroll.h"
 #include "platform/arguments.h"
 
 #include <SDL.h>
@@ -30,6 +31,13 @@ static void handle_window(const SDL_WindowEvent& event) {
         break;
     case SDL_WINDOWEVENT_LEAVE:
         mouse::ref().set_inside_window(false);
+        scroll_state().stop();
+        break;
+    case SDL_WINDOWEVENT_FOCUS_GAINED:
+        scroll_state().set_window_focus(true);
+        break;
+    case SDL_WINDOWEVENT_FOCUS_LOST:
+        scroll_state().set_window_focus(false);
         break;
     }
 }

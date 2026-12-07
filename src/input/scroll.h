@@ -57,6 +57,7 @@ struct scroll_t {
 
     void arrow(arrow_dir which, bool down);
     void set_edge_input(bool enabled);
+    void set_window_focus(bool focused);
 
 private:
     enum class key_state {
@@ -103,6 +104,7 @@ private:
     };
 
     bool edge_input = true;
+    bool window_focused = true;
     bool is_scrolling = false;
     arrows_t arrows;
     drag_t drag;
