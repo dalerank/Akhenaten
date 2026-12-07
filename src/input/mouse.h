@@ -66,5 +66,3 @@ private:
     vec2i prev_pos;
     vec2i delta;
 };
-
-void mouse_set_cursor(int cursor_id);

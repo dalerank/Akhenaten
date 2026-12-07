@@ -28,5 +28,6 @@ struct cursor {
 const cursor* input_cursor_data(cursor_shape cursor_id, cursor_scale scale);
 color input_cursor_color(char symbol);
 int input_cursor_generation();
+void mouse_set_cursor(int cursor_id);
 
 void input_cursor_update(xstring window);

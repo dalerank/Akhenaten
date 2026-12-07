@@ -9,7 +9,6 @@
 #include "figure/formation.h"
 #include "figuretype/figure_transport_ship.h"
 #include "grid/terrain.h"
-#include "input/mouse.h"
 #include "widget/widget_city.h"
 #include "window/window_city_transport.h"
 

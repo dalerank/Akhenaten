@@ -218,7 +218,6 @@ figure/figure.cpp -> graphics/elements/tooltip.h
 figure/figure.cpp -> graphics/painter.h
 figure/figure.cpp -> graphics/view/view.h
 figure/figure.cpp -> sound/sound_walker.h
-figure/figure.cpp -> widget/widget_city.h
 figure/figure.h -> graphics/animation.h
 figure/figure.h -> graphics/image_desc.h
 figure/figure.h -> sound/sound_walker.h

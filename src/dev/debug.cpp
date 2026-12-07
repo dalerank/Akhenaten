@@ -42,6 +42,9 @@
 #include "graphics/elements/ui.h"
 #include "graphics/screen.h"
 #include "city/city_figures.h"
+#include "figure/figure.h"
+#include "input/mouse.h"
+#include "widget/widget_city.h"
 
 #include "core/xvalue.h"
 #include "js/js_game.h"
@@ -71,6 +74,16 @@ declare_console_command(add_beer, game_cheat_add_resource<RESOURCE_BEER>);
 declare_console_command(add_barley, game_cheat_add_resource<RESOURCE_BARLEY>);
 declare_console_command(add_bricks, game_cheat_add_resource<RESOURCE_BRICKS>);
 declare_console_command(add_timber, game_cheat_add_resource<RESOURCE_TIMBER>);
+
+declare_console_command_p(create_figure) {
+    int f_type = args.next_int(0);
+    if (!f_type) {
+        return;
+    }
+
+    tile2i current_tile = screen_city().update_city_view_coords(mouse::get());
+    figure_create((e_figure_type)f_type, current_tile, 1);
+}
 
 static const uint8_t* font_test_str = (uint8_t*)(char*)"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!\"%*()-+=:;'?\\/,._äáàâëéèêïíìîöóòôüúùûçñæßÄÉÜÑÆŒœÁÂÀÊÈÍÎÌÓÔÒÖÚÛÙ¡¿^°ÅØåø";
 static const uint8_t* font_test_str_ascii = (uint8_t*)(char*)"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!\"%*()-+=:;'?\\/,._";

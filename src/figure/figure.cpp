@@ -24,7 +24,6 @@
 #include "graphics/view/view.h"
 #include "core/object_property.h"
 #include "core/profiler.h"
-#include "widget/widget_city.h"
 #include "figuretype/editor.h"
 #include "graphics/painter.h"
 #include "game/game_config.h"
@@ -68,19 +67,6 @@ declare_console_command_p(kill_all_figures) {
     }
 
     events::emit(event_city_warning{ "Killed all walkers" });
-}
-
-declare_console_command_p(create_figure) {
-    int f_type = args.next_int(0);
-
-    if (!f_type) {
-        return;
-    }
-
-    const mouse& m = mouse::get();
-    tile2i current_tile = screen_city().update_city_view_coords(m);
-    ;
-    figure_create((e_figure_type)f_type, current_tile, 1);
 }
 
 bool figure::do_exitbuilding(bool invisible, short NEXT_ACTION, short FAIL_ACTION) {
