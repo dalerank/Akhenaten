@@ -37,7 +37,16 @@ struct city_sounds_t {
     time_millis last_update_time;
     std::array<city_sound_channel, 96> channels;
     std::array<xstring, 96> names;
+    std::array<bool, 96> streams;
     std::array<int16_t, BUILDING_MAX> building_channels;
+};
+
+struct city_stream_t {
+    std::array<int, 96> volume{};
+    std::array<bool, 96> closed{};
+    time_millis last_step = 0;
+
+    void reset();
 };
 
 struct city_ambient_t {
@@ -74,18 +83,22 @@ struct city_ambient_t {
 struct sound_city_t {
     city_sounds_t sounds;
     city_ambient_t ambient;
+    city_stream_t stream;
     sound_view_queue_t view_queue;
 
     void init();
     void clear_names();
-    void set_name(int channel, xstring id);
+    void set_name(int channel, xstring id, bool is_stream);
     int channel(const xstring& id) const;
     void stop();
     void add_channel(int system_channel_index, int direction);
     int mark_building_view(building* b, int direction);
     void mark_terrain_view(int terrain, int grid_offset, int direction);
     void decay_views();
-    void play();
+    void play(bool scrolling);
+    int channel_volume(int channel, int city_volume) const;
+    bool stream_step_due(time_millis now);
+    bool fade_stream_volume(int& volume, bool scrolling, int city_volume) const;
     void ambient_note(int channel, vec2i pixel);
     void ambient_reset();
     const char* ambient_summary() const;
@@ -95,6 +108,10 @@ private:
     int building_type_channel(building* b);
     int zoo_ambient_channel();
     bool ambient_play();
+    void play_channel(int index);
+    void reopen_streams();
+    void fade_streams(bool scrolling);
+    void play_samples(bool scrolling);
 };
 
 sound_city_t& sound_city();

@@ -39,15 +39,17 @@ sound_city_t& sound_city() {
 
 void sound_city_t::clear_names() {
     sounds.names.fill(xstring());
+    sounds.streams.fill(false);
     sounds.building_channels.fill(-1);
 }
 
-void sound_city_t::set_name(int channel, xstring id) {
+void sound_city_t::set_name(int channel, xstring id, bool is_stream) {
     const int index = channel - SOUND_CHANNEL_CITY_MIN;
     if (index < 0 || index >= MAX_CHANNELS) {
         return;
     }
     sounds.names[index] = id;
+    sounds.streams[index] = is_stream;
 }
 
 int sound_city_t::channel(const xstring& id) const {
@@ -87,10 +89,12 @@ void sound_city_t::init() {
         channel.last_played_time = 35000;
         channel.channel = i++;
     }
+    stream.reset();
 }
 
 void sound_city_t::stop() {
     sound_manager().stop_city_channels();
+    stream.reset();
 }
 
 int sound_city_t::building_type_channel(building* b) {
@@ -196,7 +200,7 @@ void sound_city_t::decay_views() {
     }
 }
 
-static void sound_city_play_channel(int channel, int direction) {
+static void sound_city_play_channel(int channel, int direction, int volume) {
     if (!game_features::gameopt_sound_city_enabled.to_bool()) {
         return;
     }
@@ -227,22 +231,130 @@ static void sound_city_play_channel(int channel, int direction) {
         break;
     }
 
-    sound_manager().play_channel_panned(channel, game_features::gameopt_sound_city_volume.to_int(), left_pan,
-      right_pan);
+    sound_manager().play_channel_panned(channel, volume, left_pan, right_pan);
 }
 
-void sound_city_t::play() {
+struct city_stream_config_t {
+    int fade_step_ms = 20;
+    int fade_down_step = 5;
+    int fade_up_step = 5;
+    int floor_volume = 0;
+    int full_volume = 100;
+};
+ANK_CONFIG_STRUCT(city_stream_config_t, fade_step_ms, fade_down_step, fade_up_step, floor_volume, full_volume)
+city_stream_config_t ANK_VARIABLE_N(g_city_stream_config, "city_stream");
+
+void city_stream_t::reset() {
+    volume.fill(0);
+    closed.fill(false);
+    last_step = 0;
+}
+
+static int city_volume_setting() {
+    return calc_bound(game_features::gameopt_sound_city_volume.to_int(), 0, 100);
+}
+
+int sound_city_t::channel_volume(int channel, int city_volume) const {
+    const int index = channel - SOUND_CHANNEL_CITY_MIN;
+    if (index < 0 || index >= MAX_CHANNELS || !sounds.streams[index]) {
+        return city_volume;
+    }
+    return std::min(stream.volume[index], city_volume);
+}
+
+bool sound_city_t::stream_step_due(time_millis now) {
+    const int elapsed = (int)(now - stream.last_step);
+    if (elapsed >= 0 && elapsed < g_city_stream_config.fade_step_ms) {
+        return false;
+    }
+    stream.last_step = now;
+    return true;
+}
+
+bool sound_city_t::fade_stream_volume(int& volume, bool scrolling, int city_volume) const {
+    const auto& cfg = g_city_stream_config;
+    if (scrolling) {
+        volume -= cfg.fade_down_step;
+        return volume >= cfg.floor_volume;
+    }
+    if (volume < cfg.full_volume) {
+        volume = std::min(volume + cfg.fade_up_step, city_volume);
+    }
+    return true;
+}
+
+void sound_city_t::play_channel(int index) {
+    const city_sound_channel& ch = sounds.channels[index];
+    int direction;
+    if (ch.direction_views[SOUND_DIRECTION_CENTER] > 10) {
+        direction = SOUND_DIRECTION_CENTER;
+    } else if (ch.direction_views[SOUND_DIRECTION_LEFT] > 10) {
+        direction = SOUND_DIRECTION_LEFT;
+    } else if (ch.direction_views[SOUND_DIRECTION_RIGHT] > 10) {
+        direction = SOUND_DIRECTION_RIGHT;
+    } else {
+        direction = SOUND_DIRECTION_CENTER;
+    }
+
+    if (sounds.streams[index] && !sound_manager().is_channel_playing(ch.channel)) {
+        stream.volume[index] = 0;
+    }
+    sound_city_play_channel(ch.channel, direction, channel_volume(ch.channel, city_volume_setting()));
+}
+
+void sound_city_t::reopen_streams() {
+    for (int i = 0; i < MAX_CHANNELS; i++) {
+        if (!stream.closed[i]) {
+            continue;
+        }
+        stream.closed[i] = false;
+        if (sounds.channels[i].available) {
+            play_channel(i);
+        }
+    }
+}
+
+void sound_city_t::fade_streams(bool scrolling) {
+    std::array<bool, MAX_CHANNELS> playing{};
+    bool any_playing = false;
+    for (int i = 0; i < MAX_CHANNELS; i++) {
+        playing[i] = sounds.streams[i] && sound_manager().is_channel_playing(SOUND_CHANNEL_CITY_MIN + i);
+        any_playing |= playing[i];
+    }
+    if (!any_playing || !stream_step_due(time_get_millis())) {
+        return;
+    }
+
+    const int city_volume = city_volume_setting();
+    for (int i = 0; i < MAX_CHANNELS; i++) {
+        if (playing[i] && !fade_stream_volume(stream.volume[i], scrolling, city_volume)) {
+            sound_manager().stop_city_channel(SOUND_CHANNEL_CITY_MIN + i);
+            stream.volume[i] = 0;
+            stream.closed[i] = true;
+        }
+    }
+}
+
+void sound_city_t::play(bool scrolling) {
     if (ambient_play()) {
         return;
     }
 
+    if (!scrolling) {
+        reopen_streams();
+    }
+    fade_streams(scrolling);
+    play_samples(scrolling);
+}
+
+void sound_city_t::play_samples(bool scrolling) {
     auto& channels = sounds.channels;
     time_millis now = time_get_millis();
     for (int i = 0; i < MAX_CHANNELS; i++) {
         channels[i].should_play = 0;
         if (channels[i].available) {
             channels[i].available = 0;
-            if (channels[i].total_views >= channels[i].views_threshold) {
+            if (channels[i].total_views >= channels[i].views_threshold && !(scrolling && sounds.streams[i])) {
                 if (now - channels[i].last_played_time >= channels[i].delay_millis)
                     channels[i].should_play = 1;
             }
@@ -274,20 +386,7 @@ void sound_city_t::play() {
         return;
     }
 
-    // always only one channel available... use it
-    int channel = channels[max_sound_id].channel;
-    int direction;
-    if (channels[max_sound_id].direction_views[SOUND_DIRECTION_CENTER] > 10) {
-        direction = SOUND_DIRECTION_CENTER;
-    } else if (channels[max_sound_id].direction_views[SOUND_DIRECTION_LEFT] > 10) {
-        direction = SOUND_DIRECTION_LEFT;
-    } else if (channels[max_sound_id].direction_views[SOUND_DIRECTION_RIGHT] > 10) {
-        direction = SOUND_DIRECTION_RIGHT;
-    } else {
-        direction = SOUND_DIRECTION_CENTER;
-    }
-
-    sound_city_play_channel(channel, direction);
+    play_channel(max_sound_id);
     sounds.last_update_time = now;
     channels[max_sound_id].last_played_time = now;
     channels[max_sound_id].total_views = 0;

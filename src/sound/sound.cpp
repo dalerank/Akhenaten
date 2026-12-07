@@ -58,7 +58,7 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_city_sounds) {
     sound_city().clear_names();
     int channel = SOUND_CHANNEL_CITY_MIN;
     g_config_arch.r_array("city_sounds", [&channel](archive arch) {
-        sound_city().set_name(channel, arch.r_string("id"));
+        sound_city().set_name(channel, arch.r_string("id"), arch.r_bool("stream"));
         xstring path = arch.r_string("p");
         sound_manager().update_channel(channel, path.c_str());
         ++channel;
@@ -290,7 +290,9 @@ void sound_manager_t::begin_frame() {
         // The enhanced city ambience sets each voice's volume itself (sound_city_play).
         if (!game_features::gameplay_enhanced_city_ambient) {
             const auto city_volume = calc_bound(game_features::gameopt_sound_city_volume.to_int(), 0, 100);
-            set_volume(SOUND_CHANNEL_CITY_MIN, SOUND_CHANNEL_CITY_MAX, city_volume);
+            for (int i = SOUND_CHANNEL_CITY_MIN; i <= SOUND_CHANNEL_CITY_MAX; i++) {
+                set_channel_volume(i, sound_city().channel_volume(i, city_volume));
+            }
         }
 
         const auto effects_volume = calc_bound(game_features::gameopt_sound_effects_volume.to_int(), 0, 100);

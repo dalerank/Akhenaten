@@ -1,11 +1,11 @@
 log_info("akhenaten: city sounds started")
 
 city_sounds = [
-  { id: "house_slum", p: "Ambient/HOUSING1.MP3" }
-  { id: "house_poor", p: "Ambient/HOUSING2.MP3" }
-  { id: "house_medium", p: "Ambient/HOUSING3.MP3" }
-  { id: "house_good", p: "Ambient/HOUSING4.MP3" }
-  { id: "house_posh", p: "Ambient/HOUSING5.MP3" }
+  { id: "house_slum", p: "Ambient/HOUSING1.MP3", stream: true }
+  { id: "house_poor", p: "Ambient/HOUSING2.MP3", stream: true }
+  { id: "house_medium", p: "Ambient/HOUSING3.MP3", stream: true }
+  { id: "house_good", p: "Ambient/HOUSING4.MP3", stream: true }
+  { id: "house_posh", p: "Ambient/HOUSING5.MP3", stream: true }
   { id: "booth", p: "Wavs/JUGGLER.WAV" }
   { id: "bandstand", p: "Wavs/DANCE.WAV" }
   { id: "pavilion" }
@@ -55,7 +55,7 @@ city_sounds = [
   { id: "river" }
   { id: "hunter_lodge", p: "Wavs/LO_HUNT.WAV" }
   { id: "police", p: "Wavs/POLICE.WAV" }
-  { id: "rock", p: "Ambient/ROCK.MP3" }
+  { id: "rock", p: "Ambient/ROCK.MP3", stream: true }
   { id: "statue", p: "Wavs/STATUE1.WAV" }
   { id: "tax_collector", p: "Wavs/TAXFARM.WAV" }
   { id: "mansion" }
@@ -63,9 +63,9 @@ city_sounds = [
   { id: "water", p: "Wavs/WATER1.WAV" }
   { id: "shrub" }
   { id: "canal", p: "Wavs/WATER1.WAV" }
-  { id: "meadow", p: "Ambient/MEADOW.MP3" }
-  { id: "floodplain", p: "Ambient/floodplain.mp3" }
-  { id: "marshland", p: "Ambient/vegetation.mp3" }
+  { id: "meadow", p: "Ambient/MEADOW.MP3", stream: true }
+  { id: "floodplain", p: "Ambient/floodplain.mp3", stream: true }
+  { id: "marshland", p: "Ambient/vegetation.mp3", stream: true }
   { id: "chickfarm", p: "Wavs/chickfarm.wav" }
   { id: "cowfarm", p: "Wavs/cowfarm_r.wav" }
   { id: "lettuce_farm", p: "Wavs/lettucefarm.wav" }
@@ -110,6 +110,14 @@ city_ambient = {
   gap_min_ms: 400     // random pause before a voice replays its sample
   gap_max_ms: 2500
   full_tiles: 16      // drawn tiles of a sample at which its gain is no longer reduced
+}
+
+city_stream = {
+  fade_step_ms: 20
+  fade_down_step: 5
+  fade_up_step: 5
+  floor_volume: 0
+  full_volume: 100
 }
 
 sound_effect_files = [
