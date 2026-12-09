@@ -25,7 +25,7 @@ struct city_mode_t {
     e_transport_pick_mode pick = TRANSPORT_PICK_MOVE;
 };
 
-void city_mode_select(const city_mode_t& mode);
+void window_city_mode_show(const city_mode_t& mode);
 const city_mode_t& city_mode_selected();
 city_mode_t city_mode_active();
 xstring city_mode_window_id(e_city_mode mode);

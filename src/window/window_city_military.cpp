@@ -1,48 +1,12 @@
 #include "window_city.h"
 #include "window_city_military.h"
 #include "window_city_mode.h"
-#include "city/city_warnings.h"
-#include "widget/widget_city.h"
-#include "widget/widget_minimap.h"
-#include "widget/sidebar/common.h"
-#include "widget/widget_sidebar.h"
-#include "widget/widget_figure_follow.h"
-#include "graphics/window.h"
 #include "js/js_register.h"
 #include "grid/point.h"
 #include "figure/formation.h"
 #include "figure/figure.h"
 #include "city/object_info.h"
 #include "window/window_info.h"
-#include "sound/sound.h"
-
-void draw_foreground_military(int) {
-    js_call_event_handlers("top_menu_draw", {});
-    window_city_draw();
-    widget_sidebar_city_draw_foreground_military();
-    window_city::instance().draw_paused_panel();
-    window_city_draw_time_left_panel();
-    figure_follow().draw_panel();
-}
-
-void window_city_military_show(int legion_formation_id) {
-    city_mode_select({CITY_MODE_LEGION, legion_formation_id});
-
-    static window_type window = {"window_city_military",
-      [](int flags) { window_city::instance().draw_background(flags); }, draw_foreground_military,
-      [](auto m, auto h) {
-          window_city_handle_hotkeys(h);
-          if (figure_follow().handle_escape(h) || figure_follow().handle_mouse(m)) {
-              return;
-          }
-          screen_city().handle_input_military(m, h, city_mode_selected().target_id);
-      },
-      [](auto c) { screen_city().draw_tooltip(c); }};
-    window.sim_time_runs = true;
-    window.city_sounds = true;
-
-    window_show(&window);
-}
 
 static e_formation_layout legion_order_layout(const formation* m, e_hotkey_action action) {
     const bool charioteer = m->figure_type == FIGURE_FCHARIOTEER;
@@ -114,6 +78,6 @@ void window_city_military_order(e_hotkey_action action, bool from_info) {
     if (layout == FORMATION_MOP_UP) {
         window_city_show();
     } else {
-        window_city_military_show(formation_id);
+        window_city_mode_show({CITY_MODE_LEGION, formation_id});
     }
 }

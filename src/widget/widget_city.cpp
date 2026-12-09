@@ -60,9 +60,7 @@
 #include "widget/widget_minimap.h"
 #include "window/window_building_info.h"
 #include "window/window_city.h"
-#include "window/window_city_military.h"
-#include "window/window_city_warship.h"
-#include "window/window_city_transport.h"
+#include "window/window_city_mode.h"
 #include "figuretype/figure_war_ship.h"
 #include "figuretype/figure_transport_ship.h"
 #include "figuretype/figure_enemy_transport.h"
@@ -1183,7 +1181,7 @@ bool screen_city_t::handle_legion_click(tile2i tile) {
     }
 
     if (formation_id > 0 && !formations().get(formation_id)->in_distant_battle) {
-        window_city_military_show(formation_id);
+        window_city_mode_show({CITY_MODE_LEGION, formation_id});
         return true;
     }
 
@@ -1452,7 +1450,7 @@ bool screen_city_t::handle_warship_click(tile2i tile) {
     while (figure_id > 0) {
         figure *f = ::figure_get(figure_id);
         if (f->state == FIGURE_STATE_ALIVE && smart_cast<figure_warship>(f)) {
-            window_city_warship_show(figure_id);
+            window_city_mode_show({CITY_MODE_WARSHIP, figure_id});
             return true;
         }
         figure_id = (figure_id != f->next_figure) ? f->next_figure : 0;
@@ -1527,7 +1525,7 @@ bool screen_city_t::handle_transport_click(tile2i tile) {
     while (figure_id > 0) {
         figure *f = ::figure_get(figure_id);
         if (f->state == FIGURE_STATE_ALIVE && smart_cast<figure_transport_ship>(f)) {
-            window_city_transport_show(figure_id, TRANSPORT_PICK_MOVE);
+            window_city_mode_show({CITY_MODE_TRANSPORT, figure_id, TRANSPORT_PICK_MOVE});
             return true;
         }
         figure_id = (figure_id != f->next_figure) ? f->next_figure : 0;

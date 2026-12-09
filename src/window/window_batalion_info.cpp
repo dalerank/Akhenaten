@@ -13,7 +13,7 @@
 #include "grid/building.h"
 #include "graphics/window.h"
 #include "window/window_city.h"
-#include "window/window_city_military.h"
+#include "window/window_city_mode.h"
 #include "graphics/view/view.h"
 #include "sound/sound.h"
 #include "core/calc.h"
@@ -107,7 +107,7 @@ void batalion_info_window::change_layout(e_formation_layout new_layout) {
         sound_speech().play_file("Wavs/WEAPON.WAV");
         break;
     }
-    window_city_military_show(b->formation_id);
+    window_city_mode_show({CITY_MODE_LEGION, b->formation_id});
     update_layout();
 }
 
