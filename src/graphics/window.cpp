@@ -9,6 +9,7 @@
 #include "graphics/render_stats.h"
 #include "core/tokenum.h"
 #include "graphics/elements/ui_js.h"
+#include "graphics/elements/ui_imgui.h"
 #include "game/game_events.h"
 
 windows_manager_t g_window_manager;
@@ -142,6 +143,7 @@ void windows_manager_t::handle_tooltip(const mouse *m) {
 void window_draw() {
     auto& data = g_window_manager;
     ui::begin_frame();
+    ui::imgui_frame_begin();
 
     window_type* w = data.current_window;
     if (!w) {

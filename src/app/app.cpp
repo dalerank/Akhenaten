@@ -16,6 +16,7 @@
 #include "widget/debug_console.h"
 #include "graphics/screenshot.h"
 #include "graphics/elements/ui.h"
+#include "graphics/elements/ui_imgui.h"
 #include "core/log.h"
 #include "js/js_events.h"
 #include "js/js_register.h"
@@ -170,6 +171,7 @@ void application_t::handle_hud_end(hud_end_context_t* context) {
         handler(context);
     }
     ui::flush_commands();
+    ui::imgui_frame_end();
 }
 
 void application_t::subscribe_events() {

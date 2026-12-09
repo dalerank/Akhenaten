@@ -16,6 +16,8 @@ namespace ui {
     e_ui_backend backend();
     bool parse_backend(pcstr name, e_ui_backend& out);
 
+    void imgui_frame_begin();
+    void imgui_frame_end();
     void imgui_begin_pass();
     void imgui_end_pass();
     void imgui_shutdown();

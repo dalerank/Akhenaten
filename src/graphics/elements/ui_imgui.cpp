@@ -5,6 +5,7 @@
 #include "graphics/render_device.h"
 #include "graphics/screen.h"
 #include "graphics/window.h"
+#include "input/mouse.h"
 
 #include "imgui.h"
 
@@ -115,8 +116,8 @@ namespace ui {
         struct ui_imgui_t final : render_sink_t {
             e_ui_backend backend = UI_BACKEND_LEGACY;
             ImGuiContext* context = nullptr;
-            ImGuiContext* outer = nullptr;
             ImDrawList* draw_list = nullptr;
+            ImDrawList* pass_list = nullptr;
             std::vector<render_material_t> materials;
             std::vector<queued_sprite_t> sprites;
             std::vector<std::function<void()>> calls;
@@ -125,6 +126,7 @@ namespace ui {
             bool clip_pushed = false;
             bool texture_pushed = false;
             bool active = false;
+            bool frame_open = false;
 
             void create_context() {
                 ImGuiContext* previous = ImGui::GetCurrentContext();
@@ -241,59 +243,94 @@ namespace ui {
                 return render_material_t{texture_of(id), (int)g_render.straight_alpha(), false};
             }
 
-            void render(ImDrawData* data) {
+            void update_textures(ImDrawData* data) {
                 if (data->Textures) {
                     for (ImTextureData* tex : *data->Textures) {
                         update_imgui_texture(tex);
                     }
                 }
-                const vec2i display{(int)data->DisplaySize.x, (int)data->DisplaySize.y};
-                const rect device_clip = g_render.clip_rectangle();
-                for (const ImDrawList* list : data->CmdLists) {
-                    const ImDrawVert* vertices = list->VtxBuffer.Data;
-                    const ImDrawIdx* indices = list->IdxBuffer.Data;
-                    for (const ImDrawCmd& cmd : list->CmdBuffer) {
-                        if (cmd.UserCallback) {
-                            if (cmd.UserCallback != ImDrawCallback_ResetRenderState) {
-                                cmd.UserCallback(list, &cmd);
-                            }
-                            continue;
+            }
+
+            void render_list(const ImDrawList* list, vec2i display) {
+                const ImDrawVert* vertices = list->VtxBuffer.Data;
+                const ImDrawIdx* indices = list->IdxBuffer.Data;
+                for (const ImDrawCmd& cmd : list->CmdBuffer) {
+                    if (cmd.UserCallback) {
+                        if (cmd.UserCallback != ImDrawCallback_ResetRenderState) {
+                            cmd.UserCallback(list, &cmd);
                         }
-                        if (cmd.ElemCount == 0) {
-                            continue;
-                        }
-                        if (
-                          is_material_texture_id(cmd.GetTexID()) && list == draw_list && replay_sprites(cmd, indices)) {
-                            continue;
-                        }
-                        bool empty = false;
-                        const rect r = draw_clip(cmd.ClipRect, display, empty);
-                        if (empty) {
-                            continue;
-                        }
-                        const ImDrawVert* v = vertices + cmd.VtxOffset;
-                        const render_geometry_t geometry{&v->pos.x, (int)sizeof(ImDrawVert), (const SDL_Color*)&v->col,
-                          (int)sizeof(ImDrawVert), &v->uv.x, (int)sizeof(ImDrawVert),
-                          list->VtxBuffer.Size - (int)cmd.VtxOffset, indices + cmd.IdxOffset, (int)cmd.ElemCount,
-                          (int)sizeof(ImDrawIdx)};
-                        g_render.draw_geometry(material_of(cmd.GetTexID()), geometry, r);
+                        continue;
                     }
+                    if (cmd.ElemCount == 0) {
+                        continue;
+                    }
+                    if (is_material_texture_id(cmd.GetTexID()) && list == draw_list && replay_sprites(cmd, indices)) {
+                        continue;
+                    }
+                    bool empty = false;
+                    const rect r = draw_clip(cmd.ClipRect, display, empty);
+                    if (empty) {
+                        continue;
+                    }
+                    const ImDrawVert* v = vertices + cmd.VtxOffset;
+                    const render_geometry_t geometry{&v->pos.x, (int)sizeof(ImDrawVert), (const SDL_Color*)&v->col,
+                      (int)sizeof(ImDrawVert), &v->uv.x, (int)sizeof(ImDrawVert),
+                      list->VtxBuffer.Size - (int)cmd.VtxOffset, indices + cmd.IdxOffset, (int)cmd.ElemCount,
+                      (int)sizeof(ImDrawIdx)};
+                    g_render.draw_geometry(material_of(cmd.GetTexID()), geometry, r);
+                }
+            }
+
+            void render_lists(const ImDrawList* const* lists, int count, vec2i display) {
+                const rect device_clip = g_render.clip_rectangle();
+                for (int i = 0; i < count; ++i) {
+                    render_list(lists[i], display);
                 }
                 set_device_clip(device_clip);
             }
 
-            void begin_pass() {
-                if (backend != UI_BACKEND_IMGUI || active) {
+            struct context_scope {
+                ImGuiContext* previous;
+                explicit context_scope(ImGuiContext* ctx) : previous(ImGui::GetCurrentContext()) {
+                    ImGui::SetCurrentContext(ctx);
+                }
+                ~context_scope() { ImGui::SetCurrentContext(previous); }
+            };
+
+            void feed_input() {
+                ImGuiIO& io = ImGui::GetIO();
+                const mouse& m = mouse::get();
+                if (m.is_inside_window) {
+                    io.AddMousePosEvent((float)m.x, (float)m.y);
+                } else {
+                    io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
+                }
+                const mouse_button* buttons[] = {&m.left, &m.right, &m.middle};
+                for (int i = 0; i < 3; ++i) {
+                    if (buttons[i]->went_down) {
+                        io.AddMouseButtonEvent(i, true);
+                    }
+                    if (buttons[i]->went_up) {
+                        io.AddMouseButtonEvent(i, false);
+                    }
+                }
+            }
+
+            void begin_frame() {
+                if (backend == UI_BACKEND_LEGACY) {
                     return;
+                }
+                if (frame_open) {
+                    end_frame();
                 }
                 if (!context) {
                     create_context();
                 }
-                outer = ImGui::GetCurrentContext();
-                ImGui::SetCurrentContext(context);
+                context_scope scope(context);
                 ImGuiIO& io = ImGui::GetIO();
                 io.DisplaySize = ImVec2((float)screen_width(), (float)screen_height());
                 io.DeltaTime = 1.0f / 60.0f;
+                feed_input();
                 ImGui::NewFrame();
                 ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
                 ImGui::SetNextWindowSize(io.DisplaySize);
@@ -303,8 +340,39 @@ namespace ui {
                   ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoSavedSettings
                     | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing
                     | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNav);
-                draw_list = ImGui::GetWindowDrawList();
-                ImGui::SetCurrentContext(outer);
+                ImGui::PopStyleVar(2);
+                frame_open = true;
+            }
+
+            void end_frame() {
+                if (!frame_open) {
+                    return;
+                }
+                end_pass();
+                context_scope scope(context);
+                ImGui::End();
+                ImGui::Render();
+                ImDrawData* data = ImGui::GetDrawData();
+                update_textures(data);
+                render_lists(data->CmdLists.Data, data->CmdLists.Size,
+                  {(int)data->DisplaySize.x, (int)data->DisplaySize.y});
+                frame_open = false;
+            }
+
+            void begin_pass() {
+                if (backend != UI_BACKEND_IMGUI || active) {
+                    return;
+                }
+                if (!frame_open) {
+                    begin_frame();
+                }
+                context_scope scope(context);
+                if (!pass_list) {
+                    pass_list = IM_NEW(ImDrawList)(ImGui::GetDrawListSharedData());
+                }
+                pass_list->_ResetForNewFrame();
+                pass_list->PushClipRectFullScreen();
+                draw_list = pass_list;
                 active = true;
                 g_render.set_sink(this);
             }
@@ -322,12 +390,7 @@ namespace ui {
                     draw_list->PopTexture();
                     texture_pushed = false;
                 }
-                ImGui::SetCurrentContext(context);
-                ImGui::End();
-                ImGui::PopStyleVar(2);
-                ImGui::Render();
-                render(ImGui::GetDrawData());
-                ImGui::SetCurrentContext(outer);
+                render_lists(&pass_list, 1, {screen_width(), screen_height()});
                 draw_list = nullptr;
                 materials.clear();
                 sprites.clear();
@@ -339,7 +402,9 @@ namespace ui {
                 if (!context) {
                     return;
                 }
-                end_pass();
+                end_frame();
+                IM_DELETE(pass_list);
+                pass_list = nullptr;
                 ImGuiContext* previous = ImGui::GetCurrentContext();
                 if (previous == context) {
                     previous = nullptr;
@@ -394,6 +459,14 @@ namespace ui {
 
     void imgui_end_pass() {
         g_ui_imgui.end_pass();
+    }
+
+    void imgui_frame_begin() {
+        g_ui_imgui.begin_frame();
+    }
+
+    void imgui_frame_end() {
+        g_ui_imgui.end_frame();
     }
 
     void imgui_shutdown() {
