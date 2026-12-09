@@ -75,6 +75,7 @@ static void city_mode_handle_input(e_city_mode mode, const mouse* m, const hotke
 }
 
 void window_city_mode_show(const city_mode_t& mode) {
+    const bool switching_mode = city_mode_active().mode != CITY_MODE_NORMAL;
     g_city_mode = mode;
 
     const e_city_mode kind = mode.mode;
@@ -85,5 +86,9 @@ void window_city_mode_show(const city_mode_t& mode) {
     window.sim_time_runs = kind != CITY_MODE_TRANSPORT;
     window.city_sounds = kind != CITY_MODE_TRANSPORT;
 
-    window_show(&window);
+    if (switching_mode) {
+        window_replace_top(&window);
+    } else {
+        window_show(&window);
+    }
 }

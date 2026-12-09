@@ -54,22 +54,8 @@ xstring window_get_id_at_depth(int depth) {
     return data.window_queue[data.index_at_depth(depth)].id;
 }
 
-void window_show(const window_type* window) {
+static void install_top_window(const window_type* window) {
     auto& data = g_window_manager;
-    reset_input();
-    ui::stop_active_input();
-    ui::clear_active_elements();
-
-    if (window->stack_root) {
-        data.depth = 0;
-    } else if (data.depth == window_stack_capacity) {
-        logs::error("window_show: %d windows open, '%s' is dropped from the bottom to show '%s'", window_stack_capacity,
-          data.window_queue[data.index_at_depth(data.depth - 1)].id.c_str(), window->id.c_str());
-        --data.depth;
-    }
-    data.queue_index = data.index_at_depth(-1);
-    ++data.depth;
-
     data.window_queue[data.queue_index] = *window;
     window_type& shown = data.window_queue[data.queue_index];
     if (!shown.draw_background) {
@@ -82,6 +68,40 @@ void window_show(const window_type* window) {
         shown.handle_input = noop_input;
     }
     set_current_window(&shown);
+}
+
+static void begin_window_change() {
+    reset_input();
+    ui::stop_active_input();
+    ui::clear_active_elements();
+}
+
+void window_show(const window_type* window) {
+    auto& data = g_window_manager;
+    begin_window_change();
+
+    if (window->stack_root) {
+        data.depth = 0;
+    } else if (data.depth == window_stack_capacity) {
+        logs::error("window_show: %d windows open, '%s' is dropped from the bottom to show '%s'", window_stack_capacity,
+          data.window_queue[data.index_at_depth(data.depth - 1)].id.c_str(), window->id.c_str());
+        --data.depth;
+    }
+    data.queue_index = data.index_at_depth(-1);
+    ++data.depth;
+
+    install_top_window(window);
+}
+
+void window_replace_top(const window_type* window) {
+    auto& data = g_window_manager;
+    if (window->stack_root || data.depth == 0) {
+        window_show(window);
+        return;
+    }
+
+    begin_window_change();
+    install_top_window(window);
 }
 
 void window_go_back() {

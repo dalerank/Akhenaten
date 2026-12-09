@@ -42,6 +42,8 @@ void window_draw_underlying_window(int);
 
 void window_show(const window_type* window);
 
+void window_replace_top(const window_type* window);
+
 xstring window_get_id(void);
 
 // Window `depth` steps below the top of the queue (0 = top); empty past the queue.
