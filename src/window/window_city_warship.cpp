@@ -107,3 +107,20 @@ bool window_city_warship_click(int warship_figure_id, tile2i tile) {
     w->move_to_tile(tile);
     return true;
 }
+
+bool window_city_warship_select_at(tile2i tile) {
+    if (!tile.valid()) {
+        return false;
+    }
+
+    int figure_id = map_figure_id_get(tile);
+    while (figure_id > 0) {
+        figure* f = ::figure_get(figure_id);
+        if (f->state == FIGURE_STATE_ALIVE && smart_cast<figure_warship>(f)) {
+            window_city_mode_show({CITY_MODE_WARSHIP, figure_id});
+            return true;
+        }
+        figure_id = (figure_id != f->next_figure) ? f->next_figure : 0;
+    }
+    return false;
+}

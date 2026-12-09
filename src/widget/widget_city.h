@@ -36,11 +36,8 @@ struct screen_city_t {
     void handle_escape(const hotkeys *h);
     xstring get_overlay_tooltip(tooltip_context *c, tile2i tile);
     void confirm_construction_placement();
-    bool handle_legion_click(tile2i tile);
     void update_zoom_level(painter& ctx);
     tile2i update_city_view_coords(vec2i pixel);
-    bool handle_warship_click(tile2i tile);
-    bool handle_transport_click(tile2i tile);
     int input_coords_in_city(int x, int y);
 
     void draw(painter &ctx);

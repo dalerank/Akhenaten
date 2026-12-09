@@ -109,3 +109,36 @@ bool window_city_military_click(int legion_formation_id, tile2i tile) {
 
     return true;
 }
+
+bool window_city_military_select_at(tile2i tile) {
+    if (!tile.valid()) {
+        return false;
+    }
+
+    int formation_id = formations().batalion_at(tile);
+    if (formation_id <= 0) {
+        // Search surrounding tiles (2-tile radius) where standard bearer / flag stands
+        for (int dy = -2; dy <= 2; dy++) {
+            for (int dx = -2; dx <= 2; dx++) {
+                int fid = formations().batalion_at(tile.shifted(dx, dy));
+                if (fid > 0) {
+                    formation_id = fid;
+                    break;
+                }
+            }
+            if (formation_id > 0)
+                break;
+        }
+    }
+
+    if (formation_id <= 0) {
+        formation_id = formations().batalion_at_building(tile.grid_offset());
+    }
+
+    if (formation_id > 0 && !formations().get(formation_id)->in_distant_battle) {
+        window_city_mode_show({CITY_MODE_LEGION, formation_id});
+        return true;
+    }
+
+    return false;
+}

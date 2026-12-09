@@ -59,8 +59,6 @@
 #include "window/window_city.h"
 #include "window/window_city_mode.h"
 #include "window/window_city_transport.h"
-#include "figuretype/figure_war_ship.h"
-#include "figuretype/figure_transport_ship.h"
 #include "grid/water.h"
 #include "graphics/painter.h"
 #include "core/thread_pools.h"
@@ -1141,37 +1139,6 @@ bool screen_city_t::allow_building_info(tile2i tile) {
     return allow;
 }
 
-bool screen_city_t::handle_legion_click(tile2i tile) {
-    if (!tile.valid()) {
-        return false;
-    }
-
-    int formation_id = formations().batalion_at(tile);
-    if (formation_id <= 0) {
-        // Search surrounding tiles (2-tile radius) where standard bearer / flag stands
-        for (int dy = -2; dy <= 2; dy++) {
-            for (int dx = -2; dx <= 2; dx++) {
-                int fid = formations().batalion_at(tile.shifted(dx, dy));
-                if (fid > 0) {
-                    formation_id = fid;
-                    break;
-                }
-            }
-            if (formation_id > 0) break;
-        }
-    }
-
-    if (formation_id <= 0) {
-        formation_id = formations().batalion_at_building(tile.grid_offset());
-    }
-
-    if (formation_id > 0 && !formations().get(formation_id)->in_distant_battle) {
-        window_city_mode_show({CITY_MODE_LEGION, formation_id});
-        return true;
-    }
-
-    return false;
-}
 
 void screen_city_t::confirm_construction_placement() {
     logs::info("[build-btn] confirm_place enter type=%d progress=%d drag=%d sel=%d(%d,%d) cur=%d(%d,%d)",
@@ -1250,7 +1217,7 @@ void screen_city_t::handle_first_touch(tile2i tile) {
     e_building_type type = city_planner().build_type;
 
     if (first->was_click()) {
-        if (handle_legion_click(tile) || handle_warship_click(tile) || handle_transport_click(tile)) {
+        if (city_mode_select_at(tile)) {
             return;
         }
 
@@ -1365,42 +1332,6 @@ void screen_city_t::handle_touch() {
 }
 
 
-bool screen_city_t::handle_warship_click(tile2i tile) {
-    if (!tile.valid()) {
-        return false;
-    }
-
-    int figure_id = map_figure_id_get(tile);
-    while (figure_id > 0) {
-        figure *f = ::figure_get(figure_id);
-        if (f->state == FIGURE_STATE_ALIVE && smart_cast<figure_warship>(f)) {
-            window_city_mode_show({CITY_MODE_WARSHIP, figure_id});
-            return true;
-        }
-        figure_id = (figure_id != f->next_figure) ? f->next_figure : 0;
-    }
-    return false;
-}
-
-
-bool screen_city_t::handle_transport_click(tile2i tile) {
-    if (!tile.valid()) {
-        return false;
-    }
-
-    int figure_id = map_figure_id_get(tile);
-    while (figure_id > 0) {
-        figure *f = ::figure_get(figure_id);
-        if (f->state == FIGURE_STATE_ALIVE && smart_cast<figure_transport_ship>(f)) {
-            window_city_mode_show({CITY_MODE_TRANSPORT, figure_id, TRANSPORT_PICK_MOVE});
-            return true;
-        }
-        figure_id = (figure_id != f->next_figure) ? f->next_figure : 0;
-    }
-    return false;
-}
-
-
 void screen_city_t::handle_mouse(const mouse* m) {
     current_tile = update_city_view_coords(*m);
 
@@ -1433,7 +1364,7 @@ void screen_city_t::handle_mouse(const mouse* m) {
 
     city_planner().draw_as_constructing = false;
     if (m->left.went_down) {
-        if (handle_legion_click(current_tile) || handle_warship_click(current_tile) || handle_transport_click(current_tile)) {
+        if (city_mode_select_at(current_tile)) {
             return;
         }
 

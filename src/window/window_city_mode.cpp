@@ -163,3 +163,8 @@ void window_city_mode_show(const city_mode_t& mode) {
         window_show(&window);
     }
 }
+
+bool city_mode_select_at(tile2i tile) {
+    return window_city_military_select_at(tile) || window_city_warship_select_at(tile)
+           || window_city_transport_select_at(tile);
+}

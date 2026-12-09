@@ -2,6 +2,7 @@
 
 #include "core/tokenum.h"
 #include "core/xstring.h"
+#include "grid/point.h"
 
 enum e_transport_pick_mode {
     TRANSPORT_PICK_MOVE = 0,
@@ -28,4 +29,5 @@ struct city_mode_t {
 void window_city_mode_show(const city_mode_t& mode);
 const city_mode_t& city_mode_selected();
 city_mode_t city_mode_active();
+bool city_mode_select_at(tile2i tile);
 xstring city_mode_window_id(e_city_mode mode);

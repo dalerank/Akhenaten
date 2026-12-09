@@ -184,3 +184,20 @@ void __window_city_transport_show(int transport_figure_id, int mode) {
     window_city_mode_show({CITY_MODE_TRANSPORT, transport_figure_id, (e_transport_pick_mode)mode});
 }
 ANK_FUNCTION_2(__window_city_transport_show)
+
+bool window_city_transport_select_at(tile2i tile) {
+    if (!tile.valid()) {
+        return false;
+    }
+
+    int figure_id = map_figure_id_get(tile);
+    while (figure_id > 0) {
+        figure* f = ::figure_get(figure_id);
+        if (f->state == FIGURE_STATE_ALIVE && smart_cast<figure_transport_ship>(f)) {
+            window_city_mode_show({CITY_MODE_TRANSPORT, figure_id, TRANSPORT_PICK_MOVE});
+            return true;
+        }
+        figure_id = (figure_id != f->next_figure) ? f->next_figure : 0;
+    }
+    return false;
+}
