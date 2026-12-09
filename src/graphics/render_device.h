@@ -81,6 +81,7 @@ struct graphics_renderer_interface {
     void draw_geometry(const render_material_t& material, const render_geometry_t& geometry, rect clip);
 
     bool save_screen_buffer(color* pixels, int x, int y, int width, int height, int row_width);
+    bool restore_screen_buffer(const color* pixels, int x, int y, int width, int height);
 
     void create_custom_texture(int type, int width, int height);
     int has_custom_texture(int type);

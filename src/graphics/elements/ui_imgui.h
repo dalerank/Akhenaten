@@ -2,11 +2,14 @@
 
 #include "core/string.h"
 
+#include <functional>
+
 namespace ui {
 
     enum e_ui_backend {
         UI_BACKEND_LEGACY,
         UI_BACKEND_IMGUI,
+        UI_BACKEND_COMPARE,
     };
 
     void set_backend(e_ui_backend backend);
@@ -16,5 +19,6 @@ namespace ui {
     void imgui_begin_pass();
     void imgui_end_pass();
     void imgui_shutdown();
+    void compare_backends(const std::function<void()>& run);
 
 } // namespace ui

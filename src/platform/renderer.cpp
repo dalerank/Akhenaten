@@ -152,6 +152,7 @@ renderer_data_t g_renderer_data;
 
 static void flush_sprites();
 static void apply_clip(const render_clip_t& clip);
+static void apply_texture_scale_mode(SDL_Texture* texture, bool linear);
 
 template <typename F>
 static bool defer_to_sink(F&& call) {
@@ -178,6 +179,31 @@ bool graphics_renderer_interface::save_screen_buffer(color* pixels, int x, int y
     return SDL_RenderReadPixels(g_renderer_data.renderer, &rect, SDL_PIXELFORMAT_ARGB8888, pixels,
              row_width * sizeof(color))
            == 0;
+}
+
+bool graphics_renderer_interface::restore_screen_buffer(const color* pixels, int x, int y, int width, int height) {
+    flush_sprites();
+    auto& data = g_renderer_data;
+    static SDL_Texture* texture = nullptr;
+    static vec2i texture_size;
+    if (!texture || texture_size.x != width || texture_size.y != height) {
+        if (texture) {
+            SDL_DestroyTexture(texture);
+        }
+        texture = SDL_CreateTexture(data.renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, width, height);
+        texture_size = {width, height};
+        if (!texture) {
+            return false;
+        }
+    }
+    SDL_UpdateTexture(texture, nullptr, pixels, width * sizeof(color));
+    SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_NONE);
+    apply_texture_scale_mode(texture, false);
+    SDL_RenderSetClipRect(data.renderer, nullptr);
+    const SDL_Rect dst{x, y, width, height};
+    const bool ok = SDL_RenderCopy(data.renderer, texture, nullptr, &dst) == 0;
+    apply_clip(data.clip);
+    return ok;
 }
 
 void graphics_renderer_interface::draw_line(vec2i start, vec2i end, color color) {
