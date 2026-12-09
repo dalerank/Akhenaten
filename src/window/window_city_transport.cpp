@@ -13,9 +13,6 @@
 #include "figuretype/figure_transport_ship.h"
 #include "window/window_info.h"
 
-static int selected_transport_figure_id;
-static e_transport_pick_mode selected_transport_pick_mode;
-
 const e_transport_pick_mode_tokens_t ANK_CONFIG_ENUM(e_transport_pick_mode_tokens);
 
 static void draw_foreground_transport(int) {
@@ -27,31 +24,27 @@ static void draw_foreground_transport(int) {
 }
 
 void window_city_transport_show(int transport_figure_id, e_transport_pick_mode mode) {
-    selected_transport_figure_id = transport_figure_id;
-    selected_transport_pick_mode = mode;
+    city_mode_select({CITY_MODE_TRANSPORT, transport_figure_id, mode});
 
     static window_type window = {"window_city_transport",
       [](int flags) { window_city::instance().draw_background(flags); }, draw_foreground_transport,
       [](auto m, auto h) {
           window_city_handle_hotkeys(h);
-          screen_city().handle_input_transport(m, h, selected_transport_figure_id, selected_transport_pick_mode);
+          screen_city().handle_input_transport(m, h, city_mode_selected().target_id, city_mode_selected().pick);
       },
       [](auto c) { screen_city().draw_tooltip(c); }};
 
     window_show(&window);
 }
 
-e_transport_pick_mode window_city_transport_pick_mode() {
-    return selected_transport_pick_mode;
-}
-
-int window_city_transport_figure_id() {
-    return selected_transport_figure_id;
+int window_city_transport_selected_ship() {
+    const city_mode_t mode = city_mode_active();
+    return mode.mode == CITY_MODE_TRANSPORT ? mode.target_id : 0;
 }
 
 void window_city_transport_order(e_hotkey_action action, bool from_info) {
     const int figure_id
-      = from_info ? common_info_window::get_object_info().figure_get()->id : selected_transport_figure_id;
+      = from_info ? common_info_window::get_object_info().figure_get()->id : city_mode_selected().target_id;
     figure* f = ::figure_get(figure_id);
     figure_transport_ship* ship
       = (f && f->state == FIGURE_STATE_ALIVE) ? smart_cast<figure_transport_ship>(f) : nullptr;

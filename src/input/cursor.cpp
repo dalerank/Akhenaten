@@ -10,7 +10,7 @@
 #include "figuretype/figure_transport_ship.h"
 #include "grid/terrain.h"
 #include "widget/widget_city.h"
-#include "window/window_city_transport.h"
+#include "window/window_city_mode.h"
 
 #include <algorithm>
 #include <array>
@@ -138,12 +138,13 @@ bool transport_cursor_can_land(int ship_id, tile2i tile) {
 } // namespace
 
 void input_cursor_update(xstring window) {
-    if (window == "window_city_military" || window == "window_city_warship") {
+    const city_mode_t city_mode = city_mode_active();
+    if (city_mode.mode == CITY_MODE_LEGION || city_mode.mode == CITY_MODE_WARSHIP) {
         mouse_set_cursor(CURSOR_SWORD);
-    } else if (window == "window_city_transport") {
-        const int ship_id = window_city_transport_figure_id();
+    } else if (city_mode.mode == CITY_MODE_TRANSPORT) {
+        const int ship_id = city_mode.target_id;
         const tile2i tile = screen_city().current_tile;
-        const e_transport_pick_mode mode = window_city_transport_pick_mode();
+        const e_transport_pick_mode mode = city_mode.pick;
         bool allowed = false;
         if (mode == TRANSPORT_PICK_FORMATION) {
             allowed = transport_cursor_can_embark(ship_id, tile);

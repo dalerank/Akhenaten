@@ -291,7 +291,6 @@ figuretype/figure_standart_bearer.cpp -> graphics/image.h
 figuretype/figure_standart_bearer.cpp -> graphics/painter.h
 figuretype/figure_trader.cpp -> graphics/elements/lang_text.h
 figuretype/figure_trader_ship.cpp -> widget/debug_console.h
-figuretype/figure_transport_ship.cpp -> graphics/window.h
 figuretype/figure_transport_ship.cpp -> window/window_city_transport.h
 figuretype/figure_water_carrier.cpp -> graphics/animation.h
 figuretype/wall.cpp -> graphics/view/view.h

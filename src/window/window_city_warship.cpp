@@ -1,6 +1,7 @@
 #include "window_city_warship.h"
 
 #include "window_city.h"
+#include "window_city_mode.h"
 #include "city/city_warnings.h"
 #include "widget/widget_city.h"
 #include "widget/widget_minimap.h"
@@ -15,8 +16,6 @@
 #include "figuretype/figure_war_ship.h"
 #include "window/window_info.h"
 
-static int selected_warship_figure_id;
-
 static void draw_foreground_warship(int) {
     js_call_event_handlers("top_menu_draw", {});
     window_city_draw();
@@ -27,7 +26,7 @@ static void draw_foreground_warship(int) {
 }
 
 void window_city_warship_show(int warship_figure_id) {
-    selected_warship_figure_id = warship_figure_id;
+    city_mode_select({CITY_MODE_WARSHIP, warship_figure_id});
 
     static window_type window = {"window_city_warship",
       [](int flags) { window_city::instance().draw_background(flags); }, draw_foreground_warship,
@@ -36,7 +35,7 @@ void window_city_warship_show(int warship_figure_id) {
           if (figure_follow().handle_escape(h) || figure_follow().handle_mouse(m)) {
               return;
           }
-          screen_city().handle_input_warship(m, h, selected_warship_figure_id);
+          screen_city().handle_input_warship(m, h, city_mode_selected().target_id);
       },
       [](auto c) { screen_city().draw_tooltip(c); }};
     window.sim_time_runs = true;
@@ -47,7 +46,7 @@ void window_city_warship_show(int warship_figure_id) {
 
 void window_city_warship_order(e_hotkey_action action, bool from_info) {
     const int figure_id
-      = from_info ? common_info_window::get_object_info().figure_get()->id : selected_warship_figure_id;
+      = from_info ? common_info_window::get_object_info().figure_get()->id : city_mode_selected().target_id;
     figure* f = ::figure_get(figure_id);
     figure_warship* ship = (f && f->state == FIGURE_STATE_ALIVE) ? smart_cast<figure_warship>(f) : nullptr;
     if (!ship) {

@@ -1,5 +1,6 @@
 #include "window_city.h"
 #include "window_city_military.h"
+#include "window_city_mode.h"
 #include "city/city_warnings.h"
 #include "widget/widget_city.h"
 #include "widget/widget_minimap.h"
@@ -15,8 +16,6 @@
 #include "window/window_info.h"
 #include "sound/sound.h"
 
-static int selected_legion_formation_id;
-
 void draw_foreground_military(int) {
     js_call_event_handlers("top_menu_draw", {});
     window_city_draw();
@@ -27,7 +26,7 @@ void draw_foreground_military(int) {
 }
 
 void window_city_military_show(int legion_formation_id) {
-    selected_legion_formation_id = legion_formation_id;
+    city_mode_select({CITY_MODE_LEGION, legion_formation_id});
 
     static window_type window = {"window_city_military",
       [](int flags) { window_city::instance().draw_background(flags); }, draw_foreground_military,
@@ -36,7 +35,7 @@ void window_city_military_show(int legion_formation_id) {
           if (figure_follow().handle_escape(h) || figure_follow().handle_mouse(m)) {
               return;
           }
-          screen_city().handle_input_military(m, h, selected_legion_formation_id);
+          screen_city().handle_input_military(m, h, city_mode_selected().target_id);
       },
       [](auto c) { screen_city().draw_tooltip(c); }};
     window.sim_time_runs = true;
@@ -81,7 +80,7 @@ static e_formation_layout legion_order_layout(const formation* m, e_hotkey_actio
 }
 
 void window_city_military_order(e_hotkey_action action, bool from_info) {
-    int formation_id = selected_legion_formation_id;
+    int formation_id = city_mode_selected().target_id;
     if (from_info) {
         figure* f = common_info_window::get_object_info().figure_get();
         formation_id = f ? f->formation_id : 0;

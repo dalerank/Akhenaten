@@ -18,6 +18,7 @@
 #include "figuretype/figure_war_ship.h"
 #include "window/window_batalion_info.h"
 #include "window/window_city_military.h"
+#include "window/window_city_mode.h"
 #include "window/window_city_transport.h"
 #include "window/window_city_warship.h"
 #include "window/window_info.h"
@@ -213,14 +214,15 @@ static e_hotkey_window hotkey_current_window() {
     if (id == "window_city") {
         return HOTKEY_WINDOW_CITY;
     }
-    if (id == "window_city_military") {
+    switch (city_mode_active().mode) {
+    case CITY_MODE_LEGION:
         return HOTKEY_WINDOW_LEGION;
-    }
-    if (id == "window_city_transport") {
+    case CITY_MODE_TRANSPORT:
         return HOTKEY_WINDOW_TRANSPORT;
-    }
-    if (id == "window_city_warship") {
+    case CITY_MODE_WARSHIP:
         return HOTKEY_WINDOW_WARSHIP;
+    default:
+        break;
     }
     if (id == "window_building_info") {
         object_info& info = common_info_window::get_object_info();

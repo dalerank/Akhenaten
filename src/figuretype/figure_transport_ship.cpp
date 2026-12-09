@@ -15,7 +15,6 @@
 #include "figuretype/figure_soldier.h"
 #include "grid/terrain.h"
 #include "grid/water.h"
-#include "graphics/window.h"
 #include "js/js_game.h"
 #include "scenario/scenario.h"
 #include "window/window_city_transport.h"
@@ -1203,8 +1202,7 @@ void figure_transport_ship::update_animation() {
     image_set_animation(anim_key);
 
     // OG: selected transport draws ship wake via cart_image_id.
-    if (g_window_manager.window_is("window_city_transport")
-        && window_city_transport_figure_id() == id()) {
+    if (window_city_transport_selected_ship() == id()) {
         const int wake_img = anim("wake").first_img();
         if (wake_img > 0) {
             const int frame = (base.animctx.frame << 3) / 12;

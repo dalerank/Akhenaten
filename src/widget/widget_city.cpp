@@ -498,9 +498,8 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
 
     // Transport embark pick: draw clears this every frame, so re-resolve here
     // (handle_input alone cannot stick a highlight across the draw pass).
-    if (g_window_manager.window_is("window_city_transport")
-        && window_city_transport_pick_mode() == TRANSPORT_PICK_FORMATION
-        && current_tile.valid()) {
+    const city_mode_t city_mode = city_mode_active();
+    if (city_mode.mode == CITY_MODE_TRANSPORT && city_mode.pick == TRANSPORT_PICK_FORMATION && current_tile.valid()) {
         int fid = formations().batalion_at(current_tile);
         if (fid <= 0) {
             fid = formations().batalion_at_building(current_tile.grid_offset());
