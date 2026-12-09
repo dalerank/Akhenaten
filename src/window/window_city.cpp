@@ -28,6 +28,7 @@
 #include "widget/widget_sidebar.h"
 #include "widget/widget_city.h"
 #include "widget/widget_figure_follow.h"
+#include "window/window_city_mode.h"
 #include "window/window_advisors.h"
 #include "core/log.h"
 #include "graphics/elements/button.h"
@@ -385,9 +386,7 @@ void window_city_draw_panels() {
 }
 
 bool window_is_city_view() {
-    return g_window_manager.window_is("window_city")
-        || g_window_manager.window_is("window_city_military")
-        || g_window_manager.window_is("window_city_warship");
+    return g_window_manager.window_is("window_city") || city_mode_active().mode != CITY_MODE_NORMAL;
 }
 
 void window_city_draw() {

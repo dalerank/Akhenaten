@@ -18,7 +18,7 @@ static void city_hotkeys_subscribe_events() {
     events::subscribe([](event_toggle_overlay ev) { view_overlay().toggle(); });
 
     events::subscribe([](event_toggle_flat_buildings) {
-        if (!g_window_manager.window_is("window_city") && !g_window_manager.window_is("window_city_military")) {
+        if (!window_is_city_view()) {
             return;
         }
         city_flat_view_toggle();

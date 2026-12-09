@@ -1,4 +1,5 @@
 #include "widget/city/clouds.h"
+#include "window/window_city.h"
 
 #include "core/app_module.h"
 #include "core/calc.h"
@@ -355,10 +356,7 @@ void clouds_t::draw_debug(painter &ctx) {
 void clouds_t::draw_city(painter &ctx) {
     OZZY_PROFILER_FUNCTION();
 
-    if (game_pace().paused
-        || (!g_window_manager.window_is("window_city") && !g_window_manager.window_is("window_city_military")
-            && !g_window_manager.window_is("window_city_warship")
-            && !g_window_manager.window_is("window_city_transport"))) {
+    if (game_pace().paused || !window_is_city_view()) {
         pause();
     }
 

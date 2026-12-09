@@ -1,4 +1,5 @@
 #include "app/app.h"
+#include "window/window_city.h"
 
 #include "game/game_config.h"
 #include "graphics/color.h"
@@ -28,9 +29,7 @@ void fps_hud_module_t::count_frame(uint32_t now) {
 void fps_hud_module_t::draw(hud_end_context_t* ctx) {
     count_frame(ctx->time_after_draw);
 
-    const bool main_windows
-      = (g_window_manager.window_is("window_city") || g_window_manager.window_is("window_city_military")
-         || g_window_manager.window_is("window_city_warship") || g_window_manager.window_is("window_sliding_sidebar"));
+    const bool main_windows = window_is_city_view() || g_window_manager.window_is("window_sliding_sidebar");
 
     if (!game_features::gameui_draw_fps || !main_windows) {
         return;

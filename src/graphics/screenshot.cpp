@@ -1,6 +1,7 @@
 ﻿#include "screenshot.h"
 
 #include "city/city_warnings.h"
+#include "window/window_city.h"
 #include "city/city.h"
 #include "game/game_events.h"
 #include "core/buffer.h"
@@ -291,7 +292,7 @@ bool graphics_write_display_png(pcstr path) {
 }
 
 static void create_full_city_screenshot() {
-    if (!g_window_manager.window_is("window_city") && !g_window_manager.window_is("window_city_military")) {
+    if (!window_is_city_view()) {
         return;
     }
     viewport_t view = camera();
@@ -390,7 +391,7 @@ static void create_full_city_screenshot() {
 }
 
 static void create_minimap_screenshot() {
-    if (!g_window_manager.window_is("window_city") && !g_window_manager.window_is("window_city_military")) {
+    if (!window_is_city_view()) {
         return;
     }
 
