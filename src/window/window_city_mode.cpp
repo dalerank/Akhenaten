@@ -44,10 +44,6 @@ xstring city_mode_window_id(e_city_mode mode) {
     }
 }
 
-static bool city_mode_follows_figure(e_city_mode mode) {
-    return mode != CITY_MODE_TRANSPORT;
-}
-
 static void city_mode_draw_foreground(e_city_mode mode) {
     js_call_event_handlers("top_menu_draw", {});
     window_city_draw();
@@ -58,9 +54,7 @@ static void city_mode_draw_foreground(e_city_mode mode) {
     }
     window_city::instance().draw_paused_panel();
     window_city_draw_time_left_panel();
-    if (city_mode_follows_figure(mode)) {
-        figure_follow().draw_panel();
-    }
+    figure_follow().draw_panel();
 }
 
 static bool city_mode_target_alive(const city_mode_t& selected) {
@@ -97,9 +91,9 @@ static void city_mode_leave() {
     window_city_show();
 }
 
-static void city_mode_handle_input(e_city_mode mode, const mouse* m, const hotkeys* h) {
+static void city_mode_handle_input(const mouse* m, const hotkeys* h) {
     window_city_handle_hotkeys(h);
-    if (city_mode_follows_figure(mode) && (figure_follow().handle_escape(h) || figure_follow().handle_mouse(m))) {
+    if (figure_follow().handle_escape(h) || figure_follow().handle_mouse(m)) {
         return;
     }
 
@@ -152,10 +146,10 @@ void window_city_mode_show(const city_mode_t& mode) {
     const e_city_mode kind = mode.mode;
     window_type window = {city_mode_window_id(kind), [](int flags) { window_city::instance().draw_background(flags); },
       [kind](int) { city_mode_draw_foreground(kind); },
-      [kind](const mouse* m, const hotkeys* h) { city_mode_handle_input(kind, m, h); },
+      [](const mouse* m, const hotkeys* h) { city_mode_handle_input(m, h); },
       [](tooltip_context* c) { screen_city().draw_tooltip(c); }};
-    window.sim_time_runs = kind != CITY_MODE_TRANSPORT;
-    window.city_sounds = kind != CITY_MODE_TRANSPORT;
+    window.sim_time_runs = true;
+    window.city_sounds = true;
 
     if (switching_mode) {
         window_replace_top(&window);
