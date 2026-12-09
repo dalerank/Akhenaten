@@ -56,6 +56,7 @@
 
 #include "dev/perfmon_nanoprofiler.h"
 #include "graphics/elements/lang_text.h"
+#include "graphics/elements/ui_imgui.h"
 #include "core/archive.h"
 
 static_assert(SDL_VERSION_ATLEAST(2, 0, 17));
@@ -734,6 +735,11 @@ int akhenaten_launcher_t::run(int argc, char** argv) {
 
     mouse::ref().init();
 
+    ui::e_ui_backend ui_backend = ui::UI_BACKEND_LEGACY;
+    if (!ui::parse_backend(g_args.get_ui_backend().c_str(), ui_backend)) {
+        logs::error("Unknown --ui-backend %s, using legacy", g_args.get_ui_backend().c_str());
+    }
+    ui::set_backend(ui_backend);
     game_imgui_overlay_init();
     g_app.subscribe_events();
     platform.append_startup_log("Startup: language reload");
@@ -749,6 +755,7 @@ int akhenaten_launcher_t::run(int argc, char** argv) {
     if (g_args.is_integral_tests()) {
         integral_rc = run_integral_tests();
         if (!g_args.integraltest_keep()) {
+            ui::imgui_shutdown();
             game_imgui_overlay_destroy();
             teardown();
             return integral_rc;
@@ -760,6 +767,7 @@ int akhenaten_launcher_t::run(int argc, char** argv) {
 
     platform.run_main_loop([]() { g_app.pump_one_frame(); }, []() { return !g_app.quit; });
 
+    ui::imgui_shutdown();
     game_imgui_overlay_destroy();
 
     teardown();

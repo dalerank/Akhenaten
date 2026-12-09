@@ -3,6 +3,7 @@
 #include "core/hvector.h"
 #include "graphics/painter.h"
 #include "graphics/elements/lang_text.h"
+#include "graphics/elements/ui_imgui.h"
 #include "graphics/font.h"
 #include "graphics/render_device.h"
 #include "graphics/render_stats.h"
@@ -214,9 +215,8 @@ void move_commands_below(size_t from, size_t below) {
     std::rotate(g_ui_commands.begin() + below, g_ui_commands.begin() + from, g_ui_commands.end());
 }
 
-void flush_commands() {
-    render_stats::recorded_scope recorded;
-    render_stats::phase_scope phase(render_stats::phase_ui);
+static void run_commands() {
+    imgui_begin_pass();
     painter ctx = make_painter();
     for (size_t i = 0; i < g_ui_commands.size(); ++i) {
         const size_t queued = g_ui_commands.size();
@@ -225,6 +225,16 @@ void flush_commands() {
         std::rotate(g_ui_commands.begin() + i + 1, g_ui_commands.begin() + queued, g_ui_commands.end());
     }
     g_ui_commands.clear();
+    imgui_end_pass();
+}
+
+void flush_commands() {
+    render_stats::recorded_scope recorded;
+    render_stats::phase_scope phase(render_stats::phase_ui);
+    if (g_ui_commands.empty()) {
+        return;
+    }
+    run_commands();
 }
 
 void reset_ui_command_queue() {

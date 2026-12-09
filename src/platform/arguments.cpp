@@ -200,6 +200,9 @@ ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--editor", "editor", true, "start in scenari
 ANK_REGISTER_STRING_ARGUMENT_HANDLER("--render", "renderer",
   "Option --render must be a renderer name (direct3d11, opengl, direct3d, software)", "--render RENDERER",
   "use specific renderer");
+ANK_REGISTER_STRING_ARGUMENT_HANDLER("--ui-backend", "ui_backend",
+  "Option --ui-backend must be legacy or imgui", "--ui-backend NAME",
+  "UI drawing engine: legacy (default) or imgui");
 ANK_REGISTER_STRING_ARGUMENT_HANDLER("--mods", "mods_directory", "Option --mods must be followed by a folder path",
   "--mods PATH", "mods folder instead of <data>/mods");
 ANK_REGISTER_STRING_ARGUMENT_HANDLER("--mixed", "scripts_directory", MIXED_MODE_ERROR_MESSAGE, "--mixed PATH", "hot reload scripts from disk");

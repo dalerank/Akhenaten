@@ -7,11 +7,13 @@
 #include "graphics/texture_handle.h"
 
 #include <cstdint>
+#include <functional>
 
 struct painter;
 struct image_t;
 struct SDL_Renderer;
 struct SDL_Window;
+struct SDL_Color;
 
 enum e_custome_image_type {
     CUSTOM_IMAGE_NONE = 0,
@@ -41,6 +43,26 @@ struct sprite_draw_t {
     uint16_t clip = 0;
 };
 
+struct render_geometry_t {
+    const float* xy;
+    int xy_stride;
+    const SDL_Color* colors;
+    int color_stride;
+    const float* uv;
+    int uv_stride;
+    int num_vertices;
+    const void* indices;
+    int num_indices;
+    int index_size;
+};
+
+struct render_sink_t {
+    virtual ~render_sink_t() = default;
+    virtual void sprite(const render_material_t& material, const sprite_draw_t& sprite, vec2i texture_size, rect clip)
+      = 0;
+    virtual void deferred(std::function<void()> call) = 0;
+};
+
 struct graphics_renderer_interface {
     void clear_screen();
     void set_clip_rectangle(vec2i pos, int width, int height);
@@ -55,6 +77,8 @@ struct graphics_renderer_interface {
     void fill_rect(vec2i start, vec2i size, color color);
     uint16_t material(SDL_Texture* texture, int blend, bool linear);
     void draw_sprite(const sprite_draw_t& sprite);
+    void set_sink(render_sink_t* sink);
+    void draw_geometry(const render_material_t& material, const render_geometry_t& geometry, rect clip);
 
     bool save_screen_buffer(color* pixels, int x, int y, int width, int height, int row_width);
 
