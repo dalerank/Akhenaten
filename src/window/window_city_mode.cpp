@@ -6,6 +6,17 @@
 #include "widget/widget_figure_follow.h"
 #include "widget/widget_sidebar.h"
 #include "window/window_city.h"
+#include "window/window_city_military.h"
+#include "window/window_city_transport.h"
+#include "window/window_city_warship.h"
+#include "window/window_warnings.h"
+#include "city/city_figures.h"
+#include "figuretype/figure_transport_ship.h"
+#include "figuretype/figure_war_ship.h"
+#include "graphics/view/view.h"
+#include "input/touch.h"
+#include "widget/camera_scroll.h"
+#include "widget/widget_minimap.h"
 
 static city_mode_t g_city_mode;
 
@@ -52,25 +63,85 @@ static void city_mode_draw_foreground(e_city_mode mode) {
     }
 }
 
+static bool city_mode_target_alive(const city_mode_t& selected) {
+    if (selected.mode == CITY_MODE_LEGION) {
+        return true;
+    }
+
+    figure* f = ::figure_get(selected.target_id);
+    if (!f || f->state != FIGURE_STATE_ALIVE) {
+        return false;
+    }
+    if (selected.mode == CITY_MODE_WARSHIP) {
+        return smart_cast<figure_warship>(f) != nullptr;
+    }
+    return smart_cast<figure_transport_ship>(f) != nullptr;
+}
+
+static bool city_mode_click(const city_mode_t& selected, tile2i tile) {
+    switch (selected.mode) {
+    case CITY_MODE_LEGION:
+        return window_city_military_click(selected.target_id, tile);
+    case CITY_MODE_WARSHIP:
+        return window_city_warship_click(selected.target_id, tile);
+    case CITY_MODE_TRANSPORT:
+        return window_city_transport_click(selected.target_id, selected.pick, tile);
+    default:
+        return false;
+    }
+}
+
+static void city_mode_leave() {
+    screen_city().capture_input = false;
+    screen_city().highlighted_formation = 0;
+    window_city_show();
+}
+
 static void city_mode_handle_input(e_city_mode mode, const mouse* m, const hotkeys* h) {
     window_city_handle_hotkeys(h);
     if (city_mode_follows_figure(mode) && (figure_follow().handle_escape(h) || figure_follow().handle_mouse(m))) {
         return;
     }
 
-    const city_mode_t& selected = city_mode_selected();
-    switch (mode) {
-    case CITY_MODE_LEGION:
-        screen_city().handle_input_military(m, h, selected.target_id);
-        break;
-    case CITY_MODE_WARSHIP:
-        screen_city().handle_input_warship(m, h, selected.target_id);
-        break;
-    case CITY_MODE_TRANSPORT:
-        screen_city().handle_input_transport(m, h, selected.target_id, selected.pick);
-        break;
-    default:
-        break;
+    screen_city_t& screen = screen_city();
+    screen.current_tile = screen.update_city_view_coords(*m);
+
+    if (!camera().sidebar_collapsed && widget_minimap_handle_mouse(m)) {
+        return;
+    }
+
+    if (m->is_touch || h->escape_pressed) {
+        const touch_t* t = touch_input().earliest();
+        if (!t->in_use) {
+            return;
+        }
+
+        screen.handle_touch_scroll(t, true);
+    }
+
+    camera_scroll_update(m);
+
+    if (m->right.went_up || h->escape_pressed) {
+        warning_manager().clear_all();
+        city_mode_leave();
+        return;
+    }
+
+    const city_mode_t selected = city_mode_selected();
+    if (!city_mode_target_alive(selected)) {
+        city_mode_leave();
+        return;
+    }
+
+    screen.current_tile = screen.update_city_view_coords(*m);
+    if (selected.mode == CITY_MODE_TRANSPORT && selected.pick == TRANSPORT_PICK_FORMATION) {
+        screen.highlighted_formation = window_city_transport_embark_formation(screen.current_tile);
+    }
+
+    const bool left_down = !m->is_touch && m->left.went_down;
+    const bool touch_click = m->is_touch && m->left.went_up && touch_input().earliest()->was_click();
+    if ((left_down || touch_click) && city_mode_click(selected, screen.current_tile)) {
+        city_mode_leave();
     }
 }
 

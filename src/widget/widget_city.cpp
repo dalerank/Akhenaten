@@ -1,6 +1,5 @@
 #include "widget/widget_city.h"
 #include "core/xvalue.h"
-#include "sound/sound_speech.h"
 #include "widget/city/placement_preview.h"
 #include "core/draw_phase.h"
 
@@ -49,7 +48,6 @@
 #include "core/log.h"
 #include "graphics/render_device.h"
 #include "scenario/scenario.h"
-#include "scenario/invasion_auto_resolve.h"
 #include "sound/sound_city.h"
 #include "game/sound_effect.h"
 #include "sound/sound.h"
@@ -57,16 +55,12 @@
 #include "widget/city/fog_tile.h"
 #include "widget/city/ornaments.h"
 #include "widget/city/tile_draw.h"
-#include "widget/widget_minimap.h"
 #include "window/window_building_info.h"
 #include "window/window_city.h"
 #include "window/window_city_mode.h"
+#include "window/window_city_transport.h"
 #include "figuretype/figure_war_ship.h"
 #include "figuretype/figure_transport_ship.h"
-#include "figuretype/figure_enemy_transport.h"
-#include "figuretype/figure_enemy_warship.h"
-#include "building/building_warship_wharf.h"
-#include "building/building_transport_wharf.h"
 #include "grid/water.h"
 #include "graphics/painter.h"
 #include "core/thread_pools.h"
@@ -498,16 +492,7 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
     // (handle_input alone cannot stick a highlight across the draw pass).
     const city_mode_t city_mode = city_mode_active();
     if (city_mode.mode == CITY_MODE_TRANSPORT && city_mode.pick == TRANSPORT_PICK_FORMATION && current_tile.valid()) {
-        int fid = formations().batalion_at(current_tile);
-        if (fid <= 0) {
-            fid = formations().batalion_at_building(current_tile.grid_offset());
-        }
-        if (fid > 0) {
-            formation* fm = formations().get(fid);
-            if (fm && fm->in_use && fm->own_batalion && !fm->in_distant_battle) {
-                highlighted_formation = fid;
-            }
-        }
+        highlighted_formation = window_city_transport_embark_formation(current_tile);
     } else if (!!game_features::gameui_highlight_legions) {
         // Get the battalion ID at the current tile position (if any)
         highlighted_formation = formations().batalion_at(current_tile);
@@ -1379,67 +1364,6 @@ void screen_city_t::handle_touch() {
     city_planner().draw_as_constructing = false;
 }
 
-void screen_city_t::military_map_click(int legion_formation_id, tile2i tile) {
-    if (!tile.valid()) {
-        window_city_show();
-        return;
-    }
-
-    formation* m = formations().get(legion_formation_id);
-    if (m->in_distant_battle || m->cursed_by_seth) {
-        return;
-    }
-
-    int other_formation_id = formations().batalion_at_building(tile.grid_offset());
-    if (other_formation_id && other_formation_id == legion_formation_id) {
-        m->return_home();
-    } else if (invasion_auto_resolve_target_blocked(tile)) {
-        // March onto a frozen pending wave  blocked; reposition elsewhere OK.
-        events::emit(event_city_warning{ "#warning_auto_resolve_orders_blocked" });
-    } else {
-        m->move_to(tile);
-        sound_speech().play_file("Wavs/WEAPON.WAV");
-    }
-
-    window_city_show();
-}
-
-void screen_city_t::handle_input_military(const mouse *m, const hotkeys *h, int legion_formation_id) {
-    current_tile = update_city_view_coords(*m);
-
-    if (!camera().sidebar_collapsed && widget_minimap_handle_mouse(m)) {
-        return;
-    }
-
-    if (m->is_touch || h->escape_pressed) {
-        const touch_t* t = touch_input().earliest();
-        if (!t->in_use) {
-            return;
-        }
-
-        handle_touch_scroll(t, true);
-    }
-
-    camera_scroll_update(m);
-
-    if (m->right.went_up || h->escape_pressed) {
-        capture_input = false;
-        warning_manager().clear_all();
-        window_city_show();
-        return;
-    }
-
-    current_tile = update_city_view_coords(*m);
-
-    const bool m_left_down = (!m->is_touch && m->left.went_down);
-    const auto* early_touch = touch_input().earliest();
-    const bool m_has_touch = (m->is_touch && m->left.went_up && early_touch->was_click());
-
-    if (m_left_down || m_has_touch) {
-        const tile2i tile = current_tile;
-        military_map_click(legion_formation_id, tile);
-    }
-}
 
 bool screen_city_t::handle_warship_click(tile2i tile) {
     if (!tile.valid()) {
@@ -1458,63 +1382,6 @@ bool screen_city_t::handle_warship_click(tile2i tile) {
     return false;
 }
 
-void screen_city_t::warship_map_click(int warship_figure_id, tile2i tile) {
-    if (!tile.valid()) {
-        window_city_show();
-        return;
-    }
-
-    figure *f = ::figure_get(warship_figure_id);
-    if (!f || f->state != FIGURE_STATE_ALIVE) {
-        window_city_show();
-        return;
-    }
-
-    figure_warship *w = smart_cast<figure_warship>(f);
-    if (!w) {
-        window_city_show();
-        return;
-    }
-
-    int target_id = map_figure_id_get(tile);
-    while (target_id > 0) {
-        figure *target = ::figure_get(target_id);
-        if (target->state == FIGURE_STATE_ALIVE
-            && (smart_cast<figure_enemy_transport>(target) || smart_cast<figure_enemy_warship>(target))) {
-            w->attack_target(target_id);
-            window_city_show();
-            return;
-        }
-        target_id = (target_id != target->next_figure) ? target->next_figure : 0;
-    }
-
-    // If the click landed on a warship wharf, route there to moor.
-    int bid = map_building_at(tile);
-    if (bid > 0) {
-        building *b = ::building_get(bid);
-        if (b && b->is_valid()) {
-            building_warship_wharf *wharf = b->dcast_warship_wharf();
-            if (wharf) {
-                tile2i dock = wharf->get_water_access_tiles().point_a;
-                if (dock.valid()) {
-                    w->move_to_wharf(wharf->id(), dock);
-                    window_city_show();
-                    return;
-                }
-            }
-        }
-    }
-
-    if (!tile.valid()
-        || !map_terrain_is(tile, TERRAIN_WATER | TERRAIN_DEEPWATER)
-        || map_terrain_is(tile, TERRAIN_BUILDING)) {
-        window_city_show();
-        return;
-    }
-
-    w->move_to_tile(tile);
-    window_city_show();
-}
 
 bool screen_city_t::handle_transport_click(tile2i tile) {
     if (!tile.valid()) {
@@ -1533,237 +1400,6 @@ bool screen_city_t::handle_transport_click(tile2i tile) {
     return false;
 }
 
-void screen_city_t::transport_map_click(int transport_figure_id, int pick_mode, tile2i tile) {
-    if (!tile.valid()) {
-        highlighted_formation = 0;
-        window_city_show();
-        return;
-    }
-
-    figure *f = ::figure_get(transport_figure_id);
-    if (!f || f->state != FIGURE_STATE_ALIVE) {
-        highlighted_formation = 0;
-        window_city_show();
-        return;
-    }
-
-    figure_transport_ship *ship = smart_cast<figure_transport_ship>(f);
-    if (!ship) {
-        highlighted_formation = 0;
-        window_city_show();
-        return;
-    }
-
-    switch (pick_mode) {
-    case TRANSPORT_PICK_FORMATION: {
-        int formation_id = formations().batalion_at(tile);
-        if (formation_id <= 0) {
-            formation_id = formations().batalion_at_building(tile.grid_offset());
-        }
-        if (formation_id > 0) {
-            formation* fm = formations().get(formation_id);
-            if (fm && fm->in_use && fm->own_batalion && !fm->in_distant_battle) {
-                ship->embark_formation(formation_id);
-            }
-        }
-        highlighted_formation = 0;
-        window_city_show();
-        return;
-    }
-    case TRANSPORT_PICK_LANDING: {
-        // map_water_is_point_inside() is bounds-only; require real navigable water.
-        auto is_nav_water = [](tile2i t) {
-            return t.valid()
-                && map_terrain_is(t, TERRAIN_WATER | TERRAIN_DEEPWATER)
-                && !map_terrain_is(t, TERRAIN_BUILDING);
-        };
-
-        tile2i land_order = tile2i::invalid;
-        tile2i water = tile;
-        if (!is_nav_water(water)) {
-            land_order = tile;
-            static const vec2i dirs[] = {
-                {0, 1}, {1, 1}, {1, 0}, {1, -1}, {0, -1}, {-1, -1}, {-1, 0}, {-1, 1}
-            };
-            auto has_shore = [](tile2i water_tile) {
-                for (const vec2i &d : dirs) {
-                    tile2i land = water_tile.shifted(d);
-                    if (!land.valid()) {
-                        continue;
-                    }
-                    if (map_terrain_is(land, TERRAIN_WATER | TERRAIN_DEEPWATER)) {
-                        continue;
-                    }
-                    if (map_terrain_is(land, TERRAIN_BUILDING | TERRAIN_WALL | TERRAIN_ROCK | TERRAIN_ELEVATION)) {
-                        continue;
-                    }
-                    return true;
-                }
-                return false;
-            };
-            water = tile2i::invalid;
-            tile2i fallback = tile2i::invalid;
-            for (const vec2i &dir : dirs) {
-                tile2i cand = tile.shifted(dir);
-                if (!is_nav_water(cand)) {
-                    continue;
-                }
-                if (!fallback.valid()) {
-                    fallback = cand;
-                }
-                if (has_shore(cand)) {
-                    water = cand;
-                    break;
-                }
-            }
-            if (!water.valid()) {
-                water = fallback;
-            }
-        }
-        if (water.valid() && land_order.valid()) {
-            ship->sail_to_landing(water, land_order);
-        }
-        highlighted_formation = 0;
-        window_city_show();
-        return;
-    }
-    case TRANSPORT_PICK_MOVE:
-    default: {
-        int bid = map_building_at(tile);
-        if (bid > 0) {
-            building *b = ::building_get(bid);
-            if (b && b->is_valid()) {
-                building_transport_wharf *wharf = b->dcast_transport_wharf();
-                if (wharf) {
-                    tile2i dock = wharf->get_water_access_tiles().point_a;
-                    if (dock.valid()) {
-                        ship->move_to_wharf(wharf->id(), dock);
-                        highlighted_formation = 0;
-                        window_city_show();
-                        return;
-                    }
-                }
-            }
-        }
-
-        if (tile.valid()
-            && map_terrain_is(tile, TERRAIN_WATER | TERRAIN_DEEPWATER)
-            && !map_terrain_is(tile, TERRAIN_BUILDING)) {
-            ship->move_to_tile(tile);
-        }
-        highlighted_formation = 0;
-        window_city_show();
-        return;
-    }
-    }
-}
-
-void screen_city_t::handle_input_transport(const mouse *m, const hotkeys *h, int transport_figure_id, int pick_mode) {
-    current_tile = update_city_view_coords(*m);
-
-    if (!camera().sidebar_collapsed && widget_minimap_handle_mouse(m)) {
-        return;
-    }
-
-    if (m->is_touch || h->escape_pressed) {
-        const touch_t* t = touch_input().earliest();
-        if (!t->in_use) {
-            return;
-        }
-
-        handle_touch_scroll(t, true);
-    }
-
-    camera_scroll_update(m);
-
-    if (m->right.went_up || h->escape_pressed) {
-        capture_input = false;
-        highlighted_formation = 0;
-        warning_manager().clear_all();
-        window_city_show();
-        return;
-    }
-
-    figure *f = ::figure_get(transport_figure_id);
-    if (!f || f->state != FIGURE_STATE_ALIVE || !smart_cast<figure_transport_ship>(f)) {
-        capture_input = false;
-        highlighted_formation = 0;
-        window_city_show();
-        return;
-    }
-
-    // Re-resolve tile after scroll so highlight/click match the cursor.
-    current_tile = update_city_view_coords(*m);
-
-    // Highlight own battalions while picking a company to embark.
-    if (pick_mode == TRANSPORT_PICK_FORMATION) {
-        highlighted_formation = 0;
-        if (current_tile.valid()) {
-            int fid = formations().batalion_at(current_tile);
-            if (fid <= 0) {
-                fid = formations().batalion_at_building(current_tile.grid_offset());
-            }
-            if (fid > 0) {
-                formation* fm = formations().get(fid);
-                if (fm && fm->in_use && fm->own_batalion && !fm->in_distant_battle) {
-                    highlighted_formation = fid;
-                }
-            }
-        }
-    }
-
-    const bool m_left_down = (!m->is_touch && m->left.went_down);
-    const auto* early_touch = touch_input().earliest();
-    const bool m_has_touch = (m->is_touch && m->left.went_up && early_touch->was_click());
-
-    if (m_left_down || m_has_touch) {
-        transport_map_click(transport_figure_id, pick_mode, current_tile);
-    }
-}
-
-void screen_city_t::handle_input_warship(const mouse *m, const hotkeys *h, int warship_figure_id) {
-    current_tile = update_city_view_coords(*m);
-
-    if (!camera().sidebar_collapsed && widget_minimap_handle_mouse(m)) {
-        return;
-    }
-
-    if (m->is_touch || h->escape_pressed) {
-        const touch_t* t = touch_input().earliest();
-        if (!t->in_use) {
-            return;
-        }
-
-        handle_touch_scroll(t, true);
-    }
-
-    camera_scroll_update(m);
-
-    if (m->right.went_up || h->escape_pressed) {
-        capture_input = false;
-        warning_manager().clear_all();
-        window_city_show();
-        return;
-    }
-
-    figure *f = ::figure_get(warship_figure_id);
-    if (!f || f->state != FIGURE_STATE_ALIVE || !smart_cast<figure_warship>(f)) {
-        capture_input = false;
-        window_city_show();
-        return;
-    }
-
-    current_tile = update_city_view_coords(*m);
-
-    const bool m_left_down = (!m->is_touch && m->left.went_down);
-    const auto* early_touch = touch_input().earliest();
-    const bool m_has_touch = (m->is_touch && m->left.went_up && early_touch->was_click());
-
-    if (m_left_down || m_has_touch) {
-        const tile2i tile = current_tile;
-        warship_map_click(warship_figure_id, tile);
-    }
-}
 
 void screen_city_t::handle_mouse(const mouse* m) {
     current_tile = update_city_view_coords(*m);

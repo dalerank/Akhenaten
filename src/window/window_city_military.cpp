@@ -7,6 +7,10 @@
 #include "figure/figure.h"
 #include "city/object_info.h"
 #include "window/window_info.h"
+#include "city/city_warnings.h"
+#include "game/game_events.h"
+#include "scenario/invasion_auto_resolve.h"
+#include "sound/sound_speech.h"
 
 static e_formation_layout legion_order_layout(const formation* m, e_hotkey_action action) {
     const bool charioteer = m->figure_type == FIGURE_FCHARIOTEER;
@@ -80,4 +84,28 @@ void window_city_military_order(e_hotkey_action action, bool from_info) {
     } else {
         window_city_mode_show({CITY_MODE_LEGION, formation_id});
     }
+}
+
+bool window_city_military_click(int legion_formation_id, tile2i tile) {
+    if (!tile.valid()) {
+        return true;
+    }
+
+    formation* m = formations().get(legion_formation_id);
+    if (m->in_distant_battle || m->cursed_by_seth) {
+        return false;
+    }
+
+    int other_formation_id = formations().batalion_at_building(tile.grid_offset());
+    if (other_formation_id && other_formation_id == legion_formation_id) {
+        m->return_home();
+    } else if (invasion_auto_resolve_target_blocked(tile)) {
+        // March onto a frozen pending wave  blocked; reposition elsewhere OK.
+        events::emit(event_city_warning{"#warning_auto_resolve_orders_blocked"});
+    } else {
+        m->move_to(tile);
+        sound_speech().play_file("Wavs/WEAPON.WAV");
+    }
+
+    return true;
 }
