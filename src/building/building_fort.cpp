@@ -204,15 +204,15 @@ bool building_fort::draw_ornaments_and_animations_height(painter &ctx, vec2i poi
 
         tile2i ftile = tile.shifted(3, 0);
         vec2i offset = ctx.view->lookup_tile_to_pixel(ftile);
-        screen_city().draw_figures(offset, ftile, ctx, true);
+        screen_city().draw_figures(offset, ftile, ctx);
 
         ftile = tile.shifted(3, -1);
         offset = ctx.view->lookup_tile_to_pixel(ftile);
-        screen_city().draw_figures(offset, ftile, ctx, true);
+        screen_city().draw_figures(offset, ftile, ctx);
 
         ftile = tile.shifted(3, -2);
         offset = ctx.view->lookup_tile_to_pixel(ftile);
-        screen_city().draw_figures(offset, ftile, ctx, true);
+        screen_city().draw_figures(offset, ftile, ctx);
     }
 
     return true;

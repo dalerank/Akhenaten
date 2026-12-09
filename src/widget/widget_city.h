@@ -55,7 +55,7 @@ struct screen_city_t {
     void draw_ornaments_and_animations_height(vec2i point, tile2i tile, painter &ctx);
     void draw_without_overlay(painter &ctx, int selected_figure_id);
     void draw_for_figure(painter &ctx, int figure_id);
-    void draw_figures(vec2i pixel, tile2i tile, painter &ctx, bool force);
+    void draw_figures(vec2i pixel, tile2i tile, painter& ctx);
     void draw_figures_on_flat_tiles(vec2i pixel, tile2i tile, painter &ctx);
     void draw_figures_overlay(vec2i pixel, tile2i tile, painter &ctx);
     void draw_isometric_flat(vec2i pixel, tile2i tile, painter &ctx);
@@ -72,6 +72,8 @@ struct screen_city_t {
     void draw_tooltip(tooltip_context* c);
     void debug_draw_figures(painter &ctx);
     void draw_current_select_tile(painter &ctx);
+    void draw_placement_and_markers(painter& ctx, bool with_placement_preview);
+    void draw_debug_and_finalize(painter& ctx);
     void add_screen_space_effect(screen_space_effect_cb *effect);
     void draw_screen_space_effects(painter &ctx);
     bool allow_building_info(tile2i tile);

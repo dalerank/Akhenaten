@@ -620,7 +620,7 @@ void building_mastaba::draw_height_side_figures(painter &ctx) {
     grid_tiles tile2common = map_grid_get_tiles(main->tile, mastaba_footprint_end(main));
     for (auto &t : tile2common) {
         vec2i offset = ctx.view->lookup_tile_to_pixel(t);
-        screen_city().draw_figures(offset, t, ctx, /*force*/ true);
+        screen_city().draw_figures(offset, t, ctx);
     }
 }
 

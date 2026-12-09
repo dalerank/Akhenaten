@@ -87,18 +87,11 @@
 #include "city/city_figures.h"
 #include "input/mouse.h"
 #include "core/profiler.h"
-#include "js/js_register.h"
-#include "js/js_struct.h"
 
 #include <algorithm>
 #include <array>
 #include <atomic>
 #include <utility>
-
-struct city_view_postrender_ev {
-    int reserved = 0;
-};
-ANK_REGISTER_STRUCT_WRITER(city_view_postrender_ev, reserved)
 
 screen_city_t& screen_city() {
     return xvalue<screen_city_t>::ref();
@@ -197,38 +190,7 @@ int screen_city_t::input_coords_in_city(int x, int y) {
     return (x >= 0 && x < view_size.x && y >= 0 && y < view_size.y);
 }
 
-static void draw_TEST(vec2i pixel, tile2i point, painter &ctx) {
-    int grid_offset = point.grid_offset();
-
-    // NO grid_offset outside of the valid map area can be accessed -- the ones passed through here will ALWAYS be set
-    // to -1. so it's impossible to draw outside the map with these!
-    if (grid_offset == -1)
-        return;
-    //    int tx = MAP_X(grid_offset);
-    //    int ty = MAP_Y(grid_offset);
-    //    if (tx==40 && ty==44)
-    //        return ImageDraw::isometric_footprint_from_drawtile(image_id_from_group(GROUP_TERRAIN_GARDEN), x, y,
-    //        COLOR_CHANNEL_RED);
-    const auto &params = building_static_params::get(BUILDING_GARDENS);
-    const auto &anim = params.base_img();
-    if (map_grid_inside_map_area(grid_offset, 1)) {
-        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
-        command.image_id = anim;
-        command.pixel = pixel;
-        command.mask = COLOR_CHANNEL_GREEN;
-        command.set_location(SOURCE_LOCATION);
-        return;
-    }
-}
-
-void draw_tile_boxes(vec2i pixel, tile2i point) {
-    if (map_property_is_draw_tile(point.grid_offset())) {
-        int tile_size = map_property_multi_tile_size(point.grid_offset());
-        debug_draw_tile_box(pixel.x, pixel.y, tile_size, tile_size);
-    }
-};
-
-void update_tile_coords(vec2i pixel, tile2i tile, painter &ctx) {
+static void update_tile_coords(vec2i pixel, tile2i tile, painter& ctx) {
     ctx.view->record_mappoint_pixelcoord(tile, pixel);
 }
 
@@ -365,7 +327,7 @@ void screen_city_t::draw_recorded_delivery_paths(painter &ctx) {
     src->draw_usable_paths(ctx);
 }
 
-void screen_city_t::draw_figures(vec2i pixel, tile2i tile, painter &ctx, [[maybe_unused]] bool force) {
+void screen_city_t::draw_figures(vec2i pixel, tile2i tile, painter& ctx) {
     OZZY_PROFILER_FUNCTION();
     auto figures = map_figures_in_row(*ctx.view, tile);
 
@@ -471,6 +433,63 @@ void screen_city_t::draw_isometric_mark_sound(int building_id, int grid_offset, 
     }
 }
 
+namespace {
+    class tile_row_pass {
+    public:
+        explicit tile_row_pass(painter& ctx) : ctx_(ctx), total_rows_(ctx.view->size_tiles.y + 21) {
+            const size_t threads = threading::task_pool().get_thread_count();
+            blocks_ = (threads > 0 && total_rows_ > 1) ? std::min(threads, static_cast<size_t>(total_rows_)) : 0;
+            if (parallel()) {
+                render_queue().prepare_blocks(blocks_);
+            }
+        }
+
+        void run(const tile_draw_callback& cb1, const tile_draw_callback& cb2 = {},
+          const tile_draw_callback& cb3 = {}) {
+            if (!parallel()) {
+                ctx_.view->foreach_valid_map_tile(ctx_, cb1, cb2, cb3);
+                return;
+            }
+
+            OZZY_PROFILER_FUNCTION();
+            images().prepare_worker_reads();
+            hvector<std::future<void>, 32> futures;
+            for (size_t blk = 0; blk < blocks_; blk++) {
+                futures.push_back(threading::task_pool().submit_task([this, &cb1, &cb2, &cb3, blk]() {
+                    painter worker_ctx = ctx_;
+                    worker_ctx.recording.commands = &render_queue().block_commands(blk);
+                    worker_ctx.recording.subcommands = &render_queue().block_subcommands(blk);
+                    worker_ctx.view->foreach_valid_map_tile_rows(worker_ctx, row_start(blk), row_start(blk + 1), cb1,
+                      cb2, cb3);
+                }));
+            }
+
+            for (auto& f : futures) {
+                f.wait();
+            }
+        }
+
+        void merge() {
+            if (parallel()) {
+                render_queue().merge_blocks();
+            }
+        }
+
+    private:
+        bool parallel() const { return blocks_ > 1; }
+
+        int row_start(size_t blk) const {
+            const size_t block_size = total_rows_ / blocks_;
+            const size_t remainder = total_rows_ % blocks_;
+            return static_cast<int>(blk * block_size + std::min(blk, remainder));
+        }
+
+        painter& ctx_;
+        const size_t total_rows_;
+        size_t blocks_ = 0;
+    };
+} // namespace
+
 void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
     OZZY_PROFILER_FUNCTION();
     highlighted_formation = 0;
@@ -527,147 +546,49 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
     // This ensures figures are drawn in the correct order (back-to-front) for isometric rendering
     map_figure_sort_by_y(*ctx.view);
 
-    // PHASE 1+2: Draw flat + terrain height. Split by rows across threads when beneficial.
-    const int total_rows = ctx.view->size_tiles.y + 21;
-    const size_t num_threads = threading::task_pool().get_thread_count();
-    const size_t num_blocks = (num_threads > 0 && total_rows > 1)
-        ? std::min(num_threads, static_cast<size_t>(total_rows))
-        : 0;
-
-    if (num_blocks <= 1) {
-        ctx.view->foreach_valid_map_tile(
-          ctx, [this](vec2i pixel, tile2i tile, painter& ctx) { draw_isometric_flat(pixel, tile, ctx); },
-          [this](vec2i pixel, tile2i tile, painter& ctx) { draw_figures_on_flat_tiles(pixel, tile, ctx); },
-          draw_ornaments_flat);
-        g_water_frame_queue.apply();
-        sound_city().view_queue.apply();
-        ctx.view->foreach_valid_map_tile(ctx,
-          [this](vec2i pixel, tile2i tile, painter& ctx) { draw_isometric_terrain_height(pixel, tile, ctx); });
-    } else {
-        OZZY_PROFILER_SECTION(_, "draw_isometric_flat_parallel")
-        const size_t block_size = total_rows / num_blocks;
-        const size_t remainder = total_rows % num_blocks;
-        auto block_start = [&](size_t blk) {
-            return static_cast<int>(blk * block_size + (blk < remainder ? blk : remainder));
-        };
-
-        render_queue().prepare_blocks(num_blocks);
-        hvector<std::future<void>, 32> futures;
-
-        images().prepare_worker_reads();
-        for (size_t blk = 0; blk < num_blocks; blk++) {
-            const int y_start = block_start(blk);
-            const int y_end = block_start(blk + 1);
-            futures.push_back(threading::task_pool().submit_task([this, &ctx, y_start, y_end, blk]() {
-                painter worker_ctx = ctx;
-                worker_ctx.recording.commands = &render_queue().block_commands(blk);
-                worker_ctx.recording.subcommands = &render_queue().block_subcommands(blk);
-                worker_ctx.view->foreach_valid_map_tile_rows(
-                  worker_ctx, y_start, y_end,
-                  [this](vec2i pixel, tile2i tile, painter& ctx) { draw_isometric_flat(pixel, tile, ctx); },
-                  [this](vec2i pixel, tile2i tile, painter& ctx) { draw_figures_on_flat_tiles(pixel, tile, ctx); },
-                  draw_ornaments_flat);
-            }));
-        }
-
-        for (auto& f : futures) {
-            f.wait();
-        }
-        futures.clear();
-
-        // The height pass reads these tiles back, as it did when the flat pass wrote in place.
-        g_water_frame_queue.apply();
-        sound_city().view_queue.apply();
-
-        images().prepare_worker_reads();
-        for (size_t blk = 0; blk < num_blocks; blk++) {
-            const int y_start = block_start(blk);
-            const int y_end = block_start(blk + 1);
-            futures.push_back(threading::task_pool().submit_task([this, &ctx, y_start, y_end, blk]() {
-                painter worker_ctx = ctx;
-                worker_ctx.recording.commands = &render_queue().block_commands(blk);
-                worker_ctx.recording.subcommands = &render_queue().block_subcommands(blk);
-                worker_ctx.view->foreach_valid_map_tile_rows(worker_ctx, y_start, y_end,
-                  [this](vec2i pixel, tile2i tile, painter& ctx) { draw_isometric_terrain_height(pixel, tile, ctx); });
-            }));
-        }
-
-        for (auto &f : futures) {
-            f.wait();
-        }
-        render_queue().merge_blocks();
-    }
+    tile_row_pass rows(ctx);
+    rows.run([this](vec2i pixel, tile2i tile, painter& ctx) { draw_isometric_flat(pixel, tile, ctx); },
+      [this](vec2i pixel, tile2i tile, painter& ctx) { draw_figures_on_flat_tiles(pixel, tile, ctx); },
+      draw_ornaments_flat);
+    // The height pass reads these tiles back, as it did when the flat pass wrote in place.
+    g_water_frame_queue.apply();
+    sound_city().view_queue.apply();
+    rows.run([this](vec2i pixel, tile2i tile, painter& ctx) { draw_isometric_terrain_height(pixel, tile, ctx); });
+    rows.merge();
 
     render_queue().sort_and_execute(ctx, "draw_flat");
 
-    // PHASE 4: Draw height-based elements (buildings, decorations, and figures)
-    // This includes buildings with height, animated decorations, and all figures (people, animals, etc.)
-    // These are drawn after flat terrain so they appear on top
     // Pyramid carpenter ramps: resolve OG ramp-link before parallel row blocks.
     pyramid_ramp_prepare_frame_links(*ctx.view);
-    if (num_blocks <= 1) {
-        ctx.view->foreach_valid_map_tile(
-          ctx, [this](vec2i pixel, tile2i tile, painter& ctx) { draw_isometric_nonterrain_height(pixel, tile, ctx); },
-          [this](vec2i pixel, tile2i tile, painter& ctx) { draw_ornaments_and_animations_height(pixel, tile, ctx); },
-          [this](vec2i pixel, tile2i tile, painter& ctx) { draw_figures(pixel, tile, ctx, false); });
-    } else {
-        OZZY_PROFILER_SECTION(_, "draw_isometric_nonterrain_height_parallel")
-        const size_t block_size = total_rows / num_blocks;
-        const size_t remainder = total_rows % num_blocks;
-        auto block_start = [&](size_t blk) {
-            return static_cast<int>(blk * block_size + (blk < remainder ? blk : remainder));
-        };
+    tile_row_pass height_rows(ctx);
+    height_rows.run(
+      [this](vec2i pixel, tile2i tile, painter& ctx) { draw_isometric_nonterrain_height(pixel, tile, ctx); },
+      [this](vec2i pixel, tile2i tile, painter& ctx) { draw_ornaments_and_animations_height(pixel, tile, ctx); },
+      [this](vec2i pixel, tile2i tile, painter& ctx) { draw_figures(pixel, tile, ctx); });
+    height_rows.merge();
 
-        render_queue().prepare_blocks(num_blocks);
-        hvector<std::future<void>, 32> futures;
-
-        images().prepare_worker_reads();
-        for (size_t blk = 0; blk < num_blocks; blk++) {
-            const int y_start = block_start(blk);
-            const int y_end = block_start(blk + 1);
-            futures.push_back(threading::task_pool().submit_task([this, &ctx, y_start, y_end, blk]() {
-                painter worker_ctx = ctx;
-                worker_ctx.recording.commands = &render_queue().block_commands(blk);
-                worker_ctx.recording.subcommands = &render_queue().block_subcommands(blk);
-                worker_ctx.view->foreach_valid_map_tile_rows(
-                  worker_ctx, y_start, y_end,
-                  [this](vec2i pixel, tile2i tile, painter& ctx) {
-                      draw_isometric_nonterrain_height(pixel, tile, ctx);
-                  },
-                  [this](vec2i pixel, tile2i tile, painter& ctx) {
-                      draw_ornaments_and_animations_height(pixel, tile, ctx);
-                  },
-                  [this](vec2i pixel, tile2i tile, painter& ctx) { draw_figures(pixel, tile, ctx, false); });
-            }));
-        }
-
-        for (auto &f : futures) {
-            f.wait();
-        }
-        render_queue().merge_blocks();
-    }
-
-    // Apply all render commands from phase 4
     render_queue().sort_and_execute(ctx, "draw_height_based_tiles");
 
-    // Draw the city planner overlay (construction previews, ghost buildings) if no figure is selected
-    // When a figure is selected, we skip the planner drawing to avoid visual clutter
-    if (!selected_figure_id) {
-        placement_preview::draw(ctx);
-    }
+    draw_placement_and_markers(ctx, !selected_figure_id);
 
-    draw_building_road_access_marker(ctx);
-    draw_recorded_delivery_paths(ctx);
-    js_event(city_view_postrender_ev{}, "city_view", "postrender");
-
-    // PHASE 5: post-processing of tiles that require special handling after all main elements are drawn
     ctx.view->foreach_valid_map_tile(ctx,
       [this](vec2i pixel, tile2i tile, painter& ctx) { draw_postrender_building_effects(pixel, tile, ctx); });
 
     render_queue().sort_and_execute(ctx, "draw_post_processing_tile");
 
-    // PHASE 6: Draw debug overlays on top of everything else
-    // These debug elements should be visible above all game elements for debugging purposes
+    draw_debug_and_finalize(ctx);
+}
+
+void screen_city_t::draw_placement_and_markers(painter& ctx, bool with_placement_preview) {
+    if (with_placement_preview) {
+        placement_preview::draw(ctx);
+    }
+
+    draw_building_road_access_marker(ctx);
+    draw_recorded_delivery_paths(ctx);
+}
+
+void screen_city_t::draw_debug_and_finalize(painter& ctx) {
     game_debug().prepare_render_handlers();
     ctx.view->foreach_valid_map_tile(ctx, draw_debug_tile);
     debug_draw_figures(ctx);
@@ -676,8 +597,6 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
 
     draw_current_select_tile(ctx);
 
-    // Finalize the rendering by completing any remaining render operations
-    // This ensures all graphics commands are flushed and the frame is ready
     render_queue().finalize(ctx);
 
     draw_screen_space_effects(ctx);
@@ -1149,27 +1068,11 @@ void screen_city_t::draw_with_overlay(painter &ctx, int selected_figure_id) {
 
     render_queue().sort_and_execute(ctx, "draw_ornaments_figures_overlay");
 
-    placement_preview::draw(ctx);
-
-    draw_building_road_access_marker(ctx);
-    draw_recorded_delivery_paths(ctx);
-    js_event(city_view_postrender_ev{}, "city_view", "postrender");
+    draw_placement_and_markers(ctx, true);
 
     render_queue().sort_and_execute(ctx, "draw_city_planer_overlay");
 
-    // finally, draw these on top of everything else
-    game_debug().prepare_render_handlers();
-    ctx.view->foreach_valid_map_tile(ctx, draw_debug_tile);
-    debug_draw_figures(ctx);
-
-    render_queue().sort_and_execute(ctx, "debug_draw_figures");
-
-    draw_current_select_tile(ctx);
-
-    render_queue().finalize(ctx);
-
-    draw_screen_space_effects(ctx);
-    game_debug().draw_render_handlers(ctx);
+    draw_debug_and_finalize(ctx);
 }
 
 void screen_city_t::draw(painter &ctx) {
