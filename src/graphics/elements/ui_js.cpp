@@ -224,9 +224,7 @@ int ANK_FUNCTION_UNIFIED(__ui_draw_button)(const bvariant_map &args) {
         return 0;
     }
 
-    int lmb_click = 0;
-    generic_buttons_handle_mouse(&mouse::ref(), vec2i{0, 0}, &btn, 1, nullptr, &lmb_click);
-    if (lmb_click) {
+    if (btn.clicked()) {
         const xstring onclick_event = args.s("onclick_event");
         if (!onclick_event.empty()) {
             const int32_t p1 = args.i32("param1", 0);
