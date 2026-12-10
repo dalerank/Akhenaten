@@ -71,6 +71,7 @@ static void draw_number_button(int x, int y, int number, int is_selected) {
 
 static void draw_foreground(int) {
     auto &data = g_numeric_input;
+    data.focus_button_id = ui::generic_buttons(buttons, 12, {data.x, data.y});
     ui::panel_abs({data.x, data.y}, {8, 14});
 
     ui::fill_rect(vec2i{data.x + 16, data.y + 16}, vec2i{96, 30}, COLOR_BLACK);
@@ -100,8 +101,7 @@ static void draw_foreground(int) {
 }
 
 static void handle_input(const mouse* m, const hotkeys* h) {
-    auto &data = g_numeric_input;
-    if (generic_buttons_handle_mouse(m, data, buttons, 12, &data.focus_button_id, nullptr))
+    if (ui::handle_mouse(m))
         return;
 
     if (input_go_back_requested(m, h))

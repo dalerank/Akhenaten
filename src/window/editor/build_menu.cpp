@@ -89,6 +89,7 @@ static void init(int submenu) {
 
 static void draw_background(int) {
     window_editor_map_draw_panels();
+    ui::clear_active_elements();
 }
 
 static int get_sidebar_x_offset(void) {
@@ -100,6 +101,8 @@ static int get_sidebar_x_offset(void) {
 static void draw_menu_buttons(void) {
     auto& data = g_editor_build_menu_data;
     int x_offset = get_sidebar_x_offset();
+    data.focus_button_id
+      = ui::generic_buttons(build_menu_buttons, data.num_items, {x_offset - 170, data.y_offset + 110});
     for (int i = 0; i < data.num_items; i++) {
         ui::push(ui::cmd_t::small_panel, ui::opt::Pos{vec2i{x_offset - 170, data.y_offset + 110 + 24 * i}},
           ui::opt::BoxWidth{10}, ui::opt::ImageId{data.focus_button_id == i + 1 ? 1 : 2});
@@ -113,13 +116,8 @@ static void draw_foreground(int) {
     draw_menu_buttons();
 }
 
-static int handle_build_submenu(const mouse* m) {
-    auto& data = g_editor_build_menu_data;
-    return generic_buttons_handle_mouse(m, {get_sidebar_x_offset() - 170, data.y_offset + 110}, build_menu_buttons, data.num_items, &data.focus_button_id, nullptr);
-}
-
 static void handle_input(const mouse* m, const hotkeys* h) {
-    if (handle_build_submenu(m) || widget_sidebar_editor_handle_mouse_build_menu(m))
+    if (ui::handle_mouse(m) || widget_sidebar_editor_handle_mouse_build_menu(m))
         return;
 
     if (input_go_back_requested(m, h))

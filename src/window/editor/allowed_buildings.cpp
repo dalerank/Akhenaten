@@ -52,6 +52,7 @@ static int focus_button_id;
 
 static void draw_background(int) {
     window_editor_map_draw_all();
+    ui::clear_active_elements();
 }
 
 static bool empire_city_sells(e_resource resource) {
@@ -83,6 +84,7 @@ void editor_check_zoo_resources(void) {
 static void draw_foreground(int) {
     editor_check_zoo_resources();
     ui::begin_widget(screen_state().dialog_offset);
+    focus_button_id = ui::generic_buttons(buttons, 47);
 
     ui::panel(vec2i{16, 32}, {38, 26}, UiFlags_PanelOuter);
 
@@ -112,8 +114,7 @@ static void draw_foreground(int) {
 }
 
 static void handle_input(const mouse* m, const hotkeys* h) {
-    const mouse dialog_mouse = m->in_dialog();
-    if (generic_buttons_handle_mouse(&dialog_mouse, {0, 0}, buttons, 47, &focus_button_id, nullptr))
+    if (ui::handle_mouse(m))
         return;
 
     if (input_go_back_requested(m, h))

@@ -108,6 +108,7 @@ static void draw_foreground(int) {
     auto &data = g_select_list;
     const int count = select_list_item_count();
     assert(count <= MAX_ITEMS_PER_LIST);
+    data.focus_button_id = ui::generic_buttons(buttons_list1, count, {data.x, data.y});
     ui::panel_abs({data.x, data.y}, {13, (20 * count + 24) / 16});
     for (int i = 0; i < count; i++) {
         draw_item(i, 5, 11 + 20 * i, i + 1 == data.focus_button_id);
@@ -115,10 +116,7 @@ static void draw_foreground(int) {
 }
 
 static void handle_input(const mouse* m, const hotkeys* h) {
-    auto &data = g_select_list;
-    const int count = select_list_item_count();
-    assert(count <= MAX_ITEMS_PER_LIST);
-    if (generic_buttons_handle_mouse(m, {data.x, data.y}, buttons_list1, count, &data.focus_button_id, nullptr))
+    if (ui::handle_mouse(m))
         return;
     if (input_go_back_requested(m, h))
         window_go_back();

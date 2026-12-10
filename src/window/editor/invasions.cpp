@@ -34,10 +34,12 @@ static int focus_button_id;
 
 static void draw_background(int) {
     window_editor_map_draw_all();
+    ui::clear_active_elements();
 }
 
 static void draw_foreground(int) {
     ui::begin_widget(screen_state().dialog_offset);
+    focus_button_id = ui::generic_buttons(buttons, 20);
 
     ui::panel(vec2i{0, 0}, {40, 30}, UiFlags_PanelOuter);
     ui::label(44, 15, {20, 12}, FONT_LARGE_BLACK_ON_LIGHT);
@@ -70,8 +72,7 @@ static void draw_foreground(int) {
 }
 
 static void handle_input(const mouse* m, const hotkeys* h) {
-    const mouse dialog_mouse = m->in_dialog();
-    if (generic_buttons_handle_mouse(&dialog_mouse, {0, 0}, buttons, 20, &focus_button_id, nullptr))
+    if (ui::handle_mouse(m))
         return;
     if (input_go_back_requested(m, h))
         window_editor_attributes_show();

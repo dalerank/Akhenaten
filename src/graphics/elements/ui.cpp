@@ -816,6 +816,21 @@ generic_button& ui::large_button(pcstr label, vec2i pos, vec2i size, e_font font
     return gbutton;
 }
 
+int ui::generic_buttons(const generic_button* buttons, int count, vec2i pos) {
+    const vec2i offset = g_state.offset() + pos;
+    const mouse& m = mouse::get();
+    int focused = 0;
+    for (int i = 0; i < count; ++i) {
+        generic_button b = buttons[i];
+        b.x += offset.x;
+        b.y += offset.y;
+        if (add_button(b).is_under(&m) && !focused) {
+            focused = i + 1;
+        }
+    }
+    return focused;
+}
+
 generic_button& ui::button(uint32_t id) {
     return (id < g_state.buttons.size()) ? g_state.buttons[id].g_button : dummy;
 }
