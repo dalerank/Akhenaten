@@ -102,6 +102,7 @@
 #include "window/popup_dialog.h"
 
 
+#include <algorithm>
 #include <cassert>
 #include <cstdlib>
 #include <cstring>
@@ -380,11 +381,14 @@ bool GamestateIO::load_map(pcstr filename, bool relative, bool start_immediately
     game_session().last_loaded = e_session_custom_map;
     game_session().last_loaded_mission = filename;
     scenario().campaign_scenario_id = get_custom_mission_id(filename);
-    // temp hack, custom map missions have no cities
+    empire().init_cities();
     auto cities = empire().get_cities();
-    cities[0].type = EMPIRE_CITY_OURS;
-    cities[0].in_use = true;
-    // temp hack
+    const bool has_ourcity = std::any_of(cities.begin(), cities.end(),
+      [](const empire_city& city) { return city.in_use && city.type == EMPIRE_CITY_OURS; });
+    if (!has_ourcity) {
+        cities[0].type = EMPIRE_CITY_OURS;
+        cities[0].in_use = true;
+    }
 
     // ED5: custom-map play loads *.meta.js (requests/invasions/price/demand)
     // before start_loaded_file inits. Editor load applies meta itself after strip.
@@ -446,9 +450,6 @@ void GamestateIO::start_loaded_file() {
 
         // traders / empire
         empire_map().init_scenario();
-        if (game_session().last_loaded == e_session_custom_map) {
-            empire().init_cities();
-        }
         empire_traders().reset();
 
         // set up events
