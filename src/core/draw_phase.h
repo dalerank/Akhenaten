@@ -5,6 +5,7 @@ namespace draw_phase {
     void leave();
     bool active();
     void check_write(const char* where);
+    void allow_rest_of_scope();
 
     struct scope {
         scope() { enter(); }

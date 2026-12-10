@@ -1,6 +1,7 @@
 #include "ui.h"
 
 #include "button.h"
+#include "core/draw_phase.h"
 #include "core/string.h"
 #include "graphics/animation.h"
 #include "generic_button.h"
@@ -356,6 +357,9 @@ void reset_ui_command_queue();
         added.id = imgui_item_add(added.type, added.pos(), added.size());
         const bool clicked = added.id && added.id == g_state.clicked_id;
         const bool rclicked = added.id && added.id == g_state.rclicked_id;
+        if (clicked || rclicked) {
+            draw_phase::allow_rest_of_scope();
+        }
         if (clicked) {
             g_state.clicked_id = 0;
         }
