@@ -95,7 +95,7 @@ static void draw_foreground(int) {
 
 static void handle_input(const mouse* m, const hotkeys* h) {
     auto& data = g_edit_invasion_data;
-    if (ui::handle_mouse(m))
+    if (ui::handle_input())
         return;
     if (input_go_back_requested(m, h))
         button_save();

@@ -183,7 +183,7 @@ int widget_sidebar_editor_handle_mouse(const mouse* m) {
     if (widget_minimap_handle_mouse(m))
         return 1;
 
-    return ui::handle_mouse(m);
+    return ui::handle_input();
 }
 
 static void button_attributes(int show) {

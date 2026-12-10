@@ -113,7 +113,7 @@ int autoconfig_window::ui_handle_mouse(const mouse *m) {
         return 0;
     }
 
-    bool handled = ui::handle_mouse(m);
+    bool handled = ui::handle_input();
 
     if (allow_rmb_goback && (is_modal() || !handled)) {
         const hotkeys* h = &hotkey_state();

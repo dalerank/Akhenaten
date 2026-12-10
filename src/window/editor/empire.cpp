@@ -328,7 +328,7 @@ static void handle_input(const mouse* m, const hotkeys* h) {
             scroll_state().drag_end();
         }
     }
-    if (!ui::handle_mouse(m)) {
+    if (!ui::handle_input()) {
         determine_selected_object(m);
         if (!empire_map().selected_object() && input_go_back_requested(m, h)) {
             window_editor_map_show();

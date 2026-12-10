@@ -47,7 +47,7 @@ static void draw_foreground(int) {
 }
 
 static void handle_input(const mouse* m, const hotkeys* h) {
-    if (ui::handle_mouse(m))
+    if (ui::handle_input())
         return;
 
     if (input_go_back_requested(m, h))

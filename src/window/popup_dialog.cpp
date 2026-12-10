@@ -103,7 +103,7 @@ int popup_dialog::ui_handle_mouse(const mouse *m) {
 
     if (num_buttons || ui["btn_close"].enabled) {
         ui.begin_widget(pos);
-        ui::handle_mouse(m);
+        ui::handle_input();
         ui.end_widget();
     }
 

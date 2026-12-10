@@ -20,7 +20,7 @@ int ui::message_dialog_disaster::handle_mouse(const mouse *m) {
     assert(msg.message_type == MESSAGE_TYPE_DISASTER);
     if (!handled) {
         ui.begin_widget(pos);
-        handled = ui::handle_mouse(m) != 0;
+        handled = ui::handle_input() != 0;
         ui.end_widget();
     }
 

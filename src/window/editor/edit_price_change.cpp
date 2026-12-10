@@ -86,7 +86,7 @@ static void draw_foreground(int) {
 
 static void handle_input(const mouse* m, const hotkeys* h) {
     auto& data = g_edit_price_change_data;
-    if (ui::handle_mouse(m)) {
+    if (ui::handle_input()) {
         return;
     }
 

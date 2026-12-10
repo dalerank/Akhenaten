@@ -481,7 +481,7 @@ int ui::message_dialog_base::ui_handle_mouse(const mouse *m) {
 
     if (!handled) {
         ui.begin_widget(pos);
-        handled = ui::handle_mouse(m) != 0;
+        handled = ui::handle_input() != 0;
         ui.end_widget();
     }
 

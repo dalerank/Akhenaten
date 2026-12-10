@@ -254,7 +254,7 @@ static void window_info_handle_input(const mouse* m, const hotkeys* h) {
 
     if (!button_id) {
         ui.begin_widget(def_object_info.offset);
-        button_id = ui::handle_mouse(m);
+        button_id = ui::handle_input();
         ui.end_widget();
     }
 

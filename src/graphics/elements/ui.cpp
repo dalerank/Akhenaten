@@ -112,11 +112,7 @@ namespace ui {
         image_button i_button;
         arrow_button a_button;
 
-        bool handle_mouse(const mouse* m, vec2i offset) {
-            (void)offset;
-            if (!is_under(m)) {
-                return false;
-            }
+        bool takes_mouse(const mouse* m) const {
             switch (type) {
             case arrow:
                 return m->left.went_down || m->left.went_up;
@@ -235,6 +231,7 @@ namespace ui {
         uint32_t clicked_id = 0;
         uint32_t rclicked_id = 0;
         uint32_t arrow_fired_id = 0;
+        bool mouse_taken = false;
         arrow_hold_state arrow_hold;
         xstring items_window;
         uint32_t frame = 0;
@@ -299,6 +296,7 @@ namespace ui {
         g_state.clicked_id = 0;
         g_state.rclicked_id = 0;
         g_state.arrow_fired_id = 0;
+        g_state.mouse_taken = false;
         if (g_state.items_window != window_get_id()) {
             g_state.arrow_hold = {};
             return;
@@ -309,6 +307,7 @@ namespace ui {
                 continue;
             }
             imgui_item_hovered(b.id);
+            g_state.mouse_taken = b.takes_mouse(m);
             if (b.type == universal_button::arrow) {
                 if (arrow_button_fires(g_state.arrow_hold, b.id, b.a_button, m)) {
                     g_state.arrow_fired_id = b.id;
@@ -324,6 +323,16 @@ namespace ui {
             return;
         }
         g_state.arrow_hold = {};
+    }
+
+    void scroll_list_by_keyboard() {
+        const bool same_window = g_state.items_window == window_get_id();
+        scrollable_list* list
+          = same_window && !g_state.scrollable_lists.empty() ? g_state.scrollable_lists.back() : nullptr;
+        const int lines = keyboard().take_list_scroll(list ? list->view_items() : 0);
+        if (list && lines) {
+            list->scroll_by(lines);
+        }
     }
 
     image_desc resource_icons;
@@ -520,6 +529,7 @@ void ui::begin_frame() {
     assert(g_state.buttons.size() < 1000);
     // assert(g_state._offset.size() == 0);
     resolve_clicks(&mouse::get());
+    scroll_list_by_keyboard();
     g_state.items_window = window_get_id();
     ++g_state.frame;
     g_state.reset();
@@ -614,24 +624,17 @@ static void element_click(xstring es_event, const ui::button_onclick_cb& func,
     }
 }
 
-bool ui::handle_mouse(const mouse* m) {
-    bool handle = false;
-    for (int i = g_state.buttons.size() - 1; i >= 0 && !handle; --i) {
-        handle |= !!g_state.buttons[i].handle_mouse(m, g_state.offset());
+bool ui::handle_input() {
+    if (g_state.mouse_taken) {
+        return true;
     }
-
-    for (int i = (int)g_state.input_boxes.size() - 1; i >= 0 && !handle; --i) {
+    for (int i = (int)g_state.input_boxes.size() - 1; i >= 0; --i) {
         ui::einput* host = g_state.input_boxes[i]->host_input;
-        handle |= host && host->handle_accept();
+        if (host && host->handle_accept()) {
+            return true;
+        }
     }
-
-    scrollable_list* keyboard_list = g_state.scrollable_lists.empty() ? nullptr : g_state.scrollable_lists.back();
-    const int list_lines = keyboard().take_list_scroll(keyboard_list ? keyboard_list->view_items() : 0);
-    if (keyboard_list && list_lines) {
-        keyboard_list->scroll_by(list_lines);
-    }
-
-    return handle;
+    return false;
 }
 
 void ui::clear_active_elements() {

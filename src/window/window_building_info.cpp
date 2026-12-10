@@ -29,7 +29,7 @@ building_info_window::building_info_window() {
 
 int building_info_window::window_info_handle_mouse(const mouse *m, object_info &c) {
     ui.begin_widget(c.offset, true);
-    int result = ui::handle_mouse(m);
+    int result = ui::handle_input();
     ui.end_widget();
 
     return result;

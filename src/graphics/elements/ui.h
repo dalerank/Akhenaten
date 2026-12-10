@@ -129,7 +129,7 @@ namespace ui {
     void move_commands_below(size_t from, size_t below);
     void begin_widget(vec2i offset, bool relative = false);
     void end_widget();
-    bool handle_mouse(const mouse* m);
+    bool handle_input();
     void clear_active_elements();
     void stop_active_input();
     void set_active_text_input(einput* w);
@@ -954,7 +954,7 @@ namespace ui {
             ui::rect(pos, size, fill, color, flags);
         }
 
-        bool handle_mouse(const mouse* m) { return ui::handle_mouse(m); }
+        bool handle_mouse(const mouse* m) { return ui::handle_input(); }
 
         template <typename T>
         void format_all(const T* o) {
