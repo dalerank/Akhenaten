@@ -1,4 +1,5 @@
 #include "app/app.h"
+#include "graphics/elements/ui_imgui.h"
 #include "input/mouse.h"
 #include "input/scroll.h"
 #include "platform/arguments.h"
@@ -10,16 +11,20 @@ static void handle_button(const SDL_MouseButtonEvent& event, bool down) {
     // Already logical: SDL_RenderSetLogicalSize's event watch maps window pixels.
     // Scaling again shifts the cursor whenever interface scale is not 100%.
     m.set_position({event.x, event.y});
+    ui::imgui_io_mouse_pos({event.x, event.y});
 
     switch (event.button) {
     case SDL_BUTTON_LEFT:
         m.set_left_down(down, event.clicks);
+        ui::imgui_io_mouse_button(0, down);
         break;
     case SDL_BUTTON_MIDDLE:
         m.set_middle_down(down);
+        ui::imgui_io_mouse_button(2, down);
         break;
     case SDL_BUTTON_RIGHT:
         m.set_right_down(down);
+        ui::imgui_io_mouse_button(1, down);
         break;
     }
 }
@@ -31,13 +36,16 @@ static void handle_window(const SDL_WindowEvent& event) {
         break;
     case SDL_WINDOWEVENT_LEAVE:
         mouse::ref().set_inside_window(false);
+        ui::imgui_io_mouse_leave();
         scroll_state().stop();
         break;
     case SDL_WINDOWEVENT_FOCUS_GAINED:
         scroll_state().set_window_focus(true);
+        ui::imgui_io_focus(true);
         break;
     case SDL_WINDOWEVENT_FOCUS_LOST:
         scroll_state().set_window_focus(false);
+        ui::imgui_io_focus(false);
         break;
     }
 }
@@ -65,6 +73,7 @@ static void handle_mouse_event(const SDL_Event& ev) {
     case SDL_MOUSEMOTION:
         if (ev.motion.which != SDL_TOUCH_MOUSEID) {
             mouse::ref().set_position({ev.motion.x, ev.motion.y});
+            ui::imgui_io_mouse_pos({ev.motion.x, ev.motion.y});
         }
         break;
     case SDL_MOUSEBUTTONDOWN:
@@ -76,6 +85,7 @@ static void handle_mouse_event(const SDL_Event& ev) {
     case SDL_MOUSEWHEEL:
         if (ev.wheel.which != SDL_TOUCH_MOUSEID && ev.wheel.y != 0) {
             mouse::ref().add_scroll(ev.wheel.y > 0 ? SCROLL_UP : SCROLL_DOWN);
+            ui::imgui_io_mouse_wheel(ev.wheel.y > 0 ? 1.0f : -1.0f);
         }
         break;
     case SDL_WINDOWEVENT:

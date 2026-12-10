@@ -23,5 +23,13 @@ namespace ui {
     void imgui_window_end(uint32_t id);
     uint32_t imgui_window_id(const char* name);
     uint32_t imgui_current_window();
+    void imgui_io_mouse_pos(vec2i p);
+    void imgui_io_mouse_leave();
+    void imgui_io_mouse_button(int button, bool down);
+    void imgui_io_mouse_wheel(float dy);
+    void imgui_io_key(int key, bool down);
+    void imgui_io_modifiers(bool ctrl, bool shift, bool alt, bool super);
+    void imgui_io_text(const char* utf8);
+    void imgui_io_focus(bool focused);
 
 } // namespace ui

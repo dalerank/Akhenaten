@@ -24,12 +24,27 @@
 #include "window/window_info.h"
 
 #include <SDL.h>
+#include "graphics/elements/ui_imgui.h"
+#include "imgui.h"
+
+ImGuiKey ImGui_ImplSDL2_KeyEventToImGuiKey(SDL_Keycode keycode, SDL_Scancode scancode);
 
 struct keyboard_module_t {
     void handle_key_down(SDL_Event* ev);
     void handle_key_up(SDL_Event* ev);
     void handle_text(SDL_Event* ev);
+    void feed_imgui_key(const SDL_KeyboardEvent& event, bool down);
 };
+
+void keyboard_module_t::feed_imgui_key(const SDL_KeyboardEvent& event, bool down) {
+    const Uint16 mod = event.keysym.mod;
+    ui::imgui_io_modifiers((mod & KMOD_CTRL) != 0, (mod & KMOD_SHIFT) != 0, (mod & KMOD_ALT) != 0,
+      (mod & KMOD_GUI) != 0);
+    const ImGuiKey key = ImGui_ImplSDL2_KeyEventToImGuiKey(event.keysym.sym, event.keysym.scancode);
+    if (key != ImGuiKey_None) {
+        ui::imgui_io_key(key, down);
+    }
+}
 
 static bool is_typing_key(e_key key, e_key_mode mod) {
     if (!keyboard().is_capturing() || key == KEY_ESCAPE) {
@@ -321,6 +336,7 @@ void keyboard_module_t::handle_key_down(SDL_Event* ev) {
             // for this, we'll treat the back button as a right mouse button when the mouse is active
             if (!mouse::get().is_touch) {
                 mouse::ref().set_right_down(1);
+                ui::imgui_io_mouse_button(1, true);
                 return;
             }
             event->keysym.scancode = SDL_SCANCODE_ESCAPE;
@@ -329,6 +345,8 @@ void keyboard_module_t::handle_key_down(SDL_Event* ev) {
         }
         break;
     }
+
+    feed_imgui_key(*event, true);
 
     // handle hotkeys
     if (debug_windows().console) {
@@ -354,8 +372,11 @@ void keyboard_module_t::handle_key_up(SDL_Event* ev) {
     if (platform.is_android() && (event->keysym.sym == SDLK_ESCAPE || event->keysym.sym == SDLK_AC_BACK)
         && !mouse::get().is_touch) {
         mouse::ref().set_right_down(0);
+        ui::imgui_io_mouse_button(1, false);
         return;
     }
+
+    feed_imgui_key(*event, false);
 
     if (debug_windows().console) {
         return;
@@ -372,6 +393,7 @@ void keyboard_module_t::handle_text(SDL_Event* event) {
     }
 
     SDL_TextInputEvent* text_event = &event->text;
+    ui::imgui_io_text(text_event->text);
     keyboard().set_text(text_event->text);
 }
 

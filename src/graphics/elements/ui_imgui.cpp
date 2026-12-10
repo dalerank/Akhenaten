@@ -136,6 +136,13 @@ namespace ui {
             bool active = false;
             bool frame_open = false;
 
+            ImGuiIO* io_for_event() {
+                if (!context) {
+                    create_context();
+                }
+                return &context->IO;
+            }
+
             void create_context() {
                 ImGuiContext* previous = ImGui::GetCurrentContext();
                 context = ImGui::CreateContext();
@@ -306,9 +313,13 @@ namespace ui {
                 ~context_scope() { ImGui::SetCurrentContext(previous); }
             };
 
-            void feed_input() {
-                ImGuiIO& io = ImGui::GetIO();
+            void feed_touch_input() {
                 const mouse& m = mouse::get();
+                if (!m.is_touch) {
+                    return;
+                }
+                ImGuiIO& io = ImGui::GetIO();
+                io.AddMouseSourceEvent(ImGuiMouseSource_TouchScreen);
                 if (m.is_inside_window) {
                     io.AddMousePosEvent((float)m.x, (float)m.y);
                 } else {
@@ -336,7 +347,7 @@ namespace ui {
                 ImGuiIO& io = ImGui::GetIO();
                 io.DisplaySize = ImVec2((float)screen_width(), (float)screen_height());
                 io.DeltaTime = 1.0f / 60.0f;
-                feed_input();
+                feed_touch_input();
                 ImGui::NewFrame();
                 begin_screen_window("##ui");
                 frame_open = true;
@@ -602,6 +613,48 @@ namespace ui {
 
     uint32_t imgui_current_window() {
         return g_ui_imgui.current_window();
+    }
+
+    void imgui_io_mouse_pos(vec2i p) {
+        ImGuiIO* io = g_ui_imgui.io_for_event();
+        io->AddMouseSourceEvent(ImGuiMouseSource_Mouse);
+        io->AddMousePosEvent((float)p.x, (float)p.y);
+    }
+
+    void imgui_io_mouse_leave() {
+        g_ui_imgui.io_for_event()->AddMousePosEvent(-FLT_MAX, -FLT_MAX);
+    }
+
+    void imgui_io_mouse_button(int button, bool down) {
+        ImGuiIO* io = g_ui_imgui.io_for_event();
+        io->AddMouseSourceEvent(ImGuiMouseSource_Mouse);
+        io->AddMouseButtonEvent(button, down);
+    }
+
+    void imgui_io_mouse_wheel(float dy) {
+        ImGuiIO* io = g_ui_imgui.io_for_event();
+        io->AddMouseSourceEvent(ImGuiMouseSource_Mouse);
+        io->AddMouseWheelEvent(0.0f, dy);
+    }
+
+    void imgui_io_key(int key, bool down) {
+        g_ui_imgui.io_for_event()->AddKeyEvent((ImGuiKey)key, down);
+    }
+
+    void imgui_io_modifiers(bool ctrl, bool shift, bool alt, bool super) {
+        ImGuiIO* io = g_ui_imgui.io_for_event();
+        io->AddKeyEvent(ImGuiMod_Ctrl, ctrl);
+        io->AddKeyEvent(ImGuiMod_Shift, shift);
+        io->AddKeyEvent(ImGuiMod_Alt, alt);
+        io->AddKeyEvent(ImGuiMod_Super, super);
+    }
+
+    void imgui_io_text(const char* utf8) {
+        g_ui_imgui.io_for_event()->AddInputCharactersUTF8(utf8);
+    }
+
+    void imgui_io_focus(bool focused) {
+        g_ui_imgui.io_for_event()->AddFocusEvent(focused);
     }
 
     void imgui_shutdown() {
