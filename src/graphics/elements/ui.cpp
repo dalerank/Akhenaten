@@ -32,6 +32,7 @@
 #include "input/mouse.h"
 #include "graphics/screen.h"
 #include "window/message_dialog.h"
+#include "graphics/elements/ui_imgui.h"
 
 #include <algorithm>
 #include <cstring>
@@ -106,6 +107,7 @@ void reset_ui_command_queue();
     struct universal_button {
         enum e_btn_type { unknown = -1, generic = 0, image, arrow };
         e_btn_type type = unknown;
+        uint32_t id = 0;
         generic_button g_button;
         image_button i_button;
         arrow_button a_button;
@@ -158,6 +160,22 @@ void reset_ui_command_queue();
             return {0, 0};
         }
 
+        bool is_under(const mouse* m) const {
+            const vec2i p = pos();
+            const vec2i s = size();
+            if (p.x > m->x || p.x + s.x <= m->x || p.y > m->y || p.y + s.y <= m->y) {
+                return false;
+            }
+            switch (type) {
+            case generic:
+                return !g_button.clip.valid() || g_button.clip.inside(*m);
+            case image:
+                return i_button.enabled;
+            default:
+                return true;
+            }
+        }
+
         vec2i size() const {
             switch (type) {
             case generic:
@@ -195,6 +213,7 @@ void reset_ui_command_queue();
 
         universal_button(const universal_button& o) {
             type = o.type;
+            id = o.id;
             switch (type) {
             case generic:
                 g_button = o.g_button;
@@ -270,6 +289,14 @@ void reset_ui_command_queue();
     state g_state;
     generic_button dummy;
     element dummy_element;
+
+    template <class T>
+    universal_button& add_button(const T& b) {
+        g_state.buttons.push_back(universal_button(b));
+        universal_button& added = g_state.buttons.back();
+        added.id = imgui_item_add(added.type, added.pos(), added.size());
+        return added;
+    }
 
     image_desc resource_icons;
     image_desc advisor_icons;
@@ -542,6 +569,13 @@ void ui::dispatch_autoconfig_es_event(widget* root, xstring sub_event, const bva
 
 bool ui::handle_mouse(const mouse* m) {
     bool handle = false;
+    for (int i = g_state.buttons.size() - 1; i >= 0; --i) {
+        if (g_state.buttons[i].is_under(m)) {
+            imgui_item_hovered(g_state.buttons[i].id);
+            break;
+        }
+    }
+
     for (int i = g_state.buttons.size() - 1; i >= 0 && !handle; --i) {
         handle |= !!g_state.buttons[i].handle_mouse(m, g_state.offset());
     }
@@ -631,8 +665,8 @@ int ui::button_hover(const mouse* m) {
 generic_button& ui::link(pcstr label, vec2i pos, vec2i size, e_font font, UiFlags flags, button_onclick_cb cb) {
     const vec2i offset = g_state.offset();
 
-    g_state.buttons.push_back(
-        generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4, button_none, button_none, 0, 0});
+    add_button(
+      generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4, button_none, button_none, 0, 0});
     auto& gbutton = g_state.buttons.back().g_button;
     int focused = is_mouse_over(gbutton, vec2i{0, 0});
 
@@ -674,8 +708,8 @@ generic_button& ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, 
 
     const vec2i offset = g_state.offset();
 
-    g_state.buttons.push_back(
-        generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4, button_none, button_none, 0, 0});
+    add_button(
+      generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4, button_none, button_none, 0, 0});
     generic_button& gbutton = g_state.buttons.back().g_button;
     gbutton.hovered = (is_mouse_over(gbutton, vec2i{0, 0}) || selected) && !readonly;
     gbutton.clip = g_render.clip_rectangle();
@@ -760,7 +794,8 @@ generic_button& ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, 
 generic_button& ui::large_button(pcstr label, vec2i pos, vec2i size, e_font font, UiFlags flags) {
     const vec2i offset = g_state.offset();
 
-    g_state.buttons.push_back(generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4, button_none, button_none, 0, 0});
+    add_button(
+      generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4, button_none, button_none, 0, 0});
     auto& gbutton = g_state.buttons.back().g_button;
     const bool subdued = !!(flags & (UiFlags_Darkened | UiFlags_Readonly));
     const bool selected = !!(flags & UiFlags_Selected);
@@ -793,7 +828,7 @@ image_button& ui::img_button(image_desc desc, vec2i pos, vec2i size, const img_b
     const vec2i state_offset = g_state.offset();
     const mouse& m = mouse::get();
 
-    g_state.buttons.push_back(image_button{state_offset.x + pos.x, state_offset.y + pos.y, size.x + 4, size.y + 4, IB_NORMAL,
+    add_button(image_button{state_offset.x + pos.x, state_offset.y + pos.y, size.x + 4, size.y + 4, IB_NORMAL,
       (uint32_t)desc.pack, (uint32_t)desc.id, offsets.data[0], button_none, button_none, 0, 0, true});
     auto& ibutton = g_state.buttons.back().i_button;
 
@@ -1011,7 +1046,7 @@ arrow_button& ui::arw_button(vec2i pos, bool down, bool tiny, UiFlags_ flags, in
     const mouse& m = mouse::get();
 
     int size = tiny ? 17 : 24;
-    g_state.buttons.push_back(arrow_button{offset.x + pos.x, offset.y + pos.y, -1, size, button_none, 0, 0});
+    add_button(arrow_button{offset.x + pos.x, offset.y + pos.y, -1, size, button_none, 0, 0});
     auto& abutton = g_state.buttons.back().a_button;
     abutton.allow_repeat = !!(flags & UiFlags_AllowRepeat);
     abutton.repeats_ptr = external_repeats;

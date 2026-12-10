@@ -8,6 +8,7 @@
 #include "input/mouse.h"
 
 #include "imgui.h"
+#include "imgui_internal.h"
 
 #include <algorithm>
 #include <cfloat>
@@ -140,6 +141,7 @@ namespace ui {
                 io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures | ImGuiBackendFlags_RendererHasVtxOffset;
                 io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange | ImGuiConfigFlags_NoMouse;
                 io.MousePos = ImVec2(-FLT_MAX, -FLT_MAX);
+                io.ConfigDebugHighlightIdConflicts = false;
                 ImGui::SetCurrentContext(previous);
             }
 
@@ -396,6 +398,27 @@ namespace ui {
                 active = false;
             }
 
+            uint32_t item_add(int kind, vec2i pos, vec2i size) {
+                if (!frame_open) {
+                    return 0;
+                }
+                context_scope scope(context);
+                const int key[5] = {kind, pos.x, pos.y, size.x, size.y};
+                ImGuiWindow* window = ImGui::GetCurrentWindow();
+                const ImGuiID id = ImHashData(key, sizeof(key), window->IDStack.back());
+                const ImRect bb((float)pos.x, (float)pos.y, (float)(pos.x + size.x), (float)(pos.y + size.y));
+                ImGui::ItemAdd(bb, id, nullptr, ImGuiItemFlags_NoNav);
+                return id;
+            }
+
+            void item_hovered(uint32_t id) {
+                if (!frame_open) {
+                    return;
+                }
+                context_scope scope(context);
+                ImGui::SetHoveredID(id);
+            }
+
             void shutdown() {
                 if (!context) {
                     return;
@@ -465,6 +488,14 @@ namespace ui {
 
     void imgui_frame_end() {
         g_ui_imgui.end_frame();
+    }
+
+    uint32_t imgui_item_add(int kind, vec2i pos, vec2i size) {
+        return g_ui_imgui.item_add(kind, pos, size);
+    }
+
+    void imgui_item_hovered(uint32_t id) {
+        g_ui_imgui.item_hovered(id);
     }
 
     void imgui_shutdown() {

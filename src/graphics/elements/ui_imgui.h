@@ -1,6 +1,9 @@
 #pragma once
 
 #include "core/string.h"
+#include "core/vec2i.h"
+
+#include <cstdint>
 
 #include <functional>
 
@@ -21,6 +24,8 @@ namespace ui {
     void imgui_begin_pass();
     void imgui_end_pass();
     void imgui_shutdown();
+    uint32_t imgui_item_add(int kind, vec2i pos, vec2i size);
+    void imgui_item_hovered(uint32_t id);
     void compare_backends(const std::function<void()>& run);
 
 } // namespace ui
