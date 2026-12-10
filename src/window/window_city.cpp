@@ -41,14 +41,14 @@
 #include "platform/platform.h"
 
 
-static void button_cancel_construction(int, int) {
+static void button_cancel_construction() {
     logs::info("[build-btn] CANCEL callback build_type=%d in_progress=%d", (int)city_planner().build_type,
       city_planner().in_progress ? 1 : 0);
     city_planner().construction_cancel();
     logs::info("[build-btn] CANCEL done build_type=%d", (int)city_planner().build_type);
 }
 
-static void button_confirm_construction(int, int) {
+static void button_confirm_construction() {
     logs::info("[build-btn] CONFIRM callback build_type=%d in_progress=%d draggable=%d sel=%d cur=%d",
       (int)city_planner().build_type, city_planner().in_progress ? 1 : 0, city_planner().draggable() ? 1 : 0,
       screen_city().selected_tile.grid_offset(), screen_city().current_tile.grid_offset());
@@ -57,10 +57,16 @@ static void button_confirm_construction(int, int) {
       city_planner().in_progress ? 1 : 0);
 }
 
-// Hit boxes match the 3x2 panels (48x32); drawn image stays 39x26 via image_buttons_draw.
-static image_button construction_buttons[] = {
-    {-4, -4, 48, 32, IB_NORMAL, GROUP_OK_CANCEL_SCROLL_BUTTONS, 4, button_cancel_construction, button_none, 0, 0, 1},
-    {-4, 32, 48, 32, IB_NORMAL, GROUP_OK_CANCEL_SCROLL_BUTTONS, 0, button_confirm_construction, button_none, 0, 0, 1},
+// Hit boxes match the 3x2 panels (48x32); the drawn image stays 39x26.
+struct construction_button_t {
+    vec2i pos;
+    vec2i size;
+    int image_offset;
+};
+
+static const construction_button_t construction_buttons[] = {
+  {{-4, -4}, {48, 32}, 4},
+  {{-4, 32}, {48, 32}, 0},
 };
 
 static int construction_button_pressed = -1;
@@ -82,13 +88,11 @@ static int construction_button_at(vec2i pt) {
     const int count = construction_buttons_count();
     const int padding = 12; // Touch padding for touchscreen interactions
     for (int i = 0; i < count; i++) {
-        const image_button &btn = construction_buttons[i];
-        if (!btn.enabled)
-            continue;
-        const int x0 = base.x + btn.x - padding;
-        const int x1 = base.x + btn.x + btn.width + padding;
-        const int y0 = base.y + btn.y - padding;
-        const int y1 = base.y + btn.y + btn.height + padding;
+        const construction_button_t& btn = construction_buttons[i];
+        const int x0 = base.x + btn.pos.x - padding;
+        const int x1 = base.x + btn.pos.x + btn.size.x + padding;
+        const int y0 = base.y + btn.pos.y - padding;
+        const int y1 = base.y + btn.pos.y + btn.size.y + padding;
         if (pt.x >= x0 && pt.x < x1 && pt.y >= y0 && pt.y < y1)
             return i;
     }
@@ -158,7 +162,11 @@ static void draw_construction_buttons() {
     if (count > 1) {
         ui::push(ui::cmd_t::panel_inner, ui::opt::Pos{vec2i{base.x - 4, 76}}, ui::opt::Size{vec2i{3, 2}});
     }
-    image_buttons_push_commands(base, construction_buttons, count);
+    for (int i = 0; i < count; i++) {
+        const construction_button_t& btn = construction_buttons[i];
+        const int pressed = construction_button_pressed == i ? 2 : 0;
+        ui::image_abs(image_id_from_group(GROUP_OK_CANCEL_SCROLL_BUTTONS) + btn.image_offset + pressed, base + btn.pos);
+    }
 }
 
 static bool handle_construction_buttons(const mouse *m) {
@@ -167,26 +175,20 @@ static bool handle_construction_buttons(const mouse *m) {
         return false;
     }
 
-    const int count = construction_buttons_count();
-    construction_buttons[0].enabled = true;
-    construction_buttons[1].enabled = count > 1;
-
     const vec2i base = construction_buttons_base_pos();
     // touch_input().earliest() hides fingers for ~150ms (start_delayed). Button downs
     // in that window never latched; use the raw finger and decide by start_point.
     const touch_t* t = (m->is_touch || platform.is_android()) ? touch_input().earliest_raw() : nullptr;
     if (!t || !t->in_use) {
         construction_button_pressed = -1;
-        construction_buttons[0].pressed = 0;
-        construction_buttons[1].pressed = 0;
         return false;
     }
 
     auto fire = [] (int which) {
         if (which == 0)
-            button_cancel_construction(0, 0);
+            button_cancel_construction();
         else if (which == 1)
-            button_confirm_construction(0, 0);
+            button_confirm_construction();
     };
 
     const int hit_start = construction_button_at(t->start_point);
@@ -200,10 +202,10 @@ static bool handle_construction_buttons(const mouse *m) {
                    "btns={cancel:(%d,%d,%dx%d) confirm:(%d,%d,%dx%d)} build=%d progress=%d",
           t->start_point.x, t->start_point.y, t->current_point.x, t->current_point.y, hit_start, hit_cur,
           in_region ? 1 : 0, t->has_started, t->has_ended, t->has_moved, t->was_click(), base.x, base.y,
-          camera().size_pixels.x, camera().size_pixels.y, base.x, base.y, construction_buttons[0].width,
-          construction_buttons[0].height, base.x + construction_buttons[1].x, base.y + construction_buttons[1].y,
-          construction_buttons[1].width, construction_buttons[1].height, (int)city_planner().build_type,
-          city_planner().in_progress ? 1 : 0);
+          camera().size_pixels.x, camera().size_pixels.y, base.x, base.y, construction_buttons[0].size.x,
+          construction_buttons[0].size.y, base.x + construction_buttons[1].pos.x,
+          base.y + construction_buttons[1].pos.y, construction_buttons[1].size.x, construction_buttons[1].size.y,
+          (int)city_planner().build_type, city_planner().in_progress ? 1 : 0);
     }
 
     // Whole gesture: only steal if finger began on or in region of buttons.
@@ -214,20 +216,10 @@ static bool handle_construction_buttons(const mouse *m) {
 
     const int active_btn = (hit_start >= 0) ? hit_start : (hit_cur >= 0 ? hit_cur : -1);
 
-    if (active_btn >= 0) {
-        construction_button_pressed = active_btn;
-        construction_buttons[active_btn].pressed = 1;
-        construction_buttons[active_btn].hovered = 2;
-    } else {
-        construction_button_pressed = -1;
-        construction_buttons[0].pressed = 0;
-        construction_buttons[1].pressed = 0;
-    }
+    construction_button_pressed = active_btn;
 
     if (t->has_ended) {
         construction_button_pressed = -1;
-        construction_buttons[0].pressed = 0;
-        construction_buttons[1].pressed = 0;
         if (active_btn >= 0) {
             logs::info("[build-btn] gesture click which=%d start=(%d,%d) end=(%d,%d)", active_btn, t->start_point.x,
                        t->start_point.y, t->current_point.x, t->current_point.y);

@@ -272,9 +272,9 @@ namespace ui {
         return {FONT_NORMAL_BLACK_ON_LIGHT, FONT_INVALID};
     }
     generic_button& button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts = fonts_def(),
-      UiFlags flags = UiFlags_None, button_onclick_cb cb = {});
+      UiFlags flags = UiFlags_None);
     generic_button& link(pcstr label, vec2i pos, vec2i size, e_font font = FONT_NORMAL_WHITE_ON_DARK,
-      UiFlags flags = UiFlags_None, button_onclick_cb cb = {});
+      UiFlags flags = UiFlags_None);
     generic_button& large_button(pcstr label, vec2i pos, vec2i size, e_font font = FONT_NORMAL_BLACK_ON_LIGHT, UiFlags flags = UiFlags_None);
     generic_button& button(uint32_t id);
     struct button_state {
@@ -290,8 +290,6 @@ namespace ui {
     pcstr button_tooltip(uint32_t id);
     image_button& img_button(image_desc desc, vec2i pos, vec2i size, const img_button_offsets offsets = {},
       UiFlags flags = UiFlags_None);
-    image_button& imgok_button(vec2i pos, button_onclick_cb cb);
-    image_button& imgcancel_button(vec2i pos, button_onclick_cb cb);
     arrow_button& arw_button(vec2i pos, bool down, bool tiny = false, UiFlags_ flags = UiFlags_AllowRepeat);
     scrollbar_t& scrollbar(scrollbar_t& scrollbar, vec2i pos, int& value, vec2i size = {-1, -1});
     void scrollbar_input(scrollbar_t& scrollbar, vec2i offset);

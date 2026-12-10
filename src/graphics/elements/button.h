@@ -4,7 +4,6 @@
 #include "core/string.h"
 #include "core/vec2i.h"
 
-void button_none(int param1, int param2);
 bool mouse_inside_clip(vec2i);
 
 // Hit-test: true if the mouse is over [context + item.pos(), item.size()).

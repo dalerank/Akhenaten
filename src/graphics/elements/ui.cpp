@@ -116,20 +116,17 @@ void reset_ui_command_queue();
 
         bool handle_mouse(const mouse* m, vec2i offset) {
             (void)offset;
-            int tmp_btn;
-            switch (type) {
-            case generic:
-                // g_button x/y are stored in screen space (see ui::button / ui::img_button).
-                return !!generic_buttons_handle_mouse(m, vec2i{0, 0}, &g_button, 1, &tmp_btn, nullptr);
-            case image:
-                return !!image_buttons_handle_mouse(m, vec2i{0, 0}, &i_button, 1, &tmp_btn);
-            case arrow:
-                return is_under(m) && (m->left.went_down || m->left.went_up);
-            default:
-                assert(false);
+            if (!is_under(m)) {
+                return false;
             }
-
-            return false;
+            switch (type) {
+            case arrow:
+                return m->left.went_down || m->left.went_up;
+            case image:
+                return true;
+            default:
+                return m->left.went_up || m->right.went_up;
+            }
         }
 
         pcstr tooltip() const {
@@ -191,20 +188,6 @@ void reset_ui_command_queue();
             }
 
             return {0, 0};
-        }
-
-        template <class Func>
-        void onclick(Func f) {
-            switch (type) {
-            case generic:
-                g_button.onclick(f);
-                break;
-            case image:
-                i_button.onclick(f);
-                break;
-            default:
-                assert(false);
-            }
         }
 
         universal_button() {}
@@ -709,20 +692,15 @@ int ui::button_hover(const mouse* m) {
     return 0;
 }
 
-generic_button& ui::link(pcstr label, vec2i pos, vec2i size, e_font font, UiFlags flags, button_onclick_cb cb) {
+generic_button& ui::link(pcstr label, vec2i pos, vec2i size, e_font font, UiFlags flags) {
     const vec2i offset = g_state.offset();
 
-    add_button(
-      generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4, button_none, button_none, 0, 0});
+    add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4});
     auto& gbutton = g_state.buttons.back().g_button;
     int focused = is_mouse_over(gbutton, vec2i{0, 0});
 
     push(cmd_t::text_centered, Pos{offset + pos}, BoxWidth{size.x}, Font{focused ? FONT_NORMAL_YELLOW : font},
       Caption{label});
-
-    if (!!cb) {
-        gbutton.onclick(cb);
-    }
 
     return gbutton;
 }
@@ -741,7 +719,7 @@ void splitStringByNewline(const std::string& str, T& result) {
     result.push_back(str.substr(start));
 }
 
-generic_button& ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, UiFlags flags, button_onclick_cb cb) {
+generic_button& ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, UiFlags flags) {
     const bool darkened = !!(flags & UiFlags_Darkened);
     const bool hasbody = !(flags & UiFlags_NoBody);
     const bool hasborder = !(flags & UiFlags_NoBorder);
@@ -755,8 +733,7 @@ generic_button& ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, 
 
     const vec2i offset = g_state.offset();
 
-    add_button(
-      generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4, button_none, button_none, 0, 0});
+    add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4});
     generic_button& gbutton = g_state.buttons.back().g_button;
     gbutton.hovered = (is_mouse_over(gbutton, vec2i{0, 0}) || selected) && !readonly;
     gbutton.clip = g_render.clip_rectangle();
@@ -832,17 +809,13 @@ generic_button& ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, 
         push(cmd_t::shade_rect, Pos{offset + pos}, Size{size}, ImageId{0x80});
     }
 
-    if (!(darkened || readonly) && !!cb) {
-        gbutton.onclick(cb);
-    }
     return gbutton;
 }
 
 generic_button& ui::large_button(pcstr label, vec2i pos, vec2i size, e_font font, UiFlags flags) {
     const vec2i offset = g_state.offset();
 
-    add_button(
-      generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4, button_none, button_none, 0, 0});
+    add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4});
     auto& gbutton = g_state.buttons.back().g_button;
     const bool subdued = !!(flags & (UiFlags_Darkened | UiFlags_Readonly));
     const bool selected = !!(flags & UiFlags_Selected);
@@ -866,8 +839,8 @@ generic_button& ui::large_button(pcstr label, vec2i pos, vec2i size, e_font font
 ui::button_state ui::sprite_button(image_desc desc, vec2i pos, vec2i size, UiFlags flags) {
     const vec2i p = g_state.offset() + pos;
     const bool enabled = !(flags & UiFlags_Readonly);
-    universal_button& b = add_button(image_button{p.x, p.y, size.x, size.y, IB_NORMAL, (uint32_t)desc.pack,
-      (uint32_t)desc.id, desc.offset, button_none, button_none, 0, 0, enabled});
+    universal_button& b = add_button(image_button{
+      p.x, p.y, size.x, size.y, IB_NORMAL, (uint32_t)desc.pack, (uint32_t)desc.id, desc.offset, 0, 0, enabled});
     const button_state state{b.is_under(&mouse::get()), b.i_button.take_click(), b.i_button.take_rclick()};
 
     int image_id = image_id_from_group(desc.pack, desc.id) + desc.offset;
@@ -888,8 +861,7 @@ void ui::register_input_box(input_box* box) {
 
 ui::button_state ui::invisible_button(vec2i pos, vec2i size) {
     const vec2i offset = g_state.offset();
-    universal_button& b
-      = add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x, size.y, button_none, button_none, 0, 0});
+    universal_button& b = add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x, size.y});
     return {b.is_under(&mouse::get()), b.g_button.clicked(), b.g_button.rclicked()};
 }
 
@@ -901,8 +873,7 @@ ui::button_state ui::border_button(vec2i pos, vec2i size) {
 
 ui::button_state ui::arrow_image_button(int image_id, vec2i pos, int size) {
     const vec2i offset = g_state.offset();
-    universal_button& b
-      = add_button(arrow_button{offset.x + pos.x, offset.y + pos.y, image_id, size, button_none, 0, 0});
+    universal_button& b = add_button(arrow_button{offset.x + pos.x, offset.y + pos.y, image_id, size});
     arrow_buttons_draw(b.a_button, false);
     return {b.is_under(&mouse::get()), b.a_button.clicked(), false};
 }
@@ -920,7 +891,7 @@ image_button& ui::img_button(image_desc desc, vec2i pos, vec2i size, const img_b
     const mouse& m = mouse::get();
 
     add_button(image_button{state_offset.x + pos.x, state_offset.y + pos.y, size.x + 4, size.y + 4, IB_NORMAL,
-      (uint32_t)desc.pack, (uint32_t)desc.id, offsets.data[0], button_none, button_none, 0, 0, true});
+      (uint32_t)desc.pack, (uint32_t)desc.id, offsets.data[0], 0, 0, true});
     auto& ibutton = g_state.buttons.back().i_button;
 
     const bool grayscaled = !!(flags & UiFlags_Grayscale);
@@ -956,18 +927,6 @@ image_button& ui::img_button(image_desc desc, vec2i pos, vec2i size, const img_b
     }
 
     return ibutton;
-}
-
-image_button& ui::imgok_button(vec2i pos, ui::button_onclick_cb cb) {
-    auto& btn = img_button({PACK_GENERAL, 96}, pos, {39, 26});
-    btn.onclick(cb);
-    return btn;
-}
-
-image_button& ui::imgcancel_button(vec2i pos, ui::button_onclick_cb cb) {
-    auto& btn = img_button({PACK_GENERAL, 96}, pos, {39, 26}, {4, 1, 2, 3});
-    btn.onclick(cb);
-    return btn;
 }
 
 int ui::label(int group, int number, vec2i pos, e_font font, UiFlags flags, int box_width) {
@@ -1137,7 +1096,7 @@ arrow_button& ui::arw_button(vec2i pos, bool down, bool tiny, UiFlags_ flags) {
     const mouse& m = mouse::get();
 
     int size = tiny ? 17 : 24;
-    add_button(arrow_button{offset.x + pos.x, offset.y + pos.y, -1, size, button_none, 0, 0});
+    add_button(arrow_button{offset.x + pos.x, offset.y + pos.y, -1, size});
     auto& abutton = g_state.buttons.back().a_button;
     abutton.allow_repeat = !!(flags & UiFlags_AllowRepeat);
 
@@ -1157,7 +1116,7 @@ arrow_button& ui::arw_button(vec2i pos, bool down, bool tiny, UiFlags_ flags) {
 }
 
 static bool scroll_button(vec2i pos) {
-    arrow_button button{pos.x, pos.y, -1, scrollbar_button_size().x, button_none, 0, 0};
+    arrow_button button{pos.x, pos.y, -1, scrollbar_button_size().x};
     button.scroll_repeat = true;
     button.hsize = scrollbar_button_size().y;
     return ui::add_button(button).a_button.clicked();
@@ -2223,7 +2182,7 @@ void ui::escrollable_list::ensure_panel() {
         return;
     }
 
-    panel = std::make_unique<scrollable_list>(button_none, button_none, button_none, button_none, params);
+    panel = std::make_unique<scrollable_list>(nullptr, nullptr, nullptr, nullptr, params);
     refill();
 
     panel->set_onclick_entry(_onclick_cb);

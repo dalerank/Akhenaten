@@ -23,8 +23,8 @@ Rendering abstraction over SDL2. Owns the painter, image atlas, fonts, and the U
 | `video.h` | Intro / cutscene video playback |
 | `screenshot.h` | Screenshot capture (`--screenshot-dir`) |
 | `elements/ui.h / .cpp` | Core UI command system: `cmd_t` accumulation and flush |
-| `elements/generic_button.h` | Simple button model with callbacks |
-| `elements/scrollbar.h` | Scrollbar state and input |
+| `elements/generic_button.h` | Button geometry and its frame click state (`clicked()` / `rclicked()`, set by `ui::` when the item gets the click) |
+| `elements/scrollbar.h` | Scrollbar state and drawing; `ui::scrollbar_input` takes its arrows, wheel and dot drag where it is drawn |
 | `elements/panel.h` | Panel rendering (outer/inner styles) |
 | `elements/background.h` | Textured full-screen background (`ui::textured::graphics_draw_background`) |
 | `elements/imui.h / .cpp` | ImGui integration (debug/overlay UIs only) |

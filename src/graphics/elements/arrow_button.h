@@ -11,9 +11,6 @@ struct arrow_button {
     int y;
     int image_id;
     int wsize;
-    void (*click_handler)(int param1, int param2);
-    int parameter1;
-    int parameter2;
     int state;
     bool allow_repeat = true;
     bool was_clicked = false;

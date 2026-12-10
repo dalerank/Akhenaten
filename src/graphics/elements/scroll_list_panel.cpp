@@ -375,7 +375,7 @@ void scrollable_list::draw() {
     ui::scrollbar_input(scrollbar, ui::current_offset());
     scrollbar_draw(ui::current_offset(), &scrollbar);
 
-    if (last_focused != focus_button_id) {
+    if (last_focused != focus_button_id && focus_change_callback) {
         const int focus_row = focus_button_id - 1;
         const bool valid = focus_row >= 0 && focus_row + scrollbar.scroll_position < _items_count;
         focus_change_callback(valid ? focus_row : -1, valid ? focus_row : -1);
