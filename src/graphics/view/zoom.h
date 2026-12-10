@@ -23,7 +23,7 @@ struct zoom_t {
         int current_zoom;
     } touch;
 
-    void handle_mouse(const mouse* m);
+    void handle_mouse();
     void handle_touch(const touch_t* first, const touch_t * last, int scale);
     void end_touch();
 

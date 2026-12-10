@@ -366,7 +366,7 @@ void window_city::handle_input(const mouse* m, const hotkeys* h) {
         return;
     }
 
-    if (figure_follow().handle_mouse(m)) {
+    if (figure_follow().handle_mouse()) {
         city_has_loaded = true;
         return;
     }

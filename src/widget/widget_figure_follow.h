@@ -25,7 +25,7 @@ struct figure_follow_t {
     void capture_if_due();
 
     void draw_panel();
-    bool handle_mouse(const mouse* m);
+    bool handle_mouse();
     bool handle_escape(const hotkeys* h);
 
 private:

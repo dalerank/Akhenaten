@@ -13,6 +13,7 @@
 #include "grid/image.h"
 #include "grid/point.h"
 #include "grid/property.h"
+#include "input/input.h"
 #include "input/scroll.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
@@ -248,16 +249,17 @@ static void handle_touch(void) {
 void widget_map_editor_handle_input(const mouse* m, const hotkeys* h) {
     auto &data = g_map_editor_data;
     camera_scroll_update(m);
+    const vec2i mouse_pos = input::mouse_pos();
 
-    if (m->is_touch) {
-        camera_zoom().handle_mouse(m);
+    if (input::is_touch()) {
+        camera_zoom().handle_mouse();
         handle_touch();
     } else {
-        if (
-          m->right.went_down && ui::world_has_mouse() && input_coords_in_map(m->x, m->y) && !editor_tool().is_active())
+        if (input::pressed(input::mouse_button::right) && ui::world_has_mouse()
+            && input_coords_in_map(mouse_pos.x, mouse_pos.y) && !editor_tool().is_active())
             scroll_state().drag_start(scroll_t::drag_source::mouse);
 
-        if (m->right.went_up) {
+        if (input::released(input::mouse_button::right)) {
             if (!editor_tool().is_active()) {
                 int has_scrolled = scroll_state().drag_end();
                 if (!has_scrolled)
@@ -278,25 +280,25 @@ void widget_map_editor_handle_input(const mouse* m, const hotkeys* h) {
         return;
     }
 
-    if (!m->is_touch && !ui::world_has_mouse()) {
+    if (!input::is_touch() && !ui::world_has_mouse()) {
         data.current_tile = tile2i::invalid;
         return;
     }
 
-    update_city_view_coords(m->x, m->y, &data.current_tile);
+    update_city_view_coords(mouse_pos.x, mouse_pos.y, &data.current_tile);
 
     if (!data.current_tile.grid_offset())
         return;
 
-    if (m->left.went_down) {
+    if (input::pressed(input::mouse_button::left)) {
         if (!editor_tool().is_in_use())
             editor_tool().start_use(data.current_tile);
 
         editor_tool().update_use(data.current_tile);
-    } else if (m->left.is_down || editor_tool().is_in_use())
+    } else if (input::down(input::mouse_button::left) || editor_tool().is_in_use())
         editor_tool().update_use(data.current_tile);
 
-    if (m->left.went_up) {
+    if (input::released(input::mouse_button::left)) {
         editor_tool().end_use(data.current_tile);
         sound_manager().play_effect(SOUND_EFFECT_BUILD);
     }

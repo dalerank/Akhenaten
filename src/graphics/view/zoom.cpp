@@ -3,6 +3,7 @@
 #include "core/calc.h"
 #include "graphics/elements/menu.h"
 #include "game/game_config.h"
+#include "input/input.h"
 #include "lookup.h"
 #include "view.h"
 #include "js/js_register.h"
@@ -51,28 +52,29 @@ void zoom_t::end_touch() {
     touch.active = false;
 }
 
-void zoom_t::handle_mouse(const mouse* m) {
-    if (touch.active || m->is_touch) {
+void zoom_t::handle_mouse() {
+    if (touch.active || input::is_touch()) {
         return;
     }
 
     // Middle button also pans the camera: only a release without a drag is a click.
-    if (m->middle.clicked()) {
+    if (input::clicked(input::mouse_button::middle)) {
         target = zoom_default;
     }
 
-    if (m->scrolled != SCROLL_NONE) {
+    const e_scroll scrolled = input::wheel();
+    if (scrolled != SCROLL_NONE) {
         // Keep wheel steps on the grid zoom_default + k * zoom_speed (clamped only at the limits), in both
         // stepped and smooth modes. Otherwise a clamp at zoom_min/zoom_max shifts every later step and the
         // wheel can never return to exactly 100%: any other value takes the downscaled draw path, which
         // shows tile seams and edge bleeding.
         const float step = zoom_speed;
-        const float stepped = target + m->scrolled * step;
+        const float stepped = target + scrolled * step;
         const float snapped = zoom_default + std::round((stepped - zoom_default) / step) * step;
         target = std::clamp(snapped, zoom_min, zoom_max);
     }
 
-    input_offset = {m->x, m->y};
+    input_offset = input::mouse_pos();
 }
 
 bool zoom_t::update_value(vec2i* camera_position) {

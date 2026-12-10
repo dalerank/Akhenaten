@@ -31,7 +31,7 @@ struct screen_city_t {
     void clear_current_tile();
     void handle_first_touch(tile2i tile);
     void handle_touch();
-    void handle_mouse(const mouse *m);
+    void handle_mouse();
     void handle_input(const mouse *m, const hotkeys *h);
     void handle_escape(const hotkeys *h);
     xstring get_overlay_tooltip(tooltip_context *c, tile2i tile);

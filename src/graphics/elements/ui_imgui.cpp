@@ -445,7 +445,7 @@ namespace ui {
                 ImGui::ButtonBehavior(bb, id, &hovered, &held,
                   ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight
                     | ImGuiButtonFlags_MouseButtonMiddle);
-                return hovered || ImGui::GetActiveID() == id;
+                return hovered || ImGui::GetActiveID() == id || context->ActiveIdPreviousFrame == id;
             }
 
             void window_end(uint32_t id) {
@@ -760,6 +760,33 @@ namespace ui {
                        && g_render.inside_clip_rectangle({(int)mouse_pos.x, (int)mouse_pos.y});
             }
 
+            imgui_mouse_button_state mouse_button_state(int button) const {
+                imgui_mouse_button_state state;
+                if (!context || button < 0 || button >= ImGuiMouseButton_COUNT) {
+                    return state;
+                }
+                const ImGuiIO& io = context->IO;
+                state.down = io.MouseDown[button];
+                state.pressed = io.MouseClicked[button];
+                state.released = io.MouseReleased[button];
+                state.drag_distance_sqr = io.MouseDragMaxDistanceSqr[button];
+                return state;
+            }
+
+            vec2i mouse_delta() const {
+                if (!context) {
+                    return {0, 0};
+                }
+                const ImVec2 d = context->IO.MouseDelta;
+                return {(int)d.x, (int)d.y};
+            }
+
+            float mouse_wheel() const { return context ? context->IO.MouseWheel : 0.0f; }
+
+            bool mouse_valid() const {
+                return context && context->IO.MousePos.x > -FLT_MAX && context->IO.MousePos.y > -FLT_MAX;
+            }
+
             bool mouse_down() {
                 if (!context) {
                     return false;
@@ -895,6 +922,22 @@ namespace ui {
 
     bool imgui_hovering_rect(vec2i pos, vec2i size) {
         return g_ui_imgui.hovering_rect(pos, size);
+    }
+
+    imgui_mouse_button_state imgui_mouse_button(int button) {
+        return g_ui_imgui.mouse_button_state(button);
+    }
+
+    vec2i imgui_mouse_delta() {
+        return g_ui_imgui.mouse_delta();
+    }
+
+    float imgui_mouse_wheel() {
+        return g_ui_imgui.mouse_wheel();
+    }
+
+    bool imgui_mouse_valid() {
+        return g_ui_imgui.mouse_valid();
     }
 
     bool imgui_mouse_down() {

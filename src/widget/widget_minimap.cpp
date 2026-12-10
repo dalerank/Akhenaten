@@ -12,6 +12,7 @@
 #include "grid/property.h"
 #include "grid/random.h"
 #include "grid/terrain.h"
+#include "input/input.h"
 #include "input/scroll.h"
 #include "city/city_buildings.h"
 #include "city/city_fog_of_war.h"
@@ -101,17 +102,19 @@ void minimap_window::subscribe_events() {
     events::subscribe([](event_fog_explored ev) { widget_minimap_invalidate(); });
 }
 
-int minimap_window::handle_mouse(const mouse *m) {
+int minimap_window::handle_mouse(const mouse*) {
     set_bounds(draw_size);
 
-    if (!is_in_minimap(m) || (!m->left.went_down && !m->right.went_down)) {
+    const vec2i m = input::mouse_pos();
+    const bool pressed = input::pressed(input::mouse_button::left) || input::pressed(input::mouse_button::right);
+    if (!is_in_minimap(m) || !pressed) {
         return false;
     }
 
     tile2i clicked = tile2i::invalid;
     city_view_foreach_minimap_tile(screen_offset.x, screen_offset.y, absolute_tile.x(), absolute_tile.y(), draw_size.x,
       draw_size.y, [&](vec2i screen, tile2i point) {
-          if (screen.y == m->y && (screen.x == m->x || screen.x + 1 == m->x)) {
+          if (screen.y == m.y && (screen.x == m.x || screen.x + 1 == m.x)) {
               clicked = point;
           }
       });
@@ -125,11 +128,9 @@ int minimap_window::handle_mouse(const mouse *m) {
     return true;
 }
 
-bool minimap_window::is_in_minimap(const mouse *m) {
-    if (m->x >= screen_offset.x
-        && m->x < screen_offset.x + size.x
-        && m->y >= screen_offset.y
-        && m->y < screen_offset.y + size.y) {
+bool minimap_window::is_in_minimap(vec2i m) {
+    if (m.x >= screen_offset.x && m.x < screen_offset.x + size.x && m.y >= screen_offset.y
+        && m.y < screen_offset.y + size.y) {
         return true;
     }
     return false;

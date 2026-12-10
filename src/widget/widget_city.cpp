@@ -41,6 +41,7 @@
 #include "window/window_info.h"
 #include "grid/road_access.h"
 #include "grid/routing/routing.h"
+#include "input/input.h"
 #include "input/scroll.h"
 #include "widget/camera_scroll.h"
 #include "input/keyboard.h"
@@ -146,11 +147,11 @@ void screen_city_t::update_zoom_level(painter &ctx) {
 }
 
 static tile2i city_planner_cursor_tile_from_mouse() {
-    const mouse &m = mouse::get();
-    if (is_in_construction_buttons_region({m.x, m.y})) {
+    const vec2i m = input::mouse_pos();
+    if (is_in_construction_buttons_region(m)) {
         return tile2i::invalid;
     }
-    return screen_city().update_city_view_coords({m.x, m.y});
+    return screen_city().update_city_view_coords(m);
 }
 
 static void city_planner_frame_update() {
@@ -1333,9 +1334,11 @@ void screen_city_t::handle_touch() {
 }
 
 
-void screen_city_t::handle_mouse(const mouse* m) {
+void screen_city_t::handle_mouse() {
+    using input::mouse_button;
     const bool world_has_mouse = ui::world_has_mouse();
-    current_tile = world_has_mouse ? update_city_view_coords(*m) : tile2i::invalid;
+    const vec2i mouse_pos = input::mouse_pos();
+    current_tile = world_has_mouse ? update_city_view_coords(mouse_pos) : tile2i::invalid;
 
     if (city_planner().build_type) {
         city_planner().update(current_tile);
@@ -1347,29 +1350,29 @@ void screen_city_t::handle_mouse(const mouse* m) {
 
     const float old_zoom_target = camera_zoom().ftarget();
     painter ctx = make_painter();
-    camera_zoom().handle_mouse(m);
+    camera_zoom().handle_mouse();
     if (!ctx.view->can_update(camera_zoom().ftarget())) {
         camera_zoom().set_scale(old_zoom_target);
     }
 
     if (debug_windows().terrain_paint && editor_tool().is_active() && current_tile.valid()) {
-        if (m->left.went_down) {
+        if (input::pressed(mouse_button::left)) {
             editor_tool().start_use(current_tile);
             editor_tool().update_use(current_tile);
-        } else if (m->left.is_down || editor_tool().is_in_use()) {
+        } else if (input::down(mouse_button::left) || editor_tool().is_in_use()) {
             editor_tool().update_use(current_tile);
         }
-        if (m->left.went_up) {
+        if (input::released(mouse_button::left)) {
             editor_tool().end_use(current_tile);
         }
-        if (m->right.went_up) {
+        if (input::released(mouse_button::right)) {
             editor_tool().deactivate();
         }
         return;
     }
 
     city_planner().draw_as_constructing = false;
-    if (m->left.went_down) {
+    if (input::pressed(mouse_button::left)) {
         if (city_mode_select_at(current_tile)) {
             return;
         }
@@ -1377,26 +1380,26 @@ void screen_city_t::handle_mouse(const mouse* m) {
         city_planner().construction_start(current_tile);
 
         build_move(current_tile);
-    } else if ((m->left.is_down || city_planner().in_progress) && !city_planner().draggable()) {
+    } else if ((input::down(mouse_button::left) || city_planner().in_progress) && !city_planner().draggable()) {
         build_move(current_tile);
     }
 
-    if (m->left.went_up && city_planner().in_progress) {
+    if (input::released(mouse_button::left) && city_planner().in_progress) {
         build_end();
         city_planner().update(current_tile);
     }
 
-    if (!!game_features::gameopt_middle_mouse_camera_pan && m->middle.went_down && input_coords_in_city(m->x, m->y)
-        && !city_planner().build_type) {
+    if (!!game_features::gameopt_middle_mouse_camera_pan && input::pressed(mouse_button::middle)
+        && input_coords_in_city(mouse_pos.x, mouse_pos.y) && !city_planner().build_type) {
         scroll_state().drag_start(scroll_t::drag_source::middle_mouse_pan);
     }
 
     bool action_in_warnings = false;
     if (warning_manager().has_warnings()) {
-        action_in_warnings = warning_manager().handle_mouse(m);
+        action_in_warnings = warning_manager().handle_click();
     }
 
-    if (m->right.went_up && !action_in_warnings) {
+    if (input::released(mouse_button::right) && !action_in_warnings) {
         if (city_planner().construction_active()) {
             city_planner().construction_cancel();
             city_planner().update(current_tile);
@@ -1405,8 +1408,8 @@ void screen_city_t::handle_mouse(const mouse* m) {
             // Empty / invalid tile must fall through to building info.
             bool raised = false;
             const bool ctrl = (SDL_GetModState() & KMOD_CTRL) != 0;
-            if (ctrl && city_flat_view_active() && !city_planner().build_type && input_coords_in_city(m->x, m->y)
-                && current_tile.valid()) {
+            if (ctrl && city_flat_view_active() && !city_planner().build_type
+                && input_coords_in_city(mouse_pos.x, mouse_pos.y) && current_tile.valid()) {
                 building* b = city_buildings().at(current_tile);
                 if (b && city_flat_building_alive(*b)) {
                     building *main_b = b->main();
@@ -1423,7 +1426,7 @@ void screen_city_t::handle_mouse(const mouse* m) {
         }
     }
 
-    if (m->middle.went_up) {
+    if (input::released(mouse_button::middle)) {
         scroll_state().drag_end();
     }
 }
@@ -1443,15 +1446,15 @@ void screen_city_t::handle_escape(const hotkeys *h) {
 void screen_city_t::handle_input(const mouse* m, const hotkeys* h) {
     camera_scroll_update(m);
 
-    if (m->is_touch) {
+    if (input::is_touch()) {
         handle_touch();
     } else {
-        handle_mouse(m);
+        handle_mouse();
     }
 
     handle_escape(h);
 
-    if (m->is_touch || h->escape_pressed) {
+    if (input::is_touch() || h->escape_pressed) {
         city_planner_frame_update();
     }
     city_planner().ghost_mark_deleting(current_tile);

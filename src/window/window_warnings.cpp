@@ -21,6 +21,7 @@
 #include "game/game_config.h"
 #include "graphics/window.h"
 #include "core/profiler.h"
+#include "input/input.h"
 #include "input/mouse.h"
 
 #include <algorithm>
@@ -195,18 +196,23 @@ void window_warnings::draw_foreground(UiFlags flags) {
     clear_outdated();
 }
 
-int window_warnings::handle_mouse(const mouse *m) {
+int window_warnings::handle_mouse(const mouse*) {
+    return handle_click();
+}
+
+bool window_warnings::handle_click() {
     if (!has_warnings()) {
         return false;
     }
 
+    const vec2i m = input::mouse_pos();
     int center = (screen_width() - 180) / 2;
     int y0 = top_offset;
     if (game_pace().paused) {
         y0 += 70;
     }
 
-    if (m->left.went_up) {
+    if (input::released(input::mouse_button::left)) {
         for (int i = 0; i < (int)warnings.size(); i++) {
             if (warnings[i].message_sequence < 0) {
                 continue;
@@ -214,8 +220,8 @@ int window_warnings::handle_mouse(const mouse *m) {
             pcstr text = warnings[i].text.c_str();
             int box_width = determine_width(text);
             int offset = y0 + message_width * i;
-            if (m->x >= center - box_width / 2 && m->x <= center + box_width / 2
-                && m->y >= offset && m->y <= offset + message_width) {
+            if (m.x >= center - box_width / 2 && m.x <= center + box_width / 2 && m.y >= offset
+                && m.y <= offset + message_width) {
                 const int seq = warnings[i].message_sequence;
                 const int msg_index = message_manager().find_index_by_sequence(seq);
                 warnings.erase(warnings.begin() + i);
@@ -227,10 +233,10 @@ int window_warnings::handle_mouse(const mouse *m) {
         }
     }
 
-    if (m->right.went_up) {
+    if (input::released(input::mouse_button::right)) {
         int bottom_offset = y0 + (int)warnings.size() * message_width;
         int box_width = 230;
-        if (m->x >= center - box_width / 2 && m->x <= center + box_width / 2 && m->y >= y0 && m->y <= bottom_offset) {
+        if (m.x >= center - box_width / 2 && m.x <= center + box_width / 2 && m.y >= y0 && m.y <= bottom_offset) {
             clear_all();
             return true;
         }

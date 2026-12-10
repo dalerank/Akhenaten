@@ -19,6 +19,13 @@ namespace ui {
         float down_prev_ms = -1.0f;
     };
 
+    struct imgui_mouse_button_state {
+        bool down = false;
+        bool pressed = false;
+        bool released = false;
+        float drag_distance_sqr = 0.0f;
+    };
+
     void imgui_frame_begin();
     void imgui_frame_end();
     bool imgui_record_begin();
@@ -43,6 +50,10 @@ namespace ui {
     bool imgui_key_released(int key);
     int imgui_key_mods();
     bool imgui_hovering_rect(vec2i pos, vec2i size);
+    imgui_mouse_button_state imgui_mouse_button(int button);
+    vec2i imgui_mouse_delta();
+    float imgui_mouse_wheel();
+    bool imgui_mouse_valid();
     bool imgui_mouse_down();
     uint32_t imgui_window_begin(const char* name, bool inputs);
     uint32_t imgui_hud_window_begin(const char* name, bool inputs, vec2i pos, vec2i size);

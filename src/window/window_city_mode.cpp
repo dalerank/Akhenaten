@@ -17,6 +17,7 @@
 #include "figuretype/figure_transport_ship.h"
 #include "figuretype/figure_war_ship.h"
 #include "graphics/view/view.h"
+#include "input/input.h"
 #include "input/touch.h"
 #include "widget/camera_scroll.h"
 #include "widget/widget_minimap.h"
@@ -105,18 +106,18 @@ static void city_mode_leave() {
 
 static void city_mode_handle_input(const mouse* m, const hotkeys* h) {
     window_city_handle_hotkeys(h);
-    if (figure_follow().handle_escape(h) || figure_follow().handle_mouse(m)) {
+    if (figure_follow().handle_escape(h) || figure_follow().handle_mouse()) {
         return;
     }
 
     screen_city_t& screen = screen_city();
-    screen.current_tile = screen.update_city_view_coords(*m);
+    screen.current_tile = screen.update_city_view_coords(input::mouse_pos());
 
     if (!camera().sidebar_collapsed && widget_minimap_handle_mouse(m)) {
         return;
     }
 
-    if (m->is_touch || h->escape_pressed) {
+    if (input::is_touch() || h->escape_pressed) {
         const touch_t* t = touch_input().earliest();
         if (!t->in_use) {
             return;
@@ -127,7 +128,7 @@ static void city_mode_handle_input(const mouse* m, const hotkeys* h) {
 
     camera_scroll_update(m);
 
-    if (m->right.went_up || h->escape_pressed) {
+    if (input::released(input::mouse_button::right) || h->escape_pressed) {
         warning_manager().clear_all();
         city_mode_leave();
         return;
@@ -139,13 +140,14 @@ static void city_mode_handle_input(const mouse* m, const hotkeys* h) {
         return;
     }
 
-    screen.current_tile = screen.update_city_view_coords(*m);
+    screen.current_tile = screen.update_city_view_coords(input::mouse_pos());
     if (selected.mode == CITY_MODE_TRANSPORT && selected.pick == TRANSPORT_PICK_FORMATION) {
         screen.highlighted_formation = window_city_transport_embark_formation(screen.current_tile);
     }
 
-    const bool left_down = !m->is_touch && m->left.went_down && ui::world_has_mouse();
-    const bool touch_click = m->is_touch && m->left.went_up && touch_input().earliest()->was_click();
+    const bool left_down = !input::is_touch() && input::pressed(input::mouse_button::left) && ui::world_has_mouse();
+    const bool touch_click
+      = input::is_touch() && input::released(input::mouse_button::left) && touch_input().earliest()->was_click();
     if ((left_down || touch_click) && city_mode_click(selected, screen.current_tile)) {
         city_mode_leave();
     }

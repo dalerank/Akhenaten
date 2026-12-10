@@ -1,5 +1,6 @@
 #include "widget_figure_follow.h"
 #include "core/xvalue.h"
+#include "input/input.h"
 
 #include "city/city_figures.h"
 #include "city/city_fog_of_war.h"
@@ -209,17 +210,17 @@ void figure_follow_t::draw_panel() {
     ui::label(localization().text_from_key("#stop_following"), stop_button.mn + vec2i{4, 4}, FONT_NORMAL_BLACK_ON_DARK);
 }
 
-bool figure_follow_t::handle_mouse(const mouse* m) {
-    if (!enabled_ || !m || !window_is_city_view()) {
+bool figure_follow_t::handle_mouse() {
+    if (!enabled_ || !window_is_city_view()) {
         return false;
     }
 
-    const vec2i mp{m->x, m->y};
+    const vec2i mp = input::mouse_pos();
     if (!panel_rect().inside(mp)) {
         return false;
     }
 
-    if (m->left.went_up && stop_button_rect().inside(mp)) {
+    if (input::released(input::mouse_button::left) && stop_button_rect().inside(mp)) {
         stop(false);
     }
 
