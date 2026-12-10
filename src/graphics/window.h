@@ -30,7 +30,7 @@ struct windows_manager_t {
     int index_at_depth(int depth_below_top) const;
     void update_input_after();
     void handle_input(const mouse *m, const hotkeys *h);
-    void handle_tooltip(const mouse *m);
+    void handle_tooltip();
     bool window_is(xstring id);
 };
 

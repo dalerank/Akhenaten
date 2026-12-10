@@ -141,6 +141,8 @@ namespace ui {
             bool wheel_taken = false;
             int text_edit_frame = -1;
             int text_focus_frame = -1;
+            ImGuiID prev_active_id = 0;
+            int prev_active_button = -1;
             ImGuiID world_id = 0;
 
             ImGuiIO* io_for_event() {
@@ -361,6 +363,8 @@ namespace ui {
                 const time_millis now = time_get_millis();
                 io.DeltaTime = last_frame_ms && now > last_frame_ms ? (now - last_frame_ms) / 1000.0f : 0.001f;
                 last_frame_ms = now;
+                prev_active_id = context->ActiveId;
+                prev_active_button = context->ActiveIdMouseButton;
                 feed_touch_input();
                 ImGui::NewFrame();
                 wheel_taken = false;
@@ -706,8 +710,8 @@ namespace ui {
             }
 
             vec2i mouse_pos() {
-                if (!context) {
-                    return {0, 0};
+                if (!mouse_valid()) {
+                    return {-1, -1};
                 }
                 const ImVec2 p = context->IO.MousePos;
                 return {(int)p.x, (int)p.y};
@@ -770,6 +774,9 @@ namespace ui {
                 state.pressed = io.MouseClicked[button];
                 state.released = io.MouseReleased[button];
                 state.drag_distance_sqr = io.MouseDragMaxDistanceSqr[button];
+                state.double_clicked = io.MouseReleased[button] && io.MouseClickedLastCount[button] >= 2;
+                state.taken_by_ui = io.MouseReleased[button] && prev_active_id && prev_active_id != world_id
+                                    && prev_active_button == button;
                 return state;
             }
 

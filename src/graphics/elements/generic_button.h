@@ -34,21 +34,9 @@ struct generic_button {
         return c;
     }
 
-    bool clicked() {
-        if (!take_click()) {
-            return false;
-        }
-        mouse::ref().left.went_up = false;
-        return true;
-    }
+    bool clicked() { return take_click(); }
 
-    bool rclicked() {
-        if (!take_rclick()) {
-            return false;
-        }
-        mouse::ref().right.went_up = false;
-        return true;
-    }
+    bool rclicked() { return take_rclick(); }
     rect clip = { {0, 0}, {0, 0} };
 
     inline vec2i pos() const { return {x, y}; }

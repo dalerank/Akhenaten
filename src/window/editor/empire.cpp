@@ -298,23 +298,26 @@ static int is_outside_map(int x, int y) {
     return (x < data.p_min.x + 16 || x >= data.p_max.x - 16 || y < data.p_min.y + 16 || y >= data.p_max.y - 120);
 }
 
-static void determine_selected_object(const mouse* m) {
+static void determine_selected_object() {
     auto &data = g_window_empire;
-    if (!m->left.went_up || data.finished_scroll || is_outside_map(m->x, m->y)) {
+    using input::mouse_button;
+    const vec2i m = input::mouse_pos();
+    const bool released = input::released(mouse_button::left) && !input::taken_by_ui(mouse_button::left);
+    if (!released || data.finished_scroll || is_outside_map(m.x, m.y)) {
         data.finished_scroll = 0;
         return;
     }
-    empire_map().select_object(vec2i{m->x - data.p_min.x - 16, m->y - data.p_min.y - 16});
+    empire_map().select_object(vec2i{m.x - data.p_min.x - 16, m.y - data.p_min.y - 16});
 }
 
 static void handle_input(const mouse* m, const hotkeys* h) {
     auto &data = g_window_empire;
-    vec2i position = scroll_state().intent(m, scroll_t::type::empire).delta;
+    vec2i position = scroll_state().intent(scroll_t::type::empire).delta;
     if (position.x || position.y) {
         empire_map().scroll_map(position);
     }
 
-    if (m->is_touch) {
+    if (input::is_touch()) {
         const touch_t* t = touch_input().earliest();
         if (!is_outside_map(t->current_point.x, t->current_point.y)) {
             if (t->has_started) {
@@ -329,7 +332,7 @@ static void handle_input(const mouse* m, const hotkeys* h) {
         }
     }
     if (!ui::handle_input()) {
-        determine_selected_object(m);
+        determine_selected_object();
         if (!empire_map().selected_object() && input_go_back_requested(m, h)) {
             window_editor_map_show();
         }

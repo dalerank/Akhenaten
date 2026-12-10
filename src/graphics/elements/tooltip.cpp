@@ -16,6 +16,7 @@
 #include "scenario/scenario.h"
 
 #include "graphics/view/view.h"
+#include "input/input.h"
 #include "city/constants.h"
 
 #include <cstring>
@@ -201,14 +202,14 @@ bool tooltip_context::should_draw_tooltip() {
     return true;
 }
 
-void tooltip_handle(const mouse* m, xfunction<void(tooltip_context*)> func) {
+void tooltip_handle(xfunction<void(tooltip_context*)> func) {
     static tooltip_context context;
-    if (m->is_touch && !m->left.is_down) {
+    if (input::is_touch() && !input::down(input::mouse_button::left)) {
         context.reset_timer();
         return;
     }
 
-    context.mpos = *m;
+    context.mpos = input::mouse_pos();
     context.text = "";
     context.high_priority = 0;
     context._drawtooltip = nullptr;

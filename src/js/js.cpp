@@ -23,7 +23,7 @@
 #include "game/mission.h"
 #include "game/session.h"
 #include "dev/debug.h"
-#include "input/mouse.h"
+#include "input/input.h"
 #include "window/autoconfig_window.h"
 #include "game/localization.h"
 
@@ -818,8 +818,8 @@ static bool ui_relayout_ready() {
     if (!g_ui_relayout.pending || time_get_millis() - g_ui_relayout.requested_at < settle_ms) {
         return false;
     }
-    const mouse &m = mouse::get();
-    if (m.left.is_down || m.right.is_down || m.middle.is_down) {
+    using input::mouse_button;
+    if (input::down(mouse_button::left) || input::down(mouse_button::right) || input::down(mouse_button::middle)) {
         return false;
     }
     // A popup over a deferring window draws it underneath, so the reload would rebuild that one too.

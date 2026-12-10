@@ -23,6 +23,8 @@ namespace ui {
         bool down = false;
         bool pressed = false;
         bool released = false;
+        bool double_clicked = false;
+        bool taken_by_ui = false;
         float drag_distance_sqr = 0.0f;
     };
 

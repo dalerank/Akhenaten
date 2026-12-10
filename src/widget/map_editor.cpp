@@ -248,7 +248,7 @@ static void handle_touch(void) {
 
 void widget_map_editor_handle_input(const mouse* m, const hotkeys* h) {
     auto &data = g_map_editor_data;
-    camera_scroll_update(m);
+    camera_scroll_update();
     const vec2i mouse_pos = input::mouse_pos();
 
     if (input::is_touch()) {

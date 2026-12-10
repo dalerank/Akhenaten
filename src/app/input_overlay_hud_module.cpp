@@ -8,7 +8,7 @@
 #include "graphics/text.h"
 #include "input/keyboard.h"
 #include "input/keys.h"
-#include "input/mouse.h"
+#include "input/input.h"
 #include "platform/platform.h"
 
 #include <SDL.h>
@@ -18,15 +18,14 @@ struct input_overlay_hud_module_t {
 };
 
 static void collect_input_labels(svector<bstring32, 32>& labels) {
-    const mouse& m = mouse::get();
-
-    if (m.left.is_down) {
+    using input::mouse_button;
+    if (input::down(mouse_button::left)) {
         labels.push_back("LMB");
     }
-    if (m.middle.is_down) {
+    if (input::down(mouse_button::middle)) {
         labels.push_back("MMB");
     }
-    if (m.right.is_down) {
+    if (input::down(mouse_button::right)) {
         labels.push_back("RMB");
     }
 
@@ -61,8 +60,7 @@ void input_overlay_hud_module_t::draw(hud_end_context_t* ctx) {
         return;
     }
 
-    const mouse& m = mouse::get();
-    if (!m.is_inside_window) {
+    if (!input::mouse_inside()) {
         return;
     }
 
@@ -76,6 +74,7 @@ void input_overlay_hud_module_t::draw(hud_end_context_t* ctx) {
     constexpr int offset_x = 16;
     constexpr int offset_y = 20;
 
+    const vec2i m = input::mouse_pos();
     int x = m.x + offset_x;
     int y = m.y + offset_y;
     const int total_height = (int)labels.size() * line_height;

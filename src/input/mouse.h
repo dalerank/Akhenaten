@@ -37,7 +37,6 @@ struct mouse : public vec2i {
     void init();
     vec2i pos() const { return *this; }
     vec2i frame_delta() const { return delta; }
-    mouse in_dialog() const;
 
     void set_inside_window(bool inside);
 

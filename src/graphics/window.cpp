@@ -2,6 +2,7 @@
 
 #include "core/log.h"
 #include "core/profiler.h"
+#include "core/frame_hooks.h"
 #include "input/cursor.h"
 #include "input/scroll.h"
 #include "graphics/elements/ui.h"
@@ -134,15 +135,16 @@ void windows_manager_t::handle_input(const mouse *m, const hotkeys *h) {
     }
 }
 
-void windows_manager_t::handle_tooltip(const mouse *m) {
+void windows_manager_t::handle_tooltip() {
     if (current_window) {
-        tooltip_handle(m, current_window->draw_tooltip);
+        tooltip_handle(current_window->draw_tooltip);
     }
 }
 
 void window_draw() {
     auto& data = g_window_manager;
     ui::imgui_frame_begin();
+    frame_events().on_ui_frame_begin.run();
     ui::begin_frame();
 
     window_type* w = data.current_window;
@@ -171,7 +173,7 @@ void window_draw() {
 
     {
         OZZY_PROFILER_SECTION(_, "Render/Frame/Tooltip");
-        data.handle_tooltip(&mouse::get());
+        data.handle_tooltip();
     }
 
     render_stats::window_draw_end();

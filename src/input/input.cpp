@@ -5,8 +5,9 @@
 #include "input/mouse.h"
 #include "js/js_game.h"
 
-bool input_go_back_requested(const mouse* m, const hotkeys* h) {
-    return m->right.went_up || h->escape_pressed;
+bool input_go_back_requested(const mouse*, const hotkeys* h) {
+    using input::mouse_button;
+    return (input::released(mouse_button::right) && !input::taken_by_ui(mouse_button::right)) || h->escape_pressed;
 }
 
 bool __input_go_back_requested() {
@@ -41,6 +42,14 @@ bool input::released(mouse_button button) {
 bool input::dragged(mouse_button button) {
     const float range = (float)touch_config().not_moving_range;
     return ui::imgui_mouse_button((int)button).drag_distance_sqr > range * range;
+}
+
+bool input::double_clicked(mouse_button button) {
+    return ui::imgui_mouse_button((int)button).double_clicked;
+}
+
+bool input::taken_by_ui(mouse_button button) {
+    return ui::imgui_mouse_button((int)button).taken_by_ui;
 }
 
 bool input::clicked(mouse_button button) {

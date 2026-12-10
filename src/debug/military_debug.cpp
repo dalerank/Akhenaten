@@ -14,7 +14,7 @@
 #include "city/map_enemy_strength.h"
 #include "city/map_soldier_strength.h"
 #include "grid/water.h"
-#include "input/mouse.h"
+#include "input/input.h"
 #include "scenario/scenario_invasion.h"
 #include "widget/widget_city.h"
 
@@ -79,8 +79,8 @@ declare_console_command_p(spawn_enemy_figure) {
         }
     }
     if (!spawn.valid()) {
-        const mouse& m = mouse::get();
-        spawn = screen_city().update_city_view_coords({m.x, m.y});
+        const vec2i m = input::mouse_pos();
+        spawn = screen_city().update_city_view_coords(m);
     }
 
     if (!spawn.valid()) {
@@ -111,8 +111,8 @@ declare_console_command_p(spawn_enemy_transport) {
     if (tilex >= 0 && tiley >= 0) {
         spawn = tile2i(tilex, tiley);
     } else {
-        const mouse& m = mouse::get();
-        spawn = screen_city().update_city_view_coords({m.x, m.y});
+        const vec2i m = input::mouse_pos();
+        spawn = screen_city().update_city_view_coords(m);
     }
 
     if (!spawn.valid() || !map_water_find_free_tile(spawn)) {
@@ -139,8 +139,8 @@ declare_console_command_p(spawn_enemy_warship) {
     if (tilex >= 0 && tiley >= 0) {
         spawn = tile2i(tilex, tiley);
     } else {
-        const mouse& m = mouse::get();
-        spawn = screen_city().update_city_view_coords({m.x, m.y});
+        const vec2i m = input::mouse_pos();
+        spawn = screen_city().update_city_view_coords(m);
     }
 
     if (!spawn.valid() || !map_water_find_free_tile(spawn)) {

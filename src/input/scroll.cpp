@@ -6,7 +6,7 @@
 #include "core/direction.h"
 #include "core/speed.h"
 #include "graphics/screen.h"
-#include "input/mouse.h"
+#include "input/input.h"
 #include "input/touch.h"
 #include "game/game_config.h"
 #include "js/js_game.h"
@@ -188,7 +188,7 @@ bool scroll_t::set_speed_from_drag(bool keep_delta) {
     int delta_x = 0;
     int delta_y = 0;
     if (!drag.is_touch) {
-        const vec2i relative = mouse::get().frame_delta();
+        const vec2i relative = input::mouse_delta();
         const float frames = (float)(drag.frame_ms / SPEED_FRAME_TIME_MS);
         float fx = dampen_mouse_relative_pan_delta(relative.x / frames) * frames;
         float fy = dampen_mouse_relative_pan_delta(relative.y / frames) * frames;
@@ -250,16 +250,11 @@ bool scroll_t::set_arrow_input(arrow_key_t& arrow, const arrow_key_t* opposite_a
     return arrow_value(arrow) && (!opposite_arrow || !opposite_arrow->is_active());
 }
 
-int scroll_t::get_direction(const mouse *m) {
-    bool is_inside_window = m->is_inside_window;
+int scroll_t::get_direction() {
+    const bool is_touch = input::is_touch();
     int width = screen_width();
     int height = screen_height();
-    if (window_focused && game_features::gameopt_fullscreen.to_bool() && m->x < width && m->y < height) {
-        // For Windows 10, in fullscreen mode, on HiDPI screens, this is needed
-        // to get scrolling to work
-        is_inside_window = true;
-    }
-    if (!is_inside_window && !m->is_touch)
+    if (!input::mouse_inside() && !is_touch)
         return DIR_8_NONE;
 
     bool top = false;
@@ -267,8 +262,9 @@ int scroll_t::get_direction(const mouse *m) {
     bool left = false;
     bool right = false;
     int border = config.mouse_border;
-    int x = m->x;
-    int y = m->y;
+    const vec2i mouse_pos = input::mouse_pos();
+    int x = mouse_pos.x;
+    int y = mouse_pos.y;
     speed.modifier_x = 0.0f;
     speed.modifier_y = 0.0f;
     if (limits.active) {
@@ -282,7 +278,7 @@ int scroll_t::get_direction(const mouse *m) {
     // NOTE: using <= width/height (instead of <) to compensate for rounding
     // errors caused by scaling the display. SDL adds a 1px border to either
     // the right or the bottom when the aspect ratio does not match exactly.
-    if (edge_input && (!m->is_touch || limits.active) && (x >= 0 && x <= width && y >= 0 && y <= height)) {
+    if (edge_input && (!is_touch || limits.active) && (x >= 0 && x <= width && y >= 0 && y <= height)) {
         if (x < border) {
             left = true;
             speed.modifier_x = 1 - x / (float)border;
@@ -325,14 +321,14 @@ void scroll_t::set_window_focus(bool focused) {
     }
 }
 
-bool scroll_t::set_speed_from_input(const mouse* m, type t) {
+bool scroll_t::set_speed_from_input(type t) {
     tile_step = false;
     const bool keep_inertia = !!game_features::gameui_keep_camera_inertia;
     if (set_speed_from_drag(keep_inertia)) {
         return true;
     }
 
-    int direction = speed_factor() < SCROLL_STEPS ? get_direction(m) : DIR_8_NONE;
+    int direction = speed_factor() < SCROLL_STEPS ? get_direction() : DIR_8_NONE;
     if (direction == DIR_8_NONE) {
         time_millis time = !!game_features::gameui_smooth_scrolling ? config.regular_decay_time : SPEED_CHANGE_IMMEDIATE;
         speed_set_target(speed.x, 0, time, 1);
@@ -379,8 +375,8 @@ bool scroll_t::set_speed_from_input(const mouse* m, type t) {
     return true;
 }
 
-scroll_intent scroll_t::intent(const mouse* m, type t) {
-    is_scrolling = set_speed_from_input(m, t);
+scroll_intent scroll_t::intent(type t) {
+    is_scrolling = set_speed_from_input(t);
     const scroll_intent result{{speed_get_delta(speed.x), speed_get_delta(speed.y)}, tile_step};
     if (!is_scrolling) {
         speed.decaying = speed_is_changing(speed.x) || speed_is_changing(speed.y);
@@ -425,7 +421,7 @@ void scroll_t::arrow(arrow_dir which, bool down) {
 }
 
 vec2i __scroll_get_delta_empire() {
-    return scroll_state().intent(&mouse::get(), scroll_t::type::empire).delta;
+    return scroll_state().intent(scroll_t::type::empire).delta;
 }
 ANK_FUNCTION(__scroll_get_delta_empire)
 

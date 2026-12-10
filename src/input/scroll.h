@@ -5,7 +5,6 @@
 
 #include <array>
 
-struct mouse;
 
 struct scroll_intent {
     vec2i delta;
@@ -49,7 +48,7 @@ struct scroll_t {
 
     bool in_progress() const;
 
-    scroll_intent intent(const mouse* m, type t);
+    scroll_intent intent(type t);
     bool blocks_sim_ticks();
     void jump();
 
@@ -132,10 +131,10 @@ private:
     void restart_arrow_unless(arrow_key_t& arrow, const arrow_key_t* exception);
     void restart_arrows_except(const arrow_key_t* arrow);
     bool set_arrow_input(arrow_key_t& arrow, const arrow_key_t* opposite_arrow);
-    int get_direction(const mouse *m);
+    int get_direction();
     static int direction_from_sides(bool top, bool left, bool bottom, bool right);
     bool set_speed_from_drag(bool keep_delta);
-    bool set_speed_from_input(const mouse *m, type t);
+    bool set_speed_from_input(type t);
 };
 
 scroll_t& scroll_state();

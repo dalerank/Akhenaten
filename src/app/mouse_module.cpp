@@ -2,6 +2,7 @@
 #include "graphics/elements/ui_imgui.h"
 #include "input/mouse.h"
 #include "input/scroll.h"
+#include "game/game_config.h"
 #include "platform/arguments.h"
 
 #include <SDL.h>
@@ -29,21 +30,28 @@ static void handle_button(const SDL_MouseButtonEvent& event, bool down) {
     }
 }
 
+static bool g_window_focused = true;
+
 static void handle_window(const SDL_WindowEvent& event) {
     switch (event.event) {
     case SDL_WINDOWEVENT_ENTER:
         mouse::ref().set_inside_window(true);
         break;
     case SDL_WINDOWEVENT_LEAVE:
+        if (g_window_focused && game_features::gameopt_fullscreen.to_bool()) {
+            break;
+        }
         mouse::ref().set_inside_window(false);
         ui::imgui_io_mouse_leave();
         scroll_state().stop();
         break;
     case SDL_WINDOWEVENT_FOCUS_GAINED:
+        g_window_focused = true;
         scroll_state().set_window_focus(true);
         ui::imgui_io_focus(true);
         break;
     case SDL_WINDOWEVENT_FOCUS_LOST:
+        g_window_focused = false;
         scroll_state().set_window_focus(false);
         ui::imgui_io_focus(false);
         break;

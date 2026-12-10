@@ -104,8 +104,8 @@ namespace ui {
         void apply_video_ui(bool enabled);
         void format_city_message_header(bstring1024& out) const;
 
-        virtual bool handle_input_normal(const mouse* m_dialog, const lang_message& msg);
-        bool handle_input_video(const mouse* m_dialog, const lang_message& msg);
+        virtual bool handle_input_normal(const lang_message& msg);
+        bool handle_input_video(const lang_message& msg);
 
         void button_close();
         void button_help();

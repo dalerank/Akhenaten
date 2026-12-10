@@ -457,25 +457,23 @@ void ui::message_dialog_base::draw_foreground_video() {
     ui::draw::video(video_pos, video_size);
 }
 
-bool ui::message_dialog_base::handle_input_normal(const mouse* m_dialog, const lang_message& msg) {
+bool ui::message_dialog_base::handle_input_normal(const lang_message& msg) {
     return false;
 }
 
-bool ui::message_dialog_base::handle_input_video(const mouse* m_dialog, const lang_message& msg) {
+bool ui::message_dialog_base::handle_input_video(const lang_message& msg) {
     return false;
 }
 
 int ui::message_dialog_base::ui_handle_mouse(const mouse *m) {
     const hotkeys* h = &hotkey_state();
-    const mouse dialog_mouse = m->in_dialog();
-    const mouse* m_dialog = &dialog_mouse;
     const lang_message& msg = localization().message(text_id);
 
     bool handled = false;
     if (show_video) {
-        handled = handle_input_video(m_dialog, msg);
+        handled = handle_input_video(msg);
     } else {
-        handled = handle_input_normal(m_dialog, msg);
+        handled = handle_input_normal(msg);
     }
 
     if (!handled) {

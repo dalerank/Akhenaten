@@ -15,8 +15,8 @@ static vec2i tile_step_delta(vec2i step) {
     return {target.x != pos.x ? target.x - pos.x : step.x, target.y != pos.y ? target.y - pos.y : step.y};
 }
 
-void camera_scroll_update(const mouse* m) {
-    const scroll_intent intent = scroll_state().intent(m, scroll_t::type::city);
+void camera_scroll_update() {
+    const scroll_intent intent = scroll_state().intent(scroll_t::type::city);
     if (!intent.delta.x && !intent.delta.y) {
         return;
     }

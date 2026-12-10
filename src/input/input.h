@@ -19,6 +19,8 @@ namespace input {
     bool released(mouse_button button);
     bool clicked(mouse_button button);
     bool dragged(mouse_button button);
+    bool double_clicked(mouse_button button);
+    bool taken_by_ui(mouse_button button);
     e_scroll wheel();
     bool is_touch();
 } // namespace input

@@ -1,4 +1,5 @@
 #include "victory_video.h"
+#include "input/input.h"
 
 #include "graphics/image.h"
 #include "graphics/elements/ui.h"
@@ -46,7 +47,8 @@ static void draw_foreground(int) {
 
 static void handle_input(const mouse* m, const hotkeys* h) {
     auto& data = g_victory_video_data;
-    if (m->left.went_up || m->right.went_up || video_is_finished()) {
+    if (input::released(input::mouse_button::left) || input::released(input::mouse_button::right)
+        || video_is_finished()) {
         video_stop();
         if (data.callback) {
             data.callback();

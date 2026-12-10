@@ -1,4 +1,5 @@
 #include "intro_video.h"
+#include "input/input.h"
 #include "sound/sound_music.h"
 
 #include "core/log.h"
@@ -100,7 +101,8 @@ static void handle_input(const mouse* m, const hotkeys* h) {
         return;
     }
 
-    if (m->left.went_up || m->right.went_up || video_is_finished() || h->enter_pressed) {
+    if (input::released(input::mouse_button::left) || input::released(input::mouse_button::right) || video_is_finished()
+        || h->enter_pressed) {
         sound_music().stop();
         video_stop();
         data.video_started = 0;

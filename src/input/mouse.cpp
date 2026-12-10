@@ -173,13 +173,6 @@ void mouse::reset_button_state() {
     right.clear();
 }
 
-mouse mouse::in_dialog() const {
-    mouse dialog = *this;
-    dialog.x = x - screen_state().dialog_offset.x;
-    dialog.y = y - screen_state().dialog_offset.y;
-    return dialog;
-}
-
 bool mouse::release_emulated_click() {
     scrolled = SCROLL_NONE;
     switch (emulated_click) {

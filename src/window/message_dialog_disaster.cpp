@@ -11,11 +11,9 @@
 
 int ui::message_dialog_disaster::handle_mouse(const mouse *m) {
     const hotkeys* h = &hotkey_state();
-    const mouse dialog_mouse = m->in_dialog();
-    const mouse* m_dialog = &dialog_mouse;
     const lang_message& msg = localization().message(text_id);
 
-    bool handled = handle_input_normal(m_dialog, msg);
+    bool handled = handle_input_normal(msg);
 
     assert(msg.message_type == MESSAGE_TYPE_DISASTER);
     if (!handled) {

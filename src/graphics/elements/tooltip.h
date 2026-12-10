@@ -37,4 +37,4 @@ struct tooltip_context {
     void draw_tooltip_impl();
 };
 
-void tooltip_handle(const mouse* m, xfunction<void(tooltip_context*)> func);
+void tooltip_handle(xfunction<void(tooltip_context*)> func);

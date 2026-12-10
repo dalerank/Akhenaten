@@ -1444,7 +1444,7 @@ void screen_city_t::handle_escape(const hotkeys *h) {
 }
 
 void screen_city_t::handle_input(const mouse* m, const hotkeys* h) {
-    camera_scroll_update(m);
+    camera_scroll_update();
 
     if (input::is_touch()) {
         handle_touch();

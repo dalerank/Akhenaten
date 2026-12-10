@@ -126,7 +126,7 @@ static void city_mode_handle_input(const mouse* m, const hotkeys* h) {
         screen.handle_touch_scroll(t, true);
     }
 
-    camera_scroll_update(m);
+    camera_scroll_update();
 
     if (input::released(input::mouse_button::right) || h->escape_pressed) {
         warning_manager().clear_all();
