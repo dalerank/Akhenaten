@@ -9,6 +9,7 @@
 #include "app/app.h"
 #include "platform/platform.h"
 #include "core/app_events.h"
+#include "core/frame_hooks.h"
 #include "editor/editor.h"
 #include "graphics/window.h"
 #include "input/scroll.h"
@@ -34,13 +35,90 @@ struct keyboard_module_t {
     void handle_key_up(SDL_Event* ev);
     void handle_text(SDL_Event* ev);
     void feed_imgui_key(const SDL_KeyboardEvent& event, bool down);
+    void process_hotkeys();
+    static ImGuiKey imgui_key(e_key key);
+    static e_key_mode key_mods();
 };
+
+ImGuiKey keyboard_module_t::imgui_key(e_key key) {
+    if (key >= KEY_A && key <= KEY_Z) {
+        return (ImGuiKey)(ImGuiKey_A + (key - KEY_A));
+    }
+    if (key >= KEY_1 && key <= KEY_9) {
+        return (ImGuiKey)(ImGuiKey_1 + (key - KEY_1));
+    }
+    if (key >= KEY_F1 && key <= KEY_F12) {
+        return (ImGuiKey)(ImGuiKey_F1 + (key - KEY_F1));
+    }
+    if (key >= KEY_KP_1 && key <= KEY_KP_9) {
+        return (ImGuiKey)(ImGuiKey_Keypad1 + (key - KEY_KP_1));
+    }
+    struct key_pair {
+        e_key key;
+        ImGuiKey imgui;
+    };
+    static const key_pair keys[] = {
+      {KEY_0, ImGuiKey_0},
+      {KEY_MINUS, ImGuiKey_Minus},
+      {KEY_EQUALS, ImGuiKey_Equal},
+      {KEY_ENTER, ImGuiKey_Enter},
+      {KEY_ESCAPE, ImGuiKey_Escape},
+      {KEY_BACKSPACE, ImGuiKey_Backspace},
+      {KEY_TAB, ImGuiKey_Tab},
+      {KEY_SPACE, ImGuiKey_Space},
+      {KEY_LEFTBRACKET, ImGuiKey_LeftBracket},
+      {KEY_RIGHTBRACKET, ImGuiKey_RightBracket},
+      {KEY_BACKSLASH, ImGuiKey_Backslash},
+      {KEY_SEMICOLON, ImGuiKey_Semicolon},
+      {KEY_APOSTROPHE, ImGuiKey_Apostrophe},
+      {KEY_GRAVE, ImGuiKey_GraveAccent},
+      {KEY_COMMA, ImGuiKey_Comma},
+      {KEY_PERIOD, ImGuiKey_Period},
+      {KEY_SLASH, ImGuiKey_Slash},
+      {KEY_INSERT, ImGuiKey_Insert},
+      {KEY_DELETE, ImGuiKey_Delete},
+      {KEY_HOME, ImGuiKey_Home},
+      {KEY_END, ImGuiKey_End},
+      {KEY_PAGEUP, ImGuiKey_PageUp},
+      {KEY_PAGEDOWN, ImGuiKey_PageDown},
+      {KEY_RIGHT, ImGuiKey_RightArrow},
+      {KEY_LEFT, ImGuiKey_LeftArrow},
+      {KEY_DOWN, ImGuiKey_DownArrow},
+      {KEY_UP, ImGuiKey_UpArrow},
+      {KEY_KP_0, ImGuiKey_Keypad0},
+      {KEY_KP_PERIOD, ImGuiKey_KeypadDecimal},
+      {KEY_KP_PLUS, ImGuiKey_KeypadAdd},
+      {KEY_KP_MINUS, ImGuiKey_KeypadSubtract},
+      {KEY_KP_MULTIPLY, ImGuiKey_KeypadMultiply},
+      {KEY_KP_DIVIDE, ImGuiKey_KeypadDivide},
+      {KEY_NON_US, ImGuiKey_Oem102},
+    };
+    for (const key_pair& pair : keys) {
+        if (pair.key == key) {
+            return pair.imgui;
+        }
+    }
+    return ImGuiKey_None;
+}
+
+e_key_mode keyboard_module_t::key_mods() {
+    const int mods = ui::imgui_key_mods();
+    int result = KEY_MOD_NONE;
+    result |= (mods & ImGuiMod_Shift) ? KEY_MOD_SHIFT : 0;
+    result |= (mods & ImGuiMod_Ctrl) ? KEY_MOD_CTRL : 0;
+    result |= (mods & ImGuiMod_Alt) ? KEY_MOD_ALT : 0;
+    result |= (mods & ImGuiMod_Super) ? KEY_MOD_GUI : 0;
+    return (e_key_mode)result;
+}
 
 void keyboard_module_t::feed_imgui_key(const SDL_KeyboardEvent& event, bool down) {
     const Uint16 mod = event.keysym.mod;
     ui::imgui_io_modifiers((mod & KMOD_CTRL) != 0, (mod & KMOD_SHIFT) != 0, (mod & KMOD_ALT) != 0,
       (mod & KMOD_GUI) != 0);
-    const ImGuiKey key = ImGui_ImplSDL2_KeyEventToImGuiKey(event.keysym.sym, event.keysym.scancode);
+    const e_key game_key = (e_key)platform.key_from_scancode(event.keysym.scancode);
+    const ImGuiKey key = game_key != KEY_NONE
+                           ? imgui_key(game_key)
+                           : ImGui_ImplSDL2_KeyEventToImGuiKey(event.keysym.sym, event.keysym.scancode);
     if (key != ImGuiKey_None) {
         ui::imgui_io_key(key, down);
     }
@@ -347,19 +425,28 @@ void keyboard_module_t::handle_key_down(SDL_Event* ev) {
     }
 
     feed_imgui_key(*event, true);
+}
 
-    // handle hotkeys
+void keyboard_module_t::process_hotkeys() {
     if (debug_windows().console) {
         return;
     }
-    e_key key = (e_key)platform.key_from_scancode(event->keysym.scancode);
-    e_key_mode mod = (e_key_mode)platform.key_modifiers(event->keysym.mod);
-
-    if (is_typing_key(key, mod)) {
-        return;
+    const e_key_mode mod = key_mods();
+    for (int k = KEY_NONE + 1; k < KEY_MAX_ITEMS; ++k) {
+        const e_key key = (e_key)k;
+        const ImGuiKey ikey = imgui_key(key);
+        if (ikey == ImGuiKey_None) {
+            continue;
+        }
+        const bool pressed = ui::imgui_key_pressed(ikey, false);
+        const bool repeated = !pressed && ui::imgui_key_pressed(ikey, true);
+        if ((pressed || repeated) && !is_typing_key(key, mod)) {
+            hotkey_handle_key(key, mod, true, repeated);
+        }
+        if (ui::imgui_key_released(ikey)) {
+            hotkey_handle_key(key, mod, false, false);
+        }
     }
-
-    hotkey_handle_key(key, mod, true, event->repeat != 0);
 }
 
 void keyboard_module_t::handle_key_up(SDL_Event* ev) {
@@ -377,14 +464,6 @@ void keyboard_module_t::handle_key_up(SDL_Event* ev) {
     }
 
     feed_imgui_key(*event, false);
-
-    if (debug_windows().console) {
-        return;
-    }
-
-    e_key key = (e_key)platform.key_from_scancode(event->keysym.scancode);
-    e_key_mode mod = (e_key_mode)platform.key_modifiers(event->keysym.mod);
-    hotkey_handle_key(key, mod, false, false);
 }
 
 void keyboard_module_t::handle_text(SDL_Event* event) {
@@ -402,4 +481,5 @@ void ANK_REGISTER_APPLICATION_MODULE(register_keyboard_module) {
     g_app.register_keyboard_event_handler([&](void* ev) { kb.handle_key_down((SDL_Event*)ev); });
     g_app.register_keyboard_event_handler([&](void* ev) { kb.handle_key_up((SDL_Event*)ev); });
     g_app.register_keyboard_event_handler([&](void* ev) { kb.handle_text((SDL_Event*)ev); });
+    frame_events().on_input.add([&]() { kb.process_hotkeys(); });
 }

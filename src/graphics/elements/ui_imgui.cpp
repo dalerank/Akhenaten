@@ -636,6 +636,24 @@ namespace ui {
                 return {(int)p.x, (int)p.y};
             }
 
+            bool key_pressed(int key, bool repeat) {
+                if (!context) {
+                    return false;
+                }
+                context_scope scope(context);
+                return ImGui::IsKeyPressed((ImGuiKey)key, repeat);
+            }
+
+            bool key_released(int key) {
+                if (!context) {
+                    return false;
+                }
+                context_scope scope(context);
+                return ImGui::IsKeyReleased((ImGuiKey)key);
+            }
+
+            int key_mods() { return context ? (int)context->IO.KeyMods : 0; }
+
             bool ui_has_mouse() {
                 if (!context) {
                     return false;
@@ -764,6 +782,18 @@ namespace ui {
 
     vec2i imgui_mouse_pos() {
         return g_ui_imgui.mouse_pos();
+    }
+
+    bool imgui_key_pressed(int key, bool repeat) {
+        return g_ui_imgui.key_pressed(key, repeat);
+    }
+
+    bool imgui_key_released(int key) {
+        return g_ui_imgui.key_released(key);
+    }
+
+    int imgui_key_mods() {
+        return g_ui_imgui.key_mods();
     }
 
     bool imgui_ui_has_mouse() {

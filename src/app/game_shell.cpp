@@ -257,6 +257,7 @@ void game_t::city_sounds_frame_begin() {
 
 void game_t::handle_input_frame() {
     OZZY_PROFILER_FUNCTION();
+    frame_events().on_input.run();
     const mouse& m = mouse::get();
     const hotkeys* h = &hotkey_state();
 
