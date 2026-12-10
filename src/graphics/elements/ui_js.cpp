@@ -245,9 +245,7 @@ bool __ui_draw_arw_button(vec2i pos, bool down, bool tiny, bool allow_repeat) {
     if (is_underlying) {
         return false;
     }
-    int focus = 0;
-    const int clicked = arrow_buttons_handle_mouse(&mouse::ref(), &btn, 1, &focus);
-    return clicked != 0;
+    return btn.clicked();
 }
 ANK_FUNCTION_4(__ui_draw_arw_button);
 

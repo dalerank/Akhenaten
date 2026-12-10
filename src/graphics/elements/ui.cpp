@@ -107,14 +107,13 @@ void reset_ui_command_queue();
     }
 
     struct universal_button {
-        enum e_btn_type { unknown = -1, generic = 0, image, arrow, image_list, arrow_list };
+        enum e_btn_type { unknown = -1, generic = 0, image, arrow, image_list };
         e_btn_type type = unknown;
         uint32_t id = 0;
         generic_button g_button;
         image_button i_button;
         arrow_button a_button;
         image_button* i_list = nullptr;
-        arrow_button* a_list = nullptr;
         int list_count = 0;
         vec2i list_pos = {0, 0};
 
@@ -135,13 +134,9 @@ void reset_ui_command_queue();
             case image:
                 return !!image_buttons_handle_mouse(m, vec2i{0, 0}, &i_button, 1, &tmp_btn);
             case arrow:
-                return !!arrow_buttons_handle_mouse(m, &a_button, 1, &tmp_btn);
+                return is_under(m) && (m->left.went_down || m->left.went_up);
             case image_list:
                 return image_buttons_handle_mouse(m, list_pos, i_list, list_count, &tmp_btn);
-            case arrow_list: {
-                const mouse local = list_mouse(m);
-                return !!arrow_buttons_handle_mouse(&local, a_list, list_count, &tmp_btn);
-            }
             default:
                 assert(false);
             }
@@ -158,7 +153,6 @@ void reset_ui_command_queue();
             case arrow:
                 return a_button._tooltip.c_str();
             case image_list:
-            case arrow_list:
                 return "";
             default:
                 assert(false);
@@ -176,7 +170,6 @@ void reset_ui_command_queue();
             case arrow:
                 return {a_button.x, a_button.y};
             case image_list:
-            case arrow_list:
                 return list_pos;
             default:
                 assert(false);
@@ -195,10 +188,6 @@ void reset_ui_command_queue();
                     }
                 }
                 return false;
-            }
-            if (type == arrow_list) {
-                const mouse local = list_mouse(m);
-                return get_arrow_button(&local, a_list, list_count) != 0;
             }
             const vec2i p = pos();
             const vec2i s = size();
@@ -223,13 +212,10 @@ void reset_ui_command_queue();
                 return {i_button.width, i_button.height};
             case arrow:
                 return a_button.size();
-            case image_list:
-            case arrow_list: {
+            case image_list: {
                 vec2i mx{0, 0};
                 for (int i = 0; i < list_count; ++i) {
-                    const vec2i end = type == image_list
-                                        ? vec2i{i_list[i].x + i_list[i].width, i_list[i].y + i_list[i].height}
-                                        : vec2i{a_list[i].x + a_list[i].wsize, a_list[i].y + a_list[i].wsize};
+                    const vec2i end{i_list[i].x + i_list[i].width, i_list[i].y + i_list[i].height};
                     mx = {std::max(mx.x, end.x), std::max(mx.y, end.y)};
                 }
                 return mx;
@@ -249,9 +235,6 @@ void reset_ui_command_queue();
                 break;
             case image:
                 i_button.onclick(f);
-                break;
-            case arrow:
-                a_button.onclick(f);
                 break;
             default:
                 assert(false);
@@ -275,13 +258,11 @@ void reset_ui_command_queue();
                 a_button = o.a_button;
                 break;
             case image_list:
-            case arrow_list:
                 break;
             default:
                 assert(false);
             }
             i_list = o.i_list;
-            a_list = o.a_list;
             list_count = o.list_count;
             list_pos = o.list_pos;
         }
@@ -313,6 +294,8 @@ void reset_ui_command_queue();
         std::stack<widget*> current_widget_stack;
         uint32_t clicked_id = 0;
         uint32_t rclicked_id = 0;
+        uint32_t arrow_fired_id = 0;
+        arrow_hold_state arrow_hold;
         xstring items_window;
 
         void reset() {
@@ -372,6 +355,10 @@ void reset_ui_command_queue();
         } else if (added.type == universal_button::image) {
             added.i_button.was_clicked = clicked;
             added.i_button.was_rclicked = rclicked;
+        } else if (added.type == universal_button::arrow && added.id && added.id == g_state.arrow_fired_id) {
+            g_state.arrow_fired_id = 0;
+            added.a_button.was_clicked = true;
+            draw_phase::allow_rest_of_scope();
         }
         return added;
     }
@@ -379,7 +366,9 @@ void reset_ui_command_queue();
     void resolve_clicks(const mouse* m) {
         g_state.clicked_id = 0;
         g_state.rclicked_id = 0;
+        g_state.arrow_fired_id = 0;
         if (g_state.items_window != window_get_id()) {
+            g_state.arrow_hold = {};
             return;
         }
         for (int i = g_state.buttons.size() - 1; i >= 0; --i) {
@@ -388,6 +377,13 @@ void reset_ui_command_queue();
                 continue;
             }
             imgui_item_hovered(b.id);
+            if (b.type == universal_button::arrow) {
+                if (arrow_button_fires(g_state.arrow_hold, b.id, b.a_button.allow_repeat, m)) {
+                    g_state.arrow_fired_id = b.id;
+                }
+                return;
+            }
+            g_state.arrow_hold = {};
             if (m->left.went_up) {
                 g_state.clicked_id = b.id;
             } else if (m->right.went_up) {
@@ -395,6 +391,7 @@ void reset_ui_command_queue();
             }
             return;
         }
+        g_state.arrow_hold = {};
     }
 
     image_desc resource_icons;
@@ -934,15 +931,6 @@ void ui::image_buttons(image_button* buttons, int count, vec2i pos) {
     add_button(list);
 }
 
-void ui::arrow_buttons(arrow_button* buttons, int count, vec2i pos) {
-    universal_button list;
-    list.type = universal_button::arrow_list;
-    list.a_list = buttons;
-    list.list_count = count;
-    list.list_pos = g_state.offset() + pos;
-    add_button(list);
-}
-
 void ui::register_input_box(input_box* box) {
     g_state.input_boxes.push_back(box);
 }
@@ -958,6 +946,14 @@ ui::button_state ui::border_button(vec2i pos, vec2i size) {
     const button_state b = invisible_button(pos, size);
     button_border(pos, size, b.hovered);
     return b;
+}
+
+ui::button_state ui::arrow_image_button(int image_id, vec2i pos, int size) {
+    const vec2i offset = g_state.offset();
+    universal_button& b
+      = add_button(arrow_button{offset.x + pos.x, offset.y + pos.y, image_id, size, button_none, 0, 0});
+    arrow_buttons_draw(b.a_button, false);
+    return {b.is_under(&mouse::get()), b.a_button.clicked(), false};
 }
 
 generic_button& ui::button(uint32_t id) {
@@ -1185,7 +1181,7 @@ void ui::icon(vec2i pos, e_resource res, UiFlags flags) {
     }
 }
 
-arrow_button& ui::arw_button(vec2i pos, bool down, bool tiny, UiFlags_ flags, int* external_repeats) {
+arrow_button& ui::arw_button(vec2i pos, bool down, bool tiny, UiFlags_ flags) {
     const vec2i offset = g_state.offset();
     const mouse& m = mouse::get();
 
@@ -1193,7 +1189,6 @@ arrow_button& ui::arw_button(vec2i pos, bool down, bool tiny, UiFlags_ flags, in
     add_button(arrow_button{offset.x + pos.x, offset.y + pos.y, -1, size, button_none, 0, 0});
     auto& abutton = g_state.buttons.back().a_button;
     abutton.allow_repeat = !!(flags & UiFlags_AllowRepeat);
-    abutton.repeats_ptr = external_repeats;
 
     const bool hovered = !(flags & UiFlags_Darkened) && (is_mouse_over(abutton, {0, 0}) || !!(flags & UiFlags_Selected));
     const bool down_visual = hovered && m.left.is_down;
@@ -2657,28 +2652,24 @@ void ui::earrow_button::draw(UiFlags flags) {
     scr_pos = g_state.offset() + pos;
     const UiFlags_ arw_flags = (UiFlags_)(
         ((int)flags & ~(int)UiFlags_AllowRepeat) | (allow_repeat ? (int)UiFlags_AllowRepeat : 0));
-    auto& btn = ui::arw_button(pos, down, tiny, arw_flags, &repeats);
+    auto& btn = ui::arw_button(pos, down, tiny, arw_flags);
 
     const bool clickable = !darkened && !readonly;
-    xstring onclick_event = event_name(ONCLICK_EVENT);
-    if (clickable && !onclick_event.empty()) {
-        btn.onclick([onclick_event, p1 = param1, p2 = param2] {
-            dispatch_autoconfig_es_event(get_current_widget(), onclick_event,
-                bvariant_map{{"param1", (int32_t)p1}, {"param2", (int32_t)p2}});
-        });
-    } else if (_func || _sfunc) {
-        btn.onclick(_func);
-        btn.onclick(_sfunc);
-    } else if (clickable && !id.empty()) {
-        // No onclick_event: dispatch [es=(widget, element_id)].
-        btn.onclick([eid = id, p1 = param1, p2 = param2] {
-            dispatch_autoconfig_es_event(get_current_widget(), eid,
-                bvariant_map{{"param1", (int32_t)p1}, {"param2", (int32_t)p2}});
-        });
-    }
-
+    const bool click = btn.clicked();
     const bool hover_now = clickable && ((btn.state & 3) != 0);
     fire_ui_hover_edge(*this, hover_now, _hover_prev);
+
+    if (!click) {
+        return;
+    }
+    const xstring onclick_event = event_name(ONCLICK_EVENT);
+    if (clickable && !onclick_event.empty()) {
+        element_click(onclick_event, {}, {}, param1, param2, {});
+    } else if (_func || _sfunc) {
+        element_click({}, _func, _sfunc, param1, param2, {0, 0});
+    } else if (clickable && !id.empty()) {
+        element_click(id, {}, {}, param1, param2, {});
+    }
 }
 
 void ui::egeneric_button::draw(UiFlags gflags) {

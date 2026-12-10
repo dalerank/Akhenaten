@@ -27,12 +27,8 @@
 const static int EMPIRE_WIDTH = 1200 + 32;
 const static int EMPIRE_HEIGHT = 1600 + 136 + 20;
 
-static void button_change_empire(int is_up, int param2);
+static void button_change_empire(int is_down);
 static void button_ok();
-
-static arrow_button arrow_buttons_empire[] = {
-    {8, 48, 17, 24, button_change_empire, 1, 0}, {32, 48, 15, 24, button_change_empire, 0, 0}
-};
 
 struct window_empire_t {
     vec2i p_min;
@@ -266,8 +262,12 @@ static void draw_city_info(const empire_city* city) {
 
 static void draw_panel_buttons(const empire_city* city) {
     auto &data = g_window_empire;
-    arrow_buttons_draw(/*{data.p_min.x + 20, data.p_max.y - 100},*/ arrow_buttons_empire, 2);
-    ui::arrow_buttons(arrow_buttons_empire, 2);
+    if (ui::arrow_image_button(17, {8, 48}, 24).clicked) {
+        button_change_empire(1);
+    }
+    if (ui::arrow_image_button(15, {32, 48}, 24).clicked) {
+        button_change_empire(0);
+    }
 
     if (city)
         draw_city_info(city);
@@ -341,7 +341,7 @@ static void handle_input(const mouse* m, const hotkeys* h) {
     }
 }
 
-static void button_change_empire(int is_down, int param2) {
+static void button_change_empire(int is_down) {
     scenario_editor().change_empire(is_down ? -1 : 1);
     empire_load_editor(scenario_empire_id(), map_viewport_width(), map_viewport_height());
 }

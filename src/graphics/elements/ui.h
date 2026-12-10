@@ -285,14 +285,14 @@ namespace ui {
     button_state invisible_button(vec2i pos, vec2i size);
     button_state border_button(vec2i pos, vec2i size);
     void image_buttons(image_button* buttons, int count, vec2i pos = {0, 0});
-    void arrow_buttons(arrow_button* buttons, int count, vec2i pos = {0, 0});
+    button_state arrow_image_button(int image_id, vec2i pos, int size);
     void register_input_box(::input_box* box);
     pcstr button_tooltip(uint32_t id);
     image_button& img_button(image_desc desc, vec2i pos, vec2i size, const img_button_offsets offsets = {},
       UiFlags flags = UiFlags_None);
     image_button& imgok_button(vec2i pos, button_onclick_cb cb);
     image_button& imgcancel_button(vec2i pos, button_onclick_cb cb);
-    arrow_button& arw_button(vec2i pos, bool down, bool tiny = false, UiFlags_ flags = UiFlags_AllowRepeat, int* external_repeats = nullptr);
+    arrow_button& arw_button(vec2i pos, bool down, bool tiny = false, UiFlags_ flags = UiFlags_AllowRepeat);
     scrollbar_t& scrollbar(scrollbar_t& scrollbar, vec2i pos, int& value, vec2i size = {-1, -1});
     void fill_rect(vec2i offset, vec2i size, color c);
     void draw_rect(vec2i pos, vec2i size, color c);
@@ -972,8 +972,6 @@ namespace ui {
         bool down;
         bool tiny;
         bool allow_repeat = true;
-        /// Step index for hold-to-repeat; passed to arw_button (survives between frames).
-        int repeats = 0;
         int param1 = 0;
         int param2 = 0;
         bool _hover_prev = false;

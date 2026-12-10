@@ -44,13 +44,8 @@ static void button_price_changes();
 static void button_demand_changes();
 static void button_generate_map();
 static void change_climate();
-static void change_image(int forward, int param2);
+static void change_image(int forward);
 
-
-static arrow_button image_arrows[] = {
-  {20, 424, 19, 24, change_image, 0, 0},
-  {44, 424, 21, 24, change_image, 1, 0},
-};
 
 static input_box scenario_description_input = {92, 40, 19, 2, FONT_NORMAL_WHITE_ON_DARK};
 
@@ -180,8 +175,12 @@ static void draw_foreground(int) {
     ui::button_border({18, 278}, {184, 144}, 0);
     ui::eimage(image_id_from_group(GROUP_EDITOR_SCENARIO_IMAGE) + scenario().image_id, {20, 280});
 
-    arrow_buttons_draw(image_arrows, 2, false, screen_state().dialog_offset);
-    ui::arrow_buttons(image_arrows, 2);
+    if (ui::arrow_image_button(19, {20, 424}, 24).clicked) {
+        change_image(0);
+    }
+    if (ui::arrow_image_button(21, {44, 424}, 24).clicked) {
+        change_image(1);
+    }
 
     ui::end_widget();
 }
@@ -271,7 +270,7 @@ static void change_climate() {
     widget_minimap_invalidate();
 }
 
-static void change_image(int forward, int param2) {
+static void change_image(int forward) {
     scenario_editor().cycle_image(forward);
 }
 
