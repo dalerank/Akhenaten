@@ -32,6 +32,8 @@ struct image_button {
     char floating;
     uint8_t hovered;
     time_millis pressed_since;
+    bool was_clicked = false;
+    bool was_rclicked = false;
     xstring _tooltip;
 
     using onclick_cb = xfunction<void(int, int)>;

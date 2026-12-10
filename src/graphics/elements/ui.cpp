@@ -33,6 +33,7 @@
 #include "graphics/screen.h"
 #include "window/message_dialog.h"
 #include "graphics/elements/ui_imgui.h"
+#include "graphics/window.h"
 
 #include <algorithm>
 #include <cstring>
@@ -309,6 +310,9 @@ void reset_ui_command_queue();
         hvector<input_box*, 4> input_boxes;
         einput* active_input = nullptr;
         std::stack<widget*> current_widget_stack;
+        uint32_t clicked_id = 0;
+        uint32_t rclicked_id = 0;
+        xstring items_window;
 
         void reset() {
             while (!_offset.empty()) {
@@ -350,7 +354,43 @@ void reset_ui_command_queue();
         g_state.buttons.push_back(universal_button(b));
         universal_button& added = g_state.buttons.back();
         added.id = imgui_item_add(added.type, added.pos(), added.size());
+        const bool clicked = added.id && added.id == g_state.clicked_id;
+        const bool rclicked = added.id && added.id == g_state.rclicked_id;
+        if (clicked) {
+            g_state.clicked_id = 0;
+        }
+        if (rclicked) {
+            g_state.rclicked_id = 0;
+        }
+        if (added.type == universal_button::generic) {
+            added.g_button.was_clicked = clicked;
+            added.g_button.was_rclicked = rclicked;
+        } else if (added.type == universal_button::image) {
+            added.i_button.was_clicked = clicked;
+            added.i_button.was_rclicked = rclicked;
+        }
         return added;
+    }
+
+    void resolve_clicks(const mouse* m) {
+        g_state.clicked_id = 0;
+        g_state.rclicked_id = 0;
+        if (g_state.items_window != window_get_id()) {
+            return;
+        }
+        for (int i = g_state.buttons.size() - 1; i >= 0; --i) {
+            const universal_button& b = g_state.buttons[i];
+            if (!b.is_under(m)) {
+                continue;
+            }
+            imgui_item_hovered(b.id);
+            if (m->left.went_up) {
+                g_state.clicked_id = b.id;
+            } else if (m->right.went_up) {
+                g_state.rclicked_id = b.id;
+            }
+            return;
+        }
     }
 
     image_desc resource_icons;
@@ -545,6 +585,8 @@ void ui::begin_frame() {
     text_cursor_consume_capture();
     assert(g_state.buttons.size() < 1000);
     // assert(g_state._offset.size() == 0);
+    resolve_clicks(&mouse::get());
+    g_state.items_window = window_get_id();
     g_state.reset();
     reset_ui_command_queue();
     tooltipctx.set(0, "");
@@ -624,13 +666,6 @@ void ui::dispatch_autoconfig_es_event(widget* root, xstring sub_event, const bva
 
 bool ui::handle_mouse(const mouse* m) {
     bool handle = false;
-    for (int i = g_state.buttons.size() - 1; i >= 0; --i) {
-        if (g_state.buttons[i].is_under(m)) {
-            imgui_item_hovered(g_state.buttons[i].id);
-            break;
-        }
-    }
-
     for (int i = g_state.buttons.size() - 1; i >= 0 && !handle; --i) {
         handle |= !!g_state.buttons[i].handle_mouse(m, g_state.offset());
     }

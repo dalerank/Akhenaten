@@ -27,6 +27,26 @@ struct generic_button {
     onclick_void _onrclick_void;
     xstring _tooltip;
     bool hovered = false;
+    bool was_clicked = false;
+    bool was_rclicked = false;
+
+    bool clicked() {
+        if (!was_clicked) {
+            return false;
+        }
+        was_clicked = false;
+        mouse::ref().left.went_up = false;
+        return true;
+    }
+
+    bool rclicked() {
+        if (!was_rclicked) {
+            return false;
+        }
+        was_rclicked = false;
+        mouse::ref().right.went_up = false;
+        return true;
+    }
     rect clip = { {0, 0}, {0, 0} };
 
     inline vec2i pos() const { return {x, y}; }

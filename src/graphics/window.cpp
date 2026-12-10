@@ -142,8 +142,8 @@ void windows_manager_t::handle_tooltip(const mouse *m) {
 
 void window_draw() {
     auto& data = g_window_manager;
-    ui::begin_frame();
     ui::imgui_frame_begin();
+    ui::begin_frame();
 
     window_type* w = data.current_window;
     if (!w) {

@@ -88,9 +88,14 @@ void popup_dialog::ui_draw_foreground(UiFlags flags) {
     const vec2i size{160, 25};
     const int y = panel.y - size.y - 18;
     ui.begin_widget(pos);
-    ui::large_button(accept_label.c_str(), {panel.x / 2 - size.x - 8, y}, size).onclick([this] { accept(); });
-    ui::large_button(reject_label.c_str(), {panel.x / 2 + 8, y}, size).onclick([this] { reject(); });
+    const bool accepted = ui::large_button(accept_label.c_str(), {panel.x / 2 - size.x - 8, y}, size).clicked();
+    const bool rejected = ui::large_button(reject_label.c_str(), {panel.x / 2 + 8, y}, size).clicked();
     ui.end_widget();
+    if (accepted) {
+        accept();
+    } else if (rejected) {
+        reject();
+    }
 }
 
 int popup_dialog::ui_handle_mouse(const mouse *m) {
