@@ -5,7 +5,6 @@
 #include "core/log.h"
 #include "window/autoconfig_window.h"
 
-struct mouse;
 
 using advisor_window = autoconfig_window;
 

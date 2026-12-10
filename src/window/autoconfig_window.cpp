@@ -9,7 +9,6 @@
 #include "graphics/window.h"
 #include "js/js_events.h"
 #include "input/input.h"
-#include "input/mouse.h"
 #include <algorithm>
 #include <unordered_map>
 #include <mutex>
@@ -103,7 +102,7 @@ void autoconfig_window::go_back() {
     ui.event(window_info{pos}, get_section(), __func__);
 }
 
-int autoconfig_window::ui_handle_mouse(const mouse *m) {
+int autoconfig_window::ui_handle_mouse() {
     ui.begin_widget(pos);
 
     const xstring window_id_before = window_get_id();
@@ -117,7 +116,7 @@ int autoconfig_window::ui_handle_mouse(const mouse *m) {
 
     if (allow_rmb_goback && (is_modal() || !handled)) {
         const hotkeys* h = &hotkey_state();
-        if (input_go_back_requested(m, h)) {
+        if (input_go_back_requested(h)) {
             window_go_back();
             ui.end_widget();
             return 1;
@@ -125,14 +124,13 @@ int autoconfig_window::ui_handle_mouse(const mouse *m) {
     }
 
     const hotkeys* h = &hotkey_state();
-    if (input_go_back_requested(m, h)) {
+    if (input_go_back_requested(h)) {
         go_back();
     }
 
     ui.end_widget();
 
     if (is_modal()) {
-        mouse::ref().consume();
         return 1;
     }
 
@@ -211,12 +209,22 @@ void autoconfig_window::show(xstring section) {
     }
     autoconfig_window* w = it->second;
 
-    window_type s_script_window_type = {
-       section,
-       [section] (int flags) { auto *w = get_window_current(section); if (w) w->draw_background(flags); },
-       [section] (int flags) { auto *w = get_window_current(section); if (w) w->ui_draw_foreground(flags); },
-       [section] (const mouse *m, const hotkeys *h) { auto *w = get_window_current(section); if (w) w->ui_handle_mouse(m); }
-    };
+    window_type s_script_window_type = {section,
+      [section](int flags) {
+          auto* w = get_window_current(section);
+          if (w)
+              w->draw_background(flags);
+      },
+      [section](int flags) {
+          auto* w = get_window_current(section);
+          if (w)
+              w->ui_draw_foreground(flags);
+      },
+      [section](const hotkeys* h) {
+          auto* w = get_window_current(section);
+          if (w)
+              w->ui_handle_mouse();
+      }};
     s_script_window_type.sim_time_runs = w->sim_time_runs;
     s_script_window_type.stack_root = w->stack_root;
     w->init();

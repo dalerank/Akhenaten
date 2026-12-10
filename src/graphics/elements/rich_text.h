@@ -7,7 +7,6 @@
 #include "core/svector.h"
 #include "graphics/elements/scrollbar.h"
 
-struct mouse;
 struct painter;
 
 struct rich_text_link_t {

@@ -95,7 +95,7 @@ static void draw_foreground(int) {
     }
 }
 
-static void handle_input(const mouse* m, const hotkeys* h) {
+static void handle_input(const hotkeys* h) {
     auto& data = g_intro_video_data;
     if (!data.video_started && !ensure_video_started()) {
         return;

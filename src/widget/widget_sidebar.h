@@ -38,7 +38,7 @@ struct sidebar_window_expanded_t : public autoconfig_window {
     int opened_menu;
     vec2i extra_block_size;
 
-    virtual int handle_mouse(const mouse *m) override { return 0; }
+    virtual int handle_mouse() override { return 0; }
     virtual int get_tooltip_text() override { return 0; }
     virtual void draw_foreground(UiFlags flags) override {}
     virtual int draw_background(UiFlags flags) override { return 0; }
@@ -72,7 +72,7 @@ struct sidebar_window_collapsed_t : public autoconfig_window {
     // dynamic
     vec2i extra_block_size;
 
-    virtual int handle_mouse(const mouse *m) override { return 0; }
+    virtual int handle_mouse() override { return 0; }
     virtual int get_tooltip_text() override { return 0; }
     virtual void draw_foreground(UiFlags flags) override {}
     virtual int draw_background(UiFlags flags) override { return 0; }
@@ -118,5 +118,5 @@ void widget_sidebar_expanded_collapse();
 void widget_sidebar_city_draw_foreground();
 void widget_sidebar_city_draw_foreground_military();
 
-int widget_sidebar_city_handle_mouse(const mouse* m);
-int widget_sidebar_city_handle_mouse_build_menu(const mouse* m);
+int widget_sidebar_city_handle_mouse();
+int widget_sidebar_city_handle_mouse_build_menu();

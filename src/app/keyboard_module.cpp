@@ -2,8 +2,8 @@
 #include "app/game.h"
 #include "widget/debug_console.h"
 #include "game/game_events.h"
-#include "input/mouse.h"
 #include "input/hotkey.h"
+#include "input/input.h"
 #include "input/keyboard.h"
 #include "input/keys.h"
 #include "app/app.h"
@@ -372,8 +372,7 @@ void keyboard_module_t::handle_key_down(SDL_Event* ev) {
             // Hack: since Android handles the right mouse button as a back button
             // (or even as an "ESC" keypress) and SDL doesn't yet have a proper implementation
             // for this, we'll treat the back button as a right mouse button when the mouse is active
-            if (!mouse::get().is_touch) {
-                mouse::ref().set_right_down(1);
+            if (!input::is_touch()) {
                 ui::imgui_io_mouse_button(1, true);
                 return;
             }
@@ -416,8 +415,7 @@ void keyboard_module_t::handle_key_up(SDL_Event* ev) {
     SDL_KeyboardEvent* event = &ev->key;
     // Right mouse button hack: read above for explanation
     if (platform.is_android() && (event->keysym.sym == SDLK_ESCAPE || event->keysym.sym == SDLK_AC_BACK)
-        && !mouse::get().is_touch) {
-        mouse::ref().set_right_down(0);
+        && !input::is_touch()) {
         ui::imgui_io_mouse_button(1, false);
         return;
     }

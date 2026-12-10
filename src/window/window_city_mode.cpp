@@ -104,7 +104,7 @@ static void city_mode_leave() {
     window_city_show();
 }
 
-static void city_mode_handle_input(const mouse* m, const hotkeys* h) {
+static void city_mode_handle_input(const hotkeys* h) {
     window_city_handle_hotkeys(h);
     if (figure_follow().handle_escape(h) || figure_follow().handle_mouse()) {
         return;
@@ -113,7 +113,7 @@ static void city_mode_handle_input(const mouse* m, const hotkeys* h) {
     screen_city_t& screen = screen_city();
     screen.current_tile = screen.update_city_view_coords(input::mouse_pos());
 
-    if (!camera().sidebar_collapsed && widget_minimap_handle_mouse(m)) {
+    if (!camera().sidebar_collapsed && widget_minimap_handle_mouse()) {
         return;
     }
 
@@ -159,8 +159,7 @@ void window_city_mode_show(const city_mode_t& mode) {
 
     const e_city_mode kind = mode.mode;
     window_type window = {city_mode_window_id(kind), [](int flags) { window_city::instance().draw_background(flags); },
-      [kind](int) { city_mode_draw_foreground(kind); },
-      [](const mouse* m, const hotkeys* h) { city_mode_handle_input(m, h); },
+      [kind](int) { city_mode_draw_foreground(kind); }, [](const hotkeys* h) { city_mode_handle_input(h); },
       [](tooltip_context* c) { screen_city().draw_tooltip(c); }};
     window.sim_time_runs = true;
     window.city_sounds = true;

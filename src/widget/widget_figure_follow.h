@@ -5,7 +5,6 @@
 #include "grid/point.h"
 #include "widget/figure_snapshot.h"
 
-struct mouse;
 struct hotkeys;
 
 // Picture-in-picture panel that follows one walker over the city view: keeps a fresh snapshot

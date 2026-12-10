@@ -2,6 +2,7 @@
 
 #include "graphics/elements/menu.h"
 #include "graphics/image_desc.h"
+#include "core/vec2i.h"
 
 constexpr int SIDEBAR_MAIN_SECTION_HEIGHT = 450;
 

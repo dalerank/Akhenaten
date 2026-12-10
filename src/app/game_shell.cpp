@@ -27,7 +27,6 @@
 #include "graphics/video.h"
 #include "graphics/window.h"
 #include "input/scroll.h"
-#include "input/mouse.h"
 #include "input/touch.h"
 #include "game/game_config.h"
 #include "input/hotkey_bindings.h"
@@ -258,10 +257,9 @@ void game_t::city_sounds_frame_begin() {
 void game_t::handle_input_frame() {
     OZZY_PROFILER_FUNCTION();
     frame_events().on_input.run();
-    const mouse& m = mouse::get();
     const hotkeys* h = &hotkey_state();
 
-    g_window_manager.handle_input(&m, h);
+    g_window_manager.handle_input(h);
 
     touch_input().reset(false);
     g_window_manager.update_input_after();

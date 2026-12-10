@@ -18,7 +18,7 @@ struct building_info_window : public common_info_window {
 
     using widget::archive_load;
     virtual void archive_load(archive arch) override;
-    virtual int window_info_handle_mouse(const mouse *m, object_info &c) override;
+    virtual int window_info_handle_mouse(object_info& c) override;
     virtual void window_info_foreground(object_info &c) override;
     virtual void window_info_background(object_info &c) override;
     virtual void ui_draw_foreground(object_info& c);

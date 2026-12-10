@@ -2,7 +2,6 @@
 #define WIDGET_INPUT_BOX_H
 
 #include "graphics/font.h"
-#include "input/mouse.h"
 
 namespace ui {
     struct einput;

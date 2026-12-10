@@ -1,7 +1,6 @@
 #pragma once
 
 #include "core/xstring.h"
-#include "input/mouse.h"
 #include "graphics/text.h"
 #include "graphics/elements/button.h"
 #include "core/xfunction.h"

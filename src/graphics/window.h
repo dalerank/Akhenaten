@@ -2,7 +2,6 @@
 
 #include "graphics/elements/tooltip.h"
 #include "input/hotkey.h"
-#include "input/mouse.h"
 #include "core/xfunction.h"
 
 #include <array>
@@ -11,7 +10,7 @@ struct window_type {
     xstring id;
     xfunction <void(int)> draw_background;
     xfunction <void(int)> draw_foreground;
-    xfunction <void(const mouse*, const hotkeys*)> handle_input;
+    xfunction<void(const hotkeys*)> handle_input;
     xfunction<void(tooltip_context*)> draw_tooltip;
     bool sim_time_runs = false;
     bool stack_root = false;
@@ -29,7 +28,7 @@ struct windows_manager_t {
 
     int index_at_depth(int depth_below_top) const;
     void update_input_after();
-    void handle_input(const mouse *m, const hotkeys *h);
+    void handle_input(const hotkeys* h);
     void handle_tooltip();
     bool window_is(xstring id);
 };

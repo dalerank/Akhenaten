@@ -733,7 +733,7 @@ int akhenaten_launcher_t::run(int argc, char** argv) {
 
     g_app.run_frame = [this] { run_and_draw(); };
 
-    mouse::ref().init();
+    touch_input().clear_all();
 
     game_imgui_overlay_init();
     g_app.subscribe_events();

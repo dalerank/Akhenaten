@@ -31,7 +31,6 @@ struct js_terrain_info_window : public terrain_info_window {
     virtual xstring section() const override { return window_name; }
 };
 
-struct mouse;
 
 // Dynamic advisor window registered from JavaScript
 struct js_advisor_window : public advisor_window {
@@ -44,7 +43,7 @@ struct js_advisor_window : public advisor_window {
         advisor_window::archive_load(arch);
         advisor = arch.r_type<e_advisor>("advisor");
     }
-    virtual int handle_mouse(const mouse *m) override { return 0; }
+    virtual int handle_mouse() override { return 0; }
     virtual int get_tooltip_text() override { return 0; }
     virtual void draw_foreground(UiFlags flags) override {}
 };
@@ -55,7 +54,7 @@ struct js_common_window : public autoconfig_window {
 
     js_common_window(pcstr name) : autoconfig_window(name), section_name(name) {}
     virtual xstring section() const override { return section_name; }
-    virtual int handle_mouse(const mouse *m) override { return 0; }
+    virtual int handle_mouse() override { return 0; }
     virtual int get_tooltip_text() override { return 0; }
     virtual void draw_foreground(UiFlags flags) override {}
 };

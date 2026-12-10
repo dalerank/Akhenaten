@@ -3,10 +3,9 @@
 #include "core/vec2i.h"
 #include "input/touch.h"
 
-struct mouse;
 struct hotkeys;
 
-bool input_go_back_requested(const mouse* m, const hotkeys* h);
+bool input_go_back_requested(const hotkeys* h);
 
 namespace input {
     enum class mouse_button { left = 0, right = 1, middle = 2 };

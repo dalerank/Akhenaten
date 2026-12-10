@@ -179,8 +179,8 @@ void widget_sidebar_editor_draw_foreground(void) {
     widget_minimap_draw({sidebar_common_get_x_offset_expanded() + MINIMAP_X_OFFSET, MINIMAP_Y_OFFSET}, 0);
 }
 
-int widget_sidebar_editor_handle_mouse(const mouse* m) {
-    if (widget_minimap_handle_mouse(m))
+int widget_sidebar_editor_handle_mouse() {
+    if (widget_minimap_handle_mouse())
         return 1;
 
     return ui::handle_input();

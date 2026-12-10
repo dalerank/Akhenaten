@@ -1,7 +1,6 @@
 #pragma once
 
 #include "input/hotkey.h"
-#include "input/mouse.h"
 #include "grid/point.h"
 #include "graphics/color.h"
 #include "core/svector.h"
@@ -32,7 +31,7 @@ struct screen_city_t {
     void handle_first_touch(tile2i tile);
     void handle_touch();
     void handle_mouse();
-    void handle_input(const mouse *m, const hotkeys *h);
+    void handle_input(const hotkeys* h);
     void handle_escape(const hotkeys *h);
     xstring get_overlay_tooltip(tooltip_context *c, tile2i tile);
     void confirm_construction_placement();

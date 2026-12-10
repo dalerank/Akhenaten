@@ -3,7 +3,6 @@
 #include "core/custom_span.hpp"
 #include "core/log.h"
 #include "graphics/screen.h"
-#include "input/mouse.h"
 #include "graphics/text.h"
 #include "core/frame_hooks.h"
 #include "dev/imgui_qconsole.h"
@@ -24,6 +23,7 @@
 #include "graphics/view/view.h"
 #include "game/game_events.h"
 #include "input/keyboard.h"
+#include "input/input.h"
 #include "input/keys.h"
 
 debug_windows_t& debug_windows() {
@@ -440,14 +440,13 @@ void game_imgui_overlay_draw() {
 }
 
 static bool game_holds_mouse_button(Uint8 button) {
-    const mouse& m = mouse::get();
     switch (button) {
     case SDL_BUTTON_LEFT:
-        return m.left.physical_down;
+        return input::down(input::mouse_button::left);
     case SDL_BUTTON_MIDDLE:
-        return m.middle.physical_down;
+        return input::down(input::mouse_button::middle);
     case SDL_BUTTON_RIGHT:
-        return m.right.physical_down;
+        return input::down(input::mouse_button::right);
     }
     return false;
 }

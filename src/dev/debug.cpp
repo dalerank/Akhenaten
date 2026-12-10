@@ -44,7 +44,6 @@
 #include "city/city_figures.h"
 #include "figure/figure.h"
 #include "input/input.h"
-#include "input/mouse.h"
 #include "widget/widget_city.h"
 
 #include "core/xvalue.h"

@@ -3,7 +3,6 @@
 #include "graphics/window.h"
 #include "game/localization.h"
 #include "input/input.h"
-#include "input/mouse.h"
 
 static popup_dialog g_popup_dialog_ok("window_popup_dialog_ok");
 static popup_dialog g_popup_dialog_yesno("window_popup_dialog_yesno");
@@ -98,7 +97,7 @@ void popup_dialog::ui_draw_foreground(UiFlags flags) {
     }
 }
 
-int popup_dialog::ui_handle_mouse(const mouse *m) {
+int popup_dialog::ui_handle_mouse() {
     const hotkeys* h = &hotkey_state();
 
     if (num_buttons || ui["btn_close"].enabled) {
@@ -107,7 +106,7 @@ int popup_dialog::ui_handle_mouse(const mouse *m) {
         ui.end_widget();
     }
 
-    if (input_go_back_requested(m, h)) {
+    if (input_go_back_requested(h)) {
         reject();
         return 1;
     }
@@ -117,7 +116,6 @@ int popup_dialog::ui_handle_mouse(const mouse *m) {
         return 1;
     }
 
-    mouse::ref().consume();
     return 1;
 }
 

@@ -8,7 +8,6 @@
 #include <functional>
 
 #define TOOLTIP_MAX_EXTRA_VALUES 5
-struct mouse;
 
 struct tooltip_context {
     vec2i mpos;

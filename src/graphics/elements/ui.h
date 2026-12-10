@@ -35,7 +35,6 @@
 #include "widget/input_box.h"
 #include "game/game_environment.h"
 
-struct mouse;
 struct tooltip_context;
 
 enum UiFlags_ {
@@ -976,7 +975,7 @@ namespace ui {
             ui::rect(pos, size, fill, color, flags);
         }
 
-        bool handle_mouse(const mouse* m) { return ui::handle_input(); }
+        bool handle_mouse() { return ui::handle_input(); }
 
         template <typename T>
         void format_all(const T* o) {

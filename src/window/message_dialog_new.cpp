@@ -31,7 +31,6 @@
 #include "graphics/screen.h"
 #include "core/vfs/vfs.h"
 #include "input/input.h"
-#include "input/mouse.h"
 #include "graphics/elements/ui.h"
 #include "graphics/elements/ui_js.h"
 #include "io/gamefiles/lang.h"
@@ -465,7 +464,7 @@ bool ui::message_dialog_base::handle_input_video(const lang_message& msg) {
     return false;
 }
 
-int ui::message_dialog_base::ui_handle_mouse(const mouse *m) {
+int ui::message_dialog_base::ui_handle_mouse() {
     const hotkeys* h = &hotkey_state();
     const lang_message& msg = localization().message(text_id);
 
@@ -482,17 +481,16 @@ int ui::message_dialog_base::ui_handle_mouse(const mouse *m) {
         ui.end_widget();
     }
 
-    if (!handled && input_go_back_requested(m, h)) {
+    if (!handled && input_go_back_requested(h)) {
         button_close();
         return 1;
     }
 
-    mouse::ref().consume();
     return 1;
 }
 
-int ui::message_dialog_base::handle_mouse(const mouse *m) {
-    return ui_handle_mouse(m);
+int ui::message_dialog_base::handle_mouse() {
+    return ui_handle_mouse();
 }
 
 void ui::message_dialog_base::draw_foreground(UiFlags flags) {
@@ -540,12 +538,10 @@ void ui::message_dialog_base::button_advisor(int advisor) {
 void ui::message_dialog_base::show(xstring text_id, int message_id, void (*background_callback)(void)) {
     init_data(text_id, message_id, background_callback);
 
-    static window_type instance = {
-        "window_message_dialog",
-        [] (int flags) { g_message_dialog_instance->draw_background(flags); },
-        [] (int flags) { g_message_dialog_instance->draw_foreground(flags); },
-        [] (const mouse *m, const hotkeys *h) { g_message_dialog_instance->ui_handle_mouse(m); }
-    };
+    static window_type instance
+      = {"window_message_dialog", [](int flags) { g_message_dialog_instance->draw_background(flags); },
+        [](int flags) { g_message_dialog_instance->draw_foreground(flags); },
+        [](const hotkeys* h) { g_message_dialog_instance->ui_handle_mouse(); }};
 
     window_show(&instance);
 }

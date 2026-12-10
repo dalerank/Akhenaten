@@ -33,7 +33,7 @@ struct window_warnings : autoconfig_window_t<window_warnings> {
     void show_console(pcstr warning_text);
     int determine_width(pcstr text);
     virtual int get_tooltip_text() override { return 0; }
-    virtual int handle_mouse(const mouse* m) override;
+    virtual int handle_mouse() override;
     bool handle_click();
     virtual void draw_foreground(UiFlags flags) override;
     virtual void archive_load(archive arch) override;

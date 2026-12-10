@@ -2,16 +2,15 @@
 
 #include "graphics/elements/ui_imgui.h"
 #include "input/hotkey.h"
-#include "input/mouse.h"
 #include "js/js_game.h"
 
-bool input_go_back_requested(const mouse*, const hotkeys* h) {
+bool input_go_back_requested(const hotkeys* h) {
     using input::mouse_button;
     return (input::released(mouse_button::right) && !input::taken_by_ui(mouse_button::right)) || h->escape_pressed;
 }
 
 bool __input_go_back_requested() {
-    return input_go_back_requested(&mouse::get(), &hotkey_state());
+    return input_go_back_requested(&hotkey_state());
 }
 ANK_FUNCTION(__input_go_back_requested)
 

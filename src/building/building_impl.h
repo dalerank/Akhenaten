@@ -9,7 +9,6 @@
 #include "figure/action.h"
 #include "building_static_params.h"
 
-struct mouse;
 struct object_info;
 struct tooltip_context;
 class io_buffer;

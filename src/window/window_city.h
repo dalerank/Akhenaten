@@ -3,17 +3,16 @@
 #include "window/autoconfig_window.h"
 
 struct hotkeys;
-struct mouse;
 struct tooltip_context;
 
 struct window_city : public autoconfig_window_t<window_city> {
-    virtual int handle_mouse(const mouse *m) override;
+    virtual int handle_mouse() override;
     virtual int get_tooltip_text() override { return 0; }
     virtual void draw_foreground(UiFlags flags) override;
     virtual int draw_background(UiFlags flags) override;
 
     void init_city();
-    void handle_input(const mouse *m, const hotkeys *h);
+    void handle_input(const hotkeys* h);
 
     static window_city &instance();
     static void show();

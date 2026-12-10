@@ -16,7 +16,6 @@
 #include "graphics/elements/ui.h"
 #include "graphics/font.h"
 #include "graphics/screen.h"
-#include "input/mouse.h"
 #include "input/hotkey.h"
 #include "widget/widget_sidebar.h"
 #include "window/window_city.h"

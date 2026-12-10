@@ -1,6 +1,5 @@
 #include "generic_button.h"
 
-#include "input/mouse.h"
 #include "game/localization.h"
 
 generic_button &generic_button::tooltip(textid t) {

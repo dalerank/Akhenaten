@@ -39,7 +39,7 @@ military_data_t g_military_data;
 //    //    barracks->barracks_toggle_priority();
 //}
 
-// int window_building_handle_mouse_legion_info(const mouse* m, object_info &c) {
+// int window_building_handle_mouse_legion_info(object_info &c) {
 //     auto& data = g_military_data;
 //     data.context_for_callback = &c;
 //     int button_id = generic_buttons_handle_mouse(m, c.offset, layout_buttons, 5, &data.focus_button_id);
@@ -55,9 +55,9 @@ military_data_t g_military_data;
 //     return button_id;
 // }
 
-//int legion_info_window::window_info_handle_mouse(const mouse *m, object_info &c) {
-//    return window_building_handle_mouse_legion_info(m, &c);
-//}
+// int legion_info_window::window_info_handle_mouse(object_info &c) {
+//     return window_building_handle_mouse_legion_info(m, &c);
+// }
 
 //void draw_priority_buttons(int x, int y, int buttons) {
 //    auto& data = g_military_data;

@@ -43,7 +43,6 @@
 #include "core/console_command.h"
 #include "js/js_register.h"
 #include "graphics/elements/tooltip.h"
-#include "input/mouse.h"
 
 #include <functional>
 #include <utility>
@@ -246,11 +245,11 @@ static void window_info_draw_foreground(int) {
     ui.end_widget();
 }
 
-static void window_info_handle_input(const mouse* m, const hotkeys* h) {
+static void window_info_handle_input(const hotkeys* h) {
     auto &context = def_object_info;
     auto &ui = *def_object_info.ui;
 
-    bool button_id = context.ui->window_info_handle_mouse(m, context);
+    bool button_id = context.ui->window_info_handle_mouse(context);
 
     if (!button_id) {
         ui.begin_widget(def_object_info.offset);
@@ -258,7 +257,7 @@ static void window_info_handle_input(const mouse* m, const hotkeys* h) {
         ui.end_widget();
     }
 
-    if (!button_id && input_go_back_requested(m, h)) {
+    if (!button_id && input_go_back_requested(h)) {
         context.reset(tile2i::invalid);
         window_city_show();
     }

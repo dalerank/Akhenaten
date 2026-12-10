@@ -1,6 +1,5 @@
 #pragma once
 
-#include "input/mouse.h"
 #include "input/touch.h"
 #include "core/archive.h"
 

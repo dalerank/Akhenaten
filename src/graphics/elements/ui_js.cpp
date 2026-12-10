@@ -33,7 +33,6 @@
 #include "graphics/painter.h"
 #include "graphics/elements/ui_scope_property.h"
 #include "graphics/elements/arrow_button.h"
-#include "input/mouse.h"
 #include "graphics/font.h"
 #include "graphics/elements/panel.h"
 #include "graphics/text.h"
@@ -131,17 +130,17 @@ void __ui_widget_sidebar_city_draw_foreground() {
 ANK_FUNCTION(__ui_widget_sidebar_city_draw_foreground)
 
 bool __ui_widget_sidebar_city_handle_mouse_build_menu() {
-    return widget_sidebar_city_handle_mouse_build_menu(&mouse::ref());
+    return widget_sidebar_city_handle_mouse_build_menu();
 }
 ANK_FUNCTION(__ui_widget_sidebar_city_handle_mouse_build_menu)
 
 bool __ui_widget_sidebar_city_handle_mouse() {
-    return widget_sidebar_city_handle_mouse(&mouse::ref()) != 0;
+    return widget_sidebar_city_handle_mouse() != 0;
 }
 ANK_FUNCTION(__ui_widget_sidebar_city_handle_mouse)
 
 bool __ui_widget_sidebar_editor_handle_mouse() {
-    return widget_sidebar_editor_handle_mouse(&mouse::ref()) != 0;
+    return widget_sidebar_editor_handle_mouse() != 0;
 }
 ANK_FUNCTION(__ui_widget_sidebar_editor_handle_mouse)
 

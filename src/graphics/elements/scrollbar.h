@@ -2,7 +2,6 @@
 
 #include "graphics/color.h"
 #include "graphics/font.h"
-#include "input/mouse.h"
 
 #include <functional>
 

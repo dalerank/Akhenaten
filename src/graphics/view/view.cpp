@@ -23,7 +23,6 @@
 #include "city/city.h"
 #include "figure/figure.h"
 #include "input/input.h"
-#include "input/mouse.h"
 #include "core/profiler.h"
 
 viewport_t& camera() {

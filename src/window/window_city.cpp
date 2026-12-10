@@ -38,7 +38,6 @@
 #include "graphics/screen.h"
 #include "graphics/image_groups.h"
 #include "input/input.h"
-#include "input/mouse.h"
 #include "input/touch.h"
 #include "input/scroll.h"
 #include "platform/platform.h"
@@ -172,7 +171,7 @@ static void draw_construction_buttons() {
     }
 }
 
-static bool handle_construction_buttons(const mouse *m) {
+static bool handle_construction_buttons() {
     if (!construction_buttons_visible()) {
         construction_button_pressed = -1;
         return false;
@@ -181,7 +180,7 @@ static bool handle_construction_buttons(const mouse *m) {
     const vec2i base = construction_buttons_base_pos();
     // touch_input().earliest() hides fingers for ~150ms (start_delayed). Button downs
     // in that window never latched; use the raw finger and decide by start_point.
-    const touch_t* t = (m->is_touch || platform.is_android()) ? touch_input().earliest_raw() : nullptr;
+    const touch_t* t = (input::is_touch() || platform.is_android()) ? touch_input().earliest_raw() : nullptr;
     if (!t || !t->in_use) {
         construction_button_pressed = -1;
         return false;
@@ -340,11 +339,11 @@ bool city_has_loaded = false;
 void window_city_handle_hotkeys(const hotkeys* h) {
 }
 
-int window_city::handle_mouse(const mouse* m) {
+int window_city::handle_mouse() {
     return 0;
 }
 
-void window_city::handle_input(const mouse* m, const hotkeys* h) {
+void window_city::handle_input(const hotkeys* h) {
     window_city_handle_hotkeys(h);
 
     if (h && h->escape_pressed && city_planner().build_type) {
@@ -362,7 +361,7 @@ void window_city::handle_input(const mouse* m, const hotkeys* h) {
         ui::dispatch_autoconfig_es_event(this, "handle_top_menu", {});
     }
 
-    if (handle_construction_buttons(m)) {
+    if (handle_construction_buttons()) {
         city_has_loaded = true;
         return;
     }
@@ -372,7 +371,7 @@ void window_city::handle_input(const mouse* m, const hotkeys* h) {
         return;
     }
 
-    screen_city().handle_input(m, h);
+    screen_city().handle_input(h);
     city_has_loaded = true;
 }
 
@@ -419,8 +418,7 @@ window_city &window_city::instance() {
 
 void window_city::show() {
     static window_type window = {"window_city", [](int flags) { instance().draw_background(flags); },
-      [](int flags) { instance().draw_foreground(flags); },
-      [](const mouse* m, const hotkeys* h) { instance().handle_input(m, h); },
+      [](int flags) { instance().draw_foreground(flags); }, [](const hotkeys* h) { instance().handle_input(h); },
       [](tooltip_context* c) { screen_city().draw_tooltip(c); }};
     window.sim_time_runs = true;
     window.stack_root = true;

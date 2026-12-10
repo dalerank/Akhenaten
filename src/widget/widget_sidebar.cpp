@@ -284,30 +284,30 @@ void widget_sidebar_city_draw_foreground_military() {
     widget_minimap_draw_border(screen_width() - sidebar_window_expanded.expanded_offset_x);
 }
 
-int widget_sidebar_city_handle_mouse(const mouse* m) {
+int widget_sidebar_city_handle_mouse() {
     if (screen_city().capture_input) {
         return false;
     }
 
     if (camera().sidebar_collapsed) {
-        sidebar_window_collapsed.ui_handle_mouse(m);
+        sidebar_window_collapsed.ui_handle_mouse();
     } else {
-        sidebar_window_expanded.ui_handle_mouse(m);
+        sidebar_window_expanded.ui_handle_mouse();
     }
 
     if (!camera().sidebar_collapsed) {
-        if (widget_minimap_handle_mouse(m)) {
+        if (widget_minimap_handle_mouse()) {
             return true;
         }
     }
     return 0;
 }
 
-int widget_sidebar_city_handle_mouse_build_menu(const mouse* m) {
+int widget_sidebar_city_handle_mouse_build_menu() {
     if (camera().sidebar_collapsed) {
-        return sidebar_window_collapsed.ui_handle_mouse(m);
+        return sidebar_window_collapsed.ui_handle_mouse();
     } else {
-        return sidebar_window_expanded.ui_handle_mouse(m);
+        return sidebar_window_expanded.ui_handle_mouse();
     }
 }
 

@@ -13,9 +13,7 @@ struct terrain_info_window : public common_info_window {
     using widget::archive_load;
     virtual void archive_load(archive arch) override;
 
-    virtual int window_info_handle_mouse(const mouse *m, object_info &c) override {
-        return 0;
-    }
+    virtual int window_info_handle_mouse(object_info& c) override { return 0; }
 
     virtual void window_info_background(object_info &c) override;
 

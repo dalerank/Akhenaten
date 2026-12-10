@@ -13,7 +13,7 @@ ANK_REGISTER_STRUCT_WRITER(window_info, pos);
 struct autoconfig_window : public ui::widget {
     autoconfig_window(xstring s);
 
-    virtual int handle_mouse(const mouse *m) = 0;
+    virtual int handle_mouse() = 0;
     virtual int draw_background(UiFlags flags);
     virtual void draw_foreground(UiFlags flags) = 0;
     virtual void ui_draw_foreground(UiFlags flags);
@@ -24,7 +24,7 @@ struct autoconfig_window : public ui::widget {
     virtual bool is_modal() const { return false; }
 
     virtual void archive_load(archive arch) override;
-    virtual int ui_handle_mouse(const mouse *m);
+    virtual int ui_handle_mouse();
     virtual void go_back();
 
     void enqueue_event(xstring sub_event, bvariant_map payload);

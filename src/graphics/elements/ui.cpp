@@ -30,7 +30,6 @@
 #include "core/profiler.h"
 #include "widget/input_box.h"
 #include "input/keyboard.h"
-#include "input/mouse.h"
 #include "graphics/screen.h"
 #include "window/message_dialog.h"
 #include "graphics/elements/ui_imgui.h"

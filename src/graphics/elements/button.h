@@ -1,6 +1,5 @@
 #pragma once
 
-#include "input/mouse.h"
 #include "core/string.h"
 #include "core/vec2i.h"
 

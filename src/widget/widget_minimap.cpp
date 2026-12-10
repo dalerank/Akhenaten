@@ -102,7 +102,7 @@ void minimap_window::subscribe_events() {
     events::subscribe([](event_fog_explored ev) { widget_minimap_invalidate(); });
 }
 
-int minimap_window::handle_mouse(const mouse*) {
+int minimap_window::handle_mouse() {
     set_bounds(draw_size);
 
     const vec2i m = input::mouse_pos();
@@ -404,8 +404,8 @@ void widget_minimap_draw_border(int sidebar_x_offset) {
     ui::draw::line(vec2i{right, top + 1}, vec2i{right, bottom}, COLOR_MINIMAP_LIGHT);
 }
 
-bool widget_minimap_handle_mouse(const mouse* m) {
-    return g_minimap_window.handle_mouse(m);
+bool widget_minimap_handle_mouse() {
+    return g_minimap_window.handle_mouse();
 }
 
 namespace {

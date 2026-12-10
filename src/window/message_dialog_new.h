@@ -37,12 +37,12 @@ namespace ui {
     struct message_dialog_base : public autoconfig_window {
         message_dialog_base(pcstr config_name);
 
-        virtual int handle_mouse(const mouse *m) override;
+        virtual int handle_mouse() override;
         virtual int get_tooltip_text() override { return 0; }
         virtual void draw_foreground(UiFlags flags) override;
         virtual int draw_background(UiFlags flags) override;
         virtual void ui_draw_foreground(UiFlags flags) override {}
-        virtual int ui_handle_mouse(const mouse *m) override;
+        virtual int ui_handle_mouse() override;
         virtual bool is_modal() const override { return true; }
         virtual void init() override;
 

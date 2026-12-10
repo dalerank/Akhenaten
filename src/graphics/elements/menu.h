@@ -1,6 +1,5 @@
 #pragma once
 
-#include "input/mouse.h"
 #include "core/xstring.h"
 #include "core/svector.h"
 #include <functional>

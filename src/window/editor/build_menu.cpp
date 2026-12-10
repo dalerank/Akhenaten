@@ -102,11 +102,11 @@ static void draw_foreground(int) {
     draw_menu_buttons();
 }
 
-static void handle_input(const mouse* m, const hotkeys* h) {
+static void handle_input(const hotkeys* h) {
     if (ui::handle_input())
         return;
 
-    if (input_go_back_requested(m, h))
+    if (input_go_back_requested(h))
         window_editor_map_show();
 }
 

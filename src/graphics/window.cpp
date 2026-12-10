@@ -21,11 +21,10 @@ ANK_REGISTER_STRUCT_WRITER(event_window_back, pos)
 static void noop(int) {
 }
 
-static void noop_input(const mouse* m, const hotkeys* h) {
+static void noop_input(const hotkeys* h) {
 }
 
 static void reset_input() {
-    mouse::ref().reset_button_state();
     touch_input().reset(true);
     scroll_state().stop();
 }
@@ -129,9 +128,9 @@ void windows_manager_t::update_input_after() {
     hotkey_state().reset();
 }
 
-void windows_manager_t::handle_input(const mouse *m, const hotkeys *h) {
+void windows_manager_t::handle_input(const hotkeys* h) {
     if (current_window) {
-        current_window->handle_input(m, h);
+        current_window->handle_input(h);
     }
 }
 

@@ -83,11 +83,11 @@ using window_yes_dialog_callback = std::function<void()>;
 struct popup_dialog : public autoconfig_window {
     popup_dialog(pcstr section);
 
-    virtual int handle_mouse(const mouse *m) override { return 0; }
+    virtual int handle_mouse() override { return 0; }
     virtual int get_tooltip_text() override { return 0; }
     virtual void draw_foreground(UiFlags flags) override {}
     virtual bool is_modal() const override { return true; }
-    virtual int ui_handle_mouse(const mouse *m) override;
+    virtual int ui_handle_mouse() override;
     virtual xstring section() const override { return section_name; }
     virtual void ui_draw_foreground(UiFlags flags) override;
     virtual void archive_load(archive arch) override;

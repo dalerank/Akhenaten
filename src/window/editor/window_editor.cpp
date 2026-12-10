@@ -69,10 +69,10 @@ static void handle_hotkeys(const hotkeys* h) {
     (void)h;
 }
 
-static void handle_input(const mouse* m, const hotkeys* h) {
+static void handle_input(const hotkeys* h) {
     handle_hotkeys(h);
     js_call_event_handlers("top_menu_editor_handle_input", {});
-    widget_map_editor_handle_input(m, h);
+    widget_map_editor_handle_input(h);
 }
 
 void window_editor_map_draw_all(void) {

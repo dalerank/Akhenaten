@@ -65,7 +65,9 @@ Windows are modal (one active), but underlying windows draw for dialogs over gam
 - `ui::handle_input()` in a window's `handle_input` answers whether the UI took the mouse (an ImGui item other than
   the world is hovered or active and a button went down or up this frame) and runs the Enter accept of input boxes;
   return `true` from handlers if event consumed (prevents fallthrough)
-- Mouse: `m->button`, `m->x`, `m->y`
+- Mouse and touch: `input::` (`input/input.h`), a stateless view of the game UI ImGui IO — `mouse_pos()`, `down` /
+  `pressed` / `released` / `clicked` per button, `wheel()`, `taken_by_ui(button)` (a UI item, not the world, held
+  the released button), `is_touch()`. `handle_input` gets only the hotkeys; JS reads the same through `__mouse`
 - Tooltips: set via `ui::set_tooltip()` during draw or input; queried via `ui::get_tooltip()`; element hover is
   `ui::imgui_hovering_rect` (its ImGui window hovered and the mouse in the rect, inside the draw clip)
 

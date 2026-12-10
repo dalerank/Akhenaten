@@ -77,7 +77,6 @@
 #include "graphics/elements/tooltip.h"
 #include <future>
 #include "city/city_figures.h"
-#include "input/mouse.h"
 #include "core/profiler.h"
 
 #include <algorithm>
@@ -1443,7 +1442,7 @@ void screen_city_t::handle_escape(const hotkeys *h) {
     events::emit(event_exit_to_menu_requested{ 0 });
 }
 
-void screen_city_t::handle_input(const mouse* m, const hotkeys* h) {
+void screen_city_t::handle_input(const hotkeys* h) {
     camera_scroll_update();
 
     if (input::is_touch()) {

@@ -22,7 +22,6 @@
 #include "graphics/window.h"
 #include "core/profiler.h"
 #include "input/input.h"
-#include "input/mouse.h"
 
 #include <algorithm>
 
@@ -196,7 +195,7 @@ void window_warnings::draw_foreground(UiFlags flags) {
     clear_outdated();
 }
 
-int window_warnings::handle_mouse(const mouse*) {
+int window_warnings::handle_mouse() {
     return handle_click();
 }
 

@@ -40,7 +40,6 @@ class figure;
 struct tooltip_context;
 struct object_info;
 struct painter;
-struct mouse;
 struct water_access_tiles;
 class build_planner;
 

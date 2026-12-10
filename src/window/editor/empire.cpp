@@ -310,7 +310,7 @@ static void determine_selected_object() {
     empire_map().select_object(vec2i{m.x - data.p_min.x - 16, m.y - data.p_min.y - 16});
 }
 
-static void handle_input(const mouse* m, const hotkeys* h) {
+static void handle_input(const hotkeys* h) {
     auto &data = g_window_empire;
     vec2i position = scroll_state().intent(scroll_t::type::empire).delta;
     if (position.x || position.y) {
@@ -333,7 +333,7 @@ static void handle_input(const mouse* m, const hotkeys* h) {
     }
     if (!ui::handle_input()) {
         determine_selected_object();
-        if (!empire_map().selected_object() && input_go_back_requested(m, h)) {
+        if (!empire_map().selected_object() && input_go_back_requested(h)) {
             window_editor_map_show();
         }
     }

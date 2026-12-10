@@ -1,7 +1,6 @@
 #pragma once
 
 #include "button.h"
-#include "input/mouse.h"
 #include "core/xstring.h"
 #include "core/system_time.h"
 #include "core/xfunction.h"
