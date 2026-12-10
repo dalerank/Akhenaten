@@ -338,7 +338,6 @@ namespace ui {
     }
     pcstr resource_name(e_resource r);
 
-    struct emenu_header;
     struct eimage_button;
     struct egeneric_button;
     struct escrollable_list;
@@ -535,7 +534,6 @@ namespace ui {
         void set_event(const xstring& kind, const xstring& value);
         const xstring& event_name(const xstring& kind) const;
 
-        virtual emenu_header* dcast_menu_header() { return nullptr; }
         virtual eimage_button* dcast_image_button() { return nullptr; }
         virtual egeneric_button* dcast_generic_button() { return nullptr; }
         virtual escrollable_list* dcast_scrollable_list() { return nullptr; }
@@ -863,54 +861,6 @@ namespace ui {
         scrollable_list* get_panel() { return panel.get(); }
         const scrollable_list* get_panel() const { return panel.get(); }
 
-    };
-
-    struct emenu_header_item_proxy : public element {
-        menu_item* impl = nullptr;
-        xstring _onclick_js;
-        xstring _textfn_js;
-
-        ~emenu_header_item_proxy();
-
-        virtual void text(pcstr text) override {
-            if (impl) {
-                impl->text = text;
-            }
-        }
-        virtual void set_enabled(bool v) override {
-            if (impl) {
-                impl->hidden = !v;
-                enabled = v;
-            }
-        }
-    };
-
-    struct emenu_header : public element {
-        menu_header impl;
-        mutable xstring _tooltip;
-        xstring _tooltip_format;
-        xstring _text_format;
-        e_font _font;
-
-        xstring _onclick_js;
-        xstring _textfn_js;
-
-        ~emenu_header();
-
-        virtual void load(archive elem, element* parent, items& elems) override;
-        void load_items(archive elem, xstring section, element::items& elements);
-        virtual void draw(UiFlags flags) override;
-        virtual void font(int v) override { _font = (e_font)v; }
-        virtual void text(pcstr text) override { impl.text = text; }
-        virtual const xstring& tooltip() const override;
-        virtual int text_width() override;
-        menu_item& item(int i) {
-            static menu_item dummy;
-            return i < impl.items.size() ? impl.items[i] : dummy;
-        }
-        menu_item& item(pcstr key);
-        void onclick(std::function<void(menu_item&)> f) { impl._onclick = f; }
-        virtual emenu_header* dcast_menu_header() override { return this; }
     };
 
     struct egeneric_button : public elabel {

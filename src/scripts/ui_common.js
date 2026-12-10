@@ -212,8 +212,6 @@ function large_button(config) { return ui_extend({ type : "large_button"}, confi
 function scrollable_list(config) { return ui_extend({ type : "scrollable_list"}, config) }
 function scrollbar(config) { return ui_extend({ type : "scrollbar"}, config) }
 function input(config) { return ui_extend({ type : "input", font : FONT_NORMAL_WHITE_ON_DARK }, config) }
-function menu_item(config) { return ui_extend({ type : "menu_item"}, config) }
-function menu_header(config) { return ui_extend({ type : "menu_header"}, config) }
 
 function help_button(config) { var i = image_button({margin{left:14, bottom:-40}, size[27, 27], pack:PACK_GENERAL, id:134, onclick_event: "help" }); return ui_extend(i, config) }
 function close_button(config) { var i = image_button({margin{right:-40, bottom:-40}, size[27, 27], pack:PACK_GENERAL, id:134, offset:4, onclick_event: "go_back" }); return ui_extend(i, config) }

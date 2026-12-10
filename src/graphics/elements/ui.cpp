@@ -394,9 +394,6 @@ static ui::element::ptr create_element(const xstring type) {
     case _("scrollable_list"):
         elm = std::make_shared<ui::escrollable_list>();
         break;
-    case _("menu_header"):
-        elm = std::make_shared<ui::emenu_header>();
-        break;
     case _("inner_panel"):
         elm = std::make_shared<ui::einner_panel>();
         break;
@@ -2500,110 +2497,6 @@ void ui::etext::draw(UiFlags flags) {
     }
 
     invoke_draw_callbacks(flags);
-}
-
-ui::emenu_header_item_proxy::~emenu_header_item_proxy() {
-}
-
-ui::emenu_header::~emenu_header() {
-}
-
-void ui::emenu_header::load(archive arch, element* parent, items& elems) {
-    element::load(arch, parent, elems);
-
-    xstring type = arch.r_string("type");
-    assert(type == "menu_header");
-
-    _font = arch.r_type<e_font>("font", FONT_NORMAL_BLACK_ON_LIGHT);
-    _tooltip = arch.r_string("tooltip");
-
-    const bool has_dyn_tooltip = (!!_tooltip && strstr(_tooltip.c_str(), "${") != nullptr);
-    _tooltip_format = has_dyn_tooltip ? _tooltip : "";
-
-    _onclick_js = arch.r_function("onclick");
-    _textfn_js = arch.r_function("textfn");
-
-    impl.text = arch.r_string("text");
-
-    const bool has_dyn_text = (!!impl.text && strstr(impl.text.c_str(), "${") != nullptr);
-    _text_format = has_dyn_text ? impl.text : "";
-
-    if (!!_onclick_js) {
-        impl._onclick = [jsref = _onclick_js](auto& item) { js_call_function(jsref, item.parameter, 0); };
-    }
-
-    if (!!_textfn_js) {
-        impl._textfn = [jsref = _textfn_js]() { return xstring(js_call_function(jsref, 0, 0).to_str()); };
-    }
-}
-
-void ui::emenu_header::load_items(archive arch, xstring section, element::items& elements) {
-    impl.items.clear();
-
-    arch.r_objects(section, [&](pcstr key, archive elem) {
-        xstring type = elem.r_string("type");
-        assert(type == "menu_item");
-
-        _onclick_js = elem.r_function("onclick");
-        _textfn_js = elem.r_function("textfn");
-
-        menu_item& item = impl.items.emplace_back();
-        item.id = key;
-        item.text = elem.r_string("text");
-
-        const bool has_dyn_loc = (strstr(item.text.c_str(), "${") != nullptr);
-        if (has_dyn_loc) {
-            ui_scope_property holder;
-            item.text = ui::sformat<128>(&holder, item.text);
-        }
-
-        item.parameter = elem.r_int("parameter");
-        item.hidden = elem.r_bool("hidden");
-        auto proxy_item = std::make_shared<emenu_header_item_proxy>();
-        proxy_item->id = item.id;
-        proxy_item->impl = &impl.items.back();
-        elements.push_back(proxy_item);
-
-        if (!!_onclick_js) {
-            item._onclick = [jsref = _onclick_js](int param) { js_call_function(jsref, param, 0); };
-        }
-
-        if (!!_textfn_js) {
-            item._textfn
-              = [jsref = _textfn_js](int param) { return xstring(js_call_function(jsref, param, 0).to_str()); };
-        }
-    });
-}
-
-void ui::emenu_header::draw(UiFlags flags) {
-    scr_pos = g_state.offset() + pos;
-    if (impl._textfn) {
-        impl.text = impl._textfn();
-    } else if (!!_text_format) {
-        ui_scope_property holder;
-        impl.text = ui::sformat<128>(&holder, impl.text);
-    }
-
-    push(cmd_t::text, Pos{pos}, Font{_font}, Caption{impl.text.c_str()});
-}
-
-const xstring& ui::emenu_header::tooltip() const {
-    if (!!_tooltip_format) {
-        ui_scope_property holder;
-        _tooltip = ui::sformat<128>(&holder, _tooltip_format);
-    }
-
-    return _tooltip;
-}
-
-int ui::emenu_header::text_width() {
-    return lang_text_get_width(impl.text.c_str(), _font);
-}
-
-menu_item& ui::emenu_header::item(pcstr key) {
-    static menu_item dummy;
-    auto it = std::find_if(impl.items.begin(), impl.items.end(), [key](auto& it) { return it.id == key; });
-    return it != impl.items.end() ? *it : dummy;
 }
 
 void ui::earrow_button::load(archive arch, element* parent, items& elems) {
