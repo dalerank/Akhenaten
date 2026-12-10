@@ -40,7 +40,7 @@ Windows are modal (one active), but underlying windows draw for dialogs over gam
 1. Create `window_my_window.h` inheriting from `autoconfig_window`
 2. Implement: `draw_background()`, `draw_foreground()`, `handle_mouse()`, `get_tooltip_text()`, `get_section()`
 3. Override `archive_load()` to load element tree from config
-4. Build UI in `draw_foreground()` using `ui::button()`, `ui::panel()`, `ui::label()`
+4. Build UI in `draw_foreground()` using `ui::button()`, `ui::panel()`, `ui::label()`; act on a click where the button is drawn: `if (ui::button(...).clicked())`
 5. Register with `window_show()` to display
 
 ## Adding a New Widget
@@ -58,7 +58,10 @@ Windows are modal (one active), but underlying windows draw for dialogs over gam
 
 ## Input Handling
 
-- Return `true` from handlers if event consumed (prevents fallthrough)
+- Clicks resolve at the frame begin (`ui::begin_frame`) from the previous frame's items, OG rules: the top item under
+  the mouse, a click on release; the drawn item reports it (`clicked()` / `rclicked()`)
+- `ui::handle_input()` in a window's `handle_input` answers whether the UI took the mouse and runs the Enter accept
+  of input boxes; return `true` from handlers if event consumed (prevents fallthrough)
 - Mouse: `m->button`, `m->x`, `m->y`
 - Tooltips: set via `ui::set_tooltip()` during draw or input; queried via `ui::get_tooltip()`
 
@@ -71,4 +74,5 @@ Use `ui_js.h` bindings to expose new element events to scripts.
 
 - Windows must go through `g_window_manager`, not drawn directly
 - Widgets called from main game loop — not modal, not pushed to window stack
-- ImGui only in debug overlays (`overlay_menu_js.cpp`), not in regular windows/widgets
+- Game UI goes through `ui::` (the game UI ImGui context); stock ImGui widgets only in debug overlays
+  (`overlay_menu_js.cpp`), not in regular windows/widgets
