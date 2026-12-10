@@ -104,6 +104,13 @@ namespace ui {
             rect clip;
         };
 
+        bool same_clip(rect a, rect b) {
+            if (!a.valid() || !b.valid()) {
+                return a.valid() == b.valid();
+            }
+            return a.mn == b.mn && a.mx == b.mx;
+        }
+
         void set_device_clip(rect r) {
             if (r.valid()) {
                 g_render.set_clip_rectangle(r.mn, r.w(), r.h());
@@ -121,6 +128,8 @@ namespace ui {
             std::vector<std::function<void()>> calls;
             ImTextureID texture = ImTextureID_Invalid;
             ImVec4 clip = {};
+            rect ui_clip = {{0, 0}, {0, 0}};
+            rect outer_clip = {{0, 0}, {0, 0}};
             bool clip_pushed = false;
             bool texture_pushed = false;
             bool active = false;
@@ -369,15 +378,14 @@ namespace ui {
                 pass_list->_ResetForNewFrame();
                 pass_list->PushClipRectFullScreen();
                 draw_list = pass_list;
+                ui_clip = rect{{0, 0}, {0, 0}};
                 active = true;
-                g_render.set_sink(this);
             }
 
-            void end_pass() {
+            void close_pass(bool render) {
                 if (!active) {
                     return;
                 }
-                g_render.set_sink(nullptr);
                 if (clip_pushed) {
                     draw_list->PopClipRect();
                     clip_pushed = false;
@@ -386,12 +394,57 @@ namespace ui {
                     draw_list->PopTexture();
                     texture_pushed = false;
                 }
-                render_lists(&pass_list, 1, {screen_width(), screen_height()});
+                if (render) {
+                    render_lists(&pass_list, 1, {screen_width(), screen_height()});
+                }
                 draw_list = nullptr;
                 materials.clear();
                 sprites.clear();
                 calls.clear();
                 active = false;
+            }
+
+            void end_pass() { close_pass(true); }
+
+            void switch_device_clip(rect from, rect to) {
+                if (!same_clip(from, to)) {
+                    set_device_clip(to);
+                }
+            }
+
+            bool record_begin() {
+                if (!frame_open) {
+                    return false;
+                }
+                begin_pass();
+                outer_clip = g_render.clip_rectangle();
+                switch_device_clip(outer_clip, ui_clip);
+                g_render.set_sink(this);
+                return true;
+            }
+
+            void record_end() {
+                g_render.set_sink(nullptr);
+                ui_clip = g_render.clip_rectangle();
+                switch_device_clip(ui_clip, outer_clip);
+            }
+
+            size_t mark() {
+                if (!frame_open) {
+                    return 0;
+                }
+                begin_pass();
+                draw_list->AddCallback(ImDrawCallback_ResetRenderState, nullptr);
+                return (size_t)draw_list->CmdBuffer.Size - 2;
+            }
+
+            void move_below(size_t from, size_t below) {
+                if (!active || below >= from || from >= (size_t)draw_list->CmdBuffer.Size) {
+                    return;
+                }
+                ImDrawCmd* cmds = draw_list->CmdBuffer.Data;
+                std::rotate(cmds + below, cmds + from, cmds + draw_list->CmdBuffer.Size);
+                draw_list->AddDrawCmd();
             }
 
             uint32_t item_add(int kind, vec2i pos, vec2i size) {
@@ -446,12 +499,28 @@ namespace ui {
 
     } // namespace
 
-    void imgui_begin_pass() {
-        g_ui_imgui.begin_pass();
+    bool imgui_record_begin() {
+        return g_ui_imgui.record_begin();
+    }
+
+    void imgui_record_end() {
+        g_ui_imgui.record_end();
     }
 
     void imgui_end_pass() {
         g_ui_imgui.end_pass();
+    }
+
+    void imgui_discard_pass() {
+        g_ui_imgui.close_pass(false);
+    }
+
+    size_t imgui_command_mark() {
+        return g_ui_imgui.mark();
+    }
+
+    void imgui_move_commands_below(size_t from, size_t below) {
+        g_ui_imgui.move_below(from, below);
     }
 
     void imgui_frame_begin() {

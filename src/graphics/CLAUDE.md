@@ -22,7 +22,7 @@ Rendering abstraction over SDL2. Owns the painter, image atlas, fonts, and the U
 | `text.h` | Text measuring / drawing helpers |
 | `video.h` | Intro / cutscene video playback |
 | `screenshot.h` | Screenshot capture (`--screenshot-dir`) |
-| `elements/ui.h / .cpp` | Core UI command system: `cmd_t` accumulation and flush |
+| `elements/ui.h / .cpp` | Core UI: `cmd_t` draw commands, recorded into the game UI ImGui draw list as they are pushed |
 | `elements/generic_button.h` | Button geometry and its frame click state (`clicked()` / `rclicked()`, set by `ui::` when the item gets the click) |
 | `elements/scrollbar.h` | Scrollbar state and drawing; `ui::scrollbar_input` takes its arrows, wheel and dot drag where it is drawn |
 | `elements/panel.h` | Panel rendering (outer/inner styles) |
@@ -88,8 +88,9 @@ gray copy or the original texture), the tint and blend, scales to screen coordin
 consecutive sprites with the same material and clip into one `SDL_RenderGeometry`. Every primitive,
 texture create/destroy or read-back flushes the queue first.
 
-Window UI is pushed as `ui::cmd_t` and run by `ui::flush_commands()` at the end of the window draw;
-a command pushed while another runs is executed in its place.
+Window UI is pushed as `ui::cmd_t`; each command is drawn at once into the game UI draw list (a command pushed
+while another runs is drawn right after it), and `ui::flush_commands()` at the end of the window draw renders the list
+over what was drawn directly. `ui::command_mark()` / `ui::move_commands_below()` reorder what is already recorded.
 
 ### Frame timers
 
@@ -101,10 +102,10 @@ last call (`render_stats[<tag>] parts_ms ...`, `other` = what no part covers); p
 
 ## Rendering Patterns
 
-### UI Command Accumulation (primary pattern)
+### UI commands (primary pattern)
 ```cpp
-ui::push(ui::cmd_t{...});   // queue draw commands
-ui::flush_commands();        // execute all at once
+ui::push(ui::cmd_t{...});   // drawn now into the UI draw list
+ui::flush_commands();        // render the list (end of the window draw)
 ```
 Use `ui::button()`, `ui::panel()`, `ui::label()` helpers instead of raw `cmd_t`.
 
@@ -157,12 +158,13 @@ The SDL render API is called only in `platform/` (`renderer.cpp`, `residency_atl
 
 ImGui has two contexts. The debug one (`widget/debug_console.cpp`, window coordinates, drawn over everything) serves
 debug/overlay UIs. The game UI one (`elements/ui_imgui.cpp`, plan `tmp/plan-imgui-ui.md`) draws the game UI:
-one ImGui frame per game frame; every `ui::flush_commands()` is one pass in which the device sink
-(`g_render.set_sink`) turns painter sprites into draw-list quads and other device calls into callbacks, and the
-draw data is rendered back through `g_render` (sprites through `draw_sprite`, so batching is unchanged). `ui::`
+one ImGui frame per game frame. While a `ui::cmd_t` runs, the device sink (`g_render.set_sink`) turns painter sprites
+into draw-list quads and other device calls into callbacks; the UI keeps its own clip rectangle, so its clip commands
+do not reach direct draws. `ui::flush_commands()` renders the list back through `g_render` (sprites through
+`draw_sprite`, so batching is unchanged); `ui::reset_ui_command_queue()` drops what was recorded outside the draw. `ui::`
 buttons are ImGui items (`ui::imgui_item_add`); the top one under the mouse is the hovered id.
 Wrapper: `ui::Begin(name)` draws a game-style background panel then calls `ImGui::Begin()`.
-Main game UI uses the custom `ui::cmd_t` system.
+Main game UI draws through `ui::cmd_t` commands.
 
 ## Layer Stack
 
@@ -183,5 +185,5 @@ widgets (persistent HUD)
 ## Invariants
 
 - No SDL render calls outside `platform/` (see SDL2 Usage)
-- Game UI: custom `ui::cmd_t`; debug overlays: ImGui
+- Game UI: `ui::cmd_t` into the game UI ImGui context; debug overlays: the debug ImGui context
 - Texture atlas IDs are stable — never hardcode pixel coordinates
