@@ -127,17 +127,6 @@ namespace ui {
 
         ::rect clip() const { return type == generic ? g_button.clip : ::rect{{0, 0}, {0, 0}}; }
 
-        bool takes_mouse(const mouse* m) const {
-            switch (type) {
-            case arrow:
-                return m->left.went_down || m->left.went_up;
-            case image:
-                return true;
-            default:
-                return m->left.went_up || m->right.went_up;
-            }
-        }
-
         pcstr tooltip() const {
             switch (type) {
             case generic:
@@ -166,22 +155,6 @@ namespace ui {
             }
 
             return {0, 0};
-        }
-
-        bool is_under(const mouse* m) const {
-            const vec2i p = pos();
-            const vec2i s = size();
-            if (p.x > m->x || p.x + s.x <= m->x || p.y > m->y || p.y + s.y <= m->y) {
-                return false;
-            }
-            switch (type) {
-            case generic:
-                return !g_button.clip.valid() || g_button.clip.inside(*m);
-            case image:
-                return i_button.enabled;
-            default:
-                return true;
-            }
         }
 
         vec2i size() const {
@@ -254,7 +227,7 @@ namespace ui {
         hvector<window_input_box, 4> input_boxes;
         einput* active_input = nullptr;
         std::stack<widget*> current_widget_stack;
-        bool mouse_taken = false;
+        uint32_t hovered_button = 0;
         uint32_t input_window = 0;
         hvector<uint32_t, 4> input_windows;
         hvector<bool, 8> layer_inputs;
@@ -275,6 +248,7 @@ namespace ui {
                 current_widget_stack.pop();
             }
             buttons.clear();
+            hovered_button = 0;
             scrollable_lists.clear();
             input_boxes.clear();
             input_windows.clear();
@@ -311,6 +285,9 @@ namespace ui {
             added.id = state.id;
             added.hovered = state.hovered;
             added.held = state.held;
+            if (state.hovered) {
+                g_state.hovered_button = g_state.buttons.size();
+            }
             if (added.type == universal_button::arrow) {
                 clicked = arrow_button_fires(added.a_button, state);
             } else {
@@ -342,21 +319,6 @@ namespace ui {
 
     uint32_t current_input_window() {
         return imgui_window_id(stack_window_name(0).c_str());
-    }
-
-    void resolve_clicks(const mouse* m) {
-        g_state.mouse_taken = false;
-        if (!g_state.input_window || g_state.input_window != current_input_window()) {
-            return;
-        }
-        for (int i = g_state.buttons.size() - 1; i >= 0; --i) {
-            const universal_button& b = g_state.buttons[i];
-            if (!g_state.takes_input(b.window) || !b.is_under(m)) {
-                continue;
-            }
-            g_state.mouse_taken = b.takes_mouse(m);
-            return;
-        }
     }
 
     void scroll_list_by_keyboard() {
@@ -567,7 +529,6 @@ void ui::begin_frame() {
     text_cursor_consume_capture();
     assert(g_state.buttons.size() < 1000);
     // assert(g_state._offset.size() == 0);
-    resolve_clicks(&mouse::get());
     scroll_list_by_keyboard();
     ++g_state.frame;
     g_state.reset();
@@ -664,7 +625,7 @@ static void element_click(xstring es_event, const ui::button_onclick_cb& func,
 }
 
 bool ui::handle_input() {
-    if (g_state.mouse_taken) {
+    if (imgui_ui_has_mouse()) {
         return true;
     }
     for (int i = (int)g_state.input_boxes.size() - 1; i >= 0; --i) {
@@ -757,14 +718,8 @@ pcstr ui::resource_name(e_resource r) {
     return (pcstr)localization().get_string(23, r);
 }
 
-int ui::button_hover(const mouse* m) {
-    for (auto& btn : g_state.buttons) {
-        if (g_state.takes_input(btn.window) && is_mouse_over(btn, vec2i{0, 0})) {
-            return (std::distance(&g_state.buttons.front(), &btn) + 1);
-        }
-    }
-
-    return 0;
+int ui::button_hover() {
+    return g_state.hovered_button;
 }
 
 generic_button& ui::link(pcstr label, vec2i pos, vec2i size, e_font font, UiFlags flags) {
@@ -1548,13 +1503,7 @@ void ui::eimg::draw(UiFlags flags) {
     }
 
     if (!_tooltip.empty() && hit_size.x > 0 && hit_size.y > 0) {
-        struct probe_t {
-            vec2i p;
-            vec2i s;
-            vec2i pos() const { return p; }
-            vec2i size() const { return s; }
-        };
-        _hover = is_mouse_over(probe_t{hit_pos, hit_size}, {0, 0});
+        _hover = imgui_hovering_rect(hit_pos, hit_size);
         if (_hover) {
             ui::set_tooltip(_tooltip);
         }
@@ -1952,8 +1901,7 @@ void ui::elabel::draw(UiFlags flags) {
     if (!tip.empty()) {
         const vec2i hit_size = has_body ? vec2i{_body.x * DEFAULT_BLOCK_SIZE, DEFAULT_BLOCK_SIZE}
                                         : (size.x > 0 && size.y > 0 ? size : vec2i{text_get_width(caption, _font), DEFAULT_BLOCK_SIZE});
-        const mouse& m = mouse::get();
-        _hover = (scr_pos.x <= m.x && scr_pos.x + hit_size.x > m.x && scr_pos.y <= m.y && scr_pos.y + hit_size.y > m.y);
+        _hover = imgui_hovering_rect(scr_pos, hit_size);
         if (_hover) {
             ui::set_tooltip(tip);
         }
@@ -2118,15 +2066,10 @@ void ui::eimage_button::draw(UiFlags gflags) {
     }
 
     if (border == 3) {
-        image_button probe{};
-        probe.x = pos.x;
-        probe.y = pos.y;
-        probe.width = tsize.x + 4;
-        probe.height = tsize.y + 4;
         const vec2i off = g_state.offset();
         const bool bd = !!(flags & UiFlags_Darkened);
         const bool gy = !!(flags & UiFlags_Grayscale);
-        const bool hov = !(bd || gy) && is_mouse_over(probe, off);
+        const bool hov = !(bd || gy) && imgui_hovering_rect(off + pos, tsize + vec2i{4, 4});
         ui::draw::button_border(off + pos, tsize, hov && !bd && !readonly);
     }
 
@@ -2629,7 +2572,7 @@ void ui::egeneric_button::draw(UiFlags gflags) {
     const bool rclick = btn->take_rclick() && clickable;
     const vec2i func_params{btn->parameter1, btn->parameter2};
 
-    _hover = is_mouse_over(*btn, vec2i{0, 0});
+    _hover = imgui_hovering_rect(btn->pos(), btn->size());
     if (clickable && _hover && !_tooltip.empty()) {
         ui::set_tooltip(_tooltip);
     }

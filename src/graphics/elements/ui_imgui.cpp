@@ -138,6 +138,7 @@ namespace ui {
             bool frame_open = false;
             time_millis last_frame_ms = 0;
             bool wheel_taken = false;
+            ImGuiID world_id = 0;
 
             ImGuiIO* io_for_event() {
                 if (!context) {
@@ -431,6 +432,7 @@ namespace ui {
                 context_scope scope(context);
                 ImGuiWindow* window = ImGui::GetCurrentWindow();
                 const ImGuiID id = window->GetID(name);
+                world_id = id;
                 const ImRect bb(window->Pos.x, window->Pos.y, window->Pos.x + window->Size.x,
                   window->Pos.y + window->Size.y);
                 ImGui::SetNextItemAllowOverlap();
@@ -634,6 +636,42 @@ namespace ui {
                 return {(int)p.x, (int)p.y};
             }
 
+            bool ui_has_mouse() {
+                if (!context) {
+                    return false;
+                }
+                const ImGuiContext& g = *context;
+                const bool on_item = (g.HoveredId && g.HoveredId != world_id) || (g.ActiveId && g.ActiveId != world_id);
+                if (!on_item) {
+                    return false;
+                }
+                for (int button = ImGuiMouseButton_Left; button <= ImGuiMouseButton_Right; ++button) {
+                    if (g.IO.MouseClicked[button] || g.IO.MouseReleased[button]) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            bool hovering_rect(vec2i pos, vec2i size) {
+                if (!frame_open) {
+                    return false;
+                }
+                context_scope scope(context);
+                const ImVec2 mouse_pos = ImGui::GetIO().MousePos;
+                return ImGui::IsWindowHovered()
+                       && ImGui::IsMouseHoveringRect(ImVec2((float)pos.x, (float)pos.y),
+                         ImVec2((float)(pos.x + size.x), (float)(pos.y + size.y)), false)
+                       && g_render.inside_clip_rectangle({(int)mouse_pos.x, (int)mouse_pos.y});
+            }
+
+            bool mouse_down() {
+                if (!context) {
+                    return false;
+                }
+                return context->IO.MouseDown[ImGuiMouseButton_Left];
+            }
+
             bool mouse_released() {
                 if (!context) {
                     return false;
@@ -726,6 +764,18 @@ namespace ui {
 
     vec2i imgui_mouse_pos() {
         return g_ui_imgui.mouse_pos();
+    }
+
+    bool imgui_ui_has_mouse() {
+        return g_ui_imgui.ui_has_mouse();
+    }
+
+    bool imgui_hovering_rect(vec2i pos, vec2i size) {
+        return g_ui_imgui.hovering_rect(pos, size);
+    }
+
+    bool imgui_mouse_down() {
+        return g_ui_imgui.mouse_down();
     }
 
     bool imgui_mouse_released() {

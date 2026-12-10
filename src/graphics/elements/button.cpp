@@ -40,7 +40,3 @@ void ui::textured::button_border_draw(vec2i pos, vec2i size, bool has_focus) {
         }
     }
 }
-
-bool mouse_inside_clip(vec2i p) {
-    return g_render.inside_clip_rectangle(p);
-}

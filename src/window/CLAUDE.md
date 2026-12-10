@@ -62,10 +62,12 @@ Windows are modal (one active), but underlying windows draw for dialogs over gam
   the last overlapping item wins, hover counts from the previous frame); the drawn item reports it
   (`clicked()` / `rclicked()`). Arrow buttons too: a repeating arrow fires on the press, then repeats while held over
   it (OG timings from the ImGui hold duration)
-- `ui::handle_input()` in a window's `handle_input` answers whether the UI took the mouse and runs the Enter accept
-  of input boxes; return `true` from handlers if event consumed (prevents fallthrough)
+- `ui::handle_input()` in a window's `handle_input` answers whether the UI took the mouse (an ImGui item other than
+  the world is hovered or active and a button went down or up this frame) and runs the Enter accept of input boxes;
+  return `true` from handlers if event consumed (prevents fallthrough)
 - Mouse: `m->button`, `m->x`, `m->y`
-- Tooltips: set via `ui::set_tooltip()` during draw or input; queried via `ui::get_tooltip()`
+- Tooltips: set via `ui::set_tooltip()` during draw or input; queried via `ui::get_tooltip()`; element hover is
+  `ui::imgui_hovering_rect` (its ImGui window hovered and the mouse in the rect, inside the draw clip)
 
 ## JS Callbacks
 

@@ -34,6 +34,9 @@ namespace ui {
     vec2i imgui_mouse_pos();
     bool imgui_double_clicked();
     bool imgui_mouse_released();
+    bool imgui_ui_has_mouse();
+    bool imgui_hovering_rect(vec2i pos, vec2i size);
+    bool imgui_mouse_down();
     uint32_t imgui_window_begin(const char* name, bool inputs);
     uint32_t imgui_hud_window_begin(const char* name, bool inputs, vec2i pos, vec2i size);
     bool imgui_world_item(const char* name);

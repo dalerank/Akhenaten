@@ -2,6 +2,7 @@
 
 #include "core/calc.h"
 #include "graphics/elements/ui.h"
+#include "graphics/elements/ui_imgui.h"
 #include "graphics/image.h"
 #include "graphics/image_groups.h"
 
@@ -22,10 +23,8 @@ static const scroll_button_images& scroll_images(const scrollbar_t* scrollbar) {
 }
 
 static void draw_scroll_button(const image_desc& image, vec2i pos) {
-    const mouse& m = mouse::get();
-    const bool hovered
-      = pos.x <= m.x && m.x < pos.x + SCROLL_BUTTON_WIDTH && pos.y <= m.y && m.y < pos.y + SCROLL_BUTTON_HEIGHT;
-    const int state = hovered ? (m.left.is_down ? 2 : 1) : 0;
+    const bool hovered = ui::imgui_hovering_rect(pos, {SCROLL_BUTTON_WIDTH, SCROLL_BUTTON_HEIGHT});
+    const int state = hovered ? (ui::imgui_mouse_down() ? 2 : 1) : 0;
     ui::image_abs(image_id_from_group(image.pack, image.id) + state, pos);
 }
 
