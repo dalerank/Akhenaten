@@ -222,6 +222,7 @@ static void push_mouse_motion(int x, int y) {
 // One wheel notch at (x, y): dy > 0 scrolls up (zoom in), dy < 0 down (zoom out).
 static void __test_mouse_wheel(int x, int y, int dy) {
     push_mouse_motion(x, y);
+    test_pump(2);
     SDL_Event e{};
     e.type = SDL_MOUSEWHEEL;
     e.wheel.which = 0;
@@ -246,6 +247,7 @@ static void push_mouse_button(Uint32 type, Uint8 button, int x, int y) {
 static void do_synthetic_click(Uint8 sdl_button, int logical_x, int logical_y) {
     // No window id, so SDL does not remap these. Real events arrive already logical.
     push_mouse_motion(logical_x, logical_y);
+    test_pump(2);
     push_mouse_button(SDL_MOUSEBUTTONDOWN, sdl_button, logical_x, logical_y);
     test_pump(2);
     push_mouse_button(SDL_MOUSEBUTTONUP, sdl_button, logical_x, logical_y);

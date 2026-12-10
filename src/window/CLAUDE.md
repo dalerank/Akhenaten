@@ -58,8 +58,9 @@ Windows are modal (one active), but underlying windows draw for dialogs over gam
 
 ## Input Handling
 
-- Clicks resolve at the frame begin (`ui::begin_frame`) from the previous frame's items, OG rules: the top item under
-  the mouse, a click on release; the drawn item reports it (`clicked()` / `rclicked()`)
+- A button gets its click where it is drawn (ImGui `ButtonBehavior`, ImGui rules: press and release on the same item,
+  the last overlapping item wins, hover counts from the previous frame); the drawn item reports it
+  (`clicked()` / `rclicked()`). Arrow buttons still resolve at `ui::begin_frame` from the previous frame's items
 - `ui::handle_input()` in a window's `handle_input` answers whether the UI took the mouse and runs the Enter accept
   of input boxes; return `true` from handlers if event consumed (prevents fallthrough)
 - Mouse: `m->button`, `m->x`, `m->y`

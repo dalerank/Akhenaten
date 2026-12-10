@@ -422,6 +422,7 @@ namespace ui {
                 const ImGuiID id = window->GetID(name);
                 const ImRect bb(window->Pos.x, window->Pos.y, window->Pos.x + window->Size.x,
                   window->Pos.y + window->Size.y);
+                ImGui::SetNextItemAllowOverlap();
                 ImGui::ItemAdd(bb, id, nullptr, ImGuiItemFlags_NoNav);
                 bool hovered = false;
                 bool held = false;
@@ -560,6 +561,34 @@ namespace ui {
                 return id;
             }
 
+            imgui_button_state button(int kind, vec2i pos, vec2i size, ::rect clip) {
+                imgui_button_state state;
+                if (!frame_open) {
+                    return state;
+                }
+                context_scope scope(context);
+                const int key[5] = {kind, pos.x, pos.y, size.x, size.y};
+                ImGuiWindow* window = ImGui::GetCurrentWindow();
+                state.id = ImHashData(key, sizeof(key), window->IDStack.back());
+                ImRect bb((float)pos.x, (float)pos.y, (float)(pos.x + size.x), (float)(pos.y + size.y));
+                if (clip.valid()) {
+                    bb.ClipWithFull(
+                      ImRect((float)clip.mn.x, (float)clip.mn.y, (float)clip.mx.x + 1.0f, (float)clip.mx.y + 1.0f));
+                }
+                ImGui::SetNextItemAllowOverlap();
+                if (!ImGui::ItemAdd(bb, state.id, nullptr, ImGuiItemFlags_NoNav) || bb.GetWidth() <= 0.0f
+                    || bb.GetHeight() <= 0.0f) {
+                    return state;
+                }
+                const bool pressed = ImGui::ButtonBehavior(bb, state.id, &state.hovered, &state.held,
+                  ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight);
+                if (pressed) {
+                    state.right_pressed = ImGui::IsMouseReleased(ImGuiMouseButton_Right);
+                    state.left_pressed = !state.right_pressed;
+                }
+                return state;
+            }
+
             void item_hovered(uint32_t id) {
                 if (!frame_open) {
                     return;
@@ -635,6 +664,10 @@ namespace ui {
 
     uint32_t imgui_item_add(int kind, vec2i pos, vec2i size) {
         return g_ui_imgui.item_add(kind, pos, size);
+    }
+
+    imgui_button_state imgui_button(int kind, vec2i pos, vec2i size, ::rect clip) {
+        return g_ui_imgui.button(kind, pos, size, clip);
     }
 
     void imgui_item_hovered(uint32_t id) {

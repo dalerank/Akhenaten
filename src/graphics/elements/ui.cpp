@@ -113,6 +113,10 @@ namespace ui {
         image_button i_button;
         arrow_button a_button;
 
+        bool takes_clicks() const { return type != image || i_button.enabled; }
+
+        ::rect clip() const { return type == generic ? g_button.clip : ::rect{{0, 0}, {0, 0}}; }
+
         bool takes_mouse(const mouse* m) const {
             switch (type) {
             case arrow:
@@ -238,8 +242,6 @@ namespace ui {
         hvector<window_input_box, 4> input_boxes;
         einput* active_input = nullptr;
         std::stack<widget*> current_widget_stack;
-        uint32_t clicked_id = 0;
-        uint32_t rclicked_id = 0;
         uint32_t arrow_fired_id = 0;
         bool mouse_taken = false;
         arrow_hold_state arrow_hold;
@@ -289,17 +291,18 @@ namespace ui {
         g_state.buttons.push_back(universal_button(b));
         universal_button& added = g_state.buttons.back();
         added.window = imgui_current_window();
-        added.id = imgui_item_add(added.type, added.pos(), added.size());
-        const bool clicked = added.id && added.id == g_state.clicked_id;
-        const bool rclicked = added.id && added.id == g_state.rclicked_id;
+        bool clicked = false;
+        bool rclicked = false;
+        if (added.type == universal_button::arrow || !added.takes_clicks()) {
+            added.id = imgui_item_add(added.type, added.pos(), added.size());
+        } else {
+            const imgui_button_state state = imgui_button(added.type, added.pos(), added.size(), added.clip());
+            added.id = state.id;
+            clicked = state.left_pressed;
+            rclicked = state.right_pressed;
+        }
         if (clicked || rclicked) {
             draw_phase::allow_rest_of_scope();
-        }
-        if (clicked) {
-            g_state.clicked_id = 0;
-        }
-        if (rclicked) {
-            g_state.rclicked_id = 0;
         }
         if (added.type == universal_button::generic) {
             added.g_button.was_clicked = clicked;
@@ -327,8 +330,6 @@ namespace ui {
     }
 
     void resolve_clicks(const mouse* m) {
-        g_state.clicked_id = 0;
-        g_state.rclicked_id = 0;
         g_state.arrow_fired_id = 0;
         g_state.mouse_taken = false;
         if (!g_state.input_window || g_state.input_window != current_input_window()) {
@@ -340,20 +341,15 @@ namespace ui {
             if (!g_state.takes_input(b.window) || !b.is_under(m)) {
                 continue;
             }
-            imgui_item_hovered(b.id);
             g_state.mouse_taken = b.takes_mouse(m);
             if (b.type == universal_button::arrow) {
+                imgui_item_hovered(b.id);
                 if (arrow_button_fires(g_state.arrow_hold, b.id, b.a_button, m)) {
                     g_state.arrow_fired_id = b.id;
                 }
                 return;
             }
             g_state.arrow_hold = {};
-            if (m->left.went_up) {
-                g_state.clicked_id = b.id;
-            } else if (m->right.went_up) {
-                g_state.rclicked_id = b.id;
-            }
             return;
         }
         g_state.arrow_hold = {};

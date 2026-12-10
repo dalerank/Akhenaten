@@ -162,7 +162,8 @@ one ImGui frame per game frame. During a `ui::draw::*` call the device sink (`g_
 into draw-list quads and other device calls into callbacks; the UI keeps its own clip rectangle, so its clip commands
 do not reach direct draws. `ui::imgui_end_pass()` renders the list back through `g_render` (sprites through
 `draw_sprite`, so batching is unchanged); `ui::imgui_discard_pass()` drops what was recorded outside the draw. `ui::`
-buttons are ImGui items (`ui::imgui_item_add`); the top one under the mouse is the hovered id.
+buttons are ImGui items with `ButtonBehavior` (`ui::imgui_button`, AllowOverlap: the last item drawn under the mouse wins, one
+frame after the mouse reaches it), so a click is known where the button is drawn.
 Each window of the stack draws in its own ImGui window (`ui::stack_window_scope`, named by stack slot and window id, so
 item ids are scoped per window); only the items of the top window take the mouse, the Enter accept and the keyboard
 list scroll. Content of another window drawn as a dialog background (city behind a message, editor map behind editor

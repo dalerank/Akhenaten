@@ -7,6 +7,14 @@
 
 namespace ui {
 
+    struct imgui_button_state {
+        uint32_t id = 0;
+        bool hovered = false;
+        bool held = false;
+        bool left_pressed = false;
+        bool right_pressed = false;
+    };
+
     void imgui_frame_begin();
     void imgui_frame_end();
     bool imgui_record_begin();
@@ -18,6 +26,7 @@ namespace ui {
     void imgui_shutdown();
     uint32_t imgui_item_add(int kind, vec2i pos, vec2i size);
     void imgui_item_hovered(uint32_t id);
+    imgui_button_state imgui_button(int kind, vec2i pos, vec2i size, ::rect clip);
     uint32_t imgui_window_begin(const char* name, bool inputs);
     uint32_t imgui_hud_window_begin(const char* name, bool inputs, vec2i pos, vec2i size);
     bool imgui_world_item(const char* name);
