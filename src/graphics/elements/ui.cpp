@@ -110,6 +110,8 @@ namespace ui {
         e_btn_type type = unknown;
         uint32_t id = 0;
         uint32_t window = 0;
+        bool hovered = false;
+        bool held = false;
         generic_button g_button;
         image_button i_button;
         arrow_button a_button;
@@ -204,6 +206,8 @@ namespace ui {
             type = o.type;
             id = o.id;
             window = o.window;
+            hovered = o.hovered;
+            held = o.held;
             switch (type) {
             case generic:
                 g_button = o.g_button;
@@ -305,6 +309,8 @@ namespace ui {
             const imgui_button_state state
               = imgui_button(added.type, added.pos(), added.size(), added.clip(), added.press());
             added.id = state.id;
+            added.hovered = state.hovered;
+            added.held = state.held;
             if (added.type == universal_button::arrow) {
                 clicked = arrow_button_fires(added.a_button, state);
             } else {
@@ -764,9 +770,9 @@ int ui::button_hover(const mouse* m) {
 generic_button& ui::link(pcstr label, vec2i pos, vec2i size, e_font font, UiFlags flags) {
     const vec2i offset = g_state.offset();
 
-    add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4});
-    auto& gbutton = g_state.buttons.back().g_button;
-    int focused = is_mouse_over(gbutton, vec2i{0, 0});
+    universal_button& added = add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4});
+    auto& gbutton = added.g_button;
+    const bool focused = added.hovered;
 
     ui::draw::text_centered(label, offset + pos, size.x, focused ? FONT_NORMAL_YELLOW : font);
 
@@ -801,10 +807,11 @@ generic_button& ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, 
 
     const vec2i offset = g_state.offset();
 
-    add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4});
-    generic_button& gbutton = g_state.buttons.back().g_button;
-    gbutton.hovered = (is_mouse_over(gbutton, vec2i{0, 0}) || selected) && !readonly;
-    gbutton.clip = g_render.clip_rectangle();
+    generic_button area{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4};
+    area.clip = g_render.clip_rectangle();
+    universal_button& added = add_button(area);
+    generic_button& gbutton = added.g_button;
+    gbutton.hovered = (added.hovered || selected) && !readonly;
 
     if (small_panel) {
         ui::draw::small_panel(offset + pos, size.x / 16, gbutton.hovered ? 1 : 2, darkened ? 0xffe0e0e0u : 0xffffffffu);
@@ -886,12 +893,12 @@ generic_button& ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, 
 generic_button& ui::large_button(pcstr label, vec2i pos, vec2i size, e_font font, UiFlags flags) {
     const vec2i offset = g_state.offset();
 
-    add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4});
-    auto& gbutton = g_state.buttons.back().g_button;
+    universal_button& added = add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4});
+    auto& gbutton = added.g_button;
     const bool subdued = !!(flags & (UiFlags_Darkened | UiFlags_Readonly));
     const bool selected = !!(flags & UiFlags_Selected);
     // type 1 = hover/selected panel chrome; red focus ring matches original Explore History.
-    const int focused = subdued ? 0 : ((selected || is_mouse_over(gbutton, vec2i{0, 0})) ? 1 : 0);
+    const int focused = subdued ? 0 : ((selected || added.hovered) ? 1 : 0);
 
     ui::draw::large_label(label, offset + pos, size, focused, font);
 
@@ -911,12 +918,12 @@ ui::button_state ui::sprite_button(image_desc desc, vec2i pos, vec2i size, UiFla
     const bool enabled = !(flags & UiFlags_Readonly);
     universal_button& b = add_button(image_button{
       p.x, p.y, size.x, size.y, IB_NORMAL, (uint32_t)desc.pack, (uint32_t)desc.id, desc.offset, 0, 0, enabled});
-    const button_state state{b.is_under(&mouse::get()), b.i_button.take_click(), b.i_button.take_rclick()};
+    const button_state state{b.hovered, b.i_button.take_click(), b.i_button.take_rclick()};
 
     int image_id = image_id_from_group(desc.pack, desc.id) + desc.offset;
     if (!enabled) {
         image_id += 3;
-    } else if ((state.hovered && mouse::get().left.is_down) || !!(flags & UiFlags_Selected)) {
+    } else if ((state.hovered && b.held) || !!(flags & UiFlags_Selected)) {
         image_id += 2;
     } else if (state.hovered) {
         image_id += 1;
@@ -931,7 +938,7 @@ void ui::register_input_box(input_box* box) {
     const vec2i size{box->width_blocks * INPUT_BOX_BLOCK_SIZE, box->height_blocks * INPUT_BOX_BLOCK_SIZE};
     if (add_button(generic_button{p.x, p.y, size.x, size.y}).g_button.take_click()) {
         input_box_focus(box);
-    } else if (mouse::get().left.went_up) {
+    } else if (imgui_mouse_released()) {
         keyboard().hide_virtual();
     }
 }
@@ -939,7 +946,7 @@ void ui::register_input_box(input_box* box) {
 ui::button_state ui::invisible_button(vec2i pos, vec2i size) {
     const vec2i offset = g_state.offset();
     universal_button& b = add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x, size.y});
-    return {b.is_under(&mouse::get()), b.g_button.clicked(), b.g_button.rclicked()};
+    return {b.hovered, b.g_button.clicked(), b.g_button.rclicked()};
 }
 
 ui::button_state ui::border_button(vec2i pos, vec2i size) {
@@ -952,7 +959,7 @@ ui::button_state ui::arrow_image_button(int image_id, vec2i pos, int size) {
     const vec2i offset = g_state.offset();
     universal_button& b = add_button(arrow_button{offset.x + pos.x, offset.y + pos.y, image_id, size});
     arrow_buttons_draw(b.a_button, false);
-    return {b.is_under(&mouse::get()), b.a_button.clicked(), false};
+    return {b.hovered, b.a_button.clicked(), false};
 }
 
 generic_button& ui::button(uint32_t id) {
@@ -965,26 +972,17 @@ pcstr ui::button_tooltip(uint32_t id) {
 
 image_button& ui::img_button(image_desc desc, vec2i pos, vec2i size, const img_button_offsets offsets, UiFlags flags) {
     const vec2i state_offset = g_state.offset();
-    const mouse& m = mouse::get();
 
-    add_button(image_button{state_offset.x + pos.x, state_offset.y + pos.y, size.x + 4, size.y + 4, IB_NORMAL,
-      (uint32_t)desc.pack, (uint32_t)desc.id, offsets.data[0], 0, 0, true});
-    auto& ibutton = g_state.buttons.back().i_button;
+    universal_button& added
+      = add_button(image_button{state_offset.x + pos.x, state_offset.y + pos.y, size.x + 4, size.y + 4, IB_NORMAL,
+        (uint32_t)desc.pack, (uint32_t)desc.id, offsets.data[0], 0, 0, !(flags & UiFlags_Readonly)});
+    auto& ibutton = added.i_button;
 
     const bool grayscaled = !!(flags & UiFlags_Grayscale);
     const bool darkened = !!(flags & UiFlags_Darkened);
     const bool force_pressed = !!(flags & UiFlags_Selected);
-    ibutton.hovered = !(darkened || grayscaled) && is_mouse_over(ibutton, vec2i{0, 0});
-    ibutton.pressed = (ibutton.hovered && m.left.is_down);
-    ibutton.enabled = !(flags & UiFlags_Readonly);
-
-    time_millis current_time = time_get_millis();
-    if (ibutton.pressed) {
-        if (current_time - ibutton.pressed_since > 100) {
-            if (ibutton.button_type != IB_BUILD && ibutton.button_type != IB_OVERSEER && !mouse::get().left.is_down)
-                ibutton.pressed = false;
-        }
-    }
+    ibutton.hovered = !(darkened || grayscaled) && added.hovered;
+    ibutton.pressed = ibutton.hovered && added.held;
 
     int image_id = image_id_from_group(ibutton.image_collection, ibutton.image_group) + ibutton.image_offset;
     if (image_id >= 0 && image_get(image_id)) {
@@ -1168,15 +1166,15 @@ void ui::icon(vec2i pos, e_resource res, UiFlags flags) {
 
 arrow_button& ui::arw_button(vec2i pos, bool down, bool tiny, UiFlags_ flags) {
     const vec2i offset = g_state.offset();
-    const mouse& m = mouse::get();
 
     int size = tiny ? 17 : 24;
     arrow_button arrow{offset.x + pos.x, offset.y + pos.y, -1, size};
     arrow.allow_repeat = !!(flags & UiFlags_AllowRepeat);
-    auto& abutton = add_button(arrow).a_button;
+    universal_button& added = add_button(arrow);
+    auto& abutton = added.a_button;
 
-    const bool hovered = !(flags & UiFlags_Darkened) && (is_mouse_over(abutton, {0, 0}) || !!(flags & UiFlags_Selected));
-    const bool down_visual = hovered && m.left.is_down;
+    const bool hovered = !(flags & UiFlags_Darkened) && (added.hovered || !!(flags & UiFlags_Selected));
+    const bool down_visual = hovered && added.held;
     abutton.state = (hovered ? (down_visual ? 2 : 1) : 0);
     abutton.state |= (down ? 0x10 : 0);
 

@@ -634,6 +634,14 @@ namespace ui {
                 return {(int)p.x, (int)p.y};
             }
 
+            bool mouse_released() {
+                if (!context) {
+                    return false;
+                }
+                context_scope scope(context);
+                return ImGui::IsMouseReleased(ImGuiMouseButton_Left);
+            }
+
             bool double_clicked() {
                 if (!context) {
                     return false;
@@ -718,6 +726,10 @@ namespace ui {
 
     vec2i imgui_mouse_pos() {
         return g_ui_imgui.mouse_pos();
+    }
+
+    bool imgui_mouse_released() {
+        return g_ui_imgui.mouse_released();
     }
 
     bool imgui_double_clicked() {

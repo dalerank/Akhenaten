@@ -29,7 +29,6 @@ struct image_button {
     char pressed;
     char floating;
     uint8_t hovered;
-    time_millis pressed_since;
     bool was_clicked = false;
     bool was_rclicked = false;
     xstring _tooltip;

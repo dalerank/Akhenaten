@@ -33,6 +33,7 @@ namespace ui {
     float imgui_take_wheel(::rect area);
     vec2i imgui_mouse_pos();
     bool imgui_double_clicked();
+    bool imgui_mouse_released();
     uint32_t imgui_window_begin(const char* name, bool inputs);
     uint32_t imgui_hud_window_begin(const char* name, bool inputs, vec2i pos, vec2i size);
     bool imgui_world_item(const char* name);
