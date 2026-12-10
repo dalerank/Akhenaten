@@ -180,7 +180,7 @@ function run_test() {
     }
 
     // Remake polish day-tick finish retired — OG square block engine owns phase>=2
-    // (see tests/232_true_pyramid_og_complete.js).
+    // (see tests/220_true_pyramid_og_complete.js).
 
     __log_info_native('[test:019] done')
     __test_signal_ready()
