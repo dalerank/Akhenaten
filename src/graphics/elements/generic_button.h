@@ -30,20 +30,30 @@ struct generic_button {
     bool was_clicked = false;
     bool was_rclicked = false;
 
+    bool take_click() {
+        const bool c = was_clicked;
+        was_clicked = false;
+        return c;
+    }
+
+    bool take_rclick() {
+        const bool c = was_rclicked;
+        was_rclicked = false;
+        return c;
+    }
+
     bool clicked() {
-        if (!was_clicked) {
+        if (!take_click()) {
             return false;
         }
-        was_clicked = false;
         mouse::ref().left.went_up = false;
         return true;
     }
 
     bool rclicked() {
-        if (!was_rclicked) {
+        if (!take_rclick()) {
             return false;
         }
-        was_rclicked = false;
         mouse::ref().right.went_up = false;
         return true;
     }

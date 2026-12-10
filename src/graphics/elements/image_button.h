@@ -36,6 +36,18 @@ struct image_button {
     bool was_rclicked = false;
     xstring _tooltip;
 
+    bool take_click() {
+        const bool c = was_clicked;
+        was_clicked = false;
+        return c;
+    }
+
+    bool take_rclick() {
+        const bool c = was_rclicked;
+        was_rclicked = false;
+        return c;
+    }
+
     using onclick_cb = xfunction<void(int, int)>;
     using onclick_void = xfunction<void()>;
 

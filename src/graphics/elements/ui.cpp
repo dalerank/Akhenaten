@@ -664,6 +664,21 @@ void ui::dispatch_autoconfig_es_event(widget* root, xstring sub_event, const bva
     }
 }
 
+static void element_click(xstring es_event, const ui::button_onclick_cb& func,
+  const ui::button_onclick_simple_cb& sfunc, int param1, int param2, vec2i func_params) {
+    if (!es_event.empty()) {
+        ui::dispatch_autoconfig_es_event(ui::get_current_widget(), es_event,
+          bvariant_map{{"param1", (int32_t)param1}, {"param2", (int32_t)param2}});
+        return;
+    }
+    if (func) {
+        func(func_params.x, func_params.y);
+    }
+    if (sfunc) {
+        sfunc();
+    }
+}
+
 bool ui::handle_mouse(const mouse* m) {
     bool handle = false;
     for (int i = g_state.buttons.size() - 1; i >= 0 && !handle; --i) {
@@ -2127,38 +2142,6 @@ void ui::eimage_button::draw(UiFlags gflags) {
         return;
     }
 
-    xstring onclick_event = event_name(ONCLICK_EVENT);
-    if (!onclick_event.empty()) {
-        btn->onclick([onclick_event, p1 = param1, p2 = param2](int, int) {
-            dispatch_autoconfig_es_event(get_current_widget(), onclick_event,
-                bvariant_map{{"param1", (int32_t)p1}, {"param2", (int32_t)p2}});
-        });
-    } else if (_func || _sfunc) {
-        if (_func)
-            btn->onclick(_func);
-        if (_sfunc)
-            btn->onclick(_sfunc);
-    } else if (!id.empty()) {
-        // No onclick_event: dispatch [es=(widget, element_id)].
-        btn->onclick([eid = id, p1 = param1, p2 = param2](int, int) {
-            dispatch_autoconfig_es_event(get_current_widget(), eid,
-                bvariant_map{{"param1", (int32_t)p1}, {"param2", (int32_t)p2}});
-        });
-    }
-
-    xstring onrclick_event = event_name(ONRCLICK_EVENT);
-    if (!onrclick_event.empty()) {
-        btn->onrclick([onrclick_event, p1 = param1, p2 = param2](int, int) {
-            dispatch_autoconfig_es_event(get_current_widget(), onrclick_event,
-                bvariant_map{{"param1", (int32_t)p1}, {"param2", (int32_t)p2}});
-        });
-    } else if (_rfunc || _srfunc) {
-        if (_rfunc)
-            btn->onrclick(_rfunc);
-        if (_srfunc)
-            btn->onrclick(_srfunc);
-    }
-
     btn->tooltip(_tooltip);
     btn->parameter1 = param1;
     btn->parameter2 = param2;
@@ -2167,7 +2150,17 @@ void ui::eimage_button::draw(UiFlags gflags) {
         tooltipctx.set(0, _tooltip);
     }
 
+    const bool lclick = btn->take_click();
+    const bool rclick = btn->take_rclick();
     fire_ui_hover_edge(*this, btn->hovered != 0, _hover_prev);
+
+    if (lclick) {
+        const xstring onclick_event = event_name(ONCLICK_EVENT);
+        const xstring es_event = !onclick_event.empty() ? onclick_event : ((_func || _sfunc) ? xstring{} : id);
+        element_click(es_event, _func, _sfunc, param1, param2, {param1, param2});
+    } else if (rclick) {
+        element_click(event_name(ONRCLICK_EVENT), _rfunc, _srfunc, param1, param2, {param1, param2});
+    }
 }
 
 void ui::eimage_button::image(const animation_t& d) {
@@ -2725,38 +2718,9 @@ void ui::egeneric_button::draw(UiFlags gflags) {
     // large_button: Darkened is shade-only so locked History periods stay selectable.
     const bool clickable = !readonly && (mode == 1 || !darkened);
 
-    xstring onclick_event = event_name(ONCLICK_EVENT);
-    if (clickable && !onclick_event.empty()) {
-        btn->onclick([onclick_event, p1 = param1, p2 = param2]() {
-            dispatch_autoconfig_es_event(get_current_widget(), onclick_event,
-                bvariant_map{{"param1", (int32_t)p1}, {"param2", (int32_t)p2}});
-        });
-    } else if (clickable && (_func || _sfunc)) {
-        if (_func) {
-            btn->onclick(_func);
-        }
-        if (_sfunc) {
-            btn->onclick(_sfunc);
-        }
-    } else if (clickable && !id.empty()) {
-        // No onclick_event: dispatch [es=(widget, element_id)].
-        btn->onclick([eid = id, p1 = param1, p2 = param2]() {
-            dispatch_autoconfig_es_event(get_current_widget(), eid,
-                bvariant_map{{"param1", (int32_t)p1}, {"param2", (int32_t)p2}});
-        });
-    }
-
-    xstring onrclick_event = event_name(ONRCLICK_EVENT);
-    if (clickable && !onrclick_event.empty()) {
-        btn->onrclick([onrclick_event, p1 = param1, p2 = param2]() {
-            dispatch_autoconfig_es_event(get_current_widget(), onrclick_event,
-                bvariant_map{{"param1", (int32_t)p1}, {"param2", (int32_t)p2}});
-        });
-    } else if (clickable && _rfunc) {
-        btn->onrclick(_rfunc);
-    } else if (clickable && _srfunc) {
-        btn->onrclick(_srfunc);
-    }
+    const bool lclick = btn->take_click() && clickable;
+    const bool rclick = btn->take_rclick() && clickable;
+    const vec2i func_params{btn->parameter1, btn->parameter2};
 
     _hover = is_mouse_over(*btn, vec2i{0, 0});
     if (clickable && _hover && !_tooltip.empty()) {
@@ -2767,6 +2731,15 @@ void ui::egeneric_button::draw(UiFlags gflags) {
     fire_ui_hover_edge(*this, hover_now, _hover_prev);
 
     invoke_draw_callbacks(gflags);
+
+    if (lclick) {
+        const xstring onclick_event = event_name(ONCLICK_EVENT);
+        const xstring es_event = !onclick_event.empty() ? onclick_event : ((_func || _sfunc) ? xstring{} : id);
+        element_click(es_event, _func, _sfunc, param1, param2, func_params);
+    } else if (rclick) {
+        element_click(event_name(ONRCLICK_EVENT), _rfunc, _rfunc ? button_onclick_simple_cb{} : _srfunc, param1, param2,
+          func_params);
+    }
 }
 
 void ui::egeneric_button::load(archive arch, element* parent, items& elems) {
