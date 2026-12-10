@@ -247,7 +247,6 @@ void reset_ui_command_queue();
     struct state {
         std::stack<vec2i> _offset;
         hvector<universal_button, 32> buttons;
-        hvector<scrollbar_t*, 4> scrollbars;
         hvector<rich_text_t*, 8> rich_text_targets;
         hvector<scrollable_list*, 4> scrollable_lists;
         hvector<input_box*, 4> input_boxes;
@@ -258,6 +257,7 @@ void reset_ui_command_queue();
         uint32_t arrow_fired_id = 0;
         arrow_hold_state arrow_hold;
         xstring items_window;
+        uint32_t frame = 0;
 
         void reset() {
             while (!_offset.empty()) {
@@ -267,17 +267,9 @@ void reset_ui_command_queue();
                 current_widget_stack.pop();
             }
             buttons.clear();
-            scrollbars.clear();
             rich_text_targets.clear();
             scrollable_lists.clear();
             input_boxes.clear();
-        }
-
-        void remove_scrolbar(scrollbar_t* p) {
-            auto it = std::find(scrollbars.begin(), scrollbars.end(), p);
-            if (it != scrollbars.end()) {
-                scrollbars.erase(it);
-            }
         }
 
         void remove_scrollable_list(scrollable_list* p) {
@@ -339,7 +331,7 @@ void reset_ui_command_queue();
             }
             imgui_item_hovered(b.id);
             if (b.type == universal_button::arrow) {
-                if (arrow_button_fires(g_state.arrow_hold, b.id, b.a_button.allow_repeat, m)) {
+                if (arrow_button_fires(g_state.arrow_hold, b.id, b.a_button, m)) {
                     g_state.arrow_fired_id = b.id;
                 }
                 return;
@@ -546,6 +538,7 @@ void ui::begin_frame() {
     // assert(g_state._offset.size() == 0);
     resolve_clicks(&mouse::get());
     g_state.items_window = window_get_id();
+    ++g_state.frame;
     g_state.reset();
     reset_ui_command_queue();
     tooltipctx.set(0, "");
@@ -644,10 +637,6 @@ bool ui::handle_mouse(const mouse* m) {
         handle |= !!g_state.buttons[i].handle_mouse(m, g_state.offset());
     }
 
-    for (int i = g_state.scrollbars.size() - 1; i >= 0 && !handle; --i) {
-        handle |= !!scrollbar_handle_mouse(g_state.scrollbars[i], m);
-    }
-
     for (int i = (int)g_state.rich_text_targets.size() - 1; i >= 0 && !handle; --i) {
         rich_text_t* rt = g_state.rich_text_targets[i];
         const int link_id = rt->get_clicked_link(m);
@@ -658,11 +647,6 @@ bool ui::handle_mouse(const mouse* m) {
                 handle = true;
             }
         }
-    }
-
-    for (int i = g_state.scrollable_lists.size() - 1; i >= 0 && !handle; --i) {
-        auto panel = g_state.scrollable_lists[i];
-        handle |= !!panel->input_handle(m);
     }
 
     const mouse dialog_mouse = m->in_dialog();
@@ -687,7 +671,6 @@ bool ui::handle_mouse(const mouse* m) {
 
 void ui::clear_active_elements() {
     g_state.buttons.clear();
-    g_state.scrollbars.clear();
     g_state.rich_text_targets.clear();
     g_state.scrollable_lists.clear();
     g_state.input_boxes.clear();
@@ -1173,10 +1156,38 @@ arrow_button& ui::arw_button(vec2i pos, bool down, bool tiny, UiFlags_ flags) {
     return abutton;
 }
 
+static bool scroll_button(vec2i pos) {
+    arrow_button button{pos.x, pos.y, -1, scrollbar_button_size().x, button_none, 0, 0};
+    button.scroll_repeat = true;
+    button.hsize = scrollbar_button_size().y;
+    return ui::add_button(button).a_button.clicked();
+}
+
+void ui::scrollbar_input(scrollbar_t& scr, vec2i offset) {
+    scr.offset = offset;
+    if (scr.max_scroll_position <= 0 || scr.input_frame == g_state.frame) {
+        return;
+    }
+    scr.input_frame = g_state.frame;
+
+    if (scroll_button(offset + scr.pos)) {
+        scrollbar_scroll(&scr, -1);
+    }
+    if (scroll_button(offset + scrollbar_down_button_pos(&scr))) {
+        scrollbar_scroll(&scr, 1);
+    }
+
+    const mouse& m = mouse::get();
+    if (m.scrolled) {
+        scrollbar_scroll(&scr, 3 * m.scrolled);
+    }
+    scrollbar_drag_dot(&scr, &m);
+}
+
 scrollbar_t& ui::scrollbar(scrollbar_t& scr, vec2i pos, int& value, vec2i size) {
     const vec2i offset = g_state.offset();
 
-    g_state.scrollbars.push_back(&scr);
+    scrollbar_input(scr, offset);
     scrollbar_draw(offset, &scr);
 
     return scr;
@@ -2468,7 +2479,7 @@ void ui::etext::draw(UiFlags flags) {
         rich_text->init(_text.c_str(), scr_pos, size.x / 16, size.y / 16, /*adjust_width_on_no_scroll*/ true);
 
         if (!(_flags & UiFlags_NoScroll)) {
-            g_state.scrollbars.push_back(rich_text->scrollbar());
+            scrollbar_input(*rich_text->scrollbar(), {-16, 0});
         }
         g_state.rich_text_targets.push_back(rich_text.get());
 

@@ -111,7 +111,6 @@ struct rich_text_t {
 
 
     void draw_scrollbar(vec2i pos);
-    int handle_mouse(const mouse *m, vec2i pos);
 
     int scroll_position();
     scrollbar_t *scrollbar();

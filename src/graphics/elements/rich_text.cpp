@@ -514,11 +514,6 @@ void rich_text_t::draw_scrollbar(vec2i pos) {
     scrollbar_draw(pos, &dscrollbar);
 }
 
-int rich_text_t::handle_mouse(const mouse* m, vec2i pos) {
-    dscrollbar.offset = pos;
-    return scrollbar_handle_mouse(&dscrollbar, m);
-}
-
 int rich_text_t::scroll_position() {
     return dscrollbar.scroll_position;
 }

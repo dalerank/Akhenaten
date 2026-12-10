@@ -19,6 +19,7 @@ struct scrollbar_t {
     bool thin;
     vec2i scrollbar_offset = {};
     vec2i offset = {};
+    uint32_t input_frame = 0;
 
     void init(int scroll_position, int max_scroll_position);
 
@@ -30,4 +31,7 @@ struct scrollbar_t {
 void scrollbar_reset(scrollbar_t* scrollbar, int scroll_position);
 void scrollbar_update_max(scrollbar_t* scrollbar, int max_scroll_position);
 void scrollbar_draw(vec2i offset, scrollbar_t* scrollbar);
-int scrollbar_handle_mouse(scrollbar_t* scrollbar, const mouse* m);
+void scrollbar_scroll(scrollbar_t* scrollbar, int lines);
+bool scrollbar_drag_dot(scrollbar_t* scrollbar, const mouse* m);
+vec2i scrollbar_button_size();
+vec2i scrollbar_down_button_pos(const scrollbar_t* scrollbar);

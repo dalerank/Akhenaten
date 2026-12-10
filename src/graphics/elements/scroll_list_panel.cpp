@@ -317,17 +317,6 @@ void scrollable_list::on_row_click(int row, bool left, bool double_click) {
     }
 }
 
-int scrollable_list::input_handle(const mouse* m) {
-    if (!WAS_DRAWN) {
-        return 0;
-    }
-
-    WAS_DRAWN = false;
-    scrollbar.offset = ui_params.pos;
-    scrollbar_handle_mouse(&scrollbar, m);
-    return 0;
-}
-
 void scrollable_list::draw() {
     if (ui_params.draw_paneling) {
         ui::panel(vec2i{0, 0}, { ui_params.blocks_x, ui_params.blocks_y }, UiFlags_PanelInner);
@@ -383,8 +372,8 @@ void scrollable_list::draw() {
     scrollbar.pos.y = ui_params.scrollbar_margin_top;
     scrollbar.height = DEFAULT_BLOCK_SIZE * ui_params.blocks_y - ui_params.scrollbar_margin_top - ui_params.scrollbar_margin_bottom;
 
+    ui::scrollbar_input(scrollbar, ui::current_offset());
     scrollbar_draw(ui::current_offset(), &scrollbar);
-    WAS_DRAWN = true;
 
     if (last_focused != focus_button_id) {
         const int focus_row = focus_button_id - 1;

@@ -1,7 +1,6 @@
 #include "scrollbar.h"
 
 #include "core/calc.h"
-#include "graphics/elements/image_button.h"
 #include "graphics/elements/ui.h"
 #include "graphics/image.h"
 #include "graphics/image_groups.h"
@@ -11,14 +10,32 @@
 #define SCROLL_DOT_SIZE 25
 #define TOTAL_BUTTON_HEIGHT (2 * SCROLL_BUTTON_HEIGHT + SCROLL_DOT_SIZE)
 
-static void text_scroll(int is_down, int num_lines);
+struct scroll_button_images {
+    image_desc up;
+    image_desc down;
+};
 
-static image_button image_button_scroll_up = {0, 0, SCROLL_BUTTON_WIDTH, SCROLL_BUTTON_HEIGHT, IB_SCROLL, GROUP_OK_CANCEL_SCROLL_BUTTONS, 8, text_scroll, button_none, 0, 1, 1};
-static image_button image_button_scroll_down = {0, 0, SCROLL_BUTTON_WIDTH, SCROLL_BUTTON_HEIGHT, IB_SCROLL, GROUP_OK_CANCEL_SCROLL_BUTTONS, 12, text_scroll, button_none, 1, 1, 1};
-static image_button image_button_scroll_up_thin = {0, 0, SCROLL_BUTTON_WIDTH, SCROLL_BUTTON_HEIGHT, IB_SCROLL, GROUP_SYSTEM_GRAPHICS, 15, text_scroll, button_none, 0, 1, 1};
-static image_button image_button_scroll_down_thin = {0, 0, SCROLL_BUTTON_WIDTH, SCROLL_BUTTON_HEIGHT, IB_SCROLL, GROUP_SYSTEM_GRAPHICS, 17, text_scroll, button_none, 1, 1, 1};
+static const scroll_button_images& scroll_images(const scrollbar_t* scrollbar) {
+    static const scroll_button_images normal{{GROUP_OK_CANCEL_SCROLL_BUTTONS, 8}, {GROUP_OK_CANCEL_SCROLL_BUTTONS, 12}};
+    static const scroll_button_images thin{{GROUP_SYSTEM_GRAPHICS, 15}, {GROUP_SYSTEM_GRAPHICS, 17}};
+    return scrollbar->thin ? thin : normal;
+}
 
-static scrollbar_t* g_scrollbar_current;
+static void draw_scroll_button(const image_desc& image, vec2i pos) {
+    const mouse& m = mouse::get();
+    const bool hovered
+      = pos.x <= m.x && m.x < pos.x + SCROLL_BUTTON_WIDTH && pos.y <= m.y && m.y < pos.y + SCROLL_BUTTON_HEIGHT;
+    const int state = hovered ? (m.left.is_down ? 2 : 1) : 0;
+    ui::image_abs(image_id_from_group(image.pack, image.id) + state, pos);
+}
+
+vec2i scrollbar_button_size() {
+    return {SCROLL_BUTTON_WIDTH, SCROLL_BUTTON_HEIGHT};
+}
+
+vec2i scrollbar_down_button_pos(const scrollbar_t* scrollbar) {
+    return scrollbar->pos + vec2i{0, scrollbar->height - SCROLL_BUTTON_HEIGHT};
+}
 
 void scrollbar_t::init(int position, int max_position) {
     if (max_position < 0)
@@ -47,13 +64,8 @@ void scrollbar_draw(vec2i offset, scrollbar_t* scrollbar) {
     scrollbar->offset = offset;
     if (scrollbar->max_scroll_position > 0 || scrollbar->always_visible) {
         const vec2i base = offset + scrollbar->pos;
-        if (!scrollbar->thin) {
-            image_buttons_push_commands(base, &image_button_scroll_up, 1);
-            image_buttons_push_commands(base + vec2i{0, scrollbar->height - SCROLL_BUTTON_HEIGHT}, &image_button_scroll_down, 1);
-        } else {
-            image_buttons_push_commands(base, &image_button_scroll_up_thin, 1);
-            image_buttons_push_commands(base + vec2i{0, scrollbar->height - SCROLL_BUTTON_HEIGHT}, &image_button_scroll_down_thin, 1);
-        }
+        draw_scroll_button(scroll_images(scrollbar).up, base);
+        draw_scroll_button(scroll_images(scrollbar).down, offset + scrollbar_down_button_pos(scrollbar));
 
         int pct;
         if (scrollbar->scroll_position <= 0) { pct = 0; }
@@ -69,7 +81,7 @@ void scrollbar_draw(vec2i offset, scrollbar_t* scrollbar) {
     }
 }
 
-static bool handle_scrollbar_dot(scrollbar_t* scrollbar, const mouse* m) {
+bool scrollbar_drag_dot(scrollbar_t* scrollbar, const mouse* m) {
     if (scrollbar->max_scroll_position <= 0 || !m->left.is_down) {
         return false;
     }
@@ -103,41 +115,8 @@ static bool handle_scrollbar_dot(scrollbar_t* scrollbar, const mouse* m) {
     return true;
 }
 
-int scrollbar_handle_mouse(scrollbar_t* scrollbar, const mouse* m) {
-    if (scrollbar->max_scroll_position <= 0) {
-        return 0;
-    }
-
-    const vec2i offset = scrollbar->offset;
-    g_scrollbar_current = scrollbar;
-    if (m->scrolled > 0) {
-        text_scroll(1, 3 * m->scrolled);
-    } else if (m->scrolled < 0) {
-        text_scroll(0, -3 * m->scrolled);
-    }
-
-    int tmp_btn_id;
-    if (!scrollbar->thin) {
-        if (image_buttons_handle_mouse(m, scrollbar->pos + offset, &image_button_scroll_up, 1, &tmp_btn_id))
-            return 1;
-
-        if (image_buttons_handle_mouse(m, scrollbar->pos + offset + vec2i{0, scrollbar->height - SCROLL_BUTTON_HEIGHT}, &image_button_scroll_down, 1, &tmp_btn_id))
-            return 1;
-
-    } else {
-        if (image_buttons_handle_mouse(m, scrollbar->pos + offset, &image_button_scroll_up_thin, 1, &tmp_btn_id))
-            return 1;
-
-        if (image_buttons_handle_mouse(m, scrollbar->pos + offset + vec2i{0, scrollbar->height - SCROLL_BUTTON_HEIGHT}, &image_button_scroll_down_thin, 1, &tmp_btn_id))
-            return 1;
-    }
-
-    return handle_scrollbar_dot(scrollbar, m);
-}
-
-static void text_scroll(int is_down, int num_lines) {
-    scrollbar_t* scrollbar = g_scrollbar_current;
-    scrollbar->scroll_position = std::clamp(scrollbar->scroll_position + (is_down ? num_lines : -num_lines), 0, scrollbar->max_scroll_position);
+void scrollbar_scroll(scrollbar_t* scrollbar, int lines) {
+    scrollbar->scroll_position = std::clamp(scrollbar->scroll_position + lines, 0, scrollbar->max_scroll_position);
     scrollbar->is_dragging_scroll = 0;
 
     if (scrollbar->on_scroll_callback) {

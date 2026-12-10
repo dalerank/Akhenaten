@@ -92,7 +92,6 @@ public:
     int view_items() const { return ui_params.view_items; }
 
     void draw();
-    int input_handle(const mouse* m);
 
     scrollable_list(onclick_callback lmb,
                     onclick_callback rmb,
@@ -128,7 +127,6 @@ private:
 
     custom_text_render_func custom_text_render;
 
-    bool WAS_DRAWN = false; // for frame-ordered caching logic purposes
     entry_data entry_at(int global_row);
     void on_row_click(int row, bool left, bool double_click);
 };

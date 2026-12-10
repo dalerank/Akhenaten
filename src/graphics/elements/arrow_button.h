@@ -18,9 +18,11 @@ struct arrow_button {
     bool allow_repeat = true;
     bool was_clicked = false;
     xstring _tooltip;
+    bool scroll_repeat = false;
+    int hsize = 0;
 
     inline vec2i pos() const { return { x, y }; }
-    inline vec2i size() const { return { wsize, wsize }; }
+    inline vec2i size() const { return {wsize, hsize ? hsize : wsize}; }
 
     bool clicked() {
         const bool c = was_clicked;
@@ -35,7 +37,7 @@ struct arrow_hold_state {
     time_millis last_step = 0;
 };
 
-bool arrow_button_fires(arrow_hold_state& hold, uint32_t id, bool allow_repeat, const mouse* m);
+bool arrow_button_fires(arrow_hold_state& hold, uint32_t id, const arrow_button& button, const mouse* m);
 
 void arrow_buttons_draw(arrow_button* buttons, int num_buttons, bool tiny = false, vec2i base_offset = {0, 0});
 

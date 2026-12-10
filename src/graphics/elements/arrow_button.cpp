@@ -8,6 +8,8 @@ static const int REPEATS[] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0,
                               0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0};
 
 static constexpr time_millis kRepeatStepMs = 30;
+static constexpr time_millis kScrollRepeatInitialMs = 300;
+static constexpr time_millis kScrollRepeatMs = 50;
 
 // ---------------------------------------------------------------------------
 // config / image bundle
@@ -32,8 +34,8 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_arrowbutton_options) {
     assert(g_arrow_button_images.arrow_button_tiny_down.valid() && "Incorrect image desc loaded");
 }
 
-bool arrow_button_fires(arrow_hold_state& hold, uint32_t id, bool allow_repeat, const mouse* m) {
-    if (!allow_repeat) {
+bool arrow_button_fires(arrow_hold_state& hold, uint32_t id, const arrow_button& button, const mouse* m) {
+    if (!button.allow_repeat) {
         hold = {};
         return m->left.went_up;
     }
@@ -52,6 +54,17 @@ bool arrow_button_fires(arrow_hold_state& hold, uint32_t id, bool allow_repeat, 
     if (hold.held_id != id) {
         hold = {id, 0, hold.last_step};
     }
+
+    if (button.scroll_repeat) {
+        const time_millis delay = hold.repeats ? kScrollRepeatMs : kScrollRepeatInitialMs;
+        if (now - hold.last_step < delay) {
+            return false;
+        }
+        hold.last_step = now;
+        hold.repeats = 1;
+        return true;
+    }
+
     if (now - hold.last_step < kRepeatStepMs) {
         return false;
     }
