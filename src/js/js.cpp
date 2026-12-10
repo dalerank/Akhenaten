@@ -57,6 +57,7 @@ struct {
     hvector<vfs::path, 16> files2load;
     std::unordered_set<std::string> queued_files;
     std::unordered_set<std::string> loaded_files;
+    std::vector<std::string> load_order;
     int have_error;
     bool reset_requested = false;
     bool requeue_mods = false;
@@ -738,7 +739,9 @@ bool js_vm_sync(const xstring &mission_id) {
         }
         js_vm_load_file_and_exec(vm.files2load[i]);
         if (!key.empty()) {
-            vm.loaded_files.insert(key);
+            if (vm.loaded_files.insert(key).second) {
+                vm.load_order.push_back(key);
+            }
         }
     }
 
@@ -835,15 +838,13 @@ static bool ui_relayout_ready() {
 static void js_vm_reload_ui_layouts() {
     vm.ui_relayout_only = vm.files2load.empty();
     std::vector<std::string> files;
-    for (const auto &key : vm.loaded_files) {
+    for (const auto& key : vm.load_order) {
         const size_t slash = key.find_last_of("/\\:");
         const size_t name_start = (slash == std::string::npos) ? 0 : slash + 1;
         if (key.compare(name_start, 3, "ui_") == 0) {
             files.push_back(key);
         }
     }
-    // loaded_files is unordered; keep reloads deterministic.
-    std::sort(files.begin(), files.end());
     for (const auto &file : files) {
         js_vm_queue_file(file.c_str(), true);
     }
@@ -1084,6 +1085,7 @@ void js_reset_vm_state() {
     vm.files2load.clear();
     vm.queued_files.clear();
     vm.loaded_files.clear();
+    vm.load_order.clear();
     vm.have_error = 0;
     vm.reset_requested = false;
     vm.requeue_mods = true;
