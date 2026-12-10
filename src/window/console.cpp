@@ -9,7 +9,6 @@
 #include "widget/debug_console.h"
 #include "graphics/font.h"
 #include "building/construction/build_planner.h"
-#include "graphics/elements/image_button.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/elements/panel.h"
 #include "graphics/elements/ui.h"
@@ -22,13 +21,8 @@
 
 #include "js/js_game.h"
 
-static void send_command(int param1, int param2);
-static void button_back(int param1, int param2);
-
-static image_button image_buttons[] = {
-    {0, 2, 31, 20, IB_NORMAL, PACK_GENERAL, 90, 8, button_back, button_none, 0, 0, 1},
-    {305, 0, 27, 27, IB_NORMAL, PACK_GENERAL, 193, 4, send_command, button_none, 1, 0, 1}
-};
+static void send_command();
+static void button_back();
 
 static input_box command_input = {160, 208, 20, 2, FONT_NORMAL_WHITE_ON_DARK};
 
@@ -47,8 +41,13 @@ static void draw_foreground(int) {
     input_box_draw(&command_input);
     ui::register_input_box(&command_input);
 
-    image_buttons_push_commands(base + vec2i{159, 249}, image_buttons, 2);
-    ui::image_buttons(image_buttons, 2, base + vec2i{159, 249});
+    const vec2i buttons = base + vec2i{159, 249};
+    if (ui::sprite_button({PACK_GENERAL, 90, 8}, buttons + vec2i{0, 2}, {31, 20}).clicked) {
+        button_back();
+    }
+    if (ui::sprite_button({PACK_GENERAL, 193, 4}, buttons + vec2i{305, 0}, {27, 27}).clicked) {
+        send_command();
+    }
 }
 
 static void handle_input(const mouse* m, const hotkeys* h) {
@@ -57,24 +56,24 @@ static void handle_input(const mouse* m, const hotkeys* h) {
     }
 
     if (input_box_is_accepted(&command_input)) {
-        send_command(0, 0);
+        send_command();
         return;
     }
 
     if (input_go_back_requested(m, h)) {
-        button_back(0, 0);
+        button_back();
     }
 }
 
-static void button_back(int param1, int param2) {
+static void button_back() {
     input_box_stop(&command_input);
     window_go_back();
 }
 
-static void send_command(int param1, int param2) {
+static void send_command() {
     xstring command_copy;
     command_copy = (pcstr)command_input.text;
-    button_back(0, 0);
+    button_back();
     logs::info("Command received: %s", command_copy.c_str());
     events::emit(event_city_warning{ command_copy });
     run_debug_command(command_copy.c_str());

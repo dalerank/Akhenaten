@@ -82,7 +82,7 @@ static void stop(int paused) {
 static void draw_background(int) {
     window_editor_map_draw_all();
     ui::clear_active_elements();
-    widget_sidebar_editor_register_buttons(2);
+    widget_sidebar_editor_buttons(2);
 }
 
 static void draw_foreground(int) {

@@ -71,7 +71,7 @@ static void init(int submenu) {
 static void draw_background(int) {
     window_editor_map_draw_panels();
     ui::clear_active_elements();
-    widget_sidebar_editor_register_buttons(17);
+    widget_sidebar_editor_buttons(17);
 }
 
 static int get_sidebar_x_offset(void) {
@@ -189,4 +189,8 @@ void window_editor_build_menu_show(int submenu) {
         handle_input
     };
     window_show(&window);
+}
+
+int window_editor_build_menu_open_submenu() {
+    return g_window_manager.window_is("window_editor_build_menu") ? g_editor_build_menu_data.selected_submenu : -1;
 }

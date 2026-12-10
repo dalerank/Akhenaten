@@ -107,22 +107,12 @@ void reset_ui_command_queue();
     }
 
     struct universal_button {
-        enum e_btn_type { unknown = -1, generic = 0, image, arrow, image_list };
+        enum e_btn_type { unknown = -1, generic = 0, image, arrow };
         e_btn_type type = unknown;
         uint32_t id = 0;
         generic_button g_button;
         image_button i_button;
         arrow_button a_button;
-        image_button* i_list = nullptr;
-        int list_count = 0;
-        vec2i list_pos = {0, 0};
-
-        mouse list_mouse(const mouse* m) const {
-            mouse local = *m;
-            local.x -= list_pos.x;
-            local.y -= list_pos.y;
-            return local;
-        }
 
         bool handle_mouse(const mouse* m, vec2i offset) {
             (void)offset;
@@ -135,8 +125,6 @@ void reset_ui_command_queue();
                 return !!image_buttons_handle_mouse(m, vec2i{0, 0}, &i_button, 1, &tmp_btn);
             case arrow:
                 return is_under(m) && (m->left.went_down || m->left.went_up);
-            case image_list:
-                return image_buttons_handle_mouse(m, list_pos, i_list, list_count, &tmp_btn);
             default:
                 assert(false);
             }
@@ -152,8 +140,6 @@ void reset_ui_command_queue();
                 return i_button._tooltip.c_str();
             case arrow:
                 return a_button._tooltip.c_str();
-            case image_list:
-                return "";
             default:
                 assert(false);
             }
@@ -169,8 +155,6 @@ void reset_ui_command_queue();
                 return {i_button.x, i_button.y};
             case arrow:
                 return {a_button.x, a_button.y};
-            case image_list:
-                return list_pos;
             default:
                 assert(false);
             }
@@ -179,16 +163,6 @@ void reset_ui_command_queue();
         }
 
         bool is_under(const mouse* m) const {
-            if (type == image_list) {
-                for (int i = 0; i < list_count; ++i) {
-                    const image_button& b = i_list[i];
-                    const vec2i p = list_pos + vec2i{b.x, b.y};
-                    if (b.enabled && p.x <= m->x && p.x + b.width > m->x && p.y <= m->y && p.y + b.height > m->y) {
-                        return true;
-                    }
-                }
-                return false;
-            }
             const vec2i p = pos();
             const vec2i s = size();
             if (p.x > m->x || p.x + s.x <= m->x || p.y > m->y || p.y + s.y <= m->y) {
@@ -212,14 +186,6 @@ void reset_ui_command_queue();
                 return {i_button.width, i_button.height};
             case arrow:
                 return a_button.size();
-            case image_list: {
-                vec2i mx{0, 0};
-                for (int i = 0; i < list_count; ++i) {
-                    const vec2i end{i_list[i].x + i_list[i].width, i_list[i].y + i_list[i].height};
-                    mx = {std::max(mx.x, end.x), std::max(mx.y, end.y)};
-                }
-                return mx;
-            }
             default:
                 assert(false);
             }
@@ -257,14 +223,9 @@ void reset_ui_command_queue();
             case arrow:
                 a_button = o.a_button;
                 break;
-            case image_list:
-                break;
             default:
                 assert(false);
             }
-            i_list = o.i_list;
-            list_count = o.list_count;
-            list_pos = o.list_pos;
         }
 
         universal_button(const generic_button& b) {
@@ -922,13 +883,23 @@ generic_button& ui::large_button(pcstr label, vec2i pos, vec2i size, e_font font
     return gbutton;
 }
 
-void ui::image_buttons(image_button* buttons, int count, vec2i pos) {
-    universal_button list;
-    list.type = universal_button::image_list;
-    list.i_list = buttons;
-    list.list_count = count;
-    list.list_pos = g_state.offset() + pos;
-    add_button(list);
+ui::button_state ui::sprite_button(image_desc desc, vec2i pos, vec2i size, UiFlags flags) {
+    const vec2i p = g_state.offset() + pos;
+    const bool enabled = !(flags & UiFlags_Readonly);
+    universal_button& b = add_button(image_button{p.x, p.y, size.x, size.y, IB_NORMAL, (uint32_t)desc.pack,
+      (uint32_t)desc.id, desc.offset, button_none, button_none, 0, 0, enabled});
+    const button_state state{b.is_under(&mouse::get()), b.i_button.take_click(), b.i_button.take_rclick()};
+
+    int image_id = image_id_from_group(desc.pack, desc.id) + desc.offset;
+    if (!enabled) {
+        image_id += 3;
+    } else if ((state.hovered && mouse::get().left.is_down) || !!(flags & UiFlags_Selected)) {
+        image_id += 2;
+    } else if (state.hovered) {
+        image_id += 1;
+    }
+    image_abs(image_id, p);
+    return state;
 }
 
 void ui::register_input_box(input_box* box) {

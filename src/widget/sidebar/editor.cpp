@@ -3,7 +3,6 @@
 #include "editor/tool.h"
 #include "graphics/image.h"
 #include "graphics/font.h"
-#include "graphics/elements/image_button.h"
 #include "graphics/elements/ui.h"
 #include "graphics/view/view.h"
 #include "graphics/elements/lang_text.h"
@@ -23,37 +22,72 @@
 
 #define MINIMAP_Y_OFFSET 30
 
-static void button_build_tool(int tool, int param2);
-static void button_build_menu(int submenu, int param2);
+static void button_build_tool(int tool);
+static void button_build_menu(int submenu);
+static void button_attributes(int show);
 
-static void button_attributes(int show, int param2);
+enum e_sidebar_action { SIDEBAR_ATTRIBUTES, SIDEBAR_TOOL, SIDEBAR_MENU };
 
-static image_button buttons_build[] = {
-  {7, 123, 71, 23, IB_NORMAL, GROUP_EDITOR_SIDEBAR_BUTTONS, 45, button_attributes, button_none, 0, 0, 1},
-  {84, 123, 71, 23, IB_NORMAL, GROUP_EDITOR_SIDEBAR_BUTTONS, 48, button_attributes, button_none, 1, 0, 1},
-  {13, 267, 39, 26, IB_NORMAL, GROUP_EDITOR_SIDEBAR_BUTTONS, 0, button_build_tool, button_none, TOOL_GRASS, 0, 1},
-  {63, 267, 39, 26, IB_NORMAL, GROUP_EDITOR_SIDEBAR_BUTTONS, 3, button_build_tool, button_none, TOOL_TREES, 0, 1},
-  {113, 267, 39, 26, IB_NORMAL, GROUP_EDITOR_SIDEBAR_BUTTONS, 6, button_build_tool, button_none, TOOL_WATER, 0, 1},
-  {13, 303, 39, 26, IB_BUILD, GROUP_EDITOR_SIDEBAR_BUTTONS, 21, button_build_menu, button_none, MENU_ELEVATION, 0, 1},
-  {63, 303, 39, 26, IB_NORMAL, GROUP_EDITOR_SIDEBAR_BUTTONS, 12, button_build_tool, button_none, TOOL_SHRUB, 0, 1},
-  {113, 303, 39, 26, IB_NORMAL, GROUP_EDITOR_SIDEBAR_BUTTONS, 15, button_build_tool, button_none, TOOL_ROCKS, 0, 1},
-  {13, 339, 39, 26, IB_NORMAL, GROUP_EDITOR_SIDEBAR_BUTTONS, 18, button_build_tool, button_none, TOOL_MEADOW, 0, 1},
-  {63, 339, 39, 26, IB_NORMAL, GROUP_EDITOR_SIDEBAR_BUTTONS, 30, button_build_tool, button_none, TOOL_ROAD, 0, 1},
-  {113, 339, 39, 26, IB_BUILD, GROUP_EDITOR_SIDEBAR_BUTTONS, 24, button_build_menu, button_none, MENU_BRUSH_SIZE, 0, 1},
-  {13, 375, 39, 26, IB_NORMAL, GROUP_EDITOR_SIDEBAR_BUTTONS, 9, button_build_tool, button_none, TOOL_EARTHQUAKE_POINT, 0, 1},
-  {63, 375, 39, 26, IB_BUILD, GROUP_EDITOR_SIDEBAR_BUTTONS, 39, button_build_menu, button_none, MENU_INVASION_POINTS, 0, 1},
-  {113, 375, 39, 26, IB_BUILD, GROUP_EDITOR_SIDEBAR_BUTTONS, 42, button_build_menu, button_none, MENU_PEOPLE_POINTS, 0, 1},
-  {13, 411, 39, 26, IB_BUILD, GROUP_EDITOR_SIDEBAR_BUTTONS, 33, button_build_menu, button_none, MENU_RIVER_POINTS, 0, 1},
-  {63, 411, 39, 26, IB_BUILD, GROUP_EDITOR_SIDEBAR_BUTTONS, 27, button_build_menu, button_none, MENU_NATIVE_BUILDINGS, 0, 1},
-  {113, 411, 39, 26, IB_BUILD, GROUP_EDITOR_SIDEBAR_BUTTONS, 51, button_build_menu, button_none, MENU_ANIMAL_POINTS, 0, 1},
+struct sidebar_button_t {
+    vec2i pos;
+    vec2i size;
+    int image_offset;
+    e_sidebar_action action;
+    int param;
+};
+
+static const sidebar_button_t sidebar_buttons[] = {
+  {{7, 123}, {71, 23}, 45, SIDEBAR_ATTRIBUTES, 0},
+  {{84, 123}, {71, 23}, 48, SIDEBAR_ATTRIBUTES, 1},
+  {{13, 267}, {39, 26}, 0, SIDEBAR_TOOL, TOOL_GRASS},
+  {{63, 267}, {39, 26}, 3, SIDEBAR_TOOL, TOOL_TREES},
+  {{113, 267}, {39, 26}, 6, SIDEBAR_TOOL, TOOL_WATER},
+  {{13, 303}, {39, 26}, 21, SIDEBAR_MENU, MENU_ELEVATION},
+  {{63, 303}, {39, 26}, 12, SIDEBAR_TOOL, TOOL_SHRUB},
+  {{113, 303}, {39, 26}, 15, SIDEBAR_TOOL, TOOL_ROCKS},
+  {{13, 339}, {39, 26}, 18, SIDEBAR_TOOL, TOOL_MEADOW},
+  {{63, 339}, {39, 26}, 30, SIDEBAR_TOOL, TOOL_ROAD},
+  {{113, 339}, {39, 26}, 24, SIDEBAR_MENU, MENU_BRUSH_SIZE},
+  {{13, 375}, {39, 26}, 9, SIDEBAR_TOOL, TOOL_EARTHQUAKE_POINT},
+  {{63, 375}, {39, 26}, 39, SIDEBAR_MENU, MENU_INVASION_POINTS},
+  {{113, 375}, {39, 26}, 42, SIDEBAR_MENU, MENU_PEOPLE_POINTS},
+  {{13, 411}, {39, 26}, 33, SIDEBAR_MENU, MENU_RIVER_POINTS},
+  {{63, 411}, {39, 26}, 27, SIDEBAR_MENU, MENU_NATIVE_BUILDINGS},
+  {{113, 411}, {39, 26}, 51, SIDEBAR_MENU, MENU_ANIMAL_POINTS},
 };
 
 int sidebar_common_get_x_offset_expanded() {
     return screen_width() - 186;
 }
 
-static void draw_buttons(void) {
-    image_buttons_push_commands({sidebar_common_get_x_offset_expanded(), TOP_MENU_HEIGHT}, buttons_build, 17);
+void widget_sidebar_editor_buttons(int interactive_count) {
+    const vec2i base{sidebar_common_get_x_offset_expanded(), TOP_MENU_HEIGHT};
+    const int open_submenu = window_editor_build_menu_open_submenu();
+    int index = 0;
+    for (const sidebar_button_t& b : sidebar_buttons) {
+        const image_desc image{GROUP_EDITOR_SIDEBAR_BUTTONS, (int16_t)b.image_offset};
+        if (index++ >= interactive_count) {
+            ui::image_abs(image.tid(), base + b.pos);
+            continue;
+        }
+
+        const bool selected = b.action == SIDEBAR_MENU && b.param == open_submenu;
+        if (!ui::sprite_button(image, base + b.pos, b.size, selected ? UiFlags_Selected : UiFlags_None).clicked) {
+            continue;
+        }
+
+        switch (b.action) {
+        case SIDEBAR_ATTRIBUTES:
+            button_attributes(b.param);
+            break;
+        case SIDEBAR_TOOL:
+            button_build_tool(b.param);
+            break;
+        case SIDEBAR_MENU:
+            button_build_menu(b.param);
+            break;
+        }
+    }
 }
 
 static void draw_status(void) {
@@ -134,19 +168,14 @@ void widget_sidebar_editor_draw_background() {
     int image_base = side_panel.tid();
     int x_offset = sidebar_common_get_x_offset_expanded();
     ui::eimage(image_base, {x_offset, TOP_MENU_HEIGHT});
-    draw_buttons();
+    widget_sidebar_editor_buttons(0);
     widget_minimap_draw({x_offset + MINIMAP_X_OFFSET, MINIMAP_Y_OFFSET}, 1);
     draw_status();
     sidebar_common_draw_relief({ x_offset, SIDEBAR_MAIN_SECTION_HEIGHT + TOP_MENU_HEIGHT }, relief_block);
 }
 
-void widget_sidebar_editor_register_buttons(int count) {
-    ui::image_buttons(buttons_build, count, {sidebar_common_get_x_offset_expanded(), TOP_MENU_HEIGHT});
-}
-
 void widget_sidebar_editor_draw_foreground(void) {
-    draw_buttons();
-    widget_sidebar_editor_register_buttons(17);
+    widget_sidebar_editor_buttons((int)std::size(sidebar_buttons));
     widget_minimap_draw({sidebar_common_get_x_offset_expanded() + MINIMAP_X_OFFSET, MINIMAP_Y_OFFSET}, 0);
 }
 
@@ -157,7 +186,7 @@ int widget_sidebar_editor_handle_mouse(const mouse* m) {
     return ui::handle_mouse(m);
 }
 
-static void button_attributes(int show, int param2) {
+static void button_attributes(int show) {
     if (show) {
         if (!g_window_manager.window_is("window_editor_attributes"))
             window_editor_attributes_show();
@@ -168,14 +197,13 @@ static void button_attributes(int show, int param2) {
     }
 }
 
-static void button_build_tool(int tool, int param2) {
+static void button_build_tool(int tool) {
     widget_map_editor_clear_current_tile();
     editor_tool().set_type(tool);
     if (g_window_manager.window_is("window_editor_build_menu"))
         window_editor_map_show();
-
 }
 
-static void button_build_menu(int submenu, int param2) {
+static void button_build_menu(int submenu) {
     window_editor_build_menu_show(submenu);
 }

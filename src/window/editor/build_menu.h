@@ -13,5 +13,6 @@ enum e_editor_build_menu {
 };
 
 void window_editor_build_menu_show(int submenu);
+int window_editor_build_menu_open_submenu();
 
 #endif // WINDOW_EDITOR_BUILD_MENU_H

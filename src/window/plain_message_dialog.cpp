@@ -2,7 +2,6 @@
 
 #include "core/string.h"
 #include "graphics/font.h"
-#include "graphics/elements/image_button.h"
 #include "graphics/elements/panel.h"
 #include "graphics/elements/ui.h"
 #include "graphics/image_groups.h"
@@ -10,11 +9,7 @@
 #include "graphics/window.h"
 #include "input/input.h"
 
-static void button_ok(int param1, int param2);
-
-static image_button buttons[] = {
-  {223, 140, 39, 26, IB_NORMAL, GROUP_OK_CANCEL_SCROLL_BUTTONS, 0, button_ok, button_none, 1, 0, 1},
-};
+static void button_ok();
 
 struct plain_message_dialog_t {
     xstring title;
@@ -46,8 +41,10 @@ static void draw_background(int) {
 }
 
 static void draw_foreground(int) {
-    image_buttons_push_commands(screen_state().dialog_offset + vec2i{80, 80}, buttons, 1);
-    ui::image_buttons(buttons, 1, screen_state().dialog_offset + vec2i{80, 80});
+    const vec2i base = screen_state().dialog_offset + vec2i{80, 80};
+    if (ui::sprite_button({GROUP_OK_CANCEL_SCROLL_BUTTONS}, base + vec2i{223, 140}, {39, 26}).clicked) {
+        button_ok();
+    }
 }
 
 static void close(void) {
@@ -61,7 +58,7 @@ static void handle_input(const mouse* m, const hotkeys* h) {
         close();
 }
 
-static void button_ok(int param1, int param2) {
+static void button_ok() {
     close();
 }
 

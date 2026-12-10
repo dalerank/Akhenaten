@@ -284,7 +284,7 @@ namespace ui {
     };
     button_state invisible_button(vec2i pos, vec2i size);
     button_state border_button(vec2i pos, vec2i size);
-    void image_buttons(image_button* buttons, int count, vec2i pos = {0, 0});
+    button_state sprite_button(image_desc desc, vec2i pos, vec2i size, UiFlags flags = UiFlags_None);
     button_state arrow_image_button(int image_id, vec2i pos, int size);
     void register_input_box(::input_box* box);
     pcstr button_tooltip(uint32_t id);
