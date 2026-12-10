@@ -22,8 +22,6 @@
 #include "grid/terrain.h"
 #include "core/calc.h"
 #include "core/log.h"
-
-#include <algorithm>
 #include "city/city.h"
 #include "city/city_figures.h"
 #include "city/city_buildings.h"
