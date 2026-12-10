@@ -140,8 +140,17 @@ function run_test() {
 }
 
 function check_valid() {
-    return __test_find_inlog('bribe_flag_off_refuse')
-        && __test_find_inlog('bribe_ok')
-        && __test_find_inlog('bribe_no_completed_tag')
-        && __test_find_inlog('bribe_kingdome_banned_ok')
+    var ok = ['bribe_flag_off_refuse', 'bribe_ok', 'bribe_no_completed_tag', 'bribe_kingdome_banned_ok']
+    var failed = ['bribe_flag_off_refuse_fail', 'bribe_ok_fail', 'bribe_no_completed_tag_fail', 'bribe_kingdome_banned_fail']
+    for (var i = 0; i < failed.length; i++) {
+        if (__test_find_inlog('[test-marker] ' + failed[i])) {
+            return false
+        }
+    }
+    for (var j = 0; j < ok.length; j++) {
+        if (!__test_find_inlog('[test-marker] ' + ok[j])) {
+            return false
+        }
+    }
+    return true
 }

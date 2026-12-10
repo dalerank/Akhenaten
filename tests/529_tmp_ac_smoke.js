@@ -32,4 +32,6 @@
     log_info("AC redefine smoke fails=" + fails)
     __test_signal_ready()
 }
-function check_valid() { return true }
+function check_valid() {
+    return __test_find_inlog("AC redefine smoke fails=0")
+}

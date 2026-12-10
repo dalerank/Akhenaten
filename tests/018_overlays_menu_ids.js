@@ -136,10 +136,12 @@ function run_test() {
 }
 
 function check_valid() {
-    // Markers written by run_test; also assert flood-basin overlay id is in range.
-    if (OVERLAY_FLOOD_BASIN <= OVERLAY_NONE || OVERLAY_FLOOD_BASIN >= OVERLAY_SIZE) {
-        __log_info_native('[test:018] FAIL: OVERLAY_FLOOD_BASIN invalid')
-        return false
+    var markers = ['overlays_menu_ids_ok', 'overlays_hotkeys_ok', 'overlays_stocks_ok', 'overlays_helpers_ok']
+    for (var i = 0; i < markers.length; i++) {
+        if (!__test_find_inlog('[test-marker] ' + markers[i])) {
+            __log_info_native('[test:018] FAIL: missing marker ' + markers[i])
+            return false
+        }
     }
     return true
 }
