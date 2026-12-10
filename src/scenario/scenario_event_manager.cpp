@@ -209,18 +209,21 @@ void event_ph_t::archive_load(archive arch) {
     }
 }
 
-void event_manager_t::load_mission_metadata(const mission_id_t &missionid) {
-    auto& sc_events = scenario_events_data();
-
-    // Events come only from the mission script; whatever the map/pak loaded is dropped.
+static bool mission_enables_scenario_events(const mission_id_t& missionid) {
     bool enable_scenario_events = false;
     g_config_arch.r_section(missionid, [&] (archive arch) {
         enable_scenario_events = arch.r_bool("enable_scenario_events", false);
     });
+    return enable_scenario_events;
+}
 
+void event_manager_t::load_mission_metadata(const mission_id_t& missionid) {
+    auto& sc_events = scenario_events_data();
+
+    // Events come only from the mission script; whatever the map/pak loaded is dropped.
     sc_events.event_list.clear();
     sc_events.event_list.push_back({}); // empty header for old-engine compatibility
-    if (!enable_scenario_events) {
+    if (!mission_enables_scenario_events(missionid)) {
         return;
     }
 
@@ -234,6 +237,12 @@ void event_manager_t::load_mission_metadata(const mission_id_t &missionid) {
         // first element should contain number of all elements
         sc_events.event_list.front().num_total_header = sc_events.event_list.size();
     });
+}
+
+void event_manager_t::load_custom_map_events(const mission_id_t& missionid) {
+    if (mission_enables_scenario_events(missionid)) {
+        load_mission_metadata(missionid);
+    }
 }
 
 void event_manager_t::create_good_request(int tag, e_resource r, int amount, int months_initial, int8_t subtype,

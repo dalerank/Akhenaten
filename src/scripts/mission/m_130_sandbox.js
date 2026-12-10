@@ -5,21 +5,22 @@
 // Gods:      Osiris (patron), Ra, Ptah, Bast — statuses come from the map; Osiris temple complex.
 // Monuments: none.
 // Trade:     can open — Waset, Men-nefer (both by sea); trade later — Byblos, Meidum, Henen-nesw, Abedju,
-//            Kebet, Dakhla Oasis, Behdet, Abu, Kerma (goods and limits below, kept for the map's route events);
+//            Kebet, Dakhla Oasis, Behdet, Abu, Kerma (each can trade once its new trade route event fires);
 //            display only — Buhen, Jericho, Dunqul Oasis, Kharga Oasis. Our city is Menat Khufu.
 // Enemies:   none — no invasion points, no military buildings.
-// Timeline:  the map's own events: new trade routes y1 Byblos, y3 Meidum, y5 Henen-nesw, y12 Abedju, y18 Kebet,
-//            y25 Dakhla Oasis, y30 Behdet, y45 Abu, y54 Kerma; y9 demand rises for chickpeas (Men-nefer route)
-//            and limestone or granite (Waset route).
+// Timeline:  new trade routes y1m0 Byblos, y3m1 Meidum, y5m2 Henen-nesw, y12m3 Abedju, y18m4 Kebet, y25m5 Dakhla
+//            Oasis, y30m6 Behdet, y45m7 Abu, y54m8 Kerma (the player still pays to open each route); demand rises
+//            y9m9 for chickpeas (Men-nefer route), y9m10 for granite (Waset route).
 //
 // Notes for developers:
 // - The building list is what OG building_menu_update enables for this map: the map's editor flags (no
 //   walls, towers, gatehouses, recruiter, forts, academy, chariot maker, warship or transport wharf), the
 //   goods Menat Khufu sells (farms and raw materials) and rank 9 (city palace, dynasty mansion).
 // - No guilds: OG shows them only while a monument needs them, and the map has no monument.
-// - A custom map keeps the events it was saved with (post_load reads mission events only for campaign
-//   missions). OG finds the city of a route event by its route; the engine reads event.city_id, which in
-//   this map is the months_margin byte (8 = Dahshur, not on this map), so the route events change nothing.
+// - events[] are Sandbox.map's own events (map index i); they replace the events saved in the map. An event
+//   finds its city by the route in location_fields, as OG does. Years and the demand-change good are the
+//   values saved in the map; OG rolls them again at start from the map's ranges (y12 from 9..12, y18 15..18,
+//   y25 19..28, y30 29..38, y45 39..48, y54 50..74, y9m9 7..9, y9m10 9..13; the good limestone or granite).
 
 mission130 { // Sandbox.map — Just city-building
 	selection_title : "Sandbox"
@@ -28,6 +29,184 @@ mission130 { // Sandbox.map — Just city-building
 	initial_funds [40000, 26667, 20000, 13333, 10667]
 	rescue_loans [20000, 13333, 10000, 6667, 5333]
 	debt_interest [20, 20, 20, 20, 20]
+
+	enable_scenario_events : true
+	events [
+		{ // map i=0, route 3 Byblos
+			type : EVENT_TYPE_CITY_STATUS_CHANGE
+			time { year : 1, month : 0 }
+			item { value : 1 }
+			amount { value : 5 }
+			months_initial : 2
+			location_fields [ 3, 3, -1, -1 ]
+			event_trigger_type : EVENT_TRIGGER_ONCE
+			tag_id : 0
+			on_completed_action : -1
+			on_refusal_action : -1
+			on_too_late_action : -1
+			on_defeat_action : -1
+			sender_faction : 0
+			subtype : EVENT_SUBTYPE_NEW_TRADE_ROUTE
+		}
+		{ // map i=1, route 4 Meidum
+			type : EVENT_TYPE_CITY_STATUS_CHANGE
+			time { year : 3, month : 1 }
+			item { value : 1 }
+			amount { value : 7 }
+			months_initial : 2
+			location_fields [ 4, 4, -1, -1 ]
+			event_trigger_type : EVENT_TRIGGER_ONCE
+			tag_id : 1
+			on_completed_action : -1
+			on_refusal_action : -1
+			on_too_late_action : -1
+			on_defeat_action : -1
+			sender_faction : 0
+			subtype : EVENT_SUBTYPE_NEW_TRADE_ROUTE
+		}
+		{ // map i=2, route 5 Henen-nesw
+			type : EVENT_TYPE_CITY_STATUS_CHANGE
+			time { year : 5, month : 2 }
+			item { value : 1 }
+			amount { value : 7 }
+			months_initial : 2
+			location_fields [ 5, 5, -1, -1 ]
+			event_trigger_type : EVENT_TRIGGER_ONCE
+			tag_id : 2
+			on_completed_action : -1
+			on_refusal_action : -1
+			on_too_late_action : -1
+			on_defeat_action : -1
+			sender_faction : 0
+			subtype : EVENT_SUBTYPE_NEW_TRADE_ROUTE
+		}
+		{ // map i=3, route 6 Abedju
+			type : EVENT_TYPE_CITY_STATUS_CHANGE
+			time { year : 12, month : 3 }
+			item { value : 1 }
+			amount { value : 8 }
+			months_initial : 2
+			location_fields [ 6, 6, -1, -1 ]
+			event_trigger_type : EVENT_TRIGGER_ONCE
+			tag_id : 3
+			on_completed_action : -1
+			on_refusal_action : -1
+			on_too_late_action : -1
+			on_defeat_action : -1
+			sender_faction : 0
+			subtype : EVENT_SUBTYPE_NEW_TRADE_ROUTE
+		}
+		{ // map i=4, route 7 Kebet
+			type : EVENT_TYPE_CITY_STATUS_CHANGE
+			time { year : 18, month : 4 }
+			item { value : 1 }
+			amount { value : 6 }
+			months_initial : 2
+			location_fields [ 7, 7, -1, -1 ]
+			event_trigger_type : EVENT_TRIGGER_ONCE
+			tag_id : 4
+			on_completed_action : -1
+			on_refusal_action : -1
+			on_too_late_action : -1
+			on_defeat_action : -1
+			sender_faction : 0
+			subtype : EVENT_SUBTYPE_NEW_TRADE_ROUTE
+		}
+		{ // map i=5, route 8 Dakhla Oasis
+			type : EVENT_TYPE_CITY_STATUS_CHANGE
+			time { year : 25, month : 5 }
+			item { value : 1 }
+			amount { value : 9 }
+			months_initial : 2
+			location_fields [ 8, 8, -1, -1 ]
+			event_trigger_type : EVENT_TRIGGER_ONCE
+			tag_id : 5
+			on_completed_action : -1
+			on_refusal_action : -1
+			on_too_late_action : -1
+			on_defeat_action : -1
+			sender_faction : 0
+			subtype : EVENT_SUBTYPE_NEW_TRADE_ROUTE
+		}
+		{ // map i=6, route 9 Behdet
+			type : EVENT_TYPE_CITY_STATUS_CHANGE
+			time { year : 30, month : 6 }
+			item { value : 1 }
+			amount { value : 7 }
+			months_initial : 2
+			location_fields [ 9, 9, -1, -1 ]
+			event_trigger_type : EVENT_TRIGGER_ONCE
+			tag_id : 6
+			on_completed_action : -1
+			on_refusal_action : -1
+			on_too_late_action : -1
+			on_defeat_action : -1
+			sender_faction : 0
+			subtype : EVENT_SUBTYPE_NEW_TRADE_ROUTE
+		}
+		{ // map i=7, route 10 Abu
+			type : EVENT_TYPE_CITY_STATUS_CHANGE
+			time { year : 45, month : 7 }
+			item { value : 1 }
+			amount { value : 9 }
+			months_initial : 2
+			location_fields [ 10, 10, -1, -1 ]
+			event_trigger_type : EVENT_TRIGGER_ONCE
+			tag_id : 7
+			on_completed_action : -1
+			on_refusal_action : -1
+			on_too_late_action : -1
+			on_defeat_action : -1
+			sender_faction : 0
+			subtype : EVENT_SUBTYPE_NEW_TRADE_ROUTE
+		}
+		{ // map i=8, route 11 Kerma
+			type : EVENT_TYPE_CITY_STATUS_CHANGE
+			time { year : 54, month : 8 }
+			item { value : 1 }
+			amount { value : 8 }
+			months_initial : 2
+			location_fields [ 11, 11, -1, -1 ]
+			event_trigger_type : EVENT_TRIGGER_ONCE
+			tag_id : 8
+			on_completed_action : -1
+			on_refusal_action : -1
+			on_too_late_action : -1
+			on_defeat_action : -1
+			sender_faction : 0
+			subtype : EVENT_SUBTYPE_NEW_TRADE_ROUTE
+		}
+		{ // map i=9, route 2 Men-nefer
+			type : EVENT_TYPE_DEMAND_INCREASE
+			time { year : 9, month : 9 }
+			item { value : RESOURCE_CHICKPEAS }
+			amount { value : 5 }
+			months_initial : 2
+			location_fields [ 2, 2, -1, -1 ]
+			event_trigger_type : EVENT_TRIGGER_ONCE
+			tag_id : 9
+			on_completed_action : -1
+			on_refusal_action : -1
+			on_too_late_action : -1
+			on_defeat_action : -1
+			sender_faction : 0
+		}
+		{ // map i=10, route 1 Waset
+			type : EVENT_TYPE_DEMAND_INCREASE
+			time { year : 9, month : 10 }
+			item { value : RESOURCE_GRANITE }
+			amount { value : 9 }
+			months_initial : 2
+			location_fields [ 1, 1, -1, -1 ]
+			event_trigger_type : EVENT_TRIGGER_ONCE
+			tag_id : 10
+			on_completed_action : -1
+			on_refusal_action : -1
+			on_too_late_action : -1
+			on_defeat_action : -1
+			sender_faction : 0
+		}
+	]
 
 	env {
 		has_animals : true

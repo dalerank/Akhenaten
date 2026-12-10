@@ -93,6 +93,9 @@ void GamestateLoadDetail::post_load() {
     }
 
     scenario().load_metadata(missionid, is_new_mission);
+    if (game_session().last_loaded == e_session_custom_map) {
+        scenario().events.load_custom_map_events(missionid);
+    }
     js_register_mission_vars(scenario().vars);
 
     empire().load_mission_metadata(missionid, /*preserve_runtime=*/!is_new_mission);

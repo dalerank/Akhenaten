@@ -315,6 +315,7 @@ struct event_manager_t {
 
     xstring msg_text(int group_id, int index);
     void load_mission_metadata(const mission_id_t &missionid);
+    void load_custom_map_events(const mission_id_t& missionid);
 
     void create_good_request(int tag, e_resource r, int amount, int months_initial, int8_t subtype = 0,
                              e_event_trigger_type trigger = EVENT_TRIGGER_ONCE, int8_t city_id = -1);
