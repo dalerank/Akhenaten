@@ -47,7 +47,7 @@ static void close(void) {
 static void draw_number_button(int x, int y, int number) {
     const ui::button_state b = ui::invisible_button({x, y}, {25, 25});
     color color = b.hovered ? COLOR_FONT_BLUE : COLOR_BLACK;
-    ui::push(ui::cmd_t::draw_rect, ui::opt::Pos{vec2i{x, y}}, ui::opt::Size{vec2i{25, 25}}, ui::opt::TextColor{color});
+    ui::draw::rect(vec2i{x, y}, vec2i{25, 25}, color);
     const char number_string[2] = {char('0' + number), 0};
     ui::text_centered_abs(number_string, {x, y}, 25, FONT_NORMAL_BLUE, color);
     if (b.clicked) {
@@ -58,7 +58,7 @@ static void draw_number_button(int x, int y, int number) {
 static bool draw_text_button(vec2i pos, vec2i size, pcstr text) {
     const ui::button_state b = ui::invisible_button(pos, size);
     const color c = b.hovered ? COLOR_FONT_BLUE : COLOR_BLACK;
-    ui::push(ui::cmd_t::draw_rect, ui::opt::Pos{pos}, ui::opt::Size{size}, ui::opt::TextColor{c});
+    ui::draw::rect(pos, size, c);
     ui::text_centered_abs(text, pos + vec2i{0, 6}, size.x, FONT_SMALL_PLAIN, c);
     return b.clicked;
 }

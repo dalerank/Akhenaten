@@ -768,8 +768,7 @@ bvariant js_call_function(xstring js_ref, const bvariant_map &params) {
 void __lang_text_draw_multiline(int group, int number, int x, int y, int box_width, int font) {
     pcstr str = localization().get_string(group, number);
     if (str) {
-        ui::push(ui::cmd_t::text_multiline, ui::opt::Pos{vec2i{x, y}}, ui::opt::BoxWidth{box_width},
-          ui::opt::Font{(e_font)font}, ui::opt::TextColor{0}, ui::opt::Caption{str});
+        ui::draw::text_multiline(str, vec2i{x, y}, box_width, (e_font)font, 0);
     }
 }
 ANK_FUNCTION_6(__lang_text_draw_multiline)

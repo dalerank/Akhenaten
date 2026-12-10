@@ -8,7 +8,6 @@
 #include "graphics/screen.h"
 #include "graphics/text.h"
 
-using namespace ui::opt;
 
 static void set_text_input_rect(const input_box* box) {
     const vec2i base = screen_state().dialog_offset;
@@ -60,15 +59,14 @@ void input_box_draw(const input_box* box) {
     const int text_y = box->y + 10;
     const vec2i panel_px = {box->width_blocks * INPUT_BOX_BLOCK_SIZE, box->height_blocks * INPUT_BOX_BLOCK_SIZE};
 
-    ui::push(ui::cmd_t::panel_inner, Pos{base + vec2i{box->x, box->y}}, Size{vec2i{box->width_blocks, box->height_blocks}});
+    ui::draw::inner_panel(base + vec2i{box->x, box->y}, vec2i{box->width_blocks, box->height_blocks});
 
     if (box->multiline) {
         const int box_width_px = (box->width_blocks - 2) * INPUT_BOX_BLOCK_SIZE;
         const vec2i text_origin = base + vec2i{text_x, text_y - 3};
-        ui::push(ui::cmd_t::clip_set, Pos{base + vec2i{box->x, box->y}}, Size{panel_px});
-        ui::push(ui::cmd_t::text_multiline, Pos{text_origin}, BoxWidth{box_width_px}, Font{box->font}, TextColor{0},
-          Caption{(pcstr)box->text});
-        ui::push(ui::cmd_t::clip_reset);
+        ui::draw::clip(base + vec2i{box->x, box->y}, panel_px);
+        ui::draw::text_multiline((pcstr)box->text, text_origin, box_width_px, box->font, 0);
+        ui::draw::clip_reset();
 
         const int caret_here = keyboard().is_capturing_buffer(box->text);
         if (caret_here) {
@@ -84,8 +82,7 @@ void input_box_draw(const input_box* box) {
             ui::cursor_capture(keyboard().get_cursor_position(), keyboard().get_offset_start(),
               keyboard().get_offset_end());
         }
-        ui::push(ui::cmd_t::text_colored, Pos{base + vec2i{text_x, text_y - 3}}, Font{box->font}, TextColor{0}, BoxWidth{0},
-          Caption{(pcstr)box->text});
+        ui::draw::text_colored((pcstr)box->text, base + vec2i{text_x, text_y - 3}, box->font, 0, 0);
         if (caret_here) {
             text_draw_cursor(text_x, text_y + 1, keyboard().is_insert(), base + vec2i{text_x, text_y + 1});
             ui::cursor_consume();

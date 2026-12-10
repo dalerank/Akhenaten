@@ -69,7 +69,7 @@ static void draw_paneling() {
     auto& data = g_window_empire;
     int image_base = image_id_from_group(GROUP_EDITOR_EMPIRE_PANELS);
     // bottom panel background
-    ui::push(ui::cmd_t::clip_set, ui::opt::Pos{data.p_min}, ui::opt::Size{map_viewport_psize()});
+    ui::draw::clip(data.p_min, map_viewport_psize());
     for (int x = data.p_min.x; x < data.p_max.x; x += 70) {
         ui::eimage(image_base + 3, vec2i{x, data.p_max.y - 120});
         ui::eimage(image_base + 3, vec2i{x, data.p_max.y - 80});
@@ -97,7 +97,7 @@ static void draw_paneling() {
     ui::eimage(image_base + 2, vec2i{data.p_max.x - 16, data.p_max.y - 120});
     ui::eimage(image_base + 2, vec2i{data.p_max.x - 16, data.p_max.y - 16});
 
-    ui::push(ui::cmd_t::clip_reset);
+    ui::draw::clip_reset();
 }
 
 static void draw_background(int) {
@@ -160,8 +160,7 @@ static void window_editor_draw_map() {
     auto& data = g_window_empire;
     int viewport_width = map_viewport_width();
     int viewport_height = map_viewport_height();
-    ui::push(ui::cmd_t::clip_set, ui::opt::Pos{vec2i{data.p_min.x + 16, data.p_min.y + 16}},
-      ui::opt::Size{vec2i{viewport_width, viewport_height}});
+    ui::draw::clip(vec2i{data.p_min.x + 16, data.p_min.y + 16}, vec2i{viewport_width, viewport_height});
 
     empire_map().set_viewport(vec2i(viewport_width, viewport_height));
 
@@ -172,19 +171,15 @@ static void window_editor_draw_map() {
 
     empire().foreach_object([](int object_index, const empire_object& obj) { draw_empire_object(object_index, obj); });
 
-    ui::push(ui::cmd_t::clip_reset);
+    ui::draw::clip_reset();
 }
 
 static void push_inset_rect(vec2i start, vec2i size) {
     const vec2i end = start + size - vec2i{1, 1};
-    ui::push(ui::cmd_t::line, ui::opt::Pos{start}, ui::opt::Size{vec2i{end.x, start.y}},
-      ui::opt::TextColor{COLOR_INSET_DARK});
-    ui::push(ui::cmd_t::line, ui::opt::Pos{vec2i{end.x, start.y}}, ui::opt::Size{end},
-      ui::opt::TextColor{COLOR_INSET_LIGHT});
-    ui::push(ui::cmd_t::line, ui::opt::Pos{vec2i{start.x, end.y}}, ui::opt::Size{end},
-      ui::opt::TextColor{COLOR_INSET_LIGHT});
-    ui::push(ui::cmd_t::line, ui::opt::Pos{start}, ui::opt::Size{vec2i{start.x, end.y}},
-      ui::opt::TextColor{COLOR_INSET_DARK});
+    ui::draw::line(start, vec2i{end.x, start.y}, COLOR_INSET_DARK);
+    ui::draw::line(vec2i{end.x, start.y}, end, COLOR_INSET_LIGHT);
+    ui::draw::line(vec2i{start.x, end.y}, end, COLOR_INSET_LIGHT);
+    ui::draw::line(start, vec2i{start.x, end.y}, COLOR_INSET_DARK);
 }
 
 static void draw_resource(int resource, int trade_max, int x_offset, int y_offset) {

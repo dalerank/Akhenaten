@@ -42,11 +42,9 @@
 #include <string>
 #include <unordered_set>
 
-using namespace ui::opt;
 
 namespace ui {
 
-void reset_ui_command_queue();
 
     const xstring element::TEXTFN{"textfn"};
     const xstring element::CHECKEDFN{"checkedfn"};
@@ -449,24 +447,28 @@ void ui::begin_widget(vec2i offset, bool relative) {
 
 void ui::fill_rect(vec2i offset, vec2i size, color c) {
     const vec2i goffset = g_state.offset();
-    push(cmd_t::fill_rect, Pos{goffset + offset}, Size{size}, TextColor{c});
+    ui::draw::fill_rect(goffset + offset, size, c);
 }
 
 void ui::draw_rect(vec2i pos, vec2i size, color c) {
     const vec2i goffset = g_state.offset();
-    push(cmd_t::draw_rect, Pos{goffset + pos}, Size{size}, TextColor{c});
+    ui::draw::rect(goffset + pos, size, c);
 }
 
 void ui::image_abs(int image_id, vec2i abs_pos) {
-    push(cmd_t::image, Pos{abs_pos}, ImageId{image_id});
+    ui::draw::image(image_id, abs_pos);
 }
 
 void ui::image_abs(int image_id, vec2i abs_pos, color mask) {
-    push(cmd_t::image, Pos{abs_pos}, ImageId{image_id}, Mask{mask});
+    ui::draw::image(image_id, abs_pos, mask);
 }
 
 void ui::panel_abs(vec2i pos, vec2i size_blocks, UiFlags flags) {
-    push(!!(flags & UiFlags_PanelInner) ? cmd_t::panel_inner : cmd_t::panel_outer, Pos{pos}, Size{size_blocks});
+    if (!!(flags & UiFlags_PanelInner)) {
+        ui::draw::inner_panel(pos, size_blocks);
+    } else {
+        ui::draw::outer_panel(pos, size_blocks);
+    }
 }
 
 static int text_advance(pcstr str, e_font font) {
@@ -488,12 +490,12 @@ static bstring64 number_text(int value, char prefix, pcstr postfix) {
 }
 
 int ui::text_abs(pcstr str, vec2i pos, e_font font, color clr) {
-    push(cmd_t::text_colored, Pos{pos}, Font{font}, TextColor{clr}, BoxWidth{0}, Caption{str ? str : ""});
+    ui::draw::text_colored(str ? str : "", pos, font, clr, 0);
     return text_advance(str, font);
 }
 
 void ui::text_centered_abs(pcstr str, vec2i pos, int box_width, e_font font, color clr) {
-    push(cmd_t::text_colored, Pos{pos}, Font{font}, TextColor{clr}, BoxWidth{box_width}, Caption{str ? str : ""});
+    ui::draw::text_colored(str ? str : "", pos, font, clr, box_width);
 }
 
 int ui::number_abs(int value, char prefix, pcstr postfix, vec2i pos, e_font font, color clr) {
@@ -506,7 +508,7 @@ void ui::number_centered_abs(int value, char prefix, pcstr postfix, vec2i pos, i
 
 void ui::text_multiline(pcstr text, vec2i pos, int width, e_font font, color clr) {
     const vec2i goffset = g_state.offset();
-    push(cmd_t::text_multiline, Pos{goffset + pos}, BoxWidth{width}, Font{font}, TextColor{clr}, Caption{text});
+    ui::draw::text_multiline(text, goffset + pos, width, font, clr);
 }
 
 vec2i ui::current_offset() {
@@ -521,7 +523,7 @@ void ui::begin_frame() {
     g_state.items_window = window_get_id();
     ++g_state.frame;
     g_state.reset();
-    reset_ui_command_queue();
+    imgui_discard_pass();
     tooltipctx.set(0, "");
     tooltipctx.high_priority = 0;
 }
@@ -678,8 +680,7 @@ generic_button& ui::link(pcstr label, vec2i pos, vec2i size, e_font font, UiFlag
     auto& gbutton = g_state.buttons.back().g_button;
     int focused = is_mouse_over(gbutton, vec2i{0, 0});
 
-    push(cmd_t::text_centered, Pos{offset + pos}, BoxWidth{size.x}, Font{focused ? FONT_NORMAL_YELLOW : font},
-      Caption{label});
+    ui::draw::text_centered(label, offset + pos, size.x, focused ? FONT_NORMAL_YELLOW : font);
 
     return gbutton;
 }
@@ -718,21 +719,19 @@ generic_button& ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, 
     gbutton.clip = g_render.clip_rectangle();
 
     if (small_panel) {
-        push(cmd_t::small_panel, Pos{offset + pos}, BoxWidth{size.x / 16}, ImageId{gbutton.hovered ? 1 : 2},
-          Mask{darkened ? 0xffe0e0e0u : 0xffffffffu});
+        ui::draw::small_panel(offset + pos, size.x / 16, gbutton.hovered ? 1 : 2, darkened ? 0xffe0e0e0u : 0xffffffffu);
     } else if (hasbody) {
         if (thinborder) {
-            push(cmd_t::draw_rect, Pos{offset + pos}, Size{size}, TextColor{0xff000000});
+            ui::draw::rect(offset + pos, size, 0xff000000);
         } else {
-            push(cmd_t::button_border, Pos{offset + pos}, Size{size},
-              ImgFlagsTag{((gbutton.hovered && !darkened) ? ImgFlag_Alpha : ImgFlag_None)});
+            ui::draw::button_border(offset + pos, size, gbutton.hovered && !darkened);
         }
     } else if (hasborder) {
         if (gbutton.hovered && !darkened) {
             if (thinborder) {
-                push(cmd_t::draw_rect, Pos{offset + pos}, Size{size}, TextColor{0xff000000});
+                ui::draw::rect(offset + pos, size, 0xff000000);
             } else {
-                push(cmd_t::button_border, Pos{offset + pos}, Size{size}, ImgFlagsTag{ImgFlag_Alpha});
+                ui::draw::button_border(offset + pos, size, true);
             }
         }
     }
@@ -751,8 +750,11 @@ generic_button& ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, 
         int starty = offset.y + pos.y + (size.y - (symbolh + 2) * labels_num) / 2 + 4;
 
         for (const auto& str : labels) {
-            push(alingxcenter ? cmd_t::text_centered : cmd_t::text, Font{font}, Caption{str.c_str()},
-              Pos{vec2i{offset.x + pos.x + (alingxcenter ? 1 : 8), starty}}, BoxWidth{alingxcenter ? size.x : 0});
+            if (alingxcenter) {
+                ui::draw::text_centered(str.c_str(), vec2i{offset.x + pos.x + 1, starty}, size.x, font);
+            } else {
+                ui::draw::text(str.c_str(), vec2i{offset.x + pos.x + 8, starty}, font);
+            }
             starty += symbolh + 2;
         }
     } else if (label) {
@@ -762,8 +764,7 @@ generic_button& ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, 
             int symbolw = text_get_width("H", font);
             int lines_num = std::max<int>(1, (int)strlen(label) * symbolw / size.x);
             int centering_y_offset = (size.y - lines_num * symbolh) / 2;
-            push(cmd_t::text_rich, Font{font}, Caption{label}, Pos{offset + pos + vec2i(0, centering_y_offset)},
-              BoxWidth{size.x}, Size{vec2i(0, lines_num)}, Flags{(UiFlags)UiFlags_AlignCentered});
+            ui::draw::rich_text(label, offset + pos + vec2i(0, centering_y_offset), font, size.x, lines_num, {}, true);
         } else {
             const bool left_aligned = alingycenter || alignleft;
             vec2i txt_pos;
@@ -779,13 +780,16 @@ generic_button& ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, 
                 txt_pos = {offset.x + pos.x + 1, offset.y + pos.y + (size.y - symbolh) / 2};
                 bw = size.x;
             }
-            push(left_aligned ? cmd_t::text : cmd_t::text_centered, Font{font}, Caption{label}, Pos{txt_pos},
-              BoxWidth{bw});
+            if (left_aligned) {
+                ui::draw::text(label, txt_pos, font, bw);
+            } else {
+                ui::draw::text_centered(label, txt_pos, bw, font);
+            }
         }
     }
 
     if (darkened) {
-        push(cmd_t::shade_rect, Pos{offset + pos}, Size{size}, ImageId{0x80});
+        ui::draw::shade_rect(offset + pos, size, 0x80);
     }
 
     return gbutton;
@@ -801,15 +805,14 @@ generic_button& ui::large_button(pcstr label, vec2i pos, vec2i size, e_font font
     // type 1 = hover/selected panel chrome; red focus ring matches original Explore History.
     const int focused = subdued ? 0 : ((selected || is_mouse_over(gbutton, vec2i{0, 0})) ? 1 : 0);
 
-    push(cmd_t::large_label, Pos{offset + pos}, Size{size}, BoxWidth{size.x / 16}, ImageId{focused}, Font{font},
-      Caption{label});
+    ui::draw::large_label(label, offset + pos, size, focused, font);
 
     if (selected && !subdued) {
-        push(cmd_t::button_border, Pos{offset + pos}, Size{size}, ImgFlagsTag{ImgFlag_Alpha});
+        ui::draw::button_border(offset + pos, size, true);
     }
 
     if (subdued) {
-        push(cmd_t::shade_rect, Pos{offset + pos}, Size{size}, ImageId{0x80});
+        ui::draw::shade_rect(offset + pos, size, 0x80);
     }
 
     return gbutton;
@@ -905,10 +908,10 @@ image_button& ui::img_button(image_desc desc, vec2i pos, vec2i size, const img_b
         }
 
         if (!!(flags & UiFlags_Composite)) {
-            push(cmd_t::image_isometric, Pos{state_offset + pos}, ImageId{image_id}, Mask{COLOR_MASK_NONE});
+            ui::draw::image_isometric(image_id, state_offset + pos, COLOR_MASK_NONE);
         } else {
-            push(cmd_t::image, Pos{state_offset + pos}, ImageId{image_id}, Mask{COLOR_WHITE}, Scale{1.0f},
-              ImgFlagsTag{grayscaled ? ImgFlag_Grayscale : ImgFlag_None});
+            ui::draw::image(image_id, state_offset + pos, COLOR_WHITE, 1.0f,
+              (ImgFlags)(grayscaled ? ImgFlag_Grayscale : ImgFlag_None));
         }
     }
 
@@ -923,24 +926,20 @@ int ui::label(int group, int number, vec2i pos, e_font font, UiFlags flags, int 
 int ui::label(pcstr label, vec2i pos, e_font font, UiFlags flags, int box_width) {
     const vec2i offset = g_state.offset();
     if (!!(flags & UiFlags_AlignCentered)) {
-        push(cmd_t::text_centered, Pos{offset + pos}, Font{font}, Flags{flags}, BoxWidth{box_width},
-          Caption{label ? label : ""});
+        ui::draw::text_centered(label ? label : "", offset + pos, box_width, font);
         return box_width;
     } else if (!!(flags & UiFlags_LabelMultiline)) {
-        push(cmd_t::text_multiline, Pos{offset + pos}, BoxWidth{box_width}, Font{font}, TextColor{0},
-          Caption{label ? label : ""});
+        ui::draw::text_multiline(label ? label : "", offset + pos, box_width, font, 0);
         // Height is only known at flush; same as elabel multiline and ui::text_multiline.
         return 0;
     } else if (!!(flags & UiFlags_Rich)) {
         rich_text_t rich_text;
         rich_text.set_fonts(font, FONT_NORMAL_YELLOW);
         const int measured = rich_text.draw(label, offset + pos, box_width, 10, /*measure_only*/ true);
-        push(cmd_t::text_rich, Pos{offset + pos}, Font{font}, BoxWidth{box_width}, Size{vec2i(0, 10)},
-          Caption{label ? label : ""});
+        ui::draw::rich_text(label ? label : "", offset + pos, font, box_width, 10);
         return measured;
     } else {
-        push(cmd_t::text, Pos{offset + pos}, Font{font}, Flags{flags}, BoxWidth{box_width},
-          Caption{label ? label : ""});
+        ui::draw::text(label ? label : "", offset + pos, font, box_width);
         return text_get_width(label, font);
     }
 }
@@ -972,28 +971,26 @@ int ui::text(pcstr str, vec2i pos, e_font font, color clr) {
 
 int ui::label_year(int year, vec2i pos, e_font font) {
     const vec2i offset = g_state.offset();
-    push(cmd_t::lang_text_year, Pos{offset + pos}, Font{font}, opt::Year{year});
+    ui::draw::year(year, offset + pos, font);
     return 0;
 }
 
 int ui::label_colored(textid tx, vec2i pos, e_font font, color color, int box_width) {
     const vec2i offset = g_state.offset();
     pcstr str = localization().get_string(tx);
-    push(cmd_t::text_colored, Pos{offset + pos}, Font{font}, TextColor{color}, BoxWidth{box_width},
-      Caption{str ? str : ""});
+    ui::draw::text_colored(str ? str : "", offset + pos, font, color, box_width);
     return box_width > 0 ? box_width : text_get_width(str, font);
 }
 
 int ui::label_colored(pcstr tx, vec2i pos, e_font font, color color, int box_width) {
     const vec2i offset = g_state.offset();
-    push(cmd_t::text_colored, Pos{offset + pos}, Font{font}, TextColor{color}, BoxWidth{box_width},
-      Caption{tx ? tx : ""});
+    ui::draw::text_colored(tx ? tx : "", offset + pos, font, color, box_width);
     return box_width > 0 ? box_width : text_get_width(tx, font);
 }
 
 const image_t* ui::eimage(int imgid, vec2i pos) {
     const vec2i offset = g_state.offset();
-    push(cmd_t::image, Pos{pos + offset}, ImageId{imgid});
+    ui::draw::image(imgid, pos + offset);
     return image_get(imgid);
 }
 
@@ -1006,39 +1003,43 @@ const image_t* ui::eimage(int imgid, vec2i pos, UiFlags flags) {
     if (!!(flags & UiFlags_Mirrored)) {
         img_flags |= ImgFlag_Mirrored;
     }
-    push(cmd_t::image, Pos{pos + offset}, ImageId{imgid}, ImgFlagsTag{(ImgFlag_)img_flags});
+    ui::draw::image(imgid, pos + offset, COLOR_MASK_NONE, 1.f, (ImgFlags)img_flags);
     return image_get(imgid);
 }
 
 const image_t* ui::eimage(image_desc imgd, vec2i pos) {
     const vec2i offset = g_state.offset();
     const int tid = imgd.tid();
-    push(cmd_t::image, Pos{pos + offset}, ImageId{tid});
+    ui::draw::image(tid, pos + offset);
     return image_get(tid);
 }
 
 void ui::panel(vec2i pos, vec2i size, UiFlags flags) {
     const vec2i offset = g_state.offset();
     if (!!(flags & UiFlags_PanelOuter)) {
-        push(cmd_t::panel_outer, Pos{offset + pos}, Size{size});
+        ui::draw::outer_panel(offset + pos, size);
     } else if (!!(flags & UiFlags_PanelInner)) {
-        push(cmd_t::panel_inner, Pos{offset + pos}, Size{size});
+        ui::draw::inner_panel(offset + pos, size);
     }
 }
 
 void ui::button_border(vec2i pos, vec2i size, bool focused) {
     const vec2i offset = g_state.offset();
-    push(cmd_t::button_border, Pos{offset + pos}, Size{size}, ImgFlagsTag{focused ? ImgFlag_Alpha : ImgFlag_None});
+    ui::draw::button_border(offset + pos, size, focused);
 }
 
 void ui::line(bool hline, vec2i npos, int size, color c) {
     const vec2i offset = g_state.offset();
-    push(hline ? cmd_t::h_line : cmd_t::v_line, Pos{npos + offset}, BoxWidth{size}, TextColor{c});
+    if (hline) {
+        ui::draw::hline(npos + offset, size, c);
+    } else {
+        ui::draw::vline(npos + offset, size, c);
+    }
 }
 
 void ui::border(vec2i pos, vec2i size, int type, color c, UiFlags flags) {
     const vec2i offset = g_state.offset();
-    push(cmd_t::draw_rect, Pos{offset + pos}, Size{size}, TextColor{c});
+    ui::draw::rect(offset + pos, size, c);
 }
 
 void ui::rect(vec2i pos, vec2i size, int fill, int color, UiFlags flags) {
@@ -1046,31 +1047,31 @@ void ui::rect(vec2i pos, vec2i size, int fill, int color, UiFlags flags) {
     if (fill) {
         ui::fill_rect(offset + pos, size, fill);
     } else {
-        push(cmd_t::draw_rect, Pos{offset + pos}, Size{size}, TextColor{static_cast<uint32_t>(color)});
+        ui::draw::rect(offset + pos, size, static_cast<uint32_t>(color));
     }
 }
 
 void ui::cursor_capture(int cursor_position, int offset_start, int offset_end) {
-    push(cmd_t::cursor_capture, Pos{vec2i{cursor_position, offset_start}}, BoxWidth{offset_end});
+    ui::draw::cursor_capture(cursor_position, offset_start, offset_end);
 }
 
 void ui::cursor_consume() {
-    push_cmd(cmd_t(cmd_t::cursor_consume));
+    ui::draw::cursor_consume();
 }
 
 void ui::draw_cursor_insert(vec2i screen_pos) {
-    push(cmd_t::cursor_insert, Pos{screen_pos});
+    ui::draw::cursor_insert(screen_pos);
 }
 
 void ui::draw_cursor_block(vec2i screen_pos, int width) {
-    push(cmd_t::cursor_block, Pos{screen_pos}, BoxWidth{width});
+    ui::draw::cursor_block(screen_pos, width);
 }
 
 void ui::icon(vec2i pos, e_resource res, UiFlags flags) {
     const vec2i offset = g_state.offset();
     const int image_id = image_id_resource_icon(res);
     const ImgFlag_ img_flags = !!(flags & UiFlags_Grayscale) ? ImgFlag_Grayscale : ImgFlag_None;
-    push(cmd_t::image, Pos{offset + pos}, ImageId{image_id}, Mask{COLOR_WHITE}, Scale{1.0f}, ImgFlagsTag{img_flags});
+    ui::draw::image(image_id, offset + pos, COLOR_WHITE, 1.0f, (ImgFlags)img_flags);
     if (!!(flags & UiFlags_Outline)) {
         const image_t* img = image_get(image_id);
         ui::draw_rect(pos - vec2i{1, 1}, vec2i{img->width, img->height} + vec2i{2, 2}, COLOR_BLACK);
@@ -1095,7 +1096,7 @@ arrow_button& ui::arw_button(vec2i pos, bool down, bool tiny, UiFlags_ flags) {
 
     const bool darkened = !!(flags & UiFlags_Darkened);
     if (darkened) {
-        push(cmd_t::shade_rect, Pos{offset + pos}, Size{vec2i{size, size}}, ImageId{0x80});
+        ui::draw::shade_rect(offset + pos, vec2i{size, size}, 0x80);
     }
 
     return abutton;
@@ -1387,24 +1388,24 @@ void ui::widget::end_widget() {
 
 void ui::widget::set_clip_rectangle(vec2i pos, vec2i size) {
     const vec2i offset = g_state.offset();
-    push(cmd_t::clip_set, Pos{pos + offset}, Size{size});
+    ui::draw::clip(pos + offset, size);
 }
 
 void ui::widget::set_clip_rectangle(const element& e) {
     const vec2i offset = g_state.offset();
-    push(cmd_t::clip_set, Pos{e.pos + offset}, Size{e.pxsize()});
+    ui::draw::clip(e.pos + offset, e.pxsize());
 }
 
 void ui::widget::reset_clip_rectangle() {
-    push_cmd(cmd_t(cmd_t::clip_reset));
+    ui::draw::clip_reset();
 }
 
 void ui::widget::line(bool hline, vec2i npos, int size, color c) {
     const vec2i offset = g_state.offset();
     if (hline) {
-        push(cmd_t::h_line, Pos{npos + offset}, BoxWidth{size}, TextColor{c});
+        ui::draw::hline(npos + offset, size, c);
     } else {
-        push(cmd_t::v_line, Pos{npos + offset}, BoxWidth{size}, TextColor{c});
+        ui::draw::vline(npos + offset, size, c);
     }
 }
 
@@ -1416,7 +1417,7 @@ void ui::eimg::draw(UiFlags flags) {
     float draw_scale = 1.f;
 
     if (isometric) {
-        push(cmd_t::image_isometric, Pos{scr_pos}, ImageId{img_desc.tid()}, Mask{COLOR_MASK_NONE});
+        ui::draw::image_isometric(img_desc.tid(), scr_pos, COLOR_MASK_NONE);
         if (!_tooltip.empty() && (hit_size.x <= 0 || hit_size.y <= 0)) {
             img = image_get(img_desc);
             if (img) {
@@ -1444,7 +1445,7 @@ void ui::eimg::draw(UiFlags flags) {
         hit_pos = rpos + ui::current_offset();
         if (draw_scale != 1.f && img) {
             hit_size = {(int)(img->width * draw_scale), (int)(img->height * draw_scale)};
-            push(cmd_t::image, Pos{hit_pos}, ImageId{img_desc.tid()}, Scale{draw_scale});
+            ui::draw::image(img_desc.tid(), hit_pos, COLOR_MASK_NONE, draw_scale);
         } else {
             if ((hit_size.x <= 0 || hit_size.y <= 0) && img) {
                 hit_size = {img->width, img->height};
@@ -1592,12 +1593,7 @@ void ui::eimg_queue::draw_one(image_desc desc, color mask) const {
         }
     }
 
-    ui::push(cmd_t::image,
-             Pos{rpos + ui::current_offset()},
-             ImageId{tid},
-             Mask{mask},
-             Scale{draw_scale},
-             ImgFlagsTag{ImgFlag_Alpha});
+    ui::draw::image(tid, rpos + ui::current_offset(), mask, draw_scale, ImgFlag_Alpha);
 }
 
 void ui::eimg_queue::draw(UiFlags flags) {
@@ -1646,7 +1642,7 @@ void ui::eimg_queue::image(int image) {
 
 void ui::ebackground::draw(UiFlags flags) {
     scr_pos = pos;
-    push(cmd_t::background, ImageId{img_desc.tid()}, Scale{1.f}, Pos{pos}, BoxWidth{fit ? 1 : 0});
+    ui::draw::background(img_desc.tid(), pos, 1.f, fit);
 }
 
 void ui::ebackground::load(archive arch, element* parent, items& elems) {
@@ -1674,11 +1670,11 @@ void ui::eborder::draw(UiFlags flags) {
     switch (border) {
     default: // fallthrought
     case 0:
-        push(cmd_t::button_border, Pos{scr_pos}, Size{size}, ImgFlagsTag{false ? ImgFlag_Alpha : ImgFlag_None});
+        ui::draw::button_border(scr_pos, size, false);
         break;
 
     case 1:
-        push(cmd_t::draw_rect, Pos{scr_pos}, Size{size}, TextColor{colori});
+        ui::draw::rect(scr_pos, size, colori);
         break;
     }
 }
@@ -1783,7 +1779,7 @@ void ui::einput::set_value(pcstr utf8) {
 
 void ui::eresource_icon::draw(UiFlags flags) {
     scr_pos = g_state.offset() + pos;
-    push(cmd_t::image, Pos{scr_pos}, ImageId{resource_icons.tid() + res});
+    ui::draw::image(resource_icons.tid() + res, scr_pos);
 }
 
 int image_id_resource_icon(int resource) {
@@ -1821,7 +1817,7 @@ void ui::elabel::draw(UiFlags flags) {
 
     const bool has_body = _body.x > 0;
     if (has_body) {
-        push(cmd_t::small_panel, Pos{scr_pos}, BoxWidth{_body.x}, ImageId{_body.y}, Mask{0xffffffffu});
+        ui::draw::small_panel(scr_pos, _body.x, _body.y, 0xffffffffu);
     }
 
     auto dpos = pos + (has_body ? vec2i{8, 4} : vec2i{0, 0});
@@ -1847,16 +1843,13 @@ void ui::elabel::draw(UiFlags flags) {
     }
 
     if (!!(_flags & UiFlags_AlignCentered)) {
-        push(cmd_t::text_centered, Pos{text_pos}, BoxWidth{box_width}, Font{_font}, Caption{caption});
+        ui::draw::text_centered(caption, text_pos, box_width, _font);
     } else if (!!(_flags & UiFlags_LabelMultiline)) {
-        push(cmd_t::text_multiline, Pos{text_pos}, BoxWidth{box_width}, Font{_font}, Caption{caption});
+        ui::draw::text_multiline(caption, text_pos, box_width, _font);
     } else if (!!(_flags & UiFlags_Rich)) {
-        cmd_t cmd(cmd_t::text_rich, Pos{offset}, Font{_font}, BoxWidth{box_width}, Size{vec2i(0, 10)},
-          Caption{_text.c_str()});
-        cmd.margin = _text_margin;
-        push_cmd(std::move(cmd));
+        ui::draw::rich_text(_text.c_str(), offset, _font, box_width, 10, _text_margin);
     } else {
-        push(cmd_t::text, Pos{text_pos}, BoxWidth{box_width}, Font{_font}, Caption{caption});
+        ui::draw::text(caption, text_pos, _font, box_width);
     }
 
     xstring tip = _tooltip;
@@ -2001,7 +1994,7 @@ void ui::eimage_button::draw(UiFlags gflags) {
         btn = &ui::img_button(img_desc, pos, tsize, offsets, flags);
     } else if (texture_id > 0) {
         btn = &ui::img_button({0, 0}, pos, size, offsets, flags);
-        push(cmd_t::saved_texture, Pos{scr_pos}, Size{size}, ImageId{texture_id});
+        ui::draw::saved_texture(texture_id, scr_pos, size);
         tsize = size;
     } else if (SDL_Texture* icon = icon_texture_by_name(icon_texture)) {
         int icon_draw_flags = ImgFlag_Alpha;
@@ -2009,9 +2002,8 @@ void ui::eimage_button::draw(UiFlags gflags) {
             icon_draw_flags |= ImgFlag_Grayscale;
         }
         btn = &ui::img_button({0, 0}, pos, size, offsets, flags);
-        push(cmd_t::texture_icon, Pos{scr_pos}, Size{size},
-          Mask{dimmed ? ALPHA_MASK_SEMI_TRANSPARENT : COLOR_MASK_NONE}, Scale{scale},
-          ImgFlagsTag{(ImgFlag_)icon_draw_flags}, SdlTexture{icon});
+        ui::draw::texture_icon(icon, scr_pos, size, dimmed ? ALPHA_MASK_SEMI_TRANSPARENT : COLOR_MASK_NONE, scale,
+          (ImgFlags)icon_draw_flags);
         tsize = size;
     }
 
@@ -2023,12 +2015,11 @@ void ui::eimage_button::draw(UiFlags gflags) {
     if (_selected) {
         switch (border) {
         case 1:
-            push(cmd_t::button_border, Pos{scr_pos - vec2i{4, 4}}, Size{tsize + vec2i{8, 8}},
-                 ImgFlagsTag{ImgFlag_Alpha});
+            ui::draw::button_border(scr_pos - vec2i{4, 4}, tsize + vec2i{8, 8}, true);
             break;
 
         case 2:
-            push(cmd_t::draw_rect, Pos{scr_pos}, Size{size}, TextColor{0xff000000});
+            ui::draw::rect(scr_pos, size, 0xff000000);
             break;
         }
     }
@@ -2043,12 +2034,11 @@ void ui::eimage_button::draw(UiFlags gflags) {
         const bool bd = !!(flags & UiFlags_Darkened);
         const bool gy = !!(flags & UiFlags_Grayscale);
         const bool hov = !(bd || gy) && is_mouse_over(probe, off);
-        push(cmd_t::button_border, Pos{off + pos}, Size{tsize},
-             ImgFlagsTag{(hov && !bd && !readonly) ? ImgFlag_Alpha : ImgFlag_None});
+        ui::draw::button_border(off + pos, tsize, hov && !bd && !readonly);
     }
 
     if (!!(flags & UiFlags_Darkened)) {
-        push(cmd_t::shade_rect, Pos{scr_pos}, Size{tsize}, ImageId{0x80});
+        ui::draw::shade_rect(scr_pos, tsize, 0x80);
         fire_ui_hover_edge(*this, false, _hover_prev);
         return;
     }
@@ -2400,11 +2390,9 @@ void ui::etext::draw(UiFlags flags) {
             boxw = 9999;
         }
         if (!!(_flags & UiFlags_AlignCentered)) {
-            push(cmd_t::text_multiline_centered, Pos{scr_pos}, BoxWidth{boxw}, Font{_font}, TextColor{_color},
-              Caption{_text.c_str()});
+            ui::draw::text_multiline_centered(_text.c_str(), scr_pos, boxw, _font, _color);
         } else {
-            push(cmd_t::text_multiline, Pos{scr_pos}, BoxWidth{boxw}, Font{_font}, TextColor{_color},
-              Caption{_text.c_str()});
+            ui::draw::text_multiline(_text.c_str(), scr_pos, boxw, _font, _color);
         }
     } else if (!!(_flags & UiFlags_AlignCentered)) {
         int additionaly = 0;
@@ -2413,19 +2401,15 @@ void ui::etext::draw(UiFlags flags) {
             additionaly = ((size.y - symbolh) * 0.5f);
         }
         if (_shadow_color) {
-            push(cmd_t::text_centered, Pos{scr_pos + vec2i(1, additionaly)}, BoxWidth{size.x}, Font{_font},
-              TextColor{_shadow_color}, Caption{_text.c_str()});
+            ui::draw::text_centered(_text.c_str(), scr_pos + vec2i(1, additionaly), size.x, _font, _shadow_color);
         }
-        push(cmd_t::text_centered, Pos{scr_pos + vec2i{0, additionaly}}, BoxWidth{size.x}, Font{_font},
-          TextColor{_color}, Caption{_text.c_str()});
+        ui::draw::text_centered(_text.c_str(), scr_pos + vec2i{0, additionaly}, size.x, _font, _color);
     } else if (!!(_flags & UiFlags_AlignYCentered)) {
         const int symbolh = fonts().definition(_font)->line_height;
         if (_shadow_color) {
-            push(cmd_t::text_colored, Pos{scr_pos + vec2i{1, (size.y - symbolh) / 2}}, Font{_font},
-              TextColor{_shadow_color}, Caption{_text.c_str()});
+            ui::draw::text_colored(_text.c_str(), scr_pos + vec2i{1, (size.y - symbolh) / 2}, _font, _shadow_color);
         }
-        push(cmd_t::text_colored, Pos{scr_pos + vec2i{0, (size.y - symbolh) / 2}}, Font{_font}, TextColor{_color},
-          Caption{_text.c_str()});
+        ui::draw::text_colored(_text.c_str(), scr_pos + vec2i{0, (size.y - symbolh) / 2}, _font, _color);
     } else if (!!(_flags & UiFlags_Rich)) {
         const int symbolh = fonts().definition(_font)->line_height;
         int maxlines = pxsize().y > 0 ? std::max(1, pxsize().y / symbolh) : 0xff;
@@ -2450,24 +2434,22 @@ void ui::etext::draw(UiFlags flags) {
         // drawing it inside clip_area slices the track (arrows are deferred and looked fine).
         const bool want_scroll = !(_flags & UiFlags_NoScroll);
         if (_clip_area) {
-            push(cmd_t::clip_set, Pos{scr_pos}, Size{pxsize()});
+            ui::draw::clip(scr_pos, pxsize());
         }
 
-        push(cmd_t::rich_draw, RichTextPtr{rich_text.get()}, Caption{_text.c_str()}, Pos{scr_pos}, BoxWidth{rwrap},
-          Size{vec2i(0, maxlines)}, Flags{UiFlags_NoScroll});
+        ui::draw::rich(*rich_text, _text.c_str(), scr_pos, rwrap, maxlines, false);
 
         if (_clip_area) {
-            push(cmd_t::clip_reset);
+            ui::draw::clip_reset();
         }
         if (want_scroll) {
-            push(cmd_t::rich_scrollbar, RichTextPtr{rich_text.get()});
+            ui::draw::rich_scrollbar(*rich_text);
         }
     } else {
         if (_shadow_color) {
-            push(cmd_t::text_colored, Pos{scr_pos + vec2i{1, 0}}, Font{_font}, TextColor{_shadow_color},
-              Caption{_text.c_str()});
+            ui::draw::text_colored(_text.c_str(), scr_pos + vec2i{1, 0}, _font, _shadow_color);
         }
-        push(cmd_t::text_colored, Pos{scr_pos}, Font{_font}, TextColor{_color}, Caption{_text.c_str()});
+        ui::draw::text_colored(_text.c_str(), scr_pos, _font, _color);
     }
 
     invoke_draw_callbacks(flags);

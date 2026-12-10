@@ -1,6 +1,5 @@
 #include "ui.h"
 
-#include "core/hvector.h"
 #include "graphics/painter.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/elements/ui_imgui.h"
@@ -9,228 +8,315 @@
 #include "graphics/render_stats.h"
 #include "graphics/video.h"
 
-#include <algorithm>
-
 namespace ui {
 
-    static hvector<ui::cmd_t, 16> g_ui_commands;
+    namespace {
 
-    void execute_ui_command(painter& ctx, const ui::cmd_t& cmd) {
-        switch (cmd.type) {
-        case cmd_t::image:
-            ctx.img_generic(cmd.image_id, cmd.pos, cmd.mask, cmd.scale, cmd.img_flags);
-            break;
+        int g_record_depth = 0;
 
-        case cmd_t::image_isometric:
-            ctx.img_isometric(cmd.image_id, cmd.pos, cmd.mask, cmd.scale, cmd.img_flags);
-            break;
+        struct record_scope {
+            render_stats::recorded_scope recorded;
+            render_stats::phase_scope phase{render_stats::phase_ui};
+            bool outer = g_record_depth == 0;
+            bool active = !outer || imgui_record_begin();
 
-        case cmd_t::fill_rect:
-            ctx.fill_rect(cmd.pos, cmd.size, cmd.clr);
-            break;
-
-        case cmd_t::draw_rect:
-            ctx.draw_rect(cmd.pos, cmd.size, cmd.clr);
-            break;
-
-        case cmd_t::h_line:
-            g_render.draw_line(cmd.pos, cmd.pos + vec2i{cmd.box_width, 0}, cmd.clr);
-            break;
-
-        case cmd_t::v_line:
-            g_render.draw_line(cmd.pos, cmd.pos + vec2i{0, cmd.box_width}, cmd.clr);
-            break;
-
-        case cmd_t::panel_outer:
-            outer_panel_draw(cmd.pos, cmd.size.x, cmd.size.y);
-            break;
-
-        case cmd_t::panel_inner:
-            inner_panel_draw(cmd.pos, cmd.size);
-            break;
-
-        case cmd_t::text:
-            if (!!(cmd.flags & UiFlags_LabelMultiline)) {
-                text_draw_multiline(cmd.str.c_str(), cmd.pos, cmd.box_width, cmd.font, 0);
-            } else {
-                lang_text_draw(cmd.str.c_str(), cmd.pos, cmd.font, cmd.box_width);
-            }
-            break;
-
-        case cmd_t::text_centered:
-            text_draw_centered(cmd.str.c_str(), cmd.pos.x, cmd.pos.y, cmd.box_width, cmd.font, cmd.clr);
-            break;
-
-        case cmd_t::text_multiline:
-            text_draw_multiline(cmd.str.c_str(), cmd.pos, cmd.box_width, cmd.font, cmd.clr);
-            break;
-
-        case cmd_t::text_multiline_centered:
-            text_draw_multiline_centered(cmd.str.c_str(), cmd.pos, cmd.box_width, cmd.font, cmd.clr);
-            break;
-
-        case cmd_t::lang_text_year:
-            lang_text_draw_year(cmd.year, cmd.pos.x, cmd.pos.y, cmd.font);
-            break;
-
-        case cmd_t::text_colored:
-            if (cmd.box_width > 0) {
-                text_draw_centered(cmd.str.c_str(), cmd.pos.x, cmd.pos.y, cmd.box_width, cmd.font, cmd.clr);
-            } else if (text_cursor_capture_active()) {
-                text_draw((const uint8_t*)cmd.str.c_str(), cmd.pos.x, cmd.pos.y + 3, cmd.font, cmd.clr);
-            } else {
-                lang_text_draw_colored(cmd.str.c_str(), cmd.pos.x, cmd.pos.y, cmd.font, cmd.clr);
-            }
-            break;
-
-        case cmd_t::text_rich: {
-            rich_text_t rich_text;
-            rich_text.set_fonts(cmd.font, FONT_NORMAL_YELLOW);
-            rich_text.set_margin(cmd.margin);
-            const bool centered = !!(cmd.flags & UiFlags_AlignCentered);
-            rich_text.draw(cmd.str.c_str(), cmd.pos, cmd.box_width, cmd.size.y, false, centered);
-            break;
-        }
-
-        case cmd_t::clip_set:
-            g_render.set_clip_rectangle(cmd.pos, cmd.size.x, cmd.size.y);
-            break;
-
-        case cmd_t::clip_reset:
-            g_render.reset_clip_rectangle();
-            break;
-
-        case cmd_t::button_border:
-            button_border_draw(cmd.pos, cmd.size, cmd.img_flags != 0);
-            break;
-
-        case cmd_t::small_panel:
-            small_panel_draw_colored(cmd.pos, cmd.box_width, cmd.image_id, cmd.mask);
-            break;
-
-        case cmd_t::shade_rect:
-            ctx.fill_rect(cmd.pos, cmd.size, color(cmd.image_id) << COLOR_BITSHIFT_ALPHA);
-            break;
-
-        case cmd_t::large_label: {
-            large_label_draw(cmd.pos, cmd.box_width, cmd.image_id);
-            const int letter_height = fonts().definition(cmd.font)->line_height;
-            text_draw_centered((uint8_t*)cmd.str.c_str(), cmd.pos.x + 1, cmd.pos.y + (cmd.size.y - letter_height) / 2,
-              cmd.size.x, cmd.font, 0);
-            break;
-        }
-
-        case cmd_t::rich_draw:
-            if (cmd.rt) {
-                cmd.rt->draw(cmd.str.c_str(), cmd.pos, cmd.box_width, cmd.size.y, false);
-                if (!(cmd.flags & UiFlags_NoScroll)) {
-                    cmd.rt->draw_scrollbar(vec2i{-16, 0});
+            record_scope() {
+                if (active) {
+                    ++g_record_depth;
                 }
             }
-            break;
 
-        case cmd_t::rich_scrollbar:
-            if (cmd.rt) {
-                cmd.rt->draw_scrollbar(vec2i{-16, 0});
+            ~record_scope() {
+                if (!active) {
+                    return;
+                }
+                --g_record_depth;
+                if (outer) {
+                    imgui_record_end();
+                }
             }
-            break;
 
-        case cmd_t::cursor_capture:
-            text_capture_cursor(cmd.pos.x, cmd.pos.y, cmd.box_width);
-            break;
+            explicit operator bool() const { return active; }
+        };
 
-        case cmd_t::cursor_consume:
-            text_cursor_consume_capture();
-            break;
+    } // namespace
 
-        case cmd_t::cursor_insert: {
-            const vec2i c = cmd.pos + vec2i{text_cursor_x_offset(), text_cursor_y_offset()};
+    namespace draw {
+
+        void image(int image_id, vec2i pos, color mask, float scale, ImgFlags flags) {
+            record_scope rec;
+            if (rec) {
+                make_painter().img_generic(image_id, pos, mask, scale, flags);
+            }
+        }
+
+        void image_isometric(int image_id, vec2i pos, color mask, float scale, ImgFlags flags) {
+            record_scope rec;
+            if (rec) {
+                make_painter().img_isometric(image_id, pos, mask, scale, flags);
+            }
+        }
+
+        void fill_rect(vec2i pos, vec2i size, color clr) {
+            record_scope rec;
+            if (rec) {
+                make_painter().fill_rect(pos, size, clr);
+            }
+        }
+
+        void rect(vec2i pos, vec2i size, color clr) {
+            record_scope rec;
+            if (rec) {
+                make_painter().draw_rect(pos, size, clr);
+            }
+        }
+
+        void shade_rect(vec2i pos, vec2i size, int alpha) {
+            record_scope rec;
+            if (rec) {
+                make_painter().fill_rect(pos, size, color(alpha) << COLOR_BITSHIFT_ALPHA);
+            }
+        }
+
+        void line(vec2i from, vec2i to, color clr) {
+            record_scope rec;
+            if (rec) {
+                g_render.draw_line(from, to, clr);
+            }
+        }
+
+        void hline(vec2i pos, int width, color clr) {
+            line(pos, pos + vec2i{width, 0}, clr);
+        }
+
+        void vline(vec2i pos, int height, color clr) {
+            line(pos, pos + vec2i{0, height}, clr);
+        }
+
+        void pixel(vec2i pos, color clr) {
+            record_scope rec;
+            if (rec) {
+                g_render.draw_pixel(pos, clr);
+            }
+        }
+
+        void outer_panel(vec2i pos, vec2i size_blocks) {
+            record_scope rec;
+            if (rec) {
+                outer_panel_draw(pos, size_blocks.x, size_blocks.y);
+            }
+        }
+
+        void outer_panel_exact(vec2i pos, vec2i size) {
+            record_scope rec;
+            if (rec) {
+                outer_panel_draw_exact(pos, size);
+            }
+        }
+
+        void inner_panel(vec2i pos, vec2i size_blocks) {
+            record_scope rec;
+            if (rec) {
+                inner_panel_draw(pos, size_blocks);
+            }
+        }
+
+        void unbordered_panel(vec2i pos, vec2i size_blocks) {
+            record_scope rec;
+            if (rec) {
+                unbordered_panel_draw(pos.x, pos.y, size_blocks.x, size_blocks.y);
+            }
+        }
+
+        void small_panel(vec2i pos, int width_blocks, int type, color mask) {
+            record_scope rec;
+            if (rec) {
+                small_panel_draw_colored(pos, width_blocks, type, mask);
+            }
+        }
+
+        void button_border(vec2i pos, vec2i size, bool focused) {
+            record_scope rec;
+            if (rec) {
+                button_border_draw(pos, size, focused);
+            }
+        }
+
+        void large_label(pcstr str, vec2i pos, vec2i size, int type, e_font font) {
+            record_scope rec;
+            if (!rec) {
+                return;
+            }
+            large_label_draw(pos, size.x / 16, type);
+            const int letter_height = fonts().definition(font)->line_height;
+            text_draw_centered((uint8_t*)str, pos.x + 1, pos.y + (size.y - letter_height) / 2, size.x, font, 0);
+        }
+
+        void text(pcstr str, vec2i pos, e_font font, int box_width) {
+            record_scope rec;
+            if (rec) {
+                lang_text_draw(str, pos, font, box_width);
+            }
+        }
+
+        void text_centered(pcstr str, vec2i pos, int box_width, e_font font, color clr) {
+            record_scope rec;
+            if (rec) {
+                text_draw_centered(str, pos.x, pos.y, box_width, font, clr);
+            }
+        }
+
+        void text_multiline(pcstr str, vec2i pos, int box_width, e_font font, color clr) {
+            record_scope rec;
+            if (rec) {
+                text_draw_multiline(str, pos, box_width, font, clr);
+            }
+        }
+
+        void text_multiline_centered(pcstr str, vec2i pos, int box_width, e_font font, color clr) {
+            record_scope rec;
+            if (rec) {
+                text_draw_multiline_centered(str, pos, box_width, font, clr);
+            }
+        }
+
+        void text_colored(pcstr str, vec2i pos, e_font font, color clr, int box_width) {
+            record_scope rec;
+            if (!rec) {
+                return;
+            }
+            if (box_width > 0) {
+                text_draw_centered(str, pos.x, pos.y, box_width, font, clr);
+            } else if (text_cursor_capture_active()) {
+                text_draw((const uint8_t*)str, pos.x, pos.y + 3, font, clr);
+            } else {
+                lang_text_draw_colored(str, pos.x, pos.y, font, clr);
+            }
+        }
+
+        void year(int value, vec2i pos, e_font font) {
+            record_scope rec;
+            if (rec) {
+                lang_text_draw_year(value, pos.x, pos.y, font);
+            }
+        }
+
+        void rich_text(pcstr str, vec2i pos, e_font font, int box_width, int height_lines, rich_text_t::margin_t margin,
+          bool centered) {
+            record_scope rec;
+            if (!rec) {
+                return;
+            }
+            rich_text_t text;
+            text.set_fonts(font, FONT_NORMAL_YELLOW);
+            text.set_margin(margin);
+            text.draw(str, pos, box_width, height_lines, false, centered);
+        }
+
+        void rich(rich_text_t& text, pcstr str, vec2i pos, int box_width, int height_lines, bool scrollbar) {
+            record_scope rec;
+            if (!rec) {
+                return;
+            }
+            text.draw(str, pos, box_width, height_lines, false);
+            if (scrollbar) {
+                text.draw_scrollbar(vec2i{-16, 0});
+            }
+        }
+
+        void rich_scrollbar(rich_text_t& text) {
+            record_scope rec;
+            if (rec) {
+                text.draw_scrollbar(vec2i{-16, 0});
+            }
+        }
+
+        void clip(vec2i pos, vec2i size) {
+            record_scope rec;
+            if (rec) {
+                g_render.set_clip_rectangle(pos, size.x, size.y);
+            }
+        }
+
+        void clip_reset() {
+            record_scope rec;
+            if (rec) {
+                g_render.reset_clip_rectangle();
+            }
+        }
+
+        void cursor_insert(vec2i pos) {
+            record_scope rec;
+            if (!rec) {
+                return;
+            }
+            const vec2i c = pos + vec2i{text_cursor_x_offset(), text_cursor_y_offset()};
             g_render.draw_line(vec2i{c.x - 3, c.y - 3}, vec2i{c.x + 1, c.y - 3}, COLOR_WHITE);
             g_render.draw_line(vec2i{c.x - 1, c.y - 3}, vec2i{c.x - 1, c.y + 13}, COLOR_WHITE);
             g_render.draw_line(vec2i{c.x - 3, c.y + 14}, vec2i{c.x + 1, c.y + 14}, COLOR_WHITE);
             text_cursor_consume_capture();
-            break;
         }
-        case cmd_t::cursor_block: {
-            const int w = cmd.box_width > 0 ? cmd.box_width : text_cursor_width();
-            ctx.fill_rect(cmd.pos + vec2i{text_cursor_x_offset(), 14}, vec2i{w, 2}, COLOR_WHITE);
+
+        void cursor_block(vec2i pos, int width) {
+            record_scope rec;
+            if (!rec) {
+                return;
+            }
+            const int w = width > 0 ? width : text_cursor_width();
+            make_painter().fill_rect(pos + vec2i{text_cursor_x_offset(), 14}, vec2i{w, 2}, COLOR_WHITE);
             text_cursor_consume_capture();
-            break;
         }
 
-        case cmd_t::saved_texture:
-            g_render.draw_saved_texture_to_screen(cmd.image_id, cmd.pos.x, cmd.pos.y, cmd.size.x, cmd.size.y);
-            break;
+        void cursor_capture(int cursor_position, int offset_start, int offset_end) {
+            record_scope rec;
+            if (rec) {
+                text_capture_cursor(cursor_position, offset_start, offset_end);
+            }
+        }
 
-        case cmd_t::background:
-            graphics_draw_background(ctx, cmd.image_id, cmd.scale, cmd.pos, cmd.box_width != 0);
-            break;
+        void cursor_consume() {
+            record_scope rec;
+            if (rec) {
+                text_cursor_consume_capture();
+            }
+        }
 
-        case cmd_t::line:
-            g_render.draw_line(cmd.pos, cmd.size, cmd.clr);
-            break;
+        void saved_texture(int texture_id, vec2i pos, vec2i size) {
+            record_scope rec;
+            if (rec) {
+                g_render.draw_saved_texture_to_screen(texture_id, pos.x, pos.y, size.x, size.y);
+            }
+        }
 
-        case cmd_t::pixel:
-            g_render.draw_pixel(cmd.pos, cmd.clr);
-            break;
+        void texture_icon(void* texture, vec2i pos, vec2i size, color mask, float scale, ImgFlags flags) {
+            record_scope rec;
+            if (rec && texture) {
+                make_painter().draw(
+                  sprite_request{(SDL_Texture*)texture, {0, 0}, size, pos, scale, scale, mask, 0, flags});
+            }
+        }
 
-        case cmd_t::panel_outer_exact:
-            outer_panel_draw_exact(cmd.pos, cmd.size);
-            break;
+        void background(int image_id, vec2i pos, float scale, bool fit) {
+            record_scope rec;
+            if (rec) {
+                painter ctx = make_painter();
+                graphics_draw_background(ctx, image_id, scale, pos, fit);
+            }
+        }
 
-        case cmd_t::video:
-            if (cmd.size.x > 0) {
-                video_draw_in_rect(cmd.pos.x, cmd.pos.y, cmd.size.x, cmd.size.y);
+        void video(vec2i pos, vec2i size) {
+            record_scope rec;
+            if (!rec) {
+                return;
+            }
+            if (size.x > 0) {
+                video_draw_in_rect(pos.x, pos.y, size.x, size.y);
             } else {
-                video_draw(cmd.pos.x, cmd.pos.y);
+                video_draw(pos.x, pos.y);
             }
-            break;
-
-        case cmd_t::panel_unbordered:
-            unbordered_panel_draw(cmd.pos.x, cmd.pos.y, cmd.size.x, cmd.size.y);
-            break;
-
-        case cmd_t::texture_icon:
-            if (cmd.sdl_texture) {
-                painter tex_ctx = make_painter();
-                tex_ctx.draw(sprite_request{(SDL_Texture*)cmd.sdl_texture, {0, 0}, cmd.size, cmd.pos, cmd.scale,
-                  cmd.scale, cmd.mask, 0, (ImgFlags)cmd.img_flags});
-            }
-            break;
-
-        default:
-            break;
         }
-    }
 
-    static bool g_running = false;
-
-    static void run_commands() {
-        render_stats::recorded_scope recorded;
-        render_stats::phase_scope phase(render_stats::phase_ui);
-        if (!imgui_record_begin()) {
-            g_ui_commands.clear();
-            return;
-        }
-        g_running = true;
-        painter ctx = make_painter();
-        for (size_t i = 0; i < g_ui_commands.size(); ++i) {
-            const size_t queued = g_ui_commands.size();
-            const cmd_t cmd = std::move(g_ui_commands[i]);
-            execute_ui_command(ctx, cmd);
-            std::rotate(g_ui_commands.begin() + i + 1, g_ui_commands.begin() + queued, g_ui_commands.end());
-        }
-        g_ui_commands.clear();
-        g_running = false;
-        imgui_record_end();
-    }
-
-    void push_cmd(cmd_t&& cmd) {
-        g_ui_commands.push_back(std::move(cmd));
-        if (!g_running) {
-            run_commands();
-        }
-    }
+    } // namespace draw
 
     size_t command_mark() {
         return imgui_command_mark();
@@ -238,16 +324,6 @@ namespace ui {
 
     void move_commands_below(size_t from, size_t below) {
         imgui_move_commands_below(from, below);
-    }
-
-    void flush_commands() {
-        render_stats::recorded_scope recorded;
-        render_stats::phase_scope phase(render_stats::phase_ui);
-        imgui_end_pass();
-    }
-
-    void reset_ui_command_queue() {
-        imgui_discard_pass();
     }
 
 } // namespace ui

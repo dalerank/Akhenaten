@@ -172,7 +172,7 @@ void window_draw() {
     }
 
     render_stats::window_draw_end();
-    ui::flush_commands();
+    ui::imgui_end_pass();
 }
 
 void window_draw_underlying_window(int flags) {

@@ -90,7 +90,7 @@ static void draw_background(int) {
 
 static void draw_foreground(int) {
     if (ensure_video_started()) {
-        ui::push(ui::cmd_t::video, ui::opt::Pos{vec2i{0, 0}}, ui::opt::Size{vec2i{screen_width(), screen_height()}});
+        ui::draw::video(vec2i{0, 0}, vec2i{screen_width(), screen_height()});
     }
 }
 

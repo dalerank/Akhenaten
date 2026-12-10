@@ -413,7 +413,7 @@ void ui::message_dialog_base::draw_content(const lang_message& msg) {
         ui["content_text"] = text;
     }
 
-    ui::push_cmd(ui::cmd_t(ui::cmd_t::clip_reset));
+    ui::draw::clip_reset();
 }
 
 void ui::message_dialog_base::draw_background_content() {
@@ -426,8 +426,7 @@ void ui::message_dialog_base::draw_background_content() {
 void ui::message_dialog_base::draw_background_video() {
     const vec2i video_pos = pos + ui["video_area"].pos;
     const vec2i video_size = ui["video_area"].pxsize();
-    ui::push(ui::cmd_t::draw_rect, ui::opt::Pos{video_pos + vec2i{-1, -1}}, ui::opt::Size{video_size + vec2i{2, 2}},
-      ui::opt::TextColor{COLOR_BLACK});
+    ui::draw::rect(video_pos + vec2i{-1, -1}, video_size + vec2i{2, 2}, COLOR_BLACK);
 }
 
 int ui::message_dialog_base::draw_background(UiFlags flags) {
@@ -456,7 +455,7 @@ void ui::message_dialog_base::draw_foreground_content() {
 void ui::message_dialog_base::draw_foreground_video() {
     const vec2i video_pos = pos + ui["video_area"].pos;
     const vec2i video_size = ui["video_area"].pxsize();
-    ui::push(ui::cmd_t::video, ui::opt::Pos{video_pos}, ui::opt::Size{video_size});
+    ui::draw::video(video_pos, video_size);
 }
 
 bool ui::message_dialog_base::handle_input_normal(const mouse* m_dialog, const lang_message& msg) {

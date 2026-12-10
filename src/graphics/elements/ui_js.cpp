@@ -67,7 +67,7 @@ void __ui_draw_image_scaled(int imgid, vec2i pos, float scale) {
     if (!img) {
         return;
     }
-    ui::push(ui::cmd_t::image, ui::opt::Pos{pos}, ui::opt::ImageId{imgid}, ui::opt::Scale{scale});
+    ui::draw::image(imgid, pos, COLOR_MASK_NONE, scale);
 }
 ANK_FUNCTION_3(__ui_draw_image_scaled);
 
@@ -91,11 +91,11 @@ void __ui_end_widget() {
 ANK_FUNCTION(__ui_end_widget);
 void __ui_set_clip_rectangle(vec2i pos, vec2i size) {
     const vec2i offset = ui::current_offset();
-    ui::push(ui::cmd_t::clip_set, ui::opt::Pos{offset + pos}, ui::opt::Size{size});
+    ui::draw::clip(offset + pos, size);
 }
 ANK_FUNCTION_2(__ui_set_clip_rectangle);
 void __ui_reset_clip_rectangle() {
-    ui::push(ui::cmd_t::clip_reset);
+    ui::draw::clip_reset();
 }
 ANK_FUNCTION(__ui_reset_clip_rectangle);
 void __ui_fill_rect(vec2i pos, vec2i size, unsigned int c) {
@@ -171,7 +171,7 @@ xstring __ui_text_ellipsize(pcstr text, int font, int max_width) {
 ANK_FUNCTION_3(__ui_text_ellipsize)
 
 void __ui_unbordered_panel(int x, int y, int width_blocks, int height_blocks) {
-    ui::push(ui::cmd_t::panel_unbordered, ui::opt::Pos{vec2i{x, y}}, ui::opt::Size{vec2i{width_blocks, height_blocks}});
+    ui::draw::unbordered_panel(vec2i{x, y}, vec2i{width_blocks, height_blocks});
 }
 ANK_FUNCTION_4(__ui_unbordered_panel)
 
@@ -360,7 +360,7 @@ void __ui_window_select_list_show(int x, int y, int group, int count, js_helpers
 }
 ANK_FUNCTION_5(__ui_window_select_list_show)
 void __ui_draw_texture(vec2i pos, int img_id) {
-    ui::push(ui::cmd_t::image, ui::opt::Pos{pos}, ui::opt::ImageId{img_id});
+    ui::draw::image(img_id, pos);
 }
 ANK_FUNCTION_2(__ui_draw_texture)
 

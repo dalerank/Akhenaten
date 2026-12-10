@@ -2,6 +2,7 @@
 
 #include "graphics/color.h"
 #include "graphics/render_device.h"
+#include "graphics/render_stats.h"
 #include "graphics/screen.h"
 #include "input/mouse.h"
 
@@ -508,6 +509,8 @@ namespace ui {
     }
 
     void imgui_end_pass() {
+        render_stats::recorded_scope recorded;
+        render_stats::phase_scope phase(render_stats::phase_ui);
         g_ui_imgui.end_pass();
     }
 

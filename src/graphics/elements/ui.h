@@ -72,138 +72,46 @@ namespace ui {
     struct einput;
     struct eimg_queue;
 
-    namespace opt {
-        struct Pos {
-            vec2i value;
-        };
-        struct Size {
-            vec2i value;
-        };
-        struct ImageId {
-            int value;
-        };
-        struct Mask {
-            color value;
-        };
-        struct Scale {
-            float value;
-        };
-        struct Font {
-            e_font value;
-        };
-        struct TextColor {
-            color value;
-        };
-        struct Flags {
-            UiFlags value;
-        };
-        struct ImgFlagsTag {
-            ImgFlags value;
-            ImgFlagsTag(ImgFlag_ v) : value((ImgFlags)v) {}
-        };
-        struct Caption {
-            pcstr value;
-        };
-        struct BoxWidth {
-            int value;
-        };
-        struct Year {
-            int value;
-        };
-        struct RichTextPtr {
-            rich_text_t* value;
-        };
-        struct SdlTexture {
-            void* value;
-        };
-    } // namespace opt
-
-    struct cmd_t {
-        enum e_type : uint8_t {
-            none = 0,
-            image,
-            image_isometric,
-            fill_rect,
-            draw_rect,
-            h_line,
-            v_line,
-            panel_outer,
-            panel_inner,
-            text,
-            text_centered,
-            text_multiline,
-            text_multiline_centered,
-            text_colored,
-            text_rich,
-            clip_set,
-            clip_reset,
-            rich_draw,
-            rich_scrollbar,
-            button_border,
-            small_panel,
-            shade_rect,
-            large_label,
-            cursor_insert,
-            cursor_block,
-            cursor_capture,
-            cursor_consume,
-            saved_texture,
-            texture_icon,
-            lang_text_year,
-            background,
-            panel_unbordered,
-            panel_outer_exact,
-            video,
-            line,
-            pixel,
-        };
-
-        e_type type = none;
-        vec2i pos;
-        vec2i size;
-        int image_id = 0;
-        int year = 0;
-        color mask = COLOR_MASK_NONE;
-        float scale = 1.f;
-        e_font font = FONT_INVALID;
-        color clr = 0;
-        UiFlags flags = UiFlags_None;
-        ImgFlags img_flags = ImgFlag_None;
-        cstring str{frameAlloc()};
-        int box_width = 0;
-        rich_text_t* rt = nullptr;
-        void* sdl_texture = nullptr;
-        rich_text_t::margin_t margin;
-
-        cmd_t() = default;
-        explicit cmd_t(e_type t) : type(t) {}
-
-        template <typename... Args>
-        cmd_t(e_type t, const Args&... args) : type(t) {
-            set_props(args...);
-        }
-
-        template <typename... Args>
-        void set_props(const Args&... args) {
-            (set_one(args), ...);
-        }
-
-    private:
-        void set_one(const ui::opt::Pos& x) { pos = x.value; }
-        void set_one(const ui::opt::Size& x) { size = x.value; }
-        void set_one(const ui::opt::ImageId& x) { image_id = x.value; }
-        void set_one(const ui::opt::Mask& x) { mask = x.value; }
-        void set_one(const ui::opt::Scale& x) { scale = x.value; }
-        void set_one(const ui::opt::Font& x) { font = x.value; }
-        void set_one(const ui::opt::TextColor& x) { clr = x.value; }
-        void set_one(const ui::opt::Flags& x) { flags = x.value; }
-        void set_one(const ui::opt::ImgFlagsTag& x) { img_flags = x.value; }
-        void set_one(const ui::opt::Caption& x) { str = x.value; }
-        void set_one(const ui::opt::BoxWidth& x) { box_width = x.value; }
-        void set_one(const ui::opt::Year& x) { year = x.value; }
-        void set_one(const ui::opt::RichTextPtr& x) { rt = x.value; }
-        void set_one(const ui::opt::SdlTexture& x) { sdl_texture = x.value; }
-    };
+    namespace draw {
+        void image(int image_id, vec2i pos, color mask = COLOR_MASK_NONE, float scale = 1.f,
+          ImgFlags flags = ImgFlag_None);
+        void image_isometric(int image_id, vec2i pos, color mask = COLOR_MASK_NONE, float scale = 1.f,
+          ImgFlags flags = ImgFlag_None);
+        void fill_rect(vec2i pos, vec2i size, color clr);
+        void rect(vec2i pos, vec2i size, color clr);
+        void shade_rect(vec2i pos, vec2i size, int alpha);
+        void line(vec2i from, vec2i to, color clr);
+        void hline(vec2i pos, int width, color clr);
+        void vline(vec2i pos, int height, color clr);
+        void pixel(vec2i pos, color clr);
+        void outer_panel(vec2i pos, vec2i size_blocks);
+        void outer_panel_exact(vec2i pos, vec2i size);
+        void inner_panel(vec2i pos, vec2i size_blocks);
+        void unbordered_panel(vec2i pos, vec2i size_blocks);
+        void small_panel(vec2i pos, int width_blocks, int type, color mask);
+        void button_border(vec2i pos, vec2i size, bool focused);
+        void large_label(pcstr str, vec2i pos, vec2i size, int type, e_font font);
+        void text(pcstr str, vec2i pos, e_font font, int box_width = 0);
+        void text_centered(pcstr str, vec2i pos, int box_width, e_font font, color clr = 0);
+        void text_multiline(pcstr str, vec2i pos, int box_width, e_font font, color clr = 0);
+        void text_multiline_centered(pcstr str, vec2i pos, int box_width, e_font font, color clr = 0);
+        void text_colored(pcstr str, vec2i pos, e_font font, color clr = 0, int box_width = 0);
+        void year(int value, vec2i pos, e_font font);
+        void rich_text(pcstr str, vec2i pos, e_font font, int box_width, int height_lines,
+          rich_text_t::margin_t margin = {}, bool centered = false);
+        void rich(rich_text_t& text, pcstr str, vec2i pos, int box_width, int height_lines, bool scrollbar);
+        void rich_scrollbar(rich_text_t& text);
+        void clip(vec2i pos, vec2i size);
+        void clip_reset();
+        void cursor_insert(vec2i pos);
+        void cursor_block(vec2i pos, int width);
+        void cursor_capture(int cursor_position, int offset_start, int offset_end);
+        void cursor_consume();
+        void saved_texture(int texture_id, vec2i pos, vec2i size);
+        void texture_icon(void* texture, vec2i pos, vec2i size, color mask, float scale, ImgFlags flags);
+        void background(int image_id, vec2i pos, float scale, bool fit);
+        void video(vec2i pos, vec2i size = {0, 0});
+    } // namespace draw
 
     struct img_button_offsets {
         int data[4] = {0, 1, 2, 3};
@@ -217,17 +125,8 @@ namespace ui {
     void begin_frame();
     void end_frame();
 
-    void push_cmd(cmd_t&& cmd);
     size_t command_mark();
     void move_commands_below(size_t from, size_t below);
-
-    template <typename... Args>
-    void push(cmd_t::e_type t, const Args&... args) {
-        push_cmd(cmd_t(t, args...));
-    }
-
-    void flush_commands();
-    void reset_ui_command_queue();
     void begin_widget(vec2i offset, bool relative = false);
     void end_widget();
     bool handle_mouse(const mouse* m);

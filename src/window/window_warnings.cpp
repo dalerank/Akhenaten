@@ -183,8 +183,7 @@ void window_warnings::draw_foreground(UiFlags flags) {
         }
 
         int box_width = determine_width(text);
-        ui::push(ui::cmd_t::small_panel, ui::opt::Pos{vec2i{center - box_width / 2 + 1, offset}},
-          ui::opt::BoxWidth{box_width / 16 + 1}, ui::opt::ImageId{1});
+        ui::draw::small_panel(vec2i{center - box_width / 2 + 1, offset}, box_width / 16 + 1, 1, COLOR_MASK_NONE);
         if (box_width < 460) {
             // ornaments at the side
             ui::image_abs(image_id_from_group(GROUP_CONTEXT_ICONS) + 15, {center - box_width / 2 + 2, offset + 2});

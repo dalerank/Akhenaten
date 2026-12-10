@@ -140,12 +140,12 @@ void minimap_window::draw_foreground(UiFlags flags) {
 
     set_bounds(draw_size);
 
-    ui::push(ui::cmd_t::clip_set, ui::opt::Pos{screen_offset}, ui::opt::Size{size});
+    ui::draw::clip(screen_offset, size);
 
     draw_uncached(screen_offset);
 
     draw_viewport_rectangle();
-    ui::push_cmd(ui::cmd_t(ui::cmd_t::clip_reset));
+    ui::draw::clip_reset();
 }
 
 void widget_minimap_init() {
@@ -210,7 +210,7 @@ bool minimap_window::draw_figure(vec2i screen, tile2i point) {
     if (immediate) {
         g_render.draw_pixel(screen, color);
     } else {
-        ui::push(ui::cmd_t::pixel, ui::opt::Pos{screen}, ui::opt::TextColor{color});
+        ui::draw::pixel(screen, color);
     }
     return true;
 }
@@ -363,9 +363,8 @@ void minimap_window::draw_viewport_rectangle() {
     }
 
     int y_offset = screen_offset.y + camera_tile.y() - absolute_tile.y() + 1;
-    ui::push(ui::cmd_t::draw_rect, ui::opt::Pos{vec2i{x_offset, y_offset}},
-      ui::opt::Size{vec2i{view_size_tiles.x * 2 + 8, view_size_tiles.y + 3}},
-      ui::opt::TextColor{COLOR_MINIMAP_VIEWPORT});
+    ui::draw::rect(vec2i{x_offset, y_offset}, vec2i{view_size_tiles.x * 2 + 8, view_size_tiles.y + 3},
+      COLOR_MINIMAP_VIEWPORT);
 }
 
 void minimap_window::clear() {
@@ -399,12 +398,9 @@ void widget_minimap_draw_border(int sidebar_x_offset) {
     const int right = sidebar_x_offset + MINIMAP_X_OFFSET + g_minimap_window.size.x - 1;
     const int bottom = MINIMAP_Y_OFFSET + g_minimap_window.draw_size.y;
 
-    ui::push(ui::cmd_t::line, ui::opt::Pos{vec2i{left + 1, top}}, ui::opt::Size{vec2i{right, top}},
-      ui::opt::TextColor{COLOR_MINIMAP_DARK});
-    ui::push(ui::cmd_t::line, ui::opt::Pos{vec2i{left, top + 1}}, ui::opt::Size{vec2i{left, bottom}},
-      ui::opt::TextColor{COLOR_MINIMAP_DARK});
-    ui::push(ui::cmd_t::line, ui::opt::Pos{vec2i{right, top + 1}}, ui::opt::Size{vec2i{right, bottom}},
-      ui::opt::TextColor{COLOR_MINIMAP_LIGHT});
+    ui::draw::line(vec2i{left + 1, top}, vec2i{right, top}, COLOR_MINIMAP_DARK);
+    ui::draw::line(vec2i{left, top + 1}, vec2i{left, bottom}, COLOR_MINIMAP_DARK);
+    ui::draw::line(vec2i{right, top + 1}, vec2i{right, bottom}, COLOR_MINIMAP_LIGHT);
 }
 
 bool widget_minimap_handle_mouse(const mouse* m) {
@@ -586,10 +582,9 @@ void widget_minimap_queue_preview(vec2i box_pos, vec2i box_size, vec2i generate_
         return;
     }
 
-    using namespace ui::opt;
 
     if (g_minimap_preview.native_size == box_size) {
-        ui::push(ui::cmd_t::saved_texture, Pos{box_pos}, Size{box_size}, ImageId{g_minimap_preview.texture_id});
+        ui::draw::saved_texture(g_minimap_preview.texture_id, box_pos, box_size);
         return;
     }
 
@@ -598,5 +593,5 @@ void widget_minimap_queue_preview(vec2i box_pos, vec2i box_size, vec2i generate_
         box_pos.x + (box_size.x - disp.x) / 2,
         box_pos.y + (box_size.y - disp.y) / 2,
     };
-    ui::push(ui::cmd_t::saved_texture, Pos{centered}, Size{disp}, ImageId{g_minimap_preview.texture_id});
+    ui::draw::saved_texture(g_minimap_preview.texture_id, centered, disp);
 }

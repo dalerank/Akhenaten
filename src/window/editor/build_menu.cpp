@@ -86,8 +86,7 @@ static void draw_menu_buttons(void) {
     for (int i = 0; i < data.num_items; i++) {
         const vec2i pos{x_offset - 170, data.y_offset + 110 + 24 * i};
         const ui::button_state item = ui::invisible_button(pos, {160, 20});
-        ui::push(ui::cmd_t::small_panel, ui::opt::Pos{pos}, ui::opt::BoxWidth{10},
-          ui::opt::ImageId{item.hovered ? 1 : 2});
+        ui::draw::small_panel(pos, 10, item.hovered ? 1 : 2, COLOR_MASK_NONE);
         ui::label(48, MENU_TYPES[data.selected_submenu][i], pos + vec2i{0, 3}, FONT_NORMAL_BLACK_ON_DARK,
           UiFlags_AlignCentered, 160);
         if (item.clicked) {

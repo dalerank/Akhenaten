@@ -166,11 +166,11 @@ void application_t::handle_touch_event(void* event) {
 }
 
 void application_t::handle_hud_end(hud_end_context_t* context) {
-    ui::reset_ui_command_queue();
+    ui::imgui_discard_pass();
     for (auto& handler : hud_end_handlers) {
         handler(context);
     }
-    ui::flush_commands();
+    ui::imgui_end_pass();
     ui::imgui_frame_end();
 }
 

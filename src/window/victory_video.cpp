@@ -41,8 +41,7 @@ static void draw_background(int) {
 
 static void draw_foreground(int) {
     auto& data = g_victory_video_data;
-    ui::push(ui::cmd_t::video,
-      ui::opt::Pos{vec2i{(screen_width() - data.width) / 2, (screen_height() - data.height) / 2}});
+    ui::draw::video(vec2i{(screen_width() - data.width) / 2, (screen_height() - data.height) / 2});
 }
 
 static void handle_input(const mouse* m, const hotkeys* h) {

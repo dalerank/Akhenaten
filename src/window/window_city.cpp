@@ -132,7 +132,7 @@ void window_city_draw_time_left_panel() {
             years = end_year - simtime().year - 1;
         }
         int total_months = 12 - simtime().month + simulation_time_t::months_in_year * years;
-        ui::push(ui::cmd_t::small_panel, ui::opt::Pos{vec2i{1, 25}}, ui::opt::BoxWidth{15}, ui::opt::ImageId{1});
+        ui::draw::small_panel(vec2i{1, 25}, 15, 1, COLOR_MASK_NONE);
         const int width = ui::text_abs(ui::str(6, 2), {6, 29}, FONT_NORMAL_BLACK_ON_LIGHT);
         ui::number_abs(total_months, '@', " ", {6 + width, 29}, FONT_NORMAL_BLACK_ON_LIGHT);
         //        city_view_dirty = 1;
@@ -145,7 +145,7 @@ void window_city_draw_time_left_panel() {
         }
         int total_months
           = simulation_time_t::months_in_year - simtime().month + simulation_time_t::months_in_year * years;
-        ui::push(ui::cmd_t::small_panel, ui::opt::Pos{vec2i{1, 25}}, ui::opt::BoxWidth{15}, ui::opt::ImageId{1});
+        ui::draw::small_panel(vec2i{1, 25}, 15, 1, COLOR_MASK_NONE);
         const int width = ui::text_abs(ui::str(6, 3), {6, 29}, FONT_NORMAL_BLACK_ON_LIGHT);
         ui::number_abs(total_months, '@', " ", {6 + width, 29}, FONT_NORMAL_BLACK_ON_LIGHT);
     }
@@ -158,9 +158,9 @@ static void draw_construction_buttons() {
 
     const vec2i base = construction_buttons_base_pos();
     const int count = construction_buttons_count();
-    ui::push(ui::cmd_t::panel_inner, ui::opt::Pos{vec2i{base.x - 4, 40}}, ui::opt::Size{vec2i{3, 2}});
+    ui::draw::inner_panel(vec2i{base.x - 4, 40}, vec2i{3, 2});
     if (count > 1) {
-        ui::push(ui::cmd_t::panel_inner, ui::opt::Pos{vec2i{base.x - 4, 76}}, ui::opt::Size{vec2i{3, 2}});
+        ui::draw::inner_panel(vec2i{base.x - 4, 76}, vec2i{3, 2});
     }
     for (int i = 0; i < count; i++) {
         const construction_button_t& btn = construction_buttons[i];
@@ -245,7 +245,7 @@ bool window_city_draw_construction_cost_and_size() {
         return false;
     }
 
-    ui::push(ui::cmd_t::clip_set, ui::opt::Pos{camera().offset}, ui::opt::Size{camera().size_pixels});
+    ui::draw::clip(camera().offset, camera().size_pixels);
     screen_tile screen = camera().selected_tile;
     int inverted_scale = calc_percentage<int>(100, camera_zoom().get_percentage());
     int x = calc_adjust_with_percentage(screen.x, inverted_scale);
@@ -269,7 +269,7 @@ bool window_city_draw_construction_cost_and_size() {
         ui::number_abs(size_y, '@', " ", {x - 15 + width, y + 25}, FONT_SMALL_PLAIN, COLOR_FONT_YELLOW);
     }
 
-    ui::push_cmd(ui::cmd_t(ui::cmd_t::clip_reset));
+    ui::draw::clip_reset();
     return true;
 }
 

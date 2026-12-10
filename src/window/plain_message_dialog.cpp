@@ -35,9 +35,8 @@ static void draw_background(int) {
     const vec2i base = screen_state().dialog_offset;
     ui::panel_abs(base + vec2i{80, 80}, {30, 12});
     ui::text_centered_abs(plain_message_dialog.title.c_str(), base + vec2i{80, 100}, 480, FONT_LARGE_BLACK_ON_LIGHT);
-    ui::push(ui::cmd_t::text_multiline, ui::opt::Pos{base + vec2i{100, 140}}, ui::opt::BoxWidth{450},
-      ui::opt::Font{FONT_NORMAL_BLACK_ON_LIGHT}, ui::opt::TextColor{0},
-      ui::opt::Caption{plain_message_dialog.message.c_str()});
+    ui::draw::text_multiline(plain_message_dialog.message.c_str(), base + vec2i{100, 140}, 450,
+      FONT_NORMAL_BLACK_ON_LIGHT, 0);
 }
 
 static void draw_foreground(int) {
