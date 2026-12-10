@@ -919,6 +919,20 @@ bool event_manager_t::blood_river_sweep_active() const {
     return false;
 }
 
+static int city_status_event_city(const event_ph_t& event) {
+    if (event.location_fields[0] >= 0) {
+        return empire().get_city_for_trade_route(event.location_fields[0]);
+    }
+    return event.city_id;
+}
+
+static event_ph_t city_message_event(const event_ph_t& event, int city_id) {
+    event_ph_t message_event = event;
+    message_event.city_id = (int8_t)city_id;
+    message_event.location_fields[0] = (int16_t)(city_id + 1);
+    return message_event;
+}
+
 void event_manager_t::process_event_distant_battle(const event_ph_t& event, bool via_event_trigger,
   int chain_action_parent, int caller_event_id, int caller_event_var) {
     const int template_str = event.reasons[0];
@@ -1412,78 +1426,76 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
         break;
 
     case EVENT_TYPE_CITY_STATUS_CHANGE: {
-            empire_city *city = nullptr;
-            if (event.city_id >= 0) {
-                city = empire().city(event.city_id);
-            }
-            if (!city || !city->in_use) {
-                logs::debug("EVENT_TYPE_CITY_STATUS_CHANGE: no city for id=%d subtype=%d",
-                    (int)event.city_id, (int)event.subtype);
-                break;
-            }
+        const int city_id = city_status_event_city(event);
+        empire_city* city = empire().city(city_id);
+        if (!city || !city->in_use) {
+            logs::debug("EVENT_TYPE_CITY_STATUS_CHANGE: no city for route=%d id=%d subtype=%d",
+              (int)event.location_fields[0], (int)event.city_id, (int)event.subtype);
+            break;
+        }
 
-            switch (event.subtype) {
-            case EVENT_SUBTYPE_CITY_FELL_TO_ENEMY:
-                // Pak CITY_STATUS subtype=0 — Egyptian city falls (Buhen troops refuse/defeat
-                // chains i=34 Dahshur / i=36 Enkomi). OG keeps the route open: only the type changes.
-                if (!city->change_type(empire_city_fall_to_enemy)) {
-                    break;
-                }
-                if (full_empire_object* full = empire().ref_full_object(city->empire_object_id)) {
-                    full->city_type = city->type;
-                }
-                message_manager().post_full(true, "message_template_city_fell_to_enemy", &event, caller_event_id,
-                  PHRASE_eg_city_falls_title, PHRASE_eg_city_falls_initial_announcement,
-                  PHRASE_eg_city_falls_no_reason_A, id, city->name_id);
-                break;
-
-            case EVENT_SUBTYPE_FOREIGN_CITY_CONQUERED:
-                // Pak uses CITY_STATUS subtype=1 as "foreign city conquered" (e.g. Abu y6 Selima).
-                // OG: a city that is not foreign is left alone and nothing is posted.
-                if (!city->change_type(empire_city_conquest)) {
-                    break;
-                }
-                if (full_empire_object* full = empire().ref_full_object(city->empire_object_id)) {
-                    full->city_type = city->type;
-                }
-                message_manager().post_full(true, "message_template_foreign_city_conquered", &event, caller_event_id,
-                  PHRASE_foreign_city_conquered_title, PHRASE_foreign_city_conquered_initial_announcement,
-                  PHRASE_foreign_city_conquered_no_reason_A, id, city->name_id);
-                break;
-
-            case EVENT_SUBTYPE_NEW_TRADE_ROUTE:
-                // Unlock trading type (e.g. PHARAOH → PHARAOH_TRADING) and open the route.
-                city->set_trade_enabled(true);
-                city->is_open = true;
-                if (full_empire_object* full = empire().ref_full_object(city->empire_object_id)) {
-                    full->trade_route_open = 1;
-                    full->city_type = city->type;
-                }
-                message_manager().post_full(true, "message_template_general", &event, caller_event_id,
-                  PHRASE_route_opened_title, PHRASE_route_opened_initial_announcement, PHRASE_route_opened_no_reason_A,
-                  id, city->name_id);
-                break;
-
-            case EVENT_SUBTYPE_LOST_TRADE_ROUTE:
-                // Close the route only — do not demote type / wipe sells-buys (temporary loss).
-                city->is_open = false;
-                if (full_empire_object* full = empire().ref_full_object(city->empire_object_id)) {
-                    full->trade_route_open = 0;
-                }
-                message_manager().post_full(true, "message_template_general", &event, caller_event_id,
-                  PHRASE_route_closed_title, PHRASE_route_closed_initial_announcement, PHRASE_route_closed_no_reason_A,
-                  id, city->name_id);
-                break;
-
-            case EVENT_SUBTYPE_CITY_UNDER_SIEGE:
-                process_event_city_under_siege(event, via_event_trigger, chain_action_parent, caller_event_id, caller_event_var);
-                break;
-
-            default:
-                logs::debug("EVENT_TYPE_CITY_STATUS_CHANGE: unhandled subtype=%d city=%d",
-                    (int)event.subtype, (int)event.city_id);
+        const event_ph_t city_event = city_message_event(event, city_id);
+        switch (event.subtype) {
+        case EVENT_SUBTYPE_CITY_FELL_TO_ENEMY:
+            // Pak CITY_STATUS subtype=0 — Egyptian city falls (Buhen troops refuse/defeat
+            // chains i=34 Dahshur / i=36 Enkomi). OG keeps the route open: only the type changes.
+            if (!city->change_type(empire_city_fall_to_enemy)) {
                 break;
             }
+            if (full_empire_object* full = empire().ref_full_object(city->empire_object_id)) {
+                full->city_type = city->type;
+            }
+            message_manager().post_full(true, "message_template_city_fell_to_enemy", &city_event, caller_event_id,
+              PHRASE_eg_city_falls_title, PHRASE_eg_city_falls_initial_announcement, PHRASE_eg_city_falls_no_reason_A,
+              id, city->name_id);
+            break;
+
+        case EVENT_SUBTYPE_FOREIGN_CITY_CONQUERED:
+            // Pak uses CITY_STATUS subtype=1 as "foreign city conquered" (e.g. Abu y6 Selima).
+            // OG: a city that is not foreign is left alone and nothing is posted.
+            if (!city->change_type(empire_city_conquest)) {
+                break;
+            }
+            if (full_empire_object* full = empire().ref_full_object(city->empire_object_id)) {
+                full->city_type = city->type;
+            }
+            message_manager().post_full(true, "message_template_foreign_city_conquered", &city_event, caller_event_id,
+              PHRASE_foreign_city_conquered_title, PHRASE_foreign_city_conquered_initial_announcement,
+              PHRASE_foreign_city_conquered_no_reason_A, id, city->name_id);
+            break;
+
+        case EVENT_SUBTYPE_NEW_TRADE_ROUTE:
+            if (!city->change_type(empire_city_new_trade_route)) {
+                break;
+            }
+            if (full_empire_object* full = empire().ref_full_object(city->empire_object_id)) {
+                full->city_type = city->type;
+            }
+            message_manager().post_full(true, "message_template_general", &city_event, caller_event_id,
+              PHRASE_route_opened_title, PHRASE_route_opened_initial_announcement, PHRASE_route_opened_no_reason_A, id,
+              city->name_id);
+            break;
+
+        case EVENT_SUBTYPE_LOST_TRADE_ROUTE:
+            // Close the route only — do not demote type / wipe sells-buys (temporary loss).
+            city->is_open = false;
+            if (full_empire_object* full = empire().ref_full_object(city->empire_object_id)) {
+                full->trade_route_open = 0;
+            }
+            message_manager().post_full(true, "message_template_general", &city_event, caller_event_id,
+              PHRASE_route_closed_title, PHRASE_route_closed_initial_announcement, PHRASE_route_closed_no_reason_A, id,
+              city->name_id);
+            break;
+
+        case EVENT_SUBTYPE_CITY_UNDER_SIEGE:
+            process_event_city_under_siege(event, via_event_trigger, chain_action_parent, caller_event_id,
+              caller_event_var);
+            break;
+
+        default:
+            logs::debug("EVENT_TYPE_CITY_STATUS_CHANGE: unhandled subtype=%d city=%d", (int)event.subtype, city_id);
+            break;
+        }
         }
         break;
 

@@ -49,6 +49,7 @@ ANK_CONFIG_STRUCT(empire_city_type_changes_t, types)
 
 extern empire_city_type_changes_t empire_city_conquest;
 extern empire_city_type_changes_t empire_city_fall_to_enemy;
+extern empire_city_type_changes_t empire_city_new_trade_route;
 
 // What a foreign city sells as luxury goods. OG keeps the resource-name text id (group 23, 38 + 2 * kind).
 enum e_luxury_kind : uint8_t {

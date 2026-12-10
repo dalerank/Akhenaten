@@ -69,6 +69,15 @@ empire_city_fall_to_enemy {
     ]
 }
 
+// CITY_STATUS_NEW_TRADE_ROUTE: the city starts trading; the route stays closed until the player pays to open it.
+empire_city_new_trade_route {
+    types [
+        { from: EMPIRE_CITY_FOREIGN, to: EMPIRE_CITY_FOREIGN_TRADING }
+        { from: EMPIRE_CITY_EGYPTIAN, to: EMPIRE_CITY_EGYPTIAN_TRADING }
+        { from: EMPIRE_CITY_PHARAOH, to: EMPIRE_CITY_PHARAOH_TRADING }
+    ]
+}
+
 // OG empire_trade_rules + trade_recommends.txt: how much the city keeps before it exports a surplus,
 // and the stock IMPORT_AS_NEEDED imports up to. Recomputed once a day.
 empire_trade_rules {

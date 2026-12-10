@@ -54,8 +54,10 @@ function test372_describe(name, count_before) {
 
 function test372_trading() {
     var name = 'Abedju'
-    test372_event(49701, EVENT_SUBTYPE_NEW_TRADE_ROUTE, name)
     var c = test372_city(name)
+    if (c) {
+        c.is_open = true
+    }
     if (!c || c.type != EMPIRE_CITY_EGYPTIAN_TRADING || !c.is_open) {
         test372_fail('trading setup: ' + test372_describe(name, __city_message_count()))
         return
@@ -100,9 +102,9 @@ function test372_not_egyptian() {
     __log_marker('city_fell_not_egyptian_ok')
 }
 
-// Route opened (subtype 2) and route closed (subtype 3) on Timna, an Egyptian trading city.
+// Route opened (subtype 2) and route closed (subtype 3) on Kyrene: a foreign city starts trading, then loses its route.
 function test372_phrases() {
-    var name = 'Timna'
+    var name = 'Kyrene'
     var want = [[EVENT_SUBTYPE_NEW_TRADE_ROUTE, PHRASE_route_opened_title, PHRASE_route_opened_no_reason_A],
         [EVENT_SUBTYPE_LOST_TRADE_ROUTE, PHRASE_route_closed_title, PHRASE_route_closed_no_reason_A]]
     for (var i = 0; i < want.length; i++) {
