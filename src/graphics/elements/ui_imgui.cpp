@@ -338,16 +338,58 @@ namespace ui {
                 io.DeltaTime = 1.0f / 60.0f;
                 feed_input();
                 ImGui::NewFrame();
+                begin_screen_window("##ui");
+                frame_open = true;
+            }
+
+            static void begin_screen_window(const char* name) {
                 ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
-                ImGui::SetNextWindowSize(io.DisplaySize);
+                ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
                 ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
                 ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-                ImGui::Begin("##ui", nullptr,
+                ImGui::Begin(name, nullptr,
                   ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoSavedSettings
                     | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing
                     | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNav);
                 ImGui::PopStyleVar(2);
-                frame_open = true;
+            }
+
+            uint32_t window_begin(const char* name) {
+                if (!frame_open) {
+                    return 0;
+                }
+                context_scope scope(context);
+                begin_screen_window(name);
+                return ImGui::GetCurrentWindow()->ID;
+            }
+
+            uint32_t passive_window_begin() {
+                if (!frame_open) {
+                    return 0;
+                }
+                context_scope scope(context);
+                char name[256];
+                ImFormatString(name, sizeof(name), "%s/passive", ImGui::GetCurrentWindow()->Name);
+                begin_screen_window(name);
+                return ImGui::GetCurrentWindow()->ID;
+            }
+
+            void window_end(uint32_t id) {
+                if (!frame_open || !id) {
+                    return;
+                }
+                context_scope scope(context);
+                if (ImGui::GetCurrentWindow()->ID == id) {
+                    ImGui::End();
+                }
+            }
+
+            uint32_t current_window() {
+                if (!frame_open) {
+                    return 0;
+                }
+                context_scope scope(context);
+                return ImGui::GetCurrentWindow()->ID;
             }
 
             void end_frame() {
@@ -540,6 +582,26 @@ namespace ui {
 
     void imgui_item_hovered(uint32_t id) {
         g_ui_imgui.item_hovered(id);
+    }
+
+    uint32_t imgui_window_begin(const char* name) {
+        return g_ui_imgui.window_begin(name);
+    }
+
+    uint32_t imgui_passive_window_begin() {
+        return g_ui_imgui.passive_window_begin();
+    }
+
+    void imgui_window_end(uint32_t id) {
+        g_ui_imgui.window_end(id);
+    }
+
+    uint32_t imgui_window_id(const char* name) {
+        return ImHashStr(name);
+    }
+
+    uint32_t imgui_current_window() {
+        return g_ui_imgui.current_window();
     }
 
     void imgui_shutdown() {

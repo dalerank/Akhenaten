@@ -431,9 +431,8 @@ void ui::message_dialog_base::draw_background_video() {
 
 int ui::message_dialog_base::draw_background(UiFlags flags) {
     if (background_callback) {
+        ui::passive_scope passive;
         background_callback();
-        // City/sidebar draw registers HUD buttons; drop them so only the dialog is interactive.
-        ui::clear_active_elements();
     } else {
         window_draw_underlying_window(0);
     }

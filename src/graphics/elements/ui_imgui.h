@@ -18,5 +18,10 @@ namespace ui {
     void imgui_shutdown();
     uint32_t imgui_item_add(int kind, vec2i pos, vec2i size);
     void imgui_item_hovered(uint32_t id);
+    uint32_t imgui_window_begin(const char* name);
+    uint32_t imgui_passive_window_begin();
+    void imgui_window_end(uint32_t id);
+    uint32_t imgui_window_id(const char* name);
+    uint32_t imgui_current_window();
 
 } // namespace ui

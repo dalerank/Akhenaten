@@ -69,8 +69,10 @@ static void init(int submenu) {
 }
 
 static void draw_background(int) {
-    window_editor_map_draw_panels();
-    ui::clear_active_elements();
+    {
+        ui::passive_scope passive;
+        window_editor_map_draw_panels();
+    }
     widget_sidebar_editor_buttons(17);
 }
 

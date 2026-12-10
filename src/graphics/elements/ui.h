@@ -130,6 +130,19 @@ namespace ui {
     void begin_widget(vec2i offset, bool relative = false);
     void end_widget();
     bool handle_input();
+
+    struct stack_window_scope {
+        explicit stack_window_scope(int depth_below_top);
+        ~stack_window_scope();
+        uint32_t id = 0;
+    };
+
+    struct passive_scope {
+        passive_scope();
+        ~passive_scope();
+        uint32_t id = 0;
+    };
+
     void clear_active_elements();
     void stop_active_input();
     void set_active_text_input(einput* w);

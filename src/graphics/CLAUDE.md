@@ -163,6 +163,10 @@ into draw-list quads and other device calls into callbacks; the UI keeps its own
 do not reach direct draws. `ui::imgui_end_pass()` renders the list back through `g_render` (sprites through
 `draw_sprite`, so batching is unchanged); `ui::imgui_discard_pass()` drops what was recorded outside the draw. `ui::`
 buttons are ImGui items (`ui::imgui_item_add`); the top one under the mouse is the hovered id.
+Each window of the stack draws in its own ImGui window (`ui::stack_window_scope`, named by stack slot and window id, so
+item ids are scoped per window); only the items of the top window take the mouse, the Enter accept and the keyboard
+list scroll. Content of another window drawn as a dialog background (city behind a message, editor map behind editor
+dialogs) goes inside `ui::passive_scope`, an ImGui window whose items never take input.
 Wrapper: `ui::Begin(name)` draws a game-style background panel then calls `ImGui::Begin()`.
 Main game UI draws through `ui::draw::*`.
 

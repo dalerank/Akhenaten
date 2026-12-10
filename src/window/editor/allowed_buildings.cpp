@@ -21,8 +21,10 @@
 static void toggle_building(int id);
 
 static void draw_background(int) {
-    window_editor_map_draw_all();
-    ui::clear_active_elements();
+    {
+        ui::passive_scope passive;
+        window_editor_map_draw_all();
+    }
 }
 
 static bool empire_city_sells(e_resource resource) {

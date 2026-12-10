@@ -80,8 +80,10 @@ static void stop(int paused) {
 }
 
 static void draw_background(int) {
-    window_editor_map_draw_all();
-    ui::clear_active_elements();
+    {
+        ui::passive_scope passive;
+        window_editor_map_draw_all();
+    }
     widget_sidebar_editor_buttons(2);
 }
 

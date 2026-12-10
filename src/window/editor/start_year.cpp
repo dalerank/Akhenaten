@@ -19,8 +19,10 @@ static void button_era();
 static void button_year();
 
 static void draw_background(int) {
-    window_editor_map_draw_all();
-    ui::clear_active_elements();
+    {
+        ui::passive_scope passive;
+        window_editor_map_draw_all();
+    }
 }
 
 static void draw_foreground(int) {

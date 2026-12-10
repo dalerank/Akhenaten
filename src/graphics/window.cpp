@@ -157,13 +157,16 @@ void window_draw() {
 
     render_stats::window_draw_begin();
     {
-        OZZY_PROFILER_SECTION(_, "Render/Frame/Window/Background");
-        w->draw_background(UiFlags_None);
-    }
+        ui::stack_window_scope top(0);
+        {
+            OZZY_PROFILER_SECTION(_, "Render/Frame/Window/Background");
+            w->draw_background(UiFlags_None);
+        }
 
-    {
-        OZZY_PROFILER_SECTION(_, "Render/Frame/Foreground");
-        w->draw_foreground(UiFlags_None);
+        {
+            OZZY_PROFILER_SECTION(_, "Render/Frame/Foreground");
+            w->draw_foreground(UiFlags_None);
+        }
     }
 
     {
@@ -184,12 +187,12 @@ void window_draw_underlying_window(int flags) {
 
     ++data.underlying_windows_redrawing;
     window_type* window_behind = &data.window_queue[data.index_at_depth(behind_depth)];
+    ui::stack_window_scope scope(behind_depth);
     if (window_behind->draw_background) {
         window_behind->draw_background(flags);
     }
     if (window_behind->draw_foreground) {
         window_behind->draw_foreground(flags);
     }
-    ui::clear_active_elements();
     --data.underlying_windows_redrawing;
 }
