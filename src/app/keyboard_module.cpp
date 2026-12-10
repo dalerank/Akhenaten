@@ -367,20 +367,7 @@ void keyboard_module_t::handle_key_down(SDL_Event* ev) {
     }
 
     SDL_KeyboardEvent* event = &ev->key;
-    // handle keyboard input keys
-    switch (event->keysym.sym) {
-    case SDLK_UP:
-    case SDLK_DOWN:
-    case SDLK_PAGEUP:
-    case SDLK_PAGEDOWN:
-        if ((event->keysym.mod & (KMOD_CTRL | KMOD_ALT | KMOD_GUI)) == 0) {
-            const int dir = (event->keysym.sym == SDLK_UP || event->keysym.sym == SDLK_PAGEUP) ? -1 : 1;
-            const bool page = event->keysym.sym == SDLK_PAGEUP || event->keysym.sym == SDLK_PAGEDOWN;
-            keyboard().press_list_scroll(page ? 0 : dir, page ? dir : 0);
-        }
-        break;
-    case SDLK_AC_BACK:
-    case SDLK_ESCAPE:
+    if (event->keysym.sym == SDLK_AC_BACK || event->keysym.sym == SDLK_ESCAPE) {
         if constexpr (platform.is_android()) {
             // Hack: since Android handles the right mouse button as a back button
             // (or even as an "ESC" keypress) and SDL doesn't yet have a proper implementation
@@ -394,7 +381,6 @@ void keyboard_module_t::handle_key_down(SDL_Event* ev) {
         } else if (event->keysym.sym == SDLK_AC_BACK) {
             event->keysym.scancode = SDL_SCANCODE_ESCAPE;
         }
-        break;
     }
 
     feed_imgui_key(*event, true);
@@ -446,7 +432,6 @@ void keyboard_module_t::handle_text(SDL_Event* event) {
 
     SDL_TextInputEvent* text_event = &event->text;
     ui::imgui_io_text(text_event->text);
-    keyboard().set_text(text_event->text);
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_keyboard_module) {

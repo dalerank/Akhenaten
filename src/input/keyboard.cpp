@@ -110,8 +110,6 @@ void keyboard_t::start_capture(uint8_t* text, int max_length, bool allow_punctua
     this->box_width = box_width;
     this->font = font;
     this->multiline = multiline;
-    list_scroll_lines = 0;
-    list_scroll_pages = 0;
     update_viewport(true);
     update_text_input();
 }
@@ -162,21 +160,17 @@ void keyboard_t::stop_capture() {
     max_length = 0;
     accepted = false;
     multiline = false;
-    list_scroll_lines = 0;
-    list_scroll_pages = 0;
     update_text_input();
     hide_virtual();
 }
 
-void keyboard_t::start_capture_numeric(numeric_callback callback) {
+void keyboard_t::start_capture_numeric() {
     capture_numeric = true;
-    capture_numeric_callback = callback;
     update_text_input();
 }
 
 void keyboard_t::stop_capture_numeric() {
     capture_numeric = false;
-    capture_numeric_callback = nullptr;
     update_text_input();
 }
 
@@ -303,20 +297,6 @@ void keyboard_t::press_end() {
     }
 }
 
-void keyboard_t::press_list_scroll(int lines, int pages) {
-    if (capture) {
-        list_scroll_lines += lines;
-        list_scroll_pages += pages;
-    }
-}
-
-int keyboard_t::take_list_scroll(int page_lines) {
-    const int lines = list_scroll_lines + list_scroll_pages * page_lines;
-    list_scroll_lines = 0;
-    list_scroll_pages = 0;
-    return lines;
-}
-
 void keyboard_t::press_character(const uint8_t* value, int bytes) {
     const uint8_t c = value[0];
 
@@ -339,14 +319,6 @@ void keyboard_t::press_character(const uint8_t* value, int bytes) {
     if (add) {
         add_char(value, bytes);
         update_viewport(true);
-    }
-}
-
-void keyboard_t::set_text(pcstr text_utf8) {
-    if (capture_numeric) {
-        char c = text_utf8[0];
-        if (c >= '0' && c <= '9')
-            capture_numeric_callback(c - '0');
     }
 }
 

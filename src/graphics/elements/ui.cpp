@@ -322,6 +322,9 @@ namespace ui {
     }
 
     void scroll_list_by_keyboard() {
+        if (!imgui_text_field_focused()) {
+            return;
+        }
         scrollable_list* list = nullptr;
         if (g_state.input_window && g_state.input_window == current_input_window()) {
             for (int i = (int)g_state.scrollable_lists.size() - 1; i >= 0 && !list; --i) {
@@ -330,8 +333,11 @@ namespace ui {
                 }
             }
         }
-        const int lines = keyboard().take_list_scroll(list ? list->view_items() : 0);
-        if (list && lines) {
+        if (!list) {
+            return;
+        }
+        const int lines = imgui_list_scroll_keys(list->view_items());
+        if (lines) {
             list->scroll_by(lines);
         }
     }

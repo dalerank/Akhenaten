@@ -3,6 +3,7 @@
 #include "graphics/font.h"
 #include "graphics/color.h"
 #include "graphics/elements/ui.h"
+#include "graphics/elements/ui_imgui.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/elements/panel.h"
 #include "graphics/text.h"
@@ -36,7 +37,7 @@ static void init(int x, int y, int max_digits, int max_value, void (*callback)(i
     data.callback = callback;
     data.num_digits = 0;
     data.value = 0;
-    keyboard().start_capture_numeric(input_number);
+    keyboard().start_capture_numeric();
 }
 
 static void close(void) {
@@ -91,6 +92,11 @@ static void draw_foreground(int) {
 }
 
 static void handle_input(const mouse* m, const hotkeys* h) {
+    for (int i = 0; const int c = ui::imgui_input_char(i); ++i) {
+        if (c >= '0' && c <= '9') {
+            input_number(c - '0');
+        }
+    }
     if (ui::handle_input())
         return;
 

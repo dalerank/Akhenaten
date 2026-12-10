@@ -2,20 +2,17 @@
 
 #include "graphics/font.h"
 #include "input/keys.h"
-#include "core/xfunction.h"
 
 #include <cstdint>
 
 struct keyboard_t {
-    using numeric_callback = xfunction<void(int)>;
-
     void start_capture(uint8_t* text, int max_length, bool allow_punctuation, int box_width, e_font font,
       bool multiline = false);
     void refresh();
     void resume_capture();
     void pause_capture();
     void stop_capture();
-    void start_capture_numeric(numeric_callback callback);
+    void start_capture_numeric();
     void stop_capture_numeric();
 
     void set_input_rect(int x, int y, int width, int height);
@@ -42,9 +39,6 @@ struct keyboard_t {
     void press_right();
     void press_home();
     void press_end();
-    void press_list_scroll(int lines, int pages);
-    int take_list_scroll(int page_lines);
-    void set_text(pcstr text_utf8);
     void type_text(pcstr text_utf8);
 
     static e_key_mode modifiers();
@@ -55,7 +49,6 @@ private:
     bool accepted = false;
 
     bool capture_numeric = false;
-    numeric_callback capture_numeric_callback;
 
     uint8_t* text = nullptr;
     int cursor_position = 0;
@@ -71,8 +64,6 @@ private:
     e_font font = FONT_SMALL_PLAIN;
     bool multiline = false;
     bool overlay_text_input = false;
-    int list_scroll_lines = 0;
-    int list_scroll_pages = 0;
 
     void shift_right(int start, int end);
     void shift_left(int start, int end);

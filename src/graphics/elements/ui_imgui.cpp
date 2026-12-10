@@ -663,7 +663,31 @@ namespace ui {
                 }
             }
 
-            bool text_field_focused() const { return context && text_focus_frame == context->FrameCount; }
+            bool text_field_focused() const { return context && text_focus_frame >= context->FrameCount - 1; }
+
+            int input_char(int index) const {
+                if (!context || index < 0 || index >= context->IO.InputQueueCharacters.Size) {
+                    return 0;
+                }
+                return context->IO.InputQueueCharacters[index];
+            }
+
+            int list_scroll_keys(int page_lines) {
+                if (!frame_open) {
+                    return 0;
+                }
+                context_scope scope(context);
+                const ImGuiIO& io = ImGui::GetIO();
+                if (io.KeyCtrl || io.KeyAlt || io.KeySuper) {
+                    return 0;
+                }
+                auto presses = [&io](ImGuiKey key) {
+                    return ImGui::GetKeyPressedAmount(key, io.KeyRepeatDelay, io.KeyRepeatRate);
+                };
+                const int lines = presses(ImGuiKey_DownArrow) - presses(ImGuiKey_UpArrow);
+                const int pages = presses(ImGuiKey_PageDown) - presses(ImGuiKey_PageUp);
+                return lines + pages * page_lines;
+            }
 
             float take_wheel(::rect area) {
                 if (!frame_open || wheel_taken) {
@@ -835,6 +859,14 @@ namespace ui {
 
     bool imgui_text_field_focused() {
         return g_ui_imgui.text_field_focused();
+    }
+
+    int imgui_input_char(int index) {
+        return g_ui_imgui.input_char(index);
+    }
+
+    int imgui_list_scroll_keys(int page_lines) {
+        return g_ui_imgui.list_scroll_keys(page_lines);
     }
 
     float imgui_take_wheel(::rect area) {

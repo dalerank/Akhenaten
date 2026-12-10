@@ -32,6 +32,8 @@ namespace ui {
     imgui_button_state imgui_button(int kind, vec2i pos, vec2i size, ::rect clip, imgui_press press);
     imgui_button_state imgui_text_field(int kind, vec2i pos, vec2i size, ::rect clip, const uint8_t* text);
     bool imgui_text_field_focused();
+    int imgui_input_char(int index);
+    int imgui_list_scroll_keys(int page_lines);
     float imgui_take_wheel(::rect area);
     vec2i imgui_mouse_pos();
     bool imgui_double_clicked();
