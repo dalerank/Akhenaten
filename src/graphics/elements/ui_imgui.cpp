@@ -137,6 +137,7 @@ namespace ui {
             bool active = false;
             bool frame_open = false;
             time_millis last_frame_ms = 0;
+            bool wheel_taken = false;
 
             ImGuiIO* io_for_event() {
                 if (!context) {
@@ -157,6 +158,8 @@ namespace ui {
                 io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
                 io.MousePos = ImVec2(-FLT_MAX, -FLT_MAX);
                 io.ConfigDebugHighlightIdConflicts = false;
+                io.MouseDoubleClickTime = 0.5f;
+                io.MouseDoubleClickMaxDist = 32.0f;
                 ImGui::SetCurrentContext(previous);
             }
 
@@ -327,6 +330,9 @@ namespace ui {
                 } else {
                     io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
                 }
+                if (m.scrolled) {
+                    io.AddMouseWheelEvent(0.0f, (float)-m.scrolled);
+                }
                 const mouse_button* buttons[] = {&m.left, &m.right, &m.middle};
                 for (int i = 0; i < 3; ++i) {
                     if (buttons[i]->went_down) {
@@ -353,6 +359,7 @@ namespace ui {
                 last_frame_ms = now;
                 feed_touch_input();
                 ImGui::NewFrame();
+                wheel_taken = false;
                 begin_screen_window("##ui", false);
                 frame_open = true;
             }
@@ -603,6 +610,39 @@ namespace ui {
                 return state;
             }
 
+            float take_wheel(::rect area) {
+                if (!frame_open || wheel_taken) {
+                    return 0.0f;
+                }
+                context_scope scope(context);
+                const ImGuiIO& io = ImGui::GetIO();
+                if (io.MouseWheel == 0.0f || !ImGui::IsWindowHovered()) {
+                    return 0.0f;
+                }
+                if (area.valid() && !area.inside({(int)io.MousePos.x, (int)io.MousePos.y})) {
+                    return 0.0f;
+                }
+                wheel_taken = true;
+                return io.MouseWheel;
+            }
+
+            vec2i mouse_pos() {
+                if (!context) {
+                    return {0, 0};
+                }
+                const ImVec2 p = context->IO.MousePos;
+                return {(int)p.x, (int)p.y};
+            }
+
+            bool double_clicked() {
+                if (!context) {
+                    return false;
+                }
+                context_scope scope(context);
+                return ImGui::IsMouseReleased(ImGuiMouseButton_Left)
+                       && context->IO.MouseClickedLastCount[ImGuiMouseButton_Left] >= 2;
+            }
+
             void shutdown() {
                 if (!context) {
                     return;
@@ -670,6 +710,18 @@ namespace ui {
 
     uint32_t imgui_item_add(int kind, vec2i pos, vec2i size) {
         return g_ui_imgui.item_add(kind, pos, size);
+    }
+
+    float imgui_take_wheel(::rect area) {
+        return g_ui_imgui.take_wheel(area);
+    }
+
+    vec2i imgui_mouse_pos() {
+        return g_ui_imgui.mouse_pos();
+    }
+
+    bool imgui_double_clicked() {
+        return g_ui_imgui.double_clicked();
     }
 
     imgui_button_state imgui_button(int kind, vec2i pos, vec2i size, ::rect clip, imgui_press press) {

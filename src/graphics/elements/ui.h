@@ -213,7 +213,7 @@ namespace ui {
       UiFlags flags = UiFlags_None);
     arrow_button& arw_button(vec2i pos, bool down, bool tiny = false, UiFlags_ flags = UiFlags_AllowRepeat);
     scrollbar_t& scrollbar(scrollbar_t& scrollbar, vec2i pos, int& value, vec2i size = {-1, -1});
-    void scrollbar_input(scrollbar_t& scrollbar, vec2i offset);
+    void scrollbar_input(scrollbar_t& scrollbar, vec2i offset, ::rect wheel_area = ::rect{{0, 0}, {0, 0}});
     void fill_rect(vec2i offset, vec2i size, color c);
     void draw_rect(vec2i pos, vec2i size, color c);
     void image_abs(int image_id, vec2i abs_pos);

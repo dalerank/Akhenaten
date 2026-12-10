@@ -37,6 +37,7 @@
 #include "graphics/window.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <stack>
 #include <string>
@@ -1189,6 +1190,8 @@ arrow_button& ui::arw_button(vec2i pos, bool down, bool tiny, UiFlags_ flags) {
     return abutton;
 }
 
+static constexpr int scrollbar_dot_item = 3;
+
 static bool scroll_button(vec2i pos) {
     arrow_button button{pos.x, pos.y, -1, scrollbar_button_size().x};
     button.scroll_repeat = true;
@@ -1196,7 +1199,7 @@ static bool scroll_button(vec2i pos) {
     return ui::add_button(button).a_button.clicked();
 }
 
-void ui::scrollbar_input(scrollbar_t& scr, vec2i offset) {
+void ui::scrollbar_input(scrollbar_t& scr, vec2i offset, ::rect wheel_area) {
     scr.offset = offset;
     if (scr.max_scroll_position <= 0 || scr.input_frame == g_state.frame) {
         return;
@@ -1210,11 +1213,16 @@ void ui::scrollbar_input(scrollbar_t& scr, vec2i offset) {
         scrollbar_scroll(&scr, 1);
     }
 
-    const mouse& m = mouse::get();
-    if (m.scrolled) {
-        scrollbar_scroll(&scr, 3 * m.scrolled);
+    const float wheel = imgui_take_wheel(wheel_area);
+    if (wheel != 0.0f) {
+        scrollbar_scroll(&scr, (int)std::lround(-3.0f * wheel));
     }
-    scrollbar_drag_dot(&scr, &m);
+    const ::rect track = scr.dot_track();
+    const imgui_button_state dot = imgui_button(scrollbar_dot_item, track.mn, {track.w() + 1, track.h() + 1},
+      ::rect{{0, 0}, {0, 0}}, imgui_press::left_on_click);
+    if (dot.held) {
+        scr.drag_dot_to(imgui_mouse_pos().y);
+    }
 }
 
 scrollbar_t& ui::scrollbar(scrollbar_t& scr, vec2i pos, int& value, vec2i size) {
@@ -2513,7 +2521,8 @@ void ui::etext::draw(UiFlags flags) {
         rich_text->init(_text.c_str(), scr_pos, size.x / 16, size.y / 16, /*adjust_width_on_no_scroll*/ true);
 
         if (!(_flags & UiFlags_NoScroll)) {
-            scrollbar_input(*rich_text->scrollbar(), {-16, 0});
+            scrollbar_input(*rich_text->scrollbar(), {-16, 0},
+              ::rect{scr_pos, scr_pos + pxsize() + vec2i{scrollbar_button_size().x, 0}});
         }
         rich_text_links(*rich_text);
 

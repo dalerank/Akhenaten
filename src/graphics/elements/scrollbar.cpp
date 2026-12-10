@@ -81,38 +81,25 @@ void scrollbar_draw(vec2i offset, scrollbar_t* scrollbar) {
     }
 }
 
-bool scrollbar_drag_dot(scrollbar_t* scrollbar, const mouse* m) {
-    if (scrollbar->max_scroll_position <= 0 || !m->left.is_down) {
-        return false;
+rect scrollbar_t::dot_track() const {
+    const vec2i base = pos + offset;
+    return {{base.x, base.y + SCROLL_BUTTON_HEIGHT + dot_padding},
+      {base.x + SCROLL_BUTTON_WIDTH - 1, base.y + height - SCROLL_BUTTON_HEIGHT - dot_padding}};
+}
+
+void scrollbar_t::drag_dot_to(int screen_y) {
+    if (max_scroll_position <= 0) {
+        return;
     }
-
-    const vec2i base = scrollbar->pos + scrollbar->offset;
-    int track_height = scrollbar->height - TOTAL_BUTTON_HEIGHT - 2 * scrollbar->dot_padding;
-    if (m->x < base.x || m->x >= base.x + SCROLL_BUTTON_WIDTH) {
-        return false;
+    const int track_height = height - TOTAL_BUTTON_HEIGHT - 2 * dot_padding;
+    const int dot_offset
+      = std::clamp(screen_y - pos.y - offset.y - SCROLL_DOT_SIZE / 2 - SCROLL_BUTTON_HEIGHT, 0, track_height);
+    scroll_position = calc_adjust_with_percentage(max_scroll_position, calc_percentage(dot_offset, track_height));
+    is_dragging_scroll = 1;
+    scroll_position_drag = dot_offset;
+    if (on_scroll_callback) {
+        on_scroll_callback();
     }
-
-    if (m->y < base.y + SCROLL_BUTTON_HEIGHT + scrollbar->dot_padding
-        || m->y > base.y + scrollbar->height - SCROLL_BUTTON_HEIGHT - scrollbar->dot_padding) {
-        return false;
-    }
-
-    int dot_offset = m->y - base.y - SCROLL_DOT_SIZE / 2 - SCROLL_BUTTON_HEIGHT;
-    dot_offset = std::clamp(dot_offset, 0, track_height);
-
-    int pct_scrolled = calc_percentage(dot_offset, track_height);
-    scrollbar->scroll_position = calc_adjust_with_percentage(scrollbar->max_scroll_position, pct_scrolled);
-    scrollbar->is_dragging_scroll = 1;
-    scrollbar->scroll_position_drag = dot_offset;
-    if (scrollbar->scroll_position_drag < 0) {
-        scrollbar->scroll_position_drag = 0;
-    }
-
-    if (scrollbar->on_scroll_callback) {
-        scrollbar->on_scroll_callback();
-    }
-
-    return true;
 }
 
 void scrollbar_scroll(scrollbar_t* scrollbar, int lines) {

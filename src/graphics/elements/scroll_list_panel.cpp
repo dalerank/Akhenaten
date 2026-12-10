@@ -5,6 +5,7 @@
 #include "graphics/text.h"
 #include "graphics/window.h"
 #include "graphics/elements/ui.h"
+#include "graphics/elements/ui_imgui.h"
 #include "core/vfs/vfs.h"
 #include "panel.h"
 #include <cstring>
@@ -372,7 +373,9 @@ void scrollable_list::draw() {
     scrollbar.pos.y = ui_params.scrollbar_margin_top;
     scrollbar.height = DEFAULT_BLOCK_SIZE * ui_params.blocks_y - ui_params.scrollbar_margin_top - ui_params.scrollbar_margin_bottom;
 
-    ui::scrollbar_input(scrollbar, ui::current_offset());
+    const vec2i list_offset = ui::current_offset();
+    const vec2i list_size{scrollbar.pos.x + scrollbar_button_size().x, scrollbar.pos.y + scrollbar.height};
+    ui::scrollbar_input(scrollbar, list_offset, ::rect{list_offset, list_offset + list_size});
     scrollbar_draw(ui::current_offset(), &scrollbar);
 
     if (last_focused != focus_button_id && focus_change_callback) {
@@ -381,7 +384,7 @@ void scrollable_list::draw() {
         focus_change_callback(valid ? focus_row : -1, valid ? focus_row : -1);
     }
     if (clicked_row >= 0) {
-        on_row_click(clicked_row, clicked_left, mouse::get().left.double_click);
+        on_row_click(clicked_row, clicked_left, clicked_left && ui::imgui_double_clicked());
     }
 }
 
