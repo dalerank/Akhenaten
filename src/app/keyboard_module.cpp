@@ -125,7 +125,8 @@ void keyboard_module_t::feed_imgui_key(const SDL_KeyboardEvent& event, bool down
 }
 
 static bool is_typing_key(e_key key, e_key_mode mod) {
-    if (!keyboard().is_capturing() || key == KEY_ESCAPE) {
+    const bool typing = ui::imgui_text_field_focused();
+    if (!(typing || keyboard().is_capturing_numeric()) || key == KEY_ESCAPE) {
         return false;
     }
     if (mod & (KEY_MOD_CTRL | KEY_MOD_ALT | KEY_MOD_GUI)) {
@@ -136,7 +137,7 @@ static bool is_typing_key(e_key key, e_key_mode mod) {
     if (produces_text) {
         return true;
     }
-    if (!keyboard().is_capturing_text()) {
+    if (!typing) {
         return false;
     }
     switch (key) {
@@ -368,28 +369,6 @@ void keyboard_module_t::handle_key_down(SDL_Event* ev) {
     SDL_KeyboardEvent* event = &ev->key;
     // handle keyboard input keys
     switch (event->keysym.sym) {
-    case SDLK_RETURN:
-    case SDLK_KP_ENTER:
-        // only send enter if no modifier is also down
-        if ((event->keysym.mod & (KMOD_CTRL | KMOD_ALT | KMOD_GUI)) == 0)
-            keyboard().press_return();
-
-        break;
-    case SDLK_BACKSPACE:
-        keyboard().press_backspace();
-        break;
-    case SDLK_DELETE:
-        keyboard().press_delete();
-        break;
-    case SDLK_INSERT:
-        keyboard().press_insert();
-        break;
-    case SDLK_LEFT:
-        keyboard().press_left();
-        break;
-    case SDLK_RIGHT:
-        keyboard().press_right();
-        break;
     case SDLK_UP:
     case SDLK_DOWN:
     case SDLK_PAGEUP:
@@ -399,12 +378,6 @@ void keyboard_module_t::handle_key_down(SDL_Event* ev) {
             const bool page = event->keysym.sym == SDLK_PAGEUP || event->keysym.sym == SDLK_PAGEDOWN;
             keyboard().press_list_scroll(page ? 0 : dir, page ? dir : 0);
         }
-        break;
-    case SDLK_HOME:
-        keyboard().press_home();
-        break;
-    case SDLK_END:
-        keyboard().press_end();
         break;
     case SDLK_AC_BACK:
     case SDLK_ESCAPE:

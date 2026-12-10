@@ -25,8 +25,9 @@ struct keyboard_t {
 
     bool input_is_accepted();
     bool is_capturing() const { return capture || capture_numeric; }
-    bool is_capturing_text() const { return capture; }
+    bool is_capturing_numeric() const { return capture_numeric; }
     bool is_capturing_buffer(const uint8_t* buf) const { return capture && text == buf; }
+    bool is_editing() const { return capture && !capture_numeric; }
     bool is_insert() const { return insert; }
     int get_cursor_position() const { return cursor_position - viewport_start; }
     int get_cursor_abs_offset() const { return cursor_position; }
@@ -44,6 +45,7 @@ struct keyboard_t {
     void press_list_scroll(int lines, int pages);
     int take_list_scroll(int page_lines);
     void set_text(pcstr text_utf8);
+    void type_text(pcstr text_utf8);
 
     static e_key_mode modifiers();
 

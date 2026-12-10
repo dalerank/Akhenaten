@@ -5,6 +5,7 @@
 #include "graphics/render_stats.h"
 #include "core/system_time.h"
 #include "graphics/screen.h"
+#include "input/keyboard.h"
 #include "input/mouse.h"
 
 #include "imgui.h"
@@ -138,6 +139,8 @@ namespace ui {
             bool frame_open = false;
             time_millis last_frame_ms = 0;
             bool wheel_taken = false;
+            int text_edit_frame = -1;
+            int text_focus_frame = -1;
             ImGuiID world_id = 0;
 
             ImGuiIO* io_for_event() {
@@ -612,6 +615,56 @@ namespace ui {
                 return state;
             }
 
+            imgui_button_state text_field(int kind, vec2i pos, vec2i size, ::rect clip, const uint8_t* text) {
+                const imgui_button_state state = button(kind, pos, size, clip, imgui_press::left_on_release);
+                keyboard_t& kb = keyboard();
+                if (!frame_open || !kb.is_editing() || !kb.is_capturing_buffer(text)) {
+                    return state;
+                }
+                text_focus_frame = context->FrameCount;
+                if (text_edit_frame == context->FrameCount) {
+                    return state;
+                }
+                text_edit_frame = context->FrameCount;
+                context_scope scope(context);
+                edit_text(kb);
+                return state;
+            }
+
+            static void edit_text(keyboard_t& kb) {
+                const ImGuiIO& io = ImGui::GetIO();
+                for (const ImWchar c : io.InputQueueCharacters) {
+                    char utf8[5];
+                    ImTextCharToUtf8(utf8, c);
+                    kb.type_text(utf8);
+                }
+                struct edit_key {
+                    ImGuiKey key;
+                    void (keyboard_t::*press)();
+                    bool repeat;
+                };
+                static const edit_key keys[] = {
+                  {ImGuiKey_Backspace, &keyboard_t::press_backspace, true},
+                  {ImGuiKey_Delete, &keyboard_t::press_delete, true},
+                  {ImGuiKey_Insert, &keyboard_t::press_insert, false},
+                  {ImGuiKey_LeftArrow, &keyboard_t::press_left, true},
+                  {ImGuiKey_RightArrow, &keyboard_t::press_right, true},
+                  {ImGuiKey_Home, &keyboard_t::press_home, true},
+                  {ImGuiKey_End, &keyboard_t::press_end, true},
+                };
+                for (const edit_key& k : keys) {
+                    if (ImGui::IsKeyPressed(k.key, k.repeat)) {
+                        (kb.*k.press)();
+                    }
+                }
+                const bool plain = !io.KeyCtrl && !io.KeyAlt && !io.KeySuper;
+                if (plain && (ImGui::IsKeyPressed(ImGuiKey_Enter) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter))) {
+                    kb.press_return();
+                }
+            }
+
+            bool text_field_focused() const { return context && text_focus_frame == context->FrameCount; }
+
             float take_wheel(::rect area) {
                 if (!frame_open || wheel_taken) {
                     return 0.0f;
@@ -774,6 +827,14 @@ namespace ui {
 
     uint32_t imgui_item_add(int kind, vec2i pos, vec2i size) {
         return g_ui_imgui.item_add(kind, pos, size);
+    }
+
+    imgui_button_state imgui_text_field(int kind, vec2i pos, vec2i size, ::rect clip, const uint8_t* text) {
+        return g_ui_imgui.text_field(kind, pos, size, clip, text);
+    }
+
+    bool imgui_text_field_focused() {
+        return g_ui_imgui.text_field_focused();
     }
 
     float imgui_take_wheel(::rect area) {

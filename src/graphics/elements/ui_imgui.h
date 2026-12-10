@@ -30,6 +30,8 @@ namespace ui {
     void imgui_shutdown();
     uint32_t imgui_item_add(int kind, vec2i pos, vec2i size);
     imgui_button_state imgui_button(int kind, vec2i pos, vec2i size, ::rect clip, imgui_press press);
+    imgui_button_state imgui_text_field(int kind, vec2i pos, vec2i size, ::rect clip, const uint8_t* text);
+    bool imgui_text_field_focused();
     float imgui_take_wheel(::rect area);
     vec2i imgui_mouse_pos();
     bool imgui_double_clicked();

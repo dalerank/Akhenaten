@@ -887,11 +887,13 @@ ui::button_state ui::sprite_button(image_desc desc, vec2i pos, vec2i size, UiFla
     return state;
 }
 
+static constexpr int text_field_item = 4;
+
 void ui::register_input_box(input_box* box) {
     g_state.input_boxes.push_back({box, imgui_current_window()});
     const vec2i p = screen_state().dialog_offset + vec2i{box->x, box->y};
     const vec2i size{box->width_blocks * INPUT_BOX_BLOCK_SIZE, box->height_blocks * INPUT_BOX_BLOCK_SIZE};
-    if (add_button(generic_button{p.x, p.y, size.x, size.y}).g_button.take_click()) {
+    if (imgui_text_field(text_field_item, p, size, g_render.clip_rectangle(), box->text).left_pressed) {
         input_box_focus(box);
     } else if (imgui_mouse_released()) {
         keyboard().hide_virtual();

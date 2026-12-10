@@ -347,10 +347,11 @@ void keyboard_t::set_text(pcstr text_utf8) {
         char c = text_utf8[0];
         if (c >= '0' && c <= '9')
             capture_numeric_callback(c - '0');
-
-        return;
     }
-    if (!capture)
+}
+
+void keyboard_t::type_text(pcstr text_utf8) {
+    if (!is_editing())
         return;
 
     const uint8_t* str = (const uint8_t*)text_utf8;
