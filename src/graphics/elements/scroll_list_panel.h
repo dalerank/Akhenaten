@@ -108,7 +108,6 @@ public:
     void set_onrightclick_entry(onclick_ex_callback rmb) { right_click_ex_callback = std::move(rmb); }
 
 private:
-    generic_button list_buttons[MAX_BUTTONS_IN_SCROLLABLE_LIST] = {};
     int _items_count = 0;
     int focus_button_id = 0;     // first valid --> 1
     int selected_entry_idx = -1; // first valid --> 0
@@ -130,5 +129,6 @@ private:
     custom_text_render_func custom_text_render;
 
     bool WAS_DRAWN = false; // for frame-ordered caching logic purposes
-    void rebuild_buttons_geometry();
+    entry_data entry_at(int global_row);
+    void on_row_click(int row, bool left, bool double_click);
 };
