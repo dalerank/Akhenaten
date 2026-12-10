@@ -43,6 +43,7 @@
 #include "graphics/screen.h"
 #include "city/city_figures.h"
 #include "figure/figure.h"
+#include "input/input.h"
 #include "input/mouse.h"
 #include "widget/widget_city.h"
 
@@ -81,7 +82,7 @@ declare_console_command_p(create_figure) {
         return;
     }
 
-    tile2i current_tile = screen_city().update_city_view_coords(mouse::get());
+    tile2i current_tile = screen_city().update_city_view_coords(input::mouse_pos());
     figure_create((e_figure_type)f_type, current_tile, 1);
 }
 

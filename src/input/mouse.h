@@ -36,7 +36,6 @@ struct mouse : public vec2i {
 
     void init();
     vec2i pos() const { return *this; }
-    vec2i frame_delta() const { return delta; }
 
     void set_inside_window(bool inside);
 
@@ -48,20 +47,4 @@ struct mouse : public vec2i {
     void consume();
     void reset_button_state();
     void determine_button_state();
-    void begin_frame(touch_input_t& touch);
-    void end_frame();
-
-private:
-    enum class e_emulated_click { none, left, right };
-
-    bool apply_touch(touch_input_t& touch);
-    void set_from_touch(touch_input_t& touch);
-    void touchpad_from_touch(touch_input_t& touch);
-    bool release_emulated_click();
-    vec2i warp_position(vec2i p);
-    void move_relative(vec2i delta);
-
-    e_emulated_click emulated_click = e_emulated_click::none;
-    vec2i prev_pos;
-    vec2i delta;
 };

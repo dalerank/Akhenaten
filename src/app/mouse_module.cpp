@@ -2,6 +2,10 @@
 #include "graphics/elements/ui_imgui.h"
 #include "input/mouse.h"
 #include "input/scroll.h"
+#include "input/input.h"
+#include "core/frame_hooks.h"
+#include "game/game_events.h"
+#include "game/sound_effect.h"
 #include "game/game_config.h"
 #include "platform/arguments.h"
 
@@ -102,6 +106,13 @@ static void handle_mouse_event(const SDL_Event& ev) {
     }
 }
 
+static void play_click_sound() {
+    if (input::pressed(input::mouse_button::left) && !input::is_touch()) {
+        events::emit(event_sound_effect{SOUND_EFFECT_ICON});
+    }
+}
+
 void ANK_REGISTER_APPLICATION_MODULE(register_mouse_module) {
     g_app.register_mouse_event_handler([](void* ev) { handle_mouse_event(*(const SDL_Event*)ev); });
+    frame_events().on_ui_frame_begin.add([] { play_click_sound(); });
 }

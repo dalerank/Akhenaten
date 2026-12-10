@@ -62,5 +62,6 @@ e_scroll input::wheel() {
 }
 
 bool input::is_touch() {
-    return mouse::get().is_touch;
+    const touch_input_t& touch = touch_input();
+    return touch.get_mode() == e_touch_mode::original && touch.earliest()->in_use;
 }

@@ -5,6 +5,7 @@
 #include "graphics/image.h"
 #include "graphics/elements/generic_button.h"
 #include "graphics/elements/ui.h"
+#include "input/input.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/elements/panel.h"
 #include "graphics/elements/menu.h"
@@ -37,7 +38,7 @@ static void draw_background(int) {
 }
 
 static void draw_cancel_construction() {
-    if (!mouse::get().is_touch || !editor_tool().is_active()) {
+    if (!input::is_touch() || !editor_tool().is_active()) {
         return;
     }
     vec2i view_size = camera().size_pixels;

@@ -37,6 +37,7 @@
 #include "graphics/elements/menu.h"
 #include "graphics/screen.h"
 #include "graphics/image_groups.h"
+#include "input/input.h"
 #include "input/mouse.h"
 #include "input/touch.h"
 #include "input/scroll.h"
@@ -74,7 +75,7 @@ static const construction_button_t construction_buttons[] = {
 static int construction_button_pressed = -1;
 
 static bool construction_buttons_visible() {
-    return (platform.is_android() || mouse::get().is_touch) && city_planner().build_type;
+    return (platform.is_android() || input::is_touch()) && city_planner().build_type;
 }
 
 static vec2i construction_buttons_base_pos() {

@@ -6,7 +6,6 @@
 #include "core/system_time.h"
 #include "graphics/screen.h"
 #include "input/keyboard.h"
-#include "input/mouse.h"
 
 #include "imgui.h"
 #include "imgui_internal.h"
@@ -324,32 +323,6 @@ namespace ui {
                 ~context_scope() { ImGui::SetCurrentContext(previous); }
             };
 
-            void feed_touch_input() {
-                const mouse& m = mouse::get();
-                if (!m.is_touch) {
-                    return;
-                }
-                ImGuiIO& io = ImGui::GetIO();
-                io.AddMouseSourceEvent(ImGuiMouseSource_TouchScreen);
-                if (m.is_inside_window) {
-                    io.AddMousePosEvent((float)m.x, (float)m.y);
-                } else {
-                    io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
-                }
-                if (m.scrolled) {
-                    io.AddMouseWheelEvent(0.0f, (float)-m.scrolled);
-                }
-                const mouse_button* buttons[] = {&m.left, &m.right, &m.middle};
-                for (int i = 0; i < 3; ++i) {
-                    if (buttons[i]->went_down) {
-                        io.AddMouseButtonEvent(i, true);
-                    }
-                    if (buttons[i]->went_up) {
-                        io.AddMouseButtonEvent(i, false);
-                    }
-                }
-            }
-
             void begin_frame() {
                 if (frame_open) {
                     end_frame();
@@ -365,7 +338,6 @@ namespace ui {
                 last_frame_ms = now;
                 prev_active_id = context->ActiveId;
                 prev_active_button = context->ActiveIdMouseButton;
-                feed_touch_input();
                 ImGui::NewFrame();
                 wheel_taken = false;
                 begin_screen_window("##ui", false);
@@ -991,25 +963,31 @@ namespace ui {
         return g_ui_imgui.current_window();
     }
 
-    void imgui_io_mouse_pos(vec2i p) {
+    static ImGuiMouseSource mouse_source(bool touch) {
+        return touch ? ImGuiMouseSource_TouchScreen : ImGuiMouseSource_Mouse;
+    }
+
+    void imgui_io_mouse_pos(vec2i p, bool touch) {
         ImGuiIO* io = g_ui_imgui.io_for_event();
-        io->AddMouseSourceEvent(ImGuiMouseSource_Mouse);
+        io->AddMouseSourceEvent(mouse_source(touch));
         io->AddMousePosEvent((float)p.x, (float)p.y);
     }
 
-    void imgui_io_mouse_leave() {
-        g_ui_imgui.io_for_event()->AddMousePosEvent(-FLT_MAX, -FLT_MAX);
+    void imgui_io_mouse_leave(bool touch) {
+        ImGuiIO* io = g_ui_imgui.io_for_event();
+        io->AddMouseSourceEvent(mouse_source(touch));
+        io->AddMousePosEvent(-FLT_MAX, -FLT_MAX);
     }
 
-    void imgui_io_mouse_button(int button, bool down) {
+    void imgui_io_mouse_button(int button, bool down, bool touch) {
         ImGuiIO* io = g_ui_imgui.io_for_event();
-        io->AddMouseSourceEvent(ImGuiMouseSource_Mouse);
+        io->AddMouseSourceEvent(mouse_source(touch));
         io->AddMouseButtonEvent(button, down);
     }
 
-    void imgui_io_mouse_wheel(float dy) {
+    void imgui_io_mouse_wheel(float dy, bool touch) {
         ImGuiIO* io = g_ui_imgui.io_for_event();
-        io->AddMouseSourceEvent(ImGuiMouseSource_Mouse);
+        io->AddMouseSourceEvent(mouse_source(touch));
         io->AddMouseWheelEvent(0.0f, dy);
     }
 

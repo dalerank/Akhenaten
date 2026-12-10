@@ -214,7 +214,7 @@ void window_info_update(bool avoid_mouse) {
     }
 
     // dialog placement
-    context.offset = window_building_set_possible_position(mouse::get().pos(), context.bgsize);
+    context.offset = window_building_set_possible_position(input::mouse_pos(), context.bgsize);
 }
 
 void window_info_init(tile2i tile, bool avoid_mouse) {

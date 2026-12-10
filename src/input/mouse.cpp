@@ -52,35 +52,6 @@ void mouse_button::update() {
     is_down = physical_down;
 }
 
-void mouse::set_from_touch(touch_input_t& touch) {
-    const touch_t* first = touch.earliest();
-    const touch_t* last = touch.latest();
-    x = first->current_point.x;
-    y = first->current_point.y;
-    scrolled = touch.get_scroll();
-    is_inside_window = !first->has_ended;
-    is_touch = true;
-
-    left.system_change = mouse_button::SYSTEM_NONE;
-    right.system_change = mouse_button::SYSTEM_NONE;
-
-    if (touch.is_scroll()) {
-        reset_button_state();
-        return;
-    }
-
-    left.is_down = (!first->has_ended && first->in_use);
-    left.went_down = first->has_started;
-    left.went_up = first->has_ended;
-    left.double_click = touch.was_double_click(*first);
-
-    right.is_down = (!last->has_ended && last->in_use);
-    right.went_down = last->has_started;
-    right.went_up = last->has_ended;
-
-    middle.clear();
-}
-
 void mouse::set_position(vec2i p) {
     const vec2i move = p - pos();
     left.track(move);
@@ -120,32 +91,7 @@ void mouse::set_inside_window(bool inside) {
 
 void mouse::init() {
     set_inside_window(true);
-    emulated_click = e_emulated_click::none;
     touch_input().clear_all();
-}
-
-vec2i mouse::warp_position(vec2i p) {
-    platform.screen_warp_mouse(&p.x, &p.y);
-    return p;
-}
-
-void mouse::move_relative(vec2i delta) {
-    set_position(warp_position(pos() + delta));
-}
-
-void mouse::begin_frame(touch_input_t& touch) {
-    if (!apply_touch(touch)) {
-        determine_button_state();
-    }
-    if (left.went_down && !is_touch) {
-        events::emit(event_sound_effect{SOUND_EFFECT_ICON});
-    }
-    delta = pos() - prev_pos;
-    prev_pos = pos();
-}
-
-void mouse::end_frame() {
-    scrolled = SCROLL_NONE;
 }
 
 void mouse::determine_button_state() {
@@ -173,75 +119,3 @@ void mouse::reset_button_state() {
     right.clear();
 }
 
-bool mouse::release_emulated_click() {
-    scrolled = SCROLL_NONE;
-    switch (emulated_click) {
-    case e_emulated_click::left:
-        set_left_down(false);
-        break;
-    case e_emulated_click::right:
-        set_right_down(false);
-        break;
-    default:
-        reset_button_state();
-        return false;
-    }
-    determine_button_state();
-    emulated_click = e_emulated_click::none;
-    return true;
-}
-
-void mouse::touchpad_from_touch(touch_input_t& touch) {
-    if (release_emulated_click()) {
-        return;
-    }
-
-    const int num_fingers = touch.active_count();
-    if (!num_fingers) {
-        return;
-    }
-
-    if (touch.any_went_up()) {
-        if (num_fingers == 1 && touch.earliest()->was_click()) {
-            set_left_down(true);
-            determine_button_state();
-            emulated_click = e_emulated_click::left;
-        } else if (num_fingers == 2 && (touch.earliest()->was_click() || touch.latest()->was_click())) {
-            set_right_down(true);
-            determine_button_state();
-            emulated_click = e_emulated_click::right;
-        }
-    } else {
-        const touch_t* t = touch.earliest();
-        if (!t->has_moved) {
-            return;
-        }
-        move_relative(t->frame_movement);
-    }
-}
-
-bool mouse::apply_touch(touch_input_t& touch) {
-    const touch_t* first = touch.earliest();
-    if (!first->in_use) {
-        is_touch = false;
-        if (emulated_click != e_emulated_click::none) {
-            return release_emulated_click();
-        }
-        return false;
-    }
-
-    switch (touch.get_mode()) {
-    case e_touch_mode::touchpad:
-        touchpad_from_touch(touch);
-        break;
-    case e_touch_mode::direct:
-        scrolled = SCROLL_NONE;
-        reset_button_state();
-        set_position(warp_position(first->current_point));
-        break;
-    default:
-        set_from_touch(touch);
-        break;
-    }
-    return true;
-}
