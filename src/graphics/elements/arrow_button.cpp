@@ -1,7 +1,9 @@
 #include "arrow_button.h"
 
 #include "graphics/elements/ui.h"
+#include "graphics/elements/ui_imgui.h"
 
+#include <algorithm>
 #include <cassert>
 // Bitmask: 1 = do fire this repeat step (keyboard-style acceleration on hold).
 static const int REPEATS[] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1,
@@ -34,47 +36,27 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_arrowbutton_options) {
     assert(g_arrow_button_images.arrow_button_tiny_down.valid() && "Incorrect image desc loaded");
 }
 
-bool arrow_button_fires(arrow_hold_state& hold, uint32_t id, const arrow_button& button, const mouse* m) {
-    if (!button.allow_repeat) {
-        hold = {};
-        return m->left.went_up;
-    }
-
-    const time_millis now = time_get_millis();
-    if (m->left.went_down) {
-        hold = {id, 0, now};
+bool arrow_button_fires(const arrow_button& button, const ui::imgui_button_state& state) {
+    if (state.left_pressed) {
         return true;
     }
-
-    if (!m->left.is_down) {
-        hold = {};
+    if (!button.allow_repeat || !state.held || !state.hovered) {
         return false;
     }
-
-    if (hold.held_id != id) {
-        hold = {id, 0, hold.last_step};
-    }
-
     if (button.scroll_repeat) {
-        const time_millis delay = hold.repeats ? kScrollRepeatMs : kScrollRepeatInitialMs;
-        if (now - hold.last_step < delay) {
-            return false;
+        auto steps = [](float ms) {
+            return ms < kScrollRepeatInitialMs ? 0 : 1 + (int)((ms - kScrollRepeatInitialMs) / kScrollRepeatMs);
+        };
+        return steps(state.down_ms) > steps(state.down_prev_ms);
+    }
+    const int from = std::max(0, (int)(state.down_prev_ms / kRepeatStepMs)) + 1;
+    const int to = (int)(state.down_ms / kRepeatStepMs);
+    for (int step = from; step <= to; ++step) {
+        if (step >= 48 || REPEATS[step]) {
+            return true;
         }
-        hold.last_step = now;
-        hold.repeats = 1;
-        return true;
     }
-
-    if (now - hold.last_step < kRepeatStepMs) {
-        return false;
-    }
-    hold.last_step = now;
-    hold.repeats++;
-    if (hold.repeats < 48) {
-        return REPEATS[hold.repeats] != 0;
-    }
-    hold.repeats = 47;
-    return true;
+    return false;
 }
 
 // ---------------------------------------------------------------------------

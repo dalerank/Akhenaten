@@ -115,6 +115,13 @@ namespace ui {
 
         bool takes_clicks() const { return type != image || i_button.enabled; }
 
+        imgui_press press() const {
+            if (type != arrow) {
+                return imgui_press::left_right_on_release;
+            }
+            return a_button.allow_repeat ? imgui_press::left_on_click : imgui_press::left_on_release;
+        }
+
         ::rect clip() const { return type == generic ? g_button.clip : ::rect{{0, 0}, {0, 0}}; }
 
         bool takes_mouse(const mouse* m) const {
@@ -242,9 +249,7 @@ namespace ui {
         hvector<window_input_box, 4> input_boxes;
         einput* active_input = nullptr;
         std::stack<widget*> current_widget_stack;
-        uint32_t arrow_fired_id = 0;
         bool mouse_taken = false;
-        arrow_hold_state arrow_hold;
         uint32_t input_window = 0;
         hvector<uint32_t, 4> input_windows;
         hvector<bool, 8> layer_inputs;
@@ -293,13 +298,18 @@ namespace ui {
         added.window = imgui_current_window();
         bool clicked = false;
         bool rclicked = false;
-        if (added.type == universal_button::arrow || !added.takes_clicks()) {
+        if (!added.takes_clicks()) {
             added.id = imgui_item_add(added.type, added.pos(), added.size());
         } else {
-            const imgui_button_state state = imgui_button(added.type, added.pos(), added.size(), added.clip());
+            const imgui_button_state state
+              = imgui_button(added.type, added.pos(), added.size(), added.clip(), added.press());
             added.id = state.id;
-            clicked = state.left_pressed;
-            rclicked = state.right_pressed;
+            if (added.type == universal_button::arrow) {
+                clicked = arrow_button_fires(added.a_button, state);
+            } else {
+                clicked = state.left_pressed;
+                rclicked = state.right_pressed;
+            }
         }
         if (clicked || rclicked) {
             draw_phase::allow_rest_of_scope();
@@ -310,10 +320,8 @@ namespace ui {
         } else if (added.type == universal_button::image) {
             added.i_button.was_clicked = clicked;
             added.i_button.was_rclicked = rclicked;
-        } else if (added.type == universal_button::arrow && added.id && added.id == g_state.arrow_fired_id) {
-            g_state.arrow_fired_id = 0;
-            added.a_button.was_clicked = true;
-            draw_phase::allow_rest_of_scope();
+        } else if (added.type == universal_button::arrow) {
+            added.a_button.was_clicked = clicked;
         }
         return added;
     }
@@ -330,10 +338,8 @@ namespace ui {
     }
 
     void resolve_clicks(const mouse* m) {
-        g_state.arrow_fired_id = 0;
         g_state.mouse_taken = false;
         if (!g_state.input_window || g_state.input_window != current_input_window()) {
-            g_state.arrow_hold = {};
             return;
         }
         for (int i = g_state.buttons.size() - 1; i >= 0; --i) {
@@ -342,17 +348,8 @@ namespace ui {
                 continue;
             }
             g_state.mouse_taken = b.takes_mouse(m);
-            if (b.type == universal_button::arrow) {
-                imgui_item_hovered(b.id);
-                if (arrow_button_fires(g_state.arrow_hold, b.id, b.a_button, m)) {
-                    g_state.arrow_fired_id = b.id;
-                }
-                return;
-            }
-            g_state.arrow_hold = {};
             return;
         }
-        g_state.arrow_hold = {};
     }
 
     void scroll_list_by_keyboard() {
@@ -1173,9 +1170,9 @@ arrow_button& ui::arw_button(vec2i pos, bool down, bool tiny, UiFlags_ flags) {
     const mouse& m = mouse::get();
 
     int size = tiny ? 17 : 24;
-    add_button(arrow_button{offset.x + pos.x, offset.y + pos.y, -1, size});
-    auto& abutton = g_state.buttons.back().a_button;
-    abutton.allow_repeat = !!(flags & UiFlags_AllowRepeat);
+    arrow_button arrow{offset.x + pos.x, offset.y + pos.y, -1, size};
+    arrow.allow_repeat = !!(flags & UiFlags_AllowRepeat);
+    auto& abutton = add_button(arrow).a_button;
 
     const bool hovered = !(flags & UiFlags_Darkened) && (is_mouse_over(abutton, {0, 0}) || !!(flags & UiFlags_Selected));
     const bool down_visual = hovered && m.left.is_down;

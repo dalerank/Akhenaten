@@ -3,6 +3,7 @@
 #include "graphics/color.h"
 #include "graphics/render_device.h"
 #include "graphics/render_stats.h"
+#include "core/system_time.h"
 #include "graphics/screen.h"
 #include "input/mouse.h"
 
@@ -135,6 +136,7 @@ namespace ui {
             bool texture_pushed = false;
             bool active = false;
             bool frame_open = false;
+            time_millis last_frame_ms = 0;
 
             ImGuiIO* io_for_event() {
                 if (!context) {
@@ -346,7 +348,9 @@ namespace ui {
                 context_scope scope(context);
                 ImGuiIO& io = ImGui::GetIO();
                 io.DisplaySize = ImVec2((float)screen_width(), (float)screen_height());
-                io.DeltaTime = 1.0f / 60.0f;
+                const time_millis now = time_get_millis();
+                io.DeltaTime = last_frame_ms && now > last_frame_ms ? (now - last_frame_ms) / 1000.0f : 0.001f;
+                last_frame_ms = now;
                 feed_touch_input();
                 ImGui::NewFrame();
                 begin_screen_window("##ui", false);
@@ -561,7 +565,7 @@ namespace ui {
                 return id;
             }
 
-            imgui_button_state button(int kind, vec2i pos, vec2i size, ::rect clip) {
+            imgui_button_state button(int kind, vec2i pos, vec2i size, ::rect clip, imgui_press press) {
                 imgui_button_state state;
                 if (!frame_open) {
                     return state;
@@ -580,21 +584,23 @@ namespace ui {
                     || bb.GetHeight() <= 0.0f) {
                     return state;
                 }
-                const bool pressed = ImGui::ButtonBehavior(bb, state.id, &state.hovered, &state.held,
-                  ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight);
+                ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft;
+                if (press == imgui_press::left_right_on_release) {
+                    flags |= ImGuiButtonFlags_MouseButtonRight;
+                } else if (press == imgui_press::left_on_click) {
+                    flags |= ImGuiButtonFlags_PressedOnClick;
+                }
+                const bool pressed = ImGui::ButtonBehavior(bb, state.id, &state.hovered, &state.held, flags);
+                if (state.held) {
+                    const ImGuiIO& io = ImGui::GetIO();
+                    state.down_ms = io.MouseDownDuration[ImGuiMouseButton_Left] * 1000.0f;
+                    state.down_prev_ms = io.MouseDownDurationPrev[ImGuiMouseButton_Left] * 1000.0f;
+                }
                 if (pressed) {
                     state.right_pressed = ImGui::IsMouseReleased(ImGuiMouseButton_Right);
                     state.left_pressed = !state.right_pressed;
                 }
                 return state;
-            }
-
-            void item_hovered(uint32_t id) {
-                if (!frame_open) {
-                    return;
-                }
-                context_scope scope(context);
-                ImGui::SetHoveredID(id);
             }
 
             void shutdown() {
@@ -666,12 +672,8 @@ namespace ui {
         return g_ui_imgui.item_add(kind, pos, size);
     }
 
-    imgui_button_state imgui_button(int kind, vec2i pos, vec2i size, ::rect clip) {
-        return g_ui_imgui.button(kind, pos, size, clip);
-    }
-
-    void imgui_item_hovered(uint32_t id) {
-        g_ui_imgui.item_hovered(id);
+    imgui_button_state imgui_button(int kind, vec2i pos, vec2i size, ::rect clip, imgui_press press) {
+        return g_ui_imgui.button(kind, pos, size, clip, press);
     }
 
     uint32_t imgui_window_begin(const char* name, bool inputs) {

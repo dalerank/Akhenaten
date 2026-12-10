@@ -28,13 +28,11 @@ struct arrow_button {
     }
 };
 
-struct arrow_hold_state {
-    uint32_t held_id = 0;
-    int repeats = 0;
-    time_millis last_step = 0;
-};
+namespace ui {
+    struct imgui_button_state;
+}
 
-bool arrow_button_fires(arrow_hold_state& hold, uint32_t id, const arrow_button& button, const mouse* m);
+bool arrow_button_fires(const arrow_button& button, const ui::imgui_button_state& state);
 
 void arrow_buttons_draw(arrow_button* buttons, int num_buttons, bool tiny = false, vec2i base_offset = {0, 0});
 
