@@ -2,6 +2,7 @@
 #include "core/xvalue.h"
 #include "widget/city/placement_preview.h"
 #include "core/draw_phase.h"
+#include "graphics/elements/ui.h"
 
 #include "graphics/image.h"
 #include "graphics/imagepak_holder.h"
@@ -1333,10 +1334,15 @@ void screen_city_t::handle_touch() {
 
 
 void screen_city_t::handle_mouse(const mouse* m) {
-    current_tile = update_city_view_coords(*m);
+    const bool world_has_mouse = ui::world_has_mouse();
+    current_tile = world_has_mouse ? update_city_view_coords(*m) : tile2i::invalid;
 
     if (city_planner().build_type) {
         city_planner().update(current_tile);
+    }
+
+    if (!world_has_mouse) {
+        return;
     }
 
     const float old_zoom_target = camera_zoom().ftarget();

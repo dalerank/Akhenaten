@@ -143,6 +143,15 @@ namespace ui {
         uint32_t id = 0;
     };
 
+    struct hud_scope {
+        hud_scope(pcstr name, vec2i pos, vec2i size);
+        ~hud_scope();
+        uint32_t id = 0;
+    };
+
+    void world_item();
+    bool world_has_mouse();
+
     void clear_active_elements();
     void stop_active_input();
     void set_active_text_input(einput* w);

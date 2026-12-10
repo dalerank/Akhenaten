@@ -34,6 +34,8 @@
 #include "graphics/elements/button.h"
 #include "graphics/elements/image_button.h"
 #include "graphics/elements/ui.h"
+#include "graphics/elements/menu.h"
+#include "graphics/screen.h"
 #include "graphics/image_groups.h"
 #include "input/mouse.h"
 #include "input/touch.h"
@@ -276,11 +278,20 @@ bool window_city_draw_construction_cost_and_size() {
 void window_city::draw_foreground(UiFlags flags) {
     OZZY_PROFILER_FUNCTION();
 
+    ui::world_item();
     window_city_draw();
     const size_t sidebar_commands = ui::command_mark();
-    widget_sidebar_city_draw_foreground();
+    {
+        const int sidebar_x = widget_sidebar_city_offset_x();
+        ui::hud_scope hud("sidebar", {sidebar_x, TOP_MENU_HEIGHT},
+          {screen_width() - sidebar_x, screen_height() - TOP_MENU_HEIGHT});
+        widget_sidebar_city_draw_foreground();
+    }
     const size_t top_menu_commands = ui::command_mark();
-    js_call_event_handlers("top_menu_draw_bar", {});
+    {
+        ui::hud_scope hud("top_menu", {0, 0}, {screen_width(), TOP_MENU_HEIGHT});
+        js_call_event_handlers("top_menu_draw_bar", {});
+    }
     ui::move_commands_below(top_menu_commands, sidebar_commands);
     ui::dispatch_autoconfig_es_event(this, __func__, {});
 

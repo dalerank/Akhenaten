@@ -244,6 +244,15 @@ namespace ui {
         bool mouse_taken = false;
         arrow_hold_state arrow_hold;
         uint32_t input_window = 0;
+        hvector<uint32_t, 4> input_windows;
+        hvector<bool, 8> layer_inputs;
+        bool world_mouse = false;
+
+        bool takes_input(uint32_t window) const {
+            return window && std::find(input_windows.begin(), input_windows.end(), window) != input_windows.end();
+        }
+
+        bool layer_takes_input() const { return !layer_inputs.empty() && layer_inputs.back(); }
         uint32_t frame = 0;
 
         void reset() {
@@ -256,6 +265,8 @@ namespace ui {
             buttons.clear();
             scrollable_lists.clear();
             input_boxes.clear();
+            input_windows.clear();
+            layer_inputs.clear();
         }
 
         void remove_scrollable_list(scrollable_list* p) {
@@ -326,7 +337,7 @@ namespace ui {
         }
         for (int i = g_state.buttons.size() - 1; i >= 0; --i) {
             const universal_button& b = g_state.buttons[i];
-            if (b.window != g_state.input_window || !b.is_under(m)) {
+            if (!g_state.takes_input(b.window) || !b.is_under(m)) {
                 continue;
             }
             imgui_item_hovered(b.id);
@@ -352,7 +363,7 @@ namespace ui {
         scrollable_list* list = nullptr;
         if (g_state.input_window && g_state.input_window == current_input_window()) {
             for (int i = (int)g_state.scrollable_lists.size() - 1; i >= 0 && !list; --i) {
-                if (g_state.scrollable_lists[i].window == g_state.input_window) {
+                if (g_state.takes_input(g_state.scrollable_lists[i].window)) {
                     list = g_state.scrollable_lists[i].list;
                 }
             }
@@ -560,6 +571,7 @@ void ui::begin_frame() {
     scroll_list_by_keyboard();
     ++g_state.frame;
     g_state.reset();
+    g_state.world_mouse = false;
     imgui_discard_pass();
     tooltipctx.set(0, "");
     tooltipctx.high_priority = 0;
@@ -656,7 +668,7 @@ bool ui::handle_input() {
         return true;
     }
     for (int i = (int)g_state.input_boxes.size() - 1; i >= 0; --i) {
-        if (g_state.input_boxes[i].window != g_state.input_window) {
+        if (!g_state.takes_input(g_state.input_boxes[i].window)) {
             continue;
         }
         ui::einput* host = g_state.input_boxes[i].box->host_input;
@@ -668,22 +680,52 @@ bool ui::handle_input() {
 }
 
 ui::stack_window_scope::stack_window_scope(int depth_below_top) {
-    id = imgui_window_begin(stack_window_name(depth_below_top).c_str());
-    if (depth_below_top == 0) {
+    const bool top = depth_below_top == 0;
+    id = imgui_window_begin(stack_window_name(depth_below_top).c_str(), top);
+    g_state.layer_inputs.push_back(top);
+    if (top) {
         g_state.input_window = id;
+        g_state.input_windows.push_back(id);
     }
 }
 
 ui::stack_window_scope::~stack_window_scope() {
+    g_state.layer_inputs.pop_back();
     imgui_window_end(id);
 }
 
 ui::passive_scope::passive_scope() {
     id = imgui_passive_window_begin();
+    g_state.layer_inputs.push_back(false);
 }
 
 ui::passive_scope::~passive_scope() {
+    g_state.layer_inputs.pop_back();
     imgui_window_end(id);
+}
+
+ui::hud_scope::hud_scope(pcstr name, vec2i pos, vec2i size) {
+    const bool inputs = g_state.layer_takes_input();
+    id = imgui_hud_window_begin(name, inputs, pos, size);
+    g_state.layer_inputs.push_back(inputs);
+    if (inputs && id) {
+        g_state.input_windows.push_back(id);
+    }
+}
+
+ui::hud_scope::~hud_scope() {
+    g_state.layer_inputs.pop_back();
+    imgui_window_end(id);
+}
+
+void ui::world_item() {
+    if (g_state.layer_takes_input()) {
+        g_state.world_mouse = imgui_world_item("##world");
+    }
+}
+
+bool ui::world_has_mouse() {
+    return g_state.world_mouse;
 }
 
 void ui::clear_active_elements() {
@@ -717,7 +759,7 @@ pcstr ui::resource_name(e_resource r) {
 
 int ui::button_hover(const mouse* m) {
     for (auto& btn : g_state.buttons) {
-        if (btn.window == g_state.input_window && is_mouse_over(btn, vec2i{0, 0})) {
+        if (g_state.takes_input(btn.window) && is_mouse_over(btn, vec2i{0, 0})) {
             return (std::distance(&g_state.buttons.front(), &btn) + 1);
         }
     }

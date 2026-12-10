@@ -152,7 +152,7 @@ namespace ui {
                 io.LogFilename = nullptr;
                 io.BackendRendererName = "akhenaten_ui";
                 io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures | ImGuiBackendFlags_RendererHasVtxOffset;
-                io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange | ImGuiConfigFlags_NoMouse;
+                io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
                 io.MousePos = ImVec2(-FLT_MAX, -FLT_MAX);
                 io.ConfigDebugHighlightIdConflicts = false;
                 ImGui::SetCurrentContext(previous);
@@ -349,28 +349,41 @@ namespace ui {
                 io.DeltaTime = 1.0f / 60.0f;
                 feed_touch_input();
                 ImGui::NewFrame();
-                begin_screen_window("##ui");
+                begin_screen_window("##ui", false);
                 frame_open = true;
             }
 
-            static void begin_screen_window(const char* name) {
-                ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
-                ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
-                ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-                ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-                ImGui::Begin(name, nullptr,
-                  ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoSavedSettings
-                    | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing
-                    | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNav);
-                ImGui::PopStyleVar(2);
+            static ImGuiWindowFlags layer_flags(bool inputs) {
+                ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground
+                                         | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing
+                                         | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNav
+                                         | ImGuiWindowFlags_NoScrollWithMouse;
+                if (!inputs) {
+                    flags |= ImGuiWindowFlags_NoInputs;
+                }
+                return flags;
             }
 
-            uint32_t window_begin(const char* name) {
+            static void begin_layer(const char* name, bool inputs) {
+                ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+                ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+                ImGui::PushStyleVar(ImGuiStyleVar_WindowMinSize, ImVec2(1.0f, 1.0f));
+                ImGui::Begin(name, nullptr, layer_flags(inputs));
+                ImGui::PopStyleVar(3);
+            }
+
+            static void begin_screen_window(const char* name, bool inputs) {
+                ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
+                ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
+                begin_layer(name, inputs);
+            }
+
+            uint32_t window_begin(const char* name, bool inputs) {
                 if (!frame_open) {
                     return 0;
                 }
                 context_scope scope(context);
-                begin_screen_window(name);
+                begin_screen_window(name, inputs);
                 return ImGui::GetCurrentWindow()->ID;
             }
 
@@ -381,8 +394,41 @@ namespace ui {
                 context_scope scope(context);
                 char name[256];
                 ImFormatString(name, sizeof(name), "%s/passive", ImGui::GetCurrentWindow()->Name);
-                begin_screen_window(name);
+                begin_screen_window(name, false);
                 return ImGui::GetCurrentWindow()->ID;
+            }
+
+            uint32_t hud_window_begin(const char* hud_name, bool inputs, vec2i pos, vec2i size) {
+                if (!frame_open) {
+                    return 0;
+                }
+                context_scope scope(context);
+                char name[256];
+                ImFormatString(name, sizeof(name), "%s/%s", ImGui::GetCurrentWindow()->Name, hud_name);
+                ImGui::SetNextWindowPos(ImVec2((float)pos.x, (float)pos.y));
+                ImGui::SetNextWindowSize(ImVec2((float)ImMax(size.x, 1), (float)ImMax(size.y, 1)));
+                begin_layer(name, inputs);
+                ImGuiWindow* window = ImGui::GetCurrentWindow();
+                ImGui::BringWindowToDisplayFront(window);
+                return window->ID;
+            }
+
+            bool world_item(const char* name) {
+                if (!frame_open) {
+                    return false;
+                }
+                context_scope scope(context);
+                ImGuiWindow* window = ImGui::GetCurrentWindow();
+                const ImGuiID id = window->GetID(name);
+                const ImRect bb(window->Pos.x, window->Pos.y, window->Pos.x + window->Size.x,
+                  window->Pos.y + window->Size.y);
+                ImGui::ItemAdd(bb, id, nullptr, ImGuiItemFlags_NoNav);
+                bool hovered = false;
+                bool held = false;
+                ImGui::ButtonBehavior(bb, id, &hovered, &held,
+                  ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight
+                    | ImGuiButtonFlags_MouseButtonMiddle);
+                return hovered || ImGui::GetActiveID() == id;
             }
 
             void window_end(uint32_t id) {
@@ -595,8 +641,16 @@ namespace ui {
         g_ui_imgui.item_hovered(id);
     }
 
-    uint32_t imgui_window_begin(const char* name) {
-        return g_ui_imgui.window_begin(name);
+    uint32_t imgui_window_begin(const char* name, bool inputs) {
+        return g_ui_imgui.window_begin(name, inputs);
+    }
+
+    uint32_t imgui_hud_window_begin(const char* name, bool inputs, vec2i pos, vec2i size) {
+        return g_ui_imgui.hud_window_begin(name, inputs, pos, size);
+    }
+
+    bool imgui_world_item(const char* name) {
+        return g_ui_imgui.world_item(name);
     }
 
     uint32_t imgui_passive_window_begin() {
