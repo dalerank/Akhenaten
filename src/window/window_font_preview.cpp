@@ -8,7 +8,6 @@
 #include <memory>
 #include <vector>
 #include <unordered_map>
-#include "graphics/elements/ui.h"
 
 static char g_preview_text[256] = "AbcdefABCDEF";
 static bool g_show_atlas = false;
@@ -32,8 +31,8 @@ void config_load_font_preview_properties(bool header) {
         painter ctx = make_painter();
         const auto& font_pack = *images().slot(PACK_CUSTOM_FONT);
         const auto &atlas = font_pack.handle->atlas_pages.front();
-        
-        ui::fill_rect({ 0, 0 }, { atlas.width, atlas.height }, 0xc8c8c8ff);
+
+        ctx.fill_rect({0, 0}, {atlas.width, atlas.height}, 0xc8c8c8ff);
         ctx.draw(sprite_request{atlas.texture, {0, 0}, {atlas.width, atlas.height}, {0, 0}});
     }
     

@@ -3,8 +3,6 @@
 
 #include "figure/figure.h"
 #include "graphics/window.h"
-#include "graphics/painter.h"
-#include "graphics/elements/lang_text.h"
 #include "grid/figure.h"
 #include "dev/debug.h"
 #include "window/building/figures.h"
@@ -29,9 +27,6 @@ void figure_info_window::window_info_foreground(object_info &c) {
 
     int info_image = 0;
     if (f->dcast()->window_info_image(info_image)) {
-        painter ctx = make_painter();
-        ctx.img_generic(info_image, c.offset + vec2i{28, 112});
-        lang_text_draw(64, f->type, c.offset.x + 92, c.offset.y + 139, FONT_NORMAL_BLACK_ON_DARK);
         return;
     }
 
