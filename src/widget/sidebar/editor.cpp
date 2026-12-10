@@ -140,8 +140,13 @@ void widget_sidebar_editor_draw_background() {
     sidebar_common_draw_relief({ x_offset, SIDEBAR_MAIN_SECTION_HEIGHT + TOP_MENU_HEIGHT }, relief_block);
 }
 
+void widget_sidebar_editor_register_buttons(int count) {
+    ui::image_buttons(buttons_build, count, {sidebar_common_get_x_offset_expanded(), TOP_MENU_HEIGHT});
+}
+
 void widget_sidebar_editor_draw_foreground(void) {
     draw_buttons();
+    widget_sidebar_editor_register_buttons(17);
     widget_minimap_draw({sidebar_common_get_x_offset_expanded() + MINIMAP_X_OFFSET, MINIMAP_Y_OFFSET}, 0);
 }
 
@@ -149,15 +154,7 @@ int widget_sidebar_editor_handle_mouse(const mouse* m) {
     if (widget_minimap_handle_mouse(m))
         return 1;
 
-    return image_buttons_handle_mouse(m, {sidebar_common_get_x_offset_expanded(), TOP_MENU_HEIGHT}, buttons_build, 17, 0);
-}
-
-int widget_sidebar_editor_handle_mouse_build_menu(const mouse* m) {
-    return image_buttons_handle_mouse(m, {sidebar_common_get_x_offset_expanded(), TOP_MENU_HEIGHT}, buttons_build, 17, 0);
-}
-
-int widget_sidebar_editor_handle_mouse_attributes(const mouse* m) {
-    return image_buttons_handle_mouse(m, {sidebar_common_get_x_offset_expanded(), TOP_MENU_HEIGHT}, buttons_build, 2, 0);
+    return ui::handle_mouse(m);
 }
 
 static void button_attributes(int show, int param2) {

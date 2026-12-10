@@ -101,14 +101,18 @@ static void stop(int paused) {
 
 static void draw_background(int) {
     window_editor_map_draw_all();
+    ui::clear_active_elements();
+    widget_sidebar_editor_register_buttons(2);
 }
 
 static void draw_foreground(int) {
     auto& data = g_editor_attributes_data;
     ui::begin_widget(screen_state().dialog_offset);
+    data.focus_button_id = ui::generic_buttons(buttons, 11);
     ui::panel(vec2i{0, 28}, {30, 28}, UiFlags_PanelOuter);
 
     input_box_draw(&scenario_description_input);
+    ui::register_input_box(&scenario_description_input);
 
     ui::button_border({212, 76}, {250, 30}, data.focus_button_id == 1);
     ui::label(44, 88, {212, 85}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 250);
@@ -171,18 +175,13 @@ static void draw_foreground(int) {
     ui::eimage(image_id_from_group(GROUP_EDITOR_SCENARIO_IMAGE) + scenario().image_id, {20, 280});
 
     arrow_buttons_draw(image_arrows, 2, false, screen_state().dialog_offset);
+    ui::arrow_buttons(image_arrows, 2);
 
     ui::end_widget();
 }
 
 static void handle_input(const mouse* m, const hotkeys* h) {
-    auto& data = g_editor_attributes_data;
-    const mouse dialog_mouse = m->in_dialog();
-    const mouse* m_dialog = &dialog_mouse;
-    if (input_box_handle_mouse(m_dialog, &scenario_description_input)
-        || generic_buttons_handle_mouse(m_dialog, {0, 0}, buttons, 11, &data.focus_button_id, nullptr)
-        || arrow_buttons_handle_mouse(m_dialog, image_arrows, 2, 0)
-        || widget_sidebar_editor_handle_mouse_attributes(m))
+    if (ui::handle_mouse(m))
         return;
     if (input_go_back_requested(m, h)) {
         stop(0);

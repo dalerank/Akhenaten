@@ -5,7 +5,6 @@
 void widget_sidebar_editor_draw_background(void);
 
 void widget_sidebar_editor_draw_foreground(void);
+void widget_sidebar_editor_register_buttons(int count);
 
 int widget_sidebar_editor_handle_mouse(const mouse* m);
-int widget_sidebar_editor_handle_mouse_attributes(const mouse* m);
-int widget_sidebar_editor_handle_mouse_build_menu(const mouse* m);

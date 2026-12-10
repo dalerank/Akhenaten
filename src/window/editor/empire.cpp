@@ -273,6 +273,8 @@ static void draw_city_info(const empire_city* city) {
 static void draw_panel_buttons(const empire_city* city) {
     auto &data = g_window_empire;
     arrow_buttons_draw(/*{data.p_min.x + 20, data.p_max.y - 100},*/ arrow_buttons_empire, 2);
+    ui::arrow_buttons(arrow_buttons_empire, 2);
+    data.focus_button_id = ui::generic_buttons(generic_button_ok, 1, {data.p_min.x + 20, data.p_max.y - 100});
 
     if (city)
         draw_city_info(city);
@@ -336,13 +338,10 @@ static void handle_input(const mouse* m, const hotkeys* h) {
             scroll_state().drag_end();
         }
     }
-    data.focus_button_id = 0;
-    if (!arrow_buttons_handle_mouse(m, /*{data.p_min.x + 20, data.p_max.y - 100},*/ arrow_buttons_empire, 2, 0)) {
-        if (!generic_buttons_handle_mouse(m, {data.p_min.x + 20, data.p_max.y - 100}, generic_button_ok, 1, &data.focus_button_id, nullptr)) {
-            determine_selected_object(m);
-            if (!empire_map().selected_object() && input_go_back_requested(m, h)) {
-                window_editor_map_show();
-            }
+    if (!ui::handle_mouse(m)) {
+        determine_selected_object(m);
+        if (!empire_map().selected_object() && input_go_back_requested(m, h)) {
+            window_editor_map_show();
         }
     }
 }

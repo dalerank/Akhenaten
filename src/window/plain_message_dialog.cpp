@@ -47,6 +47,7 @@ static void draw_background(int) {
 
 static void draw_foreground(int) {
     image_buttons_push_commands(screen_state().dialog_offset + vec2i{80, 80}, buttons, 1);
+    ui::image_buttons(buttons, 1, screen_state().dialog_offset + vec2i{80, 80});
 }
 
 static void close(void) {
@@ -54,8 +55,7 @@ static void close(void) {
 }
 
 static void handle_input(const mouse* m, const hotkeys* h) {
-    const mouse dialog_mouse = m->in_dialog();
-    if (image_buttons_handle_mouse(&dialog_mouse, {80, 80}, buttons, 1, 0))
+    if (ui::handle_mouse(m))
         return;
     if (input_go_back_requested(m, h) || h->enter_pressed)
         close();

@@ -105,12 +105,23 @@ void reset_ui_command_queue();
     }
 
     struct universal_button {
-        enum e_btn_type { unknown = -1, generic = 0, image, arrow };
+        enum e_btn_type { unknown = -1, generic = 0, image, arrow, image_list, arrow_list };
         e_btn_type type = unknown;
         uint32_t id = 0;
         generic_button g_button;
         image_button i_button;
         arrow_button a_button;
+        image_button* i_list = nullptr;
+        arrow_button* a_list = nullptr;
+        int list_count = 0;
+        vec2i list_pos = {0, 0};
+
+        mouse list_mouse(const mouse* m) const {
+            mouse local = *m;
+            local.x -= list_pos.x;
+            local.y -= list_pos.y;
+            return local;
+        }
 
         bool handle_mouse(const mouse* m, vec2i offset) {
             (void)offset;
@@ -123,6 +134,12 @@ void reset_ui_command_queue();
                 return !!image_buttons_handle_mouse(m, vec2i{0, 0}, &i_button, 1, &tmp_btn);
             case arrow:
                 return !!arrow_buttons_handle_mouse(m, &a_button, 1, &tmp_btn);
+            case image_list:
+                return image_buttons_handle_mouse(m, list_pos, i_list, list_count, &tmp_btn);
+            case arrow_list: {
+                const mouse local = list_mouse(m);
+                return !!arrow_buttons_handle_mouse(&local, a_list, list_count, &tmp_btn);
+            }
             default:
                 assert(false);
             }
@@ -138,6 +155,9 @@ void reset_ui_command_queue();
                 return i_button._tooltip.c_str();
             case arrow:
                 return a_button._tooltip.c_str();
+            case image_list:
+            case arrow_list:
+                return "";
             default:
                 assert(false);
             }
@@ -153,6 +173,9 @@ void reset_ui_command_queue();
                 return {i_button.x, i_button.y};
             case arrow:
                 return {a_button.x, a_button.y};
+            case image_list:
+            case arrow_list:
+                return list_pos;
             default:
                 assert(false);
             }
@@ -161,6 +184,20 @@ void reset_ui_command_queue();
         }
 
         bool is_under(const mouse* m) const {
+            if (type == image_list) {
+                for (int i = 0; i < list_count; ++i) {
+                    const image_button& b = i_list[i];
+                    const vec2i p = list_pos + vec2i{b.x, b.y};
+                    if (b.enabled && p.x <= m->x && p.x + b.width > m->x && p.y <= m->y && p.y + b.height > m->y) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+            if (type == arrow_list) {
+                const mouse local = list_mouse(m);
+                return get_arrow_button(&local, a_list, list_count) != 0;
+            }
             const vec2i p = pos();
             const vec2i s = size();
             if (p.x > m->x || p.x + s.x <= m->x || p.y > m->y || p.y + s.y <= m->y) {
@@ -184,6 +221,17 @@ void reset_ui_command_queue();
                 return {i_button.width, i_button.height};
             case arrow:
                 return a_button.size();
+            case image_list:
+            case arrow_list: {
+                vec2i mx{0, 0};
+                for (int i = 0; i < list_count; ++i) {
+                    const vec2i end = type == image_list
+                                        ? vec2i{i_list[i].x + i_list[i].width, i_list[i].y + i_list[i].height}
+                                        : vec2i{a_list[i].x + a_list[i].wsize, a_list[i].y + a_list[i].wsize};
+                    mx = {std::max(mx.x, end.x), std::max(mx.y, end.y)};
+                }
+                return mx;
+            }
             default:
                 assert(false);
             }
@@ -224,9 +272,16 @@ void reset_ui_command_queue();
             case arrow:
                 a_button = o.a_button;
                 break;
+            case image_list:
+            case arrow_list:
+                break;
             default:
                 assert(false);
             }
+            i_list = o.i_list;
+            a_list = o.a_list;
+            list_count = o.list_count;
+            list_pos = o.list_pos;
         }
 
         universal_button(const generic_button& b) {
@@ -814,6 +869,28 @@ generic_button& ui::large_button(pcstr label, vec2i pos, vec2i size, e_font font
     }
 
     return gbutton;
+}
+
+void ui::image_buttons(image_button* buttons, int count, vec2i pos) {
+    universal_button list;
+    list.type = universal_button::image_list;
+    list.i_list = buttons;
+    list.list_count = count;
+    list.list_pos = g_state.offset() + pos;
+    add_button(list);
+}
+
+void ui::arrow_buttons(arrow_button* buttons, int count, vec2i pos) {
+    universal_button list;
+    list.type = universal_button::arrow_list;
+    list.a_list = buttons;
+    list.list_count = count;
+    list.list_pos = g_state.offset() + pos;
+    add_button(list);
+}
+
+void ui::register_input_box(input_box* box) {
+    g_state.input_boxes.push_back(box);
 }
 
 int ui::generic_buttons(const generic_button* buttons, int count, vec2i pos) {

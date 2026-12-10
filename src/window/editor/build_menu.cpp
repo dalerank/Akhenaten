@@ -90,6 +90,7 @@ static void init(int submenu) {
 static void draw_background(int) {
     window_editor_map_draw_panels();
     ui::clear_active_elements();
+    widget_sidebar_editor_register_buttons(17);
 }
 
 static int get_sidebar_x_offset(void) {
@@ -117,7 +118,7 @@ static void draw_foreground(int) {
 }
 
 static void handle_input(const mouse* m, const hotkeys* h) {
-    if (ui::handle_mouse(m) || widget_sidebar_editor_handle_mouse_build_menu(m))
+    if (ui::handle_mouse(m))
         return;
 
     if (input_go_back_requested(m, h))

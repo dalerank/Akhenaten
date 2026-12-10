@@ -65,6 +65,8 @@ enum UiFlags_ {
 };
 using UiFlags = int;
 
+struct input_box;
+
 namespace ui {
 
     struct einput;
@@ -276,6 +278,9 @@ namespace ui {
     generic_button& large_button(pcstr label, vec2i pos, vec2i size, e_font font = FONT_NORMAL_BLACK_ON_LIGHT, UiFlags flags = UiFlags_None);
     generic_button& button(uint32_t id);
     int generic_buttons(const generic_button* buttons, int count, vec2i pos = {0, 0});
+    void image_buttons(image_button* buttons, int count, vec2i pos = {0, 0});
+    void arrow_buttons(arrow_button* buttons, int count, vec2i pos = {0, 0});
+    void register_input_box(::input_box* box);
     pcstr button_tooltip(uint32_t id);
     image_button& img_button(image_desc desc, vec2i pos, vec2i size, const img_button_offsets offsets = {},
       UiFlags flags = UiFlags_None);

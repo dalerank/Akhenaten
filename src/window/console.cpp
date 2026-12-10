@@ -45,17 +45,17 @@ static void draw_foreground(int) {
     ui::text_abs(ui::str(13, 5), base + vec2i{352, 256}, FONT_NORMAL_BLACK_ON_LIGHT);
     ui::text_abs(ui::str(12, 0), base + vec2i{200, 256}, FONT_NORMAL_BLACK_ON_LIGHT);
     input_box_draw(&command_input);
+    ui::register_input_box(&command_input);
 
     image_buttons_push_commands(base + vec2i{159, 249}, image_buttons, 2);
+    ui::image_buttons(image_buttons, 2, base + vec2i{159, 249});
 }
 
 static void handle_input(const mouse* m, const hotkeys* h) {
-    const mouse dialog_mouse = m->in_dialog();
-    const mouse* m_dialog = &dialog_mouse;
-    if (input_box_handle_mouse(m_dialog, &command_input) || image_buttons_handle_mouse(m_dialog, {159, 249}, image_buttons, 2, 0)) {
+    if (ui::handle_mouse(m)) {
         return;
     }
-   
+
     if (input_box_is_accepted(&command_input)) {
         send_command(0, 0);
         return;
