@@ -50,7 +50,7 @@ build\Debug\akhenaten.exe --integraltests --integraltest-only 11 --no-logo --no-
 
 The game starts normally (logo skipped, no Pharaoh data required), then iterates over `tests/*.js` in alphabetical order. Each test drives the game and inspects the resulting log file. Process exit code is `0` if every test passed, `1` otherwise.
 
-Results are written to `akhenaten-log.txt` as lines like `[test:tests/031_work_camp_map_placement.js] PASS` or `FAIL: …`, plus a final `[integraltests] N passed, M failed` summary.
+Results are written to `akhenaten-log.txt` as lines like `[test:tests/000_main_menu.js] PASS` or `FAIL: …`, plus a final `[integraltests] N passed, M failed` summary.
 
 C++ smoke checks run first (before JS files): `SDL_strlen`/`strcmp`, `vec2i`, `get_version`, `bstring::cat`, `es_hash_str`, and `archive_helper::coerce`/`set`/`get` for `xstring` (and `vec2i`) property binding.
 
@@ -79,28 +79,18 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `008_granary_info_window.js` | Granary info window |
 | `009_ui_button_nonbool_flags.js` | UI button non-boolean flags regression |
 | `022_work_camp_info_window.js` | Work camp info window |
-| `031_work_camp_map_placement.js` | Work camp placed via `test_building_place` (real `city_planner` path) |
 | `042_road_segment_placement.js` | Road via `build_planner` on a valid segment near map center; all routed tiles have `TERRAIN_ROAD` |
 | `130_irrigation_ditch_place.js` | Irrigation ditch JS `can_place` / `can_construction_start` reject inland; `construction_update` preview-places canals; `construction_place` sets `TERRAIN_CANAL` next to water |
 | `099_floodplain_road_click.js` | #648: single-tile road start on dry floodplain (`map_can_place_initial` allows CITIZEN_2 floodplain) |
-| `054_pottery_workshop_placement.js` | Pottery workshop via `test_building_place` |
 | `065_hotkey_config_window.js` | Hotkey config window (`window_show_by_id`) |
 | `076_victory_dialog_window.js` | `show_victory_dialog` console command → victory dialog |
-| `087_papyrus_maker_placement.js` | Papyrus maker via `test_building_place` |
 | `097_fishing_wharf_placement.js` | Fishing wharf on synthetic shoreline via `test_building_place` |
-| `107_water_lift_placement.js` | Water lift on synthetic shoreline via `test_building_place` |
-| `119_transport_wharf_placement.js` | Transport wharf on synthetic shoreline |
-| `134_warship_wharf_placement.js` | Warship wharf on synthetic shoreline |
 | `227_warship_wharf_og.js` | OG warship wharf spawn: clear stale boat, labor seeker, request ship |
 | `241_warship_wharf_max_og.js` | OG max 6 warship wharves + inland open-water refusal |
 | `147_dock_placement.js` | Dock on synthetic shoreline |
-| `159_shipyard_placement.js` | Shipyard on synthetic shoreline |
-| `176_ferry_placement.js` | Ferry landing on synthetic shoreline |
 | `200_brewery_placement.js` | Brewery via `test_building_place`; also reads `stored_resource(RESOURCE_WATER)` pseudo-resource |
-| `314_clay_pit_placement.js` | Clay pit near synthetic water (`needs.nearby_water`) |
 | `128_clay_pit_overlay.js` | Clay pit `overlay_anims.clay` seeded on place; `update_graphic` removes it when `destroy_reason` is set |
 | `320_meadow_farm_placement.js` | Grain meadow farm on synthetic meadow; rejected on clear land |
-| `322_floodplain_farm_placement.js` | Grain farm on synthetic floodplain via `test_farm_place` |
 | `328_house_evolve_text_property.js` | House runtime `{}` property bindings: `evolve_text` xstring roundtrip, `worst_desirability_building_id` int (uint16) roundtrip, and the info-window fill path (`house_determine_*` helpers) without TypeError (H1) |
 | `333_farm_preview_images.js` | Farm preview smoke: crops ≠ 0, get_image meadow/floodplain routing, `draw_from_below` |
 | `338_color_mask_passing.js` | Full `COLOR_MASK_*` (> INT_MAX) survive MuJS→C++ as `color` (uint32): `__test_color_roundtrip` for GREEN/RED/BLUE + `draw_flat_tile` with a full mask without TypeError (J1) |
@@ -114,9 +104,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `013_transport_embark_js_api.js` | TE1: player transport embark/disembark UI + engine smoke |
 | `053_naval_mission_sea.js` | E3d Rowarty + CC52.N Actium: mission `via_sea` fleet spawn (transport+warship) |
 | `014_kingdome_army.js` | ES6: KINGDOME kind remaps to figures 55–57; pause/retreat types |
-| `020_kingdome_favour_smoke.js` | ES6 favour-KR: favour_only bookkeeping, wipe without Caesar +10 KR |
 | `347_hippo_spawn.js` | Spawn `FIGURE_HIPPO` on land and water; `update_animation` → `walk` / `swim` (#77) |
-| `477_lion_spawn.js` | Cleopatra `FIGURE_LION`: spawn + type + `update_animation` → `walk` (SprMain2 group 5; CF3b) |
 | `510_bast_lion_curse.js` | Bast lion raid (CF5): feature ON spawn at temple; OFF / smash / no-temple fallback → no lions; raid prey skips ostrich; 1-day timer poof |
 | `541_seth_asp_curse.js` | Seth asp raid (CF7): feature ON spawn at temple; OFF / no-temple fallback → no asps; raid prey skips ostrich; 1-day timer poof |
 | `542_plagued_citizen.js` | Plague carriers: spawn from infected house, roadblock ignore, herbalist/Isis cure |
@@ -125,7 +113,6 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `546_locust_swarm.js` | Locust: register, walk anim; Osiris/EVENT/pak-chain/console start the OG countdown |
 | `537_mummy_attack.js` | BF3 mummy: register; `EVENT_TYPE_MUMMY` msg 496 without a source; mummy from a temple is a soldier target + kill |
 | `543_popup_messages.js` | OG Popup Messages: category map + banner/click-open vs modal; unlisted stays modal |
-| `490_scorpion_spawn.js` | Cleopatra `FIGURE_SCORPION`: spawn + type + `update_animation` → `walk` (SprMain2 group 10; CF3c) |
 | `492_asp_spawn.js` | Cleopatra `FIGURE_ASP`: spawn + type + `update_animation` → `walk` (SprMain2 group 0; CF3 spawn) |
 | `052_alt_predator_herds.js` | CF3a-smoke: `climate_predator_type` 6-way map + `create_herds` humid→asp / arid→scorpion / central→lion on killer points |
 | `080_nubt_ostrich_spawn.js` | #616/#621: mission 0 load must spawn ostriches from `herd_points_prey` (create_herds path) |
@@ -173,10 +160,6 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `043_stepped_sm_midphase_saveload.js` | MS1: small+medium stepped mid-phase save/load (phase 10 / 18) |
 | `430_request_cleared.js` | B13 `event_request_cleared`: ok fulfill, overdue fulfill → late, grace expire → refuse |
 | `433_large_stepped_first_tier.js` | C1a first brick tier: place 20×20 large stepped, assert part layout (100 / 3 corners / 32 walls), walk phases →11, screenshot |
-| `445_large_stepped_second_tier.js` | C1a second brick tier screenshots for large stepped pyramid |
-| `449_large_stepped_third_tier.js` | C1a third brick tier screenshots for large stepped pyramid |
-| `454_large_stepped_fourth_tier.js` | C1a fourth brick tier screenshots for large stepped pyramid |
-| `463_large_stepped_fifth_tier.js` | C1a fifth brick tier screenshots for large stepped pyramid |
 | `446_thinis_protect_nonrebuild.js` | Thinis (23): Osiris temple complex + mansions are map-only (not rebuildable); altar/oracle upgrades stay allowed |
 | `441_autosave_slots.js` | Autosave slot filename format + pick missing/oldest (`__test_autosave_*`; AS4) |
 | `466_trader_capacity.js` | Trade capacity: OG roll to 800 (`uint16` random), flag 1600, buy gate, `has_traded_max(cap)` (TC*) |
@@ -186,10 +169,8 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `058_medium_royal_tomb.js` | C10: Medium royal tomb cliff place + finish rating W=8 |
 | `060_large_royal_tomb.js` | C10: Large royal tomb cliff place + finish rating W=13 |
 | `061_grand_royal_tomb.js` | C10: Grand royal tomb cliff place + finish rating W=18 |
-| `498_antelope_hunter_registered.js` | `FIGURE_ANTELOPE_HUNTER` / javelin METAINFO + `dcast_hunter` force_shot (AH2/AH4) |
 | `502_antelope_hunt.js` | Antelope hunter prey filter (ignore ostrich) → kill → gamemeat (AH4) |
 | `506_hunter_climate_resolve.js` | Lodge default hunter: Central→antelope, Desert→ostrich, Northern+prey→birds, legacy Northern→ostrich interim (BH3) |
-| `531_birds_hunter_registered.js` | `FIGURE_BIRDS_HUNTER` METAINFO + `dcast_hunter` force_shot (BH2/BH3) |
 | `534_birds_hunt.js` | Birds hunter prey filter (ignore ostrich/antelope) → kill → gamemeat (BH3) |
 | `535_construction_blessing.js` | Pyramid Speedup (CB*): OFF/ON; site-prep; masonry +2; delivery clear; min-id; at-cap; halted (+ chain MOTHBALLED) |
 | `536_funeral_procession.js` | BF2 funeral walker: register, provisions gate, goto mastaba, abort leaves `funeral_done` clear, arrive + no re-spawn, steal/re-dispatch keeps done, no-provisions-required spawn, multi-tomb, finished small stepped pyramid + mausoleum spawn, inert action=0 revive, mid-walk save/load (`funeral_done` bind; figure fields best-effort under `--no-resource`) |
@@ -269,7 +250,7 @@ After each test script loads, the driver calls `js_vm_sync({})` so any top-level
 
 - `NN_short_name.js` — the `NN_` prefix orders the run sequence.
 - Basenames starting with `_` are skipped by the driver (e.g. old shared snippets under `tests/`). Prefer adding helpers to `integral_test.js` instead.
-- The name in log lines is the **full path** returned by the VFS iterator, e.g. `tests/031_work_camp_map_placement.js` → `[test:tests/031_work_camp_map_placement.js] PASS`.
+- The name in log lines is the **full path** returned by the VFS iterator, e.g. `tests/000_main_menu.js` → `[test:tests/000_main_menu.js] PASS`.
 
 ## C++ test bindings (`src/js/test/`)
 
@@ -373,7 +354,7 @@ Loaded via `import integral_test` in `modules.js` (after `city_planner`).
 
 ### Building placement vs. quick create
 
-- **`test_building_place`** — real placement path (`emit event_city_building_mode`, `city_planner.construction_*`, `validate_last_created`). Needs treasury/terrain; see `031_work_camp_map_placement.js` (`test_reload_city_session` + `__test_set_treasury`).
+- **`test_building_place`** — real placement path (`emit event_city_building_mode`, `city_planner.construction_*`, `validate_last_created`). Needs treasury/terrain; see `200_brewery_placement.js` (`test_reload_city_session` + `__test_set_treasury`).
 - **`__test_building_create`** — spawn for UI/info-window tests only (06/08/10); may ignore terrain and reuse an existing building of the same type.
 
 ### Other APIs used by tests
