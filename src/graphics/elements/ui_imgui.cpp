@@ -1,10 +1,8 @@
 #include "graphics/elements/ui_imgui.h"
 
-#include "core/log.h"
 #include "graphics/color.h"
 #include "graphics/render_device.h"
 #include "graphics/screen.h"
-#include "graphics/window.h"
 #include "input/mouse.h"
 
 #include "imgui.h"
@@ -98,7 +96,6 @@ namespace ui {
         }
 
         void run_call(const ImDrawList*, const ImDrawCmd* cmd);
-        void log_compare_summary();
 
         struct queued_sprite_t {
             int vertex;
@@ -116,7 +113,6 @@ namespace ui {
         }
 
         struct ui_imgui_t final : render_sink_t {
-            e_ui_backend backend = UI_BACKEND_LEGACY;
             ImGuiContext* context = nullptr;
             ImDrawList* draw_list = nullptr;
             ImDrawList* pass_list = nullptr;
@@ -360,7 +356,7 @@ namespace ui {
             }
 
             void begin_pass() {
-                if (backend != UI_BACKEND_IMGUI || active) {
+                if (active) {
                     return;
                 }
                 if (!frame_open) {
@@ -450,30 +446,6 @@ namespace ui {
 
     } // namespace
 
-    void set_backend(e_ui_backend backend) {
-        g_ui_imgui.backend = backend;
-    }
-
-    e_ui_backend backend() {
-        return g_ui_imgui.backend;
-    }
-
-    bool parse_backend(pcstr name, e_ui_backend& out) {
-        if (!name || !*name || !strcmp(name, "legacy")) {
-            out = UI_BACKEND_LEGACY;
-            return true;
-        }
-        if (!strcmp(name, "imgui")) {
-            out = UI_BACKEND_IMGUI;
-            return true;
-        }
-        if (!strcmp(name, "compare")) {
-            out = UI_BACKEND_COMPARE;
-            return true;
-        }
-        return false;
-    }
-
     void imgui_begin_pass() {
         g_ui_imgui.begin_pass();
     }
@@ -499,105 +471,7 @@ namespace ui {
     }
 
     void imgui_shutdown() {
-        log_compare_summary();
         g_ui_imgui.shutdown();
-    }
-
-} // namespace ui
-
-namespace ui {
-
-    namespace {
-
-        struct backend_compare_t {
-            std::vector<color> base;
-            std::vector<color> legacy;
-            std::vector<color> imgui;
-            std::vector<color> again;
-            int flushes = 0;
-            int warmups = 0;
-            int mismatches = 0;
-            int64_t drawn = 0;
-
-            void run_with(e_ui_backend b, const std::function<void()>& run) {
-                g_ui_imgui.backend = b;
-                run();
-                g_ui_imgui.backend = UI_BACKEND_COMPARE;
-            }
-
-            void report(vec2i size) {
-                int count = 0;
-                vec2i mn{size.x, size.y};
-                vec2i mx{-1, -1};
-                size_t first = 0;
-                for (int y = 0; y < size.y; ++y) {
-                    for (int x = 0; x < size.x; ++x) {
-                        const size_t i = (size_t)y * size.x + x;
-                        drawn += legacy[i] != base[i];
-                        if (legacy[i] == imgui[i]) {
-                            continue;
-                        }
-                        if (!count) {
-                            first = i;
-                        }
-                        ++count;
-                        mn = {std::min(mn.x, x), std::min(mn.y, y)};
-                        mx = {std::max(mx.x, x), std::max(mx.y, y)};
-                    }
-                }
-                ++flushes;
-                if (!count) {
-                    return;
-                }
-                ++mismatches;
-                logs::warn("[ui-compare] window=%s pixels=%d box=%d,%d..%d,%d first=%d,%d legacy=%08X imgui=%08X",
-                  window_get_id().c_str(), count, mn.x, mn.y, mx.x, mx.y, (int)(first % size.x), (int)(first / size.x),
-                  legacy[first], imgui[first]);
-            }
-
-            void compare(const std::function<void()>& run) {
-                const vec2i size{screen_width(), screen_height()};
-                const size_t n = (size_t)size.x * size.y;
-                base.resize(n);
-                legacy.resize(n);
-                imgui.resize(n);
-                if (!g_render.save_screen_buffer(base.data(), 0, 0, size.x, size.y, size.x)) {
-                    run_with(UI_BACKEND_IMGUI, run);
-                    return;
-                }
-                run_with(UI_BACKEND_LEGACY, run);
-                g_render.save_screen_buffer(legacy.data(), 0, 0, size.x, size.y, size.x);
-                g_render.restore_screen_buffer(base.data(), 0, 0, size.x, size.y);
-                run_with(UI_BACKEND_IMGUI, run);
-                g_render.save_screen_buffer(imgui.data(), 0, 0, size.x, size.y, size.x);
-                if (legacy != imgui) {
-                    again.resize(n);
-                    g_render.restore_screen_buffer(base.data(), 0, 0, size.x, size.y);
-                    run_with(UI_BACKEND_LEGACY, run);
-                    g_render.save_screen_buffer(again.data(), 0, 0, size.x, size.y, size.x);
-                    if (again == imgui) {
-                        ++warmups;
-                        legacy.swap(again);
-                    }
-                }
-                report(size);
-            }
-        };
-
-        backend_compare_t g_backend_compare;
-
-        void log_compare_summary() {
-            if (g_backend_compare.flushes) {
-                logs::info("[ui-compare] flushes=%d mismatched=%d warmups=%d drawn_pixels=%lld",
-                  g_backend_compare.flushes, g_backend_compare.mismatches, g_backend_compare.warmups,
-                  (long long)g_backend_compare.drawn);
-            }
-        }
-
-    } // namespace
-
-    void compare_backends(const std::function<void()>& run) {
-        g_backend_compare.compare(run);
     }
 
 } // namespace ui

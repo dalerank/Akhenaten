@@ -82,8 +82,6 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 --nointro             skip the intro video on startup
 --no-update           do not check for or download a newer build (the updater exists only in CI builds)
 --nomouse             disable edge scrolling (cursor at the screen border); arrows and drags still work — for screenshots
---ui-backend NAME     UI drawing engine during the ImGui move: legacy (default), imgui, or compare (each UI flush is
-                      drawn by both, pixel differences logged as [ui-compare] lines, totals at exit)
 --config              show configuration dialog on startup
 --noconfig-window     skip configuration dialog on startup (even without akhenaten.cfg)
 --og                  force original Pharaoh behavior (disable all Enhanced / gameplay-change features)

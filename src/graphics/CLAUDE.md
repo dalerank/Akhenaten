@@ -156,11 +156,11 @@ The SDL render API is called only in `platform/` (`renderer.cpp`, `residency_atl
 ## ImGui Usage
 
 ImGui has two contexts. The debug one (`widget/debug_console.cpp`, window coordinates, drawn over everything) serves
-debug/overlay UIs. The game UI one (`elements/ui_imgui.cpp`) is the target engine of the UI move (`tmp/plan-imgui-ui.md`):
-with `--ui-backend imgui` every `ui::flush_commands()` is one ImGui frame; the device sink (`g_render.set_sink`) turns
-painter sprites into draw-list quads and other device calls into callbacks, and the draw data is rendered back
-through `g_render` (sprites through `draw_sprite`, so batching is unchanged). `--ui-backend compare` draws each flush
-with both engines and logs `[ui-compare]` pixel differences; it must stay at 0 mismatches.
+debug/overlay UIs. The game UI one (`elements/ui_imgui.cpp`, plan `tmp/plan-imgui-ui.md`) draws the game UI:
+one ImGui frame per game frame; every `ui::flush_commands()` is one pass in which the device sink
+(`g_render.set_sink`) turns painter sprites into draw-list quads and other device calls into callbacks, and the
+draw data is rendered back through `g_render` (sprites through `draw_sprite`, so batching is unchanged). `ui::`
+buttons are ImGui items (`ui::imgui_item_add`); the top one under the mouse is the hovered id.
 Wrapper: `ui::Begin(name)` draws a game-style background panel then calls `ImGui::Begin()`.
 Main game UI uses the custom `ui::cmd_t` system.
 

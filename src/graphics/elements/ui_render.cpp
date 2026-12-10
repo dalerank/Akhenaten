@@ -234,15 +234,7 @@ void flush_commands() {
     if (g_ui_commands.empty()) {
         return;
     }
-    if (backend() != UI_BACKEND_COMPARE) {
-        run_commands();
-        return;
-    }
-    const hvector<ui::cmd_t, 256> commands = g_ui_commands;
-    compare_backends([&] {
-        g_ui_commands = commands;
-        run_commands();
-    });
+    run_commands();
 }
 
 void reset_ui_command_queue() {

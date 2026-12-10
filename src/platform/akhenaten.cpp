@@ -735,11 +735,6 @@ int akhenaten_launcher_t::run(int argc, char** argv) {
 
     mouse::ref().init();
 
-    ui::e_ui_backend ui_backend = ui::UI_BACKEND_LEGACY;
-    if (!ui::parse_backend(g_args.get_ui_backend().c_str(), ui_backend)) {
-        logs::error("Unknown --ui-backend %s, using legacy", g_args.get_ui_backend().c_str());
-    }
-    ui::set_backend(ui_backend);
     game_imgui_overlay_init();
     g_app.subscribe_events();
     platform.append_startup_log("Startup: language reload");
