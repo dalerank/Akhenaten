@@ -318,9 +318,6 @@ namespace ui {
             }
 
             void begin_frame() {
-                if (backend == UI_BACKEND_LEGACY) {
-                    return;
-                }
                 if (frame_open) {
                     end_frame();
                 }
