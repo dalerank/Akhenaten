@@ -69,12 +69,6 @@ struct rich_text_t {
     void reset(int scroll_position);
     void clear_links(void);
 
-    /**
-     * Get the clicked link, if any
-     * @param m Mouse state
-     * @return ID of the link (>= 0), or -1 if no link was clicked
-     */
-    int get_clicked_link(const mouse *m);
 
 
     /**

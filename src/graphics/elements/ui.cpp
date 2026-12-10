@@ -230,7 +230,6 @@ void reset_ui_command_queue();
     struct state {
         std::stack<vec2i> _offset;
         hvector<universal_button, 32> buttons;
-        hvector<rich_text_t*, 8> rich_text_targets;
         hvector<scrollable_list*, 4> scrollable_lists;
         hvector<input_box*, 4> input_boxes;
         einput* active_input = nullptr;
@@ -250,7 +249,6 @@ void reset_ui_command_queue();
                 current_widget_stack.pop();
             }
             buttons.clear();
-            rich_text_targets.clear();
             scrollable_lists.clear();
             input_boxes.clear();
         }
@@ -620,24 +618,6 @@ bool ui::handle_mouse(const mouse* m) {
         handle |= !!g_state.buttons[i].handle_mouse(m, g_state.offset());
     }
 
-    for (int i = (int)g_state.rich_text_targets.size() - 1; i >= 0 && !handle; --i) {
-        rich_text_t* rt = g_state.rich_text_targets[i];
-        const int link_id = rt->get_clicked_link(m);
-        if (link_id >= 0) {
-            const xstring next_id = localization().message_key(link_id);
-            if (!next_id.empty() && next_id != "unknow_message") {
-                window_message_dialog_show(next_id.c_str(), -1, nullptr);
-                handle = true;
-            }
-        }
-    }
-
-    const mouse dialog_mouse = m->in_dialog();
-    const mouse* m_dialog = &dialog_mouse;
-    for (int i = (int)g_state.input_boxes.size() - 1; i >= 0 && !handle; --i) {
-        handle |= !!input_box_handle_mouse(m_dialog, g_state.input_boxes[i]);
-    }
-
     for (int i = (int)g_state.input_boxes.size() - 1; i >= 0 && !handle; --i) {
         ui::einput* host = g_state.input_boxes[i]->host_input;
         handle |= host && host->handle_accept();
@@ -654,7 +634,6 @@ bool ui::handle_mouse(const mouse* m) {
 
 void ui::clear_active_elements() {
     g_state.buttons.clear();
-    g_state.rich_text_targets.clear();
     g_state.scrollable_lists.clear();
     g_state.input_boxes.clear();
 }
@@ -857,6 +836,13 @@ ui::button_state ui::sprite_button(image_desc desc, vec2i pos, vec2i size, UiFla
 
 void ui::register_input_box(input_box* box) {
     g_state.input_boxes.push_back(box);
+    const vec2i p = screen_state().dialog_offset + vec2i{box->x, box->y};
+    const vec2i size{box->width_blocks * INPUT_BOX_BLOCK_SIZE, box->height_blocks * INPUT_BOX_BLOCK_SIZE};
+    if (add_button(generic_button{p.x, p.y, size.x, size.y}).g_button.take_click()) {
+        input_box_focus(box);
+    } else if (mouse::get().left.went_up) {
+        keyboard().hide_virtual();
+    }
 }
 
 ui::button_state ui::invisible_button(vec2i pos, vec2i size) {
@@ -1751,7 +1737,7 @@ void ui::einput::draw(UiFlags flags) {
     }
 
     if (!is_readonly) {
-        g_state.input_boxes.push_back(&_box);
+        register_input_box(&_box);
     }
     input_box_draw(&_box);
 
@@ -2382,6 +2368,24 @@ std::shared_ptr<ui::etext> ui::etext::acquire() {
     return std::make_shared<etext>();
 }
 
+static void rich_text_links(const rich_text_t& rt) {
+    int clicked_message = -1;
+    for (const rich_text_link_t& link : rt.links) {
+        const generic_button area{link.x_min, link.y_min, link.x_max - link.x_min + 1, link.y_max - link.y_min + 1};
+        if (ui::add_button(area).g_button.take_click()) {
+            clicked_message = link.message_id;
+        }
+    }
+
+    if (clicked_message < 0) {
+        return;
+    }
+    const xstring next_id = localization().message_key(clicked_message);
+    if (!next_id.empty() && next_id != "unknow_message") {
+        window_message_dialog_show(next_id.c_str(), -1, nullptr);
+    }
+}
+
 void ui::etext::draw(UiFlags flags) {
     scr_pos = g_state.offset() + pos;
     if (!js_ref(TEXTFN).empty()) {
@@ -2440,7 +2444,7 @@ void ui::etext::draw(UiFlags flags) {
         if (!(_flags & UiFlags_NoScroll)) {
             scrollbar_input(*rich_text->scrollbar(), {-16, 0});
         }
-        g_state.rich_text_targets.push_back(rich_text.get());
+        rich_text_links(*rich_text);
 
         // Clip text only. Scrollbar chrome sits past the right edge of the text box;
         // drawing it inside clip_area slices the track (arrows are deferred and looked fine).

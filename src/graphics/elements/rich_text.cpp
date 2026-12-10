@@ -12,6 +12,8 @@
 #include "graphics/window.h"
 #include "graphics/painter.h"
 
+#include <algorithm>
+
 int rich_text_t::init(pcstr text, vec2i ptext, int width_blocks, int height_blocks, bool adjust_width_on_no_scroll) {
     x_text = ptext.x;
     y_text = ptext.y;
@@ -63,19 +65,11 @@ void rich_text_t::clear_links(void) {
     links.clear();
 }
 
-int rich_text_t::get_clicked_link(const mouse* m) {
-    if (m->left.went_up) {
-        for (int i = 0; i < links.size(); i++) {
-            if (m->x >= links[i].x_min && m->x <= links[i].x_max && m->y >= links[i].y_min && m->y <= links[i].y_max) {
-                return links[i].message_id;
-            }
-        }
-    }
-    return -1;
-}
-
 void rich_text_t::add_link(int message_id, int x_start, int x_end, int y) {
-    if (!links.full()) {
+    const bool known = std::any_of(links.begin(), links.end(), [&](const rich_text_link_t& l) {
+        return l.message_id == message_id && l.x_min == x_start - 2 && l.y_min == y - 1;
+    });
+    if (!known && !links.full()) {
         links.push_back({});
         auto &link = links.back();
         link.message_id = message_id;

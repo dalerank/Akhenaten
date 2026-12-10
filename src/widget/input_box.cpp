@@ -54,11 +54,6 @@ int input_box_is_accepted(input_box* box) {
     return keyboard().input_is_accepted();
 }
 
-static int is_mouse_inside_input(const mouse* m, const input_box* box) {
-    return m->x >= box->x && m->x < box->x + box->width_blocks * INPUT_BOX_BLOCK_SIZE && m->y >= box->y
-           && m->y < box->y + box->height_blocks * INPUT_BOX_BLOCK_SIZE;
-}
-
 void input_box_draw(const input_box* box) {
     const vec2i base = screen_state().dialog_offset;
     const int text_x = box->x + 16;
@@ -98,23 +93,13 @@ void input_box_draw(const input_box* box) {
     }
 }
 
-int input_box_handle_mouse(const mouse* m, const input_box* box) {
-    if (!m->left.went_up)
-        return 0;
-
-    int selected = is_mouse_inside_input(m, box);
-    if (selected) {
-        const int text_width = (box->width_blocks - 2) * INPUT_BOX_BLOCK_SIZE;
-        keyboard().stop_capture();
-        keyboard().start_capture(box->text, box->max_length, box->allow_punctuation, text_width, box->font,
-          box->multiline);
-        if (box->host_input) {
-            ui::set_active_text_input(box->host_input);
-        }
-        set_text_input_rect(box);
-        keyboard().show_virtual(box->text, box->max_length);
-    } else {
-        keyboard().hide_virtual();
+void input_box_focus(const input_box* box) {
+    const int text_width = (box->width_blocks - 2) * INPUT_BOX_BLOCK_SIZE;
+    keyboard().stop_capture();
+    keyboard().start_capture(box->text, box->max_length, box->allow_punctuation, text_width, box->font, box->multiline);
+    if (box->host_input) {
+        ui::set_active_text_input(box->host_input);
     }
-    return selected;
+    set_text_input_rect(box);
+    keyboard().show_virtual(box->text, box->max_length);
 }
