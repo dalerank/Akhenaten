@@ -1,5 +1,8 @@
 #include "window/window_city_mode.h"
 
+#include "graphics/elements/menu.h"
+#include "graphics/elements/ui.h"
+#include "graphics/screen.h"
 #include "graphics/window.h"
 #include "js/js_register.h"
 #include "widget/widget_city.h"
@@ -45,12 +48,21 @@ xstring city_mode_window_id(e_city_mode mode) {
 }
 
 static void city_mode_draw_foreground(e_city_mode mode) {
-    js_call_event_handlers("top_menu_draw", {});
+    {
+        ui::hud_scope hud("top_menu", {0, 0}, {screen_width(), TOP_MENU_HEIGHT});
+        js_call_event_handlers("top_menu_draw", {});
+    }
+    ui::world_item();
     window_city_draw();
-    if (mode == CITY_MODE_LEGION) {
-        widget_sidebar_city_draw_foreground_military();
-    } else {
-        widget_sidebar_city_draw_foreground();
+    {
+        const int sidebar_x = widget_sidebar_city_offset_x();
+        ui::hud_scope hud("sidebar", {sidebar_x, TOP_MENU_HEIGHT},
+          {screen_width() - sidebar_x, screen_height() - TOP_MENU_HEIGHT});
+        if (mode == CITY_MODE_LEGION) {
+            widget_sidebar_city_draw_foreground_military();
+        } else {
+            widget_sidebar_city_draw_foreground();
+        }
     }
     window_city::instance().draw_paused_panel();
     window_city_draw_time_left_panel();
@@ -132,7 +144,7 @@ static void city_mode_handle_input(const mouse* m, const hotkeys* h) {
         screen.highlighted_formation = window_city_transport_embark_formation(screen.current_tile);
     }
 
-    const bool left_down = !m->is_touch && m->left.went_down;
+    const bool left_down = !m->is_touch && m->left.went_down && ui::world_has_mouse();
     const bool touch_click = m->is_touch && m->left.went_up && touch_input().earliest()->was_click();
     if ((left_down || touch_click) && city_mode_click(selected, screen.current_tile)) {
         city_mode_leave();

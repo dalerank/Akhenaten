@@ -5,6 +5,7 @@
 #include "graphics/render_queue.h"
 #include "graphics/image.h"
 #include "graphics/elements/menu.h"
+#include "graphics/elements/ui.h"
 #include "graphics/view/view.h"
 #include "graphics/window.h"
 #include "grid/figure.h"
@@ -252,7 +253,8 @@ void widget_map_editor_handle_input(const mouse* m, const hotkeys* h) {
         camera_zoom().handle_mouse(m);
         handle_touch();
     } else {
-        if (m->right.went_down && input_coords_in_map(m->x, m->y) && !editor_tool().is_active())
+        if (
+          m->right.went_down && ui::world_has_mouse() && input_coords_in_map(m->x, m->y) && !editor_tool().is_active())
             scroll_state().drag_start(scroll_t::drag_source::mouse);
 
         if (m->right.went_up) {
@@ -273,6 +275,11 @@ void widget_map_editor_handle_input(const mouse* m, const hotkeys* h) {
         else {
             events::emit(event_exit_to_menu_requested{ 0 });
         }
+        return;
+    }
+
+    if (!m->is_touch && !ui::world_has_mouse()) {
+        data.current_tile = tile2i::invalid;
         return;
     }
 

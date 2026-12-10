@@ -7,6 +7,8 @@
 #include "graphics/elements/ui.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/elements/panel.h"
+#include "graphics/elements/menu.h"
+#include "graphics/screen.h"
 #include "graphics/text.h"
 #include "graphics/view/view.h"
 #include "graphics/window.h"
@@ -20,9 +22,17 @@
 
 static int city_view_dirty;
 
+static void sidebar_hud_draw(void (*draw)()) {
+    const int sidebar_x = sidebar_common_get_x_offset_expanded();
+    ui::hud_scope hud("sidebar", {sidebar_x, TOP_MENU_HEIGHT},
+      {screen_width() - sidebar_x, screen_height() - TOP_MENU_HEIGHT});
+    draw();
+}
+
 static void draw_background(int) {
     g_render.clear_screen();
-    widget_sidebar_editor_draw_background();
+    sidebar_hud_draw(widget_sidebar_editor_draw_background);
+    ui::hud_scope hud("top_menu", {0, 0}, {screen_width(), TOP_MENU_HEIGHT});
     js_call_event_handlers("top_menu_editor_draw", {});
 }
 
@@ -47,7 +57,8 @@ static void clear_city_view() {
 
 static void draw_foreground(int) {
     clear_city_view();
-    widget_sidebar_editor_draw_foreground();
+    ui::world_item();
+    sidebar_hud_draw(widget_sidebar_editor_draw_foreground);
     widget_map_editor_draw();
     if (g_window_manager.window_is("window_editor_map"))
         draw_cancel_construction();
