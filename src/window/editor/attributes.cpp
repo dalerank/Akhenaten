@@ -8,7 +8,6 @@
 #include "graphics/elements/arrow_button.h"
 #include "graphics/elements/ui.h"
 #include "graphics/elements/button.h"
-#include "graphics/elements/generic_button.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/elements/panel.h"
 #include "graphics/image.h"
@@ -34,32 +33,19 @@
 #include "window/editor/win_criteria.h"
 #include "window/select_list.h"
 
-static void button_starting_conditions(int param1, int param2);
-static void button_requests(int param1, int param2);
-static void button_enemy(int param1, int param2);
-static void button_invasions(int param1, int param2);
-static void button_allowed_buildings(int param1, int param2);
-static void button_win_criteria(int param1, int param2);
-static void button_special_events(int param1, int param2);
-static void button_price_changes(int param1, int param2);
-static void button_demand_changes(int param1, int param2);
-static void button_generate_map(int param1, int param2);
-static void change_climate(int param1, int param2);
+static void button_starting_conditions();
+static void button_requests();
+static void button_enemy();
+static void button_invasions();
+static void button_allowed_buildings();
+static void button_win_criteria();
+static void button_special_events();
+static void button_price_changes();
+static void button_demand_changes();
+static void button_generate_map();
+static void change_climate();
 static void change_image(int forward, int param2);
 
-static generic_button buttons[] = {
-  {212, 76, 250, 30, button_starting_conditions, button_none, 1, 0},
-  {212, 116, 250, 30, change_climate, button_none, 2, 0},
-  {212, 156, 250, 30, button_requests, button_none, 3, 0},
-  {212, 196, 250, 30, button_enemy, button_none, 4, 0},
-  {212, 236, 250, 30, button_invasions, button_none, 5, 0},
-  {212, 276, 250, 30, button_allowed_buildings, button_none, 6, 0},
-  {212, 316, 250, 30, button_win_criteria, button_none, 7, 0},
-  {212, 356, 250, 30, button_special_events, button_none, 8, 0},
-  {212, 396, 250, 30, button_price_changes, button_none, 9, 0},
-  {212, 436, 250, 30, button_demand_changes, button_none, 10, 0},
-  {18, 248, 184, 26, button_generate_map, button_none, 11, 0},
-};
 
 static arrow_button image_arrows[] = {
   {20, 424, 19, 24, change_image, 0, 0},
@@ -71,7 +57,6 @@ static input_box scenario_description_input = {92, 40, 19, 2, FONT_NORMAL_WHITE_
 struct editor_attributes_data_t {
     int is_paused;
     bstring64 subtitle;
-    int focus_button_id;
 
     void reset() { *this = {}; }
 };
@@ -108,21 +93,26 @@ static void draw_background(int) {
 static void draw_foreground(int) {
     auto& data = g_editor_attributes_data;
     ui::begin_widget(screen_state().dialog_offset);
-    data.focus_button_id = ui::generic_buttons(buttons, 11);
     ui::panel(vec2i{0, 28}, {30, 28}, UiFlags_PanelOuter);
 
     input_box_draw(&scenario_description_input);
     ui::register_input_box(&scenario_description_input);
 
-    ui::button_border({212, 76}, {250, 30}, data.focus_button_id == 1);
+    if (ui::border_button({212, 76}, {250, 30}).clicked) {
+        button_starting_conditions();
+    }
     ui::label(44, 88, {212, 85}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 250);
 
     ui::label(44, 76, {32, 125}, FONT_NORMAL_BLACK_ON_LIGHT);
-    ui::button_border({212, 116}, {250, 30}, data.focus_button_id == 2);
+    if (ui::border_button({212, 116}, {250, 30}).clicked) {
+        change_climate();
+    }
     ui::label(44, 77 + scenario().climate, {212, 125}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 250);
 
     ui::label(44, 40, {32, 165}, FONT_NORMAL_BLACK_ON_LIGHT);
-    ui::button_border({212, 156}, {250, 30}, data.focus_button_id == 3);
+    if (ui::border_button({212, 156}, {250, 30}).clicked) {
+        button_requests();
+    }
 
     editor_request request;
     scenario_editor().request_get(0, &request);
@@ -136,11 +126,15 @@ static void draw_foreground(int) {
     }
 
     ui::label(44, 41, {32, 205}, FONT_NORMAL_BLACK_ON_LIGHT);
-    ui::button_border({212, 196}, {250, 30}, data.focus_button_id == 4);
+    if (ui::border_button({212, 196}, {250, 30}).clicked) {
+        button_enemy();
+    }
     ui::label(37, scenario().enemy_id, {212, 205}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 250);
 
     ui::label(44, 42, {32, 245}, FONT_NORMAL_BLACK_ON_LIGHT);
-    ui::button_border({212, 236}, {250, 30}, data.focus_button_id == 5);
+    if (ui::border_button({212, 236}, {250, 30}).clicked) {
+        button_invasions();
+    }
 
     editor_invasion invasion;
     scenario_editor().invasion_get(0, &invasion);
@@ -152,22 +146,34 @@ static void draw_foreground(int) {
         ui::label(44, 20, {212, 245}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 250);
     }
 
-    ui::button_border({212, 276}, {250, 30}, data.focus_button_id == 6);
+    if (ui::border_button({212, 276}, {250, 30}).clicked) {
+        button_allowed_buildings();
+    }
     ui::label(44, 44, {212, 285}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 250);
 
-    ui::button_border({212, 316}, {250, 30}, data.focus_button_id == 7);
+    if (ui::border_button({212, 316}, {250, 30}).clicked) {
+        button_win_criteria();
+    }
     ui::label(44, 45, {212, 325}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 250);
 
-    ui::button_border({212, 356}, {250, 30}, data.focus_button_id == 8);
+    if (ui::border_button({212, 356}, {250, 30}).clicked) {
+        button_special_events();
+    }
     ui::label(44, 49, {212, 365}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 250);
 
-    ui::button_border({212, 396}, {250, 30}, data.focus_button_id == 9);
+    if (ui::border_button({212, 396}, {250, 30}).clicked) {
+        button_price_changes();
+    }
     ui::label(44, 95, {212, 405}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 250);
 
-    ui::button_border({212, 436}, {250, 30}, data.focus_button_id == 10);
+    if (ui::border_button({212, 436}, {250, 30}).clicked) {
+        button_demand_changes();
+    }
     ui::label(44, 94, {212, 445}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 250);
 
-    ui::button_border({18, 248}, {184, 26}, data.focus_button_id == 11);
+    if (ui::border_button({18, 248}, {184, 26}).clicked) {
+        button_generate_map();
+    }
     ui::label(ui::str_from_key("#editor_generate_map"), {18, 254}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered,
       184);
 
@@ -189,12 +195,12 @@ static void handle_input(const mouse* m, const hotkeys* h) {
     }
 }
 
-static void button_starting_conditions(int param1, int param2) {
+static void button_starting_conditions() {
     stop(1);
     window_editor_starting_conditions_show();
 }
 
-static void button_requests(int param1, int param2) {
+static void button_requests() {
     stop(1);
     window_editor_requests_show();
 }
@@ -204,38 +210,38 @@ static void set_enemy(int enemy) {
     start();
 }
 
-static void button_enemy(int param1, int param2) {
+static void button_enemy() {
     stop(1);
     window_select_list_show(screen_state().dialog_offset.x + 12, screen_state().dialog_offset.y + 40, 37, 20,
       set_enemy);
 }
 
-static void button_invasions(int param1, int param2) {
+static void button_invasions() {
     stop(1);
     window_editor_invasions_show();
 }
 
-static void button_allowed_buildings(int param1, int param2) {
+static void button_allowed_buildings() {
     stop(1);
     window_editor_allowed_buildings_show();
 }
 
-static void button_win_criteria(int param1, int param2) {
+static void button_win_criteria() {
     stop(1);
     window_editor_win_criteria_show();
 }
 
-static void button_special_events(int param1, int param2) {
+static void button_special_events() {
     stop(1);
     window_editor_special_events_show();
 }
 
-static void button_price_changes(int param1, int param2) {
+static void button_price_changes() {
     stop(1);
     window_editor_price_changes_show();
 }
 
-static void button_demand_changes(int param1, int param2) {
+static void button_demand_changes() {
     stop(1);
     window_editor_demand_changes_show();
 }
@@ -250,7 +256,7 @@ static void landscape_size_selected(int size) {
     window_editor_map_show();
 }
 
-static void button_generate_map(int param1, int param2) {
+static void button_generate_map() {
     for (int i = 0; i < 6; i++) {
         s_landscape_sizes[i] = localization().get_string(44, 121 + i);
     }
@@ -259,7 +265,7 @@ static void button_generate_map(int param1, int param2) {
       make_span(s_landscape_sizes), landscape_size_selected);
 }
 
-static void change_climate(int param1, int param2) {
+static void change_climate() {
     scenario_editor().cycle_climate();
     //    image_load_main_paks(scenario().climate, 1, 0);
     widget_minimap_invalidate();

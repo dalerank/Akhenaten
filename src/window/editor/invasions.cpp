@@ -1,7 +1,6 @@
 #include "invasions.h"
 
 #include "graphics/font.h"
-#include "graphics/elements/generic_button.h"
 #include "graphics/elements/ui.h"
 #include "graphics/screen.h"
 #include "graphics/elements/lang_text.h"
@@ -15,22 +14,7 @@
 #include "window/editor/edit_invasion.h"
 #include "window/editor/window_editor.h"
 
-static void button_invasion(int id, int param2);
-
-static generic_button buttons[] = {
-  {20, 42, 290, 25, button_invasion, button_none, 0, 0},    {20, 72, 290, 25, button_invasion, button_none, 1, 0},
-  {20, 102, 290, 25, button_invasion, button_none, 2, 0},   {20, 132, 290, 25, button_invasion, button_none, 3, 0},
-  {20, 162, 290, 25, button_invasion, button_none, 4, 0},   {20, 192, 290, 25, button_invasion, button_none, 5, 0},
-  {20, 222, 290, 25, button_invasion, button_none, 6, 0},   {20, 252, 290, 25, button_invasion, button_none, 7, 0},
-  {20, 282, 290, 25, button_invasion, button_none, 8, 0},   {20, 312, 290, 25, button_invasion, button_none, 9, 0},
-  {320, 42, 290, 25, button_invasion, button_none, 10, 0},  {320, 72, 290, 25, button_invasion, button_none, 11, 0},
-  {320, 102, 290, 25, button_invasion, button_none, 12, 0}, {320, 132, 290, 25, button_invasion, button_none, 13, 0},
-  {320, 162, 290, 25, button_invasion, button_none, 14, 0}, {320, 192, 290, 25, button_invasion, button_none, 15, 0},
-  {320, 222, 290, 25, button_invasion, button_none, 16, 0}, {320, 252, 290, 25, button_invasion, button_none, 17, 0},
-  {320, 282, 290, 25, button_invasion, button_none, 18, 0}, {320, 312, 290, 25, button_invasion, button_none, 19, 0},
-};
-
-static int focus_button_id;
+static void button_invasion(int id);
 
 static void draw_background(int) {
     window_editor_map_draw_all();
@@ -39,8 +23,6 @@ static void draw_background(int) {
 
 static void draw_foreground(int) {
     ui::begin_widget(screen_state().dialog_offset);
-    focus_button_id = ui::generic_buttons(buttons, 20);
-
     ui::panel(vec2i{0, 0}, {40, 30}, UiFlags_PanelOuter);
     ui::label(44, 15, {20, 12}, FONT_LARGE_BLACK_ON_LIGHT);
     ui::label(13, 3, {0, 456}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 640);
@@ -55,7 +37,9 @@ static void draw_foreground(int) {
             x = 320;
             y = 42 + 30 * (i - 10);
         }
-        ui::button_border({x, y}, {290, 25}, focus_button_id == i + 1);
+        if (ui::border_button({x, y}, {290, 25}).clicked) {
+            button_invasion(i);
+        }
         editor_invasion invasion;
         scenario_editor().invasion_get(i, &invasion);
         if (invasion.type) {
@@ -78,7 +62,7 @@ static void handle_input(const mouse* m, const hotkeys* h) {
         window_editor_attributes_show();
 }
 
-static void button_invasion(int id, int param2) {
+static void button_invasion(int id) {
     window_editor_edit_invasion_show(id);
 }
 

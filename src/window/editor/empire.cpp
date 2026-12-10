@@ -10,7 +10,6 @@
 #include "graphics/font.h"
 #include "graphics/elements/arrow_button.h"
 #include "graphics/elements/ui.h"
-#include "graphics/elements/generic_button.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/image_groups.h"
 #include "graphics/screen.h"
@@ -29,20 +28,16 @@ const static int EMPIRE_WIDTH = 1200 + 32;
 const static int EMPIRE_HEIGHT = 1600 + 136 + 20;
 
 static void button_change_empire(int is_up, int param2);
-static void button_ok(int param1, int param2);
+static void button_ok();
 
 static arrow_button arrow_buttons_empire[] = {
     {8, 48, 17, 24, button_change_empire, 1, 0}, {32, 48, 15, 24, button_change_empire, 0, 0}
-};
-static generic_button generic_button_ok[] = {
-    {84, 48, 100, 24, button_ok, button_none, 0, 0}
 };
 
 struct window_empire_t {
     vec2i p_min;
     vec2i p_max;
     vec2i draw_offset;
-    int focus_button_id;
     int is_scrolling;
     int finished_scroll;
     int show_battle_objects;
@@ -52,7 +47,6 @@ window_empire_t g_window_empire;
 
 static void init() {
     auto &data = g_window_empire;
-    data.focus_button_id = 0;
 
     events::subscribe([] (event_editor_toggle_battle_info ev) {
         auto &data = g_window_empire;
@@ -274,7 +268,6 @@ static void draw_panel_buttons(const empire_city* city) {
     auto &data = g_window_empire;
     arrow_buttons_draw(/*{data.p_min.x + 20, data.p_max.y - 100},*/ arrow_buttons_empire, 2);
     ui::arrow_buttons(arrow_buttons_empire, 2);
-    data.focus_button_id = ui::generic_buttons(generic_button_ok, 1, {data.p_min.x + 20, data.p_max.y - 100});
 
     if (city)
         draw_city_info(city);
@@ -284,7 +277,9 @@ static void draw_panel_buttons(const empire_city* city) {
     }
     ui::label(151, scenario_empire_id(), {data.p_min.x + 220, data.p_max.y - 45}, FONT_NORMAL_BLACK_ON_DARK);
 
-    ui::button_border({data.p_min.x + 104, data.p_max.y - 52}, {100, 24}, data.focus_button_id == 1 ? 1 : 0);
+    if (ui::border_button({data.p_min.x + 104, data.p_max.y - 52}, {100, 24}).clicked) {
+        button_ok();
+    }
     ui::label(44, 7, {data.p_min.x + 104, data.p_max.y - 45}, FONT_NORMAL_BLACK_ON_DARK, UiFlags_AlignCentered, 100);
 }
 
@@ -351,7 +346,7 @@ static void button_change_empire(int is_down, int param2) {
     empire_load_editor(scenario_empire_id(), map_viewport_width(), map_viewport_height());
 }
 
-static void button_ok(int param1, int param2) {
+static void button_ok() {
     window_editor_map_show();
 }
 

@@ -3,7 +3,6 @@
 #include "graphics/font.h"
 #include "graphics/elements/button.h"
 #include "graphics/elements/ui.h"
-#include "graphics/elements/generic_button.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/elements/panel.h"
 #include "graphics/screen.h"
@@ -16,15 +15,8 @@
 #include "window/editor/starting_conditions.h"
 #include "window/numeric_input.h"
 
-static void button_era(int param1, int param2);
-static void button_year(int param1, int param2);
-
-static generic_button buttons[] = {
-  {158, 100, 100, 30, button_era, button_none},
-  {278, 100, 120, 30, button_year, button_none},
-};
-
-static int focus_button_id;
+static void button_era();
+static void button_year();
 
 static void draw_background(int) {
     window_editor_map_draw_all();
@@ -33,18 +25,21 @@ static void draw_background(int) {
 
 static void draw_foreground(int) {
     ui::begin_widget(screen_state().dialog_offset);
-    focus_button_id = ui::generic_buttons(buttons, 2);
-
     ui::panel(vec2i{128, 44}, {20, 10}, UiFlags_PanelOuter);
 
     ui::label(44, 13, {138, 56}, FONT_LARGE_BLACK_ON_LIGHT, UiFlags_AlignCentered, 320);
     ui::label(13, 3, {128, 178}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 320);
 
     int start_year = scenario().start_year;
-    ui::button_border({158, 100}, {100, 30}, focus_button_id == 1 ? 1 : 0);
+    if (ui::border_button({158, 100}, {100, 30}).clicked) {
+        button_era();
+        start_year = scenario().start_year;
+    }
     ui::label(20, start_year >= 0 ? 1 : 0, {158, 110}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 100);
 
-    ui::button_border({278, 100}, {120, 30}, focus_button_id == 2 ? 1 : 0);
+    if (ui::border_button({278, 100}, {120, 30}).clicked) {
+        button_year();
+    }
     ui::label_number_centered(start_year >= 0 ? start_year : -start_year, '@', " ", {278, 110}, 120,
       FONT_NORMAL_BLACK_ON_LIGHT);
 
@@ -59,7 +54,7 @@ static void handle_input(const mouse* m, const hotkeys* h) {
         window_editor_starting_conditions_show();
 }
 
-static void button_era(int param1, int param2) {
+static void button_era() {
     scenario_editor().set_start_year(-scenario().start_year);
 }
 
@@ -70,7 +65,7 @@ static void set_year(int value) {
     scenario_editor().set_start_year(value);
 }
 
-static void button_year(int param1, int param2) {
+static void button_year() {
     window_numeric_input_show(screen_state().dialog_offset.x + 140, screen_state().dialog_offset.y + 80, 4, 9999,
       set_year);
 }

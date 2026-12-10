@@ -277,7 +277,13 @@ namespace ui {
       UiFlags flags = UiFlags_None, button_onclick_cb cb = {});
     generic_button& large_button(pcstr label, vec2i pos, vec2i size, e_font font = FONT_NORMAL_BLACK_ON_LIGHT, UiFlags flags = UiFlags_None);
     generic_button& button(uint32_t id);
-    int generic_buttons(const generic_button* buttons, int count, vec2i pos = {0, 0});
+    struct button_state {
+        bool hovered = false;
+        bool clicked = false;
+        bool rclicked = false;
+    };
+    button_state invisible_button(vec2i pos, vec2i size);
+    button_state border_button(vec2i pos, vec2i size);
     void image_buttons(image_button* buttons, int count, vec2i pos = {0, 0});
     void arrow_buttons(arrow_button* buttons, int count, vec2i pos = {0, 0});
     void register_input_box(::input_box* box);

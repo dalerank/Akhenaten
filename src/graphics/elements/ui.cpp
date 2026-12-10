@@ -947,19 +947,17 @@ void ui::register_input_box(input_box* box) {
     g_state.input_boxes.push_back(box);
 }
 
-int ui::generic_buttons(const generic_button* buttons, int count, vec2i pos) {
-    const vec2i offset = g_state.offset() + pos;
-    const mouse& m = mouse::get();
-    int focused = 0;
-    for (int i = 0; i < count; ++i) {
-        generic_button b = buttons[i];
-        b.x += offset.x;
-        b.y += offset.y;
-        if (add_button(b).is_under(&m) && !focused) {
-            focused = i + 1;
-        }
-    }
-    return focused;
+ui::button_state ui::invisible_button(vec2i pos, vec2i size) {
+    const vec2i offset = g_state.offset();
+    universal_button& b
+      = add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x, size.y, button_none, button_none, 0, 0});
+    return {b.is_under(&mouse::get()), b.g_button.clicked(), b.g_button.rclicked()};
+}
+
+ui::button_state ui::border_button(vec2i pos, vec2i size) {
+    const button_state b = invisible_button(pos, size);
+    button_border(pos, size, b.hovered);
+    return b;
 }
 
 generic_button& ui::button(uint32_t id) {

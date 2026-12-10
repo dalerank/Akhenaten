@@ -1,7 +1,6 @@
 ﻿#include "build_menu.h"
 
 #include "editor/tool.h"
-#include "graphics/elements/generic_button.h"
 #include "graphics/elements/ui.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/elements/panel.h"
@@ -12,23 +11,7 @@
 #include "widget/sidebar/editor.h"
 #include "window/editor/window_editor.h"
 
-static void button_menu_item(int index, int param2);
-
-static generic_button build_menu_buttons[] = {{0, 0, 160, 20, button_menu_item, button_none, 0, 0},
-                                              {0, 24, 160, 20, button_menu_item, button_none, 1, 0},
-                                              {0, 48, 160, 20, button_menu_item, button_none, 2, 0},
-                                              {0, 72, 160, 20, button_menu_item, button_none, 3, 0},
-                                              {0, 96, 160, 20, button_menu_item, button_none, 4, 0},
-                                              {0, 120, 160, 20, button_menu_item, button_none, 5, 0},
-                                              {0, 144, 160, 20, button_menu_item, button_none, 6, 0},
-                                              {0, 168, 160, 20, button_menu_item, button_none, 7, 0},
-                                              {0, 192, 160, 20, button_menu_item, button_none, 8, 0},
-                                              {0, 216, 160, 20, button_menu_item, button_none, 9, 0},
-                                              {0, 240, 160, 20, button_menu_item, button_none, 10, 0},
-                                              {0, 264, 160, 20, button_menu_item, button_none, 11, 0},
-                                              {0, 288, 160, 20, button_menu_item, button_none, 12, 0},
-                                              {0, 312, 160, 20, button_menu_item, button_none, 13, 0},
-                                              {0, 336, 160, 20, button_menu_item, button_none, 14, 0}};
+static void button_menu_item(int index);
 
 static const int Y_MENU_OFFSETS[16] = {
   0,
@@ -65,8 +48,6 @@ struct editor_build_menu_data_t {
     int num_items;
     int y_offset;
 
-    int focus_button_id;
-
     void reset() { *this = {}; }
 };
 
@@ -102,13 +83,16 @@ static int get_sidebar_x_offset(void) {
 static void draw_menu_buttons(void) {
     auto& data = g_editor_build_menu_data;
     int x_offset = get_sidebar_x_offset();
-    data.focus_button_id
-      = ui::generic_buttons(build_menu_buttons, data.num_items, {x_offset - 170, data.y_offset + 110});
     for (int i = 0; i < data.num_items; i++) {
-        ui::push(ui::cmd_t::small_panel, ui::opt::Pos{vec2i{x_offset - 170, data.y_offset + 110 + 24 * i}},
-          ui::opt::BoxWidth{10}, ui::opt::ImageId{data.focus_button_id == i + 1 ? 1 : 2});
-        ui::label(48, MENU_TYPES[data.selected_submenu][i], {x_offset - 170, data.y_offset + 113 + 24 * i},
-          FONT_NORMAL_BLACK_ON_DARK, UiFlags_AlignCentered, 160);
+        const vec2i pos{x_offset - 170, data.y_offset + 110 + 24 * i};
+        const ui::button_state item = ui::invisible_button(pos, {160, 20});
+        ui::push(ui::cmd_t::small_panel, ui::opt::Pos{pos}, ui::opt::BoxWidth{10},
+          ui::opt::ImageId{item.hovered ? 1 : 2});
+        ui::label(48, MENU_TYPES[data.selected_submenu][i], pos + vec2i{0, 3}, FONT_NORMAL_BLACK_ON_DARK,
+          UiFlags_AlignCentered, 160);
+        if (item.clicked) {
+            button_menu_item(i);
+        }
     }
 }
 
@@ -125,7 +109,7 @@ static void handle_input(const mouse* m, const hotkeys* h) {
         window_editor_map_show();
 }
 
-static void button_menu_item(int index, int param2) {
+static void button_menu_item(int index) {
     auto& data = g_editor_build_menu_data;
     widget_map_editor_clear_current_tile();
 
