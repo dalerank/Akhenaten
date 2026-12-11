@@ -83,8 +83,6 @@ using window_yes_dialog_callback = std::function<void()>;
 struct popup_dialog : public autoconfig_window {
     popup_dialog(pcstr section);
 
-    virtual int handle_mouse() override { return 0; }
-    virtual int get_tooltip_text() override { return 0; }
     virtual bool is_modal() const override { return true; }
     virtual int ui_handle_mouse() override;
     virtual xstring section() const override { return section_name; }

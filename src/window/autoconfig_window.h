@@ -14,12 +14,10 @@ ANK_REGISTER_STRUCT_WRITER(window_info, pos);
 struct autoconfig_window : public ui::widget, public window_base {
     autoconfig_window(xstring s);
 
-    virtual int handle_mouse() = 0;
     void draw_background(int flags) override;
     void draw_foreground(int flags) override;
     void handle_input() override;
     virtual void ui_draw_foreground(UiFlags flags);
-    virtual int get_tooltip_text() = 0;
     virtual void init();
     virtual void on_mission_start() {}
     void on_restore() override;

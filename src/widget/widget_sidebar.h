@@ -38,8 +38,6 @@ struct sidebar_window_expanded_t : public autoconfig_window {
     int opened_menu;
     vec2i extra_block_size;
 
-    virtual int handle_mouse() override { return 0; }
-    virtual int get_tooltip_text() override { return 0; }
     void draw_background(int flags) override {}
     virtual void ui_draw_foreground(UiFlags flags) override;
     virtual void ui_draw_extra(UiFlags flags);
@@ -71,8 +69,6 @@ struct sidebar_window_collapsed_t : public autoconfig_window {
     // dynamic
     vec2i extra_block_size;
 
-    virtual int handle_mouse() override { return 0; }
-    virtual int get_tooltip_text() override { return 0; }
     void draw_background(int flags) override {}
     virtual void ui_draw_foreground(UiFlags flags) override;
     virtual xstring section() const override { return "sidebar_window_collapsed"; }

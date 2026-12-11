@@ -43,8 +43,6 @@ struct js_advisor_window : public advisor_window {
         advisor_window::archive_load(arch);
         advisor = arch.r_type<e_advisor>("advisor");
     }
-    virtual int handle_mouse() override { return 0; }
-    virtual int get_tooltip_text() override { return 0; }
 };
 
 // Standalone script window (e.g. dynasty menu) — section name from script, no C++ type
@@ -53,8 +51,6 @@ struct js_common_window : public autoconfig_window {
 
     js_common_window(pcstr name) : autoconfig_window(name), section_name(name) {}
     virtual xstring section() const override { return section_name; }
-    virtual int handle_mouse() override { return 0; }
-    virtual int get_tooltip_text() override { return 0; }
 };
 
 struct js_common_modal_window : public js_common_window {

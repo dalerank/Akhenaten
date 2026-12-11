@@ -38,8 +38,6 @@ namespace ui {
     struct message_dialog_base : public autoconfig_window {
         message_dialog_base(pcstr config_name);
 
-        virtual int handle_mouse() override;
-        virtual int get_tooltip_text() override { return 0; }
         virtual void draw_foreground(UiFlags flags) override;
         void draw_background(int flags) override;
         virtual void ui_draw_foreground(UiFlags flags) override {}

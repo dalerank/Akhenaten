@@ -336,10 +336,6 @@ static void cycle_legion(void) {
 
 bool city_has_loaded = false;
 
-int window_city::handle_mouse() {
-    return 0;
-}
-
 void window_city::handle_input() {
     if (hotkey_state().escape_pressed && city_planner().build_type) {
         city_planner().construction_cancel();

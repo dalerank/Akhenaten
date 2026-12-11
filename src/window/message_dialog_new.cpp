@@ -500,10 +500,6 @@ int ui::message_dialog_base::ui_handle_mouse() {
     return 1;
 }
 
-int ui::message_dialog_base::handle_mouse() {
-    return ui_handle_mouse();
-}
-
 void ui::message_dialog_base::draw_foreground(UiFlags flags) {
     if (show_video) {
         draw_foreground_video();

@@ -9,26 +9,6 @@
 #include "core/string.h"
 #include "message_dialog.h"
 
-int ui::message_dialog_disaster::handle_mouse() {
-    const lang_message& msg = localization().message(text_id);
-
-    bool handled = handle_input_normal(msg);
-
-    assert(msg.message_type == MESSAGE_TYPE_DISASTER);
-    if (!handled) {
-        ui.begin_widget(pos);
-        handled = ui::handle_input() != 0;
-        ui.end_widget();
-    }
-
-    if (!handled && input_go_back_requested()) {
-        button_close();
-        return 1;
-    }
-
-    return handled ? 1 : 0;
-}
-
 void ui::message_dialog_disaster::init_data(xstring text_id, int message_id, void (*background_callback)(void)) {
     message_dialog_base::init_data(text_id, message_id, background_callback);
 

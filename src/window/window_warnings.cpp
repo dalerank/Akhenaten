@@ -196,10 +196,6 @@ void window_warnings::draw_foreground(UiFlags flags) {
     clear_outdated();
 }
 
-int window_warnings::handle_mouse() {
-    return handle_click();
-}
-
 bool window_warnings::handle_click() {
     if (!has_warnings()) {
         return false;

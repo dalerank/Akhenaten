@@ -38,7 +38,7 @@ Windows are modal (one active), but underlying windows draw for dialogs over gam
 ## Adding a New Window
 
 1. Create `window_my_window.h` inheriting from `autoconfig_window`
-2. Implement: `draw_background()`, `draw_foreground()`, `handle_mouse()`, `get_tooltip_text()`, `get_section()`
+2. Implement: `draw_background()`, `draw_foreground()`, `handle_input()`, `get_section()`
 3. Override `archive_load()` to load element tree from config
 4. Build UI in `draw_foreground()` using `ui::button()`, `ui::panel()`, `ui::label()`; act on a click where the button is drawn: `if (ui::button(...).clicked())`
 5. Register with `window_show()` to display

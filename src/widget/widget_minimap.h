@@ -41,8 +41,7 @@ struct minimap_window : public autoconfig_window_t<minimap_window> {
     animation_t terrain_bright_blue;
     animation_t terrain_orange;
 
-    virtual int handle_mouse() override;
-    virtual int get_tooltip_text() override { return 0; }
+    int handle_mouse();
     virtual void draw_foreground(UiFlags flags) override;
     void draw_background(int flags) override {}
 
