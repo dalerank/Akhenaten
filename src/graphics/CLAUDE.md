@@ -22,7 +22,7 @@ Rendering abstraction over SDL2. Owns the painter, image atlas, fonts, and the U
 | `text.h` | Text measuring / drawing helpers |
 | `video.h` | Intro / cutscene video playback |
 | `screenshot.h` | Screenshot capture (`--screenshot-dir`) |
-| `elements/ui.h / .cpp` | Core UI: widgets and helpers; low-level drawing is `ui::draw::*` (`ui_render.cpp`), recorded into the game UI ImGui draw list at the call |
+| `elements/ui.h / .cpp` | Core UI: immediate helpers (buttons, labels, images, scrollbar), element loading and JS event dispatch; element classes load / draw in `ui_elements.cpp`; state both share in `ui_internal.h`; low-level drawing is `ui::draw::*` (`ui_render.cpp`), recorded into the game UI ImGui draw list at the call |
 | `elements/generic_button.h` | Button geometry and its frame click state (`clicked()` / `rclicked()`, set by `ui::` when the item gets the click) |
 | `elements/scrollbar.h` | Scrollbar state and drawing; `ui::scrollbar_input` takes its arrows, dot drag (ImGui item held from the press) and the wheel (one taker per frame: the first whose window and area are under the mouse) where it is drawn |
 | `elements/panel.h` | Panel rendering (outer/inner styles) |

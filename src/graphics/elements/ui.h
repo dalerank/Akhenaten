@@ -32,7 +32,6 @@
 #include "graphics/image.h"
 #include "graphics/text.h"
 #include "widget/input_box.h"
-#include "game/game_environment.h"
 
 struct tooltip_context;
 
