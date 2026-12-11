@@ -1,0 +1,89 @@
+#pragma once
+
+#include "building/building_type.h"
+#include "core/svector.h"
+#include "core/xstring.h"
+#include "grid/point.h"
+#include "game/resource.h"
+
+struct reference_row_t {
+    int month;
+    xstring name;
+    xstring action;
+    e_building_type type;
+    int x;
+    int y;
+    int x2;
+    int y2;
+    int w;
+    int h;
+    int pop;
+    int unemployment;
+    e_building_type after;
+    int value;
+};
+
+struct reference_mission_t {
+    int seed;
+    int month_cap;
+    int blocked_days;
+    int ticks_per_day;
+    svector<e_resource, 8> city_stored;
+    svector<e_resource, 8> yards_stored;
+    svector<reference_row_t, 128> plan;
+};
+
+class reference_playthrough_t {
+public:
+    static bool find(int mission, reference_mission_t& out);
+
+    bool load_and_start(int mission);
+    void stop();
+    void after_tick();
+
+    bool active() const { return _active; }
+    bool finished() const { return _finished; }
+    int won_month() const { return _won_month; }
+
+private:
+    struct row_state {
+        bool done;
+        bool lost;
+        bool check_access;
+        int bid;
+        int blocked_days;
+    };
+
+    void start(int mission);
+
+    template <typename... Args>
+    void log(pcstr fmt, const Args&... args) const;
+
+    bool enter_build_mode(e_building_type type);
+    void exit_build_mode();
+    bool route_tiles(tile2i start, tile2i end, svector<tile2i, 400>& tiles) const;
+    xstring place_road(const reference_row_t& row);
+    xstring place_lots(const reference_row_t& row);
+    xstring place_building(const reference_row_t& row, row_state& state);
+    void clear_site(const reference_row_t& row);
+    xstring run_row(const reference_row_t& row, row_state& state);
+    bool ready(const reference_row_t& row) const;
+    bool play_rows();
+    bool check_rows();
+    void log_month_line();
+    void fail(xstring reason);
+    void finish();
+
+    reference_mission_t _data;
+    int _mission = 0;
+    bool _active = false;
+    svector<row_state, 128> _rows;
+    int _month = 0;
+    int _calendar_month = 0;
+    int _ticks = 0;
+    int _won_month = -1;
+    bool _finished = false;
+    xstring _failed;
+};
+
+reference_playthrough_t& reference_playthrough();

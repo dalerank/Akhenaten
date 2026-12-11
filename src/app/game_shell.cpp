@@ -1,5 +1,6 @@
 #include "app/game.h"
 #include "game/game_events.h"
+#include "game/reference_playthrough.h"
 #include "game/session.h"
 #include "core/frame_hooks.h"
 #include "core/thread_pools.h"
@@ -219,15 +220,20 @@ void game_t::update_tick(int simtick) {
     }
 }
 
+void game_t::run_tick() {
+    update_tick(simtime().tick);
+    // Above 100% speed one frame runs several ticks; handlers must see the tick that emitted the event.
+    events::process();
+    reference_playthrough().after_tick();
+}
+
 void game_t::update() {
     OZZY_PROFILER_FUNCTION();
     animation_timers().update();
 
     int num_ticks = elapsed_ticks();
     for (int i = 0; i < num_ticks; i++) {
-        update_tick(simtime().tick);
-        // Above 100% speed one frame runs several ticks; handlers must see the tick that emitted the event.
-        events::process();
+        run_tick();
     }
 
     if (g_window_manager.window_is("window_city")) {

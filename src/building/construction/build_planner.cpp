@@ -748,6 +748,26 @@ void build_planner::checks_generic_rules(building* b) {
     construction_warnings_t{}.check_road_access(*b);
 }
 
+int build_planner::last_created_building_id() const {
+    return (last_created_building && last_created_building->id > 0) ? last_created_building->id : 0;
+}
+
+void build_planner::validate_last_created() {
+    building* b = last_created_building;
+    if (!b || b->id <= 0) {
+        return;
+    }
+
+    b = b->main();
+    for (int guard = 0; b && b->id > 0 && guard < 128; ++guard) {
+        b->state = BUILDING_STATE_VALID;
+        if (!b->has_next()) {
+            break;
+        }
+        b = b->next();
+    }
+}
+
 void build_planner::construction_finalize() { // confirm final placement
     draw_phase::check_write("build_planner");
     logs::info("[build-btn] finalize enter type=%d start=%d(%d,%d) end=%d(%d,%d) can_place=%d cost=%d",

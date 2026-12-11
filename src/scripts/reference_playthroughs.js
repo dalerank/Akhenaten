@@ -1,0 +1,6 @@
+log_info("akhenaten: reference playthroughs started")
+
+import reference.m000_nubt
+import reference.m001_thinis
+import reference.m002_perwadjyt
+import reference.m003_nekhen

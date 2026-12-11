@@ -95,25 +95,12 @@ void __city_planner_draw_tile_graphics_array(tile2i start, tile2i end, vec2i pix
 ANK_FUNCTION_3(__city_planner_draw_tile_graphics_array);
 
 int __city_planner_last_created_building_id() {
-    building* b = city_planner().last_created_building;
-    return (b && b->id > 0) ? b->id : 0;
+    return city_planner().last_created_building_id();
 }
 ANK_FUNCTION(__city_planner_last_created_building_id);
 
 void __city_planner_validate_last_created() {
-    building* b = city_planner().last_created_building;
-    if (!b || b->id <= 0) {
-        return;
-    }
-
-    b = b->main();
-    for (int guard = 0; b && b->id > 0 && guard < 128; ++guard) {
-        b->state = BUILDING_STATE_VALID;
-        if (!b->has_next()) {
-            break;
-        }
-        b = b->next();
-    }
+    city_planner().validate_last_created();
 }
 ANK_FUNCTION(__city_planner_validate_last_created);
 

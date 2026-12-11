@@ -608,8 +608,7 @@ static int __test_run_ticks(int n) {
         return n;
     }
     for (int i = 0; i < n; ++i) {
-        game.update_tick(simtime().tick);
-        events::process();
+        game.run_tick();
     }
     return n;
 }

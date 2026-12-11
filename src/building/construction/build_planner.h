@@ -191,6 +191,8 @@ public:
     bool construction_active() const { return build_type != BUILDING_NONE; }
     void construction_cancel(bool release_sidebar = true);
     void construction_finalize();
+    int last_created_building_id() const;
+    void validate_last_created();
 
 
     void update_orientations(bool check_if_changed = true);

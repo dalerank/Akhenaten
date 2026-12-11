@@ -22,6 +22,7 @@ void game_exit_editor();
 struct game_t {
     void update();
     void update_tick(int simtick);
+    void run_tick();
 
     void shutdown();
     bool check_valid();
