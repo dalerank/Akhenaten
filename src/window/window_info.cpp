@@ -227,7 +227,18 @@ void window_info_init(tile2i tile, bool avoid_mouse) {
     window_info_update(avoid_mouse);
 }
 
-static void window_info_draw_background(int) {
+struct window_building_info : window_base {
+    window_building_info() { id = "window_building_info"; }
+
+    void draw_background(int flags) override;
+    void draw_foreground(int flags) override;
+    void handle_input() override;
+    void draw_tooltip(tooltip_context* c) override;
+};
+
+static window_building_info g_window_building_info;
+
+void window_building_info::draw_background(int) {
     auto &context = def_object_info;
 
     animation_timers().enabled = false;
@@ -238,7 +249,7 @@ static void window_info_draw_background(int) {
     context.ui->window_info_background(context);
 }
 
-static void window_info_draw_foreground(int) {
+void window_building_info::draw_foreground(int) {
     auto &ui = *def_object_info.ui;
 
     ui.begin_widget(def_object_info.offset);
@@ -246,7 +257,7 @@ static void window_info_draw_foreground(int) {
     ui.end_widget();
 }
 
-static void window_info_handle_input() {
+void window_building_info::handle_input() {
     auto &context = def_object_info;
     auto &ui = *def_object_info.ui;
 
@@ -264,23 +275,15 @@ static void window_info_handle_input() {
     }
 }
 
+void window_building_info::draw_tooltip(tooltip_context* c) {
+    if (def_object_info.ui) {
+        def_object_info.ui->draw_tooltip(c);
+    }
+}
+
 void window_info_show(const tile2i& point, bool avoid_mouse) {
-    auto get_tooltip = [] (tooltip_context* c) {
-        if (def_object_info.ui) {
-            def_object_info.ui->draw_tooltip(c);
-        }
-    };
-
-    static window_type window = {
-      "window_building_info",
-      window_info_draw_background,
-      window_info_draw_foreground,
-      window_info_handle_input,
-      get_tooltip,
-    };
-
     window_info_init(point, avoid_mouse);
-    window_show(&window);
+    g_window_manager.show(g_window_building_info.stack_ref());
 }
 
 template<typename T>

@@ -21,18 +21,31 @@
 
 #include "js/js_game.h"
 
-static void send_command();
-static void button_back();
+struct window_console : window_base {
+    window_console() { id = "window_file_dialog"; }
 
-static input_box command_input = {160, 208, 20, 2, FONT_NORMAL_WHITE_ON_DARK};
+    input_box command_input = {160, 208, 20, 2, FONT_NORMAL_WHITE_ON_DARK};
+    bstring64 command = "";
 
-static bstring64 command = "";
+    void init();
+    void draw_background(int flags) override;
+    void draw_foreground(int flags) override;
+    void handle_input() override;
+    void send_command();
+    void button_back();
+};
 
-static void init(void) {
+static window_console g_window_console;
+
+void window_console::init() {
     input_box_start(&command_input, (uint8_t*)command, command.capacity, 1);
 }
 
-static void draw_foreground(int) {
+void window_console::draw_background(int flags) {
+    window_draw_underlying_window(flags);
+}
+
+void window_console::draw_foreground(int) {
     const vec2i base = screen_state().dialog_offset;
     ui::panel_abs(base + vec2i{128, 160}, {24, 8});
     ui::text_centered_abs("Console", base + vec2i{128, 172}, 384, FONT_LARGE_BLACK_ON_LIGHT);
@@ -50,7 +63,7 @@ static void draw_foreground(int) {
     }
 }
 
-static void handle_input() {
+void window_console::handle_input() {
     if (ui::handle_input()) {
         return;
     }
@@ -65,12 +78,12 @@ static void handle_input() {
     }
 }
 
-static void button_back() {
+void window_console::button_back() {
     input_box_stop(&command_input);
     window_go_back();
 }
 
-static void send_command() {
+void window_console::send_command() {
     xstring command_copy;
     command_copy = (pcstr)command_input.text;
     button_back();
@@ -80,15 +93,8 @@ static void send_command() {
 }
 
 void window_console_show() {
-    static window_type window = {
-        "window_file_dialog",
-        window_draw_underlying_window,
-        draw_foreground,
-        handle_input
-    };
-
-    init();
-    window_show(&window);
+    g_window_console.init();
+    g_window_manager.show(g_window_console.stack_ref());
 }
 
 void window_show_cheat_console(bool) {
