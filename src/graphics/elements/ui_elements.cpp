@@ -25,7 +25,7 @@
 #include "ui_scope_property.h"
 #include "graphics/elements/scroll_list_panel.h"
 #include "core/profiler.h"
-#include "widget/input_box.h"
+#include "graphics/elements/ui_einput.h"
 #include "input/keyboard.h"
 #include "graphics/screen.h"
 #include "window/message_dialog.h"

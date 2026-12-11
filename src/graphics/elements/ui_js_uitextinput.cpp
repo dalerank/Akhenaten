@@ -1,4 +1,5 @@
 #include "ui_js.h"
+#include "ui_einput.h"
 
 #include "mujs/mujs.h"
 #include "mujs/jsvalue.h"

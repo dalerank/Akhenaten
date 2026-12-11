@@ -26,7 +26,7 @@
 #include "js/js.h"
 #include "ui_scope_property.h"
 #include "graphics/elements/scroll_list_panel.h"
-#include "widget/input_box.h"
+#include "graphics/elements/ui_einput.h"
 #include "input/keyboard.h"
 #include "graphics/screen.h"
 #include "graphics/elements/ui_imgui.h"
