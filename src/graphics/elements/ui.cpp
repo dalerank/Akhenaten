@@ -687,6 +687,7 @@ ui::button_state ui::border_button(vec2i pos, vec2i size) {
 ui::button_state ui::arrow_image_button(int image_id, vec2i pos, int size) {
     const vec2i offset = ui_state().offset();
     universal_button b = add_button(arrow_button{offset.x + pos.x, offset.y + pos.y, image_id, size});
+    b.a_button.state = (b.hovered && b.held) ? 1 : 0;
     arrow_buttons_draw(b.a_button, false);
     return {b.hovered, b.a_button.clicked(), false};
 }
