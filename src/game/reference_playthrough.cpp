@@ -31,6 +31,7 @@
 #include "game/game_events.h"
 #include "game/simulation_time.h"
 #include "grid/grid.h"
+#include "grid/road_access.h"
 #include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "io/gamestate/boilerplate.h"
@@ -38,12 +39,15 @@
 #include "scenario/request.h"
 #include "scenario/scenario.h"
 
+#include <algorithm>
 #include <cctype>
+#include <cstdlib>
 #include <cstring>
 
 ANK_CONFIG_STRUCT(reference_row_t, month, name, action, type, x, y, x2, y2, w, h, pop, unemployment, after, value,
-  min_funds, city, resource, amount, yard)
-ANK_CONFIG_STRUCT(reference_mission_t, seed, month_cap, blocked_days, ticks_per_day, city_stored, yards_stored, plan)
+  min_funds, city, resource, amount, yard, reserve)
+ANK_CONFIG_STRUCT(reference_mission_t, seed, month_cap, blocked_days, ticks_per_day, city_stored, yards_stored, plan,
+  governor)
 
 reference_playthrough_t& reference_playthrough() {
     return xvalue<reference_playthrough_t>::ref();
@@ -105,7 +109,7 @@ void reference_playthrough_t::start(int mission) {
     _active = true;
     _rows.clear();
     for (size_t i = 0; i < _data.plan.size(); ++i) {
-        _rows.push_back(row_state{false, false, false, 0, 0});
+        _rows.push_back(row_state{false, false, false, 0, 0, false});
     }
     _month = 0;
     _calendar_month = simtime().month;
@@ -113,6 +117,7 @@ void reference_playthrough_t::start(int mission) {
     _won_month = -1;
     _finished = false;
     _failed = "";
+    _governor.start(_data.governor);
 
     log("start difficulty=%d funds=%d map=%dx%d", (int)difficulty().get(), city_finance().treasury,
       scenario().map.width, scenario().map.height);
@@ -124,6 +129,7 @@ void reference_playthrough_t::start(int mission) {
 void reference_playthrough_t::stop() {
     _active = false;
     _finished = false;
+    _governor.stop();
 }
 
 bool reference_playthrough_t::enter_build_mode(e_building_type type) {
@@ -346,6 +352,70 @@ xstring reference_playthrough_t::yard_only(const reference_row_t& row) {
     return building_storage_get(storage_id)->resource_state[row.resource] == STORAGE_STATE_ACCEPT ? "" : "yard_state";
 }
 
+int reference_playthrough_t::place_near(e_building_type type, tile2i center, int radius) {
+    if (!enter_build_mode(type)) {
+        return 0;
+    }
+    const int size = std::max(1, (int)building_static_params::get(type).building_size);
+    build_planner& planner = city_planner();
+    int placed = 0;
+    for (int ring = 0; ring <= radius && !placed; ++ring) {
+        for (int dy = -ring; dy <= ring && !placed; ++dy) {
+            for (int dx = -ring; dx <= ring && !placed; ++dx) {
+                if (std::max(std::abs(dx), std::abs(dy)) != ring) {
+                    continue;
+                }
+                const tile2i tile(center.x() + dx, center.y() + dy);
+                if (!map_grid_is_inside(tile, vec2i{size, size}) || !map_has_road_access(tile, size)) {
+                    continue;
+                }
+                planner.update(tile);
+                if (planner.can_be_placed() != CAN_PLACE) {
+                    continue;
+                }
+                planner.construction_start(tile);
+                planner.construction_update(tile);
+                planner.construction_finalize();
+                const int bid = planner.last_created_building_id();
+                planner.validate_last_created();
+                if (bid && reference_building_type(bid) == type) {
+                    placed = bid;
+                }
+            }
+        }
+    }
+    exit_build_mode();
+    return placed;
+}
+
+void reference_playthrough_t::pause_imports(bool pause) {
+    for (size_t i = 0; i < _data.plan.size(); ++i) {
+        const reference_row_t& row = _data.plan[i];
+        if (row.action != "import" || !_rows[i].done) {
+            continue;
+        }
+        city_resource_handle resource{row.resource};
+        if (!pause) {
+            set_trade(row);
+            continue;
+        }
+        for (int click = 0; click < 3 && resource.trade_status() != TRADE_STATUS_NONE; ++click) {
+            resource.cycle_trade_import();
+        }
+    }
+}
+
+xstring reference_playthrough_t::release_reserve(xstring kind) {
+    for (size_t i = 0; i < _data.plan.size(); ++i) {
+        row_state& state = _rows[i];
+        if (_data.plan[i].reserve == kind && !state.released && !state.done) {
+            state.released = true;
+            return _data.plan[i].name;
+        }
+    }
+    return "";
+}
+
 void reference_playthrough_t::clear_site(const reference_row_t& row) {
     const int size = std::max(1, (int)building_static_params::get(row.type).building_size);
     if (!enter_build_mode(BUILDING_CLEAR_LAND)) {
@@ -411,8 +481,11 @@ xstring reference_playthrough_t::run_row(const reference_row_t& row, row_state& 
     return err;
 }
 
-bool reference_playthrough_t::ready(const reference_row_t& row) const {
-    if (_month < row.month || !triggered(row)) {
+bool reference_playthrough_t::ready(const reference_row_t& row, const row_state& state) const {
+    if (!row.reserve.empty() && !state.released) {
+        return false;
+    }
+    if (_month < row.month || (!state.released && !triggered(row))) {
         return false;
     }
     if (row.after && !scenario().building_allowed(row.after)) {
@@ -422,7 +495,7 @@ bool reference_playthrough_t::ready(const reference_row_t& row) const {
         return false;
     }
     if (row.action == "import") {
-        return city_resource_handle{row.resource}.can_import(true);
+        return !_governor.holds_imports() && city_resource_handle{row.resource}.can_import(true);
     }
     if (row.action == "export") {
         return city_resource_handle{row.resource}.can_export(true);
@@ -455,12 +528,12 @@ bool reference_playthrough_t::play_rows() {
     for (size_t i = 0; i < _data.plan.size(); ++i) {
         const reference_row_t& row = _data.plan[i];
         row_state& state = _rows[i];
-        if (state.done || !ready(row)) {
+        if (state.done || !ready(row, state)) {
             continue;
         }
         if (state.lost) {
             clear_site(row);
-            state.lost = false;
+            state.lost = _governor.reclears_ruins();
         }
         const xstring err = run_row(row, state);
         if (err == "blocked" && ++state.blocked_days <= _data.blocked_days) {
@@ -473,6 +546,7 @@ bool reference_playthrough_t::play_rows() {
             return false;
         }
         state.done = true;
+        state.lost = false;
         state.blocked_days = 0;
     }
     return true;
@@ -604,6 +678,7 @@ void reference_playthrough_t::after_tick() {
             return;
         }
     }
+    _governor.daily(*this);
     if (!play_rows()) {
         finish();
     }

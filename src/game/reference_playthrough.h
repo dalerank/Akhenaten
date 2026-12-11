@@ -5,6 +5,7 @@
 #include "core/svector.h"
 #include "core/xstring.h"
 #include "grid/point.h"
+#include "game/reference_governor.h"
 #include "game/resource.h"
 
 struct reference_row_t {
@@ -27,6 +28,7 @@ struct reference_row_t {
     e_resource resource;
     int amount;
     xstring yard;
+    xstring reserve;
 };
 
 struct reference_mission_t {
@@ -37,6 +39,7 @@ struct reference_mission_t {
     svector<e_resource, 8> city_stored;
     svector<e_resource, 8> yards_stored;
     svector<reference_row_t, 256> plan;
+    reference_governor_rules_t governor;
 };
 
 class reference_playthrough_t {
@@ -49,14 +52,18 @@ public:
     bool active() const { return _active; }
     bool finished() const { return _finished; }
     int won_month() const { return _won_month; }
+    reference_governor_t& governor() { return _governor; }
 
 private:
+    friend class reference_governor_t;
+
     struct row_state {
         bool done;
         bool lost;
         bool check_access;
         int bid;
         int blocked_days;
+        bool released;
     };
 
     void start(int mission);
@@ -80,12 +87,15 @@ private:
     xstring yard_only(const reference_row_t& row);
     int request_index(e_resource resource) const;
     xstring dispatch(const reference_row_t& row);
+    int place_near(e_building_type type, tile2i center, int radius);
+    void pause_imports(bool pause);
+    xstring release_reserve(xstring kind);
     int row_index(xstring name) const;
     bool row_builds(const reference_row_t& row) const;
     bool triggered(const reference_row_t& row) const;
     void clear_site(const reference_row_t& row);
     xstring run_row(const reference_row_t& row, row_state& state);
-    bool ready(const reference_row_t& row) const;
+    bool ready(const reference_row_t& row, const row_state& state) const;
     bool play_rows();
     bool check_rows();
     void log_month_line();
@@ -103,6 +113,7 @@ private:
     int _won_month = -1;
     bool _finished = false;
     xstring _failed;
+    reference_governor_t _governor;
 };
 
 reference_playthrough_t& reference_playthrough();
