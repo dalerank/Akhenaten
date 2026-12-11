@@ -60,7 +60,7 @@ void window_victory_video::handle_input() {
 
 void window_victory_video_show(const char* filename, int width, int height, std::function<void()> callback) {
     if (g_window_victory_video.init(filename, width, height, callback)) {
-        g_window_manager.show(g_window_victory_video.stack_ref());
+        window_manager().show(g_window_victory_video.stack_ref());
     } else if (callback) {
         callback();
     }

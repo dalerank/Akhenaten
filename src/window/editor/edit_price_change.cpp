@@ -147,5 +147,5 @@ static void button_save() {
 
 void window_editor_edit_price_change_show(int id) {
     g_window_editor_edit_price_change.init(id);
-    g_window_manager.show(g_window_editor_edit_price_change.stack_ref());
+    window_manager().show(g_window_editor_edit_price_change.stack_ref());
 }

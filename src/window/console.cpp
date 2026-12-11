@@ -94,7 +94,7 @@ void window_console::send_command() {
 
 void window_console_show() {
     g_window_console.init();
-    g_window_manager.show(g_window_console.stack_ref());
+    window_manager().show(g_window_console.stack_ref());
 }
 
 void window_show_cheat_console(bool) {

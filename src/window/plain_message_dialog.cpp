@@ -27,7 +27,7 @@ struct window_plain_message_dialog : window_base {
 static window_plain_message_dialog g_window_plain_message_dialog;
 
 int window_plain_message_dialog::init(pcstr new_title, pcstr new_message, pcstr info) {
-    if (g_window_manager.window_is("window_plain_message_dialog")) {
+    if (window_manager().window_is("window_plain_message_dialog")) {
         // don't show popup over popup
         return 0;
     }
@@ -68,5 +68,5 @@ void window_plain_message_dialog_show(pcstr title, pcstr message, pcstr debug_in
         return;
     }
 
-    g_window_manager.show(g_window_plain_message_dialog.stack_ref());
+    window_manager().show(g_window_plain_message_dialog.stack_ref());
 }

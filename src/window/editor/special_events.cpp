@@ -201,5 +201,5 @@ static void button_clay_pit_toggle() {
 }
 
 void window_editor_special_events_show(void) {
-    g_window_manager.show(g_window_editor_special_events.stack_ref());
+    window_manager().show(g_window_editor_special_events.stack_ref());
 }

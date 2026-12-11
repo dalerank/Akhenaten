@@ -294,7 +294,7 @@ static void show_quick_battle_window() {
 
 static void close_quick_battle_ui_if_needed() {
     // Only pop back to city if the quick-battle modal is on top (don't yank advisor/empire).
-    if (g_window_manager.window_is("invasion_quick_battle_window")) {
+    if (window_manager().window_is("invasion_quick_battle_window")) {
         window_city_show();
     }
 }

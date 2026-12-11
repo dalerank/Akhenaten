@@ -83,5 +83,5 @@ static void button_year() {
 }
 
 void window_editor_start_year_show(void) {
-    g_window_manager.show(g_window_editor_start_year.stack_ref());
+    window_manager().show(g_window_editor_start_year.stack_ref());
 }

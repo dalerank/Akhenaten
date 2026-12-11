@@ -570,7 +570,7 @@ void ui::message_dialog_base::button_advisor(int advisor) {
 void ui::message_dialog_base::show(xstring text_id, int message_id, void (*background_callback)(void)) {
     init_data(text_id, message_id, background_callback);
 
-    g_window_manager.show(stack_ref());
+    window_manager().show(stack_ref());
 }
 
 void ui::message_dialog_base::show_city_message(xstring text_id, int message_id, int year, int month, int param1, int param2, int message_advisor, bool use_popup) {
@@ -792,7 +792,7 @@ static void city_message_popup_subscribe() {
         if (ev.index < 0 || ev.index >= MAX_MESSAGES) {
             return;
         }
-        if (!g_window_manager.window_is("window_city")) {
+        if (!window_manager().window_is("window_city")) {
             message_manager().enqueue(message_manager().messages[ev.index].sequence);
             return;
         }

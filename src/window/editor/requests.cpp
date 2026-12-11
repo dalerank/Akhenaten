@@ -87,5 +87,5 @@ static void button_request(int id) {
 }
 
 void window_editor_requests_show(void) {
-    g_window_manager.show(g_window_editor_requests.stack_ref());
+    window_manager().show(g_window_editor_requests.stack_ref());
 }

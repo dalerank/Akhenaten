@@ -29,7 +29,7 @@ void fps_hud_module_t::count_frame(uint32_t now) {
 void fps_hud_module_t::draw(hud_end_context_t* ctx) {
     count_frame(ctx->time_after_draw);
 
-    const bool main_windows = window_is_city_view() || g_window_manager.window_is("window_sliding_sidebar");
+    const bool main_windows = window_is_city_view() || window_manager().window_is("window_sliding_sidebar");
 
     if (!game_features::gameui_draw_fps || !main_windows) {
         return;

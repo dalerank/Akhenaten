@@ -2,6 +2,7 @@
 
 #include "core/log.h"
 #include "core/profiler.h"
+#include "core/xvalue.h"
 #include "core/frame_hooks.h"
 #include "input/cursor.h"
 #include "input/hotkey.h"
@@ -14,7 +15,9 @@
 #include "graphics/elements/ui_imgui.h"
 #include "game/game_events.h"
 
-windows_manager_t g_window_manager;
+windows_manager_t& window_manager() {
+    return xvalue<windows_manager_t>::ref();
+}
 
 struct event_window_back { vec2i pos; };
 ANK_REGISTER_STRUCT_WRITER(event_window_back, pos)
@@ -39,11 +42,11 @@ static bool same_stack_group(const window_base& a, const window_base& b) {
 }
 
 windows_manager_t::busy_scope::busy_scope() {
-    ++g_window_manager.busy;
+    ++window_manager().busy;
 }
 
 windows_manager_t::busy_scope::~busy_scope() {
-    auto& data = g_window_manager;
+    auto& data = window_manager();
     if (--data.busy == 0 && data.switch_pending) {
         data.switch_shown();
     }
@@ -147,12 +150,12 @@ xstring windows_manager_t::shown_id_at_depth(int depth_below_top) const {
 }
 
 xstring window_get_id() {
-    auto& data = g_window_manager;
+    auto& data = window_manager();
     return data.depth > 0 ? data.stack[data.depth - 1]->id : xstring{};
 }
 
 xstring window_get_id_at_depth(int depth) {
-    auto& data = g_window_manager;
+    auto& data = window_manager();
     if (depth < 0 || depth >= data.depth) {
         return {};
     }
@@ -160,7 +163,7 @@ xstring window_get_id_at_depth(int depth) {
 }
 
 void window_go_back() {
-    g_window_manager.go_back();
+    window_manager().go_back();
 }
 
 void windows_manager_t::update_input_after() {
@@ -185,7 +188,7 @@ void windows_manager_t::handle_tooltip() {
 }
 
 void window_draw() {
-    auto& data = g_window_manager;
+    auto& data = window_manager();
     windows_manager_t::busy_scope busy_draw;
     ui::imgui_frame_begin();
     frame_events().on_ui_frame_begin.run();
@@ -225,7 +228,7 @@ void window_draw() {
 }
 
 void window_draw_underlying_window(int flags) {
-    auto& data = g_window_manager;
+    auto& data = window_manager();
     const int behind_depth = data.underlying_windows_redrawing + 1;
     if (behind_depth >= data.shown_depth) {
         return;

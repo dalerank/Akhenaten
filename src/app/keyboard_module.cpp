@@ -341,7 +341,7 @@ static e_hotkey_window hotkey_current_window() {
 }
 
 static void hotkey_handle_key(e_key key, e_key_mode modifiers, bool pressed, bool repeat) {
-    if (g_window_manager.window_is("window_hotkey_editor")) {
+    if (window_manager().window_is("window_hotkey_editor")) {
         events::emit(event_hotkey_editor_key{key, modifiers, pressed});
         return;
     }

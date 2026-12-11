@@ -303,14 +303,14 @@ void window_city::draw_foreground(UiFlags flags) {
     }
 
     window_city_draw_construction_cost_and_size();
-    if (g_window_manager.window_is("window_city")) {
+    if (window_manager().window_is("window_city")) {
         window_city_message_process_queue();
     }
 }
 
 static void cycle_legion(void) {
     static int current_legion_id = 1;
-    if (g_window_manager.window_is("window_city")) {
+    if (window_manager().window_is("window_city")) {
         int legion_id = current_legion_id;
         current_legion_id = 0;
         for (int i = 1; i < MAX_FORMATIONS; i++) {
@@ -380,7 +380,7 @@ void window_city_draw_panels() {
 }
 
 bool window_is_city_view() {
-    return g_window_manager.window_is("window_city") || city_mode_active().mode != CITY_MODE_NORMAL;
+    return window_manager().window_is("window_city") || city_mode_active().mode != CITY_MODE_NORMAL;
 }
 
 void window_city_draw() {
@@ -428,7 +428,7 @@ void window_city::draw_tooltip(tooltip_context* c) {
 
 void window_city::show() {
     instance().init_city();
-    g_window_manager.show(instance().stack_ref());
+    window_manager().show(instance().stack_ref());
     city_has_loaded = false;
 }
 

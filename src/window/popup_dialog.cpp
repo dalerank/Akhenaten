@@ -14,8 +14,8 @@ popup_dialog::popup_dialog(pcstr section)
 }
 
 bool popup_dialog::is_open() {
-    return g_window_manager.window_is("window_popup_dialog_ok")
-        || g_window_manager.window_is("window_popup_dialog_yesno");
+    return window_manager().window_is("window_popup_dialog_ok")
+           || window_manager().window_is("window_popup_dialog_yesno");
 }
 
 void popup_dialog::accept() {

@@ -235,7 +235,7 @@ void game_t::update() {
         run_tick();
     }
 
-    if (g_window_manager.window_is("window_city")) {
+    if (window_manager().window_is("window_city")) {
         anti_scum_random_15bit();
     }
 
@@ -254,7 +254,7 @@ void game_t::frame_begin() {
 
 void game_t::city_sounds_frame_begin() {
     OZZY_PROFILER_FUNCTION();
-    if (g_window_manager.current_window && g_window_manager.current_window->city_sounds) {
+    if (window_manager().current_window && window_manager().current_window->city_sounds) {
         sound_city().play(scroll_state().in_progress());
     }
 }
@@ -263,10 +263,10 @@ void game_t::handle_input_frame() {
     OZZY_PROFILER_FUNCTION();
     frame_events().on_input.run();
 
-    g_window_manager.handle_input();
+    window_manager().handle_input();
 
     touch_input().reset(false);
-    g_window_manager.update_input_after();
+    window_manager().update_input_after();
 }
 
 void game_t::exit() {

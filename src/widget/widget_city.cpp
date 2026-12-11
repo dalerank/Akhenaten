@@ -250,7 +250,7 @@ void screen_city_t::draw_building_road_access_marker(painter &ctx) {
     if (city_planner().build_type != BUILDING_NONE) {
         return;
     }
-    if (g_window_manager.window_is("window_building_info")) {
+    if (window_manager().window_is("window_building_info")) {
         return;
     }
     if (!current_tile.valid()) {
@@ -298,7 +298,7 @@ void screen_city_t::draw_recorded_delivery_paths(painter &ctx) {
     }
 
     building *src = nullptr;
-    if (g_window_manager.window_is("window_building_info")) {
+    if (window_manager().window_is("window_building_info")) {
         building_id bid = common_info_window::get_object_info().bid;
         if (bid) {
             building *b = building_get(bid);
@@ -1126,7 +1126,7 @@ static bool has_confirmed_construction(tile2i ghost, tile2i point, int range_siz
 
 bool screen_city_t::allow_building_info(tile2i tile) {
     int allow = true;
-    if (!g_window_manager.window_is("window_city")) {
+    if (!window_manager().window_is("window_city")) {
         allow = false;
     }
 
@@ -1522,7 +1522,7 @@ void screen_city_t::draw_tooltip(tooltip_context* c) {
         return;
     }
 
-    if (!g_window_manager.window_is("window_city")) {
+    if (!window_manager().window_is("window_city")) {
         return;
     }
 

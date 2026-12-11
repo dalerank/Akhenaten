@@ -108,7 +108,7 @@ int autoconfig_window::ui_handle_mouse() {
     ui.begin_widget(pos);
 
     ui.event(window_info{pos}, get_section(), __func__);
-    if (g_window_manager.switch_pending) {
+    if (window_manager().switch_pending) {
         ui.end_widget();
         return 0;
     }
@@ -215,7 +215,7 @@ void autoconfig_window::show(xstring section) {
     }
     autoconfig_window* w = it->second;
     w->init();
-    g_window_manager.show(w->stack_ref());
+    window_manager().show(w->stack_ref());
 }
 
 autoconfig_window* autoconfig_window::find(xstring section) {
@@ -258,7 +258,7 @@ void autoconfig_window::unregister_section(xstring section) {
     auto it = autoconfig_registry().find(section);
     if (it != autoconfig_registry().end()) {
         window_base* window = it->second;
-        g_window_manager.replace(window, std::make_shared<autoconfig_section_window>(*window));
+        window_manager().replace(window, std::make_shared<autoconfig_section_window>(*window));
     }
     autoconfig_registry().erase(section);
 }

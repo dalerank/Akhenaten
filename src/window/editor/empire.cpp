@@ -354,5 +354,5 @@ static void button_ok() {
 
 void window_editor_empire_show(void) {
     init();
-    g_window_manager.show(g_window_editor_empire.stack_ref());
+    window_manager().show(g_window_editor_empire.stack_ref());
 }

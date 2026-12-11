@@ -111,10 +111,10 @@ void window_select_list::select_item(int item_id) {
 
 void window_select_list_show(int x, int y, int group, int num_items, void (*callback)(int)) {
     g_window_select_list.init_group(x, y, group, num_items, callback);
-    g_window_manager.show(g_window_select_list.stack_ref());
+    window_manager().show(g_window_select_list.stack_ref());
 }
 
 void window_select_list_show_text(int x, int y, const xspan<xstring>& items, void (*callback)(int)) {
     g_window_select_list.init_text(x, y, items, callback);
-    g_window_manager.show(g_window_select_list.stack_ref());
+    window_manager().show(g_window_select_list.stack_ref());
 }

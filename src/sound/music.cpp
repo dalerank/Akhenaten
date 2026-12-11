@@ -497,7 +497,7 @@ void sound_music_t::frame() {
             fade_out();
             invasion_music_request = false;
         }
-        if (!sound_manager().music_playing() && g_window_manager.window_is("window_city")) {
+        if (!sound_manager().music_playing() && window_manager().window_is("window_city")) {
             city_frame();
         }
     } else if (!invasion_music_request && !!game_features::gameopt_sound_music_enabled) {

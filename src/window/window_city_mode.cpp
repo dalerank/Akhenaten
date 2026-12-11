@@ -45,7 +45,7 @@ const city_mode_t& city_mode_selected() {
 }
 
 city_mode_t city_mode_active() {
-    if (g_city_mode.mode != CITY_MODE_NORMAL && g_window_manager.window_is(city_mode_window_id(g_city_mode.mode))) {
+    if (g_city_mode.mode != CITY_MODE_NORMAL && window_manager().window_is(city_mode_window_id(g_city_mode.mode))) {
         return g_city_mode;
     }
     return {};
@@ -182,9 +182,9 @@ void window_city_mode_show(const city_mode_t& mode) {
 
     auto window = std::make_shared<window_city_mode>(mode.mode);
     if (switching_mode) {
-        g_window_manager.replace_top(std::move(window));
+        window_manager().replace_top(std::move(window));
     } else {
-        g_window_manager.show(std::move(window));
+        window_manager().show(std::move(window));
     }
 }
 

@@ -79,5 +79,5 @@ static void button_invasion(int id) {
 }
 
 void window_editor_invasions_show(void) {
-    g_window_manager.show(g_window_editor_invasions.stack_ref());
+    window_manager().show(g_window_editor_invasions.stack_ref());
 }

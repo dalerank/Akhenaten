@@ -188,11 +188,11 @@ int widget_sidebar_editor_handle_mouse() {
 
 static void button_attributes(int show) {
     if (show) {
-        if (!g_window_manager.window_is("window_editor_attributes"))
+        if (!window_manager().window_is("window_editor_attributes"))
             window_editor_attributes_show();
 
     } else {
-        if (!g_window_manager.window_is("window_editor_map"))
+        if (!window_manager().window_is("window_editor_map"))
             window_editor_map_show();
     }
 }
@@ -200,7 +200,7 @@ static void button_attributes(int show) {
 static void button_build_tool(int tool) {
     widget_map_editor_clear_current_tile();
     editor_tool().set_type(tool);
-    if (g_window_manager.window_is("window_editor_build_menu"))
+    if (window_manager().window_is("window_editor_build_menu"))
         window_editor_map_show();
 }
 

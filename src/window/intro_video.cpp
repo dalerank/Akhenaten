@@ -117,7 +117,7 @@ void window_intro_video::handle_input() {
 
 void window_intro_video_show(void) {
     if (g_window_intro_video.init()) {
-        g_window_manager.show(g_window_intro_video.stack_ref());
+        window_manager().show(g_window_intro_video.stack_ref());
     }
 }
 

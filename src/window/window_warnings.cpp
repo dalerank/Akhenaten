@@ -160,8 +160,7 @@ int window_warnings::determine_width(pcstr text) {
 
 void window_warnings::draw_foreground(UiFlags flags) {
     OZZY_PROFILER_FUNCTION();
-    const bool on_map = g_window_manager.window_is("window_city")
-                     || g_window_manager.window_is("window_editor_map");
+    const bool on_map = window_manager().window_is("window_city") || window_manager().window_is("window_editor_map");
     if (!on_map) {
         // E22: do not wipe message banners when leaving city; drop placement toasts only.
         std::erase_if(warnings, [](const warning &w) {

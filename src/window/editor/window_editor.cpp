@@ -76,7 +76,7 @@ void window_editor_map::draw_foreground(int) {
     ui::world_item();
     sidebar_hud_draw(widget_sidebar_editor_draw_foreground);
     widget_map_editor_draw();
-    if (g_window_manager.window_is("window_editor_map"))
+    if (window_manager().window_is("window_editor_map"))
         draw_cancel_construction();
 }
 
@@ -99,5 +99,5 @@ void window_editor_map_draw(void) {
 }
 
 void window_editor_map_show(void) {
-    g_window_manager.show(g_window_editor_map.stack_ref());
+    window_manager().show(g_window_editor_map.stack_ref());
 }

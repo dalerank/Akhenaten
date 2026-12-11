@@ -158,5 +158,5 @@ static void button_milestone(int milestone_pct) {
 }
 
 void window_editor_starting_conditions_show(void) {
-    g_window_manager.show(g_window_editor_starting_conditions.stack_ref());
+    window_manager().show(g_window_editor_starting_conditions.stack_ref());
 }

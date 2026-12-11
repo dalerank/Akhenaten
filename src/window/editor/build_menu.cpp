@@ -187,9 +187,9 @@ static void button_menu_item(int index) {
 
 void window_editor_build_menu_show(int submenu) {
     g_window_editor_build_menu.init(submenu);
-    g_window_manager.show(g_window_editor_build_menu.stack_ref());
+    window_manager().show(g_window_editor_build_menu.stack_ref());
 }
 
 int window_editor_build_menu_open_submenu() {
-    return g_window_manager.window_is("window_editor_build_menu") ? g_window_editor_build_menu.selected_submenu : -1;
+    return window_manager().window_is("window_editor_build_menu") ? g_window_editor_build_menu.selected_submenu : -1;
 }

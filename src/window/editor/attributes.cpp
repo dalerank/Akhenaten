@@ -280,5 +280,5 @@ static void change_image(int forward) {
 
 void window_editor_attributes_show(void) {
     start();
-    g_window_manager.show(g_window_editor_attributes.stack_ref());
+    window_manager().show(g_window_editor_attributes.stack_ref());
 }

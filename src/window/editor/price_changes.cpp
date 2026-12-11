@@ -87,5 +87,5 @@ static void button_price_change(int id) {
 }
 
 void window_editor_price_changes_show(void) {
-    g_window_manager.show(g_window_editor_price_changes.stack_ref());
+    window_manager().show(g_window_editor_price_changes.stack_ref());
 }

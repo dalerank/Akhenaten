@@ -135,5 +135,5 @@ void window_numeric_input::input_accept() {
 
 void window_numeric_input_show(int x, int y, int max_digits, int max_value, void (*callback)(int)) {
     g_window_numeric_input.init(x, y, max_digits, max_value, callback);
-    g_window_manager.show(g_window_numeric_input.stack_ref());
+    window_manager().show(g_window_numeric_input.stack_ref());
 }

@@ -173,5 +173,5 @@ static void button_save() {
 
 void window_editor_edit_invasion_show(int id) {
     g_window_editor_edit_invasion.init(id);
-    g_window_manager.show(g_window_editor_edit_invasion.stack_ref());
+    window_manager().show(g_window_editor_edit_invasion.stack_ref());
 }

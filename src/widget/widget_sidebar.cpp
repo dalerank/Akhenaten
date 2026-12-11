@@ -126,7 +126,8 @@ void ui::sidebar_window_expanded_t::ui_draw_foreground(UiFlags flags) {
 
     ui_draw_extra(flags);
 
-    const bool is_disabled = !(g_window_manager.window_is("window_city") || g_window_manager.window_is("build_menu_widget"));
+    const bool is_disabled
+      = !(window_manager().window_is("window_city") || window_manager().window_is("build_menu_widget"));
     const UiFlags wflags = is_disabled ? UiFlags_Readonly : UiFlags_None;
 
     ui.begin_widget(pos);
@@ -205,7 +206,8 @@ void ui::sidebar_window_collapsed_t::ui_draw_foreground(UiFlags flags) {
         ui.end_widget();
     }
 
-    const bool is_disabled = !(g_window_manager.window_is("window_city") || g_window_manager.window_is("build_menu_widget"));
+    const bool is_disabled
+      = !(window_manager().window_is("window_city") || window_manager().window_is("build_menu_widget"));
     const UiFlags wflags = is_disabled ? UiFlags_Readonly : UiFlags_None;
 
     ui.begin_widget(pos);

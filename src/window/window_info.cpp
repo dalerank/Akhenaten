@@ -103,7 +103,7 @@ void info_windows_t::load_configs() {
         }
     }
 
-    if (object.ui && g_window_manager.window_is("window_building_info")) {
+    if (object.ui && window_manager().window_is("window_building_info")) {
         show(tile2i(object.grid_offset), true);
     }
 }
@@ -240,7 +240,7 @@ void info_windows_t::init(tile2i tile, bool avoid_mouse) {
 
 void info_windows_t::show(tile2i tile, bool avoid_mouse) {
     init(tile, avoid_mouse);
-    g_window_manager.show(window->stack_ref());
+    window_manager().show(window->stack_ref());
 }
 
 void window_building_info::draw_background(int) {

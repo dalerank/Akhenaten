@@ -234,5 +234,5 @@ static void button_open_play_toggle() {
 }
 
 void window_editor_win_criteria_show(void) {
-    g_window_manager.show(g_window_editor_win_criteria.stack_ref());
+    window_manager().show(g_window_editor_win_criteria.stack_ref());
 }

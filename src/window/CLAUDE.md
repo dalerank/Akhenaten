@@ -32,7 +32,7 @@
 
 ## Window Stack
 
-`windows_manager_t` (`g_window_manager`) — queue of up to 6 windows.
+`windows_manager_t` (`window_manager()`) — queue of up to 6 windows.
 Windows are modal (one active), but underlying windows draw for dialogs over gameplay.
 
 ## Adding a New Window
@@ -41,7 +41,7 @@ Windows are modal (one active), but underlying windows draw for dialogs over gam
 2. Implement: `draw_background()`, `draw_foreground()`, `handle_input()`, `get_section()`
 3. Override `archive_load()` to load element tree from config
 4. Build UI in `draw_foreground()` using `ui::button()`, `ui::panel()`, `ui::label()`; act on a click where the button is drawn: `if (ui::button(...).clicked())`
-5. Show it with `autoconfig_window::show(section)`; a plain `window_base` class is pushed with `g_window_manager.show(stack_ref())`
+5. Show it with `autoconfig_window::show(section)`; a plain `window_base` class is pushed with `window_manager().show(stack_ref())`
 
 ## Adding a New Widget
 
@@ -79,7 +79,7 @@ Use `ui_js.h` bindings to expose new element events to scripts.
 
 ## Invariants
 
-- Windows must go through `g_window_manager`, not drawn directly
+- Windows must go through `window_manager()`, not drawn directly
 - Widgets called from main game loop — not modal, not pushed to window stack
 - Game UI goes through `ui::` (the game UI ImGui context); stock ImGui widgets only in debug overlays
   (`overlay_menu_js.cpp`), not in regular windows/widgets

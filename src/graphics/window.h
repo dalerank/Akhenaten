@@ -60,7 +60,7 @@ struct windows_manager_t {
     xstring shown_id_at_depth(int depth_below_top) const;
 };
 
-extern windows_manager_t g_window_manager;
+windows_manager_t& window_manager();
 
 void window_draw();
 

@@ -210,7 +210,7 @@ int ANK_FUNCTION_UNIFIED(__ui_draw_button)(const bvariant_map &args) {
         flags |= UiFlags_NoBody;
     }
 
-    const bool is_underlying = g_window_manager.underlying_windows_redrawing > 0;
+    const bool is_underlying = window_manager().underlying_windows_redrawing > 0;
     flags |= is_underlying ? UiFlags_Readonly : UiFlags_None;
     generic_button btn = ui::button(text.c_str(), pos, size, fonts_vec{font, fonth}, (UiFlags)flags);
     if (!tooltip.empty() && btn.hovered) {
@@ -235,7 +235,7 @@ int ANK_FUNCTION_UNIFIED(__ui_draw_button)(const bvariant_map &args) {
 }
 
 bool __ui_draw_arw_button(vec2i pos, bool down, bool tiny, bool allow_repeat) {
-    const bool is_underlying = g_window_manager.underlying_windows_redrawing > 0;
+    const bool is_underlying = window_manager().underlying_windows_redrawing > 0;
     int flags = is_underlying ? UiFlags_Readonly : UiFlags_None;
     flags |= allow_repeat ? UiFlags_AllowRepeat : UiFlags_None;
     arrow_button btn = ui::arw_button(pos, down, tiny, (UiFlags_)flags);
@@ -269,7 +269,7 @@ void __ui_dialog_show_ok(pcstr text, pcstr title) {
 ANK_FUNCTION_2(__ui_dialog_show_ok)
 
 bool __ui_window_is(pcstr window_id) {
-    return g_window_manager.window_is(window_id);
+    return window_manager().window_is(window_id);
 }
 ANK_FUNCTION_1(__ui_window_is)
 

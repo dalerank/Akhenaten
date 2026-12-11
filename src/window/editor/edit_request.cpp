@@ -178,5 +178,5 @@ static void button_save() {
 
 void window_editor_edit_request_show(int id) {
     g_window_editor_edit_request.init(id);
-    g_window_manager.show(g_window_editor_edit_request.stack_ref());
+    window_manager().show(g_window_editor_edit_request.stack_ref());
 }
