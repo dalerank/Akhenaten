@@ -610,14 +610,17 @@ namespace ui {
                 } else if (press == imgui_press::left_on_click) {
                     flags |= ImGuiButtonFlags_PressedOnClick;
                 }
+                const ImGuiContext& g = *ImGui::GetCurrentContext();
+                const bool was_active = g.ActiveId == state.id;
                 const bool pressed = ImGui::ButtonBehavior(bb, state.id, &state.hovered, &state.held, flags);
+                const int active_button = was_active ? g.ActiveIdMouseButton : -1;
                 if (state.held) {
                     const ImGuiIO& io = ImGui::GetIO();
                     state.down_ms = io.MouseDownDuration[ImGuiMouseButton_Left] * 1000.0f;
                     state.down_prev_ms = io.MouseDownDurationPrev[ImGuiMouseButton_Left] * 1000.0f;
                 }
                 if (pressed) {
-                    state.right_pressed = ImGui::IsMouseReleased(ImGuiMouseButton_Right);
+                    state.right_pressed = active_button == ImGuiMouseButton_Right;
                     state.left_pressed = !state.right_pressed;
                 }
                 return state;
