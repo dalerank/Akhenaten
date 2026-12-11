@@ -14,15 +14,23 @@
 #include "sound/sound.h"
 #include "window/autoconfig_window.h"
 
-struct intro_video_data_t {
-    int width;
-    int height;
-    int video_started;
+struct window_intro_video : window_base {
+    window_intro_video() { id = "window_intro_video"; }
+
+    int width = 0;
+    int height = 0;
+    int video_started = 0;
 
     void reset() { *this = {}; }
+    int start_intro_video();
+    int init();
+    int ensure_video_started();
+    void draw_background(int flags) override;
+    void draw_foreground(int flags) override;
+    void handle_input() override;
 };
 
-static intro_video_data_t g_intro_video_data;
+static window_intro_video g_window_intro_video;
 
 // Original/Steam use BINKS/; some GOG layouts ship the same files under Video/.
 static const char* PH_INTRO_CANDIDATES[] = {
@@ -34,8 +42,7 @@ static const char* PH_INTRO_CANDIDATES[] = {
     "Video/Low/intro.bik",
 };
 
-static int start_intro_video(void) {
-    auto& data = g_intro_video_data;
+int window_intro_video::start_intro_video() {
     const int candidates = (int)(sizeof(PH_INTRO_CANDIDATES) / sizeof(PH_INTRO_CANDIDATES[0]));
     for (int i = 0; i < candidates; i++) {
         const char* path = PH_INTRO_CANDIDATES[i];
@@ -43,9 +50,9 @@ static int start_intro_video(void) {
             continue;
         }
         if (video_start(path)) {
-            video_size(&data.width, &data.height);
+            video_size(&width, &height);
             video_init();
-            data.video_started = 1;
+            video_started = 1;
             logs::info("Intro video: playing %s", path);
             return 1;
         }
@@ -61,9 +68,8 @@ static int start_intro_video(void) {
     return 0;
 }
 
-static int init(void) {
-    auto& data = g_intro_video_data;
-    data.reset();
+int window_intro_video::init() {
+    reset();
     return 1;
 }
 
@@ -72,9 +78,8 @@ static void show_logo(void) {
     autoconfig_window::show("window_logo");
 }
 
-static int ensure_video_started(void) {
-    auto& data = g_intro_video_data;
-    if (data.video_started) {
+int window_intro_video::ensure_video_started() {
+    if (video_started) {
         return 1;
     }
 
@@ -86,19 +91,18 @@ static int ensure_video_started(void) {
     return 0;
 }
 
-static void draw_background(int) {
+void window_intro_video::draw_background(int) {
     g_render.clear_screen();
 }
 
-static void draw_foreground(int) {
+void window_intro_video::draw_foreground(int) {
     if (ensure_video_started()) {
         ui::draw::video(vec2i{0, 0}, vec2i{screen_width(), screen_height()});
     }
 }
 
-static void handle_input() {
-    auto& data = g_intro_video_data;
-    if (!data.video_started && !ensure_video_started()) {
+void window_intro_video::handle_input() {
+    if (!video_started && !ensure_video_started()) {
         return;
     }
 
@@ -106,20 +110,14 @@ static void handle_input() {
         || hotkey_state().enter_pressed) {
         sound_music().stop();
         video_stop();
-        data.video_started = 0;
+        video_started = 0;
         show_logo();
     }
 }
 
 void window_intro_video_show(void) {
-    if (init()) {
-        window_type window = {
-            "window_intro_video",
-            draw_background,
-            draw_foreground,
-            handle_input
-        };
-        window_show(&window);
+    if (g_window_intro_video.init()) {
+        g_window_manager.show(g_window_intro_video.stack_ref());
     }
 }
 
