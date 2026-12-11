@@ -163,49 +163,33 @@ static void ui_proxy_set_view_items(js_State* J) {
     J->pushundefined();
 }
 
-static void def_accessor(js_State *J, js_CFunction get, js_CFunction set, const char *name) {
-    J->newcfunction(get ? get : ui::proxy_noop, js_intern(""), 0);
-    J->newcfunction(set, js_intern(""), 1);
-    js_defaccessor(J, -3, js_intern(name), 0);
-}
-
-static void def_function(js_State *J, js_CFunction fn, const char *name, int nargs) {
-    J->newcfunction(fn, js_intern(name), nargs);
-    js_setproperty(J, -2, js_intern(name));
-}
-
 ANK_REGISTER_UI_ELEMENT_PROTO(js_register_ui_element_scrollable_list);
 
 void js_register_ui_element_scrollable_list(js_State *J) {
-    js_Object* proto = jsV_newobject(J, JS_COBJECT, J->Object_prototype);
-    js_pushobject(J, proto);
-    def_accessor(J, ui::proxy_get_text, ui::proxy_set_text, "text");
-    def_accessor(J, ui::proxy_get_pos, ui::proxy_set_pos, "pos");
-    def_accessor(J, ui::proxy_get_screen_pos, ui::proxy_noop, "screen_pos");
-    def_accessor(J, ui::proxy_get_size, ui::proxy_set_size, "size");
-    def_accessor(J, ui::proxy_get_enabled, ui::proxy_set_enabled, "enabled");
-    def_accessor(J, ui::proxy_get_readonly, ui::proxy_set_readonly, "readonly");
-    def_accessor(J, ui::proxy_get_font, ui::proxy_set_font, "font");
-    def_accessor(J, ui::proxy_get_text_color, ui::proxy_set_text_color, "text_color");
-    def_accessor(J, ui::proxy_get_selected, ui::proxy_set_selected, "selected");
-    def_accessor(J, ui::proxy_noop, ui::proxy_set_tooltip, "tooltip");
-    def_accessor(J, ui_proxy_get_items_count, nullptr, "items_count");
-    def_accessor(J, ui_proxy_get_view_items, ui_proxy_set_view_items, "view_items");
+    ui_js_proto p(J);
+    p.accessor(ui::proxy_get_text, ui::proxy_set_text, "text");
+    p.accessor(ui::proxy_get_readonly, ui::proxy_set_readonly, "readonly");
+    p.accessor(ui::proxy_get_font, ui::proxy_set_font, "font");
+    p.accessor(ui::proxy_get_text_color, ui::proxy_set_text_color, "text_color");
+    p.accessor(ui::proxy_get_selected, ui::proxy_set_selected, "selected");
+    p.accessor(ui::proxy_noop, ui::proxy_set_tooltip, "tooltip");
+    p.accessor(ui_proxy_get_items_count, nullptr, "items_count");
+    p.accessor(ui_proxy_get_view_items, ui_proxy_set_view_items, "view_items");
 
-    def_function(J, ui_proxy_add_item, "add_item", 1);
-    def_function(J, ui_proxy_clear, "clear", 0);
-    def_function(J, ui_proxy_select_item, "select_item", 1);
-    def_function(J, ui_proxy_select_entry, "select_index", 1);
-    def_function(J, ui_proxy_refresh_file_finder, "refresh_file_finder", 0);
-    def_function(J, ui_proxy_set_use_file_finder, "set_use_file_finder", 1);
-    def_function(J, ui_proxy_change_file_path, "change_file_path", 2);
-    def_function(J, ui_proxy_append_files_with_extension, "append_files_with_extension", 2);
-    def_function(J, ui_proxy_prioritize_files_prefix, "prioritize_files_prefix", 1);
-    def_function(J, ui_proxy_scroll_to_selected, "scroll_to_selected", 0);
-    def_function(J, ui_proxy_get_selected_text, "selected_text", 1);
+    p.function(ui_proxy_add_item, "add_item", 1);
+    p.function(ui_proxy_clear, "clear", 0);
+    p.function(ui_proxy_select_item, "select_item", 1);
+    p.function(ui_proxy_select_entry, "select_index", 1);
+    p.function(ui_proxy_refresh_file_finder, "refresh_file_finder", 0);
+    p.function(ui_proxy_set_use_file_finder, "set_use_file_finder", 1);
+    p.function(ui_proxy_change_file_path, "change_file_path", 2);
+    p.function(ui_proxy_append_files_with_extension, "append_files_with_extension", 2);
+    p.function(ui_proxy_prioritize_files_prefix, "prioritize_files_prefix", 1);
+    p.function(ui_proxy_scroll_to_selected, "scroll_to_selected", 0);
+    p.function(ui_proxy_get_selected_text, "selected_text", 1);
 
     J->newcconstructor(jsB_UIScrollableList_call, jsB_UIScrollableList_construct, (js_StringNode)ui::escrollable_list::skind()._get(), 0);
     js_defglobal(J, (js_StringNode)ui::escrollable_list::skind()._get(), JS_DONTENUM);
 
-    js_ui_register_element_proto(ui::escrollable_list::skind(), proto);
+    js_ui_register_element_proto(ui::escrollable_list::skind(), p.proto);
 }

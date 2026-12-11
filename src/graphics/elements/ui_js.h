@@ -20,6 +20,19 @@ using UiElementProtoRegIterator = FuncLinkedList<void (*)(js_State *), UiElement
     namespace ui_js_config { inline int ANK_CONFIG_PULL_VAR_NAME(func) = 1; } \
     static UiElementProtoRegIterator ANK_CONFIG_CC1(ui_el_proto_reg_, __LINE__)(func)
 
+struct ui_js_proto {
+    js_State* J;
+    js_Object* proto;
+
+    ui_js_proto(js_State* state, js_Object* parent);
+    explicit ui_js_proto(js_State* state);
+
+    void accessor(js_CFunction get, js_CFunction set, pcstr name);
+    void function(js_CFunction fn, pcstr name, int nargs);
+
+    static js_Object* push_base(js_State* state);
+};
+
 void js_ui_register_element_proto(const xstring &kind, js_Object *proto);
 js_Object *js_ui_element_proto_for_kind(const xstring &kind);
 

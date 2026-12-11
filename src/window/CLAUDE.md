@@ -54,7 +54,9 @@ Windows are modal (one active), but underlying windows draw for dialogs over gam
 1. Create in `graphics/elements/` inheriting from `ui::element`
 2. Override `draw()`, `load()`, property setters
 3. Add `dcast_*` helper for type-safe access if needed
-4. Register in `ui_js.h` for JavaScript bindings if needed
+4. JavaScript bindings if needed: an `ANK_REGISTER_UI_ELEMENT_PROTO` function builds the type prototype with
+   `ui_js_proto` (`ui_js.h`), which inherits `pos` / `screen_pos` / `size` / `enabled` from the shared element base
+   prototype; register only the type's own accessors and functions
 
 ## Input Handling
 

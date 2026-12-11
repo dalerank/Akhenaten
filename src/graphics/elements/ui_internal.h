@@ -152,6 +152,7 @@ namespace ui {
         image_desc advisor_icons;
         xstring select_list_callback;
         flat_map<xstring, js_Object*, 32> element_protos;
+        js_Object* element_base_proto = nullptr;
     };
 
     ui_state_t& ui_state();

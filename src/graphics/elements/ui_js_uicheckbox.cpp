@@ -11,36 +11,24 @@ static void jsB_UICheckbox_construct(js_State *J) {
     js_typeerror(J, "UICheckbox cannot be constructed");
 }
 
-static void def_accessor(js_State *J, js_CFunction get, js_CFunction set, const char *name) {
-    J->newcfunction(get ? get : ui::proxy_noop, js_intern(""), 0);
-    J->newcfunction(set, js_intern(""), 1);
-    js_defaccessor(J, -3, js_intern(name), 0);
-}
-
 ANK_REGISTER_UI_ELEMENT_PROTO(js_register_ui_element_checkbox);
 
 void js_register_ui_element_checkbox(js_State *J) {
-    js_Object *proto = jsV_newobject(J, JS_COBJECT, J->Object_prototype);
+    ui_js_proto p(J);
+    p.accessor(ui::proxy_get_text, ui::proxy_set_text, "text");
+    p.accessor(ui::proxy_get_readonly, ui::proxy_set_readonly, "readonly");
+    p.accessor(ui::proxy_get_darkened, ui::proxy_set_darkened, "darkened");
+    p.accessor(ui::proxy_get_font, ui::proxy_set_font, "font");
+    p.accessor(ui::proxy_get_text_color, ui::proxy_set_text_color, "text_color");
+    p.accessor(ui::proxy_get_selected, ui::proxy_set_selected, "selected");
+    p.accessor(ui::proxy_noop, ui::proxy_set_tooltip, "tooltip");
+    p.accessor(ui::proxy_get_selected, ui::proxy_set_selected, "checked");
 
-    js_pushobject(J, proto);
-    def_accessor(J, ui::proxy_get_text, ui::proxy_set_text, "text");
-    def_accessor(J, ui::proxy_get_pos, ui::proxy_set_pos, "pos");
-    def_accessor(J, ui::proxy_get_screen_pos, ui::proxy_noop, "screen_pos");
-    def_accessor(J, ui::proxy_get_size, ui::proxy_set_size, "size");
-    def_accessor(J, ui::proxy_get_enabled, ui::proxy_set_enabled, "enabled");
-    def_accessor(J, ui::proxy_get_readonly, ui::proxy_set_readonly, "readonly");
-    def_accessor(J, ui::proxy_get_darkened, ui::proxy_set_darkened, "darkened");
-    def_accessor(J, ui::proxy_get_font, ui::proxy_set_font, "font");
-    def_accessor(J, ui::proxy_get_text_color, ui::proxy_set_text_color, "text_color");
-    def_accessor(J, ui::proxy_get_selected, ui::proxy_set_selected, "selected");
-    def_accessor(J, ui::proxy_noop, ui::proxy_set_tooltip, "tooltip");
-    def_accessor(J, ui::proxy_get_selected, ui::proxy_set_selected, "checked");
-
-    def_accessor(J, nullptr, ui::proxy_set_textfn, "textfn");
-    def_accessor(J, nullptr, ui::proxy_set_checkedfn, "checkedfn");
+    p.accessor(nullptr, ui::proxy_set_textfn, "textfn");
+    p.accessor(nullptr, ui::proxy_set_checkedfn, "checkedfn");
 
     J->newcconstructor(jsB_UICheckbox_call, jsB_UICheckbox_construct, (js_StringNode)ui::echeckbox::skind()._get(), 0);
     js_defglobal(J, (js_StringNode)ui::echeckbox::skind()._get(), JS_DONTENUM);
 
-    js_ui_register_element_proto(ui::echeckbox::skind(), proto);
+    js_ui_register_element_proto(ui::echeckbox::skind(), p.proto);
 }

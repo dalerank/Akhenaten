@@ -773,10 +773,12 @@ ANK_FUNCTION_2(__ui_set_window_pos)
 
 void js_register_ui_objects(js_State* J) {
     ui::ui_state().element_protos.clear();
+    ui::ui_state().element_base_proto = ui_js_proto::push_base(J);
 
     for (UiElementProtoRegIterator *s = UiElementProtoRegIterator::tail; s; s = s->next) {
         s->func(J);
     }
+    js_pop(J, 1);
 
     _R(UiFlags_None)
     _R(UiFlags_Darkened)
