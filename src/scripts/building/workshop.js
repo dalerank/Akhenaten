@@ -5,7 +5,7 @@ building_brewery {
   animations {
     preview { pack:PACK_GENERAL, id:116 },
     base { pack:PACK_GENERAL, id:116 },
-    work { pos: [7, -10], pack:PACK_GENERAL, id:116, offset: 1, max_frames: 10, duration: 4 }
+    work { pos: [49, -10], pack:PACK_GENERAL, id:116, offset: 1, max_frames: 10, duration: 4 }
   }
   overlay_anims {
     beer {
