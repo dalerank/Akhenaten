@@ -531,7 +531,7 @@ vec2i ui::current_offset() {
 }
 
 void ui::begin_frame() {
-    text_cursor_consume_capture();
+    text_cursor().consume_capture();
     assert(g_state.buttons.size() < 1000);
     // assert(g_state._offset.size() == 0);
     scroll_list_by_keyboard();

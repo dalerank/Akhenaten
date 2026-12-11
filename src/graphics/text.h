@@ -4,18 +4,42 @@
 #include "graphics/font.h"
 #include "graphics/view/view.h"
 #include "core/bstring.h"
+#include "core/system_time.h"
 
 #include <stdint.h>
 
 struct painter;
 
-void text_capture_cursor(int cursor_position, int offset_start, int offset_end);
-void text_draw_cursor(int x_offset, int y_offset, int is_insert, vec2i base_screen_pos);
-bool text_cursor_capture_active(void);
-void text_cursor_consume_capture(void);
-int text_cursor_x_offset(void);
-int text_cursor_y_offset(void);
-int text_cursor_width(void);
+class text_cursor_t {
+public:
+    void capture(int cursor_position, int offset_start, int offset_end);
+    void draw(bool is_insert, vec2i base_screen_pos);
+    bool capture_active() const { return _capture; }
+    void consume_capture();
+    int x_offset() const { return _x_offset; }
+    int y_offset() const { return _y_offset; }
+    int width() const { return _width; }
+
+    void clip_to_capture(const uint8_t*& str, int& length) const;
+    void on_glyph(int glyph_width, int x_offset);
+    void advance(int num_bytes) { _position += num_bytes; }
+    void finish_line(int x_offset);
+
+private:
+    bool _capture = false;
+    bool _seen = false;
+    int _position = 0;
+    int _cursor_position = 0;
+    int _width = 0;
+    bool _visible = false;
+    time_millis _updated = 0;
+    int _x_offset = 0;
+    int _y_offset = 0;
+    int _text_offset_start = 0;
+    int _text_offset_end = 0;
+};
+
+text_cursor_t& text_cursor();
 
 int text_get_width(const uint8_t* str, e_font font);
 inline int text_get_width(pcstr str, e_font font) { return text_get_width((const uint8_t*)str, font); }

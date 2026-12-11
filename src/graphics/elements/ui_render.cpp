@@ -187,7 +187,7 @@ namespace ui {
             }
             if (box_width > 0) {
                 text_draw_centered(str, pos.x, pos.y, box_width, font, clr);
-            } else if (text_cursor_capture_active()) {
+            } else if (text_cursor().capture_active()) {
                 text_draw((const uint8_t*)str, pos.x, pos.y + 3, font, clr);
             } else {
                 lang_text_draw_colored(str, pos.x, pos.y, font, clr);
@@ -250,11 +250,11 @@ namespace ui {
             if (!rec) {
                 return;
             }
-            const vec2i c = pos + vec2i{text_cursor_x_offset(), text_cursor_y_offset()};
+            const vec2i c = pos + vec2i{text_cursor().x_offset(), text_cursor().y_offset()};
             g_render.draw_line(vec2i{c.x - 3, c.y - 3}, vec2i{c.x + 1, c.y - 3}, COLOR_WHITE);
             g_render.draw_line(vec2i{c.x - 1, c.y - 3}, vec2i{c.x - 1, c.y + 13}, COLOR_WHITE);
             g_render.draw_line(vec2i{c.x - 3, c.y + 14}, vec2i{c.x + 1, c.y + 14}, COLOR_WHITE);
-            text_cursor_consume_capture();
+            text_cursor().consume_capture();
         }
 
         void cursor_block(vec2i pos, int width) {
@@ -262,22 +262,22 @@ namespace ui {
             if (!rec) {
                 return;
             }
-            const int w = width > 0 ? width : text_cursor_width();
-            make_painter().fill_rect(pos + vec2i{text_cursor_x_offset(), 14}, vec2i{w, 2}, COLOR_WHITE);
-            text_cursor_consume_capture();
+            const int w = width > 0 ? width : text_cursor().width();
+            make_painter().fill_rect(pos + vec2i{text_cursor().x_offset(), 14}, vec2i{w, 2}, COLOR_WHITE);
+            text_cursor().consume_capture();
         }
 
         void cursor_capture(int cursor_position, int offset_start, int offset_end) {
             record_scope rec;
             if (rec) {
-                text_capture_cursor(cursor_position, offset_start, offset_end);
+                text_cursor().capture(cursor_position, offset_start, offset_end);
             }
         }
 
         void cursor_consume() {
             record_scope rec;
             if (rec) {
-                text_cursor_consume_capture();
+                text_cursor().consume_capture();
             }
         }
 

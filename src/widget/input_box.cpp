@@ -74,7 +74,7 @@ void input_box_draw(const input_box* box) {
             vec2i caret_screen;
             text_multiline_cursor_screen_pos((pcstr)box->text, cursor_byte, text_origin, box_width_px, box->font,
               &caret_screen);
-            text_draw_cursor(0, 0, keyboard().is_insert(), caret_screen);
+            text_cursor().draw(keyboard().is_insert(), caret_screen);
         }
     } else {
         const int caret_here = keyboard().is_capturing_buffer(box->text);
@@ -84,7 +84,7 @@ void input_box_draw(const input_box* box) {
         }
         ui::draw::text_colored((pcstr)box->text, base + vec2i{text_x, text_y - 3}, box->font, 0, 0);
         if (caret_here) {
-            text_draw_cursor(text_x, text_y + 1, keyboard().is_insert(), base + vec2i{text_x, text_y + 1});
+            text_cursor().draw(keyboard().is_insert(), base + vec2i{text_x, text_y + 1});
             ui::cursor_consume();
         }
     }

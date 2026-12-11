@@ -8,6 +8,7 @@
 #include "graphics/painter.h"
 #include "graphics/elements/ui.h"
 #include "core/log.h"
+#include "core/xvalue.h"
 
 #include <algorithm>
 #include <cstring>
@@ -16,22 +17,6 @@
 #define NUMBER_BUFFER_LENGTH 100
 
 static uint8_t tmp_line[1000];  // Increased for UTF-8 text (each cyrillic char = 2 bytes)
-
-struct input_cursor_t {
-    int capture;
-    int seen;
-    int position;
-    int cursor_position;
-    int width;
-    int visible;
-    time_millis updated;
-    int x_offset;
-    int y_offset;
-    int text_offset_start;
-    int text_offset_end;
-};
-
-input_cursor_t input_cursor;
 
 struct text_ellipsis_t {
     const uint8_t string[ELLIPSIS_LENGTH] = {'.', '.', '.', 0};
@@ -49,49 +34,64 @@ static int get_ellipsis_width(e_font font) {
     return g_text_ellipsis.width[font];
 }
 
-void text_capture_cursor(int cursor_position, int offset_start, int offset_end) {
-    input_cursor.capture = 1;
-    input_cursor.seen = 0;
-    input_cursor.position = 0;
-    input_cursor.width = 0;
-    input_cursor.cursor_position = cursor_position;
-    input_cursor.text_offset_start = offset_start;
-    input_cursor.text_offset_end = offset_end;
+text_cursor_t& text_cursor() {
+    return xvalue<text_cursor_t>::ref();
 }
 
-bool text_cursor_capture_active(void) {
-    return input_cursor.capture != 0;
-}
-void text_cursor_consume_capture(void) {
-    input_cursor.capture = 0;
-    input_cursor.x_offset = 0;
-    input_cursor.y_offset = 0;
-}
-int text_cursor_x_offset(void) {
-    return input_cursor.x_offset;
-}
-int text_cursor_y_offset(void) {
-    return input_cursor.y_offset;
-}
-int text_cursor_width(void) {
-    return input_cursor.width;
+void text_cursor_t::capture(int cursor_position, int offset_start, int offset_end) {
+    _capture = true;
+    _seen = false;
+    _position = 0;
+    _width = 0;
+    _cursor_position = cursor_position;
+    _text_offset_start = offset_start;
+    _text_offset_end = offset_end;
 }
 
-void text_draw_cursor(int x_offset, int y_offset, int is_insert, vec2i base_screen_pos) {
-    (void)x_offset;
-    (void)y_offset;
+void text_cursor_t::consume_capture() {
+    _capture = false;
+    _x_offset = 0;
+    _y_offset = 0;
+}
+
+void text_cursor_t::clip_to_capture(const uint8_t*& str, int& length) const {
+    if (_capture) {
+        str += _text_offset_start;
+        length = _text_offset_end - _text_offset_start;
+    }
+}
+
+void text_cursor_t::on_glyph(int glyph_width, int x_offset) {
+    if (_capture && _position == _cursor_position) {
+        if (!_seen) {
+            _width = glyph_width;
+            _x_offset = x_offset;
+            _seen = true;
+        }
+    }
+}
+
+void text_cursor_t::finish_line(int x_offset) {
+    if (_capture && !_seen) {
+        _width = 4;
+        _x_offset = x_offset;
+        _seen = true;
+    }
+}
+
+void text_cursor_t::draw(bool is_insert, vec2i base_screen_pos) {
     time_millis curr = time_get_millis();
-    time_millis diff = curr - input_cursor.updated;
+    time_millis diff = curr - _updated;
 
-    if (!input_cursor.visible && diff >= 200) {
-        input_cursor.visible = 1;
-        input_cursor.updated = curr;
-    } else if (input_cursor.visible && diff >= 400) {
-        input_cursor.visible = 0;
-        input_cursor.updated = curr;
+    if (!_visible && diff >= 200) {
+        _visible = true;
+        _updated = curr;
+    } else if (_visible && diff >= 400) {
+        _visible = false;
+        _updated = curr;
     }
 
-    if (input_cursor.visible) {
+    if (_visible) {
         if (is_insert) {
             ui::draw_cursor_insert(base_screen_pos);
         } else {
@@ -331,10 +331,8 @@ int text_draw(painter &ctx, const uint8_t* str, int x, int y, e_font font, color
         return 0;
     }
 
-    if (input_cursor.capture) {
-        str += input_cursor.text_offset_start;
-        length = input_cursor.text_offset_end - input_cursor.text_offset_start;
-    }
+    auto& cursor = text_cursor();
+    cursor.clip_to_capture(str, length);
 
     int current_x = x;
 
@@ -371,26 +369,16 @@ int text_draw(painter &ctx, const uint8_t* str, int x, int y, e_font font, color
                 }
             }
 
-            if (input_cursor.capture && input_cursor.position == input_cursor.cursor_position) {
-                if (!input_cursor.seen) {
-                    input_cursor.width = width;
-                    input_cursor.x_offset = current_x - x;
-                    input_cursor.seen = 1;
-                }
-            }
+            cursor.on_glyph(width, current_x - x);
             current_x += width;
         }
 
         str += num_bytes;
         length -= num_bytes;
-        input_cursor.position += num_bytes;
+        cursor.advance(num_bytes);
     }
 
-    if (input_cursor.capture && !input_cursor.seen) {
-        input_cursor.width = 4;
-        input_cursor.x_offset = current_x - x;
-        input_cursor.seen = 1;
-    }
+    cursor.finish_line(current_x - x);
 
     current_x += def->space_width;
     return current_x - x;
