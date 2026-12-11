@@ -214,16 +214,8 @@ namespace ui {
     struct state {
         std::stack<vec2i> _offset;
         hvector<universal_button, 32> buttons;
-        struct window_list {
-            scrollable_list* list;
-            uint32_t window;
-        };
-        struct window_input_box {
-            input_box* box;
-            uint32_t window;
-        };
-        hvector<window_list, 4> scrollable_lists;
-        hvector<window_input_box, 4> input_boxes;
+        scrollable_list* keyboard_list = nullptr;
+        einput* accept_input = nullptr;
         einput* active_input = nullptr;
         std::stack<widget*> current_widget_stack;
         uint32_t hovered_button = 0;
@@ -248,17 +240,15 @@ namespace ui {
             }
             buttons.clear();
             hovered_button = 0;
-            scrollable_lists.clear();
-            input_boxes.clear();
+            keyboard_list = nullptr;
+            accept_input = nullptr;
             input_windows.clear();
             layer_inputs.clear();
         }
 
         void remove_scrollable_list(scrollable_list* p) {
-            auto it = std::find_if(scrollable_lists.begin(), scrollable_lists.end(),
-              [p](const window_list& l) { return l.list == p; });
-            if (it != scrollable_lists.end()) {
-                scrollable_lists.erase(it);
+            if (keyboard_list == p) {
+                keyboard_list = nullptr;
             }
         }
 
@@ -266,7 +256,6 @@ namespace ui {
     };
 
     state g_state;
-    generic_button dummy;
     element dummy_element;
 
     template <class T>
@@ -324,15 +313,8 @@ namespace ui {
         if (!imgui_text_field_focused()) {
             return;
         }
-        scrollable_list* list = nullptr;
-        if (g_state.input_window && g_state.input_window == current_input_window()) {
-            for (int i = (int)g_state.scrollable_lists.size() - 1; i >= 0 && !list; --i) {
-                if (g_state.takes_input(g_state.scrollable_lists[i].window)) {
-                    list = g_state.scrollable_lists[i].list;
-                }
-            }
-        }
-        if (!list) {
+        scrollable_list* list = g_state.keyboard_list;
+        if (!list || !g_state.input_window || g_state.input_window != current_input_window()) {
             return;
         }
         const int lines = imgui_list_scroll_keys(list->view_items());
@@ -633,16 +615,7 @@ bool ui::handle_input() {
     if (imgui_ui_has_mouse()) {
         return true;
     }
-    for (int i = (int)g_state.input_boxes.size() - 1; i >= 0; --i) {
-        if (!g_state.takes_input(g_state.input_boxes[i].window)) {
-            continue;
-        }
-        ui::einput* host = g_state.input_boxes[i].box->host_input;
-        if (host && host->handle_accept()) {
-            return true;
-        }
-    }
-    return false;
+    return g_state.accept_input && g_state.accept_input->handle_accept();
 }
 
 ui::stack_window_scope::stack_window_scope(int depth_below_top) {
@@ -696,8 +669,8 @@ bool ui::world_has_mouse() {
 
 void ui::clear_active_elements() {
     g_state.buttons.clear();
-    g_state.scrollable_lists.clear();
-    g_state.input_boxes.clear();
+    g_state.keyboard_list = nullptr;
+    g_state.accept_input = nullptr;
 }
 
 void ui::stop_active_input() {
@@ -895,13 +868,17 @@ ui::button_state ui::sprite_button(image_desc desc, vec2i pos, vec2i size, UiFla
 static constexpr int text_field_item = 4;
 
 void ui::register_input_box(input_box* box) {
-    g_state.input_boxes.push_back({box, imgui_current_window()});
     const vec2i p = screen_state().dialog_offset + vec2i{box->x, box->y};
     const vec2i size{box->width_blocks * INPUT_BOX_BLOCK_SIZE, box->height_blocks * INPUT_BOX_BLOCK_SIZE};
     if (imgui_text_field(text_field_item, p, size, g_render.clip_rectangle(), box->text).left_pressed) {
         input_box_focus(box);
     } else if (imgui_mouse_released()) {
         keyboard().hide_virtual();
+    }
+    ui::einput* host = box->host_input;
+    if (host && g_state.takes_input(imgui_current_window())
+        && keyboard().is_capturing_buffer((const uint8_t*)host->_buffer.c_str())) {
+        g_state.accept_input = host;
     }
 }
 
@@ -922,10 +899,6 @@ ui::button_state ui::arrow_image_button(int image_id, vec2i pos, int size) {
     universal_button& b = add_button(arrow_button{offset.x + pos.x, offset.y + pos.y, image_id, size});
     arrow_buttons_draw(b.a_button, false);
     return {b.hovered, b.a_button.clicked(), false};
-}
-
-generic_button& ui::button(uint32_t id) {
-    return (id < g_state.buttons.size()) ? g_state.buttons[id].g_button : dummy;
 }
 
 pcstr ui::button_tooltip(uint32_t id) {
@@ -2356,7 +2329,9 @@ void ui::escrollable_list::draw(UiFlags flags) {
     panel->draw();
     end_widget();
 
-    g_state.scrollable_lists.push_back({panel.get(), imgui_current_window()});
+    if (g_state.takes_input(imgui_current_window())) {
+        g_state.keyboard_list = panel.get();
+    }
 }
 
 void ui::escrollable_list::load(archive arch, element* parent, items& elems) {
