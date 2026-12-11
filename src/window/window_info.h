@@ -3,9 +3,12 @@
 #include "grid/point.h"
 #include "city/city.h"
 #include "core/variant.h"
+#include "city/object_info.h"
 #include "graphics/elements/ui.h"
 
-struct object_info;
+#include <memory>
+#include <vector>
+
 struct tooltip_context;
 
 struct event_show_tile_info { tile2i tile; bool avoid_mouse; pcstr source_location; };
@@ -36,8 +39,38 @@ struct common_info_window : public ui::widget {
     static void register_handlers();
 };
 
-void window_building_register_handler(common_info_window *handler);
-void window_batalion_register_handler(common_info_window *handler);
-void window_figure_register_handler(common_info_window *handler);
-void window_terrain_register_handler(common_info_window* handler);
-void window_info_unregister_handler(common_info_window* handler);
+struct figure_info_window;
+struct building_info_window;
+struct window_base;
+
+struct info_windows_t {
+    using handlers_t = std::vector<common_info_window*>;
+
+    handlers_t building_handlers;
+    handlers_t batalion_handlers;
+    handlers_t figure_handlers;
+    handlers_t terrain_handlers;
+    object_info object;
+    std::unique_ptr<figure_info_window> figure_common;
+    std::unique_ptr<building_info_window> building_common;
+    std::unique_ptr<common_info_window> empty;
+    std::unique_ptr<window_base> window;
+
+    info_windows_t();
+    ~info_windows_t();
+
+    void register_handler(handlers_t& handlers, common_info_window* handler);
+    void register_building(common_info_window* handler);
+    void register_batalion(common_info_window* handler);
+    void register_figure(common_info_window* handler);
+    void register_terrain(common_info_window* handler);
+    void unregister(common_info_window* handler);
+
+    void load_configs();
+    void find_handler(object_info& context);
+    void update(bool avoid_mouse);
+    void init(tile2i tile, bool avoid_mouse);
+    void show(tile2i tile, bool avoid_mouse);
+};
+
+info_windows_t& info_windows();

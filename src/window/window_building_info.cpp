@@ -24,7 +24,7 @@ ANK_REGISTER_STRUCT_WRITER(building_info_window_draw, pos, bid);
 ANK_REGISTER_STRUCT_WRITER(building_info_window_init, pos, bid);
 
 building_info_window::building_info_window() {
-    window_building_register_handler(this);
+    info_windows().register_building(this);
 }
 
 int building_info_window::window_info_handle_mouse(object_info& c) {

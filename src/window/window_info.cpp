@@ -40,6 +40,7 @@
 #include "widget/widget_sidebar.h"
 #include "game/localization.h"
 #include "core/log.h"
+#include "core/xvalue.h"
 #include "core/console_command.h"
 #include "js/js_register.h"
 #include "graphics/elements/tooltip.h"
@@ -49,12 +50,6 @@
 #include <utility>
 #include <mutex>
 
-object_info ANK_VARIABLE(def_object_info);
-std::vector<common_info_window *> *g_window_building_handlers = nullptr;
-std::vector<common_info_window *> *g_window_batalion_handlers = nullptr;
-std::vector<common_info_window *> *g_window_figure_handlers = nullptr;
-std::vector<common_info_window *> *g_window_terrain_handlers = nullptr;
-
 struct empty_info_window : public common_info_window {
     virtual void window_info_background(object_info &c) override {
         //outer_panel_draw(c.offset, c.bgsize.x, c.bgsize.y);
@@ -63,36 +58,53 @@ struct empty_info_window : public common_info_window {
     }
 };
 
-figure_info_window figure_common_window;
-building_info_window g_building_common_window;
-empty_info_window g_empty_info_window;
+struct window_building_info : window_base {
+    window_building_info() { id = "window_building_info"; }
 
-void window_info_show(const tile2i& point, bool avoid_mouse);
+    void draw_background(int flags) override;
+    void draw_foreground(int flags) override;
+    void handle_input() override;
+    void draw_tooltip(tooltip_context* c) override;
+};
+
+info_windows_t::info_windows_t()
+  : empty(std::make_unique<empty_info_window>()), window(std::make_unique<window_building_info>()) {
+}
+
+info_windows_t::~info_windows_t() = default;
+
+info_windows_t& info_windows() {
+    return xvalue<info_windows_t>::ref();
+}
 
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_info_window) {
-    g_building_common_window.load("building_info_window");
-    g_empty_info_window.load("empty_info_window");
-    figure_common_window.load("figure_info_window");
+    info_windows().load_configs();
+}
 
-    auto load_configs = [] (auto &handlers) {
-        if (!handlers) {
-            return;
-        }
+void info_windows_t::load_configs() {
+    const bool ok = g_config_arch.r("def_object_info", object);
+    verify_no_crash_var(ok, "Variable not exist in config: %s", "def_object_info");
+
+    if (!figure_common) {
+        figure_common = std::make_unique<figure_info_window>();
+        building_common = std::make_unique<building_info_window>();
+    }
+
+    building_common->load("building_info_window");
+    empty->load("empty_info_window");
+    figure_common->load("figure_info_window");
+
+    for (handlers_t* handlers : {&building_handlers, &batalion_handlers, &figure_handlers, &terrain_handlers}) {
         for (auto &handler : *handlers) {
             const xstring section = handler->section();
             if (!section.empty()) {
                 handler->load(section);
             }
         }
-    };
+    }
 
-    load_configs(g_window_building_handlers);
-    load_configs(g_window_batalion_handlers);
-    load_configs(g_window_figure_handlers);
-    load_configs(g_window_terrain_handlers);
-
-    if (def_object_info.ui && g_window_manager.window_is("window_building_info")) {
-        window_info_show(tile2i(def_object_info.grid_offset), true);
+    if (object.ui && g_window_manager.window_is("window_building_info")) {
+        show(tile2i(object.grid_offset), true);
     }
 }
 
@@ -157,11 +169,9 @@ building *object_info::building_get() {
     return ::building_get(bid);
 }
 
-void window_info_update(bool avoid_mouse) {
-    auto &context = def_object_info;
-
+void info_windows_t::find_handler(object_info& context) {
     context.ui = nullptr;
-    auto find_handler = [] (auto &handlers, auto &context) {
+    auto find_in = [&context](const handlers_t& handlers) {
         if (context.ui) {
             return;
         }
@@ -175,34 +185,36 @@ void window_info_update(bool avoid_mouse) {
     };
 
     if (!context.figure_ids.empty()) {
-        verify_no_crash(g_window_batalion_handlers);
-        find_handler(*g_window_batalion_handlers, context);
+        find_in(batalion_handlers);
     }
 
     if (!context.ui && !context.figure_ids.empty()) {
-        find_handler(*g_window_figure_handlers, context);
+        find_in(figure_handlers);
         if (!context.ui) {
-            context.ui = &figure_common_window;
+            context.ui = figure_common.get();
         }
     }
-    verify_no_crash(g_window_building_handlers);
-    find_handler(*g_window_building_handlers, context);
+    find_in(building_handlers);
 
     int building_id = map_building_at(context.grid_offset);
     if (!context.ui && building_id) {
-        context.ui = &g_building_common_window;
+        context.ui = building_common.get();
         context.bid = building_id;
     }
 
-    verify_no_crash(g_window_terrain_handlers);
     if (!context.ui) {
-        find_handler(*g_window_terrain_handlers, context);
+        find_in(terrain_handlers);
     }
 
     if (!context.ui) {
-        context.ui = &g_empty_info_window;
+        context.ui = empty.get();
     }
+}
 
+void info_windows_t::update(bool avoid_mouse) {
+    auto& context = object;
+
+    find_handler(context);
     context.ui->init(context);
     context.ui->update(context);
 
@@ -217,29 +229,22 @@ void window_info_update(bool avoid_mouse) {
     context.offset = window_building_set_possible_position(input::mouse_pos(), context.bgsize);
 }
 
-void window_info_init(tile2i tile, bool avoid_mouse) {
-    auto &context = def_object_info;
-    context.reset(tile);
-    context.fill_figures_info(tile);
+void info_windows_t::init(tile2i tile, bool avoid_mouse) {
+    object.reset(tile);
+    object.fill_figures_info(tile);
 
     city_resource().determine_available();
 
-    window_info_update(avoid_mouse);
+    update(avoid_mouse);
 }
 
-struct window_building_info : window_base {
-    window_building_info() { id = "window_building_info"; }
-
-    void draw_background(int flags) override;
-    void draw_foreground(int flags) override;
-    void handle_input() override;
-    void draw_tooltip(tooltip_context* c) override;
-};
-
-static window_building_info g_window_building_info;
+void info_windows_t::show(tile2i tile, bool avoid_mouse) {
+    init(tile, avoid_mouse);
+    g_window_manager.show(window->stack_ref());
+}
 
 void window_building_info::draw_background(int) {
-    auto &context = def_object_info;
+    auto& context = info_windows().object;
 
     animation_timers().enabled = false;
     window_city_draw_panels();
@@ -250,21 +255,22 @@ void window_building_info::draw_background(int) {
 }
 
 void window_building_info::draw_foreground(int) {
-    auto &ui = *def_object_info.ui;
+    auto& context = info_windows().object;
+    auto& ui = *context.ui;
 
-    ui.begin_widget(def_object_info.offset);
-    ui.window_info_foreground(def_object_info);
+    ui.begin_widget(context.offset);
+    ui.window_info_foreground(context);
     ui.end_widget();
 }
 
 void window_building_info::handle_input() {
-    auto &context = def_object_info;
-    auto &ui = *def_object_info.ui;
+    auto& context = info_windows().object;
+    auto& ui = *context.ui;
 
     bool button_id = context.ui->window_info_handle_mouse(context);
 
     if (!button_id) {
-        ui.begin_widget(def_object_info.offset);
+        ui.begin_widget(context.offset);
         button_id = ui::handle_input();
         ui.end_widget();
     }
@@ -276,52 +282,37 @@ void window_building_info::handle_input() {
 }
 
 void window_building_info::draw_tooltip(tooltip_context* c) {
-    if (def_object_info.ui) {
-        def_object_info.ui->draw_tooltip(c);
+    auto& context = info_windows().object;
+    if (context.ui) {
+        context.ui->draw_tooltip(c);
     }
 }
 
-void window_info_show(const tile2i& point, bool avoid_mouse) {
-    window_info_init(point, avoid_mouse);
-    g_window_manager.show(g_window_building_info.stack_ref());
-}
-
-template<typename T>
-void window_info_register_handler_t(T &ptr, common_info_window *handler) {
-    if (!ptr) {
-        using PtrT = std::remove_reference_t<T>;
-        using RawT = std::remove_pointer_t<T>;
-        ptr = new RawT();
-    }
-
-    auto it = std::find(ptr->begin(), ptr->end(), handler);
-    if (it == ptr->end()) {
-        ptr->push_back(handler);
+void info_windows_t::register_handler(handlers_t& handlers, common_info_window* handler) {
+    if (std::find(handlers.begin(), handlers.end(), handler) == handlers.end()) {
+        handlers.push_back(handler);
     }
 }
 
-void window_building_register_handler(common_info_window *handler) {
-    window_info_register_handler_t(g_window_building_handlers, handler);
+void info_windows_t::register_building(common_info_window* handler) {
+    register_handler(building_handlers, handler);
 }
 
-void window_batalion_register_handler(common_info_window *handler) {
-    window_info_register_handler_t(g_window_batalion_handlers, handler);
+void info_windows_t::register_batalion(common_info_window* handler) {
+    register_handler(batalion_handlers, handler);
 }
 
-void window_figure_register_handler(common_info_window *handler) {
-    window_info_register_handler_t(g_window_figure_handlers, handler);
+void info_windows_t::register_figure(common_info_window* handler) {
+    register_handler(figure_handlers, handler);
 }
 
-void window_terrain_register_handler(common_info_window *handler) {
-    window_info_register_handler_t(g_window_terrain_handlers, handler);
+void info_windows_t::register_terrain(common_info_window* handler) {
+    register_handler(terrain_handlers, handler);
 }
 
-void window_info_unregister_handler(common_info_window* handler) {
-    for (auto* handlers :
-      {g_window_building_handlers, g_window_batalion_handlers, g_window_figure_handlers, g_window_terrain_handlers}) {
-        if (handlers) {
-            handlers->erase(std::remove(handlers->begin(), handlers->end(), handler), handlers->end());
-        }
+void info_windows_t::unregister(common_info_window* handler) {
+    for (handlers_t* handlers : {&building_handlers, &batalion_handlers, &figure_handlers, &terrain_handlers}) {
+        handlers->erase(std::remove(handlers->begin(), handlers->end(), handler), handlers->end());
     }
 }
 
@@ -341,18 +332,14 @@ void common_info_window::window_info_foreground(object_info &c) {
 }
 
 void common_info_window::register_handlers() {
-    events::subscribe([] (event_show_tile_info ev) {
-        window_info_show(ev.tile, ev.avoid_mouse);
-    });
+    events::subscribe([](event_show_tile_info ev) { info_windows().show(ev.tile, ev.avoid_mouse); });
 
-    events::subscribe([] (event_update_tile_info ev) {
-        window_info_update(true);
-    });
+    events::subscribe([](event_update_tile_info ev) { info_windows().update(true); });
 }
 static events::session_subscriber g_info_window_session(&common_info_window::register_handlers);
 
 object_info &common_info_window::get_object_info() {
-    return def_object_info;
+    return info_windows().object;
 }
 
 void common_info_window::archive_load(archive arch) {
@@ -364,7 +351,7 @@ void common_info_window::init(object_info &c) {
 }
 
 void common_info_window::draw_tooltip(tooltip_context *c) {
-    textid tx = get_tooltip(def_object_info);
+    textid tx = get_tooltip(info_windows().object);
     pcstr tooltip = tx.valid() ? (pcstr)localization().get_string(tx) : nullptr;
     if (tooltip && *tooltip) {
         c->text = tooltip;

@@ -16,7 +16,7 @@ struct figure_info_window_init { int figure_id; };
 ANK_REGISTER_STRUCT_WRITER(figure_info_window_init, figure_id);
 
 figure_info_window::figure_info_window() {
-    window_figure_register_handler(this);
+    info_windows().register_figure(this);
 }
 
 void figure_info_window::window_info_foreground(object_info &c) {

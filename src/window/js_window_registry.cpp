@@ -21,7 +21,7 @@ hvector<std::unique_ptr<js_common_modal_window>, 32> modal_windows;
 void clear_es_builing_window() {
     logs::info("JS Window Registry: Clearing %d registered windows", (int)building_windows.size());
     for (auto& w : building_windows) {
-        window_info_unregister_handler(w.get());
+        info_windows().unregister(w.get());
     }
     building_windows.clear();
 }
@@ -31,7 +31,7 @@ void register_es_building_info_window(pcstr name) {
 
     auto window = std::make_unique<js_building_info_window>();
     window->window_name = name;
-    window_building_register_handler(window.get());
+    info_windows().register_building(window.get());
     building_windows.push_back(std::move(window));
 }
 ANK_REGISTER_ES_ITERATOR(building_info_window, register_es_building_info_window, clear_es_builing_window);
@@ -39,7 +39,7 @@ ANK_REGISTER_ES_ITERATOR(building_info_window, register_es_building_info_window,
 void clear_es_figure_info_window() {
     logs::info("JS Window Registry: Clearing %d registered figure windows", (int)figure_windows.size());
     for (auto& w : figure_windows) {
-        window_info_unregister_handler(w.get());
+        info_windows().unregister(w.get());
     }
     figure_windows.clear();
 }
@@ -49,7 +49,7 @@ void register_es_figure_info_window(pcstr name) {
 
     auto window = std::make_unique<js_figure_info_window>();
     window->window_name = name;
-    window_figure_register_handler(window.get());
+    info_windows().register_figure(window.get());
     figure_windows.push_back(std::move(window));
 }
 ANK_REGISTER_ES_ITERATOR(figure_info_window, register_es_figure_info_window, clear_es_figure_info_window);
@@ -62,7 +62,7 @@ ANK_REGISTER_ES_ITERATOR(figure_enemy_info_window, register_es_figure_enemy_info
 void clear_es_terrain_info_window() {
     logs::info("JS Window Registry: Clearing %d registered terrain windows", (int)terrain_windows.size());
     for (auto& w : terrain_windows) {
-        window_info_unregister_handler(w.get());
+        info_windows().unregister(w.get());
     }
     terrain_windows.clear();
 }
@@ -72,7 +72,7 @@ void register_es_terrain_info_window(pcstr name) {
 
     auto window = std::make_unique<js_terrain_info_window>();
     window->window_name = name;
-    window_terrain_register_handler(window.get());
+    info_windows().register_terrain(window.get());
     terrain_windows.push_back(std::move(window));
 }
 ANK_REGISTER_ES_ITERATOR(terrain_info_window, register_es_terrain_info_window, clear_es_terrain_info_window);

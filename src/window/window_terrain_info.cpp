@@ -101,7 +101,7 @@ static terrain_info_type terrain_info_kind(const object_info& c) {
 }
 
 terrain_info_window::terrain_info_window() {
-    window_terrain_register_handler(this);
+    info_windows().register_terrain(this);
 }
 
 void terrain_info_window::archive_load(archive arch) {
