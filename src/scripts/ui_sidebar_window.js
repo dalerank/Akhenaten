@@ -167,7 +167,7 @@ sidebar_window_expanded {
         kingdom_current   : text({pos[11, 480 + 270]})
 
         report_bug        : image_button({pos[114, 480 + 3], path:"pharaoh_general/interface_00086", tooltip:"#report_bug_tooltip", border:3})
-        ai_governor       : image_button({pos[74, 480 + 3], size[36, 36], icon_texture:":akhenaten_36.png", tooltip:"#ai_governor_tooltip", border:3})
+        ai_governor       : image_button({pos[124, 480 + 3], size[36, 36], icon_texture:":akhenaten_36.png", tooltip:"#ai_governor_tooltip", border:3})
     }
 }
 
