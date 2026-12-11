@@ -2,6 +2,7 @@ log_info("akhenaten: ui advisor financial started")
 
 [es=advisor_window]
 advisor_financial_window {
+    stack_group: "advisors"
     advisor: ADVISOR_FINANCIAL
     allow_rmb_goback : true
     help_id: "message_overseer_treasury"

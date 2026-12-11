@@ -30,22 +30,123 @@ static void reset_input() {
     scroll_state().stop();
 }
 
-static void set_current_window(window_type* window) {
-    g_window_manager.current_window = window;
-    events::emit(event_sim_time_runs{window->sim_time_runs});
+static bool same_stack_group(const window_type& a, const window_type& b) {
+    const xstring& group_a = a.stack_group.empty() ? a.id : a.stack_group;
+    const xstring& group_b = b.stack_group.empty() ? b.id : b.stack_group;
+    return !group_a.empty() && group_a == group_b;
 }
 
-int windows_manager_t::index_at_depth(int depth_below_top) const {
-    return ((queue_index - depth_below_top) % window_stack_capacity + window_stack_capacity) % window_stack_capacity;
+static void fill_noops(window_type& window) {
+    if (!window.draw_background) {
+        window.draw_background = noop;
+    }
+    if (!window.draw_foreground) {
+        window.draw_foreground = noop;
+    }
+    if (!window.handle_input) {
+        window.handle_input = noop_input;
+    }
+}
+
+windows_manager_t::busy_scope::busy_scope() {
+    ++g_window_manager.busy;
+}
+
+windows_manager_t::busy_scope::~busy_scope() {
+    auto& data = g_window_manager;
+    if (--data.busy == 0 && data.switch_pending) {
+        data.switch_shown();
+    }
+}
+
+void windows_manager_t::request_switch(bool restore) {
+    restore_pending = restore;
+    switch_pending = true;
+    if (busy == 0) {
+        switch_shown();
+    }
+}
+
+void windows_manager_t::switch_shown() {
+    switch_pending = false;
+    reset_input();
+    ui::stop_active_input();
+    ui::clear_active_elements();
+
+    shown = stack;
+    shown_depth = depth;
+    current_window = depth > 0 ? &shown[depth - 1] : nullptr;
+    if (!current_window) {
+        return;
+    }
+
+    if (restore_pending) {
+        restore_pending = false;
+        ui::event(event_window_back{vec2i{0, 0}}, current_window->id.c_str(), "on_restore");
+    }
+    events::emit(event_sim_time_runs{current_window->sim_time_runs});
+}
+
+void windows_manager_t::drop_above_root() {
+    const int drop = stack[0].stack_root ? 1 : 0;
+    logs::error("window_show: %d windows open, '%s' is dropped to show a new one", window_stack_capacity,
+      stack[drop].id.c_str());
+    for (int i = drop; i + 1 < depth; ++i) {
+        stack[i] = stack[i + 1];
+    }
+    --depth;
+}
+
+void windows_manager_t::show(const window_type& window) {
+    if (window.stack_root) {
+        depth = 0;
+    } else if (depth > 0 && same_stack_group(stack[depth - 1], window)) {
+        replace_top(window);
+        return;
+    } else if (depth == window_stack_capacity) {
+        drop_above_root();
+    }
+
+    stack[depth] = window;
+    fill_noops(stack[depth]);
+    ++depth;
+    request_switch(false);
+}
+
+void windows_manager_t::replace_top(const window_type& window) {
+    if (window.stack_root || depth == 0) {
+        show(window);
+        return;
+    }
+
+    stack[depth - 1] = window;
+    fill_noops(stack[depth - 1]);
+    request_switch(false);
+}
+
+void windows_manager_t::go_back() {
+    if (depth <= 1 || stack[depth - 1].stack_root) {
+        return;
+    }
+
+    --depth;
+    request_switch(true);
 }
 
 bool windows_manager_t::window_is(xstring id) {
-    return current_window && current_window->id == id;
+    return depth > 0 && stack[depth - 1].id == id;
+}
+
+xstring windows_manager_t::shown_id_at_depth(int depth_below_top) const {
+    if (depth_below_top < 0 || depth_below_top >= shown_depth) {
+        return {};
+    }
+    return shown[shown_depth - 1 - depth_below_top].id;
 }
 
 xstring window_get_id() {
     auto& data = g_window_manager;
-    return data.current_window ? data.current_window->id : xstring{};
+    return data.depth > 0 ? data.stack[data.depth - 1].id : xstring{};
 }
 
 xstring window_get_id_at_depth(int depth) {
@@ -53,73 +154,19 @@ xstring window_get_id_at_depth(int depth) {
     if (depth < 0 || depth >= data.depth) {
         return {};
     }
-    return data.window_queue[data.index_at_depth(depth)].id;
-}
-
-static void install_top_window(const window_type* window) {
-    auto& data = g_window_manager;
-    data.window_queue[data.queue_index] = *window;
-    window_type& shown = data.window_queue[data.queue_index];
-    if (!shown.draw_background) {
-        shown.draw_background = noop;
-    }
-    if (!shown.draw_foreground) {
-        shown.draw_foreground = noop;
-    }
-    if (!shown.handle_input) {
-        shown.handle_input = noop_input;
-    }
-    set_current_window(&shown);
-}
-
-static void begin_window_change() {
-    reset_input();
-    ui::stop_active_input();
-    ui::clear_active_elements();
+    return data.stack[data.depth - 1 - depth].id;
 }
 
 void window_show(const window_type* window) {
-    auto& data = g_window_manager;
-    begin_window_change();
-
-    if (window->stack_root) {
-        data.depth = 0;
-    } else if (data.depth == window_stack_capacity) {
-        logs::error("window_show: %d windows open, '%s' is dropped from the bottom to show '%s'", window_stack_capacity,
-          data.window_queue[data.index_at_depth(data.depth - 1)].id.c_str(), window->id.c_str());
-        --data.depth;
-    }
-    data.queue_index = data.index_at_depth(-1);
-    ++data.depth;
-
-    install_top_window(window);
+    g_window_manager.show(*window);
 }
 
 void window_replace_top(const window_type* window) {
-    auto& data = g_window_manager;
-    if (window->stack_root || data.depth == 0) {
-        window_show(window);
-        return;
-    }
-
-    begin_window_change();
-    install_top_window(window);
+    g_window_manager.replace_top(*window);
 }
 
 void window_go_back() {
-    auto& data = g_window_manager;
-    if (!data.current_window || data.current_window->stack_root || data.depth <= 1) {
-        return;
-    }
-
-    reset_input();
-    ui::stop_active_input();
-    data.queue_index = data.index_at_depth(1);
-    --data.depth;
-
-    window_type& restored = data.window_queue[data.queue_index];
-    ui::event(event_window_back{vec2i{0, 0}}, restored.id.c_str(), "on_restore");
-    set_current_window(&restored);
+    g_window_manager.go_back();
 }
 
 void windows_manager_t::update_input_after() {
@@ -130,6 +177,7 @@ void windows_manager_t::update_input_after() {
 }
 
 void windows_manager_t::handle_input() {
+    busy_scope busy_input;
     if (current_window) {
         current_window->handle_input();
     }
@@ -143,6 +191,7 @@ void windows_manager_t::handle_tooltip() {
 
 void window_draw() {
     auto& data = g_window_manager;
+    windows_manager_t::busy_scope busy_draw;
     ui::imgui_frame_begin();
     frame_events().on_ui_frame_begin.run();
     ui::begin_frame();
@@ -183,12 +232,12 @@ void window_draw() {
 void window_draw_underlying_window(int flags) {
     auto& data = g_window_manager;
     const int behind_depth = data.underlying_windows_redrawing + 1;
-    if (behind_depth >= data.depth) {
+    if (behind_depth >= data.shown_depth) {
         return;
     }
 
     ++data.underlying_windows_redrawing;
-    window_type* window_behind = &data.window_queue[data.index_at_depth(behind_depth)];
+    window_type* window_behind = &data.shown[data.shown_depth - 1 - behind_depth];
     ui::stack_window_scope scope(behind_depth);
     if (window_behind->draw_background) {
         window_behind->draw_background(flags);

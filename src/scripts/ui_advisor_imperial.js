@@ -144,6 +144,7 @@ function imperial_requests_on_render_item(p) {
 
 [es=advisor_window]
 advisor_imperial_window {
+    stack_group: "advisors"
     advisor: ADVISOR_KINGDOM
     allow_rmb_goback : true
     help_id: "message_overseer_political"

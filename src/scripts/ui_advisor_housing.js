@@ -94,6 +94,7 @@ function advisor_housing_window_show_total(window) {
 
 [es=advisor_window]
 advisor_housing_window {
+	stack_group: "advisors"
 	advisor: ADVISOR_HOUSING
 	allow_rmb_goback : true
 	help_id: "message_housing_and_desirability"

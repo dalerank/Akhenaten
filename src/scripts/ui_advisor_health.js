@@ -58,6 +58,7 @@ function advisor_health_facilities_on_render_item(p) {
 
 [es=advisor_window]
 advisor_health_window {
+	stack_group: "advisors"
 	advisor: ADVISOR_HEALTH
 	allow_rmb_goback : true
 	help_id: "message_overseer_public_health"

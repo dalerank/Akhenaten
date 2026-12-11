@@ -100,6 +100,7 @@ function advisor_religion_gods_list_on_render_item(p) {
 
 [es=advisor_window]
 advisor_religion_window = {
+	stack_group: "advisors"
 	advisor: ADVISOR_RELIGION
 	needs_sync : true
 	allow_rmb_goback : true

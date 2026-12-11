@@ -96,6 +96,7 @@ void autoconfig_window::archive_load(archive arch) {
     defer_relayout = arch.r_bool("defer_relayout", false);
     sim_time_runs = arch.r_bool("sim_time_runs");
     stack_root = arch.r_bool("stack_root", false);
+    stack_group = arch.r_string("stack_group");
 }
 
 void autoconfig_window::go_back() {
@@ -105,9 +106,8 @@ void autoconfig_window::go_back() {
 int autoconfig_window::ui_handle_mouse() {
     ui.begin_widget(pos);
 
-    const xstring window_id_before = window_get_id();
     ui.event(window_info{pos}, get_section(), __func__);
-    if (window_get_id() != window_id_before) {
+    if (g_window_manager.switch_pending) {
         ui.end_widget();
         return 0;
     }
@@ -225,6 +225,7 @@ void autoconfig_window::show(xstring section) {
       }};
     s_script_window_type.sim_time_runs = w->sim_time_runs;
     s_script_window_type.stack_root = w->stack_root;
+    s_script_window_type.stack_group = w->stack_group;
     w->init();
     window_show(&s_script_window_type);
 }

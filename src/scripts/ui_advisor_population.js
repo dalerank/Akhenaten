@@ -108,6 +108,7 @@ function advisor_population_window_on_info_line_click(p) {
 
 [es=advisor_window]
 advisor_population_window = {
+	stack_group: "advisors"
 	advisor: ADVISOR_POPULATION
 	graph_order: 0
 	allow_rmb_goback : true

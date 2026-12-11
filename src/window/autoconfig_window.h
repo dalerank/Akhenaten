@@ -38,6 +38,7 @@ struct autoconfig_window : public ui::widget {
     bool defer_relayout = false;
     bool sim_time_runs = false;
     bool stack_root = false;
+    xstring stack_group;
     xstring help_id;
 
     struct deferred_event {

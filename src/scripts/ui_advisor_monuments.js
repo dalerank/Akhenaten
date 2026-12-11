@@ -157,6 +157,7 @@ function burial_dispatch_amount_text() {
 
 [es=advisor_window]
 advisor_monuments_window {
+    stack_group: "advisors"
     advisor: ADVISOR_MONUMENTS
     allow_rmb_goback : true
     help_id: "message_overseer_monuments"

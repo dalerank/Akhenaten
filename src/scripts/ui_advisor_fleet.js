@@ -74,6 +74,7 @@ function advisor_fleet_ships_on_render_item(p) {
 
 [es=advisor_window]
 advisor_fleet_window {
+    stack_group: "advisors"
     advisor: ADVISOR_FLEET
     allow_rmb_goback : true
     help_id: "message_overseer_military"

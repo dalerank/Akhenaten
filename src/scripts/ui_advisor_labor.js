@@ -2,6 +2,7 @@ log_info("akhenaten: ui advisor labor started")
 
 [es=advisor_window]
 advisor_labors_window {
+    stack_group: "advisors"
     advisor: ADVISOR_LABOR
     allow_rmb_goback : true
     help_id: "message_overseer_workers"

@@ -109,6 +109,7 @@ function advisor_ratings_select_kingdom(window) {
 
 [es=advisor_window]
 advisor_ratings_window {
+    stack_group: "advisors"
     advisor: ADVISOR_RATINGS
     allow_rmb_goback : true
     help_id: "message_overseer_ratings"

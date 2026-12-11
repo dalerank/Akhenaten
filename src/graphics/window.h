@@ -14,22 +14,41 @@ struct window_type {
     bool sim_time_runs = false;
     bool stack_root = false;
     bool city_sounds = false;
+    xstring stack_group;
 };
 
 constexpr int window_stack_capacity = 6;
 
 struct windows_manager_t {
-    std::array<window_type, window_stack_capacity> window_queue;
-    int queue_index;
-    int depth;
-    window_type *current_window;
-    int underlying_windows_redrawing;
+    using window_stack = std::array<window_type, window_stack_capacity>;
 
-    int index_at_depth(int depth_below_top) const;
+    window_stack stack;
+    int depth = 0;
+    window_stack shown;
+    int shown_depth = 0;
+    window_type* current_window = nullptr;
+    int underlying_windows_redrawing = 0;
+    int busy = 0;
+    bool switch_pending = false;
+    bool restore_pending = false;
+
+    struct busy_scope {
+        busy_scope();
+        ~busy_scope();
+    };
+
+    void show(const window_type& window);
+    void replace_top(const window_type& window);
+    void go_back();
+    void request_switch(bool restore);
+    void switch_shown();
+    void drop_above_root();
+
     void update_input_after();
     void handle_input();
     void handle_tooltip();
     bool window_is(xstring id);
+    xstring shown_id_at_depth(int depth_below_top) const;
 };
 
 extern windows_manager_t g_window_manager;

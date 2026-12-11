@@ -86,6 +86,7 @@ function advisor_trade_list_on_render_item(p) {
 
 [es=advisor_window]
 advisor_trade_window {
+    stack_group: "advisors"
     advisor: ADVISOR_TRADE
     allow_rmb_goback : true
     help_id: "message_overseer_commerce"

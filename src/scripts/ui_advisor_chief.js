@@ -69,6 +69,7 @@ chief_advisor_rules {
 
 [es=advisor_window]
 advisor_chief_window {
+	stack_group: "advisors"
 	advisor: ADVISOR_CHIEF
 	allow_rmb_goback : true
 	help_id: "message_chief_overseer"

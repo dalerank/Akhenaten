@@ -88,6 +88,7 @@ function advisor_education_facilities_on_render_item(p) {
 
 [es=advisor_window]
 advisor_education_window {
+	stack_group: "advisors"
 	advisor: ADVISOR_EDUCATION
 	allow_rmb_goback : true
 	help_id: "message_overseer_learning"

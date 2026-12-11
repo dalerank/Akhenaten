@@ -300,8 +300,8 @@ namespace ui {
 
     bstring128 stack_window_name(int depth_below_top) {
         bstring128 name;
-        name.printf("##ui%d:%s", g_window_manager.depth - 1 - depth_below_top,
-          window_get_id_at_depth(depth_below_top).c_str());
+        name.printf("##ui%d:%s", g_window_manager.shown_depth - 1 - depth_below_top,
+          g_window_manager.shown_id_at_depth(depth_below_top).c_str());
         return name;
     }
 

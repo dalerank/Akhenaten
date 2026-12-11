@@ -90,7 +90,7 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_info_window) {
     load_configs(g_window_figure_handlers);
     load_configs(g_window_terrain_handlers);
 
-    if (def_object_info.ui) {
+    if (def_object_info.ui && g_window_manager.window_is("window_building_info")) {
         window_info_show(tile2i(def_object_info.grid_offset), true);
     }
 }

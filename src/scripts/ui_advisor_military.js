@@ -60,6 +60,7 @@ function advisor_military_forts_on_render_item(p) {
 
 [es=advisor_window]
 advisor_military_window {
+    stack_group: "advisors"
     advisor: ADVISOR_MILITARY
     allow_rmb_goback : true
     help_id: "message_overseer_military"

@@ -17,7 +17,7 @@ Rendering abstraction over SDL2. Owns the painter, image atlas, fonts, and the U
 | `image_desc.h` / `image_groups.h` / `imagepak_holder.h` | Image id descriptors, atlas group enums, pak ownership |
 | `residency_atlas.h` | Residency atlas (implementation in `platform/residency_atlas.cpp`): repacks the frame's live sprites onto one page (`res_atlas::`) |
 | `animation.h` / `animkeys.h` | Animation descriptors and config keys |
-| `window.h / .cpp` | Window manager queue (up to 6 concurrent windows), z-order |
+| `window.h / .cpp` | Window stack (up to 6). `stack` changes at once (`window_get_id`, `window_is`); `shown` (what draws and takes input) switches when the draw or input phase ends. A window with the top's id or `stack_group` replaces it; overflow drops the window above the root |
 | `font.h / .cpp` | Font definitions, glyph management (10+ font types) |
 | `text.h` | Text measuring / drawing helpers |
 | `video.h` | Intro / cutscene video playback |

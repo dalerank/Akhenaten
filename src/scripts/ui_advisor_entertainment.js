@@ -77,6 +77,7 @@ function advisor_entertainment_venues_list_on_render_item(p) {
 
 [es=advisor_window]
 advisor_entertainment_window {
+	stack_group: "advisors"
 	advisor: ADVISOR_ENTERTAINMENT
 	allow_rmb_goback : true
 	help_id: "message_overseer_diversions"
