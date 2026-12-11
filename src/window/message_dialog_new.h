@@ -47,6 +47,7 @@ namespace ui {
         virtual bool is_modal() const override { return true; }
         virtual void init() override;
         virtual void archive_load(archive arch) override;
+        void on_restore() override;
 
         void show(xstring text_id, int message_id, void (*background_callback)(void));
         void show_city_message(xstring text_id, int message_id, int year, int month, int param1, int param2, int message_advisor, bool use_popup);

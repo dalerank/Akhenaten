@@ -411,16 +411,28 @@ window_city &window_city::instance() {
     return xvalue<window_city>::ref();
 }
 
-void window_city::show() {
-    static window_type window = {"window_city", [](int flags) { instance().draw_background(flags); },
-      [](int flags) { instance().draw_foreground(flags); }, []() { instance().handle_input(); },
-      [](tooltip_context* c) { screen_city().draw_tooltip(c); }};
-    window.sim_time_runs = true;
-    window.stack_root = true;
-    window.city_sounds = true;
+window_city::window_city() {
+    set_stack_flags();
+}
 
+void window_city::set_stack_flags() {
+    sim_time_runs = true;
+    stack_root = true;
+    city_sounds = true;
+}
+
+void window_city::archive_load(archive arch) {
+    autoconfig_window::archive_load(arch);
+    set_stack_flags();
+}
+
+void window_city::draw_tooltip(tooltip_context* c) {
+    screen_city().draw_tooltip(c);
+}
+
+void window_city::show() {
     instance().init_city();
-    window_show(&window);
+    g_window_manager.show(instance().stack_ref());
     city_has_loaded = false;
 }
 

@@ -87,6 +87,12 @@ xstring ui::message_dialog_base::section() const {
 void ui::message_dialog_base::archive_load(archive arch) {
     autoconfig_window::archive_load(arch);
     defer_relayout = true;
+    stack_group = "window_message_dialog";
+}
+
+void ui::message_dialog_base::on_restore() {
+    g_message_dialog_instance = this;
+    autoconfig_window::on_restore();
 }
 
 void ui::message_dialog_base::init() {
@@ -568,11 +574,7 @@ void ui::message_dialog_base::button_advisor(int advisor) {
 void ui::message_dialog_base::show(xstring text_id, int message_id, void (*background_callback)(void)) {
     init_data(text_id, message_id, background_callback);
 
-    window_type window = {config_name, [](int flags) { g_message_dialog_instance->draw_background(flags); },
-      [](int flags) { g_message_dialog_instance->draw_foreground(flags); },
-      []() { g_message_dialog_instance->ui_handle_mouse(); }};
-    window.stack_group = "window_message_dialog";
-    window_show(&window);
+    g_window_manager.show(stack_ref());
 }
 
 void ui::message_dialog_base::show_city_message(xstring text_id, int message_id, int year, int month, int param1, int param2, int message_advisor, bool use_popup) {
