@@ -16,9 +16,9 @@ enum E_MODE {
     MODE_GROUP,
 };
 
-static void select_item(int id);
+struct window_select_list : window_base {
+    window_select_list() { id = "window_select_list"; }
 
-struct select_list_t {
     int x;
     int y;
     int mode;
@@ -26,61 +26,68 @@ struct select_list_t {
     int num_items;
     xspan<xstring> items;
     void (*callback)(int);
+
+    int item_count() const;
+    void init_group(int px, int py, int text_group, int count, void (*on_select)(int));
+    void init_text(int px, int py, const xspan<xstring>& texts, void (*on_select)(int));
+    void draw_item(int item_id, int item_x, int item_y, int selected);
+    void select_item(int item_id);
+    void draw_background(int flags) override;
+    void draw_foreground(int flags) override;
+    void handle_input() override;
 };
 
-select_list_t g_select_list;
+static window_select_list g_window_select_list;
 
-static int select_list_item_count() {
-    auto &data = g_select_list;
-    if (data.mode == MODE_GROUP) {
-        return data.num_items;
+int window_select_list::item_count() const {
+    if (mode == MODE_GROUP) {
+        return num_items;
     }
-    return (int)data.items.size();
+    return (int)items.size();
 }
 
-static void init_group(int x, int y, int group, int num_items, void (*callback)(int)) {
-    auto &data = g_select_list;
-    data.x = x;
-    data.y = y;
-    data.mode = MODE_GROUP;
-    data.group = group;
-    data.num_items = num_items;
-    data.items = {};
-    data.callback = callback;
+void window_select_list::init_group(int px, int py, int text_group, int count, void (*on_select)(int)) {
+    x = px;
+    y = py;
+    mode = MODE_GROUP;
+    group = text_group;
+    num_items = count;
+    items = {};
+    callback = on_select;
 }
 
-static void init_text(int x, int y, const xspan<xstring> &items, void (*callback)(int)) {
-    auto &data = g_select_list;
-    data.x = x;
-    data.y = y;
-    data.mode = MODE_TEXT;
-    data.num_items = (int)items.size();
-    data.items = items;
-    data.callback = callback;
+void window_select_list::init_text(int px, int py, const xspan<xstring>& texts, void (*on_select)(int)) {
+    x = px;
+    y = py;
+    mode = MODE_TEXT;
+    num_items = (int)texts.size();
+    items = texts;
+    callback = on_select;
 }
 
-static void draw_item(int item_id, int x, int y, int selected) {
-    auto &data = g_select_list;
-
+void window_select_list::draw_item(int item_id, int item_x, int item_y, int selected) {
     color color = selected ? COLOR_FONT_BLUE : COLOR_BLACK;
-    if (data.mode == MODE_GROUP) {
-        ui::text_centered_abs(ui::str(data.group, item_id), {data.x + x, data.y + y}, 190, FONT_SMALL_PLAIN, color);
+    if (mode == MODE_GROUP) {
+        ui::text_centered_abs(ui::str(group, item_id), {x + item_x, y + item_y}, 190, FONT_SMALL_PLAIN, color);
         return;
     }
 
-    if (data.items[item_id].empty()) {
+    if (items[item_id].empty()) {
         return;
     }
-    ui::text_centered_abs(data.items[item_id].c_str(), {data.x + x, data.y + y}, 190, FONT_SMALL_PLAIN, color);
+    ui::text_centered_abs(items[item_id].c_str(), {x + item_x, y + item_y}, 190, FONT_SMALL_PLAIN, color);
 }
 
-static void draw_foreground(int) {
-    auto &data = g_select_list;
-    const int count = select_list_item_count();
+void window_select_list::draw_background(int flags) {
+    window_draw_underlying_window(flags);
+}
+
+void window_select_list::draw_foreground(int) {
+    const int count = item_count();
     assert(count <= MAX_ITEMS_PER_LIST);
-    ui::panel_abs({data.x, data.y}, {13, (20 * count + 24) / 16});
+    ui::panel_abs({x, y}, {13, (20 * count + 24) / 16});
     for (int i = 0; i < count; i++) {
-        const ui::button_state item = ui::invisible_button({data.x + 5, data.y + 8 + 20 * i}, {190, 18});
+        const ui::button_state item = ui::invisible_button({x + 5, y + 8 + 20 * i}, {190, 18});
         draw_item(i, 5, 11 + 20 * i, item.hovered);
         if (item.clicked) {
             select_item(i);
@@ -88,39 +95,26 @@ static void draw_foreground(int) {
     }
 }
 
-static void handle_input() {
+void window_select_list::handle_input() {
     if (ui::handle_input())
         return;
     if (input_go_back_requested())
         window_go_back();
 }
 
-void select_item(int id) {
-    auto &data = g_select_list;
+void window_select_list::select_item(int item_id) {
     window_go_back();
-    if (data.callback) {
-        data.callback(id);
+    if (callback) {
+        callback(item_id);
     }
 }
 
 void window_select_list_show(int x, int y, int group, int num_items, void (*callback)(int)) {
-    window_type window = {
-        "window_select_list",
-        window_draw_underlying_window,
-        draw_foreground,
-        handle_input
-    };
-    init_group(x, y, group, num_items, callback);
-    window_show(&window);
+    g_window_select_list.init_group(x, y, group, num_items, callback);
+    g_window_manager.show(g_window_select_list.stack_ref());
 }
 
 void window_select_list_show_text(int x, int y, const xspan<xstring>& items, void (*callback)(int)) {
-    window_type window = {
-        "window_select_list",
-        window_draw_underlying_window,
-        draw_foreground,
-        handle_input
-    };
-    init_text(x, y, items, callback);
-    window_show(&window);
+    g_window_select_list.init_text(x, y, items, callback);
+    g_window_manager.show(g_window_select_list.stack_ref());
 }
