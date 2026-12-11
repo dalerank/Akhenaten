@@ -622,9 +622,11 @@ void ui::einput::draw(UiFlags flags) {
     _box.text = (uint8_t*)_buffer.data();
     const bool is_readonly = readonly || !!(flags & UiFlags_Readonly);
     if (!_started && !is_readonly) {
-        input_box_start(&_box, (uint8_t*)_buffer.data(), _box.max_length, _allow_punctuation);
         _started = true;
-        ui_state().active_input = this;
+        if (!ui_state().active_input) {
+            input_box_start(&_box, (uint8_t*)_buffer.data(), _box.max_length, _allow_punctuation);
+            ui_state().active_input = this;
+        }
         _last_buffer = _buffer;
     }
 
