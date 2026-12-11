@@ -116,14 +116,14 @@ namespace ui {
         std::stack<widget*> current_widget_stack;
         uint32_t input_window = 0;
         hvector<uint32_t, 4> input_windows;
-        hvector<bool, 8> layer_inputs;
+        hvector<uint8_t, 8> layer_inputs;
         bool world_mouse = false;
 
         bool takes_input(uint32_t window) const {
             return window && std::find(input_windows.begin(), input_windows.end(), window) != input_windows.end();
         }
 
-        bool layer_takes_input() const { return !layer_inputs.empty() && layer_inputs.back(); }
+        bool layer_takes_input() const { return !layer_inputs.empty() && layer_inputs.back() != 0; }
         uint32_t frame = 0;
 
         void reset() {

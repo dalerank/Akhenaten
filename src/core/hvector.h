@@ -17,6 +17,9 @@
 template<typename T, size_t Prealocated, bool WarnOnFull = true>
 class hvector {
 public:
+    static_assert(!std::is_same_v<T, bool>,
+      "hvector<bool> is a bit vector: back() and operator[] would return dangling references");
+
     using value_type = T;
     using size_type = size_t;
     using difference_type = ptrdiff_t;
