@@ -359,7 +359,7 @@ namespace ui {
                 ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground
                                          | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing
                                          | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNav
-                                         | ImGuiWindowFlags_NoScrollWithMouse;
+                                         | ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoMove;
                 if (!inputs) {
                     flags |= ImGuiWindowFlags_NoInputs;
                 }
