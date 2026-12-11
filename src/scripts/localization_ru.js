@@ -1861,4 +1861,5 @@ localization_ru = [
     { key: "#abu_simbel_not_demolishable", text: "Абу-Симбел нельзя снести" }
     { key:"#must_build_on_explored_land", text:"Строить можно только на разведанной земле" }
     { key:"#TR_CONFIG_FOG_OF_WAR", text:"Enhanced: туман войны (неразведанная земля чёрная, вне обзора — затемнена)" }
+    { key:"#ai_governor_tooltip", text:"AI-губернатор: переигрывает миссию с начала по эталонному плану (повторный щелчок — стоп)" }
 ]

@@ -167,6 +167,7 @@ sidebar_window_expanded {
         kingdom_current   : text({pos[11, 480 + 270]})
 
         report_bug        : image_button({pos[114, 480 + 3], path:"pharaoh_general/interface_00086", tooltip:"#report_bug_tooltip", border:3})
+        ai_governor       : image_button({pos[74, 480 + 3], size[36, 36], icon_texture:":akhenaten_36.png", tooltip:"#ai_governor_tooltip", border:3})
     }
 }
 
@@ -223,6 +224,8 @@ function window_build_menu_on_draw(window) {
 
     window.undo_btn.readonly = !__ui_game_can_undo()
     window.goto_problem.readonly = !__city_message_problem_area_count()
+    window.ai_governor.readonly = !__reference_playthrough_available()
+    window.ai_governor.selected = __reference_playthrough_running()
     window.show_overlays.text = ui.sidebar_overlay_link_text()
 
     var flat_enabled = !!game_features.gameui_flat_buildings
@@ -266,6 +269,11 @@ function sidebar_window_expanded_show_messages(window) {
 [es=(sidebar_window_expanded, report_bug)]
 function sidebar_window_expanded_report_bug(window) {
     emit event_show_window{ id: "report_bug_window" }
+}
+
+[es=(sidebar_window_expanded, ai_governor)]
+function sidebar_window_expanded_ai_governor(window) {
+    __reference_playthrough_toggle()
 }
 
 [es=(sidebar_window_expanded, dec_speed)]

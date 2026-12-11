@@ -589,6 +589,7 @@ localization_en = [
   {key:"#report_bug_sent", text:"Reported! Thank you."}
   {key:"#report_bug_error", text:"Error:"}
   {key:"#report_bug_tooltip", text:"Report bug"}
+  {key:"#ai_governor_tooltip", text:"AI governor: replays this mission from the start by its reference plan (click again to stop)"}
   {key:"#scenario_selection_file_schema", text:"Fileschema:"}
   {key:"#features_god_enabled", text:"God Enabled"}
   {key:"#features_city_allow", text:"City allow"}

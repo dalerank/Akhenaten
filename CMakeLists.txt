@@ -1083,6 +1083,7 @@ cmrc_add_resource_library(
 
     ${SCRIPT_FILES}
     ${PROJECT_SOURCE_DIR}/res/akhenaten_72.png
+    ${PROJECT_SOURCE_DIR}/res/akhenaten_36.png
     ${PROJECT_SOURCE_DIR}/res/patreon_48.png
     ${PROJECT_SOURCE_DIR}/res/tutankhamun_48.png
 )

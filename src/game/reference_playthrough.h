@@ -48,6 +48,8 @@ public:
 
     bool load_and_start(int mission);
     void stop();
+    bool has_current_mission() const;
+    void toggle_current_mission();
 
     bool active() const { return _active; }
     bool finished() const { return _finished; }
