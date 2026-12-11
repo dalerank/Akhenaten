@@ -25,6 +25,9 @@ struct rich_text_t {
     int text_height_lines;
     int num_lines;
     int max_scroll_position;
+    bool measured = false;
+    uint32_t measured_text = 0;
+    uint32_t measured_layout = 0;
 
     struct margin_t {
         int16_t left = 0;

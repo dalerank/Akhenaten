@@ -1,6 +1,7 @@
 #include "rich_text.h"
 
 #include "core/calc.h"
+#include "core/crc32.h"
 #include "core/encoding.h"
 #include "core/string.h"
 #include "graphics/font.h"
@@ -13,11 +14,21 @@
 #include "graphics/painter.h"
 
 #include <algorithm>
+#include <cstring>
 
 int rich_text_t::init(pcstr text, vec2i ptext, int width_blocks, int height_blocks, bool adjust_width_on_no_scroll) {
     x_text = ptext.x;
     y_text = ptext.y;
-    if (!num_lines) {
+    const uint32_t text_key = text ? crc32(text, (uint32_t)strlen(text)) : 0;
+    const uintptr_t layout[] = {(uintptr_t)ptext.x, (uintptr_t)ptext.y, (uintptr_t)width_blocks,
+      (uintptr_t)height_blocks, (uintptr_t)adjust_width_on_no_scroll, (uintptr_t)margin.left, (uintptr_t)margin.top,
+      (uintptr_t)margin.right, (uintptr_t)margin.bottom, (uintptr_t)normal_font_def, (uintptr_t)link_font_def};
+    const uint32_t layout_key = crc32(layout, sizeof(layout));
+    if (!measured || text_key != measured_text || layout_key != measured_layout) {
+        const int scroll_position = (measured && text_key != measured_text) ? 0 : dscrollbar.scroll_position;
+        measured = true;
+        measured_text = text_key;
+        measured_layout = layout_key;
         clear_links();
 
         text_height_blocks = height_blocks;
@@ -37,7 +48,7 @@ int rich_text_t::init(pcstr text, vec2i ptext, int width_blocks, int height_bloc
         dscrollbar.pos.x = x_text + 16 * text_width_blocks - 1;
         dscrollbar.pos.y = y_text;
         dscrollbar.height = 16 * text_height_blocks;
-        dscrollbar.init(dscrollbar.scroll_position, num_lines - text_height_lines);
+        dscrollbar.init(scroll_position, num_lines - text_height_lines);
         if (num_lines <= text_height_lines && adjust_width_on_no_scroll) {
             text_width_blocks += 2;
         }
@@ -57,7 +68,7 @@ void rich_text_t::set_fonts(e_font normal_font, e_font link_font) {
 
 void rich_text_t::reset(int scroll_position) {
     scrollbar_reset(&dscrollbar, scroll_position);
-    num_lines = 0;
+    measured = false;
     clear_links();
 }
 
