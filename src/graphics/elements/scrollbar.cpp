@@ -25,7 +25,7 @@ static const scroll_button_images& scroll_images(const scrollbar_t* scrollbar) {
 static void draw_scroll_button(const image_desc& image, vec2i pos) {
     const bool hovered = ui::imgui_hovering_rect(pos, {SCROLL_BUTTON_WIDTH, SCROLL_BUTTON_HEIGHT});
     const int state = hovered ? (ui::imgui_mouse_down() ? 2 : 1) : 0;
-    ui::image_abs(image_id_from_group(image.pack, image.id) + state, pos);
+    ui::image_abs(image.tid() + state, pos);
 }
 
 vec2i scrollbar_button_size() {
