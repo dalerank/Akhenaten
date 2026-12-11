@@ -44,6 +44,7 @@
 #include "js/js_register.h"
 #include "graphics/elements/tooltip.h"
 
+#include <algorithm>
 #include <functional>
 #include <utility>
 #include <mutex>
@@ -310,6 +311,15 @@ void window_figure_register_handler(common_info_window *handler) {
 
 void window_terrain_register_handler(common_info_window *handler) {
     window_info_register_handler_t(g_window_terrain_handlers, handler);
+}
+
+void window_info_unregister_handler(common_info_window* handler) {
+    for (auto* handlers :
+      {g_window_building_handlers, g_window_batalion_handlers, g_window_figure_handlers, g_window_terrain_handlers}) {
+        if (handlers) {
+            handlers->erase(std::remove(handlers->begin(), handlers->end(), handler), handlers->end());
+        }
+    }
 }
 
 vec2i common_info_window::bgsize() const {

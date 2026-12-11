@@ -39,4 +39,5 @@ struct common_info_window : public ui::widget {
 void window_building_register_handler(common_info_window *handler);
 void window_batalion_register_handler(common_info_window *handler);
 void window_figure_register_handler(common_info_window *handler);
-void window_terrain_register_handler(common_info_window *handler);
+void window_terrain_register_handler(common_info_window* handler);
+void window_info_unregister_handler(common_info_window* handler);
