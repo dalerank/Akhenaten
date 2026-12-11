@@ -597,8 +597,7 @@ namespace ui {
                 state.id = item_id(kind, pos, size);
                 ImRect bb((float)pos.x, (float)pos.y, (float)(pos.x + size.x), (float)(pos.y + size.y));
                 if (clip.valid()) {
-                    bb.ClipWithFull(
-                      ImRect((float)clip.mn.x, (float)clip.mn.y, (float)clip.mx.x + 1.0f, (float)clip.mx.y + 1.0f));
+                    bb.ClipWithFull(ImRect((float)clip.mn.x, (float)clip.mn.y, (float)clip.mx.x, (float)clip.mx.y));
                 }
                 ImGui::SetNextItemAllowOverlap();
                 if (!ImGui::ItemAdd(bb, state.id, nullptr, ImGuiItemFlags_NoNav) || bb.GetWidth() <= 0.0f

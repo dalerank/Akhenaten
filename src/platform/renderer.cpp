@@ -646,7 +646,7 @@ bool graphics_renderer_interface::inside_clip_rectangle(vec2i pos) {
         return true;
     }
 
-    return (pos.x > clip.x && pos.y > clip.y && pos.x < (clip.x + clip.w) && pos.y < (clip.y + clip.h));
+    return (pos.x >= clip.x && pos.y >= clip.y && pos.x < (clip.x + clip.w) && pos.y < (clip.y + clip.h));
 }
 
 rect graphics_renderer_interface::clip_rectangle() {
