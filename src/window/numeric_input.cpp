@@ -25,6 +25,7 @@ struct window_numeric_input : public window_base, public vec2i {
     int value;
 
     void init(int px, int py, int digits, int max, void (*on_accept)(int));
+    void draw_background(int flags) override;
     void draw_foreground(int flags) override;
     void handle_input() override;
     void draw_number_button(int bx, int by, int number);
@@ -68,6 +69,10 @@ static bool draw_text_button(vec2i pos, vec2i size, pcstr text) {
     ui::draw::rect(pos, size, c);
     ui::text_centered_abs(text, pos + vec2i{0, 6}, size.x, FONT_SMALL_PLAIN, c);
     return b.clicked;
+}
+
+void window_numeric_input::draw_background(int flags) {
+    window_draw_underlying_window(flags);
 }
 
 void window_numeric_input::draw_foreground(int) {
