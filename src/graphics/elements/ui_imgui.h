@@ -38,6 +38,8 @@ namespace ui {
     void imgui_move_commands_below(size_t from, size_t below);
     void imgui_shutdown();
     uint32_t imgui_item_add(int kind, vec2i pos, vec2i size);
+    void imgui_push_id_scope(const char* key);
+    void imgui_pop_id_scope();
     imgui_button_state imgui_button(int kind, vec2i pos, vec2i size, ::rect clip, imgui_press press);
     imgui_button_state imgui_text_field(int kind, vec2i pos, vec2i size, ::rect clip, const uint8_t* text);
     bool imgui_text_field_focused();

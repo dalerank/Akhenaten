@@ -144,6 +144,12 @@ namespace ui {
             int prev_active_button = -1;
             ImGuiID world_id = 0;
 
+            struct id_scope {
+                ImGuiID seed;
+                int next_item;
+            };
+            ImVector<id_scope> id_scopes;
+
             ImGuiIO* io_for_event() {
                 if (!context) {
                     create_context();
@@ -162,7 +168,11 @@ namespace ui {
                 io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures | ImGuiBackendFlags_RendererHasVtxOffset;
                 io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
                 io.MousePos = ImVec2(-FLT_MAX, -FLT_MAX);
+#ifdef NDEBUG
                 io.ConfigDebugHighlightIdConflicts = false;
+#else
+                io.ConfigDebugHighlightIdConflicts = true;
+#endif
                 io.MouseDoubleClickTime = 0.5f;
                 io.MouseDoubleClickMaxDist = 32.0f;
                 ImGui::SetCurrentContext(previous);
@@ -340,6 +350,7 @@ namespace ui {
                 prev_active_button = context->ActiveIdMouseButton;
                 ImGui::NewFrame();
                 wheel_taken = false;
+                id_scopes.clear();
                 begin_screen_window("##ui", false);
                 frame_open = true;
             }
@@ -540,14 +551,38 @@ namespace ui {
                 draw_list->AddDrawCmd();
             }
 
+            void push_id_scope(const char* key) {
+                if (!frame_open) {
+                    return;
+                }
+                context_scope scope(context);
+                const ImGuiID parent
+                  = id_scopes.empty() ? ImGui::GetCurrentWindow()->IDStack.back() : id_scopes.back().seed;
+                id_scopes.push_back({ImHashStr(key, 0, parent), 0});
+            }
+
+            void pop_id_scope() {
+                if (!id_scopes.empty()) {
+                    id_scopes.pop_back();
+                }
+            }
+
+            ImGuiID item_id(int kind, vec2i pos, vec2i size) {
+                if (!id_scopes.empty()) {
+                    id_scope& scope = id_scopes.back();
+                    const int key[2] = {kind, scope.next_item++};
+                    return ImHashData(key, sizeof(key), scope.seed);
+                }
+                const int key[5] = {kind, pos.x, pos.y, size.x, size.y};
+                return ImHashData(key, sizeof(key), ImGui::GetCurrentWindow()->IDStack.back());
+            }
+
             uint32_t item_add(int kind, vec2i pos, vec2i size) {
                 if (!frame_open) {
                     return 0;
                 }
                 context_scope scope(context);
-                const int key[5] = {kind, pos.x, pos.y, size.x, size.y};
-                ImGuiWindow* window = ImGui::GetCurrentWindow();
-                const ImGuiID id = ImHashData(key, sizeof(key), window->IDStack.back());
+                const ImGuiID id = item_id(kind, pos, size);
                 const ImRect bb((float)pos.x, (float)pos.y, (float)(pos.x + size.x), (float)(pos.y + size.y));
                 ImGui::ItemAdd(bb, id, nullptr, ImGuiItemFlags_NoNav);
                 return id;
@@ -559,9 +594,7 @@ namespace ui {
                     return state;
                 }
                 context_scope scope(context);
-                const int key[5] = {kind, pos.x, pos.y, size.x, size.y};
-                ImGuiWindow* window = ImGui::GetCurrentWindow();
-                state.id = ImHashData(key, sizeof(key), window->IDStack.back());
+                state.id = item_id(kind, pos, size);
                 ImRect bb((float)pos.x, (float)pos.y, (float)(pos.x + size.x), (float)(pos.y + size.y));
                 if (clip.valid()) {
                     bb.ClipWithFull(
@@ -857,6 +890,14 @@ namespace ui {
 
     uint32_t imgui_item_add(int kind, vec2i pos, vec2i size) {
         return g_ui_imgui.item_add(kind, pos, size);
+    }
+
+    void imgui_push_id_scope(const char* key) {
+        g_ui_imgui.push_id_scope(key);
+    }
+
+    void imgui_pop_id_scope() {
+        g_ui_imgui.pop_id_scope();
     }
 
     imgui_button_state imgui_text_field(int kind, vec2i pos, vec2i size, ::rect clip, const uint8_t* text) {

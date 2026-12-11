@@ -38,6 +38,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <optional>
 #include <stack>
 #include <string>
 #include <unordered_set>
@@ -108,7 +109,6 @@ namespace ui {
         enum e_btn_type { unknown = -1, generic = 0, image, arrow };
         e_btn_type type = unknown;
         uint32_t id = 0;
-        uint32_t window = 0;
         bool hovered = false;
         bool held = false;
         generic_button g_button;
@@ -125,21 +125,6 @@ namespace ui {
         }
 
         ::rect clip() const { return type == generic ? g_button.clip : ::rect{{0, 0}, {0, 0}}; }
-
-        pcstr tooltip() const {
-            switch (type) {
-            case generic:
-                return g_button._tooltip.c_str();
-            case image:
-                return i_button._tooltip.c_str();
-            case arrow:
-                return a_button._tooltip.c_str();
-            default:
-                assert(false);
-            }
-
-            return "";
-        }
 
         vec2i pos() const {
             switch (type) {
@@ -177,7 +162,6 @@ namespace ui {
         universal_button(const universal_button& o) {
             type = o.type;
             id = o.id;
-            window = o.window;
             hovered = o.hovered;
             held = o.held;
             switch (type) {
@@ -213,12 +197,10 @@ namespace ui {
 
     struct state {
         std::stack<vec2i> _offset;
-        hvector<universal_button, 32> buttons;
         scrollable_list* keyboard_list = nullptr;
         einput* accept_input = nullptr;
         einput* active_input = nullptr;
         std::stack<widget*> current_widget_stack;
-        uint32_t hovered_button = 0;
         uint32_t input_window = 0;
         hvector<uint32_t, 4> input_windows;
         hvector<bool, 8> layer_inputs;
@@ -238,8 +220,6 @@ namespace ui {
             while (!current_widget_stack.empty()) {
                 current_widget_stack.pop();
             }
-            buttons.clear();
-            hovered_button = 0;
             keyboard_list = nullptr;
             accept_input = nullptr;
             input_windows.clear();
@@ -259,10 +239,8 @@ namespace ui {
     element dummy_element;
 
     template <class T>
-    universal_button& add_button(const T& b) {
-        g_state.buttons.push_back(universal_button(b));
-        universal_button& added = g_state.buttons.back();
-        added.window = imgui_current_window();
+    universal_button add_button(const T& b) {
+        universal_button added(b);
         bool clicked = false;
         bool rclicked = false;
         if (!added.takes_clicks()) {
@@ -273,9 +251,6 @@ namespace ui {
             added.id = state.id;
             added.hovered = state.hovered;
             added.held = state.held;
-            if (state.hovered) {
-                g_state.hovered_button = g_state.buttons.size();
-            }
             if (added.type == universal_button::arrow) {
                 clicked = arrow_button_fires(added.a_button, state);
             } else {
@@ -514,7 +489,6 @@ vec2i ui::current_offset() {
 
 void ui::begin_frame() {
     text_cursor().consume_capture();
-    assert(g_state.buttons.size() < 1000);
     // assert(g_state._offset.size() == 0);
     scroll_list_by_keyboard();
     ++g_state.frame;
@@ -665,7 +639,6 @@ bool ui::world_has_mouse() {
 }
 
 void ui::clear_active_elements() {
-    g_state.buttons.clear();
     g_state.keyboard_list = nullptr;
     g_state.accept_input = nullptr;
 }
@@ -693,14 +666,10 @@ pcstr ui::resource_name(e_resource r) {
     return (pcstr)localization().get_string(23, r);
 }
 
-int ui::button_hover() {
-    return g_state.hovered_button;
-}
-
-generic_button& ui::link(pcstr label, vec2i pos, vec2i size, e_font font, UiFlags flags) {
+generic_button ui::link(pcstr label, vec2i pos, vec2i size, e_font font, UiFlags flags) {
     const vec2i offset = g_state.offset();
 
-    universal_button& added = add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4});
+    universal_button added = add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4});
     auto& gbutton = added.g_button;
     const bool focused = added.hovered;
 
@@ -723,7 +692,7 @@ void splitStringByNewline(const std::string& str, T& result) {
     result.push_back(str.substr(start));
 }
 
-generic_button& ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, UiFlags flags) {
+generic_button ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, UiFlags flags) {
     const bool darkened = !!(flags & UiFlags_Darkened);
     const bool hasbody = !(flags & UiFlags_NoBody);
     const bool hasborder = !(flags & UiFlags_NoBorder);
@@ -739,7 +708,7 @@ generic_button& ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, 
 
     generic_button area{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4};
     area.clip = g_render.clip_rectangle();
-    universal_button& added = add_button(area);
+    universal_button added = add_button(area);
     generic_button& gbutton = added.g_button;
     gbutton.hovered = (added.hovered || selected) && !readonly;
 
@@ -820,10 +789,10 @@ generic_button& ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, 
     return gbutton;
 }
 
-generic_button& ui::large_button(pcstr label, vec2i pos, vec2i size, e_font font, UiFlags flags) {
+generic_button ui::large_button(pcstr label, vec2i pos, vec2i size, e_font font, UiFlags flags) {
     const vec2i offset = g_state.offset();
 
-    universal_button& added = add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4});
+    universal_button added = add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4});
     auto& gbutton = added.g_button;
     const bool subdued = !!(flags & (UiFlags_Darkened | UiFlags_Readonly));
     const bool selected = !!(flags & UiFlags_Selected);
@@ -846,7 +815,7 @@ generic_button& ui::large_button(pcstr label, vec2i pos, vec2i size, e_font font
 ui::button_state ui::sprite_button(image_desc desc, vec2i pos, vec2i size, UiFlags flags) {
     const vec2i p = g_state.offset() + pos;
     const bool enabled = !(flags & UiFlags_Readonly);
-    universal_button& b = add_button(image_button{
+    universal_button b = add_button(image_button{
       p.x, p.y, size.x, size.y, IB_NORMAL, (uint32_t)desc.pack, (uint32_t)desc.id, desc.offset, 0, 0, enabled});
     const button_state state{b.hovered, b.i_button.take_click(), b.i_button.take_rclick()};
 
@@ -881,7 +850,7 @@ void ui::register_input_box(input_box* box) {
 
 ui::button_state ui::invisible_button(vec2i pos, vec2i size) {
     const vec2i offset = g_state.offset();
-    universal_button& b = add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x, size.y});
+    universal_button b = add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x, size.y});
     return {b.hovered, b.g_button.clicked(), b.g_button.rclicked()};
 }
 
@@ -893,19 +862,15 @@ ui::button_state ui::border_button(vec2i pos, vec2i size) {
 
 ui::button_state ui::arrow_image_button(int image_id, vec2i pos, int size) {
     const vec2i offset = g_state.offset();
-    universal_button& b = add_button(arrow_button{offset.x + pos.x, offset.y + pos.y, image_id, size});
+    universal_button b = add_button(arrow_button{offset.x + pos.x, offset.y + pos.y, image_id, size});
     arrow_buttons_draw(b.a_button, false);
     return {b.hovered, b.a_button.clicked(), false};
 }
 
-pcstr ui::button_tooltip(uint32_t id) {
-    return (id < g_state.buttons.size()) ? g_state.buttons[id].tooltip() : "";
-}
-
-image_button& ui::img_button(image_desc desc, vec2i pos, vec2i size, const img_button_offsets offsets, UiFlags flags) {
+image_button ui::img_button(image_desc desc, vec2i pos, vec2i size, const img_button_offsets offsets, UiFlags flags) {
     const vec2i state_offset = g_state.offset();
 
-    universal_button& added
+    universal_button added
       = add_button(image_button{state_offset.x + pos.x, state_offset.y + pos.y, size.x + 4, size.y + 4, IB_NORMAL,
         (uint32_t)desc.pack, (uint32_t)desc.id, offsets.data[0], 0, 0, !(flags & UiFlags_Readonly)});
     auto& ibutton = added.i_button;
@@ -1087,13 +1052,13 @@ void ui::icon(vec2i pos, e_resource res, UiFlags flags) {
     }
 }
 
-arrow_button& ui::arw_button(vec2i pos, bool down, bool tiny, UiFlags_ flags) {
+arrow_button ui::arw_button(vec2i pos, bool down, bool tiny, UiFlags_ flags) {
     const vec2i offset = g_state.offset();
 
     int size = tiny ? 17 : 24;
     arrow_button arrow{offset.x + pos.x, offset.y + pos.y, -1, size};
     arrow.allow_repeat = !!(flags & UiFlags_AllowRepeat);
-    universal_button& added = add_button(arrow);
+    universal_button added = add_button(arrow);
     auto& abutton = added.a_button;
 
     const bool hovered = !(flags & UiFlags_Darkened) && (added.hovered || !!(flags & UiFlags_Selected));
@@ -1323,7 +1288,14 @@ void ui::widget::draw(UiFlags flags) {
         if (use_poffset) {
             g_state._offset.push(poffset);
         }
+        const bool keyed = !e->id.empty();
+        if (keyed) {
+            imgui_push_id_scope(e->id.c_str());
+        }
         e->draw(flags);
+        if (keyed) {
+            imgui_pop_id_scope();
+        }
         if (use_poffset) {
             g_state._offset.pop();
         }
@@ -1998,11 +1970,11 @@ void ui::eimage_button::draw(UiFlags gflags) {
         flags |= UiFlags_Darkened;
     }
 
-    image_button* btn = nullptr;
+    std::optional<image_button> btn;
     if (resolved_image_id >= 0) {
-        btn = &ui::img_button(img_desc, pos, tsize, offsets, flags);
+        btn = ui::img_button(img_desc, pos, tsize, offsets, flags);
     } else if (texture_id > 0) {
-        btn = &ui::img_button({0, 0}, pos, size, offsets, flags);
+        btn = ui::img_button({0, 0}, pos, size, offsets, flags);
         ui::draw::saved_texture(texture_id, scr_pos, size);
         tsize = size;
     } else if (SDL_Texture* icon = icon_texture_by_name(icon_texture)) {
@@ -2010,7 +1982,7 @@ void ui::eimage_button::draw(UiFlags gflags) {
         if (!!(flags & UiFlags_Grayscale)) {
             icon_draw_flags |= ImgFlag_Grayscale;
         }
-        btn = &ui::img_button({0, 0}, pos, size, offsets, flags);
+        btn = ui::img_button({0, 0}, pos, size, offsets, flags);
         ui::draw::texture_icon(icon, scr_pos, size, dimmed ? ALPHA_MASK_SEMI_TRANSPARENT : COLOR_MASK_NONE, scale,
           (ImgFlags)icon_draw_flags);
         tsize = size;
@@ -2056,10 +2028,6 @@ void ui::eimage_button::draw(UiFlags gflags) {
         fire_ui_hover_edge(*this, false, _hover_prev);
         return;
     }
-
-    btn->tooltip(_tooltip);
-    btn->parameter1 = param1;
-    btn->parameter2 = param2;
 
     if (!_tooltip.empty() && btn->hovered) {
         tooltipctx.set(0, _tooltip);
@@ -2454,7 +2422,7 @@ void ui::earrow_button::draw(UiFlags flags) {
     scr_pos = g_state.offset() + pos;
     const UiFlags_ arw_flags = (UiFlags_)(
         ((int)flags & ~(int)UiFlags_AllowRepeat) | (allow_repeat ? (int)UiFlags_AllowRepeat : 0));
-    auto& btn = ui::arw_button(pos, down, tiny, arw_flags);
+    arrow_button btn = ui::arw_button(pos, down, tiny, arw_flags);
 
     const bool clickable = !darkened && !readonly;
     const bool click = btn.clicked();
@@ -2488,10 +2456,10 @@ void ui::egeneric_button::draw(UiFlags gflags) {
         ui::format(button_text, &holder, dyn.to_str().c_str());
     }
 
-    generic_button* btn = nullptr;
+    std::optional<generic_button> btn;
     switch (mode) {
     case 0:
-        btn = &ui::button(button_text, pos, size, {_font, _font_hover}, flags);
+        btn = ui::button(button_text, pos, size, {_font, _font_hover}, flags);
         break;
 
     case 1: {
@@ -2505,7 +2473,7 @@ void ui::egeneric_button::draw(UiFlags gflags) {
         if (_selected) {
             lbflags |= UiFlags_Selected;
         }
-        btn = &ui::large_button(button_text, pos, size, _font, lbflags);
+        btn = ui::large_button(button_text, pos, size, _font, lbflags);
         break;
     }
     }

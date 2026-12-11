@@ -183,16 +183,16 @@ namespace ui {
     void line(bool hline, vec2i npos, int size, color c);
     void border(vec2i pos, vec2i size, color c);
     void icon(vec2i pos, e_resource img, UiFlags flags = UiFlags_None);
-    int button_hover();
 
     inline fonts_vec fonts_def() {
         return {FONT_NORMAL_BLACK_ON_LIGHT, FONT_INVALID};
     }
-    generic_button& button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts = fonts_def(),
+    generic_button button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts = fonts_def(),
       UiFlags flags = UiFlags_None);
-    generic_button& link(pcstr label, vec2i pos, vec2i size, e_font font = FONT_NORMAL_WHITE_ON_DARK,
+    generic_button link(pcstr label, vec2i pos, vec2i size, e_font font = FONT_NORMAL_WHITE_ON_DARK,
       UiFlags flags = UiFlags_None);
-    generic_button& large_button(pcstr label, vec2i pos, vec2i size, e_font font = FONT_NORMAL_BLACK_ON_LIGHT, UiFlags flags = UiFlags_None);
+    generic_button large_button(pcstr label, vec2i pos, vec2i size, e_font font = FONT_NORMAL_BLACK_ON_LIGHT,
+      UiFlags flags = UiFlags_None);
     struct button_state {
         bool hovered = false;
         bool clicked = false;
@@ -203,10 +203,9 @@ namespace ui {
     button_state sprite_button(image_desc desc, vec2i pos, vec2i size, UiFlags flags = UiFlags_None);
     button_state arrow_image_button(int image_id, vec2i pos, int size);
     void register_input_box(::input_box* box);
-    pcstr button_tooltip(uint32_t id);
-    image_button& img_button(image_desc desc, vec2i pos, vec2i size, const img_button_offsets offsets = {},
+    image_button img_button(image_desc desc, vec2i pos, vec2i size, const img_button_offsets offsets = {},
       UiFlags flags = UiFlags_None);
-    arrow_button& arw_button(vec2i pos, bool down, bool tiny = false, UiFlags_ flags = UiFlags_AllowRepeat);
+    arrow_button arw_button(vec2i pos, bool down, bool tiny = false, UiFlags_ flags = UiFlags_AllowRepeat);
     scrollbar_t& scrollbar(scrollbar_t& scrollbar, vec2i pos, int& value, vec2i size = {-1, -1});
     void scrollbar_input(scrollbar_t& scrollbar, vec2i offset, ::rect wheel_area = ::rect{{0, 0}, {0, 0}});
     void fill_rect(vec2i offset, vec2i size, color c);
@@ -914,7 +913,7 @@ namespace ui {
             return ui::label(args...);
         }
         template <typename... Args>
-        generic_button& button(const Args... args) {
+        generic_button button(const Args... args) {
             return ui::button(args...);
         }
         template <typename... Args>
@@ -922,11 +921,11 @@ namespace ui {
             return ui::icon(args...);
         }
         template <typename... Args>
-        void img_button(const Args... args) {
+        image_button img_button(const Args... args) {
             return ui::img_button(args...);
         }
         template <typename... Args>
-        arrow_button& arw_button(const Args... args) {
+        arrow_button arw_button(const Args... args) {
             return ui::arw_button(args...);
         }
         inline void image(image_desc img, vec2i pos) { ui::eimage(img, pos); }

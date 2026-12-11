@@ -210,12 +210,9 @@ int ANK_FUNCTION_UNIFIED(__ui_draw_button)(const bvariant_map &args) {
 
     const bool is_underlying = g_window_manager.underlying_windows_redrawing > 0;
     flags |= is_underlying ? UiFlags_Readonly : UiFlags_None;
-    auto& btn = ui::button(text.c_str(), pos, size, fonts_vec{font, fonth}, (UiFlags)flags);
-    if (!tooltip.empty()) {
-        btn.tooltip(tooltip);
-        if (btn.hovered) {
-            ui::set_tooltip(tooltip);
-        }
+    generic_button btn = ui::button(text.c_str(), pos, size, fonts_vec{font, fonth}, (UiFlags)flags);
+    if (!tooltip.empty() && btn.hovered) {
+        ui::set_tooltip(tooltip);
     }
 
     if (is_underlying) {
@@ -239,7 +236,7 @@ bool __ui_draw_arw_button(vec2i pos, bool down, bool tiny, bool allow_repeat) {
     const bool is_underlying = g_window_manager.underlying_windows_redrawing > 0;
     int flags = is_underlying ? UiFlags_Readonly : UiFlags_None;
     flags |= allow_repeat ? UiFlags_AllowRepeat : UiFlags_None;
-    arrow_button& btn = ui::arw_button(pos, down, tiny, (UiFlags_)flags);
+    arrow_button btn = ui::arw_button(pos, down, tiny, (UiFlags_)flags);
     if (is_underlying) {
         return false;
     }
