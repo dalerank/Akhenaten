@@ -18,14 +18,24 @@
 static void button_era();
 static void button_year();
 
-static void draw_background(int) {
+struct window_editor_start_year : window_base {
+    window_editor_start_year() { id = "window_editor_start_year"; }
+
+    void draw_background(int flags) override;
+    void draw_foreground(int flags) override;
+    void handle_input() override;
+};
+
+static window_editor_start_year g_window_editor_start_year;
+
+void window_editor_start_year::draw_background(int) {
     {
         ui::passive_scope passive;
         window_editor_map_draw_all();
     }
 }
 
-static void draw_foreground(int) {
+void window_editor_start_year::draw_foreground(int) {
     ui::begin_widget(screen_state().dialog_offset);
     ui::panel(vec2i{128, 44}, {20, 10}, UiFlags_PanelOuter);
 
@@ -48,7 +58,7 @@ static void draw_foreground(int) {
     ui::end_widget();
 }
 
-static void handle_input() {
+void window_editor_start_year::handle_input() {
     if (ui::handle_input())
         return;
 
@@ -73,11 +83,5 @@ static void button_year() {
 }
 
 void window_editor_start_year_show(void) {
-    window_type window = {
-        "window_editor_start_year",
-        draw_background,
-        draw_foreground,
-        handle_input
-    };
-    window_show(&window);
+    g_window_manager.show(g_window_editor_start_year.stack_ref());
 }

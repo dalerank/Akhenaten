@@ -16,14 +16,24 @@
 
 static void button_invasion(int id);
 
-static void draw_background(int) {
+struct window_editor_invasions : window_base {
+    window_editor_invasions() { id = "window_editor_invasions"; }
+
+    void draw_background(int flags) override;
+    void draw_foreground(int flags) override;
+    void handle_input() override;
+};
+
+static window_editor_invasions g_window_editor_invasions;
+
+void window_editor_invasions::draw_background(int) {
     {
         ui::passive_scope passive;
         window_editor_map_draw_all();
     }
 }
 
-static void draw_foreground(int) {
+void window_editor_invasions::draw_foreground(int) {
     ui::begin_widget(screen_state().dialog_offset);
     ui::panel(vec2i{0, 0}, {40, 30}, UiFlags_PanelOuter);
     ui::label(44, 15, {20, 12}, FONT_LARGE_BLACK_ON_LIGHT);
@@ -57,7 +67,7 @@ static void draw_foreground(int) {
     ui::end_widget();
 }
 
-static void handle_input() {
+void window_editor_invasions::handle_input() {
     if (ui::handle_input())
         return;
     if (input_go_back_requested())
@@ -69,11 +79,5 @@ static void button_invasion(int id) {
 }
 
 void window_editor_invasions_show(void) {
-    window_type window = {
-        "window_editor_invasions",
-        draw_background,
-        draw_foreground,
-        handle_input
-    };
-    window_show(&window);
+    g_window_manager.show(g_window_editor_invasions.stack_ref());
 }

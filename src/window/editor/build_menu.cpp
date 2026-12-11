@@ -43,15 +43,20 @@ static const int MENU_TYPES[MENU_NUM_ITEMS][MAX_ITEMS_PER_MENU] = {
   {23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, -1},
 };
 
-struct editor_build_menu_data_t {
+struct window_editor_build_menu : window_base {
+    window_editor_build_menu() { id = "window_editor_build_menu"; }
+
     int selected_submenu;
     int num_items;
     int y_offset;
 
-    void reset() { *this = {}; }
+    void init(int submenu);
+    void draw_background(int flags) override;
+    void draw_foreground(int flags) override;
+    void handle_input() override;
 };
 
-static editor_build_menu_data_t g_editor_build_menu_data;
+static window_editor_build_menu g_window_editor_build_menu;
 
 static int count_items(int submenu) {
     int count = 0;
@@ -61,14 +66,13 @@ static int count_items(int submenu) {
     return count;
 }
 
-static void init(int submenu) {
-    auto& data = g_editor_build_menu_data;
-    data.selected_submenu = submenu;
-    data.num_items = count_items(submenu);
-    data.y_offset = Y_MENU_OFFSETS[data.num_items];
+void window_editor_build_menu::init(int submenu) {
+    selected_submenu = submenu;
+    num_items = count_items(submenu);
+    y_offset = Y_MENU_OFFSETS[num_items];
 }
 
-static void draw_background(int) {
+void window_editor_build_menu::draw_background(int) {
     {
         ui::passive_scope passive;
         window_editor_map_draw_panels();
@@ -83,7 +87,7 @@ static int get_sidebar_x_offset(void) {
 }
 
 static void draw_menu_buttons(void) {
-    auto& data = g_editor_build_menu_data;
+    auto& data = g_window_editor_build_menu;
     int x_offset = get_sidebar_x_offset();
     for (int i = 0; i < data.num_items; i++) {
         const vec2i pos{x_offset - 170, data.y_offset + 110 + 24 * i};
@@ -97,12 +101,12 @@ static void draw_menu_buttons(void) {
     }
 }
 
-static void draw_foreground(int) {
+void window_editor_build_menu::draw_foreground(int) {
     window_editor_map_draw();
     draw_menu_buttons();
 }
 
-static void handle_input() {
+void window_editor_build_menu::handle_input() {
     if (ui::handle_input())
         return;
 
@@ -111,7 +115,7 @@ static void handle_input() {
 }
 
 static void button_menu_item(int index) {
-    auto& data = g_editor_build_menu_data;
+    auto& data = g_window_editor_build_menu;
     widget_map_editor_clear_current_tile();
 
     switch (data.selected_submenu) {
@@ -182,16 +186,10 @@ static void button_menu_item(int index) {
 }
 
 void window_editor_build_menu_show(int submenu) {
-    init(submenu);
-    window_type window = {
-        "window_editor_build_menu",
-        draw_background,
-        draw_foreground,
-        handle_input
-    };
-    window_show(&window);
+    g_window_editor_build_menu.init(submenu);
+    g_window_manager.show(g_window_editor_build_menu.stack_ref());
 }
 
 int window_editor_build_menu_open_submenu() {
-    return g_window_manager.window_is("window_editor_build_menu") ? g_editor_build_menu_data.selected_submenu : -1;
+    return g_window_manager.window_is("window_editor_build_menu") ? g_window_editor_build_menu.selected_submenu : -1;
 }

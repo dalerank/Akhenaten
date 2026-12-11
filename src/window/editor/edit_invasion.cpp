@@ -25,30 +25,33 @@ static void button_attack();
 static void button_delete();
 static void button_save();
 
-struct edit_invasion_data_t {
-    int id;
+struct window_editor_edit_invasion : window_base {
+    window_editor_edit_invasion() { id = "window_editor_edit_invasion"; }
+
+    int invasion_id;
     editor_invasion invasion;
 
-    void reset() { *this = {}; }
+    void init(int item_id);
+    void draw_background(int flags) override;
+    void draw_foreground(int flags) override;
+    void handle_input() override;
 };
 
-static edit_invasion_data_t g_edit_invasion_data;
+static window_editor_edit_invasion g_window_editor_edit_invasion;
 
-static void init(int id) {
-    auto& data = g_edit_invasion_data;
-    data.id = id;
-    scenario_editor().invasion_get(id, &data.invasion);
+void window_editor_edit_invasion::init(int item_id) {
+    invasion_id = item_id;
+    scenario_editor().invasion_get(item_id, &invasion);
 }
 
-static void draw_background(int) {
+void window_editor_edit_invasion::draw_background(int) {
     {
         ui::passive_scope passive;
         window_editor_map_draw_all();
     }
 }
 
-static void draw_foreground(int) {
-    auto& data = g_edit_invasion_data;
+void window_editor_edit_invasion::draw_foreground(int) {
     ui::begin_widget(screen_state().dialog_offset);
     ui::panel(vec2i{0, 100}, {38, 11}, UiFlags_PanelOuter);
     ui::label(44, 22, {14, 114}, FONT_LARGE_BLACK_ON_LIGHT);
@@ -56,30 +59,30 @@ static void draw_foreground(int) {
     if (ui::border_button({30, 152}, {60, 25}).clicked) {
         button_year();
     }
-    ui::label_number_centered(data.invasion.year, '+', " ", {30, 158}, 60, FONT_NORMAL_BLACK_ON_LIGHT);
-    ui::label_year(scenario().start_year + data.invasion.year, {100, 158}, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_number_centered(invasion.year, '+', " ", {30, 158}, 60, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_year(scenario().start_year + invasion.year, {100, 158}, FONT_NORMAL_BLACK_ON_LIGHT);
 
     if (ui::border_button({200, 152}, {80, 25}).clicked) {
         button_amount();
     }
-    ui::label_number_centered(data.invasion.amount, '@', " ", {200, 158}, 80, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_number_centered(invasion.amount, '@', " ", {200, 158}, 80, FONT_NORMAL_BLACK_ON_LIGHT);
 
     if (ui::border_button({320, 152}, {200, 25}).clicked) {
         button_type();
     }
-    ui::label(34, data.invasion.type, {320, 158}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 200);
+    ui::label(34, invasion.type, {320, 158}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 200);
 
-    if (data.invasion.type != INVASION_TYPE_DISTANT_BATTLE) {
+    if (invasion.type != INVASION_TYPE_DISTANT_BATTLE) {
         ui::label(44, 27, {40, 196}, FONT_NORMAL_BLACK_ON_LIGHT);
         if (ui::border_button({130, 190}, {190, 25}).clicked) {
             button_from();
         }
-        ui::label(35, data.invasion.from, {130, 196}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 190);
+        ui::label(35, invasion.from, {130, 196}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 190);
 
         if (ui::border_button({341, 190}, {220, 25}).clicked) {
             button_attack();
         }
-        ui::label(36, data.invasion.attack_type, {341, 196}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 220);
+        ui::label(36, invasion.attack_type, {341, 196}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 220);
     }
 
     if (ui::border_button({310, 230}, {100, 25}).clicked) {
@@ -95,8 +98,7 @@ static void draw_foreground(int) {
     ui::end_widget();
 }
 
-static void handle_input() {
-    auto& data = g_edit_invasion_data;
+void window_editor_edit_invasion::handle_input() {
     if (ui::handle_input())
         return;
     if (input_go_back_requested())
@@ -104,7 +106,7 @@ static void handle_input() {
 }
 
 static void set_year(int value) {
-    auto& data = g_edit_invasion_data;
+    auto& data = g_window_editor_edit_invasion;
     data.invasion.year = value;
 }
 
@@ -114,7 +116,7 @@ static void button_year() {
 }
 
 static void set_amount(int value) {
-    auto& data = g_edit_invasion_data;
+    auto& data = g_window_editor_edit_invasion;
     data.invasion.amount = value;
 }
 
@@ -124,7 +126,7 @@ static void button_amount() {
 }
 
 static void set_type(int value) {
-    auto& data = g_edit_invasion_data;
+    auto& data = g_window_editor_edit_invasion;
     data.invasion.type = value == 3 ? 4 : value;
 }
 
@@ -134,48 +136,42 @@ static void button_type() {
 }
 
 static void set_from(int value) {
-    auto& data = g_edit_invasion_data;
+    auto& data = g_window_editor_edit_invasion;
     data.invasion.from = value;
 }
 
 static void button_from() {
-    auto& data = g_edit_invasion_data;
+    auto& data = g_window_editor_edit_invasion;
     if (data.invasion.type != INVASION_TYPE_DISTANT_BATTLE)
         window_select_list_show(screen_state().dialog_offset.x + 330, screen_state().dialog_offset.y + 50, 35, 9,
           set_from);
 }
 
 static void set_attack(int value) {
-    auto& data = g_edit_invasion_data;
+    auto& data = g_window_editor_edit_invasion;
     data.invasion.attack_type = (e_formation_attack_type)value;
 }
 
 static void button_attack() {
-    auto& data = g_edit_invasion_data;
+    auto& data = g_window_editor_edit_invasion;
     if (data.invasion.type != INVASION_TYPE_DISTANT_BATTLE)
         window_select_list_show(screen_state().dialog_offset.x + 120, screen_state().dialog_offset.y + 120, 36, 5,
           set_attack);
 }
 
 static void button_delete() {
-    auto& data = g_edit_invasion_data;
-    scenario_editor().invasion_delete(data.id);
+    auto& data = g_window_editor_edit_invasion;
+    scenario_editor().invasion_delete(data.invasion_id);
     window_editor_invasions_show();
 }
 
 static void button_save() {
-    auto& data = g_edit_invasion_data;
-    scenario_editor().invasion_save(data.id, &data.invasion);
+    auto& data = g_window_editor_edit_invasion;
+    scenario_editor().invasion_save(data.invasion_id, &data.invasion);
     window_editor_invasions_show();
 }
 
 void window_editor_edit_invasion_show(int id) {
-    window_type window = {
-        "window_editor_edit_invasion",
-        draw_background,
-        draw_foreground,
-        handle_input
-    };
-    init(id);
-    window_show(&window);
+    g_window_editor_edit_invasion.init(id);
+    g_window_manager.show(g_window_editor_edit_invasion.stack_ref());
 }

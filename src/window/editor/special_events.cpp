@@ -28,14 +28,24 @@ static void button_iron_mine_toggle();
 static void button_clay_pit_toggle();
 
 
-static void draw_background(int) {
+struct window_editor_special_events : window_base {
+    window_editor_special_events() { id = "window_editor_special_events"; }
+
+    void draw_background(int flags) override;
+    void draw_foreground(int flags) override;
+    void handle_input() override;
+};
+
+static window_editor_special_events g_window_editor_special_events;
+
+void window_editor_special_events::draw_background(int) {
     {
         ui::passive_scope passive;
         window_editor_map_draw_all();
     }
 }
 
-static void draw_foreground(int) {
+void window_editor_special_events::draw_foreground(int) {
     ui::begin_widget(screen_state().dialog_offset);
     ui::panel(vec2i{16, 32}, {30, 26}, UiFlags_PanelOuter);
 
@@ -137,7 +147,7 @@ static void draw_foreground(int) {
     ui::end_widget();
 }
 
-static void handle_input() {
+void window_editor_special_events::handle_input() {
     if (ui::handle_input())
         return;
     if (input_go_back_requested())
@@ -191,11 +201,5 @@ static void button_clay_pit_toggle() {
 }
 
 void window_editor_special_events_show(void) {
-    window_type window = {
-        "window_editor_special_events",
-        draw_background,
-        draw_foreground,
-        handle_input
-    };
-    window_show(&window);
+    g_window_manager.show(g_window_editor_special_events.stack_ref());
 }

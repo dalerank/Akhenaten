@@ -18,6 +18,10 @@ struct window_type {
     xstring stack_group;
 };
 
+struct window_base;
+
+using window_ref = std::shared_ptr<window_base>;
+
 struct window_base {
     xstring id;
     bool sim_time_runs = false;
@@ -31,9 +35,8 @@ struct window_base {
     virtual void handle_input() {}
     virtual void draw_tooltip(tooltip_context* c) {}
     virtual void on_restore();
+    window_ref stack_ref();
 };
-
-using window_ref = std::shared_ptr<window_base>;
 
 constexpr int window_stack_capacity = 6;
 

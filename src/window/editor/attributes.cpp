@@ -47,39 +47,42 @@ static void change_climate();
 static void change_image(int forward);
 
 
-static input_box scenario_description_input = {92, 40, 19, 2, FONT_NORMAL_WHITE_ON_DARK};
+struct window_editor_attributes : window_base {
+    window_editor_attributes() { id = "window_editor_attributes"; }
 
-struct editor_attributes_data_t {
+    input_box scenario_description_input = {92, 40, 19, 2, FONT_NORMAL_WHITE_ON_DARK};
     int is_paused;
     bstring64 subtitle;
 
-    void reset() { *this = {}; }
+    void draw_background(int flags) override;
+    void draw_foreground(int flags) override;
+    void handle_input() override;
 };
 
-static editor_attributes_data_t g_editor_attributes_data;
+static window_editor_attributes g_window_editor_attributes;
 
 static void start(void) {
-    auto& data = g_editor_attributes_data;
+    auto& data = g_window_editor_attributes;
     if (data.is_paused)
-        input_box_resume(&scenario_description_input);
+        input_box_resume(&data.scenario_description_input);
     else {
         data.subtitle = scenario().subtitle.c_str();
-        input_box_start(&scenario_description_input, (uint8_t *)data.subtitle.data(), MAX_SUBTITLE - 1, 1);
+        input_box_start(&data.scenario_description_input, (uint8_t*)data.subtitle.data(), MAX_SUBTITLE - 1, 1);
     }
 }
 
 static void stop(int paused) {
-    auto& data = g_editor_attributes_data;
+    auto& data = g_window_editor_attributes;
     if (paused)
-        input_box_pause(&scenario_description_input);
+        input_box_pause(&data.scenario_description_input);
     else {
-        input_box_stop(&scenario_description_input);
+        input_box_stop(&data.scenario_description_input);
     }
     data.is_paused = paused;
     scenario_editor().update_subtitle(data.subtitle.c_str());
 }
 
-static void draw_background(int) {
+void window_editor_attributes::draw_background(int) {
     {
         ui::passive_scope passive;
         window_editor_map_draw_all();
@@ -87,8 +90,7 @@ static void draw_background(int) {
     widget_sidebar_editor_buttons(2);
 }
 
-static void draw_foreground(int) {
-    auto& data = g_editor_attributes_data;
+void window_editor_attributes::draw_foreground(int) {
     ui::begin_widget(screen_state().dialog_offset);
     ui::panel(vec2i{0, 28}, {30, 28}, UiFlags_PanelOuter);
 
@@ -187,7 +189,7 @@ static void draw_foreground(int) {
     ui::end_widget();
 }
 
-static void handle_input() {
+void window_editor_attributes::handle_input() {
     if (ui::handle_input())
         return;
     if (input_go_back_requested()) {
@@ -277,12 +279,6 @@ static void change_image(int forward) {
 }
 
 void window_editor_attributes_show(void) {
-    static window_type window = {
-        "window_editor_attributes",
-        draw_background,
-        draw_foreground,
-        handle_input
-    };
     start();
-    window_show(&window);
+    g_window_manager.show(g_window_editor_attributes.stack_ref());
 }

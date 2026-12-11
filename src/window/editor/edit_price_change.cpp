@@ -23,30 +23,33 @@ static void button_amount();
 static void button_delete();
 static void button_save();
 
-struct edit_price_change_data_t {
-    int id;
+struct window_editor_edit_price_change : window_base {
+    window_editor_edit_price_change() { id = "window_editor_edit_price_change"; }
+
+    int price_change_id;
     editor_price_change price_change;
 
-    void reset() { *this = {}; }
+    void init(int item_id);
+    void draw_background(int flags) override;
+    void draw_foreground(int flags) override;
+    void handle_input() override;
 };
 
-static edit_price_change_data_t g_edit_price_change_data;
+static window_editor_edit_price_change g_window_editor_edit_price_change;
 
-static void init(int id) {
-    auto& data = g_edit_price_change_data;
-    data.id = id;
-    scenario_editor().price_change_get(id, &data.price_change);
+void window_editor_edit_price_change::init(int item_id) {
+    price_change_id = item_id;
+    scenario_editor().price_change_get(item_id, &price_change);
 }
 
-static void draw_background(int) {
+void window_editor_edit_price_change::draw_background(int) {
     {
         ui::passive_scope passive;
         window_editor_map_draw_all();
     }
 }
 
-static void draw_foreground(int) {
-    auto& data = g_edit_price_change_data;
+void window_editor_edit_price_change::draw_foreground(int) {
     ui::begin_widget(screen_state().dialog_offset);
     ui::panel(vec2i{0, 100}, {38, 11}, UiFlags_PanelOuter);
     ui::label(44, 95, {20, 114}, FONT_LARGE_BLACK_ON_LIGHT);
@@ -54,24 +57,23 @@ static void draw_foreground(int) {
     if (ui::border_button({30, 152}, {60, 25}).clicked) {
         button_year();
     }
-    ui::label_number_centered(data.price_change.year, '+', " ", {30, 158}, 60, FONT_NORMAL_BLACK_ON_LIGHT);
-    ui::label_year(scenario().start_year + data.price_change.year, {100, 158}, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_number_centered(price_change.year, '+', " ", {30, 158}, 60, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_year(scenario().start_year + price_change.year, {100, 158}, FONT_NORMAL_BLACK_ON_LIGHT);
 
     if (ui::border_button({240, 152}, {120, 25}).clicked) {
         button_resource();
     }
-    ui::label(23, data.price_change.resource, {240, 158}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 120);
+    ui::label(23, price_change.resource, {240, 158}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 120);
 
     if (ui::border_button({100, 192}, {200, 25}).clicked) {
         button_toggle_rise();
     }
-    ui::label(44, data.price_change.is_rise ? 104 : 103, {100, 198}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered,
-      200);
+    ui::label(44, price_change.is_rise ? 104 : 103, {100, 198}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 200);
 
     if (ui::border_button({350, 192}, {100, 25}).clicked) {
         button_amount();
     }
-    ui::label_number_centered(data.price_change.amount, '@', " ", {350, 198}, 100, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_number_centered(price_change.amount, '@', " ", {350, 198}, 100, FONT_NORMAL_BLACK_ON_LIGHT);
 
     if (ui::border_button({30, 230}, {250, 25}).clicked) {
         button_delete();
@@ -86,8 +88,7 @@ static void draw_foreground(int) {
     ui::end_widget();
 }
 
-static void handle_input() {
-    auto& data = g_edit_price_change_data;
+void window_editor_edit_price_change::handle_input() {
     if (ui::handle_input()) {
         return;
     }
@@ -98,7 +99,7 @@ static void handle_input() {
 }
 
 static void set_year(int value) {
-    auto& data = g_edit_price_change_data;
+    auto& data = g_window_editor_edit_price_change;
     data.price_change.year = value;
 }
 
@@ -108,7 +109,7 @@ static void button_year() {
 }
 
 static void set_resource(int value) {
-    auto& data = g_edit_price_change_data;
+    auto& data = g_window_editor_edit_price_change;
     data.price_change.resource = (e_resource)value;
 }
 
@@ -118,12 +119,12 @@ static void button_resource() {
 }
 
 static void button_toggle_rise() {
-    auto& data = g_edit_price_change_data;
+    auto& data = g_window_editor_edit_price_change;
     data.price_change.is_rise = !data.price_change.is_rise;
 }
 
 static void set_amount(int value) {
-    auto& data = g_edit_price_change_data;
+    auto& data = g_window_editor_edit_price_change;
     data.price_change.amount = value;
 }
 
@@ -133,24 +134,18 @@ static void button_amount() {
 }
 
 static void button_delete() {
-    auto& data = g_edit_price_change_data;
-    scenario_editor().price_change_delete(data.id);
+    auto& data = g_window_editor_edit_price_change;
+    scenario_editor().price_change_delete(data.price_change_id);
     window_editor_price_changes_show();
 }
 
 static void button_save() {
-    auto& data = g_edit_price_change_data;
-    scenario_editor().price_change_save(data.id, &data.price_change);
+    auto& data = g_window_editor_edit_price_change;
+    scenario_editor().price_change_save(data.price_change_id, &data.price_change);
     window_editor_price_changes_show();
 }
 
 void window_editor_edit_price_change_show(int id) {
-    window_type window = {
-        "window_editor_edit_price_change",
-        draw_background,
-        draw_foreground,
-        handle_input
-    };
-    init(id);
-    window_show(&window);
+    g_window_editor_edit_price_change.init(id);
+    g_window_manager.show(g_window_editor_edit_price_change.stack_ref());
 }

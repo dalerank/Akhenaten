@@ -59,6 +59,10 @@ void window_base::on_restore() {
     ui::event(event_window_back{vec2i{0, 0}}, id.c_str(), "on_restore");
 }
 
+window_ref window_base::stack_ref() {
+    return window_ref(window_ref{}, this);
+}
+
 static void reset_input() {
     touch_input().reset(true);
     scroll_state().stop();

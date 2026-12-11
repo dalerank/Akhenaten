@@ -25,14 +25,26 @@ static void button_wheat();
 static void button_flotsam();
 static void button_milestone(int milestone_pct);
 
-static void draw_background(int) {
+struct window_editor_starting_conditions : window_base {
+    window_editor_starting_conditions() { id = "window_editor_starting_conditions"; }
+
+    int dialog_milestone_pct = 0;
+
+    void draw_background(int flags) override;
+    void draw_foreground(int flags) override;
+    void handle_input() override;
+};
+
+static window_editor_starting_conditions g_window_editor_starting_conditions;
+
+void window_editor_starting_conditions::draw_background(int) {
     {
         ui::passive_scope passive;
         window_editor_map_draw_all();
     }
 }
 
-static void draw_foreground(int) {
+void window_editor_starting_conditions::draw_foreground(int) {
     ui::begin_widget(screen_state().dialog_offset);
     ui::panel(vec2i{0, 28}, {30, 28}, UiFlags_PanelOuter);
 
@@ -101,7 +113,7 @@ static void draw_foreground(int) {
     ui::end_widget();
 }
 
-static void handle_input() {
+void window_editor_starting_conditions::handle_input() {
     if (ui::handle_input())
         return;
     if (input_go_back_requested())
@@ -135,23 +147,16 @@ static void button_flotsam() {
     scenario_editor().toggle_flotsam();
 }
 
-static int dialog_milestone_pct;
 static void set_milestone_year(int value) {
-    scenario_editor().set_milestone_year(dialog_milestone_pct, value);
+    scenario_editor().set_milestone_year(g_window_editor_starting_conditions.dialog_milestone_pct, value);
 }
 
 static void button_milestone(int milestone_pct) {
-    dialog_milestone_pct = milestone_pct;
+    g_window_editor_starting_conditions.dialog_milestone_pct = milestone_pct;
     window_numeric_input_show(screen_state().dialog_offset.x + 120, screen_state().dialog_offset.y + 210, 3, 999,
       set_milestone_year);
 }
 
 void window_editor_starting_conditions_show(void) {
-    window_type window = {
-        "window_editor_starting_conditions",
-        draw_background,
-        draw_foreground,
-        handle_input
-    };
-    window_show(&window);
+    g_window_manager.show(g_window_editor_starting_conditions.stack_ref());
 }

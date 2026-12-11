@@ -21,8 +21,6 @@
 #include "window/popup_dialog.h"
 #include "graphics/render_device.h"
 
-static int city_view_dirty;
-
 static void sidebar_hud_draw(void (*draw)()) {
     const int sidebar_x = sidebar_common_get_x_offset_expanded();
     ui::hud_scope hud("sidebar", {sidebar_x, TOP_MENU_HEIGHT},
@@ -30,14 +28,31 @@ static void sidebar_hud_draw(void (*draw)()) {
     draw();
 }
 
-static void draw_background(int) {
+struct window_editor_map : window_base {
+    window_editor_map() {
+        id = "window_editor_map";
+        sim_time_runs = true;
+    }
+
+    int city_view_dirty = 0;
+
+    void draw_background(int flags) override;
+    void draw_foreground(int flags) override;
+    void handle_input() override;
+    void draw_cancel_construction();
+    void clear_city_view();
+};
+
+static window_editor_map g_window_editor_map;
+
+void window_editor_map::draw_background(int) {
     g_render.clear_screen();
     sidebar_hud_draw(widget_sidebar_editor_draw_background);
     ui::hud_scope hud("top_menu", {0, 0}, {screen_width(), TOP_MENU_HEIGHT});
     js_call_event_handlers("top_menu_editor_draw", {});
 }
 
-static void draw_cancel_construction() {
+void window_editor_map::draw_cancel_construction() {
     if (!input::is_touch() || !editor_tool().is_active()) {
         return;
     }
@@ -48,7 +63,7 @@ static void draw_cancel_construction() {
     city_view_dirty = 1;
 }
 
-static void clear_city_view() {
+void window_editor_map::clear_city_view() {
     if (city_view_dirty) {
         g_render.clear_screen();
     }
@@ -56,7 +71,7 @@ static void clear_city_view() {
     city_view_dirty = 0;
 }
 
-static void draw_foreground(int) {
+void window_editor_map::draw_foreground(int) {
     clear_city_view();
     ui::world_item();
     sidebar_hud_draw(widget_sidebar_editor_draw_foreground);
@@ -65,18 +80,18 @@ static void draw_foreground(int) {
         draw_cancel_construction();
 }
 
-static void handle_input() {
+void window_editor_map::handle_input() {
     js_call_event_handlers("top_menu_editor_handle_input", {});
     widget_map_editor_handle_input();
 }
 
 void window_editor_map_draw_all(void) {
-    draw_background(0);
-    draw_foreground(0);
+    g_window_editor_map.draw_background(0);
+    g_window_editor_map.draw_foreground(0);
 }
 
 void window_editor_map_draw_panels(void) {
-    draw_background(0);
+    g_window_editor_map.draw_background(0);
 }
 
 void window_editor_map_draw(void) {
@@ -84,12 +99,5 @@ void window_editor_map_draw(void) {
 }
 
 void window_editor_map_show(void) {
-    static window_type window = {
-        "window_editor_map",
-        draw_background,
-        draw_foreground,
-        handle_input
-    };
-    window.sim_time_runs = true;
-    window_show(&window);
+    g_window_manager.show(g_window_editor_map.stack_ref());
 }

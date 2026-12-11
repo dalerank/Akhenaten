@@ -31,43 +31,49 @@ const static int EMPIRE_HEIGHT = 1600 + 136 + 20;
 static void button_change_empire(int is_down);
 static void button_ok();
 
-struct window_empire_t {
+struct window_editor_empire : window_base {
+    window_editor_empire() { id = "window_editor_empire"; }
+
     vec2i p_min;
     vec2i p_max;
     vec2i draw_offset;
     int is_scrolling;
     int finished_scroll;
     int show_battle_objects;
+
+    void draw_background(int flags) override;
+    void draw_foreground(int flags) override;
+    void handle_input() override;
 };
 
-window_empire_t g_window_empire;
+static window_editor_empire g_window_editor_empire;
 
 static void init() {
-    auto &data = g_window_empire;
+    auto& data = g_window_editor_empire;
 
-    events::subscribe([] (event_editor_toggle_battle_info ev) {
-        auto &data = g_window_empire;
+    events::subscribe([](event_editor_toggle_battle_info ev) {
+        auto& data = g_window_editor_empire;
         data.show_battle_objects = !data.show_battle_objects;
     });
 }
 
 static int map_viewport_width() {
-    auto &data = g_window_empire;
+    auto& data = g_window_editor_empire;
     return (data.p_max - data.p_min).x - 32;
 }
 
 static int map_viewport_height() {
-    auto &data = g_window_empire;
+    auto& data = g_window_editor_empire;
     return (data.p_max - data.p_min).y - 136;
 }
 
 static vec2i map_viewport_psize() {
-    auto &data = g_window_empire;
+    auto& data = g_window_editor_empire;
     return (data.p_max - data.p_min);
 }
 
 static void draw_paneling() {
-    auto& data = g_window_empire;
+    auto& data = g_window_editor_empire;
     int image_base = image_id_from_group(GROUP_EDITOR_EMPIRE_PANELS);
     // bottom panel background
     ui::draw::clip(data.p_min, map_viewport_psize());
@@ -101,17 +107,15 @@ static void draw_paneling() {
     ui::draw::clip_reset();
 }
 
-static void draw_background(int) {
-    auto &data = g_window_empire;
-
+void window_editor_empire::draw_background(int) {
     int s_width = screen_width();
     int s_height = screen_height();
-    data.p_min.x = s_width <= EMPIRE_WIDTH ? 0 : (s_width - EMPIRE_WIDTH) / 2;
-    data.p_max.x = s_width <= EMPIRE_WIDTH ? s_width : data.p_min.x + EMPIRE_WIDTH;
-    data.p_min.y = s_height <= EMPIRE_HEIGHT ? 0 : (s_height - EMPIRE_HEIGHT) / 2;
-    data.p_max.y = s_height <= EMPIRE_HEIGHT ? s_height : data.p_min.y + EMPIRE_HEIGHT;
+    p_min.x = s_width <= EMPIRE_WIDTH ? 0 : (s_width - EMPIRE_WIDTH) / 2;
+    p_max.x = s_width <= EMPIRE_WIDTH ? s_width : p_min.x + EMPIRE_WIDTH;
+    p_min.y = s_height <= EMPIRE_HEIGHT ? 0 : (s_height - EMPIRE_HEIGHT) / 2;
+    p_max.y = s_height <= EMPIRE_HEIGHT ? s_height : p_min.y + EMPIRE_HEIGHT;
 
-    if (data.p_min.x || data.p_min.y) {
+    if (p_min.x || p_min.y) {
         g_render.clear_screen();
     }
 
@@ -125,7 +129,7 @@ static void draw_shadowed_number(int value, int x, int y, color color) {
 }
 
 static void draw_empire_object(int object_index, const empire_object &obj) {
-    auto& data = g_window_empire;
+    auto& data = g_window_editor_empire;
     vec2i pos = obj.pos;
     int image_id = obj.image_id;
 
@@ -158,7 +162,7 @@ static void draw_empire_object(int object_index, const empire_object &obj) {
 }
 
 static void window_editor_draw_map() {
-    auto& data = g_window_empire;
+    auto& data = g_window_editor_empire;
     int viewport_width = map_viewport_width();
     int viewport_height = map_viewport_height();
     ui::draw::clip(vec2i{data.p_min.x + 16, data.p_min.y + 16}, vec2i{viewport_width, viewport_height});
@@ -202,7 +206,7 @@ static void draw_resource(int resource, int trade_max, int x_offset, int y_offse
 }
 
 static void draw_city_info(const empire_city* city) {
-    auto &data = g_window_empire;
+    auto& data = g_window_editor_empire;
     int x_offset = data.p_min.x + 28;
     int y_offset = data.p_max.y - 85;
 
@@ -257,7 +261,7 @@ static void draw_city_info(const empire_city* city) {
 }
 
 static void draw_panel_buttons(const empire_city* city) {
-    auto &data = g_window_empire;
+    auto& data = g_window_editor_empire;
     if (ui::arrow_image_button(17, {8, 48}, 24).clicked) {
         button_change_empire(1);
     }
@@ -279,7 +283,7 @@ static void draw_panel_buttons(const empire_city* city) {
     ui::label(44, 7, {data.p_min.x + 104, data.p_max.y - 45}, FONT_NORMAL_BLACK_ON_DARK, UiFlags_AlignCentered, 100);
 }
 
-static void draw_foreground(int) {
+void window_editor_empire::draw_foreground(int) {
     editor_check_zoo_resources();
     window_editor_draw_map();
 
@@ -295,12 +299,12 @@ static void draw_foreground(int) {
 }
 
 static int is_outside_map(int x, int y) {
-    auto &data = g_window_empire;
+    auto& data = g_window_editor_empire;
     return (x < data.p_min.x + 16 || x >= data.p_max.x - 16 || y < data.p_min.y + 16 || y >= data.p_max.y - 120);
 }
 
 static void determine_selected_object() {
-    auto &data = g_window_empire;
+    auto& data = g_window_editor_empire;
     using input::mouse_button;
     const vec2i m = input::mouse_pos();
     const bool released = input::released(mouse_button::left) && !input::taken_by_ui(mouse_button::left);
@@ -311,8 +315,7 @@ static void determine_selected_object() {
     empire_map().select_object(vec2i{m.x - data.p_min.x - 16, m.y - data.p_min.y - 16});
 }
 
-static void handle_input() {
-    auto &data = g_window_empire;
+void window_editor_empire::handle_input() {
     vec2i position = scroll_state().intent(scroll_t::type::empire).delta;
     if (position.x || position.y) {
         empire_map().scroll_map(position);
@@ -322,13 +325,13 @@ static void handle_input() {
         const touch_t* t = touch_input().earliest();
         if (!is_outside_map(t->current_point.x, t->current_point.y)) {
             if (t->has_started) {
-                data.is_scrolling = 1;
+                is_scrolling = 1;
                 scroll_state().drag_start(scroll_t::drag_source::touch);
             }
         }
         if (t->has_ended) {
-            data.is_scrolling = 0;
-            data.finished_scroll = !t->was_click();
+            is_scrolling = 0;
+            finished_scroll = !t->was_click();
             scroll_state().drag_end();
         }
     }
@@ -350,12 +353,6 @@ static void button_ok() {
 }
 
 void window_editor_empire_show(void) {
-    static window_type window = {
-        "window_editor_empire",
-        draw_background,
-        draw_foreground,
-        handle_input
-    };
     init();
-    window_show(&window);
+    g_window_manager.show(g_window_editor_empire.stack_ref());
 }

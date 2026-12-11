@@ -29,7 +29,6 @@ struct autoconfig_window : public ui::widget, public window_base {
 
     void enqueue_event(xstring sub_event, bvariant_map payload);
     void fire_pending_events();
-    window_ref stack_ref();
 
     bool _is_inited = false;
     bool allow_rmb_goback = false;

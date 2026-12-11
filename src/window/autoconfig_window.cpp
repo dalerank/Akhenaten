@@ -166,10 +166,6 @@ void autoconfig_window::handle_input() {
     ui_handle_mouse();
 }
 
-window_ref autoconfig_window::stack_ref() {
-    return window_ref(window_ref{}, this);
-}
-
 void autoconfig_window::ui_draw_foreground(UiFlags flags) {
     OZZY_PROFILER_FUNCTION();
 

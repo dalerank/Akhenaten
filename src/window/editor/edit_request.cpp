@@ -25,30 +25,33 @@ static void button_kingdom();
 static void button_delete();
 static void button_save();
 
-struct edit_request_data_t {
-    int id;
+struct window_editor_edit_request : window_base {
+    window_editor_edit_request() { id = "window_editor_edit_request"; }
+
+    int request_id;
     editor_request request;
 
-    void reset() { *this = {}; }
+    void init(int item_id);
+    void draw_background(int flags) override;
+    void draw_foreground(int flags) override;
+    void handle_input() override;
 };
 
-static edit_request_data_t g_edit_request_data;
+static window_editor_edit_request g_window_editor_edit_request;
 
-static void init(int id) {
-    auto& data = g_edit_request_data;
-    data.id = id;
-    scenario_editor().request_get(id, &data.request);
+void window_editor_edit_request::init(int item_id) {
+    request_id = item_id;
+    scenario_editor().request_get(item_id, &request);
 }
 
-static void draw_background(int) {
+void window_editor_edit_request::draw_background(int) {
     {
         ui::passive_scope passive;
         window_editor_map_draw_all();
     }
 }
 
-static void draw_foreground(int) {
-    auto& data = g_edit_request_data;
+void window_editor_edit_request::draw_foreground(int) {
     ui::begin_widget(screen_state().dialog_offset);
     ui::panel(vec2i{0, 100}, {38, 11}, UiFlags_PanelOuter);
     ui::label(44, 21, {14, 114}, FONT_LARGE_BLACK_ON_LIGHT);
@@ -56,31 +59,31 @@ static void draw_foreground(int) {
     if (ui::border_button({30, 152}, {60, 25}).clicked) {
         button_year();
     }
-    ui::label_number_centered(data.request.year, '+', " ", {30, 158}, 60, FONT_NORMAL_BLACK_ON_LIGHT);
-    ui::label_year(scenario().start_year + data.request.year, {110, 158}, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_number_centered(request.year, '+', " ", {30, 158}, 60, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_year(scenario().start_year + request.year, {110, 158}, FONT_NORMAL_BLACK_ON_LIGHT);
 
     ui::label(44, 72, {250, 158}, FONT_NORMAL_BLACK_ON_LIGHT);
     if (ui::border_button({330, 152}, {80, 25}).clicked) {
         button_amount();
     }
-    ui::label_number_centered(data.request.amount, '@', " ", {330, 158}, 80, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_number_centered(request.amount, '@', " ", {330, 158}, 80, FONT_NORMAL_BLACK_ON_LIGHT);
 
     if (ui::border_button({430, 152}, {100, 25}).clicked) {
         button_resource();
     }
-    ui::label(23, data.request.resource, {430, 158}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 100);
+    ui::label(23, request.resource, {430, 158}, FONT_NORMAL_BLACK_ON_LIGHT, UiFlags_AlignCentered, 100);
 
     ui::label(44, 24, {40, 196}, FONT_NORMAL_BLACK_ON_LIGHT);
     if (ui::border_button({70, 190}, {140, 25}).clicked) {
         button_deadline_years();
     }
-    ui::label_amount(8, 8, data.request.deadline_years, {80, 196}, FONT_NORMAL_BLACK_ON_LIGHT, " ");
+    ui::label_amount(8, 8, request.deadline_years, {80, 196}, FONT_NORMAL_BLACK_ON_LIGHT, " ");
 
     ui::label(44, 73, {300, 196}, FONT_NORMAL_BLACK_ON_LIGHT);
     if (ui::border_button({400, 190}, {80, 25}).clicked) {
         button_kingdom();
     }
-    ui::label_number_centered(data.request.kingdom, '+', " ", {400, 196}, 80, FONT_NORMAL_BLACK_ON_LIGHT);
+    ui::label_number_centered(request.kingdom, '+', " ", {400, 196}, 80, FONT_NORMAL_BLACK_ON_LIGHT);
 
     if (ui::border_button({300, 234}, {100, 25}).clicked) {
         button_save();
@@ -95,8 +98,7 @@ static void draw_foreground(int) {
     ui::end_widget();
 }
 
-static void handle_input() {
-    auto& data = g_edit_request_data;
+void window_editor_edit_request::handle_input() {
     if (ui::handle_input())
         return;
     if (input_go_back_requested())
@@ -104,7 +106,7 @@ static void handle_input() {
 }
 
 static void set_year(int value) {
-    auto& data = g_edit_request_data;
+    auto& data = g_window_editor_edit_request;
     data.request.year = value;
 }
 
@@ -114,12 +116,12 @@ static void button_year() {
 }
 
 static void set_amount(int value) {
-    auto& data = g_edit_request_data;
+    auto& data = g_window_editor_edit_request;
     data.request.amount = value;
 }
 
 static void button_amount() {
-    auto& data = g_edit_request_data;
+    auto& data = g_window_editor_edit_request;
     int max_amount = 999;
     int max_digits = 3;
     if (data.request.resource == RESOURCE_DEBEN) {
@@ -131,7 +133,7 @@ static void button_amount() {
 }
 
 static void set_resource(int resource) {
-    auto& data = g_edit_request_data;
+    auto& data = g_window_editor_edit_request;
     data.request.resource = (e_resource)resource;
     if (data.request.amount > 999)
         data.request.amount = 999;
@@ -143,7 +145,7 @@ static void button_resource() {
 }
 
 static void set_deadline_years(int value) {
-    auto& data = g_edit_request_data;
+    auto& data = g_window_editor_edit_request;
     data.request.deadline_years = value;
 }
 
@@ -153,7 +155,7 @@ static void button_deadline_years() {
 }
 
 static void set_kingdom(int value) {
-    auto& data = g_edit_request_data;
+    auto& data = g_window_editor_edit_request;
     data.request.kingdom = value;
 }
 
@@ -163,24 +165,18 @@ static void button_kingdom() {
 }
 
 static void button_delete() {
-    auto& data = g_edit_request_data;
-    scenario_editor().request_delete(data.id);
+    auto& data = g_window_editor_edit_request;
+    scenario_editor().request_delete(data.request_id);
     window_editor_requests_show();
 }
 
 static void button_save() {
-    auto& data = g_edit_request_data;
-    scenario_editor().request_save(data.id, &data.request);
+    auto& data = g_window_editor_edit_request;
+    scenario_editor().request_save(data.request_id, &data.request);
     window_editor_requests_show();
 }
 
 void window_editor_edit_request_show(int id) {
-    window_type window = {
-        "window_editor_edit_request",
-        draw_background,
-        draw_foreground,
-        handle_input
-    };
-    init(id);
-    window_show(&window);
+    g_window_editor_edit_request.init(id);
+    g_window_manager.show(g_window_editor_edit_request.stack_ref());
 }

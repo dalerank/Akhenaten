@@ -20,7 +20,17 @@
 
 static void toggle_building(int id);
 
-static void draw_background(int) {
+struct window_editor_allowed_buildings : window_base {
+    window_editor_allowed_buildings() { id = "window_editor_allowed_buildings"; }
+
+    void draw_background(int flags) override;
+    void draw_foreground(int flags) override;
+    void handle_input() override;
+};
+
+static window_editor_allowed_buildings g_window_editor_allowed_buildings;
+
+void window_editor_allowed_buildings::draw_background(int) {
     {
         ui::passive_scope passive;
         window_editor_map_draw_all();
@@ -53,7 +63,7 @@ void editor_check_zoo_resources(void) {
     popup_dialog::show_ok("#building_removed_zoo");
 }
 
-static void draw_foreground(int) {
+void window_editor_allowed_buildings::draw_foreground(int) {
     editor_check_zoo_resources();
     ui::begin_widget(screen_state().dialog_offset);
     ui::panel(vec2i{16, 32}, {38, 26}, UiFlags_PanelOuter);
@@ -85,7 +95,7 @@ static void draw_foreground(int) {
     ui::end_widget();
 }
 
-static void handle_input() {
+void window_editor_allowed_buildings::handle_input() {
     if (ui::handle_input())
         return;
 
@@ -98,11 +108,5 @@ void toggle_building(int id) {
 }
 
 void window_editor_allowed_buildings_show() {
-    window_type window = {
-        "window_editor_allowed_buildings",
-        draw_background,
-        draw_foreground,
-        handle_input
-    };
-    window_show(&window);
+    g_window_manager.show(g_window_editor_allowed_buildings.stack_ref());
 }
