@@ -115,10 +115,9 @@ bool is_in_construction_buttons_region(vec2i pt) {
 }
 
 
-int window_city::draw_background(UiFlags flags) {
+void window_city::draw_background(int flags) {
     OZZY_PROFILER_FUNCTION();
     autoconfig_window::draw_background(flags);
-    return 0;
 }
 
 void window_city::draw_paused_panel() {

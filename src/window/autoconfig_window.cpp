@@ -49,6 +49,7 @@ void autoconfig_window::refresh_all() {
 }
 
 autoconfig_window::autoconfig_window(xstring s) {
+    id = s;
     assert(!strstr(s.c_str(), "::"));
     logs::info("Registered window config:%s", s.c_str());
     autoconfig_registry()[s] = this;
@@ -141,7 +142,7 @@ void autoconfig_window::before_mission_start() {
     }
 }
 
-int autoconfig_window::draw_background(UiFlags flags) {
+void autoconfig_window::draw_background(int flags) {
     if (!_is_inited) {
         init();
         _is_inited = true;
@@ -155,7 +156,18 @@ int autoconfig_window::draw_background(UiFlags flags) {
     ui.event(window_info{pos}, get_section(), __func__);
     fire_pending_events();
     ui.end_widget();
-    return 0;
+}
+
+void autoconfig_window::draw_foreground(int flags) {
+    ui_draw_foreground(flags);
+}
+
+void autoconfig_window::handle_input() {
+    ui_handle_mouse();
+}
+
+window_ref autoconfig_window::stack_ref() {
+    return window_ref(window_ref{}, this);
 }
 
 void autoconfig_window::ui_draw_foreground(UiFlags flags) {
@@ -206,28 +218,8 @@ void autoconfig_window::show(xstring section) {
         return;
     }
     autoconfig_window* w = it->second;
-
-    window_type s_script_window_type = {section,
-      [section](int flags) {
-          auto* w = get_window_current(section);
-          if (w)
-              w->draw_background(flags);
-      },
-      [section](int flags) {
-          auto* w = get_window_current(section);
-          if (w)
-              w->ui_draw_foreground(flags);
-      },
-      [section]() {
-          auto* w = get_window_current(section);
-          if (w)
-              w->ui_handle_mouse();
-      }};
-    s_script_window_type.sim_time_runs = w->sim_time_runs;
-    s_script_window_type.stack_root = w->stack_root;
-    s_script_window_type.stack_group = w->stack_group;
     w->init();
-    window_show(&s_script_window_type);
+    g_window_manager.show(w->stack_ref());
 }
 
 autoconfig_window* autoconfig_window::find(xstring section) {
@@ -238,6 +230,39 @@ autoconfig_window* autoconfig_window::find(xstring section) {
     return it->second;
 }
 
+struct autoconfig_section_window : window_base {
+    explicit autoconfig_section_window(const window_base& window) : window_base(window) {}
+
+    void draw_background(int flags) override {
+        if (window_base* w = autoconfig_window::find(id)) {
+            w->draw_background(flags);
+        }
+    }
+
+    void draw_foreground(int flags) override {
+        if (window_base* w = autoconfig_window::find(id)) {
+            w->draw_foreground(flags);
+        }
+    }
+
+    void handle_input() override {
+        if (window_base* w = autoconfig_window::find(id)) {
+            w->handle_input();
+        }
+    }
+
+    void on_restore() override {
+        if (window_base* w = autoconfig_window::find(id)) {
+            w->on_restore();
+        }
+    }
+};
+
 void autoconfig_window::unregister_section(xstring section) {
+    auto it = autoconfig_registry().find(section);
+    if (it != autoconfig_registry().end()) {
+        window_base* window = it->second;
+        g_window_manager.replace(window, std::make_shared<autoconfig_section_window>(*window));
+    }
     autoconfig_registry().erase(section);
 }

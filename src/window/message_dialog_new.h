@@ -41,7 +41,7 @@ namespace ui {
         virtual int handle_mouse() override;
         virtual int get_tooltip_text() override { return 0; }
         virtual void draw_foreground(UiFlags flags) override;
-        virtual int draw_background(UiFlags flags) override;
+        void draw_background(int flags) override;
         virtual void ui_draw_foreground(UiFlags flags) override {}
         virtual int ui_handle_mouse() override;
         virtual bool is_modal() const override { return true; }

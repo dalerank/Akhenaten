@@ -44,7 +44,7 @@ struct minimap_window : public autoconfig_window_t<minimap_window> {
     virtual int handle_mouse() override;
     virtual int get_tooltip_text() override { return 0; }
     virtual void draw_foreground(UiFlags flags) override;
-    virtual int draw_background(UiFlags flags) override { return 0; }
+    void draw_background(int flags) override {}
 
     virtual void archive_load(archive arch) override;
     virtual void init() override;

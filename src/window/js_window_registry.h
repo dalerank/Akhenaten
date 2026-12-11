@@ -45,7 +45,6 @@ struct js_advisor_window : public advisor_window {
     }
     virtual int handle_mouse() override { return 0; }
     virtual int get_tooltip_text() override { return 0; }
-    virtual void draw_foreground(UiFlags flags) override {}
 };
 
 // Standalone script window (e.g. dynasty menu) — section name from script, no C++ type
@@ -56,7 +55,6 @@ struct js_common_window : public autoconfig_window {
     virtual xstring section() const override { return section_name; }
     virtual int handle_mouse() override { return 0; }
     virtual int get_tooltip_text() override { return 0; }
-    virtual void draw_foreground(UiFlags flags) override {}
 };
 
 struct js_common_modal_window : public js_common_window {

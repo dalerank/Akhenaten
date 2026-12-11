@@ -436,7 +436,7 @@ void ui::message_dialog_base::draw_background_video() {
     ui::draw::rect(video_pos + vec2i{-1, -1}, video_size + vec2i{2, 2}, COLOR_BLACK);
 }
 
-int ui::message_dialog_base::draw_background(UiFlags flags) {
+void ui::message_dialog_base::draw_background(int flags) {
     if (background_callback) {
         ui::passive_scope passive;
         background_callback();
@@ -451,8 +451,6 @@ int ui::message_dialog_base::draw_background(UiFlags flags) {
     } else {
         draw_background_content();
     }
-
-    return 0;
 }
 
 void ui::message_dialog_base::draw_foreground_content() {

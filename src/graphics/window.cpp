@@ -145,6 +145,19 @@ void windows_manager_t::replace_top(window_ref window) {
     request_switch(false);
 }
 
+void windows_manager_t::replace(const window_base* old_window, const window_ref& window) {
+    for (window_stack* windows : {&stack, &shown}) {
+        for (window_ref& entry : *windows) {
+            if (entry.get() == old_window) {
+                entry = window;
+            }
+        }
+    }
+    if (current_window == old_window) {
+        current_window = window.get();
+    }
+}
+
 void windows_manager_t::go_back() {
     if (depth <= 1 || stack[depth - 1]->stack_root) {
         return;

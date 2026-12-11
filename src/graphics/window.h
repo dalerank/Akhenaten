@@ -57,6 +57,7 @@ struct windows_manager_t {
 
     void show(window_ref window);
     void replace_top(window_ref window);
+    void replace(const window_base* old_window, const window_ref& window);
     void go_back();
     void request_switch(bool restore);
     void switch_shown();
