@@ -10,7 +10,6 @@
 #include "graphics/view/view.h"
 #include "graphics/font.h"
 #include "core/core.h"
-#include "input/hotkey.h"
 
 #include "core/console_command.h"
 

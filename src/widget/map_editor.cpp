@@ -13,6 +13,7 @@
 #include "grid/image.h"
 #include "grid/point.h"
 #include "grid/property.h"
+#include "input/hotkey.h"
 #include "input/input.h"
 #include "input/scroll.h"
 #include "game/game_config.h"

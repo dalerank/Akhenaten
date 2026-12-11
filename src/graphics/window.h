@@ -1,7 +1,6 @@
 #pragma once
 
 #include "graphics/elements/tooltip.h"
-#include "input/hotkey.h"
 #include "core/xfunction.h"
 
 #include <array>

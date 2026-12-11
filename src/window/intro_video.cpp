@@ -1,4 +1,5 @@
 #include "intro_video.h"
+#include "input/hotkey.h"
 #include "input/input.h"
 #include "sound/sound_music.h"
 

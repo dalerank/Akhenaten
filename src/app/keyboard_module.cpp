@@ -2,6 +2,7 @@
 #include "app/game.h"
 #include "widget/debug_console.h"
 #include "game/game_events.h"
+#include "building/construction/build_planner.h"
 #include "input/hotkey.h"
 #include "input/input.h"
 #include "input/keyboard.h"

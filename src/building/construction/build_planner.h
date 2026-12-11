@@ -67,6 +67,7 @@ struct event_build_menu_submenu_changed {
 struct event_building_menu_update { xstring stage; };
 struct event_building_menu_changed { bool temp; };
 struct event_use_building { int type = 0; bool en = false; };
+struct event_city_building_mode { int value; };
 struct event_build_tool_selected {
     int type = 0;
 };

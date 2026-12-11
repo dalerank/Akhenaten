@@ -25,7 +25,6 @@ struct event_quicksave { int value; };
 struct event_quickload { int value; };
 struct event_debug_render_change { int value; };
 struct event_rotate_building { int value; };
-struct event_city_building_mode { int value; };
 struct event_show_advisor { int advisor; };
 struct event_change_building_variant { int value; };
 struct event_set_bookmark { int value; };

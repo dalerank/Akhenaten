@@ -2211,7 +2211,7 @@ void ui::escrollable_list::ensure_panel() {
     }
 
     xstring ondblclick_event = event_name(ONDOUBLECLICK_EVENT);
-    if (_ondoubleclick_item_cb || !ondblclick_event.empty()) {
+    if (!ondblclick_event.empty()) {
         panel->set_onclick_dbl_entry([&](const scrollable_list::entry_data* entry) { this->on_dblclick_item(entry); });
     }
 

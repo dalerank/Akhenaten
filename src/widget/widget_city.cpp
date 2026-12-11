@@ -41,6 +41,7 @@
 #include "window/window_info.h"
 #include "grid/road_access.h"
 #include "grid/routing/routing.h"
+#include "input/hotkey.h"
 #include "input/input.h"
 #include "input/scroll.h"
 #include "widget/camera_scroll.h"

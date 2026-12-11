@@ -8,6 +8,7 @@
 #include "graphics/elements/panel.h"
 #include "graphics/text.h"
 #include "graphics/window.h"
+#include "input/hotkey.h"
 #include "input/input.h"
 #include "input/keyboard.h"
 #include "sound/sound.h"

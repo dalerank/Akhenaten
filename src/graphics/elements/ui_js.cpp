@@ -6,7 +6,6 @@
 #include "graphics/elements/ui_js.h"
 #include "mujs/jsi.h"
 #include "mujs/jsvalue.h"
-#include "input/input.h"
 #include "widget/widget_sidebar.h"
 #include "widget/sidebar/editor.h"
 #include "city/city.h"

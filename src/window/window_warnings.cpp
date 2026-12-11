@@ -21,6 +21,7 @@
 #include "game/game_config.h"
 #include "graphics/window.h"
 #include "core/profiler.h"
+#include "input/hotkey.h"
 #include "input/input.h"
 
 #include <algorithm>

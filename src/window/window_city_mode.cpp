@@ -17,6 +17,7 @@
 #include "figuretype/figure_transport_ship.h"
 #include "figuretype/figure_war_ship.h"
 #include "graphics/view/view.h"
+#include "input/hotkey.h"
 #include "input/input.h"
 #include "input/touch.h"
 #include "widget/camera_scroll.h"

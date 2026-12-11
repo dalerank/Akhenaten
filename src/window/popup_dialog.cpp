@@ -2,6 +2,7 @@
 
 #include "graphics/window.h"
 #include "game/localization.h"
+#include "input/hotkey.h"
 #include "input/input.h"
 
 static popup_dialog g_popup_dialog_ok("window_popup_dialog_ok");

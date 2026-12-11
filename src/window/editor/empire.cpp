@@ -15,6 +15,7 @@
 #include "graphics/screen.h"
 #include "graphics/text.h"
 #include "graphics/window.h"
+#include "input/hotkey.h"
 #include "input/input.h"
 #include "input/scroll.h"
 #include "scenario/editor.h"

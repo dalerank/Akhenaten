@@ -1,4 +1,5 @@
 #include "city/city.h"
+#include "input/hotkey.h"
 #include "overlays/city_overlay.h"
 #include "game/game_events.h"
 #include "graphics/window.h"

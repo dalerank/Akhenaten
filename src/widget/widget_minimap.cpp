@@ -12,6 +12,7 @@
 #include "grid/property.h"
 #include "grid/random.h"
 #include "grid/terrain.h"
+#include "input/hotkey.h"
 #include "input/input.h"
 #include "input/scroll.h"
 #include "city/city_buildings.h"

@@ -1,6 +1,5 @@
 #pragma once
 
-#include "input/hotkey.h"
 #include "grid/point.h"
 #include "graphics/color.h"
 #include "core/svector.h"

@@ -43,6 +43,7 @@
 #include "graphics/screen.h"
 #include "city/city_figures.h"
 #include "figure/figure.h"
+#include "input/hotkey.h"
 #include "input/input.h"
 #include "widget/widget_city.h"
 

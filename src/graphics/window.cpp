@@ -4,6 +4,7 @@
 #include "core/profiler.h"
 #include "core/frame_hooks.h"
 #include "input/cursor.h"
+#include "input/hotkey.h"
 #include "input/scroll.h"
 #include "graphics/elements/ui.h"
 #include "graphics/render_device.h"

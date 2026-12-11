@@ -11,7 +11,6 @@
 #include "core/flat_map.h"
 #include "core/xfunction.h"
 
-#include "input/hotkey.h"
 #include "graphics/elements/scroll_list_panel.h"
 #include "graphics/elements/ui_scope_property.h"
 #include "graphics/elements/generic_button.h"
@@ -730,7 +729,6 @@ namespace ui {
         using refill_callback = std::function<void(entry_data_vec&)>;
         using onclick_callback = scrollable_list::onclick_callback;
         using onclick_ex_callback = scrollable_list::onclick_ex_callback;
-        using onclick_double_ex_callback = scrollable_list::onclick_double_ex_callback;
         using custom_text_render_func = scrollable_list::custom_text_render_func;
 
         scrollable_list_ui_params params;
@@ -741,7 +739,6 @@ namespace ui {
         refill_callback _refill_cb;
         onclick_callback _onclick_cb;
         onclick_ex_callback _onclick_ex_cb;
-        onclick_double_ex_callback _ondoubleclick_item_cb;
         custom_text_render_func _custom_render_cb;
         virtual void draw(UiFlags flags) override;
 
@@ -768,7 +765,6 @@ namespace ui {
         void view_items(int value);
         void onclick_item(onclick_callback lmb) { _onclick_cb = lmb; }
         void onclick_ex_item(onclick_ex_callback lmb) { _onclick_ex_cb = lmb; }
-        void onclick_double_item(onclick_double_ex_callback lmb) { _ondoubleclick_item_cb = lmb; }
         void onrender_item(custom_text_render_func f) { _custom_render_cb = f; }
         void onrefill(refill_callback f) { _refill_cb = f; }
         void on_render_item(int index, int flags, const scrollable_list::entry_data& entry, vec2i pos, e_font font);

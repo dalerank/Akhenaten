@@ -30,6 +30,7 @@
 #include "graphics/window.h"
 #include "graphics/screen.h"
 #include "core/vfs/vfs.h"
+#include "input/hotkey.h"
 #include "input/input.h"
 #include "graphics/elements/ui.h"
 #include "graphics/elements/ui_js.h"
