@@ -1,6 +1,5 @@
 #pragma once
 
-#include "core/draw_phase.h"
 #include "core/flat_map.h"
 #include "core/hvector.h"
 #include "graphics/elements/arrow_button.h"
@@ -176,9 +175,6 @@ namespace ui {
                 clicked = state.left_pressed;
                 rclicked = state.right_pressed;
             }
-        }
-        if (clicked || rclicked) {
-            draw_phase::allow_rest_of_scope();
         }
         if (added.type == universal_button::generic) {
             added.g_button.was_clicked = clicked;
