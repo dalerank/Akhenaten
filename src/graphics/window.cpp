@@ -19,42 +19,6 @@ windows_manager_t g_window_manager;
 struct event_window_back { vec2i pos; };
 ANK_REGISTER_STRUCT_WRITER(event_window_back, pos)
 
-struct function_window : window_base {
-    window_type type;
-
-    explicit function_window(const window_type& window) : type(window) {
-        id = window.id;
-        sim_time_runs = window.sim_time_runs;
-        stack_root = window.stack_root;
-        city_sounds = window.city_sounds;
-        stack_group = window.stack_group;
-    }
-
-    void draw_background(int flags) override {
-        if (type.draw_background) {
-            type.draw_background(flags);
-        }
-    }
-
-    void draw_foreground(int flags) override {
-        if (type.draw_foreground) {
-            type.draw_foreground(flags);
-        }
-    }
-
-    void handle_input() override {
-        if (type.handle_input) {
-            type.handle_input();
-        }
-    }
-
-    void draw_tooltip(tooltip_context* c) override {
-        if (type.draw_tooltip) {
-            type.draw_tooltip(c);
-        }
-    }
-};
-
 void window_base::on_restore() {
     ui::event(event_window_back{vec2i{0, 0}}, id.c_str(), "on_restore");
 }
@@ -193,14 +157,6 @@ xstring window_get_id_at_depth(int depth) {
         return {};
     }
     return data.stack[data.depth - 1 - depth]->id;
-}
-
-void window_show(const window_type* window) {
-    g_window_manager.show(std::make_shared<function_window>(*window));
-}
-
-void window_replace_top(const window_type* window) {
-    g_window_manager.replace_top(std::make_shared<function_window>(*window));
 }
 
 void window_go_back() {

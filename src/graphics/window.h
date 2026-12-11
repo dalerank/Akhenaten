@@ -1,22 +1,9 @@
 #pragma once
 
 #include "graphics/elements/tooltip.h"
-#include "core/xfunction.h"
 
 #include <array>
 #include <memory>
-
-struct window_type {
-    xstring id;
-    xfunction <void(int)> draw_background;
-    xfunction <void(int)> draw_foreground;
-    xfunction<void()> handle_input;
-    xfunction<void(tooltip_context*)> draw_tooltip;
-    bool sim_time_runs = false;
-    bool stack_root = false;
-    bool city_sounds = false;
-    xstring stack_group;
-};
 
 struct window_base;
 
@@ -78,10 +65,6 @@ extern windows_manager_t g_window_manager;
 void window_draw();
 
 void window_draw_underlying_window(int);
-
-void window_show(const window_type* window);
-
-void window_replace_top(const window_type* window);
 
 xstring window_get_id(void);
 
