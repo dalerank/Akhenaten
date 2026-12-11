@@ -197,11 +197,11 @@ function sidebar_window_extra_ui_draw_foreground(window) {
 
     sidebar_extra_apply_nilometer_offsets(window, niloOn)
     sidebar_extra_apply_visibility(window, mask, niloOn)
-    // einner_panel size is in 16px blocks. Assign whole vec2i — `size.y = n` only
+    // Assign whole vec2i — `size.y = n` only
     // mutates the temporary from proxy_get_size and never calls proxy_set_size.
     var embedPx = sidebar_extra_embed_height_px(collapsed, mask, niloOn)
     var blocksY = embedPx > 0 ? ((embedPx + 15) >> 4) : 0
-    window.extra_background.size = { x: 10, y: blocksY }
+    window.extra_background.size = { x: px(10), y: px(blocksY) }
 
     var reportBugY = (mask & SIDEBAR_EXTRA_DISPLAY_RATINGS)
         ? embedPx - REPORT_BUG_BUTTON_HEIGHT - REPORT_BUG_BUTTON_GAP

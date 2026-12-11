@@ -485,7 +485,7 @@ void ui::proxy_get_size(js_State* J) {
 void ui::proxy_set_size(js_State* J) {
     auto elem = GET_ELEM(J);
     if (elem) {
-        elem->size = js_tovec2i(J, 1);
+        elem->set_pxsize(js_tovec2i(J, 1));
     }
     J->pushundefined();
 }

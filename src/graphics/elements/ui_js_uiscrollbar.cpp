@@ -3,6 +3,8 @@
 #include "mujs/mujs.h"
 #include "mujs/jsvalue.h"
 
+#include <algorithm>
+
 static void jsB_UIScrollbar_call(js_State *J) {
     js_typeerror(J, "UIScrollbar is not callable");
 }
@@ -21,7 +23,7 @@ static void ui_proxy_set_scrollbar_value(js_State* J) {
     ui::element* elem = ui::GET_ELEM(J);
     auto* sb = elem ? elem->dcast_escrollbar() : nullptr;
     if (sb) {
-        sb->scrollbar.scroll_position = js_tointeger(J, 1);
+        sb->scrollbar.scroll_position = std::clamp(js_tointeger(J, 1), 0, sb->scrollbar.max_scroll_position);
     }
     J->pushundefined();
 }

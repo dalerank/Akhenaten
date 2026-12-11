@@ -160,7 +160,7 @@ function storage_yard_orders_window_init(window) {
 
     window.goods_list.view_items = targetViewItems
     window.goods_list.size = [base.list_blocks.x, targetListBlocksY]
-    window.background.size = [base.panel_blocks.x, targetPanelBlocksY]
+    window.background.size = [px(base.panel_blocks.x), px(targetPanelBlocksY)]
 
     var offsetx = city.object_info.offset.x
     var offsety = city.object_info.offset.y + px(base.info_panel_blocks_y - targetPanelBlocksY)

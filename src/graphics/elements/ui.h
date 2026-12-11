@@ -398,6 +398,7 @@ namespace ui {
               fill_height ? screen_height() : size.y,
             };
         }
+        virtual void set_pxsize(vec2i v) { size = v; }
         inline void text(int font, pcstr v) {
             this->font(font);
             this->text(v);
@@ -644,12 +645,14 @@ namespace ui {
     struct eouter_panel : public element {
         virtual void draw(UiFlags flags) override;
         virtual vec2i pxsize() const override { return size * 16; }
+        virtual void set_pxsize(vec2i v) override { size = {v.x / 16, v.y / 16}; }
         virtual void load(archive elem, element* parent, items& elems) override;
     };
 
     struct einner_panel : public element {
         virtual void draw(UiFlags flags) override;
         virtual vec2i pxsize() const override { return size * 16; }
+        virtual void set_pxsize(vec2i v) override { size = {v.x / 16, v.y / 16}; }
         virtual void load(archive elem, element* parent, items& elems) override;
     };
 

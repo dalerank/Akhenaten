@@ -15,6 +15,9 @@ static void jsB_UIScrollableList_construct(js_State *J) {
 void ui_proxy_get_selected_text(js_State* J) {
     ui::element* elem = ui::GET_ELEM(J);
     const int syntax = js_tointeger(J, 1);
+    if (syntax < FILE_NO_EXT || syntax > FILE_FULL_PATH) {
+        js_rangeerror(J, "selected_text: filename syntax %d is not 0..2", syntax);
+    }
     auto* list = elem ? elem->dcast_scrollable_list() : nullptr;
     const xstring text = list ? list->selected_entry_text(syntax) : xstring();
     J->pushstring(text.c_str());

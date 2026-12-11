@@ -311,7 +311,7 @@ advisor_comment_window {
 [es=(advisor_comment_window, init)]
 function advisor_comment_window_init(window) {
 	var blocks = advisor_comment_state.panel_blocks
-	window.background.size = { x: 38, y: blocks }
+	window.background.size = { x: px(38), y: px(blocks) }
 	window.hint.pos = { x: 16, y: 144 + blocks * 16 - 24 }
 	window.text.text = __loc(advisor_comment_state.text_group, advisor_comment_state.text_id)
 	var advisor = advisor_comment_state.advisor
