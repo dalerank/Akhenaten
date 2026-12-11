@@ -6,7 +6,7 @@
 #include "graphics/elements/menu.h"
 #include "graphics/screen.h"
 #include "graphics/view/view.h"
-#include "input/mouse.h"
+#include "input/input.h"
 #include "config/config.h"
 
 #include "vita.h"
@@ -153,11 +153,10 @@ void platform_screen_render(void) {
     }
     vita2d_draw_texture(tex_buffer_ui, 0, 0);
 
-    const mouse* mouse = mouse_get();
-    if (!mouse->is_touch && current_cursor) {
-        vita2d_draw_texture(current_cursor->texture,
-                            mouse->x - current_cursor->hotspot_x,
-                            mouse->y - current_cursor->hotspot_y);
+    const vec2i mouse = input::mouse_pos();
+    if (!input::is_touch() && current_cursor) {
+        vita2d_draw_texture(current_cursor->texture, mouse.x - current_cursor->hotspot_x,
+          mouse.y - current_cursor->hotspot_y);
     }
     vita2d_end_drawing();
     vita2d_wait_rendering_done();

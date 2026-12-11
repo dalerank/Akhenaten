@@ -1,7 +1,6 @@
 #include "platform/cursor.h"
 
 #include "app/app.h"
-#include "input/mouse.h"
 #include "graphics/color.h"
 #include "platform/arguments.h"
 #include "switch.h"

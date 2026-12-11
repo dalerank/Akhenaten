@@ -65,14 +65,9 @@ static void draw_foreground(int) {
         draw_cancel_construction();
 }
 
-static void handle_hotkeys(const hotkeys* h) {
-    (void)h;
-}
-
-static void handle_input(const hotkeys* h) {
-    handle_hotkeys(h);
+static void handle_input() {
     js_call_event_handlers("top_menu_editor_handle_input", {});
-    widget_map_editor_handle_input(h);
+    widget_map_editor_handle_input();
 }
 
 void window_editor_map_draw_all(void) {

@@ -8,7 +8,7 @@
 #include "graphics/elements/menu.h"
 #include "graphics/screen.h"
 #include "graphics/view/view.h"
-#include "input/mouse.h"
+#include "input/input.h"
 #include "config/config.h"
 
 #include "switch.h"
@@ -237,11 +237,11 @@ void platform_screen_render(void) {
     SDL_UpdateTexture(SDL.texture_ui, NULL, graphics_canvas(CANVAS_UI), screen_width() * 4);
     SDL_RenderCopy(SDL.renderer, SDL.texture_ui, NULL, NULL);
 
-    const mouse* mouse = mouse_get();
-    if (!mouse->is_touch && current_cursor) {
+    const vec2i mouse = input::mouse_pos();
+    if (!input::is_touch() && current_cursor) {
         SDL_Rect dst;
-        dst.x = ((mouse->x - current_cursor->hotspot_x) * SWITCH_PIXEL_WIDTH) / SWITCH_DISPLAY_WIDTH;
-        dst.y = ((mouse->y - current_cursor->hotspot_y) * SWITCH_PIXEL_HEIGHT) / SWITCH_DISPLAY_HEIGHT;
+        dst.x = ((mouse.x - current_cursor->hotspot_x) * SWITCH_PIXEL_WIDTH) / SWITCH_DISPLAY_WIDTH;
+        dst.y = ((mouse.y - current_cursor->hotspot_y) * SWITCH_PIXEL_HEIGHT) / SWITCH_DISPLAY_HEIGHT;
         dst.w = (32 * SWITCH_PIXEL_WIDTH) / SWITCH_DISPLAY_WIDTH;
         dst.h = (32 * SWITCH_PIXEL_HEIGHT) / SWITCH_DISPLAY_HEIGHT;
         SDL_RenderCopy(SDL.renderer, current_cursor->texture, NULL, &dst);

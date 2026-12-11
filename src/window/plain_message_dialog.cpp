@@ -50,10 +50,10 @@ static void close(void) {
     window_go_back();
 }
 
-static void handle_input(const hotkeys* h) {
+static void handle_input() {
     if (ui::handle_input())
         return;
-    if (input_go_back_requested(h) || h->enter_pressed)
+    if (input_go_back_requested() || hotkey_state().enter_pressed)
         close();
 }
 

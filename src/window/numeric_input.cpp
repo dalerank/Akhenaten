@@ -91,7 +91,7 @@ static void draw_foreground(int) {
     }
 }
 
-static void handle_input(const hotkeys* h) {
+static void handle_input() {
     for (int i = 0; const int c = ui::imgui_input_char(i); ++i) {
         if (c >= '0' && c <= '9') {
             input_number(c - '0');
@@ -100,10 +100,10 @@ static void handle_input(const hotkeys* h) {
     if (ui::handle_input())
         return;
 
-    if (input_go_back_requested(h))
+    if (input_go_back_requested())
         close();
 
-    if (h->enter_pressed)
+    if (hotkey_state().enter_pressed)
         input_accept();
 }
 

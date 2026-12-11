@@ -104,9 +104,8 @@ static void city_mode_leave() {
     window_city_show();
 }
 
-static void city_mode_handle_input(const hotkeys* h) {
-    window_city_handle_hotkeys(h);
-    if (figure_follow().handle_escape(h) || figure_follow().handle_mouse()) {
+static void city_mode_handle_input() {
+    if (figure_follow().handle_escape() || figure_follow().handle_mouse()) {
         return;
     }
 
@@ -117,7 +116,7 @@ static void city_mode_handle_input(const hotkeys* h) {
         return;
     }
 
-    if (input::is_touch() || h->escape_pressed) {
+    if (input::is_touch() || hotkey_state().escape_pressed) {
         const touch_t* t = touch_input().earliest();
         if (!t->in_use) {
             return;
@@ -128,7 +127,7 @@ static void city_mode_handle_input(const hotkeys* h) {
 
     camera_scroll_update();
 
-    if (input::released(input::mouse_button::right) || h->escape_pressed) {
+    if (input::released(input::mouse_button::right) || hotkey_state().escape_pressed) {
         warning_manager().clear_all();
         city_mode_leave();
         return;
@@ -159,7 +158,7 @@ void window_city_mode_show(const city_mode_t& mode) {
 
     const e_city_mode kind = mode.mode;
     window_type window = {city_mode_window_id(kind), [](int flags) { window_city::instance().draw_background(flags); },
-      [kind](int) { city_mode_draw_foreground(kind); }, [](const hotkeys* h) { city_mode_handle_input(h); },
+      [kind](int) { city_mode_draw_foreground(kind); }, []() { city_mode_handle_input(); },
       [](tooltip_context* c) { screen_city().draw_tooltip(c); }};
     window.sim_time_runs = true;
     window.city_sounds = true;

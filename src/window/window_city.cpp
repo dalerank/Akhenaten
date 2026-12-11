@@ -336,23 +336,18 @@ static void cycle_legion(void) {
 
 bool city_has_loaded = false;
 
-void window_city_handle_hotkeys(const hotkeys* h) {
-}
-
 int window_city::handle_mouse() {
     return 0;
 }
 
-void window_city::handle_input(const hotkeys* h) {
-    window_city_handle_hotkeys(h);
-
-    if (h && h->escape_pressed && city_planner().build_type) {
+void window_city::handle_input() {
+    if (hotkey_state().escape_pressed && city_planner().build_type) {
         city_planner().construction_cancel();
         city_has_loaded = true;
         return;
     }
 
-    if (figure_follow().handle_escape(h)) {
+    if (figure_follow().handle_escape()) {
         city_has_loaded = true;
         return;
     }
@@ -371,7 +366,7 @@ void window_city::handle_input(const hotkeys* h) {
         return;
     }
 
-    screen_city().handle_input(h);
+    screen_city().handle_input();
     city_has_loaded = true;
 }
 
@@ -418,7 +413,7 @@ window_city &window_city::instance() {
 
 void window_city::show() {
     static window_type window = {"window_city", [](int flags) { instance().draw_background(flags); },
-      [](int flags) { instance().draw_foreground(flags); }, [](const hotkeys* h) { instance().handle_input(h); },
+      [](int flags) { instance().draw_foreground(flags); }, []() { instance().handle_input(); },
       [](tooltip_context* c) { screen_city().draw_tooltip(c); }};
     window.sim_time_runs = true;
     window.stack_root = true;

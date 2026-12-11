@@ -245,7 +245,7 @@ static void window_info_draw_foreground(int) {
     ui.end_widget();
 }
 
-static void window_info_handle_input(const hotkeys* h) {
+static void window_info_handle_input() {
     auto &context = def_object_info;
     auto &ui = *def_object_info.ui;
 
@@ -257,7 +257,7 @@ static void window_info_handle_input(const hotkeys* h) {
         ui.end_widget();
     }
 
-    if (!button_id && input_go_back_requested(h)) {
+    if (!button_id && input_go_back_requested()) {
         context.reset(tile2i::invalid);
         window_city_show();
     }

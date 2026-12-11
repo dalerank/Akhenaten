@@ -4,13 +4,14 @@
 #include "input/hotkey.h"
 #include "js/js_game.h"
 
-bool input_go_back_requested(const hotkeys* h) {
+bool input_go_back_requested() {
     using input::mouse_button;
-    return (input::released(mouse_button::right) && !input::taken_by_ui(mouse_button::right)) || h->escape_pressed;
+    return (input::released(mouse_button::right) && !input::taken_by_ui(mouse_button::right))
+           || hotkey_state().escape_pressed;
 }
 
 bool __input_go_back_requested() {
-    return input_go_back_requested(&hotkey_state());
+    return input_go_back_requested();
 }
 ANK_FUNCTION(__input_go_back_requested)
 

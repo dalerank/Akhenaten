@@ -227,8 +227,8 @@ bool figure_follow_t::handle_mouse() {
     return true;
 }
 
-bool figure_follow_t::handle_escape(const hotkeys* h) {
-    if (!h || !h->escape_pressed || !enabled_ || !window_is_city_view()) {
+bool figure_follow_t::handle_escape() {
+    if (!hotkey_state().escape_pressed || !enabled_ || !window_is_city_view()) {
         return false;
     }
 

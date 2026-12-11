@@ -5,8 +5,6 @@
 #include "grid/point.h"
 #include "widget/figure_snapshot.h"
 
-struct hotkeys;
-
 // Picture-in-picture panel that follows one walker over the city view: keeps a fresh snapshot
 // of it and stops on its own once the walker is gone.
 struct figure_follow_t {
@@ -25,7 +23,7 @@ struct figure_follow_t {
 
     void draw_panel();
     bool handle_mouse();
-    bool handle_escape(const hotkeys* h);
+    bool handle_escape();
 
 private:
     bool target_still_valid() const;

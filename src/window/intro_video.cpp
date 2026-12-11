@@ -95,14 +95,14 @@ static void draw_foreground(int) {
     }
 }
 
-static void handle_input(const hotkeys* h) {
+static void handle_input() {
     auto& data = g_intro_video_data;
     if (!data.video_started && !ensure_video_started()) {
         return;
     }
 
     if (input::released(input::mouse_button::left) || input::released(input::mouse_button::right) || video_is_finished()
-        || h->enter_pressed) {
+        || hotkey_state().enter_pressed) {
         sound_music().stop();
         video_stop();
         data.video_started = 0;

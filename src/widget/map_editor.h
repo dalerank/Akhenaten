@@ -5,7 +5,7 @@
 
 void widget_map_editor_draw(void);
 
-void widget_map_editor_handle_input(const hotkeys* h);
+void widget_map_editor_handle_input();
 
 void widget_map_editor_clear_current_tile(void);
 

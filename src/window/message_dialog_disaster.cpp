@@ -10,7 +10,6 @@
 #include "message_dialog.h"
 
 int ui::message_dialog_disaster::handle_mouse() {
-    const hotkeys* h = &hotkey_state();
     const lang_message& msg = localization().message(text_id);
 
     bool handled = handle_input_normal(msg);
@@ -22,7 +21,7 @@ int ui::message_dialog_disaster::handle_mouse() {
         ui.end_widget();
     }
 
-    if (!handled && input_go_back_requested(h)) {
+    if (!handled && input_go_back_requested()) {
         button_close();
         return 1;
     }

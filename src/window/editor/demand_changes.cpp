@@ -65,10 +65,10 @@ static void draw_foreground(int) {
     ui::end_widget();
 }
 
-static void handle_input(const hotkeys* h) {
+static void handle_input() {
     if (ui::handle_input())
         return;
-    if (input_go_back_requested(h))
+    if (input_go_back_requested())
         window_editor_attributes_show();
 }
 

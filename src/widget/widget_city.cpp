@@ -1429,8 +1429,8 @@ void screen_city_t::handle_mouse() {
         scroll_state().drag_end();
     }
 }
-void screen_city_t::handle_escape(const hotkeys *h) {
-    if (!h->escape_pressed) {
+void screen_city_t::handle_escape() {
+    if (!hotkey_state().escape_pressed) {
         return;
     }
 
@@ -1442,7 +1442,7 @@ void screen_city_t::handle_escape(const hotkeys *h) {
     events::emit(event_exit_to_menu_requested{ 0 });
 }
 
-void screen_city_t::handle_input(const hotkeys* h) {
+void screen_city_t::handle_input() {
     camera_scroll_update();
 
     if (input::is_touch()) {
@@ -1451,9 +1451,9 @@ void screen_city_t::handle_input(const hotkeys* h) {
         handle_mouse();
     }
 
-    handle_escape(h);
+    handle_escape();
 
-    if (input::is_touch() || h->escape_pressed) {
+    if (input::is_touch() || hotkey_state().escape_pressed) {
         city_planner_frame_update();
     }
     city_planner().ghost_mark_deleting(current_tile);

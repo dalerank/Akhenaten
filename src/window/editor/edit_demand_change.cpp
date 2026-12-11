@@ -126,11 +126,11 @@ static void draw_foreground(int) {
     ui::end_widget();
 }
 
-static void handle_input(const hotkeys* h) {
+static void handle_input() {
     auto& data = g_edit_demand_change_data;
     if (ui::handle_input())
         return;
-    if (input_go_back_requested(h))
+    if (input_go_back_requested())
         button_save();
 }
 

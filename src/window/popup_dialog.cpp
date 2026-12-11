@@ -98,7 +98,6 @@ void popup_dialog::ui_draw_foreground(UiFlags flags) {
 }
 
 int popup_dialog::ui_handle_mouse() {
-    const hotkeys* h = &hotkey_state();
 
     if (num_buttons || ui["btn_close"].enabled) {
         ui.begin_widget(pos);
@@ -106,12 +105,12 @@ int popup_dialog::ui_handle_mouse() {
         ui.end_widget();
     }
 
-    if (input_go_back_requested(h)) {
+    if (input_go_back_requested()) {
         reject();
         return 1;
     }
 
-    if (h->enter_pressed) {
+    if (hotkey_state().enter_pressed) {
         accept();
         return 1;
     }

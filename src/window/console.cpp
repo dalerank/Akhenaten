@@ -50,7 +50,7 @@ static void draw_foreground(int) {
     }
 }
 
-static void handle_input(const hotkeys* h) {
+static void handle_input() {
     if (ui::handle_input()) {
         return;
     }
@@ -60,7 +60,7 @@ static void handle_input(const hotkeys* h) {
         return;
     }
 
-    if (input_go_back_requested(h)) {
+    if (input_go_back_requested()) {
         button_back();
     }
 }

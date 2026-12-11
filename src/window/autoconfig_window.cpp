@@ -115,16 +115,14 @@ int autoconfig_window::ui_handle_mouse() {
     bool handled = ui::handle_input();
 
     if (allow_rmb_goback && (is_modal() || !handled)) {
-        const hotkeys* h = &hotkey_state();
-        if (input_go_back_requested(h)) {
+        if (input_go_back_requested()) {
             window_go_back();
             ui.end_widget();
             return 1;
         }
     }
 
-    const hotkeys* h = &hotkey_state();
-    if (input_go_back_requested(h)) {
+    if (input_go_back_requested()) {
         go_back();
     }
 
@@ -220,7 +218,7 @@ void autoconfig_window::show(xstring section) {
           if (w)
               w->ui_draw_foreground(flags);
       },
-      [section](const hotkeys* h) {
+      [section]() {
           auto* w = get_window_current(section);
           if (w)
               w->ui_handle_mouse();

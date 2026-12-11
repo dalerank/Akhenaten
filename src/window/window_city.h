@@ -2,7 +2,6 @@
 
 #include "window/autoconfig_window.h"
 
-struct hotkeys;
 struct tooltip_context;
 
 struct window_city : public autoconfig_window_t<window_city> {
@@ -12,7 +11,7 @@ struct window_city : public autoconfig_window_t<window_city> {
     virtual int draw_background(UiFlags flags) override;
 
     void init_city();
-    void handle_input(const hotkeys* h);
+    void handle_input();
 
     static window_city &instance();
     static void show();
@@ -30,4 +29,3 @@ void window_city_draw_panels();
 void window_city_draw();
 void window_city_draw_time_left_panel();
 void window_city_show();
-void window_city_handle_hotkeys(const hotkeys* h);

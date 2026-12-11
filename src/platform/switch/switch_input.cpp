@@ -6,7 +6,7 @@
 
 #include "core/calc.h"
 #include "core/encoding.h"
-#include "input/mouse.h"
+#include "input/input.h"
 #include "input/touch.h"
 
 #define NO_MAPPING -1
@@ -229,8 +229,8 @@ void switch_handle_analog_sticks(void) {
         hires_dy %= slowdown;
         if (xrel != 0 || yrel != 0) {
             // limit joystick mouse to screen coords, same as physical mouse
-            int last_mouse_x = mouse_get()->x;
-            int last_mouse_y = mouse_get()->y;
+            int last_mouse_x = std::max(0, input::mouse_pos().x);
+            int last_mouse_y = std::max(0, input::mouse_pos().y);
             int x = last_mouse_x + xrel;
             int y = last_mouse_y + yrel;
             if (x < 0) {
@@ -442,8 +442,8 @@ static void switch_button_to_sdlmouse_event(int switch_button, SDL_Event* event,
         event->button.state = SDL_RELEASED;
         pressed_buttons[switch_button] = 0;
     }
-    event->button.x = mouse_get()->x;
-    event->button.y = mouse_get()->y;
+    event->button.x = std::max(0, input::mouse_pos().x);
+    event->button.y = std::max(0, input::mouse_pos().y);
 }
 
 static void switch_create_and_push_sdlkey_event(uint32_t event_type, SDL_Scancode scan, SDL_Keycode key) {

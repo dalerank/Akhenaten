@@ -45,7 +45,7 @@ static void draw_foreground(int) {
     ui::draw::video(vec2i{(screen_width() - data.width) / 2, (screen_height() - data.height) / 2});
 }
 
-static void handle_input(const hotkeys* h) {
+static void handle_input() {
     auto& data = g_victory_video_data;
     if (input::released(input::mouse_button::left) || input::released(input::mouse_button::right)
         || video_is_finished()) {

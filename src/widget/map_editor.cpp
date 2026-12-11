@@ -246,7 +246,7 @@ static void handle_touch(void) {
         data.capture_input = false;
 }
 
-void widget_map_editor_handle_input(const hotkeys* h) {
+void widget_map_editor_handle_input() {
     auto &data = g_map_editor_data;
     camera_scroll_update();
     const vec2i mouse_pos = input::mouse_pos();
@@ -271,7 +271,7 @@ void widget_map_editor_handle_input(const hotkeys* h) {
         }
     }
 
-    if (h->escape_pressed) {
+    if (hotkey_state().escape_pressed) {
         if (editor_tool().is_active())
             editor_tool().deactivate();
         else {

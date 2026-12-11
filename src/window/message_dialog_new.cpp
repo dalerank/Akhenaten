@@ -465,7 +465,6 @@ bool ui::message_dialog_base::handle_input_video(const lang_message& msg) {
 }
 
 int ui::message_dialog_base::ui_handle_mouse() {
-    const hotkeys* h = &hotkey_state();
     const lang_message& msg = localization().message(text_id);
 
     bool handled = false;
@@ -481,7 +480,7 @@ int ui::message_dialog_base::ui_handle_mouse() {
         ui.end_widget();
     }
 
-    if (!handled && input_go_back_requested(h)) {
+    if (!handled && input_go_back_requested()) {
         button_close();
         return 1;
     }
@@ -541,7 +540,7 @@ void ui::message_dialog_base::show(xstring text_id, int message_id, void (*backg
     static window_type instance
       = {"window_message_dialog", [](int flags) { g_message_dialog_instance->draw_background(flags); },
         [](int flags) { g_message_dialog_instance->draw_foreground(flags); },
-        [](const hotkeys* h) { g_message_dialog_instance->ui_handle_mouse(); }};
+        []() { g_message_dialog_instance->ui_handle_mouse(); }};
 
     window_show(&instance);
 }
