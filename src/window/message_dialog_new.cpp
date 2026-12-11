@@ -84,6 +84,11 @@ xstring ui::message_dialog_base::section() const {
     return config_name;
 }
 
+void ui::message_dialog_base::archive_load(archive arch) {
+    autoconfig_window::archive_load(arch);
+    defer_relayout = true;
+}
+
 void ui::message_dialog_base::init() {
     ui.begin_widget(pos);
     ui.event(window_info{pos}, get_section(), __func__);
@@ -100,7 +105,7 @@ void ui::message_dialog_base::init_data(xstring text_id, int message_id, void (*
     const lang_message& msg = localization().message(text_id);
 
     ui["button_close"].onclick([this] { button_close(); });
-    //ui["button_back"].onclick([this] { button_back(); });
+    ui["button_back"].onclick([this] { button_back(); });
     ui["button_help"].onclick([this] { button_help(); });
 
     ui["button_advisor"].enabled = (player_msg.message_advisor != ADVISOR_NONE);
@@ -156,6 +161,7 @@ void ui::message_dialog_base::init_data(xstring text_id, int message_id, void (*
 
     ui["button_close"].enabled = true;
 
+    help_id = {};
     xstring help_target;
     if (message_id != -1) {
         const city_message& city_msg = message_manager().get(message_id);
@@ -178,6 +184,7 @@ void ui::message_dialog_base::init_data(xstring text_id, int message_id, void (*
 
     // Config is already loaded by the derived class constructor
     _is_inited = false;
+    update_back_button(msg);
 
     apply_video_ui(false);
 
@@ -522,11 +529,36 @@ void ui::message_dialog_base::button_close() {
 }
 
 void ui::message_dialog_base::button_help() {
+    const xstring target = help_id.empty() ? xstring(MESSAGE_HELP_FALLBACK) : help_id;
+    void (*background)(void) = background_callback;
     button_close();
-    if (!help_id.empty()) {
-        g_message_dialog_instance->show(help_id, -1, background_callback);
-    } else {
-        g_message_dialog_instance->show(MESSAGE_HELP_FALLBACK, -1, background_callback);
+    window_message_dialog_show(target, -1, background);
+}
+
+void ui::message_dialog_base::button_back() {
+    if (history.empty()) {
+        return;
+    }
+    const history_entry entry = history.back();
+    history.pop_back();
+    open_page(entry, background_callback);
+}
+
+void ui::message_dialog_base::update_back_button(const lang_message& msg) {
+    const bool back = msg.type == MESSAGE_ARCH_MANUAL && !history.empty();
+    ui["button_back"].enabled = back;
+    ui["back_text"].enabled = back;
+    ui["button_help"].enabled = !back;
+}
+
+int ui::message_dialog_base::content_scroll() {
+    auto* text = ui["content_text"].dcast_etext();
+    return (text && text->rich_text) ? text->rich_text->scroll_position() : 0;
+}
+
+void ui::message_dialog_base::set_content_scroll(int scroll) {
+    if (auto* text = ui["content_text"].dcast_etext()) {
+        text->reset_scroll(scroll);
     }
 }
 
@@ -538,12 +570,11 @@ void ui::message_dialog_base::button_advisor(int advisor) {
 void ui::message_dialog_base::show(xstring text_id, int message_id, void (*background_callback)(void)) {
     init_data(text_id, message_id, background_callback);
 
-    static window_type instance
-      = {"window_message_dialog", [](int flags) { g_message_dialog_instance->draw_background(flags); },
-        [](int flags) { g_message_dialog_instance->draw_foreground(flags); },
-        []() { g_message_dialog_instance->ui_handle_mouse(); }};
-
-    window_show(&instance);
+    window_type window = {config_name, [](int flags) { g_message_dialog_instance->draw_background(flags); },
+      [](int flags) { g_message_dialog_instance->draw_foreground(flags); },
+      []() { g_message_dialog_instance->ui_handle_mouse(); }};
+    window.stack_group = "window_message_dialog";
+    window_show(&window);
 }
 
 void ui::message_dialog_base::show_city_message(xstring text_id, int message_id, int year, int month, int param1, int param2, int message_advisor, bool use_popup) {
@@ -660,7 +691,34 @@ static ui::message_dialog_base* create_message_dialog(xstring text_id, int messa
     return window;
 }
 
+void ui::message_dialog_base::open_page(const history_entry& entry, void (*background_callback)(void)) {
+    g_message_dialog_instance = create_message_dialog(entry.text_id, entry.message_id);
+    g_message_dialog_instance->video_override.clear();
+    g_message_dialog_instance->video_override_title.clear();
+    g_message_dialog_instance->player_msg = entry.player_msg;
+    g_message_dialog_instance->show(entry.text_id, entry.message_id, background_callback);
+    g_message_dialog_instance->set_content_scroll(entry.scroll);
+}
+
+void ui::message_dialog_base::follow_link(xstring text_id) {
+    message_dialog_base* current = g_message_dialog_instance;
+    if (!current) {
+        window_message_dialog_show(text_id, -1, nullptr);
+        return;
+    }
+    if (!history.full()) {
+        history.push_back(
+          {current->debug_text_id, current->message_id, current->content_scroll(), current->player_msg});
+    }
+    open_page({text_id, -1, 0, {}}, current->background_callback);
+}
+
+void window_message_dialog_follow_link(xstring text_id) {
+    ui::message_dialog_base::follow_link(text_id);
+}
+
 void window_message_dialog_show(xstring text_id, int message_id, void (*background_callback)(void)) {
+    ui::message_dialog_base::history.clear();
     g_message_dialog_instance = create_message_dialog(text_id, message_id);
     g_message_dialog_instance->video_override.clear();
     g_message_dialog_instance->video_override_title.clear();
@@ -668,6 +726,7 @@ void window_message_dialog_show(xstring text_id, int message_id, void (*backgrou
 }
 
 void window_message_dialog_show_city_message(xstring text_id, int message_id, int year, int month, int param1, int param2, int message_advisor, bool use_popup) {
+    ui::message_dialog_base::history.clear();
     g_message_dialog_instance = create_message_dialog(text_id, message_id);
     g_message_dialog_instance->video_override.clear();
     g_message_dialog_instance->video_override_title.clear();
@@ -675,25 +734,18 @@ void window_message_dialog_show_city_message(xstring text_id, int message_id, in
 }
 
 void window_message_dialog_show_with_video(pcstr video_path, pcstr title) {
+    ui::message_dialog_base::history.clear();
     g_message_dialog_instance = &message_dialog_general_window;
     message_dialog_general_window.show_with_video(video_path, title);
 }
 
 void window_message_setup_help_id(xstring helpid) {
-    if (!g_message_dialog_instance) {
-        g_message_dialog_instance = &message_dialog_general_window;
-    }
-    g_message_dialog_instance->setup_help_id(helpid);
+    ui::message_dialog_base::window_help_id = helpid;
 }
 
 void window_show_help() {
-    if (!g_message_dialog_instance) {
-        return;
-    }
-
-    const xstring help_target = !g_message_dialog_instance->help_id.empty()
-        ? g_message_dialog_instance->help_id
-        : MESSAGE_HELP_FALLBACK;
+    const xstring& window_help = ui::message_dialog_base::window_help_id;
+    const xstring help_target = !window_help.empty() ? window_help : xstring(MESSAGE_HELP_FALLBACK);
     window_message_dialog_show(help_target, -1, nullptr);
 }
 

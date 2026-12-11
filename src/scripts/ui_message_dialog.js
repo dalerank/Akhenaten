@@ -15,6 +15,8 @@ message_dialog_window_general {
         content_panel  : inner_panel({pos[16, 54], size[28, 14]})
         content_text   : text({pos[16, 54], size[px(28), px(14)], font: FONT_NORMAL_WHITE_ON_DARK, rich: true, clip_area: true, text_margin{ left:10, right:20 }})
 
+        button_back    : image_button({margin{left:16, bottom:-36}, size[31, 20], pack:PACK_GENERAL, id:90, offset:8, enabled: false})
+        back_text      : text({margin{left:52, bottom:-31}, size[-1, 20], text[12, 0], font: FONT_NORMAL_BLACK_ON_LIGHT, enabled: false})
         button_help    : help_button({})
         button_close   : close_button({})
 

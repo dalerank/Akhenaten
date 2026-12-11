@@ -2089,9 +2089,9 @@ void ui::etext::load(archive arch, element* parent, items& elems) {
     assert(type == "text");
 }
 
-void ui::etext::reset_scroll() {
+void ui::etext::reset_scroll(int position) {
     if (rich_text) {
-        rich_text->reset(0);
+        rich_text->reset(position);
     }
 }
 
@@ -2353,7 +2353,7 @@ static void rich_text_links(const rich_text_t& rt) {
     }
     const xstring next_id = localization().message_key(clicked_message);
     if (!next_id.empty() && next_id != "unknow_message") {
-        window_message_dialog_show(next_id.c_str(), -1, nullptr);
+        window_message_dialog_follow_link(next_id);
     }
 }
 

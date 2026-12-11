@@ -5,6 +5,7 @@
 
 #include "autoconfig_window.h"
 #include "core/xstring.h"
+#include "core/svector.h"
 #include "core/bstring.h"
 #include "graphics/elements/rich_text.h"
 #include "graphics/elements/lang_text.h"
@@ -45,6 +46,7 @@ namespace ui {
         virtual int ui_handle_mouse() override;
         virtual bool is_modal() const override { return true; }
         virtual void init() override;
+        virtual void archive_load(archive arch) override;
 
         void show(xstring text_id, int message_id, void (*background_callback)(void));
         void show_city_message(xstring text_id, int message_id, int year, int month, int param1, int param2, int message_advisor, bool use_popup);
@@ -109,6 +111,22 @@ namespace ui {
 
         void button_close();
         void button_help();
+        void button_back();
+        void update_back_button(const lang_message& msg);
+        int content_scroll();
+        void set_content_scroll(int scroll);
+
+        struct history_entry {
+            xstring text_id;
+            int message_id;
+            int scroll;
+            player_message player_msg;
+        };
+        static inline svector<history_entry, 199> history;
+        static inline xstring window_help_id;
+
+        static void open_page(const history_entry& entry, void (*background_callback)(void));
+        static void follow_link(xstring text_id);
         void button_advisor(int advisor);
 
         int resource_image(int resource);

@@ -703,7 +703,7 @@ namespace ui {
         virtual void load(archive elem, element* parent, items& elems) override;
         virtual etext* dcast_etext() override { return this; }
 
-        void reset_scroll();
+        void reset_scroll(int position = 0);
     };
 
     struct escrollbar : public element {
