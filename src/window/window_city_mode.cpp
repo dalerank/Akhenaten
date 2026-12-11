@@ -25,6 +25,21 @@
 
 static city_mode_t g_city_mode;
 
+struct window_city_mode : window_base {
+    explicit window_city_mode(e_city_mode mode) : kind(mode) {
+        id = city_mode_window_id(mode);
+        sim_time_runs = true;
+        city_sounds = true;
+    }
+
+    e_city_mode kind;
+
+    void draw_background(int flags) override;
+    void draw_foreground(int flags) override;
+    void handle_input() override;
+    void draw_tooltip(tooltip_context* c) override;
+};
+
 const city_mode_t& city_mode_selected() {
     return g_city_mode;
 }
@@ -49,7 +64,15 @@ xstring city_mode_window_id(e_city_mode mode) {
     }
 }
 
-static void city_mode_draw_foreground(e_city_mode mode) {
+void window_city_mode::draw_background(int flags) {
+    window_city::instance().draw_background(flags);
+}
+
+void window_city_mode::draw_tooltip(tooltip_context* c) {
+    screen_city().draw_tooltip(c);
+}
+
+void window_city_mode::draw_foreground(int) {
     {
         ui::hud_scope hud("top_menu", {0, 0}, {screen_width(), TOP_MENU_HEIGHT});
         js_call_event_handlers("top_menu_draw", {});
@@ -60,7 +83,7 @@ static void city_mode_draw_foreground(e_city_mode mode) {
         const int sidebar_x = widget_sidebar_city_offset_x();
         ui::hud_scope hud("sidebar", {sidebar_x, TOP_MENU_HEIGHT},
           {screen_width() - sidebar_x, screen_height() - TOP_MENU_HEIGHT});
-        if (mode == CITY_MODE_LEGION) {
+        if (kind == CITY_MODE_LEGION) {
             widget_sidebar_city_draw_foreground_military();
         } else {
             widget_sidebar_city_draw_foreground();
@@ -105,7 +128,7 @@ static void city_mode_leave() {
     window_city_show();
 }
 
-static void city_mode_handle_input() {
+void window_city_mode::handle_input() {
     if (figure_follow().handle_escape() || figure_follow().handle_mouse()) {
         return;
     }
@@ -157,17 +180,11 @@ void window_city_mode_show(const city_mode_t& mode) {
     const bool switching_mode = city_mode_active().mode != CITY_MODE_NORMAL;
     g_city_mode = mode;
 
-    const e_city_mode kind = mode.mode;
-    window_type window = {city_mode_window_id(kind), [](int flags) { window_city::instance().draw_background(flags); },
-      [kind](int) { city_mode_draw_foreground(kind); }, []() { city_mode_handle_input(); },
-      [](tooltip_context* c) { screen_city().draw_tooltip(c); }};
-    window.sim_time_runs = true;
-    window.city_sounds = true;
-
+    auto window = std::make_shared<window_city_mode>(mode.mode);
     if (switching_mode) {
-        window_replace_top(&window);
+        g_window_manager.replace_top(std::move(window));
     } else {
-        window_show(&window);
+        g_window_manager.show(std::move(window));
     }
 }
 
