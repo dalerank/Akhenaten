@@ -109,6 +109,7 @@ import ui_message_dialog
 import ui_display_options_window
 import ui_sound_options_window
 import ui_speed_options_window
+import ui_ai_governor_window
 import ui_difficulty_options_window
 import ui_popup_messages_window
 import ui_work_camp_window

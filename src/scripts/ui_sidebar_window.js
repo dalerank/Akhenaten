@@ -224,8 +224,7 @@ function window_build_menu_on_draw(window) {
 
     window.undo_btn.readonly = !__ui_game_can_undo()
     window.goto_problem.readonly = !__city_message_problem_area_count()
-    window.ai_governor.readonly = !__reference_playthrough_available()
-    window.ai_governor.selected = __reference_playthrough_running()
+    window.ai_governor.selected = city_ai_governor.active
     window.show_overlays.text = ui.sidebar_overlay_link_text()
 
     var flat_enabled = !!game_features.gameui_flat_buildings
@@ -273,7 +272,7 @@ function sidebar_window_expanded_report_bug(window) {
 
 [es=(sidebar_window_expanded, ai_governor)]
 function sidebar_window_expanded_ai_governor(window) {
-    __reference_playthrough_toggle()
+    emit event_show_window{ id: "ai_governor_window" }
 }
 
 [es=(sidebar_window_expanded, dec_speed)]

@@ -589,7 +589,15 @@ localization_en = [
   {key:"#report_bug_sent", text:"Reported! Thank you."}
   {key:"#report_bug_error", text:"Error:"}
   {key:"#report_bug_tooltip", text:"Report bug"}
-  {key:"#ai_governor_tooltip", text:"AI governor: replays this mission from the start by its reference plan (click again to stop)"}
+  {key:"#ai_governor_tooltip", text:"AI governor settings: clears ruins, places firehouses and architects, adds housing for the mission population"}
+  {key:"#ai_governor_title", text:"AI governor"}
+  {key:"#ai_governor_active", text:"Governor on"}
+  {key:"#ai_governor_clear_ruins", text:"Clear ruins"}
+  {key:"#ai_governor_cover_fire", text:"Firehouses near fire risk"}
+  {key:"#ai_governor_cover_collapse", text:"Architects near collapse risk"}
+  {key:"#ai_governor_build_housing", text:"Add housing lots"}
+  {key:"#ai_governor_target_population", text:"Target population"}
+  {key:"#ai_governor_min_funds", text:"Keep in treasury"}
   {key:"#scenario_selection_file_schema", text:"Fileschema:"}
   {key:"#features_god_enabled", text:"God Enabled"}
   {key:"#features_city_allow", text:"City allow"}

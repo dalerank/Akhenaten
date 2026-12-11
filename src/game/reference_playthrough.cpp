@@ -684,21 +684,6 @@ void reference_playthrough_t::after_tick() {
     }
 }
 
-bool reference_playthrough_t::has_current_mission() const {
-    reference_mission_t data;
-    return find(scenario().campaign_scenario_id, data);
-}
-
-void reference_playthrough_t::toggle_current_mission() {
-    if (_active && !_finished) {
-        stop();
-        return;
-    }
-    if (has_current_mission()) {
-        load_and_start(scenario().campaign_scenario_id);
-    }
-}
-
 bool __reference_playthrough_start(int mission) {
     return reference_playthrough().load_and_start(mission);
 }
@@ -714,16 +699,6 @@ int __reference_playthrough_won_month() {
     return reference_playthrough().won_month();
 }
 ANK_FUNCTION(__reference_playthrough_won_month)
-
-bool __reference_playthrough_available() {
-    return reference_playthrough().has_current_mission();
-}
-ANK_FUNCTION(__reference_playthrough_available)
-
-void __reference_playthrough_toggle() {
-    reference_playthrough().toggle_current_mission();
-}
-ANK_FUNCTION(__reference_playthrough_toggle)
 
 declare_console_command_p(reference_run) {
     const bstring128 arg = args.next_str();

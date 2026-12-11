@@ -1861,5 +1861,13 @@ localization_ru = [
     { key: "#abu_simbel_not_demolishable", text: "Абу-Симбел нельзя снести" }
     { key:"#must_build_on_explored_land", text:"Строить можно только на разведанной земле" }
     { key:"#TR_CONFIG_FOG_OF_WAR", text:"Enhanced: туман войны (неразведанная земля чёрная, вне обзора — затемнена)" }
-    { key:"#ai_governor_tooltip", text:"AI-губернатор: переигрывает миссию с начала по эталонному плану (повторный щелчок — стоп)" }
+    { key:"#ai_governor_tooltip", text:"Настройки AI-губернатора: расчищает руины, ставит пожарных и архитекторов, достраивает жильё под население миссии" }
+    { key:"#ai_governor_title", text:"AI-губернатор" }
+    { key:"#ai_governor_active", text:"Губернатор включён" }
+    { key:"#ai_governor_clear_ruins", text:"Расчищать руины" }
+    { key:"#ai_governor_cover_fire", text:"Пожарные у опасных зданий" }
+    { key:"#ai_governor_cover_collapse", text:"Архитекторы у ветхих зданий" }
+    { key:"#ai_governor_build_housing", text:"Достраивать жильё" }
+    { key:"#ai_governor_target_population", text:"Целевое население" }
+    { key:"#ai_governor_min_funds", text:"Не тратить ниже" }
 ]
