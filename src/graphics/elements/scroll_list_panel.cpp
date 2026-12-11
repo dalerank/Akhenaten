@@ -193,11 +193,11 @@ void scrollable_list::refresh_file_finder() {
         file_finder = vfs::dir_find_files_with_extension(ui_params.files_dir.c_str(), ui_params.file_ext);
     }
     _items_count = file_finder->num_files;
-    refresh_scrollbar();
+    scrollbar.init(0, _items_count - ui_params.view_items);
 }
 
 void scrollable_list::refresh_scrollbar() {
-    scrollbar.init(0, _items_count - ui_params.view_items);
+    scrollbar.max_scroll_position = std::max(0, _items_count - (int)ui_params.view_items);
 }
 
 void scrollable_list::clamp_scrollbar_position() {
@@ -287,6 +287,7 @@ void scrollable_list::on_row_click(int row, bool left, bool double_click) {
 }
 
 void scrollable_list::draw() {
+    scrollbar.scroll_position = std::clamp(scrollbar.scroll_position, 0, scrollbar.max_scroll_position);
     if (ui_params.draw_paneling) {
         ui::panel(vec2i{0, 0}, { ui_params.blocks_x, ui_params.blocks_y }, UiFlags_PanelInner);
     }
