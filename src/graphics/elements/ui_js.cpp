@@ -1,6 +1,7 @@
 #include "js/js.h"
 
 #include "ui.h"
+#include "ui_internal.h"
 #include "core/profiler.h"
 #include "js/js_game.h"
 #include "graphics/elements/ui_js.h"
@@ -38,6 +39,7 @@
 #include "graphics/elements/lang_text.h"
 
 #include <cstring>
+#include <utility>
 
 vec2i js_tovec2i(js_State *J, int idx) {
     return J->to<vec2i>(idx);
@@ -339,18 +341,15 @@ void __ui_window_message_dialog_editor(pcstr template_name) {
 }
 ANK_FUNCTION_1(__ui_window_message_dialog_editor)
 
-static xstring g_select_list_js_callback;
-
 static void select_list_js_callback(int id) {
-    xstring cb = g_select_list_js_callback;
-    g_select_list_js_callback = xstring();
+    const xstring cb = std::exchange(ui::ui_state().select_list_callback, xstring());
     if (!cb.empty()) {
         js_call_function(cb, id, 0);
     }
 }
 
 void __ui_window_select_list_show(int x, int y, int group, int count, js_helpers::js_function_ref cb) {
-    g_select_list_js_callback = cb.ref;
+    ui::ui_state().select_list_callback = cb.ref;
     window_select_list_show(x, y, group, count, select_list_js_callback);
 }
 ANK_FUNCTION_5(__ui_window_select_list_show)
@@ -707,25 +706,24 @@ void ui::proxy_set_checkedfn(js_State* J) {
     J->pushundefined();
 }
 
-static flat_map<xstring, js_Object *, 32> g_ui_element_proto_by_kind;
-
 void js_ui_register_element_proto(const xstring &kind, js_Object *proto) {
     verify_no_crash(proto);
     if (!proto) {
         return;
     }
 
-    g_ui_element_proto_by_kind[kind] = proto;
+    ui::ui_state().element_protos[kind] = proto;
 }
 
 js_Object *js_ui_element_proto_for_kind(const xstring &kind) {
-    auto it = g_ui_element_proto_by_kind.find(kind);
-    if (it != g_ui_element_proto_by_kind.end()) {
+    auto& protos = ui::ui_state().element_protos;
+    auto it = protos.find(kind);
+    if (it != protos.end()) {
         return it->second;
     }
 
-    auto def = g_ui_element_proto_by_kind.find(ui::element::skind());
-    if (def != g_ui_element_proto_by_kind.end()) {
+    auto def = protos.find(ui::element::skind());
+    if (def != protos.end()) {
         return def->second;
     }
 
@@ -774,7 +772,7 @@ ANK_FUNCTION_2(__ui_set_window_pos)
     js_setglobal(J, #name);
 
 void js_register_ui_objects(js_State* J) {
-    g_ui_element_proto_by_kind.clear();
+    ui::ui_state().element_protos.clear();
 
     for (UiElementProtoRegIterator *s = UiElementProtoRegIterator::tail; s; s = s->next) {
         s->func(J);

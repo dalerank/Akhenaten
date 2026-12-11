@@ -1,6 +1,8 @@
 #include "ui.h"
 #include "ui_internal.h"
 
+#include "core/xvalue.h"
+
 #include "button.h"
 #include "core/string.h"
 #include "generic_button.h"
@@ -53,20 +55,18 @@ namespace ui {
     const xstring element::ONUNHOVER_EVENT{"onunhover_event"};
     const xstring element::EMPTY_JS_REF{};
 
-    tooltip_context tooltipctx;
-
     const tooltip_context& get_tooltip() {
-        return tooltipctx;
+        return ui_state().tooltip;
     }
 
     void set_tooltip(const xstring& text) {
         // Unresolved empty textid placeholders are not real tips.
         pcstr t = text.c_str();
         if (!t || !*t || !strcmp(t, "{0.0}") || !strcmp(t, "#0.0")) {
-            tooltipctx.text = "";
+            ui_state().tooltip.text = "";
             return;
         }
-        tooltipctx.text = text;
+        ui_state().tooltip.text = text;
     }
 
     void fire_ui_hover_edge(ui::element& el, const bool hover_now, bool& hover_prev) {
@@ -96,8 +96,9 @@ namespace ui {
         hover_prev = hover_now;
     }
 
-    state g_state;
-    element dummy_element;
+    ui_state_t& ui_state() {
+        return xvalue<ui_state_t>::ref();
+    }
 
     bstring128 stack_window_name(int depth_below_top) {
         bstring128 name;
@@ -114,8 +115,8 @@ namespace ui {
         if (!imgui_text_field_focused()) {
             return;
         }
-        scrollable_list* list = g_state.keyboard_list;
-        if (!list || !g_state.input_window || g_state.input_window != current_input_window()) {
+        scrollable_list* list = ui_state().keyboard_list;
+        if (!list || !ui_state().input_window || ui_state().input_window != current_input_window()) {
             return;
         }
         const int lines = imgui_list_scroll_keys(list->view_items());
@@ -124,20 +125,17 @@ namespace ui {
         }
     }
 
-    image_desc resource_icons;
-    image_desc advisor_icons;
-
     bool push_widget(widget* w) {
         if (get_current_widget() == w) {
             return false;
         }
-        g_state.current_widget_stack.push(w);
+        ui_state().current_widget_stack.push(w);
         return true;
     }
 
     void pop_widget(bool pushed) {
-        if (pushed && !g_state.current_widget_stack.empty()) {
-            g_state.current_widget_stack.pop();
+        if (pushed && !ui_state().current_widget_stack.empty()) {
+            ui_state().current_widget_stack.pop();
         }
     }
 
@@ -145,8 +143,8 @@ namespace ui {
 
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_ui_options) {
     g_config_arch.r_section("uioptions", [](archive arch) {
-        arch.r_desc("resource_icons", ui::resource_icons);
-        arch.r_desc("advisor_icons", ui::advisor_icons);
+        arch.r_desc("ui_state().resource_icons", ui::ui_state().resource_icons);
+        arch.r_desc("advisor_icons", ui::ui_state().advisor_icons);
     });
 }
 
@@ -237,19 +235,19 @@ void ui_widget_load_elements(archive arch, pcstr section, ui::element* parent, u
 
 void ui::begin_widget(vec2i offset, bool relative) {
     if (relative) {
-        vec2i top = g_state._offset.empty() ? vec2i{0, 0} : g_state._offset.top();
+        vec2i top = ui_state()._offset.empty() ? vec2i{0, 0} : ui_state()._offset.top();
         offset += top;
     }
-    g_state._offset.push(offset);
+    ui_state()._offset.push(offset);
 }
 
 void ui::fill_rect(vec2i offset, vec2i size, color c) {
-    const vec2i goffset = g_state.offset();
+    const vec2i goffset = ui_state().offset();
     ui::draw::fill_rect(goffset + offset, size, c);
 }
 
 void ui::draw_rect(vec2i pos, vec2i size, color c) {
-    const vec2i goffset = g_state.offset();
+    const vec2i goffset = ui_state().offset();
     ui::draw::rect(goffset + pos, size, c);
 }
 
@@ -305,34 +303,34 @@ void ui::number_centered_abs(int value, char prefix, pcstr postfix, vec2i pos, i
 }
 
 void ui::text_multiline(pcstr text, vec2i pos, int width, e_font font, color clr) {
-    const vec2i goffset = g_state.offset();
+    const vec2i goffset = ui_state().offset();
     ui::draw::text_multiline(text, goffset + pos, width, font, clr);
 }
 
 vec2i ui::current_offset() {
-    return g_state.offset();
+    return ui_state().offset();
 }
 
 void ui::begin_frame() {
     text_cursor().consume_capture();
-    // assert(g_state._offset.size() == 0);
+    // assert(ui_state()._offset.size() == 0);
     scroll_list_by_keyboard();
-    ++g_state.frame;
-    g_state.reset();
-    g_state.world_mouse = false;
+    ++ui_state().frame;
+    ui_state().reset();
+    ui_state().world_mouse = false;
     imgui_discard_pass();
-    tooltipctx.set(0, "");
-    tooltipctx.high_priority = 0;
+    ui_state().tooltip.set(0, "");
+    ui_state().tooltip.high_priority = 0;
 }
 
 void ui::end_widget() {
-    if (!g_state._offset.empty()) {
-        g_state._offset.pop();
+    if (!ui_state()._offset.empty()) {
+        ui_state()._offset.pop();
     }
 }
 
 ui::widget* ui::get_current_widget() {
-    return g_state.current_widget_stack.empty() ? nullptr : g_state.current_widget_stack.top();
+    return ui_state().current_widget_stack.empty() ? nullptr : ui_state().current_widget_stack.top();
 }
 
 /** Window config objects may declare [es=ParentType]; used as ES handler fallback. */
@@ -412,72 +410,72 @@ bool ui::handle_input() {
     if (imgui_ui_has_mouse()) {
         return true;
     }
-    return g_state.accept_input && g_state.accept_input->handle_accept();
+    return ui_state().accept_input && ui_state().accept_input->handle_accept();
 }
 
 ui::stack_window_scope::stack_window_scope(int depth_below_top) {
     const bool top = depth_below_top == 0;
     id = imgui_window_begin(stack_window_name(depth_below_top).c_str(), top);
-    g_state.layer_inputs.push_back(top);
+    ui_state().layer_inputs.push_back(top);
     if (top) {
-        g_state.input_window = id;
-        g_state.input_windows.push_back(id);
+        ui_state().input_window = id;
+        ui_state().input_windows.push_back(id);
     }
 }
 
 ui::stack_window_scope::~stack_window_scope() {
-    g_state.layer_inputs.pop_back();
+    ui_state().layer_inputs.pop_back();
     imgui_window_end(id);
 }
 
 ui::passive_scope::passive_scope() {
     id = imgui_passive_window_begin();
-    g_state.layer_inputs.push_back(false);
+    ui_state().layer_inputs.push_back(false);
 }
 
 ui::passive_scope::~passive_scope() {
-    g_state.layer_inputs.pop_back();
+    ui_state().layer_inputs.pop_back();
     imgui_window_end(id);
 }
 
 ui::hud_scope::hud_scope(pcstr name, vec2i pos, vec2i size) {
-    const bool inputs = g_state.layer_takes_input();
+    const bool inputs = ui_state().layer_takes_input();
     id = imgui_hud_window_begin(name, inputs, pos, size);
-    g_state.layer_inputs.push_back(inputs);
+    ui_state().layer_inputs.push_back(inputs);
     if (inputs && id) {
-        g_state.input_windows.push_back(id);
+        ui_state().input_windows.push_back(id);
     }
 }
 
 ui::hud_scope::~hud_scope() {
-    g_state.layer_inputs.pop_back();
+    ui_state().layer_inputs.pop_back();
     imgui_window_end(id);
 }
 
 void ui::world_item() {
-    if (g_state.layer_takes_input()) {
-        g_state.world_mouse = imgui_world_item("##world");
+    if (ui_state().layer_takes_input()) {
+        ui_state().world_mouse = imgui_world_item("##world");
     }
 }
 
 bool ui::world_has_mouse() {
-    return g_state.world_mouse;
+    return ui_state().world_mouse;
 }
 
 void ui::clear_active_elements() {
-    g_state.keyboard_list = nullptr;
-    g_state.accept_input = nullptr;
+    ui_state().keyboard_list = nullptr;
+    ui_state().accept_input = nullptr;
 }
 
 void ui::stop_active_input() {
-    if (g_state.active_input) {
-        g_state.active_input->stop_input();
-        g_state.active_input = nullptr;
+    if (ui_state().active_input) {
+        ui_state().active_input->stop_input();
+        ui_state().active_input = nullptr;
     }
 }
 
 void ui::set_active_text_input(einput* w) {
-    g_state.active_input = w;
+    ui_state().active_input = w;
 }
 
 pcstr ui::str(int group, int id) {
@@ -493,7 +491,7 @@ pcstr ui::resource_name(e_resource r) {
 }
 
 generic_button ui::link(pcstr label, vec2i pos, vec2i size, e_font font, UiFlags flags) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
 
     universal_button added = add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4});
     auto& gbutton = added.g_button;
@@ -530,7 +528,7 @@ generic_button ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, U
     const bool small_panel = !!(flags & UiFlags_PanelSmall);
     const bool selected = !!(flags & UiFlags_Selected);
 
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
 
     generic_button area{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4};
     area.clip = g_render.clip_rectangle();
@@ -616,7 +614,7 @@ generic_button ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, U
 }
 
 generic_button ui::large_button(pcstr label, vec2i pos, vec2i size, e_font font, UiFlags flags) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
 
     universal_button added = add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4});
     auto& gbutton = added.g_button;
@@ -639,7 +637,7 @@ generic_button ui::large_button(pcstr label, vec2i pos, vec2i size, e_font font,
 }
 
 ui::button_state ui::sprite_button(image_desc desc, vec2i pos, vec2i size, UiFlags flags) {
-    const vec2i p = g_state.offset() + pos;
+    const vec2i p = ui_state().offset() + pos;
     const bool enabled = !(flags & UiFlags_Readonly);
     universal_button b = add_button(image_button{
       p.x, p.y, size.x, size.y, IB_NORMAL, (uint32_t)desc.pack, (uint32_t)desc.id, desc.offset, 0, 0, enabled});
@@ -668,14 +666,14 @@ void ui::register_input_box(input_box* box) {
         keyboard().hide_virtual();
     }
     ui::einput* host = box->host_input;
-    if (host && g_state.takes_input(imgui_current_window())
+    if (host && ui_state().takes_input(imgui_current_window())
         && keyboard().is_capturing_buffer((const uint8_t*)host->_buffer.c_str())) {
-        g_state.accept_input = host;
+        ui_state().accept_input = host;
     }
 }
 
 ui::button_state ui::invisible_button(vec2i pos, vec2i size) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
     universal_button b = add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x, size.y});
     return {b.hovered, b.g_button.clicked(), b.g_button.rclicked()};
 }
@@ -687,14 +685,14 @@ ui::button_state ui::border_button(vec2i pos, vec2i size) {
 }
 
 ui::button_state ui::arrow_image_button(int image_id, vec2i pos, int size) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
     universal_button b = add_button(arrow_button{offset.x + pos.x, offset.y + pos.y, image_id, size});
     arrow_buttons_draw(b.a_button, false);
     return {b.hovered, b.a_button.clicked(), false};
 }
 
 image_button ui::img_button(image_desc desc, vec2i pos, vec2i size, const img_button_offsets offsets, UiFlags flags) {
-    const vec2i state_offset = g_state.offset();
+    const vec2i state_offset = ui_state().offset();
 
     universal_button added
       = add_button(image_button{state_offset.x + pos.x, state_offset.y + pos.y, size.x + 4, size.y + 4, IB_NORMAL,
@@ -733,7 +731,7 @@ int ui::label(int group, int number, vec2i pos, e_font font, UiFlags flags, int 
 }
 
 int ui::label(pcstr label, vec2i pos, e_font font, UiFlags flags, int box_width) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
     if (!!(flags & UiFlags_AlignCentered)) {
         ui::draw::text_centered(label ? label : "", offset + pos, box_width, font);
         return box_width;
@@ -754,7 +752,7 @@ int ui::label(pcstr label, vec2i pos, e_font font, UiFlags flags, int box_width)
 }
 
 int ui::label_amount(int group, int number, int amount, vec2i pos, e_font font, pcstr postfix) {
-    const vec2i at = g_state.offset() + pos;
+    const vec2i at = ui_state().offset() + pos;
     const int amount_offset = (amount == 1 || amount == -1) ? 0 : 1;
     const int number_width
       = amount >= 0 ? number_abs(amount, ' ', postfix, at, font) : number_abs(-amount, '-', postfix, at, font);
@@ -763,48 +761,48 @@ int ui::label_amount(int group, int number, int amount, vec2i pos, e_font font, 
 }
 
 int ui::label_percent(int amount, vec2i pos, e_font font) {
-    return number_abs(amount, '@', "%", g_state.offset() + pos, font);
+    return number_abs(amount, '@', "%", ui_state().offset() + pos, font);
 }
 
 int ui::label_number(int value, char prefix, pcstr postfix, vec2i pos, e_font font) {
-    return number_abs(value, prefix, postfix, g_state.offset() + pos, font);
+    return number_abs(value, prefix, postfix, ui_state().offset() + pos, font);
 }
 
 void ui::label_number_centered(int value, char prefix, pcstr postfix, vec2i pos, int box_width, e_font font) {
-    number_centered_abs(value, prefix, postfix, g_state.offset() + pos, box_width, font);
+    number_centered_abs(value, prefix, postfix, ui_state().offset() + pos, box_width, font);
 }
 
 int ui::text(pcstr str, vec2i pos, e_font font, color clr) {
-    return text_abs(str, g_state.offset() + pos, font, clr);
+    return text_abs(str, ui_state().offset() + pos, font, clr);
 }
 
 int ui::label_year(int year, vec2i pos, e_font font) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
     ui::draw::year(year, offset + pos, font);
     return 0;
 }
 
 int ui::label_colored(textid tx, vec2i pos, e_font font, color color, int box_width) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
     pcstr str = localization().get_string(tx);
     ui::draw::text_colored(str ? str : "", offset + pos, font, color, box_width);
     return box_width > 0 ? box_width : text_get_width(str, font);
 }
 
 int ui::label_colored(pcstr tx, vec2i pos, e_font font, color color, int box_width) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
     ui::draw::text_colored(tx ? tx : "", offset + pos, font, color, box_width);
     return box_width > 0 ? box_width : text_get_width(tx, font);
 }
 
 const image_t* ui::eimage(int imgid, vec2i pos) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
     ui::draw::image(imgid, pos + offset);
     return image_get(imgid);
 }
 
 const image_t* ui::eimage(int imgid, vec2i pos, UiFlags flags) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
     ImgFlags img_flags = ImgFlag_None;
     if (!!(flags & UiFlags_Grayscale)) {
         img_flags |= ImgFlag_Grayscale;
@@ -817,14 +815,14 @@ const image_t* ui::eimage(int imgid, vec2i pos, UiFlags flags) {
 }
 
 const image_t* ui::eimage(image_desc imgd, vec2i pos) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
     const int tid = imgd.tid();
     ui::draw::image(tid, pos + offset);
     return image_get(tid);
 }
 
 void ui::panel(vec2i pos, vec2i size, UiFlags flags) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
     if (!!(flags & UiFlags_PanelOuter)) {
         ui::draw::outer_panel(offset + pos, size);
     } else if (!!(flags & UiFlags_PanelInner)) {
@@ -833,12 +831,12 @@ void ui::panel(vec2i pos, vec2i size, UiFlags flags) {
 }
 
 void ui::button_border(vec2i pos, vec2i size, bool focused) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
     ui::draw::button_border(offset + pos, size, focused);
 }
 
 void ui::line(bool hline, vec2i npos, int size, color c) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
     if (hline) {
         ui::draw::hline(npos + offset, size, c);
     } else {
@@ -847,7 +845,7 @@ void ui::line(bool hline, vec2i npos, int size, color c) {
 }
 
 void ui::border(vec2i pos, vec2i size, color c) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
     ui::draw::rect(offset + pos, size, c);
 }
 
@@ -868,7 +866,7 @@ void ui::draw_cursor_block(vec2i screen_pos, int width) {
 }
 
 void ui::icon(vec2i pos, e_resource res, UiFlags flags) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
     const int image_id = image_id_resource_icon(res);
     const ImgFlag_ img_flags = !!(flags & UiFlags_Grayscale) ? ImgFlag_Grayscale : ImgFlag_None;
     ui::draw::image(image_id, offset + pos, COLOR_WHITE, 1.0f, (ImgFlags)img_flags);
@@ -879,7 +877,7 @@ void ui::icon(vec2i pos, e_resource res, UiFlags flags) {
 }
 
 arrow_button ui::arw_button(vec2i pos, bool down, bool tiny, UiFlags_ flags) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
 
     int size = tiny ? 17 : 24;
     arrow_button arrow{offset.x + pos.x, offset.y + pos.y, -1, size};
@@ -913,10 +911,10 @@ static bool scroll_button(vec2i pos) {
 
 void ui::scrollbar_input(scrollbar_t& scr, vec2i offset, ::rect wheel_area) {
     scr.offset = offset;
-    if (scr.max_scroll_position <= 0 || scr.input_frame == g_state.frame) {
+    if (scr.max_scroll_position <= 0 || scr.input_frame == ui_state().frame) {
         return;
     }
-    scr.input_frame = g_state.frame;
+    scr.input_frame = ui_state().frame;
 
     if (scroll_button(offset + scr.pos)) {
         scrollbar_scroll(&scr, -1);
@@ -938,7 +936,7 @@ void ui::scrollbar_input(scrollbar_t& scr, vec2i offset, ::rect wheel_area) {
 }
 
 scrollbar_t& ui::scrollbar(scrollbar_t& scr, vec2i pos, int& value, vec2i size) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
 
     scrollbar_input(scr, offset);
     scrollbar_draw(offset, &scr);

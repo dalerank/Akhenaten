@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/draw_phase.h"
+#include "core/flat_map.h"
 #include "core/hvector.h"
 #include "graphics/elements/arrow_button.h"
 #include "graphics/elements/generic_button.h"
@@ -12,6 +13,8 @@
 #include <algorithm>
 #include <cassert>
 #include <stack>
+
+struct js_Object;
 
 namespace ui {
 
@@ -105,7 +108,7 @@ namespace ui {
         }
     };
 
-    struct state {
+    struct ui_state_t {
         std::stack<vec2i> _offset;
         scrollable_list* keyboard_list = nullptr;
         einput* accept_input = nullptr;
@@ -143,12 +146,16 @@ namespace ui {
         }
 
         inline const vec2i offset() { return _offset.empty() ? vec2i{0, 0} : _offset.top(); }
+
+        tooltip_context tooltip;
+        element dummy_element;
+        image_desc resource_icons;
+        image_desc advisor_icons;
+        xstring select_list_callback;
+        flat_map<xstring, js_Object*, 32> element_protos;
     };
 
-    extern state g_state;
-    extern element dummy_element;
-    extern tooltip_context tooltipctx;
-    extern image_desc resource_icons;
+    ui_state_t& ui_state();
 
     template <class T>
     universal_button add_button(const T& b) {

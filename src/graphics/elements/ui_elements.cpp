@@ -201,7 +201,7 @@ void ui::widget::draw(UiFlags flags) {
         e->update_pos(current_margin);
 
         if (use_poffset) {
-            g_state._offset.push(poffset);
+            ui_state()._offset.push(poffset);
         }
         const bool keyed = !e->id.empty();
         if (keyed) {
@@ -212,7 +212,7 @@ void ui::widget::draw(UiFlags flags) {
             imgui_pop_id_scope();
         }
         if (use_poffset) {
-            g_state._offset.pop();
+            ui_state()._offset.pop();
         }
     }
 }
@@ -247,7 +247,7 @@ ui::element& ui::widget::operator[](const xstring& id) {
     if (check_errors && it == elements.end()) {
         logs::error("No element with id:%s", id.c_str());
     }
-    return (it != elements.end() ? **it : ui::dummy_element);
+    return (it != elements.end() ? **it : ui::ui_state().dummy_element);
 }
 
 void ui::widget::event(xstring evname, const bvariant_map& js_j) {
@@ -278,24 +278,24 @@ void ui::widget::begin_widget(vec2i offset, bool relative) {
     OZZY_PROFILER_FUNCTION();
 
     check_errors = true;
-    g_state.current_widget_stack.push(this);
+    ui_state().current_widget_stack.push(this);
     ui::begin_widget(offset, relative);
 }
 
 void ui::widget::end_widget() {
     ui::end_widget();
-    if (!g_state.current_widget_stack.empty()) {
-        g_state.current_widget_stack.pop();
+    if (!ui_state().current_widget_stack.empty()) {
+        ui_state().current_widget_stack.pop();
     }
 }
 
 void ui::widget::set_clip_rectangle(vec2i pos, vec2i size) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
     ui::draw::clip(pos + offset, size);
 }
 
 void ui::widget::set_clip_rectangle(const element& e) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
     ui::draw::clip(e.pos + offset, e.pxsize());
 }
 
@@ -304,7 +304,7 @@ void ui::widget::reset_clip_rectangle() {
 }
 
 void ui::widget::line(bool hline, vec2i npos, int size, color c) {
-    const vec2i offset = g_state.offset();
+    const vec2i offset = ui_state().offset();
     if (hline) {
         ui::draw::hline(npos + offset, size, c);
     } else {
@@ -562,7 +562,7 @@ void ui::eborder::load(archive arch, element* parent, items& elems) {
 }
 
 void ui::eborder::draw(UiFlags flags) {
-    scr_pos = pos + g_state.offset();
+    scr_pos = pos + ui_state().offset();
     switch (border) {
     default: // fallthrought
     case 0:
@@ -580,8 +580,8 @@ void ui::einput::stop_input() {
         input_box_stop(&_box);
         _started = false;
     }
-    if (g_state.active_input == this) {
-        g_state.active_input = nullptr;
+    if (ui_state().active_input == this) {
+        ui_state().active_input = nullptr;
     }
 }
 
@@ -613,7 +613,7 @@ void ui::einput::load(archive arch, element* parent, items& elems) {
 }
 
 void ui::einput::draw(UiFlags flags) {
-    scr_pos = g_state.offset() + pos;
+    scr_pos = ui_state().offset() + pos;
     _box.x = scr_pos.x - screen_state().dialog_offset.x;
     _box.y = scr_pos.y - screen_state().dialog_offset.y;
     _box.multiline = _multiline ? 1 : 0;
@@ -624,7 +624,7 @@ void ui::einput::draw(UiFlags flags) {
     if (!_started && !is_readonly) {
         input_box_start(&_box, (uint8_t*)_buffer.data(), _box.max_length, _allow_punctuation);
         _started = true;
-        g_state.active_input = this;
+        ui_state().active_input = this;
         _last_buffer = _buffer;
     }
 
@@ -674,12 +674,12 @@ void ui::einput::set_value(pcstr utf8) {
 }
 
 void ui::eresource_icon::draw(UiFlags flags) {
-    scr_pos = g_state.offset() + pos;
-    ui::draw::image(resource_icons.tid() + res, scr_pos);
+    scr_pos = ui_state().offset() + pos;
+    ui::draw::image(ui_state().resource_icons.tid() + res, scr_pos);
 }
 
 int image_id_resource_icon(int resource) {
-    return ui::resource_icons.tid() + resource;
+    return ui::ui_state().resource_icons.tid() + resource;
 }
 
 void ui::eresource_icon::image(int image) {
@@ -702,8 +702,8 @@ void ui::eresource_icon::load(archive arch, element* parent, items& elems) {
 }
 
 void ui::elabel::draw(UiFlags flags) {
-    const vec2i offset = g_state.offset();
-    scr_pos = g_state.offset() + pos;
+    const vec2i offset = ui_state().offset();
+    scr_pos = ui_state().offset() + pos;
 
     if (!js_ref(TEXTFN).empty()) {
         bvariant dyn = js_call_function(js_ref(TEXTFN), 0, 0);
@@ -859,7 +859,7 @@ void ui::eimage_button::load(archive arch, element* parent, items& elems) {
 }
 
 void ui::eimage_button::draw(UiFlags gflags) {
-    scr_pos = g_state.offset() + pos;
+    scr_pos = ui_state().offset() + pos;
 
     vec2i tsize = size;
     const int resolved_image_id = img_desc.tid();
@@ -920,7 +920,7 @@ void ui::eimage_button::draw(UiFlags gflags) {
     }
 
     if (border == 3) {
-        const vec2i off = g_state.offset();
+        const vec2i off = ui_state().offset();
         const bool bd = !!(flags & UiFlags_Darkened);
         const bool gy = !!(flags & UiFlags_Grayscale);
         const bool hov = !(bd || gy) && imgui_hovering_rect(off + pos, tsize + vec2i{4, 4});
@@ -944,7 +944,7 @@ void ui::eimage_button::draw(UiFlags gflags) {
     }
 
     if (!_tooltip.empty() && btn->hovered) {
-        tooltipctx.set(0, _tooltip);
+        ui_state().tooltip.set(0, _tooltip);
     }
 
     const bool lclick = btn->take_click();
@@ -978,7 +978,7 @@ void ui::etext::reset_scroll(int position) {
 }
 
 void ui::escrollbar::draw(UiFlags flags) {
-    scr_pos = g_state.offset() + pos;
+    scr_pos = ui_state().offset() + pos;
     ui::scrollbar(this->scrollbar, pos, this->scrollbar.scroll_position);
 }
 
@@ -1149,14 +1149,14 @@ void ui::escrollable_list::view_items(int value) {
 }
 
 ui::escrollable_list::~escrollable_list() {
-    g_state.remove_scrollable_list(panel.get());
+    ui_state().remove_scrollable_list(panel.get());
     // panel will be automatically destroyed by unique_ptr
 }
 
 void ui::escrollable_list::draw(UiFlags flags) {
     ensure_panel();
 
-    scr_pos = g_state.offset() + pos;
+    scr_pos = ui_state().offset() + pos;
     panel->ui_params.blocks_x = size.x;
     panel->ui_params.blocks_y = size.y;
     panel->set_view_items(params.view_items);
@@ -1166,8 +1166,8 @@ void ui::escrollable_list::draw(UiFlags flags) {
     panel->draw();
     end_widget();
 
-    if (g_state.takes_input(imgui_current_window())) {
-        g_state.keyboard_list = panel.get();
+    if (ui_state().takes_input(imgui_current_window())) {
+        ui_state().keyboard_list = panel.get();
     }
 }
 
@@ -1232,7 +1232,7 @@ static void rich_text_links(const rich_text_t& rt) {
 }
 
 void ui::etext::draw(UiFlags flags) {
-    scr_pos = g_state.offset() + pos;
+    scr_pos = ui_state().offset() + pos;
     if (!js_ref(TEXTFN).empty()) {
         bvariant dyn = js_call_function(js_ref(TEXTFN), 0, 0);
         ui_scope_property holder;
@@ -1325,7 +1325,7 @@ void ui::earrow_button::load(archive arch, element* parent, items& elems) {
 }
 
 void ui::earrow_button::draw(UiFlags flags) {
-    scr_pos = g_state.offset() + pos;
+    scr_pos = ui_state().offset() + pos;
     const UiFlags_ arw_flags
       = (UiFlags_)(((int)flags & ~(int)UiFlags_AllowRepeat) | (allow_repeat ? (int)UiFlags_AllowRepeat : 0));
     arrow_button btn = ui::arw_button(pos, down, tiny, arw_flags);
@@ -1355,7 +1355,7 @@ void ui::egeneric_button::draw(UiFlags gflags) {
                     | (readonly ? UiFlags_Readonly : UiFlags_None);
 
     bstring256 button_text = _text.c_str();
-    scr_pos = g_state.offset() + pos;
+    scr_pos = ui_state().offset() + pos;
     if (!js_ref(TEXTFN).empty()) {
         bvariant dyn = js_call_function(js_ref(TEXTFN), param1, param2);
         ui_scope_property holder;
@@ -1432,7 +1432,7 @@ void ui::egeneric_button::load(archive arch, element* parent, items& elems) {
 }
 
 void ui::echeckbox::draw(UiFlags flags) {
-    scr_pos = g_state.offset() + pos;
+    scr_pos = ui_state().offset() + pos;
     if (!js_ref(CHECKEDFN).empty()) {
         _checked = js_call_function(js_ref(CHECKEDFN), param1, param2).to_bool();
     }
