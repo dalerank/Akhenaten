@@ -904,7 +904,7 @@ void figure::draw_tooltip(tooltip_context *c) const {
     ui::begin_widget(pos);
 
     ui::fill_rect({ 0, 0 }, { width, height }, COLOR_TOOLTIP_FILL);
-    ui::border({ 0, 0 }, { width, height }, 0, COLOR_TOOLTIP_BORDER, UiFlags_None);
+    ui::border({0, 0}, {width, height}, COLOR_TOOLTIP_BORDER);
 
     int y_offset = 5;
     int label_x = 5;

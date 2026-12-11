@@ -80,7 +80,7 @@ function advisor_trade_list_on_render_item(p) {
     }
     advisor_trade_render_row(res, p.x, p.y)
     if (p.hover) {
-        ui.border({x: p.x + 4, y: p.y - 4}, {x: p.sizex - 8, y: p.sizey - 4}, 0, COLOR_TOOLTIP_BORDER, UiFlags_None)
+        ui.border({x: p.x + 4, y: p.y - 4}, {x: p.sizex - 8, y: p.sizey - 4}, COLOR_TOOLTIP_BORDER)
     }
 }
 

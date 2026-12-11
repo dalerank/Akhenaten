@@ -59,7 +59,7 @@ function fire_draw_firehouse_tooltip(mpos, firehouse) {
 
     ui.begin_widget(pos)
     ui.fill_rect({ x: 0, y: 0 }, { x: width, y: height }, COLOR_TOOLTIP_FILL)
-    ui.border({ x: 0, y: 0 }, { x: width, y: height }, 0, COLOR_TOOLTIP_BORDER, UiFlags_None)
+    ui.border({ x: 0, y: 0 }, { x: width, y: height }, COLOR_TOOLTIP_BORDER)
 
     var label_x = 5
     var value_x = 140

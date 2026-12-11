@@ -27,18 +27,6 @@ void scrollable_list::select_entry(int entry_idx) {
 void scrollable_list::unselect() {
     selected_entry_idx = -1;
 }
-void scrollable_list::unfocus() {
-    focus_button_id = 0;
-}
-int scrollable_list::get_focused_button_id() {
-    return focus_button_id;
-}
-int scrollable_list::get_selected_button_id() {
-    return selected_entry_idx + 1 + scrollbar.scroll_position;
-}
-int scrollable_list::get_focused_entry_idx() {
-    return focus_button_id - 1 + scrollbar.scroll_position;
-}
 int scrollable_list::get_selected_entry_idx() {
     return selected_entry_idx;
 }
@@ -108,10 +96,6 @@ int scrollable_list::get_entry_idx(pcstr button_text) {
     return -1;
 }
 
-bool scrollable_list::has_entry(const char* button_text) {
-    return (get_entry_idx(button_text) > -1);
-}
-
 void scrollable_list::set_file_finder_usage(bool use) {
     ui_params.use_file_finder = use;
     refresh_file_finder();
@@ -122,7 +106,6 @@ void scrollable_list::clear_entry_list() {
         return;
     }
     _items_count = 0;
-    unfocus();
     unselect();
     refresh_scrollbar();
     manual_entry_list.clear();
@@ -204,7 +187,6 @@ void scrollable_list::refresh_file_finder() {
         return;
     }
 
-    unfocus();
     if (ui_params.file_ext == "folders") {
         file_finder = vfs::dir_find_all_subdirectories(ui_params.files_dir.c_str());
     } else {
@@ -241,9 +223,6 @@ void scrollable_list::set_view_items(int view_items) {
     ui_params.view_items = (uint8_t)clamped_view_items;
     refresh_scrollbar();
     clamp_scrollbar_position();
-    if (focus_button_id > clamped_view_items) {
-        unfocus();
-    }
 }
 
 void scrollable_list::scroll_by(int lines) {
@@ -282,9 +261,6 @@ void scrollable_list::on_row_click(int row, bool left, bool double_click) {
             return;
         }
         unselect();
-        if (left_click_callback) {
-            left_click_callback(-1, -1);
-        }
         if (left_click_ex_callback) {
             left_click_ex_callback(nullptr);
         }
@@ -295,23 +271,15 @@ void scrollable_list::on_row_click(int row, bool left, bool double_click) {
     if (!left) {
         if (right_click_ex_callback) {
             right_click_ex_callback(&click_item);
-        } else if (right_click_callback) {
-            right_click_callback(row, row);
         }
         return;
     }
 
     select_by_button_id(row + 1);
-    if (left_click_callback) {
-        left_click_callback(row, row);
-    }
     if (left_click_ex_callback) {
         left_click_ex_callback(&click_item);
     }
     if (double_click) {
-        if (double_click_callback) {
-            double_click_callback(row, row);
-        }
         if (double_click_ex_callback) {
             double_click_ex_callback(&click_item);
         }
@@ -323,8 +291,6 @@ void scrollable_list::draw() {
         ui::panel(vec2i{0, 0}, { ui_params.blocks_x, ui_params.blocks_y }, UiFlags_PanelInner);
     }
 
-    const int last_focused = focus_button_id;
-    focus_button_id = 0;
     int clicked_row = -1;
     bool clicked_left = false;
     bstring256 text;
@@ -336,9 +302,6 @@ void scrollable_list::draw() {
         int button_pos_y = ui_params.buttons_size_y * i + ui_params.buttons_margin_y;
         const ui::button_state row
           = ui::invisible_button({button_pos_x, button_pos_y}, {ui_params.buttons_size_x, ui_params.buttons_size_y});
-        if (row.hovered) {
-            focus_button_id = i + 1;
-        }
         if (row.clicked || row.rclicked) {
             clicked_row = i;
             clicked_left = row.clicked;
@@ -378,21 +341,12 @@ void scrollable_list::draw() {
     ui::scrollbar_input(scrollbar, list_offset, ::rect{list_offset, list_offset + list_size});
     scrollbar_draw(ui::current_offset(), &scrollbar);
 
-    if (last_focused != focus_button_id && focus_change_callback) {
-        const int focus_row = focus_button_id - 1;
-        const bool valid = focus_row >= 0 && focus_row + scrollbar.scroll_position < _items_count;
-        focus_change_callback(valid ? focus_row : -1, valid ? focus_row : -1);
-    }
     if (clicked_row >= 0) {
         on_row_click(clicked_row, clicked_left, clicked_left && ui::imgui_double_clicked());
     }
 }
 
-scrollable_list::scrollable_list(onclick_callback lmb,
-                                 onclick_callback rmb,
-                                 onclick_callback dmb,
-                                 onclick_callback fcc,
-                                 scrollable_list_ui_params params) {
+scrollable_list::scrollable_list(scrollable_list_ui_params params) {
     // gather the UI params
     ui_params = params;
     ui_params.view_items = (uint8_t)std::max(1, std::min((int)ui_params.view_items, MAX_BUTTONS_IN_SCROLLABLE_LIST));
@@ -406,10 +360,6 @@ scrollable_list::scrollable_list(onclick_callback lmb,
 
     // init dynamic button list
     _items_count = 0;
-    left_click_callback = lmb;
-    right_click_callback = rmb;
-    double_click_callback = dmb;
-    focus_change_callback = fcc;
 
     // init scrollbar
     scrollbar.thin = ui_params.thin_scrollbar;

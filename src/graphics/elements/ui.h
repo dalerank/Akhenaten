@@ -121,7 +121,6 @@ namespace ui {
     const tooltip_context& get_tooltip();
     void set_tooltip(const xstring& text);
     void begin_frame();
-    void end_frame();
 
     size_t command_mark();
     void move_commands_below(size_t from, size_t below);
@@ -182,8 +181,7 @@ namespace ui {
     void panel(vec2i pos, vec2i size, UiFlags flags);
     void button_border(vec2i pos, vec2i size, bool focused = false);
     void line(bool hline, vec2i npos, int size, color c);
-    void border(vec2i pos, vec2i size, int type, color c, UiFlags flags);
-    void rect(vec2i pos, vec2i size, int fill, int color, UiFlags flags);
+    void border(vec2i pos, vec2i size, color c);
     void icon(vec2i pos, e_resource img, UiFlags flags = UiFlags_None);
     int button_hover();
 
@@ -724,21 +722,12 @@ namespace ui {
 
     struct escrollable_list : public element {
         using entry_data = scrollable_list::entry_data;
-        using entry_data_vec = std::vector<entry_data>;
-        using refill_callback = std::function<void(entry_data_vec&)>;
-        using onclick_callback = scrollable_list::onclick_callback;
-        using onclick_ex_callback = scrollable_list::onclick_ex_callback;
-        using custom_text_render_func = scrollable_list::custom_text_render_func;
 
         scrollable_list_ui_params params;
         std::unique_ptr<scrollable_list> panel;
 
         void ensure_panel();
 
-        refill_callback _refill_cb;
-        onclick_callback _onclick_cb;
-        onclick_ex_callback _onclick_ex_cb;
-        custom_text_render_func _custom_render_cb;
         virtual void draw(UiFlags flags) override;
 
         virtual void load(archive elem, element* parent, items& elems) override;
@@ -762,13 +751,8 @@ namespace ui {
         int items_count() const;
         int view_items() const;
         void view_items(int value);
-        void onclick_item(onclick_callback lmb) { _onclick_cb = lmb; }
-        void onclick_ex_item(onclick_ex_callback lmb) { _onclick_ex_cb = lmb; }
-        void onrender_item(custom_text_render_func f) { _custom_render_cb = f; }
-        void onrefill(refill_callback f) { _refill_cb = f; }
         void on_render_item(int index, int flags, const scrollable_list::entry_data& entry, vec2i pos, e_font font);
         void on_dblclick_item(const scrollable_list::entry_data* entry);
-        void refill();
 
         virtual escrollable_list* dcast_scrollable_list() override { return this; }
 
@@ -908,7 +892,7 @@ namespace ui {
 
     struct widget {
         vec2i pos;
-        bool check_errors;
+        bool check_errors = false;
         e_font default_font = FONT_INVALID;
         element::items elements;
         widget& ui;
@@ -962,13 +946,9 @@ namespace ui {
         void set_clip_rectangle(vec2i pos, vec2i size);
         void set_clip_rectangle(const element& e);
         void reset_clip_rectangle();
-        virtual void begin_frame() { ui::begin_frame(); }
         void line(bool hline, vec2i pos, int size, color c = COLOR_BLACK);
         inline void hline(vec2i pos, int size, color c = COLOR_BLACK) { line(true, pos, size, c); }
         inline void vline(vec2i pos, int size, color c = COLOR_BLACK) { line(false, pos, size, c); }
-        void rect(vec2i pos, vec2i size, int fill, int color, UiFlags flags = UiFlags_None) {
-            ui::rect(pos, size, fill, color, flags);
-        }
 
         bool handle_mouse() { return ui::handle_input(); }
 

@@ -82,7 +82,7 @@ function advisor_education_facilities_on_render_item(p) {
 	ui.label_ex(careStr, [p.x + 280, py], font, flagsCell, 40)
 	ui.label_ex(covgStr, [p.x + 440, py], font, flagsCell, 60)
 	if (p.hover) {
-		ui.border({ x: p.x + 4, y: p.y - 2 }, { x: p.sizex - 8, y: p.sizey + 2 }, 0, COLOR_TOOLTIP_BORDER, UiFlags_None)
+		ui.border({ x: p.x + 4, y: p.y - 2 }, { x: p.sizex - 8, y: p.sizey + 2 }, COLOR_TOOLTIP_BORDER)
 	}
 }
 

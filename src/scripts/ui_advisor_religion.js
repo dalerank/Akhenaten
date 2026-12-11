@@ -61,7 +61,7 @@ function advisor_religion_gods_list_on_render_item(p) {
 
 	if (st === 0) {
 		if (p.hover) {
-			ui.border({ x: p.x + 4, y: p.y - 4 }, { x: p.sizex - 8, y: p.sizey - 4 }, 0, COLOR_TOOLTIP_BORDER, UiFlags_None)
+			ui.border({ x: p.x + 4, y: p.y - 4 }, { x: p.sizex - 8, y: p.sizey - 4 }, COLOR_TOOLTIP_BORDER)
 		}
 		return
 	}
@@ -94,7 +94,7 @@ function advisor_religion_gods_list_on_render_item(p) {
 	}
 
 	if (p.hover) {
-		ui.border({ x: p.x + 4, y: p.y - 4 }, { x: p.sizex - 8, y: p.sizey - 4 }, 0, COLOR_TOOLTIP_BORDER, UiFlags_None)
+		ui.border({ x: p.x + 4, y: p.y - 4 }, { x: p.sizex - 8, y: p.sizey - 4 }, COLOR_TOOLTIP_BORDER)
 	}
 }
 

@@ -43,7 +43,7 @@ function dock_orders_list_on_render_item(p) {
     ui.label_ex(instr.text, [p.x + p.sizex - 132, p.y], instr.font, UiFlags_AlignYCentered, 120)
 
     if (p.hover) {
-        ui.border({x: p.x + 4, y: p.y - 2}, {x: p.sizex - 8, y: p.sizey + 2}, 0, COLOR_TOOLTIP_BORDER, UiFlags_None)
+        ui.border({x: p.x + 4, y: p.y - 2}, {x: p.sizex - 8, y: p.sizey + 2}, COLOR_TOOLTIP_BORDER)
     }
 }
 

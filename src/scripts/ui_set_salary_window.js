@@ -15,7 +15,7 @@ function set_salary_window_list_on_render_item(p) {
     var line = salary_rank_text(rank, 0)
     ui.label_ex(line, [p.x + 32, p.y], FONT_NORMAL_WHITE_ON_DARK, UiFlags_AlignYCentered, p.sizex - 40)
     if (p.hover) {
-        ui.border({x: p.x + 4, y: p.y - 2}, {x: p.sizex - 8, y: p.sizey + 2}, 0, COLOR_TOOLTIP_BORDER, UiFlags_None)
+        ui.border({x: p.x + 4, y: p.y - 2}, {x: p.sizex - 8, y: p.sizey + 2}, COLOR_TOOLTIP_BORDER)
     }
 }
 

@@ -525,9 +525,6 @@ void ui::begin_frame() {
     tooltipctx.high_priority = 0;
 }
 
-void ui::end_frame() {
-}
-
 void ui::end_widget() {
     if (!g_state._offset.empty()) {
         g_state._offset.pop();
@@ -1058,18 +1055,9 @@ void ui::line(bool hline, vec2i npos, int size, color c) {
     }
 }
 
-void ui::border(vec2i pos, vec2i size, int type, color c, UiFlags flags) {
+void ui::border(vec2i pos, vec2i size, color c) {
     const vec2i offset = g_state.offset();
     ui::draw::rect(offset + pos, size, c);
-}
-
-void ui::rect(vec2i pos, vec2i size, int fill, int color, UiFlags flags) {
-    const vec2i offset = g_state.offset();
-    if (fill) {
-        ui::fill_rect(offset + pos, size, fill);
-    } else {
-        ui::draw::rect(offset + pos, size, static_cast<uint32_t>(color));
-    }
 }
 
 void ui::cursor_capture(int cursor_position, int offset_start, int offset_end) {
@@ -2164,9 +2152,6 @@ void ui::escrollable_list::on_render_item(int index, int flags, const scrollable
         return;
     }
 
-    if (_custom_render_cb) {
-        _custom_render_cb(index, flags, entry, pos, font);
-    }
 }
 
 void ui::escrollable_list::ensure_panel() {
@@ -2174,11 +2159,9 @@ void ui::escrollable_list::ensure_panel() {
         return;
     }
 
-    panel = std::make_unique<scrollable_list>(nullptr, nullptr, nullptr, nullptr, params);
-    refill();
+    panel = std::make_unique<scrollable_list>(params);
 
-    panel->set_onclick_entry(_onclick_cb);
-    if (_custom_render_cb || !js_ref(ONRENDER_ITEM).empty()) {
+    if (!js_ref(ONRENDER_ITEM).empty()) {
         panel->set_custom_render_func([&](int index, int flags, const scrollable_list::entry_data& entry, vec2i pos,
                                         e_font font) { this->on_render_item(index, flags, entry, pos, font); });
     }
@@ -2189,21 +2172,15 @@ void ui::escrollable_list::ensure_panel() {
     }
 
     xstring onclick_event = event_name(ONCLICK_EVENT);
-    if (_onclick_ex_cb || !onclick_event.empty()) {
+    if (!onclick_event.empty()) {
         panel->set_onclick_entry([this, onclick_event](scrollable_list::entry_data* e) {
             if (!e) {
                 return;
             }
-            if (!onclick_event.empty()) {
-                bvariant_map::scoped m;
-                (*m)["text"] = bvariant(e->text);
-                (*m)["user_data"] = bvariant((int32_t)e->user_data);
-                dispatch_autoconfig_es_event(get_current_widget(), onclick_event.c_str(), *m);
-                return;
-            }
-            if (_onclick_ex_cb) {
-                _onclick_ex_cb(e);
-            }
+            bvariant_map::scoped m;
+            (*m)["text"] = bvariant(e->text);
+            (*m)["user_data"] = bvariant((int32_t)e->user_data);
+            dispatch_autoconfig_es_event(get_current_widget(), onclick_event.c_str(), *m);
         });
     }
 
@@ -2294,20 +2271,6 @@ void ui::escrollable_list::view_items(int value) {
     params.view_items = clamped_value;
     if (panel) {
         panel->set_view_items(clamped_value);
-    }
-}
-
-void ui::escrollable_list::refill() {
-    if (!panel) {
-        return;
-    }
-
-    if (_refill_cb) {
-        entry_data_vec items;
-        _refill_cb(items);
-        for (const auto& it : items) {
-            panel->add_entry(it.text, it.user_data);
-        }
     }
 }
 

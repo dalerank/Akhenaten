@@ -90,7 +90,7 @@ function bazaar_orders_list_on_render_item(p) {
         ui.label_ex(orderText, [p.x + p.sizex - 132, p.y], orderFont, UiFlags_AlignYCentered, 120)
 
         if (p.hover) {
-            ui.border({x: p.x + 4, y: p.y - 2}, {x: p.sizex - 8, y: p.sizey + 2}, 0, COLOR_TOOLTIP_BORDER, UiFlags_None)
+            ui.border({x: p.x + 4, y: p.y - 2}, {x: p.sizex - 8, y: p.sizey + 2}, COLOR_TOOLTIP_BORDER)
         }
     } else {
         // good not produced/imported in this city: grayed out, non-clickable

@@ -54,6 +54,6 @@ function labor_priority_window_draw(window) {
             window_go_back()
         }
 
-        ui.border({ x: pos.x - 1, y: pos.y - 1 }, { x: size.x + 2, y: size.y + 2 }, 2, COLOR_BLACK, UiFlags_None)
+        ui.border({ x: pos.x - 1, y: pos.y - 1 }, { x: size.x + 2, y: size.y + 2 }, COLOR_BLACK)
     }
 }

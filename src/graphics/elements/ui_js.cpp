@@ -100,10 +100,10 @@ void __ui_fill_rect(vec2i pos, vec2i size, unsigned int c) {
     ui::fill_rect(pos, size, (color)c);
 }
 ANK_FUNCTION_3(__ui_fill_rect);
-void __ui_border(vec2i pos, vec2i size, int type, unsigned int c, int flags) {
-    ui::border(pos, size, type, (color)c, (UiFlags)flags);
+void __ui_border(vec2i pos, vec2i size, unsigned int c) {
+    ui::border(pos, size, (color)c);
 }
-ANK_FUNCTION_5(__ui_border);
+ANK_FUNCTION_3(__ui_border);
 void __ui_button_border(vec2i pos, vec2i size, bool focused) {
     ui::button_border(pos, size, focused);
 }

@@ -172,7 +172,7 @@ function advisor_chief_report_on_render_item(p) {
 	}
 
 	if (p.hover) {
-		ui.border({ x: p.x + 4, y: p.y }, { x: p.sizex - 8, y: p.sizey }, 0, COLOR_TOOLTIP_BORDER, UiFlags_None)
+		ui.border({ x: p.x + 4, y: p.y }, { x: p.sizex - 8, y: p.sizey }, COLOR_TOOLTIP_BORDER)
 	}
 }
 

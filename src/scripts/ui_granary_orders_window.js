@@ -48,7 +48,7 @@ function granary_orders_list_on_render_item(p) {
     ui.resource_icon([p.x + 25 + px(23), p.y + 2], resId)
 
     if (p.hover) {
-        ui.border({x: p.x + 4, y: p.y - 2}, {x: p.sizex - 8, y: p.sizey + 2}, 0, COLOR_TOOLTIP_BORDER, UiFlags_None)
+        ui.border({x: p.x + 4, y: p.y - 2}, {x: p.sizex - 8, y: p.sizey + 2}, COLOR_TOOLTIP_BORDER)
     }
 }
 
