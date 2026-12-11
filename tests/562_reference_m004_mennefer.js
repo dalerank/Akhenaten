@@ -1,0 +1,11 @@
+function run_test() {
+    __reference_playthrough_start(4)
+    while (__reference_playthrough_running()) {
+        __test_run_ticks(50)
+    }
+    __test_signal_ready()
+}
+
+function check_valid() {
+    return __reference_playthrough_won_month() > 0
+}
