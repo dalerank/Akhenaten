@@ -4,6 +4,7 @@
 #include "core/xfunction.h"
 
 #include <array>
+#include <memory>
 
 struct window_type {
     xstring id;
@@ -17,16 +18,33 @@ struct window_type {
     xstring stack_group;
 };
 
+struct window_base {
+    xstring id;
+    bool sim_time_runs = false;
+    bool stack_root = false;
+    bool city_sounds = false;
+    xstring stack_group;
+
+    virtual ~window_base() = default;
+    virtual void draw_background(int flags) {}
+    virtual void draw_foreground(int flags) {}
+    virtual void handle_input() {}
+    virtual void draw_tooltip(tooltip_context* c) {}
+    virtual void on_restore();
+};
+
+using window_ref = std::shared_ptr<window_base>;
+
 constexpr int window_stack_capacity = 6;
 
 struct windows_manager_t {
-    using window_stack = std::array<window_type, window_stack_capacity>;
+    using window_stack = std::array<window_ref, window_stack_capacity>;
 
     window_stack stack;
     int depth = 0;
     window_stack shown;
     int shown_depth = 0;
-    window_type* current_window = nullptr;
+    window_base* current_window = nullptr;
     int underlying_windows_redrawing = 0;
     int busy = 0;
     bool switch_pending = false;
@@ -37,8 +55,8 @@ struct windows_manager_t {
         ~busy_scope();
     };
 
-    void show(const window_type& window);
-    void replace_top(const window_type& window);
+    void show(window_ref window);
+    void replace_top(window_ref window);
     void go_back();
     void request_switch(bool restore);
     void switch_shown();
