@@ -3,6 +3,8 @@
 #include "building/building.h"
 #include "building/construction/build_planner.h"
 #include "building/building_house.h"
+#include "building/building_storage.h"
+#include "building/building_storage_yard.h"
 #include "city/buildings.h"
 #include "city/city_finance.h"
 #include "city/city_floods.h"
@@ -10,6 +12,7 @@
 #include "city/city_labor.h"
 #include "city/city_population.h"
 #include "city/city_resource.h"
+#include "city/city_resource_handle.h"
 #include "city/city_sentiment.h"
 #include "city/city_taxes.h"
 #include "city/city_victory.h"
@@ -22,6 +25,8 @@
 #include "core/log.h"
 #include "core/random.h"
 #include "core/xvalue.h"
+#include "empire/empire.h"
+#include "empire/empire_city.h"
 #include "game/difficulty.h"
 #include "game/game_events.h"
 #include "game/simulation_time.h"
@@ -30,12 +35,14 @@
 #include "grid/terrain.h"
 #include "io/gamestate/boilerplate.h"
 #include "js/js_game.h"
+#include "scenario/request.h"
 #include "scenario/scenario.h"
 
 #include <cctype>
 #include <cstring>
 
-ANK_CONFIG_STRUCT(reference_row_t, month, name, action, type, x, y, x2, y2, w, h, pop, unemployment, after, value)
+ANK_CONFIG_STRUCT(reference_row_t, month, name, action, type, x, y, x2, y2, w, h, pop, unemployment, after, value,
+  min_funds, city, resource, amount, yard)
 ANK_CONFIG_STRUCT(reference_mission_t, seed, month_cap, blocked_days, ticks_per_day, city_stored, yards_stored, plan)
 
 reference_playthrough_t& reference_playthrough() {
@@ -49,20 +56,24 @@ bool reference_playthrough_t::find(int mission, reference_mission_t& out) {
     return g_config_arch.r_section(section.c_str(), [&out](archive arch) { arch.r(out); });
 }
 
-template <typename... Args>
-void reference_playthrough_t::log(pcstr fmt, const Args&... args) const {
+void reference_playthrough_t::log_text(pcstr text) const {
     bstring1024 line;
     line.printf("[ref:m%03d] ", _mission);
-    bstring1024 text;
-    text.printf(fmt, args...);
-    line.append(text.c_str());
+    line.append(text);
     logs::info("%s", line.c_str());
 }
 
-static bstring64 reference_date() {
-    bstring64 date;
-    date.printf("y=%d m=%d d=%d", simtime().year, simtime().month, simtime().day);
-    return date;
+template <typename... Args>
+void reference_playthrough_t::log(pcstr fmt, const Args&... args) const {
+    bstring1024 text;
+    text.printf(fmt, args...);
+    log_text(text.c_str());
+}
+
+bstring64 reference_playthrough_t::date() const {
+    bstring64 text;
+    text.printf("y=%d m=%d d=%d", simtime().year, simtime().month, simtime().day);
+    return text;
 }
 
 static int reference_building_type(int bid) {
@@ -243,6 +254,98 @@ xstring reference_playthrough_t::place_building(const reference_row_t& row, row_
     return "";
 }
 
+xstring reference_playthrough_t::open_trade(const reference_row_t& row) {
+    empire_city* city = empire().city(row.city);
+    if (!city || !city->in_use || !city->can_trade()) {
+        return "cannot_trade";
+    }
+    if (!city->is_open) {
+        city->is_open = true;
+        empire().ref_full_object(city->empire_object_id)->trade_route_open = 1;
+        events::emit(event_finance_request{efinance_request_construction, city->cost_to_open});
+        events::process();
+    }
+    return "";
+}
+
+xstring reference_playthrough_t::set_trade(const reference_row_t& row) {
+    const bool import = row.action == "import";
+    const e_trade_status want = import ? TRADE_STATUS_IMPORT : TRADE_STATUS_EXPORT;
+    city_resource_handle resource{row.resource};
+    for (int click = 0; click < 3 && resource.trade_status() != want; ++click) {
+        if (import) {
+            resource.cycle_trade_import();
+        } else {
+            resource.cycle_trade_export();
+        }
+    }
+    if (resource.trade_status() != want) {
+        return "trade_status";
+    }
+    resource.change_trading_amount(row.amount - resource.trading_amount());
+    return "";
+}
+
+xstring reference_playthrough_t::set_wages(const reference_row_t& row) {
+    events::emit(event_finance_change_wages{row.value - city_finance().wages});
+    events::process();
+    return city_finance().wages == row.value ? "" : "wages";
+}
+
+xstring reference_playthrough_t::set_salary(const reference_row_t& row) {
+    const auto& ranks = city_kingdome_t::params().salary_ranks;
+    if (row.value < 0 || row.value >= (int)ranks.size()) {
+        return "salary_rank";
+    }
+    city_kingdome().salary_rank = (uint8_t)row.value;
+    city_kingdome().salary_amount = (uint8_t)ranks[row.value];
+    return "";
+}
+
+int reference_playthrough_t::row_index(xstring name) const {
+    for (size_t i = 0; i < _data.plan.size(); ++i) {
+        if (_data.plan[i].name == name) {
+            return (int)i;
+        }
+    }
+    return -1;
+}
+
+int reference_playthrough_t::request_index(e_resource resource) const {
+    const auto requests = scenario_requests().visible();
+    for (int i = 0; i < (int)requests.size(); ++i) {
+        if (requests[i].resource == resource && city_resource().stored(resource) >= requests[i].resource_amount()) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+xstring reference_playthrough_t::dispatch(const reference_row_t& row) {
+    const int index = request_index(row.resource);
+    if (index < 0) {
+        return "no_request";
+    }
+    scenario_requests().dispatch(index);
+    events::process();
+    return "";
+}
+
+xstring reference_playthrough_t::yard_only(const reference_row_t& row) {
+    const int index = row_index(row.yard);
+    building_storage_yard* yard = index >= 0 ? storage_yard_cast(building_get(_rows[index].bid)) : nullptr;
+    if (!yard) {
+        return "no_yard";
+    }
+    const int storage_id = yard->storage_id();
+    building_storage_accept_none(storage_id);
+    for (int click = 0;
+      click < 4 && building_storage_get(storage_id)->resource_state[row.resource] != STORAGE_STATE_ACCEPT; ++click) {
+        building_storage_cycle_resource_state(storage_id, row.resource, false);
+    }
+    return building_storage_get(storage_id)->resource_state[row.resource] == STORAGE_STATE_ACCEPT ? "" : "yard_state";
+}
+
 void reference_playthrough_t::clear_site(const reference_row_t& row) {
     const int size = std::max(1, (int)building_static_params::get(row.type).building_size);
     if (!enter_build_mode(BUILDING_CLEAR_LAND)) {
@@ -255,13 +358,37 @@ void reference_playthrough_t::clear_site(const reference_row_t& row) {
     planner.construction_update(tile2i(row.x + size - 1, row.y + size - 1));
     planner.construction_finalize();
     exit_build_mode();
-    log("cleared %s %s cost=%d", row.name.c_str(), reference_date().c_str(), funds - city_finance().treasury);
+    log("cleared %s %s cost=%d", row.name.c_str(), date().c_str(), funds - city_finance().treasury);
 }
 
 xstring reference_playthrough_t::run_row(const reference_row_t& row, row_state& state) {
     if (row.action == "set_tax") {
         city_taxes().tax_percentage = row.value;
         return "";
+    }
+
+    if (!row_builds(row)) {
+        const int funds = city_finance().treasury;
+        xstring err;
+        if (row.action == "set_wages") {
+            err = set_wages(row);
+        } else if (row.action == "set_salary") {
+            err = set_salary(row);
+        } else if (row.action == "open_trade") {
+            err = open_trade(row);
+        } else if (row.action == "import" || row.action == "export") {
+            err = set_trade(row);
+        } else if (row.action == "yard_only") {
+            err = yard_only(row);
+        } else if (row.action == "dispatch") {
+            err = dispatch(row);
+        } else {
+            err = "unknown_action";
+        }
+        if (err.empty()) {
+            log("placed %s %s cost=%d", row.name.c_str(), date().c_str(), funds - city_finance().treasury);
+        }
+        return err;
     }
 
     const e_building_type type = row.action == "road" ? BUILDING_ROAD : row.type;
@@ -279,28 +406,49 @@ xstring reference_playthrough_t::run_row(const reference_row_t& row, row_state& 
     }
     exit_build_mode();
     if (err.empty()) {
-        log("placed %s %s cost=%d", row.name.c_str(), reference_date().c_str(), funds - city_finance().treasury);
+        log("placed %s %s cost=%d", row.name.c_str(), date().c_str(), funds - city_finance().treasury);
     }
     return err;
 }
 
 bool reference_playthrough_t::ready(const reference_row_t& row) const {
-    if (_month < row.month) {
-        return false;
-    }
-    if (row.pop && city_population().current < row.pop) {
-        return false;
-    }
-    if (row.unemployment && city_labor().unemployment_percentage < row.unemployment) {
+    if (_month < row.month || !triggered(row)) {
         return false;
     }
     if (row.after && !scenario().building_allowed(row.after)) {
         return false;
     }
-    if (row.action == "set_tax" || row.action == "road") {
+    if (row.min_funds && city_finance().treasury < row.min_funds) {
+        return false;
+    }
+    if (row.action == "import") {
+        return city_resource_handle{row.resource}.can_import(true);
+    }
+    if (row.action == "export") {
+        return city_resource_handle{row.resource}.can_export(true);
+    }
+    if (row.action == "dispatch") {
+        return request_index(row.resource) >= 0;
+    }
+    if (row.action == "yard_only") {
+        const int index = row_index(row.yard);
+        return index >= 0 && _rows[index].bid;
+    }
+    if (row.action == "road" || !row_builds(row)) {
         return true;
     }
     return scenario().building_allowed(row.type);
+}
+
+bool reference_playthrough_t::triggered(const reference_row_t& row) const {
+    if (row.pop && city_population().current < row.pop) {
+        return false;
+    }
+    return !row.unemployment || city_labor().unemployment_percentage >= row.unemployment;
+}
+
+bool reference_playthrough_t::row_builds(const reference_row_t& row) const {
+    return row.action == "road" || row.action == "lots" || row.action == "build";
 }
 
 bool reference_playthrough_t::play_rows() {
@@ -338,10 +486,15 @@ bool reference_playthrough_t::check_rows() {
             continue;
         }
         if (reference_building_type(state.bid) != row.type) {
-            log("lost %s %s", row.name.c_str(), reference_date().c_str());
+            log("lost %s %s", row.name.c_str(), date().c_str());
             state.bid = 0;
             state.done = false;
             state.lost = true;
+            for (size_t j = 0; j < _data.plan.size(); ++j) {
+                if (_data.plan[j].yard == row.name) {
+                    _rows[j].done = false;
+                }
+            }
             continue;
         }
         if (state.check_access) {
@@ -379,7 +532,7 @@ void reference_playthrough_t::log_month_line() {
     bstring1024 line;
     line.printf("month=%d %s pop=%d funds=%d taxes=%d culture=%d prosperity=%d monument=%d kingdom=%d houses=%d "
                 "housing_goal=%d/%d unemployment=%d mood=%d/%d workers=%d/%d/%d levels=%d/%d/%d gold=%d",
-      _month + 1, reference_date().c_str(), city_population().current, city_finance().treasury,
+      _month + 1, date().c_str(), city_population().current, city_finance().treasury,
       city_finance().this_year_view().income.taxes, city_ratings().culture, city_ratings().prosperity,
       city_ratings().monument, (int)city_kingdome().rating, city_population().total_housing_buildings(),
       city_count_houses_at_least(winning.housing_level.goal), winning.housing_count.goal,
@@ -411,7 +564,7 @@ void reference_playthrough_t::fail(xstring reason) {
 void reference_playthrough_t::finish() {
     _finished = true;
     if (_won_month > 0) {
-        log("result won_month=%d %s", _won_month, reference_date().c_str());
+        log("result won_month=%d %s", _won_month, date().c_str());
     } else if (!_failed.empty()) {
         log("result not_won failed=%s", _failed.c_str());
     } else {

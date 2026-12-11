@@ -1,6 +1,7 @@
 #pragma once
 
 #include "building/building_type.h"
+#include "core/bstring.h"
 #include "core/svector.h"
 #include "core/xstring.h"
 #include "grid/point.h"
@@ -21,6 +22,11 @@ struct reference_row_t {
     int unemployment;
     e_building_type after;
     int value;
+    int min_funds;
+    int city;
+    e_resource resource;
+    int amount;
+    xstring yard;
 };
 
 struct reference_mission_t {
@@ -30,7 +36,7 @@ struct reference_mission_t {
     int ticks_per_day;
     svector<e_resource, 8> city_stored;
     svector<e_resource, 8> yards_stored;
-    svector<reference_row_t, 128> plan;
+    svector<reference_row_t, 256> plan;
 };
 
 class reference_playthrough_t {
@@ -58,6 +64,8 @@ private:
 
     template <typename... Args>
     void log(pcstr fmt, const Args&... args) const;
+    void log_text(pcstr text) const;
+    bstring64 date() const;
 
     bool enter_build_mode(e_building_type type);
     void exit_build_mode();
@@ -65,6 +73,16 @@ private:
     xstring place_road(const reference_row_t& row);
     xstring place_lots(const reference_row_t& row);
     xstring place_building(const reference_row_t& row, row_state& state);
+    xstring open_trade(const reference_row_t& row);
+    xstring set_trade(const reference_row_t& row);
+    xstring set_wages(const reference_row_t& row);
+    xstring set_salary(const reference_row_t& row);
+    xstring yard_only(const reference_row_t& row);
+    int request_index(e_resource resource) const;
+    xstring dispatch(const reference_row_t& row);
+    int row_index(xstring name) const;
+    bool row_builds(const reference_row_t& row) const;
+    bool triggered(const reference_row_t& row) const;
     void clear_site(const reference_row_t& row);
     xstring run_row(const reference_row_t& row, row_state& state);
     bool ready(const reference_row_t& row) const;
@@ -78,7 +96,7 @@ private:
     int _mission = 0;
     bool _active = false;
     bool _subscribed = false;
-    svector<row_state, 128> _rows;
+    svector<row_state, 256> _rows;
     int _month = 0;
     int _calendar_month = 0;
     int _ticks = 0;
