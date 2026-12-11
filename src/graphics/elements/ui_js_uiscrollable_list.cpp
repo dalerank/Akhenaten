@@ -3,6 +3,7 @@
 #include "mujs/mujs.h"
 #include "mujs/jsvalue.h"
 #include "js/js.h"
+#include "core/log.h"
 
 static void jsB_UIScrollableList_call(js_State *J) {
     js_typeerror(J, "UIScrollableList is not callable");
@@ -16,7 +17,9 @@ void ui_proxy_get_selected_text(js_State* J) {
     ui::element* elem = ui::GET_ELEM(J);
     const int syntax = js_tointeger(J, 1);
     if (syntax < FILE_NO_EXT || syntax > FILE_FULL_PATH) {
-        js_rangeerror(J, "selected_text: filename syntax %d is not 0..2", syntax);
+        logs::error("selected_text: filename syntax %d is not 0..2", syntax);
+        J->pushstring("");
+        return;
     }
     auto* list = elem ? elem->dcast_scrollable_list() : nullptr;
     const xstring text = list ? list->selected_entry_text(syntax) : xstring();
