@@ -56,24 +56,8 @@ void ai_governor_t::reset() {
 
 void ai_governor_t::load_settings() {
     _settings = ai_governor_defaults;
-    g_config_arch.r_section(mission_id_t(scenario().campaign_scenario_id), [this](archive mission) {
-        mission.r_section("ai_governor", [this](archive arch) {
-            _settings.clear_ruins = arch.r_bool("clear_ruins", _settings.clear_ruins);
-            _settings.cover_fire = arch.r_bool("cover_fire", _settings.cover_fire);
-            _settings.cover_collapse = arch.r_bool("cover_collapse", _settings.cover_collapse);
-            _settings.build_housing = arch.r_bool("build_housing", _settings.build_housing);
-            _settings.target_population = arch.r_int("target_population", _settings.target_population);
-            _settings.min_funds = arch.r_int("min_funds", _settings.min_funds);
-            _settings.fire_risk = arch.r_int("fire_risk", _settings.fire_risk);
-            _settings.collapse_risk = arch.r_int("collapse_risk", _settings.collapse_risk);
-            _settings.cover_radius = arch.r_int("cover_radius", _settings.cover_radius);
-            _settings.place_radius = arch.r_int("place_radius", _settings.place_radius);
-            _settings.housing_room = arch.r_int("housing_room", _settings.housing_room);
-            _settings.lots_per_day = arch.r_int("lots_per_day", _settings.lots_per_day);
-            _settings.ruins_per_day = arch.r_int("ruins_per_day", _settings.ruins_per_day);
-            _settings.sites_per_day = arch.r_int("sites_per_day", _settings.sites_per_day);
-        });
-    });
+    g_config_arch.r_section(mission_id_t(scenario().campaign_scenario_id),
+      [this](archive mission) { mission.r("ai_governor", _settings); });
     if (_settings.target_population <= 0 && scenario().win_criteria.population.enabled) {
         _settings.target_population = scenario().win_criteria.population.goal;
     }
