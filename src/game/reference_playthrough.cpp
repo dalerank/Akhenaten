@@ -709,7 +709,14 @@ declare_console_command_p(reference_run) {
         return;
     }
 
-    const int mission = scenario().campaign_scenario_id;
+    const bool numeric = !arg.empty() && std::all_of(arg.c_str(), arg.c_str() + arg.len(), [](char c) {
+        return ::isdigit((unsigned char)c) != 0;
+    });
+    if (!arg.empty() && !numeric) {
+        out.printf("usage: reference_run [mission number | stop]\n");
+        return;
+    }
+    const int mission = numeric ? ::atoi(arg.c_str()) : scenario().campaign_scenario_id;
     reference_mission_t data;
     if (!reference_playthrough_t::find(mission, data)) {
         out.printf("no reference playthrough for mission %d\n", mission);
