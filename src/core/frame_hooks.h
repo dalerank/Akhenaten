@@ -55,6 +55,7 @@ struct frame_events_t {
     frame_hooks<serial_event_t, 8> on_serial_part;
     frame_hooks<frame_phase_ms_handler_t, 8> on_frame_phase_ms;
     frame_hooks<serial_event_t, 8> on_debug_ui_draw;
+    frame_hooks<serial_event_t, 8> on_sim_tick;
 
     uint32_t frame = 0;
 };

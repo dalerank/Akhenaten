@@ -1,6 +1,5 @@
 #include "app/game.h"
 #include "game/game_events.h"
-#include "game/reference_playthrough.h"
 #include "game/session.h"
 #include "core/frame_hooks.h"
 #include "core/thread_pools.h"
@@ -224,7 +223,7 @@ void game_t::run_tick() {
     update_tick(simtime().tick);
     // Above 100% speed one frame runs several ticks; handlers must see the tick that emitted the event.
     events::process();
-    reference_playthrough().after_tick();
+    frame_events().on_sim_tick.run();
 }
 
 void game_t::update() {

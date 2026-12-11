@@ -18,6 +18,7 @@
 #include "core/console_command.h"
 #include "core/direction.h"
 #include "core/eventbus.h"
+#include "core/frame_hooks.h"
 #include "core/log.h"
 #include "core/random.h"
 #include "core/xvalue.h"
@@ -85,6 +86,10 @@ bool reference_playthrough_t::load_and_start(int mission) {
 }
 
 void reference_playthrough_t::start(int mission) {
+    if (!_subscribed) {
+        _subscribed = true;
+        frame_events().on_sim_tick.add([this] { after_tick(); });
+    }
     _mission = mission;
     _active = true;
     _rows.clear();

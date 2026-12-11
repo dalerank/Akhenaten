@@ -39,7 +39,6 @@ public:
 
     bool load_and_start(int mission);
     void stop();
-    void after_tick();
 
     bool active() const { return _active; }
     bool finished() const { return _finished; }
@@ -55,6 +54,7 @@ private:
     };
 
     void start(int mission);
+    void after_tick();
 
     template <typename... Args>
     void log(pcstr fmt, const Args&... args) const;
@@ -77,6 +77,7 @@ private:
     reference_mission_t _data;
     int _mission = 0;
     bool _active = false;
+    bool _subscribed = false;
     svector<row_state, 128> _rows;
     int _month = 0;
     int _calendar_month = 0;
