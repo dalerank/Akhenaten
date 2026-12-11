@@ -2,11 +2,13 @@
 #include "core/xvalue.h"
 
 #include "core/encoding.h"
-#include "core/string.h"
 #include "graphics/text.h"
 #include "input/keys.h"
 
 #include "platform/platform.h"
+
+#include "imgui.h"
+#include "imgui_internal.h"
 
 #include <algorithm>
 
@@ -22,18 +24,15 @@ namespace {
 
 } // namespace
 
-int keyboard_t::get_current_char_bytes() const {
-    return std::min(utf8_char_bytes(&text[cursor_position]), length - cursor_position);
-}
-
 void keyboard_t::set_viewport_to_start() {
     viewport_start = 0;
-    viewport_end = text_get_max_length_for_width(text, length, font, box_width, 0);
+    viewport_end = text_get_max_length_for_width(edit.text(), edit.length(), font, box_width, 0);
 }
 
 void keyboard_t::set_viewport_to_end() {
+    const int length = edit.length();
     viewport_end = length;
-    int maxlen = text_get_max_length_for_width(text, length, font, box_width, 1);
+    int maxlen = text_get_max_length_for_width(edit.text(), length, font, box_width, 1);
     viewport_start = length - maxlen;
 }
 
@@ -42,6 +41,9 @@ e_key_mode keyboard_t::modifiers() {
 }
 
 void keyboard_t::include_cursor_in_viewport() {
+    const uint8_t* text = edit.text();
+    const int length = edit.length();
+    const int cursor_position = edit.cursor();
     // first check if we can keep the viewport
     const int new_start = viewport_start;
     const int fit = new_start < length
@@ -66,7 +68,7 @@ void keyboard_t::include_cursor_in_viewport() {
         }
     } else {
         // move toward end
-        int viewport_length = cursor_position + get_current_char_bytes();
+        int viewport_length = cursor_position + edit.char_bytes();
         int maxlen = text_get_max_length_for_width(text, viewport_length, font, box_width, 1);
         if (maxlen < viewport_length) {
             viewport_start = viewport_length - maxlen;
@@ -79,9 +81,10 @@ void keyboard_t::include_cursor_in_viewport() {
 }
 
 void keyboard_t::update_viewport(bool has_changed) {
+    const int cursor_position = edit.cursor();
     if (multiline) {
         viewport_start = 0;
-        viewport_end = length;
+        viewport_end = edit.length();
         viewport_cursor_position = cursor_position;
         return;
     }
@@ -90,7 +93,7 @@ void keyboard_t::update_viewport(bool has_changed) {
         // no update necessary
     } else if (cursor_position == 0)
         set_viewport_to_start();
-    else if (cursor_position == length)
+    else if (cursor_position == edit.length())
         set_viewport_to_end();
     else
         include_cursor_in_viewport();
@@ -101,10 +104,7 @@ void keyboard_t::update_viewport(bool has_changed) {
 void keyboard_t::start_capture(uint8_t* text, int max_length, bool allow_punctuation, int box_width, e_font font,
   bool multiline) {
     capture = true;
-    this->text = text;
-    length = string_length(this->text);
-    cursor_position = length;
-    this->max_length = max_length;
+    edit.attach(text, max_length);
     this->allow_punctuation = allow_punctuation;
     accepted = false;
     this->box_width = box_width;
@@ -115,8 +115,7 @@ void keyboard_t::start_capture(uint8_t* text, int max_length, bool allow_punctua
 }
 
 void keyboard_t::refresh() {
-    length = string_length(text);
-    cursor_position = length;
+    edit.reload();
     update_viewport(true);
 }
 
@@ -154,10 +153,7 @@ void keyboard_t::pause_capture() {
 
 void keyboard_t::stop_capture() {
     capture = false;
-    text = nullptr;
-    cursor_position = 0;
-    length = 0;
-    max_length = 0;
+    edit.detach();
     accepted = false;
     multiline = false;
     update_text_input();
@@ -180,87 +176,24 @@ bool keyboard_t::input_is_accepted() {
     return was_accepted;
 }
 
-void keyboard_t::shift_right(int start, int end) {
-    text[end + 1] = 0;
-    while (end > start) {
-        end--;
-        text[end + 1] = text[end];
-    }
-}
-
-void keyboard_t::insert_char(const uint8_t* value, int bytes) {
-    if (length + bytes >= max_length) {
-        return;
-    }
-
-    for (int i = 0; i < bytes; i++) {
-        shift_right(cursor_position, length);
-        text[cursor_position] = value[i];
-        cursor_position++;
-    }
-    length += bytes;
-}
-
-void keyboard_t::shift_left(int start, int end) {
-    while (start < end) {
-        text[start] = text[start + 1];
-        start++;
-    }
-    text[start] = 0;
-}
-
-void keyboard_t::remove_current_char() {
-    int bytes = get_current_char_bytes();
-    for (int i = 0; i < bytes; i++) {
-        shift_left(cursor_position, length);
-    }
-    length -= bytes;
-}
-
-void keyboard_t::add_char(const uint8_t* value, int bytes) {
-    const int replaced = (!insert && cursor_position < length) ? get_current_char_bytes() : 0;
-    if (length - replaced + bytes >= max_length) {
-        return;
-    }
-    if (replaced) {
-        remove_current_char();
-    }
-
-    insert_char(value, bytes);
-}
-
 void keyboard_t::press_return() {
     if (capture && multiline) {
         const uint8_t nl = '\n';
-        add_char(&nl, 1);
+        edit.insert(&nl, 1, !insert);
         update_viewport(true);
     } else {
         accepted = true;
     }
 }
 
-void keyboard_t::move_cursor_left() {
-    cursor_position--;
-    while (cursor_position > 0 && (text[cursor_position] & 0xC0) == 0x80) {
-        cursor_position--;
-    }
-}
-
-void keyboard_t::move_cursor_right() {
-    cursor_position += get_current_char_bytes();
-}
-
 void keyboard_t::press_backspace() {
-    if (capture && cursor_position > 0) {
-        move_cursor_left();
-        remove_current_char();
+    if (capture && edit.backspace()) {
         update_viewport(true);
     }
 }
 
 void keyboard_t::press_delete() {
-    if (capture && cursor_position < length) {
-        remove_current_char();
+    if (capture && edit.erase()) {
         update_viewport(true);
     }
 }
@@ -270,29 +203,27 @@ void keyboard_t::press_insert() {
 }
 
 void keyboard_t::press_left() {
-    if (capture && cursor_position > 0) {
-        move_cursor_left();
+    if (capture && edit.move_left()) {
         update_viewport(false);
     }
 }
 
 void keyboard_t::press_right() {
-    if (capture && cursor_position < length) {
-        move_cursor_right();
+    if (capture && edit.move_right()) {
         update_viewport(false);
     }
 }
 
 void keyboard_t::press_home() {
     if (capture) {
-        cursor_position = 0;
+        edit.move_home();
         update_viewport(false);
     }
 }
 
 void keyboard_t::press_end() {
     if (capture) {
-        cursor_position = length;
+        edit.move_end();
         update_viewport(false);
     }
 }
@@ -317,7 +248,7 @@ void keyboard_t::press_character(const uint8_t* value, int bytes) {
         add = fonts().can_display(value);
 
     if (add) {
-        add_char(value, bytes);
+        edit.insert(value, bytes, !insert);
         update_viewport(true);
     }
 }
@@ -337,5 +268,37 @@ void keyboard_t::type_text(pcstr text_utf8) {
             press_character(str, bytes);
         }
         str += available;
+    }
+}
+
+void keyboard_t::edit_from_imgui_io() {
+    const ImGuiIO& io = ImGui::GetIO();
+    for (const ImWchar c : io.InputQueueCharacters) {
+        char utf8[5];
+        ImTextCharToUtf8(utf8, c);
+        type_text(utf8);
+    }
+    struct edit_key {
+        ImGuiKey key;
+        void (keyboard_t::*press)();
+        bool repeat;
+    };
+    static const edit_key keys[] = {
+      {ImGuiKey_Backspace, &keyboard_t::press_backspace, true},
+      {ImGuiKey_Delete, &keyboard_t::press_delete, true},
+      {ImGuiKey_Insert, &keyboard_t::press_insert, false},
+      {ImGuiKey_LeftArrow, &keyboard_t::press_left, true},
+      {ImGuiKey_RightArrow, &keyboard_t::press_right, true},
+      {ImGuiKey_Home, &keyboard_t::press_home, true},
+      {ImGuiKey_End, &keyboard_t::press_end, true},
+    };
+    for (const edit_key& k : keys) {
+        if (ImGui::IsKeyPressed(k.key, k.repeat)) {
+            (this->*k.press)();
+        }
+    }
+    const bool plain = !io.KeyCtrl && !io.KeyAlt && !io.KeySuper;
+    if (plain && (ImGui::IsKeyPressed(ImGuiKey_Enter) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter))) {
+        press_return();
     }
 }

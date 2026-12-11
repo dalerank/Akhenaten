@@ -2,6 +2,7 @@
 
 #include "graphics/font.h"
 #include "input/keys.h"
+#include "input/text_edit.h"
 
 #include <cstdint>
 
@@ -23,11 +24,11 @@ struct keyboard_t {
     bool input_is_accepted();
     bool is_capturing() const { return capture || capture_numeric; }
     bool is_capturing_numeric() const { return capture_numeric; }
-    bool is_capturing_buffer(const uint8_t* buf) const { return capture && text == buf; }
+    bool is_capturing_buffer(const uint8_t* buf) const { return capture && edit.is(buf); }
     bool is_editing() const { return capture && !capture_numeric; }
     bool is_insert() const { return insert; }
-    int get_cursor_position() const { return cursor_position - viewport_start; }
-    int get_cursor_abs_offset() const { return cursor_position; }
+    int get_cursor_position() const { return edit.cursor() - viewport_start; }
+    int get_cursor_abs_offset() const { return edit.cursor(); }
     int get_offset_start() const { return viewport_start; }
     int get_offset_end() const { return viewport_end; }
 
@@ -40,6 +41,7 @@ struct keyboard_t {
     void press_home();
     void press_end();
     void type_text(pcstr text_utf8);
+    void edit_from_imgui_io();
 
     static e_key_mode modifiers();
 
@@ -50,10 +52,7 @@ private:
 
     bool capture_numeric = false;
 
-    uint8_t* text = nullptr;
-    int cursor_position = 0;
-    int length = 0;
-    int max_length = 0;
+    text_edit_t edit;
     bool allow_punctuation = false;
 
     int viewport_start = 0;
@@ -65,15 +64,7 @@ private:
     bool multiline = false;
     bool overlay_text_input = false;
 
-    void shift_right(int start, int end);
-    void shift_left(int start, int end);
-    void move_cursor_left();
-    void move_cursor_right();
-    void insert_char(const uint8_t* value, int bytes);
     void press_character(const uint8_t* value, int bytes);
-    void remove_current_char();
-    void add_char(const uint8_t* value, int bytes);
-    int get_current_char_bytes() const;
 
     void set_viewport_to_start();
     void set_viewport_to_end();

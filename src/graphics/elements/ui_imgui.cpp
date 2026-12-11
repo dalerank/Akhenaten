@@ -638,40 +638,8 @@ namespace ui {
                 }
                 text_edit_frame = context->FrameCount;
                 context_scope scope(context);
-                edit_text(kb);
+                kb.edit_from_imgui_io();
                 return state;
-            }
-
-            static void edit_text(keyboard_t& kb) {
-                const ImGuiIO& io = ImGui::GetIO();
-                for (const ImWchar c : io.InputQueueCharacters) {
-                    char utf8[5];
-                    ImTextCharToUtf8(utf8, c);
-                    kb.type_text(utf8);
-                }
-                struct edit_key {
-                    ImGuiKey key;
-                    void (keyboard_t::*press)();
-                    bool repeat;
-                };
-                static const edit_key keys[] = {
-                  {ImGuiKey_Backspace, &keyboard_t::press_backspace, true},
-                  {ImGuiKey_Delete, &keyboard_t::press_delete, true},
-                  {ImGuiKey_Insert, &keyboard_t::press_insert, false},
-                  {ImGuiKey_LeftArrow, &keyboard_t::press_left, true},
-                  {ImGuiKey_RightArrow, &keyboard_t::press_right, true},
-                  {ImGuiKey_Home, &keyboard_t::press_home, true},
-                  {ImGuiKey_End, &keyboard_t::press_end, true},
-                };
-                for (const edit_key& k : keys) {
-                    if (ImGui::IsKeyPressed(k.key, k.repeat)) {
-                        (kb.*k.press)();
-                    }
-                }
-                const bool plain = !io.KeyCtrl && !io.KeyAlt && !io.KeySuper;
-                if (plain && (ImGui::IsKeyPressed(ImGuiKey_Enter) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter))) {
-                    kb.press_return();
-                }
             }
 
             bool text_field_focused() const { return context && text_focus_frame >= context->FrameCount - 1; }
