@@ -1,4 +1,5 @@
 #include "figure_transport_ship.h"
+#include "core/draw_phase.h"
 
 #include "building/building_shipyard.h"
 #include "building/building_transport_wharf.h"
@@ -254,6 +255,7 @@ void figure_transport_ship::board_legion(int formation_id) {
 }
 
 bool figure_transport_ship::embark_formation(int formation_id) {
+    draw_phase::check_write("transport_order");
     // OG embark_legion_under_mouse: assign company, order it ashore near the ship,
     // sail to water by the company — board happens in GOING_TO_LEGION on arrival.
     if (!can_embark()) {
@@ -331,6 +333,7 @@ bool figure_transport_ship::embark_formation(int formation_id) {
 }
 
 void figure_transport_ship::sail_to_landing(tile2i water_tile, tile2i land_order) {
+    draw_phase::check_write("transport_order");
     if (!has_troops() || !transport_is_navigable_water(water_tile)) {
         return;
     }
@@ -360,6 +363,7 @@ void figure_transport_ship::sail_to_landing(tile2i water_tile, tile2i land_order
 }
 
 void figure_transport_ship::move_to_tile(tile2i water_tile) {
+    draw_phase::check_write("transport_order");
     if (!transport_is_navigable_water(water_tile)) {
         return;
     }
@@ -377,6 +381,7 @@ void figure_transport_ship::move_to_tile(tile2i water_tile) {
 }
 
 void figure_transport_ship::move_to_wharf(int wharf_building_id, tile2i dock_tile) {
+    draw_phase::check_write("transport_order");
     if (!dock_tile.valid() || !map_terrain_is(dock_tile, TERRAIN_WATER | TERRAIN_DEEPWATER)) {
         return;
     }
@@ -628,12 +633,14 @@ void figure_transport_ship::check_auto_repair() {
 }
 
 void figure_transport_ship::set_evade_order() {
+    draw_phase::check_write("transport_order");
     runtime_data().evade_mode = evade_waiting;
     base.wait_ticks = 0;
     advance_action(ACTION_215_TRANSPORT_SHIP_EVADING);
 }
 
 void figure_transport_ship::set_hold_order() {
+    draw_phase::check_write("transport_order");
     runtime_data().evade_mode = evade_waiting;
     base.destination_tile = base.tile;
     advance_action(ACTION_213_TRANSPORT_SHIP_DOCKED);
@@ -641,10 +648,12 @@ void figure_transport_ship::set_hold_order() {
 }
 
 void figure_transport_ship::set_repair_order() {
+    draw_phase::check_write("transport_order");
     go_to_best_shipwright();
 }
 
 void figure_transport_ship::return_to_wharf() {
+    draw_phase::check_write("transport_order");
     building* b = home();
     auto* wharf = b ? b->dcast_transport_wharf() : nullptr;
     if (!wharf) {

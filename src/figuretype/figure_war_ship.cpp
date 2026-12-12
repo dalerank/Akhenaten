@@ -1,4 +1,5 @@
 #include "figure_war_ship.h"
+#include "core/draw_phase.h"
 
 #include "building/building_shipyard.h"
 #include "building/building_warship_wharf.h"
@@ -806,6 +807,7 @@ void figure_warship::update_animation() {
 }
 
 void figure_warship::set_order(int order) {
+    draw_phase::check_write("warship_order");
     auto &d = runtime_data();
     d.active_order = (short)order;
     d.target_id = 0;
@@ -857,6 +859,7 @@ void figure_warship::set_order(int order) {
 }
 
 void figure_warship::attack_target(figure_id target_id) {
+    draw_phase::check_write("warship_order");
     figure *target = figure_get(target_id);
     if (!is_enemy_ship(target)) {
         return;
@@ -872,6 +875,7 @@ void figure_warship::attack_target(figure_id target_id) {
 }
 
 void figure_warship::move_to_tile(tile2i dest) {
+    draw_phase::check_write("warship_order");
     auto &d = runtime_data();
     d.active_order = e_order_move_to_tile;
     d.target_id = 0;
@@ -890,6 +894,7 @@ void figure_warship::move_to_tile(tile2i dest) {
 }
 
 void figure_warship::move_to_wharf(int wharf_building_id, tile2i dock_tile) {
+    draw_phase::check_write("warship_order");
     building *new_home = building_get(wharf_building_id);
     if (!new_home || !new_home->is_valid()) {
         return;

@@ -1,4 +1,5 @@
 #include "figure/formation.h"
+#include "core/draw_phase.h"
 #include "building/building.h"
 #include "city/city_figures.h"
 
@@ -57,6 +58,7 @@ void formations_t::update_batalion_recruit_status(building* b) {
 }
 
 void formation::change_layout(e_formation_layout new_layout) {
+    draw_phase::check_write("formation_order");
     // Mop-up OK during pending: combat target filters skip frozen waves.
     if (new_layout == FORMATION_MOP_UP && layout != FORMATION_MOP_UP)
         prev.layout = layout;
@@ -82,6 +84,7 @@ static int prepare_to_move(formation* m) {
 }
 
 void formation::move_to(tile2i target) {
+    draw_phase::check_write("formation_order");
     routing().calculate_distances(home);
     if (routing().distance(target) <= 0) {
         return; // unable to route there
@@ -124,6 +127,7 @@ void formation::move_to(tile2i target) {
 }
 
 void formation::return_home() {
+    draw_phase::check_write("formation_order");
     routing().calculate_distances(home);
     if (routing().distance(tile) <= 0)
         return; // unable to route home
