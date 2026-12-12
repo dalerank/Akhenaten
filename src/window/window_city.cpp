@@ -44,14 +44,14 @@
 #include "platform/platform.h"
 
 
-static void button_cancel_construction() {
+void window_city::button_cancel_construction() {
     logs::info("[build-btn] CANCEL callback build_type=%d in_progress=%d", (int)city_planner().build_type,
       city_planner().in_progress ? 1 : 0);
     city_planner().construction_cancel();
     logs::info("[build-btn] CANCEL done build_type=%d", (int)city_planner().build_type);
 }
 
-static void button_confirm_construction() {
+void window_city::button_confirm_construction() {
     logs::info("[build-btn] CONFIRM callback build_type=%d in_progress=%d draggable=%d sel=%d cur=%d",
       (int)city_planner().build_type, city_planner().in_progress ? 1 : 0, city_planner().draggable() ? 1 : 0,
       screen_city().selected_tile.grid_offset(), screen_city().current_tile.grid_offset());
@@ -86,7 +86,7 @@ static int construction_buttons_count() {
     return platform.is_android() ? 2 : 1;
 }
 
-static int construction_button_at(vec2i pt) {
+int window_city::construction_button_at(vec2i pt) {
     const vec2i base = construction_buttons_base_pos();
     const int count = construction_buttons_count();
     const int padding = 12; // Touch padding for touchscreen interactions
@@ -153,7 +153,7 @@ void window_city_draw_time_left_panel() {
     }
 }
 
-static void draw_construction_buttons() {
+void window_city::draw_construction_buttons() {
     if (!construction_buttons_visible()) {
         return;
     }
@@ -171,7 +171,7 @@ static void draw_construction_buttons() {
     }
 }
 
-static bool handle_construction_buttons() {
+bool window_city::handle_construction_buttons() {
     if (!construction_buttons_visible()) {
         construction_button_pressed = -1;
         return false;
