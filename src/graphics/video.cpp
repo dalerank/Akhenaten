@@ -6,6 +6,7 @@
 #include "core/system_time.h"
 #include "core/vfs/dir.h"
 #include "core/vfs/vfs.h"
+#include "core/xvalue.h"
 #include "io/gamefiles/bink.h"
 #include "io/gamefiles/smacker.h"
 #include "graphics/render_device.h"
@@ -44,13 +45,11 @@ struct video_data_t {
         color* pixels;
         int width;
     } buffer;
+    int profile_logs = 0;
 
     void reset() { *this = {}; }
 };
 
-static video_data_t g_video_data;
-
-static int s_video_profile_logs = 0;
 static constexpr int BIK_STARTUP_PREBUFFER_FRAMES = 4;
 static constexpr int BIK_STEADY_PREBUFFER_FRAMES = 3;
 
@@ -61,7 +60,7 @@ enum {
 };
 
 static void close_smk(void) {
-    auto& data = g_video_data;
+    auto& data = xvalue<video_data_t>::ref();
     if (data.s) {
         smacker_close(data.s);
         data.s = 0;
@@ -69,7 +68,7 @@ static void close_smk(void) {
 }
 
 static void close_bik(void) {
-    auto& data = g_video_data;
+    auto& data = xvalue<video_data_t>::ref();
     if (data.b) {
         bink_close(data.b);
         data.b = 0;
@@ -77,7 +76,7 @@ static void close_bik(void) {
 }
 
 static int load_smk(const char* filename) {
-    auto& data = g_video_data;
+    auto& data = xvalue<video_data_t>::ref();
     vfs::path fs_file = vfs::path(filename).resolve();
     if (fs_file.empty()) {
         return 0;
@@ -122,7 +121,7 @@ static int load_smk(const char* filename) {
 }
 
 static int load_bik(const char* filename) {
-    auto& data = g_video_data;
+    auto& data = xvalue<video_data_t>::ref();
     data.b = bink_open(filename);
     if (!data.b) {
         return 0;
@@ -164,7 +163,7 @@ static void queue_bik_audio_chunk(void*, const void* audio_data, int len) {
 }
 
 bool video_start(const char* filename) {
-    auto& data = g_video_data;
+    auto& data = xvalue<video_data_t>::ref();
     data.is_playing = false;
     data.is_ended = false;
     data.backend = VIDEO_BACKEND_NONE;
@@ -183,15 +182,15 @@ bool video_start(const char* filename) {
 }
 
 void video_size(int* width, int* height) {
-    auto& data = g_video_data;
+    auto& data = xvalue<video_data_t>::ref();
     *width = data.video.width;
     *height = data.video.y_scale == SMACKER_Y_SCALE_NONE ? data.video.height : 2 * data.video.height;
 }
 
 void video_init(void) {
-    auto& data = g_video_data;
+    auto& data = xvalue<video_data_t>::ref();
     data.video.start_render_millis = time_get_millis();
-    s_video_profile_logs = 0;
+    data.profile_logs = 0;
 
     if (data.audio.has_audio) {
         int audio_len = data.backend == VIDEO_BACKEND_SMK
@@ -216,12 +215,12 @@ void video_init(void) {
 }
 
 int video_is_finished(void) {
-    auto& data = g_video_data;
+    auto& data = xvalue<video_data_t>::ref();
     return data.is_ended;
 }
 
 void video_stop(void) {
-    auto& data = g_video_data;
+    auto& data = xvalue<video_data_t>::ref();
     if (data.is_playing) {
         if (!data.is_ended)
             end_video();
@@ -234,7 +233,7 @@ void video_stop(void) {
 }
 
 void video_shutdown(void) {
-    auto& data = g_video_data;
+    auto& data = xvalue<video_data_t>::ref();
     if (data.is_playing) {
         close_smk();
         close_bik();
@@ -244,7 +243,7 @@ void video_shutdown(void) {
 }
 
 static int get_next_frame(void) {
-    auto& data = g_video_data;
+    auto& data = xvalue<video_data_t>::ref();
     if (data.backend == VIDEO_BACKEND_NONE) {
         return 0;
     }
@@ -296,19 +295,19 @@ static int get_next_frame(void) {
                 nullptr);
         }
 
-        if (s_video_profile_logs < 20) {
+        if (data.profile_logs < 20) {
             Uint32 decode_end = SDL_GetTicks();
             logs::info("BIK profile: frame=%d decode_ms=%u target_frame=%d played_us=%llu buffered_us=%llu",
               data.video.current_frame, (unsigned)(decode_end - decode_begin), frame_no,
               (unsigned long long)sound_video_stream().playback_micros(),
               (unsigned long long)sound_video_stream().buffered_micros());
-            ++s_video_profile_logs;
+            ++data.profile_logs;
         }
     }
     return draw_frame;
 }
 static void update_video_frame(void) {
-    auto& data = g_video_data;
+    auto& data = xvalue<video_data_t>::ref();
     if (data.backend == VIDEO_BACKEND_BIK) {
         const uint32_t* frame = bink_get_frame_rgba(data.b);
         if (frame) {
@@ -344,7 +343,7 @@ void video_draw(int x_offset, int y_offset) {
 }
 
 void video_draw_in_rect(int x_offset, int y_offset, int width, int height) {
-    auto& data = g_video_data;
+    auto& data = xvalue<video_data_t>::ref();
     if (get_next_frame())
         update_video_frame();
 
