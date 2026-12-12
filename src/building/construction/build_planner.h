@@ -110,6 +110,7 @@ class build_planner {
 
 public:
     void set_warning(xstring warning) { immediate_warning = warning; }
+    xstring warning() const { return immediate_warning; }
     void set_extra_warning(xstring warning) { extra_warning = warning; }
 
     inline bool needGroundwater() const { return is_flag(PLANNER_RULE_GROUNDWATER); }

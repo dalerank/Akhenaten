@@ -65,6 +65,7 @@ private:
         int bid;
         int blocked_days;
         bool released;
+        bool enemy_wait;
     };
 
     void start(int mission);
@@ -79,6 +80,7 @@ private:
     void exit_build_mode();
     bool route_tiles(tile2i start, tile2i end, svector<tile2i, 400>& tiles) const;
     xstring place_road(const reference_row_t& row);
+    xstring placement_error(int can);
     xstring place_lots(const reference_row_t& row);
     xstring place_building(const reference_row_t& row, row_state& state);
     xstring open_trade(const reference_row_t& row);

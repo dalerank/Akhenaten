@@ -109,7 +109,7 @@ void reference_playthrough_t::start(int mission) {
     _active = true;
     _rows.clear();
     for (size_t i = 0; i < _data.plan.size(); ++i) {
-        _rows.push_back(row_state{false, false, false, 0, 0, false});
+        _rows.push_back(row_state{false, false, false, 0, 0, false, false});
     }
     _month = 0;
     _calendar_month = simtime().month;
@@ -219,12 +219,29 @@ xstring reference_playthrough_t::place_road(const reference_row_t& row) {
     return "";
 }
 
+xstring reference_playthrough_t::placement_error(int can) {
+    if (can == CAN_NOT_BUT_GREEN) {
+        return "blocked";
+    }
+    const xstring warning = city_planner().warning();
+    if (warning == "#too_close_to_enemy_troops") {
+        return "enemy_near";
+    }
+    if (warning.empty()) {
+        return "cannot_place";
+    }
+    bstring64 reason;
+    reason.printf("cannot_place %s", warning.c_str());
+    return reason.c_str();
+}
+
 xstring reference_playthrough_t::place_lots(const reference_row_t& row) {
     build_planner& planner = city_planner();
     const int before = city_building_stats().count_total(row.type);
     planner.update(tile2i(row.x, row.y));
-    if (planner.can_be_placed() != CAN_PLACE) {
-        return "cannot_place";
+    const int can = planner.can_be_placed();
+    if (can != CAN_PLACE) {
+        return placement_error(can);
     }
     planner.construction_start(tile2i(row.x, row.y));
     planner.construction_update(tile2i(row.x + row.w - 1, row.y + row.h - 1));
@@ -245,7 +262,7 @@ xstring reference_playthrough_t::place_building(const reference_row_t& row, row_
     planner.update(tile);
     const int can = planner.can_be_placed();
     if (can != CAN_PLACE) {
-        return can == CAN_NOT_BUT_GREEN ? "blocked" : "cannot_place";
+        return placement_error(can);
     }
     planner.construction_start(tile);
     planner.construction_update(tile);
@@ -559,6 +576,13 @@ bool reference_playthrough_t::play_rows() {
             state.lost = _governor.reclears_ruins();
         }
         const xstring err = run_row(row, state);
+        if (err == "enemy_near") {
+            if (!state.enemy_wait) {
+                state.enemy_wait = true;
+                log("waiting %s %s enemy_near", row.name.c_str(), date().c_str());
+            }
+            continue;
+        }
         if (err == "blocked" && ++state.blocked_days <= _data.blocked_days) {
             continue;
         }
@@ -570,6 +594,7 @@ bool reference_playthrough_t::play_rows() {
         }
         state.done = true;
         state.lost = false;
+        state.enemy_wait = false;
         state.blocked_days = 0;
     }
     return true;
