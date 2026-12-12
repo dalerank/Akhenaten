@@ -6,6 +6,7 @@
 
 #include "core/calc.h"
 #include "core/encoding.h"
+#include "core/xvalue.h"
 #include "input/input.h"
 #include "input/touch.h"
 
@@ -34,22 +35,25 @@ enum {
 
 enum { ANALOG_LEFT = 0, ANALOG_UP = 1, ANALOG_RIGHT = 2, ANALOG_DOWN = 3, ANALOG_MAX = 4 };
 
-static int can_change_touch_mode = 1;
+struct switch_input_t {
+    int can_change_touch_mode = 1;
+    SDL_Joystick* joy = nullptr;
+    struct {
+        char utf8_text[MAX_VKBD_TEXT_SIZE];
+        int requested;
+        int max_length;
+    } vkbd = {};
+    int hires_dx = 0; // sub-pixel-precision counters to allow slow pointer motion of <1 pixel per frame
+    int hires_dy = 0;
+    int fast_mouse = 0;
+    int slow_mouse = 0;
+    int pressed_buttons[SWITCH_NUM_BUTTONS] = {};
+    int right_analog_state[ANALOG_MAX] = {};
+};
 
-static SDL_Joystick* joy = NULL;
-
-static struct {
-    char utf8_text[MAX_VKBD_TEXT_SIZE];
-    int requested;
-    int max_length;
-} vkbd;
-
-static int hires_dx = 0; // sub-pixel-precision counters to allow slow pointer motion of <1 pixel per frame
-static int hires_dy = 0;
-static int fast_mouse = 0;
-static int slow_mouse = 0;
-static int pressed_buttons[SWITCH_NUM_BUTTONS];
-static int right_analog_state[ANALOG_MAX];
+static switch_input_t& switch_input() {
+    return xvalue<switch_input_t>::ref();
+}
 static SDL_Keycode map_switch_button_to_sdlkey[SWITCH_NUM_BUTTONS] = {
   NO_MAPPING,    // SWITCH_PAD_A
   NO_MAPPING,    // SWITCH_PAD_B
@@ -98,17 +102,17 @@ static void switch_create_and_push_sdlkey_event(uint32_t event_type, SDL_Scancod
 static void switch_create_key_event_for_direction(int direction, int key_pressed);
 
 void platform_per_frame_callback(void) {
-    if (vkbd.requested) {
+    if (switch_input().vkbd.requested) {
         switch_start_text_input();
-        vkbd.requested = 0;
+        switch_input().vkbd.requested = 0;
     }
     switch_handle_analog_sticks();
 }
 
 void switch_show_virtual_keyboard(const uint8_t *text, int max_length) {
-    vkbd.max_length = calc_bound(max_length, 0, MAX_VKBD_TEXT_SIZE);
-    snprintf(vkbd.utf8_text, MAX_VKBD_TEXT_SIZE, "%s", (const char*)text);
-    vkbd.requested = 1;
+    switch_input().vkbd.max_length = calc_bound(max_length, 0, MAX_VKBD_TEXT_SIZE);
+    snprintf(switch_input().vkbd.utf8_text, MAX_VKBD_TEXT_SIZE, "%s", (const char*)text);
+    switch_input().vkbd.requested = 1;
 }
 
 void switch_hide_virtual_keyboard(void) {
@@ -138,22 +142,22 @@ int switch_poll_event(SDL_Event* event) {
                 switch_button_to_sdlmouse_event(event->jbutton.button, event, SDL_MOUSEBUTTONDOWN);
                 break;
             case SWITCH_PAD_ZL:
-                fast_mouse = 1;
-                hires_dx = 0;
-                hires_dy = 0;
+                switch_input().fast_mouse = 1;
+                switch_input().hires_dx = 0;
+                switch_input().hires_dy = 0;
                 break;
             case SWITCH_PAD_ZR:
-                slow_mouse = 1;
-                hires_dx = 0;
-                hires_dy = 0;
+                switch_input().slow_mouse = 1;
+                switch_input().hires_dx = 0;
+                switch_input().hires_dy = 0;
                 break;
             case SWITCH_PAD_PLUS:
-                vkbd.requested = 1;
+                switch_input().vkbd.requested = 1;
                 break;
             case SWITCH_PAD_MINUS:
-                if (can_change_touch_mode) {
+                if (switch_input().can_change_touch_mode) {
                     touch_input().cycle_mode();
-                    can_change_touch_mode = 0;
+                    switch_input().can_change_touch_mode = 0;
                 }
                 break;
             default:
@@ -180,17 +184,17 @@ int switch_poll_event(SDL_Event* event) {
                 switch_button_to_sdlmouse_event(event->jbutton.button, event, SDL_MOUSEBUTTONUP);
                 break;
             case SWITCH_PAD_ZL:
-                fast_mouse = 0;
-                hires_dx = 0;
-                hires_dy = 0;
+                switch_input().fast_mouse = 0;
+                switch_input().hires_dx = 0;
+                switch_input().hires_dy = 0;
                 break;
             case SWITCH_PAD_ZR:
-                slow_mouse = 0;
-                hires_dx = 0;
-                hires_dy = 0;
+                switch_input().slow_mouse = 0;
+                switch_input().hires_dx = 0;
+                switch_input().hires_dy = 0;
                 break;
             case SWITCH_PAD_MINUS:
-                can_change_touch_mode = 1;
+                switch_input().can_change_touch_mode = 1;
                 break;
             default:
                 break;
@@ -203,30 +207,30 @@ int switch_poll_event(SDL_Event* event) {
 }
 
 void switch_handle_analog_sticks(void) {
-    if (!joy) {
-        joy = SDL_JoystickOpen(0);
+    if (!switch_input().joy) {
+        switch_input().joy = SDL_JoystickOpen(0);
     }
-    int left_x = SDL_JoystickGetAxis(joy, 0);
-    int left_y = SDL_JoystickGetAxis(joy, 1);
+    int left_x = SDL_JoystickGetAxis(switch_input().joy, 0);
+    int left_y = SDL_JoystickGetAxis(switch_input().joy, 1);
     switch_rescale_analog(&left_x, &left_y, 2000);
-    hires_dx += left_x; // sub-pixel precision to allow slow mouse motion at speeds < 1 pixel/frame
-    hires_dy += left_y;
+    switch_input().hires_dx += left_x; // sub-pixel precision to allow slow mouse motion at speeds < 1 pixel/frame
+    switch_input().hires_dy += left_y;
 
     int slowdown = 4096;
 
-    if (fast_mouse) {
+    if (switch_input().fast_mouse) {
         slowdown /= 3;
     }
 
-    if (slow_mouse) {
+    if (switch_input().slow_mouse) {
         slowdown *= 8;
     }
 
-    if (hires_dx != 0 || hires_dy != 0) {
-        int xrel = hires_dx / slowdown;
-        int yrel = hires_dy / slowdown;
-        hires_dx %= slowdown;
-        hires_dy %= slowdown;
+    if (switch_input().hires_dx != 0 || switch_input().hires_dy != 0) {
+        int xrel = switch_input().hires_dx / slowdown;
+        int yrel = switch_input().hires_dy / slowdown;
+        switch_input().hires_dx %= slowdown;
+        switch_input().hires_dy %= slowdown;
         if (xrel != 0 || yrel != 0) {
             // limit joystick mouse to screen coords, same as physical mouse
             int last_mouse_x = std::max(0, input::mouse_pos().x);
@@ -260,8 +264,8 @@ void switch_handle_analog_sticks(void) {
     }
 
     // map right stick to cursor keys
-    float right_x = SDL_JoystickGetAxis(joy, 2);
-    float right_y = -1 * SDL_JoystickGetAxis(joy, 3);
+    float right_x = SDL_JoystickGetAxis(switch_input().joy, 2);
+    float right_y = -1 * SDL_JoystickGetAxis(switch_input().joy, 3);
     float right_joy_dead_zone_squared = 10240.0 * 10240.0;
     float slope = 0.414214f; // tangent of 22.5 degrees for size of angular zones
 
@@ -304,8 +308,8 @@ void switch_handle_analog_sticks(void) {
     }
 
     for (int direction = 0; direction < ANALOG_MAX; ++direction) {
-        if (right_analog_state[direction] != direction_states[direction]) {
-            right_analog_state[direction] = direction_states[direction];
+        if (switch_input().right_analog_state[direction] != direction_states[direction]) {
+            switch_input().right_analog_state[direction] = direction_states[direction];
             switch_create_key_event_for_direction(direction, direction_states[direction]);
         }
     }
@@ -328,7 +332,7 @@ static int switch_keyboard_get(char* title, char* buffer, int max_len) {
 }
 
 static void switch_start_text_input(void) {
-    if (!switch_keyboard_get("Enter New Text:", vkbd.utf8_text, vkbd.max_length))
+    if (!switch_keyboard_get("Enter New Text:", switch_input().vkbd.utf8_text, switch_input().vkbd.max_length))
         return;
     for (int i = 0; i < MAX_VKBD_TEXT_SIZE; i++) {
         switch_create_and_push_sdlkey_event(SDL_KEYDOWN, SDL_SCANCODE_BACKSPACE, SDLK_BACKSPACE);
@@ -338,12 +342,12 @@ static void switch_start_text_input(void) {
         switch_create_and_push_sdlkey_event(SDL_KEYDOWN, SDL_SCANCODE_DELETE, SDLK_DELETE);
         switch_create_and_push_sdlkey_event(SDL_KEYUP, SDL_SCANCODE_DELETE, SDLK_DELETE);
     }
-    for (int i = 0; i < MAX_VKBD_TEXT_SIZE - 1 && vkbd.utf8_text[i];) {
-        int bytes_in_char = encoding_get_utf8_character_bytes(vkbd.utf8_text[i]);
+    for (int i = 0; i < MAX_VKBD_TEXT_SIZE - 1 && switch_input().vkbd.utf8_text[i];) {
+        int bytes_in_char = encoding_get_utf8_character_bytes(switch_input().vkbd.utf8_text[i]);
         SDL_Event textinput_event;
         textinput_event.type = SDL_TEXTINPUT;
         for (int n = 0; n < bytes_in_char; n++) {
-            textinput_event.text.text[n] = vkbd.utf8_text[i + n];
+            textinput_event.text.text[n] = switch_input().vkbd.utf8_text[i + n];
         }
         textinput_event.text.text[bytes_in_char] = 0;
         SDL_PushEvent(&textinput_event);
@@ -424,10 +428,10 @@ static void switch_button_to_sdlkey_event(int switch_button, SDL_Event* event, u
     event->key.repeat = 0;
 
     if (event_type == SDL_KEYDOWN) {
-        pressed_buttons[switch_button] = 1;
+        switch_input().pressed_buttons[switch_button] = 1;
     }
     if (event_type == SDL_KEYUP) {
-        pressed_buttons[switch_button] = 0;
+        switch_input().pressed_buttons[switch_button] = 0;
     }
 }
 
@@ -436,11 +440,11 @@ static void switch_button_to_sdlmouse_event(int switch_button, SDL_Event* event,
     event->button.button = map_switch_button_to_sdlmousebutton[switch_button];
     if (event_type == SDL_MOUSEBUTTONDOWN) {
         event->button.state = SDL_PRESSED;
-        pressed_buttons[switch_button] = 1;
+        switch_input().pressed_buttons[switch_button] = 1;
     }
     if (event_type == SDL_MOUSEBUTTONUP) {
         event->button.state = SDL_RELEASED;
-        pressed_buttons[switch_button] = 0;
+        switch_input().pressed_buttons[switch_button] = 0;
     }
     event->button.x = std::max(0, input::mouse_pos().x);
     event->button.y = std::max(0, input::mouse_pos().y);
