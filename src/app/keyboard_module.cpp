@@ -39,6 +39,13 @@ struct keyboard_module_t {
     void process_hotkeys();
     static ImGuiKey imgui_key(e_key key);
     static e_key_mode key_mods();
+
+private:
+    static bool is_typing_key(e_key key, e_key_mode mod);
+    static scroll_t::arrow_dir hotkey_arrow_dir(e_hotkey_action action);
+    static void hotkey_fire(const hotkey_mapping& mapping, e_hotkey_window window);
+    static e_hotkey_window hotkey_current_window();
+    static void hotkey_handle_key(e_key key, e_key_mode modifiers, bool pressed, bool repeat);
 };
 
 ImGuiKey keyboard_module_t::imgui_key(e_key key) {
@@ -125,7 +132,7 @@ void keyboard_module_t::feed_imgui_key(const SDL_KeyboardEvent& event, bool down
     }
 }
 
-static bool is_typing_key(e_key key, e_key_mode mod) {
+bool keyboard_module_t::is_typing_key(e_key key, e_key_mode mod) {
     const bool typing = ui::imgui_text_field_focused();
     if (!(typing || keyboard().is_capturing_numeric()) || key == KEY_ESCAPE) {
         return false;
@@ -160,7 +167,7 @@ static bool is_typing_key(e_key key, e_key_mode mod) {
     }
 }
 
-static scroll_t::arrow_dir hotkey_arrow_dir(e_hotkey_action action) {
+scroll_t::arrow_dir keyboard_module_t::hotkey_arrow_dir(e_hotkey_action action) {
     switch (action) {
     case HOTKEY_ARROW_DOWN:
         return scroll_t::arrow_dir::down;
@@ -173,7 +180,7 @@ static scroll_t::arrow_dir hotkey_arrow_dir(e_hotkey_action action) {
     }
 }
 
-static void hotkey_fire(const hotkey_mapping& mapping, e_hotkey_window window) {
+void keyboard_module_t::hotkey_fire(const hotkey_mapping& mapping, e_hotkey_window window) {
     const int a = mapping.action;
     if (mapping.advisor != ADVISOR_NONE) {
         events::emit(event_show_advisor{mapping.advisor});
@@ -304,7 +311,7 @@ static void hotkey_fire(const hotkey_mapping& mapping, e_hotkey_window window) {
     }
 }
 
-static e_hotkey_window hotkey_current_window() {
+e_hotkey_window keyboard_module_t::hotkey_current_window() {
     const xstring id = window_get_id();
     if (id == "window_city") {
         return HOTKEY_WINDOW_CITY;
@@ -340,7 +347,7 @@ static e_hotkey_window hotkey_current_window() {
     return HOTKEY_WINDOW_OTHER;
 }
 
-static void hotkey_handle_key(e_key key, e_key_mode modifiers, bool pressed, bool repeat) {
+void keyboard_module_t::hotkey_handle_key(e_key key, e_key_mode modifiers, bool pressed, bool repeat) {
     if (window_manager().window_is("window_hotkey_editor")) {
         events::emit(event_hotkey_editor_key{key, modifiers, pressed});
         return;
