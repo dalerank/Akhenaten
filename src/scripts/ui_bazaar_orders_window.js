@@ -15,7 +15,7 @@ function bazaar_orders_good_available(resId) {
 
 function bazaar_orders_window_accept_none() {
     log_info("akhenaten: bazaar_orders_window_accept_none")
-    city.get_bazaar(city.object_info.bid).unaccept_all_goods()
+    emit event_player_bazaar_accept_none{ bid: city.object_info.bid }
 }
 
 function bazaar_orders_variety_enabled() {
@@ -31,7 +31,7 @@ function bazaar_orders_cycle_desired() {
     if (next > 4) {
         next = 1
     }
-    bazaar.set_desired_variety(next)
+    emit event_player_bazaar_set_desired_variety{ bid: city.object_info.bid, value: next }
 }
 
 function bazaar_orders_cycle_min() {
@@ -43,7 +43,7 @@ function bazaar_orders_cycle_min() {
     if (next > bazaar.desired_variety()) {
         next = 1
     }
-    bazaar.set_min_variety(next)
+    emit event_player_bazaar_set_min_variety{ bid: city.object_info.bid, value: next }
 }
 
 function bazaar_orders_text_desired() {
@@ -67,7 +67,7 @@ function bazaar_orders_list_on_click_item(p) {
     if (!bazaar_orders_good_available(p.user_data)) {
         return
     }
-    city.get_bazaar(city.object_info.bid).toggle_res_accepted(p.user_data)
+    emit event_player_bazaar_toggle_good{ bid: city.object_info.bid, resource: p.user_data }
 }
 
 function bazaar_orders_list_on_render_item(p) {

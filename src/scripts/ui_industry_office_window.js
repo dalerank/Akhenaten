@@ -34,8 +34,7 @@ function industry_office_info_window_on_mothball_all(window) {
     if (!office || !office.is_management_active()) {
         return
     }
-    office.mothball_all()
-    industry_office_info_window_refresh(window.bid)
+    emit event_player_industry_office_mothball_all{ bid: window.bid, mothball: true }
 }
 
 [es=(industry_office_info_window, unmothball_all)]
@@ -44,8 +43,7 @@ function industry_office_info_window_on_unmothball_all(window) {
     if (!office || !office.is_management_active()) {
         return
     }
-    office.unmothball_all()
-    industry_office_info_window_refresh(window.bid)
+    emit event_player_industry_office_mothball_all{ bid: window.bid, mothball: false }
 }
 
 [es=(industry_office_info_window, init)]

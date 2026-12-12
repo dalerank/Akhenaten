@@ -14,3 +14,8 @@ Roadblock.prototype.get_permission = function(permission) {
 Roadblock.prototype.toggle_permission = function(permission) {
     __roadblock_toggle_permission(this.id, permission)
 }
+
+[es=event_player_roadblock_toggle_permission]
+function building_roadblock_on_player_toggle_permission(ev) {
+    city.get_roadblock(ev.bid).toggle_permission(ev.permission)
+}

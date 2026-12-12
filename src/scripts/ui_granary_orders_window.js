@@ -20,7 +20,7 @@ function granary_order_instruction(storage, resource) {
 
 [es=(granary_orders_window, click_item)]
 function granary_orders_list_on_click_item(p) {
-    granary_orders_window.granary.cycle_resource_state(p.user_data)
+    emit event_player_storage_cycle_state{ bid: granary_orders_window.granary.id, resource: p.user_data }
 }
 
 function granary_orders_list_on_render_item(p) {
@@ -35,11 +35,11 @@ function granary_orders_list_on_render_item(p) {
     var state = granary.resource_state(resId)
     if (state == STORAGE_STATE_ACCEPT || state == STORAGE_STATE_GET) {
         if (ui.arw_button([p.x + 340, p.y + 2], false, true, false)) {
-            granary.increase_decrease_resource_state(resId, false)
+            emit event_player_storage_change_state{ bid: granary.id, resource: resId, increase: false }
         }
 
         if (ui.arw_button([p.x + 360, p.y + 2], true, true, false)) {
-            granary.increase_decrease_resource_state(resId, true)
+            emit event_player_storage_change_state{ bid: granary.id, resource: resId, increase: true }
         }
     }
 
@@ -96,12 +96,12 @@ granary_orders_window {
 
 [es=(granary_orders_window, empty_all)]
 function granary_orders_window_empty_all(window) {
-    granary_orders_window.granary.toggle_empty_all()
+    emit event_player_storage_toggle_empty_all{ bid: granary_orders_window.granary.id }
 }
 
 [es=(granary_orders_window, accept_none)]
 function granary_orders_window_accept_none(window) {
-    granary_orders_window.granary.accept_none()
+    emit event_player_storage_accept_none{ bid: granary_orders_window.granary.id }
 }
 
 [es=(granary_orders_window, init)]

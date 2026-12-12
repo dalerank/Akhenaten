@@ -41,7 +41,7 @@ function storage_yard_orders_list_on_click_item(p) {
     if (!yard) {
         return
     }
-    yard.cycle_resource_state(p.user_data)
+    emit event_player_storage_cycle_state{ bid: yard.id, resource: p.user_data }
 }
 
 function storage_yard_orders_list_on_render_item(p) {
@@ -57,11 +57,11 @@ function storage_yard_orders_list_on_render_item(p) {
     var state = storage.resource_state(resId)
     if (state == STORAGE_STATE_ACCEPT || state == STORAGE_STATE_GET) {
         if (ui.arw_button([p.x + 340, p.y + 2], false, true, false)) {
-            storage.increase_decrease_resource_state(resId, false)
+            emit event_player_storage_change_state{ bid: storage.id, resource: resId, increase: false }
         }
 
         if (ui.arw_button([p.x + 360, p.y + 2], true, true, false)) {
-            storage.increase_decrease_resource_state(resId, true)
+            emit event_player_storage_change_state{ bid: storage.id, resource: resId, increase: true }
         }
     }
 
@@ -119,7 +119,7 @@ storage_yard_orders_window {
 function storage_yard_orders_window_empty_all(window) {
     var yard = storage_yard_orders_ensure_yard()
     if (yard) {
-        yard.toggle_empty_all()
+        emit event_player_storage_toggle_empty_all{ bid: yard.id }
     }
 }
 
@@ -127,7 +127,7 @@ function storage_yard_orders_window_empty_all(window) {
 function storage_yard_orders_window_accept_none(window) {
     var yard = storage_yard_orders_ensure_yard()
     if (yard) {
-        yard.accept_none()
+        emit event_player_storage_accept_none{ bid: yard.id }
     }
 }
 

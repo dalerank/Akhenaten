@@ -43,12 +43,12 @@ info_window_recruiter {
 
 [es=(info_window_recruiter, set_tower_priority)]
 function handle_set_tower_priority() {
-    __building_recruiter_set_priority(city.object_info.bid, 0)
+    emit event_player_recruiter_set_priority{ bid: city.object_info.bid, priority: 0 }
 }
 
 [es=(info_window_recruiter, set_fort_priority)]
 function handle_set_fort_priority() {
-    __building_recruiter_set_priority(city.object_info.bid, 1)
+    emit event_player_recruiter_set_priority{ bid: city.object_info.bid, priority: 1 }
 }
 
 [es=(info_window_recruiter, init)]

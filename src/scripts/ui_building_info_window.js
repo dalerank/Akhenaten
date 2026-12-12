@@ -16,10 +16,7 @@ function building_info_window_text_overlay(window) {
 }
 
 function building_info_window_toggle_mothball() {
-    var b = city.get_building(city.object_info.bid)
-    if (b.max_workers) {
-        b.mothball_toggle()
-    }
+    emit event_player_building_mothball_toggle{ bid: city.object_info.bid }
 }
 
 function building_info_window_set_advisor_button(btn, advisor, show) {

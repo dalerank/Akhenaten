@@ -119,3 +119,13 @@ function building_industry_office_ghost_preview(ev) {
       COLOR_MASK_GREEN)
   }
 }
+
+[es=event_player_industry_office_mothball_all]
+function building_industry_office_on_player_mothball_all(ev) {
+    var office = city.get_industry_office(ev.bid)
+    if (ev.mothball) {
+        office.mothball_all()
+    } else {
+        office.unmothball_all()
+    }
+}

@@ -116,6 +116,51 @@ struct event_building_enemy_damage {
     int grid_offset;
     int damage;
 };
+struct event_player_storage_cycle_state {
+    int bid;
+    e_resource resource;
+};
+struct event_player_storage_change_state {
+    int bid;
+    e_resource resource;
+    bool increase;
+};
+struct event_player_storage_toggle_empty_all {
+    int bid;
+};
+struct event_player_storage_accept_none {
+    int bid;
+};
+struct event_player_bazaar_accept_none {
+    int bid;
+};
+struct event_player_bazaar_toggle_good {
+    int bid;
+    e_resource resource;
+};
+struct event_player_bazaar_set_desired_variety {
+    int bid;
+    int value;
+};
+struct event_player_bazaar_set_min_variety {
+    int bid;
+    int value;
+};
+struct event_player_roadblock_toggle_permission {
+    int bid;
+    int permission;
+};
+struct event_player_recruiter_set_priority {
+    int bid;
+    int priority;
+};
+struct event_player_building_mothball_toggle {
+    int bid;
+};
+struct event_player_industry_office_mothball_all {
+    int bid;
+    bool mothball;
+};
 
 struct building_store : public std::array<resource_value, 4> {
     inline building_store() {}

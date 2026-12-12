@@ -19,7 +19,7 @@ function roadblock_permission_status_text(roadblock, permission) {
 
 [es=(roadblock_orders_window, click_item)]
 function roadblock_orders_list_on_click_item(p) {
-    roadblock_orders_window.roadblock.toggle_permission(p.user_data)
+    emit event_player_roadblock_toggle_permission{ bid: roadblock_orders_window.roadblock.id, permission: p.user_data }
 }
 
 function roadblock_permission_row(permission) {

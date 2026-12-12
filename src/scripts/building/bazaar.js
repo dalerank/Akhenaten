@@ -68,3 +68,23 @@ building_bazaar {
 function building_bazaar_draw_usable_paths(ev) {
     city.get_building(ev.bid).draw_usable_paths()
 }
+
+[es=event_player_bazaar_accept_none]
+function building_bazaar_on_player_accept_none(ev) {
+    city.get_bazaar(ev.bid).unaccept_all_goods()
+}
+
+[es=event_player_bazaar_toggle_good]
+function building_bazaar_on_player_toggle_good(ev) {
+    city.get_bazaar(ev.bid).toggle_res_accepted(ev.resource)
+}
+
+[es=event_player_bazaar_set_desired_variety]
+function building_bazaar_on_player_set_desired_variety(ev) {
+    city.get_bazaar(ev.bid).set_desired_variety(ev.value)
+}
+
+[es=event_player_bazaar_set_min_variety]
+function building_bazaar_on_player_set_min_variety(ev) {
+    city.get_bazaar(ev.bid).set_min_variety(ev.value)
+}

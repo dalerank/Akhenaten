@@ -32,3 +32,8 @@ function building_recruiter_add_resource(ev) {
     var building = city.get_building(ev.bid)
     building.store_resource(ev.resource, ev.amount)
 }
+
+[es=event_player_recruiter_set_priority]
+function building_recruiter_on_player_set_priority(ev) {
+    __building_recruiter_set_priority(ev.bid, ev.priority)
+}
