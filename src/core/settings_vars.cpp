@@ -8,6 +8,7 @@
 
 #include "core/vfs/vfs.h"
 #include "core/log.h"
+#include "core/xvalue.h"
 #include "js/js_game.h"
 #include "mujs/mujs.h"
 
@@ -360,9 +361,12 @@ void globals_settings_t::load_global(pcstr name) {
 	});
 }
 
-static inline std::string svardata;
+struct settings_dump_t {
+    std::string text;
+};
+
 static void svarprintf(js_State *state, const char *v) {
-	svardata.append(v);
+    xvalue<settings_dump_t>::ref().text.append(v);
 }
 
 void globals_settings_t::sync_with_js(const xstring &name, const setting_variant &value) {
@@ -398,7 +402,8 @@ void globals_settings_t::sync_global(pcstr filename, pcstr name) {
 		return;
 	}
 
-	svardata = "log_info(\"akhenaten: akhenaten.conf started\")\n";
+    auto& svardata = xvalue<settings_dump_t>::ref().text;
+    svardata = "log_info(\"akhenaten: akhenaten.conf started\")\n";
 	svardata.append("var game_settings = ");
 
 	js_State *state = (js_State *)g_config_arch.state;
