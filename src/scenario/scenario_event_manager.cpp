@@ -144,7 +144,7 @@ static const invader_phrases_t& invader_phrases(int invader) {
     return invaders[invader - EVENT_INVADER_ENEMY]->phrases;
 }
 
-static events_data_t& scenario_events_data() {
+events_data_t& event_manager_t::scenario_events_data() {
     return xvalue<events_data_t>::ref();
 }
 
@@ -155,9 +155,8 @@ declare_console_command_p(run_scenario_event) {
         return;
     }
 
-    auto& events = scenario_events_data().event_list;
-    auto it = std::find_if(events.begin(), events.end(), [&] (auto& e) { return e.tag_id == tag_id; });
-    if (it == events.end()) {
+    event_ph_t* it = event_manager_t::find_event_by_tag(tag_id);
+    if (!it) {
         return;
     }
 
@@ -209,7 +208,7 @@ void event_ph_t::archive_load(archive arch) {
     }
 }
 
-static bool mission_enables_scenario_events(const mission_id_t& missionid) {
+bool event_manager_t::mission_enables_scenario_events(const mission_id_t& missionid) {
     bool enable_scenario_events = false;
     g_config_arch.r_section(missionid, [&] (archive arch) {
         enable_scenario_events = arch.r_bool("enable_scenario_events", false);
@@ -402,7 +401,7 @@ int event_manager_t::create_invasion(const invasion_event_desc &desc) {
     return event_id;
 }
 
-static event_ph_t *find_event_by_tag(int tag) {
+event_ph_t* event_manager_t::find_event_by_tag(int tag) {
     auto it = std::find_if(scenario_events_data().event_list.begin(), scenario_events_data().event_list.end(),
       [tag](auto& p) { return p.tag_id == tag; });
     return (it == scenario_events_data().event_list.end()) ? nullptr : &*it;
@@ -440,7 +439,7 @@ void event_manager_t::set_request_defeat_action(int master_tag, int slave_tag) {
     }
 }
 
-static void editor_reindex_events() {
+void event_manager_t::editor_reindex_events() {
     auto& list = scenario_events_data().event_list;
     for (int i = 0; i < (int)list.size(); ++i) {
         list[i].event_id = i;
@@ -450,7 +449,7 @@ static void editor_reindex_events() {
     }
 }
 
-static void editor_ensure_header() {
+void event_manager_t::editor_ensure_header() {
     auto& list = scenario_events_data().event_list;
     if (list.empty()) {
         list.push_back({});
@@ -458,11 +457,11 @@ static void editor_ensure_header() {
     list.front().num_total_header = (int16_t)list.size();
 }
 
-static int editor_request_tag(int slot) {
+int event_manager_t::editor_request_tag(int slot) {
     return 8000 + slot;
 }
 
-static int editor_request_event_id(int slot) {
+int event_manager_t::editor_request_event_id(int slot) {
     if (slot < 0 || slot >= event_manager_t::editor_request_slots) {
         return -1;
     }
@@ -476,7 +475,7 @@ static int editor_request_event_id(int slot) {
     return -1;
 }
 
-static void editor_fill_from_event(const event_ph_t &e, editor_request *out) {
+void event_manager_t::editor_fill_from_event(const event_ph_t& e, editor_request* out) {
     out->year = e.time.year;
     out->resource = (e_resource)e.item.value;
     out->amount = e.amount.value;
@@ -484,7 +483,7 @@ static void editor_fill_from_event(const event_ph_t &e, editor_request *out) {
     out->kingdom = e.data.request.kingdom;
 }
 
-static void editor_apply_to_event(event_ph_t &e, const editor_request *in, int event_id, int tag_id) {
+void event_manager_t::editor_apply_to_event(event_ph_t& e, const editor_request* in, int event_id, int tag_id) {
     memset(&e, 0, sizeof(event_ph_t));
     e.type = EVENT_TYPE_REQUEST;
     e.event_id = event_id;
@@ -628,7 +627,7 @@ int16_t event_manager_t::events_count() {
     return scenario_events_data().event_list.size();
 }
 
-static void update_randomized_values(event_ph_t &event) {
+void event_manager_t::update_randomized_values(event_ph_t& event) {
     int seed = 1; // not sure what this is used for...
     randomize_event_fields((int16_t*)&event.item, &seed);
     randomize_event_fields((int16_t*)&event.amount, &seed);
@@ -750,13 +749,8 @@ void event_manager_t::process_active_request(int id) {
     scenario_requests().handle(event, -1, chain_action_next);
 }
 
-enum class e_disaster_destroy_mode {
-    collapse,
-    flood,
-};
-
 // Fidelity default: the first building of the type. Enhanced: the first event.amount of them.
-static building *destroy_disaster_buildings(e_building_type type, int amount, e_disaster_destroy_mode mode) {
+building* event_manager_t::destroy_disaster_buildings(e_building_type type, int amount, e_disaster_destroy_mode mode) {
     int want = 1;
     if (!!game_features::gameplay_change_disaster_events_use_amount && amount > 1) {
         want = amount;
@@ -808,7 +802,7 @@ constexpr int BLOOD_RIVER_MAX_AMOUNT = 9;
 constexpr int BLOOD_RIVER_RISK = 5000;
 constexpr int BLOOD_RIVER_WATER_SUPPLY_PER_DISTANCE = 3;
 
-static bool hailstorm_hits_as_fighter(figure* f) {
+bool event_manager_t::hailstorm_hits_as_fighter(figure* f) {
     if (f->is_soldier() || f->is_enemy() || f->is_boat()) {
         return true;
     }
@@ -816,7 +810,7 @@ static bool hailstorm_hits_as_fighter(figure* f) {
 }
 
 // OG city_disasters.c city_hailstorm_start: every figure dies on a roll of 0..99 <= its chance.
-static void city_hailstorm_start() {
+void event_manager_t::city_hailstorm_start() {
     int killed = 0;
     for (int id = 1; id < MAX_FIGURES; id++) {
         figure* f = figure_get(id);
@@ -841,7 +835,7 @@ static void city_hailstorm_start() {
     logs::info("[disaster] hailstorm killed=%d", killed);
 }
 
-static int nearest_water_distance(tile2i t, const std::vector<tile2i>& water, int limit) {
+int event_manager_t::nearest_water_distance(tile2i t, const std::vector<tile2i>& water, int limit) {
     int best = limit;
     for (const tile2i& w : water) {
         const int dx = t.x() - w.x();
@@ -853,7 +847,7 @@ static int nearest_water_distance(tile2i t, const std::vector<tile2i>& water, in
 }
 
 // OG city_disasters.c city_blood_river_start. The sweep countdown lives in the event's data slot.
-static bool map_figure_chain_has(tile2i tile, int figure_id) {
+bool event_manager_t::map_figure_chain_has(tile2i tile, int figure_id) {
     for (int id = map_figure_id_get(tile); id > 0; id = figure_get(id)->next_figure) {
         if (id == figure_id) {
             return true;
@@ -862,7 +856,7 @@ static bool map_figure_chain_has(tile2i tile, int figure_id) {
     return false;
 }
 
-static void city_blood_river_start(event_ph_t& event) {
+void event_manager_t::city_blood_river_start(event_ph_t& event) {
     const int amount = std::clamp<int>(event.amount.value, BLOOD_RIVER_MIN_AMOUNT, BLOOD_RIVER_MAX_AMOUNT);
     const bool remake_disease = !!game_features::gameplay_change_remake_disease;
     const int limit = std::max(scenario().map.width, scenario().map.height);
@@ -928,14 +922,14 @@ bool event_manager_t::blood_river_sweep_active() const {
     return false;
 }
 
-static int city_status_event_city(const event_ph_t& event) {
+int event_manager_t::city_status_event_city(const event_ph_t& event) {
     if (event.location_fields[0] >= 0) {
         return empire().get_city_for_trade_route(event.location_fields[0]);
     }
     return event.city_id;
 }
 
-static event_ph_t city_message_event(const event_ph_t& event, int city_id) {
+event_ph_t event_manager_t::city_message_event(const event_ph_t& event, int city_id) {
     event_ph_t message_event = event;
     message_event.city_id = (int8_t)city_id;
     message_event.location_fields[0] = (int16_t)(city_id + 1);
@@ -986,7 +980,7 @@ void event_manager_t::process_event_city_under_siege(const event_ph_t& event, bo
 
 // OG building_storage.c building_storage_store_anywhere: yards and, for food, granaries take up to
 // what their settings accept. With count_only nothing is stored. Amounts in units (100 = 1 load).
-static int gift_store_anywhere(e_resource resource, int amount, bool count_only) {
+int event_manager_t::gift_store_anywhere(e_resource resource, int amount, bool count_only) {
     int placed = 0;
     auto offer = [&](building_storage* s, int space) {
         if (amount - placed <= 0 || space <= 0) {
@@ -1020,14 +1014,14 @@ static int gift_store_anywhere(e_resource resource, int amount, bool count_only)
 }
 
 // OG scenario_events.c gift_room: in loads; a money gift always fits.
-static int gift_room(const event_ph_t& e) {
+int event_manager_t::gift_room(const event_ph_t& e) {
     if (e.item.value == RESOURCE_DEBEN) {
         return e.amount.value;
     }
     return gift_store_anywhere((e_resource)e.item.value, INT_MAX / 2, true) / 100;
 }
 
-static void gift_post(event_ph_t& e, int body_p, int body_c, city_message_gift gift) {
+void event_manager_t::gift_post(event_ph_t& e, int body_p, int body_c, city_message_gift gift) {
     const bool pharaoh = e.sender_faction != 0;
     message_manager().post_full(true, "message_template_gift", &e, e.parent_id,
       pharaoh ? PHRASE_gift_title_P : PHRASE_gift_title_C, pharaoh ? body_p : body_c,
@@ -1035,7 +1029,7 @@ static void gift_post(event_ph_t& e, int body_p, int body_c, city_message_gift g
 }
 
 // OG scenario_events.c gift_offer / gift_phrase: the buttons depend on how much of the gift fits.
-static void gift_offer(event_ph_t& e, int room, bool last, e_gift_state offered, e_gift_state not_offered) {
+void event_manager_t::gift_offer(event_ph_t& e, int room, bool last, e_gift_state offered, e_gift_state not_offered) {
     const int amount = e.amount.value;
     city_message_gift gift;
     int body_p;
@@ -1060,7 +1054,7 @@ static void gift_offer(event_ph_t& e, int room, bool last, e_gift_state offered,
 }
 
 // OG scenario_events.c gift_finish.
-static void gift_finish(event_ph_t& e) {
+void event_manager_t::gift_finish(event_ph_t& e) {
     city_message_gift gift;
     switch ((e_gift_state)e.event_state) {
     case GIFT_STATE_ACCEPTED:
@@ -1124,7 +1118,7 @@ void event_manager_t::process_gift(event_ph_t& e) {
     }
 }
 
-static void gift_start(event_ph_t& e) {
+void event_manager_t::gift_start(event_ph_t& e) {
     e.is_active = true;
     e.event_state = (e_event_state)GIFT_STATE_NEW;
     const int amount = e.amount.value;
@@ -1736,7 +1730,7 @@ int scenario_invasion_months_left(const event_ph_t& e) {
 }
 
 // OG scenario_events.c invasion_attack.
-static void invasion_attack(event_ph_t &e) {
+void event_manager_t::invasion_attack(event_ph_t& e) {
     const invader_phrases_t& phrases = invader_phrases(e.item.value);
     const bool bedouin = e.item.value == EVENT_INVADER_BEDUINS;
 

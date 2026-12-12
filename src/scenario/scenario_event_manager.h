@@ -8,6 +8,8 @@
 #include "game/simulation_time.h"
 #include "game/resource.h"
 
+#include <vector>
+
 enum e_event_type : uint8_t {
     EVENT_TYPE_NONE = 0,
 
@@ -280,6 +282,12 @@ int scenario_invasion_post_warning(const event_ph_t& e, int months_since);
 void scenario_invasion_post_attack_alert(const event_ph_t& e, int invasion_sequence);
 
 struct mission_id_t;
+struct editor_request;
+struct city_message_gift;
+class building;
+class figure;
+class tile2i;
+enum e_building_type : uint16_t;
 struct event_manager_t {
     int16_t events_count();
     const event_ph_t* at(int id) const;
@@ -359,4 +367,33 @@ struct event_manager_t {
     void editor_request_get(int slot, struct editor_request *out) const;
     void editor_request_save(int slot, const struct editor_request *in);
     void editor_request_delete(int slot);
+    static event_ph_t* find_event_by_tag(int tag);
+
+private:
+    enum class e_disaster_destroy_mode { collapse, flood };
+
+    static events_data_t& scenario_events_data();
+    static bool mission_enables_scenario_events(const mission_id_t& missionid);
+    static void editor_reindex_events();
+    static void editor_ensure_header();
+    static int editor_request_tag(int slot);
+    static int editor_request_event_id(int slot);
+    static void editor_fill_from_event(const event_ph_t& e, editor_request* out);
+    static void editor_apply_to_event(event_ph_t& e, const editor_request* in, int event_id, int tag_id);
+    static void update_randomized_values(event_ph_t& event);
+    static building* destroy_disaster_buildings(e_building_type type, int amount, e_disaster_destroy_mode mode);
+    static bool hailstorm_hits_as_fighter(figure* f);
+    static void city_hailstorm_start();
+    static int nearest_water_distance(tile2i t, const std::vector<tile2i>& water, int limit);
+    static bool map_figure_chain_has(tile2i tile, int figure_id);
+    static void city_blood_river_start(event_ph_t& event);
+    static int city_status_event_city(const event_ph_t& event);
+    static event_ph_t city_message_event(const event_ph_t& event, int city_id);
+    static int gift_store_anywhere(e_resource resource, int amount, bool count_only);
+    static int gift_room(const event_ph_t& e);
+    static void gift_post(event_ph_t& e, int body_p, int body_c, city_message_gift gift);
+    static void gift_offer(event_ph_t& e, int room, bool last, e_gift_state offered, e_gift_state not_offered);
+    static void gift_finish(event_ph_t& e);
+    static void gift_start(event_ph_t& e);
+    static void invasion_attack(event_ph_t& e);
 };
