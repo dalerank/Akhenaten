@@ -10,6 +10,7 @@
 #include <cinttypes>
 #include <filesystem>
 #include <string.h>
+#include <vector>
 
 #include "SDL.h"
 
@@ -79,7 +80,6 @@ const int ChunkSerializer::num_chunks() {
     return alloc_index;
 }
 
-static char compress_buffer[svx::CODEC_SCRATCH_SIZE];
 
 bool ChunkSerializer::read_compressed_chunk(vfs::reader reader, buffer* buf, int filepiece_size) {
     if (filepiece_size > svx::CODEC_SCRATCH_SIZE)
@@ -95,8 +95,9 @@ bool ChunkSerializer::read_compressed_chunk(vfs::reader reader, buffer* buf, int
     if (prefix > svx::CODEC_SCRATCH_SIZE)
         return false;
 
-    reader->r((void*)compress_buffer, (int)prefix);
-    return svx::decompress_prefixed(compress_buffer, prefix, buf->data_unsafe_pls_use_carefully(), filepiece_size);
+    std::vector<char> packed(prefix);
+    reader->r(packed.data(), (int)prefix);
+    return svx::decompress_prefixed(packed.data(), prefix, buf->data_unsafe_pls_use_carefully(), filepiece_size);
 }
 
 bool ChunkSerializer::write_stored_chunk(FILE* fp, buffer* buf, int bytes_to_write) {
@@ -132,8 +133,10 @@ bool ChunkSerializer::read_section_payload(vfs::reader reader, const svx::sectio
                         debug_path, info.name, prefix);
             return false;
         }
-        reader->r((void*)compress_buffer, (int)prefix);
-        if (!svx::decompress_prefixed(compress_buffer, prefix, buf->data_unsafe_pls_use_carefully(), (int)info.raw_size)) {
+        std::vector<char> packed(prefix);
+        reader->r(packed.data(), (int)prefix);
+        if (
+          !svx::decompress_prefixed(packed.data(), prefix, buf->data_unsafe_pls_use_carefully(), (int)info.raw_size)) {
             logs::error("Unable to read file [%s], section [%s] decompressed size mismatch (expected %u).",
                         debug_path, info.name, info.raw_size);
             return false;
