@@ -31,7 +31,9 @@ using multibyte_map_t = std::unordered_map<uint32_t, font_glyph>;
 using font_mbsybols_t = std::array<multibyte_map_t, FONT_TYPES_MAX>;
 
 struct image_packer;
+struct image_packer_rect;
 struct imagepak_slot;
+struct font_glyph_bitmap;
 class imagepak;
 struct game_language;
 class font_rasterizer;
@@ -134,6 +136,15 @@ private:
     void place_glyphs(image_packer& font_packer, imagepak_slot& font_pack, vec2i max_texture_sizes, int first_image);
     bool append_pending_glyphs();
     void alias_shared_rasters(const font_configs_t& font_configs);
+    static bool same_definitions(const font_definition& a, const font_definition& b);
+    static bool same_letter_styles(const font_letter_style& a, const font_letter_style& b);
+    static int glyph_id_budget(const imagepak_slot& font_pack);
+    static void drop_symbols_over_id_budget(font_utf8_symbols_t& symbols, int raster_styles,
+      const imagepak_slot& font_pack);
+    static void add_glyph_image(image_packer_rect& rect, imagepak_slot& font_pack, const font_config& cfg,
+      uint32_t codepoint, const font_glyph_bitmap& bitmap, int sgx_index);
+    static int rasterized_styles(const font_configs_t& font_configs);
+    static void upload_atlas(imagepak_slot& font_pack, int first_page, int first_image);
 
     std::array<int, 256> _sg3_glyphs{};
     std::array<font_definition, FONT_TYPES_MAX> _default_definitions{};

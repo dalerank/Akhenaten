@@ -81,13 +81,13 @@ fonts_t::fonts_t() {
 
 fonts_t::~fonts_t() = default;
 
-static bool same_definitions(const font_definition& a, const font_definition& b) {
+bool fonts_t::same_definitions(const font_definition& a, const font_definition& b) {
     return a.font == b.font && a.image_offset == b.image_offset && a.multibyte_image_offset == b.multibyte_image_offset
            && a.space_width == b.space_width && a.letter_spacing == b.letter_spacing && a.line_height == b.line_height
            && a.color == b.color;
 }
 
-static bool same_letter_styles(const font_letter_style& a, const font_letter_style& b) {
+bool fonts_t::same_letter_styles(const font_letter_style& a, const font_letter_style& b) {
     return a.tint == b.tint && a.shadow_color == b.shadow_color && a.shadow_offset == b.shadow_offset
            && a.bitmap_shadow_passes == b.bitmap_shadow_passes && a.ttf_shadow_passes == b.ttf_shadow_passes;
 }
@@ -345,11 +345,11 @@ font_utf8_symbols_t fonts_t::symbol_set(const game_language& lang) const {
     return symbols;
 }
 
-static int glyph_id_budget(const imagepak_slot& font_pack) {
+int fonts_t::glyph_id_budget(const imagepak_slot& font_pack) {
     return std::max(0, images().ids_end(PACK_CUSTOM_FONT) - font_pack.config.index);
 }
 
-static void drop_symbols_over_id_budget(font_utf8_symbols_t& symbols, int raster_styles,
+void fonts_t::drop_symbols_over_id_budget(font_utf8_symbols_t& symbols, int raster_styles,
   const imagepak_slot& font_pack) {
     const int glyph_ids = glyph_id_budget(font_pack);
     const size_t max_symbols = glyph_ids / (size_t)raster_styles;
@@ -373,7 +373,7 @@ void fonts_t::clear_atlas(imagepak_slot& font_pack) {
     images().set_pak_entries(PACK_CUSTOM_FONT, 0);
 }
 
-static void add_glyph_image(image_packer_rect& rect, imagepak_slot& font_pack, const font_config& cfg,
+void fonts_t::add_glyph_image(image_packer_rect& rect, imagepak_slot& font_pack, const font_config& cfg,
   uint32_t codepoint, const font_glyph_bitmap& bitmap, int sgx_index) {
     image_t img;
     img.pak_name = font_pack.handle->name;
@@ -456,7 +456,7 @@ void fonts_t::make_rasterizer(const game_language& lang) {
     }
 }
 
-static int rasterized_styles(const font_configs_t& font_configs) {
+int fonts_t::rasterized_styles(const font_configs_t& font_configs) {
     int count = 0;
     for (const auto& cfg : font_configs) {
         count += cfg.shared_raster ? 0 : 1;
@@ -546,7 +546,7 @@ void fonts_t::alias_shared_rasters(const font_configs_t& font_configs) {
     }
 }
 
-static void upload_atlas(imagepak_slot& font_pack, int first_page, int first_image) {
+void fonts_t::upload_atlas(imagepak_slot& font_pack, int first_page, int first_image) {
     for (int i = first_page; i < font_pack.handle->atlas_pages.size(); ++i) {
         atlas_data_t &atlas_data = font_pack.handle->atlas_pages.at(i);
         atlas_data.texture = g_render.create_texture_from_buffer(atlas_data.temp.pixel_buffer, atlas_data.width, atlas_data.height);
