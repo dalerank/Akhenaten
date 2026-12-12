@@ -269,7 +269,9 @@ void rich_text_t::draw_line(painter &ctx, pcstr str, int x, int y, color clr, bo
                     str++;
                 }
                 int width = get_word_width(str, 1, &num_link_chars);
-                add_link(message_id, x, x + width, y);
+                if (!measure_only) {
+                    add_link(message_id, x, x + width, y);
+                }
                 start_link = 1;
             }
         }
