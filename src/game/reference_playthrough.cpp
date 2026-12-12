@@ -596,6 +596,7 @@ bool reference_playthrough_t::play_rows() {
         state.lost = false;
         state.enemy_wait = false;
         state.blocked_days = 0;
+        return true;
     }
     return true;
 }
