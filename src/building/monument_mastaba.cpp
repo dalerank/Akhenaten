@@ -115,7 +115,7 @@ const building_mastaba::base_params &building_mastaba::get_params(e_building_typ
     return dummy;
 };
 
-static e_building_type mastaba_side_type(e_building_type main_type) {
+e_building_type building_mastaba::mastaba_side_type(e_building_type main_type) {
     switch (main_type) {
     case BUILDING_MEDIUM_MASTABA: return BUILDING_MEDIUM_MASTABA_SIDE;
     case BUILDING_LARGE_MASTABA: return BUILDING_LARGE_MASTABA_SIDE;
@@ -123,7 +123,7 @@ static e_building_type mastaba_side_type(e_building_type main_type) {
     }
 }
 
-static tile2i mastaba_footprint_end(building *main) {
+tile2i building_mastaba::mastaba_footprint_end(building* main) {
     const auto &bp = building_mastaba::get_params(main->type);
     return main->tile.shifted(bp.init_tiles.y - 1, bp.init_tiles.x - 1);
 }
@@ -412,11 +412,12 @@ void building_mastaba::on_place(int orientation, int variant) {
     mastaba_engine_init(&base);
 }
 
-static color mastaba_progress_alpha_mask(uint32_t progress, color color_mask) {
+color building_mastaba::mastaba_progress_alpha_mask(uint32_t progress, color color_mask) {
     return ((0xff * progress / 200) << COLOR_BITSHIFT_ALPHA) | (color_mask & 0x00ffffff);
 }
 
-static void mastaba_draw_stick_at(painter &ctx, tile2i tile, tile2i expected, int image_stick, color color_mask) {
+void building_mastaba::mastaba_draw_stick_at(painter& ctx, tile2i tile, tile2i expected, int image_stick,
+  color color_mask) {
     if (tile != expected || map_monuments_get_progress(tile) != 0) {
         return;
     }
@@ -539,7 +540,7 @@ bool building_mastaba::draw_ornaments_and_animations_flat_impl(painter &ctx, vec
     return true;
 }
 
-static vec2i mastaba_height_city_offset() {
+vec2i building_mastaba::mastaba_height_city_offset() {
     switch (map_view_orientation() / 2) {
     case 0: return vec2i(-30, +15);
     case 1: return vec2i(0, 0);

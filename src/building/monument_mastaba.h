@@ -121,6 +121,13 @@ protected:
     void draw_height_bricks(painter &ctx, color color_mask, const vec2i city_offset, const height_tiles &tiles2draw);
     int height_tile_image(tile2i tile) const;
     void draw_height_side_figures(painter &ctx);
+
+private:
+    static e_building_type mastaba_side_type(e_building_type main_type);
+    static tile2i mastaba_footprint_end(building* main);
+    static color mastaba_progress_alpha_mask(uint32_t progress, color color_mask);
+    static void mastaba_draw_stick_at(painter& ctx, tile2i tile, tile2i expected, int image_stick, color color_mask);
+    static vec2i mastaba_height_city_offset();
 };
 
 class building_small_mastaba : public building_mastaba {
