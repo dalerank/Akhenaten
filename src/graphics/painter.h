@@ -10,6 +10,7 @@
 struct viewport_t;
 struct SDL_Texture;
 struct image_t;
+struct sprite_dst_rect;
 
 struct sprite_request {
     SDL_Texture* texture = nullptr;
@@ -59,6 +60,20 @@ struct painter {
 
     void fill_rect(vec2i p, vec2i size, color color);
     void draw_rect(vec2i p, vec2i size, color color);
+
+private:
+    struct sprite_source;
+    struct sprite_tint;
+
+    static bool choose_source(const sprite_request& req, bool grayscale, sprite_source& out);
+    static sprite_tint tint_and_blend(color tint, ImgFlags flags, SDL_Texture* texture);
+    static sprite_dst_rect place_sprite(vec2i pos, vec2i size, float render_scale, float x_scale_factor,
+      float y_scale_factor);
+    static bool submit_sprite(const sprite_request& req, float render_scale);
+    static vec2i sprite_anchor(const image_t& img, vec2i p, bool mirrored);
+    static vec2i drawtile_anchor(const image_t& img, vec2i p);
+    static vec2i ornament_anchor(const image_t& base, vec2i p);
+    static vec2i from_below_anchor(const image_t& img, vec2i p);
 };
 
 painter make_painter();

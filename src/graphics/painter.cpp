@@ -12,13 +12,13 @@
 
 #include <algorithm>
 
-struct sprite_source {
+struct painter::sprite_source {
     SDL_Texture* texture = nullptr;
     sprite_src_rect src;
     bool resident = false;
 };
 
-static bool choose_source(const sprite_request& req, bool grayscale, sprite_source& out) {
+bool painter::choose_source(const sprite_request& req, bool grayscale, sprite_source& out) {
     const bool found
       = res_atlas::enabled() && res_atlas::resolve(req.texture, req.offset, req.size, grayscale, out.texture, out.src);
     out.resident = found && res_atlas::render_enabled();
@@ -35,12 +35,12 @@ static bool choose_source(const sprite_request& req, bool grayscale, sprite_sour
     return true;
 }
 
-struct sprite_tint {
+struct painter::sprite_tint {
     uint8_t r, g, b, a;
     int blend;
 };
 
-static sprite_tint tint_and_blend(color tint, ImgFlags flags, SDL_Texture* texture) {
+painter::sprite_tint painter::tint_and_blend(color tint, ImgFlags flags, SDL_Texture* texture) {
     int mod_r = (tint & COLOR_CHANNEL_RED) >> COLOR_BITSHIFT_RED;
     int mod_g = (tint & COLOR_CHANNEL_GREEN) >> COLOR_BITSHIFT_GREEN;
     int mod_b = (tint & COLOR_CHANNEL_BLUE) >> COLOR_BITSHIFT_BLUE;
@@ -60,7 +60,7 @@ static sprite_tint tint_and_blend(color tint, ImgFlags flags, SDL_Texture* textu
     return {(uint8_t)mod_r, (uint8_t)mod_g, (uint8_t)mod_b, (uint8_t)mod_a, blend};
 }
 
-static sprite_dst_rect place_sprite(vec2i pos, vec2i size, float render_scale, float x_scale_factor,
+sprite_dst_rect painter::place_sprite(vec2i pos, vec2i size, float render_scale, float x_scale_factor,
   float y_scale_factor) {
     if (render_scale < 1.0f) {
         // hack to prevent ugly dark borders around sprites -- yes, there's DEFINITELY a better way to do this,
@@ -71,7 +71,7 @@ static sprite_dst_rect place_sprite(vec2i pos, vec2i size, float render_scale, f
     return {pos.x * render_scale, pos.y * render_scale, size.x * x_scale_factor, size.y * y_scale_factor};
 }
 
-static bool submit_sprite(const sprite_request& req, float render_scale) {
+bool painter::submit_sprite(const sprite_request& req, float render_scale) {
     if (req.texture == nullptr) {
         return false;
     }
@@ -136,20 +136,20 @@ void painter::draw_image(const image_t* img, vec2i pos, color color, float scale
     }
 }
 
-static vec2i sprite_anchor(const image_t& img, vec2i p, bool mirrored) {
+vec2i painter::sprite_anchor(const image_t& img, vec2i p, bool mirrored) {
     const vec2i offset = img.animation.sprite_offset;
     return p - vec2i{mirrored ? img.width - offset.x : offset.x, offset.y};
 }
 
-static vec2i drawtile_anchor(const image_t& img, vec2i p) {
+vec2i painter::drawtile_anchor(const image_t& img, vec2i p) {
     return p + vec2i{0, HALF_TILE_HEIGHT_PIXELS * (img.isometric_size() + 1) - img.height};
 }
 
-static vec2i ornament_anchor(const image_t& base, vec2i p) {
+vec2i painter::ornament_anchor(const image_t& base, vec2i p) {
     return drawtile_anchor(base, p + base.animation.sprite_offset);
 }
 
-static vec2i from_below_anchor(const image_t& img, vec2i p) {
+vec2i painter::from_below_anchor(const image_t& img, vec2i p) {
     return p - vec2i{0, img.height};
 }
 
