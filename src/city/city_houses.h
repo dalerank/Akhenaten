@@ -20,6 +20,7 @@ struct city_houses_t : house_demands {
     void decay_houses_covered();
     void calculate_culture_aggregates();
     void process_evolve();
+    void evict_overcrowded();
     void change_happiness(int amount);
     void set_max_happiness(int max);
 };

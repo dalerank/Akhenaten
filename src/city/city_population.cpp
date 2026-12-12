@@ -15,9 +15,6 @@
 #include "core/calc.h"
 #include "core/random.h"
 #include "game/game_config.h"
-#include "figuretype/figure_emigrant.h"
-#include "figuretype/figure_immigrant.h"
-#include "figuretype/figure_homeless.h"
 #include "core/profiler.h"
 #include "js/js_register.h"
 
@@ -114,99 +111,6 @@ void city_population_t::update_room() {
     });
 }
 
-int city_population_t::create_emigrants(int num_people) {
-    // OG 0x00458B60: house levels 0..9 only (crude hut … spacious apartment), lowest first, groups ≤ 4
-    svector<building_house *, 2000> houses;
-    buildings_houses_get(houses);
-
-    std::stable_sort(houses.begin(), houses.end(),
-      [](auto& lhs, auto& rhs) { return lhs->house_level() < rhs->house_level(); });
-
-    int to_emigrate = num_people;
-    for (auto house: houses) {
-        if (to_emigrate <= 0) {
-            break;
-        }
-
-        if (house->house_population() <= 0) {
-            continue;
-        }
-
-        const int level = house->house_level();
-        if (level > HOUSE_SPACIOUS_APARTMENT) {
-            continue;
-        }
-
-        // Enhanced: optionally skip small huts (OFF by default = OG, huts do emigrate)
-        if (!!game_features::gameplay_change_small_hut_not_create_emigrant
-            && (level <= HOUSE_STURDY_HUT || (level < HOUSE_ORDINARY_COTTAGE && house->house_population() < 10))) {
-            continue;
-        }
-
-        int current_people;
-        if (house->house_population() >= 4) {
-            current_people = 4;
-        } else {
-            current_people = house->house_population();
-        }
-
-        if (to_emigrate <= current_people) {
-            events::emit(event_create_emigrant{ house->id(), to_emigrate, SOURCE_LOCATION });
-            to_emigrate = 0;
-        } else {
-            events::emit(event_create_emigrant{ house->id(), current_people, SOURCE_LOCATION });
-            to_emigrate -= current_people;
-        }
-    }
-
-    return num_people - to_emigrate;
-}
-
-int city_population_t::create_immigrants(int num_people) {
-    svector<building_house *, 2000> houses;
-    buildings_houses_get(houses);
-
-    // clean up any dead immigrants
-    for (auto house: houses) {
-        if (house->base.has_figure(BUILDING_SLOT_IMMIGRANT) && house->get_figure(BUILDING_SLOT_IMMIGRANT)->state != FIGURE_STATE_ALIVE) {
-            house->base.remove_figure(BUILDING_SLOT_IMMIGRANT);
-        }
-    };
-
-    // houses with plenty of room
-    int to_immigrate = num_people;
-    for (auto &house: houses) {
-        if (to_immigrate <= 0) {
-            break;
-        }
-
-        if (house->distance_from_entry() <= 0 || house->population_room() < 8
-            || house->base.has_figure(BUILDING_SLOT_IMMIGRANT, -1)) {
-            continue; // house already has immigrant
-        }
-
-        const int group = std::min(to_immigrate, 4);
-        events::emit(event_create_immigrant{house->id(), group, SOURCE_LOCATION});
-        to_immigrate -= group;
-    }
-
-    // houses with less room
-    for (auto &house : houses) {
-        if (to_immigrate <= 0) {
-            break;
-        }
-
-        if (house->distance_from_entry() <= 0 || house->population_room() <= 0 || house->base.has_figure(BUILDING_SLOT_IMMIGRANT, -1)) {
-            continue; // immigrant algready going to this house
-        }
-        const int group = std::min<int>(to_immigrate, house->population_room());
-        events::emit(event_create_immigrant{house->id(), group, SOURCE_LOCATION});
-        to_immigrate -= group;
-    }
-
-    return num_people - to_immigrate;
-}
-
 void city_population_t::reached_milestone(bool force) {
     xstring message;
 
@@ -219,35 +123,6 @@ void city_population_t::reached_milestone(bool force) {
     if (!message.empty()) {
         events::emit(event_message_population{ true, message });
     }
-}
-
-void city_population_t::evict_overcrowded() {
-    OZZY_PROFILER_FUNCTION();
-
-    buildings_house_do([] (building_house *house) {
-        int16_t population_room = house->population_room();
-        if (population_room >= 0) {
-            return;
-        }
-
-        int num_people_to_evict = -population_room;
-        events::emit(event_create_homeless{ house->tile(), num_people_to_evict, SOURCE_LOCATION });
-        if (num_people_to_evict < house->house_population()) {
-            house->runtime_data().population -= num_people_to_evict;
-        } else {
-            // house has been removed
-            house->base.state = BUILDING_STATE_UNDO;
-        }
-    });
-}
-
-void city_population_t::update_migration() {
-    OZZY_PROFILER_FUNCTION();
-
-    yearly_update();
-    calculate_working_people();
-
-    reached_milestone(false);
 }
 
 void city_population_t::calculate_working_people() {
@@ -484,22 +359,18 @@ void city_population_t::yearly_recalculate() {
 
 int city_population_t::total_housing_buildings() const {
     int total = 0;
-    for (int i = 1; i < MAX_BUILDINGS; i++) {
-        auto house = building_get(i)->dcast_house();
-        if (!house) {
-            continue;
+    buildings_house_do([&](building_house* house) {
+        if (is_counted_house(house) && house->house_population() > 0) {
+            ++total;
         }
-
-        const e_building_state state = house->state();
-        if (state == BUILDING_STATE_UNUSED || state == BUILDING_STATE_UNDO
-            || state == BUILDING_STATE_DELETED_BY_GAME || state == BUILDING_STATE_DELETED_BY_PLAYER) {
-            continue;
-        }
-
-        total += (house->house_population() > 0) ? 1 : 0;
-    }
-
+    });
     return total;
+}
+
+bool city_population_t::is_counted_house(const building_house* house) const {
+    const e_building_state state = house->state();
+    return state != BUILDING_STATE_UNUSED && state != BUILDING_STATE_UNDO && state != BUILDING_STATE_DELETED_BY_GAME
+           && state != BUILDING_STATE_DELETED_BY_PLAYER;
 }
 
 void city_population_t::houses_demanding_goods_fill_from() {
@@ -541,11 +412,7 @@ void city_population_t::housing_type_counts_update() {
     housing_type_counts.fill(0);
 
     buildings_house_do([this](building_house* house) {
-        if (house->state() == BUILDING_STATE_UNUSED || house->state() == BUILDING_STATE_UNDO
-            || house->state() == BUILDING_STATE_DELETED_BY_GAME || house->state() == BUILDING_STATE_DELETED_BY_PLAYER) {
-            return;
-        }
-        if (house->house_population() > 0) {
+        if (is_counted_house(house) && house->house_population() > 0) {
             housing_type_counts[house->house_level()] += 1;
         }
     });
@@ -559,46 +426,37 @@ int city_population_t::calculate_people_per_house_type() {
     people_in_huts = 0;
     people_in_residences = 0;
     int total = 0;
-    for (int i = 1; i < MAX_BUILDINGS; i++) {
-        auto house = building_get(i)->dcast_house();
-        if (!house) {
-            continue;
+    buildings_house_do([&](building_house* house) {
+        if (!is_counted_house(house) || !house->house_population()) {
+            return;
         }
 
-        if (house->state() == BUILDING_STATE_UNUSED || house->state() == BUILDING_STATE_UNDO
-            || house->state() == BUILDING_STATE_DELETED_BY_GAME || house->state() == BUILDING_STATE_DELETED_BY_PLAYER) {
-            continue;
+        auto& housed = house->runtime_data();
+        int pop = housed.population;
+        total += pop;
+
+        e_house_level hlevel = house->house_level();
+        if (hlevel <= HOUSE_STURDY_HUT) {
+            people_in_huts += pop;
         }
 
-        if (house->house_population()) {
-            auto &housed = house->runtime_data();
-            int pop = housed.population;
-            total += pop;
-
-            e_house_level hlevel = house->house_level();
-            if (hlevel <= HOUSE_STURDY_HUT) {
-                people_in_huts += pop;
-            }
-
-            if (hlevel <= HOUSE_COMMON_SHANTY) {
-                people_in_shanties += pop;
-            }
-
-            if (hlevel >= HOUSE_COMMON_RESIDENCE) {
-                people_in_residences += pop;
-            }
-
-            if (hlevel >= HOUSE_COMMON_MANOR) {
-                people_in_manors += pop;
-            }
+        if (hlevel <= HOUSE_COMMON_SHANTY) {
+            people_in_shanties += pop;
         }
-    }
+
+        if (hlevel >= HOUSE_COMMON_RESIDENCE) {
+            people_in_residences += pop;
+        }
+
+        if (hlevel >= HOUSE_COMMON_MANOR) {
+            people_in_manors += pop;
+        }
+    });
     return total;
 }
 
 void city_population_t::request_yearly_update() {
     yearly_update_requested = 1;
-    calculate_people_per_house_type();
 }
 
 void city_population_t::yearly_update() {
@@ -626,10 +484,11 @@ public:
         schedule.add({sim_step_housing_type_counts, SIM_PHASE_TICK_BEGIN,
           [](int) { city_population().housing_type_counts_update(); }});
         schedule.add({sim_step_population_room, SIM_PHASE_TICK, [](int) { city_population().update_room(); }, 22});
+        schedule.add({sim_step_population_yearly, SIM_PHASE_TICK, [](int) { city_population().yearly_update(); }, 23});
         schedule.add(
-          {sim_step_population_migration, SIM_PHASE_TICK, [](int) { city_population().update_migration(); }, 23});
-        schedule.add(
-          {sim_step_evict_overcrowded, SIM_PHASE_TICK, [](int) { city_population().evict_overcrowded(); }, 24});
+          {sim_step_population_workers, SIM_PHASE_TICK, [](int) { city_population().calculate_working_people(); }, 23});
+        schedule.add({sim_step_population_milestones, SIM_PHASE_TICK,
+          [](int) { city_population().reached_milestone(false); }, 23});
         schedule.add({sim_step_population_day, SIM_PHASE_DAY, [](int) { city_population().update_day(); }});
         schedule.add(
           {sim_step_population_at_levels, SIM_PHASE_MONTH_CITY, [](int) { city_population().count_at_levels(); }});
@@ -637,6 +496,8 @@ public:
           {sim_step_population_record, SIM_PHASE_MONTH_CITY, [](int) { city_population().record_monthly(); }});
         schedule.add(
           {sim_step_population_yearly_request, SIM_PHASE_YEAR, [](int) { city_population().request_yearly_update(); }});
+        schedule.add({sim_step_population_house_types, SIM_PHASE_YEAR,
+          [](int) { city_population().calculate_people_per_house_type(); }});
     }
 };
 

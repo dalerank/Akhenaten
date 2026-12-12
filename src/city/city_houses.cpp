@@ -16,8 +16,10 @@
 #include "game/simulation.h"
 #include "game/simulation_time.h"
 #include "game/game_config.h"
+#include "game/game_events.h"
 #include "grid/routing/routing.h"
 #include "building/building_house.h"
+#include "figuretype/figure_homeless.h"
 
 city_houses_t& city_houses() {
     return xvalue<city_houses_t>::ref();
@@ -297,6 +299,26 @@ void city_houses_t::change_happiness(int amount) {
     });
 }
 
+void city_houses_t::evict_overcrowded() {
+    OZZY_PROFILER_FUNCTION();
+
+    buildings_house_do([](building_house* house) {
+        int16_t population_room = house->population_room();
+        if (population_room >= 0) {
+            return;
+        }
+
+        int num_people_to_evict = -population_room;
+        events::emit(event_create_homeless{house->tile(), num_people_to_evict, SOURCE_LOCATION});
+        if (num_people_to_evict < house->house_population()) {
+            house->runtime_data().population -= num_people_to_evict;
+        } else {
+            // house has been removed
+            house->base.state = BUILDING_STATE_UNDO;
+        }
+    });
+}
+
 class houses_system : public sim_system {
 public:
     const char* name() const override { return "houses"; }
@@ -306,6 +328,7 @@ public:
         schedule.add({sim_step_house_service_decay, SIM_PHASE_TICK, [](int) { city_houses().decay_services(); }, 9});
         schedule.add(
           {sim_step_houses_covered_decay, SIM_PHASE_TICK, [](int) { city_houses().decay_houses_covered(); }, 12});
+        schedule.add({sim_step_evict_overcrowded, SIM_PHASE_TICK, [](int) { city_houses().evict_overcrowded(); }, 24});
         schedule.add({sim_step_house_health, SIM_PHASE_TICK, [](int) { city_houses().update_health(); }, 35});
         schedule.add(
           {sim_step_culture_aggregates, SIM_PHASE_TICK, [](int) { city_houses().calculate_culture_aggregates(); }, 36});

@@ -4,6 +4,8 @@
 #include "building/building_type.h"
 #include "core/archive.h"
 
+class building_house;
+
 struct event_population_changed { int value; };
 
 struct population_milestone {
@@ -60,44 +62,41 @@ struct city_population_t {
     int32_t last_used_house_remove;
 
     int get_people_in_age_decennium(int decennium) const;
-
     int get_people_of_working_age() const;
     int get_people_aged_between(int min, int max) const;
-
     int at_month(int max_months, int month) const;
     int total_housing_buildings() const;
+    int average_age() const;
 
     void reset();
-    void recalculate();
-    void yearly_recalculate();
-    void yearly_update();
-    int average_age() const;
     void add(int num_people);
     void remove(int num_people);
     void add_homeless(int num_people);
     void remove_homeless(int num_people);
     void remove_home_removed(int num_people);
-    void record_monthly();
-    void update_day();
-    int add_to_houses(int num_people);
-    int remove_from_houses(int num_people);
-    int create_immigrants(int num_people);
-    void update_room();
-    int create_emigrants(int num_people);
     void reached_milestone(bool force);
-    void evict_overcrowded();
-    void update_migration();
-    void calculate_working_people();
     void calculate_educational_age();
-    void yearly_calculate_births();
-    void houses_demanding_goods_fill_from();
-    void housing_type_counts_update();
-    void count_at_levels();
-    void yearly_advance_ages_and_calculate_deaths();
-    void request_yearly_update();
     void check_consistency();
 
 private:
+    friend class population_sim_system;
+
+    bool is_counted_house(const building_house* house) const;
+    void recalculate();
+    void update_room();
+    void update_day();
+    void record_monthly();
+    void count_at_levels();
+    void housing_type_counts_update();
+    void houses_demanding_goods_fill_from();
+    void calculate_working_people();
+    void request_yearly_update();
+    void yearly_update();
+    void yearly_advance_ages_and_calculate_deaths();
+    void yearly_calculate_births();
+    void yearly_recalculate();
+    int add_to_houses(int num_people);
+    int remove_from_houses(int num_people);
     void clear_capacity();
     void add_capacity(int people_in_house, int max_people);
     void add_to_census(int num_people);

@@ -72,6 +72,8 @@ struct city_migration_t {
     void create_migrants();
     void create_emigrants(int num_people);
     void create_immigrants(int num_people);
+    int send_emigrants(int num_people);
+    int send_immigrants(int num_people);
     int no_room_for_immigrants();
     void advance_year() { nobles_leave_city_this_year = 0; }
     void reset_newcomers() { newcomers = 0; }

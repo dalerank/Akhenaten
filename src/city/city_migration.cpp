@@ -15,6 +15,8 @@
 #include "city/city_warnings.h"
 #include "core/calc.h"
 #include "core/log.h"
+#include "figuretype/figure_emigrant.h"
+#include "figuretype/figure_immigrant.h"
 #include "game/simulation.h"
 #include "game/simulation_time.h"
 #include "game/game_config.h"
@@ -113,8 +115,103 @@ void city_migration_t::update_status() {
     }
 }
 
+int city_migration_t::send_emigrants(int num_people) {
+    // OG 0x00458B60: house levels 0..9 only (crude hut … spacious apartment), lowest first, groups ≤ 4
+    svector<building_house*, 2000> houses;
+    buildings_houses_get(houses);
+
+    std::stable_sort(houses.begin(), houses.end(),
+      [](auto& lhs, auto& rhs) { return lhs->house_level() < rhs->house_level(); });
+
+    int to_emigrate = num_people;
+    for (auto house : houses) {
+        if (to_emigrate <= 0) {
+            break;
+        }
+
+        if (house->house_population() <= 0) {
+            continue;
+        }
+
+        const int level = house->house_level();
+        if (level > HOUSE_SPACIOUS_APARTMENT) {
+            continue;
+        }
+
+        // Enhanced: optionally skip small huts (OFF by default = OG, huts do emigrate)
+        if (!!game_features::gameplay_change_small_hut_not_create_emigrant
+            && (level <= HOUSE_STURDY_HUT || (level < HOUSE_ORDINARY_COTTAGE && house->house_population() < 10))) {
+            continue;
+        }
+
+        int current_people;
+        if (house->house_population() >= 4) {
+            current_people = 4;
+        } else {
+            current_people = house->house_population();
+        }
+
+        if (to_emigrate <= current_people) {
+            events::emit(event_create_emigrant{house->id(), to_emigrate, SOURCE_LOCATION});
+            to_emigrate = 0;
+        } else {
+            events::emit(event_create_emigrant{house->id(), current_people, SOURCE_LOCATION});
+            to_emigrate -= current_people;
+        }
+    }
+
+    return num_people - to_emigrate;
+}
+
+int city_migration_t::send_immigrants(int num_people) {
+    svector<building_house*, 2000> houses;
+    buildings_houses_get(houses);
+
+    // clean up any dead immigrants
+    for (auto house : houses) {
+        if (house->base.has_figure(BUILDING_SLOT_IMMIGRANT)
+            && house->get_figure(BUILDING_SLOT_IMMIGRANT)->state != FIGURE_STATE_ALIVE) {
+            house->base.remove_figure(BUILDING_SLOT_IMMIGRANT);
+        }
+    };
+
+    // houses with plenty of room
+    int to_immigrate = num_people;
+    for (auto& house : houses) {
+        if (to_immigrate <= 0) {
+            break;
+        }
+
+        if (house->distance_from_entry() <= 0 || house->population_room() < 8
+            || house->base.has_figure(BUILDING_SLOT_IMMIGRANT, -1)) {
+            continue; // house already has immigrant
+        }
+
+        const int group = std::min(to_immigrate, 4);
+        events::emit(event_create_immigrant{house->id(), group, SOURCE_LOCATION});
+        to_immigrate -= group;
+    }
+
+    // houses with less room
+    for (auto& house : houses) {
+        if (to_immigrate <= 0) {
+            break;
+        }
+
+        if (house->distance_from_entry() <= 0 || house->population_room() <= 0
+            || house->base.has_figure(BUILDING_SLOT_IMMIGRANT, -1)) {
+            continue; // immigrant algready going to this house
+        }
+        const int group = std::min<int>(to_immigrate, house->population_room());
+        events::emit(event_create_immigrant{house->id(), group, SOURCE_LOCATION});
+        to_immigrate -= group;
+    }
+
+    return num_people - to_immigrate;
+}
+
 void city_migration_t::create_immigrants(int num_people) {
-    int immigrated = city_population().create_immigrants(num_people);
+    int immigrated = send_immigrants(num_people);
     immigrated_today += immigrated;
     newcomers += immigrated_today;
     if (immigrated == 0) {
@@ -149,7 +246,7 @@ city_migration_defaults_t& city_migration_t::current_params() {
 }
 
 void city_migration_t::create_emigrants(int num_people) {
-    emigrated_today += city_population().create_emigrants(num_people);
+    emigrated_today += send_emigrants(num_people);
 }
 
 void city_migration_t::create_migrants() {
