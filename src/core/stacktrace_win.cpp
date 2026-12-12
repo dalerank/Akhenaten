@@ -1,6 +1,7 @@
 #include "stacktrace.h"
 
 #include "core/log.h"
+#include "core/xvalue.h"
 #include "platform/platform.h"
 
 #if defined(GAME_PLATFORM_WIN)
@@ -25,7 +26,10 @@ void debug_break_if_debugger_present() {
 
 #pragma comment(lib, "shlwapi.lib")
 
-static bool g_bugtrap_available = false;
+struct crashhandler_state_t {
+    bool installed = false;
+    bool bugtrap_available = false;
+};
 
 static bool check_bugtrap_dll_available() {
     // Получаем путь к исполняемому файлу
@@ -50,16 +54,15 @@ static bool check_bugtrap_dll_available() {
 }
 
 void crashhandler_install() {
-    static bool is_bugtrap_inited = false;
-
-    if (is_bugtrap_inited) {
+    auto& state = xvalue<crashhandler_state_t>::ref();
+    if (state.installed) {
         return;
     }
-    is_bugtrap_inited = true;
+    state.installed = true;
 
-    g_bugtrap_available = check_bugtrap_dll_available();
+    state.bugtrap_available = check_bugtrap_dll_available();
 
-    if (!g_bugtrap_available) {
+    if (!state.bugtrap_available) {
         logs::warn("BugTrap-x64.dll not found, crash reporting will be disabled");
         return;
     }
@@ -80,7 +83,7 @@ LONG CALLBACK debug_sehgilter(PEXCEPTION_POINTERS pExceptionPointers) {
         return 0;
     }
 
-    if (!g_bugtrap_available) {
+    if (!xvalue<crashhandler_state_t>::ref().bugtrap_available) {
         return EXCEPTION_CONTINUE_SEARCH;
     }
 
