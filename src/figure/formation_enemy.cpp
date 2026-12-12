@@ -210,7 +210,7 @@ static const vec2i LAYOUT_ORIENTATION_OFFSETS[13][4][40]= {
 
 // OG find_target_building (formation_enemy.c:185): reachable buildings without soldiers on them; a type earlier
 // in the list wins, the closer building wins within the same type.
-static void find_target_building(const formation* m, const stage_attack_rules& list, int& best_index,
+void formations_t::find_target_building(const formation* m, const stage_attack_rules& list, int& best_index,
   int& best_distance, building_id& best_id) {
     for (auto b = building_begin(); b != building_end(); ++b) {
         if (b->state != BUILDING_STATE_VALID || map_soldier_strength_get(b->tile) != 0
@@ -236,7 +236,7 @@ static void find_target_building(const formation* m, const stage_attack_rules& l
 }
 
 // OG formation_enemy_set_target_building (formation_enemy.c:215). RANDOM draws crt_rand on every call.
-static bool set_enemy_target_building(formation* m) {
+bool formations_t::set_enemy_target_building(formation* m) {
     int kind = m->attack_type;
     if (kind == FORMATION_ATTACK_RANDOM) {
         kind = anti_scum_random_15bit() & 3;
@@ -267,7 +267,7 @@ static bool set_enemy_target_building(formation* m) {
     return true;
 }
 
-static void set_native_target_building(formation* m) {
+void formations_t::set_native_target_building(formation* m) {
     tile2i meeting = city_buildings_main_native_meeting_center();
     building* min_building = 0;
     int min_distance = 10000;
@@ -303,7 +303,7 @@ static void set_native_target_building(formation* m) {
     }
 }
 
-static void set_enemy_figures_to_initial(const formation* m) {
+void formations_t::set_enemy_figures_to_initial(const formation* m) {
     for (auto& fid: m->figures) {
         figure* f = figure_get(fid);
         if (!f->is_alive()) {
@@ -356,7 +356,7 @@ formation_destination formation::free_spot_near(tile2i target) const {
     return { false, tile2i::invalid };
 }
 
-static void seth_kill_enemies() {
+void formations_t::seth_kill_enemies() {
     int to_kill = city_gods().spirit_of_seth_power();
     if (to_kill <= 0) {
         return;
@@ -413,7 +413,7 @@ enum e_enemy_target_found {
 // OG formation_enemy_update after the target (formation.c:620-719). OG calls the counters regroup/advance/halt:
 // "advance" walks the formation to its spot around the army home, the regroup phase keeps the destination on
 // the army target, so the army marches.
-static void update_enemy_movement(formation* m, int target_found) {
+void formations_t::update_enemy_movement(formation* m, int target_found) {
     const enemy_army& army = enemy_armies().get(m->invasion_id);
     formation_state* state = &m->enemy_state;
     int& regroup = state->duration_regroup;
@@ -502,7 +502,7 @@ static void update_enemy_movement(formation* m, int target_found) {
         if (target_formation_id <= 0) {
             m->set_destination(army.destination);
         } else {
-            const formation* target = formations().get(target_formation_id);
+            const formation* target = get(target_formation_id);
             if (target->num_figures > 0) {
                 m->set_destination(target->home);
             }

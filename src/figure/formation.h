@@ -278,6 +278,14 @@ private:
     void update_directions();
     void set_legion_max_figures();
     void decrease_soldiers_damage();
+
+    static void find_target_building(const formation* m, const svector<uint16_t, 100>& list, int& best_index,
+      int& best_distance, building_id& best_id);
+    static bool set_enemy_target_building(formation* m);
+    static void set_native_target_building(formation* m);
+    static void set_enemy_figures_to_initial(const formation* m);
+    static void seth_kill_enemies();
+    void update_enemy_movement(formation* m, int target_found);
 };
 
 formations_t& formations();
