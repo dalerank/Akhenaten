@@ -16,7 +16,7 @@
 #define ELLIPSIS_LENGTH 4
 #define NUMBER_BUFFER_LENGTH 100
 
-static uint8_t tmp_line[1000];  // Increased for UTF-8 text (each cyrillic char = 2 bytes)
+static constexpr int MULTILINE_LINE_SIZE = 1000;
 
 struct text_ellipsis_t {
     const uint8_t string[ELLIPSIS_LENGTH] = {'.', '.', '.', 0};
@@ -25,13 +25,12 @@ struct text_ellipsis_t {
     void reset() { std::fill_n(width, FONT_TYPES_MAX, 0); }
 };
 
-static text_ellipsis_t g_text_ellipsis;
-
 static int get_ellipsis_width(e_font font) {
-    if (!g_text_ellipsis.width[font])
-        g_text_ellipsis.width[font] = text_get_width(g_text_ellipsis.string, font);
+    auto& ellipsis = xvalue<text_ellipsis_t>::ref();
+    if (!ellipsis.width[font])
+        ellipsis.width[font] = text_get_width(ellipsis.string, font);
 
-    return g_text_ellipsis.width[font];
+    return ellipsis.width[font];
 }
 
 text_cursor_t& text_cursor() {
@@ -309,7 +308,7 @@ void text_ellipsize(uint8_t* str, e_font font, int requested_width) {
     }
 
     if (10000 - maxlen < string_length(orig_str)) {
-        string_copy(g_text_ellipsis.string, orig_str + length_with_ellipsis, ELLIPSIS_LENGTH);
+        string_copy(xvalue<text_ellipsis_t>::ref().string, orig_str + length_with_ellipsis, ELLIPSIS_LENGTH);
     }
 }
 
@@ -423,8 +422,9 @@ int text_draw_number_colored(int value, char prefix, const char* postfix, int x_
     return text_draw(str, x_offset, y_offset, font, color);
 }
 
-static bool multiline_take_next_line(pcstr* io_str, int* io_has_more, pcstr full_start, int box_width, e_font font, int* out_begin_idx,
-  int* out_end_idx, int* out_visual_begin_idx, int* io_guard) {
+static bool multiline_take_next_line(pcstr* io_str, int* io_has_more, pcstr full_start, int box_width, e_font font,
+  uint8_t (&line)[MULTILINE_LINE_SIZE], int* out_begin_idx, int* out_end_idx, int* out_visual_begin_idx,
+  int* io_guard) {
     if (!*io_has_more) {
         return false;
     }
@@ -432,7 +432,7 @@ static bool multiline_take_next_line(pcstr* io_str, int* io_has_more, pcstr full
         return false;
     }
 
-    constexpr int line_capacity = (int)sizeof(tmp_line) - 1;
+    constexpr int line_capacity = MULTILINE_LINE_SIZE - 1;
 
     pcstr line_byte_begin = *io_str;
     pcstr str = *io_str;
@@ -470,7 +470,7 @@ static bool multiline_take_next_line(pcstr* io_str, int* io_has_more, pcstr full
         }
 
         for (int i = 0; i < word_num_chars; i++) {
-            tmp_line[line_index++] = *str++;
+            line[line_index++] = *str++;
         }
 
         current_width += word_width;
@@ -488,7 +488,7 @@ static bool multiline_take_next_line(pcstr* io_str, int* io_has_more, pcstr full
         }
     }
 
-    tmp_line[line_index] = 0;
+    line[line_index] = 0;
     *io_str = str;
     *io_has_more = has_more;
     *out_begin_idx = (int)(line_byte_begin - full_start);
@@ -510,18 +510,19 @@ int text_draw_multiline(xstring strkey, vec2i offset, int box_width, e_font font
     int guard = 0;
     int y = offset.y;
 
+    uint8_t line[MULTILINE_LINE_SIZE];
     while (has_more_characters) {
         int begin_idx;
         int end_idx;
         int visual_begin_idx;
-        if (!multiline_take_next_line(
-              &str, &has_more_characters, full_start, box_width, font, &begin_idx, &end_idx, &visual_begin_idx, &guard)) {
+        if (!multiline_take_next_line(&str, &has_more_characters, full_start, box_width, font, line, &begin_idx,
+              &end_idx, &visual_begin_idx, &guard)) {
             break;
         }
         (void)begin_idx;
         (void)end_idx;
         (void)visual_begin_idx;
-        text_draw(tmp_line, offset.x, y, font, color);
+        text_draw(line, offset.x, y, font, color);
         y += line_height + 5;
     }
 
@@ -540,18 +541,19 @@ int text_draw_multiline_centered(xstring strkey, vec2i offset, int box_width, e_
     int guard = 0;
     int y = offset.y;
 
+    uint8_t line[MULTILINE_LINE_SIZE];
     while (has_more_characters) {
         int begin_idx;
         int end_idx;
         int visual_begin_idx;
-        if (!multiline_take_next_line(
-              &str, &has_more_characters, full_start, box_width, font, &begin_idx, &end_idx, &visual_begin_idx, &guard)) {
+        if (!multiline_take_next_line(&str, &has_more_characters, full_start, box_width, font, line, &begin_idx,
+              &end_idx, &visual_begin_idx, &guard)) {
             break;
         }
         (void)begin_idx;
         (void)end_idx;
         (void)visual_begin_idx;
-        text_draw_centered(tmp_line, offset.x, y, box_width, font, color);
+        text_draw_centered(line, offset.x, y, box_width, font, color);
         y += line_height + 5;
     }
 
@@ -589,19 +591,20 @@ bool text_multiline_cursor_screen_pos(pcstr utf8_full, int cursor_utf8_byte, vec
     int guard = 0;
     int line_idx = 0;
 
+    uint8_t line[MULTILINE_LINE_SIZE];
     while (has_more_characters) {
         int begin_idx;
         int end_idx;
         int visual_begin_idx;
-        if (!multiline_take_next_line(
-              &str, &has_more_characters, full_start, box_width, font, &begin_idx, &end_idx, &visual_begin_idx, &guard)) {
+        if (!multiline_take_next_line(&str, &has_more_characters, full_start, box_width, font, line, &begin_idx,
+              &end_idx, &visual_begin_idx, &guard)) {
             break;
         }
 
         const pcstr line_byte_begin = full_start + begin_idx;
         const pcstr visual_begin = full_start + visual_begin_idx;
 
-        last_end.x = text_offset_screen.x + text_get_width(tmp_line, font);
+        last_end.x = text_offset_screen.x + text_get_width(line, font);
         last_end.y = text_offset_screen.y + line_idx * line_spacing + caret_y_adjust;
 
         if (cursor_utf8_byte >= begin_idx && cursor_utf8_byte <= end_idx) {
