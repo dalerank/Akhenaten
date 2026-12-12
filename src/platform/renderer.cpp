@@ -146,13 +146,17 @@ struct renderer_data_t {
     float global_render_scale = 1.0f;
     render_sink_t* sink = nullptr;
     std::vector<sprite_draw_t> sprite_list;
+
+    void flush_sprites();
+    void apply_clip(const render_clip_t& target);
+    void copy_sprite(const sprite_draw_t& sprite);
+    void draw_sprite_run(const sprite_draw_t* first, size_t count);
+    uint16_t current_clip_id();
 };
 
 graphics_renderer_interface g_render;
 renderer_data_t g_renderer_data;
 
-static void flush_sprites();
-static void apply_clip(const render_clip_t& clip);
 static void apply_texture_scale_mode(SDL_Texture* texture, bool linear);
 
 template <typename F>
@@ -166,16 +170,16 @@ static bool defer_to_sink(F&& call) {
         const render_clip_t saved = d.clip;
         d.clip = clip;
         call();
-        flush_sprites();
+        d.flush_sprites();
         d.clip = saved;
-        apply_clip(saved);
+        d.apply_clip(saved);
     });
     return true;
 }
 
 bool graphics_renderer_interface::save_screen_buffer(color* pixels, int x, int y, int width, int height,
   int row_width) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     SDL_Rect rect = {x, y, width, height};
     return SDL_RenderReadPixels(g_renderer_data.renderer, &rect, SDL_PIXELFORMAT_ARGB8888, pixels,
              row_width * sizeof(color))
@@ -183,7 +187,7 @@ bool graphics_renderer_interface::save_screen_buffer(color* pixels, int x, int y
 }
 
 bool graphics_renderer_interface::restore_screen_buffer(const color* pixels, int x, int y, int width, int height) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto& data = g_renderer_data;
     static SDL_Texture* texture = nullptr;
     static vec2i texture_size;
@@ -203,7 +207,7 @@ bool graphics_renderer_interface::restore_screen_buffer(const color* pixels, int
     SDL_RenderSetClipRect(data.renderer, nullptr);
     const SDL_Rect dst{x, y, width, height};
     const bool ok = SDL_RenderCopy(data.renderer, texture, nullptr, &dst) == 0;
-    apply_clip(data.clip);
+    data.apply_clip(data.clip);
     return ok;
 }
 
@@ -211,7 +215,7 @@ void graphics_renderer_interface::draw_line(vec2i start, vec2i end, color color)
     if (defer_to_sink([=] { g_render.draw_line(start, end, color); })) {
         return;
     }
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     render_stats::note_primitive();
     main_thread::check("graphics_renderer_interface::draw_line");
     auto &data = g_renderer_data;
@@ -228,7 +232,7 @@ void graphics_renderer_interface::draw_pixel(vec2i pixel, color color) {
     if (defer_to_sink([=] { g_render.draw_pixel(pixel, color); })) {
         return;
     }
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     render_stats::note_primitive();
     main_thread::check("graphics_renderer_interface::draw_pixel");
     auto &data = g_renderer_data;
@@ -244,7 +248,7 @@ void graphics_renderer_interface::draw_rect(vec2i start, vec2i size, color color
     if (defer_to_sink([=] { g_render.draw_rect(start, size, color); })) {
         return;
     }
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     render_stats::note_primitive();
     main_thread::check("graphics_renderer_interface::draw_rect");
     auto &data = g_renderer_data;
@@ -262,7 +266,7 @@ void graphics_renderer_interface::fill_rect(vec2i start, vec2i size, color color
     if (defer_to_sink([=] { g_render.fill_rect(start, size, color); })) {
         return;
     }
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     render_stats::note_primitive();
     main_thread::check("graphics_renderer_interface::fill_rect");
     auto &data = g_renderer_data;
@@ -289,37 +293,34 @@ static void apply_texture_scale_mode(SDL_Texture* texture, bool linear) {
 #endif
 }
 
-static void copy_sprite(const sprite_draw_t& sprite) {
-    auto& data = g_renderer_data;
-    const render_material_t& m = data.materials[sprite.material];
+void renderer_data_t::copy_sprite(const sprite_draw_t& sprite) {
+    const render_material_t& m = materials[sprite.material];
     apply_texture_scale_mode(m.texture, m.linear);
     SDL_SetTextureColorMod(m.texture, sprite.r, sprite.g, sprite.b);
     SDL_SetTextureAlphaMod(m.texture, sprite.a);
     SDL_SetTextureBlendMode(m.texture, (SDL_BlendMode)m.blend);
     const SDL_Rect src{sprite.src_x, sprite.src_y, sprite.src_w, sprite.src_h};
     const SDL_FRect dst{sprite.dst_x, sprite.dst_y, sprite.dst_w, sprite.dst_h};
-    SDL_RenderCopyExF(data.renderer, m.texture, &src, &dst, sprite.angle, nullptr,
+    SDL_RenderCopyExF(renderer, m.texture, &src, &dst, sprite.angle, nullptr,
       sprite.mirrored ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
 }
 
-static void apply_clip(const render_clip_t& clip) {
-    if (!g_renderer_data.renderer) {
+void renderer_data_t::apply_clip(const render_clip_t& target) {
+    if (!renderer) {
         return;
     }
-    SDL_RenderSetClipRect(g_renderer_data.renderer, clip.enabled ? &clip.rect : nullptr);
+    SDL_RenderSetClipRect(renderer, target.enabled ? &target.rect : nullptr);
 }
 
 static bool same_clip(const render_clip_t& a, const render_clip_t& b) {
     return a.enabled == b.enabled && (!a.enabled || SDL_memcmp(&a.rect, &b.rect, sizeof(SDL_Rect)) == 0);
 }
 
-static uint16_t current_clip_id() {
-    auto& data = g_renderer_data;
-    auto& clips = data.clips;
-    if (!clips.empty() && same_clip(clips.back(), data.clip)) {
+uint16_t renderer_data_t::current_clip_id() {
+    if (!clips.empty() && same_clip(clips.back(), clip)) {
         return (uint16_t)(clips.size() - 1);
     }
-    clips.push_back(data.clip);
+    clips.push_back(clip);
     return (uint16_t)(clips.size() - 1);
 }
 
@@ -327,8 +328,8 @@ static bool same_run(const sprite_draw_t& a, const sprite_draw_t& b) {
     return a.material == b.material && a.clip == b.clip && b.angle == 0.0;
 }
 
-static void draw_sprite_run(const sprite_draw_t* first, size_t count) {
-    const render_material_t& m = g_renderer_data.materials[first->material];
+void renderer_data_t::draw_sprite_run(const sprite_draw_t* first, size_t count) {
+    const render_material_t& m = materials[first->material];
     SDL_Texture* texture = m.texture;
     int tex_w = 0;
     int tex_h = 0;
@@ -344,8 +345,8 @@ static void draw_sprite_run(const sprite_draw_t* first, size_t count) {
     SDL_SetTextureAlphaMod(texture, 255);
     SDL_SetTextureBlendMode(texture, (SDL_BlendMode)m.blend);
 
-    auto& vertices = g_renderer_data.run_vertices;
-    auto& indices = g_renderer_data.run_indices;
+    auto& vertices = run_vertices;
+    auto& indices = run_indices;
     vertices.resize(count * 4);
     indices.resize(count * 6);
     const float inv_w = 1.0f / (float)tex_w;
@@ -378,43 +379,40 @@ static void draw_sprite_run(const sprite_draw_t* first, size_t count) {
         idx[4] = base + 2;
         idx[5] = base + 3;
     }
-    SDL_RenderGeometry(g_renderer_data.renderer, texture, vertices.data(), (int)vertices.size(),
-      indices.data(), (int)indices.size());
+    SDL_RenderGeometry(renderer, texture, vertices.data(), (int)vertices.size(), indices.data(), (int)indices.size());
 }
 
-static void flush_sprites() {
-    auto& data = g_renderer_data;
-    auto& sprites = data.sprite_list;
-    if (sprites.empty()) {
-        apply_clip(data.clip);
+void renderer_data_t::flush_sprites() {
+    if (sprite_list.empty()) {
+        apply_clip(clip);
         return;
     }
     render_stats::phase_scope phase(render_stats::phase_device);
     render_stats::note_flush();
-    const size_t n = sprites.size();
+    const size_t n = sprite_list.size();
     size_t i = 0;
     while (i < n) {
-        const sprite_draw_t& first = sprites[i];
-        if (i == 0 || first.clip != sprites[i - 1].clip) {
-            apply_clip(data.clips[first.clip]);
+        const sprite_draw_t& first = sprite_list[i];
+        if (i == 0 || first.clip != sprite_list[i - 1].clip) {
+            apply_clip(clips[first.clip]);
         }
         size_t end = i + 1;
-        if (!g_renderer_data.is_software_renderer && first.angle == 0.0) {
-            while (end < n && same_run(first, sprites[end])) {
+        if (!is_software_renderer && first.angle == 0.0) {
+            while (end < n && same_run(first, sprite_list[end])) {
                 ++end;
             }
         }
         if (end - i > 1) {
-            draw_sprite_run(&sprites[i], end - i);
+            draw_sprite_run(&sprite_list[i], end - i);
         } else {
             copy_sprite(first);
         }
         i = end;
     }
-    sprites.clear();
-    data.materials.clear();
-    data.clips.clear();
-    apply_clip(data.clip);
+    sprite_list.clear();
+    materials.clear();
+    clips.clear();
+    apply_clip(clip);
 }
 
 uint16_t graphics_renderer_interface::material(SDL_Texture* texture, int blend, bool linear) {
@@ -452,7 +450,7 @@ void graphics_renderer_interface::draw_sprite(const sprite_draw_t& sprite) {
     }
     auto& sprites = g_renderer_data.sprite_list;
     sprites.push_back(sprite);
-    sprites.back().clip = current_clip_id();
+    sprites.back().clip = g_renderer_data.current_clip_id();
 }
 
 void graphics_renderer_interface::set_sink(render_sink_t* sink) {
@@ -460,7 +458,7 @@ void graphics_renderer_interface::set_sink(render_sink_t* sink) {
 }
 
 void graphics_renderer_interface::draw_geometry(const render_material_t& m, const render_geometry_t& g, rect clip) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     main_thread::check("graphics_renderer_interface::draw_geometry");
     auto& data = g_renderer_data;
     render_stats::note_flush();
@@ -478,7 +476,7 @@ void graphics_renderer_interface::draw_geometry(const render_material_t& m, cons
     }
     SDL_RenderGeometryRaw(data.renderer, m.texture, g.xy, g.xy_stride, g.colors, g.color_stride, g.uv, g.uv_stride,
       g.num_vertices, g.indices, g.num_indices, g.index_size);
-    apply_clip(data.clip);
+    data.apply_clip(data.clip);
 }
 
 static void forget_grayscale_of(SDL_Texture* source) {
@@ -493,7 +491,7 @@ static void forget_grayscale_of(SDL_Texture* source) {
 }
 
 void graphics_renderer_interface::destroy_texture(SDL_Texture* texture) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     if (texture) {
         forget_grayscale_of(texture);
         SDL_DestroyTexture(texture);
@@ -501,7 +499,7 @@ void graphics_renderer_interface::destroy_texture(SDL_Texture* texture) {
 }
 
 static SDL_Texture* create_grayscale_texture(SDL_Texture* tx, vec2i offset, vec2i size) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto& data = g_renderer_data;
     uint32_t format;
     int w, h;
@@ -610,7 +608,7 @@ SDL_Texture* graphics_renderer_interface::take_grayscale_texture(SDL_Texture* so
 }
 
 void graphics_renderer_interface::forget_grayscale_textures() {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     for (const auto& entry : g_renderer_data.grayscale_textures) {
         if (entry.second) {
             SDL_DestroyTexture(entry.second);
@@ -623,7 +621,7 @@ void graphics_renderer_interface::clear_screen(void) {
     if (defer_to_sink([] { g_render.clear_screen(); })) {
         return;
     }
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     main_thread::check("graphics_renderer_interface::clear_screen");
     auto &data = g_renderer_data;
     SDL_SetRenderDrawColor(data.renderer, 0, 0, 0, 0xff);
@@ -711,7 +709,7 @@ void set_render_scale(painter &ctx, float scale) {
 }
 
 void graphics_renderer_interface::set_texture_scale_mode(SDL_Texture* texture, float scale_factor, bool force_linear) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     apply_texture_scale_mode(texture, force_linear || scale_factor < 1.0f);
 }
 
@@ -724,7 +722,7 @@ unsigned int graphics_renderer_interface::straight_alpha() {
 }
 
 void graphics_renderer_interface::create_custom_texture(int type, int width, int height) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
     if (data.custom_textures[type].texture) {
         forget_grayscale_of(data.custom_textures[type].texture);
@@ -751,7 +749,7 @@ void graphics_renderer_interface::create_custom_texture(int type, int width, int
     SDL_SetTextureBlendMode(data.custom_textures[type].texture, SDL_BLENDMODE_BLEND);
 }
 color* graphics_renderer_interface::get_custom_texture_buffer(int type, int* actual_texture_width) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
     if (!data.custom_textures[type].texture) {
         return 0;
@@ -782,7 +780,7 @@ color* graphics_renderer_interface::get_custom_texture_buffer(int type, int* act
 }
 
 void graphics_renderer_interface::release_custom_texture_buffer(int type) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
 #ifndef __vita__
     free(data.custom_textures[type].buffer);
@@ -791,7 +789,7 @@ void graphics_renderer_interface::release_custom_texture_buffer(int type) {
 }
 
 void graphics_renderer_interface::update_custom_texture(int type) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
 #ifndef __vita__
     if (!data.custom_textures[type].texture || !data.custom_textures[type].buffer) {
@@ -804,7 +802,7 @@ void graphics_renderer_interface::update_custom_texture(int type) {
 }
 
 SDL_Texture* graphics_renderer_interface::get_custom_texture(int type) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
     return data.custom_textures[type].texture;
 }
@@ -812,7 +810,7 @@ SDL_Texture* graphics_renderer_interface::get_custom_texture(int type) {
 void graphics_renderer_interface::update_custom_texture_from(int type, const color *buffer,
     int x_offset, int y_offset, int width, int height)
 {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
     if (!data.custom_textures[type].texture) {
         return;
@@ -839,7 +837,7 @@ void graphics_renderer_interface::update_custom_texture_from(int type, const col
 }
 
 void graphics_renderer_interface::update_custom_texture_yuv(int type, const uint8_t* y_data, int y_width, const uint8_t* cb_data, int cb_width, const uint8_t* cr_data, int cr_width) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
 #ifdef USE_YUV_TEXTURES
     if (!data.supports_yuv_textures || !data.custom_textures[type].texture) {
@@ -868,7 +866,7 @@ static buffer_texture* get_saved_texture_info(int texture_id) {
 }
 
 int graphics_renderer_interface::save_texture_from_screen(int texture_id, vec2i pos, int width, int height) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     assert(width > 0 && height > 0);
 
     auto &data = g_renderer_data;
@@ -937,7 +935,7 @@ int graphics_renderer_interface::save_texture_from_screen(int texture_id, vec2i 
 }
 
 int graphics_renderer_interface::ensure_saved_texture(int texture_id, int width, int height) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     assert(width > 0 && height > 0);
 
     auto &data = g_renderer_data;
@@ -973,7 +971,7 @@ int graphics_renderer_interface::ensure_saved_texture(int texture_id, int width,
 }
 
 bool graphics_renderer_interface::begin_saved_texture_target(int texture_id) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
     render_stats::note_break();
     if (data.saved_texture_target.active) {
@@ -991,10 +989,10 @@ bool graphics_renderer_interface::begin_saved_texture_target(int texture_id) {
 
     SDL_Rect viewport = {0, 0, texture_info->width, texture_info->height};
     data.clip = {};
-    apply_clip(data.clip);
+    data.apply_clip(data.clip);
     if (SDL_SetRenderTarget(data.renderer, texture_info->texture) != 0) {
         data.clip = data.saved_texture_target.former_clip;
-        apply_clip(data.clip);
+        data.apply_clip(data.clip);
         return false;
     }
     SDL_RenderSetViewport(data.renderer, &viewport);
@@ -1003,7 +1001,7 @@ bool graphics_renderer_interface::begin_saved_texture_target(int texture_id) {
 }
 
 void graphics_renderer_interface::end_saved_texture_target() {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
     render_stats::note_break();
     if (!data.saved_texture_target.active) {
@@ -1013,12 +1011,12 @@ void graphics_renderer_interface::end_saved_texture_target() {
     SDL_SetRenderTarget(data.renderer, data.saved_texture_target.former_target);
     SDL_RenderSetViewport(data.renderer, &data.saved_texture_target.former_viewport);
     data.clip = data.saved_texture_target.former_clip;
-    apply_clip(data.clip);
+    data.apply_clip(data.clip);
     data.saved_texture_target = {};
 }
 
 void graphics_renderer_interface::delete_saved_texture(int image_id) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
 
     auto it = std::find_if(data.texture_buffers.begin(), data.texture_buffers.end(), [image_id] (auto &i) { return i.id == image_id; });
@@ -1034,7 +1032,7 @@ void graphics_renderer_interface::draw_saved_texture_to_screen(int texture_id, i
     if (defer_to_sink([=] { g_render.draw_saved_texture_to_screen(texture_id, x, y, width, height); })) {
         return;
     }
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
     render_stats::note_break();
     buffer_texture* texture_info = get_saved_texture_info(texture_id);
@@ -1047,7 +1045,7 @@ void graphics_renderer_interface::draw_saved_texture_to_screen(int texture_id, i
 }
 
 void graphics_renderer_interface::clear_saved_texture(int texture_id, color clr) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
     SDL_Texture *former_target = SDL_GetRenderTarget(data.renderer);
     if (!former_target) {
@@ -1168,7 +1166,7 @@ void graphics_renderer_interface::draw_texture_advanced(const image_t *img, floa
           [=] { g_render.draw_texture_advanced(img, x, y, color, scale_x, scale_y, angle, disable_coord_scaling); })) {
         return;
     }
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     main_thread::check("graphics_renderer_interface::draw_texture_advanced");
     auto &data = g_renderer_data;
     render_stats::note_break();
@@ -1229,7 +1227,7 @@ void graphics_renderer_interface::draw_custom_texture(int type, int x, int y, fl
     if (defer_to_sink([=] { g_render.draw_custom_texture(type, x, y, scale); })) {
         return;
     }
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     main_thread::check("graphics_renderer_interface::draw_custom_texture");
     auto &data = g_renderer_data;
     if (type == CUSTOM_IMAGE_RED_FOOTPRINT || type == CUSTOM_IMAGE_GREEN_FOOTPRINT) {
@@ -1248,7 +1246,7 @@ int graphics_renderer_interface::has_custom_texture(int type) {
 }
 
 void load_unpacked_image(const image_t* img, const color* pixels) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
     //    int unpacked_image_id = img->atlas.bitflags & IMAGE_ATLAS_BIT_MASK;
     int unpacked_image_id = 0;
@@ -1316,7 +1314,7 @@ void load_unpacked_image(const image_t* img, const color* pixels) {
 }
 
 SDL_Texture* graphics_renderer_interface::create_texture_from_buffer(color* p_data, int width, int height) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
     if (p_data == nullptr)
         return nullptr;
@@ -1358,7 +1356,7 @@ bool graphics_renderer_interface::has_texture_scale_mode() {
 }
 
 SDL_Texture* graphics_renderer_interface::create_texture_from_png_buffer(void *buffer, int size, vec2i &txsize) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
     SDL_RWops *rw = SDL_RWFromMem(buffer, size);
     if (!rw) {
@@ -1398,7 +1396,7 @@ float graphics_renderer_interface::scale() {
 }
 
 SDL_Renderer *graphics_renderer_interface::renderer() {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     return g_renderer_data.renderer;
 }
 
@@ -1407,7 +1405,7 @@ SDL_Window *graphics_renderer_interface::window() {
 }
 
 bool graphics_renderer_interface::save_texture_to_file(pcstr filename, SDL_Texture* tex, e_file_format file_format) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
     SDL_Texture* ren_tex;
     SDL_Surface* surf;
@@ -1771,7 +1769,7 @@ static void destroy_render_texture(void) {
 }
 
 int platform_renderer_create_render_texture(int width, int height) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
     destroy_render_texture();
 
@@ -1838,7 +1836,7 @@ int platform_renderer_lost_render_texture() {
 }
 
 void platform_renderer_invalidate_all_textures() {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
 
     for (int i = 0; i < CUSTOM_IMAGE_MAX; i++) {
@@ -1862,7 +1860,7 @@ void platform_renderer_invalidate_all_textures() {
 }
 
 void platform_renderer_invalidate_target_textures() {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
 
     for (auto& tb : data.texture_buffers) {
@@ -1887,7 +1885,7 @@ void platform_renderer_invalidate_target_textures() {
 }
 
 void graphics_renderer_interface::apply_filter() {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
 
     if (!platform_render_support_filters()) {
@@ -1945,7 +1943,7 @@ void graphics_renderer_interface::apply_filter() {
 }
 
 void platform_renderer_render() {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     OZZY_PROFILER_FUNCTION();
     auto &data = g_renderer_data;
 
@@ -1969,7 +1967,7 @@ void platform_renderer_render() {
 }
 
 void platform_renderer_pause() {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
     SDL_SetRenderTarget(data.renderer, NULL);
 }
@@ -1982,7 +1980,7 @@ void platform_renderer_resume() {
 }
 
 void platform_renderer_destroy(void) {
-    flush_sprites();
+    g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
     destroy_render_texture();
     platform_render_shutdown_filters();
