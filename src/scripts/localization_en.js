@@ -602,6 +602,7 @@ localization_en = [
   {key:"#ai_governor_serve_health", text:"Physicians and dentists"}
   {key:"#ai_governor_serve_entertainment", text:"Entertainment for houses"}
   {key:"#ai_governor_collect_taxes", text:"Tax collectors"}
+  {key:"#ai_governor_defend_city", text:"Send companies at invaders"}
   {key:"#ai_governor_target_population", text:"Target population"}
   {key:"#ai_governor_min_funds", text:"Keep in treasury"}
   {key:"#scenario_selection_file_schema", text:"Fileschema:"}

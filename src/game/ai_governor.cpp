@@ -16,6 +16,7 @@
 #include "core/frame_hooks.h"
 #include "core/log.h"
 #include "core/xvalue.h"
+#include "figure/formation.h"
 #include "game/ai_governor_chunks.h"
 #include "game/game_events.h"
 #include "game/mission.h"
@@ -23,9 +24,11 @@
 #include "game/simulation_time.h"
 #include "grid/grid.h"
 #include "grid/road_access.h"
+#include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "io/chunk_serializer.h"
 #include "js/js_game.h"
+#include "scenario/invasion_auto_resolve.h"
 #include "scenario/scenario.h"
 
 #include <algorithm>
@@ -58,6 +61,8 @@ void ai_governor_t::reset() {
     _next_house = 0;
     _next_farm_day = 0;
     _failed_sites.clear();
+    _defending = false;
+    _reported_no_army = false;
 }
 
 void ai_governor_t::load_settings() {
@@ -430,6 +435,85 @@ void ai_governor_t::grow_food() {
     }
 }
 
+void ai_governor_t::defend() {
+    if (!_settings.defend_city) {
+        return;
+    }
+    std::vector<formation*> enemies;
+    std::vector<formation*> companies;
+    formations().foreach ([&](formation* m) {
+        if (m->num_figures <= 0 || m->is_herd) {
+            return;
+        }
+        if (!m->own_batalion) {
+            if (!invasion_auto_resolve().is_formation_frozen(m)) {
+                enemies.push_back(m);
+            }
+            return;
+        }
+        if (!m->in_distant_battle && m->request_event_id < 0 && !m->cursed_by_seth) {
+            companies.push_back(m);
+        }
+    });
+
+    if (enemies.empty()) {
+        _reported_no_army = false;
+        if (!_defending) {
+            return;
+        }
+        _defending = false;
+        for (formation* m : companies) {
+            if (!m->is_at_fort && m->standard_tile != m->home) {
+                events::emit(event_player_formation_return_home{m->id});
+                report("company %d back to fort at %d,%d", m->batalion_id, m->home.x(), m->home.y());
+            }
+        }
+        return;
+    }
+
+    if (companies.empty()) {
+        if (!_reported_no_army) {
+            _reported_no_army = true;
+            report("%d enemy formations in the city, no companies to send", (int)enemies.size());
+        }
+        return;
+    }
+
+    const bool engaged = _defending;
+    _defending = true;
+    bool any_target = false;
+    for (formation* m : companies) {
+        routing().calculate_distances(m->home);
+        formation* target = nullptr;
+        int best = 0;
+        for (formation* enemy : enemies) {
+            if (routing().distance(enemy->tile) <= 0 || invasion_auto_resolve_target_blocked(enemy->tile)) {
+                continue;
+            }
+            const int distance = calc_maximum_distance(m->tile, enemy->tile);
+            if (!target || distance < best) {
+                target = enemy;
+                best = distance;
+            }
+        }
+        if (!target) {
+            continue;
+        }
+        any_target = true;
+        if (engaged && calc_maximum_distance(m->standard_tile, target->tile) <= _settings.retarget_distance) {
+            continue;
+        }
+        events::emit(event_player_formation_move_to{m->id, target->tile});
+        report("company %d sent at enemy formation %d at %d,%d", m->batalion_id, target->id, target->tile.x(),
+          target->tile.y());
+    }
+    if (!any_target && !_reported_no_army) {
+        _reported_no_army = true;
+        report("%d enemy formations in the city, none reachable", (int)enemies.size());
+    }
+}
+
+
 void ai_governor_t::after_tick() {
     if (!_active) {
         return;
@@ -439,12 +523,13 @@ void ai_governor_t::after_tick() {
         return;
     }
     _last_day = day;
+    settings();
+    defend();
 
     build_planner& planner = city_planner();
     if (planner.in_progress) {
         return;
     }
-    settings();
     const e_building_type player_mode = planner.build_type;
     clear_ruins();
     cover_risks(true);

@@ -33,6 +33,7 @@ struct ai_governor_settings_t {
     bool serve_health;
     bool serve_entertainment;
     bool collect_taxes;
+    bool defend_city;
     int target_population;
     int min_funds;
     int fire_risk;
@@ -51,17 +52,20 @@ struct ai_governor_settings_t {
     int max_unemployment;
     int labor_shortage;
     int retry_days;
+    int retarget_distance;
     svector<ai_governor_need_t, 16> needs;
     svector<e_building_type, 8> food_farms;
 };
 ANK_CONFIG_STRUCT(ai_governor_settings_t, clear_ruins, cover_fire, cover_collapse, build_housing, serve_water,
-  serve_food, serve_religion, serve_health, serve_entertainment, collect_taxes, target_population, min_funds, fire_risk,
-  collapse_risk, cover_radius, place_radius, housing_room, lots_per_day, ruins_per_day, sites_per_day, needs_per_day,
-  tax_radius, food_months, farm_radius, farm_days, max_unemployment, labor_shortage, retry_days, needs, food_farms)
+  serve_food, serve_religion, serve_health, serve_entertainment, collect_taxes, defend_city, target_population,
+  min_funds, fire_risk, collapse_risk, cover_radius, place_radius, housing_room, lots_per_day, ruins_per_day,
+  sites_per_day, needs_per_day, tax_radius, food_months, farm_radius, farm_days, max_unemployment, labor_shortage,
+  retry_days, retarget_distance, needs, food_farms)
 ANK_CONFIG_PROPERTY(ai_governor_settings_t, clear_ruins, cover_fire, cover_collapse, build_housing, serve_water,
-  serve_food, serve_religion, serve_health, serve_entertainment, collect_taxes, target_population, min_funds, fire_risk,
-  collapse_risk, cover_radius, place_radius, housing_room, lots_per_day, ruins_per_day, sites_per_day, needs_per_day,
-  tax_radius, food_months, farm_radius, farm_days, max_unemployment, labor_shortage, retry_days)
+  serve_food, serve_religion, serve_health, serve_entertainment, collect_taxes, defend_city, target_population,
+  min_funds, fire_risk, collapse_risk, cover_radius, place_radius, housing_room, lots_per_day, ruins_per_day,
+  sites_per_day, needs_per_day, tax_radius, food_months, farm_radius, farm_days, max_unemployment, labor_shortage,
+  retry_days, retarget_distance)
 
 class ai_governor_t {
     friend struct ai_governor_chunk;
@@ -109,6 +113,7 @@ private:
     bool failed_near(e_building_type type, tile2i tile, int radius) const;
     void serve_needs();
     void grow_food();
+    void defend();
 
     template <typename... Args>
     void report(pcstr fmt, const Args&... args) const;
@@ -120,6 +125,8 @@ private:
     int _next_house = 0;
     int _next_farm_day = 0;
     std::vector<failed_site_t> _failed_sites;
+    bool _defending = false;
+    bool _reported_no_army = false;
 };
 
 ai_governor_t& ai_governor();

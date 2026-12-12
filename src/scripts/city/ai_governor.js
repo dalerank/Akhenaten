@@ -11,6 +11,7 @@ ai_governor_defaults {
   serve_health : true
   serve_entertainment : true
   collect_taxes : true
+  defend_city : true
   target_population : 0
   min_funds : 300
   fire_risk : 300
@@ -29,6 +30,7 @@ ai_governor_defaults {
   max_unemployment : 15
   labor_shortage : 10
   retry_days : 30
+  retarget_distance : 4
 
   needs [
     { need: "well",               job: "serve_water",         urgent: true,  any_serves: true,  radius: 2, supplier: BUILDING_NONE,           buildings: [BUILDING_WELL, BUILDING_WATER_SUPPLY] }
@@ -62,6 +64,7 @@ city_ai_governor {
     @serve_health {}
     @serve_entertainment {}
     @collect_taxes {}
+    @defend_city {}
     @target_population {}
     @min_funds {}
 }

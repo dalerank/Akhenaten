@@ -38,6 +38,9 @@ void ai_governor_chunk::bind_data(io_buffer* iob) {
     iob->bind_i32(settings.labor_shortage);
     iob->bind_i32(settings.retry_days);
     iob->bind_i32(governor._next_farm_day);
+    iob->bind_bool(settings.defend_city);
+    iob->bind_i32(settings.retarget_distance);
+    iob->bind_bool(governor._defending);
     verify_no_crash(iob->get_offset() == ai_governor_chunk::size);
     if (iob->is_read_access()) {
         governor.loaded(active);

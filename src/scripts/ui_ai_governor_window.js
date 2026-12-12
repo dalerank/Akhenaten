@@ -43,6 +43,9 @@ ai_governor_window {
         collect_taxes      : checkbox({pos[330, 116], checkedfn: function () { return city_ai_governor.collect_taxes } })
         collect_taxes_label : text({pos[362, 121], text:"#ai_governor_collect_taxes", font: FONT_NORMAL_BLACK_ON_LIGHT})
 
+        defend_city        : checkbox({pos[330, 146], checkedfn: function () { return city_ai_governor.defend_city } })
+        defend_city_label  : text({pos[362, 151], text:"#ai_governor_defend_city", font: FONT_NORMAL_BLACK_ON_LIGHT})
+
         target_label       : text({pos[24, 310], text:"#ai_governor_target_population", font: FONT_NORMAL_BLACK_ON_LIGHT})
         target_value       : text({pos[250, 310], font: FONT_NORMAL_BLACK_ON_LIGHT})
         target_down        : arrowdown({pos[330, 304], tiny:false, allow_repeat: true })
@@ -121,6 +124,11 @@ function ai_governor_window_serve_entertainment(window) {
 [es=(ai_governor_window, collect_taxes)]
 function ai_governor_window_collect_taxes(window) {
     city_ai_governor.collect_taxes = !city_ai_governor.collect_taxes
+}
+
+[es=(ai_governor_window, defend_city)]
+function ai_governor_window_defend_city(window) {
+    city_ai_governor.defend_city = !city_ai_governor.defend_city
 }
 
 [es=(ai_governor_window, target_down)]
