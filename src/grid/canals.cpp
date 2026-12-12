@@ -51,8 +51,6 @@ namespace {
 
 } // namespace
 
-static int canals_include_construction = 0;
-
 // Filled by this water update. OG uses the canal value itself; a held basin canal is wet but not yet filled.
 
 void canals_reset_hold_phase() {
@@ -331,8 +329,6 @@ void map_tiles_set_canal_image(int grid_offset) {
     }
 }
 
-void map_canal_update_all_tiles(int include_construction) {
-    canals_include_construction = include_construction;
+void map_canal_update_all_tiles(int) {
     map_tiles_foreach_map_tile(map_tiles_set_canal_image);
-    canals_include_construction = 0;
 }
