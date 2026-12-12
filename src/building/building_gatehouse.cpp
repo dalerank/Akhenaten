@@ -117,7 +117,7 @@ static bool is_gatehouse_building_type(e_building_type type) {
 
 // OG mud/brick gatehouse is a size-2 footprint. The road pair is two opposite tiles;
 // the other two tiles of the 2x2 are the flanking side parts (cover sprites).
-static tile2i gatehouse_footprint_origin(tile2i road_a, tile2i road_b) {
+tile2i building_gatehouse::gatehouse_footprint_origin(tile2i road_a, tile2i road_b) {
     const int x0 = std::min(road_a.x(), road_b.x());
     const int y0 = std::min(road_a.y(), road_b.y());
     const bool horizontal = road_a.y() == road_b.y();
@@ -165,7 +165,8 @@ static tile2i gatehouse_footprint_origin(tile2i road_a, tile2i road_b) {
     return origin;
 }
 
-static void apply_gatehouse_footprint_images(tile2i main_tile, tile2i back_tile, int main_image, int back_image, int cover_main, int cover_back) {
+void building_gatehouse::apply_gatehouse_footprint_images(tile2i main_tile, tile2i back_tile, int main_image,
+  int back_image, int cover_main, int cover_back) {
     map_image_set(main_tile, main_image);
     map_image_set(back_tile, back_image);
 
@@ -192,7 +193,8 @@ static void apply_gatehouse_footprint_images(tile2i main_tile, tile2i back_tile,
     }
 }
 
-static void apply_gatehouse_tile_images(tile2i main_tile, tile2i back_tile, const building_static_params &bparams) {
+void building_gatehouse::apply_gatehouse_tile_images(tile2i main_tile, tile2i back_tile,
+  const building_static_params& bparams) {
     const int city_orientation = map_view_orientation() / 2;
     const int building_rotation = calc_general_direction(main_tile, back_tile) / 2;
 
@@ -269,7 +271,7 @@ static void apply_gatehouse_tile_images(tile2i main_tile, tile2i back_tile, cons
     apply_gatehouse_footprint_images(main_tile, back_tile, main_image, back_image, cover_main, cover_back);
 }
 
-static tile2i infer_gatehouse_back_tile(const building &maingate) {
+tile2i building_gatehouse::infer_gatehouse_back_tile(const building& maingate) {
     const tile2i main_tile = maingate.tile;
     const tile2i neighbors[4] = {
         tile2i(main_tile.x() + 1, main_tile.y()),

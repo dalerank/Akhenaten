@@ -32,6 +32,13 @@ public:
     static tile2i claim_2x2_footprint(building &part_a, building &part_b);
 
     virtual void spawn_figure() override;
+
+private:
+    static tile2i gatehouse_footprint_origin(tile2i road_a, tile2i road_b);
+    static void apply_gatehouse_footprint_images(tile2i main_tile, tile2i back_tile, int main_image, int back_image,
+      int cover_main, int cover_back);
+    static void apply_gatehouse_tile_images(tile2i main_tile, tile2i back_tile, const building_static_params& bparams);
+    static tile2i infer_gatehouse_back_tile(const building& maingate);
 };
 
 class building_brick_gatehouse : public building_gatehouse {
