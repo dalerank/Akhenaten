@@ -36,7 +36,7 @@ bool building_recruiter::static_params::is_unique_building() const {
 }
 
 // OG city_military_training_bonus: academy present -> 25, Seth temple complex adds +10.
-static int city_military_training_bonus(int academy_id) {
+int building_recruiter::city_military_training_bonus(int academy_id) {
     int extra = 0;
     if (city_temple_complexes().id(BUILDING_TEMPLE_COMPLEX_SETH)) {
         extra = BATALION_SETH_TRAINING_BONUS;
@@ -92,14 +92,14 @@ formation_id building_recruiter::get_closest_batalion_needing_soldiers() {
     return best_formation_id;
 }
 
-static bool building_is_military_academy(e_building_type type) {
+bool building_recruiter::building_is_military_academy(e_building_type type) {
     return type == BUILDING_MILITARY_ACADEMY
         || type == BUILDING_MILITARY_ACADEMY_2
         || type == BUILDING_MILITARY_ACADEMY_3;
 }
 
 // OG formation_find_closest_academy: working academy (full laborers) nearest the fort.
-static int get_closest_military_academy(building* fort) {
+int building_recruiter::get_closest_military_academy(building* fort) {
     int min_building_id = 0;
     int min_distance = INFINITE;
     for (int i = 1; i < MAX_BUILDINGS; i++) {
@@ -121,7 +121,7 @@ static int get_closest_military_academy(building* fort) {
 
 // OG is_formation_figure excludes the standard bearer from num_figures; Akhenaten's calculate_figures
 // still counts it, so derive the soldier count here for the average.
-static int formation_soldier_count(const formation *m) {
+int building_recruiter::formation_soldier_count(const formation* m) {
     int soldiers = 0;
     for (int i = 0; i < formation::max_figures_count && m->figures[i]; i++) {
         figure *f = figure_get(m->figures[i]);
@@ -133,7 +133,7 @@ static int formation_soldier_count(const formation *m) {
 }
 
 // OG formation experience after a recruit: average the newcomer (academy / Seth bonus) into the legion.
-static void formation_apply_recruit_experience(formation *recruiting, int academy_id) {
+void building_recruiter::formation_apply_recruit_experience(formation* recruiting, int academy_id) {
     const int training = city_military_training_bonus(academy_id);
     const int experience = recruiting->experience;
     const int others = std::max(0, formation_soldier_count(recruiting) - 1);

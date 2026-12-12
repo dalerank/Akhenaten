@@ -35,6 +35,13 @@ public:
     bool create_tower_sentry();
     bool create_soldier();
     formation_id get_closest_batalion_needing_soldiers();
+
+private:
+    static int city_military_training_bonus(int academy_id);
+    static bool building_is_military_academy(e_building_type type);
+    static int get_closest_military_academy(building* fort);
+    static int formation_soldier_count(const formation* m);
+    static void formation_apply_recruit_experience(formation* recruiting, int academy_id);
 };
 ANK_CONFIG_STRUCT(building_recruiter::static_params, meta)
 ANK_CONFIG_PROPERTY(building_recruiter::runtime_data_t, priority)
