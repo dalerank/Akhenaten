@@ -8,6 +8,7 @@
 
 struct tooltip_context;
 struct painter;
+class figure;
 
 using screen_space_effect_cb = void(painter &ctx);
 
@@ -66,6 +67,17 @@ struct screen_city_t {
     void add_screen_space_effect(screen_space_effect_cb *effect);
     void draw_screen_space_effects(painter &ctx);
     bool allow_building_info(tile2i tile);
+
+private:
+    tile2i city_planner_cursor_tile_from_mouse();
+    void city_planner_frame_update();
+    static void draw_unexplored_tile(vec2i pixel, tile2i tile, painter& ctx);
+    static void build_move(tile2i tile);
+    static void build_end();
+    static bool has_confirmed_construction(tile2i ghost, tile2i point, int range_size);
+    static void handle_touch_zoom(const touch_t* first, const touch_t* last);
+    static void handle_last_touch();
+    const figure* get_figure_at_mouse(vec2i mouse_pos);
 };
 
 screen_city_t& screen_city();

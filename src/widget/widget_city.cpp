@@ -146,15 +146,15 @@ void screen_city_t::update_zoom_level(painter &ctx) {
     }
 }
 
-static tile2i city_planner_cursor_tile_from_mouse() {
+tile2i screen_city_t::city_planner_cursor_tile_from_mouse() {
     const vec2i m = input::mouse_pos();
     if (is_in_construction_buttons_region(m)) {
         return tile2i::invalid;
     }
-    return screen_city().update_city_view_coords(m);
+    return update_city_view_coords(m);
 }
 
-static void city_planner_frame_update() {
+void screen_city_t::city_planner_frame_update() {
     city_planner().update(city_planner_cursor_tile_from_mouse());
 }
 
@@ -622,7 +622,7 @@ void screen_city_t::debug_draw_figures(painter &ctx) {
     }
 }
 
-static void draw_unexplored_tile(vec2i pixel, tile2i tile, painter& ctx) {
+void screen_city_t::draw_unexplored_tile(vec2i pixel, tile2i tile, painter& ctx) {
     auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
     command.image_id = image_id_from_group(GROUP_TERRAIN_BLACK);
     command.pixel = pixel;
@@ -1094,13 +1094,13 @@ void screen_city_t::draw_for_figure(painter &ctx, int figure_id) {
 
 // INPUT HANDLING
 
-static void build_move(tile2i tile) {
+void screen_city_t::build_move(tile2i tile) {
     if (!city_planner().in_progress)
         return;
     city_planner().construction_update(tile);
 }
 
-static void build_end(void) {
+void screen_city_t::build_end(void) {
     if (city_planner().in_progress) {
         if (city_planner().build_type != BUILDING_NONE)
             sound_manager().play_effect(SOUND_EFFECT_BUILD);
@@ -1109,7 +1109,7 @@ static void build_end(void) {
     }
 }
 
-static bool has_confirmed_construction(tile2i ghost, tile2i point, int range_size) {
+bool screen_city_t::has_confirmed_construction(tile2i ghost, tile2i point, int range_size) {
     if (!ghost.valid() || !point.valid() || ghost.grid_offset() <= 0)
         return false;
 
@@ -1206,7 +1206,7 @@ void screen_city_t::handle_touch_scroll(const touch_t * t, bool fore_capture_inp
     camera_scroll_touch(t, city_planner().build_type != BUILDING_NONE, capture_input);
 }
 
-static void handle_touch_zoom(const touch_t * first, const touch_t * last) {
+void screen_city_t::handle_touch_zoom(const touch_t* first, const touch_t* last) {
     if (first->not_click())
         camera_zoom().handle_touch(first, last, camera_zoom().get_percentage());
 
@@ -1287,7 +1287,7 @@ void screen_city_t::handle_first_touch(tile2i tile) {
     }
 }
 
-static void handle_last_touch(void) {
+void screen_city_t::handle_last_touch(void) {
     const touch_t* last = touch_input().latest();
     if (!last->in_use)
         return;
@@ -1484,8 +1484,8 @@ xstring screen_city_t::get_overlay_tooltip(tooltip_context *c, tile2i tile) {
     return tooltip;
 }
 
-static const figure* get_figure_at_mouse(vec2i mouse_pos) {
-    tile2i tile = screen_city().update_city_view_coords(mouse_pos);
+const figure* screen_city_t::get_figure_at_mouse(vec2i mouse_pos) {
+    tile2i tile = update_city_view_coords(mouse_pos);
 
     if (!tile.valid()) {
         return figure_get(0);
