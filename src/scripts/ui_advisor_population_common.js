@@ -80,8 +80,8 @@ function advisor_population_print_census_info(window) {
 	advisor_population_info_panel_fill_list(window, [
 		__loc("#TR_ADVISOR_AVERAGE_AGE") + " " + String(ps.average_age()),
 		__loc("#TR_ADVISOR_PERCENT_IN_WORKFORCE") + " " + String(advisor_population_percent_in_workforce_value()),
-		__loc("#TR_ADVISOR_BIRTHS_LAST_YEAR") + " " + String(ps.yearly_births()),
-		__loc("#TR_ADVISOR_DEATHS_LAST_YEAR") + " " + String(ps.yearly_deaths()),
+		__loc("#TR_ADVISOR_BIRTHS_LAST_YEAR") + " " + String(ps.yearly_births),
+		__loc("#TR_ADVISOR_DEATHS_LAST_YEAR") + " " + String(ps.yearly_deaths),
 	])
 }
 

@@ -197,30 +197,10 @@ int __city_houses_demanding_goods_at(int index) {
 }
 ANK_FUNCTION_1(__city_houses_demanding_goods_at)
 
-int __city_open_housing_capacity() {
-    return city_population().room_in_houses;
-}
-ANK_FUNCTION(__city_open_housing_capacity)
-
-int __city_total_housing_capacity() {
-    return city_population().total_capacity;
-}
-ANK_FUNCTION(__city_total_housing_capacity)
-
 int __city_population_average_age() {
     return city_population().average_age();
 }
 ANK_FUNCTION(__city_population_average_age)
-
-int __city_population_yearly_births() {
-    return city_population().yearly_births;
-}
-ANK_FUNCTION(__city_population_yearly_births)
-
-int __city_population_yearly_deaths() {
-    return city_population().yearly_deaths;
-}
-ANK_FUNCTION(__city_population_yearly_deaths)
 
 int __city_resource_operating_granaries() {
     return city_resource().granaries.operating;

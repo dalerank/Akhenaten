@@ -40,13 +40,15 @@ city {
         @people_in_shanties { }
         @people_in_manors { }
         @highest_ever { }
+        @yearly_births { }
+        @yearly_deaths { }
+        @room_in_houses { }
+        @total_capacity { }
         monthly_count: __city_population_monthly_count
         at_month: __city_population_at_month
         at_age: __city_population_at_age
         at_level: __city_population_at_level
         average_age: __city_population_average_age
-        yearly_births: __city_population_yearly_births
-        yearly_deaths: __city_population_yearly_deaths
     }
 
     avg_coverage {
@@ -206,8 +208,6 @@ city {
     housing_type_count_at : __city_housing_type_count_at
     count_houses_at_least : __city_count_houses_at_least
     houses_demanding_goods_at : __city_houses_demanding_goods_at
-    open_housing_capacity : __city_open_housing_capacity
-    total_housing_capacity : __city_total_housing_capacity
     count_active_industry : __city_count_industry_active
     count_total_industry : __city_count_industry_total
     set_advisor_available : __city_set_advisor_available

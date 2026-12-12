@@ -126,6 +126,7 @@ private:
     int calculate_people_per_house_type();
 };
 
-ANK_CONFIG_PROPERTY(city_population_t, current, people_in_shanties, people_in_manors, highest_ever)
+ANK_CONFIG_PROPERTY(city_population_t, current, people_in_shanties, people_in_manors, highest_ever, yearly_births,
+  yearly_deaths, room_in_houses, total_capacity)
 
 city_population_t& city_population();

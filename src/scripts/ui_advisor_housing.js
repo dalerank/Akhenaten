@@ -82,8 +82,8 @@ function advisor_housing_es_ondraw_chart(window) {
 function advisor_housing_window_show_total(window) {
 	window.total_population.text = __loc("#TR_ADVISOR_TOTAL_POPULATION") + " " + String(city.population)
 	window.stat_total_value.text = String(city.total_housing_buildings())
-	window.stat_avail_value.text = String(city.open_housing_capacity())
-	window.stat_cap_value.text = String(city.total_housing_capacity())
+	window.stat_avail_value.text = String(city.population_stats.room_in_houses)
+	window.stat_cap_value.text = String(city.population_stats.total_capacity)
 	window.goods_demanding_0_value.text = String(city.houses_demanding_goods_at(0))
 	window.goods_demanding_1_value.text = String(city.houses_demanding_goods_at(1))
 	window.goods_demanding_2_value.text = String(city.houses_demanding_goods_at(2))
