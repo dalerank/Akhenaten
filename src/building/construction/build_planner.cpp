@@ -85,8 +85,6 @@ static void city_planner_subscribe_events() {
 }
 static events::session_subscriber g_city_planner_session(&city_planner_subscribe_events);
 
-static int last_items_cleared;
-
 static const vec2i FORT_OFFSET[4][4] = {{{3, -1}, {4, -1}, {4, 0}, {3, 0}},
                                         {{-1, -4}, {0, -4}, {0, -3}, {-1, -3}},
                                         {{-4, 0}, {-3, 0}, {-3, 1}, {-4, 1}},

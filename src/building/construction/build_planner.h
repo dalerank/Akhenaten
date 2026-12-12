@@ -149,6 +149,7 @@ public:
     int finalize_check_result = 0;
     int need_flag_result = 0;
     int preview_allow_result = 0;
+    int last_items_cleared = 0;
     tile2i start;
     tile2i end;
     std::vector<std::vector<blocked_tile>> site_parts;
