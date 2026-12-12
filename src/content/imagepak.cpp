@@ -39,7 +39,7 @@ image_packer packer;
 int imagepak::max_seen_imgid = 0;
 int imagepak::max_seen_useridx = 0;
 
-static int convert_uncompressed(buffer* buf, const image_t &img) {
+int imagepak::convert_uncompressed(buffer* buf, const image_t& img) {
     int pixels_count = 0;
     atlas_data_t *p_atlas = img.atlas.p_atlas;
 
@@ -54,7 +54,7 @@ static int convert_uncompressed(buffer* buf, const image_t &img) {
     return pixels_count;
 }
 
-static int convert_compressed(buffer* buf, int data_length, const image_t &img) {
+int imagepak::convert_compressed(buffer* buf, int data_length, const image_t& img) {
     // int pixels_count = 0;
     atlas_data_t *p_atlas = img.atlas.p_atlas;
     if (img.width <= 0) {
@@ -100,7 +100,7 @@ static const int FOOTPRINT_X_START_PER_HEIGHT[] = {
 constexpr int FOOTPRINT_HEIGHT = 30;
 #define FOOTPRINT_HALF_HEIGHT 15
 
-static int convert_footprint_tile(buffer* buf, const image_t &img, int x_offset, int y_offset) {
+int imagepak::convert_footprint_tile(buffer* buf, const image_t& img, int x_offset, int y_offset) {
     int pixels_count = 0;
     auto p_atlas = img.atlas.p_atlas;
 
@@ -118,7 +118,7 @@ static int convert_footprint_tile(buffer* buf, const image_t &img, int x_offset,
     return pixels_count;
 }
 
-static int convert_isometric_footprint(buffer* buf, const image_t &img) {
+int imagepak::convert_isometric_footprint(buffer* buf, const image_t& img) {
     int pixels_count = 0;
     auto p_atlas = img.atlas.p_atlas;
 
@@ -147,11 +147,11 @@ static int convert_isometric_footprint(buffer* buf, const image_t &img) {
     return pixels_count;
 }
 
-static bool is_pixel_transparent(color pixel) {
+bool imagepak::is_pixel_transparent(color pixel) {
     return (pixel & COLOR_CHANNEL_ALPHA) == ALPHA_TRANSPARENT;
 }
 
-static void convert_to_plain_white(image_t &img) {
+void imagepak::convert_to_plain_white(image_t& img) {
     color* pixels = img.temp.pixel_data;
     int atlas_width = img.atlas.p_atlas->width;
     for (int y = 0; y < img.height; y++) {
@@ -163,7 +163,7 @@ static void convert_to_plain_white(image_t &img) {
     }
 }
 
-static void add_edge_to_letter(image_t &img) {
+void imagepak::add_edge_to_letter(image_t& img) {
     int atlas_width = img.atlas.p_atlas->width;
     int oldsize = img.width * img.height;
     color* TEMP_BUFFER = new color[oldsize];
@@ -232,7 +232,7 @@ static int convert_font_glyph_to_bigger_space(buffer* buf, const image_t* img) {
     return pixels_count;
 }
 
-static void create_special_fonts(std::vector<image_t>* images, int start_index) {
+void imagepak::create_special_fonts(std::vector<image_t>* images, int start_index) {
     for (int i = fonts().definition(FONT_SMALL_OUTLINED)->image_offset; i < images->size() - start_index; ++i) {
         const image_t* img = &images->at(i + start_index);
         image_packer_rect* rect = &packer.rects[i + start_index];
@@ -240,7 +240,7 @@ static void create_special_fonts(std::vector<image_t>* images, int start_index) 
         rect->input.height = img->height + 2;
     }
 }
-static bool is_font_glyph_in_range(const image_t &img, e_font font_start, e_font font_end) {
+bool imagepak::is_font_glyph_in_range(const image_t& img, e_font font_start, e_font font_end) {
     int i = img.sgx_index - 201;
     int starting_offset = fonts().definition(font_start)->image_offset;
     int ending_offset = -1;
@@ -252,7 +252,7 @@ static bool is_font_glyph_in_range(const image_t &img, e_font font_start, e_font
 }
 
 static buffer* external_image_buf = nullptr;
-static buffer* load_external_data(const image_t &img) {
+buffer* imagepak::load_external_data(const image_t& img) {
     int size = 0;
     safe_realloc_for_size(&external_image_buf, img.data_length);
 
@@ -270,7 +270,7 @@ static buffer* load_external_data(const image_t &img) {
     return external_image_buf;
 }
 
-static int isometric_calculate_top_height(image_t &img) {
+int imagepak::isometric_calculate_top_height(image_t& img) {
     const int top_height = img.isometric_top_height;
     int tri_rows = img.height - top_height - HALF_TILE_HEIGHT_PIXELS * img.isometric_size() - 1;
 
@@ -311,7 +311,7 @@ static void isometric_clear_foot(color* pixels, int stride, int width, int heigh
     }
 }
 
-static void isometric_clear_top_height(image_t &img) {
+void imagepak::isometric_clear_top_height(image_t& img) {
     isometric_clear_above_foot(img.temp.pixel_data, img.atlas.p_atlas->width, img.width, img.height);
 }
 
@@ -332,7 +332,7 @@ int isometric_split_top(color* pixels, int stride, int width, int height, bool f
     return height - 15 * (width / 58);
 }
 
-static bool convert_image_data(buffer* buf, image_t &img, bool convert_fonts) {
+bool imagepak::convert_image_data(buffer* buf, image_t& img, bool convert_fonts) {
     if (img.is_external)
         buf = load_external_data(img);
 

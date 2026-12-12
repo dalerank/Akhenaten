@@ -5,6 +5,7 @@
 #include "core/xstring.h"
 #include "core/bstring.h"
 #include "core/custom_span.hpp"
+#include "config/font_config.h"
 
 #include <vector>
 
@@ -13,6 +14,7 @@
 
 #define PAK_IMAGE_ENTRY_SIZE 64
 
+class buffer;
 
 class imagepak {
 public:
@@ -44,6 +46,20 @@ private:
 
     bool load_pak(vfs::path pak_name, int starting_index);
     bool load_zip_pak(vfs::path pak_name, int starting_index);
+
+    static int convert_uncompressed(buffer* buf, const image_t& img);
+    static int convert_compressed(buffer* buf, int data_length, const image_t& img);
+    static int convert_footprint_tile(buffer* buf, const image_t& img, int x_offset, int y_offset);
+    static int convert_isometric_footprint(buffer* buf, const image_t& img);
+    static bool is_pixel_transparent(color pixel);
+    static void convert_to_plain_white(image_t& img);
+    static void add_edge_to_letter(image_t& img);
+    static void create_special_fonts(std::vector<image_t>* images, int start_index);
+    static bool is_font_glyph_in_range(const image_t& img, e_font font_start, e_font font_end);
+    static buffer* load_external_data(const image_t& img);
+    static int isometric_calculate_top_height(image_t& img);
+    static void isometric_clear_top_height(image_t& img);
+    static bool convert_image_data(buffer* buf, image_t& img, bool convert_fonts);
 
 public:
     xstring name;
