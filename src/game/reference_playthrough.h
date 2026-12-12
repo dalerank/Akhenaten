@@ -29,6 +29,7 @@ struct reference_row_t {
     int amount;
     xstring yard;
     xstring reserve;
+    int size;
 };
 
 struct reference_mission_t {
@@ -87,6 +88,8 @@ private:
     xstring yard_only(const reference_row_t& row);
     int request_index(e_resource resource) const;
     xstring dispatch(const reference_row_t& row);
+    xstring gift(const reference_row_t& row);
+    void check_gift();
     int place_near(e_building_type type, tile2i center, int radius);
     void pause_imports(bool pause);
     xstring release_reserve(xstring kind);
@@ -113,6 +116,8 @@ private:
     int _won_month = -1;
     bool _finished = false;
     xstring _failed;
+    int _gift_row = -1;
+    int _gift_savings = 0;
     reference_governor_t _governor;
 };
 

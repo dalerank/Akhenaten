@@ -45,7 +45,7 @@
 #include <cstring>
 
 ANK_CONFIG_STRUCT(reference_row_t, month, name, action, type, x, y, x2, y2, w, h, pop, unemployment, after, value,
-  min_funds, city, resource, amount, yard, reserve)
+  min_funds, city, resource, amount, yard, reserve, size)
 ANK_CONFIG_STRUCT(reference_mission_t, seed, month_cap, blocked_days, ticks_per_day, city_stored, yards_stored, plan,
   governor)
 
@@ -117,6 +117,7 @@ void reference_playthrough_t::start(int mission) {
     _won_month = -1;
     _finished = false;
     _failed = "";
+    _gift_row = -1;
     _governor.start(_data.governor);
 
     log("start difficulty=%d funds=%d map=%dx%d", (int)difficulty().get(), city_finance().treasury,
@@ -316,7 +317,7 @@ int reference_playthrough_t::row_index(xstring name) const {
 int reference_playthrough_t::request_index(e_resource resource) const {
     const auto requests = scenario_requests().visible();
     for (int i = 0; i < (int)requests.size(); ++i) {
-        if (requests[i].resource == resource && city_resource().stored(resource) >= requests[i].resource_amount()) {
+        if (requests[i].resource == resource && scenario_requests().can_comply(requests[i])) {
             return i;
         }
     }
@@ -330,6 +331,30 @@ xstring reference_playthrough_t::dispatch(const reference_row_t& row) {
     }
     scenario_requests().dispatch(index);
     return "";
+}
+
+xstring reference_playthrough_t::gift(const reference_row_t& row) {
+    if (row.size < 0 || row.size > 2) {
+        return "gift_size";
+    }
+    _gift_row = row_index(row.name);
+    _gift_savings = city_kingdome().personal_savings;
+    events::emit(event_send_gift_to_kingdome{row.size});
+    return "";
+}
+
+void reference_playthrough_t::check_gift() {
+    if (_gift_row < 0) {
+        return;
+    }
+    const reference_row_t& row = _data.plan[_gift_row];
+    const int savings = city_kingdome().personal_savings;
+    if (savings < _gift_savings) {
+        log("placed %s %s cost=%d", row.name.c_str(), date().c_str(), _gift_savings - savings);
+    } else {
+        log("skipped %s %s savings=%d", row.name.c_str(), date().c_str(), savings);
+    }
+    _gift_row = -1;
 }
 
 xstring reference_playthrough_t::yard_only(const reference_row_t& row) {
@@ -430,6 +455,9 @@ xstring reference_playthrough_t::run_row(const reference_row_t& row, row_state& 
     if (row.action == "set_tax") {
         events::emit(event_finance_change_tax{row.value - city_taxes().tax_percentage});
         return "";
+    }
+    if (row.action == "gift") {
+        return gift(row);
     }
 
     if (!row_builds(row)) {
@@ -654,6 +682,7 @@ void reference_playthrough_t::after_tick() {
     }
     _ticks = 0;
 
+    check_gift();
     if (!check_rows()) {
         finish();
         return;

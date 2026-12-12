@@ -483,3 +483,8 @@ scenario_request scenario_requests_t::visible_at(int index) const {
 
     return {};
 }
+
+bool scenario_requests_t::can_comply(const scenario_request& request) const {
+    const event_ph_t* event = scenario().events.at(request.event_id);
+    return event && request_can_comply(*event);
+}

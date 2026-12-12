@@ -63,6 +63,7 @@ public:
 
     scenario_request visible_at(int index) const;
     std::vector<scenario_request> visible() const;
+    bool can_comply(const scenario_request& request) const;
 
 private:
     request_cleared_snapshot_t _last_cleared;
