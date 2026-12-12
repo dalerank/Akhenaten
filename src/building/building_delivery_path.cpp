@@ -162,7 +162,9 @@ cartpusher_deliveryman_prediction cartpusher_predict_deliveryman_destination(til
     if (resource == RESOURCE_GOLD) {
         const int senate_id = city_building_stats().get_palace_id();
         building *palace = building_get(senate_id);
-        if (senate_id && palace && palace->state == BUILDING_STATE_VALID && palace->num_workers > 0) {
+        if (senate_id && palace && palace->state == BUILDING_STATE_VALID && palace->num_workers > 0
+            && palace->has_road_access && palace->distance_from_entry > 0
+            && palace->road_network_id == road_network_id) {
             result.destination = (building_id)senate_id;
             result.access_tile = palace->road_access.valid() ? palace->road_access : palace->tile;
             result.kind = e_delivery_dest_kind::palace;
