@@ -181,11 +181,18 @@ struct invasions_t {
     int sea_point_index(int start) const;
     // OG invasion_start_sea landing roll; -1 (and no RNG step) when there are no disembark points.
     int landing_index() const;
+    static void emit_local_invasion_attack_message(xstring msg_id, uint16_t seq, int grid_offset);
 
 private:
     void set_history_outcome(uint16_t seq, e_invasion_outcome outcome);
     int next_sequence();
     tile2i sea_spawn_tile(const invasion_opts_t& opts) const;
+    static e_figure_type invasion_spawn_figure_type(const invasion_opts_t& opts, int type_slot);
+    static void invasion_type_counts(const invasion_opts_t& opts, int size, int* n1, int* n2, int* n3);
+    static void drain_activated_events(int from_index);
+    static void fire_chain_by_tag(uint16_t tag);
+    static void determine_formations(int num_soldiers, int* num_formations, int soldiers_per_formation[]);
+    static int invasion_orientation(tile2i tile);
 };
 ANK_CONFIG_STRUCT(invasions_t, min_invasion_amount, max_invasion_amount)
 invasions_t& invasions();

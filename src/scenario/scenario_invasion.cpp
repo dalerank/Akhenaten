@@ -42,7 +42,7 @@ const e_attack_faction_tokens_t ANK_CONFIG_ENUM(e_attack_faction_tokens);
 const e_invasion_spawn_kind_tokens_t ANK_CONFIG_ENUM(e_invasion_spawn_kind_tokens);
 
 // Skip OG attack popup when auto-resolve already queued this seq (quick-battle message sent).
-static void emit_local_invasion_attack_message(xstring msg_id, uint16_t seq, int grid_offset) {
+void invasions_t::emit_local_invasion_attack_message(xstring msg_id, uint16_t seq, int grid_offset) {
     if (invasion_auto_resolve().is_seq_frozen(seq)) {
         return;
     }
@@ -97,8 +97,8 @@ declare_console_command_p(start_invasion_fast) {
     opts.kind = INVASION_KIND_FOREIGN;
     tile2i tile = invasions().launch(opts);
     if (tile.valid()) {
-        emit_local_invasion_attack_message("message_barbarians_attack", invasions().last_internal_invasion_id,
-          tile.grid_offset());
+        invasions_t::emit_local_invasion_attack_message("message_barbarians_attack",
+          invasions().last_internal_invasion_id, tile.grid_offset());
     }
 }
 
@@ -135,7 +135,7 @@ std::array<enemy_properties_t*, ENEMY_COUNT> g_enemy_properties = {
 };
 
 // The favour army uses figure IDs 55–57 instead of egyptian proxy types.
-static e_figure_type invasion_spawn_figure_type(const invasion_opts_t &opts, int type_slot) {
+e_figure_type invasions_t::invasion_spawn_figure_type(const invasion_opts_t& opts, int type_slot) {
     e_figure_type figure_type = g_enemy_properties[opts.enemy_type]->figure_types[type_slot];
     if (opts.kind == INVASION_KIND_KINGDOME) {
         static const e_figure_type kingdom_types[3] = {
@@ -150,7 +150,7 @@ static e_figure_type invasion_spawn_figure_type(const invasion_opts_t &opts, int
 
 // Split invasion size across the three type slots. Kingdom kind remaps all three
 // slots; egyptian pack has percentage_type3=0, so steal a mounted share from type1.
-static void invasion_type_counts(const invasion_opts_t &opts, int size, int *n1, int *n2, int *n3) {
+void invasions_t::invasion_type_counts(const invasion_opts_t& opts, int size, int* n1, int* n2, int* n3) {
     const auto *ep = g_enemy_properties[opts.enemy_type];
     int p1 = ep->percentage_type1;
     int p2 = ep->percentage_type2;
@@ -196,7 +196,7 @@ void invasions_t::clear(void) {
 
 // ONLY_VIA masters clone to ACTIVATED_* then return; drain those clones here so KR/siege/request
 // fire the same month (process_bind runs after process_events — without drain, +1 month lag).
-static void drain_activated_events(int from_index) {
+void invasions_t::drain_activated_events(int from_index) {
     while (from_index < scenario().events.events_count()) {
         const int end = scenario().events.events_count();
         for (int i = from_index; i < end; ++i) {
@@ -207,7 +207,7 @@ static void drain_activated_events(int from_index) {
     }
 }
 
-static void fire_chain_by_tag(uint16_t tag) {
+void invasions_t::fire_chain_by_tag(uint16_t tag) {
     if (!tag) {
         return;
     }
@@ -490,7 +490,7 @@ int invasions_t::count() const {
     return num_invasions;
 }
 
-static void determine_formations(int num_soldiers, int* num_formations, int soldiers_per_formation[]) {
+void invasions_t::determine_formations(int num_soldiers, int* num_formations, int soldiers_per_formation[]) {
     if (num_soldiers > 0) {
         if (num_soldiers <= 16) {
             *num_formations = 1;
@@ -600,7 +600,7 @@ tile2i invasions_t::sea_spawn_tile(const invasion_opts_t& opts) const {
 }
 
 // OG invasion_orientation (invasion.c:74): the army faces into the map from the edge it enters by.
-static int invasion_orientation(tile2i tile) {
+int invasions_t::invasion_orientation(tile2i tile) {
     if (tile.y() == 0) {
         return DIR_4_BOTTOM_LEFT;
     }
