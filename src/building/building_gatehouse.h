@@ -84,6 +84,11 @@ public:
 
     struct static_params : public building_static_params {
     } BUILDING_STATIC_DATA_T;
+
+private:
+    static void collect_building_tiles(int building_id, svector<tile2i, 16>& out);
+    static bool cluster_footprint(const svector<tile2i, 16>& tiles, tile2i& anchor, int& layout_orientation);
+    static void apply_composite_footprint(building& b, tile2i anchor, int layout_orientation);
 };
 
 class building_tower_gatehouse : public building_impl {

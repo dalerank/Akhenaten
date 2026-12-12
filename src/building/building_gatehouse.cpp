@@ -497,7 +497,9 @@ static uint32_t composite_tile_terrain(const composite_tile_desc &desc) {
     return TERRAIN_GATEHOUSE | TERRAIN_BUILDING;
 }
 
-static void collect_building_tiles(int building_id, svector<tile2i, 16> &out) {
+} // namespace
+
+void building_decorative_gatehouse::collect_building_tiles(int building_id, svector<tile2i, 16>& out) {
     out.clear();
     if (building_id <= 0) {
         return;
@@ -517,7 +519,8 @@ static void collect_building_tiles(int building_id, svector<tile2i, 16> &out) {
     }
 }
 
-static bool cluster_footprint(const svector<tile2i, 16> &tiles, tile2i &anchor, int &layout_orientation) {
+bool building_decorative_gatehouse::cluster_footprint(const svector<tile2i, 16>& tiles, tile2i& anchor,
+  int& layout_orientation) {
     if (tiles.size() != 10) {
         return false;
     }
@@ -550,7 +553,7 @@ static bool cluster_footprint(const svector<tile2i, 16> &tiles, tile2i &anchor, 
     return false;
 }
 
-static void apply_composite_footprint(building &b, tile2i anchor, int layout_orientation) {
+void building_decorative_gatehouse::apply_composite_footprint(building& b, tile2i anchor, int layout_orientation) {
     const auto &params = building_static_params::get(BUILDING_DECORATIVE_GATEHOUSE);
 
     for (int i = 0; i < (int)(sizeof(COMPOSITE_TILES) / sizeof(COMPOSITE_TILES[0])); i++) {
@@ -577,8 +580,6 @@ static void apply_composite_footprint(building &b, tile2i anchor, int layout_ori
     b.orientation = layout_orientation;
     b.tile = anchor;
 }
-
-} // namespace
 
 tile2i building_decorative_gatehouse::footprint_anchor(tile2i end, int layout_orientation) {
     const int width = layout_orientation == 0 ? 5 : 2;
