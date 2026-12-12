@@ -96,6 +96,16 @@ private:
     void update_amphibia();
     void update_land_noncitizen();
     int land_penalty_amphibia(int grid_offset) const;
+    static int get_land_type_citizen_building(int grid_offset);
+    static int get_land_type_citizen_canal(int grid_offset);
+    static int get_land_type_noncitizen(int grid_offset);
+    static bool is_water_tile(int grid_offset);
+    static int is_surrounded_by_water(int grid_offset);
+    static bool has_land_corner(int grid_offset);
+    static int is_wall_tile(int grid_offset);
+    static int count_adjacent_wall_tiles(int grid_offset);
+    static bool fix_incorrect_buildings(int grid_offset);
+    bool wall_tile_at_radius(int x, int y, int radius, int* x_wall, int* y_wall) const;
 
     routing_queue_t queue;
 };

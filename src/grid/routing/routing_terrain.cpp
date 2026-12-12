@@ -54,7 +54,7 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_routing_config) {
     g_config_arch.r("routing_noncitizen", routing_noncitizen_buildings);
 }
 
-static int get_land_type_citizen_building(int grid_offset) {
+int routing_t::get_land_type_citizen_building(int grid_offset) {
     auto base = city_buildings().at(grid_offset);
     auto b = base->dcast();
     int land_result;
@@ -82,7 +82,7 @@ static int get_land_type_citizen_building(int grid_offset) {
 
     return routing_citizen_buildings[base->type].penalty;
 }
-static int get_land_type_citizen_canal(int grid_offset) {
+int routing_t::get_land_type_citizen_canal(int grid_offset) {
     return CITIZEN_N3_CANAL;
     //    int image_id = map_image_at(grid_offset) - image_id_from_group(GROUP_BUILDING_AQUEDUCT);
     //    if (image_id <= 3)
@@ -111,7 +111,7 @@ int routing_t::land_penalty_amphibia(int grid_offset) const {
 
 // OG noncitizen_building_value (routing_terrain.c:176): enemies treat any building as one to break through,
 // except forts, fort ground, the ferry and the monuments/native buildings that block them outright.
-static int get_land_type_noncitizen(int grid_offset) {
+int routing_t::get_land_type_noncitizen(int grid_offset) {
     building* b = city_buildings().at(grid_offset);
     switch (b->type) {
     case BUILDING_FORT_CHARIOTEERS:
@@ -132,13 +132,13 @@ static int get_land_type_noncitizen(int grid_offset) {
     }
 }
 
-static bool is_water_tile(int grid_offset) {
+bool routing_t::is_water_tile(int grid_offset) {
     // Check if tile is water (either regular water or flooded floodplain)
     // Must have TERRAIN_WATER flag - if it's floodplain without water, it's dry land
     return map_terrain_is(grid_offset, TERRAIN_WATER);
 }
 
-static int is_surrounded_by_water(int grid_offset) {
+int routing_t::is_surrounded_by_water(int grid_offset) {
     // All four cardinal neighbors must be water tiles
     // This prevents boats from navigating on floodplain edges where land is adjacent
     return is_water_tile(grid_offset + GRID_OFFSET(0, -1))
@@ -147,7 +147,7 @@ static int is_surrounded_by_water(int grid_offset) {
            && is_water_tile(grid_offset + GRID_OFFSET(0, 1));
 }
 
-static bool has_land_corner(int grid_offset) {
+bool routing_t::has_land_corner(int grid_offset) {
     // Check if any diagonal neighbor is land (not water)
     // This prevents boats from navigating through land corners
     return !is_water_tile(grid_offset + GRID_OFFSET(1, -1))
@@ -156,11 +156,11 @@ static bool has_land_corner(int grid_offset) {
            || !is_water_tile(grid_offset + GRID_OFFSET(-1, -1));
 }
 
-static int is_wall_tile(int grid_offset) {
+int routing_t::is_wall_tile(int grid_offset) {
     return map_terrain_is(grid_offset, TERRAIN_WALL_OR_GATEHOUSE) ? 1 : 0;
 }
 
-static int count_adjacent_wall_tiles(int grid_offset) {
+int routing_t::count_adjacent_wall_tiles(int grid_offset) {
     int adjacent = 0;
     switch (map_view_orientation()) {
     case DIR_0_TOP_RIGHT:
@@ -187,7 +187,7 @@ static int count_adjacent_wall_tiles(int grid_offset) {
     return adjacent;
 }
 
-static bool fix_incorrect_buildings(int grid_offset) {
+bool routing_t::fix_incorrect_buildings(int grid_offset) {
     // shouldn't happen...?
     if (!map_building_at(grid_offset)) {
         // set caches automatically to fix this?
@@ -568,13 +568,13 @@ int routing_t::is_wall_passable(int grid_offset) const {
     return grids().get(e_grid_id::routing_tiles_walls).get(grid_offset) == WALL_0_PASSABLE;
 }
 
-static bool wall_tile_at_radius(int x, int y, int radius, int* x_wall, int* y_wall) {
+bool routing_t::wall_tile_at_radius(int x, int y, int radius, int* x_wall, int* y_wall) const {
     int size = 1;
     grid_area area = map_grid_get_area(tile2i(x, y), size, radius);
 
     for (int yy = area.tmin_y, endy = area.tmax_y; yy <= endy; yy++) {
         for (int xx = area.tmin_x, endx = area.tmax_x; xx <= endx; xx++) {
-            if (routing().is_wall_passable(MAP_OFFSET(xx, yy))) {
+            if (is_wall_passable(MAP_OFFSET(xx, yy))) {
                 *x_wall = xx;
                 *y_wall = yy;
                 return true;
