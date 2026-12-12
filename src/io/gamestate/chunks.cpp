@@ -10,9 +10,8 @@
 #include <cstring>
 #include <iterator>
 
-static int file_version;
 void file_version_chunk::bind_data(io_buffer* iob) {
-    file_version = save_data_version();
+    int file_version = save_data_version();
     iob->bind(BIND_SIGNATURE_INT32, &file_version);
 }
 
