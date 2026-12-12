@@ -56,7 +56,7 @@ function advisor_fleet_ships_on_render_item(p) {
     ui.image(advisor_fleet_button_image(FLEET_BUTTON_GO_TO), vec2i(x + 443, row_y + 3))
 
     if (ui.button({text:"", pos:[x + 500, row_y], size:[30, 30]}) == ui.button_clicked) {
-        __fleet_ship_return_to_dock(index)
+        emit event_player_fleet_ship_return_to_dock{ index: index }
     }
     var at_dock = __fleet_ship_at_dock(index)
     ui.image(advisor_fleet_button_image(at_dock ? FLEET_BUTTON_AT_HOME : FLEET_BUTTON_RETURN), vec2i(x + 503, row_y + 3))

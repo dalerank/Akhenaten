@@ -113,7 +113,7 @@ function figure_warship_info_window_on_set_order(window, ev) {
     if (!ship.valid) {
         return
     }
-    ship.set_order(ev.param1)
+    emit event_player_warship_set_order{ fid: ship.id, order: ev.param1 }
     ui.window_city_show()
 }
 

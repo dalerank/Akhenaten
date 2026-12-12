@@ -2,6 +2,11 @@
 
 #include "figure/figure.h"
 
+struct event_player_warship_set_order {
+    int fid;
+    int order;
+};
+
 enum e_warship_action {
     ACTION_8_WARSHIP_WAITING = 8,
     ACTION_9_WARSHIP_STRAIGHT = 9,

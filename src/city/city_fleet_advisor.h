@@ -8,6 +8,10 @@
 // kingdom-service / dispatch buttons. Warships are addressed by their 1-based
 // index among the player's warships, the way OG figure_warship_by_index does.
 
+struct event_player_fleet_ship_return_to_dock {
+    int index;
+};
+
 enum e_fleet_service_popup {
     FLEET_SERVICE_POPUP_NONE = 0,
     FLEET_SERVICE_POPUP_LAND_TROOPS_NEEDED = 38,

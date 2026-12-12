@@ -45,7 +45,7 @@ function advisor_military_forts_on_render_item(p) {
     fort_image.tid += (form.is_at_fort ? 1 : 0)
     var back_to_fort_clicked = ui.button({text:"", pos:[px + 426, py + 7], size:[30, 30], font:FONT_NORMAL_BLACK_ON_DARK})
     if (back_to_fort_clicked == ui.button_clicked) {
-        form.return_home()
+        emit event_player_batalion_return_home{ index: form.index }
     }
     ui.image(fort_image, { x: px + 429, y: py + 10 })
 
@@ -53,7 +53,7 @@ function advisor_military_forts_on_render_item(p) {
     kingdom_service.tid += (form.empire_service ? 1 : 0)
     var kingdom_service_clicked = ui.button({text:"", pos:[px + 506, py + 7], size:[30, 30], font:FONT_NORMAL_BLACK_ON_DARK})
     if (kingdom_service_clicked == ui.button_clicked) {
-        form.set_empire_service(!form.empire_service)
+        emit event_player_batalion_set_empire_service{ index: form.index, value: !form.empire_service }
     }
     ui.image(kingdom_service, vec2i(px + 509, py + 10))
 }

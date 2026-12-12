@@ -340,9 +340,6 @@ city.get_battalion_by_index = function(index) {
         @is_at_fort  { }
         @in_distant_battle {}
         @empire_service { }
-
-        return_home: function() { __formation_batalion_idx_return_to_fort(this.index) }
-        set_empire_service: function(v) { __formation_batalion_idx_set_empire_service(this.index, v) }
     }
 }
 
@@ -642,5 +639,38 @@ function city_on_player_building_mothball_toggle(ev) {
     var b = city.get_building(ev.bid)
     if (b.max_workers) {
         b.mothball_toggle()
+    }
+}
+
+[es=event_player_batalion_return_home]
+function city_on_player_batalion_return_home(ev) {
+    __formation_batalion_idx_return_to_fort(ev.index)
+}
+
+[es=event_player_batalion_set_empire_service]
+function city_on_player_batalion_set_empire_service(ev) {
+    __formation_batalion_idx_set_empire_service(ev.index, ev.value)
+}
+
+[es=event_player_dispatch_distant_battle]
+function city_on_player_dispatch_distant_battle(ev) {
+    __imperial_dispatch_distant_battle()
+}
+
+[es=event_player_request_dispatch]
+function city_on_player_request_dispatch(ev) {
+    __scenario_request_dispatch(ev.index)
+}
+
+[es=event_player_fleet_ship_return_to_dock]
+function city_on_player_fleet_ship_return_to_dock(ev) {
+    __fleet_ship_return_to_dock(ev.index)
+}
+
+[es=event_player_warship_set_order]
+function city_on_player_warship_set_order(ev) {
+    var ship = city.get_warship(ev.fid)
+    if (ship.valid) {
+        ship.set_order(ev.order)
     }
 }

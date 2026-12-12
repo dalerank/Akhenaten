@@ -5,6 +5,9 @@
 #include "core/bstring.h"
 #include <functional>
 
+struct event_player_request_dispatch {
+    int index;
+};
 // Factual request close signal for JS. C++ stores/emits facts only —
 // ok/late/refuse policy and chain reactions live in scripts.
 struct event_request_cleared {

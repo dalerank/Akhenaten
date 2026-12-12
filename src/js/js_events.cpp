@@ -17,6 +17,9 @@
 #include "city/city_health.h"
 #include "city/city_festival.h"
 #include "city/city_labor.h"
+#include "city/city_fleet_advisor.h"
+#include "figure/formation.h"
+#include "figuretype/figure_war_ship.h"
 #include "city/city_victory.h"
 #include "city/city_religion.h"
 #include "city/city_resource.h"
@@ -72,6 +75,12 @@ ANK_SCRIPT_EVENT(event_finance_request, type, deben)
 ANK_SCRIPT_EVENT(event_festival_hold, god, type)
 ANK_SCRIPT_EVENT(event_player_schedule_festival, god, size, theme, cult)
 ANK_SCRIPT_EVENT(event_player_set_labor_priority, category, priority)
+ANK_SCRIPT_EVENT(event_player_batalion_return_home, index)
+ANK_SCRIPT_EVENT(event_player_batalion_set_empire_service, index, value)
+ANK_SCRIPT_EVENT(event_player_dispatch_distant_battle, reserved)
+ANK_SCRIPT_EVENT(event_player_request_dispatch, index)
+ANK_SCRIPT_EVENT(event_player_fleet_ship_return_to_dock, index)
+ANK_SCRIPT_EVENT(event_player_warship_set_order, fid, order)
 ANK_SCRIPT_EVENT(event_storageyards_remove_resource, resource, amount, staffed_only)
 ANK_SCRIPT_EVENT(event_mods_info_updated, count)
 ANK_SCRIPT_EVENT(event_toggle_industry_mothballed, resource)

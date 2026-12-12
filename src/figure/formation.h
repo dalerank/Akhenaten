@@ -12,6 +12,17 @@
 
 class figure;
 class building;
+
+struct event_player_batalion_return_home {
+    int index;
+};
+struct event_player_batalion_set_empire_service {
+    int index;
+    bool value;
+};
+struct event_player_dispatch_distant_battle {
+    int reserved;
+};
 constexpr uint8_t MAX_BATALIONS = 6;
 
 enum e_batalion_recruit_type {

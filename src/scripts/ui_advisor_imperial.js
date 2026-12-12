@@ -66,7 +66,7 @@ function scenario_request_handle(rq) {
     if (s === SCENARIO_REQ_CONFIRM_LEGIONS) {
         ui.show_yesno("#popup_dialog_send_troops", function (yes) {
             if (yes) {
-                __scenario_request_dispatch(index)
+                emit event_player_request_dispatch{ index: index }
             }
         })
         return
@@ -77,7 +77,7 @@ function scenario_request_handle(rq) {
     }
     ui.show_yesno("#popup_dialog_send_goods", function (yes) {
         if (yes) {
-            __scenario_request_dispatch(index)
+            emit event_player_request_dispatch{ index: index }
         }
     })
 }
@@ -85,7 +85,7 @@ function scenario_request_handle(rq) {
 [es=(advisor_imperial_window, click_item)]
 function imperial_requests_on_click_item(p) {
     if (p.text === "distant") {
-        __imperial_dispatch_distant_battle()
+        emit event_player_dispatch_distant_battle{ reserved: 0 }
         return
     }
     var rq = imperial_visible_request_view(p.user_data)
