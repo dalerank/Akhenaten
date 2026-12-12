@@ -128,7 +128,7 @@ int empire_t::find_city_name_id(pcstr name) const {
     return -1;
 }
 
-static int find_city_object_index(int city_name_id) {
+int empire_t::find_city_object_index(int city_name_id) {
     for (int i = 0; i < MAX_OBJECTS; i++) {
         const full_empire_object &full = g_empire_objects[i];
         if (full.obj.type != EMPIRE_OBJECT_CITY) {
@@ -141,7 +141,7 @@ static int find_city_object_index(int city_name_id) {
     return -1;
 }
 
-static void sync_city_object_size(full_empire_object *full, e_empire_city city_type) {
+void empire_t::sync_city_object_size(full_empire_object* full, e_empire_city city_type) {
     const int image_id = empire_city_images.image_id(city_type, false);
     if (image_id <= 0) {
         return;
@@ -158,7 +158,7 @@ static void sync_city_object_size(full_empire_object *full, e_empire_city city_t
     }
 }
 
-static void apply_scripted_trade_route_limits(empire_city *city, archive entry, bool preserve_runtime) {
+void empire_t::apply_scripted_trade_route_limits(empire_city* city, archive entry, bool preserve_runtime) {
     if (!city || !city->can_trade()) {
         return;
     }
@@ -372,7 +372,7 @@ void empire_t::load_empire_routes(archive arch) {
     });
 }
 
-static full_empire_object *begin_script_map_object(archive arch, e_empire_object type) {
+full_empire_object* empire_t::begin_script_map_object(archive arch, e_empire_object type) {
     const int idx = arch.r_int("idx", -1);
     full_empire_object *full = nullptr;
     if (idx >= 0) {
@@ -525,7 +525,7 @@ void empire_t::load_empire_enemy_armies(archive arch) {
     });
 }
 
-static bool is_trade_city(int index) {
+bool empire_t::is_trade_city(int index) {
     auto& objects = g_empire_objects;
     if (objects[index].obj.type != EMPIRE_OBJECT_CITY)
         return 0;
@@ -535,7 +535,7 @@ static bool is_trade_city(int index) {
             || objects[index].city_type == EMPIRE_CITY_FOREIGN_TRADING);
 }
 
-static int get_trade_amount_code(int index, int resource) {
+int empire_t::get_trade_amount_code(int index, int resource) {
     auto& objects = g_empire_objects;
     if (!is_trade_city(index))
         return 0;
@@ -779,7 +779,7 @@ bool empire_t::city_sells_resource(int object_id, e_resource resource, bool from
     return city->sells_resource[resource];
 }
 
-static int get_animation_offset(int image_id, int current_index) {
+int empire_t::get_animation_offset(int image_id, int current_index) {
     if (current_index <= 0)
         current_index = 1;
 

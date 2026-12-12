@@ -170,6 +170,14 @@ private:
     void load_empire_kingdome_armies(archive arch);
     void load_empire_enemy_armies(archive arch);
 
+    static int find_city_object_index(int city_name_id);
+    static void sync_city_object_size(full_empire_object* full, e_empire_city city_type);
+    static void apply_scripted_trade_route_limits(empire_city* city, archive entry, bool preserve_runtime);
+    static full_empire_object* begin_script_map_object(archive arch, e_empire_object type);
+    static bool is_trade_city(int index);
+    static int get_trade_amount_code(int index, int resource);
+    static int get_animation_offset(int image_id, int current_index);
+
     empire_city cities[MAX_CITIES] = {};
 };
 
