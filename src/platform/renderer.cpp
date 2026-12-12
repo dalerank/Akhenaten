@@ -152,6 +152,8 @@ struct renderer_data_t {
     void copy_sprite(const sprite_draw_t& sprite);
     void draw_sprite_run(const sprite_draw_t* first, size_t count);
     uint16_t current_clip_id();
+    static bool same_clip(const render_clip_t& a, const render_clip_t& b);
+    static bool same_run(const sprite_draw_t& a, const sprite_draw_t& b);
 };
 
 graphics_renderer_interface g_render;
@@ -160,7 +162,7 @@ renderer_data_t g_renderer_data;
 static void apply_texture_scale_mode(SDL_Texture* texture, bool linear);
 
 template <typename F>
-static bool defer_to_sink(F&& call) {
+bool graphics_renderer_interface::defer_to_sink(F&& call) {
     auto& data = g_renderer_data;
     if (!data.sink) {
         return false;
@@ -312,7 +314,7 @@ void renderer_data_t::apply_clip(const render_clip_t& target) {
     SDL_RenderSetClipRect(renderer, target.enabled ? &target.rect : nullptr);
 }
 
-static bool same_clip(const render_clip_t& a, const render_clip_t& b) {
+bool renderer_data_t::same_clip(const render_clip_t& a, const render_clip_t& b) {
     return a.enabled == b.enabled && (!a.enabled || SDL_memcmp(&a.rect, &b.rect, sizeof(SDL_Rect)) == 0);
 }
 
@@ -324,7 +326,7 @@ uint16_t renderer_data_t::current_clip_id() {
     return (uint16_t)(clips.size() - 1);
 }
 
-static bool same_run(const sprite_draw_t& a, const sprite_draw_t& b) {
+bool renderer_data_t::same_run(const sprite_draw_t& a, const sprite_draw_t& b) {
     return a.material == b.material && a.clip == b.clip && b.angle == 0.0;
 }
 
@@ -498,7 +500,7 @@ void graphics_renderer_interface::destroy_texture(SDL_Texture* texture) {
     }
 }
 
-static SDL_Texture* create_grayscale_texture(SDL_Texture* tx, vec2i offset, vec2i size) {
+SDL_Texture* graphics_renderer_interface::create_grayscale_texture(SDL_Texture* tx, vec2i offset, vec2i size) {
     g_renderer_data.flush_sprites();
     auto& data = g_renderer_data;
     uint32_t format;
@@ -854,7 +856,7 @@ void graphics_renderer_interface::update_custom_texture_yuv(int type, const uint
       data.custom_textures[type].texture, NULL, y_data, y_width, cb_data, cb_width, cr_data, cr_width);
 #endif
 }
-static buffer_texture* get_saved_texture_info(int texture_id) {
+buffer_texture* graphics_renderer_interface::get_saved_texture_info(int texture_id) {
     auto &data = g_renderer_data;
     if (!texture_id || data.texture_buffers.empty()) {
         return nullptr;
@@ -1131,7 +1133,7 @@ static void create_blend_texture(int type) {
     //    data.custom_textures[type].img.atlas.bitflags = (ATLAS_CUSTOM << IMAGE_ATLAS_BIT_OFFSET) | type;
 }
 
-static void set_texture_color_and_scale_mode(SDL_Texture *texture, color color, float scale) {
+void graphics_renderer_interface::set_texture_color_and_scale_mode(SDL_Texture* texture, color color, float scale) {
     if (!color) {
         color = COLOR_MASK_NONE;
     }
@@ -1219,7 +1221,7 @@ void graphics_renderer_interface::draw_texture_advanced(const image_t *img, floa
     SDL_RenderCopyEx(data.renderer, texture, &src_coords, &dst_coords, angle, NULL, SDL_FLIP_NONE);
 }
 
-static void draw_texture(const image_t *img, int x, int y, color color, float scale) {
+void graphics_renderer_interface::draw_texture(const image_t* img, int x, int y, color color, float scale) {
     g_render.draw_texture_advanced(img, (float) x, (float) y, color, scale, scale, 0.0, 0);
 }
 

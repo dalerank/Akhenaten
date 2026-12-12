@@ -14,6 +14,7 @@ struct image_t;
 struct SDL_Renderer;
 struct SDL_Window;
 struct SDL_Color;
+struct buffer_texture;
 
 enum e_custome_image_type {
     CUSTOM_IMAGE_NONE = 0,
@@ -129,6 +130,14 @@ struct graphics_renderer_interface {
 
     SDL_Renderer* renderer();
     SDL_Window* window();
+
+private:
+    template <typename F>
+    static bool defer_to_sink(F&& call);
+    static SDL_Texture* create_grayscale_texture(SDL_Texture* tx, vec2i offset, vec2i size);
+    static buffer_texture* get_saved_texture_info(int texture_id);
+    static void set_texture_color_and_scale_mode(SDL_Texture* texture, color color, float scale);
+    static void draw_texture(const image_t* img, int x, int y, color color, float scale);
 };
 
 extern graphics_renderer_interface g_render;
