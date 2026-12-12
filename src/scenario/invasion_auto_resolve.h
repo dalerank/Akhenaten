@@ -60,6 +60,14 @@ struct invasion_auto_resolve_t {
 
     // After save load: honor feature flag, sweep ghosts, reopen UI if still pending.
     void on_after_load();
+
+private:
+    static bool invasion_seq_is_kingdome_army(uint16_t seq);
+    static int count_alive_kingdome_army_figures();
+    static void kill_own_batalions_pct(int kill_percentage);
+    static int distant_pct_loss(int player_str, int enemy_str);
+    void remove_order_index(int slot_order);
+    static void close_quick_battle_ui_if_needed();
 };
 
 invasion_auto_resolve_t& invasion_auto_resolve();

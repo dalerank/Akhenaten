@@ -33,7 +33,7 @@ invasion_auto_resolve_t& invasion_auto_resolve() {
 
 // Favour bookkeeping is global (favour_only). Only skip auto-resolve ±KR for the
 // kingdom-army wave itself — not for a FOREIGN/PHARAOH wave still queued behind it.
-static bool invasion_seq_is_kingdome_army(uint16_t seq) {
+bool invasion_auto_resolve_t::invasion_seq_is_kingdome_army(uint16_t seq) {
     if (!seq) {
         return false;
     }
@@ -53,7 +53,7 @@ static bool invasion_seq_is_kingdome_army(uint16_t seq) {
 }
 
 // Alive kingdom-army figures still on the map (any invasion seq).
-static int count_alive_kingdome_army_figures() {
+int invasion_auto_resolve_t::count_alive_kingdome_army_figures() {
     int n = 0;
     for (figure *f : map_figures()) {
         if (f && f->is_alive() && figure_is_kingdome_army(f->type)) {
@@ -121,7 +121,7 @@ void invasion_despawn_by_seq(uint16_t seq) {
     formations().calculate_figures();
 }
 
-static void kill_own_batalions_pct(int kill_percentage) {
+void invasion_auto_resolve_t::kill_own_batalions_pct(int kill_percentage) {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
         formation* m = formations().get(i);
         if (!m || !m->in_use || !m->own_batalion || m->in_distant_battle) {
@@ -155,7 +155,7 @@ static void kill_own_batalions_pct(int kill_percentage) {
     formations().calculate_figures();
 }
 
-static int distant_pct_loss(int player_str, int enemy_str) {
+int invasion_auto_resolve_t::distant_pct_loss(int player_str, int enemy_str) {
     if (player_str < enemy_str) {
         return 100;
     }
@@ -269,24 +269,24 @@ void invasion_auto_resolve_t::force_outcome(uint16_t seq, e_invasion_outcome out
     invasions().force_outcome(seq, outcome);
 }
 
-static void remove_order_index(invasion_auto_resolve_t &ar, int slot_order) {
-    if (slot_order < 0 || slot_order >= ar.count) {
+void invasion_auto_resolve_t::remove_order_index(int slot_order) {
+    if (slot_order < 0 || slot_order >= count) {
         return;
     }
-    uint8_t idx = ar.order[slot_order];
-    ar.queue[idx] = {};
-    for (int i = slot_order + 1; i < ar.count; ++i) {
-        ar.order[i - 1] = ar.order[i];
+    uint8_t idx = order[slot_order];
+    queue[idx] = {};
+    for (int i = slot_order + 1; i < count; ++i) {
+        order[i - 1] = order[i];
     }
-    ar.order[ar.count - 1] = 0;
-    ar.count--;
+    order[count - 1] = 0;
+    count--;
 }
 
 static void show_quick_battle_window() {
     autoconfig_window::show("invasion_quick_battle_window");
 }
 
-static void close_quick_battle_ui_if_needed() {
+void invasion_auto_resolve_t::close_quick_battle_ui_if_needed() {
     // Only pop back to city if the quick-battle modal is on top (don't yank advisor/empire).
     if (window_manager().window_is("invasion_quick_battle_window")) {
         window_city_show();
@@ -444,7 +444,7 @@ bool invasion_auto_resolve_t::try_resolve_now(uint16_t seq) {
     }
 
     // Pop pending before despawn: calculate_figures→sweep must not cancel_vanished this wave again.
-    remove_order_index(*this, 0);
+    remove_order_index(0);
 
     // Kingdom bookkeeping is a single global slot. Zero size before poof so this wave's
     // despawn does not tally as combat kills; after despawn, restore a slot if another
@@ -496,7 +496,7 @@ void invasion_auto_resolve_t::cancel_vanished(uint16_t seq) {
         invasions().force_outcome(seq, INVASION_OUTCOME_NONE);
         // Empty hulls/escorts would otherwise linger after land troops vanished.
         despawn_sea_fleet_by_seq(seq);
-        remove_order_index(*this, i);
+        remove_order_index(i);
         if (count <= 0) {
             close_quick_battle_ui_if_needed();
         } else if (i == 0) {
