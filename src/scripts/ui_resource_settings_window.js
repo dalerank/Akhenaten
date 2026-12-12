@@ -72,32 +72,32 @@ function trade_resource_settings_window_on_help(window) {
 
 [es=(trade_resource_settings_window, import_status)]
 function trade_resource_settings_window_import_status(window) {
-    city.resources.cycle_trade_import(trade_resource_settings_window.resource)
+    emit event_player_cycle_trade_import{ resource: trade_resource_settings_window.resource }
 }
 
 [es=(trade_resource_settings_window, export_status)]
 function trade_resource_settings_window_export_status(window) {
-    city.resources.cycle_trade_export(trade_resource_settings_window.resource)
+    emit event_player_cycle_trade_export{ resource: trade_resource_settings_window.resource }
 }
 
 [es=(trade_resource_settings_window, import_dec)]
 function trade_resource_settings_window_import_dec(window) {
-    city.resources.change_trading_amount(trade_resource_settings_window.resource, -100)
+    emit event_player_change_trading_amount{ resource: trade_resource_settings_window.resource, delta: -100 }
 }
 
 [es=(trade_resource_settings_window, import_inc)]
 function trade_resource_settings_window_import_inc(window) {
-    city.resources.change_trading_amount(trade_resource_settings_window.resource, 100)
+    emit event_player_change_trading_amount{ resource: trade_resource_settings_window.resource, delta: 100 }
 }
 
 [es=(trade_resource_settings_window, export_dec)]
 function trade_resource_settings_window_export_dec(window) {
-    city.resources.change_trading_amount(trade_resource_settings_window.resource, -100)
+    emit event_player_change_trading_amount{ resource: trade_resource_settings_window.resource, delta: -100 }
 }
 
 [es=(trade_resource_settings_window, export_inc)]
 function trade_resource_settings_window_export_inc(window) {
-    city.resources.change_trading_amount(trade_resource_settings_window.resource, 100)
+    emit event_player_change_trading_amount{ resource: trade_resource_settings_window.resource, delta: 100 }
 }
 
 [es=(trade_resource_settings_window, toggle_industry)]
@@ -107,7 +107,7 @@ function trade_resource_settings_window_toggle_industry(window) {
 
 [es=(trade_resource_settings_window, stockpile_industry)]
 function trade_resource_settings_window_stockpile_industry(window) {
-    city.resources.toggle_stockpiled(trade_resource_settings_window.resource)
+    emit event_player_toggle_stockpiled{ resource: trade_resource_settings_window.resource }
 }
 
 [es=(trade_resource_settings_window, init)]

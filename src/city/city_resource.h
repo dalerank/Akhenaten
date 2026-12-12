@@ -22,6 +22,19 @@ struct event_granary_stocks_calculated {
 struct event_storageyards_remove_resource { e_resource resource; int amount; bool staffed_only = false; };
 struct event_city_remove_resource { e_resource resource; int amount; bool staffed_only = false; };
 struct event_toggle_industry_mothballed { e_resource resource; };
+struct event_player_cycle_trade_import {
+    e_resource resource;
+};
+struct event_player_cycle_trade_export {
+    e_resource resource;
+};
+struct event_player_change_trading_amount {
+    e_resource resource;
+    int delta;
+};
+struct event_player_toggle_stockpiled {
+    e_resource resource;
+};
 
 struct city_resources_t {
     uint16_t space_in_storages[RESOURCES_MAX];

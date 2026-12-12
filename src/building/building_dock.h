@@ -3,6 +3,17 @@
 #include "building/building.h"
 #include "empire/trader_handler.h"
 
+struct event_player_dock_accept_all {
+    int bid;
+};
+struct event_player_dock_accept_none {
+    int bid;
+};
+struct event_player_dock_toggle_good {
+    int bid;
+    e_resource resource;
+};
+
 class building_dock : public building_impl {
 public:
     BUILDING_METAINFO(BUILDING_DOCK, building_dock, building_impl)

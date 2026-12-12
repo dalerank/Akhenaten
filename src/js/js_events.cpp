@@ -10,6 +10,8 @@
 #include "game/mission.h"
 #include "building/building_granary.h"
 #include "building/building_storage_yard.h"
+#include "building/building_dock.h"
+#include "empire/empire.h"
 #include "figuretype/figure_rioter.h"
 #include "city/city_migration.h"
 #include "city/city_health.h"
@@ -70,6 +72,14 @@ ANK_SCRIPT_EVENT(event_festival_hold, god, type)
 ANK_SCRIPT_EVENT(event_storageyards_remove_resource, resource, amount, staffed_only)
 ANK_SCRIPT_EVENT(event_mods_info_updated, count)
 ANK_SCRIPT_EVENT(event_toggle_industry_mothballed, resource)
+ANK_SCRIPT_EVENT(event_player_cycle_trade_import, resource)
+ANK_SCRIPT_EVENT(event_player_cycle_trade_export, resource)
+ANK_SCRIPT_EVENT(event_player_change_trading_amount, resource, delta)
+ANK_SCRIPT_EVENT(event_player_toggle_stockpiled, resource)
+ANK_SCRIPT_EVENT(event_player_dock_accept_all, bid)
+ANK_SCRIPT_EVENT(event_player_dock_accept_none, bid)
+ANK_SCRIPT_EVENT(event_player_dock_toggle_good, bid, resource)
+ANK_SCRIPT_EVENT(event_player_open_trade_route, city)
 ANK_SCRIPT_EVENT(event_toggle_pause, value)
 ANK_SCRIPT_EVENT(event_app_close_requested, reserved)
 ANK_SCRIPT_EVENT(event_save_city, value)

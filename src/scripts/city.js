@@ -580,3 +580,23 @@ city.create_distant_battle = function(obj) {
 crime {
 
 }
+
+[es=event_player_cycle_trade_import]
+function city_on_player_cycle_trade_import(ev) {
+    city.resources.cycle_trade_import(ev.resource)
+}
+
+[es=event_player_cycle_trade_export]
+function city_on_player_cycle_trade_export(ev) {
+    city.resources.cycle_trade_export(ev.resource)
+}
+
+[es=event_player_change_trading_amount]
+function city_on_player_change_trading_amount(ev) {
+    city.resources.change_trading_amount(ev.resource, ev.delta)
+}
+
+[es=event_player_toggle_stockpiled]
+function city_on_player_toggle_stockpiled(ev) {
+    city.resources.toggle_stockpiled(ev.resource)
+}

@@ -9,6 +9,10 @@
 
 struct mission_id_t;
 
+struct event_player_open_trade_route {
+    int city;
+};
+
 // OG trade_recommends.txt: what the city keeps of the advisor's goods before it exports, by population.
 struct trade_recommend_row {
     int32_t population_below = 0; // 0 = no upper bound (last row)

@@ -84,3 +84,27 @@ function building_dock_highlight_waypoints(ev) {
     __map_highlight_set(building.water_access_tile(0), HIGHLIGHT_GREEN)
     __map_highlight_set(building.water_access_tile(1), HIGHLIGHT_GREEN)
 }
+
+[es=event_player_dock_accept_all]
+function building_dock_on_player_accept_all(ev) {
+    var dock = city.get_dock(ev.bid)
+    if (dock) {
+        dock.accept_all_goods()
+    }
+}
+
+[es=event_player_dock_accept_none]
+function building_dock_on_player_accept_none(ev) {
+    var dock = city.get_dock(ev.bid)
+    if (dock) {
+        dock.unaccept_all_goods()
+    }
+}
+
+[es=event_player_dock_toggle_good]
+function building_dock_on_player_toggle_good(ev) {
+    var dock = city.get_dock(ev.bid)
+    if (dock) {
+        dock.toggle_good_accepted(ev.resource)
+    }
+}

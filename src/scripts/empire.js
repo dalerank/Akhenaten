@@ -292,3 +292,11 @@ empire.get_trader = function(index) {
 empire.get_city = function(city_id) {
     return new EmpireCity(city_id)
 }
+
+[es=event_player_open_trade_route]
+function empire_on_player_open_trade_route(ev) {
+    var city = empire.get_city(ev.city)
+    city.is_open = true
+    city.empire_object.trade_route_open = 1
+    emit event_finance_request{ type: efinance_request_construction, deben: city.cost_to_open }
+}

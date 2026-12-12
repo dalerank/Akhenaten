@@ -11,14 +11,14 @@ function dock_orders_window_accept_none() {
     if (!dock_orders_window.dock) {
         return
     }
-    dock_orders_window.dock.unaccept_all_goods()
+    emit event_player_dock_accept_none{ bid: dock_orders_window.dock.id }
 }
 
 function dock_orders_window_accept_all() {
     if (!dock_orders_window.dock) {
         return
     }
-    dock_orders_window.dock.accept_all_goods()
+    emit event_player_dock_accept_all{ bid: dock_orders_window.dock.id }
 }
 
 [es=(dock_orders_window, click_item)]
@@ -26,7 +26,7 @@ function dock_orders_list_on_click_item(p) {
     if (!dock_orders_window.dock) {
         return
     }
-    dock_orders_window.dock.toggle_good_accepted(p.user_data)
+    emit event_player_dock_toggle_good{ bid: dock_orders_window.dock.id, resource: p.user_data }
 }
 
 function dock_orders_list_on_render_item(p) {
