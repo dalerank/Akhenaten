@@ -8,6 +8,7 @@
 #include "building/building_wall.h"
 #include "core/direction.h"
 #include "core/log.h"
+#include "core/xvalue.h"
 #include "figuretype/wall.h"
 #include "game/undo.h"
 #include "graphics/image.h"
@@ -49,22 +50,24 @@ static void determine_leftmost_tile() {
     }
 }
 
-static int g_view_orientation = 0;
+struct view_orientation_t {
+    int value = 0;
+};
 
 int map_view_orientation() {
-    return g_view_orientation;
+    return xvalue<view_orientation_t>::ref().value;
 }
 
 void map_view_orientation_set(int orientation) {
-    g_view_orientation = orientation;
+    xvalue<view_orientation_t>::ref().value = orientation;
 }
 
 int map_view_relative_orientation(int orientation_absolute) {
-    return (4 + orientation_absolute - g_view_orientation / 2) % 4;
+    return (4 + orientation_absolute - map_view_orientation() / 2) % 4;
 }
 
 int map_view_absolute_orientation(int orientation_relative) {
-    return (4 + orientation_relative + g_view_orientation / 2) % 4;
+    return (4 + orientation_relative + map_view_orientation() / 2) % 4;
 }
 
 void map_orientation_change(int counter_clockwise) {
