@@ -28,21 +28,21 @@ static const int RANDOM_EVENT_PROBABILITY[128]
      6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 6, 0, 0,
      0, 7, 0, 1, 6, 0, 0, 0, 0, 0, 2, 0, 0, 4, 0, 0, 0, 0, 3, 0, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0};
 
-static void raise_wages(void) {
+void event_manager_t::raise_wages(void) {
     if (scenario().random_events.raise_wages) {
         if (city_finance().raise_wages_kingdome())
             events::emit(event_message{ true, "message_kingdome_raises_wages", 0, 0, SOURCE_LOCATION });
     }
 }
 
-static void lower_wages(void) {
+void event_manager_t::lower_wages(void) {
     if (scenario().random_events.lower_wages) {
         if (city_finance().lower_wages_kingdome())
             events::emit(event_message{ true, "message_kingdome_lowers_wages", 0, 0, SOURCE_LOCATION });
     }
 }
 
-static void disrupt_land_trade(void) {
+void event_manager_t::disrupt_land_trade(void) {
     if (scenario().random_events.land_trade_problem) {
         if (city_trade().has_land_route()) {
             city_trade().start_land_problems(48);
@@ -55,7 +55,7 @@ static void disrupt_land_trade(void) {
     }
 }
 
-static void disrupt_sea_trade(void) {
+void event_manager_t::disrupt_sea_trade(void) {
     if (scenario().random_events.sea_trade_problem) {
         if (city_trade().has_sea_route()) {
             city_trade().start_sea_problems(48);
@@ -64,7 +64,7 @@ static void disrupt_sea_trade(void) {
     }
 }
 
-static void contaminate_water(void) {
+void event_manager_t::contaminate_water(void) {
     if (scenario().random_events.contaminated_water) {
         const int population = city_population().current;
         if (population > 200) {
@@ -83,7 +83,7 @@ static void contaminate_water(void) {
     }
 }
 
-static void destroy_copper_mine() {
+void event_manager_t::destroy_copper_mine() {
     if (!scenario().random_events.copper_mine_collapsed) {
         return;
     }
@@ -97,7 +97,7 @@ static void destroy_copper_mine() {
     messages::popup("message_copper_mine_collaped", 0, b->tile.grid_offset());
 }
 
-static void destroy_clay_pit(void) {
+void event_manager_t::destroy_clay_pit(void) {
     if (!scenario().random_events.clay_pit_flooded) {
         return;
     }

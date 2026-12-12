@@ -396,4 +396,11 @@ private:
     static void gift_finish(event_ph_t& e);
     static void gift_start(event_ph_t& e);
     static void invasion_attack(event_ph_t& e);
+    static void raise_wages();
+    static void lower_wages();
+    static void disrupt_land_trade();
+    static void disrupt_sea_trade();
+    static void contaminate_water();
+    static void destroy_copper_mine();
+    static void destroy_clay_pit();
 };
