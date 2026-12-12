@@ -88,7 +88,7 @@ function hold_festival_window_on_help(window) {
 [es=(hold_festival_window, festival_schedule_ok)]
 function hold_festival_window_festival_schedule_ok(ev) {
     if (!city.finance.is_out_of_money) {
-        city.festival.schedule()
+        emit event_player_schedule_festival{ god: city.festival.selected_god, size: city.festival.selected_size, theme: city.festival.selected_theme || 0, cult: city.festival.selected_cult || 0 }
     }
     if (hold_festival_window.on_close_cb) {
         hold_festival_window.on_close_cb()

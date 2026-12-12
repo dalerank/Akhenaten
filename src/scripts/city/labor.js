@@ -42,3 +42,8 @@ function city_warnings_needs_more_workers() {
         city.warnings.add("#city_needs_more_workers")
     }
 }
+
+[es=event_player_set_labor_priority]
+function city_labor_on_player_set_priority(ev) {
+    city.labor.set_priority(ev.category, ev.priority)
+}

@@ -6,6 +6,11 @@
 
 struct building;
 
+struct event_player_set_labor_priority {
+    int category;
+    int priority;
+};
+
 struct labor_category {
     int workers_needed;
     int workers_allocated;

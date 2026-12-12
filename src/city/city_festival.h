@@ -15,6 +15,12 @@ enum e_festival_type : uint8_t {
 };
 
 struct event_festival_hold { e_god god; e_festival_type type; };
+struct event_player_schedule_festival {
+    e_god god;
+    int size;
+    int theme;
+    int cult;
+};
 
 struct city_festival_t : public game_system {
     ANK_ESID(city_festival)

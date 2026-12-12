@@ -16,6 +16,7 @@
 #include "city/city_migration.h"
 #include "city/city_health.h"
 #include "city/city_festival.h"
+#include "city/city_labor.h"
 #include "city/city_victory.h"
 #include "city/city_religion.h"
 #include "city/city_resource.h"
@@ -69,6 +70,8 @@ ANK_SCRIPT_EVENT(event_finance_change_tax, value)
 ANK_SCRIPT_EVENT(event_finance_donation, amount)
 ANK_SCRIPT_EVENT(event_finance_request, type, deben)
 ANK_SCRIPT_EVENT(event_festival_hold, god, type)
+ANK_SCRIPT_EVENT(event_player_schedule_festival, god, size, theme, cult)
+ANK_SCRIPT_EVENT(event_player_set_labor_priority, category, priority)
 ANK_SCRIPT_EVENT(event_storageyards_remove_resource, resource, amount, staffed_only)
 ANK_SCRIPT_EVENT(event_mods_info_updated, count)
 ANK_SCRIPT_EVENT(event_toggle_industry_mothballed, resource)

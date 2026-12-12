@@ -60,11 +60,9 @@ city.festival.select_size = function(size) {
     return true
 }
 
-city.festival.schedule = function() {
+city.festival.schedule = function(god, size, theme, cult) {
 	city.festival.calculate_costs()
 	var population = city.population
-	var god = city.festival.selected_god
-	var size = city.festival.selected_size
 	var cost = 0
 	var months = 0
 	if (size === 1) {
@@ -83,8 +81,8 @@ city.festival.schedule = function() {
 	__city_festival.planned_size = size
 	__city_festival.months_till_next = months
 	if (typeof __city_local_cults !== "undefined") {
-		__city_local_cults.planned_theme = city.festival.selected_theme || 0
-		__city_local_cults.planned_cult = city.festival.selected_cult || 0
+		__city_local_cults.planned_theme = theme
+		__city_local_cults.planned_cult = cult
 	}
 
 	emit event_finance_request{ type: efinance_request_festival, deben: cost }
@@ -92,4 +90,9 @@ city.festival.schedule = function() {
 	if (size === 3 && beer > 0) {
 		emit event_storageyards_remove_resource{ resource: RESOURCE_BEER, amount: beer }
 	}
+}
+
+[es=event_player_schedule_festival]
+function city_festival_on_player_schedule(ev) {
+    city.festival.schedule(ev.god, ev.size, ev.theme, ev.cult)
 }

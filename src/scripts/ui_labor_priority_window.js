@@ -25,7 +25,7 @@ labor_priority_window {
 
 [es=(labor_priority_window, no_priority)]
 function no_priority_event() {
-    city.labor.set_priority(labor_priority_window.category, 0)
+    emit event_player_set_labor_priority{ category: labor_priority_window.category, priority: 0 }
     window_go_back()
 }
 
@@ -50,7 +50,7 @@ function labor_priority_window_draw(window) {
         }
 
         if (ui.button({ text: String(i + 1), pos: pos, size: size, font: btn.font, flags: flags }) == ui.button_clicked) {
-            city.labor.set_priority(labor_priority_window.category, i + 1)
+            emit event_player_set_labor_priority{ category: labor_priority_window.category, priority: i + 1 }
             window_go_back()
         }
 
