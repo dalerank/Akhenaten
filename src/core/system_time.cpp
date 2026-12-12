@@ -1,11 +1,15 @@
 #include "core/system_time.h"
 
-static time_millis current_time;
+#include "core/xvalue.h"
+
+struct system_time_t {
+    time_millis current = 0;
+};
 
 time_millis time_get_millis(void) {
-    return current_time;
+    return xvalue<system_time_t>::ref().current;
 }
 
 void time_set_millis(time_millis millis) {
-    current_time = millis;
+    xvalue<system_time_t>::ref().current = millis;
 }
