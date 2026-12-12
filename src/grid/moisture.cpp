@@ -5,12 +5,19 @@
 #include "tiles.h"
 #include "io/io_buffer.h"
 #include "core/log.h"
+#include "core/xvalue.h"
 
 #include <algorithm>
 
 
-static uint8_t s_moisture_profile[17] = {0};
-static int s_map_grass_radius = 4;
+struct moisture_profile_t {
+    uint8_t levels[17] = {0};
+    int grass_radius = 4;
+};
+
+static moisture_profile_t& moisture_profile() {
+    return xvalue<moisture_profile_t>::ref();
+}
 
 uint8_t map_moisture_get(int grid_offset) {
     return grids().get(e_grid_id::moisture).get(grid_offset);
@@ -63,7 +70,7 @@ static void recompute_moisture_tile(int grid_offset) {
         return;
     }
     int d = distance_to_water(tile2i(grid_offset), 16);
-    uint8_t m = (d >= 1 && d <= 16) ? s_moisture_profile[d] : 0;
+    uint8_t m = (d >= 1 && d <= 16) ? moisture_profile().levels[d] : 0;
     grids().get(e_grid_id::moisture).set(grid_offset, m);
 }
 
@@ -72,7 +79,7 @@ void map_moisture_update_region(tile2i tmin, tile2i tmax) {
 }
 
 int map_moisture_band_radius() {
-    return s_map_grass_radius;
+    return moisture_profile().grass_radius;
 }
 
 void map_moisture_recompute_profile() {
@@ -151,18 +158,18 @@ void map_moisture_recompute_profile() {
     }
 
     for (int d = 0; d < 17; ++d) {
-        s_moisture_profile[d] = 0;
+        moisture_profile().levels[d] = 0;
     }
 
     if (band_radius == 0) {
         // Waterless / grassless map — seed a synthetic fallback so the
         // brush still produces a reasonable band if the user later paints
         // water. Levels 12 → 9 → 6 → 3 = bytes 95 → 71 → 47 → 23.
-        s_moisture_profile[1] = 95;
-        s_moisture_profile[2] = 71;
-        s_moisture_profile[3] = 47;
-        s_moisture_profile[4] = 23;
-        s_map_grass_radius = 4;
+        moisture_profile().levels[1] = 95;
+        moisture_profile().levels[2] = 71;
+        moisture_profile().levels[3] = 47;
+        moisture_profile().levels[4] = 23;
+        moisture_profile().grass_radius = 4;
         return;
     }
 
@@ -178,17 +185,17 @@ void map_moisture_recompute_profile() {
             level = (11 * (taper_span - taper_d + 1) + taper_span / 2) / taper_span;
             level = std::clamp(level, 1, 11);
         }
-        s_moisture_profile[d] = static_cast<uint8_t>(MOISTURE_GRASS + 8 * (level - 1));
+        moisture_profile().levels[d] = static_cast<uint8_t>(MOISTURE_GRASS + 8 * (level - 1));
     }
 
-    s_map_grass_radius = std::clamp(band_radius, 2, 16);
+    moisture_profile().grass_radius = std::clamp(band_radius, 2, 16);
 
     // TEMPORARY DIAGNOSTIC: paste these lines back if the painted gradient
     // looks wrong. Per-ring counts of empty-land tiles, level-12 tiles, any
     // grass, and the final profile byte the brush will write at each ring.
-    logs::info("[moisture] plateau=%d band=%d radius=%d", plateau_width, band_radius, s_map_grass_radius);
+    logs::info("[moisture] plateau=%d band=%d radius=%d", plateau_width, band_radius, moisture_profile().grass_radius);
     for (int d = 1; d <= 16; ++d) {
-        logs::info("[moisture]  d=%2d  total=%5d  lvl12=%5d  grass=%5d  profile=%3d",
-                   d, total_count[d], level12_count[d], grass_count[d], (int)s_moisture_profile[d]);
+        logs::info("[moisture]  d=%2d  total=%5d  lvl12=%5d  grass=%5d  profile=%3d", d, total_count[d],
+          level12_count[d], grass_count[d], (int)moisture_profile().levels[d]);
     }
 }
