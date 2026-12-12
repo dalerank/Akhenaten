@@ -1976,67 +1976,6 @@ void event_manager_t::process_events() {
     }
 }
 
-static const uint8_t* skip_non_digits(const uint8_t* str) {
-    int safeguard = 0;
-    while (1) {
-        if (++safeguard >= 1000)
-            break;
-
-        if ((*str >= '0' && *str <= '9') || *str == '-')
-            break;
-
-        str++;
-    }
-    return str;
-}
-static const uint8_t* get_value(const uint8_t* ptr, const uint8_t* end_ptr, int* value) {
-    ptr = skip_non_digits(ptr);
-    *value = string_to_int(ptr);
-    ptr += index_of(ptr, ',', (int)(end_ptr - ptr));
-    return ptr;
-}
-
-static int next_skipping_lines_counter = 0;
-static bool is_line_standalone_group(pcstr start_of_line, int size) {
-    if (next_skipping_lines_counter > 0) {
-        next_skipping_lines_counter--;
-        return false;
-    }
-    if (index_of_string(start_of_line, "_A", size)) {
-        next_skipping_lines_counter = 2;
-        return true;
-    }
-    return true;
-
-    //    int i_P = index_of_string(start_of_line, term_1, ptr - start_of_line);
-    //    int i_P_A = index_of_string(start_of_line, term_2, ptr - start_of_line);
-    //    int i_P_xx = index_of_string(start_of_line, term_3, ptr - start_of_line);
-
-    //    int i_P_B = index_of_string(start_of_line, _P_B, size);
-    //    int i_P_C = index_of_string(start_of_line, _P_C, size);
-    //    int i_C_B = index_of_string(start_of_line, _C_B, size);
-    //    int i_C_C = index_of_string(start_of_line, _C_C, size);
-    //
-    //    if (i_P_B > 0 || i_P_C > 0 || i_C_B > 0 || i_C_C > 0)
-    //        return false;
-    //
-    //    if (index_of_string(start_of_line, (const uint8_t*)"_A", size))
-    //        return true;
-    //
-    //    if (index_of_string(start_of_line, (const uint8_t*)"_P", size))
-    //        return true;
-    //
-    //    if (index_of_string(start_of_line, (const uint8_t*)"_C", size))
-    //        return true;
-    //
-    //    if (index_of_string(start_of_line, (const uint8_t*)"_B", size))
-    //        return false;
-    //    if (index_of_string(start_of_line, (const uint8_t*)"_C", size))
-    //        return false;
-    //
-    //    return true;
-}
-
 class scenario_event_manager_system : public sim_system {
 public:
     const char* name() const override { return "scenario_event_manager"; }
