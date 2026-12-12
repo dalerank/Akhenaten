@@ -15,13 +15,33 @@ struct population_milestone {
 };
 ANK_CONFIG_STRUCT(population_milestone, pop, title, message)
 
+enum e_house_goods_demand : uint8_t {
+    HOUSE_DEMAND_POTTERY,
+    HOUSE_DEMAND_JEWELRY,
+    HOUSE_DEMAND_LINEN,
+    HOUSE_DEMAND_BEER,
+    HOUSE_DEMAND_COUNT
+};
+
+struct population_deaths_row {
+    uint8_t health_min;
+    xstring hint;
+    std::array<int8_t, 10> per_age_decennium;
+};
+ANK_CONFIG_STRUCT(population_deaths_row, health_min, hint, per_age_decennium)
+
 struct city_population_rules_t {
     std::array<int8_t, 10> births_per_age_decennium = { 0, 3, 16, 9, 2, 0, 0, 0, 0, 0 };
     svector<population_milestone, 16> milestones;
+    svector<population_deaths_row, 11> deaths_per_health;
 };
-ANK_CONFIG_STRUCT(city_population_rules_t, births_per_age_decennium, milestones);
+ANK_CONFIG_STRUCT(city_population_rules_t, births_per_age_decennium, milestones, deaths_per_health);
 
 struct city_population_t {
+    static constexpr int max_age = 100;
+    static constexpr int age_decennia = 10;
+    static constexpr int monthly_history = 2400;
+
     int32_t current;
     int32_t last_day_current;
     int32_t last_year;
@@ -29,14 +49,14 @@ struct city_population_t {
     int32_t academy_age;
     int32_t working_age;
     struct {
-        std::array<int32_t, 2400> values;
+        std::array<int32_t, monthly_history> values;
         int32_t next_index;
         int32_t count;
     } monthly;
-    std::array<uint16_t, 100> at_age;
+    std::array<uint16_t, max_age> at_age;
     std::array<uint16_t, HOUSE_LEVEL_MAX> at_level;
     std::array<uint16_t, HOUSE_LEVEL_MAX> housing_type_counts;
-    std::array<uint16_t, 4> houses_demanding_goods;
+    std::array<uint16_t, HOUSE_DEMAND_COUNT> houses_demanding_goods;
 
     int32_t yearly_update_requested;
     int32_t yearly_births;
@@ -82,6 +102,7 @@ private:
     friend class population_sim_system;
 
     bool is_counted_house(const building_house* house) const;
+    int death_percentage(int health, int decennium) const;
     void recalculate();
     void update_room();
     void update_day();

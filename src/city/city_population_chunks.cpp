@@ -10,15 +10,15 @@ void city_population_chunk::bind_data(io_buffer* iob) {
     iob->bind(BIND_SIGNATURE_INT32, &city_population().academy_age);
     iob->bind(BIND_SIGNATURE_INT32, &city_population().total_capacity);
     iob->bind(BIND_SIGNATURE_INT32, &city_population().room_in_houses);
-    for (int i = 0; i < 2400; i++) {
+    for (int i = 0; i < city_population_t::monthly_history; i++) {
         iob->bind(BIND_SIGNATURE_INT32, &city_population().monthly.values[i]);
     }
     iob->bind(BIND_SIGNATURE_INT32, &city_population().monthly.next_index);
     iob->bind(BIND_SIGNATURE_INT32, &city_population().monthly.count);
-    for (int i = 0; i < 100; i++) {
+    for (int i = 0; i < city_population_t::max_age; i++) {
         iob->bind(BIND_SIGNATURE_UINT16, &city_population().at_age[i]);
     }
-    for (int i = 0; i < 20; i++) {
+    for (int i = 0; i < HOUSE_LEVEL_MAX; i++) {
         iob->bind(BIND_SIGNATURE_UINT16, &city_population().at_level[i]);
     }
     iob->bind(BIND_SIGNATURE_INT32, &city_population().yearly_births);

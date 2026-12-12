@@ -156,7 +156,7 @@ int __city_population_at_month(int max_months, int month) {
 ANK_FUNCTION_2(__city_population_at_month)
 
 int __city_population_at_age(int index) {
-    if (index < 0 || index >= 100) {
+    if (index < 0 || index >= city_population_t::max_age) {
         return 0;
     }
     return city_population().at_age[index];
@@ -190,7 +190,7 @@ int __city_count_houses_at_least(int min_level) {
 ANK_FUNCTION_1(__city_count_houses_at_least)
 
 int __city_houses_demanding_goods_at(int index) {
-    if (index < 0 || index > 3) {
+    if (index < 0 || index >= HOUSE_DEMAND_COUNT) {
         return 0;
     }
     return city_population().houses_demanding_goods[index];

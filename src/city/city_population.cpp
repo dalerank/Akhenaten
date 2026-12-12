@@ -25,18 +25,6 @@
 
 city_population_rules_t ANK_VARIABLE(city_population_rules);
 
-static const int DEATHS_PER_HEALTH_PER_AGE_DECENNIUM[11][10] = {{20, 10, 5, 10, 20, 30, 50, 85, 100, 100},
-                                                                {15, 8, 4, 8, 16, 25, 45, 70, 90, 100},
-                                                                {10, 6, 2, 6, 12, 20, 30, 55, 80, 90},
-                                                                {5, 4, 0, 4, 8, 15, 25, 40, 65, 80},
-                                                                {3, 2, 0, 2, 6, 12, 20, 30, 50, 70},
-                                                                {2, 0, 0, 0, 4, 8, 15, 25, 40, 60},
-                                                                {1, 0, 0, 0, 2, 6, 12, 20, 30, 50},
-                                                                {0, 0, 0, 0, 0, 4, 8, 15, 20, 40},
-                                                                {0, 0, 0, 0, 0, 2, 6, 10, 15, 30},
-                                                                {0, 0, 0, 0, 0, 0, 4, 5, 10, 20},
-                                                                {0, 0, 0, 0, 0, 0, 0, 2, 5, 10}};
-
 city_population_t& city_population() {
     return xvalue<city_population_t>::ref();
 }
@@ -174,7 +162,7 @@ void city_population_t::remove_from_census(int num_people) {
     int index = 0;
     int empty_buckets = 0;
     // remove people randomly up to age 63
-    while (num_people > 0 && empty_buckets < 100) {
+    while (num_people > 0 && empty_buckets < max_age) {
         int age = random_from_pool(index++) & 0x3f;
         if (at_age[age] <= 0)
             empty_buckets++;
@@ -187,7 +175,7 @@ void city_population_t::remove_from_census(int num_people) {
     // if random didn't work: remove from age 10 and up
     empty_buckets = 0;
     int age = 10;
-    while (num_people > 0 && empty_buckets < 100) {
+    while (num_people > 0 && empty_buckets < max_age) {
         if (at_age[age] <= 0)
             empty_buckets++;
         else {
@@ -196,7 +184,7 @@ void city_population_t::remove_from_census(int num_people) {
             empty_buckets = 0;
         }
         age++;
-        if (age >= 100)
+        if (age >= max_age)
             age = 0;
     }
 }
@@ -231,7 +219,7 @@ int city_population_t::average_age() const {
     }
 
     int age_sum = 0;
-    for (int i = 0; i < 100; i++) {
+    for (int i = 0; i < max_age; i++) {
         age_sum += (at_age[i] * i);
     }
     return age_sum / total;
@@ -284,7 +272,7 @@ void city_population_t::calculate_educational_age() {
 
 void city_population_t::record_monthly() {
     monthly.values[monthly.next_index++] = current;
-    if (monthly.next_index >= 2400)
+    if (monthly.next_index >= monthly_history)
         monthly.next_index = 0;
 
     ++monthly.count;
@@ -300,24 +288,24 @@ void city_population_t::update_day() {
 int city_population_t::at_month(int max_months, int month) const {
     int start_offset = 0;
     if (monthly.count > max_months) {
-        start_offset = monthly.count + 2400 - max_months;
+        start_offset = monthly.count + monthly_history - max_months;
     }
 
-    int index = (start_offset + month) % 2400;
+    int index = (start_offset + month) % monthly_history;
     return monthly.values[index];
 }
 
 void city_population_t::yearly_advance_ages_and_calculate_deaths() {
-    int aged100 = at_age[99];
-    for (int age = 99; age > 0; age--) {
+    int aged100 = at_age[max_age - 1];
+    for (int age = max_age - 1; age > 0; age--) {
         at_age[age] = at_age[age - 1];
     }
 
     at_age[0] = 0;
     yearly_deaths = 0;
-    for (int decennium = 9; decennium >= 0; decennium--) {
+    for (int decennium = age_decennia - 1; decennium >= 0; decennium--) {
         int people = get_people_in_age_decennium(decennium);
-        int death_percentage = DEATHS_PER_HEALTH_PER_AGE_DECENNIUM[city_health().value / 10][decennium];
+        int death_percentage = this->death_percentage(city_health().value, decennium);
         int deaths = calc_adjust_with_percentage(people, death_percentage);
         int removed = remove_from_houses(deaths + aged100);
 
@@ -337,7 +325,7 @@ void city_population_t::yearly_advance_ages_and_calculate_deaths() {
 
 void city_population_t::yearly_calculate_births() {
     yearly_births = 0;
-    for (int decennium = 9; decennium >= 0; decennium--) {
+    for (int decennium = age_decennia - 1; decennium >= 0; decennium--) {
         int people = get_people_in_age_decennium(decennium);
         int births = calc_adjust_with_percentage<int>(people, city_population_rules.births_per_age_decennium[decennium]);
         int added = add_to_houses(births);
@@ -367,6 +355,16 @@ int city_population_t::total_housing_buildings() const {
     return total;
 }
 
+int city_population_t::death_percentage(int health, int decennium) const {
+    int percentage = 0;
+    for (const auto& row : city_population_rules.deaths_per_health) {
+        if (row.health_min <= health) {
+            percentage = row.per_age_decennium[decennium];
+        }
+    }
+    return percentage;
+}
+
 bool city_population_t::is_counted_house(const building_house* house) const {
     const e_building_state state = house->state();
     return state != BUILDING_STATE_UNUSED && state != BUILDING_STATE_UNDO && state != BUILDING_STATE_DELETED_BY_GAME
@@ -374,26 +372,24 @@ bool city_population_t::is_counted_house(const building_house* house) const {
 }
 
 void city_population_t::houses_demanding_goods_fill_from() {
-    for (int i = 0; i <= 3; i++) {
-        houses_demanding_goods[i] = 0;
-    }
+    houses_demanding_goods.fill(0);
 
-    for (int i = 0; i <= 19; i++) {
+    for (int i = 0; i < HOUSE_LEVEL_MAX; i++) {
         const auto &model = building_house::get_model(i);
         if (model.pottery) {
-            houses_demanding_goods[0] += housing_type_counts[i];
+            houses_demanding_goods[HOUSE_DEMAND_POTTERY] += housing_type_counts[i];
         }
 
         if (model.jewelry) {
-            houses_demanding_goods[1] += housing_type_counts[i];
+            houses_demanding_goods[HOUSE_DEMAND_JEWELRY] += housing_type_counts[i];
         }
 
         if (model.linen) {
-            houses_demanding_goods[2] += housing_type_counts[i];
+            houses_demanding_goods[HOUSE_DEMAND_LINEN] += housing_type_counts[i];
         }
 
         if (model.beer) {
-            houses_demanding_goods[3] += housing_type_counts[i];
+            houses_demanding_goods[HOUSE_DEMAND_BEER] += housing_type_counts[i];
         }
     }
 }
