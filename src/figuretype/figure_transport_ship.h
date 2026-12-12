@@ -5,6 +5,37 @@
 
 water_dest map_water_get_wharf_for_new_transport_ship(figure &boat);
 
+struct event_player_transport_embark {
+    int fid;
+    int formation_id;
+};
+struct event_player_transport_sail_to_landing {
+    int fid;
+    tile2i water;
+    tile2i land;
+};
+struct event_player_transport_move_to_wharf {
+    int fid;
+    int wharf_id;
+    tile2i dock;
+};
+struct event_player_transport_move_to_tile {
+    int fid;
+    tile2i tile;
+};
+struct event_player_transport_hold {
+    int fid;
+};
+struct event_player_transport_evade {
+    int fid;
+};
+struct event_player_transport_repair {
+    int fid;
+};
+struct event_player_transport_return {
+    int fid;
+};
+
 enum e_transport_ship_action {
     ACTION_211_TRANSPORT_SHIP_WAITING = 211,              // OG WAITING
     ACTION_212_TRANSPORT_SHIP_GOING_TO_WHARF = 212,       // sail to home transport wharf

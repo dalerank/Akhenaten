@@ -6,6 +6,19 @@ struct event_player_warship_set_order {
     int fid;
     int order;
 };
+struct event_player_warship_attack {
+    int fid;
+    int target_id;
+};
+struct event_player_warship_move_to_wharf {
+    int fid;
+    int wharf_id;
+    tile2i dock;
+};
+struct event_player_warship_move_to_tile {
+    int fid;
+    tile2i tile;
+};
 
 enum e_warship_action {
     ACTION_8_WARSHIP_WAITING = 8,

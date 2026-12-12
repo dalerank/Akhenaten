@@ -64,7 +64,7 @@ void window_city_military_order(e_hotkey_action action, bool from_info) {
 
     if (action == HOTKEY_LEGION_RETURN_TO_FORT) {
         if (!m->is_at_fort) {
-            m->return_home();
+            events::emit(event_player_formation_return_home{formation_id});
             window_city_show();
         }
         return;
@@ -75,7 +75,7 @@ void window_city_military_order(e_hotkey_action action, bool from_info) {
         return;
     }
 
-    m->change_layout(layout);
+    events::emit(event_player_formation_change_layout{formation_id, layout});
     if (!from_info) {
         return;
     }
@@ -98,12 +98,12 @@ bool window_city_military_click(int legion_formation_id, tile2i tile) {
 
     int other_formation_id = formations().batalion_at_building(tile.grid_offset());
     if (other_formation_id && other_formation_id == legion_formation_id) {
-        m->return_home();
+        events::emit(event_player_formation_return_home{legion_formation_id});
     } else if (invasion_auto_resolve_target_blocked(tile)) {
         // March onto a frozen pending wave  blocked; reposition elsewhere OK.
         events::emit(event_city_warning{"#warning_auto_resolve_orders_blocked"});
     } else {
-        m->move_to(tile);
+        events::emit(event_player_formation_move_to{legion_formation_id, tile});
         sound_speech().play_file("Wavs/WEAPON.WAV");
     }
 

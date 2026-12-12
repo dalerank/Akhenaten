@@ -906,3 +906,19 @@ void figure_warship::move_to_wharf(int wharf_building_id, tile2i dock_tile) {
     route_remove();
     advance_action(ACTION_11_WARSHIP_SAILING);
 }
+
+static void figure_warship_subscribe_events() {
+    events::subscribe([](event_player_warship_attack ev) {
+        if (auto* w = smart_cast<figure_warship>(::figure_get(ev.fid)))
+            w->attack_target(ev.target_id);
+    });
+    events::subscribe([](event_player_warship_move_to_wharf ev) {
+        if (auto* w = smart_cast<figure_warship>(::figure_get(ev.fid)))
+            w->move_to_wharf(ev.wharf_id, ev.dock);
+    });
+    events::subscribe([](event_player_warship_move_to_tile ev) {
+        if (auto* w = smart_cast<figure_warship>(::figure_get(ev.fid)))
+            w->move_to_tile(ev.tile);
+    });
+}
+static events::session_subscriber g_figure_warship_session(&figure_warship_subscribe_events);

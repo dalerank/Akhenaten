@@ -273,3 +273,12 @@ void formations_t::decrease_soldiers_damage() {
         }
     }
 }
+
+static void formation_batalion_subscribe_events() {
+    events::subscribe([](event_player_formation_return_home ev) { formations().get(ev.formation_id)->return_home(); });
+    events::subscribe([](event_player_formation_change_layout ev) {
+        formations().get(ev.formation_id)->change_layout((e_formation_layout)ev.layout);
+    });
+    events::subscribe([](event_player_formation_move_to ev) { formations().get(ev.formation_id)->move_to(ev.tile); });
+}
+static events::session_subscriber g_formation_batalion_session(&formation_batalion_subscribe_events);

@@ -7,6 +7,7 @@
 #include "city/city_figures.h"
 #include "city/object_info.h"
 #include "figuretype/figure_war_ship.h"
+#include "game/game_events.h"
 #include "window/window_info.h"
 #include "building/building_warship_wharf.h"
 #include "figuretype/figure_enemy_transport.h"
@@ -27,29 +28,29 @@ void window_city_warship_order(e_hotkey_action action, bool from_info) {
 
     switch (action) {
     case HOTKEY_WARSHIP_HOLD:
-        ship->set_order(figure_warship::e_order_hold_position);
+        events::emit(event_player_warship_set_order{figure_id, figure_warship::e_order_hold_position});
         window_city_mode_show({CITY_MODE_WARSHIP, figure_id});
         break;
     case HOTKEY_WARSHIP_PATROL:
-        ship->set_order(figure_warship::e_order_engage_nearby);
+        events::emit(event_player_warship_set_order{figure_id, figure_warship::e_order_engage_nearby});
         window_city_mode_show({CITY_MODE_WARSHIP, figure_id});
         break;
     case HOTKEY_WARSHIP_HUNT:
-        ship->set_order(figure_warship::e_order_seek_and_destroy);
+        events::emit(event_player_warship_set_order{figure_id, figure_warship::e_order_seek_and_destroy});
         window_city_show();
         break;
     case HOTKEY_WARSHIP_REPAIR:
         if (!ship->base.damage) {
             return;
         }
-        ship->set_order(figure_warship::e_order_repair);
+        events::emit(event_player_warship_set_order{figure_id, figure_warship::e_order_repair});
         window_city_mode_show({CITY_MODE_WARSHIP, figure_id});
         break;
     case HOTKEY_WARSHIP_RETURN:
         if (ship->action_state() == ACTION_20_WARSHIP_DOCKED) {
             return;
         }
-        ship->set_order(figure_warship::e_order_goto_wharf);
+        events::emit(event_player_warship_set_order{figure_id, figure_warship::e_order_goto_wharf});
         window_city_show();
         break;
     default:
@@ -77,7 +78,7 @@ bool window_city_warship_click(int warship_figure_id, tile2i tile) {
         figure* target = ::figure_get(target_id);
         if (target->state == FIGURE_STATE_ALIVE
             && (smart_cast<figure_enemy_transport>(target) || smart_cast<figure_enemy_warship>(target))) {
-            w->attack_target(target_id);
+            events::emit(event_player_warship_attack{warship_figure_id, target_id});
             return true;
         }
         target_id = (target_id != target->next_figure) ? target->next_figure : 0;
@@ -92,7 +93,7 @@ bool window_city_warship_click(int warship_figure_id, tile2i tile) {
             if (wharf) {
                 tile2i dock = wharf->get_water_access_tiles().point_a;
                 if (dock.valid()) {
-                    w->move_to_wharf(wharf->id(), dock);
+                    events::emit(event_player_warship_move_to_wharf{warship_figure_id, wharf->id(), dock});
                     return true;
                 }
             }
@@ -104,7 +105,7 @@ bool window_city_warship_click(int warship_figure_id, tile2i tile) {
         return true;
     }
 
-    w->move_to_tile(tile);
+    events::emit(event_player_warship_move_to_tile{warship_figure_id, tile});
     return true;
 }
 

@@ -6,6 +6,7 @@
 #include "city/city_figures.h"
 #include "city/object_info.h"
 #include "figuretype/figure_transport_ship.h"
+#include "game/game_events.h"
 #include "window/window_info.h"
 #include "building/building_transport_wharf.h"
 #include "figure/formation.h"
@@ -56,7 +57,7 @@ bool window_city_transport_click(int transport_figure_id, e_transport_pick_mode 
     case TRANSPORT_PICK_FORMATION: {
         const int formation_id = window_city_transport_embark_formation(tile);
         if (formation_id > 0) {
-            ship->embark_formation(formation_id);
+            events::emit(event_player_transport_embark{transport_figure_id, formation_id});
         }
         return true;
     }
@@ -108,7 +109,7 @@ bool window_city_transport_click(int transport_figure_id, e_transport_pick_mode 
             }
         }
         if (water.valid() && land_order.valid()) {
-            ship->sail_to_landing(water, land_order);
+            events::emit(event_player_transport_sail_to_landing{transport_figure_id, water, land_order});
         }
         return true;
     }
@@ -122,7 +123,7 @@ bool window_city_transport_click(int transport_figure_id, e_transport_pick_mode 
                 if (wharf) {
                     tile2i dock = wharf->get_water_access_tiles().point_a;
                     if (dock.valid()) {
-                        ship->move_to_wharf(wharf->id(), dock);
+                        events::emit(event_player_transport_move_to_wharf{transport_figure_id, wharf->id(), dock});
                         return true;
                     }
                 }
@@ -131,7 +132,7 @@ bool window_city_transport_click(int transport_figure_id, e_transport_pick_mode 
 
         if (tile.valid() && map_terrain_is(tile, TERRAIN_WATER | TERRAIN_DEEPWATER)
             && !map_terrain_is(tile, TERRAIN_BUILDING)) {
-            ship->move_to_tile(tile);
+            events::emit(event_player_transport_move_to_tile{transport_figure_id, tile});
         }
         return true;
     }
@@ -150,11 +151,11 @@ void window_city_transport_order(e_hotkey_action action, bool from_info) {
 
     switch (action) {
     case HOTKEY_TRANSPORT_HOLD:
-        ship->set_hold_order();
+        events::emit(event_player_transport_hold{figure_id});
         window_city_mode_show({CITY_MODE_TRANSPORT, figure_id, TRANSPORT_PICK_MOVE});
         break;
     case HOTKEY_TRANSPORT_EVADE:
-        ship->set_evade_order();
+        events::emit(event_player_transport_evade{figure_id});
         window_city_show();
         break;
     case HOTKEY_TRANSPORT_TO_LEGION:
@@ -168,11 +169,11 @@ void window_city_transport_order(e_hotkey_action action, bool from_info) {
         if (!ship->base.damage) {
             return;
         }
-        ship->set_repair_order();
+        events::emit(event_player_transport_repair{figure_id});
         window_city_mode_show({CITY_MODE_TRANSPORT, figure_id, TRANSPORT_PICK_MOVE});
         break;
     case HOTKEY_TRANSPORT_RETURN:
-        ship->return_to_wharf();
+        events::emit(event_player_transport_return{figure_id});
         window_city_show();
         break;
     default:

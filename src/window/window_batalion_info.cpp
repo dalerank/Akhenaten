@@ -4,6 +4,7 @@
 #include "city/buildings.h"
 
 #include "figure/formation.h"
+#include "game/game_events.h"
 #include "city/object_info.h"
 #include "graphics/font.h"
 #include "window/building/common.h"
@@ -89,7 +90,7 @@ void batalion_info_window::change_layout(e_formation_layout new_layout) {
     //    return;
 
     // store layout in case of mop up
-    m->change_layout(new_layout);
+    events::emit(event_player_formation_change_layout{b->formation_id, new_layout});
     switch (new_layout) {
     case 0:
         sound_speech().play_file("Wavs/f_infantry.wav");
@@ -232,7 +233,7 @@ void batalion_info_window::init(object_info &c) {
         building* b = data.context_for_callback->building_get();
         formation* m = formations().get(b->formation_id);
         if (!m->in_distant_battle && m->is_at_fort != 1) {
-            m->return_home();
+            events::emit(event_player_formation_return_home{b->formation_id});
             window_city_show();
         }
     });

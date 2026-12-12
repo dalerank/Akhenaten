@@ -13,6 +13,7 @@
 #include "figuretype/figure_enemy_warship.h"
 #include "figuretype/figure_shipwreck.h"
 #include "figuretype/figure_soldier.h"
+#include "game/game_events.h"
 #include "grid/terrain.h"
 #include "grid/water.h"
 #include "js/js_game.h"
@@ -1246,3 +1247,39 @@ int __transport_ship_has_troops(int ship_id) {
     return ship && ship->has_troops() ? 1 : 0;
 }
 ANK_FUNCTION_1(__transport_ship_has_troops)
+
+static void figure_transport_ship_subscribe_events() {
+    events::subscribe([](event_player_transport_embark ev) {
+        if (auto* s = smart_cast<figure_transport_ship>(::figure_get(ev.fid)))
+            s->embark_formation(ev.formation_id);
+    });
+    events::subscribe([](event_player_transport_sail_to_landing ev) {
+        if (auto* s = smart_cast<figure_transport_ship>(::figure_get(ev.fid)))
+            s->sail_to_landing(ev.water, ev.land);
+    });
+    events::subscribe([](event_player_transport_move_to_wharf ev) {
+        if (auto* s = smart_cast<figure_transport_ship>(::figure_get(ev.fid)))
+            s->move_to_wharf(ev.wharf_id, ev.dock);
+    });
+    events::subscribe([](event_player_transport_move_to_tile ev) {
+        if (auto* s = smart_cast<figure_transport_ship>(::figure_get(ev.fid)))
+            s->move_to_tile(ev.tile);
+    });
+    events::subscribe([](event_player_transport_hold ev) {
+        if (auto* s = smart_cast<figure_transport_ship>(::figure_get(ev.fid)))
+            s->set_hold_order();
+    });
+    events::subscribe([](event_player_transport_evade ev) {
+        if (auto* s = smart_cast<figure_transport_ship>(::figure_get(ev.fid)))
+            s->set_evade_order();
+    });
+    events::subscribe([](event_player_transport_repair ev) {
+        if (auto* s = smart_cast<figure_transport_ship>(::figure_get(ev.fid)))
+            s->set_repair_order();
+    });
+    events::subscribe([](event_player_transport_return ev) {
+        if (auto* s = smart_cast<figure_transport_ship>(::figure_get(ev.fid)))
+            s->return_to_wharf();
+    });
+}
+static events::session_subscriber g_figure_transport_ship_session(&figure_transport_ship_subscribe_events);

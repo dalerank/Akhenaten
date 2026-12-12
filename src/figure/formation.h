@@ -23,6 +23,17 @@ struct event_player_batalion_set_empire_service {
 struct event_player_dispatch_distant_battle {
     int reserved;
 };
+struct event_player_formation_return_home {
+    int formation_id;
+};
+struct event_player_formation_change_layout {
+    int formation_id;
+    int layout;
+};
+struct event_player_formation_move_to {
+    int formation_id;
+    tile2i tile;
+};
 constexpr uint8_t MAX_BATALIONS = 6;
 
 enum e_batalion_recruit_type {
