@@ -33,6 +33,7 @@
 #include "empire/trader_handler.h"
 #include "game/mission.h"
 #include "game/undo.h"
+#include "core/xvalue.h"
 #include "grid/canals.h"
 #include "grid/trees.h"
 #include "grid/building.h"
@@ -147,10 +148,16 @@ vfs::path fullpath_maps(vfs::path filename) {
     return vfs::path(vfs::MAPS_FOLDER, "/", filename.c_str());
 }
 
-static bool g_replay_autosave = true;
+struct gamestate_io_options_t {
+    bool replay_autosave = true;
+};
+
+static gamestate_io_options_t& gamestate_io_options() {
+    return xvalue<gamestate_io_options_t>::ref();
+}
 
 void GamestateIO::set_replay_autosave(bool enabled) {
-    g_replay_autosave = enabled;
+    gamestate_io_options().replay_autosave = enabled;
 }
 
 bool GamestateIO::write_family_marker(pcstr filename_short) {
@@ -251,7 +258,7 @@ bool GamestateIO::load_mission(const int scenario_id, bool start_immediately) {
         start_loaded_file();
 
         // replay mission autosave file
-        if (g_replay_autosave) {
+        if (gamestate_io_options().replay_autosave) {
             bstring256 filename("autosave_replay.", saved_game_data_expanded.extension);
             GamestateIO::write_savegame(filename);
         }
@@ -406,7 +413,7 @@ bool GamestateIO::load_map(pcstr filename, bool relative, bool start_immediately
 
     if (start_immediately) {
         start_loaded_file();
-        if (g_replay_autosave) {
+        if (gamestate_io_options().replay_autosave) {
             bstring256 filename("autosave_replay.", saved_game_data_expanded.extension);
             GamestateIO::write_savegame(filename);
         }
