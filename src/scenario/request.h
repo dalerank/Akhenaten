@@ -66,6 +66,25 @@ public:
     bool can_comply(const scenario_request& request) const;
 
 private:
+    static scenario_request request_from_event(const event_ph_t& event);
+    static int request_pharaoh_shift(const event_ph_t& event);
+    static void request_post(const event_ph_t& event, int caller_event_id, int body_p);
+    static bool request_can_comply(const event_ph_t& event);
+    void request_check_compliance(event_ph_t& event);
+    void request_dispatched(event_ph_t& event);
+    void request_active(event_ph_t& event, int caller_event_id);
+    int request_travel_months_or_default(const event_ph_t& e) const;
+    static int request_months_to_deadline(const event_ph_t& e);
+    static int troops_losses_by_surplus(int percent);
+    static bool troops_request_won(const event_ph_t& e);
+    static void troops_request_finish(event_ph_t& e);
+    void troops_request_months_up(event_ph_t& e);
+    static void troops_request_post(const event_ph_t& e, int phrase_offset);
+    void troops_request_waiting(event_ph_t& e, int months) const;
+    static void troops_request_returning(event_ph_t& e);
+    void troops_request_process(event_ph_t& e);
+    static void troops_request_start(event_ph_t& e);
+
     request_cleared_snapshot_t _last_cleared;
 };
 

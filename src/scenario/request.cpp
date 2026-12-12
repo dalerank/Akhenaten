@@ -73,7 +73,7 @@ void scenario_requests_t::emit_cleared(const event_ph_t& event, bool fulfilled) 
     events::emit(event_request_cleared{ tag_id, resource, fulfilled_i, was_overdue_i });
 }
 
-static scenario_request request_from_event(const event_ph_t& event) {
+scenario_request scenario_requests_t::request_from_event(const event_ph_t& event) {
     scenario_request request;
     request.event_id = event.event_id;
     request.amount = event.amount.value;
@@ -83,25 +83,23 @@ static scenario_request request_from_event(const event_ph_t& event) {
     return request;
 }
 
-static int request_pharaoh_shift(const event_ph_t& event) {
+int scenario_requests_t::request_pharaoh_shift(const event_ph_t& event) {
     return event.sender_faction == EVENT_FACTION_REQUEST_FROM_CITY ? 1 : 0;
 }
 
-static void request_post(const event_ph_t& event, int caller_event_id, int body_p) {
+void scenario_requests_t::request_post(const event_ph_t& event, int caller_event_id, int body_p) {
     const int shift = request_pharaoh_shift(event);
     message_manager().post_full(true, "message_template_request", &event, caller_event_id,
       PHRASE_general_request_title_P + shift, body_p + shift, PHRASE_general_request_no_reason_P_A + shift * 3,
       event.event_id, 0);
 }
 
-static bool request_can_comply(const event_ph_t& event) {
+bool scenario_requests_t::request_can_comply(const event_ph_t& event) {
     if (event.item.value == RESOURCE_DEBEN) {
         return city_finance().treasury >= event.amount.value;
     }
     return city_resource().stored((e_resource)event.item.value) >= event.amount.value * 100;
 }
-
-static void troops_request_start(event_ph_t& e);
 
 // OG scenario_events.c request_start.
 void scenario_requests_t::activate(event_ph_t& event) {
@@ -123,7 +121,7 @@ void scenario_requests_t::activate(event_ph_t& event) {
 }
 
 // OG scenario_events.c request_check_compliance.
-static void request_check_compliance(event_ph_t& event) {
+void scenario_requests_t::request_check_compliance(event_ph_t& event) {
     if (event.can_comply_dialog_shown || !request_can_comply(event)) {
         return;
     }
@@ -131,7 +129,7 @@ static void request_check_compliance(event_ph_t& event) {
     const scenario_request request = request_from_event(event);
     // Popup Messages "Compliance" (remake option): goods/deben go out at once with a banner.
     if (popup_messages_want_banner(POPUP_MSG_COMPLIANCE) && event.item.value != RESOURCE_TROOPS
-        && scenario_requests().dispatch_event(event.event_id)) {
+        && dispatch_event(event.event_id)) {
         events::emit(event_city_message_banner{localization().text_from_key("#goods_auto_dispatched")});
         return;
     }
@@ -145,7 +143,7 @@ static void request_check_compliance(event_ph_t& event) {
 }
 
 // OG scenario_events.c request_dispatched: the goods arrive after the delivery months.
-static void request_dispatched(event_ph_t& event) {
+void scenario_requests_t::request_dispatched(event_ph_t& event) {
     if (event.quest_months_left > 0) {
         event.quest_months_left--;
     }
@@ -160,12 +158,12 @@ static void request_dispatched(event_ph_t& event) {
     } else {
         scenario().events.process_event(event.on_too_late_action, true, EVENT_ACTION_TOOLATE, event.event_id);
     }
-    scenario_requests().emit_cleared(event, true);
+    emit_cleared(event, true);
     logs::info("[request] arrived event=%d on_time=%d", event.event_id, on_time ? 1 : 0);
 }
 
 // OG scenario_events.c request_active.
-static void request_active(event_ph_t& event, int caller_event_id) {
+void scenario_requests_t::request_active(event_ph_t& event, int caller_event_id) {
     const int months = event.quest_months_left - 1;
     event.quest_months_left = (uint8_t)std::max(months, 0);
     if (event.event_state == e_event_state_in_progress || event.event_state == e_event_state_initial) {
@@ -183,7 +181,7 @@ static void request_active(event_ph_t& event, int caller_event_id) {
         event.event_state = e_event_state_failed;
         event.is_active = false;
         scenario().events.process_event(event.on_refusal_action, true, EVENT_ACTION_REFUSED, event.event_id);
-        scenario_requests().emit_cleared(event, false);
+        emit_cleared(event, false);
         logs::info("[request] ignored event=%d", event.event_id);
         return;
     }
@@ -212,18 +210,18 @@ int scenario_requests_t::travel_months(const event_ph_t& e) const {
     return route.step() > 0 ? route.travel_months() : 0;
 }
 
-static int request_travel_months_or_default(const event_ph_t& e) {
-    const int travel = scenario_requests().travel_months(e);
+int scenario_requests_t::request_travel_months_or_default(const event_ph_t& e) const {
+    const int travel = travel_months(e);
     return travel > 0 ? travel : scenario_request_rules.travel_months_default;
 }
 
 // OG event_helpers.c scenario_event_months_left: months to the deadline by the calendar.
-static int request_months_to_deadline(const event_ph_t& e) {
+int scenario_requests_t::request_months_to_deadline(const event_ph_t& e) {
     const game_date_t now = simtime().date();
     return e.months_initial + (e.time.year - now.year) * 12 + e.time.month - now.month;
 }
 
-static int troops_losses_by_surplus(int percent) {
+int scenario_requests_t::troops_losses_by_surplus(int percent) {
     for (const troops_loss_bracket_t& b : scenario_request_rules.troops_loss) {
         if (percent < b.below_percent) {
             return b.losses;
@@ -234,7 +232,7 @@ static int troops_losses_by_surplus(int percent) {
 
 // OG requests.c scenario_troops_request_dispatched: the legions win when strong enough or under the
 // blessing of Seth; their losses fall with the strength they have to spare.
-static bool troops_request_won(const event_ph_t& e) {
+bool scenario_requests_t::troops_request_won(const event_ph_t& e) {
     const int strength = formation_request_strength(e.event_id, nullptr, nullptr);
     const int needed = e.amount.value;
     uint8_t& seth = city_gods().seth_protect_player_troops_months;
@@ -256,17 +254,17 @@ static bool troops_request_won(const event_ph_t& e) {
     return true;
 }
 
-static void troops_request_finish(event_ph_t& e) {
+void scenario_requests_t::troops_request_finish(event_ph_t& e) {
     e.event_state = e_event_state_received;
     e.is_active = false;
 }
 
 // OG scenario_events.c troops_request_months_up: the deadline has come.
-static void troops_request_months_up(event_ph_t& e) {
+void scenario_requests_t::troops_request_months_up(event_ph_t& e) {
     if (e.event_state == e_event_state_in_progress || e.event_state == e_event_state_initial) {
         troops_request_finish(e);
         scenario().events.process_event(e.on_refusal_action, true, EVENT_ACTION_REFUSED, e.event_id);
-        scenario_requests().emit_cleared(e, false);
+        emit_cleared(e, false);
         return;
     }
     if (e.event_state != e_event_state_troops_away) {
@@ -277,24 +275,24 @@ static void troops_request_months_up(event_ph_t& e) {
     if (e.quest_months_left > scenario_request_rules.troops_return_early_months) {
         e.is_overdue = true;
         e.event_state = e_event_state_troops_return_too_late;
-        left = scenario_requests().travel_months(e) - e.quest_months_left;
+        left = travel_months(e) - e.quest_months_left;
         scenario().events.process_event(e.on_too_late_action, true, EVENT_ACTION_TOOLATE, e.event_id);
-        scenario_requests().emit_cleared(e, true);
+        emit_cleared(e, true);
     } else if (troops_request_won(e)) {
         e.event_state = e_event_state_troops_return;
-        left = scenario_requests().travel_months(e);
+        left = travel_months(e);
         scenario().events.process_event(e.on_completed_action, true, EVENT_ACTION_COMPLETED, e.event_id);
-        scenario_requests().emit_cleared(e, true);
+        emit_cleared(e, true);
     } else {
         troops_request_finish(e);
         scenario().events.process_event(e.on_defeat_action, true, EVENT_ACTION_DEFEAT, e.event_id);
-        scenario_requests().emit_cleared(e, false);
+        emit_cleared(e, false);
         return;
     }
     e.quest_months_left = (uint8_t)std::clamp(left, 1, 255);
 }
 
-static void troops_request_post(const event_ph_t& e, int phrase_offset) {
+void scenario_requests_t::troops_request_post(const event_ph_t& e, int phrase_offset) {
     const bool city_asks = e.subtype == EVENT_SUBTYPE_CITY_ASKS_FOR_TROOPS;
     const int base = city_asks ? PHRASE_egyptian_city_attacked_title_P : PHRASE_distant_battle_title_P;
     const int shift = request_pharaoh_shift(e);
@@ -304,7 +302,7 @@ static void troops_request_post(const event_ph_t& e, int phrase_offset) {
 }
 
 // OG scenario_events.c troops_request_waiting: the reminders before the troops must leave.
-static void troops_request_waiting(event_ph_t& e, int months) {
+void scenario_requests_t::troops_request_waiting(event_ph_t& e, int months) const {
     const int ahead = months - request_travel_months_or_default(e);
     if (ahead == e.data.request.months_margin) {
         troops_request_post(e, 4);
@@ -314,7 +312,7 @@ static void troops_request_waiting(event_ph_t& e, int months) {
 }
 
 // OG scenario_events.c troops_request_returning.
-static void troops_request_returning(event_ph_t& e) {
+void scenario_requests_t::troops_request_returning(event_ph_t& e) {
     if (e.quest_months_left > 0) {
         e.quest_months_left--;
     }
@@ -329,7 +327,7 @@ static void troops_request_returning(event_ph_t& e) {
 }
 
 // OG scenario_events.c scenario_event_process_troops_request.
-static void troops_request_process(event_ph_t& e) {
+void scenario_requests_t::troops_request_process(event_ph_t& e) {
     const int months = request_months_to_deadline(e);
     if (months == 0) {
         troops_request_months_up(e);
@@ -353,7 +351,7 @@ static void troops_request_process(event_ph_t& e) {
 }
 
 // OG scenario_events.c troops_request_waiting, first month: the announcement.
-static void troops_request_start(event_ph_t& e) {
+void scenario_requests_t::troops_request_start(event_ph_t& e) {
     e.is_active = true;
     e.is_overdue = false;
     e.event_state = e_event_state_in_progress;
