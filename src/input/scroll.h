@@ -63,6 +63,7 @@ struct scroll_t {
     void arrow(arrow_dir which, bool down);
     void set_edge_input(bool enabled);
     void set_window_focus(bool focused);
+    bool window_focus() const { return window_focused; }
 
 private:
     enum class key_state {
