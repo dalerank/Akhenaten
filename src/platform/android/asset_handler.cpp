@@ -5,6 +5,7 @@
 #include "platform/android/android.h"
 #include "platform/android/jni.h"
 #include "core/vfs/file_manager.h"
+#include "core/xvalue.h"
 
 #include "android/asset_manager.h"
 #include "android/asset_manager_jni.h"
@@ -15,14 +16,17 @@
 
 static const char* ASSETS_DIR_NAME = "Assets";
 
-static enum {
-    ASSETS_LOCATION_NONE = 0,
-    ASSETS_LOCATION_DIRECTORY = 1,
-    ASSETS_LOCATION_APK = 2
-} assets_location;
+enum { ASSETS_LOCATION_NONE = 0, ASSETS_LOCATION_DIRECTORY = 1, ASSETS_LOCATION_APK = 2 };
 
-static jobject java_asset_manager;
-static AAssetManager *asset_manager;
+struct android_assets_t {
+    int location = ASSETS_LOCATION_NONE;
+    jobject java_asset_manager = nullptr;
+    AAssetManager* asset_manager = nullptr;
+};
+
+static android_assets_t& android_assets() {
+    return xvalue<android_assets_t>::ref();
+}
 
 static int assets_directory_found(const char *dummy, long unused)
 {
@@ -32,7 +36,7 @@ static int assets_directory_found(const char *dummy, long unused)
 static void determine_assets_location(void)
 {
     //if (android_get_directory_contents(ASSETS_DIR_NAME, TYPE_DIR, "images", assets_directory_found) == LIST_MATCH) {
-        assets_location = ASSETS_LOCATION_DIRECTORY;
+    android_assets().location = ASSETS_LOCATION_DIRECTORY;
     //} else {
     //   assets_location = ASSETS_LOCATION_APK;
     //}
@@ -40,20 +44,21 @@ static void determine_assets_location(void)
 
 static AAssetManager *get_asset_manager(void)
 {
-    if (asset_manager) {
-        return asset_manager;
+    auto& assets = android_assets();
+    if (assets.asset_manager) {
+        return assets.asset_manager;
     }
     jni_function_handler handler;
     if (jni_get_method_handler(0, "getAssets", "()Landroid/content/res/AssetManager;", &handler)) {
         jobject local_asset_manager = (jobject) handler.env->CallObjectMethod(handler.activity, handler.method);
-        java_asset_manager = (jobject) handler.env->NewGlobalRef(local_asset_manager);
-        asset_manager = AAssetManager_fromJava(handler.env, java_asset_manager);
-        if (!asset_manager) {
-            handler.env->DeleteGlobalRef(java_asset_manager);
+        assets.java_asset_manager = (jobject)handler.env->NewGlobalRef(local_asset_manager);
+        assets.asset_manager = AAssetManager_fromJava(handler.env, assets.java_asset_manager);
+        if (!assets.asset_manager) {
+            handler.env->DeleteGlobalRef(assets.java_asset_manager);
         }
     }
     jni_destroy_function_handler(&handler);
-    return asset_manager;
+    return assets.asset_manager;
 }
 
 // Mask AAsset handler as file pointer
@@ -102,24 +107,24 @@ void *asset_handler_open_asset(const char *asset_name, const char *mode)
     static bstring256 location;
     location = bstring256(ASSETS_DIR_NAME, "/");
 
-    if (assets_location == ASSETS_LOCATION_NONE) {
+    if (android_assets().location == ASSETS_LOCATION_NONE) {
         determine_assets_location();
     }
 
-    switch (assets_location) {
-        case ASSETS_LOCATION_DIRECTORY: {
-            location.append_fmt("%s", asset_name);
-            int fd = android_get_file_descriptor(location, mode);
-            if (!fd) {
-                return asset_handler_open_apk_asset(asset_name, mode);
-            }
-            return fdopen(fd, mode);
+    switch (android_assets().location) {
+    case ASSETS_LOCATION_DIRECTORY: {
+        location.append_fmt("%s", asset_name);
+        int fd = android_get_file_descriptor(location, mode);
+        if (!fd) {
+            return asset_handler_open_apk_asset(asset_name, mode);
         }
+        return fdopen(fd, mode);
+    }
         case ASSETS_LOCATION_APK:
             return asset_handler_open_apk_asset(asset_name, mode);
         default:
             return 0;
-    }
+        }
 }
 
 int asset_handler_get_directory_contents(const char *dir_name, int type, const char *extension, int (*callback)(const char *))
@@ -127,10 +132,10 @@ int asset_handler_get_directory_contents(const char *dir_name, int type, const c
     if (*dir_name == '\\' || *dir_name == '/') {
         dir_name++;
     }
-    if (assets_location == ASSETS_LOCATION_NONE) {
+    if (android_assets().location == ASSETS_LOCATION_NONE) {
         determine_assets_location();
     }
-    if (assets_location == ASSETS_LOCATION_DIRECTORY) {
+    if (android_assets().location == ASSETS_LOCATION_DIRECTORY) {
         bstring256 full_path(ASSETS_DIR_NAME, "/", dir_name);
         return android_get_directory_contents(full_path, type, extension, callback);
     }
@@ -156,9 +161,9 @@ int asset_handler_get_directory_contents(const char *dir_name, int type, const c
 
 extern "C" JNIEXPORT void JNICALL Java_com_github_dalerank_akhenaten_AkhenatenMainActivity_releaseAssetManager(JNIEnv *env, jobject thiz)
 {
-    if (asset_manager) {
+    if (android_assets().asset_manager) {
         JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
-        env->DeleteGlobalRef(java_asset_manager);
-        asset_manager = 0;
+        env->DeleteGlobalRef(android_assets().java_asset_manager);
+        android_assets().asset_manager = 0;
     }
 }

@@ -6,11 +6,15 @@
 #include "platform/android/asset_handler.h"
 #include "platform/android/jni.h"
 #include "core/vfs/file_manager.h"
+#include "core/xvalue.h"
 
 #include <SDL.h>
 #include <string.h>
+#include <atomic>
 
-static volatile int has_directory;
+struct android_directory_t {
+    std::atomic<bool> selected{false};
+};
 static bstring1024 selected_path;
 
 static const char *get_pharaoh_path()
@@ -47,9 +51,10 @@ const char *android_show_pharaoh_path_dialog(int again)
     }
     jni_destroy_function_handler(&handler);
 
-    has_directory = 0;
+    auto& directory = xvalue<android_directory_t>::ref();
+    directory.selected = false;
 
-    while (!has_directory) {
+    while (!directory.selected) {
         SDL_WaitEventTimeout(NULL, 2000);
     }
 
@@ -271,6 +276,6 @@ int android_remove_directory(const char *path)
 
 extern "C" JNIEXPORT void JNICALL Java_com_github_dalerank_akhenaten_AkhenatenMainActivity_gotDirectory(JNIEnv *env, jobject thiz)
 {
-    has_directory = 1;
+    xvalue<android_directory_t>::ref().selected = true;
 }
 
