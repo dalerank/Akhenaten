@@ -41,6 +41,22 @@ void ai_governor_chunk::bind_data(io_buffer* iob) {
     iob->bind_bool(settings.defend_city);
     iob->bind_i32(settings.retarget_distance);
     iob->bind_bool(governor._defending);
+    iob->bind_bool(settings.hold_funds);
+    iob->bind_bool(settings.manage_trade);
+    iob->bind_bool(settings.open_routes);
+    iob->bind_i32(settings.target_funds);
+    iob->bind_i32(settings.funds_margin);
+    iob->bind_i32(settings.max_tax_rate);
+    iob->bind_i32(settings.wage_cut);
+    iob->bind_i32(settings.finance_days);
+    iob->bind_i32(settings.trade_days);
+    iob->bind_i32(settings.trade_changes);
+    iob->bind_i32(settings.export_keep);
+    iob->bind_i32(settings.route_margin);
+    iob->bind_i32(settings.route_days);
+    iob->bind_i32(governor._next_finance_day);
+    iob->bind_i32(governor._next_trade_day);
+    iob->bind_i32(governor._next_route_day);
     verify_no_crash(iob->get_offset() == ai_governor_chunk::size);
     if (iob->is_read_access()) {
         governor.loaded(active);

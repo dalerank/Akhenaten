@@ -10,12 +10,15 @@
 #include "city/city_labor.h"
 #include "city/city_population.h"
 #include "city/city_resource.h"
+#include "city/city_taxes.h"
+#include "city/city_trade.h"
 #include "core/app_module.h"
 #include "core/calc.h"
 #include "core/eventbus.h"
 #include "core/frame_hooks.h"
 #include "core/log.h"
 #include "core/xvalue.h"
+#include "empire/empire.h"
 #include "figure/formation.h"
 #include "game/ai_governor_chunks.h"
 #include "game/game_events.h"
@@ -63,6 +66,9 @@ void ai_governor_t::reset() {
     _failed_sites.clear();
     _defending = false;
     _reported_no_army = false;
+    _next_finance_day = 0;
+    _next_trade_day = 0;
+    _next_route_day = 0;
 }
 
 void ai_governor_t::load_settings() {
@@ -103,8 +109,12 @@ void ai_governor_t::report(pcstr fmt, const Args&... args) const {
     logs::info("[ai_governor] %s y=%d m=%d d=%d", what.c_str(), simtime().year, simtime().month, simtime().day);
 }
 
-bool ai_governor_t::can_spend() const {
-    return city_finance().treasury > _settings.min_funds;
+bool ai_governor_t::saving_funds() const {
+    return _settings.hold_funds && city_finance().treasury < _settings.target_funds;
+}
+
+bool ai_governor_t::can_spend(bool urgent) const {
+    return city_finance().treasury > _settings.min_funds && (urgent || !saving_funds());
 }
 
 bool ai_governor_t::enter_build_mode(e_building_type type) {
@@ -165,14 +175,14 @@ bool ai_governor_t::covered(tile2i tile, e_building_type type, int radius) const
 }
 
 void ai_governor_t::clear_ruins() {
-    if (!_settings.clear_ruins || !can_spend()) {
+    if (!_settings.clear_ruins || !can_spend(false)) {
         return;
     }
     int cleared = 0;
     for (int y = 0; y < map_grid_height() && cleared < _settings.ruins_per_day; ++y) {
         for (int x = 0; x < map_grid_width() && cleared < _settings.ruins_per_day; ++x) {
             const tile2i tile(x, y);
-            if (!map_terrain_is(tile, TERRAIN_RUBBLE) || !can_spend()) {
+            if (!map_terrain_is(tile, TERRAIN_RUBBLE) || !can_spend(false)) {
                 continue;
             }
             if (!enter_build_mode(BUILDING_CLEAR_LAND)) {
@@ -218,7 +228,7 @@ void ai_governor_t::cover_risks(bool fire) {
 
     int tries = 0;
     for (const tile2i& site : sites) {
-        if (tries++ >= _settings.sites_per_day || !can_spend() || covered(site, cover)) {
+        if (tries++ >= _settings.sites_per_day || !can_spend(true) || covered(site, cover)) {
             continue;
         }
         if (!enter_build_mode(cover)) {
@@ -262,7 +272,7 @@ void ai_governor_t::build_housing() {
     }
 
     int placed = 0;
-    for (size_t i = 0; i < houses.size() && placed < _settings.lots_per_day && can_spend(); ++i) {
+    for (size_t i = 0; i < houses.size() && placed < _settings.lots_per_day && can_spend(false); ++i) {
         const tile2i center = houses[(_next_house + i) % houses.size()];
         const tile2i tile = place_near(BUILDING_HOUSE_VACANT_LOT, center, 2);
         if (tile.valid()) {
@@ -371,7 +381,8 @@ void ai_governor_t::serve_needs() {
 
     int placed = 0;
     for (const need_site_t& site : sites) {
-        if (placed >= _settings.needs_per_day || !can_spend() || covered(site.tile, site.type, site.radius)) {
+        if (
+          placed >= _settings.needs_per_day || !can_spend(site.urgent) || covered(site.tile, site.type, site.radius)) {
             continue;
         }
         if (!enter_build_mode(site.type)) {
@@ -403,7 +414,7 @@ void ai_governor_t::grow_food() {
     const auto& resources = city_resource();
     if (!_settings.serve_food || day < _next_farm_day || scenario().kingdom_supplies_grain
         || resources.food_needed_per_month <= 0 || resources.food_supply_months >= _settings.food_months
-        || !can_spend()) {
+        || !can_spend(true)) {
         return;
     }
 
@@ -514,6 +525,191 @@ void ai_governor_t::defend() {
 }
 
 
+void ai_governor_t::hold_treasury() {
+    const int day = simtime().absolute_day(true);
+    if (!_settings.hold_funds || day < _next_finance_day) {
+        return;
+    }
+    const auto& finance = city_finance();
+    const int treasury = finance.treasury;
+    const int tax = city_taxes().tax_percentage;
+    const int wages = finance.wages;
+    const int kingdom_wages = finance.wages_kingdome;
+    const int max_tax = std::min(_settings.max_tax_rate, finance_tax_rules.max_tax_rate);
+    if (treasury < _settings.target_funds) {
+        if (tax < max_tax) {
+            events::emit(event_finance_change_tax{1});
+            report("treasury %d below %d: tax %d%% -> %d%%", treasury, _settings.target_funds, tax, tax + 1);
+        } else if (wages > 0 && wages > kingdom_wages - _settings.wage_cut) {
+            events::emit(event_finance_change_wages{-1});
+            report("treasury %d below %d: wages %d -> %d", treasury, _settings.target_funds, wages, wages - 1);
+        } else {
+            return;
+        }
+    } else if (treasury > _settings.target_funds + _settings.funds_margin) {
+        if (wages < kingdom_wages) {
+            events::emit(event_finance_change_wages{1});
+            report("treasury %d above %d: wages %d -> %d", treasury, _settings.target_funds + _settings.funds_margin,
+              wages, wages + 1);
+        } else if (tax > finance_tax_rules.initial_tax_rate) {
+            events::emit(event_finance_change_tax{-1});
+            report("treasury %d above %d: tax %d%% -> %d%%", treasury, _settings.target_funds + _settings.funds_margin,
+              tax, tax - 1);
+        } else {
+            return;
+        }
+    } else {
+        return;
+    }
+    _next_finance_day = day + _settings.finance_days;
+}
+
+void ai_governor_t::note_trade_needs(resource_flags& needed) const {
+    auto& stats = city_building_stats();
+    if (city_population().current > 0) {
+        for (int i = 0; i < RESOURCES_FOODS_MAX; ++i) {
+            const e_resource food = city_resource().allowed_foods(i);
+            if (resource_is_food(food) && stats.count_industry_total(food) == 0) {
+                needed[food] = true;
+            }
+        }
+    }
+
+    buildings_house_do([&](building_house* house) {
+        if (
+          !house->base.is_main() || house->house_population() <= 0 || house->type() >= BUILDING_HOUSE_PALATIAL_ESTATE) {
+            return;
+        }
+        const model_house& next = building_house::get_model(house->house_level() + 1);
+        const std::pair<int, e_resource> goods[] = {
+          {next.pottery, RESOURCE_POTTERY},
+          {next.beer, RESOURCE_BEER},
+          {next.linen, RESOURCE_LINEN},
+          {next.jewelry, RESOURCE_LUXURY_GOODS},
+        };
+        for (const auto& [amount, good] : goods) {
+            if (amount > 0 && stats.count_industry_total(good) == 0) {
+                needed[good] = true;
+            }
+        }
+    });
+
+    building_static_params::for_each([&](const building_static_params& params) {
+        if (stats.count_total(params.type) <= 0) {
+            return;
+        }
+        for (const e_resource input : {params.input.resource, params.input.resource_second}) {
+            if (input != RESOURCE_NONE && stats.count_industry_total(input) == 0) {
+                needed[input] = true;
+            }
+        }
+    });
+}
+
+void ai_governor_t::set_import(e_resource resource, bool on) {
+    const e_trade_status status = city_resource().trade_status[resource];
+    if (on) {
+        events::emit(event_player_cycle_trade_import{resource});
+        return;
+    }
+    const int cycles = (status == TRADE_STATUS_IMPORT_AS_NEEDED) ? 2 : 1;
+    for (int i = 0; i < cycles; ++i) {
+        events::emit(event_player_cycle_trade_import{resource});
+    }
+}
+
+void ai_governor_t::set_export(e_resource resource, int keep) {
+    events::emit(event_player_cycle_trade_export{resource});
+    events::emit(event_player_cycle_trade_export{resource});
+    events::emit(event_player_change_trading_amount{resource, keep - city_resource().trading_amount[resource]});
+}
+
+void ai_governor_t::manage_trade() {
+    const int day = simtime().absolute_day(true);
+    if (!_settings.manage_trade || day < _next_trade_day) {
+        return;
+    }
+    _next_trade_day = day + _settings.trade_days;
+
+    resource_flags needed = {};
+    resource_flags surplus = {};
+    note_trade_needs(needed);
+    const int treasury = city_finance().treasury;
+    const bool saving = treasury < _settings.target_funds;
+    auto& resources = city_resource();
+    int changes = 0;
+    for (e_resource r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
+        const e_trade_status status = resources.trade_status[r];
+        const bool importing = status == TRADE_STATUS_IMPORT || status == TRADE_STATUS_IMPORT_AS_NEEDED;
+        const int keep = std::max(city_trade().keep_for_export(r), _settings.export_keep);
+        const int stored = resources.yards_stored(r);
+        surplus[r] = !needed[r] && !importing && stored > keep;
+        if (changes >= _settings.trade_changes) {
+            continue;
+        }
+        const xstring what = resource_name(r);
+        if (importing && saving && !resource_is_food(r) && empire().can_import_resource(r, true)) {
+            set_import(r, false);
+            report("treasury %d below %d: import of %s paused", treasury, _settings.target_funds, what.c_str());
+            ++changes;
+        } else if (needed[r] && !importing && !saving && empire().can_import_resource(r, true)) {
+            set_import(r, true);
+            report("importing %s as needed", what.c_str());
+            ++changes;
+        } else if (surplus[r] && status == TRADE_STATUS_NONE && empire().can_export_resource(r, true)) {
+            set_export(r, keep);
+            report("exporting %s above %d, stored %d", what.c_str(), keep, stored);
+            ++changes;
+        }
+    }
+    open_trade_route(needed, surplus);
+}
+
+void ai_governor_t::open_trade_route(const resource_flags& needed, const resource_flags& surplus) {
+    const int day = simtime().absolute_day(true);
+    if (!_settings.open_routes || day < _next_route_day) {
+        return;
+    }
+    int best_city = 0;
+    int best_cost = 0;
+    e_resource best_resource = RESOURCE_NONE;
+    bool best_sells = false;
+    auto cities = empire().get_cities();
+    for (int id = 1; id < (int)cities.size(); ++id) {
+        const empire_city& city = cities[id];
+        if (!city.in_use || city.is_open || !city.can_trade() || (best_city && city.cost_to_open >= best_cost)) {
+            continue;
+        }
+        for (e_resource r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
+            const bool sells = needed[r] && city.sells_resource[r] && !empire().can_import_resource(r, true);
+            const bool buys = surplus[r] && city.buys_resource[r] && !empire().can_export_resource(r, true);
+            if (sells || buys) {
+                best_city = id;
+                best_cost = city.cost_to_open;
+                best_resource = r;
+                best_sells = sells;
+                break;
+            }
+        }
+    }
+    if (!best_city) {
+        return;
+    }
+
+    const int treasury = city_finance().treasury;
+    const bstring32 name = empire_city::get_display_name(cities[best_city].name_id);
+    const xstring what = resource_name(best_resource);
+    pcstr why = best_sells ? "import" : "export";
+    if (treasury - best_cost < _settings.target_funds + _settings.route_margin) {
+        report("route to %s for %d would %s %s, treasury %d too low", name.c_str(), best_cost, why, what.c_str(),
+          treasury);
+        return;
+    }
+    events::emit(event_player_open_trade_route{best_city});
+    _next_route_day = day + _settings.route_days;
+    report("opened trade route to %s for %d to %s %s", name.c_str(), best_cost, why, what.c_str());
+}
+
 void ai_governor_t::after_tick() {
     if (!_active) {
         return;
@@ -525,6 +721,8 @@ void ai_governor_t::after_tick() {
     _last_day = day;
     settings();
     defend();
+    hold_treasury();
+    manage_trade();
 
     build_planner& planner = city_planner();
     if (planner.in_progress) {

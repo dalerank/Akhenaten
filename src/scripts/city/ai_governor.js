@@ -12,6 +12,9 @@ ai_governor_defaults {
   serve_entertainment : true
   collect_taxes : true
   defend_city : true
+  hold_funds : true
+  manage_trade : true
+  open_routes : true
   target_population : 0
   min_funds : 300
   fire_risk : 300
@@ -31,6 +34,16 @@ ai_governor_defaults {
   labor_shortage : 10
   retry_days : 30
   retarget_distance : 4
+  target_funds : 1000
+  funds_margin : 1000
+  max_tax_rate : 12
+  wage_cut : 2
+  finance_days : 30
+  trade_days : 7
+  trade_changes : 2
+  export_keep : 400
+  route_margin : 500
+  route_days : 180
 
   needs [
     { need: "well",               job: "serve_water",         urgent: true,  any_serves: true,  radius: 2, supplier: BUILDING_NONE,           buildings: [BUILDING_WELL, BUILDING_WATER_SUPPLY] }
@@ -65,6 +78,10 @@ city_ai_governor {
     @serve_entertainment {}
     @collect_taxes {}
     @defend_city {}
+    @hold_funds {}
+    @manage_trade {}
+    @open_routes {}
     @target_population {}
     @min_funds {}
+    @target_funds {}
 }

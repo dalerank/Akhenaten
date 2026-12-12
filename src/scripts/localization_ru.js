@@ -1861,7 +1861,7 @@ localization_ru = [
     { key: "#abu_simbel_not_demolishable", text: "Абу-Симбел нельзя снести" }
     { key:"#must_build_on_explored_land", text:"Строить можно только на разведанной земле" }
     { key:"#TR_CONFIG_FOG_OF_WAR", text:"Enhanced: туман войны (неразведанная земля чёрная, вне обзора — затемнена)" }
-    { key:"#ai_governor_tooltip", text:"Настройки AI-губернатора: расчищает руины, ставит пожарных и архитекторов, достраивает жильё под население миссии" }
+    { key:"#ai_governor_tooltip", text:"Настройки AI-губернатора: расчищает руины, ставит пожарных и архитекторов, обслуживает дома, достраивает жильё, защищает город, держит казну и ведёт торговлю" }
     { key:"#ai_governor_title", text:"AI-губернатор" }
     { key:"#ai_governor_active", text:"Губернатор включён" }
     { key:"#ai_governor_clear_ruins", text:"Расчищать руины" }
@@ -1875,6 +1875,10 @@ localization_ru = [
     { key:"#ai_governor_serve_entertainment", text:"Развлечения для домов" }
     { key:"#ai_governor_collect_taxes", text:"Сборщики налогов" }
     { key:"#ai_governor_defend_city", text:"Отправлять роты на врага" }
+    { key:"#ai_governor_hold_funds", text:"Налоги и жалованье под казну" }
+    { key:"#ai_governor_manage_trade", text:"Импорт и экспорт" }
+    { key:"#ai_governor_open_routes", text:"Открывать нужные пути" }
     { key:"#ai_governor_target_population", text:"Целевое население" }
     { key:"#ai_governor_min_funds", text:"Не тратить ниже" }
+    { key:"#ai_governor_target_funds", text:"Держать в казне" }
 ]

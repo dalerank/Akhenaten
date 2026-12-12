@@ -589,7 +589,7 @@ localization_en = [
   {key:"#report_bug_sent", text:"Reported! Thank you."}
   {key:"#report_bug_error", text:"Error:"}
   {key:"#report_bug_tooltip", text:"Report bug"}
-  {key:"#ai_governor_tooltip", text:"AI governor settings: clears ruins, places firehouses and architects, adds housing for the mission population"}
+  {key:"#ai_governor_tooltip", text:"AI governor settings: clears ruins, covers fire and collapse risks, serves house needs, adds housing, defends the city, holds the treasury and manages trade"}
   {key:"#ai_governor_title", text:"AI governor"}
   {key:"#ai_governor_active", text:"Governor on"}
   {key:"#ai_governor_clear_ruins", text:"Clear ruins"}
@@ -603,8 +603,12 @@ localization_en = [
   {key:"#ai_governor_serve_entertainment", text:"Entertainment for houses"}
   {key:"#ai_governor_collect_taxes", text:"Tax collectors"}
   {key:"#ai_governor_defend_city", text:"Send companies at invaders"}
+  {key:"#ai_governor_hold_funds", text:"Taxes and wages for treasury"}
+  {key:"#ai_governor_manage_trade", text:"Imports and exports"}
+  {key:"#ai_governor_open_routes", text:"Open needed trade routes"}
   {key:"#ai_governor_target_population", text:"Target population"}
   {key:"#ai_governor_min_funds", text:"Keep in treasury"}
+  {key:"#ai_governor_target_funds", text:"Treasury target"}
   {key:"#scenario_selection_file_schema", text:"Fileschema:"}
   {key:"#features_god_enabled", text:"God Enabled"}
   {key:"#features_city_allow", text:"City allow"}

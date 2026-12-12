@@ -46,6 +46,15 @@ ai_governor_window {
         defend_city        : checkbox({pos[330, 146], checkedfn: function () { return city_ai_governor.defend_city } })
         defend_city_label  : text({pos[362, 151], text:"#ai_governor_defend_city", font: FONT_NORMAL_BLACK_ON_LIGHT})
 
+        hold_funds         : checkbox({pos[330, 176], checkedfn: function () { return city_ai_governor.hold_funds } })
+        hold_funds_label   : text({pos[362, 181], text:"#ai_governor_hold_funds", font: FONT_NORMAL_BLACK_ON_LIGHT})
+
+        manage_trade       : checkbox({pos[330, 206], checkedfn: function () { return city_ai_governor.manage_trade } })
+        manage_trade_label : text({pos[362, 211], text:"#ai_governor_manage_trade", font: FONT_NORMAL_BLACK_ON_LIGHT})
+
+        open_routes        : checkbox({pos[330, 236], checkedfn: function () { return city_ai_governor.open_routes } })
+        open_routes_label  : text({pos[362, 241], text:"#ai_governor_open_routes", font: FONT_NORMAL_BLACK_ON_LIGHT})
+
         target_label       : text({pos[24, 310], text:"#ai_governor_target_population", font: FONT_NORMAL_BLACK_ON_LIGHT})
         target_value       : text({pos[250, 310], font: FONT_NORMAL_BLACK_ON_LIGHT})
         target_down        : arrowdown({pos[330, 304], tiny:false, allow_repeat: true })
@@ -56,6 +65,11 @@ ai_governor_window {
         funds_down         : arrowdown({pos[330, 334], tiny:false, allow_repeat: true })
         funds_up           : arrowup({pos[354, 334], tiny:false, allow_repeat: true })
 
+        target_funds_label : text({pos[24, 370], text:"#ai_governor_target_funds", font: FONT_NORMAL_BLACK_ON_LIGHT})
+        target_funds_value : text({pos[250, 370], font: FONT_NORMAL_BLACK_ON_LIGHT})
+        target_funds_down  : arrowdown({pos[330, 364], tiny:false, allow_repeat: true })
+        target_funds_up    : arrowup({pos[354, 364], tiny:false, allow_repeat: true })
+
         btnok              : ok_button({margin{centerx:-20, bottom:-40} })
     }
 }
@@ -64,6 +78,7 @@ ai_governor_window {
 function ai_governor_window_draw(window) {
     window.target_value.text = "" + city_ai_governor.target_population
     window.funds_value.text = "" + city_ai_governor.min_funds
+    window.target_funds_value.text = "" + city_ai_governor.target_funds
 }
 
 [es=(ai_governor_window, btnok)]
@@ -131,6 +146,21 @@ function ai_governor_window_defend_city(window) {
     city_ai_governor.defend_city = !city_ai_governor.defend_city
 }
 
+[es=(ai_governor_window, hold_funds)]
+function ai_governor_window_hold_funds(window) {
+    city_ai_governor.hold_funds = !city_ai_governor.hold_funds
+}
+
+[es=(ai_governor_window, manage_trade)]
+function ai_governor_window_manage_trade(window) {
+    city_ai_governor.manage_trade = !city_ai_governor.manage_trade
+}
+
+[es=(ai_governor_window, open_routes)]
+function ai_governor_window_open_routes(window) {
+    city_ai_governor.open_routes = !city_ai_governor.open_routes
+}
+
 [es=(ai_governor_window, target_down)]
 function ai_governor_window_target_down(window) {
     city_ai_governor.target_population = Math.max(0, city_ai_governor.target_population - 100)
@@ -149,4 +179,14 @@ function ai_governor_window_funds_down(window) {
 [es=(ai_governor_window, funds_up)]
 function ai_governor_window_funds_up(window) {
     city_ai_governor.min_funds = city_ai_governor.min_funds + 100
+}
+
+[es=(ai_governor_window, target_funds_down)]
+function ai_governor_window_target_funds_down(window) {
+    city_ai_governor.target_funds = Math.max(0, city_ai_governor.target_funds - 100)
+}
+
+[es=(ai_governor_window, target_funds_up)]
+function ai_governor_window_target_funds_up(window) {
+    city_ai_governor.target_funds = city_ai_governor.target_funds + 100
 }

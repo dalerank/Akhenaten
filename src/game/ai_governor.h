@@ -4,8 +4,10 @@
 #include "core/archive.h"
 #include "core/svector.h"
 #include "core/xstring.h"
+#include "game/resource.h"
 #include "grid/point.h"
 
+#include <array>
 #include <vector>
 
 class building_house;
@@ -34,6 +36,9 @@ struct ai_governor_settings_t {
     bool serve_entertainment;
     bool collect_taxes;
     bool defend_city;
+    bool hold_funds;
+    bool manage_trade;
+    bool open_routes;
     int target_population;
     int min_funds;
     int fire_risk;
@@ -53,19 +58,31 @@ struct ai_governor_settings_t {
     int labor_shortage;
     int retry_days;
     int retarget_distance;
+    int target_funds;
+    int funds_margin;
+    int max_tax_rate;
+    int wage_cut;
+    int finance_days;
+    int trade_days;
+    int trade_changes;
+    int export_keep;
+    int route_margin;
+    int route_days;
     svector<ai_governor_need_t, 16> needs;
     svector<e_building_type, 8> food_farms;
 };
 ANK_CONFIG_STRUCT(ai_governor_settings_t, clear_ruins, cover_fire, cover_collapse, build_housing, serve_water,
-  serve_food, serve_religion, serve_health, serve_entertainment, collect_taxes, defend_city, target_population,
-  min_funds, fire_risk, collapse_risk, cover_radius, place_radius, housing_room, lots_per_day, ruins_per_day,
-  sites_per_day, needs_per_day, tax_radius, food_months, farm_radius, farm_days, max_unemployment, labor_shortage,
-  retry_days, retarget_distance, needs, food_farms)
+  serve_food, serve_religion, serve_health, serve_entertainment, collect_taxes, defend_city, hold_funds, manage_trade,
+  open_routes, target_population, min_funds, fire_risk, collapse_risk, cover_radius, place_radius, housing_room,
+  lots_per_day, ruins_per_day, sites_per_day, needs_per_day, tax_radius, food_months, farm_radius, farm_days,
+  max_unemployment, labor_shortage, retry_days, retarget_distance, target_funds, funds_margin, max_tax_rate, wage_cut,
+  finance_days, trade_days, trade_changes, export_keep, route_margin, route_days, needs, food_farms)
 ANK_CONFIG_PROPERTY(ai_governor_settings_t, clear_ruins, cover_fire, cover_collapse, build_housing, serve_water,
-  serve_food, serve_religion, serve_health, serve_entertainment, collect_taxes, defend_city, target_population,
-  min_funds, fire_risk, collapse_risk, cover_radius, place_radius, housing_room, lots_per_day, ruins_per_day,
-  sites_per_day, needs_per_day, tax_radius, food_months, farm_radius, farm_days, max_unemployment, labor_shortage,
-  retry_days, retarget_distance)
+  serve_food, serve_religion, serve_health, serve_entertainment, collect_taxes, defend_city, hold_funds, manage_trade,
+  open_routes, target_population, min_funds, fire_risk, collapse_risk, cover_radius, place_radius, housing_room,
+  lots_per_day, ruins_per_day, sites_per_day, needs_per_day, tax_radius, food_months, farm_radius, farm_days,
+  max_unemployment, labor_shortage, retry_days, retarget_distance, target_funds, funds_margin, max_tax_rate, wage_cut,
+  finance_days, trade_days, trade_changes, export_keep, route_margin, route_days)
 
 class ai_governor_t {
     friend struct ai_governor_chunk;
@@ -80,6 +97,8 @@ public:
     void set_active(bool active);
 
 private:
+    using resource_flags = std::array<bool, RESOURCES_MAX>;
+
     struct need_site_t {
         e_building_type type;
         tile2i tile;
@@ -95,7 +114,8 @@ private:
     };
 
     void load_settings();
-    bool can_spend() const;
+    bool saving_funds() const;
+    bool can_spend(bool urgent) const;
     bool enter_build_mode(e_building_type type);
     bool place_at(e_building_type type, tile2i tile);
     tile2i place_near(e_building_type type, tile2i center, int radius);
@@ -114,6 +134,12 @@ private:
     void serve_needs();
     void grow_food();
     void defend();
+    void hold_treasury();
+    void note_trade_needs(resource_flags& needed) const;
+    void set_import(e_resource resource, bool on);
+    void set_export(e_resource resource, int keep);
+    void manage_trade();
+    void open_trade_route(const resource_flags& needed, const resource_flags& surplus);
 
     template <typename... Args>
     void report(pcstr fmt, const Args&... args) const;
@@ -127,6 +153,9 @@ private:
     std::vector<failed_site_t> _failed_sites;
     bool _defending = false;
     bool _reported_no_army = false;
+    int _next_finance_day = 0;
+    int _next_trade_day = 0;
+    int _next_route_day = 0;
 };
 
 ai_governor_t& ai_governor();
