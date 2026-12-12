@@ -5,6 +5,12 @@ ai_governor_defaults {
   cover_fire : true
   cover_collapse : true
   build_housing : true
+  serve_water : true
+  serve_food : true
+  serve_religion : true
+  serve_health : true
+  serve_entertainment : true
+  collect_taxes : true
   target_population : 0
   min_funds : 300
   fire_risk : 300
@@ -15,6 +21,30 @@ ai_governor_defaults {
   lots_per_day : 4
   ruins_per_day : 8
   sites_per_day : 2
+  needs_per_day : 2
+  tax_radius : 10
+  food_months : 2
+  farm_radius : 12
+  farm_days : 90
+  max_unemployment : 15
+  labor_shortage : 10
+  retry_days : 30
+
+  needs [
+    { need: "well",               job: "serve_water",         urgent: true,  any_serves: true,  radius: 2, supplier: BUILDING_NONE,           buildings: [BUILDING_WELL, BUILDING_WATER_SUPPLY] }
+    { need: "fountain",           job: "serve_water",         urgent: true,  any_serves: true,  radius: 6, supplier: BUILDING_NONE,           buildings: [BUILDING_WATER_SUPPLY] }
+    { need: "food",               job: "serve_food",          urgent: true,  any_serves: true,  radius: 8, supplier: BUILDING_GRANARY,        buildings: [BUILDING_BAZAAR] }
+    { need: "entertainment",      job: "serve_entertainment", urgent: false, any_serves: true,  radius: 8, supplier: BUILDING_JUGGLER_SCHOOL, buildings: [BUILDING_BOOTH] }
+    { need: "more_entertainment", job: "serve_entertainment", urgent: false, any_serves: true,  radius: 8, supplier: BUILDING_JUGGLER_SCHOOL, buildings: [BUILDING_BOOTH] }
+    { need: "religion",           job: "serve_religion",      urgent: false, any_serves: true,  radius: 8, supplier: BUILDING_NONE,           buildings: [BUILDING_TEMPLE_OSIRIS, BUILDING_TEMPLE_RA, BUILDING_TEMPLE_PTAH, BUILDING_TEMPLE_SETH, BUILDING_TEMPLE_BAST] }
+    { need: "second_religion",    job: "serve_religion",      urgent: false, any_serves: false, radius: 8, supplier: BUILDING_NONE,           buildings: [BUILDING_TEMPLE_OSIRIS, BUILDING_TEMPLE_RA, BUILDING_TEMPLE_PTAH, BUILDING_TEMPLE_SETH, BUILDING_TEMPLE_BAST] }
+    { need: "third_religion",     job: "serve_religion",      urgent: false, any_serves: false, radius: 8, supplier: BUILDING_NONE,           buildings: [BUILDING_TEMPLE_OSIRIS, BUILDING_TEMPLE_RA, BUILDING_TEMPLE_PTAH, BUILDING_TEMPLE_SETH, BUILDING_TEMPLE_BAST] }
+    { need: "dentist",            job: "serve_health",        urgent: false, any_serves: true,  radius: 8, supplier: BUILDING_NONE,           buildings: [BUILDING_DENTIST] }
+    { need: "health",             job: "serve_health",        urgent: false, any_serves: true,  radius: 8, supplier: BUILDING_NONE,           buildings: [BUILDING_PHYSICIAN, BUILDING_MORTUARY] }
+    { need: "more_health",        job: "serve_health",        urgent: false, any_serves: false, radius: 8, supplier: BUILDING_NONE,           buildings: [BUILDING_PHYSICIAN, BUILDING_MORTUARY] }
+  ]
+
+  food_farms : [BUILDING_GRAIN_FARM, BUILDING_CHICKPEAS_FARM, BUILDING_LETTUCE_FARM, BUILDING_POMEGRANATES_FARM, BUILDING_FIGS_FARM]
 }
 
 city_ai_governor {
@@ -26,6 +56,12 @@ city_ai_governor {
     @cover_fire {}
     @cover_collapse {}
     @build_housing {}
+    @serve_water {}
+    @serve_food {}
+    @serve_religion {}
+    @serve_health {}
+    @serve_entertainment {}
+    @collect_taxes {}
     @target_population {}
     @min_funds {}
 }

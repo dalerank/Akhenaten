@@ -1,11 +1,15 @@
 #include "game/ai_governor.h"
 
 #include "building/building.h"
+#include "building/building_house.h"
+#include "building/building_house_demands.h"
 #include "building/construction/build_planner.h"
 #include "city/buildings.h"
 #include "city/city_buildings.h"
 #include "city/city_finance.h"
+#include "city/city_labor.h"
 #include "city/city_population.h"
+#include "city/city_resource.h"
 #include "core/app_module.h"
 #include "core/calc.h"
 #include "core/eventbus.h"
@@ -52,6 +56,8 @@ void ai_governor_t::reset() {
     _settings_pending = true;
     _last_day = -1;
     _next_house = 0;
+    _next_farm_day = 0;
+    _failed_sites.clear();
 }
 
 void ai_governor_t::load_settings() {
@@ -138,10 +144,14 @@ tile2i ai_governor_t::place_near(e_building_type type, tile2i center, int radius
 }
 
 bool ai_governor_t::covered(tile2i tile, e_building_type type) const {
+    return covered(tile, type, _settings.cover_radius);
+}
+
+bool ai_governor_t::covered(tile2i tile, e_building_type type, int radius) const {
     bool found = false;
     buildings_valid_do(
       [&](building& b) {
-          if (calc_maximum_distance(b.tile, tile) <= _settings.cover_radius) {
+          if (calc_maximum_distance(b.tile, tile) <= radius) {
               found = true;
           }
       },
@@ -224,7 +234,15 @@ void ai_governor_t::build_housing() {
         return;
     }
     const auto& population = city_population();
-    if (population.current >= _settings.target_population || population.room_in_houses >= _settings.housing_room) {
+    const auto& labor = city_labor();
+    if (labor.unemployment_percentage > _settings.max_unemployment) {
+        return;
+    }
+    const int missing_workers = labor.workers_needed - labor.workers_available;
+    const bool short_of_workers
+      = labor.workers_needed > 0 && missing_workers * 100 >= _settings.labor_shortage * labor.workers_needed;
+    if ((population.current >= _settings.target_population && !short_of_workers)
+        || population.room_in_houses >= _settings.housing_room) {
         return;
     }
 
@@ -251,6 +269,167 @@ void ai_governor_t::build_housing() {
     _next_house = (_next_house + 1) % std::max<int>(1, houses.size());
 }
 
+bool ai_governor_t::job_enabled(const xstring& job) const {
+    const auto value = archive_helper::get(_settings, job, true);
+    return value && archive_helper::bvariant_to_number(*value) != 0.0;
+}
+
+bool ai_governor_t::house_lacks(const house_demands_missing& missing, const xstring& need) const {
+    const auto value = archive_helper::get(missing, need, true);
+    return value && archive_helper::bvariant_to_number(*value) > 0.0;
+}
+
+e_building_type ai_governor_t::pick_service(const ai_governor_need_t& need, tile2i tile) const {
+    e_building_type pick = BUILDING_NONE;
+    for (const e_building_type type : need.buildings) {
+        if (covered(tile, type, need.radius)) {
+            if (need.any_serves) {
+                return BUILDING_NONE;
+            }
+            continue;
+        }
+        if (pick == BUILDING_NONE && scenario().building_allowed(type) && !failed_near(type, tile, need.radius)) {
+            pick = type;
+        }
+    }
+    if (pick != BUILDING_NONE && need.supplier != BUILDING_NONE && scenario().building_allowed(need.supplier)
+        && city_building_stats().count_total(need.supplier) == 0 && !failed_near(need.supplier, tile, need.radius)) {
+        return need.supplier;
+    }
+    return pick;
+}
+
+void ai_governor_t::add_need_site(std::vector<need_site_t>& sites, const need_site_t& site) const {
+    for (const need_site_t& other : sites) {
+        if (other.type == site.type && calc_maximum_distance(other.tile, site.tile) <= site.radius) {
+            return;
+        }
+    }
+    sites.push_back(site);
+}
+
+void ai_governor_t::note_house_needs(building_house& house, std::vector<need_site_t>& sites) const {
+    const int level = house.house_level();
+    const bool top = house.type() >= BUILDING_HOUSE_PALATIAL_ESTATE;
+    house_demands current = {};
+    house_demands next = {};
+    const bool keeps = house.has_required_goods_and_services(0, &current) == e_house_evolve;
+    if (keeps && !top) {
+        house.has_required_goods_and_services(1, &next);
+    }
+    house_demands& lacking = keeps ? next : current;
+    const int food_types = building_house::get_model(keeps && !top ? level + 1 : level).food_types;
+    if (food_types > 0 && house.runtime_data().bazaar_access == 0) {
+        ++lacking.missing.food;
+    }
+
+    const tile2i tile = house.base.tile;
+    for (int order = 0; order < (int)_settings.needs.size(); ++order) {
+        const ai_governor_need_t& need = _settings.needs[order];
+        if (!job_enabled(need.job) || !house_lacks(lacking.missing, need.need)) {
+            continue;
+        }
+        const e_building_type type = pick_service(need, tile);
+        if (type != BUILDING_NONE) {
+            add_need_site(sites, {type, tile, need.urgent, order, need.radius});
+        }
+    }
+}
+
+void ai_governor_t::note_tax_need(building_house& house, std::vector<need_site_t>& sites) const {
+    const tile2i tile = house.base.tile;
+    if (house.runtime_data().tax_coverage > 0 || covered(tile, BUILDING_TAX_COLLECTOR, _settings.tax_radius)
+        || failed_near(BUILDING_TAX_COLLECTOR, tile, _settings.tax_radius)) {
+        return;
+    }
+    add_need_site(sites, {BUILDING_TAX_COLLECTOR, tile, false, (int)_settings.needs.size(), _settings.tax_radius});
+}
+
+void ai_governor_t::serve_needs() {
+    const int day = simtime().absolute_day(true);
+    _failed_sites.erase(std::remove_if(_failed_sites.begin(), _failed_sites.end(),
+                          [day](const failed_site_t& failed) { return failed.until_day <= day; }),
+      _failed_sites.end());
+    std::vector<need_site_t> sites;
+    const bool taxes = _settings.collect_taxes && city_building_stats().has_palace();
+    buildings_house_do([&](building_house* house) {
+        if (!house->base.is_main() || house->house_population() <= 0) {
+            return;
+        }
+        note_house_needs(*house, sites);
+        if (taxes) {
+            note_tax_need(*house, sites);
+        }
+    });
+    std::stable_sort(sites.begin(), sites.end(),
+      [](const need_site_t& a, const need_site_t& b) { return a.urgent != b.urgent ? a.urgent : a.order < b.order; });
+
+    int placed = 0;
+    for (const need_site_t& site : sites) {
+        if (placed >= _settings.needs_per_day || !can_spend() || covered(site.tile, site.type, site.radius)) {
+            continue;
+        }
+        if (!enter_build_mode(site.type)) {
+            continue;
+        }
+        ++placed;
+        const tile2i tile = place_near(site.type, site.tile, std::min(_settings.place_radius, site.radius));
+        pcstr what = e_building_type_tokens.name(site.type);
+        if (tile.valid()) {
+            report("placed %s at %d,%d for house at %d,%d", what, tile.x(), tile.y(), site.tile.x(), site.tile.y());
+        } else {
+            _failed_sites.push_back({site.type, site.tile, day + _settings.retry_days});
+            report("no site for %s near house at %d,%d", what, site.tile.x(), site.tile.y());
+        }
+    }
+}
+
+bool ai_governor_t::failed_near(e_building_type type, tile2i tile, int radius) const {
+    for (const failed_site_t& failed : _failed_sites) {
+        if (failed.type == type && calc_maximum_distance(failed.tile, tile) <= radius) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void ai_governor_t::grow_food() {
+    const int day = simtime().absolute_day(true);
+    const auto& resources = city_resource();
+    if (!_settings.serve_food || day < _next_farm_day || scenario().kingdom_supplies_grain
+        || resources.food_needed_per_month <= 0 || resources.food_supply_months >= _settings.food_months
+        || !can_spend()) {
+        return;
+    }
+
+    tile2i center = tile2i::invalid;
+    buildings_valid_do(
+      [&](building& b) {
+          if (!center.valid()) {
+              center = b.tile;
+          }
+      },
+      BUILDING_GRANARY);
+    if (!center.valid()) {
+        return;
+    }
+
+    for (const e_building_type farm : _settings.food_farms) {
+        const e_resource food = building_static_params::get(farm).output.resource;
+        if (!resources.is_food_allowed(food) || !enter_build_mode(farm)) {
+            continue;
+        }
+        _next_farm_day = day + _settings.farm_days;
+        const tile2i tile = place_near(farm, center, _settings.farm_radius);
+        pcstr what = e_building_type_tokens.name(farm);
+        if (tile.valid()) {
+            report("placed %s at %d,%d food months=%d", what, tile.x(), tile.y(), resources.food_supply_months);
+            return;
+        }
+        report("no farmland for %s near granary at %d,%d", what, center.x(), center.y());
+    }
+}
+
 void ai_governor_t::after_tick() {
     if (!_active) {
         return;
@@ -270,6 +449,8 @@ void ai_governor_t::after_tick() {
     clear_ruins();
     cover_risks(true);
     cover_risks(false);
+    serve_needs();
+    grow_food();
     build_housing();
     if (city_planner().build_type != player_mode) {
         if (city_planner().in_progress) {

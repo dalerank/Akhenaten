@@ -47,5 +47,6 @@ struct house_demands {
 };
 
 ANK_CONFIG_PROPERTY(house_demands_requiring, school, library, dentist, courthouse, more_courthouse, health, religion)
-ANK_CONFIG_PROPERTY(house_demands_missing, entertainment, more_entertainment, dentist, courthouse, any_courthouse,
-  health, more_health, second_luxury)
+ANK_CONFIG_PROPERTY(house_demands_missing, well, fountain, entertainment, more_entertainment, education, more_education,
+  religion, second_religion, third_religion, dentist, courthouse, any_courthouse, health, more_health, food,
+  second_luxury)

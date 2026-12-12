@@ -1868,6 +1868,12 @@ localization_ru = [
     { key:"#ai_governor_cover_fire", text:"Пожарные у опасных зданий" }
     { key:"#ai_governor_cover_collapse", text:"Архитекторы у ветхих зданий" }
     { key:"#ai_governor_build_housing", text:"Достраивать жильё" }
+    { key:"#ai_governor_serve_water", text:"Вода для домов" }
+    { key:"#ai_governor_serve_food", text:"Базары, амбар, фермы" }
+    { key:"#ai_governor_serve_religion", text:"Храмы для домов" }
+    { key:"#ai_governor_serve_health", text:"Врачи и дантисты" }
+    { key:"#ai_governor_serve_entertainment", text:"Развлечения для домов" }
+    { key:"#ai_governor_collect_taxes", text:"Сборщики налогов" }
     { key:"#ai_governor_target_population", text:"Целевое население" }
     { key:"#ai_governor_min_funds", text:"Не тратить ниже" }
 ]

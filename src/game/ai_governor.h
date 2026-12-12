@@ -2,13 +2,37 @@
 
 #include "building/building_type.h"
 #include "core/archive.h"
+#include "core/svector.h"
+#include "core/xstring.h"
 #include "grid/point.h"
+
+#include <vector>
+
+class building_house;
+struct house_demands_missing;
+
+struct ai_governor_need_t {
+    xstring need;
+    xstring job;
+    bool urgent;
+    bool any_serves;
+    int radius;
+    e_building_type supplier;
+    svector<e_building_type, 8> buildings;
+};
+ANK_CONFIG_STRUCT(ai_governor_need_t, need, job, urgent, any_serves, radius, supplier, buildings)
 
 struct ai_governor_settings_t {
     bool clear_ruins;
     bool cover_fire;
     bool cover_collapse;
     bool build_housing;
+    bool serve_water;
+    bool serve_food;
+    bool serve_religion;
+    bool serve_health;
+    bool serve_entertainment;
+    bool collect_taxes;
     int target_population;
     int min_funds;
     int fire_risk;
@@ -19,15 +43,29 @@ struct ai_governor_settings_t {
     int lots_per_day;
     int ruins_per_day;
     int sites_per_day;
+    int needs_per_day;
+    int tax_radius;
+    int food_months;
+    int farm_radius;
+    int farm_days;
+    int max_unemployment;
+    int labor_shortage;
+    int retry_days;
+    svector<ai_governor_need_t, 16> needs;
+    svector<e_building_type, 8> food_farms;
 };
-ANK_CONFIG_STRUCT(ai_governor_settings_t, clear_ruins, cover_fire, cover_collapse, build_housing, target_population,
-  min_funds, fire_risk, collapse_risk, cover_radius, place_radius, housing_room, lots_per_day, ruins_per_day,
-  sites_per_day)
-ANK_CONFIG_PROPERTY(ai_governor_settings_t, clear_ruins, cover_fire, cover_collapse, build_housing, target_population,
-  min_funds, fire_risk, collapse_risk, cover_radius, place_radius, housing_room, lots_per_day, ruins_per_day,
-  sites_per_day)
+ANK_CONFIG_STRUCT(ai_governor_settings_t, clear_ruins, cover_fire, cover_collapse, build_housing, serve_water,
+  serve_food, serve_religion, serve_health, serve_entertainment, collect_taxes, target_population, min_funds, fire_risk,
+  collapse_risk, cover_radius, place_radius, housing_room, lots_per_day, ruins_per_day, sites_per_day, needs_per_day,
+  tax_radius, food_months, farm_radius, farm_days, max_unemployment, labor_shortage, retry_days, needs, food_farms)
+ANK_CONFIG_PROPERTY(ai_governor_settings_t, clear_ruins, cover_fire, cover_collapse, build_housing, serve_water,
+  serve_food, serve_religion, serve_health, serve_entertainment, collect_taxes, target_population, min_funds, fire_risk,
+  collapse_risk, cover_radius, place_radius, housing_room, lots_per_day, ruins_per_day, sites_per_day, needs_per_day,
+  tax_radius, food_months, farm_radius, farm_days, max_unemployment, labor_shortage, retry_days)
 
 class ai_governor_t {
+    friend struct ai_governor_chunk;
+
 public:
     void reset();
     void loaded(bool active);
@@ -38,15 +76,39 @@ public:
     void set_active(bool active);
 
 private:
+    struct need_site_t {
+        e_building_type type;
+        tile2i tile;
+        bool urgent;
+        int order;
+        int radius;
+    };
+
+    struct failed_site_t {
+        e_building_type type;
+        tile2i tile;
+        int until_day;
+    };
+
     void load_settings();
     bool can_spend() const;
     bool enter_build_mode(e_building_type type);
     bool place_at(e_building_type type, tile2i tile);
     tile2i place_near(e_building_type type, tile2i center, int radius);
     bool covered(tile2i tile, e_building_type type) const;
+    bool covered(tile2i tile, e_building_type type, int radius) const;
     void clear_ruins();
     void cover_risks(bool fire);
     void build_housing();
+    bool job_enabled(const xstring& job) const;
+    bool house_lacks(const house_demands_missing& missing, const xstring& need) const;
+    e_building_type pick_service(const ai_governor_need_t& need, tile2i tile) const;
+    void add_need_site(std::vector<need_site_t>& sites, const need_site_t& site) const;
+    void note_house_needs(building_house& house, std::vector<need_site_t>& sites) const;
+    void note_tax_need(building_house& house, std::vector<need_site_t>& sites) const;
+    bool failed_near(e_building_type type, tile2i tile, int radius) const;
+    void serve_needs();
+    void grow_food();
 
     template <typename... Args>
     void report(pcstr fmt, const Args&... args) const;
@@ -56,6 +118,8 @@ private:
     bool _active = false;
     int _last_day = -1;
     int _next_house = 0;
+    int _next_farm_day = 0;
+    std::vector<failed_site_t> _failed_sites;
 };
 
 ai_governor_t& ai_governor();

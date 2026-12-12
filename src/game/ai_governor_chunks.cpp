@@ -5,8 +5,9 @@
 #include "io/io_buffer.h"
 
 void ai_governor_chunk::bind_data(io_buffer* iob) {
-    ai_governor_settings_t& settings = ai_governor().settings();
-    bool active = ai_governor().active();
+    ai_governor_t& governor = ai_governor();
+    ai_governor_settings_t& settings = governor.settings();
+    bool active = governor.active();
     iob->bind_bool(active);
     iob->bind_bool(settings.clear_ruins);
     iob->bind_bool(settings.cover_fire);
@@ -22,9 +23,24 @@ void ai_governor_chunk::bind_data(io_buffer* iob) {
     iob->bind_i32(settings.lots_per_day);
     iob->bind_i32(settings.ruins_per_day);
     iob->bind_i32(settings.sites_per_day);
+    iob->bind_bool(settings.serve_water);
+    iob->bind_bool(settings.serve_food);
+    iob->bind_bool(settings.serve_religion);
+    iob->bind_bool(settings.serve_health);
+    iob->bind_bool(settings.serve_entertainment);
+    iob->bind_bool(settings.collect_taxes);
+    iob->bind_i32(settings.needs_per_day);
+    iob->bind_i32(settings.tax_radius);
+    iob->bind_i32(settings.food_months);
+    iob->bind_i32(settings.farm_radius);
+    iob->bind_i32(settings.farm_days);
+    iob->bind_i32(settings.max_unemployment);
+    iob->bind_i32(settings.labor_shortage);
+    iob->bind_i32(settings.retry_days);
+    iob->bind_i32(governor._next_farm_day);
     verify_no_crash(iob->get_offset() == ai_governor_chunk::size);
     if (iob->is_read_access()) {
-        ai_governor().loaded(active);
+        governor.loaded(active);
     }
 }
 
