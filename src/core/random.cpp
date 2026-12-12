@@ -4,8 +4,14 @@
 #include <string.h>
 // #include <cmath>
 
-static uint32_t anti_scum_seed = 1;
-static bool anti_scum_clock_reseed = true;
+struct anti_scum_data_t {
+    uint32_t seed = 1;
+    bool clock_reseed = true;
+};
+
+static anti_scum_data_t& anti_scum() {
+    return xvalue<anti_scum_data_t>::ref();
+}
 
 const random_data_t* random_data_struct() {
     return &xvalue<random_data_t>::ref();
@@ -194,10 +200,10 @@ bool random_bool_lerp_scalar_int(int minimum, int maximum, int v) {
 // used in OG Pharaoh to get non-deterministic random values
 uint16_t anti_scum_random_15bit(bool update) {
     if (update) {
-        anti_scum_seed = anti_scum_seed * 214013 + 2531011;
-        return anti_scum_seed >> 0x10 & 0x7fff;
+        anti_scum().seed = anti_scum().seed * 214013 + 2531011;
+        return anti_scum().seed >> 0x10 & 0x7fff;
     } else
-        return anti_scum_seed;
+        return anti_scum().seed;
 }
 
 bool anti_scum_random_bool() {
@@ -211,17 +217,17 @@ bool anti_scum_random_bool() {
 }
 
 void anti_scum_srand(uint32_t seed) {
-    anti_scum_seed = seed;
+    anti_scum().seed = seed;
 }
 
 void anti_scum_reseed_from_clock(uint32_t millis) {
-    if (anti_scum_clock_reseed) {
-        anti_scum_seed = millis;
+    if (anti_scum().clock_reseed) {
+        anti_scum().seed = millis;
     }
 }
 
 void anti_scum_set_clock_reseed(bool enabled) {
-    anti_scum_clock_reseed = enabled;
+    anti_scum().clock_reseed = enabled;
 }
 
 int random_int() {
