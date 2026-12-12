@@ -2,6 +2,7 @@
 
 #include "city/city_fog_of_war.h"
 #include "core/vfs/vfs.h"
+#include "core/xvalue.h"
 
 #define MAX_EDITOR_FILES 9
 
@@ -15,7 +16,9 @@ static const char EDITOR_FILES[MAX_EDITOR_FILES][32] = {"c3_map.eng",
                                                         "c3map_south.555",
                                                         "map_panels.555"};
 
-static int is_active;
+struct editor_state_t {
+    int active = 0;
+};
 
 int editor_is_present(void) {
     for (int i = 0; i < MAX_EDITOR_FILES; i++) {
@@ -26,10 +29,10 @@ int editor_is_present(void) {
 }
 
 void editor_set_active(int active) {
-    is_active = active;
+    xvalue<editor_state_t>::ref().active = active;
     city_fog_of_war().set_editor(active != 0);
 }
 
 int editor_is_active(void) {
-    return is_active;
+    return xvalue<editor_state_t>::ref().active;
 }
