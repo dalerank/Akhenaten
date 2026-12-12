@@ -145,6 +145,7 @@ struct renderer_data_t {
 
     float global_render_scale = 1.0f;
     render_sink_t* sink = nullptr;
+    std::vector<sprite_draw_t> sprite_list;
 };
 
 graphics_renderer_interface g_render;
@@ -288,8 +289,6 @@ static void apply_texture_scale_mode(SDL_Texture* texture, bool linear) {
 #endif
 }
 
-static std::vector<sprite_draw_t> g_sprite_list;
-
 static void copy_sprite(const sprite_draw_t& sprite) {
     auto& data = g_renderer_data;
     const render_material_t& m = data.materials[sprite.material];
@@ -385,33 +384,34 @@ static void draw_sprite_run(const sprite_draw_t* first, size_t count) {
 
 static void flush_sprites() {
     auto& data = g_renderer_data;
-    if (g_sprite_list.empty()) {
+    auto& sprites = data.sprite_list;
+    if (sprites.empty()) {
         apply_clip(data.clip);
         return;
     }
     render_stats::phase_scope phase(render_stats::phase_device);
     render_stats::note_flush();
-    const size_t n = g_sprite_list.size();
+    const size_t n = sprites.size();
     size_t i = 0;
     while (i < n) {
-        const sprite_draw_t& first = g_sprite_list[i];
-        if (i == 0 || first.clip != g_sprite_list[i - 1].clip) {
+        const sprite_draw_t& first = sprites[i];
+        if (i == 0 || first.clip != sprites[i - 1].clip) {
             apply_clip(data.clips[first.clip]);
         }
         size_t end = i + 1;
         if (!g_renderer_data.is_software_renderer && first.angle == 0.0) {
-            while (end < n && same_run(first, g_sprite_list[end])) {
+            while (end < n && same_run(first, sprites[end])) {
                 ++end;
             }
         }
         if (end - i > 1) {
-            draw_sprite_run(&g_sprite_list[i], end - i);
+            draw_sprite_run(&sprites[i], end - i);
         } else {
             copy_sprite(first);
         }
         i = end;
     }
-    g_sprite_list.clear();
+    sprites.clear();
     data.materials.clear();
     data.clips.clear();
     apply_clip(data.clip);
@@ -450,8 +450,9 @@ void graphics_renderer_interface::draw_sprite(const sprite_draw_t& sprite) {
         });
         return;
     }
-    g_sprite_list.push_back(sprite);
-    g_sprite_list.back().clip = current_clip_id();
+    auto& sprites = g_renderer_data.sprite_list;
+    sprites.push_back(sprite);
+    sprites.back().clip = current_clip_id();
 }
 
 void graphics_renderer_interface::set_sink(render_sink_t* sink) {
