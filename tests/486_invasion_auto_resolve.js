@@ -15,6 +15,43 @@
 //   [test-marker] auto_resolve_saveload_ok | auto_resolve_saveload_skipped
 //   [test-marker] auto_resolve_chain_spawn_ok
 
+var __test486_army = 0
+
+function test486_place(type) {
+    var bid = test_building_place(type, -1, -1)
+    test_planner_exit_build_mode()
+    return bid
+}
+
+function test486_raise_army(soldiers) {
+    var allow = [BUILDING_RECRUITER, BUILDING_FORT_ARCHERS, BUILDING_FORT_GROUND]
+    for (var a = 0; a < allow.length; a++) {
+        if (!__scenario_building_allowed(allow[a])) {
+            __scenario_building_allow(allow[a], true)
+        }
+    }
+    __test_set_treasury(100000)
+    var rid = test486_place(BUILDING_RECRUITER)
+    var fort = test486_place(BUILDING_FORT_ARCHERS)
+    if (!rid || !fort) {
+        __log_info_native('[test:486] army: place failed r=' + rid + ' fort=' + fort)
+        return 0
+    }
+    __test_fort_update_recruit_status(fort)
+    for (var s = 0; s < soldiers; s++) {
+        if (!__test_recruiter_create_soldier(rid)) {
+            break
+        }
+    }
+    return city.get_building(fort).formation_id
+}
+
+function test486_army_home(home) {
+    if (__test486_army > 0) {
+        __test_formation_set_in_distant_battle(__test486_army, home ? 0 : 1)
+    }
+}
+
 function run_test() {
     __log_info_native('[test:486] invasion auto-resolve')
     test_ensure_city_session('data/default.map')
@@ -27,7 +64,7 @@ function run_test() {
     var flags_prev = game_features.get('gameplay_enhanced_auto_resolve_invasions')
 
     function restore() {
-        __invasion_auto_resolve_test_set_player_strength(-1)
+        test486_army_home(false)
         game_features.set('gameplay_enhanced_auto_resolve_invasions', flags_prev)
         __test_clear_enemy_formations()
     }
@@ -193,7 +230,7 @@ function run_test() {
         __log_marker('auto_resolve_uprising_excluded_fail')
     }
 
-    // --- win: mock player strength >= enemy → +25 KR + completed tag ---
+    // --- win: player battalion >= enemy → +25 KR + completed tag ---
     __test_clear_enemy_formations()
     game_features.set('gameplay_enhanced_auto_resolve_invasions', true)
     city.create_chain_event({
@@ -212,10 +249,11 @@ function run_test() {
     })
     __test_pump_frames(3)
     var enemy_win = __invasion_auto_resolve_enemy_strength()
-    __invasion_auto_resolve_test_set_player_strength(enemy_win + 10)
+    __test486_army = test486_raise_army(16)
+    test486_army_home(true)
     var try_win = __invasion_auto_resolve_try_now()
     __test_pump_frames(2)
-    __invasion_auto_resolve_test_set_player_strength(-1)
+    test486_army_home(false)
     var kr_win_after = city.rating_kingdom
     if (try_win == 1 && __invasion_auto_resolve_pending_count() == 0
             && __test_count_enemy_figures() == 0
@@ -346,7 +384,7 @@ function run_test() {
     })
     __test_pump_frames(3)
     var e_ch = __invasion_auto_resolve_enemy_strength()
-    __invasion_auto_resolve_test_set_player_strength(e_ch + 5)
+    test486_army_home(true)
     var try_ch = __invasion_auto_resolve_try_now()
     // Follow-up wave after win (simulates mission chain side-effect).
     var seq_follow = city.start_foreign_army_invasion({
@@ -357,7 +395,7 @@ function run_test() {
         tiley: mid_y
     })
     __test_pump_frames(2)
-    __invasion_auto_resolve_test_set_player_strength(-1)
+    test486_army_home(false)
     var kr_ch_after = city.rating_kingdom
     if (try_ch == 1 && seq_follow > 0
             && __invasion_auto_resolve_pending_count() == 1

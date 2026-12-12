@@ -31,9 +31,6 @@ invasion_auto_resolve_t& invasion_auto_resolve() {
     return xvalue<invasion_auto_resolve_t>::ref();
 }
 
-// Test-only: >=0 overrides player_strength(); -1 = live count.
-static int s_test_player_str_override = -1;
-
 // Favour bookkeeping is global (favour_only). Only skip auto-resolve ±KR for the
 // kingdom-army wave itself — not for a FOREIGN/PHARAOH wave still queued behind it.
 static bool invasion_seq_is_kingdome_army(uint16_t seq) {
@@ -223,9 +220,6 @@ invasion_auto_resolve_pending_t *invasion_auto_resolve_t::head_pending_mut() {
 }
 
 int invasion_auto_resolve_t::player_strength() const {
-    if (s_test_player_str_override >= 0) {
-        return s_test_player_str_override;
-    }
     int total = 0;
     for (int i = 1; i < MAX_FORMATIONS; i++) {
         formation* m = formations().get(i);
@@ -626,12 +620,6 @@ int __invasion_auto_resolve_head_invasion_id() {
     return h ? (int)h->invasion_id : 0;
 }
 ANK_FUNCTION(__invasion_auto_resolve_head_invasion_id)
-
-int __invasion_auto_resolve_test_set_player_strength(int value) {
-    s_test_player_str_override = value;
-    return s_test_player_str_override;
-}
-ANK_FUNCTION_1(__invasion_auto_resolve_test_set_player_strength)
 
 int __invasion_auto_resolve_player_strength() {
     return invasion_auto_resolve().player_strength();
