@@ -70,19 +70,19 @@ static void soldier_advance_missile_frame(figure *f) {
 }
 
 // OG military.c soldier_reload_and_look — used by mop-up / look-near-spot.
-static int soldier_reload_and_look(figure *f, int extra_range) {
-    if (++f->wait_ticks_missile <= soldier_missile_delay(f->type)) {
-        return f->target_figure_id;
+int figure_soldier::soldier_reload_and_look(int extra_range) {
+    if (++base.wait_ticks_missile <= soldier_missile_delay(base.type)) {
+        return base.target_figure_id;
     }
-    f->wait_ticks_missile = 0;
+    base.wait_ticks_missile = 0;
     tile2i tile;
-    int target_id = figure_combat_get_missile_target_for_soldier(f,
-        soldier_missile_range(f->type) + extra_range, &tile);
+    int target_id
+      = figure_combat_get_missile_target_for_soldier(&base, soldier_missile_range(base.type) + extra_range, &tile);
     if (!target_id) {
-        f->attack_image_offset = 0;
+        base.attack_image_offset = 0;
     } else {
-        f->attack_image_offset = 1;
-        f->direction = calc_missile_shooter_direction(f->tile, figure_get(target_id)->tile);
+        base.attack_image_offset = 1;
+        base.direction = calc_missile_shooter_direction(base.tile, figure_get(target_id)->tile);
     }
     return target_id;
 }
@@ -131,56 +131,56 @@ void figure::javelin_launch_missile() {
 }
 
 // OG military.c type 0x0D at-standard: reload/look, melee if no missile target, else throw (no range gate).
-static void charioteer_at_standard(figure *f) {
-    const int delay = soldier_missile_delay(f->type);
-    const int range = soldier_missile_range(f->type);
+void figure_soldier::charioteer_at_standard() {
+    const int delay = soldier_missile_delay(base.type);
+    const int range = soldier_missile_range(base.type);
 
-    if (++f->wait_ticks_missile > delay) {
-        f->wait_ticks_missile = 0;
+    if (++base.wait_ticks_missile > delay) {
+        base.wait_ticks_missile = 0;
         tile2i tile;
-        int target_id = figure_combat_get_missile_target_for_soldier(f, range, &tile);
-        f->target_figure_id = target_id;
+        int target_id = figure_combat_get_missile_target_for_soldier(&base, range, &tile);
+        base.target_figure_id = target_id;
         if (target_id) {
-            f->attack_image_offset = 1;
-            f->direction = calc_missile_shooter_direction(f->tile, figure_get(target_id)->tile);
+            base.attack_image_offset = 1;
+            base.direction = calc_missile_shooter_direction(base.tile, figure_get(target_id)->tile);
         } else {
-            f->attack_image_offset = 0;
+            base.attack_image_offset = 0;
         }
     }
 
-    if (!f->attack_image_offset) {
-        f->legionary_attack_adjacent_enemy();
+    if (!base.attack_image_offset) {
+        base.legionary_attack_adjacent_enemy();
         return;
     }
 
-    if (f->target_figure_id) {
-        figure *target = figure_get(f->target_figure_id);
+    if (base.target_figure_id) {
+        figure* target = figure_get(base.target_figure_id);
         if (target->is_valid() && !target->is_dead()) {
-            f->direction = calc_missile_shooter_direction(f->tile, target->tile);
-            soldier_throw_missile(f);
+            base.direction = calc_missile_shooter_direction(base.tile, target->tile);
+            soldier_throw_missile(&base);
         }
     }
-    soldier_advance_missile_frame(f);
+    soldier_advance_missile_frame(&base);
 }
 
-static tile2i soldier_standard_spot(figure *f, formation *m) {
-    tile2i spot = m->standard_tile.shifted(
-        formation_layout_position_for_figure(f->type, m->layout, f->index_in_formation));
-    if (f->alternative_location_index) {
-        spot.shift(ALTERNATIVE_POINTS[f->alternative_location_index]);
+tile2i figure_soldier::soldier_standard_spot(formation* m) const {
+    tile2i spot
+      = m->standard_tile.shifted(formation_layout_position_for_figure(base.type, m->layout, base.index_in_formation));
+    if (base.alternative_location_index) {
+        spot.shift(ALTERNATIVE_POINTS[base.alternative_location_index]);
     }
     return spot;
 }
 
-static int soldier_speed(figure *f) {
-    int speed = figure_static_params::get(f->type).speed_mult;
+int figure_soldier::soldier_speed() const {
+    int speed = figure_static_params::get(base.type).speed_mult;
     return speed > 0 ? speed : 1;
 }
 
-static int soldier_charge_speed(figure *f) {
-    int speed = soldier_speed(f);
+int figure_soldier::soldier_charge_speed() const {
+    int speed = soldier_speed();
     // OG: double move ticks while charge.steps is 6..19.
-    if (f->charge_steps > 5 && f->charge_steps < 20) {
+    if (base.charge_steps > 5 && base.charge_steps < 20) {
         return speed * 2;
     }
     return speed;
@@ -313,7 +313,7 @@ void figure_soldier::figure_action() {
         base.kill();
     }
 
-    int speed_factor = soldier_speed(&base);
+    int speed_factor = soldier_speed();
     int layout = m->layout;
     if (base.formation_at_rest || action_state() == ACTION_1_SOLDIER_GOING_TO_FORT)
         layout = FORMATION_AT_REST;
@@ -358,7 +358,7 @@ void figure_soldier::figure_action() {
 
     case ACTION_3_SOLDIER_GOING_TO_STANDARD:
         base.formation_at_rest = 0;
-        base.destination_tile = soldier_standard_spot(&base, m);
+        base.destination_tile = soldier_standard_spot(m);
 
         base.move_ticks(speed_factor);
         if (direction() == DIR_FIGURE_NONE) {
@@ -383,7 +383,7 @@ void figure_soldier::figure_action() {
         base.formation_at_rest = 0;
         base.animctx.frame = 0;
         base.map_figure_update();
-        base.destination_tile = soldier_standard_spot(&base, m);
+        base.destination_tile = soldier_standard_spot(m);
 
         if (tile() == base.destination_tile) {
             if (m->layout == FORMATION_CHARGE) {
@@ -398,7 +398,7 @@ void figure_soldier::figure_action() {
             if (type() == FIGURE_ARCHER) {
                 base.javelin_launch_missile();
             } else if (type() == FIGURE_FCHARIOTEER) {
-                charioteer_at_standard(&base);
+                charioteer_at_standard();
             } else if (type() == FIGURE_INFANTRY) {
                 base.legionary_attack_adjacent_enemy();
             }
@@ -408,12 +408,12 @@ void figure_soldier::figure_action() {
     case ACTION_12_SOLDIER_CHARGING: {
         // OG military.c case 0x13: rush to standard spot, double speed mid-charge, layout COLUMN then CHARGE.
         base.formation_at_rest = 0;
-        base.destination_tile = soldier_standard_spot(&base, m);
+        base.destination_tile = soldier_standard_spot(m);
         if (tile() != base.charge_tile) {
             base.charge_tile = tile();
             base.charge_steps++;
         }
-        base.move_ticks(soldier_charge_speed(&base));
+        base.move_ticks(soldier_charge_speed());
         if (direction() == DIR_FIGURE_NONE) {
             base.action_state = ACTION_13_SOLDIER_CHARGE_LOOK;
             base.animctx.frame = 0;
@@ -436,7 +436,7 @@ void figure_soldier::figure_action() {
     case ACTION_13_SOLDIER_CHARGE_LOOK: {
         // OG military.c case 0x14: fight near the arrival spot (range 6), else fall back to at-standard.
         base.formation_at_rest = 0;
-        tile2i spot = soldier_standard_spot(&base, m);
+        tile2i spot = soldier_standard_spot(m);
         if (calc_maximum_distance(tile(), spot) >= 6) {
             base.action_state = ACTION_4_SOLDIER_AT_STANDARD;
             base.target_figure_id = 0;
@@ -455,7 +455,7 @@ void figure_soldier::figure_action() {
 
         if (target_id <= 0) {
             if (type() == FIGURE_ARCHER || type() == FIGURE_FCHARIOTEER) {
-                target_id = soldier_reload_and_look(&base, 6);
+                target_id = soldier_reload_and_look(6);
             } else {
                 target_id = figure_combat_get_target_for_soldier(tile(), 6);
             }
@@ -522,7 +522,7 @@ void figure_soldier::figure_action() {
                 base.target_figure_id = 0;
             }
             if (target_id <= 0) {
-                target_id = soldier_reload_and_look(&base, 20);
+                target_id = soldier_reload_and_look(20);
                 if (target_id) {
                     target = figure_get(target_id);
                     base.target_figure_id = target_id;

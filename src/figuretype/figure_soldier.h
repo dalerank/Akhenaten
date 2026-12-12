@@ -42,6 +42,13 @@ public:
     virtual void goback_to_fort();
 
     bool is_charging() const { return action_state() == ACTION_12_SOLDIER_CHARGING; }
+
+private:
+    int soldier_reload_and_look(int extra_range);
+    void charioteer_at_standard();
+    tile2i soldier_standard_spot(formation* m) const;
+    int soldier_speed() const;
+    int soldier_charge_speed() const;
 };
 
 class figure_soldier_infantry : public figure_soldier {
