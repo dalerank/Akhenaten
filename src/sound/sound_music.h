@@ -84,6 +84,29 @@ struct sound_music_t {
     const xstring& current_track_name() const { return current_track; }
 
 private:
+    struct music_pick {
+        xstring key;
+        int delay_sec = 0;
+    };
+    using music_rules = std::vector<const playlist_rule*>;
+
+    static std::string_view music_file_basename(std::string_view file);
+    static bool music_iequals(std::string_view a, std::string_view b);
+    static xstring music_track_key_for_file(std::string_view file);
+    static std::string_view music_trim(std::string_view s);
+    void music_load_playlist();
+    static int music_current_mission();
+    bool music_playlist_has_mission(int mission) const;
+    static const svector<xstring, 8>& music_city_tracks(int population);
+    xstring music_random_city_track(const svector<xstring, 8>& pool, const xstring& exclude);
+    music_pick music_choose_pool_track();
+    bool music_pool_track_fits() const;
+    void music_mission_tracks(int mission, music_rules& tracks, music_rules& ambient) const;
+    bool music_ambient_after(int mission, int track) const;
+    static bool music_track_holds(const playlist_rule* track, int population);
+    void og_music_select_by_population(const music_rules& tracks, bool force);
+    static int music_enemy_warships();
+
     void og_update(int mission);
     void fade_out();
     void city_frame();

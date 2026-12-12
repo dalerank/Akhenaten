@@ -48,11 +48,6 @@ sound_music_t& sound_music() {
     return xvalue<sound_music_t>::ref();
 }
 
-struct music_pick {
-    xstring key;
-    int delay_sec = 0;
-};
-
 declare_console_command_p(playtrack) {
     sound_music().play_track(args.next_str().c_str());
 }
@@ -92,12 +87,12 @@ void sound_music_t::play_intro() {
     }
 }
 
-static std::string_view music_file_basename(std::string_view file) {
+std::string_view sound_music_t::music_file_basename(std::string_view file) {
     const size_t slash = file.find_last_of("/\\");
     return slash == std::string_view::npos ? file : file.substr(slash + 1);
 }
 
-static bool music_iequals(std::string_view a, std::string_view b) {
+bool sound_music_t::music_iequals(std::string_view a, std::string_view b) {
     if (a.size() != b.size()) {
         return false;
     }
@@ -111,7 +106,7 @@ static bool music_iequals(std::string_view a, std::string_view b) {
     return true;
 }
 
-static xstring music_track_key_for_file(std::string_view file) {
+xstring sound_music_t::music_track_key_for_file(std::string_view file) {
     const std::string_view name = music_file_basename(file);
     for (const auto& t : music_config.soundtracks) {
         if (music_iequals(music_file_basename(t.file.c_str()), name)) {
@@ -122,7 +117,7 @@ static xstring music_track_key_for_file(std::string_view file) {
     return xstring();
 }
 
-static std::string_view music_trim(std::string_view s) {
+std::string_view sound_music_t::music_trim(std::string_view s) {
     while (!s.empty() && std::isspace((unsigned char)s.front())) {
         s.remove_prefix(1);
     }
@@ -197,8 +192,8 @@ int sound_music_t::load_playlist_text(std::string_view text) {
     return (int)playlist.size();
 }
 
-static void music_load_playlist() {
-    sound_music().playlist_loaded = true;
+void sound_music_t::music_load_playlist() {
+    playlist_loaded = true;
     if (music_config.playlist_file.empty()) {
         return;
     }
@@ -211,11 +206,11 @@ static void music_load_playlist() {
         return;
     }
 
-    const int rules = sound_music().load_playlist_text(std::string_view((const char*)buf.get_data(), size));
+    const int rules = load_playlist_text(std::string_view((const char*)buf.get_data(), size));
     logs::info("Music: playlist '%s' loaded, %d tracks", music_config.playlist_file.c_str(), rules);
 }
 
-static int music_current_mission() {
+int sound_music_t::music_current_mission() {
     if (scenario().scmode == e_scenario_custom_map) {
         return -1;
     }
@@ -223,12 +218,12 @@ static int music_current_mission() {
     return scenario().campaign_scenario_id;
 }
 
-static bool music_playlist_has_mission(int mission) {
+bool sound_music_t::music_playlist_has_mission(int mission) const {
     if (mission < 0) {
         return false;
     }
 
-    for (const auto& r : sound_music().playlist) {
+    for (const auto& r : playlist) {
         if (r.mission == mission) {
             return true;
         }
@@ -237,7 +232,7 @@ static bool music_playlist_has_mission(int mission) {
     return false;
 }
 
-static const svector<xstring, 8>& music_city_tracks(int population) {
+const svector<xstring, 8>& sound_music_t::music_city_tracks(int population) {
     static const svector<xstring, 8> no_tracks{};
     if (music_config.music_populations.empty()) {
         return no_tracks;
@@ -255,7 +250,7 @@ static const svector<xstring, 8>& music_city_tracks(int population) {
     return tier->tracks;
 }
 
-static xstring music_random_city_track(const svector<xstring, 8>& pool, const xstring& exclude) {
+xstring sound_music_t::music_random_city_track(const svector<xstring, 8>& pool, const xstring& exclude) {
     svector<xstring, 8> candidates;
     for (const auto& t : pool) {
         if (t != exclude) {
@@ -267,45 +262,41 @@ static xstring music_random_city_track(const svector<xstring, 8>& pool, const xs
         return pool.empty() ? xstring() : pool.front();
     }
 
-    return candidates[sound_music().random_index((int)candidates.size())];
+    return candidates[random_index((int)candidates.size())];
 }
 
 // Maps music.txt does not list: a random track of the population pool, another than the current one.
-static music_pick music_choose_pool_track() {
+sound_music_t::music_pick sound_music_t::music_choose_pool_track() {
     music_pick pick;
-    pick.key = music_random_city_track(music_city_tracks(city_population().current), sound_music().current_track);
+    pick.key = music_random_city_track(music_city_tracks(city_population().current), current_track);
     pick.delay_sec = music_config.post_tune_delay_sec;
     return pick;
 }
 
-static bool music_pool_track_fits() {
+bool sound_music_t::music_pool_track_fits() const {
     const auto& pool = music_city_tracks(city_population().current);
-    return std::find(pool.begin(), pool.end(), sound_music().current_track) != pool.end();
+    return std::find(pool.begin(), pool.end(), current_track) != pool.end();
 }
 
-using music_rules = std::vector<const sound_music_t::playlist_rule*>;
-
-static void music_mission_tracks(int mission, music_rules& tracks, music_rules& ambient) {
-    for (const auto& r : sound_music().playlist) {
+void sound_music_t::music_mission_tracks(int mission, music_rules& tracks, music_rules& ambient) const {
+    for (const auto& r : playlist) {
         if (r.mission == mission) {
             (r.main ? tracks : ambient).push_back(&r);
         }
     }
 }
 
-static bool music_ambient_after(int mission, int track) {
+bool sound_music_t::music_ambient_after(int mission, int track) const {
     const auto mark = std::make_pair(mission, track);
-    return std::find(sound_music().ambient_marks.begin(), sound_music().ambient_marks.end(), mark)
-           != sound_music().ambient_marks.end();
+    return std::find(ambient_marks.begin(), ambient_marks.end(), mark) != ambient_marks.end();
 }
 
-static bool music_track_holds(const sound_music_t::playlist_rule* track, int population) {
+bool sound_music_t::music_track_holds(const sound_music_t::playlist_rule* track, int population) {
     return track->min_pop <= population && population <= track->max_pop;
 }
 
 // OG music.c sound_music_select_by_population.
-static void og_music_select_by_population(const music_rules& tracks, bool force) {
-    auto& og = sound_music().og;
+void sound_music_t::og_music_select_by_population(const music_rules& tracks, bool force) {
     const int population = city_population().current;
     const int count = (int)tracks.size();
     const bool holds = og.next_track < count && music_track_holds(tracks[og.next_track], population);
@@ -462,7 +453,7 @@ void sound_music_t::next_track() {
 }
 
 // OG figure_count_traders counts the enemy warships alive.
-static int music_enemy_warships() {
+int sound_music_t::music_enemy_warships() {
     int count = 0;
     for (int i = 1; i < MAX_FIGURES; i++) {
         const figure* f = figure_get(i);
