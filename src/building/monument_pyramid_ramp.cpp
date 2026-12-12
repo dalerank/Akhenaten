@@ -9,6 +9,7 @@
 #include "core/calc.h"
 #include "core/direction.h"
 #include "core/draw_phase.h"
+#include "core/xvalue.h"
 #include "figure/figure.h"
 #include "graphics/image.h"
 #include "grid/tile_pixels.h"
@@ -497,13 +498,16 @@ struct pyramid_ramp_frame_link {
     vec2i origin;
 };
 
-static std::vector<pyramid_ramp_frame_link> g_ramp_frame_links;
+struct pyramid_ramp_frame_links_t {
+    std::vector<pyramid_ramp_frame_link> links;
+};
 
 void pyramid_ramp_prepare_frame_links(const viewport_t& view) {
     // Serial pre-pass: OG stores ramp-link on the closer neighbor before city draw.
     // Height ornaments later run in parallel row blocks — in-draw store/consume races
     // and a sort_pixel stand-in both break under camera rotate.
-    g_ramp_frame_links.assign(MAX_BUILDINGS, {});
+    auto& links = xvalue<pyramid_ramp_frame_links_t>::ref().links;
+    links.assign(MAX_BUILDINGS, {});
     for (int id = 1; id < MAX_BUILDINGS; ++id) {
         building *part = building_get(id);
         auto *ps = pyramid_part_state_get(id);
@@ -514,7 +518,7 @@ void pyramid_ramp_prepare_frame_links(const viewport_t& view) {
         if (!neighbor || !pyramid_part_state_get(neighbor->id)) {
             continue;
         }
-        g_ramp_frame_links[neighbor->id] = {part->id, pyramid_ramp_origin_for_part(view, *part)};
+        links[neighbor->id] = {part->id, pyramid_ramp_origin_for_part(view, *part)};
     }
 }
 
@@ -524,8 +528,9 @@ void pyramid_ramp_draw_part(painter &ctx, building &part, vec2i part_anchor_px, 
         return;
     }
     // Consume links stored by pyramid_ramp_prepare_frame_links (OG: draw during neighbor).
-    if (part.id < g_ramp_frame_links.size()) {
-        pyramid_ramp_frame_link &link = g_ramp_frame_links[part.id];
+    auto& links = xvalue<pyramid_ramp_frame_links_t>::ref().links;
+    if (part.id < links.size()) {
+        pyramid_ramp_frame_link& link = links[part.id];
         if (link.source) {
             if (building *other = building_get(link.source)) {
                 pyramid_ramp_draw_sprites(ctx, *other, link.origin, mask);
