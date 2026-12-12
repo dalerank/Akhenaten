@@ -17,19 +17,19 @@ function fixed_workers_snapshot_ages() {
 
 function fixed_workers_restore_ages(snap) {
     for (var i = 0; i < 100; i++) {
-        city.population_stats.set_at_age(i, snap[i])
+        __test_city_population_set_at_age(i, snap[i])
     }
 }
 
 function fixed_workers_clear_ages() {
     for (var i = 0; i < 100; i++) {
-        city.population_stats.set_at_age(i, 0)
+        __test_city_population_set_at_age(i, 0)
     }
 }
 
 function fixed_workers_fill_ages(lo, hi, per_age) {
     for (var i = lo; i < hi; i++) {
-        city.population_stats.set_at_age(i, per_age)
+        __test_city_population_set_at_age(i, per_age)
     }
 }
 

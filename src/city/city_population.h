@@ -71,13 +71,12 @@ struct city_population_t {
     void recalculate();
     void yearly_recalculate();
     void yearly_update();
-    int average_age();
+    int average_age() const;
     void add(int num_people);
     void remove(int num_people);
     void add_homeless(int num_people);
     void remove_homeless(int num_people);
     void remove_home_removed(int num_people);
-    void remove_for_troop_request(int num_people);
     void record_monthly();
     void update_day();
     int add_to_houses(int num_people);

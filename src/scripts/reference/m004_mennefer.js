@@ -154,7 +154,7 @@ reference_mission4 {
         { month: 24, min_funds: 600, name: 'road_north_street', action: 'road', x: 56, y: 34, x2: 45, y2: 34 },
         { month: 24, min_funds: 600, name: 'road_north_street_west', action: 'road', x: 44, y: 34, x2: 36, y2: 34 },
         { month: 24, min_funds: 700, name: 'water_supply_north_2', action: 'build', type: BUILDING_WATER_SUPPLY, x: 46, y: 32 },
-        { month: 24, min_funds: 1300, name: 'lots_north_block_1', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 36, y: 35, w: 20, h: 2 },
+        { month: 24, min_funds: 700, name: 'lots_north_block_1', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 36, y: 35, w: 20, h: 2 },
         { month: 24, min_funds: 700, name: 'bazaar_north', action: 'build', type: BUILDING_BAZAAR, x: 48, y: 32 },
         { month: 24, min_funds: 700, name: 'shrine_osiris_north', action: 'build', type: BUILDING_SHRINE_OSIRIS, x: 42, y: 33 },
         { month: 24, min_funds: 700, name: 'shrine_bast_north', action: 'build', type: BUILDING_SHRINE_BAST, x: 41, y: 33 },

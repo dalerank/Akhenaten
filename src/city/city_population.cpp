@@ -119,7 +119,8 @@ int city_population_t::create_emigrants(int num_people) {
     svector<building_house *, 2000> houses;
     buildings_houses_get(houses);
 
-    std::sort(houses.begin(), houses.end(), [] (auto &lhs, auto &rhs) { return lhs->house_level() < rhs->house_level(); });
+    std::stable_sort(houses.begin(), houses.end(),
+      [](auto& lhs, auto& rhs) { return lhs->house_level() < rhs->house_level(); });
 
     int to_emigrate = num_people;
     for (auto house: houses) {
@@ -179,12 +180,14 @@ int city_population_t::create_immigrants(int num_people) {
             break;
         }
 
-        if (house->distance_from_entry() <= 0 || house->population_room() <= 8 || house->base.has_figure(BUILDING_SLOT_IMMIGRANT, -1)) {
+        if (house->distance_from_entry() <= 0 || house->population_room() < 8
+            || house->base.has_figure(BUILDING_SLOT_IMMIGRANT, -1)) {
             continue; // house already has immigrant
         }
 
-        events::emit(event_create_immigrant{ house->id(), to_immigrate, SOURCE_LOCATION });
-        to_immigrate -= std::min(to_immigrate, 4);
+        const int group = std::min(to_immigrate, 4);
+        events::emit(event_create_immigrant{house->id(), group, SOURCE_LOCATION});
+        to_immigrate -= group;
     }
 
     // houses with less room
@@ -196,9 +199,9 @@ int city_population_t::create_immigrants(int num_people) {
         if (house->distance_from_entry() <= 0 || house->population_room() <= 0 || house->base.has_figure(BUILDING_SLOT_IMMIGRANT, -1)) {
             continue; // immigrant algready going to this house
         }
-        const int population_room = house->population_room();
-        events::emit(event_create_immigrant{ house->id(), to_immigrate, SOURCE_LOCATION });
-        to_immigrate -= std::min(to_immigrate, population_room);
+        const int group = std::min<int>(to_immigrate, house->population_room());
+        events::emit(event_create_immigrant{house->id(), group, SOURCE_LOCATION});
+        to_immigrate -= group;
     }
 
     return num_people - to_immigrate;
@@ -346,9 +349,9 @@ int city_population_t::get_people_in_age_decennium(int decennium) const {
     return std::accumulate(at_age.begin() + start, at_age.begin() + end, 0);
 }
 
-int city_population_t::average_age() {
-    recalculate();
-    if (!current) {
+int city_population_t::average_age() const {
+    const int total = std::accumulate(at_age.begin(), at_age.end(), 0);
+    if (!total) {
         return 0;
     }
 
@@ -356,7 +359,7 @@ int city_population_t::average_age() {
     for (int i = 0; i < 100; i++) {
         age_sum += (at_age[i] * i);
     }
-    return age_sum / current;
+    return age_sum / total;
 }
 
 void city_population_t::add(int num_people) {
@@ -386,13 +389,6 @@ void city_population_t::remove_homeless(int num_people) {
 void city_population_t::remove_home_removed(int num_people) {
     lost_removal += num_people;
     remove_from_census(num_people);
-    recalculate();
-}
-
-void city_population_t::remove_for_troop_request(int num_people) {
-    int removed = remove_from_houses(num_people);
-    remove_from_census(removed);
-    lost_troop_request += num_people;
     recalculate();
 }
 

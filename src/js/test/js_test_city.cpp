@@ -622,3 +622,11 @@ static pcstr __test_sim_schedule() {
     return out.c_str();
 }
 ANK_FUNCTION(__test_sim_schedule);
+
+void __test_city_population_set_at_age(int index, int value) {
+    if (index < 0 || index >= 100) {
+        return;
+    }
+    city_population().at_age[index] = (uint16_t)std::clamp(value, 0, 65535);
+}
+ANK_FUNCTION_2(__test_city_population_set_at_age)
