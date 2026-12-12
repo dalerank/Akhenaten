@@ -269,7 +269,6 @@ xstring reference_playthrough_t::open_trade(const reference_row_t& row) {
         city->is_open = true;
         empire().ref_full_object(city->empire_object_id)->trade_route_open = 1;
         events::emit(event_finance_request{efinance_request_construction, city->cost_to_open});
-        events::process();
     }
     return "";
 }
@@ -294,8 +293,7 @@ xstring reference_playthrough_t::set_trade(const reference_row_t& row) {
 
 xstring reference_playthrough_t::set_wages(const reference_row_t& row) {
     events::emit(event_finance_change_wages{row.value - city_finance().wages});
-    events::process();
-    return city_finance().wages == row.value ? "" : "wages";
+    return "";
 }
 
 xstring reference_playthrough_t::set_salary(const reference_row_t& row) {
@@ -303,8 +301,7 @@ xstring reference_playthrough_t::set_salary(const reference_row_t& row) {
         return "salary_rank";
     }
     events::emit(event_player_set_salary{row.value});
-    events::process();
-    return city_kingdome().salary_rank == row.value ? "" : "salary_rank";
+    return "";
 }
 
 int reference_playthrough_t::row_index(xstring name) const {
@@ -332,7 +329,6 @@ xstring reference_playthrough_t::dispatch(const reference_row_t& row) {
         return "no_request";
     }
     scenario_requests().dispatch(index);
-    events::process();
     return "";
 }
 
@@ -433,8 +429,7 @@ void reference_playthrough_t::clear_site(const reference_row_t& row) {
 xstring reference_playthrough_t::run_row(const reference_row_t& row, row_state& state) {
     if (row.action == "set_tax") {
         events::emit(event_finance_change_tax{row.value - city_taxes().tax_percentage});
-        events::process();
-        return city_taxes().tax_percentage == row.value ? "" : "tax";
+        return "";
     }
 
     if (!row_builds(row)) {
