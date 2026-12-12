@@ -83,11 +83,6 @@ void map_image_init_edges() {
     grids().get(e_grid_id::image).set(MAP_OFFSET(width, height), 5);
 }
 
-static int image_shift = 0;
-void set_image_grid_correction_shift(int shift) {
-    image_shift = shift;
-}
-
 static uint32_t fix_img_index(int grid_offset, uint32_t index) {
     if (index >= 15600 && index <= 15616) {
         if (index == 15600 || index == 15601) {
@@ -101,7 +96,7 @@ static uint32_t fix_img_index(int grid_offset, uint32_t index) {
 
 static void fix_incorrect_tiles_img() {
     for (int grid_offset = 0; grid_offset < GRID_SIZE_TOTAL; grid_offset++) {
-        int64_t nv = grids().get(e_grid_id::image).get(grid_offset) - image_shift;
+        int64_t nv = grids().get(e_grid_id::image).get(grid_offset);
         nv = fix_img_index(grid_offset, nv);
         grids().get(e_grid_id::image).set(grid_offset, nv);
     }
