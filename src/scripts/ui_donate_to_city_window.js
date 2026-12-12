@@ -2,7 +2,7 @@ log_info("akhenaten: ui donate to city window started")
 
 [es=(donate_to_city_window, init)]
 function donate_to_city_window_init(window) {
-    city.kingdome.set_donation_amount(city.kingdome.donate_amount)
+    emit event_player_set_donation_amount{ amount: city.kingdome.donate_amount }
 }
 
 [es=modal_window]
@@ -40,7 +40,7 @@ donate_to_city_window {
 
 [es=(donate_to_city_window, btn_donate)]
 function donate_to_city_btn_donate(window) {
-    city.kingdome.donate_savings_to_city()
+    emit event_player_donate_to_city{ amount: city.kingdome.donate_amount }
     window_advisors_show()
 }
 
@@ -51,35 +51,35 @@ function donate_to_city_btn_cancel(window) {
 
 [es=(donate_to_city_window, btn_0)]
 function donate_to_city_btn_0(window) {
-    city.kingdome.set_donation_amount(0)
+    emit event_player_set_donation_amount{ amount: 0 }
 }
 
 [es=(donate_to_city_window, btn_500)]
 function donate_to_city_btn_500(window) {
-    city.kingdome.set_donation_amount(500)
+    emit event_player_set_donation_amount{ amount: 500 }
 }
 
 [es=(donate_to_city_window, btn_2000)]
 function donate_to_city_btn_2000(window) {
-    city.kingdome.set_donation_amount(2000)
+    emit event_player_set_donation_amount{ amount: 2000 }
 }
 
 [es=(donate_to_city_window, btn_5000)]
 function donate_to_city_btn_5000(window) {
-    city.kingdome.set_donation_amount(5000)
+    emit event_player_set_donation_amount{ amount: 5000 }
 }
 
 [es=(donate_to_city_window, btn_all)]
 function donate_to_city_btn_all(window) {
-    city.kingdome.set_donation_amount(1000000)
+    emit event_player_set_donation_amount{ amount: 1000000 }
 }
 
 [es=(donate_to_city_window, arrow_down)]
 function donate_to_city_arrow_down(window) {
-    city.kingdome.change_donation_amount(-10)
+    emit event_player_set_donation_amount{ amount: city.kingdome.donate_amount - 10 }
 }
 
 [es=(donate_to_city_window, arrow_up)]
 function donate_to_city_arrow_up(window) {
-    city.kingdome.change_donation_amount(10)
+    emit event_player_set_donation_amount{ amount: city.kingdome.donate_amount + 10 }
 }

@@ -66,10 +66,6 @@ city.kingdome.set_donation_amount = function(amount) {
     city.kingdome.donate_amount = Math.max(0, Math.min(amount, cap))
 }
 
-city.kingdome.change_donation_amount = function(delta) {
-    city.kingdome.set_donation_amount(city.kingdome.donate_amount + delta)
-}
-
 city.kingdome.recompute_gift_costs = function(savings) {
     var sr = Math.floor(Number(savings))
     if (sr < 0) {
@@ -147,8 +143,7 @@ city.kingdome.send_gift = function(gift_size) {
     city.kingdome.personal_savings -= cost
 }
 
-city.kingdome.donate_savings_to_city = function() {
-    var a = city.kingdome.donate_amount
+city.kingdome.donate_savings_to_city = function(a) {
     emit event_finance_donation{ amount: a }
     city.kingdome.personal_savings -= a
     __city_finance_calculate_totals()
@@ -168,4 +163,19 @@ function kingdome_relation_on_mission_start_gifts(ev) {
 [es=event_send_gift_to_kingdome]
 function kingdome_relation_on_send_gift_to_kingdome(ev) {
     city.kingdome.send_gift(ev.gift_size)
+}
+
+[es=event_player_set_salary]
+function kingdome_on_player_set_salary(ev) {
+    city.apply_salary_rank(ev.rank)
+}
+
+[es=event_player_set_donation_amount]
+function kingdome_on_player_set_donation_amount(ev) {
+    city.kingdome.set_donation_amount(ev.amount)
+}
+
+[es=event_player_donate_to_city]
+function kingdome_on_player_donate_to_city(ev) {
+    city.kingdome.donate_savings_to_city(ev.amount)
 }

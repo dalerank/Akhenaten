@@ -299,13 +299,12 @@ xstring reference_playthrough_t::set_wages(const reference_row_t& row) {
 }
 
 xstring reference_playthrough_t::set_salary(const reference_row_t& row) {
-    const auto& ranks = city_kingdome_t::params().salary_ranks;
-    if (row.value < 0 || row.value >= (int)ranks.size()) {
+    if (row.value < 0 || row.value >= (int)city_kingdome_t::params().salary_ranks.size()) {
         return "salary_rank";
     }
-    city_kingdome().salary_rank = (uint8_t)row.value;
-    city_kingdome().salary_amount = (uint8_t)ranks[row.value];
-    return "";
+    events::emit(event_player_set_salary{row.value});
+    events::process();
+    return city_kingdome().salary_rank == row.value ? "" : "salary_rank";
 }
 
 int reference_playthrough_t::row_index(xstring name) const {
@@ -433,8 +432,9 @@ void reference_playthrough_t::clear_site(const reference_row_t& row) {
 
 xstring reference_playthrough_t::run_row(const reference_row_t& row, row_state& state) {
     if (row.action == "set_tax") {
-        city_taxes().tax_percentage = row.value;
-        return "";
+        events::emit(event_finance_change_tax{row.value - city_taxes().tax_percentage});
+        events::process();
+        return city_taxes().tax_percentage == row.value ? "" : "tax";
     }
 
     if (!row_builds(row)) {

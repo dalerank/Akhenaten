@@ -6,7 +6,7 @@ function salary_rank_text(rank, _) {
 
 [es=(set_salary_window, click_item), es=(set_salary_window_mansion, click_item)]
 function set_salary_window_list_on_click_item(p) {
-    city.apply_salary_rank(p.user_data)
+    emit event_player_set_salary{ rank: p.user_data }
     window_go_back()
 }
 

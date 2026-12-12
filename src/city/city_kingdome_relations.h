@@ -15,6 +15,15 @@ enum e_debt_state {
 
 struct event_send_gift_to_kingdome { int gift_size; };
 struct event_kingdome_update_gifts { int personal_savings; };
+struct event_player_set_salary {
+    int rank;
+};
+struct event_player_set_donation_amount {
+    int amount;
+};
+struct event_player_donate_to_city {
+    int amount;
+};
 
 struct city_kingdome_t {
     int32_t months_since_gift;
