@@ -23,7 +23,13 @@ SDL_Window* as_sdl_window(void* window) {
     return static_cast<SDL_Window*>(window);
 }
 
-static SDL_Renderer* my_renderer;
+struct vita_screen_t {
+    SDL_Renderer* my_renderer = nullptr;
+};
+
+static vita_screen_t& vita_screen() {
+    return xvalue<vita_screen_t>::ref();
+}
 
 SDL_Rect city_texture_position;
 
@@ -51,8 +57,9 @@ int platform_screen_t::create(const xstring& title, const xstring& /*renderer*/,
         window = SDL_CreateWindow(
           "Dummy window used only as event listener", 0, 0, VITA_DISPLAY_WIDTH, VITA_DISPLAY_HEIGHT, 0);
     }
-    if (!my_renderer) {
-        my_renderer = SDL_CreateRenderer(as_sdl_window(window), -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    if (!vita_screen().my_renderer) {
+        vita_screen().my_renderer
+          = SDL_CreateRenderer(as_sdl_window(window), -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     }
     logs::info("Creating empty texture");
     tex_buffer = vita2d_create_empty_texture_format(VITA_DISPLAY_WIDTH,
@@ -65,9 +72,9 @@ int platform_screen_t::create(const xstring& title, const xstring& /*renderer*/,
 }
 
 void platform_screen_t::destroy() {
-    if (my_renderer) {
-        SDL_DestroyRenderer(my_renderer);
-        my_renderer = nullptr;
+    if (vita_screen().my_renderer) {
+        SDL_DestroyRenderer(vita_screen().my_renderer);
+        vita_screen().my_renderer = nullptr;
     }
     if (window) {
         SDL_DestroyWindow(as_sdl_window(window));

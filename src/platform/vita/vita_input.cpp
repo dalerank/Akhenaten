@@ -6,6 +6,7 @@
 
 #include "core/calc.h"
 #include "core/encoding.h"
+#include "core/xvalue.h"
 #include "core/string.h"
 #include "input/input.h"
 
@@ -30,20 +31,24 @@ enum {
 
 enum { ANALOG_DOWN = 0, ANALOG_LEFT = 1, ANALOG_UP = 2, ANALOG_RIGHT = 3, ANALOG_MAX = 4 };
 
-static int can_change_touch_mode = 1;
+struct vita_input_t {
+    int can_change_touch_mode = 1;
+    SDL_Joystick* joy = nullptr;
+    struct {
+        char utf8_text[MAX_VKBD_TEXT_SIZE];
+        int requested;
+        int max_length;
+    } vkbd = {};
+    int hires_dx = 0; // sub-pixel-precision counters to allow slow pointer motion of <1 pixel per frame
+    int hires_dy = 0;
+    int pressed_buttons[VITA_NUM_BUTTONS] = {};
+    int right_analog_state[ANALOG_MAX] = {};
+};
 
-static SDL_Joystick* joy = NULL;
+static vita_input_t& vita_input() {
+    return xvalue<vita_input_t>::ref();
+}
 
-static struct {
-    char utf8_text[MAX_VKBD_TEXT_SIZE];
-    int requested;
-    int max_length;
-} vkbd;
-
-static int hires_dx = 0; // sub-pixel-precision counters to allow slow pointer motion of <1 pixel per frame
-static int hires_dy = 0;
-static int pressed_buttons[VITA_NUM_BUTTONS];
-static int right_analog_state[ANALOG_MAX];
 static SDL_Keycode map_vita_button_to_sdlkey[VITA_NUM_BUTTONS] = {
   SDLK_PAGEUP,   // VITA_PAD_TRIANGLE
   NO_MAPPING,    // VITA_PAD_CIRCLE
@@ -84,17 +89,17 @@ static void vita_create_and_push_sdlkey_event(uint32_t event_type, SDL_Scancode 
 static void vita_create_key_event_for_direction(int direction, int key_pressed);
 
 void platform_per_frame_callback(void) {
-    if (vkbd.requested) {
+    if (vita_input().vkbd.requested) {
         vita_start_text_input();
-        vkbd.requested = 0;
+        vita_input().vkbd.requested = 0;
     }
     vita_handle_analog_sticks();
 }
 
 void vita_show_virtual_keyboard(const uint8_t *text, int max_length) {
-    vkbd.max_length = calc_bound(max_length, 0, MAX_VKBD_TEXT_SIZE);
-    snprintf(vkbd.utf8_text, MAX_VKBD_TEXT_SIZE, "%s", (const char*)text);
-    vkbd.requested = 1;
+    vita_input().vkbd.max_length = calc_bound(max_length, 0, MAX_VKBD_TEXT_SIZE);
+    snprintf(vita_input().vkbd.utf8_text, MAX_VKBD_TEXT_SIZE, "%s", (const char*)text);
+    vita_input().vkbd.requested = 1;
 }
 
 void vita_hide_virtual_keyboard(void) {
@@ -124,12 +129,12 @@ int vita_poll_event(SDL_Event* event) {
                 vita_button_to_sdlmouse_event(event->jbutton.button, event, SDL_MOUSEBUTTONDOWN);
                 break;
             case VITA_PAD_START:
-                vkbd.requested = 1;
+                vita_input().vkbd.requested = 1;
                 break;
             case VITA_PAD_SELECT:
-                if (can_change_touch_mode) {
+                if (vita_input().can_change_touch_mode) {
                     touch_input().cycle_mode();
-                    can_change_touch_mode = 0;
+                    vita_input().can_change_touch_mode = 0;
                 }
                 break;
             default:
@@ -156,7 +161,7 @@ int vita_poll_event(SDL_Event* event) {
                 vita_button_to_sdlmouse_event(event->jbutton.button, event, SDL_MOUSEBUTTONUP);
                 break;
             case VITA_PAD_SELECT:
-                can_change_touch_mode = 1;
+                vita_input().can_change_touch_mode = 1;
                 break;
             default:
                 break;
@@ -169,22 +174,22 @@ int vita_poll_event(SDL_Event* event) {
 }
 
 void vita_handle_analog_sticks(void) {
-    if (!joy) {
-        joy = SDL_JoystickOpen(0);
+    if (!vita_input().joy) {
+        vita_input().joy = SDL_JoystickOpen(0);
     }
-    int left_x = SDL_JoystickGetAxis(joy, 0);
-    int left_y = SDL_JoystickGetAxis(joy, 1);
+    int left_x = SDL_JoystickGetAxis(vita_input().joy, 0);
+    int left_y = SDL_JoystickGetAxis(vita_input().joy, 1);
     vita_rescale_analog(&left_x, &left_y, 3000);
-    hires_dx += left_x; // sub-pixel precision to allow slow mouse motion at speeds < 1 pixel/frame
-    hires_dy += left_y;
+    vita_input().hires_dx += left_x; // sub-pixel precision to allow slow mouse motion at speeds < 1 pixel/frame
+    vita_input().hires_dy += left_y;
 
     const int slowdown = 4096;
 
-    if (hires_dx != 0 || hires_dy != 0) {
-        int xrel = hires_dx / slowdown;
-        int yrel = hires_dy / slowdown;
-        hires_dx %= slowdown;
-        hires_dy %= slowdown;
+    if (vita_input().hires_dx != 0 || vita_input().hires_dy != 0) {
+        int xrel = vita_input().hires_dx / slowdown;
+        int yrel = vita_input().hires_dy / slowdown;
+        vita_input().hires_dx %= slowdown;
+        vita_input().hires_dy %= slowdown;
         if (xrel != 0 || yrel != 0) {
             // limit joystick mouse to screen coords, same as physical mouse
             int last_mouse_x = std::max(0, input::mouse_pos().x);
@@ -218,8 +223,8 @@ void vita_handle_analog_sticks(void) {
     }
 
     // map right stick to cursor keys
-    float right_x = SDL_JoystickGetAxis(joy, 2);
-    float right_y = -1 * SDL_JoystickGetAxis(joy, 3);
+    float right_x = SDL_JoystickGetAxis(vita_input().joy, 2);
+    float right_y = -1 * SDL_JoystickGetAxis(vita_input().joy, 3);
     float right_joy_dead_zone_squared = 10240.0 * 10240.0;
     float slope = 0.414214f; // tangent of 22.5 degrees for size of angular zones
 
@@ -262,15 +267,15 @@ void vita_handle_analog_sticks(void) {
     }
 
     for (int direction = 0; direction < ANALOG_MAX; ++direction) {
-        if (right_analog_state[direction] != direction_states[direction]) {
-            right_analog_state[direction] = direction_states[direction];
+        if (vita_input().right_analog_state[direction] != direction_states[direction]) {
+            vita_input().right_analog_state[direction] = direction_states[direction];
             vita_create_key_event_for_direction(direction, direction_states[direction]);
         }
     }
 }
 
 static void vita_start_text_input(void) {
-    char* text = vita_keyboard_get("Enter New Text:", vkbd.utf8_text, vkbd.max_length);
+    char* text = vita_keyboard_get("Enter New Text:", vita_input().vkbd.utf8_text, vita_input().vkbd.max_length);
     if (text == NULL)
         return;
     for (int i = 0; i < MAX_VKBD_TEXT_SIZE; i++) {
@@ -367,10 +372,10 @@ static void vita_button_to_sdlkey_event(int vita_button, SDL_Event* event, uint3
     event->key.repeat = 0;
 
     if (event_type == SDL_KEYDOWN) {
-        pressed_buttons[vita_button] = 1;
+        vita_input().pressed_buttons[vita_button] = 1;
     }
     if (event_type == SDL_KEYUP) {
-        pressed_buttons[vita_button] = 0;
+        vita_input().pressed_buttons[vita_button] = 0;
     }
 }
 
@@ -379,11 +384,11 @@ static void vita_button_to_sdlmouse_event(int vita_button, SDL_Event* event, uin
     event->button.button = map_vita_button_to_sdlmousebutton[vita_button];
     if (event_type == SDL_MOUSEBUTTONDOWN) {
         event->button.state = SDL_PRESSED;
-        pressed_buttons[vita_button] = 1;
+        vita_input().pressed_buttons[vita_button] = 1;
     }
     if (event_type == SDL_MOUSEBUTTONUP) {
         event->button.state = SDL_RELEASED;
-        pressed_buttons[vita_button] = 0;
+        vita_input().pressed_buttons[vita_button] = 0;
     }
     event->button.x = std::max(0, input::mouse_pos().x);
     event->button.y = std::max(0, input::mouse_pos().y);
