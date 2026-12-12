@@ -9,14 +9,17 @@
 #include "graphics/view/view.h"
 #include "city/city_figures.h"
 #include "core/profiler.h"
+#include "core/xvalue.h"
 
 #include <array>
 #include <assert.h>
 
 
-svector<figure_draw, 5000> g_figures_y_sort;
-static uint32_t g_figures_y_sort_generation = 0;
-static std::array<figure_draw_state, MAX_FIGURES> g_figure_draw_states;
+struct figure_draw_cache_t {
+    svector<figure_draw, 5000> y_sort;
+    uint32_t y_sort_generation = 0;
+    std::array<figure_draw_state, MAX_FIGURES> states;
+};
 
 figure_draw_state& map_figure_draw_state(int figure_id) {
     static figure_draw_state invalid;
@@ -24,7 +27,7 @@ figure_draw_state& map_figure_draw_state(int figure_id) {
         invalid.main_drawn.store(true, std::memory_order_relaxed);
         return invalid;
     }
-    return g_figure_draw_states[figure_id];
+    return xvalue<figure_draw_cache_t>::ref().states[figure_id];
 }
 
 void map_figure_draw_state_reset(int figure_id) {
@@ -57,8 +60,9 @@ int map_figure_id_get(int grid_offset) {
 
 void map_figure_sort_by_y(const viewport_t& view) {
     OZZY_PROFILER_FUNCTION();
-    g_figures_y_sort.clear();
-    ++g_figures_y_sort_generation;
+    auto& cache = xvalue<figure_draw_cache_t>::ref();
+    cache.y_sort.clear();
+    ++cache.y_sort_generation;
     for (figure *f : map_figures()) {
         if (f->state == FIGURE_STATE_NONE) {
             continue;
@@ -78,7 +82,7 @@ void map_figure_sort_by_y(const viewport_t& view) {
         st.main_pos = f->adjust_pixel_offset(draw_pos);
         st.sort_pixel = st.main_pos - f->crowd_pixel_offset() - vec2i(29, 15 + 8);
         st.main_drawn.store(false, std::memory_order_relaxed);
-        g_figures_y_sort.push_back({f, st.main_pos, false});
+        cache.y_sort.push_back({f, st.main_pos, false});
 
         if (f->has_cart()) {
             st.cart_pos = f->cart_sprite_pixel();
@@ -90,13 +94,11 @@ void map_figure_sort_by_y(const viewport_t& view) {
                 cart_bound_pos += vec2i(0, -cart_y / 2);
                 break;
             }
-            g_figures_y_sort.push_back({ f, cart_bound_pos, true });
+            cache.y_sort.push_back({f, cart_bound_pos, true});
         }
     }
 
-    std::sort(g_figures_y_sort.begin(), g_figures_y_sort.end(), [] (auto &lhs, auto &rhs) {
-        return lhs.fpos.y < rhs.fpos.y;
-    });
+    std::sort(cache.y_sort.begin(), cache.y_sort.end(), [](auto& lhs, auto& rhs) { return lhs.fpos.y < rhs.fpos.y; });
 }
 
 xspan<figure_draw> map_figures_in_row(const viewport_t& view, tile2i tile) {
@@ -120,11 +122,12 @@ xspan<figure_draw> map_figures_in_row(const viewport_t& view, tile2i tile) {
         figure_draw* end = nullptr;
     };
     thread_local row_band band;
-    if (band.generation != g_figures_y_sort_generation || band.y != pixel_begin.y || !band.begin) {
+    auto& cache = xvalue<figure_draw_cache_t>::ref();
+    if (band.generation != cache.y_sort_generation || band.y != pixel_begin.y || !band.begin) {
         const auto by_y = [](const auto& f, int y) { return f.fpos.y < y; };
-        band.begin = std::lower_bound(g_figures_y_sort.begin(), g_figures_y_sort.end(), pixel_begin.y, by_y);
-        band.end = std::lower_bound(band.begin, g_figures_y_sort.end(), pixel_end.y, by_y);
-        band.generation = g_figures_y_sort_generation;
+        band.begin = std::lower_bound(cache.y_sort.begin(), cache.y_sort.end(), pixel_begin.y, by_y);
+        band.end = std::lower_bound(band.begin, cache.y_sort.end(), pixel_end.y, by_y);
+        band.generation = cache.y_sort_generation;
         band.y = pixel_begin.y;
     }
 
