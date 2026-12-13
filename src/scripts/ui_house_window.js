@@ -3,8 +3,17 @@ log_info("akhenaten: ui house window started")
 [es=building_info_window]
 info_window_house {
     check_fn: function() {
-        var house = city.get_house(city.object_info.bid)
-        return house && !house.is_vacant_lot
+        var bid = city.object_info.bid
+        var b = city.get_building(bid)
+        if (!b) return false
+        if (b.type < BUILDING_HOUSE_CRUDE_HUT || b.type > BUILDING_HOUSE_PALATIAL_ESTATE) return false
+        var house = city.get_house(bid)
+        if (!house) {
+            // House type but no house object (impl/flag not ready): still claim the window and
+            // let the init fill what it can, rather than falling through to the generic panel.
+            return true
+        }
+        return !house.is_vacant_lot
     }
 
     help_id : "message_housing_and_desirability"
@@ -284,6 +293,9 @@ function house_get_additional_info(house) {
         var months = Math.max(1, Math.ceil(house.frog_infest_days / 16))
         return __loc(127, 109) + " " + months + " " + __loc(8, 5)
     }
+    if (house.has_plague) {
+        return __loc(127, 107) + " " + house.disease_days + " " + __loc(8, 44)
+    }
     if (house.model.food_types) return ""
     return __loc(127, 33)
 }
@@ -303,12 +315,32 @@ function house_get_evolve_reason(house) {
 function info_window_house_init_fill(window) {
     __log_marker("window_show:info_window_house")
     var house = city.get_house(window.bid)
+    if (!house) {
+        // No house object (e.g. impl not bound) — fill what a type-based read can give.
+        var b = city.get_building(window.bid)
+        var level = b ? (b.type - BUILDING_HOUSE_CRUDE_HUT) : 0
+        window.title.text = __loc(29, level)
+        window.evolve_reason.text = ""
+        window.people_text.text = ""
+        window.tax_info.text = ""
+        window.happiness_info.text = ""
+        window.food0_text.text = ""
+        window.food1_text.text = ""
+        window.food2_text.text = ""
+        window.food3_text.text = ""
+        window.good0_text.text = ""
+        window.good1_text.text = ""
+        window.good2_text.text = ""
+        window.good3_text.text = ""
+        return
+    }
     window.title.text = __loc(29, house.level)
 
-    if (house.frog_infest_days > 0) {
+    if (house.frog_infest_days > 0 || house.has_plague) {
         window.additional_info.text = house_get_additional_info(house)
         if (house.population <= 0) {
-            window.people_text.text = __loc(66, 172)
+            // An emptied plague/frog house is not a vacant lot, so this window shows instead.
+            window.people_text.text = house.has_plague ? __loc(66, 148) : __loc(66, 172)
             // Clear stale fields from a previously opened occupied house.
             window.evolve_reason.text = ""
             window.tax_info.text = ""
@@ -367,8 +399,13 @@ function info_window_house_init_fill(window) {
 [es=building_info_window]
 info_window_vacant_lot {
     check_fn: function() {
-        var house = city.get_house(city.object_info.bid)
-        return house && house.is_vacant_lot
+        var bid = city.object_info.bid
+        var b = city.get_building(bid)
+        if (!b) return false
+        if (b.type < BUILDING_HOUSE_CRUDE_HUT || b.type > BUILDING_HOUSE_PALATIAL_ESTATE) return false
+        var house = city.get_house(bid)
+        if (!house) return false
+        return house.is_vacant_lot
     }
 
     help_id : "message_housing_and_desirability"
@@ -386,6 +423,9 @@ info_window_vacant_lot {
 [es=(info_window_vacant_lot, init)]
 function info_window_vacant_lot_init_fill(window) {
     var house = city.get_house(window.bid)
+    if (!house) {
+        return
+    }
     var textId = __map_road_within_radius(house.tile, 1, 2) ? 1 : 2
     window.describe.text = __loc(128, textId)
 }

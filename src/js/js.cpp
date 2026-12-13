@@ -25,6 +25,7 @@
 #include "dev/debug.h"
 #include "input/input.h"
 #include "window/autoconfig_window.h"
+#include "window/window_info.h"
 #include "game/localization.h"
 
 #include <algorithm>
@@ -766,6 +767,10 @@ bool js_vm_sync(const xstring &mission_id) {
 
     if (windows_only) {
         autoconfig_window::refresh_all();
+        // js_register_entity_systems() above rebuilt every info window with empty fields;
+        // without a full config::refresh the check_fns / related_buildings never load, so every
+        // building falls through to the generic panel. Reload them like a config refresh does.
+        info_windows().load_configs();
     } else {
         config::refresh(vm.J);
     }
