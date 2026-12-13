@@ -126,7 +126,7 @@ figure* figure_festival_priest::spawn_celebrant(building& b) {
 
 void figure_festival_priest::spawn_celebrants(int size) {
     const auto& p = current_params();
-    const int group_count = p.celebrant_groups.size();
+    const int group_count = static_cast<int>(p.celebrant_groups.size());
 
     std::array<int, BUILDING_MAX> active{};
     for (auto it = building_begin(), end = building_end(); it != end; ++it) {

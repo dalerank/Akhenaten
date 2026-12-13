@@ -14,7 +14,7 @@ void building_list_burning_chunk::bind_data(io_buffer* iob) {
 void building_burning_list_info_chunk::bind_data(io_buffer* iob) {
     auto& ruins = xvalue<burning_ruins_t>::ref().ids;
     uint32_t total = ruins.capacity();
-    uint32_t size = ruins.size();
+    uint32_t size = static_cast<uint32_t>(ruins.size());
     iob->bind(BIND_SIGNATURE_UINT32, &total);
     iob->bind(BIND_SIGNATURE_UINT32, &size);
 

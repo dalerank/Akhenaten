@@ -207,7 +207,7 @@ bool building_monument_has_unfinished(std::initializer_list<e_building_type> typ
 }
 
 int building_monument::phases() const {
-    return config().phases.size();
+    return static_cast<int>(config().phases.size());
 }
 
 int building_monument::phase_blocks(int ph_id) const {
