@@ -1,4 +1,7 @@
 cmake_minimum_required(VERSION 3.16...3.26)
+if(POLICY CMP0156)
+    cmake_policy(SET CMP0156 NEW)
+endif()
 include(CMakeDependentOption)
 include(FetchContent)
 include(ExternalProject)
