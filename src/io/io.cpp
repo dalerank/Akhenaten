@@ -101,7 +101,7 @@ int io_read_file_into_buffer(vfs::path filepath, int localizable, buffer* buf, i
     }
 
     buf->from_file((size_t)size, reader);
-    return size;
+    return static_cast<int>(size);
 }
 
 int io_read_file_part_into_buffer(vfs::path  filepath, int localizable, buffer* buf, int size, int offset_in_file) {
@@ -132,7 +132,7 @@ int io_write_buffer_to_file(vfs::path  filepath, buffer* buf, int size) {
         return 0;
     }
 
-    int bytes_written = buf->to_file((size_t)size, fp);
+    int bytes_written = static_cast<int>(buf->to_file((size_t)size, fp));
     vfs::file_close_os(fp);
     vfs::sync_em_fs();
     return bytes_written;

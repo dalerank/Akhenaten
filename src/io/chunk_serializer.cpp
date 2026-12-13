@@ -158,7 +158,8 @@ bool ChunkSerializer::io_failure_cleanup(const char* action, const char* reason)
     size_t size_f = strlen(format);
     size_t size_a = strlen(action);
     size_t size_r = strlen(reason);
-    int size = size_f + size_a + size_r - 4 + 1; // remove the size of the format characters, add one character for string termination
+    size_t size = size_f + size_a + size_r - 4 + 1; // remove the size of the format characters, add one character for
+                                                    // string termination
     std::vector<char> text(size);
     snprintf(text.data(), size, format, action, reason);
     logs::error(text.data());
@@ -237,9 +238,9 @@ bool ChunkSerializer::serialize(pcstr filename, int offset, e_file_format format
 
             int result = 0;
             if (chunk->compressed) {
-                result = write_stored_chunk(fp, chunk->buf, chunk->buf->size());
+                result = write_stored_chunk(fp, chunk->buf, static_cast<int>(chunk->buf->size()));
             } else {
-                result = chunk->buf->to_file(chunk->buf->size(), fp);
+                result = static_cast<int>(chunk->buf->to_file(chunk->buf->size(), fp));
             }
 
             // The last piece may be smaller than buf->size
@@ -616,15 +617,15 @@ bool ChunkSerializer::read_legacy(vfs::reader reader, const int (*determine_file
 
         bool result = false;
         if (chunk->compressed) {
-            result = read_compressed_chunk(reader, chunk->buf, chunk->buf->size());
+            result = read_compressed_chunk(reader, chunk->buf, static_cast<int>(chunk->buf->size()));
             if (!result) {
                 logs::error("Unable to read file[%s] chunk[%s], decompression failed.", file_path.c_str(), chunk->name);
                 clear();
                 return false;
             }
         } else {
-            int got = chunk->buf->from_file(chunk->buf->size(), reader);
-            int exp = chunk->buf->size();
+            int got = static_cast<int>(chunk->buf->from_file(chunk->buf->size(), reader));
+            int exp = static_cast<int>(chunk->buf->size());
             result = (got == exp);
             if (!result) {
                 logs::info("Incorrect buffer size, expected %i, found %i", exp, got);
