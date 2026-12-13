@@ -114,15 +114,15 @@ int empire_t::find_city_name_id(pcstr name) const {
         return -1;
     }
 
-    // City slot index == lang id (group 195 old names / 21 new names).
-    for (int id = 0; id < empire_t::MAX_CITIES; id++) {
-        pcstr old_name = localization().get_string(195, id);
-        if (old_name && old_name[0] && string_compare_case_insensitive(old_name, name) == 0) {
-            return id;
+    for (const auto& entry : empire_city_options.script_names) {
+        if (entry.id < 0 || entry.id >= empire_t::MAX_CITIES) {
+            continue;
         }
-        pcstr new_name = localization().get_string(21, id);
-        if (new_name && new_name[0] && string_compare_case_insensitive(new_name, name) == 0) {
-            return id;
+        if (!entry.name.empty() && string_compare_case_insensitive(entry.name.c_str(), name) == 0) {
+            return entry.id;
+        }
+        if (!entry.new_name.empty() && string_compare_case_insensitive(entry.new_name.c_str(), name) == 0) {
+            return entry.id;
         }
     }
     return -1;

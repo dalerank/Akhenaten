@@ -9,11 +9,21 @@
 #include "core/archive.h"
 #include "core/svector.h"
 
+struct empire_city_script_name {
+    int id = -1;
+    xstring name;
+    xstring new_name;
+};
+ANK_CONFIG_STRUCT(empire_city_script_name, id, name, new_name)
+
 struct empire_city_options_t {
     uint16_t text_group_old_names;
     uint16_t text_group_new_names;
+    svector<empire_city_script_name, 80> script_names;
 };
-ANK_CONFIG_STRUCT(empire_city_options_t, text_group_old_names, text_group_new_names)
+ANK_CONFIG_STRUCT(empire_city_options_t, text_group_old_names, text_group_new_names, script_names)
+
+extern empire_city_options_t empire_city_options;
 
 // Empire-map city sprites by type (configured in empire.js — no Cleopatra absolute IDs).
 struct empire_city_images_t {

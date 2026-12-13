@@ -36,6 +36,74 @@ Object.defineProperty(EmpireCity.prototype, "is_sieged", {
 empire_city_options {
     text_group_old_names : 195
     text_group_new_names : 21
+    script_names [
+        { id: 0, name: "Abu", new_name: "Elephantine" }
+        { id: 1, name: "Abedju", new_name: "Abydos" }
+        { id: 2, name: "Bahariya Oasis", new_name: "Bahariya Oasis" }
+        { id: 3, name: "Baki", new_name: "Kuban" }
+        { id: 4, name: "Behdet", new_name: "Apollinopolis" }
+        { id: 5, name: "Bubastis", new_name: "Bubastis" }
+        { id: 6, name: "Buhen", new_name: "Buhen" }
+        { id: 7, name: "Byblos", new_name: "Byblos" }
+        { id: 8, name: "Dahshur", new_name: "Dahshur" }
+        { id: 9, name: "Dakhla Oasis", new_name: "Dakhla Oasis" }
+        { id: 10, name: "Djedu", new_name: "Abusir" }
+        { id: 11, name: "Dunqul Oasis", new_name: "Dunqul Oasis" }
+        { id: 12, name: "Enkomi", new_name: "Enkomi" }
+        { id: 13, name: "Farafra Oasis", new_name: "Farafra Oasis" }
+        { id: 14, name: "Gaza", new_name: "Gaza" }
+        { id: 15, name: "Heh", new_name: "Semna" }
+        { id: 16, name: "Henen-nesw", new_name: "Herakleopolis" }
+        { id: 17, name: "Hetepsenusret", new_name: "Kahun" }
+        { id: 18, name: "Iken", new_name: "Mirgissa" }
+        { id: 19, name: "Itjtawy", new_name: "Itjtawy" }
+        { id: 20, name: "Iunet", new_name: "Dendera" }
+        { id: 21, name: "Jericho", new_name: "Jericho" }
+        { id: 22, name: "Kebet", new_name: "Coptos" }
+        { id: 23, name: "Kerma", new_name: "Kerma" }
+        { id: 24, name: "Kharga Oasis", new_name: "Kharga Oasis" }
+        { id: 25, name: "Khmun", new_name: "Hermopolis" }
+        { id: 26, name: "Knossos", new_name: "Knossos" }
+        { id: 27, name: "Kyrene", new_name: "Kyrene" }
+        { id: 28, name: "Meidum", new_name: "Meidum" }
+        { id: 29, name: "Men-nefer", new_name: "Memphis" }
+        { id: 30, name: "Menat Khufu", new_name: "Beni Hasan" }
+        { id: 31, name: "Mycenae", new_name: "Mycenae" }
+        { id: 32, name: "Nekhen", new_name: "Hierakonpolis" }
+        { id: 33, name: "Nubt", new_name: "Naqada" }
+        { id: 34, name: "On", new_name: "Heliopolis" }
+        { id: 35, name: "Perwadjyt", new_name: "Buto" }
+        { id: 36, name: "Pwenet", new_name: "Punt" }
+        { id: 37, name: "Qadesh", new_name: "Qanta" }
+        { id: 38, name: "Rostja", new_name: "Giza" }
+        { id: 39, name: "Rowarty", new_name: "Avaris" }
+        { id: 40, name: "Saqqara", new_name: "Saqqara" }
+        { id: 41, name: "Sauty", new_name: "Lykopolis" }
+        { id: 42, name: "Sawu", new_name: "Mersa Gawasis" }
+        { id: 43, name: "Selima Oasis", new_name: "Selima Oasis" }
+        { id: 44, name: "Serabit Khadim", new_name: "Serabit Khadim" }
+        { id: 45, name: "Shaat", new_name: "Sai" }
+        { id: 46, name: "Sharuhen", new_name: "Sharuhen" }
+        { id: 47, name: "Thinis", new_name: "Thinis" }
+        { id: 48, name: "Timna", new_name: "Timna" }
+        { id: 49, name: "Toshka", new_name: "Toshka" }
+        { id: 50, name: "Tyre", new_name: "Tyre" }
+        { id: 51, name: "Waset", new_name: "Thebes" }
+        { id: 52, name: "Migdol", new_name: "Pelusium" }
+        { id: 53, name: "Alexandria", new_name: "Alexandria" }
+        { id: 54, name: "Sumur", new_name: "Sumur" }
+        { id: 55, name: "Deir el-Medina", new_name: "Deir el-Medina" }
+        { id: 56, name: "Abu Simbel", new_name: "Abu Simbel" }
+        { id: 57, name: "Actium", new_name: "Actium" }
+        { id: 58, name: "Rome", new_name: "Rome" }
+        { id: 59, name: "Tanis", new_name: "Tanis" }
+        { id: 60, name: "Pi-Yer", new_name: "Pi-Yer" }
+        { id: 61, name: "Siwi Oasis", new_name: "Siwi Oasis" }
+        { id: 62, name: "Maritis", new_name: "Maritis" }
+        { id: 63, name: "Piramesse", new_name: "Piramesse" }
+        { id: 64, name: "Athens", new_name: "Athens" }
+        { id: 65, name: "Cleoantonopolis", new_name: "Cleoantonopolis" }
+    ]
 }
 
 // Empire-map city sprites: Pharaoh_General group 169 = empire_bits city block (17 frames).

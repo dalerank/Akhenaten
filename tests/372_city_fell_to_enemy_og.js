@@ -14,11 +14,11 @@ function test372_fail(msg) {
     __log_info_native('[test:372] FAIL: ' + msg)
 }
 
-// Empire city slot == lang id of its name (group 195 old names, 21 new names).
 function test372_city(name) {
-    for (var id = 0; id < 80; id++) {
-        if (__loc(195, id) == name || __loc(21, id) == name) {
-            return empire.get_city(id)
+    var names = empire_city_options.script_names
+    for (var i = 0; i < names.length; i++) {
+        if (names[i].name == name || names[i].new_name == name) {
+            return empire.get_city(names[i].id)
         }
     }
     return null
