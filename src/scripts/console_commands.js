@@ -58,7 +58,7 @@ function console_command_farm_grow(args) {
 		amount = 100
 	}
 
-	for (var i = 1; i <= MAX_BUILDINGS; i++) {
+	for (var i = 1; i < MAX_BUILDINGS; i++) {
 		var farm = city.get_farm(i)
 		if (!farm) {
 			continue
@@ -77,7 +77,7 @@ function console_command_monument_up(args) {
 	}
 
 	var remaining = amount
-	for (var i = 1; i <= MAX_BUILDINGS; i++) {
+	for (var i = 1; i < MAX_BUILDINGS; i++) {
 		var m = city.get_monument(i)
 		if (!m || m.prev_part_building_id) {
 			continue
@@ -102,7 +102,7 @@ function console_command_monument_up(args) {
 function console_command_pyramid_show_ramps(args) {
 	var raw = (args && args[0] != null) ? String(args[0]) : "1"
 	var enable = !(raw === "0" || raw === "off" || raw === "false")
-	for (var i = 1; i <= MAX_BUILDINGS; i++) {
+	for (var i = 1; i < MAX_BUILDINGS; i++) {
 		var m = city.get_monument(i)
 		if (!m || m.prev_part_building_id) {
 			continue
@@ -196,7 +196,7 @@ function console_command_addcopper(args) {
 
 [console_command=collapse_no]
 function console_command_collapse_no(args) {
-	for (var i = 1; i <= MAX_BUILDINGS; i++) {
+	for (var i = 1; i < MAX_BUILDINGS; i++) {
 		var building = city.get_building(i)
 		building.add_collapse_damage(-building.collapse_risk)
 	}
@@ -204,7 +204,7 @@ function console_command_collapse_no(args) {
 
 [console_command=damage_no]
 function console_command_damage_no(args) {
-	for (var i = 1; i <= MAX_BUILDINGS; i++) {
+	for (var i = 1; i < MAX_BUILDINGS; i++) {
 		var building = city.get_building(i)
 		building.add_structure_damage(-building.structure_damage)
 	}
@@ -212,7 +212,7 @@ function console_command_damage_no(args) {
 
 [console_command=fire_no]
 function console_command_fire_no(args) {
-	for (var i = 1; i <= MAX_BUILDINGS; i++) {
+	for (var i = 1; i < MAX_BUILDINGS; i++) {
 		var building = city.get_building(i)
 		building.add_fire_damage(-building.fire_risk)
 	}

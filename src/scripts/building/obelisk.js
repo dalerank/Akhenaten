@@ -1,7 +1,7 @@
 log_info("akhenaten: building obelisk started")
 
 function building_obelisk_has_unfinished() {
-    for (var i = 1; i <= MAX_BUILDINGS; i++) {
+    for (var i = 1; i < MAX_BUILDINGS; i++) {
         var m = city.get_monument(i)
         if (!m) {
             continue
