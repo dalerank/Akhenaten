@@ -1,0 +1,69 @@
+name: Akhenaten integral tests (Enhanced)
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+
+jobs:
+  integral-tests-enhanced:
+    name: Linux / integral tests, all Enhanced features on
+    runs-on: ubuntu-22.04
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        fetch-depth: 0
+    - name: Install dependencies
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y cmake build-essential libgl1-mesa-dev libssl-dev libasound2-dev libpulse-dev meson ninja-build nasm
+    - name: Configure and build
+      run: |
+        cmake --preset linux-gcc-release-make
+        cmake --build --preset linux-gcc-release-make -- -j$(nproc)
+    - name: Run integral tests
+      id: tests
+      timeout-minutes: 30
+      env:
+        SDL_VIDEODRIVER: dummy
+        SDL_AUDIODRIVER: dummy
+      run: |
+        set +e
+        ./build/akhenaten --integraltests --integraltest-jobs $(nproc) --user-dir integraltests-enhanced --enhanced --nocrashdlg --no-logo --no-resource --nosound --window --size 800x600 --config-keys-baseline tools/config_keys_baseline.txt
+        echo "rc=$?" >> "$GITHUB_OUTPUT"
+        exit 0
+    - name: Render summary
+      if: always()
+      run: |
+        if [ -f integraltests-enhanced/summary.md ]; then
+          cat integraltests-enhanced/summary.md >> "$GITHUB_STEP_SUMMARY"
+        else
+          echo "_no test results_" >> "$GITHUB_STEP_SUMMARY"
+        fi
+    - name: Emit failure annotations
+      if: always()
+      run: |
+        if [ -f integraltests-enhanced/summary.txt ]; then
+          grep -E '^FAIL ' integraltests-enhanced/summary.txt | sed -E 's/^FAIL ([^ ]+) [^:]*: (.*)/::error title=integraltest \1::\2/' || true
+          grep -E '^PROBLEM ' integraltests-enhanced/summary.txt | sed -E 's/^PROBLEM (.*)/::error title=integraltests::\1/' || true
+        fi
+    - name: Show test summary
+      if: always()
+      run: |
+        cat integraltests-enhanced/summary.txt || true
+    - name: Upload logs and results
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: akhenaten-integraltests-enhanced
+        path: |
+          integraltests-enhanced/summary.*
+          integraltests-enhanced/shard-*/akhenaten-log.txt
+          integraltests-enhanced/shard-*/results/
+        retention-days: 14
+    - name: Fail if tests failed
+      if: steps.tests.outputs.rc != '0'
+      run: |
+        echo "integral tests exited with code ${{ steps.tests.outputs.rc }}"
+        exit 1

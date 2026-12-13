@@ -233,6 +233,7 @@ Tests that need real Pharaoh data take the install path as the last positional a
 
 ### Enhanced run
 The suite also runs with every Enhanced / gameplay-change feature on: add `--enhanced` to any command above.
+CI runs it in `.github/workflows/akhenaten_integral_tests_enhanced.yml` with its own `--user-dir`.
 The runner snapshots the features after the profile is applied and restores them before every test, so a test
 may set features freely.
 A test that asserts OG behaviour pins what it depends on at the start of `run_test()`:
