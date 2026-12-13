@@ -5,6 +5,7 @@
 #include "js/js_struct.h"
 #include "core/profiler.h"
 #include "graphics/elements/ui_js.h"
+#include "graphics/elements/ui_scope_property.h"
 #include "core/log.h"
 #include "city/constants.h"
 #include <algorithm>
@@ -145,6 +146,12 @@ ANK_REGISTER_ES_ITERATOR(modal_window, register_es_modal_window, clear_es_modal_
 void js_building_info_window::init(object_info &c) {
     verify_no_crash(!window_name.empty());
     building_info_window::init(c);
+}
+
+void js_advisor_window::ui_draw_foreground(UiFlags flags) {
+    ui_scope_property holder;
+    ui.format_all(&holder);
+    advisor_window::ui_draw_foreground(flags);
 }
 
 js_window_registry &js_window_registry::instance() {

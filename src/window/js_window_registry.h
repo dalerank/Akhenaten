@@ -43,6 +43,7 @@ struct js_advisor_window : public advisor_window {
         advisor_window::archive_load(arch);
         advisor = arch.r_type<e_advisor>("advisor");
     }
+    void ui_draw_foreground(UiFlags flags) override;
 };
 
 // Standalone script window (e.g. dynasty menu) — section name from script, no C++ type

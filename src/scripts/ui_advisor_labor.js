@@ -15,10 +15,10 @@ advisor_labors_window {
                 advisor_icon    : image({pack:PACK_GENERAL, id:128, offset:0, pos:[10, 10] })
 
                 // table headers
-                h1              : text({pos[60, 46], text{group:50, id:21}, font : FONT_SMALL_PLAIN })
-                h2              : text({pos[170, 46], text{group:50, id:22}, font : FONT_SMALL_PLAIN })
-                h3              : text({pos[400, 46], text{group:50, id:23}, font : FONT_SMALL_PLAIN })
-                h4              : text({pos[500, 46], text{group:50, id:24}, font : FONT_SMALL_PLAIN })
+                h1              : text({pos[60, 46], text{group:50, id:21}, font : FONT_NORMAL_BLACK_ON_LIGHT })
+                h2              : text({pos[170, 46], text{group:50, id:22}, font : FONT_NORMAL_BLACK_ON_LIGHT })
+                h3              : text({pos[400, 46], text{group:50, id:23}, font : FONT_NORMAL_BLACK_ON_LIGHT })
+                h4              : text({pos[500, 46], text{group:50, id:24}, font : FONT_NORMAL_BLACK_ON_LIGHT })
 
                 // employed
                 main_panel      : inner_panel({pos[32, 65], size[36, 16]})

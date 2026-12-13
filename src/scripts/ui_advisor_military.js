@@ -13,49 +13,49 @@ function advisor_military_forts_on_render_item(p) {
     if (!form) {
         return
     }
-    var px = p.x
-    var py = p.y
+    var x = p.x
+    var y = p.y
 
-    ui.button({ text:"", pos:[px + 2, py + 1], size:[px(35) - 4, 40], font:FONT_NORMAL_BLACK_ON_DARK, border:false, body:false })
+    ui.button({ text:"", pos:[x + 2, y + 1], size:[px(35) - 4, 40], font:FONT_NORMAL_BLACK_ON_DARK, border:false, body:false })
 
     var battalion_image = get_image(PACK_GENERAL, 127, form.batalion_id)
-    ui.image(battalion_image, {x: px + 6, y: py + 6})
-    ui.label(__loc(138, form.batalion_id), vec2i(px + 46, py + 7), FONT_NORMAL_WHITE_ON_DARK)
+    ui.image(battalion_image, {x: x + 10, y: y + 6})
+    ui.label(__loc(138, form.batalion_id), vec2i(x + 62, y + 7), FONT_NORMAL_WHITE_ON_DARK)
 
     var num_figures_str = "" + form.num_figures + " " + get_figure_type_str(form.figure_type)
-    ui.label(num_figures_str, vec2i(px + 46, py + 24), FONT_NORMAL_BLACK_ON_DARK)
+    ui.label(num_figures_str, vec2i(x + 62, y + 24), FONT_NORMAL_BLACK_ON_DARK)
 
     var morale_str = __loc(138, 37 + ((form.morale / 5) | 0))
-    ui.label_ex(morale_str, vec2i(px + 186, py + 15), FONT_NORMAL_BLACK_ON_DARK, UiFlags_AlignCentered, 0)
+    ui.label_ex(morale_str, vec2i(x + 162, y + 15), FONT_NORMAL_BLACK_ON_DARK, UiFlags_AlignCentered, 150)
 
     var exp_image = get_image("pharaoh_general/paneling_00537")
     exp_image.tid += ((form.experience / 100) | 0)
-    ui.button({ text:"", pos:[px + 276, py + 7], size:[30, 30], font:FONT_NORMAL_BLACK_ON_DARK})
-    ui.image(exp_image, { x: px + 279, y: py + 10})
+    ui.button({ text:"", pos:[x + 322, y + 7], size:[30, 30], font:FONT_NORMAL_BLACK_ON_DARK})
+    ui.image(exp_image, { x: x + 325, y: y + 10})
 
     var goto_legion_image = get_image("pharaoh_general/paneling_00531")
-    var goto_clicked = ui.button({text:"", pos:[px + 356, py + 7], size:[30, 30]})
+    var goto_clicked = ui.button({text:"", pos:[x + 402, y + 7], size:[30, 30]})
     if (goto_clicked == ui.button_clicked) {
         city.camera_go_to(form.home)
         ui.window_city_show()
     }
-    ui.image(goto_legion_image, { x: px + 359, y: py + 10 })
+    ui.image(goto_legion_image, { x: x + 405, y: y + 10 })
 
     var fort_image = get_image("pharaoh_general/paneling_00532")
     fort_image.tid += (form.is_at_fort ? 1 : 0)
-    var back_to_fort_clicked = ui.button({text:"", pos:[px + 426, py + 7], size:[30, 30], font:FONT_NORMAL_BLACK_ON_DARK})
+    var back_to_fort_clicked = ui.button({text:"", pos:[x + 462, y + 7], size:[30, 30], font:FONT_NORMAL_BLACK_ON_DARK})
     if (back_to_fort_clicked == ui.button_clicked) {
         emit event_player_batalion_return_home{ index: form.index }
     }
-    ui.image(fort_image, { x: px + 429, y: py + 10 })
+    ui.image(fort_image, { x: x + 465, y: y + 10 })
 
     var kingdom_service = get_image("pharaoh_general/paneling_00534")
     kingdom_service.tid += (form.empire_service ? 1 : 0)
-    var kingdom_service_clicked = ui.button({text:"", pos:[px + 506, py + 7], size:[30, 30], font:FONT_NORMAL_BLACK_ON_DARK})
+    var kingdom_service_clicked = ui.button({text:"", pos:[x + 522, y + 7], size:[30, 30], font:FONT_NORMAL_BLACK_ON_DARK})
     if (kingdom_service_clicked == ui.button_clicked) {
         emit event_player_batalion_set_empire_service{ index: form.index, value: !form.empire_service }
     }
-    ui.image(kingdom_service, vec2i(px + 509, py + 10))
+    ui.image(kingdom_service, vec2i(x + 525, y + 10))
 }
 
 [es=advisor_window]
@@ -72,15 +72,15 @@ advisor_military_window {
                 title        : text({pos[60, 12], text{group:51, id:0}, font : FONT_LARGE_BLACK_ON_LIGHT })
                 advisor_icon : image({pack:PACK_GENERAL, id:128, offset:1, pos[10, 10] })
 
-                h1_1         : text({text{group:51, id:1}, pos[384, 43], font:FONT_SMALL_PLAIN})
-                h1_2         : text({text{group:51, id:2}, pos[384, 58], font:FONT_SMALL_PLAIN})
-                h2_1         : text({text{group:51, id:3}, pos[454, 43], font:FONT_SMALL_PLAIN})
-                h2_2         : text({text{group:51, id:4}, pos[454, 58], font:FONT_SMALL_PLAIN})
-                h3_1         : text({text{group:51, id:5}, pos[534, 43], font:FONT_SMALL_PLAIN})
-                h3_2         : text({text{group:51, id:6}, pos[534, 58], font:FONT_SMALL_PLAIN})
-                h4_morale    : text({text{group:138, id:36}, pos[234, 58], font:FONT_SMALL_PLAIN})
-                h5_1         : text({text{group:51, id:17}, pos[304, 43], font:FONT_SMALL_PLAIN})
-                h5_2         : text({text{group:51, id:18}, pos[304, 58], font:FONT_SMALL_PLAIN})
+                h1_1         : text({text{group:51, id:1}, pos[425, 43], font:FONT_NORMAL_BLACK_ON_LIGHT})
+                h1_2         : text({text{group:51, id:2}, pos[425, 58], font:FONT_NORMAL_BLACK_ON_LIGHT})
+                h2_1         : text({text{group:51, id:3}, pos[490, 43], font:FONT_NORMAL_BLACK_ON_LIGHT})
+                h2_2         : text({text{group:51, id:4}, pos[490, 58], font:FONT_NORMAL_BLACK_ON_LIGHT})
+                h3_1         : text({text{group:51, id:5}, pos[550, 43], font:FONT_NORMAL_BLACK_ON_LIGHT})
+                h3_2         : text({text{group:51, id:6}, pos[550, 58], font:FONT_NORMAL_BLACK_ON_LIGHT})
+                h4_morale    : text({text{group:138, id:36}, pos[250, 58], font:FONT_NORMAL_BLACK_ON_LIGHT})
+                h5_1         : text({text{group:51, id:17}, pos[350, 43], font:FONT_NORMAL_BLACK_ON_LIGHT})
+                h5_2         : text({text{group:51, id:18}, pos[330, 58], font:FONT_NORMAL_BLACK_ON_LIGHT})
 
                 inner_panel  : inner_panel({pos[32, 70], size[36, 12]})
 

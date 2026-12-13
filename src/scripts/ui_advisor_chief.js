@@ -67,6 +67,21 @@ chief_advisor_rules {
 	flood_quality_step : 20
 }
 
+var advisor_chief_topic_titles = [
+	{ topic: ADVISOR_COMMENT_SENTIMENT, text: "#chief_adv_sentiment" },
+	{ topic: ADVISOR_COMMENT_MIGRATION, text: "#chief_adv_migration" },
+	{ topic: ADVISOR_COMMENT_EMPLOYMENT, text: "#chief_adv_workers" },
+	{ topic: ADVISOR_COMMENT_FOOD_STOCKS, text: "#chief_adv_foodstocks" },
+	{ topic: ADVISOR_COMMENT_FOOD_CONSUMPTION, text: "#chief_adv_foodconsumption" },
+	{ topic: ADVISOR_COMMENT_HEALTH, text: "#chief_adv_health" },
+	{ topic: ADVISOR_COMMENT_RELIGION, text: "#chief_adv_religion" },
+	{ topic: ADVISOR_COMMENT_FINANCES, text: "#chief_adv_finance" },
+	{ topic: ADVISOR_COMMENT_CRIME, text: "#chief_adv_crime" },
+	{ topic: ADVISOR_COMMENT_MILITARY, text: "#chief_adv_military" },
+	{ topic: ADVISOR_COMMENT_KINGDOM, text: "#chief_adv_kingdom" },
+	{ topic: ADVISOR_COMMENT_NILOMETER, text: "#chief_adv_nilometr" }
+]
+
 [es=advisor_window]
 advisor_chief_window {
 	stack_group: "advisors"
@@ -221,7 +236,7 @@ function advisor_chief_row_text(row) {
 function advisor_chief_window_push_topic(topic) {
 	var row = __chief_advisor_row(topic)
 	var font = advisor_chief_tone_font(row.tone)
-	advisor_chief_push_wrapped_section_rows(advisor_chief_row_text(row), __loc(61, topic + 1), font, topic)
+	advisor_chief_push_wrapped_section_rows(advisor_chief_row_text(row), __loc(advisor_chief_topic_titles[topic].text), font, topic)
 	if (row.second_text >= 0) {
 		advisor_chief_push_body_rows(__loc(61, row.second_text), FONT_NORMAL_BLACK_ON_DARK, topic)
 	}

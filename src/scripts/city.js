@@ -31,6 +31,7 @@ city {
         @bandstand_shows { }
         @pavilion_shows { }
         @senet_house_plays { }
+        @zoo_shows { }
         @venue_needing_shows { }
     }
 
@@ -109,6 +110,7 @@ city {
 
     taxes {
         __property_getter: __city_get_taxes_property
+        @tax_percentage { }
         @percentage_taxed_people { }
         @estimated_income { get: __city_taxes_estimated_income }
         @house_tax_bonus_percentage { }

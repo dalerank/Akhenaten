@@ -70,9 +70,9 @@ advisor_health_window {
 				title        : header({pos:[60, 17], text:{group:56, id:0}})
 				city_health  : multiline({pos:[60, 46], size:[520, 90], wrap:500, font: FONT_NORMAL_BLACK_ON_LIGHT})
 
-				working      : label({text:[56, 3], pos:[180, 94], font:FONT_SMALL_PLAIN})
-				care_for     : label({text:[56, 4], pos:[290, 94], font:FONT_SMALL_PLAIN})
-				city_coverage: text_center({text:[56, 5], pos:[440, 94], size:[160, 20], font:FONT_SMALL_PLAIN})
+				working      : label({text:[56, 3], pos:[180, 94], font:FONT_NORMAL_BLACK_ON_LIGHT})
+				care_for     : label({text:[56, 4], pos:[290, 94], font:FONT_NORMAL_BLACK_ON_LIGHT})
+				city_coverage: text_center({text:[56, 5], pos:[440, 94], size:[160, 20], font:FONT_NORMAL_BLACK_ON_LIGHT})
 
 				facilities_list : scrollable_list({
 					pos:[32, 108]
@@ -100,7 +100,7 @@ function advisor_health_window_init(window) {
 	var pop = city.population
 	var hr = city.health_rating
 
-	window.city_health.text = (pop >= 200) ? __loc(56, ((hr / 10) | 0) + 16) : __loc(56, 15)
+	window.city_health.text = (pop >= 200) ? __loc(56, ((hr / 10) | 0) + 17) : __loc(56, 16)
 
 	var list = window.facilities_list
 	list.clear()
