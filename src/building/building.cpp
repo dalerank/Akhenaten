@@ -697,11 +697,22 @@ const building_static_params &building::params() const {
 xstring building::cls_name() const {
     const auto &params = building_static_params::get(type);
     if (!params.info_title_id.empty()) {
-        return params.info_title_id;
+        // info_title_id is a text key (#hunting_lodge, …) — resolve it like any #key string.
+        xstring resolved = localization().xtext_from_key(params.info_title_id);
+        // A still-unresolved key (missing localization) must not leak into the UI.
+        if (!resolved.empty() && resolved[0] != '#') {
+            return resolved;
+        }
     }
 
     const auto &m = params.meta;
-    return localization().get_string(m.text_id, 0);
+    pcstr name = localization().get_string(m.text_id, 0);
+    // meta.text_id 0 means "no string"; -1 is stored as 65535 and hits the "#g.id" missing
+    // format. Either way fall back to the plain building type name instead of leaking it.
+    if (name && *name && name[0] != '#') {
+        return name;
+    }
+    return localization().get_string(41, type);
 }
 
 tile2i building::access_tile() {
