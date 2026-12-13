@@ -450,6 +450,16 @@ void game_debug_t::draw_tile_render_handlers(vec2i pixel, tile2i tile, painter &
     }
 }
 
+void game_debug_t::set_figure_render_handler(figure_draw_cb func) {
+    figure_render_handler = std::move(func);
+}
+
+void game_debug_t::draw_figure(figure& f, painter& ctx) {
+    if (figure_render_handler) {
+        figure_render_handler(f, ctx);
+    }
+}
+
 void game_debug_t::for_each_render_mode_name(const xfunction<void(const xstring &)> &fn) const {
     for (const auto &handler : screen_render_handlers) {
         if (!handler.name.empty()) {

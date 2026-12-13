@@ -71,8 +71,6 @@ public:
     virtual void on_config_reload() {}
     virtual void on_update_home() {}
     virtual xstring action_tip() const { static xstring tip(""); return tip; }
-    virtual void debug_show_properties() {}
-    virtual void debug_draw(painter &ctx) {}
     virtual bool is_home(const building *b) const;
     virtual bool is_destination(const building *b) const;
     virtual empire_city_handle empire_city() const { return empire_city_handle{}; }
@@ -109,6 +107,7 @@ public:
     ALLOW_SMART_CAST_FIGURE_I(stonemason)
     ALLOW_SMART_CAST_FIGURE_I(carpenter)
     ALLOW_SMART_CAST_FIGURE_I(enemy_archer)
+    ALLOW_SMART_CAST_FIGURE_I(enemy_fast_sword)
     ALLOW_SMART_CAST_FIGURE_I(enemy_spearman)
     ALLOW_SMART_CAST_FIGURE_I(enemy_warship)
     ALLOW_SMART_CAST_FIGURE_I(enemy_transport)
@@ -221,6 +220,7 @@ GENERATE_SMART_CAST_FIGURE(stonemason)
 GENERATE_SMART_CAST_FIGURE(carpenter)
 GENERATE_SMART_CAST_FIGURE(enemy)
 GENERATE_SMART_CAST_FIGURE(enemy_archer)
+GENERATE_SMART_CAST_FIGURE(enemy_fast_sword)
 GENERATE_SMART_CAST_FIGURE(enemy_spearman)
 GENERATE_SMART_CAST_FIGURE(enemy_warship)
 GENERATE_SMART_CAST_FIGURE(enemy_transport)

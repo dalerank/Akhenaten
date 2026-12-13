@@ -7,7 +7,6 @@
 #include "city/city.h"
 #include "city/city_population.h"
 #include "game/game_events.h"
-#include "widget/debug_console.h"
 #include "js/js_register.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_emigrant);
@@ -37,11 +36,6 @@ void ANK_PERMANENT_CALLBACK(event_create_emigrant, ev) {
     em->advance_action(ACTION_0_EMIGRANT_CREATED);
     em->base.wait_ticks = 0;
     em->runtime_data().migrant_num_people = ev.num_people;
-}
-
-void figure_emigrant::debug_show_properties() {
-    auto &d = runtime_data();
-    game_debug_show_property("migrant_num_people", d.migrant_num_people);
 }
 
 void figure_emigrant::figure_action() {

@@ -1,10 +1,33 @@
 #include "building/building.h"
+#include "building/building_industry.h"
 
 #include "widget/debug_console.h"
 #include "imgui.h"
 #include "imgui_internal.h"
 
 ANK_REGISTER_PROPS_ITERATOR(config_load_building_properties);
+
+struct building_type_properties_t {
+    void show(building& b);
+    void show_industry(building_industry& industry);
+};
+
+void building_type_properties_t::show(building& b) {
+    if (auto* industry = b.dcast_industry()) {
+        show_industry(*industry);
+    }
+}
+
+void building_type_properties_t::show_industry(building_industry& industry) {
+    auto& d = industry.runtime_data();
+    game_debug_show_property("progress", industry.base.progress);
+    game_debug_show_property("progress_max", industry.base.progress_max);
+    game_debug_show_property("spawned_worker_this_month", d.spawned_worker_this_month);
+    game_debug_show_property("max_gatheres", d.max_gatheres);
+    game_debug_show_property("produce_multiplier", d.produce_multiplier);
+    game_debug_show_property("processed_figure", d.processed_figure);
+}
+
 void game_debug_show_properties_object_anim(pcstr prefix, building *b) {
     ImGui::PushID(0x81000000 | b->id);
 
@@ -43,7 +66,7 @@ void game_debug_show_properties_object_runtime(pcstr prefix, building *b) {
     ImGui::TableSetColumnIndex(1);
 
     if (runtime_open) {
-        b->dcast()->debug_draw_properties();
+        building_type_properties_t{}.show(*b);
 
         ImGui::TreePop();
     }

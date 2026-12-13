@@ -24,7 +24,6 @@ public:
 
     //virtual void figure_before_action() override;
     virtual void update_animation() override;
-    virtual void debug_show_properties() override;
 
     virtual void buy(int amounts) override { runtime_data().amount_bought += amounts; }
     virtual void sell(int amounts) override { base.resource_amount_full += amounts; }

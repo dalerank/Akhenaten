@@ -11,7 +11,6 @@
 #include "game/game_events.h"
 #include "city/city_resource.h"
 #include "js/js_game.h"
-#include "widget/debug_console.h"
 
 constexpr short MAX_PROGRESS_RAW = 200;
 constexpr short MAX_PROGRESS_WORKSHOP = 400;
@@ -319,13 +318,3 @@ int __building_industry_progress(int bid) {
 }
 ANK_FUNCTION_1(__building_industry_progress)
 
-void building_industry::debug_draw_properties() {
-    auto &d = runtime_data();
-    game_debug_show_property("progress", base.progress);
-    game_debug_show_property("progress_max", base.progress_max);
-    game_debug_show_property("spawned_worker_this_month", d.spawned_worker_this_month);
-    game_debug_show_property("max_gatheres", d.max_gatheres);
-    game_debug_show_property("produce_multiplier", d.produce_multiplier);
-    //game_debug_show_property("has_raw_materials", d.has_raw_materials);
-    game_debug_show_property("processed_figure", d.processed_figure);
-}

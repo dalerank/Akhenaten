@@ -16,6 +16,7 @@
 #include <functional>
 
 struct painter;
+class figure;
 
 struct event_draw_debug_properties{ int reserved; };
 
@@ -65,6 +66,7 @@ using PropertiesIterator = FuncLinkedList<debug_iterator_function_cb*, DebugMode
 struct game_debug_t {
     using screen_draw_cb = xfunction<void(painter &)>;
     using tile_draw_cb = xfunction<void(vec2i, tile2i, painter &)>;
+    using figure_draw_cb = xfunction<void(figure&, painter&)>;
 
     int figure_id = 0;
 
@@ -75,6 +77,8 @@ struct game_debug_t {
     void draw_tile_render_handlers(vec2i pixel, tile2i tile, painter &ctx);
     void for_each_render_mode_name(const xfunction<void(const xstring &)> &fn) const;
     void prepare_render_handlers();
+    void set_figure_render_handler(figure_draw_cb func);
+    void draw_figure(figure& f, painter& ctx);
 
     template<typename T>
     void add_render_handler(screen_draw_cb func) {
@@ -102,6 +106,7 @@ private:
 
     screen_draw_cb *frame_screen_handler = nullptr;
     tile_draw_cb *frame_tile_handler = nullptr;
+    figure_draw_cb figure_render_handler;
 };
 
 game_debug_t& game_debug();

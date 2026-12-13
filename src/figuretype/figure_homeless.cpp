@@ -11,8 +11,6 @@
 #include "building/building_house.h"
 #include "city/city_population.h"
 #include "game/game_events.h"
-#include "dev/debug.h"
-#include "graphics/view/lookup.h"
 #include "js/js_register.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_homeless);
@@ -30,25 +28,6 @@ void ANK_PERMANENT_CALLBACK(event_create_homeless, ev) {
     homeless->advance_action(ACTION_0_HOMELESS_CREATED);
     homeless->base.wait_ticks = 0;
     homeless->runtime_data().migrant_num_people = ev.num_people;
-}
-
-void figure_homeless::debug_draw(painter &ctx) {
-    if (!base.draw_mode) {
-        return;
-    }
-
-    char str[10];
-    vec2i pixel = ctx.view->lookup_tile_to_pixel(tile());
-    pixel = base.adjust_pixel_offset(pixel);
-    pixel.x -= 10;
-    pixel.y -= 80;
-    int indent = 0;
-
-    auto &d = runtime_data();
-    if (!!(base.draw_mode & e_figure_draw_building)) {
-        debug_text(ctx, str, pixel.x + 0, pixel.y + 20, indent, "", d.adv_home_building_id, d.adv_home_building_id > 0 ? COLOR_WHITE : COLOR_LIGHT_RED);
-        debug_text(ctx, str, pixel.x + 20, pixel.y + 20, 8, ":", building_get(d.adv_home_building_id)->get_figure_slot(&base), d.adv_home_building_id > 0 ? COLOR_WHITE : COLOR_LIGHT_RED);
-    }
 }
 
 int figure_homeless::find_closest_house_with_room(tile2i tile) {

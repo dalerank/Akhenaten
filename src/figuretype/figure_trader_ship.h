@@ -67,7 +67,6 @@ public:
     virtual void poof() override;
     virtual void update_day() override;
     virtual xstring action_tip() const override;
-    virtual void debug_show_properties() override;
     virtual bvariant get_property(const xstring& domain, const xstring& name) const override;
     virtual empire_city_handle empire_city() const override { return runtime_data().empire_city; } 
 

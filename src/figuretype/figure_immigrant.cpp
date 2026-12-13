@@ -11,8 +11,6 @@
 #include "city/map.h"
 #include "graphics/animation.h"
 #include "game/game_events.h"
-#include "widget/debug_console.h"
-#include "graphics/view/lookup.h"
 
 #include "js/js_register.h"
 
@@ -45,19 +43,6 @@ void ANK_PERMANENT_CALLBACK(event_create_immigrant, ev) {
     imm->runtime_data().migrant_num_people = ev.num_people;
     imm->set_immigrant_home(ev.bid);
 }
-
-void figure_immigrant::debug_draw(painter &ctx) {
-    if (!base.draw_mode) {
-        return;
-    }
-
-    auto &d = runtime_data();
-    if (!!(base.draw_mode & e_figure_draw_building)) {
-        auto &dlines = base.debug_lines();
-        dlines.emplace_back().printf("Home: %d", d.adv_home_building_id);
-    }
-}
-
 void figure_immigrant::on_destroy() {
     building *bhome = immigrant_home();
     if (bhome->id) {
@@ -178,10 +163,6 @@ bool figure_immigrant::can_move_by_water() const {
 
 figure_sound_t figure_immigrant::get_sound_reaction(xstring key) const {
     return current_params().sounds[key];
-}
-
-void figure_immigrant::debug_show_properties() {
-    game_debug_show_property("immigrant_home_building_id", runtime_data().adv_home_building_id);
 }
 
 building* figure_immigrant::immigrant_home() {

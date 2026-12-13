@@ -12,7 +12,6 @@
 #include "grid/figure.h"
 #include "city/city_figures.h"
 #include "core/console_command.h"
-#include "widget/debug_console.h"
 #include "core/object_property.h"
 #include "figuretype/figure_docker.h"
 #include "scenario/scenario.h"
@@ -505,15 +504,6 @@ void figure_trade_ship::figure_action() {
 
         break;
     }
-}
-
-void figure_trade_ship::debug_show_properties() {
-    auto& d = runtime_data();
-    game_debug_show_property("trader_id", d.trader.handle);
-    game_debug_show_property("empire_city_id", d.empire_city.handle);
-    game_debug_show_property("trade_ship_failed_dock_attempts", d.failed_dock_attempts);
-    game_debug_show_property("ship_dock_index", d.ship_dock_index);
-    game_debug_show_property("trader_amount_bought", d.amount_bought);
 }
 
 void figure_trade_ship::kill() {

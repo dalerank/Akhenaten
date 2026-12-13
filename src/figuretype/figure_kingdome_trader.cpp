@@ -31,7 +31,6 @@
 #include "game/game_config.h"
 #include "building/building_ferry.h"
 #include "figuretype/figure_cartpusher.h"
-#include "widget/debug_console.h"
 #include "core/object_property.h"
 #include "js/js_register.h"
 
@@ -101,11 +100,6 @@ void figure_trade_caravan::go_to_next_storageyard(tile2i src_tile, int distance_
         base.direction = DIR_0_TOP_RIGHT;
         advance_action(ACTION_3_TRADE_CARAVAN_LEAVING);
     }
-}
-
-void figure_trade_caravan::debug_show_properties() {
-    game_debug_show_property("trader_id", runtime_data().trader.handle);
-    game_debug_show_property("empire_city_id", runtime_data().empire_city.handle);
 }
 
 void figure_trade_caravan::on_create() {

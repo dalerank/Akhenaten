@@ -78,7 +78,6 @@ public:
     virtual water_access_tiles get_water_output_tiles() const;
     virtual tile2i access_tile() const;
     virtual void start_production() {}
-    virtual void debug_draw_properties() {}
     virtual bool is_protected_by_police() const { return false; }
 
     virtual void remove_worker(figure_id fid) {}

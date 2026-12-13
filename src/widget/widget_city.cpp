@@ -618,7 +618,7 @@ void screen_city_t::draw_screen_space_effects(painter &ctx) {
 void screen_city_t::debug_draw_figures(painter &ctx) {
     OZZY_PROFILER_FUNCTION();
     for (auto &f : map_figures()) {
-        f->draw_debug(ctx);
+        game_debug().draw_figure(*f, ctx);
     }
 }
 

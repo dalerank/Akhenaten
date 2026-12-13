@@ -4,7 +4,6 @@
 
 #include "empire/trader_handler.h"
 #include "figure/figure.h"
-#include "widget/debug_console.h"
 #include "graphics/image_groups.h"
 #include "graphics/image.h"
 #include "city/city.h"
@@ -105,10 +104,6 @@ void figure_native_trader::update_animation() {
         base.cart_image_id += dir;
         set_cart_offset(dir);
     }
-}
-
-void figure_native_trader::debug_show_properties() {
-    game_debug_show_property("trader_id", 0);
 }
 
 empire_trader_handle figure_native_trader::empire_trader() const {

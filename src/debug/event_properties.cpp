@@ -1,4 +1,4 @@
-#include "scenario_event_manager.h"
+#include "scenario/scenario_event_manager.h"
 
 #include "widget/debug_console.h"
 #include "game/localization.h"

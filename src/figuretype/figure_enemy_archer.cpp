@@ -1,5 +1,4 @@
 #include "figure_enemy_archer.h"
-#include "grid/orientation.h"
 #include "game/sound_effect.h"
 #include "game/game_events.h"
 
@@ -14,9 +13,6 @@
 #include "scenario/invasion_auto_resolve.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
-#include "graphics/view/lookup.h"
-#include "dev/debug.h"
-#include "grid/image.h"
 #include "grid/point.h"
 #include "grid/terrain.h"
 #include "js/js_register.h"
@@ -279,68 +275,4 @@ void figure_enemy_archer::update_animation() {
     }
 
     image_set_animation(animkey);
-}
-
-void figure_enemy_archer::debug_draw(painter &ctx) {
-    if (!(base.draw_mode & e_figure_draw_routing)) {
-        return;
-    }
-
-    if (base.formation_id <= 0) {
-        return;
-    }
-
-    formation* m = formations().get(base.formation_id);
-    if (!m) {
-        return;
-    }
-
-    if (m->destination_building_id > 0) {
-        building *target_building = building_get(m->destination_building_id)->main();
-        if (target_building && target_building->state == BUILDING_STATE_VALID) {
-            tile2i offset = { 0, 0 };
-            int bsize = target_building->size - 1;
-            int city_orientation = map_view_orientation() / 2;
-            switch (city_orientation) {
-            case 0: offset = { 0, bsize }; break;
-            case 1: offset = { 0, 0 }; break;
-            case 2: offset = { bsize, 0 }; break;
-            case 3: offset = { bsize, bsize }; break;
-            }
-            vec2i target_coords = ctx.view->lookup_tile_to_pixel(target_building->tile.shifted(offset));
-
-            auto& command = render_queue().push(ctx, render_command_t::ert_drawtile_full);
-            command.image_id = map_image_at(target_building->tile);
-            command.pixel = target_coords;
-            command.mask = COLOR_LIGHT_RED;
-            command.set_location(SOURCE_LOCATION);
-        }
-    }
-
-    {
-        vec2i target_coords = ctx.view->lookup_tile_to_pixel(base.destination_tile);
-        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
-        command.image_id = map_image_at(base.destination_tile);
-        command.pixel = target_coords;
-        command.mask = COLOR_LIGHT_BLUE;
-        command.set_location(SOURCE_LOCATION);
-    }
-
-    {
-        auto &d = runtime_data();
-        vec2i target_coords = ctx.view->lookup_tile_to_pixel(d.last_target);
-        auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
-        command.image_id = map_image_at(d.last_target);
-        command.pixel = target_coords;
-        command.mask = COLOR_RED;
-        command.set_location(SOURCE_LOCATION);
-    }
-
-    if (base.target_figure_id > 0) {
-        figure *target_f = figure_get(base.target_figure_id);
-        if (target_f && target_f->is_valid() && !target_f->is_dead()) {
-            vec2i target_coords = ctx.view->lookup_tile_to_pixel(target_f->tile);
-            debug_draw_tile_box(target_coords.x, target_coords.y, COLOR_YELLOW, COLOR_FONT_YELLOW);
-        }
-    }
 }

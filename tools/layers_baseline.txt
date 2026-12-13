@@ -73,7 +73,6 @@ building/building_impl.cpp -> graphics/elements/tooltip.h
 building/building_impl.cpp -> graphics/image.h
 building/building_impl.cpp -> widget/city/ornaments.h
 building/building_impl.h -> graphics/color.h
-building/building_industry.cpp -> widget/debug_console.h
 building/building_industry_office.cpp -> graphics/image_groups.h
 building/building_industry_office.cpp -> graphics/text.h
 building/building_industry_office.cpp -> graphics/view/view.h
@@ -199,13 +198,10 @@ core/variant.cpp -> game/game_pool.h
 core/variant.h -> grid/grid_area.h
 core/variant.h -> grid/point.h
 empire/empire_city.cpp -> graphics/image.h
-empire/empire_city_properties.cpp -> graphics/elements/ui.h
-empire/empire_city_properties.cpp -> widget/debug_console.h
 empire/empire_object.cpp -> graphics/image.h
 figure/action.cpp -> graphics/animkeys.h
 figure/action.cpp -> graphics/image_desc.h
 figure/cart_images.h -> graphics/image_desc.h
-figure/figure.cpp -> dev/debug.h
 figure/figure.cpp -> graphics/animkeys.h
 figure/figure.cpp -> graphics/elements/ui.h
 figure/figure.cpp -> graphics/elements/tooltip.h
@@ -218,7 +214,6 @@ figure/figure.h -> sound/sound_walker.h
 figure/figure_impl.cpp -> graphics/animkeys.h
 figure/figure_impl.cpp -> graphics/elements/ui.h
 figure/figure_impl.h -> sound/sound_walker.h
-figure/figure_properties.cpp -> widget/debug_console.h
 figure/figure_static_params.h -> graphics/animation.h
 figure/figure_static_params.h -> sound/sound_walker.h
 figure/image.cpp -> graphics/animation.h
@@ -247,13 +242,8 @@ figuretype/figure_cartpusher.cpp -> window/building/figures.h
 figuretype/figure_docker.cpp -> graphics/image.h
 figuretype/figure_docker.cpp -> graphics/image_desc.h
 figuretype/figure_docker.cpp -> graphics/image_groups.h
-figuretype/figure_emigrant.cpp -> widget/debug_console.h
-figuretype/figure_enemy_archer.cpp -> dev/debug.h
-figuretype/figure_enemy_archer.cpp -> graphics/view/lookup.h
 figuretype/figure_enemy_chariot.cpp -> graphics/image.h
 figuretype/figure_enemy_chariot.cpp -> graphics/image_groups.h
-figuretype/figure_enemy_fast_sword.cpp -> dev/debug.h
-figuretype/figure_enemy_fast_sword.cpp -> graphics/view/lookup.h
 figuretype/figure_explosion.cpp -> graphics/animkeys.h
 figuretype/figure_explosion.cpp -> graphics/image.h
 figuretype/figure_ferry_boat.cpp -> graphics/animkeys.h
@@ -264,16 +254,11 @@ figuretype/figure_fishing_boat.cpp -> graphics/image.h
 figuretype/figure_fishing_boat.cpp -> graphics/image_desc.h
 figuretype/figure_fishing_boat.cpp -> window/building/figures.h
 figuretype/figure_flotsam.cpp -> graphics/animkeys.h
-figuretype/figure_homeless.cpp -> dev/debug.h
-figuretype/figure_homeless.cpp -> graphics/view/lookup.h
 figuretype/figure_hunter.cpp -> graphics/animkeys.h
 figuretype/figure_immigrant.cpp -> graphics/animation.h
-figuretype/figure_immigrant.cpp -> graphics/view/lookup.h
-figuretype/figure_immigrant.cpp -> widget/debug_console.h
 figuretype/figure_javelin.cpp -> graphics/animkeys.h
 figuretype/figure_kingdome_trader.cpp -> graphics/image.h
 figuretype/figure_kingdome_trader.cpp -> graphics/image_desc.h
-figuretype/figure_kingdome_trader.cpp -> widget/debug_console.h
 figuretype/figure_market_buyer.cpp -> graphics/elements/ui.h
 figuretype/figure_market_buyer.cpp -> window/building/figures.h
 figuretype/figure_missile.cpp -> graphics/animkeys.h
@@ -282,7 +267,6 @@ figuretype/figure_missile.cpp -> graphics/view/view.h
 figuretype/figure_native.cpp -> graphics/animkeys.h
 figuretype/figure_native_trader.cpp -> graphics/image.h
 figuretype/figure_native_trader.cpp -> graphics/image_groups.h
-figuretype/figure_native_trader.cpp -> widget/debug_console.h
 figuretype/figure_shipwreck.cpp -> graphics/animkeys.h
 figuretype/figure_shipwreck.cpp -> graphics/elements/ui.h
 figuretype/figure_shipwreck.cpp -> window/building/figures.h
@@ -290,7 +274,6 @@ figuretype/figure_soldier.cpp -> graphics/image.h
 figuretype/figure_standart_bearer.cpp -> graphics/image.h
 figuretype/figure_standart_bearer.cpp -> graphics/painter.h
 figuretype/figure_trader.cpp -> graphics/elements/lang_text.h
-figuretype/figure_trader_ship.cpp -> widget/debug_console.h
 figuretype/figure_transport_ship.cpp -> window/window_city_transport.h
 figuretype/figure_water_carrier.cpp -> graphics/animation.h
 figuretype/wall.cpp -> graphics/view/view.h
@@ -421,7 +404,6 @@ io/gamestate/file_schemas.h -> content/file_formats.h
 resource/icons.cpp -> platform/renderer.h
 scenario/criteria.cpp -> js/js_global_object.h
 scenario/earthquake.cpp -> graphics/image.h
-scenario/event_properties.cpp -> widget/debug_console.h
 scenario/invasion_auto_resolve.cpp -> graphics/window.h
 scenario/invasion_auto_resolve.cpp -> window/autoconfig_window.h
 scenario/invasion_auto_resolve.cpp -> window/window_city.h

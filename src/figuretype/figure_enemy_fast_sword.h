@@ -18,6 +18,7 @@ extern const e_action_enemy_fast_sword_tokens_t e_action_enemy_fast_sword_tokens
 class figure_enemy_fast_sword : public figure_enemy {
 public:
     figure_enemy_fast_sword(figure *f) : figure_enemy(f) {}
+    virtual figure_enemy_fast_sword* dcast_enemy_fast_sword() override { return this; }
 
     struct base_params_t {
         uint16_t interval_attack_delay;
@@ -36,7 +37,6 @@ public:
     virtual void enemy_marching(formation *m) override;
     virtual void enemy_fighting(formation *m) override;
     virtual void leave_city() override;
-    virtual void debug_draw(painter &ctx) override;
 
     virtual int8_t interval_attack_delay() const { return 100; }
     tile2i get_formation_position(formation *m, int figure_index);

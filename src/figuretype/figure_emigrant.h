@@ -32,6 +32,5 @@ public:
     virtual void figure_action() override;
     virtual void figure_roaming_action() override { /*nothing*/ }
     virtual void update_animation() override;
-    virtual void debug_show_properties() override;
     virtual void set_cart_offset(int direction) const override;
 };
