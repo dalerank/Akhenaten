@@ -92,6 +92,8 @@ private:
     xstring dispatch(const reference_row_t& row);
     xstring gift(const reference_row_t& row);
     void check_gift();
+    int offered_gift() const;
+    xstring accept_gift();
     int place_near(e_building_type type, tile2i center, int radius);
     void pause_imports(bool pause);
     xstring release_reserve(xstring kind);

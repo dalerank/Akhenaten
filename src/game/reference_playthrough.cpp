@@ -374,6 +374,29 @@ void reference_playthrough_t::check_gift() {
     _gift_row = -1;
 }
 
+int reference_playthrough_t::offered_gift() const {
+    auto& events = scenario().events;
+    for (int id = 0; id < events.events_count(); ++id) {
+        const event_ph_t* e = events.at(id);
+        if (!e || !e->is_active || e->type != EVENT_TYPE_GIFT_FROM_PHARAOH) {
+            continue;
+        }
+        const e_gift_state state = (e_gift_state)e->event_state;
+        if (state == GIFT_STATE_OFFERED || state == GIFT_STATE_OFFERED_AGAIN || state == GIFT_STATE_OFFERED_LAST) {
+            return id;
+        }
+    }
+    return -1;
+}
+
+xstring reference_playthrough_t::accept_gift() {
+    const int id = offered_gift();
+    if (id < 0) {
+        return "no_gift";
+    }
+    return scenario().events.gift_reply(id, GIFT_BUTTON_ACCEPT) ? "" : "gift_refused";
+}
+
 xstring reference_playthrough_t::yard_only(const reference_row_t& row) {
     const int index = row_index(row.yard);
     building_storage_yard* yard = index >= 0 ? storage_yard_cast(building_get(_rows[index].bid)) : nullptr;
@@ -492,6 +515,8 @@ xstring reference_playthrough_t::run_row(const reference_row_t& row, row_state& 
             err = yard_only(row);
         } else if (row.action == "dispatch") {
             err = dispatch(row);
+        } else if (row.action == "accept_gift") {
+            err = accept_gift();
         } else {
             err = "unknown_action";
         }
@@ -542,6 +567,9 @@ bool reference_playthrough_t::ready(const reference_row_t& row, const row_state&
     }
     if (row.action == "dispatch") {
         return request_index(row.resource) >= 0;
+    }
+    if (row.action == "accept_gift") {
+        return offered_gift() >= 0;
     }
     if (row.action == "yard_only") {
         const int index = row_index(row.yard);
