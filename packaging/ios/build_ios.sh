@@ -14,7 +14,7 @@ else
     signing=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="")
 fi
 xcodebuild -project "$build_dir/akhenaten.xcodeproj" -target akhenaten -configuration Release -sdk iphoneos \
-    -jobs "$(sysctl -n hw.ncpu)" -quiet "${signing[@]}" build
+    -parallelizeTargets -jobs "$(sysctl -n hw.ncpu)" -quiet "${signing[@]}" build
 
 app="$(find "$build_dir" -maxdepth 2 -path "*Release-iphoneos/akhenaten.app" -type d | head -n 1)"
 if [ -z "$app" ]; then
