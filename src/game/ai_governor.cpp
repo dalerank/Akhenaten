@@ -88,9 +88,36 @@ ai_governor_settings_t& ai_governor_t::settings() {
     return _settings;
 }
 
-void ai_governor_t::loaded(bool active) {
+void ai_governor_t::loaded(bool active, bool has_jobs) {
     _active = active;
-    _settings_pending = false;
+    const ai_governor_settings_t saved = _settings;
+    load_settings();
+    if (has_jobs) {
+        const ai_governor_settings_t fresh = _settings;
+        _settings = saved;
+        _settings.needs = fresh.needs;
+        _settings.food_farms = fresh.food_farms;
+        return;
+    }
+    _settings.clear_ruins = saved.clear_ruins;
+    _settings.cover_fire = saved.cover_fire;
+    _settings.cover_collapse = saved.cover_collapse;
+    _settings.build_housing = saved.build_housing;
+    _settings.target_population = saved.target_population;
+    _settings.min_funds = saved.min_funds;
+    _settings.fire_risk = saved.fire_risk;
+    _settings.collapse_risk = saved.collapse_risk;
+    _settings.cover_radius = saved.cover_radius;
+    _settings.place_radius = saved.place_radius;
+    _settings.housing_room = saved.housing_room;
+    _settings.lots_per_day = saved.lots_per_day;
+    _settings.ruins_per_day = saved.ruins_per_day;
+    _settings.sites_per_day = saved.sites_per_day;
+    _next_farm_day = 0;
+    _defending = false;
+    _next_finance_day = 0;
+    _next_trade_day = 0;
+    _next_route_day = 0;
 }
 
 void ai_governor_t::set_active(bool active) {

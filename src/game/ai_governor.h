@@ -89,7 +89,7 @@ class ai_governor_t {
 
 public:
     void reset();
-    void loaded(bool active);
+    void loaded(bool active, bool has_jobs);
     void after_tick();
 
     ai_governor_settings_t& settings();

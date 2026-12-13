@@ -8,6 +8,7 @@ void ai_governor_chunk::bind_data(io_buffer* iob) {
     ai_governor_t& governor = ai_governor();
     ai_governor_settings_t& settings = governor.settings();
     bool active = governor.active();
+    uint8_t jobs_layout = ai_governor_chunk::jobs_layout;
     iob->bind_bool(active);
     iob->bind_bool(settings.clear_ruins);
     iob->bind_bool(settings.cover_fire);
@@ -23,6 +24,7 @@ void ai_governor_chunk::bind_data(io_buffer* iob) {
     iob->bind_i32(settings.lots_per_day);
     iob->bind_i32(settings.ruins_per_day);
     iob->bind_i32(settings.sites_per_day);
+    iob->bind_u8(jobs_layout);
     iob->bind_bool(settings.serve_water);
     iob->bind_bool(settings.serve_food);
     iob->bind_bool(settings.serve_religion);
@@ -59,7 +61,7 @@ void ai_governor_chunk::bind_data(io_buffer* iob) {
     iob->bind_i32(governor._next_route_day);
     verify_no_crash(iob->get_offset() == ai_governor_chunk::size);
     if (iob->is_read_access()) {
-        governor.loaded(active);
+        governor.loaded(active, jobs_layout == ai_governor_chunk::jobs_layout);
     }
 }
 
