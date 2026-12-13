@@ -193,7 +193,11 @@ public:
 
     template <typename... Args>
     inline ref printf(pcstr fmt, const Args&... args) {
-        snprintf(_data, _size - 1, fmt, fmt_arg(args)...);
+        if constexpr (sizeof...(Args) == 0) {
+            snprintf(_data, _size - 1, "%s", fmt);
+        } else {
+            snprintf(_data, _size - 1, fmt, fmt_arg(args)...);
+        }
         _data[_size - 1] = 0;
         return *this;
     }
