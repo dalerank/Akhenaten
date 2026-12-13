@@ -213,7 +213,8 @@ void building_house::bind_dynamic(io_buffer* iob) {
     iob->bind_u8(d.drunkard_active);
     iob->bind_u8(d.nobles_with_bad_teeth);
     iob->bind_u8(d.toothache_probability);
-    iob->bind_u8(d.fade_alpha);
+    uint8_t fade_alpha_unsaved = 0;
+    iob->bind_u8(fade_alpha_unsaved);
     iob->bind_xstr<8>(d.image_key);
     iob->bind_u8(d.zookeeper);
     iob->bind_u8(d.frog_infest_days);
