@@ -23,7 +23,7 @@
 #include "graphics/elements/lang_text.h"
 #include "graphics/elements/panel.h"
 #include "graphics/elements/rich_text.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "graphics/text.h"
 #include "graphics/video.h"
 #include "graphics/view/view.h"

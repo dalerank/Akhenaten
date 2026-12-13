@@ -1,6 +1,6 @@
 #include "building_ship_bridge.h"
 
-#include "graphics/image.h"
+#include "core/image_ids.h"
 #include "js/js_register.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_ship_bridge);

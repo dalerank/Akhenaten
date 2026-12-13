@@ -11,7 +11,7 @@
 #include "figure/formation_layout.h"
 #include "figure/route.h"
 #include "figuretype/figure_soldier.h"
-#include "graphics/animation.h"
+#include "core/animation.h"
 #include "grid/figure.h"
 #include "grid/grid.h"
 #include "grid/ring.h"

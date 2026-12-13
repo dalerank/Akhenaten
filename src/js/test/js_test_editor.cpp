@@ -3,7 +3,7 @@
 #include "widget/widget_city.h"
 #include "widget/city/tile_draw.h"
 #include "grid/image.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "graphics/image.h"
 
 #include "building/building_delivery_path.h"

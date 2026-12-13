@@ -3,7 +3,7 @@
 
 #include "button.h"
 #include "core/string.h"
-#include "graphics/animation.h"
+#include "core/animation.h"
 #include "generic_button.h"
 #include "arrow_button.h"
 #include "image_button.h"

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "core/archive.h"
-#include "graphics/image_desc.h"
+#include "core/image_desc.h"
 #include "core/animkeys.h"
 #include "core/system_time.h"
 

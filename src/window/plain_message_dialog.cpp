@@ -4,7 +4,7 @@
 #include "graphics/font.h"
 #include "graphics/elements/panel.h"
 #include "graphics/elements/ui.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "graphics/text.h"
 #include "graphics/window.h"
 #include "input/hotkey.h"

@@ -8,7 +8,7 @@
 #include "platform/arguments.h"
 #include "platform/platform.h"
 #include "platform/screen.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "graphics/imagepak_holder.h"
 #include "graphics/painter.h"
 #include "graphics/render_stats.h"

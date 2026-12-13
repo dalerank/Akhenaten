@@ -2,7 +2,7 @@
 
 #include "city/city_message.h"
 #include "graphics/image.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "game/localization.h"
 #include "core/string.h"
 #include "game/gods.h"

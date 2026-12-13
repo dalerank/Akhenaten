@@ -24,7 +24,7 @@
 #include "graphics/elements/button.h"
 #include "graphics/elements/panel.h"
 #include "graphics/elements/menu.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "graphics/img_flags.h"
 #include "graphics/font.h"
 #include "core/hvector.h"

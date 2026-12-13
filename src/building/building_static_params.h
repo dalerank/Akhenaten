@@ -5,7 +5,7 @@
 #include "core/archive.h"
 #include "city/labor_category.h"
 #include "figure/figure_type.h"
-#include "graphics/animation.h"
+#include "core/animation.h"
 #include "game/difficulty.h"
 #include "game/resource.h"
 #include "overlays/city_overlay_fwd.h"

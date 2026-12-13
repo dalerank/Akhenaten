@@ -12,7 +12,7 @@
 #include "figuretype/figure_immigrant.h"
 #include "city/city_figures.h"
 #include "graphics/image.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "graphics/painter.h"
 #include "graphics/render_queue.h"
 #include "graphics/view/lookup.h"

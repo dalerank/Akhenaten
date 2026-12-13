@@ -41,7 +41,7 @@
 #include "game/game_events.h"
 #include "graphics/image.h"
 #include "grid/tile_pixels.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "graphics/view/view.h"
 #include "graphics/view/zoom.h"
 #include "grid/grid.h"

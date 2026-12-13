@@ -2,8 +2,8 @@
 #include "core/log.h"
 #include "core/string.h"
 
-#include "graphics/animation.h"
-#include "graphics/image_desc.h"
+#include "core/animation.h"
+#include "core/image_desc.h"
 #include "mujs/jsi.h"
 #include "mujs/mujs.h"
 

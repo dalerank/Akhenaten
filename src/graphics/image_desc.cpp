@@ -1,4 +1,4 @@
-#include "image_desc.h"
+#include "core/image_desc.h"
 
 #include "image.h"
 

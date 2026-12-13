@@ -1,6 +1,6 @@
 #pragma once
 
-#include "graphics/image_desc.h"
+#include "core/image_desc.h"
 #include "tile_cache.h"
 #include <stdint.h>
 

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "core/vec2i.h"
-#include "graphics/animation.h"
+#include "core/animation.h"
 #include "core/color.h"
 #include "window/autoconfig_window.h"
 

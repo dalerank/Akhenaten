@@ -18,7 +18,7 @@
 #include "sound/sound_view_queue.h"
 #include "widget/city/flat_draw.h"
 #include "overlays/city_overlay.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "building/building_static_params.h"
 #include "building/building_bridge.h"
 #include "building/building_temple_complex.h"

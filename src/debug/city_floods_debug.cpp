@@ -6,7 +6,7 @@
 #include "core/string.h"
 #include "core/log.h"
 #include "graphics/image.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "graphics/text.h"
 #include "grid/floodplain.h"
 #include "grid/terrain.h"

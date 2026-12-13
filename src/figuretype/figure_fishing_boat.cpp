@@ -7,7 +7,7 @@
 #include "city/city_message.h"
 #include "game/game_config.h"
 #include "core/calc.h"
-#include "graphics/image_desc.h"
+#include "core/image_desc.h"
 #include "building/building_fishing_wharf.h"
 #include "city/city_buildings.h"
 #include "city/city_fishing_points.h"

@@ -1,7 +1,7 @@
 #include "editor.h"
 
-#include "graphics/image.h"
-#include "graphics/image_groups.h"
+#include "core/image_ids.h"
+#include "core/image_groups.h"
 #include "grid/figure.h"
 #include "grid/grid.h"
 #include "js/js_register.h"

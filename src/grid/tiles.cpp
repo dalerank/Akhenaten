@@ -3,8 +3,8 @@
 
 #include "city/map.h"
 #include "core/direction.h"
-#include "graphics/image.h"
-#include "graphics/image_groups.h"
+#include "core/image_ids.h"
+#include "core/image_groups.h"
 #include "grid/canals.h"
 #include "grid/building.h"
 #include "grid/building_tiles.h"

@@ -9,7 +9,7 @@
 #include "core/svector.h"
 #include "core/hvector.h"
 #include "core/stable_array.h"
-#include "graphics/image_desc.h"
+#include "core/image_desc.h"
 
 #include <vector>
 #include <string>

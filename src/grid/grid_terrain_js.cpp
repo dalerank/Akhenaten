@@ -25,7 +25,7 @@
 #include "city/city.h"
 #include "city/city_flood_basins.h"
 #include "graphics/image.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "core/profiler.h"
 #include "mujs/mujs.h"
 #include "js/js_game.h"

@@ -6,7 +6,7 @@
 #include "city/city_recorded_paths.h"
 #include "figure/service.h"
 #include "grid/building.h"
-#include "graphics/animation.h"
+#include "core/animation.h"
 #include "building/building_house.h"
 #include "building/building_brewery.h"
 #include "game/game_config.h"

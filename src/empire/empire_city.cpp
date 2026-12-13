@@ -2,7 +2,7 @@
 #include "empire/empire.h"
 #include "empire_object.h"
 #include "game/game_config.h"
-#include "graphics/image.h"
+#include "core/image_ids.h"
 #include "game/localization.h"
 #include "js/js_register.h"
 

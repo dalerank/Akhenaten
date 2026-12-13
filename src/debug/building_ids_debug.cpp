@@ -8,7 +8,7 @@
 #include "grid/property.h"
 #include "grid/terrain.h"
 #include "graphics/image.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "graphics/text.h"
 
 static void draw_building_ids_tile(vec2i pixel, tile2i point, painter &ctx) {

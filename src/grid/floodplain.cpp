@@ -8,7 +8,7 @@
 #include "grid/tiles.h"
 #include "terrain.h"
 #include "water.h"
-#include "graphics/image.h"
+#include "core/image_ids.h"
 #include "grid/property.h"
 #include "grid/image.h"
 #include "grid/random.h"

@@ -9,7 +9,7 @@
 #include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "graphics/image.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "graphics/view/view.h"
 
 static void draw_roads_tile(vec2i pixel, tile2i point, painter &ctx) {

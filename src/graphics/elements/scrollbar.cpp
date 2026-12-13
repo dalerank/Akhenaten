@@ -4,7 +4,7 @@
 #include "graphics/elements/ui.h"
 #include "graphics/elements/ui_imgui.h"
 #include "graphics/image.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 
 #define SCROLL_BUTTON_HEIGHT 26
 #define SCROLL_BUTTON_WIDTH 39

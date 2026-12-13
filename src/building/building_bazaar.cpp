@@ -20,7 +20,6 @@
 #include "grid/building_tiles.h"
 #include "grid/terrain.h"
 #include "grid/routing/routing.h"
-#include "graphics/image.h"
 #include "building/building_granary.h"
 #include "game/simulation_time.h"
 #include "widget/city/ornaments.h"

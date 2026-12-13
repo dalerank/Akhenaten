@@ -4,8 +4,9 @@
 #include "core/xstring.h"
 #include "core/vec2i.h"
 #include "core/color.h"
-#include "graphics/image_desc.h"
-#include "graphics/image_groups.h"
+#include "core/image_desc.h"
+#include "core/image_groups.h"
+#include "core/image_ids.h"
 #include "graphics/texture_handle.h"
 #include "grid/tile_pixels.h"
 
@@ -120,12 +121,6 @@ struct image_t {
 
     image_desc desc() const { return { pak_id, group_id, group_index }; }
 };
-
-int image_id_resource_icon(int resource);
-int image_id_from_group(int collection, int group);
-int image_id_from_group(int collection, int group, int offset);
-
-image_desc image_desc_from_name(const xstring &name);
 
 const image_t *image_get(int id);
 const image_t* image_get(image_desc desc);

@@ -3,7 +3,7 @@
 #include "core/vec2i.h"
 #include "graphics/font.h"
 #include "core/color.h"
-#include "graphics/image_desc.h"
+#include "core/image_desc.h"
 #include "graphics/render_queue.h"
 #include "graphics/img_flags.h"
 

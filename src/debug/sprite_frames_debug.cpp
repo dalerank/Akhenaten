@@ -9,7 +9,7 @@
 #include "grid/property.h"
 #include "grid/sprite.h"
 #include "graphics/image.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "graphics/text.h"
 
 static int north_tile_grid_offset(int x, int y) {

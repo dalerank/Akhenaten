@@ -4,7 +4,7 @@
 #include "building/building.h"
 #include "city/object_info.h"
 #include "game/resource.h"
-#include "graphics/image.h"
+#include "core/image_ids.h"
 #include "io/gamefiles/lang.h"
 #include "game/game_config.h"
 #include "game/simulation_time.h"

@@ -12,7 +12,7 @@
 #include "city/city_buildings.h"
 #include "core/direction.h"
 #include "graphics/render_queue.h"
-#include "graphics/image_desc.h"
+#include "core/image_desc.h"
 #include "graphics/image.h"
 #include "graphics/view/lookup.h"
 #include "widget/city/fog_tile.h"

@@ -5,7 +5,7 @@
 #include "building/monuments.h"
 #include "widget/city/ornaments.h"
 #include "widget/city/tile_draw.h"
-#include "graphics/image.h"
+#include "core/image_ids.h"
 
 #include "building/building_farm.h"
 #include "building/building_entertainment.h"

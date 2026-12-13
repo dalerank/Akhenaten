@@ -1,7 +1,7 @@
 #pragma once
 
 #include "core/point.h"
-#include "graphics/image_desc.h"
+#include "core/image_desc.h"
 #include "building/building.h"
 
 void map_building_tiles_add(int building_id, tile2i tile, int size, int image_id, int terrain);

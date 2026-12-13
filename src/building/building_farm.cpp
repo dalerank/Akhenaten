@@ -17,7 +17,6 @@
 #include "game/game_events.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/view/view.h"
-#include "graphics/image.h"
 #include "grid/floodplain.h"
 #include "grid/building_tiles.h"
 #include "grid/random.h"

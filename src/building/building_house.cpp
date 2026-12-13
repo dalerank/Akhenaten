@@ -19,7 +19,7 @@
 #include "core/random.h"
 #include "figuretype/figure_noble.h"
 #include "game/resource.h"
-#include "graphics/image.h"
+#include "core/image_ids.h"
 #include "grid/building.h"
 #include "grid/building_tiles.h"
 #include "grid/grid.h"

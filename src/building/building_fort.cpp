@@ -11,7 +11,6 @@
 #include "city/city_warnings.h"
 #include "graphics/view/view.h"
 #include "graphics/view/lookup.h"
-#include "graphics/image.h"
 #include "core/hvector.h"
 #include "grid/grid.h"
 #include "grid/terrain.h"
@@ -20,7 +19,7 @@
 #include "grid/building.h"
 #include "widget/widget_city.h"
 
-#include "graphics/animation.h"
+#include "core/animation.h"
 #include "city/city_labor.h"
 #include "game/undo.h"
 #include "game/game_config.h"

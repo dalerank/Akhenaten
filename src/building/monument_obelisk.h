@@ -4,7 +4,7 @@
 #include "building/building.h"
 #include "core/svector.h"
 #include "core/vec2i.h"
-#include "graphics/image_desc.h"
+#include "core/image_desc.h"
 
 struct obelisk_stage {
     uint16_t timber = 0;

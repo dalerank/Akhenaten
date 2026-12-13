@@ -1,7 +1,7 @@
 #pragma once
 
 #include "io/io_buffer.h"
-#include "graphics/image_desc.h"
+#include "core/image_desc.h"
 
 struct animation_t;
 

@@ -11,7 +11,7 @@
 #include "core/draw_phase.h"
 #include "core/xvalue.h"
 #include "figure/figure.h"
-#include "graphics/image.h"
+#include "grid/tile_pixels.h"
 #include "grid/tile_pixels.h"
 #include "grid/building.h"
 #include "grid/grid.h"

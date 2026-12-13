@@ -1,7 +1,6 @@
 ﻿#include "building/building_pavilion.h"
 #include "city/buildings.h"
 
-#include "graphics/image.h"
 #include "widget/city/ornaments.h"
 #include "city/city.h"
 #include "core/random.h"

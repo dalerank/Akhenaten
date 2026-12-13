@@ -8,7 +8,7 @@
 #include "game/resource.h"
 #include "io/gamefiles/lang.h"
 #include "game/game_config.h"
-#include "graphics/animation.h"
+#include "core/animation.h"
 #include "figuretype/figure_entertainer.h"
 #include "js/js_register.h"
 

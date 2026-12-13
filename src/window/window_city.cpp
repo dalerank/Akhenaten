@@ -37,7 +37,7 @@
 #include "graphics/elements/ui.h"
 #include "graphics/elements/menu.h"
 #include "graphics/screen.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "input/hotkey.h"
 #include "input/input.h"
 #include "input/touch.h"

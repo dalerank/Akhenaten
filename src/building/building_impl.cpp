@@ -16,7 +16,7 @@
 #include "grid/image.h"
 #include "grid/building.h"
 #include "grid/water.h"
-#include "graphics/image.h"
+#include "core/image_ids.h"
 #include "widget/city/ornaments.h"
 #include "core/object_property.h"
 #include "core/archive.h"

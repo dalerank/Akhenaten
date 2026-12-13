@@ -9,7 +9,7 @@
 #include "figuretype/figure_enemy_warship.h"
 #include "game/game_events.h"
 #include "graphics/image.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "graphics/text.h"
 #include "city/map_enemy_strength.h"
 #include "city/map_soldier_strength.h"

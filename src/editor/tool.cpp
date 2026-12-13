@@ -15,7 +15,7 @@
 #include "editor/tool_restriction.h"
 #include "game/undo.h"
 #include "graphics/image.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "grid/building.h"
 #include "grid/building_tiles.h"
 #include "grid/elevation.h"

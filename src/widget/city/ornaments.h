@@ -3,7 +3,7 @@
 #include "core/color.h"
 #include "graphics/view/view.h"
 #include "building/building_type.h"
-#include "graphics/animation.h"
+#include "core/animation.h"
 
 class building;
 

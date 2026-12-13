@@ -1,4 +1,4 @@
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "figure/figure_type.h"
 
 #include "js/js_register.h"

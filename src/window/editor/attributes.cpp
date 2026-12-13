@@ -11,7 +11,7 @@
 #include "graphics/elements/lang_text.h"
 #include "graphics/elements/panel.h"
 #include "graphics/image.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 #include "graphics/screen.h"
 #include "graphics/text.h"
 #include "graphics/window.h"

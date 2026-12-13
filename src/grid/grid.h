@@ -5,7 +5,7 @@
 #include "core/svector.h"
 #include "core/custom_span.hpp"
 #include "core/hvector.h"
-#include "grid_area.h"
+#include "core/grid_area.h"
 #include "core/point.h"
 #include "map_geometry.h"
 #include "core/core_utility.h"

@@ -9,7 +9,6 @@
 #include "grid/building.h"
 #include "grid/wall_material.h"
 #include "construction/routed.h"
-#include "graphics/image.h"
 #include "grid/routing/routing.h"
 #include "game/game_events.h"
 #include "js/js_register.h"

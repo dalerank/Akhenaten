@@ -3,7 +3,7 @@
 
 #include "grid/image.h"
 #include "graphics/image.h"
-#include "graphics/image_groups.h"
+#include "core/image_groups.h"
 
 static void draw_tile_pos_tile(vec2i pixel, tile2i point, painter &ctx) {
     const int x = pixel.x + 15;

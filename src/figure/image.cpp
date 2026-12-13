@@ -1,8 +1,8 @@
 ﻿#include "figure/figure.h"
 #include "grid/orientation.h"
 
-#include "graphics/image_desc.h"
-#include "graphics/animation.h"
+#include "core/image_desc.h"
+#include "core/animation.h"
 #include "city/city_figures.h"
 #include "core/stable_array.h"
 #include "core/profiler.h"

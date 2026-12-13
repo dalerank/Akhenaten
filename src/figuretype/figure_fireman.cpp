@@ -8,7 +8,7 @@
 #include "game/game_config.h"
 #include "building/building_house.h"
 #include "building/building_burning_ruin.h"
-#include "graphics/animation.h"
+#include "core/animation.h"
 #include "city/city.h"
 #include "city/city_recorded_paths.h"
 #include "figure/service.h"

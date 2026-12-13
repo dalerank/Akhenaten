@@ -13,7 +13,6 @@
 #include "grid/building.h"
 #include "grid/building_tiles.h"
 #include "grid/orientation.h"
-#include "graphics/image.h"
 #include "io/gamefiles/lang.h"
 #include "game/game_config.h"
 #include "widget/city/ornaments.h"

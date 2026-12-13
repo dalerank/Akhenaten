@@ -12,7 +12,6 @@
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "game/undo.h"
-#include "graphics/image.h"
 #include "grid/building.h"
 #include "grid/building_tiles.h"
 #include "grid/grid.h"

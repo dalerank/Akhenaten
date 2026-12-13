@@ -6,7 +6,7 @@
 #include "city/city.h"
 #include "city/buildings.h"
 #include "building/building.h"
-#include "graphics/image.h"
+#include "core/image_ids.h"
 #include "grid/building_tiles.h"
 #include "grid/terrain.h"
 #include "building/construction/build_planner.h"

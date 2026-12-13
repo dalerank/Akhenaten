@@ -1,6 +1,6 @@
 #pragma once
 
-#include "graphics/animation.h"
+#include "core/animation.h"
 #include "message_dialog_new.h"
 
 namespace ui {

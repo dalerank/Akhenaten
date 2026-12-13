@@ -1,7 +1,7 @@
 #pragma once
 
 #include "figure/figure_type.h"
-#include "graphics/animation.h"
+#include "core/animation.h"
 #include "sound/sound_walker.h"
 #include "building/building_fwd.h"
 #include "city/constants.h"

@@ -24,7 +24,7 @@
 #include "building/building_wall.h"
 #include "building/monument_pyramid_engine.h"
 #include "grid/road_access.h"
-#include "grid/grid_area.h"
+#include "core/grid_area.h"
 #include "city/city_figures.h"
 
 namespace {
