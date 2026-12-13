@@ -376,6 +376,9 @@ void figure::roam_set_direction() {
 
 void figure::follow_ticks(int num_ticks) {
     figure *leader = figure_get(leading_figure_id);
+    if (tile == source_tile) {
+        set_flag(e_figure_flag_invisible, true);
+    }
 
     while (num_ticks > 0) {
         num_ticks--;

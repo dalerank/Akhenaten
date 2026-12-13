@@ -2,12 +2,14 @@
 // - no follow while buyer WAIT_FOR_FERRY / ON_FERRY
 // - invisible while buyer ON_FERRY
 // - invisible if leader is invisible
+// - invisible while on its spawn tile (movement.c figure_movement_follow_ticks)
 // Markers:
 //   [test-marker] delivery_boy_ferry_wait_no_follow_ok
 //   [test-marker] delivery_boy_ferry_wait_visible_ok
 //   [test-marker] delivery_boy_ferry_ride_invisible_ok
 //   [test-marker] delivery_boy_ferry_leader_ghost_ok
 //   [test-marker] delivery_boy_ferry_clear_visible_ok
+//   [test-marker] delivery_boy_spawn_tile_ghost_ok
 
 var ACTION_6_ON_FERRY = 6
 var ACTION_7_WAIT_FOR_FERRY = 7
@@ -103,10 +105,21 @@ function run_test() {
     }
     __log_marker('delivery_boy_ferry_leader_ghost_ok')
 
-    // Clear: buyer returning, leader visible → boy visible again
+    // Clear: buyer returning, leader visible → boy visible again once off its spawn tile
     __test_figure_set_visible(boy1, 1)
     __test_figure_set_visible(boy2, 0)
-    __test_figure_action_perform(boy2)
+    var spawn = __figure_get_tile(boy2)
+    for (var step = 0; step < 30; step++) {
+        var cur = __figure_get_tile(boy2)
+        __test_figure_action_perform(boy2)
+        if (cur.x != spawn.x || cur.y != spawn.y) {
+            break
+        }
+        if (__test_figure_is_visible(boy2) != 0) {
+            return test181_fail('spawn tile: boy2 should be hidden while on its spawn tile')
+        }
+    }
+    __log_marker('delivery_boy_spawn_tile_ghost_ok')
     if (__test_figure_is_visible(boy2) != 1) {
         return test181_fail('clear: boy2 should be visible again')
     }
@@ -123,4 +136,5 @@ function check_valid() {
         && __test_find_inlog('[test-marker] delivery_boy_ferry_ride_invisible_ok')
         && __test_find_inlog('[test-marker] delivery_boy_ferry_leader_ghost_ok')
         && __test_find_inlog('[test-marker] delivery_boy_ferry_clear_visible_ok')
+        && __test_find_inlog('[test-marker] delivery_boy_spawn_tile_ghost_ok')
 }
