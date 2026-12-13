@@ -1,6 +1,6 @@
 #pragma once
 
-#include "grid/point.h"
+#include "core/point.h"
 #include "input/hotkey_bindings.h"
 #include "window/window_city_mode.h"
 

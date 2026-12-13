@@ -4,7 +4,7 @@
 
 #include "building/building_type.h"
 #include "core/tokenum.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 enum e_highlight_mode : uint8_t {
     HIGHLIGHT_NONE = 0,

@@ -3,7 +3,7 @@
 #include "lookup.h"
 #include "core/buffer.h"
 #include "core/xstring.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "zoom.h"
 #include "graphics/painter.h"
 #include "core/xfunction.h"

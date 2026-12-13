@@ -17,7 +17,7 @@
 #include "grid/figure.h"
 #include "grid/water.h"
 #include "grid/grid.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "grid/terrain.h"
 #include "scenario/scenario.h"
 

@@ -18,7 +18,7 @@
 #include "core/hvector.h"
 #include "core/profiler.h" // ANK_FUNCTION_* expand to OZZY_PROFILER_FUNCTION()
 #include "grid/grid.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 #include <algorithm>
 #include <vector>

@@ -4,7 +4,7 @@
 #include "graphics/painter.h"
 #include "core/hvector.h"
 #include "core/profiler.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "js/js_game.h"
 
 void __camera_rotate_left() {

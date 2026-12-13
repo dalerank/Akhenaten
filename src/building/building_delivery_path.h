@@ -2,7 +2,7 @@
 
 #include "building/building_type.h"
 #include "game/resource.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 class building;
 

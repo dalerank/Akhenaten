@@ -17,7 +17,7 @@
 #include "figure/action.h"
 #include "figure/figure_type.h"
 #include "game/resource.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "city/map_desirability.h"
 #include "city/map_crime.h"
 #include "game/difficulty.h"

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "grid/point.h"
+#include "core/point.h"
 
 int map_bridge_building_length(void);
 

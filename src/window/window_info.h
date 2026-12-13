@@ -1,6 +1,6 @@
 #pragma once
 
-#include "grid/point.h"
+#include "core/point.h"
 #include "city/city.h"
 #include "core/variant.h"
 #include "city/object_info.h"

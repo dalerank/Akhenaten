@@ -2,7 +2,7 @@
 
 #include "core/xstring.h"
 #include "core/string.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "core/vec2i.h"
 #include "city/constants.h"
 #include "overlays/city_overlay_fwd.h"

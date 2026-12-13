@@ -1,6 +1,6 @@
 #pragma once
 
-#include "grid/point.h"
+#include "core/point.h"
 
 struct city_map_t {
     tile2i entry_point;

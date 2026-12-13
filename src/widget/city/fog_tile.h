@@ -2,7 +2,7 @@
 
 #include "city/city_fog_of_war.h"
 #include "graphics/painter.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 struct fog_tile_scope {
     painter& ctx;

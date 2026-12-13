@@ -2,7 +2,7 @@
 
 #include "core/direction.h"
 #include "core/vec2i.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 #include <stdint.h>
 #include <algorithm>

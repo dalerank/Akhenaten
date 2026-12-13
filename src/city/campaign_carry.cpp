@@ -16,7 +16,7 @@
 #include "grid/building.h"
 #include "grid/figure.h"
 #include "grid/grid.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "grid/terrain.h"
 #include "io/io_buffer.h"
 #include "scenario/event_phrases.h"

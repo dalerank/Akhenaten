@@ -3,7 +3,7 @@
 #include <ctime>
 #include <stdint.h>
 #include <utility>
-#include "grid/point.h"
+#include "core/point.h"
 
 constexpr int MAX_RANDOM = 100;
 

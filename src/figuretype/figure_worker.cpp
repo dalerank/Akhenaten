@@ -5,7 +5,7 @@
 #include "building/building_storage_yard.h"
 #include "building/monument_mastaba.h"
 #include "grid/building.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "grid/road_access.h"
 #include "building/monument_mastaba_engine.h"
 #include "building/monument_pyramid_engine.h"

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "building/building.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 struct city_industry_t {
     void update_production();

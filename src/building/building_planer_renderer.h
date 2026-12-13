@@ -1,7 +1,7 @@
 #pragma once
 
 #include "building_type.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "building_fwd.h"
 #include "building/construction/ghost_painter.h"
 #include "building/construction/placement_rules.h"

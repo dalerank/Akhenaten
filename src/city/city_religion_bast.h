@@ -1,7 +1,7 @@
 #pragma once
 
 #include "city_religion.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 class building;
 

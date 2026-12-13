@@ -1,7 +1,7 @@
 #pragma once
 
 #include "figure/figure.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "terrain.h"
 #include "tile_cache.h"
 

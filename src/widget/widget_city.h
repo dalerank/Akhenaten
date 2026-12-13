@@ -1,6 +1,6 @@
 #pragma once
 
-#include "grid/point.h"
+#include "core/point.h"
 #include "core/color.h"
 #include "core/svector.h"
 

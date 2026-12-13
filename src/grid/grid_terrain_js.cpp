@@ -2,7 +2,7 @@
 #include "city/buildings.h"
 #include "grid/property.h"
 #include "grid/road_canal.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "grid/grid.h"
 #include "grid/moisture.h"
 #include "grid/water.h"

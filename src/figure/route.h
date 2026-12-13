@@ -1,7 +1,7 @@
 #pragma once
 
 #include "core/buffer.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 constexpr uint32_t MAX_PATH_LENGTH = 500;
 

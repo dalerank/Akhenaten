@@ -2,7 +2,7 @@
 
 #include "building/building_storage.h"
 #include "building/building_type.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "core/svector.h"
 
 enum e_storageyard_task {

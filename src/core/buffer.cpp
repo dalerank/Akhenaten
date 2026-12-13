@@ -4,7 +4,7 @@
 #include <cassert>
 #include <cstring>
 
-#include "grid/point.h"
+#include "core/point.h"
 #include "core/core.h"
 
 void safe_realloc_for_size(buffer** p_buf, int size) {

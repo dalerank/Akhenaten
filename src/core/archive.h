@@ -5,7 +5,7 @@
 #include "core/xstring.h"
 #include "core/bstring.h"
 #include "core/vec2i.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "core/svector.h"
 #include "core/hvector.h"
 #include "core/stable_array.h"

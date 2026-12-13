@@ -5,7 +5,7 @@
 #include "core/svector.h"
 #include "core/xstring.h"
 #include "game/resource.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 #include <array>
 #include <vector>

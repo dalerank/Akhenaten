@@ -2,7 +2,7 @@
 
 #include "building/building_fwd.h"
 #include "building/building_type.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 class build_planner;
 

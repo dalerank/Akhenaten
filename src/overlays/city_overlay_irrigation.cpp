@@ -10,7 +10,7 @@
 #include "grid/building.h"
 #include "grid/image.h"
 #include "grid/irrigation_value.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "grid/property.h"
 #include "grid/terrain.h"
 #include "js/js_game.h"

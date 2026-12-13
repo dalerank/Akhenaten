@@ -3,7 +3,7 @@
 #include "core/buffer.h"
 #include "core/hvector.h"
 #include "core/xstring.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "grid/grid.h"
 
 #include <cassert>

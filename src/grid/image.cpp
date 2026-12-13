@@ -1,7 +1,7 @@
 #include "core/draw_phase.h"
 
 #include "graphics/animation.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "io/io_buffer.h"
 #include "grid/grid.h"
 #include "image.h"

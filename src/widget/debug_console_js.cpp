@@ -6,7 +6,7 @@
 #include "mujs/mujs.h"
 #include "mujs/jsvalue.h"
 #include "core/xstring.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "graphics/elements/ui_js.h"
 #include "game/game_events.h"
 

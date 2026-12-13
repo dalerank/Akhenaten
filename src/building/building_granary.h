@@ -3,7 +3,7 @@
 #include "building/building_storage.h"
 #include "core/vec2i.h"
 #include "core/svector.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "core/color.h"
 
 enum e_granary_task {

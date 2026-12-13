@@ -1,6 +1,6 @@
 #pragma once
 
-#include "grid/point.h"
+#include "core/point.h"
 
 struct map_bookmarks_t {
     enum { MAX_BOOKMARKS = 4 };

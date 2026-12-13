@@ -2,7 +2,7 @@
 
 #include "core/vec2i.h"
 #include "grid/grid.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 #include <vector>
 

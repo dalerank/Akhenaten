@@ -6,7 +6,7 @@
 #include "core/custom_span.hpp"
 #include "core/hvector.h"
 #include "grid_area.h"
-#include "point.h"
+#include "core/point.h"
 #include "map_geometry.h"
 #include "core/core_utility.h"
 

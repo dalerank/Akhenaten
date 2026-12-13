@@ -1,7 +1,7 @@
 #pragma once
 //
 #include "figure/figure.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 int attack_is_same_direction(int dir1, int dir2);
 

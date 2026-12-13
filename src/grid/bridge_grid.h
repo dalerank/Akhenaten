@@ -3,7 +3,7 @@
 #include "core/buffer.h"
 #include "core/tokenum.h"
 #include "core/vec2i.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 #include <stdint.h>
 

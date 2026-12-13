@@ -10,7 +10,7 @@
 #include "figure/formation.h"
 #include "figure/figure_type.h"
 #include "empire/empire_city.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "grid/routing/routing_fwd.h"
 #include "graphics/image_desc.h"
 #include "io/io_buffer.h"

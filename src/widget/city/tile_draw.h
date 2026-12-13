@@ -2,7 +2,7 @@
 
 #include "core/color.h"
 #include "graphics/view/view.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 enum e_render_state {
     RENDER_NONE = 0x0,

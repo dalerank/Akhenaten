@@ -2,7 +2,7 @@
 
 #include "building/building.h"
 #include "core/svector.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "game/game_pool.h"
 
 enum e_temple_compex_upgrade : uint8_t {

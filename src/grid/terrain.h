@@ -1,7 +1,7 @@
 #pragma once
 
 #include "core/buffer.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 #include <vector>
 

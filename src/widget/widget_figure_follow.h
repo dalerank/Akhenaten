@@ -2,7 +2,7 @@
 
 #include "core/system_time.h"
 #include "figure/figure_type.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "widget/figure_snapshot.h"
 
 // Picture-in-picture panel that follows one walker over the city view: keeps a fresh snapshot

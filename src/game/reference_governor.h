@@ -4,7 +4,7 @@
 #include "core/archive.h"
 #include "core/bstring.h"
 #include "core/svector.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 struct reference_governor_rules_t {
     int fire_cover_radius;

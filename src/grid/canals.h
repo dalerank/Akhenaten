@@ -3,7 +3,7 @@
 #define IMAGE_CANAL_FLOODPLAIN_OFFSET 21
 
 #include "grid/image_context.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 int map_canal_at(int grid_offset);
 inline int map_canal_at(tile2i tile) { return map_canal_at(tile.grid_offset()); }

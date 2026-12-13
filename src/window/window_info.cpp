@@ -22,7 +22,7 @@
 #include "grid/figure.h"
 #include "grid/grid.h"
 #include "grid/image.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "grid/property.h"
 #include "grid/road_access.h"
 #include "grid/sprite.h"

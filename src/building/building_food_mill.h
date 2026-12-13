@@ -2,7 +2,7 @@
 
 #include "building/building_storage.h"
 #include "building/building_granary.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 // Enhanced Food Mill (PC2): food-only intermediate store with variety count.
 class building_food_mill : public building_storage {

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "grid/point.h"
+#include "core/point.h"
 #include "input/hotkey_bindings.h"
 
 bool window_city_warship_select_at(tile2i tile);

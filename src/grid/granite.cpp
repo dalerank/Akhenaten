@@ -4,7 +4,7 @@
 #include "grid/grid.h"
 #include "grid/terrain.h"
 #include "io/io_buffer.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 #include <vector>
 #include <algorithm>

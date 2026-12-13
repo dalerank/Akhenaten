@@ -2,7 +2,7 @@
 
 #include "image_context.h"
 #include "grid/grid.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 void map_tiles_update_all_rocks(void);
 void map_tiles_update_all_dunes(void);

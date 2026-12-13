@@ -2,7 +2,7 @@
 
 #include "game/resource.h"
 #include "figure/formation.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 struct editor_request {
     int year;

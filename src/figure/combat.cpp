@@ -13,7 +13,7 @@
 #include "game/difficulty.h"
 #include "game/resource.h"
 #include "grid/figure.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "game/game_events.h"
 #include "scenario/invasion_auto_resolve.h"
 

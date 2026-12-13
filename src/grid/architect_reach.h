@@ -2,7 +2,7 @@
 
 #include "city/constants.h"
 #include "grid/grid.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 
 void map_architect_reach_calculate(tile2i origin, e_permission perm, int max_tiles);

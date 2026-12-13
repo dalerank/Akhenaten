@@ -8,7 +8,7 @@
 #include "xstring.h"
 #include "core/vec2i.h"
 #include "grid/grid_area.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "core/hvector.h"
 #include "core/cstring.h"
 

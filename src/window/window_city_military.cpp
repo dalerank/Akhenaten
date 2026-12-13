@@ -2,7 +2,7 @@
 #include "window_city_military.h"
 #include "window_city_mode.h"
 #include "js/js_register.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "figure/formation.h"
 #include "figure/figure.h"
 #include "city/object_info.h"

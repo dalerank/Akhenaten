@@ -4,7 +4,7 @@
 #include <array>
 
 #include "building/building_type.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 constexpr uint8_t MAP_IMAGE_MAX_TILES = 8;
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "grid/point.h"
+#include "core/point.h"
 
 bool map_can_place_road_under_canal(tile2i grid_offset);
 

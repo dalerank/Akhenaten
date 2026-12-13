@@ -1,7 +1,7 @@
 #ifndef EDITOR_TOOL_H
 #define EDITOR_TOOL_H
 
-#include "grid/point.h"
+#include "core/point.h"
 
 enum {
     TOOL_GRASS = 0,

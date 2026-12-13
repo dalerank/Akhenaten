@@ -1,6 +1,6 @@
 #pragma once
 
-#include "grid/point.h"
+#include "core/point.h"
 
 // What a snapshot shows around the figure.
 enum class e_figure_snapshot_mode {

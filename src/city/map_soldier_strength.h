@@ -1,6 +1,6 @@
 #pragma once
 
-#include "grid/point.h"
+#include "core/point.h"
 
 void map_soldier_strength_clear();
 void map_soldier_strength_add(tile2i tile, int radius, int amount);

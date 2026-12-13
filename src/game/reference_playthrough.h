@@ -4,7 +4,7 @@
 #include "core/bstring.h"
 #include "core/svector.h"
 #include "core/xstring.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "game/reference_governor.h"
 #include "game/resource.h"
 

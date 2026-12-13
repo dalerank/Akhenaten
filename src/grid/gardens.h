@@ -1,6 +1,6 @@
 #pragma once
 
-#include "grid/point.h"
+#include "core/point.h"
 
 void map_tiles_gardens_clear_all();
 void map_tiles_gardens_update_all();

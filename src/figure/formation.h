@@ -4,7 +4,7 @@
 #include "figure/figure_type.h"
 #include "game/game_environment.h"
 #include "building/building_type.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "core/tokenum.h"
 #include "core/svector.h"
 #include "core/archive.h"

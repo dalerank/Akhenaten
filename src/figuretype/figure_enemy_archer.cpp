@@ -13,7 +13,7 @@
 #include "scenario/invasion_auto_resolve.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "grid/terrain.h"
 #include "js/js_register.h"
 

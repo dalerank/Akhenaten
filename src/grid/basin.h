@@ -1,7 +1,7 @@
 #pragma once
 
 #include "core/archive.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 #include <cstdint>
 

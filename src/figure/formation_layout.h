@@ -1,7 +1,7 @@
 #pragma once
 
 #include "figure/figure_type.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 enum { FORMATION_LAYOUT_SPOTS = 16 };
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "grid/point.h"
+#include "core/point.h"
 #include "city/constants.h"
 #include "building/building_type.h"
 class building;

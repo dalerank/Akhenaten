@@ -1,7 +1,7 @@
 #pragma once
 
 #include "core/vec2i.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 class build_planner;
 struct painter;

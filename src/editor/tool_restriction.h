@@ -1,7 +1,7 @@
 #pragma once
 
 #include "editor/tool.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "core/xstring.h"
 
 int editor_tool_can_place_flag(int type, tile2i tile, xstring& warning);

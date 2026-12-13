@@ -2,7 +2,7 @@
 
 #include "window_city.h"
 #include "js/js_game.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "city/city_figures.h"
 #include "city/object_info.h"
 #include "figuretype/figure_transport_ship.h"

@@ -4,7 +4,7 @@
 #include <cstdio>
 #include <vector>
 
-#include "grid/point.h"
+#include "core/point.h"
 #include "core/vfs/reader.h"
 
 /**

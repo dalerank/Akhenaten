@@ -88,14 +88,8 @@ content/imagepak.cpp -> platform/renderer.h
 core/archive.cpp -> graphics/animation.h
 core/archive.cpp -> graphics/image_desc.h
 core/archive.h -> graphics/image_desc.h
-core/archive.h -> grid/point.h
-core/buffer.cpp -> grid/point.h
-core/buffer.h -> grid/point.h
-core/calc.h -> grid/point.h
-core/random.h -> grid/point.h
 core/variant.cpp -> game/game_pool.h
 core/variant.h -> grid/grid_area.h
-core/variant.h -> grid/point.h
 empire/empire_city.cpp -> graphics/image.h
 empire/empire_object.cpp -> graphics/image.h
 figure/action.cpp -> graphics/image_desc.h

@@ -10,7 +10,7 @@
 #include "core/color.h"
 #include "graphics/render_queue.h"
 #include "graphics/image.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 
 static int terrain_on_fertility_overlay(void) {

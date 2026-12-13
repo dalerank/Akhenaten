@@ -6,7 +6,7 @@
 #include "core/xstring.h"
 #include "figure/figure_type.h"
 #include "grid/grid.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 #include <array>
 #include <cstdint>

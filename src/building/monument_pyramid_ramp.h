@@ -4,7 +4,7 @@
 #include "building/monuments.h"
 #include "core/svector.h"
 #include "graphics/painter.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 #include "building/monument_pyramid_engine.h"
 

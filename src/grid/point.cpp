@@ -1,5 +1,5 @@
 #include "grid.h"
-#include "point.h"
+#include "core/point.h"
 
 int* tile2i::private_access(int i) {
     switch (i) {

@@ -4,7 +4,7 @@
 
 #include "building/building_type.h"
 #include "core/tokenum.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 enum e_wall_material : uint8_t {
     WALL_MATERIAL_NONE = 0,

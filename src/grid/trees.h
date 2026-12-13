@@ -1,6 +1,6 @@
 #pragma once
 
-#include "grid/point.h"
+#include "core/point.h"
 
 void map_tree_clear();
 void map_tree_push_back(int grid_offset);

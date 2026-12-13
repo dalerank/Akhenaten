@@ -7,7 +7,7 @@
 #include "core/svector.h"
 #include "core/vec2i.h"
 #include "figure/figure.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 #include <array>
 #include <cstdint>

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "core/vec2i.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "figure/formation.h"
 #include "figure/figure_type.h"
 #include "core/archive.h"

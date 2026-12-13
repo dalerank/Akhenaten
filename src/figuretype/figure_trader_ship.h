@@ -3,7 +3,7 @@
 #include "figuretype/figure_cartpusher.h"
 #include "empire/trader_handler.h"
 #include "empire/empire_city.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 enum e_trade_ship_rule {
     TRADE_SHIP_NONE = 0,

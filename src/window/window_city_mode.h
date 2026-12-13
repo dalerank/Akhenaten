@@ -2,7 +2,7 @@
 
 #include "core/tokenum.h"
 #include "core/xstring.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 enum e_transport_pick_mode {
     TRANSPORT_PICK_MOVE = 0,

@@ -5,7 +5,7 @@
 #include "core/archive.h"
 #include "core/svector.h"
 #include "figure/figure.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 enum e_pyramid_walk_mode : uint8_t {
     PYRAMID_WALK_NONE = 0,

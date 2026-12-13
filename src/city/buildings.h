@@ -1,6 +1,6 @@
 #pragma once
 
-#include "grid/point.h"
+#include "core/point.h"
 #include "city/buildings.h"
 #include "core/custom_span.hpp"
 #include "core/svector.h"

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "grid/point.h"
+#include "core/point.h"
 #include "core/archive.h"
 
 struct malaria_risk_t {

@@ -4,7 +4,7 @@
 #include "core/tokenum.h"
 #include "core/color.h"
 #include "grid/orientation.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "grid/terrain.h"
 
 #include <vector>

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "grid/point.h"
+#include "core/point.h"
 
 // Map extents within the fixed-size grid, plus its entry/exit and river points. The instance lives in
 // scenario().map (saved with the scenario), so the accessor is defined in scenario/map.cpp.

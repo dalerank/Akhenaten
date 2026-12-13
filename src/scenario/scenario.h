@@ -8,7 +8,7 @@
 #include "core/xstring.h"
 #include "scenario_event_manager.h"
 #include "grid/map_geometry.h"
-#include "grid/point.h"
+#include "core/point.h"
 #include "scenario/types.h"
 #include "scenario/scenario_difficulty.h"
 #include "game/difficulty.h"

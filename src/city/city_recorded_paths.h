@@ -3,7 +3,7 @@
 #include "building/building.h"
 #include "core/circullar_buffer.h"
 #include "core/hvector.h"
-#include "grid/point.h"
+#include "core/point.h"
 
 #include <cstdint>
 
