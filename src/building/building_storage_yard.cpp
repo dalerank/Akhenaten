@@ -1011,6 +1011,9 @@ void building_storage_yard::spawn_figure() {
     } else if (task.result == STORAGEYARD_TASK_GETTING_MOAR && !base.has_figure_of_type(1, FIGURE_STORAGEYARD_CART)) {
         figure* f = figure_create(FIGURE_STORAGEYARD_CART, base.road_access, DIR_4_BOTTOM_LEFT);
         auto cart = smart_cast<figure_storageyard_cart>(f);
+        if (!cart) {
+            return;
+        }
         cart->base.action_state = ACTION_50_WAREHOUSECART_CREATED;
         cart->load_resource(RESOURCE_NONE, 0);
         cart->base.collecting_item_id = task.resource;

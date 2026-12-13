@@ -444,7 +444,11 @@ int8_t figure::defense_value() const {
 }
 
 void figure::poof() {
-    dcast()->before_poof();
+    figure_impl* impl = dcast();
+    if (!impl) {
+        return;
+    }
+    impl->before_poof();
     set_state(FIGURE_STATE_DEAD);
 }
 
@@ -462,7 +466,9 @@ building* figure::destination() {
 
 void figure::set_home(int _id) {
     home_building_id = _id;
-    dcast()->on_update_home();
+    if (figure_impl* impl = dcast()) {
+        impl->on_update_home();
+    }
 };
 
 void figure::set_destination(building_id _id) {

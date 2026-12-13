@@ -67,7 +67,9 @@ vec2i figure::tile_pixel_coords() {
 }
 
 void figure::image_set_animation(const xstring &anim) {
-    image_set_animation(dcast()->anim(anim));
+    if (figure_impl* impl = dcast()) {
+        image_set_animation(impl->anim(anim));
+    }
 }
 
 void figure::image_set_animation(const animation_t &anim) {

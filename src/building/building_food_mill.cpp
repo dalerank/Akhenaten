@@ -314,6 +314,9 @@ void building_food_mill::spawn_figure() {
 
     figure *f = figure_create(FIGURE_STORAGEYARD_CART, road, DIR_4_BOTTOM_LEFT);
     auto cart = smart_cast<figure_storageyard_cart>(f);
+    if (!cart) {
+        return;
+    }
     cart->advance_action(ACTION_50_WAREHOUSECART_CREATED);
     base.set_figure(0, cart->id());
     cart->set_home(id());

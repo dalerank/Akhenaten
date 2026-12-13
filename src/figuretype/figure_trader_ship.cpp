@@ -54,6 +54,10 @@ void ANK_PERMANENT_CALLBACK(event_trade_ship_arrival, ev) {
 
     auto f = figure_create(FIGURE_TRADE_SHIP, river_entry, DIR_0_TOP_RIGHT);
     auto ship = f->dcast<figure_trade_ship>();
+    if (!ship) {
+        empire_traders().remove_trader(ev.tid);
+        return;
+    }
     ship->runtime_data().empire_city = empire_city_handle{ emp_city->name_id };
     ship->advance_action(ACTION_110_TRADE_SHIP_CREATED);
     ship->base.allow_move_type = EMOVE_DEEPWATER;

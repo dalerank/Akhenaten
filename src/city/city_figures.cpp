@@ -20,6 +20,7 @@
 struct figure_data_t {
     //int created_sequence;
     bool initialized;
+    bool pool_full_warned;
     std::array<figure *, MAX_FIGURES> figures;
 
     void init() {
@@ -166,6 +167,10 @@ figure *figure_take_from_pool() {
 figure *figure_create(e_figure_type type, tile2i tile, int dir) {
     figure *f = figure_take_from_pool();
     if (!f) {
+        if (!g_figure_data.pool_full_warned) {
+            g_figure_data.pool_full_warned = true;
+            logs::warn("figure_create: all %d figures in use, figure type %d not created", MAX_FIGURES - 1, (int)type);
+        }
         return figure_get(0);
     }
 
@@ -203,6 +208,7 @@ figure *figure_create(e_figure_type type, tile2i tile, int dir) {
 
 void figure_clear_all() {
     city_buildings().stub_records_guard_reset();
+    g_figure_data.pool_full_warned = false;
     if (!g_figure_data.initialized) {
         return;
     }

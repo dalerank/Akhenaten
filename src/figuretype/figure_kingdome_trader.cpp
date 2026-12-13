@@ -63,7 +63,10 @@ void ANK_PERMANENT_CALLBACK(event_trade_caravan_arrival, ev) {
     figure *f = figure_create(FIGURE_TRADE_CARAVAN, entry, DIR_0_TOP_RIGHT);
 
     auto caravan = f->dcast<figure_trade_caravan>();
-    assert(caravan != nullptr);
+    if (!caravan) {
+        empire_traders().remove_trader(ev.tid);
+        return;
+    }
 
     caravan->runtime_data().empire_city = empire_city_handle{ emp_city->name_id };
     caravan->advance_action(ACTION_0_TRADE_CARAVAN_CREATED);
