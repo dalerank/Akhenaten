@@ -20,9 +20,6 @@
 #include "grid/figure.h"
 #include "js/js_game.h"
 #include "scenario/scenario.h"
-#include "window/autoconfig_window.h"
-#include "window/window_city.h"
-#include "graphics/window.h"
 #include "city/city_warnings.h"
 
 #include <cstring>
@@ -283,14 +280,11 @@ void invasion_auto_resolve_t::remove_order_index(int slot_order) {
 }
 
 static void show_quick_battle_window() {
-    autoconfig_window::show("invasion_quick_battle_window");
+    events::emit(event_invasion_quick_battle_ui{true});
 }
 
 void invasion_auto_resolve_t::close_quick_battle_ui_if_needed() {
-    // Only pop back to city if the quick-battle modal is on top (don't yank advisor/empire).
-    if (window_manager().window_is("invasion_quick_battle_window")) {
-        window_city_show();
-    }
+    events::emit(event_invasion_quick_battle_ui{false});
 }
 
 void invasion_auto_resolve_t::sweep_vanished() {

@@ -25,6 +25,7 @@
 #include "grid/grid.h"
 #include "scenario/scenario.h"
 #include "scenario/criteria.h"
+#include "scenario/invasion_auto_resolve.h"
 #include "widget/widget_sidebar.h"
 #include "widget/widget_city.h"
 #include "widget/widget_figure_follow.h"
@@ -399,6 +400,13 @@ void window_city::init_city() {
 static void window_city_subscribe_events() {
     events::subscribe([] (event_toggle_legion ev) {
         cycle_legion();
+    });
+    events::subscribe([](event_invasion_quick_battle_ui ev) {
+        if (ev.open) {
+            autoconfig_window::show("invasion_quick_battle_window");
+        } else if (window_manager().window_is("invasion_quick_battle_window")) {
+            window_city_show();
+        }
     });
 }
 static events::session_subscriber g_window_city_session(&window_city_subscribe_events);

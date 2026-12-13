@@ -252,9 +252,6 @@ io/gamestate/file_schemas.h -> content/file_formats.h
 resource/icons.cpp -> platform/renderer.h
 scenario/criteria.cpp -> js/js_global_object.h
 scenario/earthquake.cpp -> graphics/image.h
-scenario/invasion_auto_resolve.cpp -> graphics/window.h
-scenario/invasion_auto_resolve.cpp -> window/autoconfig_window.h
-scenario/invasion_auto_resolve.cpp -> window/window_city.h
 sound/sound.cpp -> platform/vita/vita.h
 widget/city/clouds.cpp -> dev/debug.h
 widget/debug_console.cpp -> dev/debug.h

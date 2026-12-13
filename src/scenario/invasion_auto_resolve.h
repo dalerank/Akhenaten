@@ -13,6 +13,10 @@ enum {
     INVASION_AUTO_RESOLVE_MAX_PENDING = 8,
 };
 
+struct event_invasion_quick_battle_ui {
+    bool open;
+};
+
 struct invasion_auto_resolve_pending_t {
     bool in_use = false;
     uint16_t seq = 0;
