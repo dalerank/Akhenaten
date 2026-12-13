@@ -359,7 +359,7 @@ bool MujsDebugger::send_packet(const cstring &json) {
     int sent = 0;
 
     while (sent < total) {
-        int n = send(client_sock_, packet.c_str() + sent, total - sent, 0);
+        int n = static_cast<int>(send(client_sock_, packet.c_str() + sent, total - sent, 0));
         if (n <= 0) {
             return false;
         }
@@ -375,10 +375,10 @@ bool MujsDebugger::recv_packet(cstring &out) {
     char c;
 
     while (true) {
-        int n = recv(client_sock_, &c, 1, 0);
+        int n = static_cast<int>(recv(client_sock_, &c, 1, 0));
         if (n <= 0) return false;
         header += c;
-        size_t sz = header.size();
+        const int32_t sz = header.size();
         if (sz >= 4) {
             // cstring::substr(start,end) needs end position; -1 is clamped and gives empty string
             cstring tail = header.substr(sz - 4, sz);
@@ -392,13 +392,13 @@ bool MujsDebugger::recv_packet(cstring &out) {
     if (pos == std::string::npos) {
         return false;
     }
-    size_t sz = header.size();
+    const int32_t sz = header.size();
     int content_len = std::stoi(header.substr(pos + 16, sz).c_str());
 
     out.resize(content_len);
     int received = 0;
     while (received < content_len) {
-        int n = recv(client_sock_, &out[received], content_len - received, 0);
+        int n = static_cast<int>(recv(client_sock_, &out[received], content_len - received, 0));
         if (n <= 0) {
             return false;
         }
@@ -541,7 +541,7 @@ cstring MujsDebugger::build_evaluate_response(const cstring &expression, int /*f
     }
 
     size_t end = expression.find_last_not_of(" \t\r\n");
-    cstring expr = expression.substr(start, end - start + 1);
+    cstring expr = expression.substr(static_cast<int32_t>(start), static_cast<int32_t>(end - start + 1));
 
     // Only support simple identifier (one word)
     if (expr.empty()) {

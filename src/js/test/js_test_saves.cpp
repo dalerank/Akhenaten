@@ -39,7 +39,7 @@ static int __test_legacyify_save(pcstr path) {
         memcpy(name, data.data() + pos, 32);
         const uint32_t payload_size = *reinterpret_cast<const uint32_t *>(data.data() + pos + 32);
         const uint32_t raw_size = *reinterpret_cast<const uint32_t *>(data.data() + pos + 36);
-        const uint32_t crc_offset = pos + 40;
+        const size_t crc_offset = pos + 40;
         const size_t payload_at = pos + 44;
         const size_t epilog_at = payload_at + payload_size;
 
