@@ -4,10 +4,11 @@
 
 class GamestateLoadDetail {
 public:
-    // Matches ChunkSerializer::unserialize version callback.
-    static const int read_file_version(const char *filename, int offset);
+    // Matches ChunkSerializer::read_file version callback.
+    static const int read_file_version(const char* filename, int offset);
 
     static void pre_load();
+    static bool reset_and_apply_read_file();
     static void post_load();
 
     /** Load a .map as a campaign mission without post_load / start. */

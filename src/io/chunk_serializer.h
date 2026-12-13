@@ -48,7 +48,7 @@ using chunk_snapshots = std::vector<chunk_snapshot>;
 //        (e.g. size, compressed flag, name for debugging)
 //      > read the file contents into the chunk cache (io_buffer sequence)
 //      > close the file handle
-//      > load the GAME STATE into the engine from the chunk cache
+//      > apply_file(): load the GAME STATE into the engine from the chunk cache
 
 class ChunkSerializer {
 private:
@@ -78,12 +78,16 @@ private:
     const svx::section_info* find_svx_section(const svx::section_list& sections, pcstr name, int* out_matches);
     void warn_unknown_svx_sections(const svx::section_list& sections);
     bool check_required_chunks();
-    void apply_svx_chunk_state(file_chunk_t* chunk);
+    void apply_chunk_state(file_chunk_t* chunk);
 
     bool serialize_sectioned(svx::byte_sink& out, pcstr debug_path);
-    bool unserialize_sectioned(vfs::reader reader, void (*init_schema)(e_file_format _format, const int _version));
-    bool unserialize_legacy(vfs::reader reader, const int (*determine_file_version)(pcstr _filename, int _offset),
-                            void (*init_schema)(e_file_format _format, const int _version));
+    bool read_chunks(vfs::reader reader, int offset, e_file_format format,
+      const int (*determine_file_version)(pcstr _filename, int _offset),
+      void (*init_schema)(e_file_format _format, const int _version));
+    bool read_sectioned(vfs::reader reader, void (*init_schema)(e_file_format _format, const int _version));
+    bool read_legacy(vfs::reader reader, const int (*determine_file_version)(pcstr _filename, int _offset),
+      void (*init_schema)(e_file_format _format, const int _version));
+
 public:
     int min_file_version = 0;
     bool was_rejected_old_version() const { return rejected_old_version; }
@@ -103,8 +107,10 @@ public:
 
     // write/read internal chunk cache (io_buffer sequence) to/from disk file
     bool serialize(pcstr filename, int offset, e_file_format format, const int version, void (*init_schema)(e_file_format _format, const int _version));
-    bool unserialize(vfs::reader filename, int offset, e_file_format format, const int (*determine_file_version)(pcstr _filename, int _offset),
-                     void (*init_schema)(e_file_format _format, const int _version));
+    bool read_file(vfs::reader reader, int offset, e_file_format format,
+      const int (*determine_file_version)(pcstr _filename, int _offset),
+      void (*init_schema)(e_file_format _format, const int _version));
+    bool apply_file();
 
     // raw (uncompressed) bytes of every VALID chunk in the current cache
     void snapshot_chunks(chunk_snapshots& out) const;

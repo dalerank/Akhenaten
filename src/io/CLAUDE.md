@@ -6,7 +6,7 @@ Chunk-based save/load and localization strings.
 
 | File | Purpose |
 |------|---------|
-| `chunk_serializer.h` | `ChunkSerializer` / `g_chunk_io` — schema, serialize/unserialize |
+| `chunk_serializer.h` | `ChunkSerializer` / `g_chunk_io` — schema, serialize / read_file + apply_file |
 | `chunk_container.h` | `svx` — sectioned `.svx` container + shared prefixed zip codec |
 | `io_buffer.h` | Typed bind/read/write into chunk buffers; optional defaulters |
 | `gamestate/boilerplate.h` | `GamestateIO` facade, `save_data_version()` |
@@ -44,8 +44,14 @@ Current and oldest accepted save data versions: `latest_save_version` and `min_s
 ```cpp
 g_chunk_io.push_chunk<buildings_chunk>(size, compressed);
 g_chunk_io.serialize(path, 0, FILE_FORMAT_SAVE_FILE_EXT, save_data_version(), file_schema);
-g_chunk_io.unserialize(reader, 0, format, GamestateIO::read_file_version, file_schema);
+g_chunk_io.read_file(reader, 0, format, GamestateLoadDetail::read_file_version, file_schema);
+GamestateLoadDetail::reset_and_apply_read_file(); // pre_load() + g_chunk_io.apply_file()
 ```
+
+- Loading is two steps. `read_file` scans the file, reads and checks every payload (sizes, CRC, decompression)
+  and refuses a file that lacks a required chunk, touching only the chunk cache. Only after it succeeds does
+  the loader reset the city (`pre_load`) and `apply_file` load the game state from the cache, so a bad file
+  leaves the running city or the menu as they were.
 
 - Schema is built by `file_schema` in `gamestate/file_schemas.cpp`, with per-format
   lists in `file_schema_map.cpp`, `file_schema_svx.cpp`; the family marker list is in `file_schemas.cpp`.

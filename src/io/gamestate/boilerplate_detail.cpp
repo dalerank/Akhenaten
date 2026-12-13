@@ -83,6 +83,11 @@ void GamestateLoadDetail::pre_load() {
     events::process();
 }
 
+bool GamestateLoadDetail::reset_and_apply_read_file() {
+    pre_load();
+    return g_chunk_io.apply_file();
+}
+
 void GamestateLoadDetail::post_load() {
     city_set_player_name(game_features::gameopt_player_name.to_string());
     mission_id_t missionid(scenario().campaign_scenario_id);
@@ -193,10 +198,12 @@ bool GamestateLoadDetail::load_mission_map_raw(int scenario_id, const char *map_
     const int32_t saved_rank = scenario().campaign_mission_rank;
     const campaign_carry_t saved_troops = campaign_carry();
 
-    pre_load();
     vfs::path full = vfs::path(map_path).resolve();
     auto mapfile = vfs::file_open(full);
-    if (!g_chunk_io.unserialize(mapfile, 0, FILE_FORMAT_MAP_FILE, read_file_version, file_schema)) {
+    if (!g_chunk_io.read_file(mapfile, 0, FILE_FORMAT_MAP_FILE, read_file_version, file_schema)) {
+        return false;
+    }
+    if (!reset_and_apply_read_file()) {
         return false;
     }
 

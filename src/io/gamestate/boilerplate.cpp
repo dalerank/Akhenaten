@@ -315,15 +315,17 @@ bool GamestateIO::load_og_savegame(pcstr full_path, bool start_immediately) {
 }
 
 static bool load_savegame_reader(vfs::reader savegame, e_file_format file_format, pcstr name, bool start_immediately) {
-    GamestateLoadDetail::pre_load();
     g_chunk_io.min_file_version = (file_format == FILE_FORMAT_SAVE_FILE_EXT) ? (int)min_save_version : 0;
-    const bool loaded
-      = g_chunk_io.unserialize(savegame, 0, file_format, GamestateLoadDetail::read_file_version, file_schema);
+    const bool read
+      = g_chunk_io.read_file(savegame, 0, file_format, GamestateLoadDetail::read_file_version, file_schema);
     g_chunk_io.min_file_version = 0;
-    if (!loaded) {
+    if (!read) {
         if (g_chunk_io.was_rejected_old_version()) {
             popup_dialog::show_ok(localization().text_from_key("#popup_dialog_save_too_old"), name ? name : "");
         }
+        return false;
+    }
+    if (!GamestateLoadDetail::reset_and_apply_read_file()) {
         return false;
     }
 
@@ -378,10 +380,11 @@ bool GamestateIO::load_map(pcstr filename, bool relative, bool start_immediately
         fullpath = vfs::path(filename).resolve();
     }
 
-    // read file
-    GamestateLoadDetail::pre_load();
     auto mapfile = vfs::file_open(fullpath);
-    if (!g_chunk_io.unserialize(mapfile, 0, FILE_FORMAT_MAP_FILE, GamestateLoadDetail::read_file_version, file_schema)) {
+    if (!g_chunk_io.read_file(mapfile, 0, FILE_FORMAT_MAP_FILE, GamestateLoadDetail::read_file_version, file_schema)) {
+        return false;
+    }
+    if (!GamestateLoadDetail::reset_and_apply_read_file()) {
         return false;
     }
 

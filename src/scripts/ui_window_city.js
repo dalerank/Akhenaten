@@ -103,7 +103,6 @@ function window_city_on_quickload(ev) {
         return
     }
 
-    // load_savegame calls pre_load() before open — must not call if missing.
     var path = quicksave_fullpath()
     if (!game.file_exists(path)) {
         log_warning("Quickload: no file " + path)

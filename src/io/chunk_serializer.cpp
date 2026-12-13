@@ -451,7 +451,7 @@ bool ChunkSerializer::check_required_chunks() {
     return missing_required == 0;
 }
 
-void ChunkSerializer::apply_svx_chunk_state(file_chunk_t* chunk) {
+void ChunkSerializer::apply_chunk_state(file_chunk_t* chunk) {
     if (!chunk->VALID) {
         return;
     }
@@ -465,7 +465,8 @@ void ChunkSerializer::apply_svx_chunk_state(file_chunk_t* chunk) {
     chunk->iob->load_defaults();
 }
 
-bool ChunkSerializer::unserialize_sectioned(vfs::reader reader, void (*init_schema)(e_file_format _format, const int _version)) {
+bool ChunkSerializer::read_sectioned(vfs::reader reader,
+  void (*init_schema)(e_file_format _format, const int _version)) {
     svx::scan_header hdr = {};
     svx::section_list sections;
 
@@ -519,10 +520,6 @@ bool ChunkSerializer::unserialize_sectioned(vfs::reader reader, void (*init_sche
         return false;
     }
 
-    for (int i = 0; i < num_chunks(); ++i) {
-        apply_svx_chunk_state(&file_chunks.at(i));
-    }
-
     logs::info("File read successful: %s %i@ --- CONTAINER rev %u, VERSION %i, %u sections (%d missing) ---",
                file_path.c_str(), file_offset, hdr.container_rev, file_version,
                (uint32_t)sections.size(), missing);
@@ -530,11 +527,36 @@ bool ChunkSerializer::unserialize_sectioned(vfs::reader reader, void (*init_sche
     return true;
 }
 
-bool ChunkSerializer::unserialize(vfs::reader reader, int offset, e_file_format format,
-                                const int (*determine_file_version)(pcstr fnm, int ofst),
-                                void (*init_schema)(e_file_format _format, const int _version)) {
+bool ChunkSerializer::read_file(vfs::reader reader, int offset, e_file_format format,
+  const int (*determine_file_version)(pcstr fnm, int ofst),
+  void (*init_schema)(e_file_format _format, const int _version)) {
     OZZY_PROFILER_FUNCTION();
 
+    const int applied_version = file_version;
+    loaded = read_chunks(reader, offset, format, determine_file_version, init_schema);
+    if (!loaded) {
+        file_version = applied_version;
+    }
+    return loaded;
+}
+
+bool ChunkSerializer::apply_file() {
+    if (!loaded) {
+        logs::error("Unable to apply file [%s], it was not read or its chunks were overwritten since.",
+          file_path.c_str());
+        return false;
+    }
+
+    loaded = false;
+    for (int i = 0; i < num_chunks(); ++i) {
+        apply_chunk_state(&file_chunks.at(i));
+    }
+    return true;
+}
+
+bool ChunkSerializer::read_chunks(vfs::reader reader, int offset, e_file_format format,
+  const int (*determine_file_version)(pcstr fnm, int ofst),
+  void (*init_schema)(e_file_format _format, const int _version)) {
     if (!reader) {
         logs::error("Unable to read file, file could not be accessed.");
         clear();
@@ -555,15 +577,14 @@ bool ChunkSerializer::unserialize(vfs::reader reader, int offset, e_file_format 
     }
 
     if (svx::is_container(reader, offset)) {
-        return unserialize_sectioned(reader, init_schema);
+        return read_sectioned(reader, init_schema);
     }
 
-    return unserialize_legacy(reader, determine_file_version, init_schema);
+    return read_legacy(reader, determine_file_version, init_schema);
 }
 
-bool ChunkSerializer::unserialize_legacy(vfs::reader reader,
-                                       const int (*determine_file_version)(pcstr fnm, int ofst),
-                                       void (*init_schema)(e_file_format _format, const int _version)) {
+bool ChunkSerializer::read_legacy(vfs::reader reader, const int (*determine_file_version)(pcstr fnm, int ofst),
+  void (*init_schema)(e_file_format _format, const int _version)) {
     reader->seek(file_offset);
 
     // determine file version based on provided format
@@ -623,13 +644,6 @@ bool ChunkSerializer::unserialize_legacy(vfs::reader reader,
         //    log_hex(chunk, i, offs, num_chunks()); // print full chunk read log info
         //}
         // ***************************
-    }
-
-    // load GAME STATE from buffers
-    for (int i = 0; i < num_chunks(); ++i) {
-        if (file_chunks.at(i).VALID) {
-            file_chunks.at(i).iob->read();
-        }
     }
 
     logs::info("File read successful: %s %i@ --- VERSION HEADER: %i ---",
