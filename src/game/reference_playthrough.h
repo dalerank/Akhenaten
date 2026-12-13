@@ -65,7 +65,7 @@ private:
         int bid;
         int blocked_days;
         bool released;
-        bool enemy_wait;
+        bool wait_logged;
     };
 
     void start(int mission);
@@ -101,6 +101,7 @@ private:
     xstring release_reserve(xstring kind);
     int row_index(xstring name) const;
     bool row_builds(const reference_row_t& row) const;
+    bool site_flooded(const reference_row_t& row) const;
     bool triggered(const reference_row_t& row) const;
     void clear_site(const reference_row_t& row);
     xstring run_row(const reference_row_t& row, row_state& state);

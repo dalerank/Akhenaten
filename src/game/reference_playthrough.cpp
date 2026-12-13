@@ -630,6 +630,38 @@ bool reference_playthrough_t::row_builds(const reference_row_t& row) const {
     return row.action == "road" || row.action == "lots" || row.action == "decor" || row.action == "build";
 }
 
+bool reference_playthrough_t::site_flooded(const reference_row_t& row) const {
+    if (!row_builds(row)) {
+        return false;
+    }
+    int x0 = row.x;
+    int y0 = row.y;
+    int x1 = row.x;
+    int y1 = row.y;
+    if (row.action == "road") {
+        x0 = std::min(row.x, row.x2);
+        y0 = std::min(row.y, row.y2);
+        x1 = std::max(row.x, row.x2);
+        y1 = std::max(row.y, row.y2);
+    } else if (row.action == "lots" || row.action == "decor") {
+        x1 = row.x + std::max(1, row.w) - 1;
+        y1 = row.y + std::max(1, row.h) - 1;
+    } else {
+        const int size = std::max(1, (int)building_static_params::get(row.type).building_size);
+        x1 = row.x + size - 1;
+        y1 = row.y + size - 1;
+    }
+    for (int y = y0; y <= y1; ++y) {
+        for (int x = x0; x <= x1; ++x) {
+            const tile2i tile(x, y);
+            if (map_terrain_is(tile, TERRAIN_FLOODPLAIN) && map_terrain_is(tile, TERRAIN_WATER)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 bool reference_playthrough_t::play_rows() {
     for (size_t i = 0; i < _data.plan.size(); ++i) {
         const reference_row_t& row = _data.plan[i];
@@ -641,11 +673,14 @@ bool reference_playthrough_t::play_rows() {
             clear_site(row);
             state.lost = _governor.reclears_ruins();
         }
-        const xstring err = run_row(row, state);
-        if (err == "enemy_near") {
-            if (!state.enemy_wait) {
-                state.enemy_wait = true;
-                log("waiting %s %s enemy_near", row.name.c_str(), date().c_str());
+        xstring err = run_row(row, state);
+        if (!err.empty() && err != "enemy_near" && site_flooded(row)) {
+            err = "flooded";
+        }
+        if (err == "enemy_near" || err == "flooded") {
+            if (!state.wait_logged) {
+                state.wait_logged = true;
+                log("waiting %s %s %s", row.name.c_str(), date().c_str(), err.c_str());
             }
             continue;
         }
@@ -660,7 +695,7 @@ bool reference_playthrough_t::play_rows() {
         }
         state.done = true;
         state.lost = false;
-        state.enemy_wait = false;
+        state.wait_logged = false;
         state.blocked_days = 0;
         return true;
     }
