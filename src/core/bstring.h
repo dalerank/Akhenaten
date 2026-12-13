@@ -232,11 +232,11 @@ public:
     }
 
     inline bool ends_with(pcstr s) const {
-        int slen = (s && *s) ? strlen(s) : 0;
+        const size_t slen = (s && *s) ? strlen(s) : 0;
         if (!slen) {
             return false;
         }
-        int mylen = len();
+        const size_t mylen = len();
         if (empty() || (mylen <= slen)) {
             return false;
         }

@@ -106,7 +106,7 @@ namespace vfs {
             ZipFileName = _filepath.c_str();
 
             // rename tgz to tar or remove gz extension
-            int length = ZipFileName.len();
+            const int length = static_cast<int>(ZipFileName.len());
             if (file_has_extension(ZipFileName, "tgz")) {
                 ZipFileName[length - 2] = 'a';
                 ZipFileName[length - 1] = 'r';
@@ -296,7 +296,7 @@ namespace vfs {
             return {};
         }
 
-        const int index = std::distance(_entries.begin(), it);
+        const int index = static_cast<int>(std::distance(_entries.begin(), it));
         if (index != -1) {
             return createAndOpenFile(index, mode);
         }

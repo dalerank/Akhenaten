@@ -43,7 +43,7 @@ namespace vfs {
                 *mptr = *c;
             }
 
-            size_t size = mptr - _data;
+            const int size = static_cast<int>(mptr - _data);
             int remain = capacity - size;
             *(mptr + ((remain > 0) ? 1 : 0)) = 0;
             replace('\\', '/'); // Replace backslashes with slashes

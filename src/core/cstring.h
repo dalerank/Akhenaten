@@ -65,7 +65,7 @@ public:
     inline auto begin() const { return _str.begin(); }
     inline auto end() const { return _str.end(); }
 
-    inline int32_t size() const { return _str.size(); }
+    inline int32_t size() const { return static_cast<int32_t>(_str.size()); }
 
     inline bool empty() const { return _str.empty(); }
 
