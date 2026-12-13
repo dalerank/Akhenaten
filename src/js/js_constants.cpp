@@ -4,7 +4,7 @@
 #include "js_game.h"
 #include "input/hotkey.h"
 #include "mujs/mujs.h"
-#include "window/file_dialog_common.h"
+#include "io/file_types.h"
 #include "app/game.h"
 #include "game/session.h"
 #include "game/resource.h"

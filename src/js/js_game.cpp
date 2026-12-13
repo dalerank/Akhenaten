@@ -51,7 +51,7 @@
 #include "graphics/video.h"
 #include "graphics/elements/ui.h"
 #include "graphics/elements/ui_js.h"
-#include "window/file_dialog_common.h"
+#include "io/file_types.h"
 #include <vector>
 #include <sstream>
 #include <string>
@@ -519,9 +519,17 @@ void js_register_entity_systems() {
 }
 
 pcstr __game_get_last_loaded_file(int type) {
-    return file_data_for_file_type((file_type)type)->last_loaded_file;
+    return file_types().of((file_type)type).last_loaded_file;
 }
 ANK_FUNCTION_1(__game_get_last_loaded_file)
+
+void __set_last_loaded_utf8(int type, pcstr basename) {
+    if (!basename) {
+        return;
+    }
+    file_types().of((file_type)type).last_loaded_file = basename;
+}
+ANK_FUNCTION_2(__set_last_loaded_utf8)
 
 int __game_screen_width() { return screen_width(); } ANK_FUNCTION(__game_screen_width);
 int __game_screen_height() { return screen_height(); } ANK_FUNCTION(__game_screen_height)

@@ -1,7 +1,6 @@
 #pragma once
 
 #include "building/building_entertainment.h"
-#include "window/window_building_info.h"
 
 /**
  * @class building_dancer_school

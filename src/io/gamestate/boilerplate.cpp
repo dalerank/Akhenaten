@@ -84,7 +84,7 @@
 #include "scenario/scenario.h"
 #include "js/js_register.h"
 #include "window/window_city.h"
-#include "window/file_dialog_common.h"
+#include "io/file_types.h"
 #include "game/game_events.h"
 #include "empire/empire.h"
 #include "city/city_warnings.h"
@@ -259,7 +259,7 @@ bool GamestateIO::load_mission(const int scenario_id, bool start_immediately) {
 
         // replay mission autosave file
         if (gamestate_io_options().replay_autosave) {
-            bstring256 filename("autosave_replay.", saved_game_data_expanded.extension);
+            bstring256 filename("autosave_replay.", file_types().saved_game_expanded.extension);
             GamestateIO::write_savegame(filename);
         }
     }
@@ -417,7 +417,7 @@ bool GamestateIO::load_map(pcstr filename, bool relative, bool start_immediately
     if (start_immediately) {
         start_loaded_file();
         if (gamestate_io_options().replay_autosave) {
-            bstring256 filename("autosave_replay.", saved_game_data_expanded.extension);
+            bstring256 filename("autosave_replay.", file_types().saved_game_expanded.extension);
             GamestateIO::write_savegame(filename);
         }
     }

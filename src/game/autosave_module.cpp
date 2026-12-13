@@ -8,7 +8,7 @@
 #include "game/game_events.h"
 #include "game/simulation_time.h"
 #include "io/gamestate/boilerplate.h"
-#include "window/file_dialog_common.h"
+#include "io/file_types.h"
 
 #include <filesystem>
 
@@ -149,7 +149,7 @@ void autosave_module_t::on_advance_month() {
         logs::info("Autosave: skipped (Ironwill mode)");
         return;
     }
-    bstring256 autosave_file = next_monthly_filename(saved_game_data_expanded.extension);
+    bstring256 autosave_file = next_monthly_filename(file_types().saved_game_expanded.extension);
     logs::info("Autosave: writing monthly save %s", autosave_file.c_str());
     if (!GamestateIO::write_savegame(autosave_file)) {
         logs::error("Autosave: write failed for %s", autosave_file.c_str());

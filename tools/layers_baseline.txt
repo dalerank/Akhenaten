@@ -6,7 +6,6 @@ building/building_animation.cpp -> graphics/image.h
 building/building_bandstand.cpp -> graphics/image.h
 building/building_bandstand.cpp -> widget/city/flat_draw.h
 building/building_bandstand.cpp -> widget/city/ornaments.h
-building/building_barracks.h -> window/window_building_info.h
 building/building_bazaar.cpp -> graphics/image.h
 building/building_bazaar.cpp -> widget/city/ornaments.h
 building/building_booth.cpp -> graphics/image.h
@@ -14,7 +13,6 @@ building/building_booth.cpp -> widget/city/flat_draw.h
 building/building_booth.cpp -> widget/city/ornaments.h
 building/building_bridge.h -> graphics/view/view.h
 building/building_dance_school.cpp -> graphics/animation.h
-building/building_dance_school.h -> window/window_building_info.h
 building/building_dock.cpp -> graphics/elements/lang_text.h
 building/building_dock.cpp -> graphics/image.h
 building/building_farm.cpp -> graphics/elements/lang_text.h
@@ -30,7 +28,6 @@ building/building_fort.cpp -> graphics/view/lookup.h
 building/building_fort.cpp -> graphics/view/view.h
 building/building_fort.cpp -> widget/city/ornaments.h
 building/building_fort.cpp -> widget/widget_city.h
-building/building_fort.h -> window/window_building_info.h
 building/building_gatehouse.cpp -> widget/city/ornaments.h
 building/building_granary.cpp -> graphics/image.h
 building/building_granary.cpp -> graphics/image_desc.h
@@ -134,7 +131,6 @@ figuretype/figure_standart_bearer.cpp -> graphics/image.h
 figuretype/figure_standart_bearer.cpp -> graphics/painter.h
 figuretype/figure_transport_ship.cpp -> window/window_city_transport.h
 figuretype/figure_water_carrier.cpp -> graphics/animation.h
-game/autosave_module.cpp -> window/file_dialog_common.h
 game/file_editor.cpp -> graphics/image.h
 game/file_editor.cpp -> graphics/image_groups.h
 game/file_editor.cpp -> graphics/view/view.h
@@ -250,7 +246,6 @@ grid/water_supply.cpp -> game/game_config.h
 grid/water_supply.cpp -> scenario/scenario.h
 io/chunk_serializer.h -> content/file_formats.h
 io/gamestate/boilerplate.cpp -> editor/editor.h
-io/gamestate/boilerplate.cpp -> window/file_dialog_common.h
 io/gamestate/boilerplate.cpp -> window/popup_dialog.h
 io/gamestate/boilerplate.cpp -> window/window_city.h
 io/gamestate/file_schemas.h -> content/file_formats.h
