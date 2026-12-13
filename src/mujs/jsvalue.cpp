@@ -640,7 +640,7 @@ void js_concat(js_State* J) {
     if (J->isstring(-2) || J->isstring(-1)) {
         const char* sa = js_strnode_cstr(js_tostring(J, -2));
         const char* sb = js_strnode_cstr(js_tostring(J, -1));
-        char* sab = (char*)js_frame_alloc(J, strlen(sa) + strlen(sb) + 1);
+        char* sab = (char*)js_frame_alloc(J, static_cast<int>(strlen(sa) + strlen(sb)) + 1);
         strcpy(sab, sa);
         strcat(sab, sb);
         if (js_try(J)) {

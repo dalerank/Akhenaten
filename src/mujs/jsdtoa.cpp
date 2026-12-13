@@ -652,10 +652,10 @@ frnorm(ulong *f)
 	c = 0;
 	for(i=Prec-1; i>0; i--) {
 		f[i] += c;
-		c = f[i] >> Nbits;
-		f[i] &= One-1;
-	}
-	f[0] += c;
+        c = static_cast<int>(f[i] >> Nbits);
+        f[i] &= One - 1;
+    }
+    f[0] += c;
 }
 
 static int
@@ -672,28 +672,28 @@ fpcmp(char *a, ulong* f)
 		for(i=0; i<Prec; i++)
 			tf[i] = tf[i]*10;
 		frnorm(tf);
-		d = (tf[0] >> Nbits) + '0';
-		tf[0] &= One-1;
+        d = static_cast<int>(tf[0] >> Nbits) + '0';
+        tf[0] &= One - 1;
 
-		/* compare next digit */
-		c = *a;
-		if(c == 0) {
-			if('0' < d)
-				return -1;
-			if(tf[0] != 0)
-				goto cont;
-			for(i=1; i<Prec; i++)
-				if(tf[i] != 0)
-					goto cont;
-			return 0;
-		}
-		if(c > d)
-			return +1;
-		if(c < d)
-			return -1;
-		a++;
-	cont:;
-	}
+        /* compare next digit */
+        c = *a;
+        if (c == 0) {
+            if ('0' < d)
+                return -1;
+            if (tf[0] != 0)
+                goto cont;
+            for (i = 1; i < Prec; i++)
+                if (tf[i] != 0)
+                    goto cont;
+            return 0;
+        }
+        if (c > d)
+            return +1;
+        if (c < d)
+            return -1;
+        a++;
+    cont:;
+    }
 }
 
 static void

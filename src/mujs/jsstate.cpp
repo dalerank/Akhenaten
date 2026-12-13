@@ -82,7 +82,7 @@ void js_loadfile(js_State* J, const char* filename) {
         js_error(J, "cannot seek in file: '%s'", filename);
     }
 
-    n = ftell(f);
+    n = static_cast<int>(ftell(f));
     if (n < 0) {
         fclose(f);
         js_error(J, "cannot tell in file: '%s'", filename);
@@ -99,7 +99,7 @@ void js_loadfile(js_State* J, const char* filename) {
         js_error(J, "cannot allocate storage for file contents: '%s'", filename);
     }
 
-    t = fread(s, 1, (size_t)n, f);
+    t = static_cast<int>(fread(s, 1, (size_t)n, f));
     if (t != n) {
         js_free(J, s);
         fclose(f);

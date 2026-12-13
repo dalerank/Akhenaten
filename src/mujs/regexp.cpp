@@ -1033,56 +1033,56 @@ static int match(Reinst *pc, const char *sp, const char *bol, int flags, Resub *
 				}
 				break;
 			case I_REF:
-				i = sub.sub[pc->n].ep - sub.sub[pc->n].sp;
-				if (flags & REG_ICASE) {
-					if (strncmpcanon(sp, sub.sub[pc->n].sp, i))
-						goto dead;
-				} else {
-					if (strncmp(sp, sub.sub[pc->n].sp, i))
-						goto dead;
-				}
-				if (i > 0)
-					sp += i;
-				break;
+                i = static_cast<int>(sub.sub[pc->n].ep - sub.sub[pc->n].sp);
+                if (flags & REG_ICASE) {
+                    if (strncmpcanon(sp, sub.sub[pc->n].sp, i))
+                        goto dead;
+                } else {
+                    if (strncmp(sp, sub.sub[pc->n].sp, i))
+                        goto dead;
+                }
+                if (i > 0)
+                    sp += i;
+                break;
 
-			case I_BOL:
-				if (sp == bol && !(flags & REG_NOTBOL))
-					break;
-				if (flags & REG_NEWLINE)
-					if (sp > bol && isnewline(sp[-1]))
-						break;
-				goto dead;
-			case I_EOL:
-				if (*sp == 0)
-					break;
-				if (flags & REG_NEWLINE)
-					if (isnewline(*sp))
-						break;
-				goto dead;
-			case I_WORD:
-				i = sp > bol && iswordchar(sp[-1]);
-				i ^= iswordchar(sp[0]);
-				if (i)
-					break;
-				goto dead;
-			case I_NWORD:
-				i = sp > bol && iswordchar(sp[-1]);
-				i ^= iswordchar(sp[0]);
-				if (!i)
-					break;
-				goto dead;
+            case I_BOL:
+                if (sp == bol && !(flags & REG_NOTBOL))
+                    break;
+                if (flags & REG_NEWLINE)
+                    if (sp > bol && isnewline(sp[-1]))
+                        break;
+                goto dead;
+            case I_EOL:
+                if (*sp == 0)
+                    break;
+                if (flags & REG_NEWLINE)
+                    if (isnewline(*sp))
+                        break;
+                goto dead;
+            case I_WORD:
+                i = sp > bol && iswordchar(sp[-1]);
+                i ^= iswordchar(sp[0]);
+                if (i)
+                    break;
+                goto dead;
+            case I_NWORD:
+                i = sp > bol && iswordchar(sp[-1]);
+                i ^= iswordchar(sp[0]);
+                if (!i)
+                    break;
+                goto dead;
 
-			case I_LPAR:
-				sub.sub[pc->n].sp = sp;
-				break;
-			case I_RPAR:
-				sub.sub[pc->n].ep = sp;
-				break;
-			default:
-				goto dead;
-			}
-			pc = pc + 1;
-		}
+            case I_LPAR:
+                sub.sub[pc->n].sp = sp;
+                break;
+            case I_RPAR:
+                sub.sub[pc->n].ep = sp;
+                break;
+            default:
+                goto dead;
+            }
+            pc = pc + 1;
+        }
 dead: ;
 	}
 	return 0;

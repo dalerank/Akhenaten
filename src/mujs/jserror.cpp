@@ -54,35 +54,34 @@ static const char *jsB_getline(const char *source, int target_line, char *buf, s
 }
 
 /* Read a line from a file */
-static const char *jsB_getline_from_file(const char *filename, int target_line, char *buf, size_t bufsize)
-{
-  if (!filename || target_line < 1 || !buf || bufsize < 2) {
-    return NULL;
-  }
-
-  FILE *f = fopen(filename, "r");
-  if (!f) {
-    return NULL;
-  }
-
-  int current_line = 1;
-
-  while (current_line < target_line && fgets(buf, bufsize, f)) {
-    current_line++;
-  }
-
-  if (current_line == target_line && fgets(buf, bufsize, f)) {
-    /* Remove trailing newline */
-    size_t len = strlen(buf);
-    while (len > 0 && (buf[len-1] == '\n' || buf[len-1] == '\r')) {
-      buf[--len] = '\0';
+static const char* jsB_getline_from_file(const char* filename, int target_line, char* buf, int bufsize) {
+    if (!filename || target_line < 1 || !buf || bufsize < 2) {
+        return NULL;
     }
-    fclose(f);
-    return buf;
-  }
 
-  fclose(f);
-  return NULL;
+    FILE* f = fopen(filename, "r");
+    if (!f) {
+        return NULL;
+    }
+
+    int current_line = 1;
+
+    while (current_line < target_line && fgets(buf, bufsize, f)) {
+        current_line++;
+    }
+
+    if (current_line == target_line && fgets(buf, bufsize, f)) {
+        /* Remove trailing newline */
+        size_t len = strlen(buf);
+        while (len > 0 && (buf[len - 1] == '\n' || buf[len - 1] == '\r')) {
+            buf[--len] = '\0';
+        }
+        fclose(f);
+        return buf;
+    }
+
+    fclose(f);
+    return NULL;
 }
 
 /* Find the position of property access in a line (simple heuristic).

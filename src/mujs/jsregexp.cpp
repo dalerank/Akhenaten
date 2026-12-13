@@ -54,7 +54,7 @@ void js_RegExp_prototype_exec(js_State *J, js_Regexp *re, const char *text) {
         js_pushnumber(J, js_utfptrtoidx(text, m.sub[0].sp));
         js_setproperty(J, -2, property_index);
         for (i = 0; i < m.nsub; ++i) {
-            js_pushlstring(J, m.sub[i].sp, m.sub[i].ep - m.sub[i].sp);
+            js_pushlstring(J, m.sub[i].sp, static_cast<int>(m.sub[i].ep - m.sub[i].sp));
             js_setindex(J, -2, i);
         }
         if (re->flags & JS_REGEXP_G)
@@ -155,7 +155,7 @@ static void Rp_toString(js_State *J) {
 
     re = js_toregexp(J, 0);
 
-    out = (char *)js_frame_alloc(J, strlen(re->source) + 6); /* extra space for //gim */
+    out = (char*)js_frame_alloc(J, static_cast<int>(strlen(re->source)) + 6); /* extra space for //gim */
     strcpy(out, "/");
     strcat(out, re->source);
     strcat(out, "/");

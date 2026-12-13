@@ -93,7 +93,7 @@ static void Ap_join(js_State *J) {
 
     if (J->isdefined(1)) {
         sep = js_strnode_cstr(js_tostring(J, 1));
-        seplen = strlen(sep);
+        seplen = static_cast<int>(strlen(sep));
     } else {
         sep = ",";
         seplen = 1;

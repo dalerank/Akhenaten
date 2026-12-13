@@ -119,16 +119,16 @@ static void Sp_concat(js_State *J)
 		return;
 
 	s = checkstring(J, 0);
-	n = strlen(s);
-	out = (char*)js_frame_alloc(J, n + 1);
-	strcpy(out, s);
+    n = static_cast<int>(strlen(s));
+    out = (char*)js_frame_alloc(J, n + 1);
+    strcpy(out, s);
 
-	if (js_try(J)) {
-		js_frame_free(J, out);
-		js_throw(J);
-	}
+    if (js_try(J)) {
+        js_frame_free(J, out);
+        js_throw(J);
+    }
 
-	for (i = 1; i < top; ++i) {
+    for (i = 1; i < top; ++i) {
         s = js_strnode_cstr(js_tostring(J, i));
 		int old_n = n;
 		n += strlen(s);
@@ -136,11 +136,11 @@ static void Sp_concat(js_State *J)
 		memcpy(new_out, out, old_n + 1); /* copy including null terminator */
 		strcat(new_out, s);
 		out = new_out;
-	}
+    }
 
-	J->pushstring(out);
-	js_endtry(J);
-	js_frame_free(J, out);
+    J->pushstring(out);
+    js_endtry(J);
+    js_frame_free(J, out);
 }
 
 static void Sp_indexOf(js_State *J)
@@ -148,35 +148,35 @@ static void Sp_indexOf(js_State *J)
 	const char *haystack = checkstring(J, 0);
     const char* needle = js_strnode_cstr(js_tostring(J, 1));
 	int pos = js_tointeger(J, 2);
-	int len = strlen(needle);
-	int k = 0;
-	Rune rune;
-	while (*haystack) {
-		if (k >= pos && !strncmp(haystack, needle, len)) {
-			js_pushnumber(J, k);
-			return;
-		}
-		haystack += chartorune(&rune, haystack);
-		++k;
-	}
-	js_pushnumber(J, -1);
+    int len = static_cast<int>(strlen(needle));
+    int k = 0;
+    Rune rune;
+    while (*haystack) {
+        if (k >= pos && !strncmp(haystack, needle, len)) {
+            js_pushnumber(J, k);
+            return;
+        }
+        haystack += chartorune(&rune, haystack);
+        ++k;
+    }
+    js_pushnumber(J, -1);
 }
 
 static void Sp_lastIndexOf(js_State *J)
 {
 	const char *haystack = checkstring(J, 0);
     const char* needle = js_strnode_cstr(js_tostring(J, 1));
-	int pos = J->isdefined(2) ? js_tointeger(J, 2) : strlen(haystack);
-	int len = strlen(needle);
-	int k = 0, last = -1;
-	Rune rune;
-	while (*haystack && k <= pos) {
-		if (!strncmp(haystack, needle, len))
-			last = k;
-		haystack += chartorune(&rune, haystack);
-		++k;
-	}
-	js_pushnumber(J, last);
+    int pos = J->isdefined(2) ? js_tointeger(J, 2) : static_cast<int>(strlen(haystack));
+    int len = static_cast<int>(strlen(needle));
+    int k = 0, last = -1;
+    Rune rune;
+    while (*haystack && k <= pos) {
+        if (!strncmp(haystack, needle, len))
+            last = k;
+        haystack += chartorune(&rune, haystack);
+        ++k;
+    }
+    js_pushnumber(J, last);
 }
 
 static void Sp_localeCompare(js_State *J)
@@ -208,7 +208,7 @@ static void Sp_slice(js_State *J)
 		ee = js_utfidxtoptr(ss, s - e);
 	}
 
-	js_pushlstring(J, ss, ee - ss);
+    js_pushlstring(J, ss, static_cast<int>(ee - ss));
 }
 
 static void Sp_substring(js_State *J)
@@ -230,51 +230,51 @@ static void Sp_substring(js_State *J)
 		ee = js_utfidxtoptr(ss, s - e);
 	}
 
-	js_pushlstring(J, ss, ee - ss);
+    js_pushlstring(J, ss, static_cast<int>(ee - ss));
 }
 
 static void Sp_toLowerCase(js_State *J)
 {
 	const char *src = checkstring(J, 0);
-	char *dst = (char*)js_frame_alloc(J, UTFmax * strlen(src) + 1);
-	const char *s = src;
-	char *d = dst;
-	Rune rune;
-	while (*s) {
-		s += chartorune(&rune, s);
-		rune = tolowerrune(rune);
-		d += runetochar(d, &rune);
-	}
-	*d = 0;
-	if (js_try(J)) {
-		js_frame_free(J, dst);
-		js_throw(J);
-	}
-	J->pushstring(dst);
-	js_endtry(J);
-	js_frame_free(J, dst);
+    char* dst = (char*)js_frame_alloc(J, UTFmax * static_cast<int>(strlen(src)) + 1);
+    const char* s = src;
+    char* d = dst;
+    Rune rune;
+    while (*s) {
+        s += chartorune(&rune, s);
+        rune = tolowerrune(rune);
+        d += runetochar(d, &rune);
+    }
+    *d = 0;
+    if (js_try(J)) {
+        js_frame_free(J, dst);
+        js_throw(J);
+    }
+    J->pushstring(dst);
+    js_endtry(J);
+    js_frame_free(J, dst);
 }
 
 static void Sp_toUpperCase(js_State *J)
 {
 	const char *src = checkstring(J, 0);
-	char *dst = (char *)js_frame_alloc(J, UTFmax * strlen(src) + 1);
-	const char *s = src;
-	char *d = dst;
-	Rune rune;
-	while (*s) {
-		s += chartorune(&rune, s);
-		rune = toupperrune(rune);
-		d += runetochar(d, &rune);
-	}
-	*d = 0;
-	if (js_try(J)) {
-		js_frame_free(J, dst);
-		js_throw(J);
-	}
-	J->pushstring(dst);
-	js_endtry(J);
-	js_frame_free(J, dst);
+    char* dst = (char*)js_frame_alloc(J, UTFmax * static_cast<int>(strlen(src)) + 1);
+    const char* s = src;
+    char* d = dst;
+    Rune rune;
+    while (*s) {
+        s += chartorune(&rune, s);
+        rune = toupperrune(rune);
+        d += runetochar(d, &rune);
+    }
+    *d = 0;
+    if (js_try(J)) {
+        js_frame_free(J, dst);
+        js_throw(J);
+    }
+    J->pushstring(dst);
+    js_endtry(J);
+    js_frame_free(J, dst);
 }
 
 static int istrim(int c)
@@ -292,7 +292,7 @@ static void Sp_trim(js_State *J)
 	e = s + strlen(s);
 	while (e > s && istrim(e[-1]))
 		--e;
-	js_pushlstring(J, s, e - s);
+    js_pushlstring(J, s, static_cast<int>(e - s));
 }
 
 static void S_fromCharCode(js_State *J)
@@ -356,13 +356,13 @@ static void Sp_match(js_State *J)
 		b = m.sub[0].sp;
 		c = m.sub[0].ep;
 
-		js_pushlstring(J, b, c - b);
-		js_setindex(J, -2, len++);
+        js_pushlstring(J, b, static_cast<int>(c - b));
+        js_setindex(J, -2, len++);
 
-		a = c;
-		if (c - b == 0)
-			++a;
-	}
+        a = c;
+        if (c - b == 0)
+            ++a;
+    }
 }
 
 static void Sp_search(js_State *J)
@@ -408,21 +408,21 @@ static void Sp_replace_regexp(js_State *J)
 
 loop:
 	s = m.sub[0].sp;
-	n = m.sub[0].ep - m.sub[0].sp;
+    n = static_cast<int>(m.sub[0].ep - m.sub[0].sp);
 
-	if (J->iscallable(2)) {
-		J->copy(2);
-		J->pushundefined();
-		for (x = 0; m.sub[x].sp; ++x) /* arg 0..x: substring and subexps that matched */
-			js_pushlstring(J, m.sub[x].sp, m.sub[x].ep - m.sub[x].sp);
-		js_pushnumber(J, s - source); /* arg x+2: offset within search string */
-		J->copy(0); /* arg x+3: search string */
-		J->call(2 + x);
+    if (J->iscallable(2)) {
+        J->copy(2);
+        J->pushundefined();
+        for (x = 0; m.sub[x].sp; ++x) /* arg 0..x: substring and subexps that matched */
+            js_pushlstring(J, m.sub[x].sp, static_cast<int>(m.sub[x].ep - m.sub[x].sp));
+        js_pushnumber(J, s - source); /* arg x+2: offset within search string */
+        J->copy(0);                   /* arg x+3: search string */
+        J->call(2 + x);
         r = js_strnode_cstr(js_tostring(J, -1));
 		js_putm(J, &sb, source, s);
 		js_puts(J, &sb, r);
 		js_pop(J, 1);
-	} else {
+    } else {
         r = js_strnode_cstr(js_tostring(J, 2));
 		js_putm(J, &sb, source, s);
 		while (*r) {
@@ -461,19 +461,19 @@ loop:
 				js_putc(J, &sb, *r++);
 			}
 		}
-	}
+    }
 
-	if (re->flags & JS_REGEXP_G) {
-		source = m.sub[0].ep;
-		if (n == 0) {
-			if (*source)
-				js_putc(J, &sb, *source++);
-			else
-				goto end;
-		}
-		if (!js_regexec((Reprog *)re->prog, source, &m, REG_NOTBOL))
-			goto loop;
-	}
+    if (re->flags & JS_REGEXP_G) {
+        source = m.sub[0].ep;
+        if (n == 0) {
+            if (*source)
+                js_putc(J, &sb, *source++);
+            else
+                goto end;
+        }
+        if (!js_regexec((Reprog*)re->prog, source, &m, REG_NOTBOL))
+            goto loop;
+    }
 
 end:
 	js_puts(J, &sb, s + n);
@@ -501,22 +501,22 @@ static void Sp_replace_string(js_State *J)
 		J->copy(0);
 		return;
 	}
-	n = strlen(needle);
+    n = static_cast<int>(strlen(needle));
 
-	if (J->iscallable(2)) {
-		J->copy(2);
-		J->pushundefined();
-		js_pushlstring(J, s, n); /* arg 1: substring that matched */
-		js_pushnumber(J, s - source); /* arg 2: offset within search string */
-		J->copy(0); /* arg 3: search string */
-		J->call(3);
-		r = js_strnode_cstr(js_tostring(J, -1));
-		js_putm(J, &sb, source, s);
-		js_puts(J, &sb, r);
-		js_puts(J, &sb, s + n);
-		js_putc(J, &sb, 0);
-		js_pop(J, 1);
-	} else {
+    if (J->iscallable(2)) {
+        J->copy(2);
+        J->pushundefined();
+        js_pushlstring(J, s, n);      /* arg 1: substring that matched */
+        js_pushnumber(J, s - source); /* arg 2: offset within search string */
+        J->copy(0);                   /* arg 3: search string */
+        J->call(3);
+        r = js_strnode_cstr(js_tostring(J, -1));
+        js_putm(J, &sb, source, s);
+        js_puts(J, &sb, r);
+        js_puts(J, &sb, s + n);
+        js_putc(J, &sb, 0);
+        js_pop(J, 1);
+    } else {
         r = js_strnode_cstr(js_tostring(J, 2));
 		js_putm(J, &sb, source, s);
 		while (*r) {
@@ -535,13 +535,13 @@ static void Sp_replace_string(js_State *J)
 		}
 		js_puts(J, &sb, s + n);
 		js_putc(J, &sb, 0);
-	}
+    }
 
-	if (js_try(J)) {
-		js_throw(J);
-	}
-	J->pushstring(sb ? sb->s : "");
-	js_endtry(J);
+    if (js_try(J)) {
+        js_throw(J);
+    }
+    J->pushstring(sb ? sb->s : "");
+    js_endtry(J);
 }
 
 static void Sp_replace(js_State *J)
@@ -594,21 +594,23 @@ static void Sp_split_regexp(js_State *J)
 		}
 
 		if (len == limit) return;
-		js_pushlstring(J, p, b - p);
-		js_setindex(J, -2, len++);
+        js_pushlstring(J, p, static_cast<int>(b - p));
+        js_setindex(J, -2, len++);
 
-		for (k = 1; k < m.nsub; ++k) {
-			if (len == limit) return;
-			js_pushlstring(J, m.sub[k].sp, m.sub[k].ep - m.sub[k].sp);
-			js_setindex(J, -2, len++);
-		}
+        for (k = 1; k < m.nsub; ++k) {
+            if (len == limit)
+                return;
+            js_pushlstring(J, m.sub[k].sp, static_cast<int>(m.sub[k].ep - m.sub[k].sp));
+            js_setindex(J, -2, len++);
+        }
 
-		a = p = c;
-	}
+        a = p = c;
+    }
 
-	if (len == limit) return;
-	J->pushstring(p);
-	js_setindex(J, -2, len);
+    if (len == limit)
+        return;
+    J->pushstring(p);
+    js_setindex(J, -2, len);
 }
 
 static void Sp_split_string(js_State *J)
@@ -620,32 +622,32 @@ static void Sp_split_string(js_State *J)
 
 	J->newarray();
 
-	n = strlen(sep);
+    n = static_cast<int>(strlen(sep));
 
-	/* empty string */
-	if (n == 0) {
-		Rune rune;
-		for (i = 0; *str && i < limit; ++i) {
-			n = chartorune(&rune, str);
-			js_pushlstring(J, str, n);
-			js_setindex(J, -2, i);
-			str += n;
-		}
-		return;
-	}
+    /* empty string */
+    if (n == 0) {
+        Rune rune;
+        for (i = 0; *str && i < limit; ++i) {
+            n = chartorune(&rune, str);
+            js_pushlstring(J, str, n);
+            js_setindex(J, -2, i);
+            str += n;
+        }
+        return;
+    }
 
-	for (i = 0; str && i < limit; ++i) {
-		const char *s = strstr(str, sep);
-		if (s) {
-			js_pushlstring(J, str, s-str);
-			js_setindex(J, -2, i);
-			str = s + n;
-		} else {
-			J->pushstring(str);
-			js_setindex(J, -2, i);
-			str = NULL;
-		}
-	}
+    for (i = 0; str && i < limit; ++i) {
+        const char* s = strstr(str, sep);
+        if (s) {
+            js_pushlstring(J, str, static_cast<int>(s - str));
+            js_setindex(J, -2, i);
+            str = s + n;
+        } else {
+            J->pushstring(str);
+            js_setindex(J, -2, i);
+            str = NULL;
+        }
+    }
 }
 
 static void Sp_split(js_State *J)

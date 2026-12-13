@@ -275,28 +275,30 @@ static void JSON_stringify(js_State *J)
 		if (n > 0) gap = buf;
 	} else if (J->isstring(3)) {
         s = js_strnode_cstr(js_tostring(J, 3));
-		n = strlen(s);
-		if (n > 10) n = 10;
-		memcpy(buf, s, n);
-		buf[n] = 0;
-		if (n > 0) gap = buf;
-	}
+        n = static_cast<int>(strlen(s));
+        if (n > 10)
+            n = 10;
+        memcpy(buf, s, n);
+        buf[n] = 0;
+        if (n > 0)
+            gap = buf;
+    }
 
-	// TODO: replacer
+    // TODO: replacer
 
-	if (J->isdefined(1)) {
-		J->copy(1);
-		if (fmtvalue(J, &sb, "", gap, 0)) {
-			js_putc(J, &sb, 0);
-			if (js_try(J)) {
-				js_throw(J);
-			}
-			J->pushstring(sb ? sb->s : "");
-			js_endtry(J);
-		}
-	} else {
-		J->pushundefined();
-	}
+    if (J->isdefined(1)) {
+        J->copy(1);
+        if (fmtvalue(J, &sb, "", gap, 0)) {
+            js_putc(J, &sb, 0);
+            if (js_try(J)) {
+                js_throw(J);
+            }
+            J->pushstring(sb ? sb->s : "");
+            js_endtry(J);
+        }
+    } else {
+        J->pushundefined();
+    }
 }
 
 void jsB_initjson(js_State *J)
