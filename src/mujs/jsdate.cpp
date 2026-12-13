@@ -283,7 +283,7 @@ static double parseDateTime(const char *s) {
 
 /* date formatting */
 
-static char *fmtdate(char *buf, double t) {
+static const char* fmtdate(char* buf, double t) {
     int y = YearFromTime(t);
     int m = MonthFromTime(t);
     int d = DateFromTime(t);
@@ -293,7 +293,7 @@ static char *fmtdate(char *buf, double t) {
     return buf;
 }
 
-static char *fmttime(char *buf, double t, double tza) {
+static const char* fmttime(char* buf, double t, double tza) {
     int H = HourFromTime(t);
     int M = MinFromTime(t);
     int S = SecFromTime(t);
@@ -311,7 +311,7 @@ static char *fmttime(char *buf, double t, double tza) {
     return buf;
 }
 
-static char *fmtdatetime(char *buf, double t, double tza) {
+static const char* fmtdatetime(char* buf, double t, double tza) {
     char dbuf[20], tbuf[20];
     if (!isfinite(t))
         return "Invalid Date";

@@ -381,7 +381,7 @@ enum
 	S7			/* _+#.#e+#	#S7 */
 };
 
-static	int	xcmp(char*, char*);
+static int xcmp(char*, const char*);
 static	int	fpcmp(char*, ulong*);
 static	void	frnorm(ulong*);
 static	void	divascii(char*, int*, int*, int*);
@@ -392,7 +392,7 @@ struct	Tab
 {
 	int	bp;
 	int	siz;
-	char*	cmp;
+    const char* cmp;
 };
 
 double
@@ -833,17 +833,15 @@ mulascii(char *a, int *na, int *dp, int *bp)
 	mulby(a, p+d, p, b);
 }
 
-static int
-xcmp(char *a, char *b)
-{
-	int c1, c2;
+static int xcmp(char* a, const char* b) {
+    int c1, c2;
 
-	while((c1 = *b++) != '\0') {
-		c2 = *a++;
-		if(c2 >= 'A' && c2 <= 'Z')
-			c2 = c2 - 'A' + 'a';
-		if(c1 != c2)
-			return 1;
-	}
-	return 0;
+    while ((c1 = *b++) != '\0') {
+        c2 = *a++;
+        if (c2 >= 'A' && c2 <= 'Z')
+            c2 = c2 - 'A' + 'a';
+        if (c1 != c2)
+            return 1;
+    }
+    return 0;
 }
