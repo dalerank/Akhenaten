@@ -82,6 +82,8 @@ private:
     xstring place_road(const reference_row_t& row);
     xstring placement_error(int can);
     xstring place_lots(const reference_row_t& row);
+    int decor_tiles(const reference_row_t& row) const;
+    xstring place_decor(const reference_row_t& row);
     xstring place_building(const reference_row_t& row, row_state& state);
     xstring open_trade(const reference_row_t& row);
     xstring set_trade(const reference_row_t& row);

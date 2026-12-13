@@ -31,6 +31,7 @@
 #include "game/game_events.h"
 #include "game/simulation_time.h"
 #include "grid/grid.h"
+#include "grid/property.h"
 #include "grid/road_access.h"
 #include "grid/routing/routing.h"
 #include "grid/terrain.h"
@@ -252,6 +253,41 @@ xstring reference_playthrough_t::place_lots(const reference_row_t& row) {
         bstring64 reason;
         reason.printf("placed %d/%d", placed, row.w * row.h);
         return reason.c_str();
+    }
+    return "";
+}
+
+int reference_playthrough_t::decor_tiles(const reference_row_t& row) const {
+    int count = 0;
+    for (int y = row.y; y < row.y + row.h; ++y) {
+        for (int x = row.x; x < row.x + row.w; ++x) {
+            const tile2i tile(x, y);
+            const bool decor = row.type == BUILDING_PLAZA ? map_property_is_plaza_or_earthquake(tile)
+                                                          : map_terrain_is(tile, TERRAIN_GARDEN);
+            count += decor ? 1 : 0;
+        }
+    }
+    return count;
+}
+
+xstring reference_playthrough_t::place_decor(const reference_row_t& row) {
+    if (row.type != BUILDING_PLAZA && row.type != BUILDING_GARDENS) {
+        return "decor_type";
+    }
+    const int before = decor_tiles(row);
+    build_planner& planner = city_planner();
+    planner.update(tile2i(row.x, row.y));
+    const int can = planner.can_be_placed();
+    if (can != CAN_PLACE) {
+        return placement_error(can);
+    }
+    planner.construction_start(tile2i(row.x, row.y));
+    planner.construction_update(tile2i(row.x + row.w - 1, row.y + row.h - 1));
+    planner.construction_finalize();
+
+    const int placed = decor_tiles(row) - before;
+    if (placed <= 0) {
+        return "decor_none";
     }
     return "";
 }
@@ -536,6 +572,8 @@ xstring reference_playthrough_t::run_row(const reference_row_t& row, row_state& 
         err = place_road(row);
     } else if (row.action == "lots") {
         err = place_lots(row);
+    } else if (row.action == "decor") {
+        err = place_decor(row);
     } else {
         err = place_building(row, state);
     }
@@ -589,7 +627,7 @@ bool reference_playthrough_t::triggered(const reference_row_t& row) const {
 }
 
 bool reference_playthrough_t::row_builds(const reference_row_t& row) const {
-    return row.action == "road" || row.action == "lots" || row.action == "build";
+    return row.action == "road" || row.action == "lots" || row.action == "decor" || row.action == "build";
 }
 
 bool reference_playthrough_t::play_rows() {
