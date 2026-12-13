@@ -184,9 +184,9 @@ void figure_impl::on_attacked(figure *attacker) {
 }
 
 void figure_impl::on_change_terrain(int old, int current) {
-    const bool is_water = (!!(current & TERRAIN_WATER) || !!(current & TERRAIN_DEEPWATER)
-                            && !(current & TERRAIN_SHORE))
-                            && !(current & TERRAIN_BUILDING);
+    const bool is_water
+      = (!!(current & TERRAIN_WATER) || (!!(current & TERRAIN_DEEPWATER) && !(current & TERRAIN_SHORE)))
+        && !(current & TERRAIN_BUILDING);
 
     const bool is_swim_animaion = base.animctx.key == animkeys().swim;
     const bool is_walk_animaion = base.animctx.key == animkeys().walk;
