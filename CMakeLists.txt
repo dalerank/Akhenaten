@@ -1151,6 +1151,10 @@ if(LAME_FILES)
     endif()
 endif()
 
+if(CMAKE_C_COMPILER_ID MATCHES "Clang")
+    set_source_files_properties(${LAME_FILES} ${BZIP_FILES} PROPERTIES COMPILE_OPTIONS "-Wno-shorten-64-to-32")
+endif()
+
 if (MSVC)
     add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
     set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /ignore:4098")
