@@ -335,6 +335,9 @@ public:
 
     inline bool is_valid() { return type != BUILDING_NONE && (state == BUILDING_STATE_VALID || state == BUILDING_STATE_CREATED); }
     inline bool is_valid() const { return type != BUILDING_NONE && (state == BUILDING_STATE_VALID || state == BUILDING_STATE_CREATED); }
+    inline bool is_placed() const {
+        return is_valid() || (type != BUILDING_NONE && state == BUILDING_STATE_MOTHBALLED);
+    }
 
     bool is_defense() const { return get_flag(e_building_defense); }
     bool is_farm() const { return get_flag(e_building_farm); }

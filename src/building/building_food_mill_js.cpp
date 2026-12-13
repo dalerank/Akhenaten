@@ -30,7 +30,7 @@ ANK_FUNCTION_1(__food_mill_food_variety)
 
 bool __building_is_food_mill(int bid) {
     building *b = building_get(bid);
-    return b && b->is_valid() && b->dcast_food_mill();
+    return b && b->is_placed() && b->dcast_food_mill();
 }
 ANK_FUNCTION_1(__building_is_food_mill)
 

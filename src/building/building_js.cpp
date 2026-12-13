@@ -65,49 +65,49 @@ ANK_FUNCTION_4(__building_create_roaming_figure)
 
 bool __building_is_bazaar(int bid) {
     building *b = building_get(bid);
-    return b && b->is_valid() && b->dcast_bazaar();
+    return b && b->is_placed() && b->dcast_bazaar();
 }
 ANK_FUNCTION_1(__building_is_bazaar)
 
 bool __building_is_granary(int bid) {
     building *b = building_get(bid);
-    return b && b->is_valid() && b->dcast_granary();
+    return b && b->is_placed() && b->dcast_granary();
 }
 ANK_FUNCTION_1(__building_is_granary)
 
 bool __building_is_dock(int bid) {
     building *b = building_get(bid);
-    return b && b->is_valid() && b->dcast_dock();
+    return b && b->is_placed() && b->dcast_dock();
 }
 ANK_FUNCTION_1(__building_is_dock)
 
 bool __building_is_roadblock(int bid) {
     building *b = building_get(bid);
-    return b && b->is_valid() && b->dcast_roadblock();
+    return b && b->is_placed() && b->dcast_roadblock();
 }
 ANK_FUNCTION_1(__building_is_roadblock)
 
 bool __building_is_entertainment(int bid) {
     building *b = building_get(bid);
-    return b && b->is_valid() && b->dcast_entertainment();
+    return b && b->is_placed() && b->dcast_entertainment();
 }
 ANK_FUNCTION_1(__building_is_entertainment)
 
 bool __building_is_farm(int bid) {
     building *b = building_get(bid);
-    return b && b->is_valid() && b->dcast_farm();
+    return b && b->is_placed() && b->dcast_farm();
 }
 ANK_FUNCTION_1(__building_is_farm)
 
 bool __building_is_monument(int bid) {
     building *b = building_get(bid);
-    return b && b->is_valid() && b->is_monument();
+    return b && b->is_placed() && b->is_monument();
 }
 ANK_FUNCTION_1(__building_is_monument)
 
 bool __building_is_storage_yard(int bid) {
     building *b = building_get(bid);
-    return b && b->is_valid() && storage_yard_cast(b);
+    return b && b->is_placed() && storage_yard_cast(b);
 }
 ANK_FUNCTION_1(__building_is_storage_yard)
 
@@ -644,7 +644,7 @@ static void building_proto___property_getter(js_State *J) {
     const int bid = building_this_id(J);
     xstring prop = js_toxstring(J, 1);
     building *b = building_get(bid);
-    if (!b || !b->is_valid()) {
+    if (!b || !b->is_placed()) {
         J->pushundefined();
         return;
     }
