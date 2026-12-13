@@ -69,8 +69,9 @@ public:
 class globals_settings_t final : public settings_vars_t {
 	bool _variantsDirty = false;
 	bool _initialized = false;
+    bool _file_backed = true;
 
-	void sync_with_js(const xstring &name, const setting_variant &value);
+    void sync_with_js(const xstring& name, const setting_variant& value);
 
 public:
 	globals_settings_t();
@@ -78,6 +79,7 @@ public:
 	void load_global(pcstr name);
 	void sync_global(pcstr filename, pcstr name);
 	void mark_dirty() { _variantsDirty = true; }
+    void set_file_backed(bool file_backed) { _file_backed = file_backed; }
 };
 
 namespace archive_helper {

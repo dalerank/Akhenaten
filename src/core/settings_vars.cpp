@@ -309,8 +309,11 @@ globals_settings_t::globals_settings_t() {
 }
 
 void globals_settings_t::load_global(pcstr name) {
-	_initialized = true;
-	_variantsDirty = false;
+    if (!_file_backed) {
+        return;
+    }
+    _initialized = true;
+    _variantsDirty = false;
 
 	g_config_arch.r_objects(name, [&] (xstring key, archive arch) {
 		auto value = arch.to_variant();
@@ -391,12 +394,12 @@ void globals_settings_t::sync_with_js(const xstring &name, const setting_variant
 }
 
 void globals_settings_t::sync_global(pcstr filename, pcstr name) {
-	if (!_variantsDirty) {
-		return;
-	}
+    if (!_variantsDirty || !_file_backed) {
+        return;
+    }
 
-	vfs::path fs_file = vfs::path(filename).resolve();
-	FILE *fp = vfs::file_open_os(fs_file, "wt");
+    vfs::path fs_file = vfs::path(filename).resolve();
+    FILE *fp = vfs::file_open_os(fs_file, "wt");
 	if (!fp) {
 		logs::error("Unable to write settings file %s", fs_file.c_str());
 		return;

@@ -117,6 +117,7 @@ static void apply_arguments() {
     sound.log_events = g_args.is_integral_tests() || sound.log || sound.log_event_sources;
 
     js_vm_options().integral_tests = g_args.is_integral_tests();
+    game_features::settings().set_file_backed(!g_args.is_integral_tests());
     js_vm_options().log_files = g_args.is_logjsfiles();
     js_vm_options().log_handlers = g_args.is_log_js_handlers();
 }
