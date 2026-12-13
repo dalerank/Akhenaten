@@ -126,8 +126,8 @@ void figure_flotsam::figure_action() {
 
 void figure_flotsam::update_animation() {
     auto& d = runtime_data();
-    const int frames = (base.resource_id == FLOTSAM_KIND_BOBBING) ? (int)std::size(FLOTSAM_BOB_FRAMES)
-                                                                  : (int)std::size(FLOTSAM_DEBRIS_FRAMES);
+    const int frames
+      = (kind() == FLOTSAM_KIND_BOBBING) ? (int)std::size(FLOTSAM_BOB_FRAMES) : (int)std::size(FLOTSAM_DEBRIS_FRAMES);
     d.frame++;
     if (d.frame < 0 || d.frame >= frames) {
         d.frame = 0;
@@ -138,7 +138,7 @@ void figure_flotsam::main_image_update() {
     const auto& d = runtime_data();
     xstring key = animkeys().walk;
     int frame = 0;
-    switch (base.resource_id) {
+    switch (kind()) {
     case FLOTSAM_KIND_DEBRIS_A:
         key = "debris_a";
         frame = FLOTSAM_DEBRIS_FRAMES[d.frame % std::size(FLOTSAM_DEBRIS_FRAMES)];

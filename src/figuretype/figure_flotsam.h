@@ -35,6 +35,8 @@ public:
     virtual void update_animation() override;
     virtual void main_image_update() override;
 
+    e_flotsam_kind kind() const { return (e_flotsam_kind)base.resource_id; }
+
     static int spawn(int kind);
     static void spawn_update_day();
 };
