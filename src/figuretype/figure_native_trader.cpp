@@ -4,8 +4,6 @@
 
 #include "empire/trader_handler.h"
 #include "figure/figure.h"
-#include "graphics/image_groups.h"
-#include "graphics/image.h"
 #include "city/city.h"
 #include "js/js_register.h"
 
@@ -92,10 +90,10 @@ void figure_native_trader::update_animation() {
 
     int dir = base.figure_image_normalize_direction(direction() < 8 ? direction() : base.previous_tile_direction);
     if (action_state() == FIGURE_ACTION_149_CORPSE) {
-        base.main_image_id = image_id_from_group(PACK_SPR_MAIN, 44);
+        base.main_image_id = anim("corpse").first_img();
         base.cart_image_id = 0;
     } else {
-        base.main_image_id = image_id_from_group(PACK_SPR_MAIN, 43) + dir + 8 * base.animctx.frame;
+        base.main_image_id = anim("body").first_img() + dir + 8 * base.animctx.frame;
     }
 
     int cart_img = anim("cart").first_img();

@@ -452,6 +452,7 @@ figure_assyrian_chariot = {
         enemy_chariot_for_glory { sound:"enemy_chariot_for_glory.wav", text: "#enemy_chariot_for_glory" }
     }
     animations : {
+        cart : { pack:PACK_SPR_MAIN, id:113 }
         walk : { pack:PACK_ENEMY_ASSYRIAN, id:13, max_frames:12 }
         death : { pack:PACK_ENEMY_ASSYRIAN, id:14, max_frames:12, loop:false }
         attack : { pack:PACK_ENEMY_ASSYRIAN, id:15, max_frames:12 }
@@ -589,6 +590,7 @@ figure_canaanite_chariot = {
         enemy_chariot_for_glory { sound:"enemy_chariot_for_glory.wav", text: "#enemy_chariot_for_glory" }
     }
     animations : {
+        cart : { pack:PACK_SPR_MAIN, id:113 }
         walk : { pack:PACK_ENEMY_CANAANITE, id:13, max_frames:12 }
         death : { pack:PACK_ENEMY_CANAANITE, id:14, max_frames:12, loop:false }
         attack : { pack:PACK_ENEMY_CANAANITE, id:15, max_frames:12 }
@@ -761,6 +763,7 @@ figure_egyptian_chariot = {
         enemy_chariot_for_glory { sound:"enemy_chariot_for_glory.wav", text: "#enemy_chariot_for_glory" }
     }
     animations : {
+        cart : { pack:PACK_SPR_MAIN, id:113 }
         walk : { pack:PACK_ENEMY_EGYPTIAN, id:14, max_frames:12 }
         death : { pack:PACK_ENEMY_EGYPTIAN, id:14, max_frames:12, loop:false }
         attack : { pack:PACK_ENEMY_EGYPTIAN, id:15, max_frames:12 }
@@ -1005,6 +1008,7 @@ figure_kingdome_mounted = {
         enemy_chariot_for_glory { sound:"enemy_chariot_for_glory.wav", text: "#enemy_chariot_for_glory" }
     }
     animations : {
+        cart : { pack:PACK_SPR_MAIN, id:113 }
         // TEMP art: egyptian chariot
         walk : { pack:PACK_ENEMY_EGYPTIAN, id:14, max_frames:12 }
         death : { pack:PACK_ENEMY_EGYPTIAN, id:14, max_frames:12, loop:false }
@@ -1145,6 +1149,7 @@ figure_hittite_chariot = {
         enemy_chariot_for_glory { sound:"enemy_chariot_for_glory.wav", text: "#enemy_chariot_for_glory" }
     }
     animations : {
+        cart : { pack:PACK_SPR_MAIN, id:113 }
         walk : { pack:PACK_ENEMY_HITTITE, id:13, max_frames:12 }
         death : { pack:PACK_ENEMY_HITTITE, id:14, max_frames:12, loop:false }
         attack : { pack:PACK_ENEMY_HITTITE, id:15, max_frames:12 }
@@ -1279,6 +1284,7 @@ figure_hyksos_chariot = {
         enemy_chariot_for_glory { sound:"enemy_chariot_for_glory.wav", text: "#enemy_chariot_for_glory" }
     }
     animations : {
+        cart : { pack:PACK_SPR_MAIN, id:113 }
         walk : { pack:PACK_ENEMY_HYKSOS, id:13, max_frames:12 }
         death : { pack:PACK_ENEMY_HYKSOS, id:14, max_frames:12, loop:false }
         attack : { pack:PACK_ENEMY_HYKSOS, id:15, max_frames:12 }
@@ -1413,6 +1419,7 @@ figure_kushite_chariot = {
         enemy_chariot_for_glory { sound:"enemy_chariot_for_glory.wav", text: "#enemy_chariot_for_glory" }
     }
     animations : {
+        cart : { pack:PACK_SPR_MAIN, id:113 }
         walk : { pack:PACK_ENEMY_KUSHITE, id:13, max_frames:12 }
         death : { pack:PACK_ENEMY_KUSHITE, id:14, max_frames:12, loop:false }
         attack : { pack:PACK_ENEMY_KUSHITE, id:15, max_frames:12 }
@@ -1552,6 +1559,7 @@ figure_libian_chariot = {
         enemy_chariot_for_glory { sound:"enemy_chariot_for_glory.wav", text: "#enemy_chariot_for_glory" }
     }
     animations : {
+        cart : { pack:PACK_SPR_MAIN, id:113 }
         walk : { pack:PACK_ENEMY_LIBIAN, id:13, max_frames:12 }
         death : { pack:PACK_ENEMY_LIBIAN, id:14, max_frames:12, loop:false }
         attack : { pack:PACK_ENEMY_LIBIAN, id:15, max_frames:12 }
@@ -1688,6 +1696,7 @@ figure_nubian_chariot = {
         enemy_chariot_for_glory { sound:"enemy_chariot_for_glory.wav", text: "#enemy_chariot_for_glory" }
     }
     animations : {
+        cart : { pack:PACK_SPR_MAIN, id:113 }
         walk : { pack:PACK_ENEMY_NUBIAN, id:13, max_frames:12 }
         death : { pack:PACK_ENEMY_NUBIAN, id:14, max_frames:12, loop:false }
         attack : { pack:PACK_ENEMY_NUBIAN, id:15, max_frames:12 }
@@ -1828,6 +1837,7 @@ figure_persian_chariot = {
         enemy_chariot_for_glory { sound:"enemy_chariot_for_glory.wav", text: "#enemy_chariot_for_glory" }
     }
     animations : {
+        cart : { pack:PACK_SPR_MAIN, id:113 }
         walk : { pack:PACK_ENEMY_PERSIAN, id:13, max_frames:12 }
         death : { pack:PACK_ENEMY_PERSIAN, id:14, max_frames:12, loop:false }
         attack : { pack:PACK_ENEMY_PERSIAN, id:15, max_frames:12 }
@@ -1955,6 +1965,7 @@ figure_phoenician_chariot = {
         enemy_chariot_for_glory { sound:"enemy_chariot_for_glory.wav", text: "#enemy_chariot_for_glory" }
     }
     animations : {
+        cart : { pack:PACK_SPR_MAIN, id:113 }
         walk : { pack:PACK_ENEMY_PHOENICIAN, id:13, max_frames:12 }
         death : { pack:PACK_ENEMY_PHOENICIAN, id:14, max_frames:12, loop:false }
         attack : { pack:PACK_ENEMY_PHOENICIAN, id:15, max_frames:12 }
@@ -2094,6 +2105,7 @@ figure_roman_chariot = {
         enemy_chariot_for_glory { sound:"enemy_chariot_for_glory.wav", text: "#enemy_chariot_for_glory" }
     }
     animations : {
+        cart : { pack:PACK_SPR_MAIN, id:113 }
         walk : { pack:PACK_ENEMY_ROMAN, id:13, max_frames:12 }
         death : { pack:PACK_ENEMY_ROMAN, id:14, max_frames:12, loop:false }
         attack : { pack:PACK_ENEMY_ROMAN, id:15, max_frames:12 }
@@ -2229,6 +2241,7 @@ figure_seapeople_chariot = {
         enemy_chariot_for_glory { sound:"enemy_chariot_for_glory.wav", text: "#enemy_chariot_for_glory" }
     }
     animations : {
+        cart : { pack:PACK_SPR_MAIN, id:113 }
         walk : { pack:PACK_ENEMY_SEAPEOPLE, id:13, max_frames:12 }
         death : { pack:PACK_ENEMY_SEAPEOPLE, id:14, max_frames:12, loop:false }
         attack : { pack:PACK_ENEMY_SEAPEOPLE, id:15, max_frames:12 }

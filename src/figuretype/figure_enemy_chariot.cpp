@@ -1,7 +1,5 @@
 #include "figure_enemy_chariot.h"
 
-#include "graphics/image.h"
-#include "graphics/image_groups.h"
 #include "js/js_register.h"
 
 std::array<vec2i, 8> ANK_VARIABLE(enemy_chariot_cart_offsets);
@@ -34,7 +32,7 @@ void figure_enemy_chariot::update_chariot_cart() {
         dir = base.figure_image_normalize_direction(base.attack_direction);
     }
 
-    const int cart_base = image_id_from_group(GROUP_FIGURE_CHARIOT_CART);
+    const int cart_base = anim(animkeys().cart).first_img();
     if (cart_base < 0) {
         base.cart_image_id = 0;
         return;

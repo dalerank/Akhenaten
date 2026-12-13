@@ -324,8 +324,6 @@ public:
     // image.c
     void image_set_animation(const animation_t &anim);
     void image_set_animation(const xstring &anim);
-    void image_set_animation(int collection, int group, int offset = 0, int max_frames = 12, int duration = 1,
-      bool loop = true);
     void figure_image_update(bool refresh_only);
     void refresh_image_for_orientation();
     int figure_image_corpse_offset();

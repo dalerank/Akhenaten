@@ -38,6 +38,10 @@ building_temple_complex_osiris {
       statue_2e { id:6, offset:2 }
       statue_2s { id:6, offset:4 }
       statue_2w { id:6, offset:6 }
+      part_0 { id:1 }
+      part_1 { id:2 }
+      part_2 { id:3 }
+      part_upgraded { id:7 }
     }
 
     building_size : 3
@@ -137,6 +141,10 @@ building_temple_complex_osiris {
       statue_2e { id:6, offset:2 }
       statue_2s { id:6, offset:4 }
       statue_2w { id:6, offset:6 }
+      part_0 { id:1 }
+      part_1 { id:2 }
+      part_2 { id:3 }
+      part_upgraded { id:7 }
     }
 
     building_size : 3,
@@ -240,6 +248,10 @@ building_temple_complex_osiris {
       statue_2e { id:6, offset:2 }
       statue_2s { id:6, offset:4 }
       statue_2w { id:6, offset:6 }
+      part_0 { id:1 }
+      part_1 { id:2 }
+      part_2 { id:3 }
+      part_upgraded { id:7 }
     }
 
     building_size : 3
@@ -343,6 +355,10 @@ building_temple_complex_osiris {
       statue_2e { id:6, offset:2 }
       statue_2s { id:6, offset:4 }
       statue_2w { id:6, offset:6 }
+      part_0 { id:1 }
+      part_1 { id:2 }
+      part_2 { id:3 }
+      part_upgraded { id:7 }
     }
 
     building_size : 3
@@ -444,6 +460,10 @@ building_temple_complex_osiris {
       statue_2e { id:6, offset:2 }
       statue_2s { id:6, offset:4 }
       statue_2w { id:6, offset:6 }
+      part_0 { id:1 }
+      part_1 { id:2 }
+      part_2 { id:3 }
+      part_upgraded { id:7 }
     }
 
     building_size : 3

@@ -1,9 +1,7 @@
 ﻿#include "figure/figure.h"
 #include "grid/orientation.h"
 
-#include "graphics/image.h"
 #include "graphics/image_desc.h"
-#include "graphics/image_groups.h"
 #include "graphics/animation.h"
 #include "city/city_figures.h"
 #include "core/stable_array.h"
@@ -77,14 +75,6 @@ void figure::image_set_animation(const animation_t &anim) {
         this->animctx = anim;
         return;
     }
-}
-
-void figure::image_set_animation(int collection, int group, int offset, int max_frames, int duration, bool loop) {
-    animctx.base = image_id_from_group(collection, group);
-    animctx.offset = offset;
-    animctx.max_frames = max_frames;
-    animctx.frame_duration = std::max(1, duration);
-    animctx.loop = loop;
 }
 
 void figure::figure_image_update(bool refresh_only) {

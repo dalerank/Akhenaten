@@ -24,7 +24,6 @@ building/building_farm.cpp -> graphics/image.h
 building/building_farm.cpp -> graphics/view/view.h
 building/building_ferry.cpp -> graphics/image.h
 building/building_fishing_wharf.cpp -> widget/city/ornaments.h
-building/building_food_mill.cpp -> graphics/image_groups.h
 building/building_food_mill.cpp -> graphics/text.h
 building/building_food_mill.cpp -> graphics/view/view.h
 building/building_fort.cpp -> graphics/animation.h
@@ -46,7 +45,6 @@ building/building_impl.cpp -> graphics/elements/tooltip.h
 building/building_impl.cpp -> graphics/image.h
 building/building_impl.cpp -> widget/city/ornaments.h
 building/building_impl.h -> graphics/color.h
-building/building_industry_office.cpp -> graphics/image_groups.h
 building/building_industry_office.cpp -> graphics/text.h
 building/building_industry_office.cpp -> graphics/view/view.h
 building/building_mansion.cpp -> widget/city/ornaments.h
@@ -59,18 +57,7 @@ building/building_shipyard.cpp -> widget/city/ornaments.h
 building/building_static_params.cpp -> graphics/image.h
 building/building_static_params.h -> graphics/animation.h
 building/building_statue.cpp -> graphics/image.h
-building/building_storage_room.cpp -> graphics/image.h
-building/building_storage_yard.cpp -> graphics/elements/button.h
-building/building_storage_yard.cpp -> graphics/elements/image_button.h
-building/building_storage_yard.cpp -> graphics/elements/lang_text.h
-building/building_storage_yard.cpp -> graphics/elements/panel.h
-building/building_storage_yard.cpp -> graphics/image.h
-building/building_storage_yard.cpp -> graphics/image_groups.h
-building/building_storage_yard.cpp -> graphics/text.h
 building/building_storage_yard.cpp -> widget/city/ornaments.h
-building/building_temple_complex.cpp -> graphics/image.h
-building/building_temple_complex.cpp -> graphics/image_groups.h
-building/building_temple_complex.cpp -> graphics/view/lookup.h
 building/building_temple_complex_upgrade.cpp -> graphics/view/lookup.h
 building/building_temple_complex_upgrade.cpp -> graphics/view/view.h
 building/building_wall.cpp -> graphics/image.h
@@ -145,9 +132,7 @@ figure/figure_impl.h -> sound/sound_walker.h
 figure/figure_static_params.h -> graphics/animation.h
 figure/figure_static_params.h -> sound/sound_walker.h
 figure/image.cpp -> graphics/animation.h
-figure/image.cpp -> graphics/image.h
 figure/image.cpp -> graphics/image_desc.h
-figure/image.cpp -> graphics/image_groups.h
 figuretype/animal_crocodile.cpp -> graphics/animation.h
 figuretype/animal_hippo.cpp -> graphics/animation.h
 figuretype/animal_hyena.cpp -> graphics/animation.h
@@ -158,11 +143,6 @@ figuretype/figure_antelope.cpp -> graphics/animation.h
 figuretype/figure_ballista.cpp -> graphics/animkeys.h
 figuretype/figure_bolt.cpp -> graphics/animkeys.h
 figuretype/figure_bubbles.cpp -> graphics/animkeys.h
-figuretype/figure_docker.cpp -> graphics/image.h
-figuretype/figure_docker.cpp -> graphics/image_desc.h
-figuretype/figure_docker.cpp -> graphics/image_groups.h
-figuretype/figure_enemy_chariot.cpp -> graphics/image.h
-figuretype/figure_enemy_chariot.cpp -> graphics/image_groups.h
 figuretype/figure_explosion.cpp -> graphics/animkeys.h
 figuretype/figure_ferry_boat.cpp -> graphics/animkeys.h
 figuretype/figure_fireman.cpp -> graphics/animation.h
@@ -175,8 +155,6 @@ figuretype/figure_kingdome_trader.cpp -> graphics/image.h
 figuretype/figure_kingdome_trader.cpp -> graphics/image_desc.h
 figuretype/figure_missile.cpp -> graphics/animkeys.h
 figuretype/figure_native.cpp -> graphics/animkeys.h
-figuretype/figure_native_trader.cpp -> graphics/image.h
-figuretype/figure_native_trader.cpp -> graphics/image_groups.h
 figuretype/figure_shipwreck.cpp -> graphics/animkeys.h
 figuretype/figure_soldier.cpp -> graphics/image.h
 figuretype/figure_standart_bearer.cpp -> graphics/image.h

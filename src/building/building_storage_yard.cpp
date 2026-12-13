@@ -19,13 +19,6 @@
 #include "core/vec2i.h"
 #include "empire/trade_prices.h"
 #include "game/undo.h"
-#include "graphics/image.h"
-#include "graphics/text.h"
-#include "graphics/image_groups.h"
-#include "graphics/elements/panel.h"
-#include "graphics/elements/button.h"
-#include "graphics/elements/image_button.h"
-#include "graphics/elements/lang_text.h"
 #include "grid/image.h"
 #include "grid/building_tiles.h"
 #include "grid/terrain.h"
@@ -889,7 +882,8 @@ building* building_storage_yard::add_storageyard_space(int x, int y, building* p
     game_undo_add_building(b);
     b->prev_part_building_id = prev->id;
     prev->next_part_building_id = b->id;
-    map_building_tiles_add(b->id, tile2i(x, y), 1, image_id_from_group(GROUP_BUILDING_STORAGE_YARD_SPACE_EMPTY), TERRAIN_BUILDING);
+    map_building_tiles_add(b->id, tile2i(x, y), 1,
+      building_static_params::get(BUILDING_STORAGE_ROOM).animations["space_empty"].first_img(), TERRAIN_BUILDING);
     return b;
 }
 

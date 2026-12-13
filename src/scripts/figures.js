@@ -720,6 +720,8 @@ figure_native = {
 figure_native_trader = {
 	animations : {
 		walk : { pack:PACK_SPR_MAIN, id:45, max_frames:12 }
+		body : { pack:PACK_SPR_MAIN, id:43 }
+		corpse : { pack:PACK_SPR_MAIN, id:44 }
 		cart: { pack:PACK_SPR_MAIN, id:52, max_frames:1 }
 	}
 

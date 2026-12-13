@@ -37,6 +37,8 @@ building_storage_yard {
 building_storage_room {
     city_sound : "storage_yard"
     animations {
+        space_empty { pack: PACK_GENERAL, id: 83 }
+        space_filled { pack: PACK_GENERAL, id: 84 }
     }
 
     building_size: 1

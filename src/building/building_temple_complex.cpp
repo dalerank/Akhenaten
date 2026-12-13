@@ -7,15 +7,12 @@
 #include "figure/action.h"
 #include "figure/figure.h"
 #include "game/undo.h"
-#include "graphics/image.h"
-#include "graphics/image_groups.h"
 #include "game/game_events.h"
 #include "grid/building_tiles.h"
 #include "grid/terrain.h"
 #include "grid/image.h"
 #include "grid/tiles.h"
 #include "grid/property.h"
-#include "graphics/view/lookup.h"
 #include "construction/build_planner.h"
 
 #include <limits>
@@ -171,19 +168,10 @@ void building_temple_complex::preview::setup_preview_graphics(build_planner &pla
 void building_temple_complex::map_add_tiles(e_building_type type, tile2i north_tile, int orientation, building_temple_complex::decoraive_tiles_t& tiles_list) {
     tiles_list.clear();
 
-    int packid = -1;
-    switch (type) {
-    case BUILDING_TEMPLE_COMPLEX_OSIRIS: packid = PACK_TEMPLE_NILE; break;
-    case BUILDING_TEMPLE_COMPLEX_RA: packid = PACK_TEMPLE_RA; break;
-    case BUILDING_TEMPLE_COMPLEX_PTAH: packid = PACK_TEMPLE_PTAH; break;
-    case BUILDING_TEMPLE_COMPLEX_SETH: packid = PACK_TEMPLE_SETH; break;
-    case BUILDING_TEMPLE_COMPLEX_BAST: packid = PACK_TEMPLE_BAST; break;
-        break;
-    }
-
-    int flooring_image_id = image_id_from_group(packid, 4);
-    int statue1_image_id = image_id_from_group(packid, 5);
-    int statue2_image_id = image_id_from_group(packid, 6);
+    const auto& anims = building_static_params::get(type).animations;
+    int flooring_image_id = anims["tiles_0"].first_img();
+    int statue1_image_id = anims["statue_1"].first_img();
+    int statue2_image_id = anims["statue_2n"].first_img();
 
     constexpr int EMPTY______ = std::numeric_limits<int>::min();
 
@@ -529,34 +517,35 @@ tile2i temple_complex_part_target(building *main, int part) {
 
 
 int building_temple_complex::get_temple_complex_part_image(e_building_type type, int part, int orientation, int level) {
-    int packid = -1;
-
     switch (type) {
-    case BUILDING_TEMPLE_COMPLEX_OSIRIS: packid = PACK_TEMPLE_NILE; break;
-    case BUILDING_TEMPLE_COMPLEX_RA: packid = PACK_TEMPLE_RA; break;
-    case BUILDING_TEMPLE_COMPLEX_PTAH: packid = PACK_TEMPLE_PTAH; break;
-    case BUILDING_TEMPLE_COMPLEX_SETH: packid = PACK_TEMPLE_SETH; break;
-    case BUILDING_TEMPLE_COMPLEX_BAST: packid = PACK_TEMPLE_BAST; break;
+    case BUILDING_TEMPLE_COMPLEX_OSIRIS:
+    case BUILDING_TEMPLE_COMPLEX_RA:
+    case BUILDING_TEMPLE_COMPLEX_PTAH:
+    case BUILDING_TEMPLE_COMPLEX_SETH:
+    case BUILDING_TEMPLE_COMPLEX_BAST:
         break;
     default:
-        break;
-    }
-
-    if (packid == -1) {
         return 0;
     }
 
+    const auto& anims = building_static_params::get(type).animations;
     if (level == 0) {
         switch (part) {
-        case 0: return image_id_from_group(packid, 1) + 3 * orientation;
-        case 1: return image_id_from_group(packid, 2) + 3 * orientation;
-        case 2: return image_id_from_group(packid, 3) + 3 * orientation;
+        case 0:
+            return anims["part_0"].first_img() + 3 * orientation;
+        case 1:
+            return anims["part_1"].first_img() + 3 * orientation;
+        case 2:
+            return anims["part_2"].first_img() + 3 * orientation;
         }
     } else if (level == 1) {
         switch (part) {
-        case 0: return image_id_from_group(packid, 1) + orientation;
-        case 1: return image_id_from_group(packid, 7) + orientation;
-        case 2: return image_id_from_group(packid, 7) + 2 + orientation;
+        case 0:
+            return anims["part_0"].first_img() + orientation;
+        case 1:
+            return anims["part_upgraded"].first_img() + orientation;
+        case 2:
+            return anims["part_upgraded"].first_img() + 2 + orientation;
         }
     }
 

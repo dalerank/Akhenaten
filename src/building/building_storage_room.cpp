@@ -2,7 +2,6 @@
 
 #include "building/building_storage_yard.h"
 #include "game/game_events.h"
-#include "graphics/image.h"
 #include "grid/image.h"
 #include "core/calc.h"
 #include "city/city_resource.h"
@@ -44,11 +43,11 @@ const storage_t *building_storage_room::storage() {
 void building_storage_room::set_image(e_resource resource) {
     int image_id;
     if (base.stored_first().value <= 0) {
-        image_id = image_id_from_group(GROUP_BUILDING_STORAGE_YARD_SPACE_EMPTY);
+        image_id = anim("space_empty").first_img();
     } else {
-        image_id = image_id_from_group(GROUP_BUILDING_STORAGE_YARD_SPACE_FILLED) + 4 * (resource - 1)
-                    + resource_image_offset(resource, RESOURCE_IMAGE_STORAGE)
-                    + (int)ceil((float)base.stored_first().value / 100.0f) - 1;
+        image_id = anim("space_filled").first_img() + 4 * (resource - 1)
+                   + resource_image_offset(resource, RESOURCE_IMAGE_STORAGE)
+                   + (int)ceil((float)base.stored_first().value / 100.0f) - 1;
     }
     map_image_set(tile(), image_id);
 }

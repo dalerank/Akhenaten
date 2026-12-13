@@ -19,9 +19,6 @@
 #include "figure/movement.h"
 #include "figure/route.h"
 #include "empire/trader_handler.h"
-#include "graphics/image.h"
-#include "graphics/image_groups.h"
-#include "graphics/image_desc.h"
 #include "grid/road_access.h"
 #include "grid/terrain.h"
 #include "figuretype/figure_trader_ship.h"
@@ -726,10 +723,10 @@ void figure_docker::update_animation() {
     int dir = base.figure_image_normalize_direction(direction() < 8 ? direction() : base.previous_tile_direction);
 
     if (action_state(FIGURE_ACTION_149_CORPSE)) {
-        base.main_image_id = image_id_from_group(PACK_SPR_MAIN, 44);
+        base.main_image_id = anim(animkeys().death).first_img();
         base.cart_image_id = 0;
     } else {
-        base.main_image_id = image_id_from_group(PACK_SPR_MAIN, 43) + dir + 8 * base.animctx.frame;
+        base.main_image_id = anim(animkeys().walk).first_img() + dir + 8 * base.animctx.frame;
     }
 
     if (base.cart_image_id) {

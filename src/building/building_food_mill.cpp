@@ -10,7 +10,6 @@
 #include "figuretype/figure_storageyard_cart.h"
 #include "game/game_config.h"
 #include "game/resource.h"
-#include "graphics/image_groups.h"
 #include "graphics/text.h"
 #include "graphics/view/view.h"
 #include "grid/building_tiles.h"
@@ -41,10 +40,6 @@ constexpr int HALF_ORDER = 1600;
 constexpr int QUARTER_ORDER = 800;
 constexpr int INFINITE = 10000;
 
-int placeholder_tile_image() {
-    return image_id_from_group(GROUP_TERRAIN_OVERLAY_COLORED);
-}
-
 bool is_allowed_getting_source(building &b) {
     return b.type == BUILDING_GRANARY || b.type == BUILDING_STORAGE_YARD || b.type == BUILDING_STORAGE_ROOM;
 }
@@ -56,11 +51,11 @@ void building_food_mill::on_create(int orientation) {
 }
 
 void building_food_mill::on_place_update_tiles(int orientation, int variant) {
-    map_building_tiles_add(id(), tile(), k_size, placeholder_tile_image(), TERRAIN_BUILDING);
+    map_building_tiles_add(id(), tile(), k_size, anim(animkeys().base).first_img(), TERRAIN_BUILDING);
 }
 
 void building_food_mill::update_graphic() {
-    map_building_tiles_add(id(), tile(), k_size, placeholder_tile_image(), TERRAIN_BUILDING);
+    map_building_tiles_add(id(), tile(), k_size, anim(animkeys().base).first_img(), TERRAIN_BUILDING);
     building_impl::update_graphic();
 }
 

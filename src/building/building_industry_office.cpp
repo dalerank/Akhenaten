@@ -2,7 +2,6 @@
 
 #include "building/construction/build_planner.h"
 #include "game/game_config.h"
-#include "graphics/image_groups.h"
 #include "graphics/text.h"
 #include "graphics/view/view.h"
 #include "grid/building_tiles.h"
@@ -13,10 +12,6 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_industry_office);
 
 namespace {
 constexpr int k_size = 2;
-
-int placeholder_tile_image() {
-    return image_id_from_group(GROUP_TERRAIN_OVERLAY_COLORED);
-}
 } // namespace
 
 bool building_industry_office::is_management_active() const {
@@ -48,11 +43,11 @@ bool building_industry_office::add_resource(e_resource resource, int amount, fig
 }
 
 void building_industry_office::on_place_update_tiles(int orientation, int variant) {
-    map_building_tiles_add(id(), tile(), k_size, placeholder_tile_image(), TERRAIN_BUILDING);
+    map_building_tiles_add(id(), tile(), k_size, anim(animkeys().base).first_img(), TERRAIN_BUILDING);
 }
 
 void building_industry_office::update_graphic() {
-    map_building_tiles_add(id(), tile(), k_size, placeholder_tile_image(), TERRAIN_BUILDING);
+    map_building_tiles_add(id(), tile(), k_size, anim(animkeys().base).first_img(), TERRAIN_BUILDING);
     building_impl::update_graphic();
 }
 
