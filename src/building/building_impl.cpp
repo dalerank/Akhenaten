@@ -35,6 +35,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 struct building_ev { building_id bid; };
 ANK_REGISTER_STRUCT_WRITER(building_ev, bid)
@@ -483,6 +484,12 @@ void building_impl::store_resource(e_resource r, int16_t amount) {
 }
 
 bool building_impl::add_resource(e_resource resource, int amount, figure_id fid) {
+    if (resource == RESOURCE_GOLD) {
+        base.deben_storage = 0;
+        es_t(add_resource_ev{id(), (int)resource, amount, (int)fid}, __func__);
+        return std::exchange(base.deben_storage, 0) > 0;
+    }
+
     const int before = stored_amount(resource);
     es_t(add_resource_ev{ id(), (int)resource, amount, (int)fid }, __func__);
     return stored_amount(resource) != before;
