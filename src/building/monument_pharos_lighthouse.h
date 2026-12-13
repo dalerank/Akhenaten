@@ -98,7 +98,7 @@ public:
     int stage() const;
     void set_stage(int stage);
     int spot_work_left(e_figure_type type) const;
-    bool has_free_spot(e_figure_type type) const;
+    virtual bool has_free_spot(e_figure_type type) const override;
     figure_id worker_figure_id() const;
     bool part_has_active_worker() const;
     figure_id mason_waiting_for_block() const;

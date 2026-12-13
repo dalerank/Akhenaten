@@ -14,7 +14,7 @@ struct window_city : public autoconfig_window_t<window_city> {
     void set_stack_flags();
 
     void init_city();
-    void handle_input();
+    void handle_input() override;
 
     static window_city &instance();
     static void show();
