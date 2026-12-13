@@ -254,6 +254,8 @@ localization_en = [
   {key:"#TR_CONFIG_CART_SPEED_DEPENDS_QUANTITY", text:"Cart speed depends from quantity resource"}
   {key:"#TR_CONFIG_CH_CITIZEN_ROAD_OFFSET", text:"Use different offsets for citizens in road"}
   {key:"#TR_CONFIG_CH_WORK_CAMP_ONE_WORKER_PER_MONTH", text:"Work camp spawn one worker per month"}
+  {key:"#TR_CONFIG_CH_WORK_CAMP_DESTINATION_AT_SPAWN", text:"Work camp laborers get their farm or monument when they leave the camp"}
+  {key:"#TR_CONFIG_CH_WORK_CAMP_DISTANCE_SCALED_FARM_WORKERS", text:"Farm laborers from a work camp scale with its distance (2 to 10)"}
   {key:"#TR_CONFIG_CH_CLAY_PIT_FIRE_RISK_REDUCED", text:"Clay pit fire risk reduced"}
   {key:"#TR_CONFIG_CITY_HAS_ANIMALS", text:"City has animals" }
   {key:"#TR_CONFIG_GOLDMINE_REDUCED_PRODUCTION", text:"Gold mine produces at 1/10 worker rate"}

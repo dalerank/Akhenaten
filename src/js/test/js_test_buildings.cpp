@@ -235,6 +235,17 @@ static int __test_building_create_cartpusher_wait_ticks(int bid) {
 }
 ANK_FUNCTION_1(__test_building_create_cartpusher_wait_ticks);
 
+static int __test_building_create_cartpusher_tick_skip(int bid, int amount) {
+    building* b = building_get(bid);
+    if (!b) {
+        return -1;
+    }
+    figure* f = b->dcast()->create_cartpusher(RESOURCE_GRAIN, amount, (e_figure_action)ACTION_20_CARTPUSHER_INITIAL,
+      BUILDING_SLOT_CARTPUSHER);
+    return f ? f->progress_inside_speed : -1;
+}
+ANK_FUNCTION_2(__test_building_create_cartpusher_tick_skip);
+
 static void __test_building_force_road_access(int bid) {
     building* b = building_get(bid);
     if (!b) {

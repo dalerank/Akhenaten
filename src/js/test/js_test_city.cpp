@@ -227,11 +227,26 @@ static void __test_sentiment_set(int value) {
 }
 ANK_FUNCTION_1(__test_sentiment_set);
 
+static int __test_sentiment_religion_contribution() {
+    return city_sentiment().calc_contribution_religion_coverage();
+}
+ANK_FUNCTION(__test_sentiment_religion_contribution);
+
 static int __test_migration_update_status() {
     city_migration().update_status();
     return city_migration().percentage;
 }
 ANK_FUNCTION(__test_migration_update_status);
+
+static int __test_migration_percentage_by_unemployment() {
+    return city_migration().percentage_by_unemployments;
+}
+ANK_FUNCTION(__test_migration_percentage_by_unemployment);
+
+static int __test_migration_send_emigrants(int num_people) {
+    return city_migration().send_emigrants(num_people);
+}
+ANK_FUNCTION_1(__test_migration_send_emigrants);
 
 static int __test_kingdom_rating() {
     return city_kingdome().rating;
@@ -305,6 +320,28 @@ static void __test_set_god_status(int god, int status) {
     city_gods().set_god_known((e_god)god, (e_god_status)status);
 }
 ANK_FUNCTION_2(__test_set_god_status);
+
+static int __test_god_blessing_done(int god) {
+    if (god < 0 || god >= MAX_GODS) {
+        return -1;
+    }
+    return city_gods().gods[god].blessing_done ? 1 : 0;
+}
+ANK_FUNCTION_1(__test_god_blessing_done);
+
+static void __test_set_god_blessing_done(int god, bool done) {
+    if (god < 0 || god >= MAX_GODS) {
+        return;
+    }
+    city_gods().gods[god].blessing_done = done;
+}
+ANK_FUNCTION_2(__test_set_god_blessing_done);
+
+static int __test_building_fire_risk_increase(int bid, int model_fire) {
+    building* b = building_get(bid);
+    return (b && b->is_valid()) ? b->dcast()->get_fire_risk(model_fire) : -1;
+}
+ANK_FUNCTION_2(__test_building_fire_risk_increase);
 
 static int __test_god_coverage_total(int god) {
     if (god < 0 || god >= MAX_GODS) {
