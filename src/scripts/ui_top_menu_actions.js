@@ -163,6 +163,8 @@ function top_menu_new_game(ev) {
 			__game_undo_disable()
 
 			game_mission_options_locked = false
+			window_show_by_id("window_main_menu")
+			window_show_by_id("window_player_selection")
 			window_show_by_id("window_dinasty_menu")
 		},
 		function() {
