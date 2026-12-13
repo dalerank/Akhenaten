@@ -4,6 +4,7 @@
 #include "core/svector.h"
 #include "core/point.h"
 #include "game/game_pool.h"
+#include "game/gods.h"
 
 enum e_temple_compex_upgrade : uint8_t {
     etc_upgrade_altar = 1 << 0,
@@ -12,7 +13,8 @@ enum e_temple_compex_upgrade : uint8_t {
 
 class building_temple_complex : public building_impl {
     using decoraive_tiles_t = svector<int, 128>;
-    using decoraive_tiles_pool_t = mission_permanent_memory_pool<building_temple_complex::decoraive_tiles_t, 2>;
+    using decoraive_tiles_pool_t
+      = mission_permanent_memory_pool<building_temple_complex::decoraive_tiles_t, 2 * MAX_GODS>;
 
 public:
     using inherited = building_impl;
