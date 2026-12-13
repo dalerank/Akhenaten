@@ -121,7 +121,6 @@ reference_mission6 {
         { month: 5, min_funds: 800, name: 'gold_mine_m', action: 'build', type: BUILDING_GOLD_MINE, x: 57, y: 96 },
         { month: 5, min_funds: 800, name: 'road_gold_west', action: 'road', x: 48, y: 83, x2: 44, y2: 83 },
         { month: 5, min_funds: 900, name: 'lots_gold_west', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 44, y: 84, w: 5, h: 2 },
-        { month: 5, min_funds: 900, name: 'shipyard', action: 'build', type: BUILDING_SHIPWRIGHT, x: 58, y: 41 },
         { month: 5, min_funds: 900, name: 'wharf_1', action: 'build', type: BUILDING_FISHING_WHARF, x: 66, y: 43 },
         { month: 5, min_funds: 800, name: 'road_e2', action: 'road', x: 52, y: 48, x2: 69, y2: 48 },
         { month: 5, min_funds: 900, name: 'wharf_2', action: 'build', type: BUILDING_FISHING_WHARF, x: 70, y: 48 },
@@ -130,6 +129,7 @@ reference_mission6 {
         { month: 5, min_funds: 900, name: 'road_wharf_5', action: 'road', x: 53, y: 43, x2: 53, y2: 40 },
         { month: 5, min_funds: 900, name: 'road_wharf_5b', action: 'road', x: 54, y: 40, x2: 55, y2: 40 },
         { month: 5, min_funds: 900, name: 'wharf_5', action: 'build', type: BUILDING_FISHING_WHARF, x: 56, y: 39 },
+        { month: 5, min_funds: 900, name: 'shipyard', action: 'build', type: BUILDING_SHIPWRIGHT, x: 58, y: 41 },
         { month: 5, min_funds: 700, name: 'firehouse_wharf', action: 'build', type: BUILDING_FIREHOUSE, x: 64, y: 45 },
         { month: 5, min_funds: 700, name: 'architect_wharf', action: 'build', type: BUILDING_ARCHITECT_POST, x: 65, y: 45 },
         { month: 5, min_funds: 900, name: 'temple_osiris', action: 'build', type: BUILDING_TEMPLE_OSIRIS, x: 30, y: 51 },
@@ -153,6 +153,8 @@ reference_mission6 {
         { month: 7, min_funds: 900, name: 'shrine_osiris_s6', action: 'build', type: BUILDING_SHRINE_OSIRIS, x: 58, y: 74 },
         { month: 7, min_funds: 900, name: 'shrine_ra_s6', action: 'build', type: BUILDING_SHRINE_RA, x: 59, y: 74 },
         { month: 7, min_funds: 900, name: 'bazaar_s6', action: 'build', type: BUILDING_BAZAAR, x: 64, y: 73 },
+        { month: 7, min_funds: 900, name: 'temple_ra_gold', action: 'build', type: BUILDING_TEMPLE_RA, x: 55, y: 80 },
+        { month: 7, min_funds: 900, name: 'temple_osiris_farm', action: 'build', type: BUILDING_TEMPLE_OSIRIS, x: 30, y: 35 },
         { month: 8, min_funds: 900, name: 'bandstand', action: 'build', type: BUILDING_BANDSTAND, x: 50, y: 53 },
         { month: 8, min_funds: 900, name: 'conservatory', action: 'build', type: BUILDING_CONSERVATORY, x: 49, y: 56 },
 
@@ -208,6 +210,7 @@ reference_mission6 {
         { month: 11, min_funds: 900, name: 'water_w8', action: 'build', type: BUILDING_WATER_SUPPLY, x: 55, y: 66 },
         { month: 11, min_funds: 900, name: 'architect_s4c', action: 'build', type: BUILDING_ARCHITECT_POST, x: 53, y: 64 },
         { month: 11, min_funds: 900, name: 'firehouse_s4c', action: 'build', type: BUILDING_FIREHOUSE, x: 54, y: 64 },
+        { month: 11, min_funds: 900, name: 'temple_ra_s4', action: 'build', type: BUILDING_TEMPLE_RA, x: 57, y: 61 },
 
         { month: 12, min_funds: 900, name: 'road_farm_r60', action: 'road', x: 65, y: 60, x2: 80, y2: 60 },
         { month: 12, min_funds: 800, name: 'work_camp_f1', action: 'build', type: BUILDING_WORK_CAMP, x: 58, y: 58 },
@@ -244,6 +247,8 @@ reference_mission6 {
         { month: 14, pop: 1800, min_funds: 900, name: 'lots_s4_g_statue_1', action: 'build', type: BUILDING_MEDIUM_STATUE, x: 38, y: 71 },
         { month: 14, pop: 1800, min_funds: 900, name: 'lots_s4_g_statue_2', action: 'build', type: BUILDING_MEDIUM_STATUE, x: 49, y: 71 },
         { month: 14, min_funds: 900, name: 'garden_s4_g', action: 'decor', type: BUILDING_GARDENS, x: 33, y: 73, w: 24, h: 1 },
+        { month: 14, min_funds: 900, name: 'temple_osiris_w4', action: 'build', type: BUILDING_TEMPLE_OSIRIS, x: 27, y: 66 },
+        { month: 14, pop: 1800, min_funds: 900, name: 'temple_ra_w5', action: 'build', type: BUILDING_TEMPLE_RA, x: 27, y: 71 },
         { month: 15, min_funds: 1000, name: 'statue_s6', action: 'build', type: BUILDING_MEDIUM_STATUE, x: 63, y: 76 },
         { month: 15, min_funds: 1000, name: 'garden_s6', action: 'decor', type: BUILDING_GARDENS, x: 58, y: 78, w: 16, h: 1 },
 
@@ -258,6 +263,7 @@ reference_mission6 {
         { month: 20, pop: 1200, min_funds: 800, name: 'lots_e3', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 74, y: 71, w: 4, h: 2 },
         { month: 20, pop: 1200, min_funds: 800, name: 'water_e2', action: 'build', type: BUILDING_WATER_SUPPLY, x: 78, y: 71 },
         { month: 20, min_funds: 800, name: 'garden_e', action: 'decor', type: BUILDING_GARDENS, x: 76, y: 67, w: 4, h: 1 },
+        { month: 20, min_funds: 800, name: 'temple_osiris_e', action: 'build', type: BUILDING_TEMPLE_OSIRIS, x: 67, y: 66 },
 
         { month: 19, name: 'dispatch_pottery', action: 'dispatch', resource: RESOURCE_POTTERY },
         { month: 22, name: 'stop_pottery', action: 'import', resource: RESOURCE_POTTERY, amount: 0 },
