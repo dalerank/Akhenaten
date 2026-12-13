@@ -217,7 +217,7 @@ void figure_clear_all() {
         int figure_id = f->id;
         f->clear_impl();
         f->debug_lines_clear();
-        memset(f, 0, sizeof(figure));
+        memset((void*)f, 0, sizeof(figure));
         f->state = FIGURE_STATE_NONE;
         f->id = figure_id;
     }

@@ -354,7 +354,7 @@ static int create_last_image(image_packer& packer, unsigned int remaining_area) 
 }
 
 int image_packer::init(unsigned int num_rectangles, vec2i image_size) {
-    memset(this, 0, sizeof(image_packer));
+    *this = image_packer{};
 
     internal_data = new internal_data_t;
     rects.resize(num_rectangles);
@@ -462,5 +462,5 @@ void image_packer_reset(image_packer &packer) {
         packer.internal_data = nullptr;
     }
     packer.rects.clear();
-    memset(&packer, 0, sizeof(image_packer));
+    packer = image_packer{};
 }

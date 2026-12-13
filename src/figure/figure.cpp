@@ -319,7 +319,7 @@ void figure::figure_delete_UNSAFE() {
 
     int figure_id = id;
     state = FIGURE_STATE_NONE;
-    memset(this, 0, sizeof(figure));
+    memset((void*)this, 0, sizeof(figure));
     id = figure_id;
     map_figure_draw_state_clear(figure_id);
 }

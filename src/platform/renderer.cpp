@@ -731,7 +731,7 @@ void graphics_renderer_interface::create_custom_texture(int type, int width, int
         SDL_DestroyTexture(data.custom_textures[type].texture);
         data.custom_textures[type].texture = 0;
     }
-    memset(&data.custom_textures[type].img, 0, sizeof(data.custom_textures[type].img));
+    data.custom_textures[type].img = image_t{};
 #ifndef __vita__
     if (data.custom_textures[type].buffer) {
         free(data.custom_textures[type].buffer);
@@ -1124,7 +1124,7 @@ static void create_blend_texture(int type) {
     data.custom_textures[type].atlas.texture = data.custom_textures[type].texture;
     data.custom_textures[type].atlas.width = 58;
     data.custom_textures[type].atlas.height = 30;
-    memset(&data.custom_textures[type].img, 0, sizeof(data.custom_textures[type].img));
+    data.custom_textures[type].img = image_t{};
     data.custom_textures[type].img.type = IMAGE_TYPE_ISOMETRIC;
     data.custom_textures[type].img.width = 58;
     data.custom_textures[type].img.height = 30;

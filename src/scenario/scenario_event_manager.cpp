@@ -248,7 +248,7 @@ void event_manager_t::create_good_request(int tag, e_resource r, int amount, int
                                           e_event_trigger_type trigger, int8_t city_id) {
     auto& request = scenario_events_data().event_list.emplace_back();
     int event_id = scenario_events_data().event_list.size() - 1;
-    memset(&request, 0, sizeof(event_ph_t));
+    request = event_ph_t{};
     request.type = EVENT_TYPE_REQUEST;
     request.time.year = simtime().years_since_start();
     request.time.month = simtime().month;
@@ -272,7 +272,7 @@ void event_manager_t::create_good_request(int tag, e_resource r, int amount, int
 void event_manager_t::create_pharaoh_gift(int tag, e_resource r, int amount) {
     auto& event = scenario_events_data().event_list.emplace_back();
     int event_id = scenario_events_data().event_list.size() - 1;
-    memset(&event, 0, sizeof(event_ph_t));
+    event = event_ph_t{};
     event.type = EVENT_TYPE_GIFT_FROM_PHARAOH;
     event.time.year = simtime().years_since_start();
     event.time.month = simtime().month;
@@ -295,7 +295,7 @@ void event_manager_t::create_foreign_army_attack_warning(int tag, int8_t sender_
                                                          int invader) {
     auto& event = scenario_events_data().event_list.emplace_back();
     int event_id = scenario_events_data().event_list.size() - 1;
-    memset(&event, 0, sizeof(event_ph_t));
+    event = event_ph_t{};
     event.type = EVENT_TYPE_FOREIGN_ARMY_ATTACK_WARNING;
     event.time.year = simtime().years_since_start();
     event.time.month = simtime().month;
@@ -313,7 +313,7 @@ void event_manager_t::create_foreign_army_attack_warning(int tag, int8_t sender_
 void event_manager_t::create_distant_battle(int tag, pcstr city, vec2i pos) {
     auto& event = scenario_events_data().event_list.emplace_back();
     int event_id = scenario_events_data().event_list.size() - 1;
-    memset(&event, 0, sizeof(event_ph_t));
+    event = event_ph_t{};
     event.type = EVENT_TYPE_DISTANT_BATTLE;
     event.time.year = simtime().years_since_start();
     event.time.month = simtime().month;
@@ -330,7 +330,7 @@ void event_manager_t::create_distant_battle(int tag, pcstr city, vec2i pos) {
 void event_manager_t::win_distant_battle(int tag, pcstr city, vec2i pos) {
     auto& event = scenario_events_data().event_list.emplace_back();
     int event_id = scenario_events_data().event_list.size() - 1;
-    memset(&event, 0, sizeof(event_ph_t));
+    event = event_ph_t{};
     event.type = EVENT_TYPE_DISTANT_BATTLE_WON;
     event.time.year = simtime().years_since_start();
     event.time.month = simtime().month;
@@ -348,7 +348,7 @@ void event_manager_t::create_chain_event(int tag, e_event_type type, int amount,
                                          int8_t subtype, int8_t city_id, e_event_trigger_type trigger) {
     auto& event = scenario_events_data().event_list.emplace_back();
     int event_id = scenario_events_data().event_list.size() - 1;
-    memset(&event, 0, sizeof(event_ph_t));
+    event = event_ph_t{};
     event.type = type;
     event.amount.value = amount;
     event.amount.f_fixed = (int16_t)amount;
@@ -378,7 +378,7 @@ int event_manager_t::create_invasion(const invasion_event_desc &desc) {
     }
     auto& event = scenario_events_data().event_list.emplace_back();
     const int event_id = scenario_events_data().event_list.size() - 1;
-    memset(&event, 0, sizeof(event_ph_t));
+    event = event_ph_t{};
     event.type = EVENT_TYPE_INVASION;
     event.event_id = event_id;
     event.tag_id = desc.tag;
@@ -484,7 +484,7 @@ void event_manager_t::editor_fill_from_event(const event_ph_t& e, editor_request
 }
 
 void event_manager_t::editor_apply_to_event(event_ph_t& e, const editor_request* in, int event_id, int tag_id) {
-    memset(&e, 0, sizeof(event_ph_t));
+    e = event_ph_t{};
     e.type = EVENT_TYPE_REQUEST;
     e.event_id = event_id;
     e.tag_id = (uint16_t)tag_id;
@@ -652,7 +652,7 @@ event_ph_t* event_manager_t::create(const event_ph_t* parent) {
 
     // if parent event is supplied, clone it into the new event
     if (parent != nullptr) {
-        memcpy(&new_event, parent, sizeof(event_ph_t));
+        new_event = *parent;
     }
 
     new_event.event_id = event_id;

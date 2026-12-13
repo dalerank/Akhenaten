@@ -74,7 +74,7 @@ void game_undo_add_building(building* b) {
         for (int i = 0; i < MAX_UNDO_BUILDINGS; i++) {
             if (!data.buildings[i].id) {
                 data.num_buildings++;
-                memcpy(&data.buildings[i], b, sizeof(building));
+                memcpy((void*)&data.buildings[i], b, sizeof(building));
                 return;
             }
         }
@@ -86,7 +86,7 @@ void game_undo_adjust_building(building* b) {
     for (int i = 0; i < MAX_UNDO_BUILDINGS; i++) {
         if (data.buildings[i].id == b->id) {
             // found! update the building now
-            memcpy(&data.buildings[i], b, sizeof(building));
+            memcpy((void*)&data.buildings[i], b, sizeof(building));
         }
     }
 }
@@ -241,7 +241,7 @@ void game_undo_perform() {
                 if (data.buildings[i].is_house() ) {
                     restore_housing(&data.buildings[i]);
                 } else {
-                    memcpy(b, &data.buildings[i], sizeof(building));
+                    memcpy((void*)b, &data.buildings[i], sizeof(building));
                     b->reset_impl();
                     building_index().note(*b);
                     if (b->type == BUILDING_STORAGE_YARD || b->type == BUILDING_GRANARY) {
