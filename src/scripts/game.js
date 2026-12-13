@@ -57,7 +57,7 @@ game = extend({}, {
     init_editor: __game_init_editor
     exit_editor: __game_exit_editor
     editor_is_active: __editor_is_active
-    last_advisor: ADVISOR_NONE
+    last_advisor: ADVISOR_LABOR
 })
 
 screen = extend(__screen, {
