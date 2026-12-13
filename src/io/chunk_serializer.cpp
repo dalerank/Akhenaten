@@ -439,25 +439,30 @@ void ChunkSerializer::warn_unknown_svx_sections(const svx::section_list& section
     }
 }
 
-bool ChunkSerializer::apply_svx_chunk_state(file_chunk_t* chunk) {
+bool ChunkSerializer::check_required_chunks() {
+    int missing_required = 0;
+    for (int i = 0; i < num_chunks(); ++i) {
+        const file_chunk_t& chunk = file_chunks.at(i);
+        if (chunk.VALID && !chunk.present && !chunk.iob->is_optional()) {
+            logs::error("Unable to read file [%s], required chunk [%s] is missing.", file_path.c_str(), chunk.name);
+            missing_required++;
+        }
+    }
+    return missing_required == 0;
+}
+
+void ChunkSerializer::apply_svx_chunk_state(file_chunk_t* chunk) {
     if (!chunk->VALID) {
-        return true;
+        return;
     }
 
     if (chunk->present) {
         chunk->iob->read();
-        return true;
-    }
-
-    if (!chunk->iob->is_optional()) {
-        logs::error("Unable to read file [%s], required chunk [%s] is missing.",
-                    file_path.c_str(), chunk->name);
-        return false;
+        return;
     }
 
     logs::info("chunk [%s] missing from [%s], defaults applied", chunk->name, file_path.c_str());
     chunk->iob->load_defaults();
-    return true;
 }
 
 bool ChunkSerializer::unserialize_sectioned(vfs::reader reader, void (*init_schema)(e_file_format _format, const int _version)) {
@@ -509,11 +514,13 @@ bool ChunkSerializer::unserialize_sectioned(vfs::reader reader, void (*init_sche
 
     warn_unknown_svx_sections(sections);
 
+    if (!check_required_chunks()) {
+        clear();
+        return false;
+    }
+
     for (int i = 0; i < num_chunks(); ++i) {
-        if (!apply_svx_chunk_state(&file_chunks.at(i))) {
-            clear();
-            return false;
-        }
+        apply_svx_chunk_state(&file_chunks.at(i));
     }
 
     logs::info("File read successful: %s %i@ --- CONTAINER rev %u, VERSION %i, %u sections (%d missing) ---",

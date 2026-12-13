@@ -77,7 +77,8 @@ private:
     bool write_svx_section(svx::byte_sink& out, const file_chunk_t* chunk, int index, pcstr debug_path);
     const svx::section_info* find_svx_section(const svx::section_list& sections, pcstr name, int* out_matches);
     void warn_unknown_svx_sections(const svx::section_list& sections);
-    bool apply_svx_chunk_state(file_chunk_t* chunk);
+    bool check_required_chunks();
+    void apply_svx_chunk_state(file_chunk_t* chunk);
 
     bool serialize_sectioned(svx::byte_sink& out, pcstr debug_path);
     bool unserialize_sectioned(vfs::reader reader, void (*init_schema)(e_file_format _format, const int _version));
