@@ -49,7 +49,7 @@ void platform_append_startup_log(pcstr message) {
 }
 
 void platform_hide_startup_log() {
-    android_set_startup_log_visible(0);
+    android_finish_startup_log();
 }
 
 bool platform_run_main_loop(platform_pump_frame_cb pump_frame, platform_should_continue_cb should_continue) {

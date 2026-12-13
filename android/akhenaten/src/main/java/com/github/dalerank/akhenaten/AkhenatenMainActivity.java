@@ -164,10 +164,20 @@ public class AkhenatenMainActivity extends SDLActivity {
         });
     }
 
-    @SuppressWarnings("unused")
     public void setStartupLogVisible(boolean visible) {
         startupLogVisible = visible;
         runOnUiThread(this::updateStartupLogVisibility);
+    }
+
+    @SuppressWarnings("unused")
+    public void finishStartupLog() {
+        startupLogVisible = false;
+        runOnUiThread(() -> {
+            updateStartupLogVisibility();
+            if (startupLogToggleButton != null) {
+                startupLogToggleButton.setVisibility(Button.GONE);
+            }
+        });
     }
 
     private void updateStartupLogVisibility() {

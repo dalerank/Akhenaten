@@ -97,11 +97,10 @@ void android_append_startup_log(const char *message)
     jni_destroy_function_handler(&handler);
 }
 
-void android_set_startup_log_visible(int visible)
-{
+void android_finish_startup_log() {
     jni_function_handler handler;
-    if (jni_get_method_handler(CLASS_AKHENATEN_ACTIVITY, "setStartupLogVisible", "(Z)V", &handler)) {
-        handler.env->CallVoidMethod(handler.activity, handler.method, visible ? JNI_TRUE : JNI_FALSE);
+    if (jni_get_method_handler(CLASS_AKHENATEN_ACTIVITY, "finishStartupLog", "()V", &handler)) {
+        handler.env->CallVoidMethod(handler.activity, handler.method);
     }
     jni_destroy_function_handler(&handler);
 }
