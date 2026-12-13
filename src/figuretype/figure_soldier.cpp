@@ -255,11 +255,11 @@ void figure_soldier::goback_to_fort() {
         return;
     }
 
-    if (action_state(FIGURE_ACTION_148_FLEEING)) {
+    if (action_state(ACTION_1_SOLDIER_GOING_TO_FORT) || action_state(ACTION_18_SOLDIER_ON_SHIP)) {
         return;
     }
 
-    advance_action(FIGURE_ACTION_148_FLEEING);
+    advance_action(ACTION_1_SOLDIER_GOING_TO_FORT);
     route_remove();
 }
 
