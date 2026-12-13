@@ -190,6 +190,14 @@ game_features {
     @gameui_show_delivery_paths {}
     @gameui_flat_buildings {}
     @gameui_highlight_top_menu_hover {}
+    @gameopt_unlock_all_campaigns {}
+    @gameplay_brewery_requires_water {}
+    @gameplay_change_new_tax_collection_system {}
+    @gameplay_change_well_radius_depends_moisture {}
+    @gameplay_copper_mine_can_build_near_mountains {}
+    @gameui_complete_ratings_columns {}
+    @gameui_overlay_show_gray_buildings {}
+    @gameui_rotate_manually {}
     @count { get: __game_features_count }
 }
 
