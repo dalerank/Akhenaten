@@ -33,7 +33,7 @@
 #include "grid/terrain.h"
 #include "grid/water_supply.h"
 #include "city/labor_category.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "input/keys.h"
 
 e_advisor_tokens_t ANK_CONFIG_ENUM(e_advisor_tokens);

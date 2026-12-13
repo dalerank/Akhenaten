@@ -6,7 +6,7 @@
 #include "figure/figure.h"
 #include "figure/figure_static_params.h"
 #include "core/frame_hooks.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/render_queue.h"
 #include "graphics/image.h"
 #include "grid/architect_reach.h"

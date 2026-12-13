@@ -15,7 +15,7 @@
 #include "city/city_resource.h"
 #include "figure/figure_names.h"
 #include "figure/cart_images.h"
-#include "graphics/animkeys.h"
+#include "core/animkeys.h"
 #include "game/localization.h"
 #include "graphics/elements/ui.h"
 #include "grid/grid.h"

@@ -14,7 +14,7 @@
 #include "figuretype/figure_stonemason.h"
 #include "figuretype/figure_tomb_artisan.h"
 #include "game/undo.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/image.h"
 #include "grid/building.h"
 #include "grid/building_tiles.h"

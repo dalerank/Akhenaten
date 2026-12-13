@@ -2,7 +2,7 @@
 
 #include "building/building.h"
 #include "core/tokenum.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "grid/orientation.h"
 #include "grid/point.h"
 #include "grid/terrain.h"

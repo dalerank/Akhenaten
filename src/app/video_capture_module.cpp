@@ -9,7 +9,7 @@
 #include "core/frame_hooks.h"
 #include "core/thread_pools.h"
 #include "game/game_events.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/screen.h"
 #include "io/movie_writer.h"
 #include "js/js_events.h"

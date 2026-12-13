@@ -2,7 +2,7 @@
 
 #include "core/hvector.h"
 #include "core/vec2i.h"
-#include "graphics/color.h"
+#include "core/color.h"
 
 #include <cstdint>
 #include <string_view>

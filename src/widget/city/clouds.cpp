@@ -12,7 +12,7 @@
 #include "game/simulation.h"
 #include "io/chunk_serializer.h"
 #include "io/gamestate/presentation_chunks.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/image.h"
 #include "graphics/view/view.h"
 #include "graphics/view/zoom.h"

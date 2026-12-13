@@ -3,7 +3,7 @@
 #include "building/building.h"
 #include "building/building_type.h"
 #include "figure/figure.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/render_queue.h"
 #include "graphics/image.h"
 #include "graphics/image_groups.h"

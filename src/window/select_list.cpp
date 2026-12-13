@@ -1,6 +1,6 @@
 #include "select_list.h"
 
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/elements/button.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/elements/panel.h"

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "graphics/color.h"
+#include "core/color.h"
 #include "core/string.h"
 #include "core/hvector.h"
 #include "core/typename.h"

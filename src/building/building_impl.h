@@ -2,7 +2,7 @@
 
 #include "building_fwd.h"
 #include "building_planer_renderer.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "overlays/city_overlay_fwd.h"
 #include "core/string.h"
 #include "figure/figure_type.h"

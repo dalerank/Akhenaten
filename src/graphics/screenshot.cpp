@@ -7,7 +7,7 @@
 #include "core/buffer.h"
 #include "core/string.h"
 #include "core/log.h"
-#include "color.h"
+#include "core/color.h"
 #include "game/game_config.h"
 #include "core/vfs/vfs.h"
 #include "grid/grid.h"

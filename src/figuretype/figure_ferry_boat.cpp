@@ -8,7 +8,7 @@
 #include "grid/road_access.h"
 #include "grid/routing/routing.h"
 #include "grid/terrain.h"
-#include "graphics/animkeys.h"
+#include "core/animkeys.h"
 #include "game/game_events.h"
 #include "js/js_register.h"
 #include "figuretype/figure_cartpusher.h"

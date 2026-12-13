@@ -6,7 +6,7 @@
 #include "city/city.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
-#include "graphics/animkeys.h"
+#include "core/animkeys.h"
 #include "graphics/animation.h"
 #include "js/js_game.h"
 #include "widget/widget_city.h"

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/window.h"
 
 enum cursor_shape {

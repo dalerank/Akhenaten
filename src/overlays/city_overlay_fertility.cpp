@@ -7,7 +7,7 @@
 #include "grid/building.h"
 #include "grid/terrain.h"
 #include "grid/image.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/render_queue.h"
 #include "graphics/image.h"
 #include "grid/point.h"

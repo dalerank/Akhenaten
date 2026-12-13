@@ -4,7 +4,7 @@
 #include "core/memory_manager.h"
 #include "image.h"
 #include "js/js_register.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/font_raster.h"
 #include "graphics/imagepak_holder.h"
 #include "graphics/render_device.h"

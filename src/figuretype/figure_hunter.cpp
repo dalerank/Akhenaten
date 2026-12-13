@@ -4,7 +4,7 @@
 #include "core/calc.h"
 #include "grid/figure.h"
 #include "grid/routing/routing.h"
-#include "graphics/animkeys.h"
+#include "core/animkeys.h"
 #include "figuretype/figure_animal.h"
 #include "figuretype/figure_missile.h"
 #include "figuretype/animal_ostrich.h"

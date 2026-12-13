@@ -18,7 +18,7 @@
 #include "figuretype/figure_mummy.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "game/game_events.h"
-#include "graphics/animkeys.h"
+#include "core/animkeys.h"
 #include "game/resource.h"
 #include "grid/grid.h"
 #include "grid/road_access.h"

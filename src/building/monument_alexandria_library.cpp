@@ -18,7 +18,7 @@
 #include "game/simulation_time.h"
 #include "game/resource.h"
 #include "game/undo.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/graphics.h"
 #include "grid/building.h"
 #include "grid/building_tiles.h"

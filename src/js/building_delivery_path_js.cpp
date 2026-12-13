@@ -12,7 +12,7 @@
 #include "figure/figure.h"
 #include "figure/figure_type.h"
 #include "graphics/painter.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/image.h"
 #include "graphics/image_groups.h"
 #include "graphics/view/view.h"

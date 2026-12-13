@@ -11,7 +11,7 @@
 #include "core/calc.h"
 #include "core/vfs/dir.h"
 #include "graphics/animation.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "building/building_type.h"
 #include "overlays/city_overlay_fwd.h"
 #include "figure/action.h"

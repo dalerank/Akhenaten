@@ -7,7 +7,7 @@
 #include "core/random.h"
 #include "figure/figure.h"
 #include "game/game_config.h"
-#include "graphics/animkeys.h"
+#include "core/animkeys.h"
 #include "js/js_register.h"
 #include "scenario/scenario.h"
 

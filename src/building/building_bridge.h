@@ -1,7 +1,7 @@
 #pragma once
 
 #include "building/building.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/view/view.h"
 
 #include <stdint.h>

@@ -18,7 +18,7 @@
 #include "game/game_events.h"
 #include "game/resource.h"
 #include "game/undo.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/graphics.h"
 #include "graphics/image.h"
 #include "grid/building.h"

@@ -4,7 +4,7 @@
 #include "core/vec2i.h"
 #include "core/svector.h"
 #include "grid/point.h"
-#include "graphics/color.h"
+#include "core/color.h"
 
 enum e_granary_task {
     GRANARY_TASK_NONE = 0,

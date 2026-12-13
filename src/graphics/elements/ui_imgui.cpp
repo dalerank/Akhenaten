@@ -1,6 +1,6 @@
 #include "graphics/elements/ui_imgui.h"
 
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/render_device.h"
 #include "graphics/render_stats.h"
 #include "core/system_time.h"

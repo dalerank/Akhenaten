@@ -2,7 +2,7 @@
 
 #include "core/vec2i.h"
 #include "graphics/animation.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "window/autoconfig_window.h"
 
 constexpr int MINIMAP_X_OFFSET = 8;

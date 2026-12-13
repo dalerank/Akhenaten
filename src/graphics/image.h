@@ -3,7 +3,7 @@
 #include "core/encoding.h"
 #include "core/xstring.h"
 #include "core/vec2i.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/image_desc.h"
 #include "graphics/image_groups.h"
 #include "graphics/texture_handle.h"

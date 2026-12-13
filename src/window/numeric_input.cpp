@@ -1,7 +1,7 @@
 #include "numeric_input.h"
 
 #include "graphics/font.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/elements/ui.h"
 #include "graphics/elements/ui_imgui.h"
 #include "graphics/elements/lang_text.h"

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/view/view.h"
 #include "building/building_type.h"
 #include "graphics/animation.h"

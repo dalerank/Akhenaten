@@ -2,7 +2,7 @@
 
 #include "core/archive.h"
 #include "graphics/image_desc.h"
-#include "graphics/animkeys.h"
+#include "core/animkeys.h"
 #include "core/system_time.h"
 
 struct animation_t {

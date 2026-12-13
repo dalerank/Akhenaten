@@ -1,7 +1,7 @@
 #pragma once
 
 #include "grid/point.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "core/svector.h"
 
 #include "city/tile_draw.h"

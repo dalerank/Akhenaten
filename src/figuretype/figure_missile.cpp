@@ -3,7 +3,7 @@
 
 #include "grid/figure.h"
 #include "game/sound_effect.h"
-#include "graphics/animkeys.h"
+#include "core/animkeys.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
 #include "figure/combat.h"

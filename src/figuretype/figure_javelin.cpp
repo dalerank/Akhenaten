@@ -4,7 +4,7 @@
 #include "city/city_figures.h"
 #include "figure/formation.h"
 #include "figuretype/figure_native.h"
-#include "graphics/animkeys.h"
+#include "core/animkeys.h"
 #include "grid/figure.h"
 #include "js/js_register.h"
 

@@ -19,7 +19,7 @@
 #include "grid/grid.h"
 #include "grid/terrain.h"
 #include "io/io_buffer.h"
-#include "graphics/animkeys.h"
+#include "core/animkeys.h"
 #include "sound/sound_walker.h"
 #include "graphics/view/view.h"
 #include "core/object_property.h"

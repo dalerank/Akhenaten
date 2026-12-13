@@ -1,6 +1,6 @@
 #pragma once
 
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/font.h"
 #include "core/xstring.h"
 #include "core/vec2i.h"

@@ -1,7 +1,7 @@
 #include "allowed_buildings.h"
 
 #include "graphics/font.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/elements/button.h"
 #include "graphics/elements/ui.h"
 #include "graphics/screen.h"

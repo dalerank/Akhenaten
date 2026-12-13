@@ -2,7 +2,7 @@
 
 #include "core/svector.h"
 #include "game/game_config.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/elements/ui.h"
 #include "graphics/screen.h"
 #include "graphics/text.h"

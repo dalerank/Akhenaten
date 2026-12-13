@@ -3,7 +3,7 @@
 #include "content/file_formats.h"
 #include "core/string.h"
 #include "core/vec2i.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/texture_handle.h"
 
 #include <cstdint>

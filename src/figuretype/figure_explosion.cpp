@@ -1,7 +1,7 @@
 #include "figure_explosion.h"
 
 #include "core/profiler.h"
-#include "graphics/animkeys.h"
+#include "core/animkeys.h"
 #include "js/js_register.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_explosion);

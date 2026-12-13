@@ -12,7 +12,7 @@
 #include "figuretype/figure_carpenter.h"
 #include "figuretype/figure_stonemason.h"
 #include "game/undo.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "grid/building_tiles.h"
 #include "grid/grid.h"
 #include "grid/terrain.h"

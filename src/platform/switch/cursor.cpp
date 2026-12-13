@@ -1,7 +1,7 @@
 #include "platform/cursor.h"
 
 #include "app/app.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "platform/arguments.h"
 #include "switch.h"
 

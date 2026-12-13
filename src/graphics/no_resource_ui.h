@@ -2,7 +2,7 @@
 
 #include "core/cstring.h"
 #include "core/vec2i.h"
-#include "graphics/color.h"
+#include "core/color.h"
 #include "graphics/image.h"
 
 struct painter;

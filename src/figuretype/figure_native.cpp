@@ -8,7 +8,7 @@
 #include "figure/formation.h"
 #include "figure/movement.h"
 #include "figure/route.h"
-#include "graphics/animkeys.h"
+#include "core/animkeys.h"
 #include "grid/terrain.h"
 #include "js/js_register.h"
 

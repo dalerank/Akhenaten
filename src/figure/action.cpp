@@ -14,7 +14,7 @@
 #include "figure/figure.h"
 #include "figuretype/figure_enemy.h"
 #include "game/game_config.h"
-#include "graphics/animkeys.h"
+#include "core/animkeys.h"
 #include "graphics/image_desc.h"
 #include "grid/road_access.h"
 
