@@ -117,7 +117,7 @@ vec2i dispatched_army_t::get_current_position() const {
     }
     
     if (state >= state_returning) {
-        int reverse_index = path.size() - 1 - position_index;
+        int reverse_index = static_cast<int>(path.size()) - 1 - position_index;
         return path[reverse_index];
     } else {
         uint8_t safe_index = std::min(position_index, (uint8_t)(path.size() - 1));

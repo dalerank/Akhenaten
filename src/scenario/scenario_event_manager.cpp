@@ -247,7 +247,7 @@ void event_manager_t::load_custom_map_events(const mission_id_t& missionid) {
 void event_manager_t::create_good_request(int tag, e_resource r, int amount, int months_initial, int8_t subtype,
                                           e_event_trigger_type trigger, int8_t city_id) {
     auto& request = scenario_events_data().event_list.emplace_back();
-    int event_id = scenario_events_data().event_list.size() - 1;
+    int event_id = static_cast<int>(scenario_events_data().event_list.size()) - 1;
     request = event_ph_t{};
     request.type = EVENT_TYPE_REQUEST;
     request.time.year = simtime().years_since_start();
@@ -271,7 +271,7 @@ void event_manager_t::create_good_request(int tag, e_resource r, int amount, int
 
 void event_manager_t::create_pharaoh_gift(int tag, e_resource r, int amount) {
     auto& event = scenario_events_data().event_list.emplace_back();
-    int event_id = scenario_events_data().event_list.size() - 1;
+    int event_id = static_cast<int>(scenario_events_data().event_list.size()) - 1;
     event = event_ph_t{};
     event.type = EVENT_TYPE_GIFT_FROM_PHARAOH;
     event.time.year = simtime().years_since_start();
@@ -294,7 +294,7 @@ void event_manager_t::create_pharaoh_gift(int tag, e_resource r, int amount) {
 void event_manager_t::create_foreign_army_attack_warning(int tag, int8_t sender_faction, int months_initial,
                                                          int invader) {
     auto& event = scenario_events_data().event_list.emplace_back();
-    int event_id = scenario_events_data().event_list.size() - 1;
+    int event_id = static_cast<int>(scenario_events_data().event_list.size()) - 1;
     event = event_ph_t{};
     event.type = EVENT_TYPE_FOREIGN_ARMY_ATTACK_WARNING;
     event.time.year = simtime().years_since_start();
@@ -312,7 +312,7 @@ void event_manager_t::create_foreign_army_attack_warning(int tag, int8_t sender_
 
 void event_manager_t::create_distant_battle(int tag, pcstr city, vec2i pos) {
     auto& event = scenario_events_data().event_list.emplace_back();
-    int event_id = scenario_events_data().event_list.size() - 1;
+    int event_id = static_cast<int>(scenario_events_data().event_list.size()) - 1;
     event = event_ph_t{};
     event.type = EVENT_TYPE_DISTANT_BATTLE;
     event.time.year = simtime().years_since_start();
@@ -329,7 +329,7 @@ void event_manager_t::create_distant_battle(int tag, pcstr city, vec2i pos) {
 
 void event_manager_t::win_distant_battle(int tag, pcstr city, vec2i pos) {
     auto& event = scenario_events_data().event_list.emplace_back();
-    int event_id = scenario_events_data().event_list.size() - 1;
+    int event_id = static_cast<int>(scenario_events_data().event_list.size()) - 1;
     event = event_ph_t{};
     event.type = EVENT_TYPE_DISTANT_BATTLE_WON;
     event.time.year = simtime().years_since_start();
@@ -347,7 +347,7 @@ void event_manager_t::win_distant_battle(int tag, pcstr city, vec2i pos) {
 void event_manager_t::create_chain_event(int tag, e_event_type type, int amount, e_resource resource,
                                          int8_t subtype, int8_t city_id, e_event_trigger_type trigger) {
     auto& event = scenario_events_data().event_list.emplace_back();
-    int event_id = scenario_events_data().event_list.size() - 1;
+    int event_id = static_cast<int>(scenario_events_data().event_list.size()) - 1;
     event = event_ph_t{};
     event.type = type;
     event.amount.value = amount;
@@ -377,7 +377,7 @@ int event_manager_t::create_invasion(const invasion_event_desc &desc) {
         return -1;
     }
     auto& event = scenario_events_data().event_list.emplace_back();
-    const int event_id = scenario_events_data().event_list.size() - 1;
+    const int event_id = static_cast<int>(scenario_events_data().event_list.size()) - 1;
     event = event_ph_t{};
     event.type = EVENT_TYPE_INVASION;
     event.event_id = event_id;
@@ -647,7 +647,7 @@ event_ph_t* event_manager_t::create(const event_ph_t* parent) {
     }
 
     data.event_list.push_back({});
-    int event_id = data.event_list.size() - 1;
+    int event_id = static_cast<int>(data.event_list.size()) - 1;
     event_ph_t& new_event = data.event_list.back();
 
     // if parent event is supplied, clone it into the new event

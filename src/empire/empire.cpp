@@ -236,7 +236,7 @@ bool empire_t::can_export_resource(e_resource resource, bool check_if_open) {
 int empire_t::get_city_for_object(int empire_object_id) const {
     for (auto &city: cities) {
         if (city.in_use && city.empire_object_id == empire_object_id) {
-            return std::distance(cities, &city);
+            return static_cast<int>(std::distance(cities, &city));
         }
     }
     return 0;
@@ -313,7 +313,7 @@ bool empire_t::is_trade_route_open(int route_id) {
 int empire_t::get_city_for_trade_route(int route_id) {
     for (auto &city: cities) {
         if (city.in_use && city.route_id == route_id) {
-            return std::distance(cities, &city);
+            return static_cast<int>(std::distance(cities, &city));
         }
     }
     return -1;
@@ -324,7 +324,7 @@ int empire_t::get_city_vulnerable() {
     for (auto &city: cities) {
         if (city.in_use) {
             if (city.type == EMPIRE_CITY_FOREIGN_TRADING) {
-                index = std::distance(cities, &city);
+                index = static_cast<int>(std::distance(cities, &city));
             }
         }
     }
@@ -588,5 +588,5 @@ bool empire_t::generate_trader_from(empire_city& city) {
         return false;
     }
 
-    return empire_traders().send_trader(std::distance(cities, &city));
+    return empire_traders().send_trader(static_cast<int>(std::distance(cities, &city)));
 }

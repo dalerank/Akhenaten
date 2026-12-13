@@ -313,7 +313,8 @@ void city_kingdome_t::advance_year() {
         }
     } else {
         const auto& tribute_penalties = params().tribute_not_paid_years_penalty;
-        int years_missed = std::clamp<int>(finance.tribute_not_paid_total_years, 0, tribute_penalties.size() - 1);
+        int years_missed
+          = std::clamp<int>(finance.tribute_not_paid_total_years, 0, static_cast<int>(tribute_penalties.size()) - 1);
         r += tribute_penalties[years_missed];
     }
 
