@@ -169,7 +169,11 @@ void reference_governor_t::check_defense(reference_playthrough_t& ref) {
                 best = distance;
             }
         }
-        if (!target || (engaged && calc_maximum_distance(m->standard_tile, target->tile) <= _rules.retarget_distance)) {
+        if (!target || m->has_low_morale()) {
+            continue;
+        }
+        if (engaged && !m->is_at_fort
+            && calc_maximum_distance(m->standard_tile, target->tile) <= _rules.retarget_distance) {
             continue;
         }
         events::emit(event_player_formation_move_to{m->id, target->tile});
