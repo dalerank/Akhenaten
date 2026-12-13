@@ -15,9 +15,11 @@ struct reference_governor_rules_t {
     int shortage_days;
     int import_pause_below;
     int import_resume_above;
+    int defend_city;
+    int retarget_distance;
 };
 ANK_CONFIG_STRUCT(reference_governor_rules_t, fire_cover_radius, collapse_cover_radius, place_radius, reclear_ruins,
-  shortage_unemployment, shortage_days, import_pause_below, import_resume_above)
+  shortage_unemployment, shortage_days, import_pause_below, import_resume_above, defend_city, retarget_distance)
 
 class reference_playthrough_t;
 
@@ -41,6 +43,7 @@ private:
     void cover_damage(reference_playthrough_t& ref, const damage_t& damage);
     void check_funds(reference_playthrough_t& ref);
     void check_labour(reference_playthrough_t& ref);
+    void check_defense(reference_playthrough_t& ref);
 
     template <typename... Args>
     void report(reference_playthrough_t& ref, pcstr rule, pcstr fmt, const Args&... args) const;
@@ -48,6 +51,7 @@ private:
     reference_governor_rules_t _rules = {};
     bool _active = false;
     bool _imports_paused = false;
+    bool _defending = false;
     int _shortage_days = 0;
     svector<damage_t, 32> _damage;
 };

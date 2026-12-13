@@ -6,8 +6,13 @@
 #include "city/city_labor.h"
 #include "city/city_maintenance.h"
 #include "core/calc.h"
+#include "figure/formation.h"
 #include "game/game_events.h"
 #include "game/reference_playthrough.h"
+#include "grid/routing/routing.h"
+#include "scenario/invasion_auto_resolve.h"
+
+#include <vector>
 
 static void reference_governor_subscribe_events() {
     events::subscribe([](event_fire_damage ev) { reference_playthrough().governor().on_damage(ev.bid, true); });
@@ -28,6 +33,7 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _rules = rules;
     _active = true;
     _imports_paused = false;
+    _defending = false;
     _shortage_days = 0;
     _damage.clear();
 }
@@ -114,6 +120,63 @@ void reference_governor_t::check_labour(reference_playthrough_t& ref) {
     }
 }
 
+void reference_governor_t::check_defense(reference_playthrough_t& ref) {
+    if (!_rules.defend_city) {
+        return;
+    }
+    std::vector<formation*> enemies;
+    std::vector<formation*> companies;
+    formations().foreach ([&](formation* m) {
+        if (m->num_figures <= 0 || m->is_herd) {
+            return;
+        }
+        if (!m->own_batalion) {
+            if (!invasion_auto_resolve().is_formation_frozen(m)) {
+                enemies.push_back(m);
+            }
+        } else if (!m->in_distant_battle && m->request_event_id < 0 && !m->cursed_by_seth) {
+            companies.push_back(m);
+        }
+    });
+
+    if (enemies.empty()) {
+        if (!_defending) {
+            return;
+        }
+        _defending = false;
+        for (formation* m : companies) {
+            if (!m->is_at_fort && m->standard_tile != m->home) {
+                events::emit(event_player_formation_return_home{m->id});
+                report(ref, "defend", "company %d back to fort", m->batalion_id);
+            }
+        }
+        return;
+    }
+
+    const bool engaged = _defending;
+    _defending = true;
+    for (formation* m : companies) {
+        routing().calculate_distances(m->home);
+        formation* target = nullptr;
+        int best = 0;
+        for (formation* enemy : enemies) {
+            if (routing().distance(enemy->tile) <= 0 || invasion_auto_resolve_target_blocked(enemy->tile)) {
+                continue;
+            }
+            const int distance = calc_maximum_distance(m->tile, enemy->tile);
+            if (!target || distance < best) {
+                target = enemy;
+                best = distance;
+            }
+        }
+        if (!target || (engaged && calc_maximum_distance(m->standard_tile, target->tile) <= _rules.retarget_distance)) {
+            continue;
+        }
+        events::emit(event_player_formation_move_to{m->id, target->tile});
+        report(ref, "defend", "company %d sent at %d,%d", m->batalion_id, target->tile.x(), target->tile.y());
+    }
+}
+
 void reference_governor_t::daily(reference_playthrough_t& ref) {
     if (!_active) {
         return;
@@ -124,4 +187,5 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
     _damage.clear();
     check_funds(ref);
     check_labour(ref);
+    check_defense(ref);
 }
