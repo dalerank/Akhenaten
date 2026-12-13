@@ -106,12 +106,8 @@ void building_info_window::window_info_background(object_info &c) {
     building *b = building_get(c);
     ui.format_all(b->dcast());
 
-    const xstring title = ui["title"].text();
-    // An unresolved ${building.name} (empty cls_name) or a leaked "#g.id" missing string must not
-    // stay in the header: resolve a proper building name instead of the raw placeholder.
-    if (title.empty() || strstr(title.c_str(), "${") || title[0] == '#') {
-        const xstring name = b->cls_name();
-        ui["title"] = (name.empty() || name[0] == '#') ? ui::str(41, b->type) : name.c_str();
+    if (ui["title"].text().empty()) {
+        ui["title"] = ui::str(28, b->type);
     }
 
     // City-labor staffing row: show tooltip on workers_img; hide fake 0/0 when

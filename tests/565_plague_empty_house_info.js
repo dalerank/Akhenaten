@@ -1,12 +1,7 @@
-// A depopulated plague house (population 0 but not a vacant lot) must not show an
-// empty info window: the init used to return after setting only the title, leaving
-// the dialog blank. It must show the "Diseased" label + infestation countdown.
-
 function run_test() {
     __log_info_native('[test:565] plague-empty house info window')
     test_reload_city_session('data/default.map')
 
-    // Build at an explicit spot so the test never reuses a pre-placed map house.
     var bid = __test_building_create(BUILDING_HOUSE_STURDY_HUT, 25, 25)
     if (!bid) {
         __log_info_native('[test:565] create failed')

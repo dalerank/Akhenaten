@@ -1,9 +1,5 @@
-// Dynasty Mansion info window title: ${building.name} must resolve to a real name,
-// not stay literal. The dynasty tier was missing meta.text_id in its config, which
-// made cls_name() empty and left "${building.name}" verbatim in the header.
-
 function run_test() {
-    __log_info_native('[test:563] mansion info title resolution')
+    __log_info_native('[test:564] mansion info title resolution')
     test_ensure_city_session('data/default.map')
 
     var types = [
@@ -14,16 +10,16 @@ function run_test() {
     for (var i = 0; i < types.length; i++) {
         var bid = __test_building_create(types[i], -1, -1)
         if (!bid) {
-            __log_info_native('[test:563] create failed for type ' + types[i])
+            __log_info_native('[test:564] create failed for type ' + types[i])
             __test_signal_ready()
             return
         }
         __test_show_tile_info(bid)
         __test_pump_frames(5)
         var title = __test_info_ui_text('title')
-        __log_info_native('[test:563] type ' + types[i] + ' title=«' + title + '»')
+        __log_info_native('[test:564] type ' + types[i] + ' title=«' + title + '»')
         if (!title || title.indexOf('${') >= 0) {
-            __log_info_native('[test:563] broken title for type ' + types[i])
+            __log_info_native('[test:564] broken title for type ' + types[i])
             __test_signal_ready()
             return
         }
@@ -36,7 +32,7 @@ function run_test() {
 
 function check_valid() {
     if (!__test_find_inlog('[test-marker] mansion_info_titles_resolve')) {
-        __log_info_native('[test:563] missing marker: mansion_info_titles_resolve')
+        __log_info_native('[test:564] missing marker: mansion_info_titles_resolve')
         return false
     }
     return true
