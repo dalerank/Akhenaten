@@ -249,6 +249,24 @@ int figure_cartpusher::destination_wait_threshold() {
     return current_params().wait_on_calculate_destination;
 }
 
+bool figure_cartpusher::is_walking_action(int action) {
+    switch (action) {
+    case ACTION_9_CARTPUSHER_DELIVERING_TO_WAREHOUSE:
+    case ACTION_10_CARTPUSHER_DELIVERING_TO_GRANARY:
+    case ACTION_11_CARTPUSHER_DELIVERING_TO_WORKSHOP:
+    case ACTION_15_CARTPUSHER_RETURNING:
+    case ACTION_16_CARTPUSHER_DELIVERING_TO_RECRUITER:
+    case ACTION_21_CARTPUSHER_DELIVERING_TO_WAREHOUSE_LEGACY:
+    case ACTION_22_CARTPUSHER_DELIVERING_TO_GRANARY_LEGACY:
+    case ACTION_23_CARTPUSHER_DELIVERING_TO_WORKSHOP_LEGACY:
+    case ACTION_27_CARTPUSHER_RETURNING_LEGACY:
+    case ACTION_28_CARTPUSHER_DELIVERING_GOLD:
+        return true;
+    default:
+        return false;
+    }
+}
+
 void figure_cartpusher::determine_deliveryman_destination() {
     base.destination_tile = tile2i::invalid;
 
@@ -500,12 +518,12 @@ void figure_cartpusher::figure_action() {
     base.use_cart = true;
 
     // Yield to cartpushers with a higher ID sharing the same tile to reduce visual overlap
-    if (!!game_features::gameplay_change_cartpushers_yield_by_id) {
+    if (!!game_features::gameplay_change_cartpushers_yield_by_id && is_walking_action(action_state())) {
         int check_id = map_figure_id_get(tile());
         while (check_id > 0) {
             if (check_id != id()) {
                 figure *other = figure_get(check_id);
-                if (other->type == FIGURE_CART_PUSHER && check_id > id()) {
+                if (other->type == FIGURE_CART_PUSHER && check_id > id() && is_walking_action(other->action_state)) {
                     return;
                 }
             }
