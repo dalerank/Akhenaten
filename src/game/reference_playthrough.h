@@ -39,7 +39,7 @@ struct reference_mission_t {
     int ticks_per_day;
     svector<e_resource, 8> city_stored;
     svector<e_resource, 8> yards_stored;
-    svector<reference_row_t, 256> plan;
+    svector<reference_row_t, 512> plan;
     reference_governor_rules_t governor;
 };
 
@@ -115,7 +115,7 @@ private:
     int _mission = 0;
     bool _active = false;
     bool _subscribed = false;
-    svector<row_state, 256> _rows;
+    svector<row_state, 512> _rows;
     int _month = 0;
     int _calendar_month = 0;
     int _ticks = 0;
