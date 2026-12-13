@@ -97,9 +97,9 @@ namespace DynamicFont {
 
     FontMetrics Font::GetMetrics() const {
         FontMetrics metrics;
-        metrics.ascender = face->size->metrics.ascender / 64;
-        metrics.descender = face->size->metrics.descender / 64;
-        metrics.height = face->size->metrics.height / 64;
+        metrics.ascender = static_cast<int>(face->size->metrics.ascender / 64);
+        metrics.descender = static_cast<int>(face->size->metrics.descender / 64);
+        metrics.height = static_cast<int>(face->size->metrics.height / 64);
         return metrics;
     }
 

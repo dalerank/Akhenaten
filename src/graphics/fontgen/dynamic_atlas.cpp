@@ -348,7 +348,7 @@ namespace DynamicFont {
             FT_ULong codepoint = FT_Get_First_Char(font.face, &nextGlyphIndex);
 
             while (nextGlyphIndex != 0) {
-                charset.AddCodepoint(codepoint);
+                charset.AddCodepoint(static_cast<uint32_t>(codepoint));
                 codepoint = FT_Get_Next_Char(font.face, codepoint, &nextGlyphIndex);
             }
 

@@ -212,7 +212,7 @@ static ui::element::ptr create_element(const xstring type) {
 void ui_widget_load_elements(archive arch, pcstr section, ui::element* parent, ui::element::items& elements) {
     e_font default_font = arch.r_type<e_font>("default_font", FONT_INVALID);
 
-    const int last_index = elements.size();
+    const int last_index = static_cast<int>(elements.size());
     arch.r_objects(section, [&elements, parent](pcstr key, archive elem) {
         const xstring type = elem.r_string("type");
         ui::element::ptr elm = create_element(type);
@@ -564,7 +564,7 @@ generic_button ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, U
         svector<bstring128, 4> labels;
         string_to_array_t(labels, label, '\n');
 
-        int labels_num = labels.size();
+        int labels_num = static_cast<int>(labels.size());
         int starty = offset.y + pos.y + (size.y - (symbolh + 2) * labels_num) / 2 + 4;
 
         for (const auto& str : labels) {

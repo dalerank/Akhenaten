@@ -27,7 +27,8 @@ int lang_text_draw(int group, int number, int x_offset, int y_offset, e_font fon
 
 int lang_text_draw(pcstr str, vec2i pos, e_font font, int box_width) {
     if (box_width > 0) {
-        uint32_t maxlen = text_get_max_length_for_width((const uint8_t*)str, strlen((pcstr)str), font, box_width, false);
+        uint32_t maxlen = text_get_max_length_for_width((const uint8_t*)str, static_cast<int>(strlen((pcstr)str)), font,
+          box_width, false);
         bstring1024 temp_str;
         temp_str.ncat((pcstr)str, maxlen);
         return text_draw((const uint8_t*)temp_str.c_str(), pos.x, pos.y, font, 0);

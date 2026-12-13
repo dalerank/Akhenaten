@@ -280,7 +280,7 @@ namespace ui {
         while ((start = strstr(start, "${")) != NULL) { // Find the start of "${"
             const char* end = ::strchr(start, '}');     // Find the closing '}'
             if (end != NULL) {
-                const int length = end - start + 1;
+                const int length = static_cast<int>(end - start + 1);
 
                 auto& item = items.emplace_back();
                 item.key.ncat(start, length);

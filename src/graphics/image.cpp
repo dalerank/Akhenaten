@@ -650,7 +650,7 @@ void images_t::invalidate_cache(int pak_id) {
             begin = pak->handle->global_image_index_offset;
         }
         count = std::max<int>(count, pak->handle->entries_num);
-        count = std::max<int>(count, pak->handle->images_array.size());
+        count = std::max<int>(count, static_cast<int>(pak->handle->images_array.size()));
     }
 
     if (begin < 0 || count <= 0) {

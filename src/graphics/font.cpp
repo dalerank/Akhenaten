@@ -590,7 +590,7 @@ bool fonts_t::append_pending_glyphs() {
     images().invalidate_cache(PACK_CUSTOM_FONT);
     image_packer font_packer;
     const vec2i max_texture_sizes = g_render.get_max_image_size();
-    font_packer.init(count, max_texture_sizes);
+    font_packer.init(static_cast<unsigned int>(count), max_texture_sizes);
 
     rasterize_glyphs(font_packer, font_pack, lang.font_configs, make_span(codepoints));
     place_glyphs(font_packer, font_pack, max_texture_sizes, first_image);
@@ -638,7 +638,7 @@ void fonts_t::regenerate() {
 
     image_packer font_packer;
     const vec2i max_texture_sizes = g_render.get_max_image_size();
-    font_packer.init(symbols.size() * (size_t)styles, max_texture_sizes);
+    font_packer.init(static_cast<unsigned int>(symbols.size() * (size_t)styles), max_texture_sizes);
 
     make_rasterizer(lang);
     rasterize_glyphs(font_packer, font_pack, lang.font_configs, make_span(symbols));
