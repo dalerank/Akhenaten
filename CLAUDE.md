@@ -231,6 +231,15 @@ save file) write a save file.
 Tests that need real Pharaoh data take the install path as the last positional argument;
 `--no-resource` covers the rest.
 
+### Enhanced run
+The suite also runs with every Enhanced / gameplay-change feature on: add `--enhanced` to any command above.
+The runner snapshots the features after the profile is applied and restores them before every test, so a test
+may set features freely.
+A test that asserts OG behaviour pins what it depends on at the start of `run_test()`:
+`game_features.set('<feature>', false)` for the features it checks, or `test_features_default()` (every toggleable
+feature back to its default) when it depends on the whole default set, like the reference playthroughs.
+Pin the OG value; never change the expected numbers to the Enhanced ones.
+
 ### Writing a test
 A test file defines two globals and is discovered automatically by living in `tests/`:
 - `run_test()` — drives the game via `__test_*` helpers, must end with `__test_signal_ready()`

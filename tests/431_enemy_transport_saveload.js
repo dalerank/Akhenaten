@@ -19,6 +19,7 @@ function test431_state(id) {
 }
 
 function run_test() {
+    game_features.set('gameplay_enhanced_auto_resolve_invasions', false)
     __log_info_native('[test:431] enemy transport save round-trip mid-voyage')
 
     test_reload_city_session('data/default.map')

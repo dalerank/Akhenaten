@@ -6,6 +6,7 @@
 var __test201_ok = false
 
 function run_test() {
+    game_features.set('gameplay_change_industry_remake_rates', false)
     __log_info_native('[test:201] ptah industry bonus for stone quarry')
     test_reload_city_session('data/default.map')
     __test_set_treasury(10000)

@@ -7,6 +7,7 @@
 //   [test-marker] tell_more_hidden_ok
 
 function run_test() {
+    game_features.set('gameplay_change_walker_phrases_remake', false)
     __log_info_native('[test:388] figure info tell me more')
     test_ensure_city_session('data/default.map')
     __test_city_problem_calm()

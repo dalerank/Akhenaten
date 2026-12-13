@@ -13,6 +13,7 @@ function test195_fail(msg) {
 }
 
 function run_test() {
+    game_features.set('gameplay_change_new_tax_collection_system', false)
     __log_info_native('[test:195] village palace OG')
     test_ensure_city_session('data/default.map')
     __test_set_treasury(5200)

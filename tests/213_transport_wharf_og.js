@@ -24,6 +24,7 @@ function test213_place_wharf() {
 }
 
 function run_test() {
+    game_features.set('gameplay_change_global_labour', false)
     test_reload_city_session('data/default.map')
     __test_set_treasury(10000)
     __test_set_city_population(500)

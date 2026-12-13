@@ -29,6 +29,7 @@ function test430_session() {
 }
 
 function run_test() {
+    game_features.set('gameplay_enhanced_auto_resolve_invasions', false)
     __log_info_native('[test:430] enemy transport sunk by a player warship')
 
     var ship = test430_session()

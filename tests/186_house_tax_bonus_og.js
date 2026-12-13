@@ -4,6 +4,7 @@
 //   [test-marker] tax_bonus_110_ok
 
 function run_test() {
+    game_features.set('gameplay_change_new_tax_collection_system', false)
     __log_info_native('[test:186] house tax_bonus OG 110%')
     test_ensure_city_session('data/default.map')
 

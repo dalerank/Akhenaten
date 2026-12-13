@@ -53,6 +53,7 @@ function grant_granary_road(bid) {
 }
 
 function run_test() {
+    game_features.set('gameplay_enhanced_food_mill', false)
     __log_info_native('[test:488] bazaar multi buyers')
     test_ensure_city_session('data/default.map')
 

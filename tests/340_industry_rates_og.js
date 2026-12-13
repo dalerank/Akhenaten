@@ -81,6 +81,7 @@ function test340_run(remake, expect_pottery, expect_quarry, expect_gems) {
 }
 
 function run_test() {
+    game_features.set('gameplay_rebalance_workshop_output', false)
     __log_info_native('[test:340] OG workshop output and raw site rates')
     __test340_feat_prev = !!game_features.get('gameplay_change_industry_remake_rates')
 

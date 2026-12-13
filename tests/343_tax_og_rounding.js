@@ -21,6 +21,7 @@ function tax_og_gained() {
 }
 
 function run_test() {
+    game_features.set('gameplay_change_new_tax_collection_system', false)
     __log_info_native('[test:343] OG tax rounding, no difficulty multiplier')
     test_ensure_city_session('data/default.map')
 

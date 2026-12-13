@@ -14,6 +14,7 @@ function test429_fail(msg) {
 }
 
 function run_test() {
+    game_features.set('gameplay_enhanced_auto_resolve_invasions', false)
     __log_info_native('[test:429] enemy transport landing (OG enemy_transport_go_to_landing)')
 
     test_reload_city_session('data/default.map')

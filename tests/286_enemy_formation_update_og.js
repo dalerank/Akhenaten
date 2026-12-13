@@ -48,6 +48,7 @@ function test286_shared_target() {
 }
 
 function run_test() {
+    game_features.set('gameplay_enhanced_auto_resolve_invasions', false)
     __log_info_native('[test:286] enemy formation update OG')
 
     test286_shared_target()

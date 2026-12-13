@@ -20,6 +20,18 @@ function test_log_building_placed(bid) {
     __log_marker(marker)
 }
 
+function test_features_default() {
+    var count = __game_features_count()
+    for (var i = 0; i < count; i++) {
+        var name = __game_feature_name(i)
+        var def = __game_feature_default(name)
+        if (typeof def != 'boolean' || !__game_feature_text(name) || __game_feature_get(name) == def) {
+            continue
+        }
+        __game_feature_set(name, def)
+    }
+}
+
 // Between tests the C++ driver calls test_reset_session_between_tests(), so the
 // first ensure in a test always load_map()'s a clean map. Mid-test re-calls are
 // no-ops while the session stays active (use test_reload_city_session to force).

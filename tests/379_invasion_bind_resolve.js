@@ -8,6 +8,7 @@
 //   [test-marker] invasion_bind_history_ok
 
 function run_test() {
+    game_features.set('gameplay_enhanced_auto_resolve_invasions', false)
     __log_info_native('[test:379] invasion bind resolve + history')
     test_ensure_city_session('data/default.map')
 

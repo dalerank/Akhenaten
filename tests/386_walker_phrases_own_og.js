@@ -26,6 +26,7 @@ function test386_walker(type) {
 }
 
 function run_test() {
+    game_features.set('gameplay_change_walker_phrases_remake', false)
     __log_info_native('[test:386] OG walker own phrases')
     test_ensure_city_session('data/default.map')
     __test_city_problem_calm()

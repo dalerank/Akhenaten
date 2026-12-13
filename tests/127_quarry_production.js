@@ -46,6 +46,7 @@ function test127_place(label, type, resource, x, y) {
 }
 
 function run_test() {
+    game_features.set('gameplay_change_industry_remake_rates', false)
     __log_info_native('[test:127] quarry production depletes the deposit')
     test_reload_city_session('data/default.map')
     __test_set_treasury(10000)

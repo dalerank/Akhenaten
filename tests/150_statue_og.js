@@ -14,6 +14,8 @@ function test150_counter() {
 }
 
 function run_test() {
+    game_features.set('gameplay_change_statue_variants', false)
+    game_features.set('gameplay_change_guild_statue_service', false)
     __log_info_native('[test:150] statue OG')
     var flags = ['gameplay_change_statue_variants', 'gameplay_change_guild_statue_service']
     for (var i = 0; i < flags.length; i++) {

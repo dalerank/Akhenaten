@@ -43,6 +43,7 @@ function test422_seeker_spawns(bid, houses) {
 }
 
 function run_test() {
+    game_features.set('gameplay_change_global_labour', false)
     __log_info_native('[test:422] magistrate spawn OG')
     __test422_boost_prev = game_features.get('gameplay_enhanced_walker_spawn_boost') === true
     game_features.set('gameplay_enhanced_walker_spawn_boost', false)

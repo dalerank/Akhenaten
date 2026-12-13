@@ -13,6 +13,7 @@ function test207_fail(msg) {
 }
 
 function run_test() {
+    game_features.set('gameplay_change_industry_remake_rates', false)
     __log_info_native('[test:207] limestone quarry kind_b + houses_covered')
     __test207_feat_prev = !!game_features.get('gameplay_change_industry_nearby_houses')
 

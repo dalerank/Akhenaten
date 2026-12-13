@@ -74,6 +74,9 @@ function t444_priest(temple, t) {
 }
 
 function run_test() {
+    game_features.set('gameplay_change_plagued_citizen_remake', false)
+    game_features.set('gameplay_change_apothecary_remake', false)
+    game_features.set('gameplay_change_remake_disease', false)
     __log_info_native('[test:444] OG plagued citizen cure')
     test_reload_city_session('data/default.map')
     __test_set_treasury(500000)

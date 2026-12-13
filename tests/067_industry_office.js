@@ -40,6 +40,8 @@ function run_test() {
         finish()
         return
     }
+    game_features.set('gameplay_enhanced_industry_office', false)
+    building_menu_ctrl.apply_enhanced_buildings()
     if (building_menu_ctrl.is_enabled(BUILDING_INDUSTRY_OFFICE)) {
         __log_info_native('[test:067] menu should be disabled while flag OFF')
         finish()

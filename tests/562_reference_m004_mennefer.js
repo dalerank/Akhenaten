@@ -1,4 +1,5 @@
 function run_test() {
+    test_features_default()
     __reference_playthrough_start(4)
     while (__reference_playthrough_running()) {
         __test_run_ticks(50)

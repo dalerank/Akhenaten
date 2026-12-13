@@ -7,6 +7,7 @@
 // ("No building model registered for type 2").
 
 function run_test() {
+    game_features.set('gameplay_enhanced_flood_basins', false)
     test_reload_city_session('data/default.map')
     __test_process_events()
 

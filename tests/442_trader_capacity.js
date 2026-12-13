@@ -17,6 +17,7 @@ function test442_spawn_caravan() {
 }
 
 function run_test() {
+    game_features.set('gameplay_change_trader_per_good_1600', false)
     __log_info_native('[test:442] trader capacity 800/1600')
     test_reload_city_session('data/default.map')
 

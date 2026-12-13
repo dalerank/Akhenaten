@@ -18,6 +18,7 @@ function test149_place_fort() {
 }
 
 function run_test() {
+    game_features.set('gameplay_enable_extra_forts', false)
     __log_info_native('[test:149] fort OG placement')
     var flags = ['gameplay_change_fort_rotation', 'gameplay_change_fort_refund_carry_troops']
     for (var i = 0; i < flags.length; i++) {

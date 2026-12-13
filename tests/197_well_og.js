@@ -14,6 +14,7 @@ function test197_fail(msg) {
 }
 
 function run_test() {
+    game_features.set('gameplay_change_well_radius_depends_moisture', false)
     __log_info_native('[test:197] well OG access/range')
     test_ensure_city_session('data/default.map')
     __test_set_treasury(10000)

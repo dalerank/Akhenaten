@@ -10,6 +10,7 @@ function test285_fail(msg) {
 }
 
 function run_test() {
+    game_features.set('gameplay_enhanced_auto_resolve_invasions', false)
     __log_info_native('[test:285] formation update twice a day')
     test_reload_city_session('data/default.map')
 

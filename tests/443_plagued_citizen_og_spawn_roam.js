@@ -107,6 +107,7 @@ function t443_same(a, b) {
 }
 
 function run_test() {
+    game_features.set('gameplay_change_plagued_citizen_remake', false)
     __log_info_native('[test:443] OG plagued citizen spawn and roam')
     test_reload_city_session('data/default.map')
     __test_set_treasury(100000)

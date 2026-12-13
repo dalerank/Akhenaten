@@ -18,6 +18,7 @@ function t471_check(sentiment, unemployment, want) {
 }
 
 function run_test() {
+    game_features.set('gameplay_change_migration_unemployment', false)
     test_reload_city_session('data/default.map')
 
     var cases = [
