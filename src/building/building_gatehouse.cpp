@@ -7,8 +7,6 @@
 #include "grid/terrain.h"
 #include "grid/building.h"
 #include "grid/building_tiles.h"
-#include "window/building/common.h"
-#include "graphics/elements/ui.h"
 #include "io/gamefiles/lang.h"
 #include "widget/city/ornaments.h"
 #include "construction/build_planner.h"

@@ -10,8 +10,6 @@
 #include "figure/figure.h"
 #include "core/random.h"
 #include "game/game_config.h"
-#include "window/building/figures.h"
-#include "widget/city/ornaments.h"
 #include "js/js_register.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_stonemason_guild);

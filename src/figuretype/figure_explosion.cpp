@@ -1,7 +1,6 @@
 #include "figure_explosion.h"
 
 #include "core/profiler.h"
-#include "graphics/image.h"
 #include "graphics/animkeys.h"
 #include "js/js_register.h"
 

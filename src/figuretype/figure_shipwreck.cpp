@@ -3,9 +3,7 @@
 #include "figuretype/figure_bubbles.h"
 #include "grid/water.h"
 #include "graphics/animkeys.h"
-#include "graphics/elements/ui.h"
 #include "js/js_register.h"
-#include "window/building/figures.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_shipwreck);
 

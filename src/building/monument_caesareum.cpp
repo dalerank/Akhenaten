@@ -13,7 +13,6 @@
 #include "figuretype/figure_stonemason.h"
 #include "game/undo.h"
 #include "graphics/color.h"
-#include "graphics/view/lookup.h"
 #include "grid/building_tiles.h"
 #include "grid/grid.h"
 #include "grid/terrain.h"

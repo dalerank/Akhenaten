@@ -17,7 +17,6 @@
 #include "figuretype/figure_worker.h"
 #include "game/resource.h"
 #include "game/undo.h"
-#include "graphics/view/lookup.h"
 #include "grid/building.h"
 #include "grid/building_tiles.h"
 #include "grid/grid.h"

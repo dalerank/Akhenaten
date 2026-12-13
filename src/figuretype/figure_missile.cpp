@@ -1,8 +1,6 @@
 ﻿#include "figure_missile.h"
-#include "graphics/view/view.h"
 #include "grid/orientation.h"
 
-#include "graphics/view/lookup.h"
 #include "grid/figure.h"
 #include "game/sound_effect.h"
 #include "graphics/animkeys.h"

@@ -6,8 +6,6 @@
 #include "grid/road_access.h"
 #include "grid/building_tiles.h"
 #include "grid/tiles.h"
-#include "graphics/elements/ui.h"
-#include "window/building/common.h"
 #include "io/gamefiles/lang.h"
 #include "core/direction.h"
 #include "figure/figure.h"

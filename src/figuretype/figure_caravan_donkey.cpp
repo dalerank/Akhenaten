@@ -14,8 +14,6 @@
 
 #include "city/city_resource.h"
 #include "city/city_finance.h"
-#include "graphics/elements/lang_text.h"
-#include "window/window_figure_info.h"
 #include "core/profiler.h"
 #include "js/js_register.h"
 

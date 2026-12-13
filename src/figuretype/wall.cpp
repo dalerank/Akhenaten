@@ -7,7 +7,6 @@
 #include "figure/movement.h"
 #include "figure/route.h"
 #include "figuretype/figure_missile.h"
-#include "graphics/view/view.h"
 #include "grid/figure.h"
 #include "grid/grid.h"
 #include "grid/routing/routing.h"

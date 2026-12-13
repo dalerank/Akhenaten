@@ -13,9 +13,6 @@
 #include "figure/formation_layout.h"
 #include "figure/movement.h"
 #include "figure/route.h"
-#include "graphics/image.h"
-#include "graphics/image_desc.h"
-#include "graphics/image_groups.h"
 #include "grid/building.h"
 #include "grid/figure.h"
 #include "grid/water.h"
@@ -24,7 +21,6 @@
 #include "grid/terrain.h"
 #include "scenario/scenario.h"
 
-#include "graphics/image_groups.h"
 #include "grid/building.h"
 #include "grid/terrain.h"
 

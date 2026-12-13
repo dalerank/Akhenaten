@@ -9,7 +9,6 @@
 #include "figuretype/figure_market_buyer.h"
 #include "figuretype/figure_market_trader.h"
 #include "building/building_house.h"
-#include "graphics/elements/ui.h"
 #include "city/city.h"
 #include "city/city_labor.h"
 #include "city/constants.h"

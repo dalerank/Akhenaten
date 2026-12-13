@@ -10,7 +10,6 @@
 #include "core/calc.h"
 #include "core/profiler.h"
 #include "grid/routing/routing.h"
-#include "graphics/elements/ui.h"
 #include "grid/grid.h"
 #include "grid/road_access.h"
 #include "grid/road_network.h"

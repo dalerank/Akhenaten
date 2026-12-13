@@ -22,8 +22,6 @@
 #include "grid/figure.h"
 #include "grid/road_network.h"
 #include "grid/terrain.h"
-#include "window/building/figures.h"
-#include "graphics/elements/ui.h"
 #include "grid/routing/routing.h"
 #include "game/game_config.h"
 #include "city/city.h"

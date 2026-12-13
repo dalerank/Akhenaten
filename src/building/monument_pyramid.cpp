@@ -6,9 +6,7 @@
 #include "core/custom_span.hpp"
 #include "graphics/image.h"
 #include "grid/tile_pixels.h"
-#include "widget/city/tile_draw.h"
 #include "widget/city/flat_draw.h"
-#include "window/building/common.h"
 #include "city/city_warnings.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
@@ -27,8 +25,6 @@
 #include "grid/figure.h"
 #include "graphics/view/lookup.h"
 #include "core/hvector.h"
-#include "graphics/elements/panel.h"
-#include "graphics/elements/lang_text.h"
 #include "figuretype/figure_worker.h"
 #include "construction/build_planner.h"
 #include "widget/widget_city.h"
@@ -40,7 +36,6 @@
 #include "building/monument_mastaba_engine.h"
 #include "building/monument_pyramid_engine.h"
 #include "building/monument_pyramid_ramp.h"
-#include "graphics/image_groups.h"
 
 #include <numeric>
 #include <string>

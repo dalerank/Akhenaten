@@ -1,9 +1,5 @@
 #include "building_roadblock.h"
 
-#include "graphics/elements/ui.h"
-#include "graphics/window.h"
-#include "window/building/common.h"
-#include "window/window_building_info.h"
 #include "js/js_register.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_roadblock);

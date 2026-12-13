@@ -3,9 +3,6 @@
 
 #include "graphics/image.h"
 #include "widget/city/ornaments.h"
-#include "window/building/common.h"
-#include "window/building/figures.h"
-#include "graphics/elements/ui.h"
 #include "city/city.h"
 #include "core/random.h"
 #include "game/simulation_time.h"

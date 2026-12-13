@@ -3,12 +3,8 @@
 #include "building/building_road.h"
 #include "city/object_info.h"
 #include "game/resource.h"
-#include "graphics/elements/panel.h"
-#include "graphics/elements/lang_text.h"
 #include "io/gamefiles/lang.h"
 #include "game/game_config.h"
-#include "window/building/common.h"
-#include "window/building/figures.h"
 #include "grid/grid.h"
 #include "grid/terrain.h"
 #include "grid/tiles.h"
@@ -17,7 +13,6 @@
 #include "grid/building_tiles.h"
 #include "grid/image.h"
 #include "game/undo.h"
-#include "window/window_figure_info.h"
 #include "js/js_register.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_plaza);

@@ -21,7 +21,6 @@
 #include "graphics/color.h"
 #include "graphics/graphics.h"
 #include "graphics/image.h"
-#include "graphics/view/lookup.h"
 #include "grid/building.h"
 #include "grid/building_tiles.h"
 #include "grid/figure.h"

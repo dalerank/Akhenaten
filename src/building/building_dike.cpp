@@ -3,7 +3,6 @@
 #include "construction/routed.h"
 #include "game/game_config.h"
 #include "game/undo.h"
-#include "graphics/image.h"
 #include "grid/building.h"
 #include "grid/image.h"
 #include "grid/image_context.h"
