@@ -2,7 +2,7 @@ log_info("akhenaten: reference m006 behdet started")
 
 reference_mission6 {
     seed: 1
-    month_cap: 130
+    month_cap: 170
     blocked_days: 64
     ticks_per_day: 50
     city_stored: [RESOURCE_CHICKPEAS, RESOURCE_FIGS, RESOURCE_FISH]
