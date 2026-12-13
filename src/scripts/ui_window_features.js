@@ -5,6 +5,7 @@ var FEATURES_TAB_SLOTS = 18
 
 function wposbtn(i) { return { x: 208, y: 72 + i * 25} }
 function wpostxt(i) { return { x: 240, y: 78 + i * 25} }
+function wsizetxt() { return [px(48) - 264, 20] }
 function wpostab(i) { return { x: 16, y: 48 + i * 22} }
 
 // ---- Feature descriptors by type ----
@@ -311,33 +312,33 @@ window_features {
         btab17        : button({pos:wpostab(17), size:[176, 20], param1:17, onclick_event:"select_tab"})
 
         bfeature0     : checkbox({pos:wposbtn(0)})
-        tfeature0     : text({pos:wpostxt(0)  })
+        tfeature0     : label({pos:wpostxt(0), size:wsizetxt(), font:FONT_NORMAL_BLACK_ON_LIGHT})
         bfeature1     : checkbox({pos:wposbtn(1)})
-        tfeature1     : text({pos:wpostxt(1)  })
+        tfeature1     : label({pos:wpostxt(1), size:wsizetxt(), font:FONT_NORMAL_BLACK_ON_LIGHT})
         bfeature2     : checkbox({pos:wposbtn(2)})
-        tfeature2     : text({pos:wpostxt(2)  })
+        tfeature2     : label({pos:wpostxt(2), size:wsizetxt(), font:FONT_NORMAL_BLACK_ON_LIGHT})
         bfeature3     : checkbox({pos:wposbtn(3)})
-        tfeature3     : text({pos:wpostxt(3)  })
+        tfeature3     : label({pos:wpostxt(3), size:wsizetxt(), font:FONT_NORMAL_BLACK_ON_LIGHT})
         bfeature4     : checkbox({pos:wposbtn(4)})
-        tfeature4     : text({pos:wpostxt(4)  })
+        tfeature4     : label({pos:wpostxt(4), size:wsizetxt(), font:FONT_NORMAL_BLACK_ON_LIGHT})
         bfeature5     : checkbox({pos:wposbtn(5)})
-        tfeature5     : text({pos:wpostxt(5)  })
+        tfeature5     : label({pos:wpostxt(5), size:wsizetxt(), font:FONT_NORMAL_BLACK_ON_LIGHT})
         bfeature6     : checkbox({pos:wposbtn(6)})
-        tfeature6     : text({pos:wpostxt(6)  })
+        tfeature6     : label({pos:wpostxt(6), size:wsizetxt(), font:FONT_NORMAL_BLACK_ON_LIGHT})
         bfeature7     : checkbox({pos:wposbtn(7)})
-        tfeature7     : text({pos:wpostxt(7)  })
+        tfeature7     : label({pos:wpostxt(7), size:wsizetxt(), font:FONT_NORMAL_BLACK_ON_LIGHT})
         bfeature8     : checkbox({pos:wposbtn(8)})
-        tfeature8     : text({pos:wpostxt(8)  })
+        tfeature8     : label({pos:wpostxt(8), size:wsizetxt(), font:FONT_NORMAL_BLACK_ON_LIGHT})
         bfeature9     : checkbox({pos:wposbtn(9)})
-        tfeature9     : text({pos:wpostxt(9)  })
+        tfeature9     : label({pos:wpostxt(9), size:wsizetxt(), font:FONT_NORMAL_BLACK_ON_LIGHT})
         bfeature10    : checkbox({pos:wposbtn(10)})
-        tfeature10    : text({pos:wpostxt(10) })
+        tfeature10    : label({pos:wpostxt(10), size:wsizetxt(), font:FONT_NORMAL_BLACK_ON_LIGHT})
         bfeature11    : checkbox({pos:wposbtn(11)})
-        tfeature11    : text({pos:wpostxt(11) })
+        tfeature11    : label({pos:wpostxt(11), size:wsizetxt(), font:FONT_NORMAL_BLACK_ON_LIGHT})
         bfeature12    : checkbox({pos:wposbtn(12)})
-        tfeature12    : text({pos:wpostxt(12) })
+        tfeature12    : label({pos:wpostxt(12), size:wsizetxt(), font:FONT_NORMAL_BLACK_ON_LIGHT})
         bfeature13    : checkbox({pos:wposbtn(13)})
-        tfeature13    : text({pos:wpostxt(13) })
+        tfeature13    : label({pos:wpostxt(13), size:wsizetxt(), font:FONT_NORMAL_BLACK_ON_LIGHT})
 
         btn_defaults  : button({pos:[314, 468], size:[150, 30], text:"#TR_BUTTON_RESET_DEFAULTS"})
         btn_hotkeys   : button({pos:[154, 468], size:[150, 30], text:"#TR_BUTTON_CONFIGURE_HOTKEYS"})
