@@ -398,7 +398,7 @@ void sound_manager_t::close() {
         return;
     }
 
-    for (int i = 0, size = _channels.size(); i < size; i++) {
+    for (int i = 0, size = static_cast<int>(_channels.size()); i < size; i++) {
         stop_channel(i);
     }
 
@@ -431,7 +431,7 @@ void sound_manager_t::load_formats() {
         logs::error("Could not load any music formats: %s", Mix_GetError());
     } else {
         const char* seperator = ", ";
-        const int seperator_length = strlen(seperator);
+        const int seperator_length = static_cast<int>(strlen(seperator));
         const int max_format_length = format_desc_max_chars + seperator_length; // desc + seperator
         std::vector<char> data(max_num_formats * max_format_length + 1);
         char* buf = data.data();
@@ -439,7 +439,7 @@ void sound_manager_t::load_formats() {
         int buf_pos = 0;
         for (int i = 0; i < max_num_formats; ++i) {
             if (initialized_flags & formats[i].flag) {
-                int desc_length = strlen(formats[i].desc);
+                int desc_length = static_cast<int>(strlen(formats[i].desc));
                 if (desc_length > format_desc_max_chars) {
                     desc_length = format_desc_max_chars;
                 }

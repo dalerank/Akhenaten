@@ -66,7 +66,7 @@ struct value_dcy {
     T get() const {
         uint8_t diff = difficulty().get();
         if (value.empty()) return T(0);
-        return value[std::min<int>(diff, value.size() - 1)];
+        return value[std::min<int>(diff, static_cast<int>(value.size()) - 1)];
     }
 
     inline operator T() const { return get(); }

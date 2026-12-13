@@ -308,7 +308,7 @@ void ai_governor_t::build_housing() {
               _settings.target_population, population.room_in_houses);
         }
     }
-    _next_house = (_next_house + 1) % std::max<int>(1, houses.size());
+    _next_house = (_next_house + 1) % std::max<int>(1, static_cast<int>(houses.size()));
 }
 
 bool ai_governor_t::job_enabled(const xstring& job) const {

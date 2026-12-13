@@ -231,7 +231,7 @@ void game_debug_show_property_t(pcstr field, const T &v, xspan<pcstr> modes, boo
     }
 
     int item_current = v;
-    ImGui::Combo("combo", &item_current, modes.data(), modes.size());
+    ImGui::Combo("combo", &item_current, modes.data(), static_cast<int>(modes.size()));
     const_cast<T&>(v) = item_current;
 
     if (disabled) {

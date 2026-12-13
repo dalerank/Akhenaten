@@ -43,7 +43,7 @@ std::optional<bvariant> __game_feature_get(xstring feature_name) {
 ANK_FUNCTION_1(__game_feature_get)
 
 int __game_features_count() {
-    return game_features::all().size();
+    return static_cast<int>(game_features::all().size());
 }
 ANK_FUNCTION(__game_features_count)
 

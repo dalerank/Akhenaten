@@ -97,7 +97,7 @@ static uint32_t fix_img_index(int grid_offset, uint32_t index) {
 static void fix_incorrect_tiles_img() {
     for (int grid_offset = 0; grid_offset < GRID_SIZE_TOTAL; grid_offset++) {
         int64_t nv = grids().get(e_grid_id::image).get(grid_offset);
-        nv = fix_img_index(grid_offset, nv);
+        nv = fix_img_index(grid_offset, static_cast<uint32_t>(nv));
         grids().get(e_grid_id::image).set(grid_offset, nv);
     }
 }

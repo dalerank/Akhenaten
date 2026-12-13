@@ -67,7 +67,7 @@ void map_floodplain_advance_growth() {
             return (image_id == 0 || want_growth == 0);
         });
 
-        int size = std::min(floodplain_tiles_random.size() / 12, floodplain_tiles_local.size());
+        int size = static_cast<int>(std::min(floodplain_tiles_random.size() / 12, floodplain_tiles_local.size()));
         const random_data_t* rnd = random_data_struct();
         random_hash_shuffle_front(floodplain_tiles_local, size,
           random_hash(rnd->iv1, rnd->iv2, RANDOM_SALT_FLOODPLAIN_GROWTH));

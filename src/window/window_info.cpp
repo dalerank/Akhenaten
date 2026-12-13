@@ -142,7 +142,8 @@ void object_info::fill_figures_info(tile2i center) {
         return lhsa_sq < rhsa_sq;
     });
 
-    for (int i = 0, size = std::min<int>(figure_ids.capacity(), possible_figures.size()); i < size; ++i) {
+    for (int i = 0, size = std::min<int>(figure_ids.capacity(), static_cast<int>(possible_figures.size())); i < size;
+      ++i) {
         figure_ids.push_back(possible_figures[i]->id);
     }
 }
