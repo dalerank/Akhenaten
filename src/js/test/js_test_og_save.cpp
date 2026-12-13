@@ -190,8 +190,8 @@ static pcstr __test_city_og_summary() {
     for (int i = 1; i < MAX_FIGURES; ++i) {
         figures += figure_get(i)->state == FIGURE_STATE_ALIVE ? 1 : 0;
     }
-    result = "0," + std::to_string(city_finance().treasury.value) + "," + std::to_string(city_population().current)
-             + "," + std::to_string(buildings) + "," + std::to_string(figures);
+    result = "0," + std::to_string(city_finance().treasury()) + "," + std::to_string(city_population().current) + ","
+             + std::to_string(buildings) + "," + std::to_string(figures);
     return result.c_str();
 }
 ANK_FUNCTION(__test_city_og_summary);

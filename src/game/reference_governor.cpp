@@ -85,7 +85,7 @@ void reference_governor_t::check_funds(reference_playthrough_t& ref) {
     if (!_rules.import_pause_below) {
         return;
     }
-    const int funds = city_finance().treasury;
+    const int funds = city_finance().treasury();
     if (!_imports_paused && funds < _rules.import_pause_below) {
         _imports_paused = true;
         ref.pause_imports(true);

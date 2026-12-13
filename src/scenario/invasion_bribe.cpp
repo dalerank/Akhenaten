@@ -221,8 +221,7 @@ int clamp_bribe_cost(int cost_raw) {
 }
 
 void pay_bribe_deben(int cost) {
-    city_finance().treasury -= cost;
-    city_finance().this_year.expenses.disasters += cost;
+    city_finance().apply(efinance_request_disasters, cost);
     city_finance().calculate_totals();
 }
 
@@ -278,7 +277,7 @@ int invasion_bribe_try(uint16_t seq) {
     if (cost <= 0) {
         return 0;
     }
-    if (city_finance().treasury < cost) {
+    if (city_finance().treasury() < cost) {
         return 0;
     }
 

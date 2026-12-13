@@ -22,7 +22,7 @@ function paint_cliff_site(cx, cy) {
 function run_test() {
     __log_info_native('[test:079] royal tomb valley carry')
     test_reload_city_session('data/default.map')
-    city.finance.treasury = 50000
+    __test_set_treasury(50000)
 
     if (!__scenario_building_allowed(BUILDING_SMALL_ROYAL_TOMB)) {
         __scenario_building_allow(BUILDING_SMALL_ROYAL_TOMB, true)

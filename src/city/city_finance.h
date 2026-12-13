@@ -88,14 +88,6 @@ ANK_CONFIG_STRUCT(palace_treasury_shares_t, tax_collector_weight, courthouse_wei
 extern palace_treasury_shares_t palace_treasury_shares;
 
 struct city_finance_t {
-    struct treasury_t {
-        int value;
-        treasury_t &change(int v);
-        treasury_t &operator-=(int v) { return change(-v); }
-        treasury_t &operator+=(int v) { return change(v); }
-        treasury_t &operator=(int v) { value = 0; return change(v); }
-        operator int() const { return value; }
-    } treasury;
     int8_t wages;
     int8_t wages_kingdome;
     finance_overview last_year;
@@ -113,7 +105,10 @@ struct city_finance_t {
     int32_t crimes_this_month;
     int32_t gold_stolen_this_month;
 
-    void collect_taxes(int amount) { treasury += amount; }
+    int treasury() const { return _treasury; }
+    void init_funds(int amount);
+    void restore_treasury(int value) { _treasury = value; }
+    void collect_taxes(int amount) { change_treasury(amount); }
     void set_tax_income_this_year(int amount) { this_year.income.taxes = amount; }
     void close_tax_year(int amount) { last_year.income.taxes = amount; }
 
@@ -129,7 +124,8 @@ struct city_finance_t {
     int lower_wages_kingdome();
     void process_stolen(int stolen);
     void record_stolen(int stolen);
-    void process_request(event_finance_request request);
+    void apply(e_finance_request_type type, int deben);
+    void donate(int amount);
     void cheat_add_money(int amount);
     finance_overview this_year_view() const;
     finance_overview last_year_view() const;
@@ -138,6 +134,11 @@ struct city_finance_t {
     void reset();
 
 private:
+    friend struct city_finance_chunk;
+
+    int32_t _treasury;
+
+    void change_treasury(int delta);
     void pay_monthly_interest();
     void pay_monthly_salary();
     void copy_amounts_to_last_year();

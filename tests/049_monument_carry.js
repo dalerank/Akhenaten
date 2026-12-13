@@ -24,7 +24,7 @@ function find_preexisting_library() {
 function run_test() {
     __log_info_native('[test:049] monument carry CO1 / CO1b')
     test_ensure_city_session('data/default.map')
-    city.finance.treasury = 50000
+    __test_set_treasury(50000)
 
     __campaign_carry_clear()
     // Large clear patch used by library place tests on default.map
@@ -70,7 +70,7 @@ function run_test() {
     //       map edge) → clear-land / rock scan fallback. default.map is empty, so a low tile
     //       like 1,1 would legitimately fit and would not exercise the fallback at all.
     test_reload_city_session('data/default.map')
-    city.finance.treasury = 50000
+    __test_set_treasury(50000)
     if (!__scenario_building_allowed(BUILDING_ALEXANDRIA_LIBRARY)) {
         __scenario_building_allow(BUILDING_ALEXANDRIA_LIBRARY, true)
     }

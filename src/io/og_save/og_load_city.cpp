@@ -46,7 +46,7 @@ namespace og {
 
         assign(city_building_stats().unknown_value, p.building_reserved_id);
         assign(city_taxes().tax_percentage, p.tax_percentage);
-        assign(city_finance().treasury.value, p.treasury);
+        city_finance().restore_treasury(p.treasury);
         assign(city_sentiment().value, p.sentiment);
         assign(city_health().target_value, p.health_target);
         assign(city_health().value, p.health);

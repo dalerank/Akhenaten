@@ -10,7 +10,7 @@
 function run_test() {
     __log_info_native('[test:048] troop carry CO2')
     test_ensure_city_session('data/default.map')
-    city.finance.treasury = 50000
+    __test_set_treasury(50000)
 
     __campaign_carry_clear()
     __campaign_carry_set_slot(0, 12, 1, 70) // infantry

@@ -58,7 +58,7 @@ void city_kingdome_t::load_scenario(int rank, int load_type) {
 }
 
 void city_kingdome_t::update_debt_state() {
-    if (city_finance().treasury >= 0) {
+    if (city_finance().treasury() >= 0) {
         months_in_debt = -1;
         return;
     }

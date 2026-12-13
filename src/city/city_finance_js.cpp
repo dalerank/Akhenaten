@@ -7,15 +7,16 @@
 #include "js/js_global_object.h"
 #include "scenario/scenario.h"
 
-void ank_global_obj_bind_field(js_State* J, js_StringNode name, city_finance_t::treasury_t* ptr) {
-    J->bind_property(name, &ptr->value);
-}
-
-ANK_GLOBAL_OBJECT(city_finance(), __city_finance, treasury, wages, wages_kingdome, wages_so_far,
-  wages_grain_deben_so_far, wages_grain_deben_last_year, cheated_money, tribute_not_paid_last_year,
-  wage_rate_paid_this_year, wage_rate_paid_last_year);
+ANK_GLOBAL_OBJECT(city_finance(), __city_finance, wages, wages_kingdome, wages_so_far, wages_grain_deben_so_far,
+  wages_grain_deben_last_year, cheated_money, tribute_not_paid_last_year, wage_rate_paid_this_year,
+  wage_rate_paid_last_year);
 
 ANK_GLOBAL_OBJECT(city_taxes(), __city_taxes, tax_percentage);
+
+int __city_finance_treasury() {
+    return city_finance().treasury();
+}
+ANK_FUNCTION(__city_finance_treasury)
 
 void __city_finance_pay_monthly_wages() {
     city_finance().pay_monthly_wages();

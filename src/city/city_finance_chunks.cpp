@@ -123,7 +123,7 @@ namespace {
         void upgrade() const {
             auto& finance = city_finance();
             city_taxes().tax_percentage = tax_percentage;
-            finance.treasury.value = treasury;
+            finance.restore_treasury(treasury);
             finance.wages = wages;
             finance.wages_kingdome = wages_kingdome;
             finance.this_year.income.taxes = taxes_this_year;
@@ -181,7 +181,7 @@ namespace {
 void city_finance_chunk::bind_data(io_buffer* iob) {
     auto& finance = city_finance();
     iob->bind(BIND_SIGNATURE_INT8, &city_taxes().tax_percentage);
-    iob->bind(BIND_SIGNATURE_INT32, &finance.treasury.value);
+    iob->bind(BIND_SIGNATURE_INT32, &finance._treasury);
     iob->bind(BIND_SIGNATURE_INT8, &finance.wages);
     iob->bind(BIND_SIGNATURE_INT8, &finance.wages_kingdome);
     iob->bind(BIND_SIGNATURE_INT32, &finance.this_year.income.taxes);

@@ -137,11 +137,11 @@ void ai_governor_t::report(pcstr fmt, const Args&... args) const {
 }
 
 bool ai_governor_t::saving_funds() const {
-    return _settings.hold_funds && city_finance().treasury < _settings.target_funds;
+    return _settings.hold_funds && city_finance().treasury() < _settings.target_funds;
 }
 
 bool ai_governor_t::can_spend(bool urgent) const {
-    return city_finance().treasury > _settings.min_funds && (urgent || !saving_funds());
+    return city_finance().treasury() > _settings.min_funds && (urgent || !saving_funds());
 }
 
 bool ai_governor_t::enter_build_mode(e_building_type type) {
@@ -558,7 +558,7 @@ void ai_governor_t::hold_treasury() {
         return;
     }
     const auto& finance = city_finance();
-    const int treasury = finance.treasury;
+    const int treasury = finance.treasury();
     const int tax = city_taxes().tax_percentage;
     const int wages = finance.wages;
     const int kingdom_wages = finance.wages_kingdome;
@@ -661,7 +661,7 @@ void ai_governor_t::manage_trade() {
     resource_flags needed = {};
     resource_flags surplus = {};
     note_trade_needs(needed);
-    const int treasury = city_finance().treasury;
+    const int treasury = city_finance().treasury();
     const bool saving = treasury < _settings.target_funds;
     auto& resources = city_resource();
     int changes = 0;
@@ -723,7 +723,7 @@ void ai_governor_t::open_trade_route(const resource_flags& needed, const resourc
         return;
     }
 
-    const int treasury = city_finance().treasury;
+    const int treasury = city_finance().treasury();
     const bstring32 name = empire_city::get_display_name(cities[best_city].name_id);
     const xstring what = resource_name(best_resource);
     pcstr why = best_sells ? "import" : "export";

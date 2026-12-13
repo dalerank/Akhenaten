@@ -74,7 +74,7 @@
 #include <algorithm>
 
 void __test_set_treasury(int amount) {
-    city_finance().treasury = amount;
+    city_finance().restore_treasury(amount);
 }
 ANK_FUNCTION_1(__test_set_treasury);
 
@@ -448,7 +448,7 @@ static int __test_gift_reply(int event_id, int button) {
 ANK_FUNCTION_2(__test_gift_reply);
 
 static int __test_treasury() {
-    return city_finance().treasury.value;
+    return city_finance().treasury();
 }
 ANK_FUNCTION(__test_treasury);
 

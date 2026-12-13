@@ -96,7 +96,7 @@ void scenario_requests_t::request_post(const event_ph_t& event, int caller_event
 
 bool scenario_requests_t::request_can_comply(const event_ph_t& event) {
     if (event.item.value == RESOURCE_DEBEN) {
-        return city_finance().treasury >= event.amount.value;
+        return city_finance().treasury() >= event.amount.value;
     }
     return city_resource().stored((e_resource)event.item.value) >= event.amount.value * 100;
 }

@@ -414,7 +414,7 @@ bool empire_t::can_export_resource_to_city(int city_id, e_resource resource) {
 }
 
 bool empire_t::can_import_resource_from_city(int city_id, e_resource resource) {
-    if (city_finance().treasury < empire_trade_rules.import_debt_limit) {
+    if (city_finance().treasury() < empire_trade_rules.import_debt_limit) {
         return false;
     }
 

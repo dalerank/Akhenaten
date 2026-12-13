@@ -1060,8 +1060,7 @@ void event_manager_t::gift_finish(event_ph_t& e) {
     case GIFT_STATE_ACCEPTED:
         if (e.item.value == RESOURCE_DEBEN) {
             gift.delivered_amount = e.amount.value;
-            city_finance().treasury += e.amount.value;
-            city_finance().this_year.income.donated += e.amount.value;
+            city_finance().donate(e.amount.value);
             gift_post(e, PHRASE_gift_cash_accepted_P, PHRASE_gift_cash_accepted_C, gift);
         } else {
             const int stored = gift_store_anywhere((e_resource)e.item.value, e.amount.value * 100, false);

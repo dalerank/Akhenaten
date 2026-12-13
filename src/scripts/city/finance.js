@@ -54,6 +54,7 @@ function make_finance_expenses(current) {
 }
 
 city.finance = extend(__city_finance, {
+    @treasury { get: __city_finance_treasury }
     @is_out_of_money { get: __city_finance_is_out_of_money }
 
     this_year : make_finance_year(true)

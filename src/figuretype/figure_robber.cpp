@@ -69,7 +69,7 @@ void show_robbery_message(pcstr key, int amount, int tile_offset) {
 // OG criminal_find_rich_building: nearest mansion/palace/tax/court with money.
 int criminal_find_rich_building(figure &f) {
     const bool has_savings = city_kingdome().personal_savings > 0;
-    const bool has_treasury = city_finance().treasury > 0;
+    const bool has_treasury = city_finance().treasury() > 0;
     if (!has_savings && !has_treasury) {
         return 0;
     }
@@ -179,7 +179,7 @@ void remake_instant_steal_on_create(figure &f) {
         return;
     }
 
-    const int treasury = city_finance().treasury;
+    const int treasury = city_finance().treasury();
     if (treasury > 0) {
         int money_stolen = (random_byte() / 2) % 100;
         if (money_stolen > 0) {

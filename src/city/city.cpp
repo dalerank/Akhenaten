@@ -194,12 +194,11 @@ void city_on_post_load() {
 
 void city_before_start_simulation() {
     events::emit(event_population_changed{city_population().current});
-    events::emit(event_finance_changed{city_finance().treasury});
+    events::emit(event_finance_changed{city_finance().treasury()});
 }
 
 void city_init_funds() {
-    city_finance().treasury = scenario().startup_funds();
-    city_finance().last_year.balance = city_finance().treasury;
+    city_finance().init_funds(scenario().startup_funds());
 }
 
 
@@ -223,7 +222,7 @@ mission_result_t city_make_mission_result(int scenario_id) {
     result.rating_prosperity = city_ratings().prosperity;
     result.rating_kingdom = city_kingdome().rating;
     result.final_population = city_population().current;
-    result.final_funds = city_finance().treasury;
+    result.final_funds = city_finance().treasury();
     result.completion_months
       = (uint32_t)(simtime().years_since_start() * simulation_time_t::months_in_year + simtime().month + 1);
     result.difficulty = difficulty().get();
@@ -244,7 +243,7 @@ bvariant city_get_property(xstring domain, xstring name) {
       {tags().city, "population", [](const xstring&) { return bvariant(city_population().current); }},
       {tags().city, "population_kids", [](const xstring&) { return bvariant(city_population().school_age); }},
       {tags().city, "population_youngs", [](const xstring&) { return bvariant(city_population().academy_age); }},
-      {tags().city, "treasury", [](const xstring&) { return bvariant(city_finance().treasury); }},
+      {tags().city, "treasury", [](const xstring&) { return bvariant(city_finance().treasury()); }},
       {tags().rating, tags().culture, [](const xstring&) { return bvariant(city_ratings().culture); }},
       {tags().rating, tags().prosperity, [](const xstring&) { return bvariant(city_ratings().prosperity); }},
       {tags().rating, tags().monument, [](const xstring&) { return bvariant(city_ratings().monument); }},

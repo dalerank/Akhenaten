@@ -44,7 +44,7 @@ void city_finance_t::distribute_treasury() {
         total_weight -= tax_w * tax_count;
     }
 
-    const int treasury = city_finance().treasury;
+    const int treasury = city_finance().treasury();
 
     buildings_valid_do([&](building &b) {
         int weight = 0;

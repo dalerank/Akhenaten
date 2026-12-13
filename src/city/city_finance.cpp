@@ -45,13 +45,9 @@ void city_finance_t::init() {
 }
 
 void city_finance_t::subscribe_events() {
-    events::subscribe([](event_finance_donation ev) {
-        auto& finance = city_finance();
-        finance.treasury += ev.amount;
-        finance.this_year.income.donated += ev.amount;
-    });
+    events::subscribe([](event_finance_donation ev) { city_finance().donate(ev.amount); });
 
-    events::subscribe([](event_finance_request ev) { city_finance().process_request({ev.type, ev.deben}); });
+    events::subscribe([](event_finance_request ev) { city_finance().apply(ev.type, ev.deben); });
 
     events::subscribe([](event_finance_change_wages ev) {
         auto& finance = city_finance();
@@ -85,11 +81,11 @@ int city_finance_t::lower_wages_kingdome() {
 }
 
 bool city_finance_t::is_out_of_money() const {
-    return (treasury <= -5000);
+    return (_treasury <= -5000);
 }
 
 void city_finance_t::process_stolen(int stolen) {
-    treasury -= stolen;
+    change_treasury(-stolen);
     record_stolen(stolen);
 }
 
@@ -127,52 +123,52 @@ void city_finance_t::calculate_totals() {
     last_year.net_in_out = last_year_view().net_in_out;
 }
 
-void city_finance_t::process_request(event_finance_request request) {
-    switch (request.type) {
+void city_finance_t::apply(e_finance_request_type type, int deben) {
+    switch (type) {
     case efinance_request_festival:
-        treasury -= request.deben;
-        this_year.expenses.festivals += request.deben;
+        change_treasury(-deben);
+        this_year.expenses.festivals += deben;
         break;
 
     case efinance_request_kigdome:
-        treasury -= request.deben;
-        this_year.expenses.kingdome += request.deben;
+        change_treasury(-deben);
+        this_year.expenses.kingdome += deben;
         break;
 
     case efinance_request_disasters:
-        treasury -= request.deben;
-        this_year.expenses.disasters += request.deben;
+        change_treasury(-deben);
+        this_year.expenses.disasters += deben;
         break;
 
     case efinance_request_import:
-        treasury -= request.deben;
-        this_year.expenses.imports += request.deben;
+        change_treasury(-deben);
+        this_year.expenses.imports += deben;
         break;
 
     case efinance_request_export:
-        treasury += request.deben;
-        this_year.income.exports += request.deben;
+        change_treasury(deben);
+        this_year.income.exports += deben;
         break;
 
     case efinance_request_personal_salary:
-        salary_so_far += request.deben;
-        city_kingdome().personal_savings += request.deben;
-        treasury -= request.deben;
+        salary_so_far += deben;
+        city_kingdome().personal_savings += deben;
+        change_treasury(-deben);
         break;
 
     case efinance_request_gold_delivered:
-        treasury += request.deben;
-        this_year.income.gold_delivered += request.deben;
+        change_treasury(deben);
+        this_year.income.gold_delivered += deben;
         break;
 
     case efinance_request_tax_collected:
-        this_year.income.taxes += request.deben;
-        treasury += request.deben;
+        this_year.income.taxes += deben;
+        change_treasury(deben);
         break;
 
     case efinance_request_construction:
-        treasury -= request.deben;
-        this_year.expenses.construction += request.deben;
+        change_treasury(-deben);
+        this_year.expenses.construction += deben;
         break;
 
     default:
@@ -180,8 +176,13 @@ void city_finance_t::process_request(event_finance_request request) {
     }
 }
 
+void city_finance_t::donate(int amount) {
+    change_treasury(amount);
+    this_year.income.donated += amount;
+}
+
 void city_finance_t::cheat_add_money(int amount) {
-    treasury += amount;
+    change_treasury(amount);
     cheated_money += amount;
 }
 
@@ -211,17 +212,17 @@ void city_finance_t::pay_monthly_wages() {
         }
     }
 
-    treasury -= treasury_pay;
+    change_treasury(-treasury_pay);
     wages_so_far += monthly_wages;
     wages_grain_deben_so_far += grain_deben_paid;
     wage_rate_paid_this_year += wages;
 }
 
 void city_finance_t::pay_monthly_interest() {
-    if (treasury < 0) {
+    if (_treasury < 0) {
         const int rate = scenario().debt_interest();
-        int interest = calc_adjust_with_percentage(-treasury, rate) / 12;
-        treasury -= interest;
+        int interest = calc_adjust_with_percentage(-_treasury, rate) / 12;
+        change_treasury(-interest);
         interest_so_far += interest;
     }
 }
@@ -236,7 +237,7 @@ void city_finance_t::pay_monthly_salary() {
     }
 
     int salary = city_kingdome().salary_amount;
-    process_request({efinance_request_personal_salary, salary});
+    apply(efinance_request_personal_salary, salary);
 
     building_mansion::update_money_values();
 }
@@ -303,7 +304,7 @@ void city_finance_t::pay_tribute() {
                    + last_year.expenses.festivals + last_year.expenses.kingdome + last_year.expenses.disasters;
 
     tribute_not_paid_last_year = 0;
-    if (treasury <= 0) {
+    if (_treasury <= 0) {
         // city is in debt
         tribute_not_paid_last_year = 1;
         tribute_not_paid_total_years++;
@@ -340,10 +341,10 @@ void city_finance_t::pay_tribute() {
             last_year.expenses.tribute = pct_profit;
     }
 
-    treasury -= last_year.expenses.tribute;
+    change_treasury(-last_year.expenses.tribute);
     this_year.expenses.tribute = 0;
 
-    last_year.balance = treasury;
+    last_year.balance = _treasury;
     last_year.income.total = income;
     last_year.expenses.total = last_year.expenses.tribute + expenses;
 }
@@ -353,10 +354,15 @@ void city_finance_t::advance_year() {
     pay_tribute();
 }
 
-city_finance_t::treasury_t& city_finance_t::treasury_t::change(int v) {
-    value += v;
-    events::emit(event_finance_changed{value});
-    return *this;
+void city_finance_t::change_treasury(int delta) {
+    _treasury += delta;
+    events::emit(event_finance_changed{_treasury});
+}
+
+void city_finance_t::init_funds(int amount) {
+    _treasury = amount;
+    last_year.balance = amount;
+    events::emit(event_finance_changed{_treasury});
 }
 
 city_finance_t& city_finance() {
