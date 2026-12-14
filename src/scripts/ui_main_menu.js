@@ -221,7 +221,7 @@ function main_menu_on_init(window) {
 [es=(window_main_menu, update_recent_commits)]
 function main_menu_on_update_recent_commits(window) {
 	window.recent_commits.text = window.commits
-	window.recent_commits.enabled = true
+	window.recent_commits.enabled = window.update_panel.enabled
 }
 
 [es=(window_main_menu, update_state)]
