@@ -285,7 +285,7 @@ window_features {
     needs_rebuild : true
 
     ui : {
-        background_image: background({pack:PACK_UNLOADED, id:8})
+        background_image: background({pack:PACK_UNLOADED, id:9})
         background    : outer_panel({size: [48, 35] })
 
         title         : text({pos:[0, 16], size:[px(48), 20], align:"center", font:FONT_LARGE_BLACK_ON_LIGHT})

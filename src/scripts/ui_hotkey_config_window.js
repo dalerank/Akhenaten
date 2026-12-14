@@ -274,7 +274,7 @@ window_hotkey_config {
     }
 
     ui: ui_extend({
-        background_image: background({ pack: PACK_UNLOADED, id: 8 })
+        background_image: background({ pack: PACK_UNLOADED, id: 9 })
         background: outer_panel({ size: [40, 30] })
 
         title: text({ pos: [0, 16], size: [px(40), 20], align: "center", font: FONT_LARGE_BLACK_ON_LIGHT, text: "#TR_HOTKEY_TITLE" })
