@@ -7,3 +7,4 @@ import reference.m003_nekhen
 import reference.m004_mennefer
 import reference.m005_timna
 import reference.m006_behdet
+import reference.m007_abydos
