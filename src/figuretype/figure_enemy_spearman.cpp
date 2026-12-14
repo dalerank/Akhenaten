@@ -122,8 +122,6 @@ void figure_enemy_spearman::enemy_marching(formation *m) {
 void figure_enemy_spearman::enemy_fighting(formation *m) {
     OZZY_PROFILER_FUNCTION();
 
-    base.set_flag(e_figure_flag_inattack);
-
     if (!m->recent_fight) {
         advance_action(ACTION_151_ENEMY_SPEARMAN_INITIAL);
     }
@@ -201,6 +199,10 @@ void figure_enemy_spearman::figure_action() {
     // int dir = get_missile_direction(m);
     base.set_flag(e_figure_flag_inattack, false);
     base.terrain_usage = TERRAIN_USAGE_ENEMY;
+
+    if (fight_opponent()) {
+        return;
+    }
 
     switch (action_state()) {
     case FIGURE_ACTION_148_FLEEING:

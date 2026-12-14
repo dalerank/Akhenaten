@@ -40,6 +40,7 @@ public:
 
     virtual int8_t interval_attack_delay() const { return 100; }
     tile2i get_formation_position(formation *m, int figure_index);
+    building* adjacent_target_building(formation* m);
 };
 
 class figure_barbarian_sword : public figure_enemy_fast_sword {

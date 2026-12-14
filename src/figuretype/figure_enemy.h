@@ -50,4 +50,5 @@ public:
     virtual void before_poof() override;
 
     virtual void leave_city();
+    bool fight_opponent();
 };

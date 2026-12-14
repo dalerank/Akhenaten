@@ -696,8 +696,7 @@ figure_standard_bearer {
 	}
 
     is_soldier : true
-	category: figure_category_armed
-    max_damage : 80
+	category: figure_category_inactive
 	terrain_usage : TERRAIN_USAGE_ANY
 }
 

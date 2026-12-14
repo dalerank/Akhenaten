@@ -422,6 +422,10 @@ void figure::hit_opponent() {
 }
 
 void figure::figure_combat_handle_attack() {
+    if (!is_alive()) {
+        return;
+    }
+
     advance_attack();
     if (num_attackers == 0) {
         resume_activity_after_attack();

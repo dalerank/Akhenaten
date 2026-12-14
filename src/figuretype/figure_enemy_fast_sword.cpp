@@ -55,6 +55,27 @@ tile2i figure_enemy_fast_sword::get_formation_position(formation *m, int figure_
     return target_tile.sub(m->destination);
 }
 
+building* figure_enemy_fast_sword::adjacent_target_building(formation* m) {
+    const int building_ids[] = {m->destination_building_id, base.destination_building_id};
+    for (int building_id : building_ids) {
+        if (building_id <= 0) {
+            continue;
+        }
+
+        building* b = building_get(building_id);
+        if (!b || b->state != BUILDING_STATE_VALID) {
+            continue;
+        }
+
+        grid_tiles_sm adjacent_tiles = map_grid_get_adjacent_tiles_sm(b, 1);
+        if (std::find(adjacent_tiles.begin(), adjacent_tiles.end(), tile()) != adjacent_tiles.end()) {
+            return b;
+        }
+    }
+
+    return nullptr;
+}
+
 void figure_enemy_fast_sword::figure_action() {
     OZZY_PROFILER_FUNCTION();
 
@@ -77,14 +98,7 @@ void figure_enemy_fast_sword::figure_action() {
     base.set_flag(e_figure_flag_inattack, false);
     base.terrain_usage = TERRAIN_USAGE_ENEMY;
 
-    // locked in melee (set up by the shared C3 path): trade blows via hit_opponent
-    // until one side dies, then resume_activity_after_attack clears opponent_id.
-    if (base.opponent_id > 0 && !figure_get(base.opponent_id)->is_dead()) {
-        base.set_flag(e_figure_flag_inattack);
-        base.figure_combat_handle_attack();
-        if (base.opponent_id > 0) {
-            base.play_attack_sound();
-        }
+    if (fight_opponent()) {
         return;
     }
 
@@ -165,9 +179,9 @@ void figure_enemy_fast_sword::enemy_fighting(formation *m) {
     auto& d = runtime_data();
     bool attacking = false;
     if (target_id > 0) {
-        figure *target = figure_get(base.target_figure_id);
-        base.direction = calc_general_direction(tile(), target->tile);
+        figure* target = figure_get(base.target_figure_id);
         if (tile().dist(target->tile) < 2.f) {
+            base.direction = calc_general_direction(tile(), target->tile);
             // adjacent to the soldier: engage through the shared C3 combat so both
             // sides use the same attack/defense math, the 2-attacker cap and the
             // formation-defense bonuses. (A custom damage path here let unlimited
@@ -185,24 +199,18 @@ void figure_enemy_fast_sword::enemy_fighting(formation *m) {
                 base.target_figure_id = 0;
             }
         }
-    }
-
-    if (m->destination_building_id > 0) {
-        building *b = building_get(m->destination_building_id);
-        float dist = tile().dist(b->tile);
-        if (dist < 2) {
-            attacking = true;
-            base.direction = calc_general_direction(tile(), b->tile);
-            d.damage_action++;
-            m->recent_fight = 6;
-            if (d.damage_action > interval_attack_delay()) {
-                b->force_damage(e_damage_enemy, base.attack_value());
-                d.damage_action = 0;
-            }
+    } else if (building* b = adjacent_target_building(m)) {
+        attacking = true;
+        base.direction = calc_general_direction(tile(), b->tile);
+        d.damage_action++;
+        m->recent_fight = 6;
+        if (d.damage_action > interval_attack_delay()) {
+            b->force_damage(e_damage_enemy, base.attack_value());
+            d.damage_action = 0;
         }
     }
-    
-    if (!attacking) {
+
+    if (!attacking && base.target_figure_id <= 0) {
         advance_action(ACTION_151_ENEMY_FAST_SWORD_INITIAL);
         base.wait_ticks = 50;
     }
@@ -250,17 +258,12 @@ void figure_enemy_fast_sword::enemy_initial(formation *m) {
     if (m->recent_fight) {
         advance_action(ACTION_154_ENEMY_FAST_SWORD_ATTACK);
         return;
-    } 
+    }
 
-    if (base.destination_building_id) {
-        building *b = building_get(base.destination_building_id);
-        grid_tiles_sm adjacent_tiles = map_grid_get_adjacent_tiles_sm(b, 1);
-        auto it = std::find(adjacent_tiles.begin(), adjacent_tiles.end(), tile());
-        if (it != adjacent_tiles.end()) {
-            m->recent_fight = 3;
-            advance_action(ACTION_154_ENEMY_FAST_SWORD_ATTACK);
-            return;
-        }
+    if (adjacent_target_building(m)) {
+        m->recent_fight = 3;
+        advance_action(ACTION_154_ENEMY_FAST_SWORD_ATTACK);
+        return;
     }
 
     tile2i formation_t = get_formation_position(m, base.index_in_formation);

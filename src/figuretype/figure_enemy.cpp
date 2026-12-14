@@ -156,6 +156,19 @@ void figure_enemy::enemy_fighting(formation *m) {
     }
 }
 
+bool figure_enemy::fight_opponent() {
+    if (base.opponent_id <= 0) {
+        return false;
+    }
+
+    base.set_flag(e_figure_flag_inattack);
+    base.figure_combat_handle_attack();
+    if (base.opponent_id > 0) {
+        base.play_attack_sound();
+    }
+    return true;
+}
+
 void figure_enemy::enemy_leaving() {
     int action_leaving = base.action_state;
     if (do_goto(base.destination_tile, TERRAIN_USAGE_ANY, action_leaving, action_leaving)) {

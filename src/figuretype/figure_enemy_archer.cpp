@@ -145,7 +145,6 @@ void figure_enemy_archer::enemy_fighting(formation *m) {
     OZZY_PROFILER_FUNCTION();
 
     // OG ATTACKING: chase nearest soldier — no missiles here.
-    base.set_flag(e_figure_flag_inattack);
 
     if (!m->recent_fight) {
         advance_action(ACTION_0_ENEMY_ARCHER_INITIAL);
@@ -222,6 +221,10 @@ void figure_enemy_archer::figure_action() {
 
     base.set_flag(e_figure_flag_inattack, false);
     base.terrain_usage = TERRAIN_USAGE_ENEMY;
+
+    if (fight_opponent()) {
+        return;
+    }
 
     switch (action_state()) {
     case FIGURE_ACTION_148_FLEEING:
