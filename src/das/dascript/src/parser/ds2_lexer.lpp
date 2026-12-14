@@ -1,0 +1,1080 @@
+%{
+    #include "daScript/misc/platform.h"
+    #include <inttypes.h>
+    #include <fast_float/fast_float.h>
+    #include "daScript/ast/ast.h"
+    #include "parser_state.h"
+    #include "ds2_parser.hpp"
+    #if DAS_TRACK_ALLOC
+    #include "daScript/misc/lexer_alloc_track.h"
+    #endif
+
+    #ifndef SCNi64
+      #define SCNi64       "lli"
+    #endif
+    #ifndef SCNu64
+      #define SCNu64       "llu"
+    #endif
+    #ifndef SCNx64
+      #define SCNx64       "llx"
+    #endif
+
+    using namespace das;
+
+    union DAS2_YYSTYPE;
+    typedef DAS2_YYSTYPE YYSTYPE;
+
+    #define YY_NO_INPUT
+
+    void das2_yyfatalerror ( DAS2_YYLTYPE * lloc, yyscan_t scanner, const string & error, CompilationError cerr = CompilationError::syntax_error );
+    LineInfo tokAt ( yyscan_t scanner, const struct DAS2_YYLTYPE & li );
+    void das2_accept_sequence ( yyscan_t yyscanner, const char * seq, size_t seqLen, int lineNo, FileInfo * info, const LineInfo & macroAt );
+    void das2_rewrite_location ( yyscan_t yyscanner, DAS2_YYLTYPE * lloc );
+
+    #define YY_USER_ACTION \
+        yylloc_param->first_line = yylloc_param->last_line = \
+            (yytext[yyleng - 1] == '\n' || yytext[yyleng - 1] == '\r') ? yylineno - 1 : yylineno; \
+        yylloc_param->first_column = yyextra->das_yycolumn; \
+        yylloc_param->last_column = yyextra->das_yycolumn + yyleng; \
+        YYCOLUMN (yyextra->das_yycolumn += yyleng, "YY_USER_ACTION"); \
+        das2_rewrite_location(yyscanner, yylloc_param);
+
+// #define FLEX_DEBUG
+
+#ifdef FLEX_DEBUG
+    void YYCOLUMN ( int lno, const char * comment ) {
+        printf("%i %s\n", lno, comment ? comment : "");
+    }
+#else
+    #define YYCOLUMN(expr,comment)  ((expr))
+#endif
+
+void YY2NEWLINE(yyscan_t yyscanner);
+void das_accept_cpp_comment ( vector<CommentReader *> & crdi, yyscan_t scanner, DAS2_YYLTYPE & li, const char * text );
+
+#define YY_DECL int yylex(DAS2_YYSTYPE *yylval_param, DAS2_YYLTYPE *yylloc_param, yyscan_t yyscanner)
+
+#define YY_EXTRA_TYPE das::DasParserState *
+
+%}
+
+%option prefix="das2_yy"
+%option noyywrap
+%option never-interactive
+%option nounistd
+%option yylineno
+%option reentrant
+%option bison-bridge
+%option header-file="lex2.yy.h"
+
+/* %option debug */
+
+%x normal
+%x strb
+%x strfmt
+%x c_comment
+%x cpp_comment
+%x include
+%x reader
+%x eof_done
+
+%%
+
+<normal>\#[0-9]+,[0-9]+,\"[^\"]+\"\# {
+    int lRow, lCol;
+    if ( sscanf ( yytext, "#%i,%i,", &lRow, &lCol )==2 ) {
+        // file name is the quote-bounded span; sscanf %s would stop at whitespace inside it
+        string lFile ( strchr(yytext,'\"')+1, yytext+yyleng-2 );
+        auto cfi = yyextra->g_FileAccessStack.back();
+        string incFileName = yyextra->g_Access->getIncludeFileName(cfi->name,lFile);
+        auto info = yyextra->g_Access->getFileInfo(incFileName);
+        if ( !info ) {
+            das2_yyfatalerror(yylloc_param,yyscanner,"can't open "+incFileName, CompilationError::lookup_file);
+        } else {
+            yyextra->g_FileAccessStack.pop_back();
+            yyextra->g_FileAccessStack.push_back(info);
+            yylineno = lRow;
+            YYCOLUMN ( yyextra->das_yycolumn = lCol, "LINE DIRECTIVE");
+        }
+    } else {
+        das2_yyfatalerror(yylloc_param,yyscanner,"can't process line directive " + string(yytext),
+            CompilationError::invalid_line); return LEXER_ERROR;
+    }
+}
+<normal>"*/"                        das2_yyfatalerror(yylloc_param,yyscanner,"Unexpected */", CompilationError::invalid_line); return LEXER_ERROR;
+<normal>"/*" {
+    BEGIN(c_comment);
+    yyextra->das_c_style_depth = 1;
+    if ( !yyextra->g_CommentReaders.empty() ) {
+        auto tak = tokAt(yyscanner,*yylloc_param);
+        for ( auto & crd : yyextra->g_CommentReaders ) crd->open(false, tak);
+    }
+}
+<normal>"\/\/" {
+    BEGIN(cpp_comment);
+    if ( !yyextra->g_CommentReaders.empty() ) {
+        auto tak = tokAt(yyscanner,*yylloc_param);
+        for ( auto & crd : yyextra->g_CommentReaders ) crd->open(true, tak);
+    }
+}
+<cpp_comment>\n {
+    BEGIN(normal);
+    unput('\n');
+    if ( !yyextra->g_CommentReaders.empty() ) {
+        auto tak = tokAt(yyscanner,*yylloc_param);
+        for ( auto & crd : yyextra->g_CommentReaders ) crd->close(tak);
+    }
+}
+<cpp_comment><<EOF>>                BEGIN(normal);
+<cpp_comment>. {
+    if ( !yyextra->g_CommentReaders.empty() ) {
+        auto tak = tokAt(yyscanner,*yylloc_param);
+        for ( auto & crd : yyextra->g_CommentReaders ) crd->accept(*yytext, tak);
+    }
+}
+<c_comment>"/*" {
+    yyextra->das_c_style_depth ++;
+}
+<c_comment>"*/" {
+    yyextra->das_c_style_depth --;
+    if ( yyextra->das_c_style_depth==0 ) {
+        if ( !yyextra->g_CommentReaders.empty() ) {
+            auto tak = tokAt(yyscanner,*yylloc_param);
+            for ( auto & crd : yyextra->g_CommentReaders ) crd->close(tak);
+        }
+        BEGIN(normal);
+    }
+}
+<c_comment>. {                      /* skipping comment body */
+    if ( !yyextra->g_CommentReaders.empty() ) {
+        auto tak = tokAt(yyscanner,*yylloc_param);
+        for ( auto & crd : yyextra->g_CommentReaders ) crd->accept(*yytext, tak);
+    }
+}
+<c_comment>[\r\n]  {                 /* skipping comment eol */
+    if ( !yyextra->g_CommentReaders.empty() ) {
+        auto tak = tokAt(yyscanner,*yylloc_param);
+        for ( auto & crd : yyextra->g_CommentReaders ) crd->accept(*yytext, tak);
+    }
+}
+<c_comment><<EOF>>             {
+    das2_yyfatalerror(yylloc_param,yyscanner,"end of file encountered inside c-style comment", CompilationError::exceeds_file);
+    BEGIN(normal);
+}
+<reader><<EOF>>         {
+    das2_yyfatalerror(yylloc_param,yyscanner,"reader constant exceeds file", CompilationError::exceeds_file);
+    BEGIN(normal);
+    return END_OF_READ;
+}
+<reader>\n        {
+    YY2NEWLINE(yyscanner);
+    yylval_param->ch = yytext[0];
+    return STRING_CHARACTER;
+}
+<reader>.         {
+    yylval_param->ch = yytext[0];
+    return STRING_CHARACTER;
+}
+<strb>\"                {
+    // assert(nested_sb==0);
+    BEGIN(normal);
+    return END_STRING;
+}
+<strb>\{                {
+    if ( yyextra->das_nested_sb ) {
+        das2_yyfatalerror(yylloc_param,yyscanner,"nested string constants are not allowed", CompilationError::invalid_string);
+        BEGIN(normal);
+        return END_STRING;
+    }
+    yyextra->das_nested_sb ++;
+    BEGIN(normal);
+    return BEGIN_STRING_EXPR;
+}
+<strb><<EOF>>             {
+    das2_yyfatalerror(yylloc_param,yyscanner,"string constant exceeds file", CompilationError::exceeds_file);
+    BEGIN(normal);
+    return END_STRING;
+}
+<strb>\\\\        {
+    return STRING_CHARACTER_ESC;
+}
+<strb>\\[\{\"\}]        {
+    yylval_param->ch = yytext[1];
+    return STRING_CHARACTER;
+}
+<strb>\r              /* do exactly nothing */
+<strb>\n                {
+    yylval_param->ch = *yytext;
+    YY2NEWLINE(yyscanner);
+    return STRING_CHARACTER;
+}
+<strb>\t                {
+    yylval_param->ch = *yytext;
+    return STRING_CHARACTER;
+}
+<strb>.                 {
+    yylval_param->ch = *yytext;
+    return STRING_CHARACTER;
+}
+<strfmt><<EOF>>             {
+    das2_yyfatalerror(yylloc_param,yyscanner,"string format exceeds file", CompilationError::exceeds_file);
+    BEGIN(normal);
+    return END_STRING;
+}
+<strfmt>\n                {
+    yylval_param->ch = *yytext;
+    YY2NEWLINE(yyscanner);
+    return STRING_CHARACTER;
+}
+<strfmt>\t                {
+    yylval_param->ch = *yytext;
+    return STRING_CHARACTER;
+}
+<strfmt>\}                {
+    BEGIN(normal);
+    unput('}');
+    // the '}' will be lexed again in <normal> — undo this match's column
+    // advance or every token after a `{x:fmt}` interpolation shifts right
+    YYCOLUMN(yyextra->das_yycolumn--, "UNPUT } after string format");
+}
+<strfmt>.                 {
+    yylval_param->ch = *yytext;
+    return STRING_CHARACTER;
+}
+<include>[ \t]*                     /* eat the whitespace */
+<include>[^ \t\r\n]+                { /* got the include file name */
+    auto cfi = yyextra->g_FileAccessStack.back();
+    string incFileName = yyextra->g_Access->getIncludeFileName(cfi->name,yytext);
+    auto info = yyextra->g_Access->getFileInfo(incFileName);
+    if ( !info ) {
+        das2_yyfatalerror(yylloc_param,yyscanner,"can't open "+incFileName, CompilationError::lookup_file);
+    } else {
+        if ( yyextra->das_already_include.find(incFileName) == yyextra->das_already_include.end() ) {
+            yyextra->das_already_include.insert(incFileName);
+            yyextra->g_FileAccessStack.push_back(info);
+            yyextra->das_line_no.push_back(yylineno);
+            yyextra->das_column_no.push_back(yyextra->das_yycolumn);
+            yylineno = 1;
+            yypush_buffer_state(YY_CURRENT_BUFFER, yyscanner);
+            const char * src = nullptr;
+            uint32_t len = 0;
+            info->getSourceAndLength(src, len);
+            yy_scan_bytes(src, len, yyscanner);
+            yylineno = 1;
+        }
+    }
+    BEGIN(normal);
+}
+
+<normal>"include"                                       BEGIN(include);
+<normal>"capture"                                       return DAS_CAPTURE;
+<normal>"for"                                           return DAS_FOR;
+<normal>"while"                                         return DAS_WHILE;
+<normal>"if"                                            return DAS_IF;
+<normal>"static_if"                                     return DAS_STATIC_IF;
+<normal>"elif"                                          return DAS_ELIF;
+<normal>"static_elif"                                   return DAS_STATIC_ELIF;
+<normal>"else"                                          return DAS_ELSE;
+<normal>"finally"                                       return DAS_FINALLY;
+<normal>"def"                                           return DAS_DEF;
+<normal>"with"                                          return DAS_WITH;
+<normal>"aka"                                           return DAS_AKA;
+<normal>"assume"                                        return DAS_ASSUME;
+<normal>"let"[ \t\r]*\/\/.*\n { // TODO: comment reader after let where?
+    unput('\n');
+    das_accept_cpp_comment(yyextra->g_CommentReaders, yyscanner, *yylloc_param, yytext);
+    return DAS_LET;
+}
+<normal>"let"                                           return DAS_LET;
+<normal>"var"[ \t\r]*\/\/.*\n { // TODO: comment reader after var where?
+    unput('\n');
+    das_accept_cpp_comment(yyextra->g_CommentReaders, yyscanner, *yylloc_param, yytext);
+    return DAS_VAR;
+}
+<normal>"uninitialized"                                 return DAS_UNINITIALIZED;
+<normal>"var"                                           return DAS_VAR;
+<normal>"struct"                                        return DAS_STRUCT;
+<normal>"class"                                         return DAS_CLASS;
+<normal>"enum"                                          return DAS_ENUM;
+<normal>"try"                                           return DAS_TRY;
+<normal>"recover"                                       return DAS_CATCH;
+<normal>"typedef"                                       return DAS_TYPEDEF;
+<normal>"typedecl"                                      return DAS_TYPEDECL;
+<normal>"label"                                         return DAS_LABEL;
+<normal>"goto"                                          return DAS_GOTO;
+<normal>"module"                                        return DAS_MODULE;
+<normal>"public"                                        return DAS_PUBLIC;
+<normal>"options"                                       return DAS_OPTIONS;
+<normal>"operator"                                      return DAS_OPERATOR;
+<normal>"require"                                       return DAS_REQUIRE;
+<normal>"block"                                         return DAS_TBLOCK;
+<normal>"function"                                      return DAS_TFUNCTION;
+<normal>"lambda"                                        return DAS_TLAMBDA;
+<normal>"generator"                                     return DAS_GENERATOR;
+<normal>"tuple"                                         return DAS_TTUPLE;
+<normal>"variant"                                       return DAS_TVARIANT;
+<normal>"const"                                         return DAS_CONST;
+<normal>"continue"                                      return DAS_CONTINUE;
+<normal>"where"                                         return DAS_WHERE;
+<normal>"cast"                                          return DAS_CAST;
+<normal>"upcast"                                        return DAS_UPCAST;
+<normal>"pass"                                          return DAS_PASS;
+<normal>"reinterpret"                                   return DAS_REINTERPRET;
+<normal>"override"                                      return DAS_OVERRIDE;
+<normal>"sealed"                                        return DAS_SEALED;
+<normal>"template"                                      return DAS_TEMPLATE;
+<normal>"abstract"                                      return DAS_ABSTRACT;
+<normal>"expect"                                        return DAS_EXPECT;
+<normal>"table"                                         return DAS_TABLE;
+<normal>"array"                                         return DAS_ARRAY;
+<normal>"fixed_array"                                   return DAS_FIXED_ARRAY;
+<normal>"default"                                       return DAS_DEFAULT;
+<normal>"iterator"                                      return DAS_ITERATOR;
+<normal>"in"                                            return DAS_IN;
+<normal>"implicit"                                      return DAS_IMPLICIT;
+<normal>"explicit"                                      return DAS_EXPLICIT;
+<normal>"shared"                                        return DAS_SHARED;
+<normal>"private"                                       return DAS_PRIVATE;
+<normal>"smart_ptr"                                     return DAS_SMART_PTR;
+<normal>"unsafe"                                        return DAS_UNSAFE;
+<normal>"inscope"                                       return DAS_INSCOPE;
+<normal>"static"                                        return DAS_STATIC;
+<normal>"as"                                            return DAS_AS;
+<normal>"is"                                            return DAS_IS;
+<normal>"deref"                                         return DAS_DEREF;
+<normal>"addr"                                          return DAS_ADDR;
+<normal>"null"                                          return DAS_NULL;
+<normal>"return"                                        return DAS_RETURN;
+<normal>"yield"                                         return DAS_YIELD;
+<normal>"break"                                         return DAS_BREAK;
+<normal>"typeinfo"                                      return DAS_TYPEINFO;
+<normal>"type"                                          return DAS_TYPE;
+<normal>"new"                                           return DAS_NEWT;
+<normal>"delete"                                        return DAS_DELETE;
+<normal>"true"                                          return DAS_TRUE;
+<normal>"false"                                         return DAS_FALSE;
+<normal>"auto"                                          return DAS_TAUTO;
+<normal>"bool"                                          return DAS_TBOOL;
+<normal>"void"                                          return DAS_TVOID;
+<normal>"string"                                        return DAS_TSTRING;
+<normal>"range64"                                       return DAS_TRANGE64;
+<normal>"urange64"                                      return DAS_TURANGE64;
+<normal>"range"                                         return DAS_TRANGE;
+<normal>"urange"                                        return DAS_TURANGE;
+<normal>"int"                                           return DAS_TINT;
+<normal>"int8"                                          return DAS_TINT8;
+<normal>"int16"                                         return DAS_TINT16;
+<normal>"int64"                                         return DAS_TINT64;
+<normal>"int2"                                          return DAS_TINT2;
+<normal>"int3"                                          return DAS_TINT3;
+<normal>"int4"                                          return DAS_TINT4;
+<normal>"uint"                                          return DAS_TUINT;
+<normal>"bitfield"                                      return DAS_TBITFIELD;
+<normal>"uint8"                                         return DAS_TUINT8;
+<normal>"uint16"                                        return DAS_TUINT16;
+<normal>"uint64"                                        return DAS_TUINT64;
+<normal>"uint2"                                         return DAS_TUINT2;
+<normal>"uint3"                                         return DAS_TUINT3;
+<normal>"uint4"                                         return DAS_TUINT4;
+<normal>"double"                                        return DAS_TDOUBLE;
+<normal>"float"                                         return DAS_TFLOAT;
+<normal>"float2"                                        return DAS_TFLOAT2;
+<normal>"float3"                                        return DAS_TFLOAT3;
+<normal>"float4"                                        return DAS_TFLOAT4;
+<normal>"float16"                                       return DAS_TFLOAT16;
+<normal>"half2"                                         return DAS_THALF2;
+<normal>"half3"                                         return DAS_THALF3;
+<normal>"half4"                                         return DAS_THALF4;
+<normal>"half8"                                         return DAS_THALF8;
+<normal>"short2"                                        return DAS_TSHORT2;
+<normal>"short3"                                        return DAS_TSHORT3;
+<normal>"short4"                                        return DAS_TSHORT4;
+<normal>"short8"                                        return DAS_TSHORT8;
+<normal>"ushort2"                                       return DAS_TUSHORT2;
+<normal>"ushort3"                                       return DAS_TUSHORT3;
+<normal>"ushort4"                                       return DAS_TUSHORT4;
+<normal>"ushort8"                                       return DAS_TUSHORT8;
+<normal>"byte2"                                         return DAS_TBYTE2;
+<normal>"byte3"                                         return DAS_TBYTE3;
+<normal>"byte4"                                         return DAS_TBYTE4;
+<normal>"byte8"                                         return DAS_TBYTE8;
+<normal>"byte16"                                        return DAS_TBYTE16;
+<normal>"ubyte2"                                        return DAS_TUBYTE2;
+<normal>"ubyte3"                                        return DAS_TUBYTE3;
+<normal>"ubyte4"                                        return DAS_TUBYTE4;
+<normal>"ubyte8"                                        return DAS_TUBYTE8;
+<normal>"ubyte16"                                       return DAS_TUBYTE16;
+<normal>[_[:alpha:]][_[:alnum:]\`]* {
+    yylval_param->s = new string(yytext);
+    #if DAS_TRACK_ALLOC
+    das::lexer_track_alloc(yylval_param->s, yytext);
+    #endif
+    return NAME;
+}
+<normal>\"                                  {
+        BEGIN(strb);
+        return BEGIN_STRING;
+    }
+<normal>\'\\b\'(u8|U8)                  yylval_param->ui = 8; return UNSIGNED_INT8;
+<normal>\'\\t\'(u8|U8)                  yylval_param->ui = 9; return UNSIGNED_INT8;
+<normal>\'\\n\'(u8|U8)                  yylval_param->ui = 10; return UNSIGNED_INT8;
+<normal>\'\\f\'(u8|U8)                  yylval_param->ui = 12; return UNSIGNED_INT8;
+<normal>\'\\r\'(u8|U8)                  yylval_param->ui = 13; return UNSIGNED_INT8;
+<normal>\'\\\\'(u8|U8)                  yylval_param->ui = '\\'; return UNSIGNED_INT8;
+<normal>\'\\\'\'(u8|U8)                 yylval_param->ui = '\''; return UNSIGNED_INT8;
+<normal>\'.\'(u8|U8)                    yylval_param->ui = uint32_t(yytext[1]); return UNSIGNED_INT8;
+
+<normal>\'\\b\'(u|U)                    yylval_param->ui = 8; return UNSIGNED_INTEGER;
+<normal>\'\\t\'(u|U)                    yylval_param->ui = 9; return UNSIGNED_INTEGER;
+<normal>\'\\n\'(u|U)                    yylval_param->ui = 10; return UNSIGNED_INTEGER;
+<normal>\'\\f\'(u|U)                    yylval_param->ui = 12; return UNSIGNED_INTEGER;
+<normal>\'\\r\'(u|U)                    yylval_param->ui = 13; return UNSIGNED_INTEGER;
+<normal>\'\\\\'(u|U)                    yylval_param->ui = '\\'; return UNSIGNED_INTEGER;
+<normal>\'\\\'\'(u|U)                   yylval_param->ui = '\''; return UNSIGNED_INTEGER;
+<normal>\'.\'(u|U)                      yylval_param->ui = uint32_t(yytext[1]); return UNSIGNED_INTEGER;
+
+<normal>\'\\b\'                         yylval_param->i = 8; return INTEGER;
+<normal>\'\\t\'                         yylval_param->i = 9; return INTEGER;
+<normal>\'\\n\'                         yylval_param->i = 10; return INTEGER;
+<normal>\'\\f\'                         yylval_param->i = 12; return INTEGER;
+<normal>\'\\r\'                         yylval_param->i = 13; return INTEGER;
+<normal>\'\\\\'                         yylval_param->i = '\\'; return INTEGER;
+<normal>\'\\\'\'                        yylval_param->i = '\''; return INTEGER;
+
+<normal>\'.\'                           yylval_param->i = int32_t(yytext[1]); return INTEGER;
+<normal>[0-9][0-9\_]*(u|U)(l|L) {
+        char temptext[128];
+        int templength = skip_underscode(yytext,temptext,temptext+sizeof(temptext));
+        auto res = fast_float::from_chars(temptext, temptext+templength, yylval_param->ui64);
+        if ( res.ec == std::errc::result_out_of_range ) {
+            das2_yyfatalerror(yylloc_param,yyscanner,"uint64 constant out of range", CompilationError::exceeds_constant);
+        } else if ( res.ec != std::errc() || res.ptr != temptext+templength-2 ) {
+            return LEXER_ERROR;
+        }
+        return UNSIGNED_LONG_INTEGER;
+    }
+<normal>[0-9][0-9\_]*(l|L) {
+        char temptext[128];
+        int templength = skip_underscode(yytext,temptext,temptext+sizeof(temptext));
+        auto res = fast_float::from_chars(temptext, temptext+templength, yylval_param->i64);
+        if ( res.ec == std::errc::result_out_of_range ) {
+            uint64_t magnitude = 0;
+            auto wide = fast_float::from_chars(temptext, temptext+templength-1, magnitude);
+            if (wide.ec == std::errc() && wide.ptr == temptext+templength-1 && magnitude == (uint64_t(1) << 63)) {
+                return LONG_INTEGER_MIN;
+            }
+            das2_yyfatalerror(yylloc_param,yyscanner,"int64 constant out of range", CompilationError::exceeds_constant);
+        } else if ( res.ec != std::errc() || res.ptr != temptext+templength-1 ) {
+            return LEXER_ERROR;
+        }
+        return LONG_INTEGER;
+    }
+<normal>[0-9][0-9\_]*(u8|U8) {
+        char temptext[128];
+        int templength = skip_underscode(yytext,temptext,temptext+sizeof(temptext));
+        uint8_t u8_const;
+        auto res = fast_float::from_chars(temptext, temptext+templength, u8_const);
+        if ( res.ec == std::errc::result_out_of_range ) {
+            das2_yyfatalerror(yylloc_param,yyscanner,"uint8 constant out of range", CompilationError::exceeds_constant);
+        } else if ( res.ec != std::errc() || res.ptr != temptext+templength-2 ) {
+            return LEXER_ERROR;
+        }
+        yylval_param->ui = u8_const;
+        return UNSIGNED_INT8;
+    }
+<normal>[0-9][0-9\_]*(u|U) {
+        char temptext[128];
+        int templength = skip_underscode(yytext,temptext,temptext+sizeof(temptext));
+        auto res = fast_float::from_chars(temptext, temptext+templength, yylval_param->ui);
+        if ( res.ec == std::errc::result_out_of_range ) {
+            das2_yyfatalerror(yylloc_param,yyscanner,"uint constant out of range", CompilationError::exceeds_constant);
+        } else if ( res.ec != std::errc() || res.ptr != temptext+templength-1 ) {
+            return LEXER_ERROR;
+        }
+        return UNSIGNED_INTEGER;
+    }
+<normal>[0-9][0-9\_]*\.\. {
+        char temptext[128];
+        int templength = skip_underscode(yytext,temptext,temptext+sizeof(temptext));
+        auto res = fast_float::from_chars(temptext, temptext+templength, yylval_param->i);
+        if ( res.ec == std::errc::result_out_of_range ) {
+            das2_yyfatalerror(yylloc_param,yyscanner,"int constant out of range", CompilationError::exceeds_constant);
+        } else if ( res.ec != std::errc() || res.ptr != temptext+templength-2 ) {
+            return LEXER_ERROR;
+        }
+        unput('.');
+        YYCOLUMN(yyextra->das_yycolumn--, "UNPUT .");
+        unput('.');
+        YYCOLUMN(yyextra->das_yycolumn--, "UNPUT .");
+        return INTEGER;
+    }
+<normal>[0-9][0-9\_]* {
+        char temptext[128];
+        int templength = skip_underscode(yytext,temptext,temptext+sizeof(temptext));
+        auto res = fast_float::from_chars(temptext, temptext+templength, yylval_param->i);
+        if ( res.ec == std::errc::result_out_of_range ) {
+            das2_yyfatalerror(yylloc_param,yyscanner,"int constant out of range", CompilationError::exceeds_constant);
+        } else if ( res.ec != std::errc() || res.ptr != temptext+templength ) {
+            return LEXER_ERROR;
+        }
+        return INTEGER;
+    }
+<normal>0[xX][0-9a-fA-F][0-9a-fA-F\_]*(u|U)(l|L) {
+        char temptext[128];
+        skip_underscode(yytext,temptext,temptext+sizeof(temptext));
+        auto res = fast_float::from_chars(temptext + 2, temptext+strlen(temptext), yylval_param->ui64, 16);
+        if ( res.ec == std::errc::result_out_of_range ) {
+            das2_yyfatalerror(yylloc_param,yyscanner,"uint64 constant out of range", CompilationError::exceeds_constant);
+        } else if ( res.ec != std::errc() || res.ptr != temptext+strlen(temptext)-2 ) {
+            return LEXER_ERROR;
+        }
+        return UNSIGNED_LONG_INTEGER;
+    }
+<normal>0[xX][0-9a-fA-F][0-9a-fA-F\_]*(l|L) {
+        char temptext[128];
+        skip_underscode(yytext,temptext,temptext+sizeof(temptext));
+        auto res = fast_float::from_chars(temptext + 2, temptext+strlen(temptext), yylval_param->ui64, 16);
+        if ( res.ec == std::errc::result_out_of_range ) {
+            das2_yyfatalerror(yylloc_param,yyscanner,"int64 constant out of range", CompilationError::exceeds_constant);
+        } else if ( res.ec != std::errc() || res.ptr != temptext+strlen(temptext)-1 ) {
+            return LEXER_ERROR;
+        }
+        return UNSIGNED_LONG_INTEGER;
+    }
+<normal>0[xX][0-9a-fA-F][0-9a-fA-F\_]*(u8|U8|u|U) {
+        char temptext[128];
+        int templength = skip_underscode(yytext,temptext,temptext+sizeof(temptext));
+        if ( templength>2 && (temptext[templength-2]=='u' || temptext[templength-2]=='U') && temptext[templength-1]=='8' ) {
+            uint8_t u8_const;
+            auto res = fast_float::from_chars(temptext + 2, temptext+strlen(temptext)-2, u8_const, 16);
+            if ( res.ec == std::errc::result_out_of_range ) {
+                das2_yyfatalerror(yylloc_param,yyscanner,"uint8 constant out of range", CompilationError::exceeds_constant);
+            } else if ( res.ec != std::errc() || res.ptr != temptext+strlen(temptext)-2 ) {
+                return LEXER_ERROR;
+            }
+            yylval_param->ui = u8_const;
+            return UNSIGNED_INT8;
+        } else {
+            auto res = fast_float::from_chars(temptext + 2, temptext+strlen(temptext), yylval_param->ui, 16);
+            if ( res.ec == std::errc::result_out_of_range ) {
+                das2_yyfatalerror(yylloc_param,yyscanner,"uint constant out of range", CompilationError::exceeds_constant);
+            } else if ( res.ec != std::errc() || res.ptr != temptext+strlen(temptext)-1 ) {
+                return LEXER_ERROR;
+            }
+            return UNSIGNED_INTEGER;
+        }
+    }
+<normal>0[xX][0-9a-fA-F][0-9a-fA-F\_]* {
+        char temptext[128];
+        skip_underscode(yytext,temptext,temptext+sizeof(temptext));
+        auto res = fast_float::from_chars(temptext + 2, temptext+strlen(temptext), yylval_param->ui, 16);
+        if ( res.ec == std::errc::result_out_of_range ) {
+            das2_yyfatalerror(yylloc_param,yyscanner,"uint constant out of range", CompilationError::exceeds_constant);
+        } else if ( res.ec != std::errc() || res.ptr != temptext+strlen(temptext) ) {
+            return LEXER_ERROR;
+        }
+        return UNSIGNED_INTEGER;
+    }
+<normal>([0-9]*)?\.[0-9]+([eE][+\-]?[0-9]+)?(f|F)?      {
+    auto res = fast_float::from_chars(yytext, yytext+strlen(yytext), yylval_param->fd);
+    if ( res.ec == std::errc::result_out_of_range ) {
+        das2_yyfatalerror(yylloc_param,yyscanner,"float constant out of range", CompilationError::exceeds_constant);
+    } else if ( res.ec != std::errc() ) {
+        return LEXER_ERROR;
+    }
+    return DAS_FLOAT;
+}
+<normal>[0-9][0-9]*\.[0-9]+?([eE][+\-]?[0-9]+)?(f|F)?   {
+    auto res = fast_float::from_chars(yytext, yytext+strlen(yytext), yylval_param->fd);
+    if ( res.ec == std::errc::result_out_of_range ) {
+        das2_yyfatalerror(yylloc_param,yyscanner,"float constant out of range", CompilationError::exceeds_constant);
+    } else if ( res.ec != std::errc() ) {
+        return LEXER_ERROR;
+    }
+    return DAS_FLOAT;
+
+}
+<normal>[0-9]+(f|F) {
+    auto res = fast_float::from_chars(yytext, yytext+strlen(yytext), yylval_param->fd);
+    if ( res.ec == std::errc::result_out_of_range ) {
+        das2_yyfatalerror(yylloc_param,yyscanner,"float constant out of range", CompilationError::exceeds_constant);
+    } else if ( res.ec != std::errc() ) {
+        return LEXER_ERROR;
+    }
+    return DAS_FLOAT;
+}
+<normal>[0-9]+[eE][+\-]?[0-9]+(f|F)? {
+    auto res = fast_float::from_chars(yytext, yytext+strlen(yytext), yylval_param->fd);
+    if ( res.ec == std::errc::result_out_of_range ) {
+        das2_yyfatalerror(yylloc_param,yyscanner,"float constant out of range", CompilationError::exceeds_constant);
+    } else if ( res.ec != std::errc() ) {
+        return LEXER_ERROR;
+    }
+    return DAS_FLOAT;
+}
+<normal>([0-9]*)?\.[0-9]+([eE][+\-]?[0-9]+)?(lf|d) {
+    auto res = fast_float::from_chars(yytext, yytext+strlen(yytext), yylval_param->d);
+    if ( res.ec == std::errc::result_out_of_range ) {
+        das2_yyfatalerror(yylloc_param,yyscanner,"double constant out of range", CompilationError::exceeds_constant);
+    } else if ( res.ec != std::errc() ) {
+        return LEXER_ERROR;
+    }
+    return DOUBLE;
+}
+<normal>[0-9][0-9]*\.[0-9]+?([eE][+\-]?[0-9]+)?(lf|d)?   {
+    auto res = fast_float::from_chars(yytext, yytext+strlen(yytext), yylval_param->d);
+    if ( res.ec == std::errc::result_out_of_range ) {
+        das2_yyfatalerror(yylloc_param,yyscanner,"double constant out of range", CompilationError::exceeds_constant);
+    } else if ( res.ec != std::errc() ) {
+        return LEXER_ERROR;
+    }
+    return DOUBLE;
+}
+<normal>[0-9]+(lf|d) {
+    auto res = fast_float::from_chars(yytext, yytext+strlen(yytext), yylval_param->d);
+    if ( res.ec == std::errc::result_out_of_range ) {
+        das2_yyfatalerror(yylloc_param,yyscanner,"double constant out of range", CompilationError::exceeds_constant);
+    } else if ( res.ec != std::errc() ) {
+        return LEXER_ERROR;
+    }
+    return DOUBLE;
+}
+<normal>[0-9]+[eE][+\-]?[0-9]+(lf|d) {
+    auto res = fast_float::from_chars(yytext, yytext+strlen(yytext), yylval_param->d);
+    if ( res.ec == std::errc::result_out_of_range ) {
+        das2_yyfatalerror(yylloc_param,yyscanner,"double constant out of range", CompilationError::exceeds_constant);
+    } else if ( res.ec != std::errc() ) {
+        return LEXER_ERROR;
+    }
+    return DOUBLE;
+}
+<normal>([0-9]*)?\.[0-9]+([eE][+\-]?[0-9]+)?(h|H) {
+    auto res = fast_float::from_chars(yytext, yytext+strlen(yytext), yylval_param->fd);
+    if ( res.ec == std::errc::result_out_of_range ) {
+        das2_yyfatalerror(yylloc_param,yyscanner,"float16 constant out of range", CompilationError::exceeds_constant);
+    } else if ( res.ec != std::errc() ) {
+        return LEXER_ERROR;
+    }
+    return DAS_FLOAT16_CONST;
+}
+<normal>[0-9][0-9]*\.[0-9]+?([eE][+\-]?[0-9]+)?(h|H) {
+    auto res = fast_float::from_chars(yytext, yytext+strlen(yytext), yylval_param->fd);
+    if ( res.ec == std::errc::result_out_of_range ) {
+        das2_yyfatalerror(yylloc_param,yyscanner,"float16 constant out of range", CompilationError::exceeds_constant);
+    } else if ( res.ec != std::errc() ) {
+        return LEXER_ERROR;
+    }
+    return DAS_FLOAT16_CONST;
+}
+<normal>[0-9]+(h|H) {
+    auto res = fast_float::from_chars(yytext, yytext+strlen(yytext), yylval_param->fd);
+    if ( res.ec == std::errc::result_out_of_range ) {
+        das2_yyfatalerror(yylloc_param,yyscanner,"float16 constant out of range", CompilationError::exceeds_constant);
+    } else if ( res.ec != std::errc() ) {
+        return LEXER_ERROR;
+    }
+    return DAS_FLOAT16_CONST;
+}
+<normal>[0-9]+[eE][+\-]?[0-9]+(h|H) {
+    auto res = fast_float::from_chars(yytext, yytext+strlen(yytext), yylval_param->fd);
+    if ( res.ec == std::errc::result_out_of_range ) {
+        das2_yyfatalerror(yylloc_param,yyscanner,"float16 constant out of range", CompilationError::exceeds_constant);
+    } else if ( res.ec != std::errc() ) {
+        return LEXER_ERROR;
+    }
+    return DAS_FLOAT16_CONST;
+}
+<normal>\)                                  {
+    if ( !yyextra->das_nested_parentheses ) {
+        das2_yyfatalerror(yylloc_param,yyscanner,"mismatching parentheses", CompilationError::mismatching_parens);
+        return LEXER_ERROR;
+    }
+    yyextra->das_nested_parentheses --;
+    return ')';
+}
+<normal>\(                                  {
+    yyextra->das_nested_parentheses ++;
+    return '(';
+}
+<normal>\]                                  {
+    if ( !yyextra->das_nested_square_braces ) {
+        das2_yyfatalerror(yylloc_param,yyscanner,"mismatching square braces", CompilationError::mismatching_parens);
+        return LEXER_ERROR;
+    }
+    yyextra->das_nested_square_braces --;
+    return ']';
+}
+<normal>\[                                  {
+    yyextra->das_nested_square_braces ++;
+    return '[';
+}
+<normal>\}                                  {
+    if ( yyextra->das_nested_sb ) {
+        yyextra->das_nested_sb --;
+        if ( !yyextra->das_nested_sb ) {
+            BEGIN(strb);
+            return END_STRING_EXPR;
+        } else {
+            return '}';
+        }
+    } else {
+        // Auto-insert a statement terminator before '}', so the last statement in a
+        // one-liner block need not end with ';' — e.g. `if (c) { foo() }`. We only fire
+        // where a newline before '}' would already emit a semicolon (das_indent_char ==
+        // DAS_EMIT_SEMICOLON, outside any (...) / [...]), so it is a no-op in every context
+        // where it would be wrong: table/array literals bump das_nested_parentheses /
+        // _square_braces, enum/bitfield bodies use DAS_EMIT_COMMA. The one-shot flag breaks
+        // the unput re-lex loop (das_indent_char is only popped after the parser shifts '}').
+        if ( !yyextra->das_emit_semi_before_curly
+             && yyextra->das_indent_char == DAS_EMIT_SEMICOLON
+             && !yyextra->das_keyword
+             && !yyextra->das_nested_parentheses
+             && !yyextra->das_nested_square_braces
+             && yyextra->das_nested_curly_braces ) {
+            yyextra->das_emit_semi_before_curly = true;
+            unput('}');
+            YYCOLUMN(yyextra->das_yycolumn--, "UNPUT } for auto-semicolon");
+            return DAS_EMIT_SEMICOLON;
+        }
+        yyextra->das_emit_semi_before_curly = false;
+        if ( !yyextra->das_nested_curly_braces ) {
+            das2_yyfatalerror(yylloc_param,yyscanner,"mismatching curly braces", CompilationError::mismatching_curly_bracers);
+            return '}';
+        }
+        yyextra->das_nested_curly_braces --;
+        return '}';
+    }
+}
+<normal>\{                                  {
+    if ( yyextra->das_nested_sb ) {
+        yyextra->das_nested_sb ++;
+    } else {
+        yyextra->das_nested_curly_braces ++;
+    }
+    return '{';
+}
+<normal>"\:\:"                              return COLCOL;
+<normal>"\.\.\."                            return MTAG_DOTDOTDOT;
+<normal>"\.\."                              return DOTDOT;
+<normal>"\|\>"                              return RPIPE;
+<normal>"\<\|"                              return LPIPE;
+<normal>"\$\$"                              return MTAG_E;
+<normal>\$e([^a-zA-Z0-9_])                  unput(yytext[yyleng-1]); YYCOLUMN(yyextra->das_yycolumn--, "UNPUT MTAG"); return MTAG_E;
+<normal>\$i([^a-zA-Z0-9_])                  unput(yytext[yyleng-1]); YYCOLUMN(yyextra->das_yycolumn--, "UNPUT MTAG"); return MTAG_I;
+<normal>\$v([^a-zA-Z0-9_])                  unput(yytext[yyleng-1]); YYCOLUMN(yyextra->das_yycolumn--, "UNPUT MTAG"); return MTAG_V;
+<normal>\$b([^a-zA-Z0-9_])                  unput(yytext[yyleng-1]); YYCOLUMN(yyextra->das_yycolumn--, "UNPUT MTAG"); return MTAG_B;
+<normal>\$a([^a-zA-Z0-9_])                  unput(yytext[yyleng-1]); YYCOLUMN(yyextra->das_yycolumn--, "UNPUT MTAG"); return MTAG_A;
+<normal>\$t([^a-zA-Z0-9_])                  unput(yytext[yyleng-1]); YYCOLUMN(yyextra->das_yycolumn--, "UNPUT MTAG"); return MTAG_T;
+<normal>\$c([^a-zA-Z0-9_])                  unput(yytext[yyleng-1]); YYCOLUMN(yyextra->das_yycolumn--, "UNPUT MTAG"); return MTAG_C;
+<normal>\$f([^a-zA-Z0-9_])                  unput(yytext[yyleng-1]); YYCOLUMN(yyextra->das_yycolumn--, "UNPUT MTAG"); return MTAG_F;
+<normal>"\?\?"                              return QQ;
+<normal>"\?\["                              {
+    yyextra->das_nested_square_braces ++;
+    return QBRA;
+}
+<normal>"\?\."                              return QDOT;
+<normal>"\:\="                              return CLONEEQU;
+<normal>"\-\>"                              return RARROW;
+<normal>"\<\-"                              return LARROW;
+<normal>"\+\="                              return ADDEQU;
+<normal>"\-\="                              return SUBEQU;
+<normal>"\/\="                              return DIVEQU;
+<normal>"\*\="                              return MULEQU;
+<normal>"%"[_[:alpha:]][_[:alnum:]\`]*"!"([^%]|"%"[^%])*"%%" {
+    // inline (expression-level) reader macro:  %name! <body> %%
+    // The whole construct is captured here (body = up to the first %%); the body is handed to the
+    // macro's accept(), and suffix()'s rewrite is pushed back into the lexer (das2_accept_sequence)
+    // so its tokens flow into the parser exactly where %name! appeared. Reuses the same accept/suffix
+    // hooks as the %name~ path; no parser production, and no ExprReader node survives into the AST.
+    // YY_USER_ACTION assumes single-line tokens; a multi-line body needs its line/column corrected so
+    // the macro's own location and every following diagnostic stay aligned (das_yycolumn is then saved
+    // by das2_accept_sequence and restored when the rewrite buffer pops).
+    int macroNlines = 0; const char * macroLastNl = nullptr;
+    for ( int i = 0; i < yyleng; ++i ) if ( yytext[i] == '\n' ) { ++macroNlines; macroLastNl = yytext + i; }
+    if ( macroNlines ) {
+        yylloc_param->first_line = yylineno - macroNlines;                      // opening line of %name!
+        yylloc_param->last_column = int(yytext + yyleng - (macroLastNl + 1));   // column past the closing %%
+        YYCOLUMN(yyextra->das_yycolumn = yylloc_param->last_column, "inline reader macro newline");
+    }
+    const char * bang = strchr(yytext + 1, '!');
+    string macroName(yytext + 1, size_t(bang - (yytext + 1)));
+    auto macros = yyextra->g_Program->getReaderMacro(macroName);
+    if ( macros.size()==0 ) {
+        das2_yyfatalerror(yylloc_param,yyscanner,"reader macro " + macroName + " not found", CompilationError::lookup_macro);
+        return LEXER_ERROR;
+    } else if ( macros.size()>1 ) {
+        string options;
+        for ( auto & x : macros ) options += "\t" + x->module->name + "::" + x->name + "\n";
+        das2_yyfatalerror(yylloc_param,yyscanner,"too many options for the reader macro " + macroName + "\n" + options, CompilationError::ambiguous_macro);
+        return LEXER_ERROR;
+    }
+    auto at = tokAt(yyscanner,*yylloc_param);
+    yyextra->g_ReaderMacro = macros.back();
+    // ExprReader is a gc_node; it is used only to drive accept()/suffix() and is never linked into the
+    // AST, so it is reclaimed by gc sweep — like the %name~ top-level path (ds2_parser.ypp:601). No delete.
+    yyextra->g_ReaderExpr = new ExprReader(at, yyextra->g_ReaderMacro);
+    for ( const char * c = bang + 1; *c; ++c ) {
+        if ( !yyextra->g_ReaderMacro->accept(yyextra->g_Program.get(), yyextra->g_Program->thisModule.get(), yyextra->g_ReaderExpr, int((unsigned char)*c), at) ) break;
+    }
+    int thisLine = 0;
+    FileInfo * info = nullptr;
+    char * seqt = yyextra->g_ReaderMacro->suffix(yyextra->g_Program.get(), yyextra->g_Program->thisModule.get(), yyextra->g_ReaderExpr, thisLine, info, at);
+    yyextra->g_ReaderMacro = nullptr;
+    yyextra->g_ReaderExpr = nullptr;
+    if ( !seqt ) {
+        das2_yyfatalerror(yylloc_param,yyscanner,"inline reader macro " + macroName + " must produce a rewrite (suffix)", CompilationError::invalid_macro);
+        return LEXER_ERROR;
+    }
+    das2_accept_sequence(yyscanner, seqt, strlen(seqt), thisLine, info, at);
+    // no return: keep scanning, now from the pushed rewrite buffer
+}
+<normal>"\%\="                              return MODEQU;
+<normal>"\&\&\="                            return ANDANDEQU;
+<normal>"\|\|\="                            return OROREQU;
+<normal>"\^\^\="                            return XORXOREQU;
+<normal>"\&\&"                              return ANDAND;
+<normal>"\|\|"                              return OROR;
+<normal>"\^\^"                              return XORXOR;
+<normal>"\&\="                              return ANDEQU;
+<normal>"\|\="                              return OREQU;
+<normal>"\^\="                              return XOREQU;
+<normal>"\+\+"                              return ADDADD;
+<normal>"\-\-"                              return SUBSUB;
+<normal>"\<\="                              return LEEQU;
+<normal>"\>\="                              return GREQU;
+<normal>"\=\="                              return EQUEQU;
+<normal>"\!\="                              return NOTEQU;
+<normal>"\!\."                              return NOTDOT;
+<normal>"\!\?\."                            return NOTQDOT;
+<normal>"\!\["                              {
+    yyextra->das_nested_square_braces ++;
+    return NOTBRA;
+}
+<normal>"\!\?\["                            {
+    yyextra->das_nested_square_braces ++;
+    return NOTQBRA;
+}
+<normal>"\!\?\?"                            return NOTQQ;
+<normal>"\!\=\="                            return NOTEQUEQU;
+<normal>"\!\<\-"                            return NOTLARROW;
+<normal>"\!\:\="                            return NOTCLONEEQU;
+<normal>\!is([^a-zA-Z0-9_])                  unput(yytext[yyleng-1]); YYCOLUMN(yyextra->das_yycolumn--, "UNPUT NOTOP"); return NOTIS;
+<normal>\!as([^a-zA-Z0-9_])                  unput(yytext[yyleng-1]); YYCOLUMN(yyextra->das_yycolumn--, "UNPUT NOTOP"); return NOTAS;
+<normal>\!\?as([^a-zA-Z0-9_])                unput(yytext[yyleng-1]); YYCOLUMN(yyextra->das_yycolumn--, "UNPUT NOTOP"); return NOTQAS;
+<normal>"\>\>\>" {
+    if ( yyextra->das_arrow_depth ) {
+        unput('>');
+        unput('>');
+        YYCOLUMN(yyextra->das_yycolumn-=2, "UNPUT");
+        return '>';
+    } else {
+        return ROTR;
+    }
+}
+<normal>"\>\>" {
+    if ( yyextra->das_arrow_depth ) {
+        unput('>');
+        YYCOLUMN(yyextra->das_yycolumn--, "UNPUT");
+        return '>';
+    } else {
+        return SHR;
+    }
+}
+<normal>"\<\<\<"                            return ROTL;
+<normal>"\<\<"                              return SHL;
+<normal>"\>\>\="                            return SHREQU;
+<normal>"\<\<\="                            return SHLEQU;
+<normal>"\>\>\>\="                          return ROTREQU;
+<normal>"\<\<\<\="                          return ROTLEQU;
+<normal>"\=\>"[ \t\r]*\n {
+    yylloc_param->last_column = yylloc_param->first_column + 2;
+    YYCOLUMN(yyextra->das_yycolumn = 0, "MAPTO AT END OF LINE");
+    return MAPTO;
+}
+<normal>"\=\>"                              return MAPTO;
+<normal>[ \r\t]                             /* skip white space */
+
+<normal>\\([ \t\r])*\n {
+    YYCOLUMN(yyextra->das_yycolumn = 0, "NEW LINE (with line break)");
+}
+<normal>(\/\/.*)*\n {
+    YYCOLUMN(yyextra->das_yycolumn = 0, "NEW LINE (with tail end)");
+    das_accept_cpp_comment(yyextra->g_CommentReaders, yyscanner, *yylloc_param, yytext);
+    #ifdef FLEX_DEBUG
+        printf("char:%c indent:%i parentheses:%i squares:%i keyword:%s\n",
+            yyextra->das_indent_char, yyextra->das_indent_level, yyextra->das_nested_parentheses, yyextra->das_nested_square_braces,
+            yyextra->das_keyword ? "true" : "false");
+    #endif
+    if ( /*yyextra->das_indent_level &&*/ !yyextra->das_keyword ) {
+        if  ( !yyextra->das_nested_parentheses && !yyextra->das_nested_square_braces ) {
+            // here, we may need to emit ; if we are in a block
+            // yyextra->das_nested_curly_braces is set, but we need to know if we are in the emit block
+            #ifdef FLEX_DEBUG
+            printf("emit %i at EOL, line %i\n", yyextra->das_indent_char, yylineno);
+            #endif
+            return yyextra->das_indent_char;
+        }
+    }
+}
+<normal><<EOF>>         {
+    if ( yyextra->g_FileAccessStack.size()==1 ) {
+        if ( !yyextra->das_keyword
+             && !yyextra->das_nested_parentheses
+             && !yyextra->das_nested_square_braces ) {
+            // synthesize the trailing newline-emission for files that lack a
+            // final '\n', so top-level statements terminated by SEMICOLON
+            // (options X, require X, expect X, top-level reader macros) parse
+            // even when sitting at EOF. Switching to eof_done makes the next
+            // EOF re-entry a no-op return-0 — same trick gen1 uses via
+            // BEGIN(indent) at ds_lexer.lpp:1106.
+            BEGIN(eof_done);
+            return yyextra->das_indent_char;
+        }
+        YYCOLUMN(yyextra->das_yycolumn = 0,"EOF");
+        return 0;
+    } else {
+        if ( !yyextra->das_rewrite_at.empty() && yyextra->das_rewrite_at.back().first == yyextra->das_line_no.size() ) {
+            yyextra->das_rewrite_at.pop_back();
+        }
+        yypop_buffer_state(yyscanner);
+        yyextra->g_FileAccessStack.pop_back();
+        yylineno = yyextra->das_line_no.back();
+        yyextra->das_line_no.pop_back();
+        YYCOLUMN(yyextra->das_yycolumn = yyextra->das_column_no.back(), "buffer pop");
+        yyextra->das_column_no.pop_back();
+    }
+}
+<eof_done><<EOF>>       { YYCOLUMN(yyextra->das_yycolumn = 0,"EOF"); return 0; }
+    /* '@@' (function pointer / local function) and '@name' (field annotation) are
+       distinct tokens from the lambda '@' ( @(x){...} / @{...} ): this lets a struct
+       member's arrow body end in a piped lambda without colliding with the next
+       member's '@'-annotation. A bare '@' falls through to the catch-all below.
+       '@capture' is the one lambda form where '@' is followed by an identifier
+       (the capture-clause keyword), so it must stay a lambda '@', not AT_FIELD. */
+<normal>"@@"                                return DOUBLE_AT;
+<normal>"@"/"capture"[^a-zA-Z0-9_]          return *yytext;
+<normal>"@"/[a-zA-Z_]                       return AT_FIELD;
+<normal>.                                   return *yytext;
+
+%%
+
+void das2_strfmt ( yyscan_t yyscanner ) {
+    struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
+    BEGIN(strfmt);
+}
+
+void das2_rewrite_location ( yyscan_t yyscanner, DAS2_YYLTYPE * lloc ) {
+    struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
+    if ( !yyextra->das_rewrite_at.empty() && yyextra->das_rewrite_at.back().first == yyextra->das_line_no.size() ) {
+        const LineInfo & at = yyextra->das_rewrite_at.back().second;
+        lloc->first_line = at.line;
+        lloc->first_column = at.column;
+        lloc->last_line = at.last_line;
+        lloc->last_column = at.last_column;
+    }
+}
+
+void das2_accept_sequence ( yyscan_t yyscanner, const char * seq, size_t seqLen, int lineNo, FileInfo * info, const LineInfo & macroAt ) {
+    struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
+    auto infoPtr = info ? info : yyextra->g_FileAccessStack.back();
+    yyextra->g_FileAccessStack.push_back(infoPtr);
+    yyextra->das_line_no.push_back(yylineno);
+    yyextra->das_column_no.push_back(yyextra->das_yycolumn);
+    if ( !info ) {
+        yyextra->das_rewrite_at.emplace_back(yyextra->das_line_no.size(), macroAt);
+    }
+    yypush_buffer_state(YY_CURRENT_BUFFER, yyscanner);
+    yy_scan_bytes(seq, (int)seqLen, yyscanner);
+    yylineno = lineNo;
+    BEGIN(normal);
+}
+
+void das2_yybegin_reader ( yyscan_t yyscanner ) {
+    struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
+    BEGIN(reader);
+}
+
+void das2_yyend_reader ( yyscan_t yyscanner ) {
+    struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
+    BEGIN(normal);
+}
+
+#if DAS2_YYDEBUG
+extern int das2_yydebug;
+#endif
+
+void das2_collect_keywords ( Module * mod, yyscan_t yyscanner ) {
+    struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
+    for ( auto & kwd : mod->keywords ) {
+        auto it = yyextra->das_keywords.find(kwd.first);
+        if ( it != yyextra->das_keywords.end() && it->second.keyword!=kwd.first ) {
+            yyextra->g_Program->error("mismatching keyword " + kwd.first + " in module " + mod->name,
+                it->second.keyword + " is already defined","",LineInfo(), CompilationError::mismatching_module_name);
+            return;
+        }
+        yyextra->das_keywords[kwd.first] = DasKeyword{kwd.second,false,kwd.first};
+    }
+    for ( auto & tfun : mod->typeFunctions ) {
+        string keyword = mod->name.empty() ? tfun : mod->name + "::" + tfun;
+        auto it = yyextra->das_keywords.find(tfun);
+        if ( it != yyextra->das_keywords.end() && it->second.keyword!=keyword ) {
+            yyextra->g_Program->error("mismatching type function " + tfun + " in module " + mod->name,
+                it->second.keyword + " is already defined","",LineInfo(), CompilationError::mismatching_module_name);
+            return;
+        }
+        yyextra->das_keywords[tfun] = DasKeyword{false,true,keyword};
+    }
+}
+
+void das2_yybegin(const char * str, uint32_t len, yyscan_t yyscanner ) {
+    struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
+    // ENABLE TO DEBUG FLEX
+#ifdef FLEX_DEBUG
+    yy_flex_debug = true;
+#endif
+    yyextra->g_thisStructure = nullptr;
+    yyextra->das_module_alias.clear();
+    yyextra->das_already_include.clear();
+    yyextra->das_keywords.clear();
+#if DAS2_YYDEBUG
+    das2_yydebug = 0;
+#endif
+    yyextra->das_line_no.clear();
+    yyextra->das_column_no.clear();
+    yyextra->das_rewrite_at.clear();
+    YYCOLUMN(yyextra->das_yycolumn = 0,"YYBEGIN");
+    yyextra->das_indent_char = DAS_EMIT_SEMICOLON;
+    yyextra->das_emit_semi_before_curly = false;
+    yyextra->das_nested_parentheses = 0;
+    yyextra->das_nested_curly_braces = 0;
+    yyextra->das_nested_square_braces = 0;
+    yyextra->das_nested_sb = 0;
+    yyextra->das_c_style_depth = 0;
+    yyextra->das_arrow_depth = 0;
+    yyextra->g_CommentReaders.clear();
+    yyextra->g_ReaderMacro = nullptr;
+    yyextra->g_ReaderExpr = nullptr;
+    BEGIN(normal);
+    yy_scan_bytes(str, len, yyscanner);
+    yylineno = 1;
+}
+
+void YY2NEWLINE ( yyscan_t yyscanner ) {
+    struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
+    YYCOLUMN(yyextra->das_yycolumn = 0,"NEW LINE");
+}
+
+void das_accept_cpp_comment ( vector<CommentReader *> & crdi, yyscan_t scanner, DAS2_YYLTYPE & li, const char * text ) {
+    if ( crdi.empty() ) return;
+    while ( !(text[0]=='/' && text[1]=='/') && *text ) text ++;
+    if ( *text==0 ) return;
+    auto tak = tokAt(scanner,li);
+    for ( auto & crd : crdi ) crd->open(false, tak);
+    for ( auto ch = text + 2; *ch!='\n'; ++ch ) {
+        if ( *ch!='\r' ) {
+            for ( auto & crd : crdi ) crd->accept(*ch, tak);
+        }
+    }
+    for ( auto & crd : crdi ) crd->close(tak);
+}
+

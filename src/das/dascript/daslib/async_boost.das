@@ -1,0 +1,378 @@
+options gen2
+options indenting = 4
+options strict_smart_pointers = true
+
+module async_boost shared private
+
+//! Async/await coroutine macros.
+//!
+//! Provides ``[async]`` function annotation and ``await`` call macro that
+//! rewrite annotated functions into generator-based coroutines.
+
+require daslib/ast_boost
+require daslib/templates_boost
+require daslib/macro_boost
+
+
+def public await_next_frame() {
+    //! This function is used to suspend coroutine until next frame.
+    panic("await_next_frame() should not be called directly, add [async] annotation to the function in that you want to use it")
+}
+
+[tag_function(await_tag)]
+def public await(var a : iterator<variant<res : auto(T); wait : bool>>) : T {
+    //! This function is used to wait for the result of the async function.
+    panic("await( ) should not be called directly, add [async] annotation to the function in that you want to use it")
+    var res : T
+    return <- res
+}
+
+[tag_function_macro(tag="await_tag")]
+class AwaitMacro : AstFunctionAnnotation {
+    //! Function annotation that implements coroutine await semantics.
+    def override transform(var call : ExprCallFunc?; var errors : das_string) : ExpressionPtr {
+        macro_error(compiling_program(), call.at, "result should be assigned to a variable, use 'let res <- await <| {call.arguments[0] |> describe()}'")
+        return null
+    }
+}
+
+
+[tag_function(await_coroutine_tag), unused_argument(a)]
+def public await(var a : iterator<bool>) : bool {
+    //! This function is used to wait for the result of the async function.
+    panic("await() should not be called directly, add [async] annotation to the function in that you want to use it")
+    return false
+}
+
+[tag_function_macro(tag="await_coroutine_tag")]
+class AwaitCoroutineMacro : AstFunctionAnnotation {
+    //! This macro converts an ``await(<coroutine>)`` expression into equivalent inline code.
+    def override transform(var call : ExprCallFunc?; var errors : das_string) : ExpressionPtr {
+        let iname = make_unique_private_name("_await_coroutine", call.at)
+        var res = qmacro_block() {
+            for ($i(iname) in $e(call.arguments[0])) {
+                yield $i(iname)
+            }
+        }
+        res |> force_at(call.at)
+        return <- res
+    }
+}
+
+[function_macro(name="async")]
+class AsyncMacro : AstFunctionAnnotation {
+    //! This macro converts function into generator.
+    [unused_argument(group, args)] def override apply(var func : FunctionPtr; var group : ModuleGroup; var args : AnnotationArgumentList; var errors : das_string) : bool {
+        if (func.result.baseType == Type.autoinfer) {
+            macro_error(compiling_program(), func.at, "async function should have explicit return type")
+            return true
+        }
+        var retT : TypeDeclPtr
+        var voidRoutine = true
+        if (func.result.baseType == Type.tVoid) {
+            retT = qmacro_type(type<bool>)
+        } else {
+            voidRoutine = false
+            retT = new TypeDecl(baseType = Type.tVariant, at = func.at)
+            retT.argNames |> resize(2)
+            retT.argNames[0] := "res"
+            retT.argNames[1] := "wait"
+
+            retT.argTypes |> resize(2)
+            retT.argTypes[0] = clone_type(func.result)
+            retT.argTypes[1] = qmacro_type(type<bool>)
+        }
+
+        var astVisitor = new CollectAndReplaceIteratorFields(voidRoutine = voidRoutine, retType := retT)
+        make_visitor(*astVisitor) $(astVisitorAdapter) {
+            visit(func.body, astVisitorAdapter)
+        }
+        unsafe {
+            delete astVisitor
+        }
+
+        var blk = qmacro_expr() {
+            return <- generator<$t(retT)> {
+                $e(func.body)
+                return false        // nolint:LINT001,LINT019 - safety net; LINT001 fires only for bodies that already end in return, so most compiles leave the directive unconsumed
+            }
+        }
+
+        var ret = blk as ExprReturn
+        var gen = ret.subexpr as ExprMakeGenerator
+        for (arg in func.arguments) {
+            if (arg._type.baseType == Type.autoinfer) {
+                macro_error(compiling_program(), arg.at, "async function argument '{arg.name}' should have explicit type")
+                return true
+            }
+
+            if (!arg._type.canCopy) {
+                let capturesNum = length(gen._capture)
+                gen._capture.resize(capturesNum + 1)
+                gen._capture[capturesNum].name := arg.name
+                let mode = arg._type.canMove ? CaptureMode.capture_by_move : CaptureMode.capture_by_clone
+                gen._capture[capturesNum].mode = mode
+            }
+        }
+
+        blk.at := func.at
+        func.body = blk
+        func.result = qmacro_type(type<iterator<$t(retT)>>)
+        return true
+    }
+}
+
+[macro_function]
+def validateAwaitFn(fn : FunctionPtr; subCallName : das_string; var errors : string&) : bool {
+    if (fn == null) {
+        errors = "{errors}\nexpecting await(<async fn>), but function {subCallName} is not found, make sure it is defined before the coroutine"
+        return false
+    }
+    if (fn.result.baseType != Type.tIterator) {
+        errors = "{errors}\nexpecting await(<async fn>), add [async] annotation to the function {subCallName}"
+        return false
+    }
+    if (fn.result.firstType.baseType != Type.tVariant) {
+        errors = "{errors}\nexpecting await(<async fn>), add [async] annotation to the function {subCallName}"
+        return false
+    }
+    if (fn.result.firstType.argTypes |> length() != 2) {
+        errors = "{errors}\nexpecting await(<async fn>), add [async] annotation to the function {subCallName}"
+        return false
+    }
+    return true
+}
+
+enum AssignOp {
+    //! Assignment operation type for async field updates.
+    copy
+    move
+    clone
+}
+
+[macro_function]
+def make_await_yield_step(voidRoutine : bool; retType : TypeDecl?) : ExpressionPtr {
+    if (voidRoutine) {
+        return <- qmacro_expr(${ yield true; })
+    }
+    return <- qmacro_expr(${ yield <- variant type<$t(retType)>(wait = true); })
+}
+
+[macro_function]
+def make_await_assign_step(var lhs : ExpressionPtr; name : string; useMove, useClone : bool) : ExpressionPtr {
+    if (useMove) {
+        return <- qmacro_expr(${ $e(lhs) <- $i(name) as res; })
+    }
+    if (useClone) {
+        return <- qmacro_expr(${ $e(lhs) := $i(name) as res; })
+    }
+    return <- qmacro_expr(${ $e(lhs) = $i(name) as res; })
+}
+
+[macro_function]
+def move_clone_copy(var expr; voidRoutine : bool; var retType : TypeDecl?&; assignOp : AssignOp) : ExpressionPtr {
+    if (expr.right is ExprCall) {
+        var call = expr.right as ExprCall
+        if (call.name == "await") {
+            if (call.arguments[0] is ExprCall) {
+                var subCall = call.arguments[0] as ExprCall
+                var fn = compiling_module() |> find_unique_function("{subCall.name}")
+                var error = ""
+                if (!validateAwaitFn(fn, subCall.name, error)) {
+                    macro_error(compiling_program(), expr.at, error)
+                    return <- expr
+                }
+
+                let name = make_unique_private_name("_async_iterator", expr.at)
+                var yieldStep <- make_await_yield_step(voidRoutine, retType)
+                var assignStep <- make_await_assign_step(expr.left, name,
+                    assignOp == AssignOp.move, assignOp == AssignOp.clone)
+                var blk = qmacro_block() {
+                    for ($i(name) in $e(call.arguments[0])) {
+                        if ($i(name) is res) {
+                            $e(assignStep)
+                        }
+                        $e(yieldStep)
+                    }
+                }
+                blk |> force_at(expr.at)
+                return <- blk
+            }
+        }
+    }
+    return <- expr
+}
+
+[macro_interface]
+class CollectAndReplaceIteratorFields : AstVisitor {
+    //! AST visitor that collects and replaces iterator field access in async generators.
+    voidRoutine : bool
+    @do_not_delete retType : TypeDecl?
+
+    @do_not_delete private blocksStack : array<ExprBlock?>
+
+
+    def override visitExprYield(var expr : ExprYield?) : ExpressionPtr {
+        if (voidRoutine
+                || (expr._type != null
+                    && expr._type |> is_same_type(retType, RefMatters.no, ConstMatters.no, TemporaryMatters.no))) return <- expr
+        if (!retType.argTypes[0].canCopy) {
+            var res = qmacro_expr(${ yield <- variant type<$t(retType)>(res <- $e(expr.subexpr)); })
+            res |> force_at(expr.at)
+            return <- res
+        }
+
+        var res = qmacro_expr(${ yield <- variant type<$t(retType)>(res = $e(expr.subexpr)); })
+        res |> force_at(expr.at)
+        return <- res
+    }
+
+    def override visitExprCopy(var expr : ExprCopy?) : ExpressionPtr =>
+        <- move_clone_copy(expr, voidRoutine, retType, AssignOp.copy)
+
+    def override visitExprMove(var expr : ExprMove?) : ExpressionPtr =>
+        <- move_clone_copy(expr, voidRoutine, retType, AssignOp.move)
+
+    def override visitExprClone(var expr : ExprClone?) : ExpressionPtr =>
+        <- move_clone_copy(expr, voidRoutine, retType, AssignOp.clone)
+
+    def override visitExprCall(var expr : ExprCall?) : ExpressionPtr {
+        if (expr.name == "await_next_frame") {
+            var res <- make_await_yield_step(voidRoutine, retType)
+            res |> force_at(expr.at)
+            return <- res
+        }
+        return <- expr
+    }
+
+    def override preVisitExprBlock(var blk : ExprBlock?) : void {
+        blocksStack |> push(blk)
+    }
+
+    def override visitExprBlock(var blk : ExprBlock?) : ExpressionPtr {
+        blocksStack |> erase(length(blocksStack) - 1)
+        return <- blk
+    }
+
+    def override visitExprLet(var expr : ExprLet?) : ExpressionPtr {
+        if (length(expr.variables) != 1) return <- expr
+        for (v in expr.variables) {
+            if (v.init != null && v.init is ExprCall) {
+                var call = v.init as ExprCall
+                if (call.name == "await") {
+                    if (v._type == null || v._type.baseType == Type.autoinfer) {
+                        if (!(call.arguments[0] is ExprCall)) {
+                            macro_error(compiling_program(), expr.at, "expecting await(<async fn call>), got await(<non-call>)")
+                            return <- expr
+                        }
+
+                        let subCall = call.arguments[0] as ExprCall
+                        var fn = compiling_module() |> find_unique_function("{subCall.name}")
+                        if (fn == null) {
+                            macro_error(compiling_program(), expr.at, "expecting await(<async fn>), but function {subCall.name} is not found,\ndefine variable type explicitly: let res : <type> = await <| {subCall.name}()\nor make sure the function is defined before the coroutine")
+                            return <- expr
+                        } else {
+                            var error = ""
+                            if (!validateAwaitFn(fn, subCall.name, error)) {
+                                macro_error(compiling_program(), expr.at, error)
+                                return <- expr
+                            }
+
+                            v._type = clone_type(fn.result.firstType.argTypes[0])
+                        }
+                    } else {
+                        var rmConst = clone_type(v._type)
+                        rmConst.flags.constant = false
+                        rmConst.flags.removeConstant = false
+                        v._type = rmConst
+                    }
+
+                    let name = make_unique_private_name("_async_iterator", expr.at)
+                    var yieldStep <- make_await_yield_step(voidRoutine, retType)
+                    var assignStep <- make_await_assign_step(qmacro($i(v.name)), name,
+                        v.flags.init_via_move, v.flags.init_via_clone)
+                    var blk = qmacro_block() {
+                        var $i(v.name) : $t(v._type)
+                        for ($i(name) in $e(call.arguments[0])) {
+                            if ($i(name) is res) {
+                                $e(assignStep)
+                            }
+                            $e(yieldStep)
+                        }
+                    }
+                    blk |> force_at(expr.at)
+
+                    var idx = length(blocksStack) - 1
+                    verify(idx >= 0)
+                    while (idx >= 0) {
+                        var parentBlock = blocksStack[idx]
+                        if (!parentBlock.blockFlags.isClosure) {
+                            parentBlock.blockFlags.needCollapse = true
+                            break
+                        }
+                        idx--
+                    }
+
+                    return <- blk
+                }
+            }
+        }
+        return <- expr
+    }
+    def override visitExprReturn(var expr : ExprReturn?) : ExpressionPtr {
+        if (length(blocksStack) <= 1 && expr.subexpr != null && describe(expr.subexpr) != "false") {
+            macro_error(compiling_program(), expr.at, "avoid return expression, use 'return false' to break execution, use 'yield [value]' or await_next_frame() to yield coroutine execution")
+        }
+        return <- expr
+    }
+}
+
+def public async_run(var a : iterator<auto>) {
+    //! This function runs async function until it is finished.
+    for (_t in a) {
+        pass
+    }
+}
+
+
+def public async_run_all(var a : array<iterator<auto>>) {
+    //! This function runs all async function until they are finished (in parallel, starting from the last one).
+    while (true) {
+        var i = length(a)
+        if (i == 0) break
+        while (i > 0) {
+            i --
+            var t : bool
+            next(a[i], t)
+            if (empty(a[i])) {
+                delete a[i]
+                a |> erase(i)
+            }
+        }
+    }
+}
+
+
+def public async_timeout(var a : iterator<auto>; max_frames : int) : bool {
+    //! This function runs an async function for at most `max_frames` frames.
+    //! Returns ``true`` if the async function completed within the limit,
+    //! ``false`` if it was terminated due to timeout.
+    var frames = 0
+    for (_t in a) {
+        frames ++
+        if (frames >= max_frames) return false
+    }
+    return true
+}
+
+
+def public async_race(var a : iterator<auto>; var b : iterator<auto>) : int {
+    //! This function runs two async functions concurrently and returns the
+    //! index (0 or 1) of whichever finishes first. The other is abandoned.
+    var ta, tb : bool
+    while (true) {
+        if (!next(a, ta) || empty(a)) return 0
+        if (!next(b, tb) || empty(b)) return 1
+    }
+    return -1
+}
