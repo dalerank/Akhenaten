@@ -143,10 +143,8 @@ function empire_window_draw_city(ev) {
     empire_window_request_city_trade_route(city, ev.draw_offset, false)
 
     var letter_h = 11
-    var text_pos = {
-        x: draw_pos.x + scaled_w,
-        y: draw_pos.y + (((scaled_h - letter_h) / 2) | 0)
-    }
+    var text_pos = __empire_city_label_pos(ev.object_index, draw_pos, { x: scaled_w, y: scaled_h },
+        __ui_text_width(name, FONT_SMALL_PLAIN))
     ui.label_colored(name, text_pos, FONT_SMALL_PLAIN, COLOR_FONT_DARK_RED)
 
     if (city.is_sieged) {
@@ -159,7 +157,9 @@ function empire_window_draw_city(ev) {
 function empire_window_draw_text(ev) {
     var obj = empire.get_object(ev.object_index)
     var sp = empire_window_map_point(ev.draw_offset, obj.map_pos)
-    ui.label_colored(obj.label, { x: sp.x - 5, y: sp.y }, FONT_SMALL_PLAIN, COLOR_FONT_SHITTY_BROWN)
+    var label = obj.label
+    var pos = __empire_region_label_pos(ev.object_index, sp, empire_window_map_scale(), __ui_text_width(label, FONT_SMALL_PLAIN))
+    ui.label_colored(label, pos, FONT_SMALL_PLAIN, COLOR_FONT_SHITTY_BROWN)
 }
 
 function empire_window_draw_sprite_object(ev, obj) {

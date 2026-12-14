@@ -212,6 +212,18 @@ int __empire_update_map_animation(int object_index, int image_id) {
 }
 ANK_FUNCTION_2(__empire_update_map_animation)
 
+vec2i __empire_city_label_pos(int object_index, vec2i draw_pos, vec2i image_size, int text_width) {
+    const empire_object* obj = empire().get_object(object_index);
+    return obj ? obj->label_pos(draw_pos, image_size, text_width) : draw_pos;
+}
+ANK_FUNCTION_4(__empire_city_label_pos)
+
+vec2i __empire_region_label_pos(int object_index, vec2i draw_pos, float scale, int text_width) {
+    const empire_object* obj = empire().get_object(object_index);
+    return obj ? obj->region_label_pos(draw_pos, scale, text_width) : draw_pos;
+}
+ANK_FUNCTION_4(__empire_region_label_pos)
+
 int __empire_city_image_id(int city_type) {
     return empire_city_images.image_id((e_empire_city)city_type, scenario_empire_is_expanded());
 }

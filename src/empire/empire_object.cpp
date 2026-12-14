@@ -38,6 +38,24 @@ const e_empire_object_tokens_t ANK_CONFIG_ENUM(e_empire_object_tokens);
 full_empire_object g_empire_objects[MAX_OBJECTS];
 std::array<map_route_object, empire_t::MAX_ROUTE_OBJECTS> g_empire_route_objects;
 
+vec2i empire_object::label_pos(vec2i draw_pos, vec2i image_size, int text_width) const {
+    switch (text_align) {
+    case EMPIRE_LABEL_LEFT:
+        return {draw_pos.x - text_width, draw_pos.y + image_size.y / 2};
+    case EMPIRE_LABEL_ABOVE:
+        return {draw_pos.x + (image_size.x - text_width) / 2, draw_pos.y - EMPIRE_LABEL_GAP_ABOVE};
+    case EMPIRE_LABEL_RIGHT:
+        return {draw_pos.x + image_size.x, draw_pos.y + image_size.y / 2};
+    default:
+        return {draw_pos.x + (image_size.x - text_width) / 2, draw_pos.y + image_size.y + EMPIRE_LABEL_GAP_BELOW};
+    }
+}
+
+vec2i empire_object::region_label_pos(vec2i draw_pos, float scale, int text_width) const {
+    const int box_width = (int)std::lround(EMPIRE_REGION_LABEL_WIDTH * scale);
+    return {draw_pos.x + (box_width - text_width) / 2, draw_pos.y};
+}
+
 void empire_t::foreach_object(std::function<void(int object_index, const empire_object&)> callback) {
     auto& objects = g_empire_objects;
     for (int i = 0; i < MAX_OBJECTS; i++) {

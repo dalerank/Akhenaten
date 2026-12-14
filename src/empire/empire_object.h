@@ -7,6 +7,18 @@
 
 #include <functional>
 
+enum e_empire_label_align {
+    EMPIRE_LABEL_LEFT = 0,
+    EMPIRE_LABEL_ABOVE = 1,
+    EMPIRE_LABEL_RIGHT = 2,
+};
+
+enum e_empire_label_layout {
+    EMPIRE_LABEL_GAP_ABOVE = 10,
+    EMPIRE_LABEL_GAP_BELOW = 5,
+    EMPIRE_REGION_LABEL_WIDTH = 90,
+};
+
 struct empire_object {
     int id;
     int type;
@@ -22,6 +34,9 @@ struct empire_object {
     uint8_t trade_route_id;
     int invasion_path_id;
     int invasion_years;
+
+    vec2i label_pos(vec2i draw_pos, vec2i image_size, int text_width) const;
+    vec2i region_label_pos(vec2i draw_pos, float scale, int text_width) const;
 };
 ANK_CONFIG_PROPERTY(empire_object, id, type, pos, image_id, expanded_pos, expanded_image_id, distant_battle_travel_months)
 
