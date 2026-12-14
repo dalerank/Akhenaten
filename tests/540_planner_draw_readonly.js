@@ -26,6 +26,7 @@ function t540_run() {
     }
     __test_camera_center_building(bid)
     __test_mouse_move(__camera.offset.x + (__camera.size_pixels.x >> 1), __camera.offset.y + (__camera.size_pixels.y >> 1))
+    __test_pump_frames(10)
     if (__building_at(city_planner.end.x, city_planner.end.y) != bid) {
         return t540_fail('cursor_not_on_building:' + city_planner.end.x + ',' + city_planner.end.y)
     }
