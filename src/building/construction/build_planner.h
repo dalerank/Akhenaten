@@ -72,6 +72,12 @@ struct event_build_tool_selected {
     int type = 0;
 };
 
+struct build_planner_auto_cycle {
+    xstring feature;
+    svector<e_building_type, 8> types;
+};
+ANK_CONFIG_STRUCT(build_planner_auto_cycle, feature, types)
+
 class build_planner {
     // Large royal tomb footprint is 17×34 (bulk+entrance); keep headroom for rotation.
     static constexpr int TILE_DIM = 40;
@@ -171,6 +177,7 @@ public:
     int building_variant;
     vec2i size;
     vec2i pivot;
+    svector<build_planner_auto_cycle, 8> auto_cycles;
 
     tile2i north_tile;
     tile2i east_tile;
@@ -222,6 +229,7 @@ public:
 
     bool ghost_mark_deleting(tile2i tile);
     void next_building_variant();
+    bool auto_cycle_next_type();
     void setup_building_variant(tile2i tile, e_building_type type);
     void mark_construction(tile2i tile, vec2i size, int terrain, bool absolute_xy);
 

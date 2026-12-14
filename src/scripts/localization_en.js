@@ -97,6 +97,8 @@ localization_en = [
   {key:"#TR_CONFIG_ROTATE_MANUALLY_DESC", text:"Original: the rotate key (R) turns only buildings meant to be turned, such as statues and mastabas. On: R turns any building you are placing, gatehouses for example, to the next of its four orientations."}
   {key:"#TR_CONFIG_AUTO_CYCLE_VARIANTS", text:"Auto-cycle statue looks: each placed statue takes the next look"}
   {key:"#TR_CONFIG_AUTO_CYCLE_VARIANTS_DESC", text:"Original: every statue you place keeps the look and facing you picked, so a row of statues is all alike. On: after each statue is placed the next one takes the next look, as if you had pressed the key that changes the look; the rotate and look keys still choose where the cycle goes on from. Works for small, medium and large statues."}
+  {key:"#TR_CONFIG_AUTO_CYCLE_TEMPLES", text:"Auto-cycle temples and shrines: each placed one switches to the next god"}
+  {key:"#TR_CONFIG_AUTO_CYCLE_TEMPLES_DESC", text:"Original: you keep building the temple or shrine of the god you picked until you choose another one in the menu. On: after each temple is placed the next one is the temple of the next god, and the same for shrines; gods the mission does not allow are skipped. The rotate and look keys also switch to the next god. Temple complexes are not affected."}
   {key:"#TR_CONFIG_HOUSE_INTERIOR", text:"Show the inside of merged houses under the cursor"}
   {key:"#TR_CONFIG_HOUSE_INTERIOR_DESC", text:"When the cursor is over a merged (large) house, its roof fades out to show the inside."}
   {key:"#TR_CONFIG_FIX_IMMIGRATION_BUG", text:"Fix immigration bug on very hard"}

@@ -64,6 +64,7 @@ namespace game_features {
     game_feature gameui_rotate_manually{ "gameui_rotate_manually", "#TR_CONFIG_ROTATE_MANUALLY", false, false };
     game_feature gameui_auto_cycle_variants{
       "gameui_auto_cycle_variants", "#TR_CONFIG_AUTO_CYCLE_VARIANTS", false, false};
+    game_feature gameui_auto_cycle_temples{"gameui_auto_cycle_temples", "#TR_CONFIG_AUTO_CYCLE_TEMPLES", false, false};
     game_feature gameui_house_interior{ "gameui_house_interior", "#TR_CONFIG_HOUSE_INTERIOR", false, false };
     game_feature gameplay_change_grandfestival{ "gameplay_change_grandfestival", "#TR_CONFIG_GRANDFESTIVAL", false, false };
     game_feature gameplay_change_hasanimals{"gameplay_change_has_animals", "#TR_CONFIG_CITY_HAS_ANIMALS", false, false};

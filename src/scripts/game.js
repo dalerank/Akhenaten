@@ -199,6 +199,7 @@ game_features {
     @gameui_overlay_show_gray_buildings {}
     @gameui_rotate_manually {}
     @gameui_auto_cycle_variants {}
+    @gameui_auto_cycle_temples {}
     @count { get: __game_features_count }
 }
 

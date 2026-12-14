@@ -79,6 +79,11 @@ build_planner& city_planner() {
     return xvalue<build_planner>::ref();
 }
 
+void ANK_REGISTER_CONFIG_ITERATOR(config_load_planner_auto_cycles) {
+    city_planner().auto_cycles.clear();
+    g_config_arch.r("planner_auto_cycles", city_planner().auto_cycles);
+}
+
 static void city_planner_subscribe_events() {
     city_planner().reset();
     city_planner().subscribe_events();
@@ -362,7 +367,37 @@ void build_planner::setup_building_variant(tile2i tile, e_building_type type) {
     custom_building_variant = preview.setup_building_variant(type, tile, random_value);
 }
 
+bool build_planner::auto_cycle_next_type() {
+    for (const auto& cycle : auto_cycles) {
+        const auto current = std::find(cycle.types.begin(), cycle.types.end(), build_type);
+        if (current == cycle.types.end()) {
+            continue;
+        }
+
+        const game_features::game_feature* feature = game_features::find(cycle.feature);
+        if (!feature || !feature->to_bool()) {
+            return false;
+        }
+
+        const int count = (int)cycle.types.size();
+        const int index = (int)(current - cycle.types.begin());
+        for (int step = 1; step < count; ++step) {
+            const e_building_type next = cycle.types[(index + step) % count];
+            if (scenario().building_allowed(next)) {
+                setup_build(next);
+                return true;
+            }
+        }
+        return false;
+    }
+    return false;
+}
+
 void build_planner::next_building_variant() {
+    if (auto_cycle_next_type()) {
+        return;
+    }
+
     const auto& preview = placement_rules_of(build_type);
     custom_building_variant = preview.next_building_variant(build_type, end, custom_building_variant);
     update_orientations();
@@ -856,6 +891,8 @@ void build_planner::construction_finalize() { // confirm final placement
     }
 
     city_fog_of_war().recompute(true);
+
+    auto_cycle_next_type();
 }
 
 //////////////////////

@@ -12,7 +12,8 @@ game_feature_groups = [
     {
         id: "map_view", title: "#TR_CONFIG_HEADER_MAP_VIEW",
         features: ["gameui_smooth_scrolling", "gameui_keep_camera_inertia", "gameui_zoom", "gameui_smooth_zoom",
-                   "gameui_rotate_manually", "gameui_auto_cycle_variants", "gameui_walker_waypoints", "gameui_visual_feedback_on_delete",
+                   "gameui_rotate_manually", "gameui_auto_cycle_variants", "gameui_auto_cycle_temples",
+                   "gameui_walker_waypoints", "gameui_visual_feedback_on_delete",
                    "gameui_show_water_structure_range", "gameui_show_building_road_access", "gameui_show_delivery_paths",
                    "gameui_show_construction_size", "gameui_show_current_select_tile", "gameui_road_preview_in_map_order",
                    "gameui_overlay_show_gray_buildings"]

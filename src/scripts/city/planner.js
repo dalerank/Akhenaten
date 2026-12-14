@@ -56,6 +56,9 @@ city_planner = extend(__city_planner, {
 
 [es=event_rotate_building]
 function city_planner_on_rotate_building(ev) {
+    if (__city_planner_auto_cycle_next_type()) {
+        return
+    }
     if (statue_is_type(city_planner.build_type) && statue_og_mode()) {
         statue_og_advance()
         __city_planner_update_orientations()

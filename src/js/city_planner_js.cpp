@@ -73,6 +73,11 @@ void __city_planner_next_building_variant() {
 }
 ANK_FUNCTION(__city_planner_next_building_variant);
 
+bool __city_planner_auto_cycle_next_type() {
+    return city_planner().auto_cycle_next_type();
+}
+ANK_FUNCTION(__city_planner_auto_cycle_next_type);
+
 void __city_planner_set_tiles_building(int image_id, int size) {
     city_planner().set_tiles_building(image_id, size);
 }
