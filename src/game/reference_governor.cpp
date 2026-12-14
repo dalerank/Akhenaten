@@ -2,6 +2,12 @@
 
 #include "building/building.h"
 #include "building/monuments.h"
+#include "building/building_house.h"
+#include "building/building_house_demands.h"
+#include "city/buildings.h"
+#include "city/city_kingdome_relations.h"
+#include "city/city_population.h"
+#include "city/ratings.h"
 #include "city/city_buildings.h"
 #include "city/city_finance.h"
 #include "city/city_houses.h"
@@ -17,6 +23,7 @@
 #include "game/reference_playthrough.h"
 #include "grid/routing/routing.h"
 #include "scenario/invasion_auto_resolve.h"
+#include "scenario/scenario.h"
 
 #include <algorithm>
 #include <vector>
@@ -42,6 +49,7 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _imports_paused = false;
     _defending = false;
     _shortage_days = 0;
+    _day = 0;
     _damage.clear();
     _resting.clear();
     _trade_month = -1;
@@ -49,6 +57,7 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _trade_candidate = RESOURCE_NONE;
     _trade_candidate_months = 0;
     _trade_held.clear();
+    _placed.clear();
 }
 
 void reference_governor_t::stop() {
@@ -343,10 +352,167 @@ void reference_governor_t::check_trade(reference_playthrough_t& ref) {
     hold_imports(ref, imports);
 }
 
+int reference_governor_t::zone_of(xstring kind, tile2i tile, int size) const {
+    for (size_t i = 0; i < _rules.zones.size(); ++i) {
+        const reference_zone_t& zone = _rules.zones[i];
+        if (zone.kind != kind) {
+            continue;
+        }
+        if (tile.x() >= zone.x && tile.y() >= zone.y && tile.x() + size <= zone.x + zone.w
+            && tile.y() + size <= zone.y + zone.h) {
+            return (int)i;
+        }
+    }
+    return -1;
+}
+
+bool reference_governor_t::in_zone(xstring kind, tile2i tile, int size) const {
+    return zone_of(kind, tile, size) >= 0;
+}
+
+bool reference_governor_t::cooling_down(e_building_type type) const {
+    for (const placed_t& placed : _placed) {
+        if (placed.type == type && _day - placed.day < _rules.services_cooldown) {
+            return true;
+        }
+    }
+    return false;
+}
+
+e_building_type reference_governor_t::house_need(building_house& house) const {
+    house_demands demands = {};
+    house.has_required_goods_and_services(1, &demands);
+    const auto& missing = demands.missing;
+    auto& stats = city_building_stats();
+    if (missing.fountain || missing.well) {
+        return BUILDING_WATER_SUPPLY;
+    }
+    if (missing.entertainment) {
+        return stats.count_total(BUILDING_JUGGLER_SCHOOL) ? BUILDING_BOOTH : BUILDING_JUGGLER_SCHOOL;
+    }
+    if (missing.more_entertainment) {
+        return stats.count_total(BUILDING_CONSERVATORY) ? BUILDING_BANDSTAND : BUILDING_CONSERVATORY;
+    }
+    if (missing.religion) {
+        return _rules.temple;
+    }
+    if (missing.dentist) {
+        return BUILDING_DENTIST;
+    }
+    if (missing.health) {
+        return BUILDING_PHYSICIAN;
+    }
+    if (missing.food && !house.runtime_data().bazaar_access) {
+        return BUILDING_BAZAAR;
+    }
+    return BUILDING_NONE;
+}
+
+void reference_governor_t::add_need(svector<need_t, 32>& needs, e_building_type type, int zone, tile2i tile) const {
+    if (type == BUILDING_NONE || cooling_down(type) || !scenario().building_allowed(type)) {
+        return;
+    }
+    for (need_t& need : needs) {
+        if (need.type == type && need.zone == zone) {
+            need.houses++;
+            need.sum_x += tile.x();
+            need.sum_y += tile.y();
+            return;
+        }
+    }
+    if (needs.size() < needs.capacity()) {
+        needs.push_back(need_t{type, zone, 1, tile.x(), tile.y()});
+    }
+}
+
+tile2i reference_governor_t::need_center(const need_t& need) const {
+    return tile2i(need.sum_x / need.houses, need.sum_y / need.houses);
+}
+
+const reference_governor_t::need_t* reference_governor_t::pick_need(const svector<need_t, 32>& needs,
+  int min_houses) const {
+    const need_t* best = nullptr;
+    for (const need_t& need : needs) {
+        if (need.houses < min_houses || covered(need_center(need), need.type, _rules.services_radius / 2)) {
+            continue;
+        }
+        if (!best || need.houses > best->houses) {
+            best = &need;
+        }
+    }
+    return best;
+}
+
+void reference_governor_t::place_service(reference_playthrough_t& ref, const need_t& need) {
+    const e_building_type type = need.type;
+    const tile2i center = need_center(need);
+    const int bid = ref.place_near(type, center, _rules.services_radius, "services");
+    bool known = false;
+    for (placed_t& placed : _placed) {
+        if (placed.type == type) {
+            placed.day = _day;
+            known = true;
+        }
+    }
+    if (!known && _placed.size() < _placed.capacity()) {
+        _placed.push_back(placed_t{type, _day});
+    }
+    if (bid) {
+        const tile2i placed = building_get(bid)->tile;
+        report(ref, "services", "placed %s at %d,%d for %d houses", e_building_type_tokens.name(type), placed.x(),
+          placed.y(), need.houses);
+    } else {
+        report(ref, "services", "no_site %s near %d,%d", e_building_type_tokens.name(type), center.x(), center.y());
+    }
+}
+
+void reference_governor_t::check_services(reference_playthrough_t& ref) {
+    if (!_rules.services_every || _day % _rules.services_every) {
+        return;
+    }
+    svector<need_t, 32> needs;
+    svector<need_t, 32> taxes;
+    buildings_house_do([&](building_house* house) {
+        const tile2i tile = house->tile();
+        const int zone = zone_of("residential", tile, house->base.size);
+        if (!house->hsize() || !house->house_population() || zone < 0) {
+            return;
+        }
+        add_need(needs, house_need(*house), zone, tile);
+        if (_rules.tax_min_houses && !house->runtime_data().tax_coverage) {
+            add_need(taxes, BUILDING_TAX_COLLECTOR, zone, tile);
+        }
+    });
+    const need_t* tax = _rules.tax_min_houses ? pick_need(taxes, _rules.tax_min_houses) : nullptr;
+    if (tax && city_finance().treasury() > 0) {
+        place_service(ref, *tax);
+        return;
+    }
+    if (city_finance().treasury() < _rules.services_min_funds) {
+        return;
+    }
+    if (const need_t* best = pick_need(needs, 1)) {
+        place_service(ref, *best);
+    }
+}
+
+void reference_governor_t::monthly(reference_playthrough_t& ref) {
+    if (!_active || !_rules.services_every) {
+        return;
+    }
+    const auto& win = scenario().win_criteria;
+    report(ref, "goals", "pop=%d/%d culture=%d/%d prosperity=%d/%d monument=%d/%d kingdom=%d/%d",
+      city_population().current, win.population.goal, city_ratings().culture, win.culture.goal,
+      city_ratings().prosperity, win.prosperity.goal, city_ratings().monument, win.monuments.goal,
+      (int)city_kingdome().rating, win.kingdom.goal);
+}
+
 void reference_governor_t::daily(reference_playthrough_t& ref) {
     if (!_active) {
         return;
     }
+    ++_day;
+    check_services(ref);
     for (const damage_t& damage : _damage) {
         cover_damage(ref, damage);
     }

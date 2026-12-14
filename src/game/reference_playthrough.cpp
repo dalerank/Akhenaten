@@ -479,7 +479,7 @@ xstring reference_playthrough_t::yard_only(const reference_row_t& row) {
     return building_storage_get(storage_id)->resource_state[row.resource] == STORAGE_STATE_ACCEPT ? "" : "yard_state";
 }
 
-int reference_playthrough_t::place_near(e_building_type type, tile2i center, int radius) {
+int reference_playthrough_t::place_near(e_building_type type, tile2i center, int radius, xstring zone) {
     if (!enter_build_mode(type)) {
         return 0;
     }
@@ -493,7 +493,8 @@ int reference_playthrough_t::place_near(e_building_type type, tile2i center, int
                     continue;
                 }
                 const tile2i tile(center.x() + dx, center.y() + dy);
-                if (!map_grid_is_inside(tile, vec2i{size, size}) || !map_has_road_access(tile, size)) {
+                if (!map_grid_is_inside(tile, vec2i{size, size}) || !map_has_road_access(tile, size)
+                    || (!zone.empty() && !_governor.in_zone(zone, tile, size))) {
                     continue;
                 }
                 planner.update(tile);
@@ -904,6 +905,7 @@ void reference_playthrough_t::after_tick() {
     }
     if (simtime().month != _calendar_month) {
         log_month_line();
+        _governor.monthly(*this);
         ++_month;
         _calendar_month = simtime().month;
         if (_month >= _data.month_cap) {

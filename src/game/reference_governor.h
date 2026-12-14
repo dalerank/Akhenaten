@@ -5,7 +5,17 @@
 #include "core/bstring.h"
 #include "core/svector.h"
 #include "core/point.h"
+#include "core/xstring.h"
 #include "game/resource.h"
+
+struct reference_zone_t {
+    xstring kind;
+    int x;
+    int y;
+    int w;
+    int h;
+};
+ANK_CONFIG_STRUCT(reference_zone_t, kind, x, y, w, h)
 
 struct reference_governor_rules_t {
     int fire_cover_radius;
@@ -23,13 +33,22 @@ struct reference_governor_rules_t {
     int starving_houses;
     int trade_hold_months;
     int keep_food_imports;
+    int services_every;
+    int services_min_funds;
+    int services_cooldown;
+    int services_radius;
+    int tax_min_houses;
+    e_building_type temple;
+    svector<reference_zone_t, 16> zones;
 };
 ANK_CONFIG_STRUCT(reference_governor_rules_t, fire_cover_radius, collapse_cover_radius, place_radius, reclear_ruins,
   shortage_unemployment, shortage_days, import_pause_below, import_resume_above, defend_city, defend_min_morale,
-  retarget_distance, trade_priority, starving_houses, trade_hold_months, keep_food_imports)
+  retarget_distance, trade_priority, starving_houses, trade_hold_months, keep_food_imports, services_every,
+  services_min_funds, services_cooldown, services_radius, tax_min_houses, temple, zones)
 
 class reference_playthrough_t;
 struct reference_row_t;
+class building_house;
 
 class reference_governor_t {
 public:
@@ -37,14 +56,29 @@ public:
     void stop();
     void on_damage(int bid, bool fire);
     void daily(reference_playthrough_t& ref);
+    void monthly(reference_playthrough_t& ref);
 
     bool reclears_ruins() const { return _active && _rules.reclear_ruins; }
     bool holds_import(e_resource resource) const;
+    bool in_zone(xstring kind, tile2i tile, int size) const;
 
 private:
     struct damage_t {
         tile2i tile;
         bool fire;
+    };
+
+    struct need_t {
+        e_building_type type;
+        int zone;
+        int houses;
+        int sum_x;
+        int sum_y;
+    };
+
+    struct placed_t {
+        e_building_type type;
+        int day;
     };
 
     bool covered(tile2i tile, e_building_type type, int radius) const;
@@ -59,6 +93,14 @@ private:
     bool starving() const;
     e_resource trade_focus(const svector<const reference_row_t*, 16>& imports) const;
     void hold_imports(reference_playthrough_t& ref, const svector<const reference_row_t*, 16>& imports);
+    void check_services(reference_playthrough_t& ref);
+    void place_service(reference_playthrough_t& ref, const need_t& need);
+    void add_need(svector<need_t, 32>& needs, e_building_type type, int zone, tile2i tile) const;
+    tile2i need_center(const need_t& need) const;
+    const need_t* pick_need(const svector<need_t, 32>& needs, int min_houses) const;
+    int zone_of(xstring kind, tile2i tile, int size) const;
+    e_building_type house_need(building_house& house) const;
+    bool cooling_down(e_building_type type) const;
 
     template <typename... Args>
     void report(reference_playthrough_t& ref, pcstr rule, pcstr fmt, const Args&... args) const;
@@ -68,6 +110,7 @@ private:
     bool _imports_paused = false;
     bool _defending = false;
     int _shortage_days = 0;
+    int _day = 0;
     svector<damage_t, 32> _damage;
     svector<int, 8> _resting;
     int _trade_month = -1;
@@ -75,4 +118,5 @@ private:
     e_resource _trade_candidate = RESOURCE_NONE;
     int _trade_candidate_months = 0;
     svector<e_resource, 16> _trade_held;
+    svector<placed_t, 32> _placed;
 };
