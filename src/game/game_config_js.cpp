@@ -2,12 +2,15 @@
 
 #include "building/construction/build_planner.h"
 #include "game/game_events.h"
+#include "game/localization.h"
 #include "core/calc.h"
 #include "js/js_game.h"
 #include "core/profiler.h"
 #include "widget/debug_console.h"
 #include "scenario/invasion_auto_resolve.h"
 #include "city/city_flood_basins.h"
+
+#include <cstring>
 
 namespace {
 
@@ -61,6 +64,25 @@ xstring __game_feature_text(xstring feature_name) {
     return feature ? feature->text : xstring("<unknown>");
 }
 ANK_FUNCTION_1(__game_feature_text)
+
+xstring __game_feature_tooltip(xstring feature_name) {
+    auto feature = game_features::find(feature_name);
+    if (!feature || feature->text.empty()) {
+        return {};
+    }
+
+    xstring desc_key;
+    desc_key.printf("%s_DESC", feature->text.c_str());
+    pcstr desc = localization().text_from_key(desc_key.c_str());
+    if (!strcmp(desc, desc_key.c_str())) {
+        return {};
+    }
+
+    xstring tip;
+    tip.printf("%s\n%s", localization().text_from_key(feature->text.c_str()), desc);
+    return tip;
+}
+ANK_FUNCTION_1(__game_feature_tooltip)
 
 void __game_feature_set(xstring feature_name, bvariant value) {
     auto feature = game_features::find(feature_name);

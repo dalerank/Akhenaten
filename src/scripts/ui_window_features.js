@@ -223,6 +223,7 @@ function window_features_rebuild_button_features(window) {
         option.enabled = f ? true : false
         option.checkedfn = f ? f.checkedfn : undefined
         label.text = f ? f.text : ""
+        label.tooltip = (f && f.type == "game_feature") ? game_features.tooltip(f.key) : ""
     }
 }
 
