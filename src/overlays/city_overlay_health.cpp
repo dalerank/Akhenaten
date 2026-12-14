@@ -117,3 +117,59 @@ void city_overlay_health::get_tooltip_for_building(tooltip_context* c, const bui
     }
     tooltip = overlay_disease_risk::og_tooltip(*house);
 }
+
+int city_overlay_disease::get_column_height(const building* b) const {
+    if (!b || !b->is_valid()) {
+        return COLUMN_TYPE_NONE;
+    }
+
+    building_house* house = overlay_disease_risk::house(b);
+    if (overlay_disease_risk::remake()) {
+        constexpr int sick_height = 10;
+        constexpr int risk_per_segment = 10;
+        if (b->prev_part_building_id) {
+            return COLUMN_TYPE_NONE;
+        }
+        if (b->has_plague || b->disease_days > 0) {
+            return sick_height;
+        }
+        if (!house || house->house_population() <= 0) {
+            return COLUMN_TYPE_NONE;
+        }
+        const int height = (100 - b->common_health) / risk_per_segment;
+        return height > 0 ? height : COLUMN_TYPE_NONE;
+    }
+
+    return house ? overlay_disease_risk::og_height(*house) : COLUMN_TYPE_NONE;
+}
+
+void city_overlay_disease::get_tooltip_for_building(tooltip_context* c, const building* b, xstring& tooltip) {
+    if (!b || !b->is_valid()) {
+        return;
+    }
+
+    building_house* house = overlay_disease_risk::house(b);
+    if (overlay_disease_risk::remake()) {
+        if (b->has_plague || b->disease_days > 0) {
+            tooltip = localization().xtext_from_key("#health_diseased");
+            return;
+        }
+        if (!house || house->house_population() <= 0) {
+            return;
+        }
+
+        const int risk = 100 - b->common_health;
+        if (risk <= 0) {
+            tooltip = localization().xtext_from_key("#health_risk_none");
+        } else if (risk <= 25) {
+            tooltip = localization().xtext_from_key("#health_risk_negligible");
+        } else if (risk <= 50) {
+            tooltip = localization().xtext_from_key("#health_risk_some");
+        } else {
+            tooltip = localization().xtext_from_key("#health_risk_high");
+        }
+        return;
+    }
+
+    tooltip = house ? overlay_disease_risk::og_tooltip(*house) : xstring(ui::str(66, disease_tooltip_none));
+}

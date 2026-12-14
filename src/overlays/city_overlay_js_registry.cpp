@@ -24,6 +24,8 @@ std::unique_ptr<city_overlay> city_overlay::create(e_overlay e) {
     switch (e) {
     case OVERLAY_HEALTH:
         return std::make_unique<city_overlay_health>();
+    case OVERLAY_DISEASE:
+        return std::make_unique<city_overlay_disease>();
     default:
         return std::make_unique<city_overlay>(e);
     }

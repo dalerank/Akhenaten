@@ -16,3 +16,8 @@ struct city_overlay_health : public city_overlay_t<OVERLAY_HEALTH> {
     virtual e_column_color get_column_color(const building* b) const override;
     virtual void get_tooltip_for_building(tooltip_context* c, const building* b, xstring& tooltip) override;
 };
+
+struct city_overlay_disease : public city_overlay_t<OVERLAY_DISEASE> {
+    virtual int get_column_height(const building* b) const override;
+    virtual void get_tooltip_for_building(tooltip_context* c, const building* b, xstring& tooltip) override;
+};
