@@ -1,4 +1,5 @@
 #include "city_overlay.h"
+#include "city_overlay_health.h"
 
 #include "core/log.h"
 #include "js/js_game.h"
@@ -19,6 +20,15 @@ void clear_es_city_overlay() {
     js_city_overlays.clear();
 }
 
+std::unique_ptr<city_overlay> city_overlay::create(e_overlay e) {
+    switch (e) {
+    case OVERLAY_HEALTH:
+        return std::make_unique<city_overlay_health>();
+    default:
+        return std::make_unique<city_overlay>(e);
+    }
+}
+
 void register_es_city_overlay(pcstr name) {
     e_overlay id = OVERLAY_NONE;
     g_config_arch.r_section(name, [&] (archive arch) {
@@ -37,7 +47,7 @@ void register_es_city_overlay(pcstr name) {
 
     logs::info("JS City Overlay Registry: Registering overlay '%s' (id=%d)", name, (int)id);
 
-    auto overlay = std::make_unique<city_overlay>(id);
+    auto overlay = city_overlay::create(id);
 
     g_config_arch.r_section(name, [&] (archive arch) {
         arch.r(*overlay);

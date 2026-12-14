@@ -1,0 +1,18 @@
+#pragma once
+
+#include "overlays/city_overlay.h"
+
+class building_house;
+
+struct overlay_disease_risk {
+    static building_house* house(const building* b);
+    static bool remake();
+    static int og_height(const building_house& house);
+    static xstring og_tooltip(const building_house& house);
+};
+
+struct city_overlay_health : public city_overlay_t<OVERLAY_HEALTH> {
+    virtual int get_column_height(const building* b) const override;
+    virtual e_column_color get_column_color(const building* b) const override;
+    virtual void get_tooltip_for_building(tooltip_context* c, const building* b, xstring& tooltip) override;
+};

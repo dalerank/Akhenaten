@@ -7,6 +7,7 @@
 #include "core/xstring.h"
 #include "core/svector.h"
 #include "core/tokenum.h"
+#include <memory>
 
 extern const token_holder<e_overlay, OVERLAY_NONE, OVERLAY_SIZE> e_overlay_tokens;
 extern const token_holder<e_column_type, COLUMN_TYPE_RISK, COLUMN_TYPE_SIZE> e_column_type_tokens;
@@ -50,6 +51,7 @@ struct city_overlay {
     xstring es_name;
 
     city_overlay(e_overlay t);
+    virtual ~city_overlay() = default;
 
     virtual bool show_figure(const figure *f) const;
     virtual int get_column_height(const building *b) const;
@@ -76,6 +78,7 @@ struct city_overlay {
     void draw_flattened_footprint_building(const building *b, vec2i pos, int image_offset, color color_mask, painter &ctx) const;
 
     static city_overlay *get(e_overlay e);
+    static std::unique_ptr<city_overlay> create(e_overlay e);
     static overlay_list &overlays();
 };
 ANK_CONFIG_STRUCT(city_overlay, id, walkers, buildings, column_type, column_anim, tooltips, building_tooltips)
