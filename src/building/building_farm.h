@@ -32,7 +32,6 @@ public:
         vec2i worker_tile;
         uint8_t worker_action;
         bool is_floodplain;
-        bool flood_imminent;
         uint16_t ready_production;
         figure_id worker_id;
         uint8_t labor_days_left;
@@ -80,12 +79,18 @@ public:
 
     void draw_farm_worker(painter &ctx, int direction, int action, vec2i coords, color color_mask = COLOR_MASK_NONE);
     void draw_workers(painter &ctx, building *b, tile2i tile, vec2i pos);
+    struct worker_pose {
+        e_farm_worker_state action;
+        int slot;
+        int direction;
+    };
+    worker_pose floodplain_worker_pose() const;
     bool time_to_deliver(bool floodplains, int resource_id = 0);
     int expected_produce();
 
     virtual const farm_params_t &farm_params() const = 0;
 };
-ANK_CONFIG_PROPERTY(building_farm::runtime_data_t, is_floodplain, flood_imminent)
+ANK_CONFIG_PROPERTY(building_farm::runtime_data_t, is_floodplain)
 
 struct building_floodplain_farm : public building_farm {
     building_floodplain_farm(building &b) : building_farm(b) {}

@@ -144,15 +144,33 @@ void building_farm::draw_workers(painter &ctx, building *b, tile2i tile, vec2i p
         return;
     }
 
-    auto &d = runtime_data();
-
     pos += {30, -15};
-    int direction = map_random_get(b->tile.grid_offset()) % 8;
-    const bool flood_imminent = b->is_floodplain_farm() && floods().state_is(FLOOD_STATE_IMMINENT);
+    if (b->is_floodplain_farm()) {
+        const worker_pose pose = floodplain_worker_pose();
+        draw_farm_worker(ctx, pose.direction, pose.action, farm_params().tile_coord(pos, pose.slot % 3, pose.slot / 3));
+        return;
+    }
 
-    direction = (direction >= 0) ? direction : (simtime().absolute_tick() % 128 / 16);
-    vec2i coords = farm_params().tile_coord(pos, d.worker_tile.x, d.worker_tile.y);
-    draw_farm_worker(ctx, direction, d.worker_action, coords);
+    auto &d = runtime_data();
+    const int direction = map_random_get(b->tile.grid_offset()) % 8;
+    draw_farm_worker(ctx, direction, d.worker_action, farm_params().tile_coord(pos, d.worker_tile.x, d.worker_tile.y));
+}
+
+building_farm::worker_pose building_farm::floodplain_worker_pose() const {
+    const int grid_offset = base.tile.grid_offset();
+    const int progress = (base.progress / 10) * 10;
+    if (progress < base.progress_max / 5) {
+        return {e_farm_worker_seeding, 4, ((simtime().tick >> 3) + id()) & 7};
+    }
+
+    if (floods().state_is(FLOOD_STATE_IMMINENT)) {
+        const int slot = map_random_get(grid_offset + simtime().day) % 7;
+        return {e_farm_worker_harvesting, slot, map_random_get(grid_offset) % 7};
+    }
+
+    const int slots = (int)farm_params().tile_offsets.size();
+    const int slot = (int)((double)progress / (base.progress_max + 1) * slots);
+    return {e_farm_worker_tiling, slot, (map_random_get(grid_offset) + slot) % 7};
 }
 
 bool building_farm::time_to_deliver(bool floodplains, int resource_id) {
@@ -271,7 +289,6 @@ void building_farm::on_tick(bool refresh) {
 
     auto &d = runtime_data();
     d.is_floodplain = base.is_floodplain_farm();
-    d.flood_imminent = (d.is_floodplain && floods().state_is(FLOOD_STATE_IMMINENT));
     restore_tiles_if_emerged();
 }
 

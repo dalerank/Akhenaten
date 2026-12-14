@@ -9,7 +9,6 @@ function Farm(building_id) {
 Farm.prototype = Object.create(Building.prototype)
 Farm.prototype.constructor = Farm
 
-Farm.property.flood_imminent = { }
 Farm.property.is_floodplain = { }
 
 Farm.prototype.set_worker = function(action, coords) {
@@ -922,32 +921,6 @@ function building_farm_finalize_check(ev) {
   city_planner.finalize_check_result = ev.state
 }
 
-function building_floodplain_farm_on_update_graphic(ev) {
-  var farm = city.get_farm(ev.bid)
-  if (!farm || farm.flood_imminent)
-    return
-
-  var progress = farm.progress
-         if (progress < 400)  { farm.set_worker(-1, {x:1, y:1})
-  } else if (progress < 500)  { farm.set_worker(e_farm_worker_tiling, {x:1, y:0})
-  } else if (progress < 600)  { farm.set_worker(e_farm_worker_tiling, {x:2, y:0})
-  } else if (progress < 700)  { farm.set_worker(e_farm_worker_tiling, {x:0, y:1})
-  } else if (progress < 800)  { farm.set_worker(e_farm_worker_tiling, {x:1, y:1})
-  } else if (progress < 900)  { farm.set_worker(e_farm_worker_tiling, {x:2, y:1})
-  } else if (progress < 1000) { farm.set_worker(e_farm_worker_seeding, {x:0, y:2})
-  } else if (progress < 1100) { farm.set_worker(e_farm_worker_seeding, {x:1, y:2})
-  } else if (progress < 1200) { farm.set_worker(e_farm_worker_seeding, {x:2, y:2})
-  } else if (progress < 1300) { farm.set_worker(e_farm_worker_harvesting, {x:1, y:0})
-  } else if (progress < 1400) { farm.set_worker(e_farm_worker_harvesting, {x:2, y:0})
-  } else if (progress < 1500) { farm.set_worker(e_farm_worker_harvesting, {x:0, y:1})
-  } else if (progress < 1600) { farm.set_worker(e_farm_worker_harvesting, {x:1, y:1})
-  } else if (progress < 1700) { farm.set_worker(e_farm_worker_harvesting, {x:2, y:1})
-  } else if (progress < 1800) { farm.set_worker(e_farm_worker_harvesting, {x:0, y:2})
-  } else if (progress < 1900) { farm.set_worker(e_farm_worker_harvesting, {x:1, y:2})
-  } else                      { farm.set_worker(e_farm_worker_harvesting, {x:2, y:2})
-  }
-}
-
 function building_meadow_farm_on_update_graphic(ev) {
   var farm = city.get_farm(ev.bid)
   if (!farm) {
@@ -968,19 +941,9 @@ function building_meadow_farm_grain_on_update_graphic(ev) {
   building_meadow_farm_on_update_graphic(ev)
 }
 
-[es=(building_farm_grain, update_graphic)]
-function building_farm_grain_on_update_graphic(ev) {
-  building_floodplain_farm_on_update_graphic(ev)
-}
-
 [es=(building_meadow_farm_chickpeas, update_graphic)]
 function building_meadow_farm_chickpeas_on_update_graphic(ev) {
   building_meadow_farm_on_update_graphic(ev)
-}
-
-[es=(building_farm_chickpeas, update_graphic)]
-function building_farm_chickpeas_on_update_graphic(ev) {
-  building_floodplain_farm_on_update_graphic(ev)
 }
 
 [es=(building_meadow_farm_lettuce, update_graphic)]
@@ -988,19 +951,9 @@ function building_meadow_farm_lettuce_on_update_graphic(ev) {
   building_meadow_farm_on_update_graphic(ev)
 }
 
-[es=(building_farm_lettuce, update_graphic)]
-function building_farm_lettuce_on_update_graphic(ev) {
-  building_floodplain_farm_on_update_graphic(ev)
-}
-
 [es=(building_meadow_farm_pomegranates, update_graphic)]
 function building_meadow_farm_pomegranates_on_update_graphic(ev) {
   building_meadow_farm_on_update_graphic(ev)
-}
-
-[es=(building_farm_pomegranates, update_graphic)]
-function building_farm_pomegranates_on_update_graphic(ev) {
-  building_floodplain_farm_on_update_graphic(ev)
 }
 
 [es=(building_meadow_farm_barley, update_graphic)]
@@ -1008,19 +961,9 @@ function building_meadow_farm_barley_on_update_graphic(ev) {
   building_meadow_farm_on_update_graphic(ev)
 }
 
-[es=(building_farm_barley, update_graphic)]
-function building_farm_barley_on_update_graphic(ev) {
-  building_floodplain_farm_on_update_graphic(ev)
-}
-
 [es=(building_meadow_farm_flax, update_graphic)]
 function building_meadow_farm_flax_on_update_graphic(ev) {
   building_meadow_farm_on_update_graphic(ev)
-}
-
-[es=(building_farm_flax, update_graphic)]
-function building_farm_flax_on_update_graphic(ev) {
-  building_floodplain_farm_on_update_graphic(ev)
 }
 
 [es=(building_meadow_farm_henna, update_graphic)]
@@ -1028,19 +971,9 @@ function building_meadow_farm_henna_on_update_graphic(ev) {
   building_meadow_farm_on_update_graphic(ev)
 }
 
-[es=(building_farm_henna, update_graphic)]
-function building_farm_henna_on_update_graphic(ev) {
-  building_floodplain_farm_on_update_graphic(ev)
-}
-
 [es=(building_meadow_farm_figs, update_graphic)]
 function building_meadow_farm_figs_on_update_graphic(ev) {
   building_meadow_farm_on_update_graphic(ev)
-}
-
-[es=(building_farm_figs, update_graphic)]
-function building_farm_figs_on_update_graphic(ev) {
-  building_floodplain_farm_on_update_graphic(ev)
 }
 
 [es=(building_meadow_farm_grain, ghost_preview)]
