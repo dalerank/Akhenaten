@@ -8,6 +8,15 @@ localization_ru = [
     { key:"#editor_generate_map", text:"Сгенерировать карту"}
     { key:"#main_menu_editor", text:"Редактор"}
     { key:"#main_menu_free_play", text:"Свободная игра"}
+    { key:"#main_menu_update_downloading", text:"Загрузка обновления: ${progress}"}
+    { key:"#main_menu_update_now", text:"обновить сейчас"}
+    { key:"#main_menu_update_later", text:"позже"}
+    { key:"#main_menu_update_restart", text:"перезапустить"}
+    { key:"#main_menu_update_restart_when_ready", text:"перезапуск после загрузки"}
+    { key:"#main_menu_update_ready", text:"Обновление установится при выходе из игры."}
+    { key:"#main_menu_update_failed", text:"Не удалось скачать обновление, подробности в логе."}
+    { key:"#main_menu_new_build_date", text:"Новая сборка от ${date}"}
+    { key:"#main_menu_loading_commits", text:"Загрузка последних изменений..."}
     { key:"#engine_switch_text", text:"Tutankhamun — оригинальная игра 2.1, заново написанная на C: те же правила, сохранения совместимы с оригиналом. Перейти в Tutankhamun?"}
     { key:"#engine_switch_switch", text:"Перейти"}
     { key:"#engine_switch_download", text:"Скачать"}

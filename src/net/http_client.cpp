@@ -19,9 +19,21 @@ static size_t http_write_header_callback(char* buffer, size_t size, size_t nitem
     headers->append(buffer, total_size);
     return total_size;
 }
+
+static int http_progress_callback(void* data, curl_off_t dltotal, curl_off_t dlnow, curl_off_t, curl_off_t) {
+    http_progress* progress = (http_progress*)data;
+    const bool received_changed = progress->received.exchange((int64_t)dlnow) != (int64_t)dlnow;
+    const bool total_changed = progress->total.exchange((int64_t)dltotal) != (int64_t)dltotal;
+    if (received_changed || total_changed) {
+        if (progress->changed) {
+            progress->changed();
+        }
+    }
+    return 0;
+}
 #endif
 
-http_get_result http_get(pcstr url, long timeout_sec, bool capture_headers) {
+http_get_result http_get(pcstr url, long timeout_sec, bool capture_headers, http_progress* progress) {
     http_get_result result;
 
 #ifdef GAME_HAVE_CURL
@@ -42,6 +54,11 @@ http_get_result http_get(pcstr url, long timeout_sec, bool capture_headers) {
     if (capture_headers) {
         curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, http_write_header_callback);
         curl_easy_setopt(curl, CURLOPT_HEADERDATA, &result.headers);
+    }
+    if (progress) {
+        curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, http_progress_callback);
+        curl_easy_setopt(curl, CURLOPT_XFERINFODATA, progress);
+        curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
     }
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
     curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 1L);
@@ -89,6 +106,7 @@ http_get_result http_get(pcstr url, long timeout_sec, bool capture_headers) {
     (void)url;
     (void)timeout_sec;
     (void)capture_headers;
+    (void)progress;
 #endif
 
     return result;

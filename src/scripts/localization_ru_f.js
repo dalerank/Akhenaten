@@ -7,6 +7,15 @@ localization_ru_f = [
     { key:"#TR_NO_EDITOR_MESSAGE", text:"Файлы редактора карт в вашей версии игры отсутствуют."}
     { key:"#main_menu_editor", text:"Редактор"}
     { key:"#main_menu_free_play", text:"Свободная игра"}
+    { key:"#main_menu_update_downloading", text:"Загрузка обновления: ${progress}"}
+    { key:"#main_menu_update_now", text:"обновить сейчас"}
+    { key:"#main_menu_update_later", text:"позже"}
+    { key:"#main_menu_update_restart", text:"перезапустить"}
+    { key:"#main_menu_update_restart_when_ready", text:"перезапуск после загрузки"}
+    { key:"#main_menu_update_ready", text:"Обновление установится при выходе из игры."}
+    { key:"#main_menu_update_failed", text:"Не удалось скачать обновление, подробности в логе."}
+    { key:"#main_menu_new_build_date", text:"Новая сборка от ${date}"}
+    { key:"#main_menu_loading_commits", text:"Загрузка последних изменений..."}
     { key:"#TR_INVALID_LANGUAGE_TITLE", text:"Неправильная языковая директория"}
     { key:"#TR_INVALID_LANGUAGE_MESSAGE", text:"В указанной папке языковые пакеты отсутствуют. Пожалуйста, проверьте записи журнала игры (log)."}
     { key:"#TR_BUTTON_OK", text:"Ок"}

@@ -722,10 +722,11 @@ localization_en = [
   {key:"#advisor_imperial_political_overseer_for", text:"Political overseer for"}
   {key:"#warship_moving_to_position", text:"Moving to position"}
   {key:"#warship_moving_to_position_text", text:"The ship is sailing to the position you designated and will hold there until ordered otherwise."}
-  {key:"#main_menu_update_downloading", text:"Downloading update..."}
+  {key:"#main_menu_update_downloading", text:"Downloading update: ${progress}"}
   {key:"#main_menu_update_now", text:"update now"}
   {key:"#main_menu_update_later", text:"later"}
   {key:"#main_menu_update_restart", text:"restart now"}
+  {key:"#main_menu_update_restart_when_ready", text:"restarts when downloaded"}
   {key:"#main_menu_update_ready", text:"The update is installed when the game closes."}
   {key:"#main_menu_update_failed", text:"The update could not be downloaded, see the log."}
   {key:"#main_menu_new_build_date", text:"New build from ${date}"}

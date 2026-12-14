@@ -406,7 +406,7 @@ localization_it = [
   {key:"#advisor_imperial_political_overseer_for", text:"Supervisore politico di"}
   {key:"#warship_moving_to_position", text:"In movimento verso la posizione"}
   {key:"#warship_moving_to_position_text", text:"La nave sta raggiungendo la posizione che hai indicato e vi resterà finché non le darai altri ordini."}
-  {key:"#main_menu_update_downloading", text:"Scarico l'aggiornamento..."}
+  {key:"#main_menu_update_downloading", text:"Scarico l'aggiornamento: ${progress}"}
   {key:"#main_menu_update_now", text:"aggiorna ora"}
   {key:"#main_menu_update_later", text:"più tardi"}
   {key:"#main_menu_loading_commits", text:"Carico le ultime modifiche..."}

@@ -468,7 +468,7 @@ localization_zh = [
     { key:"#advisor_imperial_political_overseer_for", text:"政治总管 —" }
     { key:"#warship_moving_to_position", text:"正在前往指定位置" }
     { key:"#warship_moving_to_position_text", text:"战舰正驶向你指定的位置，并将在此驻守，直至接到新命令。" }
-    { key:"#main_menu_update_downloading", text:"正在下载更新…" }
+    { key:"#main_menu_update_downloading", text:"正在下载更新：${progress}" }
     { key:"#main_menu_update_now", text:"立即更新" }
     { key:"#main_menu_update_later", text:"稍后" }
     { key:"#main_menu_update_restart", text:"立即重启" }

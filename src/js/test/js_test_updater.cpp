@@ -110,6 +110,11 @@ static int __test_updater_button(int state) {
 }
 ANK_FUNCTION_1(__test_updater_button);
 
+static xstring __test_updater_progress_text(pcstr received, pcstr total) {
+    return xstring(updater::progress_text(parse_int64(received), parse_int64(total)).c_str());
+}
+ANK_FUNCTION_2(__test_updater_progress_text);
+
 namespace fs = std::filesystem;
 
 // The swap tests work only under this folder, never in the game's own.

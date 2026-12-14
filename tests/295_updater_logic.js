@@ -1,6 +1,6 @@
 // The updater's offline logic (src/platform/app_updater.cpp): the GitHub API's time format and run answer, the date
-// comparison, the per-platform workflow/artifact, the zip entry checks and the state machine. No network: the
-// updater itself is off under --integraltests.
+// comparison, the per-platform workflow/artifact, the zip entry checks, the state machine and the download progress
+// text. No network: the updater itself is off under --integraltests.
 // Markers:
 //   [test-marker] updater_off_in_tests
 //   [test-marker] updater_time_ok
@@ -9,6 +9,7 @@
 //   [test-marker] updater_assets_ok
 //   [test-marker] updater_paths_ok
 //   [test-marker] updater_states_ok
+//   [test-marker] updater_progress_ok
 
 var updater_test_failures = 0
 
@@ -132,6 +133,14 @@ function run_test() {
         updater_expect('button off', __test_updater_button(UPDATER_OFF), UPDATER_BUTTON_NONE)
     })
 
+    updater_check('updater_progress_ok', function () {
+        updater_expect('started', __test_updater_progress_text('0', '0'), '0.0 MB')
+        updater_expect('no size', __test_updater_progress_text('5767168', '0'), '5.5 MB')
+        updater_expect('part', __test_updater_progress_text('12582912', '50331648'), '12.0 / 48.0 MB (25%)')
+        updater_expect('done', __test_updater_progress_text('50331648', '50331648'), '48.0 / 48.0 MB (100%)')
+        updater_expect('over', __test_updater_progress_text('60000000', '50331648'), '48.0 / 48.0 MB (100%)')
+    })
+
     __test_signal_ready()
 }
 
@@ -143,7 +152,8 @@ function check_valid() {
         'updater_newer_ok',
         'updater_assets_ok',
         'updater_paths_ok',
-        'updater_states_ok'
+        'updater_states_ok',
+        'updater_progress_ok'
     ]
     for (var i = 0; i < markers.length; i++) {
         var marker = '[test-marker] ' + markers[i]

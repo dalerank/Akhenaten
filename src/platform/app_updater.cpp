@@ -258,6 +258,19 @@ bool updater::is_newer(const updater_remote_build& remote, pcstr local_sha, int6
     return remote.created > local_time;
 }
 
+std::string updater::progress_text(int64_t received, int64_t total) {
+    const double megabyte = 1024.0 * 1024.0;
+    char text[64] = {0};
+    if (total > 0) {
+        const int64_t shown = (std::min)(received, total);
+        std::snprintf(text, sizeof(text), "%.1f / %.1f MB (%d%%)", shown / megabyte, total / megabyte,
+          (int)(shown * 100 / total));
+    } else {
+        std::snprintf(text, sizeof(text), "%.1f MB", (std::max<int64_t>)(received, 0) / megabyte);
+    }
+    return text;
+}
+
 bool updater::safe_entry_path(pcstr name, std::string& out) {
     if (!name || !*name) {
         return false;
@@ -429,6 +442,14 @@ static xstring app_updater_remote_date() {
     return xstring();
 }
 
+static xstring app_updater_progress_text() {
+    return xstring();
+}
+
+static bool app_updater_restart_pending() {
+    return false;
+}
+
 #else
 
 namespace {
@@ -437,6 +458,8 @@ namespace {
         std::atomic<int> state{UPDATER_OFF};
         std::atomic<bool> restart_after_download{false};
         std::atomic<bool> restart_requested{false};
+        std::atomic<bool> refresh_queued{false};
+        http_progress download;
         std::mutex lock;
         updater_asset asset;
         updater_remote_build remote;
@@ -462,6 +485,16 @@ namespace {
 
     void notify(e_updater_state state) {
         frame_events().on_frame_end.add([state]() { events::emit(event_updater_state_changed{state}); });
+    }
+
+    void refresh_ui() {
+        if (g_updater.refresh_queued.exchange(true)) {
+            return;
+        }
+        frame_events().on_frame_end.add([]() {
+            g_updater.refresh_queued = false;
+            events::emit(event_updater_state_changed{g_updater.state.load()});
+        });
     }
 
     bool fire(e_updater_event event) {
@@ -557,7 +590,10 @@ namespace {
 
         const std::string url = updater::download_url(g_updater.asset, g_updater.remote.run_id);
         logs::info("[updater] downloading %s", url.c_str());
-        const http_get_result response = http_get(url.c_str(), 900, false);
+        g_updater.download.received = 0;
+        g_updater.download.total = 0;
+        g_updater.download.changed = refresh_ui;
+        const http_get_result response = http_get(url.c_str(), 900, false, &g_updater.download);
         if (!response.ok || response.body.empty()) {
             logs::error("[updater] download failed (HTTP code %ld)", response.http_code);
             return false;
@@ -854,10 +890,19 @@ static void app_updater_apply() {
         break;
     case UPDATER_BUTTON_RESTART_WHEN_READY:
         g_updater.restart_after_download = true;
+        refresh_ui();
         break;
     default:
         break;
     }
+}
+
+static xstring app_updater_progress_text() {
+    return xstring(updater::progress_text(g_updater.download.received, g_updater.download.total).c_str());
+}
+
+static bool app_updater_restart_pending() {
+    return g_updater.restart_after_download;
 }
 
 static xstring app_updater_remote_date() {
@@ -899,3 +944,13 @@ static xstring __updater_remote_date() {
     return app_updater_remote_date();
 }
 ANK_FUNCTION(__updater_remote_date)
+
+static xstring __updater_progress_text() {
+    return app_updater_progress_text();
+}
+ANK_FUNCTION(__updater_progress_text)
+
+static bool __updater_restart_pending() {
+    return app_updater_restart_pending();
+}
+ANK_FUNCTION(__updater_restart_pending)

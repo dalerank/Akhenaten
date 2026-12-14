@@ -531,7 +531,7 @@ localization_fr = [
   { key:"#advisor_imperial_political_overseer_for", text:"Conseiller politique pour" }
   { key:"#warship_moving_to_position", text:"En route vers la position" }
   { key:"#warship_moving_to_position_text", text:"Le navire se dirige vers la position indiquée et y restera jusqu'à nouvel ordre." }
-  { key:"#main_menu_update_downloading", text:"Téléchargement de la mise à jour..." }
+  { key:"#main_menu_update_downloading", text:"Téléchargement de la mise à jour : ${progress}" }
   { key:"#main_menu_update_opening_page", text:"Ouverture de la page de téléchargement..." }
   { key:"#main_menu_update_now", text:"mettre à jour" }
   { key:"#main_menu_update_later", text:"plus tard" }

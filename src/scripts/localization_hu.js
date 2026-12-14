@@ -424,7 +424,7 @@ localization_hu = [
   {key:"#advisor_imperial_political_overseer_for", text:"Politikai felügyelője"}
   {key:"#warship_moving_to_position", text:"Elfoglalja a kijelölt pozíciót"}
   {key:"#warship_moving_to_position_text", text:"A hajó a kijelölt pozíció felé hajózik, és ott marad, amíg más parancsot nem kap."}
-  {key:"#main_menu_update_downloading", text:"Frissítés letöltése..."}
+  {key:"#main_menu_update_downloading", text:"Frissítés letöltése: ${progress}"}
   {key:"#main_menu_update_now", text:"frissítés most"}
   {key:"#main_menu_update_later", text:"később"}
   {key:"#main_menu_loading_commits", text:"Legutóbbi módosítások betöltése..."}

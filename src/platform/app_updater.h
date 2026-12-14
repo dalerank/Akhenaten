@@ -88,6 +88,7 @@ namespace updater {
     bool parse_utc_time(pcstr text, int64_t& out);
     bool parse_latest_run(const std::string& json, updater_remote_build& out);
     bool is_newer(const updater_remote_build& remote, pcstr local_sha, int64_t local_time);
+    std::string progress_text(int64_t received, int64_t total);
     bool safe_entry_path(pcstr name, std::string& out);
     bool has_program(const std::vector<std::string>& entries, pcstr program);
     std::string to_utf8(const std::filesystem::path& path);

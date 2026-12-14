@@ -19,8 +19,9 @@ function main_menu_show_update_state(window, state) {
 	}
 	window.update_panel.enabled = true
 	window.update_game.enabled = true
-	window.update_game.readonly = false
-	window.update_game.text = (state == UPDATER_READY) ? "#main_menu_update_restart" : "#main_menu_update_now"
+	var waiting = state == UPDATER_DOWNLOADING && __updater_restart_pending()
+	window.update_game.readonly = waiting
+	window.update_game.text = (state == UPDATER_READY) ? "#main_menu_update_restart" : (waiting ? "#main_menu_update_restart_when_ready" : "#main_menu_update_now")
 	window.update_later.enabled = true
 	window.new_version.enabled = true
 	window.new_version.text = _eformat(__loc("#main_menu_new_build_date"), { date: __updater_remote_date() })
@@ -28,7 +29,7 @@ function main_menu_show_update_state(window, state) {
 
 	var status = ""
 	if (state == UPDATER_DOWNLOADING) {
-		status = "#main_menu_update_downloading"
+		status = _eformat(__loc("#main_menu_update_downloading"), { progress: __updater_progress_text() })
 	} else if (state == UPDATER_READY) {
 		status = "#main_menu_update_ready"
 	} else if (state == UPDATER_FAILED) {
