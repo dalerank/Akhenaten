@@ -210,11 +210,6 @@ bool mastaba_engine_is(building *b) {
     return p.part_count > 0 && p.brick_layers > 0;
 }
 
-bool mastaba_engine_block_phase_active(building *main) {
-    auto *st = pyramid_main_state_get(main ? main->id : 0);
-    return st && st->block_phase_active && st->remaining_blocks > 0;
-}
-
 void mastaba_engine_init(building *main) {
     if (!main) {
         return;

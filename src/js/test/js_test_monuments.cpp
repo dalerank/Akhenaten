@@ -39,6 +39,10 @@
 #include "figuretype/figure_tomb_robber.h"
 #include "figuretype/figure_worker.h"
 #include "game/resource.h"
+#include "graphics/render_device.h"
+#include "graphics/screen.h"
+#include "graphics/view/view.h"
+#include "grid/building.h"
 #include "grid/grid.h"
 #include "grid/orientation.h"
 #include "grid/road_access.h"
@@ -48,6 +52,8 @@
 
 #include <algorithm>
 #include <cstring>
+#include <unordered_map>
+#include <vector>
 
 static void __test_burial_provisions_force_dispatched(int resource, int dispatched) {
     if (resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
@@ -918,6 +924,43 @@ static void __test_monument_set_all_progress(int bid, int progress) {
     }
 }
 ANK_FUNCTION_2(__test_monument_set_all_progress);
+
+static int __test_monument_black_tiles(int bid) {
+    building* b = building_get(bid);
+    building* head = b ? b->main() : nullptr;
+    if (!head || !head->dcast_monument()) {
+        return -1;
+    }
+    const int w = screen_width();
+    const int h = screen_height();
+    std::vector<color> pixels((size_t)w * h);
+    if (!g_render.save_screen_buffer(pixels.data(), 0, 0, w, h, w)) {
+        return -1;
+    }
+    std::unordered_map<int, std::pair<int, int>> samples;
+    const viewport_t& view = camera();
+    for (int y = view.offset.y; y < view.offset.y + view.size_pixels.y && y < h; y += 2) {
+        for (int x = view.offset.x; x < view.offset.x + view.size_pixels.x && x < w; x += 2) {
+            const tile2i tile = view.screen_to_tile(view.pixel_to_screentile({x, y}));
+            if (!tile.valid()) {
+                continue;
+            }
+            building* at = building_get(map_building_at(tile));
+            if (!at || !at->id || at->main()->id != head->id) {
+                continue;
+            }
+            auto& s = samples[tile.grid_offset()];
+            s.first++;
+            s.second += (pixels[(size_t)y * w + x] & 0x00ffffff) == 0 ? 1 : 0;
+        }
+    }
+    int black = 0;
+    for (const auto& it : samples) {
+        black += (it.second.second * 2 > it.second.first) ? 1 : 0;
+    }
+    return black;
+}
+ANK_FUNCTION_1(__test_monument_black_tiles);
 
 static void __test_burial_provisions_clear() {
     for (int r = 0; r < RESOURCES_MAX; r++) {
