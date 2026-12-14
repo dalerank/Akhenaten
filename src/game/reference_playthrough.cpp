@@ -2,6 +2,7 @@
 
 #include "building/building.h"
 #include "building/construction/build_planner.h"
+#include "building/building_ferry.h"
 #include "building/building_house.h"
 #include "building/building_storage.h"
 #include "building/building_storage_yard.h"
@@ -314,6 +315,33 @@ xstring reference_playthrough_t::place_building(const reference_row_t& row, row_
     }
     state.bid = bid;
     state.check_access = true;
+    if (row.type == BUILDING_FERRY && (row.x2 || row.y2)) {
+        return place_partner_landing(row, bid);
+    }
+    return "";
+}
+
+xstring reference_playthrough_t::place_partner_landing(const reference_row_t& row, int first) {
+    build_planner& planner = city_planner();
+    const tile2i tile(row.x2, row.y2);
+    planner.update(tile);
+    const int can = planner.can_be_placed();
+    if (can != CAN_PLACE) {
+        return placement_error(can);
+    }
+    planner.construction_start(tile);
+    planner.construction_update(tile);
+    planner.construction_finalize();
+    const int bid = planner.last_created_building_id();
+    planner.validate_last_created();
+    if (!bid || reference_building_type(bid) != row.type) {
+        return "partner_not_created";
+    }
+    building_ferry::update_routes();
+    building_ferry* ferry = building_get(first)->dcast_ferry();
+    if (!ferry || !ferry->partner() || ferry->partner()->id != bid) {
+        return "partner_not_linked";
+    }
     return "";
 }
 

@@ -85,6 +85,7 @@ private:
     int decor_tiles(const reference_row_t& row) const;
     xstring place_decor(const reference_row_t& row);
     xstring place_building(const reference_row_t& row, row_state& state);
+    xstring place_partner_landing(const reference_row_t& row, int first);
     xstring open_trade(const reference_row_t& row);
     xstring set_trade(const reference_row_t& row);
     xstring set_wages(const reference_row_t& row);
