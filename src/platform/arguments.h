@@ -119,6 +119,7 @@ public:
     [[nodiscard]] const xstring& get_extract_installer() const { return get_str("extract_installer"); }
     [[nodiscard]] const xstring& get_extract_dir() const { return get_str("extract_dir"); }
     [[nodiscard]] const xstring& get_screenshot_dir() const { return get_str("screenshot_dir"); }
+    [[nodiscard]] const xstring& get_das_run() const { return get_str("das_run"); }
 
     void set_custom_font(pcstr value);
 

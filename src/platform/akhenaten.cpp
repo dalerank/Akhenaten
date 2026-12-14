@@ -59,6 +59,10 @@
 #include "graphics/elements/ui_imgui.h"
 #include "core/archive.h"
 
+#if defined(GAME_HAVE_DAS)
+#include "das/das_vm.h"
+#endif
+
 static_assert(SDL_VERSION_ATLEAST(2, 0, 17));
 
 // Soft gate: allow Pharaoh-only installs after a one-time warning.
@@ -746,6 +750,16 @@ int akhenaten_launcher_t::run(int argc, char** argv) {
     run_and_draw();
     platform.append_startup_log("Startup: first frame done");
     platform.hide_startup_log();
+
+#if defined(GAME_HAVE_DAS)
+    if (!g_args.get_das_run().empty()) {
+        const int das_rc = das_vm().run_file(g_args.get_das_run().c_str());
+        ui::imgui_shutdown();
+        game_imgui_overlay_destroy();
+        teardown();
+        return das_rc;
+    }
+#endif
 
     int integral_rc = EXIT_SUCCESS;
     if (g_args.is_integral_tests()) {

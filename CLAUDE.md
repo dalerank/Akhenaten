@@ -104,6 +104,7 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 --editor              start in the scenario editor (dev-only; blank map, bypasses main menu)
 --load-map PATH       load a .map straight into the city, bypassing the main menu
 --screenshot-dir PATH directory for screenshots (created if missing; default: working dir)
+--das-run PATH        only with -DOPTION_ENABLE_DAS=ON: compile the das file, run its main() : int, log and exit with it
 --logjsfiles          log which JS files are opened
 --log-js-handlers     log when JS event handlers are registered
 --log-resources       log resource loading (textures, image packs)
@@ -313,6 +314,7 @@ src/
 ├── debug/        tile overlay / ImGui debug registration
 ├── dev/          dev tooling (console commands, event history)
 ├── js/           MuJS JavaScript VM integration
+├── das/          daScript runtime glue (--das-run), behind OPTION_ENABLE_DAS
 ├── scripts/      embedded game JS (building/, city/, ui_*, mission_*)
 └── platform/     platform-specific code (Android, Vita, Switch)
 ```
