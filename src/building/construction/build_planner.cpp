@@ -812,7 +812,11 @@ void build_planner::construction_finalize() { // confirm final placement
     bool should_recalc_ferry_routes = params.needs.shoreline;
     total_cost = preview.finalize_cost(*this, total_cost);
 
+    const int placed_variant = custom_building_variant;
     setup_building_variant(end, build_type);
+    if (game_features::gameui_auto_cycle_variants.to_bool() && params.flags.auto_cycle_variant) {
+        custom_building_variant = preview.next_building_variant(build_type, end, placed_variant);
+    }
     update_orientations(false);
 
     // update terrain data for certain special cases

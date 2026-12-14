@@ -198,6 +198,7 @@ game_features {
     @gameui_complete_ratings_columns {}
     @gameui_overlay_show_gray_buildings {}
     @gameui_rotate_manually {}
+    @gameui_auto_cycle_variants {}
     @count { get: __game_features_count }
 }
 

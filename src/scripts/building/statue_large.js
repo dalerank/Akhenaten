@@ -20,6 +20,7 @@ building_large_statue = {
       is_statue: true
       is_beautification: true
       allow_rotate: true
+      auto_cycle_variant: true
       no_road_access: true
     }
 }
