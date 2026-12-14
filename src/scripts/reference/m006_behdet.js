@@ -17,6 +17,7 @@ reference_mission6 {
         import_pause_below: 300
         import_resume_above: 800
         defend_city: 1
+        defend_min_morale: 30
         retarget_distance: 3
     }
     plan: [
@@ -192,6 +193,7 @@ reference_mission6 {
         { month: 10, min_funds: 900, name: 'lots_s4_b', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 30, y: 59, w: 5, h: 1 },
         { month: 10, min_funds: 800, name: 'garden_s4_b', action: 'decor', type: BUILDING_GARDENS, x: 30, y: 58, w: 5, h: 1 },
         { month: 11, min_funds: 900, name: 'road_s4_x30', action: 'road', x: 30, y: 61, x2: 30, y2: 64 },
+        { month: 11, min_funds: 900, name: 'road_s4_r65', action: 'road', x: 30, y: 65, x2: 68, y2: 65 },
         { month: 11, min_funds: 1900, name: 'lots_s4_c_1', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 31, y: 61, w: 5, h: 2 },
         { month: 11, min_funds: 1900, name: 'lots_s4_c_2', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 38, y: 61, w: 8, h: 2 },
         { month: 11, min_funds: 1900, name: 'lots_s4_c_3', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 48, y: 61, w: 5, h: 2 },
@@ -205,7 +207,6 @@ reference_mission6 {
         { month: 11, min_funds: 900, name: 'tax_collector_3', action: 'build', type: BUILDING_TAX_COLLECTOR, x: 43, y: 63 },
         { month: 11, min_funds: 900, name: 'lots_s4_d2', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 45, y: 64, w: 8, h: 1 },
         { month: 11, min_funds: 800, name: 'garden_s4_d2', action: 'decor', type: BUILDING_GARDENS, x: 45, y: 63, w: 8, h: 1 },
-        { month: 11, min_funds: 900, name: 'road_s4_r65', action: 'road', x: 30, y: 65, x2: 68, y2: 65 },
         { month: 11, min_funds: 900, name: 'water_w7', action: 'build', type: BUILDING_WATER_SUPPLY, x: 55, y: 63 },
         { month: 11, min_funds: 900, name: 'water_w8', action: 'build', type: BUILDING_WATER_SUPPLY, x: 55, y: 66 },
         { month: 11, min_funds: 900, name: 'architect_s4c', action: 'build', type: BUILDING_ARCHITECT_POST, x: 53, y: 64 },
