@@ -136,7 +136,7 @@ void building_farm::draw_crops(painter &ctx, e_building_type type, int progress,
 
 bool building_farm::requested_workers() const {
     auto &d = runtime_data();
-    return !d.worker_id && d.labor_days_left <= 47 && !num_workers();
+    return !d.worker_id && d.labor_days_left < figure_worker::current_params().farm_busy_labor_days;
 }
 
 void building_farm::draw_workers(painter &ctx, building *b, tile2i tile, vec2i pos) {
