@@ -22,10 +22,11 @@ struct reference_governor_rules_t {
     int trade_priority;
     int starving_houses;
     int trade_hold_months;
+    int keep_food_imports;
 };
 ANK_CONFIG_STRUCT(reference_governor_rules_t, fire_cover_radius, collapse_cover_radius, place_radius, reclear_ruins,
   shortage_unemployment, shortage_days, import_pause_below, import_resume_above, defend_city, defend_min_morale,
-  retarget_distance, trade_priority, starving_houses, trade_hold_months)
+  retarget_distance, trade_priority, starving_houses, trade_hold_months, keep_food_imports)
 
 class reference_playthrough_t;
 struct reference_row_t;
@@ -38,7 +39,7 @@ public:
     void daily(reference_playthrough_t& ref);
 
     bool reclears_ruins() const { return _active && _rules.reclear_ruins; }
-    bool holds_imports() const { return _active && _imports_paused; }
+    bool holds_import(e_resource resource) const;
 
 private:
     struct damage_t {

@@ -518,7 +518,7 @@ int reference_playthrough_t::place_near(e_building_type type, tile2i center, int
 void reference_playthrough_t::pause_imports(bool pause) {
     for (size_t i = 0; i < _data.plan.size(); ++i) {
         const reference_row_t& row = _data.plan[i];
-        if (row.action != "import" || !_rows[i].done) {
+        if (row.action != "import" || !_rows[i].done || (pause && !_governor.holds_import(row.resource))) {
             continue;
         }
         city_resource_handle resource{row.resource};
@@ -660,7 +660,7 @@ bool reference_playthrough_t::ready(const reference_row_t& row, const row_state&
         return false;
     }
     if (row.action == "import") {
-        return !_governor.holds_imports() && city_resource_handle{row.resource}.can_import(true);
+        return !_governor.holds_import(row.resource) && city_resource_handle{row.resource}.can_import(true);
     }
     if (row.action == "export") {
         return city_resource_handle{row.resource}.can_export(true);

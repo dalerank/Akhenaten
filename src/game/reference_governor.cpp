@@ -100,6 +100,10 @@ void reference_governor_t::cover_damage(reference_playthrough_t& ref, const dama
     }
 }
 
+bool reference_governor_t::holds_import(e_resource resource) const {
+    return _active && _imports_paused && !(_rules.keep_food_imports && resource_is_food(resource));
+}
+
 void reference_governor_t::check_funds(reference_playthrough_t& ref) {
     if (!_rules.import_pause_below) {
         return;
