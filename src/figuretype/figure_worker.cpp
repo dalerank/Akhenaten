@@ -814,72 +814,73 @@ bool figure_worker::assign_monument_task(building *monument, figure_id mason_fid
     return true;
 }
 
-void figure_worker::find_work() {
-    const auto &p = current_params();
-    building *best = nullptr;
-    figure_id best_mason = 0;
+// OG: skip farms with no citizen road/garden path to road_access; retry so a nearer
+// unreachable farm does not kill the laborer (fall through to monuments if none left).
+building* figure_worker::find_farm_task(tile2i from) {
+    if (!floods().state_is(FLOOD_STATE_FARMABLE)) {
+        return nullptr;
+    }
 
-    // OG: skip farms with no citizen road/garden path to road_access; retry so a nearer
-    // unreachable farm does not kill the laborer (fall through to monuments if none left).
-    if (floods().state_is(FLOOD_STATE_FARMABLE)) {
-        svector<building_id, 500> unreachable_farms;
-        for (;;) {
-            best = nullptr;
-            int best_distance = 0x7fffffff;
-            for (auto &b : city_buildings()) {
-                if (!b.is_valid() || !b.is_floodplain_farm()) {
-                    continue;
-                }
-                if (!b.has_road_access || b.distance_from_entry == 0) {
-                    continue;
-                }
-                if (b.state == BUILDING_STATE_MOTHBALLED) {
-                    continue;
-                }
-                auto *farm = b.dcast_farm();
-                if (!farm || !farm->requested_workers()) {
-                    continue;
-                }
-                bool marked = false;
-                for (building_id id : unreachable_farms) {
-                    if (id == b.id) {
-                        marked = true;
-                        break;
-                    }
-                }
-                if (marked) {
-                    continue;
-                }
-                int distance = calc_maximum_distance(tile(), b.tile);
-                if (distance > (int)p.farm_search_distance || city_plagues().locusts_countdown > 0) {
-                    continue;
-                }
-                distance += farm->runtime_data().labor_days_left;
-                if (distance >= best_distance) {
-                    continue;
-                }
-                best_distance = distance;
-                best = &b;
-            }
-
-            if (!best) {
-                break;
-            }
-
-            const tile2i access = best->road_access;
-            if (!routing().citizen_can_travel_over_road_garden(tile().x(), tile().y(), access.x(), access.y())) {
-                if (unreachable_farms.full()) {
-                    best = nullptr;
-                    break;
-                }
-                unreachable_farms.push_back(best->id);
-                best = nullptr;
+    const auto& p = current_params();
+    svector<building_id, 500> unreachable_farms;
+    for (;;) {
+        building* best = nullptr;
+        int best_distance = 0x7fffffff;
+        for (auto& b : city_buildings()) {
+            if (!b.is_valid() || !b.is_floodplain_farm()) {
                 continue;
             }
-            best_mason = 0;
-            break;
+            if (!b.has_road_access || b.distance_from_entry == 0) {
+                continue;
+            }
+            if (b.state == BUILDING_STATE_MOTHBALLED) {
+                continue;
+            }
+            auto* farm = b.dcast_farm();
+            if (!farm || !farm->requested_workers()) {
+                continue;
+            }
+            bool marked = false;
+            for (building_id id : unreachable_farms) {
+                if (id == b.id) {
+                    marked = true;
+                    break;
+                }
+            }
+            if (marked) {
+                continue;
+            }
+            int distance = calc_maximum_distance(from, b.tile);
+            if (distance > (int)p.farm_search_distance || city_plagues().locusts_countdown > 0) {
+                continue;
+            }
+            distance += farm->runtime_data().labor_days_left;
+            if (distance >= best_distance) {
+                continue;
+            }
+            best_distance = distance;
+            best = &b;
         }
+
+        if (!best) {
+            return nullptr;
+        }
+
+        const tile2i access = best->road_access;
+        if (routing().citizen_can_travel_over_road_garden(from.x(), from.y(), access.x(), access.y())) {
+            return best;
+        }
+        if (unreachable_farms.full()) {
+            return nullptr;
+        }
+        unreachable_farms.push_back(best->id);
     }
+}
+
+void figure_worker::find_work() {
+    const auto& p = current_params();
+    building* best = find_farm_task(tile());
+    figure_id best_mason = 0;
 
     if (!best) {
         int best_distance = 0x7fffffff;
@@ -1698,6 +1699,17 @@ static int __work_camp_spawn_laborer_og(int bid) {
     return f->id;
 }
 ANK_FUNCTION_1(__work_camp_spawn_laborer_og)
+
+static int __work_camp_nearest_farm(int bid) {
+    building* b = building_get(bid);
+    if (!b || !b->is_valid() || b->type != BUILDING_WORK_CAMP) {
+        return 0;
+    }
+    const tile2i from = b->road_access.valid() ? b->road_access : b->tile;
+    building* farm = figure_worker::find_farm_task(from);
+    return farm ? farm->id : 0;
+}
+ANK_FUNCTION_1(__work_camp_nearest_farm)
 
 // Test helper: apply OG farm-arrival staffing without pathing.
 static int __worker_force_farm_arrival(int fid, int farm_bid) {

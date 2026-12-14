@@ -62,6 +62,7 @@ public:
     virtual figure_worker *dcast_worker() override { return this; }
 
     static bool farm_work_waiting();
+    static building* find_farm_task(tile2i from);
 
     // OG laborer_rules[] (laborer.h / laborer.c defaults).
     struct static_params : public figure_static_params {

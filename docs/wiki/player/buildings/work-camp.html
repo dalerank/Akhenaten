@@ -355,12 +355,15 @@
           <summary>Spawn logic — <code>src/scripts/building/work_camp.js</code></summary>
           <div class="details-body">
             <p>The Work Camp's core behavior lives in <span class="file-ref">src/scripts/building/work_camp.js</span>.</p>
-            <p><code>nearest_eligible_farm</code> / <code>nearest_eligible_monument</code> scan valid buildings and pick the nearest eligible target by squared distance:</p>
+            <p>With <code>gameplay_change_work_camp_destination_at_spawn</code> the farm comes from <code>__work_camp_nearest_farm</code>, the same C++ search a laborer runs in <code>figure_worker::find_work</code> (<code>figure_worker::find_farm_task</code>, measured from the camp's road access). <code>nearest_eligible_monument</code> picks the nearest monument by squared distance:</p>
             <pre><code><span class="cmt">// Floodplain farm eligible when:</span>
 <span class="cmt">//   - Nile is in FLOOD_STATE_FARMABLE</span>
-<span class="cmt">//   - farm has road access</span>
+<span class="cmt">//   - farm has road access, is reached from the city entry and is not mothballed</span>
 <span class="cmt">//   - farm->requested_workers() returns true</span>
-<span class="cmt">//     (no current worker, labor_days_left &lt;= 47, num_workers == 0)</span>
+<span class="cmt">//     (no current worker, labor_days_left &lt; farm_busy_labor_days = 48)</span>
+<span class="cmt">//   - within farm_search_distance (40) tiles, no locusts</span>
+<span class="cmt">//   - a citizen can walk from the camp road to the farm road over roads/gardens;</span>
+<span class="cmt">//     the nearest farm (distance + labor_days_left) that passes this check wins</span>
 
 <span class="cmt">// Monument eligible when:</span>
 <span class="cmt">//   - monument phase &lt; 2  (still under construction)</span>

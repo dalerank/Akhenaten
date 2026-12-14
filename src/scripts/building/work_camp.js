@@ -33,35 +33,6 @@ function building_work_camp_tile_dist_sq(a, b) {
     return xx * xx + yy * yy
 }
 
-building_work_camp.nearest_eligible_farm = function(building) {
-    if (!city.floods.state_is(FLOOD_STATE_FARMABLE)) {
-        return 0
-    }
-
-    var camp_tile = building.tile
-    var mindist_sq = 9999
-    var result = 0
-    var farms = city.find_farms(camp_tile, building_work_camp.search_radius)
-
-    for (var i = 0; i < farms.length; i++) {
-        var farm = city.get_farm(farms[i])
-        if (!farm || !farm.is_floodplain) {
-            continue
-        }
-        if (!farm.has_road_access || !farm.requested_workers()) {
-            continue
-        }
-
-        var dist_sq = building_work_camp_tile_dist_sq(camp_tile, farm.tile)
-        if (dist_sq < mindist_sq) {
-            mindist_sq = dist_sq
-            result = farm.id
-        }
-    }
-
-    return result
-}
-
 building_work_camp.nearest_eligible_monument = function(building) {
     var camp_tile = building.tile
     var mindist_sq = 9999
@@ -111,7 +82,7 @@ building_work_camp.nearest_waiting_bricklayer_monument = function(building) {
 
 // Enhanced: pre-assign destination at spawn (Akhenaten remake path).
 building_work_camp.spawn_with_destination = function(building) {
-    var dest_id = building_work_camp.nearest_eligible_farm(building)
+    var dest_id = __work_camp_nearest_farm(building.id)
     if (!dest_id) {
         dest_id = building_work_camp.nearest_eligible_monument(building)
     }
