@@ -9,7 +9,7 @@ overlay_religion {
               BUILDING_TEMPLE_RA, BUILDING_TEMPLE_COMPLEX_RA, BUILDING_SHRINE_RA,
               BUILDING_TEMPLE_OSIRIS, BUILDING_TEMPLE_COMPLEX_OSIRIS, BUILDING_SHRINE_OSIRIS,
               BUILDING_ROADBLOCK ]
-  column_type: COLUMN_TYPE_WATER_ACCESS
+  column_type: COLUMN_TYPE_POSITIVE
   column_anim: {pack:PACK_GENERAL, id:103}
 }
 
@@ -21,7 +21,7 @@ overlay_religion_osiris {
   buildings:[BUILDING_TEMPLE_OSIRIS, BUILDING_TEMPLE_COMPLEX_OSIRIS, BUILDING_SHRINE_OSIRIS, BUILDING_ROADBLOCK]
   tooltip_base:0
   tooltips:[]
-  column_type: COLUMN_TYPE_WATER_ACCESS
+  column_type: COLUMN_TYPE_POSITIVE
   column_anim: {pack:PACK_GENERAL, id:103}
 }
 
@@ -33,7 +33,7 @@ overlay_religion_ra {
   buildings:[BUILDING_TEMPLE_RA, BUILDING_TEMPLE_COMPLEX_RA, BUILDING_SHRINE_RA, BUILDING_ROADBLOCK]
   tooltip_base:0
   tooltips:[]
-  column_type: COLUMN_TYPE_WATER_ACCESS
+  column_type: COLUMN_TYPE_POSITIVE
   column_anim: {pack:PACK_GENERAL, id:103}
 }
 
@@ -43,7 +43,7 @@ overlay_religion_seth {
   title: "#overlay_seth"
   walkers:[FIGURE_PRIEST]
   buildings:[BUILDING_TEMPLE_SETH, BUILDING_TEMPLE_COMPLEX_SETH, BUILDING_SHRINE_SETH, BUILDING_ROADBLOCK]
-  column_type: COLUMN_TYPE_WATER_ACCESS
+  column_type: COLUMN_TYPE_POSITIVE
   column_anim: {pack:PACK_GENERAL, id:103}
 }
 
@@ -53,7 +53,7 @@ overlay_religion_ptah {
   title: "#overlay_ptah"
   walkers:[FIGURE_PRIEST]
   buildings:[BUILDING_TEMPLE_PTAH, BUILDING_TEMPLE_COMPLEX_PTAH, BUILDING_SHRINE_PTAH, BUILDING_ROADBLOCK]
-  column_type: COLUMN_TYPE_WATER_ACCESS
+  column_type: COLUMN_TYPE_POSITIVE
   column_anim: {pack:PACK_GENERAL, id:103}
 }
 
@@ -63,7 +63,7 @@ overlay_religion_bast {
   title: "#overlay_bast"
   walkers:[FIGURE_PRIEST]
   buildings:[BUILDING_TEMPLE_BAST, BUILDING_TEMPLE_COMPLEX_BAST, BUILDING_SHRINE_BAST, BUILDING_ROADBLOCK]
-  column_type: COLUMN_TYPE_WATER_ACCESS
+  column_type: COLUMN_TYPE_POSITIVE
   column_anim: {pack:PACK_GENERAL, id:103}
 }
 

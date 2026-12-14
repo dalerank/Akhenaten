@@ -6,7 +6,7 @@ overlay_scribal_school {
   title: "#overlay_scribal_school"
   walkers:[FIGURE_TEACHER]
   buildings:[BUILDING_SCRIBAL_SCHOOL, BUILDING_ROADBLOCK]
-  column_type: COLUMN_TYPE_WATER_ACCESS
+  column_type: COLUMN_TYPE_POSITIVE
   column_anim: {pack:PACK_GENERAL, id:103}
 }
 

@@ -6,7 +6,7 @@ overlay_pavilion {
   title: "#overlay_pavilion"
   walkers:[]
   buildings:[BUILDING_CONSERVATORY, BUILDING_DANCE_SCHOOL, BUILDING_PAVILLION, BUILDING_ROADBLOCK]
-  column_type: COLUMN_TYPE_WATER_ACCESS
+  column_type: COLUMN_TYPE_POSITIVE
   column_anim: {pack:PACK_GENERAL, id:103}
 }
 

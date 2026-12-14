@@ -6,7 +6,7 @@ overlay_library {
   title: "#overlay_library"
   walkers:[FIGURE_LIBRARIAN]
   buildings:[BUILDING_LIBRARY, BUILDING_ROADBLOCK]
-  column_type: COLUMN_TYPE_WATER_ACCESS
+  column_type: COLUMN_TYPE_POSITIVE
   column_anim: {pack:PACK_GENERAL, id:103}
 }
 

@@ -6,7 +6,7 @@ overlay_labor_access {
   title: "#overlay_labor_access"
   walkers:[FIGURE_LABOR_SEEKER]
   buildings:[BUILDING_ROADBLOCK]
-  column_type: COLUMN_TYPE_WATER_ACCESS
+  column_type: COLUMN_TYPE_POSITIVE
   column_anim: {pack:PACK_GENERAL, id:103}
 }
 

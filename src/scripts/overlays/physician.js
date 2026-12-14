@@ -6,7 +6,7 @@ overlay_physician {
   title: "#overlay_physician"
   walkers:[FIGURE_PHYSICIAN]
   buildings:[BUILDING_PHYSICIAN, BUILDING_ROADBLOCK]
-  column_type: COLUMN_TYPE_WATER_ACCESS
+  column_type: COLUMN_TYPE_POSITIVE
   column_anim: {pack:PACK_GENERAL, id:103}
 }
 

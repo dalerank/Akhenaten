@@ -6,7 +6,7 @@ overlay_senet_house {
   title: "#overlay_senet_house"
   walkers:[FIGURE_SENET_PLAYER]
   buildings:[BUILDING_BULLFIGHT_SCHOOL, BUILDING_SENET_HOUSE, BUILDING_ROADBLOCK]
-  column_type: COLUMN_TYPE_WATER_ACCESS
+  column_type: COLUMN_TYPE_POSITIVE
   column_anim: {pack:PACK_GENERAL, id:103}
 }
 
