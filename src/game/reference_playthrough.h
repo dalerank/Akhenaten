@@ -90,7 +90,7 @@ private:
     xstring set_trade(const reference_row_t& row);
     xstring set_wages(const reference_row_t& row);
     xstring set_salary(const reference_row_t& row);
-    xstring yard_only(const reference_row_t& row);
+    xstring yard_accept(const reference_row_t& row, bool only);
     int request_index(e_resource resource) const;
     xstring dispatch(const reference_row_t& row);
     xstring gift(const reference_row_t& row);

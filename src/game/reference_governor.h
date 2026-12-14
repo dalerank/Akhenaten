@@ -42,6 +42,11 @@ struct reference_governor_rules_t {
     int tax_max;
     int tax_raise_below;
     int tax_lower_above;
+    int camps_every;
+    int camps_max;
+    int camps_min_funds;
+    int camps_min_unemployment;
+    int camps_radius;
     e_building_type temple;
     svector<reference_zone_t, 16> zones;
 };
@@ -49,7 +54,7 @@ ANK_CONFIG_STRUCT(reference_governor_rules_t, fire_cover_radius, collapse_cover_
   shortage_unemployment, shortage_days, import_pause_below, import_resume_above, defend_city, defend_min_morale,
   retarget_distance, trade_priority, starving_houses, trade_hold_months, keep_food_imports, services_every,
   services_min_funds, services_cooldown, services_radius, tax_min_houses, tax_min, tax_max, tax_raise_below,
-  tax_lower_above, temple, zones)
+  tax_lower_above, camps_every, camps_max, camps_min_funds, camps_min_unemployment, camps_radius, temple, zones)
 
 class reference_playthrough_t;
 struct reference_row_t;
@@ -100,6 +105,7 @@ private:
     void hold_imports(reference_playthrough_t& ref, const svector<const reference_row_t*, 16>& imports);
     void check_services(reference_playthrough_t& ref);
     void check_tax(reference_playthrough_t& ref);
+    void check_camps(reference_playthrough_t& ref);
     void place_service(reference_playthrough_t& ref, const need_t& need);
     void add_need(svector<need_t, 32>& needs, e_building_type type, int zone, tile2i tile) const;
     tile2i need_center(const need_t& need) const;
@@ -125,4 +131,5 @@ private:
     int _trade_candidate_months = 0;
     svector<e_resource, 16> _trade_held;
     svector<placed_t, 32> _placed;
+    int _camps = 0;
 };

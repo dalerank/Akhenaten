@@ -464,14 +464,16 @@ xstring reference_playthrough_t::accept_gift() {
     return scenario().events.gift_reply(id, GIFT_BUTTON_ACCEPT) ? "" : "gift_refused";
 }
 
-xstring reference_playthrough_t::yard_only(const reference_row_t& row) {
+xstring reference_playthrough_t::yard_accept(const reference_row_t& row, bool only) {
     const int index = row_index(row.yard);
     building_storage_yard* yard = index >= 0 ? storage_yard_cast(building_get(_rows[index].bid)) : nullptr;
     if (!yard) {
         return "no_yard";
     }
     const int storage_id = yard->storage_id();
-    building_storage_accept_none(storage_id);
+    if (only) {
+        building_storage_accept_none(storage_id);
+    }
     for (int click = 0;
       click < 4 && building_storage_get(storage_id)->resource_state[row.resource] != STORAGE_STATE_ACCEPT; ++click) {
         building_storage_cycle_resource_state(storage_id, row.resource, false);
@@ -610,8 +612,8 @@ xstring reference_playthrough_t::run_row(const reference_row_t& row, row_state& 
             err = open_trade(row);
         } else if (row.action == "import" || row.action == "export") {
             err = set_trade(row);
-        } else if (row.action == "yard_only") {
-            err = yard_only(row);
+        } else if (row.action == "yard_only" || row.action == "yard_accept") {
+            err = yard_accept(row, row.action == "yard_only");
         } else if (row.action == "dispatch") {
             err = dispatch(row);
         } else if (row.action == "accept_gift") {
@@ -672,7 +674,7 @@ bool reference_playthrough_t::ready(const reference_row_t& row, const row_state&
     if (row.action == "accept_gift") {
         return offered_gift() >= 0;
     }
-    if (row.action == "yard_only") {
+    if (row.action == "yard_only" || row.action == "yard_accept") {
         const int index = row_index(row.yard);
         return index >= 0 && _rows[index].bid;
     }

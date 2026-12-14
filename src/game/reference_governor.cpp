@@ -59,6 +59,7 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _trade_candidate_months = 0;
     _trade_held.clear();
     _placed.clear();
+    _camps = 0;
 }
 
 void reference_governor_t::stop() {
@@ -497,6 +498,35 @@ void reference_governor_t::check_services(reference_playthrough_t& ref) {
     }
 }
 
+void reference_governor_t::check_camps(reference_playthrough_t& ref) {
+    if (!_rules.camps_every || _day % _rules.camps_every || _camps >= _rules.camps_max) {
+        return;
+    }
+    if (city_finance().treasury() < _rules.camps_min_funds
+        || city_labor().unemployment_percentage < _rules.camps_min_unemployment) {
+        return;
+    }
+    building* site = nullptr;
+    buildings_valid_do([&](building& b) {
+        building_monument* monument = b.dcast_monument();
+        if (!site && monument && b.main() == &b && monument->is_unfinished()) {
+            site = &b;
+        }
+    });
+    if (!site) {
+        return;
+    }
+    const int bid = ref.place_near(BUILDING_WORK_CAMP, site->tile, _rules.camps_radius);
+    if (!bid) {
+        report(ref, "camps", "no_site near %d,%d", site->tile.x(), site->tile.y());
+        return;
+    }
+    ++_camps;
+    const tile2i placed = building_get(bid)->tile;
+    report(ref, "camps", "placed work camp %d/%d at %d,%d for %s unemployment=%d", _camps, _rules.camps_max, placed.x(),
+      placed.y(), e_building_type_tokens.name(site->type), (int)city_labor().unemployment_percentage);
+}
+
 void reference_governor_t::check_tax(reference_playthrough_t& ref) {
     if (!_rules.tax_max) {
         return;
@@ -536,6 +566,7 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
     }
     ++_day;
     check_services(ref);
+    check_camps(ref);
     for (const damage_t& damage : _damage) {
         cover_damage(ref, damage);
     }
