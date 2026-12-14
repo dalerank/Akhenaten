@@ -105,6 +105,7 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 --load-map PATH       load a .map straight into the city, bypassing the main menu
 --screenshot-dir PATH directory for screenshots (created if missing; default: working dir)
 --das-run PATH        only with -DOPTION_ENABLE_DAS=ON: compile the das file, run its main() : int, log and exit with it
+                      (the das smokes are tests/das/*.das, run from the repository root)
 --logjsfiles          log which JS files are opened
 --log-js-handlers     log when JS event handlers are registered
 --log-resources       log resource loading (textures, image packs)
