@@ -175,6 +175,7 @@ namespace {
         const short cc_delta_xy = f->cc_delta_xy;
         const uint8_t cc_direction = f->cc_direction;
         const tile2i tile = f->tile;
+        const auto direction = f->direction;
 
         f->cc_coords = {};
         f->cc_destination = {};
@@ -182,6 +183,7 @@ namespace {
         f->cc_delta_xy = 0;
         f->cc_direction = 0;
         f->tile = tile2i(0, 0);
+        f->direction = 0;
         auto bytes = serialize_record(bind_figure0);
 
         f->cc_coords = cc_coords;
@@ -190,6 +192,7 @@ namespace {
         f->cc_delta_xy = cc_delta_xy;
         f->cc_direction = cc_direction;
         f->tile = tile;
+        f->direction = direction;
         return bytes;
     }
 
