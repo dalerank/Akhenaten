@@ -1,11 +1,16 @@
 #include "game/reference_governor.h"
 
 #include "building/building.h"
+#include "building/monuments.h"
 #include "city/city_buildings.h"
 #include "city/city_finance.h"
+#include "city/city_houses.h"
 #include "city/city_labor.h"
 #include "city/city_maintenance.h"
+#include "city/city_resource.h"
+#include "city/city_resource_handle.h"
 #include "core/calc.h"
+#include "empire/empire.h"
 #include "figure/figure.h"
 #include "figure/formation.h"
 #include "game/game_events.h"
@@ -39,6 +44,11 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _shortage_days = 0;
     _damage.clear();
     _resting.clear();
+    _trade_month = -1;
+    _trade_focus = RESOURCE_NONE;
+    _trade_candidate = RESOURCE_NONE;
+    _trade_candidate_months = 0;
+    _trade_held.clear();
 }
 
 void reference_governor_t::stop() {
@@ -202,6 +212,133 @@ void reference_governor_t::check_defense(reference_playthrough_t& ref) {
     }
 }
 
+int reference_governor_t::import_route(e_resource resource) const {
+    for (const empire_city& city : empire().get_cities()) {
+        if (city.in_use && city.is_open && city.sells_resource[resource]) {
+            return city.route_id;
+        }
+    }
+    return -1;
+}
+
+int reference_governor_t::monument_missing(e_resource resource) const {
+    int total = 0;
+    buildings_valid_do([&](building& b) {
+        building_monument* monument = b.dcast_monument();
+        if (!monument || b.main() != &b || !monument->is_unfinished()) {
+            return;
+        }
+        const int needed = monument->needs_resource(resource);
+        total += needed - needed * monument->resource_pct(resource) / 100;
+    });
+    return total;
+}
+
+bool reference_governor_t::contested(e_resource resource) const {
+    return resource_is_food(resource) || monument_missing(resource) > 0;
+}
+
+bool reference_governor_t::starving() const {
+    if (!_rules.starving_houses || city_houses().missing.food < _rules.starving_houses) {
+        return false;
+    }
+    int stock = 0;
+    for (int r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
+        const e_resource resource = (e_resource)r;
+        if (resource_is_food(resource)) {
+            stock += city_resource().granary_stored(resource) + city_resource().yards_stored(resource);
+        }
+    }
+    return stock < city_resource().food_needed_per_month;
+}
+
+e_resource reference_governor_t::trade_focus(const svector<const reference_row_t*, 16>& imports) const {
+    const bool hungry = starving();
+    e_resource material = RESOURCE_NONE;
+    for (const reference_row_t* row : imports) {
+        if (!contested(row->resource)) {
+            continue;
+        }
+        const int route = import_route(row->resource);
+        bool shared = false;
+        for (const reference_row_t* other : imports) {
+            shared
+              |= other != row && route >= 0 && contested(other->resource) && import_route(other->resource) == route;
+        }
+        if (!shared) {
+            continue;
+        }
+        if (hungry && resource_is_food(row->resource)) {
+            return row->resource;
+        }
+        if (
+          material == RESOURCE_NONE && monument_missing(row->resource) > city_resource().yards_stored(row->resource)) {
+            material = row->resource;
+        }
+    }
+    return material;
+}
+
+void reference_governor_t::hold_imports(reference_playthrough_t& ref,
+  const svector<const reference_row_t*, 16>& imports) {
+    const int route = _trade_focus != RESOURCE_NONE ? import_route(_trade_focus) : -1;
+    svector<e_resource, 16> held;
+    for (const reference_row_t* row : imports) {
+        city_resource_handle resource{row->resource};
+        const bool was_held = std::find(_trade_held.begin(), _trade_held.end(), row->resource) != _trade_held.end();
+        if (route < 0 || row->resource == _trade_focus || !contested(row->resource)
+            || import_route(row->resource) != route) {
+            if (was_held) {
+                ref.set_trade(*row);
+            }
+            continue;
+        }
+        for (int click = 0; click < 3 && resource.trade_status() != TRADE_STATUS_NONE; ++click) {
+            resource.cycle_trade_import();
+        }
+        held.push_back(row->resource);
+    }
+    _trade_held = held;
+}
+
+void reference_governor_t::check_trade(reference_playthrough_t& ref) {
+    if (!_rules.trade_priority || _imports_paused) {
+        return;
+    }
+    svector<const reference_row_t*, 16> imports;
+    for (size_t i = 0; i < ref._data.plan.size(); ++i) {
+        const reference_row_t& row = ref._data.plan[i];
+        if (row.action != "import" || !ref._rows[i].done) {
+            continue;
+        }
+        const auto same = std::find_if(imports.begin(), imports.end(),
+          [&](const reference_row_t* other) { return other->resource == row.resource; });
+        if (same != imports.end()) {
+            imports.erase(same);
+        }
+        if (row.amount > 0 && imports.size() < imports.capacity()) {
+            imports.push_back(&row);
+        }
+    }
+    if (ref._month != _trade_month) {
+        _trade_month = ref._month;
+        const e_resource focus = trade_focus(imports);
+        if (focus == _trade_focus) {
+            _trade_candidate_months = 0;
+        } else {
+            _trade_candidate_months = focus == _trade_candidate ? _trade_candidate_months + 1 : 1;
+            _trade_candidate = focus;
+            if (_trade_candidate_months >= std::max(1, _rules.trade_hold_months)) {
+                report(ref, "trade", "priority %s -> %s starving_houses=%d", resource_name(_trade_focus).c_str(),
+                  resource_name(focus).c_str(), city_houses().missing.food);
+                _trade_focus = focus;
+                _trade_candidate_months = 0;
+            }
+        }
+    }
+    hold_imports(ref, imports);
+}
+
 void reference_governor_t::daily(reference_playthrough_t& ref) {
     if (!_active) {
         return;
@@ -213,4 +350,5 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
     check_funds(ref);
     check_labour(ref);
     check_defense(ref);
+    check_trade(ref);
 }

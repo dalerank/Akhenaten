@@ -5,6 +5,7 @@
 #include "core/bstring.h"
 #include "core/svector.h"
 #include "core/point.h"
+#include "game/resource.h"
 
 struct reference_governor_rules_t {
     int fire_cover_radius;
@@ -18,12 +19,16 @@ struct reference_governor_rules_t {
     int defend_city;
     int defend_min_morale;
     int retarget_distance;
+    int trade_priority;
+    int starving_houses;
+    int trade_hold_months;
 };
 ANK_CONFIG_STRUCT(reference_governor_rules_t, fire_cover_radius, collapse_cover_radius, place_radius, reclear_ruins,
   shortage_unemployment, shortage_days, import_pause_below, import_resume_above, defend_city, defend_min_morale,
-  retarget_distance)
+  retarget_distance, trade_priority, starving_houses, trade_hold_months)
 
 class reference_playthrough_t;
+struct reference_row_t;
 
 class reference_governor_t {
 public:
@@ -46,6 +51,13 @@ private:
     void check_funds(reference_playthrough_t& ref);
     void check_labour(reference_playthrough_t& ref);
     void check_defense(reference_playthrough_t& ref);
+    void check_trade(reference_playthrough_t& ref);
+    int import_route(e_resource resource) const;
+    int monument_missing(e_resource resource) const;
+    bool contested(e_resource resource) const;
+    bool starving() const;
+    e_resource trade_focus(const svector<const reference_row_t*, 16>& imports) const;
+    void hold_imports(reference_playthrough_t& ref, const svector<const reference_row_t*, 16>& imports);
 
     template <typename... Args>
     void report(reference_playthrough_t& ref, pcstr rule, pcstr fmt, const Args&... args) const;
@@ -57,4 +69,9 @@ private:
     int _shortage_days = 0;
     svector<damage_t, 32> _damage;
     svector<int, 8> _resting;
+    int _trade_month = -1;
+    e_resource _trade_focus = RESOURCE_NONE;
+    e_resource _trade_candidate = RESOURCE_NONE;
+    int _trade_candidate_months = 0;
+    svector<e_resource, 16> _trade_held;
 };
