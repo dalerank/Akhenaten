@@ -6,7 +6,7 @@ reference_mission4 {
     blocked_days: 32
     ticks_per_day: 50
     city_stored: [RESOURCE_CHICKPEAS, RESOURCE_BARLEY]
-    yards_stored: [RESOURCE_BEER, RESOURCE_POTTERY, RESOURCE_PAPYRUS, RESOURCE_BRICKS]
+    yards_stored: [RESOURCE_FIGS, RESOURCE_BEER, RESOURCE_POTTERY, RESOURCE_PAPYRUS, RESOURCE_BRICKS]
     governor: {
         fire_cover_radius: 5
         collapse_cover_radius: 5
@@ -16,6 +16,16 @@ reference_mission4 {
         import_resume_above: 700
         shortage_unemployment: 0
         shortage_days: 32
+        keep_food_imports: 1
+        camps_every: 30
+        camps_max: 3
+        camps_min_funds: 400
+        camps_min_unemployment: 5
+        camps_radius: 10
+        tax_min: 17
+        tax_max: 22
+        tax_raise_below: 600
+        tax_lower_above: 2500
     }
     plan: [
         { month: 0, name: 'road_street', action: 'road', x: 34, y: 60, x2: 52, y2: 60 },
@@ -130,6 +140,8 @@ reference_mission4 {
         { month: 0, name: 'export_papyrus', action: 'export', resource: RESOURCE_PAPYRUS, amount: 0 },
         { month: 0, min_funds: 350, name: 'open_perwadjyt', action: 'open_trade', city: 35, after: BUILDING_DOCK },
         { month: 0, name: 'import_bricks', action: 'import', resource: RESOURCE_BRICKS, amount: 2000 },
+        { month: 0, name: 'yard_1_figs', action: 'yard_accept', yard: 'storage_yard_1', resource: RESOURCE_FIGS },
+        { month: 0, name: 'import_figs', action: 'import', resource: RESOURCE_FIGS, amount: 2000 },
         { month: 0, min_funds: 500, name: 'road_reeds_west', action: 'road', x: 56, y: 26, x2: 46, y2: 26, after: BUILDING_DOCK },
         { month: 0, min_funds: 300, name: 'reed_gatherer_4', action: 'build', type: BUILDING_REED_GATHERER, x: 52, y: 24, after: BUILDING_DOCK },
         { month: 0, min_funds: 300, name: 'reed_gatherer_5', action: 'build', type: BUILDING_REED_GATHERER, x: 49, y: 24, after: BUILDING_DOCK },
