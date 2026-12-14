@@ -53,6 +53,10 @@ void city_victory_t::reset() {
 }
 
 void city_victory_t::victory_check() {
+    if (!scenario().is_open_play) {
+        const bvariant_map args{{"population", city_population().current}};
+        emit("event_update_victory_state", args);
+    }
     emit(js_helpers::es_hash_str(esid(), __func__));
 }
 

@@ -125,7 +125,6 @@ function city_victory_on_check(ev) {
         return
     }
 
-    emit event_update_victory_state { population: city.population }
     city.victory.state = city_victory_determine_state()
 
     if (scenario.has_won) {
