@@ -32,6 +32,8 @@
 ImGuiKey ImGui_ImplSDL2_KeyEventToImGuiKey(SDL_Keycode keycode, SDL_Scancode scancode);
 
 struct keyboard_module_t {
+    bool back_as_right_button = false;
+
     void handle_key_down(SDL_Event* ev);
     void handle_key_up(SDL_Event* ev);
     void handle_text(SDL_Event* ev);
@@ -380,14 +382,13 @@ void keyboard_module_t::handle_key_down(SDL_Event* ev) {
             // Hack: since Android handles the right mouse button as a back button
             // (or even as an "ESC" keypress) and SDL doesn't yet have a proper implementation
             // for this, we'll treat the back button as a right mouse button when the mouse is active
-            if (!input::is_touch()) {
+            back_as_right_button = !input::is_touch();
+            if (back_as_right_button) {
                 ui::imgui_io_mouse_button(1, true);
                 return;
             }
-            event->keysym.scancode = SDL_SCANCODE_ESCAPE;
-        } else if (event->keysym.sym == SDLK_AC_BACK) {
-            event->keysym.scancode = SDL_SCANCODE_ESCAPE;
         }
+        event->keysym.scancode = SDL_SCANCODE_ESCAPE;
     }
 
     feed_imgui_key(*event, true);
@@ -421,11 +422,13 @@ void keyboard_module_t::handle_key_up(SDL_Event* ev) {
     }
 
     SDL_KeyboardEvent* event = &ev->key;
-    // Right mouse button hack: read above for explanation
-    if (platform.is_android() && (event->keysym.sym == SDLK_ESCAPE || event->keysym.sym == SDLK_AC_BACK)
-        && !input::is_touch()) {
-        ui::imgui_io_mouse_button(1, false);
-        return;
+    if (event->keysym.sym == SDLK_AC_BACK || event->keysym.sym == SDLK_ESCAPE) {
+        if (back_as_right_button) {
+            back_as_right_button = false;
+            ui::imgui_io_mouse_button(1, false);
+            return;
+        }
+        event->keysym.scancode = SDL_SCANCODE_ESCAPE;
     }
 
     feed_imgui_key(*event, false);
