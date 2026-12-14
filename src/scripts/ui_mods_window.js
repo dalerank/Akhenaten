@@ -45,8 +45,6 @@ function mods_unpack_scripts() {
 mods_window {
     pos: [(sw(0) - px(40)) / 2, (sh(0) - px(30)) / 2]
     allow_rmb_goback : true
-    refresh_mods_text : ""
-    refresh_mods_text_dots : 0
     ui {
         background_image : background({pack:PACK_UNLOADED, id:9})
         background     : outer_panel({size[40, 30]})
@@ -106,25 +104,8 @@ function mods_window_on_list_updated(window) {
     mods_window_fill_list(window)
 }
 
-[es=(mods_window, ui_draw_foreground)]
-function mods_window_update(window) {
-    if (!mods.inupdate()) {
-        if (window.refresh_mods.text !== window.refresh_mods_text)
-            window.refresh_mods.text = window.refresh_mods_text
-        return
-    }
-
-    if (window.refresh_mods_text_dots + 30 >= __game_frame()) {
-        return
-    }
-
-    window.refresh_mods_text_dots = (window.refresh_mods_text_dots + 1) % 4
-    window.refresh_mods.text = mods_window.refresh_mods_text.replace(/\.*$/, "") + ".".repeat(window.refresh_mods_text_dots)
-}
-
 [es=(mods_window, init)]
 function mods_window_on_init(window) {
     __log_marker("window_show:mods_window")
-    window.refresh_mods_text = window.refresh_mods.text
     mods_window_fill_list(window)
 }

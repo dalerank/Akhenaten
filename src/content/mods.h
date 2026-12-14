@@ -85,7 +85,6 @@ public:
     mod_info* find(xstring id) const;
     const mod_info& info(xstring id) const;
     const std::vector<std::unique_ptr<mod_info>>& entries() const { return _list; }
-    bool in_update() const { return _inupdate; }
 
     void init(const mods_options& opts);
     vfs::path directory() const;
@@ -126,7 +125,6 @@ private:
 
     // unique_ptr keeps mod_info addresses stable while the list grows.
     std::vector<std::unique_ptr<mod_info>> _list;
-    bool _inupdate = false;
     vfs::path _directory_override;
     bool _isolated = false;
     // The load does not switch mods on or off: which set is right is the player's call.

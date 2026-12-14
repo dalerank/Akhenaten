@@ -98,5 +98,4 @@ mods {
     download_info_async : __mods_download_info_async
     toggle : __mods_toggle
     remount : __mods_remount
-    inupdate : __mods_inupdate
 }

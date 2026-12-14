@@ -59,7 +59,3 @@ void __mods_remount() {
     mods_manager().remount();
 }
 ANK_FUNCTION(__mods_remount)
-bool __mods_inupdate() {
-    return mods_manager().in_update();
-}
-ANK_FUNCTION(__mods_inupdate)

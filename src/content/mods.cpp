@@ -522,10 +522,8 @@ static void mods_finish_download(const mod_download_job& job) {
 #endif
 
 void mods_manager_t::download_info_async() {
-    _inupdate = true;
     frame_events().on_frame_end.add([this]() {
         refresh_available_list();
-        _inupdate = false;
         events::emit(event_mods_info_updated{static_cast<uint64_t>(_list.size())});
     });
 }
