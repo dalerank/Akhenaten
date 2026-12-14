@@ -228,6 +228,9 @@ xstring reference_playthrough_t::placement_error(int can) {
     if (warning == "#too_close_to_enemy_troops") {
         return "enemy_near";
     }
+    if (warning == "#must_build_on_cleared_land") {
+        return "blocked";
+    }
     if (warning.empty()) {
         return "cannot_place";
     }
