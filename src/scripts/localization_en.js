@@ -12,7 +12,9 @@ localization_en = [
   {key:"#TR_INVALID_LANGUAGE_MESSAGE", text:"The directory you selected does not contain a valid language pack. Please check the log for errors."}
   {key:"#TR_BUTTON_OK", text:"OK"}
   {key:"#TR_CONFIG_IRONWILL", text:"Ironwill mode — save only when exiting to the main menu (blocks Save, Ctrl+S, autosave, quicksave/load)"}
+  {key:"#TR_CONFIG_IRONWILL_DESC", text:"Ironwill mode: no saving or loading during a mission (Save, quick save/load and the monthly autosave are blocked). The city is saved only when you exit to the main menu and is resumed with Continue. Set at the mission briefing, then locked."}
   {key:"#TR_CONFIG_UNLOCK_ALL_CAMPAIGNS", text:"Unlock all campaign periods in Family History"}
+  {key:"#TR_CONFIG_UNLOCK_ALL_CAMPAIGNS_DESC", text:"Makes every campaign period in Family History selectable at once. Normally a period opens only after you have beaten a mission in it or in the period before it."}
   {key:"#ironwill_briefing_label", text:"Ironwill"}
   {key:"#ironwill_save_blocked", text:"Ironwill: save only on Exit to menu"}
   {key:"#ironwill_load_blocked", text:"Ironwill: load only from the main menu (Continue)"}
@@ -48,106 +50,191 @@ localization_en = [
   {key:"#TR_CONFIG_HEADER_NEW_FEATURES", text:"New features"}
   {key:"#TR_CONFIG_HEADER_OTHER_CHANGES", text:"Other"}
   {key:"#TR_CONFIG_SHOW_INTRO_VIDEO", text:"Play intro videos"}
+  {key:"#TR_CONFIG_SHOW_INTRO_VIDEO_DESC", text:"Plays the intro video when the game starts. When off, the game goes straight to the logo screen with the title music."}
   {key:"#TR_CONFIG_AUTO_UPDATE", text:"Download new builds automatically"}
+  {key:"#TR_CONFIG_AUTO_UPDATE_DESC", text:"When a newer build is found at startup, it is downloaded in the background so it can be installed over the current one. Off: the game only tells you about the new build and you start the download yourself. Shown only in builds with the updater."}
   {key:"#TR_CONFIG_HIDE_NEW_GAME_TOP_MENU", text:"Hide top menu new game button"}
+  {key:"#TR_CONFIG_HIDE_NEW_GAME_TOP_MENU_DESC", text:"Removes the New game item from the File menu of the top menu bar, so the current game cannot be dropped by a misclick."}
   {key:"#TR_CONFIG_SAVE_YEAR_KINGDOME_RATING", text:"Save kingdom rating on yearly update"}
+  {key:"#TR_CONFIG_SAVE_YEAR_KINGDOME_RATING_DESC", text:"Original: the kingdom rating drops by 1 point every year (except in the earliest campaign missions). On: this yearly drop is skipped; the other yearly changes (profit, tribute, salary, milestones) still apply."}
   {key:"#TR_CONFIG_SIDEBAR_INFO", text:"Extra information in the control panel"}
+  {key:"#TR_CONFIG_SIDEBAR_INFO_DESC", text:"Adds a panel below the expanded sidebar: game speed with +/- buttons, unemployment with the worker surplus or shortage, and population and the four ratings next to their goals, unmet goals in yellow. Rows that do not fit the screen height are left out."}
   {key:"#TR_CONFIG_BUILDING_MOTHBALL_BUTTON", text:"Show mothball button on building info windows"}
+  {key:"#TR_CONFIG_BUILDING_MOTHBALL_BUTTON_DESC", text:"Adds a button to the info window of workshops and guilds (potters, weavers, breweries, jewelers, stonemasons, carpenters, bricklayers and others) that mothballs or reopens that one building; a mothballed building sends its workers away."}
   {key:"#TR_CONFIG_PROMPT_SAVE_ON_EXIT", text:"Prompt to save when closing the game (Alt+F4)"}
+  {key:"#TR_CONFIG_PROMPT_SAVE_ON_EXIT_DESC", text:"Closing the game window (Alt+F4 or the close button) asks first: during a game it offers to save before quitting, in the editor it warns about an unsaved map. When off, the game closes at once."}
   {key:"#dock_order_trade", text:"Trade"}
   {key:"#dock_order_dont_trade", text:"Don't trade"}
   {key:"#dock_order_accept_all", text:"Accept all"}
   {key:"#dock_orders_hint", text:"Ships only use this dock if at least one of their goods is set to Trade."}
   {key:"#dock_orders_closed", text:"This dock accepts no goods — ships will not moor here."}
   {key:"#TR_CONFIG_SMOOTH_SCROLLING", text:"Enable smooth scrolling"}
+  {key:"#TR_CONFIG_SMOOTH_SCROLLING_DESC", text:"Original: arrow keys and the screen edge move the map in whole-tile jumps at a fixed rate. On: the map glides smoothly, speeding up to the chosen scroll speed and easing to a stop when you let go."}
   {key:"#TR_CONFIG_SMOOTH_ZOOM", text:"Enable smooth zoom"}
+  {key:"#TR_CONFIG_SMOOTH_ZOOM_DESC", text:"With zoom enabled, the map changes scale gradually over a few frames instead of jumping straight to the next step."}
   {key:"#TR_CONFIG_VISUAL_FEEDBACK_ON_DELETE", text:"Improve visual feedback when clearing land"}
+  {key:"#TR_CONFIG_VISUAL_FEEDBACK_ON_DELETE_DESC", text:"While you drag the clear land tool, every building that will be demolished is tinted red as a whole, also on the crime and desirability overlays, so you see what will go before releasing the mouse."}
   {key:"#TR_CONFIG_ALLOW_CYCLING_TEMPLES", text:"Allow building each temple in succession"}
   {key:"#TR_CONFIG_SHOW_WATER_STRUCTURE_RANGE", text:"Show range when building reservoirs, fountains and wells"}
+  {key:"#TR_CONFIG_SHOW_WATER_STRUCTURE_RANGE_DESC", text:"While you place a well, the tiles it will supply with water (2 tiles around it) are tinted blue. For now only wells show this."}
   {key:"#TR_CONFIG_SHOW_BUILDING_ROAD_ACCESS", text:"Show building road access tile when placing or hovering (classic: one tile)"}
+  {key:"#TR_CONFIG_SHOW_BUILDING_ROAD_ACCESS_DESC", text:"Marks the tile where a building meets the road, both while you place it and when the cursor is over an existing building. The mark is dimmed when no road leads from that tile to the map entry."}
   {key:"#TR_CONFIG_SHOW_DELIVERY_PATHS", text:"Show recent delivery paths while holding Alt over a granary or hunting lodge"}
+  {key:"#TR_CONFIG_SHOW_DELIVERY_PATHS_DESC", text:"Hold Alt with the cursor over a building, or with its info window open, to see the routes its walkers took recently, each in its own colour: bazaar buyers and traders, hunters and carts of a hunting lodge, granary carts and others."}
   {key:"#delivery_path_no_road", text:"No road access — cannot deliver"}
   {key:"#delivery_path_understaffed", text:"No accepting storage — yards understaffed"}
   {key:"#delivery_path_no_destination", text:"No accepting destination for this good"}
   {key:"#delivery_path_no_route", text:"Destination found, but no road path"}
   {key:"#TR_CONFIG_FLAT_BUILDINGS", text:"Flat buildings view (Shift+F) — flatten tall buildings to see roads behind them"}
+  {key:"#TR_CONFIG_FLAT_BUILDINGS_DESC", text:"Adds a sidebar button and the Shift+F key that draw all buildings flat, as bare footprints, so roads and walkers behind tall buildings are visible. In this view Ctrl+right-click raises a single building back up."}
   {key:"#TR_CONFIG_SHOW_CONSTRUCTION_SIZE", text:"Show draggable construction size"}
+  {key:"#TR_CONFIG_SHOW_CONSTRUCTION_SIZE_DESC", text:"When you drag to build roads, canals, walls, housing or to clear land, shows the size of the dragged area in tiles, for example 5x3."}
   {key:"#TR_CONFIG_PAUSE_SIM_WHILE_BUILDING", text:"Pause simulation while placing buildings"}
+  {key:"#TR_CONFIG_PAUSE_SIM_WHILE_BUILDING_DESC", text:"Original: the city keeps running while you hold the mouse button to place a building or drag out a road or wall. On: time in the city stands still until you release the button and the placement is done."}
   {key:"#TR_CONFIG_HIGHLIGHT_LEGIONS", text:"Highlight legion on cursor hover"}
+  {key:"#TR_CONFIG_HIGHLIGHT_LEGIONS_DESC", text:"When the cursor is over a soldier on the city map, all soldiers of his company are highlighted. Companies away at a distant battle are not highlighted."}
   {key:"#TR_CONFIG_ROTATE_MANUALLY", text:"Rotate Gatehouse and Triumph Arch by hotkey"}
+  {key:"#TR_CONFIG_ROTATE_MANUALLY_DESC", text:"Original: the rotate key (R) turns only buildings meant to be turned, such as statues and mastabas. On: R turns any building you are placing, gatehouses for example, to the next of its four orientations."}
   {key:"#TR_CONFIG_HOUSE_INTERIOR", text:"Show the inside of merged houses under the cursor"}
+  {key:"#TR_CONFIG_HOUSE_INTERIOR_DESC", text:"When the cursor is over a merged (large) house, its roof fades out to show the inside."}
   {key:"#TR_CONFIG_FIX_IMMIGRATION_BUG", text:"Fix immigration bug on very hard"}
+  {key:"#TR_CONFIG_FIX_IMMIGRATION_BUG_DESC", text:"Original: on Very Hard, while the city has 200 to 299 people, house mood stays at the low base of 40, so newcomers stop arriving. On: in that range mood is raised to 50 and immigration keeps going."}
   {key:"#TR_CONFIG_FIX_100_YEAR_GHOSTS", text:"Fix 100-year-old ghosts"}
+  {key:"#TR_CONFIG_FIX_100_YEAR_GHOSTS_DESC", text:"Original: each year people who turn 100 leave their homes but are also taken off the age records a second time, so the age chart and the workforce based on it drift from the real population. On: only actual deaths are taken off."}
   {key:"#TR_CONFIG_FIX_EDITOR_EVENTS", text:"Fix Emperor change and survival time in custom missions"}
+  {key:"#TR_CONFIG_FIX_EDITOR_EVENTS_DESC", text:"Original: in a mission whose only goal is to survive a set number of years (usually a custom one), reaching the end year counts as a defeat. On: surviving to the end year wins it; if there are other goals, they still have to be met by then."}
   {key:"#TR_CONFIG_DRAW_WALKER_WAYPOINTS", text:"Draw walker waypoints on overlay after right clicking on a building"}
+  {key:"#TR_CONFIG_DRAW_WALKER_WAYPOINTS_DESC", text:"After you right-click a building, its road access tile is marked red and the road tiles its roaming walkers head for, about 8 tiles to the north, east, south and west, are marked blue."}
   {key:"#TR_CONFIG_ZOOM_STEPPED", text:"Enable zoom (can be slow, uses more RAM)"}
+  {key:"#TR_CONFIG_ZOOM_STEPPED_DESC", text:"Lets you zoom the city map in and out with the mouse wheel, or a pinch on touch screens, in fixed steps; a middle-button click returns to the normal scale. Uses more memory and can slow the game down."}
   {key:"#TR_CONFIG_COMPLETE_RATING_COLUMNS", text:"Fix uncompleted rating columns on low targets"}
+  {key:"#TR_CONFIG_COMPLETE_RATING_COLUMNS_DESC", text:"Original: in the ratings advisor a column is as tall as its rating, so a goal met at a low rating shows the 'goal reached' top on a tiny stub. On: the column of a met goal is drawn at least a third high, as for a rating of 33."}
   {key:"#TR_CONFIG_GRANDFESTIVAL", text:"Grand festivals allow extra blessing from a god"}
   {key:"#TR_CONFIG_GLOBAL_LABOUR", text:"Enable global labour pool"}
+  {key:"#TR_CONFIG_GLOBAL_LABOUR_DESC", text:"Original: each building sends out a recruiter and gets workers only if he walks past inhabited houses. On: no recruiters are needed, any building connected by road to the map entrance takes workers from the shared city pool."}
   {key:"#TR_CONFIG_NOBLES_DONT_PROVIDE_LABOR", text:"Manor houses and above do not provide labor"}
+  {key:"#TR_CONFIG_NOBLES_DONT_PROVIDE_LABOR_DESC", text:"Original: a recruiter finds workers at any inhabited house. On: houses from Common Manor up are ignored, so a building surrounded only by noble homes cannot get workers."}
   {key:"#TR_CONFIG_RETIRE_AT_60", text:"Change citizens' retirement age from 50 to 60"}
+  {key:"#TR_CONFIG_RETIRE_AT_60_DESC", text:"Original: people count as working age from 20 to 49. On: from 20 to 59, so the city has more workers. Has no effect while the fixed worker pool option is on."}
   {key:"#TR_CONFIG_FIXED_WORKERS", text:"Fixed worker pool — 38% of commoners"}
+  {key:"#TR_CONFIG_FIXED_WORKERS_DESC", text:"Original: the workforce is 60% of the people aged 20 to 49, scaled by the share of commoners. On: the workforce is a fixed share of all commoners whatever their age, 38% by default."}
   {key:"#workers_staffing_tooltip", text:"%d / %d employees"}
   {key:"#TR_CONFIG_EXTRA_FORTS", text:"Allow building 4 extra forts"}
+  {key:"#TR_CONFIG_EXTRA_FORTS_DESC", text:"Original: the city can have at most 6 forts. On: up to 10 forts can be built."}
   {key:"#TR_CONFIG_WOLVES_BLOCK", text:"Block building around wolves"}
   {key:"#TR_CONFIG_DYNAMIC_GRANARIES", text:"Block unconnected granary roads"}
+  {key:"#TR_CONFIG_DYNAMIC_GRANARIES_DESC", text:"Original: wandering walkers treat all of a granary's inner passages as road and can stray into ones that lead nowhere. On: a granary's passages count as road for them only where they connect to an outside road, so walkers skip its dead ends."}
   {key:"#TR_CONFIG_MORE_STOCKPILE", text:"Houses stockpile more goods from market"}
+  {key:"#TR_CONFIG_MORE_STOCKPILE_DESC", text:"Works only together with the alternative bazaar distribution option. There a bazaar seller fills a house's pottery, jewelry, linen and beer up to 8 units per 10 residents; on: up to 16, so houses keep twice the stock."}
   {key:"#TR_CONFIG_NO_BUYER_DISTRIBUTION", text:"Buying market ladies don't distribute goods"}
+  {key:"#TR_CONFIG_NO_BUYER_DISTRIBUTION_DESC", text:"Original: a bazaar buyer also hands out goods to houses within 2 tiles as she walks. On: buyers only shop for the bazaar; houses get goods only from the bazaar's seller."}
   {key:"#TR_CONFIG_IMMEDIATELY_DELETE_BUILDINGS", text:"Immediately destroy buildings"}
+  {key:"#TR_CONFIG_IMMEDIATELY_DELETE_BUILDINGS_DESC", text:"Original: a demolished building stays on the map until the next daily city update, so while the game is paused it does not go away. On: it is removed and the land is cleared at once, even on pause."}
   {key:"#TR_CONFIG_GETTING_GRANARIES_GO_OFFROAD", text:"Cart pushers from getting granaries can go offroad"}
+  {key:"#TR_CONFIG_GETTING_GRANARIES_GO_OFFROAD_DESC", text:"Original: a granary set to get food fetches it only from granaries on its own road network, and its cart keeps to roads. On: it can also fetch from granaries not linked to it by road, and the cart may leave the road to get there."}
   {key:"#TR_CONFIG_GRANARIES_GET_DOUBLE", text:"Double the capacity of cart pushers from getting granaries"}
+  {key:"#TR_CONFIG_GRANARIES_GET_DOUBLE_DESC", text:"Off: a cart fetching goods for a granary or storage yard set to get them carries at most 2 loads (200) per trip. On: up to 4 loads (400), as in the original game. Ignored while the original storage yard cart option is on."}
   {key:"#TR_CONFIG_DOCK_DOUBLE_HAUL", text:"Double the haul amount of dockers (800 per trip)"}
+  {key:"#TR_CONFIG_DOCK_DOUBLE_HAUL_DESC", text:"Original: a docker moves up to 4 loads (400) per trip between the ship and a storage yard. On: up to 8 loads (800) per trip."}
   {key:"#TR_CONFIG_DOCK_SMART_ROUTING", text:"Smart dock routing: score pier by orders/goods, hop to a better free pier (not original Pharaoh)"}
+  {key:"#TR_CONFIG_DOCK_SMART_ROUTING_DESC", text:"Original: a trade ship takes the first free staffed dock in building order, whatever goods it handles. On: it picks the free dock whose trade settings best match its cargo, preferring docks near a storage yard, moves to a better dock that frees up and leaves one that stops matching."}
   {key:"#TR_CONFIG_SLED_PULLERS_FLEE", text:"Sled pullers drop the sled and flee to the map exit when enemies come near; the sled stays where it was left (not original Pharaoh)"}
+  {key:"#TR_CONFIG_SLED_PULLERS_FLEE_DESC", text:"Original: sled pullers ignore enemies and keep hauling. On: when an enemy comes within 8 tiles, the pullers drop the sled and run to the map exit; the sled stays where it was with its load, and the laborer goes back empty-handed."}
   {key:"#TR_CONFIG_SLED_RETURN_EMPTY", text:"After unloading at a monument, laborers pull the empty sled train back to the storage yard it came from (not original Pharaoh)"}
+  {key:"#TR_CONFIG_SLED_RETURN_EMPTY_DESC", text:"Original: after unloading a sled at a monument site, the laborer waits there almost a day and then joins the idle laborers right at the site. On: the laborer first pulls the empty sled back to the storage yard it was loaded at."}
   {key:"#TR_CONFIG_FOLLOWER_RUNAWAY", text:"Followers flee to the map exit when their leader dies (caravan donkeys, delivery boys; not original Pharaoh)"}
+  {key:"#TR_CONFIG_FOLLOWER_RUNAWAY_DESC", text:"Original: when a trade caravan leader or a bazaar buyer dies, the donkeys or delivery boys following them vanish on the spot. On: they run to the map exit and leave the map there."}
   {key:"#TR_CONFIG_ROBBER_REMAKE", text:"Mugger remake: steal on spawn, always head for the palace, ambient mansion theft (not original Pharaoh)"}
+  {key:"#TR_CONFIG_ROBBER_REMAKE_DESC", text:"Original: a thief walks to the nearest palace, tax collector, courthouse or mansion holding money and steals 3-15% of it, by difficulty. On: he steals the moment he appears (a quarter of this year's taxes, up to 400), then heads for the palace; mansions without police cover also lose savings."}
   {key:"#TR_CONFIG_TOMB_ROBBER_REMAKE", text:"Tomb-robber remake: monthly spawn, flee/arrest, fixed kingdom hit (not original Pharaoh)"}
+  {key:"#TR_CONFIG_TOMB_ROBBER_REMAKE_DESC", text:"Original: unhappy houses send robbers to the nearest unfinished or stocked tomb; each steals the costliest provision (-2 to -10 kingdom rating by difficulty). On: up to 2 a month come from the map edge when mood is under 30, steal one provision (-10) and flee; constables within 22 tiles arrest them."}
   {key:"#TR_CONFIG_POLICE_WEAPONS", text:"Police stations fetch weapons from storage yards, each constable takes one (not original Pharaoh)"}
+  {key:"#TR_CONFIG_POLICE_WEAPONS_DESC", text:"Original: police stations need no weapons. On: once a month a station low on weapons sends a constable to the nearest storage yard holding some, the yard delivers them, and each constable going on patrol uses one up; patrols go on without weapons too."}
   {key:"#TR_CONFIG_WALKER_PHRASES_REMAKE", text:"Walker phrases remake: each walker picks its own lines, soldiers and enemies talk too (not original Pharaoh)"}
+  {key:"#TR_CONFIG_WALKER_PHRASES_REMAKE_DESC", text:"Original: a walker you click says its own line when its situation calls for one, otherwise it talks about one of the city's current problems. On: each kind of walker picks its lines by its own rules, and soldiers and enemies, silent in the original, talk too."}
   {key:"#TR_CONFIG_PROTESTOR_HUNT_NOBLES", text:"Protestors hunt noble citizens and manor/estate houses (not original Pharaoh)"}
+  {key:"#TR_CONFIG_PROTESTOR_HUNT_NOBLES_DESC", text:"Original: a protester stands in place for 4 days and then disappears. On: he runs after the nearest noble walker, or else the nearest noble house; the noble he catches hurries home, and that house loses 15 happiness."}
   {key:"#TR_CONFIG_PLAGUED_CITIZEN_REMAKE", text:"Plague carrier remake: one per sick house, cured near herbalists, corpse fades (not original Pharaoh)"}
+  {key:"#TR_CONFIG_PLAGUED_CITIZEN_REMAKE_DESC", text:"Original: an outbreak sends one plague carrier from the first sick house to roam and infect houses; only a herbalist or Bast priest on his very tile stops him, and a dead carrier's body stays. On: every sick house sends a carrier, they are cured within 1 tile, and bodies fade."}
   {key:"#TR_CONFIG_REMAKE_DISEASE", text:"Disease remake: plague kills one resident a day by service coverage instead of OG house malaria and disease risks (not original Pharaoh)"}
+  {key:"#TR_CONFIG_REMAKE_DISEASE_DESC", text:"Original: each house builds its own malaria risk (near marsh and water) and disease risk; at the peak it is emptied and stays sick 2 months, and malaria spreads around. On: below 40 city health a monthly outbreak hits poorly served houses; each stays sick 30 days, losing about a resident a day."}
   {key:"#TR_CONFIG_FISHING_BOAT_REMAKE", text:"Fishing-boat remake: faster with staff, half load, sticky spots, soft lose-home (not original Pharaoh)"}
+  {key:"#TR_CONFIG_FISHING_BOAT_REMAKE_DESC", text:"Original: a boat fishes for 4 days, each catch ships a cart of 100 fish, and a boat that loses its wharf sinks. On: fishing takes 2-4 days by staffing, each catch adds 50 fish to the wharf stock, boats reuse their spot, and a wharfless boat sails to the nearest one."}
   {key:"#TR_CONFIG_FERRY_REMAKE", text:"Ferry remake: landings pair with the nearest landing nearby instead of the one placed with them (not original Pharaoh)"}
+  {key:"#TR_CONFIG_FERRY_REMAKE_DESC", text:"Original: ferry landings are built as a pair: after placing one you place its partner, and the two stay linked. On: each landing is placed on its own and links to the nearest landing roughly opposite it (at most 4 tiles off to the side) that boats can reach by water."}
   {key:"#TR_CONFIG_BAZAAR_MULTI_BUYERS", text:"Bazaars can send two buyers at once (food + goods)"}
+  {key:"#TR_CONFIG_BAZAAR_MULTI_BUYERS_DESC", text:"Original: a bazaar has one food buyer and one goods buyer, each with a list of up to 4 items, visiting up to 3 granaries or storage yards per trip. On: up to 2 buyers at a time, each fetching one item from one place, picking food or goods to complement the other."}
   {key:"#TR_CONFIG_BAZAAR_BUYER_SPAWN_TIMER", text:"Bazaar buyers use labor spawn timer instead of original every-8-days stagger (not original Pharaoh)"}
+  {key:"#TR_CONFIG_BAZAAR_BUYER_SPAWN_TIMER_DESC", text:"Original: a bazaar sends buyers only on its own day of an 8-day rotation shared by all bazaars. On: buyers leave on the bazaar's own timer, which depends on its staff, the same one its seller uses."}
   {key:"#TR_CONFIG_BAZAAR_DEMAND_FROM_TRADER", text:"Bazaar goods demand only when a trader visits houses, instead of original radius-10 scan (not original Pharaoh)"}
+  {key:"#TR_CONFIG_BAZAAR_DEMAND_FROM_TRADER_DESC", text:"Original: while its seller is out or its shelves are empty, a bazaar checks houses within 10 tiles and wants the pottery, beer, linen and jewelry they or their next level need. On: no such check; a bazaar wants a good only after its seller visits a house needing it."}
   {key:"#TR_CONFIG_MARKET_DISTRIBUTE_REMAKE", text:"Market distribute remake: one food type per visit, storage-multiplier fill (not original Pharaoh)"}
+  {key:"#TR_CONFIG_MARKET_DISTRIBUTE_REMAKE_DESC", text:"Original: at each house the bazaar seller gives every food type it eats, up to twice its residents per food, plus goods up to twice its need. On: one food type per visit, filled up to the house's food storage, and goods up to 8 per 10 residents (16 with larger stockpiles)."}
   {key:"#TR_CONFIG_LIBRARY_SERVICE_CAP", text:"Library remake: librarian serves up to max_service residents per walk, only houses near a road (not original Pharaoh)"}
+  {key:"#TR_CONFIG_LIBRARY_SERVICE_CAP_DESC", text:"Original: a librarian gives library access to every occupied house within 2 tiles of his path, without limit. On: one walk serves at most 800 residents, and only houses with a road within 2 tiles get access."}
   {key:"#TR_CONFIG_DENTIST_SERVICE_CAP", text:"Dentist remake: a dentist serves up to max_serve_clients residents per month and refreshes only houses below half coverage (not original Pharaoh)"}
+  {key:"#TR_CONFIG_DENTIST_SERVICE_CAP_DESC", text:"Original: a dentist gives access to every occupied house within 2 tiles of his path, without limit. On: each dentist's office serves at most 1000 residents a month and refreshes only houses whose dentist access has fallen below half."}
   {key:"#TR_CONFIG_DENTIST_TOOTHACHE", text:"Dentist remake: nobles get toothaches, dentists seek out and treat noble houses (not original Pharaoh)"}
+  {key:"#TR_CONFIG_DENTIST_TOOTHACHE_DESC", text:"Original: dentists simply roam the streets. On: noble houses get toothaches (the chance grows by 10% each month); a dentist heads straight to the nearest noble house with bad teeth and treats it, and an idle office sends one there once a month."}
   {key:"#TR_CONFIG_PHYSICIAN_SERVICE_CAP", text:"Physician remake: serves up to max_serve_clients residents per month, refreshes only houses below half coverage and raises house health instead of lowering malaria risk (not original Pharaoh)"}
+  {key:"#TR_CONFIG_PHYSICIAN_SERVICE_CAP_DESC", text:"Original: a physician serves every occupied house within 2 tiles without limit, and his access cuts the house's malaria risk by 25. On: at most 1000 residents a month, only houses below half access are refreshed, each visit adds 1 health, and malaria risk is not cut."}
   {key:"#TR_CONFIG_APOTHECARY_REMAKE", text:"Apothecary remake: herbalist raises house health to 50 and lowers malaria risk by 30 (not original Pharaoh)"}
+  {key:"#TR_CONFIG_APOTHECARY_REMAKE_DESC", text:"Original: an apothecary gives access to occupied houses within 2 tiles and lowers malaria risk around him by 25. On: he also raises the health of buildings he passes to at least 50, cuts malaria risk in houses with his access by 30 more and cures plague-stricken citizens he meets."}
   {key:"#TR_CONFIG_MORTUARY_SERVICE_CAP", text:"Mortuary remake: embalmer serves up to max_serve_clients residents per month and refreshes only houses below half coverage (not original Pharaoh)"}
+  {key:"#TR_CONFIG_MORTUARY_SERVICE_CAP_DESC", text:"Original: an embalmer gives access to every occupied house within 2 tiles of his path, without limit. On: each mortuary serves at most 1000 residents a month and refreshes only houses whose mortuary access has fallen below half."}
   {key:"#TR_CONFIG_MORTUARY_LINEN_UPKEEP", text:"Mortuary remake: staffed mortuaries also use up linen every month (not original Pharaoh)"}
+  {key:"#TR_CONFIG_MORTUARY_LINEN_UPKEEP_DESC", text:"Original: a mortuary uses linen only for each embalmer it sends out. On: a staffed mortuary with road access also uses up 20 linen every month (less when short of workers), on top of the linen per embalmer."}
   {key:"#TR_CONFIG_MORTUARY_MOTHBALLED_LINEN", text:"Mortuary remake: no embalmers while linen is mothballed (not original Pharaoh)"}
+  {key:"#TR_CONFIG_MORTUARY_MOTHBALLED_LINEN_DESC", text:"Original: a mortuary keeps sending embalmers as long as it has linen in stock. On: while the linen industry is mothballed, mortuaries send out no embalmers at all."}
   {key:"#TR_CONFIG_FORT_ROTATION", text:"Fort remake: the rotate key moves the parade ground around the fort (not original Pharaoh)"}
+  {key:"#TR_CONFIG_FORT_ROTATION_DESC", text:"Original: the parade ground is always placed on the same side of the fort. On: the rotate key moves the parade ground to any of the four sides of the fort before you place it."}
   {key:"#TR_CONFIG_FORT_REFUND_CARRY_TROOPS", text:"Fort remake: demolishing a fort returns troops carried over from the previous mission (not original Pharaoh)"}
+  {key:"#TR_CONFIG_FORT_REFUND_CARRY_TROOPS_DESC", text:"Original: troops carried over from the previous mission join the first fort of their type you build; demolish that fort and they are lost. On: demolishing it keeps them, and they join the next fort of the same type you build."}
   {key:"#TR_CONFIG_STATUE_VARIANTS", text:"Statue remake: random starting look, separate rotate and variant keys, extra statue looks (not original Pharaoh)"}
+  {key:"#TR_CONFIG_STATUE_VARIANTS_DESC", text:"Original: a statue always starts with the first look, and the rotate key steps through all 4 looks and 4 facings in turn. On: the starting look is random, rotate only turns the statue, a separate key changes the look, and the small statue gets a fifth look."}
   {key:"#TR_CONFIG_GUILD_STATUE_SERVICE", text:"Guild remake: idle guild workers tend statues (not original Pharaoh)"}
+  {key:"#TR_CONFIG_GUILD_STATUE_SERVICE_DESC", text:"Original: statues need no care, and guild workers only go to monuments. On: when a carpenters', bricklayers' or stonemasons' guild has no monument work, it sends a worker to the statue left untended longest. This is only for show and changes nothing else."}
   {key:"#TR_CONFIG_MASTABA_CLAY_DELIVERY", text:"Mastaba remake: laborers also haul the clay listed in brick phases on sled trains (original only hauled bricks)"}
+  {key:"#TR_CONFIG_MASTABA_CLAY_DELIVERY_DESC", text:"Original: laborers haul only bricks to a mastaba. On: every brick layer after the first also needs clay (2000 units for the second, 400 less for each next one, down to 400), hauled on sleds from storage yards; bricklaying waits until the layer's clay is on site."}
   {key:"#TR_CONFIG_RECRUIT_NEAREST_FORT", text:"Recruiter remake: recruits go to the nearest fort instead of chariots first, then infantry, then archers (not original Pharaoh)"}
+  {key:"#TR_CONFIG_RECRUIT_NEAREST_FORT_DESC", text:"Original: a new recruit goes to a charioteer fort first, then infantry, then archers; distance only breaks ties. On: he goes to the nearest fort that needs soldiers, whatever its type."}
   {key:"#TR_CONFIG_TRADER_CAPACITY_1600", text:"Larger trader capacity (1600 per visit; not yearly empire limit)"}
+  {key:"#TR_CONFIG_TRADER_CAPACITY_1600_DESC", text:"Original: a caravan buys and sells up to 800 (8 loads) per visit, a trade ship up to 1200. On: both can carry up to 1600 per visit; the yearly trade limits of the route stay the same."}
   {key:"#TR_CONFIG_TRADER_RANDOM_CAPACITY", text:"Random trade caravan capacity (100 up to the full load; original Pharaoh always carries the full 8 loads)"}
+  {key:"#TR_CONFIG_TRADER_RANDOM_CAPACITY_DESC", text:"Original: every trade caravan arrives able to carry its full 800. On: each caravan's capacity is random, from 100 up to the full amount (1600 with the larger trader capacity option). Trade ships are not affected."}
   {key:"#TR_CONFIG_TRADER_PER_GOOD_1600", text:"New Era: traders buy/sell up to 1600 of each good per visit (not yearly limit; not total-bag only)"}
+  {key:"#TR_CONFIG_TRADER_PER_GOOD_1600_DESC", text:"Original: all goods a trader buys in one visit share one limit, 800 for a caravan or 1200 for a ship, and so do its sales. On: there is no total limit; instead each good is capped at 1600 bought and 1600 sold per visit."}
   {key:"#trader_capacity_per_good", text:"Capacity (per good)"}
   {key:"#TR_CONFIG_BAST_LION_RAID", text:"Bast major curse: lion raid from temples/zoo (TEMP Enhanced)"}
+  {key:"#TR_CONFIG_BAST_LION_RAID_DESC", text:"Original: Bast's major curse burns up to 20 of the best houses; with no houses to burn it does nothing. On: in that case 3-8 lions (one per 400 residents) come out of Bast temples and zoos and prowl the city for 2-5 months."}
   {key:"#TR_CONFIG_SETH_ASP_RAID", text:"Seth major curse: asp raid from temples when no company to curse (TEMP Enhanced)"}
+  {key:"#TR_CONFIG_SETH_ASP_RAID_DESC", text:"Original: when Seth's major curse falls on your soldiers and the city has no company to curse, nothing happens. On: in that case 3-8 asps (one per 400 residents) crawl out of Seth temples and roam the city for 2-5 months."}
   {key:"#TR_CONFIG_PTAH_SCORPION_RAID", text:"Ptah major curse: scorpion raid from temples when no industry to smash (TEMP Enhanced)"}
+  {key:"#TR_CONFIG_PTAH_SCORPION_RAID_DESC", text:"Original: when Ptah's major curse falls on industry and there is none to wreck, nothing happens. On: in that case 3-8 scorpions (one per 400 residents) come out of Ptah temples and roam the city for 2-5 months."}
   {key:"#TR_CONFIG_AUTO_RESOLVE_INVASIONS", text:"Auto-resolve invasions: freeze at entry, quick battle in 8 days (walls/towers ignored; Pharaoh included; not uprisings)"}
+  {key:"#TR_CONFIG_AUTO_RESOLVE_INVASIONS_DESC", text:"An invading foreign, rival Pharaoh's or kingdom army halts at the map entry and a quick battle window opens; after 8 days, or sooner on your order, the two armies' strength decides it and you lose some soldiers. Beating invaders gives +25 kingdom rating, losing -10."}
   {key:"#TR_CONFIG_INVASION_BRIBE", text:"Bribe invaders: pay deben to make a foreign/Pharaoh invasion withdraw (not kingdom army or uprisings)"}
+  {key:"#TR_CONFIG_INVASION_BRIBE_DESC", text:"In the quick battle window (with auto-resolve on) you can pay invaders to withdraw: per unit 20-25 deben for foot soldiers, 80 for mounted, 150-200 for ships, times 5-20 by difficulty (at most 60000), and -2 kingdom rating. Not for kingdom armies or uprisings."}
   {key:"#invasion_bribe_button", text:"Bribe"}
   {key:"#invasion_bribe_cost_line", text:"Bribe: {cost} Db   Treasury: {treasury}"}
   {key:"#TR_CONFIG_FLOOD_BASINS", text:"Enhanced: floodplain dikes / basin irrigation (seal farms for better post-flood yields)"}
+  {key:"#TR_CONFIG_FLOOD_BASINS_DESC", text:"Adds dikes on the floodplain. A floodplain area of 4-200 tiles fully closed off by dikes becomes a basin: its farms grow 15% faster, its soil gains 12-22% fertility after each flood, and canals inside hold water longer. A destructive flood can breach 1-3 dike tiles."}
   {key:"#TR_CONFIG_FOOD_MILL", text:"Enhanced: bazaar food variety + Food Mill building (placeholder art)"}
+  {key:"#TR_CONFIG_FOOD_MILL_DESC", text:"Adds the Food Mill, a 3x3 building that collects several kinds of food from granaries and storage yards. A bazaar buyer visiting it takes several foods in one trip, and a bazaar can be set to wait for a minimum food variety (1-4 kinds)."}
   {key:"#TR_CONFIG_INDUSTRY_OFFICE", text:"Enhanced: Industry Office — radius mothball for workshops (papyrus + scribes)"}
+  {key:"#TR_CONFIG_INDUSTRY_OFFICE_DESC", text:"Adds the Industry Office (2x2, 10 workers). While it is staffed and has papyrus, its info window can close (mothball) or reopen all workshops and other industry within 7 tiles with one button."}
   {key:"#TR_CONFIG_LABOR_CATEGORY_SPLIT", text:"Enhanced: split Storage yards/docks from Industry in the labor advisor"}
+  {key:"#TR_CONFIG_LABOR_CATEGORY_SPLIT_DESC", text:"Storage yards and docks get their own row with its own priority in the labor advisor instead of being counted under Industry and Commerce."}
   {key:"#TR_CONFIG_WALKER_SPAWN_BOOST", text:"Enhanced: faster service walker respawn (understaffed less harsh)"}
+  {key:"#TR_CONFIG_WALKER_SPAWN_BOOST_DESC", text:"Original: an understaffed building sends out walkers less often, the fewer workers the longer the pause. On: a building with 75% of its staff sends them as often as a fully staffed one, and with fewer workers the pause is about half as long."}
   {key:"#TR_CONFIG_WALKER_MOVE_BOOST", text:"Enhanced: faster citizen walkers / shorter cart wait"}
+  {key:"#TR_CONFIG_WALKER_MOVE_BOOST_DESC", text:"Citizens on the map (service walkers, buyers, carts and so on) move one speed step faster, so ordinary walkers go twice as fast, and a cart with nowhere to deliver looks again every 0.2 day instead of every 0.6 day."}
   {key:"#TR_CONFIG_CITY_AMBIENT", text:"Enhanced: positional city ambience (nearby buildings, crossfades)"}
+  {key:"#TR_CONFIG_CITY_AMBIENT_DESC", text:"Original: the city plays one building sound at a time, picked from what fills the screen, from the left, centre or right. On: up to 4 nearby building sounds play at once, louder nearer the screen centre, panned by position and quieter while scrolling."}
   {key:"#TR_CONFIG_FESTIVAL_CALENDAR", text:"Enhanced: seasonal calendar rites (extra festival themes)"}
+  {key:"#TR_CONFIG_FESTIVAL_CALENDAR_DESC", text:"Every year two calendar rites take place on their own: a flood thanksgiving in July and the Opet procession in October; the religion advisor shows the next one. The Opet procession also keeps an active Thoth cult appeased for 3 months."}
   {key:"#TR_CONFIG_LOCAL_CULTS", text:"Enhanced: local cults via temple complex altar/oracle"}
+  {key:"#TR_CONFIG_LOCAL_CULTS_DESC", text:"Adds local cults of Anubis, Thoth and Hathor. A cult becomes active once its altar or oracle is built at a temple complex, and the religion advisor lists the cults (inactive ones marked with *) and how many months each stays appeased."}
   {key:"#local_cult_anubis", text:"Anubis"}
   {key:"#local_cult_thoth", text:"Thoth"}
   {key:"#local_cult_hathor", text:"Hathor"}
@@ -159,6 +246,7 @@ localization_en = [
   {key:"#labor_category_industry_commerce", text:"Industry & Commerce"}
   {key:"#labor_category_culture", text:"Culture"}
   {key:"#TR_CONFIG_HISTORICAL_ECONOMY", text:"Enhanced: historical economy — deben as unit of account; part of wages paid in granary grain"}
+  {key:"#TR_CONFIG_HISTORICAL_ECONOMY_DESC", text:"Up to half of each month's wages is paid in grain taken from your granaries, valued at the grain import price; the treasury pays only the rest. The finance advisor shows the wages paid in grain and marks deben as a unit of account."}
   {key:"#finance_deben_unit_of_account", text:"deben-weight"}
   {key:"#finance_historical_economy_hint", text:"Debens measure value (metal-weight account). Part of labour is paid from granary grain when available."}
   {key:"#finance_wages_paid_in_grain", text:"Wages paid in grain (deben-eq)"}
@@ -216,83 +304,158 @@ localization_en = [
   {key:"#invasion_quick_battle_head", text:"Wave #{id} ({i}/{n})"}
   {key:"#invasion_quick_battle_none", text:"No pending battle"}
   {key:"#TR_CONFIG_TOWER_SENTRIES_GO_OFFROAD", text:"Tower sentries don't need road access from barracks"}
+  {key:"#TR_CONFIG_TOWER_SENTRIES_GO_OFFROAD_DESC", text:"Original: the recruiter sends sentries only to staffed towers on its own road network. On: any staffed tower gets a sentry, even one with no road link to the recruiter; he finds his way there, keeping to roads where he can."}
   {key:"#TR_CONFIG_FARMS_DELIVER_CLOSE", text:"Farms and wharves deliver only to nearby granaries"}
+  {key:"#TR_CONFIG_FARMS_DELIVER_CLOSE_DESC", text:"Original: farms and fishing wharves carry food to any granary on their road network, however far away. On: they deliver only to granaries within about 64 tiles; farther granaries are ignored."}
   {key:"#TR_CONFIG_FARM_HARVEST_FERTILITY", text:"Floodplain harvest scaled by fertility (remake; original uses progress only)"}
+  {key:"#TR_CONFIG_FARM_HARVEST_FERTILITY_DESC", text:"Original: a floodplain farm's harvest depends only on how far its crop has grown. On: the grown crop is also multiplied by the farm's soil fertility at harvest time, so a farm at 60% fertility brings in 60% of it."}
   {key:"#TR_CONFIG_FARM_MEADOW_HARVEST_RETRY", text:"Meadow farms also harvest on day 1 (remake; original day 0 only)"}
+  {key:"#TR_CONFIG_FARM_MEADOW_HARVEST_RETRY_DESC", text:"Original: a meadow farm harvests only on the first day of its harvest month; if the cart with its previous crop is still on the road, the harvest waits for the next harvest month. On: it can also harvest on the second day of that month."}
   {key:"#TR_CONFIG_INDUSTRY_NEARBY_HOUSES", text:"Industry labor access from houses in building nearby_houses_radius (weekly; remake; original uses labor seekers)"}
+  {key:"#TR_CONFIG_INDUSTRY_NEARBY_HOUSES_DESC", text:"Original: a limestone quarry finds workers by sending out a walker who looks for houses along the roads. On: it takes workers from inhabited houses within 6 tiles, rechecked every week, without sending that walker."}
   {key:"#TR_CONFIG_JEWELER_NEARBY_DISCOUNT", text:"Jewelers take 5 fewer gems per neighbouring jeweler, down to 50 (remake; original always takes 100)"}
+  {key:"#TR_CONFIG_JEWELER_NEARBY_DISCOUNT_DESC", text:"Original: a jeweler always uses 100 gems per batch of luxury goods. On: every other jeweler right next to it cuts that by 5 gems per batch, down to no less than 50."}
   {key:"#TR_CONFIG_DELIVER_ONLY_TO_ACCEPTING_GRANARIES", text:"Food isn't delivered to getting granaries"}
+  {key:"#TR_CONFIG_DELIVER_ONLY_TO_ACCEPTING_GRANARIES_DESC", text:"Original: food carts go to the nearest granary that accepts the food, and if none has room, to a granary set to get it. On: granaries set to get that food are skipped entirely; carts deliver only to granaries that simply accept it."}
   {key:"#TR_CONFIG_ALL_HOUSES_MERGE", text:"All houses merge"}
+  {key:"#TR_CONFIG_ALL_HOUSES_MERGE_DESC", text:"Original: four neighbouring one-tile houses of the same level merge into a 2x2 house only on some tiles; about 3 tiles in 8 never allow it. On: any such block of four houses merges."}
   {key:"#TR_CONFIG_RANDOM_COLLAPSES_TAKE_MONEY", text:"Randomly collapsing clay pits and iron mines take some money instead"}
+  {key:"#TR_CONFIG_RANDOM_COLLAPSES_TAKE_MONEY_DESC", text:"Original: when a copper, gold or gem mine collapses or a clay pit is flooded, the building is simply lost. On: the city also pays 250 deben in disaster costs each time."}
   {key:"#TR_CONFIG_DISASTER_EVENTS_USE_AMOUNT", text:"Clay flood / gold collapse destroy amount buildings from event"}
+  {key:"#TR_CONFIG_DISASTER_EVENTS_USE_AMOUNT_DESC", text:"Original: a clay pit flood or gold mine collapse event ruins just one pit or mine, whatever amount the mission sets. On: it ruins as many pits or mines as the event's amount."}
   {key:"#TR_CONFIG_MULTIPLE_BARRACKS", text:"Allow building multiple barracks."}
+  {key:"#TR_CONFIG_MULTIPLE_BARRACKS_DESC", text:"Original: only one recruiter can be built in the city. On: you can build as many recruiters as you like."}
   {key:"#TR_CONFIG_NOT_ACCEPTING_WAREHOUSES", text:"Warehouses don't accept anything when built"}
+  {key:"#TR_CONFIG_NOT_ACCEPTING_WAREHOUSES_DESC", text:"Original: a newly built storage yard accepts every good. On: a new storage yard starts with every good set to not accepted, so you choose what it stores."}
   {key:"#TR_CONFIG_HOUSES_DONT_EXPAND_INTO_GARDENS", text:"Houses don't expand into gardens"}
+  {key:"#TR_CONFIG_HOUSES_DONT_EXPAND_INTO_GARDENS_DESC", text:"Original: a growing house can expand over neighbouring gardens, which disappear. On: gardens block house expansion and stay in place."}
   {key:"#TR_CONFIG_IRRIGATION_RANGE_5X5", text:"Farms irrigated from a 5x5 area"}
+  {key:"#TR_CONFIG_IRRIGATION_RANGE_5X5_DESC", text:"Original: a farm counts as irrigated only when irrigated land lies under its own 3x3 tiles. On: a 5x5 square centred on the farm's corner tile is checked, so irrigation up to 2 tiles past two of its sides also counts. Irrigation raises fertility."}
   {key:"#TR_CONFIG_FIX_FARM_PRODUCING", text:"Fix farm producing"}
+  {key:"#TR_CONFIG_FIX_FARM_PRODUCING_DESC", text:"Original: a farm's harvest is rounded down to a multiple of 8 units, so part of the grown crop is lost. On: the harvest matches the crop's growth exactly (up to 800 units from a fully grown field)."}
   {key:"#TR_CONFIG_EMPIRE_MAP_RUNS_SIMULATION", text:"Run city simulation while empire map is open"}
+  {key:"#TR_CONFIG_EMPIRE_MAP_RUNS_SIMULATION_DESC", text:"Original: time in the city stops while the empire map is open. On: the city keeps running at the chosen game speed while you look at the empire map."}
   {key:"#TR_CONFIG_CAMERA_KEEP_INERTIA", text:"Camera keep inertia"}
+  {key:"#TR_CONFIG_CAMERA_KEEP_INERTIA_DESC", text:"When you drag the map with the mouse, the camera does not follow the cursor one to one but keeps moving at a speed set by how far you dragged from the starting point, like a joystick; it slows to a stop after release."}
   {key:"#TR_CONFIG_UNDERSTAFFED_ACCEPT_GOODS", text:"Understaffed accept goods"}
+  {key:"#TR_CONFIG_UNDERSTAFFED_ACCEPT_GOODS_DESC", text:"Original: a granary takes deliveries only with at least 75% of its workers, and a storage yard only when fully staffed. On: both accept deliveries at any staffing level."}
   {key:"#TR_CONFIG_MULTIPLE_TEMPLE_COMPLEXES", text:"Multiple temple complexes"}
+  {key:"#TR_CONFIG_MULTIPLE_TEMPLE_COMPLEXES_DESC", text:"Original: a city can have only one temple complex; once it stands, the other complexes leave the build menu and only its altar and oracle remain. On: several temple complexes may be built, and all of them stay in the menu."}
   {key:"#TR_CONFIG_SOIL_DEPLETION", text:"Soil depletion"}
+  {key:"#TR_CONFIG_SOIL_DEPLETION_DESC", text:"Original: each floodplain harvest cuts soil fertility to half on an irrigated farm or to a fifth on a dry one. On: fertility drops by the share of the crop grown, a full crop leaves the soil nearly barren, and demolishing a farm depletes it too; the flood restores it."}
   {key:"#TR_CONFIG_MULTIPLE_GATHERERS", text:"Multiple gatherers"}
+  {key:"#TR_CONFIG_MULTIPLE_GATHERERS_DESC", text:"Original: only one gatherer at a time can cut a given tree or reed patch, and cutting takes 6 days. On: several gatherers can work the same spot, each extra one speeding up the work; for reeds, whoever finishes first takes the harvest."}
   {key:"#TR_CONFIG_WOOD_CUTTER_SINGLE_GATHERER", text:"Wood cutters: one lumberjack + any-tree spawn gate (remake; original 1/2/3 by staffing, grown trees only)"}
+  {key:"#TR_CONFIG_WOOD_CUTTER_SINGLE_GATHERER_DESC", text:"Original: a wood cutter sends out up to 3 lumberjacks at full staff (2 at half staff, 1 below that) as long as grown trees are reachable somewhere in the city. On: it sends only one at a time, and only if a tree can be reached from the building."}
   {key:"#TR_CONFIG_FIREMAN_RETURNING", text:"Fireman returning after fight fire"}
+  {key:"#TR_CONFIG_FIREMAN_RETURNING_DESC", text:"Original: after putting out a fire, a fireman goes to the next fire within 25 tiles, or else disappears on the spot. On: he walks back to his fire station instead, still answering fires within 25 tiles along the way."}
   {key:"#TR_CONFIG_FISHING_POINTS_MONTHLY_RESPAWN", text:"Fishing spots respawn every month"}
+  {key:"#TR_CONFIG_FISHING_POINTS_MONTHLY_RESPAWN_DESC", text:"Original: fish shoals are placed on the river after each yearly flood and stay as they are until the next one. On: every month the shoals and their seagulls are also re-created at the same spots (not while the river is blood), which brings drifting shoals back."}
   {key:"#TR_CONFIG_FISHING_POINTS_DRIFT", text:"Fishing spots drift around their point"}
+  {key:"#TR_CONFIG_FISHING_POINTS_DRIFT_DESC", text:"Original: a fish shoal stays in place on its spot. On: it slowly wanders over deep water up to 4 tiles around its spot. Boats still fish at the spot itself, so only the look changes."}
   {key:"#TR_CONFIG_MIGRATION_UNEMPLOYMENT", text:"Unemployment also lowers immigration"}
+  {key:"#TR_CONFIG_MIGRATION_UNEMPLOYMENT_DESC", text:"Original: only the city's mood decides how many immigrants come. On: unemployment counts too: over 10% jobless cuts immigration, over 30% stops it even in the happiest city, and higher still makes people leave."}
   {key:"#TR_CONFIG_HOUSE_EVOLVE_DELAY", text:"Houses evolve at most once every 7 days"}
+  {key:"#TR_CONFIG_HOUSE_EVOLVE_DELAY_DESC", text:"Original: a house moves up a level as soon as its needs are met, even several times in a row. On: a house goes up at most once every 7 days; going down is not delayed."}
   {key:"#TR_CONFIG_ABU_SIMBEL_DRAW_SCAFFOLDS", text:"Abu Simbel shows its scaffolds while it is built"}
+  {key:"#TR_CONFIG_ABU_SIMBEL_DRAW_SCAFFOLDS_DESC", text:"Off: Abu Simbel is drawn without scaffolding while it is built. On: the scaffolds appear during the construction stages that put them up, as in the original game; two of the four map rotations show none."}
   {key:"#TR_CONFIG_FOOD_CONSUMPTION_REMAKE", text:"Houses eat their level's share of food twice a month"}
+  {key:"#TR_CONFIG_FOOD_CONSUMPTION_REMAKE_DESC", text:"Original: once a month every house eats food equal to 25% of its residents, the same rate for all house levels. On: each level has its own rate, from 30% for a crude hut up to 68% for a palatial estate, eaten in two halves each month."}
   {key:"#TR_CONFIG_ARCHITECT_PATROL_MOST_DAMAGED", text:"Architects path to most damaged buildings"}
+  {key:"#TR_CONFIG_ARCHITECT_PATROL_MOST_DAMAGED_DESC", text:"Original: architects just roam the streets and repair what they pass. On: a roaming or returning architect keeps looking for the building with the highest collapse risk (above 50) on his road network and walks straight to it; only one architect goes to each building."}
   {key:"#TR_CONFIG_OG_ARCHITECT", text:"Original Pharaoh architect (subtract damage, repair walls)"}
+  {key:"#TR_CONFIG_OG_ARCHITECT_DESC", text:"Off: an architect passing within 2 tiles of a building clears its collapse damage completely. On, as in the original: each pass removes only 100 damage (a building collapses at 1000), and the architect also repairs damaged walls on the way."}
   {key:"#TR_CONFIG_OG_FIREMAN", text:"Original Pharaoh fireman (subtract fire risk, detect fires farther)"}
+  {key:"#TR_CONFIG_OG_FIREMAN_DESC", text:"Off: a fireman passing a building resets its fire risk to zero. On, as in the original: each pass lowers the risk by only 100 (a building catches fire at 1000), so buildings need firemen to pass more often."}
   {key:"#TR_CONFIG_OG_WAREHOUSEMAN", text:"Original Pharaoh storage-yard cart (fetch amounts, no-target despawn, granary take quirk)"}
+  {key:"#TR_CONFIG_OG_WAREHOUSEMAN_DESC", text:"Off: a storage yard cart fetches up to 2 loads one by one and returns empty if there is nothing to get. On, as in the original: up to 4 loads at once (1 of weapons, chariots, stone or bricks); with nothing to get it vanishes, and it never supplies schools, libraries or zoos."}
   {key:"#TR_CONFIG_CART_SPEED_DEPENDS_QUANTITY", text:"Cart speed depends from quantity resource"}
+  {key:"#TR_CONFIG_CART_SPEED_DEPENDS_QUANTITY_DESC", text:"Original: a cart moves at the same speed whatever it carries. On: a cart sent out with 400-799 units of goods (typically a farm harvest) moves at half speed, and with 800 or more at a third of the normal speed."}
   {key:"#TR_CONFIG_CH_CITIZEN_ROAD_OFFSET", text:"Use different offsets for citizens in road"}
+  {key:"#TR_CONFIG_CH_CITIZEN_ROAD_OFFSET_DESC", text:"Original: walkers on the same road tile are drawn on top of one another. On: each walker is drawn shifted by a few pixels (up to 10), so a crowd spreads across the road. Only the look changes; movement stays the same."}
   {key:"#TR_CONFIG_CH_WORK_CAMP_ONE_WORKER_PER_MONTH", text:"Work camp spawn one worker per month"}
+  {key:"#TR_CONFIG_CH_WORK_CAMP_ONE_WORKER_PER_MONTH_DESC", text:"Original: a work camp keeps sending out laborers as fast as its staffing allows, up to 4 out at once. On: it sends out at most one laborer per month."}
   {key:"#TR_CONFIG_CH_WORK_CAMP_DESTINATION_AT_SPAWN", text:"Work camp laborers get their farm or monument when they leave the camp"}
+  {key:"#TR_CONFIG_CH_WORK_CAMP_DESTINATION_AT_SPAWN_DESC", text:"Original: a laborer leaves the work camp without a task and picks a floodplain farm (within 40 tiles) or a monument only after reaching the road. On: the camp assigns him the nearest farm that needs labor, else a monument, as he leaves, and he heads straight there."}
   {key:"#TR_CONFIG_CH_WORK_CAMP_DISTANCE_SCALED_FARM_WORKERS", text:"Farm laborers from a work camp scale with its distance (2 to 10)"}
+  {key:"#TR_CONFIG_CH_WORK_CAMP_DISTANCE_SCALED_FARM_WORKERS_DESC", text:"Original: a farm reached by a work camp laborer gets its full crew, however far the camp is. On: the crew depends on distance: about 10 from a camp next to the farm, 3 at 15 tiles, 2 from 16 tiles on."}
   {key:"#TR_CONFIG_CH_CLAY_PIT_FIRE_RISK_REDUCED", text:"Clay pit fire risk reduced"}
   {key:"#TR_CONFIG_CITY_HAS_ANIMALS", text:"City has animals" }
+  {key:"#TR_CONFIG_CITY_HAS_ANIMALS_DESC", text:"Original: on maps where the mission has no wildlife, the herds placed on the map stand idle: they neither roam nor breed. On: herds on such maps roam, breed and hunt as on any other map."}
   {key:"#TR_CONFIG_GOLDMINE_REDUCED_PRODUCTION", text:"Gold mine produces at 1/10 worker rate"}
+  {key:"#TR_CONFIG_GOLDMINE_REDUCED_PRODUCTION_DESC", text:"Original: a gold mine's work advances by one point per worker each day. On: it advances by one point per 10 workers a day (at least 1), so the mine produces about ten times slower."}
   {key:"#TR_CONFIG_INDUSTRY_REMAKE_RATES", text:"Workshops yield 20-50 per cycle, copper and gem mines and quarries work at half or third speed"}
+  {key:"#TR_CONFIG_INDUSTRY_REMAKE_RATES_DESC", text:"Original: every finished cycle yields 100 goods, and mines and quarries gain one point per worker a day. On: potteries, brickworks and chariot makers yield 20 per cycle, papyrus makers and breweries 50; copper mines and quarries run at half speed, gem mines at a third."}
   {key:"#TR_CONFIG_NEW_TAX_COLLECTION_SYSTEM", text:"New tax collection system"}
+  {key:"#TR_CONFIG_NEW_TAX_COLLECTION_SYSTEM_DESC", text:"Original: collected taxes go straight to the treasury each month. On: each tax collector keeps what it gathered and, once it holds over 100 deben, sends a cart with up to 400 deben a month to a staffed palace; the money reaches the treasury on delivery."}
   {key:"#TR_CONFIG_SMALL_HUT_NOT_CREATE_EMIGRANT", text:"Small hut houses not create enimgrant"}
+  {key:"#TR_CONFIG_SMALL_HUT_NOT_CREATE_EMIGRANT_DESC", text:"Original: when people leave the city, they come from the lowest houses first, huts included, up to 4 per house. On: crude and sturdy huts never send anyone away, nor do shanties and rough cottages with fewer than 10 residents."}
   {key:"#TR_CONFIG_DELIVERY_BOY_GOES_TO_MARKET_ALONE", text:"Delivery boy goes to market alone"}
+  {key:"#TR_CONFIG_DELIVERY_BOY_GOES_TO_MARKET_ALONE_DESC", text:"Original: when the buyer reaches the bazaar, the delivery boys following her hand over their goods at once and vanish, wherever they are. On: each delivery boy walks the rest of the way to the bazaar on his own and adds his load only when he arrives."}
   {key:"#TR_CONFIG_RELIGION_COVERAGE_INFLUENCE_SENTIMENT", text:"Religion coverage influence sentiment"}
+  {key:"#TR_CONFIG_RELIGION_COVERAGE_INFLUENCE_SENTIMENT_DESC", text:"Original: temple coverage does not affect city mood. On: the average coverage of the known gods changes every house's mood: up to +3 near full coverage, -1 to -3 below half. Applies in cities of 300 people or more."}
   {key:"#TR_CONFIG_MONUMENTS_INFLUENCE_SENTIMENT", text:"Monuments influence sentiment"}
+  {key:"#TR_CONFIG_MONUMENTS_INFLUENCE_SENTIMENT_DESC", text:"Original: shrines do not affect city mood. On: working shrines give every house up to +5 mood, but only when there are very many for the city's size: 400 people need 32 shrines for +1. Applies in cities of 300 people or more."}
   {key:"#TR_CONFIG_SHRINE_HOUSE_ACCESS", text:"Shrines grant nearby houses religion access without priests"}
+  {key:"#TR_CONFIG_SHRINE_HOUSE_ACCESS_DESC", text:"Original: shrines give houses no religion access; only temple priests do. On: a house within 3 tiles of a shrine that no priest has visited counts as worshipping one god."}
   {key:"#TR_CONFIG_WELL_RADIUS_DEPENDS_MOISTURE", text:"Well radius depends from moisture"}
+  {key:"#TR_CONFIG_WELL_RADIUS_DEPENDS_MOISTURE_DESC", text:"Original: a well supplies water to houses within 2 tiles. On: its range depends on the moisture of the ground it stands on, from 1 tile on dry land up to 4 tiles on wet land near water."}
   {key:"#TR_CONFIG_ENTER_POINT_ON_NEAREST_TILE", text:"Building entrance on the neareast tile"}
+  {key:"#TR_CONFIG_ENTER_POINT_ON_NEAREST_TILE_DESC", text:"Original: of the road tiles touching a building, the one used as its entrance (where deliveries and visitors arrive) is the first found on the city's main road network. On: the entrance is the touching road tile nearest to the building's corner tile."}
   {key:"#TR_CONFIG_FISHING_WHARF_SPAWN_BOATS", text:"Fishing wharf spawn boats"}
+  {key:"#TR_CONFIG_FISHING_WHARF_SPAWN_BOATS_DESC", text:"Original: a fishing wharf gets its boat only from a shipwright. On: a staffed wharf without a boat launches one by itself after a short delay that depends on its staffing."}
   {key:"#TR_CONFIG_CITY_FLOTSAM_ENABLED", text:"City flotsam enabled"}
+  {key:"#TR_CONFIG_CITY_FLOTSAM_ENABLED_DESC", text:"Original: no floating debris is sent down the river. On: on maps whose scenario allows it, each day there is a 12% chance that a piece of flotsam floats down the river, one piece at a time. It is only decoration."}
   {key:"#TR_CONFIG_COPPER_NEAR_MOUNTAINS", text:"Copper mine can build near mountains"}
+  {key:"#TR_CONFIG_COPPER_NEAR_MOUNTAINS_DESC", text:"Original: a copper mine can only be placed next to ore-bearing rock. On: it can be placed next to any rock, but it still mines only the copper found under its own tiles."}
   {key:"#TR_CONFIG_RECRUITER_NOT_NEED_FORTS", text:"Recruiter not need forts"}
+  {key:"#TR_CONFIG_RECRUITER_NOT_NEED_FORTS_DESC", text:"Original: storage yards deliver weapons and chariots to the recruiter only once the city has at least one fort. On: they deliver even before any fort exists, so the recruiter can stock up in advance."}
   {key:"#TR_CONFIG_BUILDING_CLOSEST_ROAD", text:"Building access tile closest road"}
+  {key:"#TR_CONFIG_BUILDING_CLOSEST_ROAD_DESC", text:"Original: a building's road access (where its walkers come out) is a touching road tile on the city's main road network. On: among the touching road tiles of one road network, the one nearest to the building's corner tile is used."}
   {key:"#TR_CONFIG_FLOODPLAIN_RANDOM_GROW", text:"Floodplain random grow"}
+  {key:"#TR_CONFIG_FLOODPLAIN_RANDOM_GROW_DESC", text:"Original: after the flood recedes, grass on the floodplain grows back in strips, row by row away from the river. On: it grows back on randomly scattered tiles with smooth fading between stages. Only the look of the land changes."}
   {key:"#TR_CONFIG_DRAW_FPS", text:"Draw FPS"}
+  {key:"#TR_CONFIG_DRAW_FPS_DESC", text:"Shows the frames per second in the bottom-left corner of the city view, followed by the time spent on the simulation and on drawing the last frame."}
   {key:"#TR_CONFIG_SHOW_CURRENT_SELECT_TILE", text:"Show tile under mouse cursor on map"}
+  {key:"#TR_CONFIG_SHOW_CURRENT_SELECT_TILE_DESC", text:"Draws a black outline around the map tile under the mouse cursor."}
   {key:"#TR_CONFIG_SHOW_INPUT_NEAR_CURSOR", text:"Show pressed keys and mouse buttons near cursor"}
+  {key:"#TR_CONFIG_SHOW_INPUT_NEAR_CURSOR_DESC", text:"Shows the names of the mouse buttons and keys currently held down in small text next to the mouse cursor, handy when recording guides."}
   {key:"#TR_CONFIG_ROAD_PREVIEW_IN_MAP_ORDER", text:"Draw road construction preview in map render order"}
+  {key:"#TR_CONFIG_ROAD_PREVIEW_IN_MAP_ORDER_DESC", text:"While you drag a road, the planned tiles are drawn as green road on the ground in normal map order, so buildings and trees in front cover them, instead of as ghost images on top of everything. Blocked tiles still show red."}
   {key:"#TR_CONFIG_HIGHLIGHT_TOP_MENU_HOVER", text:"Highlight Top Menu Items"}
+  {key:"#TR_CONFIG_HIGHLIGHT_TOP_MENU_HOVER_DESC", text:"The top menu bar heading under the cursor, or the one whose menu is open, is drawn in yellow, like the hovered lines inside the menus."}
   {key:"#TR_CONFIG_EMPIRE_CITY_OLD_NAMES", text:"Show Old Names for city on empire map"}
+  {key:"#TR_CONFIG_EMPIRE_CITY_OLD_NAMES_DESC", text:"Shows cities on the empire map and in trade windows under their ancient Egyptian names (such as Men-nefer) instead of the classical ones (such as Memphis). The same switch is in the top menu as Cities - Egyptian / Classical."}
   {key:"#TR_CONFIG_DRAW_CLOUD_SHADOWS", text:"Draw cloud shadows (experimental)"}
+  {key:"#TR_CONFIG_DRAW_CLOUD_SHADOWS_DESC", text:"Draws the shadows of clouds drifting across the city map; they move with the game speed and the clouds speed setting. Experimental."}
   {key:"#TR_CONFIG_CONSERVATORY_HELPS_DANCE_SCHOOL", text:"Conservatory helps dance school (reduces spawn delay)"}
+  {key:"#TR_CONFIG_CONSERVATORY_HELPS_DANCE_SCHOOL_DESC", text:"Original: conservatory musicians go only to bandstands and pavilions. On: once a month a conservatory over half staffed sends a musician to the dance school that needs help most; for about 2 days after his visit that school turns out dancers at least three times faster."}
   {key:"#TR_CONFIG_JUGGLER_SCHOOL_ONE_WALKER", text:"Juggler school waits for previous juggler (OG allows overlapping)"}
+  {key:"#TR_CONFIG_JUGGLER_SCHOOL_ONE_WALKER_DESC", text:"Original: a juggler school sends a new juggler every time its timer runs out, even while earlier jugglers are still out. On: it waits until its previous juggler is gone before sending the next one."}
   {key:"#TR_CONFIG_JEWELS_WORKSHOPS_CULTURE_BONUS", text:"Jewels workshops give culture bonus (+1 per 3 workshops)"}
+  {key:"#TR_CONFIG_JEWELS_WORKSHOPS_CULTURE_BONUS_DESC", text:"Original: jewelers' workshops have no effect on the culture rating. On: every 3 working jewelers' workshops add 1 point to the culture rating."}
   {key:"#TR_CONFIG_OVERLAY_SHOW_GRAY_BUILDINGS", text:"Show gray buildings on overlays when they are not displayed"}
+  {key:"#TR_CONFIG_OVERLAY_SHOW_GRAY_BUILDINGS_DESC", text:"Original: an overlay (water, fire, crime...) draws only the buildings it is about; the rest become flat grey footprints. On: all buildings stay drawn, and on the fire overlay they are tinted green to red by fire risk instead of showing risk columns."}
   {key:"#TR_CONFIG_BREWERY_REQUIRES_WATER", text:"Brewery requires water access"}
+  {key:"#TR_CONFIG_BREWERY_REQUIRES_WATER_DESC", text:"Original: a brewery needs only barley. On: it also needs water: its tank of 100 fills slowly on land with groundwater, in a well's range or within 3 tiles of the river or floodplain, or at once when a water carrier passes; each batch needs 50."}
   {key:"#needs_water_access", text:"This brewery needs water access"}
   {key:"#brewery_needs_water", text:"This brewery needs water before it can brew beer"}
   {key:"#TR_CONFIG_CARTPUSHERS_YIELD_BY_ID", text:"Cartpushers yield goods by worker ID"}
+  {key:"#TR_CONFIG_CARTPUSHERS_YIELD_BY_ID_DESC", text:"Original: moving carts that meet on one tile simply pass through each other. On: they take turns: one goes on while the others on that tile wait, so the carts do not overlap."}
   {key:"#TR_CONFIG_REBALANCE_WORKSHOP_OUTPUT", text:"Workshop output scales with difficulty"}
+  {key:"#TR_CONFIG_REBALANCE_WORKSHOP_OUTPUT_DESC", text:"Original: potteries, brickworks, chariot makers, papyrus makers and breweries yield 100 goods per finished cycle. On: their yield depends on difficulty: 100 on very easy, 80 on easy, 70 on normal, 60 on hard, 50 on very hard."}
   {key:"#TR_CONFIG_SPHINX_ARTISANS", text:"Sphinx is painted by artisans after carving (OG: carving only)"}
+  {key:"#TR_CONFIG_SPHINX_ARTISANS_DESC", text:"Original: the sphinx is finished as soon as its carving is done. On: a painting stage follows the carving: artisans paint the sphinx using 400 paint and 400 clay delivered to the site, and only then is it complete."}
   {key:"#TR_CONFIG_CHARIOTS_WORKSHOP_NEEDS_WEAPONS", text:"Chariots workshop also needs weapons (OG uses timber only)"}
+  {key:"#TR_CONFIG_CHARIOTS_WORKSHOP_NEEDS_WEAPONS_DESC", text:"Original: a chariot maker needs only wood to build chariots. On: it also needs weapons delivered, alongside the wood, before it can work."}
   {key:"#TR_CONFIG_PREVENT_DELETE_NEAR_BURNING_RUINS", text:"Prevent deleting buildings near burning ruins"}
+  {key:"#TR_CONFIG_PREVENT_DELETE_NEAR_BURNING_RUINS_DESC", text:"Original: you can demolish any building next to a burning ruin. On: a building that touches a ruin which is still burning cannot be cleared until the fire goes out."}
   {key:"#TR_CONFIG_DISABLE_NILOMETER_POPUPS", text:"Disable nilometer flood prediction pop-ups"}
+  {key:"#TR_CONFIG_DISABLE_NILOMETER_POPUPS_DESC", text:"Original: once a year a message window predicts the next flood, from perfect to no flood. On: that window is not shown; if flood messages are set to appear as banners, the banner still appears."}
   {key:"#TR_CONFIG_ENHANCED_NILOMETER", text:"Enhanced: nilometer HUD (flood quality, phase, floodplain info)"}
+  {key:"#TR_CONFIG_ENHANCED_NILOMETER_DESC", text:"On maps with a floodplain, a nilometer block below the sidebar shows the expected quality and month of the next flood and the current flood phase, with the water level (x/30) while it floods. The chief advisor also names the phase and the last flood's quality."}
   {key:"#TR_CONFIG_ENHANCED_SHRINE_INFO", text:"Enhanced: show shrine description text in examine window"}
+  {key:"#TR_CONFIG_ENHANCED_SHRINE_INFO_DESC", text:"Original: a shrine's info window shows only the god's picture. On: it also shows the shrine's title and its description text."}
   {key:"#flood_phase_imminent", text:"Flood imminent"}
   {key:"#flood_phase_flooding", text:"Flooding"}
   {key:"#flood_phase_inundated", text:"Inundated"}
@@ -2665,4 +2828,5 @@ localization_en = [
   { key: "#canaan", text: "CANAAN" }
   { key:"#must_build_on_explored_land", text:"You can only build on land you have explored" }
   { key:"#TR_CONFIG_FOG_OF_WAR", text:"Enhanced: fog of war (unexplored land is black, unwatched land is dark)" }
+  { key:"#TR_CONFIG_FOG_OF_WAR_DESC", text:"Unexplored land is black, and explored land nobody watches right now is dimmed. Buildings see 3-6 tiles by size, watchtowers 10, forts and palaces 8, soldiers 6, walkers 1. You can build only on explored land; otherwise the city works the same." }
 ]
