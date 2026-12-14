@@ -64,11 +64,10 @@ namespace game_features {
     game_feature gameui_rotate_manually{ "gameui_rotate_manually", "#TR_CONFIG_ROTATE_MANUALLY", false, false };
     game_feature gameui_house_interior{ "gameui_house_interior", "#TR_CONFIG_HOUSE_INTERIOR", false, false };
     game_feature gameplay_change_grandfestival{ "gameplay_change_grandfestival", "#TR_CONFIG_GRANDFESTIVAL", false, false };
-    game_feature gameplay_change_hasanimals{ "gameplay_change_has_animals", "#TR_CONFIG_CITY_HAS_ANIMALS", false, false };
-    game_feature gameplay_change_jealous_gods{ "gameplay_change_jealous_gods", "#TR_CONFIG_JEALOUS_GODS", false, false };
+    game_feature gameplay_change_hasanimals{"gameplay_change_has_animals", "#TR_CONFIG_CITY_HAS_ANIMALS", false, false};
     game_feature gameplay_change_global_labour{ "gameplay_change_global_labour", "#TR_CONFIG_GLOBAL_LABOUR", false, false };
-    game_feature gameplay_change_nobles_dont_provide_labor{ "gameplay_change_nobles_dont_provide_labor", "#TR_CONFIG_NOBLES_DONT_PROVIDE_LABOR", false, false };
-    game_feature gameplay_change_school_walkers{ "gameplay_change_school_walkers", "#TR_CONFIG_SCHOOL_WALKERS", false, false };
+    game_feature gameplay_change_nobles_dont_provide_labor{
+      "gameplay_change_nobles_dont_provide_labor", "#TR_CONFIG_NOBLES_DONT_PROVIDE_LABOR", false, false};
     game_feature gameplay_change_retire_at_60{ "gameplay_change_retire_at_60", "#TR_CONFIG_RETIRE_AT_60", false, false };
     game_feature gameplay_change_fixed_workers{ "gameplay_change_fixed_workers", "#TR_CONFIG_FIXED_WORKERS", false, false };
     game_feature gameplay_fixed_worker_percent{ "gameplay_fixed_worker_percent", "", 38.0f, 38.0f };
@@ -150,8 +149,8 @@ namespace game_features {
     game_feature gameplay_fix_farm_produce_quantity{ "gameplay_fix_farm_produce_quantity", "#TR_CONFIG_FIX_FARM_PRODUCING", false, false };
     game_feature gameui_keep_camera_inertia{ "gameui_keep_camera_inertia", "#TR_CONFIG_CAMERA_KEEP_INERTIA", false, false };
     game_feature gameplay_change_understaffed_accept_goods{ "gameplay_change_understaffed_accept_goods", "#TR_CONFIG_UNDERSTAFFED_ACCEPT_GOODS", false, false };
-    game_feature gameplay_change_multiple_temple_complexes{ "gameplay_change_multiple_temple_complexes", "#TR_CONFIG_MULTIPLE_TEMPLE_COMPLEXES", false, false };
-    game_feature gameplay_change_multiple_monuments{ "gameplay_change_multiple_monuments", "#TR_CONFIG_MULTIPLE_MONUMENTS", false, false };
+    game_feature gameplay_change_multiple_temple_complexes{
+      "gameplay_change_multiple_temple_complexes", "#TR_CONFIG_MULTIPLE_TEMPLE_COMPLEXES", false, false};
     game_feature gameplay_change_soil_depletion{ "gameplay_change_soil_depletion", "#TR_CONFIG_SOIL_DEPLETION", false, false };
     game_feature gameplay_change_multiple_gatherers{ "gameplay_change_multiple_gatherers", "#TR_CONFIG_MULTIPLE_GATHERERS", false, false };
     game_feature gameplay_change_wood_cutter_single_gatherer{ "gameplay_change_wood_cutter_single_gatherer", "#TR_CONFIG_WOOD_CUTTER_SINGLE_GATHERER", false, false };

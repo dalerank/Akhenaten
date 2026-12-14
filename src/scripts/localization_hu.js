@@ -67,10 +67,8 @@ localization_hu = [
   {key:"#TR_CONFIG_ZOOM_STEPPED", text:"Nagyítás engedélyezése (lassabb lehet, több RAM-ot használ)"}
   {key:"#TR_CONFIG_COMPLETE_RATING_COLUMNS", text:"Alacsony célértékeknél hiányzó értékelési oszlopok javítása"}
   {key:"#TR_CONFIG_GRANDFESTIVAL", text:"A nagy ünnepségek további isteni áldást adhatnak"}
-  {key:"#TR_CONFIG_JEALOUS_GODS", text:"Az istenek féltékenységének kikapcsolása"}
   {key:"#TR_CONFIG_GLOBAL_LABOUR", text:"Globális munkaerőpiac engedélyezése"}
   {key:"#TR_CONFIG_NOBLES_DONT_PROVIDE_LABOR", text:"A kúriák és magasabb házak nem adnak munkaerőt"}
-  {key:"#TR_CONFIG_SCHOOL_WALKERS", text:"Iskolai járókelők hatótávjának növelése"}
   {key:"#TR_CONFIG_RETIRE_AT_60", text:"Nyugdíjkorhatár emelése 50-ről 60 évre"}
   {key:"#TR_CONFIG_FIXED_WORKERS", text:"Rögzített munkaerő: a közemberek 38%-a"}
   {key:"#workers_staffing_tooltip", text:"%d / %d dolgozó"}
@@ -195,7 +193,6 @@ localization_hu = [
   {key:"#TR_CONFIG_CAMERA_KEEP_INERTIA", text:"A kamera megtartja a tehetetlenségét"}
   {key:"#TR_CONFIG_UNDERSTAFFED_ACCEPT_GOODS", text:"Alulfinanszírozott épületek is fogadnak árut"}
   {key:"#TR_CONFIG_MULTIPLE_TEMPLE_COMPLEXES", text:"Több templomkomplexum engedélyezése"}
-  {key:"#TR_CONFIG_MULTIPLE_MONUMENTS", text:"Több emlékmű építésének engedélyezése"}
   {key:"#TR_CONFIG_SOIL_DEPLETION", text:"Talaj kimerülése"}
   {key:"#TR_CONFIG_MULTIPLE_GATHERERS", text:"Több gyűjtögető engedélyezése"}
   {key:"#TR_CONFIG_FIREMAN_RETURNING", text:"A tűzoltó visszatér oltás után"}

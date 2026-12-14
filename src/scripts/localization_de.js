@@ -55,10 +55,8 @@ localization_de = [
   {key:"#TR_CONFIG_ZOOM_STEPPED", text:"Zoom aktivieren (kann langsam sein, nutzt mehr RAM)"}
   {key:"#TR_CONFIG_COMPLETE_RATING_COLUMNS", text:"Unvollständige Bewertungsspalten bei niedrigen Zielen beheben"}
   {key:"#TR_CONFIG_GRANDFESTIVAL", text:"Prächtige Feste erlauben zusätzlichen Segen von einem Gott"}
-  {key:"#TR_CONFIG_JEALOUS_GODS", text:"Eifersucht der Götter deaktivieren"}
   {key:"#TR_CONFIG_GLOBAL_LABOUR", text:"Globalen Arbeitskräftepool aktivieren"}
   {key:"#TR_CONFIG_NOBLES_DONT_PROVIDE_LABOR", text:"Herrenhäuser und höher stellen keine Arbeitskräfte"}
-  {key:"#TR_CONFIG_SCHOOL_WALKERS", text:"Reichweite der Schulwanderer erweitern"}
   {key:"#TR_CONFIG_RETIRE_AT_60", text:"Rentenalter der Bürger von 50 auf 60 ändern"}
   {key:"#TR_CONFIG_FIXED_WORKERS", text:"Fester Arbeiterpool — 38% der Bürger (Plebs)"}
   {key:"#workers_staffing_tooltip", text:"%d / %d Arbeiter"}
@@ -161,7 +159,6 @@ localization_de = [
   {key:"#TR_CONFIG_CAMERA_KEEP_INERTIA", text:"Kamera behält Trägheit bei"}
   {key:"#TR_CONFIG_UNDERSTAFFED_ACCEPT_GOODS", text:"Unterbesetzte nehmen Waren an"}
   {key:"#TR_CONFIG_MULTIPLE_TEMPLE_COMPLEXES", text:"Mehrere Tempelkomplexe"}
-  {key:"#TR_CONFIG_MULTIPLE_MONUMENTS", text:"Mehrere Monumente"}
   {key:"#TR_CONFIG_SOIL_DEPLETION", text:"Bodenerschöpfung"}
   {key:"#TR_CONFIG_MULTIPLE_GATHERERS", text:"Mehrere Sammler"}
   {key:"#TR_CONFIG_FIREMAN_RETURNING", text:"Feuerwehrmann kehrt nach Brandbekämpfung zurück"}

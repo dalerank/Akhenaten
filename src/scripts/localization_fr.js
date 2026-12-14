@@ -51,10 +51,8 @@ localization_fr = [
   { key:"#TR_CONFIG_ZOOM_STEPPED", text:"Active le zoom (peut être lent et utilise plus de RAM)"},
   { key:"#TR_CONFIG_COMPLETE_RATING_COLUMNS", text:"Corrige les colonnes d'évaluation incomplètes"},
   { key:"#TR_CONFIG_GRANDFESTIVAL", text:"Les grandes fêtes permettent une bénédiction supplémentaire d'un dieu"},
-  { key:"#TR_CONFIG_JEALOUS_GODS", text:"Déactive la jalousie des dieux"},
   { key:"#TR_CONFIG_GLOBAL_LABOUR", text:"Active la main-d'œuvre globale"},
   { key:"#TR_CONFIG_NOBLES_DONT_PROVIDE_LABOR", text:"Les manoirs et plus ne fournissent pas de main-d'œuvre"},
-  { key:"#TR_CONFIG_SCHOOL_WALKERS", text:"Augmente la couverture des écoliers"},
   { key:"#TR_CONFIG_RETIRE_AT_60", text:"Change l'âge de retraitre des citoyens de 50 à 60"},
   { key:"#TR_CONFIG_FIXED_WORKERS", text:"Réserve de travailleurs fixe — 38% des plébéiens"},
   { key:"#workers_staffing_tooltip", text:"%d / %d employés"},
@@ -391,7 +389,6 @@ localization_fr = [
   { key:"#TR_CONFIG_CAMERA_KEEP_INERTIA", text:"Garder l'inertie de la caméra" }
   { key:"#TR_CONFIG_UNDERSTAFFED_ACCEPT_GOODS", text:"Les bâtiments en sous-effectif acceptent les marchandises" }
   { key:"#TR_CONFIG_MULTIPLE_TEMPLE_COMPLEXES", text:"Plusieurs complexes de temples" }
-  { key:"#TR_CONFIG_MULTIPLE_MONUMENTS", text:"Plusieurs monuments" }
   { key:"#TR_CONFIG_SOIL_DEPLETION", text:"Épuisement des sols" }
   { key:"#TR_CONFIG_MULTIPLE_GATHERERS", text:"Plusieurs cueilleurs" }
   { key:"#TR_CONFIG_WOOD_CUTTER_SINGLE_GATHERER", text:"Bûcherons : un bûcheron + apparition sur n'importe quel arbre (refonte ; original 1/2/3 selon le personnel, arbres adultes seulement)" }

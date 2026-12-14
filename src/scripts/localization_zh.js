@@ -83,10 +83,8 @@ localization_zh = [
     { key:"#TR_CONFIG_ZOOM_STEPPED", text:"启用缩放（可能较慢，占用更多内存）" }
     { key:"#TR_CONFIG_COMPLETE_RATING_COLUMNS", text:"修复低目标时未完成的评分柱" }
     { key:"#TR_CONFIG_GRANDFESTIVAL", text:"盛大庆典可获得神明额外祝福" }
-    { key:"#TR_CONFIG_JEALOUS_GODS", text:"关闭神明嫉妒" }
     { key:"#TR_CONFIG_GLOBAL_LABOUR", text:"启用全局劳工池" }
     { key:"#TR_CONFIG_NOBLES_DONT_PROVIDE_LABOR", text:"庄园及以上住宅不提供劳工" }
-    { key:"#TR_CONFIG_SCHOOL_WALKERS", text:"延长学校行人的服务范围" }
     { key:"#TR_CONFIG_RETIRE_AT_60", text:"将市民退休年龄从 50 岁改为 60 岁" }
     { key:"#TR_CONFIG_FIXED_WORKERS", text:"固定劳工池 — 平民的 38%" }
     { key:"#workers_staffing_tooltip", text:"%d / %d 名雇员" }
@@ -234,7 +232,6 @@ localization_zh = [
     { key:"#TR_CONFIG_CAMERA_KEEP_INERTIA", text:"视角保留惯性" }
     { key:"#TR_CONFIG_UNDERSTAFFED_ACCEPT_GOODS", text:"人手不足时仍可接收货物" }
     { key:"#TR_CONFIG_MULTIPLE_TEMPLE_COMPLEXES", text:"多座神庙群" }
-    { key:"#TR_CONFIG_MULTIPLE_MONUMENTS", text:"多座纪念碑" }
     { key:"#TR_CONFIG_SOIL_DEPLETION", text:"土壤耗竭" }
     { key:"#TR_CONFIG_MULTIPLE_GATHERERS", text:"多名采集者" }
     { key:"#TR_CONFIG_WOOD_CUTTER_SINGLE_GATHERER", text:"伐木场：一名伐木工 + 任意树木生成（重制；原版按配员 1/2/3，且仅限成熟树木）" }

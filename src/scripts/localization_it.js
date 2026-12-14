@@ -68,10 +68,8 @@ localization_it = [
   {key:"#TR_CONFIG_ZOOM_STEPPED", text:"Attiva lo zoom (può rallentare, usa più RAM)"}
   {key:"#TR_CONFIG_COMPLETE_RATING_COLUMNS", text:"Correggi le colonne delle valutazioni incomplete con obiettivi bassi"}
   {key:"#TR_CONFIG_GRANDFESTIVAL", text:"Le festività maggiori concedono una benedizione extra da un dio"}
-  {key:"#TR_CONFIG_JEALOUS_GODS", text:"Disattiva la gelosia degli dèi"}
   {key:"#TR_CONFIG_GLOBAL_LABOUR", text:"Attiva bacino di manodopera globale"}
   {key:"#TR_CONFIG_NOBLES_DONT_PROVIDE_LABOR", text:"Le dimore e superiori non forniscono manodopera"}
-  {key:"#TR_CONFIG_SCHOOL_WALKERS", text:"Estendi il raggio d'azione degli scolari"}
   {key:"#TR_CONFIG_RETIRE_AT_60", text:"Porta l'età della pensione dei cittadini da 50 a 60"}
   {key:"#TR_CONFIG_FIXED_WORKERS", text:"Manodopera fissa — 38% dei popolani"}
   {key:"#workers_staffing_tooltip", text:"%d / %d impiegati"}
@@ -186,7 +184,6 @@ localization_it = [
   {key:"#TR_CONFIG_CAMERA_KEEP_INERTIA", text:"Inerzia della telecamera"}
   {key:"#TR_CONFIG_UNDERSTAFFED_ACCEPT_GOODS", text:"Con personale insufficiente accetta le merci"}
   {key:"#TR_CONFIG_MULTIPLE_TEMPLE_COMPLEXES", text:"Complessi templi multipli"}
-  {key:"#TR_CONFIG_MULTIPLE_MONUMENTS", text:"Monumenti multipli"}
   {key:"#TR_CONFIG_SOIL_DEPLETION", text:"Impoverimento del suolo"}
   {key:"#TR_CONFIG_MULTIPLE_GATHERERS", text:"Raccoglitori multipli"}
   {key:"#TR_CONFIG_FIREMAN_RETURNING", text:"Il pompiere rientra dopo aver spento l'incendio"}

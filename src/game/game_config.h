@@ -72,10 +72,8 @@ namespace game_features {
     extern game_feature gameui_rotate_manually;
     extern game_feature gameui_house_interior;
     extern game_feature gameplay_change_grandfestival;
-    extern game_feature gameplay_change_jealous_gods;
     extern game_feature gameplay_change_global_labour;
     extern game_feature gameplay_change_nobles_dont_provide_labor;
-    extern game_feature gameplay_change_school_walkers;
     extern game_feature gameplay_change_retire_at_60;
     extern game_feature gameplay_change_fixed_workers;
     extern game_feature gameplay_fixed_worker_percent;
@@ -136,7 +134,6 @@ namespace game_features {
     extern game_feature gameui_keep_camera_inertia;
     extern game_feature gameplay_change_understaffed_accept_goods;
     extern game_feature gameplay_change_multiple_temple_complexes;
-    extern game_feature gameplay_change_multiple_monuments;
     extern game_feature gameplay_change_soil_depletion;
     extern game_feature gameplay_change_multiple_gatherers;
     extern game_feature gameplay_change_wood_cutter_single_gatherer;

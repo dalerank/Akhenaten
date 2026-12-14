@@ -47,12 +47,12 @@ game_feature_groups = [
     }
     {
         id: "services", title: "#TR_CONFIG_HEADER_SERVICES",
-        features: ["gameplay_change_school_walkers", "gameplay_change_library_service_cap", "gameplay_change_dentist_service_cap",
+        features: ["gameplay_change_library_service_cap", "gameplay_change_dentist_service_cap",
                    "gameplay_change_dentist_toothache", "gameplay_change_physician_service_cap", "gameplay_change_apothecary_remake",
                    "gameplay_change_mortuary_service_cap", "gameplay_change_mortuary_linen_upkeep",
                    "gameplay_change_mortuary_mothballed_linen", "gameplay_conservatory_helps_dance_school",
                    "gameplay_juggler_school_one_walker", "gameplay_jewels_workshops_culture_bonus",
-                   "gameplay_change_jealous_gods", "gameplay_change_grandfestival", "gameplay_change_shrine_house_access"]
+                   "gameplay_change_grandfestival", "gameplay_change_shrine_house_access"]
     }
     {
         id: "industry", title: "#TR_CONFIG_HEADER_INDUSTRY",
@@ -89,8 +89,7 @@ game_feature_groups = [
                    "gameplay_change_architect_patrol_most_damaged", "gameplay_change_fireman_returning",
                    "gameplay_change_cart_speed_depends_quntity", "gameplay_change_cartpushers_yield_by_id",
                    "gameplay_change_enter_point_on_nearest_tile", "gameplay_building_road_closest",
-                   "gameplay_change_multiple_temple_complexes", "gameplay_change_multiple_monuments",
-                   "gameplay_change_statue_variants", "gameplay_change_guild_statue_service",
+                   "gameplay_change_multiple_temple_complexes", "gameplay_change_statue_variants", "gameplay_change_guild_statue_service",
                    "gameplay_change_mastaba_clay_delivery", "gameplay_sphinx_artisans"]
     }
     {
