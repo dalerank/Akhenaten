@@ -1,0 +1,245 @@
+require akhenaten
+require daslib/jobque_boost
+
+let MAP = "data/maps/m_000_nubt.map"
+let HIPPO_COUNT = 1000
+let TICKS = 100
+let THREADS = 4
+let SEARCH_RADIUS = 3
+let ACTION_IDLE = 18
+let ACTION_TO_WATER = 19
+let STEP_WAIT = 1
+
+struct Move {
+    id : int
+    to : int2
+}
+
+struct MoveBatch {
+    moves : array<Move>
+}
+
+struct FigureState {
+    id : int
+    action : int
+    wait : int
+    dest : int2
+    tile : int2
+}
+
+def is_water(tile : int2) : bool {
+    let terrain = map_terrain(tile)
+    return (terrain & TERRAIN_WATER) != 0 && (terrain & TERRAIN_DIKE) == 0
+}
+
+def sgn(x : int) : int {
+    return x > 0 ? 1 : (x < 0 ? -1 : 0)
+}
+
+def other_hippo_on(tile : int2; self_id : int) : bool {
+    var id = map_figure_at(tile)
+    var steps = 0
+    while (id != 0 && steps < MAX_FIGURES) {
+        let view = figure_view(id)
+        if (view == null) {
+            return false
+        }
+        if (view.id != self_id && view.alive && view.figure_type == FIGURE_HIPPO) {
+            return true
+        }
+        id = view.next_on_tile
+        steps++
+    }
+    return false
+}
+
+def hippo_decide(var f : Figure; var moves : array<Move>) {
+    if (figure_type(f) != FIGURE_HIPPO) {
+        return
+    }
+    let wait = int(f.wait_ticks)
+    if (wait > 0) {
+        f.wait_ticks = int16(wait - 1)
+        return
+    }
+    let tile = figure_tile(f)
+    if (int(f.action_state) == ACTION_TO_WATER) {
+        let dest = figure_destination(f)
+        if (tile == dest) {
+            f.action_state = int16(ACTION_IDLE)
+            f.wait_ticks = int16(4 + int(f.id) % 5)
+            return
+        }
+        moves |> push(Move(id = int(f.id), to = tile + int2(sgn(dest.x - tile.x), sgn(dest.y - tile.y))))
+        f.wait_ticks = int16(STEP_WAIT)
+        return
+    }
+    for (r in range(1, SEARCH_RADIUS + 1)) {
+        for (dy in range(-r, r + 1)) {
+            for (dx in range(-r, r + 1)) {
+                let t = tile + int2(dx, dy)
+                if (is_water(t) && !other_hippo_on(t, int(f.id))) {
+                    figure_set_destination(f, t)
+                    f.action_state = int16(ACTION_TO_WATER)
+                    f.wait_ticks = int16(0)
+                    return
+                }
+            }
+        }
+    }
+    f.action_state = int16(ACTION_IDLE)
+    f.wait_ticks = int16(4 + int(f.id) % 5)
+}
+
+def apply_moves(var moves : array<Move>) : int {
+    sort(moves) $(a, b) {
+        return a.id < b.id
+    }
+    for (m in moves) {
+        var f = figure_at(m.id)
+        if (f != null) {
+            figure_move(*f, m.to)
+        }
+    }
+    return length(moves)
+}
+
+def tick_threaded(ids : array<int>) : int {
+    var moves : array<Move>
+    let n = length(ids)
+    with_channel(THREADS) $(ch) {
+        for (t in range(THREADS)) {
+            let first = n * t / THREADS
+            let last = n * (t + 1) / THREADS
+            new_thread() @capture(:= ids, = first, = last, = ch) {
+                var batch : MoveBatch
+                for (i in range(first, last)) {
+                    var f = figure_at(ids[i])
+                    if (f != null) {
+                        hippo_decide(*f, batch.moves)
+                    }
+                }
+                ch |> push_clone(batch)
+                ch |> notify_and_release
+            }
+        }
+        ch |> for_each_clone() $(batch : MoveBatch#) {
+            for (m in batch.moves) {
+                moves |> push(Move(id = m.id, to = m.to))
+            }
+        }
+        ch |> join()
+    }
+    return apply_moves(moves)
+}
+
+def tick_single(ids : array<int>) : int {
+    var moves : array<Move>
+    for (id in ids) {
+        var f = figure_at(id)
+        if (f != null) {
+            hippo_decide(*f, moves)
+        }
+    }
+    return apply_moves(moves)
+}
+
+def spawn_empty_threads() {
+    with_channel(THREADS) $(ch) {
+        for (t in range(THREADS)) {
+            new_thread() @capture(= ch) {
+                ch |> notify_and_release
+            }
+        }
+        ch |> join()
+    }
+}
+
+def snapshot(ids : array<int>) : array<FigureState> {
+    var result : array<FigureState>
+    for (id in ids) {
+        let f = figure_at(id)
+        if (f != null) {
+            result |> push(FigureState(id = id, action = int((*f).action_state), wait = int((*f).wait_ticks),
+                dest = figure_destination(*f), tile = figure_tile(*f)))
+        }
+    }
+    return <- result
+}
+
+def restore(states : array<FigureState>) {
+    for (s in states) {
+        var f = figure_at(s.id)
+        if (f != null) {
+            if (figure_tile(*f) != s.tile) {
+                figure_move(*f, s.tile)
+            }
+            (*f).action_state = int16(s.action)
+            (*f).wait_ticks = int16(s.wait)
+            figure_set_destination(*f, s.dest)
+        }
+    }
+}
+
+[export]
+def main() : int {
+    if (!load_map(MAP)) {
+        print("could not load {MAP} (run from the repository root)\n")
+        return 1
+    }
+    let size = map_size()
+    var ids : array<int>
+    for (i in range(HIPPO_COUNT)) {
+        let id = figure_spawn(FIGURE_HIPPO, int2(1 + (i * 7) % (size.x - 2), 1 + (i * 13) % (size.y - 2)))
+        if (id != 0) {
+            ids |> push(id)
+        }
+    }
+    print("spawned {length(ids)} of {HIPPO_COUNT} hippos on a {size.x}x{size.y} map\n")
+    if (length(ids) != HIPPO_COUNT) {
+        return 1
+    }
+    let initial <- snapshot(ids)
+
+    var threaded_usec = 0
+    var spawn_usec = 0
+    var threaded_moves = 0
+    with_job_que() {
+        var t0 = ref_time_ticks()
+        for (tick in range(TICKS)) {
+            threaded_moves += tick_threaded(ids)
+        }
+        threaded_usec = get_time_usec(t0)
+
+        t0 = ref_time_ticks()
+        for (tick in range(TICKS)) {
+            spawn_empty_threads()
+        }
+        spawn_usec = get_time_usec(t0)
+    }
+    let threaded <- snapshot(ids)
+
+    restore(initial)
+    var single_moves = 0
+    let t1 = ref_time_ticks()
+    for (tick in range(TICKS)) {
+        single_moves += tick_single(ids)
+    }
+    let single_usec = get_time_usec(t1)
+    let single <- snapshot(ids)
+
+    var mismatches = 0
+    var moved = 0
+    for (a, b, s in threaded, single, initial) {
+        if (a.id != b.id || a.action != b.action || a.wait != b.wait || a.dest != b.dest || a.tile != b.tile) {
+            mismatches++
+        }
+        if (a.tile != s.tile) {
+            moved++
+        }
+    }
+    print("{TICKS} ticks x {length(ids)} hippos: {THREADS} threads {threaded_usec} us, single thread {single_usec} us, spawning {THREADS} empty threads per tick {spawn_usec} us\n")
+    print("{threaded_moves} moves applied ({single_moves} single-threaded), {moved} hippos off their start tile, {mismatches} mismatches between threaded and single-threaded\n")
+    let ok = mismatches == 0 && length(threaded) == length(single) && threaded_moves == single_moves && moved > 0
+    return ok ? 0 : 1
+}

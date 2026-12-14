@@ -59,7 +59,10 @@ endif()
 
 file(GLOB DAS_GLUE_FILES ${PROJECT_SOURCE_DIR}/src/das/*.cpp)
 
-set(DAS_EMBEDDED_DASLIB builtin)
+set(DAS_EMBEDDED_DASLIB
+    algorithm apply archive array_boost ast ast_boost builtin contracts jobque_boost macro_boost quote rtti
+    strings_boost templates templates_boost
+)
 list(TRANSFORM DAS_EMBEDDED_DASLIB PREPEND "${DAS_ROOT}/daslib/")
 list(TRANSFORM DAS_EMBEDDED_DASLIB APPEND ".das")
 cmrc_add_resource_library(

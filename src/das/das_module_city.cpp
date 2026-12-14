@@ -3,16 +3,63 @@
 
 #include "city/city_figures.h"
 #include "figure/figure.h"
+#include "grid/figure.h"
 #include "grid/grid.h"
 #include "grid/terrain.h"
 #include "io/gamestate/boilerplate.h"
 #include "scenario/scenario.h"
 
+#include <array>
+
+struct das_figure_view {
+    int32_t id = 0;
+
+    const figure& record() const { return *figure_get(id); }
+    das::int2 tile() const { return das::int2(record().tile.x(), record().tile.y()); }
+    int32_t type() const { return (int32_t)record().type; }
+    bool alive() const { return record().is_alive(); }
+    int32_t damage() const { return (int32_t)record().damage; }
+    int32_t next_on_tile() const { return (int32_t)record().next_figure; }
+};
+
 MAKE_TYPE_FACTORY(Figure, figure);
+MAKE_TYPE_FACTORY(FigureView, das_figure_view);
 
 namespace {
 
     struct das_city_bindings {
+        static const das_figure_view* figure_view(int32_t id) {
+            static const std::array<das_figure_view, MAX_FIGURES> views = [] {
+                std::array<das_figure_view, MAX_FIGURES> result{};
+                for (int i = 0; i < MAX_FIGURES; i++) {
+                    result[i].id = i;
+                }
+                return result;
+            }();
+            return (id > 0 && id < MAX_FIGURES) ? &views[id] : nullptr;
+        }
+
+        static int32_t map_figure_at(das::int2 t) {
+            const tile2i tile(t.x, t.y);
+            if (!tile.valid() || !map_grid_is_inside(tile, 1)) {
+                return 0;
+            }
+            return map_figure_id_get(tile);
+        }
+
+        static void figure_move(figure& f, das::int2 t) {
+            const tile2i tile(t.x, t.y);
+            if (!tile.valid() || !map_grid_is_inside(tile, 1)) {
+                return;
+            }
+            f.map_figure_remove();
+            f.previous_tile = f.tile;
+            f.tile = tile;
+            f.cc_coords.x = 15 * tile.x();
+            f.cc_coords.y = 15 * tile.y();
+            f.map_figure_add();
+        }
+
         static int32_t figure_type(const figure& f) { return (int32_t)f.type; }
 
         static das::int2 figure_tile(const figure& f) { return das::int2(f.tile.x(), f.tile.y()); }
@@ -68,6 +115,17 @@ namespace das {
         }
     };
 
+    struct FigureViewAnnotation : ManagedStructureAnnotation<das_figure_view, false, false> {
+        FigureViewAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("FigureView", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(id)>("id", "id");
+            addProperty<DAS_BIND_MANAGED_PROP(tile)>("tile", "tile");
+            addProperty<DAS_BIND_MANAGED_PROP(type)>("figure_type", "type");
+            addProperty<DAS_BIND_MANAGED_PROP(alive)>("alive", "alive");
+            addProperty<DAS_BIND_MANAGED_PROP(damage)>("damage", "damage");
+            addProperty<DAS_BIND_MANAGED_PROP(next_on_tile)>("next_on_tile", "next_on_tile");
+        }
+    };
+
 } // namespace das
 
 class Module_Akhenaten : public das::Module {
@@ -78,6 +136,7 @@ public:
         lib.addBuiltInModule();
 
         addAnnotation(new FigureAnnotation(lib));
+        addAnnotation(new FigureViewAnnotation(lib));
 
         addConstant(*this, "FIGURE_HIPPO", (int32_t)FIGURE_HIPPO);
         addConstant(*this, "MAX_FIGURES", (int32_t)MAX_FIGURES);
@@ -110,6 +169,15 @@ public:
         addExtern<DAS_BIND_FUN(das_city_bindings::load_map)>(*this, lib, "load_map", SideEffects::modifyExternal,
           "das_city_bindings::load_map")
           ->args({"path"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_view)>(*this, lib, "figure_view", SideEffects::accessExternal,
+          "das_city_bindings::figure_view")
+          ->args({"id"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::map_figure_at)>(*this, lib, "map_figure_at",
+          SideEffects::accessExternal, "das_city_bindings::map_figure_at")
+          ->args({"tile"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_move)>(*this, lib, "figure_move", SideEffects::modifyArgument,
+          "das_city_bindings::figure_move")
+          ->args({"f", "tile"});
     }
 };
 

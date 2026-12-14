@@ -141,6 +141,7 @@ das_vm_t& das_vm() {
 
 int das_vm_t::run_file(pcstr path) {
     NEED_ALL_DEFAULT_MODULES;
+    NEED_MODULE(Module_JobQue);
     NEED_MODULE(Module_Akhenaten);
     das::Module::Initialize();
     das::setDasRoot(embedded_das_root);
