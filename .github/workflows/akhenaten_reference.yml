@@ -1,0 +1,130 @@
+name: Akhenaten mission references
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Linux / build
+    runs-on: ubuntu-22.04
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        fetch-depth: 0
+    - name: Install dependencies
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y cmake build-essential libgl1-mesa-dev libssl-dev libasound2-dev libpulse-dev meson ninja-build nasm
+    - name: Configure and build
+      run: |
+        cmake --preset linux-gcc-release-make
+        cmake --build --preset linux-gcc-release-make --target akhenaten -- -j$(nproc)
+    - name: Upload executable
+      uses: actions/upload-artifact@v4
+      with:
+        name: akhenaten-reference-exe
+        path: build/akhenaten
+        if-no-files-found: error
+        retention-days: 1
+
+  reference:
+    name: Linux / ${{ matrix.test }}
+    needs: build
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        test:
+        - 504_reference_m000_nubt
+    env:
+      TEST: ${{ matrix.test }}
+      USER_DIR: reference
+    steps:
+    - uses: actions/checkout@v6
+    - name: Install runtime libraries
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y libgl1-mesa-dev libssl-dev libasound2-dev libpulse-dev
+    - name: Download executable
+      uses: actions/download-artifact@v4
+      with:
+        name: akhenaten-reference-exe
+        path: build
+    - name: Run reference playthrough
+      id: run
+      timeout-minutes: 30
+      env:
+        SDL_VIDEODRIVER: dummy
+        SDL_AUDIODRIVER: dummy
+      run: |
+        chmod +x build/akhenaten
+        set +e
+        ./build/akhenaten --integraltests --integraltest-only "$TEST" --user-dir "$USER_DIR" --nocrashdlg --no-logo --no-resource --nosound --window --size 800x600
+        echo "rc=$?" >> "$GITHUB_OUTPUT"
+        exit 0
+    - name: Render summary
+      id: verdict
+      if: always()
+      env:
+        RC: ${{ steps.run.outputs.rc }}
+      run: |
+        mission=${TEST#*_reference_}
+        mission=${mission%%_*}
+        log="$USER_DIR/akhenaten-log.txt"
+        shopt -s nullglob
+        files=("$USER_DIR"/results/*.result)
+        status=""
+        reason=""
+        ms=""
+        if [ ${#files[@]} -eq 1 ]; then
+          status=$(sed -n 's/^status=//p' "${files[0]}")
+          reason=$(sed -n 's/^reason=//p' "${files[0]}")
+          ms=$(sed -n 's/^ms=//p' "${files[0]}")
+        elif [ ${#files[@]} -gt 1 ]; then
+          reason="'$TEST' selected ${#files[@]} tests, expected one"
+        else
+          reason="no result file, exit code ${RC:-none (killed or timed out)}"
+        fi
+        result=""
+        last_month=""
+        if [ -f "$log" ]; then
+          result=$(grep -E "^\[ref:$mission\] result " "$log" | tail -n 1 | sed -E "s/^\[ref:$mission\] result //" || true)
+          last_month=$(grep -E "^\[ref:$mission\] month=" "$log" | tail -n 1 || true)
+        fi
+        won_month=$(printf '%s\n' "$result" | sed -nE 's/^won_month=([0-9]+).*/\1/p')
+        time=""
+        if [ -n "$ms" ]; then
+          time=" in $(awk -v ms="$ms" 'BEGIN { printf "%.1f", ms / 1000 }') s"
+        fi
+        if [ "$RC" = "0" ] && [ "$status" = "PASS" ] && [ -n "$won_month" ]; then
+          echo "ok=1" >> "$GITHUB_OUTPUT"
+          echo "- **$mission** \`$TEST\`: won month **$won_month** (${result#won_month=$won_month }), PASS$time" >> "$GITHUB_STEP_SUMMARY"
+        else
+          echo "ok=0" >> "$GITHUB_OUTPUT"
+          [ -n "$result" ] || result="no result line"
+          [ -n "$status" ] || status="FAIL"
+          [ -n "$reason" ] || reason="exit code ${RC:-none}"
+          echo "- **$mission** \`$TEST\`: **${result}**, $status$time: $reason" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$last_month" ]; then
+            printf '\n  ```\n  %s\n  ```\n' "$last_month" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "::error title=reference $mission::$result; $reason"
+        fi
+    - name: Upload log and results
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: akhenaten-reference-${{ matrix.test }}
+        path: |
+          ${{ env.USER_DIR }}/akhenaten-log.txt
+          ${{ env.USER_DIR }}/results/
+        retention-days: 14
+    - name: Fail if the reference was not won
+      if: always() && steps.verdict.outputs.ok != '1'
+      run: |
+        echo "$TEST: reference playthrough not won (exit code ${{ steps.run.outputs.rc }})"
+        exit 1
