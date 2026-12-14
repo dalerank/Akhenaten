@@ -173,3 +173,65 @@ void city_overlay_disease::get_tooltip_for_building(tooltip_context* c, const bu
 
     tooltip = house ? overlay_disease_risk::og_tooltip(*house) : xstring(ui::str(66, disease_tooltip_none));
 }
+
+bool city_overlay_malaria::remake_active_case(const building* b) {
+    return (b->has_plague || b->disease_days > 0) && b->malaria_risk > 0;
+}
+
+int city_overlay_malaria::get_column_height(const building* b) const {
+    if (!b || !b->is_valid()) {
+        return COLUMN_TYPE_NONE;
+    }
+
+    if (overlay_disease_risk::remake()) {
+        constexpr int sick_height = 10;
+        if (b->prev_part_building_id || !remake_active_case(b)) {
+            return COLUMN_TYPE_NONE;
+        }
+        return sick_height;
+    }
+
+    constexpr int risk_per_segment = 100;
+    building_house* house = overlay_disease_risk::house(b);
+    return house ? house->runtime_data().malaria_risk / risk_per_segment : COLUMN_TYPE_NONE;
+}
+
+void city_overlay_malaria::get_tooltip_for_building(tooltip_context* c, const building* b, xstring& tooltip) {
+    if (!b || !b->is_valid()) {
+        return;
+    }
+
+    if (overlay_disease_risk::remake()) {
+        if (remake_active_case(b)) {
+            tooltip = localization().xtext_from_key("#health_diseased");
+        }
+        return;
+    }
+
+    enum {
+        malaria_tooltip_none = 136,
+        malaria_tooltip_low = 137,
+        malaria_tooltip_medium = 138,
+        malaria_tooltip_high = 139,
+        malaria_tooltip_very_high = 140,
+    };
+    constexpr int risk_per_tenth = 10;
+    constexpr int very_high_above = 84;
+    constexpr int high_above = 59;
+    constexpr int medium_above = 44;
+    constexpr int low_above = 0;
+
+    building_house* house = overlay_disease_risk::house(b);
+    const int risk = house ? house->runtime_data().malaria_risk / risk_per_tenth : 0;
+    int text = malaria_tooltip_none;
+    if (risk > very_high_above) {
+        text = malaria_tooltip_very_high;
+    } else if (risk > high_above) {
+        text = malaria_tooltip_high;
+    } else if (risk > medium_above) {
+        text = malaria_tooltip_medium;
+    } else if (risk > low_above) {
+        text = malaria_tooltip_low;
+    }
+    tooltip = ui::str(66, text);
+}

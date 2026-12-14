@@ -19,41 +19,6 @@ function malaria_is_active_case(building) {
     return building.malaria_risk > 0
 }
 
-[es=(overlay_malaria, get_tooltip_for_building)]
-function malaria_building_tooltip(ev) {
-    var building = city.get_building(ev.bid)
-    if (!building || !building.valid) {
-        return
-    }
-
-    // Active-malaria overlay: tooltip only for active cases.
-    // Risk-level strings belong to OVERLAY_MALARIA_RISK.
-    if (malaria_is_active_case(building)) {
-        city.overlay_tooltip = "#health_diseased"
-    }
-}
-
-[es=(overlay_malaria, get_column_height)]
-function malaria_building_column_height(ev) {
-    var building = city.get_building(ev.bid)
-    if (!building || !building.valid) {
-        city.overlay_column_height = -1
-        return
-    }
-
-    if (building.prev_part_building_id) {
-        city.overlay_column_height = -1
-        return
-    }
-
-    if (malaria_is_active_case(building)) {
-        city.overlay_column_height = 10
-        return
-    }
-
-    city.overlay_column_height = -1
-}
-
 [es=(overlay_malaria, show_building)]
 function malaria_show_building(ev) {
     var building = city.get_building(ev.bid)
