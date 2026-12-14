@@ -6,12 +6,14 @@
 #include "city/city_labor.h"
 #include "city/city_maintenance.h"
 #include "core/calc.h"
+#include "figure/figure.h"
 #include "figure/formation.h"
 #include "game/game_events.h"
 #include "game/reference_playthrough.h"
 #include "grid/routing/routing.h"
 #include "scenario/invasion_auto_resolve.h"
 
+#include <algorithm>
 #include <vector>
 
 static void reference_governor_subscribe_events() {
@@ -36,6 +38,7 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _defending = false;
     _shortage_days = 0;
     _damage.clear();
+    _resting.clear();
 }
 
 void reference_governor_t::stop() {
@@ -156,28 +159,46 @@ void reference_governor_t::check_defense(reference_playthrough_t& ref) {
     const bool engaged = _defending;
     _defending = true;
     for (formation* m : companies) {
+        const auto resting = std::find(_resting.begin(), _resting.end(), m->id);
+        if (m->has_low_morale() || m->morale < _rules.defend_min_morale) {
+            if (resting == _resting.end() && _resting.size() < _resting.capacity()) {
+                _resting.push_back(m->id);
+                if (!m->is_at_fort && m->standard_tile != m->home) {
+                    events::emit(event_player_formation_return_home{m->id});
+                    report(ref, "defend", "company %d back to fort, morale %d", m->batalion_id, m->morale);
+                }
+            }
+            continue;
+        }
+        if (resting != _resting.end()) {
+            _resting.erase(resting);
+        }
         routing().calculate_distances(m->home);
-        formation* target = nullptr;
+        bool found = false;
+        tile2i target;
         int best = 0;
         for (formation* enemy : enemies) {
-            if (routing().distance(enemy->tile) <= 0 || invasion_auto_resolve_target_blocked(enemy->tile)) {
-                continue;
-            }
-            const int distance = calc_maximum_distance(m->tile, enemy->tile);
-            if (!target || distance < best) {
-                target = enemy;
-                best = distance;
+            for (figure* f : enemy->valid_figures()) {
+                const tile2i tile = f->tile;
+                if (routing().distance(tile) <= 0 || invasion_auto_resolve_target_blocked(tile)) {
+                    continue;
+                }
+                const int distance = calc_maximum_distance(m->tile, tile);
+                if (!found || distance < best) {
+                    found = true;
+                    target = tile;
+                    best = distance;
+                }
             }
         }
-        if (!target || m->has_low_morale()) {
+        if (!found) {
             continue;
         }
-        if (engaged && !m->is_at_fort
-            && calc_maximum_distance(m->standard_tile, target->tile) <= _rules.retarget_distance) {
+        if (engaged && !m->is_at_fort && calc_maximum_distance(m->standard_tile, target) <= _rules.retarget_distance) {
             continue;
         }
-        events::emit(event_player_formation_move_to{m->id, target->tile});
-        report(ref, "defend", "company %d sent at %d,%d", m->batalion_id, target->tile.x(), target->tile.y());
+        events::emit(event_player_formation_move_to{m->id, target});
+        report(ref, "defend", "company %d sent at %d,%d", m->batalion_id, target.x(), target.y());
     }
 }
 

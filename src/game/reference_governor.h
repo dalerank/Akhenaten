@@ -16,10 +16,12 @@ struct reference_governor_rules_t {
     int import_pause_below;
     int import_resume_above;
     int defend_city;
+    int defend_min_morale;
     int retarget_distance;
 };
 ANK_CONFIG_STRUCT(reference_governor_rules_t, fire_cover_radius, collapse_cover_radius, place_radius, reclear_ruins,
-  shortage_unemployment, shortage_days, import_pause_below, import_resume_above, defend_city, retarget_distance)
+  shortage_unemployment, shortage_days, import_pause_below, import_resume_above, defend_city, defend_min_morale,
+  retarget_distance)
 
 class reference_playthrough_t;
 
@@ -54,4 +56,5 @@ private:
     bool _defending = false;
     int _shortage_days = 0;
     svector<damage_t, 32> _damage;
+    svector<int, 8> _resting;
 };

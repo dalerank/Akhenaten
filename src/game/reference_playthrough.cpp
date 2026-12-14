@@ -527,6 +527,37 @@ void reference_playthrough_t::clear_site(const reference_row_t& row) {
     log("cleared %s %s cost=%d", row.name.c_str(), date().c_str(), funds - city_finance().treasury());
 }
 
+void reference_playthrough_t::restore_roads(const reference_row_t& lost) {
+    tile2i from;
+    tile2i to;
+    site_area(lost, from, to);
+    for (size_t i = 0; i < _data.plan.size(); ++i) {
+        const reference_row_t& road = _data.plan[i];
+        if (road.action != "road" || !_rows[i].done) {
+            continue;
+        }
+        tile2i road_from;
+        tile2i road_to;
+        site_area(road, road_from, road_to);
+        bool missing = false;
+        for (int y = std::max(from.y(), road_from.y()); y <= std::min(to.y(), road_to.y()); ++y) {
+            for (int x = std::max(from.x(), road_from.x()); x <= std::min(to.x(), road_to.x()); ++x) {
+                missing |= !map_terrain_is(tile2i(x, y), TERRAIN_ROAD);
+            }
+        }
+        if (!missing || !enter_build_mode(BUILDING_ROAD)) {
+            continue;
+        }
+        const int funds = city_finance().treasury();
+        const xstring err = place_road(road);
+        exit_build_mode();
+        if (err.empty()) {
+            log("restored %s for %s %s cost=%d", road.name.c_str(), lost.name.c_str(), date().c_str(),
+              funds - city_finance().treasury());
+        }
+    }
+}
+
 xstring reference_playthrough_t::run_row(const reference_row_t& row, row_state& state) {
     if (row.action == "set_tax") {
         events::emit(event_finance_change_tax{row.value - city_taxes().tax_percentage});
@@ -630,10 +661,7 @@ bool reference_playthrough_t::row_builds(const reference_row_t& row) const {
     return row.action == "road" || row.action == "lots" || row.action == "decor" || row.action == "build";
 }
 
-bool reference_playthrough_t::site_flooded(const reference_row_t& row) const {
-    if (!row_builds(row)) {
-        return false;
-    }
+void reference_playthrough_t::site_area(const reference_row_t& row, tile2i& from, tile2i& to) const {
     int x0 = row.x;
     int y0 = row.y;
     int x1 = row.x;
@@ -651,15 +679,35 @@ bool reference_playthrough_t::site_flooded(const reference_row_t& row) const {
         x1 = row.x + size - 1;
         y1 = row.y + size - 1;
     }
-    for (int y = y0; y <= y1; ++y) {
-        for (int x = x0; x <= x1; ++x) {
-            const tile2i tile(x, y);
-            if (map_terrain_is(tile, TERRAIN_FLOODPLAIN) && map_terrain_is(tile, TERRAIN_WATER)) {
+    from = tile2i(x0, y0);
+    to = tile2i(x1, y1);
+}
+
+template <typename Test>
+bool reference_playthrough_t::site_any(const reference_row_t& row, Test test) const {
+    if (!row_builds(row)) {
+        return false;
+    }
+    tile2i from;
+    tile2i to;
+    site_area(row, from, to);
+    for (int y = from.y(); y <= to.y(); ++y) {
+        for (int x = from.x(); x <= to.x(); ++x) {
+            if (test(tile2i(x, y))) {
                 return true;
             }
         }
     }
     return false;
+}
+
+bool reference_playthrough_t::site_flooded(const reference_row_t& row) const {
+    return site_any(row,
+      [](tile2i tile) { return map_terrain_is(tile, TERRAIN_FLOODPLAIN) && map_terrain_is(tile, TERRAIN_WATER); });
+}
+
+bool reference_playthrough_t::site_ruined(const reference_row_t& row) const {
+    return site_any(row, [](tile2i tile) { return map_terrain_is(tile, TERRAIN_BUILDING | TERRAIN_RUBBLE); });
 }
 
 bool reference_playthrough_t::play_rows() {
@@ -670,7 +718,10 @@ bool reference_playthrough_t::play_rows() {
             continue;
         }
         if (state.lost) {
-            clear_site(row);
+            if (site_ruined(row)) {
+                clear_site(row);
+            }
+            restore_roads(row);
             state.lost = _governor.reclears_ruins();
         }
         xstring err = run_row(row, state);

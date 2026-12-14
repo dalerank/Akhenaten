@@ -101,9 +101,14 @@ private:
     xstring release_reserve(xstring kind);
     int row_index(xstring name) const;
     bool row_builds(const reference_row_t& row) const;
+    void site_area(const reference_row_t& row, tile2i& from, tile2i& to) const;
+    template <typename Test>
+    bool site_any(const reference_row_t& row, Test test) const;
     bool site_flooded(const reference_row_t& row) const;
+    bool site_ruined(const reference_row_t& row) const;
     bool triggered(const reference_row_t& row) const;
     void clear_site(const reference_row_t& row);
+    void restore_roads(const reference_row_t& lost);
     xstring run_row(const reference_row_t& row, row_state& state);
     bool ready(const reference_row_t& row, const row_state& state) const;
     bool play_rows();
