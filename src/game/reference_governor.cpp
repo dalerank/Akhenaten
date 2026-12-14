@@ -15,6 +15,7 @@
 #include "city/city_maintenance.h"
 #include "city/city_resource.h"
 #include "city/city_resource_handle.h"
+#include "city/city_taxes.h"
 #include "core/calc.h"
 #include "empire/empire.h"
 #include "figure/figure.h"
@@ -496,8 +497,30 @@ void reference_governor_t::check_services(reference_playthrough_t& ref) {
     }
 }
 
+void reference_governor_t::check_tax(reference_playthrough_t& ref) {
+    if (!_rules.tax_max) {
+        return;
+    }
+    const int funds = city_finance().treasury();
+    const int rate = city_taxes().tax_percentage;
+    int delta = 0;
+    if (funds < _rules.tax_raise_below && rate < _rules.tax_max) {
+        delta = 1;
+    } else if (funds > _rules.tax_lower_above && rate > _rules.tax_min) {
+        delta = -1;
+    }
+    if (delta) {
+        events::emit(event_finance_change_tax{delta});
+        report(ref, "tax", "rate %d -> %d funds=%d", rate, rate + delta, funds);
+    }
+}
+
 void reference_governor_t::monthly(reference_playthrough_t& ref) {
-    if (!_active || !_rules.services_every) {
+    if (!_active) {
+        return;
+    }
+    check_tax(ref);
+    if (!_rules.services_every) {
         return;
     }
     const auto& win = scenario().win_criteria;
