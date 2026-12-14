@@ -340,7 +340,13 @@ void js_call_event_handlers(const xstring &event_name, const bvariant_map &objec
             ok = js_vm_trypcall(J, 1);
         }
         if (!ok) {
-            logs::error("Fatal error on call function %s", funcname);
+            logs::error("JS handler %s of %s failed, dropped until the scripts reload", funcname, event_name.c_str());
+            auto registered = event_type_handlers.find(event_name);
+            if (registered != event_type_handlers.end()) {
+                auto& names = registered->second;
+                names.erase(std::remove(names.begin(), names.end(), handlerName), names.end());
+            }
+            js_vm_reset_error();
         }
 
         int current_top = J->gettop();

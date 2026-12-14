@@ -4,6 +4,8 @@
 #include "utf.h"
 #include "regexp.h"
 
+#include <limits.h>
+
 js_StringNode empty_string = js_intern("");
 
 static const char *checkstring(js_State *J, int idx)
@@ -293,6 +295,28 @@ static void Sp_trim(js_State *J)
 	while (e > s && istrim(e[-1]))
 		--e;
     js_pushlstring(J, s, static_cast<int>(e - s));
+}
+
+static void Sp_repeat(js_State* J) {
+    const char* s = checkstring(J, 0);
+    const int count = js_tointeger(J, 1);
+    const size_t n = strlen(s);
+    if (count <= 0 || n == 0 || n * (size_t)count >= (size_t)INT_MAX) {
+        J->pushstring("");
+        return;
+    }
+
+    char* out = (char*)js_malloc(J, n * count + 1);
+    if (js_try(J)) {
+        js_free(J, out);
+        js_throw(J);
+    }
+    for (int i = 0; i < count; ++i)
+        memcpy(out + n * i, s, n);
+    out[n * count] = 0;
+    J->pushstring(out);
+    js_endtry(J);
+    js_free(J, out);
 }
 
 static void S_fromCharCode(js_State *J)
@@ -691,7 +715,8 @@ void jsB_initstring(js_State *J)
 
 		/* ES5 */
         jsB_propf(J, js_intern("String.prototype.trim"), Sp_trim, 0);
-	}
+        jsB_propf(J, js_intern("String.prototype.repeat"), Sp_repeat, 1);
+    }
     J->newcconstructor(jsB_String, jsB_new_String, js_intern("String"), 0); /* 1 */
 	{
         jsB_propf(J, js_intern("String.fromCharCode"), S_fromCharCode, 0); /* 1 */
