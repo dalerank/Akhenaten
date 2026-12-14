@@ -1,4 +1,5 @@
-set(DAS_ROOT "${PROJECT_SOURCE_DIR}/src/das/dascript")
+get_filename_component(DAS_SOURCE_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
+set(DAS_ROOT "${DAS_SOURCE_ROOT}/src/das/dascript")
 
 file(GLOB DAS_LIB_FILES
     ${DAS_ROOT}/src/ast/*.cpp
@@ -45,10 +46,22 @@ if (WIN32)
     target_link_libraries(dascript PUBLIC dbghelp ws2_32 mswsock advapi32 rpcrt4)
 endif()
 
+if (IOS OR ANDROID)
+    target_compile_definitions(dascript PUBLIC DAS_USE_BASE_CRASH_HANDLER=0)
+endif()
+
+if (ANDROID_ABI STREQUAL "armeabi-v7a")
+    target_compile_definitions(dascript PUBLIC _TARGET_SIMD_SCALAR=1)
+endif()
+
 if (MSVC)
     target_compile_definitions(dascript PUBLIC _CRT_SECURE_NO_WARNINGS ITS_PLATFORM_WIN32=1)
     target_compile_options(dascript PRIVATE /bigobj /W0)
     set_source_files_properties(${DAS_ROOT}/src/builtin/module_builtin_ast_serialize.cpp PROPERTIES COMPILE_FLAGS "/EHsc")
+elseif (EMSCRIPTEN)
+    target_compile_definitions(dascript PUBLIC _EMSCRIPTEN_VER PRIVATE _GNU_SOURCE)
+    target_compile_options(dascript PRIVATE -w -fno-strict-aliasing -fwrapv)
+    set_source_files_properties(${DAS_ROOT}/src/builtin/module_builtin_ast_serialize.cpp PROPERTIES COMPILE_FLAGS "-fexceptions -fignore-exceptions")
 else()
     target_compile_options(dascript PRIVATE -w -fno-strict-aliasing -fwrapv)
     set_source_files_properties(${DAS_ROOT}/src/builtin/module_builtin_ast_serialize.cpp PROPERTIES COMPILE_FLAGS "-fexceptions")
@@ -57,7 +70,7 @@ else()
     endif()
 endif()
 
-file(GLOB DAS_GLUE_FILES ${PROJECT_SOURCE_DIR}/src/das/*.cpp)
+file(GLOB DAS_GLUE_FILES ${DAS_SOURCE_ROOT}/src/das/*.cpp)
 
 set(DAS_EMBEDDED_DASLIB
     algorithm apply archive array_boost ast ast_boost builtin contracts jobque_boost macro_boost quote rtti

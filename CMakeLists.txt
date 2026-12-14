@@ -32,7 +32,7 @@ endif()
 message(STATUS "OPTION_ENABLE_TRACY: ${OPTION_ENABLE_TRACY}")
 message(STATUS "OPTION_STEAMDECK: ${OPTION_STEAMDECK}")
 message(STATUS "OPTION_ENABLE_INNOEXTRACT: ${OPTION_ENABLE_INNOEXTRACT}")
-option(OPTION_ENABLE_DAS "Embed the daScript (das) runtime, --das-run" OFF)
+option(OPTION_ENABLE_DAS "Embed the daScript (das) runtime, --das-run" ON)
 message(STATUS "OPTION_ENABLE_DAS: ${OPTION_ENABLE_DAS}")
 
 if (OPTION_STEAMDECK)

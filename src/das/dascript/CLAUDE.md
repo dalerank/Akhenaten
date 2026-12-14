@@ -11,8 +11,16 @@ into the exe and served from memory under the virtual root `das_embedded`; add a
 Left out: upstream CMake, tests, examples, tutorials, doc, utils (AOT), modules, tools, web,
 benchmarks, `src/misc/alloc_tracker_overrides.cpp`, `src/misc/aot_stub.cpp`, `.md` notes.
 
-Built only with `-DOPTION_ENABLE_DAS=ON`, as the static library `dascript` from
-`cmake/BuildDaScript.cmake` with its own flags; our glue is `src/das/*.cpp` (non-recursive glob).
+Built on every platform (`OPTION_ENABLE_DAS` is ON by default; the Android gradle project includes it too),
+as the static library `dascript` from `cmake/BuildDaScript.cmake` with its own flags; our glue is
+`src/das/*.cpp` (non-recursive glob).
+Platform notes: `module_builtin_ast_serialize.cpp` is the only file with C++ exceptions (`/EHsc`, `-fexceptions`;
+on emscripten `-fignore-exceptions` too, so the ASYNCIFY web build gets no exception-catching code and a
+serializer error aborts); emscripten also defines `_EMSCRIPTEN_VER` (upstream's wasm switch: binds 32-bit
+`unsigned long`) and `_GNU_SOURCE` (`ACCESSPERMS` under `--std=c++17`); armeabi-v7a uses the scalar vecmath
+(`_TARGET_SIMD_SCALAR`, the NEON path is aarch64-only); iOS and Android build without the das crash handler
+(`DAS_USE_BASE_CRASH_HANDLER=0`; Android API 21 has no `backtrace`). Our only source patch for a platform:
+`builtin_system` in `module_builtin_fio.cpp` reports an error on iOS, where `system()` is unavailable.
 `.clang-format` here disables formatting; `tools/check_layers.cpp` skips this folder.
 The parser `.cpp`/`.hpp` files are generated from the grammar by bison/flex, which the build does not run:
 after a grammar change, regenerate them and commit both.

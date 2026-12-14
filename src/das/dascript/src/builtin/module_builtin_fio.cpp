@@ -363,6 +363,9 @@ namespace das {
 #include <unistd.h>         // isatty, STDOUT_FILENO
 #include <sys/ioctl.h>      // TIOCGWINSZ
 #endif
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
 
 #include <filesystem>
 #include <fstream>
@@ -2267,7 +2270,12 @@ namespace das {
             context->throw_error_at(at, "system of null");
             return -1;
         }
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+        context->throw_error_at(at, "system is not available on iOS");
+        return -1;
+#else
         return system(cmd);
+#endif
     }
 
     char * get_full_file_name ( const char * path, Context * context, LineInfoArg * at ) {

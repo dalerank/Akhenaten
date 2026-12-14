@@ -51,8 +51,9 @@ Engine `data/` ships inside the app bundle. The iOS build cannot be built or run
 ```
 -DOPTION_ENABLE_TRACY=OFF    # disable Tracy profiler
 -DCMAKE_BUILD_TYPE=Debug     # force debug
--DOPTION_ENABLE_DAS=ON       # embed the daScript (das) runtime, adds --das-run; OFF by default. The daslib modules
-                             # listed in DAS_EMBEDDED_DASLIB (cmake/BuildDaScript.cmake) are embedded in the exe
+-DOPTION_ENABLE_DAS=OFF      # drop the daScript (das) runtime and --das-run; ON by default on every platform
+                             # (the Android gradle build always has it). The daslib modules listed in
+                             # DAS_EMBEDDED_DASLIB (cmake/BuildDaScript.cmake) are embedded in the exe
 ```
 
 ### Adding a new source file
@@ -104,7 +105,7 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 --editor              start in the scenario editor (dev-only; blank map, bypasses main menu)
 --load-map PATH       load a .map straight into the city, bypassing the main menu
 --screenshot-dir PATH directory for screenshots (created if missing; default: working dir)
---das-run PATH        only with -DOPTION_ENABLE_DAS=ON: compile the das file, run its main() : int, log and exit with it
+--das-run PATH        (absent with -DOPTION_ENABLE_DAS=OFF) compile the das file, run its main() : int, log and exit with it
                       (the das smokes are tests/das/*.das, run from the repository root)
 --logjsfiles          log which JS files are opened
 --log-js-handlers     log when JS event handlers are registered

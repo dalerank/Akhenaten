@@ -12,6 +12,7 @@ project(akhenaten)
 # CMakeRC: generate cmrc/cmrc.hpp headers.
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../cmake")
 include("${CMAKE_MODULE_PATH}/CMakeRC.cmake")
+include("${CMAKE_MODULE_PATH}/BuildDaScript.cmake")
 
 # Prebuilt third-party libraries.
 set(PREBUILT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../prebuilt")
@@ -146,6 +147,7 @@ set(SOURCE_FILES
     ${LAME_FILES}
     ${MUJS_FILES}
     ${IMGUI_FILES}
+    ${DAS_GLUE_FILES}
 )
 
 # Embedded resources (CMRC).
@@ -208,6 +210,7 @@ string(TIMESTAMP GAME_BUILD_DATE "%Y-%m-%d" UTC)
 string(TIMESTAMP GAME_BUILD_TIME "%H:%M:%S" UTC)
 target_compile_definitions(akhenaten PRIVATE
     ANDROID_BUILD=ON
+    GAME_HAVE_DAS
     GAME_BUILD_NUMBER=0
     "GAME_BUILD_DATE=\"${GAME_BUILD_DATE}\""
     "GAME_BUILD_TIME=\"${GAME_BUILD_TIME}\""
@@ -227,6 +230,8 @@ target_compile_options(akhenaten PRIVATE
 # Link prebuilt and system libraries.
 target_link_libraries(akhenaten
     akhenaten::rc
+    dascript
+    akhenaten::das_daslib
     ${PREBUILT_LIB_DIR}/libSDL2-static.a
     ${PREBUILT_LIB_DIR}/libSDL2_mixer.a
     ${PREBUILT_LIB_DIR}/libzlibstatic.a
