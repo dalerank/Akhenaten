@@ -51,6 +51,8 @@ Engine `data/` ships inside the app bundle. The iOS build cannot be built or run
 ```
 -DOPTION_ENABLE_TRACY=OFF    # disable Tracy profiler
 -DCMAKE_BUILD_TYPE=Debug     # force debug
+-DOPTION_ENABLE_DAS=ON       # embed the daScript (das) runtime, adds --das-run; OFF by default. The daslib modules
+                             # listed in DAS_EMBEDDED_DASLIB (cmake/BuildDaScript.cmake) are embedded in the exe
 ```
 
 ### Adding a new source file
@@ -315,4 +317,5 @@ src/
 └── platform/     platform-specific code (Android, Vita, Switch)
 ```
 (`bzip/`, `lame/`, `lzma/` are vendored third-party sources — don't edit them.
-`mujs/` is vendored too, but it is a fork we actively modify — see `src/mujs/CLAUDE.md`.)
+`mujs/` is vendored too, but it is a fork we actively modify — see `src/mujs/CLAUDE.md`.
+`das/dascript/` is vendored daScript v0.6.5, also a fork we modify — see `src/das/dascript/CLAUDE.md`.)

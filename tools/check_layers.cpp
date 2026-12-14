@@ -58,7 +58,7 @@ static const std::set<std::string> INFRASTRUCTURE = {
   "platform/platform.h",
 };
 
-static const std::set<std::string> IGNORED_DIRS = {"mujs", "lame", "bzip", "lzma", "scripts"};
+static const std::set<std::string> IGNORED_DIRS = {"mujs", "lame", "bzip", "lzma", "scripts", "dascript"};
 
 static std::map<std::string, int> g_rank;
 static std::map<std::string, std::string> g_layer_name;
@@ -99,7 +99,7 @@ static std::set<std::string> collect() {
       it.increment(ec)) {
         const std::string rel = fs::relative(it->path(), g_src, ec).generic_string();
         if (it->is_directory(ec)) {
-            if (IGNORED_DIRS.count(top_dir(rel))) {
+            if (IGNORED_DIRS.count(top_dir(rel)) || IGNORED_DIRS.count(it->path().filename().string())) {
                 it.disable_recursion_pending();
             }
             continue;
