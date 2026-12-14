@@ -196,10 +196,15 @@ void city_overlay::draw_overlay_column(e_column_color color, vec2i pixel, int he
     if (color == COLUMN_COLOR_NONE) {
         switch (column_style) {
         case COLUMN_TYPE_RISK:
-            if (height <= 5) { color = COLUMN_COLOR_PLAIN; }
-            else if (height < 7) { color = COLUMN_COLOR_YELLOW; }
-            else if (height < 9) { color = COLUMN_COLOR_ORANGE; }
-            else { color = COLUMN_COLOR_RED; }
+            if (height < 5) {
+                color = COLUMN_COLOR_PLAIN;
+            } else if (height < 7) {
+                color = COLUMN_COLOR_YELLOW;
+            } else if (height < 9) {
+                color = COLUMN_COLOR_ORANGE;
+            } else {
+                color = COLUMN_COLOR_RED;
+            }
             break;
 
         case COLUMN_TYPE_POSITIVE:
