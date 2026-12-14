@@ -702,8 +702,11 @@ int figure_market_buyer::take_food_from_storage(building* market, building* b) {
 
         const int max_units = (inv == 0 ? 700 : 600) - market_units;
         const int max_num_loads = max_units / 100;
-        const int num_loads = std::clamp(storage_units / 100, 0, max_num_loads);
+        if (max_num_loads <= 0) {
+            return 0;
+        }
 
+        const int num_loads = og_stock_loads(storage_units, max_num_loads);
         if (num_loads <= 0) {
             return 0;
         }
@@ -727,7 +730,7 @@ int figure_market_buyer::take_food_from_storage(building* market, building* b) {
                 continue;
             }
             e_resource res = city_resource().allowed_foods(foodi);
-            if (!res || storage->amount(res) < 100) {
+            if (!res || storage->amount(res) < bazaar->current_params().minimal_pick_food_amount) {
                 continue;
             }
             const int stock = bazaar->runtime_data().inventory[foodi].value;
