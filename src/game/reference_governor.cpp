@@ -134,7 +134,7 @@ void reference_governor_t::check_defense(reference_playthrough_t& ref) {
             return;
         }
         if (!m->own_batalion) {
-            if (!invasion_auto_resolve().is_formation_frozen(m)) {
+            if (!invasion_auto_resolve().is_formation_frozen(m) && !m->valid_figures().empty()) {
                 enemies.push_back(m);
             }
         } else if (!m->in_distant_battle && m->request_event_id < 0 && !m->cursed_by_seth) {
@@ -148,7 +148,7 @@ void reference_governor_t::check_defense(reference_playthrough_t& ref) {
         }
         _defending = false;
         for (formation* m : companies) {
-            if (!m->is_at_fort && m->standard_tile != m->home) {
+            if (!m->is_at_fort) {
                 events::emit(event_player_formation_return_home{m->id});
                 report(ref, "defend", "company %d back to fort", m->batalion_id);
             }
@@ -163,7 +163,7 @@ void reference_governor_t::check_defense(reference_playthrough_t& ref) {
         if (m->has_low_morale() || m->morale < _rules.defend_min_morale) {
             if (resting == _resting.end() && _resting.size() < _resting.capacity()) {
                 _resting.push_back(m->id);
-                if (!m->is_at_fort && m->standard_tile != m->home) {
+                if (!m->is_at_fort) {
                     events::emit(event_player_formation_return_home{m->id});
                     report(ref, "defend", "company %d back to fort, morale %d", m->batalion_id, m->morale);
                 }
