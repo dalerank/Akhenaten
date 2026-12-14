@@ -19,6 +19,9 @@ reference_mission6 {
         defend_city: 1
         defend_min_morale: 30
         retarget_distance: 3
+        trade_priority: 1
+        starving_houses: 40
+        trade_hold_months: 3
     }
     plan: [
         { month: 0, name: 'road_s2', action: 'road', x: 55, y: 50, x2: 30, y2: 50 },
@@ -273,9 +276,6 @@ reference_mission6 {
         { month: 24, name: 'dispatch_beer', action: 'dispatch', resource: RESOURCE_BEER },
         { month: 24, name: 'accept_gift', action: 'accept_gift' },
         { month: 27, name: 'stop_beer', action: 'import', resource: RESOURCE_BEER, amount: 0 },
-        { month: 40, name: 'stop_figs', action: 'import', resource: RESOURCE_FIGS, amount: 0 },
-        { month: 150, name: 'stop_bricks', action: 'import', resource: RESOURCE_BRICKS, amount: 0 },
-        { month: 150, name: 'resume_figs', action: 'import', resource: RESOURCE_FIGS, amount: 2500 },
         { month: 39, name: 'dispatch_fish', action: 'dispatch', resource: RESOURCE_FISH },
         { month: 24, min_funds: 600, name: 'mansion', action: 'build', type: BUILDING_PERSONAL_MANSION, x: 68, y: 72 },
         { month: 37, name: 'salary_high', action: 'set_salary', value: 10 },
