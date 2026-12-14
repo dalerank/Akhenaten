@@ -83,6 +83,9 @@ localization_ru = [
     { key:"#TR_CONFIG_DYNAMIC_GRANARIES", text:"Блокировать тупиковые выходы из амбара"}
     { key:"#TR_CONFIG_MORE_STOCKPILE", text:"Дома запасают больше товаров с рынка"}
     { key:"#TR_CONFIG_NO_BUYER_DISTRIBUTION", text:"Закупщицы с рынка не продают товары"}
+    { key:"#TR_CONFIG_CH_WORK_CAMP_ONE_WORKER_PER_MONTH", text:"Трудовой лагерь отправляет одного рабочего в месяц"}
+    { key:"#TR_CONFIG_CH_WORK_CAMP_DESTINATION_AT_SPAWN", text:"Рабочие трудового лагеря сразу получают ферму или монумент при выходе из лагеря"}
+    { key:"#TR_CONFIG_CH_WORK_CAMP_DISTANCE_SCALED_FARM_WORKERS", text:"Число рабочих на ферме зависит от расстояния до трудового лагеря (от 2 до 10)"}
     { key:"#TR_CONFIG_IMMEDIATELY_DELETE_BUILDINGS", text:"Мгновенное разрушение зданий"}
     { key:"#TR_CONFIG_GETTING_GRANARIES_GO_OFFROAD", text:"Тележки в амбар могут покидать дорогу"}
     { key:"#TR_CONFIG_GRANARIES_GET_DOUBLE", text:"Удвоить вместимость тележек распределяющих еду между амбарами"}
