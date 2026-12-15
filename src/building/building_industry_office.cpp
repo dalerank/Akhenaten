@@ -2,6 +2,7 @@
 
 #include "building/construction/build_planner.h"
 #include "game/game_config.h"
+#include "game/localization.h"
 #include "graphics/text.h"
 #include "graphics/view/view.h"
 #include "grid/building_tiles.h"
@@ -68,7 +69,8 @@ void building_industry_office::draw_postrender_effects(painter& ctx, vec2i point
         return;
     }
     vec2i label = ctx.view->lookup_tile_to_pixel(this->tile());
-    text_draw_centered("OFFICE", label.x - 40, label.y - 8, 80, FONT_SMALL_PLAIN, COLOR_WHITE);
+    text_draw_centered(localization().text_from_key("#building_industry_office_label"), label.x - 10, label.y + 24, 80,
+      FONT_SMALL_PLAIN, COLOR_WHITE);
 }
 
 bool building_industry_office::force_draw_flat_tile(painter &ctx, tile2i tile, vec2i pixel, color mask) {

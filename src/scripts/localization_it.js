@@ -116,8 +116,10 @@ localization_it = [
   {key:"#finance_historical_economy_hint", text:"I deben misurano il valore (peso del metallo). Parte del lavoro è pagata in grano dai granai se disponibile."}
   {key:"#finance_wages_paid_in_grain", text:"Salari in grano (eq. deben)"}
   {key:"#building_food_mill", text:"Mulino alimentare (temp)"}
+  {key:"#building_food_mill_label", text:"MULINO"}
   {key:"#building_food_mill_info", text:"Smistamento del cibo per i bazar. Le fattorie riempiono i granai; imposta il mulino su PRELEVA cibo dai granai o dai depositi. I bazar preferiscono un mulino con personale e possono prendere più tipi di cibo in una sola visita. La grafica è provvisoria (cubi verdi)."}
   {key:"#building_industry_office", text:"Ufficio dell'industria (temp)"}
+  {key:"#building_industry_office_label", text:"UFFICIO"}
   {key:"#building_industry_office_info", text:"Gli scribi gestiscono le industrie vicine finché hanno papiro. I cubi verdi segnano l'ingombro in attesa della grafica."}
   {key:"#industry_office_managing", text:"Officine gestite:"}
   {key:"#industry_office_needs_papyrus", text:"Serve papiro"}

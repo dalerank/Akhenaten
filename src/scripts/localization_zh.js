@@ -162,8 +162,10 @@ localization_zh = [
     { key:"#finance_historical_economy_hint", text:"德本衡量价值（金属重量记账）。有谷物时，部分劳工会以粮仓谷物支付。" }
     { key:"#finance_wages_paid_in_grain", text:"以谷物支付的工资（德本等值）" }
     { key:"#building_food_mill", text:"磨坊（临时）" }
+    { key:"#building_food_mill_label", text:"磨坊" }
     { key:"#building_food_mill_info", text:"为集市集散食物。农场把粮食送入粮仓；把磨坊设为从粮仓或堆场「取货」。集市会优先选择有雇员的磨坊，并可一次取走多种食物。美术为临时素材（绿色方块）。" }
     { key:"#building_industry_office", text:"产业署（临时）" }
+    { key:"#building_industry_office_label", text:"产业署" }
     { key:"#building_industry_office_info", text:"储备纸莎草时，书吏会管理附近工业。美术落地前以绿色方块标示占地。" }
     { key:"#industry_office_managing", text:"管理中的作坊：" }
     { key:"#industry_office_needs_papyrus", text:"需要纸莎草" }

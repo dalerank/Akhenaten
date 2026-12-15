@@ -114,8 +114,10 @@ localization_hu = [
   {key:"#finance_historical_economy_hint", text:"A deben értékmérő (fémsúly), nem érme. A munka egy része magtári gabonából fizethető, ha van."}
   {key:"#finance_wages_paid_in_grain", text:"Gabonában fizetett bér (deben-egyenérték)"}
   {key:"#building_food_mill", text:"Malom (ideiglenes)"}
+  {key:"#building_food_mill_label", text:"MALOM"}
   {key:"#building_food_mill_info", text:"Élelmiszerraktár a bazárokhoz. A farmok a magtárakat töltik; a malmon állíts GET-et magtárból/raktárból. A bazárok a feltöltött malmot részesítik előnyben, és egy látogatáson több ételtípust vihetnek. Ideiglenes grafika (zöld kockák)."}
   {key:"#building_industry_office", text:"Ipari hivatal (ideiglenes)"}
+  {key:"#building_industry_office_label", text:"HIVATAL"}
   {key:"#building_industry_office_info", text:"Az írnokok a közeli ipari létesítményeket irányítják, amíg papiruszkészlet áll rendelkezésre. A zöld kockák az épület helyét jelölik, amíg az elkészített grafika meg nem érkezik."}
   {key:"#industry_office_managing", text:"Irányított műhelyek:"}
   {key:"#industry_office_needs_papyrus", text:"Papirusz szükséges"}

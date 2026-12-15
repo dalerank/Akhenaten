@@ -192,6 +192,7 @@ localization_ru_f = [
     { key:"#finance_historical_economy_hint", text:"Deben — мера ценности (вес металла), не монеты. Часть труда оплачивается зерном из амбаров, если оно есть."}
     { key:"#finance_wages_paid_in_grain", text:"Зарплата зерном (экв. deben)"}
     { key:"#building_food_mill", text:"Мельница (врем.)"}
+    { key:"#building_food_mill_label", text:"МЕЛЬНИЦА"}
     { key:"#building_food_mill_info", text:"Склад еды для базаров. Фермы кормят амбары; на мельнице включите GET из амбара или склада. Базары предпочитают укомплектованную мельницу и могут взять несколько типов еды за визит. Арт временный (зелёные кубы)."}
     { key:"#food_mill_no_road_access", text:"У мельницы нет доступа к дороге. Рабочие не могут подвозить еду."}
     { key:"#food_mill_storing", text:"Хранится"}
@@ -206,6 +207,16 @@ localization_ru_f = [
     { key:"#bazaar_desired_variety", text:"Желаемые типы еды:"}
     { key:"#bazaar_min_variety", text:"Мин. разнообразие мельницы:"}
     { key:"#bazaar_waiting_mill_variety", text:"Ждём разнообразия еды на мельнице."}
+    { key:"#building_industry_office", text:"Офис индустрии (врем.)"}
+    { key:"#building_industry_office_label", text:"КОНТОРА"}
+    { key:"#building_industry_office_info", text:"Писцы управляют соседней индустрией, пока есть папирус. Зелёные кубы — контур, пока нет арта."}
+    { key:"#industry_office_managing", text:"Управляет цехами:"}
+    { key:"#industry_office_needs_papyrus", text:"Нужен папирус"}
+    { key:"#industry_office_needs_workers", text:"Нужны писцы (рабочие)"}
+    { key:"#industry_office_inactive", text:"Офис неактивен"}
+    { key:"#industry_office_working", text:"Разосланы распоряжения"}
+    { key:"#industry_office_mothball_all", text:"Остановить все"}
+    { key:"#industry_office_unmothball_all", text:"Возобновить все"}
     { key:"#building_dike", text:"Дамба"}
     { key:"#building_dike_info", text:"Земляной вал для ирригации бассейнов на пойме. Замкните контур вокруг ферм — урожай после разлива будет выше."}
     { key:"#terrain_dike_sealed", text:"Замкнутый бассейн"}

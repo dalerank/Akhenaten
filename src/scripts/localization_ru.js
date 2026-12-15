@@ -245,8 +245,10 @@ localization_ru = [
     { key:"#finance_historical_economy_hint", text:"Deben — мера ценности (вес металла), не монеты. Часть труда оплачивается зерном из амбаров, если оно есть."}
     { key:"#finance_wages_paid_in_grain", text:"Зарплата зерном (экв. deben)"}
     { key:"#building_food_mill", text:"Мельница (врем.)"}
+    { key:"#building_food_mill_label", text:"МЕЛЬНИЦА"}
     { key:"#building_food_mill_info", text:"Склад еды для базаров. Фермы кормят амбары; на мельнице включите GET из амбара или склада. Базары предпочитают укомплектованную мельницу и могут взять несколько типов еды за визит. Арт временный (зелёные кубы)."}
     { key:"#building_industry_office", text:"Офис индустрии (врем.)"}
+    { key:"#building_industry_office_label", text:"КОНТОРА"}
     { key:"#building_industry_office_info", text:"Писцы управляют соседней индустрией, пока есть папирус. Зелёные кубы — контур, пока нет арта."}
     { key:"#industry_office_managing", text:"Управляет цехами:"}
     { key:"#industry_office_needs_papyrus", text:"Нужен папирус"}
