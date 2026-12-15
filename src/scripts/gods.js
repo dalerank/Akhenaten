@@ -36,3 +36,13 @@ gods = [
         complex_type: BUILDING_TEMPLE_COMPLEX_BAST,
     }
 ]
+
+god_mood_bolts = [
+    { min_mood: 90, happy_ankhs: [6, 4, 2, 1, 1], wrath_bolts: [0, 0, 0, 0, 0] }
+    { min_mood: 80, happy_ankhs: [3, 2, 1, 1, 0], wrath_bolts: [0, 0, 0, 0, 0] }
+    { min_mood: 70, happy_ankhs: [2, 1, 0, 0, 0], wrath_bolts: [0, 0, 0, 0, 0] }
+    { min_mood: 31, happy_ankhs: [0, 0, 0, 0, 0], wrath_bolts: [0, 0, 0, 0, 0] }
+    { min_mood: 21, happy_ankhs: [0, 0, 0, 0, 0], wrath_bolts: [0, 0, 0, 1, 2] }
+    { min_mood: 11, happy_ankhs: [0, 0, 0, 0, 0], wrath_bolts: [0, 1, 1, 2, 3] }
+    { min_mood:  0, happy_ankhs: [0, 0, 0, 0, 0], wrath_bolts: [1, 1, 2, 4, 5] }
+]

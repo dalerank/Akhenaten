@@ -106,6 +106,14 @@ declare_console_command_p(reset_god_moods) {
 
 stable_array<god_state::static_params_t> ANK_VARIABLE_N(gods_static_data, "gods");
 
+struct god_mood_bolts_t {
+    int min_mood;
+    int_dcy happy_ankhs;
+    int_dcy wrath_bolts;
+};
+ANK_CONFIG_STRUCT(god_mood_bolts_t, min_mood, happy_ankhs, wrath_bolts)
+svector<god_mood_bolts_t, 16> ANK_VARIABLE(god_mood_bolts);
+
 city_gods_t& city_gods() {
     return xvalue<city_gods_t>::ref();
 }
@@ -796,50 +804,30 @@ void city_gods_t::update_mood(e_god randm_god) {
     }
 
     // update anger/happiness/bolt icons/etc.
-    const int difficulty_level = difficulty().get();
     if (is_god_known(randm_god) != GOD_STATUS_UNKNOWN) { // OG code checks "randm_god < MAX_GODS" which is
                                                          // redundant.
         god_state* god = &gods[randm_god];
-        if (god->mood > 50)
+        if (god->mood >= 50) {
             god->wrath_bolts = 0;
-
-        if (god->mood <= 10) {
-            int difficultyLevels[] = {1, 1, 2, 4, 5};
-            god->wrath_bolts += difficultyLevels[difficulty_level];
         }
 
-        if (god->mood <= 20) {
-            int difficultyLevels[] = {0, 1, 1, 2, 3};
-            god->wrath_bolts += difficultyLevels[difficulty_level];
+        for (const auto& band : god_mood_bolts) {
+            if (god->mood >= band.min_mood) {
+                god->happy_ankhs = (uint8_t)std::min(god->happy_ankhs + band.happy_ankhs.get(), 50);
+                god->wrath_bolts = (uint8_t)std::min(god->wrath_bolts + band.wrath_bolts.get(), 50);
+                break;
+            }
+        }
+    }
+
+    for (auto& god : gods) {
+        if (god.mood < 50) {
+            god.happy_ankhs = 0;
         }
 
-        if (god->mood <= 30) {
-            int difficultyLevels[] = {0, 0, 0, 1, 2};
-            god->wrath_bolts += difficultyLevels[difficulty_level];
+        if (god.mood > 50) {
+            god.wrath_bolts = 0;
         }
-
-        god->wrath_bolts = std::min<uint8_t>(god->wrath_bolts, 50);
-
-        if (god->mood < 50) {
-            god->happy_ankhs = 0;
-        }
-
-        if (god->mood >= 70) {
-            int difficultyLevels[] = {6, 4, 2, 1, 1};
-            god->happy_ankhs += difficultyLevels[difficulty_level];
-        }
-
-        if (god->mood >= 80) {
-            int difficultyLevels[] = {3, 2, 1, 1, 0};
-            god->happy_ankhs += difficultyLevels[difficulty_level];
-        }
-
-        if (god->mood >= 90) {
-            int difficultyLevels[] = {2, 1, 0, 0, 0};
-            god->happy_ankhs += difficultyLevels[difficulty_level];
-        }
-
-        god->happy_ankhs = std::min<uint8_t>(god->wrath_bolts, 50);
     }
 }
 
