@@ -603,21 +603,28 @@ bool routing_t::amphibia_can_travel_over_land_water(tile2i src, tile2i dst, int 
             }
         };
 
-    auto callback_travel_amphibia_land_water = [this](routing_queue_t& q, int next_offset, int dist) {
-        if (has_fighting_enemy(next_offset)) {
-            return;
+    auto amphibia_can_enter = [this](int offset) {
+        if (has_fighting_enemy(offset)) {
+            return false;
         }
 
-        const int32_t pas = grids().get(e_grid_id::routing_land_amphibia).get(next_offset);
-        if (pas == AMPHIBIA_0_PASSABLE
-            || (grids().get(e_grid_id::routing_land_amphibia).get(next_offset) == AMPHIBIA_1_BUILDING
-                && tile_check(TERRAIN_USAGE_AMPHIBIA, next_offset) >= 0)) {
+        const int32_t pas = grids().get(e_grid_id::routing_land_amphibia).get(offset);
+        return pas == AMPHIBIA_0_PASSABLE
+               || (pas == AMPHIBIA_1_BUILDING && tile_check(TERRAIN_USAGE_AMPHIBIA, offset) >= 0);
+    };
+
+    auto callback_travel_amphibia_land_water = [&amphibia_can_enter](routing_queue_t& q, int next_offset, int dist) {
+        if (amphibia_can_enter(next_offset)) {
             q.enqueue(next_offset, dist);
         }
     };
 
     int src_offset = src.grid_offset();
     int dst_offset = dst.grid_offset();
+
+    if (only_through_building_id <= 0 && src_offset != dst_offset && !amphibia_can_enter(dst_offset)) {
+        return false;
+    }
 
     ++stats.total_routes_calculated;
     ++stats.enemy_routes_calculated;
