@@ -26,6 +26,25 @@ reference_mission4 {
         tax_max: 22
         tax_raise_below: 600
         tax_lower_above: 2500
+        care: {
+            mood_low: 48
+            mood_high: 55
+            tax_floor: 15
+            tax_step: 2
+            wages_over: 8
+            square_radius: 24
+            square_funds: 900
+            festival_funds: 600
+            god_low: 35
+            god_festival_months: 6
+            god_coverage: 60
+            temple_funds: 2500
+            health_risk: 700
+            health_radius: 10
+            health_days: 16
+            request_funds: 500
+            retry_days: 32
+        }
     }
     plan: [
         { month: 0, name: 'road_street', action: 'road', x: 34, y: 60, x2: 52, y2: 60 },
@@ -156,8 +175,6 @@ reference_mission4 {
         { month: 0, min_funds: 150, name: 'work_camp_mastaba', action: 'build', type: BUILDING_WORK_CAMP, x: 61, y: 47, after: BUILDING_SMALL_MASTABA },
         { month: 0, min_funds: 250, name: 'lots_mastaba_workers', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 61, y: 50, w: 2, h: 5, after: BUILDING_SMALL_MASTABA },
         { month: 0, name: 'architect_mastaba', action: 'build', type: BUILDING_ARCHITECT_POST, x: 62, y: 49, after: BUILDING_SMALL_MASTABA },
-        { month: 78, name: 'dispatch_beer', action: 'dispatch', resource: RESOURCE_BEER },
-        { month: 104, name: 'dispatch_papyrus', action: 'dispatch', resource: RESOURCE_PAPYRUS },
         { month: 30, unemployment: 12, name: 'work_camp_jobs_1', action: 'build', type: BUILDING_WORK_CAMP, x: 54, y: 57 },
         { month: 30, unemployment: 12, name: 'work_camp_jobs_2', action: 'build', type: BUILDING_WORK_CAMP, x: 54, y: 59 },
         { month: 30, unemployment: 12, name: 'work_camp_jobs_3', action: 'build', type: BUILDING_WORK_CAMP, x: 54, y: 61 },

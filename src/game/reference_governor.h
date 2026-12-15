@@ -6,6 +6,7 @@
 #include "core/svector.h"
 #include "core/point.h"
 #include "core/xstring.h"
+#include "game/governor_care.h"
 #include "game/resource.h"
 
 struct reference_zone_t {
@@ -47,6 +48,7 @@ struct reference_governor_rules_t {
     int camps_min_funds;
     int camps_min_unemployment;
     int camps_radius;
+    governor_care_rules_t care;
     e_building_type temple;
     svector<reference_zone_t, 16> zones;
 };
@@ -54,7 +56,7 @@ ANK_CONFIG_STRUCT(reference_governor_rules_t, fire_cover_radius, collapse_cover_
   shortage_unemployment, shortage_days, import_pause_below, import_resume_above, defend_city, defend_min_morale,
   retarget_distance, trade_priority, starving_houses, trade_hold_months, keep_food_imports, services_every,
   services_min_funds, services_cooldown, services_radius, tax_min_houses, tax_min, tax_max, tax_raise_below,
-  tax_lower_above, camps_every, camps_max, camps_min_funds, camps_min_unemployment, camps_radius, temple, zones)
+  tax_lower_above, camps_every, camps_max, camps_min_funds, camps_min_unemployment, camps_radius, care, temple, zones)
 
 class reference_playthrough_t;
 struct reference_row_t;
@@ -106,6 +108,11 @@ private:
     void check_services(reference_playthrough_t& ref);
     void check_tax(reference_playthrough_t& ref);
     void check_camps(reference_playthrough_t& ref);
+    bool relieve_people(reference_playthrough_t& ref);
+    void check_square(reference_playthrough_t& ref);
+    void check_gods(reference_playthrough_t& ref);
+    void check_health(reference_playthrough_t& ref);
+    void check_requests(reference_playthrough_t& ref);
     void place_service(reference_playthrough_t& ref, const need_t& need);
     void add_need(svector<need_t, 32>& needs, e_building_type type, int zone, tile2i tile) const;
     tile2i need_center(const need_t& need) const;
@@ -132,4 +139,8 @@ private:
     svector<e_resource, 16> _trade_held;
     svector<placed_t, 32> _placed;
     int _camps = 0;
+    int _next_square_day = 0;
+    int _next_temple_day = 0;
+    int _next_health_day = 0;
+    governor_requests_t _requests;
 };

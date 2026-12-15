@@ -7,6 +7,7 @@
 #include "city/buildings.h"
 #include "city/city_kingdome_relations.h"
 #include "city/city_population.h"
+#include "city/city_religion.h"
 #include "city/ratings.h"
 #include "city/city_buildings.h"
 #include "city/city_finance.h"
@@ -15,6 +16,7 @@
 #include "city/city_maintenance.h"
 #include "city/city_resource.h"
 #include "city/city_resource_handle.h"
+#include "city/city_sentiment.h"
 #include "city/city_taxes.h"
 #include "core/calc.h"
 #include "empire/empire.h"
@@ -60,6 +62,10 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _trade_held.clear();
     _placed.clear();
     _camps = 0;
+    _next_square_day = 0;
+    _next_temple_day = 0;
+    _next_health_day = 0;
+    _requests.reset();
 }
 
 void reference_governor_t::stop() {
@@ -101,7 +107,7 @@ void reference_governor_t::cover_damage(reference_playthrough_t& ref, const dama
     if (covered(damage.tile, type, radius)) {
         return;
     }
-    const int bid = ref.place_near(type, damage.tile, _rules.place_radius);
+    const int bid = ref.place_near(type, damage.tile, _rules.place_radius, "", true);
     if (bid) {
         const tile2i placed = building_get(bid)->tile;
         report(ref, rule, "placed %s at %d,%d for %d,%d", e_building_type_tokens.name(type), placed.x(), placed.y(),
@@ -516,7 +522,7 @@ void reference_governor_t::check_camps(reference_playthrough_t& ref) {
     if (!site) {
         return;
     }
-    const int bid = ref.place_near(BUILDING_WORK_CAMP, site->tile, _rules.camps_radius);
+    const int bid = ref.place_near(BUILDING_WORK_CAMP, site->tile, _rules.camps_radius, "", true);
     if (!bid) {
         report(ref, "camps", "no_site near %d,%d", site->tile.x(), site->tile.y());
         return;
@@ -534,7 +540,7 @@ void reference_governor_t::check_tax(reference_playthrough_t& ref) {
     const int funds = city_finance().treasury();
     const int rate = city_taxes().tax_percentage;
     int delta = 0;
-    if (funds < _rules.tax_raise_below && rate < _rules.tax_max) {
+    if (funds < _rules.tax_raise_below && rate < _rules.tax_max && governor_care_t(_rules.care).can_press()) {
         delta = 1;
     } else if (funds > _rules.tax_lower_above && rate > _rules.tax_min) {
         delta = -1;
@@ -545,11 +551,87 @@ void reference_governor_t::check_tax(reference_playthrough_t& ref) {
     }
 }
 
+bool reference_governor_t::relieve_people(reference_playthrough_t& ref) {
+    const governor_care_t care(_rules.care);
+    const int tax = care.tax_relief();
+    const int wages = tax ? 0 : care.wage_relief();
+    if (!tax && !wages) {
+        return false;
+    }
+    if (tax) {
+        events::emit(event_finance_change_tax{-tax});
+    } else {
+        events::emit(event_finance_change_wages{wages});
+    }
+    report(ref, "people", "mood=%d unfilled=%d empty_houses=%d tax %d -> %d wages %d -> %d", city_sentiment().value,
+      city_labor().workers_needed, governor_care_t::empty_houses(), (int)city_taxes().tax_percentage,
+      (int)city_taxes().tax_percentage - tax, (int)city_finance().wages, (int)city_finance().wages + wages);
+    return true;
+}
+
+void reference_governor_t::check_square(reference_playthrough_t& ref) {
+    const governor_care_t care(_rules.care);
+    if (_day < _next_square_day || !care.wants_square()) {
+        return;
+    }
+    _next_square_day = _day + _rules.care.retry_days;
+    tile2i corner;
+    if (!care.find_square([&](tile2i tile) { return ref.planned_at(tile); }, corner)) {
+        report(ref, "square", "no_site");
+        return;
+    }
+    const bool built = care.build_square(corner);
+    ref.exit_build_mode();
+    report(ref, "square", "%s at %d,%d", built ? "placed" : "refused", corner.x(), corner.y());
+}
+
+void reference_governor_t::check_gods(reference_playthrough_t& ref) {
+    const governor_care_t care(_rules.care);
+    const e_god festival = care.festival_god();
+    if (festival != GOD_UNKNOWN) {
+        care.hold_festival(festival);
+        report(ref, "festival", "for %s god_mood=%d mood=%d", e_god_tokens.name(festival),
+          (int)city_gods().gods[festival].mood, city_sentiment().value);
+    }
+    const e_god neglected = _day >= _next_temple_day ? care.neglected_god() : GOD_UNKNOWN;
+    if (neglected == GOD_UNKNOWN) {
+        return;
+    }
+    _next_temple_day = _day + _rules.care.retry_days;
+    const e_building_type temple = city_gods().gods[neglected].static_params().temple_type;
+    const int bid = ref.place_near(temple, governor_care_t::housing_center(), _rules.care.square_radius, "", true);
+    report(ref, "gods", "%s %s god_mood=%d coverage=%d", bid ? "placed" : "no_site",
+      e_building_type_tokens.name(temple), (int)city_gods().gods[neglected].mood, city_gods().coverage_avg(neglected));
+}
+
+void reference_governor_t::check_health(reference_playthrough_t& ref) {
+    if (_day < _next_health_day || city_finance().treasury() <= 0) {
+        return;
+    }
+    const governor_care_t::sick_house_t sick = governor_care_t(_rules.care).sick_house();
+    if (sick.healer == BUILDING_NONE) {
+        return;
+    }
+    const int bid = ref.place_near(sick.healer, sick.tile, _rules.care.health_radius, "", true);
+    _next_health_day = _day + (bid ? _rules.care.health_days : _rules.care.retry_days);
+    report(ref, "health", "%s %s for house at %d,%d risk=%d", bid ? "placed" : "no_site",
+      e_building_type_tokens.name(sick.healer), sick.tile.x(), sick.tile.y(), sick.risk);
+}
+
+void reference_governor_t::check_requests(reference_playthrough_t& ref) {
+    const e_resource sent = _requests.answer(_rules.care);
+    if (sent != RESOURCE_NONE) {
+        report(ref, "request", "sent %s kingdom=%d", resource_name(sent).c_str(), (int)city_kingdome().rating);
+    }
+}
+
 void reference_governor_t::monthly(reference_playthrough_t& ref) {
     if (!_active) {
         return;
     }
-    check_tax(ref);
+    if (!relieve_people(ref)) {
+        check_tax(ref);
+    }
     if (!_rules.services_every) {
         return;
     }
@@ -567,6 +649,10 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
     ++_day;
     check_services(ref);
     check_camps(ref);
+    check_square(ref);
+    check_gods(ref);
+    check_health(ref);
+    check_requests(ref);
     for (const damage_t& damage : _damage) {
         cover_damage(ref, damage);
     }

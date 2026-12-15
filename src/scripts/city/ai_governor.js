@@ -45,6 +45,26 @@ ai_governor_defaults {
   route_margin : 500
   route_days : 180
 
+  care {
+    mood_low : 55
+    mood_high : 65
+    tax_floor : 5
+    tax_step : 3
+    wages_over : 4
+    square_radius : 20
+    square_funds : 900
+    festival_funds : 400
+    god_low : 40
+    god_festival_months : 6
+    god_coverage : 60
+    temple_funds : 1000
+    health_risk : 400
+    health_radius : 8
+    health_days : 4
+    request_funds : 500
+    retry_days : 60
+  }
+
   needs [
     { need: "well",               job: "serve_water",         urgent: true,  any_serves: true,  radius: 2, supplier: BUILDING_NONE,           buildings: [BUILDING_WELL, BUILDING_WATER_SUPPLY] }
     { need: "fountain",           job: "serve_water",         urgent: true,  any_serves: true,  radius: 6, supplier: BUILDING_NONE,           buildings: [BUILDING_WATER_SUPPLY] }

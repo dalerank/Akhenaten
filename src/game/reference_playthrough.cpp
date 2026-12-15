@@ -481,7 +481,23 @@ xstring reference_playthrough_t::yard_accept(const reference_row_t& row, bool on
     return building_storage_get(storage_id)->resource_state[row.resource] == STORAGE_STATE_ACCEPT ? "" : "yard_state";
 }
 
-int reference_playthrough_t::place_near(e_building_type type, tile2i center, int radius, xstring zone) {
+bool reference_playthrough_t::planned_at(tile2i tile) const {
+    for (size_t i = 0; i < _data.plan.size(); ++i) {
+        if (_rows[i].done || !row_builds(_data.plan[i])) {
+            continue;
+        }
+        tile2i from;
+        tile2i to;
+        site_area(_data.plan[i], from, to);
+        if (tile.x() >= from.x() && tile.x() <= to.x() && tile.y() >= from.y() && tile.y() <= to.y()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+int reference_playthrough_t::place_near(e_building_type type, tile2i center, int radius, xstring zone,
+  bool spare_plan) {
     if (!enter_build_mode(type)) {
         return 0;
     }
@@ -497,6 +513,13 @@ int reference_playthrough_t::place_near(e_building_type type, tile2i center, int
                 const tile2i tile(center.x() + dx, center.y() + dy);
                 if (!map_grid_is_inside(tile, vec2i{size, size}) || !map_has_road_access(tile, size)
                     || (!zone.empty() && !_governor.in_zone(zone, tile, size))) {
+                    continue;
+                }
+                bool planned = false;
+                for (int i = 0; i < size * size && spare_plan && !planned; ++i) {
+                    planned = planned_at(tile2i(tile.x() + i % size, tile.y() + i / size));
+                }
+                if (planned) {
                     continue;
                 }
                 planner.update(tile);

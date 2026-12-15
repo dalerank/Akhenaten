@@ -1985,13 +1985,13 @@ localization_ru = [
     { key:"#ai_governor_build_housing", text:"Достраивать жильё" }
     { key:"#ai_governor_serve_water", text:"Вода для домов" }
     { key:"#ai_governor_serve_food", text:"Базары, амбар, фермы" }
-    { key:"#ai_governor_serve_religion", text:"Храмы для домов" }
+    { key:"#ai_governor_serve_religion", text:"Храмы и праздники" }
     { key:"#ai_governor_serve_health", text:"Врачи и дантисты" }
     { key:"#ai_governor_serve_entertainment", text:"Развлечения для домов" }
     { key:"#ai_governor_collect_taxes", text:"Сборщики налогов" }
     { key:"#ai_governor_defend_city", text:"Отправлять роты на врага" }
-    { key:"#ai_governor_hold_funds", text:"Налоги и жалованье под казну" }
-    { key:"#ai_governor_manage_trade", text:"Импорт и экспорт" }
+    { key:"#ai_governor_hold_funds", text:"Налоги и жалованье" }
+    { key:"#ai_governor_manage_trade", text:"Торговля и просьбы" }
     { key:"#ai_governor_open_routes", text:"Открывать нужные пути" }
     { key:"#ai_governor_target_population", text:"Целевое население" }
     { key:"#ai_governor_min_funds", text:"Не тратить ниже" }

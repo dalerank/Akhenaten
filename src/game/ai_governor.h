@@ -4,6 +4,7 @@
 #include "core/archive.h"
 #include "core/svector.h"
 #include "core/xstring.h"
+#include "game/governor_care.h"
 #include "game/resource.h"
 #include "core/point.h"
 
@@ -68,6 +69,7 @@ struct ai_governor_settings_t {
     int export_keep;
     int route_margin;
     int route_days;
+    governor_care_rules_t care;
     svector<ai_governor_need_t, 16> needs;
     svector<e_building_type, 8> food_farms;
 };
@@ -76,7 +78,7 @@ ANK_CONFIG_STRUCT(ai_governor_settings_t, clear_ruins, cover_fire, cover_collaps
   open_routes, target_population, min_funds, fire_risk, collapse_risk, cover_radius, place_radius, housing_room,
   lots_per_day, ruins_per_day, sites_per_day, needs_per_day, tax_radius, food_months, farm_radius, farm_days,
   max_unemployment, labor_shortage, retry_days, retarget_distance, target_funds, funds_margin, max_tax_rate, wage_cut,
-  finance_days, trade_days, trade_changes, export_keep, route_margin, route_days, needs, food_farms)
+  finance_days, trade_days, trade_changes, export_keep, route_margin, route_days, care, needs, food_farms)
 ANK_CONFIG_PROPERTY(ai_governor_settings_t, clear_ruins, cover_fire, cover_collapse, build_housing, serve_water,
   serve_food, serve_religion, serve_health, serve_entertainment, collect_taxes, defend_city, hold_funds, manage_trade,
   open_routes, target_population, min_funds, fire_risk, collapse_risk, cover_radius, place_radius, housing_room,
@@ -135,6 +137,11 @@ private:
     void grow_food();
     void defend();
     void hold_treasury();
+    bool relieve_people();
+    void hold_festivals();
+    void please_gods();
+    void heal_houses();
+    void answer_requests();
     void note_trade_needs(resource_flags& needed) const;
     void set_import(e_resource resource, bool on);
     void set_export(e_resource resource, int keep);
@@ -156,6 +163,10 @@ private:
     int _next_finance_day = 0;
     int _next_trade_day = 0;
     int _next_route_day = 0;
+    int _next_square_day = 0;
+    int _next_temple_day = 0;
+    int _next_health_day = 0;
+    governor_requests_t _requests;
 };
 
 ai_governor_t& ai_governor();

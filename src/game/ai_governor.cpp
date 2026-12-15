@@ -7,9 +7,12 @@
 #include "city/buildings.h"
 #include "city/city_buildings.h"
 #include "city/city_finance.h"
+#include "city/city_kingdome_relations.h"
 #include "city/city_labor.h"
 #include "city/city_population.h"
+#include "city/city_religion.h"
 #include "city/city_resource.h"
+#include "city/city_sentiment.h"
 #include "city/city_taxes.h"
 #include "city/city_trade.h"
 #include "core/app_module.h"
@@ -69,6 +72,10 @@ void ai_governor_t::reset() {
     _next_finance_day = 0;
     _next_trade_day = 0;
     _next_route_day = 0;
+    _next_square_day = 0;
+    _next_temple_day = 0;
+    _next_health_day = 0;
+    _requests.reset();
 }
 
 void ai_governor_t::load_settings() {
@@ -92,9 +99,14 @@ void ai_governor_t::loaded(bool active, bool has_jobs) {
     _active = active;
     const ai_governor_settings_t saved = _settings;
     load_settings();
+    _next_square_day = 0;
+    _next_temple_day = 0;
+    _next_health_day = 0;
+    _requests.reset();
     if (has_jobs) {
         const ai_governor_settings_t fresh = _settings;
         _settings = saved;
+        _settings.care = fresh.care;
         _settings.needs = fresh.needs;
         _settings.food_farms = fresh.food_farms;
         return;
@@ -280,9 +292,9 @@ void ai_governor_t::build_housing() {
     if (labor.unemployment_percentage > _settings.max_unemployment) {
         return;
     }
-    const int missing_workers = labor.workers_needed - labor.workers_available;
+    const int jobs = labor.workers_employed + labor.workers_needed;
     const bool short_of_workers
-      = labor.workers_needed > 0 && missing_workers * 100 >= _settings.labor_shortage * labor.workers_needed;
+      = labor.workers_needed > 0 && labor.workers_needed * 100 >= _settings.labor_shortage * jobs;
     if ((population.current >= _settings.target_population && !short_of_workers)
         || population.room_in_houses >= _settings.housing_room) {
         return;
@@ -551,12 +563,103 @@ void ai_governor_t::defend() {
     }
 }
 
+bool ai_governor_t::relieve_people() {
+    const governor_care_t care(_settings.care);
+    const int tax = care.tax_relief();
+    const int wages = tax ? 0 : care.wage_relief();
+    if (!tax && !wages) {
+        return false;
+    }
+    if (tax) {
+        events::emit(event_finance_change_tax{-tax});
+    } else {
+        events::emit(event_finance_change_wages{wages});
+    }
+    report("mood %d, %d workers missing, %d empty houses: tax %d%% -> %d%%, wages %d -> %d", city_sentiment().value,
+      city_labor().workers_needed, governor_care_t::empty_houses(), (int)city_taxes().tax_percentage,
+      (int)city_taxes().tax_percentage - tax, (int)city_finance().wages, (int)city_finance().wages + wages);
+    return true;
+}
+
+void ai_governor_t::hold_festivals() {
+    if (!_settings.serve_religion) {
+        return;
+    }
+    const governor_care_t care(_settings.care);
+    const e_god god = care.festival_god();
+    if (god != GOD_UNKNOWN) {
+        care.hold_festival(god);
+        report("festival for %s, god mood %d, city mood %d", e_god_tokens.name(god), (int)city_gods().gods[god].mood,
+          city_sentiment().value);
+    }
+}
+
+void ai_governor_t::please_gods() {
+    if (!_settings.serve_religion || !can_spend(true)) {
+        return;
+    }
+    const int day = simtime().absolute_day(true);
+    const governor_care_t care(_settings.care);
+    if (day >= _next_square_day && care.wants_square()) {
+        _next_square_day = day + _settings.care.retry_days;
+        tile2i corner;
+        if (care.find_square([](tile2i) { return false; }, corner)) {
+            const bool built = care.build_square(corner);
+            report("festival square %s at %d,%d", built ? "placed" : "refused", corner.x(), corner.y());
+        } else {
+            report("no site for a festival square");
+        }
+        return;
+    }
+    const e_god god = day >= _next_temple_day ? care.neglected_god() : GOD_UNKNOWN;
+    if (god == GOD_UNKNOWN) {
+        return;
+    }
+    _next_temple_day = day + _settings.care.retry_days;
+    const e_building_type temple = city_gods().gods[god].static_params().temple_type;
+    if (!enter_build_mode(temple)) {
+        return;
+    }
+    const tile2i tile = place_near(temple, governor_care_t::housing_center(), _settings.care.square_radius);
+    report("%s %s, god mood %d, coverage %d", tile.valid() ? "placed" : "no site for",
+      e_building_type_tokens.name(temple), (int)city_gods().gods[god].mood, city_gods().coverage_avg(god));
+}
+
+void ai_governor_t::heal_houses() {
+    const int day = simtime().absolute_day(true);
+    if (!_settings.serve_health || day < _next_health_day || !can_spend(true)) {
+        return;
+    }
+    const governor_care_t::sick_house_t sick = governor_care_t(_settings.care).sick_house();
+    if (sick.healer == BUILDING_NONE || !enter_build_mode(sick.healer)) {
+        return;
+    }
+    const tile2i tile = place_near(sick.healer, sick.tile, _settings.care.health_radius);
+    _next_health_day = day + (tile.valid() ? _settings.care.health_days : _settings.care.retry_days);
+    report("%s %s for house at %d,%d, sickness risk %d", tile.valid() ? "placed" : "no site for",
+      e_building_type_tokens.name(sick.healer), sick.tile.x(), sick.tile.y(), sick.risk);
+}
+
+void ai_governor_t::answer_requests() {
+    if (!_settings.manage_trade) {
+        return;
+    }
+    const e_resource sent = _requests.answer(_settings.care);
+    if (sent != RESOURCE_NONE) {
+        report("sent %s to Pharaoh, kingdom rating %d", resource_name(sent).c_str(), (int)city_kingdome().rating);
+    }
+}
 
 void ai_governor_t::hold_treasury() {
     const int day = simtime().absolute_day(true);
     if (!_settings.hold_funds || day < _next_finance_day) {
         return;
     }
+    if (relieve_people()) {
+        _next_finance_day = day + _settings.finance_days;
+        return;
+    }
+    const bool can_press = governor_care_t(_settings.care).can_press();
     const auto& finance = city_finance();
     const int treasury = finance.treasury();
     const int tax = city_taxes().tax_percentage;
@@ -564,6 +667,9 @@ void ai_governor_t::hold_treasury() {
     const int kingdom_wages = finance.wages_kingdome;
     const int max_tax = std::min(_settings.max_tax_rate, finance_tax_rules.max_tax_rate);
     if (treasury < _settings.target_funds) {
+        if (!can_press) {
+            return;
+        }
         if (tax < max_tax) {
             events::emit(event_finance_change_tax{1});
             report("treasury %d below %d: tax %d%% -> %d%%", treasury, _settings.target_funds, tax, tax + 1);
@@ -750,6 +856,8 @@ void ai_governor_t::after_tick() {
     defend();
     hold_treasury();
     manage_trade();
+    answer_requests();
+    hold_festivals();
 
     build_planner& planner = city_planner();
     if (planner.in_progress) {
@@ -759,6 +867,8 @@ void ai_governor_t::after_tick() {
     clear_ruins();
     cover_risks(true);
     cover_risks(false);
+    heal_houses();
+    please_gods();
     serve_needs();
     grow_food();
     build_housing();

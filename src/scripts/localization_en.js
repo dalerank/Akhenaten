@@ -767,13 +767,13 @@ localization_en = [
   {key:"#ai_governor_build_housing", text:"Add housing lots"}
   {key:"#ai_governor_serve_water", text:"Water for houses"}
   {key:"#ai_governor_serve_food", text:"Bazaars, granary, farms"}
-  {key:"#ai_governor_serve_religion", text:"Temples for houses"}
+  {key:"#ai_governor_serve_religion", text:"Temples and festivals"}
   {key:"#ai_governor_serve_health", text:"Physicians and dentists"}
   {key:"#ai_governor_serve_entertainment", text:"Entertainment for houses"}
   {key:"#ai_governor_collect_taxes", text:"Tax collectors"}
   {key:"#ai_governor_defend_city", text:"Send companies at invaders"}
-  {key:"#ai_governor_hold_funds", text:"Taxes and wages for treasury"}
-  {key:"#ai_governor_manage_trade", text:"Imports and exports"}
+  {key:"#ai_governor_hold_funds", text:"Taxes and wages"}
+  {key:"#ai_governor_manage_trade", text:"Trade and requests"}
   {key:"#ai_governor_open_routes", text:"Open needed trade routes"}
   {key:"#ai_governor_target_population", text:"Target population"}
   {key:"#ai_governor_min_funds", text:"Keep in treasury"}

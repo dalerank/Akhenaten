@@ -97,7 +97,8 @@ private:
     void check_gift();
     int offered_gift() const;
     xstring accept_gift();
-    int place_near(e_building_type type, tile2i center, int radius, xstring zone = "");
+    int place_near(e_building_type type, tile2i center, int radius, xstring zone = "", bool spare_plan = false);
+    bool planned_at(tile2i tile) const;
     void pause_imports(bool pause);
     xstring release_reserve(xstring kind);
     int row_index(xstring name) const;
