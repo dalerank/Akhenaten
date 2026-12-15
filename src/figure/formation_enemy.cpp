@@ -554,7 +554,8 @@ void formations_t::update_enemy_formation(formation* m, int* target_found) {
     if (m->has_low_morale()) {
         for (figure_id fid : m->figures) {
             figure* f = figure_get(fid);
-            if (!f->in_attack() && f->action_state != FIGURE_ACTION_149_CORPSE && f->action_state != FIGURE_ACTION_148_FLEEING) {
+            if (f->is_valid() && !f->in_attack() && f->action_state != FIGURE_ACTION_149_CORPSE
+                && f->action_state != FIGURE_ACTION_148_FLEEING) {
                 f->action_state = FIGURE_ACTION_148_FLEEING;
                 f->route_remove();
             }
