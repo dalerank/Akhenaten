@@ -2,7 +2,7 @@ log_info("akhenaten: reference m004 mennefer started")
 
 reference_mission4 {
     seed: 1
-    month_cap: 156
+    month_cap: 180
     blocked_days: 32
     ticks_per_day: 50
     city_stored: [RESOURCE_CHICKPEAS, RESOURCE_BARLEY]
@@ -103,6 +103,7 @@ reference_mission4 {
         { month: 0, name: 'apothecary_camp', action: 'build', type: BUILDING_APOTHECARY, x: 87, y: 54 },
 
         { month: 2, pop: 250, name: 'storage_yard_1', action: 'build', type: BUILDING_STORAGE_YARD, x: 74, y: 52 },
+        { month: 2, pop: 250, name: 'beer_yard_orders', action: 'yard_only', yard: 'storage_yard_1', resource: RESOURCE_BEER },
         { month: 2, pop: 250, name: 'brewery_1', action: 'build', type: BUILDING_BREWERY_WORKSHOP, x: 77, y: 53 },
         { month: 2, pop: 250, name: 'road_south_street', action: 'road', x: 36, y: 72, x2: 52, y2: 72 },
         { month: 2, pop: 250, name: 'police', action: 'build', type: BUILDING_POLICE_STATION, x: 47, y: 67 },
@@ -113,6 +114,7 @@ reference_mission4 {
         { month: 4, pop: 400, name: 'clay_pit', action: 'build', type: BUILDING_CLAY_PIT, x: 35, y: 40 },
         { month: 4, pop: 400, name: 'pottery', action: 'build', type: BUILDING_POTTERY_WORKSHOP, x: 35, y: 43 },
         { month: 4, pop: 400, name: 'storage_yard_2', action: 'build', type: BUILDING_STORAGE_YARD, x: 35, y: 46 },
+        { month: 4, pop: 400, name: 'pottery_yard_orders', action: 'yard_only', yard: 'storage_yard_2', resource: RESOURCE_POTTERY },
         { month: 4, pop: 400, name: 'bazaar_1', action: 'build', type: BUILDING_BAZAAR, x: 36, y: 58 },
         { month: 3, pop: 250, name: 'village_palace', action: 'build', type: BUILDING_VILLAGE_PALACE, x: 35, y: 50 },
         { month: 3, pop: 250, name: 'lots_palace_workers', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 32, y: 44, w: 2, h: 6 },
@@ -160,10 +162,12 @@ reference_mission4 {
 
         { month: 0, name: 'open_nekhen', action: 'open_trade', city: 32, after: BUILDING_DOCK },
         { month: 0, name: 'export_papyrus', action: 'export', resource: RESOURCE_PAPYRUS, amount: 0 },
+        { month: 0, name: 'export_beer', action: 'export', resource: RESOURCE_BEER, amount: 1000 },
+        { month: 0, name: 'export_barley', action: 'export', resource: RESOURCE_BARLEY, amount: 1000 },
         { month: 0, min_funds: 350, name: 'open_perwadjyt', action: 'open_trade', city: 35, after: BUILDING_DOCK },
         { month: 0, name: 'import_bricks', action: 'import', resource: RESOURCE_BRICKS, amount: 2000 },
         { month: 0, name: 'yard_1_figs', action: 'yard_accept', yard: 'storage_yard_1', resource: RESOURCE_FIGS },
-        { month: 0, name: 'import_figs', action: 'import', resource: RESOURCE_FIGS, amount: 2000 },
+        { month: 0, name: 'import_figs', action: 'import', resource: RESOURCE_FIGS, amount: 800 },
         { month: 0, min_funds: 500, name: 'road_reeds_west', action: 'road', x: 56, y: 26, x2: 46, y2: 26, after: BUILDING_DOCK },
         { month: 0, min_funds: 300, name: 'reed_gatherer_4', action: 'build', type: BUILDING_REED_GATHERER, x: 52, y: 24, after: BUILDING_DOCK },
         { month: 0, min_funds: 300, name: 'reed_gatherer_5', action: 'build', type: BUILDING_REED_GATHERER, x: 49, y: 24, after: BUILDING_DOCK },
@@ -171,6 +175,8 @@ reference_mission4 {
         { month: 0, min_funds: 300, name: 'papyrus_workshop_4', action: 'build', type: BUILDING_PAPYRUS_WORKSHOP, x: 58, y: 46, after: BUILDING_DOCK },
 
         { month: 0, min_funds: 100, name: 'road_mastaba', action: 'road', x: 63, y: 55, x2: 63, y2: 38, after: BUILDING_DOCK },
+        { month: 0, min_funds: 400, name: 'storage_yard_barley', action: 'build', type: BUILDING_STORAGE_YARD, x: 54, y: 50, after: BUILDING_DOCK },
+        { month: 0, name: 'barley_yard_orders', action: 'yard_only', yard: 'storage_yard_barley', resource: RESOURCE_BARLEY },
         { month: 0, min_funds: 150, name: 'small_mastaba', action: 'build', type: BUILDING_SMALL_MASTABA, x: 64, y: 40 },
         { month: 0, min_funds: 100, name: 'storage_yard_bricks', action: 'build', type: BUILDING_STORAGE_YARD, x: 60, y: 36, after: BUILDING_DOCK },
         { month: 0, name: 'brick_yard_orders', action: 'yard_only', yard: 'storage_yard_bricks', resource: RESOURCE_BRICKS },
