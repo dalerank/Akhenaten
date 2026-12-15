@@ -507,6 +507,10 @@ void figure_trade_ship::figure_action() {
 }
 
 void figure_trade_ship::kill() {
+    if (!is_alive()) {
+        return;
+    }
+
     auto dock = destination()->dcast_dock();
 
     if (dock) {

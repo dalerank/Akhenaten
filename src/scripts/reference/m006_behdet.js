@@ -20,8 +20,27 @@ reference_mission6 {
         defend_min_morale: 30
         retarget_distance: 3
         trade_priority: 1
-        starving_houses: 40
+        starving_houses: 60
         trade_hold_months: 3
+        care: {
+            mood_low: 48
+            mood_high: 55
+            tax_floor: 7
+            tax_step: 2
+            wages_over: 4
+            square_radius: 24
+            square_funds: 1200
+            festival_funds: 1000
+            god_low: 35
+            god_festival_months: 6
+            god_coverage: 60
+            temple_funds: 2500
+            health_risk: 400
+            health_radius: 8
+            health_days: 4
+            request_funds: 500
+            retry_days: 32
+        }
     }
     plan: [
         { month: 0, name: 'road_s2', action: 'road', x: 55, y: 50, x2: 30, y2: 50 },

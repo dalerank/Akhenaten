@@ -1103,6 +1103,10 @@ void figure_transport_ship::action_away_on_request() {
 }
 
 void figure_transport_ship::figure_action() {
+    if (!is_alive()) {
+        return;
+    }
+
     clear_stale_cargo();
 
     building *home_b = home();
@@ -1165,6 +1169,10 @@ void figure_transport_ship::figure_action() {
 }
 
 void figure_transport_ship::kill() {
+    if (!is_alive()) {
+        return;
+    }
+
     // Match OG drown-at-legion_drowns_tick; we drown in before_poof.
     base.wait_ticks = current_params().legion_drowns_tick;
     before_poof();

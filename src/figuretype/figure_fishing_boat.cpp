@@ -91,6 +91,10 @@ void figure_fishing_boat::before_poof() {
 }
 
 void figure_fishing_boat::kill() {
+    if (!is_alive()) {
+        return;
+    }
+
     home()->remove_figure_by_id(id());
     base.set_home(0);
     base.wait_ticks = 0;
@@ -119,6 +123,10 @@ void figure_fishing_boat::update_animation() {
 }
 
 void figure_fishing_boat::figure_action() {
+    if (!is_alive()) {
+        return;
+    }
+
     if (game_features::gameplay_change_fishing_boat_remake.to_bool()) {
         figure_action_remake();
         return;

@@ -776,6 +776,10 @@ void figure_warship::figure_action() {
 }
 
 void figure_warship::kill() {
+    if (!is_alive()) {
+        return;
+    }
+
     shipyard_repair_queues().leave(id());
     building *b = home();
     if (b && b->id) {
