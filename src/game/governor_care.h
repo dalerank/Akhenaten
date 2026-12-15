@@ -10,6 +10,8 @@
 #include <functional>
 
 struct god_state;
+struct scenario_request;
+class io_buffer;
 
 struct governor_care_rules_t {
     int mood_low;
@@ -28,11 +30,14 @@ struct governor_care_rules_t {
     int health_radius;
     int health_days;
     int request_funds;
+    int request_margin;
+    int request_radius;
+    int request_shortage;
     int retry_days;
 };
 ANK_CONFIG_STRUCT(governor_care_rules_t, mood_low, mood_high, tax_floor, tax_step, wages_over, square_radius,
   square_funds, festival_funds, god_low, god_festival_months, god_coverage, temple_funds, health_risk, health_radius,
-  health_days, request_funds, retry_days)
+  health_days, request_funds, request_margin, request_radius, request_shortage, retry_days)
 
 class governor_care_t {
 public:
@@ -71,10 +76,27 @@ private:
     const governor_care_rules_t& _rules;
 };
 
+struct governor_producer_site_t {
+    e_building_type producer = BUILDING_NONE;
+    e_resource resource = RESOURCE_NONE;
+    tile2i center = tile2i::invalid;
+};
+
 class governor_requests_t {
 public:
-    void reset() { _held.clear(); }
+    void reset() {
+        _held.clear();
+        _stockpiled.clear();
+    }
     e_resource answer(const governor_care_rules_t& rules);
+    void release();
+    bool wants(e_resource resource) const;
+    const svector<e_resource, 8>& wanted() const { return _stockpiled; }
+    governor_producer_site_t missing_producer(const governor_care_rules_t& rules) const;
+
+    void bind(io_buffer* iob);
+
+    static constexpr int bind_size = 8 * (sizeof(uint8_t) + sizeof(int32_t)) + 8 * sizeof(uint8_t);
 
 private:
     struct held_export_t {
@@ -82,8 +104,15 @@ private:
         int keep;
     };
 
+    static e_building_type producer_of(e_resource resource);
+    static int monthly_output(e_resource resource, bool staffed, tile2i& last_site);
+    static bool runs_late(const scenario_request& request, const governor_care_rules_t& rules);
+    static tile2i farmland_near(tile2i center);
+    static bool has_supply(e_resource raw, int output, int missing);
+    void stockpile(const svector<e_resource, 8>& wanted);
     void hold_export(e_resource resource, int amount);
     void release_exports(const svector<e_resource, 8>& asked);
 
     svector<held_export_t, 8> _held;
+    svector<e_resource, 8> _stockpiled;
 };

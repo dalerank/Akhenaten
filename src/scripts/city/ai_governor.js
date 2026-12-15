@@ -62,6 +62,9 @@ ai_governor_defaults {
     health_radius : 8
     health_days : 4
     request_funds : 500
+    request_margin : 2
+    request_radius : 16
+    request_shortage : 10
     retry_days : 60
   }
 

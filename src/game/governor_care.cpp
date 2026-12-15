@@ -17,6 +17,7 @@
 #include "grid/grid.h"
 #include "grid/orientation.h"
 #include "grid/terrain.h"
+#include "io/io_buffer.h"
 #include "scenario/request.h"
 #include "scenario/scenario.h"
 
@@ -270,11 +271,152 @@ void governor_requests_t::release_exports(const svector<e_resource, 8>& asked) {
     _held = kept;
 }
 
+void governor_requests_t::stockpile(const svector<e_resource, 8>& wanted) {
+    svector<e_resource, 8> kept;
+    for (e_resource resource : _stockpiled) {
+        if (std::find(wanted.begin(), wanted.end(), resource) != wanted.end()) {
+            kept.push_back(resource);
+        } else if (city_resource().is_stockpiled(resource)) {
+            city_resource().toggle_stockpiled(resource);
+        }
+    }
+    for (e_resource resource : wanted) {
+        if (!city_resource().is_stockpiled(resource)) {
+            city_resource().toggle_stockpiled(resource);
+            kept.push_back(resource);
+        }
+    }
+    _stockpiled = kept;
+}
+
+void governor_requests_t::release() {
+    release_exports({});
+    stockpile({});
+}
+
+bool governor_requests_t::wants(e_resource resource) const {
+    return std::find(_stockpiled.begin(), _stockpiled.end(), resource) != _stockpiled.end();
+}
+
+e_building_type governor_requests_t::producer_of(e_resource resource) {
+    e_building_type producer = BUILDING_NONE;
+    building_static_params::for_each([&](const building_static_params& params) {
+        const bool produces = params.output.resource == resource && scenario().building_allowed(params.type);
+        if (producer == BUILDING_NONE && produces) {
+            producer = params.type;
+        }
+    });
+    return producer;
+}
+
+int governor_requests_t::monthly_output(e_resource resource, bool staffed, tile2i& last_site) {
+    int output = 0;
+    buildings_valid_do([&](building& b) {
+        if (b.output.resource != resource || b.progress_max <= 0 || !b.dcast_industry()) {
+            return;
+        }
+        last_site = b.tile;
+        output += b.dcast()->ready_production() * simulation_time_t::days_in_month
+                  * (staffed ? b.num_workers : b.max_workers) / b.progress_max;
+    });
+    return output;
+}
+
+tile2i governor_requests_t::farmland_near(tile2i center) {
+    tile2i nearest = center;
+    int best = 0;
+    buildings_valid_do([&](building& b) {
+        const int distance = calc_maximum_distance(b.tile, center);
+        if (b.is_farm() && (nearest == center || distance < best)) {
+            nearest = b.tile;
+            best = distance;
+        }
+    });
+    return nearest;
+}
+
+bool governor_requests_t::has_supply(e_resource raw, int output, int missing) {
+    tile2i site;
+    return city_resource().trade_status[raw] == TRADE_STATUS_IMPORT || city_resource().stored(raw) >= missing
+           || monthly_output(raw, false, site) > output;
+}
+
+bool governor_requests_t::runs_late(const scenario_request& request, const governor_care_rules_t& rules) {
+    tile2i site;
+    const int missing = request.resource_amount() - city_resource().stored(request.resource);
+    const int months = std::max(0, request.months_to_comply - rules.request_margin);
+    return missing >= monthly_output(request.resource, true, site) * months;
+}
+
+governor_producer_site_t governor_requests_t::missing_producer(const governor_care_rules_t& rules) const {
+    if (!rules.request_radius || city_finance().treasury() < rules.request_funds
+        || city_labor().workers_needed > rules.request_shortage) {
+        return {};
+    }
+    for (const scenario_request& request : scenario_requests().visible()) {
+        if (!wants(request.resource)) {
+            continue;
+        }
+        tile2i center = governor_care_t::housing_center();
+        const int missing = request.resource_amount() - city_resource().stored(request.resource);
+        const int output = monthly_output(request.resource, false, center);
+        if (missing <= output * request.months_to_comply) {
+            continue;
+        }
+        e_resource resource = request.resource;
+        e_building_type producer = producer_of(resource);
+        if (producer == BUILDING_NONE) {
+            continue;
+        }
+        const e_resource raw = building_static_params::get(producer).input.resource;
+        if (raw != RESOURCE_NONE && !has_supply(raw, output, missing)) {
+            resource = raw;
+            producer = producer_of(raw);
+            if (producer != BUILDING_NONE && building_static_params::get(producer).flags.is_farm) {
+                center = farmland_near(center);
+            } else {
+                monthly_output(raw, false, center);
+            }
+        }
+        if (producer != BUILDING_NONE && center.valid()) {
+            return {producer, resource, center};
+        }
+    }
+    return {};
+}
+
+void governor_requests_t::bind(io_buffer* iob) {
+    const bool read = iob->is_read_access();
+    const svector<held_export_t, 8> held = _held;
+    const svector<e_resource, 8> stockpiled = _stockpiled;
+    if (read) {
+        reset();
+    }
+    for (int i = 0; i < 8; ++i) {
+        uint8_t resource = i < (int)held.size() ? (uint8_t)held[i].resource : (uint8_t)RESOURCE_NONE;
+        int32_t keep = i < (int)held.size() ? held[i].keep : 0;
+        iob->bind_u8(resource);
+        iob->bind_i32(keep);
+        if (read && resource != RESOURCE_NONE && resource < RESOURCES_MAX) {
+            _held.push_back({(e_resource)resource, keep});
+        }
+    }
+    for (int i = 0; i < 8; ++i) {
+        uint8_t resource = i < (int)stockpiled.size() ? (uint8_t)stockpiled[i] : (uint8_t)RESOURCE_NONE;
+        iob->bind_u8(resource);
+        if (read && resource != RESOURCE_NONE && resource < RESOURCES_MAX) {
+            _stockpiled.push_back((e_resource)resource);
+        }
+    }
+}
+
 e_resource governor_requests_t::answer(const governor_care_rules_t& rules) {
     if (!rules.request_funds) {
+        release();
         return RESOURCE_NONE;
     }
     svector<e_resource, 8> asked;
+    svector<e_resource, 8> wanted;
     e_resource sent = RESOURCE_NONE;
     for (const scenario_request& request : scenario_requests().visible()) {
         if (request.resource == RESOURCE_TROOPS || request.resource == RESOURCE_NONE) {
@@ -287,6 +429,11 @@ e_resource governor_requests_t::answer(const governor_care_rules_t& rules) {
             sent = request.resource;
             continue;
         }
+        if (!deben && wanted.size() < wanted.capacity()
+            && std::find(wanted.begin(), wanted.end(), request.resource) == wanted.end()
+            && (wants(request.resource) || runs_late(request, rules))) {
+            wanted.push_back(request.resource);
+        }
         const e_trade_status status = city_resource().trade_status[request.resource];
         if (!deben && (status == TRADE_STATUS_EXPORT || status == TRADE_STATUS_EXPORT_SURPLUS)
             && asked.size() < asked.capacity()) {
@@ -295,5 +442,6 @@ e_resource governor_requests_t::answer(const governor_care_rules_t& rules) {
         }
     }
     release_exports(asked);
+    stockpile(wanted);
     return sent;
 }

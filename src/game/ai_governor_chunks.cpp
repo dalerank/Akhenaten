@@ -59,6 +59,7 @@ void ai_governor_chunk::bind_data(io_buffer* iob) {
     iob->bind_i32(governor._next_finance_day);
     iob->bind_i32(governor._next_trade_day);
     iob->bind_i32(governor._next_route_day);
+    governor._requests.bind(iob);
     verify_no_crash(iob->get_offset() == ai_governor_chunk::size);
     if (iob->is_read_access()) {
         governor.loaded(active, jobs_layout == ai_governor_chunk::jobs_layout);

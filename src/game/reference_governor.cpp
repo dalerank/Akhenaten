@@ -65,6 +65,7 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _next_square_day = 0;
     _next_temple_day = 0;
     _next_health_day = 0;
+    _next_request_day = 0;
     _requests.reset();
     _center = tile2i::invalid;
     _next_housing_day = 0;
@@ -122,7 +123,8 @@ void reference_governor_t::cover_damage(reference_playthrough_t& ref, const dama
 }
 
 bool reference_governor_t::holds_import(e_resource resource) const {
-    return _active && _imports_paused && !(_rules.keep_food_imports && resource_is_food(resource));
+    return _active && _imports_paused && !_requests.wants(resource)
+           && !(_rules.keep_food_imports && resource_is_food(resource));
 }
 
 void reference_governor_t::check_funds(reference_playthrough_t& ref) {
@@ -630,10 +632,25 @@ void reference_governor_t::check_health(reference_playthrough_t& ref) {
 }
 
 void reference_governor_t::check_requests(reference_playthrough_t& ref) {
+    const svector<e_resource, 8> before = _requests.wanted();
     const e_resource sent = _requests.answer(_rules.care);
+    const svector<e_resource, 8>& after = _requests.wanted();
+    if (_imports_paused && !std::equal(before.begin(), before.end(), after.begin(), after.end())) {
+        ref.pause_imports(false);
+        ref.pause_imports(true);
+    }
     if (sent != RESOURCE_NONE) {
         report(ref, "request", "sent %s kingdom=%d", resource_name(sent).c_str(), (int)city_kingdome().rating);
     }
+    const governor_producer_site_t site
+      = _day >= _next_request_day ? _requests.missing_producer(_rules.care) : governor_producer_site_t{};
+    if (site.producer == BUILDING_NONE) {
+        return;
+    }
+    _next_request_day = _day + _rules.care.retry_days;
+    const int bid = ref.place_near(site.producer, site.center, _rules.care.request_radius, "", true);
+    report(ref, "request", "%s %s for %s", bid ? "placed" : "no_site", e_building_type_tokens.name(site.producer),
+      resource_name(site.resource).c_str());
 }
 
 void reference_governor_t::check_damage(reference_playthrough_t& ref) {

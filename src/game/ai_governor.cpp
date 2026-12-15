@@ -35,6 +35,7 @@
 #include "io/chunk_serializer.h"
 #include "js/js_game.h"
 #include "scenario/invasion_auto_resolve.h"
+#include "scenario/request.h"
 #include "scenario/scenario.h"
 
 #include <algorithm>
@@ -75,6 +76,7 @@ void ai_governor_t::reset() {
     _next_square_day = 0;
     _next_temple_day = 0;
     _next_health_day = 0;
+    _next_request_day = 0;
     _requests.reset();
 }
 
@@ -102,7 +104,7 @@ void ai_governor_t::loaded(bool active, bool has_jobs) {
     _next_square_day = 0;
     _next_temple_day = 0;
     _next_health_day = 0;
-    _requests.reset();
+    _next_request_day = 0;
     if (has_jobs) {
         const ai_governor_settings_t fresh = _settings;
         _settings = saved;
@@ -138,6 +140,9 @@ void ai_governor_t::set_active(bool active) {
         return;
     }
     _active = active;
+    if (!active) {
+        _requests.release();
+    }
     report("%s", active ? "on" : "off");
 }
 
@@ -642,12 +647,25 @@ void ai_governor_t::heal_houses() {
 
 void ai_governor_t::answer_requests() {
     if (!_settings.manage_trade) {
+        _requests.release();
         return;
     }
     const e_resource sent = _requests.answer(_settings.care);
     if (sent != RESOURCE_NONE) {
         report("sent %s to Pharaoh, kingdom rating %d", resource_name(sent).c_str(), (int)city_kingdome().rating);
     }
+    const int day = simtime().absolute_day(true);
+    if (day < _next_request_day || !can_spend(true)) {
+        return;
+    }
+    const governor_producer_site_t site = _requests.missing_producer(_settings.care);
+    if (site.producer == BUILDING_NONE || !enter_build_mode(site.producer)) {
+        return;
+    }
+    _next_request_day = day + _settings.care.retry_days;
+    const tile2i tile = place_near(site.producer, site.center, _settings.care.request_radius);
+    report("%s %s, Pharaoh asks for more %s than the city makes", tile.valid() ? "placed" : "no site for",
+      e_building_type_tokens.name(site.producer), resource_name(site.resource).c_str());
 }
 
 void ai_governor_t::hold_treasury() {
@@ -698,6 +716,11 @@ void ai_governor_t::hold_treasury() {
 }
 
 void ai_governor_t::note_trade_needs(resource_flags& needed) const {
+    for (const scenario_request& request : scenario_requests().visible()) {
+        if (request.resource != RESOURCE_TROOPS && request.resource != RESOURCE_DEBEN) {
+            needed[request.resource] = true;
+        }
+    }
     auto& stats = city_building_stats();
     if (city_population().current > 0) {
         for (int i = 0; i < RESOURCES_FOODS_MAX; ++i) {
