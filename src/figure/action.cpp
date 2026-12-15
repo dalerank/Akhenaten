@@ -49,14 +49,8 @@ bool figure::do_gotobuilding(building* dest, bool stop_at_road, e_terrain_usage 
         // correct road lookup for warehouse tiles range
         if (dest->type == BUILDING_STORAGE_YARD || dest->type == BUILDING_STORAGE_ROOM) {
             building* main = dest->main();
-            if (terrainchoice == TERRAIN_USAGE_ROADS) {
-                found_road = map_closest_reachable_road_within_radius(main->tile, 3, 1, finish_tile);
-            }
-
-            if (!found_road) {
-                finish_tile = map_closest_road_within_radius(main->tile, 3, 1);
-                found_road = finish_tile.valid();
-            }
+            finish_tile = main->has_road_access ? main->road_access : map_closest_road_within_radius(main->tile, 3, 1);
+            found_road = finish_tile.valid();
 
             if (found_road && is_coords_within_range(tile.x(), tile.y(), main->tile.x(), main->tile.y(), 3, 1)) {
                 finish_tile = tile;
@@ -94,19 +88,9 @@ bool figure::do_gotobuilding(building* dest, bool stop_at_road, e_terrain_usage 
                 found_road = true;
                 finish_tile = main->road_access;
             } else {
-                if (terrainchoice == TERRAIN_USAGE_ROADS) {
-                    found_road = map_closest_reachable_road_within_radius(dest->tile, dest->size, 1, finish_tile);
-                }
-
-                if (!found_road) {
-                    if (dest->is_house() || dest->type == BUILDING_BURNING_RUIN) {
-                        finish_tile = map_closest_road_within_radius(dest->tile, dest->size, 2);
-                        found_road = finish_tile.valid();
-                    } else {
-                        finish_tile = map_closest_road_within_radius(dest->tile, dest->size, 1);
-                        found_road = finish_tile.valid();
-                    }
-                }
+                const int radius = dest->is_house() || dest->type == BUILDING_BURNING_RUIN ? 2 : 1;
+                finish_tile = map_closest_road_within_radius(dest->tile, dest->size, radius);
+                found_road = finish_tile.valid();
 
                 if (found_road && is_coords_within_range(tile.x(), tile.y(), dest->tile.x(), dest->tile.y(), dest->size, 1)) {
                     finish_tile = tile;

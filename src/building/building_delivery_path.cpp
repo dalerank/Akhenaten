@@ -35,7 +35,7 @@ tile2i delivery_finish_tile_for_destination(building &dest, tile2i from_tile, in
     }
 
     if (destination_is_storage_yard_goto(dest)) {
-        return map_closest_road_within_radius(main->tile, 3, 1);
+        return main->has_road_access ? main->road_access : map_closest_road_within_radius(main->tile, 3, 1);
     }
 
     if (main->dcast_granary()) {
@@ -355,13 +355,7 @@ bool delivery_path_fill_road(delivery_path_query &q, uint8_t *dirs, int *out_len
 
     if (dest && dest->is_valid()) {
         tile2i reach;
-        if (destination_is_storage_yard_goto(*dest)) {
-            building *main = dest->main();
-            if (main && map_closest_reachable_road_within_radius(main->tile, 3, 1, reach)) {
-                to_access = reach;
-                can = true;
-            }
-        } else if (!can && !dest->dcast_granary()) {
+        if (!can && !dest->dcast_granary() && !destination_is_storage_yard_goto(*dest)) {
             // Stale road_access / off-road snap — try perimeter road (cart else-branch).
             if (map_closest_reachable_road_within_radius(dest->tile, dest->size, 1, reach)) {
                 to_access = reach;
