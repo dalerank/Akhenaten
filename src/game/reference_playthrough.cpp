@@ -31,6 +31,7 @@
 #include "game/difficulty.h"
 #include "game/game_events.h"
 #include "game/simulation_time.h"
+#include "grid/building.h"
 #include "grid/grid.h"
 #include "grid/property.h"
 #include "grid/road_access.h"
@@ -496,6 +497,13 @@ bool reference_playthrough_t::planned_at(tile2i tile) const {
     return false;
 }
 
+bool reference_playthrough_t::reaches_road(e_building_type type, tile2i tile, int size) const {
+    if (type == BUILDING_HOUSE_VACANT_LOT) {
+        return map_closest_road_within_radius(tile, size, governor_site_t::HOUSE_ROAD_DISTANCE).valid();
+    }
+    return map_has_road_access(tile, size);
+}
+
 int reference_playthrough_t::place_near(e_building_type type, tile2i center, int radius, xstring zone,
   bool spare_plan) {
     if (!enter_build_mode(type)) {
@@ -511,7 +519,7 @@ int reference_playthrough_t::place_near(e_building_type type, tile2i center, int
                     continue;
                 }
                 const tile2i tile(center.x() + dx, center.y() + dy);
-                if (!map_grid_is_inside(tile, vec2i{size, size}) || !map_has_road_access(tile, size)
+                if (!map_grid_is_inside(tile, vec2i{size, size}) || !reaches_road(type, tile, size)
                     || (!zone.empty() && !_governor.in_zone(zone, tile, size))) {
                     continue;
                 }
@@ -529,7 +537,8 @@ int reference_playthrough_t::place_near(e_building_type type, tile2i center, int
                 planner.construction_start(tile);
                 planner.construction_update(tile);
                 planner.construction_finalize();
-                const int bid = planner.last_created_building_id();
+                const bool lot = type == BUILDING_HOUSE_VACANT_LOT;
+                const int bid = lot ? map_building_at(tile) : planner.last_created_building_id();
                 planner.validate_last_created();
                 if (bid && reference_building_type(bid) == type) {
                     placed = bid;
@@ -538,6 +547,7 @@ int reference_playthrough_t::place_near(e_building_type type, tile2i center, int
         }
     }
     exit_build_mode();
+    _built_today |= placed > 0;
     return placed;
 }
 
@@ -938,7 +948,11 @@ void reference_playthrough_t::after_tick() {
             return;
         }
     }
+    _built_today = false;
     _governor.daily(*this);
+    if (_built_today && _governor.one_building_per_day()) {
+        return;
+    }
     if (!play_rows()) {
         finish();
     }

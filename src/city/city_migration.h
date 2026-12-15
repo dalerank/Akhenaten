@@ -61,6 +61,7 @@ struct city_migration_t {
     void set_migration_cap(xstring reason, int cap);
     void set_unemployments_cap(xstring reason, int min, int max);
     const std::unordered_map<xstring, int>& get_migration_caps() const;
+    int population_limit() const;
 
     void reset();
     void clear_conditions();

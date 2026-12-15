@@ -7,6 +7,7 @@
 #include "core/point.h"
 #include "core/xstring.h"
 #include "game/governor_care.h"
+#include "game/governor_site.h"
 #include "game/resource.h"
 
 struct reference_zone_t {
@@ -49,6 +50,7 @@ struct reference_governor_rules_t {
     int camps_min_unemployment;
     int camps_radius;
     governor_care_rules_t care;
+    governor_site_rules_t site;
     e_building_type temple;
     svector<reference_zone_t, 16> zones;
 };
@@ -56,7 +58,8 @@ ANK_CONFIG_STRUCT(reference_governor_rules_t, fire_cover_radius, collapse_cover_
   shortage_unemployment, shortage_days, import_pause_below, import_resume_above, defend_city, defend_min_morale,
   retarget_distance, trade_priority, starving_houses, trade_hold_months, keep_food_imports, services_every,
   services_min_funds, services_cooldown, services_radius, tax_min_houses, tax_min, tax_max, tax_raise_below,
-  tax_lower_above, camps_every, camps_max, camps_min_funds, camps_min_unemployment, camps_radius, care, temple, zones)
+  tax_lower_above, camps_every, camps_max, camps_min_funds, camps_min_unemployment, camps_radius, care, site, temple,
+  zones)
 
 class reference_playthrough_t;
 struct reference_row_t;
@@ -71,6 +74,7 @@ public:
     void monthly(reference_playthrough_t& ref);
 
     bool reclears_ruins() const { return _active && _rules.reclear_ruins; }
+    bool one_building_per_day() const { return _active && _rules.site.housing_room; }
     bool holds_import(e_resource resource) const;
     bool in_zone(xstring kind, tile2i tile, int size) const;
 
@@ -113,6 +117,11 @@ private:
     void check_gods(reference_playthrough_t& ref);
     void check_health(reference_playthrough_t& ref);
     void check_requests(reference_playthrough_t& ref);
+    void check_damage(reference_playthrough_t& ref);
+    void check_housing(reference_playthrough_t& ref);
+    void check_food(reference_playthrough_t& ref);
+    void build_site(reference_playthrough_t& ref, e_building_type type, tile2i center, int radius, int& next_day,
+      int days);
     void place_service(reference_playthrough_t& ref, const need_t& need);
     void add_need(svector<need_t, 32>& needs, e_building_type type, int zone, tile2i tile) const;
     tile2i need_center(const need_t& need) const;
@@ -143,4 +152,8 @@ private:
     int _next_temple_day = 0;
     int _next_health_day = 0;
     governor_requests_t _requests;
+    tile2i _center = tile2i::invalid;
+    int _next_housing_day = 0;
+    int _next_granary_day = 0;
+    int _next_food_day = 0;
 };

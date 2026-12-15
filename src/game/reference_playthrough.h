@@ -54,6 +54,7 @@ public:
     bool finished() const { return _finished; }
     int won_month() const { return _won_month; }
     reference_governor_t& governor() { return _governor; }
+    bool built_today() const { return _built_today; }
 
 private:
     friend class reference_governor_t;
@@ -99,6 +100,7 @@ private:
     xstring accept_gift();
     int place_near(e_building_type type, tile2i center, int radius, xstring zone = "", bool spare_plan = false);
     bool planned_at(tile2i tile) const;
+    bool reaches_road(e_building_type type, tile2i tile, int size) const;
     void pause_imports(bool pause);
     xstring release_reserve(xstring kind);
     int row_index(xstring name) const;
@@ -129,6 +131,7 @@ private:
     int _ticks = 0;
     int _won_month = -1;
     bool _finished = false;
+    bool _built_today = false;
     xstring _failed;
     int _gift_row = -1;
     int _gift_savings = 0;

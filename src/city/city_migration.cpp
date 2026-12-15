@@ -65,18 +65,8 @@ void city_migration_t::update_status() {
     immigration_amount_per_batch = 0;
     emigration_amount_per_batch = 0;
 
-    int cur_population_cap = 999999;
-    for (const auto& it : cap_reasons) {
-        if (it.second > 0) {
-            cur_population_cap = std::min(cur_population_cap, it.second);
-        }
-    }
-
-    if (population_cap > 0) {
-        cur_population_cap = std::min(cur_population_cap, population_cap);
-    }
-
-    if (cur_population_cap > 0 && city_population().current >= cur_population_cap) {
+    const int limit = population_limit();
+    if (limit > 0 && city_population().current >= limit) {
         percentage = 0;
         if (!migration_cap && city_population().room_in_houses > 0) {
             events::emit(event_city_warning{ "#immigration_people_wont_come" });
@@ -113,6 +103,16 @@ void city_migration_t::update_status() {
             emigration_duration = 2;
         }
     }
+}
+
+int city_migration_t::population_limit() const {
+    int limit = std::max(0, population_cap);
+    for (const auto& it : cap_reasons) {
+        if (it.second > 0 && (!limit || it.second < limit)) {
+            limit = it.second;
+        }
+    }
+    return limit;
 }
 
 int city_migration_t::send_emigrants(int num_people) {
