@@ -692,7 +692,11 @@ bool reference_playthrough_t::ready(const reference_row_t& row, const row_state&
     if (row.after && !scenario().building_allowed(row.after)) {
         return false;
     }
-    if (row.min_funds && city_finance().treasury() < row.min_funds) {
+    int min_funds = row.min_funds;
+    if (state.lost && row_builds(row)) {
+        min_funds = std::min(min_funds, (int)building_static_params::get(row.type).get_cost());
+    }
+    if (min_funds && city_finance().treasury() < min_funds) {
         return false;
     }
     if (row.action == "import") {
