@@ -403,9 +403,6 @@ bool GamestateIO::load_map(pcstr filename, bool relative, bool start_immediately
     // ED5: custom-map play loads *.meta.js (requests/invasions/price/demand)
     // before start_loaded_file inits. Editor load applies meta itself after strip.
     if (!editor_is_active()) {
-        editor_invasions_clear();
-        editor_price_changes_clear();
-        editor_demand_changes_clear();
         if (vfs::file_exists(editor_map_meta_path(fullpath.c_str()))) {
             scenario().events.clear_for_editor();
             editor_map_meta_load(fullpath.c_str());

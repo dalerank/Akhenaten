@@ -58,6 +58,7 @@
 #include "io/io.h"
 #include "js/js_register.h"
 #include "scenario/distant_battle.h"
+#include "scenario/editor_map_meta.h"
 #include "scenario/invasion_auto_resolve.h"
 #include "scenario/scenario.h"
 #include "game/mission.h"
@@ -78,6 +79,9 @@ void GamestateLoadDetail::pre_load() {
     game_session().start();
     map_image_context_init();
     map_random_init();
+    editor_invasions_clear();
+    editor_price_changes_clear();
+    editor_demand_changes_clear();
 
     events::emit(event_game_mission_pre_load{});
     events::process();
