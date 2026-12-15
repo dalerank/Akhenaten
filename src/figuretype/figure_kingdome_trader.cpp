@@ -140,18 +140,11 @@ void figure_trade_caravan::on_destroy() {
 }
 
 void figure_trade_caravan::figure_action() {
-    int last_action_state = action_state();
-    auto& d = runtime_data();
-
-    if (city_figures().total_invading_enemies() > 0) {
-        switch (action_state()) {
-        default:
-            base.destination_tile = city_map().closest_exit_tile_within_radius();
-            base.direction = DIR_0_TOP_RIGHT;
-            advance_action(ACTION_3_TRADE_CARAVAN_LEAVING);
-            break;
-        }
+    if (!is_alive()) {
+        return;
     }
+
+    auto& d = runtime_data();
 
     switch (action_state()) {
     case ACTION_6_CARTPUSHER_ON_FERRY:
@@ -240,11 +233,8 @@ void figure_trade_caravan::figure_action() {
         break;
 
     case ACTION_4_TRADE_CARAVAN_RECALC_LEAVING:
-        if (direction() == DIR_FIGURE_CAN_NOT_REACH) {
-            base.direction = DIR_0_TOP_RIGHT;
-            base.destination_tile = city_map().closest_exit_tile_within_radius();
-            advance_action(ACTION_3_TRADE_CARAVAN_LEAVING);
-        }
+        runtime_data().trader.back_to_city();
+        poof();
         break;
 
     case ACTION_3_TRADE_CARAVAN_LEAVING:
