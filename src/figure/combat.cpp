@@ -531,7 +531,7 @@ void figure::figure_combat_attack_figure_at(int grid_offset) {
             break;
 
         figure* opponent = figure_get(opponent_id_tile);
-        if (opponent_id_tile == id) {
+        if (opponent_id_tile == id || opponent->is_boat()) {
             opponent_id_tile = opponent->next_figure;
             continue;
         }
