@@ -76,28 +76,20 @@ function bazaar_orders_list_on_render_item(p) {
         return
     }
     var bazaar = city.get_bazaar(city.object_info.bid)
-    var available = bazaar_orders_good_available(resId)
 
-    if (available) {
-        ui.resource_icon([p.x + 25, p.y + 2], resId)
-        ui.resource_icon([p.x + 25 + px(23), p.y + 2], resId)
+    ui.resource_icon([p.x + 25, p.y + 2], resId)
+    ui.resource_icon([p.x + 25 + px(23), p.y + 2], resId)
 
-        ui.label_ex(__loc(23, resId), [p.x + 85, p.y], FONT_NORMAL_WHITE_ON_DARK, UiFlags_AlignYCentered, 150)
+    ui.label_ex(__loc(23, resId), [p.x + 85, p.y], FONT_NORMAL_WHITE_ON_DARK, UiFlags_AlignYCentered, 150)
 
-        var accepted = bazaar.res_accepted(resId)
-        var orderText = accepted ? __loc(97, 8) : __loc(97, 9)
-        var orderFont = accepted ? FONT_NORMAL_WHITE_ON_DARK : FONT_NORMAL_BLACK_ON_DARK
-        ui.label_ex(orderText, [p.x + p.sizex - 132, p.y], orderFont, UiFlags_AlignYCentered, 120)
-
-        if (p.hover) {
-            ui.border({x: p.x + 4, y: p.y - 2}, {x: p.sizex - 8, y: p.sizey + 2}, COLOR_TOOLTIP_BORDER)
-        }
+    if (bazaar.res_accepted(resId)) {
+        ui.label_ex(__loc(97, 8), [p.x + p.sizex - 132, p.y], FONT_NORMAL_WHITE_ON_DARK, UiFlags_AlignYCentered, 120)
     } else {
-        // good not produced/imported in this city: grayed out, non-clickable
-        ui.resource_icon_flags([p.x + 25, p.y + 2], resId, UiFlags_Grayscale)
-        ui.resource_icon_flags([p.x + 25 + px(23), p.y + 2], resId, UiFlags_Grayscale)
+        ui.label_colored(__loc(97, 9), [p.x + p.sizex - 152, p.y + 4], FONT_NORMAL_WHITE_ON_DARK, COLOR_FONT_RED)
+    }
 
-        ui.label_ex(__loc(23, resId), [p.x + 85, p.y], FONT_NORMAL_BLACK_ON_DARK, UiFlags_AlignYCentered, 150)
+    if (p.hover) {
+        ui.border({x: p.x + 4, y: p.y - 2}, {x: p.sizex - 8, y: p.sizey + 2}, COLOR_TOOLTIP_BORDER)
     }
 }
 
@@ -109,7 +101,7 @@ bazaar_orders_window {
 
     ui {
         background   : outer_panel({size[29, 24]}),
-        title        : text({pos[0, 12], size[px(28), 0], text:{group:98, id:5}, font : FONT_LARGE_BLACK_ON_LIGHT, align:"center"})
+        title        : text({pos[0, 12], size[px(28), 0], text:{group:97, id:7}, font : FONT_LARGE_BLACK_ON_LIGHT, align:"center"})
         goods_list   : scrollable_list({
             pos[16, 42]
             size[27, 14]
@@ -161,6 +153,9 @@ function bazaar_orders_window_init(window) {
     window.goods_list.clear()
     for (var i = 0; i < bazaar_orders_all_goods.length; ++i) {
         var resId = bazaar_orders_all_goods[i]
+        if (!bazaar_orders_good_available(resId)) {
+            continue
+        }
         window.goods_list.add_item(__loc(23, resId), resId)
     }
 
