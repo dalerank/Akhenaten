@@ -9,8 +9,19 @@
 #include "game/governor_beauty.h"
 #include "game/governor_care.h"
 #include "game/governor_income.h"
+#include "game/governor_crossing.h"
+#include "game/governor_district.h"
+#include "game/governor_ground.h"
 #include "game/governor_site.h"
+#include "game/governor_repair.h"
+#include "game/governor_roads.h"
+#include "game/governor_supply.h"
+#include "game/governor_town.h"
+#include "game/governor_trade.h"
 #include "game/resource.h"
+
+#include <array>
+#include <functional>
 
 struct reference_zone_t {
     xstring kind;
@@ -67,6 +78,14 @@ struct reference_governor_rules_t {
     governor_site_rules_t site;
     governor_income_rules_t income;
     governor_beauty_rules_t beauty;
+    governor_crossing_rules_t crossing;
+    governor_district_rules_t district;
+    governor_town_rules_t town;
+    governor_farming_rules_t farming;
+    governor_trade_rules_t works;
+    governor_supply_rules_t supply;
+    governor_repair_rules_t repair;
+    governor_roads_rules_t roads;
     e_building_type temple;
     svector<reference_zone_t, 16> zones;
 };
@@ -77,10 +96,11 @@ ANK_CONFIG_STRUCT(reference_governor_rules_t, fire_cover_radius, collapse_cover_
   trade_priority, starving_houses, trade_hold_months, keep_food_imports, services_every, services_min_funds,
   services_cooldown, services_radius, services_patience, tax_min_houses, tax_min, tax_max, tax_raise_below,
   tax_lower_above, camps_every, camps_max, camps_min_funds, camps_min_unemployment, camps_radius, care, site, income,
-  beauty, temple, zones)
+  beauty, crossing, district, town, farming, works, supply, repair, roads, temple, zones)
 
 class reference_playthrough_t;
 struct reference_row_t;
+class building;
 class building_house;
 
 class reference_governor_t {
@@ -116,6 +136,17 @@ private:
         int day;
     };
 
+    struct placement_t {
+        e_building_type type;
+        tile2i center;
+        int radius;
+        int link;
+        int link_cost;
+        std::function<bool(tile2i)> fits = {};
+        std::function<int(tile2i)> worth = {};
+        bool civic = false;
+    };
+
     bool covered(tile2i tile, e_building_type type, int radius) const;
     void cover_damage(reference_playthrough_t& ref, const damage_t& damage);
     void check_funds(reference_playthrough_t& ref);
@@ -145,7 +176,68 @@ private:
     void check_street(reference_playthrough_t& ref);
     void check_income(reference_playthrough_t& ref);
     void check_beauty(reference_playthrough_t& ref);
+    bool lay_decor(reference_playthrough_t& ref, e_building_type type, const std::vector<tile2i>& strip);
     bool build_road(reference_playthrough_t& ref, const governor_site_t::road_t& road, pcstr reason);
+    void check_districts(reference_playthrough_t& ref);
+    void check_lots(reference_playthrough_t& ref);
+    void check_farming(reference_playthrough_t& ref);
+    void check_town(reference_playthrough_t& ref);
+    void check_hamlets(reference_playthrough_t& ref);
+    int hamlet_homes(tile2i work) const;
+    void plan_districts(reference_playthrough_t& ref);
+    std::vector<tile2i> find_docks(reference_playthrough_t& ref);
+    tile2i main_dock() const { return _docks.empty() ? tile2i::invalid : _docks.front(); }
+    void cross_water(reference_playthrough_t& ref);
+    tile2i city_center() const;
+    governor_ground_t& ground_near(tile2i tile);
+    bool wants_lots() const;
+    static bool only_people_missing();
+    int lot_reserve() const;
+    void build_streets(reference_playthrough_t& ref, const governor_district_t& district);
+    void build_services(reference_playthrough_t& ref, const governor_district_t& district);
+    void clear_ruin(reference_playthrough_t& ref, tile2i tile, int size);
+    enum e_road_care { e_road_clear_of_services, e_road_clear_of_districts, e_road_through_lots };
+    int place_linked(reference_playthrough_t& ref, const placement_t& wish);
+    int place_close(reference_playthrough_t& ref, e_building_type type, tile2i center, int radius);
+    int place_linked(reference_playthrough_t& ref, const placement_t& wish, e_road_care care, bool lanes);
+    void keep_ferry(reference_playthrough_t& ref);
+    tile2i nearest_source(tile2i middle) const;
+    void check_works(reference_playthrough_t& ref);
+    void keep_works(reference_playthrough_t& ref);
+    bool keep_docks(reference_playthrough_t& ref);
+    void watch_ships();
+    static bool by_sea(int city);
+    static bool sea_trade(e_resource resource);
+    void guard_works(reference_playthrough_t& ref);
+    void choose_works(reference_playthrough_t& ref);
+    void bar_works(reference_playthrough_t& ref, pcstr why);
+    bool open_partner(reference_playthrough_t& ref, int id);
+    bool trade_in(reference_playthrough_t& ref, pcstr action, e_resource resource, int amount);
+    bool build_yard(reference_playthrough_t& ref, e_resource resource, tile2i center, int least = 1);
+    void check_supply(reference_playthrough_t& ref);
+    void balance_home_goods(reference_playthrough_t& ref);
+    bool repairs(building& b) const;
+    bool lane(tile2i tile) const;
+    static bool stands(const governor_asset_t& asset);
+    static e_resource only_good(building& b);
+    bool lost_site(tile2i tile) const;
+    void check_losses(reference_playthrough_t& ref);
+    void check_roads(reference_playthrough_t& ref);
+    bool lacks_good(const governor_home_good_t& good) const;
+    bool supply(reference_playthrough_t& ref, e_resource resource, int stock, int yards);
+    static bool sold_to_us(e_resource resource);
+    static void stop_import(e_resource resource);
+    static int request_stock(e_resource resource);
+    int place_works(reference_playthrough_t& ref, e_building_type type, tile2i center);
+    int yards_for(e_resource resource, const governor_ground_t& ground);
+    int producers_on(e_resource resource, const governor_ground_t& ground);
+    tile2i works_center(const governor_chain_t& chain) const;
+    static int source_rim(tile2i tile, int size);
+    static bool touches_terrain(tile2i tile, int size, int terrain);
+    void refuse(reference_playthrough_t& ref, pcstr rule, e_building_type type) const;
+    bool affordable(e_building_type type, int reserve) const;
+    bool stands(const governor_district_t::slot_t& slot) const;
+    e_building_type divine_building(e_building_type type) const;
     void build_site(reference_playthrough_t& ref, e_building_type type, tile2i center, int radius, int& next_day,
       int days);
     void place_service(reference_playthrough_t& ref, const need_t& need);
@@ -195,4 +287,35 @@ private:
     int _next_street_day = 0;
     int _next_income_day = 0;
     int _next_beauty_day = 0;
+    governor_ground_t _ground;
+    governor_ground_t _outskirts;
+    tile2i _landing = tile2i::invalid;
+    std::array<tile2i, 2> _ferry;
+    struct hamlet_t {
+        tile2i work;
+        tile2i home;
+        int day;
+    };
+    std::vector<hamlet_t> _hamlets;
+    bool _surveyed = false;
+    governor_districts_t _districts;
+    int _opened_districts = 0;
+    int _next_farm_day = 0;
+    int _next_town_day = 0;
+    int _sites = 0;
+    std::vector<tile2i> _docks;
+    int _wanted_docks = 1;
+    int _savings = 0;
+    std::vector<governor_asset_t> _assets;
+    int _next_repair_day = 0;
+    int _next_roads_day = 0;
+    int _queue_days = 0;
+    governor_chain_t _works;
+    tile2i _works_site = tile2i::invalid;
+    svector<e_building_type, 16> _works_barred;
+    int _next_works_day = 0;
+    int _next_keep_day = 0;
+    int _next_guard_day = 0;
+    int _next_supply_day = 0;
+    svector<e_resource, 16> _supplies;
 };

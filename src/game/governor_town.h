@@ -1,0 +1,74 @@
+#pragma once
+
+#include "building/building_type.h"
+#include "core/archive.h"
+#include "core/point.h"
+#include "core/svector.h"
+#include "core/xstring.h"
+
+struct governor_town_service_t {
+    e_building_type type;
+    int god;
+    int people;
+    int every;
+    int funds;
+};
+ANK_CONFIG_STRUCT(governor_town_service_t, type, god, people, every, funds)
+
+struct governor_town_rules_t {
+    int open_people;
+    int open_funds;
+    int idle_people;
+    int max_unemployment;
+    int idle_funds;
+    int idle_unemployment;
+    int push_unemployment;
+    int lot_funds;
+    int rescue_first;
+    int radius;
+    int link;
+    int link_cost;
+    int max_sealed;
+    int seal_detour;
+    int lane_step;
+    int retry_days;
+    int hamlet_days;
+    int hamlet_lots;
+    int hamlet_radius;
+    int hamlet_rebuild_days;
+    svector<governor_town_service_t, 32> services;
+};
+ANK_CONFIG_STRUCT(governor_town_rules_t, open_people, open_funds, idle_people, max_unemployment, idle_funds,
+  idle_unemployment, push_unemployment, lot_funds, rescue_first, radius, link, link_cost, max_sealed, seal_detour,
+  lane_step, retry_days, hamlet_days, hamlet_lots, hamlet_radius, hamlet_rebuild_days, services)
+
+struct governor_farming_rules_t {
+    int farm_people;
+    int people_ahead;
+    int max_farms;
+    int camp_farms;
+    int camp_radius;
+    int link;
+    int link_cost;
+    int days;
+    int funds;
+    svector<e_building_type, 8> farms;
+};
+ANK_CONFIG_STRUCT(governor_farming_rules_t, farm_people, people_ahead, max_farms, camp_farms, camp_radius, link,
+  link_cost, days, funds, farms)
+
+class governor_farming_t {
+public:
+    explicit governor_farming_t(const governor_farming_rules_t& rules) : _rules(rules) {}
+
+    int farms() const;
+    e_building_type next_farm() const;
+    bool wants_farm() const;
+    bool wants_camp() const;
+    static bool arable(tile2i tile, int size);
+    static int fertility(tile2i tile);
+    static tile2i farmland_center(const svector<e_building_type, 8>& farms);
+
+private:
+    const governor_farming_rules_t& _rules;
+};

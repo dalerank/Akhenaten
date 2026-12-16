@@ -1,0 +1,84 @@
+#pragma once
+
+#include "building/building_type.h"
+#include "core/archive.h"
+#include "core/svector.h"
+#include "game/resource.h"
+
+#include <vector>
+
+struct empire_city;
+
+struct governor_home_good_t {
+    e_resource resource;
+    int people;
+    int every;
+};
+ANK_CONFIG_STRUCT(governor_home_good_t, resource, people, every)
+
+struct governor_trade_rules_t {
+    int people;
+    int unemployment;
+    int max_unfilled;
+    int funds;
+    int horizon;
+    int days;
+    int retry_days;
+    int yard_producers;
+    int import_stock;
+    int import_months;
+    int home_stock;
+    int home_plenty;
+    int radius;
+    int source_radius;
+    int sail_tiles;
+    int opening_reserve;
+    int save_people;
+    int rich_funds;
+    int guard_radius;
+    int guard_funds;
+    int docks;
+    int dock_wait;
+    int dock_room;
+    svector<governor_home_good_t, 8> home;
+};
+ANK_CONFIG_STRUCT(governor_trade_rules_t, people, unemployment, max_unfilled, funds, horizon, days, retry_days,
+  yard_producers, import_stock, import_months, home_stock, home_plenty, radius, source_radius, sail_tiles,
+  opening_reserve, save_people, rich_funds, guard_radius, guard_funds, docks, dock_wait, dock_room, home)
+
+struct governor_chain_t {
+    e_building_type producer = BUILDING_NONE;
+    e_resource product = RESOURCE_NONE;
+    e_resource raw = RESOURCE_NONE;
+    int buyer = 0;
+    int seller = 0;
+    int income = 0;
+    int opening = 0;
+};
+
+class governor_trade_t {
+public:
+    explicit governor_trade_t(const governor_trade_rules_t& rules) : _rules(rules) {}
+
+    bool wants_jobs() const;
+    static bool rescue_ahead();
+    bool wants_home_good(e_resource resource) const;
+    bool plenty(e_resource resource) const;
+    bool only_for_home(const governor_chain_t& chain) const;
+    std::vector<governor_chain_t> chains() const;
+    e_resource missing_home_good() const;
+    bool supplied(const governor_chain_t& chain) const;
+
+    static int yearly_output(e_building_type type);
+    static int producers(e_resource resource);
+    int raw_stock(const governor_chain_t& chain) const;
+    static e_building_type producer_of(e_resource resource);
+
+private:
+    int best_partner(e_resource resource, bool buys) const;
+    int partner_room(e_resource resource, bool buys) const;
+    int yearly_use(e_resource resource) const;
+    static bool usable(const empire_city& city);
+
+    const governor_trade_rules_t& _rules;
+};

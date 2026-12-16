@@ -1,0 +1,600 @@
+#include "game/reference_governor.h"
+
+#include "building/building.h"
+#include "building/building_house.h"
+#include "building/building_static_params.h"
+#include "building/construction/build_planner.h"
+#include "city/buildings.h"
+#include "city/city_buildings.h"
+#include "city/city_finance.h"
+#include "city/city_labor.h"
+#include "city/city_population.h"
+#include "city/city_religion.h"
+#include "city/city_resource.h"
+#include "city/map.h"
+#include "core/calc.h"
+#include "city/city_kingdome_relations.h"
+#include "city/ratings.h"
+#include "game/reference_playthrough.h"
+#include "grid/building.h"
+#include "grid/grid.h"
+#include "grid/routing/routing.h"
+#include "grid/terrain.h"
+#include "grid/water.h"
+#include "scenario/scenario.h"
+
+#include <algorithm>
+
+e_building_type reference_governor_t::divine_building(e_building_type type) const {
+    e_building_type best = BUILDING_NONE;
+    int lowest = 0;
+    for (const god_state* god : city_gods().known_gods()) {
+        const auto& params = god->static_params();
+        const e_building_type holy
+          = building_static_params::get(type).flags.is_shrine ? params.shrine_type : params.temple_type;
+        const int coverage = city_gods().coverage_avg(god->type);
+        if (scenario().building_allowed(holy) && (best == BUILDING_NONE || coverage < lowest)) {
+            best = holy;
+            lowest = coverage;
+        }
+    }
+    return best;
+}
+
+bool reference_governor_t::stands(const governor_district_t::slot_t& slot) const {
+    const building* b = building_get(map_building_at(slot.tile));
+    if (!b || !b->is_valid()) {
+        return false;
+    }
+    if (!slot.service.god) {
+        return b->type == slot.service.type;
+    }
+    const auto& wanted = building_static_params::get(slot.service.type).flags;
+    const auto& flags = building_static_params::get(b->type).flags;
+    return wanted.is_shrine ? flags.is_shrine : flags.is_temple;
+}
+
+bool reference_governor_t::affordable(e_building_type type, int reserve) const {
+    return city_finance().treasury() >= building_static_params::get(type).get_cost() + reserve;
+}
+
+std::vector<tile2i> reference_governor_t::find_docks(reference_playthrough_t& ref) {
+    std::vector<tile2i> docks;
+    if (!_rules.works.people || !scenario().building_allowed(BUILDING_DOCK) || !ref.enter_build_mode(BUILDING_DOCK)) {
+        return docks;
+    }
+    const int size = building_static_params::get(BUILDING_DOCK).building_size;
+    const tile2i river = scenario().map.river_entry_point;
+    const tile2i middle = nearest_source(_ground.middle());
+    if (!river.valid() || !middle.valid()) {
+        ref.exit_build_mode();
+        return docks;
+    }
+    _ground.spread([](tile2i) { return false; });
+    routing().calculate_distances_water_boat(river);
+    struct shore_t {
+        tile2i tile;
+        int cost;
+    };
+    std::vector<shore_t> shore;
+    for (int y = 0; y < map_grid_height(); ++y) {
+        for (int x = 0; x < map_grid_width(); ++x) {
+            const tile2i tile(x, y);
+            tile2i water;
+            tile2i from = tile2i::invalid;
+            if (governor_ground_t::inside(tile) && map_water_tile_next_to(tile, size, water)
+                && routing().distance(water) > 0 && _ground.link(tile, size, from) >= 0) {
+                int cramped = 0;
+                const int gap = _rules.works.dock_room ? _rules.district.works_gap : 0;
+                for (int dy = -gap; dy < size + gap && gap; ++dy) {
+                    for (int dx = -gap; dx < size + gap; ++dx) {
+                        const tile2i near(x + dx, y + dy);
+                        cramped += !governor_ground_t::inside(near) || !_ground.buildable(near);
+                    }
+                }
+                shore.push_back({tile, calc_maximum_distance(tile, middle)
+                                         + routing().distance(water) / std::max(1, _rules.works.sail_tiles)
+                                         + cramped / std::max(1, _rules.works.dock_room)});
+            }
+        }
+    }
+    std::stable_sort(shore.begin(), shore.end(), [](const shore_t& a, const shore_t& b) { return a.cost < b.cost; });
+    for (size_t i = 0; i < shore.size() && (int)docks.size() < std::max(1, _rules.works.docks); ++i) {
+        const shore_t site = shore[i];
+        const bool crowded = std::any_of(docks.begin(), docks.end(),
+          [&](const tile2i& dock) { return calc_maximum_distance(dock, site.tile) <= size + 1; });
+        city_planner().update(site.tile);
+        if (!crowded && city_planner().can_be_placed() == CAN_PLACE) {
+            docks.push_back(site.tile);
+            report(ref, "district", "dock site %d,%d", site.tile.x(), site.tile.y());
+            if (docks.size() == 1) {
+                std::stable_sort(shore.begin(), shore.end(), [&](const shore_t& a, const shore_t& b) {
+                    return calc_maximum_distance(a.tile, docks.front()) < calc_maximum_distance(b.tile, docks.front());
+                });
+                i = 0;
+            }
+        }
+    }
+    ref.exit_build_mode();
+    return docks;
+}
+
+tile2i reference_governor_t::nearest_source(tile2i middle) const {
+    tile2i best = middle;
+    int shortest = 0;
+    for (int y = 0; y < map_grid_height() && middle.valid(); ++y) {
+        for (int x = 0; x < map_grid_width(); ++x) {
+            const tile2i tile(x, y);
+            const int length = calc_maximum_distance(tile, middle);
+            if (_ground.buildable(tile) && (!shortest || length < shortest)
+                && touches_terrain(tile, 1, TERRAIN_ROCK | TERRAIN_ORE)) {
+                best = tile;
+                shortest = length;
+            }
+        }
+    }
+    return best;
+}
+
+tile2i reference_governor_t::city_center() const {
+    return _districts.planned() ? _districts.all().front().center() : governor_care_t::housing_center();
+}
+
+governor_ground_t& reference_governor_t::ground_near(tile2i tile) {
+    for (int dy = -1; dy <= 1; ++dy) {
+        for (int dx = -1; dx <= 1; ++dx) {
+            if (_ground.reachable(tile2i(tile.x() + dx, tile.y() + dy))) {
+                return _ground;
+            }
+        }
+    }
+    return _outskirts;
+}
+
+void reference_governor_t::cross_water(reference_playthrough_t& ref) {
+    const tile2i entry = city_map().entry_point;
+    _outskirts.survey(entry);
+    _ground.survey(entry);
+    governor_crossing_t crossing(_rules.crossing);
+    const int people = governor_site_t(_rules.site).population_target();
+    for (const governor_crossing_t::site_t& site : crossing.sites(_outskirts, entry, people)) {
+        tile2i from = tile2i::invalid;
+        _outskirts.link(site.near_bank, 2, from);
+        const std::vector<tile2i> road = _outskirts.path(from);
+        reference_row_t row = {};
+        row.type = BUILDING_FERRY;
+        row.x = site.near_bank.x();
+        row.y = site.near_bank.y();
+        row.x2 = site.far_bank.x();
+        row.y2 = site.far_bank.y();
+        reference_playthrough_t::row_state state = {};
+        const bool ready = ref.enter_build_mode(BUILDING_FERRY);
+        const xstring err = ready ? ref.place_building(row, state) : xstring("not_allowed");
+        ref.exit_build_mode();
+        if (!err.empty()) {
+            report(ref, "crossing", "refused %d,%d %d,%d %s", row.x, row.y, row.x2, row.y2, err.c_str());
+            continue;
+        }
+        ref.lay_road(road);
+        ref.lay_road({site.road});
+        _landing = site.road;
+        _ferry = {site.near_bank, site.far_bank};
+        _ground.survey(_landing);
+        report(ref, "crossing", "ferry %d,%d to %d,%d road=%d funds=%d", row.x, row.y, row.x2, row.y2, (int)road.size(),
+          city_finance().treasury());
+        return;
+    }
+}
+
+void reference_governor_t::keep_ferry(reference_playthrough_t& ref) {
+    if (!_landing.valid()) {
+        return;
+    }
+    const auto landing_at = [](tile2i tile) {
+        const building* b = building_get(map_building_at(tile));
+        return b && b->is_valid() && b->type == BUILDING_FERRY ? (int)b->id : 0;
+    };
+    const int near_id = landing_at(_ferry[0]);
+    const int far_id = landing_at(_ferry[1]);
+    if (!near_id || !far_id) {
+        const tile2i standing = near_id ? _ferry[0] : _ferry[1];
+        const tile2i missing = near_id ? _ferry[1] : _ferry[0];
+        reference_row_t row = {};
+        row.type = BUILDING_FERRY;
+        row.x = standing.x();
+        row.y = standing.y();
+        row.x2 = missing.x();
+        row.y2 = missing.y();
+        clear_ruin(ref, missing, 2);
+        reference_playthrough_t::row_state state = {};
+        xstring err = "not_allowed";
+        if (!near_id && !far_id) {
+            clear_ruin(ref, standing, 2);
+        }
+        if (ref.enter_build_mode(BUILDING_FERRY)) {
+            if (near_id || far_id) {
+                city_planner().update(standing);
+                city_planner().can_be_placed();
+                err = ref.place_partner_landing(row, near_id + far_id);
+            } else {
+                err = ref.place_building(row, state);
+            }
+        }
+        ref.exit_build_mode();
+        ref._built_today = true;
+        report(ref, "crossing", "rebuilt landing %d,%d %s", row.x2, row.y2, err.c_str());
+        return;
+    }
+    if (city_population().current < _rules.crossing.guard_people) {
+        return;
+    }
+    for (const tile2i& landing : _ferry) {
+        if (!covered(landing, BUILDING_ARCHITECT_POST, _rules.collapse_cover_radius)
+            && place_linked(ref, {BUILDING_ARCHITECT_POST, landing, _rules.collapse_cover_radius - 1, _rules.town.link,
+                                   _rules.town.link_cost})) {
+            return;
+        }
+    }
+}
+
+void reference_governor_t::plan_districts(reference_playthrough_t& ref) {
+    const tile2i entry = _landing.valid() ? _landing : city_map().entry_point;
+    _docks = find_docks(ref);
+    const int target = governor_site_t(_rules.site).population_target();
+    _districts.plan(_rules.district, _ground, target, entry, _docks);
+    for (const governor_district_t& district : _districts.all()) {
+        report(ref, "district", "planned %d,%d %dx%d lots=%d services=%d streets=%d", district.corner.x(),
+          district.corner.y(), district.size.x, district.size.y, (int)district.lots.size(), (int)district.slots.size(),
+          (int)district.streets.size());
+        for (const e_building_type type : district.missing) {
+            report(ref, "district", "no_slot for %s at %d,%d", e_building_type_tokens.name(type), district.corner.x(),
+              district.corner.y());
+        }
+    }
+}
+
+void reference_governor_t::build_streets(reference_playthrough_t& ref, const governor_district_t& district) {
+    std::vector<tile2i> missing;
+    for (const tile2i& tile : district.streets) {
+        if (governor_ground_t::clear(tile)) {
+            missing.push_back(tile);
+        }
+    }
+    if (missing.empty()) {
+        return;
+    }
+    const int funds = city_finance().treasury();
+    const bool laid = ref.lay_road(missing);
+    report(ref, "district", "%s %d road tiles at %d,%d cost=%d", laid ? "laid" : "laid in part", (int)missing.size(),
+      district.corner.x(), district.corner.y(), funds - city_finance().treasury());
+}
+
+void reference_governor_t::clear_ruin(reference_playthrough_t& ref, tile2i tile, int size) {
+    for (int i = 0; i < size * size; ++i) {
+        if (map_terrain_is(tile2i(tile.x() + i % size, tile.y() + i / size), TERRAIN_RUBBLE)) {
+            ref.clear_tile(tile, size);
+            report(ref, "district", "cleared %d,%d", tile.x(), tile.y());
+            return;
+        }
+    }
+}
+
+void reference_governor_t::build_services(reference_playthrough_t& ref, const governor_district_t& district) {
+    const int people = district.population();
+    for (const governor_district_t::slot_t& slot : district.slots) {
+        const governor_district_service_t& service = slot.service;
+        const e_building_type type = service.god ? divine_building(service.type) : service.type;
+        if (people < service.people || type == BUILDING_NONE || !affordable(type, service.funds) || stands(slot)) {
+            continue;
+        }
+        if (type != BUILDING_BOOTH && service.streets.empty()) {
+            clear_ruin(ref, slot.tile, slot.size);
+        }
+        if (ref.place_building_at(type, slot.tile)) {
+            report(ref, "district", "placed %s at %d,%d people=%d", e_building_type_tokens.name(type), slot.tile.x(),
+              slot.tile.y(), people);
+            return;
+        }
+    }
+}
+
+void reference_governor_t::check_districts(reference_playthrough_t& ref) {
+    if (!_rules.district.inner) {
+        return;
+    }
+    if (!_surveyed) {
+        _surveyed = true;
+        cross_water(ref);
+        if (ref.built_today()) {
+            return;
+        }
+    }
+    if (!_districts.planned()) {
+        plan_districts(ref);
+        _opened_districts = std::min<int>(1, (int)_districts.all().size());
+    }
+    keep_ferry(ref);
+    for (int i = 0; i < _opened_districts && !ref.built_today(); ++i) {
+        build_streets(ref, _districts.all()[i]);
+        if (!ref.built_today()) {
+            build_services(ref, _districts.all()[i]);
+        }
+    }
+}
+
+bool reference_governor_t::wants_lots() const {
+    return governor_site_t(_rules.site).wants_housing()
+           && (city_population().current + city_population().room_in_houses < _rules.town.idle_people
+               || city_labor().unemployment_percentage <= _rules.town.max_unemployment
+               || (_rules.town.idle_funds && city_finance().treasury() >= _rules.town.idle_funds
+                   && city_labor().unemployment_percentage <= _rules.town.idle_unemployment)
+               || (city_labor().unemployment_percentage <= _rules.town.push_unemployment && only_people_missing()));
+}
+
+int reference_governor_t::lot_reserve() const {
+    return _rules.town.rescue_first && governor_trade_t::rescue_ahead() ? 0 : std::max(_savings, _rules.town.lot_funds);
+}
+
+bool reference_governor_t::only_people_missing() {
+    const auto& win = scenario().win_criteria;
+    const auto reached = [](const auto& goal, int rating) { return !goal.target() || rating >= goal.goal; };
+    return reached(win.culture, city_ratings().culture) && reached(win.prosperity, city_ratings().prosperity)
+           && reached(win.kingdom, city_kingdome().rating);
+}
+
+void reference_governor_t::check_lots(reference_playthrough_t& ref) {
+    if (!wants_lots() || !affordable(BUILDING_HOUSE_VACANT_LOT, lot_reserve())) {
+        return;
+    }
+    for (int i = 0; i < _opened_districts; ++i) {
+        for (const tile2i& tile : _districts.all()[i].lots) {
+            if (map_terrain_is(tile, TERRAIN_BUILDING | TERRAIN_ROAD)) {
+                continue;
+            }
+            clear_ruin(ref, tile, 1);
+            if (ref.place_building_at(BUILDING_HOUSE_VACANT_LOT, tile)) {
+                return;
+            }
+        }
+    }
+    if (_opened_districts < (int)_districts.all().size() && city_population().current >= _rules.town.open_people
+        && city_finance().treasury() >= _rules.town.open_funds) {
+        const governor_district_t& next = _districts.all()[_opened_districts++];
+        report(ref, "district", "opened %d,%d pop=%d funds=%d", next.corner.x(), next.corner.y(),
+          city_population().current, city_finance().treasury());
+    }
+}
+
+int reference_governor_t::place_close(reference_playthrough_t& ref, e_building_type type, tile2i center, int radius) {
+    const int bid = ref.place_near(type, center, radius, "", true);
+    return bid || !_districts.planned()
+             ? bid
+             : place_linked(ref, {type, center, radius, _rules.town.link, _rules.town.link_cost});
+}
+
+bool reference_governor_t::lane(tile2i tile) const {
+    const int step = _rules.town.lane_step;
+    if (!step || _docks.empty()) {
+        return false;
+    }
+    const tile2i origin(_docks.front().x() - 1, _docks.front().y() - 1);
+    return (tile.x() - origin.x()) % step == 0 || (tile.y() - origin.y()) % step == 0;
+}
+
+int reference_governor_t::place_linked(reference_playthrough_t& ref, const placement_t& wish) {
+    int bid = 0;
+    for (const bool lanes : {true, false}) {
+        for (const e_road_care care : {e_road_clear_of_services, e_road_clear_of_districts, e_road_through_lots}) {
+            bid = place_linked(ref, wish, care, lanes);
+            if (bid || _sites || !_districts.planned()) {
+                return bid;
+            }
+        }
+        if (!_rules.town.lane_step) {
+            break;
+        }
+    }
+    return bid;
+}
+
+int reference_governor_t::place_linked(reference_playthrough_t& ref, const placement_t& wish, e_road_care care,
+  bool lanes) {
+    struct site_t {
+        int cost;
+        int length;
+        tile2i tile;
+        tile2i from;
+    };
+    governor_ground_t& ground = ground_near(wish.center);
+    const auto barred = [&](tile2i tile) {
+        return !governor_ground_t::road(tile)
+               && ((care == e_road_clear_of_services && _districts.beside_service(tile))
+                   || (care == e_road_through_lots ? _districts.service(tile) : _districts.reserved(tile)));
+    };
+    ground.spread(barred);
+    const int linked = ground.linked();
+    const auto& params = building_static_params::get(wish.type);
+    const int size = params.building_size;
+    const bool extracts = params.needs.rock || params.needs.ore || params.needs.shoreline;
+    std::vector<site_t> sites;
+    for (int dy = -wish.radius; dy <= wish.radius; ++dy) {
+        for (int dx = -wish.radius; dx <= wish.radius; ++dx) {
+            const tile2i tile(wish.center.x() + dx, wish.center.y() + dy);
+            bool free = governor_ground_t::inside(tile);
+            for (int i = 0; i < size * size && free; ++i) {
+                const tile2i at(tile.x() + i % size, tile.y() + i / size);
+                free = governor_ground_t::inside(at) && !_districts.reserved(at) && !lost_site(at)
+                       && (!wish.civic || !_districts.works(at)) && (!lanes || extracts || wish.fits || !lane(at))
+                       && (extracts || (!_districts.source(at) && (wish.fits || ground.buildable(at))))
+                       && !map_terrain_is(at, TERRAIN_BUILDING | TERRAIN_ROAD);
+            }
+            tile2i from = tile2i::invalid;
+            const int length = free ? ground.link(tile, size, from) : -1;
+            if (length < 0 || length > wish.link || (wish.fits && !wish.fits(tile))) {
+                continue;
+            }
+            const int worth = wish.worth ? wish.worth(tile) : 0;
+            sites.push_back(
+              {calc_maximum_distance(wish.center, tile) + length * wish.link_cost - worth, length, tile, from});
+        }
+    }
+    std::stable_sort(sites.begin(), sites.end(), [](const site_t& a, const site_t& b) { return a.cost < b.cost; });
+    _sites = (int)sites.size();
+    if (sites.empty() || !ref.enter_build_mode(wish.type)) {
+        return 0;
+    }
+    const auto seals = [&](site_t& site) {
+        ground.spread([&](tile2i tile) {
+            return barred(tile)
+                   || (tile.x() >= site.tile.x() && tile.y() >= site.tile.y() && tile.x() < site.tile.x() + size
+                       && tile.y() < site.tile.y() + size);
+        });
+        site.length = ground.link(site.tile, size, site.from);
+        return site.length < 0 || linked - ground.linked() > size * size + _rules.town.max_sealed;
+    };
+    int bid = 0;
+    const site_t* chosen = nullptr;
+    for (const bool open : {true, false}) {
+        if (!_rules.town.max_sealed && open) {
+            continue;
+        }
+        for (site_t& site : sites) {
+            if (open && site.cost > sites.front().cost + _rules.town.seal_detour) {
+                break;
+            }
+            if (!bid && !(open && seals(site))) {
+                bid = ref.place_at(wish.type, site.tile);
+                chosen = bid ? &site : nullptr;
+            }
+        }
+        if (bid) {
+            break;
+        }
+        ground.spread(barred);
+        for (site_t& site : sites) {
+            site.length = ground.link(site.tile, size, site.from);
+        }
+    }
+    ref.exit_build_mode();
+    if (!bid) {
+        return 0;
+    }
+    ref._built_today = true;
+    if (chosen->length > 0 && !ref.lay_road(ground.path(chosen->from))) {
+        report(ref, "town", "road to %d,%d has gaps", chosen->tile.x(), chosen->tile.y());
+    }
+    report(ref, "town", "placed %s at %d,%d road=%d pop=%d funds=%d unfilled=%d",
+      e_building_type_tokens.name(wish.type), chosen->tile.x(), chosen->tile.y(), chosen->length,
+      city_population().current, city_finance().treasury(), city_labor().workers_needed);
+    return bid;
+}
+
+void reference_governor_t::check_farming(reference_playthrough_t& ref) {
+    const governor_farming_t farming(_rules.farming);
+    if (_day < _next_farm_day || city_population().current <= 0) {
+        return;
+    }
+    if (farming.wants_camp() && affordable(BUILDING_WORK_CAMP, _rules.farming.funds)) {
+        const tile2i center = governor_farming_t::farmland_center(_rules.farming.farms);
+        _next_farm_day = _day + _rules.farming.days;
+        if (!place_linked(ref, {BUILDING_WORK_CAMP, center, _rules.farming.camp_radius, _rules.farming.link,
+                                 _rules.farming.link_cost})) {
+            refuse(ref, "farming", BUILDING_WORK_CAMP);
+            _next_farm_day = _day + _rules.town.retry_days;
+        }
+        return;
+    }
+    const e_building_type farm = farming.next_farm();
+    if (!farming.wants_farm() || !affordable(farm, _rules.farming.funds)) {
+        return;
+    }
+    _next_farm_day = _day + _rules.farming.days;
+    const int size = building_static_params::get(farm).building_size;
+    tile2i center = governor_farming_t::farmland_center(_rules.farming.farms);
+    if (!center.valid()) {
+        center = city_center();
+    }
+    if (!center.valid()) {
+        return;
+    }
+    placement_t wish{farm, center, map_grid_width(), _rules.farming.link, _rules.farming.link_cost};
+    wish.fits = [size](tile2i tile) { return governor_farming_t::arable(tile, size); };
+    wish.worth = [](tile2i tile) { return governor_farming_t::fertility(tile) / 4; };
+    if (!place_linked(ref, wish)) {
+        refuse(ref, "farming", farm);
+        _next_farm_day = _day + _rules.town.retry_days;
+    }
+}
+
+void reference_governor_t::refuse(reference_playthrough_t& ref, pcstr rule, e_building_type type) const {
+    report(ref, rule, "no_site %s sites=%d %s", e_building_type_tokens.name(type), _sites,
+      city_planner().warning().c_str());
+}
+
+void reference_governor_t::check_town(reference_playthrough_t& ref) {
+    const tile2i center = city_center();
+    if (_rules.town.services.empty() || _day < _next_town_day || !center.valid()) {
+        return;
+    }
+    const int people = city_population().current;
+    for (const governor_town_service_t& service : _rules.town.services) {
+        const e_building_type type = service.god ? divine_building(service.type) : service.type;
+        if (people < service.people || type == BUILDING_NONE || !scenario().building_allowed(type)
+            || !affordable(type, service.funds)) {
+            continue;
+        }
+        const int wanted = 1 + (service.every ? (people - service.people) / service.every : 0);
+        int standing = city_building_stats().count_total(type);
+        if (service.god) {
+            standing = 0;
+            for (const god_state* god : city_gods().known_gods()) {
+                const auto& params = god->static_params();
+                standing += city_building_stats().count_total(
+                  building_static_params::get(type).flags.is_shrine ? params.shrine_type : params.temple_type);
+            }
+        }
+        if (standing >= wanted) {
+            continue;
+        }
+        for (const bool off_works : {true, false}) {
+            if (place_linked(ref,
+                  {type, center, _rules.town.radius, _rules.town.link, _rules.town.link_cost, {}, {}, off_works})) {
+                return;
+            }
+        }
+        _next_town_day = _day + _rules.town.retry_days;
+        refuse(ref, "town", type);
+    }
+}
+
+int reference_governor_t::hamlet_homes(tile2i work) const {
+    return (int)std::count_if(_hamlets.begin(), _hamlets.end(), [&](const hamlet_t& it) {
+        building* b = it.home.valid() ? building_get(map_building_at(it.home)) : nullptr;
+        const bool gone = !b || !b->is_valid() || !b->dcast_house();
+        return it.work == work
+               && (!gone || !_rules.town.hamlet_rebuild_days || _day < it.day + _rules.town.hamlet_rebuild_days);
+    });
+}
+
+void reference_governor_t::check_hamlets(reference_playthrough_t& ref) {
+    if (!_rules.town.hamlet_days || _day % _rules.town.hamlet_days || !city_labor().workers_unemployed) {
+        return;
+    }
+    building* lonely = nullptr;
+    buildings_valid_do([&](building& b) {
+        if (!lonely && b.is_main() && b.max_workers > 0 && !b.num_workers && !b.houses_covered && b.has_road_access
+            && !b.is_floodplain_farm() && !_districts.reserved(b.tile)
+            && hamlet_homes(b.tile) < _rules.town.hamlet_lots) {
+            lonely = &b;
+        }
+    });
+    if (!lonely) {
+        return;
+    }
+    const placement_t wish{BUILDING_HOUSE_VACANT_LOT, lonely->tile, _rules.town.hamlet_radius, 0, 1};
+    const int bid = place_linked(ref, wish);
+    const bool placed = bid > 0;
+    _hamlets.push_back({lonely->tile, placed ? building_get(bid)->tile : tile2i::invalid, _day});
+    report(ref, "hamlet", "%s for %s at %d,%d", placed ? "lot" : "no_site", e_building_type_tokens.name(lonely->type),
+      lonely->tile.x(), lonely->tile.y());
+}

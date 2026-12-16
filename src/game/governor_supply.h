@@ -1,0 +1,17 @@
+#pragma once
+
+#include "core/archive.h"
+
+struct governor_supply_rules_t {
+    int people;
+    int food_months;
+    int food_stock;
+    int food_yards;
+    int funds;
+    int days;
+    int goods_stock;
+    int goods_yards;
+    int goods_funds;
+};
+ANK_CONFIG_STRUCT(governor_supply_rules_t, people, food_months, food_stock, food_yards, funds, days, goods_stock,
+  goods_yards, goods_funds)

@@ -74,6 +74,28 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _next_street_day = 0;
     _next_income_day = 0;
     _next_beauty_day = 0;
+    _districts.reset();
+    _opened_districts = 0;
+    _hamlets.clear();
+    _next_farm_day = 0;
+    _next_town_day = 0;
+    _docks.clear();
+    _wanted_docks = 1;
+    _savings = 0;
+    _assets.clear();
+    _next_repair_day = 0;
+    _next_roads_day = 0;
+    _queue_days = 0;
+    _landing = tile2i::invalid;
+    _surveyed = false;
+    _works = {};
+    _works_site = tile2i::invalid;
+    _works_barred.clear();
+    _next_works_day = 0;
+    _next_keep_day = 0;
+    _next_guard_day = 0;
+    _next_supply_day = 0;
+    _supplies.clear();
 }
 
 void reference_governor_t::stop() {
@@ -115,7 +137,7 @@ void reference_governor_t::cover_damage(reference_playthrough_t& ref, const dama
     if (covered(damage.tile, type, radius)) {
         return;
     }
-    const int bid = ref.place_near(type, damage.tile, _rules.place_radius, "", true);
+    const int bid = place_close(ref, type, damage.tile, _rules.place_radius);
     if (bid) {
         const tile2i placed = building_get(bid)->tile;
         report(ref, rule, "placed %s at %d,%d for %d,%d", e_building_type_tokens.name(type), placed.x(), placed.y(),
@@ -126,7 +148,8 @@ void reference_governor_t::cover_damage(reference_playthrough_t& ref, const dama
 }
 
 bool reference_governor_t::keeps_free(e_building_type type, tile2i tile) const {
-    return _active && governor_site_t(_rules.site).keeps_free(type, tile);
+    return _active
+           && (_districts.service(tile) || lost_site(tile) || governor_site_t(_rules.site).keeps_free(type, tile));
 }
 
 bool reference_governor_t::holds_import(e_resource resource) const {
@@ -632,7 +655,7 @@ void reference_governor_t::check_tax(reference_playthrough_t& ref) {
 bool reference_governor_t::relieve_people(reference_playthrough_t& ref) {
     const governor_care_t care(_rules.care);
     const int tax = care.tax_relief();
-    const int wages = tax ? 0 : care.wage_relief();
+    const int wages = tax ? 0 : care.wage_relief() - care.wage_saving();
     if (!tax && !wages) {
         return false;
     }
@@ -654,7 +677,10 @@ void reference_governor_t::check_square(reference_playthrough_t& ref) {
     }
     _next_square_day = _day + _rules.care.retry_days;
     tile2i corner;
-    if (!care.find_square([&](tile2i tile) { return ref.planned_at(tile); }, corner)) {
+    const auto kept = [&](tile2i tile) {
+        return ref.planned_at(tile) || _districts.reserved(tile) || _districts.source(tile) || _districts.works(tile);
+    };
+    if (!care.find_square(kept, corner)) {
         report(ref, "square", "no_site");
         return;
     }
@@ -678,7 +704,7 @@ void reference_governor_t::check_gods(reference_playthrough_t& ref) {
     }
     _next_temple_day = _day + _rules.care.retry_days;
     const e_building_type temple = city_gods().gods[neglected].static_params().temple_type;
-    const int bid = ref.place_near(temple, governor_care_t::housing_center(), _rules.care.square_radius, "", true);
+    const int bid = place_close(ref, temple, city_center(), _rules.care.square_radius);
     report(ref, "gods", "%s %s god_mood=%d coverage=%d", bid ? "placed" : "no_site",
       e_building_type_tokens.name(temple), (int)city_gods().gods[neglected].mood, city_gods().coverage_avg(neglected));
 }
@@ -691,7 +717,7 @@ void reference_governor_t::check_health(reference_playthrough_t& ref) {
     if (sick.healer == BUILDING_NONE) {
         return;
     }
-    const int bid = ref.place_near(sick.healer, sick.tile, _rules.care.health_radius, "", true);
+    const int bid = place_close(ref, sick.healer, sick.tile, _rules.care.health_radius);
     _next_health_day = _day + (bid ? _rules.care.health_days : _rules.care.retry_days);
     report(ref, "health", "%s %s for house at %d,%d risk=%d", bid ? "placed" : "no_site",
       e_building_type_tokens.name(sick.healer), sick.tile.x(), sick.tile.y(), sick.risk);
@@ -721,6 +747,12 @@ void reference_governor_t::check_monument_export(reference_playthrough_t& ref) {
 }
 
 void reference_governor_t::check_requests(reference_playthrough_t& ref) {
+    const governor_care_t care(_rules.care);
+    if (care.wants_gift()) {
+        care.send_gift();
+        report(ref, "gift", "kingdom=%d savings=%d", (int)city_kingdome().rating,
+          (int)city_kingdome().personal_savings);
+    }
     const svector<e_resource, 8> before = _requests.wanted();
     const e_resource sent = _requests.answer(_rules.care);
     const svector<e_resource, 8>& after = _requests.wanted();
@@ -733,11 +765,13 @@ void reference_governor_t::check_requests(reference_playthrough_t& ref) {
     }
     const governor_producer_site_t site
       = _day >= _next_request_day ? _requests.missing_producer(_rules.care) : governor_producer_site_t{};
-    if (site.producer == BUILDING_NONE) {
+    if (site.producer == BUILDING_NONE || (_rules.supply.days && sold_to_us(site.resource))) {
         return;
     }
     _next_request_day = _day + _rules.care.retry_days;
-    const int bid = ref.place_near(site.producer, site.center, _rules.care.request_radius, "", true);
+    const int bid = _districts.planned()
+                      ? place_works(ref, site.producer, site.center)
+                      : ref.place_near(site.producer, site.center, _rules.care.request_radius, "", true);
     report(ref, "request", "%s %s for %s", bid ? "placed" : "no_site", e_building_type_tokens.name(site.producer),
       resource_name(site.resource).c_str());
 }
@@ -768,6 +802,10 @@ void reference_governor_t::build_site(reference_playthrough_t& ref, e_building_t
 }
 
 void reference_governor_t::check_housing(reference_playthrough_t& ref) {
+    if (_rules.district.inner) {
+        check_lots(ref);
+        return;
+    }
     const governor_site_t site(_rules.site);
     if (_day < _next_housing_day || !site.wants_housing()) {
         return;
@@ -833,11 +871,14 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
     }
     ++_day;
     using job = void (reference_governor_t::*)(reference_playthrough_t&);
-    static constexpr job jobs[]
-      = {&reference_governor_t::check_services, &reference_governor_t::check_camps, &reference_governor_t::check_square,
-        &reference_governor_t::check_gods, &reference_governor_t::check_health, &reference_governor_t::check_requests,
-        &reference_governor_t::check_damage, &reference_governor_t::check_street, &reference_governor_t::check_food,
-        &reference_governor_t::check_income, &reference_governor_t::check_housing, &reference_governor_t::check_beauty};
+    static constexpr job jobs[] = {&reference_governor_t::check_services, &reference_governor_t::check_camps,
+      &reference_governor_t::check_square, &reference_governor_t::check_gods, &reference_governor_t::check_health,
+      &reference_governor_t::check_requests, &reference_governor_t::check_damage, &reference_governor_t::check_losses,
+      &reference_governor_t::check_supply, &reference_governor_t::check_districts, &reference_governor_t::check_farming,
+      &reference_governor_t::check_town, &reference_governor_t::check_hamlets, &reference_governor_t::keep_works,
+      &reference_governor_t::check_works, &reference_governor_t::guard_works, &reference_governor_t::check_roads,
+      &reference_governor_t::check_street, &reference_governor_t::check_food, &reference_governor_t::check_income,
+      &reference_governor_t::check_housing, &reference_governor_t::check_beauty};
     for (const job run : jobs) {
         if (one_building_per_day() && ref.built_today()) {
             break;

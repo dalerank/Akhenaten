@@ -2,6 +2,7 @@
 
 #include "building/building_static_params.h"
 #include "city/city_finance.h"
+#include "city/city_population.h"
 #include "game/reference_playthrough.h"
 #include "scenario/scenario.h"
 
@@ -55,16 +56,45 @@ void reference_governor_t::check_income(reference_playthrough_t& ref) {
     }
 }
 
+bool reference_governor_t::lay_decor(reference_playthrough_t& ref, e_building_type type,
+  const std::vector<tile2i>& strip) {
+    if (strip.empty() || !ref.enter_build_mode(type)) {
+        return false;
+    }
+    reference_row_t row = {};
+    row.type = type;
+    row.x = strip.front().x();
+    row.y = strip.front().y();
+    row.w = strip.back().x() - strip.front().x() + 1;
+    row.h = strip.back().y() - strip.front().y() + 1;
+    const xstring err = ref.place_decor(row);
+    ref.exit_build_mode();
+    ref._built_today |= err.empty();
+    report(ref, "decor", "%s %s at %d,%d %dx%d funds=%d", err.empty() ? "placed" : err.c_str(),
+      e_building_type_tokens.name(type), row.x, row.y, row.w, row.h, city_finance().treasury());
+    return err.empty();
+}
+
 void reference_governor_t::check_beauty(reference_playthrough_t& ref) {
-    if (!_rules.beauty.radius || _day < _next_beauty_day || city_finance().treasury() < _rules.beauty.funds) {
+    if (!_rules.beauty.radius || _day < _next_beauty_day || city_population().current < _rules.beauty.people
+        || city_finance().treasury() < _rules.beauty.funds) {
         return;
     }
     const governor_beauty_t beauty(_rules.beauty);
     if (!beauty.wanted()) {
         return;
     }
-    const auto reserved = [&](tile2i tile) { return ref.planned_at(tile); };
-    const tile2i homes = governor_care_t::housing_center();
+    const auto reserved = [&](tile2i tile) {
+        return ref.planned_at(tile) || _districts.reserved(tile) || _districts.source(tile) || _districts.works(tile);
+    };
+    const tile2i homes = city_center();
+    for (const e_building_type type : _rules.beauty.decor) {
+        if (homes.valid() && scenario().building_allowed(type)
+            && lay_decor(ref, type, beauty.strip(type, homes, reserved))) {
+            _next_beauty_day = _day + std::max(1, _rules.beauty.days);
+            return;
+        }
+    }
     for (const e_building_type type : _rules.beauty.types) {
         const tile2i tile
           = homes.valid() && scenario().building_allowed(type) ? beauty.site(type, homes, reserved) : tile2i::invalid;
@@ -73,4 +103,5 @@ void reference_governor_t::check_beauty(reference_playthrough_t& ref) {
             return;
         }
     }
+    _next_beauty_day = _day + std::max(1, _rules.beauty.days);
 }
