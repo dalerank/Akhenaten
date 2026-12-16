@@ -210,7 +210,7 @@ void figure::advance_route_tile(int roaming_enabled) {
                 max_damage = 200;
                 break;
             case DESTROYABLE_GATEHOUSE:
-                max_damage = 150;
+                max_damage = 400;
                 break;
             }
 
