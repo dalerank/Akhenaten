@@ -54,6 +54,7 @@ static const std::set<std::string> INFRASTRUCTURE = {
   "js/js_game.h",
   "js/js_register.h",
   "js/js_struct.h",
+  "das/das_vm.h",
   "io/io_buffer.h",
   "platform/platform.h",
 };

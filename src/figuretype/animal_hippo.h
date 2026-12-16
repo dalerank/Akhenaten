@@ -3,29 +3,6 @@
 #include "core/svector.h"
 #include "figure_animal.h"
 
-// OG figure_hippo_action (animals.c) / PREDATOR_* + HIPPO_GO_TO_WATER/CHARGE/ANIMATE.
-enum e_hippo_action : uint16_t {
-    ACTION_8_HIPPO_CHOOSE = 8,
-    ACTION_9_HIPPO_WALK = 9,
-    ACTION_10_HIPPO_MOVE = 10,
-    ACTION_12_HIPPO_DYING = 12,
-    ACTION_13_HIPPO_PROWL = 13,
-    ACTION_18_HIPPO_REST = 18,
-    ACTION_19_HIPPO_GO_TO_WATER = 19,
-    ACTION_20_HIPPO_LOOK_FOR_PREY = 20,
-    ACTION_21_HIPPO_CHASE = 21,
-    ACTION_23_HIPPO_RETURN_TO_HERD = 23,
-    ACTION_24_HIPPO_SPAWNED = 24,
-    ACTION_25_HIPPO_CHARGE = 25,
-    ACTION_26_HIPPO_ANIMATE = 26,
-
-    // Aliases for older call sites / tests.
-    ACTION_8_HIPPO_RECALCULATE = ACTION_8_HIPPO_CHOOSE,
-    ACTION_10_HIPPO_GOING = ACTION_10_HIPPO_MOVE,
-    ACTION_19_HIPPO_IDLE = ACTION_19_HIPPO_GO_TO_WATER,
-    ACTION_18_HIPPO_ROOSTING = ACTION_18_HIPPO_REST,
-};
-
 class figure_hippo : public figure_animal {
 public:
     FIGURE_METAINFO(FIGURE_HIPPO, figure_hippo)
@@ -70,25 +47,6 @@ public:
     virtual void moveto(tile2i tile) override;
 
     virtual e_minimap_figure_color minimap_color() const override { return FIGURE_COLOR_ANIMAL; }
-
-private:
-    int move_speed() const;
-    int charge_speed() const;
-    bool in_deep_water() const;
-    void tick_anim_frame();
-    void start_action(int action);
-    void choose_next_action();
-    void hunt_or_choose_action();
-    void go_to_water();
-    bool walk_near(tile2i center, int random_dir);
-    void end_chase();
-    bool find_prey_nearby();
-    int find_prey_in_radius(int radius) const;
-    int weighted_choice(const svector<uint8_t, 4> &weights) const;
-
-    static void reseed_crt_rand();
-    bool is_prey_candidate(const figure *f) const;
-    int prey_on_tile(tile2i tile) const;
 };
 
 ANK_CONFIG_STRUCT(figure_hippo::static_params,
