@@ -7,7 +7,6 @@
 #include "graphics/image.h"
 #include "grid/tile_pixels.h"
 #include "widget/city/flat_draw.h"
-#include "city/city_warnings.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
 #include "figure/figure.h"
@@ -2442,15 +2441,6 @@ void building_stepped_pyramid::update_day(const vec2i tiles_size) {
 }
 
 void building_stepped_pyramid::on_place_checks() {
-    const tile2i tiles_to_check[] = { tile(), tile().shifted(1, 0), tile().shifted(0, 1), tile().shifted(1, 1) };
-    bool has_water = false;
-    for (const auto &t : tiles_to_check) {
-        has_water |= map_terrain_is(t, TERRAIN_GROUNDWATER);
-    }
-
-    construction_warnings warnings;
-    warnings.add_if(!has_water, "#needs_groundwater");
-
     assign_stair();
 }
 
