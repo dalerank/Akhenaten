@@ -369,7 +369,7 @@ void build_planner::update_unique_only_one_check() {
         break;
     }
 
-    if (unique_already_placed) {
+    if (unique_already_placed || !placement_rules_of(build_type).monument_slot_free(*this)) {
         immediate_warning = "#only_one_building_of_this_type";
         can_place = CAN_NOT_PLACE;
     }

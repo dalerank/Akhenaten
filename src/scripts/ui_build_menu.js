@@ -49,6 +49,7 @@ build_menu_widget.init_menu = function(submenu) {
     emit event_city_building_mode{ value: BUILDING_NONE }
 
     building_menu_ctrl.update_temple_complexes()
+    building_menu_ctrl.invalidate_counts()
 
     for (var i = 0; i < building_menu.length; i++) {
         if (building_menu[i].id == submenu) {

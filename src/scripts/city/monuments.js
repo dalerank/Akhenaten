@@ -115,7 +115,7 @@ function city_monument_slot_buildings() {
 	for (var i = 0; i < n; i++) {
 		var bid = __city_monuments_list_id_at(i)
 		var monument = bid ? city.get_monument(bid) : null
-		if (!monument || monument.is_preexisting()) {
+		if (!bid || (monument && monument.is_preexisting())) {
 			continue
 		}
 		var ids = MONUMENT_DEF_IDS[monument_weight_btype(bid)]
@@ -130,6 +130,28 @@ function city_monument_slot_buildings() {
 		}
 	}
 	return slots
+}
+
+function city_monument_slot_free(type) {
+	var ids = MONUMENT_DEF_IDS[type]
+	var defs = monument_scenario_slot_defs()
+	if (!ids || (!defs[0] && !defs[1] && !defs[2])) {
+		return true
+	}
+	var slots = city_monument_slot_buildings()
+	for (var slot = 0; slot < 3; slot++) {
+		if (!slots[slot] && ids.indexOf(defs[slot]) >= 0) {
+			return true
+		}
+	}
+	return false
+}
+
+[es=(city_planner, monument_slot_check)]
+function city_planner_monument_slot_check(ev) {
+	if (!city_monument_slot_free(city_planner.build_type)) {
+		city_planner.finalize_check_result = CAN_NOT_PLACE
+	}
 }
 
 function monument_progress_pct(monument) {
