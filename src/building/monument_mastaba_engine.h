@@ -68,7 +68,7 @@ pyramid_part_state *pyramid_part_state_get(building_id part_id);
 void mastaba_engine_clear_building(building_id id);
 void mastaba_engine_clear_all();
 
-bool mastaba_engine_is(building *b);
+bool mastaba_engine_is(building* b);
 
 void mastaba_engine_init(building *main);
 void mastaba_engine_start_block_phase(building *main);
