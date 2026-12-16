@@ -143,6 +143,7 @@ public:
     virtual int progress();
     virtual void set_phase(int phase);
     virtual void on_phase_changed(int old, int current);
+    virtual void on_map_start(const scenario_map_building_t& row) override;
     virtual void sync_visuals() {}
     virtual int phases() const;
     virtual grid_area get_area() const;

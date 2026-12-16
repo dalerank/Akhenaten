@@ -351,6 +351,22 @@ void building_monument::set_phase(int phase) {
     on_phase_changed(old_phase, phase);
 }
 
+void building_monument::on_map_start(const scenario_map_building_t& row) {
+    for (int phase = runtime_data().phase + 1; phase <= phases(); ++phase) {
+        for (building* part = &base; part; part = part->has_next() ? part->next() : nullptr) {
+            if (auto* monument = part->dcast_monument()) {
+                monument->set_phase(phase);
+            }
+        }
+    }
+
+    for (building* part = &base; part; part = part->has_next() ? part->next() : nullptr) {
+        for (const auto& tile : map_grid_get_tiles(part, 0)) {
+            map_monuments_set_progress(tile, 200);
+        }
+    }
+}
+
 void building_monument_finish_monuments() {
     buildings_valid_do([&] (building &b) {
         auto monument = b.dcast_monument();

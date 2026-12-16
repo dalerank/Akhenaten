@@ -26,6 +26,7 @@ mission26 { // Menat Khufu (Beni Hasan) — Reunification
 	map_file : "data/maps/m_026_menat_khufu.map"
 
 	map_buildings [
+		{ hint:"small mudbrick pyramid, finished",        type:BUILDING_SMALL_MUDBRICK_PYRAMID, tile:[45, 110] }
 		{ hint:"sturdy hut 2x2 by the firehouse",         type:BUILDING_HOUSE_STURDY_HUT,       tile:[54, 93], size:2, population:19, services:{water_supply:93, house_happiness:60} }
 		{ hint:"small statue by the pyramid",             type:BUILDING_SMALL_STATUE,           tile:[45, 118], orientation:2, variant:1 }
 		{ hint:"sturdy hut 1x1 by the architect post",    type:BUILDING_HOUSE_STURDY_HUT,       tile:[56, 93], population:7, stored:[{type:RESOURCE_POMEGRANATES, value:14}], services:{water_supply:92, house_happiness:60} }
@@ -65,6 +66,7 @@ mission26 { // Menat Khufu (Beni Hasan) — Reunification
 		{ hint:"bazaar by the pyramid",                   type:BUILDING_BAZAAR,                 tile:[51, 103] }
 		{ hint:"bazaar by the architect post",            type:BUILDING_BAZAAR,                 tile:[59, 93] }
 	]
+	start_ratings { monument : 13 }
 
 	start_message : "message_mission_beni_hasan"
 	selection_title : "Menat Khufu"

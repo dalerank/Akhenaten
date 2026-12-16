@@ -40,6 +40,7 @@ mission32 { // Khmun (Hermopolis) — Egypt Reclaimed
 	herd_points_predator [ [50, 32], [79, 35], [30, 92], [38, 39] ]
 
 	map_buildings [
+		{ hint:"small mudbrick pyramid, finished", type:BUILDING_SMALL_MUDBRICK_PYRAMID, tile:[81, 81] }
 		{ hint:"bottom corner",                    type:BUILDING_TOWER,                  tile:[91, 91] }
 		{ hint:"right corner",                     type:BUILDING_TOWER,                  tile:[91, 77] }
 		{ hint:"gate in the upper left wall",      type:BUILDING_DECORATIVE_GATEHOUSE,   tile:[77, 82], orientation:GATEHOUSE_ALONG_Y }
@@ -62,6 +63,7 @@ mission32 { // Khmun (Hermopolis) — Egypt Reclaimed
 		{ hint:"small statue by the pyramid",      type:BUILDING_SMALL_STATUE,           tile:[77, 76], orientation:0, variant:1 }
 		{ hint:"small statue by the pyramid",      type:BUILDING_SMALL_STATUE,           tile:[76, 77], orientation:3, variant:1 }
 	]
+	start_ratings { monument : 13 }
 
 	start_message : "message_mission_hermopolis"
 	selection_title : "Khmun"
