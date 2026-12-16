@@ -510,7 +510,7 @@ static bool is_adjacent_road_tile_for_roaming(int grid_offset, e_permission perm
     }
 
     building* b = city_buildings().at(grid_offset);
-    if (b->type == BUILDING_MUD_GATEHOUSE || b->type == BUILDING_DECORATIVE_GATEHOUSE) {
+    if (b->type == BUILDING_MUD_GATEHOUSE || b->type == BUILDING_DECORATIVE_GATEHOUSE || b->type == BUILDING_FERRY) {
         return false;
     }
 
