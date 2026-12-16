@@ -6,58 +6,121 @@ reference_mission2 {
     blocked_days: 32
     ticks_per_day: 50
     city_stored: [RESOURCE_FIGS]
-    yards_stored: [RESOURCE_POTTERY]
-    plan: [
-        { month: 0, name: 'road_workers', action: 'road', x: 40, y: 59, x2: 55, y2: 59 },
-        { month: 0, name: 'road_farm_link', action: 'road', x: 69, y: 66, x2: 78, y2: 66 },
-        { month: 0, name: 'road_farm_entry', action: 'road', x: 74, y: 65, x2: 74, y2: 60 },
-        { month: 0, name: 'road_farm_row', action: 'road', x: 63, y: 60, x2: 77, y2: 60 },
-        { month: 0, name: 'road_street', action: 'road', x: 42, y: 70, x2: 67, y2: 70 },
-        { month: 0, name: 'road_street_east', action: 'road', x: 67, y: 70, x2: 68, y2: 70 },
-        { month: 0, name: 'road_west_link', action: 'road', x: 43, y: 70, x2: 43, y2: 73 },
-        { month: 0, name: 'road_back_street', action: 'road', x: 44, y: 73, x2: 58, y2: 73 },
-        { month: 0, name: 'road_east_link', action: 'road', x: 58, y: 71, x2: 58, y2: 72 },
-        { month: 0, name: 'road_industry', action: 'road', x: 31, y: 56, x2: 38, y2: 56 },
-        { month: 0, name: 'farm_1', action: 'build', type: BUILDING_FIGS_FARM, x: 62, y: 57 },
-        { month: 0, name: 'farm_2', action: 'build', type: BUILDING_FIGS_FARM, x: 65, y: 57 },
-        { month: 0, name: 'farm_3', action: 'build', type: BUILDING_FIGS_FARM, x: 68, y: 57 },
-        { month: 0, name: 'farm_4', action: 'build', type: BUILDING_FIGS_FARM, x: 71, y: 57 },
-        { month: 0, name: 'farm_5', action: 'build', type: BUILDING_FIGS_FARM, x: 75, y: 57 },
-        { month: 0, name: 'farm_6', action: 'build', type: BUILDING_FIGS_FARM, x: 71, y: 61 },
-        { month: 0, name: 'farm_7', action: 'build', type: BUILDING_FIGS_FARM, x: 75, y: 61 },
-        { month: 0, name: 'work_camp_1', action: 'build', type: BUILDING_WORK_CAMP, x: 75, y: 67 },
-        { month: 0, name: 'work_camp_2', action: 'build', type: BUILDING_WORK_CAMP, x: 77, y: 67 },
-        { month: 0, name: 'granary', action: 'build', type: BUILDING_GRANARY, x: 69, y: 67 },
-        { month: 0, name: 'lots_farm_north', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 41, y: 57, w: 14, h: 2 },
-        { month: 4, name: 'lots_farm_south', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 41, y: 60, w: 10, h: 2 },
-        { month: 0, name: 'lots_farmhands', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 69, y: 71, w: 1, h: 14 },
-        { month: 0, name: 'lots_target', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 44, y: 71, w: 14, h: 1 },
-        { month: 0, name: 'lots_back', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 44, y: 74, w: 15, h: 1 },
-        { month: 4, name: 'lots_back_2', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 44, y: 75, w: 15, h: 1 },
-        { month: 4, name: 'lots_farmhands_2', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 70, y: 71, w: 1, h: 14 },
-        { month: 0, name: 'temple_osiris', action: 'build', type: BUILDING_TEMPLE_OSIRIS, x: 44, y: 67 },
-        { month: 0, name: 'water_supply_1', action: 'build', type: BUILDING_WATER_SUPPLY, x: 47, y: 68 },
-        { month: 0, name: 'village_palace', action: 'build', type: BUILDING_VILLAGE_PALACE, x: 49, y: 66 },
-        { month: 0, name: 'bazaar', action: 'build', type: BUILDING_BAZAAR, x: 53, y: 68 },
-        { month: 0, name: 'water_supply_2', action: 'build', type: BUILDING_WATER_SUPPLY, x: 55, y: 68 },
-        { month: 0, name: 'juggler_school', action: 'build', type: BUILDING_JUGGLER_SCHOOL, x: 57, y: 68 },
-        { month: 0, name: 'booth', action: 'build', type: BUILDING_BOOTH, x: 42, y: 70 },
-        { month: 0, name: 'firehouse', action: 'build', type: BUILDING_FIREHOUSE, x: 59, y: 69 },
-        { month: 0, name: 'architect', action: 'build', type: BUILDING_ARCHITECT_POST, x: 60, y: 69 },
-        { month: 0, name: 'firehouse_farms', action: 'build', type: BUILDING_FIREHOUSE, x: 73, y: 67 },
-        { month: 0, name: 'architect_farms', action: 'build', type: BUILDING_ARCHITECT_POST, x: 74, y: 67 },
-        { month: 0, name: 'shrine_1', action: 'build', type: BUILDING_SHRINE_OSIRIS, x: 44, y: 72 },
-        { month: 0, name: 'shrine_2', action: 'build', type: BUILDING_SHRINE_OSIRIS, x: 46, y: 72 },
-        { month: 0, name: 'shrine_3', action: 'build', type: BUILDING_SHRINE_OSIRIS, x: 48, y: 72 },
-        { month: 0, name: 'shrine_4', action: 'build', type: BUILDING_SHRINE_OSIRIS, x: 50, y: 72 },
-        { month: 0, name: 'shrine_5', action: 'build', type: BUILDING_SHRINE_OSIRIS, x: 52, y: 72 },
-        { month: 0, name: 'shrine_6', action: 'build', type: BUILDING_SHRINE_OSIRIS, x: 54, y: 72 },
-        { month: 0, name: 'shrine_7', action: 'build', type: BUILDING_SHRINE_OSIRIS, x: 56, y: 72 },
-        { month: 0, name: 'clay_pit_1', action: 'build', type: BUILDING_CLAY_PIT, x: 31, y: 57 },
-        { month: 0, name: 'clay_pit_2', action: 'build', type: BUILDING_CLAY_PIT, x: 33, y: 54 },
-        { month: 0, name: 'pottery_1', action: 'build', type: BUILDING_POTTERY_WORKSHOP, x: 35, y: 54 },
-        { month: 0, name: 'pottery_2', action: 'build', type: BUILDING_POTTERY_WORKSHOP, x: 37, y: 54 },
-        { month: 0, name: 'storage_yard_1', action: 'build', type: BUILDING_STORAGE_YARD, x: 33, y: 57 },
-        { month: 0, name: 'storage_yard_2', action: 'build', type: BUILDING_STORAGE_YARD, x: 36, y: 57 },
-    ]
+    yards_stored: [RESOURCE_POTTERY, RESOURCE_CLAY]
+    governor: {
+        fire_cover_radius: 5
+        collapse_cover_radius: 5
+        place_radius: 8
+        site: {
+            housing_room: 300
+            housing_margin: 100
+        }
+        district: {
+            inner: 4
+            depth: 2
+            min_length: 6
+            max_length: 14
+            max_exits: 2
+            min_lots: 145
+            extra_lots: 50
+            max_extra: 1
+            max_districts: 2
+            starts: 80
+            lot_people: 8
+            source_gap: 3
+            farm_gap: 3
+            gate: 2
+            link: 40
+            services: [
+                { type: BUILDING_WATER_SUPPLY, people: 0 },
+                { type: BUILDING_FIREHOUSE, people: 20 },
+                { type: BUILDING_ARCHITECT_POST, people: 60 },
+                { type: BUILDING_BOOTH, people: 150 },
+                { type: BUILDING_BOOTH, people: 200, streets: ["##", "#."] },
+                { type: BUILDING_BOOTH, people: 250, streets: ["##", "#."] },
+                { type: BUILDING_TEMPLE_OSIRIS, god: 1, people: 200 },
+                { type: BUILDING_BAZAAR, people: 250 },
+                { type: BUILDING_BAZAAR, people: 350 },
+                { type: BUILDING_BAZAAR, people: 450 },
+                { type: BUILDING_TEMPLE_OSIRIS, god: 1, people: 400 },
+                { type: BUILDING_WATER_SUPPLY, people: 250, lots: 80 },
+                { type: BUILDING_ROADBLOCK, people: 300 },
+                { type: BUILDING_FIREHOUSE, people: 400, lots: 80 },
+            ]
+        }
+        town: {
+            open_people: 400
+            open_funds: 300
+            idle_people: 160
+            max_unemployment: 12
+            idle_funds: 900
+            idle_unemployment: 30
+            push_unemployment: 60
+            lot_funds: 250
+            rescue_first: 1
+            radius: 40
+            link: 30
+            link_cost: 2
+            max_sealed: 12
+            seal_detour: 12
+            retry_days: 16
+            hamlet_days: 4
+            hamlet_lots: 3
+            hamlet_radius: 10
+            hamlet_rebuild_days: 64
+            services: [
+                { type: BUILDING_GRANARY, people: 60 },
+                { type: BUILDING_JUGGLER_SCHOOL, people: 150 },
+            ]
+        }
+        beauty: {
+            radius: 30
+            people: 300
+            funds: 300
+            houses: 20
+            margin: 2
+            by_road: 1
+            days: 2
+            strip: 8
+            decor: [BUILDING_GARDENS, BUILDING_PLAZA]
+            types: [BUILDING_LARGE_STATUE, BUILDING_MEDIUM_STATUE, BUILDING_SMALL_STATUE]
+        }
+        works: {
+            people: 100
+            max_unfilled: 60
+            funds: 100
+            horizon: 4
+            days: 2
+            retry_days: 16
+            yard_producers: 3
+            home_stock: 400
+            home_plenty: 1200
+            radius: 40
+            source_radius: 100
+            guard_radius: 9
+            guard_funds: 100
+            home: [
+                { resource: RESOURCE_CLAY, people: 100, every: 150 },
+                { resource: RESOURCE_POTTERY, people: 100, every: 150 },
+            ]
+        }
+        repair: {
+            days: 4
+            credit: 1000
+            tries: 60
+        }
+        farming: {
+            farm_people: 60
+            people_ahead: 300
+            max_farms: 12
+            camp_farms: 4
+            camp_radius: 20
+            link: 30
+            link_cost: 2
+            days: 2
+            funds: 100
+            farms: [BUILDING_FIGS_FARM]
+        }
+    }
+    plan: []
 }
