@@ -471,6 +471,9 @@ void GamestateIO::start_loaded_file() {
     map_moisture_recompute_profile();
 
     camera().init();
+    if (game_session().last_loaded == e_session_mission) {
+        scenario().place_map_buildings();
+    }
     map_orientation_update_buildings();
     // Corners first: the off-map ring mirrors them, and mirroring corners a later load has already cleared
     // would give that load a different ring.

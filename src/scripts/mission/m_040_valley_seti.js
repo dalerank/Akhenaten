@@ -33,6 +33,10 @@ mission40 { // Seti in the Valley — Tomb for a Pharaoh
 	// Map points from data/maps/m_040_valley_seti.map.
 	herd_points_predator [ [216, 111], [87, 67], [60, 83], [88, 164] ]
 
+	map_buildings [
+		{ hint:"gate in the lower left wall", type:BUILDING_DECORATIVE_GATEHOUSE, tile:[112, 117], orientation:GATEHOUSE_ALONG_X }
+	]
+
 	start_message : "message_mission_seti_valley"
 	selection_title : "Seti in the Valley"
 	player_rank : 6

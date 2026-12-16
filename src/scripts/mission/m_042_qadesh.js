@@ -31,6 +31,11 @@ mission42 {
 	// Map points from data/maps/m_042_qadesh.map.
 	herd_points_predator [ [88, 92] ]
 
+	map_buildings [
+		{ hint:"gate in the upper left wall", type:BUILDING_DECORATIVE_GATEHOUSE, tile:[76, 48], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"gate in the lower left wall", type:BUILDING_DECORATIVE_GATEHOUSE, tile:[92, 68], orientation:GATEHOUSE_ALONG_X }
+	]
+
 	start_message : "message_mission_qadesh"
 	selection_title : "Qadesh"
 	player_rank : 10

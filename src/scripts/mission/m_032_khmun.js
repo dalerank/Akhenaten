@@ -39,6 +39,14 @@ mission32 { // Khmun (Hermopolis) — Egypt Reclaimed
 	// Map points from data/maps/m_032_khmun.map.
 	herd_points_predator [ [50, 32], [79, 35], [30, 92], [38, 39] ]
 
+	map_buildings [
+		{ hint:"gate in the upper left wall", type:BUILDING_DECORATIVE_GATEHOUSE, tile:[77, 82], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"top corner",                  type:BUILDING_TOWER,                tile:[77, 77] }
+		{ hint:"right corner",                type:BUILDING_TOWER,                tile:[91, 77] }
+		{ hint:"left corner",                 type:BUILDING_TOWER,                tile:[77, 91] }
+		{ hint:"bottom corner",               type:BUILDING_TOWER,                tile:[91, 91] }
+	]
+
 	start_message : "message_mission_hermopolis"
 	selection_title : "Khmun"
 	player_rank : 10

@@ -10,6 +10,7 @@
 #include "io/io_buffer.h"
 #include "city/campaign_carry.h"
 #include "city/city.h"
+#include "city/city_buildings.h"
 #include "city/city_local_cults.h"
 #include "city/city_taxes.h"
 #include "city/city_resource.h"
@@ -279,6 +280,7 @@ void scenario_data_t::apply_editor_allowed_buildings() {
 void scenario_data_t::load_metadata(const mission_id_t& missionid, bool is_new_mission) {
     bool mission_config_found = false;
     fog_of_war = {};
+    meta.map_buildings.clear();
     g_config_arch.r_section(missionid, [this, is_new_mission, &mission_config_found](archive arch) {
         mission_config_found = true;
         meta.tax_percentage.value.clear();
@@ -396,6 +398,18 @@ void scenario_data_t::load_metadata(const mission_id_t& missionid, bool is_new_m
 
     if (is_new_mission) {
         events.load_mission_metadata(missionid);
+    }
+}
+
+void scenario_data_t::place_map_buildings() const {
+    for (const auto& row : meta.map_buildings) {
+        building* b = city_buildings().create(row.type, row.tile, row.orientation);
+        if (b->id <= 0) {
+            logs::error("[scenario] no room for the map building '%s'", row.hint.c_str());
+            return;
+        }
+        add_building(b, row.orientation, 0);
+        b->state = BUILDING_STATE_VALID;
     }
 }
 

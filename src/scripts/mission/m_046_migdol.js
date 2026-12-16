@@ -26,6 +26,13 @@ log_info("akhenaten: mission 46 migdol started")
 
 mission46 { // Migdol - Repel the Assyrians
 	map_file : "data/maps/m_046_migdol.map"
+
+	map_buildings [
+		{ hint:"upper gate",                   type:BUILDING_DECORATIVE_GATEHOUSE, tile:[69, 61], orientation:GATEHOUSE_ALONG_X }
+		{ hint:"lower gate",                   type:BUILDING_DECORATIVE_GATEHOUSE, tile:[69, 87], orientation:GATEHOUSE_ALONG_X }
+		{ hint:"tower left of the upper gate", type:BUILDING_TOWER,                tile:[50, 62] }
+	]
+
 	start_message : "message_mission_migdol"
 	selection_title : "Migdol"
 	player_rank : 5

@@ -27,6 +27,8 @@
 
 #include <algorithm>
 
+const e_gatehouse_orientation_tokens_t ANK_CONFIG_ENUM(e_gatehouse_orientation_tokens);
+
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_brick_gatehouse);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_strong_gatehouse);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_mud_gatehouse);
@@ -480,7 +482,8 @@ building_decorative_gatehouse::placed_parts building_decorative_gatehouse::stati
             logs::error("%s has no part %d", name, (int)facing->order[slot]);
             return {};
         }
-        const tile2i tile = (orientation == LAYOUT_ALONG_X) ? origin.shifted(p->y, p->x) : origin.shifted(p->x, p->y);
+        const tile2i tile
+          = (orientation == GATEHOUSE_ALONG_X) ? origin.shifted(p->y, p->x) : origin.shifted(p->x, p->y);
         result.push_back({tile, p->size, p->road, images[slot] + facing->image_offset});
     }
     return result;
@@ -488,12 +491,12 @@ building_decorative_gatehouse::placed_parts building_decorative_gatehouse::stati
 
 int building_decorative_gatehouse::preview::update_relative_orientation(build_planner& planer, tile2i /*tile*/,
   int /*global_orientation*/) const {
-    return (planer.global_rotation % LAYOUT_COUNT) == 0 ? LAYOUT_ALONG_X : LAYOUT_ALONG_Y;
+    return (planer.global_rotation % GATEHOUSE_ORIENTATION_COUNT) == 0 ? GATEHOUSE_ALONG_X : GATEHOUSE_ALONG_Y;
 }
 
 void building_decorative_gatehouse::preview::setup_preview_graphics(build_planner& planer) const {
     const int view = map_view_orientation();
-    const bool along_map_x = planer.relative_orientation == LAYOUT_ALONG_X;
+    const bool along_map_x = planer.relative_orientation == GATEHOUSE_ALONG_X;
     const bool turned = view == DIR_2_BOTTOM_RIGHT || view == DIR_6_TOP_LEFT;
     const vec2i size
       = (along_map_x != turned) ? vec2i{LAYOUT_LENGTH, LAYOUT_WIDTH} : vec2i{LAYOUT_WIDTH, LAYOUT_LENGTH};
@@ -564,7 +567,7 @@ void building_decorative_gatehouse::on_undo() {
 
 void building_decorative_gatehouse::on_post_load() {
     const bool along_x = map_building_at(tile().shifted(LAYOUT_LENGTH - 1, 0)) == id();
-    base.orientation = along_x ? LAYOUT_ALONG_X : LAYOUT_ALONG_Y;
+    base.orientation = along_x ? GATEHOUSE_ALONG_X : GATEHOUSE_ALONG_Y;
     base.size = current_params().building_size;
     base.fire_proof = current_params().fire_proof;
     update_tiles();

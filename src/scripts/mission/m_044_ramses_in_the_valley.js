@@ -33,6 +33,10 @@ mission44 {
 	// Map points from data/maps/m_044_ramses_in_the_valley.map.
 	herd_points_predator [ [213, 113], [212, 105], [79, 52], [102, 86] ]
 
+	map_buildings [
+		{ hint:"gate in the lower left wall", type:BUILDING_DECORATIVE_GATEHOUSE, tile:[112, 117], orientation:GATEHOUSE_ALONG_X }
+	]
+
 	start_message : "message_mission_ramses_valley"
 	selection_title : "Ramses in the Valley"
 	player_rank : 6

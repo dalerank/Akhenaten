@@ -49,6 +49,12 @@ mission23 { // Thinis — Civil War FIP; != mission1 Dawn
 	// Map points from data/maps/m_023_thinis.map.
 	herd_points_prey [ [162, 169], [198, 96] ]
 
+	map_buildings [
+		{ hint:"gate in the left wall",     type:BUILDING_DECORATIVE_GATEHOUSE, tile:[138, 170], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"left wall, above the gate", type:BUILDING_TOWER,                tile:[138, 160] }
+		{ hint:"left wall, below the gate", type:BUILDING_TOWER,                tile:[146, 177] }
+	]
+
 	start_message : "message_mission_thinis"
 	selection_title : "Thinis"
 	player_rank : 9

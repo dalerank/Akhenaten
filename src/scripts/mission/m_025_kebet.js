@@ -38,6 +38,17 @@ mission25 { // Kebet (Coptos) — Reunification; briefing key = coptos
 	herd_points_prey [ [87, 8] ]
 	fishing_points [ [54, 47], [75, 66], [87, 90], [129, 111], [100, 97] ]
 
+	map_buildings [
+		{ hint:"gate in the upper left wall",        type:BUILDING_DECORATIVE_GATEHOUSE, tile:[65, 101], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"upper left wall, at the top end",    type:BUILDING_TOWER,                tile:[65, 82] }
+		{ hint:"upper left wall, above the gate",    type:BUILDING_TOWER,                tile:[65, 97] }
+		{ hint:"upper left wall, below the gate",    type:BUILDING_TOWER,                tile:[65, 114] }
+		{ hint:"lower left wall, 1st from the left", type:BUILDING_TOWER,                tile:[68, 124] }
+		{ hint:"lower left wall, 2nd from the left", type:BUILDING_TOWER,                tile:[81, 124] }
+		{ hint:"lower left wall, 3rd from the left", type:BUILDING_TOWER,                tile:[98, 124] }
+		{ hint:"lower left wall, at the right end",  type:BUILDING_TOWER,                tile:[106, 123] }
+	]
+
 	start_message : "message_mission_coptos"
 	selection_title : "Kebet"
 	player_rank : 9

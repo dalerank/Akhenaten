@@ -29,6 +29,13 @@ log_info("akhenaten: mission 49 alexandria_2 started")
 
 mission49 { // Ptolemy's Alexandria - A Beacon of Light
 	map_file : "data/maps/m_049_alexandria_2.map"
+
+	map_buildings [
+		{ hint:"left gate",   type:BUILDING_DECORATIVE_GATEHOUSE, tile:[20, 99], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"bottom gate", type:BUILDING_DECORATIVE_GATEHOUSE, tile:[140, 134], orientation:GATEHOUSE_ALONG_X }
+		{ hint:"right gate",  type:BUILDING_DECORATIVE_GATEHOUSE, tile:[193, 94], orientation:GATEHOUSE_ALONG_Y }
+	]
+
 	start_message : "message_mission_ptolemy_alexandria"
 	selection_title : "Ptolemy's Alexandria"
 	player_rank : 10

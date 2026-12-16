@@ -35,6 +35,24 @@ log_info("akhenaten: mission 51 alexandria_3 started")
 
 mission51 { // Cleopatra's Alexandria - The Legacy of a Queen
 	map_file : "data/maps/m_051_alexandria_3.map"
+
+	map_buildings [
+		{ hint:"left gate",                 type:BUILDING_DECORATIVE_GATEHOUSE, tile:[20, 99], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"bottom gate",               type:BUILDING_DECORATIVE_GATEHOUSE, tile:[140, 134], orientation:GATEHOUSE_ALONG_X }
+		{ hint:"right gate",                type:BUILDING_DECORATIVE_GATEHOUSE, tile:[193, 94], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"left to bottom gate, 1st",  type:BUILDING_TOWER,                tile:[20, 118] }
+		{ hint:"left to bottom gate, 2nd",  type:BUILDING_TOWER,                tile:[32, 132] }
+		{ hint:"left to bottom gate, 3rd",  type:BUILDING_TOWER,                tile:[37, 132] }
+		{ hint:"left to bottom gate, 4th",  type:BUILDING_TOWER,                tile:[46, 143] }
+		{ hint:"left to bottom gate, 5th",  type:BUILDING_TOWER,                tile:[79, 143] }
+		{ hint:"left to bottom gate, 6th",  type:BUILDING_TOWER,                tile:[96, 138] }
+		{ hint:"left to bottom gate, 7th",  type:BUILDING_TOWER,                tile:[123, 138] }
+		{ hint:"bottom to right gate, 1st", type:BUILDING_TOWER,                tile:[155, 134] }
+		{ hint:"bottom to right gate, 2nd", type:BUILDING_TOWER,                tile:[178, 129] }
+		{ hint:"bottom to right gate, 3rd", type:BUILDING_TOWER,                tile:[191, 119] }
+		{ hint:"above the right gate",      type:BUILDING_TOWER,                tile:[193, 84] }
+	]
+
 	start_message : "message_mission_cleopatra_alexandria"
 	selection_title : "Cleopatra's Alexandria"
 	player_rank : 10

@@ -98,14 +98,19 @@ struct gatehouse_tower {
 };
 ANK_CONFIG_STRUCT(gatehouse_tower, god, anim)
 
+enum e_gatehouse_orientation : int32_t {
+    GATEHOUSE_ALONG_Y = 0,
+    GATEHOUSE_ALONG_X = 1,
+    GATEHOUSE_ORIENTATION_COUNT = 2,
+};
+using e_gatehouse_orientation_tokens_t
+  = token_holder<e_gatehouse_orientation, GATEHOUSE_ALONG_Y, GATEHOUSE_ORIENTATION_COUNT>;
+
 class building_decorative_gatehouse : public building_impl {
 public:
     BUILDING_METAINFO(BUILDING_DECORATIVE_GATEHOUSE, building_decorative_gatehouse, building_impl)
 
     enum e_layout {
-        LAYOUT_ALONG_Y = 0,
-        LAYOUT_ALONG_X = 1,
-        LAYOUT_COUNT = 2,
         LAYOUT_LENGTH = 5,
         LAYOUT_WIDTH = 2,
     };

@@ -138,6 +138,14 @@ struct scenario_fog_of_war_t {
 };
 ANK_CONFIG_STRUCT(scenario_fog_of_war_t, enabled, initial_reveal_radius, reveal)
 
+struct scenario_map_building_t {
+    xstring hint;
+    e_building_type type = BUILDING_NONE;
+    tile2i tile;
+    int orientation = 0;
+};
+ANK_CONFIG_STRUCT(scenario_map_building_t, hint, type, tile, orientation)
+
 struct custom_mission_config {
     int mission_id;
     xstring filename;
@@ -362,6 +370,7 @@ struct scenario_data_t {
         int_dcy tax_percentage;
         int_dcy house_tax_multipliers; // obsolete: warned about and ignored
         int_dcy debt_interest;
+        svector<scenario_map_building_t, 32> map_buildings;
     } meta;
 
     event_manager_t events;
@@ -380,6 +389,7 @@ struct scenario_data_t {
 
     void load_metadata(const mission_id_t &missionid, bool is_new_mission);
     void apply_editor_allowed_buildings();
+    void place_map_buildings() const;
     void bind_data(io_buffer* iob, size_t size);
     void init();
     void init_starting_kingdom();
@@ -413,7 +423,7 @@ struct scenario_data_t {
     }
 };
 ANK_CONFIG_STRUCT(scenario_data_t::meta_t, start_message, hide_won_screen, initial_funds, rescue_loans, tax_percentage,
-  house_tax_multipliers, debt_interest)
+  house_tax_multipliers, debt_interest, map_buildings)
 ANK_CONFIG_STRUCT(scenario_data_t::env_t, flotsam_enabled, has_animals, gods_least_mood, hide_nilometer, marshland_grow,
   tree_grow)
 ANK_CONFIG_STRUCT(scenario_data_t::sounds_t, briefing, victory)

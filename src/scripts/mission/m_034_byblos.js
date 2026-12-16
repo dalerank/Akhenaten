@@ -49,6 +49,14 @@ mission34 { // Byblos — Expansion and Conquest
 	herd_points_predator [ [79, 11] ]
 	fishing_points [ [65, 143], [19, 96], [32, 100], [35, 111], [49, 116], [50, 128], [68, 138], [59, 136] ]
 
+	map_buildings [
+		{ hint:"upper left wall, upper gate",  type:BUILDING_DECORATIVE_GATEHOUSE, tile:[63, 76], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"upper left wall, lower gate",  type:BUILDING_DECORATIVE_GATEHOUSE, tile:[63, 111], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"lower right wall, upper gate", type:BUILDING_DECORATIVE_GATEHOUSE, tile:[102, 76], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"lower right wall, lower gate", type:BUILDING_DECORATIVE_GATEHOUSE, tile:[102, 111], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"gate in the lower left wall",  type:BUILDING_DECORATIVE_GATEHOUSE, tile:[81, 126], orientation:GATEHOUSE_ALONG_X }
+	]
+
 	start_message : "message_mission_byblos"
 	selection_title : "Byblos"
 	player_rank : 10

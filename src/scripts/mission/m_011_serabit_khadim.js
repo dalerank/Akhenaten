@@ -40,6 +40,10 @@ mission11 { // Serabit Khadim — The Bedouin of the East
 		{ tile: [28, 43], type: FIGURE_OSTRICH, count: 5, radius: 16 }
 	]
 
+	map_buildings [
+		{ hint:"gate on the road", type:BUILDING_DECORATIVE_GATEHOUSE, tile:[37, 75], orientation:GATEHOUSE_ALONG_X }
+	]
+
 	start_message : "message_mission_serabit_khadim"
 	selection_title : "Serabit Khadim"
 	player_rank : 5
