@@ -1,5 +1,6 @@
 #include "game/reference_playthrough.h"
 
+#include "building/monument_mastaba.h"
 #include "building/building.h"
 #include "building/construction/build_planner.h"
 #include "building/building_ferry.h"
@@ -229,6 +230,9 @@ xstring reference_playthrough_t::placement_error(int can) {
     const xstring warning = city_planner().warning();
     if (warning == "#too_close_to_enemy_troops") {
         return "enemy_near";
+    }
+    if (warning == "#no_taxes_without_palace") {
+        return "no_palace";
     }
     if (warning == "#must_build_on_cleared_land") {
         return "blocked";
@@ -465,21 +469,26 @@ xstring reference_playthrough_t::accept_gift() {
     return scenario().events.gift_reply(id, GIFT_BUTTON_ACCEPT) ? "" : "gift_refused";
 }
 
-xstring reference_playthrough_t::yard_accept(const reference_row_t& row, bool only) {
+xstring reference_playthrough_t::storage_accept(const reference_row_t& row) {
     const int index = row_index(row.yard);
-    building_storage_yard* yard = index >= 0 ? storage_yard_cast(building_get(_rows[index].bid)) : nullptr;
-    if (!yard) {
-        return "no_yard";
+    building_storage* storage = index >= 0 ? building_get(_rows[index].bid)->dcast_storage() : nullptr;
+    if (!storage) {
+        return "no_storage";
     }
-    const int storage_id = yard->storage_id();
-    if (only) {
+    const int storage_id = storage->storage_id();
+    const e_storage_state wanted = row.action == "storage_get" ? STORAGE_STATE_GET : STORAGE_STATE_ACCEPT;
+    if (row.action == "yard_only") {
         building_storage_accept_none(storage_id);
     }
-    for (int click = 0;
-      click < 4 && building_storage_get(storage_id)->resource_state[row.resource] != STORAGE_STATE_ACCEPT; ++click) {
+    for (int click = 0; click < 4 && building_storage_get(storage_id)->resource_state[row.resource] != wanted;
+      ++click) {
         building_storage_cycle_resource_state(storage_id, row.resource, false);
     }
-    return building_storage_get(storage_id)->resource_state[row.resource] == STORAGE_STATE_ACCEPT ? "" : "yard_state";
+    return building_storage_get(storage_id)->resource_state[row.resource] == wanted ? "" : "storage_state";
+}
+
+bool reference_playthrough_t::sets_storage(const reference_row_t& row) {
+    return row.action == "yard_only" || row.action == "yard_accept" || row.action == "storage_get";
 }
 
 bool reference_playthrough_t::planned_at(tile2i tile) const {
@@ -581,15 +590,17 @@ xstring reference_playthrough_t::release_reserve(xstring kind) {
 }
 
 void reference_playthrough_t::clear_site(const reference_row_t& row) {
-    const int size = std::max(1, (int)building_static_params::get(row.type).building_size);
     if (!enter_build_mode(BUILDING_CLEAR_LAND)) {
         return;
     }
+    tile2i from;
+    tile2i to;
+    site_area(row, from, to);
     const int funds = city_finance().treasury();
     build_planner& planner = city_planner();
-    planner.update(tile2i(row.x, row.y));
-    planner.construction_start(tile2i(row.x, row.y));
-    planner.construction_update(tile2i(row.x + size - 1, row.y + size - 1));
+    planner.update(from);
+    planner.construction_start(from);
+    planner.construction_update(to);
     planner.construction_finalize();
     exit_build_mode();
     log("cleared %s %s cost=%d", row.name.c_str(), date().c_str(), funds - city_finance().treasury());
@@ -634,6 +645,10 @@ xstring reference_playthrough_t::run_row(const reference_row_t& row, row_state& 
     if (row.action == "gift") {
         return gift(row);
     }
+    if (row.action == "clear") {
+        clear_site(row);
+        return "";
+    }
 
     if (!row_builds(row)) {
         const int funds = city_finance().treasury();
@@ -646,8 +661,8 @@ xstring reference_playthrough_t::run_row(const reference_row_t& row, row_state& 
             err = open_trade(row);
         } else if (row.action == "import" || row.action == "export") {
             err = set_trade(row);
-        } else if (row.action == "yard_only" || row.action == "yard_accept") {
-            err = yard_accept(row, row.action == "yard_only");
+        } else if (sets_storage(row)) {
+            err = storage_accept(row);
         } else if (row.action == "dispatch") {
             err = dispatch(row);
         } else if (row.action == "accept_gift") {
@@ -712,7 +727,7 @@ bool reference_playthrough_t::ready(const reference_row_t& row, const row_state&
     if (row.action == "accept_gift") {
         return offered_gift() >= 0;
     }
-    if (row.action == "yard_only" || row.action == "yard_accept") {
+    if (sets_storage(row)) {
         const int index = row_index(row.yard);
         return index >= 0 && _rows[index].bid;
     }
@@ -733,6 +748,15 @@ bool reference_playthrough_t::row_builds(const reference_row_t& row) const {
     return row.action == "road" || row.action == "lots" || row.action == "decor" || row.action == "build";
 }
 
+vec2i reference_playthrough_t::site_size(e_building_type type) const {
+    if (building_type_any_of(type, {BUILDING_SMALL_MASTABA, BUILDING_MEDIUM_MASTABA, BUILDING_LARGE_MASTABA})) {
+        const vec2i tiles = building_mastaba::get_params(type).init_tiles;
+        return vec2i{tiles.y, tiles.x};
+    }
+    const int size = std::max(1, (int)building_static_params::get(type).building_size);
+    return vec2i{size, size};
+}
+
 void reference_playthrough_t::site_area(const reference_row_t& row, tile2i& from, tile2i& to) const {
     int x0 = row.x;
     int y0 = row.y;
@@ -743,13 +767,13 @@ void reference_playthrough_t::site_area(const reference_row_t& row, tile2i& from
         y0 = std::min(row.y, row.y2);
         x1 = std::max(row.x, row.x2);
         y1 = std::max(row.y, row.y2);
-    } else if (row.action == "lots" || row.action == "decor") {
+    } else if (row.action == "lots" || row.action == "decor" || row.action == "clear") {
         x1 = row.x + std::max(1, row.w) - 1;
         y1 = row.y + std::max(1, row.h) - 1;
     } else {
-        const int size = std::max(1, (int)building_static_params::get(row.type).building_size);
-        x1 = row.x + size - 1;
-        y1 = row.y + size - 1;
+        const vec2i size = site_size(row.type);
+        x1 = row.x + size.x - 1;
+        y1 = row.y + size.y - 1;
     }
     from = tile2i(x0, y0);
     to = tile2i(x1, y1);
@@ -797,10 +821,10 @@ bool reference_playthrough_t::play_rows() {
             state.lost = _governor.reclears_ruins();
         }
         xstring err = run_row(row, state);
-        if (!err.empty() && err != "enemy_near" && site_flooded(row)) {
+        if (!err.empty() && err != "enemy_near" && err != "no_palace" && site_flooded(row)) {
             err = "flooded";
         }
-        if (err == "enemy_near" || err == "flooded") {
+        if (err == "enemy_near" || err == "flooded" || err == "no_palace") {
             if (!state.wait_logged) {
                 state.wait_logged = true;
                 log("waiting %s %s %s", row.name.c_str(), date().c_str(), err.c_str());

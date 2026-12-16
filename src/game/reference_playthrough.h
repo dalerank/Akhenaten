@@ -91,7 +91,8 @@ private:
     xstring set_trade(const reference_row_t& row);
     xstring set_wages(const reference_row_t& row);
     xstring set_salary(const reference_row_t& row);
-    xstring yard_accept(const reference_row_t& row, bool only);
+    xstring storage_accept(const reference_row_t& row);
+    static bool sets_storage(const reference_row_t& row);
     int request_index(e_resource resource) const;
     xstring dispatch(const reference_row_t& row);
     xstring gift(const reference_row_t& row);
@@ -106,6 +107,7 @@ private:
     int row_index(xstring name) const;
     bool row_builds(const reference_row_t& row) const;
     void site_area(const reference_row_t& row, tile2i& from, tile2i& to) const;
+    vec2i site_size(e_building_type type) const;
     template <typename Test>
     bool site_any(const reference_row_t& row, Test test) const;
     bool site_flooded(const reference_row_t& row) const;
