@@ -237,6 +237,7 @@ void city_building_registry_t::clear_all() {
     for (int i = 0; i < MAX_BUILDINGS; i++) {
         _records[i].reset_slot(i);
     }
+    map_start_missing = false;
 }
 
 void city_building_registry_t::delete_UNSAFE(building* b) {

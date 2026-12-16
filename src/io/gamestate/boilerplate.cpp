@@ -332,6 +332,7 @@ static bool load_savegame_reader(vfs::reader savegame, e_file_format file_format
     game_session().last_loaded = e_session_save;
     game_session().last_loaded_mission = name;
     GamestateLoadDetail::post_load();
+    GamestateLoadDetail::upgrade_older_save();
 
     if (start_immediately) {
         GamestateIO::start_loaded_file();

@@ -1,5 +1,6 @@
 #include "boilerplate_detail.h"
 #include "city/buildings.h"
+#include "city/city_buildings.h"
 #include "city/city_fog_of_war.h"
 #include "city/city_kingdome_relations.h"
 #include "city/city_religion.h"
@@ -190,6 +191,11 @@ void GamestateLoadDetail::post_load() {
     events::emit(event_level_post_load{static_cast<int>(game_session().last_loaded), scenario().campaign_scenario_id});
 }
 
+void GamestateLoadDetail::upgrade_older_save() {
+    if (city_buildings().map_start_missing) {
+        scenario().add_missing_map_buildings();
+    }
+}
 
 
 bool GamestateLoadDetail::load_mission_map_raw(int scenario_id, const char *map_path) {

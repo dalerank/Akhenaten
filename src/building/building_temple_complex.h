@@ -61,6 +61,11 @@ public:
     building* get_upgrade(e_temple_compex_upgrade type) const;
     virtual void update_map_orientation(int orientation) override;
 
+    struct area_t {
+        tile2i origin;
+        vec2i size;
+    };
+    static area_t decor_area(tile2i main_tile, int orientation);
     void map_add_tiles(e_building_type type, tile2i north_tile, int orientation, building_temple_complex::decoraive_tiles_t &tiles_list);
 
     decoraive_tiles_pool_t &get_decorative_tiles_pool();

@@ -165,6 +165,20 @@ void building_temple_complex::preview::setup_preview_graphics(build_planner &pla
     }
 }
 
+building_temple_complex::area_t building_temple_complex::decor_area(tile2i main_tile, int orientation) {
+    switch (orientation) {
+    case 0:
+        return {main_tile.shifted(-2, -10), {7, 13}};
+    case 1:
+        return {main_tile.shifted(0, -2), {13, 7}};
+    case 2:
+        return {main_tile.shifted(-2, 0), {7, 13}};
+    case 3:
+        return {main_tile.shifted(-10, -2), {13, 7}};
+    }
+    return {main_tile, {0, 0}};
+}
+
 void building_temple_complex::map_add_tiles(e_building_type type, tile2i north_tile, int orientation, building_temple_complex::decoraive_tiles_t& tiles_list) {
     tiles_list.clear();
 
@@ -217,27 +231,7 @@ void building_temple_complex::map_add_tiles(e_building_type type, tile2i north_t
         break;
     }
 
-    // adjust northern tile offset
-    switch (orientation) {
-    case 0: // NE
-        north_tile.shift(-2, -10);
-        //            north_tile.x -= 2;
-        //            north_tile.y -= 10;
-        break;
-    case 1: // SE
-        north_tile.shift(0, -2);
-        //            north_tile.y -= 2;
-        break;
-    case 2: // SW
-        north_tile.shift(-2, 0);
-        //            north_tile.x -= 2;
-        break;
-    case 3: // NW
-        north_tile.shift(-10, -2);
-        //            north_tile.x -= 10;
-        //            north_tile.y -= 2;
-        break;
-    }
+    north_tile = decor_area(north_tile, orientation).origin;
 
     // first, add base tiles
     switch (orientation) {

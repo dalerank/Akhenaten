@@ -48,6 +48,8 @@ public:
     void clear_all();
     void update_state();
 
+    bool map_start_missing = false;
+
     // Integral tests only: record 0 of buildings and figures is the shared fallback for invalid ids and is
     // saved, so nothing may write to it except the OG scratch use (see stub_records_guard_check).
     void stub_records_guard_reset();

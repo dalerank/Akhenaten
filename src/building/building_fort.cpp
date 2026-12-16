@@ -80,6 +80,11 @@ static uint8_t free_batalion_index() {
     return 1;
 }
 
+tile2i building_fort::ground_offset(int rotation) {
+    const tile2i offsets[] = {{3, -1}, {-1, -4}, {-4, 0}, {0, 3}};
+    return offsets[rotation];
+}
+
 int building_fort::placement_rotation() {
     return game_features::gameplay_change_fort_rotation.to_bool() ? city_planner().global_rotation : 0;
 }
@@ -138,17 +143,13 @@ void building_fort::on_place_update_tiles(int orientation, int variant) {
     }
 
     // create parade ground
-    const int offsets_x[] = {3, -1, -4, 0};
-    const int offsets_y[] = {-1, -4, 0, 3};
-    int global_rotation = placement_rotation();
-    building* ground = city_buildings().create(BUILDING_FORT_GROUND,
-      tile().shifted(offsets_x[global_rotation], offsets_y[global_rotation]), 0);
+    const tile2i fort_tile_add = tile().shifted(ground_offset(placement_rotation()));
+    building* ground = city_buildings().create(BUILDING_FORT_GROUND, fort_tile_add, 0);
     game_undo_add_building(ground);
     ground->prev_part_building_id = id();
     base.next_part_building_id = ground->id;
     ground->next_part_building_id = 0;
     runtime_data().ground = ground->id;
-    tile2i fort_tile_add = tile().shifted(offsets_x[global_rotation], offsets_y[global_rotation]);
 
     int ground_id = current_params().first_img(animkeys().ground);
     map_building_tiles_add(ground->id, fort_tile_add, 4, ground_id, TERRAIN_BUILDING);

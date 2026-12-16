@@ -10,7 +10,11 @@
 #include "io/io_buffer.h"
 #include "city/campaign_carry.h"
 #include "city/city.h"
+#include "building/building_fort.h"
+#include "building/building_gatehouse.h"
+#include "building/building_house.h"
 #include "building/building_temple_complex.h"
+#include "building/monument_pyramid.h"
 #include "building/construction/build_planner.h"
 #include "city/city_buildings.h"
 #include "city/city_local_cults.h"
@@ -24,9 +28,12 @@
 #include "game/difficulty.h"
 #include "game/mission.h"
 #include "core/log.h"
+#include "grid/building.h"
+#include "grid/terrain.h"
 
 #include "js/js_register.h"
 
+#include <algorithm>
 #include <cstring>
 #include <initializer_list>
 
@@ -432,6 +439,110 @@ void scenario_data_t::place_map_building(const scenario_map_building_t& row) con
     add_building(b, row.orientation, row.variant);
     b->state = BUILDING_STATE_VALID;
     b->dcast()->on_map_start(row);
+}
+
+bool scenario_data_t::map_building_fits(const scenario_map_building_t& row) const {
+    struct area_t {
+        tile2i tile;
+        vec2i size;
+        bool road = false;
+    };
+    svector<area_t, 4> areas;
+    const auto& params = building_static_params::get(row.type);
+    if (params.flags.is_house) {
+        const int size = std::max(row.size, 1);
+        areas.push_back({row.tile, {size, size}});
+    } else if (row.type == BUILDING_STORAGE_YARD) {
+        areas.push_back({row.tile, {3, 3}});
+    } else if (params.flags.is_fort) {
+        areas.push_back({row.tile, {3, 3}});
+        areas.push_back(
+          {tile2i(row.tile).shifted(building_fort::ground_offset(building_fort::placement_rotation())), {4, 4}});
+    } else if (params.flags.is_temple_complex) {
+        const auto decor = building_temple_complex::decor_area(row.tile, row.orientation);
+        areas.push_back({decor.origin, decor.size});
+    } else if (row.type == BUILDING_DECORATIVE_GATEHOUSE) {
+        for (const auto& part : building_decorative_gatehouse::current_params().place(row.tile, row.orientation)) {
+            areas.push_back({part.tile, {part.size, part.size}, part.road});
+        }
+    } else if (params.flags.is_monument) {
+        areas.push_back({row.tile, building_pyramid::params_for_type(row.type).init_tiles});
+    } else {
+        areas.push_back({row.tile, {params.building_size, params.building_size}, row.type == BUILDING_ROADBLOCK});
+    }
+
+    constexpr int player_terrain = TERRAIN_TREE | TERRAIN_SHRUB | TERRAIN_GARDEN | TERRAIN_ROAD | TERRAIN_CANAL
+                                   | TERRAIN_RUBBLE | TERRAIN_ACCESS_RAMP | TERRAIN_DIKE | TERRAIN_SUBMERGED_ROAD;
+    for (const auto& area : areas) {
+        const int blocked = area.road ? (player_terrain & ~TERRAIN_ROAD) : player_terrain;
+        for (int dy = 0; dy < area.size.y; ++dy) {
+            for (int dx = 0; dx < area.size.x; ++dx) {
+                const tile2i tile = tile2i(area.tile).shifted(dx, dy);
+                if (!map_grid_is_inside(tile, 1) || map_building_at(tile) || map_terrain_is(tile, blocked)) {
+                    logs::info("[scenario] older save: '%s' (%s) at %d,%d not added, tile %d,%d is taken",
+                      row.hint.c_str(), params.name, row.tile.x(), row.tile.y(), tile.x(), tile.y());
+                    return false;
+                }
+            }
+        }
+    }
+    return true;
+}
+
+void scenario_data_t::add_missing_map_buildings() const {
+    const int planner_rotation = city_planner().global_rotation;
+    int added = 0;
+    int skipped = 0;
+    svector<int, 8> added_complexes;
+    for (const auto& row : meta.map_buildings) {
+        const auto& params = building_static_params::get(row.type);
+        if (params.needs.altar || params.needs.oracle) {
+            auto* complex = city_buildings().at(row.tile)->main()->dcast_temple_complex();
+            const bool added_now
+              = complex
+                && std::find(added_complexes.begin(), added_complexes.end(), complex->id()) != added_complexes.end();
+            if (added_now && complex->add_upgrade(row.type)) {
+                ++added;
+            } else {
+                logs::info("[scenario] older save: '%s' (%s) not added, its temple complex was not added",
+                  row.hint.c_str(), params.name);
+                ++skipped;
+            }
+            continue;
+        }
+
+        city_planner().global_rotation = row.orientation;
+        if (!map_building_fits(row)) {
+            ++skipped;
+            continue;
+        }
+
+        ++added;
+        if (params.flags.is_house) {
+            const int vacant_lot = building_static_params::get(BUILDING_HOUSE_VACANT_LOT).first_img(animkeys().preview);
+            const int size = std::max(row.size, 1);
+            for (int dy = 0; dy < size; ++dy) {
+                for (int dx = 0; dx < size; ++dx) {
+                    building_house::create_vacant_lot(tile2i(row.tile).shifted(dx, dy), vacant_lot);
+                }
+            }
+            continue;
+        }
+
+        scenario_map_building_t empty_row;
+        empty_row.hint = row.hint;
+        empty_row.type = row.type;
+        empty_row.tile = row.tile;
+        empty_row.orientation = row.orientation;
+        empty_row.variant = row.variant;
+        place_map_building(empty_row);
+        if (params.flags.is_temple_complex) {
+            added_complexes.push_back(map_building_at(row.tile));
+        }
+    }
+    city_planner().global_rotation = planner_rotation;
+    city_buildings().map_start_missing = false;
+    logs::info("[scenario] older save: %d start buildings added, %d not added", added, skipped);
 }
 
 void scenario_data_t::bind_data(io_buffer* iob, size_t size) {

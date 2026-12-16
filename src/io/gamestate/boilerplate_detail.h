@@ -10,6 +10,7 @@ public:
     static void pre_load();
     static bool reset_and_apply_read_file();
     static void post_load();
+    static void upgrade_older_save();
 
     /** Load a .map as a campaign mission without post_load / start. */
     static bool load_mission_map_raw(int scenario_id, const char *map_path);

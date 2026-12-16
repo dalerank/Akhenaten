@@ -141,6 +141,23 @@ void buildings_chunk::bind_data(io_buffer* iob) {
 }
 
 namespace {
+    template <int V>
+    struct buildings_layout;
+
+    template <>
+    struct buildings_layout<204> {
+        void load(io_buffer* iob) { buildings_chunk::bind_data(iob); }
+        void upgrade() { city_buildings().map_start_missing = true; }
+    };
+} // namespace
+
+void buildings_chunk::load_layout(io_buffer* iob, int) {
+    buildings_layout<204> layout;
+    layout.load(iob);
+    layout.upgrade();
+}
+
+namespace {
     void bind_building0(io_buffer* iob) {
         bind_building_record(iob, building_get(0), 0);
     }

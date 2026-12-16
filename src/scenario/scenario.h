@@ -432,6 +432,8 @@ struct scenario_data_t {
     void apply_editor_allowed_buildings();
     void place_map_buildings() const;
     void place_map_building(const scenario_map_building_t& row) const;
+    void add_missing_map_buildings() const;
+    bool map_building_fits(const scenario_map_building_t& row) const;
     void bind_data(io_buffer* iob, size_t size);
     void init();
     void init_starting_kingdom();
