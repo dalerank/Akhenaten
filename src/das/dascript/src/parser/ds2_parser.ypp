@@ -1584,8 +1584,13 @@ optional_template
     |   DAS_TEMPLATE                    { $$ = true; }
     ;
 
+def_or_function
+    :   DAS_DEF
+    |   DAS_TFUNCTION
+    ;
+
 global_function_declaration
-    :   optional_annotation_list_with_emit_semis[annL] DAS_DEF[from] optional_template[isTemplate] function_declaration[func] {
+    :   optional_annotation_list_with_emit_semis[annL] def_or_function[from] optional_template[isTemplate] function_declaration[func] {
         $func->atDecl = tokRangeAt(scanner,@from,@func);
         $func->isTemplate = $isTemplate;
         assignDefaultArguments($func);
@@ -2797,7 +2802,7 @@ struct_variable_declaration_list
         }
     }
     |   struct_variable_declaration_list[list] optional_annotation_list_with_emit_semis[annL]
-            DAS_DEF[from] optional_public_or_private_member_variable[isPrivate] DAS_ABSTRACT optional_constant[cnst] {
+            def_or_function[from] optional_public_or_private_member_variable[isPrivate] DAS_ABSTRACT optional_constant[cnst] {
                 if ( !yyextra->g_CommentReaders.empty() ) {
                     auto tak = tokAt(scanner,@isPrivate);
                     for ( auto & crd : yyextra->g_CommentReaders ) crd->beforeFunction(tak);
@@ -2811,7 +2816,7 @@ struct_variable_declaration_list
                 $$ = ast_structVarDefAbstract(scanner,$list,$annL,$isPrivate,$cnst, $func);
             }
     |   struct_variable_declaration_list[list] optional_annotation_list_with_emit_semis[annL]
-            DAS_DEF[from] optional_public_or_private_member_variable[isPrivate] optional_static_member_variable[isStatic] optional_override[ovr] optional_constant[cnst] {
+            def_or_function[from] optional_public_or_private_member_variable[isPrivate] optional_static_member_variable[isStatic] optional_override[ovr] optional_constant[cnst] {
                 if ( !yyextra->g_CommentReaders.empty() ) {
                     auto tak = tokAt(scanner,@cnst);
                     for ( auto & crd : yyextra->g_CommentReaders ) crd->beforeFunction(tak);

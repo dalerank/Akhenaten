@@ -8,12 +8,12 @@ let ACTION_IDLE = 18
 let ACTION_TO_WATER = 19
 let WATER_WAIT = 8
 
-def is_water(tile : int2) : bool {
+function is_water(tile : int2) : bool {
     let terrain = map_terrain(tile)
     return (terrain & TERRAIN_WATER) != 0 && (terrain & TERRAIN_DIKE) == 0
 }
 
-def figure_tick(var f : Figure) {
+function figure_tick(var f : Figure) {
     if (figure_type(f) != FIGURE_HIPPO) {
         return
     }
@@ -40,7 +40,7 @@ def figure_tick(var f : Figure) {
     f.wait_ticks = int16(4 + int(f.id) % 5)
 }
 
-def water_in_box(tile : int2) : bool {
+function water_in_box(tile : int2) : bool {
     for (dy in range(-SEARCH_RADIUS, SEARCH_RADIUS + 1)) {
         for (dx in range(-SEARCH_RADIUS, SEARCH_RADIUS + 1)) {
             if (is_water(tile + int2(dx, dy))) {
@@ -51,12 +51,12 @@ def water_in_box(tile : int2) : bool {
     return false
 }
 
-def in_box(center, tile : int2) : bool {
+function in_box(center, tile : int2) : bool {
     let d = tile - center
     return d.x >= -SEARCH_RADIUS && d.x <= SEARCH_RADIUS && d.y >= -SEARCH_RADIUS && d.y <= SEARCH_RADIUS
 }
 
-def check(f : Figure) : bool {
+function check(f : Figure) : bool {
     let tile = figure_tile(f)
     let action = int(f.action_state)
     let wait = int(f.wait_ticks)
@@ -71,7 +71,7 @@ def check(f : Figure) : bool {
 }
 
 [export]
-def main() : int {
+function main() : int {
     if (!load_map(MAP)) {
         print("could not load {MAP} (run from the repository root)\n")
         return 1

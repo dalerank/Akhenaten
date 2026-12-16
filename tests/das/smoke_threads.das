@@ -27,16 +27,16 @@ struct FigureState {
     tile : int2
 }
 
-def is_water(tile : int2) : bool {
+function is_water(tile : int2) : bool {
     let terrain = map_terrain(tile)
     return (terrain & TERRAIN_WATER) != 0 && (terrain & TERRAIN_DIKE) == 0
 }
 
-def sgn(x : int) : int {
+function sgn(x : int) : int {
     return x > 0 ? 1 : (x < 0 ? -1 : 0)
 }
 
-def other_hippo_on(tile : int2; self_id : int) : bool {
+function other_hippo_on(tile : int2; self_id : int) : bool {
     var id = map_figure_at(tile)
     var steps = 0
     while (id != 0 && steps < MAX_FIGURES) {
@@ -53,7 +53,7 @@ def other_hippo_on(tile : int2; self_id : int) : bool {
     return false
 }
 
-def hippo_decide(var f : Figure; var moves : array<Move>) {
+function hippo_decide(var f : Figure; var moves : array<Move>) {
     if (figure_type(f) != FIGURE_HIPPO) {
         return
     }
@@ -91,7 +91,7 @@ def hippo_decide(var f : Figure; var moves : array<Move>) {
     f.wait_ticks = int16(4 + int(f.id) % 5)
 }
 
-def apply_moves(var moves : array<Move>) : int {
+function apply_moves(var moves : array<Move>) : int {
     sort(moves) $(a, b) {
         return a.id < b.id
     }
@@ -104,7 +104,7 @@ def apply_moves(var moves : array<Move>) : int {
     return length(moves)
 }
 
-def tick_threaded(ids : array<int>) : int {
+function tick_threaded(ids : array<int>) : int {
     var moves : array<Move>
     let n = length(ids)
     with_channel(THREADS) $(ch) {
@@ -133,7 +133,7 @@ def tick_threaded(ids : array<int>) : int {
     return apply_moves(moves)
 }
 
-def tick_single(ids : array<int>) : int {
+function tick_single(ids : array<int>) : int {
     var moves : array<Move>
     for (id in ids) {
         var f = figure_at(id)
@@ -144,7 +144,7 @@ def tick_single(ids : array<int>) : int {
     return apply_moves(moves)
 }
 
-def spawn_empty_threads() {
+function spawn_empty_threads() {
     with_channel(THREADS) $(ch) {
         for (t in range(THREADS)) {
             new_thread() @capture(= ch) {
@@ -155,7 +155,7 @@ def spawn_empty_threads() {
     }
 }
 
-def snapshot(ids : array<int>) : array<FigureState> {
+function snapshot(ids : array<int>) : array<FigureState> {
     var result : array<FigureState>
     for (id in ids) {
         let f = figure_at(id)
@@ -167,7 +167,7 @@ def snapshot(ids : array<int>) : array<FigureState> {
     return <- result
 }
 
-def restore(states : array<FigureState>) {
+function restore(states : array<FigureState>) {
     for (s in states) {
         var f = figure_at(s.id)
         if (f != null) {
@@ -182,7 +182,7 @@ def restore(states : array<FigureState>) {
 }
 
 [export]
-def main() : int {
+function main() : int {
     if (!load_map(MAP)) {
         print("could not load {MAP} (run from the repository root)\n")
         return 1

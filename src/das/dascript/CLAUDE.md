@@ -22,5 +22,8 @@ serializer error aborts); emscripten also defines `_EMSCRIPTEN_VER` (upstream's 
 (`DAS_USE_BASE_CRASH_HANDLER=0`; Android API 21 has no `backtrace`). Our only source patch for a platform:
 `builtin_system` in `module_builtin_fio.cpp` reports an error on iOS, where `system()` is unavailable.
 `.clang-format` here disables formatting; `tools/check_layers.cpp` skips this folder.
+Our syntax changes (gen2 grammar only): `function name(...)` defines a function, the same as `def name(...)`. Our own
+`.das` files use `function`; `def` stays for `daslib/`.
 The parser `.cpp`/`.hpp` files are generated from the grammar by bison/flex, which the build does not run:
-after a grammar change, regenerate them and commit both.
+after a grammar change, regenerate them and commit both (`bison -d -o ds2_parser.cpp ds2_parser.ypp`, bison 3.8.2,
+on an LF copy of the grammar; `%expect 0` turns any conflict into an error).
