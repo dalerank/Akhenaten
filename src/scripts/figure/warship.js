@@ -5,8 +5,8 @@ figure_warship {
 		walk { pack:PACK_SPR_MAIN, id:141, max_frames:4, duration:10 }
 		swim { pack:PACK_SPR_MAIN, id:141, max_frames:4, duration:10 }
 		death { pack:PACK_SPR_MAIN, id:142, max_frames:8, loop:false }
-		attack { pack:PACK_SPR_MAIN, id:143, max_frames:6, duration:5 }
-		idle { pack:PACK_SPR_MAIN, id:143, offset:3, max_frames:1 }
+		attack { pack:PACK_SPR_MAIN, id:141, max_frames:4, duration:10 }
+		idle { pack:PACK_SPR_MAIN, id:143, max_frames:1 }
 		big_image { pack:PACK_UNLOADED, id:25, offset:FIGURE_WARSHIP }
 	}
 

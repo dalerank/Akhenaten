@@ -117,6 +117,10 @@ void figure_fishing_boat::update_animation() {
     case ACTION_4_FISHING_BOAT_AT_WHARF:
         anim_key = "idle";
         break;
+
+    case FIGURE_ACTION_149_CORPSE:
+        anim_key = "death";
+        break;
     }
 
     image_set_animation(anim_key);

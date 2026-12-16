@@ -3,11 +3,10 @@ log_info("akhenaten: figure ferry_boat started")
 figure_ferry_boat {
 	animations {
 		_pack { pack:PACK_SPR_MAIN }
-		// OG groups 177 boat / 178 sinking / 179 idle — same packing as fishing_boat 134/135/136.
 		walk { id:138, max_frames:4, duration:4 }
 		swim { id:138, max_frames:4, duration:4 }
 		death { id:139, max_frames:8, loop:false }
-		idle { id:140, offset:3, max_frames:1 }
+		idle { id:140, max_frames:1 }
 		bubbles { pack:PACK_SPR_AMBIENT, id:11, max_frames:22, duration:1 }
 		big_image { pack:PACK_UNLOADED, id:25, offset:FIGURE_FERRY_BOAT }
 	}

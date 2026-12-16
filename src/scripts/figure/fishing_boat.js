@@ -4,9 +4,9 @@ figure_fishing_boat {
 	animations {
 		walk { pack:PACK_SPR_MAIN, id:134, max_frames:4, duration:3 }
 		swim { pack:PACK_SPR_MAIN, id:134, max_frames:4, duration:3 }
-		death { pack:PACK_SPR_MAIN, id:135, max_frames:8, loop:false }
+		death { pack:PACK_SPR_MAIN, id:136, max_frames:8, loop:false }
 		work { pack:PACK_SPR_MAIN, id:135, max_frames:6, duration:5 }
-		idle { pack:PACK_SPR_MAIN, id:136, offset:3, max_frames:1 }
+		idle { pack:PACK_SPR_MAIN, id:137, max_frames:1 }
 		big_image { pack:PACK_UNLOADED, id:25, offset:FIGURE_FISHING_BOAT }
 	}
 

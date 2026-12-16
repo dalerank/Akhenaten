@@ -803,6 +803,9 @@ void figure_warship::update_animation() {
     case ACTION_24_WARSHIP_ATTACKING_SHIP:
         key = "attack";
         break;
+    case FIGURE_ACTION_149_CORPSE:
+        key = "death";
+        break;
     default:
         key = runtime_data().ship_move_mode == WARSHIP_MOVE_RESTING ? "idle" : "walk";
         break;
