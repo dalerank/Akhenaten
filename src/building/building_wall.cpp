@@ -7,11 +7,16 @@
 #include "grid/tiles.h"
 #include "grid/image.h"
 #include "grid/building.h"
+#include "grid/figure.h"
 #include "grid/wall_material.h"
-#include "construction/routed.h"
 #include "grid/routing/routing.h"
 #include "game/game_events.h"
 #include "js/js_register.h"
+#include "city/city_animals.h"
+#include "city/city_fog_of_war.h"
+
+#include <algorithm>
+#include <cstdlib>
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_mud_wall);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_brick_wall);
@@ -21,26 +26,50 @@ void ANK_PERMANENT_CALLBACK(event_building_update_walls, ev) {
     building_mud_wall::update_area_walls( ev.tile, ev.size );
 }
 
+grid_area building_mud_wall::drag_area(tile2i start, tile2i end) {
+    const int dx = end.x() - start.x();
+    const int dy = end.y() - start.y();
+    if (std::abs(dx) > std::abs(dy)) {
+        end = tile2i(end.x(), start.y() + std::clamp(dy, -1, 1));
+    } else {
+        end = tile2i(start.x() + std::clamp(dx, -1, 1), end.y());
+    }
+    return map_grid_get_area(start, end);
+}
+
+bool building_mud_wall::can_place_on_tile(tile2i tile) {
+    constexpr uint32_t blocked_terrain = TERRAIN_TREE | TERRAIN_ROCK | TERRAIN_WATER | TERRAIN_BUILDING | TERRAIN_SHRUB
+                                         | TERRAIN_GARDEN | TERRAIN_ROAD | TERRAIN_CANAL | TERRAIN_ELEVATION
+                                         | TERRAIN_ACCESS_RAMP | TERRAIN_RUBBLE | TERRAIN_FLOODPLAIN | TERRAIN_MARSHLAND
+                                         | TERRAIN_DIKE | TERRAIN_ORE | TERRAIN_DUNE | TERRAIN_DEEPWATER
+                                         | TERRAIN_ROCK_NEAR_MONUMENT;
+
+    return map_grid_is_inside(tile, 1) && !map_terrain_is(tile, blocked_terrain) && !map_has_figure_at(tile)
+           && !city_animals().breeding_ground_at(tile, 1) && city_fog_of_war().is_explored(tile);
+}
+
 int building_mud_wall::place_wall(bool measure_only, tile2i start, tile2i end, e_building_type wall_type) {
     game_undo_restore_map(0);
 
-    int forbidden_terrain_mask = TERRAIN_TREE | TERRAIN_ROCK | TERRAIN_WATER | TERRAIN_BUILDING | TERRAIN_SHRUB
-        | TERRAIN_ROAD | TERRAIN_GARDEN | TERRAIN_ELEVATION | TERRAIN_RUBBLE | TERRAIN_CANAL
-        | TERRAIN_ACCESS_RAMP;
+    const grid_area area = drag_area(start, end);
+    int items = 0;
+    for (int y = area.tmin_y; y <= area.tmax_y; y++) {
+        for (int x = area.tmin_x; x <= area.tmax_x; x++) {
+            const tile2i tile(x, y);
+            if (can_place_on_tile(tile) && set_wall(tile, wall_type, !measure_only)) {
+                items++;
+            }
+        }
+    }
+    map_tiles_update_region_empty_land(false, tile2i(area.tmin_x - 4, area.tmin_y - 4),
+      tile2i(area.tmax_x + 4, area.tmax_y + 4));
 
-    if (map_terrain_is(start, forbidden_terrain_mask))
-        return 0;
-
-    if (map_terrain_is(end, forbidden_terrain_mask))
-        return 0;
-
-    auto result = place_routed_building(start, end, ROUTED_BUILDING_WALL, wall_type, !measure_only);
-    if (result.ok && !measure_only) {
+    if (items > 0 && !measure_only) {
         routing().update_land();
         routing().update_walls();
     }
 
-    return result.ok ? result.items : 0;
+    return items;
 }
 
 void building_mud_wall::update_all_walls() {
@@ -133,10 +162,6 @@ int building_mud_wall::preview::construction_place(build_planner &planer, tile2i
     return place_wall(false, start, end, BUILDING_MUD_WALL);
 }
 
-bool building_mud_wall::preview::can_construction_start(build_planner &p, tile2i start) const {
-    return routing().calculate_distances_for_building(ROUTED_BUILDING_WALL, start);
-}
-
 int building_brick_wall::preview::construction_update(build_planner &p, tile2i start, tile2i end) const {
     return building_mud_wall::place_wall(true, start, end, BUILDING_BRICK_WALL);
 }
@@ -145,18 +170,10 @@ int building_brick_wall::preview::construction_place(build_planner &planer, tile
     return building_mud_wall::place_wall(false, start, end, BUILDING_BRICK_WALL);
 }
 
-bool building_brick_wall::preview::can_construction_start(build_planner &p, tile2i start) const {
-    return routing().calculate_distances_for_building(ROUTED_BUILDING_WALL, start);
-}
-
 int building_wall::preview::construction_update(build_planner &p, tile2i start, tile2i end) const {
     return building_mud_wall::place_wall(true, start, end, BUILDING_WALL);
 }
 
 int building_wall::preview::construction_place(build_planner &planer, tile2i start, tile2i end, int orientation, int variant) const {
     return building_mud_wall::place_wall(false, start, end, BUILDING_WALL);
-}
-
-bool building_wall::preview::can_construction_start(build_planner &p, tile2i start) const {
-    return routing().calculate_distances_for_building(ROUTED_BUILDING_WALL, start);
 }
