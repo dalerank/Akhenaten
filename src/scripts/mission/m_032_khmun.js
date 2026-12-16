@@ -40,11 +40,27 @@ mission32 { // Khmun (Hermopolis) — Egypt Reclaimed
 	herd_points_predator [ [50, 32], [79, 35], [30, 92], [38, 39] ]
 
 	map_buildings [
-		{ hint:"gate in the upper left wall", type:BUILDING_DECORATIVE_GATEHOUSE, tile:[77, 82], orientation:GATEHOUSE_ALONG_Y }
-		{ hint:"top corner",                  type:BUILDING_TOWER,                tile:[77, 77] }
-		{ hint:"right corner",                type:BUILDING_TOWER,                tile:[91, 77] }
-		{ hint:"left corner",                 type:BUILDING_TOWER,                tile:[77, 91] }
-		{ hint:"bottom corner",               type:BUILDING_TOWER,                tile:[91, 91] }
+		{ hint:"bottom corner",                    type:BUILDING_TOWER,                  tile:[91, 91] }
+		{ hint:"right corner",                     type:BUILDING_TOWER,                  tile:[91, 77] }
+		{ hint:"gate in the upper left wall",      type:BUILDING_DECORATIVE_GATEHOUSE,   tile:[77, 82], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"small statue by the pyramid",      type:BUILDING_SMALL_STATUE,           tile:[76, 85], orientation:3, variant:0 }
+		{ hint:"small statue by the pyramid",      type:BUILDING_SMALL_STATUE,           tile:[76, 83], orientation:3, variant:0 }
+		{ hint:"small statue by the pyramid",      type:BUILDING_SMALL_STATUE,           tile:[74, 85], orientation:3, variant:0 }
+		{ hint:"small statue by the pyramid",      type:BUILDING_SMALL_STATUE,           tile:[74, 83], orientation:3, variant:0 }
+		{ hint:"small statue by the pyramid",      type:BUILDING_SMALL_STATUE,           tile:[72, 85], orientation:3, variant:0 }
+		{ hint:"small statue by the pyramid",      type:BUILDING_SMALL_STATUE,           tile:[72, 83], orientation:3, variant:0 }
+		{ hint:"large statue by the pyramid",      type:BUILDING_LARGE_STATUE,           tile:[73, 87], orientation:3, variant:1 }
+		{ hint:"large statue by the pyramid",      type:BUILDING_LARGE_STATUE,           tile:[73, 79], orientation:3, variant:1 }
+		{ hint:"left corner",                      type:BUILDING_TOWER,                  tile:[77, 91] }
+		{ hint:"top corner",                       type:BUILDING_TOWER,                  tile:[77, 77] }
+		{ hint:"small statue by the pyramid",      type:BUILDING_SMALL_STATUE,           tile:[77, 93], orientation:2, variant:1 }
+		{ hint:"small statue by the pyramid",      type:BUILDING_SMALL_STATUE,           tile:[76, 92], orientation:3, variant:1 }
+		{ hint:"small statue by the pyramid",      type:BUILDING_SMALL_STATUE,           tile:[92, 93], orientation:2, variant:1 }
+		{ hint:"small statue by the pyramid",      type:BUILDING_SMALL_STATUE,           tile:[93, 92], orientation:1, variant:1 }
+		{ hint:"small statue by the pyramid",      type:BUILDING_SMALL_STATUE,           tile:[93, 77], orientation:1, variant:1 }
+		{ hint:"small statue by the pyramid",      type:BUILDING_SMALL_STATUE,           tile:[92, 76], orientation:0, variant:1 }
+		{ hint:"small statue by the pyramid",      type:BUILDING_SMALL_STATUE,           tile:[77, 76], orientation:0, variant:1 }
+		{ hint:"small statue by the pyramid",      type:BUILDING_SMALL_STATUE,           tile:[76, 77], orientation:3, variant:1 }
 	]
 
 	start_message : "message_mission_hermopolis"

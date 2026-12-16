@@ -50,12 +50,117 @@ mission34 { // Byblos — Expansion and Conquest
 	fishing_points [ [65, 143], [19, 96], [32, 100], [35, 111], [49, 116], [50, 128], [68, 138], [59, 136] ]
 
 	map_buildings [
-		{ hint:"upper left wall, upper gate",  type:BUILDING_DECORATIVE_GATEHOUSE, tile:[63, 76], orientation:GATEHOUSE_ALONG_Y }
-		{ hint:"upper left wall, lower gate",  type:BUILDING_DECORATIVE_GATEHOUSE, tile:[63, 111], orientation:GATEHOUSE_ALONG_Y }
-		{ hint:"lower right wall, upper gate", type:BUILDING_DECORATIVE_GATEHOUSE, tile:[102, 76], orientation:GATEHOUSE_ALONG_Y }
-		{ hint:"lower right wall, lower gate", type:BUILDING_DECORATIVE_GATEHOUSE, tile:[102, 111], orientation:GATEHOUSE_ALONG_Y }
-		{ hint:"gate in the lower left wall",  type:BUILDING_DECORATIVE_GATEHOUSE, tile:[81, 126], orientation:GATEHOUSE_ALONG_X }
+		{ hint:"gate in the lower left wall",           type:BUILDING_DECORATIVE_GATEHOUSE, tile:[81, 126], orientation:GATEHOUSE_ALONG_X }
+		{ hint:"lower right wall, lower gate",          type:BUILDING_DECORATIVE_GATEHOUSE, tile:[102, 111], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"lower right wall, upper gate",          type:BUILDING_DECORATIVE_GATEHOUSE, tile:[102, 76], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"upper left wall, upper gate",           type:BUILDING_DECORATIVE_GATEHOUSE, tile:[63, 76], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"upper left wall, lower gate",           type:BUILDING_DECORATIVE_GATEHOUSE, tile:[63, 111], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"city palace by the firehouse",          type:BUILDING_CITY_PALACE,          tile:[81, 119] }
+		{ hint:"water supply by the firehouse",         type:BUILDING_WATER_SUPPLY,         tile:[80, 117] }
+		{ hint:"firehouse by the city palace",          type:BUILDING_FIREHOUSE,            tile:[80, 119] }
+		{ hint:"architect post by the firehouse",       type:BUILDING_ARCHITECT_POST,       tile:[80, 120] }
+		{ hint:"police station by the architect post",  type:BUILDING_POLICE_STATION,       tile:[80, 121] }
+		{ hint:"apothecary by the police station",      type:BUILDING_APOTHECARY,           tile:[80, 122] }
+		{ hint:"sturdy hut 2x2 by the water supply",    type:BUILDING_HOUSE_STURDY_HUT,     tile:[80, 115], size:2, population:28, services:{water_supply:90, apothecary:79, temple_bast:92, house_happiness:100} }
+		{ hint:"storage yard by the physician",         type:BUILDING_STORAGE_YARD,         tile:[84, 133], orientation:0 }
+		{ hint:"sturdy hut 2x2 by the water supply",    type:BUILDING_HOUSE_STURDY_HUT,     tile:[82, 115], size:2, population:28, services:{water_supply:90, apothecary:77, temple_bast:92, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the temple bast",     type:BUILDING_HOUSE_STURDY_HUT,     tile:[84, 115], population:7, services:{water_supply:91, apothecary:77, temple_bast:95, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the temple bast",     type:BUILDING_HOUSE_STURDY_HUT,     tile:[85, 115], population:7, services:{water_supply:92, apothecary:76, temple_bast:96, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the temple bast",     type:BUILDING_HOUSE_STURDY_HUT,     tile:[86, 115], population:7, services:{water_supply:92, apothecary:76, temple_bast:96, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the water supply",    type:BUILDING_HOUSE_STURDY_HUT,     tile:[84, 116], population:7, services:{water_supply:91, apothecary:77, temple_bast:95, house_happiness:100} }
+		{ hint:"sturdy hut 2x2 by the water supply",    type:BUILDING_HOUSE_STURDY_HUT,     tile:[85, 116], size:2, population:28, services:{water_supply:92, apothecary:76, temple_bast:96, house_happiness:100} }
+		{ hint:"weaponsmith by the military academy",   type:BUILDING_WEAPONSMITH,          tile:[95, 81] }
+		{ hint:"recruiter by the weaponsmith",          type:BUILDING_RECRUITER,            tile:[95, 78] }
+		{ hint:"storage yard by the recruiter",         type:BUILDING_STORAGE_YARD,         tile:[98, 78], orientation:0 }
+		{ hint:"sturdy hut 1x1 by the city palace",     type:BUILDING_HOUSE_STURDY_HUT,     tile:[85, 118], population:7, services:{water_supply:93, apothecary:63, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the city palace",     type:BUILDING_HOUSE_STURDY_HUT,     tile:[86, 118], population:7, services:{water_supply:93, apothecary:63, house_happiness:100} }
+		{ hint:"gold mine by the copper mine",          type:BUILDING_GOLD_MINE,            tile:[107, 63], progress:121 }
+		{ hint:"copper mine by the gold mine",          type:BUILDING_COPPER_MINE,          tile:[107, 61], progress:174 }
+		{ hint:"wood cutters by the architect post",    type:BUILDING_WOOD_CUTTERS,         tile:[104, 62], stored:[{type:RESOURCE_TIMBER, value:100}], progress:178 }
+		{ hint:"firehouse by the architect post",       type:BUILDING_FIREHOUSE,            tile:[105, 64] }
+		{ hint:"architect post by the firehouse",       type:BUILDING_ARCHITECT_POST,       tile:[104, 64] }
+		{ hint:"firehouse by the apothecary",           type:BUILDING_FIREHOUSE,            tile:[80, 124] }
+		{ hint:"temple bast by the bazaar",             type:BUILDING_TEMPLE_BAST,          tile:[84, 111] }
+		{ hint:"military academy by the weaponsmith",   type:BUILDING_MILITARY_ACADEMY,     tile:[97, 81] }
+		{ hint:"crude hut 1x1 by the bazaar",           type:BUILDING_HOUSE_CRUDE_HUT,      tile:[82, 112], population:0, services:{house_happiness:70} }
+		{ hint:"roadblock by the firehouse",            type:BUILDING_ROADBLOCK,            tile:[101, 86] }
+		{ hint:"roadblock by the firehouse",            type:BUILDING_ROADBLOCK,            tile:[90, 77] }
+		{ hint:"crude hut 2x2 by the recruiter",        type:BUILDING_HOUSE_CRUDE_HUT,      tile:[92, 78], size:2, population:20, services:{house_happiness:100} }
+		{ hint:"firehouse by the military academy",     type:BUILDING_FIREHOUSE,            tile:[102, 85] }
+		{ hint:"firehouse by the recruiter",            type:BUILDING_FIREHOUSE,            tile:[91, 76] }
+		{ hint:"crude hut 1x1 by the temple bast",      type:BUILDING_HOUSE_CRUDE_HUT,      tile:[83, 112], population:0, services:{house_happiness:70} }
+		{ hint:"crude hut 2x2 by the weaponsmith",      type:BUILDING_HOUSE_CRUDE_HUT,      tile:[92, 80], size:2, population:20, services:{house_happiness:100} }
+		{ hint:"crude hut 1x1 by the bazaar",           type:BUILDING_HOUSE_CRUDE_HUT,      tile:[82, 113], population:0, services:{house_happiness:70} }
+		{ hint:"crude hut 1x1 by the temple bast",      type:BUILDING_HOUSE_CRUDE_HUT,      tile:[83, 113], population:0, services:{house_happiness:70} }
+		{ hint:"crude hut 1x1 by the fishing wharf",    type:BUILDING_HOUSE_CRUDE_HUT,      tile:[77, 136], population:0, services:{house_happiness:70} }
+		{ hint:"crude hut 2x2 by the firehouse",        type:BUILDING_HOUSE_CRUDE_HUT,      tile:[92, 82], size:2, population:20, services:{house_happiness:100} }
+		{ hint:"crude hut 1x1 by the fishing wharf",    type:BUILDING_HOUSE_CRUDE_HUT,      tile:[78, 136], population:0, services:{house_happiness:70} }
+		{ hint:"crude hut 1x1 by the granary",          type:BUILDING_HOUSE_CRUDE_HUT,      tile:[79, 136], population:0, services:{house_happiness:70} }
+		{ hint:"crude hut 1x1 by the granary",          type:BUILDING_HOUSE_CRUDE_HUT,      tile:[80, 136], population:0, services:{house_happiness:70} }
+		{ hint:"firehouse by the architect post",       type:BUILDING_FIREHOUSE,            tile:[92, 84] }
+		{ hint:"architect post by the firehouse",       type:BUILDING_ARCHITECT_POST,       tile:[93, 84] }
+		{ hint:"fort archers by the fort infantry",     type:BUILDING_FORT_ARCHERS,         tile:[63, 70], soldiers:8 }
+		{ hint:"fort infantry by the fort archers",     type:BUILDING_FORT_INFANTRY,        tile:[71, 70] }
+		{ hint:"bazaar by the water supply",            type:BUILDING_BAZAAR,               tile:[80, 112] }
+		{ hint:"crude hut 1x1 by the storage yard",     type:BUILDING_HOUSE_CRUDE_HUT,      tile:[81, 136], population:0, services:{house_happiness:70} }
+		{ hint:"shipwright by the water supply",        type:BUILDING_SHIPWRIGHT,           tile:[73, 126], orientation:3, stored:[{type:RESOURCE_TIMBER, value:100}], progress:116 }
+		{ hint:"fishing wharf by the shrine ptah",      type:BUILDING_FISHING_WHARF,        tile:[71, 130], orientation:3, progress:200 }
+		{ hint:"fishing wharf by the architect post",   type:BUILDING_FISHING_WHARF,        tile:[72, 133], orientation:3 }
+		{ hint:"water supply by the shrine ptah",       type:BUILDING_WATER_SUPPLY,         tile:[74, 129] }
+		{ hint:"roadblock by the shipwright",           type:BUILDING_ROADBLOCK,            tile:[76, 125] }
+		{ hint:"firehouse by the architect post",       type:BUILDING_FIREHOUSE,            tile:[75, 133] }
+		{ hint:"architect post by the firehouse",       type:BUILDING_ARCHITECT_POST,       tile:[74, 133] }
+		{ hint:"police station by the architect post",  type:BUILDING_POLICE_STATION,       tile:[74, 132] }
+		{ hint:"apothecary by the firehouse",           type:BUILDING_APOTHECARY,           tile:[75, 132] }
+		{ hint:"shrine ptah by the fishing wharf",      type:BUILDING_SHRINE_PTAH,          tile:[73, 130] }
+		{ hint:"shrine seth by the police station",     type:BUILDING_SHRINE_SETH,          tile:[73, 132] }
+		{ hint:"granary by the apothecary",             type:BUILDING_GRANARY,              tile:[79, 131] }
+		{ hint:"roadblock by the bazaar",               type:BUILDING_ROADBLOCK,            tile:[87, 128] }
+		{ hint:"crude hut 1x1 by the bazaar",           type:BUILDING_HOUSE_CRUDE_HUT,      tile:[81, 129], population:5, services:{water_supply:56, physician:93, house_happiness:100} }
+		{ hint:"meager shanty 1x1 by the bazaar",       type:BUILDING_HOUSE_MEAGER_SHANTY,  tile:[82, 129], population:9, stored:[{type:RESOURCE_FISH, value:54}], services:{water_supply:56, physician:92, house_happiness:100} }
+		{ hint:"crude hut 1x1 by the granary",          type:BUILDING_HOUSE_CRUDE_HUT,      tile:[81, 130], population:5, services:{water_supply:57, physician:93, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the bazaar",          type:BUILDING_HOUSE_STURDY_HUT,     tile:[82, 130], population:7, stored:[{type:RESOURCE_FISH, value:42}], services:{water_supply:57, physician:92, house_happiness:100} }
+		{ hint:"sturdy hut 2x2 by the granary",         type:BUILDING_HOUSE_STURDY_HUT,     tile:[79, 129], size:2, population:28, stored:[{type:RESOURCE_FISH, value:168}], services:{water_supply:53, physician:93, house_happiness:100} }
+		{ hint:"crude hut 1x1 by the storage yard",     type:BUILDING_HOUSE_CRUDE_HUT,      tile:[82, 136], population:0, services:{house_happiness:70} }
+		{ hint:"crude hut 1x1 by the fishing wharf",    type:BUILDING_HOUSE_CRUDE_HUT,      tile:[77, 137], population:0, services:{house_happiness:70} }
+		{ hint:"crude hut 1x1 by the fishing wharf",    type:BUILDING_HOUSE_CRUDE_HUT,      tile:[78, 137], population:0, services:{house_happiness:70} }
+		{ hint:"meager shanty 2x2 by the water supply", type:BUILDING_HOUSE_MEAGER_SHANTY,  tile:[77, 129], size:2, population:31, stored:[{type:RESOURCE_FISH, value:125}], services:{water_supply:92, apothecary:93, physician:95, house_happiness:100} }
+		{ hint:"crude hut 1x1 by the granary",          type:BUILDING_HOUSE_CRUDE_HUT,      tile:[79, 137], population:0, services:{house_happiness:70} }
+		{ hint:"crude hut 1x1 by the granary",          type:BUILDING_HOUSE_CRUDE_HUT,      tile:[80, 137], population:0, services:{house_happiness:70} }
+		{ hint:"crude hut 1x1 by the storage yard",     type:BUILDING_HOUSE_CRUDE_HUT,      tile:[81, 137], population:0, services:{house_happiness:70} }
+		{ hint:"crude hut 1x1 by the granary",          type:BUILDING_HOUSE_CRUDE_HUT,      tile:[77, 131], population:5, services:{water_supply:93, apothecary:93, physician:95, house_happiness:100} }
+		{ hint:"crude hut 1x1 by the granary",          type:BUILDING_HOUSE_CRUDE_HUT,      tile:[78, 131], population:5, services:{water_supply:93, apothecary:93, physician:95, house_happiness:100} }
+		{ hint:"crude hut 1x1 by the apothecary",       type:BUILDING_HOUSE_CRUDE_HUT,      tile:[77, 132], population:5, services:{water_supply:93, apothecary:94, physician:96, house_happiness:100} }
+		{ hint:"crude hut 1x1 by the granary",          type:BUILDING_HOUSE_CRUDE_HUT,      tile:[78, 132], population:5, services:{water_supply:93, apothecary:94, physician:95, house_happiness:100} }
+		{ hint:"crude hut 2x2 by the firehouse",        type:BUILDING_HOUSE_CRUDE_HUT,      tile:[77, 133], size:2, population:20, services:{water_supply:95, apothecary:96, physician:96, house_happiness:100} }
+		{ hint:"crude hut 1x1 by the storage yard",     type:BUILDING_HOUSE_CRUDE_HUT,      tile:[82, 137], population:0, services:{house_happiness:70} }
+		{ hint:"dock by the storage yard",              type:BUILDING_DOCK,                 tile:[46, 104], orientation:3 }
+		{ hint:"bazaar by the physician",               type:BUILDING_BAZAAR,               tile:[84, 129] }
+		{ hint:"physician by the storage yard",         type:BUILDING_PHYSICIAN,            tile:[84, 131] }
+		{ hint:"crude hut 2x2 by the architect post",   type:BUILDING_HOUSE_CRUDE_HUT,      tile:[102, 66], size:2, population:20, services:{house_happiness:100} }
+		{ hint:"crude hut 2x2 by the architect post",   type:BUILDING_HOUSE_CRUDE_HUT,      tile:[102, 68], size:2, population:20, services:{house_happiness:100} }
+		{ hint:"roadblock by the storage yard",         type:BUILDING_ROADBLOCK,            tile:[104, 79] }
+		{ hint:"roadblock by the storage yard",         type:BUILDING_ROADBLOCK,            tile:[103, 74] }
+		{ hint:"sturdy hut 1x1 by the water supply",    type:BUILDING_HOUSE_STURDY_HUT,     tile:[60, 107], population:7, services:{water_supply:80, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the water supply",    type:BUILDING_HOUSE_STURDY_HUT,     tile:[61, 107], population:7, services:{water_supply:79, house_happiness:100} }
+		{ hint:"sturdy hut 2x2 by the water supply",    type:BUILDING_HOUSE_STURDY_HUT,     tile:[60, 108], size:2, population:24, services:{water_supply:80, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the storage yard",    type:BUILDING_HOUSE_STURDY_HUT,     tile:[60, 104], population:7, services:{water_supply:80, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the storage yard",    type:BUILDING_HOUSE_STURDY_HUT,     tile:[61, 104], population:7, services:{water_supply:79, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the water supply",    type:BUILDING_HOUSE_STURDY_HUT,     tile:[60, 105], population:7, services:{water_supply:80, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the water supply",    type:BUILDING_HOUSE_STURDY_HUT,     tile:[61, 105], population:7, services:{water_supply:79, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the water supply",    type:BUILDING_HOUSE_STURDY_HUT,     tile:[60, 110], population:7, services:{water_supply:77, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the water supply",    type:BUILDING_HOUSE_STURDY_HUT,     tile:[61, 110], population:7, services:{water_supply:77, house_happiness:100} }
+		{ hint:"roadblock by the water supply",         type:BUILDING_ROADBLOCK,            tile:[62, 111] }
+		{ hint:"roadblock by the storage yard",         type:BUILDING_ROADBLOCK,            tile:[62, 103] }
+		{ hint:"storage yard by the storage yard",      type:BUILDING_STORAGE_YARD,         tile:[50, 103], orientation:0, stored:[{type:RESOURCE_GRANITE, value:1600}] }
+		{ hint:"storage yard by the storage yard",      type:BUILDING_STORAGE_YARD,         tile:[53, 103], orientation:0, stored:[{type:RESOURCE_GRANITE, value:1200}] }
+		{ hint:"storage yard by the storage yard",      type:BUILDING_STORAGE_YARD,         tile:[56, 103], orientation:0, stored:[{type:RESOURCE_GRANITE, value:800}] }
+		{ hint:"water supply by the storage yard",      type:BUILDING_WATER_SUPPLY,         tile:[58, 107] }
+		{ hint:"firehouse by the architect post",       type:BUILDING_FIREHOUSE,            tile:[49, 107] }
+		{ hint:"architect post by the firehouse",       type:BUILDING_ARCHITECT_POST,       tile:[50, 107] }
+		{ hint:"fishing wharf by the architect post",   type:BUILDING_FISHING_WHARF,        tile:[74, 136], orientation:3 }
 	]
+	start_ratings { culture : 5 }
 
 	start_message : "message_mission_byblos"
 	selection_title : "Byblos"

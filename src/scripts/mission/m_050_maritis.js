@@ -32,6 +32,71 @@ log_info("akhenaten: mission 50 maritis started")
 
 mission50 { // Maritis - Caesar and Cleopatra
 	map_file : "data/maps/m_050_maritis.map"
+
+	map_buildings [
+		{ hint:"meager shanty 1x1 by the bazaar",         type:BUILDING_HOUSE_MEAGER_SHANTY, tile:[92, 80], population:9, stored:[{type:RESOURCE_MEAT, value:51}, {type:RESOURCE_FISH, value:54}], services:{water_supply:82, apothecary:95, physician:59, temple_ra:70, temple_ptah:95, house_happiness:100} }
+		{ hint:"meager shanty 2x2 by the bazaar",         type:BUILDING_HOUSE_MEAGER_SHANTY, tile:[93, 80], size:2, population:36, stored:[{type:RESOURCE_MEAT, value:179}, {type:RESOURCE_FISH, value:216}], services:{water_supply:82, apothecary:96, physician:59, temple_ra:70, temple_ptah:95, house_happiness:100} }
+		{ hint:"chickpeas farm by the chickpeas farm",    type:BUILDING_CHICKPEAS_FARM,      tile:[90, 99], progress:146 }
+		{ hint:"meager shanty 2x2 by the bazaar",         type:BUILDING_HOUSE_MEAGER_SHANTY, tile:[95, 80], size:2, population:36, stored:[{type:RESOURCE_MEAT, value:179}], services:{water_supply:83, apothecary:96, physician:58, temple_ra:69, temple_ptah:96, house_happiness:100} }
+		{ hint:"temple ra by the temple ptah",            type:BUILDING_TEMPLE_RA,           tile:[96, 95] }
+		{ hint:"sturdy hut 1x1 by the apothecary",        type:BUILDING_HOUSE_STURDY_HUT,    tile:[97, 80], population:7, stored:[{type:RESOURCE_GRAIN, value:42}, {type:RESOURCE_MEAT, value:21}], services:{water_supply:83, apothecary:96, physician:57, temple_ra:68, temple_ptah:96, house_happiness:21} }
+		{ hint:"sturdy hut 1x1 by the apothecary",        type:BUILDING_HOUSE_STURDY_HUT,    tile:[98, 80], population:7, stored:[{type:RESOURCE_GRAIN, value:42}, {type:RESOURCE_MEAT, value:14}], services:{water_supply:83, apothecary:85, physician:57, temple_ra:68, temple_ptah:96, house_happiness:21} }
+		{ hint:"meager shanty 2x2 by the apothecary",     type:BUILDING_HOUSE_MEAGER_SHANTY, tile:[99, 80], size:2, population:36, stored:[{type:RESOURCE_CHICKPEAS, value:17}, {type:RESOURCE_FISH, value:186}], services:{water_supply:84, apothecary:86, physician:57, temple_ra:68, temple_ptah:96, house_happiness:100} }
+		{ hint:"chickpeas farm by the chickpeas farm",    type:BUILDING_CHICKPEAS_FARM,      tile:[93, 99], progress:730 }
+		{ hint:"sturdy hut 1x1 by the apothecary",        type:BUILDING_HOUSE_STURDY_HUT,    tile:[101, 80], population:7, stored:[{type:RESOURCE_GRAIN, value:42}, {type:RESOURCE_CHICKPEAS, value:7}, {type:RESOURCE_FISH, value:42}], services:{water_supply:84, apothecary:86, physician:56, temple_ra:67, temple_ptah:36, house_happiness:21} }
+		{ hint:"meager shanty 2x2 by the apothecary",     type:BUILDING_HOUSE_MEAGER_SHANTY, tile:[102, 80], size:2, population:36, stored:[{type:RESOURCE_CHICKPEAS, value:126}, {type:RESOURCE_FISH, value:216}], services:{water_supply:84, apothecary:87, physician:96, temple_ra:67, temple_ptah:35, house_happiness:100} }
+		{ hint:"shipwright by the shrine ra",             type:BUILDING_SHIPWRIGHT,          tile:[81, 94], orientation:2, stored:[{type:RESOURCE_TIMBER, value:200}] }
+		{ hint:"sturdy hut 1x1 by the bazaar",            type:BUILDING_HOUSE_STURDY_HUT,    tile:[92, 81], population:7, stored:[{type:RESOURCE_GRAIN, value:42}, {type:RESOURCE_MEAT, value:41}, {type:RESOURCE_FISH, value:14}], services:{water_supply:82, apothecary:95, physician:59, temple_ra:70, temple_ptah:95, house_happiness:21} }
+		{ hint:"water supply by the bazaar",              type:BUILDING_WATER_SUPPLY,        tile:[101, 90] }
+		{ hint:"firehouse by the architect post",         type:BUILDING_FIREHOUSE,           tile:[90, 92] }
+		{ hint:"firehouse by the architect post",         type:BUILDING_FIREHOUSE,           tile:[88, 94] }
+		{ hint:"sturdy hut 2x2 by the shipwright",        type:BUILDING_HOUSE_STURDY_HUT,    tile:[83, 91], size:2, population:28, stored:[{type:RESOURCE_GRAIN, value:144}, {type:RESOURCE_MEAT, value:167}, {type:RESOURCE_FISH, value:168}], services:{water_supply:9, apothecary:69, physician:83, temple_ra:92, temple_ptah:73, house_happiness:21} }
+		{ hint:"sturdy hut 1x1 by the apothecary",        type:BUILDING_HOUSE_STURDY_HUT,    tile:[97, 81], population:7, stored:[{type:RESOURCE_GRAIN, value:42}, {type:RESOURCE_MEAT, value:21}], services:{water_supply:83, apothecary:96, physician:57, temple_ra:68, temple_ptah:96, house_happiness:21} }
+		{ hint:"sturdy hut 1x1 by the apothecary",        type:BUILDING_HOUSE_STURDY_HUT,    tile:[98, 81], population:7, stored:[{type:RESOURCE_GRAIN, value:42}, {type:RESOURCE_MEAT, value:14}], services:{water_supply:83, apothecary:85, physician:57, temple_ra:68, temple_ptah:96, house_happiness:21} }
+		{ hint:"bazaar by the water supply",              type:BUILDING_BAZAAR,              tile:[101, 92], stored:[{type:RESOURCE_FISH, value:152}] }
+		{ hint:"bazaar by the apothecary",                type:BUILDING_BAZAAR,              tile:[92, 83] }
+		{ hint:"sturdy hut 1x1 by the apothecary",        type:BUILDING_HOUSE_STURDY_HUT,    tile:[101, 81], population:7, stored:[{type:RESOURCE_FISH, value:20}], services:{water_supply:84, apothecary:87, physician:96, temple_ra:67, temple_ptah:36, house_happiness:21} }
+		{ hint:"crude hut 1x1 by the bazaar",             type:BUILDING_HOUSE_CRUDE_HUT,     tile:[94, 83], population:5, services:{water_supply:82, apothecary:96, physician:58, temple_ra:69, temple_ptah:95, house_happiness:21} }
+		{ hint:"architect post by the firehouse",         type:BUILDING_ARCHITECT_POST,      tile:[88, 95] }
+		{ hint:"storage yard by the water supply",        type:BUILDING_STORAGE_YARD,        tile:[104, 87], orientation:0 }
+		{ hint:"apothecary by the physician",             type:BUILDING_APOTHECARY,          tile:[101, 83] }
+		{ hint:"physician by the apothecary",             type:BUILDING_PHYSICIAN,           tile:[101, 84] }
+		{ hint:"granary by the physician",                type:BUILDING_GRANARY,             tile:[99, 86], stored:[{type:RESOURCE_FISH, value:100}] }
+		{ hint:"meager shanty 2x2 by the bazaar",         type:BUILDING_HOUSE_MEAGER_SHANTY, tile:[89, 85], size:2, population:36, stored:[{type:RESOURCE_MEAT, value:169}], services:{water_supply:80, apothecary:94, physician:60, temple_ra:71, temple_ptah:94, house_happiness:100} }
+		{ hint:"architect post by the firehouse",         type:BUILDING_ARCHITECT_POST,      tile:[90, 91] }
+		{ hint:"sturdy hut 1x1 by the bazaar",            type:BUILDING_HOUSE_STURDY_HUT,    tile:[92, 85], population:7, stored:[{type:RESOURCE_GRAIN, value:42}, {type:RESOURCE_MEAT, value:21}], services:{water_supply:80, apothecary:94, physician:60, temple_ra:71, temple_ptah:94, house_happiness:21} }
+		{ hint:"police station by the architect post",    type:BUILDING_POLICE_STATION,      tile:[90, 90] }
+		{ hint:"fort infantry by the fort infantry",      type:BUILDING_FORT_INFANTRY,       tile:[113, 74], soldiers:16 }
+		{ hint:"common shanty 2x2 by the bazaar",         type:BUILDING_HOUSE_COMMON_SHANTY, tile:[92, 86], size:2, population:44, stored:[{type:RESOURCE_MEAT, value:77}, {type:RESOURCE_FISH, value:100}], services:{water_supply:80, apothecary:94, physician:61, temple_ra:72, temple_ptah:93, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the bazaar",            type:BUILDING_HOUSE_STURDY_HUT,    tile:[93, 85], population:7, stored:[{type:RESOURCE_GRAIN, value:42}, {type:RESOURCE_MEAT, value:21}], services:{water_supply:80, apothecary:94, physician:60, temple_ra:71, temple_ptah:94, house_happiness:21} }
+		{ hint:"meager shanty 1x1 by the police station", type:BUILDING_HOUSE_MEAGER_SHANTY, tile:[92, 90], population:9, stored:[{type:RESOURCE_MEAT, value:32}, {type:RESOURCE_CHICKPEAS, value:9}, {type:RESOURCE_FISH, value:54}], services:{water_supply:79, apothecary:93, physician:61, temple_ra:72, temple_ptah:92, house_happiness:100} }
+		{ hint:"shrine ra by the police station",         type:BUILDING_SHRINE_RA,           tile:[89, 90] }
+		{ hint:"shrine ptah by the architect post",       type:BUILDING_SHRINE_PTAH,         tile:[89, 91] }
+		{ hint:"common shanty 2x2 by the police station", type:BUILDING_HOUSE_COMMON_SHANTY, tile:[92, 88], size:2, population:44, stored:[{type:RESOURCE_MEAT, value:185}, {type:RESOURCE_CHICKPEAS, value:82}, {type:RESOURCE_FISH, value:252}], services:{water_supply:79, apothecary:93, physician:61, temple_ra:72, temple_ptah:93, house_happiness:100} }
+		{ hint:"meager shanty 1x1 by the shrine ra",      type:BUILDING_HOUSE_MEAGER_SHANTY, tile:[89, 89], population:9, stored:[{type:RESOURCE_FISH, value:24}], services:{water_supply:79, apothecary:93, physician:61, temple_ra:72, temple_ptah:93, house_happiness:96} }
+		{ hint:"common shanty 1x1 by the police station", type:BUILDING_HOUSE_COMMON_SHANTY, tile:[90, 89], population:11, stored:[{type:RESOURCE_MEAT, value:29}, {type:RESOURCE_CHICKPEAS, value:11}, {type:RESOURCE_FISH, value:44}], services:{water_supply:79, apothecary:93, physician:61, temple_ra:72, temple_ptah:93, house_happiness:100} }
+		{ hint:"sturdy hut 2x2 by the bazaar",            type:BUILDING_HOUSE_STURDY_HUT,    tile:[95, 83], size:2, population:28, stored:[{type:RESOURCE_GRAIN, value:168}, {type:RESOURCE_MEAT, value:167}], services:{water_supply:83, apothecary:96, physician:58, temple_ra:69, temple_ptah:96, house_happiness:21} }
+		{ hint:"shrine ra by the firehouse",              type:BUILDING_SHRINE_RA,           tile:[87, 94] }
+		{ hint:"rough cottage 2x2 by the firehouse",      type:BUILDING_HOUSE_ROUGH_COTTAGE, tile:[92, 92], size:2, population:52, stored:[{type:RESOURCE_MEAT, value:181}, {type:RESOURCE_CHICKPEAS, value:311}, {type:RESOURCE_FISH, value:312}], services:{water_supply:78, apothecary:94, physician:86, temple_ra:95, temple_ptah:92, house_happiness:100} }
+		{ hint:"crude hut 1x1 by the apothecary",         type:BUILDING_HOUSE_CRUDE_HUT,     tile:[97, 83], population:5, services:{water_supply:83, apothecary:96, physician:57, temple_ra:68, temple_ptah:96, house_happiness:21} }
+		{ hint:"rough cottage 2x2 by the temple ptah",    type:BUILDING_HOUSE_ROUGH_COTTAGE, tile:[94, 92], size:2, population:52, stored:[{type:RESOURCE_MEAT, value:181}, {type:RESOURCE_CHICKPEAS, value:311}, {type:RESOURCE_FISH, value:312}], services:{water_supply:77, apothecary:93, physician:87, temple_ra:95, temple_ptah:90, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the bazaar",            type:BUILDING_HOUSE_STURDY_HUT,    tile:[94, 84], population:7, stored:[{type:RESOURCE_GRAIN, value:42}, {type:RESOURCE_MEAT, value:41}], services:{water_supply:82, apothecary:96, physician:58, temple_ra:69, temple_ptah:95, house_happiness:21} }
+		{ hint:"fishing wharf by the chickpeas farm",     type:BUILDING_FISHING_WHARF,       tile:[85, 101], orientation:3, progress:200 }
+		{ hint:"fort infantry by the fort infantry",      type:BUILDING_FORT_INFANTRY,       tile:[113, 79], soldiers:16 }
+		{ hint:"sturdy hut 1x1 by the physician",         type:BUILDING_HOUSE_STURDY_HUT,    tile:[97, 84], population:7, stored:[{type:RESOURCE_MEAT, value:14}], services:{water_supply:83, apothecary:96, physician:57, temple_ra:68, temple_ptah:96, house_happiness:31} }
+		{ hint:"meager shanty 2x2 by the shrine ra",      type:BUILDING_HOUSE_MEAGER_SHANTY, tile:[89, 87], size:2, population:36, stored:[{type:RESOURCE_MEAT, value:3}], services:{water_supply:80, apothecary:94, physician:61, temple_ra:72, temple_ptah:93, house_happiness:100} }
+		{ hint:"temple ptah by the temple ra",            type:BUILDING_TEMPLE_PTAH,         tile:[96, 91] }
+		{ hint:"fort archers by the fort infantry",       type:BUILDING_FORT_ARCHERS,        tile:[112, 84], soldiers:16 }
+		{ hint:"common shanty 1x1 by the police station", type:BUILDING_HOUSE_COMMON_SHANTY, tile:[93, 90], population:11, stored:[{type:RESOURCE_CHICKPEAS, value:3}, {type:RESOURCE_FISH, value:66}], services:{water_supply:79, apothecary:93, physician:61, temple_ra:72, temple_ptah:92, house_happiness:100} }
+		{ hint:"meager shanty 1x1 by the architect post", type:BUILDING_HOUSE_MEAGER_SHANTY, tile:[92, 91], population:9, stored:[{type:RESOURCE_CHICKPEAS, value:16}, {type:RESOURCE_FISH, value:54}], services:{water_supply:79, apothecary:93, physician:62, temple_ra:73, temple_ptah:92, house_happiness:100} }
+		{ hint:"meager shanty 2x2 by the bazaar",         type:BUILDING_HOUSE_MEAGER_SHANTY, tile:[89, 83], size:2, population:36, stored:[{type:RESOURCE_MEAT, value:36}, {type:RESOURCE_FISH, value:2}], services:{water_supply:81, apothecary:95, physician:60, temple_ra:71, temple_ptah:94, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the bazaar",            type:BUILDING_HOUSE_STURDY_HUT,    tile:[89, 82], population:7, services:{water_supply:81, apothecary:95, physician:59, temple_ra:70, temple_ptah:94, house_happiness:81} }
+		{ hint:"sturdy hut 1x1 by the bazaar",            type:BUILDING_HOUSE_STURDY_HUT,    tile:[90, 82], population:7, stored:[{type:RESOURCE_MEAT, value:40}, {type:RESOURCE_FISH, value:14}], services:{water_supply:81, apothecary:95, physician:59, temple_ra:70, temple_ptah:94, house_happiness:23} }
+		{ hint:"meager shanty 1x1 by the architect post", type:BUILDING_HOUSE_MEAGER_SHANTY, tile:[93, 91], population:9, stored:[{type:RESOURCE_CHICKPEAS, value:16}, {type:RESOURCE_FISH, value:54}], services:{water_supply:79, apothecary:93, physician:62, temple_ra:73, temple_ptah:92, house_happiness:98} }
+		{ hint:"apothecary by the architect post",        type:BUILDING_APOTHECARY,          tile:[87, 95] }
+	]
+	start_ratings { culture : 5 }
+
 	start_message : "message_mission_maritis"
 	selection_title : "Maritis"
 	player_rank : 1

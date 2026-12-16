@@ -32,9 +32,78 @@ mission42 {
 	herd_points_predator [ [88, 92] ]
 
 	map_buildings [
-		{ hint:"gate in the upper left wall", type:BUILDING_DECORATIVE_GATEHOUSE, tile:[76, 48], orientation:GATEHOUSE_ALONG_Y }
-		{ hint:"gate in the lower left wall", type:BUILDING_DECORATIVE_GATEHOUSE, tile:[92, 68], orientation:GATEHOUSE_ALONG_X }
+		{ hint:"gate in the lower left wall",                type:BUILDING_DECORATIVE_GATEHOUSE, tile:[92, 68], orientation:GATEHOUSE_ALONG_X }
+		{ hint:"gate in the upper left wall",                type:BUILDING_DECORATIVE_GATEHOUSE, tile:[76, 48], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"military academy by the recruiter",          type:BUILDING_MILITARY_ACADEMY,     tile:[80, 43] }
+		{ hint:"recruiter by the storage yard",              type:BUILDING_RECRUITER,            tile:[84, 44] }
+		{ hint:"storage yard by the recruiter",              type:BUILDING_STORAGE_YARD,         tile:[87, 44], orientation:0, stored:[{type:RESOURCE_CHARIOTS, value:1800}] }
+		{ hint:"common shanty 2x2 by the water supply",      type:BUILDING_HOUSE_COMMON_SHANTY,  tile:[80, 51], size:2, population:43, stored:[{type:RESOURCE_POMEGRANATES, value:229}], services:{water_supply:90, temple_osiris:78, temple_ra:96, house_happiness:86} }
+		{ hint:"granary by the storage yard",                type:BUILDING_GRANARY,              tile:[90, 64] }
+		{ hint:"rough cottage 2x2 by the water supply",      type:BUILDING_HOUSE_ROUGH_COTTAGE,  tile:[83, 51], size:2, population:43, stored:[{type:RESOURCE_POMEGRANATES, value:229}], services:{water_supply:90, temple_osiris:78, temple_ra:96, house_happiness:86} }
+		{ hint:"storage yard by the granary",                type:BUILDING_STORAGE_YARD,         tile:[87, 64], orientation:0 }
+		{ hint:"sturdy hut 1x1 by the water supply",         type:BUILDING_HOUSE_STURDY_HUT,     tile:[80, 55], population:7, stored:[{type:RESOURCE_POMEGRANATES, value:41}], services:{water_supply:80, temple_osiris:79, temple_ra:95, house_happiness:70} }
+		{ hint:"sturdy hut 1x1 by the water supply",         type:BUILDING_HOUSE_STURDY_HUT,     tile:[81, 55], population:7, stored:[{type:RESOURCE_POMEGRANATES, value:41}], services:{water_supply:80, temple_osiris:79, temple_ra:95, house_happiness:70} }
+		{ hint:"common shanty 2x2 by the water supply",      type:BUILDING_HOUSE_COMMON_SHANTY,  tile:[83, 55], size:2, population:43, stored:[{type:RESOURCE_POMEGRANATES, value:229}], services:{water_supply:80, temple_osiris:79, temple_ra:95, house_happiness:86} }
+		{ hint:"meager shanty 1x1 by the bazaar",            type:BUILDING_HOUSE_MEAGER_SHANTY,  tile:[80, 56], population:9, stored:[{type:RESOURCE_POMEGRANATES, value:51}], services:{water_supply:80, temple_osiris:79, temple_ra:95, house_happiness:85} }
+		{ hint:"meager shanty 1x1 by the bazaar",            type:BUILDING_HOUSE_MEAGER_SHANTY,  tile:[81, 56], population:9, stored:[{type:RESOURCE_POMEGRANATES, value:51}], services:{water_supply:80, temple_osiris:79, temple_ra:95, house_happiness:85} }
+		{ hint:"rough cottage 2x2 by the bazaar",            type:BUILDING_HOUSE_ROUGH_COTTAGE,  tile:[80, 59], size:2, population:42, stored:[{type:RESOURCE_POMEGRANATES, value:229}], services:{water_supply:79, temple_osiris:81, temple_ra:94, house_happiness:86} }
+		{ hint:"common shanty 1x1 by the temple ra",         type:BUILDING_HOUSE_COMMON_SHANTY,  tile:[83, 59], population:11, stored:[{type:RESOURCE_POMEGRANATES, value:63}], services:{water_supply:79, temple_osiris:80, temple_ra:94, house_happiness:86} }
+		{ hint:"common shanty 1x1 by the temple ra",         type:BUILDING_HOUSE_COMMON_SHANTY,  tile:[84, 59], population:11, stored:[{type:RESOURCE_POMEGRANATES, value:63}], services:{water_supply:79, temple_osiris:80, temple_ra:94, house_happiness:86} }
+		{ hint:"pomegranates farm by the pomegranates farm", type:BUILDING_POMEGRANATES_FARM,    tile:[50, 33], progress:198 }
+		{ hint:"pomegranates farm by the pomegranates farm", type:BUILDING_POMEGRANATES_FARM,    tile:[50, 30], progress:330 }
+		{ hint:"common shanty 1x1 by the temple ra",         type:BUILDING_HOUSE_COMMON_SHANTY,  tile:[83, 60], population:11, stored:[{type:RESOURCE_POMEGRANATES, value:63}], services:{water_supply:79, temple_osiris:81, temple_ra:93, house_happiness:86} }
+		{ hint:"common shanty 1x1 by the temple ra",         type:BUILDING_HOUSE_COMMON_SHANTY,  tile:[84, 60], population:11, stored:[{type:RESOURCE_POMEGRANATES, value:63}], services:{water_supply:79, temple_osiris:81, temple_ra:93, house_happiness:86} }
+		{ hint:"meager shanty 2x2 by the shrine ra",         type:BUILDING_HOUSE_MEAGER_SHANTY,  tile:[94, 51], size:2, population:36, stored:[{type:RESOURCE_POMEGRANATES, value:143}], services:{water_supply:96, temple_osiris:71, temple_ra:77, house_happiness:86} }
+		{ hint:"pomegranates farm by the pomegranates farm", type:BUILDING_POMEGRANATES_FARM,    tile:[50, 27], progress:330 }
+		{ hint:"meager shanty 2x2 by the shrine ra",         type:BUILDING_HOUSE_MEAGER_SHANTY,  tile:[97, 51], size:2, population:36, stored:[{type:RESOURCE_POMEGRANATES, value:177}], services:{water_supply:96, temple_osiris:71, temple_ra:77, house_happiness:86} }
+		{ hint:"sturdy hut 1x1 by the water supply",         type:BUILDING_HOUSE_STURDY_HUT,     tile:[60, 37], population:7, services:{water_supply:90, house_happiness:80} }
+		{ hint:"sturdy hut 1x1 by the water supply",         type:BUILDING_HOUSE_STURDY_HUT,     tile:[61, 37], population:7, services:{water_supply:90, house_happiness:70} }
+		{ hint:"sturdy hut 1x1 by the water supply",         type:BUILDING_HOUSE_STURDY_HUT,     tile:[60, 38], population:7, services:{water_supply:90, house_happiness:70} }
+		{ hint:"sturdy hut 1x1 by the water supply",         type:BUILDING_HOUSE_STURDY_HUT,     tile:[61, 38], population:7, services:{water_supply:90, house_happiness:70} }
+		{ hint:"sturdy hut 1x1 by the water supply",         type:BUILDING_HOUSE_STURDY_HUT,     tile:[60, 40], population:7, services:{water_supply:90, house_happiness:70} }
+		{ hint:"sturdy hut 1x1 by the temple osiris",        type:BUILDING_HOUSE_STURDY_HUT,     tile:[94, 55], population:7, stored:[{type:RESOURCE_POMEGRANATES, value:29}], services:{water_supply:54, temple_osiris:70, temple_ra:76, house_happiness:73} }
+		{ hint:"crude hut 1x1 by the temple osiris",         type:BUILDING_HOUSE_CRUDE_HUT,      tile:[95, 55], population:5, stored:[{type:RESOURCE_POMEGRANATES, value:28}], services:{water_supply:54, temple_osiris:70, temple_ra:76, house_happiness:70} }
+		{ hint:"sturdy hut 1x1 by the bazaar",               type:BUILDING_HOUSE_STURDY_HUT,     tile:[97, 55], population:7, stored:[{type:RESOURCE_POMEGRANATES, value:29}], services:{water_supply:54, temple_osiris:70, temple_ra:76, house_happiness:70} }
+		{ hint:"meager shanty 1x1 by the bazaar",            type:BUILDING_HOUSE_MEAGER_SHANTY,  tile:[98, 55], population:9, stored:[{type:RESOURCE_POMEGRANATES, value:37}], services:{water_supply:54, temple_osiris:70, temple_ra:76, house_happiness:81} }
+		{ hint:"sturdy hut 1x1 by the temple osiris",        type:BUILDING_HOUSE_STURDY_HUT,     tile:[94, 56], population:7, stored:[{type:RESOURCE_POMEGRANATES, value:41}], services:{water_supply:54, temple_osiris:70, temple_ra:76, house_happiness:73} }
+		{ hint:"crude hut 1x1 by the temple osiris",         type:BUILDING_HOUSE_CRUDE_HUT,      tile:[95, 56], population:5, stored:[{type:RESOURCE_POMEGRANATES, value:34}], services:{water_supply:54, temple_osiris:70, temple_ra:76, house_happiness:73} }
+		{ hint:"meager shanty 2x2 by the bazaar",            type:BUILDING_HOUSE_MEAGER_SHANTY,  tile:[97, 56], size:2, population:24, stored:[{type:RESOURCE_POMEGRANATES, value:74}], services:{water_supply:54, temple_osiris:70, temple_ra:76, house_happiness:85} }
+		{ hint:"fort charioteers by the fort charioteers",   type:BUILDING_FORT_CHARIOTEERS,     tile:[39, 34] }
+		{ hint:"meager shanty 1x1 by the temple osiris",     type:BUILDING_HOUSE_MEAGER_SHANTY,  tile:[94, 59], population:9, stored:[{type:RESOURCE_POMEGRANATES, value:49}], services:{water_supply:53, temple_osiris:69, temple_ra:75, house_happiness:86} }
+		{ hint:"sturdy hut 1x1 by the temple osiris",        type:BUILDING_HOUSE_STURDY_HUT,     tile:[95, 59], population:7, stored:[{type:RESOURCE_POMEGRANATES, value:41}], services:{water_supply:53, temple_osiris:69, temple_ra:75, house_happiness:73} }
+		{ hint:"common shanty 2x2 by the bazaar",            type:BUILDING_HOUSE_COMMON_SHANTY,  tile:[97, 59], size:2, population:44, stored:[{type:RESOURCE_POMEGRANATES, value:194}], services:{water_supply:53, temple_osiris:69, temple_ra:75, house_happiness:86} }
+		{ hint:"water supply by the firehouse",              type:BUILDING_WATER_SUPPLY,         tile:[58, 37] }
+		{ hint:"meager shanty 1x1 by the temple osiris",     type:BUILDING_HOUSE_MEAGER_SHANTY,  tile:[94, 60], population:9, stored:[{type:RESOURCE_POMEGRANATES, value:48}], services:{water_supply:53, temple_osiris:69, temple_ra:75, house_happiness:86} }
+		{ hint:"meager shanty 1x1 by the temple osiris",     type:BUILDING_HOUSE_MEAGER_SHANTY,  tile:[95, 60], population:9, stored:[{type:RESOURCE_POMEGRANATES, value:48}], services:{water_supply:53, temple_osiris:69, temple_ra:75, house_happiness:86} }
+		{ hint:"firehouse by the water supply",              type:BUILDING_FIREHOUSE,            tile:[57, 38] }
+		{ hint:"fort charioteers by the fort charioteers",   type:BUILDING_FORT_CHARIOTEERS,     tile:[35, 39], soldiers:11 }
+		{ hint:"water supply by the firehouse",              type:BUILDING_WATER_SUPPLY,         tile:[83, 49] }
+		{ hint:"firehouse by the water supply",              type:BUILDING_FIREHOUSE,            tile:[83, 48] }
+		{ hint:"architect post by the firehouse",            type:BUILDING_ARCHITECT_POST,       tile:[84, 48] }
+		{ hint:"police station by the architect post",       type:BUILDING_POLICE_STATION,       tile:[85, 48] }
+		{ hint:"shrine ra by the police station",            type:BUILDING_SHRINE_RA,            tile:[85, 49] }
+		{ hint:"sturdy hut 1x1 by the water supply",         type:BUILDING_HOUSE_STURDY_HUT,     tile:[61, 40], population:7, services:{water_supply:90, house_happiness:70} }
+		{ hint:"sturdy hut 1x1 by the water supply",         type:BUILDING_HOUSE_STURDY_HUT,     tile:[60, 41], population:7, services:{water_supply:90, house_happiness:80} }
+		{ hint:"sturdy hut 1x1 by the water supply",         type:BUILDING_HOUSE_STURDY_HUT,     tile:[61, 41], population:7, services:{water_supply:90, house_happiness:70} }
+		{ hint:"bazaar by the storage yard",                 type:BUILDING_BAZAAR,               tile:[81, 64], stored:[{type:RESOURCE_POMEGRANATES, value:123}] }
+		{ hint:"bazaar by the granary",                      type:BUILDING_BAZAAR,               tile:[96, 64] }
+		{ hint:"temple ra by the storage yard",              type:BUILDING_TEMPLE_RA,            tile:[85, 60] }
+		{ hint:"temple osiris by the granary",               type:BUILDING_TEMPLE_OSIRIS,        tile:[91, 60] }
+		{ hint:"meager shanty 2x2 by the water supply",      type:BUILDING_HOUSE_MEAGER_SHANTY,  tile:[80, 53], size:2, population:20, stored:[{type:RESOURCE_POMEGRANATES, value:103}], services:{water_supply:81, temple_osiris:79, temple_ra:95, house_happiness:77} }
+		{ hint:"sturdy hut 1x1 by the temple osiris",        type:BUILDING_HOUSE_STURDY_HUT,     tile:[94, 57], population:7, stored:[{type:RESOURCE_POMEGRANATES, value:25}], services:{water_supply:54, temple_osiris:70, temple_ra:75, house_happiness:66} }
+		{ hint:"sturdy hut 1x1 by the water supply",         type:BUILDING_HOUSE_STURDY_HUT,     tile:[83, 53], population:7, stored:[{type:RESOURCE_POMEGRANATES, value:41}], services:{water_supply:81, temple_osiris:78, temple_ra:95, house_happiness:66} }
+		{ hint:"sturdy hut 1x1 by the water supply",         type:BUILDING_HOUSE_STURDY_HUT,     tile:[84, 53], population:7, stored:[{type:RESOURCE_POMEGRANATES, value:41}], services:{water_supply:81, temple_osiris:78, temple_ra:95, house_happiness:66} }
+		{ hint:"crude hut 1x1 by the temple osiris",         type:BUILDING_HOUSE_CRUDE_HUT,      tile:[95, 57], population:5, services:{water_supply:54, temple_osiris:70, temple_ra:75, house_happiness:66} }
+		{ hint:"sturdy hut 1x1 by the water supply",         type:BUILDING_HOUSE_STURDY_HUT,     tile:[83, 54], population:7, stored:[{type:RESOURCE_POMEGRANATES, value:41}], services:{water_supply:81, temple_osiris:79, temple_ra:95, house_happiness:66} }
+		{ hint:"sturdy hut 1x1 by the water supply",         type:BUILDING_HOUSE_STURDY_HUT,     tile:[84, 54], population:7, stored:[{type:RESOURCE_POMEGRANATES, value:41}], services:{water_supply:81, temple_osiris:79, temple_ra:95, house_happiness:66} }
+		{ hint:"meager shanty 1x1 by the temple osiris",     type:BUILDING_HOUSE_MEAGER_SHANTY,  tile:[94, 58], population:9, stored:[{type:RESOURCE_POMEGRANATES, value:22}], services:{water_supply:53, temple_osiris:69, temple_ra:75, house_happiness:71} }
+		{ hint:"sturdy hut 1x1 by the temple osiris",        type:BUILDING_HOUSE_STURDY_HUT,     tile:[95, 58], population:7, stored:[{type:RESOURCE_POMEGRANATES, value:10}], services:{water_supply:53, temple_osiris:69, temple_ra:75, house_happiness:66} }
+		{ hint:"meager shanty 1x1 by the bazaar",            type:BUILDING_HOUSE_MEAGER_SHANTY,  tile:[97, 58], population:9, stored:[{type:RESOURCE_POMEGRANATES, value:17}], services:{water_supply:53, temple_osiris:69, temple_ra:75, house_happiness:71} }
+		{ hint:"meager shanty 1x1 by the bazaar",            type:BUILDING_HOUSE_MEAGER_SHANTY,  tile:[98, 58], population:9, stored:[{type:RESOURCE_POMEGRANATES, value:17}], services:{water_supply:53, temple_osiris:69, temple_ra:75, house_happiness:71} }
+		{ hint:"meager shanty 2x2 by the temple osiris",     type:BUILDING_HOUSE_MEAGER_SHANTY,  tile:[94, 53], size:2, population:17, stored:[{type:RESOURCE_POMEGRANATES, value:36}], services:{water_supply:96, temple_osiris:71, temple_ra:77, house_happiness:75} }
+		{ hint:"meager shanty 2x2 by the bazaar",            type:BUILDING_HOUSE_MEAGER_SHANTY,  tile:[97, 53], size:2, population:17, stored:[{type:RESOURCE_POMEGRANATES, value:36}], services:{water_supply:96, temple_osiris:71, temple_ra:77, house_happiness:75} }
 	]
+	start_ratings { culture : 5 }
 
 	start_message : "message_mission_qadesh"
 	selection_title : "Qadesh"

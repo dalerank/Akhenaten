@@ -68,6 +68,8 @@
             <span><strong>loan</strong> 1 500</span>
             <span><strong>debt</strong> 7%</span>
           </div></dd>
+          <dt>Start city</dt>
+          <dd>35 houses, 668 people; 2× apothecary, 2× architect post, 2× bazaar, 2× chickpeas farm, 2× firehouse, fishing wharf, fort archers, 2× fort infantry, granary, physician, police station, shipwright, shrine ptah, 2× shrine ra, storage yard, temple ptah, temple ra, water supply. granary: 1 fish; fort infantry with 16 soldiers; fort infantry with 16 soldiers; fort archers with 16 soldiers. Placed when the mission starts, as in the original mission1.pak; a save from an older version gets the ones that still fit once when it is loaded.</dd>
           <dt>Deities</dt><dd>Ra · Ptah (2)</dd>
           <dt>Trade</dt><dd>Men-nefer · Meidum · Migdol · Tyre (Gaza / Alexandria display-only)</dd>
           <dt>Previous</dt><dd><a href="alexandria-2.html">Alexandria₂ (49)</a></dd>
@@ -107,7 +109,7 @@
           <summary>Mission script</summary>
           <div class="details-body">
             <p><span class="file-ref">src/scripts/mission/m_050_maritis.js</span></p>
-            <p>Raids: <code>mission50_raid_list</code> (line 680) holds pak i=3, i=4 (chained a month after i=3 attacks, its <code>time.year</code>) and i=13; <code>mission50_raids</code> (line 693) runs them through <code>mission_raids_month</code> (<span class="file-ref">src/scripts/missions.js</span>:305), and <code>mission50_on_request_cleared</code> (line 700) schedules i=13 on the refusal or defeat of pak i=9 (<code>tag_id : 1009</code>, line 235). Their <code>events[]</code> slots (lines 163, 166, 298) are <code>EVENT_TYPE_NONE</code> so the other indexes keep. As they attack, i=4 fires i=17 (<code>tag_id : 1017</code>, line 352) and i=13 fires i=14 (<code>tag_id : 1014</code>, line 303; then 15, 16), as OG <code>invasion_attack</code> chains <code>on_completed</code>.</p>
+            <p>Raids: <code>mission50_raid_list</code> (line 742) holds pak i=3, i=4 (chained a month after i=3 attacks, its <code>time.year</code>) and i=13; <code>mission50_raids</code> (line 755) runs them through <code>mission_raids_month</code> (<span class="file-ref">src/scripts/missions.js</span>:305), and <code>mission50_on_request_cleared</code> (line 762) schedules i=13 on the refusal or defeat of pak i=9 (<code>tag_id : 1009</code>, line 300). Their <code>events[]</code> slots (lines 228, 231, 363) are <code>EVENT_TYPE_NONE</code> so the other indexes keep. As they attack, i=4 fires i=17 (<code>tag_id : 1017</code>, line 417) and i=13 fires i=14 (<code>tag_id : 1014</code>, line 368; then 15, 16), as OG <code>invasion_attack</code> chains <code>on_completed</code>.</p>
             <p><code>map_file</code>: <span class="file-ref">data/maps/m_050_maritis.map</span>. Empire id <strong>0</strong>, <code>map_background</code> pack empire id 26. Full <code>hide_pak_*</code>: cities ×7, routes ×6 (1–6), ornaments ×5, texts ×16. SKIP empty map_obj idx=2. Dump 2026-08-01 Cleop. Rank 1. <code>next_mission: 51</code>.</p>
           </div>
         </details>
