@@ -1218,6 +1218,48 @@ void building_house::on_create(int orientation) {
     }
 }
 
+void building_house::on_map_start(const scenario_map_building_t& row) {
+    auto& d = runtime_data();
+    if (row.size > 1) {
+        base.size = row.size;
+        d.hsize = row.size;
+        d.is_merged = 1;
+        change_to(base, type(), true);
+    }
+
+    d.population = row.population;
+    d.highest_population = row.population;
+    city_population().add(row.population);
+
+    const auto& services = row.services;
+    d.water_supply = services.water_supply;
+    d.booth_juggler = services.booth_juggler;
+    d.bandstand_musician = services.bandstand_musician;
+    d.pavillion_dancer = services.pavillion_dancer;
+    d.senet_player = services.senet_player;
+    d.magistrate = services.magistrate;
+    d.school = services.school;
+    d.library = services.library;
+    d.apothecary = services.apothecary;
+    d.dentist = services.dentist;
+    d.mortuary = services.mortuary;
+    d.physician = services.physician;
+    d.zookeeper = services.zookeeper;
+    d.temple_osiris = services.temple_osiris;
+    d.temple_ra = services.temple_ra;
+    d.temple_ptah = services.temple_ptah;
+    d.temple_seth = services.temple_seth;
+    d.temple_bast = services.temple_bast;
+    d.house_happiness = services.house_happiness;
+    for (const auto& stored : row.stored) {
+        for (int slot = INVENTORY_MIN_FOOD; slot < INVENTORY_MAX_FOOD; ++slot) {
+            if (city_resource().allowed_foods(slot) == stored.type) {
+                d.foods[slot] = stored.value;
+            }
+        }
+    }
+}
+
 void building_house::on_destroy() {
     city_population().remove_home_removed(house_population());
 }

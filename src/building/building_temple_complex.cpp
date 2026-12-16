@@ -417,6 +417,18 @@ void building_temple_complex::build_upgrade(e_temple_compex_upgrade upgrade_para
     map_tiles_add_temple_complex_parts(&base);
 }
 
+bool building_temple_complex::add_upgrade(e_building_type btype) {
+    if (building_type_any_of(btype, base_params().allowed_altar)) {
+        build_upgrade(etc_upgrade_altar, btype);
+        return true;
+    }
+    if (building_type_any_of(btype, base_params().allowed_oracle)) {
+        build_upgrade(etc_upgrade_oracle, btype);
+        return true;
+    }
+    return false;
+}
+
 static building* temple_complex_find_part(const building& base, const svector<e_building_type, 4>& allowed) {
     int next_id = base.next_part_building_id;
     for (int guard = 0; next_id > 0 && next_id < (int)MAX_BUILDINGS && guard < (int)MAX_BUILDINGS; ++guard) {

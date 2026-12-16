@@ -849,6 +849,18 @@ void building_bazaar::update_month() {
     sync_inventory_types();
 }
 
+void building_bazaar::on_map_start(const scenario_map_building_t& row) {
+    sync_inventory_types();
+    auto& d = runtime_data();
+    for (const auto& stored : row.stored) {
+        for (auto& slot : d.inventory) {
+            if (slot.type == stored.type) {
+                slot.value = stored.value;
+            }
+        }
+    }
+}
+
 void building_bazaar::on_post_load() {
     building_impl::on_post_load();
 

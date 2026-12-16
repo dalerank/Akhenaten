@@ -173,6 +173,7 @@ struct resource_value {
     e_resource type;
     uint16_t value;
 };
+ANK_CONFIG_STRUCT(resource_value, type, value)
 
 struct resource_allow {
     e_resource type;

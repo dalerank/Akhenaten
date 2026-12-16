@@ -41,6 +41,7 @@ public:
 
     virtual void on_create(int orientation) override;
     virtual void on_post_load() override;
+    virtual void on_map_start(const scenario_map_building_t& row) override;
     virtual void update_month() override;
     void sync_inventory_types();
     virtual void spawn_figure() override;

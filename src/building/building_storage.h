@@ -126,5 +126,5 @@ public:
     virtual int freespace() const = 0;
     virtual int total_stored() const = 0;
     virtual int add_resource(e_resource resource, int amount, bool force) = 0;
-
+    virtual void on_map_start(const scenario_map_building_t& row) override;
 };

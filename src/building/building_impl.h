@@ -19,6 +19,7 @@ struct painter;
 struct animation_context;
 
 struct event_building_place_checks { building_id bid; };
+struct scenario_map_building_t;
 
 struct building_footprint_part {
     tile2i tile;
@@ -44,6 +45,7 @@ public:
     virtual void on_before_flooded() {}
     virtual void on_undo() {}
     virtual void on_post_load();
+    virtual void on_map_start(const scenario_map_building_t& row);
     virtual xstring demolish_blocked_message() const { return {}; }
     virtual bool allow_demolish() const { return true; }
     virtual bool continues_cliff() const { return false; }

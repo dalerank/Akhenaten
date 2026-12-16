@@ -7,6 +7,7 @@
 #include "city/city.h"
 
 #include "io/io_buffer.h"
+#include "scenario/scenario.h"
 
 #include <cstring>
 
@@ -286,6 +287,12 @@ bool building_storage::is_gettable(e_resource resource) {
 bool building_storage::is_emptying(e_resource resource) {
     const storage_t *s = storage();
     return (s->resource_state[resource] == STORAGE_STATE_EMPTY);
+}
+
+void building_storage::on_map_start(const scenario_map_building_t& row) {
+    for (const auto& stored : row.stored) {
+        add_resource(stored.type, stored.value, true);
+    }
 }
 
 int building_storage::accepting_amount(e_resource resource) {

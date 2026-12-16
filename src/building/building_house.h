@@ -112,6 +112,7 @@ public:
     //virtual void on_place(int orientation, int variant) override;
     virtual void on_destroy() override;
     virtual void on_post_load() override;
+    virtual void on_map_start(const scenario_map_building_t& row) override;
     virtual void on_undo() override;
     virtual void update_day() override;
     virtual void update_count() const override;

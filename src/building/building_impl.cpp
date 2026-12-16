@@ -32,6 +32,7 @@
 #include "js/js_struct.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
+#include "scenario/scenario.h"
 
 #include <algorithm>
 #include <cmath>
@@ -118,6 +119,13 @@ void building_impl::on_post_load() {
     update_animation();
     update_graphic();
     remove_dead_figures();
+}
+
+void building_impl::on_map_start(const scenario_map_building_t& row) {
+    base.progress = row.progress;
+    for (const auto& stored : row.stored) {
+        base.store_resource(stored.type, stored.value);
+    }
 }
 
 void building_impl::spawn_figure() {

@@ -10,10 +10,13 @@
 #include "io/io_buffer.h"
 #include "city/campaign_carry.h"
 #include "city/city.h"
+#include "building/building_temple_complex.h"
+#include "building/construction/build_planner.h"
 #include "city/city_buildings.h"
 #include "city/city_local_cults.h"
 #include "city/city_taxes.h"
 #include "city/city_resource.h"
+#include "city/ratings.h"
 #include "core/custom_span.hpp"
 #include "empire/trade_route.h"
 #include "earthquake.h"
@@ -281,6 +284,7 @@ void scenario_data_t::load_metadata(const mission_id_t& missionid, bool is_new_m
     bool mission_config_found = false;
     fog_of_war = {};
     meta.map_buildings.clear();
+    meta.start_ratings = {};
     g_config_arch.r_section(missionid, [this, is_new_mission, &mission_config_found](archive arch) {
         mission_config_found = true;
         meta.tax_percentage.value.clear();
@@ -402,15 +406,32 @@ void scenario_data_t::load_metadata(const mission_id_t& missionid, bool is_new_m
 }
 
 void scenario_data_t::place_map_buildings() const {
+    const int planner_rotation = city_planner().global_rotation;
     for (const auto& row : meta.map_buildings) {
-        building* b = city_buildings().create(row.type, row.tile, row.orientation);
-        if (b->id <= 0) {
-            logs::error("[scenario] no room for the map building '%s'", row.hint.c_str());
-            return;
-        }
-        add_building(b, row.orientation, 0);
-        b->state = BUILDING_STATE_VALID;
+        place_map_building(row);
     }
+    city_planner().global_rotation = planner_rotation;
+
+    city_ratings().culture = meta.start_ratings.culture;
+    city_ratings().prosperity = meta.start_ratings.prosperity;
+    city_ratings().monument = meta.start_ratings.monument;
+}
+
+void scenario_data_t::place_map_building(const scenario_map_building_t& row) const {
+    auto* complex = city_buildings().at(row.tile)->main()->dcast_temple_complex();
+    if (complex && complex->add_upgrade(row.type)) {
+        return;
+    }
+
+    city_planner().global_rotation = row.orientation;
+    building* b = city_buildings().create(row.type, row.tile, row.orientation);
+    if (b->id <= 0) {
+        logs::error("[scenario] no room for the map building '%s'", row.hint.c_str());
+        return;
+    }
+    add_building(b, row.orientation, row.variant);
+    b->state = BUILDING_STATE_VALID;
+    b->dcast()->on_map_start(row);
 }
 
 void scenario_data_t::bind_data(io_buffer* iob, size_t size) {

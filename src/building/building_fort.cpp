@@ -26,6 +26,7 @@
 
 #include "js/js_register.h"
 #include "core/console_command.h"
+#include "scenario/scenario.h"
 
 BUILDING_RUNTIME_DATA_IMPL(building_fort)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_fort_charioteers);
@@ -173,6 +174,17 @@ void building_fort::remove_batalion() {
 
     formations().clear(base.formation_id);
     formations().calculate_batalion_totals();
+}
+
+void building_fort::on_map_start(const scenario_map_building_t& row) {
+    formation* m = formations().get(base.formation_id);
+    for (int i = 0; i < row.soldiers && i < m->max_figures; ++i) {
+        figure* f = figure_create(m->figure_type, ground()->tile(), DIR_0_TOP_RIGHT);
+        f->formation_id = m->id;
+        f->formation_at_rest = 1;
+        f->advance_action(ACTION_1_SOLDIER_GOING_TO_FORT);
+    }
+    formations().calculate_figures();
 }
 
 void building_fort::on_destroy() {

@@ -138,13 +138,53 @@ struct scenario_fog_of_war_t {
 };
 ANK_CONFIG_STRUCT(scenario_fog_of_war_t, enabled, initial_reveal_radius, reveal)
 
+struct scenario_house_services_t {
+    int water_supply = 0;
+    int booth_juggler = 0;
+    int bandstand_musician = 0;
+    int pavillion_dancer = 0;
+    int senet_player = 0;
+    int magistrate = 0;
+    int school = 0;
+    int library = 0;
+    int apothecary = 0;
+    int dentist = 0;
+    int mortuary = 0;
+    int physician = 0;
+    int zookeeper = 0;
+    int temple_osiris = 0;
+    int temple_ra = 0;
+    int temple_ptah = 0;
+    int temple_seth = 0;
+    int temple_bast = 0;
+    int house_happiness = 0;
+};
+ANK_CONFIG_STRUCT(scenario_house_services_t, water_supply, booth_juggler, bandstand_musician, pavillion_dancer,
+  senet_player, magistrate, school, library, apothecary, dentist, mortuary, physician, zookeeper, temple_osiris,
+  temple_ra, temple_ptah, temple_seth, temple_bast, house_happiness)
+
 struct scenario_map_building_t {
     xstring hint;
     e_building_type type = BUILDING_NONE;
     tile2i tile;
     int orientation = 0;
+    int variant = 0;
+    int size = 0;
+    int population = 0;
+    int progress = 0;
+    int soldiers = 0;
+    svector<resource_value, 8> stored;
+    scenario_house_services_t services;
 };
-ANK_CONFIG_STRUCT(scenario_map_building_t, hint, type, tile, orientation)
+ANK_CONFIG_STRUCT(scenario_map_building_t, hint, type, tile, orientation, variant, size, population, progress, soldiers,
+  stored, services)
+
+struct scenario_start_ratings_t {
+    int culture = 0;
+    int prosperity = 0;
+    int monument = 0;
+};
+ANK_CONFIG_STRUCT(scenario_start_ratings_t, culture, prosperity, monument)
 
 struct custom_mission_config {
     int mission_id;
@@ -370,7 +410,8 @@ struct scenario_data_t {
         int_dcy tax_percentage;
         int_dcy house_tax_multipliers; // obsolete: warned about and ignored
         int_dcy debt_interest;
-        svector<scenario_map_building_t, 32> map_buildings;
+        svector<scenario_map_building_t, 160> map_buildings;
+        scenario_start_ratings_t start_ratings;
     } meta;
 
     event_manager_t events;
@@ -390,6 +431,7 @@ struct scenario_data_t {
     void load_metadata(const mission_id_t &missionid, bool is_new_mission);
     void apply_editor_allowed_buildings();
     void place_map_buildings() const;
+    void place_map_building(const scenario_map_building_t& row) const;
     void bind_data(io_buffer* iob, size_t size);
     void init();
     void init_starting_kingdom();
@@ -423,7 +465,7 @@ struct scenario_data_t {
     }
 };
 ANK_CONFIG_STRUCT(scenario_data_t::meta_t, start_message, hide_won_screen, initial_funds, rescue_loans, tax_percentage,
-  house_tax_multipliers, debt_interest, map_buildings)
+  house_tax_multipliers, debt_interest, map_buildings, start_ratings)
 ANK_CONFIG_STRUCT(scenario_data_t::env_t, flotsam_enabled, has_animals, gods_least_mood, hide_nilometer, marshland_grow,
   tree_grow)
 ANK_CONFIG_STRUCT(scenario_data_t::sounds_t, briefing, victory)

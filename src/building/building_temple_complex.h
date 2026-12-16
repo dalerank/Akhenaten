@@ -54,6 +54,7 @@ public:
     bool has_upgrade(e_temple_compex_upgrade a) const { return !!(runtime_data().temple_complex_upgrades & a); }
     void set_upgrade(e_temple_compex_upgrade a) { runtime_data().temple_complex_upgrades |= a; }
     void build_upgrade(e_temple_compex_upgrade a, e_building_type btype);
+    bool add_upgrade(e_building_type btype);
 
     building *get_altar() const;
     building *get_oracle() const;
