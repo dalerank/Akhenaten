@@ -108,7 +108,7 @@ void figure_delivery_boy::figure_action() {
         if (leader->type == FIGURE_MARKET_BUYER || leader->type == FIGURE_DELIVERY_BOY) {
             // OG: do not follow while buyer waits for / rides a ferry.
             if (buyer_state != wait_act && buyer_state != ride_act) {
-                follow_ticks(1);
+                follow_ticks(base.speed_multiplier);
             }
         } else {
             poof();

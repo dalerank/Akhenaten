@@ -54,7 +54,7 @@ void figure_caravan_donkey::figure_action() {
             const int head_state = head ? head->action_state : -1;
             if (head_state != ACTION_6_CARTPUSHER_ON_FERRY
                 && head_state != ACTION_7_CARTPUSHER_WAIT_FOR_FERRY) {
-                follow_ticks(1);
+                follow_ticks(base.speed_multiplier);
             }
         }
     }
