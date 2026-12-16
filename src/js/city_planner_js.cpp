@@ -26,7 +26,7 @@ static painter planner_painter() {
 ANK_GLOBAL_OBJECT(city_planner(), __city_planner, build_type, in_progress, draw_as_constructing,
   construction_update_items, should_update_land_routing, finalize_check_result, need_flag_result, preview_allow_result,
   absolute_orientation, relative_orientation, building_variant, custom_building_variant, start, end, total_cost,
-  global_rotation, road_orientation);
+  global_rotation, road_orientation, pivot);
 
 void __city_planner_reset() {
     city_planner().reset();

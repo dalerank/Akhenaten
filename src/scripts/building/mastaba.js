@@ -326,18 +326,34 @@ building_small_mastaba {
   building_large_mastaba_part_wall { building_size: 2, show_in_debug: false }
   building_large_mastaba_part_entrance { building_size: 2, show_in_debug: false }
 
-function building_mastaba_preview_footprint(init_tiles) {
-  var orient = Math.floor(__camera.orientation / 2)
-  if (orient == 0 || orient == 2) {
-    return { x: init_tiles[1], y: init_tiles[0] }
+function building_mastaba_site(cfg) {
+  var parts = [cfg.config_north, cfg.config_east, cfg.config_south, cfg.config_west][city_planner.absolute_orientation]
+  var min_x = 0, min_y = 0, max_x = 0, max_y = 0
+  for (var i = 0; i < parts.length; i++) {
+    if (parts[i].base) {
+      continue
+    }
+    min_x = Math.min(min_x, parts[i].offset[0])
+    min_y = Math.min(min_y, parts[i].offset[1])
+    max_x = Math.max(max_x, parts[i].offset[0])
+    max_y = Math.max(max_y, parts[i].offset[1])
   }
-  return { x: init_tiles[0], y: init_tiles[1] }
+
+  var width = max_x - min_x + cfg.building_size
+  var height = max_y - min_y + cfg.building_size
+  switch (Math.floor(__camera.orientation / 2)) {
+  case 1: return { size: { x: height, y: width }, pivot: { x: -min_y, y: max_x } }
+  case 2: return { size: { x: width, y: height }, pivot: { x: max_x, y: max_y } }
+  case 3: return { size: { x: height, y: width }, pivot: { x: max_y, y: -min_x } }
+  }
+  return { size: { x: width, y: height }, pivot: { x: -min_x, y: -min_y } }
 }
 
 function building_mastaba_setup_preview_graphics(ev) {
-  var cfg = get_building_config_by_id(city_planner.build_type)
-  var footprint = building_mastaba_preview_footprint(cfg.init_tiles)
-  city_planner.init_tiles(footprint.x, footprint.y)
+  var site = building_mastaba_site(get_building_config_by_id(city_planner.build_type))
+  city_planner.pivot.x = site.pivot.x
+  city_planner.pivot.y = site.pivot.y
+  city_planner.init_tiles(site.size.x, site.size.y)
 }
 
 function building_mastaba_preview_image_id(image_id, tile, start, size) {
@@ -371,16 +387,16 @@ function building_mastaba_preview_image_id(image_id, tile, start, size) {
 function building_mastaba_ghost_preview(ev) {
   var params = city.get_building_params_by_type(city_planner.build_type)
   var cfg = get_building_config_by_id(city_planner.build_type)
-  var size = building_mastaba_preview_footprint(cfg.init_tiles)
+  var site = building_mastaba_site(cfg)
   var image_id = params.first_img("base")
-  var pixel = ev.pixel
-  var end = ev.end
+  var origin = { x: 0, y: 0 }
 
-  for (var i = 0; i < size.x; i++) {
-    for (var j = 0; j < size.y; j++) {
-      var p = { x: pixel.x + 30 * i - 30 * j, y: pixel.y + 15 * i + 15 * j }
-      var tile = { x: end.x + i, y: end.y + j }
-      city_planner.draw_ghost(p, building_mastaba_preview_image_id(image_id, tile, end, size))
+  for (var i = 0; i < site.size.x; i++) {
+    for (var j = 0; j < site.size.y; j++) {
+      var dx = i - site.pivot.x
+      var dy = j - site.pivot.y
+      var p = { x: ev.pixel.x + 30 * dx - 30 * dy, y: ev.pixel.y + 15 * dx + 15 * dy }
+      city_planner.draw_ghost(p, building_mastaba_preview_image_id(image_id, { x: i, y: j }, origin, site.size))
     }
   }
 }

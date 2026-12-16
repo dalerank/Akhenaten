@@ -614,6 +614,7 @@ void build_planner::update_tile_caches() {
 void build_planner::update_orientations(bool check_if_changed) {
     int prev_orientation = relative_orientation;
     int prev_variant = building_variant;
+    const int prev_absolute = absolute_orientation;
 
     const auto& preview = placement_rules_of(build_type);
 
@@ -624,7 +625,8 @@ void build_planner::update_orientations(bool check_if_changed) {
     building_variant = preview.update_building_variant(*this);
 
     // do not refresh graphics if nothing changed
-    if (check_if_changed && relative_orientation == prev_orientation && building_variant == prev_variant) {
+    if (check_if_changed && relative_orientation == prev_orientation && building_variant == prev_variant
+        && absolute_orientation == prev_absolute) {
         return;
     }
 
