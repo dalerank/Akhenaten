@@ -44,6 +44,9 @@ public:
 
     int repair_queue_size() const;
     bool pop_repair_order(figure_id &out_fid);
+    static bool has_wharf_without_boat(e_figure_type boat_type);
+    bool should_cancel_order(int timber_amount) const;
+    void take_order(int timber_amount);
 };
 
 class shipyard_repair_queues_t {

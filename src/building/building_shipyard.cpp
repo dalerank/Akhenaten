@@ -283,10 +283,6 @@ void building_shipyard::spawn_figure() {
     }
     common_spawn_labor_seeker(current_params().min_houses_coverage);
 
-    if (has_figure_of_type(BUILDING_SLOT_BOAT, FIGURE_FISHING_BOAT)) {
-        return;
-    }
-
     auto &d = runtime_data();
     if (d.reparing || d.process_type == FIGURE_NONE) {
         return;
@@ -307,8 +303,13 @@ void building_shipyard::spawn_figure() {
             figure *f = figure_create(FIGURE_WARSHIP, boat_tile, DIR_0_TOP_RIGHT);
             f->action_state = ACTION_8_WARSHIP_WAITING;
             f->direction = (base.orientation + 3) % 8;
-            f->set_home(&base);
-            base.set_figure(BUILDING_SLOT_BOAT, f);
+            water_dest wharf = map_water_get_wharf_for_new_warship(*f);
+            if (wharf.found) {
+                f->set_home(wharf.bid);
+                building_get(wharf.bid)->set_figure(BUILDING_SLOT_BOAT, f);
+            } else {
+                f->set_home(&base);
+            }
             base.progress = 0;
             d.process_type = FIGURE_NONE;
         }
@@ -468,6 +469,50 @@ int approach_progress(int pct_workers, const T &thresholds) {
     return delta;
 }
 
+bool building_shipyard::has_wharf_without_boat(e_figure_type boat_type) {
+    e_building_type wharf_type = BUILDING_WARSHIP_WHARF;
+    if (boat_type == FIGURE_FISHING_BOAT) {
+        wharf_type = BUILDING_FISHING_WHARF;
+    } else if (boat_type == FIGURE_TRANSPORT_SHIP) {
+        wharf_type = BUILDING_TRANSPORT_WHARF;
+    }
+
+    return building_first_ex<building_wharf>([wharf_type](building_wharf* w) {
+        return w->type() == wharf_type && !w->get_figure(BUILDING_SLOT_BOAT)->is_valid();
+    }) != nullptr;
+}
+
+bool building_shipyard::should_cancel_order(int timber_amount) const {
+    const e_figure_type boat_type = (e_figure_type)runtime_data().process_type;
+    if (!has_wharf_without_boat(boat_type)) {
+        return true;
+    }
+
+    return boat_type != FIGURE_FISHING_BOAT && timber_amount < 1 && city_building_stats().fishing_boats_requested > 0;
+}
+
+void building_shipyard::take_order(int timber_amount) {
+    auto& d = runtime_data();
+    auto& stats = city_building_stats();
+    if (stats.fishing_boats_requested > 0) {
+        d.process_type = FIGURE_FISHING_BOAT;
+        stats.fishing_boats_requested--;
+        return;
+    }
+
+    if (timber_amount < 100) {
+        return;
+    }
+
+    if (stats.transport_ships_requested > 0) {
+        d.process_type = FIGURE_TRANSPORT_SHIP;
+        stats.transport_ships_requested--;
+    } else if (stats.warships_requested > 0) {
+        d.process_type = FIGURE_WARSHIP;
+        stats.warships_requested--;
+    }
+}
+
 void building_shipyard::update_day() {
     building_impl::update_day();
 
@@ -512,6 +557,17 @@ void building_shipyard::update_day() {
         return;
     }
 
+    if (d.process_type != FIGURE_NONE && should_cancel_order(timber_amount)) {
+        d.process_type = FIGURE_NONE;
+        base.progress = 0;
+        return;
+    }
+
+    if (d.process_type == FIGURE_NONE) {
+        take_order(timber_amount);
+        return;
+    }
+
     int delta = 0;
     int resources = 0;
 
@@ -534,41 +590,6 @@ void building_shipyard::update_day() {
     }
     base.progress += delta;
     consume_resource(RESOURCE_TIMBER, resources);
-
-    if (d.process_type == FIGURE_WARSHIP && city_building_stats().warships_requested > 0) {
-        city_building_stats().warships_requested--;
-        return;
-    }
-
-    if (d.process_type == FIGURE_TRANSPORT_SHIP && city_building_stats().transport_ships_requested > 0) {
-        city_building_stats().transport_ships_requested--;
-        return;
-    }
-
-    if (d.process_type == FIGURE_FISHING_BOAT && city_building_stats().fishing_boats_requested > 0) {
-        city_building_stats().fishing_boats_requested--;
-        return;
-    }
-
-    if (d.process_type == FIGURE_NONE) {
-        if (city_building_stats().warships_requested > 0 && timber_amount >= 100) {
-            d.process_type = FIGURE_WARSHIP;
-            city_building_stats().warships_requested--;
-            return;
-        }
-
-        if (city_building_stats().transport_ships_requested > 0 && timber_amount >= 100) {
-            d.process_type = FIGURE_TRANSPORT_SHIP;
-            city_building_stats().transport_ships_requested--;
-            return;
-        }
-
-        if (city_building_stats().fishing_boats_requested > 0) {
-            d.process_type = FIGURE_FISHING_BOAT;
-            city_building_stats().fishing_boats_requested--;
-            return;
-        }
-    }
 }
 
 void building_shipyard::update_month() {
@@ -611,4 +632,18 @@ void building_shipyard::update_graphic() {
 void building_shipyard::update_count() const {
     const bool is_active = (num_workers() > 0 && base.has_open_water_access);
     city_building_stats().track_building(base, is_active);
+
+    switch (runtime_data().process_type) {
+    case FIGURE_FISHING_BOAT:
+        city_building_stats().fishing_boats_requested--;
+        break;
+    case FIGURE_TRANSPORT_SHIP:
+        city_building_stats().transport_ships_requested--;
+        break;
+    case FIGURE_WARSHIP:
+        city_building_stats().warships_requested--;
+        break;
+    default:
+        break;
+    }
 }

@@ -517,15 +517,15 @@ static void __test_transport_wharf_spawn_figure(int bid) {
 }
 ANK_FUNCTION_1(__test_transport_wharf_spawn_figure);
 
-static void __test_transport_wharf_update_month(int bid) {
+static void __test_transport_wharf_update_count(int bid) {
     building* b = building_get(bid);
     auto* wharf = (b && b->is_valid()) ? b->dcast_transport_wharf() : nullptr;
     if (!wharf) {
         return;
     }
-    wharf->update_month();
+    wharf->update_count();
 }
-ANK_FUNCTION_1(__test_transport_wharf_update_month);
+ANK_FUNCTION_1(__test_transport_wharf_update_count);
 
 static int __test_transport_ships_requested() {
     return city_building_stats().transport_ships_requested;
@@ -557,15 +557,15 @@ static void __test_warship_wharf_spawn_figure(int bid) {
 }
 ANK_FUNCTION_1(__test_warship_wharf_spawn_figure);
 
-static void __test_warship_wharf_update_month(int bid) {
+static void __test_warship_wharf_update_count(int bid) {
     building* b = building_get(bid);
     auto* wharf = (b && b->is_valid()) ? b->dcast_warship_wharf() : nullptr;
     if (!wharf) {
         return;
     }
-    wharf->update_month();
+    wharf->update_count();
 }
-ANK_FUNCTION_1(__test_warship_wharf_update_month);
+ANK_FUNCTION_1(__test_warship_wharf_update_count);
 
 static int __test_warships_requested() {
     return city_building_stats().warships_requested;

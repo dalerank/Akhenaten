@@ -40,16 +40,18 @@ void building_warship_wharf::update_day() {
 void building_warship_wharf::update_month() {
     building_wharf::update_month();
 
-    // Remake shipwright polls request counters; OG shipwright_boat_needed counts
-    // staffed warship wharves without a live boat.
+    map_water_update_docking_points(base, get_orientation(), 2);
+}
+
+void building_warship_wharf::update_count() const {
+    building_wharf::update_count();
+
     if (num_workers() > 0 && base.has_open_water_access) {
         const figure *boat = get_figure(BUILDING_SLOT_BOAT);
         if (!boat->is_valid()) {
             city_building_stats().request_warship_ship();
         }
     }
-
-    map_water_update_docking_points(base, get_orientation(), 2);
 }
 
 void building_warship_wharf::on_undo() {

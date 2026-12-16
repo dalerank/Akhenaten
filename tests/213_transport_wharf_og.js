@@ -65,7 +65,7 @@ function run_test() {
     __test_transport_ships_requested_set(0)
     __test_building_set_open_water_access(bid, 1)
     __test_building_set_figure_slot(bid, BUILDING_SLOT_BOAT, 0)
-    __test_transport_wharf_update_month(bid)
+    __test_transport_wharf_update_count(bid)
     if (__test_transport_ships_requested() < 1) {
         test213_fail('expected transport ship request, got '
             + __test_transport_ships_requested())

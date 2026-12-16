@@ -62,7 +62,7 @@ function run_test() {
     __test_warships_requested_set(0)
     __test_building_set_open_water_access(bid, 1)
     __test_building_set_figure_slot(bid, BUILDING_SLOT_BOAT, 0)
-    __test_warship_wharf_update_month(bid)
+    __test_warship_wharf_update_count(bid)
     if (__test_warships_requested() < 1) {
         test215_fail('expected warship request, got ' + __test_warships_requested())
         return

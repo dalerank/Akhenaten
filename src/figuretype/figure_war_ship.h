@@ -2,6 +2,9 @@
 
 #include "figure/figure.h"
 
+struct water_dest;
+water_dest map_water_get_wharf_for_new_warship(figure& boat);
+
 struct event_player_warship_set_order {
     int fid;
     int order;

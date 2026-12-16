@@ -126,6 +126,7 @@ void city_buildings_t::update_counters() {
     std::fill(industry.begin(), industry.end(), record{ 0, 0 });
 
     city_building_stats().reset_tracked_buildings_counters();
+    clear_boat_requests();
     city_health().reset_mortuary_workers();
 
     buildings_valid_do([] (building &b) {
