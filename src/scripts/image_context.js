@@ -187,7 +187,12 @@ image_context_wall_gatehouse = [
 	{ tiles: [0, 2, 0, 2, 1, 2, 1, 2], offsets: [28, 22, 27, 12], canal: 0, variants: 1 },
 	{ tiles: [1, 2, 0, 2, 0, 2, 1, 2], offsets: [12, 28, 22, 27], canal: 0, variants: 1 },
 	{ tiles: [1, 2, 0, 2, 1, 2, 0, 2], offsets: [31, 32, 31, 32], canal: 0, variants: 1 },
-	{ tiles: [0, 2, 1, 2, 0, 2, 1, 2], offsets: [32, 31, 32, 31], canal: 0, variants: 1 },
+	{ tiles: [0, 2, 1, 2, 0, 2, 1, 2], offsets: [30, 29, 30, 29], canal: 0, variants: 1 },
+	{ tiles: [1, 2, 1, 2, 1, 2, 0, 2], offsets: [29, 32, 31, 30], canal: 0, variants: 1 },
+	{ tiles: [0, 2, 1, 2, 1, 2, 1, 2], offsets: [30, 29, 32, 31], canal: 0, variants: 1 },
+	{ tiles: [1, 2, 0, 2, 1, 2, 1, 2], offsets: [31, 30, 29, 32], canal: 0, variants: 1 },
+	{ tiles: [1, 2, 1, 2, 0, 2, 1, 2], offsets: [32, 31, 30, 29], canal: 0, variants: 1 },
+	{ tiles: [1, 1, 1, 1, 1, 1, 1, 1], offsets: [33, 33, 33, 33], canal: 0, variants: 1 },
 ]
 
 image_context_elevation = [

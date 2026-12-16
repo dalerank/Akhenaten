@@ -249,9 +249,15 @@ terrain_image map_image_context_get_grass_corners(tile2i tile) {
 
 terrain_image map_image_context_get_wall_gatehouse(tile2i tile) {
     image_tiles_vec tiles = {0, 0, 0, 0, 0, 0, 0, 0};
-    for (int i = 0; i < MAP_IMAGE_MAX_TILES; i += 2) {
+    bool near_gatehouse = false;
+    for (int i = 0; i < MAP_IMAGE_MAX_TILES; ++i) {
         const int grid_offset = tile.grid_offset() + map_grid_direction_delta(i);
-        tiles[i] = map_terrain_is(grid_offset, TERRAIN_WALL_OR_GATEHOUSE) ? 1 : 0;
+        const bool gatehouse = (i % 2) == 0 && map_terrain_is(grid_offset, TERRAIN_GATEHOUSE);
+        near_gatehouse |= gatehouse;
+        tiles[i] = (gatehouse || map_terrain_is(grid_offset, TERRAIN_WALL)) ? 1 : 0;
+    }
+    if (!near_gatehouse) {
+        return {};
     }
     return map_image_context_get_terrain_image(CONTEXT_WALL_GATEHOUSE, tiles);
 }
