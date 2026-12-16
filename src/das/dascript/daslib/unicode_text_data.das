@@ -1,6 +1,5 @@
 // Copyright 1991-2025 Unicode, Inc. SPDX-License-Identifier: Unicode-3.0
 // Generated from Unicode 17.0.0 UCD; source licence: 3rdparty/unicode/LICENSE.txt.
-options gen2
 options indenting = 4
 module unicode_text_data shared
 require daslib/algorithm

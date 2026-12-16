@@ -1,4 +1,3 @@
-options gen2
 options indenting = 4
 options no_aot
 options multiple_contexts

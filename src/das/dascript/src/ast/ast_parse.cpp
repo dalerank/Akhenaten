@@ -26,11 +26,7 @@ union YYSTYPE;
 #define YY_EXTRA_TYPE das::DasParserState *
 
 #define YY_NO_UNISTD_H
-#include "../parser/lex.yy.h"
 #include "../parser/lex2.yy.h"
-
-void das_yybegin(const char * str, uint32_t len, yyscan_t yyscanner);
-int das_yyparse(yyscan_t yyscanner);
 
 void das2_yybegin(const char * str, uint32_t len, yyscan_t yyscanner);
 int das2_yyparse(yyscan_t yyscanner);
@@ -729,21 +725,6 @@ namespace das {
         stampModuleSource(src, len, size, hash);
     }
 
-    bool detectGen2Syntax ( const char * text, uint32_t length, bool& value );
-
-    // the parse derives version_2_syntax from the source (`options gen2`); the record carries the
-    // derived value, so the compare must see the same derivation
-    static void deriveSourcePolicies ( const FileAccessPtr & access, const string & fileName, CodeOfPolicies & policies ) {
-        if ( FileInfo * fi = access->getFileInfo(fileName) ) {
-            const char * src = nullptr;
-            uint32_t len = 0;
-            fi->getSourceAndLength(src, len);
-            bool gen2 = policies.version_2_syntax;
-            detectGen2Syntax(src, len, gen2);
-            policies.version_2_syntax = gen2;
-        }
-    }
-
     // src/ast/ARCHITECTURE.md#module-cache-read
     static vector<string> collectRequireNames ( FileInfo * fi, const FileAccessPtr & access ) {
         vector<string> names;
@@ -910,7 +891,6 @@ namespace das {
         // no per-module logging on the happy path - the standalone sink has no level
         // threshold, so a line here prints once per warm module; the verdict line and the
         // failure branches below carry everything a human needs
-        deriveSourcePolicies(access, fileName, program->policies);
         serializer_read->readingRecord ++;
 #if DAS_SERIALIZE_PROFILE
         auto profT0 = ref_time_ticks();
@@ -977,68 +957,6 @@ namespace das {
         }
         serializer_read->seenNewModule = true;
         serializer_read->failed = true;
-        return false;
-    }
-
-    bool detectGen2Syntax ( const char * text, uint32_t length, bool& value ) {
-        // we search for #gen2#, and return true if its there
-        // we skip /* */ and // comments
-        bool in_single_line_comment = false;
-        bool in_multi_line_comment = false;
-        bool in_string = false;
-        for (uint32_t i = 0; i < length; ++i) {
-            if (in_string) {
-                if (text[i] == '\\' && i + 1 < length) {
-                    ++i; // skip escaped character
-                } else if (text[i] == '"') {
-                    in_string = false;
-                }
-                continue;
-            }
-            if (in_single_line_comment) {
-                if (text[i] == '\n') {
-                    in_single_line_comment = false;
-                }
-                continue;
-            }
-            if (in_multi_line_comment) {
-                if (text[i] == '*' && i + 1 < length && text[i + 1] == '/') {
-                    in_multi_line_comment = false;
-                    ++i;
-                }
-                continue;
-            }
-            if (text[i] == '"') {
-                in_string = true;
-                continue;
-            }
-            if (text[i] == '/' && i + 1 < length) {
-                if (text[i + 1] == '/') {
-                    in_single_line_comment = true;
-                    ++i;
-                    continue;
-                } else if (text[i + 1] == '*') {
-                    in_multi_line_comment = true;
-                    ++i;
-                    continue;
-                }
-            }
-            // check for options\s*gen2
-            if (text[i] == 'o' && i + 7 < length && text[i + 1] == 'p' && text[i + 2] == 't' && text[i + 3] == 'i' && text[i + 4] == 'o' && text[i + 5] == 'n' && text[i + 6] == 's' && isspace(text[i + 7]) ) {
-                i += 7;
-                while (i < length && isspace(text[i])) {
-                    ++i;
-                }
-                if (i + 5 < length && text[i] == 'g' && text[i + 1] == 'e' && text[i + 2] == 'n' && text[i + 3] == '2' && !isalnum(text[i + 4]) && text[i + 4] != '_') {
-                    i += 4;
-                    while (i < length && (isspace(text[i]) || text[i] == '=') && text[i] != '\n' && text[i] != '\r') {
-                        ++i;
-                    }
-                    value = !(i + 4 < length && text[i] == 'f' && text[i + 1] == 'a' && text[i + 2] == 'l' && text[i + 3] == 's' && text[i + 4] == 'e');
-                    return true;
-                }
-            }
-        }
         return false;
     }
 
@@ -1334,7 +1252,6 @@ namespace das {
         parserState.g_Access = access;
         parserState.g_Program = program;
         parserState.das_def_tab_size = daScriptEnvironment::getBound()->das_def_tab_size;
-        parserState.das_gen2_make_syntax = policies.gen2_make_syntax;
         yyscan_t scanner = nullptr;
         int64_t file_size = -1;
         uint64_t file_hash = 0;
@@ -1345,26 +1262,11 @@ namespace das {
             uint32_t len = 0;
             fi->getSourceAndLength(src,len);
             stampModuleSource(src, len, file_size, file_hash);
-            bool gen2 = policies.version_2_syntax;
-            detectGen2Syntax(src, len, gen2);
-            program->policies.version_2_syntax = gen2;
-            if ( gen2 ) {
-                das2_yylex_init_extra(&parserState, &scanner);
-            } else {
-                das_yylex_init_extra(&parserState, &scanner);
-            }
+            das2_yylex_init_extra(&parserState, &scanner);
             if ( isUtf8Text(src, len) ) {
-                if ( gen2 ) {
-                    das2_yybegin(src + 3, len-3, scanner);
-                } else {
-                    das_yybegin(src + 3, len-3, scanner);
-                }
+                das2_yybegin(src + 3, len-3, scanner);
             } else {
-                if ( gen2 ) {
-                    das2_yybegin(src, len, scanner);
-                } else {
-                    das_yybegin(src, len, scanner);
-                }
+                das2_yybegin(src, len, scanner);
             }
             // collect all unique comment readers
             set<CommentReader *> commentReaders;
@@ -1383,13 +1285,8 @@ namespace das {
             for ( auto cr : commentReaders ) {
                 parserState.g_CommentReaders.push_back(cr);
             }
-            if ( gen2 ) {
-                err = das2_yyparse(scanner);
-                das2_yylex_destroy(scanner);
-            } else {
-                err = das_yyparse(scanner);
-                das_yylex_destroy(scanner);
-            }
+            err = das2_yyparse(scanner);
+            das2_yylex_destroy(scanner);
         } else {
             program->error(fileName + " not found", "","",LineInfo(), CompilationError::lookup_file);
             program->isCompiling = false;

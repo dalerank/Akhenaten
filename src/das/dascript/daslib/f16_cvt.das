@@ -1,5 +1,3 @@
-options gen2
-
 module f16_cvt shared public
 
 // IEEE-754 binary16 <-> binary32 conversion, exposed as plain daslang functions with exact

@@ -22,7 +22,10 @@ serializer error aborts); emscripten also defines `_EMSCRIPTEN_VER` (upstream's 
 (`DAS_USE_BASE_CRASH_HANDLER=0`; Android API 21 has no `backtrace`). Our only source patch for a platform:
 `builtin_system` in `module_builtin_fio.cpp` reports an error on iOS, where `system()` is unavailable.
 `.clang-format` here disables formatting; `tools/check_layers.cpp` skips this folder.
-Our syntax changes (gen2 grammar only): `function name(...)` defines a function, the same as `def name(...)`. Our own
+Only the second-generation syntax is left: the old parser (`ds_parser`, `ds_lexer`), `options gen2`, the
+`version_2_syntax` / `gen2_make_syntax` policies, `options print_c_style` and `daslib/rst_comment.das`
+(old syntax) are removed. When taking a newer upstream, delete the `options gen2` lines from its `.das` files.
+Our syntax change: `function name(...)` defines a function, the same as `def name(...)`. Our own
 `.das` files use `function`; `def` stays for `daslib/`.
 Our `daslib/` edits: `ast`, `quote` and `rtti` opt out of `no_global_variables` / `no_global_heap`, which the host sets
 for every compile and forbids our own files to change.

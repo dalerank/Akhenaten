@@ -9,7 +9,7 @@
 #undef yyextra
 #define yyextra (*((das::DasParserState **)(scanner)))
 
-void das_collect_keywords ( das::Module * mod, yyscan_t yyscanner );
+void das2_collect_keywords ( das::Module * mod, yyscan_t yyscanner );
 
 namespace das {
 
@@ -1230,10 +1230,10 @@ namespace das {
     }
 
     void das_collect_all_keywords ( Module * mod, yyscan_t scanner ) {
-        das_collect_keywords(mod,scanner);
+        das2_collect_keywords(mod,scanner);
         for ( auto it : mod->requireModule ) {
             if ( it.second ) {
-                das_collect_keywords(it.first,scanner);
+                das2_collect_keywords(it.first,scanner);
             }
         }
     }

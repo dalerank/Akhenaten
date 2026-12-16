@@ -1,5 +1,3 @@
-options gen2
-
 // std140 interface-block layout — the single source of truth shared by every shader backend's
 // uniform binder. compute_block_layout walks a daslang struct and yields per-field std140 byte
 // offsets / sizes / matrix + composite flags; the SPIR-V emitter (dasSpirv) lays out its interface

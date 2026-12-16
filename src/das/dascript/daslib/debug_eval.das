@@ -1,4 +1,3 @@
-options gen2
 options strict_smart_pointers
 options indenting = 4
 

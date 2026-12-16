@@ -98,20 +98,13 @@ namespace das {
                 printVarAccess = program->options.getBoolOption("print_var_access");
                 printAliases= program->options.getBoolOption("log_aliasing");
                 printUse = program->options.getBoolOption("print_use");
-                gen2 = program->policies.version_2_syntax;
-                printCStyle = program->options.getBoolOption("print_c_style");
             }
-            // gen2 always implies C-style braces; keep these consistent even when
-            // there is no program (describe_function / describe_expression path).
-            printCStyle = printCStyle || gen2;
         }
         string str() const { return ss.str(); };
         bool printRef = false;
         bool printVarAccess = false;
-        bool printCStyle = false;
         bool printAliases = false;
         bool printUse = false;
-        bool gen2 = true;
     protected:
         void newLine () {
             auto nlPos = ss.tellp();
@@ -142,25 +135,19 @@ namespace das {
             Visitor::preVisit(enu);
             ss << "enum ";
             ss << (enu->isPrivate ? "private " : "public ") << enu->name << " : " << das_to_string(enu->baseType) << "\n";
-            if ( gen2 ) {
-                ss << "{\n";
-            }
+            ss << "{\n";
         }
         virtual void preVisitEnumerationValue ( Enumeration * enu, const string & name, Expression * value, bool last ) override {
             Visitor::preVisitEnumerationValue(enu, name, value, last);
             ss << "\t" << name << " = ";
         }
         virtual ExpressionPtr visitEnumerationValue ( Enumeration * enu, const string & name, Expression * value, bool last ) override {
-            if ( gen2 ) {
-                if ( !last ) ss << ",";
-                ss << "\n";
-            } else {
-                ss << "\n";
-            }
+            if ( !last ) ss << ",";
+            ss << "\n";
             return Visitor::visitEnumerationValue(enu, name, value, last);
         }
         virtual EnumerationPtr visit ( Enumeration * enu ) override {
-            if ( gen2 ) ss << "}\n";
+            ss << "}\n";
             ss << "\n";
             return Visitor::visit(enu);
         }
@@ -207,7 +194,7 @@ namespace das {
                 ss << " : " << that->parent->name;
             }
             ss << "\n";
-            if ( gen2 ) ss << "{\n";
+            ss << "{\n";
         }
         void outputVariableAnnotation ( const AnnotationArgumentList & annotation ) {
             if ( annotation.size() ) {
@@ -232,7 +219,7 @@ namespace das {
         virtual void preVisitStructureAlias ( Structure * var, const string & name, TypeDecl * at ) override {
             Visitor::preVisitStructureAlias(var, name, at);
             ss << "\ttypedef " << name << " = " << at->describe();
-            if ( gen2 ) ss << ";";
+            ss << ";";
             ss << "\n";
         }
 
@@ -251,12 +238,12 @@ namespace das {
         }
         virtual void visitStructureField ( Structure * var, Structure::FieldDeclaration & decl, bool last ) override {
             if ( decl.capturedConstant ) ss << " // captured constant";
-            if ( gen2 ) ss << ";";
+            ss << ";";
             ss << "\n";
             Visitor::visitStructureField(var, decl, last);
         }
         virtual StructurePtr visit ( Structure * that ) override {
-            if ( gen2 ) ss << "}\n";
+            ss << "}\n";
             ss << "\n";
             return Visitor::visit(that);
         }
@@ -264,7 +251,7 @@ namespace das {
         virtual void preVisitAlias ( TypeDecl * td, const string & name ) override {
             Visitor::preVisitAlias(td,name);
             ss  << "typedef " << name << " = " << td->describe();
-            if ( gen2 ) ss << ";";
+            ss << ";";
             ss << "\n\n";
         }
     // global
@@ -410,7 +397,6 @@ namespace das {
             Visitor::preVisitFunctionBody(fn,expr);
             if ( fn->arguments.size() ) ss << ")";
             if ( fn->result ) ss << " : " << fn->result->describe();
-            if ( !gen2 ) ss << "\n";
         }
         virtual void preVisitArgument ( Function * fn, const VariablePtr & arg, bool last ) override {
             Visitor::preVisitArgument(fn,arg,last);
@@ -487,18 +473,14 @@ namespace das {
             if ( that->rtti_isFor() ) return false;
             if ( that->rtti_isWhile() ) return false;
             if ( that->rtti_isWith() ) return false;
-            if ( gen2 ) {
-                if ( that->rtti_isBlock() ) return false;
-                if ( that->rtti_isUnsafe() ) return false;
-                if ( strcmp(that->__rtti,"ExprTryCatch")==0 ) return false;
-            }
+            if ( that->rtti_isBlock() ) return false;
+            if ( that->rtti_isUnsafe() ) return false;
+            if ( strcmp(that->__rtti,"ExprTryCatch")==0 ) return false;
             return true;
         }
         virtual ExpressionPtr visitBlockExpression ( ExprBlock * block, Expression * that ) override {
-            if ( printCStyle || block->isClosure ) {
-                if ( needsTrailingSemicolumn(that) ) {
-                    ss << ";";
-                }
+            if ( needsTrailingSemicolumn(that) ) {
+                ss << ";";
             }
             newLine();
             return Visitor::visitBlockExpression(block, that);
@@ -526,48 +508,33 @@ namespace das {
                     if ( block->returnType ) {
                         ss << ":" << block->returnType->describe();
                     }
-                    if ( !gen2 ) ss << "\n";
                 }
             }
-            if ( printCStyle || block->isClosure ) {
-                if ( block->isClosure ) {
-                    if ( gen2 ) {
-                        ss << " {\n";
-                    } else {
-                        ss << string(tab,'\t') << "{\n";
-                    }
-                } else if ( block->topLevel ) {
-                    ss << "{\n";
-                } else if ( gen2 ) {
-                    ss << " {\n";
-                } else {
-                    ss << string(tab,'\t') << "{\n";
-                }
+            if ( block->isClosure ) {
+                ss << " {\n";
+            } else if ( block->topLevel ) {
+                ss << "{\n";
+            } else {
+                ss << " {\n";
             }
             tab ++;
         }
         virtual ExpressionPtr visit ( ExprBlock * block ) override {
             tab --;
-            if ( printCStyle || block->isClosure ) ss << string(tab,'\t') << "}";
+            ss << string(tab,'\t') << "}";
             return Visitor::visit(block);
         }
         virtual void preVisitBlockFinal ( ExprBlock * block ) override {
             Visitor::preVisitBlockFinal(block);
-            if ( printCStyle || block->isClosure ) {
-                ss << string(tab-1,'\t') << "} finally {\n";
-            } else {
-                ss << string(tab-1,'\t') << "finally\n";
-            }
+            ss << string(tab-1,'\t') << "} finally {\n";
         }
         virtual void preVisitBlockFinalExpression ( ExprBlock * block, Expression * expr ) override {
             Visitor::preVisitBlockFinalExpression(block, expr);
             ss << string(tab,'\t');
         }
         virtual ExpressionPtr visitBlockFinalExpression ( ExprBlock * block, Expression * that ) override {
-            if ( printCStyle || block->isClosure ) {
-                if ( needsTrailingSemicolumn(that) ) {
-                    ss << ";";
-                }
+            if ( needsTrailingSemicolumn(that) ) {
+                ss << ";";
             }
             newLine();
             return Visitor::visitBlockFinalExpression(block, that);
@@ -651,46 +618,35 @@ namespace das {
         virtual void preVisit ( ExprIfThenElse * ifte ) override {
             Visitor::preVisit(ifte);
             ss << (ifte->isStatic ? "static_if " : "if ");
-            if ( gen2 ) ss << "( ";
+            ss << "( ";
         }
         virtual void preVisitIfBlock ( ExprIfThenElse * ifte, Expression * block ) override {
             Visitor::preVisitIfBlock(ifte,block);
-            if ( gen2 ) ss <<  " )";
-            if ( !gen2 ) ss << "\n";
+            ss <<  " )";
         }
         virtual void preVisitElseBlock ( ExprIfThenElse * ifte, Expression * block ) override {
             Visitor::preVisitElseBlock(ifte, block);
-            if ( gen2 ) {
-                ss << " ";
-            } else {
-                ss << "\n" << string(tab,'\t');
-            }
+            ss << " ";
             if (block && block->rtti_isIfThenElse()) {
                 ss << (ifte->isStatic ? "static_el" : "el");
             } else {
                 ss << (ifte->isStatic ? "static_else" : "else");
-                if ( !gen2 ) ss << "\n";
             }
         }
     // try-catch
         virtual void preVisit ( ExprTryCatch * tc ) override {
             Visitor::preVisit(tc);
             ss << "try";
-            if ( !gen2 ) ss << "\n";
         }
         virtual void preVisitCatch ( ExprTryCatch * tc, Expression * block ) override {
             Visitor::preVisitCatch(tc, block);
-            if ( gen2 ) {
-                ss << " recover";
-            } else {
-                ss << string(tab,'\t') << "recover\n";
-            }
+            ss << " recover";
         }
     // for
         virtual void preVisit ( ExprFor * ffor ) override {
             Visitor::preVisit(ffor);
             ss << "for ";
-            if ( gen2 ) ss << "( ";
+            ss << "( ";
             bool first = true;
             for ( auto i : ffor->iterators ) {
                 if ( first) first = false; else ss << ", ";
@@ -700,8 +656,7 @@ namespace das {
         }
         virtual void preVisitForBody ( ExprFor * ffor, Expression * body ) override {
             Visitor::preVisitForBody(ffor, body);
-            if ( gen2 ) ss << " )";
-            if ( !gen2 ) ss << "\n";
+            ss << " )";
         }
         virtual ExpressionPtr visitForSource ( ExprFor * ffor, Expression * that , bool last ) override {
             if ( !last ) ss << ",";
@@ -711,15 +666,12 @@ namespace das {
         virtual void preVisit ( ExprWith * wh ) override {
             Visitor::preVisit(wh);
             ss << "with ";
-            // module flavor is gen2-only surface, but generated nodes can land in a
-            // gen1 program (the inliner's scope wraps) - always parenthesize it
-            if ( gen2 || wh->isModuleWith() ) ss << "( ";
+            ss << "( ";
             if ( wh->isModuleWith() ) ss << "module " << wh->moduleName;
         }
         virtual void preVisitWithBody ( ExprWith * wh, Expression * body ) override {
             Visitor::preVisitWithBody(wh,body);
-            if ( gen2 || wh->isModuleWith() ) ss << " )";
-            if ( !gen2 && !wh->isModuleWith() ) ss << "\n";
+            ss << " )";
         }
     // with alias
         virtual bool canVisitWithAliasSubexpression ( ExprAssume * ) override {
@@ -757,18 +709,16 @@ namespace das {
         virtual void preVisit ( ExprWhile * wh ) override {
             Visitor::preVisit(wh);
             ss << "while ";
-            if ( gen2 ) ss << "( ";
+            ss << "( ";
         }
         virtual void preVisitWhileBody ( ExprWhile * wh, Expression * body ) override {
             Visitor::preVisitWhileBody(wh,body);
-            if ( gen2 ) ss << " )";
-            if ( !gen2 ) ss << "\n";
+            ss << " )";
         }
     // while
         virtual void preVisit ( ExprUnsafe * wh ) override {
             Visitor::preVisit(wh);
             ss << "unsafe";
-            if ( !gen2 ) ss << "\n";
         }
     // call
         virtual void preVisit ( ExprCall * call ) override {
@@ -1304,38 +1254,27 @@ namespace das {
     // make structure
         virtual void preVisit ( ExprMakeStruct * expr ) override {
             Visitor::preVisit(expr);
-            if ( gen2 ) {
-                if ( expr->structs.empty() ) {
-                    ss << "default<";
-                    if ( expr->type ) {
-                        ss << expr->type->describe();
-                    } else {
-                        ss << "/* undefined */";
-                    }
-                    ss << ">";
-                    if ( !expr->useInitializer && !expr->constructor ) {
-                        ss << " uninitialized";
-                    }
-                } else {
-                    ss << "struct<";
-                    if ( expr->type ) {
-                        ss << expr->type->describe();
-                    } else {
-                        ss << "/* undefined */";
-                    }
-                    ss << ">(";
-                    if ( !expr->useInitializer && !expr->constructor ) {
-                        ss << "uninitialized ";
-                    }
-                }
-            } else {
-                ss << "[[";
+            if ( expr->structs.empty() ) {
+                ss << "default<";
                 if ( expr->type ) {
                     ss << expr->type->describe();
-                    if ( expr->useInitializer || expr->constructor ) {
-                        ss << "()";
-                    }
-                    ss << " ";
+                } else {
+                    ss << "/* undefined */";
+                }
+                ss << ">";
+                if ( !expr->useInitializer && !expr->constructor ) {
+                    ss << " uninitialized";
+                }
+            } else {
+                ss << "struct<";
+                if ( expr->type ) {
+                    ss << expr->type->describe();
+                } else {
+                    ss << "/* undefined */";
+                }
+                ss << ">(";
+                if ( !expr->useInitializer && !expr->constructor ) {
+                    ss << "uninitialized ";
                 }
             }
         }
@@ -1355,78 +1294,50 @@ namespace das {
             ss << " where ";
         }
         virtual ExpressionPtr visit ( ExprMakeStruct * expr ) override {
-            if ( gen2 ) {
-                if ( !expr->structs.empty() ) {
-                    ss << ")";
-                }
-            } else {
-                ss << "]]";
+            if ( !expr->structs.empty() ) {
+                ss << ")";
             }
             return Visitor::visit(expr);
         }
     // make tuple
         virtual void preVisit ( ExprMakeTuple * expr ) override {
             Visitor::preVisit(expr);
-            if ( gen2 ) {
-                ss << "tuple";
-                if ( expr->type ) {
-                    ss << "<" << expr->type->describe() << ">";
-                } else {
-                    ss << "</* undefined */>";
-                }
-                ss << "(";
+            ss << "tuple";
+            if ( expr->type ) {
+                ss << "<" << expr->type->describe() << ">";
             } else {
-                ss << "[[";
-                if ( expr->type ) {
-                    ss << expr->type->describe();
-                } else {
-                    ss << "/* undefined */";
-                }
-                ss << " ";
+                ss << "</* undefined */>";
             }
+            ss << "(";
         }
         virtual ExpressionPtr visitMakeTupleIndex ( ExprMakeTuple * expr, int index, Expression * init, bool lastField ) override {
             if ( !lastField ) ss << ",";
             return Visitor::visitMakeTupleIndex(expr, index, init, lastField);
         }
         virtual ExpressionPtr visit ( ExprMakeTuple * expr ) override {
-            if ( gen2 ) {
-                ss << ")";
-            } else {
-                ss << "]]";
-            }
+            ss << ")";
             return Visitor::visit(expr);
         }
     // make array
         virtual void preVisit ( ExprMakeArray * expr ) override {
             Visitor::preVisit(expr);
-            if ( gen2 ) {
-                // if ( expr->type ) { ss << "/*" << expr->type->describe() << "*/ "; }
-                ss << "fixed_array";
-                if ( expr->makeType ) {
-                    ss << "<" << expr->makeType->describe() << ">";
-                } else {
-                    ss << "</* undefined */>";
-                }
-                ss << "(";
+            // if ( expr->type ) { ss << "/*" << expr->type->describe() << "*/ "; }
+            ss << "fixed_array";
+            if ( expr->makeType ) {
+                ss << "<" << expr->makeType->describe() << ">";
             } else {
-                ss << "[[";
-                if ( expr->type ) {
-                    ss << expr->type->describe();
-                } else {
-                    ss << "/* undefined */";
-                }
-                ss << " ";
+                ss << "</* undefined */>";
             }
+            ss << "(";
         }
         virtual ExpressionPtr visitMakeArrayIndex ( ExprMakeArray * expr, int index, Expression * init, bool lastField ) override {
             if ( !lastField ) {
-                ss << (gen2 ? ", " : "; ");
+                ss << ", ";
             }
             return Visitor::visitMakeArrayIndex(expr, index, init, lastField);
         }
         virtual ExpressionPtr visit ( ExprMakeArray * expr ) override {
-            ss << (gen2 ? ")" : "]]");
+            ss << ")";
             return Visitor::visit(expr);
         }
     // array comprehension

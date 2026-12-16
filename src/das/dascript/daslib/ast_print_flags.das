@@ -5,7 +5,6 @@ module ast_print_flags
 //! Visitor that sets ``ExprPrintFlags`` on AST nodes so that
 //! ``ast_print`` produces correctly formatted output.
 
-options gen2
 
 options rtti = true
 // options log_infer_passes = true

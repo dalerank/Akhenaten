@@ -1,5 +1,3 @@
-options gen2
-
 module aot_cpp private
 
 require strings

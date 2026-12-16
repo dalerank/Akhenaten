@@ -7,7 +7,6 @@
  * to get coverage report. To create html from it use:
  * `genhtml cov.lcov -o coverage-report  --synthesize-missing --ignore-errors source`
  */
-options gen2
 // `inscope` is necessary, so all modules will include it.
 module coverage shared !inscope
 

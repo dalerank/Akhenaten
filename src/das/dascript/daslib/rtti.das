@@ -1,4 +1,3 @@
-options gen2
 options no_global_variables = false
 options no_global_heap = false
 options indenting = 4

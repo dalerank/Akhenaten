@@ -1,4 +1,3 @@
-options gen2
 options indenting = 4
 // Intentionally opt in for user-facing docs: keep comments concise and actionable.
 options _comment_hygiene = true

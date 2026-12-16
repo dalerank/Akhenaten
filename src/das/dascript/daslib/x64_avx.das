@@ -1,5 +1,3 @@
-options gen2
-
 module x64_avx shared public
 
 // x86-64 SIMD intrinsics exposed as plain daslang functions, each with a portable fallback body —

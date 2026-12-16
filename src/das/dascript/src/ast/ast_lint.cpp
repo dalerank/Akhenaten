@@ -1296,7 +1296,6 @@ namespace das {
         "log_aliasing",                 Type::tBool,
         "print_ref",                    Type::tBool,
         "print_var_access",             Type::tBool,
-        "print_c_style",                Type::tBool,
         "print_use",                    Type::tBool,
     // optimization
         "optimize",                     Type::tBool,
@@ -1311,8 +1310,6 @@ namespace das {
         "indenting",                    Type::tInt,
         "no_unsafe_uninitialized_structures", Type::tBool,
         // default_init_containers registered via its CodeOfPolicies field
-    // version_2_syntax
-        "gen2",                         Type::tBool,
     // deprecated
         "skip_lock_checks",             Type::tBool,
     };

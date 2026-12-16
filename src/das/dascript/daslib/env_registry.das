@@ -1,5 +1,3 @@
-options gen2
-
 //! Shared scaffolding for a module's environment-knob registry. A registry module declares its
 //! knobs as `[EnvConfig]` structs (daslib/clargs) and loads them once into `g_env_*` globals;
 //! this module carries everything around that declaration that is the same for every adopter:

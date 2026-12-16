@@ -1,4 +1,3 @@
-options gen2
 module runtime_memory shared public
 
 struct ContextMemory {

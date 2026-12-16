@@ -1,5 +1,3 @@
-options gen2
-
 module clargs shared private
 
 require daslib/fio

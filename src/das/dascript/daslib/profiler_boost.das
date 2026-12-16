@@ -1,4 +1,3 @@
-options gen2
 options indenting = 4
 options unsafe_table_lookup = false
 options strict_smart_pointers = true

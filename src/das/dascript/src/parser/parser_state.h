@@ -27,12 +27,10 @@ namespace das {
         int das_yycolumn = 0;
         int das_c_style_depth = 0;
         int das_arrow_depth = 0;
-        bool das_need_oxford_comma = true;
         bool das_force_oxford_comma = false;
         bool das_suppress_errors = false;
         bool das_in_normal = false;
         bool das_has_type_declarations = false;
-        bool das_gen2_make_syntax = false;
         bool das_keyword = false;
         bool das_emit_semi_before_curly = false; // one-shot: we just auto-inserted a ';' before '}', skip on the re-lex
         int  das_indent_char = ';';

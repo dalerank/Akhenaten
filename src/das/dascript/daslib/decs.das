@@ -1,4 +1,3 @@
-options gen2
 options indenting = 4
 options multiple_contexts
 options strict_smart_pointers = true

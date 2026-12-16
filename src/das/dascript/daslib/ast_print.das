@@ -1,5 +1,3 @@
-options gen2
-
 module ast_print
 
 //! AST pretty-printer.

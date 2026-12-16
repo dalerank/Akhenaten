@@ -1,5 +1,3 @@
-options gen2
-
 module linq_das
 
 require strings

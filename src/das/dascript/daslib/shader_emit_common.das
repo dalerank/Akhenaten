@@ -1,4 +1,3 @@
-options gen2
 options indenting = 4
 
 //! the text shader emitters' shared rail (`ARCHITECTURE_EMIT.md`,

@@ -1,4 +1,3 @@
-options gen2
 options rtti
 options no_aot
 options indenting = 4

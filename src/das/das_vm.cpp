@@ -79,8 +79,8 @@ namespace {
             if (from.compare(0, prefix.size(), prefix.c_str()) == 0) {
                 return true;
             }
-            return option != "gen2" && option != "persistent_heap" && option != "no_global_heap"
-                   && option != "no_global_variables" && option != "no_global_variables_at_all";
+            return option != "persistent_heap" && option != "no_global_heap" && option != "no_global_variables"
+                   && option != "no_global_variables_at_all";
         }
 
     private:
@@ -123,7 +123,6 @@ namespace {
         bool load(pcstr path, pcstr scripts_folder) {
             das::TextWriter tout;
             das::CodeOfPolicies policies;
-            policies.version_2_syntax = true;
             policies.no_global_variables = true;
             policies.no_global_heap = true;
 

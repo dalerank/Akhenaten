@@ -1,4 +1,3 @@
-options gen2
 module aot_macro
 
 options no_aot

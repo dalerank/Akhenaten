@@ -1,4 +1,3 @@
-options gen2
 options indenting = 4
 options _comment_hygiene = true
 options _cyclomatic_complexity = 58

@@ -1,4 +1,3 @@
-options gen2
 options indenting = 4
 module unicode_text shared public
 require daslib/utf8_utils

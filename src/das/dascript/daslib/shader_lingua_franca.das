@@ -1,4 +1,3 @@
-options gen2
 options indenting = 4
 
 // Shader lingua franca: the backend-invariant builtin surface shared by daslang's two shader

@@ -1,5 +1,3 @@
-options gen2
-
 module command_line shared public
 
 //! Command-line utilities for daslang scripts and standalone executables.

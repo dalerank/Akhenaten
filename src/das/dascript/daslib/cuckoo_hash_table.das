@@ -1,4 +1,3 @@
-options gen2
 options indenting = 4
 
 module cuckoo_hash_table shared private

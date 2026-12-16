@@ -1,5 +1,3 @@
-options gen2
-
 module aarch64_neon shared public
 
 // AArch64 NEON intrinsics exposed as plain daslang functions, each with a portable fallback body.

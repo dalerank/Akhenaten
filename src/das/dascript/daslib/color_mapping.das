@@ -1,4 +1,3 @@
-options gen2
 module color_mapping shared public
 require math
 require math_boost

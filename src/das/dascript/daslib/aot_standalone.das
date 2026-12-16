@@ -1,5 +1,3 @@
-options gen2
-
 module aot_standalone private
 require daslib/fio
 require daslib/rtti

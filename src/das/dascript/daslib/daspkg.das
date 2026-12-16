@@ -1,4 +1,3 @@
-options gen2
 options no_global_variables = false
 options indenting = 4
 options strict_smart_pointers = true

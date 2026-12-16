@@ -1,4 +1,3 @@
-options gen2
 options indenting = 4
 
 module sha_256 shared public
