@@ -19,11 +19,8 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_brick_tower);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_strong_tower);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_mud_tower);
 
-void building_tower::on_create(int orientation) {
-    map_terrain_remove_with_radius(tile(), current_params().building_size, 0, TERRAIN_WALL);
-    const int imgid = base_img();
-    map_building_tiles_add(id(), tile(), current_params().building_size, imgid, TERRAIN_BUILDING | TERRAIN_GATEHOUSE);
-
+void building_tower::on_place_update_tiles(int /*orientation*/, int /*variant*/) {
+    map_building_tiles_add(id(), tile(), base.size, base_img(), TERRAIN_BUILDING | TERRAIN_GATEHOUSE);
     building_mud_wall::update_area_walls(tile(), 5);
 }
 
