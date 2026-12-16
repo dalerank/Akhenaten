@@ -11,7 +11,7 @@ into the exe and served from memory under the virtual root `das_embedded`; add a
 Left out: upstream CMake, tests, examples, tutorials, doc, utils (AOT), modules, tools, web,
 benchmarks, `src/misc/alloc_tracker_overrides.cpp`, `src/misc/aot_stub.cpp`, `.md` notes.
 
-Built on every platform (`OPTION_ENABLE_DAS` is ON by default; the Android gradle project includes it too),
+Built on every platform (the Android gradle project includes it too),
 as the static library `dascript` from `cmake/BuildDaScript.cmake` with its own flags; our glue is
 `src/das/*.cpp` (non-recursive glob).
 Platform notes: `module_builtin_ast_serialize.cpp` is the only file with C++ exceptions (`/EHsc`, `-fexceptions`;
@@ -24,6 +24,8 @@ serializer error aborts); emscripten also defines `_EMSCRIPTEN_VER` (upstream's 
 `.clang-format` here disables formatting; `tools/check_layers.cpp` skips this folder.
 Our syntax changes (gen2 grammar only): `function name(...)` defines a function, the same as `def name(...)`. Our own
 `.das` files use `function`; `def` stays for `daslib/`.
+Our `daslib/` edits: `ast`, `quote` and `rtti` opt out of `no_global_variables` / `no_global_heap`, which the host sets
+for every compile and forbids our own files to change.
 The parser `.cpp`/`.hpp` files are generated from the grammar by bison/flex, which the build does not run:
 after a grammar change, regenerate them and commit both (`bison -d -o ds2_parser.cpp ds2_parser.ypp`, bison 3.8.2,
 on an LF copy of the grammar; `%expect 0` turns any conflict into an error).

@@ -210,7 +210,6 @@ string(TIMESTAMP GAME_BUILD_DATE "%Y-%m-%d" UTC)
 string(TIMESTAMP GAME_BUILD_TIME "%H:%M:%S" UTC)
 target_compile_definitions(akhenaten PRIVATE
     ANDROID_BUILD=ON
-    GAME_HAVE_DAS
     GAME_BUILD_NUMBER=0
     "GAME_BUILD_DATE=\"${GAME_BUILD_DATE}\""
     "GAME_BUILD_TIME=\"${GAME_BUILD_TIME}\""
@@ -232,6 +231,7 @@ target_link_libraries(akhenaten
     akhenaten::rc
     dascript
     akhenaten::das_daslib
+    akhenaten::das_game_scripts
     ${PREBUILT_LIB_DIR}/libSDL2-static.a
     ${PREBUILT_LIB_DIR}/libSDL2_mixer.a
     ${PREBUILT_LIB_DIR}/libzlibstatic.a

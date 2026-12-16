@@ -51,9 +51,6 @@ Engine `data/` ships inside the app bundle. The iOS build cannot be built or run
 ```
 -DOPTION_ENABLE_TRACY=OFF    # disable Tracy profiler
 -DCMAKE_BUILD_TYPE=Debug     # force debug
--DOPTION_ENABLE_DAS=OFF      # drop the daScript (das) runtime and --das-run; ON by default on every platform
-                             # (the Android gradle build always has it). The daslib modules listed in
-                             # DAS_EMBEDDED_DASLIB (cmake/BuildDaScript.cmake) are embedded in the exe
 ```
 
 ### Adding a new source file
@@ -105,7 +102,7 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 --editor              start in the scenario editor (dev-only; blank map, bypasses main menu)
 --load-map PATH       load a .map straight into the city, bypassing the main menu
 --screenshot-dir PATH directory for screenshots (created if missing; default: working dir)
---das-run PATH        (absent with -DOPTION_ENABLE_DAS=OFF) compile the das file, run its main() : int, log and exit with it
+--das-run PATH        compile the das file, run its main() : int, log and exit with it
                       (the das smokes are tests/das/*.das, run from the repository root)
 --logjsfiles          log which JS files are opened
 --log-js-handlers     log when JS event handlers are registered
@@ -316,8 +313,8 @@ src/
 ├── debug/        tile overlay / ImGui debug registration
 ├── dev/          dev tooling (console commands, event history)
 ├── js/           MuJS JavaScript VM integration
-├── das/          daScript runtime glue (--das-run), behind OPTION_ENABLE_DAS
-├── scripts/      embedded game JS (building/, city/, ui_*, mission_*)
+├── das/          daScript runtime: the game VM (das_vm.h), bindings, --das-run
+├── scripts/      embedded game JS (building/, city/, ui_*, mission_*) and das (das/, figure behaviour)
 └── platform/     platform-specific code (Android, Vita, Switch)
 ```
 (`bzip/`, `lame/`, `lzma/` are vendored third-party sources — don't edit them.

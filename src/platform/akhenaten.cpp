@@ -59,9 +59,7 @@
 #include "graphics/elements/ui_imgui.h"
 #include "core/archive.h"
 
-#if defined(GAME_HAVE_DAS)
 #include "das/das_vm.h"
-#endif
 
 static_assert(SDL_VERSION_ATLEAST(2, 0, 17));
 
@@ -499,6 +497,9 @@ bool akhenaten_launcher_t::init_game() {
     platform.append_startup_log("Startup: js_vm_sync");
     js_vm_sync({});
 
+    platform.append_startup_log("Startup: das_vm init");
+    das_vm().init(g_args.get_scripts_directory().c_str());
+
     time_set_millis(SDL_GetTicks());
     game_opts opts = g_args.use_sound() ? game_opt_sound : game_opt_none;
     platform.append_startup_log("Startup: game_init");
@@ -611,6 +612,7 @@ bool akhenaten_launcher_t::setup() {
 void akhenaten_launcher_t::teardown() {
     logs::info("Exiting game");
     game.exit();
+    das_vm().shutdown();
     js_vm_shutdown();
     platform_screen().destroy();
     SDL_Quit();
@@ -751,7 +753,6 @@ int akhenaten_launcher_t::run(int argc, char** argv) {
     platform.append_startup_log("Startup: first frame done");
     platform.hide_startup_log();
 
-#if defined(GAME_HAVE_DAS)
     if (!g_args.get_das_run().empty()) {
         const int das_rc = das_vm().run_file(g_args.get_das_run().c_str());
         ui::imgui_shutdown();
@@ -759,7 +760,6 @@ int akhenaten_launcher_t::run(int argc, char** argv) {
         teardown();
         return das_rc;
     }
-#endif
 
     int integral_rc = EXIT_SUCCESS;
     if (g_args.is_integral_tests()) {

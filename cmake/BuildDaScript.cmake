@@ -85,3 +85,13 @@ cmrc_add_resource_library(
     WHENCE ${DAS_ROOT}
     ${DAS_EMBEDDED_DASLIB}
 )
+
+set(DAS_GAME_SCRIPTS_FOLDER ${DAS_SOURCE_ROOT}/src/scripts/das)
+file(GLOB_RECURSE DAS_GAME_SCRIPTS CONFIGURE_DEPENDS "${DAS_GAME_SCRIPTS_FOLDER}/*.das")
+cmrc_add_resource_library(
+    das_game_scripts
+    ALIAS akhenaten::das_game_scripts
+    NAMESPACE akhenaten_das_scripts
+    WHENCE ${DAS_GAME_SCRIPTS_FOLDER}
+    ${DAS_GAME_SCRIPTS}
+)

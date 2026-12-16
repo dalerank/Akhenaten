@@ -32,8 +32,6 @@ endif()
 message(STATUS "OPTION_ENABLE_TRACY: ${OPTION_ENABLE_TRACY}")
 message(STATUS "OPTION_STEAMDECK: ${OPTION_STEAMDECK}")
 message(STATUS "OPTION_ENABLE_INNOEXTRACT: ${OPTION_ENABLE_INNOEXTRACT}")
-option(OPTION_ENABLE_DAS "Embed the daScript (das) runtime, --das-run" ON)
-message(STATUS "OPTION_ENABLE_DAS: ${OPTION_ENABLE_DAS}")
 
 if (OPTION_STEAMDECK)
     add_compile_definitions(GAME_PLATFORM_STEAMDECK)
@@ -799,10 +797,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(imgui)
 
-set(DAS_GLUE_FILES "")
-if (OPTION_ENABLE_DAS)
-    include(BuildDaScript)
-endif()
+include(BuildDaScript)
 
 if (PLATFORM_ANDROID OR WIN_EMSCRIPTEN OR APPLE)
 else()
@@ -1288,10 +1283,7 @@ if(MSVC)
     set_source_files_properties(${CMAKE_SOURCE_DIR}/common.natvis PROPERTIES VS_TOOL_OVERRIDE "natvis")
 endif()
 
-if (OPTION_ENABLE_DAS)
-    target_link_libraries(${GAME} dascript akhenaten::das_daslib)
-    target_compile_definitions(${GAME} PRIVATE GAME_HAVE_DAS)
-endif()
+target_link_libraries(${GAME} dascript akhenaten::das_daslib akhenaten::das_game_scripts)
 
 if (UNIX AND NOT APPLE AND (CMAKE_COMPILER_IS_GNUCC OR CMAKE_C_COMPILER_ID STREQUAL "Clang"))
     target_link_libraries(${GAME} m)
