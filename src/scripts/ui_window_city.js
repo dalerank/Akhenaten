@@ -151,7 +151,7 @@ function window_city_copy_build_type_from_tile(tile) {
     }
 
     if (terrain.is(tile, TERRAIN_GATEHOUSE)) {
-        return BUILDING_MUD_GATEHOUSE
+        return BUILDING_DECORATIVE_GATEHOUSE
     }
     if (terrain.is(tile, TERRAIN_WALL)) {
         return terrain.wall_building_type(tile)

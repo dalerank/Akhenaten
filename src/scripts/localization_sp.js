@@ -343,7 +343,7 @@ localization_sp = [
   {key:"#TR_HOTKEY_BUILD_STORAGE_YARD", group:28, id:72},
   {key:"#TR_HOTKEY_BUILD_BAZAAR", group:28, id:70},
   {key:"#TR_HOTKEY_BUILD_WALL", group:28, id:6},
-  {key:"#TR_HOTKEY_BUILD_GATEHOUSE", group:28, id:58},
+  {key:"#TR_HOTKEY_BUILD_GATEHOUSE", group:28, id:202},
   {key:"#TR_HOTKEY_BUILD_WATERLIFT", group:28, id:7},
   {key:"#TR_HOTKEY_BUILD_CANAL", group:28, id:8},
   {key:"#TR_HOTKEY_BUILD_WATER_SUPPLY", group:28, id:180},

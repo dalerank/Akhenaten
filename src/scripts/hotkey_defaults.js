@@ -26,7 +26,7 @@ hotkey_defaults {
         { action: HOTKEY_BUILD_STORAGE_YARD, name: "build_storage_yard", keys: [], building: BUILDING_STORAGE_YARD }
         { action: HOTKEY_BUILD_BAZAAR, name: "build_bazaar", keys: [], building: BUILDING_BAZAAR }
         { action: HOTKEY_BUILD_WALL, name: "build_wall", keys: [], building: BUILDING_MUD_WALL }
-        { action: HOTKEY_BUILD_GATEHOUSE, name: "build_gatehouse", keys: [], building: BUILDING_MUD_GATEHOUSE }
+        { action: HOTKEY_BUILD_GATEHOUSE, name: "build_gatehouse", keys: [], building: BUILDING_DECORATIVE_GATEHOUSE }
         { action: HOTKEY_BUILD_WATERLIFT, name: "build_waterlift", keys: [], building: BUILDING_WATER_LIFT }
         { action: HOTKEY_BUILD_CANAL, name: "build_canal", keys: [], building: BUILDING_IRRIGATION_DITCH }
         { action: HOTKEY_BUILD_WATER_SUPPLY, name: "build_water_supply", keys: [], building: BUILDING_WATER_SUPPLY }

@@ -94,7 +94,7 @@ localization_en = [
   {key:"#TR_CONFIG_HIGHLIGHT_LEGIONS", text:"Highlight legion on cursor hover"}
   {key:"#TR_CONFIG_HIGHLIGHT_LEGIONS_DESC", text:"When the cursor is over a soldier on the city map, all soldiers of his company are highlighted. Companies away at a distant battle are not highlighted."}
   {key:"#TR_CONFIG_ROTATE_MANUALLY", text:"Rotate Gatehouse and Triumph Arch by hotkey"}
-  {key:"#TR_CONFIG_ROTATE_MANUALLY_DESC", text:"Original: the rotate key (R) turns only buildings meant to be turned, such as statues and mastabas. On: R turns any building you are placing, gatehouses for example, to the next of its four orientations."}
+  {key:"#TR_CONFIG_ROTATE_MANUALLY_DESC", text:"Original: the rotate key (R) turns only buildings meant to be turned, such as statues, mastabas and gatehouses. On: R turns any building you are placing to the next of its four orientations."}
   {key:"#TR_CONFIG_AUTO_CYCLE_VARIANTS", text:"Auto-cycle statue looks: each placed statue takes the next look"}
   {key:"#TR_CONFIG_AUTO_CYCLE_VARIANTS_DESC", text:"Original: every statue you place keeps the look and facing you picked, so a row of statues is all alike. On: after each statue is placed the next one takes the next look, as if you had pressed the key that changes the look; the rotate and look keys still choose where the cycle goes on from. Works for small, medium and large statues."}
   {key:"#TR_CONFIG_AUTO_CYCLE_TEMPLES", text:"Auto-cycle temples and shrines: each placed one switches to the next god"}
@@ -592,7 +592,7 @@ localization_en = [
   {key:"#TR_HOTKEY_BUILD_STORAGE_YARD", group:28, id:72}
   {key:"#TR_HOTKEY_BUILD_BAZAAR", group:28, id:70}
   {key:"#TR_HOTKEY_BUILD_WALL", group:28, id:6}
-  {key:"#TR_HOTKEY_BUILD_GATEHOUSE", group:28, id:58}
+  {key:"#TR_HOTKEY_BUILD_GATEHOUSE", group:28, id:202}
   {key:"#TR_HOTKEY_BUILD_WATERLIFT", group:28, id:7}
   {key:"#TR_HOTKEY_BUILD_CANAL", group:28, id:8}
   {key:"#TR_HOTKEY_BUILD_WATER_SUPPLY", group:28, id:180}
