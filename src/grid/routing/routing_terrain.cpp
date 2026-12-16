@@ -135,7 +135,7 @@ int routing_t::get_land_type_noncitizen(int grid_offset) {
 bool routing_t::is_water_tile(int grid_offset) {
     // Check if tile is water (either regular water or flooded floodplain)
     // Must have TERRAIN_WATER flag - if it's floodplain without water, it's dry land
-    return map_terrain_is(grid_offset, TERRAIN_WATER);
+    return map_terrain_is(grid_offset, TERRAIN_WATER) || !map_grid_inside_map_area(grid_offset);
 }
 
 int routing_t::is_surrounded_by_water(int grid_offset) {
