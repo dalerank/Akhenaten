@@ -39,15 +39,113 @@ mission25 { // Kebet (Coptos) — Reunification; briefing key = coptos
 	fishing_points [ [54, 47], [75, 66], [87, 90], [129, 111], [100, 97] ]
 
 	map_buildings [
-		{ hint:"gate in the upper left wall",        type:BUILDING_DECORATIVE_GATEHOUSE, tile:[65, 101], orientation:GATEHOUSE_ALONG_Y }
-		{ hint:"upper left wall, at the top end",    type:BUILDING_TOWER,                tile:[65, 82] }
-		{ hint:"upper left wall, above the gate",    type:BUILDING_TOWER,                tile:[65, 97] }
-		{ hint:"upper left wall, below the gate",    type:BUILDING_TOWER,                tile:[65, 114] }
-		{ hint:"lower left wall, 1st from the left", type:BUILDING_TOWER,                tile:[68, 124] }
-		{ hint:"lower left wall, 2nd from the left", type:BUILDING_TOWER,                tile:[81, 124] }
-		{ hint:"lower left wall, 3rd from the left", type:BUILDING_TOWER,                tile:[98, 124] }
-		{ hint:"lower left wall, at the right end",  type:BUILDING_TOWER,                tile:[106, 123] }
+		{ hint:"gate in the upper left wall",              type:BUILDING_DECORATIVE_GATEHOUSE, tile:[65, 101], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"bazaar by the figs farm",                  type:BUILDING_BAZAAR,               tile:[80, 100] }
+		{ hint:"recruiter by the architect post",          type:BUILDING_RECRUITER,            tile:[92, 116] }
+		{ hint:"figs farm by the figs farm",               type:BUILDING_FIGS_FARM,            tile:[88, 103] }
+		{ hint:"sturdy hut 2x2 by the bazaar",             type:BUILDING_HOUSE_STURDY_HUT,     tile:[77, 99], size:2, population:28, services:{water_supply:96, physician:3, temple_osiris:96, temple_ra:91, house_happiness:100} }
+		{ hint:"figs farm by the figs farm",               type:BUILDING_FIGS_FARM,            tile:[85, 103] }
+		{ hint:"figs farm by the figs farm",               type:BUILDING_FIGS_FARM,            tile:[82, 103] }
+		{ hint:"sturdy hut 1x1 by the firehouse",          type:BUILDING_HOUSE_STURDY_HUT,     tile:[68, 117], population:7, services:{water_supply:96, temple_osiris:86, temple_ra:63, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the bazaar",             type:BUILDING_HOUSE_STURDY_HUT,     tile:[77, 101], population:7, services:{water_supply:66, physician:3, temple_osiris:45, temple_ra:23, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the bazaar",             type:BUILDING_HOUSE_STURDY_HUT,     tile:[78, 101], population:7, services:{water_supply:66, physician:3, temple_osiris:45, temple_ra:23, house_happiness:100} }
+		{ hint:"sturdy hut 2x2 by the bazaar",             type:BUILDING_HOUSE_STURDY_HUT,     tile:[77, 102], size:2, population:28, services:{water_supply:66, physician:4, temple_osiris:46, temple_ra:23, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the architect post",     type:BUILDING_HOUSE_STURDY_HUT,     tile:[69, 117], population:7, services:{water_supply:96, temple_osiris:87, temple_ra:63, house_happiness:100} }
+		{ hint:"sturdy hut 2x2 by the firehouse",          type:BUILDING_HOUSE_STURDY_HUT,     tile:[68, 118], size:2, population:28, services:{water_supply:95, temple_osiris:87, temple_ra:63, house_happiness:100} }
+		{ hint:"upper left wall, at the top end",          type:BUILDING_TOWER,                tile:[65, 82] }
+		{ hint:"sturdy hut 2x2 by the figs farm",          type:BUILDING_HOUSE_STURDY_HUT,     tile:[77, 104], size:2, population:28, services:{water_supply:65, physician:4, temple_osiris:47, temple_ra:22, house_happiness:100} }
+		{ hint:"large statue by the temple ra",            type:BUILDING_LARGE_STATUE,         tile:[68, 95], orientation:2, variant:1 }
+		{ hint:"pottery workshop by the pottery workshop", type:BUILDING_POTTERY_WORKSHOP,     tile:[70, 88], stored:[{type:RESOURCE_CLAY, value:100}], progress:24 }
+		{ hint:"pottery workshop by the pottery workshop", type:BUILDING_POTTERY_WORKSHOP,     tile:[72, 88], stored:[{type:RESOURCE_CLAY, value:100}], progress:384 }
+		{ hint:"sturdy hut 2x2 by the firehouse",          type:BUILDING_HOUSE_STURDY_HUT,     tile:[77, 106], size:2, population:28, services:{water_supply:65, physician:4, temple_osiris:47, temple_ra:21, house_happiness:100} }
+		{ hint:"temple ra by the temple osiris",           type:BUILDING_TEMPLE_RA,            tile:[70, 99] }
+		{ hint:"large statue by the pottery workshop",     type:BUILDING_LARGE_STATUE,         tile:[68, 91], orientation:0, variant:1 }
+		{ hint:"small statue by the temple ra",            type:BUILDING_SMALL_STATUE,         tile:[68, 94], orientation:3, variant:1 }
+		{ hint:"sturdy hut 1x1 by the firehouse",          type:BUILDING_HOUSE_STURDY_HUT,     tile:[77, 108], population:7, services:{water_supply:64, physician:4, temple_osiris:47, temple_ra:21, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the firehouse",          type:BUILDING_HOUSE_STURDY_HUT,     tile:[78, 108], population:7, services:{water_supply:64, physician:4, temple_osiris:47, temple_ra:21, house_happiness:100} }
+		{ hint:"sturdy hut 2x2 by the firehouse",          type:BUILDING_HOUSE_STURDY_HUT,     tile:[77, 109], size:2, population:28, services:{water_supply:64, physician:4, temple_osiris:48, temple_ra:21, house_happiness:100} }
+		{ hint:"small statue by the temple ra",            type:BUILDING_SMALL_STATUE,         tile:[70, 94], orientation:1, variant:1 }
+		{ hint:"lower left wall, at the right end",        type:BUILDING_TOWER,                tile:[106, 123] }
+		{ hint:"water supply by the conservatory",         type:BUILDING_WATER_SUPPLY,         tile:[79, 121] }
+		{ hint:"sturdy hut 2x2 by the police station",     type:BUILDING_HOUSE_STURDY_HUT,     tile:[77, 111], size:2, population:28, services:{water_supply:63, temple_osiris:48, temple_ra:20, house_happiness:100} }
+		{ hint:"upper left wall, below the gate",          type:BUILDING_TOWER,                tile:[65, 114] }
+		{ hint:"lower left wall, 1st from the left",       type:BUILDING_TOWER,                tile:[68, 124] }
+		{ hint:"lower left wall, 2nd from the left",       type:BUILDING_TOWER,                tile:[81, 124] }
+		{ hint:"sturdy hut 2x2 by the conservatory",       type:BUILDING_HOUSE_STURDY_HUT,     tile:[77, 113], size:2, population:28, services:{water_supply:70, temple_osiris:89, temple_ra:19, house_happiness:100} }
+		{ hint:"upper left wall, above the gate",          type:BUILDING_TOWER,                tile:[65, 97] }
+		{ hint:"lower left wall, 3rd from the left",       type:BUILDING_TOWER,                tile:[98, 124] }
+		{ hint:"well by the recruiter",                    type:BUILDING_WELL,                 tile:[93, 122] }
+		{ hint:"sturdy hut 1x1 by the conservatory",       type:BUILDING_HOUSE_STURDY_HUT,     tile:[77, 115], population:7, services:{water_supply:70, temple_osiris:89, temple_ra:15, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the conservatory",       type:BUILDING_HOUSE_STURDY_HUT,     tile:[78, 115], population:7, services:{water_supply:70, temple_osiris:89, temple_ra:15, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the temple ra",          type:BUILDING_HOUSE_STURDY_HUT,     tile:[74, 99], population:7, services:{water_supply:76, temple_osiris:95, temple_ra:92, house_happiness:100} }
+		{ hint:"sturdy hut 2x2 by the temple ra",          type:BUILDING_HOUSE_STURDY_HUT,     tile:[75, 99], size:2, population:28, services:{water_supply:96, physician:1, temple_osiris:95, temple_ra:92, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the temple ra",          type:BUILDING_HOUSE_STURDY_HUT,     tile:[74, 100], population:7, services:{water_supply:76, temple_osiris:95, temple_ra:92, house_happiness:100} }
+		{ hint:"flax farm by the figs farm",               type:BUILDING_FLAX_FARM,            tile:[87, 107] }
+		{ hint:"sturdy hut 1x1 by the temple osiris",      type:BUILDING_HOUSE_STURDY_HUT,     tile:[74, 101], population:7, services:{water_supply:40, temple_osiris:85, temple_ra:1, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the bazaar",             type:BUILDING_HOUSE_STURDY_HUT,     tile:[75, 101], population:7, services:{water_supply:40, temple_osiris:85, temple_ra:1, house_happiness:100} }
+		{ hint:"sturdy hut 2x2 by the temple osiris",      type:BUILDING_HOUSE_STURDY_HUT,     tile:[74, 102], size:2, population:28, services:{water_supply:40, temple_osiris:85, temple_ra:1, house_happiness:100} }
+		{ hint:"temple osiris by the temple ra",           type:BUILDING_TEMPLE_OSIRIS,        tile:[70, 102] }
+		{ hint:"figs farm by the flax farm",               type:BUILDING_FIGS_FARM,            tile:[84, 107] }
+		{ hint:"storage yard by the fort archers",         type:BUILDING_STORAGE_YARD,         tile:[68, 85], orientation:0, stored:[{type:RESOURCE_CLAY, value:500}, {type:RESOURCE_POTTERY, value:100}] }
+		{ hint:"sturdy hut 1x1 by the temple osiris",      type:BUILDING_HOUSE_STURDY_HUT,     tile:[74, 104], population:7, services:{water_supply:41, temple_osiris:84, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the temple osiris",      type:BUILDING_HOUSE_STURDY_HUT,     tile:[75, 104], population:7, services:{water_supply:41, temple_osiris:84, house_happiness:100} }
+		{ hint:"sturdy hut 2x2 by the temple osiris",      type:BUILDING_HOUSE_STURDY_HUT,     tile:[74, 105], size:2, population:28, services:{water_supply:41, temple_osiris:80, house_happiness:100} }
+		{ hint:"sturdy hut 2x2 by the firehouse",          type:BUILDING_HOUSE_STURDY_HUT,     tile:[74, 107], size:2, population:28, services:{water_supply:42, temple_osiris:80, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the water supply",       type:BUILDING_HOUSE_STURDY_HUT,     tile:[74, 109], population:7, services:{water_supply:72, temple_osiris:79, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the firehouse",          type:BUILDING_HOUSE_STURDY_HUT,     tile:[75, 109], population:7, services:{water_supply:72, temple_osiris:79, house_happiness:100} }
+		{ hint:"rough cottage 2x2 by the water supply",    type:BUILDING_HOUSE_ROUGH_COTTAGE,  tile:[74, 110], size:2, population:52, stored:[{type:RESOURCE_FIGS, value:5}], services:{water_supply:80, temple_osiris:79, house_happiness:100} }
+		{ hint:"sturdy hut 2x2 by the water supply",       type:BUILDING_HOUSE_STURDY_HUT,     tile:[74, 112], size:2, population:28, services:{water_supply:81, temple_osiris:78, house_happiness:100} }
+		{ hint:"fort archers by the well",                 type:BUILDING_FORT_ARCHERS,         tile:[98, 120], soldiers:6 }
+		{ hint:"fort archers by the police station",       type:BUILDING_FORT_ARCHERS,         tile:[68, 82] }
+		{ hint:"firehouse by the police station",          type:BUILDING_FIREHOUSE,            tile:[80, 108] }
+		{ hint:"firehouse by the shrine seth",             type:BUILDING_FIREHOUSE,            tile:[94, 114] }
+		{ hint:"firehouse by the architect post",          type:BUILDING_FIREHOUSE,            tile:[68, 115] }
+		{ hint:"work camp by the shrine seth",             type:BUILDING_WORK_CAMP,            tile:[96, 113] }
+		{ hint:"water supply by the bazaar",               type:BUILDING_WATER_SUPPLY,         tile:[78, 96] }
+		{ hint:"water supply by the juggler school",       type:BUILDING_WATER_SUPPLY,         tile:[71, 112] }
+		{ hint:"pottery workshop by the pottery workshop", type:BUILDING_POTTERY_WORKSHOP,     tile:[74, 88], stored:[{type:RESOURCE_CLAY, value:100}], progress:312 }
+		{ hint:"architect post by the firehouse",          type:BUILDING_ARCHITECT_POST,       tile:[69, 115] }
+		{ hint:"architect post by the recruiter",          type:BUILDING_ARCHITECT_POST,       tile:[92, 115] }
+		{ hint:"police station by the firehouse",          type:BUILDING_POLICE_STATION,       tile:[80, 110] }
+		{ hint:"sturdy hut 1x1 by the conservatory",       type:BUILDING_HOUSE_STURDY_HUT,     tile:[75, 114], population:7, services:{water_supply:80, temple_osiris:89, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the conservatory",       type:BUILDING_HOUSE_STURDY_HUT,     tile:[76, 114], population:7, services:{water_supply:71, temple_osiris:89, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the conservatory",       type:BUILDING_HOUSE_STURDY_HUT,     tile:[75, 115], population:7, services:{water_supply:80, temple_osiris:89, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the conservatory",       type:BUILDING_HOUSE_STURDY_HUT,     tile:[76, 115], population:7, services:{water_supply:71, temple_osiris:89, house_happiness:100} }
+		{ hint:"small statue by the bazaar",               type:BUILDING_SMALL_STATUE,         tile:[76, 101], orientation:0, variant:1 }
+		{ hint:"small statue by the conservatory",         type:BUILDING_SMALL_STATUE,         tile:[76, 113], orientation:2, variant:1 }
+		{ hint:"small statue by the firehouse",            type:BUILDING_SMALL_STATUE,         tile:[76, 106], orientation:0, variant:0 }
+		{ hint:"small statue by the firehouse",            type:BUILDING_SMALL_STATUE,         tile:[76, 107], orientation:2, variant:0 }
+		{ hint:"dock by the architect post",               type:BUILDING_DOCK,                 tile:[75, 80], orientation:1 }
+		{ hint:"crude hut 1x1 by the pottery workshop",    type:BUILDING_HOUSE_CRUDE_HUT,      tile:[68, 88], population:5, services:{water_supply:95, temple_osiris:91, temple_ra:87, house_happiness:100} }
+		{ hint:"crude hut 1x1 by the pottery workshop",    type:BUILDING_HOUSE_CRUDE_HUT,      tile:[69, 88], population:5, services:{water_supply:95, temple_osiris:91, temple_ra:87, house_happiness:100} }
+		{ hint:"crude hut 1x1 by the pottery workshop",    type:BUILDING_HOUSE_CRUDE_HUT,      tile:[68, 89], population:5, services:{water_supply:95, temple_osiris:91, temple_ra:87, house_happiness:100} }
+		{ hint:"crude hut 1x1 by the pottery workshop",    type:BUILDING_HOUSE_CRUDE_HUT,      tile:[69, 89], population:5, services:{water_supply:95, temple_osiris:91, temple_ra:87, house_happiness:100} }
+		{ hint:"firehouse by the architect post",          type:BUILDING_FIREHOUSE,            tile:[69, 81] }
+		{ hint:"architect post by the firehouse",          type:BUILDING_ARCHITECT_POST,       tile:[70, 81] }
+		{ hint:"police station by the fort archers",       type:BUILDING_POLICE_STATION,       tile:[68, 81] }
+		{ hint:"crude hut 2x2 by the well",                type:BUILDING_HOUSE_CRUDE_HUT,      tile:[93, 120], size:2, population:20, services:{water_supply:78, temple_osiris:70, house_happiness:100} }
+		{ hint:"temple osiris by the recruiter",           type:BUILDING_TEMPLE_OSIRIS,        tile:[86, 116] }
+		{ hint:"shrine seth by the firehouse",             type:BUILDING_SHRINE_SETH,          tile:[95, 114] }
+		{ hint:"juggler school by the architect post",     type:BUILDING_JUGGLER_SCHOOL,       tile:[70, 114] }
+		{ hint:"conservatory by the water supply",         type:BUILDING_CONSERVATORY,         tile:[76, 117] }
+		{ hint:"roadblock by the firehouse",               type:BUILDING_ROADBLOCK,            tile:[80, 107] }
+		{ hint:"roadblock by the firehouse",               type:BUILDING_ROADBLOCK,            tile:[93, 114] }
+		{ hint:"weaver workshop by the work camp",         type:BUILDING_WEAVER_WORKSHOP,      tile:[98, 113], stored:[{type:RESOURCE_FLAX, value:56}] }
+		{ hint:"weaver workshop by the weaver workshop",   type:BUILDING_WEAVER_WORKSHOP,      tile:[103, 116], stored:[{type:RESOURCE_FLAX, value:36}] }
+		{ hint:"crude hut 1x1 by the firehouse",           type:BUILDING_HOUSE_CRUDE_HUT,      tile:[68, 120], population:5, services:{water_supply:95, temple_osiris:84, temple_ra:62, house_happiness:100} }
+		{ hint:"crude hut 1x1 by the architect post",      type:BUILDING_HOUSE_CRUDE_HUT,      tile:[69, 120], population:5, services:{water_supply:95, temple_osiris:84, temple_ra:62, house_happiness:100} }
+		{ hint:"sturdy hut 2x2 by the firehouse",          type:BUILDING_HOUSE_STURDY_HUT,     tile:[68, 121], size:2, population:28, services:{water_supply:94, temple_osiris:84, temple_ra:62, house_happiness:100} }
+		{ hint:"crude hut 2x2 by the architect post",      type:BUILDING_HOUSE_CRUDE_HUT,      tile:[70, 121], size:2, population:20, services:{water_supply:93, temple_osiris:83, temple_ra:41, house_happiness:100} }
+		{ hint:"crude hut 1x1 by the water supply",        type:BUILDING_HOUSE_CRUDE_HUT,      tile:[72, 121], population:5, services:{water_supply:92, temple_osiris:82, temple_ra:41, house_happiness:100} }
+		{ hint:"crude hut 1x1 by the water supply",        type:BUILDING_HOUSE_CRUDE_HUT,      tile:[73, 121], population:5, services:{water_supply:92, temple_osiris:82, temple_ra:41, house_happiness:100} }
+		{ hint:"sturdy hut 2x2 by the water supply",       type:BUILDING_HOUSE_STURDY_HUT,     tile:[74, 121], size:2, population:28, services:{water_supply:92, temple_osiris:81, temple_ra:40, house_happiness:100} }
+		{ hint:"sturdy hut 2x2 by the water supply",       type:BUILDING_HOUSE_STURDY_HUT,     tile:[76, 121], size:2, population:28, services:{water_supply:91, temple_osiris:81, temple_ra:40, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the water supply",       type:BUILDING_HOUSE_STURDY_HUT,     tile:[78, 121], population:7, services:{water_supply:91, temple_osiris:80, temple_ra:16, house_happiness:100} }
+		{ hint:"crude hut 1x1 by the water supply",        type:BUILDING_HOUSE_CRUDE_HUT,      tile:[72, 122], population:5, services:{water_supply:92, temple_osiris:82, temple_ra:41, house_happiness:100} }
+		{ hint:"crude hut 1x1 by the water supply",        type:BUILDING_HOUSE_CRUDE_HUT,      tile:[73, 122], population:5, services:{water_supply:92, temple_osiris:82, temple_ra:41, house_happiness:100} }
+		{ hint:"sturdy hut 1x1 by the water supply",       type:BUILDING_HOUSE_STURDY_HUT,     tile:[78, 122], population:7, services:{water_supply:91, temple_osiris:80, house_happiness:100} }
 	]
+	start_ratings { culture : 5 }
 
 	start_message : "message_mission_coptos"
 	selection_title : "Kebet"

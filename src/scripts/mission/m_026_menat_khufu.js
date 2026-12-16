@@ -24,6 +24,48 @@ log_info("akhenaten: mission 26 menat khufu started")
 
 mission26 { // Menat Khufu (Beni Hasan) — Reunification
 	map_file : "data/maps/m_026_menat_khufu.map"
+
+	map_buildings [
+		{ hint:"sturdy hut 2x2 by the firehouse",         type:BUILDING_HOUSE_STURDY_HUT,       tile:[54, 93], size:2, population:19, services:{water_supply:93, house_happiness:60} }
+		{ hint:"small statue by the pyramid",             type:BUILDING_SMALL_STATUE,           tile:[45, 118], orientation:2, variant:1 }
+		{ hint:"sturdy hut 1x1 by the architect post",    type:BUILDING_HOUSE_STURDY_HUT,       tile:[56, 93], population:7, stored:[{type:RESOURCE_POMEGRANATES, value:14}], services:{water_supply:92, house_happiness:60} }
+		{ hint:"meager shanty 1x1 by the architect post", type:BUILDING_HOUSE_MEAGER_SHANTY,    tile:[57, 93], population:9, stored:[{type:RESOURCE_POMEGRANATES, value:13}], services:{water_supply:92, house_happiness:60} }
+		{ hint:"small statue by the pyramid",             type:BUILDING_SMALL_STATUE,           tile:[52, 118], orientation:2, variant:1 }
+		{ hint:"small statue by the pyramid",             type:BUILDING_SMALL_STATUE,           tile:[48, 118], orientation:2, variant:0 }
+		{ hint:"sturdy hut 2x2 by the architect post",    type:BUILDING_HOUSE_STURDY_HUT,       tile:[56, 94], size:2, population:19, stored:[{type:RESOURCE_POMEGRANATES, value:72}], services:{water_supply:92, house_happiness:60} }
+		{ hint:"small statue by the pyramid",             type:BUILDING_SMALL_STATUE,           tile:[49, 118], orientation:2, variant:0 }
+		{ hint:"sturdy hut 2x2 by the firehouse",         type:BUILDING_HOUSE_STURDY_HUT,       tile:[54, 95], size:2, population:20, services:{water_supply:94, house_happiness:60} }
+		{ hint:"crude hut 1x1 by the architect post",     type:BUILDING_HOUSE_CRUDE_HUT,        tile:[56, 96], population:5, services:{water_supply:58, house_happiness:60} }
+		{ hint:"crude hut 1x1 by the architect post",     type:BUILDING_HOUSE_CRUDE_HUT,        tile:[57, 96], population:5, services:{water_supply:58, house_happiness:60} }
+		{ hint:"sturdy hut 1x1 by the firehouse",         type:BUILDING_HOUSE_STURDY_HUT,       tile:[54, 97], population:7, services:{water_supply:94, house_happiness:60} }
+		{ hint:"crude hut 2x2 by the water supply",       type:BUILDING_HOUSE_CRUDE_HUT,        tile:[55, 97], size:2, population:15, services:{water_supply:95, house_happiness:60} }
+		{ hint:"sturdy hut 1x1 by the architect post",    type:BUILDING_HOUSE_STURDY_HUT,       tile:[57, 97], population:7, services:{water_supply:59, house_happiness:60} }
+		{ hint:"sturdy hut 1x1 by the firehouse",         type:BUILDING_HOUSE_STURDY_HUT,       tile:[54, 98], population:7, services:{water_supply:95, house_happiness:60} }
+		{ hint:"sturdy hut 1x1 by the architect post",    type:BUILDING_HOUSE_STURDY_HUT,       tile:[57, 98], population:7, services:{water_supply:59, house_happiness:60} }
+		{ hint:"sturdy hut 1x1 by the bazaar",            type:BUILDING_HOUSE_STURDY_HUT,       tile:[54, 99], population:7, services:{water_supply:95, house_happiness:60} }
+		{ hint:"sturdy hut 2x2 by the bazaar",            type:BUILDING_HOUSE_STURDY_HUT,       tile:[55, 99], size:2, population:10, services:{water_supply:95, house_happiness:60} }
+		{ hint:"sturdy hut 1x1 by the architect post",    type:BUILDING_HOUSE_STURDY_HUT,       tile:[57, 99], population:7, services:{water_supply:59, house_happiness:60} }
+		{ hint:"sturdy hut 1x1 by the bazaar",            type:BUILDING_HOUSE_STURDY_HUT,       tile:[54, 100], population:7, services:{water_supply:95, house_happiness:60} }
+		{ hint:"sturdy hut 1x1 by the architect post",    type:BUILDING_HOUSE_STURDY_HUT,       tile:[57, 100], population:7, services:{water_supply:60, house_happiness:60} }
+		{ hint:"sturdy hut 2x2 by the bazaar",            type:BUILDING_HOUSE_STURDY_HUT,       tile:[54, 101], size:2, population:15, services:{water_supply:96, house_happiness:60} }
+		{ hint:"sturdy hut 2x2 by the bazaar",            type:BUILDING_HOUSE_STURDY_HUT,       tile:[56, 101], size:2, population:15, services:{water_supply:60, house_happiness:60} }
+		{ hint:"sturdy hut 2x2 by the bazaar",            type:BUILDING_HOUSE_STURDY_HUT,       tile:[54, 103], size:2, population:15, services:{water_supply:96, house_happiness:60} }
+		{ hint:"sturdy hut 2x2 by the bazaar",            type:BUILDING_HOUSE_STURDY_HUT,       tile:[56, 103], size:2, population:15, services:{water_supply:62, house_happiness:60} }
+		{ hint:"ferry by the ferry",                      type:BUILDING_FERRY,                  tile:[44, 70], orientation:2 }
+		{ hint:"ferry by the granary",                    type:BUILDING_FERRY,                  tile:[49, 79], orientation:0 }
+		{ hint:"water supply by the firehouse",           type:BUILDING_WATER_SUPPLY,           tile:[55, 90] }
+		{ hint:"firehouse by the water supply",           type:BUILDING_FIREHOUSE,              tile:[54, 91] }
+		{ hint:"architect post by the water supply",      type:BUILDING_ARCHITECT_POST,         tile:[57, 91] }
+		{ hint:"work camp by the work camp",              type:BUILDING_WORK_CAMP,              tile:[54, 88] }
+		{ hint:"work camp by the work camp",              type:BUILDING_WORK_CAMP,              tile:[56, 88] }
+		{ hint:"pomegranates farm by the figs farm",      type:BUILDING_POMEGRANATES_FARM,      tile:[62, 84], progress:351 }
+		{ hint:"figs farm by the pomegranates farm",      type:BUILDING_FIGS_FARM,              tile:[63, 88], progress:38 }
+		{ hint:"roadblock by the work camp",              type:BUILDING_ROADBLOCK,              tile:[59, 87] }
+		{ hint:"granary by the work camp",                type:BUILDING_GRANARY,                tile:[49, 88] }
+		{ hint:"bazaar by the pyramid",                   type:BUILDING_BAZAAR,                 tile:[51, 103] }
+		{ hint:"bazaar by the architect post",            type:BUILDING_BAZAAR,                 tile:[59, 93] }
+	]
+
 	start_message : "message_mission_beni_hasan"
 	selection_title : "Menat Khufu"
 	player_rank : 9

@@ -50,10 +50,50 @@ mission23 { // Thinis — Civil War FIP; != mission1 Dawn
 	herd_points_prey [ [162, 169], [198, 96] ]
 
 	map_buildings [
-		{ hint:"gate in the left wall",     type:BUILDING_DECORATIVE_GATEHOUSE, tile:[138, 170], orientation:GATEHOUSE_ALONG_Y }
-		{ hint:"left wall, above the gate", type:BUILDING_TOWER,                tile:[138, 160] }
-		{ hint:"left wall, below the gate", type:BUILDING_TOWER,                tile:[146, 177] }
+		{ hint:"granary by the hunting lodge",              type:BUILDING_GRANARY,                     tile:[141, 152], stored:[{type:RESOURCE_GAMEMEAT, value:500}] }
+		{ hint:"hunting lodge by the granary",              type:BUILDING_HUNTING_LODGE,               tile:[145, 154], stored:[{type:RESOURCE_GAMEMEAT, value:300}], progress:200 }
+		{ hint:"medium statue by the granary",              type:BUILDING_MEDIUM_STATUE,               tile:[141, 149], orientation:3, variant:0 }
+		{ hint:"medium statue by the hunting lodge",        type:BUILDING_MEDIUM_STATUE,               tile:[145, 149], orientation:1, variant:1 }
+		{ hint:"medium statue by the hunting lodge",        type:BUILDING_MEDIUM_STATUE,               tile:[145, 151], orientation:1, variant:1 }
+		{ hint:"rough cottage 2x2 by the bazaar",           type:BUILDING_HOUSE_ROUGH_COTTAGE,         tile:[145, 140], size:2, population:35, stored:[{type:RESOURCE_GAMEMEAT, value:185}], services:{water_supply:82, temple_osiris:88, house_happiness:70} }
+		{ hint:"gate in the left wall",                     type:BUILDING_DECORATIVE_GATEHOUSE,        tile:[138, 170], orientation:GATEHOUSE_ALONG_Y }
+		{ hint:"left wall, above the gate",                 type:BUILDING_TOWER,                       tile:[138, 160] }
+		{ hint:"left wall, below the gate",                 type:BUILDING_TOWER,                       tile:[146, 177] }
+		{ hint:"rough cottage 1x1 by the police station",   type:BUILDING_HOUSE_ROUGH_COTTAGE,         tile:[145, 142], population:13, stored:[{type:RESOURCE_GAMEMEAT, value:75}], services:{water_supply:81, temple_osiris:88, house_happiness:70} }
+		{ hint:"rough cottage 1x1 by the police station",   type:BUILDING_HOUSE_ROUGH_COTTAGE,         tile:[146, 142], population:13, stored:[{type:RESOURCE_GAMEMEAT, value:75}], services:{water_supply:81, temple_osiris:88, house_happiness:70} }
+		{ hint:"rough cottage 2x2 by the police station",   type:BUILDING_HOUSE_ROUGH_COTTAGE,         tile:[145, 143], size:2, population:35, stored:[{type:RESOURCE_GAMEMEAT, value:185}], services:{water_supply:81, temple_osiris:89, house_happiness:70} }
+		{ hint:"crude hut 2x2 by the granary",              type:BUILDING_HOUSE_CRUDE_HUT,             tile:[135, 177], size:2, population:20, services:{house_happiness:55} }
+		{ hint:"rough cottage 2x2 by the police station",   type:BUILDING_HOUSE_ROUGH_COTTAGE,         tile:[145, 145], size:2, population:38, stored:[{type:RESOURCE_GAMEMEAT, value:208}], services:{water_supply:96, temple_osiris:89, house_happiness:70} }
+		{ hint:"crude hut 1x1 by the granary",              type:BUILDING_HOUSE_CRUDE_HUT,             tile:[132, 173], population:5, services:{house_happiness:55} }
+		{ hint:"crude hut 1x1 by the granary",              type:BUILDING_HOUSE_CRUDE_HUT,             tile:[133, 173], population:5, services:{house_happiness:55} }
+		{ hint:"rough cottage 2x2 by the hunting lodge",    type:BUILDING_HOUSE_ROUGH_COTTAGE,         tile:[145, 147], size:2, population:34, stored:[{type:RESOURCE_GAMEMEAT, value:185}], services:{water_supply:96, temple_osiris:90, house_happiness:61} }
+		{ hint:"crude hut 1x1 by the granary",              type:BUILDING_HOUSE_CRUDE_HUT,             tile:[132, 174], population:5, services:{house_happiness:55} }
+		{ hint:"crude hut 1x1 by the granary",              type:BUILDING_HOUSE_CRUDE_HUT,             tile:[133, 174], population:5, services:{house_happiness:55} }
+		{ hint:"crude hut 2x2 by the granary",              type:BUILDING_HOUSE_CRUDE_HUT,             tile:[132, 170], size:2, population:20, services:{house_happiness:55} }
+		{ hint:"rough cottage 2x2 by the bazaar",           type:BUILDING_HOUSE_ROUGH_COTTAGE,         tile:[141, 140], size:2, population:34, stored:[{type:RESOURCE_GAMEMEAT, value:185}], services:{water_supply:85, temple_osiris:86, house_happiness:70} }
+		{ hint:"rough cottage 1x1 by the bazaar",           type:BUILDING_HOUSE_ROUGH_COTTAGE,         tile:[141, 142], population:13, stored:[{type:RESOURCE_GAMEMEAT, value:75}], services:{water_supply:85, temple_osiris:52, house_happiness:70} }
+		{ hint:"rough cottage 1x1 by the bazaar",           type:BUILDING_HOUSE_ROUGH_COTTAGE,         tile:[142, 142], population:13, stored:[{type:RESOURCE_GAMEMEAT, value:75}], services:{water_supply:85, temple_osiris:52, house_happiness:70} }
+		{ hint:"rough cottage 2x2 by the bazaar",           type:BUILDING_HOUSE_ROUGH_COTTAGE,         tile:[141, 143], size:2, population:33, stored:[{type:RESOURCE_GAMEMEAT, value:155}], services:{water_supply:85, temple_osiris:52, house_happiness:70} }
+		{ hint:"rough cottage 2x2 by the granary",          type:BUILDING_HOUSE_ROUGH_COTTAGE,         tile:[141, 145], size:2, population:29, stored:[{type:RESOURCE_GAMEMEAT, value:156}], services:{water_supply:86, temple_osiris:53, house_happiness:70} }
+		{ hint:"rough cottage 1x1 by the granary",          type:BUILDING_HOUSE_ROUGH_COTTAGE,         tile:[141, 147], population:13, stored:[{type:RESOURCE_GAMEMEAT, value:75}], services:{water_supply:86, temple_osiris:53, house_happiness:70} }
+		{ hint:"rough cottage 1x1 by the granary",          type:BUILDING_HOUSE_ROUGH_COTTAGE,         tile:[142, 147], population:13, stored:[{type:RESOURCE_GAMEMEAT, value:74}], services:{water_supply:86, temple_osiris:53, house_happiness:70} }
+		{ hint:"rough cottage 1x1 by the granary",          type:BUILDING_HOUSE_ROUGH_COTTAGE,         tile:[141, 148], population:13, stored:[{type:RESOURCE_GAMEMEAT, value:75}], services:{water_supply:87, temple_osiris:54, house_happiness:70} }
+		{ hint:"rough cottage 1x1 by the granary",          type:BUILDING_HOUSE_ROUGH_COTTAGE,         tile:[142, 148], population:13, stored:[{type:RESOURCE_GAMEMEAT, value:74}], services:{water_supply:87, temple_osiris:54, house_happiness:70} }
+		{ hint:"bazaar by the firehouse",                   type:BUILDING_BAZAAR,                      tile:[143, 140], stored:[{type:RESOURCE_GAMEMEAT, value:33}] }
+		{ hint:"firehouse by the architect post",           type:BUILDING_FIREHOUSE,                   tile:[148, 140] }
+		{ hint:"architect post by the firehouse",           type:BUILDING_ARCHITECT_POST,              tile:[148, 141] }
+		{ hint:"police station by the architect post",      type:BUILDING_POLICE_STATION,              tile:[148, 142] }
+		{ hint:"large statue by the bazaar",                type:BUILDING_LARGE_STATUE,                tile:[144, 136], orientation:2, variant:0 }
+		{ hint:"large statue by the bazaar",                type:BUILDING_LARGE_STATUE,                tile:[140, 136], orientation:2, variant:0 }
+		{ hint:"temple complex osiris by the bazaar",       type:BUILDING_TEMPLE_COMPLEX_OSIRIS,       tile:[135, 138], orientation:2 }
+		{ hint:"family mansion by the water supply",        type:BUILDING_FAMILY_MANSION,              tile:[149, 159] }
+		{ hint:"water supply by the family mansion",        type:BUILDING_WATER_SUPPLY,                tile:[149, 157] }
+		{ hint:"small statue by the granary",               type:BUILDING_SMALL_STATUE,                tile:[136, 173], orientation:3, variant:1 }
+		{ hint:"small statue by the granary",               type:BUILDING_SMALL_STATUE,                tile:[136, 171], orientation:3, variant:1 }
+		{ hint:"altar amon of the temple complex osiris",   type:BUILDING_TEMPLE_COMPLEX_ALTAR_AMON,   tile:[136, 144] }
+		{ hint:"oracle thoth of the temple complex osiris", type:BUILDING_TEMPLE_COMPLEX_ORACLE_THOTH, tile:[135, 140] }
 	]
+	start_ratings { culture : 5 }
 
 	start_message : "message_mission_thinis"
 	selection_title : "Thinis"
