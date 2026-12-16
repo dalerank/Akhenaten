@@ -48,7 +48,10 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _active = true;
     _imports_paused = false;
     _defending = false;
+    _labor_focused = false;
+    _monument_supplied = false;
     _shortage_days = 0;
+    _idle_days = 0;
     _day = 0;
     _damage.clear();
     _resting.clear();
@@ -152,7 +155,11 @@ void reference_governor_t::check_labour(reference_playthrough_t& ref) {
         return;
     }
     const auto& labor = city_labor();
-    const bool shortage = labor.workers_needed > 0 && labor.unemployment_percentage <= _rules.shortage_unemployment;
+    auto& stats = city_building_stats();
+    const int lots = stats.count_total(BUILDING_HOUSE_VACANT_LOT) - stats.count_active(BUILDING_HOUSE_VACANT_LOT);
+    const bool settled = !_rules.shortage_max_lots || lots <= _rules.shortage_max_lots;
+    const bool shortage
+      = settled && labor.workers_needed > 0 && labor.unemployment_percentage <= _rules.shortage_unemployment;
     _shortage_days = shortage ? _shortage_days + 1 : 0;
     if (_shortage_days < _rules.shortage_days) {
         return;
@@ -162,6 +169,49 @@ void reference_governor_t::check_labour(reference_playthrough_t& ref) {
     if (!row.empty()) {
         report(ref, "shortage", "released %s unfilled=%d", row.c_str(), labor.workers_needed);
     }
+}
+
+void reference_governor_t::check_jobs(reference_playthrough_t& ref) {
+    if (!_rules.jobs_days) {
+        return;
+    }
+    const int unemployment = city_labor().unemployment_percentage;
+    const bool idle = unemployment >= _rules.jobs_unemployment && city_finance().treasury() >= _rules.jobs_funds;
+    _idle_days = idle ? _idle_days + 1 : 0;
+    if (_idle_days < _rules.jobs_days) {
+        return;
+    }
+    _idle_days = 0;
+    const xstring row = ref.release_reserve("jobs");
+    if (!row.empty()) {
+        report(ref, "jobs", "released %s unemployment=%d funds=%d", row.c_str(), unemployment,
+          (int)city_finance().treasury());
+    }
+}
+
+void reference_governor_t::check_labor_focus(reference_playthrough_t& ref) {
+    if (_rules.labor_focus.empty() || city_population().current < _rules.labor_focus_people) {
+        return;
+    }
+    int needed = 0;
+    int allocated = 0;
+    for (const labor_category& category : city_labor().categories) {
+        needed += category.workers_needed;
+        allocated += category.workers_allocated;
+    }
+    const int missing = calc_percentage(needed - allocated, needed);
+    const bool focus
+      = _labor_focused ? missing <= _rules.labor_focus_drop : missing > 0 && missing <= _rules.labor_focus_below;
+    if (focus == _labor_focused) {
+        return;
+    }
+    _labor_focused = focus;
+    int rank = 0;
+    for (const int category : _rules.labor_focus) {
+        ++rank;
+        events::emit(event_player_set_labor_priority{category, focus ? rank : 0});
+    }
+    report(ref, "labour", "%s missing=%d%%", focus ? "focus" : "no focus", missing);
 }
 
 void reference_governor_t::check_defense(reference_playthrough_t& ref) {
@@ -435,7 +485,7 @@ e_building_type reference_governor_t::house_need(building_house& house) const {
     if (missing.health) {
         return BUILDING_PHYSICIAN;
     }
-    if (missing.food && !house.runtime_data().bazaar_access) {
+    if (missing.food && !house.runtime_data().bazaar_access && city_resource().granary_total_stored > 0) {
         return BUILDING_BAZAAR;
     }
     return BUILDING_NONE;
@@ -482,7 +532,7 @@ void reference_governor_t::place_service(reference_playthrough_t& ref, const nee
     const e_building_type type = need.type;
     const tile2i center = need_center(need);
     const int radius = _rules.zones.empty() ? _rules.services_radius / 2 : _rules.services_radius;
-    const int bid = ref.place_near(type, center, radius, "services");
+    const int bid = ref.place_near(type, center, radius, "services", true);
     bool known = false;
     for (placed_t& placed : _placed) {
         if (placed.type == type) {
@@ -647,6 +697,29 @@ void reference_governor_t::check_health(reference_playthrough_t& ref) {
       e_building_type_tokens.name(sick.healer), sick.tile.x(), sick.tile.y(), sick.risk);
 }
 
+void reference_governor_t::check_monument_export(reference_playthrough_t& ref) {
+    if (!_rules.monument_funds_high) {
+        return;
+    }
+    const int funds = city_finance().treasury();
+    const bool supplied = funds >= (_monument_supplied ? _rules.monument_funds_low : _rules.monument_funds_high);
+    if (supplied != _monument_supplied) {
+        _monument_supplied = supplied;
+        report(ref, "monument", "%s funds=%d", supplied ? "supply" : "export", funds);
+    }
+    const svector<e_resource, 8>& asked = _requests.wanted();
+    for (size_t i = 0; i < ref._data.plan.size(); ++i) {
+        const reference_row_t& row = ref._data.plan[i];
+        if (row.action != "export" || !ref._rows[i].done
+            || std::find(asked.begin(), asked.end(), row.resource) != asked.end()) {
+            continue;
+        }
+        const bool keep = supplied && monument_missing(row.resource) > 0;
+        city_resource_handle handle{row.resource};
+        handle.change_trading_amount((keep ? _rules.monument_export_keep : row.amount) - handle.trading_amount());
+    }
+}
+
 void reference_governor_t::check_requests(reference_playthrough_t& ref) {
     const svector<e_resource, 8> before = _requests.wanted();
     const e_resource sent = _requests.answer(_rules.care);
@@ -742,6 +815,8 @@ void reference_governor_t::monthly(reference_playthrough_t& ref) {
     if (!relieve_people(ref)) {
         check_tax(ref);
     }
+    check_labor_focus(ref);
+    check_monument_export(ref);
     if (!_rules.services_every) {
         return;
     }
@@ -771,6 +846,7 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
     }
     check_funds(ref);
     check_labour(ref);
+    check_jobs(ref);
     check_defense(ref);
     check_trade(ref);
 }

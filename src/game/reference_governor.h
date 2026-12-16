@@ -28,6 +28,17 @@ struct reference_governor_rules_t {
     int reclear_ruins;
     int shortage_unemployment;
     int shortage_days;
+    int shortage_max_lots;
+    int jobs_unemployment;
+    int jobs_days;
+    int jobs_funds;
+    svector<int, 4> labor_focus;
+    int labor_focus_people;
+    int labor_focus_below;
+    int labor_focus_drop;
+    int monument_funds_low;
+    int monument_funds_high;
+    int monument_export_keep;
     int import_pause_below;
     int import_resume_above;
     int defend_city;
@@ -60,11 +71,13 @@ struct reference_governor_rules_t {
     svector<reference_zone_t, 16> zones;
 };
 ANK_CONFIG_STRUCT(reference_governor_rules_t, fire_cover_radius, collapse_cover_radius, place_radius, reclear_ruins,
-  shortage_unemployment, shortage_days, import_pause_below, import_resume_above, defend_city, defend_min_morale,
-  retarget_distance, trade_priority, starving_houses, trade_hold_months, keep_food_imports, services_every,
-  services_min_funds, services_cooldown, services_radius, services_patience, tax_min_houses, tax_min, tax_max,
-  tax_raise_below, tax_lower_above, camps_every, camps_max, camps_min_funds, camps_min_unemployment, camps_radius, care,
-  site, income, beauty, temple, zones)
+  shortage_unemployment, shortage_days, shortage_max_lots, jobs_unemployment, jobs_days, jobs_funds, labor_focus,
+  labor_focus_people, labor_focus_below, labor_focus_drop, monument_funds_low, monument_funds_high,
+  monument_export_keep, import_pause_below, import_resume_above, defend_city, defend_min_morale, retarget_distance,
+  trade_priority, starving_houses, trade_hold_months, keep_food_imports, services_every, services_min_funds,
+  services_cooldown, services_radius, services_patience, tax_min_houses, tax_min, tax_max, tax_raise_below,
+  tax_lower_above, camps_every, camps_max, camps_min_funds, camps_min_unemployment, camps_radius, care, site, income,
+  beauty, temple, zones)
 
 class reference_playthrough_t;
 struct reference_row_t;
@@ -107,6 +120,9 @@ private:
     void cover_damage(reference_playthrough_t& ref, const damage_t& damage);
     void check_funds(reference_playthrough_t& ref);
     void check_labour(reference_playthrough_t& ref);
+    void check_jobs(reference_playthrough_t& ref);
+    void check_labor_focus(reference_playthrough_t& ref);
+    void check_monument_export(reference_playthrough_t& ref);
     void check_defense(reference_playthrough_t& ref);
     void check_trade(reference_playthrough_t& ref);
     int import_route(e_resource resource) const;
@@ -153,7 +169,10 @@ private:
     bool _active = false;
     bool _imports_paused = false;
     bool _defending = false;
+    bool _labor_focused = false;
+    bool _monument_supplied = false;
     int _shortage_days = 0;
+    int _idle_days = 0;
     int _day = 0;
     svector<damage_t, 32> _damage;
     svector<int, 8> _resting;
