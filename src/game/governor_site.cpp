@@ -8,14 +8,21 @@
 #include "city/city_population.h"
 #include "city/city_resource.h"
 #include "core/calc.h"
+#include "game/governor_income.h"
 #include "grid/grid.h"
 #include "grid/road_access.h"
+#include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "scenario/scenario.h"
 
 #include <algorithm>
 
 static constexpr int NEW_HOUSE_PEOPLE = 5;
+static const vec2i ROAD_SIDES[] = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
+
+tile2i governor_site_t::moved(tile2i tile, int dx, int dy) {
+    return tile2i(tile.x() + dx, tile.y() + dy);
+}
 
 bool governor_site_t::clear(tile2i tile) {
     return !map_terrain_is(tile, TERRAIN_NOT_CLEAR | TERRAIN_FLOODPLAIN);
@@ -43,13 +50,14 @@ bool governor_site_t::wants_granary() const {
 
 bool governor_site_t::wants_food() const {
     return _rules.food_months > 0 && city_resource().food_supply_months < _rules.food_months
-           && city_building_stats().count_total(BUILDING_GRANARY) > 0 && food_staffed();
+           && city_building_stats().count_total(BUILDING_GRANARY) > 0
+           && staffed(_rules.food_sources, _rules.food_people);
 }
 
-bool governor_site_t::food_staffed() const {
+bool governor_site_t::staffed(const svector<e_building_type, 8>& types, int people) {
     int producers = 0;
     int idle = 0;
-    for (const e_building_type type : _rules.food_sources) {
+    for (const e_building_type type : types) {
         buildings_valid_do(
           [&](building& b) {
               producers += b.is_main();
@@ -57,7 +65,7 @@ bool governor_site_t::food_staffed() const {
           },
           type);
     }
-    const int enough = _rules.food_people ? 1 + city_population().current / _rules.food_people : producers + 1;
+    const int enough = people ? 1 + city_population().current / people : producers + 1;
     return !idle && producers < enough;
 }
 
@@ -71,7 +79,7 @@ governor_site_t::frontage_t governor_site_t::frontage(tile2i road) const {
                 continue;
             }
             ++total.lots;
-            total.water += map_terrain_is(tile, TERRAIN_GROUNDWATER) && map_has_road_access(tile, 1);
+            total.water += map_terrain_is(tile, TERRAIN_GROUNDWATER);
         }
     }
     return total;
@@ -106,7 +114,7 @@ int governor_site_t::food_distance(tile2i road) const {
     return best;
 }
 
-tile2i governor_site_t::find_center() const {
+tile2i governor_site_t::find_center(const governor_income_t& income) const {
     const int wanted = population_target() / NEW_HOUSE_PEOPLE;
     tile2i best = tile2i::invalid;
     int best_lots = 0;
@@ -122,7 +130,7 @@ tile2i governor_site_t::find_center() const {
             if (!found.water || lots < best_lots) {
                 continue;
             }
-            const int distance = food_distance(tile);
+            const int distance = std::max(food_distance(tile), income.distance(tile));
             const int food = distance < 0 ? 0 : std::max(distance, _rules.food_gap);
             if (best.valid() && lots == best_lots && food >= best_food) {
                 continue;
@@ -146,6 +154,105 @@ tile2i governor_site_t::step_towards(tile2i from, tile2i to, int distance) {
 tile2i governor_site_t::food_site(e_building_type type, tile2i homes) const {
     const tile2i food = scenario().building_allowed(type) ? food_tile(type, homes) : tile2i::invalid;
     return food.valid() ? step_towards(homes, food, _rules.food_reach) : food;
+}
+
+bool governor_site_t::fits(tile2i tile, int size) {
+    if (!map_grid_is_inside(tile, vec2i{size, size})) {
+        return false;
+    }
+    for (int i = 0; i < size * size; ++i) {
+        const tile2i part = moved(tile, i % size, i / size);
+        if (!clear(part) || !map_grid_is_inside_building_area(part)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+governor_site_t::road_t governor_site_t::road_to(tile2i site, int size) const {
+    road_t road;
+    if (map_has_road_access(site, size)) {
+        return road;
+    }
+    for (int y = 0; y < map_grid_height(); ++y) {
+        for (int x = 0; x < map_grid_width(); ++x) {
+            const tile2i tile(x, y);
+            if (map_terrain_is(tile, TERRAIN_ROAD)
+                && (!road.from.valid() || calc_maximum_distance(site, tile) < calc_maximum_distance(site, road.from))) {
+                road.from = tile;
+            }
+        }
+    }
+    if (!road.from.valid() || !routing().calculate_distances_for_building(ROUTED_BUILDING_ROAD, road.from)) {
+        return {};
+    }
+    int shortest = _rules.road_reach + 1;
+    for (int i = 0; i < size; ++i) {
+        for (const tile2i tile : {tile2i(site.x() + i, site.y() - 1), tile2i(site.x() + i, site.y() + size),
+               tile2i(site.x() - 1, site.y() + i), tile2i(site.x() + size, site.y() + i)}) {
+            const int length = fits(tile, 1) ? routing().distance(tile) : 0;
+            if (length > 0 && length < shortest) {
+                shortest = length;
+                road.to = tile;
+            }
+        }
+    }
+    return road.to.valid() ? road : road_t{};
+}
+
+bool governor_site_t::venue_corner(tile2i tile) {
+    if (!clear(tile)) {
+        return false;
+    }
+    for (const vec2i side : ROAD_SIDES) {
+        const vec2i turn{-side.y, side.x};
+        if (map_terrain_is(moved(tile, side.x, side.y), TERRAIN_ROAD)
+            && map_terrain_is(moved(tile, turn.x, turn.y), TERRAIN_ROAD)
+            && map_terrain_is(moved(tile, side.x + turn.x, side.y + turn.y), TERRAIN_ROAD)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool governor_site_t::keeps_free(e_building_type type, tile2i tile) const {
+    return _rules.street_length > 0 && type != BUILDING_BOOTH && venue_corner(tile);
+}
+
+governor_site_t::road_t governor_site_t::side_street(tile2i center) const {
+    road_t best;
+    int best_score = 0;
+    auto run = [&](tile2i from, vec2i side) {
+        int length = 0;
+        while (length < _rules.street_length && fits(moved(from, side.x * (length + 1), side.y * (length + 1)), 1)) {
+            ++length;
+        }
+        return length;
+    };
+    for (int dy = -_rules.housing_radius; dy <= _rules.housing_radius && _rules.street_length; ++dy) {
+        for (int dx = -_rules.housing_radius; dx <= _rules.housing_radius; ++dx) {
+            const tile2i tile = moved(center, dx, dy);
+            if (!map_grid_is_inside(tile, vec2i{1, 1})) {
+                continue;
+            }
+            if (venue_corner(tile)) {
+                return {};
+            }
+            if (!map_terrain_is(tile, TERRAIN_ROAD)) {
+                continue;
+            }
+            for (const vec2i side : {vec2i{1, 0}, vec2i{0, 1}}) {
+                const int back = run(tile, {-side.x, -side.y});
+                const int ahead = run(tile, side);
+                const int score = (back + ahead) * _rules.housing_radius - calc_maximum_distance(center, tile);
+                if (back + ahead >= _rules.street_length && score > best_score) {
+                    best_score = score;
+                    best = {moved(tile, -side.x * back, -side.y * back), moved(tile, side.x * ahead, side.y * ahead)};
+                }
+            }
+        }
+    }
+    return best;
 }
 
 tile2i governor_site_t::granary_site(tile2i homes) const {

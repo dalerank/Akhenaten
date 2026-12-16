@@ -16,9 +16,13 @@ struct governor_site_rules_t {
     int food_people;
     int retry_days;
     svector<e_building_type, 8> food_sources;
+    int road_reach;
+    int street_length;
 };
 ANK_CONFIG_STRUCT(governor_site_rules_t, housing_room, housing_radius, housing_population, food_gap, food_reach,
-  food_months, food_days, food_people, retry_days, food_sources)
+  food_months, food_days, food_people, retry_days, food_sources, road_reach, street_length)
+
+class governor_income_t;
 
 class governor_site_t {
 public:
@@ -31,10 +35,21 @@ public:
     bool wants_granary() const;
     bool wants_food() const;
 
-    tile2i find_center() const;
+    tile2i find_center(const governor_income_t& income) const;
     tile2i food_tile(e_building_type type, tile2i from) const;
     tile2i food_site(e_building_type type, tile2i homes) const;
     tile2i granary_site(tile2i homes) const;
+
+    struct road_t {
+        tile2i from = tile2i::invalid;
+        tile2i to = tile2i::invalid;
+    };
+    road_t road_to(tile2i site, int size) const;
+    road_t side_street(tile2i center) const;
+    bool keeps_free(e_building_type type, tile2i tile) const;
+
+    static bool staffed(const svector<e_building_type, 8>& types, int people);
+    static bool fits(tile2i tile, int size);
 
 private:
     struct frontage_t {
@@ -44,7 +59,8 @@ private:
 
     frontage_t frontage(tile2i road) const;
     int food_distance(tile2i road) const;
-    bool food_staffed() const;
+    static bool venue_corner(tile2i tile);
+    static tile2i moved(tile2i tile, int dx, int dy);
     static bool clear(tile2i tile);
     static bool grows_here(e_building_type type);
     static tile2i step_towards(tile2i from, tile2i to, int distance);

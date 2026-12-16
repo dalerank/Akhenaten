@@ -6,7 +6,9 @@
 #include "core/svector.h"
 #include "core/point.h"
 #include "core/xstring.h"
+#include "game/governor_beauty.h"
 #include "game/governor_care.h"
+#include "game/governor_income.h"
 #include "game/governor_site.h"
 #include "game/resource.h"
 
@@ -39,6 +41,7 @@ struct reference_governor_rules_t {
     int services_min_funds;
     int services_cooldown;
     int services_radius;
+    int services_patience;
     int tax_min_houses;
     int tax_min;
     int tax_max;
@@ -51,15 +54,17 @@ struct reference_governor_rules_t {
     int camps_radius;
     governor_care_rules_t care;
     governor_site_rules_t site;
+    governor_income_rules_t income;
+    governor_beauty_rules_t beauty;
     e_building_type temple;
     svector<reference_zone_t, 16> zones;
 };
 ANK_CONFIG_STRUCT(reference_governor_rules_t, fire_cover_radius, collapse_cover_radius, place_radius, reclear_ruins,
   shortage_unemployment, shortage_days, import_pause_below, import_resume_above, defend_city, defend_min_morale,
   retarget_distance, trade_priority, starving_houses, trade_hold_months, keep_food_imports, services_every,
-  services_min_funds, services_cooldown, services_radius, tax_min_houses, tax_min, tax_max, tax_raise_below,
-  tax_lower_above, camps_every, camps_max, camps_min_funds, camps_min_unemployment, camps_radius, care, site, temple,
-  zones)
+  services_min_funds, services_cooldown, services_radius, services_patience, tax_min_houses, tax_min, tax_max,
+  tax_raise_below, tax_lower_above, camps_every, camps_max, camps_min_funds, camps_min_unemployment, camps_radius, care,
+  site, income, beauty, temple, zones)
 
 class reference_playthrough_t;
 struct reference_row_t;
@@ -75,6 +80,7 @@ public:
 
     bool reclears_ruins() const { return _active && _rules.reclear_ruins; }
     bool one_building_per_day() const { return _active && _rules.site.housing_room; }
+    bool keeps_free(e_building_type type, tile2i tile) const;
     bool holds_import(e_resource resource) const;
     bool in_zone(xstring kind, tile2i tile, int size) const;
 
@@ -120,6 +126,10 @@ private:
     void check_damage(reference_playthrough_t& ref);
     void check_housing(reference_playthrough_t& ref);
     void check_food(reference_playthrough_t& ref);
+    void check_street(reference_playthrough_t& ref);
+    void check_income(reference_playthrough_t& ref);
+    void check_beauty(reference_playthrough_t& ref);
+    bool build_road(reference_playthrough_t& ref, const governor_site_t::road_t& road, pcstr reason);
     void build_site(reference_playthrough_t& ref, e_building_type type, tile2i center, int radius, int& next_day,
       int days);
     void place_service(reference_playthrough_t& ref, const need_t& need);
@@ -129,9 +139,15 @@ private:
     int zone_of(xstring kind, tile2i tile, int size) const;
     e_building_type house_need(building_house& house) const;
     bool cooling_down(e_building_type type) const;
+    bool overdue(e_building_type type) const;
 
     template <typename... Args>
-    void report(reference_playthrough_t& ref, pcstr rule, pcstr fmt, const Args&... args) const;
+    void report(reference_playthrough_t& ref, pcstr rule, pcstr fmt, const Args&... args) const {
+        bstring256 what;
+        what.printf(fmt, args...);
+        write_report(ref, rule, what.c_str());
+    }
+    void write_report(reference_playthrough_t& ref, pcstr rule, pcstr what) const;
 
     reference_governor_rules_t _rules = {};
     bool _active = false;
@@ -157,4 +173,7 @@ private:
     int _next_housing_day = 0;
     int _next_granary_day = 0;
     int _next_food_day = 0;
+    int _next_street_day = 0;
+    int _next_income_day = 0;
+    int _next_beauty_day = 0;
 };

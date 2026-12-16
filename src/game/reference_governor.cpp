@@ -37,12 +37,9 @@ static void reference_governor_subscribe_events() {
 }
 static events::session_subscriber g_reference_governor_session(&reference_governor_subscribe_events);
 
-template <typename... Args>
-void reference_governor_t::report(reference_playthrough_t& ref, pcstr rule, pcstr fmt, const Args&... args) const {
-    bstring256 what;
-    what.printf(fmt, args...);
+void reference_governor_t::write_report(reference_playthrough_t& ref, pcstr rule, pcstr what) const {
     bstring512 line;
-    line.printf("gov %s %s %s", rule, what.c_str(), ref.date().c_str());
+    line.printf("gov %s %s %s", rule, what, ref.date().c_str());
     ref.log_text(line.c_str());
 }
 
@@ -71,6 +68,9 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _next_housing_day = 0;
     _next_granary_day = 0;
     _next_food_day = 0;
+    _next_street_day = 0;
+    _next_income_day = 0;
+    _next_beauty_day = 0;
 }
 
 void reference_governor_t::stop() {
@@ -120,6 +120,10 @@ void reference_governor_t::cover_damage(reference_playthrough_t& ref, const dama
     } else {
         report(ref, rule, "no_site for %d,%d", damage.tile.x(), damage.tile.y());
     }
+}
+
+bool reference_governor_t::keeps_free(e_building_type type, tile2i tile) const {
+    return _active && governor_site_t(_rules.site).keeps_free(type, tile);
 }
 
 bool reference_governor_t::holds_import(e_resource resource) const {
@@ -396,6 +400,15 @@ bool reference_governor_t::cooling_down(e_building_type type) const {
     return false;
 }
 
+bool reference_governor_t::overdue(e_building_type type) const {
+    for (const placed_t& placed : _placed) {
+        if (placed.type == type) {
+            return _rules.services_patience > 0 && _day - placed.day >= _rules.services_patience;
+        }
+    }
+    return false;
+}
+
 e_building_type reference_governor_t::house_need(building_house& house) const {
     house_demands demands = {};
     house.has_required_goods_and_services(1, &demands);
@@ -406,6 +419,9 @@ e_building_type reference_governor_t::house_need(building_house& house) const {
     }
     if (missing.entertainment) {
         return stats.count_total(BUILDING_JUGGLER_SCHOOL) ? BUILDING_BOOTH : BUILDING_JUGGLER_SCHOOL;
+    }
+    if (missing.more_entertainment && !scenario().building_allowed(BUILDING_CONSERVATORY)) {
+        return house.runtime_data().booth_juggler ? BUILDING_NONE : BUILDING_BOOTH;
     }
     if (missing.more_entertainment) {
         return stats.count_total(BUILDING_CONSERVATORY) ? BUILDING_BANDSTAND : BUILDING_CONSERVATORY;
@@ -427,7 +443,7 @@ e_building_type reference_governor_t::house_need(building_house& house) const {
 
 void reference_governor_t::add_need(svector<need_t, 32>& needs, e_building_type type, int zone, tile2i tile) const {
     if (type == BUILDING_NONE || cooling_down(type) || !scenario().building_allowed(type)
-        || (_rules.zones.empty() && covered(tile, type, _rules.services_radius / 2))) {
+        || (_rules.zones.empty() && !overdue(type) && covered(tile, type, _rules.services_radius / 2))) {
         return;
     }
     for (need_t& need : needs) {
@@ -664,6 +680,12 @@ void reference_governor_t::check_damage(reference_playthrough_t& ref) {
 void reference_governor_t::build_site(reference_playthrough_t& ref, e_building_type type, tile2i center, int radius,
   int& next_day, int days) {
     const int bid = ref.place_near(type, center, radius, "", true);
+    if (!bid && _rules.site.road_reach && type != BUILDING_HOUSE_VACANT_LOT) {
+        const int size = building_static_params::get(type).building_size;
+        if (build_road(ref, governor_site_t(_rules.site).road_to(center, size), e_building_type_tokens.name(type))) {
+            return;
+        }
+    }
     next_day = _day + (bid ? days : _rules.site.retry_days);
     const tile2i tile = bid ? building_get(bid)->tile : center;
     report(ref, "site", "%s %s at %d,%d pop=%d/%d room=%d food_months=%d", bid ? "placed" : "no_site",
@@ -678,7 +700,7 @@ void reference_governor_t::check_housing(reference_playthrough_t& ref) {
         return;
     }
     if (!_center.valid()) {
-        _center = site.find_center();
+        _center = site.find_center(governor_income_t(_rules.income));
         report(ref, "site", "center %d,%d", _center.x(), _center.y());
     }
     if (!_center.valid()) {
@@ -739,7 +761,8 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
     static constexpr job jobs[]
       = {&reference_governor_t::check_services, &reference_governor_t::check_camps, &reference_governor_t::check_square,
         &reference_governor_t::check_gods, &reference_governor_t::check_health, &reference_governor_t::check_requests,
-        &reference_governor_t::check_damage, &reference_governor_t::check_food, &reference_governor_t::check_housing};
+        &reference_governor_t::check_damage, &reference_governor_t::check_street, &reference_governor_t::check_food,
+        &reference_governor_t::check_income, &reference_governor_t::check_housing, &reference_governor_t::check_beauty};
     for (const job run : jobs) {
         if (one_building_per_day() && ref.built_today()) {
             break;

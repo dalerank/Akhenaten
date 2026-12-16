@@ -501,7 +501,7 @@ bool reference_playthrough_t::reaches_road(e_building_type type, tile2i tile, in
     if (type == BUILDING_HOUSE_VACANT_LOT) {
         return map_closest_road_within_radius(tile, size, governor_site_t::HOUSE_ROAD_DISTANCE).valid();
     }
-    return map_has_road_access(tile, size);
+    return building_static_params::get(type).flags.no_road_access || map_has_road_access(tile, size);
 }
 
 int reference_playthrough_t::place_near(e_building_type type, tile2i center, int radius, xstring zone,
@@ -524,8 +524,9 @@ int reference_playthrough_t::place_near(e_building_type type, tile2i center, int
                     continue;
                 }
                 bool planned = false;
-                for (int i = 0; i < size * size && spare_plan && !planned; ++i) {
-                    planned = planned_at(tile2i(tile.x() + i % size, tile.y() + i / size));
+                for (int i = 0; i < size * size && !planned; ++i) {
+                    const tile2i part(tile.x() + i % size, tile.y() + i / size);
+                    planned = (spare_plan && planned_at(part)) || _governor.keeps_free(type, part);
                 }
                 if (planned) {
                     continue;
