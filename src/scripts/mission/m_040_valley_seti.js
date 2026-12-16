@@ -34,7 +34,14 @@ mission40 { // Seti in the Valley — Tomb for a Pharaoh
 	herd_points_predator [ [216, 111], [87, 67], [60, 83], [88, 164] ]
 
 	map_buildings [
-		{ hint:"gate in the lower left wall", type:BUILDING_DECORATIVE_GATEHOUSE, tile:[112, 117], orientation:GATEHOUSE_ALONG_X }
+		{ hint:"ferry by the ferry",                 type:BUILDING_FERRY,                tile:[166, 101], orientation:1 }
+		{ hint:"ferry by the ferry",                 type:BUILDING_FERRY,                tile:[175, 98], orientation:3 }
+		{ hint:"temple complex ra by the temple ra", type:BUILDING_TEMPLE_COMPLEX_RA,    tile:[113, 102], orientation:2 }
+		{ hint:"temple ra by the architect post",    type:BUILDING_TEMPLE_RA,            tile:[118, 112] }
+		{ hint:"architect post by the temple ra",    type:BUILDING_ARCHITECT_POST,       tile:[115, 115] }
+		{ hint:"gate in the lower left wall",        type:BUILDING_DECORATIVE_GATEHOUSE, tile:[112, 117], orientation:GATEHOUSE_ALONG_X }
+		{ hint:"large statue by the temple ra",      type:BUILDING_LARGE_STATUE,         tile:[124, 114], orientation:1, variant:0 }
+		{ hint:"large statue by the temple ra",      type:BUILDING_LARGE_STATUE,         tile:[124, 110], orientation:1, variant:0 }
 	]
 
 	start_message : "message_mission_seti_valley"

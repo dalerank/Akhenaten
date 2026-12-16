@@ -68,6 +68,8 @@
             <span><strong>loan</strong> 4 000</span>
             <span><strong>debt</strong> 7%</span>
           </div></dd>
+          <dt>Start city</dt>
+          <dd>3× decorative gatehouse, dynasty mansion, 11× tower. Placed when the mission starts, as in the original mission1.pak; a save from an older version gets the ones that still fit once when it is loaded.</dd>
           <dt>Deities</dt><dd>Ra (2) · Ptah · Bast</dd>
           <dt>Trade</dt><dd>Rome (weapons) · Athens · Enkomi (marble) · Knossos · Tyre · Gaza · Pwenet · Iunet · Men-nefer · Bahariya · Serabit Khadim</dd>
           <dt>Previous</dt><dd><a href="maritis.html">Maritis (50)</a></dd>
@@ -107,7 +109,7 @@
           <summary>Mission script</summary>
           <div class="details-body">
             <p><span class="file-ref">src/scripts/mission/m_051_alexandria_3.js</span></p>
-            <p>Raids: <code>mission51_on_request_cleared</code> (line 1238) schedules pak i=39 (×2 warships, pak <code>phrase_var</code>) on each refusal of pak i=5 (<code>tag_id : 1005</code>, line 228), 6 months on (its <code>time.year</code>); <code>mission51_raids</code> (line 1245) runs it through <code>mission_raids_month</code> (<span class="file-ref">src/scripts/missions.js</span>:305): the OG warnings, then the attack 12 months later. Its <code>events[]</code> slot (line 771) is <code>EVENT_TYPE_NONE</code> so the other indexes keep.</p>
+            <p>Raids: <code>mission51_on_request_cleared</code> (line 1239) schedules pak i=39 (×2 warships, pak <code>phrase_var</code>) on each refusal of pak i=5 (<code>tag_id : 1005</code>, line 229), 6 months on (its <code>time.year</code>); <code>mission51_raids</code> (line 1246) runs it through <code>mission_raids_month</code> (<span class="file-ref">src/scripts/missions.js</span>:305): the OG warnings, then the attack 12 months later. Its <code>events[]</code> slot (line 772) is <code>EVENT_TYPE_NONE</code> so the other indexes keep.</p>
             <p><code>map_file</code>: <span class="file-ref">data/maps/m_051_alexandria_3.map</span>. Empire id <strong>0</strong>, <code>map_background</code> pack empire id 26. Full <code>hide_pak_*</code>: cities ×19, routes ×13 (1–13), ornaments ×8, texts ×16. SKIP empty map_obj idx=8. Dump 2026-08-01 Cleop. Rank 10. <code>next_mission: 52</code>. Enemy <code>ENEMY_9_PERSIAN</code>.</p>
           </div>
         </details>

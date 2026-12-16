@@ -42,6 +42,7 @@ mission11 { // Serabit Khadim — The Bedouin of the East
 
 	map_buildings [
 		{ hint:"gate on the road", type:BUILDING_DECORATIVE_GATEHOUSE, tile:[37, 75], orientation:GATEHOUSE_ALONG_X }
+		{ hint:"large statue",     type:BUILDING_LARGE_STATUE,         tile:[53, 57], orientation:1, variant:1 }
 	]
 
 	start_message : "message_mission_serabit_khadim"
