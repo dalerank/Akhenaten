@@ -7,6 +7,7 @@
 
 struct governor_site_rules_t {
     int housing_room;
+    int housing_margin;
     int housing_radius;
     int housing_population;
     int food_gap;
@@ -19,8 +20,8 @@ struct governor_site_rules_t {
     int road_reach;
     int street_length;
 };
-ANK_CONFIG_STRUCT(governor_site_rules_t, housing_room, housing_radius, housing_population, food_gap, food_reach,
-  food_months, food_days, food_people, retry_days, food_sources, road_reach, street_length)
+ANK_CONFIG_STRUCT(governor_site_rules_t, housing_room, housing_margin, housing_radius, housing_population, food_gap,
+  food_reach, food_months, food_days, food_people, retry_days, food_sources, road_reach, street_length)
 
 class governor_income_t;
 

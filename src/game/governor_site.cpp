@@ -39,7 +39,8 @@ int governor_site_t::population_target() const {
 
 bool governor_site_t::wants_housing() const {
     const auto& population = city_population();
-    return _rules.housing_room > 0 && population.current + population.room_in_houses < population_target()
+    return _rules.housing_room > 0
+           && population.current + population.room_in_houses < population_target() + _rules.housing_margin
            && population.room_in_houses < _rules.housing_room && scenario().building_allowed(BUILDING_HOUSE_VACANT_LOT);
 }
 

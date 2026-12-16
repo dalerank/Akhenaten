@@ -16,6 +16,7 @@ class io_buffer;
 struct governor_care_rules_t {
     int mood_low;
     int mood_high;
+    int mood_spare;
     int tax_floor;
     int tax_step;
     int wages_over;
@@ -33,11 +34,15 @@ struct governor_care_rules_t {
     int request_margin;
     int request_radius;
     int request_shortage;
+    int gift_margin;
+    int gift_savings;
+    int gift_size;
     int retry_days;
 };
-ANK_CONFIG_STRUCT(governor_care_rules_t, mood_low, mood_high, tax_floor, tax_step, wages_over, square_radius,
-  square_funds, festival_funds, god_low, god_festival_months, god_coverage, temple_funds, health_risk, health_radius,
-  health_days, request_funds, request_margin, request_radius, request_shortage, retry_days)
+ANK_CONFIG_STRUCT(governor_care_rules_t, mood_low, mood_high, mood_spare, tax_floor, tax_step, wages_over,
+  square_radius, square_funds, festival_funds, god_low, god_festival_months, god_coverage, temple_funds, health_risk,
+  health_radius, health_days, request_funds, request_margin, request_radius, request_shortage, gift_margin,
+  gift_savings, gift_size, retry_days)
 
 class governor_care_t {
 public:
@@ -50,12 +55,16 @@ public:
     bool can_press() const;
     int tax_relief() const;
     int wage_relief() const;
+    int wage_saving() const;
 
     bool wants_square() const;
     bool find_square(const std::function<bool(tile2i)>& reserved, tile2i& corner) const;
     bool build_square(tile2i corner) const;
     e_god festival_god() const;
     void hold_festival(e_god god) const;
+
+    bool wants_gift() const;
+    void send_gift() const;
 
     e_god neglected_god() const;
     static tile2i housing_center();

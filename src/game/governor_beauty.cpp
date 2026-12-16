@@ -1,9 +1,12 @@
 #include "game/governor_beauty.h"
 
 #include "building/building_house.h"
+#include "building/building_road.h"
 #include "building/building_static_params.h"
 #include "city/ratings.h"
+#include "game/governor_ground.h"
 #include "game/governor_site.h"
+#include "grid/property.h"
 #include "grid/road_access.h"
 #include "grid/terrain.h"
 #include "scenario/scenario.h"
@@ -61,6 +64,68 @@ int governor_beauty_t::influence_at(e_building_type type, int distance) {
     return influence.value + (influence.step ? (distance - 1) / influence.step * influence.step_size : 0);
 }
 
+int governor_beauty_t::gain_at(e_building_type type, tile2i tile, int size, const std::vector<plain_house_t>& houses) {
+    int gain = 0;
+    for (const plain_house_t& house : houses) {
+        gain += std::clamp(influence_at(type, gap(tile, size, house)), 0, house.deficit);
+    }
+    return gain;
+}
+
+bool governor_beauty_t::takes_decor(e_building_type type, tile2i tile) {
+    if (!governor_ground_t::inside(tile)) {
+        return false;
+    }
+    if (type == BUILDING_PLAZA) {
+        return map_terrain_is(tile, TERRAIN_ROAD)
+               && !map_terrain_is(tile, TERRAIN_WATER | TERRAIN_BUILDING | TERRAIN_CANAL)
+               && building_road::is_paved(tile) && !map_property_is_plaza_or_earthquake(tile);
+    }
+    return governor_site_t::fits(tile, 1) && !map_terrain_is(tile, TERRAIN_FLOODPLAIN);
+}
+
+std::vector<tile2i> governor_beauty_t::strip(e_building_type type, tile2i homes,
+  const std::function<bool(tile2i)>& reserved) const {
+    const std::vector<plain_house_t> houses = plain_houses();
+    const auto gain_of = [&](tile2i tile) {
+        return takes_decor(type, tile) && (type == BUILDING_PLAZA || !reserved(tile)) ? gain_at(type, tile, 1, houses)
+                                                                                      : 0;
+    };
+    tile2i best = tile2i::invalid;
+    int best_gain = 0;
+    for (int dy = -_rules.radius; dy <= _rules.radius && !houses.empty(); ++dy) {
+        for (int dx = -_rules.radius; dx <= _rules.radius; ++dx) {
+            const tile2i tile(homes.x() + dx, homes.y() + dy);
+            const int gain = gain_of(tile);
+            if (gain > best_gain) {
+                best_gain = gain;
+                best = tile;
+            }
+        }
+    }
+    std::vector<tile2i> found;
+    for (const vec2i along : {vec2i{1, 0}, vec2i{0, 1}}) {
+        std::vector<tile2i> line;
+        for (tile2i tile = best; gain_of(tile) > 0; tile = tile2i(tile.x() - along.x, tile.y() - along.y)) {
+            line.insert(line.begin(), tile);
+            if ((int)line.size() >= _rules.strip) {
+                break;
+            }
+        }
+        while (!line.empty() && (int)line.size() < _rules.strip) {
+            const tile2i tile(line.back().x() + along.x, line.back().y() + along.y);
+            if (gain_of(tile) <= 0) {
+                break;
+            }
+            line.push_back(tile);
+        }
+        if (line.size() > found.size()) {
+            found = line;
+        }
+    }
+    return found;
+}
+
 tile2i governor_beauty_t::site(e_building_type type, tile2i homes, const std::function<bool(tile2i)>& reserved) const {
     const std::vector<plain_house_t> houses = plain_houses();
     tile2i best = tile2i::invalid;
@@ -75,11 +140,7 @@ tile2i governor_beauty_t::site(e_building_type type, tile2i homes, const std::fu
                     && map_closest_road_within_radius(tile, size, governor_site_t::HOUSE_ROAD_DISTANCE).valid())) {
                 continue;
             }
-            int gain = 0;
-            for (const plain_house_t& house : houses) {
-                const int distance = gap(tile, size, house);
-                gain += std::clamp(influence_at(type, distance), 0, house.deficit);
-            }
+            const int gain = gain_at(type, tile, size, houses);
             if (gain <= best_gain) {
                 continue;
             }

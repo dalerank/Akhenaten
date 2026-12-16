@@ -8,6 +8,7 @@
 #include "city/city_finance.h"
 #include "city/city_resource.h"
 #include "city/city_resource_handle.h"
+#include "city/city_kingdome_relations.h"
 #include "city/city_labor.h"
 #include "city/city_religion.h"
 #include "city/city_sentiment.h"
@@ -76,6 +77,13 @@ int governor_care_t::wage_relief() const {
         return 0;
     }
     return finance.wages < finance.wages_kingdome + _rules.wages_over ? 1 : 0;
+}
+
+int governor_care_t::wage_saving() const {
+    const auto& finance = city_finance();
+    return _rules.mood_spare && city_sentiment().value >= _rules.mood_spare && finance.wages > finance.wages_kingdome
+             ? 1
+             : 0;
 }
 
 tile2i governor_care_t::housing_center() {
@@ -200,6 +208,17 @@ e_god governor_care_t::festival_god() const {
 
 void governor_care_t::hold_festival(e_god god) const {
     events::emit(event_player_schedule_festival{god, FESTIVAL_SMALL, 0, 0});
+}
+
+bool governor_care_t::wants_gift() const {
+    const auto& goal = scenario().win_criteria.kingdom;
+    const city_kingdome_t& kingdome = city_kingdome();
+    return _rules.gift_savings && goal.target() && kingdome.rating < goal.goal + _rules.gift_margin
+           && !kingdome.gift_overdose_penalty && kingdome.personal_savings >= _rules.gift_savings;
+}
+
+void governor_care_t::send_gift() const {
+    events::emit(event_send_gift_to_kingdome{_rules.gift_size});
 }
 
 e_god governor_care_t::neglected_god() const {
