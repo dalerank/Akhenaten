@@ -98,7 +98,7 @@ function apply_moves(var moves : array<Move>) : int {
     for (m in moves) {
         var f = figure_at(m.id)
         if (f != null) {
-            (*f).set_tile(m.to)
+            f.set_tile(m.to)
         }
     }
     return length(moves)
@@ -160,8 +160,8 @@ function snapshot(ids : array<int>) : array<FigureState> {
     for (id in ids) {
         let f = figure_at(id)
         if (f != null) {
-            result.push(FigureState(id = id, action = int((*f).action_state), wait = int((*f).wait_ticks),
-                dest = (*f).destination, tile = (*f).tile))
+            result.push(FigureState(id = id, action = int(f.action_state), wait = int(f.wait_ticks),
+                dest = f.destination, tile = f.tile))
         }
     }
     return <- result
@@ -171,12 +171,12 @@ function restore(states : array<FigureState>) {
     for (s in states) {
         var f = figure_at(s.id)
         if (f != null) {
-            if ((*f).tile != s.tile) {
-                (*f).set_tile(s.tile)
+            if (f.tile != s.tile) {
+                f.set_tile(s.tile)
             }
-            (*f).action_state = int16(s.action)
-            (*f).wait_ticks = int16(s.wait)
-            (*f).set_destination(s.dest)
+            f.action_state = int16(s.action)
+            f.wait_ticks = int16(s.wait)
+            f.set_destination(s.dest)
         }
     }
 }

@@ -106,7 +106,7 @@ function main() : int {
         let f = figure_at(id)
         if (f == null || !check(*f)) {
             failed++
-        } elif (int((*f).action_state) == ACTION_TO_WATER) {
+        } elif (int(f.action_state) == ACTION_TO_WATER) {
             to_water++
         }
     }

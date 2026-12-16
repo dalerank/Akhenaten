@@ -1878,6 +1878,16 @@ namespace das {
                                         return newCall;
                                     }
                                 }
+                            } else if (valueType->baseType == Type::tPointer && valueType->firstType && valueType->firstType->baseType == Type::tHandle) {
+                                auto derefValue = new ExprPtr2Ref(value->at, value);
+                                derefValue->type = new TypeDecl(*valueType->firstType);
+                                derefValue->type->constant |= valueType->constant;
+                                newCall->arguments[0] = derefValue;
+                                fcall = inferFunctionCall(newCall, InferCallError::tryOperator);
+                                if (fcall != nullptr || newCall->name != callName) {
+                                    reportAstChanged();
+                                    return newCall;
+                                }
                             }
                         }
                         if (auto mcall = makeCallMacro(expr->at, methodName)) {

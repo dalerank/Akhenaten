@@ -27,6 +27,8 @@ Only the second-generation syntax is left: the old parser (`ds_parser`, `ds_lexe
 (old syntax) are removed. When taking a newer upstream, delete the `options gen2` lines from its `.das` files.
 Our syntax change: `function name(...)` defines a function, the same as `def name(...)`. Our own
 `.das` files use `function` and dot calls (`ids.push(id)`, not `ids |> push(id)`); `def` and `|>` stay for `daslib/`.
+A method call on a pointer to an engine type dereferences it (`InferTypes::visit(ExprInvoke*)`): `f.set_tile(t)`, not
+`(*f).set_tile(t)`, with the usual script error on null.
 Our `daslib/` edits: `ast`, `quote` and `rtti` opt out of `no_global_variables` / `no_global_heap`, which the host sets
 for every compile and forbids our own files to change.
 The parser `.cpp`/`.hpp` files are generated from the grammar by bison/flex, which the build does not run:
