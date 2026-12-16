@@ -54,7 +54,7 @@ function other_hippo_on(tile : int2; self_id : int) : bool {
 }
 
 function hippo_decide(var f : Figure; var moves : array<Move>) {
-    if (figure_type(f) != FIGURE_HIPPO) {
+    if (f.figure_type != FIGURE_HIPPO) {
         return
     }
     let wait = int(f.wait_ticks)
@@ -62,9 +62,9 @@ function hippo_decide(var f : Figure; var moves : array<Move>) {
         f.wait_ticks = int16(wait - 1)
         return
     }
-    let tile = figure_tile(f)
+    let tile = f.tile
     if (int(f.action_state) == ACTION_TO_WATER) {
-        let dest = figure_destination(f)
+        let dest = f.destination
         if (tile == dest) {
             f.action_state = int16(ACTION_IDLE)
             f.wait_ticks = int16(4 + int(f.id) % 5)
@@ -79,7 +79,7 @@ function hippo_decide(var f : Figure; var moves : array<Move>) {
             for (dx in range(-r, r + 1)) {
                 let t = tile + int2(dx, dy)
                 if (is_water(t) && !other_hippo_on(t, int(f.id))) {
-                    figure_set_destination(f, t)
+                    f.set_destination(t)
                     f.action_state = int16(ACTION_TO_WATER)
                     f.wait_ticks = int16(0)
                     return
@@ -98,7 +98,7 @@ function apply_moves(var moves : array<Move>) : int {
     for (m in moves) {
         var f = figure_at(m.id)
         if (f != null) {
-            figure_move(*f, m.to)
+            (*f).set_tile(m.to)
         }
     }
     return length(moves)
@@ -161,7 +161,7 @@ function snapshot(ids : array<int>) : array<FigureState> {
         let f = figure_at(id)
         if (f != null) {
             result |> push(FigureState(id = id, action = int((*f).action_state), wait = int((*f).wait_ticks),
-                dest = figure_destination(*f), tile = figure_tile(*f)))
+                dest = (*f).destination, tile = (*f).tile))
         }
     }
     return <- result
@@ -171,12 +171,12 @@ function restore(states : array<FigureState>) {
     for (s in states) {
         var f = figure_at(s.id)
         if (f != null) {
-            if (figure_tile(*f) != s.tile) {
-                figure_move(*f, s.tile)
+            if ((*f).tile != s.tile) {
+                (*f).set_tile(s.tile)
             }
             (*f).action_state = int16(s.action)
             (*f).wait_ticks = int16(s.wait)
-            figure_set_destination(*f, s.dest)
+            (*f).set_destination(s.dest)
         }
     }
 }

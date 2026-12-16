@@ -232,16 +232,16 @@ public:
         addConstant(*this, "TERRAIN_WATER", (int32_t)TERRAIN_WATER);
         addConstant(*this, "TERRAIN_DIKE", (int32_t)TERRAIN_DIKE);
 
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_type)>(*this, lib, "figure_type", SideEffects::accessExternal,
-          "das_city_bindings::figure_type")
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_type)>(*this, lib, ".`figure_type",
+          SideEffects::accessExternal, "das_city_bindings::figure_type")
           ->args({"f"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_tile)>(*this, lib, "figure_tile", SideEffects::accessExternal,
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_tile)>(*this, lib, ".`tile", SideEffects::accessExternal,
           "das_city_bindings::figure_tile")
           ->args({"f"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_destination)>(*this, lib, "figure_destination",
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_destination)>(*this, lib, ".`destination",
           SideEffects::accessExternal, "das_city_bindings::figure_destination")
           ->args({"f"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_set_destination)>(*this, lib, "figure_set_destination",
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_set_destination)>(*this, lib, "set_destination",
           SideEffects::modifyArgument, "das_city_bindings::figure_set_destination")
           ->args({"f", "tile"});
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_spawn)>(*this, lib, "figure_spawn",
@@ -264,52 +264,52 @@ public:
         addExtern<DAS_BIND_FUN(das_city_bindings::map_figure_at)>(*this, lib, "map_figure_at",
           SideEffects::accessExternal, "das_city_bindings::map_figure_at")
           ->args({"tile"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_move)>(*this, lib, "figure_move", SideEffects::modifyArgument,
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_move)>(*this, lib, "set_tile", SideEffects::modifyArgument,
           "das_city_bindings::figure_move")
           ->args({"f", "tile"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_route_remove)>(*this, lib, "figure_route_remove",
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_route_remove)>(*this, lib, "route_remove",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_route_remove")
           ->args({"f"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_move_ticks)>(*this, lib, "figure_move_ticks",
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_move_ticks)>(*this, lib, "move_ticks",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_move_ticks")
           ->args({"f", "ticks"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_advance_action)>(*this, lib, "figure_advance_action",
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_advance_action)>(*this, lib, "advance_action",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_advance_action")
           ->args({"f", "action"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_set_move_type)>(*this, lib, "figure_set_move_type",
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_set_move_type)>(*this, lib, "set_move_type",
           SideEffects::modifyArgument, "das_city_bindings::figure_set_move_type")
           ->args({"f", "type"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_set_flag)>(*this, lib, "figure_set_flag",
-          SideEffects::modifyArgument, "das_city_bindings::figure_set_flag")
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_set_flag)>(*this, lib, "set_flag", SideEffects::modifyArgument,
+          "das_city_bindings::figure_set_flag")
           ->args({"f", "flag", "value"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_in_attack)>(*this, lib, "figure_in_attack",
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_in_attack)>(*this, lib, ".`in_attack",
           SideEffects::accessExternal, "das_city_bindings::figure_in_attack")
           ->args({"f"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_fight)>(*this, lib, "figure_fight",
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_fight)>(*this, lib, "fight",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_fight")
           ->args({"f"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_poof)>(*this, lib, "figure_poof",
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_poof)>(*this, lib, "poof",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_poof")
           ->args({"f"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_play_attack_sound)>(*this, lib, "figure_play_attack_sound",
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_play_attack_sound)>(*this, lib, "play_attack_sound",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_play_attack_sound")
           ->args({"f"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_play_die_sound)>(*this, lib, "figure_play_die_sound",
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_play_die_sound)>(*this, lib, "play_die_sound",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_play_die_sound")
           ->args({"f"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_default_image)>(*this, lib, "figure_default_image",
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_default_image)>(*this, lib, "set_default_image",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_default_image")
           ->args({"f"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_set_animation)>(*this, lib, "figure_set_animation",
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_set_animation)>(*this, lib, "set_animation",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_set_animation")
           ->args({"f", "key"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_first_image)>(*this, lib, "figure_first_image",
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_first_image)>(*this, lib, "first_image",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_first_image")
           ->args({"f", "key"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::herd_destination)>(*this, lib, "herd_destination",
+        addExtern<DAS_BIND_FUN(das_city_bindings::herd_destination)>(*this, lib, ".`herd_destination",
           SideEffects::accessExternal, "das_city_bindings::herd_destination")
           ->args({"f"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::herd_home)>(*this, lib, "herd_home", SideEffects::accessExternal,
+        addExtern<DAS_BIND_FUN(das_city_bindings::herd_home)>(*this, lib, ".`herd_home", SideEffects::accessExternal,
           "das_city_bindings::herd_home")
           ->args({"f"});
         addExtern<DAS_BIND_FUN(das_city_bindings::herd_layout_offset)>(*this, lib, "herd_layout_offset",

@@ -14,7 +14,7 @@ function is_water(tile : int2) : bool {
 }
 
 function figure_tick(var f : Figure) {
-    if (figure_type(f) != FIGURE_HIPPO) {
+    if (f.figure_type != FIGURE_HIPPO) {
         return
     }
     let wait = int(f.wait_ticks)
@@ -22,13 +22,13 @@ function figure_tick(var f : Figure) {
         f.wait_ticks = int16(wait - 1)
         return
     }
-    let tile = figure_tile(f)
+    let tile = f.tile
     for (r in range(1, SEARCH_RADIUS + 1)) {
         for (dy in range(-r, r + 1)) {
             for (dx in range(-r, r + 1)) {
                 let t = tile + int2(dx, dy)
                 if (is_water(t)) {
-                    figure_set_destination(f, t)
+                    f.set_destination(t)
                     f.action_state = int16(ACTION_TO_WATER)
                     f.wait_ticks = int16(WATER_WAIT)
                     return
@@ -57,14 +57,14 @@ function in_box(center, tile : int2) : bool {
 }
 
 function check(f : Figure) : bool {
-    let tile = figure_tile(f)
+    let tile = f.tile
     let action = int(f.action_state)
     let wait = int(f.wait_ticks)
     if (wait < 0 || wait > WATER_WAIT) {
         return false
     }
     if (action == ACTION_TO_WATER) {
-        let dest = figure_destination(f)
+        let dest = f.destination
         return is_water(dest) && in_box(tile, dest)
     }
     return action == ACTION_IDLE && !water_in_box(tile)
