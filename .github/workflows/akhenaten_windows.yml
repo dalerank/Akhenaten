@@ -27,7 +27,7 @@ jobs:
         mkdir bin_x64/data
     - name: build-project
       run: |
-        cmake --preset win-relwithdebinfo
+        cmake --preset win-relwithdebinfo "-DCMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO=/debug /INCREMENTAL:NO /OPT:REF"
         cmake --build --preset win-relwithdebinfo --target akhenaten -j $env:NUMBER_OF_PROCESSORS
         copy ./build/RelWithDebInfo/akhenaten.exe ./bin_x64/akhenaten.exe
         copy ./build/RelWithDebInfo/akhenaten.pdb ./bin_x64/akhenaten.pdb
@@ -73,7 +73,7 @@ jobs:
     - name: build-itch-package
       if: github.event_name == 'push'
       run: |
-        cmake --preset win-relwithdebinfo -DAKHENATEN_UPDATER=OFF
+        cmake --preset win-relwithdebinfo "-DCMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO=/debug /INCREMENTAL:NO /OPT:REF" -DAKHENATEN_UPDATER=OFF
         cmake --build --preset win-relwithdebinfo --target akhenaten -j $env:NUMBER_OF_PROCESSORS
         Copy-Item -Recurse ./bin_x64 ./bin_x64_itch
         copy ./build/RelWithDebInfo/akhenaten.exe ./bin_x64_itch/akhenaten.exe

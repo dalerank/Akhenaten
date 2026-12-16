@@ -636,6 +636,10 @@ namespace {
             }
             vfs::reader file = archive.createAndOpenFile((unsigned int)i, "rb");
             if (!file) {
+                if (fs::u8path(names[i]).extension() == ".pdb") {
+                    logs::warn("[updater] skipped %s", names[i].c_str());
+                    continue;
+                }
                 logs::error("[updater] cannot unpack %s", names[i].c_str());
                 return false;
             }
