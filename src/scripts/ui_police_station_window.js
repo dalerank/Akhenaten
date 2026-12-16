@@ -4,6 +4,12 @@ log_info("akhenaten: ui police station info window started")
 info_window_police_station {
     related_buildings [BUILDING_POLICE_STATION]
     ui : baseui(building_info_window, {
+        inner_panel     : inner_panel({pos[16, 136], size[27, 4]
+                            ui {
+                                workers_img  : image({pack:PACK_GENERAL, id:134, offset:14, pos[20, 10] })
+                                workers_text : text({pos[50, 16], text:"${building.num_workers} ${loc.building_employee} ( ${model.laborers}  ${loc.building_employee_needed} )", font: FONT_NORMAL_BLACK_ON_DARK})
+                            }
+                        })
         weapon_icon     : resource_icon({ pos[32, 205], resource:RESOURCE_WEAPONS })
         weapon_stored   : text({ pos[55, 210], size[px(27), 20], font:FONT_NORMAL_BLACK_ON_LIGHT })
     })
@@ -12,27 +18,7 @@ info_window_police_station {
 [es=(info_window_police_station, init)]
 function info_window_police_station_on_init(window) {
     var b = city.get_building(window.bid)
-    var reason = { group: b.meta_text_id, id: 0 }
-    if (b.has_road_access == false) {
-        reason = { key: "#building_no_road_access" }
-    } else if (b.num_workers <= 0) {
-        reason.id = 9
-    } else if (b.has_figure(0)) {
-        reason.id = 2
-    } else {
-        reason.id = 3
-    }
-
-    var warning_text = __loc(b.meta_text_id, 1)
-    if (reason.key) {
-        warning_text = __loc(reason)
-    } else if (reason.id) {
-        warning_text += " " + __loc(reason)
-    }
-    window.warning_text.text = warning_text
-
-    var workers_desc = Math.approximate_value(b.worker_percentage / 100.0, [8, 7, 6, 5, 4])
-    window.workers_desc.text = __loc(b.meta_text_id, workers_desc)
+    window.warning_text.text = building_info_window_walker_state(b)
 
     var weapons = game_features.get('gameplay_change_police_weapons')
     window.weapon_icon.enabled = weapons

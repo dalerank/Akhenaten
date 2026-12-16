@@ -5,8 +5,13 @@ log_info("akhenaten: work camp window started")
 info_window_work_camp {
     related_buildings [BUILDING_WORK_CAMP]
     ui : baseui(building_info_window, {
-        workers_desc  : text({ pos[70, 124 + 20], font: FONT_NORMAL_BLACK_ON_DARK, wrap:px(24), multiline:true })
-        warning_text  : text({ pos[32, 46], wrap:px(26), font : FONT_NORMAL_BLACK_ON_LIGHT, multiline:true })
+        inner_panel   : inner_panel({pos[16, 100], size[27, 3]
+                            ui {
+                                workers_img  : image({pack:PACK_GENERAL, id:134, offset:14, pos[20, 10] })
+                                workers_text : text({pos[50, 16], text:"${building.num_workers} ${loc.building_employee} ( ${model.laborers}  ${loc.building_employee_needed} )", font: FONT_NORMAL_BLACK_ON_DARK})
+                            }
+                        })
+        description   : text({ pos[20, 156], wrap:px(27), font : FONT_NORMAL_BLACK_ON_LIGHT, multiline:true })
     })
 }
 
@@ -30,17 +35,6 @@ function info_window_work_camp_warning_text(window) {
         reason.id = 3
     }
 
-    var warning_text
-    if (reason.key) {
-        warning_text = __loc(reason)
-    } else {
-        warning_text = __loc(reason.group, 1)
-        if (reason.id) {
-            warning_text += __loc(reason)
-        }
-    }
-    window.warning_text.text = warning_text
-
-    var workers_desc = Math.approximate_value(b.worker_percentage / 100.0, [8, 7, 6, 5, 4])
-    window.workers_desc.text = __loc(179, workers_desc)
+    window.warning_text.text = __loc(reason)
+    window.description.text = __loc(b.meta_text_id, 1)
 }

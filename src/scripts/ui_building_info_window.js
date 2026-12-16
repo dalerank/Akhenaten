@@ -56,6 +56,19 @@ function building_info_window_show_advisor(slot) {
     }
 }
 
+function building_info_window_walker_state(b) {
+    if (b.has_road_access == false) {
+        return __loc({ key: "#building_no_road_access" })
+    }
+    var group = b.meta_text_id
+    if (b.num_workers <= 0) {
+        return __loc(group, 9)
+    }
+    var state = __loc(group, b.has_figure(0) ? 2 : 3)
+    var staff = __loc(group, Math.approximate_value(b.worker_percentage / 100.0, [8, 7, 6, 5, 4]))
+    return state + " " + staff
+}
+
 building_info_window {
     ui {
         background     : outer_panel({size: [29, 17]})
