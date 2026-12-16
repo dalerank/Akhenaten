@@ -538,27 +538,6 @@ figure_hippo = {
 	attack_value: 12
 	terrain_usage : TERRAIN_USAGE_AMPHIBIA
 	speed_mult: 1
-	// animal_rules predator + hippo-specific + climate central_predator_0.
-	rest_base_ticks: 250
-	rest_random_ticks: 100
-	no_tile_wait_ticks: 100
-	dying_ticks: 500
-	hunt_delay: 90
-	hunt_radius: 4
-	chase_ticks_per_ring: 18
-	animate_ticks: 20
-	after_hunt_ticks: 200
-	// OG animal_choices {water, rest, animate, charge}.
-	choice_idle: [50, 50, 0, 0]
-	choice_in_water: [75, 5, 20, 0]
-	choice_animating: [90, 1, 9, 0]
-	choice_other: [29, 70, 0, 1]
-	forbidden_prey: [
-		FIGURE_FISHING_BOAT, FIGURE_TRADE_SHIP, FIGURE_FERRY_BOAT,
-		FIGURE_TRANSPORT_SHIP, FIGURE_WARSHIP, FIGURE_SHIPWRECK,
-		FIGURE_ENEMY_TRANSPORT, FIGURE_ENEMY_WARSHIP,
-		FIGURE_ENEMY_EGYPTIAN_TRANSPORT_SHIP, FIGURE_ENEMY_EGYPTIAN_WARSHIP
-	]
 }
 
 // OG animals.c hunter_spear_action (FIG_HUNTER_SPEAR = 74).

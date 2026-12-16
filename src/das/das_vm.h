@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/bstring.h"
+#include "figure/figure_type.h"
 
 #include <cstdint>
 
@@ -12,6 +13,7 @@ enum e_das_figure_hook : uint8_t {
     DAS_FIGURE_ACTION,
     DAS_FIGURE_ANIMATION,
     DAS_FIGURE_IMAGE,
+    DAS_FIGURE_ACQUIRE_ATTACK,
     DAS_FIGURE_HERD_MOVED,
     DAS_FIGURE_HERD_REST,
     DAS_FIGURE_MOVE_TO,
@@ -24,7 +26,8 @@ struct das_game_t;
 struct das_vm_t {
     void init(pcstr scripts_folder);
     void shutdown();
-    void figure_call(e_das_figure_hook hook, figure& f);
+    bool has_figure(e_figure_type type) const;
+    bool figure_call(e_das_figure_hook hook, figure& f);
     int run_file(pcstr path);
 
 private:

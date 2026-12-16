@@ -207,7 +207,6 @@ public:
     ALLOW_SMART_CAST_FIGURE(festival_priest)
     ALLOW_SMART_CAST_FIGURE(enemy_spearman)
     ALLOW_SMART_CAST_FIGURE(ostrich)
-    ALLOW_SMART_CAST_FIGURE(hippo)
     ALLOW_SMART_CAST_FIGURE(hyena)
     ALLOW_SMART_CAST_FIGURE(antelope)
     ALLOW_SMART_CAST_FIGURE(animal)

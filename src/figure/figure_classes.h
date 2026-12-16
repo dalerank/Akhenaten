@@ -34,7 +34,6 @@ class figure_festival_priest;
 class figure_priest;
 class figure_ostrich;
 class figure_antelope;
-class figure_hippo;
 class figure_hyena;
 class figure_animal;
 class figure_predator;

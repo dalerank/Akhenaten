@@ -491,14 +491,14 @@ void akhenaten_launcher_t::add_scripts_folders() {
 }
 
 bool akhenaten_launcher_t::init_game() {
+    platform.append_startup_log("Startup: das_vm init");
+    das_vm().init(g_args.get_scripts_directory().c_str());
+
     platform.append_startup_log("Startup: js_vm_setup");
     js_vm_setup();
 
     platform.append_startup_log("Startup: js_vm_sync");
     js_vm_sync({});
-
-    platform.append_startup_log("Startup: das_vm init");
-    das_vm().init(g_args.get_scripts_directory().c_str());
 
     time_set_millis(SDL_GetTicks());
     game_opts opts = g_args.use_sound() ? game_opt_sound : game_opt_none;

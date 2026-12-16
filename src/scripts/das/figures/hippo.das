@@ -2,6 +2,7 @@ module hippo
 
 require akhenaten
 require math
+require figure_data
 
 let ACTION_CHOOSE = 8
 let ACTION_WALK = 9
@@ -17,13 +18,51 @@ let ACTION_SPAWNED = 24
 let ACTION_CHARGE = 25
 let ACTION_ANIMATE = 26
 
-let CHOICES = fixed_array(ACTION_GO_TO_WATER, ACTION_REST, ACTION_ANIMATE, ACTION_CHARGE)
+struct Choices {
+    water : int
+    rest : int
+    animate : int
+    charge : int
+}
 
-let FRAMES_WALK = 12
-let FRAMES_DEATH = 8
-let FRAMES_CHARGE = 7
-let FRAMES_BUBBLES = 23
-let WATER_SEARCH_RADIUS = 5
+struct Config {
+    rest_base_ticks : int = 250
+    rest_random_ticks : int = 100
+    no_tile_wait_ticks : int = 100
+    dying_ticks : int = 500
+    hunt_delay : int = 90
+    hunt_radius : int = 4
+    chase_ticks_per_ring : int = 18
+    animate_ticks : int = 20
+    after_hunt_ticks : int = 200
+    water_search_radius : int = 5
+
+    frames_walk : int = 12
+    frames_death : int = 8
+    frames_charge : int = 7
+    frames_bubbles : int = 23
+
+    choice_idle : Choices = Choices(water = 50, rest = 50)
+    choice_in_water : Choices = Choices(water = 75, rest = 5, animate = 20)
+    choice_animating : Choices = Choices(water = 90, rest = 1, animate = 9)
+    choice_other : Choices = Choices(water = 29, rest = 70, charge = 1)
+
+    forbidden_prey : int[10] = fixed_array(
+        FIGURE_FISHING_BOAT, FIGURE_TRADE_SHIP, FIGURE_FERRY_BOAT,
+        FIGURE_TRANSPORT_SHIP, FIGURE_WARSHIP, FIGURE_SHIPWRECK,
+        FIGURE_ENEMY_TRANSPORT, FIGURE_ENEMY_WARSHIP,
+        FIGURE_ENEMY_EGYPTIAN_TRANSPORT_SHIP, FIGURE_ENEMY_EGYPTIAN_WARSHIP
+    )
+}
+
+let config = Config()
+
+struct HippoData {
+    hunt_ticks : uint8
+    anim_tick : uint8
+    frame_count : uint8
+    frame_advanced : uint8
+}
 
 struct HippoMove {
     active : bool
@@ -76,10 +115,19 @@ function advance_frame(var d : HippoData) {
     }
 }
 
+function is_forbidden_prey(figure_type : int) : bool {
+    for (forbidden in config.forbidden_prey) {
+        if (forbidden == figure_type) {
+            return true
+        }
+    }
+    return false
+}
+
 function is_prey(f : Figure; other : FigureView) : bool {
     return (other.alive && other.figure_type != FIGURE_NONE && other.id != int(f.id)
         && other.action_state != ACTION_CORPSE && other.figure_type != f.figure_type
-        && !hippo_forbidden_prey(other.figure_type) && other.category != FIGURE_CATEGORY_INACTIVE)
+        && other.category != FIGURE_CATEGORY_INACTIVE && !is_forbidden_prey(other.figure_type))
 }
 
 function prey_on_tile(f : Figure; tile : int2) : int {
@@ -147,21 +195,20 @@ function look_for_prey(var f : Figure; var d : HippoData) {
     if (f.in_attack) {
         return
     }
-    let p = hippo_params()
     d.hunt_ticks = uint8(int(d.hunt_ticks) + 1)
-    if (int(d.hunt_ticks) < int(p.hunt_delay)) {
+    if (int(d.hunt_ticks) < config.hunt_delay) {
         return
     }
     d.hunt_ticks = uint8(0)
     random_reseed_from_clock()
 
-    let prey_id = find_prey(f, int(p.hunt_radius))
+    let prey_id = find_prey(f, config.hunt_radius)
     if (prey_id == 0) {
         return
     }
     target(f, prey_id)
     f.advance_action(ACTION_CHASE)
-    f.wait_ticks = int16(int(p.hunt_radius) * int(p.chase_ticks_per_ring))
+    f.wait_ticks = int16(config.hunt_radius * config.chase_ticks_per_ring)
 }
 
 function go_to_water(var f : Figure) {
@@ -177,9 +224,9 @@ function go_to_water(var f : Figure) {
     }
 
     var best = tile
-    var best_distance = WATER_SEARCH_RADIUS + 1
-    for (dy in range(-WATER_SEARCH_RADIUS, WATER_SEARCH_RADIUS + 1)) {
-        for (dx in range(-WATER_SEARCH_RADIUS, WATER_SEARCH_RADIUS + 1)) {
+    var best_distance = config.water_search_radius + 1
+    for (dy in range(-config.water_search_radius, config.water_search_radius + 1)) {
+        for (dx in range(-config.water_search_radius, config.water_search_radius + 1)) {
             let distance = max(abs(dx), abs(dy))
             if (distance > 0 && distance < best_distance && is_open_water(tile + int2(dx, dy))) {
                 best_distance = distance
@@ -207,35 +254,35 @@ function random_walk_near(var f : Figure; center : int2) : bool {
     return walk_near(f, center, random_byte() & 15)
 }
 
-function pick(weights : HippoWeights) : int {
+function pick(choices : Choices) : int {
     random_next()
-    let roll = random_byte() % 100
-    var sum = 0
-    for (i in range(4)) {
-        sum += int(weights[i])
-        if (roll < sum) {
-            return CHOICES[i]
-        }
+    var roll = random_byte() % 100
+    if (roll < choices.water) {
+        return ACTION_GO_TO_WATER
     }
-    return CHOICES[3]
+    roll -= choices.water
+    if (roll < choices.rest) {
+        return ACTION_REST
+    }
+    roll -= choices.rest
+    return roll < choices.animate ? ACTION_ANIMATE : ACTION_CHARGE
 }
 
 function choose_next_action(var f : Figure; var d : HippoData) {
-    let p = hippo_params()
     let action = int(f.action_state)
     if (action == ACTION_CHOOSE || action == ACTION_CHARGE) {
-        start_action(f, d, pick(p.choice_idle))
+        start_action(f, d, pick(config.choice_idle))
     } elif (action == ACTION_GO_TO_WATER) {
-        start_action(f, d, pick(p.choice_in_water))
+        start_action(f, d, pick(config.choice_in_water))
     } elif (action == ACTION_ANIMATE) {
-        start_action(f, d, pick(p.choice_animating))
+        start_action(f, d, pick(config.choice_animating))
     } else {
-        start_action(f, d, pick(p.choice_other))
+        start_action(f, d, pick(config.choice_other))
     }
 }
 
 function hunt_or_choose_action(var f : Figure; var d : HippoData) {
-    let prey_id = find_prey(f, int(hippo_params().hunt_radius) * 2)
+    let prey_id = find_prey(f, config.hunt_radius * 2)
     if (prey_id != 0) {
         target(f, prey_id)
         return
@@ -244,24 +291,23 @@ function hunt_or_choose_action(var f : Figure; var d : HippoData) {
 }
 
 function start_action(var f : Figure; var d : HippoData; action : int) {
-    let p = hippo_params()
     f.advance_action(action)
     d.anim_tick = uint8(0)
 
     if (action == ACTION_REST) {
         random_next()
-        f.wait_ticks = int16(int(p.rest_base_ticks) + random_byte() % max(1, int(p.rest_random_ticks)))
-        d.frame_count = uint8(FRAMES_WALK)
+        f.wait_ticks = int16(config.rest_base_ticks + random_byte() % max(1, config.rest_random_ticks))
+        d.frame_count = uint8(config.frames_walk)
     } elif (action == ACTION_GO_TO_WATER) {
-        d.frame_count = uint8(FRAMES_WALK)
+        d.frame_count = uint8(config.frames_walk)
         go_to_water(f)
     } elif (action == ACTION_ANIMATE) {
-        d.frame_count = uint8(FRAMES_WALK)
-        f.wait_ticks = int16(p.animate_ticks)
+        d.frame_count = uint8(config.frames_walk)
+        f.wait_ticks = int16(config.animate_ticks)
     } else {
         hunt_or_choose_action(f, d)
-        d.frame_count = uint8(FRAMES_CHARGE)
-        f.wait_ticks = int16(p.after_hunt_ticks)
+        d.frame_count = uint8(config.frames_charge)
+        f.wait_ticks = int16(config.after_hunt_ticks)
     }
 }
 
@@ -287,7 +333,7 @@ function rest(var f : Figure; var d : HippoData) {
         let home = f.herd_home
         let center = tile_valid(destination) ? destination : (tile_valid(home) ? home : f.tile)
         if (!random_walk_near(f, center)) {
-            f.wait_ticks = int16(hippo_params().no_tile_wait_ticks)
+            f.wait_ticks = int16(config.no_tile_wait_ticks)
         }
     }
     look_for_prey(f, d)
@@ -336,12 +382,11 @@ function decide_charge(var f : Figure; var d : HippoData) : HippoMove {
 }
 
 function decide(var f : Figure; var d : HippoData; action : int) : HippoMove {
-    let p = hippo_params()
     if (action == ACTION_CORPSE) {
         if (int(f.wait_ticks) == 0) {
             f.play_die_sound()
         }
-        d.frame_count = uint8(FRAMES_DEATH)
+        d.frame_count = uint8(config.frames_death)
     } elif (action == ACTION_CHOOSE) {
         choose_next_action(f, d)
     } elif (action == ACTION_WALK || action == ACTION_MOVE || action == ACTION_GO_TO_WATER) {
@@ -352,7 +397,7 @@ function decide(var f : Figure; var d : HippoData; action : int) : HippoMove {
             f.play_die_sound()
         }
         f.wait_ticks = int16(int(f.wait_ticks) + 1)
-        if (int(f.wait_ticks) > int(p.dying_ticks)) {
+        if (int(f.wait_ticks) > config.dying_ticks) {
             f.advance_action(ACTION_CORPSE)
         }
     } elif (action == ACTION_PROWL) {
@@ -368,7 +413,7 @@ function decide(var f : Figure; var d : HippoData; action : int) : HippoMove {
     } elif (action == ACTION_SPAWNED) {
         if (wait_is_over(f)) {
             d.anim_tick = uint8(0)
-            d.frame_count = uint8(FRAMES_DEATH)
+            d.frame_count = uint8(config.frames_death)
             f.advance_action(ACTION_CHOOSE)
         } else {
             f.set_flag(FIGURE_FLAG_INVISIBLE, true)
@@ -431,8 +476,8 @@ function after_move(var f : Figure; var d : HippoData; action : int; move : Hipp
 [export]
 function figure_hippo_create(var f : Figure) {
     f.set_move_type(MOVE_AMPHIBIAN)
-    var d = hippo_data(f)
-    d.frame_count = uint8(FRAMES_WALK)
+    var d = f.data(type<HippoData>)
+    d.frame_count = uint8(config.frames_walk)
     d.anim_tick = uint8(0)
     d.hunt_ticks = uint8(0)
 }
@@ -440,6 +485,11 @@ function figure_hippo_create(var f : Figure) {
 [export]
 function figure_hippo_post_load(var f : Figure) {
     f.set_move_type(MOVE_AMPHIBIAN)
+}
+
+[export]
+function figure_hippo_acquire_attack(var f : Figure) {
+    f.set_flag(FIGURE_FLAG_IN_ATTACK, true)
 }
 
 [export]
@@ -455,7 +505,7 @@ function figure_hippo_move_to(var f : Figure) {
 
 [export]
 function figure_hippo_herd_rest(var f : Figure) {
-    start_action(f, *hippo_data(f), ACTION_REST)
+    start_action(f, *f.data(type<HippoData>), ACTION_REST)
 }
 
 [export]
@@ -468,7 +518,7 @@ function figure_hippo_action(var f : Figure) {
     f.roam_wander_freely = false
     f.set_flag(FIGURE_FLAG_INVISIBLE, false)
 
-    var d = hippo_data(f)
+    var d = f.data(type<HippoData>)
     advance_frame(*d)
 
     if (f.in_attack || is_prey_standing(int(f.opponent_id))) {
@@ -531,7 +581,7 @@ function figure_hippo_image(var f : Figure) {
     if (first <= 0) {
         return
     }
-    let last = (water ? FRAMES_BUBBLES : FRAMES_DEATH) - 1
+    let last = (water ? config.frames_bubbles : config.frames_death) - 1
     let frame = water || action == ACTION_DYING ? min(int(f.wait_ticks), last) : last
     f.main_image_id = uint16(first + frame)
 }

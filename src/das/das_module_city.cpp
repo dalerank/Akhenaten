@@ -4,7 +4,6 @@
 #include "city/city_figures.h"
 #include "core/random.h"
 #include "core/system_time.h"
-#include "das/das_module_hippo.h"
 #include "das/das_types.h"
 #include "figure/formation.h"
 #include "figure/formation_layout.h"
@@ -127,6 +126,8 @@ namespace {
             return f.dcast()->anim(xstring(key ? key : "")).first_img();
         }
 
+        static void* figure_runtime_data(figure& f) { return f.runtime_data; }
+
         static das::int2 herd_destination(const figure& f) {
             const formation* herd = formations().get(f.formation_id);
             return to_int2(herd ? herd->destination : tile2i::invalid);
@@ -216,8 +217,12 @@ public:
         addAnnotation(new FigureAnnotation(lib));
         addAnnotation(new FigureViewAnnotation(lib));
 
-        addConstant(*this, "FIGURE_NONE", (int32_t)FIGURE_NONE);
-        addConstant(*this, "FIGURE_HIPPO", (int32_t)FIGURE_HIPPO);
+        for (int type = FIGURE_NONE; type < FIGURE_MAX; type++) {
+            if (pcstr name = e_figure_type_tokens.name((e_figure_type)type); name && *name) {
+                addConstant(*this, name, (int32_t)type);
+            }
+        }
+        addConstant(*this, "FIGURE_DATA_SIZE", (int32_t)sizeof(figure::runtime_data));
         addConstant(*this, "FIGURE_CATEGORY_INACTIVE", (int32_t)figure_category_inactive);
         addConstant(*this, "FIGURE_FLAG_IN_ATTACK", (int32_t)e_figure_flag_inattack);
         addConstant(*this, "FIGURE_FLAG_INVISIBLE", (int32_t)e_figure_flag_invisible);
@@ -231,6 +236,7 @@ public:
         addConstant(*this, "MAX_FIGURES", (int32_t)MAX_FIGURES);
         addConstant(*this, "TERRAIN_WATER", (int32_t)TERRAIN_WATER);
         addConstant(*this, "TERRAIN_DIKE", (int32_t)TERRAIN_DIKE);
+        addConstant(*this, "TERRAIN_IMPASSABLE_HIPPO", (int32_t)TERRAIN_IMPASSABLE_HIPPO);
 
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_type)>(*this, lib, ".`figure_type",
           SideEffects::accessExternal, "das_city_bindings::figure_type")
@@ -306,6 +312,9 @@ public:
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_first_image)>(*this, lib, "first_image",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_first_image")
           ->args({"f", "key"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_runtime_data)>(*this, lib, "runtime_data",
+          SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_runtime_data")
+          ->args({"f"});
         addExtern<DAS_BIND_FUN(das_city_bindings::herd_destination)>(*this, lib, ".`herd_destination",
           SideEffects::accessExternal, "das_city_bindings::herd_destination")
           ->args({"f"});
@@ -341,8 +350,6 @@ public:
         addExtern<DAS_BIND_FUN(das_city_bindings::map_ring_offset)>(*this, lib, "map_ring_offset",
           SideEffects::accessExternal, "das_city_bindings::map_ring_offset")
           ->args({"index"});
-
-        das_hippo_bindings::add(*this, lib);
     }
 };
 

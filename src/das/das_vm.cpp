@@ -195,6 +195,7 @@ struct das_game_t {
           "action",
           "animation",
           "image",
+          "acquire_attack",
           "herd_moved",
           "herd_rest",
           "move_to",
@@ -283,14 +284,20 @@ void das_vm_t::shutdown() {
     das::Module::Shutdown();
 }
 
-void das_vm_t::figure_call(e_das_figure_hook hook, figure& f) {
+bool das_vm_t::has_figure(e_figure_type type) const {
+    return game && type < FIGURE_MAX && game->figure_hooks[type][DAS_FIGURE_ACTION].function;
+}
+
+bool das_vm_t::figure_call(e_das_figure_hook hook, figure& f) {
     if (!game || f.type >= FIGURE_MAX) {
-        return;
+        return false;
     }
     das_game_t::hook_t& target = game->figure_hooks[f.type][hook];
-    if (target.function) {
-        game->call(target, f);
+    if (!target.function) {
+        return false;
     }
+    game->call(target, f);
+    return true;
 }
 
 int das_vm_t::run_file(pcstr path) {
