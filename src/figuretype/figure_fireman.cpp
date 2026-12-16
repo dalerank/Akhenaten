@@ -182,7 +182,7 @@ bool figure_fireman::fight_fire() {
         return false;
     }
 
-    auto result = building_burning_ruin::get_closest_from(tile());
+    auto result = building_burning_ruin::get_closest_from(tile(), current_params().fire_detection_distance);
     int distance = calc_maximum_distance(tile(), result.second);
     if (result.first > 0 && distance <= current_params().fire_detection_distance) {
         building* ruin = building_get(result.first);

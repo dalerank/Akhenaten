@@ -36,10 +36,7 @@ tile2i building_burning_ruin::can_be_accessed() {
     return tile2i::invalid;
 }
 
-std::pair<int, tile2i> building_burning_ruin::get_closest_from(tile2i tile) {
-    building *near_ruin = nullptr;
-    int distance = 10000;
-
+std::pair<int, tile2i> building_burning_ruin::get_closest_from(tile2i tile, int max_distance) {
     std::vector<building *> burning_ruins;
     buildings_valid_do([&burning_ruins] (building &b) {
         if (!(b.state == BUILDING_STATE_VALID || b.state == BUILDING_STATE_MOTHBALLED || b.has_plague)) {
@@ -59,12 +56,19 @@ std::pair<int, tile2i> building_burning_ruin::get_closest_from(tile2i tile) {
         return (lhs_dist < rhs_dist);
     });
 
-    for (const auto &b : burning_ruins) {
+    bool distances_known = false;
+    for (const auto& b : burning_ruins) {
+        if (calc_maximum_distance(tile, b->tile) > max_distance + 1) {
+            break;
+        }
         grid_tiles adjacent = map_grid_get_tiles(b, 1);
-        for (const auto &t : adjacent) {
-            if (routing().citizen_can_travel_over_land(tile, t)) {
-                return { b->id, t };
+        for (const auto& t : adjacent) {
+            const bool reached
+              = distances_known ? routing().distance(t) != 0 : routing().citizen_can_travel_over_land(tile, t);
+            if (reached) {
+                return {b->id, t};
             }
+            distances_known = true;
         }
     }
 

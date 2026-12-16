@@ -32,6 +32,6 @@ public:
 
     static int initial_burned_days(const building& b) { return (b.map_random_7bit & 7) + 1; }
     static xspan<uint16_t> get_all();
-    static std::pair<int, tile2i> get_closest_from(tile2i tile);
+    static std::pair<int, tile2i> get_closest_from(tile2i tile, int max_distance);
 };
 ANK_CONFIG_STRUCT(building_burning_ruin::static_params, fire_animations)
