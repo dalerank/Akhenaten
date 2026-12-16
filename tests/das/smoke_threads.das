@@ -2,13 +2,17 @@ require akhenaten
 require daslib/jobque_boost
 
 let MAP = "data/maps/m_000_nubt.map"
-let HIPPO_COUNT = 1000
-let TICKS = 100
-let THREADS = 4
-let SEARCH_RADIUS = 3
-let ACTION_IDLE = 18
-let ACTION_TO_WATER = 19
-let STEP_WAIT = 1
+struct Config {
+    hippo_count : int = 1000
+    ticks : int = 100
+    threads : int = 4
+    search_radius : int = 3
+    action_idle : int = 18
+    action_to_water : int = 19
+    step_wait : int = 1
+}
+
+let config = Config()
 
 struct Move {
     id : int
@@ -63,31 +67,31 @@ function hippo_decide(var f : Figure; var moves : array<Move>) {
         return
     }
     let tile = f.tile
-    if (int(f.action_state) == ACTION_TO_WATER) {
+    if (int(f.action_state) == config.action_to_water) {
         let dest = f.destination
         if (tile == dest) {
-            f.action_state = int16(ACTION_IDLE)
+            f.action_state = int16(config.action_idle)
             f.wait_ticks = int16(4 + int(f.id) % 5)
             return
         }
         moves.push(Move(id = int(f.id), to = tile + int2(sgn(dest.x - tile.x), sgn(dest.y - tile.y))))
-        f.wait_ticks = int16(STEP_WAIT)
+        f.wait_ticks = int16(config.step_wait)
         return
     }
-    for (r in range(1, SEARCH_RADIUS + 1)) {
+    for (r in range(1, config.search_radius + 1)) {
         for (dy in range(-r, r + 1)) {
             for (dx in range(-r, r + 1)) {
                 let t = tile + int2(dx, dy)
                 if (is_water(t) && !other_hippo_on(t, int(f.id))) {
                     f.set_destination(t)
-                    f.action_state = int16(ACTION_TO_WATER)
+                    f.action_state = int16(config.action_to_water)
                     f.wait_ticks = int16(0)
                     return
                 }
             }
         }
     }
-    f.action_state = int16(ACTION_IDLE)
+    f.action_state = int16(config.action_idle)
     f.wait_ticks = int16(4 + int(f.id) % 5)
 }
 
@@ -107,10 +111,10 @@ function apply_moves(var moves : array<Move>) : int {
 function tick_threaded(ids : array<int>) : int {
     var moves : array<Move>
     let n = length(ids)
-    with_channel(THREADS) $(ch) {
-        for (t in range(THREADS)) {
-            let first = n * t / THREADS
-            let last = n * (t + 1) / THREADS
+    with_channel(config.threads) $(ch) {
+        for (t in range(config.threads)) {
+            let first = n * t / config.threads
+            let last = n * (t + 1) / config.threads
             new_thread() @capture(:= ids, = first, = last, = ch) {
                 var batch : MoveBatch
                 for (i in range(first, last)) {
@@ -145,8 +149,8 @@ function tick_single(ids : array<int>) : int {
 }
 
 function spawn_empty_threads() {
-    with_channel(THREADS) $(ch) {
-        for (t in range(THREADS)) {
+    with_channel(config.threads) $(ch) {
+        for (t in range(config.threads)) {
             new_thread() @capture(= ch) {
                 ch.notify_and_release()
             }
@@ -189,14 +193,14 @@ function main() : int {
     }
     let size = map_size()
     var ids : array<int>
-    for (i in range(HIPPO_COUNT)) {
+    for (i in range(config.hippo_count)) {
         let id = figure_spawn(FIGURE_HIPPO, int2(1 + (i * 7) % (size.x - 2), 1 + (i * 13) % (size.y - 2)))
         if (id != 0) {
             ids.push(id)
         }
     }
-    print("spawned {length(ids)} of {HIPPO_COUNT} hippos on a {size.x}x{size.y} map\n")
-    if (length(ids) != HIPPO_COUNT) {
+    print("spawned {length(ids)} of {config.hippo_count} hippos on a {size.x}x{size.y} map\n")
+    if (length(ids) != config.hippo_count) {
         return 1
     }
     let initial <- snapshot(ids)
@@ -206,13 +210,13 @@ function main() : int {
     var threaded_moves = 0
     with_job_que() {
         var t0 = ref_time_ticks()
-        for (tick in range(TICKS)) {
+        for (tick in range(config.ticks)) {
             threaded_moves += tick_threaded(ids)
         }
         threaded_usec = get_time_usec(t0)
 
         t0 = ref_time_ticks()
-        for (tick in range(TICKS)) {
+        for (tick in range(config.ticks)) {
             spawn_empty_threads()
         }
         spawn_usec = get_time_usec(t0)
@@ -222,7 +226,7 @@ function main() : int {
     restore(initial)
     var single_moves = 0
     let t1 = ref_time_ticks()
-    for (tick in range(TICKS)) {
+    for (tick in range(config.ticks)) {
         single_moves += tick_single(ids)
     }
     let single_usec = get_time_usec(t1)
@@ -238,7 +242,7 @@ function main() : int {
             moved++
         }
     }
-    print("{TICKS} ticks x {length(ids)} hippos: {THREADS} threads {threaded_usec} us, single thread {single_usec} us, spawning {THREADS} empty threads per tick {spawn_usec} us\n")
+    print("{config.ticks} ticks x {length(ids)} hippos: {config.threads} threads {threaded_usec} us, single thread {single_usec} us, spawning {config.threads} empty threads per tick {spawn_usec} us\n")
     print("{threaded_moves} moves applied ({single_moves} single-threaded), {moved} hippos off their start tile, {mismatches} mismatches between threaded and single-threaded\n")
     let ok = mismatches == 0 && length(threaded) == length(single) && threaded_moves == single_moves && moved > 0
     return ok ? 0 : 1

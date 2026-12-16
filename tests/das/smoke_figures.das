@@ -1,12 +1,16 @@
 require akhenaten
 
 let MAP = "data/maps/m_000_nubt.map"
-let HIPPO_COUNT = 1000
-let TICKS = 100
-let SEARCH_RADIUS = 3
-let ACTION_IDLE = 18
-let ACTION_TO_WATER = 19
-let WATER_WAIT = 8
+struct Config {
+    hippo_count : int = 1000
+    ticks : int = 100
+    search_radius : int = 3
+    action_idle : int = 18
+    action_to_water : int = 19
+    water_wait : int = 8
+}
+
+let config = Config()
 
 function is_water(tile : int2) : bool {
     let terrain = map_terrain(tile)
@@ -23,26 +27,26 @@ function figure_tick(var f : Figure) {
         return
     }
     let tile = f.tile
-    for (r in range(1, SEARCH_RADIUS + 1)) {
+    for (r in range(1, config.search_radius + 1)) {
         for (dy in range(-r, r + 1)) {
             for (dx in range(-r, r + 1)) {
                 let t = tile + int2(dx, dy)
                 if (is_water(t)) {
                     f.set_destination(t)
-                    f.action_state = int16(ACTION_TO_WATER)
-                    f.wait_ticks = int16(WATER_WAIT)
+                    f.action_state = int16(config.action_to_water)
+                    f.wait_ticks = int16(config.water_wait)
                     return
                 }
             }
         }
     }
-    f.action_state = int16(ACTION_IDLE)
+    f.action_state = int16(config.action_idle)
     f.wait_ticks = int16(4 + int(f.id) % 5)
 }
 
 function water_in_box(tile : int2) : bool {
-    for (dy in range(-SEARCH_RADIUS, SEARCH_RADIUS + 1)) {
-        for (dx in range(-SEARCH_RADIUS, SEARCH_RADIUS + 1)) {
+    for (dy in range(-config.search_radius, config.search_radius + 1)) {
+        for (dx in range(-config.search_radius, config.search_radius + 1)) {
             if (is_water(tile + int2(dx, dy))) {
                 return true
             }
@@ -53,21 +57,22 @@ function water_in_box(tile : int2) : bool {
 
 function in_box(center, tile : int2) : bool {
     let d = tile - center
-    return d.x >= -SEARCH_RADIUS && d.x <= SEARCH_RADIUS && d.y >= -SEARCH_RADIUS && d.y <= SEARCH_RADIUS
+    let r = config.search_radius
+    return d.x >= -r && d.x <= r && d.y >= -r && d.y <= r
 }
 
 function check(f : Figure) : bool {
     let tile = f.tile
     let action = int(f.action_state)
     let wait = int(f.wait_ticks)
-    if (wait < 0 || wait > WATER_WAIT) {
+    if (wait < 0 || wait > config.water_wait) {
         return false
     }
-    if (action == ACTION_TO_WATER) {
+    if (action == config.action_to_water) {
         let dest = f.destination
         return is_water(dest) && in_box(tile, dest)
     }
-    return action == ACTION_IDLE && !water_in_box(tile)
+    return action == config.action_idle && !water_in_box(tile)
 }
 
 [export]
@@ -78,19 +83,19 @@ function main() : int {
     }
     let size = map_size()
     var ids : array<int>
-    for (i in range(HIPPO_COUNT)) {
+    for (i in range(config.hippo_count)) {
         let id = figure_spawn(FIGURE_HIPPO, int2(1 + (i * 7) % (size.x - 2), 1 + (i * 13) % (size.y - 2)))
         if (id != 0) {
             ids.push(id)
         }
     }
-    print("spawned {length(ids)} of {HIPPO_COUNT} hippos on a {size.x}x{size.y} map\n")
-    if (length(ids) != HIPPO_COUNT) {
+    print("spawned {length(ids)} of {config.hippo_count} hippos on a {size.x}x{size.y} map\n")
+    if (length(ids) != config.hippo_count) {
         return 1
     }
 
     let t0 = ref_time_ticks()
-    for (tick in range(TICKS)) {
+    for (tick in range(config.ticks)) {
         for (id in ids) {
             var f = figure_at(id)
             if (f != null) {
@@ -106,12 +111,12 @@ function main() : int {
         let f = figure_at(id)
         if (f == null || !check(*f)) {
             failed++
-        } elif (int(f.action_state) == ACTION_TO_WATER) {
+        } elif (int(f.action_state) == config.action_to_water) {
             to_water++
         }
     }
-    let calls = TICKS * length(ids)
-    print("{length(ids)} hippos x {TICKS} ticks in {usec} us ({usec * 1000 / calls} ns/figure tick)\n")
+    let calls = config.ticks * length(ids)
+    print("{length(ids)} hippos x {config.ticks} ticks in {usec} us ({usec * 1000 / calls} ns/figure tick)\n")
     print("{to_water} heading to water, {length(ids) - to_water - failed} idle, {failed} failed checks\n")
     return (failed == 0 && to_water > 0 && to_water < length(ids)) ? 0 : 1
 }
