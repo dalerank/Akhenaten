@@ -59,14 +59,14 @@ function run_test() {
     }
     var inland = { x: cx, y: cy - 8 }
     city_planner.update(inland.x, inland.y)
-    if (city_planner.can_be_placed() != CAN_NOT_PLACE) {
+    if (city_planner.can_be_placed() != CAN_PLACE) {
         test_planner_exit_build_mode()
-        __log_info_native('[test:122] FAIL: inland can_place want CAN_NOT_PLACE got ' + city_planner.can_be_placed())
+        __log_info_native('[test:122] FAIL: inland can_place want CAN_PLACE got ' + city_planner.can_be_placed())
         __test_signal_ready()
         return
     }
     test_planner_exit_build_mode()
-    __log_marker('test_irrigation_ditch_can_place_inland_blocked')
+    __log_marker('test_irrigation_ditch_can_place_inland_ok')
 
     if (!test_planner_enter_build_mode(BUILDING_IRRIGATION_DITCH)) {
         __log_info_native('[test:122] FAIL: build_mode for construction_start')
@@ -74,14 +74,14 @@ function run_test() {
         return
     }
     city_planner.construction_start(inland.x, inland.y)
-    if (city_planner.in_progress) {
+    if (!city_planner.in_progress) {
         test_planner_exit_build_mode()
-        __log_info_native('[test:122] FAIL: inland construction_start stayed in_progress')
+        __log_info_native('[test:122] FAIL: inland construction_start refused')
         __test_signal_ready()
         return
     }
     test_planner_exit_build_mode()
-    __log_marker('test_irrigation_ditch_construction_start_inland_blocked')
+    __log_marker('test_irrigation_ditch_construction_start_inland_ok')
 
     var start = { x: cx - 2, y: cy - 1 }
     var end = { x: cx + 2, y: cy - 1 }
@@ -109,7 +109,7 @@ function run_test() {
 
 function check_valid() {
     return __test122_ok
-        && __test_find_inlog('[test-marker] test_irrigation_ditch_can_place_inland_blocked')
-        && __test_find_inlog('[test-marker] test_irrigation_ditch_construction_start_inland_blocked')
+        && __test_find_inlog('[test-marker] test_irrigation_ditch_can_place_inland_ok')
+        && __test_find_inlog('[test-marker] test_irrigation_ditch_construction_start_inland_ok')
         && __test_find_inlog('[test-marker] test_irrigation_ditch_placed:')
 }

@@ -1,31 +1,5 @@
 log_info("akhenaten: building_irrigation_ditch started")
 
-function building_irrigation_ditch_has_water_source_nearby(tile) {
-    if (terrain.count_adjacent(tile, TERRAIN_WATER) > 0) {
-        return true
-    }
-
-    var offsets = [
-        { x: 0, y: 1 },
-        { x: 1, y: 0 },
-        { x: 0, y: -1 },
-        { x: -1, y: 0 }
-    ]
-    for (var i = 0; i < offsets.length; i++) {
-        var adj = { x: tile.x + offsets[i].x, y: tile.y + offsets[i].y }
-        if (terrain.is(adj, TERRAIN_BUILDING)) {
-            var bid = __building_at(adj.x, adj.y)
-            if (bid && __building_type(bid) == BUILDING_WATER_LIFT) {
-                return true
-            }
-        }
-        if (terrain.is(adj, TERRAIN_CANAL)) {
-            return true
-        }
-    }
-    return false
-}
-
 function building_irrigation_ditch_is_road_tile_for_canal(tile, gate_orientation) {
     var is_road = terrain.is(tile, TERRAIN_ROAD)
     if (terrain.is(tile, TERRAIN_BUILDING)) {
@@ -57,16 +31,6 @@ function building_irrigation_ditch_is_straight_road_for_canal(tile) {
     return false
 }
 
-[es=(building_irrigation_ditch, can_place)]
-function building_irrigation_ditch_can_place(ev) {
-    if (!building_irrigation_ditch_has_water_source_nearby(ev.start)) {
-        city_planner.set_warning("#irrigation_ditch_needs_water_source")
-        city_planner.finalize_check_result = CAN_NOT_PLACE
-        return
-    }
-    city_planner.finalize_check_result = ev.state
-}
-
 [es=(building_irrigation_ditch, can_construction_start)]
 function building_irrigation_ditch_can_construction_start(ev) {
     var start = ev.start
@@ -84,16 +48,12 @@ function building_irrigation_ditch_can_construction_start(ev) {
         return
     }
 
-    city_planner.preview_allow_result = building_irrigation_ditch_has_water_source_nearby(start)
+    city_planner.preview_allow_result = 1
 }
 
 [es=(building_irrigation_ditch, ghost_allow_tile)]
 function building_irrigation_ditch_ghost_allow_tile(ev) {
-    if (!ev.in_progress) {
-        city_planner.preview_allow_result = building_irrigation_ditch_has_water_source_nearby(ev.tile)
-        return
-    }
-    city_planner.preview_allow_result = !__map_has_figure_at(ev.tile)
+    city_planner.preview_allow_result = !ev.in_progress || !__map_has_figure_at(ev.tile)
 }
 
 [es=(building_irrigation_ditch, construction_update)]
@@ -144,11 +104,6 @@ function building_irrigation_ditch_ghost_preview(ev) {
             blocked = true
         }
     } else {
-        if (!building_irrigation_ditch_has_water_source_nearby(ev.start)) {
-            blocked = true
-            city_planner.set_warning("#irrigation_ditch_needs_water_source")
-        }
-
         if (terrain.is(ev.end, TERRAIN_ROAD)) {
             if (!building_irrigation_ditch_is_straight_road_for_canal(ev.end)) {
                 blocked = true
