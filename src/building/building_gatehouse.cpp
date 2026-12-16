@@ -13,6 +13,11 @@
 #include "grid/image.h"
 #include "city/city.h"
 #include "city/city_buildings.h"
+#include "city/city_religion.h"
+#include "core/log.h"
+#include "game/undo.h"
+#include "grid/figure.h"
+#include "grid/tiles.h"
 #include "grid/road_access.h"
 #include "grid/orientation.h"
 #include "grid/routing/routing.h"
@@ -27,14 +32,6 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_strong_gatehouse);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_mud_gatehouse);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_decorative_gatehouse);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_tower_gatehouse);
-
-namespace archive_helper {
-template<>
-inline void reader<building_decorative_gatehouse::static_params>(archive arch, building_decorative_gatehouse::static_params &params) {
-    building_static_params &bparams = (building_static_params &)params;
-    archive_helper::reader(arch, bparams);
-}
-} // namespace archive_helper
 
 building_gatehouse::back_tile_orientation building_gatehouse::second_part_tile(tile2i end, int city_orientation) {
     struct candidate_t {
@@ -428,272 +425,190 @@ bool building_mud_gatehouse::draw_ornaments_and_animations_height(painter &ctx, 
     return true;
 }
 
-namespace {
+namespace parts {
+    xstring gate_back("gate_back");
+    xstring gate_front("gate_front");
+    xstring arch("arch");
+} // namespace parts
 
-enum class composite_part { wall_left, gate, wall_right };
-
-struct composite_tile_desc {
-    composite_part part;
-    uint8_t ix;
-    uint8_t iy;
-};
-
-constexpr composite_tile_desc COMPOSITE_TILES[] = {
-    { composite_part::wall_left, 0, 0 },
-    { composite_part::wall_left, 1, 0 },
-    { composite_part::gate, 0, 0 },
-    { composite_part::wall_right, 0, 0 },
-    { composite_part::wall_right, 1, 0 },
-    { composite_part::wall_left, 0, 1 },
-    { composite_part::wall_left, 1, 1 },
-    { composite_part::gate, 0, 1 },
-    { composite_part::wall_right, 0, 1 },
-    { composite_part::wall_right, 1, 1 },
-};
-
-static const xstring COMPOSITE_ANIM_KEYS[] = {
-    "wall_left_0_0",
-    "wall_left_1_0",
-    "gate_0_0",
-    "wall_right_0_0",
-    "wall_right_1_0",
-    "wall_left_0_1",
-    "wall_left_1_1",
-    "gate_0_1",
-    "wall_right_0_1",
-    "wall_right_1_1",
-};
-
-static tile2i composite_world_tile(tile2i anchor, int layout_orientation, const composite_tile_desc &desc) {
-    if (layout_orientation == 0) {
-        switch (desc.part) {
-        case composite_part::wall_left:
-            return tile2i(anchor.x() + desc.ix, anchor.y() + desc.iy);
-        case composite_part::gate:
-            return tile2i(anchor.x() + 2, anchor.y() + desc.iy);
-        case composite_part::wall_right:
-            return tile2i(anchor.x() + 3 + desc.ix, anchor.y() + desc.iy);
-        }
-    }
-
-    switch (desc.part) {
-    case composite_part::wall_left:
-        return tile2i(anchor.x() + desc.ix, anchor.y() + desc.iy);
-    case composite_part::gate:
-        return tile2i(anchor.x() + desc.iy, anchor.y() + 2);
-    case composite_part::wall_right:
-        return tile2i(anchor.x() + desc.ix, anchor.y() + 3 + desc.iy);
-    }
-
-    return tile2i::invalid;
+const gatehouse_part* building_decorative_gatehouse::static_params::part(int index) const {
+    const auto it = std::find_if(parts.begin(), parts.end(), [index](const auto& p) { return p.part == index; });
+    return it != parts.end() ? &*it : nullptr;
 }
 
-static uint32_t composite_tile_terrain(const composite_tile_desc &desc) {
-    if (desc.part == composite_part::gate) {
-        return TERRAIN_GATEHOUSE | TERRAIN_BUILDING | TERRAIN_ROAD;
-    }
-    return TERRAIN_GATEHOUSE | TERRAIN_BUILDING;
+const gatehouse_view* building_decorative_gatehouse::static_params::view(int orientation) const {
+    const int facing = (map_view_orientation() + orientation) % DIR_8_NONE;
+    const auto it = std::find_if(views.begin(), views.end(), [facing](const auto& v) { return v.facing == facing; });
+    return it != views.end() ? &*it : nullptr;
 }
 
-} // namespace
-
-void building_decorative_gatehouse::collect_building_tiles(int building_id, svector<tile2i, 16>& out) {
-    out.clear();
-    if (building_id <= 0) {
-        return;
-    }
-
-    for (int grid_offset = 0; grid_offset < GRID_SIZE_TOTAL; grid_offset++) {
-        if (map_building_at(grid_offset) != building_id) {
-            continue;
-        }
-
-        tile2i tile(grid_offset);
-        if (!map_grid_is_inside(tile, 1)) {
-            continue;
-        }
-
-        out.push_back(tile);
-    }
-}
-
-bool building_decorative_gatehouse::cluster_footprint(const svector<tile2i, 16>& tiles, tile2i& anchor,
-  int& layout_orientation) {
-    if (tiles.size() != 10) {
-        return false;
-    }
-
-    int min_x = tiles[0].x();
-    int min_y = tiles[0].y();
-    int max_x = min_x;
-    int max_y = min_y;
-    for (const tile2i &tile : tiles) {
-        min_x = std::min(min_x, tile.x());
-        min_y = std::min(min_y, tile.y());
-        max_x = std::max(max_x, tile.x());
-        max_y = std::max(max_y, tile.y());
-    }
-
-    const int width = max_x - min_x + 1;
-    const int height = max_y - min_y + 1;
-    if (width == 5 && height == 2) {
-        anchor = tile2i(min_x, min_y);
-        layout_orientation = 0;
-        return true;
-    }
-
-    if (width == 2 && height == 5) {
-        anchor = tile2i(min_x, min_y);
-        layout_orientation = 1;
-        return true;
-    }
-
-    return false;
-}
-
-void building_decorative_gatehouse::apply_composite_footprint(building& b, tile2i anchor, int layout_orientation) {
-    const auto &params = building_static_params::get(BUILDING_DECORATIVE_GATEHOUSE);
-
-    for (int i = 0; i < (int)(sizeof(COMPOSITE_TILES) / sizeof(COMPOSITE_TILES[0])); i++) {
-        const composite_tile_desc &desc = COMPOSITE_TILES[i];
-        const tile2i world_tile = composite_world_tile(anchor, layout_orientation, desc);
-        if (!world_tile.valid()) {
-            continue;
-        }
-
-        const int image_id = params.first_img(COMPOSITE_ANIM_KEYS[i]);
-        const uint32_t terrain = composite_tile_terrain(desc);
-        const int grid_offset = world_tile.grid_offset();
-
-        map_terrain_remove(grid_offset, TERRAIN_CLEARABLE);
-        map_terrain_add(grid_offset, terrain);
-        map_building_set(grid_offset, b.id);
-        map_image_set(grid_offset, image_id);
-        map_property_clear_constructing(grid_offset);
-        map_property_set_multi_tile_size(grid_offset, 1);
-        map_property_set_multi_tile_xy(grid_offset, 0, 0, false);
-        map_property_mark_draw_tile(grid_offset);
-    }
-
-    b.orientation = layout_orientation;
-    b.tile = anchor;
-}
-
-tile2i building_decorative_gatehouse::footprint_anchor(tile2i end, int layout_orientation) {
-    const int width = layout_orientation == 0 ? 5 : 2;
-    const int height = layout_orientation == 0 ? 2 : 5;
-    tile2i anchor = end;
-
+tile2i building_decorative_gatehouse::placed_part::draw_tile() const {
+    tile2i origin = tile;
+    const int shift = size - 1;
     switch (map_view_orientation()) {
-    case DIR_2_BOTTOM_RIGHT:
-        anchor.set_x(anchor.x() - width + 1);
-        break;
+    case DIR_0_TOP_RIGHT:
+        return origin.shifted(0, shift);
     case DIR_4_BOTTOM_LEFT:
-        anchor.set_x(anchor.x() - width + 1);
-        // fall-through
+        return origin.shifted(shift, 0);
     case DIR_6_TOP_LEFT:
-        anchor.set_y(anchor.y() - height + 1);
-        break;
+        return origin.shifted(shift, shift);
+    default:
+        return origin;
     }
-
-    return anchor;
 }
 
-void building_decorative_gatehouse::update_footprint(building &b) {
-    if (b.type != BUILDING_DECORATIVE_GATEHOUSE || b.state == BUILDING_STATE_UNUSED) {
-        return;
+int building_decorative_gatehouse::static_params::tower_image() const {
+    const e_god god = city_gods().patron_or_local_god();
+    const auto it = std::find_if(towers.begin(), towers.end(), [god](const auto& t) { return t.god == god; });
+    return it != towers.end() ? first_img(it->anim) : 0;
+}
+
+building_decorative_gatehouse::placed_parts building_decorative_gatehouse::static_params::place(tile2i origin,
+  int orientation) const {
+    placed_parts result;
+    const gatehouse_view* facing = view(orientation);
+    if (!facing) {
+        logs::error("%s has no view for orientation %d", name, orientation);
+        return result;
     }
 
-    svector<tile2i, 16> tiles;
-    collect_building_tiles(b.id, tiles);
-    if (tiles.empty()) {
-        return;
+    const int images[SLOT_COUNT]
+      = {tower_image(), first_img(::parts::gate_back), first_img(::parts::gate_front), tower_image()};
+    for (int slot = SLOT_BACK_TOWER; slot < (int)facing->order.size(); ++slot) {
+        const gatehouse_part* p = part(facing->order[slot]);
+        if (!p) {
+            logs::error("%s has no part %d", name, (int)facing->order[slot]);
+            return {};
+        }
+        const tile2i tile = (orientation == LAYOUT_ALONG_X) ? origin.shifted(p->y, p->x) : origin.shifted(p->x, p->y);
+        result.push_back({tile, p->size, p->road, images[slot] + facing->image_offset});
+    }
+    return result;
+}
+
+int building_decorative_gatehouse::preview::update_relative_orientation(build_planner& planer, tile2i /*tile*/,
+  int /*global_orientation*/) const {
+    return (planer.global_rotation % LAYOUT_COUNT) == 0 ? LAYOUT_ALONG_X : LAYOUT_ALONG_Y;
+}
+
+void building_decorative_gatehouse::preview::setup_preview_graphics(build_planner& planer) const {
+    const int view = map_view_orientation();
+    const bool along_map_x = planer.relative_orientation == LAYOUT_ALONG_X;
+    const bool turned = view == DIR_2_BOTTOM_RIGHT || view == DIR_6_TOP_LEFT;
+    const vec2i size
+      = (along_map_x != turned) ? vec2i{LAYOUT_LENGTH, LAYOUT_WIDTH} : vec2i{LAYOUT_WIDTH, LAYOUT_LENGTH};
+
+    planer.init_tiles(size.x, size.y);
+    planer.pivot.x = (view == DIR_4_BOTTOM_LEFT || view == DIR_6_TOP_LEFT) ? size.x - 1 : 0;
+    planer.pivot.y = (view == DIR_2_BOTTOM_RIGHT || view == DIR_4_BOTTOM_LEFT) ? size.y - 1 : 0;
+}
+
+void building_decorative_gatehouse::preview::ghost_preview(build_planner& planer, painter& ctx, tile2i /*start*/,
+  tile2i end, vec2i /*pixel*/) const {
+    for (const auto& part : current_params().place(end, planer.relative_orientation)) {
+        ghost_draw::draw_building_ghost(ctx, part.image_id, ghost_draw::tile_pixel(ctx, part.draw_tile()));
+    }
+}
+
+bool building_decorative_gatehouse::preview::ghost_allow_tile(build_planner& planer, tile2i tile) const {
+    const auto parts = current_params().place(planer.end, planer.relative_orientation);
+    const bool gate
+      = std::any_of(parts.begin(), parts.end(), [tile](const auto& p) { return p.road && p.tile == tile; });
+
+    if (gate && map_terrain_is(tile, TERRAIN_ROAD | TERRAIN_FLOODPLAIN)) {
+        return true;
+    }
+    return !map_terrain_is(tile, TERRAIN_NOT_CLEAR) && (gate || !map_has_figure_at(tile));
+}
+
+uint32_t building_decorative_gatehouse::preview::ghost_ignore_terrain(build_planner& /*planer*/,
+  tile2i /*tile*/) const {
+    return TERRAIN_NOT_CLEAR;
+}
+
+int building_decorative_gatehouse::preview::construction_place(build_planner& planer, tile2i /*start*/, tile2i end,
+  int /*orientation*/, int variant) const {
+    planer.last_created_building = nullptr;
+    building* b = city_buildings().create(planer.build_type, end, planer.relative_orientation);
+    if (b->id <= 0) {
+        return 0;
     }
 
-    svector<tile2i, 16> cluster;
-    svector<tile2i, 16> queue;
-    svector<uint8_t, 16> visited(tiles.size(), 0);
+    game_undo_add_building(b);
+    add_building(b, planer.relative_orientation, variant);
+    planer.last_created_building = b;
+    return 1;
+}
 
-    for (size_t start = 0; start < tiles.size(); start++) {
-        if (visited[start]) {
-            continue;
-        }
-
-        cluster.clear();
-        queue.clear();
-        queue.push_back(tiles[start]);
-        visited[start] = 1;
-
-        while (!queue.empty()) {
-            const tile2i tile = queue.back();
-            queue.pop_back();
-            cluster.push_back(tile);
-
-            for (size_t i = 0; i < tiles.size(); i++) {
-                if (visited[i]) {
-                    continue;
-                }
-
-                const tile2i &other = tiles[i];
-                const int dx = std::abs(other.x() - tile.x());
-                const int dy = std::abs(other.y() - tile.y());
-                if (dx + dy != 1) {
-                    continue;
-                }
-
-                visited[i] = 1;
-                queue.push_back(other);
-            }
-        }
-
-        tile2i anchor;
-        int layout_orientation = 0;
-        if (!cluster_footprint(cluster, anchor, layout_orientation)) {
-            continue;
-        }
-
-        apply_composite_footprint(b, anchor, layout_orientation);
+void building_decorative_gatehouse::update_tiles() {
+    for (const auto& part : current_params().place(tile(), base.orientation)) {
+        const int terrain = TERRAIN_GATEHOUSE | TERRAIN_BUILDING | (part.road ? TERRAIN_ROAD : 0);
+        map_building_tiles_add(id(), part.tile, part.size, part.image_id, terrain);
     }
+    building_mud_wall::update_area_walls(tile(), LAYOUT_LENGTH);
 }
 
 void building_decorative_gatehouse::on_create(int orientation) {
     building_impl::on_create(orientation);
-
-    const int gate_orientation = map_orientation_for_gatehouse(tile().x(), tile().y());
-    base.orientation = gate_orientation == 1 ? 1 : 0;
+    base.orientation = orientation;
 }
 
-void building_decorative_gatehouse::on_place_update_tiles(int orientation, int variant) {
-    const tile2i anchor = footprint_anchor(tile(), base.orientation);
-    base.tile = anchor;
-    base.size = 1;
-    apply_composite_footprint(base, anchor, base.orientation);
-    building_mud_wall::update_all_walls();
-    routing().update_land();
-    routing().update_walls();
+void building_decorative_gatehouse::on_place_update_tiles(int /*orientation*/, int /*variant*/) {
+    update_tiles();
+    map_tiles_update_area_roads(tilex(), tiley(), LAYOUT_LENGTH + 2);
 }
 
-void building_decorative_gatehouse::update_map_orientation(int orientation) {
-    if (!base.is_main()) {
-        return;
-    }
-
-    update_footprint(base);
-    building_mud_wall::update_all_walls();
+void building_decorative_gatehouse::on_undo() {
+    update_tiles();
 }
 
-void building_decorative_gatehouse::spawn_figure() {
-    if (!base.is_valid()) {
-        return;
+void building_decorative_gatehouse::on_post_load() {
+    const bool along_x = map_building_at(tile().shifted(LAYOUT_LENGTH - 1, 0)) == id();
+    base.orientation = along_x ? LAYOUT_ALONG_X : LAYOUT_ALONG_Y;
+    base.size = current_params().building_size;
+    base.fire_proof = current_params().fire_proof;
+    update_tiles();
+    building_impl::on_post_load();
+}
+
+void building_decorative_gatehouse::update_map_orientation(int /*orientation*/) {
+    update_tiles();
+}
+
+building_footprint building_decorative_gatehouse::footprint() const {
+    building_footprint result;
+    for (const auto& part : current_params().place(tile(), base.orientation)) {
+        result.push_back({part.tile, part.size, part.size, part.road});
+    }
+    return result;
+}
+
+bool building_decorative_gatehouse::draw_ornaments_and_animations_height(painter& ctx, vec2i point, tile2i tile,
+  color mask) {
+    const auto& params = current_params();
+    const gatehouse_view* view = params.view(base.orientation);
+    const auto parts = params.place(this->tile(), base.orientation);
+    if (!view || parts.size() != SLOT_COUNT) {
+        return false;
     }
 
-    check_labor_problem();
-    tile2i road = map_get_road_access_tile(base.tile, 5);
-    if (!road.valid()) {
-        return;
+    const placed_part& tower = parts[SLOT_FRONT_TOWER];
+    if (tile != tower.draw_tile()) {
+        return false;
     }
 
-    common_spawn_labor_seeker(base.params().min_houses_coverage);
+    auto& arch = render_queue().push_sub(ctx, render_command_t::ert_generic);
+    arch.image_id = params.first_img(::parts::arch) + view->image_offset;
+    arch.pixel = ghost_draw::tile_pixel(ctx, parts[SLOT_FRONT_GATE].tile) + view->arch;
+    arch.mask = mask;
+    arch.set_location(SOURCE_LOCATION);
+
+    auto& front = render_queue().push_sub(ctx, render_command_t::ert_drawtile_full);
+    front.image_id = tower.image_id;
+    front.pixel = point;
+    front.mask = mask;
+    front.set_location(SOURCE_LOCATION);
+    return true;
 }
 
 void building_tower_gatehouse::update_map_orientation(int map_orientation) {

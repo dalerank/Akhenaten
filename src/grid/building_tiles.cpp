@@ -24,6 +24,8 @@
 #include "grid/wall_material.h"
 #include "city/city_buildings.h"
 
+#include <algorithm>
+
 static int north_tile_grid_offset(tile2i tile, int* size) {
     int grid_offset = tile.grid_offset();
     *size = map_property_multi_tile_size(grid_offset);
@@ -149,9 +151,42 @@ void map_add_venue_plaza_tiles(int building_id, int size, tile2i tile, int image
     }
 }
 
+static void remove_footprint_tiles(building& b, const building_footprint& footprint) {
+    tile2i tmin = b.tile;
+    tile2i tmax = b.tile;
+    for (building_footprint_part part : footprint) {
+        for (int dy = 0; dy < part.size; dy++) {
+            for (int dx = 0; dx < part.size; dx++) {
+                const tile2i tile = part.tile.shifted(dx, dy);
+                tmax.set(std::max(tmax.x(), tile.x()), std::max(tmax.y(), tile.y()));
+                if (map_building_at(tile) != b.id) {
+                    continue;
+                }
+                if (part.road) {
+                    map_terrain_remove(tile, TERRAIN_ROAD);
+                }
+                map_building_tile_clear_at(tile.grid_offset(), b.type);
+            }
+        }
+    }
+
+    map_tiles_update_region_empty_land(true, tmin.shifted(-2, -2), tmax.shifted(3, 3));
+    map_tiles_update_region_meadow(tmin.x() - 2, tmin.y() - 2, tmax.x() + 3, tmax.y() + 3);
+    map_tiles_update_region_rubble(tmin.x(), tmin.y(), tmax.x() + 1, tmax.y() + 1);
+}
+
 void map_building_tiles_remove(int building_id, tile2i tile) {
     if (!map_grid_is_inside(tile, 1)) {
         return;
+    }
+
+    if (building_id) {
+        building* owner = building_get(building_id);
+        const building_footprint footprint = owner->dcast()->footprint();
+        if (footprint.size() > 1) {
+            remove_footprint_tiles(*owner, footprint);
+            return;
+        }
     }
 
     int size; // todo: monuments???

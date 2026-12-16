@@ -504,7 +504,6 @@ void build_planner::setup_build_flags() {
     case BUILDING_BRICK_GATEHOUSE:
     case BUILDING_BRICK_GATEHOUSE_UP:
     case BUILDING_GATEHOUSE:
-    case BUILDING_DECORATIVE_GATEHOUSE:
         set_flag(PLANNER_RULE_ROAD, false);
         break;
 

@@ -466,6 +466,7 @@ public:
 private:
     void destroy_on_fire_impl(bool plagued);
     void destroy_linked_parts(bool on_fire);
+    void set_footprint_rubble();
 };
 ANK_CONFIG_PROPERTY(building, has_road_access, num_workers, max_workers, produce_uptick, progress_before, progress, progress_max, residents_served_this_month, buildings_served_this_month, buildings_served_this_year, total_buildings_served, months_active, type, orientation, size,
     prev_part_building_id, next_part_building_id, formation_id, collapse_risk, fire_risk, malaria_risk, structure_damage, spawned_worker_this_month,

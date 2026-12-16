@@ -564,6 +564,12 @@ void building::force_damage(e_damage_type type, int16_t value) {
     }
 }
 
+void building::set_footprint_rubble() {
+    for (const auto& part : dcast()->footprint()) {
+        map_building_tiles_set_rubble(id, part.tile, part.size);
+    }
+}
+
 void building::destroy_by_collapse() {
     verify_no_crash(is_main());
 
@@ -573,7 +579,7 @@ void building::destroy_by_collapse() {
     state = BUILDING_STATE_RUBBLE;
     events::emit(event_building_destroyed{id, id});
     dcast()->on_before_collapse();
-    map_building_tiles_set_rubble(id, tile, size);
+    set_footprint_rubble();
     figure_create_explosion_cloud(tile, size);
     destroy_linked_parts(false);
     events::emit(event_sound_effect{SOUND_EFFECT_EXPLOSION});
@@ -588,7 +594,7 @@ void building::destroy_by_enemy() {
     state = BUILDING_STATE_RUBBLE;
     events::emit(event_building_destroyed{id, id});
     dcast()->on_before_collapse();
-    map_building_tiles_set_rubble(id, tile, size);
+    set_footprint_rubble();
     figure_create_explosion_cloud(tile, size);
     destroy_linked_parts(false);
     events::emit(event_sound_effect{SOUND_EFFECT_EXPLOSION});
@@ -603,7 +609,7 @@ void building::destroy_by_flooded() {
     state = BUILDING_STATE_RUBBLE;
     events::emit(event_building_destroyed{id, id});
     dcast()->on_before_flooded();
-    map_building_tiles_set_rubble(id, tile, size);
+    set_footprint_rubble();
     destroy_linked_parts(false);
     events::emit(event_sound_effect{SOUND_EFFECT_FLOODED});
 }
@@ -627,19 +633,22 @@ void building::destroy_on_fire_impl(bool plagued) {
         waterside_building = 1;
     }
 
+    const auto footprint = dcast()->footprint();
     map_building_tiles_remove(id, tile);
     unsigned int rand_int = random_short();
 
-    grid_area varea = map_grid_get_area(tile, size, 0);
-    map_grid_area_foreach(varea, [plagued] (tile2i tile) {
-        if (map_terrain_is(tile, TERRAIN_WATER)) {
-            return;
-        }
+    for (const auto& part : footprint) {
+        int ruins = part.ruins;
+        map_grid_area_foreach(map_grid_get_area(part.tile, part.size, 0), [&ruins, plagued](tile2i tile) {
+            if (map_terrain_is(tile, TERRAIN_WATER) || ruins-- <= 0) {
+                return;
+            }
 
-        // FIXME: possible can't render image & fire animation
-        building* ruin = city_buildings().create(BUILDING_BURNING_RUIN, tile, 0);
-        ruin->has_plague = plagued;
-    });
+            // FIXME: possible can't render image & fire animation
+            building* ruin = city_buildings().create(BUILDING_BURNING_RUIN, tile, 0);
+            ruin->has_plague = plagued;
+        });
+    }
 
     if (waterside_building) {
         routing().update_water();
@@ -666,7 +675,7 @@ void building::destroy_linked_parts(bool on_fire) {
         if (on_fire) {
             part->destroy_on_fire_impl(false);
         } else {
-            map_building_tiles_set_rubble(part_id, part->tile, part->size);
+            part->set_footprint_rubble();
             part->state = BUILDING_STATE_RUBBLE;
         }
     }
@@ -681,7 +690,7 @@ void building::destroy_linked_parts(bool on_fire) {
         if (on_fire) {
             part->destroy_on_fire_impl(false);
         } else {
-            map_building_tiles_set_rubble(part->id, part->tile, part->size);
+            part->set_footprint_rubble();
             part->state = BUILDING_STATE_RUBBLE;
         }
     }

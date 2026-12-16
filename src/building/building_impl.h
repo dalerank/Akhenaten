@@ -5,6 +5,7 @@
 #include "core/color.h"
 #include "overlays/city_overlay_fwd.h"
 #include "core/string.h"
+#include "core/svector.h"
 #include "figure/figure_type.h"
 #include "figure/action.h"
 #include "building_static_params.h"
@@ -18,6 +19,14 @@ struct painter;
 struct animation_context;
 
 struct event_building_place_checks { building_id bid; };
+
+struct building_footprint_part {
+    tile2i tile;
+    int size = 1;
+    int ruins = 1;
+    bool road = false;
+};
+using building_footprint = svector<building_footprint_part, 4>;
 
 class building_impl {
 public:
@@ -59,6 +68,7 @@ public:
     virtual bool is_enemies_nearby() const;
     virtual void update_count() const;
     virtual void update_map_orientation(int orientation);
+    virtual building_footprint footprint() const;
     virtual int animation_speed(int speed) const { return speed; }
     virtual int get_fire_risk(int value) const { return value; }
     virtual textid get_tooltip() const { return { 0, 0 }; }

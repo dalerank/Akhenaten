@@ -215,6 +215,17 @@ e_god_status city_gods_t::is_god_known(e_god god) {
     return gods[god].is_known;
 }
 
+e_god city_gods_t::patron_or_local_god() const {
+    for (const e_god_status status : {GOD_STATUS_PATRON, GOD_STATUS_KNOWN}) {
+        for (e_god god = GOD_OSIRIS; god < MAX_GODS; ++god) {
+            if (gods[god].is_known == status) {
+                return god;
+            }
+        }
+    }
+    return GOD_OSIRIS;
+}
+
 void city_gods_t::set_god_known(e_god god, e_god_status v) {
     gods[god].is_known = v;
 }

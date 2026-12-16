@@ -576,6 +576,7 @@ building_brick_gatehouse = {
     no_map_edge_margin: true
     is_defense: true
     is_wall: true
+    is_gatehouse: true
   }
 }
 
@@ -629,32 +630,57 @@ building_mud_gatehouse = {
     no_map_edge_margin: true
     is_defense: true
     is_wall: true
+    is_gatehouse: true
   }
 }
 
-// Decorative composite gatehouse (original type 202): 2x2 special wall + 1x2 gate + 2x2 special wall (5x2).
 building_decorative_gatehouse = {
   animations : {
-    preview : { pack:PACK_TERRAIN, id:318 },
-    wall_left_0_0 : { pack:PACK_TERRAIN, id:314 },
-    wall_left_1_0 : { pack:PACK_TERRAIN, id:315 },
-    gate_0_0 : { pack:PACK_TERRAIN, id:318 },
-    wall_right_0_0 : { pack:PACK_TERRAIN, id:316 },
-    wall_right_1_0 : { pack:PACK_TERRAIN, id:317 },
-    wall_left_0_1 : { pack:PACK_TERRAIN, id:324 },
-    wall_left_1_1 : { pack:PACK_TERRAIN, id:325 },
-    gate_0_1 : { pack:PACK_TERRAIN, id:319 },
-    wall_right_0_1 : { pack:PACK_TERRAIN, id:326 },
-    wall_right_1_1 : { pack:PACK_TERRAIN, id:327 },
+    preview : { pack:PACK_GENERAL, id:218 },
+    tower_ra : { pack:PACK_GENERAL, id:213 },
+    tower_seth : { pack:PACK_GENERAL, id:214 },
+    tower_bast : { pack:PACK_GENERAL, id:215 },
+    tower_ptah : { pack:PACK_GENERAL, id:216 },
+    tower_osiris : { pack:PACK_GENERAL, id:217 },
+    gate_back : { pack:PACK_GENERAL, id:219 },
+    gate_front : { pack:PACK_GENERAL, id:218 },
+    arch : { pack:PACK_GENERAL, id:220 },
   }
 
-  building_size : 5
-  meta : { text_id:90, help_link:"message_building_defensive_structures" }
-  cost : [ 100, 150, 200, 300, 400 ]
-  desirability : { value:[-6], step:[1], step_size:[2], range: [6] }
-  laborers:[3], fire_risk:[0], damage_risk: [3]
+  parts [
+    { part:0, hint:"first tower",      x:0, y:0, size:2, road:false }
+    { part:1, hint:"gate, left half",  x:0, y:2, size:1, road:true }
+    { part:2, hint:"gate, right half", x:1, y:2, size:1, road:true }
+    { part:3, hint:"second tower",     x:0, y:3, size:2, road:false }
+  ]
+
+  views [
+    { facing:0, hint:"map from the north, gate along y", order[0, 1, 2, 3], image_offset:1, arch[-1, -65] }
+    { facing:1, hint:"map from the north, gate along x", order[0, 1, 2, 3], image_offset:0, arch[12, -64] }
+    { facing:2, hint:"map from the east, gate along y",  order[0, 2, 1, 3], image_offset:0, arch[12, -64] }
+    { facing:3, hint:"map from the east, gate along x",  order[3, 1, 2, 0], image_offset:1, arch[-1, -65] }
+    { facing:4, hint:"map from the south, gate along y", order[3, 2, 1, 0], image_offset:1, arch[-1, -65] }
+    { facing:5, hint:"map from the south, gate along x", order[3, 2, 1, 0], image_offset:0, arch[12, -64] }
+    { facing:6, hint:"map from the west, gate along y",  order[3, 1, 2, 0], image_offset:0, arch[12, -64] }
+    { facing:7, hint:"map from the west, gate along x",  order[0, 2, 1, 3], image_offset:1, arch[-1, -65] }
+  ]
+
+  towers [
+    { god:GOD_OSIRIS, anim:"tower_osiris" }
+    { god:GOD_RA,     anim:"tower_ra" }
+    { god:GOD_PTAH,   anim:"tower_ptah" }
+    { god:GOD_SETH,   anim:"tower_seth" }
+    { god:GOD_BAST,   anim:"tower_bast" }
+  ]
+
+  building_size : 2
+  fire_proof : true
+  meta : { text_id:168, help_link:"message_building_defensive_structures" }
+  cost : [ 80, 320, 400, 480, 600 ]
+  desirability : { value:[-4], step:[1], step_size:[1], range: [4] }
+  laborers:[0], fire_risk:[0], damage_risk: [0]
   flags {
-    no_map_edge_margin: true
+    allow_rotate: true
     is_defense: true
     is_wall: true
     is_gatehouse: true

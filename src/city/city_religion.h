@@ -114,6 +114,7 @@ struct city_gods_t {
     };
     int coverage_avg(e_god god);
     e_god_status is_god_known(e_god god);
+    e_god patron_or_local_god() const;
     e_god_mood least_mood();
     int god_happiness(e_god god_id);
     int god_wrath_bolts(e_god god_id);

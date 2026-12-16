@@ -262,6 +262,12 @@ int building_impl::tiley() const { return base.tile.y(); }
 
 int building_impl::size() const { return base.size; }
 
+building_footprint building_impl::footprint() const {
+    building_footprint parts;
+    parts.push_back({tile(), size(), size() * size()});
+    return parts;
+}
+
 e_building_type building_impl::type() const { return base.type; }
 
 int building_impl::figure_spawn_timer() const {
