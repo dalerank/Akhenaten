@@ -215,9 +215,7 @@ empire_trader_handle building_dock::empire_trader() const {
     }
 
     auto ship = figure_get<figure_trade_ship>(d.trade_ship);
-    verify_no_crash(ship != nullptr);
-
-    return ship->empire_trader();
+    return ship ? ship->empire_trader() : empire_trader_handle{};
 }
 
 empire_city_handle building_dock::trader_city() {
