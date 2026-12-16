@@ -469,6 +469,20 @@ xstring reference_playthrough_t::accept_gift() {
     return scenario().events.gift_reply(id, GIFT_BUTTON_ACCEPT) ? "" : "gift_refused";
 }
 
+bool reference_playthrough_t::accept_only(int bid, e_resource resource) {
+    building_storage* storage = building_get(bid)->dcast_storage();
+    if (!storage) {
+        return false;
+    }
+    const int storage_id = storage->storage_id();
+    building_storage_accept_none(storage_id);
+    for (int click = 0; click < 4 && building_storage_get(storage_id)->resource_state[resource] != STORAGE_STATE_ACCEPT;
+      ++click) {
+        building_storage_cycle_resource_state(storage_id, resource, false);
+    }
+    return building_storage_get(storage_id)->resource_state[resource] == STORAGE_STATE_ACCEPT;
+}
+
 xstring reference_playthrough_t::storage_accept(const reference_row_t& row) {
     const int index = row_index(row.yard);
     building_storage* storage = index >= 0 ? building_get(_rows[index].bid)->dcast_storage() : nullptr;
@@ -513,13 +527,70 @@ bool reference_playthrough_t::reaches_road(e_building_type type, tile2i tile, in
     return building_static_params::get(type).flags.no_road_access || map_has_road_access(tile, size);
 }
 
+int reference_playthrough_t::place_at(e_building_type type, tile2i tile) {
+    build_planner& planner = city_planner();
+    planner.update(tile);
+    if (planner.can_be_placed() != CAN_PLACE) {
+        return 0;
+    }
+    planner.construction_start(tile);
+    planner.construction_update(tile);
+    planner.construction_finalize();
+    const bool lot = type == BUILDING_HOUSE_VACANT_LOT;
+    const int bid = lot ? map_building_at(tile) : planner.last_created_building_id();
+    planner.validate_last_created();
+    return bid && reference_building_type(bid) == type ? bid : 0;
+}
+
+int reference_playthrough_t::place_building_at(e_building_type type, tile2i tile) {
+    if (!enter_build_mode(type)) {
+        return 0;
+    }
+    const int bid = place_at(type, tile);
+    exit_build_mode();
+    _built_today |= bid > 0;
+    return bid;
+}
+
+bool reference_playthrough_t::lay_road(const std::vector<tile2i>& tiles) {
+    if (tiles.empty() || !enter_build_mode(BUILDING_ROAD)) {
+        return false;
+    }
+    build_planner& planner = city_planner();
+    bool laid = true;
+    for (const tile2i& tile : tiles) {
+        if (map_terrain_is(tile, TERRAIN_ROAD)) {
+            continue;
+        }
+        planner.update(tile);
+        planner.construction_start(tile);
+        planner.construction_update(tile);
+        planner.construction_finalize();
+        laid &= map_terrain_is(tile, TERRAIN_ROAD);
+    }
+    exit_build_mode();
+    _built_today = true;
+    return laid;
+}
+
+void reference_playthrough_t::clear_tile(tile2i tile, int size) {
+    if (!enter_build_mode(BUILDING_CLEAR_LAND)) {
+        return;
+    }
+    build_planner& planner = city_planner();
+    planner.update(tile);
+    planner.construction_start(tile);
+    planner.construction_update(tile2i(tile.x() + size - 1, tile.y() + size - 1));
+    planner.construction_finalize();
+    exit_build_mode();
+}
+
 int reference_playthrough_t::place_near(e_building_type type, tile2i center, int radius, xstring zone,
   bool spare_plan) {
     if (!enter_build_mode(type)) {
         return 0;
     }
     const int size = std::max(1, (int)building_static_params::get(type).building_size);
-    build_planner& planner = city_planner();
     int placed = 0;
     for (int ring = 0; ring <= radius && !placed; ++ring) {
         for (int dy = -ring; dy <= ring && !placed; ++dy) {
@@ -540,19 +611,7 @@ int reference_playthrough_t::place_near(e_building_type type, tile2i center, int
                 if (planned) {
                     continue;
                 }
-                planner.update(tile);
-                if (planner.can_be_placed() != CAN_PLACE) {
-                    continue;
-                }
-                planner.construction_start(tile);
-                planner.construction_update(tile);
-                planner.construction_finalize();
-                const bool lot = type == BUILDING_HOUSE_VACANT_LOT;
-                const int bid = lot ? map_building_at(tile) : planner.last_created_building_id();
-                planner.validate_last_created();
-                if (bid && reference_building_type(bid) == type) {
-                    placed = bid;
-                }
+                placed = place_at(type, tile);
             }
         }
     }

@@ -8,6 +8,8 @@
 #include "game/reference_governor.h"
 #include "game/resource.h"
 
+#include <vector>
+
 struct reference_row_t {
     int month;
     xstring name;
@@ -99,6 +101,11 @@ private:
     void check_gift();
     int offered_gift() const;
     xstring accept_gift();
+    int place_at(e_building_type type, tile2i tile);
+    int place_building_at(e_building_type type, tile2i tile);
+    bool lay_road(const std::vector<tile2i>& tiles);
+    void clear_tile(tile2i tile, int size);
+    bool accept_only(int bid, e_resource resource);
     int place_near(e_building_type type, tile2i center, int radius, xstring zone = "", bool spare_plan = false);
     bool planned_at(tile2i tile) const;
     bool reaches_road(e_building_type type, tile2i tile, int size) const;
