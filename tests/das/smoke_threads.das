@@ -70,7 +70,7 @@ function hippo_decide(var f : Figure; var moves : array<Move>) {
             f.wait_ticks = int16(4 + int(f.id) % 5)
             return
         }
-        moves |> push(Move(id = int(f.id), to = tile + int2(sgn(dest.x - tile.x), sgn(dest.y - tile.y))))
+        moves.push(Move(id = int(f.id), to = tile + int2(sgn(dest.x - tile.x), sgn(dest.y - tile.y))))
         f.wait_ticks = int16(STEP_WAIT)
         return
     }
@@ -119,16 +119,16 @@ function tick_threaded(ids : array<int>) : int {
                         hippo_decide(*f, batch.moves)
                     }
                 }
-                ch |> push_clone(batch)
-                ch |> notify_and_release
+                ch.push_clone(batch)
+                ch.notify_and_release()
             }
         }
-        ch |> for_each_clone() $(batch : MoveBatch#) {
+        ch.for_each_clone() $(batch : MoveBatch#) {
             for (m in batch.moves) {
-                moves |> push(Move(id = m.id, to = m.to))
+                moves.push(Move(id = m.id, to = m.to))
             }
         }
-        ch |> join()
+        ch.join()
     }
     return apply_moves(moves)
 }
@@ -148,10 +148,10 @@ function spawn_empty_threads() {
     with_channel(THREADS) $(ch) {
         for (t in range(THREADS)) {
             new_thread() @capture(= ch) {
-                ch |> notify_and_release
+                ch.notify_and_release()
             }
         }
-        ch |> join()
+        ch.join()
     }
 }
 
@@ -160,7 +160,7 @@ function snapshot(ids : array<int>) : array<FigureState> {
     for (id in ids) {
         let f = figure_at(id)
         if (f != null) {
-            result |> push(FigureState(id = id, action = int((*f).action_state), wait = int((*f).wait_ticks),
+            result.push(FigureState(id = id, action = int((*f).action_state), wait = int((*f).wait_ticks),
                 dest = (*f).destination, tile = (*f).tile))
         }
     }
@@ -192,7 +192,7 @@ function main() : int {
     for (i in range(HIPPO_COUNT)) {
         let id = figure_spawn(FIGURE_HIPPO, int2(1 + (i * 7) % (size.x - 2), 1 + (i * 13) % (size.y - 2)))
         if (id != 0) {
-            ids |> push(id)
+            ids.push(id)
         }
     }
     print("spawned {length(ids)} of {HIPPO_COUNT} hippos on a {size.x}x{size.y} map\n")

@@ -81,7 +81,7 @@ function main() : int {
     for (i in range(HIPPO_COUNT)) {
         let id = figure_spawn(FIGURE_HIPPO, int2(1 + (i * 7) % (size.x - 2), 1 + (i * 13) % (size.y - 2)))
         if (id != 0) {
-            ids |> push(id)
+            ids.push(id)
         }
     }
     print("spawned {length(ids)} of {HIPPO_COUNT} hippos on a {size.x}x{size.y} map\n")
