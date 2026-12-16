@@ -76,6 +76,7 @@ public:
     bool done_trading();
     /** OG trade_ship_next_dock: try later pier slots, else leave via river exit. */
     void try_next_dock(bool clear_dock);
+    bool leave_refusing_dock();
     int is_trading() const;
     uint16_t total_bought() const { return runtime_data().amount_bought; }
 

@@ -370,10 +370,18 @@ tile2i building_dock::moor_tile() const {
 tile2i building_dock::wait_tile() const {
     vec2i offset;
     switch (base.orientation) {
-    case 0: offset = { 2, -2 };  break;
-    case 1: offset = { 4, 2 }; break;
-    case 2: offset = { 2, 4 }; break;
-    default: offset = { -2, 2 }; break;
+    case 0:
+        offset = {1, -2};
+        break;
+    case 1:
+        offset = {4, 1};
+        break;
+    case 2:
+        offset = {1, 4};
+        break;
+    default:
+        offset = {-2, 1};
+        break;
     }
 
     return tile().shifted(offset.x, offset.y);
@@ -382,10 +390,18 @@ tile2i building_dock::wait_tile() const {
 tile2i building_dock::reid_tile() const {
     vec2i offset;
     switch (base.orientation) {
-    case 0: offset = { 2, -3 };  break;
-    case 1: offset = { 5, 2 }; break;
-    case 2: offset = { 2, 5 }; break;
-    default: offset = { -3, 2 }; break;
+    case 0:
+        offset = {1, -3};
+        break;
+    case 1:
+        offset = {5, 1};
+        break;
+    case 2:
+        offset = {1, 5};
+        break;
+    default:
+        offset = {-3, 1};
+        break;
     }
 
     return tile().shifted(offset.x, offset.y);

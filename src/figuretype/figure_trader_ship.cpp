@@ -174,6 +174,29 @@ void figure_trade_ship::try_next_dock(bool clear_dock) {
     base.wait_ticks = 0;
 }
 
+bool figure_trade_ship::leave_refusing_dock() {
+    if (!game_features::gameplay_change_dock_smart_routing.to_bool()) {
+        return false;
+    }
+
+    auto* dock = destination()->dcast_dock();
+    if (!dock || dock->accepts_ship(id())) {
+        return false;
+    }
+
+    auto queued = map_get_queue_destination_dock(id());
+    if (queued.bid) {
+        set_destination(queued.bid);
+        base.action_state = ACTION_113_TRADE_SHIP_GOING_TO_DOCK_QUEUE;
+        base.destination_tile = queued.tile;
+        route_remove();
+    } else {
+        runtime_data().trader.back_to_city();
+        advance_action(ACTION_115_TRADE_SHIP_LEAVING, scenario().map.river_exit_point);
+    }
+    return true;
+}
+
 void figure_trade_ship::populate_import_budgets() {
     auto& d = runtime_data();
     for (auto& slot : d.import_budgets) {
@@ -451,18 +474,8 @@ void figure_trade_ship::figure_action() {
                     base.action_state = ACTION_111_TRADE_SHIP_GOING_TO_DOCK;
                     base.destination_tile = free_dock.tile;
                     route_remove();
-                } else if (auto *dock = destination()->dcast_dock();
-                           dock && game_features::gameplay_change_dock_smart_routing.to_bool()
-                           && !dock->accepts_ship(id())) {
-                    auto queued = map_get_queue_destination_dock(id());
-                    if (queued.bid) {
-                        set_destination(queued.bid);
-                        base.destination_tile = queued.tile;
-                        route_remove();
-                    } else {
-                        runtime_data().trader.back_to_city();
-                        advance_action(ACTION_115_TRADE_SHIP_LEAVING, scenario().map.river_exit_point);
-                    }
+                } else {
+                    leave_refusing_dock();
                 }
             }
         }
@@ -479,12 +492,13 @@ void figure_trade_ship::figure_action() {
                 break;
             }
 
-            // Free pier busy — move/reseat in queue if a free wait/reid exists.
-            auto queue_dock = map_get_queue_destination_dock(id());
-            if (queue_dock.bid && map_figure_id_get(queue_dock.tile) != id()) {
-                set_destination(queue_dock.bid);
-                base.action_state = ACTION_113_TRADE_SHIP_GOING_TO_DOCK_QUEUE;
-                base.destination_tile = queue_dock.tile;
+            if (!leave_refusing_dock() && map_figure_id_get(tile()) != id()) {
+                auto queue_dock = map_get_queue_destination_dock(id());
+                if (queue_dock.bid) {
+                    set_destination(queue_dock.bid);
+                    base.action_state = ACTION_113_TRADE_SHIP_GOING_TO_DOCK_QUEUE;
+                    base.destination_tile = queue_dock.tile;
+                }
             }
             base.wait_ticks = 0;
         }
