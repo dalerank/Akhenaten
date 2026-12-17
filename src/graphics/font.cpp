@@ -193,6 +193,11 @@ bool fonts_t::can_display(const uint8_t* character) {
 }
 
 font_glyph fonts_t::letter_id(const font_definition* def, const uint8_t* str, int* num_bytes) {
+    if (*str == '@') {
+        *num_bytes = 1;
+        return {0xffffffff, -1};
+    }
+
     if (_mode != e_font_mode::sg3_bitmap) {
         const auto& mbmap = glyphs(def->font);
         const uint32_t code = encoding_utf8_decode(str, num_bytes);
