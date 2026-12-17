@@ -60,7 +60,7 @@ mission10 { // Saqqara â€” The First Pyramid
 	]
 
 	// pak Normal funds=12000 loan=5200 debt_interest=8 â†’ int_dcy around Normal.
-	initial_funds [24000, 16000, 12000, 8000, 6400]
+	initial_funds [24000, 12000, 12000, 12000, 9000]
 	rescue_loans [10400, 7000, 5200, 3500, 2800]
 	debt_interest [4, 6, 8, 10, 12]
 

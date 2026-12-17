@@ -4,7 +4,7 @@ log_info("akhenaten: mission 4 started")
 //
 // Goals:     population 1500, culture 15, prosperity 20, monuments 9, kingdom 40, housing level 10, plus
 //            the tutorial steps: a spacious apartment, 100 papyrus and 100 bricks in storage yards.
-// Start:     funds 3750, rescue loan 3750 (normal difficulty).
+// Start:     funds 9000, rescue loan 3750 (normal difficulty).
 // Gods:      Osiris, Ptah, Bast.
 // Monuments: small mastaba (unlocked by the tutorial).
 // Trade:     the empire map opens with the papyrus step; can open — Perwadjyt, Nekhen; display only — Nubt,
@@ -28,7 +28,7 @@ mission4 {
 	    tree_grow : default_tree_grow
 	}
 	player_rank : 1
-	initial_funds [7500, 5000, 3750, 2500, 2000]
+	initial_funds [18000, 9000, 9000, 9000, 6750]
 	rescue_loans [7500, 5000, 3750, 2500, 2000]
 
 	buildings  [

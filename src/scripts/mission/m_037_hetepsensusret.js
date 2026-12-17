@@ -41,7 +41,7 @@ mission37 { // Hetepsensusret (Kahun) — The Glory of Pharaoh
 	next_mission : -1
 
 	// pak Normal funds=2000 loan=3000 debt_interest=20 → int_dcy around Normal.
-	initial_funds [4000, 2660, 2000, 1340, 1060]
+	initial_funds [4000, 2000, 2000, 2000, 1500]
 	rescue_loans [6000, 4000, 3000, 2000, 1590]
 	debt_interest [10, 15, 20, 25, 30]
 

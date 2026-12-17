@@ -68,7 +68,7 @@ mission21 { // Dunqul Oasis — The Kushite Threat
 		}
 	]
 
-	initial_funds [12000, 8000, 6000, 4000, 3000]
+	initial_funds [12000, 6000, 6000, 6000, 4500]
 	rescue_loans [3000, 2000, 1500, 1000, 800]
 	debt_interest [5, 10, 15, 20, 25]
 

@@ -40,7 +40,7 @@ mission52 { // Actium - Antony and Cleopatra
 	next_mission : -1
 
 	// pak Normal funds=7000 loan=2000 debt_interest=3 -> int_dcy around Normal.
-	initial_funds [14000, 9330, 7000, 4690, 3710]
+	initial_funds [14000, 7000, 7000, 7000, 5250]
 	rescue_loans [4000, 2670, 2000, 1340, 1060]
 	debt_interest [0, 1, 3, 5, 7]
 

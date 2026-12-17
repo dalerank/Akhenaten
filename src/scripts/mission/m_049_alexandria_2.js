@@ -4,7 +4,7 @@ log_info("akhenaten: mission 49 alexandria_2 started")
 //
 // Goals:     population 7000, culture 75, prosperity 75, monuments 28, kingdom 75,
 //            6 houses at housing level 16.
-// Start:     funds 30000, rescue loan 5000, debt interest 6% (normal difficulty); archers, infantry and
+// Start:     funds 19180, rescue loan 5000, debt interest 6% (normal difficulty); archers, infantry and
 //            monuments carried over from the previous mission.
 // Gods:      Ra (patron), Ptah, Bast.
 // Monuments: Great Library, Pharos lighthouse.
@@ -44,8 +44,8 @@ mission49 { // Ptolemy's Alexandria - A Beacon of Light
 
 	next_mission : 50
 
-	// pak Normal funds=30000 loan=5000 debt_interest=6 -> int_dcy around Normal.
-	initial_funds [60000, 40000, 30000, 20100, 15900]
+	// pak Normal funds=19180 loan=5000 debt_interest=6 -> int_dcy around Normal.
+	initial_funds [38360, 19180, 19180, 19180, 14385]
 	rescue_loans [10000, 6670, 5000, 3350, 2650]
 	debt_interest [3, 4, 6, 8, 10]
 

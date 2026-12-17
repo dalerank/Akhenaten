@@ -40,7 +40,7 @@ mission47 { // Tanis - Rebirth of a Navy
 	next_mission : -1
 
 	// pak Normal funds=8000 loan=2000 debt_interest=8 -> int_dcy around Normal.
-	initial_funds [16000, 10670, 8000, 5360, 4240]
+	initial_funds [16000, 8000, 8000, 8000, 6000]
 	rescue_loans [4000, 2670, 2000, 1340, 1060]
 	debt_interest [5, 6, 8, 10, 12]
 

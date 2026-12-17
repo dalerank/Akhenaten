@@ -54,7 +54,7 @@ mission31 { // Bubastis — The City of Bast
 		}
 	]
 
-	initial_funds [20000, 13300, 10000, 6700, 5300]
+	initial_funds [20000, 10000, 10000, 10000, 7500]
 	rescue_loans [0, 0, 0, 0, 0]
 	debt_interest [10, 15, 20, 25, 30]
 

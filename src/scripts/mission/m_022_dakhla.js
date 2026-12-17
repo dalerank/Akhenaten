@@ -69,7 +69,7 @@ mission22 { // Dakhla Oasis — The Caravan Trail
 		}
 	]
 
-	initial_funds [12000, 8000, 6000, 4000, 3000]
+	initial_funds [12000, 6000, 6000, 6000, 4500]
 	rescue_loans [5000, 3300, 2500, 1700, 1300]
 	debt_interest [0, 4, 8, 12, 16]
 

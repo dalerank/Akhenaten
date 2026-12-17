@@ -3,7 +3,7 @@ log_info("akhenaten: mission 8 selima started")
 // Mission 8 — Selima, "The Road to Africa". Rank 3 (Royal Scribe).
 //
 // Goals:     population 3000, culture 20, prosperity 20, kingdom 55, housing level 10.
-// Start:     funds 3750, rescue loan 3750, debt interest 20% (normal difficulty).
+// Start:     funds 6000, rescue loan 3750, debt interest 20% (normal difficulty).
 // Gods:      Seth, Ra (with the Seth temple complex).
 // Monuments: none.
 // Trade:     can open — Men-nefer, Timna, Behdet, Abedju, Kerma (all by land); Men-nefer also opens when a
@@ -37,7 +37,7 @@ mission8 { // Selima — The Road to Africa
 	selection_title : "Selima"
 	player_rank : 3
 	next_mission : 10
-	initial_funds [7500, 5000, 3750, 2500, 2000]
+	initial_funds [12000, 6000, 6000, 6000, 4500]
 	rescue_loans [7500, 5000, 3750, 2500, 2000]
 	debt_interest [10, 15, 20, 25, 30]
 

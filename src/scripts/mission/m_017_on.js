@@ -36,7 +36,7 @@ mission17 { // On (Heliopolis) — Ivory from the East
 	next_mission : 18
 
 	// pak Normal funds=6000 loan=3000 debt_interest=20 → int_dcy around Normal.
-	initial_funds [12000, 8000, 6000, 4000, 3200]
+	initial_funds [12000, 6000, 6000, 6000, 4500]
 	rescue_loans [6000, 4000, 3000, 2000, 1600]
 	debt_interest [10, 15, 20, 25, 30]
 

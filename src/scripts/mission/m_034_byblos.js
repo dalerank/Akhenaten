@@ -3,7 +3,7 @@ log_info("akhenaten: mission 34 byblos started")
 // Mission 34 — Byblos, "Expansion and Conquest". Rank 10 (Pharaoh).
 //
 // Goals:     population 6000, culture 60, prosperity 40, monuments 14, kingdom 75, housing level 10.
-// Start:     funds 45000, rescue loan 5000, debt interest 20% (normal difficulty).
+// Start:     funds 22577, rescue loan 5000, debt interest 20% (normal difficulty).
 // Gods:      Ptah, Seth, Bast (patron).
 // Monuments: large obelisk, two small obelisks; no burial goods.
 // Trade:     open at start — Abu (by sea); opened by events — Men-nefer (timber delivered), Qadesh
@@ -169,7 +169,7 @@ mission34 { // Byblos — Expansion and Conquest
 
 	next_mission : 36
 
-	initial_funds [90000, 60000, 45000, 30000, 24000]
+	initial_funds [45154, 22577, 22577, 22577, 16932]
 	rescue_loans [10000, 6700, 5000, 3300, 2700]
 	debt_interest [10, 15, 20, 25, 30]
 

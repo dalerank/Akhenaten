@@ -3,7 +3,7 @@ log_info("akhenaten: mission 25 kebet started")
 // Mission 25 — Kebet (Coptos), "Reunification". Rank 9 (Vizier).
 //
 // Goals:     population 7000, culture 40, prosperity 45, monuments 14, kingdom 85, housing level 13.
-// Start:     funds 20000, rescue loan 3500, debt interest 20% (normal difficulty).
+// Start:     funds 7009, rescue loan 3500, debt interest 20% (normal difficulty).
 // Gods:      Osiris (patron), Ra, Seth.
 // Monuments: large obelisk, two small obelisks.
 // Trade:     open at start — Waset; can open — Kharga Oasis, Buhen (by sea); opened by events —
@@ -155,8 +155,8 @@ mission25 { // Kebet (Coptos) — Reunification; briefing key = coptos
 	// Kebet (25) and Menat (26) are a choice pair; both converge on Itjtawy (27).
 	next_mission : 27
 
-	// pak Normal funds=20000 loan=3500 debt_interest=20 -> int_dcy around Normal.
-	initial_funds [40000, 26600, 20000, 13400, 10600]
+	// pak Normal funds=7009 loan=3500 debt_interest=20 -> int_dcy around Normal.
+	initial_funds [14018, 7009, 7009, 7009, 5256]
 	rescue_loans [7000, 4700, 3500, 2300, 1800]
 	debt_interest [10, 15, 20, 25, 30]
 

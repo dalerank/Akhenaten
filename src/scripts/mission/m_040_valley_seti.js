@@ -4,7 +4,7 @@ log_info("akhenaten: mission 40 valley seti started")
 //
 // Goals:     population 3000, culture 40, prosperity 70, monuments 32, kingdom 80,
 //            12 houses at housing level 15.
-// Start:     funds 13720, rescue loan 3000, debt interest 8% (normal difficulty).
+// Start:     funds 8000, rescue loan 3000, debt interest 8% (normal difficulty).
 // Gods:      Osiris, Ra (patron), Ptah.
 // Monuments: large royal tomb, with burial provisions: 6 weapons, 12 beer, 10 luxury goods, 8 papyrus,
 //            4 chariots. The small and medium royal tombs in the menu are carried over from missions 38-39.
@@ -51,8 +51,8 @@ mission40 { // Seti in the Valley — Tomb for a Pharaoh
 	next_mission : -1
 	carry_monuments : true
 
-	// pak Normal funds=13720 loan=3000 debt_interest=8 → int_dcy around Normal.
-	initial_funds [27440, 18290, 13720, 9150, 7270]
+	// pak Normal funds=8000 loan=3000 debt_interest=8 → int_dcy around Normal.
+	initial_funds [16000, 8000, 8000, 8000, 6000]
 	rescue_loans [6000, 4000, 3000, 2000, 1590]
 	debt_interest [4, 6, 8, 10, 12]
 

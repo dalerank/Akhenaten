@@ -66,7 +66,7 @@ mission15 { // North Dahshur — The True Pyramid
 	]
 
 	// pak Normal funds=10000 loan=4000 debt_interest=20 → int_dcy row (verified).
-	initial_funds [20000, 13300, 10000, 6700, 5300]
+	initial_funds [20000, 10000, 10000, 10000, 7500]
 	rescue_loans [8000, 5300, 4000, 2700, 2100]
 	debt_interest [10, 15, 20, 25, 30]
 

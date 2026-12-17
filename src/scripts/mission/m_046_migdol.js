@@ -3,7 +3,7 @@ log_info("akhenaten: mission 46 migdol started")
 // Mission 46 — Migdol, "Repel the Assyrians". Rank 5 (Royal Mayor).
 //
 // Goals:     population 1000, culture 10, prosperity 15, housing level 10, survive 7 years.
-// Start:     funds 15002, rescue loan 2500, debt interest 7% (normal difficulty).
+// Start:     funds 10000, rescue loan 2500, debt interest 7% (normal difficulty).
 // Gods:      Osiris, Ptah, Seth.
 // Monuments: none.
 // Trade:     can open — Enkomi (by sea), Men-nefer, Timna; display only — Abu, Byblos, Dakhla Oasis,
@@ -39,8 +39,8 @@ mission46 { // Migdol - Repel the Assyrians
 
 	next_mission : 47
 
-	// pak Normal funds=15002 loan=2500 debt_interest=7 -> int_dcy around Normal.
-	initial_funds [30004, 20003, 15002, 10001, 7951]
+	// pak Normal funds=10000 loan=2500 debt_interest=7 -> int_dcy around Normal.
+	initial_funds [20000, 10000, 10000, 10000, 7500]
 	rescue_loans [5000, 3330, 2500, 1670, 1325]
 	debt_interest [4, 5, 7, 9, 11]
 

@@ -71,7 +71,7 @@ mission28 { // Iken (Mirgissa) — Into Nubia; briefing key = mirgissa
 	]
 
 	// pak Normal funds=7000 loan=3000 debt_interest=0 → int_dcy around Normal.
-	initial_funds [14000, 9300, 7000, 4700, 3700]
+	initial_funds [14000, 7000, 7000, 7000, 5250]
 	rescue_loans [6000, 4000, 3000, 2000, 1600]
 	debt_interest [0, 0, 0, 0, 0]
 

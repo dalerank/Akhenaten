@@ -44,7 +44,7 @@ mission13 { // Buhen — Expansion to Nubia
 	next_mission : 15
 
 	// pak Normal funds=10000 loan=5000 debt_interest=20 → int_dcy row (verified).
-	initial_funds [20000, 13300, 10000, 6700, 5300]
+	initial_funds [20000, 10000, 10000, 10000, 7500]
 	rescue_loans [10000, 6700, 5000, 3300, 2700]
 	debt_interest [10, 15, 20, 25, 30]
 

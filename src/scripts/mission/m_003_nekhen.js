@@ -4,7 +4,7 @@ log_info("akhenaten: mission 3 started")
 //
 // Goals:     population 1000, housing count 10, housing level modest apartment, plus the tutorial steps: 300 beer in
 //            storage yards and a tax collector built.
-// Start:     funds 3750, rescue loan 3750 (normal difficulty).
+// Start:     funds 10000, rescue loan 3750 (normal difficulty).
 // Gods:      Osiris, Ra, Bast.
 // Monuments: none.
 // Trade:     none (empire map off).
@@ -25,7 +25,7 @@ mission3 {
 	    tree_grow : default_tree_grow
 	}
 	player_rank : 0
-	initial_funds [7500, 5000, 3750, 2500, 2000]
+	initial_funds [20000, 10000, 10000, 10000, 7500]
 	rescue_loans [7500, 5000, 3750, 2500, 2000]
 
 	buildings [

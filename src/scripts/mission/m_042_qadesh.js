@@ -3,7 +3,7 @@ log_info("akhenaten: mission 42 qadesh started")
 // Mission 42 — Qadesh, "The Battle of Qadesh". Rank 10 (Pharaoh).
 //
 // Goals:     population 1800, prosperity 20, kingdom 50, housing level 14, within 7 years.
-// Start:     funds 18000, rescue loan 1500, debt interest 8% (normal difficulty); the best infantry and
+// Start:     funds 8375, rescue loan 1500, debt interest 8% (normal difficulty); the best infantry and
 //            chariot companies from Sumur (mission 41) join if the campaign carried them over.
 // Gods:      Osiris, Ra.
 // Monuments: none.
@@ -113,7 +113,7 @@ mission42 {
 
 	next_mission : 43
 
-	initial_funds [36000, 24000, 18000, 12000, 9540]
+	initial_funds [16750, 8375, 8375, 8375, 6281]
 	rescue_loans [3000, 2000, 1500, 1000, 800]
 	debt_interest [4, 6, 8, 10, 12]
 

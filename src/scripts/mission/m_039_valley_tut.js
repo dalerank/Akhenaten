@@ -33,7 +33,7 @@ mission39 { // Tut in the Valley — Death of Tutankhamun
 	carry_monuments : true
 
 	// pak Normal funds=8500 loan=3000 debt_interest=12 → int_dcy around Normal.
-	initial_funds [17000, 11330, 8500, 5670, 4505]
+	initial_funds [17000, 8500, 8500, 8500, 6375]
 	rescue_loans [6000, 4000, 3000, 2000, 1590]
 	debt_interest [8, 10, 12, 14, 16]
 

@@ -3,7 +3,7 @@ log_info("akhenaten: mission 45 pi-yer started")
 // Mission 45 — Pi-Yer, "The Sea People Land". Rank 4 (Royal Judge).
 //
 // Goals:     population 2500, culture 25, prosperity 30, kingdom 45, 5 houses at housing level 8.
-// Start:     funds 10080, rescue loan 3000, debt interest 7% (normal difficulty).
+// Start:     funds 10000, rescue loan 3000, debt interest 7% (normal difficulty).
 // Gods:      Osiris, Seth.
 // Monuments: none.
 // Trade:     can open — Enkomi, Byblos, Tyre, Men-nefer, Waset, Kyrene (by sea), Bahariya Oasis,
@@ -48,8 +48,8 @@ mission45 { // Pi-Yer — The Sea People Land
 
 	next_mission : 46
 
-	// pak Normal funds=10080 loan=3000 debt_interest=7 → int_dcy around Normal.
-	initial_funds [20160, 13400, 10080, 6750, 5340]
+	// pak Normal funds=10000 loan=3000 debt_interest=7 → int_dcy around Normal.
+	initial_funds [20000, 10000, 10000, 10000, 7500]
 	rescue_loans [6000, 4000, 3000, 2000, 1600]
 	debt_interest [4, 5, 7, 9, 11]
 

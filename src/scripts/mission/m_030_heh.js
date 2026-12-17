@@ -68,7 +68,7 @@ mission30 { // Heh (Semna) — The Gauntlet
 	]
 
 	// pak Normal funds=5500 loan=0 debt_interest=20 → int_dcy around Normal.
-	initial_funds [11000, 7300, 5500, 3700, 2900]
+	initial_funds [11000, 5500, 5500, 5500, 4125]
 	rescue_loans [0, 0, 0, 0, 0]
 	debt_interest [10, 15, 20, 25, 30]
 

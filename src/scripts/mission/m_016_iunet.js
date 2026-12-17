@@ -47,7 +47,7 @@ mission16 { // Iunet (Dendera) — The Defense of Egypt
 	next_mission : 18
 
 	// pak Normal funds=10000 loan=2500 debt_interest=8 → int_dcy around Normal.
-	initial_funds [20000, 13300, 10000, 6700, 5300]
+	initial_funds [20000, 10000, 10000, 10000, 7500]
 	rescue_loans [5000, 3300, 2500, 1700, 1300]
 	debt_interest [4, 6, 8, 10, 12]
 

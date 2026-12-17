@@ -36,7 +36,7 @@ mission14 { // South Dahshur — Snofru's Bent Pyramid
 	next_mission : 15
 
 	// pak Normal funds=10000 loan=3500 debt_interest=20 → int_dcy row (verified).
-	initial_funds [20000, 13300, 10000, 6700, 5300]
+	initial_funds [20000, 10000, 10000, 10000, 7500]
 	rescue_loans [7000, 4700, 3500, 2300, 1900]
 	debt_interest [10, 15, 20, 25, 30]
 

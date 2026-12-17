@@ -3,7 +3,7 @@ log_info("akhenaten: mission 11 serabit khadim started")
 // Mission 11 — Serabit Khadim, "The Bedouin of the East". Rank 5 (Royal Mayor).
 //
 // Goals:     population 2000, kingdom 80, housing level 4.
-// Start:     funds 15000, rescue loan 3500, debt interest 20% (normal difficulty).
+// Start:     funds 7500, rescue loan 3500, debt interest 20% (normal difficulty).
 // Gods:      Seth, Ra.
 // Monuments: none.
 // Trade:     can open — Men-nefer, Selima Oasis, Abu, Nekhen, Behdet (all by land); Nekhen also opens if
@@ -72,8 +72,8 @@ mission11 { // Serabit Khadim — The Bedouin of the East
 		}
 	]
 
-	// pak Normal funds=15000 loan=3500 debt_interest=20 → int_dcy around Normal.
-	initial_funds [30000, 20000, 15000, 10000, 8000]
+	// pak Normal funds=7500 loan=3500 debt_interest=20 → int_dcy around Normal.
+	initial_funds [15000, 7500, 7500, 7500, 5625]
 	rescue_loans [7000, 4700, 3500, 2300, 1900]
 	debt_interest [10, 15, 20, 25, 30]
 

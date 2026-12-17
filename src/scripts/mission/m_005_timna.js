@@ -3,7 +3,7 @@ log_info("akhenaten: mission 5 timna started")
 // Mission 5 — Timna, "An Expedition to Sinai". Rank 2 (Royal Scholar).
 //
 // Goals:     population 2000, prosperity 15, kingdom 70, housing level 10.
-// Start:     funds 3750, rescue loan 3750 (normal difficulty).
+// Start:     funds 6000, rescue loan 3750 (normal difficulty).
 // Gods:      Seth.
 // Monuments: none.
 // Trade:     can open — Nekhen, Nubt, Thinis; opened by events — Men-nefer (gems or weapons delivered);
@@ -84,7 +84,7 @@ mission5 { // Timna
 		}
 	]
 
-	initial_funds [7500, 5000, 3750, 2500, 2000]
+	initial_funds [12000, 6000, 6000, 6000, 4500]
 	rescue_loans [7500, 5000, 3750, 2500, 2000]
 
 	buildings [

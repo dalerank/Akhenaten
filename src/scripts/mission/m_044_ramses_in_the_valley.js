@@ -4,7 +4,7 @@ log_info("akhenaten: mission 44 ramses in the valley started")
 //
 // Goals:     population 3000, culture 50, prosperity 55, monuments 45, kingdom 100,
 //            6 houses at housing level 17.
-// Start:     funds 15020, rescue loan 3000, debt interest 8% (normal difficulty); archers and infantry
+// Start:     funds 9000, rescue loan 3000, debt interest 8% (normal difficulty); archers and infantry
 //            carried over from the previous mission join.
 // Gods:      Osiris, Ra, Bast.
 // Monuments: grand royal tomb, with burial provisions: 6 weapons, 16 linen, 20 luxury goods, 8 papyrus,
@@ -53,7 +53,7 @@ mission44 {
 
 	next_mission : -1
 
-	initial_funds [30040, 20030, 15020, 10010, 7960]
+	initial_funds [18000, 9000, 9000, 9000, 6750]
 	rescue_loans [6000, 4000, 3000, 2000, 1590]
 	debt_interest [4, 6, 8, 10, 12]
 

@@ -64,7 +64,7 @@ mission20 { // Djedu (Abusir) — The Temple of the Sun
 		}
 	]
 
-	initial_funds [15000, 10000, 7500, 5000, 4000]
+	initial_funds [15000, 7500, 7500, 7500, 5625]
 	rescue_loans [5000, 3300, 2500, 1700, 1300]
 	debt_interest [10, 15, 20, 25, 30]
 

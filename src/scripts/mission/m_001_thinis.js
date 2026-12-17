@@ -4,7 +4,7 @@ log_info("akhenaten: mission 1 started")
 //
 // Goals:     housing count 10, housing level 5, plus the tutorial steps: 500 deben of gold delivered, a temple of
 //            Bast, a booth and a juggler school built.
-// Start:     funds 3750, rescue loan 3750 (normal difficulty).
+// Start:     funds 3000, rescue loan 3750 (normal difficulty).
 // Gods:      Bast (unlocked by the tutorial).
 // Monuments: none.
 // Trade:     none (empire map off).
@@ -38,7 +38,7 @@ mission1 {
 	}
 	player_rank : 0
 	hide_won_screen : true
-	initial_funds [7500, 5000, 3750, 2500, 2000]
+	initial_funds [6000, 3000, 3000, 3000, 2250]
 	rescue_loans [7500, 5000, 3750, 2500, 2000]
 
 	buildings  [

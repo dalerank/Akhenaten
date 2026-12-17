@@ -62,7 +62,7 @@ mission24 { // Waset (Thebes) — Civil War
 	]
 
 	// pak Normal funds=9000 loan=4000 debt_interest=20 → int_dcy around Normal.
-	initial_funds [18000, 12000, 9000, 6000, 4500]
+	initial_funds [18000, 9000, 9000, 9000, 6750]
 	rescue_loans [8000, 5300, 4000, 2700, 2000]
 	debt_interest [10, 15, 20, 25, 30]
 

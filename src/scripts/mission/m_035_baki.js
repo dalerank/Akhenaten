@@ -36,7 +36,7 @@ mission35 { // Baki (Kuban) — The Glory of Egypt
 	next_mission : 37
 
 	// pak Normal funds=7000 loan=2500 debt_interest=20 → int_dcy around Normal.
-	initial_funds [14000, 9300, 7000, 4700, 3700]
+	initial_funds [14000, 7000, 7000, 7000, 5250]
 	rescue_loans [5000, 3300, 2500, 1700, 1300]
 	debt_interest [10, 15, 20, 25, 30]
 

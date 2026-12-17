@@ -3,7 +3,7 @@ log_info("akhenaten: mission 7 abydos started")
 // Mission 7 — Abydos (Abedju on the empire map), "The Challenge of the Sea". Rank 3 (Royal Scribe).
 //
 // Goals:     population 2500, culture 25, prosperity 25, monuments 17, kingdom 60, housing level 10.
-// Start:     funds 3750, rescue loan 3750 (normal difficulty).
+// Start:     funds 10000, rescue loan 3750 (normal difficulty).
 // Gods:      Osiris.
 // Monuments: small mastaba, medium mastaba.
 // Trade:     can open — Men-nefer, Timna, Behdet (by sea), Byblos (by sea), Nubt (by sea), Perwadjyt
@@ -93,7 +93,7 @@ mission7 { // Abydos / Abedju — The Challenge of the Sea
 		}
 	]
 
-	initial_funds [7500, 5000, 3750, 2500, 2000]
+	initial_funds [20000, 10000, 10000, 10000, 7500]
 	rescue_loans [7500, 5000, 3750, 2500, 2000]
 
 	init_resources : {

@@ -3,7 +3,7 @@ log_info("akhenaten: mission 32 khmun started")
 // Mission 32 — Khmun (Hermopolis), "Egypt Reclaimed". Rank 10 (Pharaoh).
 //
 // Goals:     population 6000, culture 55, prosperity 50, monuments 18, kingdom 75, housing level 14.
-// Start:     funds 9000, rescue loan 3500, debt interest 20% (normal difficulty).
+// Start:     funds 8998, rescue loan 3500, debt interest 20% (normal difficulty).
 // Gods:      Ra (patron), Ptah, Seth.
 // Monuments: small mudbrick pyramid (burial goods: 5 weapons, 20 beer, 32 linen, 20 luxury goods,
 //            10 papyrus).
@@ -91,7 +91,7 @@ mission32 { // Khmun (Hermopolis) — Egypt Reclaimed
 		}
 	]
 
-	initial_funds [18000, 12000, 9000, 6000, 4800]
+	initial_funds [17996, 8998, 8998, 8998, 6748]
 	rescue_loans [7000, 4700, 3500, 2300, 1800]
 	debt_interest [10, 15, 20, 25, 30]
 

@@ -4,7 +4,7 @@ log_info("akhenaten: mission 51 alexandria_3 started")
 //
 // Goals:     population 10000, culture 80, prosperity 70, monuments 24, kingdom 80,
 //            6 houses at housing level 19.
-// Start:     funds 56000, rescue loan 4000, debt interest 7% (normal difficulty); monuments carried over
+// Start:     funds 33559, rescue loan 4000, debt interest 7% (normal difficulty); monuments carried over
 //            from the previous missions.
 // Gods:      Ra (patron), Ptah, Bast.
 // Monuments: Caesareum, mausoleum, with burial provisions: 4 weapons, 4 linen, 5 gems, 7 luxury goods,
@@ -61,8 +61,8 @@ mission51 { // Cleopatra's Alexandria - The Legacy of a Queen
 
 	next_mission : 52
 
-	// pak Normal funds=56000 loan=4000 debt_interest=7 -> int_dcy around Normal.
-	initial_funds [112000, 74670, 56000, 37520, 29680]
+	// pak Normal funds=33559 loan=4000 debt_interest=7 -> int_dcy around Normal.
+	initial_funds [67118, 33559, 33559, 33559, 25169]
 	rescue_loans [8000, 5330, 4000, 2680, 2120]
 	debt_interest [4, 5, 7, 9, 11]
 

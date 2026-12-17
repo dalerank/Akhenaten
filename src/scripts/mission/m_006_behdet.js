@@ -3,7 +3,7 @@ log_info("akhenaten: mission 6 behdet started")
 // Mission 6 — Behdet (Apollinopolis), "Pharaoh's Navy". Rank 2 (Royal Scholar).
 //
 // Goals:     population 2500, culture 15, prosperity 20, monuments 11, kingdom 45, housing level 10.
-// Start:     funds 3750, rescue loan 3750 (normal difficulty).
+// Start:     funds 5000, rescue loan 3750 (normal difficulty).
 // Gods:      Osiris, Ra.
 // Monuments: small mastaba, medium mastaba.
 // Trade:     can open — Nekhen, Timna, Perwadjyt (by sea), Men-nefer (by sea), Byblos (by sea);
@@ -74,7 +74,7 @@ mission6 { // Behdet — Pharaoh's Navy
 		}
 	]
 
-	initial_funds [7500, 5000, 3750, 2500, 2000]
+	initial_funds [10000, 5000, 5000, 5000, 3750]
 	rescue_loans [7500, 5000, 3750, 2500, 2000]
 
 	env {

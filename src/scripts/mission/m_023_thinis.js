@@ -3,7 +3,7 @@ log_info("akhenaten: mission 23 thinis civil-war started")
 // Mission 23 — Thinis, "Civil War". Rank 9 (Vizier).
 //
 // Goals:     population 4500, culture 25, prosperity 35, kingdom 90, housing count 10, housing level 10.
-// Start:     funds 13350, rescue loan 4200, debt interest 20% (normal difficulty).
+// Start:     funds 8026, rescue loan 4200, debt interest 20% (normal difficulty).
 // Gods:      Osiris, Ra, Ptah.
 // Monuments: none. The Temple Complex of Osiris and the family mansion stand on the map and must be
 //            protected: they are not in the buildings list, so they cannot be rebuilt (losing them does
@@ -121,8 +121,8 @@ mission23 { // Thinis — Civil War FIP; != mission1 Dawn
 		}
 	]
 
-	// pak Normal funds=13350 loan=4200 debt_interest=20 → int_dcy around Normal.
-	initial_funds [26700, 17800, 13350, 8900, 7080]
+	// pak Normal funds=8026 loan=4200 debt_interest=20 → int_dcy around Normal.
+	initial_funds [16052, 8026, 8026, 8026, 6019]
 	rescue_loans [8400, 5600, 4200, 2800, 2200]
 	debt_interest [10, 15, 20, 25, 30]
 

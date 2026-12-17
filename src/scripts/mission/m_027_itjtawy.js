@@ -63,7 +63,7 @@ mission27 { // Itjtawy - A New Capital is Founded
 	]
 
 	// pak Normal funds=8000 loan=3000 debt_interest=8 -> int_dcy around Normal.
-	initial_funds [16000, 10600, 8000, 5400, 4200]
+	initial_funds [16000, 8000, 8000, 8000, 6000]
 	rescue_loans [6000, 4000, 3000, 2000, 1500]
 	debt_interest [4, 6, 8, 10, 12]
 

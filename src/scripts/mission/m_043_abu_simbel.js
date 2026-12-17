@@ -41,7 +41,7 @@ mission43 {
 
 	next_mission : 44
 
-	initial_funds [16000, 10670, 8000, 5360, 4240]
+	initial_funds [16000, 8000, 8000, 8000, 6000]
 	rescue_loans [4000, 2670, 2000, 1340, 1060]
 	debt_interest [6, 8, 10, 12, 14]
 

@@ -4,7 +4,7 @@ log_info("akhenaten: mission 50 maritis started")
 //
 // Goals:     population 1000, culture 10, prosperity 25, kingdom 35, 15 houses at housing level 4,
 //            survive 7 years.
-// Start:     funds 11000, rescue loan 1500, debt interest 7% (normal difficulty).
+// Start:     funds 2902, rescue loan 1500, debt interest 7% (normal difficulty).
 // Gods:      Ra, Ptah (patron).
 // Monuments: none.
 // Trade:     can open — Men-nefer, Meidum, Migdol, Tyre (by sea); display only — Gaza, Alexandria.
@@ -103,8 +103,8 @@ mission50 { // Maritis - Caesar and Cleopatra
 
 	next_mission : 51
 
-	// pak Normal funds=11000 loan=1500 debt_interest=7 -> int_dcy around Normal.
-	initial_funds [22000, 14670, 11000, 7370, 5830]
+	// pak Normal funds=2902 loan=1500 debt_interest=7 -> int_dcy around Normal.
+	initial_funds [5804, 2902, 2902, 2902, 2176]
 	rescue_loans [3000, 2000, 1500, 1005, 795]
 	debt_interest [4, 5, 7, 9, 11]
 

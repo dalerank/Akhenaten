@@ -4,7 +4,7 @@ log_info("akhenaten: mission 0 nubt started")
 //
 // Goals:     housing count 6, housing level 2, plus the tutorial steps: granary unlocked and built, a firehouse
 //            built, 400 game meat stored.
-// Start:     funds 3750, rescue loan 3750 (normal difficulty).
+// Start:     funds 2500, rescue loan 3750 (normal difficulty).
 // Gods:      none (religion disabled).
 // Monuments: none.
 // Trade:     none (empire map off).
@@ -38,7 +38,7 @@ mission0 { // Nubt
 	hide_won_screen : true
 	player_rank : 0
 
-	initial_funds [7500, 5000, 3750, 2500, 2000]
+	initial_funds [5000, 2500, 2500, 2500, 1875]
 	rescue_loans [7500, 5000, 3750, 2500, 2000]
 
 	buildings [

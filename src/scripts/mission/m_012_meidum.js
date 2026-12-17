@@ -70,7 +70,7 @@ mission12 { // Meidum
 	]
 
 	// pak Normal funds=10000 loan=3000 debt_interest=8 → int_dcy around Normal.
-	initial_funds [20000, 13300, 10000, 6700, 5300]
+	initial_funds [20000, 10000, 10000, 10000, 7500]
 	rescue_loans [6000, 4000, 3000, 2000, 1600]
 	debt_interest [4, 6, 8, 10, 12]
 

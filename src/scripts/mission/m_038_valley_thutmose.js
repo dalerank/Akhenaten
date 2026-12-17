@@ -36,7 +36,7 @@ mission38 { // Thutmose in the Valley — The First Tomb
 	next_mission : 39
 
 	// pak Normal funds=8000 loan=2500 debt_interest=9 → int_dcy around Normal.
-	initial_funds [16000, 10670, 8000, 5360, 4240]
+	initial_funds [16000, 8000, 8000, 8000, 6000]
 	rescue_loans [5000, 3330, 2500, 1670, 1325]
 	debt_interest [5, 7, 9, 11, 13]
 

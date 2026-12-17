@@ -3,7 +3,7 @@ log_info("akhenaten: mission 41 sumur started")
 // Mission 41 — Sumur, "Lands of the Levant". Rank 6 (Royal Governor).
 //
 // Goals:     population 3000, culture 35, prosperity 40, monuments 6, kingdom 90, housing level 14.
-// Start:     funds 5565, rescue loan 1500, debt interest 9% (normal difficulty).
+// Start:     funds 5500, rescue loan 1500, debt interest 9% (normal difficulty).
 // Gods:      Ra (patron), Ptah.
 // Monuments: small obelisk.
 // Trade:     open at start — Qadesh; can open — Men-nefer, Rowarty, Waset, Enkomi (by sea), Timna, Jericho;
@@ -49,8 +49,8 @@ mission41 { // Sumur — Lands of the Levant
 
 	next_mission : 42
 
-	// pak Normal funds=5565 loan=1500 debt_interest=9 → int_dcy around Normal.
-	initial_funds [11130, 7420, 5565, 3730, 2950]
+	// pak Normal funds=5500 loan=1500 debt_interest=9 → int_dcy around Normal.
+	initial_funds [11000, 5500, 5500, 5500, 4125]
 	rescue_loans [3000, 2000, 1500, 1000, 800]
 	debt_interest [5, 7, 9, 11, 13]
 

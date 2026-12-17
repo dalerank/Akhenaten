@@ -4,7 +4,7 @@ log_info("akhenaten: mission 48 alexandria_1 started")
 //
 // Goals:     population 4000, culture 45, prosperity 55, monuments 14, kingdom 60,
 //            12 houses at housing level 10, within 12 years.
-// Start:     funds 12980, rescue loan 5000, debt interest 5% (normal difficulty).
+// Start:     funds 12000, rescue loan 5000, debt interest 5% (normal difficulty).
 // Gods:      Ra, Ptah.
 // Monuments: mausoleum, with burial provisions: 4 weapons, 10 gems, 8 luxury goods.
 // Trade:     open at start — Byblos; can open — Athens, Enkomi, Kyrene, Men-nefer, Iunet, Pwenet, Gaza,
@@ -41,7 +41,7 @@ mission48 { // Alexandria - Alexander the Great
 
 	next_mission : 49
 
-	initial_funds [25960, 17310, 12980, 8700, 6880]
+	initial_funds [24000, 12000, 12000, 12000, 9000]
 	rescue_loans [10000, 6670, 5000, 3350, 2650]
 	debt_interest [2, 3, 5, 7, 9]
 

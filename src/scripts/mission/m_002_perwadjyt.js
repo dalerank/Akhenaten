@@ -4,7 +4,7 @@ log_info("akhenaten: mission 2 started")
 //
 // Goals:     population 600, housing count 10, housing level 6, plus the tutorial steps: 800 figs in the granaries,
 //            200 pottery in storage yards.
-// Start:     funds 3750, rescue loan 3750 (normal difficulty).
+// Start:     funds 6000, rescue loan 3750 (normal difficulty).
 // Gods:      Osiris.
 // Monuments: none.
 // Trade:     none (empire map off).
@@ -31,7 +31,7 @@ mission2 {
 	    tree_grow : default_tree_grow
 	}
 	player_rank : 0,
-	initial_funds [7500, 5000, 3750, 2500, 2000]
+	initial_funds [12000, 6000, 6000, 6000, 4500]
 	rescue_loans [7500, 5000, 3750, 2500, 2000]
 
 	buildings [

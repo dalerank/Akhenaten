@@ -3,7 +3,7 @@ log_info("akhenaten: mission 9 abu started")
 // Mission 9 — Abu (Elephantine), "The Nubian Border". Rank 6 (Royal Governor).
 //
 // Goals:     population 4000, culture 30, prosperity 30, kingdom 50, housing level 10.
-// Start:     funds 3750, rescue loan 3750, debt interest 20% (normal difficulty).
+// Start:     funds 9000, rescue loan 3750, debt interest 20% (normal difficulty).
 // Gods:      Osiris, Ptah.
 // Monuments: none.
 // Trade:     can open — Abedju, Timna, Men-nefer (by sea), Behdet (by sea); display only — Selima Oasis,
@@ -30,7 +30,7 @@ mission9 { // Abu — The Nubian Border
 	}
 	player_rank : 6
 	next_mission : 10
-	initial_funds [7500, 5000, 3750, 2500, 2000]
+	initial_funds [18000, 9000, 9000, 9000, 6750]
 	rescue_loans [7500, 5000, 3750, 2500, 2000]
 	debt_interest [10, 15, 20, 25, 30]
 

@@ -3,7 +3,7 @@ log_info("akhenaten: mission 26 menat khufu started")
 // Mission 26 — Menat Khufu (Beni Hasan), "Reunification". Rank 9 (Vizier).
 //
 // Goals:     population 7000, culture 60, prosperity 50, monuments 21, kingdom 75, housing level 10.
-// Start:     funds 10000, rescue loan 2500, debt interest 20% (normal difficulty).
+// Start:     funds 7999, rescue loan 2500, debt interest 20% (normal difficulty).
 // Gods:      Osiris, Ra, Bast.
 // Monuments: two small obelisks, small mudbrick pyramid (burial goods: 8 pottery, 32 beer, 32 linen,
 //            8 papyrus, 32 granite).
@@ -75,8 +75,8 @@ mission26 { // Menat Khufu (Beni Hasan) — Reunification
 	// Kebet (25) and Menat (26) are a choice pair; both converge on Itjtawy (27).
 	next_mission : 27
 
-	// pak Normal funds=10000 loan=2500 debt_interest=20 → int_dcy around Normal.
-	initial_funds [20000, 13300, 10000, 6700, 5300]
+	// pak Normal funds=7999 loan=2500 debt_interest=20 → int_dcy around Normal.
+	initial_funds [15998, 7999, 7999, 7999, 5999]
 	rescue_loans [5000, 3300, 2500, 1700, 1300]
 	debt_interest [10, 15, 20, 25, 30]
 
