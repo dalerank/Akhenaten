@@ -43,6 +43,7 @@ reference_mission3 {
                 { type: BUILDING_TEMPLE_OSIRIS, god: 1, people: 200 },
                 { type: BUILDING_BAZAAR, people: 250 },
                 { type: BUILDING_BAZAAR, people: 350 },
+                { type: BUILDING_SHRINE_BAST, people: 200 },
                 { type: BUILDING_PHYSICIAN, people: 300 },
                 { type: BUILDING_TEMPLE_OSIRIS, god: 1, people: 350 },
                 { type: BUILDING_WATER_SUPPLY, people: 250, lots: 80 },
