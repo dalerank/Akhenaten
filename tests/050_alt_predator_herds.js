@@ -3,7 +3,7 @@
 //   [test-marker] alt_predator_map_ok
 //   [test-marker] alt_predator_humid_asp_ok
 //   [test-marker] alt_predator_arid_scorpion_ok
-//   [test-marker] alt_predator_central_lion_ok
+//   [test-marker] alt_predator_normal_lion_ok
 
 var CLIMATE_CENTRAL = 0
 var CLIMATE_NORTHERN = 1
@@ -70,18 +70,18 @@ function run_test() {
     test_reload_city_session('data/default.map')
 
     // Mapping table (deterministic; no terrain).
-    if (!test050_expect_predator(CLIMATE_NORTHERN, true, FIGURE_ASP, 'humid+alt')) return
-    if (!test050_expect_predator(CLIMATE_NORTHERN, false, FIGURE_HIPPO, 'humid+base')) return
+    if (!test050_expect_predator(CLIMATE_CENTRAL, true, FIGURE_ASP, 'humid+alt')) return
+    if (!test050_expect_predator(CLIMATE_CENTRAL, false, FIGURE_HIPPO, 'humid+base')) return
     if (!test050_expect_predator(CLIMATE_DESERT, true, FIGURE_SCORPION, 'arid+alt')) return
     if (!test050_expect_predator(CLIMATE_DESERT, false, FIGURE_HYENA, 'arid+base')) return
-    if (!test050_expect_predator(CLIMATE_CENTRAL, true, FIGURE_LION, 'central+alt')) return
-    if (!test050_expect_predator(CLIMATE_CENTRAL, false, FIGURE_CROCODILE, 'central+base')) return
+    if (!test050_expect_predator(CLIMATE_NORTHERN, true, FIGURE_LION, 'normal+alt')) return
+    if (!test050_expect_predator(CLIMATE_NORTHERN, false, FIGURE_CROCODILE, 'normal+base')) return
     __log_marker('alt_predator_map_ok')
 
     // Integration: create_herds puts alt predators on killer points.
-    if (!test050_spawn_predator(CLIMATE_NORTHERN, true, FIGURE_ASP, 'alt_predator_humid_asp_ok')) return
+    if (!test050_spawn_predator(CLIMATE_CENTRAL, true, FIGURE_ASP, 'alt_predator_humid_asp_ok')) return
     if (!test050_spawn_predator(CLIMATE_DESERT, true, FIGURE_SCORPION, 'alt_predator_arid_scorpion_ok')) return
-    if (!test050_spawn_predator(CLIMATE_CENTRAL, true, FIGURE_LION, 'alt_predator_central_lion_ok')) return
+    if (!test050_spawn_predator(CLIMATE_NORTHERN, true, FIGURE_LION, 'alt_predator_normal_lion_ok')) return
 
     city.remove_animals()
     __test_clear_scenario_prey_points()
@@ -102,7 +102,7 @@ function check_valid() {
         'alt_predator_map_ok',
         'alt_predator_humid_asp_ok',
         'alt_predator_arid_scorpion_ok',
-        'alt_predator_central_lion_ok'
+        'alt_predator_normal_lion_ok'
     ]
     for (var i = 0; i < markers.length; i++) {
         if (!__test_find_inlog('[test-marker] ' + markers[i])) {

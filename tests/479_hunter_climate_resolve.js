@@ -24,8 +24,8 @@ function run_test() {
     __test_set_scenario_prey_point(0, 20, 20)
 
     __test_set_scenario_climate(CLIMATE_CENTRAL)
-    if (hunting_lodge_resolve_hunter_type() != FIGURE_ANTELOPE_HUNTER) {
-        test479_fail('Central+prey → antelope hunter, got '
+    if (hunting_lodge_resolve_hunter_type() != FIGURE_BIRDS_HUNTER) {
+        test479_fail('Central+prey → birds hunter, got '
             + hunting_lodge_resolve_hunter_type())
         return
     }
@@ -38,9 +38,8 @@ function run_test() {
     }
 
     __test_set_scenario_climate(CLIMATE_NORTHERN)
-    // Birds hunter leaf: Northern+prey → birds hunter.
-    if (hunting_lodge_resolve_hunter_type() != FIGURE_BIRDS_HUNTER) {
-        test479_fail('Northern+prey → birds hunter, got '
+    if (hunting_lodge_resolve_hunter_type() != FIGURE_ANTELOPE_HUNTER) {
+        test479_fail('Northern+prey → antelope hunter, got '
             + hunting_lodge_resolve_hunter_type())
         return
     }

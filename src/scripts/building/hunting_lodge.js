@@ -46,7 +46,7 @@ building_hunting_lodge {
     ]
     // Original lodge fields a hunting party of three.
     max_hunters [3]
-    hunter_by_climate [FIGURE_ANTELOPE_HUNTER, FIGURE_BIRDS_HUNTER, FIGURE_OSTRICH_HUNTER]
+    hunter_by_climate [FIGURE_BIRDS_HUNTER, FIGURE_ANTELOPE_HUNTER, FIGURE_OSTRICH_HUNTER]
     hunter_by_climate_legacy [FIGURE_ANTELOPE_HUNTER, FIGURE_OSTRICH_HUNTER, FIGURE_OSTRICH_HUNTER]
     flags {
         is_food: true

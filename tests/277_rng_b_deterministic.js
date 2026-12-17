@@ -94,9 +94,9 @@ function run_test() {
     test_reload_city_session('data/default.map')
 
     if (!test277_check_hash()) return
-    if (!test277_expect_herd(CLIMATE_NORTHERN, FIGURE_ASP, 6, 'rng_b_herd_asp_ok')) return
+    if (!test277_expect_herd(CLIMATE_CENTRAL, FIGURE_ASP, 6, 'rng_b_herd_asp_ok')) return
     if (!test277_expect_herd(CLIMATE_DESERT, FIGURE_SCORPION, 2, 'rng_b_herd_scorpion_ok')) return
-    if (!test277_expect_herd(CLIMATE_CENTRAL, FIGURE_LION, 4, 'rng_b_herd_lion_ok')) return
+    if (!test277_expect_herd(CLIMATE_NORTHERN, FIGURE_LION, 4, 'rng_b_herd_lion_ok')) return
 
     city.remove_animals()
     __test_clear_scenario_prey_points()

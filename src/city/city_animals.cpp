@@ -26,9 +26,9 @@
 e_figure_type climate_prey_type() {
     switch (scenario().climate) {
     case CLIMATE_CENTRAL:
-        return FIGURE_ANTELOPE;
-    case CLIMATE_NORTHERN:
         return FIGURE_BIRDS;
+    case CLIMATE_NORTHERN:
+        return FIGURE_ANTELOPE;
     case CLIMATE_DESERT:
         return FIGURE_OSTRICH;
     default:
@@ -60,9 +60,9 @@ e_figure_type climate_predator_type() {
     const bool alt = scenario().alt_predator_type;
     switch (scenario().climate) {
     case CLIMATE_CENTRAL:
-        return alt ? FIGURE_LION : FIGURE_CROCODILE;
-    case CLIMATE_NORTHERN:
         return alt ? FIGURE_ASP : FIGURE_HIPPO;
+    case CLIMATE_NORTHERN:
+        return alt ? FIGURE_LION : FIGURE_CROCODILE;
     case CLIMATE_DESERT:
         return alt ? FIGURE_SCORPION : FIGURE_HYENA;
     default:
