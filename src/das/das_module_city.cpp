@@ -15,6 +15,7 @@
 #include "scenario/scenario.h"
 
 #include <array>
+#include <cstring>
 
 struct das_figure_view {
     int32_t id = 0;
@@ -210,6 +211,158 @@ namespace das {
 
 } // namespace das
 
+const std::array<das_figure_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs = {{
+  {"create", 0},
+  {"post_load", 0},
+  {"action", 0},
+  {"animation", 0},
+  {"image", 0},
+  {"acquire_attack", 0},
+  {"herd_moved", 0},
+  {"herd_rest", 0},
+  {"move_to", 0},
+  {"herd_scare", 0},
+  {"damaged", 1},
+}};
+
+e_figure_type das_es_target::figure_type(const das::string& name) {
+    for (int type = FIGURE_NONE + 1; type < FIGURE_MAX; type++) {
+        pcstr token = e_figure_type_tokens.name((e_figure_type)type);
+        if (!token || strncmp(token, "FIGURE_", 7) != 0) {
+            continue;
+        }
+        bstring64 es_name(token + 7);
+        es_name.tolower();
+        if (name == es_name.c_str()) {
+            return (e_figure_type)type;
+        }
+    }
+    return FIGURE_NONE;
+}
+
+bool das_es_target::parse(const das::AnnotationArgumentList& args, das::string& err) {
+    types.clear();
+    hook = DAS_FIGURE_HOOKS;
+    int hooks = 0;
+    for (const das::AnnotationArgument& arg : args) {
+        if (arg.name == "type" || arg.name == "types") {
+            const e_figure_type type = arg.type == das::Type::tString ? figure_type(arg.sValue) : FIGURE_NONE;
+            if (type == FIGURE_NONE) {
+                err = "es: unknown figure type '" + arg.sValue + "'";
+                return false;
+            }
+            types.push_back(type);
+        } else if (arg.name == "on") {
+            hooks++;
+            for (int i = 0; i < DAS_FIGURE_HOOKS; i++) {
+                if (arg.type == das::Type::tString && arg.sValue == das_figure_hook_specs[i].name) {
+                    hook = (e_das_figure_hook)i;
+                }
+            }
+            if (hook == DAS_FIGURE_HOOKS) {
+                err = "es: unknown hook '" + arg.sValue + "'";
+                return false;
+            }
+        } else {
+            err = "es: unknown argument '" + arg.name + "', expected type, types or on";
+            return false;
+        }
+    }
+    if (types.empty()) {
+        err = "es: no figure type, write type=<name> or types=(<name>, ...)";
+        return false;
+    }
+    if (hooks != 1) {
+        err = "es: write exactly one on=<hook>";
+        return false;
+    }
+    return true;
+}
+
+namespace das {
+
+    struct EsBindings : ModuleGroupUserData {
+        EsBindings() : ModuleGroupUserData("akhenaten_es") {}
+        das_map<int, string> functions;
+
+        static EsBindings& of(ModuleGroup& group) {
+            auto* bindings = static_cast<EsBindings*>(group.getUserData("akhenaten_es"));
+            if (!bindings) {
+                bindings = new EsBindings();
+                group.setUserData(bindings);
+            }
+            return *bindings;
+        }
+    };
+
+    struct EsFunctionAnnotation : FunctionAnnotation {
+        EsFunctionAnnotation() : FunctionAnnotation("es") {}
+
+        bool apply(const FunctionPtr& func, ModuleGroup&, AnnotationArgumentList& args, string& err) override {
+            das_es_target target;
+            if (!target.parse(args, err)) {
+                return false;
+            }
+            func->exports = true;
+            return true;
+        }
+
+        bool finalize(const FunctionPtr& func, ModuleGroup& group, AnnotationArgumentList& args,
+          const AnnotationArgumentList&, string& err) override {
+            das_es_target target;
+            if (!target.parse(args, err)) {
+                return false;
+            }
+            const das_figure_hook_spec& spec = das_figure_hook_specs[target.hook];
+            if (!is_hook_signature(*func, spec.int_args)) {
+                err = string("es: ") + func->name + " must be (var f : Figure" + (spec.int_args ? "; value : int" : "")
+                      + ") : void for on=" + spec.name;
+                return false;
+            }
+            const string name = (func->module ? func->module->name + "::" : string()) + func->name;
+            EsBindings& bindings = EsBindings::of(group);
+            for (e_figure_type type : target.types) {
+                auto it = bindings.functions.emplace(type * DAS_FIGURE_HOOKS + target.hook, name).first;
+                if (it->second != name) {
+                    err = string("es: ") + e_figure_type_tokens.name(type) + " on=" + spec.name
+                          + " is already bound to " + it->second;
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        bool apply(ExprBlock*, ModuleGroup&, AnnotationArgumentList&, string& err) override {
+            err = "es is not supported for blocks";
+            return false;
+        }
+
+        bool finalize(ExprBlock*, ModuleGroup&, AnnotationArgumentList&, const AnnotationArgumentList&,
+          string&) override {
+            return true;
+        }
+
+        static bool is_hook_signature(const Function& func, int int_args) {
+            if (func.arguments.size() != size_t(1 + int_args) || (func.result && !func.result->isVoid())) {
+                return false;
+            }
+            const TypeDeclPtr& f = func.arguments[0]->type;
+            if (
+              !f || f->baseType != Type::tHandle || f->constant || !f->annotation || f->annotation->name != "Figure") {
+                return false;
+            }
+            for (int i = 1; i <= int_args; i++) {
+                const TypeDeclPtr& value = func.arguments[i]->type;
+                if (!value || value->baseType != Type::tInt || value->ref) {
+                    return false;
+                }
+            }
+            return true;
+        }
+    };
+
+} // namespace das
+
 class Module_Akhenaten : public das::Module {
 public:
     Module_Akhenaten() : Module("akhenaten") {
@@ -219,6 +372,7 @@ public:
 
         addAnnotation(new FigureAnnotation(lib));
         addAnnotation(new FigureViewAnnotation(lib));
+        addAnnotation(new EsFunctionAnnotation());
 
         for (int type = FIGURE_NONE; type < FIGURE_MAX; type++) {
             if (pcstr name = e_figure_type_tokens.name((e_figure_type)type); name && *name) {

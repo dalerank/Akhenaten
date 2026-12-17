@@ -484,8 +484,8 @@ function after_move(var f : Figure; var d : HippoData; action : Action; move : H
     }
 }
 
-[export]
-function figure_hippo_create(var f : Figure) {
+[es(type=hippo, on=create)]
+function create(var f : Figure) {
     f.set_move_type(MOVE_AMPHIBIAN)
     var d = f.data(type<HippoData>)
     d.frame_count = uint8(config.frames_walk)
@@ -493,34 +493,34 @@ function figure_hippo_create(var f : Figure) {
     d.hunt_ticks = uint8(0)
 }
 
-[export]
-function figure_hippo_post_load(var f : Figure) {
+[es(type=hippo, on=post_load)]
+function post_load(var f : Figure) {
     f.set_move_type(MOVE_AMPHIBIAN)
 }
 
-[export]
-function figure_hippo_acquire_attack(var f : Figure) {
+[es(type=hippo, on=acquire_attack)]
+function acquire_attack(var f : Figure) {
     f.set_flag(FIGURE_FLAG_IN_ATTACK, true)
 }
 
-[export]
-function figure_hippo_herd_moved(var f : Figure) {
+[es(type=hippo, on=herd_moved)]
+function herd_moved(var f : Figure) {
     f.advance_action(Action.choose)
 }
 
-[export]
-function figure_hippo_move_to(var f : Figure) {
+[es(type=hippo, on=move_to)]
+function move_to(var f : Figure) {
     f.route_remove()
     f.advance_action(Action.walk)
 }
 
-[export]
-function figure_hippo_herd_rest(var f : Figure) {
+[es(type=hippo, on=herd_rest)]
+function herd_rest(var f : Figure) {
     start_action(f, *f.data(type<HippoData>), Action.rest)
 }
 
-[export]
-function figure_hippo_action(var f : Figure) {
+[es(type=hippo, on=action)]
+function act(var f : Figure) {
     city_add_animal()
 
     f.set_move_type(MOVE_AMPHIBIAN)
@@ -549,8 +549,8 @@ function figure_hippo_action(var f : Figure) {
     }
 }
 
-[export]
-function figure_hippo_animation(var f : Figure) {
+[es(type=hippo, on=animation)]
+function animate(var f : Figure) {
     let action = f.action
     if (action == Action.spawned) {
         return
@@ -575,8 +575,8 @@ function figure_hippo_animation(var f : Figure) {
     f.set_animation(key)
 }
 
-[export]
-function figure_hippo_image(var f : Figure) {
+[es(type=hippo, on=image)]
+function pick_image(var f : Figure) {
     let action = f.action
     if (action == Action.spawned) {
         f.main_image_id = uint16(0)

@@ -291,42 +291,42 @@ class Ostrich : Animal {
     }
 }
 
-[export]
-function figure_ostrich_action(var f : Figure) {
+[es(type=ostrich, on=action)]
+function act(var f : Figure) {
     new Ostrich(f).action()
 }
 
-[export]
-function figure_ostrich_animation(var f : Figure) {
+[es(type=ostrich, on=animation)]
+function animate(var f : Figure) {
     new Ostrich(f).animation()
 }
 
-[export]
-function figure_ostrich_image(var f : Figure) {
+[es(type=ostrich, on=image)]
+function pick_image(var f : Figure) {
     new Ostrich(f).image()
 }
 
-[export]
-function figure_ostrich_damaged(var f : Figure; damage : int) {
+[es(type=ostrich, on=damaged)]
+function damaged(var f : Figure; damage : int) {
     new Ostrich(f).damaged(damage)
 }
 
-[export]
-function figure_ostrich_herd_moved(var f : Figure) {
+[es(type=ostrich, on=herd_moved)]
+function herd_moved(var f : Figure) {
     new Ostrich(f).herd_moved()
 }
 
-[export]
-function figure_ostrich_herd_rest(var f : Figure) {
+[es(type=ostrich, on=herd_rest)]
+function herd_rest(var f : Figure) {
     new Ostrich(f).herd_rest()
 }
 
-[export]
-function figure_ostrich_herd_scare(var f : Figure) {
+[es(type=ostrich, on=herd_scare)]
+function herd_scare(var f : Figure) {
     new Ostrich(f).herd_scare()
 }
 
-[export]
-function figure_ostrich_move_to(var f : Figure) {
+[es(type=ostrich, on=move_to)]
+function move_to(var f : Figure) {
     new Ostrich(f).move_to()
 }

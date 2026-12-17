@@ -2,6 +2,7 @@
 #include "daScript/simulate/fs_file_info.h"
 
 #include "das/das_vm.h"
+#include "das/das_types.h"
 
 #include "cmrc/cmrc.hpp"
 #include "core/log.h"
@@ -9,6 +10,7 @@
 
 #include <array>
 #include <chrono>
+#include <set>
 #include <string>
 
 CMRC_DECLARE(akhenaten_das);
@@ -149,6 +151,21 @@ namespace {
 
         das::Context& context() { return *ctx; }
 
+        template <typename T>
+        void foreach_function(T&& visit) {
+            std::set<das::Module*> seen;
+            auto visit_module = [&](das::Module* module) {
+                if (module && seen.insert(module).second) {
+                    for (const das::FunctionPtr& fn : module->functions.each()) {
+                        visit(*fn);
+                    }
+                }
+                return true;
+            };
+            group.foreach (visit_module, "*");
+            visit_module(program->thisModule.get());
+        }
+
         static double ms_since(das_clock::time_point t0) {
             return std::chrono::duration<double, std::milli>(das_clock::now() - t0).count();
         }
@@ -188,64 +205,30 @@ struct das_game_t {
         }
     }
 
-    struct hook_spec {
-        pcstr name;
-        int int_args;
-    };
-
     void bind_figure_hooks() {
-        static constexpr std::array<hook_spec, DAS_FIGURE_HOOKS> specs = {{
-          {"create", 0},
-          {"post_load", 0},
-          {"action", 0},
-          {"animation", 0},
-          {"image", 0},
-          {"acquire_attack", 0},
-          {"herd_moved", 0},
-          {"herd_rest", 0},
-          {"move_to", 0},
-          {"herd_scare", 0},
-          {"damaged", 1},
-        }};
-
         int count = 0;
-        for (int type = FIGURE_NONE + 1; type < FIGURE_MAX; type++) {
-            for (int hook = 0; hook < DAS_FIGURE_HOOKS; hook++) {
-                bstring128 name;
-                name.printf("%s_%s", e_figure_type_tokens.name((e_figure_type)type), specs[hook].name);
-                name.tolower();
-                das::SimFunction* function = script.context().findFunction(name.c_str());
+        script.foreach_function([&](const das::Function& fn) {
+            for (const das::AnnotationDeclarationPtr& decl : fn.annotations) {
+                if (!decl->annotation || decl->annotation->name != "es") {
+                    continue;
+                }
+                das_es_target target;
+                das::string err;
+                if (!target.parse(decl->arguments, err)) {
+                    continue;
+                }
+                das::SimFunction* function = script.context().fnByMangledName(fn.getMangledNameHash());
                 if (!function) {
+                    logs::error("[das] %s is not in the context", fn.name.c_str());
                     continue;
                 }
-                if (!is_figure_hook(*function, specs[hook].int_args)) {
-                    logs::error("[das] %s must be function %s(var f : Figure%s) : void", name.c_str(), name.c_str(),
-                      specs[hook].int_args ? "; value : int" : "");
-                    continue;
+                for (e_figure_type type : target.types) {
+                    figure_hooks[type][target.hook].function = function;
+                    count++;
                 }
-                figure_hooks[type][hook].function = function;
-                count++;
             }
-        }
+        });
         logs::info("[das] %d figure hooks bound", count);
-    }
-
-    static bool is_figure_hook(const das::SimFunction& function, int int_args) {
-        const das::FuncInfo* info = function.debugInfo;
-        if (!info || info->count != 1 + int_args || (info->result && info->result->type != das::Type::tVoid)) {
-            return false;
-        }
-        const das::VarInfo* arg = info->fields[0];
-        if (arg->type != das::Type::tHandle || (arg->flags & das::TypeInfo::flag_isConst)) {
-            return false;
-        }
-        for (int i = 1; i <= int_args; i++) {
-            if (info->fields[i]->type != das::Type::tInt) {
-                return false;
-            }
-        }
-        const das::TypeAnnotation* annotation = arg->getAnnotation();
-        return annotation && annotation->name == "Figure";
     }
 
     void call(hook_t& hook, figure& f, int32_t value) {
