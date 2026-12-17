@@ -23,6 +23,7 @@ public:
     int distance(tile2i tile) const;
     int linked() const;
     int link(tile2i site, int size, tile2i& from) const;
+    int link(tile2i site, vec2i size, tile2i& from) const;
     std::vector<tile2i> path(tile2i from) const;
 
     static bool clear(tile2i tile);

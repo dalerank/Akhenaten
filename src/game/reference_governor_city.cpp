@@ -414,15 +414,15 @@ int reference_governor_t::place_linked(reference_playthrough_t& ref, const place
     ground.spread(barred);
     const int linked = ground.linked();
     const auto& params = building_static_params::get(wish.type);
-    const int size = params.building_size;
+    const vec2i size = ref.site_size(wish.type);
     const bool extracts = params.needs.rock || params.needs.ore || params.needs.shoreline;
     std::vector<site_t> sites;
     for (int dy = -wish.radius; dy <= wish.radius; ++dy) {
         for (int dx = -wish.radius; dx <= wish.radius; ++dx) {
             const tile2i tile(wish.center.x() + dx, wish.center.y() + dy);
             bool free = governor_ground_t::inside(tile);
-            for (int i = 0; i < size * size && free; ++i) {
-                const tile2i at(tile.x() + i % size, tile.y() + i / size);
+            for (int i = 0; i < size.x * size.y && free; ++i) {
+                const tile2i at(tile.x() + i % size.x, tile.y() + i / size.x);
                 free = governor_ground_t::inside(at) && !_districts.reserved(at) && !lost_site(at)
                        && (!wish.civic || !_districts.works(at)) && (!lanes || extracts || wish.fits || !lane(at))
                        && (extracts || (!_districts.source(at) && (wish.fits || ground.buildable(at))))
@@ -446,11 +446,11 @@ int reference_governor_t::place_linked(reference_playthrough_t& ref, const place
     const auto seals = [&](site_t& site) {
         ground.spread([&](tile2i tile) {
             return barred(tile)
-                   || (tile.x() >= site.tile.x() && tile.y() >= site.tile.y() && tile.x() < site.tile.x() + size
-                       && tile.y() < site.tile.y() + size);
+                   || (tile.x() >= site.tile.x() && tile.y() >= site.tile.y() && tile.x() < site.tile.x() + size.x
+                       && tile.y() < site.tile.y() + size.y);
         });
         site.length = ground.link(site.tile, size, site.from);
-        return site.length < 0 || linked - ground.linked() > size * size + _rules.town.max_sealed;
+        return site.length < 0 || linked - ground.linked() > size.x * size.y + _rules.town.max_sealed;
     };
     int bid = 0;
     const site_t* chosen = nullptr;

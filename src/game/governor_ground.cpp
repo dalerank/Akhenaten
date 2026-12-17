@@ -143,10 +143,19 @@ int governor_ground_t::distance(tile2i tile) const {
 }
 
 int governor_ground_t::link(tile2i site, int size, tile2i& from) const {
+    return link(site, vec2i{size, size}, from);
+}
+
+int governor_ground_t::link(tile2i site, vec2i size, tile2i& from) const {
     int best = UNKNOWN;
-    for (int i = 0; i < size; ++i) {
-        for (const tile2i tile : {tile2i(site.x() + i, site.y() - 1), tile2i(site.x() + size, site.y() + i),
-               tile2i(site.x() + i, site.y() + size), tile2i(site.x() - 1, site.y() + i)}) {
+    for (int i = 0; i < std::max(size.x, size.y); ++i) {
+        const tile2i sides[4] = {tile2i(site.x() + i, site.y() - 1), tile2i(site.x() + size.x, site.y() + i),
+          tile2i(site.x() + i, site.y() + size.y), tile2i(site.x() - 1, site.y() + i)};
+        for (int side = 0; side < 4; ++side) {
+            if (i >= (side % 2 ? size.y : size.x)) {
+                continue;
+            }
+            const tile2i tile = sides[side];
             const int length = distance(tile);
             if (length >= 0 && (best < 0 || length < best)) {
                 best = length;
