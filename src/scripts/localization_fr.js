@@ -91,22 +91,22 @@ localization_fr = [
   { key:"#TR_CONFIG_GRANARIES_GET_DOUBLE", text:"Double la capacité des charretiers sortant des greniers"},
   { key:"#TR_CONFIG_BAZAAR_MULTI_BUYERS", text:"Les bazars peuvent envoyer deux acheteuses à la fois (nourriture + biens)"},
   { key:"#TR_CONFIG_AUTO_RESOLVE_INVASIONS", text:"Résolution auto des invasions : gel à l'entrée, combat rapide en 8 jours (murs/tours ignorés ; Pharaon inclus ; pas les soulèvements)"},
-  { key:"#TR_CONFIG_FLOOD_BASINS", text:"Enhanced : digues / bassins (fermez le contour — meilleurs rendements après la crue)"},
-  { key:"#TR_CONFIG_FOOD_MILL", text:"Enhanced : variété alimentaire au bazar + moulin (graphisme provisoire)"},
-  { key:"#TR_CONFIG_INDUSTRY_OFFICE", text:"Enhanced : bureau d'industrie — arrêt des ateliers dans le rayon (papyrus + scribes)"},
+  { key:"#TR_CONFIG_FLOOD_BASINS", text:"Amélioré : digues / bassins (fermez le contour — meilleurs rendements après la crue)"},
+  { key:"#TR_CONFIG_FOOD_MILL", text:"Amélioré : variété alimentaire au bazar + moulin (graphisme provisoire)"},
+  { key:"#TR_CONFIG_INDUSTRY_OFFICE", text:"Amélioré : bureau d'industrie — arrêt des ateliers dans le rayon (papyrus + scribes)"},
   { key:"#TR_CONFIG_TRADER_CAPACITY_1600", text:"Plus grande capacité des marchands (1600 par visite ; pas la limite annuelle d'empire)"},
   { key:"#TR_CONFIG_TRADER_PER_GOOD_1600", text:"New Era : jusqu'à 1600 de chaque bien par visite (pas la limite annuelle ; pas seulement le total)"},
   { key:"#trader_capacity_per_good", text:"Capacité (par bien)"},
-  { key:"#TR_CONFIG_LABOR_CATEGORY_SPLIT", text:"Enhanced : séparer entrepôts/docks de l'industrie dans le conseiller au travail"},
-  { key:"#TR_CONFIG_WALKER_SPAWN_BOOST", text:"Enhanced : marcheurs de service plus fréquents (sous-effectif moins dur)"},
-  { key:"#TR_CONFIG_WALKER_MOVE_BOOST", text:"Enhanced : citoyens plus rapides / attente charrette plus courte"},
-  { key:"#TR_CONFIG_FESTIVAL_CALENDAR", text:"Enhanced : rites calendaires saisonniers (thèmes de festival)"},
-  { key:"#TR_CONFIG_LOCAL_CULTS", text:"Enhanced : cultes locaux via autel/oracle du complexe"},
+  { key:"#TR_CONFIG_LABOR_CATEGORY_SPLIT", text:"Amélioré : séparer entrepôts/docks de l'industrie dans le conseiller au travail"},
+  { key:"#TR_CONFIG_WALKER_SPAWN_BOOST", text:"Amélioré : marcheurs de service plus fréquents (sous-effectif moins dur)"},
+  { key:"#TR_CONFIG_WALKER_MOVE_BOOST", text:"Amélioré : citoyens plus rapides / attente charrette plus courte"},
+  { key:"#TR_CONFIG_FESTIVAL_CALENDAR", text:"Amélioré : rites calendaires saisonniers (thèmes de festival)"},
+  { key:"#TR_CONFIG_LOCAL_CULTS", text:"Amélioré : cultes locaux via autel/oracle du complexe"},
   { key:"#labor_category_storage", text:"Stockage et distribution"},
   { key:"#labor_category_industry", text:"Industrie"},
   { key:"#labor_category_industry_commerce", text:"Industrie et commerce"},
   { key:"#labor_category_culture", text:"Culture"},
-  { key:"#TR_CONFIG_HISTORICAL_ECONOMY", text:"Enhanced : économie historique — deben comme unité de compte ; partie des salaires en grain des greniers"},
+  { key:"#TR_CONFIG_HISTORICAL_ECONOMY", text:"Amélioré : économie historique — deben comme unité de compte ; partie des salaires en grain des greniers"},
   { key:"#finance_deben_unit_of_account", text:"poids-deben"},
   { key:"#finance_historical_economy_hint", text:"Les debens mesurent la valeur (poids de métal). Une partie du travail est payée en grain des greniers si disponible."},
   { key:"#finance_wages_paid_in_grain", text:"Salaires en grain (éq. deben)"},
@@ -1910,5 +1910,315 @@ localization_fr = [
   { key:"#lebanon", text:"LIBAN" }
   { key:"#canaan", text:"CANAAN" }
   { key:"#must_build_on_explored_land", text:"Vous ne pouvez construire que sur un terrain exploré" }
-  { key:"#TR_CONFIG_FOG_OF_WAR", text:"Enhanced : brouillard de guerre (terre inexplorée noire, terre non surveillée sombre)" }
+  { key:"#TR_CONFIG_FOG_OF_WAR", text:"Amélioré : brouillard de guerre (terre inexplorée noire, terre non surveillée sombre)" }
+  { key:"#TR_CONFIG_IRONWILL_DESC", text:"Mode Volonté de fer : ni sauvegarde ni chargement pendant une mission (Sauvegarder, la sauvegarde/chargement rapide et la sauvegarde automatique mensuelle sont bloqués). La cité n'est sauvegardée qu'en quittant vers le menu principal et se reprend avec Continuer. Se choisit au briefing de la mission, puis reste verrouillé." }
+  { key:"#TR_CONFIG_UNLOCK_ALL_CAMPAIGNS_DESC", text:"Rend toutes les périodes de campagne de l'Histoire familiale accessibles d'un coup. Normalement, une période ne s'ouvre qu'après avoir gagné une mission de cette période ou de la précédente." }
+  { key:"#TR_CONFIG_HEADER_INTERFACE", text:"Interface" }
+  { key:"#TR_CONFIG_HEADER_MAP_VIEW", text:"Caméra et carte" }
+  { key:"#TR_CONFIG_HEADER_GRAPHICS_SOUND", text:"Graphismes et son" }
+  { key:"#TR_CONFIG_HEADER_GAME_OPTIONS", text:"Options de jeu" }
+  { key:"#TR_CONFIG_HEADER_FIXES", text:"Corrections et règles originales" }
+  { key:"#TR_CONFIG_HEADER_CITY", text:"Cité et population" }
+  { key:"#TR_CONFIG_HEADER_SERVICES", text:"Services et religion" }
+  { key:"#TR_CONFIG_HEADER_INDUSTRY", text:"Fermes et industrie" }
+  { key:"#TR_CONFIG_HEADER_STORAGE_TRADE", text:"Stockage et commerce" }
+  { key:"#TR_CONFIG_HEADER_WALKERS_BUILDINGS", text:"Marcheurs et bâtiments" }
+  { key:"#TR_CONFIG_HEADER_MILITARY_DISASTERS", text:"Armée et catastrophes" }
+  { key:"#TR_CONFIG_HEADER_NEW_FEATURES", text:"Nouveautés" }
+  { key:"#TR_CONFIG_HEADER_OTHER_CHANGES", text:"Autres" }
+  { key:"#TR_CONFIG_SHOW_INTRO_VIDEO_DESC", text:"Joue la vidéo d'introduction au lancement du jeu. Désactivé : le jeu passe directement à l'écran du logo avec la musique du titre." }
+  { key:"#TR_CONFIG_AUTO_UPDATE", text:"Télécharger automatiquement les nouvelles versions" }
+  { key:"#TR_CONFIG_AUTO_UPDATE_DESC", text:"Quand une version plus récente est trouvée au démarrage, elle est téléchargée en arrière-plan pour être installée par-dessus l'actuelle. Désactivé : le jeu signale seulement la nouvelle version et c'est vous qui lancez le téléchargement. Affiché seulement dans les versions avec mise à jour." }
+  { key:"#TR_CONFIG_HIDE_NEW_GAME_TOP_MENU_DESC", text:"Retire l'entrée Nouvelle partie du menu Fichier de la barre du haut, pour ne pas abandonner la partie en cours par un mauvais clic." }
+  { key:"#TR_CONFIG_SAVE_YEAR_KINGDOME_RATING_DESC", text:"Original : la note du royaume baisse de 1 point chaque année (sauf dans les toutes premières missions de la campagne). Activé : cette baisse annuelle est supprimée ; les autres changements annuels (profit, tribut, salaire, étapes) s'appliquent toujours." }
+  { key:"#TR_CONFIG_SIDEBAR_INFO_DESC", text:"Ajoute un panneau sous la barre latérale déployée : vitesse du jeu avec des boutons +/-, chômage avec le surplus ou le manque de travailleurs, population et les quatre notes à côté de leurs objectifs, les objectifs non atteints en jaune. Les lignes qui ne tiennent pas dans la hauteur de l'écran sont omises." }
+  { key:"#TR_CONFIG_BUILDING_MOTHBALL_BUTTON_DESC", text:"Ajoute aux fenêtres d'information des ateliers et des guildes (potiers, tisserands, brasseries, joailliers, tailleurs de pierre, charpentiers, briquetiers, etc.) un bouton qui met en veille ou rouvre ce bâtiment ; un bâtiment en veille renvoie ses ouvriers." }
+  { key:"#TR_CONFIG_PROMPT_SAVE_ON_EXIT_DESC", text:"Fermer la fenêtre du jeu (Alt+F4 ou le bouton de fermeture) demande d'abord confirmation : en partie, il propose de sauvegarder avant de quitter ; dans l'éditeur, il avertit d'une carte non sauvegardée. Désactivé : le jeu se ferme immédiatement." }
+  { key:"#TR_CONFIG_SMOOTH_SCROLLING_DESC", text:"Original : les flèches et le bord de l'écran déplacent la carte case par case à vitesse fixe. Activé : la carte glisse en douceur, accélère jusqu'à la vitesse de défilement choisie et ralentit jusqu'à l'arrêt quand vous lâchez." }
+  { key:"#TR_CONFIG_SMOOTH_ZOOM_DESC", text:"Avec le zoom activé, la carte change d'échelle progressivement sur quelques images au lieu de sauter directement au cran suivant." }
+  { key:"#TR_CONFIG_VISUAL_FEEDBACK_ON_DELETE_DESC", text:"Pendant que vous faites glisser l'outil de dégagement, chaque bâtiment qui sera démoli est teinté en rouge en entier, aussi sur les cartes de criminalité et d'attrait, pour voir ce qui va disparaître avant de relâcher la souris." }
+  { key:"#TR_CONFIG_SHOW_WATER_STRUCTURE_RANGE_DESC", text:"Pendant que vous placez un puits, les cases qu'il alimentera en eau (2 cases autour) sont teintées en bleu. Pour l'instant, seuls les puits l'affichent." }
+  { key:"#TR_CONFIG_SHOW_BUILDING_ROAD_ACCESS_DESC", text:"Marque la case où un bâtiment touche la route, pendant son placement et quand le curseur survole un bâtiment existant. La marque est atténuée quand aucune route ne relie cette case à l'entrée de la carte." }
+  { key:"#TR_CONFIG_SHOW_DELIVERY_PATHS_DESC", text:"Maintenez Alt avec le curseur sur un bâtiment, ou avec sa fenêtre d'information ouverte, pour voir les trajets récents de ses marcheurs, chacun dans sa couleur : acheteuses et vendeuses du bazar, chasseurs et charrettes d'une loge de chasse, charrettes des greniers, etc." }
+  { key:"#TR_CONFIG_FLAT_BUILDINGS_DESC", text:"Ajoute un bouton dans la barre latérale et la touche Shift+F, qui dessinent tous les bâtiments à plat, réduits à leur emprise au sol, pour voir les routes et les marcheurs derrière les grands bâtiments. Dans cette vue, Ctrl+clic droit redresse un seul bâtiment." }
+  { key:"#TR_CONFIG_SHOW_CONSTRUCTION_SIZE_DESC", text:"Quand vous faites glisser pour construire des routes, canaux, murs, habitations ou pour dégager le terrain, affiche la taille de la zone en cases, par exemple 5x3." }
+  { key:"#TR_CONFIG_PAUSE_SIM_WHILE_BUILDING_DESC", text:"Original : la cité continue de tourner pendant que vous maintenez le bouton de la souris pour placer un bâtiment ou tracer une route ou un mur. Activé : le temps s'arrête dans la cité jusqu'à ce que vous relâchiez le bouton et que le placement soit fait." }
+  { key:"#TR_CONFIG_HIGHLIGHT_LEGIONS_DESC", text:"Quand le curseur survole un soldat sur la carte de la cité, tous les soldats de sa compagnie sont mis en surbrillance. Les compagnies parties à une bataille lointaine ne le sont pas." }
+  { key:"#TR_CONFIG_ROTATE_MANUALLY_DESC", text:"Original : la touche de rotation (R) ne tourne que les bâtiments prévus pour, comme les statues, les mastabas et les corps de garde. Activé : R tourne n'importe quel bâtiment en cours de placement vers la suivante de ses quatre orientations." }
+  { key:"#TR_CONFIG_AUTO_CYCLE_VARIANTS", text:"Changement auto de l'aspect des statues : chaque statue posée prend l'aspect suivant" }
+  { key:"#TR_CONFIG_AUTO_CYCLE_VARIANTS_DESC", text:"Original : chaque statue posée garde l'aspect et l'orientation choisis, donc une rangée de statues est toute identique. Activé : après chaque statue posée, la suivante prend l'aspect suivant, comme si vous aviez appuyé sur la touche qui change l'aspect ; les touches de rotation et d'aspect choisissent toujours le point de départ du cycle. Fonctionne pour les petites, moyennes et grandes statues." }
+  { key:"#TR_CONFIG_AUTO_CYCLE_TEMPLES", text:"Changement auto des temples et sanctuaires : chacun passe au dieu suivant" }
+  { key:"#TR_CONFIG_AUTO_CYCLE_TEMPLES_DESC", text:"Original : vous construisez le temple ou le sanctuaire du dieu choisi jusqu'à en choisir un autre dans le menu. Activé : après chaque temple posé, le suivant est celui du dieu suivant, et de même pour les sanctuaires ; les dieux non autorisés par la mission sont sautés. Les touches de rotation et d'aspect passent aussi au dieu suivant. Les complexes de temples ne sont pas concernés." }
+  { key:"#TR_CONFIG_HOUSE_INTERIOR", text:"Voir l'intérieur des maisons fusionnées sous le curseur" }
+  { key:"#TR_CONFIG_HOUSE_INTERIOR_DESC", text:"Quand le curseur survole une maison fusionnée (grande), son toit s'efface pour montrer l'intérieur." }
+  { key:"#TR_CONFIG_FIX_IMMIGRATION_BUG_DESC", text:"Original : en très difficile, tant que la cité compte de 200 à 299 habitants, l'humeur des maisons reste à la base basse de 40, donc les nouveaux arrivants cessent de venir. Activé : dans cette tranche, l'humeur passe à 50 et l'immigration continue." }
+  { key:"#TR_CONFIG_FIX_100_YEAR_GHOSTS_DESC", text:"Original : chaque année, les habitants qui atteignent 100 ans quittent leur maison mais sont aussi retirés une seconde fois des registres d'âge, si bien que la pyramide des âges et la main-d'œuvre qui en dépend s'écartent de la population réelle. Activé : seuls les vrais décès sont retirés." }
+  { key:"#TR_CONFIG_FIX_EDITOR_EVENTS_DESC", text:"Original : dans une mission dont le seul objectif est de survivre un certain nombre d'années (souvent une mission perso), atteindre l'année de fin compte comme une défaite. Activé : survivre jusqu'à l'année de fin fait gagner ; s'il y a d'autres objectifs, ils doivent toujours être atteints d'ici là." }
+  { key:"#TR_CONFIG_DRAW_WALKER_WAYPOINTS_DESC", text:"Après un clic droit sur un bâtiment, sa case d'accès à la route est marquée en rouge, et les cases de route vers lesquelles partent ses marcheurs, à environ 8 cases au nord, à l'est, au sud et à l'ouest, sont marquées en bleu." }
+  { key:"#TR_CONFIG_ZOOM_STEPPED_DESC", text:"Permet de zoomer la carte de la cité avec la molette de la souris, ou en pinçant sur écran tactile, par crans ; un clic avec le bouton du milieu revient à l'échelle normale. Utilise plus de mémoire et peut ralentir le jeu." }
+  { key:"#TR_CONFIG_COMPLETE_RATING_COLUMNS_DESC", text:"Original : dans le conseiller des notes, une colonne est aussi haute que sa note, donc un objectif atteint avec une note basse montre le sommet « objectif atteint » sur un tout petit moignon. Activé : la colonne d'un objectif atteint fait au moins un tiers de la hauteur, comme pour une note de 33." }
+  { key:"#TR_CONFIG_GLOBAL_LABOUR_DESC", text:"Original : chaque bâtiment envoie un recruteur et n'obtient des ouvriers que s'il passe devant des maisons habitées. Activé : plus besoin de recruteurs, tout bâtiment relié par la route à l'entrée de la carte prend ses ouvriers dans la réserve commune de la cité." }
+  { key:"#TR_CONFIG_NOBLES_DONT_PROVIDE_LABOR_DESC", text:"Original : un recruteur trouve des ouvriers dans n'importe quelle maison habitée. Activé : les maisons à partir du manoir ordinaire sont ignorées, donc un bâtiment entouré uniquement de demeures nobles ne trouve pas d'ouvriers." }
+  { key:"#TR_CONFIG_RETIRE_AT_60_DESC", text:"Original : les habitants sont en âge de travailler de 20 à 49 ans. Activé : de 20 à 59 ans, donc la cité a plus de travailleurs. Sans effet tant que l'option de réserve de travailleurs fixe est activée." }
+  { key:"#TR_CONFIG_FIXED_WORKERS_DESC", text:"Original : la main-d'œuvre représente 60 % des habitants de 20 à 49 ans, ajustée selon la part de plébéiens. Activé : la main-d'œuvre est une part fixe de tous les plébéiens quel que soit leur âge, 38 % par défaut." }
+  { key:"#TR_CONFIG_EXTRA_FORTS_DESC", text:"Original : la cité peut avoir au maximum 6 forts. Activé : jusqu'à 10 forts peuvent être construits." }
+  { key:"#TR_CONFIG_DYNAMIC_GRANARIES_DESC", text:"Original : les marcheurs errants prennent tous les passages intérieurs d'un grenier pour des routes et peuvent s'égarer dans des impasses. Activé : les passages d'un grenier ne comptent comme route que là où ils rejoignent une route extérieure, donc les marcheurs évitent ses impasses." }
+  { key:"#TR_CONFIG_MORE_STOCKPILE_DESC", text:"Ne fonctionne qu'avec l'option de distribution alternative du bazar. Dans ce cas, une vendeuse du bazar remplit la poterie, les bijoux, le lin et la bière d'une maison jusqu'à 8 unités pour 10 habitants ; activé : jusqu'à 16, donc les maisons gardent deux fois plus de stock." }
+  { key:"#TR_CONFIG_NO_BUYER_DISTRIBUTION_DESC", text:"Original : une acheteuse du bazar distribue aussi des marchandises aux maisons à moins de 2 cases sur son chemin. Activé : les acheteuses font seulement les courses pour le bazar ; les maisons ne reçoivent des marchandises que de la vendeuse du bazar." }
+  { key:"#TR_CONFIG_IMMEDIATELY_DELETE_BUILDINGS_DESC", text:"Original : un bâtiment démoli reste sur la carte jusqu'à la prochaine mise à jour quotidienne de la cité, donc il ne disparaît pas tant que le jeu est en pause. Activé : il est retiré et le terrain dégagé immédiatement, même en pause." }
+  { key:"#TR_CONFIG_GETTING_GRANARIES_GO_OFFROAD_DESC", text:"Original : un grenier réglé pour aller chercher de la nourriture ne va la chercher que dans les greniers de son propre réseau routier, et sa charrette reste sur les routes. Activé : il peut aussi aller chercher dans des greniers non reliés par la route, et la charrette peut quitter la route pour y aller." }
+  { key:"#TR_CONFIG_GRANARIES_GET_DOUBLE_DESC", text:"Désactivé : une charrette qui va chercher des marchandises pour un grenier ou un entrepôt transporte au maximum 2 chargements (200) par trajet. Activé : jusqu'à 4 chargements (400), comme dans le jeu original. Ignoré tant que l'option de charrette d'entrepôt originale est activée." }
+  { key:"#TR_CONFIG_DOCK_DOUBLE_HAUL_DESC", text:"Original : un docker transporte jusqu'à 4 chargements (400) par trajet entre le navire et un entrepôt. Activé : jusqu'à 8 chargements (800) par trajet." }
+  { key:"#TR_CONFIG_DOCK_SMART_ROUTING_DESC", text:"Original : un navire marchand prend le premier quai libre pourvu en personnel, dans l'ordre de construction, quelles que soient ses marchandises. Activé : il choisit le quai libre dont les réglages commerciaux correspondent le mieux à sa cargaison, de préférence près d'un entrepôt, change pour un meilleur quai qui se libère et quitte celui qui ne correspond plus." }
+  { key:"#TR_CONFIG_SLED_PULLERS_FLEE", text:"Les tireurs de traîneau lâchent tout et fuient vers la sortie de la carte à l'approche d'ennemis ; le traîneau reste sur place (pas dans le Pharaon original)" }
+  { key:"#TR_CONFIG_SLED_PULLERS_FLEE_DESC", text:"Original : les tireurs de traîneau ignorent les ennemis et continuent de tirer. Activé : quand un ennemi arrive à moins de 8 cases, ils lâchent le traîneau et courent vers la sortie de la carte ; le traîneau reste sur place avec son chargement, et l'ouvrier rentre les mains vides." }
+  { key:"#TR_CONFIG_SLED_RETURN_EMPTY", text:"Après déchargement à un monument, les ouvriers ramènent le traîneau vide à l'entrepôt d'où il venait (pas dans le Pharaon original)" }
+  { key:"#TR_CONFIG_SLED_RETURN_EMPTY_DESC", text:"Original : après avoir déchargé un traîneau sur le chantier d'un monument, l'ouvrier y attend presque une journée puis rejoint les ouvriers inoccupés sur place. Activé : l'ouvrier ramène d'abord le traîneau vide à l'entrepôt où il a été chargé." }
+  { key:"#TR_CONFIG_FOLLOWER_RUNAWAY_DESC", text:"Original : quand le chef d'une caravane ou une acheteuse du bazar meurt, les ânes ou les porteurs qui les suivent disparaissent sur place. Activé : ils courent vers la sortie de la carte et quittent la carte." }
+  { key:"#TR_CONFIG_ROBBER_REMAKE_DESC", text:"Original : un voleur se rend au palais, au percepteur, au tribunal ou au manoir le plus proche qui contient de l'argent et en vole 3 à 15 % selon la difficulté. Activé : il vole dès son apparition (un quart des impôts de l'année, jusqu'à 400), puis se dirige vers le palais ; les manoirs sans protection policière perdent aussi des économies." }
+  { key:"#TR_CONFIG_TOMB_ROBBER_REMAKE_DESC", text:"Original : les maisons mécontentes envoient des pilleurs vers la tombe inachevée ou approvisionnée la plus proche ; chacun vole la provision la plus chère (-2 à -10 de note du royaume selon la difficulté). Activé : jusqu'à 2 par mois arrivent du bord de la carte quand l'humeur est sous 30, volent une provision (-10) et s'enfuient ; les policiers à moins de 22 cases les arrêtent." }
+  { key:"#TR_CONFIG_POLICE_WEAPONS", text:"Les postes de police vont chercher des armes à l'entrepôt, une par policier (pas dans le Pharaon original)" }
+  { key:"#TR_CONFIG_POLICE_WEAPONS_DESC", text:"Original : les postes de police n'ont pas besoin d'armes. Activé : une fois par mois, un poste à court d'armes envoie un policier à l'entrepôt le plus proche qui en a, l'entrepôt les livre, et chaque policier qui part en patrouille en utilise une ; les patrouilles continuent aussi sans armes." }
+  { key:"#TR_CONFIG_WALKER_PHRASES_REMAKE", text:"Refonte des phrases des marcheurs : chacun a ses propres répliques, soldats et ennemis parlent aussi (pas dans le Pharaon original)" }
+  { key:"#TR_CONFIG_WALKER_PHRASES_REMAKE_DESC", text:"Original : un marcheur sur lequel vous cliquez dit sa propre réplique quand sa situation s'y prête, sinon il parle d'un des problèmes actuels de la cité. Activé : chaque type de marcheur choisit ses répliques selon ses propres règles, et les soldats et les ennemis, muets dans l'original, parlent aussi." }
+  { key:"#TR_CONFIG_PROTESTOR_HUNT_NOBLES_DESC", text:"Original : un manifestant reste sur place 4 jours puis disparaît. Activé : il court après le noble le plus proche, ou à défaut la maison noble la plus proche ; le noble rattrapé rentre chez lui en vitesse, et sa maison perd 15 de bonheur." }
+  { key:"#TR_CONFIG_PLAGUED_CITIZEN_REMAKE", text:"Refonte des porteurs de peste : un par maison malade, soignés près des herboristes, les corps s'effacent (pas dans le Pharaon original)" }
+  { key:"#TR_CONFIG_PLAGUED_CITIZEN_REMAKE_DESC", text:"Original : une épidémie envoie un seul porteur de peste depuis la première maison malade, qui erre et infecte les maisons ; seul un herboriste ou un prêtre de Bastet sur sa case l'arrête, et le corps d'un porteur mort reste. Activé : chaque maison malade envoie un porteur, ils sont soignés à 1 case de distance, et les corps s'effacent." }
+  { key:"#TR_CONFIG_REMAKE_DISEASE", text:"Refonte des maladies : la peste tue un habitant par jour selon la couverture des services, au lieu des risques de malaria et de maladie de l'original (pas dans le Pharaon original)" }
+  { key:"#TR_CONFIG_REMAKE_DISEASE_DESC", text:"Original : chaque maison accumule son propre risque de malaria (près des marais et de l'eau) et de maladie ; au maximum, elle se vide et reste malade 2 mois, et la malaria se propage autour. Activé : sous 40 de santé de la cité, une épidémie mensuelle frappe les maisons mal desservies ; chacune reste malade 30 jours et perd environ un habitant par jour." }
+  { key:"#TR_CONFIG_FISHING_BOAT_REMAKE_DESC", text:"Original : un bateau pêche pendant 4 jours, chaque prise envoie une charrette de 100 poissons, et un bateau qui perd son quai coule. Activé : la pêche prend 2 à 4 jours selon le personnel, chaque prise ajoute 50 poissons au stock du quai, les bateaux réutilisent leur zone, et un bateau sans quai rejoint le plus proche." }
+  { key:"#TR_CONFIG_FERRY_REMAKE_DESC", text:"Original : les embarcadères se construisent par paire : après en avoir posé un, vous posez son partenaire, et les deux restent reliés. Activé : chaque embarcadère se pose seul et se relie au plus proche embarcadère à peu près en face (à 4 cases de décalage au maximum) que les bateaux peuvent atteindre par l'eau." }
+  { key:"#TR_CONFIG_BAZAAR_MULTI_BUYERS_DESC", text:"Original : un bazar a une acheteuse de nourriture et une de marchandises, chacune avec une liste de 4 articles au plus, visitant jusqu'à 3 greniers ou entrepôts par trajet. Activé : jusqu'à 2 acheteuses à la fois, chacune allant chercher un article à un seul endroit, en choisissant nourriture ou marchandises pour compléter l'autre." }
+  { key:"#TR_CONFIG_BAZAAR_BUYER_SPAWN_TIMER_DESC", text:"Original : un bazar n'envoie ses acheteuses que son propre jour d'un cycle de 8 jours partagé par tous les bazars. Activé : les acheteuses partent selon le minuteur du bazar, qui dépend de son personnel, le même que celui de sa vendeuse." }
+  { key:"#TR_CONFIG_BAZAAR_DEMAND_FROM_TRADER_DESC", text:"Original : tant que sa vendeuse est sortie ou que ses étals sont vides, un bazar vérifie les maisons à moins de 10 cases et demande la poterie, la bière, le lin et les bijoux dont elles ont besoin pour leur niveau actuel ou suivant. Activé : plus de vérification ; un bazar ne demande une marchandise qu'après le passage de sa vendeuse dans une maison qui en a besoin." }
+  { key:"#TR_CONFIG_MARKET_DISTRIBUTE_REMAKE_DESC", text:"Original : dans chaque maison, la vendeuse du bazar donne chaque type de nourriture consommé, jusqu'à deux fois le nombre d'habitants par nourriture, plus des marchandises jusqu'à deux fois le besoin. Activé : un seul type de nourriture par visite, rempli jusqu'à la capacité de stockage de la maison, et des marchandises jusqu'à 8 pour 10 habitants (16 avec les stocks plus grands)." }
+  { key:"#TR_CONFIG_LIBRARY_SERVICE_CAP_DESC", text:"Original : un bibliothécaire donne l'accès à la bibliothèque à toutes les maisons occupées à moins de 2 cases de son trajet, sans limite. Activé : une tournée sert au plus 800 habitants, et seules les maisons avec une route à moins de 2 cases obtiennent l'accès." }
+  { key:"#TR_CONFIG_DENTIST_SERVICE_CAP_DESC", text:"Original : un dentiste donne l'accès à toutes les maisons occupées à moins de 2 cases de son trajet, sans limite. Activé : chaque cabinet dentaire sert au plus 1000 habitants par mois et ne rafraîchit que les maisons dont l'accès au dentiste est tombé sous la moitié." }
+  { key:"#TR_CONFIG_DENTIST_TOOTHACHE_DESC", text:"Original : les dentistes se promènent simplement dans les rues. Activé : les maisons nobles ont mal aux dents (le risque augmente de 10 % chaque mois) ; un dentiste se rend directement à la maison noble la plus proche qui souffre et la soigne, et un cabinet inoccupé en envoie un une fois par mois." }
+  { key:"#TR_CONFIG_PHYSICIAN_SERVICE_CAP_DESC", text:"Original : un médecin sert toutes les maisons occupées à moins de 2 cases, sans limite, et son passage réduit de 25 le risque de malaria de la maison. Activé : au plus 1000 habitants par mois, seules les maisons sous la moitié d'accès sont rafraîchies, chaque visite ajoute 1 de santé, et le risque de malaria n'est pas réduit." }
+  { key:"#TR_CONFIG_APOTHECARY_REMAKE_DESC", text:"Original : un herboriste donne l'accès aux maisons occupées à moins de 2 cases et réduit de 25 le risque de malaria autour de lui. Activé : il porte aussi la santé des bâtiments sur son passage à au moins 50, réduit encore de 30 le risque de malaria des maisons qu'il dessert et soigne les pestiférés qu'il croise." }
+  { key:"#TR_CONFIG_MORTUARY_SERVICE_CAP_DESC", text:"Original : un embaumeur donne l'accès à toutes les maisons occupées à moins de 2 cases de son trajet, sans limite. Activé : chaque maison des morts sert au plus 1000 habitants par mois et ne rafraîchit que les maisons dont l'accès est tombé sous la moitié." }
+  { key:"#TR_CONFIG_MORTUARY_LINEN_UPKEEP_DESC", text:"Original : une maison des morts n'utilise du lin que pour chaque embaumeur envoyé. Activé : une maison des morts pourvue en personnel et reliée à la route consomme aussi 20 de lin chaque mois (moins si elle manque d'ouvriers), en plus du lin par embaumeur." }
+  { key:"#TR_CONFIG_MORTUARY_MOTHBALLED_LINEN_DESC", text:"Original : une maison des morts continue d'envoyer des embaumeurs tant qu'elle a du lin en stock. Activé : tant que l'industrie du lin est en veille, les maisons des morts n'envoient aucun embaumeur." }
+  { key:"#TR_CONFIG_FORT_ROTATION_DESC", text:"Original : le terrain de manœuvre est toujours placé du même côté du fort. Activé : la touche de rotation déplace le terrain de manœuvre sur l'un des quatre côtés du fort avant de le poser." }
+  { key:"#TR_CONFIG_FORT_REFUND_CARRY_TROOPS_DESC", text:"Original : les troupes reportées de la mission précédente rejoignent le premier fort de leur type que vous construisez ; démolir ce fort les fait perdre. Activé : en le démolissant, elles sont conservées et rejoignent le prochain fort du même type." }
+  { key:"#TR_CONFIG_STATUE_VARIANTS_DESC", text:"Original : une statue commence toujours avec le premier aspect, et la touche de rotation passe tour à tour par les 4 aspects et les 4 orientations. Activé : l'aspect de départ est aléatoire, la rotation ne fait que tourner la statue, une touche séparée change l'aspect, et la petite statue gagne un cinquième aspect." }
+  { key:"#TR_CONFIG_GUILD_STATUE_SERVICE_DESC", text:"Original : les statues n'ont pas besoin d'entretien, et les ouvriers des guildes ne vont qu'aux monuments. Activé : quand une guilde de charpentiers, de briquetiers ou de tailleurs de pierre n'a pas de travail sur un monument, elle envoie un ouvrier à la statue délaissée depuis le plus longtemps. C'est purement visuel et ne change rien d'autre." }
+  { key:"#TR_CONFIG_MASTABA_CLAY_DELIVERY_DESC", text:"Original : les ouvriers n'apportent que des briques à un mastaba. Activé : chaque couche de briques après la première demande aussi de l'argile (2000 unités pour la deuxième, 400 de moins pour chaque suivante, jusqu'à 400), apportée en traîneau depuis les entrepôts ; la pose attend que l'argile de la couche soit sur le chantier." }
+  { key:"#TR_CONFIG_RECRUIT_NEAREST_FORT_DESC", text:"Original : une nouvelle recrue va d'abord dans un fort de chars, puis d'infanterie, puis d'archers ; la distance ne sert qu'à départager. Activé : elle va au fort le plus proche qui a besoin de soldats, quel que soit son type." }
+  { key:"#TR_CONFIG_TRADER_CAPACITY_1600_DESC", text:"Original : une caravane achète et vend jusqu'à 800 (8 chargements) par visite, un navire marchand jusqu'à 1200. Activé : les deux peuvent transporter jusqu'à 1600 par visite ; les limites commerciales annuelles de la route restent les mêmes." }
+  { key:"#TR_CONFIG_TRADER_RANDOM_CAPACITY", text:"Capacité aléatoire des caravanes (de 100 à pleine charge ; le Pharaon original transporte toujours 8 chargements)" }
+  { key:"#TR_CONFIG_TRADER_RANDOM_CAPACITY_DESC", text:"Original : chaque caravane arrive capable de transporter ses 800 au complet. Activé : la capacité de chaque caravane est aléatoire, de 100 jusqu'au maximum (1600 avec l'option de plus grande capacité des marchands). Les navires marchands ne sont pas concernés." }
+  { key:"#TR_CONFIG_TRADER_PER_GOOD_1600_DESC", text:"Original : toutes les marchandises qu'un marchand achète lors d'une visite partagent une seule limite, 800 pour une caravane ou 1200 pour un navire, et de même pour ses ventes. Activé : plus de limite totale ; à la place, chaque marchandise est limitée à 1600 achetés et 1600 vendus par visite." }
+  { key:"#TR_CONFIG_BAST_LION_RAID_DESC", text:"Original : la grande malédiction de Bastet brûle jusqu'à 20 des meilleures maisons ; s'il n'y a pas de maison à brûler, il ne se passe rien. Activé : dans ce cas, 3 à 8 lions (un pour 400 habitants) sortent des temples de Bastet et des zoos et rôdent dans la cité pendant 2 à 5 mois." }
+  { key:"#TR_CONFIG_SETH_ASP_RAID_DESC", text:"Original : quand la grande malédiction de Seth frappe vos soldats et que la cité n'a aucune compagnie à maudire, il ne se passe rien. Activé : dans ce cas, 3 à 8 aspics (un pour 400 habitants) sortent des temples de Seth et parcourent la cité pendant 2 à 5 mois." }
+  { key:"#TR_CONFIG_PTAH_SCORPION_RAID_DESC", text:"Original : quand la grande malédiction de Ptah frappe l'industrie et qu'il n'y en a aucune à détruire, il ne se passe rien. Activé : dans ce cas, 3 à 8 scorpions (un pour 400 habitants) sortent des temples de Ptah et parcourent la cité pendant 2 à 5 mois." }
+  { key:"#TR_CONFIG_AUTO_RESOLVE_INVASIONS_DESC", text:"Une armée d'invasion étrangère, d'un Pharaon rival ou du royaume s'arrête à l'entrée de la carte et une fenêtre de combat rapide s'ouvre ; au bout de 8 jours, ou plus tôt sur votre ordre, la force des deux armées décide de l'issue et vous perdez quelques soldats. Vaincre les envahisseurs donne +25 de note du royaume, perdre -10." }
+  { key:"#TR_CONFIG_INVASION_BRIBE_DESC", text:"Dans la fenêtre de combat rapide (avec la résolution automatique activée), vous pouvez payer les envahisseurs pour qu'ils se retirent : par unité, 20 à 25 debens pour les fantassins, 80 pour les cavaliers, 150 à 200 pour les navires, multiplié par 5 à 20 selon la difficulté (60000 au maximum), et -2 de note du royaume. Pas pour les armées du royaume ni les soulèvements." }
+  { key:"#TR_CONFIG_FLOOD_BASINS_DESC", text:"Ajoute des digues sur la plaine inondable. Une zone de 4 à 200 cases entièrement fermée par des digues devient un bassin : ses fermes poussent 15 % plus vite, son sol gagne 12 à 22 % de fertilité après chaque crue, et les canaux à l'intérieur gardent l'eau plus longtemps. Une crue destructrice peut percer 1 à 3 cases de digue." }
+  { key:"#TR_CONFIG_FOOD_MILL_DESC", text:"Ajoute le moulin, un bâtiment de 3x3 qui rassemble plusieurs sortes de nourriture depuis les greniers et les entrepôts. Une acheteuse du bazar qui le visite prend plusieurs nourritures en un seul trajet, et un bazar peut être réglé pour attendre une variété minimale de nourriture (1 à 4 sortes)." }
+  { key:"#TR_CONFIG_INDUSTRY_OFFICE_DESC", text:"Ajoute le bureau de l'industrie (2x2, 10 ouvriers). Tant qu'il a du personnel et du papyrus, sa fenêtre d'information peut fermer (mettre en veille) ou rouvrir d'un seul bouton tous les ateliers et autres industries dans un rayon de 7 cases." }
+  { key:"#TR_CONFIG_LABOR_CATEGORY_SPLIT_DESC", text:"Les entrepôts et les quais ont leur propre ligne avec leur propre priorité dans le conseiller du travail, au lieu d'être comptés dans Industrie et Commerce." }
+  { key:"#TR_CONFIG_WALKER_SPAWN_BOOST_DESC", text:"Original : un bâtiment en sous-effectif envoie ses marcheurs moins souvent, d'autant plus rarement qu'il a peu d'ouvriers. Activé : un bâtiment à 75 % de son personnel les envoie aussi souvent qu'un bâtiment complet, et avec moins d'ouvriers la pause est environ deux fois plus courte." }
+  { key:"#TR_CONFIG_WALKER_MOVE_BOOST_DESC", text:"Les habitants sur la carte (marcheurs de service, acheteuses, charrettes, etc.) se déplacent d'un cran de vitesse plus vite, donc les marcheurs ordinaires vont deux fois plus vite, et une charrette sans destination cherche de nouveau tous les 0,2 jour au lieu de 0,6 jour." }
+  { key:"#TR_CONFIG_CITY_AMBIENT", text:"Amélioré : ambiance sonore de la cité selon la position (bâtiments proches, fondus)" }
+  { key:"#TR_CONFIG_CITY_AMBIENT_DESC", text:"Original : la cité joue un seul son de bâtiment à la fois, choisi selon ce qui remplit l'écran, à gauche, au centre ou à droite. Activé : jusqu'à 4 sons de bâtiments proches jouent en même temps, plus forts près du centre de l'écran, répartis selon leur position et plus discrets pendant le défilement." }
+  { key:"#TR_CONFIG_FESTIVAL_CALENDAR_DESC", text:"Chaque année, deux rites du calendrier ont lieu d'eux-mêmes : une action de grâce pour la crue en juillet et la procession d'Opet en octobre ; le conseiller religieux indique le prochain. La procession d'Opet garde aussi apaisé pendant 3 mois un culte de Thot actif." }
+  { key:"#TR_CONFIG_LOCAL_CULTS_DESC", text:"Ajoute les cultes locaux d'Anubis, Thot et Hathor. Un culte devient actif une fois son autel ou son oracle construit dans un complexe de temples, et le conseiller religieux liste les cultes (les inactifs marqués d'un *) et le nombre de mois où chacun reste apaisé." }
+  { key:"#TR_CONFIG_HISTORICAL_ECONOMY_DESC", text:"Jusqu'à la moitié des salaires de chaque mois est payée en grain pris dans vos greniers, au prix d'importation du grain ; le trésor ne paie que le reste. Le conseiller des finances montre les salaires payés en grain et indique le deben comme unité de compte." }
+  { key:"#tower_gatehouse", text:"Tour-corps de garde" }
+  { key:"#TR_CONFIG_TOWER_SENTRIES_GO_OFFROAD_DESC", text:"Original : le recruteur n'envoie des sentinelles qu'aux tours pourvues en personnel de son propre réseau routier. Activé : toute tour pourvue en personnel reçoit une sentinelle, même sans route jusqu'au recruteur ; elle trouve son chemin en restant sur les routes autant que possible." }
+  { key:"#TR_CONFIG_FARMS_DELIVER_CLOSE_DESC", text:"Original : les fermes et les quais de pêche apportent la nourriture à n'importe quel grenier de leur réseau routier, quelle que soit la distance. Activé : ils ne livrent qu'aux greniers à environ 64 cases au plus ; les greniers plus éloignés sont ignorés." }
+  { key:"#TR_CONFIG_FARM_HARVEST_FERTILITY_DESC", text:"Original : la récolte d'une ferme de la plaine inondable dépend seulement de la croissance de sa culture. Activé : la récolte est aussi multipliée par la fertilité du sol au moment de la récolte, donc une ferme à 60 % de fertilité en rapporte 60 %." }
+  { key:"#TR_CONFIG_FARM_MEADOW_HARVEST_RETRY_DESC", text:"Original : une ferme de prairie ne récolte que le premier jour de son mois de récolte ; si la charrette de la récolte précédente est encore en route, la récolte attend le mois de récolte suivant. Activé : elle peut aussi récolter le deuxième jour de ce mois." }
+  { key:"#TR_CONFIG_INDUSTRY_NEARBY_HOUSES_DESC", text:"Original : une carrière de calcaire trouve ses ouvriers en envoyant un marcheur qui cherche des maisons le long des routes. Activé : elle prend ses ouvriers dans les maisons habitées à moins de 6 cases, vérifiées chaque semaine, sans envoyer ce marcheur." }
+  { key:"#TR_CONFIG_JEWELER_NEARBY_DISCOUNT", text:"Joailliers : 5 gemmes de moins par joaillier voisin, jusqu'à 50 (refonte ; l'original en prend toujours 100)" }
+  { key:"#TR_CONFIG_JEWELER_NEARBY_DISCOUNT_DESC", text:"Original : un joaillier utilise toujours 100 gemmes par lot de produits de luxe. Activé : chaque autre joaillier juste à côté réduit ce besoin de 5 gemmes par lot, sans descendre sous 50." }
+  { key:"#TR_CONFIG_DELIVER_ONLY_TO_ACCEPTING_GRANARIES_DESC", text:"Original : les charrettes de nourriture vont au grenier le plus proche qui accepte cette nourriture, et si aucun n'a de place, à un grenier réglé pour aller la chercher. Activé : les greniers réglés pour aller chercher cette nourriture sont complètement ignorés ; les charrettes ne livrent qu'aux greniers qui l'acceptent simplement." }
+  { key:"#TR_CONFIG_ALL_HOUSES_MERGE_DESC", text:"Original : quatre maisons voisines d'une case et de même niveau ne fusionnent en maison de 2x2 que sur certaines cases ; environ 3 cases sur 8 ne le permettent jamais. Activé : tout bloc de quatre maisons de ce type fusionne." }
+  { key:"#TR_CONFIG_RANDOM_COLLAPSES_TAKE_MONEY_DESC", text:"Original : quand une mine de cuivre, d'or ou de gemmes s'effondre ou qu'une carrière d'argile est inondée, le bâtiment est simplement perdu. Activé : la cité paie aussi 250 debens de frais de catastrophe à chaque fois." }
+  { key:"#TR_CONFIG_DISASTER_EVENTS_USE_AMOUNT_DESC", text:"Original : un événement d'inondation de carrière d'argile ou d'effondrement de mine d'or ne détruit qu'une seule carrière ou mine, quelle que soit la quantité fixée par la mission. Activé : il en détruit autant que la quantité de l'événement." }
+  { key:"#TR_CONFIG_MULTIPLE_BARRACKS_DESC", text:"Original : on ne peut construire qu'un seul recruteur dans la cité. Activé : vous pouvez construire autant de recruteurs que vous voulez." }
+  { key:"#TR_CONFIG_NOT_ACCEPTING_WAREHOUSES_DESC", text:"Original : un entrepôt nouvellement construit accepte toutes les marchandises. Activé : un nouvel entrepôt commence avec toutes les marchandises refusées, pour que vous choisissiez ce qu'il stocke." }
+  { key:"#TR_CONFIG_HOUSES_DONT_EXPAND_INTO_GARDENS_DESC", text:"Original : une maison qui grandit peut s'étendre sur les jardins voisins, qui disparaissent. Activé : les jardins bloquent l'extension des maisons et restent en place." }
+  { key:"#TR_CONFIG_IRRIGATION_RANGE_5X5", text:"Fermes irriguées sur une zone de 5x5" }
+  { key:"#TR_CONFIG_IRRIGATION_RANGE_5X5_DESC", text:"Original : une ferme ne compte comme irriguée que si de la terre irriguée se trouve sous ses propres 3x3 cases. Activé : un carré de 5x5 centré sur la case d'angle de la ferme est vérifié, donc une irrigation jusqu'à 2 cases au-delà de deux de ses côtés compte aussi. L'irrigation augmente la fertilité." }
+  { key:"#TR_CONFIG_FIX_FARM_PRODUCING_DESC", text:"Original : la récolte d'une ferme est arrondie au multiple de 8 unités inférieur, donc une partie de la culture est perdue. Activé : la récolte correspond exactement à la croissance de la culture (jusqu'à 800 unités pour un champ arrivé à maturité)." }
+  { key:"#TR_CONFIG_EMPIRE_MAP_RUNS_SIMULATION_DESC", text:"Original : le temps s'arrête dans la cité tant que la carte de l'empire est ouverte. Activé : la cité continue de tourner à la vitesse choisie pendant que vous regardez la carte de l'empire." }
+  { key:"#TR_CONFIG_CAMERA_KEEP_INERTIA_DESC", text:"Quand vous faites glisser la carte avec la souris, la caméra ne suit pas le curseur exactement mais continue d'avancer à une vitesse qui dépend de la distance au point de départ, comme un joystick ; elle ralentit jusqu'à l'arrêt après le relâchement." }
+  { key:"#TR_CONFIG_UNDERSTAFFED_ACCEPT_GOODS_DESC", text:"Original : un grenier n'accepte de livraisons qu'avec au moins 75 % de ses ouvriers, et un entrepôt seulement avec tout son personnel. Activé : les deux acceptent les livraisons quel que soit leur niveau de personnel." }
+  { key:"#TR_CONFIG_MULTIPLE_TEMPLE_COMPLEXES_DESC", text:"Original : une cité ne peut avoir qu'un seul complexe de temples ; une fois construit, les autres complexes disparaissent du menu de construction et seuls son autel et son oracle restent. Activé : plusieurs complexes de temples peuvent être construits, et tous restent dans le menu." }
+  { key:"#TR_CONFIG_SOIL_DEPLETION_DESC", text:"Original : chaque récolte de la plaine inondable réduit la fertilité du sol de moitié sur une ferme irriguée, ou au cinquième sur une ferme sèche. Activé : la fertilité baisse selon la part de la culture récoltée, une récolte complète laisse le sol presque stérile, et démolir une ferme l'épuise aussi ; la crue la restaure." }
+  { key:"#TR_CONFIG_MULTIPLE_GATHERERS_DESC", text:"Original : un seul cueilleur à la fois peut couper un arbre ou un massif de roseaux donné, et la coupe prend 6 jours. Activé : plusieurs cueilleurs peuvent travailler au même endroit, chacun en plus accélérant le travail ; pour les roseaux, le premier qui termine prend la récolte." }
+  { key:"#TR_CONFIG_WOOD_CUTTER_SINGLE_GATHERER_DESC", text:"Original : un bûcheron envoie jusqu'à 3 coupeurs avec tout son personnel (2 à mi-effectif, 1 en dessous) tant que des arbres adultes sont accessibles quelque part dans la cité. Activé : il n'en envoie qu'un à la fois, et seulement si un arbre est accessible depuis le bâtiment." }
+  { key:"#TR_CONFIG_FIREMAN_RETURNING_DESC", text:"Original : après avoir éteint un feu, un pompier va au feu suivant à moins de 25 cases, ou sinon disparaît sur place. Activé : il retourne à son poste de pompiers, en répondant toujours aux feux à moins de 25 cases sur le chemin." }
+  { key:"#TR_CONFIG_FISHING_POINTS_MONTHLY_RESPAWN", text:"Les zones de pêche réapparaissent chaque mois" }
+  { key:"#TR_CONFIG_FISHING_POINTS_MONTHLY_RESPAWN_DESC", text:"Original : les bancs de poissons sont placés sur le fleuve après chaque crue annuelle et restent tels quels jusqu'à la suivante. Activé : chaque mois, les bancs et leurs mouettes sont aussi recréés aux mêmes endroits (sauf quand le fleuve est changé en sang), ce qui ramène les bancs qui ont dérivé." }
+  { key:"#TR_CONFIG_FISHING_POINTS_DRIFT", text:"Les zones de pêche se déplacent autour de leur point" }
+  { key:"#TR_CONFIG_FISHING_POINTS_DRIFT_DESC", text:"Original : un banc de poissons reste immobile sur sa zone. Activé : il erre lentement en eau profonde jusqu'à 4 cases autour de sa zone. Les bateaux pêchent toujours sur la zone elle-même, donc seul l'aspect change." }
+  { key:"#TR_CONFIG_MIGRATION_UNEMPLOYMENT", text:"Le chômage réduit aussi l'immigration" }
+  { key:"#TR_CONFIG_MIGRATION_UNEMPLOYMENT_DESC", text:"Original : seule l'humeur de la cité décide du nombre d'immigrants. Activé : le chômage compte aussi : au-delà de 10 % de chômeurs l'immigration baisse, au-delà de 30 % elle s'arrête même dans la cité la plus heureuse, et encore plus haut les habitants s'en vont." }
+  { key:"#TR_CONFIG_HOUSE_EVOLVE_DELAY", text:"Les maisons évoluent au maximum une fois tous les 7 jours" }
+  { key:"#TR_CONFIG_HOUSE_EVOLVE_DELAY_DESC", text:"Original : une maison monte de niveau dès que ses besoins sont satisfaits, même plusieurs fois de suite. Activé : une maison monte au maximum une fois tous les 7 jours ; la régression n'est pas retardée." }
+  { key:"#TR_CONFIG_ABU_SIMBEL_DRAW_SCAFFOLDS", text:"Abou Simbel montre ses échafaudages pendant la construction" }
+  { key:"#TR_CONFIG_ABU_SIMBEL_DRAW_SCAFFOLDS_DESC", text:"Désactivé : Abou Simbel est dessiné sans échafaudages pendant sa construction. Activé : les échafaudages apparaissent pendant les étapes de construction qui les installent, comme dans le jeu original ; deux des quatre orientations de la carte n'en montrent pas." }
+  { key:"#TR_CONFIG_FOOD_CONSUMPTION_REMAKE", text:"Les maisons mangent leur part de nourriture deux fois par mois" }
+  { key:"#TR_CONFIG_FOOD_CONSUMPTION_REMAKE_DESC", text:"Original : une fois par mois, chaque maison mange une quantité de nourriture égale à 25 % de ses habitants, au même taux pour tous les niveaux. Activé : chaque niveau a son propre taux, de 30 % pour une hutte grossière jusqu'à 68 % pour un domaine palatial, mangé en deux moitiés chaque mois." }
+  { key:"#TR_CONFIG_ARCHITECT_PATROL_MOST_DAMAGED_DESC", text:"Original : les architectes se promènent dans les rues et réparent ce qu'ils croisent. Activé : un architecte en tournée ou sur le retour cherche le bâtiment de son réseau routier au plus grand risque d'effondrement (au-dessus de 50) et s'y rend directement ; un seul architecte va vers chaque bâtiment." }
+  { key:"#TR_CONFIG_OG_ARCHITECT_DESC", text:"Désactivé : un architecte qui passe à moins de 2 cases d'un bâtiment efface complètement ses dégâts. Activé, comme dans l'original : chaque passage ne retire que 100 de dégâts (un bâtiment s'effondre à 1000), et l'architecte répare aussi les murs endommagés sur son chemin." }
+  { key:"#TR_CONFIG_OG_FIREMAN_DESC", text:"Désactivé : un pompier qui passe devant un bâtiment remet son risque d'incendie à zéro. Activé, comme dans l'original : chaque passage ne réduit le risque que de 100 (un bâtiment prend feu à 1000), donc les pompiers doivent passer plus souvent." }
+  { key:"#TR_CONFIG_OG_WAREHOUSEMAN_DESC", text:"Désactivé : une charrette d'entrepôt va chercher jusqu'à 2 chargements un par un et revient vide s'il n'y a rien à prendre. Activé, comme dans l'original : jusqu'à 4 chargements à la fois (1 pour les armes, les chars, la pierre ou les briques) ; s'il n'y a rien à prendre elle disparaît, et elle n'approvisionne jamais les écoles, les bibliothèques ni les zoos." }
+  { key:"#TR_CONFIG_CART_SPEED_DEPENDS_QUANTITY_DESC", text:"Original : une charrette avance à la même vitesse quel que soit son chargement. Activé : une charrette partie avec 400 à 799 unités (en général une récolte de ferme) avance à mi-vitesse, et avec 800 ou plus au tiers de la vitesse normale." }
+  { key:"#TR_CONFIG_CH_CITIZEN_ROAD_OFFSET_DESC", text:"Original : les marcheurs sur une même case de route sont dessinés les uns sur les autres. Activé : chaque marcheur est décalé de quelques pixels (jusqu'à 10), donc une foule s'étale sur la route. Seul l'aspect change ; les déplacements restent les mêmes." }
+  { key:"#TR_CONFIG_CH_WORK_CAMP_ONE_WORKER_PER_MONTH_DESC", text:"Original : un camp de travail envoie des ouvriers aussi vite que son personnel le permet, jusqu'à 4 dehors en même temps. Activé : il envoie au maximum un ouvrier par mois." }
+  { key:"#TR_CONFIG_CH_WORK_CAMP_DESTINATION_AT_SPAWN", text:"Les ouvriers du camp de travail reçoivent leur ferme ou leur monument en sortant du camp" }
+  { key:"#TR_CONFIG_CH_WORK_CAMP_DESTINATION_AT_SPAWN_DESC", text:"Original : un ouvrier quitte le camp de travail sans tâche et ne choisit une ferme de la plaine inondable (à moins de 40 cases) ou un monument qu'une fois sur la route. Activé : le camp lui attribue à sa sortie la ferme la plus proche qui a besoin de main-d'œuvre, sinon un monument, et il s'y rend directement." }
+  { key:"#TR_CONFIG_CH_WORK_CAMP_DISTANCE_SCALED_FARM_WORKERS", text:"Le nombre d'ouvriers agricoles d'un camp de travail dépend de sa distance (2 à 10)" }
+  { key:"#TR_CONFIG_CH_WORK_CAMP_DISTANCE_SCALED_FARM_WORKERS_DESC", text:"Original : une ferme atteinte par un ouvrier du camp de travail reçoit une équipe complète, quelle que soit la distance du camp. Activé : l'équipe dépend de la distance : environ 10 depuis un camp voisin de la ferme, 3 à 15 cases, 2 à partir de 16 cases." }
+  { key:"#TR_CONFIG_CITY_HAS_ANIMALS_DESC", text:"Original : sur les cartes où la mission n'a pas d'animaux sauvages, les troupeaux placés sur la carte restent immobiles : ils ne se déplacent pas et ne se reproduisent pas. Activé : sur ces cartes, les troupeaux se déplacent, se reproduisent et chassent comme sur n'importe quelle autre carte." }
+  { key:"#TR_CONFIG_GOLDMINE_REDUCED_PRODUCTION_DESC", text:"Original : le travail d'une mine d'or avance d'un point par ouvrier chaque jour. Activé : il avance d'un point pour 10 ouvriers par jour (au moins 1), donc la mine produit environ dix fois plus lentement." }
+  { key:"#TR_CONFIG_INDUSTRY_REMAKE_RATES", text:"Ateliers : 20 à 50 par cycle ; mines de cuivre, de gemmes et carrières 2 à 3 fois plus lentes" }
+  { key:"#TR_CONFIG_INDUSTRY_REMAKE_RATES_DESC", text:"Original : chaque cycle terminé produit 100 marchandises, et les mines et carrières gagnent un point par ouvrier et par jour. Activé : poteries, briqueteries et fabricants de chars produisent 20 par cycle, fabricants de papyrus et brasseries 50 ; mines de cuivre et carrières tournent à mi-vitesse, mines de gemmes au tiers." }
+  { key:"#TR_CONFIG_NEW_TAX_COLLECTION_SYSTEM_DESC", text:"Original : les impôts collectés vont directement au trésor chaque mois. Activé : chaque percepteur garde ce qu'il a collecté et, au-delà de 100 debens, envoie chaque mois une charrette avec jusqu'à 400 debens à un palais pourvu en personnel ; l'argent arrive au trésor à la livraison." }
+  { key:"#TR_CONFIG_SMALL_HUT_NOT_CREATE_EMIGRANT_DESC", text:"Original : quand des habitants quittent la cité, ils partent d'abord des maisons les plus modestes, huttes comprises, jusqu'à 4 par maison. Activé : les huttes grossières et solides n'envoient jamais personne, pas plus que les taudis et les chaumières rustiques de moins de 10 habitants." }
+  { key:"#TR_CONFIG_DELIVERY_BOY_GOES_TO_MARKET_ALONE_DESC", text:"Original : quand l'acheteuse arrive au bazar, les porteurs qui la suivent remettent aussitôt leurs marchandises et disparaissent, où qu'ils soient. Activé : chaque porteur fait seul le reste du chemin jusqu'au bazar et n'ajoute son chargement qu'à son arrivée." }
+  { key:"#TR_CONFIG_RELIGION_COVERAGE_INFLUENCE_SENTIMENT_DESC", text:"Original : la couverture des temples n'affecte pas l'humeur de la cité. Activé : la couverture moyenne des dieux connus modifie l'humeur de chaque maison : jusqu'à +3 près de la couverture complète, de -1 à -3 sous la moitié. S'applique aux cités de 300 habitants ou plus." }
+  { key:"#TR_CONFIG_MONUMENTS_INFLUENCE_SENTIMENT_DESC", text:"Original : les sanctuaires n'affectent pas l'humeur de la cité. Activé : les sanctuaires en activité donnent à chaque maison jusqu'à +5 d'humeur, mais seulement s'ils sont très nombreux pour la taille de la cité : 400 habitants demandent 32 sanctuaires pour +1. S'applique aux cités de 300 habitants ou plus." }
+  { key:"#TR_CONFIG_SHRINE_HOUSE_ACCESS_DESC", text:"Original : les sanctuaires ne donnent aucun accès à la religion aux maisons ; seuls les prêtres des temples le font. Activé : une maison à moins de 3 cases d'un sanctuaire, qu'aucun prêtre n'a visitée, compte comme vénérant un dieu." }
+  { key:"#TR_CONFIG_WELL_RADIUS_DEPENDS_MOISTURE_DESC", text:"Original : un puits alimente en eau les maisons à moins de 2 cases. Activé : sa portée dépend de l'humidité du sol où il se trouve, de 1 case en terrain sec jusqu'à 4 cases en terrain humide près de l'eau." }
+  { key:"#TR_CONFIG_ENTER_POINT_ON_NEAREST_TILE_DESC", text:"Original : parmi les cases de route qui touchent un bâtiment, celle qui sert d'entrée (où arrivent livraisons et visiteurs) est la première trouvée sur le réseau routier principal de la cité. Activé : l'entrée est la case de route voisine la plus proche de la case d'angle du bâtiment." }
+  { key:"#TR_CONFIG_FISHING_WHARF_SPAWN_BOATS_DESC", text:"Original : un quai de pêche ne reçoit son bateau que d'un chantier naval. Activé : un quai pourvu en personnel et sans bateau en met un à l'eau lui-même après un court délai qui dépend de son personnel." }
+  { key:"#TR_CONFIG_CITY_FLOTSAM_ENABLED_DESC", text:"Original : aucun débris ne descend le fleuve. Activé : sur les cartes dont le scénario le permet, il y a chaque jour 12 % de chances qu'une épave descende le fleuve, une à la fois. C'est purement décoratif." }
+  { key:"#TR_CONFIG_COPPER_NEAR_MOUNTAINS_DESC", text:"Original : une mine de cuivre ne peut être placée qu'à côté de roche contenant du minerai. Activé : elle peut être placée à côté de n'importe quelle roche, mais elle n'extrait que le cuivre présent sous ses propres cases." }
+  { key:"#TR_CONFIG_RECRUITER_NOT_NEED_FORTS_DESC", text:"Original : les entrepôts ne livrent les armes et les chars au recruteur qu'une fois que la cité a au moins un fort. Activé : ils livrent même avant qu'un fort existe, donc le recruteur peut faire des réserves à l'avance." }
+  { key:"#TR_CONFIG_BUILDING_CLOSEST_ROAD_DESC", text:"Original : l'accès à la route d'un bâtiment (d'où sortent ses marcheurs) est une case de route voisine sur le réseau routier principal de la cité. Activé : parmi les cases de route voisines d'un même réseau, c'est la plus proche de la case d'angle du bâtiment qui est utilisée." }
+  { key:"#TR_CONFIG_FLOODPLAIN_RANDOM_GROW_DESC", text:"Original : après le retrait de la crue, l'herbe de la plaine inondable repousse en bandes, rangée par rangée en s'éloignant du fleuve. Activé : elle repousse sur des cases dispersées au hasard, avec un fondu doux entre les étapes. Seul l'aspect du terrain change." }
+  { key:"#TR_CONFIG_DRAW_FPS_DESC", text:"Affiche les images par seconde dans le coin inférieur gauche de la vue de la cité, suivies du temps passé sur la simulation et sur le dessin de la dernière image." }
+  { key:"#TR_CONFIG_SHOW_CURRENT_SELECT_TILE_DESC", text:"Dessine un contour noir autour de la case de la carte sous le curseur de la souris." }
+  { key:"#TR_CONFIG_SHOW_INPUT_NEAR_CURSOR_DESC", text:"Affiche en petit à côté du curseur le nom des boutons de souris et des touches maintenus enfoncés, pratique pour enregistrer des guides." }
+  { key:"#TR_CONFIG_ROAD_PREVIEW_IN_MAP_ORDER_DESC", text:"Pendant que vous tracez une route, les cases prévues sont dessinées comme une route verte au sol dans l'ordre normal de la carte, donc les bâtiments et les arbres devant les cachent, au lieu d'images fantômes par-dessus tout. Les cases bloquées restent en rouge." }
+  { key:"#TR_CONFIG_HIGHLIGHT_TOP_MENU_HOVER_DESC", text:"Le titre de la barre de menu du haut sous le curseur, ou celui dont le menu est ouvert, est dessiné en jaune, comme les lignes survolées dans les menus." }
+  { key:"#TR_CONFIG_EMPIRE_CITY_OLD_NAMES_DESC", text:"Affiche les cités sur la carte de l'empire et dans les fenêtres de commerce sous leur nom égyptien antique (comme Men-nefer) au lieu du nom classique (comme Memphis). Le même réglage se trouve dans le menu du haut sous Cités - Égyptiens / Classiques." }
+  { key:"#TR_CONFIG_DRAW_CLOUD_SHADOWS_DESC", text:"Dessine les ombres des nuages qui passent sur la carte de la cité ; elles bougent selon la vitesse du jeu et le réglage de vitesse des nuages. Expérimental." }
+  { key:"#TR_CONFIG_CONSERVATORY_HELPS_DANCE_SCHOOL_DESC", text:"Original : les musiciens du conservatoire ne vont qu'aux kiosques et aux pavillons. Activé : une fois par mois, un conservatoire pourvu à plus de la moitié envoie un musicien à l'école de danse qui en a le plus besoin ; pendant environ 2 jours après sa visite, cette école forme des danseurs au moins trois fois plus vite." }
+  { key:"#TR_CONFIG_JUGGLER_SCHOOL_ONE_WALKER_DESC", text:"Original : une école de jongleurs envoie un nouveau jongleur chaque fois que son minuteur arrive à zéro, même si les précédents sont encore dehors. Activé : elle attend que son jongleur précédent soit parti avant d'envoyer le suivant." }
+  { key:"#TR_CONFIG_JEWELS_WORKSHOPS_CULTURE_BONUS_DESC", text:"Original : les ateliers de joaillerie n'ont aucun effet sur la note de culture. Activé : tous les 3 ateliers de joaillerie en activité ajoutent 1 point à la note de culture." }
+  { key:"#TR_CONFIG_OVERLAY_SHOW_GRAY_BUILDINGS_DESC", text:"Original : une carte de visualisation (eau, incendie, criminalité...) ne dessine que les bâtiments concernés ; les autres deviennent des emprises grises au sol. Activé : tous les bâtiments restent dessinés, et sur la carte des incendies ils sont teintés du vert au rouge selon le risque au lieu d'afficher des colonnes." }
+  { key:"#TR_CONFIG_BREWERY_REQUIRES_WATER_DESC", text:"Original : une brasserie n'a besoin que d'orge. Activé : elle a aussi besoin d'eau : sa cuve de 100 se remplit lentement sur un terrain avec une nappe phréatique, à portée d'un puits ou à moins de 3 cases du fleuve ou de la plaine inondable, ou d'un coup au passage d'un porteur d'eau ; chaque lot en demande 50." }
+  { key:"#TR_CONFIG_CARTPUSHERS_YIELD_BY_ID_DESC", text:"Original : les charrettes qui se croisent sur une même case passent simplement l'une à travers l'autre. Activé : elles passent chacune leur tour : l'une avance pendant que les autres attendent sur la case, donc les charrettes ne se chevauchent pas." }
+  { key:"#TR_CONFIG_REBALANCE_WORKSHOP_OUTPUT_DESC", text:"Original : poteries, briqueteries, fabricants de chars, fabricants de papyrus et brasseries produisent 100 marchandises par cycle terminé. Activé : leur production dépend de la difficulté : 100 en très facile, 80 en facile, 70 en normal, 60 en difficile, 50 en très difficile." }
+  { key:"#TR_CONFIG_SPHINX_ARTISANS_DESC", text:"Original : le sphinx est terminé dès que sa taille est finie. Activé : une étape de peinture suit la taille : les artisans peignent le sphinx avec 400 de peinture et 400 d'argile livrées sur le chantier, et c'est seulement alors qu'il est terminé." }
+  { key:"#TR_CONFIG_CHARIOTS_WORKSHOP_NEEDS_WEAPONS_DESC", text:"Original : un fabricant de chars n'a besoin que de bois pour construire des chars. Activé : il a aussi besoin qu'on lui livre des armes, en plus du bois, pour pouvoir travailler." }
+  { key:"#TR_CONFIG_PREVENT_DELETE_NEAR_BURNING_RUINS_DESC", text:"Original : vous pouvez démolir n'importe quel bâtiment à côté d'une ruine en feu. Activé : un bâtiment qui touche une ruine encore en feu ne peut pas être dégagé tant que le feu n'est pas éteint." }
+  { key:"#TR_CONFIG_DISABLE_NILOMETER_POPUPS_DESC", text:"Original : une fois par an, une fenêtre de message prévoit la prochaine crue, de parfaite à aucune crue. Activé : cette fenêtre n'est pas affichée ; si les messages de crue sont réglés pour apparaître en bandeau, le bandeau s'affiche toujours." }
+  { key:"#TR_CONFIG_ENHANCED_NILOMETER_DESC", text:"Sur les cartes avec une plaine inondable, un bloc nilomètre sous la barre latérale affiche la qualité et le mois prévus de la prochaine crue et la phase actuelle, avec le niveau de l'eau (x/30) pendant la crue. Le conseiller en chef indique aussi la phase et la qualité de la dernière crue." }
+  { key:"#TR_CONFIG_ENHANCED_SHRINE_INFO_DESC", text:"Original : la fenêtre d'information d'un sanctuaire ne montre que l'image du dieu. Activé : elle affiche aussi le titre du sanctuaire et son texte de description." }
+  { key:"#TR_KEY_MINUS", text:"Moins" }
+  { key:"#TR_KEY_EQUALS", text:"Égal" }
+  { key:"#TR_KEY_ENTER", text:"Entrée" }
+  { key:"#TR_KEY_ESCAPE", text:"Échap" }
+  { key:"#TR_KEY_BACKSPACE", text:"Retour arrière" }
+  { key:"#TR_KEY_TAB", text:"Tab" }
+  { key:"#TR_KEY_SPACE", text:"Espace" }
+  { key:"#TR_KEY_LEFT_BRACKET", text:"Crochet gauche" }
+  { key:"#TR_KEY_RIGHT_BRACKET", text:"Crochet droit" }
+  { key:"#TR_KEY_BACKSLASH", text:"Barre oblique inverse" }
+  { key:"#TR_KEY_SEMICOLON", text:"Point-virgule" }
+  { key:"#TR_KEY_APOSTROPHE", text:"Apostrophe" }
+  { key:"#TR_KEY_GRAVE", text:"Accent grave" }
+  { key:"#TR_KEY_COMMA", text:"Virgule" }
+  { key:"#TR_KEY_PERIOD", text:"Point" }
+  { key:"#TR_KEY_SLASH", text:"Barre oblique" }
+  { key:"#TR_KEY_INSERT", text:"Inser" }
+  { key:"#TR_KEY_DELETE", text:"Suppr" }
+  { key:"#TR_KEY_HOME", text:"Début" }
+  { key:"#TR_KEY_END", text:"Fin" }
+  { key:"#TR_KEY_PAGE_UP", text:"Page préc." }
+  { key:"#TR_KEY_PAGE_DOWN", text:"Page suiv." }
+  { key:"#TR_KEY_RIGHT", text:"Droite" }
+  { key:"#TR_KEY_LEFT", text:"Gauche" }
+  { key:"#TR_KEY_DOWN", text:"Bas" }
+  { key:"#TR_KEY_UP", text:"Haut" }
+  { key:"#TR_KEY_KP_1", text:"Pavé num. 1" }
+  { key:"#TR_KEY_KP_2", text:"Pavé num. 2" }
+  { key:"#TR_KEY_KP_3", text:"Pavé num. 3" }
+  { key:"#TR_KEY_KP_4", text:"Pavé num. 4" }
+  { key:"#TR_KEY_KP_5", text:"Pavé num. 5" }
+  { key:"#TR_KEY_KP_6", text:"Pavé num. 6" }
+  { key:"#TR_KEY_KP_7", text:"Pavé num. 7" }
+  { key:"#TR_KEY_KP_8", text:"Pavé num. 8" }
+  { key:"#TR_KEY_KP_9", text:"Pavé num. 9" }
+  { key:"#TR_KEY_KP_0", text:"Pavé num. 0" }
+  { key:"#TR_KEY_KP_PERIOD", text:"Pavé num. ." }
+  { key:"#TR_KEY_KP_PLUS", text:"Pavé num. +" }
+  { key:"#TR_KEY_KP_MINUS", text:"Pavé num. -" }
+  { key:"#TR_KEY_KP_MULTIPLY", text:"Pavé num. *" }
+  { key:"#TR_KEY_KP_DIVIDE", text:"Pavé num. /" }
+  { key:"#TR_KEY_NON_US", text:"NonUS" }
+  { key:"#TR_KEY_MOD_CTRL", text:"Ctrl" }
+  { key:"#TR_KEY_MOD_ALT", text:"Alt" }
+  { key:"#TR_KEY_MOD_GUI", text:"Windows" }
+  { key:"#TR_KEY_MOD_CMD", text:"Cmd" }
+  { key:"#TR_KEY_MOD_SHIFT", text:"Maj" }
+  { key:"#TR_HOTKEY_ROTATE_MAP_NORTH", text:"Orienter la carte vers le nord" }
+  { key:"#TR_HOTKEY_SHOW_ADVISOR_MONUMENTS", text:"Conseiller des monuments" }
+  { key:"#TR_HOTKEY_SHOW_OVERLAY_TAX_INCOME", text:"Carte des revenus fiscaux" }
+  { key:"#TR_HOTKEY_HEADER_MILITARY_ORDERS", text:"Ordres militaires" }
+  { key:"#TR_HOTKEY_LEGION_CHARGE", text:"Compagnie : charger (chars)" }
+  { key:"#TR_HOTKEY_LEGION_RETURN_TO_FORT", text:"Compagnie : retour au fort" }
+  { key:"#TR_HOTKEY_LEGION_HOLD_LOOSE", text:"Compagnie : formation dispersée" }
+  { key:"#TR_HOTKEY_LEGION_MOP_UP", text:"Compagnie : nettoyer" }
+  { key:"#TR_HOTKEY_LEGION_ENGAGE", text:"Compagnie : attaquer" }
+  { key:"#TR_HOTKEY_LEGION_TOGGLE_LAYOUT", text:"Compagnie : tourner la formation" }
+  { key:"#TR_HOTKEY_LEGION_HOLD_TIGHT", text:"Compagnie : formation serrée" }
+  { key:"#TR_HOTKEY_TRANSPORT_HOLD", text:"Navire de transport : tenir la position" }
+  { key:"#TR_HOTKEY_TRANSPORT_EVADE", text:"Navire de transport : esquiver" }
+  { key:"#TR_HOTKEY_TRANSPORT_TO_LEGION", text:"Navire de transport : embarquer ou débarquer les troupes" }
+  { key:"#TR_HOTKEY_TRANSPORT_REPAIR", text:"Navire de transport : réparer" }
+  { key:"#TR_HOTKEY_TRANSPORT_RETURN", text:"Navire de transport : retour au quai" }
+  { key:"#TR_HOTKEY_WARSHIP_HOLD", text:"Navire de guerre : tenir la position" }
+  { key:"#TR_HOTKEY_WARSHIP_PATROL", text:"Navire de guerre : patrouiller" }
+  { key:"#TR_HOTKEY_WARSHIP_HUNT", text:"Navire de guerre : chasser" }
+  { key:"#TR_HOTKEY_WARSHIP_REPAIR", text:"Navire de guerre : réparer" }
+  { key:"#TR_HOTKEY_WARSHIP_RETURN", text:"Navire de guerre : retour au quai" }
+  { key:"#main_menu_update_restart", text:"redémarrer maintenant" }
+  { key:"#main_menu_update_restart_when_ready", text:"redémarre une fois téléchargée" }
+  { key:"#main_menu_update_ready", text:"La mise à jour sera installée à la fermeture du jeu." }
+  { key:"#main_menu_update_failed", text:"La mise à jour n'a pas pu être téléchargée, voir le journal." }
+  { key:"#main_menu_new_build_date", text:"Nouvelle version du ${date}" }
+  { key:"#engine_switch_text", text:"Toutankhamon : le jeu original 2.1 réécrit en C, avec les mêmes règles et des sauvegardes compatibles avec l'original. Passer à Toutankhamon ?" }
+  { key:"#engine_switch_switch", text:"Changer" }
+  { key:"#engine_switch_download", text:"Télécharger" }
+  { key:"#engine_switch_cancel", text:"Annuler" }
+  { key:"#engine_switch_failed", text:"Impossible de lancer Toutankhamon" }
+  { key:"#ai_governor_tooltip", text:"Réglages du gouverneur IA : déblaie les ruines, couvre les risques d'incendie et d'effondrement, répond aux besoins des maisons, ajoute des habitations, défend la cité, gère le trésor et le commerce" }
+  { key:"#ai_governor_title", text:"Gouverneur IA" }
+  { key:"#ai_governor_active", text:"Gouverneur activé" }
+  { key:"#ai_governor_clear_ruins", text:"Déblayer les ruines" }
+  { key:"#ai_governor_cover_fire", text:"Pompiers près des risques d'incendie" }
+  { key:"#ai_governor_cover_collapse", text:"Architectes près des risques d'effondrement" }
+  { key:"#ai_governor_build_housing", text:"Ajouter des parcelles d'habitation" }
+  { key:"#ai_governor_serve_water", text:"Eau pour les maisons" }
+  { key:"#ai_governor_serve_food", text:"Bazars, greniers, fermes" }
+  { key:"#ai_governor_serve_religion", text:"Temples et fêtes" }
+  { key:"#ai_governor_serve_health", text:"Médecins et dentistes" }
+  { key:"#ai_governor_serve_entertainment", text:"Divertissements pour les maisons" }
+  { key:"#ai_governor_collect_taxes", text:"Percepteurs" }
+  { key:"#ai_governor_defend_city", text:"Envoyer les compagnies contre les envahisseurs" }
+  { key:"#ai_governor_hold_funds", text:"Impôts et salaires" }
+  { key:"#ai_governor_manage_trade", text:"Commerce et demandes" }
+  { key:"#ai_governor_open_routes", text:"Ouvrir les routes commerciales nécessaires" }
+  { key:"#ai_governor_target_population", text:"Population visée" }
+  { key:"#ai_governor_min_funds", text:"Garder dans le trésor" }
+  { key:"#ai_governor_target_funds", text:"Objectif de trésorerie" }
+  { key:"#mission1_goal_evolve_housing", text:"Faire évoluer 10 maisons en chaumière ordinaire" }
+  { key:"#popup_dialog_save_too_old", text:"Cette sauvegarde provient d'une ancienne version du jeu et ne peut plus être chargée" }
+  { key:"#popup_dialog_save_mods_differ", text:"Sauvegardée avec d'autres mods" }
+  { key:"#cannot_evolve_needs_second_luxury", text:"Pour évoluer, cette maison a besoin qu'un bazar lui fournisse un second type de produit de luxe, comme" }
+  { key:"#run_out_of_jewelry", text:"Cette maison va bientôt régresser. Les scribes oisifs qui y vivent ont besoin qu'un bazar leur fournisse des produits de luxe, comme" }
+  { key:"#run_out_of_second_luxury", text:"Cette maison va bientôt régresser, car ses habitants exigeants veulent un second type de produit de luxe, comme" }
+  { key:"#gift_refuse", text:"Refuser" }
+  { key:"#gift_later", text:"Plus tard" }
+  { key:"#gift_accept", text:"Accepter" }
+  { key:"#TR_CONFIG_FOG_OF_WAR_DESC", text:"Les terres inexplorées sont noires, et les terres explorées que personne ne surveille en ce moment sont assombries. Les bâtiments voient à 3-6 cases selon leur taille, les tours de guet à 10, les forts et palais à 8, les soldats à 6, les marcheurs à 1. On ne peut construire que sur une terre explorée ; pour le reste, la cité fonctionne de la même façon." }
 ]
