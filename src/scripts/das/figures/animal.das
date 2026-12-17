@@ -12,7 +12,7 @@ function advance_action(var f : Figure; action : AnimalAction) {
     f.advance_action(int(action))
 }
 
-class Animal {
+struct Animal {
     f : Figure?
 
     function action() {

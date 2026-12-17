@@ -46,13 +46,8 @@ function advance_action(var f : Figure; action : Action) {
     f.advance_action(int(action))
 }
 
-class Ostrich : Animal {
+struct Ostrich : Animal {
     d : OstrichData?
-
-    function Ostrich(var fig : Figure) {
-        f = unsafe(addr(fig))
-        d = fig.data(type<OstrichData>)
-    }
 
     function move_speed() : int {
         let speed = int(f.speed_multiplier)
@@ -291,42 +286,46 @@ class Ostrich : Animal {
     }
 }
 
+function Ostrich(var fig : Figure) : Ostrich {
+    return Ostrich(f = unsafe(addr(fig)), d = fig.data(type<OstrichData>))
+}
+
 [es(type=ostrich, on=action)]
 function act(var f : Figure) {
-    new Ostrich(f).action()
+    Ostrich(f).action()
 }
 
 [es(type=ostrich, on=animation)]
 function animate(var f : Figure) {
-    new Ostrich(f).animation()
+    Ostrich(f).animation()
 }
 
 [es(type=ostrich, on=image)]
 function pick_image(var f : Figure) {
-    new Ostrich(f).image()
+    Ostrich(f).image()
 }
 
 [es(type=ostrich, on=damaged)]
 function damaged(var f : Figure; damage : int) {
-    new Ostrich(f).damaged(damage)
+    Ostrich(f).damaged(damage)
 }
 
 [es(type=ostrich, on=herd_moved)]
 function herd_moved(var f : Figure) {
-    new Ostrich(f).herd_moved()
+    Ostrich(f).herd_moved()
 }
 
 [es(type=ostrich, on=herd_rest)]
 function herd_rest(var f : Figure) {
-    new Ostrich(f).herd_rest()
+    Ostrich(f).herd_rest()
 }
 
 [es(type=ostrich, on=herd_scare)]
 function herd_scare(var f : Figure) {
-    new Ostrich(f).herd_scare()
+    Ostrich(f).herd_scare()
 }
 
 [es(type=ostrich, on=move_to)]
 function move_to(var f : Figure) {
-    new Ostrich(f).move_to()
+    Ostrich(f).move_to()
 }
