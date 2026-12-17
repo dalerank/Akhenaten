@@ -10,6 +10,8 @@
 #include "city/city_finance.h"
 #include "city/city_labor.h"
 #include "city/city_population.h"
+#include "city/city_resource.h"
+#include "city/city_resource_handle.h"
 #include "city/map.h"
 #include "core/calc.h"
 #include "empire/empire.h"
@@ -180,7 +182,7 @@ void reference_governor_t::choose_works(reference_playthrough_t& ref) {
                              + building_static_params::get(chain.producer).get_cost();
             const bool barred
               = std::find(_works_barred.begin(), _works_barred.end(), chain.producer) != _works_barred.end();
-            if (barred || (for_home ? chain.product != home : !chain.buyer || chain.income <= 0)) {
+            if (barred || (for_home ? chain.product != home : (!chain.buyer && !chain.feeds) || chain.income <= 0)) {
                 continue;
             }
             if (funds < cost + _rules.works.funds) {
@@ -319,6 +321,158 @@ void reference_governor_t::guard_works(reference_playthrough_t& ref) {
     }
 }
 
+bool reference_governor_t::build_chain(reference_playthrough_t& ref, e_resource resource, bool feeds) {
+    const e_building_type producer = governor_trade_t::producer_of(resource);
+    if (producer == BUILDING_NONE) {
+        return false;
+    }
+    const governor_trade_t trade(_rules.works);
+    governor_chain_t chain{producer, resource, building_static_params::get(producer).input.resource};
+    if (chain.raw != RESOURCE_NONE) {
+        if (governor_trade_t::producer_of(chain.raw) == BUILDING_NONE) {
+            chain.seller = trade.seller(chain.raw);
+            if (!chain.seller) {
+                return false;
+            }
+        } else if (!trade.supplied(chain)) {
+            return build_chain(ref, chain.raw, true);
+        }
+    }
+    if (governor_trade_t::producers(resource)) {
+        return false;
+    }
+    _works = chain;
+    _works.feeds = feeds;
+    report(ref, "goal", "chose %s for %s", e_building_type_tokens.name(producer), resource_name(resource).c_str());
+    return true;
+}
+
+bool reference_governor_t::chase_goal(reference_playthrough_t& ref) {
+    const auto& goals = _rules.works.goals;
+    while (_goal < (int)goals.size() && city_resource().yards_stored(goals[_goal].resource) >= goals[_goal].amount) {
+        report(ref, "goal", "reached %s %d", resource_name(goals[_goal].resource).c_str(), goals[_goal].amount);
+        ++_goal;
+    }
+    if (_goal >= (int)goals.size()) {
+        return false;
+    }
+    const governor_stock_goal_t& goal = goals[_goal];
+    if (governor_trade_t::producer_of(goal.resource) != BUILDING_NONE) {
+        if (build_chain(ref, goal.resource)) {
+            return true;
+        }
+        tile2i site = tile2i::invalid;
+        buildings_valid_do([&](building& b) {
+            if (!site.valid() && b.is_main() && b.output.resource == goal.resource) {
+                site = b.tile;
+            }
+        });
+        if (!site.valid()) {
+            return false;
+        }
+        build_yard(ref, goal.resource, site);
+        return ref.built_today();
+    }
+    const int id = governor_trade_t(_rules.works).seller(goal.resource);
+    if (!id) {
+        return false;
+    }
+    const empire_city* city = empire().city(id);
+    if (!city->is_open) {
+        const int needed = city->cost_to_open + _rules.works.funds;
+        if (city_finance().treasury() < needed) {
+            _hold = std::max(_hold, needed);
+            return true;
+        }
+        return open_partner(ref, id);
+    }
+    if (city_resource_handle{goal.resource}.trade_status() != TRADE_STATUS_IMPORT) {
+        const int stock = std::max(goal.amount, _rules.works.import_stock);
+        if (trade_in(ref, "import", goal.resource, stock)) {
+            report(ref, "goal", "import %s stock=%d", resource_name(goal.resource).c_str(), stock);
+        }
+        return true;
+    }
+    build_yard(ref, goal.resource, city_center());
+    return ref.built_today();
+}
+
+bool reference_governor_t::build_exports(reference_playthrough_t& ref) {
+    if (!_rules.works.export_capacity) {
+        return false;
+    }
+    governor_chain_t wanted;
+    building_static_params::for_each([&](const building_static_params& params) {
+        const e_resource product = params.output.resource;
+        if (wanted.producer != BUILDING_NONE || product == RESOURCE_NONE || params.flags.is_farm
+            || resource_is_food(product) || params.input.resource_second != RESOURCE_NONE
+            || governor_trade_t::producer_of(product) != params.type) {
+            return;
+        }
+        const int room = governor_trade_t::export_room(product);
+        const int output = governor_trade_t::yearly_output(params.type);
+        const int makers = governor_trade_t::producers(product);
+        if (!room || !output || makers * output >= room) {
+            return;
+        }
+        const e_resource raw = params.input.resource;
+        const e_building_type source = raw == RESOURCE_NONE ? BUILDING_NONE : governor_trade_t::producer_of(raw);
+        if (raw != RESOURCE_NONE && source == BUILDING_NONE) {
+            return;
+        }
+        if (source != BUILDING_NONE
+            && governor_trade_t::producers(raw) * governor_trade_t::yearly_output(source) < (makers + 1) * output) {
+            wanted = {source, raw};
+            wanted.feeds = true;
+        } else {
+            wanted = {params.type, product, raw};
+        }
+        wanted.exports = true;
+    });
+    if (wanted.producer == BUILDING_NONE || !affordable(wanted.producer, _rules.works.funds)) {
+        return false;
+    }
+    _works = wanted;
+    report(ref, "works", "export capacity %s for %s", e_building_type_tokens.name(wanted.producer),
+      resource_name(wanted.product).c_str());
+    return true;
+}
+
+bool reference_governor_t::sell_surplus(reference_playthrough_t& ref) {
+    if (!_rules.works.sell_stock) {
+        return false;
+    }
+    const governor_trade_t trade(_rules.works);
+    for (int r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
+        const e_resource resource = (e_resource)r;
+        const int id = trade.buyer(resource);
+        if (!id || city_resource().yards_stored(resource) < _rules.works.sell_stock
+            || !governor_trade_t::producers(resource)) {
+            continue;
+        }
+        const empire_city* city = empire().city(id);
+        if (!city->is_open) {
+            if (city_finance().treasury() < city->cost_to_open + _rules.works.funds) {
+                _hold = std::max(_hold, city->cost_to_open + _rules.works.funds);
+                continue;
+            }
+            return open_partner(ref, id);
+        }
+        if (city_resource_handle{resource}.trade_status() == TRADE_STATUS_EXPORT) {
+            continue;
+        }
+        const bool home = std::any_of(_rules.works.home.begin(), _rules.works.home.end(),
+          [&](const governor_home_good_t& good) { return good.resource == resource; });
+        const int keep = home ? _rules.works.home_stock : 0;
+        if (trade_in(ref, "export", resource, keep)) {
+            report(ref, "works", "export %s keep=%d stock=%d", resource_name(resource).c_str(), keep,
+              city_resource().yards_stored(resource));
+        }
+        return true;
+    }
+    return false;
+}
+
 void reference_governor_t::check_works(reference_playthrough_t& ref) {
     watch_ships();
     if (!_rules.works.people || _day < _next_works_day) {
@@ -326,6 +480,12 @@ void reference_governor_t::check_works(reference_playthrough_t& ref) {
     }
     if (_works.producer == BUILDING_NONE) {
         _next_works_day = _day + _rules.works.days;
+        _hold = _goal < (int)_rules.works.goals.size() ? _rules.works.goal_funds : 0;
+        const bool done = _rules.works.goals_first ? chase_goal(ref) || sell_surplus(ref) || build_exports(ref)
+                                                   : sell_surplus(ref) || build_exports(ref) || chase_goal(ref);
+        if (done) {
+            return;
+        }
         choose_works(ref);
         return;
     }
@@ -350,6 +510,10 @@ void reference_governor_t::check_works(reference_playthrough_t& ref) {
         trade_in(ref, "export", _works.product, home ? _rules.works.home_stock : 0);
     }
     if (!_works_site.valid()) {
+        if (refuses_hire(_works.producer)) {
+            _next_works_day = _day + _rules.works.days;
+            return;
+        }
         const int bid = place_works(ref, _works.producer, center);
         if (bid) {
             _works_site = building_get(bid)->tile;
@@ -359,7 +523,7 @@ void reference_governor_t::check_works(reference_playthrough_t& ref) {
         return;
     }
     if (!build_yard(ref, _works.seller ? _works.raw : RESOURCE_NONE, center)
-        || !build_yard(ref, _works.product, center)) {
+        || (!_works.feeds && !build_yard(ref, _works.product, center))) {
         if (!ref.built_today()) {
             bar_works(ref, "no_yard");
         }
@@ -380,4 +544,31 @@ void reference_governor_t::bar_works(reference_playthrough_t& ref, pcstr why) {
     _works = {};
     _works_site = tile2i::invalid;
     _next_works_day = _day + _rules.works.retry_days;
+}
+
+void reference_governor_t::update_reserve() {
+    _reserve = 0;
+    if (!_rules.works.opening_margin) {
+        return;
+    }
+    int cheapest = 0;
+    for (const empire_city& city : empire().get_cities()) {
+        if (!city.in_use || !city.can_trade() || city.route_id <= 0) {
+            continue;
+        }
+        if (city.is_open) {
+            return;
+        }
+        bool wanted = false;
+        for (const governor_stock_goal_t& goal : _rules.works.goals) {
+            wanted |= city.sells_resource[goal.resource];
+        }
+        for (int r = RESOURCES_MIN; r < RESOURCES_MAX && !wanted; ++r) {
+            wanted |= city.buys_resource[r] && governor_trade_t::producer_of((e_resource)r) != BUILDING_NONE;
+        }
+        if (wanted && (!cheapest || city.cost_to_open < cheapest)) {
+            cheapest = city.cost_to_open;
+        }
+    }
+    _reserve = cheapest ? cheapest + _rules.works.opening_margin : 0;
 }

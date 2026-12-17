@@ -528,6 +528,9 @@ bool reference_playthrough_t::reaches_road(e_building_type type, tile2i tile, in
 }
 
 int reference_playthrough_t::place_at(e_building_type type, tile2i tile) {
+    if (_governor.refuses_hire(type)) {
+        return 0;
+    }
     build_planner& planner = city_planner();
     planner.update(tile);
     if (planner.can_be_placed() != CAN_PLACE) {
@@ -587,6 +590,9 @@ void reference_playthrough_t::clear_tile(tile2i tile, int size) {
 
 int reference_playthrough_t::place_near(e_building_type type, tile2i center, int radius, xstring zone,
   bool spare_plan) {
+    if (_governor.refuses_hire(type)) {
+        return 0;
+    }
     if (!enter_build_mode(type)) {
         return 0;
     }

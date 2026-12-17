@@ -12,6 +12,10 @@ struct governor_supply_rules_t {
     int goods_stock;
     int goods_yards;
     int goods_funds;
+    int open_funds;
+    int goods_unmade;
+    int monument_stock;
+    int monument_pause_below;
 };
 ANK_CONFIG_STRUCT(governor_supply_rules_t, people, food_months, food_stock, food_yards, funds, days, goods_stock,
-  goods_yards, goods_funds)
+  goods_yards, goods_funds, open_funds, goods_unmade, monument_stock, monument_pause_below)

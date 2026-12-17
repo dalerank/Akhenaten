@@ -12,12 +12,14 @@ struct governor_town_service_t {
     int people;
     int every;
     int funds;
+    int after_goals;
 };
-ANK_CONFIG_STRUCT(governor_town_service_t, type, god, people, every, funds)
+ANK_CONFIG_STRUCT(governor_town_service_t, type, god, people, every, funds, after_goals)
 
 struct governor_town_rules_t {
     int open_people;
     int open_funds;
+    int open_after_goals;
     int idle_people;
     int max_unemployment;
     int idle_funds;
@@ -38,9 +40,9 @@ struct governor_town_rules_t {
     int hamlet_rebuild_days;
     svector<governor_town_service_t, 32> services;
 };
-ANK_CONFIG_STRUCT(governor_town_rules_t, open_people, open_funds, idle_people, max_unemployment, idle_funds,
-  idle_unemployment, push_unemployment, lot_funds, rescue_first, radius, link, link_cost, max_sealed, seal_detour,
-  lane_step, retry_days, hamlet_days, hamlet_lots, hamlet_radius, hamlet_rebuild_days, services)
+ANK_CONFIG_STRUCT(governor_town_rules_t, open_people, open_funds, open_after_goals, idle_people, max_unemployment,
+  idle_funds, idle_unemployment, push_unemployment, lot_funds, rescue_first, radius, link, link_cost, max_sealed,
+  seal_detour, lane_step, retry_days, hamlet_days, hamlet_lots, hamlet_radius, hamlet_rebuild_days, services)
 
 struct governor_farming_rules_t {
     int farm_people;

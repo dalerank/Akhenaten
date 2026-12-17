@@ -77,6 +77,7 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _districts.reset();
     _opened_districts = 0;
     _hamlets.clear();
+    _reserve = 0;
     _next_farm_day = 0;
     _next_town_day = 0;
     _docks.clear();
@@ -96,6 +97,8 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _next_guard_day = 0;
     _next_supply_day = 0;
     _supplies.clear();
+    _goal = 0;
+    _hold = 0;
 }
 
 void reference_governor_t::stop() {
@@ -150,6 +153,32 @@ void reference_governor_t::cover_damage(reference_playthrough_t& ref, const dama
 bool reference_governor_t::keeps_free(e_building_type type, tile2i tile) const {
     return _active
            && (_districts.service(tile) || lost_site(tile) || governor_site_t(_rules.site).keeps_free(type, tile));
+}
+
+bool reference_governor_t::refuses_hire(e_building_type type) const {
+    if (!_active || !_rules.hire_reserve || type == BUILDING_HOUSE_VACANT_LOT || type == BUILDING_STORAGE_YARD) {
+        return false;
+    }
+    const auto& params = building_static_params::get(type);
+    if (!params.laborers.get() || city_labor().unemployment_percentage >= _rules.hire_reserve) {
+        return false;
+    }
+    if (_works.exports && _works.producer == type) {
+        return false;
+    }
+    const auto& goals = _rules.works.goals;
+    if (_goal < (int)goals.size()) {
+        const e_resource goal = goals[_goal].resource;
+        const e_building_type maker = governor_trade_t::producer_of(goal);
+        const e_resource raw
+          = maker == BUILDING_NONE ? RESOURCE_NONE : building_static_params::get(maker).input.resource;
+        if (params.output.resource != RESOURCE_NONE
+            && (params.output.resource == goal || params.output.resource == raw)) {
+            return false;
+        }
+    }
+    const bool food = params.flags.is_farm || type == BUILDING_WORK_CAMP || type == BUILDING_GRANARY;
+    return !food || city_resource().food_supply_months >= _rules.hire_food_months;
 }
 
 bool reference_governor_t::holds_import(e_resource resource) const {
@@ -634,6 +663,15 @@ void reference_governor_t::check_camps(reference_playthrough_t& ref) {
       placed.y(), e_building_type_tokens.name(site->type), (int)city_labor().unemployment_percentage);
 }
 
+void reference_governor_t::start_tax(reference_playthrough_t& ref) {
+    const int rate = city_taxes().tax_percentage;
+    if (!_rules.tax_start || rate >= _rules.tax_min) {
+        return;
+    }
+    events::emit(event_finance_change_tax{_rules.tax_min - rate});
+    report(ref, "tax", "rate %d -> %d at start", rate, _rules.tax_min);
+}
+
 void reference_governor_t::check_tax(reference_playthrough_t& ref) {
     if (!_rules.tax_max) {
         return;
@@ -881,6 +919,15 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
         return;
     }
     ++_day;
+    if (_day == 1) {
+        start_tax(ref);
+    }
+    update_reserve();
+    const auto& goals = _rules.works.goals;
+    while (_goal < (int)goals.size() && city_resource().yards_stored(goals[_goal].resource) >= goals[_goal].amount) {
+        report(ref, "goal", "reached %s %d", resource_name(goals[_goal].resource).c_str(), goals[_goal].amount);
+        ++_goal;
+    }
     using job = void (reference_governor_t::*)(reference_playthrough_t&);
     static constexpr job jobs[] = {&reference_governor_t::check_services, &reference_governor_t::check_camps,
       &reference_governor_t::check_square, &reference_governor_t::check_gods, &reference_governor_t::check_health,

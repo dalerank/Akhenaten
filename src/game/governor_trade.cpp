@@ -2,6 +2,7 @@
 
 #include "building/building.h"
 #include "building/building_static_params.h"
+#include "city/city_advisors.h"
 #include "city/buildings.h"
 #include "city/city_buildings.h"
 #include "city/city_finance.h"
@@ -21,8 +22,9 @@ static constexpr int RAW_CYCLE = 200;
 static constexpr int WORKSHOP_CYCLE = 400;
 static constexpr int MONTHS_IN_YEAR = 12;
 
-bool governor_trade_t::usable(const empire_city& city) {
-    return city.in_use && city.can_trade() && city.route_id > 0;
+bool governor_trade_t::usable(const empire_city& city) const {
+    return city.in_use && city.can_trade() && city.route_id > 0
+           && (!_rules.wait_empire || city_advisors().is_empire_available() == AVAILABLE);
 }
 
 int governor_trade_t::yearly_output(e_building_type type) {
@@ -118,6 +120,16 @@ int governor_trade_t::partner_room(e_resource resource, bool buys) const {
     return room;
 }
 
+int governor_trade_t::export_room(e_resource resource) {
+    int room = 0;
+    for (const empire_city& city : empire().get_cities()) {
+        if (city.in_use && city.can_trade() && city.route_id > 0 && city.buys_resource[resource]) {
+            room += city.get_route().limit(resource);
+        }
+    }
+    return room;
+}
+
 int governor_trade_t::yearly_use(e_resource resource) const {
     int use = 0;
     buildings_valid_do(
@@ -164,6 +176,13 @@ std::vector<governor_chain_t> governor_trade_t::chains() const {
             chain.seller = producer_of(chain.raw) == BUILDING_NONE ? best_partner(chain.raw, false) : 0;
             margin -= chain.seller ? prices.buy(chain.raw) : prices.sell(chain.raw);
             if (!supplied(chain)) {
+                const e_building_type source = chain.seller ? BUILDING_NONE : producer_of(chain.raw);
+                if (_rules.feed_exports && chain.buyer && source != BUILDING_NONE) {
+                    governor_chain_t feed{source, chain.raw};
+                    feed.feeds = true;
+                    feed.income = margin * output / LOAD;
+                    found.push_back(feed);
+                }
                 return;
             }
         }

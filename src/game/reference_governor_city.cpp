@@ -55,7 +55,7 @@ bool reference_governor_t::stands(const governor_district_t::slot_t& slot) const
 }
 
 bool reference_governor_t::affordable(e_building_type type, int reserve) const {
-    return city_finance().treasury() >= building_static_params::get(type).get_cost() + reserve;
+    return city_finance().treasury() >= building_static_params::get(type).get_cost() + reserve + _hold;
 }
 
 std::vector<tile2i> reference_governor_t::find_docks(reference_playthrough_t& ref) {
@@ -284,7 +284,9 @@ void reference_governor_t::build_services(reference_playthrough_t& ref, const go
     for (const governor_district_t::slot_t& slot : district.slots) {
         const governor_district_service_t& service = slot.service;
         const e_building_type type = service.god ? divine_building(service.type) : service.type;
-        if (people < service.people || type == BUILDING_NONE || !affordable(type, service.funds) || stands(slot)) {
+        if (people < service.people || type == BUILDING_NONE
+            || !affordable(type, service.funds + (service.after_goals ? _reserve : 0)) || stands(slot)
+            || (service.after_goals && !goals_met())) {
             continue;
         }
         if (type != BUILDING_BOOTH && service.streets.empty()) {
@@ -332,7 +334,9 @@ bool reference_governor_t::wants_lots() const {
 }
 
 int reference_governor_t::lot_reserve() const {
-    return _rules.town.rescue_first && governor_trade_t::rescue_ahead() ? 0 : std::max(_savings, _rules.town.lot_funds);
+    return _rules.town.rescue_first && governor_trade_t::rescue_ahead()
+             ? 0
+             : std::max({_savings, _rules.town.lot_funds, _hold});
 }
 
 bool reference_governor_t::only_people_missing() {
@@ -358,7 +362,8 @@ void reference_governor_t::check_lots(reference_playthrough_t& ref) {
         }
     }
     if (_opened_districts < (int)_districts.all().size() && city_population().current >= _rules.town.open_people
-        && city_finance().treasury() >= _rules.town.open_funds) {
+        && (!_rules.town.open_after_goals || goals_met())
+        && city_finance().treasury() >= _rules.town.open_funds + _reserve) {
         const governor_district_t& next = _districts.all()[_opened_districts++];
         report(ref, "district", "opened %d,%d pop=%d funds=%d", next.corner.x(), next.corner.y(),
           city_population().current, city_finance().treasury());
@@ -382,6 +387,9 @@ bool reference_governor_t::lane(tile2i tile) const {
 }
 
 int reference_governor_t::place_linked(reference_playthrough_t& ref, const placement_t& wish) {
+    if (refuses_hire(wish.type)) {
+        return 0;
+    }
     int bid = 0;
     for (const bool lanes : {true, false}) {
         for (const e_road_care care : {e_road_clear_of_services, e_road_clear_of_districts, e_road_through_lots}) {
@@ -540,7 +548,8 @@ void reference_governor_t::check_town(reference_playthrough_t& ref) {
     for (const governor_town_service_t& service : _rules.town.services) {
         const e_building_type type = service.god ? divine_building(service.type) : service.type;
         if (people < service.people || type == BUILDING_NONE || !scenario().building_allowed(type)
-            || !affordable(type, service.funds)) {
+            || (service.after_goals && !goals_met())
+            || !affordable(type, service.funds + (service.after_goals ? _reserve : 0))) {
             continue;
         }
         const int wanted = 1 + (service.every ? (people - service.people) / service.every : 0);

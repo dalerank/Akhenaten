@@ -84,7 +84,7 @@ bool reference_governor_t::lay_decor(reference_playthrough_t& ref, e_building_ty
 
 void reference_governor_t::check_beauty(reference_playthrough_t& ref) {
     if (!_rules.beauty.radius || _day < _next_beauty_day || city_population().current < _rules.beauty.people
-        || city_finance().treasury() < _rules.beauty.funds) {
+        || city_finance().treasury() < _rules.beauty.funds + _reserve) {
         return;
     }
     const governor_beauty_t beauty(_rules.beauty);

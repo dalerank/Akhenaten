@@ -15,9 +15,10 @@ struct governor_district_service_t {
     int people;
     int lots;
     int funds;
+    int after_goals;
     svector<xstring, 5> streets;
 };
-ANK_CONFIG_STRUCT(governor_district_service_t, type, god, people, lots, funds, streets)
+ANK_CONFIG_STRUCT(governor_district_service_t, type, god, people, lots, funds, after_goals, streets)
 
 struct governor_district_rules_t {
     int inner;

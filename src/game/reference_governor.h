@@ -74,6 +74,9 @@ struct reference_governor_rules_t {
     int camps_min_funds;
     int camps_min_unemployment;
     int camps_radius;
+    int hire_reserve;
+    int hire_food_months;
+    int tax_start;
     governor_care_rules_t care;
     governor_site_rules_t site;
     governor_income_rules_t income;
@@ -95,8 +98,9 @@ ANK_CONFIG_STRUCT(reference_governor_rules_t, fire_cover_radius, collapse_cover_
   monument_export_keep, import_pause_below, import_resume_above, defend_city, defend_min_morale, retarget_distance,
   trade_priority, starving_houses, trade_hold_months, keep_food_imports, services_every, services_min_funds,
   services_cooldown, services_radius, services_patience, tax_min_houses, tax_min, tax_max, tax_raise_below,
-  tax_lower_above, camps_every, camps_max, camps_min_funds, camps_min_unemployment, camps_radius, care, site, income,
-  beauty, crossing, district, town, farming, works, supply, repair, roads, temple, zones)
+  tax_lower_above, camps_every, camps_max, camps_min_funds, camps_min_unemployment, camps_radius, hire_reserve,
+  hire_food_months, tax_start, care, site, income, beauty, crossing, district, town, farming, works, supply, repair,
+  roads, temple, zones)
 
 class reference_playthrough_t;
 struct reference_row_t;
@@ -116,6 +120,8 @@ public:
     bool keeps_free(e_building_type type, tile2i tile) const;
     bool holds_import(e_resource resource) const;
     bool in_zone(xstring kind, tile2i tile, int size) const;
+    bool refuses_hire(e_building_type type) const;
+    bool goals_met() const { return _goal >= (int)_rules.works.goals.size(); }
 
 private:
     struct damage_t {
@@ -164,6 +170,7 @@ private:
     void hold_imports(reference_playthrough_t& ref, const svector<const reference_row_t*, 16>& imports);
     void check_services(reference_playthrough_t& ref);
     void check_tax(reference_playthrough_t& ref);
+    void start_tax(reference_playthrough_t& ref);
     void check_camps(reference_playthrough_t& ref);
     bool relieve_people(reference_playthrough_t& ref);
     void check_salary(reference_playthrough_t& ref);
@@ -184,6 +191,7 @@ private:
     void check_farming(reference_playthrough_t& ref);
     void check_town(reference_playthrough_t& ref);
     void check_hamlets(reference_playthrough_t& ref);
+    void update_reserve();
     int hamlet_homes(tile2i work) const;
     void plan_districts(reference_playthrough_t& ref);
     std::vector<tile2i> find_docks(reference_playthrough_t& ref);
@@ -211,6 +219,10 @@ private:
     static bool sea_trade(e_resource resource);
     void guard_works(reference_playthrough_t& ref);
     void choose_works(reference_playthrough_t& ref);
+    bool sell_surplus(reference_playthrough_t& ref);
+    bool build_exports(reference_playthrough_t& ref);
+    bool chase_goal(reference_playthrough_t& ref);
+    bool build_chain(reference_playthrough_t& ref, e_resource resource, bool feeds = false);
     void bar_works(reference_playthrough_t& ref, pcstr why);
     bool open_partner(reference_playthrough_t& ref, int id);
     bool trade_in(reference_playthrough_t& ref, pcstr action, e_resource resource, int amount);
@@ -226,6 +238,8 @@ private:
     void check_roads(reference_playthrough_t& ref);
     bool lacks_good(const governor_home_good_t& good) const;
     bool supply(reference_playthrough_t& ref, e_resource resource, int stock, int yards);
+    bool open_seller(reference_playthrough_t& ref);
+    void supply_monument(reference_playthrough_t& ref);
     static bool sold_to_us(e_resource resource);
     static void stop_import(e_resource resource);
     static int request_stock(e_resource resource);
@@ -298,6 +312,7 @@ private:
         int day;
     };
     std::vector<hamlet_t> _hamlets;
+    int _reserve = 0;
     bool _surveyed = false;
     governor_districts_t _districts;
     int _opened_districts = 0;
@@ -318,5 +333,7 @@ private:
     int _next_keep_day = 0;
     int _next_guard_day = 0;
     int _next_supply_day = 0;
+    int _goal = 0;
+    int _hold = 0;
     svector<e_resource, 16> _supplies;
 };

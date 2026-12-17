@@ -1,6 +1,9 @@
 #include "game/reference_governor.h"
 
 #include "building/building_static_params.h"
+#include "building/monuments.h"
+#include "city/buildings.h"
+#include "city/city_buildings.h"
 #include "city/city_finance.h"
 #include "city/city_population.h"
 #include "city/city_resource.h"
@@ -45,6 +48,7 @@ bool reference_governor_t::lacks_good(const governor_home_good_t& good) const {
     const bool buying = std::find(_supplies.begin(), _supplies.end(), good.resource) != _supplies.end();
     const int share = buying ? 1 : 2;
     return _rules.supply.goods_stock && city_population().current >= good.people && sold_to_us(good.resource)
+           && (!_rules.supply.goods_unmade || governor_trade_t::producer_of(good.resource) == BUILDING_NONE)
            && city_finance().treasury() * (3 - share) >= _rules.supply.goods_funds
            && city_resource().yards_stored(good.resource) * share < _rules.supply.goods_stock;
 }
@@ -74,12 +78,68 @@ void reference_governor_t::balance_home_goods(reference_playthrough_t& ref) {
     }
 }
 
+bool reference_governor_t::open_seller(reference_playthrough_t& ref) {
+    if (!_rules.supply.open_funds) {
+        return false;
+    }
+    const governor_trade_t trade(_rules.works);
+    for (const governor_home_good_t& good : _rules.works.home) {
+        if (city_population().current < good.people || sold_to_us(good.resource)
+            || governor_trade_t::producer_of(good.resource) != BUILDING_NONE
+            || city_resource().yards_stored(good.resource) >= _rules.supply.goods_stock) {
+            continue;
+        }
+        const int id = trade.seller(good.resource);
+        if (id && city_finance().treasury() >= empire().city(id)->cost_to_open + _rules.supply.open_funds) {
+            return open_partner(ref, id);
+        }
+    }
+    return false;
+}
+
+void reference_governor_t::supply_monument(reference_playthrough_t& ref) {
+    if (!_rules.supply.monument_stock) {
+        return;
+    }
+    building* site = nullptr;
+    buildings_valid_do([&](building& b) {
+        building_monument* monument = b.dcast_monument();
+        if (!site && monument && b.main() == &b && monument->is_unfinished()) {
+            site = &b;
+        }
+    });
+    if (!site) {
+        return;
+    }
+    for (int r = RESOURCES_MIN; r < RESOURCES_MAX && !ref.built_today(); ++r) {
+        const e_resource resource = (e_resource)r;
+        if (monument_missing(resource) <= 0 || governor_trade_t::producers(resource) || !sold_to_us(resource)) {
+            continue;
+        }
+        city_resource_handle handle{resource};
+        if (city_finance().treasury() < _rules.supply.monument_pause_below) {
+            stop_import(resource);
+            continue;
+        }
+        if (handle.trade_status() != TRADE_STATUS_IMPORT || handle.trading_amount() < _rules.supply.monument_stock) {
+            trade_in(ref, "import", resource, _rules.supply.monument_stock);
+            report(ref, "supply", "monument %s stock=%d missing=%d", resource_name(resource).c_str(),
+              _rules.supply.monument_stock, monument_missing(resource));
+        }
+        build_yard(ref, resource, site->tile);
+    }
+}
+
 void reference_governor_t::check_supply(reference_playthrough_t& ref) {
     if (!_rules.supply.days || _day < _next_supply_day) {
         return;
     }
     _next_supply_day = _day + _rules.supply.days;
     balance_home_goods(ref);
+    supply_monument(ref);
+    if (open_seller(ref)) {
+        return;
+    }
     const bool rich = city_finance().treasury() >= _rules.supply.funds;
     const bool hungry = city_population().current >= _rules.supply.people
                         && city_resource().food_supply_months < _rules.supply.food_months;
