@@ -30,6 +30,8 @@ struct governor_care_rules_t {
     int health_risk;
     int health_radius;
     int health_days;
+    int cover_houses;
+    int cover_radius;
     int request_funds;
     int request_margin;
     int request_radius;
@@ -43,8 +45,8 @@ struct governor_care_rules_t {
 };
 ANK_CONFIG_STRUCT(governor_care_rules_t, mood_low, mood_high, mood_spare, tax_floor, tax_step, wages_over,
   square_radius, square_funds, festival_funds, god_low, god_festival_months, god_coverage, temple_funds, health_risk,
-  health_radius, health_days, request_funds, request_margin, request_radius, request_shortage, gift_margin,
-  gift_savings, gift_size, gift_salary, gift_salary_funds, retry_days)
+  health_radius, health_days, cover_houses, cover_radius, request_funds, request_margin, request_radius,
+  request_shortage, gift_margin, gift_savings, gift_size, gift_salary, gift_salary_funds, retry_days)
 
 class governor_care_t {
 public:
@@ -78,6 +80,7 @@ public:
         int risk;
     };
     sick_house_t sick_house() const;
+    sick_house_t uncovered_houses() const;
 
 private:
     const god_state* worst_god() const;

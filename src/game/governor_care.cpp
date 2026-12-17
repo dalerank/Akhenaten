@@ -24,6 +24,7 @@
 #include "scenario/scenario.h"
 
 #include <algorithm>
+#include <vector>
 
 static constexpr int FESTIVAL_SQUARE_SIZE = 5;
 static constexpr int FESTIVAL_SQUARE_MIDDLE = 2;
@@ -245,6 +246,47 @@ e_god governor_care_t::neglected_god() const {
         }
     }
     return worst ? worst->type : GOD_UNKNOWN;
+}
+
+governor_care_t::sick_house_t governor_care_t::uncovered_houses() const {
+    sick_house_t best{BUILDING_NONE, tile2i::invalid, 0};
+    if (!_rules.cover_houses) {
+        return best;
+    }
+    for (const e_building_type healer : {BUILDING_PHYSICIAN, BUILDING_APOTHECARY}) {
+        if (!scenario().building_allowed(healer)) {
+            continue;
+        }
+        std::vector<tile2i> bare;
+        buildings_house_do([&](building_house* house) {
+            const auto& housed = house->runtime_data();
+            const int served = healer == BUILDING_PHYSICIAN ? housed.physician : housed.apothecary;
+            if (house->base.is_main() && house->house_population() > 0 && !served) {
+                bare.push_back(house->base.tile);
+            }
+        });
+        buildings_valid_do(
+          [&](building& b) {
+              if (b.num_workers > 0) {
+                  return;
+              }
+              bare.erase(std::remove_if(bare.begin(), bare.end(),
+                           [&](tile2i tile) { return calc_maximum_distance(b.tile, tile) <= _rules.cover_radius; }),
+                bare.end());
+          },
+          healer);
+        for (const tile2i& tile : bare) {
+            const int near = (int)std::count_if(bare.begin(), bare.end(),
+              [&](tile2i other) { return calc_maximum_distance(tile, other) <= _rules.cover_radius; });
+            if (near >= _rules.cover_houses && near > best.risk) {
+                best = {healer, tile, near};
+            }
+        }
+        if (best.healer != BUILDING_NONE) {
+            return best;
+        }
+    }
+    return best;
 }
 
 governor_care_t::sick_house_t governor_care_t::sick_house() const {

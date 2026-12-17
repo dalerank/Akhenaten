@@ -761,7 +761,16 @@ void reference_governor_t::check_health(reference_playthrough_t& ref) {
     if (_day < _next_health_day || city_finance().treasury() <= 0) {
         return;
     }
-    const governor_care_t::sick_house_t sick = governor_care_t(_rules.care).sick_house();
+    const governor_care_t care(_rules.care);
+    const governor_care_t::sick_house_t bare = care.uncovered_houses();
+    if (bare.healer != BUILDING_NONE) {
+        const int bid = place_close(ref, bare.healer, bare.tile, _rules.care.cover_radius);
+        _next_health_day = _day + (bid ? _rules.care.health_days : _rules.care.retry_days);
+        report(ref, "health", "%s %s for %d houses near %d,%d", bid ? "placed" : "no_site",
+          e_building_type_tokens.name(bare.healer), bare.risk, bare.tile.x(), bare.tile.y());
+        return;
+    }
+    const governor_care_t::sick_house_t sick = care.sick_house();
     if (sick.healer == BUILDING_NONE) {
         return;
     }
