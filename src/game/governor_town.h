@@ -56,6 +56,21 @@ struct governor_workforce_rules_t {
 ANK_CONFIG_STRUCT(governor_workforce_rules_t, unstaffed_days, reach, house_radius, route_lots, retry_days,
   prefer_housed, unreachable)
 
+struct governor_mood_rules_t {
+    int low;
+    int high;
+    int days;
+    int tax_step;
+    int tax_floor;
+    int tax_ceiling;
+    int wages_over;
+    int short_funds;
+    int jobs_days;
+    int tax_dwell;
+};
+ANK_CONFIG_STRUCT(governor_mood_rules_t, low, high, days, tax_step, tax_floor, tax_ceiling, wages_over, short_funds,
+  jobs_days, tax_dwell)
+
 struct governor_farming_rules_t {
     int farm_people;
     int people_ahead;

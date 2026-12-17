@@ -80,6 +80,11 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _unstaffed.clear();
     _unreachable.clear();
     _failed_links.clear();
+    _mood_low_days = 0;
+    _mood_high_days = 0;
+    _jobs_relaxed_until = 0;
+    _tax_dir = 0;
+    _tax_day = 0;
     _reserve = 0;
     _next_farm_day = 0;
     _next_town_day = 0;
@@ -159,7 +164,8 @@ bool reference_governor_t::keeps_free(e_building_type type, tile2i tile) const {
 }
 
 bool reference_governor_t::refuses_hire(e_building_type type) const {
-    if (!_active || !_rules.hire_reserve || type == BUILDING_HOUSE_VACANT_LOT || type == BUILDING_STORAGE_YARD) {
+    if (!_active || !_rules.hire_reserve || type == BUILDING_HOUSE_VACANT_LOT || type == BUILDING_STORAGE_YARD
+        || _day < _jobs_relaxed_until) {
         return false;
     }
     const auto& params = building_static_params::get(type);
@@ -666,6 +672,64 @@ void reference_governor_t::check_camps(reference_playthrough_t& ref) {
       placed.y(), e_building_type_tokens.name(site->type), (int)city_labor().unemployment_percentage);
 }
 
+void reference_governor_t::check_mood(reference_playthrough_t& ref) {
+    const governor_mood_rules_t& rules = _rules.mood;
+    if (!rules.days) {
+        return;
+    }
+    const auto& sentiment = city_sentiment();
+    _mood_low_days = sentiment.value < rules.low ? _mood_low_days + 1 : 0;
+    _mood_high_days = sentiment.value > rules.high ? _mood_high_days + 1 : 0;
+    const int rate = city_taxes().tax_percentage;
+    const auto& finance = city_finance();
+    if (_mood_high_days >= rules.days) {
+        _mood_high_days = 0;
+        if (finance.treasury() < rules.short_funds && rate < rules.tax_ceiling
+            && !(_tax_dir < 0 && _day - _tax_day < rules.tax_dwell)) {
+            const int step = std::min(rules.tax_step, rules.tax_ceiling - rate);
+            events::emit(event_finance_change_tax{step});
+            _tax_dir = 1;
+            _tax_day = _day;
+            report(ref, "mood", "high mood=%d funds=%d tax %d -> %d", sentiment.value, finance.treasury(), rate,
+              rate + step);
+        }
+        return;
+    }
+    if (_mood_low_days < rules.days) {
+        return;
+    }
+    _mood_low_days = 0;
+    switch (sentiment.low_mood_cause) {
+    case LOW_MOOD_HIGH_TAXES:
+        if (rate > rules.tax_floor && !(_tax_dir > 0 && _day - _tax_day < rules.tax_dwell)) {
+            const int step = std::min(rules.tax_step, rate - rules.tax_floor);
+            events::emit(event_finance_change_tax{-step});
+            _tax_dir = -1;
+            _tax_day = _day;
+            report(ref, "mood", "taxes mood=%d tax %d -> %d", sentiment.value, rate, rate - step);
+            return;
+        }
+        break;
+    case LOW_MOOD_LOW_WAGES:
+        if (finance.wages < finance.wages_kingdome + rules.wages_over) {
+            const int raise = finance.wages_kingdome + rules.wages_over - finance.wages;
+            events::emit(event_finance_change_wages{raise});
+            report(ref, "mood", "wages mood=%d wages %d -> %d kingdom=%d", sentiment.value, (int)finance.wages,
+              (int)finance.wages + raise, (int)finance.wages_kingdome);
+            return;
+        }
+        break;
+    case LOW_MOOD_NO_JOBS:
+        _jobs_relaxed_until = _day + rules.jobs_days;
+        report(ref, "mood", "jobs mood=%d unemployment=%d relax until day %d", sentiment.value,
+          (int)city_labor().unemployment_percentage, _jobs_relaxed_until);
+        return;
+    default:
+        break;
+    }
+    report(ref, "mood", "cause=%d mood=%d no action", (int)sentiment.low_mood_cause, sentiment.value);
+}
+
 void reference_governor_t::start_tax(reference_playthrough_t& ref) {
     const int rate = city_taxes().tax_percentage;
     if (!_rules.tax_start || rate >= _rules.tax_min) {
@@ -910,7 +974,7 @@ void reference_governor_t::monthly(reference_playthrough_t& ref) {
     if (!_active) {
         return;
     }
-    if (!relieve_people(ref)) {
+    if (!_rules.mood.days && !relieve_people(ref)) {
         check_tax(ref);
     }
     check_salary(ref);
@@ -934,6 +998,7 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
     if (_day == 1) {
         start_tax(ref);
     }
+    check_mood(ref);
     update_reserve();
     const auto& goals = _rules.works.goals;
     while (_goal < (int)goals.size() && city_resource().yards_stored(goals[_goal].resource) >= goals[_goal].amount) {
