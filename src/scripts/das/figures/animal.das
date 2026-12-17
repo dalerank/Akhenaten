@@ -15,6 +15,13 @@ function advance_action(var f : Figure; action : AnimalAction) {
 struct Animal {
     f : Figure?
 
+    function create() {
+    }
+
+    function post_load() {
+        f.default_post_load()
+    }
+
     function action() {
     }
 

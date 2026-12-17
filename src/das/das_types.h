@@ -22,5 +22,7 @@ struct das_es_target {
     e_das_figure_hook hook = DAS_FIGURE_HOOKS;
 
     bool parse(const das::AnnotationArgumentList& args, das::string& err);
+    bool parse_types(const das::AnnotationArgumentList& args, das::string& err);
+    bool add_type(const das::AnnotationArgument& arg, pcstr annotation, das::string& err);
     static e_figure_type figure_type(const das::string& name);
 };
