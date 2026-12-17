@@ -13,7 +13,6 @@
 #include "figuretype/figure_war_ship.h"
 #include "SDL_stdinc.h"
 #include "figuretype/figure_hunter.h"
-#include "figuretype/animal_ostrich.h"
 #include "figuretype/figure_birds.h"
 #include "figuretype/figure_antelope.h"
 #include "game/game_events.h"
@@ -478,7 +477,7 @@ static figure_id hunter_spear_prey_on_tile(tile2i tile) {
 static void hunter_spear_mark_hunted(figure *prey) {
     switch (prey->type) {
     case FIGURE_OSTRICH:
-        prey->advance_action(ACTION_12_OSTRICH_HUNTED);
+        prey->advance_action(ACTION_12_HERD_HUNTED);
         break;
     case FIGURE_BIRDS:
         prey->advance_action(ACTION_12_BIRDS_HUNTED);

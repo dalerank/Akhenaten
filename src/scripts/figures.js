@@ -131,12 +131,6 @@ figure_ostrich {
 	max_damage: 100
 	terrain_usage : TERRAIN_USAGE_ANIMAL
 	speed_mult: 1
-	scared_ticks: 128
-	rest_base_ticks: 150
-	rest_random_ticks: 150
-	no_tile_wait_ticks: 100
-	dying_ticks: 500
-	alert_ticks: 20
 }
 
 figure_hyena {

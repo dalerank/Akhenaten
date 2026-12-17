@@ -58,7 +58,7 @@ function run_test() {
 
     test_figure_set_home(hunter, bid)
     test_figure_set_speed(ostrich, 0)
-    __test_figure_set_action(ostrich, ACTION_19_OSTRICH_IDLE)
+    __test_figure_set_action(ostrich, 19)
     __test_figure_set_action(hunter, ACTION_8_RECALCULATE)
 
     var meat0 = city.get_building(bid).stored_resource(RESOURCE_GAMEMEAT)

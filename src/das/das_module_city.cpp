@@ -116,7 +116,10 @@ namespace {
         static void figure_poof(figure& f) { f.poof(); }
         static void figure_play_attack_sound(figure& f) { f.play_attack_sound(); }
         static void figure_play_die_sound(figure& f) { f.play_die_sound(); }
+        static bool figure_is_scared(const figure& f) { return f.is_scared(); }
         static void figure_default_image(figure& f) { f.dcast()->figure_impl::main_image_update(); }
+        static void figure_default_animation(figure& f) { f.dcast()->figure_impl::update_animation(); }
+        static void figure_set_animation_frame(figure& f, int32_t frame) { f.animctx.frame = (uint16_t)frame; }
 
         static void figure_set_animation(figure& f, const char* key) {
             f.dcast()->image_set_animation(xstring(key ? key : ""));
@@ -226,17 +229,21 @@ public:
         addConstant(*this, "FIGURE_CATEGORY_INACTIVE", (int32_t)figure_category_inactive);
         addConstant(*this, "FIGURE_FLAG_IN_ATTACK", (int32_t)e_figure_flag_inattack);
         addConstant(*this, "FIGURE_FLAG_INVISIBLE", (int32_t)e_figure_flag_invisible);
+        addConstant(*this, "FIGURE_FLAG_SCARED", (int32_t)e_figure_flag_scared);
         addConstant(*this, "ACTION_CORPSE", (int32_t)FIGURE_ACTION_149_CORPSE);
+        addConstant(*this, "ACTION_HUNTED", (int32_t)ACTION_12_HERD_HUNTED);
         addConstant(*this, "MOVE_AMPHIBIAN", (int32_t)EMOVE_AMPHIBIAN);
         addConstant(*this, "DIR_NONE", (int32_t)DIR_FIGURE_NONE);
         addConstant(*this, "DIR_REROUTE", (int32_t)DIR_FIGURE_REROUTE);
         addConstant(*this, "DIR_CAN_NOT_REACH", (int32_t)DIR_FIGURE_CAN_NOT_REACH);
         addConstant(*this, "HERD_LAYOUT_SPOTS", (int32_t)FORMATION_LAYOUT_SPOTS);
         addConstant(*this, "TERRAIN_USAGE_AMPHIBIA", (int32_t)TERRAIN_USAGE_AMPHIBIA);
+        addConstant(*this, "TERRAIN_USAGE_ANIMAL", (int32_t)TERRAIN_USAGE_ANIMAL);
         addConstant(*this, "MAX_FIGURES", (int32_t)MAX_FIGURES);
         addConstant(*this, "TERRAIN_WATER", (int32_t)TERRAIN_WATER);
         addConstant(*this, "TERRAIN_DIKE", (int32_t)TERRAIN_DIKE);
         addConstant(*this, "TERRAIN_IMPASSABLE_HIPPO", (int32_t)TERRAIN_IMPASSABLE_HIPPO);
+        addConstant(*this, "TERRAIN_IMPASSABLE_OSTRICH", (int32_t)TERRAIN_IMPASSABLE_OSTRICH);
 
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_type)>(*this, lib, ".`figure_type",
           SideEffects::accessExternal, "das_city_bindings::figure_type")
@@ -291,6 +298,9 @@ public:
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_in_attack)>(*this, lib, ".`in_attack",
           SideEffects::accessExternal, "das_city_bindings::figure_in_attack")
           ->args({"f"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_is_scared)>(*this, lib, ".`is_scared",
+          SideEffects::accessExternal, "das_city_bindings::figure_is_scared")
+          ->args({"f"});
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_fight)>(*this, lib, "fight",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_fight")
           ->args({"f"});
@@ -306,6 +316,12 @@ public:
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_default_image)>(*this, lib, "set_default_image",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_default_image")
           ->args({"f"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_default_animation)>(*this, lib, "set_default_animation",
+          SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_default_animation")
+          ->args({"f"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_set_animation_frame)>(*this, lib, "set_animation_frame",
+          SideEffects::modifyArgument, "das_city_bindings::figure_set_animation_frame")
+          ->args({"f", "frame"});
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_set_animation)>(*this, lib, "set_animation",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_set_animation")
           ->args({"f", "key"});

@@ -32,7 +32,6 @@ class figure_emigrant;
 class figure_homeless;
 class figure_festival_priest;
 class figure_priest;
-class figure_ostrich;
 class figure_antelope;
 class figure_hyena;
 class figure_animal;

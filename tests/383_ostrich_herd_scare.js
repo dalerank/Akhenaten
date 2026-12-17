@@ -41,8 +41,8 @@ function run_test() {
     test_figure_set_home(hunter, bid)
     test_figure_set_speed(prey, 0)
     test_figure_set_speed(companion, 0)
-    __test_figure_set_action(prey, ACTION_19_OSTRICH_IDLE)
-    __test_figure_set_action(companion, ACTION_19_OSTRICH_IDLE)
+    __test_figure_set_action(prey, 19)
+    __test_figure_set_action(companion, 19)
     __test_figure_set_action(hunter, ACTION_8_RECALCULATE)
 
     if (__figure_is_scared(companion)) {

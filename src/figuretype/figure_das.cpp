@@ -98,3 +98,14 @@ void figure_das::moveto(tile2i tile) {
         figure_animal::moveto(tile);
     }
 }
+
+void figure_das::apply_damage(int hit_dmg, figure_id attacker_id) {
+    figure_animal::apply_damage(hit_dmg, attacker_id);
+    das_vm().figure_call(DAS_FIGURE_DAMAGED, base, hit_dmg);
+}
+
+void figure_das::herd_scare() {
+    if (!das_vm().figure_call(DAS_FIGURE_HERD_SCARE, base)) {
+        figure_animal::herd_scare();
+    }
+}

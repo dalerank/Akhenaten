@@ -17,6 +17,8 @@ enum e_das_figure_hook : uint8_t {
     DAS_FIGURE_HERD_MOVED,
     DAS_FIGURE_HERD_REST,
     DAS_FIGURE_MOVE_TO,
+    DAS_FIGURE_HERD_SCARE,
+    DAS_FIGURE_DAMAGED,
 
     DAS_FIGURE_HOOKS
 };
@@ -27,7 +29,7 @@ struct das_vm_t {
     void init(pcstr scripts_folder);
     void shutdown();
     bool has_figure(e_figure_type type) const;
-    bool figure_call(e_das_figure_hook hook, figure& f);
+    bool figure_call(e_das_figure_hook hook, figure& f, int32_t arg = 0);
     int run_file(pcstr path);
 
 private:

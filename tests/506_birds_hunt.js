@@ -43,8 +43,8 @@ function run_test() {
     test_figure_set_speed(ostrich, 0)
     test_figure_set_speed(antelope, 0)
     test_figure_set_speed(bird, 0)
-    __test_figure_set_action(ostrich, ACTION_19_OSTRICH_IDLE)
-    __test_figure_set_action(antelope, ACTION_19_OSTRICH_IDLE)
+    __test_figure_set_action(ostrich, 19)
+    __test_figure_set_action(antelope, 19)
     __test_figure_set_action(bird, 19) // ACTION_19_BIRDS_IDLE
     __test_figure_set_action(hunter, ACTION_8_RECALCULATE)
 
