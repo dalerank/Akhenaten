@@ -97,12 +97,20 @@ namespace render_stats {
     const char* phase_name(e_phase phase) {
         static const char* names[phase_count] = {
           "update",
+          "assets",
+          "sound",
+          "window",
           "record",
           "merge",
           "sort",
           "execute",
-          "ui",
+          "ui_record",
+          "ui_render",
+          "input",
           "device",
+          "hud",
+          "debug",
+          "imgui",
           "atlas",
           "present",
         };

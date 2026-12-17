@@ -638,19 +638,30 @@ void akhenaten_launcher_t::run_and_draw() {
             game.update();
         }
 
-        images().pump();
+        {
+            render_stats::phase_scope phase(render_stats::phase_assets);
+            images().pump();
+        }
 
         Uint32 time_between_run_and_draw = SDL_GetTicks();
 
         {
             NANO_PROFILE_SCOPE("_SoundUpdate");
+            render_stats::phase_scope phase(render_stats::phase_sound);
             sound_manager().begin_frame();
         }
 
         {
             NANO_PROFILE_SCOPE("_GameDraw");
-            game.frame_begin();
-            game.city_sounds_frame_begin();
+            {
+                render_stats::phase_scope phase(render_stats::phase_window);
+                game.frame_begin();
+            }
+            {
+                render_stats::phase_scope phase(render_stats::phase_sound);
+                game.city_sounds_frame_begin();
+            }
+            render_stats::phase_scope phase(render_stats::phase_input);
             game.handle_input_frame();
         }
         render_stats::frame_draw_done();
@@ -661,6 +672,7 @@ void akhenaten_launcher_t::run_and_draw() {
 
         {
             NANO_PROFILE_SCOPE("_HUD");
+            render_stats::phase_scope phase(render_stats::phase_hud);
             hud_end_context_t hud_ctx = {
               time_before_run,
               time_between_run_and_draw,
@@ -671,6 +683,7 @@ void akhenaten_launcher_t::run_and_draw() {
 
         {
             NANO_PROFILE_SCOPE("_DebugUI");
+            render_stats::phase_scope phase(render_stats::phase_debug);
             game_debug_cli_draw();
             frame_events().on_debug_ui_draw.run();
             game_debug_terrain_paint_draw();
@@ -678,6 +691,7 @@ void akhenaten_launcher_t::run_and_draw() {
 
         {
             NANO_PROFILE_SCOPE("_ImGuiRender");
+            render_stats::phase_scope phase(render_stats::phase_imgui);
             game_imgui_overlay_draw();
         }
 

@@ -16,7 +16,7 @@ namespace ui {
 
         struct record_scope {
             render_stats::recorded_scope recorded;
-            render_stats::phase_scope phase{render_stats::phase_ui};
+            render_stats::phase_scope phase{render_stats::phase_ui_record};
             bool outer = g_record_depth == 0;
             bool active = !outer || imgui_record_begin();
 

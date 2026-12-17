@@ -94,9 +94,12 @@ Window UI draws through `ui::draw::*`: each call is recorded at once into the ga
 ### Frame timers
 
 `render_stats::phase_scope` charges main-thread time to one frame part; a nested scope pauses the
-outer one, so the parts never overlap: `update`, `record` (city walk and record, waiting for the
-workers), `merge`, `sort`, `execute` (records through `painter`), `ui`, `device` (sprite flushes),
-`atlas` (`frame_pre_present`), `present`. Console `render_stats <tag>` logs the averages since the
+outer one, so the parts never overlap: `update`, `assets` (`images().pump()`), `sound` (sound manager
+and city sounds frame begin), `window` (the window stack draw outside the nested parts), `record` (city walk
+and record, waiting for the workers), `merge`, `sort`, `execute` (records through `painter`), `ui_record`
+(`ui::draw::*` recorded into the game UI draw list), `ui_render` (`ui::imgui_end_pass()`), `input`
+(`game.handle_input_frame()`), `device` (sprite flushes), `hud` (`handle_hud_end`), `debug` (debug console and
+debug UI), `imgui` (debug ImGui overlay render), `atlas` (`frame_pre_present`), `present`. Console `render_stats <tag>` logs the averages since the
 last call (`render_stats[<tag>] parts_ms ...`, `other` = what no part covers); perfmon shows each part.
 
 ## Rendering Patterns

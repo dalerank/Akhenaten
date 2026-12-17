@@ -185,18 +185,13 @@ void ANK_REGISTER_APPLICATION_MODULE(register_perfmon_module) {
         logs::info("%s", line.c_str());
         out.println(line.c_str());
 
-        const double* ms = avg.phase_ms;
         double parts_ms = 0.0;
+        line.printf("render_stats[%s] parts_ms", tag.c_str());
         for (int p = 0; p < render_stats::phase_count; ++p) {
-            parts_ms += ms[p];
+            parts_ms += avg.phase_ms[p];
+            line.append_fmt(" %s=%.2f", render_stats::phase_name((render_stats::e_phase)p), avg.phase_ms[p]);
         }
-        line.printf(
-          "render_stats[%s] parts_ms update=%.2f record=%.2f merge=%.2f sort=%.2f execute=%.2f ui=%.2f device=%.2f "
-          "atlas=%.2f present=%.2f other=%.2f",
-          tag.c_str(), ms[render_stats::phase_update], ms[render_stats::phase_record], ms[render_stats::phase_merge],
-          ms[render_stats::phase_sort], ms[render_stats::phase_execute], ms[render_stats::phase_ui],
-          ms[render_stats::phase_device], ms[render_stats::phase_atlas], ms[render_stats::phase_present],
-          avg.draw_ms + avg.present_ms - parts_ms);
+        line.append_fmt(" other=%.2f", avg.draw_ms + avg.present_ms - parts_ms);
         logs::info("%s", line.c_str());
         out.println(line.c_str());
     });

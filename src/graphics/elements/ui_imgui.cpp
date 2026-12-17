@@ -834,7 +834,7 @@ namespace ui {
 
     void imgui_end_pass() {
         render_stats::recorded_scope recorded;
-        render_stats::phase_scope phase(render_stats::phase_ui);
+        render_stats::phase_scope phase(render_stats::phase_ui_render);
         g_ui_imgui.end_pass();
     }
 

@@ -8,12 +8,20 @@ namespace render_stats {
 
     enum e_phase {
         phase_update,
+        phase_assets,
+        phase_sound,
+        phase_window,
         phase_record,
         phase_merge,
         phase_sort,
         phase_execute,
-        phase_ui,
+        phase_ui_record,
+        phase_ui_render,
+        phase_input,
         phase_device,
+        phase_hud,
+        phase_debug,
+        phase_imgui,
         phase_atlas,
         phase_present,
         phase_count
