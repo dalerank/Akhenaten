@@ -85,6 +85,7 @@ struct reference_governor_rules_t {
     governor_district_rules_t district;
     governor_town_rules_t town;
     governor_farming_rules_t farming;
+    governor_workforce_rules_t workforce;
     governor_trade_rules_t works;
     governor_supply_rules_t supply;
     governor_repair_rules_t repair;
@@ -99,8 +100,8 @@ ANK_CONFIG_STRUCT(reference_governor_rules_t, fire_cover_radius, collapse_cover_
   trade_priority, starving_houses, trade_hold_months, keep_food_imports, services_every, services_min_funds,
   services_cooldown, services_radius, services_patience, tax_min_houses, tax_min, tax_max, tax_raise_below,
   tax_lower_above, camps_every, camps_max, camps_min_funds, camps_min_unemployment, camps_radius, hire_reserve,
-  hire_food_months, tax_start, care, site, income, beauty, crossing, district, town, farming, works, supply, repair,
-  roads, temple, zones)
+  hire_food_months, tax_start, care, site, income, beauty, crossing, district, town, farming, workforce, works, supply,
+  repair, roads, temple, zones)
 
 class reference_playthrough_t;
 struct reference_row_t;
@@ -191,7 +192,15 @@ private:
     void check_farming(reference_playthrough_t& ref);
     void check_town(reference_playthrough_t& ref);
     void check_hamlets(reference_playthrough_t& ref);
+    void check_workforce(reference_playthrough_t& ref);
     void update_reserve();
+    bool housed_road(tile2i tile) const;
+    std::vector<tile2i> access_roads(const building& b) const;
+    std::vector<tile2i> road_route(const std::vector<tile2i>& starts, int depth, std::vector<int16_t>& distance) const;
+    bool lay_connector(reference_playthrough_t& ref, const std::vector<tile2i>& starts,
+      const std::vector<int16_t>& on_roads);
+    bool route_lot(reference_playthrough_t& ref, const std::vector<tile2i>& route, tile2i& placed);
+    void housed_field(std::vector<int16_t>& distance) const;
     int hamlet_homes(tile2i work) const;
     void plan_districts(reference_playthrough_t& ref);
     std::vector<tile2i> find_docks(reference_playthrough_t& ref);
@@ -312,6 +321,16 @@ private:
         int day;
     };
     std::vector<hamlet_t> _hamlets;
+    struct unstaffed_t {
+        int bid;
+        int since;
+        int lots;
+        bool reported;
+        std::vector<tile2i> homes;
+    };
+    std::vector<unstaffed_t> _unstaffed;
+    std::vector<tile2i> _unreachable;
+    std::vector<tile2i> _failed_links;
     int _reserve = 0;
     bool _surveyed = false;
     governor_districts_t _districts;

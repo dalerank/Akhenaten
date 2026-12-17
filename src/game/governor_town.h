@@ -44,6 +44,18 @@ ANK_CONFIG_STRUCT(governor_town_rules_t, open_people, open_funds, open_after_goa
   idle_funds, idle_unemployment, push_unemployment, lot_funds, rescue_first, radius, link, link_cost, max_sealed,
   seal_detour, lane_step, retry_days, hamlet_days, hamlet_lots, hamlet_radius, hamlet_rebuild_days, services)
 
+struct governor_workforce_rules_t {
+    int unstaffed_days;
+    int reach;
+    int house_radius;
+    int route_lots;
+    int retry_days;
+    int prefer_housed;
+    int unreachable;
+};
+ANK_CONFIG_STRUCT(governor_workforce_rules_t, unstaffed_days, reach, house_radius, route_lots, retry_days,
+  prefer_housed, unreachable)
+
 struct governor_farming_rules_t {
     int farm_people;
     int people_ahead;

@@ -77,6 +77,9 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _districts.reset();
     _opened_districts = 0;
     _hamlets.clear();
+    _unstaffed.clear();
+    _unreachable.clear();
+    _failed_links.clear();
     _reserve = 0;
     _next_farm_day = 0;
     _next_town_day = 0;
@@ -942,10 +945,10 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
       &reference_governor_t::check_square, &reference_governor_t::check_gods, &reference_governor_t::check_health,
       &reference_governor_t::check_requests, &reference_governor_t::check_damage, &reference_governor_t::check_losses,
       &reference_governor_t::check_supply, &reference_governor_t::check_districts, &reference_governor_t::check_farming,
-      &reference_governor_t::check_town, &reference_governor_t::check_hamlets, &reference_governor_t::keep_works,
-      &reference_governor_t::check_works, &reference_governor_t::guard_works, &reference_governor_t::check_roads,
-      &reference_governor_t::check_street, &reference_governor_t::check_food, &reference_governor_t::check_income,
-      &reference_governor_t::check_housing, &reference_governor_t::check_beauty};
+      &reference_governor_t::check_town, &reference_governor_t::check_hamlets, &reference_governor_t::check_workforce,
+      &reference_governor_t::keep_works, &reference_governor_t::check_works, &reference_governor_t::guard_works,
+      &reference_governor_t::check_roads, &reference_governor_t::check_street, &reference_governor_t::check_food,
+      &reference_governor_t::check_income, &reference_governor_t::check_housing, &reference_governor_t::check_beauty};
     for (const job run : jobs) {
         if (one_building_per_day() && ref.built_today()) {
             break;

@@ -424,6 +424,28 @@ int reference_governor_t::place_linked(reference_playthrough_t& ref, const place
     const auto& params = building_static_params::get(wish.type);
     const vec2i size = ref.site_size(wish.type);
     const bool extracts = params.needs.rock || params.needs.ore || params.needs.shoreline;
+    const governor_workforce_rules_t& workforce = _rules.workforce;
+    const int housed_penalty = workforce.prefer_housed                          ? workforce.prefer_housed
+                               : workforce.unreachable && !_unreachable.empty() ? workforce.unreachable
+                                                                                : 0;
+    std::vector<int16_t> housed;
+    if (housed_penalty && params.laborers.get() && !params.flags.is_farm && wish.type != BUILDING_HOUSE_VACANT_LOT) {
+        housed_field(housed);
+    }
+    const auto unhoused = [&](tile2i from, int length) {
+        if (housed.empty() || !from.valid()) {
+            return 0;
+        }
+        int best = -1;
+        for (int dy = -length - 1; dy <= length + 1; ++dy) {
+            for (int dx = -length - 1; dx <= length + 1; ++dx) {
+                const tile2i at(from.x() + dx, from.y() + dy);
+                const int value = governor_ground_t::inside(at) ? housed[at.grid_offset()] : -1;
+                best = value >= 0 && (best < 0 || value < best) ? value : best;
+            }
+        }
+        return best >= 0 && best <= workforce.reach ? 0 : housed_penalty;
+    };
     std::vector<site_t> sites;
     for (int dy = -wish.radius; dy <= wish.radius; ++dy) {
         for (int dx = -wish.radius; dx <= wish.radius; ++dx) {
@@ -443,7 +465,8 @@ int reference_governor_t::place_linked(reference_playthrough_t& ref, const place
             }
             const int worth = wish.worth ? wish.worth(tile) : 0;
             sites.push_back(
-              {calc_maximum_distance(wish.center, tile) + length * wish.link_cost - worth, length, tile, from});
+              {calc_maximum_distance(wish.center, tile) + length * wish.link_cost - worth + unhoused(from, length),
+                length, tile, from});
         }
     }
     std::stable_sort(sites.begin(), sites.end(), [](const site_t& a, const site_t& b) { return a.cost < b.cost; });
@@ -606,4 +629,217 @@ void reference_governor_t::check_hamlets(reference_playthrough_t& ref) {
     _hamlets.push_back({lonely->tile, placed ? building_get(bid)->tile : tile2i::invalid, _day});
     report(ref, "hamlet", "%s for %s at %d,%d", placed ? "lot" : "no_site", e_building_type_tokens.name(lonely->type),
       lonely->tile.x(), lonely->tile.y());
+}
+
+bool reference_governor_t::housed_road(tile2i tile) const {
+    const int radius = std::max(1, _rules.workforce.house_radius);
+    for (int dy = -radius; dy <= radius; ++dy) {
+        for (int dx = -radius; dx <= radius; ++dx) {
+            const tile2i at(tile.x() + dx, tile.y() + dy);
+            if (!governor_ground_t::inside(at)) {
+                continue;
+            }
+            building* b = building_get(map_building_at(at));
+            building_house* house = b && b->is_valid() ? b->dcast_house() : nullptr;
+            if (house && house->house_population() > 0) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+std::vector<tile2i> reference_governor_t::access_roads(const building& b) const {
+    std::vector<tile2i> roads;
+    const int size = std::max(1, (int)b.size);
+    for (int i = -1; i <= size; ++i) {
+        for (const tile2i at : {tile2i(b.tile.x() + i, b.tile.y() - 1), tile2i(b.tile.x() + i, b.tile.y() + size),
+               tile2i(b.tile.x() - 1, b.tile.y() + i), tile2i(b.tile.x() + size, b.tile.y() + i)}) {
+            if (governor_ground_t::inside(at) && governor_ground_t::road(at)
+                && std::find(roads.begin(), roads.end(), at) == roads.end()) {
+                roads.push_back(at);
+            }
+        }
+    }
+    return roads;
+}
+
+std::vector<tile2i> reference_governor_t::road_route(const std::vector<tile2i>& starts, int depth,
+  std::vector<int16_t>& distance) const {
+    distance.assign(GRID_SIZE_TOTAL, -1);
+    std::vector<tile2i> order;
+    for (const tile2i& start : starts) {
+        distance[start.grid_offset()] = 0;
+        order.push_back(start);
+    }
+    for (size_t i = 0; i < order.size(); ++i) {
+        const tile2i tile = order[i];
+        const int next = distance[tile.grid_offset()] + 1;
+        if (next > depth) {
+            continue;
+        }
+        for (const vec2i side : governor_ground_t::SIDES) {
+            const tile2i at(tile.x() + side.x, tile.y() + side.y);
+            if (governor_ground_t::inside(at) && governor_ground_t::road(at) && distance[at.grid_offset()] < 0) {
+                distance[at.grid_offset()] = next;
+                order.push_back(at);
+            }
+        }
+    }
+    return order;
+}
+
+void reference_governor_t::housed_field(std::vector<int16_t>& distance) const {
+    std::vector<tile2i> sources;
+    for (int y = 0; y < map_grid_height(); ++y) {
+        for (int x = 0; x < map_grid_width(); ++x) {
+            const tile2i tile(x, y);
+            if (governor_ground_t::road(tile) && (housed_road(tile) || _districts.reserved(tile))) {
+                sources.push_back(tile);
+            }
+        }
+    }
+    road_route(sources, map_grid_width() * 2, distance);
+}
+
+bool reference_governor_t::lay_connector(reference_playthrough_t& ref, const std::vector<tile2i>& starts,
+  const std::vector<int16_t>& on_roads) {
+    const int reach = _rules.workforce.reach;
+    std::vector<int16_t> steps(GRID_SIZE_TOTAL, -1);
+    std::vector<int> parent(GRID_SIZE_TOTAL, -1);
+    std::vector<tile2i> open = starts;
+    for (const tile2i& start : starts) {
+        steps[start.grid_offset()] = 0;
+    }
+    tile2i target = tile2i::invalid;
+    for (size_t i = 0; i < open.size() && !target.valid(); ++i) {
+        const tile2i tile = open[i];
+        const int next = steps[tile.grid_offset()] + 1;
+        if (next > reach) {
+            continue;
+        }
+        for (const vec2i side : governor_ground_t::SIDES) {
+            const tile2i at(tile.x() + side.x, tile.y() + side.y);
+            if (!governor_ground_t::inside(at) || steps[at.grid_offset()] >= 0) {
+                continue;
+            }
+            const bool road = governor_ground_t::road(at);
+            if (!road && (!governor_ground_t::clear(at) || _districts.reserved(at))) {
+                continue;
+            }
+            steps[at.grid_offset()] = next;
+            parent[at.grid_offset()] = tile.grid_offset();
+            open.push_back(at);
+            const int by_road = on_roads[at.grid_offset()];
+            if (road && housed_road(at) && (by_road < 0 || by_road > next + 2)
+                && std::find(_failed_links.begin(), _failed_links.end(), at) == _failed_links.end()) {
+                target = at;
+                break;
+            }
+        }
+    }
+    if (!target.valid()) {
+        return false;
+    }
+    std::vector<tile2i> path;
+    for (int offset = target.grid_offset(); offset >= 0 && steps[offset] > 0; offset = parent[offset]) {
+        const tile2i tile(offset);
+        if (!governor_ground_t::road(tile)) {
+            path.push_back(tile);
+        }
+    }
+    if (path.empty()) {
+        return false;
+    }
+    const bool laid = ref.lay_road(path);
+    if (!laid) {
+        _failed_links.push_back(target);
+    }
+    report(ref, "workforce", "connector %d tiles to %d,%d by_road=%d %s", (int)path.size(), target.x(), target.y(),
+      (int)on_roads[target.grid_offset()], laid ? "laid" : "gaps");
+    return true;
+}
+
+bool reference_governor_t::route_lot(reference_playthrough_t& ref, const std::vector<tile2i>& route, tile2i& placed) {
+    if (!affordable(BUILDING_HOUSE_VACANT_LOT, lot_reserve())) {
+        return false;
+    }
+    for (const tile2i& road : route) {
+        for (int dy = -1; dy <= 1; ++dy) {
+            for (int dx = -1; dx <= 1; ++dx) {
+                const tile2i at(road.x() + dx, road.y() + dy);
+                if (!governor_ground_t::inside(at) || !governor_ground_t::clear(at) || governor_ground_t::road(at)
+                    || _districts.reserved(at) || lost_site(at)) {
+                    continue;
+                }
+                if (ref.place_building_at(BUILDING_HOUSE_VACANT_LOT, at)) {
+                    placed = at;
+                    report(ref, "workforce", "lot at %d,%d on route", at.x(), at.y());
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+void reference_governor_t::check_workforce(reference_playthrough_t& ref) {
+    const governor_workforce_rules_t& rules = _rules.workforce;
+    if (!rules.unstaffed_days || !rules.reach) {
+        return;
+    }
+    std::vector<unstaffed_t> seen;
+    buildings_valid_do([&](building& b) {
+        if (!b.is_main() || b.max_workers <= 0 || b.num_workers || b.houses_covered || !b.has_road_access
+            || b.is_floodplain_farm() || b.dcast_house()) {
+            return;
+        }
+        const auto known
+          = std::find_if(_unstaffed.begin(), _unstaffed.end(), [&](const unstaffed_t& it) { return it.bid == b.id; });
+        seen.push_back(known != _unstaffed.end() ? *known : unstaffed_t{b.id, _day, 0, false, {}});
+    });
+    _unstaffed = seen;
+    for (unstaffed_t& lonely : _unstaffed) {
+        if (_day - lonely.since < rules.unstaffed_days || ref.built_today()) {
+            continue;
+        }
+        building* b = building_get(lonely.bid);
+        const std::vector<tile2i> starts = access_roads(*b);
+        if (starts.empty()) {
+            continue;
+        }
+        std::vector<int16_t> on_roads;
+        const std::vector<tile2i> route = road_route(starts, rules.reach, on_roads);
+        const bool houses = std::any_of(route.begin(), route.end(), [&](tile2i tile) { return housed_road(tile); });
+        std::vector<int16_t> all_roads;
+        road_route(starts, map_grid_width() * 2, all_roads);
+        pcstr kind = houses ? "route_bias" : "no_houses";
+        lonely.since = _day + rules.retry_days - rules.unstaffed_days;
+        if (lay_connector(ref, starts, all_roads)) {
+            report(ref, "workforce", "%s %s at %d,%d action=connector", kind, e_building_type_tokens.name(b->type),
+              b->tile.x(), b->tile.y());
+            return;
+        }
+        const int settled = (int)std::count_if(lonely.homes.begin(), lonely.homes.end(), [](tile2i home) {
+            building* lot = building_get(map_building_at(home));
+            building_house* house = lot && lot->is_valid() ? lot->dcast_house() : nullptr;
+            return house && house->house_population() > 0;
+        });
+        tile2i placed = tile2i::invalid;
+        if (settled < rules.route_lots && (int)lonely.homes.size() - settled < 2 && route_lot(ref, route, placed)) {
+            lonely.homes.push_back(placed);
+            lonely.lots = settled;
+            report(ref, "workforce", "%s %s at %d,%d action=lot %d/%d", kind, e_building_type_tokens.name(b->type),
+              b->tile.x(), b->tile.y(), lonely.lots, rules.route_lots);
+            return;
+        }
+        if (rules.unreachable && std::find(_unreachable.begin(), _unreachable.end(), b->tile) == _unreachable.end()) {
+            _unreachable.push_back(b->tile);
+        }
+        if (!lonely.reported) {
+            lonely.reported = true;
+            report(ref, "workforce", "%s %s at %d,%d action=unreachable", kind, e_building_type_tokens.name(b->type),
+              b->tile.x(), b->tile.y());
+        }
+    }
 }
