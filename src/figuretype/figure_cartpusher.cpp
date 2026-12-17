@@ -644,7 +644,8 @@ void figure_cartpusher::update_animation() {
     const bool on_ferry_lane = map_terrain_is(off, TERRAIN_FERRY_ROUTE)
         || map_terrain_is_near_ferry_route(off, 1);
     // Ferry lanes are roads-over-water: walk, don't swim. Swim only on free water.
-    const bool on_open_water = map_terrain_is(off, TERRAIN_WATER) && !on_ferry_lane;
+    const bool on_open_water
+      = map_terrain_is(off, TERRAIN_WATER) && !map_terrain_is(off, TERRAIN_ROAD) && !on_ferry_lane;
 
     xstring animkey;
     if (!moved) {
