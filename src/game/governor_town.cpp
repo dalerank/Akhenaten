@@ -10,6 +10,8 @@
 #include "grid/terrain.h"
 #include "scenario/scenario.h"
 
+#include <algorithm>
+
 int governor_farming_t::farms() const {
     int count = 0;
     for (const e_building_type type : _rules.farms) {
@@ -21,11 +23,15 @@ int governor_farming_t::farms() const {
 e_building_type governor_farming_t::next_farm() const {
     e_building_type best = BUILDING_NONE;
     int fewest = 0;
-    for (const e_building_type type : _rules.farms) {
+    int best_share = 1;
+    for (size_t i = 0; i < _rules.farms.size(); ++i) {
+        const e_building_type type = _rules.farms[i];
         const int count = city_building_stats().count_total(type);
-        if (scenario().building_allowed(type) && (best == BUILDING_NONE || count < fewest)) {
+        const int share = i < _rules.shares.size() ? std::max(1, _rules.shares[i]) : 1;
+        if (scenario().building_allowed(type) && (best == BUILDING_NONE || count * best_share < fewest * share)) {
             best = type;
             fewest = count;
+            best_share = share;
         }
     }
     return best;

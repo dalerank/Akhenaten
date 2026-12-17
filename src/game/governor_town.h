@@ -53,9 +53,10 @@ struct governor_farming_rules_t {
     int days;
     int funds;
     svector<e_building_type, 8> farms;
+    svector<int, 8> shares;
 };
 ANK_CONFIG_STRUCT(governor_farming_rules_t, farm_people, people_ahead, max_farms, camp_farms, camp_radius, link,
-  link_cost, days, funds, farms)
+  link_cost, days, funds, farms, shares)
 
 class governor_farming_t {
 public:
