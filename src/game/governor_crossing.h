@@ -4,6 +4,7 @@
 #include "core/point.h"
 #include "game/governor_ground.h"
 
+#include <functional>
 #include <vector>
 
 struct governor_crossing_rules_t {
@@ -11,8 +12,10 @@ struct governor_crossing_rules_t {
     int max_road;
     int tries;
     int guard_people;
+    int sources;
+    int source_funds;
 };
-ANK_CONFIG_STRUCT(governor_crossing_rules_t, land_per_100, max_road, tries, guard_people)
+ANK_CONFIG_STRUCT(governor_crossing_rules_t, land_per_100, max_road, tries, guard_people, sources, source_funds)
 
 class governor_crossing_t {
 public:
@@ -26,6 +29,8 @@ public:
     explicit governor_crossing_t(const governor_crossing_rules_t& rules) : _rules(rules) {}
 
     std::vector<site_t> sites(governor_ground_t& ground, tile2i entry, int people);
+    std::vector<site_t> toward(governor_ground_t& ground, const std::function<bool(tile2i)>& wanted,
+      const std::function<bool(tile2i)>& known);
 
 private:
     struct land_t {
@@ -34,8 +39,11 @@ private:
         int sum_y = 0;
     };
 
+    using far_cost_t = std::function<int(int land, tile2i road)>;
+
     void chart();
     int land_beside(tile2i site, tile2i& road) const;
+    std::vector<site_t> crossings(governor_ground_t& ground, const far_cost_t& far_cost);
 
     const governor_crossing_rules_t& _rules;
     std::vector<int16_t> _owner;

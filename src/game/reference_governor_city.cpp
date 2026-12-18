@@ -141,14 +141,57 @@ tile2i reference_governor_t::city_center() const {
 }
 
 governor_ground_t& reference_governor_t::ground_near(tile2i tile) {
-    for (int dy = -1; dy <= 1; ++dy) {
-        for (int dx = -1; dx <= 1; ++dx) {
-            if (_ground.reachable(tile2i(tile.x() + dx, tile.y() + dy))) {
-                return _ground;
+    const auto near = [tile](const governor_ground_t& ground) {
+        for (int dy = -1; dy <= 1; ++dy) {
+            for (int dx = -1; dx <= 1; ++dx) {
+                if (ground.reachable(tile2i(tile.x() + dx, tile.y() + dy))) {
+                    return true;
+                }
             }
+        }
+        return false;
+    };
+    if (near(_ground)) {
+        return _ground;
+    }
+    for (shore_t& shore : _shores) {
+        if (near(shore.ground)) {
+            return shore.ground;
         }
     }
     return _outskirts;
+}
+
+bool reference_governor_t::known_land(tile2i tile) const {
+    return _ground.reachable(tile) || _outskirts.reachable(tile)
+           || std::any_of(_shores.begin(), _shores.end(),
+             [&](const shore_t& shore) { return shore.ground.reachable(tile); });
+}
+
+bool reference_governor_t::place_ferry(reference_playthrough_t& ref, const governor_crossing_t::site_t& site,
+  governor_ground_t& ground) {
+    tile2i from = tile2i::invalid;
+    ground.link(site.near_bank, 2, from);
+    const std::vector<tile2i> road = ground.path(from);
+    reference_row_t row = {};
+    row.type = BUILDING_FERRY;
+    row.x = site.near_bank.x();
+    row.y = site.near_bank.y();
+    row.x2 = site.far_bank.x();
+    row.y2 = site.far_bank.y();
+    reference_playthrough_t::row_state state = {};
+    const bool ready = ref.enter_build_mode(BUILDING_FERRY);
+    const xstring err = ready ? ref.place_building(row, state) : xstring("not_allowed");
+    ref.exit_build_mode();
+    if (!err.empty()) {
+        report(ref, "crossing", "refused %d,%d %d,%d %s", row.x, row.y, row.x2, row.y2, err.c_str());
+        return false;
+    }
+    ref.lay_road(road);
+    ref.lay_road({site.road});
+    report(ref, "crossing", "ferry %d,%d to %d,%d road=%d funds=%d", row.x, row.y, row.x2, row.y2, (int)road.size(),
+      city_finance().treasury());
+    return true;
 }
 
 void reference_governor_t::cross_water(reference_playthrough_t& ref) {
@@ -158,47 +201,63 @@ void reference_governor_t::cross_water(reference_playthrough_t& ref) {
     governor_crossing_t crossing(_rules.crossing);
     const int people = governor_site_t(_rules.site).population_target();
     for (const governor_crossing_t::site_t& site : crossing.sites(_outskirts, entry, people)) {
-        tile2i from = tile2i::invalid;
-        _outskirts.link(site.near_bank, 2, from);
-        const std::vector<tile2i> road = _outskirts.path(from);
-        reference_row_t row = {};
-        row.type = BUILDING_FERRY;
-        row.x = site.near_bank.x();
-        row.y = site.near_bank.y();
-        row.x2 = site.far_bank.x();
-        row.y2 = site.far_bank.y();
-        reference_playthrough_t::row_state state = {};
-        const bool ready = ref.enter_build_mode(BUILDING_FERRY);
-        const xstring err = ready ? ref.place_building(row, state) : xstring("not_allowed");
-        ref.exit_build_mode();
-        if (!err.empty()) {
-            report(ref, "crossing", "refused %d,%d %d,%d %s", row.x, row.y, row.x2, row.y2, err.c_str());
-            continue;
+        if (place_ferry(ref, site, _outskirts)) {
+            _landing = site.road;
+            _ferry = {site.near_bank, site.far_bank};
+            _ground.survey(_landing);
+            return;
         }
-        ref.lay_road(road);
-        ref.lay_road({site.road});
-        _landing = site.road;
-        _ferry = {site.near_bank, site.far_bank};
-        _ground.survey(_landing);
-        report(ref, "crossing", "ferry %d,%d to %d,%d road=%d funds=%d", row.x, row.y, row.x2, row.y2, (int)road.size(),
-          city_finance().treasury());
-        return;
     }
 }
 
-void reference_governor_t::keep_ferry(reference_playthrough_t& ref) {
-    if (!_landing.valid()) {
-        return;
+bool reference_governor_t::cross_to_source(reference_playthrough_t& ref, e_building_type type,
+  const std::function<bool(tile2i)>& fits) {
+    if ((int)_shores.size() >= _rules.crossing.sources || !_ground.surveyed()
+        || !affordable(BUILDING_FERRY, _rules.crossing.source_funds)
+        || !affordable(type, _rules.crossing.source_funds)) {
+        return false;
     }
+    governor_crossing_t crossing(_rules.crossing);
+    const std::vector<governor_crossing_t::site_t> sites
+      = crossing.toward(_ground, fits, [this](tile2i tile) { return known_land(tile); });
+    for (const governor_crossing_t::site_t& site : sites) {
+        if (place_ferry(ref, site, _ground)) {
+            shore_t shore{{site.near_bank, site.far_bank}, site.road};
+            shore.ground.survey(site.road);
+            _shores.push_back(std::move(shore));
+            report(ref, "crossing", "source %s across %d,%d", e_building_type_tokens.name(type), site.road.x(),
+              site.road.y());
+            return true;
+        }
+    }
+    if (!sites.empty()) {
+        report(ref, "crossing", "no_ferry for %s", e_building_type_tokens.name(type));
+    }
+    return false;
+}
+
+void reference_governor_t::keep_ferries(reference_playthrough_t& ref) {
+    if (_landing.valid()) {
+        keep_ferry(ref, _ferry);
+    }
+    for (const shore_t& shore : _shores) {
+        if (ref.built_today()) {
+            return;
+        }
+        keep_ferry(ref, shore.ferry);
+    }
+}
+
+void reference_governor_t::keep_ferry(reference_playthrough_t& ref, const std::array<tile2i, 2>& ferry) {
     const auto landing_at = [](tile2i tile) {
         const building* b = building_get(map_building_at(tile));
         return b && b->is_valid() && b->type == BUILDING_FERRY ? (int)b->id : 0;
     };
-    const int near_id = landing_at(_ferry[0]);
-    const int far_id = landing_at(_ferry[1]);
+    const int near_id = landing_at(ferry[0]);
+    const int far_id = landing_at(ferry[1]);
     if (!near_id || !far_id) {
-        const tile2i standing = near_id ? _ferry[0] : _ferry[1];
-        const tile2i missing = near_id ? _ferry[1] : _ferry[0];
+        const tile2i standing = near_id ? ferry[0] : ferry[1];
+        const tile2i missing = near_id ? ferry[1] : ferry[0];
         reference_row_t row = {};
         row.type = BUILDING_FERRY;
         row.x = standing.x();
@@ -228,7 +287,7 @@ void reference_governor_t::keep_ferry(reference_playthrough_t& ref) {
     if (city_population().current < _rules.crossing.guard_people) {
         return;
     }
-    for (const tile2i& landing : _ferry) {
+    for (const tile2i& landing : ferry) {
         if (!covered(landing, BUILDING_ARCHITECT_POST, _rules.collapse_cover_radius)
             && place_linked(ref, {BUILDING_ARCHITECT_POST, landing, _rules.collapse_cover_radius - 1, _rules.town.link,
                                    _rules.town.link_cost})) {
@@ -315,7 +374,7 @@ void reference_governor_t::check_districts(reference_playthrough_t& ref) {
         plan_districts(ref);
         _opened_districts = std::min<int>(1, (int)_districts.all().size());
     }
-    keep_ferry(ref);
+    keep_ferries(ref);
     for (int i = 0; i < _opened_districts && !ref.built_today(); ++i) {
         build_streets(ref, _districts.all()[i]);
         if (!ref.built_today()) {

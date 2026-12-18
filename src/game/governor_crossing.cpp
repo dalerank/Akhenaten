@@ -8,6 +8,7 @@
 #include "scenario/scenario.h"
 
 #include <algorithm>
+#include <deque>
 
 static constexpr int16_t NO_LAND = -1;
 static constexpr int FERRY_SIZE = 2;
@@ -87,6 +88,55 @@ std::vector<governor_crossing_t::site_t> governor_crossing_t::sites(governor_gro
     if (home >= wanted || widest == home) {
         return found;
     }
+    return crossings(ground, [&](int owner, tile2i road) {
+        const land_t& land = _lands[owner];
+        if (land.tiles != widest || ground.reachable(road)) {
+            return -1;
+        }
+        return calc_maximum_distance(road, tile2i(land.sum_x / land.tiles, land.sum_y / land.tiles));
+    });
+}
+
+std::vector<governor_crossing_t::site_t> governor_crossing_t::toward(governor_ground_t& ground,
+  const std::function<bool(tile2i)>& wanted, const std::function<bool(tile2i)>& known) {
+    std::vector<site_t> found;
+    if (!scenario().building_allowed(BUILDING_FERRY)) {
+        return found;
+    }
+    chart();
+    std::vector<int16_t> steps(GRID_SIZE_TOTAL, NO_LAND);
+    std::deque<tile2i> open;
+    for (int y = 0; y < map_grid_height(); ++y) {
+        for (int x = 0; x < map_grid_width(); ++x) {
+            const tile2i tile(x, y);
+            if (governor_ground_t::inside(tile) && _owner[tile.grid_offset()] != NO_LAND && !known(tile)
+                && wanted(tile)) {
+                steps[tile.grid_offset()] = 0;
+                open.push_back(tile);
+            }
+        }
+    }
+    if (open.empty()) {
+        return found;
+    }
+    while (!open.empty()) {
+        const tile2i tile = open.front();
+        open.pop_front();
+        for (const vec2i side : governor_ground_t::SIDES) {
+            const tile2i next(tile.x() + side.x, tile.y() + side.y);
+            if (governor_ground_t::inside(next) && steps[next.grid_offset()] == NO_LAND
+                && _owner[next.grid_offset()] == _owner[tile.grid_offset()]) {
+                steps[next.grid_offset()] = steps[tile.grid_offset()] + 1;
+                open.push_back(next);
+            }
+        }
+    }
+    return crossings(ground, [&](int, tile2i road) { return known(road) ? NO_LAND : (int)steps[road.grid_offset()]; });
+}
+
+std::vector<governor_crossing_t::site_t> governor_crossing_t::crossings(governor_ground_t& ground,
+  const far_cost_t& far_cost) {
+    std::vector<site_t> found;
     ground.spread([](tile2i) { return false; });
     const auto& ferry = building_ferry::current_params();
     for (int y = 0; y < map_grid_height(); ++y) {
@@ -125,12 +175,11 @@ std::vector<governor_crossing_t::site_t> governor_crossing_t::sites(governor_gro
                         continue;
                     }
                     const int owner = land_beside(far_bank, road);
-                    if (owner == NO_LAND || _lands[owner].tiles != widest || ground.reachable(road)) {
+                    const int beyond = owner == NO_LAND ? NO_LAND : far_cost(owner, road);
+                    if (beyond < 0) {
                         continue;
                     }
-                    const land_t& land = _lands[owner];
-                    const tile2i middle(land.sum_x / land.tiles, land.sum_y / land.tiles);
-                    found.push_back({near_bank, far_bank, road, length + along + calc_maximum_distance(road, middle)});
+                    found.push_back({near_bank, far_bank, road, length + along + beyond});
                 }
             }
         }

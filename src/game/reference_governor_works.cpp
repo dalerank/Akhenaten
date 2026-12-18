@@ -101,12 +101,22 @@ int reference_governor_t::place_works(reference_playthrough_t& ref, e_building_t
         wish.radius = 0;
         wish.link = _rules.works.source_radius;
     }
-    const int bid = place_linked(ref, wish);
-    if (bid || !wish.fits || !_landing.valid()) {
+    int bid = place_linked(ref, wish);
+    if (bid || !wish.fits) {
         return bid;
     }
-    wish.center = city_map().entry_point;
-    return place_linked(ref, wish);
+    if (_landing.valid()) {
+        wish.center = city_map().entry_point;
+        bid = place_linked(ref, wish);
+    }
+    for (size_t i = 0; i < _shores.size() && !bid; ++i) {
+        wish.center = _shores[i].landing;
+        bid = place_linked(ref, wish);
+    }
+    if (!bid && _rules.crossing.sources) {
+        cross_to_source(ref, type, wish.fits);
+    }
+    return bid;
 }
 
 bool reference_governor_t::open_partner(reference_playthrough_t& ref, int id) {
@@ -514,7 +524,7 @@ void reference_governor_t::check_works(reference_playthrough_t& ref) {
         const int bid = place_works(ref, _works.producer, center);
         if (bid) {
             _works_site = building_get(bid)->tile;
-        } else {
+        } else if (!ref.built_today()) {
             bar_works(ref, "no_site");
         }
         return;

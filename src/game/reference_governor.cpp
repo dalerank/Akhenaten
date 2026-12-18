@@ -100,6 +100,7 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _next_roads_day = 0;
     _queue_days = 0;
     _landing = tile2i::invalid;
+    _shores.clear();
     _surveyed = false;
     _works = {};
     _works_site = tile2i::invalid;

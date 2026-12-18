@@ -224,6 +224,9 @@ private:
     std::vector<tile2i> find_docks(reference_playthrough_t& ref);
     tile2i main_dock() const { return _docks.empty() ? tile2i::invalid : _docks.front(); }
     void cross_water(reference_playthrough_t& ref);
+    bool place_ferry(reference_playthrough_t& ref, const governor_crossing_t::site_t& site, governor_ground_t& ground);
+    bool cross_to_source(reference_playthrough_t& ref, e_building_type type, const std::function<bool(tile2i)>& fits);
+    bool known_land(tile2i tile) const;
     tile2i city_center() const;
     governor_ground_t& ground_near(tile2i tile);
     bool wants_lots() const;
@@ -236,7 +239,8 @@ private:
     int place_linked(reference_playthrough_t& ref, const placement_t& wish);
     int place_close(reference_playthrough_t& ref, e_building_type type, tile2i center, int radius);
     int place_linked(reference_playthrough_t& ref, const placement_t& wish, e_road_care care, bool lanes);
-    void keep_ferry(reference_playthrough_t& ref);
+    void keep_ferries(reference_playthrough_t& ref);
+    void keep_ferry(reference_playthrough_t& ref, const std::array<tile2i, 2>& ferry);
     tile2i nearest_source(tile2i middle) const;
     void check_works(reference_playthrough_t& ref);
     void keep_works(reference_playthrough_t& ref);
@@ -340,6 +344,12 @@ private:
     governor_ground_t _outskirts;
     tile2i _landing = tile2i::invalid;
     std::array<tile2i, 2> _ferry;
+    struct shore_t {
+        std::array<tile2i, 2> ferry;
+        tile2i landing;
+        governor_ground_t ground;
+    };
+    std::vector<shore_t> _shores;
     struct hamlet_t {
         tile2i work;
         tile2i home;

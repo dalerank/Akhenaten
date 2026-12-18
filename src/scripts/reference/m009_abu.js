@@ -53,6 +53,8 @@ reference_mission9 {
             max_road: 20
             tries: 20
             guard_people: 60
+            sources: 1
+            source_funds: 300
         }
         district: {
             inner: 4
