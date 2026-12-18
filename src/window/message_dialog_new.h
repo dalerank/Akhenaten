@@ -100,6 +100,8 @@ namespace ui {
         virtual void draw_city_message_text(const lang_message& msg);
 
         xstring resolve_message_body(const lang_message& msg) const;
+        virtual void apply_message_size(const lang_message& msg);
+        static int message_picture_id(const lang_message& msg);
         static bstring256 normalize_video_path(pcstr raw);
         static bstring256 resolve_message_video_path(const lang_message& msg);
         void apply_video_ui(bool enabled);

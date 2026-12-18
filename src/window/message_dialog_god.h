@@ -11,6 +11,7 @@ namespace ui {
         virtual void draw_city_message_text(const lang_message& msg) override;
         virtual void init_data(xstring text_id, int message_id, void (*background_callback)(void)) override;
         virtual void archive_load(archive arch) override;
+        virtual void apply_message_size(const lang_message& msg) override {}
 
         e_god god;
         uint16_t background_img;

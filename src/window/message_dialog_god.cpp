@@ -1,6 +1,8 @@
 #include "message_dialog_god.h"
 
 #include "city/city_message.h"
+#include "core/color.h"
+#include "graphics/elements/ui.h"
 #include "graphics/image.h"
 #include "core/image_groups.h"
 #include "game/localization.h"
@@ -11,7 +13,6 @@
 
 
 void ui::message_dialog_god::draw_foreground(UiFlags flags) {
-    const size_t dialog_commands = ui::command_mark();
     message_dialog_base::draw_foreground(flags);
 
     const lang_message& msg = localization().message(text_id);
@@ -20,21 +21,21 @@ void ui::message_dialog_god::draw_foreground(UiFlags flags) {
 
     assert(god != GOD_UNKNOWN);
 
-    const xstring god_name = e_god_short_tokens.name((e_god_short)god);
-    const uint16_t imgid = god_images[god_name].first_img();
-    const image_t *img = image_get(imgid);
+    int imgid = message_picture_id(msg);
+    if (!imgid) {
+        const xstring god_name = e_god_short_tokens.name((e_god_short)god);
+        imgid = god_images[god_name].first_img();
+    }
 
+    const vec2i area_pos = pos + ui["god_image_area"].pos;
+    const vec2i area_size = ui["god_image_area"].pxsize();
+    ui::draw::rect(area_pos + vec2i{-1, -1}, area_size + vec2i{2, 2}, COLOR_BLACK);
+
+    const image_t* img = image_get(imgid);
     if (img) {
-        vec2i area_pos = ui["god_image_area"].pos;
-        vec2i area_size = ui["god_image_area"].pxsize();
-
-        vec2i area_abs_pos = pos + area_pos;
-        int image_x = area_abs_pos.x + (area_size.x - img->width) / 2;
-        int image_y = area_abs_pos.y + (area_size.y - img->height) / 2;
-
-        const size_t god_commands = ui::command_mark();
+        const int image_x = area_pos.x + (area_size.x - img->width) / 2;
+        const int image_y = area_pos.y + (area_size.y - img->height) / 2;
         ui::image_abs(imgid, {image_x, image_y});
-        ui::move_commands_below(god_commands, dialog_commands);
     }
 }
 

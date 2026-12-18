@@ -119,19 +119,19 @@ message_dialog_window_god {
     help_id: ""
 
     god_images {
-        osiris { pack:PACK_UNLOADED, id:16, offset:18 }
-        ra     { pack:PACK_UNLOADED, id:16, offset:19 }
+        osiris { pack:PACK_UNLOADED, id:16, offset:23 }
+        ra     { pack:PACK_UNLOADED, id:16, offset:22 }
         seth   { pack:PACK_UNLOADED, id:16, offset:20 }
-        bast   { pack:PACK_UNLOADED, id:16, offset:21 }
-        ptah   { pack:PACK_UNLOADED, id:16, offset:22 }
+        bast   { pack:PACK_UNLOADED, id:16, offset:19 }
+        ptah   { pack:PACK_UNLOADED, id:16, offset:21 }
     }
 
     ui : baseui(message_dialog_window_general, {
         background     : outer_panel({size: [30, 28]}) 
-        title          : text({margin{ bottom:-36 }, size [px(30), 20], align: "center", font: FONT_NORMAL_BLACK_ON_LIGHT})
-        god_image_area : dummy({ margin{ top:px(2) }, size [px(29), px(10)]})
-        content_panel  : inner_panel({ margin{ left:8, bottom:-px(14) }, size [29, 11]})
-        content_text   : text({ margin{ left:16, bottom:-px(13) }, size [px(28), px(12)], font: FONT_NORMAL_WHITE_ON_DARK, rich: true, clip_area: true})
+        title          : text({pos [8, 414], size [464, 20], align: "center", font: FONT_NORMAL_BLACK_ON_LIGHT})
+        god_image_area : dummy({pos [8, 8], size [466, 239]})
+        content_panel  : inner_panel({pos [8, 245], size [29, 10]})
+        content_text   : text({pos [16, 253], size [448, 148], font: FONT_NORMAL_WHITE_ON_DARK, rich: true, clip_area: true})
     })
 }
 

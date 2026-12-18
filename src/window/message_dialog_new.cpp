@@ -147,16 +147,7 @@ void ui::message_dialog_base::init_data(xstring text_id, int message_id, void (*
     ui["subtitle"].enabled = !subtitle_text.empty();
     ui["subtitle"] = subtitle_text;
 
-    if (msg.size.x > 0) {
-        ui["background"].size = msg.size;
-        ui["content_panel"].size = { msg.size.x - 4, msg.size.y - 6 };
-        ui["content_text"].size = { (msg.size.x - 3) * 16, (msg.size.y - 6) * 16 };
-        ui["title"].size.x = msg.size.x * 16;
-        pos = {
-            (screen_width() - msg.size.x * 16) / 2,
-            (screen_height() - msg.size.y * 16) / 2
-        };
-    }
+    apply_message_size(msg);
 
     if (is_eventmsg && !title_text.empty()) {
         ui["title"] = title_text;
@@ -239,6 +230,32 @@ void ui::message_dialog_base::init_data(xstring text_id, int message_id, void (*
         ui["bottom_text"] = opened;
     }
     logs::info("Message video: playing '%s' for '%s'", opened, text_id.c_str());
+}
+
+void ui::message_dialog_base::apply_message_size(const lang_message& msg) {
+    if (msg.size.x <= 0) {
+        return;
+    }
+
+    ui["background"].size = msg.size;
+    ui["content_panel"].size = {msg.size.x - 4, msg.size.y - 6};
+    ui["content_text"].size = {(msg.size.x - 3) * 16, (msg.size.y - 6) * 16};
+    ui["title"].size.x = msg.size.x * 16;
+    pos = {(screen_width() - msg.size.x * 16) / 2, (screen_height() - msg.size.y * 16) / 2};
+}
+
+int ui::message_dialog_base::message_picture_id(const lang_message& msg) {
+    pcstr video = msg.video.text.c_str();
+    if (!video || video[0] != '@') {
+        return 0;
+    }
+
+    const int index = atoi(video + 1);
+    const int first = image_id_from_group(GROUP_MESSAGE_PICTURES);
+    if (index <= 0 || first < 0) {
+        return 0;
+    }
+    return first + index - 1;
 }
 
 bstring256 ui::message_dialog_base::normalize_video_path(pcstr raw) {
