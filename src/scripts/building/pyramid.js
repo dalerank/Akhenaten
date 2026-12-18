@@ -26,7 +26,6 @@ building_small_stepped_pyramid {
       stair_0_5 { path:"stepped_pyramid/stepped_pyramid_00114" }
       stair_0_6 { path:"stepped_pyramid/stepped_pyramid_00115" }
     }
-    build_menu_text : "Small Stepped Pyramid"
     building_size : 2
     info_title_id [198, 8]
     fire_proof :  true
@@ -167,7 +166,6 @@ building_small_stepped_pyramid {
       stair_0_5 { path:"stepped_pyramid/stepped_pyramid_00114" }
       stair_0_6 { path:"stepped_pyramid/stepped_pyramid_00115" }
     }
-    build_menu_text : "Medium Stepped Pyramid"
     building_size : 2
     info_title_id [198, 9]
     fire_proof :  true
@@ -372,7 +370,6 @@ building_small_stepped_pyramid {
       basement { path:"stepped_pyramid/pyramid_phase_one_00058" }
       enter { path:"pharaoh_general/plazatiles_00064"}
     }
-    build_menu_text : "Large Stepped Pyramid"
     building_size : 2
     info_title_id [198, 10]
     fire_proof :  true
@@ -470,7 +467,6 @@ building_small_stepped_pyramid {
       stair_0_5 { path:"stepped_pyramid/stepped_pyramid_00114" }
       stair_0_6 { path:"stepped_pyramid/stepped_pyramid_00115" }
     }
-    build_menu_text : "Stepped Pyramid Complex"
     building_size : 2
     info_title_id [198, 11]
     fire_proof :  true
@@ -785,7 +781,6 @@ building_small_stepped_pyramid {
       stair_0_5 { path:"stepped_pyramid/stepped_pyramid_00114" }
       stair_0_6 { path:"stepped_pyramid/stepped_pyramid_00115" }
     }
-    build_menu_text : "Grand Stepped Pyramid Complex"
     building_size : 2
     info_title_id [198, 12]
     fire_proof :  true
@@ -1110,7 +1105,6 @@ building_small_stepped_pyramid {
       basement { path:"bent_pyramid/pyramid_phase_one_00058" }
       enter { path:"pharaoh_general/plazatiles_00064"}
     }
-    build_menu_text : "Small Bent Pyramid"
     building_size : 2
     info_title_id [198, 1]
     fire_proof :  true
@@ -1201,7 +1195,6 @@ building_small_stepped_pyramid {
       stair_0_5 { path:"bent_pyramid/Bent_pyramid_00114" }
       stair_0_6 { path:"bent_pyramid/Bent_pyramid_00115" }
     }
-    build_menu_text : "Medium Bent Pyramid"
     building_size : 2
     info_title_id [198, 2]
     fire_proof :  true
@@ -1290,7 +1283,6 @@ building_small_stepped_pyramid {
       basement { path:"Pyramid/pyramid_phase_one_00058" }
       enter { path:"pharaoh_general/plazatiles_00064"}
     }
-    build_menu_text : "Small Pyramid"
     building_size : 2
     info_title_id [198, 13]
     fire_proof :  true
@@ -1375,7 +1367,6 @@ building_small_stepped_pyramid {
       basement { path:"mudbrick_pyramid/pyramid_phase_one_00058" }
       enter { path:"pharaoh_general/plazatiles_00064"}
     }
-    build_menu_text : "Small Brick Pyramid"
     building_size : 2
     info_title_id [198, 3]
     fire_proof :  true
@@ -1460,7 +1451,6 @@ building_small_stepped_pyramid {
       basement { path:"mudbrick_pyramid/pyramid_phase_one_00058" }
       enter { path:"pharaoh_general/plazatiles_00064"}
     }
-    build_menu_text : "Medium Brick Pyramid"
     building_size : 2
     info_title_id [198, 4]
     fire_proof :  true
@@ -1668,7 +1658,6 @@ building_small_stepped_pyramid {
       basement { path:"mudbrick_pyramid/pyramid_phase_one_00058" }
       enter { path:"pharaoh_general/plazatiles_00064"}
     }
-    build_menu_text : "Large Brick Pyramid"
     building_size : 2
     info_title_id [198, 5]
     fire_proof :  true
@@ -1888,7 +1877,6 @@ building_small_stepped_pyramid {
       // OG image_mausoleum_walkway_b = pack group 8 (58×48), not clear_land.
       complex_walkway { id:8, offset:0 }
     }
-    build_menu_text : "Mudbrick Pyramid Complex"
     building_size : 2
     info_title_id [198, 6]
     fire_proof :  true
@@ -2008,7 +1996,6 @@ building_small_stepped_pyramid {
       enter { path:"pharaoh_general/plazatiles_00064"}
       complex_walkway { id:8, offset:0 }
     }
-    build_menu_text : "Grand Mudbrick Pyramid Complex"
     building_size : 2
     info_title_id [198, 7]
     fire_proof :  true
@@ -2168,9 +2155,8 @@ building_small_stepped_pyramid {
       basement { path:"Pyramid/pyramid_phase_one_00058" }
       enter { path:"pharaoh_general/plazatiles_00064"}
     }
-    build_menu_text : "Medium Pyramid"
     building_size : 2
-    info_title_id [198, 13]
+    info_title_id [198, 14]
     fire_proof :  true
     damage_proof : true
     meta { text_id:178, help_link:"message_true_pyramid" }
@@ -2380,9 +2366,8 @@ building_small_stepped_pyramid {
       stair_0_5 { path:"Pyramid/Pyramid_00114" }
       stair_0_6 { path:"Pyramid/Pyramid_00115" }
     }
-    build_menu_text : "Large Pyramid"
     building_size : 2
-    info_title_id [198, 14]
+    info_title_id [198, 15]
     fire_proof :  true
     damage_proof : true
     meta { text_id:178, help_link:"message_true_pyramid" }
@@ -2606,9 +2591,8 @@ building_small_stepped_pyramid {
       stair_0_5 { path:"Pyramid/Pyramid_00114" }
       stair_0_6 { path:"Pyramid/Pyramid_00115" }
     }
-    build_menu_text : "Pyramid Complex"
     building_size : 2
-    info_title_id [198, 15]
+    info_title_id [198, 16]
     fire_proof :  true
     damage_proof : true
     meta { text_id:178, help_link:"message_true_pyramid" }
@@ -2929,9 +2913,8 @@ building_small_stepped_pyramid {
       stair_0_5 { path:"Pyramid/Pyramid_00114" }
       stair_0_6 { path:"Pyramid/Pyramid_00115" }
     }
-    build_menu_text : "Grand Pyramid Complex"
     building_size : 2
-    info_title_id [198, 16]
+    info_title_id [198, 17]
     fire_proof :  true
     damage_proof : true
     meta { text_id:178, help_link:"message_true_pyramid" }
