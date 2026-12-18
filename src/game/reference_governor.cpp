@@ -98,6 +98,7 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _assets.clear();
     _next_repair_day = 0;
     _next_roads_day = 0;
+    _next_ruins_day = 0;
     _queue_days = 0;
     _landing = tile2i::invalid;
     _shores.clear();
@@ -1032,6 +1033,7 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
         }
         (this->*run)(ref);
     }
+    check_ruins(ref);
     check_funds(ref);
     check_labour(ref);
     check_jobs(ref);

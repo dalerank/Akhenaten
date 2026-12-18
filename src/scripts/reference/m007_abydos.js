@@ -51,6 +51,7 @@ reference_mission7 {
         care: { mood_low: 48, mood_high: 55, tax_floor: 7, tax_step: 2, wages_over: 4, square_radius: 24, square_funds: 1200, festival_funds: 1000, god_low: 45, god_festival_months: 4, god_coverage: 70, temple_funds: 1500, health_risk: 300, health_radius: 8, health_days: 4, request_funds: 300, request_margin: 2, request_radius: 16, request_shortage: 10, retry_days: 16 }
         defend_city: 1
         retarget_distance: 3
+        ruins: { days: 4, funds: 1000, radius: 3, tiles: 16 }
     }
     plan: [
         { month: 0, name: 'road_s1', action: 'road', x: 79, y: 79, x2: 105, y2: 79 },

@@ -16,6 +16,7 @@
 #include "game/governor_site.h"
 #include "game/governor_repair.h"
 #include "game/governor_roads.h"
+#include "game/governor_ruins.h"
 #include "game/governor_supply.h"
 #include "game/governor_town.h"
 #include "game/governor_trade.h"
@@ -94,6 +95,7 @@ struct reference_governor_rules_t {
     governor_repair_rules_t repair;
     governor_roads_rules_t roads;
     governor_army_rules_t army;
+    governor_ruins_rules_t ruins;
     e_building_type temple;
     svector<reference_zone_t, 16> zones;
 };
@@ -105,7 +107,7 @@ ANK_CONFIG_STRUCT(reference_governor_rules_t, fire_cover_radius, collapse_cover_
   services_cooldown, services_radius, services_patience, tax_min_houses, tax_min, tax_max, tax_raise_below,
   tax_lower_above, camps_every, camps_max, camps_min_funds, camps_min_unemployment, camps_radius, hire_reserve,
   hire_food_months, tax_start, care, site, income, beauty, crossing, district, town, farming, workforce, mood, works,
-  supply, storage, repair, roads, army, temple, zones)
+  supply, storage, repair, roads, army, ruins, temple, zones)
 
 class reference_playthrough_t;
 struct reference_row_t;
@@ -275,6 +277,10 @@ private:
     bool lost_site(tile2i tile) const;
     void check_losses(reference_playthrough_t& ref);
     void check_roads(reference_playthrough_t& ref);
+    void check_ruins(reference_playthrough_t& ref);
+    static bool ruin(tile2i tile);
+    int ruin_worth(reference_playthrough_t& ref, tile2i tile) const;
+    std::vector<tile2i> ruin_patch(tile2i seed, int limit) const;
     bool lacks_good(const governor_home_good_t& good) const;
     bool supply(reference_playthrough_t& ref, e_resource resource, int stock);
     bool open_seller(reference_playthrough_t& ref);
@@ -384,6 +390,7 @@ private:
     std::vector<governor_asset_t> _assets;
     int _next_repair_day = 0;
     int _next_roads_day = 0;
+    int _next_ruins_day = 0;
     int _queue_days = 0;
     governor_chain_t _works;
     tile2i _works_site = tile2i::invalid;
