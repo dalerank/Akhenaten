@@ -283,6 +283,14 @@ localization_en = [
   {key:"#tower_gatehouse", text:"Tower Gatehouse"}
   {key:"#building_dike", text:"Dike"}
   {key:"#building_dike_info", text:"Earth embankment for floodplain basin irrigation. Seal a contour around farms to improve yields after the inundation."}
+  {key:"#building_meadow_farm_grain", text:"Grain Meadow Farm"}
+  {key:"#building_meadow_farm_chickpeas", text:"Chickpeas Meadow Farm"}
+  {key:"#building_meadow_farm_lettuce", text:"Lettuce Meadow Farm"}
+  {key:"#building_meadow_farm_pomegranates", text:"Pomegranates Meadow Farm"}
+  {key:"#building_meadow_farm_barley", text:"Barley Meadow Farm"}
+  {key:"#building_meadow_farm_flax", text:"Flax Meadow Farm"}
+  {key:"#building_meadow_farm_henna", text:"Henna Meadow Farm"}
+  {key:"#building_meadow_farm_figs", text:"Figs Meadow Farm"}
   {key:"#terrain_dike_sealed", text:"Sealed basin"}
   {key:"#terrain_dike_breached", text:"No sealed basin adjacent — close a contour around floodplain farms to hold the flood's gift."}
   {key:"#terrain_dike_tiles", text:"tiles"}

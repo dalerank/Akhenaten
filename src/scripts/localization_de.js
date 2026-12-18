@@ -119,6 +119,14 @@ localization_de = [
   {key:"#nilometer_hud_tooltip", text:"Nilometer — nächste Flut und aktuelle Auenphase"}
   {key:"#building_dike", text:"Deich"}
   {key:"#building_dike_info", text:"Erdwall zur Beckenbewässerung auf der Überschwemmungsebene. Schließt einen Kontur um die Felder — höhere Erträge nach der Überschwemmung."}
+  {key:"#building_meadow_farm_grain", text:"Wiesenfarm (Getreide)"}
+  {key:"#building_meadow_farm_chickpeas", text:"Wiesenfarm (Kichererbsen)"}
+  {key:"#building_meadow_farm_lettuce", text:"Wiesenfarm (Salat)"}
+  {key:"#building_meadow_farm_pomegranates", text:"Wiesenfarm (Granatäpfel)"}
+  {key:"#building_meadow_farm_barley", text:"Wiesenfarm (Gerste)"}
+  {key:"#building_meadow_farm_flax", text:"Wiesenfarm (Flachs)"}
+  {key:"#building_meadow_farm_henna", text:"Wiesenfarm (Henna)"}
+  {key:"#building_meadow_farm_figs", text:"Wiesenfarm (Feigen)"}
   {key:"#terrain_dike_sealed", text:"Geschlossenes Becken"}
   {key:"#terrain_dike_breached", text:"Kein geschlossenes Becken daneben — schließt einen Kontur um die Felder, um die Flutgabe zu halten."}
   {key:"#terrain_dike_tiles", text:"Felder"}

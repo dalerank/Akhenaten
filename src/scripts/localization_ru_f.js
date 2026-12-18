@@ -219,6 +219,14 @@ localization_ru_f = [
     { key:"#industry_office_unmothball_all", text:"Возобновить все"}
     { key:"#building_dike", text:"Дамба"}
     { key:"#building_dike_info", text:"Земляной вал для ирригации бассейнов на пойме. Замкните контур вокруг ферм — урожай после разлива будет выше."}
+    { key:"#building_meadow_farm_grain", text:"Луговая ферма зерна"}
+    { key:"#building_meadow_farm_chickpeas", text:"Луговая ферма нута"}
+    { key:"#building_meadow_farm_lettuce", text:"Луговая ферма салата"}
+    { key:"#building_meadow_farm_pomegranates", text:"Луговая ферма гранатов"}
+    { key:"#building_meadow_farm_barley", text:"Луговая ферма ячменя"}
+    { key:"#building_meadow_farm_flax", text:"Луговая ферма льна"}
+    { key:"#building_meadow_farm_henna", text:"Луговая ферма хны"}
+    { key:"#building_meadow_farm_figs", text:"Луговая ферма инжира"}
     { key:"#terrain_dike_sealed", text:"Замкнутый бассейн"}
     { key:"#terrain_dike_breached", text:"Рядом нет замкнутого бассейна — замкните контур вокруг пойменных ферм, чтобы удержать дар разлива."}
     { key:"#terrain_dike_tiles", text:"тайлов"}

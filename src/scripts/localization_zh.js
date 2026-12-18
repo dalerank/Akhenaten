@@ -189,6 +189,14 @@ localization_zh = [
     { key:"#bazaar_waiting_mill_variety", text:"正在等待磨坊的食物种类。" }
     { key:"#building_dike", text:"堤坝" }
     { key:"#building_dike_info", text:"用于洪泛平原盆地灌溉的土堤。沿等高线围合农田，可在洪水后提升产量。" }
+    { key:"#building_meadow_farm_grain", text:"草地农场（谷物）" }
+    { key:"#building_meadow_farm_chickpeas", text:"草地农场（鹰嘴豆）" }
+    { key:"#building_meadow_farm_lettuce", text:"草地农场（生菜）" }
+    { key:"#building_meadow_farm_pomegranates", text:"草地农场（石榴）" }
+    { key:"#building_meadow_farm_barley", text:"草地农场（大麦）" }
+    { key:"#building_meadow_farm_flax", text:"草地农场（亚麻）" }
+    { key:"#building_meadow_farm_henna", text:"草地农场（指甲花）" }
+    { key:"#building_meadow_farm_figs", text:"草地农场（无花果）" }
     { key:"#terrain_dike_sealed", text:"已封闭的盆地" }
     { key:"#terrain_dike_breached", text:"相邻没有封闭盆地 — 请绕洪泛平原农田围合成一圈，以留住洪水的馈赠。" }
     { key:"#terrain_dike_tiles", text:"格" }

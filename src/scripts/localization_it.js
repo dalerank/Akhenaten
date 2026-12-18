@@ -143,6 +143,14 @@ localization_it = [
   {key:"#bazaar_waiting_mill_variety", text:"In attesa della varietà di cibo dal mulino."}
   {key:"#building_dike", text:"Argine"}
   {key:"#building_dike_info", text:"Argine di terra per l'irrigazione a bacino del campo di limo. Chiudi un perimetro attorno alle fattorie per migliorare i raccolti dopo l'inondazione."}
+  {key:"#building_meadow_farm_grain", text:"Fattoria di prato (grano)"}
+  {key:"#building_meadow_farm_chickpeas", text:"Fattoria di prato (ceci)"}
+  {key:"#building_meadow_farm_lettuce", text:"Fattoria di prato (lattuga)"}
+  {key:"#building_meadow_farm_pomegranates", text:"Fattoria di prato (melograni)"}
+  {key:"#building_meadow_farm_barley", text:"Fattoria di prato (orzo)"}
+  {key:"#building_meadow_farm_flax", text:"Fattoria di prato (lino)"}
+  {key:"#building_meadow_farm_henna", text:"Fattoria di prato (henné)"}
+  {key:"#building_meadow_farm_figs", text:"Fattoria di prato (fichi)"}
   {key:"#terrain_dike_sealed", text:"Bacino chiuso"}
   {key:"#terrain_dike_breached", text:"Nessun bacino chiuso adiacente — traccia un perimetro chiuso attorno alle fattorie sul campo di limo per trattenere il dono della piena."}
   {key:"#terrain_dike_tiles", text:"caselle"}

@@ -151,6 +151,14 @@ localization_hu = [
   {key:"#nilometer_hud_tooltip", text:"Nilométer — következő áradás és aktuális ártéri fázis"}
   {key:"#building_dike", text:"Gát"}
   {key:"#building_dike_info", text:"Földsánc az ártéri medence-öntözéshez. Zárd körbe a földeket — jobb termés az áradás után."}
+  {key:"#building_meadow_farm_grain", text:"Réti farm (gabona)"}
+  {key:"#building_meadow_farm_chickpeas", text:"Réti farm (csicseriborsó)"}
+  {key:"#building_meadow_farm_lettuce", text:"Réti farm (saláta)"}
+  {key:"#building_meadow_farm_pomegranates", text:"Réti farm (gránátalma)"}
+  {key:"#building_meadow_farm_barley", text:"Réti farm (árpa)"}
+  {key:"#building_meadow_farm_flax", text:"Réti farm (len)"}
+  {key:"#building_meadow_farm_henna", text:"Réti farm (henna)"}
+  {key:"#building_meadow_farm_figs", text:"Réti farm (füge)"}
   {key:"#terrain_dike_sealed", text:"Zárt medence"}
   {key:"#terrain_dike_breached", text:"Nincs zárt medence mellette — zárd körbe az ártéri farmokat, hogy megmaradjon az áradás ajándéka."}
   {key:"#terrain_dike_tiles", text:"mező"}

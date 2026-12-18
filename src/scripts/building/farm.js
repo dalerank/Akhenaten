@@ -79,7 +79,7 @@ building_meadow_farm_tile_offsets = [
       is_food: true
     }
 
-    build_menu_text : "Grain Meadow Farm"
+    build_menu_text : "#building_meadow_farm_grain"
     info_sound : "Wavs/farm1.wav"
     city_sound : "grain_farm"
 
@@ -173,7 +173,7 @@ building_meadow_farm_tile_offsets = [
       is_food: true
     }
 
-    build_menu_text : "Chickpeas Meadow Farm"
+    build_menu_text : "#building_meadow_farm_chickpeas"
     info_sound : "Wavs/chickfarm.wav"
     city_sound : "chickfarm"
 
@@ -262,7 +262,7 @@ building_meadow_farm_tile_offsets = [
       resource : RESOURCE_LETTUCE
     }
 
-    build_menu_text : "Lettuce Meadow Farm"
+    build_menu_text : "#building_meadow_farm_lettuce"
     info_sound : "Wavs/lettucefarm.wav"
     city_sound : "lettuce_farm"
 
@@ -355,7 +355,7 @@ building_meadow_farm_tile_offsets = [
       resource : RESOURCE_POMEGRANATES
     }
 
-    build_menu_text : "Pomegranates Meadow Farm"
+    build_menu_text : "#building_meadow_farm_pomegranates"
     info_sound : "Wavs/pomfarm.wav"
     city_sound : "fig_farm"
 
@@ -448,7 +448,7 @@ building_meadow_farm_tile_offsets = [
       resource : RESOURCE_BARLEY
     }
 
-    build_menu_text : "Barley Meadow Farm"
+    build_menu_text : "#building_meadow_farm_barley"
     info_sound : "Wavs/barleyfarm.wav"
     city_sound : "grain_farm"
 
@@ -546,7 +546,7 @@ building_meadow_farm_tile_offsets = [
       is_food: true
     }
 
-    build_menu_text : "Flax Meadow Farm"
+    build_menu_text : "#building_meadow_farm_flax"
     info_sound : "Wavs/flaxfarm.wav"
     city_sound : "grain_farm"
 
@@ -637,7 +637,7 @@ building_meadow_farm_tile_offsets = [
       is_industry: true
     }
 
-    build_menu_text : "Henna Meadow Farm"
+    build_menu_text : "#building_meadow_farm_henna"
     info_sound : "Wavs/farm2.wav"
     city_sound : "grain_farm"
 
@@ -723,7 +723,7 @@ building_meadow_farm_figs {
     resource : RESOURCE_FIGS
   }
 
-  build_menu_text : "Figs Meadow Farm"
+  build_menu_text : "#building_meadow_farm_figs"
   info_sound : "Wavs/figs_farm.wav"
     city_sound : "fig_farm"
 
