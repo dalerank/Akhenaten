@@ -26,6 +26,7 @@
 #include "game/reference_playthrough.h"
 #include "grid/routing/routing.h"
 #include "scenario/invasion_auto_resolve.h"
+#include "scenario/scenario_invasion.h"
 #include "scenario/scenario.h"
 
 #include <algorithm>
@@ -34,6 +35,9 @@
 static void reference_governor_subscribe_events() {
     events::subscribe([](event_fire_damage ev) { reference_playthrough().governor().on_damage(ev.bid, true); });
     events::subscribe([](event_collase_damage ev) { reference_playthrough().governor().on_damage(ev.bid, false); });
+    events::subscribe([](event_invasion_warning ev) {
+        reference_playthrough().governor().on_invasion_warning(ev.invasion_id, ev.amount, ev.months_left, ev.route);
+    });
 }
 static events::session_subscriber g_reference_governor_session(&reference_governor_subscribe_events);
 
@@ -107,6 +111,9 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _supplies.clear();
     _goal = 0;
     _hold = 0;
+    _threats.clear();
+    _next_army_day = 0;
+    _armed = false;
 }
 
 void reference_governor_t::stop() {
@@ -276,7 +283,7 @@ void reference_governor_t::check_labor_focus(reference_playthrough_t& ref) {
 }
 
 void reference_governor_t::check_defense(reference_playthrough_t& ref) {
-    if (!_rules.defend_city) {
+    if (!defends()) {
         return;
     }
     std::vector<formation*> enemies;
@@ -1014,6 +1021,7 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
       &reference_governor_t::keep_works, &reference_governor_t::check_works, &reference_governor_t::guard_works,
       &reference_governor_t::check_roads, &reference_governor_t::check_street, &reference_governor_t::check_food,
       &reference_governor_t::check_income, &reference_governor_t::check_housing, &reference_governor_t::check_beauty};
+    check_army(ref);
     for (const job run : jobs) {
         if (one_building_per_day() && ref.built_today()) {
             break;

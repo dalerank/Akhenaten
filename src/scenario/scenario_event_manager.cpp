@@ -1662,6 +1662,8 @@ void post_invasion_warning(const event_ph_t &e, int w, bool popup) {
     const int text = invasion_parent_by_favour(e) ? phrases.low_kingdom : phrases.no_reason;
     message_manager().post_full(popup, invasion_warning_rules()[w].message[invader - EVENT_INVADER_ENEMY], &e,
       e.parent_id, phrases.title, phrases.warnings[w], text, e.event_id, 0);
+    const int months_left = w ? invasion_warning_rules()[w].months_left : e.months_initial;
+    events::emit(event_invasion_warning{e.event_id, e.amount.value, months_left, e.location_fields[0]});
 }
 
 bool invasion_has_formation(int event_id) {

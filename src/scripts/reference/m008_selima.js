@@ -18,6 +18,20 @@ reference_mission8 {
         defend_city: 1
         defend_min_morale: 30
         retarget_distance: 3
+        army: {
+            lead_months: 12
+            strength: 150
+            funds: 300
+            radius: 12
+            reach: 12
+            days: 4
+            retry_days: 16
+            clearance: 3
+            link: 30
+            link_cost: 2
+            weapons: 10
+            forts: [BUILDING_FORT_ARCHERS, BUILDING_FORT_INFANTRY]
+        }
         tax_min: 5
         tax_max: 8
         tax_raise_below: 600

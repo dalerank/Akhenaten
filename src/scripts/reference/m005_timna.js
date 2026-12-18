@@ -15,6 +15,22 @@ reference_mission5 {
         labor_focus_people: 50
         labor_focus_below: 100
         labor_focus_drop: 100
+        defend_min_morale: 30
+        retarget_distance: 3
+        army: {
+            lead_months: 12
+            strength: 150
+            funds: 300
+            radius: 12
+            reach: 12
+            days: 4
+            retry_days: 16
+            clearance: 3
+            link: 30
+            link_cost: 2
+            weapons: 10
+            forts: [BUILDING_FORT_ARCHERS, BUILDING_FORT_INFANTRY]
+        }
         care: {
             mood_low: 62
             mood_high: 70

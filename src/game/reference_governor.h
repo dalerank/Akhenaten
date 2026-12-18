@@ -6,6 +6,7 @@
 #include "core/svector.h"
 #include "core/point.h"
 #include "core/xstring.h"
+#include "game/governor_army.h"
 #include "game/governor_beauty.h"
 #include "game/governor_care.h"
 #include "game/governor_income.h"
@@ -91,6 +92,7 @@ struct reference_governor_rules_t {
     governor_supply_rules_t supply;
     governor_repair_rules_t repair;
     governor_roads_rules_t roads;
+    governor_army_rules_t army;
     e_building_type temple;
     svector<reference_zone_t, 16> zones;
 };
@@ -102,7 +104,7 @@ ANK_CONFIG_STRUCT(reference_governor_rules_t, fire_cover_radius, collapse_cover_
   services_cooldown, services_radius, services_patience, tax_min_houses, tax_min, tax_max, tax_raise_below,
   tax_lower_above, camps_every, camps_max, camps_min_funds, camps_min_unemployment, camps_radius, hire_reserve,
   hire_food_months, tax_start, care, site, income, beauty, crossing, district, town, farming, workforce, mood, works,
-  supply, repair, roads, temple, zones)
+  supply, repair, roads, army, temple, zones)
 
 class reference_playthrough_t;
 struct reference_row_t;
@@ -114,6 +116,7 @@ public:
     void start(const reference_governor_rules_t& rules);
     void stop();
     void on_damage(int bid, bool fire);
+    void on_invasion_warning(int invasion_id, int amount, int months_left, int route);
     void daily(reference_playthrough_t& ref);
     void monthly(reference_playthrough_t& ref);
 
@@ -163,6 +166,18 @@ private:
     void check_labor_focus(reference_playthrough_t& ref);
     void check_monument_export(reference_playthrough_t& ref);
     void check_defense(reference_playthrough_t& ref);
+    bool defends() const;
+    void check_army(reference_playthrough_t& ref);
+    const governor_threat_t* next_threat() const;
+    static int own_soldiers();
+    static int fort_count();
+    e_building_type army_fort() const;
+    tile2i invasion_point(int route) const;
+    tile2i defence_site(const governor_threat_t& threat) const;
+    static void defence_area(e_building_type type, tile2i tile, tile2i& from, tile2i& to);
+    bool crowded(tile2i from, tile2i to) const;
+    int place_defence(reference_playthrough_t& ref, e_building_type type, tile2i site);
+    void arm_infantry(reference_playthrough_t& ref, tile2i site);
     void check_trade(reference_playthrough_t& ref);
     int import_route(e_resource resource) const;
     int monument_missing(e_resource resource) const;
@@ -362,4 +377,7 @@ private:
     int _goal = 0;
     int _hold = 0;
     svector<e_resource, 16> _supplies;
+    std::vector<governor_threat_t> _threats;
+    int _next_army_day = 0;
+    bool _armed = false;
 };

@@ -44,6 +44,13 @@ struct invasion_warning_t {
     int invasion_id;
 };
 
+struct event_invasion_warning {
+    int invasion_id;
+    int amount;
+    int months_left;
+    int route;
+};
+
 struct invasion_opts_t {
     e_attack_faction mode = ATTACK_TYPE_ENEMIES;
     e_enemy_type enemy_type = ENEMY_0_BARBARIAN;

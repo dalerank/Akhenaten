@@ -19,6 +19,20 @@ reference_mission6 {
         defend_city: 1
         defend_min_morale: 30
         retarget_distance: 3
+        army: {
+            lead_months: 12
+            strength: 150
+            funds: 300
+            radius: 12
+            reach: 12
+            days: 4
+            retry_days: 16
+            clearance: 3
+            link: 30
+            link_cost: 2
+            weapons: 10
+            forts: [BUILDING_FORT_ARCHERS, BUILDING_FORT_INFANTRY]
+        }
         trade_priority: 1
         starving_houses: 60
         trade_hold_months: 3
@@ -310,11 +324,6 @@ reference_mission6 {
         { month: 66, name: 'gift_5', action: 'gift', size: 2 },
         { month: 69, name: 'gift_6', action: 'gift', size: 2 },
         { month: 70, name: 'salary_low_2', action: 'set_salary', value: 0 },
-        { month: 36, min_funds: 900, name: 'road_army', action: 'road', x: 29, y: 60, x2: 14, y2: 60 },
-        { month: 36, min_funds: 900, name: 'recruiter', action: 'build', type: BUILDING_RECRUITER, x: 26, y: 61 },
-        { month: 36, min_funds: 900, name: 'fort_archers', action: 'build', type: BUILDING_FORT_ARCHERS, x: 19, y: 62 },
-        { month: 40, min_funds: 1500, name: 'road_fort_e', action: 'road', x: 64, y: 54, x2: 64, y2: 55 },
-        { month: 40, min_funds: 1500, name: 'fort_archers_e', action: 'build', type: BUILDING_FORT_ARCHERS, x: 64, y: 56 },
         { month: 40, min_funds: 1500, name: 'road_temple_s6', action: 'road', x: 74, y: 75, x2: 76, y2: 75 },
         { month: 40, min_funds: 1500, name: 'temple_osiris_s6', action: 'build', type: BUILDING_TEMPLE_OSIRIS, x: 77, y: 73 },
         { month: 40, min_funds: 1500, name: 'booth_s4_w', action: 'build', type: BUILDING_BOOTH, x: 30, y: 64 },
