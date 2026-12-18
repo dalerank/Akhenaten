@@ -44,6 +44,13 @@ reference_mission1 {
             margin: 1
             types: [BUILDING_SHRINE_BAST]
         }
+        storage: {
+            days: 16
+            room: 400
+            granary_room: 400
+            reach: 40
+            funds: 100
+        }
     }
     plan: []
 }

@@ -120,7 +120,7 @@ reference_mission9 {
             hamlet_radius: 10
             hamlet_rebuild_days: 64
             services: [
-                { type: BUILDING_GRANARY, people: 60, every: 1800, funds: 100 },
+                { type: BUILDING_GRANARY, people: 60, funds: 100 },
                 { type: BUILDING_JUGGLER_SCHOOL, people: 300, funds: 500 },
                 { type: BUILDING_TOWN_PALACE, people: 600, funds: 300 },
                 { type: BUILDING_FAMILY_MANSION, people: 700, funds: 450 },
@@ -150,7 +150,6 @@ reference_mission9 {
             horizon: 4
             days: 4
             retry_days: 16
-            yard_producers: 3
             import_stock: 400
             import_months: 4
             home_stock: 400
@@ -175,6 +174,13 @@ reference_mission9 {
             gain: 20
             funds: 200
         }
+        storage: {
+            days: 16
+            room: 400
+            granary_room: 400
+            reach: 40
+            funds: 100
+        }
         repair: {
             days: 4
             credit: 1000
@@ -184,11 +190,9 @@ reference_mission9 {
             people: 800
             food_months: 4
             food_stock: 1200
-            food_yards: 2
             funds: 800
             days: 8
             goods_stock: 800
-            goods_yards: 1
             goods_funds: 1200
         }
         farming: {

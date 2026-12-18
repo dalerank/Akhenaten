@@ -109,6 +109,8 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _next_guard_day = 0;
     _next_supply_day = 0;
     _supplies.clear();
+    _yard_short_days = {};
+    _granary_short_days = 0;
     _goal = 0;
     _hold = 0;
     _threats.clear();
@@ -1007,6 +1009,7 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
     }
     check_mood(ref);
     update_reserve();
+    watch_storage();
     const auto& goals = _rules.works.goals;
     while (_goal < (int)goals.size() && city_resource().yards_stored(goals[_goal].resource) >= goals[_goal].amount) {
         report(ref, "goal", "reached %s %d", resource_name(goals[_goal].resource).c_str(), goals[_goal].amount);

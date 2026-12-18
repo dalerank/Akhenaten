@@ -92,7 +92,6 @@ reference_mission2 {
             horizon: 4
             days: 2
             retry_days: 16
-            yard_producers: 3
             home_stock: 400
             home_plenty: 1200
             radius: 40
@@ -103,6 +102,13 @@ reference_mission2 {
                 { resource: RESOURCE_CLAY, people: 100, every: 150 },
                 { resource: RESOURCE_POTTERY, people: 100, every: 150 },
             ]
+        }
+        storage: {
+            days: 16
+            room: 400
+            granary_room: 400
+            reach: 40
+            funds: 100
         }
         repair: {
             days: 4

@@ -30,7 +30,6 @@ struct governor_trade_rules_t {
     int horizon;
     int days;
     int retry_days;
-    int yard_producers;
     int import_stock;
     int import_months;
     int home_stock;
@@ -57,9 +56,9 @@ struct governor_trade_rules_t {
     svector<governor_stock_goal_t, 4> goals;
 };
 ANK_CONFIG_STRUCT(governor_trade_rules_t, people, unemployment, max_unfilled, funds, horizon, days, retry_days,
-  yard_producers, import_stock, import_months, home_stock, home_plenty, sell_stock, wait_empire, feed_exports,
-  goal_funds, goals_first, export_capacity, opening_margin, radius, source_radius, sail_tiles, opening_reserve,
-  save_people, rich_funds, guard_radius, guard_funds, docks, dock_wait, dock_room, home, goals)
+  import_stock, import_months, home_stock, home_plenty, sell_stock, wait_empire, feed_exports, goal_funds, goals_first,
+  export_capacity, opening_margin, radius, source_radius, sail_tiles, opening_reserve, save_people, rich_funds,
+  guard_radius, guard_funds, docks, dock_wait, dock_room, home, goals)
 
 struct governor_chain_t {
     e_building_type producer = BUILDING_NONE;

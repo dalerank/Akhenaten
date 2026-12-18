@@ -90,6 +90,7 @@ struct reference_governor_rules_t {
     governor_mood_rules_t mood;
     governor_trade_rules_t works;
     governor_supply_rules_t supply;
+    governor_storage_rules_t storage;
     governor_repair_rules_t repair;
     governor_roads_rules_t roads;
     governor_army_rules_t army;
@@ -104,7 +105,7 @@ ANK_CONFIG_STRUCT(reference_governor_rules_t, fire_cover_radius, collapse_cover_
   services_cooldown, services_radius, services_patience, tax_min_houses, tax_min, tax_max, tax_raise_below,
   tax_lower_above, camps_every, camps_max, camps_min_funds, camps_min_unemployment, camps_radius, hire_reserve,
   hire_food_months, tax_start, care, site, income, beauty, crossing, district, town, farming, workforce, mood, works,
-  supply, repair, roads, army, temple, zones)
+  supply, storage, repair, roads, army, temple, zones)
 
 class reference_playthrough_t;
 struct reference_row_t;
@@ -252,7 +253,15 @@ private:
     void bar_works(reference_playthrough_t& ref, pcstr why);
     bool open_partner(reference_playthrough_t& ref, int id);
     bool trade_in(reference_playthrough_t& ref, pcstr action, e_resource resource, int amount);
-    bool build_yard(reference_playthrough_t& ref, e_resource resource, tile2i center, int least = 1);
+    bool build_yard(reference_playthrough_t& ref, e_resource resource, tile2i center);
+    void watch_storage();
+    void check_storage(reference_playthrough_t& ref);
+    static bool flows_in(e_resource resource);
+    static int yard_room(e_resource resource, int& yards);
+    static int granary_room(int& granaries);
+    static int nearest_yard(e_resource resource, tile2i tile);
+    tile2i storage_center(e_resource resource);
+    tile2i far_market() const;
     void check_supply(reference_playthrough_t& ref);
     void balance_home_goods(reference_playthrough_t& ref);
     bool repairs(building& b) const;
@@ -263,15 +272,14 @@ private:
     void check_losses(reference_playthrough_t& ref);
     void check_roads(reference_playthrough_t& ref);
     bool lacks_good(const governor_home_good_t& good) const;
-    bool supply(reference_playthrough_t& ref, e_resource resource, int stock, int yards);
+    bool supply(reference_playthrough_t& ref, e_resource resource, int stock);
     bool open_seller(reference_playthrough_t& ref);
     void supply_monument(reference_playthrough_t& ref);
     static bool sold_to_us(e_resource resource);
     static void stop_import(e_resource resource);
     static int request_stock(e_resource resource);
     int place_works(reference_playthrough_t& ref, e_building_type type, tile2i center);
-    int yards_for(e_resource resource, const governor_ground_t& ground);
-    int producers_on(e_resource resource, const governor_ground_t& ground);
+    int yards_for(e_resource resource, tile2i center);
     tile2i works_center(const governor_chain_t& chain) const;
     static int source_rim(tile2i tile, int size);
     static bool touches_terrain(tile2i tile, int size, int terrain);
@@ -380,4 +388,6 @@ private:
     std::vector<governor_threat_t> _threats;
     int _next_army_day = 0;
     bool _armed = false;
+    std::array<int, RESOURCES_MAX> _yard_short_days = {};
+    int _granary_short_days = 0;
 };

@@ -47,22 +47,17 @@ int reference_governor_t::source_rim(tile2i tile, int size) {
     return count;
 }
 
-int reference_governor_t::yards_for(e_resource resource, const governor_ground_t& ground) {
+int reference_governor_t::yards_for(e_resource resource, tile2i center) {
+    const governor_ground_t& ground = ground_near(center);
     int count = 0;
     buildings_valid_do(
       [&](building& b) {
           building_storage* storage = b.is_main() ? b.dcast_storage() : nullptr;
           count += storage && &ground_near(b.tile) == &ground
+                   && (!_rules.storage.reach || calc_maximum_distance(b.tile, center) <= _rules.storage.reach)
                    && building_storage_get(storage->storage_id())->resource_state[resource] == STORAGE_STATE_ACCEPT;
       },
       BUILDING_STORAGE_YARD);
-    return count;
-}
-
-int reference_governor_t::producers_on(e_resource resource, const governor_ground_t& ground) {
-    int count = 0;
-    buildings_valid_do(
-      [&](building& b) { count += b.is_main() && b.output.resource == resource && &ground_near(b.tile) == &ground; });
     return count;
 }
 
@@ -139,16 +134,14 @@ bool reference_governor_t::trade_in(reference_playthrough_t& ref, pcstr action, 
     return err.empty();
 }
 
-bool reference_governor_t::build_yard(reference_playthrough_t& ref, e_resource resource, tile2i center, int least) {
+bool reference_governor_t::build_yard(reference_playthrough_t& ref, e_resource resource, tile2i center) {
     if (resource == RESOURCE_NONE) {
         return true;
     }
     if (sea_trade(resource) && !_docks.empty()) {
         center = main_dock();
     }
-    const governor_ground_t& ground = ground_near(center);
-    const int wanted = std::max(least, 1 + producers_on(resource, ground) / std::max(1, _rules.works.yard_producers));
-    if (yards_for(resource, ground) >= wanted) {
+    if (yards_for(resource, center) > 0) {
         return true;
     }
     const int bid = place_works(ref, BUILDING_STORAGE_YARD, center);
@@ -474,6 +467,10 @@ bool reference_governor_t::sell_surplus(reference_playthrough_t& ref) {
 }
 
 void reference_governor_t::check_works(reference_playthrough_t& ref) {
+    check_storage(ref);
+    if (one_building_per_day() && ref.built_today()) {
+        return;
+    }
     watch_ships();
     if (!_rules.works.people || _day < _next_works_day) {
         return;

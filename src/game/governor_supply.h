@@ -6,16 +6,23 @@ struct governor_supply_rules_t {
     int people;
     int food_months;
     int food_stock;
-    int food_yards;
     int funds;
     int days;
     int goods_stock;
-    int goods_yards;
     int goods_funds;
     int open_funds;
     int goods_unmade;
     int monument_stock;
     int monument_pause_below;
 };
-ANK_CONFIG_STRUCT(governor_supply_rules_t, people, food_months, food_stock, food_yards, funds, days, goods_stock,
-  goods_yards, goods_funds, open_funds, goods_unmade, monument_stock, monument_pause_below)
+ANK_CONFIG_STRUCT(governor_supply_rules_t, people, food_months, food_stock, funds, days, goods_stock, goods_funds,
+  open_funds, goods_unmade, monument_stock, monument_pause_below)
+
+struct governor_storage_rules_t {
+    int days;
+    int room;
+    int granary_room;
+    int reach;
+    int funds;
+};
+ANK_CONFIG_STRUCT(governor_storage_rules_t, days, room, granary_room, reach, funds)

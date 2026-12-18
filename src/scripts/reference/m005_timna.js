@@ -133,7 +133,7 @@ reference_mission5 {
             services: [
                 { type: BUILDING_VILLAGE_PALACE, people: 0 },
                 { type: BUILDING_TAX_COLLECTOR, people: 60 },
-                { type: BUILDING_GRANARY, people: 60, every: 1200 },
+                { type: BUILDING_GRANARY, people: 60 },
                 { type: BUILDING_JUGGLER_SCHOOL, people: 150 },
                 { type: BUILDING_TAX_COLLECTOR, people: 600, every: 600 },
                 { type: BUILDING_CONSERVATORY, people: 400 },
@@ -160,7 +160,6 @@ reference_mission5 {
             horizon: 4
             days: 2
             retry_days: 16
-            yard_producers: 3
             home_stock: 400
             home_plenty: 1200
             radius: 40
@@ -176,9 +175,15 @@ reference_mission5 {
             people: 50
             food_months: 12
             food_stock: 800
-            food_yards: 1
             funds: 200
             days: 8
+        }
+        storage: {
+            days: 16
+            room: 400
+            granary_room: 400
+            reach: 40
+            funds: 100
         }
         repair: {
             days: 4

@@ -1,6 +1,8 @@
 #include "game/reference_governor.h"
 
+#include "building/building_granary.h"
 #include "building/building_static_params.h"
+#include "building/building_storage_yard.h"
 #include "building/monuments.h"
 #include "city/buildings.h"
 #include "city/city_buildings.h"
@@ -8,12 +10,15 @@
 #include "city/city_population.h"
 #include "city/city_resource.h"
 #include "city/city_resource_handle.h"
+#include "core/calc.h"
 #include "empire/empire.h"
 #include "empire/empire_city.h"
 #include "game/reference_playthrough.h"
+#include "grid/grid.h"
 #include "scenario/request.h"
 
 #include <algorithm>
+#include <vector>
 
 bool reference_governor_t::sold_to_us(e_resource resource) {
     const auto cities = empire().get_cities();
@@ -28,7 +33,7 @@ void reference_governor_t::stop_import(e_resource resource) {
     }
 }
 
-bool reference_governor_t::supply(reference_playthrough_t& ref, e_resource resource, int stock, int yards) {
+bool reference_governor_t::supply(reference_playthrough_t& ref, e_resource resource, int stock) {
     city_resource_handle handle{resource};
     if (handle.trade_status() != TRADE_STATUS_IMPORT) {
         if (!trade_in(ref, "import", resource, stock)) {
@@ -39,7 +44,7 @@ bool reference_governor_t::supply(reference_playthrough_t& ref, e_resource resou
           city_finance().treasury());
     }
     if (affordable(BUILDING_STORAGE_YARD, _rules.supply.funds)) {
-        build_yard(ref, resource, city_center(), yards);
+        build_yard(ref, resource, city_center());
     }
     return true;
 }
@@ -168,8 +173,7 @@ void reference_governor_t::check_supply(reference_playthrough_t& ref) {
         const int stock = i < foods       ? _rules.supply.food_stock
                           : i < requested ? request_stock(needed[i])
                                           : _rules.supply.goods_stock;
-        const int yards = i < foods ? _rules.supply.food_yards : i < requested ? 1 : _rules.supply.goods_yards;
-        supply(ref, needed[i], stock, yards);
+        supply(ref, needed[i], stock);
     }
     svector<e_resource, 16> kept;
     for (const e_resource resource : _supplies) {
@@ -193,4 +197,175 @@ int reference_governor_t::request_stock(e_resource resource) {
         }
     }
     return amount;
+}
+
+bool reference_governor_t::flows_in(e_resource resource) {
+    if (city_resource_handle{resource}.trade_status() == TRADE_STATUS_IMPORT) {
+        return true;
+    }
+    bool made = false;
+    buildings_valid_do([&](building& b) { made |= b.is_main() && b.num_workers > 0 && b.output.resource == resource; });
+    return made;
+}
+
+int reference_governor_t::yard_room(e_resource resource, int& yards) {
+    int room = 0;
+    yards = 0;
+    buildings_valid_do(
+      [&](building& b) {
+          building_storage_yard* yard = b.is_main() ? b.dcast_storage_yard() : nullptr;
+          if (yard && building_storage_get(yard->storage_id())->resource_state[resource] == STORAGE_STATE_ACCEPT) {
+              ++yards;
+              room += yard->freespace(resource);
+          }
+      },
+      BUILDING_STORAGE_YARD);
+    return room;
+}
+
+int reference_governor_t::granary_room(int& granaries) {
+    int room = 0;
+    granaries = 0;
+    buildings_valid_do(
+      [&](building& b) {
+          building_granary* granary = b.is_main() ? b.dcast_granary() : nullptr;
+          if (granary) {
+              ++granaries;
+              room += granary->freespace();
+          }
+      },
+      BUILDING_GRANARY);
+    return room;
+}
+
+void reference_governor_t::watch_storage() {
+    if (!_rules.storage.days) {
+        return;
+    }
+    for (int r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
+        int yards = 0;
+        const int room = yard_room((e_resource)r, yards);
+        const bool cramped = yards > 0 && room < _rules.storage.room && flows_in((e_resource)r);
+        _yard_short_days[r] = cramped ? _yard_short_days[r] + 1 : 0;
+    }
+    bool food = false;
+    for (int r = RESOURCES_FOOD_MIN; r < RESOURCES_FOODS_MAX; ++r) {
+        food |= flows_in((e_resource)r);
+    }
+    int granaries = 0;
+    const int room = granary_room(granaries);
+    const bool cramped = granaries > 0 && room < _rules.storage.granary_room && food;
+    _granary_short_days = cramped ? _granary_short_days + 1 : 0;
+}
+
+int reference_governor_t::nearest_yard(e_resource resource, tile2i tile) {
+    int nearest = map_grid_width();
+    buildings_valid_do(
+      [&](building& b) {
+          building_storage* storage = b.is_main() ? b.dcast_storage() : nullptr;
+          if (
+            storage && building_storage_get(storage->storage_id())->resource_state[resource] == STORAGE_STATE_ACCEPT) {
+              nearest = std::min(nearest, calc_maximum_distance(b.tile, tile));
+          }
+      },
+      BUILDING_STORAGE_YARD);
+    return nearest;
+}
+
+tile2i reference_governor_t::storage_center(e_resource resource) {
+    tile2i center = tile2i::invalid;
+    int farthest = -1;
+    buildings_valid_do([&](building& b) {
+        if (!b.is_main() || b.output.resource != resource) {
+            return;
+        }
+        const int distance = nearest_yard(resource, b.tile);
+        if (distance > farthest) {
+            farthest = distance;
+            center = b.tile;
+        }
+    });
+    if (center.valid()) {
+        return center;
+    }
+    return sea_trade(resource) && !_docks.empty() ? main_dock() : city_center();
+}
+
+void reference_governor_t::check_storage(reference_playthrough_t& ref) {
+    if (!_rules.storage.days) {
+        return;
+    }
+    for (int r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
+        if (_yard_short_days[r] < _rules.storage.days) {
+            continue;
+        }
+        if (!affordable(BUILDING_STORAGE_YARD, _rules.storage.funds)) {
+            return;
+        }
+        const e_resource resource = (e_resource)r;
+        int yards = 0;
+        const int room = yard_room(resource, yards);
+        const tile2i center = storage_center(resource);
+        const int bid = place_works(ref, BUILDING_STORAGE_YARD, center);
+        if (bid) {
+            ref.accept_only(bid, resource);
+        }
+        _yard_short_days[r] = 0;
+        report(ref, "storage", "%s yard for %s room=%d yards=%d near %d,%d", bid ? "added" : "no_site",
+          resource_name(resource).c_str(), room, yards, center.x(), center.y());
+        return;
+    }
+    const tile2i homes = governor_care_t::housing_center();
+    if (_day < _next_granary_day || !homes.valid() || !affordable(BUILDING_GRANARY, _rules.storage.funds)) {
+        return;
+    }
+    const tile2i market = far_market();
+    if (_granary_short_days < _rules.storage.days && !market.valid()) {
+        return;
+    }
+    int granaries = 0;
+    const int room = granary_room(granaries);
+    const tile2i center = market.valid()       ? market
+                          : _rules.town.radius ? city_center()
+                                               : governor_site_t(_rules.site).granary_site(homes);
+    _granary_short_days = 0;
+    report(ref, "storage", "granary room=%d granaries=%d near %d,%d", room, granaries, center.x(), center.y());
+    if (!_rules.town.radius) {
+        build_site(ref, BUILDING_GRANARY, center, _rules.place_radius, _next_granary_day, 1);
+        return;
+    }
+    const placement_t wish{BUILDING_GRANARY, center, _rules.town.radius, _rules.town.link, _rules.town.link_cost};
+    const bool placed = place_linked(ref, wish) > 0;
+    _next_granary_day = _day + (placed ? 1 : _rules.town.retry_days);
+    if (!placed) {
+        refuse(ref, "storage", BUILDING_GRANARY);
+    }
+}
+
+tile2i reference_governor_t::far_market() const {
+    if (!_rules.storage.reach) {
+        return tile2i::invalid;
+    }
+    std::vector<tile2i> granaries;
+    buildings_valid_do(
+      [&](building& b) {
+          if (b.is_main()) {
+              granaries.push_back(b.tile);
+          }
+      },
+      BUILDING_GRANARY);
+    tile2i far = tile2i::invalid;
+    if (granaries.empty()) {
+        return far;
+    }
+    buildings_valid_do(
+      [&](building& b) {
+          const bool served = std::any_of(granaries.begin(), granaries.end(),
+            [&](tile2i granary) { return calc_maximum_distance(granary, b.tile) <= _rules.storage.reach; });
+          if (!far.valid() && b.is_main() && b.num_workers > 0 && !served) {
+              far = b.tile;
+          }
+      },
+      BUILDING_BAZAAR);
+    return far;
 }

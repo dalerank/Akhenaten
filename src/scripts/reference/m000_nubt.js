@@ -26,6 +26,13 @@ reference_mission0 {
             retry_days: 16
             food_sources: [BUILDING_HUNTING_LODGE]
         }
+        storage: {
+            days: 16
+            room: 400
+            granary_room: 400
+            reach: 40
+            funds: 100
+        }
     }
     plan: []
 }
