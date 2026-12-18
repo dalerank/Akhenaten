@@ -11,20 +11,16 @@
 void ui::message_dialog_troop_request::init_data(xstring text_id, int message_id, void (*background_callback)(void)) {
     message_dialog_base::init_data(text_id, message_id, background_callback);
 
-    if (message_id == -1) {
-        return;
+    int image_id = message_picture_id(localization().message(text_id));
+    if (message_id != -1) {
+        const int background_img = message_manager().get(message_id).background_img;
+        if (background_img && background_img != messages::IMAGE_FROM_SCHEME) {
+            image_id = background_img;
+        }
     }
 
-    const city_message& city_msg = message_manager().get(message_id);
-    image_desc img_desc;
-    if (city_msg.background_img && city_msg.background_img == messages::IMAGE_FROM_SCHEME) {
-        const lang_message& msg = localization().message(text_id);
-        img_desc = { msg.image.pack, msg.image.id, msg.image.offset };
-    } else {
-        const image_t *img = image_get(city_msg.background_img);
-        img_desc = img ? img->desc() : image_desc{};
-    }
-    ui["image"].image(img_desc);
+    const image_t* img = image_id ? image_get(image_id) : nullptr;
+    ui["image"].image(img ? img->desc() : image_desc{});
 }
 
 void ui::message_dialog_troop_request::draw_background_content() {
