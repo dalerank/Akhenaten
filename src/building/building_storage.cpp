@@ -62,6 +62,7 @@ void building_storage_reset_building_ids(void) {
 }
 
 int building_storage_create(int building_type, int building_id) {
+    city_resource().determine_available();
     for (int i = 1; i < MAX_STORAGES; i++) {
         if (!storages_data().slots[i].in_use) {
             memset(&storages_data().slots[i], 0, sizeof(storages_data().slots[i]));
