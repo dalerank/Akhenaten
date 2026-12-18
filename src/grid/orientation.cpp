@@ -75,7 +75,6 @@ void map_orientation_change(int counter_clockwise) {
     game_undo_disable();
     determine_leftmost_tile();
 
-    map_tiles_update_all_elevation();
     map_tiles_river_refresh_entire();
     map_tiles_update_all_earthquake();
     map_tiles_update_all_rocks();

@@ -427,7 +427,6 @@ void GamestateIO::start_loaded_file() {
     // build the map grids when loading MAP files
     if (game_session().last_loaded != e_session_save) {
         // initialize grids
-        map_tiles_update_all_elevation();
         map_tiles_river_refresh_entire();
         map_tiles_update_all_earthquake();
         map_tiles_update_all_rocks();
