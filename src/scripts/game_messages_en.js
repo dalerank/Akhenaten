@@ -1532,6 +1532,26 @@ game_messages_en {
         content { text: "" }
     }
 
+    message_land_trade_problem {
+        id: 264
+        type: 2
+        message_type: 0
+        size [30, 20]
+        video { text: "@14" }
+        title { text: "" }
+        content { text: "" }
+    }
+
+    message_sea_trade_problem {
+        id: 265
+        type: 2
+        message_type: 0
+        size [30, 20]
+        video { text: "@13" }
+        title { text: "" }
+        content { text: "" }
+    }
+
     // OG MESSAGE_TEMPLATE_GIFT: title and text come from the gift phrases; the dialog shows the
     // message's reply buttons (accept / later / refuse).
     message_template_gift {

@@ -1487,6 +1487,26 @@ game_messages_ru_f {
         content { text: "" }
     }
 
+    message_land_trade_problem {
+        id: 264
+        type: 2
+        message_type: 0
+        size [30, 20]
+        video { text: "@14" }
+        title { text: "" }
+        content { text: "" }
+    }
+
+    message_sea_trade_problem {
+        id: 265
+        type: 2
+        message_type: 0
+        size [30, 20]
+        video { text: "@13" }
+        title { text: "" }
+        content { text: "" }
+    }
+
     message_wrath_of_bast_3 {
         id: 134,
         type: 2,
