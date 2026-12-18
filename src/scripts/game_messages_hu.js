@@ -1483,7 +1483,7 @@ game_messages_hu {
     message_template_general {
         id: 131,
         type: 2
-        message_type: 2
+        message_type: 0
         size [30, 20]
         title { text: "" }
         content { text: "" }

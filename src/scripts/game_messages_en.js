@@ -1526,7 +1526,7 @@ game_messages_en {
     message_template_general {
         id: 131,
         type: 2
-        message_type: 2
+        message_type: 0
         size [30, 20]
         title { text: "" }
         content { text: "" }
@@ -1548,7 +1548,7 @@ game_messages_en {
     message_trade_city_under_siege {
         id: 266
         type: 2
-        message_type: 2
+        message_type: 0
         size [30, 20]
         title { text: "" }
         content { text: "" }
@@ -1557,7 +1557,7 @@ game_messages_en {
     message_distant_battle_request {
         id: 272
         type: 2
-        message_type: 2
+        message_type: 0
         size [30, 20]
         title { text: "" }
         content { text: "" }
@@ -1567,7 +1567,7 @@ game_messages_en {
     message_template_city_saved {
         id: 262
         type: 2
-        message_type: 2
+        message_type: 0
         size [30, 20]
         video { text: "@1" }
         title { text: "" }
@@ -1577,7 +1577,7 @@ game_messages_en {
     message_template_distant_battle_won {
         id: 263
         type: 2
-        message_type: 2
+        message_type: 0
         size [30, 20]
         video { text: "@2" }
         title { text: "" }
@@ -1588,7 +1588,7 @@ game_messages_en {
     message_template_city_fell_to_enemy {
         id: 338
         type: 2
-        message_type: 2
+        message_type: 0
         size [30, 20]
         video { text: "@8" }
         title { text: "" }

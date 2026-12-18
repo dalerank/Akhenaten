@@ -405,7 +405,7 @@ void ui::message_dialog_base::draw_city_message_text(const lang_message& msg) {
     format_city_message_header(header);
 
     bstring1024 full_text;
-    full_text.printf("%s\n %s", header.c_str(), text.c_str());
+    full_text.printf("%s @P@P%s", header.c_str(), text.c_str());
 
     ui["content_text"] = full_text;
 }
