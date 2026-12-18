@@ -61,6 +61,7 @@ reference_mission5 {
             food_people: 300
             retry_days: 16
             food_sources: [BUILDING_HUNTING_LODGE]
+            prey_per_lodge: 3
             road_reach: 40
         }
         income: {

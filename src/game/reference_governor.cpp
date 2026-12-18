@@ -966,15 +966,24 @@ void reference_governor_t::check_food(reference_playthrough_t& ref) {
         build_site(ref, BUILDING_GRANARY, site.granary_site(homes), _rules.place_radius, _next_granary_day, 1);
         return;
     }
-    if (_day < _next_food_day || !site.wants_food()) {
+    if (_day < _next_food_day) {
         return;
     }
+    const governor_site_t::prey_t prey = site.count_prey();
+    const bool lodge = site.wants_lodge(prey);
+    const bool food = site.wants_food();
     for (const e_building_type type : _rules.site.food_sources) {
-        const tile2i food = site.food_site(type, homes);
-        if (!food.valid()) {
+        const bool hunt = type == BUILDING_HUNTING_LODGE;
+        const tile2i tile = hunt ? (lodge ? site.lodge_site(prey, homes) : tile2i::invalid)
+                                 : (food ? site.food_site(type, homes) : tile2i::invalid);
+        if (!tile.valid()) {
             continue;
         }
-        build_site(ref, type, food, _rules.place_radius, _next_food_day, _rules.site.food_days);
+        if (hunt) {
+            report(ref, "lodge", "lodges=%d wanted=%d animals=%d herds=%d", prey.lodges, site.lodges_wanted(prey),
+              prey.animals, (int)prey.herds.size());
+        }
+        build_site(ref, type, tile, _rules.place_radius, _next_food_day, _rules.site.food_days);
         if (ref.built_today()) {
             return;
         }

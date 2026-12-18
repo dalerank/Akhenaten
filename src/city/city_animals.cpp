@@ -45,6 +45,10 @@ bool scenario_has_prey_points() {
     return false;
 }
 
+bool figure_is_prey(e_figure_type type) {
+    return type == FIGURE_OSTRICH || type == FIGURE_ANTELOPE || type == FIGURE_BIRDS;
+}
+
 bool __scenario_has_prey_points() {
     return scenario_has_prey_points();
 }
@@ -114,10 +118,6 @@ int herd_impassable_mask(e_figure_type herd_type) {
         // Hyenas: sand dunes (editor); mask matches historical hyena impassable set.
         return TERRAIN_IMPASSABLE_HYENA;
     }
-}
-
-bool figure_is_prey(e_figure_type type) {
-    return type == FIGURE_OSTRICH || type == FIGURE_ANTELOPE || type == FIGURE_BIRDS;
 }
 
 bool temple_complex_osiris_has_oracle() {

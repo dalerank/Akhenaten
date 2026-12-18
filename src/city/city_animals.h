@@ -39,6 +39,7 @@ e_figure_type climate_prey_type();
 // Cleopatra Killer Type: climate pair + alt_predator_type (hyena|scorpion / croc|lion / hippo|asp).
 e_figure_type climate_predator_type();
 bool scenario_has_prey_points();
+bool figure_is_prey(e_figure_type type);
 
 city_animals_t& city_animals();
 

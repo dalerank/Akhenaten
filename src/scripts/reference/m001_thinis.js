@@ -24,7 +24,7 @@ reference_mission1 {
             food_gap: 8
             food_reach: 12
             food_months: 2
-            food_days: 16
+            food_days: 24
             food_people: 100
             retry_days: 16
             food_sources: [BUILDING_HUNTING_LODGE]

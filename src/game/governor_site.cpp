@@ -3,11 +3,13 @@
 #include "building/building.h"
 #include "building/building_static_params.h"
 #include "city/buildings.h"
+#include "city/city_animals.h"
 #include "city/city_buildings.h"
 #include "city/city_migration.h"
 #include "city/city_population.h"
 #include "city/city_resource.h"
 #include "core/calc.h"
+#include "figure/formation.h"
 #include "game/governor_income.h"
 #include "grid/grid.h"
 #include "grid/road_access.h"
@@ -53,6 +55,62 @@ bool governor_site_t::wants_food() const {
     return _rules.food_months > 0 && city_resource().food_supply_months < _rules.food_months
            && city_building_stats().count_total(BUILDING_GRANARY) > 0
            && staffed(_rules.food_sources, _rules.food_people);
+}
+
+governor_site_t::prey_t governor_site_t::count_prey() const {
+    prey_t prey;
+    for (int i = 1; i < MAX_FORMATIONS; i++) {
+        const formation* m = formations().get(i);
+        if (!m->in_use || !m->is_herd || !figure_is_prey(m->figure_type) || prey.herds.full()) {
+            continue;
+        }
+        prey.herds.push_back({m->home, m->num_figures, 0});
+        prey.animals += m->num_figures;
+    }
+    buildings_valid_do(
+      [&](building& b) {
+          if (!b.is_main()) {
+              return;
+          }
+          ++prey.lodges;
+          prey.idle += !b.num_workers;
+          prey_herd_t* nearest = nullptr;
+          for (prey_herd_t& herd : prey.herds) {
+              if (!nearest || calc_maximum_distance(b.tile, herd.home) < calc_maximum_distance(b.tile, nearest->home)) {
+                  nearest = &herd;
+              }
+          }
+          if (nearest) {
+              ++nearest->lodges;
+          }
+      },
+      BUILDING_HUNTING_LODGE);
+    return prey;
+}
+
+int governor_site_t::prey_per_lodge() const {
+    return _rules.prey_per_lodge > 0 ? _rules.prey_per_lodge : PREY_PER_LODGE;
+}
+
+int governor_site_t::lodges_wanted(const prey_t& prey) const {
+    return (prey.animals + prey_per_lodge() - 1) / prey_per_lodge();
+}
+
+bool governor_site_t::wants_lodge(const prey_t& prey) const {
+    return _rules.food_months > 0 && city_resource().food_supply_months < _rules.food_months && !prey.idle
+           && prey.lodges < lodges_wanted(prey) && scenario().building_allowed(BUILDING_HUNTING_LODGE)
+           && city_building_stats().count_total(BUILDING_GRANARY) > 0;
+}
+
+tile2i governor_site_t::lodge_site(const prey_t& prey, tile2i homes) const {
+    const prey_herd_t* best = nullptr;
+    for (const prey_herd_t& herd : prey.herds) {
+        if (herd.lodges * prey_per_lodge() < herd.animals
+            && (!best || calc_maximum_distance(homes, herd.home) < calc_maximum_distance(homes, best->home))) {
+            best = &herd;
+        }
+    }
+    return best ? step_towards(homes, best->home, _rules.food_reach) : tile2i::invalid;
 }
 
 bool governor_site_t::staffed(const svector<e_building_type, 8>& types, int people) {
