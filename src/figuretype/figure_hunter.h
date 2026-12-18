@@ -21,10 +21,12 @@ enum e_ostrich_hunter_action : uint16_t {
     ACTION_16_OSTRICH_HUNTER_INVESTIGATE = 16,
     ACTION_12_OSTRICH_HUNTER_MOVE_RANDOM_PACKED = 17,
     ACTION_12_OSTRICH_HUNTER_LOOK_RANDOM_PACKED = 18,
+    ACTION_19_OSTRICH_HUNTER_RETURN_HOME = 19,
 
-    ACTION_19_OSTRICH_HUNTER_MAX
+    ACTION_20_OSTRICH_HUNTER_MAX
 };
-using e_ostrich_hunter_action_tokens_t = token_holder<e_ostrich_hunter_action, ACTION_0_OSTRICH_HUNTER_NONE, ACTION_19_OSTRICH_HUNTER_MAX>;
+using e_ostrich_hunter_action_tokens_t
+  = token_holder<e_ostrich_hunter_action, ACTION_0_OSTRICH_HUNTER_NONE, ACTION_20_OSTRICH_HUNTER_MAX>;
 extern const e_ostrich_hunter_action_tokens_t e_ostrich_hunter_action_tokens;
 
 class figure_hunter : public figure_impl {
@@ -32,11 +34,11 @@ public:
     figure_hunter(figure *f) : figure_impl(f) {}
 
     struct static_params : public figure_static_params {
-        uint8_t max_hunting_distance = 0;
         uint8_t attack_distance = 3;
         uint8_t animal_attack_value = 0;
         int16_t shoot_tick = 9;
         int16_t shoot_timeout = 300;
+        int16_t retry_ticks = 20;
         e_figure_type prey_type = FIGURE_NONE;
         e_figure_type missile_type = FIGURE_HUNTER_SPEAR;
 
@@ -64,4 +66,5 @@ public:
 
 protected:
     void start_shot(const figure* prey);
+    int find_prey_target() const;
 };

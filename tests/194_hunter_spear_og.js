@@ -27,8 +27,8 @@ function run_test() {
         return test194_fail('lodge tile missing')
     }
 
-    var prey = test_figure_create(FIGURE_OSTRICH, tile.x + 1, tile.y)
-    var hunter = test_figure_create(FIGURE_OSTRICH_HUNTER, tile.x + 2, tile.y)
+    var prey = test_figure_create(FIGURE_OSTRICH, tile.x + 2, tile.y)
+    var hunter = test_figure_create(FIGURE_OSTRICH_HUNTER, tile.x + 4, tile.y)
     if (!prey || !hunter) {
         return test194_fail('spawn failed')
     }

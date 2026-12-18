@@ -20,10 +20,10 @@
 const e_ostrich_hunter_action_tokens_t ANK_CONFIG_ENUM(e_ostrich_hunter_action_tokens);
 
 void figure_hunter::static_params::archive_init() {
-    verify_no_crash(max_hunting_distance > 0);
     verify_no_crash(attack_distance > 0);
     verify_no_crash(shoot_tick > 0);
     verify_no_crash(shoot_timeout > shoot_tick);
+    verify_no_crash(retry_ticks > 0);
     verify_no_crash(prey_type != FIGURE_NONE);
     verify_no_crash(missile_type != FIGURE_NONE);
 }
@@ -98,6 +98,36 @@ void figure_hunter::start_shot(const figure* prey) {
     advance_action(ACTION_15_OSTRICH_HUNTER_HUNT);
 }
 
+int figure_hunter::find_prey_target() const {
+    const e_figure_type prey_t = prey_type();
+    svector<int, 30> ids;
+    svector<int, 30> offsets;
+    for (figure* f : map_figures()) {
+        if (!f->is_valid() || f->type != prey_t || prey_is_downed(f)) {
+            continue;
+        }
+        if (f->targeted_by_figure_id && f->targeted_by_figure_id != base.id) {
+            const figure* other = figure_get(f->targeted_by_figure_id);
+            if (other->is_valid() && other->home_building_id != base.home_building_id) {
+                continue;
+            }
+        }
+        ids.push_back(f->id);
+        offsets.push_back(f->tile.grid_offset());
+        if (ids.full()) {
+            break;
+        }
+    }
+
+    if (ids.empty()) {
+        return 0;
+    }
+
+    const int index
+      = routing().citizen_find_first_of_land(tile(), offsets.data(), (int)offsets.size(), base.can_cross_ferry());
+    return index ? ids[index - 1] : 0;
+}
+
 void figure_hunter::figure_before_action() {
     building *b = home();
     if (b->state != BUILDING_STATE_VALID) {
@@ -156,42 +186,20 @@ void figure_hunter::figure_action() {
         base.movement_ticks_watchdog = 0;
     }
 
-    auto avoid_wrong_prey = [prey_t](figure *f) {
-        return !f || f->type != prey_t || prey_is_downed(f);
-    };
-
     switch (action_state()) {
-    case ACTION_8_RECALCULATE: {
-        auto result = base.is_nearby(NEARBY_ANIMAL, params.max_hunting_distance, false, avoid_wrong_prey);
-        base.target_figure_id = result.fid;
+    case ACTION_8_RECALCULATE:
+        route_remove();
+        base.target_figure_id = find_prey_target();
         if (base.target_figure_id) {
             figure_get(base.target_figure_id)->targeted_by_figure_id = id();
             advance_action(ACTION_9_OSTRICH_HUNTER_CHASE_PREY);
         } else {
-            tile2i base_tile;
-            auto max_result = base.is_nearby(NEARBY_ANIMAL, 10000, /*gang*/true, avoid_wrong_prey);
-            if (max_result.fid) {
-                base_tile = figure_get(max_result.fid)->tile;
-            } else {
-                base_tile = home()->tile;
-            }
-            base.destination_tile = random_around_point(base_tile, tile(), /*step*/4, /*bias*/8, /*max_dist*/32);
-            if (base.destination_tile == tile()) {
-                base.wait_ticks = 20 + (random_byte() % 20);
-                advance_action(ACTION_13_OSTRICH_HUNTER_WAIT_FOR_ACTION);
-            } else {
-                advance_action(ACTION_16_OSTRICH_HUNTER_INVESTIGATE);
-            }
+            advance_action(ACTION_19_OSTRICH_HUNTER_RETURN_HOME);
         }
-    } break;
+        break;
 
-    case ACTION_16_OSTRICH_HUNTER_INVESTIGATE:
-        do_goto(base.destination_tile, terrain, ACTION_8_RECALCULATE, ACTION_16_OSTRICH_HUNTER_INVESTIGATE);
-        if (direction() == DIR_FIGURE_CAN_NOT_REACH) {
-            route_remove();
-            base.wait_ticks = 20 + (random_byte() % 20);
-            advance_action(ACTION_13_OSTRICH_HUNTER_WAIT_FOR_ACTION);
-        }
+    case ACTION_19_OSTRICH_HUNTER_RETURN_HOME:
+        do_returnhome(terrain);
         break;
 
     case ACTION_13_OSTRICH_HUNTER_WAIT_FOR_ACTION:
@@ -233,7 +241,9 @@ void figure_hunter::figure_action() {
             if (finished) {
                 start_shot(prey);
             } else if (direction() == DIR_FIGURE_REROUTE) {
-                advance_action(ACTION_16_OSTRICH_HUNTER_INVESTIGATE);
+                base.target_figure_id = 0;
+                base.wait_ticks = params.retry_ticks;
+                advance_action(ACTION_13_OSTRICH_HUNTER_WAIT_FOR_ACTION);
             }
         } else {
             start_shot(prey);
@@ -307,9 +317,7 @@ void figure_hunter::figure_action() {
     case ACTION_12_OSTRICH_HUNTER_LOOK_RANDOM_PACKED: {
         grid_area area = map_grid_get_area(tile(), 1, 1);
         svector<tile2i, 16> free_tiles;
-        area.find_all(free_tiles, [&](tile2i t) {
-            return grids().get(e_grid_id::routing_land_noncitizen).get(t.grid_offset()) == NONCITIZEN_0_PASSABLE;
-        });
+        area.find_all(free_tiles, [&](tile2i t) { return routing().passable_by_usage(terrain, t.grid_offset()); });
         if (free_tiles.empty()) {
             advance_action(ACTION_12_OSTRICH_HUNTER_MOVE_PACKED);
             break;
@@ -352,7 +360,7 @@ void figure_hunter::update_animation() {
     switch (action_state()) {
     case ACTION_9_OSTRICH_HUNTER_CHASE_PREY:
     case ACTION_11_OSTRICH_HUNTER_GOING_TO_PICKUP_POINT:
-    case ACTION_16_OSTRICH_HUNTER_INVESTIGATE:
+    case ACTION_19_OSTRICH_HUNTER_RETURN_HOME:
         animkey = animkeys().walk;
         break;
 

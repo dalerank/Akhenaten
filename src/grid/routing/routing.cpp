@@ -408,7 +408,8 @@ resource_tile routing_t::citizen_found_timber(tile2i src) {
     return { found ? RESOURCE_TIMBER : RESOURCE_NONE, dst };
 }
 
-int routing_t::citizen_find_first_of_any(tile2i src, const int* offsets, int count) {
+template <typename F>
+int routing_t::find_first_of(tile2i src, const int* offsets, int count, F&& can_enter) {
     auto index_of = [offsets, count](int offset) {
         for (int i = 0; i < count; i++) {
             if (offsets[i] == offset) {
@@ -425,9 +426,8 @@ int routing_t::citizen_find_first_of_any(tile2i src, const int* offsets, int cou
     }
 
     int found = 0;
-    auto callback_travel_first_of_any = [&found, &index_of](routing_queue_t& q, int next_offset, int dist) {
-        if (grids().get(e_grid_id::routing_land_citizen).get(next_offset) >= CITIZEN_0_ROAD
-            && !has_fighting_friendly(next_offset)) {
+    auto callback_travel_first_of = [&found, &index_of, &can_enter](routing_queue_t& q, int next_offset, int dist) {
+        if (can_enter(next_offset)) {
             q.enqueue(next_offset, dist);
             found = index_of(next_offset);
             return found > 0;
@@ -436,26 +436,40 @@ int routing_t::citizen_find_first_of_any(tile2i src, const int* offsets, int cou
     };
 
     tile2i dst;
-    queue.route_until_found(src.grid_offset(), dst, callback_travel_first_of_any);
+    queue.route_until_found(src.grid_offset(), dst, callback_travel_first_of);
     return found;
 }
 
-static void callback_travel_citizen_land(routing_queue_t& q, int next_offset, int dist) {
-    if (map_terrain_is(next_offset, TERRAIN_FERRY_ROUTE)) {
-        return;
+int routing_t::citizen_find_first_of_any(tile2i src, const int* offsets, int count) {
+    return find_first_of(src, offsets, count, [](int grid_offset) {
+        return grids().get(e_grid_id::routing_land_citizen).get(grid_offset) >= CITIZEN_0_ROAD
+               && !has_fighting_friendly(grid_offset);
+    });
+}
+
+bool routing_t::citizen_land_enterable(int grid_offset, bool allow_ferry) {
+    const bool ferry_route = map_terrain_is(grid_offset, TERRAIN_FERRY_ROUTE);
+    if (ferry_route && !allow_ferry) {
+        return false;
     }
-    if (grids().get(e_grid_id::routing_land_citizen).get(next_offset) >= CITIZEN_0_ROAD
-        && !has_fighting_friendly(next_offset)
-        && (!map_terrain_is(next_offset, TERRAIN_WATER) || map_is_bridge(next_offset))) {
+    return grids().get(e_grid_id::routing_land_citizen).get(grid_offset) >= CITIZEN_0_ROAD
+           && !has_fighting_friendly(grid_offset)
+           && (!map_terrain_is(grid_offset, TERRAIN_WATER) || ferry_route || map_is_bridge(grid_offset));
+}
+
+int routing_t::citizen_find_first_of_land(tile2i src, const int* offsets, int count, bool allow_ferry) {
+    return find_first_of(src, offsets, count,
+      [allow_ferry](int grid_offset) { return citizen_land_enterable(grid_offset, allow_ferry); });
+}
+
+static void callback_travel_citizen_land(routing_queue_t& q, int next_offset, int dist) {
+    if (routing_t::citizen_land_enterable(next_offset, false)) {
         q.enqueue(next_offset, dist);
     }
 }
 
 static void callback_travel_citizen_land_ferry(routing_queue_t& q, int next_offset, int dist) {
-    if (grids().get(e_grid_id::routing_land_citizen).get(next_offset) >= CITIZEN_0_ROAD
-        && !has_fighting_friendly(next_offset)
-        && (!map_terrain_is(next_offset, TERRAIN_WATER) || map_terrain_is(next_offset, TERRAIN_FERRY_ROUTE)
-            || map_is_bridge(next_offset))) {
+    if (routing_t::citizen_land_enterable(next_offset, true)) {
         q.enqueue(next_offset, dist);
     }
 }

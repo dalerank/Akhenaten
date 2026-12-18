@@ -39,12 +39,12 @@ figure_ostrich_hunter {
 	attack_value: 4
 	missile_attack_value: 4
 	animal_attack_value: 100
-	// OG shoot tick/timeout/dist; terrain stays ANIMAL (remake — roads strand off-map hunts).
+	// OG shoot tick/timeout/dist.
 	shoot_tick: 9
 	shoot_timeout: 300
+	retry_ticks: 20
 	attack_distance: 3
-	terrain_usage : TERRAIN_USAGE_ANIMAL
-	max_hunting_distance : 15
+	terrain_usage : TERRAIN_USAGE_PREFER_ROADS
 	prey_type : FIGURE_OSTRICH
 	missile_type : FIGURE_HUNTER_SPEAR
 	record_path : true

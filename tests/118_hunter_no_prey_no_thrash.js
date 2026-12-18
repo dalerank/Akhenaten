@@ -1,5 +1,5 @@
-// Hunter with no prey nearby must not thrash RECALCULATE↔INVESTIGATE every frame.
-// After RECALCULATE without prey it either walks INVESTIGATE or pauses in WAIT.
+// Hunter with no reachable prey must not thrash RECALCULATE every frame.
+// OG figure_hunter_action: LOOK_FOR_PREY without prey walks home (RETURN_HOME) and leaves there.
 
 var __test118_ok = false
 
@@ -28,34 +28,28 @@ function run_test() {
 
     var flips = 0
     var prev = __figure_get_action_state(hunter)
-    var saw_wait = false
-    var saw_investigate = false
+    var saw_return = false
 
     for (var i = 0; i < 40; i++) {
         __test_pump_frames(1)
         if (!__figure_is_valid(hunter)) {
-            __log_info_native('[test:118] FAIL: hunter despawned')
-            __test_signal_ready()
-            return
+            saw_return = true
+            break
         }
         var a = __figure_get_action_state(hunter)
-        if (a == ACTION_13_OSTRICH_HUNTER_WAIT_FOR_ACTION) {
-            saw_wait = true
+        if (a == ACTION_19_OSTRICH_HUNTER_RETURN_HOME) {
+            saw_return = true
         }
-        if (a == ACTION_16_OSTRICH_HUNTER_INVESTIGATE) {
-            saw_investigate = true
-        }
-        if (a != prev && (a == ACTION_8_RECALCULATE || a == ACTION_16_OSTRICH_HUNTER_INVESTIGATE
-            || prev == ACTION_8_RECALCULATE || prev == ACTION_16_OSTRICH_HUNTER_INVESTIGATE)) {
+        if (a != prev && (a == ACTION_8_RECALCULATE || prev == ACTION_8_RECALCULATE)) {
             flips++
         }
         prev = a
     }
 
     // Thrash would be ~1 flip/frame (~40). Healthy roam/pause is far fewer.
-    if (flips > 20) {
-        __log_info_native('[test:118] FAIL: too many action flips=' + flips
-            + ' last=' + prev + ' wait=' + saw_wait + ' inv=' + saw_investigate)
+    if (flips > 20 || !saw_return) {
+        __log_info_native('[test:118] FAIL: action flips=' + flips
+            + ' last=' + prev + ' return=' + saw_return)
         __test_signal_ready()
         return
     }

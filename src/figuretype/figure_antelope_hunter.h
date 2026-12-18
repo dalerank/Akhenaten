@@ -12,5 +12,5 @@ public:
 };
 
 ANK_CONFIG_STRUCT(figure_antelope_hunter::static_params,
-    max_hunting_distance, attack_distance, shoot_tick, shoot_timeout, animal_attack_value,
+    attack_distance, shoot_tick, shoot_timeout, retry_ticks, animal_attack_value,
     prey_type, missile_type)
