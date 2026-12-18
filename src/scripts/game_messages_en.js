@@ -1599,7 +1599,7 @@ game_messages_en {
     message_template_foreign_city_conquered {
         id: 339
         type: 2
-        message_type: 2
+        message_type: 0
         size [30, 20]
         video { text: "@9" }
         title { text: "" }
@@ -3444,7 +3444,7 @@ game_messages_en {
     message_wrath_of_ra {
         id: 280
         type: 2
-        message_type: 1
+        message_type: 0
         
         size [30, 20]
         title { text: "Wrath of Ra" }
@@ -3455,7 +3455,7 @@ game_messages_en {
     message_wrath_of_seth {
         id: 281
         type: 2
-        message_type: 1
+        message_type: 0
         
         size [30, 20]
         title { text: "Wrath of Seth" }
@@ -3466,7 +3466,7 @@ game_messages_en {
     message_wrath_of_seth_2 {
         id: 281
         type: 2
-        message_type: 1
+        message_type: 0
         
         size [30, 20]
         title { text: "Wrath of Seth 2" }

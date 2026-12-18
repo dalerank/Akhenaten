@@ -1471,6 +1471,9 @@ game_messages_de {
 
     message_template_request {
         id: 130
+        type: 2
+        message_type: 2
+        size [30, 20]
     }
 
     // Shared shell for city_message_post_full eventmsg (title/body from event phrases).
@@ -3299,7 +3302,7 @@ game_messages_de {
     message_wrath_of_ra {
         id: 280,
         type: 2,
-        message_type: 1,
+        message_type: 0,
         
         size [30, 20]
         title { text: "Re zürnt ..." }
@@ -3310,7 +3313,7 @@ game_messages_de {
     message_wrath_of_seth {
         id: 281,
         type: 2,
-        message_type: 1,
+        message_type: 0,
         
         title { text: "Seth zürnt ..." }
         video { text: "@21" }
@@ -3320,7 +3323,7 @@ game_messages_de {
     message_wrath_of_seth_2 {
         id: 281,
         type: 2,
-        message_type: 1,
+        message_type: 0,
         
         size [30, 20]
         title { text: "Seth zürnt 2..." }

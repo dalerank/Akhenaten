@@ -3315,7 +3315,7 @@ game_messages_it {
     message_wrath_of_ra {
         id: 280
         type: 2
-        message_type: 1
+        message_type: 0
         
         size [30, 20]
         title { text: "Ira di Ra" }
@@ -3326,7 +3326,7 @@ game_messages_it {
     message_wrath_of_seth {
         id: 281
         type: 2
-        message_type: 1
+        message_type: 0
         
         size [30, 20]
         title { text: "Ira di Seth" }
@@ -3337,7 +3337,7 @@ game_messages_it {
     message_wrath_of_seth_2 {
         id: 281
         type: 2
-        message_type: 1
+        message_type: 0
         
         size [30, 20]
         title { text: "Ira di Seth" }

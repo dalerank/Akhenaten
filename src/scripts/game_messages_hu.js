@@ -3317,7 +3317,7 @@ game_messages_hu {
             message_wrath_of_ra {
                 id: 280
                 type: 2
-                message_type: 1
+                message_type: 0
 
                 size [30, 20]
                 title { text: "Ré haragja" }
@@ -3328,7 +3328,7 @@ game_messages_hu {
             message_wrath_of_seth {
                 id: 281
                 type: 2
-                message_type: 1
+                message_type: 0
 
                 size [30, 20]
                 title { text: "Seth haragja" }
@@ -3339,7 +3339,7 @@ game_messages_hu {
             message_wrath_of_seth_2 {
                 id: 281
                 type: 2
-                message_type: 1
+                message_type: 0
 
                 size [30, 20]
                 title { text: "Seth haragja 2" }

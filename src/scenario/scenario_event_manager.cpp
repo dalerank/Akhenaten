@@ -1261,21 +1261,21 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
         // Same duration as random_events sea disruption.
         if (city_trade().has_sea_route()) {
             city_trade().start_sea_problems(48);
+            message_manager().post_full(true, "message_template_general", &event, caller_event_id,
+              PHRASE_stormy_seas_title, PHRASE_stormy_seas_initial_announcement, PHRASE_stormy_seas_no_reason_A, id, 0);
         }
-        message_manager().post_full(true, "message_template_general", &event, caller_event_id, PHRASE_stormy_seas_title,
-          PHRASE_stormy_seas_initial_announcement, PHRASE_stormy_seas_no_reason_A, id, 0);
         break;
 
     case EVENT_TYPE_LAND_TRADE_PROBLEM:
         if (city_trade().has_land_route()) {
             city_trade().start_land_problems(48);
-        }
-        if (scenario().climate == CLIMATE_DESERT) {
-            message_manager().post_full(true, "message_template_general", &event, caller_event_id,
-              PHRASE_sandstorm_title, PHRASE_sandstorm_initial_announcement, PHRASE_sandstorm_no_reason_A, id, 0);
-        } else {
-            message_manager().post_full(true, "message_template_general", &event, caller_event_id,
-              PHRASE_landslide_title, PHRASE_landslide_initial_announcement, PHRASE_landslide_no_reason_A, id, 0);
+            if (scenario().climate == CLIMATE_DESERT) {
+                message_manager().post_full(true, "message_template_general", &event, caller_event_id,
+                  PHRASE_sandstorm_title, PHRASE_sandstorm_initial_announcement, PHRASE_sandstorm_no_reason_A, id, 0);
+            } else {
+                message_manager().post_full(true, "message_template_general", &event, caller_event_id,
+                  PHRASE_landslide_title, PHRASE_landslide_initial_announcement, PHRASE_landslide_no_reason_A, id, 0);
+            }
         }
         break;
 
