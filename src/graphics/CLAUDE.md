@@ -172,6 +172,7 @@ list scroll. Content of another window drawn as a dialog background (city behind
 dialogs) goes inside `ui::passive_scope`, an ImGui window whose items never take input.
 Wrapper: `ui::Begin(name)` draws a game-style background panel then calls `ImGui::Begin()`.
 Main game UI draws through `ui::draw::*`.
+ImGui's own Metrics/Debugger, ID Stack Tool and Debug Log can be shown inside the game UI context (`ui::imgui_debug_windows()`, drawn at the end of its frame): console `ui_debug [ids|log|off]` or the "Game UI" section of the debug Properties window, which also shows the last frame's `window` / `ui_record` / `ui_render` ms.
 
 ## Layer Stack
 

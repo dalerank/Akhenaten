@@ -28,6 +28,13 @@ namespace ui {
         float drag_distance_sqr = 0.0f;
     };
 
+    struct imgui_debug_windows_t {
+        bool metrics = false;
+        bool id_stack = false;
+        bool debug_log = false;
+    };
+
+    imgui_debug_windows_t& imgui_debug_windows();
     void imgui_frame_begin();
     void imgui_frame_end();
     bool imgui_record_begin();

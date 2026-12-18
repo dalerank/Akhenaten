@@ -460,12 +460,31 @@ namespace ui {
                 end_pass();
                 context_scope scope(context);
                 ImGui::End();
+                draw_debug_windows();
                 ImGui::Render();
                 ImDrawData* data = ImGui::GetDrawData();
                 update_textures(data);
                 render_lists(data->CmdLists.Data, data->CmdLists.Size,
                   {(int)data->DisplaySize.x, (int)data->DisplaySize.y});
                 frame_open = false;
+            }
+
+            imgui_debug_windows_t debug_windows;
+
+            void draw_debug_windows() {
+                if (debug_windows.metrics) {
+                    ImGui::SetNextWindowPos(ImVec2(20.0f, 40.0f), ImGuiCond_FirstUseEver);
+                    ImGui::ShowMetricsWindow(&debug_windows.metrics);
+                }
+                if (debug_windows.id_stack) {
+                    ImGui::SetNextWindowPos(ImVec2(20.0f, 480.0f), ImGuiCond_FirstUseEver);
+                    ImGui::ShowIDStackToolWindow(&debug_windows.id_stack);
+                }
+                if (debug_windows.debug_log) {
+                    ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 420.0f, 40.0f),
+                      ImGuiCond_FirstUseEver);
+                    ImGui::ShowDebugLogWindow(&debug_windows.debug_log);
+                }
             }
 
             void begin_pass() {
@@ -848,6 +867,10 @@ namespace ui {
 
     void imgui_move_commands_below(size_t from, size_t below) {
         g_ui_imgui.move_below(from, below);
+    }
+
+    imgui_debug_windows_t& imgui_debug_windows() {
+        return g_ui_imgui.debug_windows;
     }
 
     void imgui_frame_begin() {
