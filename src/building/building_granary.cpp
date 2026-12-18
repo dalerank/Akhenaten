@@ -24,7 +24,6 @@
 #include "city/city_labor.h"
 #include "figuretype/figure_storageyard_cart.h"
 #include "grid/building_tiles.h"
-#include "city/map_desirability.h"
 #include "grid/terrain.h"
 #include "js/js_register.h"
 #include <cmath>
@@ -669,11 +668,7 @@ void building_granary::update_graphic() {
         return;
     }
 
-    const bool is_fancy = desirability().get(base.tile) > current_params().fancy_treshold_desirability;
-    base.set_flag(e_building_fancy, is_fancy);
-
-    const xstring &animkey = is_fancy ? animkeys().fancy : animkeys().base;
-    map_building_tiles_add(base.id, base.tile, base.size, first_img(animkey), TERRAIN_BUILDING);
+    map_building_tiles_add(base.id, base.tile, base.size, first_img(animkeys().base), TERRAIN_BUILDING);
 
     building_impl::update_graphic();
 }
