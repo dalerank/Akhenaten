@@ -22,11 +22,10 @@ message_dialog_window_general {
 
         button_advisor : image_button({pos[0, 0], size[27, 27], pack:PACK_GENERAL, id:106, enabled: false})
 
-        // Video mode (26x28 dialog): relative to window pos, matching Julius layout
-        video_area     : dummy({pos[8, 8], size[402, 294], enabled: false})
-        bottom_title   : text({pos[8, 414], size[400, 20], align: "center", font: FONT_NORMAL_BLACK_ON_LIGHT, enabled: false})
-        bottom_content : inner_panel({pos[8, 308], size[25, 6], enabled: false})
-        bottom_text    : text({pos[16, 312], size[384, 88], font: FONT_NORMAL_WHITE_ON_DARK, rich: true, clip_area: true, enabled: false})
+        video_area     : dummy({pos[8, 8], size[466, 239], enabled: false})
+        bottom_title   : text({pos[8, 414], size[464, 20], align: "center", font: FONT_NORMAL_BLACK_ON_LIGHT, enabled: false})
+        bottom_content : inner_panel({pos[8, 245], size[29, 10], enabled: false})
+        bottom_text    : text({pos[16, 253], size[448, 148], font: FONT_NORMAL_WHITE_ON_DARK, rich: true, clip_area: true, enabled: false})
     }
 }
 

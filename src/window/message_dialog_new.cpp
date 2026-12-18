@@ -179,11 +179,20 @@ void ui::message_dialog_base::init_data(xstring text_id, int message_id, void (*
     _is_inited = false;
     update_back_button(msg);
 
+    picture_id = 0;
     apply_video_ui(false);
 
     const bool allow_video = player_msg.use_popup || !video_override.empty();
     if (!allow_video) {
         return;
+    }
+
+    if (video_override.empty() && use_picture_layout()) {
+        picture_id = message_picture_id(msg);
+        if (picture_id) {
+            apply_video_ui(true);
+            return;
+        }
     }
 
     bstring256 video_path = !video_override.empty() ? video_override : resolve_message_video_path(msg);
@@ -287,7 +296,7 @@ bstring256 ui::message_dialog_base::resolve_message_video_path(const lang_messag
 }
 
 void ui::message_dialog_base::apply_video_ui(bool enabled) {
-    const vec2i video_dialog_blocks{26, 28};
+    const vec2i video_dialog_blocks{30, 28};
 
     ui["video_area"].enabled = enabled;
     ui["bottom_title"].enabled = enabled;
@@ -467,7 +476,7 @@ void ui::message_dialog_base::draw_background(int flags) {
 
     if (show_video) {
         draw_background_video();
-    } else {
+    } else if (!picture_id) {
         draw_background_content();
     }
 }
@@ -522,12 +531,31 @@ void ui::message_dialog_base::draw_foreground(UiFlags flags) {
     ui.begin_widget(pos);
     ui.draw(flags);
     ui.end_widget();
+
+    if (picture_id) {
+        draw_picture();
+    }
+}
+
+void ui::message_dialog_base::draw_picture() {
+    const vec2i area_pos = pos + ui["video_area"].pos;
+    const vec2i area_size = ui["video_area"].pxsize();
+    ui::draw::rect(area_pos + vec2i{-1, -1}, area_size + vec2i{2, 2}, COLOR_BLACK);
+
+    const image_t* img = image_get(picture_id);
+    if (img) {
+        ui::image_abs(picture_id,
+          {area_pos.x + (area_size.x - img->width) / 2, area_pos.y + (area_size.y - img->height) / 2});
+    }
 }
 
 void ui::message_dialog_base::cleanup() {
-    if (show_video) {
-        video_stop();
+    if (show_video || picture_id) {
+        if (show_video) {
+            video_stop();
+        }
         show_video = false;
+        picture_id = 0;
         apply_video_ui(false);
     }
     video_override.clear();

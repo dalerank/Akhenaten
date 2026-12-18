@@ -8,5 +8,6 @@ namespace ui {
         virtual void draw_background_content() override;
         virtual void init_data(xstring text_id, int message_id, void (*background_callback)(void)) override;
         virtual void draw_city_message_text(const lang_message& msg) override;
+        virtual bool use_picture_layout() const override { return false; }
     };
 }

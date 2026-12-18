@@ -65,6 +65,7 @@ namespace ui {
 
         void (*background_callback)();
         bool show_video;
+        int picture_id = 0;
         bstring256 video_override;
         bstring256 video_override_title;
 
@@ -101,6 +102,8 @@ namespace ui {
 
         xstring resolve_message_body(const lang_message& msg) const;
         virtual void apply_message_size(const lang_message& msg);
+        virtual bool use_picture_layout() const { return true; }
+        void draw_picture();
         static int message_picture_id(const lang_message& msg);
         static bstring256 normalize_video_path(pcstr raw);
         static bstring256 resolve_message_video_path(const lang_message& msg);

@@ -12,6 +12,7 @@ namespace ui {
         virtual void init_data(xstring text_id, int message_id, void (*background_callback)(void)) override;
         virtual void archive_load(archive arch) override;
         virtual void apply_message_size(const lang_message& msg) override {}
+        virtual bool use_picture_layout() const override { return false; }
 
         e_god god;
         uint16_t background_img;
