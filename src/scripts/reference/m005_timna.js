@@ -6,178 +6,169 @@ reference_mission5 {
     blocked_days: 32
     ticks_per_day: 50
     city_stored: [RESOURCE_GAMEMEAT, RESOURCE_CHICKPEAS]
-    yards_stored: [RESOURCE_COPPER, RESOURCE_GEMS, RESOURCE_WEAPONS]
+    yards_stored: [RESOURCE_COPPER, RESOURCE_GEMS, RESOURCE_POTTERY]
     governor: {
         fire_cover_radius: 5
         collapse_cover_radius: 5
         place_radius: 8
-        reclear_ruins: 1
-        shortage_unemployment: 0
-        shortage_days: 32
-        import_pause_below: 300
-        import_resume_above: 800
+        labor_focus: [LABOR_CATEGORY_INDUSTRY_COMMERCE]
+        labor_focus_people: 50
+        labor_focus_below: 100
+        labor_focus_drop: 100
+        care: {
+            mood_low: 62
+            mood_high: 70
+            mood_spare: 85
+            tax_floor: 5
+            tax_step: 2
+            wages_over: 10
+            request_funds: 500
+            request_margin: 2
+            request_radius: 16
+            request_shortage: 30
+            gift_margin: 5
+            gift_savings: 220
+            gift_size: 2
+            gift_salary: 8
+            gift_salary_funds: 800
+            health_risk: 100
+            health_radius: 8
+            health_days: 8
+            retry_days: 32
+        }
+        site: {
+            housing_room: 300
+            housing_margin: 100
+            food_reach: 12
+            food_months: 2
+            food_days: 16
+            food_people: 300
+            retry_days: 16
+            food_sources: [BUILDING_HUNTING_LODGE]
+            road_reach: 40
+        }
+        income: {
+            funds: 8000
+            people: 400
+            days: 16
+            sources: [BUILDING_GOLD_MINE]
+        }
+        district: {
+            inner: 4
+            depth: 2
+            min_length: 6
+            max_length: 14
+            max_exits: 2
+            min_lots: 145
+            extra_lots: 50
+            max_extra: 2
+            max_districts: 3
+            starts: 80
+            lot_people: 8
+            source_gap: 3
+            farm_gap: 3
+            gate: 2
+            link: 40
+            water_slot: 1
+            services: [
+                { type: BUILDING_WATER_SUPPLY, people: 0 },
+                { type: BUILDING_WATER_SUPPLY, people: 0 },
+                { type: BUILDING_FIREHOUSE, people: 20 },
+                { type: BUILDING_ARCHITECT_POST, people: 60 },
+                { type: BUILDING_BAZAAR, people: 100 },
+                { type: BUILDING_WATER_SUPPLY, people: 100 },
+                { type: BUILDING_BOOTH, people: 150 },
+                { type: BUILDING_TEMPLE_OSIRIS, god: 1, people: 150 },
+                { type: BUILDING_BOOTH, people: 200, streets: ["##", "#."] },
+                { type: BUILDING_BAZAAR, people: 250 },
+                { type: BUILDING_BOOTH, people: 250, streets: ["##", "#."] },
+                { type: BUILDING_PHYSICIAN, people: 150 },
+                { type: BUILDING_TEMPLE_OSIRIS, god: 1, people: 350 },
+                { type: BUILDING_BAZAAR, people: 350 },
+                { type: BUILDING_WATER_SUPPLY, people: 250, lots: 80 },
+                { type: BUILDING_BANDSTAND, people: 400, streets: [".#.", ".#.", "###"] },
+                { type: BUILDING_ROADBLOCK, people: 300 },
+                { type: BUILDING_FIREHOUSE, people: 400, lots: 80 },
+                { type: BUILDING_POLICE_STATION, people: 500 },
+                { type: BUILDING_BAZAAR, people: 450, lots: 80 },
+                { type: BUILDING_PHYSICIAN, people: 600, lots: 80 },
+            ]
+        }
+        town: {
+            open_people: 300
+            open_funds: 500
+            idle_people: 160
+            max_unemployment: 20
+            idle_funds: 1500
+            idle_unemployment: 25
+            push_unemployment: 40
+            lot_funds: 250
+            rescue_first: 1
+            radius: 40
+            link: 30
+            link_cost: 2
+            max_sealed: 12
+            seal_detour: 12
+            retry_days: 16
+            hamlet_days: 4
+            hamlet_lots: 3
+            hamlet_radius: 10
+            hamlet_rebuild_days: 64
+            services: [
+                { type: BUILDING_VILLAGE_PALACE, people: 0 },
+                { type: BUILDING_TAX_COLLECTOR, people: 60 },
+                { type: BUILDING_GRANARY, people: 60, every: 1200 },
+                { type: BUILDING_JUGGLER_SCHOOL, people: 150 },
+                { type: BUILDING_TAX_COLLECTOR, people: 600, every: 600 },
+                { type: BUILDING_CONSERVATORY, people: 400 },
+                { type: BUILDING_PERSONAL_MANSION, people: 300 },
+            ]
+        }
+        beauty: {
+            radius: 30
+            people: 300
+            funds: 600
+            houses: 20
+            margin: 2
+            by_road: 1
+            prosperity_over: 10
+            days: 2
+            strip: 8
+            decor: [BUILDING_GARDENS, BUILDING_PLAZA]
+            types: [BUILDING_LARGE_STATUE, BUILDING_MEDIUM_STATUE, BUILDING_SMALL_STATUE]
+        }
+        works: {
+            people: 60
+            max_unfilled: 120
+            funds: 100
+            horizon: 4
+            days: 2
+            retry_days: 16
+            yard_producers: 3
+            home_stock: 400
+            home_plenty: 1200
+            radius: 40
+            source_radius: 100
+            guard_radius: 9
+            guard_funds: 100
+            home: [
+                { resource: RESOURCE_CLAY, people: 400, every: 400 },
+                { resource: RESOURCE_POTTERY, people: 400, every: 400 },
+            ]
+        }
+        supply: {
+            people: 50
+            food_months: 12
+            food_stock: 800
+            food_yards: 1
+            funds: 200
+            days: 8
+        }
+        repair: {
+            days: 4
+            credit: 1000
+            tries: 60
+        }
     }
-    plan: [
-        { month: 0, name: 'road_top', action: 'road', x: 42, y: 57, x2: 68, y2: 57 },
-        { month: 0, name: 'street_45', action: 'road', x: 45, y: 58, x2: 45, y2: 74 },
-        { month: 0, name: 'street_50', action: 'road', x: 50, y: 58, x2: 50, y2: 74 },
-        { month: 0, name: 'street_55', action: 'road', x: 55, y: 58, x2: 55, y2: 74 },
-        { month: 0, name: 'street_60', action: 'road', x: 60, y: 58, x2: 60, y2: 74 },
-        { month: 0, name: 'road_east', action: 'road', x: 63, y: 58, x2: 63, y2: 75 },
-        { month: 0, name: 'road_bottom', action: 'road', x: 45, y: 75, x2: 62, y2: 75 },
-        { month: 0, name: 'water_supply_1', action: 'build', type: BUILDING_WATER_SUPPLY, x: 46, y: 70 },
-        { month: 0, name: 'water_supply_2', action: 'build', type: BUILDING_WATER_SUPPLY, x: 51, y: 70 },
-        { month: 0, name: 'bazaar_1', action: 'build', type: BUILDING_BAZAAR, x: 48, y: 64 },
-        { month: 0, name: 'lots_a_1', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 43, y: 58, w: 2, h: 2 },
-        { month: 0, name: 'lots_a_2', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 43, y: 62, w: 2, h: 2 },
-        { month: 0, name: 'lots_a_3', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 43, y: 64, w: 1, h: 2 },
-        { month: 0, name: 'lots_a_4', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 43, y: 66, w: 2, h: 4 },
-        { month: 0, name: 'lots_a_5', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 43, y: 72, w: 2, h: 3 },
-        { month: 0, name: 'lots_b_1', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 47, y: 61, w: 1, h: 1 },
-        { month: 0, name: 'lots_b_2', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 46, y: 62, w: 2, h: 2 },
-        { month: 0, name: 'lots_b_3', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 47, y: 64, w: 1, h: 2 },
-        { month: 0, name: 'lots_b_4', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 46, y: 66, w: 2, h: 1 },
-        { month: 0, name: 'lots_b_5', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 46, y: 68, w: 1, h: 2 },
-        { month: 0, name: 'lots_b_6', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 46, y: 72, w: 2, h: 1 },
-        { month: 0, name: 'lots_b_7', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 47, y: 73, w: 1, h: 1 },
-        { month: 0, name: 'lots_b_8', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 46, y: 74, w: 2, h: 1 },
-        { month: 0, name: 'lots_c_1', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 49, y: 58, w: 1, h: 3 },
-        { month: 0, name: 'lots_c_2', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 48, y: 61, w: 2, h: 3 },
-        { month: 0, name: 'lots_c_3', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 48, y: 66, w: 2, h: 1 },
-        { month: 0, name: 'lots_c_4', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 48, y: 70, w: 2, h: 2 },
-        { month: 0, name: 'lots_c_5', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 48, y: 74, w: 2, h: 1 },
-        { month: 0, name: 'firehouse_west', action: 'build', type: BUILDING_FIREHOUSE, x: 44, y: 64 },
-        { month: 0, name: 'architect_west', action: 'build', type: BUILDING_ARCHITECT_POST, x: 44, y: 65 },
-        { month: 0, name: 'village_palace', action: 'build', type: BUILDING_VILLAGE_PALACE, x: 42, y: 76 },
-
-        { month: 1, name: 'open_thinis', action: 'open_trade', city: 47 },
-        { month: 1, name: 'export_copper', action: 'export', resource: RESOURCE_COPPER, amount: 500 },
-        { month: 1, name: 'import_chickpeas', action: 'import', resource: RESOURCE_CHICKPEAS, amount: 800 },
-        { month: 1, pop: 150, min_funds: 600, name: 'storage_yard_food', action: 'build', type: BUILDING_STORAGE_YARD, x: 64, y: 65 },
-        { month: 1, name: 'meat_yard_orders', action: 'yard_only', yard: 'storage_yard_food', resource: RESOURCE_GAMEMEAT },
-        { month: 3, min_funds: 300, name: 'storage_yard_food2', action: 'build', type: BUILDING_STORAGE_YARD, x: 64, y: 69 },
-        { month: 3, name: 'chickpeas_yard_orders', action: 'yard_only', yard: 'storage_yard_food2', resource: RESOURCE_CHICKPEAS },
-        { month: 3, min_funds: 900, name: 'open_nubt', action: 'open_trade', city: 33 },
-        { month: 3, name: 'import_gamemeat', action: 'import', resource: RESOURCE_GAMEMEAT, amount: 800 },
-
-        { month: 0, name: 'salary', action: 'set_salary', value: 0 },
-        { month: 0, name: 'road_west_upper', action: 'road', x: 40, y: 59, x2: 29, y2: 59 },
-        { month: 0, name: 'road_west_lower', action: 'road', x: 40, y: 62, x2: 32, y2: 62 },
-        { month: 0, name: 'copper_mine_1', action: 'build', type: BUILDING_COPPER_MINE, x: 28, y: 60 },
-        { month: 0, name: 'copper_mine_2', action: 'build', type: BUILDING_COPPER_MINE, x: 33, y: 63 },
-        { month: 0, name: 'gem_mine_1', action: 'build', type: BUILDING_GEMSTONE_MINE, x: 27, y: 58 },
-        { month: 0, name: 'storage_yard_west', action: 'build', type: BUILDING_STORAGE_YARD, x: 32, y: 56 },
-        { month: 0, name: 'lots_west_link', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 40, y: 60, w: 1, h: 2 },
-        { month: 0, name: 'lots_west_lower', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 37, y: 63, w: 4, h: 2 },
-        { month: 1, pop: 150, min_funds: 900, name: 'lots_d_1', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 51, y: 60, w: 2, h: 1 },
-        { month: 1, pop: 150, min_funds: 900, name: 'lots_d_2', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 51, y: 64, w: 2, h: 3 },
-        { month: 1, pop: 150, min_funds: 900, name: 'lots_d_3', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 52, y: 67, w: 1, h: 2 },
-        { month: 1, pop: 150, min_funds: 900, name: 'lots_d_4', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 51, y: 69, w: 2, h: 1 },
-        { month: 2, pop: 250, min_funds: 900, name: 'lots_e_1', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 53, y: 58, w: 2, h: 3 },
-        { month: 2, pop: 250, min_funds: 900, name: 'lots_e_2', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 54, y: 62, w: 1, h: 2 },
-        { month: 2, pop: 250, min_funds: 900, name: 'lots_e_3', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 53, y: 64, w: 1, h: 2 },
-        { month: 2, pop: 250, min_funds: 900, name: 'lots_e_4', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 53, y: 66, w: 2, h: 1 },
-        { month: 2, pop: 250, min_funds: 900, name: 'lots_e_5', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 53, y: 67, w: 1, h: 1 },
-        { month: 2, pop: 250, min_funds: 900, name: 'lots_e_6', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 53, y: 68, w: 2, h: 2 },
-        { month: 2, pop: 250, min_funds: 900, name: 'lots_e_7', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 54, y: 72, w: 1, h: 1 },
-        { month: 2, pop: 250, min_funds: 900, name: 'lots_e_8', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 54, y: 74, w: 1, h: 1 },
-        { month: 3, pop: 400, min_funds: 900, name: 'lots_f_1', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 56, y: 58, w: 2, h: 1 },
-        { month: 3, pop: 400, min_funds: 900, name: 'lots_f_2', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 56, y: 62, w: 2, h: 2 },
-        { month: 3, pop: 400, min_funds: 900, name: 'lots_f_3', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 56, y: 66, w: 2, h: 1 },
-        { month: 3, pop: 400, min_funds: 900, name: 'lots_f_4', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 56, y: 70, w: 2, h: 2 },
-        { month: 3, pop: 400, min_funds: 900, name: 'lots_f_5', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 56, y: 74, w: 2, h: 1 },
-        { month: 4, pop: 550, min_funds: 900, name: 'lots_g_1', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 58, y: 58, w: 2, h: 1 },
-        { month: 4, pop: 550, min_funds: 900, name: 'lots_g_2', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 59, y: 59, w: 1, h: 2 },
-        { month: 4, pop: 550, min_funds: 900, name: 'lots_g_3', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 58, y: 62, w: 2, h: 2 },
-        { month: 4, pop: 550, min_funds: 900, name: 'lots_g_4', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 58, y: 64, w: 1, h: 2 },
-        { month: 4, pop: 550, min_funds: 900, name: 'lots_g_5', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 58, y: 66, w: 2, h: 1 },
-        { month: 4, pop: 550, min_funds: 900, name: 'lots_g_6', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 59, y: 68, w: 1, h: 2 },
-        { month: 4, pop: 550, min_funds: 900, name: 'lots_g_7', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 58, y: 72, w: 2, h: 1 },
-        { month: 4, pop: 550, min_funds: 900, name: 'lots_g_8', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 58, y: 73, w: 1, h: 1 },
-        { month: 4, pop: 550, min_funds: 900, name: 'lots_g_9', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 58, y: 74, w: 2, h: 1 },
-        { month: 5, pop: 700, min_funds: 900, name: 'lots_h_1', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 61, y: 60, w: 2, h: 1 },
-        { month: 5, pop: 700, min_funds: 900, name: 'lots_h_2', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 61, y: 63, w: 2, h: 1 },
-        { month: 5, pop: 700, min_funds: 900, name: 'lots_h_3', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 62, y: 64, w: 1, h: 2 },
-        { month: 5, pop: 700, min_funds: 900, name: 'lots_h_4', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 61, y: 66, w: 2, h: 4 },
-        { month: 5, pop: 700, min_funds: 900, name: 'lots_h_5', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 61, y: 74, w: 2, h: 1 },
-
-        { month: 1, pop: 150, min_funds: 600, name: 'water_supply_3', action: 'build', type: BUILDING_WATER_SUPPLY, x: 58, y: 70 },
-        { month: 1, pop: 150, min_funds: 600, name: 'bazaar_2', action: 'build', type: BUILDING_BAZAAR, x: 56, y: 64 },
-        { month: 1, pop: 150, min_funds: 600, name: 'shrine_1', action: 'build', type: BUILDING_SHRINE_SETH, x: 46, y: 61 },
-        { month: 1, pop: 150, min_funds: 600, name: 'shrine_4', action: 'build', type: BUILDING_SHRINE_SETH, x: 46, y: 67 },
-        { month: 1, pop: 150, min_funds: 600, name: 'shrine_7', action: 'build', type: BUILDING_SHRINE_SETH, x: 46, y: 73 },
-        { month: 2, pop: 250, min_funds: 600, name: 'shrine_2', action: 'build', type: BUILDING_SHRINE_SETH, x: 54, y: 61 },
-        { month: 2, pop: 250, min_funds: 600, name: 'shrine_5', action: 'build', type: BUILDING_SHRINE_SETH, x: 54, y: 67 },
-        { month: 2, pop: 250, min_funds: 600, name: 'shrine_8', action: 'build', type: BUILDING_SHRINE_SETH, x: 54, y: 73 },
-        { month: 2, pop: 250, min_funds: 600, name: 'granary', action: 'build', type: BUILDING_GRANARY, x: 64, y: 60 },
-        { month: 2, min_funds: 300, name: 'tax_collector', action: 'build', type: BUILDING_TAX_COLLECTOR, x: 61, y: 70 },
-        { month: 3, pop: 400, min_funds: 600, name: 'firehouse_east', action: 'build', type: BUILDING_FIREHOUSE, x: 61, y: 64 },
-        { month: 3, pop: 400, min_funds: 600, name: 'architect_east', action: 'build', type: BUILDING_ARCHITECT_POST, x: 61, y: 65 },
-        { month: 4, pop: 550, min_funds: 600, name: 'shrine_3', action: 'build', type: BUILDING_SHRINE_SETH, x: 59, y: 61 },
-        { month: 4, pop: 550, min_funds: 600, name: 'shrine_6', action: 'build', type: BUILDING_SHRINE_SETH, x: 59, y: 67 },
-        { month: 4, pop: 550, min_funds: 600, name: 'shrine_9', action: 'build', type: BUILDING_SHRINE_SETH, x: 59, y: 73 },
-
-        { month: 2, unemployment: 10, min_funds: 600, name: 'copper_mine_3', action: 'build', type: BUILDING_COPPER_MINE, x: 30, y: 60 },
-        { month: 2, unemployment: 10, min_funds: 600, name: 'copper_mine_4', action: 'build', type: BUILDING_COPPER_MINE, x: 35, y: 63 },
-
-        { month: 1, min_funds: 400, name: 'road_gold', action: 'road', x: 42, y: 28, x2: 74, y2: 28 },
-        { month: 1, min_funds: 300, name: 'road_gold_east', action: 'road', x: 74, y: 29, x2: 74, y2: 56 },
-        { month: 1, min_funds: 100, name: 'road_top_east', action: 'road', x: 69, y: 57, x2: 74, y2: 57 },
-        { month: 1, min_funds: 300, name: 'gold_mine_1', action: 'build', type: BUILDING_GOLD_MINE, x: 60, y: 26 },
-        { month: 1, min_funds: 300, name: 'gold_mine_2', action: 'build', type: BUILDING_GOLD_MINE, x: 58, y: 26 },
-        { month: 1, min_funds: 300, name: 'gold_mine_4', action: 'build', type: BUILDING_GOLD_MINE, x: 71, y: 26 },
-        { month: 1, min_funds: 200, name: 'architect_gold', action: 'build', type: BUILDING_ARCHITECT_POST, x: 64, y: 27 },
-        { month: 1, min_funds: 200, name: 'firehouse_gold', action: 'build', type: BUILDING_FIREHOUSE, x: 65, y: 27 },
-        { month: 1, min_funds: 200, name: 'lots_gold', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 50, y: 29, w: 8, h: 2 },
-        { month: 0, name: 'wages', action: 'set_wages', value: 38 },
-        { month: 0, name: 'tax', action: 'set_tax', value: 7 },
-        { month: 0, name: 'architect_mines', action: 'build', type: BUILDING_ARCHITECT_POST, x: 35, y: 58 },
-        { month: 0, name: 'firehouse_mines', action: 'build', type: BUILDING_FIREHOUSE, x: 36, y: 58 },
-        { month: 2, min_funds: 200, name: 'architect_palace', action: 'build', type: BUILDING_ARCHITECT_POST, x: 46, y: 76 },
-        { month: 2, min_funds: 200, name: 'firehouse_palace', action: 'build', type: BUILDING_FIREHOUSE, x: 47, y: 76 },
-        { month: 2, pop: 250, min_funds: 400, name: 'bazaar_3', action: 'build', type: BUILDING_BAZAAR, x: 43, y: 70 },
-        { month: 3, pop: 400, min_funds: 400, name: 'bazaar_4', action: 'build', type: BUILDING_BAZAAR, x: 61, y: 58 },
-        { month: 3, pop: 400, min_funds: 400, name: 'bazaar_5', action: 'build', type: BUILDING_BAZAAR, x: 51, y: 58 },
-        { month: 2, pop: 250, min_funds: 300, name: 'firehouse_b', action: 'build', type: BUILDING_FIREHOUSE, x: 46, y: 64 },
-        { month: 2, pop: 250, min_funds: 300, name: 'architect_b', action: 'build', type: BUILDING_ARCHITECT_POST, x: 46, y: 65 },
-        { month: 3, pop: 400, min_funds: 300, name: 'firehouse_e', action: 'build', type: BUILDING_FIREHOUSE, x: 54, y: 64 },
-        { month: 3, pop: 400, min_funds: 300, name: 'architect_e', action: 'build', type: BUILDING_ARCHITECT_POST, x: 54, y: 65 },
-        { month: 3, pop: 400, min_funds: 300, name: 'firehouse_g', action: 'build', type: BUILDING_FIREHOUSE, x: 59, y: 64 },
-        { month: 3, pop: 400, min_funds: 300, name: 'architect_g', action: 'build', type: BUILDING_ARCHITECT_POST, x: 59, y: 65 },
-        { month: 3, pop: 400, min_funds: 300, name: 'firehouse_d', action: 'build', type: BUILDING_FIREHOUSE, x: 51, y: 67 },
-        { month: 3, pop: 400, min_funds: 300, name: 'architect_d', action: 'build', type: BUILDING_ARCHITECT_POST, x: 51, y: 68 },
-        { month: 2, pop: 250, min_funds: 300, name: 'statue_l5', action: 'build', type: BUILDING_LARGE_STATUE, x: 46, y: 58 },
-        { month: 2, pop: 250, min_funds: 300, name: 'statue_l4', action: 'build', type: BUILDING_LARGE_STATUE, x: 56, y: 59 },
-        { month: 2, pop: 250, min_funds: 300, name: 'statue_l6', action: 'build', type: BUILDING_LARGE_STATUE, x: 51, y: 72 },
-        { month: 3, pop: 300, min_funds: 400, name: 'water_supply_4', action: 'build', type: BUILDING_WATER_SUPPLY, x: 53, y: 70 },
-        { month: 3, pop: 300, min_funds: 400, name: 'water_supply_5', action: 'build', type: BUILDING_WATER_SUPPLY, x: 61, y: 72 },
-        { month: 4, pop: 400, min_funds: 500, name: 'temple_l1', action: 'build', type: BUILDING_TEMPLE_SETH, x: 51, y: 61 },
-        { month: 5, pop: 500, min_funds: 500, name: 'temple_l3', action: 'build', type: BUILDING_TEMPLE_SETH, x: 47, y: 67 },
-        { month: 6, pop: 600, min_funds: 500, name: 'temple_l2', action: 'build', type: BUILDING_TEMPLE_SETH, x: 56, y: 67 },
-        { month: 3, pop: 300, min_funds: 300, name: 'physician_1', action: 'build', type: BUILDING_PHYSICIAN, x: 48, y: 72 },
-        { month: 3, pop: 300, min_funds: 300, name: 'physician_2', action: 'build', type: BUILDING_PHYSICIAN, x: 56, y: 72 },
-        { month: 4, pop: 450, min_funds: 300, name: 'physician_3', action: 'build', type: BUILDING_PHYSICIAN, x: 43, y: 60 },
-        { month: 4, pop: 450, min_funds: 300, name: 'physician_4', action: 'build', type: BUILDING_PHYSICIAN, x: 61, y: 61 },
-        { month: 6, pop: 700, min_funds: 600, name: 'road_north', action: 'road', x: 42, y: 52, x2: 73, y2: 52 },
-        { month: 20, pop: 700, min_funds: 600, name: 'lots_north_a', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 42, y: 53, w: 32, h: 2 },
-        { month: 22, pop: 700, min_funds: 600, name: 'lots_north_b', action: 'lots', type: BUILDING_HOUSE_VACANT_LOT, x: 42, y: 55, w: 32, h: 2 },
-        { month: 9, min_funds: 300, name: 'firehouse_mansion', action: 'build', type: BUILDING_FIREHOUSE, x: 59, y: 76 },
-        { month: 9, min_funds: 300, name: 'architect_mansion', action: 'build', type: BUILDING_ARCHITECT_POST, x: 60, y: 76 },
-        { month: 8, min_funds: 800, name: 'mansion', action: 'build', type: BUILDING_PERSONAL_MANSION, x: 56, y: 76 },
-        { month: 12, min_funds: 800, name: 'salary_high', action: 'set_salary', value: 10 },
-        { month: 15, name: 'gift_1', action: 'gift', size: 2 },
-        { month: 18, name: 'gift_2', action: 'gift', size: 2 },
-        { month: 21, name: 'gift_3', action: 'gift', size: 2 },
-        { month: 22, name: 'salary_low', action: 'set_salary', value: 0 },
-        { month: 25, min_funds: 800, name: 'salary_high_2', action: 'set_salary', value: 10 },
-        { month: 27, name: 'gift_4', action: 'gift', size: 2 },
-        { month: 30, name: 'gift_5', action: 'gift', size: 2 },
-        { month: 33, name: 'gift_6', action: 'gift', size: 2 },
-        { month: 34, name: 'salary_low_2', action: 'set_salary', value: 0 },
-
-        { month: 8, name: 'dispatch_copper', action: 'dispatch', resource: RESOURCE_COPPER },
-        { month: 10, name: 'export_copper_all', action: 'export', resource: RESOURCE_COPPER, amount: 0 },
-        { month: 26, name: 'dispatch_gems', action: 'dispatch', resource: RESOURCE_GEMS },
-        { month: 32, name: 'dispatch_deben', action: 'dispatch', resource: RESOURCE_DEBEN },
-    ]
+    plan: []
 }

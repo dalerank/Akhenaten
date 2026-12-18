@@ -166,6 +166,7 @@ private:
     void check_tax(reference_playthrough_t& ref);
     void check_camps(reference_playthrough_t& ref);
     bool relieve_people(reference_playthrough_t& ref);
+    void check_salary(reference_playthrough_t& ref);
     void check_square(reference_playthrough_t& ref);
     void check_gods(reference_playthrough_t& ref);
     void check_health(reference_playthrough_t& ref);

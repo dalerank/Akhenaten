@@ -37,12 +37,14 @@ struct governor_care_rules_t {
     int gift_margin;
     int gift_savings;
     int gift_size;
+    int gift_salary;
+    int gift_salary_funds;
     int retry_days;
 };
 ANK_CONFIG_STRUCT(governor_care_rules_t, mood_low, mood_high, mood_spare, tax_floor, tax_step, wages_over,
   square_radius, square_funds, festival_funds, god_low, god_festival_months, god_coverage, temple_funds, health_risk,
   health_radius, health_days, request_funds, request_margin, request_radius, request_shortage, gift_margin,
-  gift_savings, gift_size, retry_days)
+  gift_savings, gift_size, gift_salary, gift_salary_funds, retry_days)
 
 class governor_care_t {
 public:
@@ -65,6 +67,7 @@ public:
 
     bool wants_gift() const;
     void send_gift() const;
+    int salary_rank() const;
 
     e_god neglected_god() const;
     static tile2i housing_center();

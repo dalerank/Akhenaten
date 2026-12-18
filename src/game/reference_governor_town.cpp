@@ -49,6 +49,13 @@ void reference_governor_t::check_income(reference_playthrough_t& ref) {
             return;
         }
         const tile2i source = income.site(type, homes);
+        if (source.valid() && _districts.planned()) {
+            const int bid = place_works(ref, type, source);
+            _next_income_day = _day + (bid ? _rules.income.days : _rules.site.retry_days);
+            report(ref, "income", "%s %s near %d,%d", bid ? "placed" : "no_site", e_building_type_tokens.name(type),
+              source.x(), source.y());
+            return;
+        }
         if (source.valid()) {
             build_site(ref, type, source, _rules.place_radius, _next_income_day, _rules.income.days);
             return;

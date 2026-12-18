@@ -15,6 +15,7 @@
 #include "city/city_taxes.h"
 #include "core/calc.h"
 #include "game/game_events.h"
+#include "game/simulation_time.h"
 #include "grid/grid.h"
 #include "grid/orientation.h"
 #include "grid/terrain.h"
@@ -219,6 +220,17 @@ bool governor_care_t::wants_gift() const {
 
 void governor_care_t::send_gift() const {
     events::emit(event_send_gift_to_kingdome{_rules.gift_size});
+}
+
+int governor_care_t::salary_rank() const {
+    if (!_rules.gift_salary) {
+        return -1;
+    }
+    const auto& goal = scenario().win_criteria.kingdom;
+    const bool saving = goal.target() && city_kingdome().rating < goal.goal + _rules.gift_margin
+                        && city_finance().treasury() >= _rules.gift_salary_funds
+                        && simtime().month < simulation_time_t::months_in_year - 1;
+    return saving ? _rules.gift_salary : 0;
 }
 
 e_god governor_care_t::neglected_god() const {

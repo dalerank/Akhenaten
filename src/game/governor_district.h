@@ -36,11 +36,13 @@ struct governor_district_rules_t {
     int works_gap;
     int gate;
     int link;
+    int water_slot;
     svector<e_building_type, 8> sources;
     svector<governor_district_service_t, 32> services;
 };
 ANK_CONFIG_STRUCT(governor_district_rules_t, inner, depth, min_length, max_length, max_exits, min_lots, extra_lots,
-  max_extra, max_districts, starts, lot_people, source_gap, farm_gap, works_gap, gate, link, sources, services)
+  max_extra, max_districts, starts, lot_people, source_gap, farm_gap, works_gap, gate, link, water_slot, sources,
+  services)
 
 struct governor_district_t {
     struct slot_t {

@@ -183,7 +183,28 @@ struct governor_districts_t::planner_t {
                             : !land || !sources[tile.grid_offset()] || !governor_ground_t::clear(tile);
             water |= land && map_terrain_is(tile, TERRAIN_GROUNDWATER);
         });
-        return good && water && (int)exits(d).size() <= rules.max_exits;
+        return good && water && (!rules.water_slot || water_slot(d)) && (int)exits(d).size() <= rules.max_exits;
+    }
+
+    bool water_slot(const governor_district_t& d) const {
+        const int size = building_static_params::get(BUILDING_WATER_SUPPLY).building_size;
+        for (int y = -size; y <= d.size.y; ++y) {
+            for (int x = -size; x <= d.size.x; ++x) {
+                const tile2i at(d.corner.x() + x, d.corner.y() + y);
+                if (!governor_ground_t::inside(at) || !map_terrain_is(at, TERRAIN_GROUNDWATER)
+                    || free_tiles(at, size) != size * size || !touches_loop(d, at, size)) {
+                    continue;
+                }
+                bool crosses = false;
+                for (int i = 0; i < size * size; ++i) {
+                    crosses |= d.on_loop(tile2i(at.x() + i % size, at.y() + i / size));
+                }
+                if (!crosses) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     int room(const governor_district_t& d) const {

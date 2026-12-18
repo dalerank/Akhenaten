@@ -670,6 +670,16 @@ bool reference_governor_t::relieve_people(reference_playthrough_t& ref) {
     return true;
 }
 
+void reference_governor_t::check_salary(reference_playthrough_t& ref) {
+    const int rank = governor_care_t(_rules.care).salary_rank();
+    if (rank < 0 || rank == city_kingdome().salary_rank) {
+        return;
+    }
+    report(ref, "salary", "rank %d -> %d kingdom=%d savings=%d funds=%d", (int)city_kingdome().salary_rank, rank,
+      (int)city_kingdome().rating, (int)city_kingdome().personal_savings, city_finance().treasury());
+    events::emit(event_player_set_salary{rank});
+}
+
 void reference_governor_t::check_square(reference_playthrough_t& ref) {
     const governor_care_t care(_rules.care);
     if (_day < _next_square_day || !care.wants_square()) {
@@ -853,6 +863,7 @@ void reference_governor_t::monthly(reference_playthrough_t& ref) {
     if (!relieve_people(ref)) {
         check_tax(ref);
     }
+    check_salary(ref);
     check_labor_focus(ref);
     check_monument_export(ref);
     if (!_rules.services_every) {
