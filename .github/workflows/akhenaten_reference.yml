@@ -40,6 +40,8 @@ jobs:
       matrix:
         test:
         - 504_reference_m000_nubt
+        - 300_reference_m001_thinis
+        - 560_reference_m002_perwadjyt
     env:
       TEST: ${{ matrix.test }}
       USER_DIR: reference
