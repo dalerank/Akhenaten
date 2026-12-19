@@ -791,6 +791,7 @@ localization_en = [
   {key:"#features_city_allow", text:"City allow"}
   {key:"#features_prev_page", text:"Prev"}
   {key:"#features_next_page", text:"Next"}
+  {key:"#features_page", text:"Page"}
   {key: "#mission2_store_figs", text:"Build a Granary and fill it with figs"}
 
   {key: "#message_population_title", text:"Population Milestone"}

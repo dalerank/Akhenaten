@@ -216,6 +216,7 @@ function window_features_rebuild_button_features(window) {
     var group = window_features_group_pages()
     window.btn_prev.enabled = group.count > 1
     window.btn_next.enabled = group.count > 1
+    window.page_label.text = group.count > 1 ? __loc("#features_page") + " " + (window_features.page - group.first + 1) + "/" + group.count : ""
     window_features.button_features = []
     var page = window_features.pages[window_features.page]
     for (var i = 0; i < FEATURES_PER_PAGE; i++) {
@@ -303,6 +304,7 @@ window_features {
 
         title         : text({pos:[0, 16], size:[px(48), 20], align:"center", font:FONT_LARGE_BLACK_ON_LIGHT})
 
+        page_label    : text({pos:[530, 433], size:[100, 20], align:"right", font:FONT_NORMAL_BLACK_ON_LIGHT})
         btn_prev      : button({pos:[638, 428], size:[50, 25], text:"#features_prev_page"})
         btn_next      : button({pos:[694, 428], size:[50, 25], text:"#features_next_page"})
 

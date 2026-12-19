@@ -512,6 +512,9 @@ localization_ru = [
     { key:"#TR_BUILDING_ROADBLOCK", text:"Дорожный блок"}
     { key:"#TR_BUILDING_ROADBLOCK_DESC", text:"Блокирует проход бесцельно бродящим ходокам"}
     { key:"#display_options_title", text:"Настройки дисплея"}
+    { key:"#features_prev_page", text:"Назад"}
+    { key:"#features_next_page", text:"Далее"}
+    { key:"#features_page", text:"Стр."}
     { key:"#display_options_ui_scale", text:"Масштаб интерфейса"}
     { key:"#popup_dialog_quit", text:"Выход" }
     { key:"#popup_dialog_open_trade", text:"Открыть торговый путь" }
