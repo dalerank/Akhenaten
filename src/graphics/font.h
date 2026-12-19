@@ -56,6 +56,10 @@ struct font_definition {
     uint32_t shadow_color = 0;
     vec2i shadow_offset;
     int shadow_passes = 0;
+    int y_offset = 0;
+    int outline = 0;
+    uint32_t outline_color = 0;
+    int glyph_pad = 0;
 };
 
 struct font_letter_style {

@@ -99,6 +99,14 @@ void text_cursor_t::draw(bool is_insert, vec2i base_screen_pos) {
     }
 }
 
+static int glyph_advance_width(const image_t* img, const font_definition* def) {
+    if (!img) {
+        return 0;
+    }
+    const int width = img->width - (def ? def->glyph_pad : 0);
+    return width > 0 ? width : 0;
+}
+
 int text_get_width(const uint8_t* str, e_font font) {
     if (!str) {
         return 0;
@@ -119,7 +127,7 @@ int text_get_width(const uint8_t* str, e_font font) {
                 if (img != nullptr) {
                     // Same word-end rule as text_draw(): spacing only between letters of a word.
                     const bool word_ends = str[num_bytes] == ' ' || str[num_bytes] == '_' || str[num_bytes] == '\n' || str[num_bytes] == 0;
-                    width += img->width + (word_ends ? 0 : def->letter_spacing);
+                    width += glyph_advance_width(img, def) + (word_ends ? 0 : def->letter_spacing);
                 }
             }
         }
@@ -139,7 +147,7 @@ static int get_letter_width(const uint8_t* str, const font_definition* def, int*
     const auto glyph = fonts().letter_id(def, str, num_bytes);
     if (glyph.imagid >= 0) {
         const image_t *letter = image_letter(glyph.imagid);
-        return letter ? letter->width + def->letter_spacing : 0;
+        return letter ? glyph_advance_width(letter, def) + def->letter_spacing : 0;
     } else {
         return 0;
     }
@@ -174,7 +182,7 @@ static int get_word_width(const uint8_t* str, e_font font, int* out_num_chars) {
             if (glyph.imagid >= 0) {
                 const image_t* img = image_letter(glyph.imagid);
                 if (img != nullptr) {
-                    width += img->width;
+                    width += glyph_advance_width(img, def);
                     last_letter_spacing = def->letter_spacing;
                     width += last_letter_spacing;
                 }
@@ -290,7 +298,7 @@ void text_ellipsize(uint8_t* str, e_font font, int requested_width) {
             if (glyph.imagid >= 0) {
                 const image_t *letter = image_letter(glyph.imagid);
                 if (letter) {
-                    width += letter->width;
+                    width += glyph_advance_width(letter, def);
                     last_letter_spacing = def->letter_spacing;
                     width += last_letter_spacing;
                     has_chars = 1;
@@ -360,11 +368,11 @@ int text_draw(painter &ctx, const uint8_t* str, int x, int y, e_font font, color
                 const image_t* img = image_letter(glyph.imagid);
                 if (img != nullptr) {
                     int height = fonts().image_y_offset(str, img->height, def->line_height);
-                    ctx.img_letter(img, font, glyph.imagid, vec2i{current_x, y - height - glyph.bearing.y}, color,
-                      scale);
+                    ctx.img_letter(img, font, glyph.imagid,
+                      vec2i{current_x, y - height - glyph.bearing.y + def->y_offset}, color, scale);
                     // get_word_width()/get_letter_width() count spacing only between letters of a word.
                     const bool word_ends = str[num_bytes] == ' ' || str[num_bytes] == '_' || str[num_bytes] == '\n' || str[num_bytes] == 0;
-                    width = (img->width + (word_ends ? 0 : def->letter_spacing)) * scale;
+                    width = (glyph_advance_width(img, def) + (word_ends ? 0 : def->letter_spacing)) * scale;
                 }
             }
 
