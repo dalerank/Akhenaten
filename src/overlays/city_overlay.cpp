@@ -96,7 +96,7 @@ bool city_overlay::is_drawable_building_corner(tile2i tile, tile2i main, int siz
     if (map_orientation == DIR_0_TOP_RIGHT) {
         offset_main = tile.shifted(0, -offset);
     } else if (map_orientation == DIR_2_BOTTOM_RIGHT) {
-        /*same*/
+        offset_main = tile;
     } else if (map_orientation == DIR_4_BOTTOM_LEFT) {
         offset_main = tile.shifted(-offset, 0);
     } else if (map_orientation == DIR_6_TOP_LEFT) {
