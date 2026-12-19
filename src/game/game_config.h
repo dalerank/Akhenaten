@@ -134,6 +134,7 @@ namespace game_features {
     extern game_feature gameplay_change_irrigation_range_5x5;
     extern game_feature gameplay_fix_farm_produce_quantity;
     extern game_feature gameui_keep_camera_inertia;
+    extern game_feature gameui_minimap_drag;
     extern game_feature gameplay_change_understaffed_accept_goods;
     extern game_feature gameplay_change_multiple_temple_complexes;
     extern game_feature gameplay_change_soil_depletion;

@@ -17,6 +17,7 @@
 #include "input/scroll.h"
 #include "city/city_buildings.h"
 #include "city/city_fog_of_war.h"
+#include "game/game_config.h"
 #include "game/game_events.h"
 #include "scenario/scenario.h"
 #include "graphics/painter.h"
@@ -108,23 +109,41 @@ int minimap_window::handle_mouse() {
 
     const vec2i m = input::mouse_pos();
     const bool pressed = input::pressed(input::mouse_button::left) || input::pressed(input::mouse_button::right);
-    if (!is_in_minimap(m) || !pressed) {
+    const bool held = input::down(input::mouse_button::left) || input::down(input::mouse_button::right);
+    if (pressed) {
+        drag_from_minimap = is_in_minimap(m);
+        drag_cell = {-1, -1};
+    } else if (!held) {
+        drag_from_minimap = false;
+    }
+
+    const bool drag_step = !pressed && held && drag_from_minimap && !!game_features::gameui_minimap_drag;
+    if (!is_in_minimap(m) || !(pressed || drag_step)) {
         return false;
     }
 
     tile2i clicked = tile2i::invalid;
+    vec2i cell = {-1, -1};
     city_view_foreach_minimap_tile(screen_offset.x, screen_offset.y, absolute_tile.x(), absolute_tile.y(), draw_size.x,
       draw_size.y, [&](vec2i screen, tile2i point) {
           if (screen.y == m.y && (screen.x == m.x || screen.x + 1 == m.x)) {
               clicked = point;
+              cell = screen;
           }
       });
     if (!clicked.valid()) {
         return false;
     }
 
+    if (drag_step && cell == drag_cell) {
+        return true;
+    }
+
+    drag_cell = cell;
     camera().go_to_mappoint(clicked);
-    scroll_state().jump();
+    if (pressed) {
+        scroll_state().jump();
+    }
     widget_minimap_invalidate();
     return true;
 }

@@ -58,6 +58,7 @@
 #include "sound/sound.h"
 #include "sound/sound_city.h"
 #include "widget/debug_console.h"
+#include "widget/widget_minimap.h"
 #include "window/autoconfig_window.h"
 #include "window/window_info.h"
 
@@ -269,6 +270,30 @@ void __test_mouse_move(int x, int y) {
     test_pump(2);
 }
 ANK_FUNCTION_2(__test_mouse_move);
+
+void __test_mouse_down(int x, int y, bool right) {
+    push_mouse_motion(x, y);
+    test_pump(2);
+    push_mouse_button(SDL_MOUSEBUTTONDOWN, right ? SDL_BUTTON_RIGHT : SDL_BUTTON_LEFT, x, y);
+    test_pump(2);
+}
+ANK_FUNCTION_3(__test_mouse_down);
+
+void __test_mouse_up(int x, int y, bool right) {
+    push_mouse_button(SDL_MOUSEBUTTONUP, right ? SDL_BUTTON_RIGHT : SDL_BUTTON_LEFT, x, y);
+    test_pump(8);
+}
+ANK_FUNCTION_3(__test_mouse_up);
+
+static vec2i __test_minimap_offset() {
+    return g_minimap_window.screen_offset;
+}
+ANK_FUNCTION(__test_minimap_offset);
+
+static vec2i __test_minimap_size() {
+    return g_minimap_window.size;
+}
+ANK_FUNCTION(__test_minimap_size);
 
 void __test_signal_ready() {
     g_test_signal_ready = true;

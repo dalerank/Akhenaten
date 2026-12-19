@@ -267,6 +267,8 @@ A new test binding goes into the matching domain file; a new domain file needs a
 | `__test_pump_frames(n)` | undefined | Advance the game loop by `n` frames (capped at 240) |
 | `__test_mouse_click(x, y)` | undefined | Synthetic left click at screen pixels |
 | `__test_mouse_right_click(x, y)` | undefined | Synthetic right click |
+| `__test_mouse_down(x, y, right)` / `__test_mouse_up(x, y, right)` | undefined | Synthetic left (or right) button press (held until `__test_mouse_up`) and release; `__test_mouse_move` moves the held cursor |
+| `__test_minimap_offset()` / `__test_minimap_size()` | {x, y} | Screen position and pixel size of the sidebar minimap |
 | `__test_run_console_command(line)` | undefined | Run a debug-console command |
 | `__log_info_native(msg)` | undefined | Log a diagnostic line |
 | `__log_marker(tag)` | undefined | In `--integraltests`, logs `[test-marker] tag` (and plain `tag`); use from window `init` handlers |

@@ -351,6 +351,8 @@ localization_en = [
   {key:"#TR_CONFIG_EMPIRE_MAP_RUNS_SIMULATION_DESC", text:"Original: time in the city stops while the empire map is open. On: the city keeps running at the chosen game speed while you look at the empire map."}
   {key:"#TR_CONFIG_CAMERA_KEEP_INERTIA", text:"Camera keep inertia"}
   {key:"#TR_CONFIG_CAMERA_KEEP_INERTIA_DESC", text:"When you drag the map with the mouse, the camera does not follow the cursor one to one but keeps moving at a speed set by how far you dragged from the starting point, like a joystick; it slows to a stop after release."}
+  {key:"#TR_CONFIG_MINIMAP_DRAG", text:"Drag on the minimap moves the camera"}
+  {key:"#TR_CONFIG_MINIMAP_DRAG_DESC", text:"Original: the camera moves only when you click the minimap. On: while you hold the left or right button on the minimap and move the cursor, the camera follows it, centring on the tile under the cursor as a click does. A drag that starts outside the minimap does not move the camera."}
   {key:"#TR_CONFIG_UNDERSTAFFED_ACCEPT_GOODS", text:"Understaffed accept goods"}
   {key:"#TR_CONFIG_UNDERSTAFFED_ACCEPT_GOODS_DESC", text:"Original: a granary takes deliveries only with at least 75% of its workers, and a storage yard only when fully staffed. On: both accept deliveries at any staffing level."}
   {key:"#TR_CONFIG_MULTIPLE_TEMPLE_COMPLEXES", text:"Multiple temple complexes"}

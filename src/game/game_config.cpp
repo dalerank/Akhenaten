@@ -151,6 +151,7 @@ namespace game_features {
       "gameplay_change_irrigation_range_5x5", "#TR_CONFIG_IRRIGATION_RANGE_5X5", false, false};
     game_feature gameplay_fix_farm_produce_quantity{ "gameplay_fix_farm_produce_quantity", "#TR_CONFIG_FIX_FARM_PRODUCING", false, false };
     game_feature gameui_keep_camera_inertia{ "gameui_keep_camera_inertia", "#TR_CONFIG_CAMERA_KEEP_INERTIA", false, false };
+    game_feature gameui_minimap_drag{"gameui_minimap_drag", "#TR_CONFIG_MINIMAP_DRAG", false, false};
     game_feature gameplay_change_understaffed_accept_goods{ "gameplay_change_understaffed_accept_goods", "#TR_CONFIG_UNDERSTAFFED_ACCEPT_GOODS", false, false };
     game_feature gameplay_change_multiple_temple_complexes{
       "gameplay_change_multiple_temple_complexes", "#TR_CONFIG_MULTIPLE_TEMPLE_COMPLEXES", false, false};

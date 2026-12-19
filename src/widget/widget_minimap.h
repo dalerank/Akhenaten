@@ -18,6 +18,8 @@ struct minimap_window : public autoconfig_window_t<minimap_window> {
     int refresh_requested;
     bool draw_force = false;
     bool immediate = false;
+    bool drag_from_minimap = false;
+    vec2i drag_cell = {-1, -1};
     int cached_texture = 0;
     animation_t terrain_canal;
     animation_t terrain_water;
@@ -60,6 +62,8 @@ struct minimap_window : public autoconfig_window_t<minimap_window> {
     void clear();
     virtual void draw(UiFlags flags) override;
 };
+
+extern minimap_window g_minimap_window;
 
 void widget_minimap_init();
 void widget_minimap_invalidate();
