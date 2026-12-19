@@ -7,7 +7,7 @@
 #include "core/image_desc.h"
 #include "core/image_groups.h"
 #include "core/image_ids.h"
-#include "graphics/texture_handle.h"
+#include "core/texture_handle.h"
 #include "grid/tile_pixels.h"
 
 enum e_image_type {

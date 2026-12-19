@@ -1,7 +1,7 @@
 #pragma once
 
 #include "core/vec2i.h"
-#include "graphics/texture_handle.h"
+#include "core/texture_handle.h"
 
 struct sprite_src_rect;
 

@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include "graphics/texture_handle.h"
+#include "core/texture_handle.h"
 
 namespace render_stats {
 

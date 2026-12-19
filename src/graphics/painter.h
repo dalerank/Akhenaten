@@ -8,7 +8,7 @@
 #include "graphics/img_flags.h"
 
 struct viewport_t;
-#include "graphics/texture_handle.h"
+#include "core/texture_handle.h"
 struct image_t;
 struct sprite_dst_rect;
 

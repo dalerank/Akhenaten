@@ -4,7 +4,7 @@
 #include "core/string.h"
 #include "core/vec2i.h"
 #include "core/color.h"
-#include "graphics/texture_handle.h"
+#include "core/texture_handle.h"
 
 #include <cstdint>
 #include <functional>

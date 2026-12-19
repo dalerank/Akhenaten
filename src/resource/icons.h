@@ -3,7 +3,7 @@
 #include "core/vec2i.h"
 #include "core/xstring.h"
 
-#include "graphics/texture_handle.h"
+#include "core/texture_handle.h"
 struct SDL_Surface;
 
 texture_handle load_icon_texture(const char* name, vec2i& size);
