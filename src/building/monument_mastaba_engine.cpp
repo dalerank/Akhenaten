@@ -184,6 +184,11 @@ void mastaba_collect_parts(building *any_part, svector<building *, MASTABA_PARTS
             break;
         }
     }
+    auto subtype = [](building* p) {
+        auto* mon = p->dcast_monument();
+        return mon ? (int)mon->runtime_data().og_part.subtype : 0;
+    };
+    std::stable_sort(out.begin(), out.end(), [&](building* a, building* b) { return subtype(a) < subtype(b); });
 }
 
 pyramid_main_state *pyramid_main_state_get(building_id main_id) {
@@ -239,10 +244,11 @@ void mastaba_engine_init(building *main) {
 
     for (int i = 0; i < n_parts; i++) {
         pyramid_part_state& ps = mastaba_engine().ensure_part(parts[i]->id);
+        const int og = building_mastaba::layout_index(parts[i]);
         ps = {};
         ps.size_variant = 0;
-        ps.subtype = (uint8_t)i;
-        ps.target_layers = cfg.target_layers(i);
+        ps.subtype = (uint8_t)(og >= 0 ? og : i);
+        ps.target_layers = cfg.target_layers(ps.subtype);
         ps.stage = PYRAMID_STAGE_MAIN_MATERIAL;
         ps.worker_figure_id = 0;
     }
@@ -261,10 +267,16 @@ void mastaba_engine_start_block_phase(building *main) {
         return;
     }
 
+    const auto& cfg = building_mastaba::get_params(head->type);
     svector<building *, MASTABA_PARTS_CAPACITY> parts;
     mastaba_collect_parts(head, parts);
     for (building *p : parts) {
         if (auto *ps = pyramid_part_state_get(p->id)) {
+            const int og = building_mastaba::layout_index(p);
+            if (og >= 0) {
+                ps->subtype = (uint8_t)og;
+                ps->target_layers = cfg.target_layers(og);
+            }
             ps->stage = PYRAMID_STAGE_MAIN_MATERIAL;
             ps->blocks = 0;
             ps->layer = 0;

@@ -25,9 +25,17 @@ building_small_mastaba {
     part_pairs [
       {first:1, second:2}, {first:3, second:4}, {first:0, second:5}, {first:6, second:7}, {first:8, second:9}
     ]
-    part_layers [
-      {part:0, layers:0}, {part:1, layers:0}, {part:2, layers:0}, {part:3, layers:0}, {part:4, layers:0}, {part:5, layers:0},
-      {part:6, layers:0}, {part:7, layers:0}, {part:8, layers:0}, {part:9, layers:0}
+    part_layout [
+      { part:0, hint:"door", x:0, y:0, layers:0 }
+      { part:1, hint:"top-right end", x:-2, y:-4, layers:0 }
+      { part:2, hint:"top-right end", x:0, y:-4, layers:0 }
+      { part:3, hint:"inner", x:-2, y:-2, layers:0 }
+      { part:4, hint:"inner", x:0, y:-2, layers:0 }
+      { part:5, hint:"inner", x:-2, y:0, layers:0 }
+      { part:6, hint:"inner", x:-2, y:2, layers:0 }
+      { part:7, hint:"inner", x:0, y:2, layers:0 }
+      { part:8, hint:"bottom-left end", x:-2, y:4, layers:0 }
+      { part:9, hint:"bottom-left end", x:0, y:4, layers:0 }
     ]
 
     info_title_id[198, 18]
@@ -126,11 +134,28 @@ building_small_mastaba {
       {first:11, second:12}, {first:13, second:10}, {first:1, second:2}, {first:3, second:4}, {first:15, second:14}, {first:0, second:5},
       {first:6, second:7}, {first:8, second:9}, {first:17, second:16}, {first:19, second:20}
     ]
-    part_layers [
-      {part:0, layers:0}, {part:1, layers:0}, {part:2, layers:0}, {part:3, layers:0}, {part:4, layers:0}, {part:5, layers:0},
-      {part:6, layers:0}, {part:7, layers:0}, {part:8, layers:0}, {part:9, layers:0}, {part:10, layers:0}, {part:11, layers:0},
-      {part:12, layers:0}, {part:13, layers:0}, {part:14, layers:0}, {part:15, layers:0}, {part:16, layers:0}, {part:17, layers:0},
-      {part:18, layers:0}, {part:19, layers:0}, {part:20, layers:0}
+    part_layout [
+      { part:0, hint:"door", x:0, y:0, layers:0 }
+      { part:1, hint:"inner", x:-2, y:-4, layers:0 }
+      { part:2, hint:"inner", x:0, y:-4, layers:0 }
+      { part:3, hint:"inner", x:-2, y:-2, layers:0 }
+      { part:4, hint:"inner", x:0, y:-2, layers:0 }
+      { part:5, hint:"inner", x:-2, y:0, layers:0 }
+      { part:6, hint:"inner", x:-2, y:2, layers:0 }
+      { part:7, hint:"inner", x:0, y:2, layers:0 }
+      { part:8, hint:"inner", x:-2, y:4, layers:0 }
+      { part:9, hint:"inner", x:0, y:4, layers:0 }
+      { part:10, hint:"top-right end", x:-4, y:-6, layers:0 }
+      { part:11, hint:"top-right end", x:-2, y:-6, layers:0 }
+      { part:12, hint:"top-right end", x:0, y:-6, layers:0 }
+      { part:13, hint:"inner", x:-4, y:-4, layers:0 }
+      { part:14, hint:"inner", x:-4, y:-2, layers:0 }
+      { part:15, hint:"inner", x:-4, y:0, layers:0 }
+      { part:16, hint:"inner", x:-4, y:2, layers:0 }
+      { part:17, hint:"inner", x:-4, y:4, layers:0 }
+      { part:18, hint:"bottom-left end", x:-4, y:6, layers:0 }
+      { part:19, hint:"bottom-left end", x:-2, y:6, layers:0 }
+      { part:20, hint:"bottom-left end", x:0, y:6, layers:0 }
     ]
 
     info_title_id [198, 19]
@@ -235,13 +260,43 @@ building_small_mastaba {
       {first:27, second:14}, {first:3, second:4}, {first:28, second:15}, {first:0, second:5}, {first:29, second:16}, {first:6, second:7},
       {first:30, second:17}, {first:8, second:9}, {first:31, second:18}, {first:19, second:20}, {first:32, second:33}, {first:34, second:35},
     ]
-    part_layers [
-      {part:0, layers:0}, {part:1, layers:1}, {part:2, layers:1}, {part:3, layers:1}, {part:4, layers:1}, {part:5, layers:1},
-      {part:6, layers:1}, {part:7, layers:1}, {part:8, layers:1}, {part:9, layers:1}, {part:10, layers:1}, {part:11, layers:1},
-      {part:12, layers:1}, {part:13, layers:1}, {part:14, layers:1}, {part:15, layers:1}, {part:16, layers:1}, {part:17, layers:1},
-      {part:18, layers:1}, {part:19, layers:1}, {part:20, layers:1}, {part:21, layers:0}, {part:22, layers:0}, {part:23, layers:0},
-      {part:24, layers:0}, {part:25, layers:1}, {part:26, layers:1}, {part:27, layers:1}, {part:28, layers:1}, {part:29, layers:1},
-      {part:30, layers:1}, {part:31, layers:1}, {part:32, layers:0}, {part:33, layers:0}, {part:34, layers:0}, {part:35, layers:0}
+    part_layout [
+      { part:0, hint:"door", x:0, y:0, layers:0 }
+      { part:1, hint:"inner, two layers", x:-2, y:-4, layers:1 }
+      { part:2, hint:"inner, two layers", x:0, y:-4, layers:1 }
+      { part:3, hint:"inner, two layers", x:-2, y:-2, layers:1 }
+      { part:4, hint:"inner, two layers", x:0, y:-2, layers:1 }
+      { part:5, hint:"inner, two layers", x:-2, y:0, layers:1 }
+      { part:6, hint:"inner, two layers", x:-2, y:2, layers:1 }
+      { part:7, hint:"inner, two layers", x:0, y:2, layers:1 }
+      { part:8, hint:"inner, two layers", x:-2, y:4, layers:1 }
+      { part:9, hint:"inner, two layers", x:0, y:4, layers:1 }
+      { part:10, hint:"top-right end, two layers", x:-4, y:-6, layers:1 }
+      { part:11, hint:"top-right end, two layers", x:-2, y:-6, layers:1 }
+      { part:12, hint:"top-right end, two layers", x:0, y:-6, layers:1 }
+      { part:13, hint:"inner, two layers", x:-4, y:-4, layers:1 }
+      { part:14, hint:"inner, two layers", x:-4, y:-2, layers:1 }
+      { part:15, hint:"inner, two layers", x:-4, y:0, layers:1 }
+      { part:16, hint:"inner, two layers", x:-4, y:2, layers:1 }
+      { part:17, hint:"inner, two layers", x:-4, y:4, layers:1 }
+      { part:18, hint:"bottom-left end, two layers", x:-4, y:6, layers:1 }
+      { part:19, hint:"bottom-left end, two layers", x:-2, y:6, layers:1 }
+      { part:20, hint:"bottom-left end, two layers", x:0, y:6, layers:1 }
+      { part:21, hint:"top-right end", x:-6, y:-8, layers:0 }
+      { part:22, hint:"top-right end", x:-4, y:-8, layers:0 }
+      { part:23, hint:"top-right end", x:-2, y:-8, layers:0 }
+      { part:24, hint:"top-right end", x:0, y:-8, layers:0 }
+      { part:25, hint:"top-right end, two layers", x:-6, y:-6, layers:1 }
+      { part:26, hint:"inner, two layers", x:-6, y:-4, layers:1 }
+      { part:27, hint:"inner, two layers", x:-6, y:-2, layers:1 }
+      { part:28, hint:"inner, two layers", x:-6, y:0, layers:1 }
+      { part:29, hint:"inner, two layers", x:-6, y:2, layers:1 }
+      { part:30, hint:"inner, two layers", x:-6, y:4, layers:1 }
+      { part:31, hint:"bottom-left end, two layers", x:-6, y:6, layers:1 }
+      { part:32, hint:"bottom-left end", x:-6, y:8, layers:0 }
+      { part:33, hint:"bottom-left end", x:-4, y:8, layers:0 }
+      { part:34, hint:"bottom-left end", x:-2, y:8, layers:0 }
+      { part:35, hint:"bottom-left end", x:0, y:8, layers:0 }
     ]
 
     info_title_id [198, 20]

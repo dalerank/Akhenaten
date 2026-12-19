@@ -54,8 +54,34 @@ void building_mastaba::base_params::finalize_construction(e_building_type type) 
 }
 
 uint8_t building_mastaba::base_params::target_layers(int part) const {
-    auto it = std::find_if(part_layers.begin(), part_layers.end(), [part](auto& row) { return row.part == part; });
-    return it != part_layers.end() ? it->layers : 0;
+    auto it = std::find_if(part_layout.begin(), part_layout.end(), [part](auto& row) { return row.part == part; });
+    return it != part_layout.end() ? it->layers : 0;
+}
+
+int building_mastaba::base_params::layout_part_at(vec2i offset) const {
+    auto it = std::find_if(part_layout.begin(), part_layout.end(),
+      [offset](auto& row) { return row.x == offset.x && row.y == offset.y; });
+    return it != part_layout.end() ? it->part : -1;
+}
+
+building* building_mastaba::door_part(building* any_part) {
+    for (building* part = any_part ? any_part->main() : nullptr; part;
+      part = part->has_next() ? part->next() : nullptr) {
+        if (building_type_any_of(part->type,
+              {BUILDING_SMALL_MASTABA_ENTRANCE, BUILDING_MEDIUM_MASTABA_ENTRANCE, BUILDING_LARGE_MASTABA_ENTRANCE})) {
+            return part;
+        }
+    }
+    return nullptr;
+}
+
+int building_mastaba::layout_index(building* part) {
+    building* door = door_part(part);
+    if (!door) {
+        return -1;
+    }
+    const vec2i offset(part->tile.x() - door->tile.x(), part->tile.y() - door->tile.y());
+    return get_params(part->type).layout_part_at(offset);
 }
 
 void building_small_mastaba::static_params::archive_load(archive /*arch*/) {
@@ -208,7 +234,7 @@ void building_mastaba::sync_visuals() {
         const tile2i end = base.tile.shifted(tiles_size.y - 1, tiles_size.x - 1);
         for (building* part = &base; part; part = part->has_next() ? part->next() : nullptr) {
             building_mastaba* m = part->dcast()->dcast_mastaba();
-            const int course = m ? m->laid_course() : 0;
+            const int course = m ? m->part_course() : 0;
             if (course <= 0) {
                 continue;
             }
@@ -580,25 +606,6 @@ int building_mastaba::part_course() const {
     return std::min(full, (laid * full + total - 1) / total);
 }
 
-int building_mastaba::laid_course() const {
-    const pyramid_part_state& ps = runtime_data().og_part;
-    if (ps.subtype != 0) {
-        return part_course();
-    }
-    if (ps.stage == PYRAMID_STAGE_MAIN_MATERIAL) {
-        return 0;
-    }
-    int course = MASTABA_PHASE_COMPLETE - MASTABA_PHASE_BRICKS;
-    for (building* part = base.main(); part; part = part->has_next() ? part->next() : nullptr) {
-        building_mastaba* m = part->dcast()->dcast_mastaba();
-        if (!m || part == &base || m->runtime_data().og_part.stage != PYRAMID_STAGE_MAIN_MATERIAL) {
-            continue;
-        }
-        course = std::min(course, m->part_course());
-    }
-    return course;
-}
-
 int building_mastaba::height_tile_image(tile2i tile) const {
     building *main = base.main();
     const vec2i tiles_size = get_params(type()).init_tiles;
@@ -608,7 +615,7 @@ int building_mastaba::height_tile_image(tile2i tile) const {
     if (is_finished() || phase == MASTABA_PHASE_COMPLETE) {
         layer = MASTABA_PHASE_COMPLETE - MASTABA_PHASE_BRICKS;
     } else if (phase >= MASTABA_PHASE_BRICKS && block_phase_active()) {
-        layer = laid_course();
+        layer = part_course();
         if (layer <= 0) {
             return 0;
         }
