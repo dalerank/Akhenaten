@@ -14,6 +14,9 @@ building_stonemason_guild = {
   desirability : { value:[-6], step:[1], step_size:[1], range: [4] }
   laborers:[12], fire_risk:[0], damage_risk: [1]
   max_walkers : 1
+  staff_tiers : [
+    { percent:100, figures:4 }, { percent:75, figures:3 }, { percent:50, figures:2 }, { percent:25, figures:1 }
+  ]
   info_advisors [ADVISOR_LABOR]
   flags {
     is_guild: true

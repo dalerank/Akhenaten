@@ -14,8 +14,18 @@
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_stonemason_guild);
 
+int building_stonemason_guild::max_active_stonemasons() const {
+    const int pct = worker_percentage();
+    for (const auto& tier : current_params().staff_tiers) {
+        if (pct >= tier.percent) {
+            return tier.figures;
+        }
+    }
+    return 0;
+}
+
 bool building_stonemason_guild::can_spawn_stonemason_man() {
-    return get_figures_number(FIGURE_STONEMASON) < current_params().max_walkers;
+    return get_figures_number(FIGURE_STONEMASON) < max_active_stonemasons();
 }
 
 void building_stonemason_guild::spawn_figure() {
@@ -25,8 +35,7 @@ void building_stonemason_guild::spawn_figure() {
     }
 
     common_spawn_labor_seeker(current_params().min_houses_coverage);
-    int pct_workers = base.worker_percentage();
-    if (pct_workers < 50) {
+    if (max_active_stonemasons() <= 0) {
         return;
     }
 
