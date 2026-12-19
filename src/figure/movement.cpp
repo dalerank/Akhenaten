@@ -483,7 +483,7 @@ int figure::roam_ticks(int num_ticks) {
                 // 2. turn in the direction given by roam_turn_direction
                 int dir = 0;
                 do {
-                    if (road_tiles[direction] && direction != came_from_direction) {
+                    if (direction < DIR_FIGURE_NONE && road_tiles[direction] && direction != came_from_direction) {
                         break;
                     }
 
