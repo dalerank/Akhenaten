@@ -417,16 +417,16 @@ void map_bridge_update_after_rotate(int counter_clockwise) {
                 int new_value;
                 switch (map_bridge_part_at(grid_offset)) {
                 case 1:
-                    new_value = counter_clockwise ? 2 : 4;
-                    break;
-                case 2:
-                    new_value = counter_clockwise ? 3 : 1;
-                    break;
-                case 3:
                     new_value = counter_clockwise ? 4 : 2;
                     break;
-                case 4:
+                case 2:
                     new_value = counter_clockwise ? 1 : 3;
+                    break;
+                case 3:
+                    new_value = counter_clockwise ? 2 : 4;
+                    break;
+                case 4:
+                    new_value = counter_clockwise ? 3 : 1;
                     break;
                 case 5:
                     new_value = 6;
@@ -435,16 +435,16 @@ void map_bridge_update_after_rotate(int counter_clockwise) {
                     new_value = 5;
                     break;
                 case 7:
-                    new_value = counter_clockwise ? 8 : 10;
-                    break;
-                case 8:
-                    new_value = counter_clockwise ? 9 : 7;
-                    break;
-                case 9:
                     new_value = counter_clockwise ? 10 : 8;
                     break;
-                case 10:
+                case 8:
                     new_value = counter_clockwise ? 7 : 9;
+                    break;
+                case 9:
+                    new_value = counter_clockwise ? 8 : 10;
+                    break;
+                case 10:
+                    new_value = counter_clockwise ? 9 : 7;
                     break;
                 case 11:
                     new_value = 12;
