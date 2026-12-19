@@ -124,23 +124,6 @@ bool drawing_building_as_deleted(building_id bid) {
     return drawing_building_as_deleted(building_get(bid));
 }
 
-static void clip_between_rectangles(int* xOut, int* yOut, int* wOut, int* hOut, int xA, int yA, int wA, int hA, int xB, int yB, int wB, int hB) {
-    *xOut = (xA > xB) ? xA : xB;
-    *yOut = (yA > yB) ? yA : yB;
-    int x_end_A = (xA + wA);
-    int x_end_B = (xB + wB);
-    int x_end_Out = (x_end_A < x_end_B) ? x_end_A : x_end_B;
-    int y_end_A = (yA + hA);
-    int y_end_B = (yB + hB);
-    int y_end_Out = (y_end_A < y_end_B) ? y_end_A : y_end_B;
-    *wOut = x_end_Out - *xOut;
-    *hOut = y_end_Out - *yOut;
-    if (*wOut < 0)
-        *wOut = 0;
-    if (*hOut < 0)
-        *hOut = 0;
-}
-
 void draw_isometrics_overlay_flat(vec2i pixel, tile2i tile, painter &ctx) {
     constexpr uint32_t mode_highlighted[] = {0, COLOR_BLUE, COLOR_RED, COLOR_GREEN, COLOR_YELLOW};
     if (!tile.valid()) {
