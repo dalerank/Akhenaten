@@ -213,6 +213,9 @@ function window_features_select_tab(index) {
 
 function window_features_rebuild_button_features(window) {
     window_features_rebuild_tabs(window)
+    var group = window_features_group_pages()
+    window.btn_prev.enabled = group.count > 1
+    window.btn_next.enabled = group.count > 1
     window_features.button_features = []
     var page = window_features.pages[window_features.page]
     for (var i = 0; i < FEATURES_PER_PAGE; i++) {
@@ -262,13 +265,23 @@ function window_features_btn_save(p1, p2) {
     window_go_back()
 }
 
+function window_features_group_pages() {
+    var first = window_features.pages[window_features.page].first
+    var count = 0
+    while (first + count < window_features.pages.length && window_features.pages[first + count].first == first)
+        count++
+    return {first: first, count: count}
+}
+
 function window_features_btn_prev(p1, p2) {
-    window_features.page = (window_features.page - 1 + window_features.pages.length) % window_features.pages.length
+    var g = window_features_group_pages()
+    window_features.page = g.first + (window_features.page - g.first - 1 + g.count) % g.count
     window_features.needs_rebuild = true
 }
 
 function window_features_btn_next(p1, p2) {
-    window_features.page = (window_features.page + 1) % window_features.pages.length
+    var g = window_features_group_pages()
+    window_features.page = g.first + (window_features.page - g.first + 1) % g.count
     window_features.needs_rebuild = true
 }
 
@@ -290,8 +303,8 @@ window_features {
 
         title         : text({pos:[0, 16], size:[px(48), 20], align:"center", font:FONT_LARGE_BLACK_ON_LIGHT})
 
-        btn_prev      : button({margin:{left:20, top:16}, size:[50, 25], text:"#features_prev_page"})
-        btn_next      : button({margin:{right:-70, top:16}, size:[50, 25], text:"#features_next_page"})
+        btn_prev      : button({pos:[638, 428], size:[50, 25], text:"#features_prev_page"})
+        btn_next      : button({pos:[694, 428], size:[50, 25], text:"#features_next_page"})
 
         btab0         : button({pos:wpostab(0), size:[176, 20], param1:0, onclick_event:"select_tab"})
         btab1         : button({pos:wpostab(1), size:[176, 20], param1:1, onclick_event:"select_tab"})
