@@ -258,6 +258,24 @@ std::optional<arguments::argument_result> handle_cursor_scale(int argc, char **a
 }
 ANK_REGISTER_ARGUMENT_HANDLER_WITH_DESC(handle_cursor_scale, "--cursor-scale NUMBER", "Scales the mouse cursor by a factor of NUMBER. Number can be 1, 1.5 or 2");
 
+std::optional<arguments::argument_result> handle_governor_report(int argc, char** argv, int current_index) {
+    if (SDL_strcmp(argv[current_index], "--governor-report") != 0) {
+        return std::nullopt;
+    }
+    if (current_index + 1 >= argc) {
+        app_terminate("Option --governor-report must be followed by a journal file (.jsonl)");
+    }
+    const int second = current_index + 2;
+    if (second < argc && SDL_strstr(argv[second], ".jsonl")) {
+        bstring512 both;
+        both.printf("%s|%s", argv[current_index + 1], argv[second]);
+        return arguments::argument_result("governor_report", bvariant(xstring(both.c_str())), 3);
+    }
+    return arguments::argument_result("governor_report", bvariant(xstring(argv[current_index + 1])), 2);
+}
+ANK_REGISTER_ARGUMENT_HANDLER_WITH_DESC(handle_governor_report, "--governor-report FILE [FILE2]",
+  "print a summary of a governor journal (.jsonl) and, with a second journal, where the two runs diverge, then exit");
+
 // Register argument handler for --size
 std::optional<arguments::argument_result> handle_size(int argc, char **argv, int current_index) {
     if (SDL_strcmp(argv[current_index], "--size") == 0) {

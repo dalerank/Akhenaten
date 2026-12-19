@@ -63,3 +63,11 @@ Every line has `kind`, `day` (absolute day since the start) and `date` (`[year, 
 - Searches: `reference_playthrough_t::place_near` / `place_building_at` / `lay_road`,
   `reference_governor_t::place_linked`, `ai_governor_t::place_near`.
 - Settings changes: `governor_journal().act(...)` next to each governor report line.
+
+## Report
+
+`akhenaten.exe --governor-report <file.jsonl> [<other.jsonl>]` (`src/dev/governor_report.cpp`) prints and exits:
+the start and result lines, per rule the attempts, placements, actions and refusals by reason, the longest
+stretches in which a rule only refused (between two placements or actions of the rule; a `repeat` line counts in
+the stretch its last day falls in), and with a second journal the first decision where the two runs differ
+(three decisions before and after it from each run) and the first month line that differs.

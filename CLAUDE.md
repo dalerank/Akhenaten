@@ -104,6 +104,8 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 --screenshot-dir PATH directory for screenshots (created if missing; default: working dir)
 --das-run PATH        compile the das file, run its main() : int, log and exit with it
                       (the das smokes are tests/das/*.das, run from the repository root)
+--governor-report FILE [FILE2]  summarise a governor journal (<user-dir>/governor/*.jsonl) and, with a second
+                      journal, show where the two runs diverge; prints to stdout and exits
 --logjsfiles          log which JS files are opened
 --log-js-handlers     log when JS event handlers are registered
 --log-resources       log resource loading (textures, image packs)

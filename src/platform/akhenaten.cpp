@@ -51,6 +51,7 @@
 #include "imgui.h"
 #include "imgui_impl_sdl2.h"
 #include "imgui_impl_sdlrenderer2.h"
+#include "dev/governor_report.h"
 #include "dev/imguifiledialog.h"
 #include "misc/cpp/imgui_stdlib.h"
 
@@ -739,6 +740,13 @@ int akhenaten_launcher_t::run(int argc, char** argv) {
 
     logs::initialize();
     game_debug_cli_attach_log_sink();
+
+    if (const xstring report = g_args.get_str("governor_report"); !report.empty()) {
+        const std::string files = report.c_str();
+        const size_t bar = files.find('|');
+        const std::string second = bar == std::string::npos ? std::string() : files.substr(bar + 1);
+        return governor_report_t().run(files.substr(0, bar).c_str(), second.c_str());
+    }
 
     if (const int jobs = integral_tests_parallel_jobs()) {
         return run_integral_tests_parallel(argc, argv, jobs);
