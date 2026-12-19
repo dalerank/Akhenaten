@@ -95,7 +95,7 @@ Window UI draws through `ui::draw::*`: each call is recorded at once into the ga
 
 `render_stats::phase_scope` charges main-thread time to one frame part; a nested scope pauses the
 outer one, so the parts never overlap: `update`, `assets` (`images().pump()`), `sound` (sound manager
-and city sounds frame begin), `window` (the window stack draw outside the nested parts), `record` (city walk
+and city sounds frame begin), `window` (the window stack draw outside the nested parts: window JS handlers such as the paused panel), `ui_frame` (ImGui and UI frame begin, screen clear), `win_background` (the top window's `draw_background`), `sidebar` and `top_menu` (city HUD), `tooltip`, `record` (city walk
 and record, waiting for the workers), `merge`, `sort`, `execute` (records through `painter`), `ui_record`
 (`ui::draw::*` recorded into the game UI draw list), `ui_render` (`ui::imgui_end_pass()`), `input`
 (`game.handle_input_frame()`), `device` (sprite flushes), `hud` (`handle_hud_end`), `debug` (debug console and

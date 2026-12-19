@@ -190,16 +190,18 @@ void windows_manager_t::handle_tooltip() {
 void window_draw() {
     auto& data = window_manager();
     windows_manager_t::busy_scope busy_draw;
-    ui::imgui_frame_begin();
-    frame_events().on_ui_frame_begin.run();
-    ui::begin_frame();
-
-    window_base* w = data.current_window;
-    if (!w) {
-        return;
-    }
-
+    window_base* w = nullptr;
     {
+        render_stats::phase_scope phase(render_stats::phase_ui_frame);
+        ui::imgui_frame_begin();
+        frame_events().on_ui_frame_begin.run();
+        ui::begin_frame();
+
+        w = data.current_window;
+        if (!w) {
+            return;
+        }
+
         OZZY_PROFILER_SECTION(_, "Render/Frame/Refresh");
         g_render.clear_screen();
     }
@@ -209,6 +211,7 @@ void window_draw() {
         ui::stack_window_scope top(0);
         {
             OZZY_PROFILER_SECTION(_, "Render/Frame/Window/Background");
+            render_stats::phase_scope phase(render_stats::phase_win_background);
             w->draw_background(UiFlags_None);
         }
 
@@ -220,6 +223,7 @@ void window_draw() {
 
     {
         OZZY_PROFILER_SECTION(_, "Render/Frame/Tooltip");
+        render_stats::phase_scope phase(render_stats::phase_tooltip);
         data.handle_tooltip();
     }
 

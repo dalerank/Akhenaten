@@ -11,6 +11,7 @@
 #include "city/city_victory.h"
 #include "window/window_warnings.h"
 #include "core/profiler.h"
+#include "graphics/render_stats.h"
 #include "graphics/painter.h"
 #include "game/simulation_time.h"
 #include "figure/formation.h"
@@ -286,11 +287,13 @@ void window_city::draw_foreground(UiFlags flags) {
         const int sidebar_x = widget_sidebar_city_offset_x();
         ui::hud_scope hud("sidebar", {sidebar_x, TOP_MENU_HEIGHT},
           {screen_width() - sidebar_x, screen_height() - TOP_MENU_HEIGHT});
+        render_stats::phase_scope phase(render_stats::phase_sidebar);
         widget_sidebar_city_draw_foreground();
     }
     const size_t top_menu_commands = ui::command_mark();
     {
         ui::hud_scope hud("top_menu", {0, 0}, {screen_width(), TOP_MENU_HEIGHT});
+        render_stats::phase_scope phase(render_stats::phase_top_menu);
         js_call_event_handlers("top_menu_draw_bar", {});
     }
     ui::move_commands_below(top_menu_commands, sidebar_commands);
