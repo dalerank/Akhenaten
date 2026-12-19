@@ -1,6 +1,5 @@
 module ostrich
 
-require akhenaten
 require math
 require figure_data
 require animal

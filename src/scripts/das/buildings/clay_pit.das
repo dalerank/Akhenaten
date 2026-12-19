@@ -1,6 +1,5 @@
 module clay_pit
 
-require akhenaten
 require industry
 
 [building(type=clay_pit)]

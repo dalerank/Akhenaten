@@ -1,7 +1,5 @@
 module industry
 
-require akhenaten
-
 struct Industry {
     b : Building?
 

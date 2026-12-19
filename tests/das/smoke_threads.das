@@ -1,4 +1,3 @@
-require akhenaten
 require daslib/jobque_boost
 
 let MAP = "data/maps/m_000_nubt.map"

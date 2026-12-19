@@ -1,7 +1,5 @@
 module animal
 
-require akhenaten
-
 enum AnimalAction {
     herd_moved = 14
     move_to = 16

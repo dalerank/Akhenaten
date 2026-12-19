@@ -322,6 +322,7 @@ namespace das
 
         void addAutoRequiredModule ( const string & modName ) { autoRequiredModules.insert(modName); }
         const das_set<string> & getAutoRequiredModules () const { return autoRequiredModules; }
+        virtual bool autoRequireIn ( const string & /*fileName*/, bool isDep ) const { return !isDep; }
 
         void lock() { locked = true; }
         void unlock() { locked = false; }

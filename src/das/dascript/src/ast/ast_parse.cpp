@@ -1187,9 +1187,9 @@ namespace das {
             program->library.addModule(pm);
             return true;
         },"*");
-        if ( !isDep ) {
+        if ( access->autoRequireIn(fileName, isDep) ) {
             for ( const auto & modName : access->getAutoRequiredModules() ) {
-                if ( auto m = program->library.findModule(modName) ) {
+                if ( auto m = program->addModule(modName) ) {
                     program->thisModule->addDependency(m, false);
                 }
             }

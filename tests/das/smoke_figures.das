@@ -1,4 +1,3 @@
-require akhenaten
 
 let MAP = "data/maps/m_000_nubt.map"
 struct Config {

@@ -76,6 +76,11 @@ namespace {
                 addFileSystem(new das_folder_fs(scripts_folder), true, false);
             }
             addFileSystem(new das_embedded_fs(daslib_prefix(), cmrc::akhenaten_das::get_filesystem()), true, false);
+            addAutoRequiredModule("akhenaten");
+        }
+
+        bool autoRequireIn(const das::string& file_name, bool is_dep) const override {
+            return !is_dep || file_name.compare(0, strlen(game_scripts_root), game_scripts_root) == 0;
         }
 
         bool isOptionAllowed(const das::string& option, const das::string& from) const override {
