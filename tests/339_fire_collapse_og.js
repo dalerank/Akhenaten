@@ -88,7 +88,7 @@ function test339_factor_phase(cx, cy) {
     b.fire_risk = 0
     b.collapse_risk = 0
 
-    var increment = building_apothecary.fire_risk[TEST440_HARD]
+    var increment = __test_building_dcy(BUILDING_APOTHECARY, 'fire_risk', TEST440_HARD)
     var day = test339_building_day(bid, cx, cy)
     var factors = [1, 5]
     var k
@@ -131,7 +131,7 @@ function test339_desert_phase(cx, cy) {
     var b = city.get_building(bid)
     b.fire_risk = 0
     b.collapse_risk = 0
-    var increment = building_apothecary.fire_risk[TEST440_HARD]
+    var increment = __test_building_dcy(BUILDING_APOTHECARY, 'fire_risk', TEST440_HARD)
     var seed = test339_find_seed(test339_building_day(bid, cx, cy), 2)
     test339_run_check(seed)
     __test_set_scenario_climate(TEST440_CLIMATE_CENTRAL)

@@ -81,7 +81,8 @@ namespace config {
 int ANK_CONFIG_PULL_VAR_NAME(register_event_subtype_aliases) = 1;
 }
 static config::EnumIterator ANK_CONFIG_CC1(config_handler, __LINE__)(register_event_subtype_aliases);
-void register_event_subtype_aliases(config::type_enum) {
+void register_event_subtype_aliases(config::type_enum e) {
+    auto js_register_token = e.sink ? e.sink : &::js_register_token;
     js_register_token(EVENT_SUBTYPE_CITY_FELL_TO_ENEMY, "EVENT_SUBTYPE_CITY_FELL_TO_ENEMY");
     js_register_token(EVENT_SUBTYPE_GENERIC_REQUEST, "EVENT_SUBTYPE_GENERIC_REQUEST");
     js_register_token(EVENT_SUBTYPE_FOREIGN_CITY_CONQUERED, "EVENT_SUBTYPE_FOREIGN_CITY_CONQUERED");

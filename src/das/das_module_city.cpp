@@ -191,6 +191,21 @@ namespace {
             b.dcast()->remove_overlay(xstring(name ? name : ""));
         }
 
+        static int32_t building_worker_percentage(const building& b) { return b.worker_percentage(); }
+        static bool building_has_figure(const building& b, int32_t slot) { return b.has_figure(slot); }
+        static void building_check_labor_problem(building& b) { b.dcast()->check_labor_problem(); }
+        static int32_t building_figure_spawn_timer(building& b) { return b.dcast()->figure_spawn_timer(); }
+        static int32_t building_figure_spawn_delay(const building& b) { return b.figure_spawn_delay; }
+        static void building_set_figure_spawn_delay(building& b, int32_t value) { b.figure_spawn_delay = (short)value; }
+
+        static void building_common_spawn_labor_seeker(building& b, int32_t min_houses) {
+            b.dcast()->common_spawn_labor_seeker(min_houses);
+        }
+
+        static void building_create_roaming_figure(building& b, int32_t type, int32_t action, int32_t slot) {
+            b.dcast()->create_roaming_figure((e_figure_type)type, (e_figure_action)action, (e_building_slot)slot);
+        }
+
         static int32_t temple_complex_id(int32_t type) { return city_temple_complexes().id((e_building_type)type); }
     };
 
@@ -235,6 +250,7 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(id)>("id", "id");
             addField<DAS_BIND_MANAGED_FIELD(produce_uptick)>("produce_uptick", "produce_uptick");
             addField<DAS_BIND_MANAGED_FIELD(play_animation)>("play_animation", "play_animation");
+            addField<DAS_BIND_MANAGED_FIELD(has_road_access)>("has_road_access", "has_road_access");
         }
     };
 
@@ -711,7 +727,6 @@ public:
         addAnnotation(es);
         addAnnotation(new RecordStructureAnnotation(das_figure_es, es));
         addAnnotation(new RecordStructureAnnotation(das_building_es, es));
-        das_bind_config(*this, lib);
 
         for (int type = FIGURE_NONE; type < FIGURE_MAX; type++) {
             if (pcstr name = e_figure_type_tokens.name((e_figure_type)type); name && *name) {
@@ -727,6 +742,7 @@ public:
         addConstant(*this, "DESTROY_COLLAPSE", (int32_t)e_destroy_collapse);
         addConstant(*this, "DESTROY_FLOODED", (int32_t)e_destroy_flooded);
         addConstant(*this, "DESTROY_ENEMY", (int32_t)e_destroy_enemy);
+        addConstant(*this, "BUILDING_SLOT_SERVICE", (int32_t)BUILDING_SLOT_SERVICE);
         addConstant(*this, "FIGURE_DATA_SIZE", (int32_t)sizeof(figure::runtime_data));
         addConstant(*this, "FIGURE_CATEGORY_INACTIVE", (int32_t)figure_category_inactive);
         addConstant(*this, "FIGURE_FLAG_IN_ATTACK", (int32_t)e_figure_flag_inattack);
@@ -889,6 +905,33 @@ public:
         addExtern<DAS_BIND_FUN(das_city_bindings::temple_complex_id)>(*this, lib, "temple_complex_id",
           SideEffects::accessExternal, "das_city_bindings::temple_complex_id")
           ->args({"type"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::building_worker_percentage)>(*this, lib, ".`worker_percentage",
+          SideEffects::accessExternal, "das_city_bindings::building_worker_percentage")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::building_has_figure)>(*this, lib, "has_figure",
+          SideEffects::accessExternal, "das_city_bindings::building_has_figure")
+          ->args({"b", "slot"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::building_check_labor_problem)>(*this, lib, "check_labor_problem",
+          SideEffects::modifyArgumentAndExternal, "das_city_bindings::building_check_labor_problem")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::building_figure_spawn_timer)>(*this, lib, "figure_spawn_timer",
+          SideEffects::accessExternal, "das_city_bindings::building_figure_spawn_timer")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::building_figure_spawn_delay)>(*this, lib, ".`figure_spawn_delay",
+          SideEffects::accessExternal, "das_city_bindings::building_figure_spawn_delay")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::building_set_figure_spawn_delay)>(*this, lib,
+          ".`figure_spawn_delay`clone", SideEffects::modifyArgument,
+          "das_city_bindings::building_set_figure_spawn_delay")
+          ->args({"b", "value"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::building_common_spawn_labor_seeker)>(*this, lib,
+          "common_spawn_labor_seeker", SideEffects::modifyArgumentAndExternal,
+          "das_city_bindings::building_common_spawn_labor_seeker")
+          ->args({"b", "min_houses"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::building_create_roaming_figure)>(*this, lib, "create_roaming_figure",
+          SideEffects::modifyArgumentAndExternal, "das_city_bindings::building_create_roaming_figure")
+          ->args({"b", "type", "action", "slot"});
+        das_bind_config(*this, lib);
     }
 };
 

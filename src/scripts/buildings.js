@@ -58,7 +58,6 @@ import building.recruiter
 import building.military_academy
 import building.education
 import building.academy
-import building.apothecary
 import building.physician
 import building.scribal_school
 import building.palace

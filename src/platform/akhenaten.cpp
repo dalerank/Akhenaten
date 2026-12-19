@@ -61,6 +61,7 @@
 #include "core/archive.h"
 
 #include "das/das_vm.h"
+#include "building/building_das.h"
 
 static_assert(SDL_VERSION_ATLEAST(2, 0, 17));
 
@@ -494,6 +495,7 @@ void akhenaten_launcher_t::add_scripts_folders() {
 bool akhenaten_launcher_t::init_game() {
     platform.append_startup_log("Startup: das_vm init");
     das_vm().init(g_args.get_scripts_directory().c_str());
+    building_das_register_models();
 
     platform.append_startup_log("Startup: js_vm_setup");
     js_vm_setup();

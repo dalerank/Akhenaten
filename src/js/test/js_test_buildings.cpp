@@ -427,6 +427,20 @@ static void __test_building_update_day(int bid) {
 }
 ANK_FUNCTION_1(__test_building_update_day);
 
+static int __test_building_dcy(int type, pcstr field, int level) {
+    const building_static_params& params = building_static_params::get((e_building_type)type);
+    const int_dcy* value = !strcmp(field, "fire_risk")     ? &params.fire_risk
+                           : !strcmp(field, "damage_risk") ? &params.damage_risk
+                           : !strcmp(field, "cost")        ? &params.cost
+                           : !strcmp(field, "laborers")    ? &params.laborers
+                                                           : nullptr;
+    if (!value || value->value.empty()) {
+        return 0;
+    }
+    return value->value[std::clamp<int>(level, 0, (int)value->value.size() - 1)];
+}
+ANK_FUNCTION_3(__test_building_dcy);
+
 static void __test_building_update_graphic(int bid) {
     building* b = building_get(bid);
     auto* impl = b ? b->dcast() : nullptr;

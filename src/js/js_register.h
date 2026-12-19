@@ -75,8 +75,8 @@ namespace config {
         int ANK_CONFIG_PULL_VAR_NAME(register_enum_##enumt) = 1;                                 \
     }                                                                                            \
     static config::EnumIterator ANK_CONFIG_CC1(config_handler, __LINE__)(register_enum_##enumt); \
-    void register_enum_##enumt(config::type_enum) {                                              \
-        js_register_tokens(enumt);                                                               \
+    void register_enum_##enumt(config::type_enum e) {                                            \
+        js_register_tokens(enumt, e.sink);                                                       \
     }
 
 #define REPLICATE_STATIC_PARAMS_FROM_CONFIG(class_name)         \

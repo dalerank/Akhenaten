@@ -18,7 +18,7 @@ function test146_fail(msg) {
 }
 
 function test146_spawn(bid) {
-    building_apothecary_spawn_figure({ bid: bid })
+    __test_building_spawn_figure(bid)
     return __test_count_figures(FIGURE_HERBALIST)
 }
 
@@ -164,13 +164,13 @@ function run_test() {
 
     var expected_fire = [4, 17, 20, 24, 30]
     for (var d = 0; d < 5; d++) {
-        if (building_apothecary.fire_risk[d] != expected_fire[d]) {
-            test146_fail('fire_risk[' + d + '] expected ' + expected_fire[d] + ' got ' + building_apothecary.fire_risk[d])
+        if (__test_building_dcy(BUILDING_APOTHECARY, 'fire_risk', d) != expected_fire[d]) {
+            test146_fail('fire_risk[' + d + '] expected ' + expected_fire[d] + ' got ' + __test_building_dcy(BUILDING_APOTHECARY, 'fire_risk', d))
             return
         }
     }
-    if (building_apothecary.damage_risk[0] != 0) {
-        test146_fail('damage_risk must be 0, got ' + building_apothecary.damage_risk[0])
+    if (__test_building_dcy(BUILDING_APOTHECARY, 'damage_risk', 0) != 0) {
+        test146_fail('damage_risk must be 0, got ' + __test_building_dcy(BUILDING_APOTHECARY, 'damage_risk', 0))
         return
     }
     __log_marker('test146_og_model')

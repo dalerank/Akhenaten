@@ -25,6 +25,7 @@ MAKE_TYPE_FACTORY(animations_t, animations_t);
 MAKE_TYPE_FACTORY(overlay_anims_t, overlay_anims_t);
 MAKE_TYPE_FACTORY(animation_t, animation_t);
 MAKE_TYPE_FACTORY(building_overlay_anim, building_overlay_anim);
+MAKE_TYPE_FACTORY(building_static_params, building_static_params);
 
 namespace {
 
@@ -86,6 +87,8 @@ namespace {
             anim.key = name;
             return anim;
         }
+
+        static const building_static_params& building_params(const building& b) { return b.params(); }
 
         static building_overlay_anim& overlay_anims_add(overlay_anims_t& anims, const char* key) {
             const xstring name(key ? key : "");
@@ -233,14 +236,43 @@ namespace das {
         }
     }
 
-    template <typename E, typename Tokens>
-    static void add_token_constants(Module& module, const Tokens& tokens, int begin, int end) {
-        for (int value = begin; value < end; value++) {
-            if (pcstr name = tokens.name((E)value); name && *name) {
-                addConstant(module, name, (int32_t)value);
+    struct EnumConstants {
+        static Module*& target() {
+            static Module* module = nullptr;
+            return module;
+        }
+
+        static bool is_identifier(pcstr name) {
+            if (!name || !(isalpha((unsigned char)*name) || *name == '_')) {
+                return false;
+            }
+            for (pcstr c = name; *c; c++) {
+                if (!isalnum((unsigned char)*c) && *c != '_') {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        static void add(int id, pcstr name) {
+            Module* module = target();
+            if (module && is_identifier(name) && !module->findVariable(name)) {
+                addConstant(*module, name, (int32_t)id);
             }
         }
-    }
+
+        static void add_all(Module& module) {
+            target() = &module;
+            for (config::EnumIterator* s = config::EnumIterator::tail; s; s = s->next) {
+                s->func({&EnumConstants::add});
+            }
+            static const e_labor_category_tokens_t labor_tokens;
+            for (int value = LABOR_CATEGORY_FOOD_PRODUCTION; value < LABOR_CATEGORY_SIZE; value++) {
+                add(value, labor_tokens.name((e_labor_category)value));
+            }
+            target() = nullptr;
+        }
+    };
 
 } // namespace das
 
@@ -258,10 +290,11 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.bind(config_reflect::reflect<building_overlay_anim>::info<>());
     types.bind(config_reflect::reflect<building_static_params>::info<>());
 
-    static const e_labor_category_tokens_t labor_tokens;
-    add_token_constants<e_pack>(module, e_pack_type_tokens, PACK_NONE, PACK_MAX);
-    add_token_constants<e_resource>(module, e_resource_tokens, RESOURCE_NONE, RESOURCE_COUNT);
-    add_token_constants<e_labor_category>(module, labor_tokens, LABOR_CATEGORY_FOOD_PRODUCTION, LABOR_CATEGORY_SIZE);
+    EnumConstants::add_all(module);
+
+    addExtern<DAS_BIND_FUN(das_config_bindings::building_params), SimNode_ExtFuncCallRef>(module, lib, "params",
+      SideEffects::accessExternal, "das_config_bindings::building_params")
+      ->args({"b"});
 
     addExtern<DAS_BIND_FUN(das_config_bindings::assign_xstring)>(module, lib, "=", SideEffects::modifyArgument,
       "das_config_bindings::assign_xstring")

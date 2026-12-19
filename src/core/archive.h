@@ -1070,7 +1070,9 @@ namespace config {
     using config_iterator_function_cb = void();
     using ArchiveIterator = FuncLinkedList<config_iterator_function_cb *, ConfigTag>;
 
-    struct type_enum {};
+    struct type_enum {
+        void (*sink)(int id, pcstr name) = nullptr;
+    };
     using config_iterator_enum_function_cb = void(type_enum);
     using EnumIterator = FuncLinkedList<config_iterator_enum_function_cb *, ConfigTag>;
 
