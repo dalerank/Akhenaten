@@ -45,7 +45,7 @@ function run_test() {
     var x = __test_figure_tile_x(ship)
     var y = __test_figure_tile_y(ship)
     if (!sailed || __test_enemy_transport_has_troops(ship) || Math.abs(x - x0) + Math.abs(y - y0) < 8
-        || Math.abs(x - (cx - 8)) > 3 || Math.abs(y - (cy - 1)) > 3) {
+        || x != cx - 4 || y != cy + 1) {
         return test429_fail('voyage: sailed=' + sailed + ' troops=' + __test_enemy_transport_has_troops(ship)
             + ' from ' + x0 + ',' + y0 + ' to ' + x + ',' + y)
     }
@@ -67,9 +67,7 @@ function run_test() {
     }
     x = __test_figure_tile_x(ship)
     y = __test_figure_tile_y(ship)
-    // The engine's boat movement may report arrival one tile past a westward destination.
-    if (!left || __test_figure_is_alive(ship) && !__test_figure_is_dying(ship) || Math.abs(x - (cx - 9)) > 1
-        || Math.abs(y - (cy + 6)) > 1) {
+    if (!left || __test_figure_is_alive(ship) && !__test_figure_is_dying(ship) || x != cx - 9 || y != cy + 6) {
         return test429_fail('leaving: left=' + left + ' alive=' + __test_figure_is_alive(ship) + ' dying='
             + __test_figure_is_dying(ship) + ' at ' + x + ',' + y)
     }

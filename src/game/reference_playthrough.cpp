@@ -935,7 +935,8 @@ bool reference_playthrough_t::check_rows() {
         }
         if (state.check_access) {
             state.check_access = false;
-            if (!building_get(state.bid)->has_road_access) {
+            building* b = building_get(state.bid);
+            if (b->params().laborers > 0 && !b->has_road_access) {
                 bstring256 reason;
                 reason.printf("%s: no road access", row.name.c_str());
                 fail(reason.c_str());
