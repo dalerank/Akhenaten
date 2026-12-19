@@ -28,17 +28,17 @@ game_languages = [
     symbols:"А,Б,В,Г,Д,Е,Ж,З,И,Й,К,Л,М,Н,О,П,Р,С,Т,У,Ф,Х,Ц,Ч,Ш,Щ,Ъ,Ы,Ь,Э,Ю,Я,а,б,в,г,д,е,ж,з,и,й,к,л,м,н,о,п,р,с,т,у,ф,х,ц,ч,ш,щ,ъ,ы,ь,э,ю,я"
     font:"data/neucha.ttf"
     font_configs [
-      { type: FONT_SMALL_PLAIN, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:1 },
-      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:14, color:0xff390800, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_WHITE_ON_DARK, size:14, color:0xfff7deb5, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_YELLOW, size:14, color:0xffffce08, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_BLUE, size:14, color:0xff00efde, bold:true, line_height:14, letter_spacing:3 },
-      { type: FONT_LARGE_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:true, line_height:18, letter_spacing:2 },
-      { type: FONT_LARGE_BLACK_ON_DARK, size:18, color:0xff291000, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_SMALL_OUTLINED, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1 },
-      { type: FONT_NORMAL_BLACK_ON_DARK, size:14, color:0xff210000, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_SMALL_SHADED, size:12, color:0xffffffff, bold:true, line_height:12, letter_spacing:2 },
-      { type: FONT_MENU_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:1 }
+      { type: FONT_SMALL_PLAIN, size:13, color:0xffffffff, bold:false, line_height:12, letter_spacing:1, ttf_letter_spacing_delta:-1, embolden_x:34, embolden_y:4, scale_x:1.12, alpha_threshold:100, y_offset:-3 },
+      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:-28, embolden_y:-14, scale_x:1.16, bevel_color:0xfff7deb5, bevel_strength:2.2, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_NORMAL_WHITE_ON_DARK, size:17, color:0xfff7deb5, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:10, embolden_y:5, scale_x:1.03, scale_y:0.95, supersample:4, skew_x:0.09, y_offset:0 },
+      { type: FONT_NORMAL_YELLOW, size:15, color:0xffffc208, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:9, scale_x:1.21, bevel_color:0xffffd408, bevel_strength:2.2, bevel_inner:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, bevel_shade_color:0xffff8408, bevel_shade_strength:2.6, supersample:4, skew_x:0.09, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2100, y_offset:-1 },
+      { type: FONT_NORMAL_BLUE, size:17, color:0xff00efde, bold:false, line_height:14, letter_spacing:1, ttf_letter_spacing_delta:1, embolden_x:12, embolden_y:6, scale_x:1.075, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2910, y_offset:0 },
+      { type: FONT_LARGE_BLACK_ON_LIGHT, size:28, color:0xff422908, bold:false, line_height:18, letter_spacing:0, embolden_x:-24, embolden_y:-10, scale_x:1.22, bevel_color:0xffffcea5, bevel_strength:1.8, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.12, glyph_pad:1, y_offset:3 },
+      { type: FONT_LARGE_BLACK_ON_DARK, size:25, color:0xff291000, bold:false, line_height:18, letter_spacing:0, embolden_x:4, embolden_y:0, scale_x:1.30, bevel_color:0xffdeb594, bevel_strength:4.0, y_offset:6 },
+      { type: FONT_SMALL_OUTLINED, size:11, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1, ttf_letter_spacing_delta:2, embolden_x:40, embolden_y:26, outline:1, outline_color:0xff000000, scale_x:1.58, scale_y:0.98, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_NORMAL_BLACK_ON_DARK, size:15, color:0xff210000, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:0, embolden_y:0, scale_x:1.26, bevel_color:0xffdeb594, bevel_strength:2.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_SMALL_SHADED, size:14, color:0xffffffff, bold:false, line_height:12, letter_spacing:2, embolden_x:54, embolden_y:27, scale_x:0.96, scale_y:0.95, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_MENU_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:12, scale_x:1.06, bevel_color:0xfff7deb5, bevel_strength:3.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.08, glyph_pad:1, y_offset:-1 }
     ]
   }
 
@@ -48,17 +48,17 @@ game_languages = [
     symbols:"А,Б,В,Г,Д,Е,Ж,З,И,Й,К,Л,М,Н,О,П,Р,С,Т,У,Ф,Х,Ц,Ч,Ш,Щ,Ъ,Ы,Ь,Э,Ю,Я,а,б,в,г,д,е,ж,з,и,й,к,л,м,н,о,п,р,с,т,у,ф,х,ц,ч,ш,щ,ъ,ы,ь,э,ю,я"
     font:"data/neucha.ttf"
     font_configs [
-      { type: FONT_SMALL_PLAIN, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:1 },
-      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:14, color:0xff390800, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_WHITE_ON_DARK, size:14, color:0xfff7deb5, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_YELLOW, size:14, color:0xffffce08, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_BLUE, size:14, color:0xff00efde, bold:true, line_height:14, letter_spacing:3 },
-      { type: FONT_LARGE_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_LARGE_BLACK_ON_DARK, size:18, color:0xff291000, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_SMALL_OUTLINED, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1 },
-      { type: FONT_NORMAL_BLACK_ON_DARK, size:14, color:0xff210000, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_SMALL_SHADED, size:12, color:0xffffffff, bold:true, line_height:12, letter_spacing:2 },
-      { type: FONT_MENU_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:1 }
+      { type: FONT_SMALL_PLAIN, size:13, color:0xffffffff, bold:false, line_height:12, letter_spacing:1, ttf_letter_spacing_delta:-1, embolden_x:34, embolden_y:4, scale_x:1.12, alpha_threshold:100, y_offset:-3 },
+      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:-28, embolden_y:-14, scale_x:1.16, bevel_color:0xfff7deb5, bevel_strength:2.2, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_NORMAL_WHITE_ON_DARK, size:17, color:0xfff7deb5, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:10, embolden_y:5, scale_x:1.03, scale_y:0.95, supersample:4, skew_x:0.09, y_offset:0 },
+      { type: FONT_NORMAL_YELLOW, size:15, color:0xffffc208, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:9, scale_x:1.21, bevel_color:0xffffd408, bevel_strength:2.2, bevel_inner:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, bevel_shade_color:0xffff8408, bevel_shade_strength:2.6, supersample:4, skew_x:0.09, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2100, y_offset:-1 },
+      { type: FONT_NORMAL_BLUE, size:17, color:0xff00efde, bold:false, line_height:14, letter_spacing:1, ttf_letter_spacing_delta:1, embolden_x:12, embolden_y:6, scale_x:1.075, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2910, y_offset:0 },
+      { type: FONT_LARGE_BLACK_ON_LIGHT, size:28, color:0xff422908, bold:false, line_height:18, letter_spacing:0, embolden_x:-24, embolden_y:-10, scale_x:1.22, bevel_color:0xffffcea5, bevel_strength:1.8, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.12, glyph_pad:1, y_offset:3 },
+      { type: FONT_LARGE_BLACK_ON_DARK, size:25, color:0xff291000, bold:false, line_height:18, letter_spacing:0, embolden_x:4, embolden_y:0, scale_x:1.30, bevel_color:0xffdeb594, bevel_strength:4.0, y_offset:6 },
+      { type: FONT_SMALL_OUTLINED, size:11, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1, ttf_letter_spacing_delta:2, embolden_x:40, embolden_y:26, outline:1, outline_color:0xff000000, scale_x:1.58, scale_y:0.98, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_NORMAL_BLACK_ON_DARK, size:15, color:0xff210000, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:0, embolden_y:0, scale_x:1.26, bevel_color:0xffdeb594, bevel_strength:2.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_SMALL_SHADED, size:14, color:0xffffffff, bold:false, line_height:12, letter_spacing:2, embolden_x:54, embolden_y:27, scale_x:0.96, scale_y:0.95, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_MENU_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:12, scale_x:1.06, bevel_color:0xfff7deb5, bevel_strength:3.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.08, glyph_pad:1, y_offset:-1 }
     ]
   }
 
@@ -68,17 +68,17 @@ game_languages = [
     symbols:"A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z,Ä,ä,Ö,ö,Ü,ü,É,é,À,à,È,è,ù"
     font:"data/neucha.ttf"
     font_configs [
-      { type: FONT_SMALL_PLAIN, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:1 },
-      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:14, color:0xff390800, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_WHITE_ON_DARK, size:14, color:0xfff7deb5, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_YELLOW, size:14, color:0xffffce08, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_BLUE, size:14, color:0xff00efde, bold:true, line_height:14, letter_spacing:3 },
-      { type: FONT_LARGE_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_LARGE_BLACK_ON_DARK, size:18, color:0xff291000, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_SMALL_OUTLINED, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1 },
-      { type: FONT_NORMAL_BLACK_ON_DARK, size:14, color:0xff210000, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_SMALL_SHADED, size:12, color:0xffffffff, bold:true, line_height:12, letter_spacing:2 },
-      { type: FONT_MENU_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:1 }
+      { type: FONT_SMALL_PLAIN, size:13, color:0xffffffff, bold:false, line_height:12, letter_spacing:1, ttf_letter_spacing_delta:-1, embolden_x:34, embolden_y:4, scale_x:1.12, alpha_threshold:100, y_offset:-3 },
+      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:-28, embolden_y:-14, scale_x:1.16, bevel_color:0xfff7deb5, bevel_strength:2.2, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_NORMAL_WHITE_ON_DARK, size:17, color:0xfff7deb5, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:10, embolden_y:5, scale_x:1.03, scale_y:0.95, supersample:4, skew_x:0.09, y_offset:0 },
+      { type: FONT_NORMAL_YELLOW, size:15, color:0xffffc208, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:9, scale_x:1.21, bevel_color:0xffffd408, bevel_strength:2.2, bevel_inner:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, bevel_shade_color:0xffff8408, bevel_shade_strength:2.6, supersample:4, skew_x:0.09, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2100, y_offset:-1 },
+      { type: FONT_NORMAL_BLUE, size:17, color:0xff00efde, bold:false, line_height:14, letter_spacing:1, ttf_letter_spacing_delta:1, embolden_x:12, embolden_y:6, scale_x:1.075, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2910, y_offset:0 },
+      { type: FONT_LARGE_BLACK_ON_LIGHT, size:28, color:0xff422908, bold:false, line_height:18, letter_spacing:0, embolden_x:-24, embolden_y:-10, scale_x:1.22, bevel_color:0xffffcea5, bevel_strength:1.8, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.12, glyph_pad:1, y_offset:3 },
+      { type: FONT_LARGE_BLACK_ON_DARK, size:25, color:0xff291000, bold:false, line_height:18, letter_spacing:0, embolden_x:4, embolden_y:0, scale_x:1.30, bevel_color:0xffdeb594, bevel_strength:4.0, y_offset:6 },
+      { type: FONT_SMALL_OUTLINED, size:11, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1, ttf_letter_spacing_delta:2, embolden_x:40, embolden_y:26, outline:1, outline_color:0xff000000, scale_x:1.58, scale_y:0.98, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_NORMAL_BLACK_ON_DARK, size:15, color:0xff210000, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:0, embolden_y:0, scale_x:1.26, bevel_color:0xffdeb594, bevel_strength:2.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_SMALL_SHADED, size:14, color:0xffffffff, bold:false, line_height:12, letter_spacing:2, embolden_x:54, embolden_y:27, scale_x:0.96, scale_y:0.95, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_MENU_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:12, scale_x:1.06, bevel_color:0xfff7deb5, bevel_strength:3.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.08, glyph_pad:1, y_offset:-1 }
     ]
   }
 
@@ -88,17 +88,17 @@ game_languages = [
     symbols:"A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z,À,Â,Ç,É,È,Ê,Ë,Î,Ï,Ô,Œ,Ù,Û,Ü,à,â,ç,é,è,ê,ë,î,ï,ô,œ,ù,û,ü,«,»"
     font:"data/neucha.ttf"
     font_configs [
-      { type: FONT_SMALL_PLAIN, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:1 },
-      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:14, color:0xff390800, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_WHITE_ON_DARK, size:14, color:0xfff7deb5, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_YELLOW, size:14, color:0xffffce08, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_BLUE, size:14, color:0xff00efde, bold:true, line_height:14, letter_spacing:3 },
-      { type: FONT_LARGE_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_LARGE_BLACK_ON_DARK, size:18, color:0xff291000, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_SMALL_OUTLINED, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1 },
-      { type: FONT_NORMAL_BLACK_ON_DARK, size:14, color:0xff210000, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_SMALL_SHADED, size:12, color:0xffffffff, bold:true, line_height:12, letter_spacing:2 },
-      { type: FONT_MENU_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:1 }
+      { type: FONT_SMALL_PLAIN, size:13, color:0xffffffff, bold:false, line_height:12, letter_spacing:1, ttf_letter_spacing_delta:-1, embolden_x:34, embolden_y:4, scale_x:1.12, alpha_threshold:100, y_offset:-3 },
+      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:-28, embolden_y:-14, scale_x:1.16, bevel_color:0xfff7deb5, bevel_strength:2.2, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_NORMAL_WHITE_ON_DARK, size:17, color:0xfff7deb5, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:10, embolden_y:5, scale_x:1.03, scale_y:0.95, supersample:4, skew_x:0.09, y_offset:0 },
+      { type: FONT_NORMAL_YELLOW, size:15, color:0xffffc208, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:9, scale_x:1.21, bevel_color:0xffffd408, bevel_strength:2.2, bevel_inner:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, bevel_shade_color:0xffff8408, bevel_shade_strength:2.6, supersample:4, skew_x:0.09, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2100, y_offset:-1 },
+      { type: FONT_NORMAL_BLUE, size:17, color:0xff00efde, bold:false, line_height:14, letter_spacing:1, ttf_letter_spacing_delta:1, embolden_x:12, embolden_y:6, scale_x:1.075, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2910, y_offset:0 },
+      { type: FONT_LARGE_BLACK_ON_LIGHT, size:28, color:0xff422908, bold:false, line_height:18, letter_spacing:0, embolden_x:-24, embolden_y:-10, scale_x:1.22, bevel_color:0xffffcea5, bevel_strength:1.8, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.12, glyph_pad:1, y_offset:3 },
+      { type: FONT_LARGE_BLACK_ON_DARK, size:25, color:0xff291000, bold:false, line_height:18, letter_spacing:0, embolden_x:4, embolden_y:0, scale_x:1.30, bevel_color:0xffdeb594, bevel_strength:4.0, y_offset:6 },
+      { type: FONT_SMALL_OUTLINED, size:11, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1, ttf_letter_spacing_delta:2, embolden_x:40, embolden_y:26, outline:1, outline_color:0xff000000, scale_x:1.58, scale_y:0.98, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_NORMAL_BLACK_ON_DARK, size:15, color:0xff210000, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:0, embolden_y:0, scale_x:1.26, bevel_color:0xffdeb594, bevel_strength:2.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_SMALL_SHADED, size:14, color:0xffffffff, bold:false, line_height:12, letter_spacing:2, embolden_x:54, embolden_y:27, scale_x:0.96, scale_y:0.95, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_MENU_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:12, scale_x:1.06, bevel_color:0xfff7deb5, bevel_strength:3.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.08, glyph_pad:1, y_offset:-1 }
     ]
   }
 
@@ -108,17 +108,17 @@ game_languages = [
     symbols:"A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z,À,È,É,Ì,Ò,Ù,à,è,é,ì,ò,ù"
     font:"data/neucha.ttf"
     font_configs [
-      { type: FONT_SMALL_PLAIN, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:1 },
-      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:14, color:0xff390800, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_WHITE_ON_DARK, size:14, color:0xfff7deb5, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_YELLOW, size:14, color:0xffffce08, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_BLUE, size:14, color:0xff00efde, bold:true, line_height:14, letter_spacing:3 },
-      { type: FONT_LARGE_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_LARGE_BLACK_ON_DARK, size:18, color:0xff291000, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_SMALL_OUTLINED, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1 },
-      { type: FONT_NORMAL_BLACK_ON_DARK, size:14, color:0xff210000, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_SMALL_SHADED, size:12, color:0xffffffff, bold:true, line_height:12, letter_spacing:2 },
-      { type: FONT_MENU_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:1 }
+      { type: FONT_SMALL_PLAIN, size:13, color:0xffffffff, bold:false, line_height:12, letter_spacing:1, ttf_letter_spacing_delta:-1, embolden_x:34, embolden_y:4, scale_x:1.12, alpha_threshold:100, y_offset:-3 },
+      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:-28, embolden_y:-14, scale_x:1.16, bevel_color:0xfff7deb5, bevel_strength:2.2, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_NORMAL_WHITE_ON_DARK, size:17, color:0xfff7deb5, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:10, embolden_y:5, scale_x:1.03, scale_y:0.95, supersample:4, skew_x:0.09, y_offset:0 },
+      { type: FONT_NORMAL_YELLOW, size:15, color:0xffffc208, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:9, scale_x:1.21, bevel_color:0xffffd408, bevel_strength:2.2, bevel_inner:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, bevel_shade_color:0xffff8408, bevel_shade_strength:2.6, supersample:4, skew_x:0.09, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2100, y_offset:-1 },
+      { type: FONT_NORMAL_BLUE, size:17, color:0xff00efde, bold:false, line_height:14, letter_spacing:1, ttf_letter_spacing_delta:1, embolden_x:12, embolden_y:6, scale_x:1.075, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2910, y_offset:0 },
+      { type: FONT_LARGE_BLACK_ON_LIGHT, size:28, color:0xff422908, bold:false, line_height:18, letter_spacing:0, embolden_x:-24, embolden_y:-10, scale_x:1.22, bevel_color:0xffffcea5, bevel_strength:1.8, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.12, glyph_pad:1, y_offset:3 },
+      { type: FONT_LARGE_BLACK_ON_DARK, size:25, color:0xff291000, bold:false, line_height:18, letter_spacing:0, embolden_x:4, embolden_y:0, scale_x:1.30, bevel_color:0xffdeb594, bevel_strength:4.0, y_offset:6 },
+      { type: FONT_SMALL_OUTLINED, size:11, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1, ttf_letter_spacing_delta:2, embolden_x:40, embolden_y:26, outline:1, outline_color:0xff000000, scale_x:1.58, scale_y:0.98, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_NORMAL_BLACK_ON_DARK, size:15, color:0xff210000, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:0, embolden_y:0, scale_x:1.26, bevel_color:0xffdeb594, bevel_strength:2.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_SMALL_SHADED, size:14, color:0xffffffff, bold:false, line_height:12, letter_spacing:2, embolden_x:54, embolden_y:27, scale_x:0.96, scale_y:0.95, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_MENU_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:12, scale_x:1.06, bevel_color:0xfff7deb5, bevel_strength:3.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.08, glyph_pad:1, y_offset:-1 }
     ]
   }
 
@@ -128,17 +128,17 @@ game_languages = [
     symbols:"A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z"
     font:"data/neucha.ttf"
     font_configs [
-      { type: FONT_SMALL_PLAIN, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:1 },
-      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:14, color:0xff390800, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_WHITE_ON_DARK, size:14, color:0xfff7deb5, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_YELLOW, size:14, color:0xffffce08, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_BLUE, size:14, color:0xff00efde, bold:true, line_height:14, letter_spacing:3 },
-      { type: FONT_LARGE_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_LARGE_BLACK_ON_DARK, size:18, color:0xff291000, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_SMALL_OUTLINED, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1 },
-      { type: FONT_NORMAL_BLACK_ON_DARK, size:14, color:0xff210000, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_SMALL_SHADED, size:12, color:0xffffffff, bold:true, line_height:12, letter_spacing:2 },
-      { type: FONT_MENU_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:1 }
+      { type: FONT_SMALL_PLAIN, size:13, color:0xffffffff, bold:false, line_height:12, letter_spacing:1, ttf_letter_spacing_delta:-1, embolden_x:34, embolden_y:4, scale_x:1.12, alpha_threshold:100, y_offset:-3 },
+      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:-28, embolden_y:-14, scale_x:1.16, bevel_color:0xfff7deb5, bevel_strength:2.2, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_NORMAL_WHITE_ON_DARK, size:17, color:0xfff7deb5, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:10, embolden_y:5, scale_x:1.03, scale_y:0.95, supersample:4, skew_x:0.09, y_offset:0 },
+      { type: FONT_NORMAL_YELLOW, size:15, color:0xffffc208, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:9, scale_x:1.21, bevel_color:0xffffd408, bevel_strength:2.2, bevel_inner:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, bevel_shade_color:0xffff8408, bevel_shade_strength:2.6, supersample:4, skew_x:0.09, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2100, y_offset:-1 },
+      { type: FONT_NORMAL_BLUE, size:17, color:0xff00efde, bold:false, line_height:14, letter_spacing:1, ttf_letter_spacing_delta:1, embolden_x:12, embolden_y:6, scale_x:1.075, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2910, y_offset:0 },
+      { type: FONT_LARGE_BLACK_ON_LIGHT, size:28, color:0xff422908, bold:false, line_height:18, letter_spacing:0, embolden_x:-24, embolden_y:-10, scale_x:1.22, bevel_color:0xffffcea5, bevel_strength:1.8, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.12, glyph_pad:1, y_offset:3 },
+      { type: FONT_LARGE_BLACK_ON_DARK, size:25, color:0xff291000, bold:false, line_height:18, letter_spacing:0, embolden_x:4, embolden_y:0, scale_x:1.30, bevel_color:0xffdeb594, bevel_strength:4.0, y_offset:6 },
+      { type: FONT_SMALL_OUTLINED, size:11, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1, ttf_letter_spacing_delta:2, embolden_x:40, embolden_y:26, outline:1, outline_color:0xff000000, scale_x:1.58, scale_y:0.98, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_NORMAL_BLACK_ON_DARK, size:15, color:0xff210000, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:0, embolden_y:0, scale_x:1.26, bevel_color:0xffdeb594, bevel_strength:2.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_SMALL_SHADED, size:14, color:0xffffffff, bold:false, line_height:12, letter_spacing:2, embolden_x:54, embolden_y:27, scale_x:0.96, scale_y:0.95, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_MENU_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:12, scale_x:1.06, bevel_color:0xfff7deb5, bevel_strength:3.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.08, glyph_pad:1, y_offset:-1 }
     ]
   }
 
@@ -148,17 +148,17 @@ game_languages = [
     symbols:"A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z"
     font:"data/neucha.ttf"
     font_configs [
-      { type: FONT_SMALL_PLAIN, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:1 },
-      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:14, color:0xff390800, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_WHITE_ON_DARK, size:14, color:0xfff7deb5, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_YELLOW, size:14, color:0xffffce08, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_BLUE, size:14, color:0xff00efde, bold:true, line_height:14, letter_spacing:3 },
-      { type: FONT_LARGE_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_LARGE_BLACK_ON_DARK, size:18, color:0xff291000, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_SMALL_OUTLINED, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1 },
-      { type: FONT_NORMAL_BLACK_ON_DARK, size:14, color:0xff210000, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_SMALL_SHADED, size:12, color:0xffffffff, bold:true, line_height:12, letter_spacing:2 },
-      { type: FONT_MENU_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:1 }
+      { type: FONT_SMALL_PLAIN, size:13, color:0xffffffff, bold:false, line_height:12, letter_spacing:1, ttf_letter_spacing_delta:-1, embolden_x:34, embolden_y:4, scale_x:1.12, alpha_threshold:100, y_offset:-3 },
+      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:-28, embolden_y:-14, scale_x:1.16, bevel_color:0xfff7deb5, bevel_strength:2.2, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_NORMAL_WHITE_ON_DARK, size:17, color:0xfff7deb5, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:10, embolden_y:5, scale_x:1.03, scale_y:0.95, supersample:4, skew_x:0.09, y_offset:0 },
+      { type: FONT_NORMAL_YELLOW, size:15, color:0xffffc208, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:9, scale_x:1.21, bevel_color:0xffffd408, bevel_strength:2.2, bevel_inner:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, bevel_shade_color:0xffff8408, bevel_shade_strength:2.6, supersample:4, skew_x:0.09, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2100, y_offset:-1 },
+      { type: FONT_NORMAL_BLUE, size:17, color:0xff00efde, bold:false, line_height:14, letter_spacing:1, ttf_letter_spacing_delta:1, embolden_x:12, embolden_y:6, scale_x:1.075, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2910, y_offset:0 },
+      { type: FONT_LARGE_BLACK_ON_LIGHT, size:28, color:0xff422908, bold:false, line_height:18, letter_spacing:0, embolden_x:-24, embolden_y:-10, scale_x:1.22, bevel_color:0xffffcea5, bevel_strength:1.8, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.12, glyph_pad:1, y_offset:3 },
+      { type: FONT_LARGE_BLACK_ON_DARK, size:25, color:0xff291000, bold:false, line_height:18, letter_spacing:0, embolden_x:4, embolden_y:0, scale_x:1.30, bevel_color:0xffdeb594, bevel_strength:4.0, y_offset:6 },
+      { type: FONT_SMALL_OUTLINED, size:11, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1, ttf_letter_spacing_delta:2, embolden_x:40, embolden_y:26, outline:1, outline_color:0xff000000, scale_x:1.58, scale_y:0.98, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_NORMAL_BLACK_ON_DARK, size:15, color:0xff210000, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:0, embolden_y:0, scale_x:1.26, bevel_color:0xffdeb594, bevel_strength:2.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_SMALL_SHADED, size:14, color:0xffffffff, bold:false, line_height:12, letter_spacing:2, embolden_x:54, embolden_y:27, scale_x:0.96, scale_y:0.95, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_MENU_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:12, scale_x:1.06, bevel_color:0xfff7deb5, bevel_strength:3.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.08, glyph_pad:1, y_offset:-1 }
     ]
   }
 
@@ -168,17 +168,17 @@ game_languages = [
     symbols:"A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z"
     font:"data/neucha.ttf"
     font_configs [
-      { type: FONT_SMALL_PLAIN, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:1 },
-      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:14, color:0xff390800, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_WHITE_ON_DARK, size:14, color:0xfff7deb5, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_YELLOW, size:14, color:0xffffce08, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_BLUE, size:14, color:0xff00efde, bold:true, line_height:14, letter_spacing:3 },
-      { type: FONT_LARGE_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_LARGE_BLACK_ON_DARK, size:18, color:0xff291000, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_SMALL_OUTLINED, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1 },
-      { type: FONT_NORMAL_BLACK_ON_DARK, size:14, color:0xff210000, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_SMALL_SHADED, size:12, color:0xffffffff, bold:true, line_height:12, letter_spacing:2 },
-      { type: FONT_MENU_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:1 }
+      { type: FONT_SMALL_PLAIN, size:13, color:0xffffffff, bold:false, line_height:12, letter_spacing:1, ttf_letter_spacing_delta:-1, embolden_x:34, embolden_y:4, scale_x:1.12, alpha_threshold:100, y_offset:-3 },
+      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:-28, embolden_y:-14, scale_x:1.16, bevel_color:0xfff7deb5, bevel_strength:2.2, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_NORMAL_WHITE_ON_DARK, size:17, color:0xfff7deb5, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:10, embolden_y:5, scale_x:1.03, scale_y:0.95, supersample:4, skew_x:0.09, y_offset:0 },
+      { type: FONT_NORMAL_YELLOW, size:15, color:0xffffc208, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:9, scale_x:1.21, bevel_color:0xffffd408, bevel_strength:2.2, bevel_inner:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, bevel_shade_color:0xffff8408, bevel_shade_strength:2.6, supersample:4, skew_x:0.09, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2100, y_offset:-1 },
+      { type: FONT_NORMAL_BLUE, size:17, color:0xff00efde, bold:false, line_height:14, letter_spacing:1, ttf_letter_spacing_delta:1, embolden_x:12, embolden_y:6, scale_x:1.075, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2910, y_offset:0 },
+      { type: FONT_LARGE_BLACK_ON_LIGHT, size:28, color:0xff422908, bold:false, line_height:18, letter_spacing:0, embolden_x:-24, embolden_y:-10, scale_x:1.22, bevel_color:0xffffcea5, bevel_strength:1.8, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.12, glyph_pad:1, y_offset:3 },
+      { type: FONT_LARGE_BLACK_ON_DARK, size:25, color:0xff291000, bold:false, line_height:18, letter_spacing:0, embolden_x:4, embolden_y:0, scale_x:1.30, bevel_color:0xffdeb594, bevel_strength:4.0, y_offset:6 },
+      { type: FONT_SMALL_OUTLINED, size:11, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1, ttf_letter_spacing_delta:2, embolden_x:40, embolden_y:26, outline:1, outline_color:0xff000000, scale_x:1.58, scale_y:0.98, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_NORMAL_BLACK_ON_DARK, size:15, color:0xff210000, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:0, embolden_y:0, scale_x:1.26, bevel_color:0xffdeb594, bevel_strength:2.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_SMALL_SHADED, size:14, color:0xffffffff, bold:false, line_height:12, letter_spacing:2, embolden_x:54, embolden_y:27, scale_x:0.96, scale_y:0.95, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_MENU_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:12, scale_x:1.06, bevel_color:0xfff7deb5, bevel_strength:3.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.08, glyph_pad:1, y_offset:-1 }
     ]
   }
 
@@ -189,17 +189,17 @@ game_languages = [
     is_bitmap_font:true
     font:"data/neucha.ttf"
     font_configs [
-      { type: FONT_SMALL_PLAIN, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:1 },
-      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:14, color:0xff390800, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_WHITE_ON_DARK, size:14, color:0xfff7deb5, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_YELLOW, size:14, color:0xffffce08, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_BLUE, size:14, color:0xff00efde, bold:true, line_height:14, letter_spacing:3 },
-      { type: FONT_LARGE_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_LARGE_BLACK_ON_DARK, size:18, color:0xff291000, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_SMALL_OUTLINED, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1 },
-      { type: FONT_NORMAL_BLACK_ON_DARK, size:14, color:0xff210000, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_SMALL_SHADED, size:12, color:0xffffffff, bold:true, line_height:12, letter_spacing:2 },
-      { type: FONT_MENU_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:1 }
+      { type: FONT_SMALL_PLAIN, size:13, color:0xffffffff, bold:false, line_height:12, letter_spacing:1, ttf_letter_spacing_delta:-1, embolden_x:34, embolden_y:4, scale_x:1.12, alpha_threshold:100, y_offset:-3 },
+      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:2, ttf_letter_spacing_delta:-1, embolden_x:-28, embolden_y:-14, scale_x:1.16, bevel_color:0xfff7deb5, bevel_strength:2.2, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_NORMAL_WHITE_ON_DARK, size:17, color:0xfff7deb5, bold:false, line_height:14, letter_spacing:2, ttf_letter_spacing_delta:-1, embolden_x:10, embolden_y:5, scale_x:1.03, scale_y:0.95, supersample:4, skew_x:0.09, y_offset:0 },
+      { type: FONT_NORMAL_YELLOW, size:15, color:0xffffc208, bold:false, line_height:14, letter_spacing:2, ttf_letter_spacing_delta:-1, embolden_x:18, embolden_y:9, scale_x:1.21, bevel_color:0xffffd408, bevel_strength:2.2, bevel_inner:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, bevel_shade_color:0xffff8408, bevel_shade_strength:2.6, supersample:4, skew_x:0.09, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2100, y_offset:-1 },
+      { type: FONT_NORMAL_BLUE, size:17, color:0xff00efde, bold:false, line_height:14, letter_spacing:3, ttf_letter_spacing_delta:-1, embolden_x:12, embolden_y:6, scale_x:1.075, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2910, y_offset:0 },
+      { type: FONT_LARGE_BLACK_ON_LIGHT, size:28, color:0xff422908, bold:false, line_height:18, letter_spacing:2, ttf_letter_spacing_delta:-2, embolden_x:-24, embolden_y:-10, scale_x:1.22, bevel_color:0xffffcea5, bevel_strength:1.8, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.12, glyph_pad:1, y_offset:3 },
+      { type: FONT_LARGE_BLACK_ON_DARK, size:25, color:0xff291000, bold:false, line_height:18, letter_spacing:2, ttf_letter_spacing_delta:-2, embolden_x:4, embolden_y:0, scale_x:1.30, bevel_color:0xffdeb594, bevel_strength:4.0, y_offset:6 },
+      { type: FONT_SMALL_OUTLINED, size:11, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1, ttf_letter_spacing_delta:2, embolden_x:40, embolden_y:26, outline:1, outline_color:0xff000000, scale_x:1.58, scale_y:0.98, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_NORMAL_BLACK_ON_DARK, size:15, color:0xff210000, bold:false, line_height:14, letter_spacing:2, ttf_letter_spacing_delta:-1, embolden_x:0, embolden_y:0, scale_x:1.26, bevel_color:0xffdeb594, bevel_strength:2.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_SMALL_SHADED, size:14, color:0xffffffff, bold:false, line_height:12, letter_spacing:2, embolden_x:54, embolden_y:27, scale_x:0.96, scale_y:0.95, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_MENU_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:18, letter_spacing:1, ttf_line_height_delta:-4, embolden_x:18, embolden_y:12, scale_x:1.06, bevel_color:0xfff7deb5, bevel_strength:3.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.08, glyph_pad:1, y_offset:-1 }
     ]
   }
 
@@ -209,17 +209,17 @@ game_languages = [
     symbols:"A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z"
     font:"data/neucha.ttf"
     font_configs [
-      { type: FONT_SMALL_PLAIN, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:1 },
-      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:14, color:0xff390800, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_WHITE_ON_DARK, size:14, color:0xfff7deb5, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_YELLOW, size:14, color:0xffffce08, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_BLUE, size:14, color:0xff00efde, bold:true, line_height:14, letter_spacing:3 },
-      { type: FONT_LARGE_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_LARGE_BLACK_ON_DARK, size:18, color:0xff291000, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_SMALL_OUTLINED, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1 },
-      { type: FONT_NORMAL_BLACK_ON_DARK, size:14, color:0xff210000, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_SMALL_SHADED, size:12, color:0xffffffff, bold:true, line_height:12, letter_spacing:2 },
-      { type: FONT_MENU_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:1 }
+      { type: FONT_SMALL_PLAIN, size:13, color:0xffffffff, bold:false, line_height:12, letter_spacing:1, ttf_letter_spacing_delta:-1, embolden_x:34, embolden_y:4, scale_x:1.12, alpha_threshold:100, y_offset:-3 },
+      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:-28, embolden_y:-14, scale_x:1.16, bevel_color:0xfff7deb5, bevel_strength:2.2, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_NORMAL_WHITE_ON_DARK, size:17, color:0xfff7deb5, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:10, embolden_y:5, scale_x:1.03, scale_y:0.95, supersample:4, skew_x:0.09, y_offset:0 },
+      { type: FONT_NORMAL_YELLOW, size:15, color:0xffffc208, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:9, scale_x:1.21, bevel_color:0xffffd408, bevel_strength:2.2, bevel_inner:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, bevel_shade_color:0xffff8408, bevel_shade_strength:2.6, supersample:4, skew_x:0.09, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2100, y_offset:-1 },
+      { type: FONT_NORMAL_BLUE, size:17, color:0xff00efde, bold:false, line_height:14, letter_spacing:1, ttf_letter_spacing_delta:1, embolden_x:12, embolden_y:6, scale_x:1.075, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2910, y_offset:0 },
+      { type: FONT_LARGE_BLACK_ON_LIGHT, size:28, color:0xff422908, bold:false, line_height:18, letter_spacing:0, embolden_x:-24, embolden_y:-10, scale_x:1.22, bevel_color:0xffffcea5, bevel_strength:1.8, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.12, glyph_pad:1, y_offset:3 },
+      { type: FONT_LARGE_BLACK_ON_DARK, size:25, color:0xff291000, bold:false, line_height:18, letter_spacing:0, embolden_x:4, embolden_y:0, scale_x:1.30, bevel_color:0xffdeb594, bevel_strength:4.0, y_offset:6 },
+      { type: FONT_SMALL_OUTLINED, size:11, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1, ttf_letter_spacing_delta:2, embolden_x:40, embolden_y:26, outline:1, outline_color:0xff000000, scale_x:1.58, scale_y:0.98, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_NORMAL_BLACK_ON_DARK, size:15, color:0xff210000, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:0, embolden_y:0, scale_x:1.26, bevel_color:0xffdeb594, bevel_strength:2.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_SMALL_SHADED, size:14, color:0xffffffff, bold:false, line_height:12, letter_spacing:2, embolden_x:54, embolden_y:27, scale_x:0.96, scale_y:0.95, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_MENU_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:12, scale_x:1.06, bevel_color:0xfff7deb5, bevel_strength:3.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.08, glyph_pad:1, y_offset:-1 }
     ]
   }
 
@@ -229,17 +229,17 @@ game_languages = [
     symbols:"A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z"
     font:"data/neucha.ttf"
     font_configs [
-      { type: FONT_SMALL_PLAIN, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:1 },
-      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:14, color:0xff390800, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_WHITE_ON_DARK, size:14, color:0xfff7deb5, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_YELLOW, size:14, color:0xffffce08, bold:true, line_height:14, letter_spacing:2 },
-      { type: FONT_NORMAL_BLUE, size:14, color:0xff00efde, bold:true, line_height:14, letter_spacing:3 },
-      { type: FONT_LARGE_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_LARGE_BLACK_ON_DARK, size:18, color:0xff291000, bold:false, line_height:18, letter_spacing:2 },
-      { type: FONT_SMALL_OUTLINED, size:12, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1 },
-      { type: FONT_NORMAL_BLACK_ON_DARK, size:14, color:0xff210000, bold:false, line_height:14, letter_spacing:2 },
-      { type: FONT_SMALL_SHADED, size:12, color:0xffffffff, bold:true, line_height:12, letter_spacing:2 },
-      { type: FONT_MENU_BLACK_ON_LIGHT, size:18, color:0xff422908, bold:false, line_height:18, letter_spacing:1 }
+      { type: FONT_SMALL_PLAIN, size:13, color:0xffffffff, bold:false, line_height:12, letter_spacing:1, ttf_letter_spacing_delta:-1, embolden_x:34, embolden_y:4, scale_x:1.12, alpha_threshold:100, y_offset:-3 },
+      { type: FONT_NORMAL_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:-28, embolden_y:-14, scale_x:1.16, bevel_color:0xfff7deb5, bevel_strength:2.2, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_NORMAL_WHITE_ON_DARK, size:17, color:0xfff7deb5, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:10, embolden_y:5, scale_x:1.03, scale_y:0.95, supersample:4, skew_x:0.09, y_offset:0 },
+      { type: FONT_NORMAL_YELLOW, size:15, color:0xffffc208, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:9, scale_x:1.21, bevel_color:0xffffd408, bevel_strength:2.2, bevel_inner:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, bevel_shade_color:0xffff8408, bevel_shade_strength:2.6, supersample:4, skew_x:0.09, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2100, y_offset:-1 },
+      { type: FONT_NORMAL_BLUE, size:17, color:0xff00efde, bold:false, line_height:14, letter_spacing:1, ttf_letter_spacing_delta:1, embolden_x:12, embolden_y:6, scale_x:1.075, shadow_passes:1, shadow_dx:-1, shadow_dy:-1, shadow_color:0xff4a2910, y_offset:0 },
+      { type: FONT_LARGE_BLACK_ON_LIGHT, size:28, color:0xff422908, bold:false, line_height:18, letter_spacing:0, embolden_x:-24, embolden_y:-10, scale_x:1.22, bevel_color:0xffffcea5, bevel_strength:1.8, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.12, glyph_pad:1, y_offset:3 },
+      { type: FONT_LARGE_BLACK_ON_DARK, size:25, color:0xff291000, bold:false, line_height:18, letter_spacing:0, embolden_x:4, embolden_y:0, scale_x:1.30, bevel_color:0xffdeb594, bevel_strength:4.0, y_offset:6 },
+      { type: FONT_SMALL_OUTLINED, size:11, color:0xffffffff, bold:false, line_height:12, letter_spacing:-1, ttf_letter_spacing_delta:2, embolden_x:40, embolden_y:26, outline:1, outline_color:0xff000000, scale_x:1.58, scale_y:0.98, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_NORMAL_BLACK_ON_DARK, size:15, color:0xff210000, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:0, embolden_y:0, scale_x:1.26, bevel_color:0xffdeb594, bevel_strength:2.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.09, glyph_pad:1, y_offset:-1 },
+      { type: FONT_SMALL_SHADED, size:14, color:0xffffffff, bold:false, line_height:12, letter_spacing:2, embolden_x:54, embolden_y:27, scale_x:0.96, scale_y:0.95, alpha_threshold:128, y_offset:-2 },
+      { type: FONT_MENU_BLACK_ON_LIGHT, size:16, color:0xff390800, bold:false, line_height:14, letter_spacing:0, ttf_letter_spacing_delta:1, embolden_x:18, embolden_y:12, scale_x:1.06, bevel_color:0xfff7deb5, bevel_strength:3.0, bevel_outside:1, bevel_light_x:0.78, bevel_light_y:0.50, bevel_reach:2, supersample:4, skew_x:0.08, glyph_pad:1, y_offset:-1 }
     ]
   }
 
