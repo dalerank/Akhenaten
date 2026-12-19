@@ -120,6 +120,9 @@ protected:
     using height_tiles = svector<tile2i, 21>;
     void draw_height_bricks(painter &ctx, color color_mask, const vec2i city_offset, const height_tiles &tiles2draw);
     int height_tile_image(tile2i tile) const;
+    bool block_phase_active() const;
+    int part_course() const;
+    int laid_course() const;
     void draw_height_side_figures(painter &ctx);
 
 private:

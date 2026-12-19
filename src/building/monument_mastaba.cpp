@@ -204,6 +204,24 @@ void building_mastaba::sync_visuals() {
     }
 
     const vec2i tiles_size = get_params(type()).init_tiles;
+    if (block_phase_active()) {
+        const tile2i end = base.tile.shifted(tiles_size.y - 1, tiles_size.x - 1);
+        for (building* part = &base; part; part = part->has_next() ? part->next() : nullptr) {
+            building_mastaba* m = part->dcast()->dcast_mastaba();
+            const int course = m ? m->laid_course() : 0;
+            if (course <= 0) {
+                continue;
+            }
+            const int image_id = building_small_mastabe_get_bricks_image(base.orientation, part->type, part->tile,
+              base.tile, end, course);
+            map_building_tiles_add(part->id, part->tile, part->size, image_id, TERRAIN_BUILDING);
+            const grid_area area = map_grid_get_area(part->tile, part->size, 0);
+            map_grid_area_foreach(area, [](tile2i t) { map_monuments_set_progress(t, 200); });
+        }
+        update_tile_heights();
+        return;
+    }
+
     update_images(&base, ph, tiles_size);
 
     // OG engine has no per-tile course progress — mark footprint complete so flat
@@ -526,6 +544,9 @@ bool building_mastaba::draw_ornaments_and_animations_flat_impl(painter &ctx, vec
         draw_flat_phase_bricks(ctx, color_mask, tiles_size);
         break;
     default:
+        if (runtime_data().phase < MASTABA_PHASE_COMPLETE && block_phase_active()) {
+            draw_flat_phase_bricks(ctx, color_mask, tiles_size);
+        }
         break;
     }
 
@@ -542,6 +563,42 @@ vec2i building_mastaba::mastaba_height_city_offset() {
     }
 }
 
+bool building_mastaba::block_phase_active() const {
+    const pyramid_main_state* ms = pyramid_main_state_get(base.main()->id);
+    return ms && ms->block_phase_active;
+}
+
+int building_mastaba::part_course() const {
+    const int full = MASTABA_PHASE_COMPLETE - MASTABA_PHASE_BRICKS;
+    const pyramid_part_state& ps = runtime_data().og_part;
+    if (ps.stage != PYRAMID_STAGE_MAIN_MATERIAL) {
+        return full;
+    }
+    const int capacity = monument_engine_config.blocks_per_layer;
+    const int laid = ps.layer * capacity + ps.blocks;
+    const int total = (ps.target_layers + 1) * capacity;
+    return std::min(full, (laid * full + total - 1) / total);
+}
+
+int building_mastaba::laid_course() const {
+    const pyramid_part_state& ps = runtime_data().og_part;
+    if (ps.subtype != 0) {
+        return part_course();
+    }
+    if (ps.stage == PYRAMID_STAGE_MAIN_MATERIAL) {
+        return 0;
+    }
+    int course = MASTABA_PHASE_COMPLETE - MASTABA_PHASE_BRICKS;
+    for (building* part = base.main(); part; part = part->has_next() ? part->next() : nullptr) {
+        building_mastaba* m = part->dcast()->dcast_mastaba();
+        if (!m || part == &base || m->runtime_data().og_part.stage != PYRAMID_STAGE_MAIN_MATERIAL) {
+            continue;
+        }
+        course = std::min(course, m->part_course());
+    }
+    return course;
+}
+
 int building_mastaba::height_tile_image(tile2i tile) const {
     building *main = base.main();
     const vec2i tiles_size = get_params(type()).init_tiles;
@@ -550,6 +607,11 @@ int building_mastaba::height_tile_image(tile2i tile) const {
     int layer = 0;
     if (is_finished() || phase == MASTABA_PHASE_COMPLETE) {
         layer = MASTABA_PHASE_COMPLETE - MASTABA_PHASE_BRICKS;
+    } else if (phase >= MASTABA_PHASE_BRICKS && block_phase_active()) {
+        layer = laid_course();
+        if (layer <= 0) {
+            return 0;
+        }
     } else if (phase == MASTABA_PHASE_BRICKS) {
         if (map_monuments_get_progress(tile) < 200) {
             return 0;
