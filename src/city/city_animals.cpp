@@ -202,13 +202,13 @@ formation* city_animals_t::create_herd(tile2i tile, e_figure_type herd_type, int
         }
 
         if (!tile.valid()) {
-            logs::warn("animals: herd spawn at (%d,%d) type=%d has no accessible exit - skipping",
-                       original.x(), original.y(), (int)herd_type);
-            return nullptr;
+            logs::info("animals: herd spawn at (%d,%d) type=%d has no accessible exit - kept on its point",
+              original.x(), original.y(), (int)herd_type);
+            tile = original;
+        } else {
+            logs::info("animals: herd spawn at (%d,%d) type=%d moved to (%d,%d)", original.x(), original.y(),
+              (int)herd_type, tile.x(), tile.y());
         }
-
-        logs::info("animals: herd spawn at (%d,%d) type=%d moved to (%d,%d)", original.x(), original.y(),
-                   (int)herd_type, tile.x(), tile.y());
     }
 
     formation* formation = formations().create_herd(herd_type, tile, num_animals);
