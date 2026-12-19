@@ -1,4 +1,5 @@
 #include "monument_pyramid.h"
+#include "building/building_pyramid_entry_tile.h"
 #include "grid/orientation.h"
 
 #include "monuments.h"
@@ -1684,6 +1685,8 @@ void building_stepped_pyramid::on_post_load() {
 }
 
 void building_stepped_pyramid::on_destroy() {
+    pyramid_entry_tiles().remove(&base, true);
+
     // Only COMPLEX/GRAND TYPE claims the strip (walls store length/dir copies).
     // Use tile() as pyramid NW — footprint_nw() walks the part chain and can
     // collapse toward (0,0) once building_update_state has zeroed siblings.
@@ -2713,6 +2716,8 @@ void building_stepped_pyramid::on_place(int orientation, int variant) {
             claim_causeway_tiles(id(), probe);
         }
     }
+
+    pyramid_entry_tiles().create(&base);
 }
 
 void building_stepped_pyramid::on_phase_changed(int old, int current) {

@@ -3,6 +3,7 @@
 #include "building/building_storage.h"
 #include "scenario/scenario.h"
 #include "building/building_granary.h"
+#include "building/building_pyramid_entry_tile.h"
 #include "city/city_health.h"
 #include "game/simulation.h"
 #include "core/app_module.h"
@@ -193,6 +194,7 @@ void city_buildings_t::on_post_load () {
     buildings_valid_do([] (building &b) {
         b.dcast()->on_post_load();
     });
+    pyramid_entry_tiles().restore_after_load();
 
     check_buildings_twins();
 }

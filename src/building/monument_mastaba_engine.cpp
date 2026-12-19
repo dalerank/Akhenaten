@@ -1,6 +1,7 @@
 #include "monument_mastaba_engine.h"
 #include "core/xvalue.h"
 
+#include "building/building_pyramid_entry_tile.h"
 #include "building/monument_mastaba.h"
 #include "building/monument_pyramid_engine.h"
 #include "building/monument_pyramid_figure.h"
@@ -447,6 +448,7 @@ void monument_mastaba_engine::apply_block_placed(building *head, pyramid_main_st
     }
     if (ms.remaining_blocks == 0) {
         ms.block_phase_active = 0;
+        pyramid_entry_tiles().remove(head, false);
     }
     mon->sync_visuals();
 

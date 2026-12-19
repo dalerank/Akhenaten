@@ -2,6 +2,7 @@
 #include "grid/orientation.h"
 
 #include "building/monument_mastaba_engine.h"
+#include "building/building_pyramid_entry_tile.h"
 #include "building/monument_pyramid_engine.h"
 #include "monuments.h"
 #include "core/direction.h"
@@ -419,6 +420,7 @@ void building_mastaba::on_create(int orientation) {
 }
 
 void building_mastaba::on_destroy() {
+    pyramid_entry_tiles().remove(&base, true);
     mastaba_engine_clear_building(id());
     building_impl::on_destroy();
 }
@@ -474,6 +476,7 @@ void building_mastaba::on_place(int orientation, int variant) {
     }
 
     mastaba_engine_init(&base);
+    pyramid_entry_tiles().create(&base);
 }
 
 color building_mastaba::mastaba_progress_alpha_mask(uint32_t progress, color color_mask) {

@@ -39,7 +39,7 @@ building_small_stepped_pyramid {
       non_deletable: true
     }
 
-    enter_offset : [1, 8]
+    enter_offset : [2, 8]
 
     // OG pyramid_entry_points size 0 (8x8)
     entry_points [
@@ -1118,7 +1118,7 @@ building_small_stepped_pyramid {
       non_deletable: true
     }
 
-    enter_offset : [1, 8]
+    enter_offset : [2, 8]
 
     // OG pyramid_entry_points size 0 (8x8)
     entry_points [
@@ -1296,7 +1296,7 @@ building_small_stepped_pyramid {
       non_deletable: true
     }
 
-    enter_offset : [1, 8]
+    enter_offset : [2, 8]
 
     // OG pyramid_entry_points size 0 (8x8)
     entry_points [
@@ -1380,7 +1380,7 @@ building_small_stepped_pyramid {
       non_deletable: true
     }
 
-    enter_offset : [1, 8]
+    enter_offset : [2, 8]
 
     // OG pyramid_entry_points size 0 (8x8)
     entry_points [

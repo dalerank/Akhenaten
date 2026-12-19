@@ -271,6 +271,20 @@ building_roadblock = {
   }
 }
 
+building_pyramid_entry_tile = {
+  animations : {
+    preview : { pack:PACK_GENERAL, id:228 },
+    base : { pack:PACK_GENERAL, id:228 },
+  },
+  building_size : 1,
+  fire_proof : true,
+  damage_proof : true,
+  flags {
+    no_road_access: true
+    non_deletable: true
+  }
+}
+
 building_brick_tower = {
   animations : {
     preview : { pack:PACK_GENERAL, id:135 },

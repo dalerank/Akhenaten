@@ -44,6 +44,7 @@ class building;
     X(storage)                 \
     X(temple)                  \
     X(roadblock)               \
+    X(pyramid_entry_tile)      \
     X(festival_square)         \
     X(bandstand)               \
     X(routeblock)              \

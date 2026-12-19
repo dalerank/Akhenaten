@@ -8,6 +8,7 @@
 #include "game/sim_schedule.h"
 
 #include "building/building_house.h"
+#include "building/building_pyramid_entry_tile.h"
 #include "building/building_temple_complex.h"
 #include "building/monument_abu_simbel.h"
 #include "grid/random.h"
@@ -343,6 +344,11 @@ void city_maintenance_t::check_kingdome_access() {
                 r.tile = abu->access_point();
                 r.valid = true;
             }
+            apply_building_road_access(b, r);
+        } else if (pyramid_entry_tiles().has_entry_tile(&b)) {
+            building_road_access_result r;
+            r.tile = pyramid_entry_tiles().entry_tile(&b);
+            r.valid = r.tile.valid();
             apply_building_road_access(b, r);
         } else { // other building
             OZZY_PROFILER_SECTION(_, "Game/Run/Tick/Check Road Access/Other");

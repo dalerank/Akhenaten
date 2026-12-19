@@ -2,6 +2,7 @@
 #include "game/game_events.h"
 
 #include "building/building.h"
+#include "building/building_pyramid_entry_tile.h"
 #include "city/city.h"
 #include "city/city_figures.h"
 #include "city/city_fog_of_war.h"
@@ -154,7 +155,7 @@ void object_info::reset(tile2i tile) {
     go_to_advisor_first = ADVISOR_NONE;
     go_to_advisor_left_a = ADVISOR_NONE;
     go_to_advisor_left_b = ADVISOR_NONE;
-    bid = map_building_at(tile);
+    bid = pyramid_entry_tiles().monument_at(map_building_at(tile));
     terrain_type = terrain_info_none;
     figure_drawn = 0;
     help_id = 0;
@@ -197,7 +198,7 @@ void info_windows_t::find_handler(object_info& context) {
     }
     find_in(building_handlers);
 
-    int building_id = map_building_at(context.grid_offset);
+    int building_id = pyramid_entry_tiles().monument_at(map_building_at(context.grid_offset));
     if (!context.ui && building_id) {
         context.ui = building_common.get();
         context.bid = building_id;

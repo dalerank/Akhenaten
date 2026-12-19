@@ -2,6 +2,7 @@
 #include "core/xvalue.h"
 #include "grid/orientation.h"
 
+#include "building/building_pyramid_entry_tile.h"
 #include "building/monument_mastaba.h"
 #include "building/monument_mastaba_engine.h"
 #include "building/monument_pyramid.h"
@@ -709,9 +710,9 @@ void monument_pyramid_figure::start_climb(figure_id fid) {
     }
     walk_mode(f) = PYRAMID_WALK_START;
     // access_point can sit just outside the footprint — fall back to destination head.
-    building_id part_id = map_building_at(f->destination_tile);
+    building_id part_id = pyramid_entry_tiles().part_at(f->destination_tile);
     if (!part_id) {
-        part_id = map_building_at(f->tile);
+        part_id = pyramid_entry_tiles().part_at(f->tile);
     }
     if (!part_id) {
         if (building *dest = f->destination()) {
@@ -894,7 +895,7 @@ void monument_pyramid_figure::walk_on_ramp(figure_id fid, int mode, int fail_act
         return;
     }
 
-    building_id part_id = map_building_at(f->destination_tile);
+    building_id part_id = pyramid_entry_tiles().part_at(f->destination_tile);
     if (!part_id) {
         part_id = work->part;
     }
@@ -953,7 +954,7 @@ int monument_pyramid_figure::claim_next_part(figure_id fid, int set_height, int 
         return 0;
     }
 
-    building_id part_id = map_building_at(f->tile);
+    building_id part_id = pyramid_entry_tiles().part_at(f->tile);
     if (!part_id) {
         part_id = work->part;
     }
@@ -1321,7 +1322,7 @@ int monument_pyramid_figure::laborer_can_enter_ramp(figure_id fid) const {
     if (f->routing_path_id <= 0) {
         return 1;
     }
-    building_id part_id = map_building_at(f->destination_tile);
+    building_id part_id = pyramid_entry_tiles().part_at(f->destination_tile);
     building *part = building_get(part_id);
     building *head = part ? chain_head_for(part) : nullptr;
     if (!part_id || !head || (!pyramid_engine().uses_block_engine(head) && !mastaba_engine_is(head))) {
@@ -1366,7 +1367,7 @@ void monument_pyramid_figure::laborer_pair_with_mason(figure_id fid) {
     if (!f) {
         return;
     }
-    building_id part_id = map_building_at(f->destination_tile);
+    building_id part_id = pyramid_entry_tiles().part_at(f->destination_tile);
     if (!part_id) {
         auto *work = work_data(f);
         part_id = work ? work->part : 0;

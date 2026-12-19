@@ -16,6 +16,7 @@ routing_amphibia = [
 routing_citizen = [
 	{ type: BUILDING_MUD_GATEHOUSE, penalty: 0 },
 	{ type: BUILDING_ROADBLOCK, penalty: 0 },
+	{ type: BUILDING_PYRAMID_ENTRY_TILE, penalty: 0 },
 	{ type: BUILDING_FERRY, penalty: 0 },
 
 	{ type: BUILDING_FORT_GROUND, penalty: 2 },
