@@ -24,8 +24,9 @@ struct mastaba_layout_part {
     int8_t x = 0;
     int8_t y = 0;
     uint8_t layers = 0;
+    bool decor = false;
 };
-ANK_CONFIG_STRUCT(mastaba_layout_part, part, hint, x, y, layers)
+ANK_CONFIG_STRUCT(mastaba_layout_part, part, hint, x, y, layers, decor)
 
 // Matches construction.phases ids in mastaba.js (0..8). Values are stored in monument runtime.
 enum e_mastaba_phase : int8_t {
@@ -37,6 +38,13 @@ enum e_mastaba_phase : int8_t {
 
 class building_mastaba : public building_monument {
 public:
+    struct part_art {
+        int ground = 0;
+        int image = 0;
+        int lift = 0;
+        int under = 0;
+    };
+
     building_mastaba(building &b) : building_monument(b) {}
     virtual building_mastaba *dcast_mastaba() override { return this; }
 
@@ -82,6 +90,8 @@ public:
         void finalize_construction(e_building_type btype);
         uint8_t target_layers(int part) const;
         int layout_part_at(vec2i offset) const;
+        const mastaba_layout_part* layout_part(int part) const;
+        int layout_kind(int part) const;
     };
 
     virtual const monument &config() const override;
@@ -127,7 +137,9 @@ protected:
     void draw_height_bricks(painter &ctx, color color_mask, const vec2i city_offset, const height_tiles &tiles2draw);
     int height_tile_image(tile2i tile) const;
     bool block_phase_active() const;
-    int part_course() const;
+    bool engine_state(pyramid_part_state& ps) const;
+    part_art engine_art(const pyramid_part_state& ps) const;
+    bool place_part_image();
     void draw_height_side_figures(painter &ctx);
 
 private:
