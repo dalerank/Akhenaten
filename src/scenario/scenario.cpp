@@ -319,7 +319,11 @@ void scenario_data_t::load_metadata(const mission_id_t& missionid, bool is_new_m
         }
 
         init_resources.clear();
-        arch.r("init_resources", init_resources);
+        arch.r_objects("init_resources", [&](pcstr, archive rarch) {
+            resource_allow item{};
+            rarch.r(item);
+            init_resources.push_back(item);
+        });
 
         carry_troops_mask = 0;
         for (const auto &name : arch.r_array_str("carry_troops")) {

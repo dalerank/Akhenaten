@@ -551,9 +551,14 @@ bool empire_t::available_resource(e_resource resource) {
 }
 
 void empire_t::init_mission_resources(const resource_allow_vec& resources) {
-    auto fobj = const_cast<full_empire_object*>(ourcity().get_full_empire_object());
+    if (resources.empty()) {
+        return;
+    }
+    auto& our = ourcity();
+    auto fobj = const_cast<full_empire_object*>(our.get_full_empire_object());
     for (const auto& r : resources) {
         fobj->add_sell_resource(r.type);
+        our.sells_resource[r.type] = r.allow;
     }
 }
 
