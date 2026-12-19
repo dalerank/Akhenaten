@@ -281,8 +281,8 @@ void flush_pending() {
         if (!b.gray) {
             continue;
         }
-        SDL_Texture* gray
-          = g_render.take_grayscale_texture(b.src, vec2i{b.srcrect.x, b.srcrect.y}, vec2i{b.srcrect.w, b.srcrect.h});
+        SDL_Texture* gray = sdl_texture(g_render.take_grayscale_texture(gpu_handle(b.src),
+          vec2i{b.srcrect.x, b.srcrect.y}, vec2i{b.srcrect.w, b.srcrect.h}));
         if (!gray) {
             auto it = g_slots.find(key_t{b.src, b.srcrect.x, b.srcrect.y, b.srcrect.w, b.srcrect.h, true});
             if (it != g_slots.end()) {
@@ -479,7 +479,7 @@ bool ensure_page() {
             continue;
         }
         SDL_SetTextureBlendMode(g_atlas, SDL_BLENDMODE_BLEND);
-        g_render.set_texture_scale_mode(g_atlas, 1.0f, g_page_linear);
+        g_render.set_texture_scale_mode(gpu_handle(g_atlas), 1.0f, g_page_linear);
         g_atlas_w = g_atlas_h = size;
         g_wanted_size = size;
         g_skyline.clear();
@@ -619,8 +619,9 @@ void snapshot_counters() {
 
 }
 
-bool resolve(SDL_Texture* src, vec2i offset, vec2i size, bool grayscale, SDL_Texture*& out_tex,
+bool resolve(texture_handle src_handle, vec2i offset, vec2i size, bool grayscale, texture_handle& out_tex,
   sprite_src_rect& out_src) {
+    SDL_Texture* src = sdl_texture(src_handle);
     if (!g_enabled || src == nullptr) {
         return false;
     }
@@ -658,13 +659,14 @@ bool resolve(SDL_Texture* src, vec2i offset, vec2i size, bool grayscale, SDL_Tex
         return false;
     }
 
-    out_tex = g_atlas;
+    out_tex = gpu_handle(g_atlas);
     out_src = sprite_src_rect{it->second.x, it->second.y, it->second.w, it->second.h};
     g_cnt_hit.fetch_add(1, std::memory_order_relaxed);
     return true;
 }
 
-void register_source(SDL_Texture *tex) {
+void register_source(texture_handle handle) {
+    SDL_Texture* tex = sdl_texture(handle);
     if (!tex) {
         return;
     }
@@ -673,7 +675,8 @@ void register_source(SDL_Texture *tex) {
     g_registry_dirty.store(true, std::memory_order_release);
 }
 
-void forget_source(SDL_Texture *tex) {
+void forget_source(texture_handle handle) {
+    SDL_Texture* tex = sdl_texture(handle);
     if (!tex) {
         return;
     }
@@ -824,7 +827,7 @@ void dump(const char *filename) {
         logs::info("residency_atlas: nothing to dump");
         return;
     }
-    const bool ok = g_render.save_texture_to_file(filename, g_atlas, FILE_FORMAT_PNG);
+    const bool ok = g_render.save_texture_to_file(filename, gpu_handle(g_atlas), FILE_FORMAT_PNG);
     logs::info("residency_atlas: dumped '%s' -> %s", filename, ok ? "ok" : "FAILED");
     log_stats();
 }

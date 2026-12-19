@@ -300,13 +300,13 @@ static void apply_texture_scale_mode(SDL_Texture* texture, bool linear) {
 
 void renderer_data_t::copy_sprite(const sprite_draw_t& sprite) {
     const render_material_t& m = materials[sprite.material];
-    apply_texture_scale_mode(m.texture, m.linear);
-    SDL_SetTextureColorMod(m.texture, sprite.r, sprite.g, sprite.b);
-    SDL_SetTextureAlphaMod(m.texture, sprite.a);
-    SDL_SetTextureBlendMode(m.texture, (SDL_BlendMode)m.blend);
+    apply_texture_scale_mode(sdl_texture(m.texture), m.linear);
+    SDL_SetTextureColorMod(sdl_texture(m.texture), sprite.r, sprite.g, sprite.b);
+    SDL_SetTextureAlphaMod(sdl_texture(m.texture), sprite.a);
+    SDL_SetTextureBlendMode(sdl_texture(m.texture), (SDL_BlendMode)m.blend);
     const SDL_Rect src{sprite.src_x, sprite.src_y, sprite.src_w, sprite.src_h};
     const SDL_FRect dst{sprite.dst_x, sprite.dst_y, sprite.dst_w, sprite.dst_h};
-    SDL_RenderCopyExF(renderer, m.texture, &src, &dst, sprite.angle, nullptr,
+    SDL_RenderCopyExF(renderer, sdl_texture(m.texture), &src, &dst, sprite.angle, nullptr,
       sprite.mirrored ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
 }
 
@@ -335,7 +335,7 @@ bool renderer_data_t::same_run(const sprite_draw_t& a, const sprite_draw_t& b) {
 
 void renderer_data_t::draw_sprite_run(const sprite_draw_t* first, size_t count) {
     const render_material_t& m = materials[first->material];
-    SDL_Texture* texture = m.texture;
+    SDL_Texture* texture = sdl_texture(m.texture);
     int tex_w = 0;
     int tex_h = 0;
     if (SDL_QueryTexture(texture, nullptr, nullptr, &tex_w, &tex_h) != 0 || tex_w <= 0 || tex_h <= 0) {
@@ -420,7 +420,7 @@ void renderer_data_t::flush_sprites() {
     apply_clip(clip);
 }
 
-uint16_t graphics_renderer_interface::material(SDL_Texture* texture, int blend, bool linear) {
+uint16_t graphics_renderer_interface::material(texture_handle texture, int blend, bool linear) {
     auto& materials = g_renderer_data.materials;
     for (size_t i = materials.size(); i-- > 0;) {
         const render_material_t& m = materials[i];
@@ -439,8 +439,8 @@ void graphics_renderer_interface::draw_sprite(const sprite_draw_t& sprite) {
         const render_material_t m = data.materials[sprite.material];
         int tex_w = 0;
         int tex_h = 0;
-        if (sprite.angle == 0.0 && SDL_QueryTexture(m.texture, nullptr, nullptr, &tex_w, &tex_h) == 0 && tex_w > 0
-            && tex_h > 0) {
+        if (sprite.angle == 0.0 && SDL_QueryTexture(sdl_texture(m.texture), nullptr, nullptr, &tex_w, &tex_h) == 0
+            && tex_w > 0 && tex_h > 0) {
             const SDL_Rect& c = data.clip.rect;
             const rect clip = data.clip.enabled ? rect{{c.x, c.y}, {c.x + c.w, c.y + c.h}} : rect{{0, 0}, {0, 0}};
             data.sink->sprite(m, sprite, {tex_w, tex_h}, clip);
@@ -476,13 +476,13 @@ void graphics_renderer_interface::draw_geometry(const render_material_t& m, cons
         SDL_RenderSetClipRect(data.renderer, nullptr);
     }
     if (m.texture) {
-        apply_texture_scale_mode(m.texture, m.linear);
-        SDL_SetTextureColorMod(m.texture, 255, 255, 255);
-        SDL_SetTextureAlphaMod(m.texture, 255);
-        SDL_SetTextureBlendMode(m.texture, (SDL_BlendMode)m.blend);
+        apply_texture_scale_mode(sdl_texture(m.texture), m.linear);
+        SDL_SetTextureColorMod(sdl_texture(m.texture), 255, 255, 255);
+        SDL_SetTextureAlphaMod(sdl_texture(m.texture), 255);
+        SDL_SetTextureBlendMode(sdl_texture(m.texture), (SDL_BlendMode)m.blend);
     }
-    SDL_RenderGeometryRaw(data.renderer, m.texture, g.xy, g.xy_stride, (const SDL_Color*)g.colors, g.color_stride, g.uv,
-      g.uv_stride, g.num_vertices, g.indices, g.num_indices, g.index_size);
+    SDL_RenderGeometryRaw(data.renderer, sdl_texture(m.texture), g.xy, g.xy_stride, (const SDL_Color*)g.colors,
+      g.color_stride, g.uv, g.uv_stride, g.num_vertices, g.indices, g.num_indices, g.index_size);
     data.apply_clip(data.clip);
 }
 
@@ -497,7 +497,8 @@ static void forget_grayscale_of(SDL_Texture* source) {
     }
 }
 
-void graphics_renderer_interface::destroy_texture(SDL_Texture* texture) {
+void graphics_renderer_interface::destroy_texture(texture_handle handle) {
+    SDL_Texture* texture = sdl_texture(handle);
     g_renderer_data.flush_sprites();
     if (texture) {
         forget_grayscale_of(texture);
@@ -505,7 +506,8 @@ void graphics_renderer_interface::destroy_texture(SDL_Texture* texture) {
     }
 }
 
-SDL_Texture* graphics_renderer_interface::create_grayscale_texture(SDL_Texture* tx, vec2i offset, vec2i size) {
+texture_handle graphics_renderer_interface::create_grayscale_texture(texture_handle handle, vec2i offset, vec2i size) {
+    SDL_Texture* tx = sdl_texture(handle);
     g_renderer_data.flush_sprites();
     auto& data = g_renderer_data;
     uint32_t format;
@@ -582,36 +584,36 @@ SDL_Texture* graphics_renderer_interface::create_grayscale_texture(SDL_Texture* 
 
     SDL_Texture* gray_tx_ptr = SDL_CreateTextureFromSurface(data.renderer, surface);
     SDL_FreeSurface(surface);
-    return gray_tx_ptr;
+    return gpu_handle(gray_tx_ptr);
 }
 
-SDL_Texture* graphics_renderer_interface::grayscale_texture(SDL_Texture* source, vec2i offset, vec2i size) {
+texture_handle graphics_renderer_interface::grayscale_texture(texture_handle source, vec2i offset, vec2i size) {
     if (!source) {
         return nullptr;
     }
     auto& textures = g_renderer_data.grayscale_textures;
-    const auto key = std::make_tuple(source, offset.x, offset.y, size.x, size.y);
+    const auto key = std::make_tuple(sdl_texture(source), offset.x, offset.y, size.x, size.y);
     auto it = textures.find(key);
     if (it != textures.end()) {
-        return it->second;
+        return gpu_handle(it->second);
     }
-    SDL_Texture* gray = create_grayscale_texture(source, offset, size);
+    SDL_Texture* gray = sdl_texture(create_grayscale_texture(source, offset, size));
     textures.emplace(key, gray);
-    return gray;
+    return gpu_handle(gray);
 }
 
-SDL_Texture* graphics_renderer_interface::take_grayscale_texture(SDL_Texture* source, vec2i offset, vec2i size) {
+texture_handle graphics_renderer_interface::take_grayscale_texture(texture_handle source, vec2i offset, vec2i size) {
     if (!source) {
         return nullptr;
     }
     auto& textures = g_renderer_data.grayscale_textures;
-    auto it = textures.find(std::make_tuple(source, offset.x, offset.y, size.x, size.y));
+    auto it = textures.find(std::make_tuple(sdl_texture(source), offset.x, offset.y, size.x, size.y));
     if (it == textures.end()) {
         return create_grayscale_texture(source, offset, size);
     }
     SDL_Texture* gray = it->second;
     textures.erase(it);
-    return gray;
+    return gpu_handle(gray);
 }
 
 void graphics_renderer_interface::forget_grayscale_textures() {
@@ -715,9 +717,10 @@ void set_render_scale(painter &ctx, float scale) {
     ctx.global_render_scale = scale;
 }
 
-void graphics_renderer_interface::set_texture_scale_mode(SDL_Texture* texture, float scale_factor, bool force_linear) {
+void graphics_renderer_interface::set_texture_scale_mode(texture_handle texture, float scale_factor,
+  bool force_linear) {
     g_renderer_data.flush_sprites();
-    apply_texture_scale_mode(texture, force_linear || scale_factor < 1.0f);
+    apply_texture_scale_mode(sdl_texture(texture), force_linear || scale_factor < 1.0f);
 }
 
 unsigned int graphics_renderer_interface::premult_alpha() {
@@ -749,7 +752,7 @@ void graphics_renderer_interface::create_custom_texture(int type, int width, int
 #endif
 
     data.custom_textures[type].texture = SDL_CreateTexture(data.renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, width, height);
-    data.custom_textures[type].atlas.texture = data.custom_textures[type].texture;
+    data.custom_textures[type].atlas.texture = gpu_handle(data.custom_textures[type].texture);
     data.custom_textures[type].atlas.width = width;
     data.custom_textures[type].atlas.height = height;
     data.custom_textures[type].img.width = width;
@@ -812,10 +815,10 @@ void graphics_renderer_interface::update_custom_texture(int type) {
 #endif
 }
 
-SDL_Texture* graphics_renderer_interface::get_custom_texture(int type) {
+texture_handle graphics_renderer_interface::get_custom_texture(int type) {
     g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
-    return data.custom_textures[type].texture;
+    return gpu_handle(data.custom_textures[type].texture);
 }
 
 void graphics_renderer_interface::update_custom_texture_from(int type, const color *buffer,
@@ -1099,7 +1102,7 @@ static void create_blend_texture(int type) {
     }
     const image_t* img = image_get(image_id_from_group(GROUP_TERRAIN_OVERLAY_FLAT));
     //    SDL_Texture *flat_tile = get_texture(img->atlas.bitflags);
-    SDL_Texture* flat_tile = img->atlas.p_atlas->texture;
+    SDL_Texture* flat_tile = sdl_texture(img->atlas.p_atlas->texture);
     SDL_Texture* former_target = SDL_GetRenderTarget(data.renderer);
     SDL_Rect former_viewport;
     SDL_Rect former_clip;
@@ -1130,7 +1133,7 @@ static void create_blend_texture(int type) {
     SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_MOD);
 
     data.custom_textures[type].texture = texture;
-    data.custom_textures[type].atlas.texture = data.custom_textures[type].texture;
+    data.custom_textures[type].atlas.texture = gpu_handle(data.custom_textures[type].texture);
     data.custom_textures[type].atlas.width = 58;
     data.custom_textures[type].atlas.height = 30;
     data.custom_textures[type].img = image_t{};
@@ -1142,7 +1145,8 @@ static void create_blend_texture(int type) {
     //    data.custom_textures[type].img.atlas.bitflags = (ATLAS_CUSTOM << IMAGE_ATLAS_BIT_OFFSET) | type;
 }
 
-void graphics_renderer_interface::set_texture_color_and_scale_mode(SDL_Texture* texture, color color, float scale) {
+void graphics_renderer_interface::set_texture_color_and_scale_mode(texture_handle handle, color color, float scale) {
+    SDL_Texture* texture = sdl_texture(handle);
     if (!color) {
         color = COLOR_MASK_NONE;
     }
@@ -1185,7 +1189,7 @@ void graphics_renderer_interface::draw_texture_advanced(const image_t *img, floa
         return;
     }
 
-    SDL_Texture *texture = img->atlas.p_atlas->texture;
+    texture_handle texture = img->atlas.p_atlas->texture;
     if (!texture) {
         return;
     }
@@ -1216,7 +1220,7 @@ void graphics_renderer_interface::draw_texture_advanced(const image_t *img, floa
             (img->width - grid_correction) / scale_x,
             (img->height - grid_correction) / scale_y
         };
-        SDL_RenderCopyExF(data.renderer, texture, &src_coords, &dst_coords, angle, NULL, SDL_FLIP_NONE);
+        SDL_RenderCopyExF(data.renderer, sdl_texture(texture), &src_coords, &dst_coords, angle, NULL, SDL_FLIP_NONE);
         return;
     }
 #endif
@@ -1227,7 +1231,7 @@ void graphics_renderer_interface::draw_texture_advanced(const image_t *img, floa
         (int) round((img->width - grid_correction) / scale_x),
         (int) round((img->height - grid_correction) / scale_y)
     };
-    SDL_RenderCopyEx(data.renderer, texture, &src_coords, &dst_coords, angle, NULL, SDL_FLIP_NONE);
+    SDL_RenderCopyEx(data.renderer, sdl_texture(texture), &src_coords, &dst_coords, angle, NULL, SDL_FLIP_NONE);
 }
 
 void graphics_renderer_interface::draw_texture(const image_t* img, int x, int y, color color, float scale) {
@@ -1324,7 +1328,7 @@ void load_unpacked_image(const image_t* img, const color* pixels) {
     SDL_FreeSurface(surface);
 }
 
-SDL_Texture* graphics_renderer_interface::create_texture_from_buffer(color* p_data, int width, int height) {
+texture_handle graphics_renderer_interface::create_texture_from_buffer(color* p_data, int width, int height) {
     g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
     if (p_data == nullptr)
@@ -1357,16 +1361,16 @@ SDL_Texture* graphics_renderer_interface::create_texture_from_buffer(color* p_da
     SDL_FreeSurface(surface);
 #endif
 
-    res_atlas::register_source(texture);
+    res_atlas::register_source(gpu_handle(texture));
 
-    return texture;
+    return gpu_handle(texture);
 }
 
 bool graphics_renderer_interface::has_texture_scale_mode() {
     return HAS_TEXTURE_SCALE_MODE;
 }
 
-SDL_Texture* graphics_renderer_interface::create_texture_from_png_buffer(void *buffer, int size, vec2i &txsize) {
+texture_handle graphics_renderer_interface::create_texture_from_png_buffer(void* buffer, int size, vec2i& txsize) {
     g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
     SDL_RWops *rw = SDL_RWFromMem(buffer, size);
@@ -1385,9 +1389,9 @@ SDL_Texture* graphics_renderer_interface::create_texture_from_png_buffer(void *b
         txsize.x = loadedSurface->w;
         txsize.y = loadedSurface->h;
         SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
-        texture_alpha::mark_straight(texture);
+        texture_alpha::mark_straight(gpu_handle(texture));
         SDL_FreeSurface( loadedSurface );
-        return texture;
+        return gpu_handle(texture);
     }
 
     return nullptr;
@@ -1435,7 +1439,9 @@ SDL_Window *graphics_renderer_interface::window() {
     return g_renderer_data.window;
 }
 
-bool graphics_renderer_interface::save_texture_to_file(pcstr filename, SDL_Texture* tex, e_file_format file_format) {
+bool graphics_renderer_interface::save_texture_to_file(pcstr filename, texture_handle handle,
+  e_file_format file_format) {
+    SDL_Texture* tex = sdl_texture(handle);
     g_renderer_data.flush_sprites();
     auto &data = g_renderer_data;
     SDL_Texture* ren_tex;

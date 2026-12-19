@@ -1,5 +1,5 @@
 #pragma once
 
-struct SDL_Texture;
+struct gpu_texture;
 
-using texture_handle = SDL_Texture*;
+using texture_handle = gpu_texture*;

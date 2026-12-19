@@ -13,6 +13,7 @@
 #include <vector>
 
 struct SDL_Renderer;
+struct SDL_Texture;
 
 int platform_renderer_init(SDL_Window* window, xstring renderer);
 int platform_renderer_create_render_texture(int width, int height);
@@ -25,6 +26,15 @@ void platform_renderer_pause();
 void platform_renderer_resume();
 void platform_renderer_destroy();
 SDL_Renderer* platform_sdl_renderer();
+
+inline SDL_Texture* sdl_texture(texture_handle texture) {
+    return reinterpret_cast<SDL_Texture*>(texture);
+}
+
+inline texture_handle gpu_handle(SDL_Texture* texture) {
+    return reinterpret_cast<texture_handle>(texture);
+}
+
 void platform_render_setup_options(xstring driver);
 void platform_render_init_filters();
 void platform_render_shutdown_filters();

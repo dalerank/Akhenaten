@@ -1,4 +1,5 @@
 #include "platform/texture_alpha.h"
+#include "platform/renderer.h"
 
 #include <SDL.h>
 
@@ -10,11 +11,11 @@ namespace texture_alpha {
 
     void mark_straight(texture_handle texture) {
         if (texture) {
-            SDL_SetTextureUserData(texture, straight_tag());
+            SDL_SetTextureUserData(sdl_texture(texture), straight_tag());
         }
     }
 
     bool is_straight(texture_handle texture) {
-        return texture && SDL_GetTextureUserData(texture) == straight_tag();
+        return texture && SDL_GetTextureUserData(sdl_texture(texture)) == straight_tag();
     }
 } // namespace texture_alpha
