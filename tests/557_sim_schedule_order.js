@@ -124,6 +124,7 @@ var T587_EXPECTED = [
     'SIM_PHASE_TICK_END:sim_step_figures',
     'SIM_PHASE_TICK_END:sim_step_scenario',
     'SIM_PHASE_TICK_END:sim_step_fog_of_war',
+    'SIM_PHASE_TICK_END:sim_step_construction_blessing',
 ]
 
 function t557_fail(msg) {

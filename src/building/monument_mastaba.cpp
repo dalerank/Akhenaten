@@ -953,6 +953,38 @@ void building_mastaba::update_construction_day(const vec2i tiles_size) {
     }
 }
 
+int building_mastaba::preparation_total() const {
+    grid_tiles tiles = map_grid_get_tiles(&base, 0);
+    return (int)tiles.size() * MASTABA_PHASE_BRICKS;
+}
+
+int building_mastaba::preparation_done() const {
+    const int phase = runtime_data().phase;
+    if (phase >= MASTABA_PHASE_BRICKS) {
+        return preparation_total();
+    }
+    grid_tiles tiles = map_grid_get_tiles(&base, 0);
+    int done = phase * (int)tiles.size();
+    for (tile2i tile : tiles) {
+        done += map_monuments_get_progress(tile) >= 200 ? 1 : 0;
+    }
+    return done;
+}
+
+void building_mastaba::speedup_step() {
+    if (runtime_data().phase >= MASTABA_PHASE_BRICKS) {
+        mastaba_engine_boost_blocks(&base, 1);
+        return;
+    }
+    grid_tiles tiles = map_grid_get_tiles(&base, 0);
+    tile2i tile = map_grid_area_first(tiles, [](tile2i t) { return map_monuments_get_progress(t) < 200; });
+    if (tile != tile2i{-1, -1}) {
+        map_monuments_set_progress(tile, 200);
+        return;
+    }
+    update_construction_day(get_params(type()).init_tiles);
+}
+
 void building_mastaba::update_count() const {
     if (!is_main()) {
         return;

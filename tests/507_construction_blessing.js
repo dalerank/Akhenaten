@@ -1,32 +1,5 @@
-// Construction blessing / Pyramid Speedup (CB*): Options flag + mastaba phase bump via god blessing.
-// Markers:
-//   [test-marker] construction_blessing_off_no_phase_ok
-//   [test-marker] construction_blessing_on_phase_up_ok
-//   [test-marker] construction_blessing_message_ok
-//   [test-marker] construction_blessing_site_prep_ok
-//   [test-marker] construction_blessing_masonry_major_ok
-//   [test-marker] construction_blessing_two_mastaba_min_id_ok
-//   [test-marker] construction_blessing_at_cap_fallback_ok
-//   [test-marker] construction_blessing_halted_ok
-//   [test-marker] construction_blessing_halted_chain_ok
-// Orient-2 (SIDE main): soft-skip — test_building_place has no orientation API.
-
 var GOD_PTAH = 2
-var BUILDING_STATE_MOTHBALLED = 7
-
-function test507_mastaba_phase(bid) {
-    return __test_monument_phase(bid)
-}
-
-function test507_cap(bid) {
-    var cap = __test_construction_blessing_cap(bid)
-    if (cap < 0) {
-        var m = city.get_monument(bid)
-        var phases = m ? m.phases_total() : 0
-        return Math.max(2, ((phases * 3) / 4) | 0)
-    }
-    return cap
-}
+var test507_feat_prev = false
 
 function test507_place_mastaba() {
     if (!__scenario_building_allowed(BUILDING_SMALL_MASTABA)) {
@@ -42,215 +15,137 @@ function test507_place_mastaba() {
     for (var i = 0; i < candidates.length && !bid; i++) {
         bid = test_building_place(BUILDING_SMALL_MASTABA, candidates[i].x, candidates[i].y)
     }
-    if (!bid) {
-        bid = test_building_place(BUILDING_SMALL_MASTABA, -1, -1)
-    }
-    return bid
+    return bid ? parseInt(__test_monument_parts(bid).split(',')[0]) : 0
 }
 
-function test507_push_to_cap(bid) {
-    var cap = test507_cap(bid)
-    var guard = 0
-    while (test507_mastaba_phase(bid) < cap && guard < 20) {
-        __test_run_console_command('god_major_blessing ' + GOD_PTAH)
-        guard++
+function test507_fail(msg) {
+    __log_info_native('[test:507] FAIL: ' + msg)
+    game_features.set('gameopt_pyramid_speedup', test507_feat_prev)
+    __test_signal_ready()
+}
+
+function test507_to_bricks(head) {
+    for (var i = 0; i < 2; i++) {
+        __test_monument_set_all_progress(head, 200)
+        __test_building_update_day(head)
     }
 }
 
-function test507_last_message_id() {
-    var n = __city_message_count()
-    if (n <= 0) {
-        return -1
-    }
-    for (var i = n - 1; i >= 0; i--) {
-        var mid = __city_message_mm_text_id(i)
-        if (mid > 0) {
-            return mid
+function test507_laid_after_blessing(head, command, ticks) {
+    var before = __pyramid_remaining_blocks(head)
+    __test_run_console_command(command)
+    __test_run_ticks(ticks)
+    return before - __pyramid_remaining_blocks(head)
+}
+
+function test507_prep_done(head) {
+    var mon = new Monument(head)
+    var tiles = 0
+    var done = 0
+    mon.foreach_tile(function(tile) {
+        tiles++
+        if (mon.tile_progress(tile) >= 200) {
+            done++
         }
-    }
-    return -1
+    })
+    return __test_monument_phase(head) * tiles + done
 }
 
 function run_test() {
     __log_info_native('[test:507] construction blessing / pyramid speedup')
-    test_ensure_city_session('data/default.map')
+    test_reload_city_session('data/default.map')
     __test_set_treasury(500000)
-    game.paused = false
-
-    var feat_prev = game_features.get('gameopt_pyramid_speedup') === true
+    test507_feat_prev = game_features.get('gameopt_pyramid_speedup') === true
     game_features.set('gameopt_pyramid_speedup', false)
 
-    var bid_a = test507_place_mastaba()
-    if (!bid_a) {
-        __log_info_native('[test:507] failed to place first SMALL_MASTABA')
-        game_features.set('gameopt_pyramid_speedup', feat_prev)
-        __test_signal_ready()
-        return
+    var head = test507_place_mastaba()
+    if (!head) {
+        return test507_fail('place SMALL_MASTABA')
     }
+    test507_to_bricks(head)
+    __pyramid_start_block_phase(head)
 
-    var phase0 = test507_mastaba_phase(bid_a)
-    __test_run_console_command('god_major_blessing ' + GOD_PTAH)
-    var phase_after_off = test507_mastaba_phase(bid_a)
-    if (phase_after_off != phase0) {
-        __log_info_native('[test:507] OFF expected no phase change, ' + phase0 + ' -> ' + phase_after_off)
-        game_features.set('gameopt_pyramid_speedup', feat_prev)
-        __test_signal_ready()
-        return
+    var laid = test507_laid_after_blessing(head, 'god_major_blessing ' + GOD_PTAH, 40)
+    if (laid != 0) {
+        return test507_fail('option off laid ' + laid)
     }
-    __log_marker('construction_blessing_off_no_phase_ok')
+    __log_marker('construction_blessing_off_ok')
 
     game_features.set('gameopt_pyramid_speedup', true)
 
-    // Site-prep: major from phase 0 ≡ minor (+1 only).
-    if (phase0 != 0) {
-        __test_monument_set_phase(bid_a, 0)
-        phase0 = 0
+    laid = test507_laid_after_blessing(head, 'god_minor_blessing ptah', 40)
+    if (laid != 10) {
+        return test507_fail('minor below 50% laid ' + laid + ', want 10 parts')
     }
+    __log_marker('construction_blessing_minor_full_ok')
+
+    var msg_before = __city_message_count()
+    laid = test507_laid_after_blessing(head, 'god_major_blessing ' + GOD_PTAH, 40)
+    if (laid != 20) {
+        return test507_fail('major below 50% laid ' + laid + ', want 10 parts x 2')
+    }
+    if (__city_message_count() <= msg_before) {
+        return test507_fail('major below 50% posted no message')
+    }
+    __log_marker('construction_blessing_major_full_ok')
+
+    laid = test507_laid_after_blessing(head, 'god_minor_blessing ptah', 40)
+    if (laid != 0) {
+        return test507_fail('minor at 50-75% laid ' + laid)
+    }
+    var before = __pyramid_remaining_blocks(head)
     __test_run_console_command('god_major_blessing ' + GOD_PTAH)
-    var phase_after_site_major = test507_mastaba_phase(bid_a)
-    if (phase_after_site_major != 1) {
-        __log_info_native('[test:507] site-prep major expected 0->1, got ' + phase_after_site_major)
-        game_features.set('gameopt_pyramid_speedup', feat_prev)
-        __test_signal_ready()
-        return
+    __test_run_ticks(5)
+    var diff = __test_save_roundtrip('test507_speedup')
+    __test_run_ticks(40)
+    laid = before - __pyramid_remaining_blocks(head)
+    if (laid != 10) {
+        return test507_fail('major at 50-75% across save/load laid ' + laid + ', want 10 (' + diff + ')')
     }
-    __test_monument_set_phase(bid_a, 0)
-    __test_run_console_command('god_minor_blessing osiris')
-    var phase_after_site_minor = test507_mastaba_phase(bid_a)
-    if (phase_after_site_minor != 1) {
-        // minor cheat may need god name; fall back to Ptah major after reset is already covered.
-        __log_info_native('[test:507] warn: site-prep minor via osiris got ' + phase_after_site_minor + '; retry Ptah minor path')
-        __test_monument_set_phase(bid_a, 0)
-        __test_run_console_command('god_minor_blessing ptah')
-        phase_after_site_minor = test507_mastaba_phase(bid_a)
+    __log_marker('construction_blessing_saveload_ok')
+    laid = test507_laid_after_blessing(head, 'god_major_blessing ' + GOD_PTAH, 40)
+    if (laid != 10) {
+        return test507_fail('major at 50-75% laid ' + laid + ', want 10')
     }
-    if (phase_after_site_minor != 1) {
-        __log_info_native('[test:507] site-prep minor expected 0->1, got ' + phase_after_site_minor)
-        game_features.set('gameopt_pyramid_speedup', feat_prev)
-        __test_signal_ready()
-        return
+    __log_marker('construction_blessing_half_level_ok')
+
+    laid = test507_laid_after_blessing(head, 'god_major_blessing ' + GOD_PTAH, 40)
+    if (laid != 0) {
+        return test507_fail('major at 75% or more laid ' + laid)
+    }
+    __log_marker('construction_blessing_none_above_75_ok')
+
+    test_reload_city_session('data/default.map')
+    var site = test507_place_mastaba()
+    if (!site) {
+        return test507_fail('place SMALL_MASTABA for site preparation')
+    }
+    var prep_before = test507_prep_done(site)
+    __test_run_console_command('god_major_blessing ' + GOD_PTAH)
+    __test_run_ticks(60)
+    var prepared = test507_prep_done(site) - prep_before
+    if (prepared != 40) {
+        return test507_fail('site preparation advanced ' + prepared + ' tiles, want 10 parts x 2 x 2')
     }
     __log_marker('construction_blessing_site_prep_ok')
 
-    // Masonry major: from phase 2 budget=2 → phase 4.
-    __test_monument_set_phase(bid_a, 2)
-    var msg_before = __city_message_count()
-    __test_run_console_command('god_major_blessing ' + GOD_PTAH)
-    var phase_masonry = test507_mastaba_phase(bid_a)
-    if (phase_masonry != 4) {
-        __log_info_native('[test:507] masonry major expected 2->4, got ' + phase_masonry)
-        game_features.set('gameopt_pyramid_speedup', feat_prev)
-        __test_signal_ready()
-        return
-    }
-    __log_marker('construction_blessing_masonry_major_ok')
-    __log_marker('construction_blessing_on_phase_up_ok')
-
-    var msg_after = __city_message_count()
-    var last_mm = test507_last_message_id()
-    if (msg_after > msg_before || last_mm == 1012) {
-        __log_marker('construction_blessing_message_ok')
-    } else {
-        __log_info_native('[test:507] warn: no construction message (count ' + msg_before + '->' + msg_after + ' mm=' + last_mm + ')')
-        __log_marker('construction_blessing_message_skip')
-    }
-
-    // Keep first mastaba under cap so min-id targeting is exercised next.
-    __test_monument_set_phase(bid_a, 3)
-
-    // Second mastaba: only min-id should advance while first is under cap.
-    var bid_b = test507_place_mastaba()
-    if (!bid_b) {
-        __log_info_native('[test:507] failed to place second SMALL_MASTABA')
-        game_features.set('gameopt_pyramid_speedup', feat_prev)
-        __test_signal_ready()
-        return
-    }
-    var phase_a_before = test507_mastaba_phase(bid_a)
-    var phase_b_before = test507_mastaba_phase(bid_b)
-    __test_run_console_command('god_major_blessing ' + GOD_PTAH)
-    var phase_a_after = test507_mastaba_phase(bid_a)
-    var phase_b_after = test507_mastaba_phase(bid_b)
-    var min_id = bid_a < bid_b ? bid_a : bid_b
-    var max_id = bid_a < bid_b ? bid_b : bid_a
-    var min_before = bid_a < bid_b ? phase_a_before : phase_b_before
-    var min_after = bid_a < bid_b ? phase_a_after : phase_b_after
-    var max_before = bid_a < bid_b ? phase_b_before : phase_a_before
-    var max_after = bid_a < bid_b ? phase_b_after : phase_a_after
-    if (min_after <= min_before || max_after != max_before) {
-        __log_info_native('[test:507] two-mastaba: min id=' + min_id + ' ' + min_before + '->' + min_after
-            + ' max id=' + max_id + ' ' + max_before + '->' + max_after)
-        game_features.set('gameopt_pyramid_speedup', feat_prev)
-        __test_signal_ready()
-        return
-    }
-    __log_marker('construction_blessing_two_mastaba_min_id_ok')
-
-    test507_push_to_cap(min_id)
-    var phase_at_cap = test507_mastaba_phase(min_id)
-    var max_before_cap = test507_mastaba_phase(max_id)
-    __test_run_console_command('god_major_blessing ' + GOD_PTAH)
-    var phase_after_cap = test507_mastaba_phase(min_id)
-    var max_after_cap = test507_mastaba_phase(max_id)
-    if (phase_after_cap != phase_at_cap) {
-        __log_info_native('[test:507] at-cap min should stay: ' + phase_at_cap + '->' + phase_after_cap)
-        game_features.set('gameopt_pyramid_speedup', feat_prev)
-        __test_signal_ready()
-        return
-    }
-    if (max_after_cap <= max_before_cap) {
-        __log_info_native('[test:507] at-cap max should advance: ' + max_before_cap + '->' + max_after_cap)
-        game_features.set('gameopt_pyramid_speedup', feat_prev)
-        __test_signal_ready()
-        return
-    }
-    __log_marker('construction_blessing_at_cap_fallback_ok')
-
-    test507_push_to_cap(max_id)
-    var bid_h = test507_place_mastaba()
-    if (!bid_h) {
-        __log_info_native('[test:507] failed to place halted SMALL_MASTABA')
-        game_features.set('gameopt_pyramid_speedup', feat_prev)
-        __test_signal_ready()
-        return
-    }
-    __test_monument_set_halted(bid_h, 1)
-    if (!__test_monument_chain_all_state(bid_h, BUILDING_STATE_MOTHBALLED)) {
-        __log_info_native('[test:507] halted expected MOTHBALLED on all mastaba parts')
-        game_features.set('gameopt_pyramid_speedup', feat_prev)
-        __test_signal_ready()
-        return
-    }
-    __log_marker('construction_blessing_halted_chain_ok')
-    var phase_h0 = test507_mastaba_phase(bid_h)
-    __test_run_console_command('god_major_blessing ' + GOD_PTAH)
-    var phase_h1 = test507_mastaba_phase(bid_h)
-    if (phase_h1 <= phase_h0) {
-        __log_info_native('[test:507] halted expected phase up from ' + phase_h0 + ', got ' + phase_h1)
-        game_features.set('gameopt_pyramid_speedup', feat_prev)
-        __test_signal_ready()
-        return
-    }
-    __log_marker('construction_blessing_halted_ok')
-
-    game_features.set('gameopt_pyramid_speedup', feat_prev)
+    game_features.set('gameopt_pyramid_speedup', test507_feat_prev)
     __log_info_native('[test:507] done')
     __test_signal_ready()
 }
 
 function check_valid() {
     var required = [
-        'construction_blessing_off_no_phase_ok',
-        'construction_blessing_on_phase_up_ok',
-        'construction_blessing_site_prep_ok',
-        'construction_blessing_masonry_major_ok',
-        'construction_blessing_two_mastaba_min_id_ok',
-        'construction_blessing_at_cap_fallback_ok',
-        'construction_blessing_halted_chain_ok',
-        'construction_blessing_halted_ok'
+        'construction_blessing_off_ok',
+        'construction_blessing_major_full_ok',
+        'construction_blessing_minor_full_ok',
+        'construction_blessing_saveload_ok',
+        'construction_blessing_half_level_ok',
+        'construction_blessing_none_above_75_ok',
+        'construction_blessing_site_prep_ok'
     ]
     for (var i = 0; i < required.length; i++) {
-        if (!__test_find_inlog(required[i])) {
+        if (!__test_find_inlog('[test-marker] ' + required[i])) {
             __log_info_native('[test:507] missing marker: ' + required[i])
             return false
         }

@@ -3,7 +3,6 @@
 #include "building/building.h"
 #include "building/building_delivery_path.h"
 #include "building/building_storage_yard.h"
-#include "building/construction_blessing.h"
 #include "building/monument_caesareum.h"
 #include "building/monument_mastaba.h"
 #include "building/monument_mastaba_engine.h"
@@ -236,14 +235,6 @@ static void __test_monument_set_halted(int bid, int halted) {
     }
 }
 ANK_FUNCTION_2(__test_monument_set_halted);
-
-static int __test_construction_blessing_cap(int bid) {
-    building* b = building_get(bid);
-    building* head = b ? b->main() : nullptr;
-    auto* mm = head ? head->dcast_monument() : nullptr;
-    return mm ? construction_blessing_t::cap_phase(*mm) : -1;
-}
-ANK_FUNCTION_1(__test_construction_blessing_cap);
 
 static int __test_monument_next_part(int bid) {
     building* b = building_get(bid);

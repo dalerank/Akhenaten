@@ -110,6 +110,10 @@ public:
     // Clay of this phase still to haul after what is on site and the loads under way.
     int clay_to_haul(int loads_under_way, int load) const;
 
+    int preparation_total() const;
+    int preparation_done() const;
+    void speedup_step();
+
     static void update_images(building *b, int curr_phase, const vec2i size_b);
     virtual void sync_visuals() override;
     virtual void on_post_load() override;

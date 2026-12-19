@@ -141,6 +141,7 @@ enum e_sim_step : uint16_t {
     sim_step_figures,
     sim_step_scenario,
     sim_step_fog_of_war,
+    sim_step_construction_blessing,
 
     sim_step_count
 };

@@ -16,6 +16,7 @@
 #include "building/monument_pharos_lighthouse.h"
 #include "building/monument_royal_tomb.h"
 #include "building/building_ferry.h"
+#include "building/construction_blessing.h"
 #include "building/monument_sun_temple.h"
 #include "building/monuments.h"
 #include "figuretype/figure_bricklayer.h"
@@ -1211,6 +1212,9 @@ void figure_worker::figure_action() {
         tile2i road = map_closest_road_within_radius(bhome->tile, bhome->size, radius);
         if (!road.valid()) {
             poof();
+            break;
+        }
+        if (construction_blessing().speedup_running()) {
             break;
         }
         advance_action(ACTION_9_LABORER_GOING_OUT);

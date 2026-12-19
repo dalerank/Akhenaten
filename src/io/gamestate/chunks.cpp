@@ -2,6 +2,7 @@
 #include "io/gamestate/chunks.h"
 
 #include "boilerplate.h"
+#include "building/construction_blessing.h"
 #include "city/city_plagues.h"
 #include "io/chunk_serializer.h"
 #include "platform/platform.h"
@@ -79,7 +80,7 @@ void chunks_schema_chunk::bind_data(io_buffer* iob) {
 void junk7a_chunk::bind_data(io_buffer* iob) {
     iob->bind____skip(24);
     iob->bind(BIND_SIGNATURE_INT32, &city_plagues().frogs_countdown);
-    iob->bind____skip(4);
+    iob->bind(BIND_SIGNATURE_INT32, &construction_blessing().speedup_countdown);
 }
 
 #define MAX_JUNK10_FIELDS 50

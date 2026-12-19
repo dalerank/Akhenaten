@@ -11,3 +11,10 @@ monument_engine_config {
     units_per_block: 2
     material_per_load: 400
 }
+
+construction_blessing_config {
+    preparation_percent: 5
+    major_speedup_below_percent: 50
+    speedup_below_percent: 75
+    preparation_steps_per_part: 2
+}
