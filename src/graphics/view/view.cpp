@@ -478,16 +478,13 @@ void viewport_t::rotate_north() {
     switch (orientation) {
     case DIR_2_BOTTOM_RIGHT:
         rotate_left();
-        map_orientation_change(1);
         break;
 
     case DIR_4_BOTTOM_LEFT:
         rotate_right();
-        map_orientation_change(0);
         // fallthrough
     case DIR_6_TOP_LEFT:
         rotate_right();
-        map_orientation_change(0);
         break;
 
     default: // already north
