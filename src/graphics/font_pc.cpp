@@ -25,14 +25,35 @@ namespace {
             uint8_t colors[4] = {uint8_t((bake_color >> 16) & 0xff), uint8_t((bake_color >> 8) & 0xff),
               uint8_t((bake_color >> 0) & 0xff), uint8_t((bake_color >> 24) & 0xff)};
 
+            DynamicFont::RenderStyle style;
+            style.bold = cfg.bold;
+            style.fontSize = cfg.size;
+            style.embolden_x = cfg.embolden_x;
+            style.embolden_y = cfg.embolden_y;
+            style.scale_x = cfg.scale_x;
+            style.scale_y = cfg.scale_y;
+            style.bevel_color = cfg.bevel_color;
+            style.bevel_strength = cfg.bevel_strength;
+            style.alpha_threshold = cfg.alpha_threshold;
+            style.bevel_shade_color = cfg.bevel_shade_color;
+            style.bevel_shade_strength = cfg.bevel_shade_strength;
+            style.bevel_inner = cfg.bevel_inner;
+            style.bevel_light_x = cfg.bevel_light_x;
+            style.bevel_light_y = cfg.bevel_light_y;
+            style.supersample = cfg.supersample;
+            style.skew_x = cfg.skew_x;
+            style.bevel_outside = cfg.bevel_outside;
+            style.glyph_pad = cfg.glyph_pad;
+            style.bevel_reach = cfg.bevel_reach;
+
             if (_memory) {
                 DynamicFont::Atlas atlas(make_span(_bytes), cfg.size, charset, DynamicFont::RenderMode::COLOR, 0, true,
-                  colors, cfg.bold, cfg.shadow_offset);
+                  colors, style, cfg.shadow_offset);
                 copy_glyph(atlas, out);
             } else {
                 // padding=0, fit=true to create bitmaps with exact glyph dimensions
                 DynamicFont::Atlas atlas(_path, cfg.size, charset, DynamicFont::RenderMode::COLOR, 0, true, colors,
-                  cfg.bold, cfg.shadow_offset);
+                  style, cfg.shadow_offset);
                 copy_glyph(atlas, out);
             }
         }

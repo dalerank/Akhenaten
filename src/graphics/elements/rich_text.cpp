@@ -16,6 +16,14 @@
 #include <algorithm>
 #include <cstring>
 
+static int rich_glyph_width(const image_t *img, const font_definition *def) {
+    if (!img) {
+        return 0;
+    }
+    const int w = img->width - (def ? def->glyph_pad : 0);
+    return w > 0 ? w : 0;
+}
+
 int rich_text_t::init(pcstr text, vec2i ptext, int width_blocks, int height_blocks, bool adjust_width_on_no_scroll) {
     x_text = ptext.x;
     y_text = ptext.y;
@@ -117,7 +125,7 @@ int rich_text_t::get_lexem_width(pcstr str, int in_link) {
             if (glyph.imagid >= 0) {
                 const image_t *letter = image_letter(glyph.imagid);
                 if (letter) {
-                    width += letter->width + normal_font_def->letter_spacing;
+                    width += rich_glyph_width(letter, normal_font_def) + normal_font_def->letter_spacing;
                     last_letter_spacing = normal_font_def->letter_spacing;
                     word_char_seen = 1;
                 }
@@ -197,7 +205,7 @@ int rich_text_t::get_word_width(pcstr str, int in_link, int* num_chars) {
             if (glyph.imagid >= 0) {
                 const image_t *letter = image_letter(glyph.imagid);
                 if (letter) {
-                    width += letter->width + normal_font_def->letter_spacing;
+                    width += rich_glyph_width(letter, normal_font_def) + normal_font_def->letter_spacing;
                     last_letter_spacing = normal_font_def->letter_spacing;
                 }
             }
@@ -253,7 +261,7 @@ void rich_text_t::draw_line(painter &ctx, pcstr str, int x, int y, color clr, bo
 
                 const image_t* letter = image_letter('@');
                 if (letter) {
-                    x -= letter->width;
+                    x -= rich_glyph_width(letter, def);
                 }
                 const image_t* img = image_get(small_image_id);
                 if (img) {
@@ -314,7 +322,7 @@ void rich_text_t::draw_line(painter &ctx, pcstr str, int x, int y, color clr, bo
                         }
                         // Same word-end rule as the measuring code: no spacing after the last letter of a word.
                         const bool word_ends = !str[num_bytes] || str[num_bytes] == ' ' || str[num_bytes] == '&';
-                        x += img->width + (word_ends ? 0 : def->letter_spacing);
+                        x += rich_glyph_width(img, def) + (word_ends ? 0 : def->letter_spacing);
                     }
                 }
             }

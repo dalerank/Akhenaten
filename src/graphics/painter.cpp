@@ -218,6 +218,19 @@ void painter::img_letter(const image_t* img, e_font font, int letter_id, vec2i p
         color_mask = def->tint;
     }
 
+    if (def->outline > 0) {
+        const color outline_color = def->outline_color ? (color)def->outline_color : (color)0xff000000;
+        const int r = def->outline;
+        for (int dy = -r; dy <= r; ++dy) {
+            for (int dx = -r; dx <= r; ++dx) {
+                if ((dx == 0 && dy == 0) || dx * dx + dy * dy > r * r + 1) {
+                    continue;
+                }
+                draw_image(img, p + vec2i{dx, dy}, outline_color, scale);
+            }
+        }
+    }
+
     for (int i = 0; i < def->shadow_passes; ++i) {
         draw_image(img, p + def->shadow_offset, def->shadow_color, scale);
     }

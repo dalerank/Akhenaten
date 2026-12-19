@@ -36,9 +36,40 @@ struct font_config {
     // the white glyphs of style raster_of and tints them at draw time.
     bool shared_raster;
     e_font raster_of;
+    // TTF tuning knobs; 0 means "keep the legacy behaviour / inherit the style in fonts.js".
+    // embolden_x/y are in 1/64 px, outline is in px, scale_x/scale_y <= 0 means 1.0.
+    // ttf_letter_spacing_delta is added to letter_spacing in TTF layout only, so a
+    // bitmap language can keep its spacing while its TTF fallback gets tuned tracking.
+    int y_offset;
+    int embolden_x;
+    int embolden_y;
+    float scale_x;
+    float scale_y;
+    uint32_t bevel_color;
+    float bevel_strength;
+    int outline;
+    uint32_t outline_color;
+    int shadow_passes;
+    uint32_t shadow_color;
+    int shadow_dx;
+    int shadow_dy;
+    int alpha_threshold;
+    uint32_t bevel_shade_color;
+    float bevel_shade_strength;
+    int bevel_inner;
+    int ttf_letter_spacing_delta;
+    float bevel_light_x;
+    float bevel_light_y;
+    int supersample;
+    float skew_x;
+    int bevel_outside;
+    int glyph_pad;
+    int bevel_reach;
 };
 ANK_CONFIG_STRUCT(font_config, type, size, bold, color, shadow_offset, line_height, letter_spacing, shared_raster,
-  raster_of)
+  raster_of, y_offset, embolden_x, embolden_y, scale_x, scale_y, bevel_color, bevel_strength, outline, outline_color,
+  shadow_passes, shadow_color, shadow_dx, shadow_dy, alpha_threshold, bevel_shade_color, bevel_shade_strength,
+  bevel_inner, ttf_letter_spacing_delta, bevel_light_x, bevel_light_y, supersample, skew_x, bevel_outside, glyph_pad, bevel_reach)
 
 template <>
 struct stable_array_max_elements<font_config> {

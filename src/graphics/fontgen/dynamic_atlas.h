@@ -23,10 +23,32 @@ namespace DynamicFont {
 
     enum class RenderMode { DEFAULT, COLOR, SDF, LCD };
 
+    struct RenderStyle {
+        bool bold = false;
+        int fontSize = 0;
+        int embolden_x = 0;
+        int embolden_y = 0;
+        float scale_x = 0.f;
+        float scale_y = 0.f;
+        uint32_t bevel_color = 0;
+        float bevel_strength = 0.f;
+        int alpha_threshold = 0;
+        uint32_t bevel_shade_color = 0;
+        float bevel_shade_strength = 0.f;
+        int bevel_inner = 0;
+        float bevel_light_x = 0.f;
+        float bevel_light_y = 0.f;
+        int supersample = 0;
+        float skew_x = 0.f;
+        int bevel_outside = 0;
+        int glyph_pad = 0;
+        int bevel_reach = 0;
+    };
+
     class Atlas {
     public:
-        Atlas(const std::string &fontPath, int fontSize, const Charset &, RenderMode, int padding, bool fit, uint8_t *colors, bool bold, int shadowOffset = 0);
-        Atlas(span_const<uint8_t> fontData, int fontSize, const Charset &, RenderMode, int padding, bool fit, uint8_t *colors, bool bold, int shadowOffset = 0);
+        Atlas(const std::string &fontPath, int fontSize, const Charset &, RenderMode, int padding, bool fit, uint8_t *colors, const RenderStyle &style, int shadowOffset = 0);
+        Atlas(span_const<uint8_t> fontData, int fontSize, const Charset &, RenderMode, int padding, bool fit, uint8_t *colors, const RenderStyle &style, int shadowOffset = 0);
 
         class FreeTypeGlyph;
         class Bitmap;
@@ -69,7 +91,7 @@ namespace DynamicFont {
             unsigned int Height() const { return m_Height; }
             unsigned int Channels() const { return m_Channels; }
 
-            void Draw(int x, int y, const FreeTypeGlyph &, uint8_t *colors, int shadowOffset = 0, int fontSize = 0);
+            void Draw(int x, int y, const FreeTypeGlyph &, uint8_t *colors, const RenderStyle &style = {}, int shadowOffset = 0);
         private:
             std::vector<uint8_t> m_Data{};
             unsigned int m_Width{};
@@ -78,7 +100,7 @@ namespace DynamicFont {
         };
 
     private:
-        void InitializeAtlas(const Charset &, RenderMode, int padding, bool fit, bool bold, int shadowOffset);
+        void InitializeAtlas(const Charset &, RenderMode, int padding, bool fit, const RenderStyle &style, int shadowOffset);
         void InitializeDefaultGlyphIndex();
 
         std::shared_ptr<Font> m_Font;

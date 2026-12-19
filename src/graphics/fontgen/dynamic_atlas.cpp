@@ -62,6 +62,9 @@ namespace DynamicFont {
         }
 
         const unsigned char &ByteAt(int x, int y) const {
+            if (!owned.empty()) {
+                return owned[(size_t)y * ownedWidth + x];
+            }
             return Data()[y * Stride() + x];
         }
 
@@ -71,6 +74,9 @@ namespace DynamicFont {
 
         unsigned int Width() const // in pixels
         {
+            if (!owned.empty()) {
+                return ownedWidth;
+            }
             if (glyph->bitmap.pixel_mode == FT_PIXEL_MODE_LCD) {
                 return glyph->bitmap.width / 3;
             }
@@ -78,13 +84,22 @@ namespace DynamicFont {
         }
         unsigned int Height() const // in pixels
         {
+            if (!owned.empty()) {
+                return ownedHeight;
+            }
             return glyph->bitmap.rows;
         }
         int Stride() const // in bytes
         {
+            if (!owned.empty()) {
+                return ownedWidth;
+            }
             return glyph->bitmap.pitch;
         }
         int Channels() const {
+            if (!owned.empty()) {
+                return 1;
+            }
             switch (glyph->bitmap.pixel_mode) {
             case FT_PIXEL_MODE_GRAY:
                 return 1;
@@ -96,6 +111,70 @@ namespace DynamicFont {
 
             assert(false && "Unsupported pixel mode");
             return 1;
+        }
+
+        void Pad(int right, int bottom) {
+            if ((right <= 0 && bottom <= 0) || Channels() != 1) {
+                return;
+            }
+            const int old_w = Width();
+            const int old_h = Height();
+            const int new_w = old_w + right;
+            const int new_h = old_h + bottom;
+            std::vector<unsigned char> buf((size_t)new_w * new_h, 0);
+            for (int y = 0; y < old_h; ++y) {
+                for (int x = 0; x < old_w; ++x) {
+                    buf[(size_t)y * new_w + x] = ByteAt(x, y);
+                }
+            }
+            owned = std::move(buf);
+            ownedWidth = new_w;
+            ownedHeight = new_h;
+        }
+
+        void Downsample(int factor) {
+            if (factor <= 1 || glyph->bitmap.pixel_mode != FT_PIXEL_MODE_GRAY) {
+                return;
+            }
+            const int hi_w = glyph->bitmap.width;
+            const int hi_h = glyph->bitmap.rows;
+            const int pitch = glyph->bitmap.pitch;
+            if (hi_w <= 0 || hi_h <= 0) {
+                return;
+            }
+            const int lo_w = (hi_w + factor - 1) / factor;
+            const int lo_h = (hi_h + factor - 1) / factor;
+            owned.assign((size_t)lo_w * lo_h, 0);
+            ownedWidth = lo_w;
+            ownedHeight = lo_h;
+            const int area = factor * factor;
+            for (int y = 0; y < lo_h; ++y) {
+                for (int x = 0; x < lo_w; ++x) {
+                    int sum = 0;
+                    for (int dy = 0; dy < factor; ++dy) {
+                        const int sy = y * factor + dy;
+                        if (sy >= hi_h) {
+                            continue;
+                        }
+                        for (int dx = 0; dx < factor; ++dx) {
+                            const int sx = x * factor + dx;
+                            if (sx >= hi_w) {
+                                continue;
+                            }
+                            sum += glyph->bitmap.buffer[(size_t)sy * pitch + sx];
+                        }
+                    }
+                    owned[(size_t)y * lo_w + x] = (uint8_t)((sum + area / 2) / area);
+                }
+            }
+            metrics.horiBearingX /= factor;
+            metrics.horiBearingY /= factor;
+            metrics.width /= factor;
+            metrics.height /= factor;
+            metrics.horiAdvance /= factor;
+            metrics.vertBearingX /= factor;
+            metrics.vertBearingY /= factor;
+            metrics.vertAdvance /= factor;
         }
 
         uint8_t ColorRed(int x, int y) const {
@@ -143,6 +222,9 @@ namespace DynamicFont {
         FT_BitmapGlyph glyph{};
         FT_Glyph_Metrics metrics{};
         uint32_t glyphIndex{};
+        std::vector<unsigned char> owned;
+        int ownedWidth = 0;
+        int ownedHeight = 0;
         friend class Atlas::Glyphs;
     };
 
@@ -156,12 +238,22 @@ namespace DynamicFont {
             return fontFace->glyph;
         }
 
-        void EmboldenGlyphOutline(FT_Face fontFace, FT_GlyphSlot glyph, bool bold, int fontSize) {
-            if (glyph->format != FT_GLYPH_FORMAT_OUTLINE || (!bold && fontSize < 18)) {
+        void EmboldenGlyphOutline(FT_Face fontFace, FT_GlyphSlot glyph, const RenderStyle &style) {
+            if (glyph->format != FT_GLYPH_FORMAT_OUTLINE) {
+                return;
+            }
+            if (style.embolden_x != 0 || style.embolden_y != 0) {
+                FT_Outline_EmboldenXY(&glyph->outline, style.embolden_x, style.embolden_y);
+                return;
+            }
+            if (style.bevel_color != 0) {
+                return;
+            }
+            if (!style.bold && style.fontSize < 18) {
                 return;
             }
             FT_Pos strength = fontFace->size->metrics.x_ppem * 64 / 16;
-            if (fontSize >= 18) {
+            if (style.fontSize >= 18) {
                 // Mostly-horizontal embolden keeps the counters open so the bevel rim sits next to a solid core
                 strength = strength * 3 / 2;
                 FT_Outline_EmboldenXY(&glyph->outline, strength, strength / 8);
@@ -170,9 +262,9 @@ namespace DynamicFont {
             }
         }
 
-        FT_GlyphSlot LoadGlyphWithGrayscaleRender(FT_Face fontFace, uint32_t codepoint, bool bold, int fontSize) {
+        FT_GlyphSlot LoadGlyphWithGrayscaleRender(FT_Face fontFace, uint32_t codepoint, const RenderStyle &style) {
             auto glyph = LoadGlyphWithoutRender(fontFace, codepoint, false);
-            EmboldenGlyphOutline(fontFace, glyph, bold, fontSize);
+            EmboldenGlyphOutline(fontFace, glyph, style);
 
             FT_Error error = FT_Render_Glyph(glyph, FT_RENDER_MODE_NORMAL);            
             assert(!error && "Error: could not load and render char");
@@ -180,21 +272,21 @@ namespace DynamicFont {
             return glyph;
         }
 
-        FT_GlyphSlot LoadGlyphWithColorRender(FT_Face fontFace, uint32_t codepoint, bool bold, int fontSize) {
+        FT_GlyphSlot LoadGlyphWithColorRender(FT_Face fontFace, uint32_t codepoint, const RenderStyle &style) {
             auto glyph = LoadGlyphWithoutRender(fontFace, codepoint, true);
-            EmboldenGlyphOutline(fontFace, glyph, bold, fontSize);
+            EmboldenGlyphOutline(fontFace, glyph, style);
 
             FT_Error error = FT_Render_Glyph(glyph, FT_RENDER_MODE_NORMAL);
             assert(!error && "Error: could not load and render char");
             return glyph;
         }
 
-        FT_GlyphSlot LoadGlyphWithSdfRender(FT_Face fontFace, uint32_t codepoint, bool bold, int fontSize) {
+        FT_GlyphSlot LoadGlyphWithSdfRender(FT_Face fontFace, uint32_t codepoint, const RenderStyle &style) {
 #ifdef AKHN_HAVE_FT_SDF
             // Use bsdf renderer instead of sdf renderer.
             // See: https://freetype.org/freetype2/docs/reference/ft2-base_interface.html#ft_render_mode
             // First I need to render the glyph with normal mode, then render it with sdf mode.
-            auto glyph = LoadGlyphWithGrayscaleRender(fontFace, codepoint, bold, fontSize);
+            auto glyph = LoadGlyphWithGrayscaleRender(fontFace, codepoint, style);
 
             // But the bsdf renderer cannot handle the glyph with zero width or height (e.g. space).
             // It is a result of a bug in FreeType. It is already fixed on master branch. (86d0ca24)
@@ -207,7 +299,7 @@ namespace DynamicFont {
             return glyph;
 #else
             // Fallback to grayscale render when SDF renderer is unavailable
-            return LoadGlyphWithGrayscaleRender(fontFace, codepoint, bold, fontSize);
+            return LoadGlyphWithGrayscaleRender(fontFace, codepoint, style);
 #endif
         }
 
@@ -223,28 +315,35 @@ namespace DynamicFont {
             return fontFace->glyph;
         }
 
-        Atlas::FreeTypeGlyph LoadGlyph(FT_Face fontFace, uint32_t codepoint, RenderMode mode, bool bold, int fontSize) {
+        Atlas::FreeTypeGlyph LoadGlyph(FT_Face fontFace, uint32_t codepoint, RenderMode mode, const RenderStyle &style) {
             switch (mode) {
             case RenderMode::DEFAULT:
-                return Atlas::FreeTypeGlyph{ codepoint, LoadGlyphWithGrayscaleRender(fontFace, codepoint, bold, fontSize) };
+                return Atlas::FreeTypeGlyph{ codepoint, LoadGlyphWithGrayscaleRender(fontFace, codepoint, style) };
             case RenderMode::COLOR:
-                return Atlas::FreeTypeGlyph{ codepoint, LoadGlyphWithColorRender(fontFace, codepoint, bold, fontSize) };
+                return Atlas::FreeTypeGlyph{ codepoint, LoadGlyphWithColorRender(fontFace, codepoint, style) };
             case RenderMode::SDF:
-                return Atlas::FreeTypeGlyph{ codepoint, LoadGlyphWithSdfRender(fontFace, codepoint, bold, fontSize) };
+                return Atlas::FreeTypeGlyph{ codepoint, LoadGlyphWithSdfRender(fontFace, codepoint, style) };
             case RenderMode::LCD:
                 return Atlas::FreeTypeGlyph{ codepoint, LoadGlyphWithSubpixelRender(fontFace, codepoint) };
             default:
                 assert(false && "Unsupported render mode");
-                return Atlas::FreeTypeGlyph{ codepoint, LoadGlyphWithGrayscaleRender(fontFace, codepoint, bold, fontSize) };
+                return Atlas::FreeTypeGlyph{ codepoint, LoadGlyphWithGrayscaleRender(fontFace, codepoint, style) };
             }
         }
 
-        std::vector<Atlas::FreeTypeGlyph> LoadAllGlyphs(FT_Face fontFace, const Charset &charset, RenderMode mode, bool bold, int fontSize) {
+        std::vector<Atlas::FreeTypeGlyph> LoadAllGlyphs(FT_Face fontFace, const Charset &charset, RenderMode mode, const RenderStyle &style) {
+            const float sx = style.scale_x > 0.f ? style.scale_x : 1.f;
+            const float sy = style.scale_y > 0.f ? style.scale_y : 1.f;
+            if (std::fabs(sx - 1.f) > 0.001f || std::fabs(sy - 1.f) > 0.001f || std::fabs(style.skew_x) > 0.001f) {
+                FT_Matrix matrix{ (FT_Fixed)(sx * 65536.f), (FT_Fixed)(style.skew_x * 65536.f), 0, (FT_Fixed)(sy * 65536.f) };
+                FT_Set_Transform(fontFace, &matrix, nullptr);
+            }
             std::vector<Atlas::FreeTypeGlyph> allGlyphs;
             allGlyphs.reserve(charset.Size());
             for (uint32_t codepoint : charset.Codepoints()) {
-                allGlyphs.push_back(LoadGlyph(fontFace, codepoint, mode, bold, fontSize));
+                allGlyphs.push_back(LoadGlyph(fontFace, codepoint, mode, style));
             }
+            FT_Set_Transform(fontFace, nullptr, nullptr);
 
             return allGlyphs;
         }
@@ -306,7 +405,7 @@ namespace DynamicFont {
         }
 
         Atlas::Bitmap BuildAtlasBitmap(
-            Atlas::Glyphs &glyphs, const std::vector<Atlas::FreeTypeGlyph> &ftGlyphs, Size atlasSize, int padding, int channels, uint8_t *colors, int shadowOffset, int fontSize = 0) {
+            Atlas::Glyphs &glyphs, const std::vector<Atlas::FreeTypeGlyph> &ftGlyphs, Size atlasSize, int padding, int channels, uint8_t *colors, const RenderStyle &style, int shadowOffset) {
             Atlas::Bitmap bitmap(atlasSize.width, atlasSize.height, channels);
 
             int atlasX = 0;
@@ -331,7 +430,7 @@ namespace DynamicFont {
                 int glyphXPosInBitmap = atlasX / channels + padding; // in pixels
                 int glyphYPosInBitmap = atlasY + padding;
 
-                bitmap.Draw(glyphXPosInBitmap, glyphYPosInBitmap, glyph, colors, shadowOffset, fontSize);
+                bitmap.Draw(glyphXPosInBitmap, glyphYPosInBitmap, glyph, colors, style, shadowOffset);
                 glyphs.Add(glyphXPosInBitmap, glyphYPosInBitmap, glyph);
 
                 atlasX += glyphWidthPadding * channels;
@@ -416,12 +515,16 @@ namespace DynamicFont {
         std::fill(m_Data.begin(), m_Data.end(), fillColor);
     }
 
-    void DrawRGBA(std::vector<uint8_t> &data, const Atlas::FreeTypeGlyph &glyph, size_t atlasIdx, int glyphX, int glyphY, uint8_t *color, int fontSize) {
+    void DrawRGBA(std::vector<uint8_t> &data, const Atlas::FreeTypeGlyph &glyph, size_t atlasIdx, int glyphX, int glyphY, uint8_t *color, const RenderStyle &style) {
+        const int fontSize = style.fontSize;
         assert(glyph.Channels() == 4 || glyph.Channels() == 1);
         uint8_t r = glyph.ColorRed(glyphX, glyphY);
         uint8_t g = glyph.ColorGreen(glyphX, glyphY);
         uint8_t b = glyph.ColorBlue(glyphX, glyphY);
         uint8_t a = glyph.ColorAlpha(glyphX, glyphY);
+        if (style.alpha_threshold > 0) {
+            a = (a >= style.alpha_threshold) ? 255 : 0;
+        }
         uint8_t out_a = a;
 
         if (glyph.Channels() == 1) {
@@ -439,16 +542,34 @@ namespace DynamicFont {
                     color_factor = alpha_normalized * 1.6f - 0.3f;
                     color_factor = std::clamp(color_factor, 0.0f, 1.0f);
                 }
-                if (fontSize >= 18) {
-                    // The original bitmap title fonts bake a directional-light bevel
-                    // (light from the bottom-right) into the glyph rim; the coverage is
-                    // treated as a heightmap and the lit edges blend toward the cream.
+                if (style.bevel_color != 0) {
+                    const uint8_t bevel_r = (uint8_t)((style.bevel_color >> 16) & 0xff);
+                    const uint8_t bevel_g = (uint8_t)((style.bevel_color >> 8) & 0xff);
+                    const uint8_t bevel_b = (uint8_t)((style.bevel_color >> 0) & 0xff);
+                    const float bevel_gain = style.bevel_strength > 0.f ? style.bevel_strength : 3.2f;
+                    const float shade_gain = style.bevel_shade_strength > 0.f ? style.bevel_shade_strength : 0.f;
+                    const uint8_t shade_r = (uint8_t)((style.bevel_shade_color >> 16) & 0xff);
+                    const uint8_t shade_g = (uint8_t)((style.bevel_shade_color >> 8) & 0xff);
+                    const uint8_t shade_b = (uint8_t)((style.bevel_shade_color >> 0) & 0xff);
+                    const bool inner_only = style.bevel_inner != 0;
+                    const bool outside_only = style.bevel_outside != 0;
+                    // Directional-light bevel (light from the bottom-right): the coverage
+                    // is treated as a heightmap, lit edges blend toward the highlight and
+                    // unlit edges toward the shade colour.
                     auto samp = [&](int x, int y) -> float {
                         if (x < 0 || y < 0 || x >= (int)glyph.Width() || y >= (int)glyph.Height()) return 0.0f;
                         return glyph.ColorAlpha(x, y) / 255.0f;
                     };
-                    float gx = (samp(glyphX + 1, glyphY) - samp(glyphX - 1, glyphY)) * 0.5f;
-                    float gy = (samp(glyphX, glyphY + 1) - samp(glyphX, glyphY - 1)) * 0.5f;
+                    const int reach = style.bevel_reach > 0 ? style.bevel_reach : 1;
+                    auto side_samp = [&](int dx, int dy) -> float {
+                        float best = 0.0f;
+                        for (int i = 1; i <= reach; ++i) {
+                            best = std::max(best, samp(glyphX + dx * i, glyphY + dy * i));
+                        }
+                        return best;
+                    };
+                    float gx = (side_samp(1, 0) - side_samp(-1, 0)) * 0.5f;
+                    float gy = (side_samp(0, 1) - side_samp(0, -1)) * 0.5f;
                     constexpr float kFlat = 1.35f;
                     float nx = -gx;
                     float ny = -gy;
@@ -457,15 +578,25 @@ namespace DynamicFont {
                     nx /= nlen;
                     ny /= nlen;
                     nz /= nlen;
-                    constexpr float kLx = 0.55f, kLy = 0.70f, kLz = 0.30f;
+                    const float kLx = style.bevel_light_x > 0.f ? style.bevel_light_x : 0.55f;
+                    const float kLy = style.bevel_light_y > 0.f ? style.bevel_light_y : 0.70f;
+                    constexpr float kLz = 0.30f;
                     float llen = std::sqrt(kLx * kLx + kLy * kLy + kLz * kLz);
                     float lx = kLx / llen, ly = kLy / llen, lz = kLz / llen;
-                    // Subtract the flat-top term so the letter face keeps the base color.
-                    float bright = (nx * lx + ny * ly + nz * lz) - lz;
+                    const float ndl = (nx * lx + ny * ly + nz * lz);
+                    float bright = ndl - lz;
+                    float coverage = a / 255.0f;
+                    float cr = color[0], cg = color[1], cb = color[2];
+                    if (a > 0 && bright <= 0.0f && shade_gain > 0.0f && style.bevel_shade_color != 0) {
+                        const float shade = std::min(1.0f, (lz - ndl) * shade_gain);
+                        cr = color[0] + (shade_r - color[0]) * shade;
+                        cg = color[1] + (shade_g - color[1]) * shade;
+                        cb = color[2] + (shade_b - color[2]) * shade;
+                    }
                     if (bright <= 0.0f) {
                         bright = 0.0f;
                     }
-                    bright *= 3.2f;
+                    bright *= bevel_gain;
                     if (bright > 1.0f) {
                         bright = 1.0f;
                     }
@@ -487,9 +618,80 @@ namespace DynamicFont {
                             }
                         }
                     }
+                    if (outside_only) {
+                        if (a > 0) {
+                            coverage = a / 255.0f;
+                        } else if (bright > 0.0f) {
+                            cr = bevel_r;
+                            cg = bevel_g;
+                            cb = bevel_b;
+                            coverage = std::min(1.0f, bright * 1.4f);
+                        } else {
+                            coverage = 0.0f;
+                        }
+                    } else {
+                        if (bright > 0.0f) {
+                            cr = color[0] + (bevel_r - color[0]) * bright;
+                            cg = color[1] + (bevel_g - color[1]) * bright;
+                            cb = color[2] + (bevel_b - color[2]) * bright;
+                            if (!inner_only) {
+                                coverage = std::max(coverage, std::min(1.0f, 0.6f + 0.5f * bright));
+                            }
+                        }
+                        if (inner_only && a == 0) {
+                            coverage = 0.0f;
+                        }
+                    }
+                    // Texture blend mode is premultiplied alpha: RGB must be scaled by coverage.
+                    r = static_cast<uint8_t>(std::clamp(cr * coverage, 0.0f, 255.0f));
+                    g = static_cast<uint8_t>(std::clamp(cg * coverage, 0.0f, 255.0f));
+                    b = static_cast<uint8_t>(std::clamp(cb * coverage, 0.0f, 255.0f));
+                    out_a = static_cast<uint8_t>(std::clamp(coverage, 0.0f, 1.0f) * 255.0f);
+                } else if (fontSize >= 18) {
+                    // Legacy auto-bevel kept byte-for-byte for styles that do not opt in
+                    // through font_config::bevel_color.
+                    auto samp = [&](int x, int y) -> float {
+                        if (x < 0 || y < 0 || x >= (int)glyph.Width() || y >= (int)glyph.Height()) return 0.0f;
+                        return glyph.ColorAlpha(x, y) / 255.0f;
+                    };
+                    float gx = (samp(glyphX + 1, glyphY) - samp(glyphX - 1, glyphY)) * 0.5f;
+                    float gy = (samp(glyphX, glyphY + 1) - samp(glyphX, glyphY - 1)) * 0.5f;
+                    constexpr float kFlat = 1.35f;
+                    float nx = -gx;
+                    float ny = -gy;
+                    float nz = kFlat;
+                    float nlen = std::sqrt(nx * nx + ny * ny + nz * nz);
+                    nx /= nlen;
+                    ny /= nlen;
+                    nz /= nlen;
+                    constexpr float kLx = 0.55f, kLy = 0.70f, kLz = 0.30f;
+                    float llen = std::sqrt(kLx * kLx + kLy * kLy + kLz * kLz);
+                    float lx = kLx / llen, ly = kLy / llen, lz = kLz / llen;
+                    float bright = (nx * lx + ny * ly + nz * lz) - lz;
+                    if (bright <= 0.0f) {
+                        bright = 0.0f;
+                    }
+                    bright *= 3.2f;
+                    if (bright > 1.0f) {
+                        bright = 1.0f;
+                    }
+                    if (bright > 0.0f && nx > 0.2f) {
+                        for (int dx = 2; dx <= 5; ++dx) {
+                            if (samp(glyphX + dx, glyphY) > 0.3f) {
+                                bright = 0.0f;
+                                break;
+                            }
+                        }
+                    }
+                    if (bright > 0.0f && ny > 0.2f) {
+                        for (int dy = 2; dy <= 5; ++dy) {
+                            if (samp(glyphX, glyphY + dy) > 0.3f) {
+                                bright = 0.0f;
+                                break;
+                            }
+                        }
+                    }
                     if (bright > 0.0f) {
-                        // Painted opaque like the bitmap rim: the AA coverage is only
-                        // 30-70% and would wash the cream out.
                         r = static_cast<uint8_t>(color[0] + (255.0f - color[0]) * bright);
                         g = static_cast<uint8_t>(color[1] + (206.0f - color[1]) * bright);
                         b = static_cast<uint8_t>(color[2] + (165.0f - color[2]) * bright);
@@ -540,7 +742,7 @@ namespace DynamicFont {
         data[atlasIdx + 2] = glyph.ColorBlue(glyphX, glyphY);
     }
 
-    void Atlas::Bitmap::Draw(int x, int y, const Atlas::FreeTypeGlyph &glyph, uint8_t *colors, int shadowOffset, int fontSize) {
+    void Atlas::Bitmap::Draw(int x, int y, const Atlas::FreeTypeGlyph &glyph, uint8_t *colors, const RenderStyle &style, int shadowOffset) {
         int bitmapWidth = Width();
         int bitmapChannels = Channels();
 
@@ -581,7 +783,7 @@ namespace DynamicFont {
                     DrawRGB(m_Data, glyph, atlasBitmapIndex, glyphX, glyphY);
                     break;
                 case 4:
-                    DrawRGBA(m_Data, glyph, atlasBitmapIndex, glyphX, glyphY, colors, fontSize);
+                    DrawRGBA(m_Data, glyph, atlasBitmapIndex, glyphX, glyphY, colors, style);
                     break;
                 default:
                     assert(false && "Unsupported number of channels");
@@ -590,7 +792,7 @@ namespace DynamicFont {
         }
     }
 
-    Atlas::Atlas(const std::string &fontPath, int fontSize, const Charset &charset, RenderMode mode, int padding, bool fit, uint8_t *colors, bool bold, int shadowOffset)
+    Atlas::Atlas(const std::string &fontPath, int fontSize, const Charset &charset, RenderMode mode, int padding, bool fit, uint8_t *colors, const RenderStyle &style, int shadowOffset)
         : m_Font(std::make_shared<Font>(fontPath.c_str())), m_Glyphs(m_Font), m_ShadowOffset(shadowOffset), m_FontSize(fontSize) {
         m_Font->SetSize(Pixels{ fontSize });
         if (colors) {
@@ -599,10 +801,10 @@ namespace DynamicFont {
             m_Color[2] = colors[2];
             m_Color[3] = colors[3];
         }
-        InitializeAtlas(charset, mode, padding, fit, bold, shadowOffset);
+        InitializeAtlas(charset, mode, padding, fit, style, shadowOffset);
     }
 
-    Atlas::Atlas(span_const<uint8_t> fontData, int fontSize, const Charset &charset, RenderMode mode, int padding, bool fit, uint8_t *colors, bool bold, int shadowOffset)
+    Atlas::Atlas(span_const<uint8_t> fontData, int fontSize, const Charset &charset, RenderMode mode, int padding, bool fit, uint8_t *colors, const RenderStyle &style, int shadowOffset)
         : m_Font(std::make_shared<Font>(fontData)), m_Glyphs(m_Font), m_ShadowOffset(shadowOffset), m_FontSize(fontSize) {
         m_Font->SetSize(Pixels{ fontSize });
         if (colors) {
@@ -611,16 +813,35 @@ namespace DynamicFont {
             m_Color[2] = colors[2];
             m_Color[3] = colors[3];
         }
-        InitializeAtlas(charset, mode, padding, fit, bold, shadowOffset);
+        InitializeAtlas(charset, mode, padding, fit, style, shadowOffset);
     }
 
-    void Atlas::InitializeAtlas(const Charset &charset, RenderMode mode, int padding, bool fit, bool bold, int shadowOffset) {
+    void Atlas::InitializeAtlas(const Charset &charset, RenderMode mode, int padding, bool fit, const RenderStyle &style, int shadowOffset) {
         const Charset filledCharset = charset.IsFull() ? GetFullCharsetFilled(*m_Font) : charset;
 
-        auto ftGlyphs = LoadAllGlyphs(m_Font->face, filledCharset, mode, bold, m_FontSize);
+        std::vector<Atlas::FreeTypeGlyph> ftGlyphs;
+        const int ss = style.supersample > 1 ? style.supersample : 1;
+        if (ss > 1) {
+            RenderStyle loadStyle = style;
+            loadStyle.embolden_x = style.embolden_x * ss;
+            loadStyle.embolden_y = style.embolden_y * ss;
+            m_Font->SetSize(Pixels{ style.fontSize * ss });
+            ftGlyphs = LoadAllGlyphs(m_Font->face, filledCharset, mode, loadStyle);
+            for (auto &glyph : ftGlyphs) {
+                glyph.Downsample(ss);
+            }
+            m_Font->SetSize(Pixels{ style.fontSize });
+        } else {
+            ftGlyphs = LoadAllGlyphs(m_Font->face, filledCharset, mode, style);
+        }
+        if (style.glyph_pad > 0) {
+            for (auto &glyph : ftGlyphs) {
+                glyph.Pad(style.glyph_pad, style.glyph_pad);
+            }
+        }
         auto atlasSize = GetAtlasSize(ftGlyphs, padding + shadowOffset, fit);
 
-        auto bitmap = BuildAtlasBitmap(m_Glyphs, ftGlyphs, atlasSize, padding, GetChannels(mode), m_Color[3] ? m_Color : nullptr, shadowOffset, m_FontSize);
+        auto bitmap = BuildAtlasBitmap(m_Glyphs, ftGlyphs, atlasSize, padding, GetChannels(mode), m_Color[3] ? m_Color : nullptr, style, shadowOffset);
         this->m_Bitmap = std::move(bitmap);
 
         InitializeDefaultGlyphIndex();
