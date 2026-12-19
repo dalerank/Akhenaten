@@ -2,7 +2,9 @@
 #include "daScript/ast/ast_generate.h"
 #include "daScript/ast/ast_handle.h"
 
+#include "building/building_impl.h"
 #include "city/city_figures.h"
+#include "city/city_temple_complexes.h"
 #include "core/random.h"
 #include "core/system_time.h"
 #include "das/das_types.h"
@@ -173,6 +175,23 @@ namespace {
         static das::int2 map_size() { return das::int2(scenario().map.width, scenario().map.height); }
 
         static bool load_map(const char* path) { return path && GamestateIO::load_map(path, false, true); }
+
+        static int32_t building_destroy_reason(const building& b) { return (int32_t)b.destroy_reason; }
+        static int32_t building_num_workers(const building& b) { return (int32_t)b.num_workers; }
+
+        static void building_set_animation(building& b, const char* key) {
+            b.dcast()->set_animation(xstring(key ? key : ""));
+        }
+
+        static void building_add_overlay(building& b, const char* name) {
+            b.dcast()->add_overlay(xstring(name ? name : ""));
+        }
+
+        static void building_remove_overlay(building& b, const char* name) {
+            b.dcast()->remove_overlay(xstring(name ? name : ""));
+        }
+
+        static int32_t temple_complex_id(int32_t type) { return city_temple_complexes().id((e_building_type)type); }
     };
 
 } // namespace
@@ -211,9 +230,17 @@ namespace das {
         }
     };
 
+    struct BuildingAnnotation : ManagedStructureAnnotation<building, false, false> {
+        BuildingAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("Building", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(id)>("id", "id");
+            addField<DAS_BIND_MANAGED_FIELD(produce_uptick)>("produce_uptick", "produce_uptick");
+            addField<DAS_BIND_MANAGED_FIELD(play_animation)>("play_animation", "play_animation");
+        }
+    };
+
 } // namespace das
 
-const std::array<das_figure_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs = {{
+const std::array<das_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs = {{
   {"create", 0},
   {"post_load", 0},
   {"action", 0},
@@ -227,80 +254,123 @@ const std::array<das_figure_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs =
   {"damaged", 1},
 }};
 
-e_figure_type das_es_target::figure_type(const das::string& name) {
-    for (int type = FIGURE_NONE + 1; type < FIGURE_MAX; type++) {
-        pcstr token = e_figure_type_tokens.name((e_figure_type)type);
-        if (!token || strncmp(token, "FIGURE_", 7) != 0) {
+const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
+  {"on_create", 0},
+  {"on_place_checks", 0},
+  {"on_before_collapse", 0},
+  {"on_destroy", 0},
+  {"spawn_figure", 0},
+  {"update_day", 0},
+  {"update_month", 0},
+  {"update_year", 0},
+  {"update_animation", 0},
+  {"update_graphic", 0},
+  {"update_production", 0},
+  {"produce_uptick_per_day", 0},
+  {"consume_food_weekly", 0},
+}};
+
+const das_es_kind das_figure_es = {0, "figure", "Figure", "f", "type", "types", "FIGURE_", FIGURE_MAX,
+  [](int type) { return e_figure_type_tokens.name((e_figure_type)type); }, das_figure_hook_specs.data(),
+  DAS_FIGURE_HOOKS, true};
+
+const das_es_kind das_building_es = {1, "building", "Building", "b", "building", "buildings", "BUILDING_", BUILDING_MAX,
+  [](int type) { return e_building_type_tokens.name((e_building_type)type); }, das_building_hook_specs.data(),
+  DAS_BUILDING_HOOKS, false};
+
+int das_es_kind::type_by_name(const das::string& name) const {
+    const size_t prefix = strlen(token_prefix);
+    for (int type = 1; type < types_count; type++) {
+        pcstr type_token = token(type);
+        if (!type_token || strncmp(type_token, token_prefix, prefix) != 0) {
             continue;
         }
-        bstring64 es_name(token + 7);
+        bstring64 es_name(type_token + prefix);
         es_name.tolower();
         if (name == es_name.c_str()) {
-            return (e_figure_type)type;
+            return type;
         }
     }
-    return FIGURE_NONE;
+    return 0;
 }
 
-bool das_es_target::add_type(const das::AnnotationArgument& arg, pcstr annotation, das::string& err) {
-    const e_figure_type type = arg.type == das::Type::tString ? figure_type(arg.sValue) : FIGURE_NONE;
-    if (type == FIGURE_NONE) {
-        err = das::string(annotation) + ": unknown figure type '" + arg.sValue + "'";
+bool das_es_target::add_type(const das_es_kind& record, const das::AnnotationArgument& arg, pcstr annotation,
+  das::string& err) {
+    const int type = arg.type == das::Type::tString ? record.type_by_name(arg.sValue) : 0;
+    if (!type) {
+        err = das::string(annotation) + ": unknown " + record.annotation + " type '" + arg.sValue + "'";
         return false;
     }
     types.push_back(type);
     return true;
 }
 
-bool das_es_target::parse_types(const das::AnnotationArgumentList& args, das::string& err) {
+bool das_es_target::parse_types(const das_es_kind& record, const das::AnnotationArgumentList& args, das::string& err) {
+    kind = &record;
     types.clear();
     for (const das::AnnotationArgument& arg : args) {
         if (arg.name != "type" && arg.name != "types") {
-            err = "figure: unknown argument '" + arg.name + "', expected type or types";
+            err = das::string(record.annotation) + ": unknown argument '" + arg.name + "', expected type or types";
             return false;
         }
-        if (!add_type(arg, "figure", err)) {
+        if (!add_type(record, arg, record.annotation, err)) {
             return false;
         }
     }
     if (types.empty()) {
-        err = "figure: no figure type, write type=<name> or types=(<name>, ...)";
+        err = das::string(record.annotation) + ": no " + record.annotation
+              + " type, write type=<name> or types=(<name>, ...)";
         return false;
     }
     return true;
 }
 
 bool das_es_target::parse(const das::AnnotationArgumentList& args, das::string& err) {
+    kind = nullptr;
     types.clear();
-    hook = DAS_FIGURE_HOOKS;
+    hook = -1;
+    const das::AnnotationArgument* on = nullptr;
     int hooks = 0;
     for (const das::AnnotationArgument& arg : args) {
-        if (arg.name == "type" || arg.name == "types") {
-            if (!add_type(arg, "es", err)) {
-                return false;
-            }
-        } else if (arg.name == "on") {
+        if (arg.name == "on") {
+            on = &arg;
             hooks++;
-            for (int i = 0; i < DAS_FIGURE_HOOKS; i++) {
-                if (arg.type == das::Type::tString && arg.sValue == das_figure_hook_specs[i].name) {
-                    hook = (e_das_figure_hook)i;
-                }
+            continue;
+        }
+        const das_es_kind* arg_kind = nullptr;
+        for (const das_es_kind* record : {&das_figure_es, &das_building_es}) {
+            if (arg.name == record->type_arg || arg.name == record->types_arg) {
+                arg_kind = record;
             }
-            if (hook == DAS_FIGURE_HOOKS) {
-                err = "es: unknown hook '" + arg.sValue + "'";
-                return false;
-            }
-        } else {
-            err = "es: unknown argument '" + arg.name + "', expected type, types or on";
+        }
+        if (!arg_kind) {
+            err = "es: unknown argument '" + arg.name + "', expected type, types, building, buildings or on";
+            return false;
+        }
+        if (kind && kind != arg_kind) {
+            err = "es: figure and building types in one binding";
+            return false;
+        }
+        kind = arg_kind;
+        if (!add_type(*kind, arg, "es", err)) {
             return false;
         }
     }
-    if (types.empty()) {
-        err = "es: no figure type, write type=<name> or types=(<name>, ...)";
+    if (!kind) {
+        err = "es: no type, write type=<figure> or building=<building>";
         return false;
     }
     if (hooks != 1) {
         err = "es: write exactly one on=<hook>";
+        return false;
+    }
+    for (int i = 0; i < kind->hooks_count; i++) {
+        if (on->type == das::Type::tString && on->sValue == kind->hooks[i].name) {
+            hook = i;
+        }
+    }
+    if (hook < 0) {
+        err = das::string("es: unknown ") + kind->annotation + " hook '" + on->sValue + "'";
         return false;
     }
     return true;
@@ -340,19 +410,21 @@ namespace das {
             if (!target.parse(args, err)) {
                 return false;
             }
-            const das_figure_hook_spec& spec = das_figure_hook_specs[target.hook];
-            if (!is_hook_signature(*func, spec.int_args)) {
-                err = string("es: ") + func->name + " must be (var f : Figure" + (spec.int_args ? "; value : int" : "")
-                      + ") : void for on=" + spec.name;
+            const das_es_kind& record = *target.kind;
+            const das_hook_spec& spec = record.hooks[target.hook];
+            if (!is_hook_signature(*func, record, spec.int_args)) {
+                err = string("es: ") + func->name + " must be (var " + record.record_field + " : " + record.handle
+                      + (spec.int_args ? "; value : int" : "") + ") : void for on=" + spec.name;
                 return false;
             }
             const string name = (func->module ? func->module->name + "::" : string()) + func->name;
             EsBindings& bindings = EsBindings::of(group);
-            for (e_figure_type type : target.types) {
-                auto it = bindings.functions.emplace(type * DAS_FIGURE_HOOKS + target.hook, name).first;
+            for (int type : target.types) {
+                const int key = (record.id * 4096 + type) * 64 + target.hook;
+                auto it = bindings.functions.emplace(key, name).first;
                 if (it->second != name) {
-                    err = string("es: ") + e_figure_type_tokens.name(type) + " on=" + spec.name
-                          + " is already bound to " + it->second;
+                    err
+                      = string("es: ") + record.token(type) + " on=" + spec.name + " is already bound to " + it->second;
                     return false;
                 }
             }
@@ -369,13 +441,13 @@ namespace das {
             return true;
         }
 
-        static bool is_hook_signature(const Function& func, int int_args) {
+        static bool is_hook_signature(const Function& func, const das_es_kind& record, int int_args) {
             if (func.arguments.size() != size_t(1 + int_args) || (func.result && !func.result->isVoid())) {
                 return false;
             }
-            const TypeDeclPtr& f = func.arguments[0]->type;
-            if (
-              !f || f->baseType != Type::tHandle || f->constant || !f->annotation || f->annotation->name != "Figure") {
+            const TypeDeclPtr& rec = func.arguments[0]->type;
+            if (!rec || rec->baseType != Type::tHandle || rec->constant || !rec->annotation
+                || rec->annotation->name != record.handle) {
                 return false;
             }
             for (int i = 1; i <= int_args; i++) {
@@ -388,35 +460,45 @@ namespace das {
         }
     };
 
-    struct FigureStructureAnnotation : StructureAnnotation {
-        explicit FigureStructureAnnotation(const AnnotationPtr& es_annotation)
-          : StructureAnnotation("figure"), es(es_annotation) {}
+    struct RecordStructureAnnotation : StructureAnnotation {
+        RecordStructureAnnotation(const das_es_kind& record_kind, const AnnotationPtr& es_annotation)
+          : StructureAnnotation(record_kind.annotation), kind(record_kind), es(es_annotation) {}
 
+        const das_es_kind& kind;
         AnnotationPtr es;
 
         using Field = Structure::FieldDeclaration;
 
         bool touch(const StructurePtr& st, ModuleGroup&, AnnotationArgumentList& args, string& err) override {
             das_es_target target;
-            if (!target.parse_types(args, err)) {
+            if (!target.parse_types(kind, args, err)) {
                 return false;
             }
-            const Field* figure_field = st->findField("f");
-            if (!figure_field || !is_figure_pointer(figure_field->type)) {
-                err = "figure: " + st->name + " must have the field f : Figure?";
+            const string prefix = string(kind.annotation) + ": ";
+            const Field* record_field = st->findField(kind.record_field);
+            if (!record_field || !is_record_pointer(record_field->type)) {
+                err = prefix + st->name + " must have the field " + kind.record_field + " : " + kind.handle + "?";
                 return false;
             }
-            for (const das_figure_hook_spec& spec : das_figure_hook_specs) {
+            for (const Field& field : st->fields) {
+                if (&field != record_field && is_data_pointer(field) && !kind.has_data) {
+                    err = prefix + st->name + "." + field.name + ": " + kind.annotation + " records have no data";
+                    return false;
+                }
+            }
+            for (int i = 0; i < kind.hooks_count; i++) {
+                const das_hook_spec& spec = kind.hooks[i];
                 const Field* method = st->findField(spec.name);
                 if (method && !is_hook_method(*st, *method, spec.int_args)) {
-                    err = "figure: " + st->name + "." + spec.name + " must be a method " + hook_signature(spec)
+                    err = prefix + st->name + "." + spec.name + " must be a method " + hook_signature(spec)
                           + " for the hook " + spec.name;
                     return false;
                 }
             }
-            for (const das_figure_hook_spec& spec : das_figure_hook_specs) {
+            for (int i = 0; i < kind.hooks_count; i++) {
+                const das_hook_spec& spec = kind.hooks[i];
                 const Field* method = st->findField(spec.name);
-                if (method && !add_hook(st, *figure_field, *method, spec, args, err)) {
+                if (method && !add_hook(st, *record_field, *method, spec, args, err)) {
                     return false;
                 }
             }
@@ -425,14 +507,14 @@ namespace das {
 
         bool look(const StructurePtr&, ModuleGroup&, AnnotationArgumentList&, string&) override { return true; }
 
-        static string hook_signature(const das_figure_hook_spec& spec) {
+        static string hook_signature(const das_hook_spec& spec) {
             return spec.int_args ? "(damage : int) : void" : "() : void";
         }
 
-        static bool is_figure_pointer(const TypeDeclPtr& type) {
+        bool is_record_pointer(const TypeDeclPtr& type) const {
             return type && type->baseType == Type::tPointer && type->firstType
                    && type->firstType->baseType == Type::tHandle && type->firstType->annotation
-                   && type->firstType->annotation->name == "Figure";
+                   && type->firstType->annotation->name == kind.handle;
         }
 
         static bool is_data_pointer(const Field& field) {
@@ -482,7 +564,7 @@ namespace das {
             } else {
                 return false;
             }
-            if (types.size() != size_t(1 + int_args) || (result && !result->isVoid())) {
+            if (types.size() != size_t(1 + int_args) || (result && !result->isVoid() && !result->isAuto())) {
                 return false;
             }
             for (int i = 1; i <= int_args; i++) {
@@ -493,22 +575,22 @@ namespace das {
             return true;
         }
 
-        bool add_hook(const StructurePtr& st, const Field& figure_field, const Field& method,
-          const das_figure_hook_spec& spec, const AnnotationArgumentList& args, string& err) const {
+        bool add_hook(const StructurePtr& st, const Field& record_field, const Field& method, const das_hook_spec& spec,
+          const AnnotationArgumentList& args, string& err) const {
             const LineInfo at = method.inherited ? st->at : method.at;
             FunctionPtr fn = new Function();
-            fn->name = st->name + "`figure`" + spec.name;
+            fn->name = st->name + "`" + kind.annotation + "`" + spec.name;
             fn->at = fn->atDecl = at;
             fn->result = new TypeDecl(Type::tVoid, at);
             fn->exports = true;
 
-            auto* fig = new Variable();
-            fig->name = "fig";
-            fig->at = at;
-            fig->type = new TypeDecl(*figure_field.type->firstType);
-            fig->type->constant = false;
-            fig->type->at = at;
-            fn->arguments.push_back(fig);
+            auto* rec = new Variable();
+            rec->name = "rec";
+            rec->at = at;
+            rec->type = new TypeDecl(*record_field.type->firstType);
+            rec->type->constant = false;
+            rec->type->at = at;
+            fn->arguments.push_back(rec);
             if (spec.int_args) {
                 auto* damage = new Variable();
                 damage->name = "damage";
@@ -518,16 +600,16 @@ namespace das {
             }
 
             auto* fields = new MakeStruct();
-            auto* figure_ptr = new ExprRef2Ptr(at, new ExprVar(at, "fig"));
-            figure_ptr->alwaysSafe = true;
-            figure_ptr->userSaidItsSafe = true;
-            fields->push_back(new MakeFieldDecl(at, figure_field.name, figure_ptr, false, false));
+            auto* record_ptr = new ExprRef2Ptr(at, new ExprVar(at, "rec"));
+            record_ptr->alwaysSafe = true;
+            record_ptr->userSaidItsSafe = true;
+            fields->push_back(new MakeFieldDecl(at, record_field.name, record_ptr, false, false));
             for (const Field& field : st->fields) {
-                if (&field == &figure_field || !is_data_pointer(field)) {
+                if (&field == &record_field || !is_data_pointer(field)) {
                     continue;
                 }
                 auto* data = new ExprCall(at, "data");
-                data->arguments.push_back(new ExprVar(at, "fig"));
+                data->arguments.push_back(new ExprVar(at, "rec"));
                 auto* data_type = new TypeDecl(*field.type->firstType);
                 data_type->at = at;
                 data->arguments.push_back(new ExprTypeDecl(at, data_type));
@@ -561,13 +643,17 @@ namespace das {
 
             auto* bind = new AnnotationDeclaration();
             bind->annotation = es;
-            bind->arguments = args;
+            for (const AnnotationArgument& arg : args) {
+                AnnotationArgument es_arg = arg;
+                es_arg.name = arg.name == "types" ? kind.types_arg : kind.type_arg;
+                bind->arguments.push_back(es_arg);
+            }
             bind->arguments.push_back(AnnotationArgument("on", string(spec.name), at));
             bind->at = at;
             fn->annotations.push_back(bind);
 
             if (!st->module->addFunction(fn, true)) {
-                err = "figure: " + fn->name + " is already defined";
+                err = string(kind.annotation) + ": " + fn->name + " is already defined";
                 return false;
             }
             return true;
@@ -585,15 +671,26 @@ public:
 
         addAnnotation(new FigureAnnotation(lib));
         addAnnotation(new FigureViewAnnotation(lib));
+        addAnnotation(new BuildingAnnotation(lib));
         AnnotationPtr es = new EsFunctionAnnotation();
         addAnnotation(es);
-        addAnnotation(new FigureStructureAnnotation(es));
+        addAnnotation(new RecordStructureAnnotation(das_figure_es, es));
+        addAnnotation(new RecordStructureAnnotation(das_building_es, es));
 
         for (int type = FIGURE_NONE; type < FIGURE_MAX; type++) {
             if (pcstr name = e_figure_type_tokens.name((e_figure_type)type); name && *name) {
                 addConstant(*this, name, (int32_t)type);
             }
         }
+        for (int type = BUILDING_NONE; type < BUILDING_MAX; type++) {
+            if (pcstr name = e_building_type_tokens.name((e_building_type)type); name && *name) {
+                addConstant(*this, name, (int32_t)type);
+            }
+        }
+        addConstant(*this, "DESTROY_SIMPLE", (int32_t)e_destroy_simple);
+        addConstant(*this, "DESTROY_COLLAPSE", (int32_t)e_destroy_collapse);
+        addConstant(*this, "DESTROY_FLOODED", (int32_t)e_destroy_flooded);
+        addConstant(*this, "DESTROY_ENEMY", (int32_t)e_destroy_enemy);
         addConstant(*this, "FIGURE_DATA_SIZE", (int32_t)sizeof(figure::runtime_data));
         addConstant(*this, "FIGURE_CATEGORY_INACTIVE", (int32_t)figure_category_inactive);
         addConstant(*this, "FIGURE_FLAG_IN_ATTACK", (int32_t)e_figure_flag_inattack);
@@ -738,6 +835,24 @@ public:
         addExtern<DAS_BIND_FUN(das_city_bindings::map_ring_offset)>(*this, lib, "map_ring_offset",
           SideEffects::accessExternal, "das_city_bindings::map_ring_offset")
           ->args({"index"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::building_destroy_reason)>(*this, lib, ".`destroy_reason",
+          SideEffects::accessExternal, "das_city_bindings::building_destroy_reason")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::building_num_workers)>(*this, lib, ".`num_workers",
+          SideEffects::accessExternal, "das_city_bindings::building_num_workers")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::building_set_animation)>(*this, lib, "set_animation",
+          SideEffects::modifyArgumentAndExternal, "das_city_bindings::building_set_animation")
+          ->args({"b", "key"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::building_add_overlay)>(*this, lib, "add_overlay",
+          SideEffects::modifyArgumentAndExternal, "das_city_bindings::building_add_overlay")
+          ->args({"b", "name"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::building_remove_overlay)>(*this, lib, "remove_overlay",
+          SideEffects::modifyArgumentAndExternal, "das_city_bindings::building_remove_overlay")
+          ->args({"b", "name"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::temple_complex_id)>(*this, lib, "temple_complex_id",
+          SideEffects::accessExternal, "das_city_bindings::temple_complex_id")
+          ->args({"type"});
     }
 };
 

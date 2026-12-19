@@ -4,12 +4,14 @@
 #include "das/das_vm.h"
 #include "das/das_types.h"
 
+#include "building/building.h"
 #include "cmrc/cmrc.hpp"
 #include "core/log.h"
 #include "figure/figure.h"
 
 #include <array>
 #include <chrono>
+#include <cstring>
 #include <set>
 #include <string>
 
@@ -191,22 +193,23 @@ struct das_game_t {
         das::SimFunction* function = nullptr;
         bool failed = false;
     };
-    using type_hooks_t = std::array<hook_t, DAS_FIGURE_HOOKS>;
-
     das_script script;
-    std::array<type_hooks_t, FIGURE_MAX> figure_hooks;
+    std::array<std::array<hook_t, DAS_FIGURE_HOOKS>, FIGURE_MAX> figure_hooks;
+    std::array<std::array<hook_t, DAS_BUILDING_HOOKS>, BUILDING_MAX> building_hooks;
+    std::array<bool, BUILDING_MAX> building_bound{};
     int depth = 0;
     bool loaded = false;
 
     void load(pcstr scripts_folder) {
         loaded = script.load(game_main_file, scripts_folder);
         if (loaded) {
-            bind_figure_hooks();
+            bind_hooks();
         }
     }
 
-    void bind_figure_hooks() {
-        int count = 0;
+    void bind_hooks() {
+        int figures = 0;
+        int buildings = 0;
         script.foreach_function([&](const das::Function& fn) {
             for (const das::AnnotationDeclarationPtr& decl : fn.annotations) {
                 if (!decl->annotation || decl->annotation->name != "es") {
@@ -222,18 +225,25 @@ struct das_game_t {
                     logs::error("[das] %s is not in the context", fn.name.c_str());
                     continue;
                 }
-                for (e_figure_type type : target.types) {
-                    figure_hooks[type][target.hook].function = function;
-                    count++;
+                for (int type : target.types) {
+                    if (target.kind == &das_building_es) {
+                        building_hooks[type][target.hook].function = function;
+                        building_bound[type] = true;
+                        buildings++;
+                    } else {
+                        figure_hooks[type][target.hook].function = function;
+                        figures++;
+                    }
                 }
             }
         });
-        logs::info("[das] %d figure hooks bound", count);
+        logs::info("[das] %d figure hooks, %d building hooks bound", figures, buildings);
     }
 
-    void call(hook_t& hook, figure& f, int32_t value) {
+    template <typename T>
+    void call(hook_t& hook, T& record, pcstr what, int32_t value) {
         das::Context& ctx = script.context();
-        vec4f args[2] = {das::cast<figure*>::from(&f), das::cast<int32_t>::from(value)};
+        vec4f args[2] = {das::cast<T*>::from(&record), das::cast<int32_t>::from(value)};
 
         depth++;
         ctx.evalWithCatch(hook.function, args);
@@ -241,8 +251,8 @@ struct das_game_t {
 
         if (const char* exception = ctx.getException()) {
             if (!hook.failed) {
-                logs::error("[das] %s at %s, figure %d: %s", hook.function->name, ctx.exceptionAt.describe().c_str(),
-                  (int)f.id, exception);
+                logs::error("[das] %s at %s, %s %d: %s", hook.function->name, ctx.exceptionAt.describe().c_str(), what,
+                  (int)record.id, exception);
                 hook.failed = true;
             }
             ctx.clearException();
@@ -292,8 +302,26 @@ bool das_vm_t::figure_call(e_das_figure_hook hook, figure& f, int32_t arg) {
     if (!target.function) {
         return false;
     }
-    game->call(target, f, arg);
+    game->call(target, f, "figure", arg);
     return true;
+}
+
+bool das_vm_t::building_call(pcstr hook, building& b) {
+    if (!game || b.type >= BUILDING_MAX || !game->building_bound[b.type]) {
+        return false;
+    }
+    for (int i = 0; i < DAS_BUILDING_HOOKS; i++) {
+        if (strcmp(das_building_hook_specs[i].name, hook) != 0) {
+            continue;
+        }
+        das_game_t::hook_t& target = game->building_hooks[b.type][i];
+        if (!target.function) {
+            return false;
+        }
+        game->call(target, b, "building", 0);
+        return true;
+    }
+    return false;
 }
 
 int das_vm_t::run_file(pcstr path) {

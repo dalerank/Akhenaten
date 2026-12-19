@@ -30,6 +30,7 @@
 #include "grid/tiles.h"
 #include "js/js_register.h"
 #include "js/js_struct.h"
+#include "das/das_vm.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "scenario/scenario.h"
@@ -602,6 +603,9 @@ int building_impl::get_figure_id(int i) const { return base.get_figure_id(i); }
 int building_impl::need_resource_amount(e_resource r) const { return base.need_resource_amount(r); }
 
 void building_impl::es(pcstr es_name) const {
+    if (das_vm().building_call(es_name, base)) {
+        return;
+    }
     es_t(building_ev{ base.id }, es_name);
 }
 

@@ -1,10 +1,12 @@
 #pragma once
 
+#include "building/building_type.h"
 #include "core/bstring.h"
 #include "figure/figure_type.h"
 
 #include <cstdint>
 
+class building;
 class figure;
 
 enum e_das_figure_hook : uint8_t {
@@ -23,6 +25,24 @@ enum e_das_figure_hook : uint8_t {
     DAS_FIGURE_HOOKS
 };
 
+enum e_das_building_hook : uint8_t {
+    DAS_BUILDING_ON_CREATE,
+    DAS_BUILDING_ON_PLACE_CHECKS,
+    DAS_BUILDING_ON_BEFORE_COLLAPSE,
+    DAS_BUILDING_ON_DESTROY,
+    DAS_BUILDING_SPAWN_FIGURE,
+    DAS_BUILDING_UPDATE_DAY,
+    DAS_BUILDING_UPDATE_MONTH,
+    DAS_BUILDING_UPDATE_YEAR,
+    DAS_BUILDING_UPDATE_ANIMATION,
+    DAS_BUILDING_UPDATE_GRAPHIC,
+    DAS_BUILDING_UPDATE_PRODUCTION,
+    DAS_BUILDING_PRODUCE_UPTICK_PER_DAY,
+    DAS_BUILDING_CONSUME_FOOD_WEEKLY,
+
+    DAS_BUILDING_HOOKS
+};
+
 struct das_game_t;
 
 struct das_vm_t {
@@ -30,6 +50,7 @@ struct das_vm_t {
     void shutdown();
     bool has_figure(e_figure_type type) const;
     bool figure_call(e_das_figure_hook hook, figure& f, int32_t arg = 0);
+    bool building_call(pcstr hook, building& b);
     int run_file(pcstr path);
 
 private:

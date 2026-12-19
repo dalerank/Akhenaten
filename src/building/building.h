@@ -254,7 +254,7 @@ public:
     uint8_t has_well_access; // 0..5; house ticks ±1/day from well coverage
     uint8_t num_workers;
     uint8_t max_workers;
-    uint16_t produce_uptick;
+    int produce_uptick;
     uint16_t progress_before;
     uint16_t progress;
     uint16_t progress_max;

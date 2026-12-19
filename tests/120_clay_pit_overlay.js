@@ -1,4 +1,4 @@
-// Clay pit overlay_anims (JS in clay_pit.js):
+// Clay pit overlay_anims (das in src/scripts/das/buildings/clay_pit.das):
 // 1) Default clay overlay is seeded on place.
 // 2) update_graphic removes it (and work animation) when destroy_reason is set.
 
@@ -21,7 +21,6 @@ function run_test() {
         return
     }
 
-    var ev = { bid: __test120_bid }
     var b = city.get_building(__test120_bid)
     if (!b.has_overlay("clay")) {
         __log_info_native('[test:120] FAIL: clay overlay missing after place')
@@ -32,7 +31,7 @@ function run_test() {
 
     b.destroy_reason = e_destroy_flooded
     b.play_animation = true
-    building_clay_pit_on_update_graphic(ev)
+    __test_building_update_graphic(__test120_bid)
     b = city.get_building(__test120_bid)
     if (b.has_overlay("clay")) {
         __log_info_native('[test:120] FAIL: clay overlay still present after flood')
@@ -47,7 +46,7 @@ function run_test() {
     __log_marker('test120_overlay_removed_on_flood')
 
     b.destroy_reason = e_destroy_simple
-    building_clay_pit_on_update_graphic(ev)
+    __test_building_update_graphic(__test120_bid)
     b = city.get_building(__test120_bid)
     if (!b.has_overlay("clay")) {
         __log_info_native('[test:120] FAIL: clay overlay not restored after flood')

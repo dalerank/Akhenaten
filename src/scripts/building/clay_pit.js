@@ -40,23 +40,3 @@ building_clay_pit {
   fire_risk[0]
   damage_risk[1]
 }
-
-[es=(building_clay_pit, produce_uptick_per_day)]
-function building_clay_pit_produce_uptick_per_day(ev) {
-    var b = city.get_building(ev.bid)
-    b.produce_uptick += industry_ptah_complex_bonus(b)
-}
-
-[es=(building_clay_pit, update_graphic)]
-function building_clay_pit_on_update_graphic(ev) {
-    var b = city.get_building(ev.bid)
-    if (b.destroy_reason) {
-        b.play_animation = false
-        b.set_animation("flooded")
-        b.remove_overlay("clay")
-        return
-    }
-    b.add_overlay("clay")
-    var animkey = b.play_animation ? "work" : "none"
-    b.set_animation(animkey)
-}

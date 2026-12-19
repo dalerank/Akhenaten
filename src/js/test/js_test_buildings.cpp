@@ -427,6 +427,16 @@ static void __test_building_update_day(int bid) {
 }
 ANK_FUNCTION_1(__test_building_update_day);
 
+static void __test_building_update_graphic(int bid) {
+    building* b = building_get(bid);
+    auto* impl = b ? b->dcast() : nullptr;
+    if (!impl) {
+        return;
+    }
+    impl->update_graphic();
+}
+ANK_FUNCTION_1(__test_building_update_graphic);
+
 static int __test_building_current_image(int bid) {
     building* b = building_get(bid);
     auto m = b ? b->dcast_monument() : nullptr;

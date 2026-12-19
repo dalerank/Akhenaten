@@ -2,6 +2,7 @@
 
 #include "daScript/daScript.h"
 
+#include "building/building.h"
 #include "das/das_vm.h"
 #include "figure/figure.h"
 
@@ -9,20 +10,44 @@
 #include <vector>
 
 MAKE_TYPE_FACTORY(Figure, figure);
+MAKE_TYPE_FACTORY(Building, building);
 
-struct das_figure_hook_spec {
+struct das_hook_spec {
     pcstr name;
     int int_args;
 };
 
-extern const std::array<das_figure_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs;
+extern const std::array<das_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs;
+extern const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs;
+
+struct das_es_kind {
+    uint8_t id;
+    pcstr annotation;
+    pcstr handle;
+    pcstr record_field;
+    pcstr type_arg;
+    pcstr types_arg;
+    pcstr token_prefix;
+    int types_count;
+    pcstr (*token)(int type);
+    const das_hook_spec* hooks;
+    int hooks_count;
+    bool has_data;
+
+    int type_by_name(const das::string& name) const;
+};
+
+extern const das_es_kind das_figure_es;
+extern const das_es_kind das_building_es;
 
 struct das_es_target {
-    std::vector<e_figure_type> types;
-    e_das_figure_hook hook = DAS_FIGURE_HOOKS;
+    const das_es_kind* kind = nullptr;
+    std::vector<int> types;
+    int hook = -1;
 
     bool parse(const das::AnnotationArgumentList& args, das::string& err);
-    bool parse_types(const das::AnnotationArgumentList& args, das::string& err);
-    bool add_type(const das::AnnotationArgument& arg, pcstr annotation, das::string& err);
-    static e_figure_type figure_type(const das::string& name);
+    bool parse_types(const das_es_kind& record, const das::AnnotationArgumentList& args, das::string& err);
+
+private:
+    bool add_type(const das_es_kind& record, const das::AnnotationArgument& arg, pcstr annotation, das::string& err);
 };
