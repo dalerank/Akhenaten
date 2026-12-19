@@ -4,7 +4,7 @@
 #include "graphics/sprite_clip.h"
 
 #include "graphics/render_device.h"
-#include "platform/renderer.h"
+#include "platform/renderer_sdl.h"
 #include "core/frame_hooks.h"
 #include "game/game_config.h"
 #include "content/file_formats.h"

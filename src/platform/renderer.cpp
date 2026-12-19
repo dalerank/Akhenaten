@@ -1,4 +1,5 @@
 #include "renderer.h"
+#include "platform/renderer_sdl.h"
 #include "core/hvector.h"
 #include "core/main_thread.h"
 

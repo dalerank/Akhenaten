@@ -1,5 +1,5 @@
 #include "platform/texture_alpha.h"
-#include "platform/renderer.h"
+#include "platform/renderer_sdl.h"
 
 #include <SDL.h>
 
