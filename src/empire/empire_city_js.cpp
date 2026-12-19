@@ -108,8 +108,8 @@ static void empire_city_map_proto_toString(js_State* J) {
 static void js_push_empire_city_object(js_State* J, int id, js_Object* proto) {
     empire_city* c = empire().city(id);
     if (!c || !c->in_use) {
-        id = 0;
-        c = empire().city(id);
+        id = -1;
+        c = nullptr;
     }
     full_empire_object* full = (c && c->in_use) ? empire().ref_full_object(c->empire_object_id) : nullptr;
     js_pushobject(J, jsV_newobject(J, JS_COBJECT, proto));
@@ -119,11 +119,11 @@ static void js_push_empire_city_object(js_State* J, int id, js_Object* proto) {
 }
 
 static void js_push_empire_city(js_State* J, int id, js_Object* proto) {
-    empire_city* c = empire().city(id);
-    if (!c || !c->in_use) {
-        id = 0;
-    }
     empire_city* cobj_slot = empire().city(id);
+    if (!cobj_slot || !cobj_slot->in_use) {
+        id = -1;
+        cobj_slot = nullptr;
+    }
     js_pushobject(J, jsV_newobject(J, JS_COBJECT, proto));
     js_pushnumber(J, (double)id);
     js_setproperty(J, -2, js_intern("id"));

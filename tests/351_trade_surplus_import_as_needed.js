@@ -41,12 +41,12 @@ function test351_check_surplus(trade_city) {
         test351_fail('stock 400 failed, have ' + __test_yards_stored(r))
         return false
     }
-    if (__test_empire_can_export_to(trade_city, r) || __test_empire_can_export_to(0, r)) {
+    if (__test_empire_can_export_to(trade_city, r) || __test_empire_can_export_to(-1, r)) {
         test351_fail('surplus exported at the keep (400)')
         return false
     }
     test351_set_stock(r, 500)
-    if (!__test_empire_can_export_to(trade_city, r) || !__test_empire_can_export_to(0, r)) {
+    if (!__test_empire_can_export_to(trade_city, r) || !__test_empire_can_export_to(-1, r)) {
         test351_fail('surplus not exported above the keep (500)')
         return false
     }

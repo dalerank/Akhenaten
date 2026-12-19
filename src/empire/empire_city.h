@@ -154,7 +154,7 @@ ANK_CONFIG_STRUCT(empire_city, is_sea_trade, trader_entry_delay_override, ship_m
   ship_movement_delay_max)
 
 struct empire_city_handle {
-    uint8_t handle = 0;
+    uint8_t handle = 0xff;
 
     empire_city& operator*();
     empire_city& ref();
@@ -162,7 +162,7 @@ struct empire_city_handle {
 
     const trade_route& get_route() const;
     trade_route& get_route();
-    bool valid() const { return handle > 0; }
+    bool valid() const;
     bool buys_resource(e_resource r) const;
     bool sells_resource(e_resource r) const;
 

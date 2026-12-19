@@ -239,7 +239,7 @@ function empire_window_confirm_open_trade() {
 function empire_window_update_selection_ui(window) {
     var city = null
     var cityId = empire_window.selected_city
-    if (cityId) {
+    if (cityId >= 0) {
         city = empire.get_city(cityId)
     }
 

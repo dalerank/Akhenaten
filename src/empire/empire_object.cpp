@@ -731,7 +731,7 @@ int empire_t::get_closest_object(vec2i pos, int* distance) const {
 
         if (obj->type == EMPIRE_OBJECT_CITY) {
             const int city_id = get_city_for_object(i);
-            const empire_city* ecity = city_id ? empire().city(city_id) : nullptr;
+            const empire_city* ecity = empire().city(city_id);
             if (!ecity || !ecity->is_selectable_on_empire_map()) {
                 continue;
             }
@@ -774,7 +774,7 @@ bool empire_t::city_buys_resource(int object_id, e_resource resource, bool from_
 
     int city_id = empire().get_city_for_object(object_id);
     const empire_city* city = empire().city(city_id);
-    return city->buys_resource[resource];
+    return city && city->buys_resource[resource];
 }
 
 bool empire_t::city_sells_resource(int object_id, e_resource resource, bool from_raw_object) {
@@ -794,7 +794,7 @@ bool empire_t::city_sells_resource(int object_id, e_resource resource, bool from
 
     int city_id = empire().get_city_for_object(object_id);
     const empire_city* city = empire().city(city_id);
-    return city->sells_resource[resource];
+    return city && city->sells_resource[resource];
 }
 
 int empire_t::get_animation_offset(int image_id, int current_index) {

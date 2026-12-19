@@ -212,7 +212,7 @@ function empire_window_trade_route_state(city) {
 function empire_window_prepare_deferred_trade_route() {
     empire_window.deferred_route_city_id = -1
     var cid = empire_window.selected_city
-    if (!cid) {
+    if (cid < 0) {
         return
     }
     var city = empire.get_city(cid)

@@ -78,7 +78,7 @@ empire_window {
     @selected_city {
         get: function() {
             var obj = this.selected_object
-            return (obj && obj.type == EMPIRE_OBJECT_CITY) ? obj.city_id : 0
+            return (obj && obj.type == EMPIRE_OBJECT_CITY) ? obj.city_id : -1
         }
     }
     @selected_object {

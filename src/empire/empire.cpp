@@ -239,7 +239,7 @@ int empire_t::get_city_for_object(int empire_object_id) const {
             return static_cast<int>(std::distance(cities, &city));
         }
     }
-    return 0;
+    return -1;
 }
 
 void empire_t::expand() {
@@ -267,7 +267,7 @@ int empire_t::count_luxury_goods_kinds() {
 
     const e_trade_status status = city_resource().trade_status[RESOURCE_LUXURY_GOODS];
     const bool imports = (status == TRADE_STATUS_IMPORT || status == TRADE_STATUS_IMPORT_AS_NEEDED);
-    for (int id = 1; imports && id < MAX_CITIES; id++) {
+    for (int id = 0; imports && id < MAX_CITIES; id++) {
         const empire_city& city = cities[id];
         if (!city.in_use || !city.is_open || !city.sells_resource[RESOURCE_LUXURY_GOODS]) {
             continue;
@@ -384,9 +384,8 @@ resource_list empire_t::exportable_resources_from_city(int city_id) {
 }
 
 bool empire_t::can_export_resource_to_city(int city_id, e_resource resource) {
-    empire_city* city = empire().city(city_id);
-    trade_route& trade_route = empire().get_route(city->route_id);
-    if (city_id && trade_route.limit_reached(resource)) {
+    const empire_city* city = empire().city(city_id);
+    if (city && empire().get_route(city->route_id).limit_reached(resource)) {
         // quota reached
         return false;
     }
@@ -410,7 +409,7 @@ bool empire_t::can_export_resource_to_city(int city_id, e_resource resource) {
         return false;
     }
 
-    return city_id == 0 || city->buys_resource[resource];
+    return !city || city->buys_resource[resource];
 }
 
 bool empire_t::can_import_resource_from_city(int city_id, e_resource resource) {

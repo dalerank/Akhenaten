@@ -303,7 +303,14 @@ void empire_city_handle::set_under_siege(uint8_t months) {
     ref().set_under_siege(months);
 }
 
+bool empire_city_handle::valid() const {
+    return empire().city(handle) != nullptr;
+}
+
 xstring empire_city_handle::name() const {
+    if (!valid()) {
+        return {};
+    }
     const int group = !!game_features::gameui_empire_city_old_names ? 195 : 21;
     pcstr name = (pcstr)localization().get_string(group, ref().name_id);
     return xstring(name);

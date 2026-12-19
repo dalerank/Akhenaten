@@ -117,7 +117,7 @@ static int __test_trade_export_keep(int resource) {
 ANK_FUNCTION_1(__test_trade_export_keep);
 
 static bool __test_empire_can_export_to(int city_id, int resource) {
-    if (!empire().city(city_id) || resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
+    if ((city_id >= 0 && !empire().city(city_id)) || resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return false;
     }
     return empire().can_export_resource_to_city(city_id, (e_resource)resource);
