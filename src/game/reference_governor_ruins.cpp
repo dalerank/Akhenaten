@@ -4,6 +4,7 @@
 #include "building/building_static_params.h"
 #include "city/city_buildings.h"
 #include "city/city_finance.h"
+#include "game/governor_journal.h"
 #include "game/reference_playthrough.h"
 #include "grid/building.h"
 #include "grid/grid.h"
@@ -88,6 +89,9 @@ void reference_governor_t::check_ruins(reference_playthrough_t& ref) {
         ref.clear_tile(tile, 1);
         cleared += ruin(tile) ? 0 : 1;
     }
+    governor_journal().why({{"cleared", cleared}, {"tiles", (int)patch.size()}, {"worth", best_worth},
+      {"cost", funds - city_finance().treasury()}});
+    governor_journal().placed(BUILDING_CLEAR_LAND, best, cleared > 0);
     ref._built_today = true;
     report(ref, "ruins", "cleared %d of %d tiles at %d,%d %s cost=%d funds=%d", cleared, (int)patch.size(), best.x(),
       best.y(), best_worth >= RUIN_ON_SITE ? "site" : "homes", funds - city_finance().treasury(),

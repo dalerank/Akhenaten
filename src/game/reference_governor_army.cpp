@@ -13,6 +13,7 @@
 #include "figure/figure.h"
 #include "figure/formation.h"
 #include "game/game_environment.h"
+#include "game/governor_journal.h"
 #include "game/reference_playthrough.h"
 #include "game/simulation_time.h"
 #include "grid/building.h"
@@ -32,6 +33,8 @@ void reference_governor_t::on_invasion_warning(int invasion_id, int amount, int 
     const governor_threat_t threat{invasion_id, army_month() + months_left, amount, route};
     report(reference_playthrough(), "army", "warning raid=%d amount=%d months_left=%d route=%d", invasion_id, amount,
       months_left, route);
+    governor_journal().act(e_journal_rule_army, "warning",
+      {{"raid", invasion_id}, {"amount", amount}, {"months_left", months_left}, {"route", route}});
     for (governor_threat_t& known : _threats) {
         if (known.invasion_id == invasion_id) {
             known = threat;
@@ -204,6 +207,7 @@ void reference_governor_t::arm_infantry(reference_playthrough_t& ref, tile2i sit
     }
     if (trade_in(ref, "import", RESOURCE_WEAPONS, _rules.army.weapons)) {
         report(ref, "army", "import weapons %d", _rules.army.weapons);
+        governor_journal().act(e_journal_rule_army, "import_weapons", {{"amount", _rules.army.weapons}});
     }
 }
 
@@ -241,6 +245,8 @@ void reference_governor_t::check_army(reference_playthrough_t& ref) {
     } else if (fort_count() * formation::max_figures_count < wanted) {
         type = fort;
     }
+    governor_journal().why({{"raid", threat->invasion_id}, {"amount", threat->amount}, {"soldiers", soldiers},
+      {"wanted", wanted}, {"months_left", threat->due - now}});
     if (type != BUILDING_NONE && affordable(type, rules.funds)) {
         const int bid = place_defence(ref, type, site);
         if (!bid) {

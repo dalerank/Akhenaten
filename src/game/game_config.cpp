@@ -243,6 +243,7 @@ namespace game_features {
     game_feature gameopt_gods_enabled{ "gameopt_gods_enabled", "", true, true };
     game_feature gameopt_victory_video{ "gameopt_victory_video", "", false, false };
     game_feature gameopt_pyramid_speedup{ "gameopt_pyramid_speedup", "", false, false };
+    game_feature gameopt_governor_journal{"gameopt_governor_journal", "", false, false};
     game_feature gameopt_fullscreen{ "gameopt_fullscreen", "", true, true };
     game_feature gameopt_difficulty{ "gameopt_difficulty", "", 2.0f, 2.0f };
     game_feature gameopt_display_size{"gameopt_display_size", "", vec2i(1280, 800), vec2i(1280, 800)};

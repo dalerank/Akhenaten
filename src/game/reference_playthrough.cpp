@@ -31,6 +31,7 @@
 #include "empire/empire_city.h"
 #include "game/difficulty.h"
 #include "game/game_events.h"
+#include "game/governor_journal.h"
 #include "game/simulation_time.h"
 #include "grid/building.h"
 #include "grid/grid.h"
@@ -123,6 +124,7 @@ void reference_playthrough_t::start(int mission) {
     _failed = "";
     _gift_row = -1;
     _governor.start(_data.governor);
+    governor_journal().open_reference(mission, _data.seed);
 
     log("start difficulty=%d funds=%d map=%dx%d", (int)difficulty().get(), city_finance().treasury(),
       scenario().map.width, scenario().map.height);
@@ -135,6 +137,7 @@ void reference_playthrough_t::stop() {
     _active = false;
     _finished = false;
     _governor.stop();
+    governor_journal().close(governor_journal_t::e_owner_reference);
 }
 
 bool reference_playthrough_t::enter_build_mode(e_building_type type) {
@@ -552,6 +555,7 @@ int reference_playthrough_t::place_building_at(e_building_type type, tile2i tile
     const int bid = place_at(type, tile);
     exit_build_mode();
     _built_today |= bid > 0;
+    governor_journal().placed(type, tile, bid > 0);
     return bid;
 }
 
@@ -572,6 +576,7 @@ bool reference_playthrough_t::lay_road(const std::vector<tile2i>& tiles) {
         laid &= map_terrain_is(tile, TERRAIN_ROAD);
     }
     exit_build_mode();
+    governor_journal().placed(BUILDING_ROAD, tiles.front(), laid);
     _built_today = true;
     return laid;
 }
@@ -591,11 +596,14 @@ void reference_playthrough_t::clear_tile(tile2i tile, int size) {
 int reference_playthrough_t::place_near(e_building_type type, tile2i center, int radius, xstring zone,
   bool spare_plan) {
     if (_governor.refuses_hire(type)) {
+        governor_journal().refused_search(type, center, radius, true);
         return 0;
     }
     if (!enter_build_mode(type)) {
+        governor_journal().refused_search(type, center, radius, false);
         return 0;
     }
+    journal_search_t search{type, center, radius};
     const int size = std::max(1, (int)building_static_params::get(type).building_size);
     int placed = 0;
     for (int ring = 0; ring <= radius && !placed; ++ring) {
@@ -605,8 +613,16 @@ int reference_playthrough_t::place_near(e_building_type type, tile2i center, int
                     continue;
                 }
                 const tile2i tile(center.x() + dx, center.y() + dy);
-                if (!map_grid_is_inside(tile, vec2i{size, size}) || !reaches_road(type, tile, size)
-                    || (!zone.empty() && !_governor.in_zone(zone, tile, size))) {
+                if (!map_grid_is_inside(tile, vec2i{size, size})) {
+                    ++search.off_map;
+                    continue;
+                }
+                if (!reaches_road(type, tile, size)) {
+                    ++search.no_road;
+                    continue;
+                }
+                if (!zone.empty() && !_governor.in_zone(zone, tile, size)) {
+                    ++search.outside_zone;
                     continue;
                 }
                 bool planned = false;
@@ -615,13 +631,17 @@ int reference_playthrough_t::place_near(e_building_type type, tile2i center, int
                     planned = (spare_plan && planned_at(part)) || _governor.keeps_free(type, part);
                 }
                 if (planned) {
+                    ++search.kept_free;
                     continue;
                 }
+                ++search.tried;
                 placed = place_at(type, tile);
+                search.placed = placed ? tile : tile2i::invalid;
             }
         }
     }
     exit_build_mode();
+    governor_journal().searched(search);
     _built_today |= placed > 0;
     return placed;
 }
@@ -878,6 +898,8 @@ bool reference_playthrough_t::play_rows() {
         if (state.done || !ready(row, state)) {
             continue;
         }
+        governor_journal_t::scope_t scope(e_journal_rule_plan, row.type,
+          {{"row", row.name.c_str()}, {"action", row.action.c_str()}, {"x", row.x}, {"y", row.y}});
         if (state.lost) {
             if (site_ruined(row)) {
                 clear_site(row);
@@ -890,6 +912,7 @@ bool reference_playthrough_t::play_rows() {
             err = "flooded";
         }
         if (err == "enemy_near" || err == "flooded" || err == "no_palace") {
+            governor_journal().outcome(e_journal_outcome_waiting, err.c_str());
             if (!state.wait_logged) {
                 state.wait_logged = true;
                 log("waiting %s %s %s", row.name.c_str(), date().c_str(), err.c_str());
@@ -897,14 +920,17 @@ bool reference_playthrough_t::play_rows() {
             continue;
         }
         if (err == "blocked" && ++state.blocked_days <= _data.blocked_days) {
+            governor_journal().outcome(e_journal_outcome_blocked, err.c_str());
             continue;
         }
         if (!err.empty()) {
             bstring256 reason;
+            governor_journal().outcome(e_journal_outcome_failed, err.c_str());
             reason.printf("%s: %s", row.name.c_str(), err.c_str());
             fail(reason.c_str());
             return false;
         }
+        governor_journal().outcome(e_journal_outcome_done);
         state.done = true;
         state.lost = false;
         state.wait_logged = false;
@@ -1000,6 +1026,8 @@ void reference_playthrough_t::fail(xstring reason) {
 
 void reference_playthrough_t::finish() {
     _finished = true;
+    governor_journal().result(_won_month, _failed.c_str());
+    governor_journal().close(governor_journal_t::e_owner_reference);
     if (_won_month > 0) {
         log("result won_month=%d %s", _won_month, date().c_str());
     } else if (!_failed.empty()) {
@@ -1030,11 +1058,13 @@ void reference_playthrough_t::after_tick() {
     if (city_victory().state == e_victory_state_won) {
         _won_month = _month + 1;
         log_month_line();
+        governor_journal().month();
         finish();
         return;
     }
     if (simtime().month != _calendar_month) {
         log_month_line();
+        governor_journal().month();
         _governor.monthly(*this);
         ++_month;
         _calendar_month = simtime().month;

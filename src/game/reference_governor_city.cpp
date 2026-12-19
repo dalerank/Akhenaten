@@ -15,6 +15,7 @@
 #include "core/calc.h"
 #include "city/city_kingdome_relations.h"
 #include "city/ratings.h"
+#include "game/governor_journal.h"
 #include "game/reference_playthrough.h"
 #include "grid/building.h"
 #include "grid/grid.h"
@@ -183,6 +184,7 @@ bool reference_governor_t::place_ferry(reference_playthrough_t& ref, const gover
     const bool ready = ref.enter_build_mode(BUILDING_FERRY);
     const xstring err = ready ? ref.place_building(row, state) : xstring("not_allowed");
     ref.exit_build_mode();
+    governor_journal().placed(BUILDING_FERRY, site.near_bank, err.empty());
     if (!err.empty()) {
         report(ref, "crossing", "refused %d,%d %d,%d %s", row.x, row.y, row.x2, row.y2, err.c_str());
         return false;
@@ -351,6 +353,7 @@ void reference_governor_t::build_services(reference_playthrough_t& ref, const go
         if (type != BUILDING_BOOTH && service.streets.empty()) {
             clear_ruin(ref, slot.tile, slot.size);
         }
+        governor_journal().why({{"people", people}, {"slot_people", service.people}});
         if (ref.place_building_at(type, slot.tile)) {
             report(ref, "district", "placed %s at %d,%d people=%d", e_building_type_tokens.name(type), slot.tile.x(),
               slot.tile.y(), people);
@@ -406,7 +409,14 @@ bool reference_governor_t::only_people_missing() {
 }
 
 void reference_governor_t::check_lots(reference_playthrough_t& ref) {
-    if (!wants_lots() || !affordable(BUILDING_HOUSE_VACANT_LOT, lot_reserve())) {
+    if (!wants_lots()) {
+        return;
+    }
+    governor_journal().want(BUILDING_HOUSE_VACANT_LOT);
+    governor_journal().why({{"pop", city_population().current}, {"room", city_population().room_in_houses},
+      {"unemployment", city_labor().unemployment_percentage}, {"reserve", lot_reserve()}});
+    if (!affordable(BUILDING_HOUSE_VACANT_LOT, lot_reserve())) {
+        governor_journal().outcome(e_journal_outcome_no_funds);
         return;
     }
     for (int i = 0; i < _opened_districts; ++i) {
@@ -420,12 +430,16 @@ void reference_governor_t::check_lots(reference_playthrough_t& ref) {
             }
         }
     }
+    governor_journal().outcome(e_journal_outcome_no_site);
     if (_opened_districts < (int)_districts.all().size() && city_population().current >= _rules.town.open_people
         && (!_rules.town.open_after_goals || goals_met())
         && city_finance().treasury() >= _rules.town.open_funds + _reserve) {
         const governor_district_t& next = _districts.all()[_opened_districts++];
         report(ref, "district", "opened %d,%d pop=%d funds=%d", next.corner.x(), next.corner.y(),
           city_population().current, city_finance().treasury());
+        governor_journal().act(e_journal_rule_districts, "open_district",
+          {{"x", next.corner.x()}, {"y", next.corner.y()}, {"pop", city_population().current},
+            {"funds", city_finance().treasury()}});
     }
 }
 
@@ -447,6 +461,7 @@ bool reference_governor_t::lane(tile2i tile) const {
 
 int reference_governor_t::place_linked(reference_playthrough_t& ref, const placement_t& wish) {
     if (refuses_hire(wish.type)) {
+        governor_journal().refused_search(wish.type, wish.center, wish.radius, true);
         return 0;
     }
     int bid = 0;
@@ -530,7 +545,14 @@ int reference_governor_t::place_linked(reference_playthrough_t& ref, const place
     }
     std::stable_sort(sites.begin(), sites.end(), [](const site_t& a, const site_t& b) { return a.cost < b.cost; });
     _sites = (int)sites.size();
+    journal_search_t search{wish.type, wish.center, wish.radius};
+    search.candidates = _sites;
+    for (size_t i = 0; i < sites.size() && search.best.size() < search.best.capacity(); ++i) {
+        search.best.push_back({sites[i].tile, sites[i].cost});
+    }
     if (sites.empty() || !ref.enter_build_mode(wish.type)) {
+        search.mode_refused = !sites.empty();
+        governor_journal().searched(search);
         return 0;
     }
     const auto seals = [&](site_t& site) {
@@ -553,6 +575,7 @@ int reference_governor_t::place_linked(reference_playthrough_t& ref, const place
                 break;
             }
             if (!bid && !(open && seals(site))) {
+                ++search.tried;
                 bid = ref.place_at(wish.type, site.tile);
                 chosen = bid ? &site : nullptr;
             }
@@ -566,6 +589,8 @@ int reference_governor_t::place_linked(reference_playthrough_t& ref, const place
         }
     }
     ref.exit_build_mode();
+    search.placed = bid ? chosen->tile : tile2i::invalid;
+    governor_journal().searched(search);
     if (!bid) {
         return 0;
     }
@@ -584,6 +609,7 @@ void reference_governor_t::check_farming(reference_playthrough_t& ref) {
     if (_day < _next_farm_day || city_population().current <= 0) {
         return;
     }
+    governor_journal().why({{"pop", city_population().current}, {"food_months", city_resource().food_supply_months}});
     if (farming.wants_camp() && affordable(BUILDING_WORK_CAMP, _rules.farming.funds)) {
         const tile2i center = governor_farming_t::farmland_center(_rules.farming.farms);
         _next_farm_day = _day + _rules.farming.days;
@@ -617,6 +643,8 @@ void reference_governor_t::check_farming(reference_playthrough_t& ref) {
 }
 
 void reference_governor_t::refuse(reference_playthrough_t& ref, pcstr rule, e_building_type type) const {
+    governor_journal().why({{"sites", _sites}});
+    governor_journal().detail(city_planner().warning().c_str());
     report(ref, rule, "no_site %s sites=%d %s", e_building_type_tokens.name(type), _sites,
       city_planner().warning().c_str());
 }
@@ -647,6 +675,8 @@ void reference_governor_t::check_town(reference_playthrough_t& ref) {
         if (standing >= wanted) {
             continue;
         }
+        governor_journal_t::scope_t scope(e_journal_rule_town, type,
+          {{"people", people}, {"wanted", wanted}, {"standing", standing}});
         for (const bool off_works : {true, false}) {
             if (place_linked(ref,
                   {type, center, _rules.town.radius, _rules.town.link, _rules.town.link_cost, {}, {}, off_works})) {
@@ -682,6 +712,8 @@ void reference_governor_t::check_hamlets(reference_playthrough_t& ref) {
     if (!lonely) {
         return;
     }
+    governor_journal().why({{"for", e_building_type_tokens.name(lonely->type), "BUILDING_"}, {"x", lonely->tile.x()},
+      {"y", lonely->tile.y()}});
     const placement_t wish{BUILDING_HOUSE_VACANT_LOT, lonely->tile, _rules.town.hamlet_radius, 0, 1};
     const int bid = place_linked(ref, wish);
     const bool placed = bid > 0;

@@ -13,6 +13,7 @@
 #include "core/vec2i.h"
 #include "core/xvalue.h"
 #include "game/game_config.h"
+#include "game/governor_journal.h"
 #include "io/gamestate/boilerplate.h"
 #include "game/game_system.h"
 #include "js/js.h"
@@ -969,6 +970,7 @@ int run_js_tests() {
 
     GamestateIO::set_replay_autosave(false);
     game_features::gameopt_monthly_autosave.set(false);
+    governor_journal().set_forced(true);
     const game_features::snapshot_t features_at_start = game_features::snapshot();
 
     int passed = 0;

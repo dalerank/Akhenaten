@@ -17,6 +17,7 @@
 #include "empire/empire.h"
 #include "figure/figure.h"
 #include "figuretype/figure_trader_ship.h"
+#include "game/governor_journal.h"
 #include "game/reference_playthrough.h"
 #include "grid/building.h"
 #include "grid/grid.h"
@@ -129,6 +130,8 @@ bool reference_governor_t::open_partner(reference_playthrough_t& ref, int id) {
     const xstring err = ref.open_trade(row);
     report(ref, "works", "opened city=%d cost=%d funds=%d %s", id, (int)city->cost_to_open, city_finance().treasury(),
       err.c_str());
+    governor_journal().act(e_journal_rule_works, "open_route",
+      {{"city", id}, {"cost", (int)city->cost_to_open}, {"funds", city_finance().treasury()}, {"error", err.c_str()}});
     return true;
 }
 
@@ -140,6 +143,8 @@ bool reference_governor_t::trade_in(reference_playthrough_t& ref, pcstr action, 
     const xstring err = ref.set_trade(row);
     if (!err.empty()) {
         report(ref, "works", "%s %s failed %s", action, resource_name(resource).c_str(), err.c_str());
+        governor_journal().act(e_journal_rule_trade, "trade_failed",
+          {{"action", action}, {"resource", resource_name(resource).c_str()}, {"error", err.c_str()}});
     }
     return err.empty();
 }
@@ -196,6 +201,9 @@ void reference_governor_t::choose_works(reference_playthrough_t& ref) {
                 if (!_savings) {
                     report(ref, "works", "saves %d for %s funds=%d", cost + _rules.works.funds,
                       e_building_type_tokens.name(chain.producer), funds);
+                    governor_journal().act(e_journal_rule_works, "save_for",
+                      {{"producer", e_building_type_tokens.name(chain.producer), "BUILDING_"},
+                        {"savings", cost + _rules.works.funds}, {"funds", funds}});
                 }
                 _savings = cost + _rules.works.funds;
                 return;
@@ -205,6 +213,10 @@ void reference_governor_t::choose_works(reference_playthrough_t& ref) {
             report(ref, "works", "chose %s income=%d opening=%d buyer=%d seller=%d home=%d pop=%d unemployment=%d",
               e_building_type_tokens.name(chain.producer), chain.income, chain.opening, chain.buyer, chain.seller,
               (int)for_home, city_population().current, city_labor().unemployment_percentage);
+            governor_journal().act(e_journal_rule_works, "choose",
+              {{"producer", e_building_type_tokens.name(chain.producer), "BUILDING_"}, {"income", chain.income},
+                {"opening", chain.opening}, {"buyer", chain.buyer}, {"seller", chain.seller}, {"home", (int)for_home},
+                {"pop", city_population().current}, {"unemployment", city_labor().unemployment_percentage}});
             return;
         }
     }
@@ -347,6 +359,9 @@ bool reference_governor_t::build_chain(reference_playthrough_t& ref, e_resource 
     _works = chain;
     _works.feeds = feeds;
     report(ref, "goal", "chose %s for %s", e_building_type_tokens.name(producer), resource_name(resource).c_str());
+    governor_journal().act(e_journal_rule_goal, "choose",
+      {{"producer", e_building_type_tokens.name(producer), "BUILDING_"},
+        {"resource", resource_name(resource).c_str()}});
     return true;
 }
 
@@ -393,6 +408,8 @@ bool reference_governor_t::chase_goal(reference_playthrough_t& ref) {
         const int stock = std::max(goal.amount, _rules.works.import_stock);
         if (trade_in(ref, "import", goal.resource, stock)) {
             report(ref, "goal", "import %s stock=%d", resource_name(goal.resource).c_str(), stock);
+            governor_journal().act(e_journal_rule_goal, "import",
+              {{"resource", resource_name(goal.resource).c_str()}, {"stock", stock}});
         }
         return true;
     }
@@ -438,6 +455,9 @@ bool reference_governor_t::build_exports(reference_playthrough_t& ref) {
     _works = wanted;
     report(ref, "works", "export capacity %s for %s", e_building_type_tokens.name(wanted.producer),
       resource_name(wanted.product).c_str());
+    governor_journal().act(e_journal_rule_works, "export_capacity",
+      {{"producer", e_building_type_tokens.name(wanted.producer), "BUILDING_"},
+        {"resource", resource_name(wanted.product).c_str()}});
     return true;
 }
 
@@ -470,6 +490,9 @@ bool reference_governor_t::sell_surplus(reference_playthrough_t& ref) {
         if (trade_in(ref, "export", resource, keep)) {
             report(ref, "works", "export %s keep=%d stock=%d", resource_name(resource).c_str(), keep,
               city_resource().yards_stored(resource));
+            governor_journal().act(e_journal_rule_works, "export",
+              {{"resource", resource_name(resource).c_str()}, {"keep", keep},
+                {"stock", city_resource().yards_stored(resource)}});
         }
         return true;
     }
@@ -542,6 +565,7 @@ void reference_governor_t::check_works(reference_playthrough_t& ref) {
 }
 
 void reference_governor_t::bar_works(reference_playthrough_t& ref, pcstr why) {
+    governor_journal().detail(why);
     report(ref, "works", "%s for %s sites=%d %s", why, e_building_type_tokens.name(_works.producer), _sites,
       city_planner().warning().c_str());
     if (_works_barred.size() == _works_barred.capacity()) {

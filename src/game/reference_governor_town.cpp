@@ -3,6 +3,7 @@
 #include "building/building_static_params.h"
 #include "city/city_finance.h"
 #include "city/city_population.h"
+#include "game/governor_journal.h"
 #include "game/reference_playthrough.h"
 #include "scenario/scenario.h"
 
@@ -19,6 +20,7 @@ bool reference_governor_t::build_road(reference_playthrough_t& ref, const govern
     row.y2 = road.to.y();
     const xstring err = ref.place_road(row);
     ref.exit_build_mode();
+    governor_journal().placed(BUILDING_ROAD, road.from, err.empty());
     ref._built_today |= err.empty();
     report(ref, "road", "%s for %s from %d,%d to %d,%d", err.empty() ? "placed" : err.c_str(), reason, row.x, row.y,
       row.x2, row.y2);
@@ -76,6 +78,7 @@ bool reference_governor_t::lay_decor(reference_playthrough_t& ref, e_building_ty
     row.h = strip.back().y() - strip.front().y() + 1;
     const xstring err = ref.place_decor(row);
     ref.exit_build_mode();
+    governor_journal().placed(type, strip.front(), err.empty());
     ref._built_today |= err.empty();
     report(ref, "decor", "%s %s at %d,%d %dx%d funds=%d", err.empty() ? "placed" : err.c_str(),
       e_building_type_tokens.name(type), row.x, row.y, row.w, row.h, city_finance().treasury());

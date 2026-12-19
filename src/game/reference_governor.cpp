@@ -23,6 +23,7 @@
 #include "figure/figure.h"
 #include "figure/formation.h"
 #include "game/game_events.h"
+#include "game/governor_journal.h"
 #include "game/reference_playthrough.h"
 #include "grid/routing/routing.h"
 #include "scenario/invasion_auto_resolve.h"
@@ -159,6 +160,8 @@ void reference_governor_t::cover_damage(reference_playthrough_t& ref, const dama
     if (covered(damage.tile, type, radius)) {
         return;
     }
+    governor_journal_t::scope_t scope(e_journal_rule_damage, type,
+      {{"fire", damage.fire}, {"x", damage.tile.x()}, {"y", damage.tile.y()}});
     const int bid = place_close(ref, type, damage.tile, _rules.place_radius);
     if (bid) {
         const tile2i placed = building_get(bid)->tile;
@@ -215,10 +218,12 @@ void reference_governor_t::check_funds(reference_playthrough_t& ref) {
         _imports_paused = true;
         ref.pause_imports(true);
         report(ref, "funds", "paused imports funds=%d", funds);
+        governor_journal().act(e_journal_rule_funds, "pause_imports", {{"funds", funds}});
     } else if (_imports_paused && funds >= _rules.import_resume_above) {
         _imports_paused = false;
         ref.pause_imports(false);
         report(ref, "funds", "resumed imports funds=%d", funds);
+        governor_journal().act(e_journal_rule_funds, "resume_imports", {{"funds", funds}});
     }
 }
 
@@ -240,6 +245,8 @@ void reference_governor_t::check_labour(reference_playthrough_t& ref) {
     const xstring row = ref.release_reserve("housing");
     if (!row.empty()) {
         report(ref, "shortage", "released %s unfilled=%d", row.c_str(), labor.workers_needed);
+        governor_journal().act(e_journal_rule_labour, "release_housing",
+          {{"row", row.c_str()}, {"unfilled", labor.workers_needed}});
     }
 }
 
@@ -258,6 +265,8 @@ void reference_governor_t::check_jobs(reference_playthrough_t& ref) {
     if (!row.empty()) {
         report(ref, "jobs", "released %s unemployment=%d funds=%d", row.c_str(), unemployment,
           (int)city_finance().treasury());
+        governor_journal().act(e_journal_rule_jobs, "release_jobs",
+          {{"row", row.c_str()}, {"unemployment", unemployment}, {"funds", city_finance().treasury()}});
     }
 }
 
@@ -284,6 +293,7 @@ void reference_governor_t::check_labor_focus(reference_playthrough_t& ref) {
         events::emit(event_player_set_labor_priority{category, focus ? rank : 0});
     }
     report(ref, "labour", "%s missing=%d%%", focus ? "focus" : "no focus", missing);
+    governor_journal().act(e_journal_rule_labour, focus ? "focus" : "no_focus", {{"missing", missing}});
 }
 
 void reference_governor_t::check_defense(reference_playthrough_t& ref) {
@@ -314,6 +324,7 @@ void reference_governor_t::check_defense(reference_playthrough_t& ref) {
             if (!m->is_at_fort) {
                 events::emit(event_player_formation_return_home{m->id});
                 report(ref, "defend", "company %d back to fort", m->batalion_id);
+                governor_journal().act(e_journal_rule_defend, "recall", {{"company", m->batalion_id}});
             }
         }
         return;
@@ -329,6 +340,8 @@ void reference_governor_t::check_defense(reference_playthrough_t& ref) {
                 if (!m->is_at_fort) {
                     events::emit(event_player_formation_return_home{m->id});
                     report(ref, "defend", "company %d back to fort, morale %d", m->batalion_id, m->morale);
+                    governor_journal().act(e_journal_rule_defend, "rest",
+                      {{"company", m->batalion_id}, {"morale", m->morale}});
                 }
             }
             continue;
@@ -362,6 +375,8 @@ void reference_governor_t::check_defense(reference_playthrough_t& ref) {
         }
         events::emit(event_player_formation_move_to{m->id, target});
         report(ref, "defend", "company %d sent at %d,%d", m->batalion_id, target.x(), target.y());
+        governor_journal().act(e_journal_rule_defend, "send",
+          {{"company", m->batalion_id}, {"x", target.x()}, {"y", target.y()}, {"distance", best}});
     }
 }
 
@@ -484,6 +499,9 @@ void reference_governor_t::check_trade(reference_playthrough_t& ref) {
             if (_trade_candidate_months >= std::max(1, _rules.trade_hold_months)) {
                 report(ref, "trade", "priority %s -> %s starving_houses=%d", resource_name(_trade_focus).c_str(),
                   resource_name(focus).c_str(), city_houses().missing.food);
+                governor_journal().act(e_journal_rule_trade, "priority",
+                  {{"from", resource_name(_trade_focus).c_str()}, {"to", resource_name(focus).c_str()},
+                    {"starving_houses", city_houses().missing.food}});
                 _trade_focus = focus;
                 _trade_candidate_months = 0;
             }
@@ -604,6 +622,7 @@ void reference_governor_t::place_service(reference_playthrough_t& ref, const nee
     const e_building_type type = need.type;
     const tile2i center = need_center(need);
     const int radius = _rules.zones.empty() ? _rules.services_radius / 2 : _rules.services_radius;
+    governor_journal().why({{"houses", need.houses}, {"zone", need.zone}});
     const int bid = ref.place_near(type, center, radius, "services", true);
     bool known = false;
     for (placed_t& placed : _placed) {
@@ -646,10 +665,14 @@ void reference_governor_t::check_services(reference_playthrough_t& ref) {
         place_service(ref, *tax);
         return;
     }
-    if (city_finance().treasury() < _rules.services_min_funds) {
+    const need_t* best = pick_need(needs, 1);
+    if (best && city_finance().treasury() < _rules.services_min_funds) {
+        governor_journal().want(best->type);
+        governor_journal().why({{"funds", city_finance().treasury()}, {"min_funds", _rules.services_min_funds}});
+        governor_journal().outcome(e_journal_outcome_no_funds);
         return;
     }
-    if (const need_t* best = pick_need(needs, 1)) {
+    if (best) {
         place_service(ref, *best);
     }
 }
@@ -672,6 +695,8 @@ void reference_governor_t::check_camps(reference_playthrough_t& ref) {
     if (!site) {
         return;
     }
+    governor_journal().why(
+      {{"unemployment", city_labor().unemployment_percentage}, {"camps", _camps}, {"max", _rules.camps_max}});
     const int bid = ref.place_near(BUILDING_WORK_CAMP, site->tile, _rules.camps_radius, "", true);
     if (!bid) {
         report(ref, "camps", "no_site near %d,%d", site->tile.x(), site->tile.y());
@@ -703,6 +728,8 @@ void reference_governor_t::check_mood(reference_playthrough_t& ref) {
             _tax_day = _day;
             report(ref, "mood", "high mood=%d funds=%d tax %d -> %d", sentiment.value, finance.treasury(), rate,
               rate + step);
+            governor_journal().act(e_journal_rule_mood, "raise_tax",
+              {{"mood", sentiment.value}, {"funds", finance.treasury()}, {"from", rate}, {"to", rate + step}});
         }
         return;
     }
@@ -718,6 +745,8 @@ void reference_governor_t::check_mood(reference_playthrough_t& ref) {
             _tax_dir = -1;
             _tax_day = _day;
             report(ref, "mood", "taxes mood=%d tax %d -> %d", sentiment.value, rate, rate - step);
+            governor_journal().act(e_journal_rule_mood, "lower_tax",
+              {{"mood", sentiment.value}, {"from", rate}, {"to", rate - step}});
             return;
         }
         break;
@@ -727,6 +756,9 @@ void reference_governor_t::check_mood(reference_playthrough_t& ref) {
             events::emit(event_finance_change_wages{raise});
             report(ref, "mood", "wages mood=%d wages %d -> %d kingdom=%d", sentiment.value, (int)finance.wages,
               (int)finance.wages + raise, (int)finance.wages_kingdome);
+            governor_journal().act(e_journal_rule_mood, "raise_wages",
+              {{"mood", sentiment.value}, {"from", (int)finance.wages}, {"to", (int)finance.wages + raise},
+                {"kingdom", (int)finance.wages_kingdome}});
             return;
         }
         break;
@@ -734,11 +766,16 @@ void reference_governor_t::check_mood(reference_playthrough_t& ref) {
         _jobs_relaxed_until = _day + rules.jobs_days;
         report(ref, "mood", "jobs mood=%d unemployment=%d relax until day %d", sentiment.value,
           (int)city_labor().unemployment_percentage, _jobs_relaxed_until);
+        governor_journal().act(e_journal_rule_mood, "relax_jobs",
+          {{"mood", sentiment.value}, {"unemployment", city_labor().unemployment_percentage},
+            {"until", _jobs_relaxed_until}});
         return;
     default:
         break;
     }
     report(ref, "mood", "cause=%d mood=%d no action", (int)sentiment.low_mood_cause, sentiment.value);
+    governor_journal().act(e_journal_rule_mood, "no_action",
+      {{"cause", (int)sentiment.low_mood_cause}, {"mood", sentiment.value}});
 }
 
 void reference_governor_t::start_tax(reference_playthrough_t& ref) {
@@ -748,6 +785,7 @@ void reference_governor_t::start_tax(reference_playthrough_t& ref) {
     }
     events::emit(event_finance_change_tax{_rules.tax_min - rate});
     report(ref, "tax", "rate %d -> %d at start", rate, _rules.tax_min);
+    governor_journal().act(e_journal_rule_tax, "start_tax", {{"from", rate}, {"to", _rules.tax_min}});
 }
 
 void reference_governor_t::check_tax(reference_playthrough_t& ref) {
@@ -765,6 +803,7 @@ void reference_governor_t::check_tax(reference_playthrough_t& ref) {
     if (delta) {
         events::emit(event_finance_change_tax{delta});
         report(ref, "tax", "rate %d -> %d funds=%d", rate, rate + delta, funds);
+        governor_journal().act(e_journal_rule_tax, "set_tax", {{"from", rate}, {"to", rate + delta}, {"funds", funds}});
     }
 }
 
@@ -783,6 +822,10 @@ bool reference_governor_t::relieve_people(reference_playthrough_t& ref) {
     report(ref, "people", "mood=%d unfilled=%d empty_houses=%d tax %d -> %d wages %d -> %d", city_sentiment().value,
       city_labor().workers_needed, governor_care_t::empty_houses(), (int)city_taxes().tax_percentage,
       (int)city_taxes().tax_percentage - tax, (int)city_finance().wages, (int)city_finance().wages + wages);
+    governor_journal().act(tax ? e_journal_rule_tax : e_journal_rule_wages, tax ? "relieve_tax" : "relieve_wages",
+      {{"mood", city_sentiment().value}, {"unfilled", city_labor().workers_needed},
+        {"empty_houses", governor_care_t::empty_houses()}, {"tax", (int)city_taxes().tax_percentage},
+        {"tax_change", -tax}, {"wages", (int)city_finance().wages}, {"wages_change", wages}});
     return true;
 }
 
@@ -793,6 +836,9 @@ void reference_governor_t::check_salary(reference_playthrough_t& ref) {
     }
     report(ref, "salary", "rank %d -> %d kingdom=%d savings=%d funds=%d", (int)city_kingdome().salary_rank, rank,
       (int)city_kingdome().rating, (int)city_kingdome().personal_savings, city_finance().treasury());
+    governor_journal().act(e_journal_rule_salary, "set_salary",
+      {{"from", (int)city_kingdome().salary_rank}, {"to", rank}, {"kingdom", (int)city_kingdome().rating},
+        {"savings", (int)city_kingdome().personal_savings}, {"funds", city_finance().treasury()}});
     events::emit(event_player_set_salary{rank});
 }
 
@@ -808,11 +854,14 @@ void reference_governor_t::check_square(reference_playthrough_t& ref) {
     };
     if (!care.find_square(kept, corner)) {
         report(ref, "square", "no_site");
+        governor_journal().want(BUILDING_FESTIVAL_SQUARE);
+        governor_journal().outcome(e_journal_outcome_no_site);
         return;
     }
     const bool built = care.build_square(corner);
     ref.exit_build_mode();
     ref._built_today |= built;
+    governor_journal().placed(BUILDING_FESTIVAL_SQUARE, corner, built);
     report(ref, "square", "%s at %d,%d", built ? "placed" : "refused", corner.x(), corner.y());
 }
 
@@ -823,6 +872,9 @@ void reference_governor_t::check_gods(reference_playthrough_t& ref) {
         care.hold_festival(festival);
         report(ref, "festival", "for %s god_mood=%d mood=%d", e_god_tokens.name(festival),
           (int)city_gods().gods[festival].mood, city_sentiment().value);
+        governor_journal().act(e_journal_rule_festival, "festival",
+          {{"god", e_god_tokens.name(festival), "GOD_"}, {"god_mood", (int)city_gods().gods[festival].mood},
+            {"mood", city_sentiment().value}});
     }
     const e_god neglected = _day >= _next_temple_day ? care.neglected_god() : GOD_UNKNOWN;
     if (neglected == GOD_UNKNOWN) {
@@ -830,6 +882,8 @@ void reference_governor_t::check_gods(reference_playthrough_t& ref) {
     }
     _next_temple_day = _day + _rules.care.retry_days;
     const e_building_type temple = city_gods().gods[neglected].static_params().temple_type;
+    governor_journal().why({{"god", e_god_tokens.name(neglected), "GOD_"},
+      {"god_mood", (int)city_gods().gods[neglected].mood}, {"coverage", city_gods().coverage_avg(neglected)}});
     const int bid = place_close(ref, temple, city_center(), _rules.care.square_radius);
     report(ref, "gods", "%s %s god_mood=%d coverage=%d", bid ? "placed" : "no_site",
       e_building_type_tokens.name(temple), (int)city_gods().gods[neglected].mood, city_gods().coverage_avg(neglected));
@@ -842,6 +896,7 @@ void reference_governor_t::check_health(reference_playthrough_t& ref) {
     const governor_care_t care(_rules.care);
     const governor_care_t::sick_house_t bare = care.uncovered_houses();
     if (bare.healer != BUILDING_NONE) {
+        governor_journal().why({{"houses", bare.risk}});
         const int bid = place_close(ref, bare.healer, bare.tile, _rules.care.cover_radius);
         _next_health_day = _day + (bid ? _rules.care.health_days : _rules.care.retry_days);
         report(ref, "health", "%s %s for %d houses near %d,%d", bid ? "placed" : "no_site",
@@ -852,6 +907,7 @@ void reference_governor_t::check_health(reference_playthrough_t& ref) {
     if (sick.healer == BUILDING_NONE) {
         return;
     }
+    governor_journal().why({{"risk", sick.risk}});
     const int bid = place_close(ref, sick.healer, sick.tile, _rules.care.health_radius);
     _next_health_day = _day + (bid ? _rules.care.health_days : _rules.care.retry_days);
     report(ref, "health", "%s %s for house at %d,%d risk=%d", bid ? "placed" : "no_site",
@@ -867,6 +923,7 @@ void reference_governor_t::check_monument_export(reference_playthrough_t& ref) {
     if (supplied != _monument_supplied) {
         _monument_supplied = supplied;
         report(ref, "monument", "%s funds=%d", supplied ? "supply" : "export", funds);
+        governor_journal().act(e_journal_rule_monument, supplied ? "supply" : "export", {{"funds", funds}});
     }
     const svector<e_resource, 8>& asked = _requests.wanted();
     for (size_t i = 0; i < ref._data.plan.size(); ++i) {
@@ -887,6 +944,8 @@ void reference_governor_t::check_requests(reference_playthrough_t& ref) {
         care.send_gift();
         report(ref, "gift", "kingdom=%d savings=%d", (int)city_kingdome().rating,
           (int)city_kingdome().personal_savings);
+        governor_journal().act(e_journal_rule_gifts, "gift",
+          {{"kingdom", (int)city_kingdome().rating}, {"savings", (int)city_kingdome().personal_savings}});
     }
     const svector<e_resource, 8> before = _requests.wanted();
     const e_resource sent = _requests.answer(_rules.care);
@@ -897,6 +956,8 @@ void reference_governor_t::check_requests(reference_playthrough_t& ref) {
     }
     if (sent != RESOURCE_NONE) {
         report(ref, "request", "sent %s kingdom=%d", resource_name(sent).c_str(), (int)city_kingdome().rating);
+        governor_journal().act(e_journal_rule_requests, "send",
+          {{"resource", resource_name(sent).c_str()}, {"kingdom", (int)city_kingdome().rating}});
     }
     const governor_producer_site_t site
       = _day >= _next_request_day ? _requests.missing_producer(_rules.care) : governor_producer_site_t{};
@@ -904,6 +965,7 @@ void reference_governor_t::check_requests(reference_playthrough_t& ref) {
         return;
     }
     _next_request_day = _day + _rules.care.retry_days;
+    governor_journal().why({{"resource", resource_name(site.resource).c_str()}});
     const int bid = _districts.planned()
                       ? place_works(ref, site.producer, site.center)
                       : ref.place_near(site.producer, site.center, _rules.care.request_radius, "", true);
@@ -921,6 +983,9 @@ void reference_governor_t::check_damage(reference_playthrough_t& ref) {
 
 void reference_governor_t::build_site(reference_playthrough_t& ref, e_building_type type, tile2i center, int radius,
   int& next_day, int days) {
+    governor_journal().why(
+      {{"pop", city_population().current}, {"target", governor_site_t(_rules.site).population_target()},
+        {"room", city_population().room_in_houses}, {"food_months", city_resource().food_supply_months}});
     const int bid = ref.place_near(type, center, radius, "", true);
     if (!bid && _rules.site.road_reach && type != BUILDING_HOUSE_VACANT_LOT) {
         const int size = building_static_params::get(type).building_size;
@@ -1024,25 +1089,53 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
     const auto& goals = _rules.works.goals;
     while (_goal < (int)goals.size() && city_resource().yards_stored(goals[_goal].resource) >= goals[_goal].amount) {
         report(ref, "goal", "reached %s %d", resource_name(goals[_goal].resource).c_str(), goals[_goal].amount);
+        governor_journal().act(e_journal_rule_goal, "reached",
+          {{"resource", resource_name(goals[_goal].resource).c_str()}, {"amount", goals[_goal].amount}});
         ++_goal;
     }
     using job = void (reference_governor_t::*)(reference_playthrough_t&);
-    static constexpr job jobs[] = {&reference_governor_t::check_services, &reference_governor_t::check_camps,
-      &reference_governor_t::check_square, &reference_governor_t::check_gods, &reference_governor_t::check_health,
-      &reference_governor_t::check_requests, &reference_governor_t::check_damage, &reference_governor_t::check_losses,
-      &reference_governor_t::check_supply, &reference_governor_t::check_districts, &reference_governor_t::check_farming,
-      &reference_governor_t::check_town, &reference_governor_t::check_hamlets, &reference_governor_t::check_workforce,
-      &reference_governor_t::keep_works, &reference_governor_t::check_works, &reference_governor_t::guard_works,
-      &reference_governor_t::check_roads, &reference_governor_t::check_street, &reference_governor_t::check_food,
-      &reference_governor_t::check_income, &reference_governor_t::check_housing, &reference_governor_t::check_beauty};
-    check_army(ref);
-    for (const job run : jobs) {
+    struct job_t {
+        job run;
+        e_journal_rule rule;
+    };
+    static constexpr job_t jobs[] = {{&reference_governor_t::check_services, e_journal_rule_services},
+      {&reference_governor_t::check_camps, e_journal_rule_camps},
+      {&reference_governor_t::check_square, e_journal_rule_square},
+      {&reference_governor_t::check_gods, e_journal_rule_gods},
+      {&reference_governor_t::check_health, e_journal_rule_health},
+      {&reference_governor_t::check_requests, e_journal_rule_requests},
+      {&reference_governor_t::check_damage, e_journal_rule_damage},
+      {&reference_governor_t::check_losses, e_journal_rule_repair},
+      {&reference_governor_t::check_supply, e_journal_rule_supply},
+      {&reference_governor_t::check_districts, e_journal_rule_districts},
+      {&reference_governor_t::check_farming, e_journal_rule_farming},
+      {&reference_governor_t::check_town, e_journal_rule_town},
+      {&reference_governor_t::check_hamlets, e_journal_rule_hamlets},
+      {&reference_governor_t::check_workforce, e_journal_rule_workforce},
+      {&reference_governor_t::keep_works, e_journal_rule_keep_works},
+      {&reference_governor_t::check_works, e_journal_rule_works},
+      {&reference_governor_t::guard_works, e_journal_rule_guard_works},
+      {&reference_governor_t::check_roads, e_journal_rule_roads},
+      {&reference_governor_t::check_street, e_journal_rule_street},
+      {&reference_governor_t::check_food, e_journal_rule_food},
+      {&reference_governor_t::check_income, e_journal_rule_income},
+      {&reference_governor_t::check_housing, e_journal_rule_housing},
+      {&reference_governor_t::check_beauty, e_journal_rule_beauty}};
+    {
+        governor_journal_t::scope_t scope(e_journal_rule_army);
+        check_army(ref);
+    }
+    for (const job_t& entry : jobs) {
         if (one_building_per_day() && ref.built_today()) {
             break;
         }
-        (this->*run)(ref);
+        governor_journal_t::scope_t scope(entry.rule);
+        (this->*entry.run)(ref);
     }
-    check_ruins(ref);
+    {
+        governor_journal_t::scope_t scope(e_journal_rule_ruins);
+        check_ruins(ref);
+    }
     check_funds(ref);
     check_labour(ref);
     check_jobs(ref);

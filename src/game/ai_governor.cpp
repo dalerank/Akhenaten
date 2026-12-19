@@ -25,6 +25,7 @@
 #include "figure/formation.h"
 #include "game/ai_governor_chunks.h"
 #include "game/game_events.h"
+#include "game/governor_journal.h"
 #include "game/mission.h"
 #include "game/simulation.h"
 #include "game/simulation_time.h"
@@ -62,6 +63,7 @@ void ANK_REGISTER_APPLICATION_MODULE(register_ai_governor_system) {
 }
 
 void ai_governor_t::reset() {
+    governor_journal().close(governor_journal_t::e_owner_city);
     _active = false;
     _settings_pending = true;
     _last_day = -1;
@@ -142,6 +144,7 @@ void ai_governor_t::set_active(bool active) {
     _active = active;
     if (!active) {
         _requests.release();
+        governor_journal().close(governor_journal_t::e_owner_city);
     }
     report("%s", active ? "on" : "off");
 }
@@ -183,6 +186,7 @@ bool ai_governor_t::place_at(e_building_type type, tile2i tile) {
 
 tile2i ai_governor_t::place_near(e_building_type type, tile2i center, int radius) {
     const int size = std::max(1, (int)building_static_params::get(type).building_size);
+    journal_search_t search{type, center, radius};
     for (int ring = 0; ring <= radius; ++ring) {
         for (int dy = -ring; dy <= ring; ++dy) {
             for (int dx = -ring; dx <= ring; ++dx) {
@@ -190,15 +194,24 @@ tile2i ai_governor_t::place_near(e_building_type type, tile2i center, int radius
                     continue;
                 }
                 const tile2i tile(center.x() + dx, center.y() + dy);
-                if (!map_grid_is_inside(tile, vec2i{size, size}) || !map_has_road_access(tile, size)) {
+                if (!map_grid_is_inside(tile, vec2i{size, size})) {
+                    ++search.off_map;
                     continue;
                 }
+                if (!map_has_road_access(tile, size)) {
+                    ++search.no_road;
+                    continue;
+                }
+                ++search.tried;
                 if (place_at(type, tile)) {
+                    search.placed = tile;
+                    governor_journal().searched(search);
                     return tile;
                 }
             }
         }
     }
+    governor_journal().searched(search);
     return tile2i::invalid;
 }
 
@@ -222,6 +235,7 @@ void ai_governor_t::clear_ruins() {
     if (!_settings.clear_ruins || !can_spend(false)) {
         return;
     }
+    governor_journal_t::scope_t scope(e_journal_rule_ruins);
     int cleared = 0;
     for (int y = 0; y < map_grid_height() && cleared < _settings.ruins_per_day; ++y) {
         for (int x = 0; x < map_grid_width() && cleared < _settings.ruins_per_day; ++x) {
@@ -239,6 +253,7 @@ void ai_governor_t::clear_ruins() {
             planner.construction_finalize();
             if (!map_terrain_is(tile, TERRAIN_RUBBLE)) {
                 ++cleared;
+                governor_journal().placed(BUILDING_CLEAR_LAND, tile, true);
                 report("cleared ruin at %d,%d", x, y);
             }
         }
@@ -278,6 +293,8 @@ void ai_governor_t::cover_risks(bool fire) {
         if (!enter_build_mode(cover)) {
             return;
         }
+        governor_journal_t::scope_t scope(e_journal_rule_damage, cover,
+          {{"fire", fire}, {"x", site.x()}, {"y", site.y()}});
         const tile2i placed = place_near(cover, site, _settings.place_radius);
         pcstr what = e_building_type_tokens.name(cover);
         if (placed.valid()) {
@@ -314,6 +331,9 @@ void ai_governor_t::build_housing() {
     if (houses.empty() || !enter_build_mode(BUILDING_HOUSE_VACANT_LOT)) {
         return;
     }
+    governor_journal_t::scope_t scope(e_journal_rule_housing, BUILDING_HOUSE_VACANT_LOT,
+      {{"pop", population.current}, {"target", _settings.target_population}, {"room", population.room_in_houses},
+        {"unemployment", labor.unemployment_percentage}});
 
     int placed = 0;
     for (size_t i = 0; i < houses.size() && placed < _settings.lots_per_day && can_spend(false); ++i) {
@@ -433,6 +453,8 @@ void ai_governor_t::serve_needs() {
             continue;
         }
         ++placed;
+        governor_journal_t::scope_t scope(e_journal_rule_services, site.type,
+          {{"x", site.tile.x()}, {"y", site.tile.y()}, {"urgent", site.urgent}, {"order", site.order}});
         const tile2i tile = place_near(site.type, site.tile, std::min(_settings.place_radius, site.radius));
         pcstr what = e_building_type_tokens.name(site.type);
         if (tile.valid()) {
@@ -480,6 +502,8 @@ void ai_governor_t::grow_food() {
             continue;
         }
         _next_farm_day = day + _settings.farm_days;
+        governor_journal_t::scope_t scope(e_journal_rule_food, farm,
+          {{"food_months", resources.food_supply_months}, {"target_months", _settings.food_months}});
         const tile2i tile = place_near(farm, center, _settings.farm_radius);
         pcstr what = e_building_type_tokens.name(farm);
         if (tile.valid()) {
@@ -521,6 +545,7 @@ void ai_governor_t::defend() {
             if (!m->is_at_fort && m->standard_tile != m->home) {
                 events::emit(event_player_formation_return_home{m->id});
                 report("company %d back to fort at %d,%d", m->batalion_id, m->home.x(), m->home.y());
+                governor_journal().act(e_journal_rule_defend, "recall", {{"company", m->batalion_id}});
             }
         }
         return;
@@ -561,6 +586,8 @@ void ai_governor_t::defend() {
         events::emit(event_player_formation_move_to{m->id, target->tile});
         report("company %d sent at enemy formation %d at %d,%d", m->batalion_id, target->id, target->tile.x(),
           target->tile.y());
+        governor_journal().act(e_journal_rule_defend, "send",
+          {{"company", m->batalion_id}, {"x", target->tile.x()}, {"y", target->tile.y()}, {"distance", best}});
     }
     if (!any_target && !_reported_no_army) {
         _reported_no_army = true;
@@ -583,6 +610,10 @@ bool ai_governor_t::relieve_people() {
     report("mood %d, %d workers missing, %d empty houses: tax %d%% -> %d%%, wages %d -> %d", city_sentiment().value,
       city_labor().workers_needed, governor_care_t::empty_houses(), (int)city_taxes().tax_percentage,
       (int)city_taxes().tax_percentage - tax, (int)city_finance().wages, (int)city_finance().wages + wages);
+    governor_journal().act(tax ? e_journal_rule_tax : e_journal_rule_wages, tax ? "relieve_tax" : "relieve_wages",
+      {{"mood", city_sentiment().value}, {"unfilled", city_labor().workers_needed},
+        {"empty_houses", governor_care_t::empty_houses()}, {"tax", (int)city_taxes().tax_percentage},
+        {"tax_change", -tax}, {"wages", (int)city_finance().wages}, {"wages_change", wages}});
     return true;
 }
 
@@ -596,6 +627,9 @@ void ai_governor_t::hold_festivals() {
         care.hold_festival(god);
         report("festival for %s, god mood %d, city mood %d", e_god_tokens.name(god), (int)city_gods().gods[god].mood,
           city_sentiment().value);
+        governor_journal().act(e_journal_rule_festival, "festival",
+          {{"god", e_god_tokens.name(god), "GOD_"}, {"god_mood", (int)city_gods().gods[god].mood},
+            {"mood", city_sentiment().value}});
     }
 }
 
@@ -606,13 +640,16 @@ void ai_governor_t::please_gods() {
     const int day = simtime().absolute_day(true);
     const governor_care_t care(_settings.care);
     if (day >= _next_square_day && care.wants_square()) {
+        governor_journal_t::scope_t scope(e_journal_rule_square, BUILDING_FESTIVAL_SQUARE);
         _next_square_day = day + _settings.care.retry_days;
         tile2i corner;
         if (care.find_square([](tile2i) { return false; }, corner)) {
             const bool built = care.build_square(corner);
+            governor_journal().placed(BUILDING_FESTIVAL_SQUARE, corner, built);
             report("festival square %s at %d,%d", built ? "placed" : "refused", corner.x(), corner.y());
         } else {
             report("no site for a festival square");
+            governor_journal().outcome(e_journal_outcome_no_site);
         }
         return;
     }
@@ -625,6 +662,9 @@ void ai_governor_t::please_gods() {
     if (!enter_build_mode(temple)) {
         return;
     }
+    governor_journal_t::scope_t scope(e_journal_rule_gods, temple,
+      {{"god", e_god_tokens.name(god), "GOD_"}, {"god_mood", (int)city_gods().gods[god].mood},
+        {"coverage", city_gods().coverage_avg(god)}});
     const tile2i tile = place_near(temple, governor_care_t::housing_center(), _settings.care.square_radius);
     report("%s %s, god mood %d, coverage %d", tile.valid() ? "placed" : "no site for",
       e_building_type_tokens.name(temple), (int)city_gods().gods[god].mood, city_gods().coverage_avg(god));
@@ -639,6 +679,7 @@ void ai_governor_t::heal_houses() {
     if (sick.healer == BUILDING_NONE || !enter_build_mode(sick.healer)) {
         return;
     }
+    governor_journal_t::scope_t scope(e_journal_rule_health, sick.healer, {{"risk", sick.risk}});
     const tile2i tile = place_near(sick.healer, sick.tile, _settings.care.health_radius);
     _next_health_day = day + (tile.valid() ? _settings.care.health_days : _settings.care.retry_days);
     report("%s %s for house at %d,%d, sickness risk %d", tile.valid() ? "placed" : "no site for",
@@ -653,6 +694,8 @@ void ai_governor_t::answer_requests() {
     const e_resource sent = _requests.answer(_settings.care);
     if (sent != RESOURCE_NONE) {
         report("sent %s to Pharaoh, kingdom rating %d", resource_name(sent).c_str(), (int)city_kingdome().rating);
+        governor_journal().act(e_journal_rule_requests, "send",
+          {{"resource", resource_name(sent).c_str()}, {"kingdom", (int)city_kingdome().rating}});
     }
     const int day = simtime().absolute_day(true);
     if (day < _next_request_day || !can_spend(true)) {
@@ -663,6 +706,8 @@ void ai_governor_t::answer_requests() {
         return;
     }
     _next_request_day = day + _settings.care.retry_days;
+    governor_journal_t::scope_t scope(e_journal_rule_requests, site.producer,
+      {{"resource", resource_name(site.resource).c_str()}});
     const tile2i tile = place_near(site.producer, site.center, _settings.care.request_radius);
     report("%s %s, Pharaoh asks for more %s than the city makes", tile.valid() ? "placed" : "no site for",
       e_building_type_tokens.name(site.producer), resource_name(site.resource).c_str());
@@ -691,9 +736,13 @@ void ai_governor_t::hold_treasury() {
         if (tax < max_tax) {
             events::emit(event_finance_change_tax{1});
             report("treasury %d below %d: tax %d%% -> %d%%", treasury, _settings.target_funds, tax, tax + 1);
+            governor_journal().act(e_journal_rule_tax, "raise_tax",
+              {{"funds", treasury}, {"from", tax}, {"to", tax + 1}});
         } else if (wages > 0 && wages > kingdom_wages - _settings.wage_cut) {
             events::emit(event_finance_change_wages{-1});
             report("treasury %d below %d: wages %d -> %d", treasury, _settings.target_funds, wages, wages - 1);
+            governor_journal().act(e_journal_rule_wages, "lower_wages",
+              {{"funds", treasury}, {"from", wages}, {"to", wages - 1}});
         } else {
             return;
         }
@@ -702,10 +751,14 @@ void ai_governor_t::hold_treasury() {
             events::emit(event_finance_change_wages{1});
             report("treasury %d above %d: wages %d -> %d", treasury, _settings.target_funds + _settings.funds_margin,
               wages, wages + 1);
+            governor_journal().act(e_journal_rule_wages, "raise_wages",
+              {{"funds", treasury}, {"from", wages}, {"to", wages + 1}});
         } else if (tax > finance_tax_rules.initial_tax_rate) {
             events::emit(event_finance_change_tax{-1});
             report("treasury %d above %d: tax %d%% -> %d%%", treasury, _settings.target_funds + _settings.funds_margin,
               tax, tax - 1);
+            governor_journal().act(e_journal_rule_tax, "lower_tax",
+              {{"funds", treasury}, {"from", tax}, {"to", tax - 1}});
         } else {
             return;
         }
@@ -807,14 +860,19 @@ void ai_governor_t::manage_trade() {
         if (importing && saving && !resource_is_food(r) && empire().can_import_resource(r, true)) {
             set_import(r, false);
             report("treasury %d below %d: import of %s paused", treasury, _settings.target_funds, what.c_str());
+            governor_journal().act(e_journal_rule_trade, "pause_import",
+              {{"resource", what.c_str()}, {"funds", treasury}});
             ++changes;
         } else if (needed[r] && !importing && !saving && empire().can_import_resource(r, true)) {
             set_import(r, true);
             report("importing %s as needed", what.c_str());
+            governor_journal().act(e_journal_rule_trade, "import", {{"resource", what.c_str()}});
             ++changes;
         } else if (surplus[r] && status == TRADE_STATUS_NONE && empire().can_export_resource(r, true)) {
             set_export(r, keep);
             report("exporting %s above %d, stored %d", what.c_str(), keep, stored);
+            governor_journal().act(e_journal_rule_trade, "export",
+              {{"resource", what.c_str()}, {"keep", keep}, {"stored", stored}});
             ++changes;
         }
     }
@@ -859,11 +917,15 @@ void ai_governor_t::open_trade_route(const resource_flags& needed, const resourc
     if (treasury - best_cost < _settings.target_funds + _settings.route_margin) {
         report("route to %s for %d would %s %s, treasury %d too low", name.c_str(), best_cost, why, what.c_str(),
           treasury);
+        governor_journal().act(e_journal_rule_trade, "route_too_expensive",
+          {{"city", name.c_str()}, {"cost", best_cost}, {"for", why}, {"resource", what.c_str()}, {"funds", treasury}});
         return;
     }
     events::emit(event_player_open_trade_route{best_city});
     _next_route_day = day + _settings.route_days;
     report("opened trade route to %s for %d to %s %s", name.c_str(), best_cost, why, what.c_str());
+    governor_journal().act(e_journal_rule_trade, "open_route",
+      {{"city", name.c_str()}, {"cost", best_cost}, {"for", why}, {"resource", what.c_str()}});
 }
 
 void ai_governor_t::after_tick() {
@@ -876,6 +938,8 @@ void ai_governor_t::after_tick() {
     }
     _last_day = day;
     settings();
+    governor_journal().open_city(scenario().campaign_scenario_id, scenario().scenario_name.c_str());
+    governor_journal().month();
     defend();
     hold_treasury();
     manage_trade();

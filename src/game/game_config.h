@@ -220,6 +220,7 @@ namespace game_features {
     extern game_feature gameopt_gods_enabled;
     extern game_feature gameopt_victory_video;
     extern game_feature gameopt_pyramid_speedup;
+    extern game_feature gameopt_governor_journal;
     extern game_feature gameopt_fullscreen;
     extern game_feature gameopt_difficulty;
     extern game_feature gameopt_display_size;

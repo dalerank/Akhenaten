@@ -13,6 +13,7 @@
 #include "core/calc.h"
 #include "empire/empire.h"
 #include "empire/empire_city.h"
+#include "game/governor_journal.h"
 #include "game/reference_playthrough.h"
 #include "grid/grid.h"
 #include "scenario/request.h"
@@ -42,6 +43,8 @@ bool reference_governor_t::supply(reference_playthrough_t& ref, e_resource resou
         _supplies.push_back(resource);
         report(ref, "supply", "import %s stock=%d funds=%d", resource_name(resource).c_str(), stock,
           city_finance().treasury());
+        governor_journal().act(e_journal_rule_supply, "import",
+          {{"resource", resource_name(resource).c_str()}, {"stock", stock}, {"funds", city_finance().treasury()}});
     }
     if (affordable(BUILDING_STORAGE_YARD, _rules.supply.funds)) {
         build_yard(ref, resource, city_center());
@@ -77,6 +80,8 @@ void reference_governor_t::balance_home_goods(reference_playthrough_t& ref) {
             stop_import(chain.raw);
             report(ref, "supply", "enough %s, no more %s", resource_name(good.resource).c_str(),
               resource_name(chain.raw).c_str());
+            governor_journal().act(e_journal_rule_supply, "stop_import",
+              {{"resource", resource_name(chain.raw).c_str()}, {"enough", resource_name(good.resource).c_str()}});
         } else if (!buying && city_resource().yards_stored(good.resource) < _rules.works.home_stock) {
             trade_in(ref, "import", chain.raw, trade.raw_stock(chain));
         }
@@ -130,6 +135,9 @@ void reference_governor_t::supply_monument(reference_playthrough_t& ref) {
             trade_in(ref, "import", resource, _rules.supply.monument_stock);
             report(ref, "supply", "monument %s stock=%d missing=%d", resource_name(resource).c_str(),
               _rules.supply.monument_stock, monument_missing(resource));
+            governor_journal().act(e_journal_rule_supply, "monument_import",
+              {{"resource", resource_name(resource).c_str()}, {"stock", _rules.supply.monument_stock},
+                {"missing", monument_missing(resource)}});
         }
         build_yard(ref, resource, site->tile);
     }
@@ -182,6 +190,8 @@ void reference_governor_t::check_supply(reference_playthrough_t& ref) {
         if (std::find(needed.begin(), needed.end(), resource) == needed.end() && plenty) {
             stop_import(resource);
             report(ref, "supply", "stop %s funds=%d", resource_name(resource).c_str(), city_finance().treasury());
+            governor_journal().act(e_journal_rule_supply, "stop_import",
+              {{"resource", resource_name(resource).c_str()}, {"funds", city_finance().treasury()}});
         } else {
             kept.push_back(resource);
         }
@@ -306,6 +316,7 @@ void reference_governor_t::check_storage(reference_playthrough_t& ref) {
         int yards = 0;
         const int room = yard_room(resource, yards);
         const tile2i center = storage_center(resource);
+        governor_journal().why({{"resource", resource_name(resource).c_str()}, {"room", room}, {"yards", yards}});
         const int bid = place_works(ref, BUILDING_STORAGE_YARD, center);
         if (bid) {
             ref.accept_only(bid, resource);
@@ -330,6 +341,7 @@ void reference_governor_t::check_storage(reference_playthrough_t& ref) {
                                                : governor_site_t(_rules.site).granary_site(homes);
     _granary_short_days = 0;
     report(ref, "storage", "granary room=%d granaries=%d near %d,%d", room, granaries, center.x(), center.y());
+    governor_journal().why({{"room", room}, {"granaries", granaries}});
     if (!_rules.town.radius) {
         build_site(ref, BUILDING_GRANARY, center, _rules.place_radius, _next_granary_day, 1);
         return;

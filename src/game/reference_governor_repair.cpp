@@ -5,6 +5,7 @@
 #include "building/building_storage.h"
 #include "city/city_buildings.h"
 #include "city/city_finance.h"
+#include "game/governor_journal.h"
 #include "game/reference_playthrough.h"
 #include "grid/building.h"
 
@@ -59,6 +60,8 @@ void reference_governor_t::check_losses(reference_playthrough_t& ref) {
             continue;
         }
         ++asset.tries;
+        governor_journal_t::scope_t scope(e_journal_rule_repair, asset.type,
+          {{"try", asset.tries}, {"funds", city_finance().treasury()}});
         clear_ruin(ref, asset.tile, params.building_size);
         const int bid = ref.place_building_at(asset.type, asset.tile);
         const bool placed = bid > 0;
