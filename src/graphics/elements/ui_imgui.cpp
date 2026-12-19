@@ -309,7 +309,7 @@ namespace ui {
                         continue;
                     }
                     const ImDrawVert* v = vertices + cmd.VtxOffset;
-                    const render_geometry_t geometry{&v->pos.x, (int)sizeof(ImDrawVert), (const SDL_Color*)&v->col,
+                    const render_geometry_t geometry{&v->pos.x, (int)sizeof(ImDrawVert), (const gpu_color*)&v->col,
                       (int)sizeof(ImDrawVert), &v->uv.x, (int)sizeof(ImDrawVert),
                       list->VtxBuffer.Size - (int)cmd.VtxOffset, indices + cmd.IdxOffset, (int)cmd.ElemCount,
                       (int)sizeof(ImDrawIdx)};

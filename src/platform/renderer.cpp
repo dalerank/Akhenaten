@@ -462,6 +462,8 @@ void graphics_renderer_interface::set_sink(render_sink_t* sink) {
     g_renderer_data.sink = sink;
 }
 
+static_assert(sizeof(gpu_color) == sizeof(SDL_Color), "gpu_color must match SDL_Color");
+
 void graphics_renderer_interface::draw_geometry(const render_material_t& m, const render_geometry_t& g, rect clip) {
     g_renderer_data.flush_sprites();
     main_thread::check("graphics_renderer_interface::draw_geometry");
@@ -479,8 +481,8 @@ void graphics_renderer_interface::draw_geometry(const render_material_t& m, cons
         SDL_SetTextureAlphaMod(m.texture, 255);
         SDL_SetTextureBlendMode(m.texture, (SDL_BlendMode)m.blend);
     }
-    SDL_RenderGeometryRaw(data.renderer, m.texture, g.xy, g.xy_stride, g.colors, g.color_stride, g.uv, g.uv_stride,
-      g.num_vertices, g.indices, g.num_indices, g.index_size);
+    SDL_RenderGeometryRaw(data.renderer, m.texture, g.xy, g.xy_stride, (const SDL_Color*)g.colors, g.color_stride, g.uv,
+      g.uv_stride, g.num_vertices, g.indices, g.num_indices, g.index_size);
     data.apply_clip(data.clip);
 }
 

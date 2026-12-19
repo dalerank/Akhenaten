@@ -12,7 +12,6 @@
 struct painter;
 struct image_t;
 struct SDL_Window;
-struct SDL_Color;
 struct buffer_texture;
 
 enum e_custome_image_type {
@@ -43,10 +42,14 @@ struct sprite_draw_t {
     uint16_t clip = 0;
 };
 
+struct gpu_color {
+    uint8_t r, g, b, a;
+};
+
 struct render_geometry_t {
     const float* xy;
     int xy_stride;
-    const SDL_Color* colors;
+    const gpu_color* colors;
     int color_stride;
     const float* uv;
     int uv_stride;
