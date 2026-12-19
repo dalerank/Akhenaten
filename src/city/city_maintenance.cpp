@@ -164,7 +164,7 @@ namespace {
 
     // A per-difficulty table already holds the value for the current difficulty; scaling it
     // again would apply the difficulty twice.
-    int scaled_risk_increment(const int8_dcy& param, int value) {
+    int scaled_risk_increment(const int_dcy& param, int value) {
         return param.value.size() > 1 ? value : difficulty().multiply_risk(value);
     }
 

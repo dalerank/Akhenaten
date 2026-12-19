@@ -34,7 +34,7 @@ building_wood_cutter {
   max_storage_amount : 200
   max_gatherers : 1
   cost [ 10, 20, 40, 80, 140 ]
-  desirability { value[-4], step[1], step_size[1], range[3] }
+  desirability { value[-4], step[1], step_size[1], radius[3] }
   laborers[8], fire_risk[4], damage_risk[3]
 }
 

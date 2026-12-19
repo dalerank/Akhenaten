@@ -32,8 +32,8 @@ building_house_crude_hut {
     is_draggable : true
   }
 
-  desirability { value[-2], step[1], step_size[1], range[3] }
-  crime { value[5], step[1], step_size[-1], range[4] }
+  desirability { value[-2], step[1], step_size[1], radius[3] }
+  crime { value[5], step[1], step_size[-1], radius[4] }
   labor_category : LABOR_CATEGORY_HOUSE
 
   laborers[0]
@@ -106,8 +106,8 @@ building_house_sturdy_hut {
     _1 { pack: PACK_GENERAL, id: 26, offset:5 }
   }
 
-  desirability { value[-2], step[1], step_size[1], range[3] }
-  crime { value[4], step[1], step_size[-1], range[4] }
+  desirability { value[-2], step[1], step_size[1], radius[3] }
+  crime { value[4], step[1], step_size[-1], radius[4] }
 
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[3]
@@ -176,8 +176,8 @@ building_house_meager_shanty {
     _1 { pack: PACK_GENERAL, id: 27, offset:4 }
   }
 
-  desirability { value[-2], step[1], step_size[1], range[2] }
-  crime { value[3], step[1], step_size[-1], range[4] }
+  desirability { value[-2], step[1], step_size[1], radius[2] }
+  crime { value[3], step[1], step_size[-1], radius[4] }
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[20]
   damage_risk[0]
@@ -246,8 +246,8 @@ building_house_common_shanty {
     _1 { pack: PACK_GENERAL, id: 27, offset:5 }
   }
 
-  desirability { value[-2], step[1], step_size[1], range[2] }
-  crime { value[2], step[1], step_size[-1], range[4] }
+  desirability { value[-2], step[1], step_size[1], radius[2] }
+  crime { value[2], step[1], step_size[-1], radius[4] }
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[4]
   damage_risk[4]
@@ -320,8 +320,8 @@ building_house_rough_cottage {
     _1 { pack: PACK_CUSTOM_HOUSE, id: 0, offset:3 }
   }
 
-  desirability { value[-2], step[1], step_size[1], range[2] }
-  crime { value[1], step[1], step_size[-1], range[4] }
+  desirability { value[-2], step[1], step_size[1], radius[2] }
+  crime { value[1], step[1], step_size[-1], radius[4] }
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[5]
   damage_risk[3]
@@ -389,8 +389,8 @@ building_house_ordinary_cottage {
     _1 { pack: PACK_GENERAL, id: 28, offset:5 }
   }
 
-  desirability { value[-2], step[1], step_size[1], range[2] }
-  crime { value[0], step[1], step_size[-1], range[4] }
+  desirability { value[-2], step[1], step_size[1], radius[2] }
+  crime { value[0], step[1], step_size[-1], radius[4] }
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[4]
   damage_risk[0]
@@ -461,7 +461,7 @@ building_house_modest_homestead {
     _1 { pack: PACK_GENERAL, id: 29, offset:4 }
   }
 
-  desirability { value[-1], step[1], step_size[1], range[1] }
+  desirability { value[-1], step[1], step_size[1], radius[1] }
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[4]
   damage_risk[4]
@@ -529,7 +529,7 @@ building_house_spacious_homestead {
     _1 { pack: PACK_GENERAL, id: 29, offset:5 }
   }
 
-  desirability { value[-1], step[1], step_size[1], range[1] }
+  desirability { value[-1], step[1], step_size[1], radius[1] }
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[4]
   damage_risk[4]
@@ -597,7 +597,7 @@ building_house_modest_apartment {
     _1 { pack: PACK_GENERAL, id: 30, offset:4 }
   }
 
-  desirability { value[0], step[0], step_size[0], range[0] }
+  desirability { value[0], step[0], step_size[0], radius[0] }
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[4]
   damage_risk[5]
@@ -665,7 +665,7 @@ building_house_spacious_apartment {
     _1 { pack: PACK_GENERAL, id: 30, offset:5}
   }
 
-  desirability { value[0], step[0], step_size[0], range[0] }
+  desirability { value[0], step[0], step_size[0], radius[0] }
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[4]
   damage_risk[5]
@@ -733,7 +733,7 @@ building_house_common_residence {
     _1 { pack: PACK_GENERAL, id: 31, offset:4 }
   }
 
-  desirability { value[0], step[0], step_size[0], range[0] }
+  desirability { value[0], step[0], step_size[0], radius[0] }
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[4]
   damage_risk[4]
@@ -801,7 +801,7 @@ building_house_spacious_residence {
     _1 { pack: PACK_GENERAL, id: 31, offset:5 }
   }
 
-  desirability { value[0], step[0], step_size[0], range[0] }
+  desirability { value[0], step[0], step_size[0], radius[0] }
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[4]
   damage_risk[4]
@@ -869,7 +869,7 @@ building_house_elegant_residence {
     _1 { pack: PACK_GENERAL, id: 32, offset:4 }
   }
 
-  desirability { value[1], step[2], step_size[-1], range[2] }
+  desirability { value[1], step[2], step_size[-1], radius[2] }
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[3]
   damage_risk[5]
@@ -937,7 +937,7 @@ building_house_fancy_residence {
     _1 { pack: PACK_GENERAL, id: 32, offset:5 }
   }
 
-  desirability { value[2], step[1], step_size[-1], range[2] }
+  desirability { value[2], step[1], step_size[-1], radius[2] }
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[3]
   damage_risk[5]
@@ -999,7 +999,7 @@ building_house_common_manor {
   variants {
     _1 { pack: PACK_GENERAL, id: 33, offset:0 }
   }
-  desirability { value[3], step[1], step_size[-1], range[3] }
+  desirability { value[3], step[1], step_size[-1], radius[3] }
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[2]
   damage_risk[6]
@@ -1060,7 +1060,7 @@ building_house_spacious_manor {
   variants {
     _1 { pack: PACK_GENERAL, id: 33, offset:1 }
   }
-  desirability { value[3], step[1], step_size[-1], range[3] }
+  desirability { value[3], step[1], step_size[-1], radius[3] }
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[2]
   damage_risk[6]
@@ -1122,7 +1122,7 @@ building_house_elegant_manor {
     _1 { pack: PACK_GENERAL, id: 34, offset:0 }
   }
 
-  desirability { value[4], step[2], step_size[-1], range[6] }
+  desirability { value[4], step[2], step_size[-1], radius[6] }
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[2]
   damage_risk[6]
@@ -1184,7 +1184,7 @@ building_house_stately_manor {
     _1 { pack: PACK_GENERAL, id: 34, offset:1 }
   }
 
-  desirability { value[4], step[2], step_size[-1], range[6] }
+  desirability { value[4], step[2], step_size[-1], radius[6] }
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[2]
   damage_risk[6]
@@ -1246,7 +1246,7 @@ building_house_modest_estate {
     _1 { pack: PACK_GENERAL, id: 35, offset:0 }
   }
 
-  desirability { value[5], step[2], step_size[-1], range[6] }
+  desirability { value[5], step[2], step_size[-1], radius[6] }
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[2]
   damage_risk[6]
@@ -1309,7 +1309,7 @@ building_house_palatial_estate {
     _1 { pack: PACK_GENERAL, id: 35, offset:1 }
   }
 
-  desirability { value[5], step[2], step_size[-1], range[6] }
+  desirability { value[5], step[2], step_size[-1], radius[6] }
   labor_category : LABOR_CATEGORY_HOUSE
   fire_risk[1]
   damage_risk[7]

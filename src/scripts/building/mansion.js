@@ -19,7 +19,7 @@ building_personal_mansion {
       groundwater : true
     }
     cost [ 30, 50, 100, 200, 400 ]
-    desirability { value[12], step[2], step_size[-2], range[4] }
+    desirability { value[12], step[2], step_size[-2], radius[4] }
     laborers[0], fire_risk[4], damage_risk[1]
     flags {
       is_administration: true
@@ -44,7 +44,7 @@ building_personal_mansion {
       groundwater : true
     }
     cost[ 80, 120, 150, 200, 300 ]
-    desirability { value[20], step[2], step_size[-3], range[5] }
+    desirability { value[20], step[2], step_size[-3], radius[5] }
     laborers[0], fire_risk[4], damage_risk[1]
     flags {
       is_administration: true
@@ -69,7 +69,7 @@ building_personal_mansion {
 
     info_sound : "Wavs/GOV_MAN3.WAV"
     cost [ 140, 200, 300, 400, 500 ]
-    desirability { value[28], step[2], step_size[-4], range[6] }
+    desirability { value[28], step[2], step_size[-4], radius[6] }
     laborers[0], fire_risk[4], damage_risk[1]
     flags {
       is_administration: true

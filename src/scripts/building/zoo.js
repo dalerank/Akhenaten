@@ -40,7 +40,7 @@ building_zoo {
   labor_category : LABOR_CATEGORY_ENTERTAINMENT
   cost : [ 500, 1500, 2000, 2200, 2600 ]
   // Pharaoh_Model_*.txt row 226: des -6/1/2/3, fire and damage 5 (7 on impossible).
-  desirability : { value:[-6], step:[1], step_size:[2], range: [3] }
+  desirability : { value:[-6], step:[1], step_size:[2], radius: [3] }
   laborers:[30], fire_risk:[5, 5, 5, 5, 7], damage_risk: [5, 5, 5, 5, 7]
   min_houses_coverage : 51
   city_sound : "zoo"

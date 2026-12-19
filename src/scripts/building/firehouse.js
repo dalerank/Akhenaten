@@ -25,7 +25,7 @@ building_firehouse {
     info_sound : "Wavs/prefecture.wav"
     building_size : 1
     cost [ 6, 12, 25, 40, 60 ]
-    desirability { value[-2], step[1], step_size[1], range[2] }
+    desirability { value[-2], step[1], step_size[1], radius[2] }
     laborers [6]
     fire_risk [0]
     damage_risk [0]

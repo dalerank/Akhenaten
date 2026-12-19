@@ -36,16 +36,16 @@ struct building_static_params {
     e_labor_category labor_category;
     animations_t animations;
     std::unordered_map<xstring, building_overlay_anim> overlay_anims;
-    uint8_t building_size;
+    int building_size;
     uint8_t min_houses_coverage;
 
     uint8_t nearby_houses_radius;
     bool always_work;
     uint8_t road_access_distance;
     uint16_t production_rate;
-    uint16_dcy production_rate_dcy;
+    int_dcy production_rate_dcy;
     xstring info_title_id;
-    uint16_dcy cost;
+    int_dcy cost;
     building_desirability_t desirability;
     building_crime_t crime;
     uint16_t progress_max;
@@ -56,9 +56,9 @@ struct building_static_params {
     uint16_t max_serve_clients;
     uint8_t max_gatherers;
 
-    uint8_dcy laborers;
-    int8_dcy fire_risk;
-    int8_dcy damage_risk;
+    int_dcy laborers;
+    int_dcy fire_risk;
+    int_dcy damage_risk;
     uint8_t max_walkers;
     int8_t guild_worker_terrain = TERRAIN_USAGE_PREFER_ROADS;
 
@@ -70,6 +70,7 @@ struct building_static_params {
 
     bool archive_load(archive arch);
     void archive_unload();
+    void script_loaded();
     void initialize();
 
     virtual bool is_unique_building() const { return planner_update_rule.unique_building; }

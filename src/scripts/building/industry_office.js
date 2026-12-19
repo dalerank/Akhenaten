@@ -18,7 +18,7 @@ building_industry_office {
   meta { text_id: 97, help_link:"message_game_concept_industry" }
   info_sound : "Wavs/forum.WAV"
   cost [ 25, 40, 70, 120, 200 ]
-  desirability { value[2], step[1], step_size[-1], range[3] }
+  desirability { value[2], step[1], step_size[-1], radius[3] }
   laborers[10]
   fire_risk[3]
   damage_risk[2]

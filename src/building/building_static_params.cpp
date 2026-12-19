@@ -25,6 +25,16 @@ bool building_static_params::archive_load(archive arch) {
 void building_static_params::archive_unload() {
 }
 
+void building_static_params::script_loaded() {
+    for (auto& [key, anim] : animations.data) {
+        anim.loaded();
+    }
+    animations.initialize();
+    for (auto& [key, anim] : overlay_anims) {
+        anim.loaded();
+    }
+}
+
 void building_static_params::initialize() {
     if (building_size == 0) {
         logs::error("Building '%s' (type %d) has non-positive building_size",

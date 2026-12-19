@@ -22,7 +22,7 @@ building_water_supply {
     groundwater : true
   }
   cost [ 10, 20, 40, 80, 140 ]
-  desirability { value[4], step[1], step_size[-1], range[4] }
+  desirability { value[4], step[1], step_size[-1], radius[4] }
   laborers[5]
   fire_risk[0]
   damage_risk[0]

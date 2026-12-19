@@ -15,7 +15,7 @@ building_work_camp = {
     info_sound : "Wavs/eng_r.wav"
     building_size : 2
     cost [ 12, 20, 40, 80, 120 ]
-    desirability { value [-3], step [1], step_size [1], range [3] }
+    desirability { value [-3], step [1], step_size [1], radius [3] }
     laborers [20]
     fire_risk [4]
     damage_risk [2]

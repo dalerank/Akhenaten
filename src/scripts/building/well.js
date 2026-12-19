@@ -48,7 +48,7 @@ building_well {
   laborers[0]
   fire_risk[0]
   damage_risk[0]
-  desirability { value[1], step[1], step_size[-1], range[1] }
+  desirability { value[1], step[1], step_size[-1], radius[1] }
   flags {
     no_road_access: true
     draw_normal_anim: false

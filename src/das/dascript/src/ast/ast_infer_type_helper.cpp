@@ -653,6 +653,13 @@ namespace das {
                 } else if (eWT->isPointer() && eWT->firstType && eWT->firstType->isStructure()) {
                     pSt = eWT->firstType->structType;
                 }
+                auto handleT = eWT->isHandle() ? eWT : nullptr;
+                if (eWT->isPointer() && eWT->firstType && eWT->firstType->isHandle()) {
+                    handleT = eWT->firstType;
+                }
+                if (handleT && handleT->annotation && handleT->annotation->makeFieldType(fieldName, false)) {
+                    return eW;
+                }
                 if (pSt) {
                     if (pSt->fieldLookup.find(fieldName) != pSt->fieldLookup.end()) {
                         return eW;

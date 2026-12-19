@@ -28,7 +28,7 @@ building_mine_gold {
     work_anim: true
   }
   cost [ 50, 100, 150, 250, 400 ]
-  desirability { value[-16], step[2], step_size[3], range[6] }
+  desirability { value[-16], step[2], step_size[3], radius[6] }
   laborers [12]
   fire_risk [0]
   damage_risk [2]

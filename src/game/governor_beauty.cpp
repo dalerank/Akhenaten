@@ -58,7 +58,7 @@ int governor_beauty_t::gap(tile2i tile, int size, const plain_house_t& house) {
 
 int governor_beauty_t::influence_at(e_building_type type, int distance) {
     const desirability_t::influence_t influence = building_static_params::get(type).desirability.to_influence();
-    if (distance < 1 || distance > influence.range) {
+    if (distance < 1 || distance > influence.radius) {
         return 0;
     }
     return influence.value + (influence.step ? (distance - 1) / influence.step * influence.step_size : 0);

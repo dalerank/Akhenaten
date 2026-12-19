@@ -51,7 +51,7 @@ building_dock = {
     shoreline : true
   }
   cost: [ 20, 40, 70, 100, 150 ]
-  desirability : { value:[-12], step:[2], step_size:[2], range: [6] }
+  desirability : { value:[-12], step:[2], step_size:[2], radius: [6] }
   laborers:[12], fire_risk:[4], damage_risk: [1]
   flags {
     no_map_edge_margin: true

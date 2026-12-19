@@ -11,7 +11,7 @@ building_stonemason_guild = {
   building_size: 2
   meta : { text_id: 173, help_link:"message_construction_guilds" }
   cost: [ 30, 50, 80, 100, 150 ]
-  desirability : { value:[-6], step:[1], step_size:[1], range: [4] }
+  desirability : { value:[-6], step:[1], step_size:[1], radius: [4] }
   laborers:[12], fire_risk:[0], damage_risk: [1]
   max_walkers : 1
   staff_tiers : [

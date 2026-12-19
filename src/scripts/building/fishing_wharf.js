@@ -35,7 +35,7 @@ building_fishing_wharf {
   labor_category : LABOR_CATEGORY_FOOD_PRODUCTION
   min_houses_coverage : 100
   cost [40, 70, 100, 150, 300 ]
-  desirability { value:[-4], step:[1], step_size:[1], range: [4] }
+  desirability { value:[-4], step:[1], step_size:[1], radius: [4] }
   laborers[6]
   fire_risk[4]
   damage_risk[1]

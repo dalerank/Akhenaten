@@ -445,7 +445,6 @@ zeroed | animation_t.duration
 zeroed | animation_t.max_frames
 zeroed | animation_t.offset
 zeroed | animation_t.start_frame
-zeroed | building_clay_pit:building_overlay_anim.max_count
 zeroed | building_grand_pyramid_complex:animation_t.can_reverse
 zeroed | building_grand_pyramid_complex:animation_t.duration
 zeroed | building_grand_pyramid_complex:animation_t.id

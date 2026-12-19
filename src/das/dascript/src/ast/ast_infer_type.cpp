@@ -5238,6 +5238,8 @@ namespace das {
                 pSt = wT->structType;
             } else if (wT->isPointer() && wT->firstType && wT->firstType->isStructure()) {
                 pSt = wT->firstType->structType;
+            } else if (wT->isHandle() || (wT->isPointer() && wT->firstType && wT->firstType->isHandle())) {
+                // fields of an engine type come from its annotation, see hasMatchingWith
             } else {
                 error("unexpected with type " + describeType(wT), "", "",
                       expr->at, CompilationError::invalid_with_type);

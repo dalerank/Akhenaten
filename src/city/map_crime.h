@@ -9,7 +9,7 @@ struct crime_t {
         int value = 0;
         int step = 0;
         int step_size = 0;
-        int range = 0;
+        int radius = 0;
     };
 
     struct env_influence_t {
@@ -29,7 +29,7 @@ struct crime_t {
     int get_max(tile2i tile, int size);
     int get_avg(tile2i tile, int size);
 };
-ANK_CONFIG_STRUCT(crime_t::influence_t, size, value, step, step_size, range)
+ANK_CONFIG_STRUCT(crime_t::influence_t, size, value, step, step_size, radius)
 ANK_CONFIG_STRUCT(crime_t::env_influence_t, gold_rock)
 ANK_CONFIG_STRUCT(crime_t, env_influence)
 

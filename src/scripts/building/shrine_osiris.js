@@ -16,7 +16,7 @@ building_shrine_osiris {
     building_size : 1
     cost: [ 20, 30, 50, 80, 120 ]
     laborers:[0], fire_risk:[0], damage_risk: [2]
-    desirability : { value:[4], step:[1], step_size:[-1], range: [4] }
+    desirability : { value:[4], step:[1], step_size:[-1], radius: [4] }
 
     flags {
       is_shrine: true

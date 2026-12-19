@@ -44,7 +44,7 @@ building_food_mill {
   meta { text_id: 98, help_link:"message_building_granary" }
   info_sound : "Wavs/MARKET.WAV"
   cost [ 40, 60, 100, 150, 250 ]
-  desirability { value[-2], step[1], step_size[1], range[4] }
+  desirability { value[-2], step[1], step_size[1], radius[4] }
   laborers[12]
   fire_risk[3]
   damage_risk[2]

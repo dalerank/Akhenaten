@@ -44,7 +44,7 @@ building_chariots_workshop = {
   city_sound : "chariots_workshop"
   building_size : 4,
   cost: [ 50, 200, 250, 300, 375 ]
-  desirability : { value:[-6], step:[1], step_size:[1], range: [6] }
+  desirability : { value:[-6], step:[1], step_size:[1], radius: [6] }
   laborers:[30], fire_risk:[4, 15, 20, 24, 30], damage_risk: [0]
   info_advisors [ADVISOR_MILITARY, ADVISOR_TRADE]
   flags {

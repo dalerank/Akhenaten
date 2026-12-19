@@ -9,11 +9,15 @@
 int animation_t::global_hashtime = 0;
 animation_t animations_t::dummy;
 
-bool animation_t::archive_load(archive arch) {
+void animation_t::loaded() {
     duration = std::max<int16_t>(1, duration);
-    loop = arch.r_bool("loop", true);
     hashtime = global_hashtime;
     cached_imgid = 0;
+}
+
+bool animation_t::archive_load(archive arch) {
+    loaded();
+    loop = arch.r_bool("loop", true);
     bool internal_offset = arch.r_bool("internal_offset", false);
     flags = (internal_offset ? ImgFlag_InternalOffset : 0);
     return true;

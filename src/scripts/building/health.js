@@ -17,7 +17,7 @@ building_dentist {
   meta { text_id:84, help_link:"message_building_dentist" }
   info_sound : "Wavs/DOCTOR.WAV"
   cost [ 10, 40, 50, 60, 75 ]
-  desirability { value[2], step[1], step_size[-1], range[2] }
+  desirability { value[2], step[1], step_size[-1], radius[2] }
   laborers[2]
   fire_risk [ 4, 15, 20, 24, 30 ]
   damage_risk [0]

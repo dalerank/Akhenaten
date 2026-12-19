@@ -18,7 +18,7 @@ building_apothecary {
     info_sound : "Wavs/apothecary.wav"
     building_size : 1
     cost [ 6, 24, 30, 36, 45 ]
-    desirability { value[1], step[1], step_size[-1], range[1] }
+    desirability { value[1], step[1], step_size[-1], radius[1] }
     laborers[5]
     fire_risk [ 4, 17, 20, 24, 30 ]
     damage_risk [0]

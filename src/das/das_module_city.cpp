@@ -268,6 +268,7 @@ const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
   {"update_production", 0},
   {"produce_uptick_per_day", 0},
   {"consume_food_weekly", 0},
+  {"config", 0, "building_static_params"},
 }};
 
 const das_es_kind das_figure_es = {0, "figure", "Figure", "f", "type", "types", "FIGURE_", FIGURE_MAX,
@@ -412,9 +413,11 @@ namespace das {
             }
             const das_es_kind& record = *target.kind;
             const das_hook_spec& spec = record.hooks[target.hook];
-            if (!is_hook_signature(*func, record, spec.int_args)) {
-                err = string("es: ") + func->name + " must be (var " + record.record_field + " : " + record.handle
-                      + (spec.int_args ? "; value : int" : "") + ") : void for on=" + spec.name;
+            if (!is_hook_signature(*func, record, spec)) {
+                const string arg = spec.arg_handle ? string("p : ") + spec.arg_handle
+                                                   : string(record.record_field) + " : " + record.handle;
+                err = string("es: ") + func->name + " must be (var " + arg + (spec.int_args ? "; value : int" : "")
+                      + ") : void for on=" + spec.name;
                 return false;
             }
             const string name = (func->module ? func->module->name + "::" : string()) + func->name;
@@ -441,13 +444,15 @@ namespace das {
             return true;
         }
 
-        static bool is_hook_signature(const Function& func, const das_es_kind& record, int int_args) {
+        static bool is_hook_signature(const Function& func, const das_es_kind& record, const das_hook_spec& spec) {
+            const int int_args = spec.int_args;
+            pcstr handle = spec.arg_handle ? spec.arg_handle : record.handle;
             if (func.arguments.size() != size_t(1 + int_args) || (func.result && !func.result->isVoid())) {
                 return false;
             }
             const TypeDeclPtr& rec = func.arguments[0]->type;
             if (!rec || rec->baseType != Type::tHandle || rec->constant || !rec->annotation
-                || rec->annotation->name != record.handle) {
+                || rec->annotation->name != handle) {
                 return false;
             }
             for (int i = 1; i <= int_args; i++) {
@@ -489,7 +494,7 @@ namespace das {
             for (int i = 0; i < kind.hooks_count; i++) {
                 const das_hook_spec& spec = kind.hooks[i];
                 const Field* method = st->findField(spec.name);
-                if (method && !is_hook_method(*st, *method, spec.int_args)) {
+                if (method && !is_hook_method(*st, *method, spec)) {
                     err = prefix + st->name + "." + spec.name + " must be a method " + hook_signature(spec)
                           + " for the hook " + spec.name;
                     return false;
@@ -508,7 +513,20 @@ namespace das {
         bool look(const StructurePtr&, ModuleGroup&, AnnotationArgumentList&, string&) override { return true; }
 
         static string hook_signature(const das_hook_spec& spec) {
+            if (spec.arg_handle) {
+                return string("(var p : ") + spec.arg_handle + ") : void";
+            }
             return spec.int_args ? "(damage : int) : void" : "() : void";
+        }
+
+        static bool names_handle(const TypeDecl* type, pcstr handle) {
+            if (!type || type->constant) {
+                return false;
+            }
+            if (type->baseType == Type::tHandle) {
+                return type->annotation && type->annotation->name == handle;
+            }
+            return type->baseType == Type::alias && type->alias == handle;
         }
 
         bool is_record_pointer(const TypeDeclPtr& type) const {
@@ -545,7 +563,8 @@ namespace das {
             return overloads && overloads->second.size() == 1 ? overloads->second.front() : nullptr;
         }
 
-        static bool is_hook_method(const Structure& st, const Field& field, int int_args) {
+        static bool is_hook_method(const Structure& st, const Field& field, const das_hook_spec& spec) {
+            const int int_args = spec.int_args;
             if (!field.classMethod) {
                 return false;
             }
@@ -564,7 +583,13 @@ namespace das {
             } else {
                 return false;
             }
-            if (types.size() != size_t(1 + int_args) || (result && !result->isVoid() && !result->isAuto())) {
+            if (result && !result->isVoid() && !result->isAuto()) {
+                return false;
+            }
+            if (spec.arg_handle) {
+                return types.size() == 2 && names_handle(types[1], spec.arg_handle);
+            }
+            if (types.size() != size_t(1 + int_args)) {
                 return false;
             }
             for (int i = 1; i <= int_args; i++) {
@@ -585,11 +610,16 @@ namespace das {
             fn->exports = true;
 
             auto* rec = new Variable();
-            rec->name = "rec";
+            rec->name = spec.arg_handle ? "p" : "rec";
             rec->at = at;
-            rec->type = new TypeDecl(*record_field.type->firstType);
-            rec->type->constant = false;
-            rec->type->at = at;
+            if (spec.arg_handle) {
+                rec->type = new TypeDecl(Type::alias, at);
+                rec->type->alias = spec.arg_handle;
+            } else {
+                rec->type = new TypeDecl(*record_field.type->firstType);
+                rec->type->constant = false;
+                rec->type->at = at;
+            }
             fn->arguments.push_back(rec);
             if (spec.int_args) {
                 auto* damage = new Variable();
@@ -600,12 +630,14 @@ namespace das {
             }
 
             auto* fields = new MakeStruct();
-            auto* record_ptr = new ExprRef2Ptr(at, new ExprVar(at, "rec"));
-            record_ptr->alwaysSafe = true;
-            record_ptr->userSaidItsSafe = true;
-            fields->push_back(new MakeFieldDecl(at, record_field.name, record_ptr, false, false));
+            if (!spec.arg_handle) {
+                auto* record_ptr = new ExprRef2Ptr(at, new ExprVar(at, "rec"));
+                record_ptr->alwaysSafe = true;
+                record_ptr->userSaidItsSafe = true;
+                fields->push_back(new MakeFieldDecl(at, record_field.name, record_ptr, false, false));
+            }
             for (const Field& field : st->fields) {
-                if (&field == &record_field || !is_data_pointer(field)) {
+                if (spec.arg_handle || &field == &record_field || !is_data_pointer(field)) {
                     continue;
                 }
                 auto* data = new ExprCall(at, "data");
@@ -631,6 +663,9 @@ namespace das {
             let->variables.push_back(self);
 
             ExprInvoke* call = makeInvokeMethod(at, new ExprVar(at, "self"), spec.name);
+            if (spec.arg_handle) {
+                call->arguments.push_back(new ExprVar(at, "p"));
+            }
             if (spec.int_args) {
                 call->arguments.push_back(new ExprVar(at, "damage"));
             }
@@ -676,6 +711,7 @@ public:
         addAnnotation(es);
         addAnnotation(new RecordStructureAnnotation(das_figure_es, es));
         addAnnotation(new RecordStructureAnnotation(das_building_es, es));
+        das_bind_config(*this, lib);
 
         for (int type = FIGURE_NONE; type < FIGURE_MAX; type++) {
             if (pcstr name = e_figure_type_tokens.name((e_figure_type)type); name && *name) {

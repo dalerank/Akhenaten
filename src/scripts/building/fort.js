@@ -26,7 +26,7 @@ building_fort_charioteers {
     meta { text_id:89, help_link:"message_fort_and_company" }
     info_sound : "Wavs/f_chariot.wav"
     cost [ 500, 800, 1000, 1200, 1500 ]
-    desirability { value[-20], step[2], step_size[2], range[6] }
+    desirability { value[-20], step[2], step_size[2], radius[6] }
     flags {
         is_fort: true
         is_military: true
@@ -48,7 +48,7 @@ building_fort_infantry {
     meta { text_id:89, help_link:"message_fort_and_company" }
     info_sound : "Wavs/f_infantry.wav"
     cost [ 200, 800, 1000, 1200, 1500 ]
-    desirability { value[-20], step[2], step_size[2], range [6] }
+    desirability { value[-20], step[2], step_size[2], radius [6] }
     flags {
         is_fort: true
         is_military: true
@@ -69,7 +69,7 @@ building_fort_archers = {
     meta : { text_id:89, help_link:"message_fort_and_company" }
     info_sound : "Wavs/F_ARCHER.WAV"
     cost : [ 200, 800, 1000, 1200, 1500 ]
-    desirability : { value:[-20], step:[2], step_size:[2], range: [6] }
+    desirability : { value:[-20], step:[2], step_size:[2], radius: [6] }
     flags {
         is_fort: true
         is_military: true
@@ -81,7 +81,7 @@ building_fort_ground = {
     building_size : 4,
     fire_proof : 1,
     damage_proof : 1,
-    desirability : { value:[-20], step:[2], step_size:[2], range: [6] }
+    desirability : { value:[-20], step:[2], step_size:[2], radius: [6] }
     fire_risk:[0], damage_risk: [0]
     flags {
         is_fort: true

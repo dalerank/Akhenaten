@@ -15,7 +15,7 @@ building_recruiter {
     unique_building : true
   }
   cost [ 30, 50, 100, 200, 300 ]
-  desirability { value:[-6], step:[1], step_size:[1], range: [3] }
+  desirability { value:[-6], step:[1], step_size:[1], radius: [3] }
   laborers [10]
   fire_risk [4]
   damage_risk [1]

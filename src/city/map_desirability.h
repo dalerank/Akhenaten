@@ -9,7 +9,7 @@ struct desirability_t {
         int value = 0;
         int step = 0;
         int step_size = 0;
-        int range = 0;
+        int radius = 0;
     };
 
     struct env_influence_t {
@@ -31,7 +31,7 @@ struct desirability_t {
     int get_max(tile2i tile, int size);
     int get_avg(tile2i tile, int size);
 };
-ANK_CONFIG_STRUCT(desirability_t::influence_t, size, value, step, step_size, range)
+ANK_CONFIG_STRUCT(desirability_t::influence_t, size, value, step, step_size, radius)
 ANK_CONFIG_STRUCT(desirability_t::env_influence_t, plaza, earthquake, garden, rubble)
 ANK_CONFIG_STRUCT(desirability_t, env_influence)
 

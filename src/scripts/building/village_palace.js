@@ -32,7 +32,7 @@ building_village_palace {
     draw_normal_anim: true
   }
   cost [ 100, 200, 300, 400, 500 ]
-  desirability { value:[8], step:[2], step_size:[-2], range: [6] }
+  desirability { value:[8], step:[2], step_size:[-2], radius: [6] }
   laborers[20]
   fire_risk[4]
   damage_risk [1]

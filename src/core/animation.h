@@ -24,6 +24,7 @@ struct animation_t {
 
     static int global_hashtime;
 
+    void loaded();
     bool archive_load(archive arch);
     image_desc to_desc() const { return { pack, id, offset }; }
     int first_img() const;

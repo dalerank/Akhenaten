@@ -37,7 +37,7 @@ building_mine_copper {
     work_anim: true
   }
   cost [ 50, 75, 100, 150, 300 ]
-  desirability { value[-12], step[2], step_size[2], range[6] }
+  desirability { value[-12], step[2], step_size[2], radius[6] }
   laborers[10]
   fire_risk[0]
   damage_risk[2]

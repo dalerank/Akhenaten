@@ -14,7 +14,7 @@ building_festival_square = {
     unique_building : true
   }
   cost : [ 100, 250, 500, 1000, 1500 ]
-  desirability : { value:[16], step:[2], step_size:[-3], range: [5] }
+  desirability : { value:[16], step:[2], step_size:[-3], radius: [5] }
   flags {
     no_map_edge_margin: true
     is_religion: true

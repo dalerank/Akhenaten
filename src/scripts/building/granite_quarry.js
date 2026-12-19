@@ -27,7 +27,7 @@ building_granite_quarry {
     work_anim: true
   }
   cost [ 20, 40, 80, 150, 200 ]
-  desirability { value[-6], step[1], step_size[1], range[6] }
+  desirability { value[-6], step[1], step_size[1], radius[6] }
   laborers[12]
   fire_risk[0]
   damage_risk[1]

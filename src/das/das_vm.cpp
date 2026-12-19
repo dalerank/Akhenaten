@@ -245,10 +245,9 @@ struct das_game_t {
         logs::info("[das] %d figure hooks, %d building hooks bound", figures, buildings);
     }
 
-    template <typename T>
-    void call(hook_t& hook, T& record, pcstr what, int32_t value) {
+    void call(hook_t& hook, void* record, pcstr what, int id, int32_t value) {
         das::Context& ctx = script.context();
-        vec4f args[2] = {das::cast<T*>::from(&record), das::cast<int32_t>::from(value)};
+        vec4f args[2] = {das::cast<void*>::from(record), das::cast<int32_t>::from(value)};
 
         depth++;
         ctx.evalWithCatch(hook.function, args);
@@ -257,7 +256,7 @@ struct das_game_t {
         if (const char* exception = ctx.getException()) {
             if (!hook.failed) {
                 logs::error("[das] %s at %s, %s %d: %s", hook.function->name, ctx.exceptionAt.describe().c_str(), what,
-                  (int)record.id, exception);
+                  id, exception);
                 hook.failed = true;
             }
             ctx.clearException();
@@ -307,7 +306,7 @@ bool das_vm_t::figure_call(e_das_figure_hook hook, figure& f, int32_t arg) {
     if (!target.function) {
         return false;
     }
-    game->call(target, f, "figure", arg);
+    game->call(target, &f, "figure", f.id, arg);
     return true;
 }
 
@@ -323,10 +322,22 @@ bool das_vm_t::building_call(pcstr hook, building& b) {
         if (!target.function) {
             return false;
         }
-        game->call(target, b, "building", 0);
+        game->call(target, &b, "building", b.id, 0);
         return true;
     }
     return false;
+}
+
+bool das_vm_t::building_config(e_building_type type, building_static_params& params) {
+    if (!game || type >= BUILDING_MAX) {
+        return false;
+    }
+    das_game_t::hook_t& target = game->building_hooks[type][DAS_BUILDING_CONFIG];
+    if (!target.function) {
+        return false;
+    }
+    game->call(target, &params, "building config", (int)type, 0);
+    return true;
 }
 
 int das_vm_t::run_file(pcstr path) {
@@ -352,4 +363,8 @@ int das_vm_t::run_file(pcstr path) {
     const int rc = das::cast<int32_t>::to(result);
     logs::info("[das] %s: main returned %d in %.2f ms", path, rc, das_script::ms_since(t0));
     return rc;
+}
+
+bool das_vm_t::has_building_config(e_building_type type) const {
+    return game && type < BUILDING_MAX && game->building_hooks[type][DAS_BUILDING_CONFIG].function;
 }

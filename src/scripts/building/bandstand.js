@@ -24,7 +24,7 @@ building_bandstand {
   info_sound : "Wavs/music_r.wav"
   building_size : 3
   cost [ 30, 50, 100, 150, 200 ]
-  desirability { value[4], step[1], step_size[-1], range[4] }
+  desirability { value[4], step[1], step_size[-1], radius[4] }
   laborers[12], fire_risk[4], damage_risk[3]
   flags {
     no_map_edge_margin: true

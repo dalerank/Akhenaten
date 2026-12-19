@@ -8,6 +8,7 @@
 
 class building;
 class figure;
+struct building_static_params;
 
 enum e_das_figure_hook : uint8_t {
     DAS_FIGURE_CREATE,
@@ -39,6 +40,7 @@ enum e_das_building_hook : uint8_t {
     DAS_BUILDING_UPDATE_PRODUCTION,
     DAS_BUILDING_PRODUCE_UPTICK_PER_DAY,
     DAS_BUILDING_CONSUME_FOOD_WEEKLY,
+    DAS_BUILDING_CONFIG,
 
     DAS_BUILDING_HOOKS
 };
@@ -51,6 +53,8 @@ struct das_vm_t {
     bool has_figure(e_figure_type type) const;
     bool figure_call(e_das_figure_hook hook, figure& f, int32_t arg = 0);
     bool building_call(pcstr hook, building& b);
+    bool has_building_config(e_building_type type) const;
+    bool building_config(e_building_type type, building_static_params& params);
     int run_file(pcstr path);
 
 private:

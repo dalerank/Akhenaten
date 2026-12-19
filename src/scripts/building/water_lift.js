@@ -29,7 +29,7 @@ building_water_lift {
   meta { text_id: 107, help_link:"message_game_concept_irrigation" }
   info_sound : "Wavs/waterwheel.WAV"
   cost [ 6, 12, 25, 50, 100 ]
-  desirability { value[-3], step[1], step_size[1], range[3] }
+  desirability { value[-3], step[1], step_size[1], radius[3] }
   laborers [8]
   fire_risk [0]
   damage_risk [3]

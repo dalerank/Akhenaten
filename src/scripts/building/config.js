@@ -44,7 +44,7 @@ building_burning_ruin = {
   building_size : 1,
   fire_proof : true,
   damage_proof : true,
-  desirability : { value:[-3], step:[1], step_size:[1], range: [3] },
+  desirability : { value:[-3], step:[1], step_size:[1], radius: [3] },
   flags {
     draw_normal_anim: true
   }
@@ -68,7 +68,7 @@ building_bricklayers_guild = {
   meta : { text_id:172, help_link:"message_construction_guilds" }
   building_size : 2
   cost: [ 20, 40, 80, 120, 200 ]
-  desirability : { value:[-6], step:[1], step_size:[1], range: [4] }
+  desirability : { value:[-6], step:[1], step_size:[1], radius: [4] }
   laborers:[10], fire_risk:[2], damage_risk: [2]
   max_walkers : 1
   info_advisors [ADVISOR_LABOR]
@@ -92,7 +92,7 @@ building_carpenters_guild = {
   building_size : 2
   meta : { text_id: 171, help_link:"message_construction_guilds" }
   cost : [ 10, 15, 30, 50, 100 ]
-  desirability : { value:[-6], step:[1], step_size:[1], range: [4] }
+  desirability : { value:[-6], step:[1], step_size:[1], radius: [4] }
   laborers:[8], fire_risk:[4], damage_risk: [2]
   max_walkers : 4
   min_houses_coverage : 50
@@ -143,7 +143,7 @@ building_reed_gatherer {
   max_storage_amount : 200
   max_gatherers : 1
   cost [ 10, 20, 40, 80, 120 ]
-  desirability { value[-2], step[1], step_size[1], range[2] }
+  desirability { value[-2], step[1], step_size[1], radius[2] }
   laborers[8]
   fire_risk[2]
   damage_risk[3]
@@ -188,7 +188,7 @@ building_artisans_guild = {
   building_size: 2
   // Pharaoh_Model_*.txt row 231: des -6/1/1/4, 15 workers on very easy, 20 otherwise.
   cost: [ 30, 120, 150, 180, 225 ]
-  desirability : { value:[-6], step:[1], step_size:[1], range: [4] }
+  desirability : { value:[-6], step:[1], step_size:[1], radius: [4] }
   laborers:[15, 20, 20, 20, 20], fire_risk:[2, 8, 10, 12, 15], damage_risk: [2, 8, 10, 12, 15]
   max_walkers : 4
   material_load : 100
@@ -296,7 +296,7 @@ building_brick_tower = {
   min_houses_coverage : 50
   meta : { text_id: 91, help_link:"message_building_defensive_structures" }
   cost : [ 50, 100, 150, 300, 500 ]
-  desirability : { value:[16], step:[2], step_size:[-3], range: [5] }
+  desirability : { value:[16], step:[2], step_size:[-3], radius: [5] }
   laborers:[20], fire_risk:[0], damage_risk: [4]
   flags {
     is_wall: true
@@ -315,7 +315,7 @@ building_strong_tower = {
   min_houses_coverage : 50
   meta : { text_id: 91, help_link:"message_building_defensive_structures" }
   cost : [ 50, 80, 100, 150, 300 ]
-  desirability : { value:[-6], step:[1], step_size:[1], range: [6] }
+  desirability : { value:[-6], step:[1], step_size:[1], radius: [6] }
   laborers:[20], fire_risk:[4], damage_risk: [4]
   flags {
     is_wall: true
@@ -334,7 +334,7 @@ building_mud_tower = {
   labor_category : LABOR_CATEGORY_MILITARY
   min_houses_coverage : 51
   cost: [ 30, 120, 150, 180, 225 ]
-  desirability : { value:[-8], step:[1], step_size:[2], range: [3] }
+  desirability : { value:[-8], step:[1], step_size:[2], radius: [3] }
   laborers:[6], fire_risk:[0], damage_risk: [3, 12, 15, 18, 22]
   flags {
     is_wall: true
@@ -371,7 +371,7 @@ building_ferry {
   route_max_length: 40
   route_fan_half_width: 5
   cost [8, 15, 30, 50, 100 ]
-  desirability { value[-5], step[2], step_size[2], range[4] }
+  desirability { value[-5], step[2], step_size[2], radius[4] }
   laborers[5]
   fire_risk[0]
   damage_risk[2]
@@ -406,7 +406,7 @@ building_shipyard = {
   labor_category : LABOR_CATEGORY_INDUSTRY_COMMERCE
   min_houses_coverage : 50
   cost : [ 70, 100, 150, 200, 300 ]
-  desirability : { value:[-12], step:[2], step_size:[2], range: [6] }
+  desirability : { value:[-12], step:[2], step_size:[2], radius: [6] }
   laborers:[20], fire_risk:[4], damage_risk: [1]
   flags {
     no_map_edge_margin: true
@@ -429,7 +429,7 @@ building_plaza {
   info_sound : "Wavs/FANFARE1.wav"
   building_size : 1
   cost [ 3, 5, 10, 15, 20 ]
-  desirability { value[4], step[1], step_size[-2], range[2] }
+  desirability { value[4], step[1], step_size[-2], radius[2] }
   flags {
     is_beautification: true
   }
@@ -469,7 +469,7 @@ building_garden {
   info_sound : "Wavs/park1.wav"
   building_size : 1
   cost [ 3, 5, 10, 15, 20 ]
-  desirability { value[3], step[1], step_size[-1], range[3] }
+  desirability { value[3], step[1], step_size[-1], radius[3] }
   flags {
     is_beautification: true
     no_road_access: true
@@ -525,7 +525,7 @@ building_marble_quarry {
   meta { text_id:118, help_link:"message_building_stone_quarries" }
   labor_category : LABOR_CATEGORY_INDUSTRY_COMMERCE,
   cost[ 15, 30, 50, 80, 150 ]
-  desirability { value[-6], step[1], step_size[1], range[6] }
+  desirability { value[-6], step[1], step_size[1], radius[6] }
   laborers[12]
   fire_risk[0]
   damage_risk[1]
@@ -557,7 +557,7 @@ building_strong_gatehouse = {
   building_size : 1
   meta : { text_id:90, help_link:"message_building_defensive_structures" }
   cost : [ 60, 90, 150, 250, 300 ]
-  desirability : { value:[-5], step:[1], step_size:[1], range: [5] }
+  desirability : { value:[-5], step:[1], step_size:[1], radius: [5] }
   laborers:[9], fire_risk:[0], damage_risk: [2]
   flags {
     no_map_edge_margin: true
@@ -586,7 +586,7 @@ building_brick_gatehouse = {
   building_size : 1
   meta : { text_id:90, help_link:"message_building_defensive_structures" }
   cost : [ 60, 90, 150, 250, 300 ]
-  desirability : { value:[-7], step:[1], step_size:[1], range: [6] }
+  desirability : { value:[-7], step:[1], step_size:[1], radius: [6] }
   laborers:[9], fire_risk:[0], damage_risk: [2]
   flags {
     no_map_edge_margin: true
@@ -611,7 +611,7 @@ building_tower_gatehouse = {
   building_size : 2
   meta : { text_id:90, help_link:"message_building_defensive_structures" }
   cost : [ 200, 300, 400, 500, 600 ]
-  desirability : { value:[4], step:[1], step_size:[1], range: [3] }
+  desirability : { value:[4], step:[1], step_size:[1], radius: [3] }
   laborers:[6], fire_risk:[0], damage_risk: [2]
   flags {
     no_map_edge_margin: true
@@ -640,7 +640,7 @@ building_mud_gatehouse = {
   building_size : 1
   meta : { text_id:90, help_link:"message_building_defensive_structures" }
   cost : [ 50, 200, 250, 300, 375 ]
-  desirability : { value:[-6], step:[1], step_size:[2], range: [6] }
+  desirability : { value:[-6], step:[1], step_size:[2], radius: [6] }
   laborers:[3], fire_risk:[0], damage_risk: [3, 12, 15, 18, 22]
   flags {
     no_map_edge_margin: true
@@ -693,7 +693,7 @@ building_decorative_gatehouse = {
   fire_proof : true
   meta : { text_id:168, help_link:"message_building_defensive_structures" }
   cost : [ 80, 320, 400, 480, 600 ]
-  desirability : { value:[-4], step:[1], step_size:[1], range: [4] }
+  desirability : { value:[-4], step:[1], step_size:[1], radius: [4] }
   laborers:[0], fire_risk:[0], damage_risk: [0]
   flags {
     allow_rotate: true
@@ -713,7 +713,7 @@ building_brick_wall = {
     is_draggable : true
   }
   cost : [ 7, 12, 25, 40, 70 ]
-  desirability : { value:[-3], step:[3], step_size:[3], range:[3] }
+  desirability : { value:[-3], step:[3], step_size:[3], radius:[3] }
   laborers : [0]
   fire_risk : [0]
   damage_risk : [0]
@@ -733,7 +733,7 @@ building_wall = {
     is_draggable : true
   }
   cost : [ 7, 12, 25, 40, 70 ]
-  desirability : { value:[-3], step:[3], step_size:[3], range:[3] }
+  desirability : { value:[-3], step:[3], step_size:[3], radius:[3] }
   laborers : [0]
   fire_risk : [0]
   damage_risk : [0]
@@ -757,7 +757,7 @@ building_mud_wall = {
     value : [-3]
     step : [3]
     step_size : [3]
-    range : [3]
+    radius : [3]
   }
   flags {
     is_wall: true
@@ -790,7 +790,7 @@ building_police_station = {
   meta : { text_id: 88, help_link:"message_building_police_station" }
   building_size : 1
   cost [ 6, 24, 30, 36, 45 ]
-  desirability { value[-2], step[1], step_size[1], range[2] }
+  desirability { value[-2], step[1], step_size[1], radius[2] }
   laborers [6]
   fire_risk [ 2, 8, 10, 12, 15 ]
   damage_risk [0]

@@ -16,7 +16,7 @@ building_conservatory {
   info_sound : "Wavs/music_school.wav"
   building_size : 3
   cost [ 20, 50, 90, 150, 200 ]
-  desirability { value[-3], step[1], step_size[1], range[3] }
+  desirability { value[-3], step[1], step_size[1], radius[3] }
   laborers[8]
   fire_risk[4]
   damage_risk[2]

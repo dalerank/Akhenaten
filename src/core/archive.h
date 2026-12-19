@@ -18,6 +18,7 @@
 #include <variant>
 #include <optional>
 #include <type_traits>
+#include <typeinfo>
 #include "core/variant.h"
 
 struct animation_t;
@@ -829,6 +830,59 @@ namespace archive_helper {
     template<typename T> constexpr bool class_has_archive_reader() { return false; }
 }
 
+namespace config_reflect {
+    enum e_kind : uint8_t { kind_int, kind_uint, kind_float, kind_bool, kind_struct, kind_custom };
+
+    struct struct_info;
+
+    struct field_info {
+        pcstr name;
+        uint32_t offset;
+        e_kind kind;
+        uint8_t size;
+        const struct_info* nested;
+        const std::type_info* custom;
+    };
+
+    struct struct_info {
+        pcstr name;
+        uint32_t size;
+        uint32_t align;
+        std::vector<field_info> fields;
+    };
+
+    template <typename T>
+    struct reflect {
+        template <typename R = T>
+        static const struct_info* info() {
+            return nullptr;
+        }
+    };
+
+    template <typename S, typename B, typename F>
+    field_info field(pcstr name, F B::* member) {
+        alignas(S) static unsigned char storage[sizeof(S)];
+        S* object = reinterpret_cast<S*>(storage);
+        const auto* address = reinterpret_cast<const unsigned char*>(&(static_cast<B*>(object)->*member));
+        field_info result{name, uint32_t(address - storage), kind_custom, uint8_t(sizeof(F)), nullptr, &typeid(F)};
+        if constexpr (std::is_same_v<F, bool>) {
+            result.kind = kind_bool;
+        } else if constexpr (std::is_enum_v<F>) {
+            result.kind = std::is_signed_v<std::underlying_type_t<F>> ? kind_int : kind_uint;
+        } else if constexpr (std::is_integral_v<F>) {
+            result.kind = std::is_signed_v<F> ? kind_int : kind_uint;
+        } else if constexpr (std::is_floating_point_v<F>) {
+            result.kind = kind_float;
+        } else if constexpr (archive_helper::class_has_archive_reader<F>()) {
+            result.kind = kind_struct;
+            result.nested = reflect<F>::template info<>();
+        }
+        return result;
+    }
+} // namespace config_reflect
+
+#define ANK_REFLECT_FIELD(v1) result.fields.push_back(::config_reflect::field<reflected_t>(#v1, &reflected_t::v1));
+
 // The problem is that  clang SFINAE trait class_has_load_function is working incorrectly. 
 // Clang checks constexpr if more strictly, and even when the condition is false, it still checks 
 // the syntactic correctness of the code inside the block.
@@ -907,19 +961,34 @@ namespace archive_check {
 // ANK_CONFIG_STRUCT / ANK_CONFIG_PROPERTY open `namespace archive_helper` and specialize
 // ::archive_helper::{reader,get,set,...}. Use them only at global (or named) namespace scope —
 // never inside an anonymous namespace (MSVC: C2988 / nested archive_helper).
-#define ANK_CONFIG_STRUCT(Type, ...)                                                                \
-    namespace archive_helper {                                                                      \
-        template <>                                                                                 \
-        constexpr bool class_has_archive_reader<Type>() {                                           \
-            return true;                                                                            \
-        }                                                                                           \
-        template <>                                                                                 \
-        inline void reader<Type>(archive js_j, Type& js_t) {                                        \
-            archive_check::frame js_check(#Type, js_j.state);                                       \
-            call_unload_if_exists(js_t);                                                            \
-            ANK_CONFIG_STRUCT_EXPAND(ANK_CONFIG_STRUCT_PASTE(ANK_CONFIG_STRUCT_FROM, __VA_ARGS__)); \
-            call_load_if_exists(js_j, js_t);                                                        \
-        }                                                                                           \
+#define ANK_CONFIG_STRUCT(Type, ...)                                                                   \
+    namespace archive_helper {                                                                         \
+        template <>                                                                                    \
+        constexpr bool class_has_archive_reader<Type>() {                                              \
+            return true;                                                                               \
+        }                                                                                              \
+        template <>                                                                                    \
+        inline void reader<Type>(archive js_j, Type& js_t) {                                           \
+            archive_check::frame js_check(#Type, js_j.state);                                          \
+            call_unload_if_exists(js_t);                                                               \
+            ANK_CONFIG_STRUCT_EXPAND(ANK_CONFIG_STRUCT_PASTE(ANK_CONFIG_STRUCT_FROM, __VA_ARGS__));    \
+            call_load_if_exists(js_j, js_t);                                                           \
+        }                                                                                              \
+    }                                                                                                  \
+    namespace config_reflect {                                                                         \
+        template <>                                                                                    \
+        struct reflect<Type> {                                                                         \
+            template <typename R = Type>                                                               \
+            static const struct_info* info() {                                                         \
+                using reflected_t = R;                                                                 \
+                static const struct_info table = [] {                                                  \
+                    struct_info result{#Type, uint32_t(sizeof(R)), uint32_t(alignof(R)), {}};          \
+                    ANK_CONFIG_STRUCT_EXPAND(ANK_CONFIG_STRUCT_PASTE(ANK_REFLECT_FIELD, __VA_ARGS__)); \
+                    return result;                                                                     \
+                }();                                                                                   \
+                return &table;                                                                         \
+            }                                                                                          \
+        };                                                                                             \
     }
 
 // See note on ANK_CONFIG_STRUCT above (global scope only).

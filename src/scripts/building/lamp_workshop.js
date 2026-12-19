@@ -40,7 +40,7 @@ building_lamp_workshop {
   labor_category : LABOR_CATEGORY_INDUSTRY_COMMERCE
   building_size : 2
   cost [ 20, 80, 100, 120, 150 ]
-  desirability { value[-4], step[1], step_size[1], range[4] }
+  desirability { value[-4], step[1], step_size[1], radius[4] }
   laborers [12]
   fire_risk [4, 15, 20, 24, 30]
   damage_risk [0]

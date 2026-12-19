@@ -33,7 +33,7 @@ building_hunting_lodge {
     building_size : 2
     min_houses_coverage : 100
     cost [ 5, 10, 25, 40, 60 ]
-    desirability { value[-4], step[1], step_size[2], range[4] }
+    desirability { value[-4], step[1], step_size[2], radius[4] }
     laborers [6],
     fire_risk [5]
     damage_risk [2]

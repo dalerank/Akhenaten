@@ -30,7 +30,7 @@ building_scribal_school {
   building_size : 2
   labor_category : LABOR_CATEGORY_EDUCATION
   cost : [ 30, 120, 150, 180, 225 ]
-  desirability : { value:[4], step:[1], step_size:[-1], range:[4] }
+  desirability : { value:[4], step:[1], step_size:[-1], radius:[4] }
   laborers:[10]
   fire_risk : [ 6, 25, 30, 36, 45 ]
   damage_risk : [0]

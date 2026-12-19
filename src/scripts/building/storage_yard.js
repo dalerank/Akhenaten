@@ -23,7 +23,7 @@ building_storage_yard {
     building_size: 3
     min_houses_coverage: 100
     cost: [14, 30, 50, 100, 150]
-    desirability: { value: [-5], step: [2], step_size: [2], range: [3] }
+    desirability: { value: [-5], step: [2], step_size: [2], radius: [3] }
     laborers: [6]
     fire_risk: [4]
     damage_risk: [1]

@@ -20,7 +20,7 @@ building_physician {
   info_sound : "Wavs/DOCTOR.WAV"
   building_size : 2
   cost [ 10, 40, 50, 60, 75 ]
-  desirability { value[2], step[1], step_size[-1], range[2] }
+  desirability { value[2], step[1], step_size[-1], radius[2] }
   laborers [8]
   fire_risk [3]
   damage_risk [3]

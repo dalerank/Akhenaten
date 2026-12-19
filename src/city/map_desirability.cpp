@@ -75,7 +75,7 @@ void desirability_t::update_buildings() {
     buildings_valid_do([this](building& b) {
         const auto& desirability = b.des_influence;
         add_to_terrain(b.tile, b.size, desirability.value, desirability.step, desirability.step_size,
-          desirability.range);
+          desirability.radius);
     });
 }
 
@@ -106,7 +106,7 @@ void desirability_t::update_terrain() {
             }
 
             if (tileinf.size > 0) {
-                add_to_terrain(tile, tileinf.size, tileinf.value, tileinf.step, tileinf.step_size, tileinf.range);
+                add_to_terrain(tile, tileinf.size, tileinf.value, tileinf.step, tileinf.step_size, tileinf.radius);
             }
         }
     }

@@ -18,7 +18,7 @@ building_booth {
     info_sound : "Wavs/jugger_r.wav"
     building_size : 2
     cost [ 10, 20, 40, 80, 150 ]
-    desirability { value[2], step[1], step_size[-1], range[2] }
+    desirability { value[2], step[1], step_size[-1], radius[2] }
 
     laborers[8]
     fire_risk[4]

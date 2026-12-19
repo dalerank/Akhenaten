@@ -160,7 +160,7 @@ void __building_des_influence_step_size_j(js_State* J) {
 
 void __building_des_influence_range_j(js_State* J) {
     const int bid = building_this_id(J);
-    J->push(building_get(bid)->des_influence.range);
+    J->push(building_get(bid)->des_influence.radius);
 }
 
 void __building_crime_influence_value_j(js_State* J) {

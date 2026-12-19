@@ -31,7 +31,7 @@ building_weaver = {
   city_sound : "weaver_workshop"
   labor_category : LABOR_CATEGORY_INDUSTRY_COMMERCE
   cost: [ 16, 30, 50, 100, 150 ]
-  desirability : { value:[-3], step:[1], step_size:[1], range: [3] }
+  desirability : { value:[-3], step:[1], step_size:[1], radius: [3] }
   laborers:[12], fire_risk:[4], damage_risk: [3]
   info_advisors [ADVISOR_LABOR]
   flags {

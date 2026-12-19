@@ -26,7 +26,7 @@ building_sandstone_quarry {
     work_anim: true
   }
   cost [ 15, 30, 50, 80, 150 ]
-  desirability { value[-6], step[1], step_size[1], range[6] }
+  desirability { value[-6], step[1], step_size[1], radius[6] }
   laborers[12]
   fire_risk[0]
   damage_risk[1]

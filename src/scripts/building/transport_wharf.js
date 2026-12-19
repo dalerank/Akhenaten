@@ -30,7 +30,7 @@ building_transport_wharf = {
   // OG spawn_wharf: generate_labor_seeker when houses_covered < 51.
   min_houses_coverage : 50
   cost: [40, 70, 100, 150, 300 ]
-  desirability : { value:[-8], step:[2], step_size:[2], range: [4] }
+  desirability : { value:[-8], step:[2], step_size:[2], radius: [4] }
   laborers:[5], fire_risk:[1], damage_risk: [1]
 }
 

@@ -33,7 +33,7 @@ building_papyrus_maker = {
   info_sound : "Wavs/paper.wav"
   labor_category : LABOR_CATEGORY_INDUSTRY_COMMERCE,
   cost: [ 20, 30, 50, 100, 200 ]
-  desirability : { value:[-4], step:[1], step_size:[1], range: [4] }
+  desirability : { value:[-4], step:[1], step_size:[1], radius: [4] }
   laborers:[12], fire_risk:[4], damage_risk: [2]
   info_advisors [ADVISOR_LABOR]
   flags {

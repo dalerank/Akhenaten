@@ -16,7 +16,7 @@ building_small_statue = {
     info_sound : "Wavs/STATUE1.WAV"
     building_size : 1
     cost : [ 3, 10, 12, 14, 18 ]
-    desirability : { value:[3], step:[1], step_size:[-1], range: [3] }
+    desirability : { value:[3], step:[1], step_size:[-1], radius: [3] }
     flags {
       is_statue: true
       is_beautification: true

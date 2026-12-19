@@ -35,6 +35,14 @@ namespace das {
         // (when const-folding is disabled, the parser leaves -N as ExprOp1).
         Expression *constExpr = expr;
         bool negate = false;
+        if (expr->rtti_isVar()) {
+            auto var = static_cast<ExprVar *>(expr);
+            const auto &global = var->variable;
+            if (!var->local && !var->argument && !var->block && global && global->type && global->type->constant
+                && !global->type->ref && global->init && global->init->rtti_isConstant()) {
+                constExpr = global->init;
+            }
+        }
         if (!constExpr->rtti_isConstant() && expr->rtti_isOp1()) {
             auto op1 = static_cast<ExprOp1 *>(expr);
             if (op1->op == "-" && op1->subexpr && op1->subexpr->rtti_isConstant()) {

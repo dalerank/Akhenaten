@@ -42,7 +42,7 @@ building_pottery {
         value[-4]
         step[1]
         step_size[1]
-        range[4]
+        radius[4]
     }
     laborers[12]
     fire_risk[4]

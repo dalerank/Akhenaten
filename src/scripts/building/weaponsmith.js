@@ -31,7 +31,7 @@ building_weaponsmith = {
   city_sound : "weapons_workshop"
   building_size: 2
   cost: [ 24, 40, 80, 120, 150 ]
-  desirability : { value:[-3], step:[1], step_size:[1], range: [3] }
+  desirability : { value:[-3], step:[1], step_size:[1], radius: [3] }
   laborers:[12], fire_risk:[4], damage_risk: [2]
   info_advisors [ADVISOR_LABOR, ADVISOR_MILITARY]
   flags {

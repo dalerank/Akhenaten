@@ -15,7 +15,7 @@ building_library {
   labor_category : LABOR_CATEGORY_EDUCATION
   building_size : 3
   cost [ 90, 360, 450, 540, 675 ]
-  desirability { value[8], step[2], step_size[-2], range[6] }
+  desirability { value[8], step[2], step_size[-2], radius[6] }
   laborers[30]
   fire_risk [ 6, 25, 30, 36, 45 ]
   damage_risk [ 1, 3, 5, 6, 7 ]

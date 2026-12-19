@@ -96,7 +96,7 @@ building_meadow_farm_tile_offsets = [
     }
 
     cost[ 8, 10, 15, 20, 50 ]
-    desirability { value:[-2], step:[1], step_size:[1], range: [2] }
+    desirability { value:[-2], step:[1], step_size:[1], radius: [2] }
     laborers[10]
     fire_risk[0]
     damage_risk[0]
@@ -142,7 +142,7 @@ building_meadow_farm_tile_offsets = [
     }
 
     cost[ 8, 10, 15, 20, 50 ]
-    desirability { value:[-2], step:[1], step_size:[1], range: [2] }
+    desirability { value:[-2], step:[1], step_size:[1], radius: [2] }
     laborers[10]
     fire_risk[0]
     damage_risk[0]
@@ -190,7 +190,7 @@ building_meadow_farm_tile_offsets = [
     }
 
     cost[ 8, 10, 15, 20, 50 ]
-    desirability { value:[-2], step:[1], step_size:[1], range: [2] }
+    desirability { value:[-2], step:[1], step_size:[1], radius: [2] }
     laborers[10]
     fire_risk[0]
     damage_risk[0]
@@ -236,7 +236,7 @@ building_meadow_farm_tile_offsets = [
     }
 
     cost[ 8, 10, 15, 20, 50 ]
-    desirability { value:[-2], step:[1], step_size:[1], range: [2] }
+    desirability { value:[-2], step:[1], step_size:[1], radius: [2] }
     laborers[10]
     fire_risk[0]
     damage_risk[0]
@@ -284,7 +284,7 @@ building_meadow_farm_tile_offsets = [
     }
 
     cost[ 8, 10, 15, 20, 50 ]
-    desirability { value:[-2], step:[1], step_size:[1], range: [2] }
+    desirability { value:[-2], step:[1], step_size:[1], radius: [2] }
     laborers[10]
     fire_risk[0]
     damage_risk[0]
@@ -329,7 +329,7 @@ building_meadow_farm_tile_offsets = [
     }
 
     cost[ 8, 10, 15, 20, 50 ]
-    desirability { value:[-2], step:[1], step_size:[1], range: [2] }
+    desirability { value:[-2], step:[1], step_size:[1], radius: [2] }
     laborers[10]
     fire_risk[0]
     damage_risk[0]
@@ -378,7 +378,7 @@ building_meadow_farm_tile_offsets = [
 
 
     cost[ 8, 10, 15, 20, 50 ]
-    desirability { value:[-2], step:[1], step_size:[1], range: [2] }
+    desirability { value:[-2], step:[1], step_size:[1], radius: [2] }
     laborers[10]
     fire_risk[0]
     damage_risk[0]
@@ -422,7 +422,7 @@ building_meadow_farm_tile_offsets = [
       meadow : true
     }
     cost [ 8, 10, 15, 20, 50 ]
-    desirability { value:[-2], step:[1], step_size:[1], range: [2] }
+    desirability { value:[-2], step:[1], step_size:[1], radius: [2] }
     laborers[12],
     fire_risk[4],
     damage_risk[1]
@@ -470,7 +470,7 @@ building_meadow_farm_tile_offsets = [
     }
 
     cost[ 8, 10, 15, 20, 50 ]
-    desirability { value:[-2], step:[1], step_size:[1], range: [2] }
+    desirability { value:[-2], step:[1], step_size:[1], radius: [2] }
     laborers[10]
     fire_risk[0]
     damage_risk[0]
@@ -515,7 +515,7 @@ building_meadow_farm_tile_offsets = [
     }
 
     cost[ 8, 10, 15, 20, 50 ]
-    desirability { value:[-2], step:[1], step_size:[1], range: [2] }
+    desirability { value:[-2], step:[1], step_size:[1], radius: [2] }
     laborers[10]
     fire_risk[0]
     damage_risk[0]
@@ -563,7 +563,7 @@ building_meadow_farm_tile_offsets = [
     }
 
     cost[ 8, 10, 15, 20, 50 ]
-    desirability { value:[-2], step:[1], step_size:[1], range: [2] }
+    desirability { value:[-2], step:[1], step_size:[1], radius: [2] }
     laborers[10]
     fire_risk[0]
     damage_risk[0]
@@ -607,7 +607,7 @@ building_meadow_farm_tile_offsets = [
     }
 
     cost [ 8, 10, 15, 20, 50 ]
-    desirability { value[-2], step[1], step_size[1], range[2] }
+    desirability { value[-2], step[1], step_size[1], radius[2] }
     laborers[10]
     fire_risk[0]
     damage_risk[0]
@@ -654,7 +654,7 @@ building_meadow_farm_tile_offsets = [
     }
 
     cost[ 8, 10, 15, 20, 50 ]
-    desirability { value:[-2], step:[1], step_size:[1], range: [2] }
+    desirability { value:[-2], step:[1], step_size:[1], radius: [2] }
     laborers[10]
     fire_risk[0]
     damage_risk[0]
@@ -697,7 +697,7 @@ building_meadow_farm_tile_offsets = [
       is_industry: true
     }
     cost [ 8, 10, 15, 20, 50 ]
-    desirability { value[-2], step[1], step_size[1], range[2] }
+    desirability { value[-2], step[1], step_size[1], radius[2] }
     laborers[10]
     fire_risk[0]
     damage_risk[0]
@@ -745,7 +745,7 @@ building_meadow_farm_figs {
   }
 
   cost[ 8, 10, 15, 20, 50 ]
-  desirability { value:[-2], step:[1], step_size:[1], range: [2] }
+  desirability { value:[-2], step:[1], step_size:[1], radius: [2] }
   laborers[10]
   fire_risk[0]
   damage_risk[0]
@@ -790,7 +790,7 @@ building_farm_figs {
   }
 
   cost[ 8, 10, 15, 20, 50 ]
-  desirability { value:[-2], step:[1], step_size:[1], range: [2] }
+  desirability { value:[-2], step:[1], step_size:[1], radius: [2] }
   laborers[10]
   fire_risk[0]
   damage_risk[0]

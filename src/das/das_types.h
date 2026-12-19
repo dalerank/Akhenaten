@@ -15,6 +15,7 @@ MAKE_TYPE_FACTORY(Building, building);
 struct das_hook_spec {
     pcstr name;
     int int_args;
+    pcstr arg_handle = nullptr;
 };
 
 extern const std::array<das_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs;
@@ -51,3 +52,5 @@ struct das_es_target {
 private:
     bool add_type(const das_es_kind& record, const das::AnnotationArgument& arg, pcstr annotation, das::string& err);
 };
+
+void das_bind_config(das::Module& module, das::ModuleLibrary& lib);

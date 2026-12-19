@@ -17,7 +17,7 @@ building_academy {
   building_size : 2
   min_houses_coverage : 50
   cost [ 200, 250, 300, 400, 500 ]
-  desirability { value[-3], step[1], step_size[1], range[3] }
+  desirability { value[-3], step[1], step_size[1], radius[3] }
   laborers [20]
   fire_risk [4]
   damage_risk [1]

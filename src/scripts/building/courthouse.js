@@ -16,8 +16,8 @@ building_courthouse {
   meta { text_id:176, help_link:"message_building_courthouse" }
   info_sound : "Wavs/forum.WAV"
   cost [ 30, 50, 100, 200, 400 ]
-  desirability { value[8], step[2], step_size[-2], range[3] }
-  crime { value[-5], step[1], step_size[-1], range[4] }
+  desirability { value[8], step[2], step_size[-2], radius[3] }
+  crime { value[-5], step[1], step_size[-1], radius[4] }
   laborers[10]
   fire_risk[0]
   damage_risk[1]

@@ -52,7 +52,7 @@ building_bazaar {
   meta { text_id: 97, help_link:"message_bazaar_history" }
   info_sound : "Wavs/MARKET.WAV"
   cost [ 8, 15, 30, 50, 100 ]
-  desirability { value[-2], step[1], step_size[1], range[6] }
+  desirability { value[-2], step[1], step_size[1], radius[6] }
 
   laborers[5]
   fire_risk[4]

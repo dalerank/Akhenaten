@@ -178,11 +178,11 @@ struct building_crime_t {
     svector<int8_t, 6> value;
     svector<int8_t, 6> step;
     svector<int8_t, 6> step_size;
-    svector<int8_t, 6> range;
+    svector<int8_t, 6> radius;
 
     crime_t::influence_t to_influence() const;
 };
-ANK_CONFIG_STRUCT(building_crime_t, value, step, step_size, range)
+ANK_CONFIG_STRUCT(building_crime_t, value, step, step_size, radius)
 
 enum e_building_state : uint8_t {
     BUILDING_STATE_UNUSED = 0,
@@ -222,11 +222,11 @@ struct building_desirability_t {
     svector<int8_t, 6> value;
     svector<int8_t, 6> step;
     svector<int8_t, 6> step_size;
-    svector<int8_t, 6> range;
+    svector<int8_t, 6> radius;
 
     desirability_t::influence_t to_influence() const;
 };
-ANK_CONFIG_STRUCT(building_desirability_t, value, step, step_size, range)
+ANK_CONFIG_STRUCT(building_desirability_t, value, step, step_size, radius)
 
 struct building_input {
     e_resource resource;

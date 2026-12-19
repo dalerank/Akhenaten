@@ -56,7 +56,7 @@ building_mortuary {
   meta { text_id:82, help_link:"message_building_mortuary" }
   info_sound : "Wavs/EMBALM.WAV"
   cost [ 20, 80, 100, 120, 150 ]
-  desirability { value[-3], step[2], step_size[1], range[2] }
+  desirability { value[-3], step[2], step_size[1], radius[2] }
   laborers[8]
   fire_risk [ 4, 17, 20, 24, 30 ]
   damage_risk [0]

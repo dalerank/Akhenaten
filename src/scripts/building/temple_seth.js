@@ -18,7 +18,7 @@ building_temple_seth {
     meta { text_id: 95, help_link:"message_building_shrine_and_temple" }
     info_sound : "Wavs/tem_seth_l.wav"
     cost [ 30, 120, 150, 180, 225 ]
-    desirability { value[6], step[2], step_size[-2], range[6] }
+    desirability { value[6], step[2], step_size[-2], radius[6] }
     laborers[8]
     fire_risk[0]
     damage_risk[10]

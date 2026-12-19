@@ -49,7 +49,7 @@ building_bricks_workshop = {
   meta : { text_id:180, help_link:"message_building_brickworks" }
   info_sound : "Wavs/brick.wav"
   cost: [ 12, 20, 30, 40, 50 ]
-  desirability : { value:[-4], step:[1], step_size:[1], range: [4] }
+  desirability : { value:[-4], step:[1], step_size:[1], radius: [4] }
   laborers:[12], fire_risk:[2], damage_risk: [3]
   info_advisors [ADVISOR_LABOR]
 

@@ -28,8 +28,8 @@ building_senet_house = {
   labor_category : LABOR_CATEGORY_ENTERTAINMENT
   city_sound : "senet_house"
   cost : [ 300, 400, 500, 700, 1000 ]
-  desirability : { value:[-6], step:[1], step_size:[2], range: [3] }
-  crime : { value:[5], step:[1], step_size:[1], range: [3] }
+  desirability : { value:[-6], step:[1], step_size:[2], radius: [3] }
+  crime : { value:[5], step:[1], step_size:[1], radius: [3] }
   laborers:[25], fire_risk:[1], damage_risk: [1]
   flags {
     is_entertainment: true

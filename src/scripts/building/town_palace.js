@@ -31,7 +31,7 @@ building_town_palace {
   }
 
   cost [ 200, 300, 400, 500, 800 ]
-  desirability { value:[8], step:[2], step_size:[-1], range: [6] }
+  desirability { value:[8], step:[2], step_size:[-1], radius: [6] }
   laborers[30]
   fire_risk[4]
   damage_risk[1]

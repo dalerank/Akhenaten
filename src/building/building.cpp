@@ -170,7 +170,7 @@ desirability_t::influence_t building_desirability_t::to_influence() const {
     inf.value = approach_diff(value);
     inf.step = approach_diff(step);
     inf.step_size = approach_diff(step_size);
-    inf.range = approach_diff(range);
+    inf.radius = approach_diff(radius);
 
     return inf;
 }
@@ -188,7 +188,7 @@ crime_t::influence_t building_crime_t::to_influence() const {
     inf.value = approach_diff(value);
     inf.step = approach_diff(step);
     inf.step_size = approach_diff(step_size);
-    inf.range = approach_diff(range);
+    inf.radius = approach_diff(radius);
 
     return inf;
 }

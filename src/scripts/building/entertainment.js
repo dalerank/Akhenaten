@@ -48,7 +48,7 @@ building_juggler_school {
   building_size : 2
   min_houses_coverage : 50
   cost [ 10, 20, 50, 100, 200 ]
-  desirability { value[-3], step[1], step_size[1], range[3] }
+  desirability { value[-3], step[1], step_size[1], radius[3] }
   laborers[5]
   fire_risk[4]
   damage_risk[2]
@@ -124,7 +124,7 @@ building_dancer_school {
   meta { text_id:76, help_link:"message_building_trading_centers" }
   info_sound : "Wavs/dance_school.wav"
   cost [ 30, 50, 100, 150, 200 ]
-  desirability { value[-3], step[1], step_size[1], range[3] }
+  desirability { value[-3], step[1], step_size[1], radius[3] }
   laborers[10]
   fire_risk[4]
   damage_risk[2]
@@ -231,7 +231,7 @@ building_pavilion = {
   meta { text_id: 74, help_link:"message_building_pavilion" }
   building_size : 4
   cost [ 100, 200, 300, 500, 800 ]
-  desirability { value[6], step[1], step_size[-1], range[6] }
+  desirability { value[6], step[1], step_size[-1], radius[6] }
   laborers [20]
   fire_risk [4]
   damage_risk [4]

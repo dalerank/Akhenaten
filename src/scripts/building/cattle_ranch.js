@@ -34,7 +34,7 @@ building_cattle_ranch {
   city_sound : "cowfarm"
   labor_category : LABOR_CATEGORY_FOOD_PRODUCTION
   cost [ 15, 20, 30, 50, 80 ]
-  desirability { value:[-4], step:[1], step_size:[1], range: [4] }
+  desirability { value:[-4], step:[1], step_size:[1], radius: [4] }
   laborers[12]
   fire_risk[1]
   damage_risk[2]

@@ -16,7 +16,7 @@ building_tax_collector {
   building_size : 2
   min_houses_coverage : 50
   cost [ 15, 20, 40, 70, 100 ]
-  desirability { value:[3], step:[1], step_size:[-1], range: [3] }
+  desirability { value:[3], step:[1], step_size:[-1], radius: [3] }
   laborers:[6], fire_risk:[4], damage_risk: [3]
   flags {
     is_tax_collector: true

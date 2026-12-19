@@ -18,7 +18,7 @@ building_military_academy {
     unique_building : true
   }
   cost [ 240, 300, 500, 1000, 1500 ]
-  desirability { value:[8], step:[2], step_size:[-2], range: [6] }
+  desirability { value:[8], step:[2], step_size:[-2], radius: [6] }
   laborers[25]
   fire_risk[4]
   damage_risk[1]
@@ -42,7 +42,7 @@ building_military_academy_2 {
   building_size : 4
   min_houses_coverage : 100
   cost [ 300, 500, 1000, 1500, 2000 ]
-  desirability { value:[8], step:[2], step_size:[-2], range: [6] }
+  desirability { value:[8], step:[2], step_size:[-2], radius: [6] }
   laborers[30]
   fire_risk[4]
   damage_risk[1]
@@ -66,7 +66,7 @@ building_military_academy_3 {
   building_size : 4
   min_houses_coverage : 100
   cost [ 300, 500, 1000, 1500, 2000 ]
-  desirability { value:[8], step:[2], step_size:[-2], range: [6] }
+  desirability { value:[8], step:[2], step_size:[-2], radius: [6] }
   laborers[30]
   fire_risk[4]
   damage_risk[1]

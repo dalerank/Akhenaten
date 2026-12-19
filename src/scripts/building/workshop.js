@@ -35,7 +35,7 @@ building_brewery {
   info_sound : "Wavs/brewery.wav"
   building_size : 2
   cost [ 15, 25, 50, 80, 120 ]
-  desirability { value[-5], step[1], step_size[1], range[5] }
+  desirability { value[-5], step[1], step_size[1], radius[5] }
   laborers[12]
   fire_risk[4]
   damage_risk[2]
@@ -106,7 +106,7 @@ building_jewels_workshop = {
   city_sound : "jewels_workshop"
   labor_category : LABOR_CATEGORY_INDUSTRY_COMMERCE
   cost: [ 18, 30, 50, 100, 200 ]
-  desirability : { value:[-2], step:[1], step_size:[1], range: [2] }
+  desirability : { value:[-2], step:[1], step_size:[1], radius: [2] }
   laborers:[12], fire_risk:[4], damage_risk: [0]
   material_reduction_per_nearby_workshop : 5
   info_advisors [ADVISOR_LABOR]

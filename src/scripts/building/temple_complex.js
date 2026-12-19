@@ -55,7 +55,7 @@ building_temple_complex_osiris {
     fire_proof : true
     labor_category : LABOR_CATEGORY_RELIGION
     cost [ 400, 800, 1200, 1500, 2000 ]
-    desirability { value[20], step[2], step_size[-4], range[6] }
+    desirability { value[20], step[2], step_size[-4], radius[6] }
     laborers[50]
     fire_risk[0]
     damage_risk[2]
@@ -158,7 +158,7 @@ building_temple_complex_osiris {
     fire_proof : true
     labor_category : LABOR_CATEGORY_RELIGION
     cost [ 400, 800, 1200, 1500, 2000 ]
-    desirability { value[20], step[2], step_size[-4], range[6] }
+    desirability { value[20], step[2], step_size[-4], radius[6] }
     laborers[50]
     fire_risk[0]
     damage_risk[2]
@@ -265,7 +265,7 @@ building_temple_complex_osiris {
     fire_proof : true
     labor_category : LABOR_CATEGORY_RELIGION
     cost [ 400, 800, 1200, 1500, 2000 ]
-    desirability { value[20], step[2], step_size[-4], range[6] }
+    desirability { value[20], step[2], step_size[-4], radius[6] }
     laborers[50]
     fire_risk[0]
     damage_risk[2]
@@ -372,7 +372,7 @@ building_temple_complex_osiris {
     fire_proof : true
     labor_category : LABOR_CATEGORY_RELIGION
     cost [ 400, 800, 1200, 1500, 2000 ]
-    desirability { value[20], step[2], step_size[-4], range[6] }
+    desirability { value[20], step[2], step_size[-4], radius[6] }
     laborers[50]
     fire_risk[0]
     damage_risk[2]
@@ -476,7 +476,7 @@ building_temple_complex_osiris {
     labor_category : LABOR_CATEGORY_RELIGION
     // Pharaoh_Model_* Large Temple to Bast (CST / DRI)
     cost [ 400, 1600, 2000, 2400, 3000 ]
-    desirability { value[20], step[2], step_size[-4], range[6] }
+    desirability { value[20], step[2], step_size[-4], radius[6] }
     laborers[50]
     fire_risk[0]
     damage_risk [ 2, 8, 10, 12, 15 ]

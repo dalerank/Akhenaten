@@ -78,7 +78,7 @@ void crime_t::update_buildings() {
         const auto& crime_influence = b.crime_influence;
         if (crime_influence.size > 0 || crime_influence.value != 0) {
             add_to_terrain(b.tile, b.size, crime_influence.value, crime_influence.step, crime_influence.step_size,
-              crime_influence.range);
+              crime_influence.radius);
         }
     });
 }
