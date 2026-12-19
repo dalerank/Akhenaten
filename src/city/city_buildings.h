@@ -203,15 +203,6 @@ void buildings_valid_farms_do(T func) {
     }
 }
 
-template<typename T>
-void buildings_workshop_do(T func) {
-    for (auto &b : city_buildings()) {
-        if (b.is_valid() && b.is_workshop()) {
-            func(b);
-        }
-    }
-}
-
 template<typename Array, typename ... Args>
 void buildings_get(Array &arr, Args ... args) {
     int types[] = { args... };

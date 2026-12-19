@@ -142,6 +142,7 @@ struct building_flags_rule {
     bool is_guild;
     bool is_industry;
     bool is_workshop;
+    bool takes_input;
     bool is_house;
     bool is_wall;
     bool is_defense;
@@ -167,10 +168,10 @@ struct building_flags_rule {
 };
 ANK_CONFIG_STRUCT(building_flags_rule, is_monument, is_extractor, is_harvester, is_farm, is_fort, is_education,
   is_palace, is_temple, is_shrine, is_tax_collector, is_statue, is_administration, is_water_crossing, is_infrastructure,
-  is_beautification, is_guild, is_industry, is_workshop, is_house, is_wall, is_defense, is_gatehouse, is_temple_complex,
-  is_religion, is_military, is_entertainment, is_food, allow_rotate, auto_cycle_variant, no_road_access, non_deletable,
-  keeps_visitor_paths, perimeter_access, draw_normal_anim, work_anim, need_nearby_houses_for_work, og_production_cycle,
-  no_map_edge_margin)
+  is_beautification, is_guild, is_industry, is_workshop, takes_input, is_house, is_wall, is_defense, is_gatehouse,
+  is_temple_complex, is_religion, is_military, is_entertainment, is_food, allow_rotate, auto_cycle_variant,
+  no_road_access, non_deletable, keeps_visitor_paths, perimeter_access, draw_normal_anim, work_anim,
+  need_nearby_houses_for_work, og_production_cycle, no_map_edge_margin)
 
 struct building_crime_t {
     svector<int8_t, 6> value;

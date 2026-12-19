@@ -344,6 +344,7 @@ public:
     bool is_fort() const { return get_flag(e_building_fort); }
     bool is_floodplain_farm();
     bool is_workshop() const { return get_flag(e_building_workshop); }
+    bool takes_input() const;
     bool is_extractor() const { return get_flag(e_building_extractor); }
     bool is_monument() const;
     bool is_entertainment() const { return get_flag(e_building_entertainment); }

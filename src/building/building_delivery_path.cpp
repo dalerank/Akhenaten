@@ -106,7 +106,7 @@ e_delivery_dest_kind kind_from_building(building *b) {
     case BUILDING_TOWN_PALACE_UP:
         return e_delivery_dest_kind::palace;
     default:
-        if (b->is_workshop()) {
+        if (b->takes_input()) {
             return e_delivery_dest_kind::workshop;
         }
         return e_delivery_dest_kind::none;

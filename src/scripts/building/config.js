@@ -104,6 +104,7 @@ building_carpenters_guild = {
   flags {
     is_guild: true
     is_industry: true
+    takes_input: true
     work_anim: true
   }
 }
@@ -196,6 +197,7 @@ building_artisans_guild = {
   flags {
     is_guild: true
     is_industry: true
+    takes_input: true
     work_anim: true
   }
 }

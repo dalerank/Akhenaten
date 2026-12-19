@@ -214,7 +214,7 @@ void building_industry_update_farms(void) {
 }
 
 void building_workshop_add_raw_material(building* b, int amount, e_resource res) {
-    if (b->id > 0 && b->is_workshop() && b->need_resource(res)) {
+    if (b->id > 0 && b->takes_input() && b->need_resource(res)) {
         if (b->input.resource == res || b->input.resource_second == res) {
             b->store_resource(res, amount);
         } else {
@@ -232,8 +232,8 @@ int building_get_workshop_for_raw_material_with_room(tile2i tile, e_resource res
 
     int min_dist = INFINITE;
     building* min_building = 0;
-    buildings_valid_do([&] (building &b) {
-        if (!b.is_workshop()) {
+    buildings_valid_do([&](building& b) {
+        if (!b.takes_input()) {
             return;
         }
 
@@ -269,8 +269,8 @@ int building_get_workshop_for_raw_material(tile2i tile, e_resource resource, int
 
     int min_dist = INFINITE;
     building* min_building = nullptr;
-    buildings_valid_do([&] (building &b) {
-        if (!b.is_workshop()) {
+    buildings_valid_do([&](building& b) {
+        if (!b.takes_input()) {
             return;
         }
 

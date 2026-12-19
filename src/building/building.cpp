@@ -711,6 +711,10 @@ const building_static_params &building::params() const {
     return building_static_params::get(type);
 }
 
+bool building::takes_input() const {
+    return is_workshop() || params().flags.takes_input;
+}
+
 xstring building::cls_name() const {
     const auto &params = building_static_params::get(type);
     if (!params.info_title_id.empty()) {
