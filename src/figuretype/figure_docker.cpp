@@ -213,7 +213,8 @@ int figure_docker::try_export_resource(building *b, e_resource resource, empire_
     max_amount = std::min(max_amount, trader().buy_room(resource));
 
     city_resource_handle hresource{ resource };
-    const int keep = hresource.trading_amount();
+    const int keep = (hresource.trade_status() == TRADE_STATUS_EXPORT) ? hresource.trading_amount()
+                                                                       : city_trade().keep_for_export(resource);
     max_amount = std::min(max_amount, city_resource().yards_stored(resource) - keep);
 
     auto take_one_load = [&]() -> bool {
