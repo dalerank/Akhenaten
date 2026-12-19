@@ -333,6 +333,7 @@ public:
     vec2i adjust_pixel_offset(const vec2i pixel);
     vec2i crowd_pixel_offset() const;
     vec2i main_sprite_pixel(const viewport_t& view) const;
+    vec2i draw_pixel(const viewport_t& view, vec2i tile_pixel, vec2i& sort_pos);
     vec2i cart_sprite_pixel() const;
 
     void draw_tooltip(tooltip_context *c) const;

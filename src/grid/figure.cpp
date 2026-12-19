@@ -79,10 +79,11 @@ void map_figure_sort_by_y(const viewport_t& view) {
         }
 
         figure_draw_state& st = map_figure_draw_state(f->id);
-        st.main_pos = f->adjust_pixel_offset(draw_pos);
-        st.sort_pixel = st.main_pos - f->crowd_pixel_offset() - vec2i(29, 15 + 8);
+        vec2i sort_pos;
+        st.main_pos = f->draw_pixel(view, draw_pos, sort_pos);
+        st.sort_pixel = sort_pos - f->crowd_pixel_offset() - vec2i(29, 15 + 8);
         st.main_drawn.store(false, std::memory_order_relaxed);
-        cache.y_sort.push_back({f, st.main_pos, false});
+        cache.y_sort.push_back({f, sort_pos, false});
 
         if (f->has_cart()) {
             st.cart_pos = f->cart_sprite_pixel();

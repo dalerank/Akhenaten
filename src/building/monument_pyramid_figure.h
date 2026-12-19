@@ -19,6 +19,14 @@ enum e_pyramid_figure_limits {
     LABORER_TRAIN_MAX_LINKS = 8,
     LABORER_SLED_SPACING = 12,
     LABORER_PULLER_SPACING = 7,
+    PYRAMID_FIGURE_GROUND_Y = 15,
+    PYRAMID_FIGURE_X = 1,
+    PYRAMID_FIGURE_Y = 19,
+};
+
+struct pyramid_figure_draw_point {
+    tile2i anchor;
+    vec2i offset;
 };
 
 struct pyramid_figure_work_t {
@@ -58,6 +66,8 @@ public:
     pyramid_figure_work_t *work_data(figure *f) const;
     uint8_t &walk_mode(figure *f) const;
     building_id work_part_bid(figure *f) const;
+    bool mastaba_draw_points(figure* f, pyramid_figure_draw_point& from, pyramid_figure_draw_point& to, int& progress,
+      int& total);
     void set_work_part_bid(figure *f, building_id part_id) const;
 
 private:
@@ -73,6 +83,8 @@ private:
     building_id part_id_by_subtype(building *head, int subtype) const;
     const pyramid_entry_point *entry_points_for(building *head, int &count) const;
     int rotated_tile_kind(building *part) const;
+    tile2i part_anchor_tile(building* part) const;
+    vec2i part_pixel_offset(building* part, int height) const;
     void neighbour_part_tile(int grid_offset, int rotation, building *head, int *x, int *y) const;
     const pyramid_paired_parts *pair_table_for(building *head, int &count) const;
     building_id part_pair(building* head, building_id part_id) const;

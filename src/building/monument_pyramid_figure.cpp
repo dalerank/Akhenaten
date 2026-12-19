@@ -19,6 +19,7 @@
 #include "grid/building.h"
 #include "grid/grid.h"
 #include "grid/terrain.h"
+#include "grid/tile_pixels.h"
 
 #include <algorithm>
 #include <cmath>
@@ -120,6 +121,8 @@ int monument_pyramid_figure::rotated_tile_kind(building *part) const {
         if (idx >= 0 && idx < (int)pyramid_engine_config.part_kinds.size()) {
             kind = pyramid_engine_config.part_kinds[idx];
         }
+    } else if (mastaba_engine_is(head)) {
+        kind = building_mastaba::get_params(head->type).layout_kind(ps->subtype);
     }
 
     const int rotation = map_view_orientation() / 2;
@@ -135,6 +138,60 @@ int monument_pyramid_figure::rotated_tile_kind(building *part) const {
         }
     }
     return kind;
+}
+
+tile2i monument_pyramid_figure::part_anchor_tile(building* part) const {
+    switch (map_view_orientation()) {
+    case DIR_0_TOP_RIGHT:
+        return part->tile.shifted(0, 1);
+    case DIR_4_BOTTOM_LEFT:
+        return part->tile.shifted(1, 0);
+    case DIR_6_TOP_LEFT:
+        return part->tile.shifted(1, 1);
+    default:
+        return part->tile;
+    }
+}
+
+vec2i monument_pyramid_figure::part_pixel_offset(building* part, int height) const {
+    if (height < 1) {
+        return {0, PYRAMID_FIGURE_GROUND_Y};
+    }
+    const int per_layer = pyramid_engine_config.blocks_per_layer;
+    const int layer = (height - 1) / per_layer;
+    vec2i offset(HALF_TILE_WIDTH_PIXELS + 1, -(HALF_TILE_HEIGHT_PIXELS + layer * TILE_HEIGHT_PIXELS * 3));
+    auto* ps = pyramid_part_state_get(part->id);
+    if (ps && ps->subtype != 0) {
+        const int kind = ps->layer < ps->target_layers ? (int)PYRAMID_PART_INNER : rotated_tile_kind(part);
+        offset += pyramid_engine_config.ramp_offsets[kind][(height - 1) % per_layer];
+    }
+    return offset + vec2i(PYRAMID_FIGURE_X, PYRAMID_FIGURE_Y);
+}
+
+bool monument_pyramid_figure::mastaba_draw_points(figure* f, pyramid_figure_draw_point& from,
+  pyramid_figure_draw_point& to, int& progress, int& total) {
+    auto* work = work_data(f);
+    if (!work || walk_mode(f) == PYRAMID_WALK_NONE) {
+        return false;
+    }
+    building* part = building_get(work->part);
+    building* head = part && part->id ? chain_head_for(part) : nullptr;
+    if (!head || !mastaba_engine_is(head)) {
+        return false;
+    }
+    building* prev = work->previous_part ? building_get(work->previous_part) : nullptr;
+    if (!prev || !prev->id || prev == part) {
+        from.anchor = head->road_access.valid() ? head->road_access : head->tile;
+        from.offset = {0, 0};
+    } else {
+        from.anchor = part_anchor_tile(prev);
+        from.offset = part_pixel_offset(prev, work->previous_height);
+    }
+    to.anchor = part_anchor_tile(part);
+    to.offset = part_pixel_offset(part, work->height);
+    progress = work->progress;
+    total = work->total;
+    return true;
 }
 
 void monument_pyramid_figure::neighbour_part_tile(int grid_offset, int rotation, building *head, int *x, int *y) const {

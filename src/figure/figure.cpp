@@ -3,6 +3,7 @@
 #include "graphics/elements/ui.h"
 
 #include "building/building.h"
+#include "building/monument_pyramid_figure.h"
 #include "city/city.h"
 #include "city/city_figures.h"
 #include "city/city_recorded_paths.h"
@@ -585,6 +586,24 @@ void figure::kill() {
 
 vec2i figure::main_sprite_pixel(const viewport_t& view) const {
     return view.lookup_tile_to_pixel(tile);
+}
+
+vec2i figure::draw_pixel(const viewport_t& view, vec2i tile_pixel, vec2i& sort_pos) {
+    pyramid_figure_draw_point from, to;
+    int progress = 0;
+    int total = 0;
+    if (!pyramid_figure_engine().mastaba_draw_points(this, from, to, progress, total)) {
+        sort_pos = adjust_pixel_offset(tile_pixel);
+        return sort_pos;
+    }
+    sort_pos = view.lookup_tile_to_pixel(to.anchor) + crowd_pixel_offset() + vec2i(29, 15 + 8 + 1);
+    const vec2i start = view.lookup_tile_to_pixel(from.anchor) + from.offset;
+    const vec2i end = view.lookup_tile_to_pixel(to.anchor) + to.offset;
+    vec2i pixel = end;
+    if (progress < total) {
+        pixel = vec2i((end.x - start.x) * progress / total + start.x, (end.y - start.y) * progress / total + start.y);
+    }
+    return pixel + vec2i(29, 15 + 8);
 }
 
 vec2i figure::cart_sprite_pixel() const {
