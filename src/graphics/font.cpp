@@ -252,14 +252,14 @@ std::string fonts_t::atlas_key(const game_language& lang) const {
     key += internal_only ? '1' : '0';
     for (const auto& cfg : lang.font_configs) {
         char row[256];
-        snprintf(row, sizeof(row), "\n%d %08x %d %d %d %d %d %d %d %d %d %d %.3f %.3f %08x %.3f %d %08x %d %08x %d %d %d %08x %.3f %d %d %.3f %.3f %d %.3f %d %d %d",
+        snprintf(row, sizeof(row), "\n%d %08x %d %d %d %d %d %d %d %d %d %d %.3f %.3f %08x %.3f %d %08x %d %08x %d %d %d %08x %.3f %d %d %d %.3f %.3f %d %.3f %d %d %d",
           (int)cfg.type, cfg.color, (int)cfg.bold, (int)cfg.shadow_offset, (int)cfg.size, (int)cfg.line_height,
           (int)cfg.letter_spacing, (int)cfg.shared_raster, (int)cfg.raster_of, cfg.y_offset, cfg.embolden_x,
           cfg.embolden_y, (double)cfg.scale_x, (double)cfg.scale_y, cfg.bevel_color, (double)cfg.bevel_strength, cfg.outline,
           cfg.outline_color, cfg.shadow_passes, cfg.shadow_color, cfg.shadow_dx, cfg.shadow_dy, cfg.alpha_threshold,
           cfg.bevel_shade_color, (double)cfg.bevel_shade_strength, cfg.bevel_inner,
-          cfg.ttf_letter_spacing_delta, (double)cfg.bevel_light_x, (double)cfg.bevel_light_y, cfg.supersample,
-          (double)cfg.skew_x, cfg.bevel_outside, cfg.glyph_pad, cfg.bevel_reach);
+          cfg.ttf_letter_spacing_delta, cfg.ttf_line_height_delta, (double)cfg.bevel_light_x, (double)cfg.bevel_light_y,
+          cfg.supersample, (double)cfg.skew_x, cfg.bevel_outside, cfg.glyph_pad, cfg.bevel_reach);
         key += row;
     }
     return key;
@@ -329,7 +329,7 @@ void fonts_t::apply_font_configs(const font_configs_t& font_configs) {
 
     for (const auto& cfg : font_configs) {
         font_definition* def = definition_ref(cfg.type);
-        def->line_height = cfg.line_height;
+        def->line_height = cfg.line_height + (_ttf_layout ? cfg.ttf_line_height_delta : 0);
         def->letter_spacing = cfg.letter_spacing + (_ttf_layout ? cfg.ttf_letter_spacing_delta : 0);
         def->color = cfg.color;
         def->y_offset = _ttf_layout ? cfg.y_offset : 0;
