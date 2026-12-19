@@ -13,7 +13,7 @@
 #include <algorithm>
 
 struct painter::sprite_source {
-    SDL_Texture* texture = nullptr;
+    texture_handle texture = nullptr;
     sprite_src_rect src;
     bool resident = false;
 };
@@ -40,7 +40,7 @@ struct painter::sprite_tint {
     int blend;
 };
 
-painter::sprite_tint painter::tint_and_blend(color tint, ImgFlags flags, SDL_Texture* texture) {
+painter::sprite_tint painter::tint_and_blend(color tint, ImgFlags flags, texture_handle texture) {
     int mod_r = (tint & COLOR_CHANNEL_RED) >> COLOR_BITSHIFT_RED;
     int mod_g = (tint & COLOR_CHANNEL_GREEN) >> COLOR_BITSHIFT_GREEN;
     int mod_b = (tint & COLOR_CHANNEL_BLUE) >> COLOR_BITSHIFT_BLUE;

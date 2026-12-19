@@ -239,7 +239,7 @@ void clouds_t::draw_cloud(painter &ctx, const image_t *img, const vec2i pos, con
         return;
     }
 
-    SDL_Texture *texture = img->atlas.p_atlas->texture;
+    texture_handle texture = img->atlas.p_atlas->texture;
     if (!texture) {
         return;
     }

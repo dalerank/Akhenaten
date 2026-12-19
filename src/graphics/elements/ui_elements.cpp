@@ -893,7 +893,7 @@ void ui::eimage_button::draw(UiFlags gflags) {
         btn = ui::img_button({0, 0}, pos, size, offsets, flags);
         ui::draw::saved_texture(texture_id, scr_pos, size);
         tsize = size;
-    } else if (SDL_Texture* icon = icon_texture_by_name(icon_texture)) {
+    } else if (texture_handle icon = icon_texture_by_name(icon_texture)) {
         int icon_draw_flags = ImgFlag_Alpha;
         if (!!(flags & UiFlags_Grayscale)) {
             icon_draw_flags |= ImgFlag_Grayscale;

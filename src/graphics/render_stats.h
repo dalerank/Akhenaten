@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-struct SDL_Texture;
+#include "graphics/texture_handle.h"
 
 namespace render_stats {
 
@@ -56,7 +56,7 @@ namespace render_stats {
         bool active;
     };
 
-    void note_draw(SDL_Texture* texture, int blend, bool linear, bool resident);
+    void note_draw(texture_handle texture, int blend, bool linear, bool resident);
     void note_break();
     void note_flush();
     void note_primitive();

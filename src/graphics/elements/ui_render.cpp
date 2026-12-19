@@ -292,7 +292,7 @@ namespace ui {
             record_scope rec;
             if (rec && texture) {
                 make_painter().draw(
-                  sprite_request{(SDL_Texture*)texture, {0, 0}, size, pos, scale, scale, mask, 0, flags});
+                  sprite_request{(texture_handle)texture, {0, 0}, size, pos, scale, scale, mask, 0, flags});
             }
         }
 

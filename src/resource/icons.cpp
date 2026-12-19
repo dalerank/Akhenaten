@@ -59,7 +59,7 @@ std::pair<void *, uint32_t> internal_read_data(pcstr path) {
     return {(void*)fd1.begin(), (uint32_t)fd1.size()};
 }
 
-SDL_Texture *load_icon_texture(pcstr name, vec2i &size) {
+texture_handle load_icon_texture(pcstr name, vec2i& size) {
     SDL_Surface *loadedSurface = nullptr;
     if (name && *name == '!') {
         auto it = std::find_if(std::begin(inres_icons), std::end(inres_icons), [name] (auto &it) { return strcmp(name, it.name) == 0; });
@@ -98,12 +98,12 @@ SDL_Surface *load_icon_surface(pcstr name, vec2i &size) {
 struct icon_textures_t {
     struct entry {
         xstring name;
-        SDL_Texture* texture;
+        texture_handle texture;
     };
     std::vector<entry> entries;
 };
 
-SDL_Texture* icon_texture_by_name(const xstring& name) {
+texture_handle icon_texture_by_name(const xstring& name) {
     if (name.empty()) {
         return nullptr;
     }
@@ -114,7 +114,7 @@ SDL_Texture* icon_texture_by_name(const xstring& name) {
         }
     }
     vec2i size;
-    SDL_Texture* texture = load_icon_texture(name.c_str(), size);
+    texture_handle texture = load_icon_texture(name.c_str(), size);
     cache.entries.push_back({name, texture});
     return texture;
 }

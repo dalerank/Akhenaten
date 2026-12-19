@@ -13,7 +13,7 @@ namespace render_stats {
         frame_t g_sum;
         uint32_t g_sum_frames = 0;
 
-        const SDL_Texture* g_batch_texture = nullptr;
+        texture_handle g_batch_texture = nullptr;
         int g_batch_blend = -1;
         int g_batch_linear = -1;
         int g_last_blend = -1;
@@ -50,7 +50,7 @@ namespace render_stats {
 
     } // namespace
 
-    void note_draw(SDL_Texture* texture, int blend, bool linear, bool resident) {
+    void note_draw(texture_handle texture, int blend, bool linear, bool resident) {
         ++g_current.draws;
         note_window_immediate();
         if (resident) {

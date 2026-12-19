@@ -8,12 +8,12 @@
 #include "graphics/img_flags.h"
 
 struct viewport_t;
-struct SDL_Texture;
+#include "graphics/texture_handle.h"
 struct image_t;
 struct sprite_dst_rect;
 
 struct sprite_request {
-    SDL_Texture* texture = nullptr;
+    texture_handle texture = nullptr;
     vec2i offset;
     vec2i size;
     vec2i pos;
@@ -66,7 +66,7 @@ private:
     struct sprite_tint;
 
     static bool choose_source(const sprite_request& req, bool grayscale, sprite_source& out);
-    static sprite_tint tint_and_blend(color tint, ImgFlags flags, SDL_Texture* texture);
+    static sprite_tint tint_and_blend(color tint, ImgFlags flags, texture_handle texture);
     static sprite_dst_rect place_sprite(vec2i pos, vec2i size, float render_scale, float x_scale_factor,
       float y_scale_factor);
     static bool submit_sprite(const sprite_request& req, float render_scale);

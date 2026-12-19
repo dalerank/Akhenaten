@@ -29,7 +29,7 @@ enum e_custome_image_type {
 };
 
 struct render_material_t {
-    SDL_Texture* texture;
+    texture_handle texture;
     int blend;
     bool linear;
 };
@@ -76,7 +76,7 @@ struct graphics_renderer_interface {
     void draw_pixel(vec2i pixel, color color);
     void draw_rect(vec2i start, vec2i size, color color);
     void fill_rect(vec2i start, vec2i size, color color);
-    uint16_t material(SDL_Texture* texture, int blend, bool linear);
+    uint16_t material(texture_handle texture, int blend, bool linear);
     void draw_sprite(const sprite_draw_t& sprite);
     void set_sink(render_sink_t* sink);
     void draw_geometry(const render_material_t& material, const render_geometry_t& geometry, rect clip);
@@ -89,7 +89,7 @@ struct graphics_renderer_interface {
     color* get_custom_texture_buffer(int type, int* actual_texture_width);
     void release_custom_texture_buffer(int type);
     void update_custom_texture(int type);
-    SDL_Texture* get_custom_texture(int type);
+    texture_handle get_custom_texture(int type);
     void update_custom_texture_from(int type, const color* buffer, int x_offset, int y_offset, int width, int height);
     void update_custom_texture_yuv(int type, const uint8_t* y_data, int y_width, const uint8_t* cb_data, int cb_width,
       const uint8_t* cr_data, int cr_width);
@@ -104,22 +104,22 @@ struct graphics_renderer_interface {
     void delete_saved_texture(int image_id);
     void draw_saved_texture_to_screen(int image_id, int x, int y, int width, int height);
     void clear_saved_texture(int image_id, color clr);
-    void set_texture_scale_mode(SDL_Texture* texture, float scale_factor, bool force_linear);
+    void set_texture_scale_mode(texture_handle texture, float scale_factor, bool force_linear);
     unsigned int premult_alpha();
     unsigned int straight_alpha();
 
     vec2i get_max_image_size();
 
-    SDL_Texture* create_texture_from_buffer(color* p_data, int width, int height);
-    void destroy_texture(SDL_Texture* texture);
-    SDL_Texture* grayscale_texture(SDL_Texture* source, vec2i offset, vec2i size);
-    SDL_Texture* take_grayscale_texture(SDL_Texture* source, vec2i offset, vec2i size);
+    texture_handle create_texture_from_buffer(color* p_data, int width, int height);
+    void destroy_texture(texture_handle texture);
+    texture_handle grayscale_texture(texture_handle source, vec2i offset, vec2i size);
+    texture_handle take_grayscale_texture(texture_handle source, vec2i offset, vec2i size);
     void forget_grayscale_textures();
-    SDL_Texture* create_texture_from_png_buffer(void* p_data, int size, vec2i& txsize);
+    texture_handle create_texture_from_png_buffer(void* p_data, int size, vec2i& txsize);
 
     bool has_texture_scale_mode();
 
-    bool save_texture_to_file(pcstr filename, SDL_Texture* tex, e_file_format file_format = FILE_FORMAT_BMP);
+    bool save_texture_to_file(pcstr filename, texture_handle tex, e_file_format file_format = FILE_FORMAT_BMP);
     float scale();
 
     /**
@@ -134,9 +134,9 @@ struct graphics_renderer_interface {
 private:
     template <typename F>
     static bool defer_to_sink(F&& call);
-    static SDL_Texture* create_grayscale_texture(SDL_Texture* tx, vec2i offset, vec2i size);
+    static texture_handle create_grayscale_texture(texture_handle tx, vec2i offset, vec2i size);
     static buffer_texture* get_saved_texture_info(int texture_id);
-    static void set_texture_color_and_scale_mode(SDL_Texture* texture, color color, float scale);
+    static void set_texture_color_and_scale_mode(texture_handle texture, color color, float scale);
     static void draw_texture(const image_t* img, int x, int y, color color, float scale);
 };
 

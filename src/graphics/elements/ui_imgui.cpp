@@ -38,8 +38,8 @@ namespace ui {
                    | ((color)p[1] << COLOR_BITSHIFT_GREEN) | ((color)p[2] << COLOR_BITSHIFT_BLUE);
         }
 
-        SDL_Texture* texture_of(ImTextureID id) {
-            return (SDL_Texture*)(intptr_t)id;
+        texture_handle texture_of(ImTextureID id) {
+            return (texture_handle)(intptr_t)id;
         }
 
         void destroy_imgui_texture(ImTextureData* tex) {
@@ -64,7 +64,7 @@ namespace ui {
                     pixels[i] = rgba_to_color(src + i * 4);
                 }
             }
-            SDL_Texture* texture = g_render.create_texture_from_buffer(pixels.data(), tex->Width, tex->Height);
+            texture_handle texture = g_render.create_texture_from_buffer(pixels.data(), tex->Width, tex->Height);
             tex->SetTexID((ImTextureID)(intptr_t)texture);
             tex->SetStatus(ImTextureStatus_OK);
         }
