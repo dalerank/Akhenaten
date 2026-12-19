@@ -344,7 +344,7 @@ void screen_city_t::draw_figures(vec2i pixel, tile2i tile, painter& ctx) {
             continue; // Skip figures that render on flat tiles
         }
 
-        if (!city_fog_of_war().figure_seen(*f.f)) {
+        if (!f.f->is_visible() || !city_fog_of_war().figure_seen(*f.f)) {
             continue;
         }
 
