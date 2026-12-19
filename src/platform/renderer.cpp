@@ -13,7 +13,7 @@
 #include "graphics/painter.h"
 #include "graphics/render_stats.h"
 #include "graphics/residency_atlas.h"
-#include "graphics/texture_alpha.h"
+#include "platform/texture_alpha.h"
 #include "graphics/view/view.h"
 #include "app/game.h"
 #include "resource/icons.h"
@@ -721,6 +721,10 @@ unsigned int graphics_renderer_interface::premult_alpha() {
 
 unsigned int graphics_renderer_interface::straight_alpha() {
     return SDL_BLENDMODE_BLEND;
+}
+
+bool graphics_renderer_interface::is_straight_alpha(texture_handle texture) {
+    return texture_alpha::is_straight(texture);
 }
 
 void graphics_renderer_interface::create_custom_texture(int type, int width, int height) {

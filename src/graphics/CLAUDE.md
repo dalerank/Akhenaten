@@ -150,7 +150,7 @@ so consecutive draws share one texture.
   batches per frame, plus draw/present ms.
 - Every painter draw uses the premultiplied blend mode; `ImgFlag_Alpha` scales the tint by the
   alpha instead of switching to `SDL_BLENDMODE_BLEND`. Only PNG textures marked straight
-  (`texture_alpha.h`) still blend as straight alpha.
+  (`platform/texture_alpha.h`, asked through `g_render.is_straight_alpha`) still blend as straight alpha.
 
 ## SDL2 Usage
 

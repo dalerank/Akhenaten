@@ -5,7 +5,6 @@
 #include "graphics/image.h"
 #include "graphics/render_stats.h"
 #include "graphics/residency_atlas.h"
-#include "graphics/texture_alpha.h"
 #include "graphics/render_device.h"
 #include "graphics/sprite_clip.h"
 #include "graphics/view/view.h"
@@ -50,7 +49,7 @@ painter::sprite_tint painter::tint_and_blend(color tint, ImgFlags flags, texture
     // run of sprites never switches blend mode (which ends an SDL batch). Only PNG textures with
     // straight alpha keep the plain blend.
     const bool alpha = !!(flags & ImgFlag_Alpha);
-    const bool straight = alpha && texture_alpha::is_straight(texture);
+    const bool straight = alpha && g_render.is_straight_alpha(texture);
     if (alpha && !straight) {
         mod_r = (mod_r * mod_a + 127) / 255;
         mod_g = (mod_g * mod_a + 127) / 255;
