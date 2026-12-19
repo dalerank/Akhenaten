@@ -11,7 +11,6 @@
 
 struct painter;
 struct image_t;
-struct SDL_Renderer;
 struct SDL_Window;
 struct SDL_Color;
 struct buffer_texture;
@@ -129,7 +128,10 @@ struct graphics_renderer_interface {
      */
     bool is_fullscreen_only();
 
-    SDL_Renderer* renderer();
+    void imgui_init();
+    void imgui_shutdown();
+    void imgui_new_frame();
+    void imgui_render();
     SDL_Window* window();
 
 private:

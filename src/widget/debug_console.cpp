@@ -15,7 +15,6 @@
 #include "imgui.h"
 #include "graphics/elements/imui.h"
 #include "imgui_internal.h"
-#include "backends/imgui_impl_sdlrenderer2.h"
 #include "backends/imgui_impl_sdl2.h"
 #include "dev/debug.h"
 #include "editor/tool.h"
@@ -408,8 +407,7 @@ void game_imgui_overlay_init() {
     // cursor so the game stays the sole owner of it.
     ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
 
-    ImGui_ImplSDL2_InitForSDLRenderer(g_render.window(), g_render.renderer());
-    ImGui_ImplSDLRenderer2_Init(g_render.renderer());
+    g_render.imgui_init();
 
     debug_console().con.bind_command("close", [](console_args&, console_output&) { debug_windows().console = false; });
     frame_events().on_debug_ui_draw.add([]() { game_debug_properties_draw(); });
@@ -418,8 +416,7 @@ void game_imgui_overlay_init() {
 void game_imgui_overlay_destroy() {
     logs::remove_sink(debug_console_sink_handle);
     debug_console_sink_handle = logs::invalid_sink;
-    ImGui_ImplSDLRenderer2_Shutdown();
-    ImGui_ImplSDL2_Shutdown();
+    g_render.imgui_shutdown();
     ImGui::DestroyContext();
 }
 
@@ -428,15 +425,14 @@ void game_imgui_overlay_begin_frame() {
         //return;
     }
 
-    ImGui_ImplSDLRenderer2_NewFrame();
-    ImGui_ImplSDL2_NewFrame();
+    g_render.imgui_new_frame();
     ImGui::NewFrame();
     keyboard().set_overlay_text_input(ImGui::GetIO().WantTextInput);
 }
 
 void game_imgui_overlay_draw() {
     ImGui::Render();
-    ImGui_ImplSDLRenderer2_RenderDrawData(ImGui::GetDrawData(), g_render.renderer());
+    g_render.imgui_render();
 }
 
 static bool game_holds_mouse_button(Uint8 button) {

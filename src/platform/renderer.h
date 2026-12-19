@@ -12,6 +12,8 @@
 #include <string>
 #include <vector>
 
+struct SDL_Renderer;
+
 int platform_renderer_init(SDL_Window* window, xstring renderer);
 int platform_renderer_create_render_texture(int width, int height);
 void platform_renderer_invalidate_all_textures();
@@ -22,6 +24,7 @@ void platform_renderer_render();
 void platform_renderer_pause();
 void platform_renderer_resume();
 void platform_renderer_destroy();
+SDL_Renderer* platform_sdl_renderer();
 void platform_render_setup_options(xstring driver);
 void platform_render_init_filters();
 void platform_render_shutdown_filters();

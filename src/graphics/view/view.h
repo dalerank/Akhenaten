@@ -10,7 +10,6 @@
 
 typedef vec2i screen_tile;
 
-struct SDL_Renderer;
 
 struct carera_scrollable {
     vec2i min;

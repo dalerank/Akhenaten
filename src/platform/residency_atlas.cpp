@@ -4,6 +4,7 @@
 #include "graphics/sprite_clip.h"
 
 #include "graphics/render_device.h"
+#include "platform/renderer.h"
 #include "core/frame_hooks.h"
 #include "game/game_config.h"
 #include "content/file_formats.h"
@@ -246,7 +247,7 @@ struct draw_blend_guard {
 };
 
 void clear_atlas() {
-    SDL_Renderer *r = g_render.renderer();
+    SDL_Renderer *r = platform_sdl_renderer();
     draw_blend_guard blend_guard(r);
     SDL_Texture *prev = SDL_GetRenderTarget(r);
     SDL_Rect vp;
@@ -264,7 +265,7 @@ void flush_pending() {
         return;
     }
     render_stats::note_break();
-    SDL_Renderer *r = g_render.renderer();
+    SDL_Renderer *r = platform_sdl_renderer();
     draw_blend_guard blend_guard(r);
     SDL_Texture *prev = SDL_GetRenderTarget(r);
     SDL_Rect prev_vp;
@@ -330,7 +331,7 @@ void flush_pending() {
 }
 
 void draw_preview() {
-    SDL_Renderer *r = g_render.renderer();
+    SDL_Renderer *r = platform_sdl_renderer();
     draw_blend_guard blend_guard(r);
     const SDL_bool had_clip = SDL_RenderIsClipEnabled(r);
     SDL_Rect prev_clip{};
@@ -469,7 +470,7 @@ bool ensure_page() {
     if (g_page_alloc_failed) {
         return false;
     }
-    SDL_Renderer *r = g_render.renderer();
+    SDL_Renderer *r = platform_sdl_renderer();
     for (int size = clamp_size(g_wanted_size); size >= ATLAS_MIN_SIZE; size /= 2) {
         g_atlas = SDL_CreateTexture(r, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_TARGET, size, size);
         if (!g_atlas) {

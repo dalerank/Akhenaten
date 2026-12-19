@@ -20,6 +20,9 @@
 
 #include <SDL.h>
 #include <SDL_video.h>
+#include "imgui.h"
+#include "imgui_impl_sdl2.h"
+#include "imgui_impl_sdlrenderer2.h"
 
 #include <string.h>
 #include <algorithm>
@@ -1401,9 +1404,29 @@ float graphics_renderer_interface::scale() {
     return g_renderer_data.global_render_scale;
 }
 
-SDL_Renderer *graphics_renderer_interface::renderer() {
+SDL_Renderer* platform_sdl_renderer() {
     g_renderer_data.flush_sprites();
     return g_renderer_data.renderer;
+}
+
+void graphics_renderer_interface::imgui_init() {
+    ImGui_ImplSDL2_InitForSDLRenderer(g_renderer_data.window, g_renderer_data.renderer);
+    ImGui_ImplSDLRenderer2_Init(g_renderer_data.renderer);
+}
+
+void graphics_renderer_interface::imgui_shutdown() {
+    ImGui_ImplSDLRenderer2_Shutdown();
+    ImGui_ImplSDL2_Shutdown();
+}
+
+void graphics_renderer_interface::imgui_new_frame() {
+    ImGui_ImplSDLRenderer2_NewFrame();
+    ImGui_ImplSDL2_NewFrame();
+}
+
+void graphics_renderer_interface::imgui_render() {
+    g_renderer_data.flush_sprites();
+    ImGui_ImplSDLRenderer2_RenderDrawData(ImGui::GetDrawData(), g_renderer_data.renderer);
 }
 
 SDL_Window *graphics_renderer_interface::window() {
