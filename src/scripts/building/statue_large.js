@@ -3,10 +3,10 @@ log_info("akhenaten: building_large_statue started")
 building_large_statue = {
     city_sound : "statue"
     variants : [
-      {pack: PACK_GENERAL, id: 7, offset:1},
-      {pack: PACK_GENERAL, id: 7, offset:5},
-      {pack: PACK_EXPANSION, id: 35, offset:1},
-      {pack: PACK_EXPANSION, id: 35, offset:5},
+      {pack: PACK_GENERAL, id: 7, offset:0},
+      {pack: PACK_GENERAL, id: 7, offset:4},
+      {pack: PACK_EXPANSION, id: 35, offset:0},
+      {pack: PACK_EXPANSION, id: 35, offset:4},
     ]
     meta : {
       text_id:80
