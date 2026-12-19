@@ -4,6 +4,7 @@
 #include "core/archive.h"
 #include "core/point.h"
 #include "core/svector.h"
+#include "game/governor_shrines.h"
 
 struct governor_site_rules_t {
     int housing_room;
@@ -20,9 +21,11 @@ struct governor_site_rules_t {
     int road_reach;
     int street_length;
     int prey_per_lodge;
+    governor_shrines_rules_t shrines;
 };
 ANK_CONFIG_STRUCT(governor_site_rules_t, housing_room, housing_margin, housing_radius, housing_population, food_gap,
-  food_reach, food_months, food_days, food_people, retry_days, food_sources, road_reach, street_length, prey_per_lodge)
+  food_reach, food_months, food_days, food_people, retry_days, food_sources, road_reach, street_length, prey_per_lodge,
+  shrines)
 
 class governor_income_t;
 

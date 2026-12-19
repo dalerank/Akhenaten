@@ -12,6 +12,12 @@ reference_mission3 {
         collapse_cover_radius: 5
         place_radius: 8
         site: {
+            shrines: {
+                coverage_next_to: 4
+                coverage_falloff: -1
+                coverage_range: 4
+                covered_from: 3
+            }
             housing_room: 200
             housing_margin: 50
         }

@@ -42,8 +42,14 @@ e_building_type reference_governor_t::divine_building(e_building_type type) cons
     return best;
 }
 
+tile2i reference_governor_t::slot_tile(const governor_district_t::slot_t& slot) const {
+    const auto moved = std::find_if(_shrines.begin(), _shrines.end(),
+      [&](const shrine_t& shrine) { return shrine.slot == slot.tile; });
+    return moved != _shrines.end() ? moved->tile : slot.tile;
+}
+
 bool reference_governor_t::stands(const governor_district_t::slot_t& slot) const {
-    const building* b = building_get(map_building_at(slot.tile));
+    const building* b = building_get(map_building_at(slot_tile(slot)));
     if (!b || !b->is_valid()) {
         return false;
     }
@@ -340,6 +346,32 @@ void reference_governor_t::clear_ruin(reference_playthrough_t& ref, tile2i tile,
     }
 }
 
+bool reference_governor_t::place_shrine(reference_playthrough_t& ref, e_building_type type,
+  const governor_district_t& district, const governor_district_t::slot_t& slot) {
+    governor_journal_t::scope_t scope(e_journal_rule_shrines, type, {{"people", district.population()}});
+    const auto spare = [&](tile2i tile) {
+        return tile == slot.tile || district.holds_lot(tile)
+               || (!keeps_free(type, tile) && !_districts.reserved(tile) && !_districts.source(tile)
+                   && !_districts.works(tile) && !ref.planned_at(tile));
+    };
+    const int radius = std::max(district.size.x, district.size.y) / 2 + district.depth + 1;
+    const tile2i site = governor_shrines_t(_rules.site.shrines).site(district.center(), radius, spare);
+    if (!site.valid()) {
+        governor_journal().outcome(e_journal_outcome_no_site);
+        return false;
+    }
+    if (!ref.place_building_at(type, site)) {
+        return false;
+    }
+    _shrines.erase(std::remove_if(_shrines.begin(), _shrines.end(),
+                     [&](const shrine_t& shrine) { return shrine.slot == slot.tile; }),
+      _shrines.end());
+    _shrines.push_back({slot.tile, site});
+    report(ref, "district", "placed %s at %d,%d for uncovered homes people=%d", e_building_type_tokens.name(type),
+      site.x(), site.y(), district.population());
+    return true;
+}
+
 void reference_governor_t::build_services(reference_playthrough_t& ref, const governor_district_t& district) {
     const int people = district.population();
     for (const governor_district_t::slot_t& slot : district.slots) {
@@ -348,6 +380,12 @@ void reference_governor_t::build_services(reference_playthrough_t& ref, const go
         if (people < service.people || type == BUILDING_NONE
             || !affordable(type, service.funds + (service.after_goals ? _reserve : 0)) || stands(slot)
             || (service.after_goals && !goals_met())) {
+            continue;
+        }
+        if (building_static_params::get(type).flags.is_shrine && governor_shrines_t(_rules.site.shrines).enabled()) {
+            if (place_shrine(ref, type, district, slot)) {
+                return;
+            }
             continue;
         }
         if (type != BUILDING_BOOTH && service.streets.empty()) {

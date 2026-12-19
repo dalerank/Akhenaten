@@ -114,7 +114,8 @@ enum e_grid_data_type {
     X(routing_land_noncitizen, FS_INT8)    \
     X(routing_land_amphibia, FS_INT8)      \
     X(routing_tiles_water, FS_INT8)        \
-    X(routing_tiles_walls, FS_INT8)
+    X(routing_tiles_walls, FS_INT8)        \
+    X(shrine_coverage, FS_UINT8)
 
 enum class e_grid_id : uint8_t {
 #define AK_GRID_ENUM(name, type) name,

@@ -18,6 +18,12 @@ reference_mission1 {
         services_patience: 48
         temple: BUILDING_TEMPLE_BAST
         site: {
+            shrines: {
+                coverage_next_to: 4
+                coverage_falloff: -1
+                coverage_range: 4
+                covered_from: 3
+            }
             housing_room: 80
             housing_radius: 8
             housing_population: 300

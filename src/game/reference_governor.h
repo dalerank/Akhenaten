@@ -296,6 +296,9 @@ private:
     void refuse(reference_playthrough_t& ref, pcstr rule, e_building_type type) const;
     bool affordable(e_building_type type, int reserve) const;
     bool stands(const governor_district_t::slot_t& slot) const;
+    tile2i slot_tile(const governor_district_t::slot_t& slot) const;
+    bool place_shrine(reference_playthrough_t& ref, e_building_type type, const governor_district_t& district,
+      const governor_district_t::slot_t& slot);
     e_building_type divine_building(e_building_type type) const;
     void build_site(reference_playthrough_t& ref, e_building_type type, tile2i center, int radius, int& next_day,
       int days);
@@ -362,6 +365,11 @@ private:
         int day;
     };
     std::vector<hamlet_t> _hamlets;
+    struct shrine_t {
+        tile2i slot;
+        tile2i tile;
+    };
+    std::vector<shrine_t> _shrines;
     struct unstaffed_t {
         int bid;
         int since;

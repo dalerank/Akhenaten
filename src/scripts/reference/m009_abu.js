@@ -45,6 +45,12 @@ reference_mission9 {
             retry_days: 32
         }
         site: {
+            shrines: {
+                coverage_next_to: 4
+                coverage_falloff: -1
+                coverage_range: 4
+                covered_from: 3
+            }
             housing_room: 100
             housing_margin: 400
         }

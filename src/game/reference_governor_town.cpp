@@ -105,9 +105,23 @@ void reference_governor_t::check_beauty(reference_playthrough_t& ref) {
             return;
         }
     }
+    const governor_shrines_t shrines(_rules.site.shrines);
     for (const e_building_type type : _rules.beauty.types) {
-        const tile2i tile
-          = homes.valid() && scenario().building_allowed(type) ? beauty.site(type, homes, reserved) : tile2i::invalid;
+        if (!homes.valid() || !scenario().building_allowed(type)) {
+            continue;
+        }
+        if (shrines.enabled() && building_static_params::get(type).flags.is_shrine) {
+            governor_journal_t::scope_t scope(e_journal_rule_shrines, type);
+            const tile2i tile = shrines.site(homes, _rules.beauty.radius,
+              [&](tile2i at) { return !reserved(at) && !keeps_free(type, at); });
+            if (tile.valid()) {
+                build_site(ref, type, tile, 0, _next_beauty_day, std::max(1, _rules.beauty.days));
+                return;
+            }
+            governor_journal().outcome(e_journal_outcome_no_site);
+            continue;
+        }
+        const tile2i tile = beauty.site(type, homes, reserved);
         if (tile.valid()) {
             build_site(ref, type, tile, 0, _next_beauty_day, std::max(1, _rules.beauty.days));
             return;
