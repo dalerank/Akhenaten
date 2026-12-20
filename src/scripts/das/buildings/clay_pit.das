@@ -5,7 +5,7 @@ require building_config
 
 [building(type=clay_pit)]
 struct ClayPit : Industry {
-    function config(var p : building_static_params) {
+    function override config(var p : building_static_params) {
         with (p) {
             animations.add("preview", Anim(pack = PACK_GENERAL, id = 40))
             animations.add("base", Anim(pack = PACK_GENERAL, id = 40))
@@ -36,11 +36,11 @@ struct ClayPit : Industry {
         }
     }
 
-    function fire_risk(value : int) : int {
+    function override fire_risk(value : int) : int {
         return game_feature("gameplay_change_fire_risk_clay_pit_reduced") ? value / 2 : value
     }
 
-    function on_before_flooded() {
+    function override on_before_flooded() {
         b.destroy_reason = DESTROY_FLOODED
         b.set_flag(e_building_non_deletable, true)
         b.num_workers = 0
@@ -50,14 +50,14 @@ struct ClayPit : Industry {
         }
     }
 
-    function spawn_figure() {
+    function override spawn_figure() {
         if (b.destroy_reason == DESTROY_FLOODED) {
             return
         }
         b.base_spawn_figure()
     }
 
-    function update_production() {
+    function override update_production() {
         if (b.destroy_reason == DESTROY_FLOODED) {
             return
         }
@@ -84,12 +84,12 @@ struct ClayPit : Industry {
         }
     }
 
-    function produce_uptick_per_day() {
+    function override produce_uptick_per_day() {
         b.base_produce_uptick_per_day()
         b.produce_uptick += self.ptah_complex_bonus()
     }
 
-    function update_graphic() {
+    function override update_graphic() {
         b.base_update_graphic()
         if (b.destroy_reason != DESTROY_SIMPLE) {
             b.play_animation = false

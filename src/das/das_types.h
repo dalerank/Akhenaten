@@ -35,6 +35,7 @@ struct das_es_kind {
     const das_hook_spec* hooks;
     int hooks_count;
     bool has_data;
+    pcstr root_struct;
 
     int type_by_name(const das::string& name) const;
 };

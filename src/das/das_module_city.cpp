@@ -353,11 +353,11 @@ const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
 
 const das_es_kind das_figure_es = {0, "figure", "Figure", "f", "type", "types", "FIGURE_", FIGURE_MAX,
   [](int type) { return e_figure_type_tokens.name((e_figure_type)type); }, das_figure_hook_specs.data(),
-  DAS_FIGURE_HOOKS, true};
+  DAS_FIGURE_HOOKS, true, nullptr};
 
 const das_es_kind das_building_es = {1, "building", "Building", "b", "building", "buildings", "BUILDING_", BUILDING_MAX,
   [](int type) { return e_building_type_tokens.name((e_building_type)type); }, das_building_hook_specs.data(),
-  DAS_BUILDING_HOOKS, false};
+  DAS_BUILDING_HOOKS, false, "BuildingBase"};
 
 int das_es_kind::type_by_name(const das::string& name) const {
     const size_t prefix = strlen(token_prefix);
@@ -577,6 +577,10 @@ namespace das {
                 err = prefix + st->name + " must have the field " + kind.record_field + " : " + kind.handle + "?";
                 return false;
             }
+            if (kind.root_struct && root_struct_name(*st) != kind.root_struct) {
+                err = prefix + st->name + " must derive from " + kind.root_struct;
+                return false;
+            }
             for (const Field& field : st->fields) {
                 if (&field != record_field && is_data_pointer(field) && !kind.has_data) {
                     err = prefix + st->name + "." + field.name + ": " + kind.annotation + " records have no data";
@@ -595,7 +599,7 @@ namespace das {
             for (int i = 0; i < kind.hooks_count; i++) {
                 const das_hook_spec& spec = kind.hooks[i];
                 const Field* method = st->findField(spec.name);
-                if (method && !add_hook(st, *record_field, *method, spec, args, err)) {
+                if (method && !is_root_default(*method) && !add_hook(st, *record_field, *method, spec, args, err)) {
                     return false;
                 }
             }
@@ -604,12 +608,41 @@ namespace das {
 
         bool look(const StructurePtr&, ModuleGroup&, AnnotationArgumentList&, string&) override { return true; }
 
-        static string root_name(const Structure& st) {
+        static string root_struct_name(const Structure& st) {
             const Structure* root = &st;
             while (root->parent) {
                 root = root->parent;
             }
-            return root == &st ? string() : root->name;
+            return root->name;
+        }
+
+        static string base_kind_name(const Structure& st) {
+            const Structure* kind = &st;
+            while (kind->parent && kind->parent->parent) {
+                kind = kind->parent;
+            }
+            return kind == &st ? string() : kind->name;
+        }
+
+        static string method_owner(const Field& field) {
+            Expression* init = field.init;
+            if (init && init->rtti_isCast()) {
+                init = static_cast<ExprCast*>(init)->subexpr;
+            }
+            if (!init || !init->rtti_isAddr()) {
+                return string();
+            }
+            const ExprAddr* addr = static_cast<const ExprAddr*>(init);
+            string name = addr->func ? addr->func->name : addr->target;
+            if (const auto at = name.rfind("::"); at != string::npos) {
+                name = name.substr(at + 2);
+            }
+            const auto tick = name.find('`');
+            return tick == string::npos ? string() : name.substr(0, tick);
+        }
+
+        bool is_root_default(const Field& method) const {
+            return kind.root_struct && method_owner(method) == kind.root_struct;
         }
 
         static string hook_signature(const das_hook_spec& spec) {
@@ -789,8 +822,8 @@ namespace das {
                 bind->arguments.push_back(es_arg);
             }
             bind->arguments.push_back(AnnotationArgument("on", string(spec.name), at));
-            if (const string root = root_name(*st); kind.id == das_building_es.id && !root.empty()) {
-                bind->arguments.push_back(AnnotationArgument("base", root, at));
+            if (const string base_kind = base_kind_name(*st); kind.id == das_building_es.id && !base_kind.empty()) {
+                bind->arguments.push_back(AnnotationArgument("base", base_kind, at));
             }
             bind->at = at;
             fn->annotations.push_back(bind);

@@ -1,5 +1,7 @@
 module service
 
+require building_base public
+
 function spawn_delay_by_workers(delays : int[5]; pct : int) : int {
     if (pct >= 100) {
         return delays[0]
@@ -16,9 +18,7 @@ function spawn_delay_by_workers(delays : int[5]; pct : int) : int {
     return delays[4]
 }
 
-struct Service {
-    b : Building?
-
+struct Service : BuildingBase {
     function spawn_service_walker(figure_type : int; action : int; spawn_delays : int[5]) {
         b.check_labor_problem()
         if (b.has_figure(BUILDING_SLOT_SERVICE) || !b.has_road_access) {
