@@ -256,8 +256,20 @@ namespace das {
 
         static void add(int id, pcstr name) {
             Module* module = target();
-            if (module && is_identifier(name) && !module->findVariable(name)) {
+            if (!module || !is_identifier(name)) {
+                return;
+            }
+            const VariablePtr existing = module->findVariable(name);
+            if (!existing) {
                 addConstant(*module, name, (int32_t)id);
+                return;
+            }
+            const auto* value = existing->init && existing->init->rtti_isConstant()
+                                  ? static_cast<const ExprConst*>(existing->init)
+                                  : nullptr;
+            if (value && value->baseType == Type::tInt && static_cast<const ExprConstInt*>(value)->getValue() != id) {
+                logs::warn("[das] constant %s is %d, another enum gives it %d (kept the first)", name,
+                  static_cast<const ExprConstInt*>(value)->getValue(), id);
             }
         }
 

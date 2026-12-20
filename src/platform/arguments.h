@@ -120,6 +120,7 @@ public:
     [[nodiscard]] const xstring& get_extract_dir() const { return get_str("extract_dir"); }
     [[nodiscard]] const xstring& get_screenshot_dir() const { return get_str("screenshot_dir"); }
     [[nodiscard]] const xstring& get_das_run() const { return get_str("das_run"); }
+    [[nodiscard]] const xstring& get_config_compare() const { return get_str("config_compare"); }
 
     void set_custom_font(pcstr value);
 

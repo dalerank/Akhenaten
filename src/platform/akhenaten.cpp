@@ -785,6 +785,14 @@ int akhenaten_launcher_t::run(int argc, char** argv) {
         return das_rc;
     }
 
+    if (!g_args.get_config_compare().empty()) {
+        const int compare_rc = das_vm().config_compare(g_args.get_config_compare().c_str());
+        ui::imgui_shutdown();
+        game_imgui_overlay_destroy();
+        teardown();
+        return compare_rc;
+    }
+
     int integral_rc = EXIT_SUCCESS;
     if (g_args.is_integral_tests()) {
         integral_rc = run_integral_tests();

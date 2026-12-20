@@ -58,6 +58,7 @@ struct das_vm_t {
     pcstr building_base(e_building_type type) const;
     bool has_building_config(e_building_type type) const;
     bool building_config(e_building_type type, building_static_params& params);
+    int config_compare(pcstr name);
     int run_file(pcstr path);
 
 private:
