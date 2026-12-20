@@ -996,7 +996,8 @@ namespace das {
             probe.fieldName = expr->name;
             probe.hasNamed = hasPropertyFunction(probe.fnName);
             probe.hasWithName = !right && hasPropertyFunction(".");
-            if (!probe.hasNamed && !probe.hasWithName)
+            probe.hasWithNameSetter = right && opName == "clone" && !probe.hasNamed && hasPropertyFunction(".");
+            if (!probe.hasNamed && !probe.hasWithName && !probe.hasWithNameSetter)
                 return nullptr;
             if (auto opE = tryProperty(probe, expr->at, expr->value, right))
                 return opE;
@@ -1012,8 +1013,19 @@ namespace das {
         return program->library.hasFunctionOrGenericNamed(propFnName);
     }
     ExpressionPtr InferTypes::tryProperty(const PropertyProbe &probe, const LineInfo &at, ExpressionPtr value, ExpressionPtr right) {
-        if (right)
-            return inferGenericOperator(probe.fnName, at, value, right);
+        if (right) {
+            if (!probe.hasWithNameSetter)
+                return inferGenericOperator(probe.fnName, at, value, right);
+            auto conststring = new TypeDecl(Type::tString, at);
+            conststring->constant = true;
+            auto fieldName = new ExprConstString(at, probe.fieldName);
+            fieldName->type = conststring;
+            if (auto opE = inferGenericOperator3(".", at, value, fieldName, right))
+                return opE;
+            gc_free_now(fieldName);
+            gc_free_now(conststring);
+            return nullptr;
+        }
         if (probe.hasNamed) {
             if (auto opE = inferGenericOperator(probe.fnName, at, value, nullptr))
                 return opE;

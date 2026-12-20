@@ -35,6 +35,8 @@ the same range check: `x = MAX_FIGURES` into an `int16` field.
 `with` takes an engine (handled) type or a pointer to one; its fields come from the annotation (`hasMatchingWith`).
 A struct method with the name of an inherited method overrides it without `override` (`parser_impl.cpp`, as
 `override` does); a second method of that name in the same struct is still an error.
+`x.name = value` on a type with no `name` field or named setter calls a generic `operator . (var x; name : string;
+value)` with the field name as a string (`tryProperty`, like the generic read): `animations.work = Anim(...)`.
 A method call on a pointer to an engine type dereferences it (`InferTypes::visit(ExprInvoke*)`): `f.set_tile(t)`, not
 `(*f).set_tile(t)`, with the usual script error on null.
 Our `daslib/` edits: `ast`, `quote` and `rtti` opt out of `no_global_variables` / `no_global_heap`, which the host sets

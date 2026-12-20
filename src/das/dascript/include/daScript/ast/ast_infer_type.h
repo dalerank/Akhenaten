@@ -319,6 +319,7 @@ namespace das {
             string  fieldName;
             bool    hasNamed = false;
             bool    hasWithName = false;
+            bool    hasWithNameSetter = false;
         };
         bool hasPropertyFunction(const string &propFnName) const;
         ExpressionPtr tryProperty(const PropertyProbe &probe, const LineInfo &at, ExpressionPtr value, ExpressionPtr right);

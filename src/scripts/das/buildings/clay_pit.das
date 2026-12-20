@@ -7,11 +7,11 @@ require building_config
 struct ClayPit : Industry {
     function config(var p : building_static_params) {
         with (p) {
-            animations.add("preview", Anim(pack = Pack.general, id = 40))
-            animations.add("base", Anim(pack = Pack.general, id = 40))
-            animations.add("work", Anim(pos = int2(18, -20), pack = Pack.general, id = 40, offset = 1, max_frames = 23, duration = 2))
-            animations.add("flooded", Anim(pack = Pack.general, id = 40))
-            overlay_anims.add("clay", OverlayAnim(pos = int2(65, 3), pack = Pack.general, id = 208, resource = Resource.clay, default_active = true))
+            animations.preview = Anim(pack = Pack.general, id = 40)
+            animations.base = Anim(pack = Pack.general, id = 40)
+            animations.work = Anim(pos = int2(18, -20), pack = Pack.general, id = 40, offset = 1, max_frames = 23, duration = 2)
+            animations.flooded = Anim(pack = Pack.general, id = 40)
+            overlay_anims.clay = OverlayAnim(pos = int2(65, 3), pack = Pack.general, id = 208, resource = Resource.clay, default_active = true)
             output.resource = Resource.clay
             progress_max = 200
             building_size = 2

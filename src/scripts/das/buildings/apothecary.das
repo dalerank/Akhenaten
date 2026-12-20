@@ -13,9 +13,9 @@ let settings = Config()
 struct Apothecary : ServiceBuilding {
     function config(var p : building_static_params) {
         with (p) {
-            animations.add("preview", Anim(pack = Pack.general, id = 68))
-            animations.add("base", Anim(pack = Pack.general, id = 68))
-            animations.add("work", Anim(pos = int2(25, -35), pack = Pack.general, id = 68, offset = 1, max_frames = 11))
+            animations.preview = Anim(pack = Pack.general, id = 68)
+            animations.base = Anim(pack = Pack.general, id = 68)
+            animations.work = Anim(pos = int2(25, -35), pack = Pack.general, id = 68, offset = 1, max_frames = 11)
             labor_category = LaborCategory.water_health
             overlay = Overlay.apothecary
             city_sound = "apothecary"
