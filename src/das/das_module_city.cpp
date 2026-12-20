@@ -4,10 +4,16 @@
 
 #include "building/building_impl.h"
 #include "building/building_industry.h"
+#include "building/building_farm.h"
+#include "building/building_house.h"
+#include "building/monument_mastaba_engine.h"
+#include "building/monument_pyramid_ramp.h"
+#include "building/monuments.h"
 #include "city/city_finance.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "grid/clay.h"
+#include "city/city_buildings.h"
 #include "city/city_figures.h"
 #include "city/city_temple_complexes.h"
 #include "core/random.h"
@@ -268,6 +274,85 @@ namespace {
         }
 
         static int32_t temple_complex_id(e_building_type type) { return city_temple_complexes().id(type); }
+
+        static building* building_at(int32_t id) {
+            if (id <= 0 || id >= (int32_t)MAX_BUILDINGS) {
+                return nullptr;
+            }
+            building* b = building_get(id);
+            return (b && b->is_valid()) ? b : nullptr;
+        }
+
+        static building_monument* monument_of(const building& b) {
+            if (!building_monument_is_alive(b) || !b.is_monument()) {
+                return nullptr;
+            }
+            return const_cast<building*>(b.main())->dcast_monument();
+        }
+
+        static bool building_is_farm(const building& b) { return const_cast<building&>(b).dcast_farm() != nullptr; }
+        static bool building_is_house(const building& b) { return b.is_house(); }
+
+        static bool building_is_vacant_lot(const building& b) {
+            const building_house* house = const_cast<building&>(b).dcast_house();
+            return house && house->is_vacant_lot();
+        }
+
+        static int32_t building_house_population(const building& b) {
+            const building_house* house = const_cast<building&>(b).dcast_house();
+            return house ? house->house_population() : 0;
+        }
+
+        static bool building_is_monument(const building& b) { return monument_of(b) != nullptr; }
+
+        static int32_t building_monument_phase(const building& b) {
+            const building_monument* monument = monument_of(b);
+            return monument ? (int32_t)monument->runtime_data().phase : -99;
+        }
+
+        static int32_t monument_tile_progress(das::int2 t) {
+            return (int32_t)map_monuments_get_progress(tile2i(t.x, t.y));
+        }
+
+        static void building_set_tile_progress(building& b, das::int2 t, int32_t value) {
+            if (building_monument* monument = monument_of(b)) {
+                monument->set_tile_progress(tile2i(t.x, t.y), value);
+            }
+        }
+
+        static int32_t building_boost_engine_blocks(building& b, int32_t max_count) {
+            building_monument* monument = monument_of(b);
+            if (!monument) {
+                return 0;
+            }
+            const int placed = pyramid_engine_boost_blocks(&monument->base, max_count);
+            return placed > 0 ? placed : mastaba_engine_boost_blocks(&monument->base, max_count);
+        }
+
+        static void building_pyramid_force_show_ramps(building& b, bool enable) {
+            pyramid_engine_set_force_show_ramps(b.main(), enable);
+        }
+
+        static void building_add_fire_damage(building& b, int32_t value) { b.force_damage(e_damage_fire, value); }
+        static void building_add_collapse_damage(building& b, int32_t value) {
+            b.force_damage(e_damage_collapse, value);
+        }
+        static void building_add_structure_damage(building& b, int32_t value) { b.force_damage(e_damage_enemy, value); }
+        static void building_destroy_by_fire(building& b) {
+            if (b.is_valid()) {
+                b.main()->destroy_by_fire();
+            }
+        }
+
+        static int32_t random_building_id() {
+            hvector<building_id, 128> buildings;
+            buildings_valid_do([&](building& b) {
+                if (b.is_valid()) {
+                    buildings.push_back(b.id);
+                }
+            });
+            return buildings.empty() ? 0 : buildings[rand() % buildings.size()];
+        }
     };
 
 } // namespace
@@ -312,6 +397,11 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(produce_uptick)>("produce_uptick", "produce_uptick");
             addField<DAS_BIND_MANAGED_FIELD(play_animation)>("play_animation", "play_animation");
             addField<DAS_BIND_MANAGED_FIELD(has_road_access)>("has_road_access", "has_road_access");
+            addField<DAS_BIND_MANAGED_FIELD(fire_risk)>("fire_risk", "fire_risk");
+            addField<DAS_BIND_MANAGED_FIELD(collapse_risk)>("collapse_risk", "collapse_risk");
+            addField<DAS_BIND_MANAGED_FIELD(structure_damage)>("structure_damage", "structure_damage");
+            addField<DAS_BIND_MANAGED_FIELD(prev_part_building_id)>("prev_part_building_id", "prev_part_building_id");
+            addField<DAS_BIND_MANAGED_FIELD(next_part_building_id)>("next_part_building_id", "next_part_building_id");
         }
     };
 
@@ -930,6 +1020,58 @@ public:
           ->args({"type", "deben"});
     }
 
+    void bind_building_queries(das::ModuleLibrary& lib) {
+        using namespace das;
+        using B = das_city_bindings;
+        addExtern<DAS_BIND_FUN(B::building_at)>(*this, lib, "building_at", SideEffects::accessExternal,
+          "B::building_at")
+          ->args({"id"});
+        addExtern<DAS_BIND_FUN(B::random_building_id)>(*this, lib, "random_building_id", SideEffects::modifyExternal,
+          "B::random_building_id");
+        addExtern<DAS_BIND_FUN(B::building_is_farm)>(*this, lib, ".`is_farm", SideEffects::accessExternal,
+          "B::building_is_farm")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(B::building_is_house)>(*this, lib, ".`is_house", SideEffects::accessExternal,
+          "B::building_is_house")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(B::building_is_vacant_lot)>(*this, lib, ".`is_vacant_lot", SideEffects::accessExternal,
+          "B::building_is_vacant_lot")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(B::building_house_population)>(*this, lib, ".`house_population",
+          SideEffects::accessExternal, "B::building_house_population")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(B::building_is_monument)>(*this, lib, ".`is_monument", SideEffects::accessExternal,
+          "B::building_is_monument")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(B::building_monument_phase)>(*this, lib, ".`monument_phase", SideEffects::accessExternal,
+          "B::building_monument_phase")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(B::monument_tile_progress)>(*this, lib, "monument_tile_progress",
+          SideEffects::accessExternal, "B::monument_tile_progress")
+          ->args({"tile"});
+        addExtern<DAS_BIND_FUN(B::building_set_tile_progress)>(*this, lib, "set_tile_progress",
+          SideEffects::modifyArgumentAndExternal, "B::building_set_tile_progress")
+          ->args({"b", "tile", "value"});
+        addExtern<DAS_BIND_FUN(B::building_boost_engine_blocks)>(*this, lib, "boost_engine_blocks",
+          SideEffects::modifyArgumentAndExternal, "B::building_boost_engine_blocks")
+          ->args({"b", "max_count"});
+        addExtern<DAS_BIND_FUN(B::building_pyramid_force_show_ramps)>(*this, lib, "pyramid_force_show_ramps",
+          SideEffects::modifyArgumentAndExternal, "B::building_pyramid_force_show_ramps")
+          ->args({"b", "enable"});
+        addExtern<DAS_BIND_FUN(B::building_add_fire_damage)>(*this, lib, "add_fire_damage", SideEffects::modifyArgument,
+          "B::building_add_fire_damage")
+          ->args({"b", "value"});
+        addExtern<DAS_BIND_FUN(B::building_add_collapse_damage)>(*this, lib, "add_collapse_damage",
+          SideEffects::modifyArgument, "B::building_add_collapse_damage")
+          ->args({"b", "value"});
+        addExtern<DAS_BIND_FUN(B::building_add_structure_damage)>(*this, lib, "add_structure_damage",
+          SideEffects::modifyArgument, "B::building_add_structure_damage")
+          ->args({"b", "value"});
+        addExtern<DAS_BIND_FUN(B::building_destroy_by_fire)>(*this, lib, "destroy_by_fire",
+          SideEffects::modifyArgumentAndExternal, "B::building_destroy_by_fire")
+          ->args({"b"});
+    }
+
     Module_Akhenaten() : Module("akhenaten") {
         using namespace das;
         ModuleLibrary lib(this);
@@ -959,6 +1101,7 @@ public:
         addConstant(*this, "TERRAIN_USAGE_AMPHIBIA", (int32_t)TERRAIN_USAGE_AMPHIBIA);
         addConstant(*this, "TERRAIN_USAGE_ANIMAL", (int32_t)TERRAIN_USAGE_ANIMAL);
         addConstant(*this, "MAX_FIGURES", (int32_t)MAX_FIGURES);
+        addConstant(*this, "MAX_BUILDINGS", (int32_t)MAX_BUILDINGS);
         addConstant(*this, "TERRAIN_WATER", (int32_t)TERRAIN_WATER);
         addConstant(*this, "TERRAIN_DIKE", (int32_t)TERRAIN_DIKE);
         addConstant(*this, "TERRAIN_IMPASSABLE_HIPPO", (int32_t)TERRAIN_IMPASSABLE_HIPPO);
@@ -1133,7 +1276,9 @@ public:
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::building_create_roaming_figure")
           ->args({"b", "type", "action", "slot"});
         bind_building_overrides(lib);
+        bind_building_queries(lib);
         das_bind_config(*this, lib);
+        das_bind_console(*this, lib);
     }
 };
 

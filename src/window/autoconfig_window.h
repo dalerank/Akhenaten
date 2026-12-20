@@ -8,6 +8,10 @@
 #include "js/js_struct.h"
 #include "graphics/window.h"
 
+struct event_show_window {
+    xstring id;
+};
+
 struct window_info{ vec2i pos; };
 ANK_REGISTER_STRUCT_WRITER(window_info, pos);
 

@@ -6,6 +6,8 @@
 
 #include <cstdint>
 
+class console_args;
+class console_output;
 class building;
 class figure;
 struct building_static_params;
@@ -60,6 +62,7 @@ struct das_vm_t {
     bool building_config(e_building_type type, building_static_params& params);
     int config_compare(pcstr name);
     int run_file(pcstr path);
+    void console_call(pcstr name, console_args& args, console_output& out);
 
 private:
     das_game_t* game = nullptr;

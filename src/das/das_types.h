@@ -7,6 +7,7 @@
 #include "city/city_finance.h"
 #include "das/das_vm.h"
 #include "figure/figure.h"
+#include "game/resource.h"
 
 #include <array>
 #include <vector>
@@ -26,6 +27,8 @@ DAS_BASE_BIND_ENUM_FACTORY(e_building_slot, "BuildingSlot")
 DAS_BASE_BIND_ENUM_CAST(e_building_slot, "BuildingSlot")
 DAS_BASE_BIND_ENUM_FACTORY(e_finance_request_type, "FinanceRequestType")
 DAS_BASE_BIND_ENUM_CAST(e_finance_request_type, "FinanceRequestType")
+DAS_BASE_BIND_ENUM_FACTORY(e_resource, "Resource")
+DAS_BASE_BIND_ENUM_CAST(e_resource, "Resource")
 
 struct das_hook_spec {
     pcstr name;
@@ -74,3 +77,4 @@ private:
 void das_bind_enums(das::Module& module);
 das::EnumerationPtr das_enum_for(const std::type_info& type);
 void das_bind_config(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_console(das::Module& module, das::ModuleLibrary& lib);

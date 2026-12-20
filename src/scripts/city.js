@@ -495,11 +495,6 @@ city.create_foreign_army_attack_warning = function(obj) {
     }
 }
 
-city.get_random_building = function() {
-    var building_id = __city_get_random_building_id()
-    return city.get_building(building_id)
-}
-
 city.get_figure = function(figure_id) {
     return new Figure(figure_id)
 }

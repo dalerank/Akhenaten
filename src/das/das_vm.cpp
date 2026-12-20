@@ -7,7 +7,9 @@
 #include "building/building.h"
 #include "cmrc/cmrc.hpp"
 #include "core/log.h"
+#include "core/console_io.h"
 #include "figure/figure.h"
+#include "widget/debug_console.h"
 
 #include <array>
 #include <chrono>
@@ -203,6 +205,11 @@ struct das_game_t {
     std::array<std::array<hook_t, DAS_BUILDING_HOOKS>, BUILDING_MAX> building_hooks;
     std::array<bool, BUILDING_MAX> building_bound{};
     std::array<das::string, BUILDING_MAX> building_bases;
+    struct console_command_t {
+        std::string name;
+        hook_t hook;
+    };
+    std::vector<console_command_t> console_commands;
     int depth = 0;
     bool loaded = false;
 
@@ -218,6 +225,10 @@ struct das_game_t {
         int buildings = 0;
         script.foreach_function([&](const das::Function& fn) {
             for (const das::AnnotationDeclarationPtr& decl : fn.annotations) {
+                if (decl->annotation && decl->annotation->name == "console_command") {
+                    bind_console_command(fn);
+                    continue;
+                }
                 if (!decl->annotation || decl->annotation->name != "es") {
                     continue;
                 }
@@ -246,7 +257,29 @@ struct das_game_t {
                 }
             }
         });
-        logs::info("[das] %d figure hooks, %d building hooks bound", figures, buildings);
+        logs::info("[das] %d figure hooks, %d building hooks, %d console commands bound", figures, buildings,
+          (int)console_commands.size());
+    }
+
+    void bind_console_command(const das::Function& fn) {
+        das::SimFunction* function = script.context().fnByMangledName(fn.getMangledNameHash());
+        if (!function) {
+            logs::error("[das] %s is not in the context", fn.name.c_str());
+            return;
+        }
+        const std::string name = fn.name.c_str();
+        console_commands.push_back({name, {function}});
+        bind_debug_command(name.c_str(),
+          [name](console_args& args, console_output& out) { das_vm().console_call(name.c_str(), args, out); });
+    }
+
+    console_command_t* find_console_command(pcstr name) {
+        for (console_command_t& command : console_commands) {
+            if (command.name == name) {
+                return &command;
+            }
+        }
+        return nullptr;
     }
 
     int32_t call(hook_t& hook, void* record, pcstr what, int id, int32_t value) {
@@ -362,6 +395,19 @@ int das_vm_t::run_file(pcstr path) {
     const int rc = das::cast<int32_t>::to(result);
     logs::info("[das] %s: main returned %d in %.2f ms", path, rc, das_script::ms_since(t0));
     return rc;
+}
+
+void das_vm_t::console_call(pcstr name, console_args& args, console_output& out) {
+    das_game_t::console_command_t* command = game ? game->find_console_command(name) : nullptr;
+    if (!command) {
+        out.println("Error: das console command is not available");
+        return;
+    }
+    command->hook.failed = false;
+    game->call(command->hook, &args, "console command", 0, 0);
+    if (command->hook.failed) {
+        out.println("Error executing console command");
+    }
 }
 
 bool das_vm_t::has_building_config(e_building_type type) const {
