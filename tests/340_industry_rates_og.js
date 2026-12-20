@@ -1,6 +1,6 @@
 // OG spawn_industry ships 100 output for every 100 input cycle (building_figure.c), and raw sites
 // add num_workers progress per day (building_industry.c). gameplay_change_industry_remake_rates
-// restores the remake rates: pottery production_rate 20, quarries workers/2, gem mines workers/3.
+// restores the remake rates: pottery production_rate 40, quarries workers/2, gem mines workers/3.
 // Markers:
 //   [test-marker] industry_rates_og_ok
 //   [test-marker] industry_rates_remake_ok
