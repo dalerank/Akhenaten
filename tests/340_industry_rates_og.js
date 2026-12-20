@@ -25,18 +25,21 @@ function test340_pottery_output(cx, cy) {
     __test_building_set_houses_covered(bid, 100)
     __test_building_set_workers(bid, 12)
     var b = city.get_building(bid)
-    // start_production takes 100; the remake update_production also waits for another 100 in stock.
-    b.consume_resource(RESOURCE_CLAY, -200)
-    __test_building_update_day(bid)
-    if (b.stored_resource(RESOURCE_CLAY) != 100) {
-        return -2
-    }
+    b.consume_resource(RESOURCE_CLAY, -100)
     var i
-    for (i = 0; i < 60; i++) {
+    for (i = 0; i < 40; i++) {
         __test_city_industry_update_production()
         __test_building_update_day(bid)
     }
-    return b.stored_resource(RESOURCE_POTTERY)
+    if (__building_industry_progress(bid) != 400 || b.stored_resource(RESOURCE_CLAY) != 100) {
+        return -2
+    }
+    __test_building_spawn_figure(bid)
+    var cart = b.get_figure(BUILDING_SLOT_CARTPUSHER)
+    if (!cart || b.stored_resource(RESOURCE_CLAY) != 0) {
+        return -3
+    }
+    return __test_figure_carrying_amount(cart.id)
 }
 
 function test340_raw_progress(type, x, y, init_deposit) {
@@ -85,14 +88,13 @@ function run_test() {
     __log_info_native('[test:340] OG workshop output and raw site rates')
     __test340_feat_prev = !!game_features.get('gameplay_change_industry_remake_rates')
 
-    // update_day starts raw progress at 1, then one production tick with 8 workers.
-    var err = test340_run(false, 100, 1 + 8, 1 + 8)
+    var err = test340_run(false, 100, 8, 8)
     if (err) {
         return test340_fail(err)
     }
     __log_marker('industry_rates_og_ok')
 
-    err = test340_run(true, building_pottery.production_rate, 1 + 4, 1 + 2)
+    err = test340_run(true, building_pottery.production_rate, 4, 2)
     if (err) {
         return test340_fail(err)
     }

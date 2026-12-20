@@ -30,7 +30,7 @@ function run_test() {
     __test_building_set_workers(bid, 8)
     city.get_building(bid).houses_covered = 100
     __test_building_update_day(bid)
-    if (__building_industry_progress(bid) != 1) {
+    if (__building_industry_progress(bid) != 0) {
         __log_info_native('[test:201] progress after update_day=' + __building_industry_progress(bid))
         __test_signal_ready()
         return
@@ -38,9 +38,9 @@ function run_test() {
 
     __test_city_industry_update_production()
     var after_base = __building_industry_progress(bid)
-    // OG quarry uptick = num_workers = 8 → progress 9
-    if (after_base != 9) {
-        __log_info_native('[test:201] base tick expected 9 got ' + after_base)
+    // OG quarry uptick = num_workers = 8 → progress 8
+    if (after_base != 8) {
+        __log_info_native('[test:201] base tick expected 8 got ' + after_base)
         __test_signal_ready()
         return
     }
@@ -63,8 +63,8 @@ function run_test() {
     __test_city_industry_update_production()
     var after_complex = __building_industry_progress(bid)
     // no altar yet → still +8 only
-    if (after_complex != 17) {
-        __log_info_native('[test:201] complex-only tick expected 17 got ' + after_complex)
+    if (after_complex != 16) {
+        __log_info_native('[test:201] complex-only tick expected 16 got ' + after_complex)
         __test_signal_ready()
         return
     }
@@ -72,9 +72,9 @@ function run_test() {
     complex.temple_complex_upgrades = TEMPLE_COMPLEX_UPGRADE_ALTAR
     __test_city_industry_update_production()
     var after_altar = __building_industry_progress(bid)
-    // +8 uptick + floor(8/2)=4 Ptah → +12 → progress 29
-    if (after_altar != 29) {
-        __log_info_native('[test:201] altar tick expected 29 got ' + after_altar)
+    // +8 uptick + floor(8/2)=4 Ptah → +12 → progress 28
+    if (after_altar != 28) {
+        __log_info_native('[test:201] altar tick expected 28 got ' + after_altar)
         __test_signal_ready()
         return
     }

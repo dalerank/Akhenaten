@@ -44,6 +44,7 @@ building_bricks_workshop = {
   progress_max : 400
   production_rate : 20
   production_rate_dcy : [100, 80, 70, 60, 50]
+  second_input_load : 25
   labor_category : LABOR_CATEGORY_INDUSTRY_COMMERCE
   building_size : 2
   meta : { text_id:180, help_link:"message_building_brickworks" }
@@ -75,7 +76,7 @@ function building_bricks_workshop_on_update_animation(ev) {
     if (__building_industry_progress_pct(b.id) != 0) {
         return
     }
-    if (b.stored_resource(RESOURCE_CLAY) < 100 || b.stored_resource(RESOURCE_STRAW) < 100) {
+    if (b.stored_resource(RESOURCE_CLAY) < 100 || b.stored_resource(RESOURCE_STRAW) < b.params.second_input_load) {
         b.play_animation = false
     }
 }

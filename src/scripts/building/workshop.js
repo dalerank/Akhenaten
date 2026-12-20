@@ -114,7 +114,6 @@ building_jewels_workshop = {
     is_workshop: true
     is_industry: true
     work_anim: true
-    og_production_cycle: true
   }
 }
 

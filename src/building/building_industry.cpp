@@ -12,10 +12,11 @@
 #include "city/city_resource.h"
 #include "js/js_game.h"
 
-constexpr short MAX_PROGRESS_RAW = 200;
-constexpr short MAX_PROGRESS_WORKSHOP = 400;
-constexpr short OG_INPUT_LOAD = 100;
-constexpr short OG_CART_LOAD = 100;
+enum e_industry_cycle {
+    INDUSTRY_PROGRESS_RAW = 200,
+    INDUSTRY_PROGRESS_WORKSHOP = 400,
+    INDUSTRY_INPUT_LOAD = 100,
+};
 BUILDING_RUNTIME_DATA_IMPL(building_industry)
 
 void building_industry::produce_uptick_per_day() {
@@ -80,33 +81,40 @@ void building_industry::bind_dynamic(io_buffer* iob) {
     iob->bind(BIND_SIGNATURE_UINT8, &tmp); // reserved for extended figure type
 }
 
-bool building_industry::og_cycle() const {
-    return current_params().flags.og_production_cycle;
+short building_industry::cycle_progress_max() const {
+    return (base.input.resource != RESOURCE_NONE) ? INDUSTRY_PROGRESS_WORKSHOP : INDUSTRY_PROGRESS_RAW;
 }
 
-short building_industry::og_progress_max() const {
-    return (base.input.resource != RESOURCE_NONE) ? MAX_PROGRESS_WORKSHOP : MAX_PROGRESS_RAW;
-}
-
-bool building_industry::og_has_inputs() const {
-    if (base.input.resource != RESOURCE_NONE && base.stored_amount(base.input.resource) < OG_INPUT_LOAD) {
-        return false;
+short building_industry::input_load(e_resource r) const {
+    const uint8_t second_load = current_params().second_input_load;
+    if (r == base.input.resource_second && second_load > 0) {
+        return second_load;
     }
-    if (base.input.resource_second != RESOURCE_NONE && base.stored_amount(base.input.resource_second) < OG_INPUT_LOAD) {
-        return false;
+    return INDUSTRY_INPUT_LOAD;
+}
+
+bool building_industry::has_inputs() const {
+    for (e_resource r : {base.input.resource, base.input.resource_second}) {
+        if (r != RESOURCE_NONE && base.stored_amount(r) < input_load(r)) {
+            return false;
+        }
     }
     return true;
 }
 
-short building_industry::og_input_consumed(e_resource r) const {
-    return OG_INPUT_LOAD;
+short building_industry::input_consumed(e_resource r) const {
+    return input_load(r);
 }
 
-void building_industry::og_start_new_production() {
+void building_industry::start_new_production() {
     base.progress = 0;
     for (e_resource r : {base.input.resource, base.input.resource_second}) {
-        if (r != RESOURCE_NONE && base.stored_amount(r) >= OG_INPUT_LOAD) {
-            consume_resource(r, og_input_consumed(r));
+        if (r == RESOURCE_NONE) {
+            continue;
+        }
+        const short load = input_consumed(r);
+        if (base.stored_amount(r) >= load) {
+            consume_resource(r, load);
         }
     }
 }
@@ -124,19 +132,6 @@ void building_industry::base_update_animation() {
     }
 }
 
-void building_industry::production_finished() {
-    if (stored_amount(base.output.resource) >= base.max_storage_amount(base.output.resource)) {
-        return;
-    }
-
-    if (base.progress >= base.progress_max) {
-        store_resource(base.output.resource, ready_production());
-
-        base.progress = 0;
-        //d.has_raw_materials = false;
-    }
-}
-
 void building_industry::update_production() {
     if (!das_hook(DAS_BUILDING_UPDATE_PRODUCTION)) {
         building_industry::base_update_production();
@@ -148,13 +143,7 @@ void building_industry::base_update_production() {
         return;
     }
 
-    // d.has_raw_materials = false;
-
-    if (og_cycle()) {
-        if (!og_has_inputs()) {
-            return;
-        }
-    } else if (base.progress == 0) {
+    if (!has_inputs()) {
         return;
     }
 
@@ -181,6 +170,9 @@ void building_industry::base_update_production() {
     }
 
     base.progress_before = base.progress;
+    if (base.progress == 0) {
+        production_started();
+    }
 
     produce_uptick_per_day();
     const int progress_per_day = base.produce_uptick;
@@ -204,45 +196,11 @@ void building_industry::on_create(int orientation) {
 
 void building_industry::base_on_create(int orientation) {
     building_impl::base_on_create(orientation);
-
-    if (og_cycle()) {
-        base.progress_max = og_progress_max();
-    }
-
-    if (base.progress_max <= 0) {
-        const uint16_t maxp = base.is_workshop() ? MAX_PROGRESS_WORKSHOP : MAX_PROGRESS_RAW;
-        base.progress_max = maxp;
-    }
+    base.progress_max = cycle_progress_max();
 }
 
 int building_industry::stored_amount(e_resource r) const {
     return building_impl::stored_amount(r);
-}
-
-void building_industry::start_production() {
-    bool can_start_b = true;
-    if (base.input.resource_second != RESOURCE_NONE) {
-        can_start_b = (stored_amount(base.input.resource_second) >= 100);
-    }
-
-    bool can_start_a = true;
-    if (base.input.resource != RESOURCE_NONE) {
-        can_start_a = (stored_amount(base.input.resource) >= 100);
-    }
-
-    if (can_start_b && can_start_a) {
-        base.progress = 1;
-
-        if (stored_amount(base.input.resource_second) >= 100) {
-            consume_resource(base.input.resource_second, 100);
-        }
-
-        if (stored_amount(base.input.resource) >= 100) {
-            consume_resource(base.input.resource, 100);
-        }
-
-        production_started();
-    }
 }
 
 void building_industry::spawn_figure() {
@@ -267,29 +225,19 @@ void building_industry::base_spawn_figure() {
         return;
     }
 
-    if (og_cycle()) {
-        const bool legacy_stock = base.stored_amount(base.output.resource) >= OG_CART_LOAD;
-        if (!legacy_stock && base.progress < base.progress_max) {
-            return;
-        }
-        if (legacy_stock) {
-            consume_resource(base.output.resource, OG_CART_LOAD);
-        } else {
-            og_start_new_production();
-        }
-        create_cartpusher(base.output.resource, OG_CART_LOAD, (e_figure_action)ACTION_20_CARTPUSHER_INITIAL,
-          BUILDING_SLOT_CARTPUSHER);
-        produced_resources(base.output.resource, OG_CART_LOAD);
+    const short load = ready_production();
+    const bool legacy_stock = base.stored_amount(base.output.resource) >= load;
+    if (!legacy_stock && base.progress < base.progress_max) {
         return;
     }
-
-    const uint16_t stored_output = base.stored_amount(base.output.resource);
-    const uint16_t load_to_cart = ready_production();
-    if (stored_output >= load_to_cart) {
-        create_cartpusher(base.output.resource, load_to_cart, (e_figure_action)ACTION_20_CARTPUSHER_INITIAL, BUILDING_SLOT_CARTPUSHER);
-        consume_resource(base.output.resource, load_to_cart);
-        produced_resources(base.output.resource, load_to_cart);
+    if (legacy_stock) {
+        consume_resource(base.output.resource, load);
+    } else {
+        start_new_production();
     }
+    create_cartpusher(base.output.resource, load, (e_figure_action)ACTION_20_CARTPUSHER_INITIAL,
+      BUILDING_SLOT_CARTPUSHER);
+    produced_resources(base.output.resource, load);
 }
 
 void building_industry::update_count() const {
@@ -316,22 +264,7 @@ void building_industry::base_update_day() {
         return;
     }
 
-    if (og_cycle()) {
-        base.progress_max = og_progress_max();
-        return;
-    }
-
-    verify_no_crash(base.progress_max > 100);
-    const bool has_produced_resource = (base.progress >= base.progress_max);
-
-    if (has_produced_resource) {
-        production_finished();
-        return;
-    }
-
-    if (base.progress == 0) {
-        start_production();
-    }
+    base.progress_max = cycle_progress_max();
 }
 
 int __building_industry_progress_pct(int bid) {

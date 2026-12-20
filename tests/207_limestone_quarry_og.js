@@ -78,7 +78,7 @@ function run_test() {
 
     __test_building_set_workers(bid, 8)
     __test_building_update_day(bid)
-    if (__building_industry_progress(bid) != 1) {
+    if (__building_industry_progress(bid) != 0) {
         test207_fail('progress after update_day=' + __building_industry_progress(bid))
         return
     }
@@ -86,15 +86,15 @@ function run_test() {
     // OG: no houses_covered → no production
     city.get_building(bid).houses_covered = 0
     __test_city_industry_update_production()
-    if (__building_industry_progress(bid) != 1) {
-        test207_fail('without houses_covered expected progress 1 got ' + __building_industry_progress(bid))
+    if (__building_industry_progress(bid) != 0) {
+        test207_fail('without houses_covered expected progress 0 got ' + __building_industry_progress(bid))
         return
     }
 
     city.get_building(bid).houses_covered = 100
     __test_city_industry_update_production()
-    if (__building_industry_progress(bid) != 9) {
-        test207_fail('with houses_covered expected progress 9 got ' + __building_industry_progress(bid))
+    if (__building_industry_progress(bid) != 8) {
+        test207_fail('with houses_covered expected progress 8 got ' + __building_industry_progress(bid))
         return
     }
 

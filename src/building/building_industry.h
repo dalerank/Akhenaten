@@ -31,19 +31,17 @@ public:
     virtual void update_production();
     virtual void base_update_production();
     virtual void production_started() { /*do nothing*/ }
-    virtual void production_finished();
 
-    bool og_cycle() const;
-    short og_progress_max() const;
-    bool og_has_inputs() const;
-    void og_start_new_production();
-    virtual short og_input_consumed(e_resource r) const;
+    short cycle_progress_max() const;
+    short input_load(e_resource r) const;
+    bool has_inputs() const;
+    void start_new_production();
+    virtual short input_consumed(e_resource r) const;
 
     virtual void bind_dynamic(io_buffer* iob) override;
     virtual void on_create(int orientation) override;
     virtual void base_on_create(int orientation) override;
     virtual int stored_amount(e_resource) const override;
-    virtual void start_production() override;
     virtual void spawn_figure() override;
     virtual void base_spawn_figure() override;
     virtual void update_count() const override;

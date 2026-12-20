@@ -44,6 +44,7 @@ struct building_static_params {
     uint8_t road_access_distance;
     uint16_t production_rate;
     int_dcy production_rate_dcy;
+    uint8_t second_input_load;
     xstring info_title_id;
     int_dcy cost;
     building_desirability_t desirability;
@@ -95,9 +96,10 @@ ANK_CONFIG_STRUCT(building_static_params, labor_category, fire_proof, damage_pro
   overlay_anims, laborers, fire_risk, damage_risk, max_walkers, planner_update_rule, needs, flags, build_menu_text,
   info_sound, cost, desirability, crime, output_resource_second_rate, building_size, info_title_id, progress_max,
   overlay, city_sound, max_service, max_storage_amount, max_serve_clients, max_gatherers, meta_id, meta,
-  production_rate, production_rate_dcy, min_houses_coverage, nearby_houses_radius, always_work, road_access_distance)
+  production_rate, production_rate_dcy, second_input_load, min_houses_coverage, nearby_houses_radius, always_work,
+  road_access_distance)
 
 ANK_CONFIG_PROPERTY(building_static_params, labor_category, fire_proof, damage_proof, laborers, fire_risk, damage_risk,
   max_walkers, guild_worker_terrain, build_menu_text, info_sound, cost, output_resource_second_rate, building_size,
   info_title_id, progress_max, overlay, city_sound, max_service, max_storage_amount, max_serve_clients, max_gatherers,
-  meta_id, production_rate, production_rate_dcy, min_houses_coverage, nearby_houses_radius)
+  meta_id, production_rate, production_rate_dcy, second_input_load, min_houses_coverage, nearby_houses_radius)

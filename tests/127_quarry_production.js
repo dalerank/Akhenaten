@@ -1,6 +1,5 @@
 // Quarry deposit beside rock, same halo as map_*_init (radius 2, value 65000).
-// 8 workers -> OG uptick num_workers = 8. update_day starts progress at 1,
-// then 8 production ticks add 64 and deplete the footprint by 64.
+// 8 workers -> OG uptick num_workers = 8: 8 production ticks add 64 and deplete the footprint by 64.
 // Markers:
 //   [test-marker] quarry_production_ok
 
@@ -37,7 +36,7 @@ function test127_place(label, type, resource, x, y) {
     __test_building_set_workers(bid, 8)
     city.get_building(bid).houses_covered = 100
     __test_building_update_day(bid)
-    if (__building_industry_progress(bid) != 1) {
+    if (__building_industry_progress(bid) != 0) {
         __log_info_native('[test:127] ' + label + ' progress after update_day=' + __building_industry_progress(bid))
         return 0
     }
@@ -91,22 +90,22 @@ function run_test() {
     }
 
     var failed = false
-    if (__building_industry_progress(sandstone) != 65 || test127_footprint_sum(cx, cy, __map_get_sandstone) != sand_before - 64) {
+    if (__building_industry_progress(sandstone) != 64 || test127_footprint_sum(cx, cy, __map_get_sandstone) != sand_before - 64) {
         __log_info_native('[test:127] sandstone progress=' + __building_industry_progress(sandstone)
             + ' deposit=' + test127_footprint_sum(cx, cy, __map_get_sandstone) + ' before=' + sand_before)
         failed = true
     }
-    if (__building_industry_progress(stone) != 65 || test127_footprint_sum(cx + 8, cy, __map_get_stone) != stone_before - 64) {
+    if (__building_industry_progress(stone) != 64 || test127_footprint_sum(cx + 8, cy, __map_get_stone) != stone_before - 64) {
         __log_info_native('[test:127] stone progress=' + __building_industry_progress(stone)
             + ' deposit=' + test127_footprint_sum(cx + 8, cy, __map_get_stone) + ' before=' + stone_before)
         failed = true
     }
-    if (__building_industry_progress(limestone) != 65 || test127_footprint_sum(cx, cy + 8, __map_get_limestone) != lime_before - 64) {
+    if (__building_industry_progress(limestone) != 64 || test127_footprint_sum(cx, cy + 8, __map_get_limestone) != lime_before - 64) {
         __log_info_native('[test:127] limestone progress=' + __building_industry_progress(limestone)
             + ' deposit=' + test127_footprint_sum(cx, cy + 8, __map_get_limestone) + ' before=' + lime_before)
         failed = true
     }
-    if (__building_industry_progress(granite) != 65 || test127_footprint_sum(cx + 8, cy + 8, __map_get_granite) != granite_before - 64) {
+    if (__building_industry_progress(granite) != 64 || test127_footprint_sum(cx + 8, cy + 8, __map_get_granite) != granite_before - 64) {
         __log_info_native('[test:127] granite progress=' + __building_industry_progress(granite)
             + ' deposit=' + test127_footprint_sum(cx + 8, cy + 8, __map_get_granite) + ' before=' + granite_before)
         failed = true
