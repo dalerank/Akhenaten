@@ -17,6 +17,7 @@ public:
     struct runtime_data_t : public building_wharf::runtime_data_t {
         uint8_t fish_caught;
         uint8_t no_fishing_points_warning_shown;
+        uint8_t boat_spawn_delay;
     } BUILDING_RUNTIME_DATA_T;
 
     virtual void on_place_update_tiles(int orientation, int variant) override;
