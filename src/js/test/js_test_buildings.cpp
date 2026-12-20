@@ -441,6 +441,32 @@ static int __test_building_dcy(int type, pcstr field, int level) {
 }
 ANK_FUNCTION_3(__test_building_dcy);
 
+static void __test_building_flood(int bid) {
+    building* b = building_get(bid);
+    if (b && b->is_valid()) {
+        b->destroy_by_flooded();
+    }
+}
+ANK_FUNCTION_1(__test_building_flood);
+
+static pcstr __test_building_record(int bid) {
+    static bstring256 out;
+    building* b = building_get(bid);
+    out.clear();
+    if (b) {
+        out.printf("reason=%d workers=%d progress=%d state=%d", (int)b->destroy_reason, (int)b->num_workers,
+          (int)b->progress, (int)b->state);
+    }
+    return out.c_str();
+}
+ANK_FUNCTION_1(__test_building_record);
+
+static bool __test_building_non_deletable(int bid) {
+    building* b = building_get(bid);
+    return b && b->get_flag(e_building_non_deletable);
+}
+ANK_FUNCTION_1(__test_building_non_deletable);
+
 static void __test_building_update_graphic(int bid) {
     building* b = building_get(bid);
     auto* impl = b ? b->dcast() : nullptr;

@@ -36,6 +36,54 @@ struct ClayPit : Industry {
         }
     }
 
+    function fire_risk(value : int) : int {
+        return game_feature("gameplay_change_fire_risk_clay_pit_reduced") ? value / 2 : value
+    }
+
+    function on_before_flooded() {
+        b.destroy_reason = DESTROY_FLOODED
+        b.set_flag(e_building_non_deletable, true)
+        b.num_workers = 0
+        b.progress = 0
+        if (game_feature("gameplay_change_random_mine_or_pit_collapses_take_money")) {
+            finance_request(efinance_request_disasters, 250)
+        }
+    }
+
+    function spawn_figure() {
+        if (b.destroy_reason == DESTROY_FLOODED) {
+            return
+        }
+        b.industry_spawn_figure()
+    }
+
+    function update_production() {
+        if (b.destroy_reason == DESTROY_FLOODED) {
+            return
+        }
+        var best_tile = int2(-1, -1)
+        var best_clay = 0
+        for (dy in range(b.size)) {
+            for (dx in range(b.size)) {
+                let tile = b.tile + int2(dx, dy)
+                let clay = map_clay(tile)
+                if (clay > best_clay) {
+                    best_tile = tile
+                    best_clay = clay
+                }
+            }
+        }
+        if (best_clay <= 0) {
+            return
+        }
+        let progress = b.progress
+        b.industry_update_production()
+        let delta = b.progress - progress
+        if (delta > 0) {
+            map_clay_deplete(best_tile, delta)
+        }
+    }
+
     function produce_uptick_per_day() {
         b.produce_uptick += self.ptah_complex_bonus()
     }

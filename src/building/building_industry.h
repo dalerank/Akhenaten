@@ -28,6 +28,7 @@ public:
 
     virtual void update_preproduction() { /*do nothing*/ }
     virtual void update_production();
+    void update_industry_production();
     virtual void production_started() { /*do nothing*/ }
     virtual void production_finished();
 
@@ -42,6 +43,7 @@ public:
     virtual int stored_amount(e_resource) const override;
     virtual void start_production() override;
     virtual void spawn_figure() override;
+    void spawn_industry_figure();
     virtual void update_count() const override;
     virtual void update_day() override;
     virtual void update_animation() override;

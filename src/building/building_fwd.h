@@ -21,7 +21,6 @@ class building;
     X(booth)                   \
     X(granary)                 \
     X(conservatory)            \
-    X(clay_pit)                \
     X(reed_gatherer)           \
     X(dock)                    \
     X(mastaba)                 \

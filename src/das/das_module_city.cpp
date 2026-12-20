@@ -3,6 +3,11 @@
 #include "daScript/ast/ast_handle.h"
 
 #include "building/building_impl.h"
+#include "building/building_industry.h"
+#include "city/city_finance.h"
+#include "game/game_config.h"
+#include "game/game_events.h"
+#include "grid/clay.h"
 #include "city/city_figures.h"
 #include "city/city_temple_complexes.h"
 #include "core/random.h"
@@ -191,6 +196,51 @@ namespace {
             b.dcast()->remove_overlay(xstring(name ? name : ""));
         }
 
+        static void building_set_destroy_reason(building& b, int32_t value) {
+            b.destroy_reason = (e_destroy_reason)value;
+        }
+        static void building_set_num_workers(building& b, int32_t value) { b.num_workers = (uint8_t)value; }
+        static int32_t building_progress(const building& b) { return b.progress; }
+        static void building_set_progress(building& b, int32_t value) { b.progress = (uint16_t)value; }
+        static das::int2 building_tile(const building& b) { return das::int2(b.tile.x(), b.tile.y()); }
+        static int32_t building_size(const building& b) { return b.size; }
+        static void building_set_flag(building& b, int32_t flag, bool value) {
+            b.set_flag((e_building_flag)flag, value);
+        }
+
+        static void building_industry_spawn_figure(building& b) {
+            if (auto* industry = b.dcast_industry()) {
+                industry->spawn_industry_figure();
+            }
+        }
+
+        static void building_industry_update_production(building& b) {
+            if (auto* industry = b.dcast_industry()) {
+                industry->update_industry_production();
+            }
+        }
+
+        static int32_t map_clay(das::int2 t) {
+            const tile2i tile(t.x, t.y);
+            return (tile.valid() && map_grid_is_inside(tile, 1)) ? map_get_clay(tile) : 0;
+        }
+
+        static void map_clay_deplete(das::int2 t, int32_t amount) {
+            const tile2i tile(t.x, t.y);
+            if (tile.valid() && map_grid_is_inside(tile, 1)) {
+                ::map_clay_deplete(tile, amount);
+            }
+        }
+
+        static bool feature_enabled(const char* name) {
+            const auto* feature = game_features::find(xstring(name ? name : ""));
+            return feature && feature->to_bool();
+        }
+
+        static void finance_request(int32_t type, int32_t deben) {
+            events::emit(event_finance_request{(e_finance_request_type)type, deben});
+        }
+
         static int32_t building_worker_percentage(const building& b) { return b.worker_percentage(); }
         static bool building_has_figure(const building& b, int32_t slot) { return b.has_figure(slot); }
         static void building_check_labor_problem(building& b) { b.dcast()->check_labor_problem(); }
@@ -285,6 +335,8 @@ const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
   {"produce_uptick_per_day", 0},
   {"consume_food_weekly", 0},
   {"config", 0, "building_static_params"},
+  {"on_before_flooded", 0},
+  {"fire_risk", 1, nullptr, true},
 }};
 
 const das_es_kind das_figure_es = {0, "figure", "Figure", "f", "type", "types", "FIGURE_", FIGURE_MAX,
@@ -346,12 +398,17 @@ bool das_es_target::parse(const das::AnnotationArgumentList& args, das::string& 
     kind = nullptr;
     types.clear();
     hook = -1;
+    base.clear();
     const das::AnnotationArgument* on = nullptr;
     int hooks = 0;
     for (const das::AnnotationArgument& arg : args) {
         if (arg.name == "on") {
             on = &arg;
             hooks++;
+            continue;
+        }
+        if (arg.name == "base") {
+            base = arg.sValue;
             continue;
         }
         const das_es_kind* arg_kind = nullptr;
@@ -394,6 +451,13 @@ bool das_es_target::parse(const das::AnnotationArgumentList& args, das::string& 
 }
 
 namespace das {
+
+    static bool is_hook_result(const TypeDecl* result, const das_hook_spec& spec) {
+        if (spec.returns_int) {
+            return result && result->baseType == Type::tInt && !result->ref;
+        }
+        return !result || result->isVoid();
+    }
 
     struct EsBindings : ModuleGroupUserData {
         EsBindings() : ModuleGroupUserData("akhenaten_es") {}
@@ -463,7 +527,7 @@ namespace das {
         static bool is_hook_signature(const Function& func, const das_es_kind& record, const das_hook_spec& spec) {
             const int int_args = spec.int_args;
             pcstr handle = spec.arg_handle ? spec.arg_handle : record.handle;
-            if (func.arguments.size() != size_t(1 + int_args) || (func.result && !func.result->isVoid())) {
+            if (func.arguments.size() != size_t(1 + int_args) || !is_hook_result(func.result, spec)) {
                 return false;
             }
             const TypeDeclPtr& rec = func.arguments[0]->type;
@@ -528,11 +592,20 @@ namespace das {
 
         bool look(const StructurePtr&, ModuleGroup&, AnnotationArgumentList&, string&) override { return true; }
 
+        static string root_name(const Structure& st) {
+            const Structure* root = &st;
+            while (root->parent) {
+                root = root->parent;
+            }
+            return root == &st ? string() : root->name;
+        }
+
         static string hook_signature(const das_hook_spec& spec) {
             if (spec.arg_handle) {
                 return string("(var p : ") + spec.arg_handle + ") : void";
             }
-            return spec.int_args ? "(damage : int) : void" : "() : void";
+            const string result = spec.returns_int ? " : int" : " : void";
+            return (spec.int_args ? string("(value : int)") : string("()")) + result;
         }
 
         static bool names_handle(const TypeDecl* type, pcstr handle) {
@@ -599,7 +672,7 @@ namespace das {
             } else {
                 return false;
             }
-            if (result && !result->isVoid() && !result->isAuto()) {
+            if (result && !result->isAuto() && !is_hook_result(result, spec)) {
                 return false;
             }
             if (spec.arg_handle) {
@@ -622,7 +695,7 @@ namespace das {
             FunctionPtr fn = new Function();
             fn->name = st->name + "`" + kind.annotation + "`" + spec.name;
             fn->at = fn->atDecl = at;
-            fn->result = new TypeDecl(Type::tVoid, at);
+            fn->result = new TypeDecl(spec.returns_int ? Type::tInt : Type::tVoid, at);
             fn->exports = true;
 
             auto* rec = new Variable();
@@ -638,11 +711,11 @@ namespace das {
             }
             fn->arguments.push_back(rec);
             if (spec.int_args) {
-                auto* damage = new Variable();
-                damage->name = "damage";
-                damage->at = at;
-                damage->type = new TypeDecl(Type::tInt, at);
-                fn->arguments.push_back(damage);
+                auto* value = new Variable();
+                value->name = "value";
+                value->at = at;
+                value->type = new TypeDecl(Type::tInt, at);
+                fn->arguments.push_back(value);
             }
 
             auto* fields = new MakeStruct();
@@ -683,13 +756,17 @@ namespace das {
                 call->arguments.push_back(new ExprVar(at, "p"));
             }
             if (spec.int_args) {
-                call->arguments.push_back(new ExprVar(at, "damage"));
+                call->arguments.push_back(new ExprVar(at, "value"));
             }
 
             auto* block = new ExprBlock();
             block->at = at;
             block->list.push_back(let);
-            block->list.push_back(call);
+            if (spec.returns_int) {
+                block->list.push_back(new ExprReturn(at, call));
+            } else {
+                block->list.push_back(call);
+            }
             fn->body = block;
 
             auto* bind = new AnnotationDeclaration();
@@ -700,6 +777,9 @@ namespace das {
                 bind->arguments.push_back(es_arg);
             }
             bind->arguments.push_back(AnnotationArgument("on", string(spec.name), at));
+            if (const string root = root_name(*st); kind.id == das_building_es.id && !root.empty()) {
+                bind->arguments.push_back(AnnotationArgument("base", root, at));
+            }
             bind->at = at;
             fn->annotations.push_back(bind);
 
@@ -715,6 +795,47 @@ namespace das {
 
 class Module_Akhenaten : public das::Module {
 public:
+    void bind_building_overrides(das::ModuleLibrary& lib) {
+        using namespace das;
+        using B = das_city_bindings;
+        addExtern<DAS_BIND_FUN(B::building_set_destroy_reason)>(*this, lib, ".`destroy_reason`clone",
+          SideEffects::modifyArgument, "B::building_set_destroy_reason")
+          ->args({"b", "value"});
+        addExtern<DAS_BIND_FUN(B::building_set_num_workers)>(*this, lib, ".`num_workers`clone",
+          SideEffects::modifyArgument, "B::building_set_num_workers")
+          ->args({"b", "value"});
+        addExtern<DAS_BIND_FUN(B::building_progress)>(*this, lib, ".`progress", SideEffects::accessExternal,
+          "B::building_progress")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(B::building_set_progress)>(*this, lib, ".`progress`clone", SideEffects::modifyArgument,
+          "B::building_set_progress")
+          ->args({"b", "value"});
+        addExtern<DAS_BIND_FUN(B::building_tile)>(*this, lib, ".`tile", SideEffects::accessExternal, "B::building_tile")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(B::building_size)>(*this, lib, ".`size", SideEffects::accessExternal, "B::building_size")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(B::building_set_flag)>(*this, lib, "set_flag", SideEffects::modifyArgument,
+          "B::building_set_flag")
+          ->args({"b", "flag", "value"});
+        addExtern<DAS_BIND_FUN(B::building_industry_spawn_figure)>(*this, lib, "industry_spawn_figure",
+          SideEffects::modifyArgumentAndExternal, "B::building_industry_spawn_figure")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(B::building_industry_update_production)>(*this, lib, "industry_update_production",
+          SideEffects::modifyArgumentAndExternal, "B::building_industry_update_production")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(B::map_clay)>(*this, lib, "map_clay", SideEffects::accessExternal, "B::map_clay")
+          ->args({"tile"});
+        addExtern<DAS_BIND_FUN(B::map_clay_deplete)>(*this, lib, "map_clay_deplete", SideEffects::modifyExternal,
+          "B::map_clay_deplete")
+          ->args({"tile", "amount"});
+        addExtern<DAS_BIND_FUN(B::feature_enabled)>(*this, lib, "game_feature", SideEffects::accessExternal,
+          "B::feature_enabled")
+          ->args({"name"});
+        addExtern<DAS_BIND_FUN(B::finance_request)>(*this, lib, "finance_request", SideEffects::modifyExternal,
+          "B::finance_request")
+          ->args({"type", "deben"});
+    }
+
     Module_Akhenaten() : Module("akhenaten") {
         using namespace das;
         ModuleLibrary lib(this);
@@ -743,6 +864,7 @@ public:
         addConstant(*this, "DESTROY_FLOODED", (int32_t)e_destroy_flooded);
         addConstant(*this, "DESTROY_ENEMY", (int32_t)e_destroy_enemy);
         addConstant(*this, "BUILDING_SLOT_SERVICE", (int32_t)BUILDING_SLOT_SERVICE);
+        addConstant(*this, "e_building_non_deletable", (int32_t)e_building_non_deletable);
         addConstant(*this, "FIGURE_DATA_SIZE", (int32_t)sizeof(figure::runtime_data));
         addConstant(*this, "FIGURE_CATEGORY_INACTIVE", (int32_t)figure_category_inactive);
         addConstant(*this, "FIGURE_FLAG_IN_ATTACK", (int32_t)e_figure_flag_inattack);
@@ -931,6 +1053,7 @@ public:
         addExtern<DAS_BIND_FUN(das_city_bindings::building_create_roaming_figure)>(*this, lib, "create_roaming_figure",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::building_create_roaming_figure")
           ->args({"b", "type", "action", "slot"});
+        bind_building_overrides(lib);
         das_bind_config(*this, lib);
     }
 };

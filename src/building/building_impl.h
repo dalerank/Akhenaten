@@ -42,7 +42,7 @@ public:
     virtual void on_place_checks();
     virtual void on_destroy();
     virtual void on_before_collapse();
-    virtual void on_before_flooded() {}
+    virtual void on_before_flooded();
     virtual void on_undo() {}
     virtual void on_post_load();
     virtual void on_map_start(const scenario_map_building_t& row);
@@ -72,7 +72,7 @@ public:
     virtual void update_map_orientation(int orientation);
     virtual building_footprint footprint() const;
     virtual int animation_speed(int speed) const { return speed; }
-    virtual int get_fire_risk(int value) const { return value; }
+    virtual int get_fire_risk(int value) const;
     virtual textid get_tooltip() const { return { 0, 0 }; }
     virtual int ready_production() const;
     virtual void draw_normal_anim(painter &ctx, vec2i point, tile2i tile, color mask);
@@ -117,6 +117,7 @@ public:
     int get_figure_id(int i) const;
     int need_resource_amount(e_resource r) const;
     void es(pcstr es_name) const;
+    void es_js(pcstr es_name) const;
 
     template<typename T>
     void es_t(const T& ev, pcstr func) const;

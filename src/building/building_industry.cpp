@@ -1,4 +1,5 @@
 #include "building/building_industry.h"
+#include "das/das_vm.h"
 #include "city/buildings.h"
 
 #include "city/city_buildings.h"
@@ -126,6 +127,13 @@ void building_industry::production_finished() {
 }
 
 void building_industry::update_production() {
+    if (das_vm().building_call(__func__, base)) {
+        return;
+    }
+    update_industry_production();
+}
+
+void building_industry::update_industry_production() {
     if (base.is_harverster()) {
         return;
     }
@@ -175,7 +183,7 @@ void building_industry::update_production() {
 
     base.progress = std::clamp<uint16_t>(base.progress, 0, base.progress_max);
 
-    es(__func__);
+    es_js("update_production");
 }
 
 void building_industry::on_create(int orientation) {
@@ -222,6 +230,13 @@ void building_industry::start_production() {
 }
 
 void building_industry::spawn_figure() {
+    if (das_vm().building_call(__func__, base)) {
+        return;
+    }
+    spawn_industry_figure();
+}
+
+void building_industry::spawn_industry_figure() {
     check_labor_problem();
     if (!has_road_access()) {
         return;

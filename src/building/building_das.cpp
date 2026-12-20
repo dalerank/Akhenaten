@@ -2,12 +2,14 @@
 
 #include "building/building.h"
 #include "building/building_impl.h"
+#include "building/building_industry.h"
 #include "building/building_model.h"
 #include "building/building_planer_renderer.h"
 #include "core/log.h"
 #include "das/das_vm.h"
 
 #include <array>
+#include <cstring>
 #include <memory>
 
 namespace {
@@ -21,6 +23,10 @@ namespace {
 
     building_impl* create(e_building_type, building& b) {
         return b.acquire_impl<building_impl>();
+    }
+
+    building_impl* create_industry(e_building_type, building& b) {
+        return b.acquire_impl<building_industry>();
     }
 } // namespace
 
@@ -42,7 +48,8 @@ void building_das_register_models() {
 
         building_static_params::register_model(type, model->params);
         building_planer_renderer::register_model(type, planer);
-        buildings::register_ctor(type, &create);
+        const bool industry = !strcmp(das_vm().building_base(type), "Industry");
+        buildings::register_ctor(type, industry ? &create_industry : &create);
         logs::info("[das] building %s registered", model->name.c_str());
         models[i] = std::move(model);
     }

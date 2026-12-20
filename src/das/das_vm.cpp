@@ -202,6 +202,7 @@ struct das_game_t {
     std::array<std::array<hook_t, DAS_FIGURE_HOOKS>, FIGURE_MAX> figure_hooks;
     std::array<std::array<hook_t, DAS_BUILDING_HOOKS>, BUILDING_MAX> building_hooks;
     std::array<bool, BUILDING_MAX> building_bound{};
+    std::array<das::string, BUILDING_MAX> building_bases;
     int depth = 0;
     bool loaded = false;
 
@@ -234,6 +235,9 @@ struct das_game_t {
                     if (target.kind == &das_building_es) {
                         building_hooks[type][target.hook].function = function;
                         building_bound[type] = true;
+                        if (!target.base.empty()) {
+                            building_bases[type] = target.base;
+                        }
                         buildings++;
                     } else {
                         figure_hooks[type][target.hook].function = function;
@@ -245,12 +249,12 @@ struct das_game_t {
         logs::info("[das] %d figure hooks, %d building hooks bound", figures, buildings);
     }
 
-    void call(hook_t& hook, void* record, pcstr what, int id, int32_t value) {
+    int32_t call(hook_t& hook, void* record, pcstr what, int id, int32_t value) {
         das::Context& ctx = script.context();
         vec4f args[2] = {das::cast<void*>::from(record), das::cast<int32_t>::from(value)};
 
         depth++;
-        ctx.evalWithCatch(hook.function, args);
+        const vec4f result = ctx.evalWithCatch(hook.function, args);
         depth--;
 
         if (const char* exception = ctx.getException()) {
@@ -264,6 +268,7 @@ struct das_game_t {
         if (depth == 0 && (ctx.heap->bytesAllocated() > 0 || ctx.stringHeap->bytesAllocated() > 0)) {
             ctx.restartHeaps();
         }
+        return das::cast<int32_t>::to(result);
     }
 };
 
@@ -367,4 +372,26 @@ int das_vm_t::run_file(pcstr path) {
 
 bool das_vm_t::has_building_config(e_building_type type) const {
     return game && type < BUILDING_MAX && game->building_hooks[type][DAS_BUILDING_CONFIG].function;
+}
+
+bool das_vm_t::building_call_int(pcstr hook, building& b, int32_t arg, int32_t& result) {
+    if (!game || b.type >= BUILDING_MAX || !game->building_bound[b.type]) {
+        return false;
+    }
+    for (int i = 0; i < DAS_BUILDING_HOOKS; i++) {
+        if (strcmp(das_building_hook_specs[i].name, hook) != 0) {
+            continue;
+        }
+        das_game_t::hook_t& target = game->building_hooks[b.type][i];
+        if (!target.function) {
+            return false;
+        }
+        result = game->call(target, &b, "building", b.id, arg);
+        return true;
+    }
+    return false;
+}
+
+pcstr das_vm_t::building_base(e_building_type type) const {
+    return (game && type < BUILDING_MAX) ? game->building_bases[type].c_str() : "";
 }

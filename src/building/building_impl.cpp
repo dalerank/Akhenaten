@@ -602,11 +602,25 @@ void building_impl::common_spawn_labor_seeker(int min_houses) {
 int building_impl::get_figure_id(int i) const { return base.get_figure_id(i); }
 int building_impl::need_resource_amount(e_resource r) const { return base.need_resource_amount(r); }
 
+void building_impl::on_before_flooded() {
+    das_vm().building_call(__func__, base);
+}
+
+int building_impl::get_fire_risk(int value) const {
+    int result = value;
+    das_vm().building_call_int("fire_risk", base, value, result);
+    return result;
+}
+
+void building_impl::es_js(pcstr es_name) const {
+    es_t(building_ev{base.id}, es_name);
+}
+
 void building_impl::es(pcstr es_name) const {
     if (das_vm().building_call(es_name, base)) {
         return;
     }
-    es_t(building_ev{ base.id }, es_name);
+    es_js(es_name);
 }
 
 void building_impl::destroy_by_poof(bool clouds) {

@@ -16,6 +16,7 @@ struct das_hook_spec {
     pcstr name;
     int int_args;
     pcstr arg_handle = nullptr;
+    bool returns_int = false;
 };
 
 extern const std::array<das_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs;
@@ -45,6 +46,7 @@ struct das_es_target {
     const das_es_kind* kind = nullptr;
     std::vector<int> types;
     int hook = -1;
+    das::string base;
 
     bool parse(const das::AnnotationArgumentList& args, das::string& err);
     bool parse_types(const das_es_kind& record, const das::AnnotationArgumentList& args, das::string& err);
