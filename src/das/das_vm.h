@@ -39,7 +39,6 @@ enum e_das_building_hook : uint8_t {
     DAS_BUILDING_UPDATE_GRAPHIC,
     DAS_BUILDING_UPDATE_PRODUCTION,
     DAS_BUILDING_PRODUCE_UPTICK_PER_DAY,
-    DAS_BUILDING_CONSUME_FOOD_WEEKLY,
     DAS_BUILDING_CONFIG,
     DAS_BUILDING_ON_BEFORE_FLOODED,
     DAS_BUILDING_FIRE_RISK,
@@ -54,8 +53,8 @@ struct das_vm_t {
     void shutdown();
     bool has_figure(e_figure_type type) const;
     bool figure_call(e_das_figure_hook hook, figure& f, int32_t arg = 0);
-    bool building_call(pcstr hook, building& b);
-    bool building_call_int(pcstr hook, building& b, int32_t arg, int32_t& result);
+    bool building_call(e_das_building_hook hook, building& b, int32_t arg = 0);
+    bool building_call_int(e_das_building_hook hook, building& b, int32_t arg, int32_t& result);
     pcstr building_base(e_building_type type) const;
     bool has_building_config(e_building_type type) const;
     bool building_config(e_building_type type, building_static_params& params);

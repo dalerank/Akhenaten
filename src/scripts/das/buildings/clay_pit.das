@@ -54,7 +54,7 @@ struct ClayPit : Industry {
         if (b.destroy_reason == DESTROY_FLOODED) {
             return
         }
-        b.industry_spawn_figure()
+        b.base_spawn_figure()
     }
 
     function update_production() {
@@ -77,7 +77,7 @@ struct ClayPit : Industry {
             return
         }
         let progress = b.progress
-        b.industry_update_production()
+        b.base_update_production()
         let delta = b.progress - progress
         if (delta > 0) {
             map_clay_deplete(best_tile, delta)
@@ -85,10 +85,12 @@ struct ClayPit : Industry {
     }
 
     function produce_uptick_per_day() {
+        b.base_produce_uptick_per_day()
         b.produce_uptick += self.ptah_complex_bonus()
     }
 
     function update_graphic() {
+        b.base_update_graphic()
         if (b.destroy_reason != DESTROY_SIMPLE) {
             b.play_animation = false
             b.set_animation("flooded")

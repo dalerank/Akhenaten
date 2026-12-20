@@ -25,10 +25,11 @@ public:
     } BUILDING_RUNTIME_DATA_T;
 
     virtual void produce_uptick_per_day();
+    virtual void base_produce_uptick_per_day();
 
     virtual void update_preproduction() { /*do nothing*/ }
     virtual void update_production();
-    void update_industry_production();
+    virtual void base_update_production();
     virtual void production_started() { /*do nothing*/ }
     virtual void production_finished();
 
@@ -40,13 +41,15 @@ public:
 
     virtual void bind_dynamic(io_buffer* iob) override;
     virtual void on_create(int orientation) override;
+    virtual void base_on_create(int orientation) override;
     virtual int stored_amount(e_resource) const override;
     virtual void start_production() override;
     virtual void spawn_figure() override;
-    void spawn_industry_figure();
+    virtual void base_spawn_figure() override;
     virtual void update_count() const override;
     virtual void update_day() override;
+    virtual void base_update_day() override;
     virtual void update_animation() override;
-
+    virtual void base_update_animation() override;
 };
 ANK_CONFIG_PROPERTY(building_industry::runtime_data_t, spawned_worker_this_month, max_gatheres, water_stored, produce_multiplier, processed_figure)

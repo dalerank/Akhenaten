@@ -208,15 +208,28 @@ namespace {
             b.set_flag((e_building_flag)flag, value);
         }
 
-        static void building_industry_spawn_figure(building& b) {
+        static void base_on_create(building& b, int32_t orientation) { b.dcast()->base_on_create(orientation); }
+        static void base_on_place_checks(building& b) { b.dcast()->base_on_place_checks(); }
+        static void base_on_destroy(building& b) { b.dcast()->base_on_destroy(); }
+        static void base_on_before_collapse(building& b) { b.dcast()->base_on_before_collapse(); }
+        static void base_on_before_flooded(building& b) { b.dcast()->base_on_before_flooded(); }
+        static void base_spawn_figure(building& b) { b.dcast()->base_spawn_figure(); }
+        static void base_update_animation(building& b) { b.dcast()->base_update_animation(); }
+        static void base_update_graphic(building& b) { b.dcast()->base_update_graphic(); }
+        static void base_update_day(building& b) { b.dcast()->base_update_day(); }
+        static void base_update_month(building& b) { b.dcast()->base_update_month(); }
+        static void base_update_year(building& b) { b.dcast()->base_update_year(); }
+        static int32_t base_fire_risk(building& b, int32_t value) { return b.dcast()->base_fire_risk(value); }
+
+        static void base_update_production(building& b) {
             if (auto* industry = b.dcast_industry()) {
-                industry->spawn_industry_figure();
+                industry->base_update_production();
             }
         }
 
-        static void building_industry_update_production(building& b) {
+        static void base_produce_uptick_per_day(building& b) {
             if (auto* industry = b.dcast_industry()) {
-                industry->update_industry_production();
+                industry->base_produce_uptick_per_day();
             }
         }
 
@@ -321,7 +334,7 @@ const std::array<das_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs = {{
 }};
 
 const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
-  {"on_create", 0},
+  {"on_create", 1},
   {"on_place_checks", 0},
   {"on_before_collapse", 0},
   {"on_destroy", 0},
@@ -333,7 +346,6 @@ const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
   {"update_graphic", 0},
   {"update_production", 0},
   {"produce_uptick_per_day", 0},
-  {"consume_food_weekly", 0},
   {"config", 0, "building_static_params"},
   {"on_before_flooded", 0},
   {"fire_risk", 1, nullptr, true},
@@ -795,6 +807,11 @@ namespace das {
 
 class Module_Akhenaten : public das::Module {
 public:
+    template <typename FuncT, FuncT fn>
+    auto bind_base(das::ModuleLibrary& lib, const char* name) {
+        return das::addExtern<FuncT, fn>(*this, lib, name, das::SideEffects::modifyArgumentAndExternal, name);
+    }
+
     void bind_building_overrides(das::ModuleLibrary& lib) {
         using namespace das;
         using B = das_city_bindings;
@@ -817,12 +834,20 @@ public:
         addExtern<DAS_BIND_FUN(B::building_set_flag)>(*this, lib, "set_flag", SideEffects::modifyArgument,
           "B::building_set_flag")
           ->args({"b", "flag", "value"});
-        addExtern<DAS_BIND_FUN(B::building_industry_spawn_figure)>(*this, lib, "industry_spawn_figure",
-          SideEffects::modifyArgumentAndExternal, "B::building_industry_spawn_figure")
-          ->args({"b"});
-        addExtern<DAS_BIND_FUN(B::building_industry_update_production)>(*this, lib, "industry_update_production",
-          SideEffects::modifyArgumentAndExternal, "B::building_industry_update_production")
-          ->args({"b"});
+        bind_base<DAS_BIND_FUN(B::base_on_create)>(lib, "base_on_create")->args({"b", "orientation"});
+        bind_base<DAS_BIND_FUN(B::base_on_place_checks)>(lib, "base_on_place_checks")->args({"b"});
+        bind_base<DAS_BIND_FUN(B::base_on_destroy)>(lib, "base_on_destroy")->args({"b"});
+        bind_base<DAS_BIND_FUN(B::base_on_before_collapse)>(lib, "base_on_before_collapse")->args({"b"});
+        bind_base<DAS_BIND_FUN(B::base_on_before_flooded)>(lib, "base_on_before_flooded")->args({"b"});
+        bind_base<DAS_BIND_FUN(B::base_spawn_figure)>(lib, "base_spawn_figure")->args({"b"});
+        bind_base<DAS_BIND_FUN(B::base_update_animation)>(lib, "base_update_animation")->args({"b"});
+        bind_base<DAS_BIND_FUN(B::base_update_graphic)>(lib, "base_update_graphic")->args({"b"});
+        bind_base<DAS_BIND_FUN(B::base_update_day)>(lib, "base_update_day")->args({"b"});
+        bind_base<DAS_BIND_FUN(B::base_update_month)>(lib, "base_update_month")->args({"b"});
+        bind_base<DAS_BIND_FUN(B::base_update_year)>(lib, "base_update_year")->args({"b"});
+        bind_base<DAS_BIND_FUN(B::base_fire_risk)>(lib, "base_fire_risk")->args({"b", "value"});
+        bind_base<DAS_BIND_FUN(B::base_update_production)>(lib, "base_update_production")->args({"b"});
+        bind_base<DAS_BIND_FUN(B::base_produce_uptick_per_day)>(lib, "base_produce_uptick_per_day")->args({"b"});
         addExtern<DAS_BIND_FUN(B::map_clay)>(*this, lib, "map_clay", SideEffects::accessExternal, "B::map_clay")
           ->args({"tile"});
         addExtern<DAS_BIND_FUN(B::map_clay_deplete)>(*this, lib, "map_clay_deplete", SideEffects::modifyExternal,

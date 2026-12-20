@@ -1,5 +1,4 @@
 #include "building/building_industry.h"
-#include "das/das_vm.h"
 #include "city/buildings.h"
 
 #include "city/city_buildings.h"
@@ -20,8 +19,14 @@ constexpr short OG_CART_LOAD = 100;
 BUILDING_RUNTIME_DATA_IMPL(building_industry)
 
 void building_industry::produce_uptick_per_day() {
+    if (!das_hook(DAS_BUILDING_PRODUCE_UPTICK_PER_DAY)) {
+        building_industry::base_produce_uptick_per_day();
+    }
+}
+
+void building_industry::base_produce_uptick_per_day() {
     base.produce_uptick = base.num_workers;
-    es(__func__);
+    es("produce_uptick_per_day");
 }
 
 void building_industry::bind_dynamic(io_buffer* iob) {
@@ -107,7 +112,13 @@ void building_industry::og_start_new_production() {
 }
 
 void building_industry::update_animation() {
-    building_impl::update_animation();
+    if (!das_hook(DAS_BUILDING_UPDATE_ANIMATION)) {
+        building_industry::base_update_animation();
+    }
+}
+
+void building_industry::base_update_animation() {
+    building_impl::base_update_animation();
     if (city_resource().is_mothballed(base.output.resource)) {
         base.play_animation = false;
     }
@@ -127,13 +138,12 @@ void building_industry::production_finished() {
 }
 
 void building_industry::update_production() {
-    if (das_vm().building_call(__func__, base)) {
-        return;
+    if (!das_hook(DAS_BUILDING_UPDATE_PRODUCTION)) {
+        building_industry::base_update_production();
     }
-    update_industry_production();
 }
 
-void building_industry::update_industry_production() {
+void building_industry::base_update_production() {
     if (base.is_harverster()) {
         return;
     }
@@ -183,11 +193,17 @@ void building_industry::update_industry_production() {
 
     base.progress = std::clamp<uint16_t>(base.progress, 0, base.progress_max);
 
-    es_js("update_production");
+    es("update_production");
 }
 
 void building_industry::on_create(int orientation) {
-    building_impl::on_create(orientation);
+    if (!das_hook(DAS_BUILDING_ON_CREATE, orientation)) {
+        building_industry::base_on_create(orientation);
+    }
+}
+
+void building_industry::base_on_create(int orientation) {
+    building_impl::base_on_create(orientation);
 
     if (og_cycle()) {
         base.progress_max = og_progress_max();
@@ -230,13 +246,12 @@ void building_industry::start_production() {
 }
 
 void building_industry::spawn_figure() {
-    if (das_vm().building_call(__func__, base)) {
-        return;
+    if (!das_hook(DAS_BUILDING_SPAWN_FIGURE)) {
+        building_industry::base_spawn_figure();
     }
-    spawn_industry_figure();
 }
 
-void building_industry::spawn_industry_figure() {
+void building_industry::base_spawn_figure() {
     check_labor_problem();
     if (!has_road_access()) {
         return;
@@ -290,7 +305,13 @@ void building_industry::update_count() const {
 }
 
 void building_industry::update_day() {
-    building_impl::update_day();
+    if (!das_hook(DAS_BUILDING_UPDATE_DAY)) {
+        building_industry::base_update_day();
+    }
+}
+
+void building_industry::base_update_day() {
+    building_impl::base_update_day();
     if (base.is_harverster()) {
         return;
     }

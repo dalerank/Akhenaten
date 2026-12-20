@@ -315,22 +315,16 @@ bool das_vm_t::figure_call(e_das_figure_hook hook, figure& f, int32_t arg) {
     return true;
 }
 
-bool das_vm_t::building_call(pcstr hook, building& b) {
+bool das_vm_t::building_call(e_das_building_hook hook, building& b, int32_t arg) {
     if (!game || b.type >= BUILDING_MAX || !game->building_bound[b.type]) {
         return false;
     }
-    for (int i = 0; i < DAS_BUILDING_HOOKS; i++) {
-        if (strcmp(das_building_hook_specs[i].name, hook) != 0) {
-            continue;
-        }
-        das_game_t::hook_t& target = game->building_hooks[b.type][i];
-        if (!target.function) {
-            return false;
-        }
-        game->call(target, &b, "building", b.id, 0);
-        return true;
+    das_game_t::hook_t& target = game->building_hooks[b.type][hook];
+    if (!target.function) {
+        return false;
     }
-    return false;
+    game->call(target, &b, "building", b.id, arg);
+    return true;
 }
 
 bool das_vm_t::building_config(e_building_type type, building_static_params& params) {
@@ -374,22 +368,16 @@ bool das_vm_t::has_building_config(e_building_type type) const {
     return game && type < BUILDING_MAX && game->building_hooks[type][DAS_BUILDING_CONFIG].function;
 }
 
-bool das_vm_t::building_call_int(pcstr hook, building& b, int32_t arg, int32_t& result) {
+bool das_vm_t::building_call_int(e_das_building_hook hook, building& b, int32_t arg, int32_t& result) {
     if (!game || b.type >= BUILDING_MAX || !game->building_bound[b.type]) {
         return false;
     }
-    for (int i = 0; i < DAS_BUILDING_HOOKS; i++) {
-        if (strcmp(das_building_hook_specs[i].name, hook) != 0) {
-            continue;
-        }
-        das_game_t::hook_t& target = game->building_hooks[b.type][i];
-        if (!target.function) {
-            return false;
-        }
-        result = game->call(target, &b, "building", b.id, arg);
-        return true;
+    das_game_t::hook_t& target = game->building_hooks[b.type][hook];
+    if (!target.function) {
+        return false;
     }
-    return false;
+    result = game->call(target, &b, "building", b.id, arg);
+    return true;
 }
 
 pcstr das_vm_t::building_base(e_building_type type) const {

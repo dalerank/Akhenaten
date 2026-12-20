@@ -59,7 +59,13 @@ void building_impl::es_t(const T &ev, pcstr func) const {
 }
 
 void building_impl::on_create(int orientation) {
-    es(__func__);
+    if (!das_hook(DAS_BUILDING_ON_CREATE, orientation)) {
+        building_impl::base_on_create(orientation);
+    }
+}
+
+void building_impl::base_on_create(int orientation) {
+    es("on_create");
 }
 
 void building_impl::on_place(int orientation, int variant) {
@@ -81,23 +87,47 @@ void building_impl::on_place_update_tiles(int orientation, int variant) {
 }
 
 void building_impl::on_before_collapse() {
-    es(__func__);
+    if (!das_hook(DAS_BUILDING_ON_BEFORE_COLLAPSE)) {
+        building_impl::base_on_before_collapse();
+    }
+}
+
+void building_impl::base_on_before_collapse() {
+    es("on_before_collapse");
 }
 
 void building_impl::on_destroy() {
-    es(__func__);
+    if (!das_hook(DAS_BUILDING_ON_DESTROY)) {
+        building_impl::base_on_destroy();
+    }
+}
+
+void building_impl::base_on_destroy() {
+    es("on_destroy");
 }
 
 void building_impl::on_place_checks() {
-    es(__func__);
+    if (!das_hook(DAS_BUILDING_ON_PLACE_CHECKS)) {
+        building_impl::base_on_place_checks();
+    }
+}
+
+void building_impl::base_on_place_checks() {
+    es("on_place_checks");
 }
 
 void building_impl::update_graphic() {
+    if (!das_hook(DAS_BUILDING_UPDATE_GRAPHIC)) {
+        building_impl::base_update_graphic();
+    }
+}
+
+void building_impl::base_update_graphic() {
     if (current_params().flags.work_anim) {
         set_animation(base.play_animation ? animkeys().work : animkeys().none);
     }
 
-    es(__func__);
+    es("update_graphic");
 
     base.minimap_anim = anim("minimap");
 }
@@ -130,23 +160,47 @@ void building_impl::on_map_start(const scenario_map_building_t& row) {
 }
 
 void building_impl::spawn_figure() {
-    es(__func__);
+    if (!das_hook(DAS_BUILDING_SPAWN_FIGURE)) {
+        building_impl::base_spawn_figure();
+    }
+}
+
+void building_impl::base_spawn_figure() {
+    es("spawn_figure");
 }
 
 void building_impl::update_day() {
+    if (!das_hook(DAS_BUILDING_UPDATE_DAY)) {
+        building_impl::base_update_day();
+    }
+}
+
+void building_impl::base_update_day() {
     update_animation();
     update_graphic();
     remove_dead_figures();
 
-    es(__func__);
+    es("update_day");
 }
 
 void building_impl::update_month() {
-    es(__func__);
+    if (!das_hook(DAS_BUILDING_UPDATE_MONTH)) {
+        building_impl::base_update_month();
+    }
+}
+
+void building_impl::base_update_month() {
+    es("update_month");
 }
 
 void building_impl::update_year() {
-    es(__func__);
+    if (!das_hook(DAS_BUILDING_UPDATE_YEAR)) {
+        building_impl::base_update_year();
+    }
+}
+
+void building_impl::base_update_year() {
+    es("update_year");
 }
 
 figure *building_impl::get_figure_in_slot(int slot) {
@@ -404,8 +458,14 @@ bool building_impl::is_enemies_nearby() const {
 }
 
 void building_impl::update_animation() {
+    if (!das_hook(DAS_BUILDING_UPDATE_ANIMATION)) {
+        building_impl::base_update_animation();
+    }
+}
+
+void building_impl::base_update_animation() {
     base.play_animation = !is_enemies_nearby() && base.main()->num_workers > 0;
-    es(__func__);
+    es("update_animation");
 }
 
 // OG building_count_update: active while it has workers; an always_work building (the shrines) has none and is
@@ -603,24 +663,25 @@ int building_impl::get_figure_id(int i) const { return base.get_figure_id(i); }
 int building_impl::need_resource_amount(e_resource r) const { return base.need_resource_amount(r); }
 
 void building_impl::on_before_flooded() {
-    das_vm().building_call(__func__, base);
+    if (!das_hook(DAS_BUILDING_ON_BEFORE_FLOODED)) {
+        building_impl::base_on_before_flooded();
+    }
 }
 
 int building_impl::get_fire_risk(int value) const {
     int result = value;
-    das_vm().building_call_int("fire_risk", base, value, result);
-    return result;
+    if (das_vm().building_call_int(DAS_BUILDING_FIRE_RISK, base, value, result)) {
+        return result;
+    }
+    return building_impl::base_fire_risk(value);
 }
 
-void building_impl::es_js(pcstr es_name) const {
-    es_t(building_ev{base.id}, es_name);
+bool building_impl::das_hook(e_das_building_hook hook, int arg) {
+    return das_vm().building_call(hook, base, arg);
 }
 
 void building_impl::es(pcstr es_name) const {
-    if (das_vm().building_call(es_name, base)) {
-        return;
-    }
-    es_js(es_name);
+    es_t(building_ev{base.id}, es_name);
 }
 
 void building_impl::destroy_by_poof(bool clouds) {

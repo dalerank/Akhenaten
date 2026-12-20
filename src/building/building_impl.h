@@ -9,6 +9,7 @@
 #include "figure/figure_type.h"
 #include "figure/action.h"
 #include "building_static_params.h"
+#include "das/das_vm.h"
 
 struct object_info;
 struct tooltip_context;
@@ -56,6 +57,19 @@ public:
     virtual void update_week() {}
     virtual void update_month();
     virtual void update_year();
+
+    virtual void base_on_create(int orientation);
+    virtual void base_on_place_checks();
+    virtual void base_on_destroy();
+    virtual void base_on_before_collapse();
+    virtual void base_on_before_flooded() {}
+    virtual void base_spawn_figure();
+    virtual void base_update_animation();
+    virtual void base_update_graphic();
+    virtual void base_update_day();
+    virtual void base_update_month();
+    virtual void base_update_year();
+    bool das_hook(e_das_building_hook hook, int arg = 0);
     virtual void remove_dead_figures();
     virtual bool draw_ornaments_and_animations_height(painter &ctx, vec2i point, tile2i tile, color mask);
     virtual bool draw_ornaments_and_animations_flat(painter &ctx, vec2i point, tile2i tile, color mask) { return false; }
@@ -73,6 +87,7 @@ public:
     virtual building_footprint footprint() const;
     virtual int animation_speed(int speed) const { return speed; }
     virtual int get_fire_risk(int value) const;
+    virtual int base_fire_risk(int value) const { return value; }
     virtual textid get_tooltip() const { return { 0, 0 }; }
     virtual int ready_production() const;
     virtual void draw_normal_anim(painter &ctx, vec2i point, tile2i tile, color mask);
@@ -117,7 +132,6 @@ public:
     int get_figure_id(int i) const;
     int need_resource_amount(e_resource r) const;
     void es(pcstr es_name) const;
-    void es_js(pcstr es_name) const;
 
     template<typename T>
     void es_t(const T& ev, pcstr func) const;

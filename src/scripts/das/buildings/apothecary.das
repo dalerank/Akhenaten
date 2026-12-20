@@ -42,6 +42,7 @@ struct Apothecary : Service {
     }
 
     function update_graphic() {
+        b.base_update_graphic()
         b.set_animation(b.play_animation ? "work" : "none")
     }
 }
