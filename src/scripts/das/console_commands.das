@@ -1,8 +1,5 @@
 module console_commands
 
-require math
-require strings
-
 function amount_or(var args : ConsoleArgs; fallback : int) : int {
     let amount = args.int(fallback)
     return amount <= 0 ? fallback : amount

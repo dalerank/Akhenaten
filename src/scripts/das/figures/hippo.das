@@ -1,6 +1,5 @@
 module hippo
 
-require math
 require figure_data
 require animal
 

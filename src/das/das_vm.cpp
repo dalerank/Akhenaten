@@ -79,6 +79,8 @@ namespace {
             }
             addFileSystem(new das_embedded_fs(daslib_prefix(), cmrc::akhenaten_das::get_filesystem()), true, false);
             addAutoRequiredModule("akhenaten");
+            addAutoRequiredModule("math");
+            addAutoRequiredModule("strings");
         }
 
         bool autoRequireIn(const das::string& file_name, bool is_dep) const override {
