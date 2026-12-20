@@ -38,7 +38,7 @@ water_dest map_water_get_wharf_for_new_fishing_boat(figure &boat) {
     }
 
     const auto water_tiles = wharf->get_water_access_tiles();
-    tile2i dock = water_tiles.point_a.valid() ? water_tiles.point_a : tile2i(wharf->base.tiles[0]);
+    tile2i dock = water_tiles.point_a;
     return {true, wharf->id(), dock};
 }
 
@@ -71,7 +71,7 @@ water_dest map_water_get_closest_wharf(figure &boat) {
 
 void fishing_boat_go_to_wharf(figure_fishing_boat &boat, building_fishing_wharf &wharf) {
     const auto water_tiles = wharf.get_water_access_tiles();
-    tile2i dock = water_tiles.point_a.valid() ? water_tiles.point_a : tile2i(wharf.base.tiles[0]);
+    tile2i dock = water_tiles.point_a;
     boat.base.destination_tile = dock;
     boat.base.source_tile = dock;
     boat.route_remove();
