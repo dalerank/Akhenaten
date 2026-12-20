@@ -60,6 +60,11 @@ function message_list_window_refresh_rows(window) {
     for (var i = 0; i < n; i++) {
         window.messages_list.add_item("", i)
     }
+    var has_messages = n > 0
+    window.date_header.enabled = has_messages
+    window.subject_header.enabled = has_messages
+    window.help_text.enabled = has_messages
+    window.empty_text.enabled = !has_messages
 }
 
 function message_list_window_delete_at(message_index) {
@@ -99,9 +104,15 @@ message_list_window {
         background    : outer_panel({size:[30, 22]})
         title         : header({pos[10, 10], size[px(30), 20], text[63, 0], align:"center"})
 
-        messages_list : scrollable_list({pos[16, 42]
-                                         size:[26, 16]
-                                         view_items:15
+        date_header   : text({pos[16 + 50, 52], text[63, 2], font:FONT_NORMAL_BLACK_ON_LIGHT})
+        subject_header: text({pos[16 + 198, 52], text[63, 3], font:FONT_NORMAL_BLACK_ON_LIGHT})
+
+        messages_list : scrollable_list({pos[16, 70]
+                                         size:[26, 13]
+                                         view_items:10
+                                         buttons_size_y:20
+                                         buttons_margin_y:4
+                                         text_padding_y:2
                                          draw_scrollbar_always:true
                                          onrender_item: message_list_window_on_render_item
                                          onclick_event: "click_item"
@@ -114,8 +125,8 @@ message_list_window {
         message_year  : text({pos[76, 0]})
         message_title : text({pos[190, 0], size[px(8), 20]})
 
-        help_text     : text({margin{left:50, bottom:-45}, size[16 * 26 - 100, -1], text[63, 4], font:FONT_NORMAL_BLACK_ON_LIGHT, multiline:true, wrap:16 * 26 - 100})
-        empty_text    : text({margin{left:32, centery:-20}, size[16 * 26 - 48, -1], text[63, 1], enabled:false, font:FONT_NORMAL_BLACK_ON_DARK, multiline:true, wrap:16 * 26 - 48})
+        help_text     : text({pos[16 + 40, 70 + 16 * 13 + 3], size[16 * 26 - 50, -1], text[63, 4], font:FONT_NORMAL_BLACK_ON_LIGHT, multiline:true, wrap:16 * 26 - 50})
+        empty_text    : text({pos[16 + 16, 70 + 80], size[16 * 23, -1], text[63, 1], enabled:false, font:FONT_NORMAL_BLACK_ON_DARK, multiline:true, wrap:16 * 23})
 
         btnhelp       : help_button({tooltip:"#message_game_control_messages", onclick_event: "help" })
         btnclose      : close_button({tooltip:"#exit_this_panel", onclick_event: "go_back" })
