@@ -5,6 +5,7 @@
 
 #include "building/building.h"
 #include "city/city_finance.h"
+#include "core/point.h"
 #include "das/das_vm.h"
 #include "figure/figure.h"
 #include "game/resource.h"
@@ -12,6 +13,7 @@
 #include <array>
 #include <vector>
 
+MAKE_TYPE_FACTORY(Tile, tile2i);
 MAKE_TYPE_FACTORY(Figure, figure);
 MAKE_TYPE_FACTORY(Building, building);
 

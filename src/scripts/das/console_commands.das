@@ -135,7 +135,7 @@ function boost_incomplete_tiles(var monument : Building; limit : int) : int {
                     continue
                 }
                 let tile = origin + int2(dx, dy)
-                let incomplete = monument_tile_progress(tile) < 200
+                let incomplete = tile.monument_progress() < 200
                 if (limit > 0 && !incomplete) {
                     continue
                 }

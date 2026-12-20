@@ -1,5 +1,7 @@
 module animal
 
+require game/map
+
 enum AnimalAction {
     herd_moved = 14
     move_to = 16
@@ -10,8 +12,24 @@ function advance_action(var f : Figure; action : AnimalAction) {
     f.advance_action(int(action))
 }
 
+function herd_spot(center : Tile; first : int; impassable : int) : Tile {
+    for (i in range(HERD_LAYOUT_SPOTS)) {
+        let t = center + herd_layout_offset((first + i) % HERD_LAYOUT_SPOTS)
+        if (is_passable(t, impassable)) {
+            return t
+        }
+    }
+    return Tile()
+}
+
 struct Animal {
     f : Figure?
+
+    function herd_center() : Tile {
+        let destination = f.herd_destination
+        let home = f.herd_home
+        return destination.valid ? destination : (home.valid ? home : f.tile)
+    }
 
     function create() {
     }

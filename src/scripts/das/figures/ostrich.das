@@ -64,20 +64,14 @@ struct Ostrich : Animal {
     }
 
     function walk_near_destination() {
-        let destination = f.herd_destination
-        let home = f.herd_home
-        let center = tile_valid(destination) ? destination : (tile_valid(home) ? home : f.tile)
-
+        let center = self.herd_center()
         random_next()
-        let first = random_byte() % HERD_LAYOUT_SPOTS
-        for (i in range(HERD_LAYOUT_SPOTS)) {
-            let t = center + herd_layout_offset((first + i) % HERD_LAYOUT_SPOTS)
-            if (map_is_inside(t) && (map_terrain(t) & TERRAIN_IMPASSABLE_OSTRICH) == 0) {
-                f.set_destination(t)
-                f.route_remove()
-                f.advance_action(Action.walk)
-                return
-            }
+        let t = herd_spot(center, random_byte() % HERD_LAYOUT_SPOTS, TERRAIN_IMPASSABLE_OSTRICH)
+        if (t.valid) {
+            f.set_destination(t)
+            f.route_remove()
+            f.advance_action(Action.walk)
+            return
         }
         f.wait_ticks = int16(config.no_tile_wait_ticks)
     }

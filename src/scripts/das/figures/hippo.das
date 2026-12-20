@@ -2,6 +2,7 @@ module hippo
 
 require figure_data
 require animal
+require game/map
 
 enum Action {
     choose = 8
@@ -80,11 +81,6 @@ function advance_action(var f : Figure; action : Action) {
     f.advance_action(int(action))
 }
 
-function is_open_water(tile : int2) : bool {
-    let terrain = map_terrain(tile)
-    return (terrain & TERRAIN_WATER) != 0 && (terrain & TERRAIN_DIKE) == 0
-}
-
 function is_forbidden_prey(figure_type : FigureType) : bool {
     for (forbidden in config.forbidden_prey) {
         if (forbidden == figure_type) {
@@ -126,7 +122,7 @@ struct Hippo : Animal {
         let tile = f.tile
         for (dy in range(-1, 2)) {
             for (dx in range(-1, 2)) {
-                if ((map_terrain(tile + int2(dx, dy)) & TERRAIN_WATER) == 0) {
+                if (((tile + int2(dx, dy)).terrain() & TERRAIN_WATER) == 0) {
                     return false
                 }
             }
@@ -144,7 +140,7 @@ struct Hippo : Animal {
         return self.in_deep_water() ? speed : speed * 2
     }
 
-    function go_to(tile : int2) {
+    function go_to(tile : Tile) {
         f.set_destination(tile)
         f.route_remove()
     }
@@ -168,11 +164,11 @@ struct Hippo : Animal {
             && other.category != FIGURE_CATEGORY_INACTIVE && !is_forbidden_prey(other.figure_type))
     }
 
-    function prey_on_tile(tile : int2) : int {
-        if ((map_terrain(tile) & TERRAIN_DIKE) != 0) {
+    function prey_on_tile(tile : Tile) : int {
+        if ((tile.terrain() & TERRAIN_DIKE) != 0) {
             return 0
         }
-        var id = map_figure_at(tile)
+        var id = tile.figure_id()
         var steps = 0
         while (id > 0 && steps < MAX_FIGURES) {
             let other = figure_view(id)
@@ -244,7 +240,7 @@ struct Hippo : Animal {
         random_next()
         let first = random_byte() % 8
         for (i in range(8)) {
-            let t = map_neighbour(tile, (first + i) % 8)
+            let t = tile.neighbour((first + i) % 8)
             if (is_open_water(t)) {
                 self.go_to(t)
                 return
@@ -265,19 +261,17 @@ struct Hippo : Animal {
         self.go_to(best)
     }
 
-    function walk_near(center : int2; first : int) : bool {
-        for (i in range(HERD_LAYOUT_SPOTS)) {
-            let t = center + herd_layout_offset((first + i) % HERD_LAYOUT_SPOTS)
-            if (map_is_inside(t) && (map_terrain(t) & TERRAIN_IMPASSABLE_HIPPO) == 0) {
-                self.go_to(t)
-                f.advance_action(Action.walk)
-                return true
-            }
+    function walk_near(center : Tile; first : int) : bool {
+        let t = herd_spot(center, first, TERRAIN_IMPASSABLE_HIPPO)
+        if (!t.valid) {
+            return false
         }
-        return false
+        self.go_to(t)
+        f.advance_action(Action.walk)
+        return true
     }
 
-    function random_walk_near(center : int2) : bool {
+    function random_walk_near(center : Tile) : bool {
         random_next()
         return self.walk_near(center, random_byte() & 15)
     }
@@ -343,10 +337,7 @@ struct Hippo : Animal {
 
     function rest() {
         if (self.wait_is_over()) {
-            let destination = f.herd_destination
-            let home = f.herd_home
-            let center = tile_valid(destination) ? destination : (tile_valid(home) ? home : f.tile)
-            if (!self.random_walk_near(center)) {
+            if (!self.random_walk_near(self.herd_center())) {
                 f.wait_ticks = int16(config.no_tile_wait_ticks)
             }
         }
@@ -357,10 +348,10 @@ struct Hippo : Animal {
         let destination = f.herd_destination
         let home = f.herd_home
         let tile = f.tile
-        if (self.random_walk_near(tile_valid(destination) ? destination : tile)) {
+        if (self.random_walk_near(destination.valid ? destination : tile)) {
             return
         }
-        if (self.random_walk_near(tile_valid(home) ? home : tile)) {
+        if (self.random_walk_near(home.valid ? home : tile)) {
             return
         }
         f.poof()

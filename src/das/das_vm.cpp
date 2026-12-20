@@ -25,6 +25,7 @@ DECLARE_MODULE(Module_Akhenaten);
 namespace {
 
     constexpr const char* embedded_das_root = "das_embedded";
+    constexpr const char* game_scripts_folder = "das_scripts";
     constexpr const char* game_scripts_root = "das_scripts/";
     constexpr const char* game_main_file = "das_scripts/main.das";
 
@@ -78,6 +79,7 @@ namespace {
                 addFileSystem(new das_folder_fs(scripts_folder), true, false);
             }
             addFileSystem(new das_embedded_fs(daslib_prefix(), cmrc::akhenaten_das::get_filesystem()), true, false);
+            addFsRoot("game", game_scripts_folder);
             addAutoRequiredModule("akhenaten");
             addAutoRequiredModule("math");
             addAutoRequiredModule("strings");

@@ -36,7 +36,7 @@ struct das_figure_view {
     int32_t id = 0;
 
     const figure& record() const { return *figure_get(id); }
-    das::int2 tile() const { return das::int2(record().tile.x(), record().tile.y()); }
+    tile2i tile() const { return tile2i(record().tile.x(), record().tile.y()); }
     e_figure_type type() const { return record().type; }
     int32_t category() const { return (int32_t)record().category(); }
     int32_t action_state() const { return (int32_t)record().action_state; }
@@ -61,17 +61,41 @@ namespace {
             return (id > 0 && id < MAX_FIGURES) ? &views[id] : nullptr;
         }
 
-        static int32_t map_figure_at(das::int2 t) {
-            const tile2i tile(t.x, t.y);
-            if (!tile.valid() || !map_grid_is_inside(tile, 1)) {
-                return 0;
-            }
-            return map_figure_id_get(tile);
+        static tile2i tile_make(int32_t x, int32_t y) { return tile2i(x, y); }
+        static tile2i tile_invalid() { return tile2i(); }
+        static tile2i tile_copy(const tile2i& tile) { return tile2i(tile.x(), tile.y()); }
+        static tile2i tile_rebuilt(tile2i tile) { return tile2i(tile.x(), tile.y()); }
+        static int32_t tile_x(const tile2i& tile) { return tile.x(); }
+        static int32_t tile_y(const tile2i& tile) { return tile.y(); }
+        static bool tile_valid(const tile2i& tile) { return tile.valid(); }
+        static bool tile_equal(const tile2i& a, const tile2i& b) { return a.x() == b.x() && a.y() == b.y(); }
+        static bool tile_not_equal(const tile2i& a, const tile2i& b) { return !tile_equal(a, b); }
+
+        static tile2i tile_add(const tile2i& tile, das::int2 offset) {
+            return tile2i(tile.x() + offset.x, tile.y() + offset.y);
         }
 
-        static void figure_move(figure& f, das::int2 t) {
-            const tile2i tile(t.x, t.y);
-            if (!tile.valid() || !map_grid_is_inside(tile, 1)) {
+        static das::int2 tile_sub(const tile2i& a, const tile2i& b) { return das::int2(a.x() - b.x(), a.y() - b.y()); }
+
+        static bool tile_inside(const tile2i& tile) { return tile.valid() && map_grid_is_inside(tile, 1); }
+        static int32_t tile_terrain(const tile2i& tile) { return tile_inside(tile) ? map_terrain_get(tile) : 0; }
+        static int32_t tile_figure_id(const tile2i& tile) { return tile_inside(tile) ? map_figure_id_get(tile) : 0; }
+        static int32_t tile_clay(const tile2i& tile) { return tile_inside(tile) ? map_get_clay(tile) : 0; }
+
+        static void tile_deplete_clay(const tile2i& tile, int32_t amount) {
+            if (tile_inside(tile)) {
+                ::map_clay_deplete(tile, amount);
+            }
+        }
+
+        static int32_t tile_monument_progress(const tile2i& tile) { return (int32_t)map_monuments_get_progress(tile); }
+
+        static tile2i tile_neighbour(const tile2i& tile, int32_t direction) {
+            return tile_rebuilt(tile2i(tile.grid_offset() + map_grid_direction_delta(direction)));
+        }
+
+        static void figure_move(figure& f, const tile2i& tile) {
+            if (!tile_inside(tile)) {
                 return;
             }
             f.map_figure_remove();
@@ -84,32 +108,20 @@ namespace {
 
         static e_figure_type figure_type(const figure& f) { return f.type; }
 
-        static das::int2 figure_tile(const figure& f) { return das::int2(f.tile.x(), f.tile.y()); }
+        static tile2i figure_tile(const figure& f) { return tile_copy(f.tile); }
+        static tile2i figure_destination(const figure& f) { return tile_copy(f.destination_tile); }
+        static tile2i figure_view_tile(const das_figure_view& view) { return view.tile(); }
+        static void figure_set_destination(figure& f, const tile2i& tile) { f.destination_tile = tile; }
 
-        static das::int2 figure_destination(const figure& f) {
-            return das::int2(f.destination_tile.x(), f.destination_tile.y());
-        }
-
-        static void figure_set_destination(figure& f, das::int2 t) { f.destination_tile = tile2i(t.x, t.y); }
-
-        static int32_t figure_spawn(e_figure_type type, das::int2 t) {
+        static int32_t figure_spawn(e_figure_type type, const tile2i& tile) {
             if (type <= FIGURE_NONE || type >= FIGURE_MAX) {
                 return 0;
             }
-            const tile2i tile(t.x, t.y);
-            if (!tile.valid() || !map_grid_is_inside(tile, 1)) {
+            if (!tile_inside(tile)) {
                 return 0;
             }
             figure* f = figure_create(type, tile, DIR_0_TOP_RIGHT);
             return (f && f->id > 0 && f->is_alive()) ? f->id : 0;
-        }
-
-        static int32_t map_terrain(das::int2 t) {
-            const tile2i tile(t.x, t.y);
-            if (!tile.valid() || !map_grid_is_inside(tile, 1)) {
-                return 0;
-            }
-            return map_terrain_get(tile);
         }
 
         static figure* figure_at(int32_t id) {
@@ -148,14 +160,14 @@ namespace {
 
         static void* figure_runtime_data(figure& f) { return f.runtime_data; }
 
-        static das::int2 herd_destination(const figure& f) {
+        static tile2i herd_destination(const figure& f) {
             const formation* herd = formations().get(f.formation_id);
-            return to_int2(herd ? herd->destination : tile2i::invalid);
+            return tile_rebuilt(herd ? herd->destination : tile2i::invalid);
         }
 
-        static das::int2 herd_home(const figure& f) {
+        static tile2i herd_home(const figure& f) {
             const formation* herd = formations().get(f.formation_id);
-            return to_int2(herd ? herd->home : tile2i::invalid);
+            return tile_rebuilt(herd ? herd->home : tile2i::invalid);
         }
 
         static das::int2 herd_layout_offset(int32_t index) {
@@ -166,18 +178,6 @@ namespace {
 
         static void random_reseed_from_clock() { anti_scum_reseed_from_clock(time_get_millis()); }
         static int32_t random_byte() { return ::random_byte(); }
-
-        static bool tile_valid(das::int2 t) { return tile2i(t.x, t.y).valid(); }
-
-        static bool map_is_inside(das::int2 t) {
-            const tile2i tile(t.x, t.y);
-            return tile.valid() && map_grid_is_inside(tile, 1);
-        }
-
-        static das::int2 map_neighbour(das::int2 t, int32_t direction) {
-            const tile2i tile(t.x, t.y);
-            return to_int2(tile2i(tile.grid_offset() + map_grid_direction_delta(direction)));
-        }
 
         static das::int2 map_ring_offset(int32_t index) {
             const ring_tile* tile = map_ring_tile(index);
@@ -207,7 +207,7 @@ namespace {
         static void building_set_num_workers(building& b, int32_t value) { b.num_workers = (uint8_t)value; }
         static int32_t building_progress(const building& b) { return b.progress; }
         static void building_set_progress(building& b, int32_t value) { b.progress = (uint16_t)value; }
-        static das::int2 building_tile(const building& b) { return das::int2(b.tile.x(), b.tile.y()); }
+        static tile2i building_tile(const building& b) { return tile_copy(b.tile); }
         static int32_t building_size(const building& b) { return b.size; }
         static void building_set_flag(building& b, e_building_flag flag, bool value) { b.set_flag(flag, value); }
 
@@ -233,18 +233,6 @@ namespace {
         static void base_produce_uptick_per_day(building& b) {
             if (auto* industry = b.dcast_industry()) {
                 industry->base_produce_uptick_per_day();
-            }
-        }
-
-        static int32_t map_clay(das::int2 t) {
-            const tile2i tile(t.x, t.y);
-            return (tile.valid() && map_grid_is_inside(tile, 1)) ? map_get_clay(tile) : 0;
-        }
-
-        static void map_clay_deplete(das::int2 t, int32_t amount) {
-            const tile2i tile(t.x, t.y);
-            if (tile.valid() && map_grid_is_inside(tile, 1)) {
-                ::map_clay_deplete(tile, amount);
             }
         }
 
@@ -310,13 +298,9 @@ namespace {
             return monument ? (int32_t)monument->runtime_data().phase : -99;
         }
 
-        static int32_t monument_tile_progress(das::int2 t) {
-            return (int32_t)map_monuments_get_progress(tile2i(t.x, t.y));
-        }
-
-        static void building_set_tile_progress(building& b, das::int2 t, int32_t value) {
+        static void building_set_tile_progress(building& b, const tile2i& tile, int32_t value) {
             if (building_monument* monument = monument_of(b)) {
-                monument->set_tile_progress(tile2i(t.x, t.y), value);
+                monument->set_tile_progress(tile, value);
             }
         }
 
@@ -359,6 +343,14 @@ namespace {
 
 namespace das {
 
+    struct TileAnnotation : ManagedStructureAnnotation<tile2i, false, false> {
+        TileAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("Tile", ml) {}
+
+        bool hasNonTrivialCtor() const override { return false; }
+        bool isPod() const override { return true; }
+        bool isRawPod() const override { return true; }
+    };
+
     struct FigureAnnotation : ManagedStructureAnnotation<figure, false, false> {
         FigureAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("Figure", ml) {
             addField<DAS_BIND_MANAGED_FIELD(id)>("id", "id");
@@ -381,7 +373,6 @@ namespace das {
     struct FigureViewAnnotation : ManagedStructureAnnotation<das_figure_view, false, false> {
         FigureViewAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("FigureView", ml) {
             addField<DAS_BIND_MANAGED_FIELD(id)>("id", "id");
-            addProperty<DAS_BIND_MANAGED_PROP(tile)>("tile", "tile");
             addProperty<DAS_BIND_MANAGED_PROP(type)>("figure_type", "type");
             addProperty<DAS_BIND_MANAGED_PROP(category)>("category", "category");
             addProperty<DAS_BIND_MANAGED_PROP(action_state)>("action_state", "action_state");
@@ -971,6 +962,61 @@ public:
         return das::addExtern<FuncT, fn>(*this, lib, name, das::SideEffects::modifyArgumentAndExternal, name);
     }
 
+    template <typename FuncT, FuncT fn>
+    auto bind_tile_value(das::ModuleLibrary& lib, const char* name, das::SideEffects side_effects,
+      const char* cpp_name) {
+        return das::addExtern<FuncT, fn, das::SimNode_ExtFuncCallAndCopyOrMove>(*this, lib, name, side_effects,
+          cpp_name);
+    }
+
+    void bind_tile(das::ModuleLibrary& lib) {
+        using namespace das;
+        using B = das_city_bindings;
+        bind_tile_value<DAS_BIND_FUN(B::tile_make)>(lib, "Tile", SideEffects::none, "B::tile_make")->args({"x", "y"});
+        bind_tile_value<DAS_BIND_FUN(B::tile_invalid)>(lib, "Tile", SideEffects::none, "B::tile_invalid");
+        addExtern<DAS_BIND_FUN(B::tile_x)>(*this, lib, ".`x", SideEffects::none, "B::tile_x")->args({"tile"});
+        addExtern<DAS_BIND_FUN(B::tile_y)>(*this, lib, ".`y", SideEffects::none, "B::tile_y")->args({"tile"});
+        addExtern<DAS_BIND_FUN(B::tile_valid)>(*this, lib, ".`valid", SideEffects::none, "B::tile_valid")
+          ->args({"tile"});
+        addExtern<DAS_BIND_FUN(B::tile_equal)>(*this, lib, "==", SideEffects::none, "B::tile_equal")->args({"a", "b"});
+        addExtern<DAS_BIND_FUN(B::tile_not_equal)>(*this, lib, "!=", SideEffects::none, "B::tile_not_equal")
+          ->args({"a", "b"});
+        bind_tile_value<DAS_BIND_FUN(B::tile_add)>(lib, "+", SideEffects::none, "B::tile_add")
+          ->args({"tile", "offset"});
+        addExtern<DAS_BIND_FUN(B::tile_sub)>(*this, lib, "-", SideEffects::none, "B::tile_sub")->args({"a", "b"});
+        addExtern<DAS_BIND_FUN(B::tile_inside)>(*this, lib, "inside", SideEffects::accessExternal, "B::tile_inside")
+          ->args({"tile"});
+        addExtern<DAS_BIND_FUN(B::tile_terrain)>(*this, lib, "terrain", SideEffects::accessExternal, "B::tile_terrain")
+          ->args({"tile"});
+        addExtern<DAS_BIND_FUN(B::tile_figure_id)>(*this, lib, "figure_id", SideEffects::accessExternal,
+          "B::tile_figure_id")
+          ->args({"tile"});
+        addExtern<DAS_BIND_FUN(B::tile_clay)>(*this, lib, "clay", SideEffects::accessExternal, "B::tile_clay")
+          ->args({"tile"});
+        addExtern<DAS_BIND_FUN(B::tile_deplete_clay)>(*this, lib, "deplete_clay", SideEffects::modifyExternal,
+          "B::tile_deplete_clay")
+          ->args({"tile", "amount"});
+        addExtern<DAS_BIND_FUN(B::tile_monument_progress)>(*this, lib, "monument_progress", SideEffects::accessExternal,
+          "B::tile_monument_progress")
+          ->args({"tile"});
+        bind_tile_value<DAS_BIND_FUN(B::tile_neighbour)>(lib, "neighbour", SideEffects::accessExternal,
+          "B::tile_neighbour")
+          ->args({"tile", "direction"});
+        bind_tile_value<DAS_BIND_FUN(B::figure_tile)>(lib, ".`tile", SideEffects::accessExternal, "B::figure_tile")
+          ->args({"f"});
+        bind_tile_value<DAS_BIND_FUN(B::figure_view_tile)>(lib, ".`tile", SideEffects::accessExternal,
+          "B::figure_view_tile")
+          ->args({"view"});
+        bind_tile_value<DAS_BIND_FUN(B::figure_destination)>(lib, ".`destination", SideEffects::accessExternal,
+          "B::figure_destination")
+          ->args({"f"});
+        bind_tile_value<DAS_BIND_FUN(B::herd_destination)>(lib, ".`herd_destination", SideEffects::accessExternal,
+          "B::herd_destination")
+          ->args({"f"});
+        bind_tile_value<DAS_BIND_FUN(B::herd_home)>(lib, ".`herd_home", SideEffects::accessExternal, "B::herd_home")
+          ->args({"f"});
+    }
+
     void bind_building_overrides(das::ModuleLibrary& lib) {
         using namespace das;
         using B = das_city_bindings;
@@ -986,7 +1032,7 @@ public:
         addExtern<DAS_BIND_FUN(B::building_set_progress)>(*this, lib, ".`progress`clone", SideEffects::modifyArgument,
           "B::building_set_progress")
           ->args({"b", "value"});
-        addExtern<DAS_BIND_FUN(B::building_tile)>(*this, lib, ".`tile", SideEffects::accessExternal, "B::building_tile")
+        bind_tile_value<DAS_BIND_FUN(B::building_tile)>(lib, ".`tile", SideEffects::accessExternal, "B::building_tile")
           ->args({"b"});
         addExtern<DAS_BIND_FUN(B::building_size)>(*this, lib, ".`size", SideEffects::accessExternal, "B::building_size")
           ->args({"b"});
@@ -1007,11 +1053,6 @@ public:
         bind_base<DAS_BIND_FUN(B::base_fire_risk)>(lib, "base_fire_risk")->args({"b", "value"});
         bind_base<DAS_BIND_FUN(B::base_update_production)>(lib, "base_update_production")->args({"b"});
         bind_base<DAS_BIND_FUN(B::base_produce_uptick_per_day)>(lib, "base_produce_uptick_per_day")->args({"b"});
-        addExtern<DAS_BIND_FUN(B::map_clay)>(*this, lib, "map_clay", SideEffects::accessExternal, "B::map_clay")
-          ->args({"tile"});
-        addExtern<DAS_BIND_FUN(B::map_clay_deplete)>(*this, lib, "map_clay_deplete", SideEffects::modifyExternal,
-          "B::map_clay_deplete")
-          ->args({"tile", "amount"});
         addExtern<DAS_BIND_FUN(B::feature_enabled)>(*this, lib, "game_feature", SideEffects::accessExternal,
           "B::feature_enabled")
           ->args({"name"});
@@ -1046,9 +1087,6 @@ public:
         addExtern<DAS_BIND_FUN(B::building_monument_phase)>(*this, lib, ".`monument_phase", SideEffects::accessExternal,
           "B::building_monument_phase")
           ->args({"b"});
-        addExtern<DAS_BIND_FUN(B::monument_tile_progress)>(*this, lib, "monument_tile_progress",
-          SideEffects::accessExternal, "B::monument_tile_progress")
-          ->args({"tile"});
         addExtern<DAS_BIND_FUN(B::building_set_tile_progress)>(*this, lib, "set_tile_progress",
           SideEffects::modifyArgumentAndExternal, "B::building_set_tile_progress")
           ->args({"b", "tile", "value"});
@@ -1078,6 +1116,7 @@ public:
         lib.addBuiltInModule();
         das_bind_enums(*this);
 
+        addAnnotation(new TileAnnotation(lib));
         addAnnotation(new FigureAnnotation(lib));
         addAnnotation(new FigureViewAnnotation(lib));
         addAnnotation(new BuildingAnnotation(lib));
@@ -1110,12 +1149,6 @@ public:
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_type)>(*this, lib, ".`figure_type",
           SideEffects::accessExternal, "das_city_bindings::figure_type")
           ->args({"f"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_tile)>(*this, lib, ".`tile", SideEffects::accessExternal,
-          "das_city_bindings::figure_tile")
-          ->args({"f"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::figure_destination)>(*this, lib, ".`destination",
-          SideEffects::accessExternal, "das_city_bindings::figure_destination")
-          ->args({"f"});
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_set_destination)>(*this, lib, "set_destination",
           SideEffects::modifyArgument, "das_city_bindings::figure_set_destination")
           ->args({"f", "tile"});
@@ -1125,9 +1158,6 @@ public:
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_at)>(*this, lib, "figure_at", SideEffects::accessExternal,
           "das_city_bindings::figure_at")
           ->args({"id"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::map_terrain)>(*this, lib, "map_terrain", SideEffects::accessExternal,
-          "das_city_bindings::map_terrain")
-          ->args({"tile"});
         addExtern<DAS_BIND_FUN(das_city_bindings::map_size)>(*this, lib, "map_size", SideEffects::accessExternal,
           "das_city_bindings::map_size");
         addExtern<DAS_BIND_FUN(das_city_bindings::load_map)>(*this, lib, "load_map", SideEffects::modifyExternal,
@@ -1136,9 +1166,6 @@ public:
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_view)>(*this, lib, "figure_view", SideEffects::accessExternal,
           "das_city_bindings::figure_view")
           ->args({"id"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::map_figure_at)>(*this, lib, "map_figure_at",
-          SideEffects::accessExternal, "das_city_bindings::map_figure_at")
-          ->args({"tile"});
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_move)>(*this, lib, "set_tile", SideEffects::modifyArgument,
           "das_city_bindings::figure_move")
           ->args({"f", "tile"});
@@ -1196,12 +1223,6 @@ public:
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_runtime_data)>(*this, lib, "runtime_data",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_runtime_data")
           ->args({"f"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::herd_destination)>(*this, lib, ".`herd_destination",
-          SideEffects::accessExternal, "das_city_bindings::herd_destination")
-          ->args({"f"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::herd_home)>(*this, lib, ".`herd_home", SideEffects::accessExternal,
-          "das_city_bindings::herd_home")
-          ->args({"f"});
         addExtern<DAS_BIND_FUN(das_city_bindings::herd_layout_offset)>(*this, lib, "herd_layout_offset",
           SideEffects::accessExternal, "das_city_bindings::herd_layout_offset")
           ->args({"index"});
@@ -1213,15 +1234,6 @@ public:
           "das_city_bindings::random_byte");
         addExtern<DAS_BIND_FUN(das_city_bindings::random_reseed_from_clock)>(*this, lib, "random_reseed_from_clock",
           SideEffects::modifyExternal, "das_city_bindings::random_reseed_from_clock");
-        addExtern<DAS_BIND_FUN(das_city_bindings::tile_valid)>(*this, lib, "tile_valid", SideEffects::accessExternal,
-          "das_city_bindings::tile_valid")
-          ->args({"tile"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::map_is_inside)>(*this, lib, "map_is_inside",
-          SideEffects::accessExternal, "das_city_bindings::map_is_inside")
-          ->args({"tile"});
-        addExtern<DAS_BIND_FUN(das_city_bindings::map_neighbour)>(*this, lib, "map_neighbour",
-          SideEffects::accessExternal, "das_city_bindings::map_neighbour")
-          ->args({"tile", "direction"});
         addExtern<DAS_BIND_FUN(::map_ring_start)>(*this, lib, "map_ring_start", SideEffects::accessExternal,
           "::map_ring_start")
           ->args({"size", "distance"});
@@ -1275,6 +1287,7 @@ public:
         addExtern<DAS_BIND_FUN(das_city_bindings::building_create_roaming_figure)>(*this, lib, "create_roaming_figure",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::building_create_roaming_figure")
           ->args({"b", "type", "action", "slot"});
+        bind_tile(lib);
         bind_building_overrides(lib);
         bind_building_queries(lib);
         das_bind_config(*this, lib);
