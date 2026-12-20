@@ -22,6 +22,7 @@
 #include "io/gamestate/boilerplate.h"
 #include "scenario/scenario.h"
 
+#include <algorithm>
 #include <array>
 #include <cstring>
 
@@ -584,6 +585,13 @@ namespace das {
                     return false;
                 }
             }
+            for (const Field& field : st->fields) {
+                if (const char* hook = field.classMethod ? near_hook(field.name) : nullptr) {
+                    err = prefix + st->name + "." + field.name + " is not a " + kind.annotation + " hook, did you mean "
+                          + hook + "?";
+                    return false;
+                }
+            }
             for (int i = 0; i < kind.hooks_count; i++) {
                 const das_hook_spec& spec = kind.hooks[i];
                 const Field* method = st->findField(spec.name);
@@ -604,6 +612,37 @@ namespace das {
         }
 
         bool look(const StructurePtr&, ModuleGroup&, AnnotationArgumentList&, string&) override { return true; }
+
+        static int edit_distance(const string& a, const string& b) {
+            vector<int> row(b.size() + 1);
+            for (size_t j = 0; j <= b.size(); j++) {
+                row[j] = int(j);
+            }
+            for (size_t i = 1; i <= a.size(); i++) {
+                int diagonal = row[0];
+                row[0] = int(i);
+                for (size_t j = 1; j <= b.size(); j++) {
+                    const int above = row[j];
+                    row[j] = std::min({row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] != b[j - 1] ? 1 : 0)});
+                    diagonal = above;
+                }
+            }
+            return row[b.size()];
+        }
+
+        const char* near_hook(const string& name) const {
+            for (int i = 0; i < kind.hooks_count; i++) {
+                if (name == kind.hooks[i].name) {
+                    return nullptr;
+                }
+            }
+            for (int i = 0; i < kind.hooks_count; i++) {
+                if (edit_distance(name, kind.hooks[i].name) <= 2) {
+                    return kind.hooks[i].name;
+                }
+            }
+            return nullptr;
+        }
 
         static string root_struct_name(const Structure& st) {
             const Structure* root = &st;

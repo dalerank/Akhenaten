@@ -11,7 +11,7 @@ let settings = Config()
 
 [building(type=apothecary)]
 struct Apothecary : ServiceBuilding {
-    function override config(var p : building_static_params) {
+    function config(var p : building_static_params) {
         with (p) {
             animations.add("preview", Anim(pack = Pack.general, id = 68))
             animations.add("base", Anim(pack = Pack.general, id = 68))
@@ -37,11 +37,11 @@ struct Apothecary : ServiceBuilding {
         }
     }
 
-    function override spawn_figure() {
+    function spawn_figure() {
         self.spawn_service_walker(FigureType.herbalist, int(HerbalistAction.roaming), settings.spawn_delays)
     }
 
-    function override update_graphic() {
+    function update_graphic() {
         b.base_update_graphic()
         b.set_animation(b.play_animation ? "work" : "none")
     }

@@ -488,35 +488,35 @@ struct Hippo : Animal {
         }
     }
 
-    function override create() {
+    function create() {
         f.set_move_type(MOVE_AMPHIBIAN)
         d.frame_count = uint8(config.frames_walk)
         d.anim_tick = uint8(0)
         d.hunt_ticks = uint8(0)
     }
 
-    function override post_load() {
+    function post_load() {
         f.set_move_type(MOVE_AMPHIBIAN)
     }
 
-    function override acquire_attack() {
+    function acquire_attack() {
         f.set_flag(FIGURE_FLAG_IN_ATTACK, true)
     }
 
-    function override herd_moved() {
+    function herd_moved() {
         f.advance_action(Action.choose)
     }
 
-    function override move_to() {
+    function move_to() {
         f.route_remove()
         f.advance_action(Action.walk)
     }
 
-    function override herd_rest() {
+    function herd_rest() {
         self.start_action(Action.rest)
     }
 
-    function override action() {
+    function action() {
         city_add_animal()
 
         f.set_move_type(MOVE_AMPHIBIAN)
@@ -544,7 +544,7 @@ struct Hippo : Animal {
         }
     }
 
-    function override animation() {
+    function animation() {
         let state = f.action
         if (state == Action.spawned) {
             return
@@ -569,7 +569,7 @@ struct Hippo : Animal {
         f.set_animation(key)
     }
 
-    function override image() {
+    function image() {
         let state = f.action
         if (state == Action.spawned) {
             f.main_image_id = uint16(0)

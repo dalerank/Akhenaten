@@ -850,7 +850,9 @@ namespace das {
                     auto vars = new vector<VariableNameAndPosition>();
                     vars->emplace_back(VariableNameAndPosition(varName,"",func->at));
                     Expression * finit = new ExprAddr(func->at, inThisModule(func->name));
-                    if ( ovr == OVERRIDE_OVERRIDE ) {
+                    auto inheritedFd = (Structure::FieldDeclaration *) yyextra->g_thisStructure->findField(varName);
+                    const bool implicitOverride = ovr == OVERRIDE_NONE && inheritedFd && inheritedFd->classMethod;
+                    if ( ovr == OVERRIDE_OVERRIDE || implicitOverride ) {
                         finit = new ExprCast(func->at, finit, new TypeDecl(Type::autoinfer, func->at));
                     } else if ( ovr == OVERRIDE_SEALED ) {
                         if ( yyextra->g_thisStructure->findField(varName) ) { // only if we are actually overriding a field
@@ -862,7 +864,7 @@ namespace das {
                         new TypeDecl(Type::autoinfer, func->at),
                         finit
                     );
-                    decl->override = ovr == OVERRIDE_OVERRIDE;
+                    decl->override = ovr == OVERRIDE_OVERRIDE || implicitOverride;
                     decl->sealed = ovr == OVERRIDE_SEALED;
                     decl->isPrivate = isPrivate;
                     decl->isClassMethod = true;

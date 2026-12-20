@@ -144,7 +144,7 @@ struct Ostrich : Animal {
         d.scared_ticks = uint8(config.scared_ticks)
     }
 
-    function override action() {
+    function action() {
         city_add_animal()
 
         f.terrain_usage = uint8(TERRAIN_USAGE_ANIMAL)
@@ -219,7 +219,7 @@ struct Ostrich : Animal {
         }
     }
 
-    function override animation() {
+    function animation() {
         let state = f.action
         if (state == Action.spawned) {
             return
@@ -238,7 +238,7 @@ struct Ostrich : Animal {
         }
     }
 
-    function override image() {
+    function image() {
         let state = f.action
         if (state == Action.spawned) {
             f.main_image_id = uint16(0)
@@ -257,19 +257,19 @@ struct Ostrich : Animal {
         f.main_image_id = uint16(first + frame)
     }
 
-    function override damaged(damage : int) {
+    function damaged(damage : int) {
         d.applied_damage = int8(int(d.applied_damage) + damage)
     }
 
-    function override herd_moved() {
+    function herd_moved() {
         self.begin_choose()
     }
 
-    function override herd_rest() {
+    function herd_rest() {
         self.begin_rest_or_graze()
     }
 
-    function override herd_scare() {
+    function herd_scare() {
         let state = f.action
         if (state == Action.hunted || state == Action.corpse || config.scared_ticks == 0) {
             return
@@ -280,7 +280,7 @@ struct Ostrich : Animal {
         }
     }
 
-    function override move_to() {
+    function move_to() {
         f.route_remove()
         f.advance_action(Action.walk)
     }
