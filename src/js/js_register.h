@@ -77,6 +77,12 @@ namespace config {
     static config::EnumIterator ANK_CONFIG_CC1(config_handler, __LINE__)(register_enum_##enumt); \
     void register_enum_##enumt(config::type_enum e) {                                            \
         js_register_tokens(enumt, e.sink);                                                       \
+        if (e.table) {                                                                           \
+            using enum_t = typename std::decay_t<decltype(enumt)>::value_type;                   \
+            e.table(typeid(enum_t), type_name<enum_t>(), (int)sizeof(enum_t),                    \
+              std::is_signed_v<std::underlying_type_t<enum_t>>, enumt.values.data(),             \
+              (int)std::decay_t<decltype(enumt)>::N, enumt.end_token());                         \
+        }                                                                                        \
     }
 
 #define REPLICATE_STATIC_PARAMS_FROM_CONFIG(class_name)         \

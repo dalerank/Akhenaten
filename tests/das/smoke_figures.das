@@ -17,7 +17,7 @@ function is_water(tile : int2) : bool {
 }
 
 function figure_tick(var f : Figure) {
-    if (f.figure_type != FIGURE_HIPPO) {
+    if (f.figure_type != FigureType.hippo) {
         return
     }
     let wait = int(f.wait_ticks)
@@ -83,7 +83,7 @@ function main() : int {
     let size = map_size()
     var ids : array<int>
     for (i in range(config.hippo_count)) {
-        let id = figure_spawn(FIGURE_HIPPO, int2(1 + (i * 7) % (size.x - 2), 1 + (i * 13) % (size.y - 2)))
+        let id = figure_spawn(FigureType.hippo, int2(1 + (i * 7) % (size.x - 2), 1 + (i * 13) % (size.y - 2)))
         if (id != 0) {
             ids.push(id)
         }

@@ -182,12 +182,18 @@ namespace das {
             case kind_float:
                 return new TypeDecl(field.size == 8 ? Type::tDouble : Type::tFloat, LineInfo());
             case kind_int:
+                if (EnumerationPtr en = das_enum_for(*field.custom)) {
+                    return en->makeEnumType();
+                }
                 return new TypeDecl(field.size == 1   ? Type::tInt8
                                     : field.size == 2 ? Type::tInt16
                                     : field.size == 8 ? Type::tInt64
                                                       : Type::tInt,
                   LineInfo());
             case kind_uint:
+                if (EnumerationPtr en = das_enum_for(*field.custom)) {
+                    return en->makeEnumType();
+                }
                 return new TypeDecl(field.size == 1   ? Type::tUInt8
                                     : field.size == 2 ? Type::tUInt16
                                     : field.size == 8 ? Type::tUInt64
@@ -236,56 +242,6 @@ namespace das {
         }
     }
 
-    struct EnumConstants {
-        static Module*& target() {
-            static Module* module = nullptr;
-            return module;
-        }
-
-        static bool is_identifier(pcstr name) {
-            if (!name || !(isalpha((unsigned char)*name) || *name == '_')) {
-                return false;
-            }
-            for (pcstr c = name; *c; c++) {
-                if (!isalnum((unsigned char)*c) && *c != '_') {
-                    return false;
-                }
-            }
-            return true;
-        }
-
-        static void add(int id, pcstr name) {
-            Module* module = target();
-            if (!module || !is_identifier(name)) {
-                return;
-            }
-            const VariablePtr existing = module->findVariable(name);
-            if (!existing) {
-                addConstant(*module, name, (int32_t)id);
-                return;
-            }
-            const auto* value = existing->init && existing->init->rtti_isConstant()
-                                  ? static_cast<const ExprConst*>(existing->init)
-                                  : nullptr;
-            if (value && value->baseType == Type::tInt && static_cast<const ExprConstInt*>(value)->getValue() != id) {
-                logs::warn("[das] constant %s is %d, another enum gives it %d (kept the first)", name,
-                  static_cast<const ExprConstInt*>(value)->getValue(), id);
-            }
-        }
-
-        static void add_all(Module& module) {
-            target() = &module;
-            for (config::EnumIterator* s = config::EnumIterator::tail; s; s = s->next) {
-                s->func({&EnumConstants::add});
-            }
-            static const e_labor_category_tokens_t labor_tokens;
-            for (int value = LABOR_CATEGORY_FOOD_PRODUCTION; value < LABOR_CATEGORY_SIZE; value++) {
-                add(value, labor_tokens.name((e_labor_category)value));
-            }
-            target() = nullptr;
-        }
-    };
-
 } // namespace das
 
 void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
@@ -302,7 +258,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.bind(config_reflect::reflect<building_overlay_anim>::info<>());
     types.bind(config_reflect::reflect<building_static_params>::info<>());
 
-    EnumConstants::add_all(module);
 
     addExtern<DAS_BIND_FUN(das_config_bindings::building_params), SimNode_ExtFuncCallRef>(module, lib, "params",
       SideEffects::accessExternal, "das_config_bindings::building_params")

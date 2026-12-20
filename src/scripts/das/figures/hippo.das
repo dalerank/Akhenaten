@@ -50,11 +50,11 @@ struct Config {
     choice_animating : Choices = Choices(water = 90, rest = 1, animate = 9)
     choice_other : Choices = Choices(water = 29, rest = 70, charge = 1)
 
-    forbidden_prey : int[10] = fixed_array(
-        FIGURE_FISHING_BOAT, FIGURE_TRADE_SHIP, FIGURE_FERRY_BOAT,
-        FIGURE_TRANSPORT_SHIP, FIGURE_WARSHIP, FIGURE_SHIPWRECK,
-        FIGURE_ENEMY_TRANSPORT, FIGURE_ENEMY_WARSHIP,
-        FIGURE_ENEMY_EGYPTIAN_TRANSPORT_SHIP, FIGURE_ENEMY_EGYPTIAN_WARSHIP
+    forbidden_prey : FigureType[10] = fixed_array(
+        FigureType.fishing_boat, FigureType.trade_ship, FigureType.ferry_boat,
+        FigureType.transport_ship, FigureType.warship, FigureType.shipwreck,
+        FigureType.enemy_transport, FigureType.enemy_warship,
+        FigureType.enemy_egyptian_transport_ship, FigureType.enemy_egyptian_warship
     )
 }
 
@@ -86,7 +86,7 @@ function is_open_water(tile : int2) : bool {
     return (terrain & TERRAIN_WATER) != 0 && (terrain & TERRAIN_DIKE) == 0
 }
 
-function is_forbidden_prey(figure_type : int) : bool {
+function is_forbidden_prey(figure_type : FigureType) : bool {
     for (forbidden in config.forbidden_prey) {
         if (forbidden == figure_type) {
             return true
@@ -164,7 +164,7 @@ struct Hippo : Animal {
     }
 
     function is_prey(other : FigureView) : bool {
-        return (other.alive && other.figure_type != FIGURE_NONE && other.id != int(f.id)
+        return (other.alive && other.figure_type != FigureType.none && other.id != int(f.id)
             && other.action_state != ACTION_CORPSE && other.figure_type != f.figure_type
             && other.category != FIGURE_CATEGORY_INACTIVE && !is_forbidden_prey(other.figure_type))
     }

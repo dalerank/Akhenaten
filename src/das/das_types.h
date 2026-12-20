@@ -1,8 +1,10 @@
 #pragma once
 
 #include "daScript/daScript.h"
+#include "daScript/simulate/bind_enum.h"
 
 #include "building/building.h"
+#include "city/city_finance.h"
 #include "das/das_vm.h"
 #include "figure/figure.h"
 
@@ -11,6 +13,19 @@
 
 MAKE_TYPE_FACTORY(Figure, figure);
 MAKE_TYPE_FACTORY(Building, building);
+
+DAS_BASE_BIND_ENUM_FACTORY(e_figure_type, "FigureType")
+DAS_BASE_BIND_ENUM_CAST(e_figure_type, "FigureType")
+DAS_BASE_BIND_ENUM_FACTORY(e_building_type, "BuildingType")
+DAS_BASE_BIND_ENUM_CAST(e_building_type, "BuildingType")
+DAS_BASE_BIND_ENUM_FACTORY(e_destroy_reason, "DestroyReason")
+DAS_BASE_BIND_ENUM_CAST(e_destroy_reason, "DestroyReason")
+DAS_BASE_BIND_ENUM_FACTORY(e_building_flag, "BuildingFlag")
+DAS_BASE_BIND_ENUM_CAST(e_building_flag, "BuildingFlag")
+DAS_BASE_BIND_ENUM_FACTORY(e_building_slot, "BuildingSlot")
+DAS_BASE_BIND_ENUM_CAST(e_building_slot, "BuildingSlot")
+DAS_BASE_BIND_ENUM_FACTORY(e_finance_request_type, "FinanceRequestType")
+DAS_BASE_BIND_ENUM_CAST(e_finance_request_type, "FinanceRequestType")
 
 struct das_hook_spec {
     pcstr name;
@@ -56,4 +71,6 @@ private:
     bool add_type(const das_es_kind& record, const das::AnnotationArgument& arg, pcstr annotation, das::string& err);
 };
 
+void das_bind_enums(das::Module& module);
+das::EnumerationPtr das_enum_for(const std::type_info& type);
 void das_bind_config(das::Module& module, das::ModuleLibrary& lib);

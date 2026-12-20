@@ -30,7 +30,7 @@ struct das_figure_view {
 
     const figure& record() const { return *figure_get(id); }
     das::int2 tile() const { return das::int2(record().tile.x(), record().tile.y()); }
-    int32_t type() const { return (int32_t)record().type; }
+    e_figure_type type() const { return record().type; }
     int32_t category() const { return (int32_t)record().category(); }
     int32_t action_state() const { return (int32_t)record().action_state; }
     bool alive() const { return record().is_alive(); }
@@ -75,7 +75,7 @@ namespace {
             f.map_figure_add();
         }
 
-        static int32_t figure_type(const figure& f) { return (int32_t)f.type; }
+        static e_figure_type figure_type(const figure& f) { return f.type; }
 
         static das::int2 figure_tile(const figure& f) { return das::int2(f.tile.x(), f.tile.y()); }
 
@@ -85,7 +85,7 @@ namespace {
 
         static void figure_set_destination(figure& f, das::int2 t) { f.destination_tile = tile2i(t.x, t.y); }
 
-        static int32_t figure_spawn(int32_t type, das::int2 t) {
+        static int32_t figure_spawn(e_figure_type type, das::int2 t) {
             if (type <= FIGURE_NONE || type >= FIGURE_MAX) {
                 return 0;
             }
@@ -93,7 +93,7 @@ namespace {
             if (!tile.valid() || !map_grid_is_inside(tile, 1)) {
                 return 0;
             }
-            figure* f = figure_create((e_figure_type)type, tile, DIR_0_TOP_RIGHT);
+            figure* f = figure_create(type, tile, DIR_0_TOP_RIGHT);
             return (f && f->id > 0 && f->is_alive()) ? f->id : 0;
         }
 
@@ -181,7 +181,7 @@ namespace {
 
         static bool load_map(const char* path) { return path && GamestateIO::load_map(path, false, true); }
 
-        static int32_t building_destroy_reason(const building& b) { return (int32_t)b.destroy_reason; }
+        static e_destroy_reason building_destroy_reason(const building& b) { return b.destroy_reason; }
         static int32_t building_num_workers(const building& b) { return (int32_t)b.num_workers; }
 
         static void building_set_animation(building& b, const char* key) {
@@ -196,17 +196,13 @@ namespace {
             b.dcast()->remove_overlay(xstring(name ? name : ""));
         }
 
-        static void building_set_destroy_reason(building& b, int32_t value) {
-            b.destroy_reason = (e_destroy_reason)value;
-        }
+        static void building_set_destroy_reason(building& b, e_destroy_reason value) { b.destroy_reason = value; }
         static void building_set_num_workers(building& b, int32_t value) { b.num_workers = (uint8_t)value; }
         static int32_t building_progress(const building& b) { return b.progress; }
         static void building_set_progress(building& b, int32_t value) { b.progress = (uint16_t)value; }
         static das::int2 building_tile(const building& b) { return das::int2(b.tile.x(), b.tile.y()); }
         static int32_t building_size(const building& b) { return b.size; }
-        static void building_set_flag(building& b, int32_t flag, bool value) {
-            b.set_flag((e_building_flag)flag, value);
-        }
+        static void building_set_flag(building& b, e_building_flag flag, bool value) { b.set_flag(flag, value); }
 
         static void base_on_create(building& b, int32_t orientation) { b.dcast()->base_on_create(orientation); }
         static void base_on_place_checks(building& b) { b.dcast()->base_on_place_checks(); }
@@ -250,12 +246,12 @@ namespace {
             return feature && feature->to_bool();
         }
 
-        static void finance_request(int32_t type, int32_t deben) {
-            events::emit(event_finance_request{(e_finance_request_type)type, deben});
+        static void finance_request(e_finance_request_type type, int32_t deben) {
+            events::emit(event_finance_request{type, deben});
         }
 
         static int32_t building_worker_percentage(const building& b) { return b.worker_percentage(); }
-        static bool building_has_figure(const building& b, int32_t slot) { return b.has_figure(slot); }
+        static bool building_has_figure(const building& b, e_building_slot slot) { return b.has_figure(slot); }
         static void building_check_labor_problem(building& b) { b.dcast()->check_labor_problem(); }
         static int32_t building_figure_spawn_timer(building& b) { return b.dcast()->figure_spawn_timer(); }
         static int32_t building_figure_spawn_delay(const building& b) { return b.figure_spawn_delay; }
@@ -265,11 +261,12 @@ namespace {
             b.dcast()->common_spawn_labor_seeker(min_houses);
         }
 
-        static void building_create_roaming_figure(building& b, int32_t type, int32_t action, int32_t slot) {
-            b.dcast()->create_roaming_figure((e_figure_type)type, (e_figure_action)action, (e_building_slot)slot);
+        static void building_create_roaming_figure(building& b, e_figure_type type, int32_t action,
+          e_building_slot slot) {
+            b.dcast()->create_roaming_figure(type, (e_figure_action)action, slot);
         }
 
-        static int32_t temple_complex_id(int32_t type) { return city_temple_complexes().id((e_building_type)type); }
+        static int32_t temple_complex_id(e_building_type type) { return city_temple_complexes().id(type); }
     };
 
 } // namespace
@@ -898,6 +895,7 @@ public:
         using namespace das;
         ModuleLibrary lib(this);
         lib.addBuiltInModule();
+        das_bind_enums(*this);
 
         addAnnotation(new FigureAnnotation(lib));
         addAnnotation(new FigureViewAnnotation(lib));
@@ -907,22 +905,6 @@ public:
         addAnnotation(new RecordStructureAnnotation(das_figure_es, es));
         addAnnotation(new RecordStructureAnnotation(das_building_es, es));
 
-        for (int type = FIGURE_NONE; type < FIGURE_MAX; type++) {
-            if (pcstr name = e_figure_type_tokens.name((e_figure_type)type); name && *name) {
-                addConstant(*this, name, (int32_t)type);
-            }
-        }
-        for (int type = BUILDING_NONE; type < BUILDING_MAX; type++) {
-            if (pcstr name = e_building_type_tokens.name((e_building_type)type); name && *name) {
-                addConstant(*this, name, (int32_t)type);
-            }
-        }
-        addConstant(*this, "DESTROY_SIMPLE", (int32_t)e_destroy_simple);
-        addConstant(*this, "DESTROY_COLLAPSE", (int32_t)e_destroy_collapse);
-        addConstant(*this, "DESTROY_FLOODED", (int32_t)e_destroy_flooded);
-        addConstant(*this, "DESTROY_ENEMY", (int32_t)e_destroy_enemy);
-        addConstant(*this, "BUILDING_SLOT_SERVICE", (int32_t)BUILDING_SLOT_SERVICE);
-        addConstant(*this, "e_building_non_deletable", (int32_t)e_building_non_deletable);
         addConstant(*this, "FIGURE_DATA_SIZE", (int32_t)sizeof(figure::runtime_data));
         addConstant(*this, "FIGURE_CATEGORY_INACTIVE", (int32_t)figure_category_inactive);
         addConstant(*this, "FIGURE_FLAG_IN_ATTACK", (int32_t)e_figure_flag_inattack);

@@ -1,0 +1,230 @@
+#include "daScript/daScript.h"
+
+#include "building/building.h"
+#include "core/log.h"
+#include "core/tokenum.h"
+#include "das/das_types.h"
+
+#include <array>
+#include <cctype>
+#include <string>
+#include <typeindex>
+#include <unordered_map>
+#include <vector>
+
+namespace {
+
+    struct das_enums_t {
+        das::Module* module = nullptr;
+        std::unordered_map<std::type_index, das::EnumerationPtr> by_type;
+
+        static das_enums_t& instance() {
+            static das_enums_t enums;
+            return enums;
+        }
+
+        static bool is_identifier(const std::string& name) {
+            if (name.empty() || !(isalpha((unsigned char)name[0]) || name[0] == '_')) {
+                return false;
+            }
+            for (char c : name) {
+                if (!isalnum((unsigned char)c) && c != '_') {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        static std::string lower(std::string text) {
+            for (char& c : text) {
+                c = (char)tolower((unsigned char)c);
+            }
+            return text;
+        }
+
+        static std::string cpp_name(std::string_view type_name) {
+            std::string name(type_name);
+            if (name.compare(0, 5, "enum ") == 0) {
+                name = name.substr(5);
+            }
+            if (const auto at = name.rfind("::"); at != std::string::npos) {
+                name = name.substr(at + 2);
+            }
+            return name;
+        }
+
+        static std::string das_name(const std::string& cpp) {
+            std::string source = cpp.compare(0, 2, "e_") == 0 ? cpp.substr(2) : cpp;
+            std::string result;
+            bool upper = true;
+            for (char c : source) {
+                if (c == '_') {
+                    upper = true;
+                    continue;
+                }
+                result += upper ? (char)toupper((unsigned char)c) : c;
+                upper = false;
+            }
+            return result;
+        }
+
+        static void strip_common_prefix(std::vector<std::string>& names) {
+            if (names.size() < 2) {
+                return;
+            }
+            std::string prefix = names[0];
+            for (const std::string& name : names) {
+                size_t n = 0;
+                while (n < prefix.size() && n < name.size() && prefix[n] == name[n]) {
+                    n++;
+                }
+                prefix.resize(n);
+            }
+            const auto cut = prefix.rfind('_');
+            if (cut == std::string::npos) {
+                return;
+            }
+            prefix.resize(cut + 1);
+            for (const std::string& name : names) {
+                if (name.size() <= prefix.size()) {
+                    return;
+                }
+            }
+            for (std::string& name : names) {
+                name = name.substr(prefix.size());
+            }
+        }
+
+        static void strip_leading_number(std::vector<std::string>& names) {
+            for (std::string& name : names) {
+                size_t n = 0;
+                while (n < name.size() && isdigit((unsigned char)name[n])) {
+                    n++;
+                }
+                if (n > 0 && n < name.size() && name[n] == '_') {
+                    name = name.substr(n + 1);
+                }
+            }
+        }
+
+        static bool usable(const std::vector<std::string>& names) {
+            std::vector<std::string> seen;
+            for (const std::string& name : names) {
+                if (!is_identifier(name) || isdigit((unsigned char)name[0])) {
+                    return false;
+                }
+                for (const std::string& other : seen) {
+                    if (other == name) {
+                        return false;
+                    }
+                }
+                seen.push_back(name);
+            }
+            return true;
+        }
+
+        static das::Type base_type(int size, bool is_signed) {
+            switch (size) {
+            case 1:
+                return is_signed ? das::Type::tInt8 : das::Type::tUInt8;
+            case 2:
+                return is_signed ? das::Type::tInt16 : das::Type::tUInt16;
+            case 8:
+                return is_signed ? das::Type::tInt64 : das::Type::tUInt64;
+            default:
+                return is_signed ? das::Type::tInt : das::Type::tUInt;
+            }
+        }
+
+        void add(const std::type_info& type, std::string_view type_name, int size, bool is_signed,
+          const std::vector<token>& tokens) {
+            if (!module || by_type.count(std::type_index(type))) {
+                return;
+            }
+            std::vector<std::string> cpp_values;
+            std::vector<int> ids;
+            for (const token& t : tokens) {
+                if (t.name && is_identifier(t.name)) {
+                    cpp_values.push_back(t.name);
+                    ids.push_back(t.id);
+                }
+            }
+            if (cpp_values.empty()) {
+                return;
+            }
+
+            std::vector<std::string> names = cpp_values;
+            strip_common_prefix(names);
+            strip_leading_number(names);
+            strip_common_prefix(names);
+            for (std::string& name : names) {
+                name = lower(name);
+            }
+            if (!usable(names)) {
+                names.clear();
+                for (const std::string& value : cpp_values) {
+                    names.push_back(lower(value));
+                }
+            }
+
+            const std::string cpp = cpp_name(type_name);
+            const std::string name = das_name(cpp);
+            if (module->findEnum(name)) {
+                logs::warn("[das] enum %s from %s is already defined, skipped", name.c_str(), cpp.c_str());
+                return;
+            }
+            das::EnumerationPtr en = new das::Enumeration(name);
+            en->cppName = cpp;
+            en->baseType = base_type(size, is_signed);
+            en->external = true;
+            for (size_t i = 0; i < names.size(); i++) {
+                en->addIEx(names[i], cpp_values[i], ids[i], das::LineInfo());
+            }
+            if (module->addEnumeration(en, true)) {
+                by_type[std::type_index(type)] = en;
+            }
+        }
+
+        static void table(const std::type_info& type, std::string_view type_name, int size, bool is_signed,
+          const token* values, int count, const token& end) {
+            std::vector<token> tokens(values, values + count);
+            tokens.push_back(end);
+            instance().add(type, type_name, size, is_signed, tokens);
+        }
+
+        static void ignore_flat(int, pcstr) {}
+
+        template <typename E, typename Holder>
+        void add_holder(std::string_view name, const Holder& holder) {
+            std::vector<token> tokens(holder.values.begin(), holder.values.begin() + Holder::N);
+            add(typeid(E), name, (int)sizeof(E), std::is_signed_v<std::underlying_type_t<E>>, tokens);
+        }
+    };
+
+} // namespace
+
+void das_bind_enums(das::Module& module) {
+    das_enums_t& enums = das_enums_t::instance();
+    enums.module = &module;
+    for (config::EnumIterator* s = config::EnumIterator::tail; s; s = s->next) {
+        s->func({&das_enums_t::ignore_flat, &das_enums_t::table});
+    }
+
+    static const token_holder<e_building_flag, e_building_fancy, (e_building_flag)(e_building_non_deletable + 1)>
+      building_flags;
+    enums.add_holder<e_building_flag>("e_building_flag", building_flags);
+
+    const std::vector<token> slots
+      = {{"BUILDING_SLOT_SERVICE", BUILDING_SLOT_SERVICE}, {"BUILDING_SLOT_CARTPUSHER", BUILDING_SLOT_CARTPUSHER},
+        {"BUILDING_SLOT_LABOR_SEEKER", BUILDING_SLOT_LABOR_SEEKER},
+        {"BUILDING_SLOT_MARKET_BUYER_2", BUILDING_SLOT_MARKET_BUYER_2}};
+    enums.add(typeid(e_building_slot), "e_building_slot", (int)sizeof(e_building_slot),
+      std::is_signed_v<std::underlying_type_t<e_building_slot>>, slots);
+    enums.module = nullptr;
+}
+
+das::EnumerationPtr das_enum_for(const std::type_info& type) {
+    const das_enums_t& enums = das_enums_t::instance();
+    const auto it = enums.by_type.find(std::type_index(type));
+    return it == enums.by_type.end() ? nullptr : it->second;
+}

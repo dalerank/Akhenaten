@@ -22,7 +22,7 @@ struct MoveBatch {
     moves : array<Move>
 }
 
-struct FigureState {
+struct FigureSnapshot {
     id : int
     action : int
     wait : int
@@ -47,7 +47,7 @@ function other_hippo_on(tile : int2; self_id : int) : bool {
         if (view == null) {
             return false
         }
-        if (view.id != self_id && view.alive && view.figure_type == FIGURE_HIPPO) {
+        if (view.id != self_id && view.alive && view.figure_type == FigureType.hippo) {
             return true
         }
         id = view.next_on_tile
@@ -57,7 +57,7 @@ function other_hippo_on(tile : int2; self_id : int) : bool {
 }
 
 function hippo_decide(var f : Figure; var moves : array<Move>) {
-    if (f.figure_type != FIGURE_HIPPO) {
+    if (f.figure_type != FigureType.hippo) {
         return
     }
     let wait = int(f.wait_ticks)
@@ -158,19 +158,19 @@ function spawn_empty_threads() {
     }
 }
 
-function snapshot(ids : array<int>) : array<FigureState> {
-    var result : array<FigureState>
+function snapshot(ids : array<int>) : array<FigureSnapshot> {
+    var result : array<FigureSnapshot>
     for (id in ids) {
         let f = figure_at(id)
         if (f != null) {
-            result.push(FigureState(id = id, action = int(f.action_state), wait = int(f.wait_ticks),
+            result.push(FigureSnapshot(id = id, action = int(f.action_state), wait = int(f.wait_ticks),
                 dest = f.destination, tile = f.tile))
         }
     }
     return <- result
 }
 
-function restore(states : array<FigureState>) {
+function restore(states : array<FigureSnapshot>) {
     for (s in states) {
         var f = figure_at(s.id)
         if (f != null) {
@@ -193,7 +193,7 @@ function main() : int {
     let size = map_size()
     var ids : array<int>
     for (i in range(config.hippo_count)) {
-        let id = figure_spawn(FIGURE_HIPPO, int2(1 + (i * 7) % (size.x - 2), 1 + (i * 13) % (size.y - 2)))
+        let id = figure_spawn(FigureType.hippo, int2(1 + (i * 7) % (size.x - 2), 1 + (i * 13) % (size.y - 2)))
         if (id != 0) {
             ids.push(id)
         }

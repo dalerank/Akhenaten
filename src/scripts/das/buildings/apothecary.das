@@ -10,14 +10,14 @@ struct Config {
 let settings = Config()
 
 [building(type=apothecary)]
-struct Apothecary : Service {
+struct Apothecary : ServiceBuilding {
     function override config(var p : building_static_params) {
         with (p) {
-            animations.add("preview", Anim(pack = PACK_GENERAL, id = 68))
-            animations.add("base", Anim(pack = PACK_GENERAL, id = 68))
-            animations.add("work", Anim(pos = int2(25, -35), pack = PACK_GENERAL, id = 68, offset = 1, max_frames = 11))
-            labor_category = LABOR_CATEGORY_WATER_HEALTH
-            overlay = OVERLAY_APOTHECARY
+            animations.add("preview", Anim(pack = Pack.general, id = 68))
+            animations.add("base", Anim(pack = Pack.general, id = 68))
+            animations.add("work", Anim(pos = int2(25, -35), pack = Pack.general, id = 68, offset = 1, max_frames = 11))
+            labor_category = LaborCategory.water_health
+            overlay = Overlay.apothecary
             city_sound = "apothecary"
             min_houses_coverage = 50
             max_serve_clients = 100
@@ -38,7 +38,7 @@ struct Apothecary : Service {
     }
 
     function override spawn_figure() {
-        self.spawn_service_walker(FIGURE_HERBALIST, ACTION_4_HERBALIST_ROAMING, settings.spawn_delays)
+        self.spawn_service_walker(FigureType.herbalist, int(HerbalistAction.roaming), settings.spawn_delays)
     }
 
     function override update_graphic() {

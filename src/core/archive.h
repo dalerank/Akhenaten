@@ -22,6 +22,7 @@
 #include "core/variant.h"
 
 struct animation_t;
+struct token;
 
 struct archive {
     void *state = nullptr;
@@ -1072,6 +1073,9 @@ namespace config {
 
     struct type_enum {
         void (*sink)(int id, pcstr name) = nullptr;
+        void (*table)(const std::type_info& type, std::string_view cpp_name, int size, bool is_signed,
+          const token* values, int count, const token& end)
+          = nullptr;
     };
     using config_iterator_enum_function_cb = void(type_enum);
     using EnumIterator = FuncLinkedList<config_iterator_enum_function_cb *, ConfigTag>;

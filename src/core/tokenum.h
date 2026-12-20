@@ -221,6 +221,7 @@ struct token {
 
 template<typename enum_type, enum_type begin, enum_type end>
 struct token_holder {
+    using value_type = enum_type;
     static constexpr uint32_t N = static_cast<uint32_t>(end) - static_cast<uint32_t>(begin);
     using tokens = std::array<token, N+1>; // because have {0, 0} in last element
 
