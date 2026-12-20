@@ -292,6 +292,7 @@ void scenario_data_t::load_metadata(const mission_id_t& missionid, bool is_new_m
     fog_of_war = {};
     meta.map_buildings.clear();
     meta.start_ratings = {};
+    init_resources.clear();
     g_config_arch.r_section(missionid, [this, is_new_mission, &mission_config_found](archive arch) {
         mission_config_found = true;
         meta.tax_percentage.value.clear();
@@ -318,7 +319,6 @@ void scenario_data_t::load_metadata(const mission_id_t& missionid, bool is_new_m
             allowed_buildings[b] = true;
         }
 
-        init_resources.clear();
         arch.r_objects("init_resources", [&](pcstr, archive rarch) {
             resource_allow item{};
             rarch.r(item);
@@ -644,6 +644,7 @@ public:
     void on_reset() override {
         scenario().campaign_scenario_id = -1;
         scenario().set_name("");
+        scenario().vars.clear();
     }
     void push_save_sections() override { g_chunk_io.push_chunk<city_scenario_chunk>(city_scenario_chunk::size, false); }
     void register_steps(sim_schedule_t& schedule) override {

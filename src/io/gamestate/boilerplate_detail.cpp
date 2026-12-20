@@ -98,9 +98,6 @@ void GamestateLoadDetail::post_load() {
     mission_id_t missionid(scenario().campaign_scenario_id);
 
     bool is_new_mission = (game_session().last_loaded == e_session_mission);
-    if (is_new_mission) {
-        scenario().vars.clear();
-    }
 
     scenario().load_metadata(missionid, is_new_mission);
     if (game_session().last_loaded == e_session_custom_map) {
