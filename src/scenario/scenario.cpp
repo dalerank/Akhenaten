@@ -641,7 +641,10 @@ void scenario_data_t::update() {
 class scenario_system : public sim_system {
 public:
     const char* name() const override { return "scenario"; }
-    void on_reset() override { scenario().campaign_scenario_id = -1; }
+    void on_reset() override {
+        scenario().campaign_scenario_id = -1;
+        scenario().set_name("");
+    }
     void push_save_sections() override { g_chunk_io.push_chunk<city_scenario_chunk>(city_scenario_chunk::size, false); }
     void register_steps(sim_schedule_t& schedule) override {
         schedule.add({sim_step_scenario, SIM_PHASE_TICK_END, [](int) { scenario().update(); }});

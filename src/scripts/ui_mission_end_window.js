@@ -246,10 +246,20 @@ function window_mission_lost_on_replay_mission(window) {
 
 function mission_end_replay_mission() {
     __ui_city_planner_reset()
-    var is_custom = scenario.scmode != e_scenario_normal
-    if (is_custom) {
-        __game_load_savegame("autosave_replay.svx")
-        ui.window_city_show()
+    if (scenario.scmode == e_scenario_custom_map) {
+        if (__game_load_map(scenario.scenario_name, 0)) {
+            __game_start_loaded_file()
+        } else {
+            ui.window_city_show()
+        }
+    } else if (scenario.scmode == e_scenario_selected) {
+        widget_top_menu_clear_state()
+        city.kingdome.campaign_carry_personal_savings = 0
+        city.kingdome.personal_savings = 0
+        __campaign_carry_clear()
+        __game_load_mission(scenario.campaign_scenario_id, 0)
+        scenario.scmode = e_scenario_selected
+        __game_start_loaded_file()
     } else {
         widget_top_menu_clear_state()
         __game_load_mission(scenario.campaign_scenario_id, 1)

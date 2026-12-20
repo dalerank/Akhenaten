@@ -214,11 +214,12 @@ e_victory_state city_victory_t::determine_state(bool script_goals_met) {
 }
 
 void city_victory_t::lost_cleanup() {
-    if (scenario().scmode == e_scenario_normal) {
+    if (scenario().scmode != e_scenario_custom_map) {
         lost_can_replay = true;
         return;
     }
-    lost_can_replay = vfs::file_exists(fullpath_saves("autosave_replay.svx"));
+    const xstring& map = scenario().scenario_name;
+    lost_can_replay = !map.empty() && vfs::file_exists(fullpath_maps(map.c_str()));
 }
 
 e_defeat_options city_victory_t::defeat_options() const {
