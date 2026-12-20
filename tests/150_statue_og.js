@@ -25,19 +25,17 @@ function run_test() {
         }
     }
 
-    var cost = building_small_statue.cost
     var og = [3, 10, 12, 14, 18]
     for (var c = 0; c < og.length; c++) {
-        if (cost[c] != og[c]) {
-            test150_fail('small statue cost[' + c + '] expected ' + og[c] + ' got ' + cost[c])
+        if (__test_building_dcy(BUILDING_SMALL_STATUE, 'cost', c) != og[c]) {
+            test150_fail('small statue cost[' + c + '] expected ' + og[c] + ' got ' + __test_building_dcy(BUILDING_SMALL_STATUE, 'cost', c))
             return
         }
     }
-    var mcost = building_medium_statue.cost
     var mog = [12, 48, 60, 72, 90]
     for (var m = 0; m < mog.length; m++) {
-        if (mcost[m] != mog[m]) {
-            test150_fail('medium statue cost[' + m + '] expected ' + mog[m] + ' got ' + mcost[m])
+        if (__test_building_dcy(BUILDING_MEDIUM_STATUE, 'cost', m) != mog[m]) {
+            test150_fail('medium statue cost[' + m + '] expected ' + mog[m] + ' got ' + __test_building_dcy(BUILDING_MEDIUM_STATUE, 'cost', m))
             return
         }
     }

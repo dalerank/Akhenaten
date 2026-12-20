@@ -15,16 +15,16 @@ function run_test() {
     var expected_cost = [50, 200, 250, 300, 375]
     var expected_damage = [3, 12, 15, 18, 22]
     for (var d = 0; d < 5; d++) {
-        if (building_mud_gatehouse.cost[d] != expected_cost[d]) {
-            test157_fail('cost[' + d + '] expected ' + expected_cost[d] + ' got ' + building_mud_gatehouse.cost[d])
+        if (__test_building_dcy(BUILDING_MUD_GATEHOUSE, 'cost', d) != expected_cost[d]) {
+            test157_fail('cost[' + d + '] expected ' + expected_cost[d] + ' got ' + __test_building_dcy(BUILDING_MUD_GATEHOUSE, 'cost', d))
             return
         }
-        if (building_mud_gatehouse.damage_risk[d] != expected_damage[d]) {
-            test157_fail('damage_risk[' + d + '] expected ' + expected_damage[d] + ' got ' + building_mud_gatehouse.damage_risk[d])
+        if (__test_building_dcy(BUILDING_MUD_GATEHOUSE, 'damage_risk', d) != expected_damage[d]) {
+            test157_fail('damage_risk[' + d + '] expected ' + expected_damage[d] + ' got ' + __test_building_dcy(BUILDING_MUD_GATEHOUSE, 'damage_risk', d))
             return
         }
     }
-    if (building_mud_gatehouse.laborers[0] != 3 || building_mud_gatehouse.fire_risk[0] != 0) {
+    if (__test_building_dcy(BUILDING_MUD_GATEHOUSE, 'laborers', 0) != 3 || __test_building_dcy(BUILDING_MUD_GATEHOUSE, 'fire_risk', 0) != 0) {
         test157_fail('laborers/fire mismatch')
         return
     }

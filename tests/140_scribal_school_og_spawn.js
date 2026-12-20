@@ -11,7 +11,7 @@ function test140_fail(msg) {
 }
 
 function test140_spawn(bid) {
-    building_scribal_school_spawn_figure({ bid: bid })
+    __test_building_call(bid, 'spawn_figure')
     return __test_count_figures(FIGURE_TEACHER)
 }
 
@@ -125,21 +125,21 @@ function run_test() {
     var expected_cost = [30, 120, 150, 180, 225]
     var expected_fire = [6, 25, 30, 36, 45]
     for (var d = 0; d < 5; d++) {
-        if (building_scribal_school.cost[d] != expected_cost[d]) {
-            test140_fail('cost[' + d + '] expected ' + expected_cost[d] + ' got ' + building_scribal_school.cost[d])
+        if (__test_building_dcy(BUILDING_SCRIBAL_SCHOOL, 'cost', d) != expected_cost[d]) {
+            test140_fail('cost[' + d + '] expected ' + expected_cost[d] + ' got ' + __test_building_dcy(BUILDING_SCRIBAL_SCHOOL, 'cost', d))
             return
         }
-        if (building_scribal_school.fire_risk[d] != expected_fire[d]) {
-            test140_fail('fire_risk[' + d + '] expected ' + expected_fire[d] + ' got ' + building_scribal_school.fire_risk[d])
+        if (__test_building_dcy(BUILDING_SCRIBAL_SCHOOL, 'fire_risk', d) != expected_fire[d]) {
+            test140_fail('fire_risk[' + d + '] expected ' + expected_fire[d] + ' got ' + __test_building_dcy(BUILDING_SCRIBAL_SCHOOL, 'fire_risk', d))
             return
         }
     }
-    if (building_scribal_school.damage_risk[0] != 0) {
-        test140_fail('damage_risk must be 0, got ' + building_scribal_school.damage_risk[0])
+    if (__test_building_dcy(BUILDING_SCRIBAL_SCHOOL, 'damage_risk', 0) != 0) {
+        test140_fail('damage_risk must be 0, got ' + __test_building_dcy(BUILDING_SCRIBAL_SCHOOL, 'damage_risk', 0))
         return
     }
-    if (building_scribal_school.max_service != 300) {
-        test140_fail('max_service expected 300 got ' + building_scribal_school.max_service)
+    if (city.get_building_params_by_type(BUILDING_SCRIBAL_SCHOOL).max_service != 300) {
+        test140_fail('max_service expected 300 got ' + city.get_building_params_by_type(BUILDING_SCRIBAL_SCHOOL).max_service)
         return
     }
     __log_marker('test140_og_model')

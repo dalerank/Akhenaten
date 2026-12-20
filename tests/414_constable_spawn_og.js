@@ -37,8 +37,8 @@ function run_test() {
     test_reload_city_session('data/default.map')
     __test_set_treasury(100000)
 
-    if (building_police_station.min_houses_coverage != 100) {
-        test414_fail('min_houses_coverage expected 100 (OG labor limit 101), got ' + building_police_station.min_houses_coverage)
+    if (city.get_building_params_by_type(BUILDING_POLICE_STATION).min_houses_coverage != 100) {
+        test414_fail('min_houses_coverage expected 100 (OG labor limit 101), got ' + city.get_building_params_by_type(BUILDING_POLICE_STATION).min_houses_coverage)
         return
     }
 

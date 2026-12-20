@@ -18,18 +18,18 @@ function run_test() {
 
     var expected_cost = [60, 90, 150, 250, 300]
     for (var d = 0; d < 5; d++) {
-        if (building_strong_gatehouse.cost[d] != expected_cost[d]) {
+        if (__test_building_dcy(BUILDING_GATEHOUSE, 'cost', d) != expected_cost[d]) {
             test221_fail('cost[' + d + '] expected ' + expected_cost[d]
-                + ' got ' + building_strong_gatehouse.cost[d])
+                + ' got ' + __test_building_dcy(BUILDING_GATEHOUSE, 'cost', d))
             return
         }
     }
-    if (building_strong_gatehouse.laborers[0] != 9 || building_strong_gatehouse.fire_risk[0] != 0) {
+    if (__test_building_dcy(BUILDING_GATEHOUSE, 'laborers', 0) != 9 || __test_building_dcy(BUILDING_GATEHOUSE, 'fire_risk', 0) != 0) {
         test221_fail('laborers/fire mismatch')
         return
     }
-    if (building_strong_gatehouse.damage_risk[0] != 2) {
-        test221_fail('damage_risk[0] expected 2 got ' + building_strong_gatehouse.damage_risk[0])
+    if (__test_building_dcy(BUILDING_GATEHOUSE, 'damage_risk', 0) != 2) {
+        test221_fail('damage_risk[0] expected 2 got ' + __test_building_dcy(BUILDING_GATEHOUSE, 'damage_risk', 0))
         return
     }
     __log_marker('test221_og_model')

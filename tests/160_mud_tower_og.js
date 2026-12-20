@@ -14,25 +14,25 @@ function run_test() {
     var expected_cost = [30, 120, 150, 180, 225]
     var expected_damage = [3, 12, 15, 18, 22]
     for (var d = 0; d < 5; d++) {
-        if (building_mud_tower.cost[d] != expected_cost[d]) {
-            test160_fail('cost[' + d + '] expected ' + expected_cost[d] + ' got ' + building_mud_tower.cost[d])
+        if (__test_building_dcy(BUILDING_MUD_TOWER, 'cost', d) != expected_cost[d]) {
+            test160_fail('cost[' + d + '] expected ' + expected_cost[d] + ' got ' + __test_building_dcy(BUILDING_MUD_TOWER, 'cost', d))
             return
         }
-        if (building_mud_tower.damage_risk[d] != expected_damage[d]) {
-            test160_fail('damage_risk[' + d + '] expected ' + expected_damage[d] + ' got ' + building_mud_tower.damage_risk[d])
+        if (__test_building_dcy(BUILDING_MUD_TOWER, 'damage_risk', d) != expected_damage[d]) {
+            test160_fail('damage_risk[' + d + '] expected ' + expected_damage[d] + ' got ' + __test_building_dcy(BUILDING_MUD_TOWER, 'damage_risk', d))
             return
         }
     }
-    if (building_mud_tower.laborers[0] != 6) {
-        test160_fail('laborers expected 6 got ' + building_mud_tower.laborers[0])
+    if (__test_building_dcy(BUILDING_MUD_TOWER, 'laborers', 0) != 6) {
+        test160_fail('laborers expected 6 got ' + __test_building_dcy(BUILDING_MUD_TOWER, 'laborers', 0))
         return
     }
-    if (building_mud_tower.fire_risk[0] != 0) {
-        test160_fail('fire_risk expected 0 got ' + building_mud_tower.fire_risk[0])
+    if (__test_building_dcy(BUILDING_MUD_TOWER, 'fire_risk', 0) != 0) {
+        test160_fail('fire_risk expected 0 got ' + __test_building_dcy(BUILDING_MUD_TOWER, 'fire_risk', 0))
         return
     }
-    if (building_mud_tower.min_houses_coverage != 51) {
-        test160_fail('min_houses_coverage expected 51 got ' + building_mud_tower.min_houses_coverage)
+    if (city.get_building_params_by_type(BUILDING_MUD_TOWER).min_houses_coverage != 51) {
+        test160_fail('min_houses_coverage expected 51 got ' + city.get_building_params_by_type(BUILDING_MUD_TOWER).min_houses_coverage)
         return
     }
     __log_marker('test160_og_model')

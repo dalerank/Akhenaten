@@ -15,21 +15,21 @@ function run_test() {
     var expected_cost = [6, 24, 30, 36, 45]
     var expected_fire = [2, 8, 10, 12, 15]
     for (var d = 0; d < 5; d++) {
-        if (building_police_station.cost[d] != expected_cost[d]) {
-            test159_fail('cost[' + d + '] expected ' + expected_cost[d] + ' got ' + building_police_station.cost[d])
+        if (__test_building_dcy(BUILDING_POLICE_STATION, 'cost', d) != expected_cost[d]) {
+            test159_fail('cost[' + d + '] expected ' + expected_cost[d] + ' got ' + __test_building_dcy(BUILDING_POLICE_STATION, 'cost', d))
             return
         }
-        if (building_police_station.fire_risk[d] != expected_fire[d]) {
-            test159_fail('fire_risk[' + d + '] expected ' + expected_fire[d] + ' got ' + building_police_station.fire_risk[d])
+        if (__test_building_dcy(BUILDING_POLICE_STATION, 'fire_risk', d) != expected_fire[d]) {
+            test159_fail('fire_risk[' + d + '] expected ' + expected_fire[d] + ' got ' + __test_building_dcy(BUILDING_POLICE_STATION, 'fire_risk', d))
             return
         }
     }
-    if (building_police_station.damage_risk[0] != 0) {
-        test159_fail('damage_risk must be 0, got ' + building_police_station.damage_risk[0])
+    if (__test_building_dcy(BUILDING_POLICE_STATION, 'damage_risk', 0) != 0) {
+        test159_fail('damage_risk must be 0, got ' + __test_building_dcy(BUILDING_POLICE_STATION, 'damage_risk', 0))
         return
     }
-    if (building_police_station.laborers[0] != 6) {
-        test159_fail('laborers expected 6 got ' + building_police_station.laborers[0])
+    if (__test_building_dcy(BUILDING_POLICE_STATION, 'laborers', 0) != 6) {
+        test159_fail('laborers expected 6 got ' + __test_building_dcy(BUILDING_POLICE_STATION, 'laborers', 0))
         return
     }
     __log_marker('test159_og_model')

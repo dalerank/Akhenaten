@@ -67,7 +67,7 @@ function run_test() {
     b.consume_resource(RESOURCE_TIMBER, 500)
     // OG spawn gate uses the daily city flag, not a per-tick BFS.
     __map_trees_set_reachable(true)
-    building_wood_cutter_spawn_figure({ bid: bid })
+    __test_building_call(bid, 'spawn_figure')
     if (b.get_figures_number(FIGURE_LUMBERJACK) < 1) {
         return test107_fail('spawn with trees_reachable should create lumberjacks')
     }

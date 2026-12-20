@@ -32,7 +32,7 @@ function run_test() {
 
     var status = well.necessity_status(building_well.unnecessary_range_check)
     var ev = { bid: bid }
-    building_well_update_animation(ev)
+    __test_building_call(ev.bid, 'update_animation')
     well = city.get_well(bid)
 
     var expect_on = (status == WELL_NECESSARY)
@@ -45,7 +45,7 @@ function run_test() {
     __log_marker('test106_animation_matches_necessity')
 
     try {
-        building_well_update_month(ev)
+        __test_building_call(ev.bid, 'update_month')
     } catch (e) {
         __log_info_native('[test:106] FAIL: update_month threw ' + e)
         __test_signal_ready()

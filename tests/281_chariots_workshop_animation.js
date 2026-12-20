@@ -16,13 +16,14 @@ function test281_place() {
     if (!bid) {
         test281_fail('place failed')
     }
+    __test_building_set_workers(bid, 20)
     return bid
 }
 
 function test281_animates(bid) {
     var b = city.get_building(bid)
     b.play_animation = true
-    building_chariots_workshop_on_update_animation({ bid: bid })
+    __test_building_call(bid, 'update_animation')
     return city.get_building(bid).play_animation
 }
 

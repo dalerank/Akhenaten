@@ -20,13 +20,14 @@ function run_test() {
         return
     }
 
+    __test_building_set_workers(bid, 20)
     var ev = { bid: bid }
     var b
 
     // --- handler: no materials → stop ---
     b = city.get_building(bid)
     b.play_animation = true
-    building_bricks_workshop_on_update_animation(ev)
+    __test_building_call(ev.bid, 'update_animation')
     b = city.get_building(bid)
     if (b.play_animation) {
         __log_info_native('[test:256] FAIL: handler left play_animation=true without materials')
@@ -40,7 +41,7 @@ function run_test() {
     b.consume_resource(RESOURCE_CLAY, -100)
     b.consume_resource(RESOURCE_STRAW, -100)
     b.play_animation = true
-    building_bricks_workshop_on_update_animation(ev)
+    __test_building_call(ev.bid, 'update_animation')
     b = city.get_building(bid)
     if (!b.play_animation) {
         __log_info_native('[test:256] FAIL: handler cleared play_animation with clay+straw'

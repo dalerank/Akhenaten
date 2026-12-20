@@ -85,7 +85,7 @@ function run_test() {
     __test_building_set_workers(bid, 0)
     dock = city.get_dock(bid)
     dock.play_animation = true
-    building_dock_on_update_animation(ev)
+    __test_building_call(ev.bid, 'update_animation')
     dock = city.get_dock(bid)
     if (dock.play_animation) {
         return test167_fail('0 workers should clear play_animation')
@@ -94,7 +94,7 @@ function run_test() {
     __test_building_set_workers(bid, 12)
     dock = city.get_dock(bid)
     dock.play_animation = false
-    building_dock_on_update_animation(ev)
+    __test_building_call(ev.bid, 'update_animation')
     dock = city.get_dock(bid)
     if (!dock.play_animation) {
         return test167_fail('staffed dock should set play_animation')
@@ -104,7 +104,7 @@ function run_test() {
     // Ambient: no moored ship → wait_*; moored → work_*
     __test_figure_set_action(ship, ACTION_111_TRADE_SHIP_GOING_TO_DOCK)
     dock = city.get_dock(bid)
-    building_dock_on_update_graphic(ev)
+    __test_building_call(ev.bid, 'update_graphic')
     var wait_key = __test_building_anim_key(bid)
     if (test167_anim_kind(wait_key) != 'wait') {
         return test167_fail('unmoored ambient want wait_*, got ' + wait_key)
@@ -112,7 +112,7 @@ function run_test() {
 
     __test_figure_set_action(ship, ACTION_112_TRADE_SHIP_MOORED)
     dock = city.get_dock(bid)
-    building_dock_on_update_graphic(ev)
+    __test_building_call(ev.bid, 'update_graphic')
     var work_key = __test_building_anim_key(bid)
     if (test167_anim_kind(work_key) != 'work') {
         return test167_fail('moored ambient want work_*, got ' + work_key)

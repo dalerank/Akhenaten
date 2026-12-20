@@ -41,7 +41,7 @@ function run_test() {
     house_out.has_well_access = 0
     house_out.has_water_access = false
 
-    building_well_update_day({ bid: well_id })
+    __test_building_call(well_id, 'update_day')
     __test_building_update_day(hid_in)
     __test_building_update_day(hid_out)
 

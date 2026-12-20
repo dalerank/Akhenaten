@@ -10,7 +10,7 @@ function test141_fail(msg) {
 }
 
 function test141_spawn(bid) {
-    building_library_spawn_figure({ bid: bid })
+    __test_building_call(bid, 'spawn_figure')
     return __test_count_figures(FIGURE_LIBRARIAN)
 }
 
@@ -125,16 +125,16 @@ function run_test() {
     var expected_fire = [6, 25, 30, 36, 45]
     var expected_damage = [1, 3, 5, 6, 7]
     for (var d = 0; d < 5; d++) {
-        if (building_library.cost[d] != expected_cost[d]) {
-            test141_fail('cost[' + d + '] expected ' + expected_cost[d] + ' got ' + building_library.cost[d])
+        if (__test_building_dcy(BUILDING_LIBRARY, 'cost', d) != expected_cost[d]) {
+            test141_fail('cost[' + d + '] expected ' + expected_cost[d] + ' got ' + __test_building_dcy(BUILDING_LIBRARY, 'cost', d))
             return
         }
-        if (building_library.fire_risk[d] != expected_fire[d]) {
-            test141_fail('fire_risk[' + d + '] expected ' + expected_fire[d] + ' got ' + building_library.fire_risk[d])
+        if (__test_building_dcy(BUILDING_LIBRARY, 'fire_risk', d) != expected_fire[d]) {
+            test141_fail('fire_risk[' + d + '] expected ' + expected_fire[d] + ' got ' + __test_building_dcy(BUILDING_LIBRARY, 'fire_risk', d))
             return
         }
-        if (building_library.damage_risk[d] != expected_damage[d]) {
-            test141_fail('damage_risk[' + d + '] expected ' + expected_damage[d] + ' got ' + building_library.damage_risk[d])
+        if (__test_building_dcy(BUILDING_LIBRARY, 'damage_risk', d) != expected_damage[d]) {
+            test141_fail('damage_risk[' + d + '] expected ' + expected_damage[d] + ' got ' + __test_building_dcy(BUILDING_LIBRARY, 'damage_risk', d))
             return
         }
     }

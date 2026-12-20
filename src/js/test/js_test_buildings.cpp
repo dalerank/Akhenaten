@@ -441,6 +441,31 @@ static int __test_building_dcy(int type, pcstr field, int level) {
 }
 ANK_FUNCTION_3(__test_building_dcy);
 
+static void __test_building_call(int bid, pcstr hook) {
+    building* b = building_get(bid);
+    auto* impl = (b && b->is_valid()) ? b->dcast() : nullptr;
+    if (!impl || !hook) {
+        return;
+    }
+    const xstring name(hook);
+    if (name == "spawn_figure") {
+        impl->spawn_figure();
+    } else if (name == "update_animation") {
+        impl->update_animation();
+    } else if (name == "update_graphic") {
+        impl->update_graphic();
+    } else if (name == "update_day") {
+        impl->update_day();
+    } else if (name == "update_month") {
+        impl->update_month();
+    } else if (name == "update_year") {
+        impl->update_year();
+    } else {
+        logs::error("[test] __test_building_call: unknown hook %s", hook);
+    }
+}
+ANK_FUNCTION_2(__test_building_call);
+
 static void __test_building_flood(int bid) {
     building* b = building_get(bid);
     if (b && b->is_valid()) {

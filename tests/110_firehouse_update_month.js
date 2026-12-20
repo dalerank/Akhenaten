@@ -33,7 +33,7 @@ function run_test() {
     __log_marker('test110_overlay_fire')
 
     f.buildings_served_this_month = 3
-    building_firehouse_update_month(ev)
+    __test_building_call(ev.bid, 'update_month')
     f = city.get_firehouse(bid)
     if (f.buildings_served_this_month != 0
         || f.months_active != 1
@@ -49,7 +49,7 @@ function run_test() {
     }
     __log_marker('test110_served_month_accumulates')
 
-    building_firehouse_update_month(ev)
+    __test_building_call(ev.bid, 'update_month')
     f = city.get_firehouse(bid)
     if (f.months_active != 1
         || f.buildings_served_this_year != 3
@@ -65,7 +65,7 @@ function run_test() {
     }
     __log_marker('test110_idle_month_unchanged')
 
-    building_firehouse_update_year(ev)
+    __test_building_call(ev.bid, 'update_year')
     f = city.get_firehouse(bid)
     if (f.buildings_served_this_year != 0
         || f.total_buildings_served != 3

@@ -1,5 +1,5 @@
 // Mods: the folder mod tests/fixtures/mods/akh_test_mod is listed, and enabling it applies
-// 1) a config override from a new file (building_well.max_service = 777),
+// 1) a config override from a new file (city.get_building_params_by_type(BUILDING_WELL).max_service = 777),
 // 2) a script override of a built-in path (speech.js defines akh_test_mod_speech).
 // Disabling it rebuilds the VM without the mod, so check_valid (reloaded by the runner) sees the
 // built-in values again.

@@ -81,7 +81,7 @@ function run_test() {
     __log_marker('test293_populated_water_sprite')
 
     well.set_fancy(true)
-    building_well_update_graphic({ bid: bid })
+    __test_building_call(bid, 'update_graphic')
     if (__test_building_anim_key(bid) != 'fancy_work') {
         return test293_fail('fancy well key=' + __test_building_anim_key(bid))
     }

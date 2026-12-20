@@ -16,6 +16,7 @@ function run_test() {
         return
     }
 
+    __test_building_set_workers(bid, 20)
     var ev = { bid: bid }
     var b
     var max_storage = building_wood_cutter.max_storage_amount
@@ -23,7 +24,7 @@ function run_test() {
     b = city.get_building(bid)
     b.consume_resource(RESOURCE_TIMBER, -max_storage)
     b.play_animation = true
-    building_wood_cutter_on_update_animation(ev)
+    __test_building_call(ev.bid, 'update_animation')
     b = city.get_building(bid)
     if (b.play_animation) {
         __log_info_native('[test:105] FAIL: handler left play_animation=true at full storage')
@@ -35,7 +36,7 @@ function run_test() {
     b.consume_resource(RESOURCE_TIMBER, max_storage)
     b.consume_resource(RESOURCE_TIMBER, -50)
     b.play_animation = true
-    building_wood_cutter_on_update_animation(ev)
+    __test_building_call(ev.bid, 'update_animation')
     b = city.get_building(bid)
     if (!b.play_animation) {
         __log_info_native('[test:105] FAIL: handler cleared play_animation below max'

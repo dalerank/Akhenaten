@@ -16,7 +16,7 @@ function test145_fail(msg) {
 }
 
 function test145_spawn(bid) {
-    building_physician_spawn_figure({ bid: bid })
+    __test_building_call(bid, 'spawn_figure')
     return __test_count_figures(FIGURE_PHYSICIAN)
 }
 

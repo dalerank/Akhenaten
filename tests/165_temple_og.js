@@ -14,7 +14,7 @@ function test165_fail(msg) {
 }
 
 function test165_spawn(bid) {
-    building_temple_osiris_spawn_figure({ bid: bid })
+    __test_building_call(bid, 'spawn_figure')
     return __test_count_figures(FIGURE_PRIEST)
 }
 

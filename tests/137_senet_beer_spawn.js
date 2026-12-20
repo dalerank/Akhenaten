@@ -53,7 +53,7 @@ function run_test() {
     city.figures.remove_figures(FIGURE_DRUNKARD)
 
     // No beer: must not spawn senet player.
-    building_senet_house_spawn_figure({ bid: bid })
+    __test_building_call(bid, 'spawn_figure')
     if (__test_count_figures(FIGURE_SENET_PLAYER) > 0) {
         test137_fail('senet player spawned without beer')
         return
@@ -72,7 +72,7 @@ function run_test() {
 
     city.figures.remove_figures(FIGURE_SENET_PLAYER)
     city.figures.remove_figures(FIGURE_DRUNKARD)
-    building_senet_house_spawn_figure({ bid: bid })
+    __test_building_call(bid, 'spawn_figure')
 
     if (__test_count_figures(FIGURE_SENET_PLAYER) < 1) {
         test137_fail('expected senet player with beer need=' + need
@@ -104,7 +104,7 @@ function run_test() {
     b = city.get_building(bid)
     beer_before = b.stored_resource(RESOURCE_BEER)
     b.figure_spawn_delay = 100
-    building_senet_house_spawn_figure({ bid: bid })
+    __test_building_call(bid, 'spawn_figure')
     b = city.get_building(bid)
     if (b.stored_resource(RESOURCE_BEER) != beer_before) {
         test137_fail('drunkard/retry drained beer while senet slot occupied'

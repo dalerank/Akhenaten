@@ -46,7 +46,7 @@ function run_test() {
     var before = __test_count_figures(FIGURE_JUGGLER)
     var b = city.get_building(bid)
     b.figure_spawn_delay = 3
-    building_juggler_school_spawn_figure({ bid: bid })
+    __test_building_call(bid, 'spawn_figure')
     if (__test_count_figures(FIGURE_JUGGLER) < before + 1) {
         test139_fail('OG: expected juggler after delay>3 at 100% workers')
         return
@@ -57,7 +57,7 @@ function run_test() {
     before = __test_count_figures(FIGURE_JUGGLER)
     b = city.get_building(bid)
     b.figure_spawn_delay = 3
-    building_juggler_school_spawn_figure({ bid: bid })
+    __test_building_call(bid, 'spawn_figure')
     if (__test_count_figures(FIGURE_JUGGLER) < before + 1) {
         test139_fail('OG: expected overlapping jugglers, got '
             + __test_count_figures(FIGURE_JUGGLER))
@@ -76,7 +76,7 @@ function run_test() {
     before = __test_count_figures(FIGURE_JUGGLER)
     b = city.get_building(bid2)
     b.figure_spawn_delay = 3
-    building_juggler_school_spawn_figure({ bid: bid2 })
+    __test_building_call(bid2, 'spawn_figure')
     if (__test_count_figures(FIGURE_JUGGLER) != before + 1) {
         test139_fail('feature: expected first juggler')
         return
@@ -85,7 +85,7 @@ function run_test() {
     before = __test_count_figures(FIGURE_JUGGLER)
     b = city.get_building(bid2)
     b.figure_spawn_delay = 3
-    building_juggler_school_spawn_figure({ bid: bid2 })
+    __test_building_call(bid2, 'spawn_figure')
     if (__test_count_figures(FIGURE_JUGGLER) != before) {
         test139_fail('feature: must wait for living juggler, got delta '
             + (__test_count_figures(FIGURE_JUGGLER) - before))

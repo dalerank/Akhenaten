@@ -173,7 +173,7 @@ function test339_bazaar(x, y, collapse_risk) {
 
 function test339_damage_phase(cx, cy) {
     test339_session()
-    var increment = Math.floor(TEST440_RISK_MULTIPLIER_HARD * building_bazaar.damage_risk[0])
+    var increment = Math.floor(TEST440_RISK_MULTIPLIER_HARD * __test_building_dcy(BUILDING_BAZAAR, 'damage_risk', 0))
     if (increment <= 0) {
         return 'bazaar damage increment is 0 on hard'
     }

@@ -22,7 +22,7 @@ function test316_paint(bid) {
 function test316_animates(bid) {
     var b = city.get_building(bid)
     b.play_animation = true
-    building_paint_workshop_on_update_animation({ bid: bid })
+    __test_building_call(bid, 'update_animation')
     return city.get_building(bid).play_animation
 }
 

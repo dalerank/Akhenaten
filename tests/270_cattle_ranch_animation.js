@@ -27,7 +27,7 @@ function run_test() {
     b = city.get_building(bid)
     b.num_workers = b.max_workers
     b.play_animation = true
-    building_cattle_ranch_on_update_animation(ev)
+    __test_building_call(ev.bid, 'update_animation')
     b = city.get_building(bid)
     if (b.play_animation) {
         __log_info_native('[test:270] FAIL: handler left play_animation=true without straw')
@@ -40,7 +40,7 @@ function run_test() {
     b.consume_resource(RESOURCE_STRAW, -100)
     b.num_workers = b.max_workers
     b.play_animation = true
-    building_cattle_ranch_on_update_animation(ev)
+    __test_building_call(ev.bid, 'update_animation')
     b = city.get_building(bid)
     if (!b.play_animation) {
         __log_info_native('[test:270] FAIL: handler cleared play_animation with straw+workers'
@@ -54,7 +54,7 @@ function run_test() {
     // --- handler: straw but low workers → stop ---
     b.num_workers = 0
     b.play_animation = true
-    building_cattle_ranch_on_update_animation(ev)
+    __test_building_call(ev.bid, 'update_animation')
     b = city.get_building(bid)
     if (b.play_animation) {
         __log_info_native('[test:270] FAIL: handler left play_animation=true with 0 workers')

@@ -53,7 +53,7 @@ function run_test() {
 
     var b = city.get_building(bid)
     b.figure_spawn_delay = 3
-    building_juggler_school_spawn_figure({ bid: bid })
+    __test_building_call(bid, 'spawn_figure')
     var expected = test559_juggler_actions()
     if (expected == '') {
         test559_fail('no juggler spawned')

@@ -17,26 +17,26 @@ function run_test() {
 
     var expected_cost = [50, 80, 100, 150, 300]
     for (var d = 0; d < 5; d++) {
-        if (building_strong_tower.cost[d] != expected_cost[d]) {
+        if (__test_building_dcy(BUILDING_TOWER, 'cost', d) != expected_cost[d]) {
             test223_fail('cost[' + d + '] expected ' + expected_cost[d]
-                + ' got ' + building_strong_tower.cost[d])
+                + ' got ' + __test_building_dcy(BUILDING_TOWER, 'cost', d))
             return
         }
     }
-    if (building_strong_tower.laborers[0] != 20) {
-        test223_fail('laborers expected 20 got ' + building_strong_tower.laborers[0])
+    if (__test_building_dcy(BUILDING_TOWER, 'laborers', 0) != 20) {
+        test223_fail('laborers expected 20 got ' + __test_building_dcy(BUILDING_TOWER, 'laborers', 0))
         return
     }
-    if (building_strong_tower.fire_risk[0] != 4) {
-        test223_fail('fire_risk expected 4 got ' + building_strong_tower.fire_risk[0])
+    if (__test_building_dcy(BUILDING_TOWER, 'fire_risk', 0) != 4) {
+        test223_fail('fire_risk expected 4 got ' + __test_building_dcy(BUILDING_TOWER, 'fire_risk', 0))
         return
     }
-    if (building_strong_tower.damage_risk[0] != 4) {
-        test223_fail('damage_risk[0] expected 4 got ' + building_strong_tower.damage_risk[0])
+    if (__test_building_dcy(BUILDING_TOWER, 'damage_risk', 0) != 4) {
+        test223_fail('damage_risk[0] expected 4 got ' + __test_building_dcy(BUILDING_TOWER, 'damage_risk', 0))
         return
     }
-    if (building_strong_tower.min_houses_coverage != 50) {
-        test223_fail('min_houses_coverage expected 50 got ' + building_strong_tower.min_houses_coverage)
+    if (city.get_building_params_by_type(BUILDING_TOWER).min_houses_coverage != 50) {
+        test223_fail('min_houses_coverage expected 50 got ' + city.get_building_params_by_type(BUILDING_TOWER).min_houses_coverage)
         return
     }
     __log_marker('test223_og_model')

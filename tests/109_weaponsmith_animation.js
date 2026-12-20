@@ -16,12 +16,13 @@ function run_test() {
         return
     }
 
+    __test_building_set_workers(bid, 20)
     var ev = { bid: bid }
     var b
 
     b = city.get_building(bid)
     b.play_animation = true
-    building_weaponsmith_on_update_animation(ev)
+    __test_building_call(ev.bid, 'update_animation')
     b = city.get_building(bid)
     if (b.play_animation) {
         __log_info_native('[test:109] FAIL: handler left play_animation=true without copper')
@@ -32,7 +33,7 @@ function run_test() {
 
     b.consume_resource(RESOURCE_COPPER, -100)
     b.play_animation = true
-    building_weaponsmith_on_update_animation(ev)
+    __test_building_call(ev.bid, 'update_animation')
     b = city.get_building(bid)
     if (!b.play_animation) {
         __log_info_native('[test:109] FAIL: handler cleared play_animation with copper'

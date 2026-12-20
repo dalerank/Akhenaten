@@ -17,7 +17,7 @@ function test143_fail(msg) {
 }
 
 function test143_spawn(bid) {
-    building_dentist_spawn_figure({ bid: bid })
+    __test_building_call(bid, 'spawn_figure')
     return __test_count_figures(FIGURE_DENTIST)
 }
 
@@ -123,13 +123,13 @@ function run_test() {
 
     var expected_fire = [4, 15, 20, 24, 30]
     for (var d = 0; d < 5; d++) {
-        if (building_dentist.fire_risk[d] != expected_fire[d]) {
-            test143_fail('fire_risk[' + d + '] expected ' + expected_fire[d] + ' got ' + building_dentist.fire_risk[d])
+        if (__test_building_dcy(BUILDING_DENTIST, 'fire_risk', d) != expected_fire[d]) {
+            test143_fail('fire_risk[' + d + '] expected ' + expected_fire[d] + ' got ' + __test_building_dcy(BUILDING_DENTIST, 'fire_risk', d))
             return
         }
     }
-    if (building_dentist.damage_risk[0] != 0) {
-        test143_fail('damage_risk must be 0, got ' + building_dentist.damage_risk[0])
+    if (__test_building_dcy(BUILDING_DENTIST, 'damage_risk', 0) != 0) {
+        test143_fail('damage_risk must be 0, got ' + __test_building_dcy(BUILDING_DENTIST, 'damage_risk', 0))
         return
     }
     __log_marker('test143_og_model')

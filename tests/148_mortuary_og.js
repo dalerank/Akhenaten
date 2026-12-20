@@ -12,7 +12,7 @@ function test148_fail(msg) {
 }
 
 function test148_spawn(bid) {
-    building_mortuary_spawn_figure({ bid: bid })
+    __test_building_call(bid, 'spawn_figure')
     return __test_count_figures(FIGURE_EMBALMER)
 }
 
@@ -171,17 +171,17 @@ function run_test() {
     var expected_cost = [20, 80, 100, 120, 150]
     var expected_fire = [4, 17, 20, 24, 30]
     for (var d = 0; d < 5; d++) {
-        if (building_mortuary.cost[d] != expected_cost[d]) {
-            test148_fail('cost[' + d + '] expected ' + expected_cost[d] + ' got ' + building_mortuary.cost[d])
+        if (__test_building_dcy(BUILDING_MORTUARY, 'cost', d) != expected_cost[d]) {
+            test148_fail('cost[' + d + '] expected ' + expected_cost[d] + ' got ' + __test_building_dcy(BUILDING_MORTUARY, 'cost', d))
             return
         }
-        if (building_mortuary.fire_risk[d] != expected_fire[d]) {
-            test148_fail('fire_risk[' + d + '] expected ' + expected_fire[d] + ' got ' + building_mortuary.fire_risk[d])
+        if (__test_building_dcy(BUILDING_MORTUARY, 'fire_risk', d) != expected_fire[d]) {
+            test148_fail('fire_risk[' + d + '] expected ' + expected_fire[d] + ' got ' + __test_building_dcy(BUILDING_MORTUARY, 'fire_risk', d))
             return
         }
     }
-    if (building_mortuary.damage_risk[0] != 0) {
-        test148_fail('damage_risk must be 0, got ' + building_mortuary.damage_risk[0])
+    if (__test_building_dcy(BUILDING_MORTUARY, 'damage_risk', 0) != 0) {
+        test148_fail('damage_risk must be 0, got ' + __test_building_dcy(BUILDING_MORTUARY, 'damage_risk', 0))
         return
     }
     __log_marker('test148_og_model')
