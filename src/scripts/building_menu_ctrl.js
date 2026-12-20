@@ -155,21 +155,25 @@ building_menu_ctrl.item_type = function(submenu, index) {
     return 0
 }
 
-building_menu_ctrl.disable_resources = function() {
+building_menu_ctrl.update_resource_buildings = function() {
     var disable_if = function(type, resource) {
         if (!__city_can_produce_resource(resource)) {
             building_menu_ctrl.use_building(type, false)
         }
     }
-    disable_if(BUILDING_BARLEY_FARM, RESOURCE_BARLEY)
-    disable_if(BUILDING_FLAX_FARM, RESOURCE_FLAX)
-    disable_if(BUILDING_GRAIN_FARM, RESOURCE_GRAIN)
-    disable_if(BUILDING_LETTUCE_FARM, RESOURCE_LETTUCE)
-    disable_if(BUILDING_POMEGRANATES_FARM, RESOURCE_POMEGRANATES)
-    disable_if(BUILDING_CHICKPEAS_FARM, RESOURCE_CHICKPEAS)
-    disable_if(BUILDING_FIGS_FARM, RESOURCE_FIGS)
-    disable_if(BUILDING_HENNA_FARM, RESOURCE_HENNA)
-    disable_if(BUILDING_HUNTING_LODGE, RESOURCE_GAMEMEAT)
+    var use_if_produce = function(type, resource) {
+        building_menu_ctrl.use_building(type, __city_can_produce_resource(resource))
+    }
+    use_if_produce(BUILDING_BARLEY_FARM, RESOURCE_BARLEY)
+    use_if_produce(BUILDING_FLAX_FARM, RESOURCE_FLAX)
+    use_if_produce(BUILDING_GRAIN_FARM, RESOURCE_GRAIN)
+    use_if_produce(BUILDING_LETTUCE_FARM, RESOURCE_LETTUCE)
+    use_if_produce(BUILDING_POMEGRANATES_FARM, RESOURCE_POMEGRANATES)
+    use_if_produce(BUILDING_CHICKPEAS_FARM, RESOURCE_CHICKPEAS)
+    use_if_produce(BUILDING_FIGS_FARM, RESOURCE_FIGS)
+    use_if_produce(BUILDING_HENNA_FARM, RESOURCE_HENNA)
+    use_if_produce(BUILDING_HUNTING_LODGE, RESOURCE_GAMEMEAT)
+    use_if_produce(BUILDING_CATTLE_RANCH, RESOURCE_MEAT)
     disable_if(BUILDING_FISHING_WHARF, RESOURCE_FISH)
     disable_if(BUILDING_CLAY_PIT, RESOURCE_CLAY)
     disable_if(BUILDING_WOOD_CUTTERS, RESOURCE_TIMBER)
@@ -284,7 +288,7 @@ building_menu_ctrl.update = function(stage) {
                 building_menu_ctrl.use_building(i, true)
             }
         }
-        building_menu_ctrl.disable_resources()
+        building_menu_ctrl.update_resource_buildings()
         building_menu_ctrl.enable_correct_palace_tier()
         building_menu_ctrl.update_temple_complexes()
     } else if (stage == "enable_all") {
