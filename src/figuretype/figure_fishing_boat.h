@@ -47,6 +47,7 @@ public:
     virtual void kill() override;
     virtual bool window_info_image(int &image_id) override;
     virtual void update_animation() override;
+    virtual void main_image_update() override;
 
 private:
     void figure_action_og();
