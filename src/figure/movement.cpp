@@ -511,7 +511,7 @@ int figure::roam_ticks(int num_ticks) {
                     if (in_roam_history(tile.grid_offset())) {
                         for (int dir = 0; dir < 4; ++dir) {
                             const int dirtile = tile.grid_offset() + map_grid_direction_delta(direction);
-                            if (!in_roam_history(dirtile)) {
+                            if (road_tiles[direction] && !in_roam_history(dirtile)) {
                                 break;
                             }
 
