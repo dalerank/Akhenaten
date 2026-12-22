@@ -303,7 +303,7 @@ eventmsg_po = [
   { key:PHRASE_eg_city_saved_initial_announcement, text:	"[greeting] [player_name], [reason_phrase] [city_name] zostało ocalone przed ruiną i zniszczeniem. " }
   { key:PHRASE_eg_city_saved_reason_A, text:  	 				"ponieważ [city_name] zostało ocalone przed zniszczeniem," }
   { key:PHRASE_eg_city_saved_reason_B, text:	  "[city_name] zostało ocalone przed zniszczeniem!  Teraz," }
-  { key:PHRASE_eg_city_saved_reason_C, text:	  "even though [city_name] zostało ocalone przed potężnym wrogiem," }
+  { key:PHRASE_eg_city_saved_reason_C, text:	  "mimo że [city_name] zostało ocalone przed potężnym wrogiem," }
   { key:PHRASE_eg_city_saved_no_reason_A, text:  			"w związku z mężnym wysiłkiem części egipskiej armii," }
   { key:PHRASE_eg_city_saved_no_reason_B, text:	  "fale wojny zwracają się tam i z powrotem, na razie" }
   { key:PHRASE_eg_city_saved_no_reason_C, text:	  "" }
