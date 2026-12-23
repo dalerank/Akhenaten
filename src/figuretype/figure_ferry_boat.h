@@ -54,6 +54,7 @@ public:
     virtual void kill() override;
     virtual bool window_info_image(int &image_id) override;
     virtual void update_animation() override;
+    virtual void main_image_update() override;
     virtual bool can_move_by_water() const override { return true; }
 
     bool is_idle_at_dock() const;
