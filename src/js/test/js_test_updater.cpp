@@ -3,6 +3,7 @@
 #include "core/vfs/zipreader.hpp"
 #include "core/xstring.h"
 #include "platform/app_updater.h"
+#include "platform/platform.h"
 
 #include <cstdlib>
 #include <filesystem>
@@ -120,7 +121,7 @@ namespace fs = std::filesystem;
 // The swap tests work only under this folder, never in the game's own.
 static fs::path updater_scratch_root() {
     std::error_code ec;
-    return fs::temp_directory_path(ec) / "akhenaten-updater-test";
+    return fs::absolute(fs::u8path(platform.user_directory()), ec) / "updater-test";
 }
 
 static bool updater_in_scratch(pcstr path, fs::path& out) {
