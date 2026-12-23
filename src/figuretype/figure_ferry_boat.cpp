@@ -200,7 +200,6 @@ void figure_ferry_boat::unload_passengers(building_ferry *landing) {
         if (road.valid()) {
             p->tile = road;
             p->previous_tile = road;
-            p->destination_tile = road;
             p->progress_on_tile = 15;
         }
         p->action_state = p->action_state_before_attack;
