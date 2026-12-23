@@ -38,6 +38,12 @@ figure_architector {
 	record_path : true
 }
 
+city_architect_coverage {
+	full_value : 255
+	daily_decay : 1
+	covered_from : 155
+}
+
 function figure_architector_gods_are_angry() {
 	for (var i = 0; i < gods.length; i++) {
 		var god = gods[i]

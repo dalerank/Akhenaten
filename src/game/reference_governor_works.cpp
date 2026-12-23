@@ -313,6 +313,14 @@ void reference_governor_t::guard_works(reference_playthrough_t& ref) {
         if (!affordable(guard, _rules.works.guard_funds)) {
             return;
         }
+        if (guard == BUILDING_ARCHITECT_POST && governor_architects_t(_rules.site.architects).enabled()) {
+            const auto works = [&](building& b) {
+                return (b.num_workers > 0 || (_rules.repair.days && !b.max_workers && repairs(b)))
+                       && !_districts.reserved(b.tile);
+            };
+            place_architect(ref, works, city_population().current);
+            return;
+        }
         tile2i bare = tile2i::invalid;
         buildings_valid_do([&](building& b) {
             const auto& params = building_static_params::get(b.type);

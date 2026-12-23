@@ -83,6 +83,8 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _opened_districts = 0;
     _hamlets.clear();
     _shrines.clear();
+    _architects.clear();
+    _architect_targets.clear();
     _unstaffed.clear();
     _unreachable.clear();
     _failed_links.clear();

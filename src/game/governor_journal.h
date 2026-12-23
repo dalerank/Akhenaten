@@ -28,6 +28,7 @@ enum e_journal_rule {
     e_journal_rule_income,
     e_journal_rule_beauty,
     e_journal_rule_shrines,
+    e_journal_rule_architects,
     e_journal_rule_street,
     e_journal_rule_roads,
     e_journal_rule_camps,

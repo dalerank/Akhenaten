@@ -299,6 +299,11 @@ private:
     tile2i slot_tile(const governor_district_t::slot_t& slot) const;
     bool place_shrine(reference_playthrough_t& ref, e_building_type type, const governor_district_t& district,
       const governor_district_t::slot_t& slot);
+    int place_architect(reference_playthrough_t& ref, const std::function<bool(building&)>& wanted, int people,
+      const std::function<int(const governor_architects_t::target_t&)>& place = {});
+    bool place_district_architect(reference_playthrough_t& ref, const governor_district_t& district);
+    bool architect_waits(building& post) const;
+    void placed_architect(int bid);
     e_building_type divine_building(e_building_type type) const;
     void build_site(reference_playthrough_t& ref, e_building_type type, tile2i center, int radius, int& next_day,
       int days);
@@ -370,6 +375,12 @@ private:
         tile2i tile;
     };
     std::vector<shrine_t> _shrines;
+    struct architect_t {
+        int bid;
+        int day;
+    };
+    std::vector<architect_t> _architects;
+    std::vector<architect_t> _architect_targets;
     struct unstaffed_t {
         int bid;
         int since;

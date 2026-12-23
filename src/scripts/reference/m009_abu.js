@@ -45,6 +45,16 @@ reference_mission9 {
             retry_days: 32
         }
         site: {
+            architects: {
+                by_coverage: 1
+                risk_budget: 400
+                min_risk: 6
+                cluster_reach: 4
+                place_radius: 4
+                tries: 3
+                grace_days: 30
+                retry_days: 120
+            }
             shrines: {
                 coverage_next_to: 4
                 coverage_falloff: -1
