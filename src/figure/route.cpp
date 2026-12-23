@@ -370,7 +370,8 @@ int map_routing_get_closest_tile_within_range(tile2i src, tile2i dst, int num_di
     return 0;
 }
 
-int map_routing_get_path_on_water(uint8_t* path, tile2i dst, bool is_flotsam) {
+int map_routing_get_path_on_water(uint8_t* path, tile2i dst, bool is_flotsam, int num_directions) {
+    const int direction_step = num_directions == 4 ? 2 : 1;
     int rand = random_byte() & 3;
     int dst_grid_offset = dst.grid_offset();
     int distance = routing().distance(dst_grid_offset);
@@ -387,7 +388,7 @@ int map_routing_get_path_on_water(uint8_t* path, tile2i dst, bool is_flotsam) {
             current_rand = map_random_get(grid_offset) & 3;
 
         int direction = -1;
-        for (int d = 0; d < 8; d++) {
+        for (int d = 0; d < 8; d += direction_step) {
             if (d != last_direction) {
                 int next_offset = grid_offset + map_grid_direction_delta(d);
                 int next_distance = routing().distance(next_offset);
