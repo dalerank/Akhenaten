@@ -181,7 +181,8 @@ void reference_governor_t::cover_damage(reference_playthrough_t& ref, const dama
 
 bool reference_governor_t::keeps_free(e_building_type type, tile2i tile) const {
     return _active
-           && (_districts.service(tile) || lost_site(tile) || governor_site_t(_rules.site).keeps_free(type, tile));
+           && (_districts.service(tile) || _districts.street(tile) || lost_site(tile)
+               || governor_site_t(_rules.site).keeps_free(type, tile));
 }
 
 bool reference_governor_t::refuses_hire(e_building_type type) const {

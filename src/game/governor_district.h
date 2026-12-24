@@ -78,6 +78,7 @@ public:
     bool source(tile2i tile) const;
     bool service(tile2i tile) const;
     bool beside_service(tile2i tile) const;
+    bool street(tile2i tile) const;
     bool works(tile2i tile) const;
     bool planned() const { return !_districts.empty(); }
     const std::vector<governor_district_t>& all() const { return _districts; }
@@ -89,5 +90,6 @@ private:
     std::vector<uint8_t> _sources;
     std::vector<uint8_t> _services;
     std::vector<uint8_t> _beside;
+    std::vector<uint8_t> _streets;
     std::vector<uint8_t> _works;
 };

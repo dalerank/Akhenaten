@@ -626,9 +626,11 @@ void governor_districts_t::plan(const governor_district_rules_t& rules, governor
             }
         }
     }
+    _streets.assign(GRID_SIZE_TOTAL, 0);
     for (const governor_district_t& district : _districts) {
         for (const tile2i& tile : district.streets) {
             _beside[tile.grid_offset()] = 0;
+            _streets[tile.grid_offset()] = 1;
         }
     }
     _sources = planner.sources;
@@ -649,6 +651,10 @@ bool governor_districts_t::service(tile2i tile) const {
 
 bool governor_districts_t::beside_service(tile2i tile) const {
     return planned() && _beside[tile.grid_offset()];
+}
+
+bool governor_districts_t::street(tile2i tile) const {
+    return planned() && _streets[tile.grid_offset()];
 }
 
 bool governor_districts_t::works(tile2i tile) const {
