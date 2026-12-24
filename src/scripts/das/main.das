@@ -25,4 +25,11 @@ require buildings/papyrus_workshop
 require buildings/pottery_workshop
 require buildings/weaver_workshop
 require buildings/weaponsmith
+require buildings/copper_mine
+require buildings/gold_mine
+require buildings/gemstone_mine
+require buildings/granite_quarry
+require buildings/limestone_quarry
+require buildings/sandstone_quarry
+require buildings/stone_quarry
 require console_commands

@@ -34,7 +34,6 @@ unknown | building_carpenters_guild:building_static_params.info_advisors
 unknown | building_cattle_ranch:building_static_params.info_advisors
 unknown | building_cattle_ranch:building_static_params.type
 unknown | building_city_palace:building_static_params.type
-unknown | building_granite_quarry:building_static_params.type
 unknown | building_hunting_lodge:building_static_params.hunter_by_climate
 unknown | building_hunting_lodge:building_static_params.hunter_by_climate_legacy
 unknown | building_hunting_lodge:building_static_params.max_hunters
@@ -43,18 +42,13 @@ unknown | building_hunting_lodge:building_static_params.type
 unknown | building_large_mastaba_part_entrance:building_static_params.show_in_debug
 unknown | building_large_mastaba_part_side:building_static_params.show_in_debug
 unknown | building_large_mastaba_part_wall:building_static_params.show_in_debug
-unknown | building_limestone_quarry:building_static_params.type
 unknown | building_medium_mastaba_part_entrance:building_static_params.show_in_debug
 unknown | building_medium_mastaba_part_side:building_static_params.show_in_debug
 unknown | building_medium_mastaba_part_wall:building_static_params.show_in_debug
 unknown | building_military_academy:building_static_params.type
 unknown | building_military_academy_2:building_static_params.type
 unknown | building_military_academy_3:building_static_params.type
-unknown | building_mine_copper:building_static_params.type
-unknown | building_mine_gems:building_static_params.type
-unknown | building_mine_gold:building_static_params.type
 unknown | building_road:building_static_params.show_in_debug
-unknown | building_sandstone_quarry:building_static_params.type
 unknown | building_senet_house:building_static_params.type
 unknown | building_small_bent_pyramid_wall:building_static_params.stair_0_0_offset
 unknown | building_small_bent_pyramid_wall:building_static_params.stair_0_1_offset
@@ -77,7 +71,6 @@ unknown | building_small_pyramid_wall:building_static_params.stair_0_4_corner_of
 unknown | building_small_pyramid_wall:building_static_params.stair_0_4_offset
 unknown | building_small_pyramid_wall:building_static_params.stair_0_5_offset
 unknown | building_small_pyramid_wall:building_static_params.stair_0_6_offset
-unknown | building_stone_quarry:building_static_params.type
 unknown | building_stonemason_guild:building_static_params.info_advisors
 unknown | building_storage_yard:building_static_params.preview_cover_offset
 unknown | building_storage_yard:building_static_params.preview_space
@@ -399,8 +392,6 @@ zeroed | building_grand_pyramid_complex:animation_t.max_frames
 zeroed | building_grand_pyramid_complex:animation_t.pack
 zeroed | building_grand_pyramid_complex:animation_t.start_frame
 zeroed | building_hunting_lodge:building_overlay_anim.max_count
-zeroed | building_mine_copper:building_overlay_anim.max_count
-zeroed | building_mine_gems:building_overlay_anim.max_count
 zeroed | building_wood_cutter:building_overlay_anim.max_count
 zeroed | empire_city.is_sea_trade
 zeroed | figure_persian_spearman:figure_enemy_spearman::static_params.missile_type
