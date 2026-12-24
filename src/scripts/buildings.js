@@ -56,9 +56,6 @@ import building.farm
 import building.fort
 import building.recruiter
 import building.military_academy
-import building.education
-import building.academy
-import building.scribal_school
 import building.palace
 import building.village_palace
 import building.town_palace

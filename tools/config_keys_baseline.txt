@@ -23,8 +23,6 @@ unknown | build_menu_widget:ui::widget.set_submenu
 unknown | build_menu_widget:ui::widget.show
 unknown | build_menu_widget:ui::widget.y_offset_for
 unknown | build_planner_clear_land:building_static_params.show_in_debug
-unknown | building_academy:building_static_params.show_in_debug
-unknown | building_academy:building_static_params.type
 unknown | building_apothecary:building_static_params.spawn_delays
 unknown | building_apothecary:building_static_params.type
 unknown | building_architect_post:building_static_params.type
@@ -55,10 +53,6 @@ unknown | building_lamp_workshop:building_static_params.type
 unknown | building_large_mastaba_part_entrance:building_static_params.show_in_debug
 unknown | building_large_mastaba_part_side:building_static_params.show_in_debug
 unknown | building_large_mastaba_part_wall:building_static_params.show_in_debug
-unknown | building_library:building_static_params.ptah_oracle_walker_cost_pct
-unknown | building_library:building_static_params.spawn_delays
-unknown | building_library:building_static_params.type
-unknown | building_library:building_static_params.walker_cost
 unknown | building_limestone_quarry:building_static_params.type
 unknown | building_medium_mastaba_part_entrance:building_static_params.show_in_debug
 unknown | building_medium_mastaba_part_side:building_static_params.show_in_debug
@@ -77,10 +71,6 @@ unknown | building_pottery:building_static_params.info_advisors
 unknown | building_pottery:building_static_params.type
 unknown | building_road:building_static_params.show_in_debug
 unknown | building_sandstone_quarry:building_static_params.type
-unknown | building_scribal_school:building_static_params.ptah_oracle_walker_cost_pct
-unknown | building_scribal_school:building_static_params.spawn_delays
-unknown | building_scribal_school:building_static_params.type
-unknown | building_scribal_school:building_static_params.walker_cost
 unknown | building_senet_house:building_static_params.type
 unknown | building_shrine_bast:building_static_params.type
 unknown | building_shrine_osiris:building_static_params.type

@@ -5,4 +5,7 @@ require buildings/apothecary
 require buildings/dentist
 require buildings/physician
 require buildings/mortuary
+require buildings/library
+require buildings/scribal_school
+require buildings/academy
 require console_commands

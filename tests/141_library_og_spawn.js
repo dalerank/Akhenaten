@@ -14,6 +14,16 @@ function test141_spawn(bid) {
     return __test_count_figures(FIGURE_LIBRARIAN)
 }
 
+function test141_walker_cost(bid) {
+    __test_building_set_figure_slot(bid, BUILDING_SLOT_SERVICE, 0)
+    var b = city.get_building(bid)
+    b.figure_spawn_delay = 100
+    b.consume_resource(RESOURCE_PAPYRUS, -100)
+    var stored = b.stored_resource(RESOURCE_PAPYRUS)
+    __test_building_call(bid, 'spawn_figure')
+    return stored - city.get_building(bid).stored_resource(RESOURCE_PAPYRUS)
+}
+
 function run_test() {
     __log_info_native('[test:141] library OG librarian spawn')
     test_reload_city_session('data/default.map')
@@ -38,11 +48,7 @@ function run_test() {
     b.figure_spawn_delay = 0
     city.figures.remove_figures(FIGURE_LIBRARIAN)
 
-    var cost = dcy_get(building_library.walker_cost)
-    if (cost <= 0) {
-        test141_fail('walker_cost not configured')
-        return
-    }
+    var cost = dcy_get([5, 10, 20, 40, 60])
 
     for (var i = 0; i < 10; i++) {
         if (test141_spawn(bid) > 0) {
@@ -109,14 +115,15 @@ function run_test() {
         test141_fail('ptah complex place failed id=' + cid)
         return
     }
-    if (building_library_walker_cost() != cost) {
+    if (test141_walker_cost(bid2) != cost) {
         test141_fail('discount applied without oracle')
         return
     }
     complex.temple_complex_upgrades = TEMPLE_COMPLEX_UPGRADE_ORACLE
-    var discounted = Math.floor(cost * dcy_get(building_library.ptah_oracle_walker_cost_pct) / 100)
-    if (building_library_walker_cost() != discounted) {
-        test141_fail('ptah oracle cost expected ' + discounted + ' got ' + building_library_walker_cost())
+    var discounted = Math.floor(cost * dcy_get([12, 60, 60, 70, 90]) / 100)
+    var paid = test141_walker_cost(bid2)
+    if (paid != discounted) {
+        test141_fail('ptah oracle cost expected ' + discounted + ' got ' + paid)
         return
     }
     __log_marker('test141_ptah_oracle_cost:' + discounted)
