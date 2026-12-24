@@ -11,9 +11,26 @@ function test229_fail(msg) {
     __test_signal_ready()
 }
 
+function test229_can_place(x, y) {
+    if (!test_planner_enter_build_mode(BUILDING_WARSHIP_WHARF)) {
+        return -1
+    }
+    city_planner.update(x, y)
+    var result = city_planner.can_be_placed()
+    test_planner_exit_build_mode()
+    return result
+}
+
 function run_test() {
     test_reload_city_session('data/default.map')
     __test_set_treasury(100000)
+    var cx = (__scenario_map.width / 2) | 0
+    var cy = (__scenario_map.height / 2) | 0
+    test_prepare_shoreline_patch(cx, cy, 7, 3)
+    if (test229_can_place(cx - 1, cy - 2) != CAN_PLACE) {
+        test229_fail('the shore must take the first warship wharf')
+        return
+    }
 
     // Bypass planner so we can seed six wharves without shoreline geometry.
     for (var i = 0; i < 6; i++) {
@@ -30,12 +47,7 @@ function run_test() {
     }
     __log_info_native('[test-marker] warship_wharf_og_place_six')
 
-    city_planner.build_type = BUILDING_WARSHIP_WHARF
-    city_planner.finalize_check_result = CAN_PLACE
-    // Seed open-water connectivity so the max-6 check is what refuses (not inland).
-    test_prepare_shoreline_patch(40, 40, 8, 3)
-    building_warship_wharf_can_place({ start: { x: 39, y: 39 }, end: { x: 39, y: 39 }, state: CAN_PLACE })
-    if (city_planner.finalize_check_result != CAN_NOT_PLACE) {
+    if (test229_can_place(cx - 1, cy - 2) != CAN_NOT_PLACE) {
         test229_fail('full complement must refuse 7th warship wharf')
         return
     }
@@ -43,12 +55,9 @@ function run_test() {
 
     test_reload_city_session('data/default.map')
     __test_set_treasury(100000)
-    // Isolated land tile with no river routing → inland lake refusal.
+    test_prepare_shoreline_patch(cx, cy, 7, 3)
     __test_set_scenario_river_points(-1, -1, -1, -1)
-    city_planner.build_type = BUILDING_WARSHIP_WHARF
-    city_planner.finalize_check_result = CAN_PLACE
-    building_warship_wharf_can_place({ start: { x: 10, y: 10 }, end: { x: 10, y: 10 }, state: CAN_PLACE })
-    if (city_planner.finalize_check_result != CAN_NOT_PLACE) {
+    if (test229_can_place(cx - 1, cy - 2) != CAN_NOT_PLACE) {
         test229_fail('inland site must refuse warship wharf')
         return
     }

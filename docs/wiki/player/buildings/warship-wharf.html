@@ -222,19 +222,20 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root. Logic mirrors original Pharaoh <code>spawn_wharf</code> / shipwright request counters / max-wharf placement rule.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/building/warship_wharf.js</code></summary>
+          <summary>Building config — <code>src/scripts/das/buildings/wharves.das</code></summary>
           <div class="details-body">
-            <p>Definition lives in <span class="file-ref">src/scripts/building/warship_wharf.js</span>.</p>
-            <pre><code><span class="kw">building_warship_wharf</span> = {
-  <span class="kw">building_size</span> : <span class="num">3</span>,
-  <span class="kw">meta</span> : { text_id: <span class="num">175</span>, help_link:<span class="str">"message_building_warship_wharf"</span> },
-  <span class="kw">needs</span> : { water_access : <span class="kw">true</span>, shoreline : <span class="kw">true</span> },
-  <span class="kw">labor_category</span> : LABOR_CATEGORY_MILITARY,
-  <span class="kw">min_houses_coverage</span> : <span class="num">50</span>,
-  <span class="kw">cost</span>: [ <span class="num">120</span>, <span class="num">150</span>, <span class="num">200</span>, <span class="num">300</span>, <span class="num">400</span> ],
-  <span class="kw">laborers</span>:[<span class="num">15</span>]
+            <p><code>WarshipWharf</code> in <span class="file-ref">src/scripts/das/buildings/wharves.das</span>; <code>MilitaryWharf</code> holds what it shares with the transport wharf.</p>
+            <pre><code><span class="kw">function</span> <span class="fn">config</span>(var p : building_static_params) {
+    self.military_wharf_config(p)
+    <span class="kw">with</span> (p) {
+        meta.text_id = <span class="num">175</span>
+        meta.help_link = <span class="str">"message_building_warship_wharf"</span>
+        building_size = <span class="num">3</span>
+        cost.set(<span class="num">120</span>, <span class="num">150</span>, <span class="num">200</span>, <span class="num">300</span>, <span class="num">400</span>)
+        laborers.set(<span class="num">15</span>)
+    }
 }
-<span class="cmt">// can_place / finalize_check refuse when count &gt;= 6</span></code></pre>
+<span class="cmt">// can_place / finalize_check refuse when count &gt;= settings.max_warship_wharves (6)</span></code></pre>
           </div>
         </details>
 

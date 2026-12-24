@@ -96,4 +96,8 @@ require buildings/festival_square
 require buildings/bullfight_school
 require buildings/storage_yard
 require buildings/granary
+require buildings/docks
+require buildings/wharves
+require buildings/shipyard
+require buildings/ferry
 require console_commands
