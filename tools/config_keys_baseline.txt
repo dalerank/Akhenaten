@@ -28,7 +28,6 @@ unknown | building_apothecary:building_static_params.type
 unknown | building_architect_post:building_static_params.type
 unknown | building_brick_tower:building_flags_rule.is_tower
 unknown | building_bullfight_school:building_static_params.type
-unknown | building_city_palace:building_static_params.type
 unknown | building_large_mastaba_part_entrance:building_static_params.show_in_debug
 unknown | building_large_mastaba_part_side:building_static_params.show_in_debug
 unknown | building_large_mastaba_part_wall:building_static_params.show_in_debug
@@ -65,8 +64,6 @@ unknown | building_temple_complex_osiris:building_static_params.spawn_delays
 unknown | building_temple_complex_ptah:building_static_params.spawn_delays
 unknown | building_temple_complex_ra:building_static_params.spawn_delays
 unknown | building_temple_complex_seth:building_static_params.spawn_delays
-unknown | building_town_palace:building_static_params.type
-unknown | building_village_palace:building_static_params.type
 unknown | city_overlay.title
 unknown | city_overlay.tooltip_base
 unknown | clouds_config:clouds_t::config_t.cloud_max_creation_timeout
