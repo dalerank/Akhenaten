@@ -86,6 +86,7 @@ public:
     };
     worker_pose floodplain_worker_pose() const;
     bool time_to_deliver(bool floodplains, int resource_id = 0);
+    e_month next_harvest_month() const;
     int expected_produce();
 
     virtual const farm_params_t &farm_params() const = 0;

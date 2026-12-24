@@ -173,6 +173,16 @@ building_farm::worker_pose building_farm::floodplain_worker_pose() const {
     return {e_farm_worker_tiling, slot, (map_random_get(grid_offset) + slot) % 7};
 }
 
+e_month building_farm::next_harvest_month() const {
+    const auto& months = farm_params().month_harvest;
+    for (const e_month month : months) {
+        if (month > simtime().month || (month == simtime().month && simtime().day < 2)) {
+            return month;
+        }
+    }
+    return months.empty() ? MONTH_JANUARY : months[0];
+}
+
 bool building_farm::time_to_deliver(bool floodplains, int resource_id) {
     if (floodplains) {
         float current_cycle = floods().current_cycle();

@@ -1,4 +1,5 @@
 #include "building/building_das.h"
+#include "building/building_farm.h"
 #include "building/building_granary.h"
 #include "building/building_house.h"
 #include "building/building_static_params.h"
@@ -20,6 +21,8 @@ namespace {
     using overlay_anims_t = std::unordered_map<xstring, building_overlay_anim>;
     using int8_list = svector<int8_t, 6>;
     using vec2i_list = decltype(building_granary::static_params::res_image_offsets);
+    using farm_tile_list = decltype(building_farm::farm_params_t::tile_offsets);
+    using month_list = decltype(building_farm::farm_params_t::month_harvest);
     using figure_type_list = decltype(figure_constable::static_params::chased_animals);
     using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
 
@@ -101,7 +104,8 @@ namespace {
                 compare_unlisted(value, it->second, item);
             }
             for (const auto& [key, value] : b) {
-                if (a.find(key) == a.end()) {
+                const bool js_shorthand = !strcmp(key.c_str(), "_pack");
+                if (!js_shorthand && a.find(key) == a.end()) {
                     report(path + "[" + key.c_str() + "]", "missing", "present");
                 }
             }
@@ -133,6 +137,10 @@ namespace {
                 compare_list(*(const int8_list*)a, *(const int8_list*)b, path);
             } else if (type == typeid(vec2i_list)) {
                 compare_list(*(const vec2i_list*)a, *(const vec2i_list*)b, path);
+            } else if (type == typeid(farm_tile_list)) {
+                compare_list(*(const farm_tile_list*)a, *(const farm_tile_list*)b, path);
+            } else if (type == typeid(month_list)) {
+                compare_list(*(const month_list*)a, *(const month_list*)b, path);
             } else if (type == typeid(figure_type_list)) {
                 compare_list(*(const figure_type_list*)a, *(const figure_type_list*)b, path);
             } else if (type == typeid(corpse_frame_list)) {

@@ -1583,6 +1583,7 @@ public:
         das_bind_civic(*this, lib);
         das_bind_houses(*this, lib);
         das_bind_docks(*this, lib);
+        das_bind_farms(*this, lib);
     }
 };
 

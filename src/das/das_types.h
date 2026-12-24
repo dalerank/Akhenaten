@@ -9,6 +9,7 @@
 #include "das/das_vm.h"
 #include "figure/figure.h"
 #include "game/resource.h"
+#include "game/simulation_time.h"
 
 #include <array>
 #include <string>
@@ -32,6 +33,8 @@ DAS_BASE_BIND_ENUM_FACTORY(e_finance_request_type, "FinanceRequestType")
 DAS_BASE_BIND_ENUM_CAST(e_finance_request_type, "FinanceRequestType")
 DAS_BASE_BIND_ENUM_FACTORY(e_resource, "Resource")
 DAS_BASE_BIND_ENUM_CAST(e_resource, "Resource")
+DAS_BASE_BIND_ENUM_FACTORY(e_month, "Month")
+DAS_BASE_BIND_ENUM_CAST(e_month, "Month")
 
 struct das_hook_spec {
     pcstr name;
@@ -98,4 +101,5 @@ void das_bind_gatherers(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_civic(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_houses(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_docks(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_farms(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib);
