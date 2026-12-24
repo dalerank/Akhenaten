@@ -23,13 +23,17 @@ function by_difficulty(values : int[5]) : int {
 }
 
 struct ServiceBuilding : BuildingBase {
-    function ready_to_serve() : bool {
+    function ready_with(workers : int) : bool {
         b.check_labor_problem()
         if (b.has_figure(BuildingSlot.service) || !b.has_road_access) {
             return false
         }
         b.common_spawn_labor_seeker(int(b.params().min_houses_coverage))
-        return b.worker_percentage > 0
+        return workers > 0
+    }
+
+    function ready_to_serve() : bool {
+        return self.ready_with(b.worker_percentage)
     }
 
     function spawn_day_passed(delay : int) : bool {
@@ -44,6 +48,13 @@ struct ServiceBuilding : BuildingBase {
 
     function spawn_service_walker(figure_type : FigureType; action : int; spawn_delays : int[5]) {
         if (self.ready_to_serve() && self.spawn_day_passed(by_workers(spawn_delays, b.worker_percentage))) {
+            self.send_service_walker(figure_type, action)
+        }
+    }
+
+    function spawn_halved_service_walker(figure_type : FigureType; action : int; spawn_delays : int[5]) {
+        let workers = b.worker_percentage / 2
+        if (self.ready_with(workers) && self.spawn_day_passed(by_workers(spawn_delays, workers))) {
             self.send_service_walker(figure_type, action)
         }
     }

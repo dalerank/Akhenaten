@@ -416,6 +416,17 @@ static xstring __test_building_anim_key(int bid) {
 }
 ANK_FUNCTION_1(__test_building_anim_key);
 
+static vec2i __test_building_anim_pos(int type, xstring key) {
+    return building_static_params::get((e_building_type)type).animations[key].pos;
+}
+ANK_FUNCTION_2(__test_building_anim_pos);
+
+static vec2i __test_building_anim_timing(int type, xstring key) {
+    const animation_t& anim = building_static_params::get((e_building_type)type).animations[key];
+    return {anim.max_frames, anim.duration};
+}
+ANK_FUNCTION_2(__test_building_anim_timing);
+
 // Call building_impl::update_day() (e.g. pyramid phase advance / congrats).
 static void __test_building_update_day(int bid) {
     building* b = building_get(bid);

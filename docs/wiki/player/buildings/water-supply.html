@@ -270,33 +270,10 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/buildings.js</code></summary>
+          <summary>Building script — <code>src/scripts/das/buildings/water_supply.das</code></summary>
           <div class="details-body">
-            <p>The Water Supply definition is in <span class="file-ref">src/scripts/buildings.js</span> at the <code>building_water_supply</code> block (line 288).</p>
-            <pre><code><span class="kw">building_water_supply</span> {
-  <span class="kw">animations</span> {
-    <span class="kw">base</span>       { pack:PACK_GENERAL, id:<span class="num">69</span>, offset:<span class="num">0</span> }        <span class="cmt">// standard appearance</span>
-    <span class="kw">base_work</span>  { pos[<span class="num">42</span>, <span class="num">10</span>], pack:PACK_GENERAL, id:<span class="num">69</span>, offset:<span class="num">1</span>, max_frames:<span class="num">1</span> }
-    <span class="kw">fancy</span>      { pack:PACK_GENERAL, id:<span class="num">69</span>, offset:<span class="num">2</span> }        <span class="cmt">// pillared / upgraded appearance</span>
-    <span class="kw">fancy_work</span> { pos[<span class="num">10</span>, <span class="num">0</span>], pack:PACK_GENERAL, id:<span class="num">69</span>, offset:<span class="num">3</span>, max_frames:<span class="num">1</span> }
-  }
-
-  <span class="kw">building_size</span>   : <span class="num">2</span>
-  <span class="kw">meta</span>            { help_id: <span class="num">61</span>, text_id: <span class="num">108</span> }
-  <span class="kw">labor_category</span> : LABOR_CATEGORY_WATER_HEALTH
-  <span class="kw">fire_proof</span>      : <span class="kw">true</span>
-
-  <span class="kw">cost</span>            [ <span class="num">10</span>, <span class="num">20</span>, <span class="num">40</span>, <span class="num">80</span>, <span class="num">140</span> ]  <span class="cmt">// VE … VH</span>
-  <span class="kw">laborers</span>        [<span class="num">5</span>]
-  <span class="kw">fire_risk</span>       [<span class="num">0</span>]
-  <span class="kw">damage_risk</span>     [<span class="num">0</span>]
-  <span class="kw">desirability</span>    { value[<span class="num">4</span>], step[<span class="num">1</span>], step_size[<span class="num">-1</span>], range[<span class="num">4</span>] }
-  <span class="cmt">// +4 at tile 0 → +3 at 1 tile → +2 at 2 → +1 at 3 → 0 at 4+</span>
-
-  <span class="kw">needs</span> { groundwater : <span class="kw">true</span> }    <span class="cmt">// grassland only; no desert placement</span>
-  <span class="kw">min_houses_coverage</span> : <span class="num">50</span>
-}</code></pre>
-            <p>To adjust the desirability bonus, change <code>value</code> and <code>step_size</code>. Note that <code>step_size[-1]</code> means the bonus decreases by 1 per tile outward from the building. The fancy-sprite threshold is in <span class="file-ref">src/scripts/building/water_supply.js</span> (<code>building_water_supply_update_month</code>, average desirability above 30).</p>
+            <p><span class="file-ref">src/scripts/das/buildings/water_supply.das</span> defines the <code>WaterSupply</code> struct. Its <code>config</code> method sets the cost by difficulty (10, 20, 40, 80, 140), 5 laborers, desirability +4 falling by 1 per tile, and the need for groundwater. <code>Config</code> holds the days between water carriers by the share of workers (1, 3, 7, 15, 29) and the desirability below which that share counts half (30).</p>
+            <p><code>update_month</code> switches to the fancy sprite while the average desirability is above 30.</p>
           </div>
         </details>
 

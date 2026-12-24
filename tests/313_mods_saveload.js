@@ -48,7 +48,7 @@ function run_test() {
                 t313_fail('switch not logged')
             } else if (!__test_find_inlog('[mods] the save\'s mods match the enabled ones: akh_test_mod')) {
                 t313_fail('save not reloaded with the saved mods')
-            } else if (city.get_building_params_by_type(BUILDING_WELL).max_service != 777) {
+            } else if (city.get_building_params_by_type(BUILDING_ARCHITECT_POST).max_service != 777) {
                 t313_fail('saved mod scripts not active after the reload')
             } else {
                 __log_marker('mods_saveload_apply_ok')

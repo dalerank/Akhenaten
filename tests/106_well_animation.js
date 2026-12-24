@@ -1,4 +1,4 @@
-// Well update_animation (JS in well.js):
+// Well update_animation (well.das):
 // play_animation follows necessity_status vs WELL_NECESSARY.
 // update_month sets is_fancy from tile desirability without throwing.
 
@@ -30,7 +30,7 @@ function run_test() {
         return
     }
 
-    var status = well.necessity_status(building_well.unnecessary_range_check)
+    var status = well.necessity_status(2)
     var ev = { bid: bid }
     __test_building_call(ev.bid, 'update_animation')
     well = city.get_well(bid)
@@ -52,7 +52,7 @@ function run_test() {
         return
     }
     well = city.get_well(bid)
-    var expect_fancy = __desirability_at_tile(well.tile.x, well.tile.y) >= building_well.desirability_fancy
+    var expect_fancy = __desirability_at_tile(well.tile.x, well.tile.y) >= 30
     if (!!well.is_fancy != expect_fancy) {
         __log_info_native('[test:106] FAIL: is_fancy=' + well.is_fancy + ' expect=' + expect_fancy)
         __test_signal_ready()

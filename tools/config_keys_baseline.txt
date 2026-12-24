@@ -69,11 +69,6 @@ unknown | building_temple_complex_ra:building_static_params.spawn_delays
 unknown | building_temple_complex_seth:building_static_params.spawn_delays
 unknown | building_town_palace:building_static_params.type
 unknown | building_village_palace:building_static_params.type
-unknown | building_water_supply:building_static_params.type
-unknown | building_well:building_static_params.desirability_fancy
-unknown | building_well:building_static_params.range_radius
-unknown | building_well:building_static_params.type
-unknown | building_well:building_static_params.unnecessary_range_check
 unknown | city_overlay.title
 unknown | city_overlay.tooltip_base
 unknown | clouds_config:clouds_t::config_t.cloud_max_creation_timeout

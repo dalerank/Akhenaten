@@ -59,4 +59,6 @@ require buildings/house_apartment
 require buildings/house_residence
 require buildings/house_manor
 require buildings/house_estate
+require buildings/water_supply
+require buildings/well
 require console_commands

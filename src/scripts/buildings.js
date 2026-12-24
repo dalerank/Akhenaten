@@ -61,9 +61,7 @@ import building.bridge
 import building.dike
 import building.food_mill
 import building.industry_office
-import building.well
 import building.water_lift
-import building.water_supply
 import building.gatehouse_common
 import building.brick_gatehouse
 import building.mud_gatehouse
