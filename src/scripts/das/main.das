@@ -53,6 +53,11 @@ require figures/trade_caravan_walker
 require figures/sled
 require figures/hunter_walker
 require figures/hunter_spear
+require figures/fishing_boat
+require figures/ferry_boat
+require figures/transport_ship
+require figures/warship
+require figures/trade_ship
 require buildings/clay_pit
 require buildings/apothecary
 require buildings/dentist

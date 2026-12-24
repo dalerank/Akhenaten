@@ -68,22 +68,12 @@ public:
         e_order_max,
     };
 
-    struct order_t {
-        xstring key;
-        int8_t id;
-        int8_t text;
-    };
-
     FIGURE_METAINFO(FIGURE_WARSHIP, figure_warship)
     figure_warship(figure *f) : figure_impl(f) {}
     virtual figure_warship *dcast_warship() override { return this; }
 
     struct static_params : public figure_static_params {
-        std::unordered_map<xstring, order_t> orders_info;
-        int8_t missile_attack_value = 6;
-        int16_t missile_delay = 200;
         int16_t hunt_range = 228;
-        int16_t missile_range = 10;
         int16_t patrol_extra_range = 10;
         int16_t patrol_radius = 10;
         int16_t damaged_percent = 15;
@@ -171,11 +161,8 @@ public:
     void begin_kingdom_request(int event_id) { send_to_request(event_id); }
     void return_from_kingdom_request() { return_from_request(); }
 };
-ANK_CONFIG_STRUCT(figure_warship::order_t, id, text)
-ANK_CONFIG_STRUCT(figure_warship::static_params,
-    orders_info, missile_attack_value, missile_delay, hunt_range, missile_range, patrol_extra_range,
-    patrol_radius, damaged_percent, dock_wait_ticks, face_enemy_wait, face_enemy_range, ram_cooldown,
-    evade_ticks, evade_range, shoot_ticks, target_check_ticks, full_moves, full_steps, fatigue_ticks,
-    ram_fast_percent, score_loaded_transport, score_land_enemy, score_warship, score_transport,
-    escape_distance, fatigue_rest_interval, fatigue_grow_interval, fatigue_combat_interval,
-    fatigue_rest_amount)
+ANK_CONFIG_STRUCT(figure_warship::static_params, hunt_range, patrol_extra_range, patrol_radius, damaged_percent,
+  dock_wait_ticks, face_enemy_wait, face_enemy_range, ram_cooldown, evade_ticks, evade_range, shoot_ticks,
+  target_check_ticks, full_moves, full_steps, fatigue_ticks, ram_fast_percent, score_loaded_transport, score_land_enemy,
+  score_warship, score_transport, escape_distance, fatigue_rest_interval, fatigue_grow_interval,
+  fatigue_combat_interval, fatigue_rest_amount)

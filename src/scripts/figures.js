@@ -11,15 +11,10 @@ import figure.enemy_fast_sword
 import figure.enemy_spearman
 import figure.enemy_transport
 import figure.enemy_warship
-import figure.ferry_boat
-import figure.fishing_boat
 import figure.flotsam
 import figure.frog
 import figure.soldier
 import figure.tower_sentry
-import figure.trade_ship
-import figure.transport_ship
-import figure.warship
 
 // Spot offsets of the 16 figures of a formation, per layout (OG enemy_formation_layout_offsets, figure_data.c).
 // chariot_spots: the wider double line of chariot batalions (OG soldier_layout_offset).
