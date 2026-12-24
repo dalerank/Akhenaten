@@ -1,28 +1,40 @@
 #include "daScript/daScript.h"
 #include "daScript/ast/ast_handle.h"
 
+#include "building/building_bricklayers_guild.h"
 #include "building/building_garden.h"
 #include "building/building_impl.h"
 #include "building/building_stonemason_guild.h"
 #include "building/monument_mastaba_engine.h"
 #include "building/monuments.h"
+#include "city/buildings.h"
 #include "city/city_buildings.h"
+#include "city/city_resource.h"
 #include "das/das_types.h"
+#include "empire/empire.h"
 #include "figure/figure.h"
 #include "figuretype/figure_worker.h"
 
 MAKE_TYPE_FACTORY(building_static_params, building_static_params);
 MAKE_TYPE_FACTORY(animations_t, animations_t);
+DAS_BASE_BIND_ENUM_FACTORY(e_trade_status, "TradeStatus")
+DAS_BASE_BIND_ENUM_CAST(e_trade_status, "TradeStatus")
 
 namespace {
 
     struct das_civic_bindings {
-        static void stonemason_staff_tier(building_static_params& p, int32_t percent, int32_t figures) {
-            auto& tiers = static_cast<building_stonemason_guild::static_params&>(p).staff_tiers;
+        template <typename T>
+        static void staff_tier(building_static_params& p, int32_t percent, int32_t figures) {
+            auto& tiers = static_cast<typename T::static_params&>(p).staff_tiers;
             if (!tiers.full()) {
                 tiers.push_back({(uint8_t)percent, (uint8_t)figures});
             }
         }
+
+        static bool could_import_resource(e_resource r) { return empire().can_import_resource(r, false); }
+        static e_trade_status trade_status(e_resource r) { return city_resource().trade_status[r]; }
+        static int32_t city_stored(e_resource r) { return city_resource().stored(r); }
+        static int32_t count_total_industry(e_resource r) { return city_building_stats().count_industry_total(r); }
 
         static animations_t& garden_variants(building_static_params& p, int32_t size) {
             auto& garden = static_cast<building_garden::static_params&>(p);
@@ -72,9 +84,20 @@ void das_bind_civic(das::Module& module, das::ModuleLibrary& lib) {
     using B = das_civic_bindings;
     const auto read = SideEffects::accessExternal;
     const auto change = SideEffects::modifyArgumentAndExternal;
-    addExtern<DAS_BIND_FUN(B::stonemason_staff_tier)>(module, lib, "stonemason_staff_tier", SideEffects::modifyArgument,
-      "B::stonemason_staff_tier")
+    addExtern<DAS_BIND_FUN(B::staff_tier<building_stonemason_guild>)>(module, lib, "stonemason_staff_tier",
+      SideEffects::modifyArgument, "B::staff_tier<building_stonemason_guild>")
       ->args({"p", "percent", "figures"});
+    addExtern<DAS_BIND_FUN(B::staff_tier<building_bricklayers_guild>)>(module, lib, "bricklayer_staff_tier",
+      SideEffects::modifyArgument, "B::staff_tier<building_bricklayers_guild>")
+      ->args({"p", "percent", "figures"});
+    addExtern<DAS_BIND_FUN(B::could_import_resource)>(module, lib, "could_import_resource", read,
+      "B::could_import_resource")
+      ->args({"resource"});
+    addExtern<DAS_BIND_FUN(B::trade_status)>(module, lib, "trade_status", read, "B::trade_status")->args({"resource"});
+    addExtern<DAS_BIND_FUN(B::city_stored)>(module, lib, "city_stored", read, "B::city_stored")->args({"resource"});
+    addExtern<DAS_BIND_FUN(B::count_total_industry)>(module, lib, "count_total_industry", read,
+      "B::count_total_industry")
+      ->args({"resource"});
     addExtern<DAS_BIND_FUN(B::garden_variants), SimNode_ExtFuncCallRef>(module, lib, "garden_variants",
       SideEffects::modifyArgument, "B::garden_variants")
       ->args({"p", "size"});

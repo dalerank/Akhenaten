@@ -185,10 +185,18 @@ namespace {
         static bool editor_active() { return editor_is_active() != 0; }
         static int32_t count_buildings(e_building_type type) { return city_building_stats().count_total(type); }
 
-        static void preview_draw_blocked(das_planner_preview& p, das::int2 pixel, int32_t count) {
+        static void draw_footprint(das_planner_preview& p, das::int2 pixel, int32_t count, color mask) {
             for (int i = 0; p.ctx && i < count; i++) {
-                ghost_draw::draw_ground_tile(*p.ctx, vec2i{pixel.x, pixel.y} + VIEW_OFFSETS[i], COLOR_MASK_RED);
+                ghost_draw::draw_ground_tile(*p.ctx, vec2i{pixel.x, pixel.y} + VIEW_OFFSETS[i], mask);
             }
+        }
+
+        static void preview_draw_blocked(das_planner_preview& p, das::int2 pixel, int32_t count) {
+            draw_footprint(p, pixel, count, COLOR_MASK_RED);
+        }
+
+        static void preview_draw_allowed(das_planner_preview& p, das::int2 pixel, int32_t count) {
+            draw_footprint(p, pixel, count, COLOR_MASK_GREEN);
         }
 
         static void preview_draw_range(das_planner_preview& p, const tile2i& tile, int32_t size, int32_t radius) {
@@ -340,6 +348,8 @@ void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::count_buildings)>(module, lib, "count_buildings", read, "B::count_buildings")
       ->args({"type"});
     addExtern<DAS_BIND_FUN(B::preview_draw_blocked)>(module, lib, "draw_blocked", change, "B::preview_draw_blocked")
+      ->args({"p", "pixel", "count"});
+    addExtern<DAS_BIND_FUN(B::preview_draw_allowed)>(module, lib, "draw_allowed", change, "B::preview_draw_allowed")
       ->args({"p", "pixel", "count"});
     addExtern<DAS_BIND_FUN(B::preview_draw_range)>(module, lib, "draw_range", change, "B::preview_draw_range")
       ->args({"p", "tile", "size", "radius"});

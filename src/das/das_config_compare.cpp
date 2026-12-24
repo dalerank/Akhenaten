@@ -1,8 +1,10 @@
+#include "building/building_bazaar.h"
 #include "building/building_das.h"
 #include "building/building_farm.h"
 #include "building/building_granary.h"
 #include "building/building_house.h"
 #include "building/building_static_params.h"
+#include "building/building_stonemason_guild.h"
 #include "core/animation.h"
 #include "core/archive.h"
 #include "core/log.h"
@@ -23,6 +25,8 @@ namespace {
     using vec2i_list = decltype(building_granary::static_params::res_image_offsets);
     using farm_tile_list = decltype(building_farm::farm_params_t::tile_offsets);
     using month_list = decltype(building_farm::farm_params_t::month_harvest);
+    using pick_limits = decltype(building_bazaar::static_params::pick_food_below);
+    using staff_tier_list = decltype(building_stonemason_guild::static_params::staff_tiers);
     using figure_type_list = decltype(figure_constable::static_params::chased_animals);
     using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
 
@@ -53,14 +57,15 @@ namespace {
             return "[" + text + "]";
         }
 
-        void compare_corpse_frames(const corpse_frame_list& a, const corpse_frame_list& b, const std::string& path) {
+        template <typename T>
+        void compare_structs(const T& a, const T& b, const std::string& path) {
             for (size_t i = 0; i < std::max(a.size(), b.size()); i++) {
                 const std::string item = path + "[" + std::to_string(i) + "]";
                 if (i >= a.size() || i >= b.size()) {
                     report(item, i < a.size() ? "present" : "missing", i < b.size() ? "present" : "missing");
                     continue;
                 }
-                compare(config_reflect::reflect<plagued_corpse_frame_t>::info<>(), (const uint8_t*)&a[i],
+                compare(config_reflect::reflect<typename T::value_type>::template info<>(), (const uint8_t*)&a[i],
                   (const uint8_t*)&b[i], item);
             }
         }
@@ -144,7 +149,11 @@ namespace {
             } else if (type == typeid(figure_type_list)) {
                 compare_list(*(const figure_type_list*)a, *(const figure_type_list*)b, path);
             } else if (type == typeid(corpse_frame_list)) {
-                compare_corpse_frames(*(const corpse_frame_list*)a, *(const corpse_frame_list*)b, path);
+                compare_structs(*(const corpse_frame_list*)a, *(const corpse_frame_list*)b, path);
+            } else if (type == typeid(staff_tier_list)) {
+                compare_structs(*(const staff_tier_list*)a, *(const staff_tier_list*)b, path);
+            } else if (type == typeid(pick_limits)) {
+                compare_list(*(const pick_limits*)a, *(const pick_limits*)b, path);
             } else if (type == typeid(animations_t)) {
                 compare_map<animation_t>(((const animations_t*)a)->data, ((const animations_t*)b)->data, path);
             } else if (type == typeid(overlay_anims_t)) {

@@ -1,17 +1,26 @@
 #include "daScript/daScript.h"
 #include "daScript/ast/ast_handle.h"
 
+#include "building/building_artisans_guild.h"
+#include "building/building_bazaar.h"
 #include "building/building_brewery.h"
+#include "building/building_bridge.h"
+#include "building/building_burning_ruin.h"
 #include "building/building_conservatory.h"
 #include "building/building_farm.h"
 #include "building/building_ferry.h"
 #include "building/building_fishing_wharf.h"
+#include "building/building_food_mill.h"
 #include "building/building_granary.h"
+#include "building/building_guild_carpenters.h"
 #include "building/building_house.h"
+#include "building/building_industry_office.h"
 #include "building/building_irrigation_ditch.h"
 #include "building/building_jewels_workshop.h"
+#include "building/building_ship_bridge.h"
 #include "building/building_shipyard.h"
 #include "building/building_static_params.h"
+#include "building/building_water_lift.h"
 #include "city/labor_category.h"
 #include "core/animation.h"
 #include "core/image_groups.h"
@@ -33,6 +42,7 @@ using int8_list = svector<int8_t, 6>;
 using vec2i_list = decltype(building_granary::static_params::res_image_offsets);
 using farm_tile_list = decltype(building_farm::farm_params_t::tile_offsets);
 using month_list = decltype(building_farm::farm_params_t::month_harvest);
+using pick_limits = decltype(building_bazaar::static_params::pick_food_below);
 using figure_type_list = decltype(figure_constable::static_params::chased_animals);
 using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
 
@@ -45,6 +55,7 @@ MAKE_TYPE_FACTORY(int8_list, int8_list);
 MAKE_TYPE_FACTORY(vec2i_list, vec2i_list);
 MAKE_TYPE_FACTORY(farm_tile_list, farm_tile_list);
 MAKE_TYPE_FACTORY(month_list, month_list);
+MAKE_TYPE_FACTORY(pick_limits, pick_limits);
 MAKE_TYPE_FACTORY(figure_type_list, figure_type_list);
 MAKE_TYPE_FACTORY(corpse_frame_list, corpse_frame_list);
 MAKE_TYPE_FACTORY(animations_t, animations_t);
@@ -65,6 +76,15 @@ MAKE_TYPE_FACTORY(building_shipyard_static_params, building_shipyard::static_par
 MAKE_TYPE_FACTORY(building_ferry_static_params, building_ferry::static_params);
 MAKE_TYPE_FACTORY(building_farm_grain_static_params, building_farm_grain::static_params);
 MAKE_TYPE_FACTORY(building_irrigation_ditch_static_params, building_irrigation_ditch::static_params);
+MAKE_TYPE_FACTORY(building_bazaar_static_params, building_bazaar::static_params);
+MAKE_TYPE_FACTORY(building_food_mill_static_params, building_food_mill::static_params);
+MAKE_TYPE_FACTORY(building_industry_office_static_params, building_industry_office::static_params);
+MAKE_TYPE_FACTORY(building_low_bridge_static_params, building_low_bridge::static_params);
+MAKE_TYPE_FACTORY(building_ship_bridge_static_params, building_ship_bridge::static_params);
+MAKE_TYPE_FACTORY(building_water_lift_static_params, building_water_lift::static_params);
+MAKE_TYPE_FACTORY(building_carpenters_guild_static_params, building_carpenters_guild::static_params);
+MAKE_TYPE_FACTORY(building_artisans_guild_static_params, building_artisans_guild::static_params);
+MAKE_TYPE_FACTORY(building_burning_ruin_static_params, building_burning_ruin::static_params);
 
 namespace {
 
@@ -135,6 +155,10 @@ namespace {
             if (!list.full()) {
                 list.push_back(month);
             }
+        }
+
+        static void pick_limits_set(pick_limits& list, int32_t a, int32_t b, int32_t c, int32_t d) {
+            list = {(uint16_t)a, (uint16_t)b, (uint16_t)c, (uint16_t)d};
         }
 
         static void corpse_frames_add(corpse_frame_list& list, int32_t wait_ticks, int32_t frame) {
@@ -235,6 +259,10 @@ namespace das {
 
     struct MonthListAnnotation : ManagedStructureAnnotation<month_list, false, false> {
         MonthListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("month_list", ml) {}
+    };
+
+    struct PickLimitsAnnotation : ManagedStructureAnnotation<pick_limits, false, false> {
+        PickLimitsAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("pick_limits", ml) {}
     };
 
     struct FigureTypeListAnnotation : ManagedStructureAnnotation<figure_type_list, false, false> {
@@ -399,6 +427,7 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_custom<vec2i_list, Vec2iListAnnotation>();
     types.add_custom<farm_tile_list, FarmTileListAnnotation>();
     types.add_custom<month_list, MonthListAnnotation>();
+    types.add_custom<pick_limits, PickLimitsAnnotation>();
     types.add_custom<figure_type_list, FigureTypeListAnnotation>();
     types.add_custom<corpse_frame_list, CorpseFrameListAnnotation>();
     types.add_custom<animations_t, AnimationsAnnotation>();
@@ -435,6 +464,15 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_class_params<building_ferry>(types, "ferry");
     add_class_params<building_farm_grain>(types, "farm");
     add_class_params<building_irrigation_ditch>(types, "irrigation_ditch");
+    add_class_params<building_bazaar>(types, "bazaar");
+    add_class_params<building_food_mill>(types, "food_mill");
+    add_class_params<building_industry_office>(types, "industry_office");
+    add_class_params<building_low_bridge>(types, "low_bridge");
+    add_class_params<building_ship_bridge>(types, "ship_bridge");
+    add_class_params<building_water_lift>(types, "water_lift");
+    add_class_params<building_carpenters_guild>(types, "carpenters_guild");
+    add_class_params<building_artisans_guild>(types, "artisans_guild");
+    add_class_params<building_burning_ruin>(types, "burning_ruin");
 
     types.bind(config_reflect::reflect<figure_sound_t>::info<>());
     types.bind_figures();
@@ -471,6 +509,9 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(das_config_bindings::months_push)>(module, lib, "push", SideEffects::modifyArgument,
       "das_config_bindings::months_push")
       ->args({"list", "month"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::pick_limits_set)>(module, lib, "set", SideEffects::modifyArgument,
+      "das_config_bindings::pick_limits_set")
+      ->args({"list", "a", "b", "c", "d"});
     addExtern<DAS_BIND_FUN(das_config_bindings::corpse_frames_add)>(module, lib, "add", SideEffects::modifyArgument,
       "das_config_bindings::corpse_frames_add")
       ->args({"list", "wait_ticks", "frame"});
