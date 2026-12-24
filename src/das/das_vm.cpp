@@ -399,6 +399,18 @@ bool das_vm_t::figure_config(e_figure_type type, figure_static_params& params) {
     return true;
 }
 
+bool das_vm_t::building_preview(e_das_building_hook hook, e_building_type type, das_planner_preview& preview) {
+    if (!game || type >= BUILDING_MAX) {
+        return false;
+    }
+    das_game_t::hook_t& target = game->building_hooks[type][hook];
+    if (!target.function) {
+        return false;
+    }
+    game->call(target, &preview, "building preview", (int)type, 0);
+    return true;
+}
+
 int das_vm_t::run_file(pcstr path) {
     das_script script;
     if (!script.load(path, nullptr)) {

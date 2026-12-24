@@ -566,7 +566,9 @@ bool building_impl::add_resource(e_resource resource, int amount, figure_id fid)
 
     if (resource == RESOURCE_GOLD) {
         base.deben_storage = 0;
-        accept();
+        if (!das_hook(DAS_BUILDING_ADD_GOLD, amount, fid)) {
+            accept();
+        }
         return std::exchange(base.deben_storage, 0) > 0;
     }
 

@@ -1,0 +1,15 @@
+#pragma once
+
+#include "core/point.h"
+#include "core/vec2i.h"
+
+class build_planner;
+struct painter;
+
+struct das_planner_preview {
+    build_planner& planner;
+    painter* ctx;
+    tile2i tile;
+    vec2i pixel;
+    bool allow;
+};

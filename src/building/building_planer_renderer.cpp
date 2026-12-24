@@ -3,7 +3,9 @@
 #include "building_static_params.h"
 #include "building/construction/build_planner.h"
 #include "grid/water.h"
+#include "building/planner_preview.h"
 #include "city/city_buildings.h"
+#include "das/das_vm.h"
 #include "building/building.h"
 #include "game/undo.h"
 #include "grid/figure.h"
@@ -88,6 +90,11 @@ bool building_planer_renderer::is_need_flag(build_planner &planer, e_building_ne
 
 bool building_planer_renderer::ghost_allow_tile(build_planner &p, tile2i tile) const {
     bool result = !map_has_figure_at(tile);
+    das_planner_preview preview{p, p.draw_ctx, tile, {}, result};
+    if (das_vm().building_preview(DAS_BUILDING_GHOST_ALLOW_TILE, p.build_type, preview)) {
+        return preview.allow;
+    }
+
     const auto &params = building_static_params::get(p.build_type);
     const xstring event_name = js_helpers::es_hash_str(params.name, __func__).c_str();
     if (js_has_event_handlers(event_name)) {
@@ -145,6 +152,11 @@ void building_planer_renderer::ghost_blocked(build_planner &planer, painter &ctx
 }
 
 void building_planer_renderer::ghost_preview(build_planner &planer, painter &ctx, tile2i start, tile2i end, vec2i pixel) const {
+    das_planner_preview preview{planer, &ctx, end, pixel, true};
+    if (das_vm().building_preview(DAS_BUILDING_GHOST_PREVIEW, planer.build_type, preview)) {
+        return;
+    }
+
     const auto &params = building_static_params::get(planer.build_type);
     const xstring event_name = js_helpers::es_hash_str(params.name, __func__).c_str();
     if (js_has_event_handlers(event_name)) {
@@ -274,6 +286,11 @@ void building_planer_renderer::setup_preview_graphics(build_planner &planer) con
     }
     img_id += params.planner_update_rule.relative_orientation * planer.relative_orientation;
     planer.set_tiles_building(img_id, params.building_size);
+
+    das_planner_preview preview{planer, planer.draw_ctx, planer.end, {}, true};
+    if (das_vm().building_preview(DAS_BUILDING_SETUP_PREVIEW_GRAPHICS, planer.build_type, preview)) {
+        return;
+    }
 
     es_t(ghost_preview_ev{planer.start, planer.end, ghost_draw::end_pixel(planer), planer.in_progress}, params.name,
       __func__);

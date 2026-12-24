@@ -9,7 +9,11 @@ enum e_figure_drunkard_action {
     ACTION_12_DRUNKARD_CREATED_SOBER = 12,
     ACTION_13_DRUNKARD_ENTER_SENET_HOUSE = 13,
     ACTION_14_DRUNKARD_CREATED = 14,
+
+    ACTION_15_DRUNKARD_MAX
 };
+using e_figure_drunkard_action_tokens_t
+  = token_holder<e_figure_drunkard_action, ACTION_9_DRUNKARD_GOTO_SENET_HOUSE, ACTION_15_DRUNKARD_MAX>;
 
 class figure_drunkard : public figure_impl {
 public:

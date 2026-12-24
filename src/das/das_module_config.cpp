@@ -2,6 +2,7 @@
 #include "daScript/ast/ast_handle.h"
 
 #include "building/building_brewery.h"
+#include "building/building_conservatory.h"
 #include "building/building_house.h"
 #include "building/building_jewels_workshop.h"
 #include "building/building_static_params.h"
@@ -38,6 +39,7 @@ MAKE_TYPE_FACTORY(model_house, model_house);
 MAKE_TYPE_FACTORY(building_house_house_params_t, building_house::house_params_t);
 MAKE_TYPE_FACTORY(figure_sounds_t, figure_sounds_t);
 MAKE_TYPE_FACTORY(figure_sound_t, figure_sound_t);
+MAKE_TYPE_FACTORY(building_conservatory_static_params, building_conservatory::static_params);
 
 namespace {
 
@@ -332,6 +334,11 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(das_config_bindings::class_params<building_jewels_workshop>), SimNode_ExtFuncCallRef>(module,
       lib, "jewels_workshop", SideEffects::modifyArgument,
       "das_config_bindings::class_params<building_jewels_workshop>")
+      ->args({"p"});
+    types.bind(config_reflect::reflect<building_conservatory::static_params>::info<>());
+
+    addExtern<DAS_BIND_FUN(das_config_bindings::class_params<building_conservatory>), SimNode_ExtFuncCallRef>(module,
+      lib, "conservatory", SideEffects::modifyArgument, "das_config_bindings::class_params<building_conservatory>")
       ->args({"p"});
     addExtern<DAS_BIND_FUN(das_config_bindings::animation_set_internal_offset)>(module, lib, "set_internal_offset",
       SideEffects::modifyArgument, "das_config_bindings::animation_set_internal_offset")

@@ -14,6 +14,7 @@
 #include "js/js_register.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_water_carrier);
+const e_water_carrier_action_tokens_t ANK_CONFIG_ENUM(e_water_carrier_action_tokens);
 
 void figure_water_carrier::figure_before_action() {
     building* b = home();

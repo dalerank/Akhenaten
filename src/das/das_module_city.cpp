@@ -553,6 +553,9 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(total_buildings_served)>("total_buildings_served",
               "total_buildings_served");
             addField<DAS_BIND_MANAGED_FIELD(months_active)>("months_active", "months_active");
+            addField<DAS_BIND_MANAGED_FIELD(has_water_access)>("has_water_access", "has_water_access");
+            addField<DAS_BIND_MANAGED_FIELD(show_on_problem_overlay)>("show_on_problem_overlay",
+              "show_on_problem_overlay");
         }
     };
 
@@ -593,6 +596,10 @@ const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
   {"add_resource", 2},
   {"planner_needs", 0, "building_planner_need_rule"},
   {"consume_food_weekly", 0},
+  {"add_gold", 2},
+  {"ghost_preview", 0, "PlannerPreview"},
+  {"ghost_allow_tile", 0, "PlannerPreview"},
+  {"setup_preview_graphics", 0, "PlannerPreview"},
 }};
 
 const das_es_kind das_figure_es = {0, "figure", "Figure", "f", "type", "types", "FIGURE_", FIGURE_MAX,
@@ -1403,6 +1410,7 @@ public:
         addConstant(*this, "MAX_BUILDINGS", (int32_t)MAX_BUILDINGS);
         addConstant(*this, "TERRAIN_WATER", (int32_t)TERRAIN_WATER);
         addConstant(*this, "TERRAIN_DIKE", (int32_t)TERRAIN_DIKE);
+        addConstant(*this, "TERRAIN_ROAD", (int32_t)TERRAIN_ROAD);
         addConstant(*this, "TERRAIN_GROUNDWATER", (int32_t)TERRAIN_GROUNDWATER);
         addConstant(*this, "TERRAIN_FOUNTAIN_RANGE", (int32_t)TERRAIN_FOUNTAIN_RANGE);
         addConstant(*this, "TERRAIN_FLOODPLAIN", (int32_t)TERRAIN_FLOODPLAIN);
@@ -1557,6 +1565,7 @@ public:
         bind_industry(lib);
         das_bind_config(*this, lib);
         das_bind_city_state(*this, lib);
+        das_bind_buildings(*this, lib);
         das_bind_console(*this, lib);
         das_bind_gatherers(*this, lib);
         das_bind_civic(*this, lib);

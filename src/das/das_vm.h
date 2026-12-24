@@ -13,6 +13,7 @@ class figure;
 struct building_static_params;
 struct building_planner_need_rule;
 struct figure_static_params;
+struct das_planner_preview;
 
 enum e_das_figure_hook : uint8_t {
     DAS_FIGURE_CREATE,
@@ -51,6 +52,10 @@ enum e_das_building_hook : uint8_t {
     DAS_BUILDING_ADD_RESOURCE,
     DAS_BUILDING_PLANNER_NEEDS,
     DAS_BUILDING_CONSUME_FOOD_WEEKLY,
+    DAS_BUILDING_ADD_GOLD,
+    DAS_BUILDING_GHOST_PREVIEW,
+    DAS_BUILDING_GHOST_ALLOW_TILE,
+    DAS_BUILDING_SETUP_PREVIEW_GRAPHICS,
 
     DAS_BUILDING_HOOKS
 };
@@ -70,6 +75,7 @@ struct das_vm_t {
     void building_planner_needs(e_building_type type, building_planner_need_rule& needs);
     bool has_figure_config(e_figure_type type) const;
     bool figure_config(e_figure_type type, figure_static_params& params);
+    bool building_preview(e_das_building_hook hook, e_building_type type, das_planner_preview& preview);
     int config_compare(pcstr name);
     int run_file(pcstr path);
     void console_call(pcstr name, console_args& args, console_output& out);

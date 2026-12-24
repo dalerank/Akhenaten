@@ -8,6 +8,7 @@
 #include "grid/routing/routing.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_drunkard);
+const e_figure_drunkard_action_tokens_t ANK_CONFIG_ENUM(e_figure_drunkard_action_tokens);
 
 void figure_drunkard::figure_before_action() {
     building *b = home();

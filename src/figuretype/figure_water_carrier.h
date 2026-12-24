@@ -6,7 +6,11 @@ enum e_water_carrier_action {
     ACTION_72_WATER_CARRIER_ROAMING = 72,
     ACTION_73_WATER_CARRIER_RETURNING = 73,
     ACTION_150_WATER_CARRIER_ATTACKED = 150,
+
+    ACTION_151_WATER_CARRIER_MAX
 };
+using e_water_carrier_action_tokens_t
+  = token_holder<e_water_carrier_action, ACTION_72_WATER_CARRIER_ROAMING, ACTION_151_WATER_CARRIER_MAX>;
 
 class figure_water_carrier : public figure_impl {
 public:

@@ -1,6 +1,7 @@
 #include "daScript/daScript.h"
 
 #include "building/building.h"
+#include "city/labor_category.h"
 #include "core/log.h"
 #include "core/tokenum.h"
 #include "das/das_types.h"
@@ -206,6 +207,14 @@ namespace {
 void das_bind_enums(das::Module& module) {
     das_enums_t& enums = das_enums_t::instance();
     enums.module = &module;
+
+    static const e_labor_category_tokens_t labor_tokens;
+    std::vector<token> labor_categories = {{"LABOR_CATEGORY_NONE", LABOR_CATEGORY_NONE}};
+    labor_categories.insert(labor_categories.end(), labor_tokens.values.begin(),
+      labor_tokens.values.begin() + e_labor_category_tokens_t::N);
+    enums.add(typeid(e_labor_category), "e_labor_category", (int)sizeof(e_labor_category),
+      std::is_signed_v<std::underlying_type_t<e_labor_category>>, labor_categories);
+
     for (config::EnumIterator* s = config::EnumIterator::tail; s; s = s->next) {
         s->func({&das_enums_t::ignore_flat, &das_enums_t::table});
     }
@@ -217,7 +226,8 @@ void das_bind_enums(das::Module& module) {
     const std::vector<token> slots
       = {{"BUILDING_SLOT_SERVICE", BUILDING_SLOT_SERVICE}, {"BUILDING_SLOT_CARTPUSHER", BUILDING_SLOT_CARTPUSHER},
         {"BUILDING_SLOT_LABOR_SEEKER", BUILDING_SLOT_LABOR_SEEKER},
-        {"BUILDING_SLOT_MARKET_BUYER_2", BUILDING_SLOT_MARKET_BUYER_2}, {"BUILDING_SLOT_HUNTER", BUILDING_SLOT_HUNTER}};
+        {"BUILDING_SLOT_MARKET_BUYER_2", BUILDING_SLOT_MARKET_BUYER_2}, {"BUILDING_SLOT_HUNTER", BUILDING_SLOT_HUNTER},
+        {"BUILDING_SLOT_JUGGLER", BUILDING_SLOT_JUGGLER}, {"BUILDING_SLOT_DRUNKARD", BUILDING_SLOT_DRUNKARD}};
     enums.add(typeid(e_building_slot), "e_building_slot", (int)sizeof(e_building_slot),
       std::is_signed_v<std::underlying_type_t<e_building_slot>>, slots);
     enums.module = nullptr;

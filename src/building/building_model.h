@@ -49,7 +49,7 @@ namespace buildings {
             building_static_params &base = building_static_params::ref(TYPE);
 
             if (das_vm().has_building_config(TYPE)) {
-                base = building_static_params{};
+                static_params() = typename T::static_params{};
                 base.name = CLSID;
                 base.type = TYPE;
                 das_vm().building_config(TYPE, base);
