@@ -13,10 +13,14 @@ struct Waterside : BuildingBase {
         }
     }
 
-    function highlight_waypoints() {
-        b.base_highlight_waypoints()
+    function highlight_access_tiles() {
         b.water_access_tile(0).highlight(HighlightMode.green)
         b.water_access_tile(1).highlight(HighlightMode.green)
+    }
+
+    function highlight_waypoints() {
+        b.base_highlight_waypoints()
+        self.highlight_access_tiles()
     }
 }
 

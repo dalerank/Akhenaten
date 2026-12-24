@@ -38,10 +38,3 @@ void map_bridge_grids_restore();
 
 // After loading original / old saves: WATER + sprite 1..15 → bridge_part, type 0.
 void map_bridge_migrate_from_sprite();
-
-// Resolve bridge_styles[].type text alias → numeric index (0 if unknown).
-uint16_t bridge_style_index(pcstr type);
-// First image id for bridge_styles entry with matching index; falls back to GROUP_BUILDING_BRIDGE.
-int bridge_style_image_base(uint16_t type);
-// Look up parts[] draw: img offset from base + pixel pos. Falls back to C3 defaults.
-bool bridge_style_part_draw(uint16_t type, int part, int &img_offset, vec2i &pos);

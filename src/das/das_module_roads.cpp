@@ -1,6 +1,7 @@
 #include "daScript/daScript.h"
 #include "daScript/ast/ast_handle.h"
 
+#include "building/building_bridge.h"
 #include "building/building_garden.h"
 #include "building/building_irrigation_ditch.h"
 #include "building/construction/build_planner.h"
@@ -10,6 +11,7 @@
 #include "city/city_finance.h"
 #include "core/calc.h"
 #include "core/image_groups.h"
+#include "core/image_ids.h"
 #include "das/das_types.h"
 #include "game/undo.h"
 #include "graphics/image.h"
@@ -22,7 +24,12 @@
 #include "grid/terrain.h"
 #include "grid/tiles.h"
 
+MAKE_TYPE_FACTORY(building_static_params, building_static_params);
 MAKE_TYPE_FACTORY(PlannerPreview, das_planner_preview);
+DAS_BASE_BIND_ENUM_FACTORY(e_bridge_part, "BridgePart")
+DAS_BASE_BIND_ENUM_CAST(e_bridge_part, "BridgePart")
+DAS_BASE_BIND_ENUM_FACTORY(e_pack, "Pack")
+DAS_BASE_BIND_ENUM_CAST(e_pack, "Pack")
 DAS_BASE_BIND_ENUM_FACTORY(e_routed_mode, "RoutedMode")
 DAS_BASE_BIND_ENUM_CAST(e_routed_mode, "RoutedMode")
 
@@ -46,6 +53,23 @@ namespace {
             p.planner.preview_path.push_back(copy(tile));
         }
         static void preview_path_clear(das_planner_preview& p) { p.planner.preview_path.clear(); }
+
+        static int32_t add_bridge_style(building_static_params& p, e_pack pack, int32_t id) {
+            auto& styles = static_cast<building_low_bridge::static_params&>(p).styles;
+            if (styles.full()) {
+                return -1;
+            }
+            styles.push_back({image_desc{(int16_t)pack, (int16_t)id, 0}});
+            return (int32_t)styles.size() - 1;
+        }
+
+        static void bridge_part(building_static_params& p, int32_t style, e_bridge_part part, int32_t image,
+          das::int2 pos) {
+            auto& styles = static_cast<building_low_bridge::static_params&>(p).styles;
+            if (style >= 0 && style < (int32_t)styles.size() && !styles[style].parts.full()) {
+                styles[style].parts.push_back({part, (uint8_t)image, {pos.x, pos.y}});
+            }
+        }
 
         static bool tile_has_terrain(const tile2i& tile, int32_t mask) { return map_terrain_is(tile, mask); }
         static void tile_add_terrain(const tile2i& tile, int32_t mask) { map_terrain_add(tile, mask); }
@@ -175,6 +199,11 @@ void das_bind_roads(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"tile"});
     addExtern<DAS_BIND_FUN(B::dirt_road_image)>(module, lib, "dirt_road_image", read, "B::dirt_road_image");
 
+    addExtern<DAS_BIND_FUN(B::add_bridge_style)>(module, lib, "add_bridge_style", SideEffects::modifyArgument,
+      "B::add_bridge_style")
+      ->args({"p", "pack", "id"});
+    addExtern<DAS_BIND_FUN(B::bridge_part)>(module, lib, "bridge_part", SideEffects::modifyArgument, "B::bridge_part")
+      ->args({"p", "style", "part", "image", "pos"});
     addExtern<DAS_BIND_FUN(B::find_build_route)>(module, lib, "find_build_route", write, "B::find_build_route")
       ->args({"mode", "start"});
     addExtern<DAS_BIND_FUN(B::place_routed)>(module, lib, "place_routed", write, "B::place_routed")

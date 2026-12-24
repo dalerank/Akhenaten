@@ -337,9 +337,9 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/das/buildings/road.das</code>, <code>src/scripts/building/config.js</code></summary>
+          <summary>Building config — <code>src/scripts/das/buildings/road.das</code>, <code>plaza.das</code></summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/das/buildings/road.das</span> holds the config and the drag construction of the road; the part shared with the irrigation ditch is in <code>routed.das</code>. <span class="file-ref">src/scripts/building/config.js</span> defines <code>building_plaza</code>. The Roadblock config is documented on the <a href="roadblock.html">Roadblock page</a>.</p>
+            <p><span class="file-ref">src/scripts/das/buildings/road.das</span> holds the config and the drag construction of the road; the part shared with the irrigation ditch is in <code>routed.das</code>. <span class="file-ref">src/scripts/das/buildings/plaza.das</span> holds the config of the plaza. The Roadblock config is documented on the <a href="roadblock.html">Roadblock page</a>.</p>
             <pre><code><span class="kw">function</span> <span class="fn">routed_config</span>(<span class="kw">var</span> p : building_static_params) {
     <span class="kw">with</span> (p) {
         animations.preview = Anim(pack = Pack.terrain, id = <span class="num">33</span>)
@@ -352,18 +352,24 @@
 
 cost.set(<span class="num">1</span>, <span class="num">2</span>, <span class="num">5</span>, <span class="num">10</span>, <span class="num">15</span>)    <span class="cmt">// VE · Easy · Normal · Hard · VH</span>
 
-<span class="kw">building_plaza</span> {
-  <span class="kw">animations</span> {
-    <span class="kw">preview</span> : { pack:<span class="ty">PACK_GENERAL</span>, id:<span class="num">168</span> }
-    <span class="kw">base</span>    : { pack:<span class="ty">PACK_GENERAL</span>, id:<span class="num">168</span> }
-  },
-  <span class="kw">planner_update_rule</span> { <span class="kw">is_draggable</span> : <span class="kw">true</span> }
-  <span class="kw">fire_proof</span>      : <span class="kw">true</span>
-  <span class="kw">damage_proof</span>    : <span class="kw">true</span>
-  <span class="kw">meta</span>            : { help_id: <span class="num">80</span>, text_id: <span class="num">137</span> }
-  <span class="kw">building_size</span>   : <span class="num">1</span>
-  <span class="kw">cost</span>            : [ <span class="num">3</span>, <span class="num">5</span>, <span class="num">10</span>, <span class="num">15</span>, <span class="num">20</span> ]
-  <span class="kw">desirability</span>    : { value[<span class="num">4</span>], step[<span class="num">1</span>], step_size[<span class="num">-2</span>], range[<span class="num">2</span>] }
+[building(type=plaza)]
+<span class="kw">struct</span> <span class="fn">Plaza</span> : BuildingBase {
+    <span class="kw">function</span> <span class="fn">config</span>(<span class="kw">var</span> p : building_static_params) {
+        <span class="kw">with</span> (p) {
+            animations.preview = Anim(pack = Pack.general, id = <span class="num">168</span>)
+            animations.base = Anim(pack = Pack.general, id = <span class="num">168</span>)
+            planner_update_rule.is_draggable = <span class="kw">true</span>
+            fire_proof = <span class="kw">true</span>
+            damage_proof = <span class="kw">true</span>
+            meta.text_id = <span class="num">137</span>
+            building_size = <span class="num">1</span>
+            cost.set(<span class="num">3</span>, <span class="num">5</span>, <span class="num">10</span>, <span class="num">15</span>, <span class="num">20</span>)
+            desirability.value.set(<span class="num">4</span>)
+            desirability.step.set(<span class="num">1</span>)
+            desirability.step_size.set(<span class="num">-2</span>)
+            desirability.radius.set(<span class="num">2</span>)
+        }
+    }
 }</code></pre>
           </div>
         </details>

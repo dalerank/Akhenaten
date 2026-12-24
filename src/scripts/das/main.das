@@ -107,4 +107,7 @@ require buildings/farms
 require buildings/bazaar
 require buildings/food_mill
 require buildings/industry_office
+require buildings/bridges
+require buildings/water_lift
+require buildings/dike
 require console_commands

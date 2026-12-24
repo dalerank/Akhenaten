@@ -1,125 +1,13 @@
 #include "bridge_grid.h"
 #include "grid/bridge_grid_chunks.h"
 
-#include "core/svector.h"
-#include "core/vec2i.h"
-#include "core/xstring.h"
-#include "core/image_ids.h"
-#include "core/image_desc.h"
-#include "core/image_groups.h"
 #include "grid/grid.h"
 #include "grid/sprite.h"
 #include "grid/terrain.h"
 #include "io/io_buffer.h"
 #include "js/js_register.h"
 
-#include <unordered_map>
-
 const e_bridge_part_tokens_t ANK_CONFIG_ENUM(e_bridge_part_tokens);
-
-
-struct bridge_part_draw_t {
-    int part = 0;
-    int img = 0;
-    vec2i pos;
-};
-
-struct bridge_style_t {
-    uint16_t index = 0;
-    xstring type;
-    image_desc desc;
-    svector<bridge_part_draw_t, 16> parts;
-};
-
-static svector<bridge_style_t, 16> g_bridge_styles;
-static std::unordered_map<xstring, uint16_t> g_bridge_style_by_type;
-
-// Julius/C3 defaults if a style has no parts[] entry for this frame.
-static bool bridge_part_draw_fallback(int part, int &img_offset, vec2i &pos) {
-    switch ((e_bridge_part)part) {
-    case BRIDGE_PART_RAMP_DIR_0: img_offset = 5; pos = {0, -20}; return true;
-    case BRIDGE_PART_RAMP_DIR_2: img_offset = 0; pos = {-1, -8}; return true;
-    case BRIDGE_PART_RAMP_DIR_4: img_offset = 3; pos = {0, -8}; return true;
-    case BRIDGE_PART_RAMP_DIR_6: img_offset = 2; pos = {7, -20}; return true;
-    case BRIDGE_PART_MID_NE_SW: img_offset = 4; pos = {0, -21}; return true;
-    case BRIDGE_PART_MID_NW_SE: img_offset = 1; pos = {5, -21}; return true;
-    case BRIDGE_PART_NONE:
-    case BRIDGE_PART_MAX:
-    default:
-        return false;
-    }
-}
-
-void ANK_REGISTER_CONFIG_ITERATOR(config_load_bridge_styles) {
-    g_bridge_styles.clear();
-    g_bridge_style_by_type.clear();
-    g_config_arch.r_array("bridge_styles", [] (archive arch) {
-        bridge_style_t style;
-        style.index = (uint16_t)arch.r_int("index");
-        style.type = arch.r_string("type");
-
-        if (!arch.r_desc_impl(style.desc) || !style.desc.valid()) {
-            style.desc.pack = (int16_t)arch.r_int("pack");
-            style.desc.id = (int16_t)arch.r_int("id");
-            style.desc.offset = (int16_t)arch.r_int("offset");
-        }
-        if (!style.desc.valid()) {
-            return;
-        }
-
-        arch.r_array("parts", [&] (archive part_arch) {
-            bridge_part_draw_t part;
-            part.part = part_arch.r_int("part");
-            part.img = part_arch.r_int("img");
-            part.pos = part_arch.r_vec2i("pos");
-            if (part.part > 0) {
-                style.parts.push_back(part);
-            }
-        });
-
-        g_bridge_styles.push_back(style);
-        if (!style.type.empty()) {
-            g_bridge_style_by_type[style.type] = style.index;
-        }
-    });
-}
-
-uint16_t bridge_style_index(pcstr type) {
-    if (!type || !*type) {
-        return 0;
-    }
-    auto it = g_bridge_style_by_type.find(type);
-    if (it != g_bridge_style_by_type.end()) {
-        return it->second;
-    }
-    return 0;
-}
-
-int bridge_style_image_base(uint16_t type) {
-    for (auto &style : g_bridge_styles) {
-        if (style.index == type && style.desc.valid()) {
-            return style.desc.tid();
-        }
-    }
-    return image_id_from_group(GROUP_BUILDING_BRIDGE);
-}
-
-bool bridge_style_part_draw(uint16_t type, int part, int &img_offset, vec2i &pos) {
-    for (const auto &style : g_bridge_styles) {
-        if (style.index != type) {
-            continue;
-        }
-        for (const auto &p : style.parts) {
-            if (p.part == part) {
-                img_offset = p.img;
-                pos = p.pos;
-                return true;
-            }
-        }
-        break;
-    }
-    return bridge_part_draw_fallback(part, img_offset, pos);
-}
 
 int map_bridge_part_at(int grid_offset) {
     return grids().get(e_grid_id::bridge_part).get(grid_offset);

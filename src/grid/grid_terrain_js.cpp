@@ -276,11 +276,6 @@ void __map_property_clear_constructing_and_deleted() {
 }
 ANK_FUNCTION(__map_property_clear_constructing_and_deleted)
 
-void __map_highlight_set(tile2i tile, int mode) {
-    map_highlight_set(tile, (e_highlight_mode)mode);
-}
-ANK_FUNCTION_2(__map_highlight_set)
-
 int __map_is_highlighted(tile2i tile) {
     return (int)map_is_highlighted(tile);
 }

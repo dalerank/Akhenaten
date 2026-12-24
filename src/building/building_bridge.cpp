@@ -28,6 +28,15 @@ int bridge_span_min_length(bool is_ship_bridge) {
     return v > 0 ? v : 2;
 }
 
+const bridge_part_draw_t* bridge_style_t::find(int part) const {
+    for (const bridge_part_draw_t& draw : parts) {
+        if (draw.part == part) {
+            return &draw;
+        }
+    }
+    return nullptr;
+}
+
 static void enqueue_bridge_image(painter &ctx, int image_id, vec2i pixel, color color_mask) {
     auto& command = render_queue().push(ctx, render_command_t::ert_generic);
     command.image_id = image_id;
@@ -59,12 +68,16 @@ void city_draw_bridge_tile(painter &ctx, int x, int y, int bridge_sprite_id, col
         return;
     }
 
-    int img_offset = 0;
-    vec2i pos;
-    if (!bridge_style_part_draw(bridge_type, bridge_sprite_id, img_offset, pos)) {
+    const auto& styles = building_low_bridge::current_params().styles;
+    if (bridge_type >= styles.size()) {
         return;
     }
 
-    const int image_id = bridge_style_image_base(bridge_type) + img_offset;
-    enqueue_bridge_image(ctx, image_id, {x + pos.x, y + pos.y}, color_mask);
+    const bridge_style_t& style = styles[bridge_type];
+    const bridge_part_draw_t* draw = style.find(bridge_sprite_id);
+    if (!draw) {
+        return;
+    }
+
+    enqueue_bridge_image(ctx, style.desc.tid() + draw->img, {x + draw->pos.x, y + draw->pos.y}, color_mask);
 }

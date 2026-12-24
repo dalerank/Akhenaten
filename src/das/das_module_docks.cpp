@@ -20,10 +20,17 @@ DAS_BASE_BIND_ENUM_CAST(e_highlight_mode, "HighlightMode")
 namespace {
 
     struct das_dock_bindings {
-        static tile2i building_water_access_tile(building& b, int32_t index) {
-            const water_access_tiles tiles = b.dcast()->get_water_access_tiles();
+        static tile2i access_point(const water_access_tiles& tiles, int32_t index) {
             const tile2i& tile = index == 0 ? tiles.point_a : tiles.point_b;
             return tile2i(tile.x(), tile.y());
+        }
+
+        static tile2i building_water_access_tile(building& b, int32_t index) {
+            return access_point(b.dcast()->get_water_access_tiles(), index);
+        }
+
+        static tile2i building_water_output_tile(building& b, int32_t index) {
+            return access_point(b.dcast()->get_water_output_tiles(), index);
         }
 
         static figure* valid_figure(int32_t id) {
@@ -64,6 +71,9 @@ void das_bind_docks(das::Module& module, das::ModuleLibrary& lib) {
     const auto change = SideEffects::modifyArgumentAndExternal;
     addExtern<DAS_BIND_FUN(B::building_water_access_tile), SimNode_ExtFuncCallAndCopyOrMove>(module, lib,
       "water_access_tile", read, "B::building_water_access_tile")
+      ->args({"b", "index"});
+    addExtern<DAS_BIND_FUN(B::building_water_output_tile), SimNode_ExtFuncCallAndCopyOrMove>(module, lib,
+      "water_output_tile", read, "B::building_water_output_tile")
       ->args({"b", "index"});
     addExtern<DAS_BIND_FUN(B::building_slot_figure)>(module, lib, "slot_figure", read, "B::building_slot_figure")
       ->args({"b", "slot"});
