@@ -2,7 +2,6 @@
 #include "graphics/view/zoom.h"
 #include "graphics/image.h"
 #include "graphics/painter.h"
-#include "core/hvector.h"
 #include "core/profiler.h"
 #include "core/point.h"
 #include "js/js_game.h"
@@ -85,13 +84,3 @@ vec2i __camera_tile_to_screen(vec2i tile) {
     return camera().tile_to_screen(tile2i(tile.x, tile.y));
 }
 ANK_FUNCTION_1(__camera_tile_to_screen);
-
-hvector<vec2i, 256> __camera_tile_range_pixels(tile2i tile, int size, int radius) {
-    hvector<vec2i, 256> pixels;
-    painter ctx = make_painter();
-    camera().foreach_tile_in_range(ctx, tile.grid_offset(), size, radius,
-      [&pixels](vec2i, tile2i point, painter&) { pixels.push_back(camera().lookup_tile_to_pixel(point)); });
-
-    return pixels;
-}
-ANK_FUNCTION_3(__camera_tile_range_pixels);

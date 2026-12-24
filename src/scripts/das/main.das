@@ -104,4 +104,7 @@ require buildings/wharves
 require buildings/shipyard
 require buildings/ferry
 require buildings/farms
+require buildings/bazaar
+require buildings/food_mill
+require buildings/industry_office
 require console_commands

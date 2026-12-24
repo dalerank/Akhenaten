@@ -23,7 +23,6 @@ city_planner = extend(__city_planner, {
     draw_flat_tiles: __city_planner_draw_flat_tiles
     draw_flat_tile: __city_planner_draw_flat_tile
     draw_isometric_ghost: __city_planner_draw_isometric_ghost
-    draw_overlay_tile: __city_planner_draw_overlay_tile
     draw_tile_graphics_array: __city_planner_draw_tile_graphics_array
     init_tiles: __city_planner_init_tiles
     update_tiles_building: __city_planner_update_tiles_building

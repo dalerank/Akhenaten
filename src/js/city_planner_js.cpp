@@ -154,12 +154,6 @@ void __city_planner_draw_isometric_ghost(vec2i pixel, int image_id, color color_
 }
 ANK_FUNCTION_3(__city_planner_draw_isometric_ghost);
 
-void __city_planner_draw_overlay_tile(vec2i pixel, int image_id, color color_mask, float scale) {
-    painter ctx = planner_painter();
-    ghost_draw::draw_overlay_tile(ctx, image_id, pixel, color_mask, scale);
-}
-ANK_FUNCTION_4(__city_planner_draw_overlay_tile);
-
 void __city_planner_draw_flat_tile(vec2i pixel, color color_mask) {
     painter ctx = planner_painter();
     ghost_draw::draw_ground_tile(ctx, pixel, color_mask);
