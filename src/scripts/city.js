@@ -201,7 +201,6 @@ city {
     yards_stored : __city_yards_stored
     yards_stored_staffed : __city_yards_stored_staffed
     granary_stored : __city_granary_stored
-    building_is_temple : __city_building_is_temple
     building_is_tax_collector : __city_building_is_tax_collector
     count_active_buildings : __city_count_active_buildings
     count_total_buildings : __city_count_total_buildings
@@ -367,11 +366,6 @@ city.get_formation = function(formation_id) {
 }
 
 
-
-city.get_random_house = function() {
-    var building_id = __city_get_random_house_id()
-    return city.get_house(building_id)
-}
 
 city.get_house_model = function(level) {
     return {

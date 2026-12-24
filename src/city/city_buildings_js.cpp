@@ -130,12 +130,6 @@ int __city_count_total_buildings(int btype) {
 }
 ANK_FUNCTION_1(__city_count_total_buildings);
 
-bool __city_building_is_temple(int bid) {
-    building *b = building_get(bid);
-    return b && b->is_temple();
-}
-ANK_FUNCTION_1(__city_building_is_temple);
-
 void __city_set_advisor_available(int advisor, int available) {
     city_advisors().set_advisor_available((e_advisor)advisor, (e_availability)available);
 }
@@ -161,23 +155,6 @@ bool __city_building_is_tax_collector(int bid) {
     return b && b->is_tax_collector();
 }
 ANK_FUNCTION_1(__city_building_is_tax_collector)
-
-int __city_get_random_house_id() {
-    hvector<building_id, 128> houses;
-    buildings_valid_do([&] (building &b) {
-        auto house = b.dcast_house();
-        if (house && house->house_population() > 0) {
-            houses.push_back(b.id);
-        }
-    });
-
-    if (houses.empty()) {
-        return 0;
-    }
-
-    return houses[rand() % houses.size()];
-}
-ANK_FUNCTION(__city_get_random_house_id)
 
 int __building_at(int x, int y) {
     return map_building_at(tile2i(x, y));

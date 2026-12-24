@@ -1,13 +1,11 @@
 #include "js_game.h"
 
 #include "building/building.h"
-#include "building/building_dock.h"
 #include "building/construction/build_planner.h"
 #include "building/construction/routed.h"
 #include "core/calc.h"
 #include "core/profiler.h"
 #include "graphics/painter.h"
-#include "game/undo.h"
 #include "graphics/image.h"
 #include "graphics/view/view.h"
 #include "grid/building.h"
@@ -196,11 +194,6 @@ int __map_adjust_building_determine_orientation(tile2i tile, int size, int adjus
 }
 ANK_FUNCTION_5(__map_adjust_building_determine_orientation);
 
-bool __map_tile_is_connected_to_open_water(tile2i tile) {
-    return map_tile_is_connected_to_open_water(tile);
-}
-ANK_FUNCTION_1(__map_tile_is_connected_to_open_water);
-
 tile2i __map_tile_shift_offset(tile2i tile, int offset) {
     return tile.shifted(offset);
 }
@@ -230,11 +223,6 @@ int __calc_general_direction(tile2i from, tile2i to) {
     return calc_general_direction(from, to);
 }
 ANK_FUNCTION_2(__calc_general_direction);
-
-void __game_undo_restore_map(int include_properties) {
-    game_undo_restore_map(include_properties);
-}
-ANK_FUNCTION_1(__game_undo_restore_map);
 
 bool __map_routing_calculate_distances_for_building(int mode, tile2i tile) {
     return routing().calculate_distances_for_building((e_routed_mode)mode, tile);

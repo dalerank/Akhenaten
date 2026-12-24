@@ -64,11 +64,6 @@ building_bazaar {
   }
 }
 
-[es=(building_bazaar, draw_usable_paths)]
-function building_bazaar_draw_usable_paths(ev) {
-    city.get_building(ev.bid).draw_usable_paths()
-}
-
 [es=event_player_bazaar_accept_none]
 function building_bazaar_on_player_accept_none(ev) {
     city.get_bazaar(ev.bid).unaccept_all_goods()

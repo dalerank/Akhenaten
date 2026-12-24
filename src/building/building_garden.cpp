@@ -7,7 +7,6 @@
 #include "grid/image.h"
 #include "grid/gardens.h"
 #include "grid/building_tiles.h"
-#include "js/js_game.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_garden);
 
@@ -41,11 +40,6 @@ bool area_is_bare_garden(tile2i tile, int size) {
 bool building_garden::can_place_on_tile(tile2i tile) {
     return ((uint32_t)map_terrain_get(tile) & og_terrain_not_empty) == 0 && city_fog_of_war().is_explored(tile);
 }
-
-bool __building_garden_can_place_on_tile(tile2i tile) {
-    return building_garden::can_place_on_tile(tile);
-}
-ANK_FUNCTION_1(__building_garden_can_place_on_tile)
 
 void building_garden::set_image(int grid_offset) {
     if (!map_terrain_is(grid_offset, TERRAIN_GARDEN) || map_terrain_is(grid_offset, TERRAIN_ELEVATION | TERRAIN_ACCESS_RAMP)) {

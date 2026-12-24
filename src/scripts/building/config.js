@@ -310,27 +310,6 @@ building_plaza {
   }
 }
 
-building_marble_quarry {
-  animations {
-    preview { pack:PACK_GENERAL, id:197 },
-    base { pack:PACK_GENERAL, id:197 },
-    work { pos : [54, 15], pack:PACK_SPR_AMBIENT, id:49, max_frames: 16 }
-  }
-  meta { text_id:118, help_link:"message_building_stone_quarries" }
-  labor_category : LABOR_CATEGORY_INDUSTRY_COMMERCE,
-  cost[ 15, 30, 50, 80, 150 ]
-  desirability { value[-6], step[1], step_size[1], radius[6] }
-  laborers[12]
-  fire_risk[0]
-  damage_risk[1]
-
-  flags {
-    is_extractor: true
-    is_industry: true
-    work_anim: true
-  }
-}
-
 building_strong_gatehouse = {
   animations : {
     preview : { pack:PACK_GENERAL, id:218 },

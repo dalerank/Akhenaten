@@ -17,12 +17,6 @@ int __granary_get_total_stored(int bid) {
 }
 ANK_FUNCTION_1(__granary_get_total_stored)
 
-bool __granary_is_accepting(int bid, int resource) {
-    building_granary *granary = building_get(bid)->dcast_granary();
-    return granary ? granary->is_accepting((e_resource)resource) : false;
-}
-ANK_FUNCTION_2(__granary_is_accepting)
-
 int __granary_get_freespace(int bid) {
     building_granary *granary = building_get(bid)->dcast_granary();
     return granary ? granary->freespace() : 0;

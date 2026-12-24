@@ -310,15 +310,6 @@ void __building_is_fancy(js_State *J) {
     J->push(b ? b->get_flag(e_building_fancy) : false);
 }
 
-void __building_common_spawn_roamer(js_State *J) {
-    const int bid = building_this_id(J);
-    const int figure_type = J->to<int>(1);
-    const int min_houses_coverage = J->to<int>(2);
-    const int action = J->to<int>(3);
-    bool result = building_get(bid)->dcast()->common_spawn_roamer((e_figure_type)figure_type, min_houses_coverage, (e_figure_action)action);
-    J->push(result);
-}
-
 void __building_common_spawn_figure_trigger(js_State *J) {
     const int bid = building_this_id(J);
     const int min_houses = J->to<int>(1);
@@ -716,7 +707,6 @@ void js_register_building(js_State *J) {
     jsB_propf(J, js_intern("Building.prototype.has_overlay"), __building_has_overlay, 1);
     jsB_propf(J, js_intern("Building.prototype.set_fancy"), __building_set_fancy, 1);
     jsB_propf(J, js_intern("Building.prototype.__is_fancy"), __building_is_fancy, 0);
-    jsB_propf(J, js_intern("Building.prototype.common_spawn_roamer"), __building_common_spawn_roamer, 3);
     jsB_propf(J, js_intern("Building.prototype.common_spawn_figure_trigger"), __building_common_spawn_figure_trigger, 2);
     jsB_propf(J, js_intern("Building.prototype.check_labor_problem"), __building_check_labor_problem, 0);
     jsB_propf(J, js_intern("Building.prototype.figure_spawn_timer"), __building_figure_spawn_timer, 0);
