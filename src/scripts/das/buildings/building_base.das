@@ -58,6 +58,9 @@ struct BuildingBase {
         b.base_produce_uptick_per_day()
     }
 
+    function planner_needs(var needs : building_planner_need_rule) {
+    }
+
     function fire_risk(value : int) : int {
         return b.base_fire_risk(value)
     }

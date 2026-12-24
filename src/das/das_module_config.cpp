@@ -1,6 +1,8 @@
 #include "daScript/daScript.h"
 #include "daScript/ast/ast_handle.h"
 
+#include "building/building_brewery.h"
+#include "building/building_jewels_workshop.h"
 #include "building/building_static_params.h"
 #include "city/labor_category.h"
 #include "core/animation.h"
@@ -9,6 +11,7 @@
 #include "das/das_types.h"
 #include "game/difficulty.h"
 #include "game/resource.h"
+#include "graphics/img_flags.h"
 
 #include <map>
 #include <string>
@@ -26,6 +29,8 @@ MAKE_TYPE_FACTORY(overlay_anims_t, overlay_anims_t);
 MAKE_TYPE_FACTORY(animation_t, animation_t);
 MAKE_TYPE_FACTORY(building_overlay_anim, building_overlay_anim);
 MAKE_TYPE_FACTORY(building_static_params, building_static_params);
+MAKE_TYPE_FACTORY(building_brewery_static_params, building_brewery::static_params);
+MAKE_TYPE_FACTORY(building_jewels_workshop_static_params, building_jewels_workshop::static_params);
 
 namespace {
 
@@ -86,6 +91,15 @@ namespace {
             anim = animation_t{};
             anim.key = name;
             return anim;
+        }
+
+        static void animation_set_internal_offset(animation_t& anim, bool value) {
+            anim.flags = value ? (anim.flags | ImgFlag_InternalOffset) : (anim.flags & ~ImgFlag_InternalOffset);
+        }
+
+        template <typename T>
+        static typename T::static_params& class_params(building_static_params& p) {
+            return static_cast<typename T::static_params&>(p);
         }
 
         static const building_static_params& building_params(const building& b) { return b.params(); }
@@ -257,7 +271,19 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.bind(config_reflect::reflect<animation_t>::info<>());
     types.bind(config_reflect::reflect<building_overlay_anim>::info<>());
     types.bind(config_reflect::reflect<building_static_params>::info<>());
+    types.bind(config_reflect::reflect<building_brewery::static_params>::info<>());
+    types.bind(config_reflect::reflect<building_jewels_workshop::static_params>::info<>());
 
+    addExtern<DAS_BIND_FUN(das_config_bindings::class_params<building_brewery>), SimNode_ExtFuncCallRef>(module, lib,
+      "brewery", SideEffects::modifyArgument, "das_config_bindings::class_params<building_brewery>")
+      ->args({"p"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::class_params<building_jewels_workshop>), SimNode_ExtFuncCallRef>(module,
+      lib, "jewels_workshop", SideEffects::modifyArgument,
+      "das_config_bindings::class_params<building_jewels_workshop>")
+      ->args({"p"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::animation_set_internal_offset)>(module, lib, "set_internal_offset",
+      SideEffects::modifyArgument, "das_config_bindings::animation_set_internal_offset")
+      ->args({"anim", "value"});
 
     addExtern<DAS_BIND_FUN(das_config_bindings::building_params), SimNode_ExtFuncCallRef>(module, lib, "params",
       SideEffects::accessExternal, "das_config_bindings::building_params")

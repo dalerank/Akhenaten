@@ -752,6 +752,7 @@ struct js_building_model {
 };
 
 hvector<std::unique_ptr<js_building_model>, 64> js_buildings;
+std::array<xstring, BUILDING_MAX> js_building_sections;
 building_planer_renderer js_building_planer;
 
 building_impl *create_js_building(e_building_type, building &b) {
@@ -794,6 +795,7 @@ void register_es_building_model(pcstr name, buildings::create_building_function_
         return;
     }
 
+    js_building_sections[type] = name;
     if (buildings::has_ctor(type)) {
         logs::info("JS Building Registry: Type %d already has a C++ model, skipping '%s'", (int)type, name);
         return;
@@ -837,6 +839,10 @@ void register_es_building_entertainment(pcstr name) {
 }
 
 } // namespace
+
+pcstr building_js_section(e_building_type type) {
+    return js_building_sections[type].c_str();
+}
 
 ANK_REGISTER_ES_ITERATOR(building, register_es_building, clear_es_building);
 ANK_REGISTER_ES_ITERATOR(building_industry, register_es_building_industry, clear_es_building);

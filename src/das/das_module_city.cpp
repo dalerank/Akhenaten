@@ -10,16 +10,26 @@
 #include "building/monument_mastaba_engine.h"
 #include "building/monument_pyramid_ramp.h"
 #include "building/monuments.h"
-#include "city/buildings.h"
 #include "city/city_finance.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "game/difficulty.h"
 #include "grid/clay.h"
+#include "grid/copper.h"
+#include "grid/gems.h"
+#include "grid/golden.h"
+#include "grid/granite.h"
+#include "grid/limestone.h"
+#include "grid/sandstone.h"
+#include "grid/stone.h"
+#include "city/buildings.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
 #include "city/city_resource.h"
 #include "city/city_temple_complexes.h"
+#include "city/city_warnings.h"
+#include "core/calc.h"
+#include "empire/empire.h"
 #include "core/random.h"
 #include "core/system_time.h"
 #include "das/das_types.h"
@@ -90,6 +100,74 @@ namespace {
             if (tile_inside(tile)) {
                 ::map_clay_deplete(tile, amount);
             }
+        }
+
+        static int32_t tile_deposit(const tile2i& tile, e_resource resource) {
+            if (!tile_inside(tile)) {
+                return 0;
+            }
+            switch (resource) {
+            case RESOURCE_CLAY:
+                return map_get_clay(tile);
+            case RESOURCE_COPPER:
+                return map_get_copper(tile);
+            case RESOURCE_GEMS:
+                return map_get_gems(tile);
+            case RESOURCE_GOLD:
+                return map_get_golden(tile);
+            case RESOURCE_GRANITE:
+                return map_get_granite(tile);
+            case RESOURCE_LIMESTONE:
+                return map_get_limestone(tile);
+            case RESOURCE_SANDSTONE:
+                return map_get_sandstone(tile);
+            case RESOURCE_STONE:
+                return map_get_stone(tile);
+            default:
+                return 0;
+            }
+        }
+
+        static void tile_deplete(const tile2i& tile, e_resource resource, int32_t amount) {
+            if (!tile_inside(tile)) {
+                return;
+            }
+            switch (resource) {
+            case RESOURCE_CLAY:
+                map_clay_deplete(tile, amount);
+                break;
+            case RESOURCE_COPPER:
+                map_copper_deplete(tile, amount);
+                break;
+            case RESOURCE_GEMS:
+                map_gems_deplete(tile, amount);
+                break;
+            case RESOURCE_GOLD:
+                map_golden_deplete(tile, amount);
+                break;
+            case RESOURCE_GRANITE:
+                map_granite_deplete(tile, amount);
+                break;
+            case RESOURCE_LIMESTONE:
+                map_limestone_deplete(tile, amount);
+                break;
+            case RESOURCE_SANDSTONE:
+                map_sandstone_deplete(tile, amount);
+                break;
+            case RESOURCE_STONE:
+                map_stone_deplete(tile, amount);
+                break;
+            default:
+                break;
+            }
+        }
+
+        static bool tile_terrain_in_area(const tile2i& tile, int32_t size, int32_t terrain) {
+            return map_terrain_exists_tile_in_area_with_type(tile, size, terrain);
+        }
+
+        static bool tile_terrain_in_radius(const tile2i& tile, int32_t size, int32_t radius, int32_t terrain) {
+            return map_terrain_exists_tile_in_radius_with_type(tile, size, radius, terrain);
         }
 
         static int32_t tile_monument_progress(const tile2i& tile) { return (int32_t)map_monuments_get_progress(tile); }
@@ -239,6 +317,32 @@ namespace {
                 industry->base_produce_uptick_per_day();
             }
         }
+
+        static void building_set_slot_animation(building& b, int32_t slot, const char* key) {
+            b.dcast()->set_slot_animation(slot, xstring(key ? key : ""));
+        }
+
+        static int32_t building_progress_pct(const building& b) {
+            return calc_percentage<int>(b.progress, b.progress_max);
+        }
+
+        static bool building_has_inputs(building& b) {
+            const auto* industry = b.dcast_industry();
+            return industry && industry->has_inputs();
+        }
+
+        static e_resource building_second_input(const building& b) { return b.input.resource_second; }
+        static void building_set_second_input(building& b, e_resource value) { b.input.resource_second = value; }
+
+        static void show_construction_warning(const char* id) {
+            events::emit(event_construction_warning{xstring(id ? id : "")});
+        }
+
+        static int32_t count_active_industry(e_resource r) { return city_building_stats().count_industry_active(r); }
+        static int32_t yards_stored(e_resource r) { return city_resource().yards_stored(r); }
+        static bool can_produce_resource(e_resource r) { return empire().can_produce_resource(r); }
+        static bool can_import_resource(e_resource r) { return empire().can_import_resource(r, true); }
+        static bool is_import_ordered(e_resource r) { return city_resource().trade_status[r] == TRADE_STATUS_IMPORT; }
 
         static bool feature_enabled(const char* name) {
             const auto* feature = game_features::find(xstring(name ? name : ""));
@@ -483,6 +587,7 @@ const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
   {"on_before_flooded", 0},
   {"fire_risk", 1, nullptr, true},
   {"add_resource", 2},
+  {"planner_needs", 0, "building_planner_need_rule"},
 }};
 
 const das_es_kind das_figure_es = {0, "figure", "Figure", "f", "type", "types", "FIGURE_", FIGURE_MAX,
@@ -1051,6 +1156,16 @@ public:
         addExtern<DAS_BIND_FUN(B::tile_deplete_clay)>(*this, lib, "deplete_clay", SideEffects::modifyExternal,
           "B::tile_deplete_clay")
           ->args({"tile", "amount"});
+        addExtern<DAS_BIND_FUN(B::tile_deposit)>(*this, lib, "deposit", SideEffects::accessExternal, "B::tile_deposit")
+          ->args({"tile", "resource"});
+        addExtern<DAS_BIND_FUN(B::tile_deplete)>(*this, lib, "deplete", SideEffects::modifyExternal, "B::tile_deplete")
+          ->args({"tile", "resource", "amount"});
+        addExtern<DAS_BIND_FUN(B::tile_terrain_in_area)>(*this, lib, "terrain_in_area", SideEffects::accessExternal,
+          "B::tile_terrain_in_area")
+          ->args({"tile", "size", "terrain"});
+        addExtern<DAS_BIND_FUN(B::tile_terrain_in_radius)>(*this, lib, "terrain_in_radius", SideEffects::accessExternal,
+          "B::tile_terrain_in_radius")
+          ->args({"tile", "size", "radius", "terrain"});
         addExtern<DAS_BIND_FUN(B::tile_monument_progress)>(*this, lib, "monument_progress", SideEffects::accessExternal,
           "B::tile_monument_progress")
           ->args({"tile"});
@@ -1108,12 +1223,46 @@ public:
         bind_base<DAS_BIND_FUN(B::base_fire_risk)>(lib, "base_fire_risk")->args({"b", "value"});
         bind_base<DAS_BIND_FUN(B::base_update_production)>(lib, "base_update_production")->args({"b"});
         bind_base<DAS_BIND_FUN(B::base_produce_uptick_per_day)>(lib, "base_produce_uptick_per_day")->args({"b"});
+        bind_base<DAS_BIND_FUN(B::building_set_slot_animation)>(lib, "set_slot_animation")->args({"b", "slot", "key"});
         addExtern<DAS_BIND_FUN(B::feature_enabled)>(*this, lib, "game_feature", SideEffects::accessExternal,
           "B::feature_enabled")
           ->args({"name"});
         addExtern<DAS_BIND_FUN(B::finance_request)>(*this, lib, "finance_request", SideEffects::modifyExternal,
           "B::finance_request")
           ->args({"type", "deben"});
+    }
+
+    void bind_industry(das::ModuleLibrary& lib) {
+        using namespace das;
+        using B = das_city_bindings;
+        const auto read = SideEffects::accessExternal;
+        addExtern<DAS_BIND_FUN(B::building_progress_pct)>(*this, lib, ".`progress_pct", read,
+          "B::building_progress_pct")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(B::building_has_inputs)>(*this, lib, "has_inputs", read, "B::building_has_inputs")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(B::building_second_input)>(*this, lib, ".`second_input", read,
+          "B::building_second_input")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(B::building_set_second_input)>(*this, lib, ".`second_input`clone",
+          SideEffects::modifyArgument, "B::building_set_second_input")
+          ->args({"b", "value"});
+        addExtern<DAS_BIND_FUN(B::show_construction_warning)>(*this, lib, "show_construction_warning",
+          SideEffects::modifyExternal, "B::show_construction_warning")
+          ->args({"id"});
+        addExtern<DAS_BIND_FUN(B::count_active_industry)>(*this, lib, "count_active_industry", read,
+          "B::count_active_industry")
+          ->args({"resource"});
+        addExtern<DAS_BIND_FUN(B::yards_stored)>(*this, lib, "yards_stored", read, "B::yards_stored")
+          ->args({"resource"});
+        addExtern<DAS_BIND_FUN(B::can_produce_resource)>(*this, lib, "can_produce_resource", read,
+          "B::can_produce_resource")
+          ->args({"resource"});
+        addExtern<DAS_BIND_FUN(B::can_import_resource)>(*this, lib, "can_import_resource", read,
+          "B::can_import_resource")
+          ->args({"resource"});
+        addExtern<DAS_BIND_FUN(B::is_import_ordered)>(*this, lib, "is_import_ordered", read, "B::is_import_ordered")
+          ->args({"resource"});
     }
 
     void bind_building_queries(das::ModuleLibrary& lib) {
@@ -1235,6 +1384,9 @@ public:
         addConstant(*this, "MAX_BUILDINGS", (int32_t)MAX_BUILDINGS);
         addConstant(*this, "TERRAIN_WATER", (int32_t)TERRAIN_WATER);
         addConstant(*this, "TERRAIN_DIKE", (int32_t)TERRAIN_DIKE);
+        addConstant(*this, "TERRAIN_GROUNDWATER", (int32_t)TERRAIN_GROUNDWATER);
+        addConstant(*this, "TERRAIN_FOUNTAIN_RANGE", (int32_t)TERRAIN_FOUNTAIN_RANGE);
+        addConstant(*this, "TERRAIN_FLOODPLAIN", (int32_t)TERRAIN_FLOODPLAIN);
         addConstant(*this, "TERRAIN_IMPASSABLE_HIPPO", (int32_t)TERRAIN_IMPASSABLE_HIPPO);
         addConstant(*this, "TERRAIN_IMPASSABLE_OSTRICH", (int32_t)TERRAIN_IMPASSABLE_OSTRICH);
 
@@ -1383,6 +1535,7 @@ public:
         bind_building_overrides(lib);
         bind_building_queries(lib);
         bind_building_services(lib);
+        bind_industry(lib);
         das_bind_config(*this, lib);
         das_bind_console(*this, lib);
     }

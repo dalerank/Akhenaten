@@ -1,3 +1,4 @@
+#include "building/building_das.h"
 #include "building/building_static_params.h"
 #include "core/animation.h"
 #include "core/archive.h"
@@ -139,13 +140,18 @@ int das_vm_t::config_compare(pcstr name) {
     for (int i = BUILDING_NONE + 1; i < BUILDING_MAX; i++) {
         const e_building_type type = (e_building_type)i;
         const building_static_params& das_params = building_static_params::get(type);
-        if (!has_building_config(type) || !das_params.name || (!all && strcmp(das_params.name, name))) {
+        if (!has_building_config(type) || !das_params.name) {
+            continue;
+        }
+        const pcstr es_section = building_js_section(type);
+        const pcstr js_name = (es_section && *es_section) ? es_section : das_params.name;
+        if (!all && strcmp(das_params.name, name) && strcmp(js_name, name)) {
             continue;
         }
 
         static building_static_params js_params;
         js_params = building_static_params{};
-        if (!g_config_arch.r(das_params.name, js_params)) {
+        if (!g_config_arch.r(js_name, js_params)) {
             logs::info("[config-compare] %s: no JS config to compare with", das_params.name);
             continue;
         }

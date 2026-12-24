@@ -9,6 +9,7 @@
 #include "grid/figure.h"
 #include "js/js_register.h"
 #include "js/js_struct.h"
+#include "das/das_vm.h"
 
 struct ghost_preview_ev {
     tile2i start;
@@ -59,7 +60,8 @@ static std::array<const building_planer_renderer *, BUILDING_MAX> *building_plan
 
 bool building_planer_renderer::is_need_flag(build_planner &planer, e_building_need_rules flag) const {
     const auto &params = building_static_params::get(planer.build_type);
-    const auto &needs = params.needs;
+    building_planner_need_rule needs = params.needs;
+    das_vm().building_planner_needs(planer.build_type, needs);
     bool result = false;
     switch (flag) {
     case PLANNER_RULE_MEADOW: result = needs.meadow; break;

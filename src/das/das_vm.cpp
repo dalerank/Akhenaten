@@ -377,6 +377,16 @@ bool das_vm_t::building_config(e_building_type type, building_static_params& par
     return true;
 }
 
+void das_vm_t::building_planner_needs(e_building_type type, building_planner_need_rule& needs) {
+    if (!game || type >= BUILDING_MAX) {
+        return;
+    }
+    das_game_t::hook_t& target = game->building_hooks[type][DAS_BUILDING_PLANNER_NEEDS];
+    if (target.function) {
+        game->call(target, &needs, "building planner needs", (int)type, 0);
+    }
+}
+
 int das_vm_t::run_file(pcstr path) {
     das_script script;
     if (!script.load(path, nullptr)) {
