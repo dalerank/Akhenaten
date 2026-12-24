@@ -17,6 +17,7 @@ struct JewelsWorkshop : Workshop {
             meta.text_id = 125
             meta.help_link = "message_building_jeweler_and_luxury_goods"
             info_sound = "Wavs/jewelry.wav"
+            info_advisors.set(int(Advisor.labor))
             city_sound = "jewels_workshop"
             labor_category = LaborCategory.industry_commerce
             cost.set(18, 30, 50, 100, 200)

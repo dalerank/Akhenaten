@@ -19,6 +19,7 @@ struct PaintWorkshop : Workshop {
             meta.text_id = 313
             meta.help_link = "message_mission_paint_maker"
             info_sound = "Wavs/paintmaker_r.wav"
+            info_advisors.set(int(Advisor.labor))
             city_sound = "paint_workshop"
             cost.set(20, 80, 100, 120, 150)
             desirability.value.set(-4)

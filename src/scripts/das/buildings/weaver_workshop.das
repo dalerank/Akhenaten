@@ -18,6 +18,7 @@ struct WeaverWorkshop : Workshop {
             meta.text_id = 123
             meta.help_link = "message_building_weaver"
             info_sound = "Wavs/weaver.wav"
+            info_advisors.set(int(Advisor.labor))
             city_sound = "weaver_workshop"
             cost.set(16, 30, 50, 100, 150)
             desirability.value.set(-3)

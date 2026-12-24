@@ -18,6 +18,7 @@ struct Weaponsmith : Workshop {
             meta.text_id = 124
             meta.help_link = "message_building_weapongsmith_and_chariot_maker"
             info_sound = "Wavs/weapon.wav"
+            info_advisors.set(int(Advisor.labor), int(Advisor.military))
             city_sound = "weapons_workshop"
             cost.set(24, 40, 80, 120, 150)
             desirability.value.set(-3)

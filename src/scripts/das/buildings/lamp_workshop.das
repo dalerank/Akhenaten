@@ -21,6 +21,7 @@ struct LampWorkshop : Workshop {
             meta.text_id = 314
             meta.help_link = "message_building_lamp_maker"
             info_sound = "Wavs/lampmaker_r.wav"
+            info_advisors.set(int(Advisor.labor))
             city_sound = "lamp_workshop"
             cost.set(20, 80, 100, 120, 150)
             desirability.value.set(-4)

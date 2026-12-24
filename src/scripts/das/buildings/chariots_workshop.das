@@ -22,6 +22,7 @@ struct ChariotsWorkshop : Workshop {
             meta.text_id = 185
             meta.help_link = "message_building_weapongsmith_and_chariot_maker"
             info_sound = "Wavs/chariot.wav"
+            info_advisors.set(int(Advisor.military), int(Advisor.trade))
             city_sound = "chariots_workshop"
             building_size = 4
             cost.set(50, 200, 250, 300, 375)

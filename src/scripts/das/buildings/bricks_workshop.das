@@ -24,6 +24,7 @@ struct BricksWorkshop : Workshop {
             meta.text_id = 180
             meta.help_link = "message_building_brickworks"
             info_sound = "Wavs/brick.wav"
+            info_advisors.set(int(Advisor.labor))
             cost.set(12, 20, 30, 40, 50)
             desirability.value.set(-4)
             desirability.step.set(1)

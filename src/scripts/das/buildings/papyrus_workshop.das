@@ -21,6 +21,7 @@ struct PapyrusWorkshop : Workshop {
             meta.text_id = 190
             meta.help_link = "message_building_papyrus_maker"
             info_sound = "Wavs/paper.wav"
+            info_advisors.set(int(Advisor.labor))
             cost.set(20, 30, 50, 100, 200)
             desirability.value.set(-4)
             desirability.step.set(1)

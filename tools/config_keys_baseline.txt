@@ -28,10 +28,7 @@ unknown | building_apothecary:building_static_params.type
 unknown | building_architect_post:building_static_params.type
 unknown | building_booth:building_static_params.preview_booth_offsets
 unknown | building_brick_tower:building_flags_rule.is_tower
-unknown | building_bricklayers_guild:building_static_params.info_advisors
 unknown | building_bullfight_school:building_static_params.type
-unknown | building_carpenters_guild:building_static_params.info_advisors
-unknown | building_cattle_ranch:building_static_params.info_advisors
 unknown | building_cattle_ranch:building_static_params.type
 unknown | building_city_palace:building_static_params.type
 unknown | building_large_mastaba_part_entrance:building_static_params.show_in_debug
@@ -66,7 +63,6 @@ unknown | building_small_pyramid_wall:building_static_params.stair_0_4_corner_of
 unknown | building_small_pyramid_wall:building_static_params.stair_0_4_offset
 unknown | building_small_pyramid_wall:building_static_params.stair_0_5_offset
 unknown | building_small_pyramid_wall:building_static_params.stair_0_6_offset
-unknown | building_stonemason_guild:building_static_params.info_advisors
 unknown | building_storage_yard:building_static_params.preview_cover_offset
 unknown | building_storage_yard:building_static_params.preview_space
 unknown | building_storage_yard:building_static_params.preview_view_offsets

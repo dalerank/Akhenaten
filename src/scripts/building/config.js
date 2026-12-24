@@ -8,8 +8,7 @@ function get_building_config_by_id(type) {
     return get_building_config(__building_static_config_name(type))
 }
 function building_is_unique_built(type) {
-    var cfg = get_building_config_by_id(type)
-    if (!cfg || !cfg.planner_update_rule || !cfg.planner_update_rule.unique_building) return false
+    if (!city.get_building_params_by_type(type).unique_building) return false
     if (type == BUILDING_PERSONAL_MANSION || type == BUILDING_FAMILY_MANSION || type == BUILDING_DYNASTY_MANSION) {
         return __city_get_mansion_id() > 0
     }

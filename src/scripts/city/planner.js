@@ -34,8 +34,7 @@ city_planner = extend(__city_planner, {
     set_warning: __city_planner_set_warning
 
     rotate_by_hotkey: function() {
-        var cfg = get_building_config_by_id(city_planner.build_type)
-        var allow_rotate = cfg && cfg.flags && cfg.flags.allow_rotate
+        var allow_rotate = city.get_building_params_by_type(city_planner.build_type).flag("allow_rotate")
 
         if (!game_features.gameui_rotate_manually && !allow_rotate) {
             return

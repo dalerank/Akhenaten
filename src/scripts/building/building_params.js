@@ -1,6 +1,6 @@
 log_info("akhenaten: building_params.js loaded")
 
-/* for_type, __property_getter, __cost, first_img, toString: native (js_register_building_params). */
+/* for_type, __property_getter, __cost, __meta_text_id, __unique_building, flag, need, info_advisor, first_img, toString: native (js_register_building_params). */
 
 BuildingParams.property.cost = { get: function() { return this.__cost() } }
 BuildingParams.property.min_houses_coverage = { }
@@ -26,5 +26,8 @@ BuildingParams.property.city_sound = { }
 BuildingParams.property.max_service = { }
 BuildingParams.property.max_storage_amount = { }
 BuildingParams.property.meta_id = { }
+BuildingParams.property.hide_in_debug = { }
+BuildingParams.property.meta_text_id = { get: function() { return this.__meta_text_id() } }
+BuildingParams.property.unique_building = { get: function() { return this.__unique_building() } }
 
 BuildingParams.property.preview_image = { get: function() { return this.first_img("preview") } }

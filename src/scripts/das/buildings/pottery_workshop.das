@@ -20,6 +20,7 @@ struct PotteryWorkshop : Workshop {
             meta.text_id = 126
             meta.help_link = "message_potter_history"
             info_sound = "Wavs/pottery.wav"
+            info_advisors.set(int(Advisor.labor))
             city_sound = "pottery_workshop"
             cost.set(12, 20, 30, 40, 50)
             desirability.value.set(-4)

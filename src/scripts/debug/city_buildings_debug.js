@@ -22,7 +22,7 @@ function building_type_debug_label(type) {
 function city_buildings_debug_is_pickable(type) {
     var cfg = get_building_config_by_id(type)
     if (!cfg) {
-        return false
+        return __building_has_das_config(type) && !city.get_building_params_by_type(type).hide_in_debug
     }
     return cfg.show_in_debug !== false
 }

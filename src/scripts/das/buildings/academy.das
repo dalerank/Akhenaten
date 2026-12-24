@@ -7,6 +7,7 @@ require building_config
 struct Academy : ServiceBuilding {
     function config(var p : building_static_params) {
         with (p) {
+            hide_in_debug = true
             animations.preview = Anim(pack = Pack.general, id = 44)
             animations.base = Anim(pack = Pack.general, id = 44)
             animations.work = Anim(pos = int2(36, -4), pack = Pack.general, id = 44, offset = 1, max_frames = 18)

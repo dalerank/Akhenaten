@@ -21,6 +21,7 @@ struct Brewery : Workshop {
             meta.text_id = 122
             meta.help_link = "message_building_brewery"
             info_sound = "Wavs/brewery.wav"
+            info_advisors.set(int(Advisor.labor))
             city_sound = "brewery_workshop"
             cost.set(15, 25, 50, 80, 120)
             desirability.value.set(-5)
