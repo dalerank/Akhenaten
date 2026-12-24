@@ -5,6 +5,7 @@
 #include "core/point.h"
 #include "core/svector.h"
 #include "core/xstring.h"
+#include "game/governor_monument.h"
 
 struct governor_town_service_t {
     e_building_type type;
@@ -35,14 +36,17 @@ struct governor_town_rules_t {
     int lane_step;
     int retry_days;
     int hamlet_days;
+    int hamlet_people;
     int hamlet_lots;
     int hamlet_radius;
     int hamlet_rebuild_days;
+    governor_monument_rules_t monument;
     svector<governor_town_service_t, 32> services;
 };
 ANK_CONFIG_STRUCT(governor_town_rules_t, open_people, open_funds, open_after_goals, idle_people, max_unemployment,
   idle_funds, idle_unemployment, push_unemployment, lot_funds, rescue_first, radius, link, link_cost, max_sealed,
-  seal_detour, lane_step, retry_days, hamlet_days, hamlet_lots, hamlet_radius, hamlet_rebuild_days, services)
+  seal_detour, lane_step, retry_days, hamlet_days, hamlet_people, hamlet_lots, hamlet_radius, hamlet_rebuild_days,
+  monument, services)
 
 struct governor_workforce_rules_t {
     int unstaffed_days;

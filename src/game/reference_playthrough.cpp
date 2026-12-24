@@ -842,6 +842,13 @@ vec2i reference_playthrough_t::site_size(e_building_type type) const {
     return vec2i{size, size};
 }
 
+vec2i reference_playthrough_t::site_door(e_building_type type) const {
+    if (building_type_any_of(type, {BUILDING_SMALL_MASTABA, BUILDING_MEDIUM_MASTABA, BUILDING_LARGE_MASTABA})) {
+        return vec2i{0, building_mastaba::get_params(type).init_tiles.x};
+    }
+    return vec2i{0, 0};
+}
+
 void reference_playthrough_t::site_area(const reference_row_t& row, tile2i& from, tile2i& to) const {
     int x0 = row.x;
     int y0 = row.y;

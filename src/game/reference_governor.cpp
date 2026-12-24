@@ -123,6 +123,7 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _hold = 0;
     _threats.clear();
     _next_army_day = 0;
+    _next_monument_day = 0;
     _armed = false;
 }
 
@@ -690,13 +691,7 @@ void reference_governor_t::check_camps(reference_playthrough_t& ref) {
         || city_labor().unemployment_percentage < _rules.camps_min_unemployment) {
         return;
     }
-    building* site = nullptr;
-    buildings_valid_do([&](building& b) {
-        building_monument* monument = b.dcast_monument();
-        if (!site && monument && b.main() == &b && monument->is_unfinished()) {
-            site = &b;
-        }
-    });
+    const building* site = unfinished_monument();
     if (!site) {
         return;
     }
@@ -1112,6 +1107,7 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
       {&reference_governor_t::check_damage, e_journal_rule_damage},
       {&reference_governor_t::check_losses, e_journal_rule_repair},
       {&reference_governor_t::check_supply, e_journal_rule_supply},
+      {&reference_governor_t::check_monument, e_journal_rule_monument},
       {&reference_governor_t::check_districts, e_journal_rule_districts},
       {&reference_governor_t::check_farming, e_journal_rule_farming},
       {&reference_governor_t::check_town, e_journal_rule_town},

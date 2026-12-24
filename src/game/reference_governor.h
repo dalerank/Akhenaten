@@ -45,7 +45,7 @@ struct reference_governor_rules_t {
     int jobs_unemployment;
     int jobs_days;
     int jobs_funds;
-    svector<int, 4> labor_focus;
+    svector<int, 8> labor_focus;
     int labor_focus_people;
     int labor_focus_below;
     int labor_focus_drop;
@@ -159,6 +159,7 @@ private:
         std::function<bool(tile2i)> fits = {};
         std::function<int(tile2i)> worth = {};
         bool civic = false;
+        vec2i door = {0, 0};
     };
 
     bool covered(tile2i tile, e_building_type type, int radius) const;
@@ -285,6 +286,10 @@ private:
     bool supply(reference_playthrough_t& ref, e_resource resource, int stock);
     bool open_seller(reference_playthrough_t& ref);
     void supply_monument(reference_playthrough_t& ref);
+    static building* unfinished_monument();
+    void check_monument(reference_playthrough_t& ref);
+    bool start_monument(reference_playthrough_t& ref);
+    bool open_material_seller(reference_playthrough_t& ref, building& site);
     static bool sold_to_us(e_resource resource);
     static void stop_import(e_resource resource);
     static int request_stock(e_resource resource);
@@ -423,6 +428,7 @@ private:
     svector<e_resource, 16> _supplies;
     std::vector<governor_threat_t> _threats;
     int _next_army_day = 0;
+    int _next_monument_day = 0;
     bool _armed = false;
     std::array<int, RESOURCES_MAX> _yard_short_days = {};
     int _granary_short_days = 0;
