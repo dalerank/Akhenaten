@@ -1,12 +1,17 @@
 #include "daScript/daScript.h"
 #include "daScript/ast/ast_handle.h"
 
+#include "city/buildings.h"
 #include "city/city.h"
+#include "city/city_figures.h"
 #include "city/city_festival.h"
+#include "city/city_floods.h"
 #include "city/city_health.h"
 #include "city/city_houses.h"
 #include "city/city_kingdome_relations.h"
 #include "city/city_labor.h"
+#include "city/city_migration.h"
+#include "city/city_population.h"
 #include "city/city_religion.h"
 #include "city/city_sentiment.h"
 #include "city/city_taxes.h"
@@ -27,6 +32,10 @@ struct das_city_view {
     int32_t months_since_festival() const { return city_festival().months_since_festival; }
     int32_t percentage_taxed_people() const { return city_taxes().percentage_taxed_people; }
     int32_t houses_missing_more_entertainment() const { return city_houses().missing.more_entertainment; }
+    int32_t people_in_manors() const { return city_population().people_in_manors; }
+    int32_t nobles_left_this_year() const { return city_migration().nobles_leave_city_this_year; }
+    int32_t invading_enemies() const { return city_figures().total_invading_enemies(); }
+    bool floods_farmable() const { return floods().state_is(FLOOD_STATE_FARMABLE); }
 };
 
 MAKE_TYPE_FACTORY(City, das_city_view);
@@ -46,6 +55,10 @@ namespace {
         }
 
         static int32_t god_mood(int32_t god) { return is_god(god) ? city_gods().gods[god].mood : 0; }
+
+        static int32_t god_months_since_festival(int32_t god) {
+            return is_god(god) ? city_gods().gods[god].months_since_festival : 0;
+        }
 
         static int32_t crt_random(int32_t count) { return (int32_t)std::floor(rand() / (RAND_MAX + 1.0) * count); }
 
@@ -74,6 +87,10 @@ namespace das {
               "percentage_taxed_people");
             addProperty<DAS_BIND_MANAGED_PROP(houses_missing_more_entertainment)>("houses_missing_more_entertainment",
               "houses_missing_more_entertainment");
+            addProperty<DAS_BIND_MANAGED_PROP(people_in_manors)>("people_in_manors", "people_in_manors");
+            addProperty<DAS_BIND_MANAGED_PROP(nobles_left_this_year)>("nobles_left_this_year", "nobles_left_this_year");
+            addProperty<DAS_BIND_MANAGED_PROP(invading_enemies)>("invading_enemies", "invading_enemies");
+            addProperty<DAS_BIND_MANAGED_PROP(floods_farmable)>("floods_farmable", "floods_farmable");
         }
     };
 
@@ -91,6 +108,9 @@ void das_bind_city_state(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::god_known)>(module, lib, "god_known", SideEffects::accessExternal, "B::god_known")
       ->args({"god"});
     addExtern<DAS_BIND_FUN(B::god_mood)>(module, lib, "god_mood", SideEffects::accessExternal, "B::god_mood")
+      ->args({"god"});
+    addExtern<DAS_BIND_FUN(B::god_months_since_festival)>(module, lib, "god_months_since_festival",
+      SideEffects::accessExternal, "B::god_months_since_festival")
       ->args({"god"});
     addExtern<DAS_BIND_FUN(B::crt_random)>(module, lib, "crt_random", SideEffects::modifyExternal, "B::crt_random")
       ->args({"count"});

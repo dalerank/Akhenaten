@@ -517,6 +517,8 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(terrain_usage)>("terrain_usage", "terrain_usage");
             addField<DAS_BIND_MANAGED_FIELD(sender_building_id)>("sender_building_id", "sender_building_id");
             addField<DAS_BIND_MANAGED_FIELD(min_max_seen)>("min_max_seen", "min_max_seen");
+            addField<DAS_BIND_MANAGED_FIELD(destination_building_id)>("destination_building_id",
+              "destination_building_id");
         }
     };
 
@@ -1398,6 +1400,7 @@ public:
         addConstant(*this, "FIGURE_FLAG_INVISIBLE", (int32_t)e_figure_flag_invisible);
         addConstant(*this, "FIGURE_FLAG_SCARED", (int32_t)e_figure_flag_scared);
         addConstant(*this, "ACTION_CORPSE", (int32_t)FIGURE_ACTION_149_CORPSE);
+        addConstant(*this, "ACTION_FOLLOWER_RUNAWAY", (int32_t)FIGURE_ACTION_132_FOLLOWER_RUNAWAY);
         addConstant(*this, "ACTION_HUNTED", (int32_t)ACTION_12_HERD_HUNTED);
         addConstant(*this, "MOVE_AMPHIBIAN", (int32_t)EMOVE_AMPHIBIAN);
         addConstant(*this, "DIR_NONE", (int32_t)DIR_FIGURE_NONE);

@@ -8,7 +8,11 @@ enum e_market_buyer_action {
     ACTION_146_MARKET_BUYER_RETURNING = 146,
     ACTION_147_MARKET_BUYER_REROUTING = 147,
     ACTION_150_MARKET_BUYER_ATTACKED = 150,
+
+    ACTION_151_MARKET_BUYER_MAX
 };
+using e_market_buyer_action_tokens_t
+  = token_holder<e_market_buyer_action, ACTION_144_MARKET_BUYER_CREATE, ACTION_151_MARKET_BUYER_MAX>;
 
 class figure_market_buyer : public figure_impl {
 public:

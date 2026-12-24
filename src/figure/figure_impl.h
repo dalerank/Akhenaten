@@ -291,6 +291,7 @@ struct model_t {
             static_params().name = CLSID;
             static_params().ftype = TYPE;
             das_vm().figure_config(TYPE, static_params());
+            call_init_if_exists(static_params());
             base.script_loaded();
         } else {
             bool loaded = g_config_arch.r(CLSID, base);

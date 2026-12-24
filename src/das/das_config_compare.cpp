@@ -6,8 +6,11 @@
 #include "core/log.h"
 #include "das/das_vm.h"
 #include "figure/figure_static_params.h"
+#include "figuretype/figure_constable.h"
+#include "figuretype/figure_plagued_citizen.h"
 #include "game/difficulty.h"
 
+#include <algorithm>
 #include <cstring>
 #include <string>
 
@@ -15,6 +18,8 @@ namespace {
 
     using overlay_anims_t = std::unordered_map<xstring, building_overlay_anim>;
     using int8_list = svector<int8_t, 6>;
+    using figure_type_list = decltype(figure_constable::static_params::chased_animals);
+    using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
 
     struct config_compare_t {
         pcstr clsid;
@@ -32,6 +37,18 @@ namespace {
                 text += (text.empty() ? "" : " ") + std::to_string((int)item);
             }
             return "[" + text + "]";
+        }
+
+        void compare_corpse_frames(const corpse_frame_list& a, const corpse_frame_list& b, const std::string& path) {
+            for (size_t i = 0; i < std::max(a.size(), b.size()); i++) {
+                const std::string item = path + "[" + std::to_string(i) + "]";
+                if (i >= a.size() || i >= b.size()) {
+                    report(item, i < a.size() ? "present" : "missing", i < b.size() ? "present" : "missing");
+                    continue;
+                }
+                compare(config_reflect::reflect<plagued_corpse_frame_t>::info<>(), (const uint8_t*)&a[i],
+                  (const uint8_t*)&b[i], item);
+            }
         }
 
         template <typename T>
@@ -101,6 +118,10 @@ namespace {
                 compare_list(((const int8_dcy*)a)->value, ((const int8_dcy*)b)->value, path);
             } else if (type == typeid(int8_list)) {
                 compare_list(*(const int8_list*)a, *(const int8_list*)b, path);
+            } else if (type == typeid(figure_type_list)) {
+                compare_list(*(const figure_type_list*)a, *(const figure_type_list*)b, path);
+            } else if (type == typeid(corpse_frame_list)) {
+                compare_corpse_frames(*(const corpse_frame_list*)a, *(const corpse_frame_list*)b, path);
             } else if (type == typeid(animations_t)) {
                 compare_map<animation_t>(((const animations_t*)a)->data, ((const animations_t*)b)->data, path);
             } else if (type == typeid(overlay_anims_t)) {

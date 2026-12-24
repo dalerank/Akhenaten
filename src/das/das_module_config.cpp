@@ -12,6 +12,8 @@
 #include "core/log.h"
 #include "das/das_types.h"
 #include "figure/figure_static_params.h"
+#include "figuretype/figure_constable.h"
+#include "figuretype/figure_plagued_citizen.h"
 #include "game/difficulty.h"
 #include "game/resource.h"
 #include "graphics/img_flags.h"
@@ -22,12 +24,16 @@
 
 using overlay_anims_t = std::unordered_map<xstring, building_overlay_anim>;
 using int8_list = svector<int8_t, 6>;
+using figure_type_list = decltype(figure_constable::static_params::chased_animals);
+using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
 
 MAKE_TYPE_FACTORY(xstring, xstring);
 MAKE_TYPE_FACTORY(vec2i, vec2i);
 MAKE_TYPE_FACTORY(int_dcy, int_dcy);
 MAKE_TYPE_FACTORY(int8_dcy, int8_dcy);
 MAKE_TYPE_FACTORY(int8_list, int8_list);
+MAKE_TYPE_FACTORY(figure_type_list, figure_type_list);
+MAKE_TYPE_FACTORY(corpse_frame_list, corpse_frame_list);
 MAKE_TYPE_FACTORY(animations_t, animations_t);
 MAKE_TYPE_FACTORY(overlay_anims_t, overlay_anims_t);
 MAKE_TYPE_FACTORY(animation_t, animation_t);
@@ -94,6 +100,12 @@ namespace {
         template <typename C>
         static void set6(C& l, int32_t a, int32_t b, int32_t c, int32_t d, int32_t e, int32_t f) {
             assign(l, {a, b, c, d, e, f});
+        }
+
+        static void figure_types_push(figure_type_list& list, e_figure_type type) { list.push_back(type); }
+
+        static void corpse_frames_add(corpse_frame_list& list, int32_t wait_ticks, int32_t frame) {
+            list.push_back({(int16_t)wait_ticks, (uint8_t)frame});
         }
 
         static animation_t& animations_add(animations_t& anims, const char* key) {
@@ -172,6 +184,14 @@ namespace das {
 
     struct Int8ListAnnotation : ManagedStructureAnnotation<int8_list, false, false> {
         Int8ListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("int8_list", ml) {}
+    };
+
+    struct FigureTypeListAnnotation : ManagedStructureAnnotation<figure_type_list, false, false> {
+        FigureTypeListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("figure_type_list", ml) {}
+    };
+
+    struct CorpseFrameListAnnotation : ManagedStructureAnnotation<corpse_frame_list, false, false> {
+        CorpseFrameListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("corpse_frame_list", ml) {}
     };
 
     struct AnimationsAnnotation : ManagedStructureAnnotation<animations_t, false, false> {
@@ -316,6 +336,8 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_custom<int_dcy, IntDcyAnnotation>();
     types.add_custom<int8_dcy, Int8DcyAnnotation>();
     types.add_custom<int8_list, Int8ListAnnotation>();
+    types.add_custom<figure_type_list, FigureTypeListAnnotation>();
+    types.add_custom<corpse_frame_list, CorpseFrameListAnnotation>();
     types.add_custom<animations_t, AnimationsAnnotation>();
     types.add_custom<overlay_anims_t, OverlayAnimsAnnotation>();
     types.add_custom<figure_sounds_t, FigureSoundsAnnotation>();
@@ -366,6 +388,12 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(das_config_bindings::house_params), SimNode_ExtFuncCallRef>(module, lib, "house_params",
       SideEffects::modifyArgument, "das_config_bindings::house_params")
       ->args({"p"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::figure_types_push)>(module, lib, "push", SideEffects::modifyArgument,
+      "das_config_bindings::figure_types_push")
+      ->args({"list", "type"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::corpse_frames_add)>(module, lib, "add", SideEffects::modifyArgument,
+      "das_config_bindings::corpse_frames_add")
+      ->args({"list", "wait_ticks", "frame"});
     addExtern<DAS_BIND_FUN(das_config_bindings::animations_add), SimNode_ExtFuncCallRef>(module, lib, "add",
       SideEffects::modifyArgument, "das_config_bindings::animations_add")
       ->args({"anims", "key"});

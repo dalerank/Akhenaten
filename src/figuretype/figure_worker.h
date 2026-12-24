@@ -52,7 +52,10 @@ enum e_laborer_action : uint16_t {
     ACTION_19_WORKER_CLIMB_RAMP = ACTION_18_LABORER_CLIMB_RAMP,
     ACTION_20_WORKER_TO_MASON_ON_LAYER = ACTION_19_LABORER_TO_MASON,
     ACTION_21_WORKER_WALK_TO_MASON = ACTION_20_LABORER_WALK_TO_MASON,
+
+    ACTION_39_LABORER_MAX = 39,
 };
+using e_laborer_action_tokens_t = token_holder<e_laborer_action, ACTION_8_LABORER_IDLE, ACTION_39_LABORER_MAX>;
 
 class figure_worker : public figure_impl {
 public:

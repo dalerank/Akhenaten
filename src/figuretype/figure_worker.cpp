@@ -39,8 +39,11 @@
 #include "game/game_config.h"
 #include "grid/routing/routing.h"
 #include "js/js_game.h"
+#include "js/js_register.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_worker);
+
+const e_laborer_action_tokens_t ANK_CONFIG_ENUM(e_laborer_action_tokens);
 
 void figure_worker::static_params::archive_init() {
     verify_no_crash(load > 0);
