@@ -31,18 +31,16 @@ function run_test() {
     __test184_patrol_prev = game_features.get('gameplay_change_architect_patrol_most_damaged')
     game_features.set('gameplay_change_architect_patrol_most_damaged', false)
 
-    var cfg = building_architect_post
-    if (!cfg) {
-        return test184_fail('missing building_architect_post config')
-    }
+    var cfg = city.get_building_params_by_type(BUILDING_ARCHITECT_POST)
     if ((cfg.min_houses_coverage | 0) !== 101) {
         return test184_fail('min_houses_coverage want 101 got ' + cfg.min_houses_coverage)
     }
     if ((cfg.building_size | 0) !== 1) {
         return test184_fail('building_size want 1 got ' + cfg.building_size)
     }
-    if ((cfg.laborers[0] | 0) !== 5) {
-        return test184_fail('laborers want 5 got ' + cfg.laborers[0])
+    var laborers = __test_building_dcy(BUILDING_ARCHITECT_POST, 'laborers', 0)
+    if (laborers !== 5) {
+        return test184_fail('laborers want 5 got ' + laborers)
     }
     if ((__test_figure_type_max_roam(FIGURE_ARCHITECT) | 0) !== 640) {
         return test184_fail('architect max_roam want 640')

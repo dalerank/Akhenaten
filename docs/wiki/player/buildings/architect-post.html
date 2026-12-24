@@ -246,46 +246,38 @@
         <h2 id="dev">Developer reference</h2>
 
         <details>
-          <summary>JS config — <span class="file-ref">building_architect_post.js</span></summary>
+          <summary>Building script — <span class="file-ref">src/scripts/das/buildings/architect_post.das</span></summary>
           <div class="details-body">
-<pre><span class="kw">building_architect_post</span> {
-    <span class="kw">animations</span> {
-        _pack { pack:<span class="str">PACK_GENERAL</span> }
-        preview { id:<span class="num">81</span> }
-        base    { id:<span class="num">81</span> }
-        work    { pos [<span class="num">20</span>, <span class="num">-35</span>], id:<span class="num">81</span>, offset:<span class="num">1</span>, max_frames:<span class="num">11</span> }
+<pre>[building(type=architect_post)]
+<span class="kw">struct</span> <span class="fn">ArchitectPost</span> : AnimatedServiceBuilding {
+    <span class="kw">function</span> <span class="fn">config</span>(<span class="kw">var</span> p : building_static_params) {
+        <span class="kw">with</span> (p) {
+            animations.preview = Anim(pack = Pack.general, id = <span class="num">81</span>)
+            animations.base = Anim(pack = Pack.general, id = <span class="num">81</span>)
+            animations.work = Anim(pos = int2(<span class="num">20</span>, <span class="num">-35</span>), pack = Pack.general, id = <span class="num">81</span>, offset = <span class="num">1</span>, max_frames = <span class="num">11</span>)
+            labor_category = LaborCategory.infrastructure
+            overlay = Overlay.damage
+            city_sound = <span class="str">"engineers_post"</span>
+            min_houses_coverage = <span class="num">101</span>
+            meta.text_id = <span class="num">104</span>
+            meta.help_link = <span class="str">"message_building_architect_post"</span>
+            info_sound = <span class="str">"Wavs/eng.wav"</span>
+            building_size = <span class="num">1</span>
+            cost.set(<span class="num">6</span>, <span class="num">12</span>, <span class="num">25</span>, <span class="num">40</span>, <span class="num">60</span>)
+            laborers.set(<span class="num">5</span>)
+            fire_risk.set(<span class="num">0</span>)
+            damage_risk.set(<span class="num">0</span>)
+            flags.is_infrastructure = <span class="kw">true</span>
+            flags.keeps_visitor_paths = <span class="kw">true</span>
+            flags.draw_normal_anim = <span class="kw">true</span>
+        }
     }
 
-    labor_category      : <span class="str">LABOR_CATEGORY_INFRASTRUCTURE</span>
-    overlay             : <span class="str">OVERLAY_DAMAGE</span>
-    city_sound       : <span class="str">"engineers_post"</span>
-    min_houses_coverage : <span class="num">50</span>
-    building_size       : <span class="num">1</span>
-    meta { help_id: <span class="num">81</span>, text_id: <span class="num">104</span> }
-    info_sound          : <span class="str">"Wavs/eng.wav"</span>
-    cost        [ <span class="num">6</span>, <span class="num">12</span>, <span class="num">25</span>, <span class="num">40</span>, <span class="num">60</span> ]
-    laborers    [<span class="num">5</span>]
-    fire_risk   [<span class="num">2</span>]
-    damage_risk [<span class="num">0</span>]
-    flags {
-        is_infrastructure: <span class="kw">true</span>
+    <span class="kw">function</span> <span class="fn">spawn_figure</span>() {
+        self.spawn_roamer(FigureType.architect, int(ArchitectorAction.created))
     }
 }</pre>
-            <p>The spawn handler in the same file calls <code>common_spawn_roamer(FIGURE_ARCHITECT, min_houses_coverage, ACTION_1_ENGINEER_CREATED)</code>. Animation key switches between <code>"work"</code> (staffed) and <code>"none"</code> (idle/unstaffed) via <code>building.can_play_animation</code>.</p>
-          </div>
-        </details>
-
-        <details>
-          <summary>C++ — <span class="file-ref">building_architect_post.h</span> / <span class="file-ref">building_architect_post.cpp</span></summary>
-          <div class="details-body">
-            <p>The C++ class is minimal — all logic lives in the JS script and the figure implementation. The only override is drawing:</p>
-<pre><span class="kw">class</span> <span class="fn">building_architect_post</span> : <span class="kw">public</span> building_impl {
-    BUILDING_METAINFO(BUILDING_ARCHITECT_POST, building_architect_post, building_impl)
-    <span class="kw">virtual</span> building_architect_post *<span class="fn">dcast_architect_post</span>() <span class="kw">override</span> { <span class="kw">return</span> <span class="kw">this</span>; }
-    <span class="kw">virtual</span> <span class="kw">bool</span> <span class="fn">draw_ornaments_and_animations_height</span>(
-        painter &amp;ctx, vec2i point, tile2i tile, color color_mask) <span class="kw">override</span>;
-};</pre>
-            <p><code>draw_ornaments_and_animations_height()</code> calls <code>draw_normal_anim()</code> and returns <code>true</code> — no extra ornament logic.</p>
+            <p>There is no C++ class for this building. The base struct <code>AnimatedServiceBuilding</code> (<span class="file-ref">service.das</span>) switches the animation key between <code>"work"</code> (staffed) and <code>"none"</code> (unstaffed) by <code>play_animation</code>.</p>
           </div>
         </details>
 

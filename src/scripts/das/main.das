@@ -42,6 +42,7 @@ require buildings/scribal_school
 require buildings/academy
 require buildings/police_station
 require buildings/firehouse
+require buildings/architect_post
 require buildings/courthouse
 require buildings/tax_collector
 require buildings/tax_collector_upgraded
