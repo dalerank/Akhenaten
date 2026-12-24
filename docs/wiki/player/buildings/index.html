@@ -169,7 +169,7 @@
       <!-- ═══════════════════════════════════════════ -->
       <div class="cat-section" id="raw">
         <h2>Raw Materials</h2>
-        <p class="cat-desc">Extraction buildings harvest natural resources from the map. They must be placed on the correct terrain type. All are strongly undesirable. Data source: <code>buildings.js</code>.</p>
+        <p class="cat-desc">Extraction buildings harvest natural resources from the map. They must be placed on the correct terrain type. All are strongly undesirable. Data source: <code>src/scripts/das/buildings/</code>.</p>
         <div class="wiki-table-wrap">
           <table class="wiki-table bld-table">
             <thead><tr><th>Building</th><th>Cost</th><th>Workers</th><th>Size</th><th>Des.</th><th>Output</th><th>Terrain requirement</th></tr></thead>
@@ -193,7 +193,7 @@
       <!-- ═══════════════════════════════════════════ -->
       <div class="cat-section" id="workshops">
         <h2>Industry Workshops</h2>
-        <p class="cat-desc">Process raw materials into finished goods. All workshops are 2×2. Goods are stored in Storage Yards and distributed by Bazaars. Data source: <code>building_workshop.js</code>, <code>building_pottery.js</code>.</p>
+        <p class="cat-desc">Process raw materials into finished goods. All workshops are 2×2. Goods are stored in Storage Yards and distributed by Bazaars. Data source: <code>src/scripts/das/buildings/</code> (<code>workshop.das</code> and one file per workshop).</p>
         <div class="wiki-table-wrap">
           <table class="wiki-table bld-table">
             <thead><tr><th>Building</th><th>Cost</th><th>Workers</th><th>Size</th><th>Des.</th><th>Production</th><th>Notes</th></tr></thead>
@@ -443,7 +443,7 @@
       </div>
 
       <div class="wiki-table-footnotes" style="margin-top:2rem">
-        <p><strong>Cost</strong> values are the Normal-difficulty index (position 2) of the 5-element difficulty array in each building's JS config. Source files: <code>src/scripts/buildings.js</code> and the per-category files in the same directory.</p>
+        <p><strong>Cost</strong> values are the Normal-difficulty index (position 2) of the 5-element difficulty array in each building's config. Source files: <code>src/scripts/das/buildings/</code> for the buildings already moved to das, <code>src/scripts/buildings.js</code> and <code>src/scripts/building/</code> for the rest.</p>
         <p><strong>—</strong> in a numeric field means the value is not yet defined in the JS scripts (building config is incomplete or inherited from a C++ default).</p>
         <p><strong>Housing</strong> is documented separately on the <a href="housing.html">Housing page</a>; the two lowest tiers have a dedicated <a href="huts.html">Huts page</a>.</p>
       </div>

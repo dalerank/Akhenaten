@@ -110,8 +110,9 @@ don't leak into trade/overlays/warehouses (those iterate `< RESOURCES_MAX`), and
 ### Animation state
 Buildings expose a runtime `bool play_animation` flag (not a virtual predicate).
 Override `virtual void update_animation()` to set `base.play_animation`, call the
-parent's `update_animation()` first, then `es(__func__)` at the end to let JS
-scripts override the decision (e.g. brewery rules live in `scripts/building/workshop.js`).
+parent's `update_animation()` first. Scripts override the decision after it: a das
+`update_animation` hook (e.g. brewery rules live in `scripts/das/buildings/brewery.das`)
+or a JS handler through `es(__func__)`.
 `update_animation()` is invoked before `update_graphic()` in `on_place`,
 `on_post_load`, and `update_day`. Rendering (`animation_offset`,
 `update_graphic_work_anim`) reads `base.play_animation` directly.

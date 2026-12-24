@@ -152,15 +152,12 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>Placement requirement — <span class="file-ref">src/scripts/buildings.js</span></summary>
+          <summary>Placement requirement — <span class="file-ref">src/scripts/das/buildings/</span></summary>
           <div class="details-body">
-            <p>Ore-based extraction buildings declare terrain requirements in the <code>needs</code> block. Example for the Gold Mine:</p>
-<pre><span class="kw">building_mine_gold</span> {
-  <span class="kw">needs</span> { rock:<span class="kw">true</span>, ore:<span class="kw">true</span> }
-  <span class="cmt">// rock = rocky terrain type required on footprint tiles</span>
-  <span class="cmt">// ore  = non-zero golden value in map tile data required</span>
-}</pre>
-            <p>Copper Mine and Gemstone Mine use identical <code>needs</code> flags. The specific resource produced is determined by <code>output { resource: … }</code> in each building's config block.</p>
+            <p>Ore-based extraction buildings declare terrain requirements in <code>needs</code>. Every mine and quarry needs rock (<span class="file-ref">raw_site.das</span>), each mine adds ore (<span class="file-ref">gold_mine.das</span>):</p>
+<pre>needs.rock = true
+needs.ore = true</pre>
+            <p>Copper Mine and Gemstone Mine use identical <code>needs</code> flags. The specific resource produced is determined by <code>output.resource</code> in each building's <code>config</code>.</p>
           </div>
         </details>
 
@@ -170,7 +167,7 @@
             <p>Per-tile ore values are stored in the map grid and accessed via two functions:</p>
             <ul>
               <li><code>map_get_golden(tile)</code> — returns the remaining ore value for a tile (0 = exhausted).</li>
-              <li><code>map_golden_deplete(tile, amount)</code> — reduces the ore value by <code>amount</code>; called each production tick by <code>building_mine_gold::update_production()</code>.</li>
+              <li><code>map_golden_deplete(tile, amount)</code> — reduces the ore value by <code>amount</code>; called from <code>RawSite.update_production</code> (<span class="file-ref">src/scripts/das/buildings/raw_site.das</span>) as <code>tile.deplete</code>.</li>
             </ul>
             <p>Initial ore values are baked into the map file by the scenario editor. They cannot be modified by scripts at runtime.</p>
           </div>
