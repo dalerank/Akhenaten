@@ -12,6 +12,7 @@ struct Anim {
     can_reverse : bool
     reverse : bool
     internal_offset : bool
+    loop : bool = true
 }
 
 struct OverlayAnim {
@@ -44,6 +45,7 @@ function fill(var anim : animation_t; a : Anim) {
         start_frame = int8(a.start_frame)
         can_reverse = a.can_reverse
         reverse = a.reverse
+        loop = a.loop
     }
     anim.set_internal_offset(a.internal_offset)
 }

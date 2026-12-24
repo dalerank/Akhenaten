@@ -69,6 +69,7 @@ struct das_es_kind {
     pcstr root_struct;
 
     int type_by_name(const das::string& name) const;
+    das::string arg_handle(const das_hook_spec& spec, int type) const;
 };
 
 extern const das_es_kind das_figure_es;
@@ -89,6 +90,7 @@ private:
 
 void das_bind_enums(das::Module& module);
 das::EnumerationPtr das_enum_for(const std::type_info& type);
+das::string das_config_type_name(pcstr cpp_name);
 void das_bind_config(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_console(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_gatherers(das::Module& module, das::ModuleLibrary& lib);

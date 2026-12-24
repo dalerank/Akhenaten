@@ -8,6 +8,7 @@ struct animations_t;
 struct formation;
 struct animation_context;
 
+#include "das/das_vm.h"
 #include "figure/figure_static_params.h"
 #include "figure/figure_classes.h"
 #include "overlays/city_overlay_fwd.h"
@@ -267,15 +268,36 @@ struct model_t {
         static FigureStaticParamIterator static_params_handler(&static_params_load);
 
         figure_static_params::set(TYPE, static_params());
+        figure_static_params::config_model(TYPE)
+          = {config_reflect::reflect<typename T::static_params>::template info<>(), &read_script_params};
+    }
+
+    static const figure_static_params* read_script_params() {
+        static typename T::static_params params;
+        params = typename T::static_params{};
+        if (!g_config_arch.r(CLSID, (figure_static_params&)params)) {
+            return nullptr;
+        }
+        g_config_arch.r(CLSID, params);
+        params.initialize();
+        return &params;
     }
 
     static void static_params_load() {
         figure_static_params &base = figure_static_params::ref(TYPE);
 
-        bool loaded = g_config_arch.r(CLSID, base);
-        assert(loaded);
+        if (das_vm().has_figure_config(TYPE)) {
+            static_params() = typename T::static_params{};
+            static_params().name = CLSID;
+            static_params().ftype = TYPE;
+            das_vm().figure_config(TYPE, static_params());
+            base.script_loaded();
+        } else {
+            bool loaded = g_config_arch.r(CLSID, base);
+            assert(loaded);
 
-        g_config_arch.r(CLSID, static_params());
+            g_config_arch.r(CLSID, static_params());
+        }
 
         base.initialize();
     }

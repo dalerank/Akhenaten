@@ -387,6 +387,18 @@ void das_vm_t::building_planner_needs(e_building_type type, building_planner_nee
     }
 }
 
+bool das_vm_t::has_figure_config(e_figure_type type) const {
+    return game && type < FIGURE_MAX && game->figure_hooks[type][DAS_FIGURE_CONFIG].function;
+}
+
+bool das_vm_t::figure_config(e_figure_type type, figure_static_params& params) {
+    if (!has_figure_config(type)) {
+        return false;
+    }
+    game->call(game->figure_hooks[type][DAS_FIGURE_CONFIG], &params, "figure config", (int)type, 0);
+    return true;
+}
+
 int das_vm_t::run_file(pcstr path) {
     das_script script;
     if (!script.load(path, nullptr)) {

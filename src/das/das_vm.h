@@ -12,6 +12,7 @@ class building;
 class figure;
 struct building_static_params;
 struct building_planner_need_rule;
+struct figure_static_params;
 
 enum e_das_figure_hook : uint8_t {
     DAS_FIGURE_CREATE,
@@ -25,6 +26,7 @@ enum e_das_figure_hook : uint8_t {
     DAS_FIGURE_MOVE_TO,
     DAS_FIGURE_HERD_SCARE,
     DAS_FIGURE_DAMAGED,
+    DAS_FIGURE_CONFIG,
 
     DAS_FIGURE_HOOKS
 };
@@ -65,6 +67,8 @@ struct das_vm_t {
     bool has_building_config(e_building_type type) const;
     bool building_config(e_building_type type, building_static_params& params);
     void building_planner_needs(e_building_type type, building_planner_need_rule& needs);
+    bool has_figure_config(e_figure_type type) const;
+    bool figure_config(e_figure_type type, figure_static_params& params);
     int config_compare(pcstr name);
     int run_file(pcstr path);
     void console_call(pcstr name, console_args& args, console_output& out);

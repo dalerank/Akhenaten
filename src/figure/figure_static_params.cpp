@@ -17,7 +17,19 @@ figure_static_params &figure_static_params::ref(e_figure_type e) {
     return *const_cast<figure_static_params*>(cfg);
 }
 
+figure_config_model& figure_static_params::config_model(e_figure_type e) {
+    static std::array<figure_config_model, FIGURE_MAX> models;
+    return models[e];
+}
+
 figure_static_params figure_static_params::dummy;
+void figure_static_params::script_loaded() {
+    for (auto& [key, anim] : animations.data) {
+        anim.loaded();
+    }
+    animations.initialize();
+}
+
 void figure_static_params::initialize() {
     assert(animations.data.size() > 0);
 

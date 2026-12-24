@@ -5,6 +5,7 @@
 #include "core/archive.h"
 #include "core/log.h"
 #include "das/das_vm.h"
+#include "figure/figure_static_params.h"
 #include "game/difficulty.h"
 
 #include <cstring>
@@ -44,6 +45,20 @@ namespace {
             }
         }
 
+        void compare_unlisted(const animation_t& a, const animation_t& b, const std::string& path) {
+            if (a.loop != b.loop) {
+                report(path + ".loop", std::to_string(a.loop), std::to_string(b.loop));
+            }
+            if (a.flags != b.flags) {
+                report(path + ".flags", std::to_string(a.flags), std::to_string(b.flags));
+            }
+            if (a.duration != b.duration) {
+                report(path + ".duration", std::to_string(a.duration), std::to_string(b.duration));
+            }
+        }
+
+        void compare_unlisted(const figure_sound_t&, const figure_sound_t&, const std::string&) {}
+
         template <typename V, typename M>
         void compare_map(const M& a, const M& b, const std::string& path) {
             for (const auto& [key, value] : a) {
@@ -55,15 +70,7 @@ namespace {
                 }
                 compare(config_reflect::reflect<V>::template info<>(), (const uint8_t*)&value,
                   (const uint8_t*)&it->second, item);
-                if (value.loop != it->second.loop) {
-                    report(item + ".loop", std::to_string(value.loop), std::to_string(it->second.loop));
-                }
-                if (value.flags != it->second.flags) {
-                    report(item + ".flags", std::to_string(value.flags), std::to_string(it->second.flags));
-                }
-                if (value.duration != it->second.duration) {
-                    report(item + ".duration", std::to_string(value.duration), std::to_string(it->second.duration));
-                }
+                compare_unlisted(value, it->second, item);
             }
             for (const auto& [key, value] : b) {
                 if (a.find(key) == a.end()) {
@@ -98,6 +105,8 @@ namespace {
                 compare_map<animation_t>(((const animations_t*)a)->data, ((const animations_t*)b)->data, path);
             } else if (type == typeid(overlay_anims_t)) {
                 compare_map<building_overlay_anim>(*(const overlay_anims_t*)a, *(const overlay_anims_t*)b, path);
+            } else if (type == typeid(figure_sounds_t)) {
+                compare_map<figure_sound_t>(((const figure_sounds_t*)a)->data, ((const figure_sounds_t*)b)->data, path);
             } else {
                 logs::info("[config-compare] %s%s: not compared (%s)", clsid, path.c_str(), type.name());
             }
@@ -179,6 +188,31 @@ int das_vm_t::config_compare(pcstr name) {
         compared++;
         differing += cmp.diffs ? 1 : 0;
     }
-    logs::info("[config-compare] %d building(s) compared, %d differ", compared, differing);
+
+    for (int i = FIGURE_NONE + 1; i < FIGURE_MAX; i++) {
+        const e_figure_type type = (e_figure_type)i;
+        const figure_static_params& das_params = figure_static_params::get(type);
+        if (!has_figure_config(type) || !das_params.name || (!all && strcmp(das_params.name, name))) {
+            continue;
+        }
+
+        const figure_config_model& model = figure_static_params::config_model(type);
+        const figure_static_params* js_params = model.read_script ? model.read_script() : nullptr;
+        if (!js_params) {
+            logs::info("[config-compare] %s: no JS config to compare with", das_params.name);
+            continue;
+        }
+
+        config_compare_t cmp{das_params.name};
+        for (const auto* info : {config_reflect::reflect<figure_static_params>::info<>(), model.own_params}) {
+            if (info) {
+                cmp.compare(info, (const uint8_t*)&das_params, (const uint8_t*)js_params, "");
+            }
+        }
+        logs::info("[config-compare] %s: %d difference(s)", das_params.name, cmp.diffs);
+        compared++;
+        differing += cmp.diffs ? 1 : 0;
+    }
+    logs::info("[config-compare] %d config(s) compared, %d differ", compared, differing);
     return differing;
 }

@@ -33,6 +33,7 @@
 #include "core/random.h"
 #include "core/system_time.h"
 #include "das/das_types.h"
+#include "figure/figure_static_params.h"
 #include "figure/formation.h"
 #include "figure/formation_layout.h"
 #include "grid/figure.h"
@@ -568,6 +569,7 @@ const std::array<das_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs = {{
   {"move_to", 0},
   {"herd_scare", 0},
   {"damaged", 1},
+  {"config", 0, "figure_static_params"},
 }};
 
 const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
@@ -613,6 +615,15 @@ int das_es_kind::type_by_name(const das::string& name) const {
         }
     }
     return 0;
+}
+
+das::string das_es_kind::arg_handle(const das_hook_spec& spec, int type) const {
+    if (id == das_figure_es.id && &spec == &das_figure_hook_specs[DAS_FIGURE_CONFIG]) {
+        if (const auto* own = figure_static_params::config_model((e_figure_type)type).own_params) {
+            return das_config_type_name(own->name);
+        }
+    }
+    return spec.arg_handle ? spec.arg_handle : handle;
 }
 
 bool das_es_target::add_type(const das_es_kind& record, const das::AnnotationArgument& arg, pcstr annotation,
@@ -745,12 +756,14 @@ namespace das {
             }
             const das_es_kind& record = *target.kind;
             const das_hook_spec& spec = record.hooks[target.hook];
-            if (!is_hook_signature(*func, record, spec)) {
-                const string arg = spec.arg_handle ? string("p : ") + spec.arg_handle
-                                                   : string(record.record_field) + " : " + record.handle;
-                err = string("es: ") + func->name + " must be (var " + arg + (spec.int_args ? "; " : "")
-                      + spec.int_args_text() + ") : void for on=" + spec.name;
-                return false;
+            for (int type : target.types) {
+                const string handle = record.arg_handle(spec, type);
+                if (!is_hook_signature(*func, handle, spec)) {
+                    const string arg = string(spec.arg_handle ? "p" : record.record_field) + " : " + handle;
+                    err = string("es: ") + func->name + " must be (var " + arg + (spec.int_args ? "; " : "")
+                          + spec.int_args_text() + ") : void for " + record.token(type) + " on=" + spec.name;
+                    return false;
+                }
             }
             const string name = (func->module ? func->module->name + "::" : string()) + func->name;
             EsBindings& bindings = EsBindings::of(group);
@@ -776,9 +789,8 @@ namespace das {
             return true;
         }
 
-        static bool is_hook_signature(const Function& func, const das_es_kind& record, const das_hook_spec& spec) {
+        static bool is_hook_signature(const Function& func, const string& handle, const das_hook_spec& spec) {
             const int int_args = spec.int_args;
-            pcstr handle = spec.arg_handle ? spec.arg_handle : record.handle;
             if (func.arguments.size() != size_t(1 + int_args) || !is_hook_result(func.result, spec)) {
                 return false;
             }
@@ -837,8 +849,9 @@ namespace das {
             for (int i = 0; i < kind.hooks_count; i++) {
                 const das_hook_spec& spec = kind.hooks[i];
                 const Field* method = st->findField(spec.name);
-                if (method && !is_hook_method(*st, *method, spec)) {
-                    err = prefix + st->name + "." + spec.name + " must be a method " + hook_signature(spec)
+                const string handle = kind.arg_handle(spec, target.types.front());
+                if (method && !is_hook_method(*st, *method, spec, handle)) {
+                    err = prefix + st->name + "." + spec.name + " must be a method " + hook_signature(spec, handle)
                           + " for the hook " + spec.name;
                     return false;
                 }
@@ -846,7 +859,9 @@ namespace das {
             for (int i = 0; i < kind.hooks_count; i++) {
                 const das_hook_spec& spec = kind.hooks[i];
                 const Field* method = st->findField(spec.name);
-                if (method && !is_root_default(*method) && !add_hook(st, *record_field, *method, spec, args, err)) {
+                const string handle = kind.arg_handle(spec, target.types.front());
+                if (method && !is_root_default(*method)
+                    && !add_hook(st, *record_field, *method, spec, handle, args, err)) {
                     return false;
                 }
             }
@@ -923,15 +938,15 @@ namespace das {
             return kind.root_struct && method_owner(method) == kind.root_struct;
         }
 
-        static string hook_signature(const das_hook_spec& spec) {
+        static string hook_signature(const das_hook_spec& spec, const string& handle) {
             if (spec.arg_handle) {
-                return string("(var p : ") + spec.arg_handle + ") : void";
+                return string("(var p : ") + handle + ") : void";
             }
             const string result = spec.returns_int ? " : int" : " : void";
             return "(" + spec.int_args_text() + ")" + result;
         }
 
-        static bool names_handle(const TypeDecl* type, pcstr handle) {
+        static bool names_handle(const TypeDecl* type, const string& handle) {
             if (!type || type->constant) {
                 return false;
             }
@@ -975,7 +990,8 @@ namespace das {
             return overloads && overloads->second.size() == 1 ? overloads->second.front() : nullptr;
         }
 
-        static bool is_hook_method(const Structure& st, const Field& field, const das_hook_spec& spec) {
+        static bool is_hook_method(const Structure& st, const Field& field, const das_hook_spec& spec,
+          const string& handle) {
             const int int_args = spec.int_args;
             if (!field.classMethod) {
                 return false;
@@ -999,7 +1015,7 @@ namespace das {
                 return false;
             }
             if (spec.arg_handle) {
-                return types.size() == 2 && names_handle(types[1], spec.arg_handle);
+                return types.size() == 2 && names_handle(types[1], handle);
             }
             if (types.size() != size_t(1 + int_args)) {
                 return false;
@@ -1013,7 +1029,7 @@ namespace das {
         }
 
         bool add_hook(const StructurePtr& st, const Field& record_field, const Field& method, const das_hook_spec& spec,
-          const AnnotationArgumentList& args, string& err) const {
+          const string& handle, const AnnotationArgumentList& args, string& err) const {
             const LineInfo at = method.inherited ? st->at : method.at;
             FunctionPtr fn = new Function();
             fn->name = st->name + "`" + kind.annotation + "`" + spec.name;
@@ -1026,7 +1042,7 @@ namespace das {
             rec->at = at;
             if (spec.arg_handle) {
                 rec->type = new TypeDecl(Type::alias, at);
-                rec->type->alias = spec.arg_handle;
+                rec->type->alias = handle;
             } else {
                 rec->type = new TypeDecl(*record_field.type->firstType);
                 rec->type->constant = false;

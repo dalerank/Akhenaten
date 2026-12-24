@@ -10,6 +10,7 @@
 #include "core/image_groups.h"
 #include "core/log.h"
 #include "das/das_types.h"
+#include "figure/figure_static_params.h"
 #include "game/difficulty.h"
 #include "game/resource.h"
 #include "graphics/img_flags.h"
@@ -35,6 +36,8 @@ MAKE_TYPE_FACTORY(building_brewery_static_params, building_brewery::static_param
 MAKE_TYPE_FACTORY(building_jewels_workshop_static_params, building_jewels_workshop::static_params);
 MAKE_TYPE_FACTORY(model_house, model_house);
 MAKE_TYPE_FACTORY(building_house_house_params_t, building_house::house_params_t);
+MAKE_TYPE_FACTORY(figure_sounds_t, figure_sounds_t);
+MAKE_TYPE_FACTORY(figure_sound_t, figure_sound_t);
 
 namespace {
 
@@ -112,6 +115,14 @@ namespace {
             return static_cast<building_house_crude_hut::static_params&>(p);
         }
 
+        static figure_sound_t& sounds_add(figure_sounds_t& sounds, const char* key) {
+            const xstring name(key ? key : "");
+            figure_sound_t& sound = sounds.data[name];
+            sound = figure_sound_t{};
+            sound.key = name;
+            return sound;
+        }
+
         static const building_static_params& building_params(const building& b) { return b.params(); }
 
         static building_overlay_anim& overlay_anims_add(overlay_anims_t& anims, const char* key) {
@@ -169,37 +180,51 @@ namespace das {
         OverlayAnimsAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("overlay_anims_t", ml) {}
     };
 
+    struct FigureSoundsAnnotation : ManagedStructureAnnotation<figure_sounds_t, false, false> {
+        FigureSoundsAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("figure_sounds_t", ml) {}
+    };
+
     struct ConfigTypes {
         Module& module;
         ModuleLibrary& lib;
         std::map<string, ConfigStructAnnotation*> structs;
         std::map<std::type_index, TypeAnnotation*> custom;
 
-        static string das_name(pcstr cpp_name) {
-            string name = cpp_name;
-            for (size_t at = name.find("::"); at != string::npos; at = name.find("::")) {
-                name.replace(at, 2, "_");
-            }
-            return name;
-        }
-
-        ConfigStructAnnotation* bind(const config_reflect::struct_info* info) {
+        ConfigStructAnnotation* bind(const config_reflect::struct_info* info,
+          const config_reflect::struct_info* base = nullptr) {
             if (!info) {
                 return nullptr;
             }
-            const string name = das_name(info->name);
+            const string name = das_config_type_name(info->name);
             if (auto it = structs.find(name); it != structs.end()) {
                 return it->second;
             }
             auto* ann = new ConfigStructAnnotation(*info, name, lib);
             structs.emplace(name, ann);
-            for (const config_reflect::field_info& field : info->fields) {
-                if (TypeDeclPtr type = field_type(field)) {
-                    ann->addFieldEx(field.name, field.name, field.offset, type);
+            for (const config_reflect::struct_info* table : {base, info}) {
+                if (table) {
+                    add_fields(*ann, *table);
                 }
             }
             module.addAnnotation(ann);
             return ann;
+        }
+
+        void add_fields(ConfigStructAnnotation& ann, const config_reflect::struct_info& info) {
+            for (const config_reflect::field_info& field : info.fields) {
+                TypeDeclPtr type = ann.fields.count(field.name) ? nullptr : field_type(field);
+                if (type) {
+                    ann.addFieldEx(field.name, field.name, field.offset, type);
+                }
+            }
+        }
+
+        void bind_figures() {
+            const config_reflect::struct_info* base = config_reflect::reflect<figure_static_params>::info<>();
+            bind(base);
+            for (int type = FIGURE_NONE + 1; type < FIGURE_MAX; type++) {
+                bind(figure_static_params::config_model((e_figure_type)type).own_params, base);
+            }
         }
 
         TypeDeclPtr field_type(const config_reflect::field_info& field) {
@@ -272,6 +297,14 @@ namespace das {
 
 } // namespace das
 
+das::string das_config_type_name(pcstr cpp_name) {
+    das::string name = cpp_name;
+    for (size_t at = name.find("::"); at != das::string::npos; at = name.find("::")) {
+        name.replace(at, 2, "_");
+    }
+    return name;
+}
+
 void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     using namespace das;
 
@@ -283,7 +316,10 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_custom<int8_list, Int8ListAnnotation>();
     types.add_custom<animations_t, AnimationsAnnotation>();
     types.add_custom<overlay_anims_t, OverlayAnimsAnnotation>();
-    types.bind(config_reflect::reflect<animation_t>::info<>());
+    types.add_custom<figure_sounds_t, FigureSoundsAnnotation>();
+    const auto loop = config_reflect::field<animation_t>("loop", &animation_t::loop);
+    types.bind(config_reflect::reflect<animation_t>::info<>())
+      ->addFieldEx(loop.name, loop.name, loop.offset, types.field_type(loop));
     types.bind(config_reflect::reflect<building_overlay_anim>::info<>());
     types.bind(config_reflect::reflect<building_static_params>::info<>());
     types.bind(config_reflect::reflect<building_brewery::static_params>::info<>());
@@ -300,6 +336,9 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(das_config_bindings::animation_set_internal_offset)>(module, lib, "set_internal_offset",
       SideEffects::modifyArgument, "das_config_bindings::animation_set_internal_offset")
       ->args({"anim", "value"});
+
+    types.bind(config_reflect::reflect<figure_sound_t>::info<>());
+    types.bind_figures();
 
     addExtern<DAS_BIND_FUN(das_config_bindings::building_params), SimNode_ExtFuncCallRef>(module, lib, "params",
       SideEffects::accessExternal, "das_config_bindings::building_params")
@@ -323,6 +362,9 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(das_config_bindings::animations_add), SimNode_ExtFuncCallRef>(module, lib, "add",
       SideEffects::modifyArgument, "das_config_bindings::animations_add")
       ->args({"anims", "key"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::sounds_add), SimNode_ExtFuncCallRef>(module, lib, "add",
+      SideEffects::modifyArgument, "das_config_bindings::sounds_add")
+      ->args({"sounds", "key"});
     addExtern<DAS_BIND_FUN(das_config_bindings::overlay_anims_add), SimNode_ExtFuncCallRef>(module, lib, "add",
       SideEffects::modifyArgument, "das_config_bindings::overlay_anims_add")
       ->args({"anims", "key"});
