@@ -91,3 +91,4 @@ void das_bind_enums(das::Module& module);
 das::EnumerationPtr das_enum_for(const std::type_info& type);
 void das_bind_config(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_console(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_gatherers(das::Module& module, das::ModuleLibrary& lib);

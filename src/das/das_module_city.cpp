@@ -1538,6 +1538,7 @@ public:
         bind_industry(lib);
         das_bind_config(*this, lib);
         das_bind_console(*this, lib);
+        das_bind_gatherers(*this, lib);
     }
 };
 
