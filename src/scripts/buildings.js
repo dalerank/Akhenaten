@@ -66,7 +66,6 @@ import building.statue_medium
 import building.statue_large
 import building.mansion
 import building.cattle_ranch
-import building.wood_cutter
 import building.temple_complex
 import building.entertainment
 import building.senet_house
@@ -74,7 +73,6 @@ import building.bullfight_school
 import building.booth
 import building.bandstand
 import building.festival_square
-import building.hunting_lodge
 import building.granary
 import building.storage_yard
 import building.architect_post

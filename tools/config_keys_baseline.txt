@@ -34,11 +34,6 @@ unknown | building_carpenters_guild:building_static_params.info_advisors
 unknown | building_cattle_ranch:building_static_params.info_advisors
 unknown | building_cattle_ranch:building_static_params.type
 unknown | building_city_palace:building_static_params.type
-unknown | building_hunting_lodge:building_static_params.hunter_by_climate
-unknown | building_hunting_lodge:building_static_params.hunter_by_climate_legacy
-unknown | building_hunting_lodge:building_static_params.max_hunters
-unknown | building_hunting_lodge:building_static_params.spawn_delay
-unknown | building_hunting_lodge:building_static_params.type
 unknown | building_large_mastaba_part_entrance:building_static_params.show_in_debug
 unknown | building_large_mastaba_part_side:building_static_params.show_in_debug
 unknown | building_large_mastaba_part_wall:building_static_params.show_in_debug
@@ -87,7 +82,6 @@ unknown | building_well:building_static_params.desirability_fancy
 unknown | building_well:building_static_params.range_radius
 unknown | building_well:building_static_params.type
 unknown | building_well:building_static_params.unnecessary_range_check
-unknown | building_wood_cutter:building_static_params.type
 unknown | building_work_camp:building_static_params.nearest_eligible_farm
 unknown | building_work_camp:building_static_params.nearest_eligible_monument
 unknown | building_work_camp:building_static_params.nearest_waiting_bricklayer_monument
@@ -391,8 +385,6 @@ zeroed | building_grand_pyramid_complex:animation_t.id
 zeroed | building_grand_pyramid_complex:animation_t.max_frames
 zeroed | building_grand_pyramid_complex:animation_t.pack
 zeroed | building_grand_pyramid_complex:animation_t.start_frame
-zeroed | building_hunting_lodge:building_overlay_anim.max_count
-zeroed | building_wood_cutter:building_overlay_anim.max_count
 zeroed | empire_city.is_sea_trade
 zeroed | figure_persian_spearman:figure_enemy_spearman::static_params.missile_type
 zeroed | lang_message.key

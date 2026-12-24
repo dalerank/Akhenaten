@@ -3,22 +3,11 @@
 //
 // Markers:
 //   [test-marker] test_building_placed:type_<BUILDING_HUNTING_LODGE>:...
-//   [test-marker] hunting_lodge_config_ok
+//   [test-marker] hunting_lodge_party_ok
 //   [test-marker] ostrich_hunter_config_ok
 
 var __test367_bid = null
 var __test367_ok = false
-
-function test367_dcy_first(v) {
-    if (v === undefined || v === null) {
-        return null
-    }
-    // uint8_dcy may be a JS array (one entry per difficulty) or a scalar.
-    if (typeof v === 'object' && v.length !== undefined) {
-        return v[0]
-    }
-    return v
-}
 
 function test367_expect(cond, msg) {
     if (!cond) {
@@ -32,23 +21,6 @@ function run_test() {
     __log_info_native('[test:367] hunting lodge placement + config')
     test_reload_city_session('data/default.map')
     __test_set_treasury(10000)
-
-    // --- lodge config (hunting_lodge.js) ---
-    var lodge = building_hunting_lodge
-    if (!lodge) {
-        __log_info_native('[test:367] FAIL: building_hunting_lodge config missing')
-        __test_signal_ready()
-        return
-    }
-
-    var max_hunters = test367_dcy_first(lodge.max_hunters)
-    var delay100 = lodge.spawn_delay && lodge.spawn_delay[0] && lodge.spawn_delay[0].delay
-    if (!test367_expect(max_hunters == 3, 'max_hunters want 3, got ' + max_hunters)
-        || !test367_expect(delay100 == 1, 'spawn_delay 100% want 1, got ' + delay100)) {
-        __test_signal_ready()
-        return
-    }
-    __log_marker('hunting_lodge_config_ok')
 
     // --- hunter combat config (figures.js) ---
     var hunter = figure_ostrich_hunter
@@ -79,6 +51,19 @@ function run_test() {
         return
     }
 
+    __test_building_set_workers(bid, 6)
+    __test_building_force_road_access(bid)
+    for (var i = 0; i < 5; i++) {
+        __test_hunting_lodge_spawn_figure(bid)
+    }
+    var hunters = __test_count_figures(FIGURE_OSTRICH_HUNTER) + __test_count_figures(FIGURE_ANTELOPE_HUNTER)
+        + __test_count_figures(FIGURE_BIRDS_HUNTER)
+    if (!test367_expect(hunters == 3, 'fully staffed lodge should send 3 hunters in 5 days, got ' + hunters)) {
+        __test_signal_ready()
+        return
+    }
+    __log_marker('hunting_lodge_party_ok')
+
     __test367_ok = true
     __test_signal_ready()
 }
@@ -94,7 +79,7 @@ function check_valid() {
     }
 
     var markers = [
-        '[test-marker] hunting_lodge_config_ok',
+        '[test-marker] hunting_lodge_party_ok',
         '[test-marker] ostrich_hunter_config_ok'
     ]
     for (var i = 0; i < markers.length; i++) {

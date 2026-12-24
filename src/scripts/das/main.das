@@ -32,4 +32,7 @@ require buildings/granite_quarry
 require buildings/limestone_quarry
 require buildings/sandstone_quarry
 require buildings/stone_quarry
+require buildings/wood_cutter
+require buildings/reed_gatherer
+require buildings/hunting_lodge
 require console_commands

@@ -109,46 +109,6 @@ building_carpenters_guild = {
   }
 }
 
-building_reed_gatherer {
-  city_sound : "reed_gatherer"
-  animations {
-    preview { pos : [0, 0], pack:PACK_GENERAL, id:24 }
-    base { pos : [0, 0], pack:PACK_GENERAL, id:24 }
-    work { pos : [30, -17], pack:PACK_GENERAL, id:24, offset:1, max_frames:19, duration:4 }
-  }
-  overlay_anims {
-    reeds {
-      pos : [35, 4]
-      pack:PACK_GENERAL
-      id:206
-      resource : RESOURCE_REEDS
-      stack : false
-      max_count : 1
-      default_active : true
-    }
-  }
-  output {
-    resource : RESOURCE_REEDS
-  }
-  flags {
-    is_harvester: true
-    is_industry: true
-    work_anim: true
-  }
-  building_size : 2
-  meta { text_id : 116, help_link:"message_building_woodcutter_and_reed_gatherer" }
-  info_sound : "Wavs/reedfarm.wav"
-  labor_category : LABOR_CATEGORY_INDUSTRY_COMMERCE
-  min_houses_coverage : 100
-  max_storage_amount : 200
-  max_gatherers : 1
-  cost [ 10, 20, 40, 80, 120 ]
-  desirability { value[-2], step[1], step_size[1], radius[2] }
-  laborers[8]
-  fire_risk[2]
-  damage_risk[3]
-}
-
 building_artisans_guild = {
   animations : {
     preview : { pack:PACK_EXPANSION, id:31 },
