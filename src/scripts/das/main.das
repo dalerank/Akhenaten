@@ -61,4 +61,11 @@ require buildings/house_manor
 require buildings/house_estate
 require buildings/water_supply
 require buildings/well
+require buildings/booth
+require buildings/bandstand
+require buildings/pavilion
+require buildings/conservatory
+require buildings/dance_school
+require buildings/juggler_school
+require buildings/senet_house
 require console_commands

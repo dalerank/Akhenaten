@@ -46,10 +46,7 @@ import building.statue_large
 import building.mansion
 import building.temple_complex
 import building.entertainment
-import building.senet_house
 import building.bullfight_school
-import building.booth
-import building.bandstand
 import building.festival_square
 import building.granary
 import building.storage_yard
@@ -67,4 +64,3 @@ import building.brick_gatehouse
 import building.mud_gatehouse
 import building.tower_gatehouse
 import building.zoo
-import building.conservatory
