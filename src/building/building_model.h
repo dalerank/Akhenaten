@@ -68,7 +68,7 @@ namespace buildings {
                 base.name = CLSID;
                 base.type = TYPE;
                 das_vm().building_config(TYPE, base);
-                base.script_loaded();
+                static_params().script_loaded();
             } else {
                 const bool loaded = g_config_arch.r(CLSID, base);
                 if (!loaded) {

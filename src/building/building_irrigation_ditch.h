@@ -9,7 +9,7 @@ public:
     struct static_params : public building_static_params {
         uint8_t canal_irrigation_value_multiplier;
 
-        void archive_load(archive arch);
+        void script_loaded();
     } BUILDING_STATIC_DATA_T;
 
     struct image_set {

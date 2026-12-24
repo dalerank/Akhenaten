@@ -310,46 +310,6 @@ building_plaza {
   }
 }
 
-building_road {
-  show_in_debug: false
-  animations {
-    preview { pack:PACK_TERRAIN, id:33 }
-    base { pack:PACK_TERRAIN, id:33 }
-  }
-
-  building_size : 1
-  cost [ 1, 2, 5, 10, 15 ]
-  planner_update_rule {
-    is_draggable : true
-  }
-  flags {
-    no_road_access: true
-  }
-}
-
-building_irrigation_ditch {
-  animations {
-    preview { pack:PACK_TERRAIN, id:33 }
-    base { pack:PACK_TERRAIN, id:33 }
-    set_begin { pack:PACK_TERRAIN, id:9 }
-  }
-
-  building_size : 1
-  planner_update_rule {
-    is_draggable : true
-  }
-
-  needs {
-    canals : false
-  }
-
-  cost [ 2, 4, 7, 10, 15 ]
-  canal_irrigation_value_multiplier : 2
-  flags {
-    no_road_access: true
-  }
-}
-
 building_marble_quarry {
   animations {
     preview { pack:PACK_GENERAL, id:197 },

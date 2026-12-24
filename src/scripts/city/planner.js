@@ -7,8 +7,6 @@ city_planner = extend(__city_planner, {
     // => should_update_land_routing
     // => preview_allow_result
 
-    preview_path: null
-
     update: __city_planner_update
     can_be_placed: __city_planner_can_be_placed
     construction_start: __city_planner_construction_start

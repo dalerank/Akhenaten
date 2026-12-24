@@ -69,6 +69,8 @@ require buildings/reed_gatherer
 require buildings/hunting_lodge
 require buildings/cattle_ranch
 require buildings/garden
+require buildings/road
+require buildings/irrigation_ditch
 require buildings/roadblock
 require buildings/stonemason_guild
 require buildings/recruiter
