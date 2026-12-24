@@ -28,13 +28,6 @@ struct MilitaryWharf : Wharf {
     function military_wharf_config(var p : building_static_params) {
         self.wharf_config(p)
         with (p) {
-            animations.work_w = Anim(pos = int2(80, 7), pack = Pack.spr_ambient, id = 47, max_frames = 24, duration = 3)
-            animations.work_s = Anim(pos = int2(65, 7), pack = Pack.spr_ambient, id = 56, offset = 1, max_frames = 20, duration = 4)
-            animations.work_e = Anim(pos = int2(55, -27), pack = Pack.spr_ambient, id = 46, offset = 3, max_frames = 24, duration = 4)
-            animations.wait_n = Anim(pos = int2(85, 20), pack = Pack.spr_ambient, id = 55, offset = 3, max_frames = 25, duration = 8)
-            animations.wait_w = Anim(pos = int2(85, 7), pack = Pack.spr_ambient, id = 55, max_frames = 25, duration = 3)
-            animations.wait_s = Anim(pos = int2(65, 22), pack = Pack.spr_ambient, id = 55, offset = 1, max_frames = 25, duration = 4)
-            animations.wait_e = Anim(pos = int2(55, -27), pack = Pack.spr_ambient, id = 55, offset = 3, max_frames = 25, duration = 4)
             labor_category = LaborCategory.military
             min_houses_coverage = 50
             fire_risk.set(1)
@@ -101,7 +94,6 @@ struct TransportWharf : MilitaryWharf {
         with (p) {
             animations.preview = Anim(pack = Pack.terrain, id = 17)
             animations.base = Anim(pack = Pack.terrain, id = 17)
-            animations.work_n = Anim(pos = int2(65, 0), pack = Pack.spr_ambient, id = 47, max_frames = 24, duration = 1)
             meta.text_id = 174
             meta.help_link = "message_building_transport_wharf"
             building_size = 2
@@ -112,12 +104,6 @@ struct TransportWharf : MilitaryWharf {
             desirability.radius.set(4)
             laborers.set(5)
         }
-    }
-
-    function update_graphic() {
-        b.base_update_graphic()
-        let ship = b.slot_figure(BuildingSlot.boat)
-        self.animate_mooring(ship != null && (int(ship.action_state) == int(TransportShipAction.waiting) || int(ship.action_state) == int(TransportShipAction.docked)))
     }
 }
 
@@ -163,11 +149,5 @@ struct WarshipWharf : MilitaryWharf {
     function on_place_checks() {
         b.base_on_place_checks()
         self.check_shipwright()
-    }
-
-    function update_graphic() {
-        b.base_update_graphic()
-        let ship = b.slot_figure(BuildingSlot.boat)
-        self.animate_mooring(ship != null && (int(ship.action_state) == int(WarshipAction.waiting) || int(ship.action_state) == int(WarshipAction.docked)))
     }
 }

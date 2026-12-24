@@ -184,8 +184,8 @@
       <h3>Labor &amp; coverage</h3>
       <p>The wharf belongs to the <strong>Military</strong> labor category and needs <strong>5 workers</strong>. Like other service buildings it sends a labor seeker when nearby house coverage is below the threshold (<code>min_houses_coverage: 50</code> — matching original Pharaoh, which generates a seeker when <code>houses_covered &lt; 51</code>). Without road access the seeker cannot spawn and the wharf will not stay staffed.</p>
 
-      <h3>Moored look</h3>
-      <p>While a transport ship is waiting or docked at the wharf, the building switches to the moored “wait” ambient animations for its facing. When the ship is away (sailing or en route), the working water animations play instead.</p>
+      <h3>Look</h3>
+      <p>As in the original, the wharf picture itself has no animation: only the transport ship moored next to it changes the view. Workers with baskets and an idle fisherman belong to the fishing wharf and the docks.</p>
 
       <h3>Info window</h3>
       <p>Right-clicking the wharf opens the Military advisor as the first linked advisor. The description comes from language text group <strong>174</strong> (entry 1) when the building has road access; otherwise the generic “no road access” string is shown.</p>
@@ -231,7 +231,7 @@
           <div class="details-body">
             <p><code>TransportWharf</code> in <span class="file-ref">src/scripts/das/buildings/wharves.das</span>; <code>MilitaryWharf</code> holds what it shares with the warship wharf, <span class="file-ref">src/scripts/das/buildings/waterside.das</span> what every shoreline building shares.</p>
             <pre><code><span class="kw">function</span> <span class="fn">config</span>(var p : building_static_params) {
-    self.military_wharf_config(p)  <span class="cmt">// work_* / wait_* sprites by facing, labor, risks</span>
+    self.military_wharf_config(p)  <span class="cmt">// labor, coverage, risks</span>
     <span class="kw">with</span> (p) {
         animations.preview = Anim(pack = Pack.terrain, id = <span class="num">17</span>)
         animations.base = Anim(pack = Pack.terrain, id = <span class="num">17</span>)
@@ -246,7 +246,7 @@
         laborers.set(<span class="num">5</span>)
     }
 }</code></pre>
-            <p><code>update_graphic</code> plays the moored animation when the boat is in <code>ACTION_211_TRANSPORT_SHIP_WAITING</code> or <code>ACTION_213_TRANSPORT_SHIP_DOCKED</code>. <code>highlight_waypoints</code> paints both water-access tiles green.</p>
+            <p><code>highlight_waypoints</code> paints both water-access tiles green.</p>
           </div>
         </details>
 
