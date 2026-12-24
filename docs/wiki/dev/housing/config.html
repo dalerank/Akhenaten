@@ -53,142 +53,89 @@
 
     <div class="wiki-content">
       <div class="wiki-breadcrumb"><a href="../../../index.html">Wiki</a> / <a href="../index.html">Developer Docs</a> / <a href="index.html">Housing System</a> / Config Format</div>
-      <h1>Config Format — <code>houses.js</code></h1>
-      <p class="section-intro">Complete annotated reference for the housing config file at <code>src/scripts/houses.js</code>.</p>
+      <h1>Config Format — <code>house_*.das</code></h1>
+      <p class="section-intro">Complete annotated reference for the housing configs in <code>src/scripts/das/buildings/house_*.das</code>.</p>
 
       <h2 id="file-structure">File Structure</h2>
-      <p><code>houses.js</code> is a JavaScript file executed by the embedded MuJS VM at startup. It calls <code>building_config.add()</code> once per housing tier, passing a config object. The 20 calls appear in tier order (Crude Hut first, Palatial Estate last).</p>
-      <pre class="wiki-code">
-// src/scripts/houses.js  (structure overview)
-
-building_config.add({
-    type: "BUILDING_HOUSE_CRUDE_HUT",
-    // ... (outer fields)
-    model: {
-        // ... (per-difficulty arrays, 5 elements each)
-    }
-});
-
-building_config.add({
-    type: "BUILDING_HOUSE_STURDY_HUT",
-    // ...
-});
-
-// ... 18 more entries
-</pre>
+      <p>The housing configs are daScript structs. <code>src/scripts/das/buildings/house.das</code> has the base struct <code>House</code>: the values shared by all 20 tiers, the art helpers and the weekly food consumption. Each family file has a base struct with the values its tiers share, and one struct per tier with only what differs:</p>
+      <ul>
+        <li><code>house_shanty.das</code> — Crude Hut, Sturdy Hut, Meager Shanty, Common Shanty</li>
+        <li><code>house_cottage.das</code> — Rough and Ordinary Cottage, Modest and Spacious Homestead</li>
+        <li><code>house_apartment.das</code> — Modest and Spacious Apartment</li>
+        <li><code>house_residence.das</code> — Common, Spacious, Elegant and Fancy Residence</li>
+        <li><code>house_manor.das</code> — Common, Spacious, Elegant and Stately Manor</li>
+        <li><code>house_estate.das</code> — Modest and Palatial Estate</li>
+      </ul>
 
       <h2 id="annotated">Annotated Example</h2>
-      <p>The example below is based on Ordinary Cottage (tier 6) and covers every field present in the config.</p>
+      <p>The cottage family and Ordinary Cottage (tier 6). <code>every(n)</code> writes the same value for all five difficulties, <code>set(...)</code> gives them one by one. <code>plot_art(p, id, first)</code> fills the house sprite, its two 1×1 variants and the merged 2×2 variant.</p>
       <pre class="wiki-code">
-building_config.add({
-  type: "BUILDING_HOUSE_ORDINARY_COTTAGE",
+// src/scripts/das/buildings/house_cottage.das
 
-  // ── Visuals ──────────────────────────────────────────────────────
-  animations: {
-    base: { pack: 18, id: 5, offset: 10 },      // spritesheet location
-    preview: { pack: 18, id: 5, offset: 0 },    // shown while placing
-    house: { pack: 18, id: 5, offset: 10 },     // in-game sprite
-    minimap: { pack: 18, id: 5, offset: 0 }     // minimap dot sprite
-  },
-  variants: {
-    // animation variant sets for different merge states
-    single: { ... },   // 1×1 unmerged
-    merged: { ... }    // 2×2 merged
-  },
+struct HouseCottage : House {
+    function cottage_config(var p : building_static_params) {
+        self.house_config(p)
+        with (p) {
+            desirability.step.set(1)
+            desirability.step_size.set(1)
+            city_sound = "house_poor"
+        }
+        with (p.house_params()) {
+            can_merge = true
+            merge_before_evolve = true
+        }
+        with (p.house_params().model) {
+            water.every(2)
+            religion.every(1)
+            education.every(0)
+            food.every(1)
+            dentist.every(0)
+            courthouse.every(0)
+            food_types.every(1)
+            linen.every(0)
+            jewelry.every(0)
+            beer.every(0)
+            food_storage_multiplier.every(5)
+        }
+    }
+}
 
-  // ── Placement ─────────────────────────────────────────────────────
-  building_size: 1,     // base footprint in tiles (always 1 here; size
-                        // grows via merge/expand, not config)
-  can_merge: true,      // allows 4 adjacent same-tier plots to merge
-                        // into one 2×2 block; false for manors/estates
-
-  // ── Neighbourhood influence ───────────────────────────────────────
-  desirability: {
-    value:     -1,      // base desirability contribution to neighbours
-    step:       1,      // change per tile of distance
-    step_size:  1,      // apply step every N tiles
-    range:      2       // maximum influence radius (tiles)
-  },
-
-  // ── Crime ─────────────────────────────────────────────────────────
-  crime: {
-    base:  5,           // base crime-generation value
-    value: 0            // additional scaling factor
-  },
-
-  // ── Per-difficulty model ───────────────────────────────────────────
-  // All arrays have 5 elements: [Very Easy, Easy, Normal, Hard, Very Hard]
-  model: {
-
-    // Desirability thresholds
-    devolve_desirability: [-20, -15, -10,  -5,   0],
-    evolve_desirability:  [ -5,   0,   5,  10,  15],
-
-    // Population
-    max_people:           [ 18,  17,  15,  13,  10],
-    // (per tile; multiply by footprint area for total)
-
-    // Tax
-    tax_multiplier:       [  9,   8,   8,   7,   7],
-    prosperity:           [  5,   5,   5,   5,   5],
-    // prosperity points added to city score each year this house exists
-
-    // Food
-    food_types:           [  1,   1,   1,   1,   1],
-    // number of distinct food types required
-
-    // Services — all boolean (0 or 1)
-    water:                [  1,   1,   1,   1,   1],
-    // 1 = Water Supply required (not just well)
-    religion:             [  0,   0,   0,   0,   1],
-    // number of gods required (0–5)
-    education:            [  0,   0,   0,   0,   0],
-    // education level required (0–3)
-    courthouse:           [  0,   0,   0,   0,   0],
-    dentist:              [  0,   0,   0,   0,   0],
-    health:               [  0,   0,   0,   0,   0],
-
-    // Entertainment threshold (0–100)
-    entertainment:        [  0,   0,  10,  15,  20],
-    // Entertainment type divisors (higher = harder to reach threshold)
-    entertainment_juggler_divider:  [ 4, 4, 4, 5, 5],
-    entertainment_musician_divider: [ 3, 3, 3, 4, 4],
-    entertainment_dancer_divider:   [ 3, 3, 3, 3, 3],
-    entertainment_senet_divider:    [ 2, 2, 2, 2, 2],
-
-    // Goods (0 = not required, 1 = required)
-    pottery:  [0, 0, 0, 0, 0],
-    beer:     [0, 0, 0, 0, 0],
-    linen:    [0, 0, 0, 0, 0],
-    jewelry:  [0, 0, 0, 0, 0],
-
-    // Risk values (0–100; higher = more frequent incidents)
-    fire_risk:    [15, 16, 18, 20, 22],
-    // NOTE: fire_risk peaks at Ordinary Cottage, then decreases at higher tiers
-    damage_risk:  [ 5,  5,  5,  5,  5],
-    disease_risk: [ 8,  8,  8,  8,  8],
-    malaria_risk: [ 5,  5,  5,  5,  5],
-    crime_risk:   [12, 12, 12, 12, 12],
-
-    // Food / goods consumption rates
-    food_consumption_percentage: [100, 100, 100, 100, 100],
-    // % of max_people / month consumed as food
-    food_storage_multiplier: [3, 3, 3, 3, 3],
-    // house stores up to (multiplier × monthly consumption)
-
-    // Devolution stability
-    devolve_delay: [2, 2, 3, 3, 4],
-    // months of consecutive unmet requirements before devolution applies
-
-    unreachable_ticks_devolve_threshold:    [12, 10, 8, 6, 4],
-    // ticks with no walker access before forced devolution
-    unreachable_ticks_block_evolve_threshold: [4, 4, 4, 4, 4],
-    // ticks with no walker access that block evolution (even if other needs met)
-
-    days_without_food_devolve_threshold: [30, 28, 25, 20, 15]
-    // days without food delivery before devolution
-  }
-});
+[building(type=house_ordinary_cottage)]
+struct HouseOrdinaryCottage : HouseCottage {
+    function config(var p : building_static_params) {
+        self.cottage_config(p)
+        self.plot_art(p, 28, 2)
+        with (p) {
+            desirability.value.set(-2)
+            desirability.radius.set(2)
+            crime.value.set(0)
+            crime.step.set(1)
+            crime.step_size.set(-1)
+            crime.radius.set(4)
+            fire_risk.set(4)
+            damage_risk.set(0)
+        }
+        with (p.house_params()) {
+            evolve_to = BuildingType.house_modest_homestead
+            devolve_to = BuildingType.house_rough_cottage
+        }
+        with (p.house_params().model) {
+            devolve_desirability.set(4, 6, 6, 6, 7)
+            evolve_desirability.set(10, 11, 12, 12, 13)
+            entertainment.every(10)
+            health.every(0)
+            food_consumption_percentage.every(40)
+            pottery.every(0)
+            crime_risk.set(0, 15, 19, 26, 32)
+            crime_risk_base.set(1, 17, 20, 30, 30)
+            prosperity.set(40, 35, 30, 30, 30)
+            max_people.every(15)
+            tax_multiplier.set(3, 2, 2, 2, 2)
+            malaria_risk.set(-120, 5, 0, 20, 30)
+            disease_risk.set(-120, 3, 0, 10, 30)
+        }
+    }
+}
 </pre>
 
       <h2 id="difficulty">Difficulty Indexing</h2>
@@ -253,7 +200,7 @@ building_config.add({
         <table class="wiki-table">
           <thead><tr><th>Field</th><th>Description</th></tr></thead>
           <tbody>
-            <tr><td><code>type</code></td><td>Building type enum name. Must match exactly the enum value in <code>building_type.h</code>.</td></tr>
+            <tr><td><code>[building(type=house_...)]</code></td><td>Building type: the enum name in <code>building_type.h</code> without <code>BUILDING_</code>, in lower case.</td></tr>
             <tr><td><code>animations</code></td><td>Sprite sheet references for each view state.</td></tr>
             <tr><td><code>variants</code></td><td>Animation variant sets for single and merged states.</td></tr>
             <tr><td><code>building_size</code></td><td>Base footprint (always 1 for housing; size grows via merge/expand at runtime).</td></tr>

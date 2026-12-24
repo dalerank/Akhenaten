@@ -42,4 +42,10 @@ require buildings/stonemason_guild
 require buildings/recruiter
 require buildings/military_academy
 require buildings/work_camp
+require buildings/house_shanty
+require buildings/house_cottage
+require buildings/house_apartment
+require buildings/house_residence
+require buildings/house_manor
+require buildings/house_estate
 require console_commands

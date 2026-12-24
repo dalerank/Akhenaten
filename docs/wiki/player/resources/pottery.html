@@ -181,11 +181,11 @@
         </details>
 
         <details>
-          <summary>Housing requirement — <span class="file-ref">src/scripts/houses.js</span></summary>
+          <summary>Housing requirement — <span class="file-ref">src/scripts/das/buildings/house_cottage.das</span></summary>
           <div class="details-body">
-            <p>Each house tier lists a per-level <code>pottery</code> requirement array. The flag flips from <code>0</code> to <code>1</code> exactly at the Modest Homestead tier:</p>
-<pre><span class="kw">building_house_ordinary_cottage</span> { pottery[<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>] }
-<span class="kw">building_house_modest_homestead</span>  { pottery[<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>] }
+            <p>Each house tier sets a <code>pottery</code> requirement, one value per difficulty. The flag flips from <code>0</code> to <code>1</code> exactly at the Modest Homestead tier:</p>
+<pre>HouseOrdinaryCottage { pottery.every(<span class="num">0</span>) }
+HouseModestHomestead { pottery.every(<span class="num">1</span>) }
 <span class="cmt">// every tier above modest_homestead also requires pottery</span></pre>
           </div>
         </details>

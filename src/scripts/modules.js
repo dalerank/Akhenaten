@@ -45,7 +45,6 @@ import floodplain
 import clouds
 import ui
 import debug
-import houses
 import routing
 import economic
 import migration

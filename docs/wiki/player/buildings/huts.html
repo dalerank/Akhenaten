@@ -230,40 +230,82 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root. Model arrays are indexed by difficulty: Very Easy · Easy · <strong>Normal</strong> · Hard · Very Hard. Player-facing values above use the Normal (index 2) column.</p>
 
         <details>
-          <summary>House config — <code>src/scripts/houses.js</code></summary>
+          <summary>House config — <code>src/scripts/das/buildings/house_shanty.das</code></summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/houses.js</span> defines both hut tiers. <code>building_house_crude_hut</code> carries a <code>cost</code> array (the cost of placing the starting plot); <code>building_house_sturdy_hut</code> has none because it only arises by evolution. The <code>model</code> block holds the per-tier evolution thresholds, capacity, and risk curves.</p>
-            <pre><code><span class="kw">building_house_crude_hut</span> {
-  <span class="kw">building_size</span> : <span class="num">1</span>
-  <span class="kw">can_merge</span> : <span class="kw">true</span>
-  <span class="kw">desirability</span> { value[<span class="num">-2</span>], step[<span class="num">1</span>], step_size[<span class="num">1</span>], range[<span class="num">3</span>] }
-  <span class="kw">laborers</span>[<span class="num">0</span>]
-  <span class="kw">cost</span> [ <span class="num">5</span>, <span class="num">10</span>, <span class="num">20</span>, <span class="num">40</span>, <span class="num">50</span> ]
-  <span class="kw">fire_risk</span>[<span class="num">3</span>]  <span class="kw">damage_risk</span>[<span class="num">0</span>]
-  <span class="kw">model</span> {
-    <span class="kw">evolve_desirability</span>[<span class="num">-10</span>,<span class="num">-10</span>,<span class="num">-10</span>,<span class="num">-10</span>,<span class="num">-10</span>]
-    <span class="kw">devolve_desirability</span>[<span class="num">-99</span>,<span class="num">-99</span>,<span class="num">-99</span>,<span class="num">-99</span>,<span class="num">-99</span>]  <span class="cmt">// floor — never devolves</span>
-    <span class="kw">water</span>[<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>]      <span class="cmt">// no water needed</span>
-    <span class="kw">max_people</span>[<span class="num">5</span>,<span class="num">5</span>,<span class="num">5</span>,<span class="num">5</span>,<span class="num">5</span>]
-    <span class="kw">food_types</span>[<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>]
-  }
-  <span class="kw">meta</span> { help_id: <span class="num">128</span>, text_id: <span class="num">-1</span> }
-  <span class="kw">flags</span> { is_house: <span class="kw">true</span> }
+            <p><span class="file-ref">src/scripts/das/buildings/house_shanty.das</span> defines both hut tiers. <code>HouseCrudeHut</code> sets <code>cost</code> (the cost of placing the starting plot); <code>HouseSturdyHut</code> has none because it only arises by evolution. The <code>model</code> block holds the per-tier evolution thresholds, capacity, and risk curves; values shared by the family are in <code>HouseShanty</code>, values shared by all houses in <span class="file-ref">house.das</span>.</p>
+            <pre><code>[building(type=house_crude_hut)]
+struct HouseCrudeHut : HouseShanty {
+    function config(var p : building_static_params) {
+        self.shanty_config(p)
+        self.plot_art(p, 26, 0)
+        with (p) {
+            meta.text_id = 65535
+            meta.help_link = "message_housing_and_desirability"
+            animations.preview = Anim(pack = Pack.general, id = 36)
+            animations.base = Anim(pack = Pack.general, id = 36)
+            planner_update_rule.is_draggable = true
+            cost.set(5, 10, 20, 40, 50)
+            laborers.set(0)
+            desirability.radius.set(3)
+            crime.value.set(5)
+            fire_risk.set(3)
+            damage_risk.set(0)
+        }
+        with (p.house_params()) {
+            evolve_to = BuildingType.house_sturdy_hut
+            skip_devolve_delay = true
+        }
+        with (p.house_params().model) {
+            devolve_desirability.every(-99)
+            evolve_desirability.every(-10)
+            water.every(0)
+            religion.every(0)
+            food.every(0)
+            food_types.every(0)
+            food_consumption_percentage.every(30)
+            crime_risk.set(0, 20, 30, 40, 50)
+            crime_risk_base.set(1, 22, 25, 35, 35)
+            prosperity.set(15, 10, 5, 5, 5)
+            max_people.every(5)
+            tax_multiplier.set(2, 1, 1, 1, 1)
+            malaria_risk.set(-120, 40, 50, 60, 70)
+            disease_risk.set(-120, 30, 40, 60, 70)
+        }
+    }
 }
 
-<span class="kw">building_house_sturdy_hut</span> {
-  <span class="kw">building_size</span> : <span class="num">1</span>
-  <span class="kw">can_merge</span> : <span class="kw">true</span>
-  <span class="kw">desirability</span> { value[<span class="num">-2</span>], step[<span class="num">1</span>], step_size[<span class="num">1</span>], range[<span class="num">3</span>] }
-  <span class="kw">fire_risk</span>[<span class="num">3</span>]  <span class="kw">damage_risk</span>[<span class="num">0</span>]
-  <span class="kw">model</span> {
-    <span class="kw">evolve_desirability</span>[<span class="num">-7</span>,<span class="num">-6</span>,<span class="num">-5</span>,<span class="num">-5</span>,<span class="num">-5</span>]
-    <span class="kw">devolve_desirability</span>[<span class="num">-12</span>,<span class="num">-12</span>,<span class="num">-12</span>,<span class="num">-12</span>,<span class="num">-12</span>]
-    <span class="kw">water</span>[<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>]      <span class="cmt">// requires a water source</span>
-    <span class="kw">max_people</span>[<span class="num">7</span>,<span class="num">7</span>,<span class="num">7</span>,<span class="num">7</span>,<span class="num">7</span>]
-    <span class="kw">food_types</span>[<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>]
-  }
-  <span class="kw">flags</span> { is_house: <span class="kw">true</span> }
+[building(type=house_sturdy_hut)]
+struct HouseSturdyHut : HouseShanty {
+    function config(var p : building_static_params) {
+        self.shanty_config(p)
+        self.plot_art(p, 26, 2)
+        with (p) {
+            desirability.radius.set(3)
+            crime.value.set(4)
+            fire_risk.set(3)
+            damage_risk.set(0)
+        }
+        with (p.house_params()) {
+            evolve_to = BuildingType.house_meager_shanty
+            devolve_to = BuildingType.house_crude_hut
+        }
+        with (p.house_params().model) {
+            devolve_desirability.every(-12)
+            evolve_desirability.set(-7, -6, -5, -5, -5)
+            water.every(1)
+            religion.every(0)
+            food.every(0)
+            food_types.every(0)
+            food_consumption_percentage.every(32)
+            crime_risk.set(0, 19, 27, 36, 45)
+            crime_risk_base.set(1, 22, 25, 35, 35)
+            prosperity.set(20, 15, 10, 10, 10)
+            max_people.every(7)
+            tax_multiplier.set(2, 1, 1, 1, 1)
+            malaria_risk.set(-120, 30, 40, 50, 70)
+            disease_risk.set(-120, 20, 30, 50, 60)
+        }
+    }
 }</code></pre>
             <p>The hut sprites are atlas <code>PACK_GENERAL</code> id <code>26</code> (offsets 0–1 Crude, 2–3 Sturdy; offsets 4–5 are the merged 2×2 variants).</p>
           </div>
@@ -272,7 +314,7 @@
         <details>
           <summary>Evolution logic — <code>src/building/building_house.cpp</code></summary>
           <div class="details-body">
-            <p>House evolution and devolution is driven by <span class="file-ref">src/building/building_house.cpp</span>, which each cycle compares the tile's accumulated desirability against the current tier's <code>evolve_desirability</code> / <code>devolve_desirability</code> and checks the required service levels (here only <code>water</code> for the Sturdy Hut). When all conditions for the next tier hold it promotes the house type; when a requirement lapses past the <code>devolve_delay</code> it demotes. Merging of four 1×1 plots into a 2×2 block uses <code>can_merge</code> and the <code>variants_merged</code> sprite set defined in <span class="file-ref">houses.js</span>.</p>
+            <p>House evolution and devolution is driven by <span class="file-ref">src/building/building_house.cpp</span>, which each cycle compares the tile's accumulated desirability against the current tier's <code>evolve_desirability</code> / <code>devolve_desirability</code> and checks the required service levels (here only <code>water</code> for the Sturdy Hut). When all conditions for the next tier hold it promotes the house type; when a requirement lapses past the <code>devolve_delay</code> it demotes. Merging of four 1×1 plots into a 2×2 block uses <code>can_merge</code> and the <code>variants_merged</code> sprite set defined in <span class="file-ref">house_shanty.das</span>.</p>
           </div>
         </details>
 

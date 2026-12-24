@@ -43,7 +43,7 @@
         <div class="wiki-sidebar-title">On this page</div>
         <ul>
           <li><a href="#modify-vs-add">Modify vs. add</a></li>
-          <li><a href="#step1">1. houses.js config</a></li>
+          <li><a href="#step1">1. das config</a></li>
           <li><a href="#step2">2. building_type.h enum</a></li>
           <li><a href="#step3">3. C++ class</a></li>
           <li><a href="#step4">4. METAINFO macro</a></li>
@@ -60,49 +60,49 @@
       <p class="section-intro">Step-by-step guide for adding a new housing tier or modifying an existing one.</p>
 
       <h2 id="modify-vs-add">Modify vs. Add</h2>
-      <p>Most balance changes — thresholds, risk values, population — require only editing <code>houses.js</code>. No recompile is needed if the engine is run in hot-reload mode (<code>--dev</code> flag). The C++ layer only needs touching when you add a genuinely new tier that didn't exist before.</p>
+      <p>Most balance changes — thresholds, risk values, population — require only editing <code>house_*.das</code>. No recompile is needed if the engine is run in hot-reload mode (<code>--mixed src/scripts</code>). The C++ layer only needs touching when you add a genuinely new tier that didn't exist before.</p>
 
       <div class="wiki-table-wrap">
         <table class="wiki-table">
           <thead><tr><th>Change type</th><th>Files to edit</th><th>Recompile needed?</th></tr></thead>
           <tbody>
-            <tr><td>Adjust a threshold, risk, or population value</td><td><code>houses.js</code> only</td><td>No (hot-reload)</td></tr>
-            <tr><td>Change goods or service requirements</td><td><code>houses.js</code> only</td><td>No</td></tr>
-            <tr><td>Change animations / sprites</td><td><code>houses.js</code> only</td><td>No</td></tr>
-            <tr><td>Add a new tier between two existing tiers</td><td><code>houses.js</code> + <code>building_type.h</code> + new C++ class</td><td>Yes</td></tr>
-            <tr><td>Rename a tier (display name)</td><td><code>houses.js</code> + localisation strings</td><td>No</td></tr>
+            <tr><td>Adjust a threshold, risk, or population value</td><td><code>house_*.das</code> only</td><td>No (hot-reload)</td></tr>
+            <tr><td>Change goods or service requirements</td><td><code>house_*.das</code> only</td><td>No</td></tr>
+            <tr><td>Change animations / sprites</td><td><code>house_*.das</code> only</td><td>No</td></tr>
+            <tr><td>Add a new tier between two existing tiers</td><td><code>house_*.das</code> + <code>building_type.h</code> + new C++ class</td><td>Yes</td></tr>
+            <tr><td>Rename a tier (display name)</td><td><code>house_*.das</code> + localisation strings</td><td>No</td></tr>
           </tbody>
         </table>
       </div>
 
-      <h2 id="step1">Step 1 — Add a config block in <code>houses.js</code></h2>
-      <p>Insert a new <code>building_config.add({...})</code> call at the correct position in the file (tier order matters for evolution chain lookup). Copy the nearest existing tier as a template and adjust all values. See the <a href="config.html">Config Format</a> page for a full field reference.</p>
+      <h2 id="step1">Step 1 — Add a struct in the family's <code>house_*.das</code></h2>
+      <p>Add a struct for the new tier to the file of its family in <code>src/scripts/das/buildings/</code>. Copy the nearest existing tier and adjust all values. See the <a href="config.html">Config Format</a> page for a full field reference.</p>
       <pre class="wiki-code">
-// src/scripts/houses.js
+// src/scripts/das/buildings/house_cottage.das
 
-building_config.add({
-  type: "BUILDING_HOUSE_MY_NEW_TIER",   // must match enum name exactly
-
-  animations: {
-    base:    { pack: 18, id: 5, offset: 42 },
-    preview: { pack: 18, id: 5, offset: 42 },
-    house:   { pack: 18, id: 5, offset: 42 },
-    minimap: { pack: 18, id: 5, offset: 0  }
-  },
-
-  building_size: 1,
-  can_merge: true,
-
-  desirability: { value: 0, step: 1, step_size: 1, range: 2 },
-  crime: { base: 5, value: 0 },
-
-  model: {
-    devolve_desirability: [-5,  0,  5, 10, 15],
-    evolve_desirability:  [ 5, 10, 15, 20, 25],
-    max_people:           [17, 16, 14, 12,  9],
-    // ... all other required fields
-  }
-});
+[building(type=house_my_new_tier)]
+struct HouseMyNewTier : HouseCottage {
+    function config(var p : building_static_params) {
+        self.cottage_config(p)
+        self.plot_art(p, 28, 2)
+        with (p) {
+            desirability.value.set(-1)
+            desirability.radius.set(1)
+            fire_risk.set(4)
+            damage_risk.set(4)
+        }
+        with (p.house_params()) {
+            evolve_to = BuildingType.house_modest_homestead
+            devolve_to = BuildingType.house_ordinary_cottage
+        }
+        with (p.house_params().model) {
+            devolve_desirability.set(4, 6, 6, 6, 7)
+            evolve_desirability.set(10, 11, 12, 12, 13)
+            max_people.every(15)
+            // ... every other field the family does not set
+        }
+    }
+}
 </pre>
 
       <h2 id="step2">Step 2 — Add the enum value in <code>building_type.h</code></h2>
@@ -139,7 +139,7 @@ struct building_house_my_new_tier : building_house {
       <ul class="wiki-list">
         <li>Registers the class in the building factory so it can be instantiated by type ID.</li>
         <li>Enables type-safe downcasting via <code>dcast&lt;building_house_my_new_tier&gt;()</code>.</li>
-        <li>Wires up static param lookup so <code>building_house_my_new_tier::params()</code> returns the config loaded from <code>houses.js</code>.</li>
+        <li>Wires up static param lookup so <code>building_house_my_new_tier::params()</code> returns the config loaded from <code>house_*.das</code>.</li>
       </ul>
       <p>No additional registration calls are needed — the macro handles everything through static initialisation.</p>
 
@@ -192,7 +192,7 @@ void building_house_modest_homestead::evolve(house_demands* demands) {
         <table class="wiki-table">
           <thead><tr><th>Done?</th><th>Task</th></tr></thead>
           <tbody>
-            <tr><td>☐</td><td><code>houses.js</code> — new <code>building_config.add()</code> block with all model fields filled in</td></tr>
+            <tr><td>☐</td><td><code>house_*.das</code> — new tier struct with all model fields the family does not set</td></tr>
             <tr><td>☐</td><td><code>building_type.h</code> — enum value added in the correct position</td></tr>
             <tr><td>☐</td><td><code>building_house.h</code> — struct with <code>BUILDING_METAINFO</code> and <code>evolve()</code> declaration</td></tr>
             <tr><td>☐</td><td><code>building_house.cpp</code> — <code>evolve()</code> implementation with correct up/down targets</td></tr>
