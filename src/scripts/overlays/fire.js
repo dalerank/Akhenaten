@@ -26,6 +26,14 @@ function fire_is_highlight_building(type) {
     return false
 }
 
+city.get_firehouse = function(building_id) {
+    var b = city.get_building(building_id)
+    if (!b.valid || b.type != BUILDING_FIREHOUSE) {
+        return null
+    }
+    return b
+}
+
 function fire_main_building(building) {
     return city.get_building(__building_main_id(building.id))
 }

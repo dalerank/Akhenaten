@@ -71,7 +71,7 @@ function run_test() {
     }
 
     office.figure_spawn_delay = 99
-    building_tax_office_spawn_taxman(office)
+    __test_building_call(office_id, 'spawn_figure')
     if (office.has_figure(BUILDING_SLOT_SERVICE)) {
         __log_info_native('[test:144] taxman spawned without palace workers')
         __test_signal_ready()
@@ -82,7 +82,7 @@ function run_test() {
     __test_building_set_workers(palace_id, need)
     __test_city_buildings_update_tick()
     office.figure_spawn_delay = 99
-    building_tax_office_spawn_taxman(office)
+    __test_building_call(office_id, 'spawn_figure')
     if (!office.has_figure(BUILDING_SLOT_SERVICE)) {
         __log_info_native('[test:144] taxman did not spawn with staffed palace')
         __test_signal_ready()

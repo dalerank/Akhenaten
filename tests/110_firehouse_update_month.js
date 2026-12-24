@@ -1,4 +1,4 @@
-// Firehouse update_month (JS in firehouse.js):
+// Firehouse update_month:
 // 1) A served month bumps months_active / year / total and clears the month count.
 // 2) An idle month leaves months_active unchanged and still clears the month count.
 

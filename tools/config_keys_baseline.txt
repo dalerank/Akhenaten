@@ -39,8 +39,6 @@ unknown | building_cattle_ranch:building_static_params.type
 unknown | building_chariots_workshop:building_static_params.info_advisors
 unknown | building_chariots_workshop:building_static_params.type
 unknown | building_city_palace:building_static_params.type
-unknown | building_courthouse:building_static_params.type
-unknown | building_firehouse:building_static_params.type
 unknown | building_granite_quarry:building_static_params.type
 unknown | building_hunting_lodge:building_static_params.hunter_by_climate
 unknown | building_hunting_lodge:building_static_params.hunter_by_climate_legacy
@@ -103,8 +101,6 @@ unknown | building_stonemason_guild:building_static_params.info_advisors
 unknown | building_storage_yard:building_static_params.preview_cover_offset
 unknown | building_storage_yard:building_static_params.preview_space
 unknown | building_storage_yard:building_static_params.preview_view_offsets
-unknown | building_tax_collector:building_static_params.type
-unknown | building_tax_collector_up:building_static_params.type
 unknown | building_temple_bast:building_static_params.spawn_delays
 unknown | building_temple_bast:building_static_params.type
 unknown | building_temple_complex_bast:building_static_params.spawn_delays

@@ -89,8 +89,6 @@ import building.bullfight_school
 import building.booth
 import building.bandstand
 import building.festival_square
-import building.firehouse
-import building.police_station
 import building.hunting_lodge
 import building.pottery
 import building.papyrus_maker
@@ -108,7 +106,6 @@ import building.granite_quarry
 import building.granary
 import building.storage_yard
 import building.architect_post
-import building.courthouse
 import building.garden
 import building.work_camp
 import building.road
@@ -126,6 +123,4 @@ import building.mud_gatehouse
 import building.tower_gatehouse
 import building.zoo
 import building.conservatory
-import building.tax_collector
-import building.tax_collector_up
 import building.stonemason_guild

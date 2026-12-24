@@ -8,4 +8,9 @@ require buildings/mortuary
 require buildings/library
 require buildings/scribal_school
 require buildings/academy
+require buildings/police_station
+require buildings/firehouse
+require buildings/courthouse
+require buildings/tax_collector
+require buildings/tax_collector_upgraded
 require console_commands

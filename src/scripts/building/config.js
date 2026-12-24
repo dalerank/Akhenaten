@@ -764,37 +764,3 @@ building_mud_wall = {
     is_defense: true
   }
 }
-
-building_police_station = {
-  city_sound : "police"
-  animations {
-    preview { pack:PACK_GENERAL, id:64 },
-    base { pack:PACK_GENERAL, id:64 },
-    work { pos[20, -40], pack:PACK_GENERAL, id:64, offset:1, max_frames:12 },
-  }
-  overlay_anims {
-    weapons {
-      pos: [20, -20]
-      pack: PACK_GENERAL
-      id: 99
-      offset: 12
-      resource: RESOURCE_WEAPONS
-      stack: true
-      max_count: 1
-      default_active: true
-    }
-  }
-
-  labor_category : LABOR_CATEGORY_INFRASTRUCTURE
-  min_houses_coverage : 100
-  meta : { text_id: 88, help_link:"message_building_police_station" }
-  building_size : 1
-  cost [ 6, 24, 30, 36, 45 ]
-  desirability { value[-2], step[1], step_size[1], radius[2] }
-  laborers [6]
-  fire_risk [ 2, 8, 10, 12, 15 ]
-  damage_risk [0]
-  flags {
-    is_infrastructure: true
-  }
-}
