@@ -7,9 +7,9 @@ require building_config
 struct TaxCollectorUpgraded : TaxOffice {
     function config(var p : building_static_params) {
         with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 64)
-            animations.base = Anim(pack = Pack.general, id = 64)
-            animations.work = Anim(pos = int2(10, 10), pack = Pack.general, id = 64, offset = 1, max_frames = 11)
+            animations.preview = Anim(pack = Pack.general, id = 63)
+            animations.base = Anim(pack = Pack.general, id = 63)
+            animations.work = Anim(pos = int2(60, -45), pack = Pack.general, id = 63, offset = 1, max_frames = 11)
             labor_category = LaborCategory.government
             overlay = Overlay.tax_income
             city_sound = "tax_collector"
