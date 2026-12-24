@@ -8,10 +8,6 @@ import figure.ostrich_hunter
 import figure.antelope_hunter
 import figure.birds_hunter
 import figure.bubbles
-import figure.caravan_donkey
-import figure.trade_caravan
-import figure.cartpusher
-import figure.docker
 import figure.enemy_chariot
 import figure.enemy_archer
 import figure.enemy_fast_sword
@@ -23,7 +19,6 @@ import figure.fishing_boat
 import figure.flotsam
 import figure.frog
 import figure.soldier
-import figure.storageyard_cart
 import figure.tower_sentry
 import figure.trade_ship
 import figure.transport_ship
@@ -654,15 +649,6 @@ figure_native_trader = {
 	max_damage: 10
 }
 
-figure_cart {
-	stone: { pack:PACK_SPR_MAIN, id:102  }
-	granite: { pack:PACK_SPR_MAIN, id:103 }
-	sandstone: { pack:PACK_SPR_MAIN, id:101 }
-	limestone: { pack:PACK_SPR_MAIN, id:104 }
-	bricks: { pack:PACK_SPR_MAIN, id:89 }
-	empty: { pack:PACK_SPR_MAIN, id:77 }
-}
-
 figure_locust {
 	animations {
 		walk { pack:PACK_EXPANSION_SPR, id:30, max_frames:6 }
@@ -694,64 +680,6 @@ figure_shipwreck = {
 	category: figure_category_inactive
 	max_damage: 10
 	terrain_usage : TERRAIN_USAGE_ANY,
-}
-
-// OG figure_sled_action / figure_sled_puller_action (laborer.c): image groups minus 39 in SprMain,
-// minus 659 in SprMain2. A resource missing from resource_images uses default_image (OG bricks).
-figure_sled {
-	animations {
-		_pack { pack:PACK_SPR_MAIN }
-		stone { id:167, max_frames:1 }
-		limestone { id:168, max_frames:1 }
-		granite { id:169, max_frames:1 }
-		marble { id:170, max_frames:1 }
-		sandstone { id:171, max_frames:1 }
-		bricks { id:172, max_frames:1 }
-		stone_ramp { id:174, max_frames:1 }
-		limestone_ramp { id:175, max_frames:1 }
-		granite_ramp { id:176, max_frames:1 }
-		marble_ramp { id:177, max_frames:1 }
-		sandstone_ramp { id:178, max_frames:1 }
-		bricks_ramp { id:179, max_frames:1 }
-		empty { id:173, max_frames:1 }
-		copper { pack:PACK_EXPANSION_SPR, id:27, max_frames:1 }
-		lamps { pack:PACK_EXPANSION_SPR, id:39, max_frames:1 }
-	}
-
-	resource_images [
-		{ resource: RESOURCE_STONE, ground: "stone", ramp: "stone_ramp" }
-		{ resource: RESOURCE_LIMESTONE, ground: "limestone", ramp: "limestone_ramp" }
-		{ resource: RESOURCE_GRANITE, ground: "granite", ramp: "granite_ramp" }
-		{ resource: RESOURCE_MARBLE, ground: "marble", ramp: "marble_ramp" }
-		{ resource: RESOURCE_SANDSTONE, ground: "sandstone", ramp: "sandstone_ramp" }
-		{ resource: RESOURCE_BRICKS, ground: "bricks", ramp: "bricks_ramp" }
-		{ resource: RESOURCE_COPPER, ground: "copper", ramp: "bricks_ramp" }
-		{ resource: RESOURCE_LAMPS, ground: "lamps", ramp: "bricks_ramp" }
-	]
-	default_image { ground: "bricks", ramp: "bricks_ramp" }
-	empty_image { ground: "empty", ramp: "empty" }
-
-	// OG Figure_model "Pulled Stone": category 0, never fought; enemy.c skips it as a missile target.
-	category: figure_category_inactive
-	ignored_by_enemy_missiles: true
-	no_portrait: true
-	max_damage: 10
-	terrain_usage: TERRAIN_USAGE_ANY,
-}
-
-figure_sled_puller = {
-	animations : {
-		_pack { pack:PACK_SPR_MAIN }
-		pulling : { id:121, max_frames:12 }
-		front : { id:122, max_frames:12 }
-		big_image : { pack:PACK_UNLOADED, id:25, offset:FIGURE_SLED_PULLER }
-	}
-
-	category: figure_category_citizen
-	max_damage: 100
-	// Remake gameplay_change_sled_pullers_flee: an enemy this close makes the pullers drop the sled.
-	flee_enemy_distance: 8
-	terrain_usage: TERRAIN_USAGE_ANY,
 }
 
 figure_seagulls {
