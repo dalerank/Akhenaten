@@ -14,4 +14,6 @@ struct das_planner_preview {
     bool allow;
     int variant = 0;
     int state = 0;
+    tile2i start = tile2i::invalid;
+    int items = 0;
 };

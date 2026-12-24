@@ -107,6 +107,12 @@ bool building_planer_renderer::ghost_allow_tile(build_planner &p, tile2i tile) c
 }
 
 bool building_planer_renderer::can_construction_start(build_planner &p, tile2i start) const {
+    das_planner_preview preview{p, p.draw_ctx, start, {}, true};
+    preview.start = start;
+    if (das_vm().building_preview(DAS_BUILDING_CAN_CONSTRUCTION_START, p.build_type, preview)) {
+        return preview.allow;
+    }
+
     const auto &params = building_static_params::get(p.build_type);
     const xstring event_name = js_helpers::es_hash_str(params.name, __func__).c_str();
     if (js_has_event_handlers(event_name)) {
@@ -210,6 +216,13 @@ bool building_planer_renderer::monument_slot_free(build_planner& planer) const {
 }
 
 int building_planer_renderer::construction_place(build_planner &planer, tile2i start, tile2i end, int orientation, int variant) const {
+    das_planner_preview preview{planer, planer.draw_ctx, end, {}, true, variant};
+    preview.start = start;
+    if (das_vm().building_preview(DAS_BUILDING_CONSTRUCTION_PLACE, planer.build_type, preview)) {
+        planer.construction_update_items = preview.items;
+        return preview.items;
+    }
+
     const auto &params = building_static_params::get(planer.build_type);
     const xstring place_event = js_helpers::es_hash_str(params.name, __func__).c_str();
     if (js_has_event_handlers(place_event)) {
@@ -263,6 +276,13 @@ int building_planer_renderer::update_building_variant(build_planner &planer) con
 }
 
 int building_planer_renderer::construction_update(build_planner &planer, tile2i start, tile2i end) const {
+    das_planner_preview preview{planer, planer.draw_ctx, end, {}, true};
+    preview.start = start;
+    if (das_vm().building_preview(DAS_BUILDING_CONSTRUCTION_UPDATE, planer.build_type, preview)) {
+        planer.construction_update_items = preview.items;
+        return preview.items;
+    }
+
     const auto &params = building_static_params::get(planer.build_type);
     const xstring event_name = js_helpers::es_hash_str(params.name, __func__).c_str();
     if (js_has_event_handlers(event_name)) {

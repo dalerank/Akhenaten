@@ -102,4 +102,5 @@ void das_bind_civic(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_houses(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_docks(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_farms(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_roads(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib);

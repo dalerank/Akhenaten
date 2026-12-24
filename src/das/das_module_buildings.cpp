@@ -219,6 +219,7 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(allow)>("allow", "allow");
             addField<DAS_BIND_MANAGED_FIELD(variant)>("current_variant", "variant");
             addField<DAS_BIND_MANAGED_FIELD(state)>("state", "state");
+            addField<DAS_BIND_MANAGED_FIELD(items)>("items", "items");
         }
     };
 

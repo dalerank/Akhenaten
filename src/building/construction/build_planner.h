@@ -159,6 +159,7 @@ public:
     int last_items_cleared = 0;
     tile2i start;
     tile2i end;
+    std::vector<tile2i> preview_path;
     std::vector<std::vector<blocked_tile>> site_parts;
     bool site_blocked = false;
     int site_orientation = 0;

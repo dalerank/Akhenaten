@@ -8,6 +8,7 @@
 #include "building/building_fishing_wharf.h"
 #include "building/building_granary.h"
 #include "building/building_house.h"
+#include "building/building_irrigation_ditch.h"
 #include "building/building_jewels_workshop.h"
 #include "building/building_shipyard.h"
 #include "building/building_static_params.h"
@@ -63,6 +64,7 @@ MAKE_TYPE_FACTORY(building_fishing_wharf_static_params, building_fishing_wharf::
 MAKE_TYPE_FACTORY(building_shipyard_static_params, building_shipyard::static_params);
 MAKE_TYPE_FACTORY(building_ferry_static_params, building_ferry::static_params);
 MAKE_TYPE_FACTORY(building_farm_grain_static_params, building_farm_grain::static_params);
+MAKE_TYPE_FACTORY(building_irrigation_ditch_static_params, building_irrigation_ditch::static_params);
 
 namespace {
 
@@ -432,6 +434,7 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_class_params<building_shipyard>(types, "shipyard");
     add_class_params<building_ferry>(types, "ferry");
     add_class_params<building_farm_grain>(types, "farm");
+    add_class_params<building_irrigation_ditch>(types, "irrigation_ditch");
 
     types.bind(config_reflect::reflect<figure_sound_t>::info<>());
     types.bind_figures();

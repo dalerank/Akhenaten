@@ -610,6 +610,9 @@ const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
   {"can_place", 0, "PlannerPreview"},
   {"finalize_check", 0, "PlannerPreview"},
   {"highlight_waypoints", 0},
+  {"can_construction_start", 0, "PlannerPreview"},
+  {"construction_update", 0, "PlannerPreview"},
+  {"construction_place", 0, "PlannerPreview"},
 }};
 
 const das_es_kind das_figure_es = {0, "figure", "Figure", "f", "type", "types", "FIGURE_", FIGURE_MAX,
@@ -1584,6 +1587,7 @@ public:
         das_bind_houses(*this, lib);
         das_bind_docks(*this, lib);
         das_bind_farms(*this, lib);
+        das_bind_roads(*this, lib);
     }
 };
 
