@@ -50,14 +50,14 @@ struct FishingWharf : Wharf {
         with (p) {
             animations.preview = Anim(pack = Pack.terrain, id = 18)
             animations.base = Anim(pack = Pack.terrain, id = 18)
-            animations.work_n = Anim(pos = int2(65, 0), pack = Pack.spr_ambient, id = 46, max_frames = 24, duration = 1)
-            animations.work_w = Anim(pos = int2(80, 7), pack = Pack.spr_ambient, id = 46, max_frames = 24, duration = 3)
-            animations.work_s = Anim(pos = int2(55, -27), pack = Pack.spr_ambient, id = 46, offset = 2, max_frames = 24, duration = 4)
-            animations.work_e = Anim(pos = int2(55, -27), pack = Pack.spr_ambient, id = 46, offset = 3, max_frames = 24, duration = 4)
-            animations.wait_n = Anim(pos = int2(85, 20), pack = Pack.spr_ambient, id = 55, offset = 3, max_frames = 25, duration = 8)
-            animations.wait_w = Anim(pos = int2(85, 7), pack = Pack.spr_ambient, id = 55, max_frames = 25, duration = 3)
-            animations.wait_s = Anim(pos = int2(50, 17), pack = Pack.spr_ambient, id = 55, offset = 2, max_frames = 25, duration = 4)
-            animations.wait_e = Anim(pos = int2(55, -27), pack = Pack.spr_ambient, id = 55, offset = 3, max_frames = 25, duration = 4)
+            animations.work_n = Anim(pos = int2(75, 10), pack = Pack.spr_ambient, id = 46, offset = 3, max_frames = 24, duration = 4)
+            animations.work_w = Anim(pos = int2(78, 7), pack = Pack.spr_ambient, id = 46, max_frames = 24, duration = 4)
+            animations.work_s = Anim(pos = int2(62, 18), pack = Pack.spr_ambient, id = 46, offset = 1, max_frames = 24, duration = 4)
+            animations.work_e = Anim(pos = int2(48, 8), pack = Pack.spr_ambient, id = 46, offset = 2, max_frames = 24, duration = 4)
+            animations.wait_n = Anim(pos = int2(75, 10), pack = Pack.spr_ambient, id = 55, offset = 3, max_frames = 24, duration = 4)
+            animations.wait_w = Anim(pos = int2(78, 7), pack = Pack.spr_ambient, id = 55, max_frames = 24, duration = 4)
+            animations.wait_s = Anim(pos = int2(62, 18), pack = Pack.spr_ambient, id = 55, offset = 1, max_frames = 24, duration = 4)
+            animations.wait_e = Anim(pos = int2(48, 8), pack = Pack.spr_ambient, id = 55, offset = 2, max_frames = 24, duration = 4)
             animations.minimap = Anim(pack = Pack.general, id = 149, offset = 160)
             output.resource = Resource.fish
             labor_category = LaborCategory.food_production
@@ -90,16 +90,7 @@ struct FishingWharf : Wharf {
     function update_graphic() {
         b.base_update_graphic()
         let boat = b.slot_figure(BuildingSlot.boat)
-        if (boat == null) {
-            b.set_animation("none")
-            return
-        }
-        let at_wharf = int(boat.action_state) == int(FishingBoatAction.at_wharf)
-        if (at_wharf && b.slot_figure(BuildingSlot.cartpusher) != null) {
-            b.set_animation("none")
-            return
-        }
-        self.animate_mooring(at_wharf)
+        self.animate_mooring(boat != null && int(boat.action_state) == int(FishingBoatAction.at_wharf))
     }
 }
 
