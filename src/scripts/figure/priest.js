@@ -29,8 +29,8 @@ figure_priest_osiris {
 		god_love_festival { sound:"priest_osiris_e01.wav", text: "#osiris_god_love_festival" }
 		city_low_mood { sound:"priest_osiris_e02.wav", text: "#osiris_city_low_mood" }
 		low_entertainment { sound:"priest_osiris_g08.wav", text: "#osiris_low_entertainment" }
-		disease_in_city { sound:"priest_osiris_g01.wav", text: "#osiris_disease_in_city" }
 		city_low_health { sound:"priest_osiris_g01.wav", text: "#osiris_city_low_health" }
+		disease_in_city { sound:"priest_osiris_g01.wav", text: "#osiris_disease_in_city" }
 		no_food_in_city { sound:"priest_osiris_g02.wav", text: "#osiris_no_food_in_city" }
 		city_not_safety { sound:"priest_osiris_g03.wav", text: "#osiris_city_not_safety" }
 		need_workers { sound:"priest_osiris_g04.wav", text: "#osiris_need_workers" }
@@ -57,8 +57,8 @@ figure_priest_ra {
 		god_love_festival { sound:"priest_ra_e01.wav", text: "#ra_god_love_festival" }
 		city_low_mood { sound:"priest_ra_e02.wav", text: "#ra_city_low_mood" }
 		low_entertainment { sound:"priest_ra_g08.wav", text: "#ra_low_entertainment" }
-		disease_in_city { sound:"priest_ra_g01.wav", text: "#ra_disease_in_city" }
 		city_low_health { sound:"priest_ra_g01.wav", text: "#ra_city_low_health" }
+		disease_in_city { sound:"priest_ra_g01.wav", text: "#ra_disease_in_city" }
 		no_food_in_city { sound:"priest_ra_g02.wav", text: "#ra_no_food_in_city" }
 		city_not_safety { sound:"priest_ra_g03.wav", text: "#ra_city_not_safety" }
 		need_workers { sound:"priest_ra_g04.wav", text: "#ra_need_workers" }
@@ -85,8 +85,8 @@ figure_priest_ptah {
 		god_love_festival { sound:"priest_ptah_e01.wav", text: "#ptah_god_love_festival" }
 		city_low_mood { sound:"priest_ptah_e02.wav", text: "#ptah_city_low_mood" }
 		low_entertainment { sound:"priest_ptah_g08.wav", text: "#ptah_low_entertainment" }
-		disease_in_city { sound:"priest_ptah_g01.wav", text: "#ptah_disease_in_city" }
 		city_low_health { sound:"priest_ptah_g01.wav", text: "#ptah_city_low_health" }
+		disease_in_city { sound:"priest_ptah_g01.wav", text: "#ptah_disease_in_city" }
 		no_food_in_city { sound:"priest_ptah_g02.wav", text: "#ptah_no_food_in_city" }
 		city_not_safety { sound:"priest_ptah_g03.wav", text: "#ptah_city_not_safety" }
 		need_workers { sound:"priest_ptah_g04.wav", text: "#ptah_need_workers" }
@@ -113,8 +113,8 @@ figure_priest_seth {
 		god_love_festival { sound:"priest_seth_e01.wav", text: "#seth_god_love_festival" }
 		city_low_mood { sound:"priest_seth_e02.wav", text: "#seth_city_low_mood" }
 		low_entertainment { sound:"priest_seth_g08.wav", text: "#seth_low_entertainment" }
-		disease_in_city { sound:"priest_seth_g01.wav", text: "#seth_disease_in_city" }
 		city_low_health { sound:"priest_seth_g01.wav", text: "#seth_city_low_health" }
+		disease_in_city { sound:"priest_seth_g01.wav", text: "#seth_disease_in_city" }
 		no_food_in_city { sound:"priest_seth_g02.wav", text: "#seth_no_food_in_city" }
 		city_not_safety { sound:"priest_seth_g03.wav", text: "#seth_city_not_safety" }
 		need_workers { sound:"priest_seth_g04.wav", text: "#seth_need_workers" }

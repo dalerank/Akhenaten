@@ -19,10 +19,10 @@ struct HomelessWalker : ServiceWalker {
             sounds.homeless_need_workers = Sound(file = "emigrant_need_workers.wav", text = "#homeless_need_workers")
             sounds.homeless_city_is_bad = Sound(file = "emigrant_city_is_bad.wav", text = "#homeless_city_is_bad")
             sounds.homeless_gods_are_angry = Sound(file = "emigrant_gods_are_angry.wav", text = "#homeless_gods_are_angry")
+            sounds.homeless_i_cant_find_a_place_to_live = Sound(file = "vagrant_e02.wav", text = "#homeless_i_cant_find_a_place_to_live")
             sounds.homeless_city_bad_reputation = Sound(file = "vagrant_e02.wav", text = "#homeless_city_bad_reputation")
             sounds.homeless_city_is_good = Sound(file = "emigrant_city_is_good.wav", text = "#homeless_city_is_good")
             sounds.homeless_i_was_kicked_out_of_my_home = Sound(file = "vagrant_e01.wav", text = "#homeless_i_was_kicked_out_of_my_home")
-            sounds.homeless_i_cant_find_a_place_to_live = Sound(file = "vagrant_e02.wav", text = "#homeless_i_cant_find_a_place_to_live")
             category = FigureCategory.citizen
             max_damage = 20
             terrain_usage = TerrainUsage.prefer_roads

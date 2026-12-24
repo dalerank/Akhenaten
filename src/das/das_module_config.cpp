@@ -133,9 +133,11 @@ namespace {
 
         static figure_sound_t& sounds_add(figure_sounds_t& sounds, const char* key) {
             const xstring name(key ? key : "");
+            const int order = (int)sounds.data.size();
             figure_sound_t& sound = sounds.data[name];
             sound = figure_sound_t{};
             sound.key = name;
+            sound.order = order;
             return sound;
         }
 

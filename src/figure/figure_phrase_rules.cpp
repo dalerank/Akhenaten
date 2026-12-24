@@ -145,12 +145,17 @@ namespace {
         if (speech_type(f) == FIGURE_NONE || file.empty()) {
             return nullptr;
         }
+        const figure_sounds_map::value_type* first = nullptr;
         for (const auto& item : speech_params(f).sounds.data) {
-            if (!item.second.sound.empty() && bstring64(item.second.sound.c_str()).icmp(file.c_str()) == 0) {
-                return &item;
+            const figure_sound_t& sound = item.second;
+            if (sound.sound.empty() || (first && first->second.order < sound.order)) {
+                continue;
+            }
+            if (bstring64(sound.sound.c_str()).icmp(file.c_str()) == 0) {
+                first = &item;
             }
         }
-        return nullptr;
+        return first;
     }
 
     const std::array<e_advisor, CITY_PROBLEM_COUNT> problem_advisors = {
