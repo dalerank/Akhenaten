@@ -40,7 +40,7 @@ function fill(var anim : animation_t; a : Anim) {
         offset = int16(a.offset)
         path = a.path
         max_frames = int8(a.max_frames)
-        duration = int8(a.duration)
+        duration = int8(max(a.duration, 1))
         start_frame = int8(a.start_frame)
         can_reverse = a.can_reverse
         reverse = a.reverse

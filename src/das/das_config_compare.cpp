@@ -1,4 +1,5 @@
 #include "building/building_das.h"
+#include "building/building_house.h"
 #include "building/building_static_params.h"
 #include "core/animation.h"
 #include "core/archive.h"
@@ -89,6 +90,8 @@ namespace {
                 }
             } else if (type == typeid(int_dcy)) {
                 compare_list(((const int_dcy*)a)->value, ((const int_dcy*)b)->value, path);
+            } else if (type == typeid(int8_dcy)) {
+                compare_list(((const int8_dcy*)a)->value, ((const int8_dcy*)b)->value, path);
             } else if (type == typeid(int8_list)) {
                 compare_list(*(const int8_list*)a, *(const int8_list*)b, path);
             } else if (type == typeid(animations_t)) {
@@ -163,6 +166,14 @@ int das_vm_t::config_compare(pcstr name) {
         if (das_params.guild_worker_terrain != js_params.guild_worker_terrain) {
             cmp.report(".guild_worker_terrain", std::to_string(das_params.guild_worker_terrain),
               std::to_string(js_params.guild_worker_terrain));
+        }
+        if (das_params.flags.is_house) {
+            building_house::house_params_t js_house;
+            g_config_arch.r(js_name, js_house);
+            const building_house::house_params_t& das_house
+              = static_cast<const building_house_crude_hut::static_params&>(das_params);
+            cmp.compare(config_reflect::reflect<building_house::house_params_t>::info<>(), (const uint8_t*)&das_house,
+              (const uint8_t*)&js_house, "");
         }
         logs::info("[config-compare] %s: %d difference(s)", das_params.name, cmp.diffs);
         compared++;

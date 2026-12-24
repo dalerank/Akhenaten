@@ -588,6 +588,7 @@ const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
   {"fire_risk", 1, nullptr, true},
   {"add_resource", 2},
   {"planner_needs", 0, "building_planner_need_rule"},
+  {"consume_food_weekly", 0},
 }};
 
 const das_es_kind das_figure_es = {0, "figure", "Figure", "f", "type", "types", "FIGURE_", FIGURE_MAX,
@@ -1540,6 +1541,7 @@ public:
         das_bind_console(*this, lib);
         das_bind_gatherers(*this, lib);
         das_bind_civic(*this, lib);
+        das_bind_houses(*this, lib);
     }
 };
 

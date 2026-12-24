@@ -2,6 +2,7 @@
 #include "daScript/ast/ast_handle.h"
 
 #include "building/building_brewery.h"
+#include "building/building_house.h"
 #include "building/building_jewels_workshop.h"
 #include "building/building_static_params.h"
 #include "city/labor_category.h"
@@ -23,6 +24,7 @@ using int8_list = svector<int8_t, 6>;
 MAKE_TYPE_FACTORY(xstring, xstring);
 MAKE_TYPE_FACTORY(vec2i, vec2i);
 MAKE_TYPE_FACTORY(int_dcy, int_dcy);
+MAKE_TYPE_FACTORY(int8_dcy, int8_dcy);
 MAKE_TYPE_FACTORY(int8_list, int8_list);
 MAKE_TYPE_FACTORY(animations_t, animations_t);
 MAKE_TYPE_FACTORY(overlay_anims_t, overlay_anims_t);
@@ -31,6 +33,8 @@ MAKE_TYPE_FACTORY(building_overlay_anim, building_overlay_anim);
 MAKE_TYPE_FACTORY(building_static_params, building_static_params);
 MAKE_TYPE_FACTORY(building_brewery_static_params, building_brewery::static_params);
 MAKE_TYPE_FACTORY(building_jewels_workshop_static_params, building_jewels_workshop::static_params);
+MAKE_TYPE_FACTORY(model_house, model_house);
+MAKE_TYPE_FACTORY(building_house_house_params_t, building_house::house_params_t);
 
 namespace {
 
@@ -49,6 +53,8 @@ namespace {
         }
 
         static svector<int, 5>& values(int_dcy& d) { return d.value; }
+        static svector<int8_t, 5>& values(int8_dcy& d) { return d.value; }
+        static int32_t int8_dcy_get(const int8_dcy& d) { return d.get(); }
 
         template <typename C>
         static void assign(C& list, std::initializer_list<int32_t> items) {
@@ -102,6 +108,10 @@ namespace {
             return static_cast<typename T::static_params&>(p);
         }
 
+        static building_house::house_params_t& house_params(building_static_params& p) {
+            return static_cast<building_house_crude_hut::static_params&>(p);
+        }
+
         static const building_static_params& building_params(const building& b) { return b.params(); }
 
         static building_overlay_anim& overlay_anims_add(overlay_anims_t& anims, const char* key) {
@@ -141,6 +151,10 @@ namespace das {
 
     struct IntDcyAnnotation : ManagedStructureAnnotation<int_dcy, false, false> {
         IntDcyAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("int_dcy", ml) {}
+    };
+
+    struct Int8DcyAnnotation : ManagedStructureAnnotation<int8_dcy, false, false> {
+        Int8DcyAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("int8_dcy", ml) {}
     };
 
     struct Int8ListAnnotation : ManagedStructureAnnotation<int8_list, false, false> {
@@ -265,6 +279,7 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_custom<xstring, XStringAnnotation>();
     types.add_custom<vec2i, Vec2iAnnotation>();
     types.add_custom<int_dcy, IntDcyAnnotation>();
+    types.add_custom<int8_dcy, Int8DcyAnnotation>();
     types.add_custom<int8_list, Int8ListAnnotation>();
     types.add_custom<animations_t, AnimationsAnnotation>();
     types.add_custom<overlay_anims_t, OverlayAnimsAnnotation>();
@@ -273,6 +288,7 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.bind(config_reflect::reflect<building_static_params>::info<>());
     types.bind(config_reflect::reflect<building_brewery::static_params>::info<>());
     types.bind(config_reflect::reflect<building_jewels_workshop::static_params>::info<>());
+    types.bind(config_reflect::reflect<building_house::house_params_t>::info<>());
 
     addExtern<DAS_BIND_FUN(das_config_bindings::class_params<building_brewery>), SimNode_ExtFuncCallRef>(module, lib,
       "brewery", SideEffects::modifyArgument, "das_config_bindings::class_params<building_brewery>")
@@ -297,6 +313,13 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"to", "value"});
     add_list_setters<int_dcy, 5>(module, lib);
     add_list_setters<int8_list, 6>(module, lib);
+    add_list_setters<int8_dcy, 5>(module, lib);
+    addExtern<DAS_BIND_FUN(das_config_bindings::int8_dcy_get)>(module, lib, "get", SideEffects::accessExternal,
+      "das_config_bindings::int8_dcy_get")
+      ->args({"value"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::house_params), SimNode_ExtFuncCallRef>(module, lib, "house_params",
+      SideEffects::modifyArgument, "das_config_bindings::house_params")
+      ->args({"p"});
     addExtern<DAS_BIND_FUN(das_config_bindings::animations_add), SimNode_ExtFuncCallRef>(module, lib, "add",
       SideEffects::modifyArgument, "das_config_bindings::animations_add")
       ->args({"anims", "key"});

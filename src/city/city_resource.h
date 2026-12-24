@@ -90,6 +90,7 @@ struct city_resources_t {
     int stored(e_resource resource);
     int gettable(e_resource resource);
 
+    void note_consumed(e_resource resource, int amount);
     void calculate_stocks();
     const resource_list &available();
     const resource_list &available_foods();
