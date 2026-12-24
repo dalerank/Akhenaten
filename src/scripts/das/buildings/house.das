@@ -26,8 +26,6 @@ struct House : BuildingBase {
             entertainment_musician_divider.every(40)
             entertainment_dancer_divider.every(30)
             entertainment_senet_divider.every(25)
-            unreachable_ticks_devolve_threshold.every(2)
-            unreachable_ticks_block_evolve_threshold.every(0)
             days_without_food_devolve_threshold.every(3)
         }
     }
