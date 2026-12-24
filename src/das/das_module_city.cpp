@@ -602,6 +602,10 @@ const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
   {"ghost_preview", 0, "PlannerPreview"},
   {"ghost_allow_tile", 0, "PlannerPreview"},
   {"setup_preview_graphics", 0, "PlannerPreview"},
+  {"setup_building_variant", 0, "PlannerPreview"},
+  {"next_building_variant", 0, "PlannerPreview"},
+  {"update_relative_orientation", 0, "PlannerPreview"},
+  {"update_building_variant", 0, "PlannerPreview"},
 }};
 
 const das_es_kind das_figure_es = {0, "figure", "Figure", "f", "type", "types", "FIGURE_", FIGURE_MAX,

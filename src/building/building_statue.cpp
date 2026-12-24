@@ -22,34 +22,23 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_small_statue);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_medium_statue);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_large_statue);
 
-template<typename T>
-const building_statue::statue_params_t &statue_static_params(const building_static_params& params) {
-    using static_params = typename T::static_params;
-    const auto& bparams = (const static_params &)params;
-    return (const building_statue::statue_params_t &)bparams;
+svector<image_desc, 8>* building_statue::variants_of(building_static_params& params) {
+    switch (params.type) {
+    case BUILDING_SMALL_STATUE:
+        return &static_cast<building_small_statue::static_params&>(params).variants;
+    case BUILDING_MEDIUM_STATUE:
+        return &static_cast<building_medium_statue::static_params&>(params).variants;
+    case BUILDING_LARGE_STATUE:
+        return &static_cast<building_large_statue::static_params&>(params).variants;
+    default:
+        return nullptr;
+    }
 }
 
-const building_statue::statue_params_t& get_statue_params(e_building_type type) {
-    const auto &params = building_static_params::get(type);
-
-    switch (params.type) {
-    case BUILDING_SMALL_STATUE: return statue_static_params<building_small_statue>(params);
-    case BUILDING_MEDIUM_STATUE: return statue_static_params<building_medium_statue>(params);
-    case BUILDING_LARGE_STATUE: return statue_static_params<building_large_statue>(params);
-    default:
-        break;
-    }
-
-    static building_statue::statue_params_t dummy;
-    return dummy;
-};
-
 int building_statue::get_image(e_building_type type, int orientation, int variant) {
-    const auto &statue_params = get_statue_params(type);
+    const auto* variants = variants_of(building_static_params::ref(type));
 
-    int image_id = 0;
-
-    int size = statue_params.variants.size();
+    int size = variants ? (int)variants->size() : 0;
 
     if (!size) {
         return 0;
@@ -64,7 +53,7 @@ int building_statue::get_image(e_building_type type, int orientation, int varian
     while (variant > (size - 1)) { variant -= size; }
 
     variant %= size;
-    image_desc imdesc = statue_params.variants[variant];
+    image_desc imdesc = (*variants)[variant];
     return (imdesc + orientation).tid();
 }
 

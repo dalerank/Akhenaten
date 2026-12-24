@@ -241,6 +241,11 @@ int building_planer_renderer::construction_place(build_planner &planer, tile2i s
 int building_planer_renderer::update_building_variant(build_planner &planer) const {
     const auto &params = building_static_params::get(planer.build_type);
 
+    das_planner_preview preview{planer, planer.draw_ctx, planer.end, {}, true, planer.custom_building_variant};
+    if (das_vm().building_preview(DAS_BUILDING_UPDATE_BUILDING_VARIANT, planer.build_type, preview)) {
+        return planer.building_variant;
+    }
+
     es_t(building_variant_ev{ planer.build_type, planer.end, planer.custom_building_variant, planer.relative_orientation }, params.name, __func__);
     return planer.building_variant;
 }
@@ -300,6 +305,11 @@ int building_planer_renderer::setup_building_variant(e_building_type type, tile2
     const auto &params = building_static_params::get(type);
 
     city_planner().custom_building_variant = variant;
+    das_planner_preview preview{city_planner(), nullptr, tile, {}, true, variant};
+    if (das_vm().building_preview(DAS_BUILDING_SETUP_BUILDING_VARIANT, type, preview)) {
+        return city_planner().custom_building_variant;
+    }
+
     es_t(building_variant_ev{type, tile, variant, city_planner().relative_orientation}, params.name, __func__);
     return city_planner().custom_building_variant;
 }
@@ -308,6 +318,11 @@ int building_planer_renderer::next_building_variant(e_building_type type, tile2i
     const auto &params = building_static_params::get(type);
 
     city_planner().custom_building_variant = (variant + 1) % 4;
+    das_planner_preview preview{city_planner(), nullptr, tile, {}, true, variant};
+    if (das_vm().building_preview(DAS_BUILDING_NEXT_BUILDING_VARIANT, type, preview)) {
+        return city_planner().custom_building_variant;
+    }
+
     es_t(building_variant_ev{type, tile, variant, city_planner().relative_orientation}, params.name, __func__);
     return city_planner().custom_building_variant;
 }
@@ -316,6 +331,11 @@ int building_planer_renderer::update_relative_orientation(build_planner &planer,
     const auto &params = building_static_params::get(planer.build_type);
 
     planer.relative_orientation = global_orientation;
+    das_planner_preview preview{planer, planer.draw_ctx, tile, {}, true, planer.custom_building_variant};
+    if (das_vm().building_preview(DAS_BUILDING_UPDATE_RELATIVE_ORIENTATION, planer.build_type, preview)) {
+        return planer.relative_orientation;
+    }
+
     es_t(building_variant_ev{ planer.build_type, tile, planer.custom_building_variant, global_orientation }, params.name, __func__);
     return planer.relative_orientation;
 }

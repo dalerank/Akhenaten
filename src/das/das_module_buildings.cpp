@@ -5,8 +5,11 @@
 #include "building/building_entertainment.h"
 #include "building/building_impl.h"
 #include "building/building_pavilion.h"
+#include "building/building_statue.h"
 #include "building/construction/build_planner.h"
 #include "building/planner_preview.h"
+#include "city/buildings.h"
+#include "city/city_buildings.h"
 #include "city/city_figures.h"
 #include "city/map_desirability.h"
 #include "core/hvector.h"
@@ -14,9 +17,11 @@
 #include "core/image_groups.h"
 #include "core/random.h"
 #include "das/das_types.h"
+#include "editor/editor.h"
 #include "figure/figure.h"
 #include "figuretype/figure_entertainer.h"
 #include "game/simulation_time.h"
+#include "graphics/image.h"
 #include "graphics/view/view.h"
 #include "grid/building_tiles.h"
 #include "grid/grid.h"
@@ -32,6 +37,8 @@ MAKE_TYPE_FACTORY(PlannerPreview, das_planner_preview);
 MAKE_TYPE_FACTORY(EntertainmentData, entertainment_data);
 DAS_BASE_BIND_ENUM_FACTORY(e_venue_mode_orientation, "VenueModeOrientation")
 DAS_BASE_BIND_ENUM_CAST(e_venue_mode_orientation, "VenueModeOrientation")
+DAS_BASE_BIND_ENUM_FACTORY(e_pack, "Pack")
+DAS_BASE_BIND_ENUM_CAST(e_pack, "Pack")
 
 namespace {
 
@@ -128,6 +135,48 @@ namespace {
             }
         }
 
+        static void preview_draw_ground_blocked(das_planner_preview& p, das::int2 pixel, int32_t image) {
+            if (p.ctx) {
+                ghost_draw::draw_ground_isometric(*p.ctx, image, {pixel.x, pixel.y}, COLOR_MASK_RED);
+            }
+        }
+
+        static void preview_set_tiles(das_planner_preview& p, int32_t image, int32_t size) {
+            p.planner.set_tiles_building(image, size);
+        }
+
+        template <int build_planner::* Field>
+        static int32_t planner_get(const das_planner_preview& p) {
+            return p.planner.*Field;
+        }
+
+        template <int build_planner::* Field>
+        static void planner_set(das_planner_preview& p, int32_t value) {
+            p.planner.*Field = value;
+        }
+
+        static e_building_type preview_building_type(const das_planner_preview& p) { return p.planner.build_type; }
+
+        static void statue_variant(building_static_params& p, e_pack pack, int32_t id, int32_t offset) {
+            auto* variants = building_statue::variants_of(p);
+            if (variants && !variants->full()) {
+                variants->push_back({(int16_t)pack, (int16_t)id, (int16_t)offset});
+            }
+        }
+
+        static int32_t statue_variants(e_building_type type) {
+            const auto* variants = building_statue::variants_of(building_static_params::ref(type));
+            return variants ? (int32_t)variants->size() : 0;
+        }
+
+        static int32_t statue_image(e_building_type type, int32_t orientation, int32_t variant) {
+            const int image = building_statue::get_image(type, orientation, variant);
+            return image_get(image) ? image : 0;
+        }
+
+        static bool editor_active() { return editor_is_active() != 0; }
+        static int32_t count_buildings(e_building_type type) { return city_building_stats().count_total(type); }
+
         static void preview_draw_blocked(das_planner_preview& p, das::int2 pixel, int32_t count) {
             for (int i = 0; p.ctx && i < count; i++) {
                 ghost_draw::draw_ground_tile(*p.ctx, vec2i{pixel.x, pixel.y} + VIEW_OFFSETS[i], COLOR_MASK_RED);
@@ -160,6 +209,7 @@ namespace das {
     struct PlannerPreviewAnnotation : ManagedStructureAnnotation<das_planner_preview, false, false> {
         PlannerPreviewAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("PlannerPreview", ml) {
             addField<DAS_BIND_MANAGED_FIELD(allow)>("allow", "allow");
+            addField<DAS_BIND_MANAGED_FIELD(variant)>("current_variant", "variant");
         }
     };
 
@@ -173,6 +223,18 @@ namespace das {
     };
 
 } // namespace das
+
+template <int build_planner::* Field>
+static void das_bind_planner_field(das::Module& module, das::ModuleLibrary& lib, const std::string& name) {
+    using namespace das;
+    using B = das_building_bindings;
+    addExtern<DAS_BIND_FUN(B::planner_get<Field>)>(module, lib, (".`" + name).c_str(), SideEffects::accessExternal,
+      "B::planner_get")
+      ->args({"p"});
+    addExtern<DAS_BIND_FUN(B::planner_set<Field>)>(module, lib, (".`" + name + "`clone").c_str(),
+      SideEffects::modifyArgumentAndExternal, "B::planner_set")
+      ->args({"p", "value"});
+}
 
 void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib) {
     using namespace das;
@@ -242,6 +304,27 @@ void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"p", "pixel", "image"});
     addExtern<DAS_BIND_FUN(B::preview_draw_ground)>(module, lib, "draw_ground", change, "B::preview_draw_ground")
       ->args({"p", "pixel", "image"});
+    addExtern<DAS_BIND_FUN(B::preview_draw_ground_blocked)>(module, lib, "draw_ground_blocked", change,
+      "B::preview_draw_ground_blocked")
+      ->args({"p", "pixel", "image"});
+    addExtern<DAS_BIND_FUN(B::preview_set_tiles)>(module, lib, "set_tiles", change, "B::preview_set_tiles")
+      ->args({"p", "image", "size"});
+    addExtern<DAS_BIND_FUN(B::preview_building_type)>(module, lib, ".`building_type", read, "B::preview_building_type")
+      ->args({"p"});
+    das_bind_planner_field<&build_planner::global_rotation>(module, lib, "global_rotation");
+    das_bind_planner_field<&build_planner::relative_orientation>(module, lib, "relative_orientation");
+    das_bind_planner_field<&build_planner::building_variant>(module, lib, "building_variant");
+    das_bind_planner_field<&build_planner::custom_building_variant>(module, lib, "custom_variant");
+    addExtern<DAS_BIND_FUN(B::statue_variant)>(module, lib, "statue_variant", SideEffects::modifyArgument,
+      "B::statue_variant")
+      ->args({"p", "pack", "id", "offset"});
+    addExtern<DAS_BIND_FUN(B::statue_variants)>(module, lib, "statue_variants", read, "B::statue_variants")
+      ->args({"type"});
+    addExtern<DAS_BIND_FUN(B::statue_image)>(module, lib, "statue_image", read, "B::statue_image")
+      ->args({"type", "orientation", "variant"});
+    addExtern<DAS_BIND_FUN(B::editor_active)>(module, lib, "editor_is_active", read, "B::editor_active");
+    addExtern<DAS_BIND_FUN(B::count_buildings)>(module, lib, "count_buildings", read, "B::count_buildings")
+      ->args({"type"});
     addExtern<DAS_BIND_FUN(B::preview_draw_blocked)>(module, lib, "draw_blocked", change, "B::preview_draw_blocked")
       ->args({"p", "pixel", "count"});
     addExtern<DAS_BIND_FUN(B::preview_draw_range)>(module, lib, "draw_range", change, "B::preview_draw_range")
