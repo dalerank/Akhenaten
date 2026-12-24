@@ -33,6 +33,7 @@ struct governor_town_rules_t {
     int link_cost;
     int max_sealed;
     int seal_detour;
+    int guard_passages;
     int lane_step;
     int retry_days;
     int hamlet_days;
@@ -45,8 +46,8 @@ struct governor_town_rules_t {
 };
 ANK_CONFIG_STRUCT(governor_town_rules_t, open_people, open_funds, open_after_goals, idle_people, max_unemployment,
   idle_funds, idle_unemployment, push_unemployment, lot_funds, rescue_first, radius, link, link_cost, max_sealed,
-  seal_detour, lane_step, retry_days, hamlet_days, hamlet_people, hamlet_lots, hamlet_radius, hamlet_rebuild_days,
-  monument, services)
+  seal_detour, guard_passages, lane_step, retry_days, hamlet_days, hamlet_people, hamlet_lots, hamlet_radius,
+  hamlet_rebuild_days, monument, services)
 
 struct governor_workforce_rules_t {
     int unstaffed_days;

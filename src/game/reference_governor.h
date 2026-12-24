@@ -126,6 +126,7 @@ public:
     bool reclears_ruins() const { return _active && _rules.reclear_ruins; }
     bool one_building_per_day() const { return _active && _rules.site.housing_room; }
     bool keeps_free(e_building_type type, tile2i tile) const;
+    bool cuts_off(tile2i tile, int size);
     bool holds_import(e_resource resource) const;
     bool in_zone(xstring kind, tile2i tile, int size) const;
     bool refuses_hire(e_building_type type) const;

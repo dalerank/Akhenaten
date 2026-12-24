@@ -630,7 +630,7 @@ int reference_playthrough_t::place_near(e_building_type type, tile2i center, int
                     const tile2i part(tile.x() + i % size, tile.y() + i / size);
                     planned = (spare_plan && planned_at(part)) || _governor.keeps_free(type, part);
                 }
-                if (planned) {
+                if (planned || _governor.cuts_off(tile, size)) {
                     ++search.kept_free;
                     continue;
                 }

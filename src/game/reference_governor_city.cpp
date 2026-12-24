@@ -424,7 +424,8 @@ bool reference_governor_t::place_district_architect(reference_playthrough_t& ref
                 for (int dx = -distance; dx < target.size + distance; ++dx) {
                     const tile2i tile(target.tile.x() + dx, target.tile.y() + dy);
                     if (governor_architects_t::gap(tile, 1, target.tile, target.size) != distance
-                        || !governor_site_t::fits(tile, 1) || !map_has_road_access(tile, 1) || !spare(tile)) {
+                        || !governor_site_t::fits(tile, 1) || !map_has_road_access(tile, 1) || !spare(tile)
+                        || cuts_off(tile, 1)) {
                         continue;
                     }
                     const int bid = ref.place_building_at(type, tile);
@@ -570,6 +571,21 @@ void reference_governor_t::check_lots(reference_playthrough_t& ref) {
           {{"x", next.corner.x()}, {"y", next.corner.y()}, {"pop", city_population().current},
             {"funds", city_finance().treasury()}});
     }
+}
+
+bool reference_governor_t::cuts_off(tile2i tile, int size) {
+    if (!_rules.town.guard_passages || !_districts.planned()) {
+        return false;
+    }
+    governor_ground_t& ground = ground_near(tile);
+    const auto barred = [&](tile2i at) { return !governor_ground_t::road(at) && _districts.service(at); };
+    ground.spread(barred);
+    const int linked = ground.linked();
+    ground.spread([&](tile2i at) {
+        return barred(at)
+               || (at.x() >= tile.x() && at.y() >= tile.y() && at.x() < tile.x() + size && at.y() < tile.y() + size);
+    });
+    return linked - ground.linked() > size * size + _rules.town.max_sealed;
 }
 
 int reference_governor_t::place_close(reference_playthrough_t& ref, e_building_type type, tile2i center, int radius) {
