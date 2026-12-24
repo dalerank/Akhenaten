@@ -63,6 +63,9 @@ public:
 
     static bool farm_work_waiting();
     static building* find_farm_task(tile2i from);
+    static building* nearest_farm(const building& camp);
+    static figure_id spawn_from_camp(building& camp);
+    static void assign_brick_delivery(figure& f, building& monument, figure_id mason_fid);
 
     // OG laborer_rules[] (laborer.h / laborer.c defaults).
     struct static_params : public figure_static_params {
@@ -113,10 +116,7 @@ public:
 
     tile2i monumen_tile4work(building *b);
     // OG assign_pyramid block haul: style material → yard → mason.
-    bool assign_block_delivery(building *monument, figure_id mason_fid);
-    void assign_brick_delivery(building *monument, figure_id mason_fid) {
-        assign_block_delivery(monument, mason_fid);
-    }
+    bool assign_block_delivery(building* monument, figure_id mason_fid);
     void find_work();
     e_resource block_material_for(building *monument, figure_id mason_fid) const;
     // Its sled was left behind: free the mason for another laborer and go back idle.

@@ -1649,9 +1649,9 @@ int og_spawn_delay_for_pct(int pct) {
 } // namespace
 
 // OG building_work_camp_spawn_figure: IDLE laborer, max_out, staffing delay.
-static int __work_camp_spawn_laborer_og(int bid) {
-    building *b = building_get(bid);
-    if (!b || !b->is_valid() || b->type != BUILDING_WORK_CAMP) {
+figure_id figure_worker::spawn_from_camp(building& camp) {
+    building* b = &camp;
+    if (!b->is_valid() || b->type != BUILDING_WORK_CAMP) {
         return 0;
     }
     auto *impl = b->dcast();
@@ -1679,7 +1679,7 @@ static int __work_camp_spawn_laborer_og(int bid) {
     if (delay < 0) {
         return 0;
     }
-    if (count_camp_laborers(bid) >= (int)p.max_out) {
+    if (count_camp_laborers(b->id) >= (int)p.max_out) {
         return 0;
     }
 
@@ -1695,25 +1695,33 @@ static int __work_camp_spawn_laborer_og(int bid) {
         return 0;
     }
     f->action_state = ACTION_8_LABORER_IDLE;
-    f->set_home(bid);
+    f->set_home(b->id);
     if (!b->has_figure(BUILDING_SLOT_SERVICE)) {
         b->set_figure(BUILDING_SLOT_SERVICE, f);
     }
     b->spawned_worker_this_month = 1;
     return f->id;
 }
+
+static int __work_camp_spawn_laborer_og(int bid) {
+    building* b = building_get(bid);
+    return b ? figure_worker::spawn_from_camp(*b) : 0;
+}
 ANK_FUNCTION_1(__work_camp_spawn_laborer_og)
 
-static int __work_camp_nearest_farm(int bid) {
-    building* b = building_get(bid);
-    if (!b || !b->is_valid() || b->type != BUILDING_WORK_CAMP) {
-        return 0;
+void figure_worker::assign_brick_delivery(figure& f, building& monument, figure_id mason_fid) {
+    auto* worker = f.dcast_worker();
+    if (worker && !worker->assign_block_delivery(monument.main() ? monument.main() : &monument, mason_fid)) {
+        f.poof();
     }
-    const tile2i from = b->road_access.valid() ? b->road_access : b->tile;
-    building* farm = figure_worker::find_farm_task(from);
-    return farm ? farm->id : 0;
 }
-ANK_FUNCTION_1(__work_camp_nearest_farm)
+
+building* figure_worker::nearest_farm(const building& camp) {
+    if (!camp.is_valid() || camp.type != BUILDING_WORK_CAMP) {
+        return nullptr;
+    }
+    return find_farm_task(camp.road_access.valid() ? camp.road_access : camp.tile);
+}
 
 // Test helper: apply OG farm-arrival staffing without pathing.
 static int __worker_force_farm_arrival(int fid, int farm_bid) {
