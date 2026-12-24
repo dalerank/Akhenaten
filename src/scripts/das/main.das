@@ -13,4 +13,6 @@ require buildings/firehouse
 require buildings/courthouse
 require buildings/tax_collector
 require buildings/tax_collector_upgraded
+require buildings/temples
+require buildings/shrines
 require console_commands

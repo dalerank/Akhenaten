@@ -8,11 +8,11 @@ var __test468_ok = false
 var __test468_roundtrip_ok = false
 
 var __test468_gods = [
-    { name: 'osiris', temple: BUILDING_TEMPLE_OSIRIS, overlay: OVERLAY_RELIGION_OSIRIS, spawn: building_temple_osiris_spawn_figure },
-    { name: 'ra', temple: BUILDING_TEMPLE_RA, overlay: OVERLAY_RELIGION_RA, spawn: building_temple_ra_spawn_figure },
-    { name: 'ptah', temple: BUILDING_TEMPLE_PTAH, overlay: OVERLAY_RELIGION_PTAH, spawn: building_temple_ptah_spawn_figure },
-    { name: 'seth', temple: BUILDING_TEMPLE_SETH, overlay: OVERLAY_RELIGION_SETH, spawn: building_temple_seth_spawn_figure },
-    { name: 'bast', temple: BUILDING_TEMPLE_BAST, overlay: OVERLAY_RELIGION_BAST, spawn: building_temple_bast_spawn_figure }
+    { name: 'osiris', temple: BUILDING_TEMPLE_OSIRIS, overlay: OVERLAY_RELIGION_OSIRIS },
+    { name: 'ra', temple: BUILDING_TEMPLE_RA, overlay: OVERLAY_RELIGION_RA },
+    { name: 'ptah', temple: BUILDING_TEMPLE_PTAH, overlay: OVERLAY_RELIGION_PTAH },
+    { name: 'seth', temple: BUILDING_TEMPLE_SETH, overlay: OVERLAY_RELIGION_SETH },
+    { name: 'bast', temple: BUILDING_TEMPLE_BAST, overlay: OVERLAY_RELIGION_BAST }
 ]
 
 function test468_fail(msg) {
@@ -40,7 +40,7 @@ function test468_spawn_priest(g) {
     b.has_road_access = true
     b.figure_spawn_delay = 0
     for (var day = 0; day < 10; day++) {
-        g.spawn({ bid: g.bid })
+        __test_building_call(g.bid, 'spawn_figure')
         var fid = __building_get_figure_id(g.bid, 0)
         if (fid) {
             return fid
