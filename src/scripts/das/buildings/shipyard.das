@@ -18,7 +18,7 @@ struct Shipyard : Waterside {
             labor_category = LaborCategory.industry_commerce
             min_houses_coverage = 50
             meta.text_id = 100
-            meta.help_link = "message_building_whipwright"
+            meta.help_link = "message_building_shipwright"
             info_sound = "Wavs/shipyrd.wav"
             building_size = 3
             cost.set(70, 100, 150, 200, 300)

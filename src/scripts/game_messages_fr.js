@@ -1004,7 +1004,7 @@ game_messages_fr {
         }
     }
 
-    message_building_whipwright {
+    message_building_shipwright {
         id: 82,
         
         size [30, 28]
