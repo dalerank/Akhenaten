@@ -81,7 +81,7 @@ A building laid by dragging implements these hooks in its das struct; each gets 
 `restore_map_before_build(...)`, because the previous step of the drag is still on it, and `construction_place`
 calls `p.update_land_routing()`. Between the hooks the path is kept in the planner (`p.add_path_tile`,
 `p.path_tile`). References: `road.das`, `irrigation_ditch.das` (shared part in `routed.das`), `garden.das`.
-Types without a das struct (plaza, walls, dike, bridges) keep the JS event or the C++ `preview` struct.
+Plaza, walls, dike and bridges have only their config in das; the C++ `preview` struct places them.
 
 ### JS `ghost_preview` / placement draw APIs
 
