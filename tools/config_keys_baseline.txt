@@ -193,9 +193,6 @@ unknown | figure_phoenician_spearman:figure_static_params.max_amount
 unknown | figure_phoenician_swordman:figure_static_params.max_amount
 unknown | figure_phoenician_transport_ship:figure_static_params.max_amount
 unknown | figure_phoenician_war_ship:figure_static_params.max_amount
-unknown | figure_protestor:figure_static_params.max_amount
-unknown | figure_rioter:figure_static_params.max_amount
-unknown | figure_robber:figure_static_params.max_amount
 unknown | figure_roman_archer:figure_static_params.max_amount
 unknown | figure_roman_chariot:figure_static_params.max_amount
 unknown | figure_roman_legioner:figure_static_params.max_amount

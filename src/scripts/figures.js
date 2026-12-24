@@ -15,15 +15,7 @@ import figure.carpenter
 import figure.caravan_donkey
 import figure.trade_caravan
 import figure.cartpusher
-import figure.constable
-import figure.dancer
-import figure.musician
-import figure.juggler
-import figure.senet_player
-import figure.delivery_boy
 import figure.docker
-import figure.drunkard
-import figure.emigrant
 import figure.enemy_chariot
 import figure.enemy_archer
 import figure.enemy_fast_sword
@@ -36,22 +28,11 @@ import figure.fireman
 import figure.flotsam
 import figure.frog
 import figure.funeral_walker
-import figure.governor
-import figure.homeless
-import figure.immigrant
-import figure.labor_seeker
 import figure.lumberjack
-import figure.market_buyer
-import figure.market_trader
 import figure.mummy
-import figure.noble
 import figure.pharaoh
-import figure.plagued_citizen
 import figure.priest
-import figure.protestor
 import figure.reed_gatherer
-import figure.rioter
-import figure.robber
 import figure.slave
 import figure.soldier
 import figure.stonemason
@@ -62,8 +43,6 @@ import figure.tower_sentry
 import figure.trade_ship
 import figure.transport_ship
 import figure.warship
-import figure.worker
-import figure.zookeeper
 
 // Spot offsets of the 16 figures of a formation, per layout (OG enemy_formation_layout_offsets, figure_data.c).
 // chariot_spots: the wider double line of chariot batalions (OG soldier_layout_offset).
@@ -788,33 +767,6 @@ figure_sled_puller = {
 	// Remake gameplay_change_sled_pullers_flee: an enemy this close makes the pullers drop the sled.
 	flee_enemy_distance: 8
 	terrain_usage: TERRAIN_USAGE_ANY,
-}
-
-figure_drunkard {
-	animations {
-		_pack { pack:PACK_SPR_MAIN }
-		walk { id:203, max_frames:12 }
-		back { id:203, max_frames:12 }
-		womit { id:204, max_frames:12, duration:4 }
-		death { id:205, max_frames:8, loop:false }
-		big_image { pack:PACK_UNLOADED, id:25, offset:FIGURE_DRUNKARD }
-	}
-
-	sounds {
-		drunkard_need_drink {sound:"drunkard_e01.wav"}
-		drunkard_going_to_tavern {sound:"drunkard_e02.wav"}
-		drunkard_time_for_beer {sound:"drunkard_e03.wav"}
-		drunkard_feeling_dizzy {sound:"drunkard_e04.wav"}
-		drunkard_oh_my_stomach {sound:"drunkard_e05.wav"}
-		drunkard_going_home {sound:"drunkard_e06.wav"}
-	}
-
-	category: figure_category_citizen
-	max_damage: 10
-	walk_delay : 50
-    womit_delay : 50
-	terrain_usage : TERRAIN_USAGE_ROADS
-	max_roam_length : 384
 }
 
 figure_seagulls {

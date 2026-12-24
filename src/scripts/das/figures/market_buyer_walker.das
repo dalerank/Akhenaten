@@ -1,0 +1,55 @@
+module market_buyer_walker
+
+require service_walker
+require figure_config
+
+[figure(type=market_buyer)]
+struct MarketBuyerWalker : ServiceWalker {
+    function config(var p : figure_static_params) {
+        with (p) {
+            overlay = Overlay.bazaar_access
+            animations.walk = Anim(pack = Pack.spr_main, id = 16, max_frames = 12)
+            animations.death = Anim(pack = Pack.spr_main, id = 17, max_frames = 8, loop = false)
+            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.market_buyer))
+            sounds.buyer_goto_store = Sound(file = "mkt_buyer_e01.wav", text = "#buyer_goto_store")
+            sounds.buyer_back_to_market = Sound(file = "mkt_buyer_e02.wav", text = "#buyer_back_to_market")
+            sounds.buyer_city_has_low_health = Sound(file = "mkt_buyer_g01.wav", text = "#buyer_city_has_low_health")
+            sounds.buyer_no_food_in_city = Sound(file = "mkt_buyer_g02.wav", text = "#buyer_no_food_in_city")
+            sounds.buyer_city_have_no_army = Sound(file = "mkt_buyer_g03.wav", text = "#buyer_city_have_no_army")
+            sounds.buyer_much_unemployments = Sound(file = "mkt_buyer_g04.wav", text = "#buyer_much_unemployments")
+            sounds.buyer_gods_are_angry = Sound(file = "mkt_buyer_g05.wav", text = "#buyer_gods_are_angry")
+            sounds.buyer_city_is_bad_reputation = Sound(file = "mkt_buyer_g06.wav", text = "#buyer_city_is_bad_reputation")
+            sounds.buyer_too_much_unemployments = Sound(file = "mkt_buyer_g07.wav", text = "#buyer_too_much_unemployments")
+            sounds.buyer_low_entertainment = Sound(file = "mkt_buyer_g08.wav", text = "#buyer_low_entertainment")
+            sounds.buyer_city_is_good = Sound(file = "mkt_buyer_g09.wav", text = "#buyer_city_is_good")
+            sounds.buyer_city_is_amazing = Sound(file = "mkt_buyer_g10.wav", text = "#buyer_city_is_amazing")
+            category = FigureCategory.citizen
+            max_damage = 10
+            terrain_usage = TerrainUsage.roads
+            record_path = true
+        }
+    }
+
+    function phrase_key() : string {
+        var keys : array<string>
+        let action = int(f.action_state)
+        if (action == int(MarketBuyerAction.going_to_storage)) {
+            keys.push("buyer_goto_store")
+        } elif (action == int(MarketBuyerAction.returning)) {
+            keys.push("buyer_back_to_market")
+        }
+        let sentiment = city().sentiment
+        keys.add_if(city().health < 30, "buyer_city_has_low_health")
+        keys.add_if(no_army(), "buyer_city_have_no_army")
+        keys.add_if(gods_are_angry(), "buyer_gods_are_angry")
+        keys.add_if(low_reputation(), "buyer_city_is_bad_reputation")
+        keys.add_if(high_unemployment(), "buyer_too_much_unemployments")
+        keys.add_if(low_entertainment(), "buyer_low_entertainment")
+        if (sentiment > 90) {
+            keys.push("buyer_city_is_amazing")
+        } elif (sentiment > 50) {
+            keys.push("buyer_city_is_good")
+        }
+        return keys.pick("buyer_city_is_good")
+    }
+}
