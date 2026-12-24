@@ -79,7 +79,7 @@ int building_farm::get_farm_image(e_building_type type, tile2i tile) {
     if (map_terrain_is(tile, TERRAIN_FLOODPLAIN)) {
         int base = p.first_img(animkeys().farmland);
         int fert_average = map_get_fertility_for_farm(tile);
-        int fertility_index = std::clamp<int>(fert_average / 12, 0, 7);
+        int fertility_index = std::clamp<int>(fert_average / 14, 0, 7);
 
         return base + fertility_index;
     }

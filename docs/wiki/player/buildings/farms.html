@@ -463,7 +463,7 @@ d.ready_production = d.progress * farm_fertility / <span class="num">100</span>;
     <span class="kw">int</span> malus = new_fert - map_get_fertility(offset, FERT_NO_MALUS);
     map_soil_set_depletion(offset, malus);
 }</code></pre>
-            <p>The fertility tile image is chosen from 8 frames based on <code>clamp(fert_average / 12, 0, 7)</code> — so a fertility of 96+ shows the darkest, most fertile tile, and 0–11 shows the palest.</p>
+            <p>The fertility tile image is chosen from 8 frames based on <code>clamp(fert_average / 14, 0, 7)</code> — so a fertility of 98+ shows the darkest, most fertile tile, and 0–13 shows the palest.</p>
           </div>
         </details>
 

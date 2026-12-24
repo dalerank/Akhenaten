@@ -54,7 +54,7 @@ function run_test() {
     }
     var land_img = flood_params.first_img('farmland')
     var fert = __fertility_for_farm_at_tile(tile.x, tile.y)
-    var fertility_index = Math.min(7, Math.max(0, Math.floor(fert / 12)))
+    var fertility_index = Math.min(7, Math.max(0, Math.floor(fert / 14)))
     var expected_flood = land_img + fertility_index
     var flood_img = __test_farm_image(flood_type, tile)
     if (flood_img != expected_flood) {

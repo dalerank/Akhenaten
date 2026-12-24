@@ -63,14 +63,6 @@ struct Farm : BuildingBase {
         }
     }
 
-    function ground_image(p : PlannerPreview; on_floodplain : bool) : int {
-        if (on_floodplain) {
-            let fertility_look = clamp(p.tile.farm_fertility() / 12, 0, 7)
-            return building_params(p.building_type).first_image("farmland") + fertility_look
-        }
-        return building_params(p.building_type).first_image("farm_house")
-    }
-
     function draw_crops(var p : PlannerPreview; pixel : int2; on_floodplain : bool) {
         let crops = building_params(p.building_type).first_image("crops")
         if (on_floodplain) {
@@ -87,7 +79,7 @@ struct Farm : BuildingBase {
     function ghost_preview(var p : PlannerPreview) {
         let pixel = p.pixel + settings.ghost_offset
         let on_floodplain = (p.tile.terrain() & TERRAIN_FLOODPLAIN) != 0
-        p.draw_ghost(pixel, self.ground_image(p, on_floodplain))
+        p.draw_ghost(pixel, p.tile.farm_image(p.building_type))
         self.draw_crops(p, pixel, on_floodplain)
     }
 }
