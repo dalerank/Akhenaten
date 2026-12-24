@@ -763,7 +763,13 @@ tile2i building_impl::access_tile() const {
     return base.road_access;
 }
 
-void building_impl::highlight_waypoints() { // highlight the 4 routing tiles for roams from this building
+void building_impl::highlight_waypoints() {
+    if (!das_hook(DAS_BUILDING_HIGHLIGHT_WAYPOINTS)) {
+        building_impl::base_highlight_waypoints();
+    }
+}
+
+void building_impl::base_highlight_waypoints() { // highlight the 4 routing tiles for roams from this building
     map_clear_highlights();
     if (has_road_access()) {
         map_highlight_set(base.road_access, HIGHLIGHT_RED);
@@ -802,7 +808,7 @@ void building_impl::highlight_waypoints() { // highlight the 4 routing tiles for
         map_highlight_set(road_tile, HIGHLIGHT_BLUE);
     }
 
-    es(__func__);
+    es("highlight_waypoints");
 }
 
 void building_impl::on_tick(bool refresh_only) {

@@ -129,6 +129,14 @@ namespace {
             }
         }
 
+        static void preview_draw_ghost_overlay(das_planner_preview& p, das::int2 pixel, int32_t image) {
+            if (p.ctx) {
+                ghost_draw::draw_ghost_overlay(*p.ctx, image, {pixel.x, pixel.y});
+            }
+        }
+
+        static int32_t camera_orientation() { return camera().orientation; }
+
         static void preview_draw_ground(das_planner_preview& p, das::int2 pixel, int32_t image) {
             if (p.ctx) {
                 ghost_draw::draw_ground_isometric(*p.ctx, image, {pixel.x, pixel.y}, COLOR_MASK_GREEN);
@@ -210,6 +218,7 @@ namespace das {
         PlannerPreviewAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("PlannerPreview", ml) {
             addField<DAS_BIND_MANAGED_FIELD(allow)>("allow", "allow");
             addField<DAS_BIND_MANAGED_FIELD(variant)>("current_variant", "variant");
+            addField<DAS_BIND_MANAGED_FIELD(state)>("state", "state");
         }
     };
 
@@ -302,6 +311,10 @@ void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"p", "x", "y"});
     addExtern<DAS_BIND_FUN(B::preview_draw_ghost)>(module, lib, "draw_ghost", change, "B::preview_draw_ghost")
       ->args({"p", "pixel", "image"});
+    addExtern<DAS_BIND_FUN(B::preview_draw_ghost_overlay)>(module, lib, "draw_ghost_overlay", change,
+      "B::preview_draw_ghost_overlay")
+      ->args({"p", "pixel", "image"});
+    addExtern<DAS_BIND_FUN(B::camera_orientation)>(module, lib, "camera_orientation", read, "B::camera_orientation");
     addExtern<DAS_BIND_FUN(B::preview_draw_ground)>(module, lib, "draw_ground", change, "B::preview_draw_ground")
       ->args({"p", "pixel", "image"});
     addExtern<DAS_BIND_FUN(B::preview_draw_ground_blocked)>(module, lib, "draw_ground_blocked", change,

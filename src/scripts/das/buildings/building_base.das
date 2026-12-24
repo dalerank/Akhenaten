@@ -42,6 +42,10 @@ struct BuildingBase {
         b.base_update_year()
     }
 
+    function highlight_waypoints() {
+        b.base_highlight_waypoints()
+    }
+
     function update_animation() {
         b.base_update_animation()
     }

@@ -23,6 +23,14 @@ struct building_overlay_anim : animation_t {
     bool archive_load(archive arch);
 };
 
+struct building_static_params;
+
+struct building_config_model {
+    const config_reflect::struct_info* own_params = nullptr;
+    const void* values = nullptr;
+    const void* (*read_script)() = nullptr;
+};
+
 struct building_static_params {
     static building_static_params dummy;
     e_building_type type;
@@ -89,6 +97,7 @@ struct building_static_params {
     static void unregister_model(e_building_type);
     static const building_static_params &get(e_building_type);
     static building_static_params &ref(e_building_type e);
+    static building_config_model& config_model(e_building_type);
 };
 ANK_CONFIG_STRUCT(building_overlay_anim,
     pos, pack, id, offset, path, max_frames, duration, start_frame, can_reverse, reverse,

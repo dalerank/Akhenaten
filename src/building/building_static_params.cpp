@@ -11,6 +11,8 @@
 #include "grid/terrain.h"
 #include "building/construction/build_planner.h"
 
+#include <array>
+
 bool building_overlay_anim::archive_load(archive arch) {
     return animation_t::archive_load(arch);
 }
@@ -20,6 +22,11 @@ bool building_static_params::archive_load(archive arch) {
     // resetting to 0 (= TERRAIN_USAGE_ANY, which five monuments set explicitly).
     guild_worker_terrain = (int8_t)arch.r_int("guild_worker_terrain", TERRAIN_USAGE_PREFER_ROADS);
     return true;
+}
+
+building_config_model& building_static_params::config_model(e_building_type e) {
+    static std::array<building_config_model, BUILDING_MAX> models;
+    return models[e];
 }
 
 void building_static_params::archive_unload() {

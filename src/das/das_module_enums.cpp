@@ -6,6 +6,8 @@
 #include "core/log.h"
 #include "core/tokenum.h"
 #include "das/das_types.h"
+#include "figuretype/figure_transport_ship.h"
+#include "figuretype/figure_war_ship.h"
 
 #include <array>
 #include <cctype>
@@ -228,7 +230,8 @@ void das_bind_enums(das::Module& module) {
       = {{"BUILDING_SLOT_SERVICE", BUILDING_SLOT_SERVICE}, {"BUILDING_SLOT_CARTPUSHER", BUILDING_SLOT_CARTPUSHER},
         {"BUILDING_SLOT_LABOR_SEEKER", BUILDING_SLOT_LABOR_SEEKER},
         {"BUILDING_SLOT_MARKET_BUYER_2", BUILDING_SLOT_MARKET_BUYER_2}, {"BUILDING_SLOT_HUNTER", BUILDING_SLOT_HUNTER},
-        {"BUILDING_SLOT_JUGGLER", BUILDING_SLOT_JUGGLER}, {"BUILDING_SLOT_DRUNKARD", BUILDING_SLOT_DRUNKARD}};
+        {"BUILDING_SLOT_JUGGLER", BUILDING_SLOT_JUGGLER}, {"BUILDING_SLOT_DRUNKARD", BUILDING_SLOT_DRUNKARD},
+        {"BUILDING_SLOT_BOAT", BUILDING_SLOT_BOAT}};
     enums.add(typeid(e_building_slot), "e_building_slot", (int)sizeof(e_building_slot),
       std::is_signed_v<std::underlying_type_t<e_building_slot>>, slots);
 
@@ -238,6 +241,17 @@ void das_bind_enums(das::Module& module) {
         {"LOW_MOOD_LOW_WAGES", LOW_MOOD_LOW_WAGES}, {"LOW_MOOD_MANY_TENTS", LOW_MOOD_MANY_TENTS}};
     enums.add(typeid(e_low_mood_reason), "e_low_mood_reason", (int)sizeof(e_low_mood_reason),
       std::is_signed_v<std::underlying_type_t<e_low_mood_reason>>, low_mood_reasons);
+
+    const std::vector<token> warship_actions = {
+      {"ACTION_8_WARSHIP_WAITING", ACTION_8_WARSHIP_WAITING}, {"ACTION_20_WARSHIP_DOCKED", ACTION_20_WARSHIP_DOCKED}};
+    enums.add(typeid(e_warship_action), "e_warship_action", (int)sizeof(e_warship_action),
+      std::is_signed_v<std::underlying_type_t<e_warship_action>>, warship_actions);
+
+    const std::vector<token> transport_ship_actions
+      = {{"ACTION_211_TRANSPORT_SHIP_WAITING", ACTION_211_TRANSPORT_SHIP_WAITING},
+        {"ACTION_213_TRANSPORT_SHIP_DOCKED", ACTION_213_TRANSPORT_SHIP_DOCKED}};
+    enums.add(typeid(e_transport_ship_action), "e_transport_ship_action", (int)sizeof(e_transport_ship_action),
+      std::is_signed_v<std::underlying_type_t<e_transport_ship_action>>, transport_ship_actions);
     enums.module = nullptr;
 }
 

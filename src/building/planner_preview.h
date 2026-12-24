@@ -13,4 +13,5 @@ struct das_planner_preview {
     vec2i pixel;
     bool allow;
     int variant = 0;
+    int state = 0;
 };

@@ -69,6 +69,7 @@ public:
     virtual void base_update_day();
     virtual void base_update_month();
     virtual void base_update_year();
+    virtual void base_highlight_waypoints();
     void base_add_resource(e_resource resource, int amount, figure_id fid = 0);
     bool das_hook(e_das_building_hook hook, int arg = 0, int arg2 = 0);
     virtual void remove_dead_figures();

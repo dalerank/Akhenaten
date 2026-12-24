@@ -1,4 +1,5 @@
 #include "building/building_das.h"
+#include "building/building_granary.h"
 #include "building/building_house.h"
 #include "building/building_static_params.h"
 #include "core/animation.h"
@@ -18,6 +19,7 @@ namespace {
 
     using overlay_anims_t = std::unordered_map<xstring, building_overlay_anim>;
     using int8_list = svector<int8_t, 6>;
+    using vec2i_list = decltype(building_granary::static_params::res_image_offsets);
     using figure_type_list = decltype(figure_constable::static_params::chased_animals);
     using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
 
@@ -31,10 +33,19 @@ namespace {
         }
 
         template <typename T>
+        static std::string item_text(const T& item) {
+            return std::to_string((int)item);
+        }
+
+        static std::string item_text(const vec2i& item) {
+            return std::to_string(item.x) + "," + std::to_string(item.y);
+        }
+
+        template <typename T>
         static std::string list_text(const T& list) {
             std::string text;
             for (const auto& item : list) {
-                text += (text.empty() ? "" : " ") + std::to_string((int)item);
+                text += (text.empty() ? "" : " ") + item_text(item);
             }
             return "[" + text + "]";
         }
@@ -120,6 +131,8 @@ namespace {
                 compare_list(((const int16_dcy*)a)->value, ((const int16_dcy*)b)->value, path);
             } else if (type == typeid(int8_list)) {
                 compare_list(*(const int8_list*)a, *(const int8_list*)b, path);
+            } else if (type == typeid(vec2i_list)) {
+                compare_list(*(const vec2i_list*)a, *(const vec2i_list*)b, path);
             } else if (type == typeid(figure_type_list)) {
                 compare_list(*(const figure_type_list*)a, *(const figure_type_list*)b, path);
             } else if (type == typeid(corpse_frame_list)) {
@@ -198,6 +211,12 @@ int das_vm_t::config_compare(pcstr name) {
         if (das_params.guild_worker_terrain != js_params.guild_worker_terrain) {
             cmp.report(".guild_worker_terrain", std::to_string(das_params.guild_worker_terrain),
               std::to_string(js_params.guild_worker_terrain));
+        }
+        const building_config_model& model = building_static_params::config_model(type);
+        if (model.own_params && model.own_params != config_reflect::reflect<building_static_params>::info<>()) {
+            if (const void* js_own = model.read_script()) {
+                cmp.compare(model.own_params, (const uint8_t*)model.values, (const uint8_t*)js_own, "");
+            }
         }
         if (das_params.flags.is_house) {
             building_house::house_params_t js_house;

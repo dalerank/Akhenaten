@@ -41,8 +41,23 @@ namespace buildings {
             static typename T::preview planer_renderer;
 
             building_static_params::register_model(TYPE, static_params());
+            building_static_params::config_model(TYPE)
+              = {config_reflect::reflect<typename T::static_params>::template info<>(), &static_params(),
+                &read_script_params};
             building_planer_renderer::register_model(TYPE, planer_renderer);
             register_ctor(TYPE, &create);
+        }
+
+        static const void* read_script_params() {
+            static typename T::static_params params;
+            params = typename T::static_params{};
+            building_static_params& base = params;
+            if (!g_config_arch.r(CLSID, base)) {
+                return nullptr;
+            }
+            g_config_arch.r(CLSID, params);
+            base.initialize();
+            return &params;
         }
 
         static void static_params_load() {

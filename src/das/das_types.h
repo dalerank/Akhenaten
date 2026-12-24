@@ -97,4 +97,5 @@ void das_bind_console(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_gatherers(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_civic(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_houses(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_docks(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib);

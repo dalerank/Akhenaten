@@ -305,6 +305,7 @@ namespace {
         static void base_update_day(building& b) { b.dcast()->base_update_day(); }
         static void base_update_month(building& b) { b.dcast()->base_update_month(); }
         static void base_update_year(building& b) { b.dcast()->base_update_year(); }
+        static void base_highlight_waypoints(building& b) { b.dcast()->base_highlight_waypoints(); }
         static int32_t base_fire_risk(building& b, int32_t value) { return b.dcast()->base_fire_risk(value); }
 
         static void base_update_production(building& b) {
@@ -606,6 +607,9 @@ const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
   {"next_building_variant", 0, "PlannerPreview"},
   {"update_relative_orientation", 0, "PlannerPreview"},
   {"update_building_variant", 0, "PlannerPreview"},
+  {"can_place", 0, "PlannerPreview"},
+  {"finalize_check", 0, "PlannerPreview"},
+  {"highlight_waypoints", 0},
 }};
 
 const das_es_kind das_figure_es = {0, "figure", "Figure", "f", "type", "types", "FIGURE_", FIGURE_MAX,
@@ -1252,6 +1256,7 @@ public:
         bind_base<DAS_BIND_FUN(B::base_update_day)>(lib, "base_update_day")->args({"b"});
         bind_base<DAS_BIND_FUN(B::base_update_month)>(lib, "base_update_month")->args({"b"});
         bind_base<DAS_BIND_FUN(B::base_update_year)>(lib, "base_update_year")->args({"b"});
+        bind_base<DAS_BIND_FUN(B::base_highlight_waypoints)>(lib, "base_highlight_waypoints")->args({"b"});
         bind_base<DAS_BIND_FUN(B::base_fire_risk)>(lib, "base_fire_risk")->args({"b", "value"});
         bind_base<DAS_BIND_FUN(B::base_update_production)>(lib, "base_update_production")->args({"b"});
         bind_base<DAS_BIND_FUN(B::base_produce_uptick_per_day)>(lib, "base_produce_uptick_per_day")->args({"b"});
@@ -1577,6 +1582,7 @@ public:
         das_bind_gatherers(*this, lib);
         das_bind_civic(*this, lib);
         das_bind_houses(*this, lib);
+        das_bind_docks(*this, lib);
     }
 };
 

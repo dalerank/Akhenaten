@@ -3,8 +3,12 @@
 
 #include "building/building_brewery.h"
 #include "building/building_conservatory.h"
+#include "building/building_ferry.h"
+#include "building/building_fishing_wharf.h"
+#include "building/building_granary.h"
 #include "building/building_house.h"
 #include "building/building_jewels_workshop.h"
+#include "building/building_shipyard.h"
 #include "building/building_static_params.h"
 #include "city/labor_category.h"
 #include "core/animation.h"
@@ -24,6 +28,7 @@
 
 using overlay_anims_t = std::unordered_map<xstring, building_overlay_anim>;
 using int8_list = svector<int8_t, 6>;
+using vec2i_list = decltype(building_granary::static_params::res_image_offsets);
 using figure_type_list = decltype(figure_constable::static_params::chased_animals);
 using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
 
@@ -33,6 +38,7 @@ MAKE_TYPE_FACTORY(int_dcy, int_dcy);
 MAKE_TYPE_FACTORY(int8_dcy, int8_dcy);
 MAKE_TYPE_FACTORY(int16_dcy, int16_dcy);
 MAKE_TYPE_FACTORY(int8_list, int8_list);
+MAKE_TYPE_FACTORY(vec2i_list, vec2i_list);
 MAKE_TYPE_FACTORY(figure_type_list, figure_type_list);
 MAKE_TYPE_FACTORY(corpse_frame_list, corpse_frame_list);
 MAKE_TYPE_FACTORY(animations_t, animations_t);
@@ -47,6 +53,10 @@ MAKE_TYPE_FACTORY(building_house_house_params_t, building_house::house_params_t)
 MAKE_TYPE_FACTORY(figure_sounds_t, figure_sounds_t);
 MAKE_TYPE_FACTORY(figure_sound_t, figure_sound_t);
 MAKE_TYPE_FACTORY(building_conservatory_static_params, building_conservatory::static_params);
+MAKE_TYPE_FACTORY(building_granary_static_params, building_granary::static_params);
+MAKE_TYPE_FACTORY(building_fishing_wharf_static_params, building_fishing_wharf::static_params);
+MAKE_TYPE_FACTORY(building_shipyard_static_params, building_shipyard::static_params);
+MAKE_TYPE_FACTORY(building_ferry_static_params, building_ferry::static_params);
 
 namespace {
 
@@ -105,6 +115,12 @@ namespace {
         }
 
         static void figure_types_push(figure_type_list& list, e_figure_type type) { list.push_back(type); }
+
+        static void points_push(vec2i_list& list, das::int2 point) {
+            if (!list.full()) {
+                list.push_back({point.x, point.y});
+            }
+        }
 
         static void corpse_frames_add(corpse_frame_list& list, int32_t wait_ticks, int32_t frame) {
             list.push_back({(int16_t)wait_ticks, (uint8_t)frame});
@@ -192,6 +208,10 @@ namespace das {
 
     struct Int8ListAnnotation : ManagedStructureAnnotation<int8_list, false, false> {
         Int8ListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("int8_list", ml) {}
+    };
+
+    struct Vec2iListAnnotation : ManagedStructureAnnotation<vec2i_list, false, false> {
+        Vec2iListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("vec2i_list", ml) {}
     };
 
     struct FigureTypeListAnnotation : ManagedStructureAnnotation<figure_type_list, false, false> {
@@ -325,6 +345,14 @@ namespace das {
         }
     }
 
+    template <typename T>
+    static void add_class_params(ConfigTypes& types, const char* name) {
+        types.bind(config_reflect::reflect<typename T::static_params>::template info<>());
+        addExtern<DAS_BIND_FUN(das_config_bindings::class_params<T>), SimNode_ExtFuncCallRef>(types.module, types.lib,
+          name, SideEffects::modifyArgument, "das_config_bindings::class_params")
+          ->args({"p"});
+    }
+
 } // namespace das
 
 das::string das_config_type_name(pcstr cpp_name) {
@@ -345,6 +373,7 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_custom<int8_dcy, Int8DcyAnnotation>();
     types.add_custom<int16_dcy, Int16DcyAnnotation>();
     types.add_custom<int8_list, Int8ListAnnotation>();
+    types.add_custom<vec2i_list, Vec2iListAnnotation>();
     types.add_custom<figure_type_list, FigureTypeListAnnotation>();
     types.add_custom<corpse_frame_list, CorpseFrameListAnnotation>();
     types.add_custom<animations_t, AnimationsAnnotation>();
@@ -375,6 +404,11 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
       SideEffects::modifyArgument, "das_config_bindings::animation_set_internal_offset")
       ->args({"anim", "value"});
 
+    add_class_params<building_granary>(types, "granary");
+    add_class_params<building_fishing_wharf>(types, "fishing_wharf");
+    add_class_params<building_shipyard>(types, "shipyard");
+    add_class_params<building_ferry>(types, "ferry");
+
     types.bind(config_reflect::reflect<figure_sound_t>::info<>());
     types.bind_figures();
 
@@ -401,6 +435,9 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(das_config_bindings::figure_types_push)>(module, lib, "push", SideEffects::modifyArgument,
       "das_config_bindings::figure_types_push")
       ->args({"list", "type"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::points_push)>(module, lib, "push", SideEffects::modifyArgument,
+      "das_config_bindings::points_push")
+      ->args({"list", "point"});
     addExtern<DAS_BIND_FUN(das_config_bindings::corpse_frames_add)>(module, lib, "add", SideEffects::modifyArgument,
       "das_config_bindings::corpse_frames_add")
       ->args({"list", "wait_ticks", "frame"});
