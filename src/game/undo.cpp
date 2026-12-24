@@ -27,7 +27,9 @@
 #include "scenario/earthquake.h"
 #include "grid/wall_material.h"
 #include "city/city_flood_basins.h"
+#include "city/city_health.h"
 
+#include <algorithm>
 #include <string.h>
 
 constexpr int MAX_UNDO_BUILDINGS = 500;
@@ -319,6 +321,13 @@ void game_undo_perform() {
         building* new_house = city_buildings().create(BUILDING_HOUSE_VACANT_LOT, tile, 0);
         if (new_house->id > 0) {
             map_building_tiles_add(new_house->id, tile, 1, vacant_lot_image, TERRAIN_BUILDING);
+        }
+        building* saved = std::find_if(std::begin(data.buildings), std::end(data.buildings),
+          [&](const building& b) { return b.id && b.tile == tile; });
+        if (saved != std::end(data.buildings)) {
+            city_health_t::restore_house_risks(*new_house, *saved);
+        } else {
+            city_health().start_house_risks(*new_house);
         }
 
         map_image_set(grid_offset, vacant_lot_image);

@@ -58,6 +58,7 @@
 #include "city/city.h"
 #include "city/city_animals.h"
 #include "city/city_fog_of_war.h"
+#include "city/city_health.h"
 #include "js/js_register.h"
 #include "core/profiler.h"
 #include "scenario/scenario.h"
@@ -178,6 +179,7 @@ int build_planner::place_houses(bool measure_only, int x_start, int y_start, int
                     events::emit(event_city_warning{ "#cannot_build_over_animal_breeding_grounds" });
                 } else {
                     building* b = city_buildings().create(BUILDING_HOUSE_VACANT_LOT, tile2i(x, y), 0);
+                    city_health().start_house_risks(*b);
                     game_undo_add_building(b);
                     if (b->id > 0) {
                         items_placed++;

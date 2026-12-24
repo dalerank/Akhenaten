@@ -6,6 +6,7 @@
 
 #include "building/building_temple_complex.h"
 #include "city/city.h"
+#include "city/city_health.h"
 #include "city/city_taxes.h"
 #include "city/city_temple_complexes.h"
 #include "city/city_warnings.h"
@@ -269,11 +270,12 @@ const model_house &building_house::get_model(int level) {
     return params.model;
 }
 
-void building_house::create_vacant_lot(tile2i tile, int image_id) {
+building* building_house::create_vacant_lot(tile2i tile, int image_id) {
     building* b = city_buildings().create(BUILDING_HOUSE_VACANT_LOT, tile, 0);
 
     b->distance_from_entry = 0;
     map_building_tiles_add(b->id, b->tile, 1, image_id, TERRAIN_BUILDING);
+    return b;
 }
 
 void building_house::consume_food_weekly() {
@@ -471,7 +473,8 @@ void building_house::change_to_vacant_lot() {
             if (dx == 0 && dy == 0) {
                 continue;
             }
-            building_house::create_vacant_lot(base.tile.shifted(dx, dy), vacant_lot_id);
+            building* lot = building_house::create_vacant_lot(base.tile.shifted(dx, dy), vacant_lot_id);
+            city_health().start_house_risks(*lot);
         }
     }
 }
@@ -1004,6 +1007,7 @@ e_house_progress building_house::check_evolve_desirability() {
 
 static void create_house_tile(e_building_type type, tile2i tile, int image_id, int population, xspan<int> inventory, xspan<int> foods) {
     auto house = city_buildings().create(type, tile, 0)->dcast_house();
+    city_health().start_house_risks(house->base);
 
     auto &housed = house->runtime_data();
     housed.population = population;

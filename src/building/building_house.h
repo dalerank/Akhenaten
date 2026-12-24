@@ -170,7 +170,7 @@ public:
     void check_for_corruption();
     e_house_progress check_requirements(house_demands *demands);
 
-    static void create_vacant_lot(tile2i tile, int image_id);
+    static building* create_vacant_lot(tile2i tile, int image_id);
     static void warn_after_plots_placed();
     static const model_house &get_model(int level);
 };

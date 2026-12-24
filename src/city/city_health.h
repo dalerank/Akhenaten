@@ -87,6 +87,8 @@ struct city_health_t {
     void change(int amount);
     void start_disease(int total_people, bool force, int plague_people);
     bool start_plague(bool random_house);
+    void start_house_risks(building& b);
+    static void restore_house_risks(building& b, building& saved);
     void update_month();
     void reset_mortuary_workers();
     void add_mortuary_workers(int amount);
@@ -97,7 +99,8 @@ struct city_health_t {
 private:
     void update_month_remake();
     void update_month_og();
-    void update_house_risks(building_house& house, bool map_has_marsh, bool map_has_water);
+    static void measure_distances(building_house& house, tile2i from, bool map_has_marsh, bool map_has_water);
+    void update_house_risks(building_house& house);
     void spread_malaria(building_house& house);
     void decrease_plague_distance();
     void post_disease_messages();
