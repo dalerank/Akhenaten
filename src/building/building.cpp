@@ -419,7 +419,7 @@ building* building::top_xy() {
     return top;
 }
 
-bool building::is_main() {
+bool building::is_main() const {
     return (prev_part_building_id == 0);
 }
 

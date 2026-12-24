@@ -44,6 +44,7 @@ enum e_das_building_hook : uint8_t {
     DAS_BUILDING_CONFIG,
     DAS_BUILDING_ON_BEFORE_FLOODED,
     DAS_BUILDING_FIRE_RISK,
+    DAS_BUILDING_ADD_RESOURCE,
 
     DAS_BUILDING_HOOKS
 };
@@ -55,7 +56,7 @@ struct das_vm_t {
     void shutdown();
     bool has_figure(e_figure_type type) const;
     bool figure_call(e_das_figure_hook hook, figure& f, int32_t arg = 0);
-    bool building_call(e_das_building_hook hook, building& b, int32_t arg = 0);
+    bool building_call(e_das_building_hook hook, building& b, int32_t arg = 0, int32_t arg2 = 0);
     bool building_call_int(e_das_building_hook hook, building& b, int32_t arg, int32_t& result);
     pcstr building_base(e_building_type type) const;
     bool has_building_config(e_building_type type) const;

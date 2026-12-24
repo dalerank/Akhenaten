@@ -23,8 +23,6 @@
 #include "city/city_kingdome_relations.h"
 #include "sound/sound_city.h"
 #include "game/gods.h"
-#include "figuretype/figure_law_walker.h"
-#include "figuretype/figure_physician.h"
 #include "figuretype/figure_water_carrier.h"
 #include "figuretype/figure_war_ship.h"
 #include "figuretype/figure_transport_ship.h"
@@ -135,11 +133,6 @@ void js_register_game_constants(js_State* J) {
     _R(BUILDING_SLOT_CARTPUSHER_2)
 
     _R(ACTION_8_RECALCULATE)
-    _R(ACTION_10_ROAMER_GOING)
-    _R(ACTION_125_ROAMER_ROAMING)
-    _R(ACTION_126_ROAMER_RETURNING)
-    _R(ACTION_60_PHYSICIAN_CREATED)
-    _R(ACTION_70_LAW_WALKER_CREATED)
     _R(ACTION_72_WATER_CARRIER_ROAMING)
     _R(ACTION_9_WORKER_CREATED)
     _R(ACTION_8_LABORER_IDLE)

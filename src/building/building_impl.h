@@ -69,11 +69,12 @@ public:
     virtual void base_update_day();
     virtual void base_update_month();
     virtual void base_update_year();
-    bool das_hook(e_das_building_hook hook, int arg = 0);
+    void base_add_resource(e_resource resource, int amount, figure_id fid = 0);
+    bool das_hook(e_das_building_hook hook, int arg = 0, int arg2 = 0);
     virtual void remove_dead_figures();
     virtual bool draw_ornaments_and_animations_height(painter &ctx, vec2i point, tile2i tile, color mask);
     virtual bool draw_ornaments_and_animations_flat(painter &ctx, vec2i point, tile2i tile, color mask) { return false; }
-    virtual void draw_postrender_effects(painter &ctx, vec2i point, tile2i tile, color color_mask) { /*nothing*/ }
+    virtual void draw_postrender_effects(painter& ctx, vec2i point, tile2i tile, color color_mask) { /*nothing*/ }
     virtual bool force_draw_flat_tile(painter &ctx, tile2i tile, vec2i pixel, color mask) { return false; }
     virtual bool force_draw_height_tile(painter &ctx, tile2i tile, vec2i pixel, color mask) { return false; }
     virtual bool force_draw_top_tile(painter &ctx, tile2i tile, vec2i pixel, color mask) { return false; }

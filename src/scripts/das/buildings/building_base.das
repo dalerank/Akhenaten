@@ -61,4 +61,8 @@ struct BuildingBase {
     function fire_risk(value : int) : int {
         return b.base_fire_risk(value)
     }
+
+    function add_resource(resource : int; amount : int) {
+        b.base_add_resource(resource, amount)
+    }
 }

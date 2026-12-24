@@ -286,9 +286,10 @@ struct das_game_t {
         return nullptr;
     }
 
-    int32_t call(hook_t& hook, void* record, pcstr what, int id, int32_t value) {
+    int32_t call(hook_t& hook, void* record, pcstr what, int id, int32_t value, int32_t value2 = 0) {
         das::Context& ctx = script.context();
-        vec4f args[2] = {das::cast<void*>::from(record), das::cast<int32_t>::from(value)};
+        vec4f args[3]
+          = {das::cast<void*>::from(record), das::cast<int32_t>::from(value), das::cast<int32_t>::from(value2)};
 
         depth++;
         const vec4f result = ctx.evalWithCatch(hook.function, args);
@@ -352,7 +353,7 @@ bool das_vm_t::figure_call(e_das_figure_hook hook, figure& f, int32_t arg) {
     return true;
 }
 
-bool das_vm_t::building_call(e_das_building_hook hook, building& b, int32_t arg) {
+bool das_vm_t::building_call(e_das_building_hook hook, building& b, int32_t arg, int32_t arg2) {
     if (!game || b.type >= BUILDING_MAX || !game->building_bound[b.type]) {
         return false;
     }
@@ -360,7 +361,7 @@ bool das_vm_t::building_call(e_das_building_hook hook, building& b, int32_t arg)
     if (!target.function) {
         return false;
     }
-    game->call(target, &b, "building", b.id, arg);
+    game->call(target, &b, "building", b.id, arg, arg2);
     return true;
 }
 

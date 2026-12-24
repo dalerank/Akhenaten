@@ -6,15 +6,19 @@
 #include "building/building_industry.h"
 #include "building/building_farm.h"
 #include "building/building_house.h"
+#include "building/building_temple_complex.h"
 #include "building/monument_mastaba_engine.h"
 #include "building/monument_pyramid_ramp.h"
 #include "building/monuments.h"
+#include "city/buildings.h"
 #include "city/city_finance.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
+#include "game/difficulty.h"
 #include "grid/clay.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
+#include "city/city_resource.h"
 #include "city/city_temple_complexes.h"
 #include "core/random.h"
 #include "core/system_time.h"
@@ -261,7 +265,46 @@ namespace {
             b.dcast()->create_roaming_figure(type, (e_figure_action)action, slot);
         }
 
+        static bool building_common_spawn_figure_trigger(building& b, int32_t min_houses, e_building_slot slot) {
+            return b.dcast()->common_spawn_figure_trigger(min_houses, slot);
+        }
+
+        static figure* building_create_cartpusher(building& b, e_resource resource, int32_t quantity, int32_t action,
+          e_building_slot slot) {
+            return b.dcast()->create_cartpusher(resource, quantity, (e_figure_action)action, slot);
+        }
+
+        static int32_t building_stored_resource(const building& b, e_resource resource) {
+            return b.stored_amount(resource);
+        }
+
+        static void building_consume_resource(building& b, e_resource resource, int32_t amount) {
+            b.dcast()->consume_resource(resource, (int16_t)amount);
+        }
+
+        static void building_store_resource(building& b, e_resource resource, int32_t amount) {
+            b.dcast()->store_resource(resource, (int16_t)amount);
+        }
+
+        static void base_add_resource(building& b, int32_t resource, int32_t amount) {
+            b.dcast()->base_add_resource((e_resource)resource, amount);
+        }
+
+        static bool building_is_main(const building& b) { return b.is_main(); }
+
         static int32_t temple_complex_id(e_building_type type) { return city_temple_complexes().id(type); }
+
+        static bool temple_complex_has_altar(e_building_type type) {
+            return city_temple_complexes().has_upgrade(type, etc_upgrade_altar);
+        }
+
+        static bool temple_complex_has_oracle(e_building_type type) {
+            return city_temple_complexes().has_upgrade(type, etc_upgrade_oracle);
+        }
+
+        static bool resource_is_mothballed(e_resource resource) { return city_resource().is_mothballed(resource); }
+        static bool palace_sends_tax_collectors() { return city_building_stats().palace_sends_tax_collectors(); }
+        static int32_t difficulty_level() { return (int32_t)difficulty().get(); }
 
         static building* building_at(int32_t id) {
             if (id <= 0 || id >= (int32_t)MAX_BUILDINGS) {
@@ -367,6 +410,7 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(use_cross_country)>("use_cross_country", "use_cross_country");
             addField<DAS_BIND_MANAGED_FIELD(roam_wander_freely)>("roam_wander_freely", "roam_wander_freely");
             addField<DAS_BIND_MANAGED_FIELD(terrain_usage)>("terrain_usage", "terrain_usage");
+            addField<DAS_BIND_MANAGED_FIELD(sender_building_id)>("sender_building_id", "sender_building_id");
         }
     };
 
@@ -393,6 +437,16 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(structure_damage)>("structure_damage", "structure_damage");
             addField<DAS_BIND_MANAGED_FIELD(prev_part_building_id)>("prev_part_building_id", "prev_part_building_id");
             addField<DAS_BIND_MANAGED_FIELD(next_part_building_id)>("next_part_building_id", "next_part_building_id");
+            addField<DAS_BIND_MANAGED_FIELD(deben_storage)>("deben_storage", "deben_storage");
+            addField<DAS_BIND_MANAGED_FIELD(residents_served_this_month)>("residents_served_this_month",
+              "residents_served_this_month");
+            addField<DAS_BIND_MANAGED_FIELD(buildings_served_this_month)>("buildings_served_this_month",
+              "buildings_served_this_month");
+            addField<DAS_BIND_MANAGED_FIELD(buildings_served_this_year)>("buildings_served_this_year",
+              "buildings_served_this_year");
+            addField<DAS_BIND_MANAGED_FIELD(total_buildings_served)>("total_buildings_served",
+              "total_buildings_served");
+            addField<DAS_BIND_MANAGED_FIELD(months_active)>("months_active", "months_active");
         }
     };
 
@@ -428,6 +482,7 @@ const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
   {"config", 0, "building_static_params"},
   {"on_before_flooded", 0},
   {"fire_risk", 1, nullptr, true},
+  {"add_resource", 2},
 }};
 
 const das_es_kind das_figure_es = {0, "figure", "Figure", "f", "type", "types", "FIGURE_", FIGURE_MAX,
@@ -587,8 +642,8 @@ namespace das {
             if (!is_hook_signature(*func, record, spec)) {
                 const string arg = spec.arg_handle ? string("p : ") + spec.arg_handle
                                                    : string(record.record_field) + " : " + record.handle;
-                err = string("es: ") + func->name + " must be (var " + arg + (spec.int_args ? "; value : int" : "")
-                      + ") : void for on=" + spec.name;
+                err = string("es: ") + func->name + " must be (var " + arg + (spec.int_args ? "; " : "")
+                      + spec.int_args_text() + ") : void for on=" + spec.name;
                 return false;
             }
             const string name = (func->module ? func->module->name + "::" : string()) + func->name;
@@ -767,7 +822,7 @@ namespace das {
                 return string("(var p : ") + spec.arg_handle + ") : void";
             }
             const string result = spec.returns_int ? " : int" : " : void";
-            return (spec.int_args ? string("(value : int)") : string("()")) + result;
+            return "(" + spec.int_args_text() + ")" + result;
         }
 
         static bool names_handle(const TypeDecl* type, pcstr handle) {
@@ -872,9 +927,9 @@ namespace das {
                 rec->type->at = at;
             }
             fn->arguments.push_back(rec);
-            if (spec.int_args) {
+            for (int i = 0; i < spec.int_args; i++) {
                 auto* value = new Variable();
-                value->name = "value";
+                value->name = das_hook_spec::int_arg_name(i);
                 value->at = at;
                 value->type = new TypeDecl(Type::tInt, at);
                 fn->arguments.push_back(value);
@@ -917,8 +972,8 @@ namespace das {
             if (spec.arg_handle) {
                 call->arguments.push_back(new ExprVar(at, "p"));
             }
-            if (spec.int_args) {
-                call->arguments.push_back(new ExprVar(at, "value"));
+            for (int i = 0; i < spec.int_args; i++) {
+                call->arguments.push_back(new ExprVar(at, das_hook_spec::int_arg_name(i)));
             }
 
             auto* block = new ExprBlock();
@@ -1110,6 +1165,43 @@ public:
           ->args({"b"});
     }
 
+    void bind_building_services(das::ModuleLibrary& lib) {
+        using namespace das;
+        using B = das_city_bindings;
+        addExtern<DAS_BIND_FUN(B::building_common_spawn_figure_trigger)>(*this, lib, "common_spawn_figure_trigger",
+          SideEffects::modifyArgumentAndExternal, "B::building_common_spawn_figure_trigger")
+          ->args({"b", "min_houses", "slot"});
+        addExtern<DAS_BIND_FUN(B::building_create_cartpusher)>(*this, lib, "create_cartpusher",
+          SideEffects::modifyArgumentAndExternal, "B::building_create_cartpusher")
+          ->args({"b", "resource", "quantity", "action", "slot"});
+        addExtern<DAS_BIND_FUN(B::building_stored_resource)>(*this, lib, "stored_resource", SideEffects::accessExternal,
+          "B::building_stored_resource")
+          ->args({"b", "resource"});
+        addExtern<DAS_BIND_FUN(B::building_consume_resource)>(*this, lib, "consume_resource",
+          SideEffects::modifyArgumentAndExternal, "B::building_consume_resource")
+          ->args({"b", "resource", "amount"});
+        addExtern<DAS_BIND_FUN(B::building_store_resource)>(*this, lib, "store_resource",
+          SideEffects::modifyArgumentAndExternal, "B::building_store_resource")
+          ->args({"b", "resource", "amount"});
+        bind_base<DAS_BIND_FUN(B::base_add_resource)>(lib, "base_add_resource")->args({"b", "resource", "amount"});
+        addExtern<DAS_BIND_FUN(B::building_is_main)>(*this, lib, ".`is_main", SideEffects::accessExternal,
+          "B::building_is_main")
+          ->args({"b"});
+        addExtern<DAS_BIND_FUN(B::temple_complex_has_altar)>(*this, lib, "temple_complex_has_altar",
+          SideEffects::accessExternal, "B::temple_complex_has_altar")
+          ->args({"type"});
+        addExtern<DAS_BIND_FUN(B::temple_complex_has_oracle)>(*this, lib, "temple_complex_has_oracle",
+          SideEffects::accessExternal, "B::temple_complex_has_oracle")
+          ->args({"type"});
+        addExtern<DAS_BIND_FUN(B::resource_is_mothballed)>(*this, lib, "resource_is_mothballed",
+          SideEffects::accessExternal, "B::resource_is_mothballed")
+          ->args({"resource"});
+        addExtern<DAS_BIND_FUN(B::palace_sends_tax_collectors)>(*this, lib, "palace_sends_tax_collectors",
+          SideEffects::accessExternal, "B::palace_sends_tax_collectors");
+        addExtern<DAS_BIND_FUN(B::difficulty_level)>(*this, lib, "difficulty_level", SideEffects::accessExternal,
+          "B::difficulty_level");
+    }
+
     Module_Akhenaten() : Module("akhenaten") {
         using namespace das;
         ModuleLibrary lib(this);
@@ -1290,6 +1382,7 @@ public:
         bind_tile(lib);
         bind_building_overrides(lib);
         bind_building_queries(lib);
+        bind_building_services(lib);
         das_bind_config(*this, lib);
         das_bind_console(*this, lib);
     }

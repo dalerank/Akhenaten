@@ -553,15 +553,25 @@ void building_impl::store_resource(e_resource r, int16_t amount) {
     base.store_resource(r, amount);
 }
 
+void building_impl::base_add_resource(e_resource resource, int amount, figure_id fid) {
+    es_t(add_resource_ev{id(), (int)resource, amount, (int)fid}, "add_resource");
+}
+
 bool building_impl::add_resource(e_resource resource, int amount, figure_id fid) {
+    auto accept = [&] {
+        if (!das_hook(DAS_BUILDING_ADD_RESOURCE, (int)resource, amount)) {
+            base_add_resource(resource, amount, fid);
+        }
+    };
+
     if (resource == RESOURCE_GOLD) {
         base.deben_storage = 0;
-        es_t(add_resource_ev{id(), (int)resource, amount, (int)fid}, __func__);
+        accept();
         return std::exchange(base.deben_storage, 0) > 0;
     }
 
     const int before = stored_amount(resource);
-    es_t(add_resource_ev{ id(), (int)resource, amount, (int)fid }, __func__);
+    accept();
     return stored_amount(resource) != before;
 }
 
@@ -671,8 +681,8 @@ int building_impl::get_fire_risk(int value) const {
     return building_impl::base_fire_risk(value);
 }
 
-bool building_impl::das_hook(e_das_building_hook hook, int arg) {
-    return das_vm().building_call(hook, base, arg);
+bool building_impl::das_hook(e_das_building_hook hook, int arg, int arg2) {
+    return das_vm().building_call(hook, base, arg, arg2);
 }
 
 void building_impl::es(pcstr es_name) const {

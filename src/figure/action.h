@@ -26,5 +26,8 @@ extern const e_common_action_tokens_t e_common_action_tokens;
 enum e_roamer_action {
     ACTION_10_ROAMER_GOING = 10,
     ACTION_125_ROAMER_ROAMING = 125,
-    ACTION_126_ROAMER_RETURNING = 126
+    ACTION_126_ROAMER_RETURNING = 126,
+
+    ACTION_127_ROAMER_MAX
 };
+using e_roamer_action_tokens_t = token_holder<e_roamer_action, ACTION_10_ROAMER_GOING, ACTION_127_ROAMER_MAX>;

@@ -7,6 +7,7 @@
 #include "city/city_health.h"
 #include "game/simulation.h"
 #include "core/app_module.h"
+#include "core/calc.h"
 #include "game/sim_schedule.h"
 #include "city/buildings_chunks.h"
 #include "core/xvalue.h"
@@ -279,6 +280,17 @@ void city_buildings_t::note_placed(building& b) {
 bool city_buildings_t::has_palace() const {
     const building* b = building_get(palace_building_id);
     return palace_building_id > 0 && b->is_valid() && b->is_palace();
+}
+
+bool city_buildings_t::palace_sends_tax_collectors() const {
+    const building* palace = palace_building_id > 0 ? building_get(palace_building_id) : nullptr;
+    if (!palace || !palace->is_valid()) {
+        return false;
+    }
+    if (palace->max_workers <= 0) {
+        return palace->num_workers > 0;
+    }
+    return calc_percentage<int>(palace->num_workers, palace->max_workers) > 0;
 }
 
 bool city_buildings_t::has_mansion() const {

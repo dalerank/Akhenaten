@@ -10,7 +10,6 @@
 #include "building/building_house.h"
 #include "building/building_type.h"
 #include "grid/grid.h"
-#include "core/calc.h"
 #include "core/log.h"
 #include "game/game_events.h"
 #include "building/building.h"
@@ -122,21 +121,7 @@ int __city_get_mansion_id() {
 ANK_FUNCTION(__city_get_mansion_id);
 
 bool __city_palace_allows_tax_collectors() {
-    const int palace_id = city_building_stats().get_palace_id();
-    if (palace_id <= 0) {
-        return false;
-    }
-    building *palace = building_get(palace_id);
-    if (!palace || !palace->is_valid()) {
-        return false;
-    }
-    // OG spawn_tax_collector: palace_pct = workers / model laborers; spawn only if > 0.
-    const int laborers = (int)palace->max_workers;
-    const int workers = (int)palace->num_workers;
-    if (laborers <= 0) {
-        return workers > 0;
-    }
-    return calc_percentage(workers, laborers) > 0;
+    return city_building_stats().palace_sends_tax_collectors();
 }
 ANK_FUNCTION(__city_palace_allows_tax_collectors);
 

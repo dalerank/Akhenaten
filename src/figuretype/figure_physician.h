@@ -8,7 +8,11 @@ enum e_physician_action {
     ACTION_61_PHYSICIAN_ENTERING_EXITING = 61,
     ACTION_62_PHYSICIAN_ROAMING = 62,
     ACTION_63_PHYSICIAN_RETURNING = 63,
+
+    ACTION_64_PHYSICIAN_MAX
 };
+using e_physician_action_tokens_t
+  = token_holder<e_physician_action, ACTION_10_PHYSICIAN_GOING, ACTION_64_PHYSICIAN_MAX>;
 
 class figure_physician : public figure_impl {
 public:

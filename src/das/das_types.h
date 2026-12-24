@@ -11,6 +11,7 @@
 #include "game/resource.h"
 
 #include <array>
+#include <string>
 #include <vector>
 
 MAKE_TYPE_FACTORY(Tile, tile2i);
@@ -37,6 +38,16 @@ struct das_hook_spec {
     int int_args;
     pcstr arg_handle = nullptr;
     bool returns_int = false;
+
+    static das::string int_arg_name(int index) { return index ? "value" + std::to_string(index + 1) : "value"; }
+
+    das::string int_args_text() const {
+        das::string text;
+        for (int i = 0; i < int_args; i++) {
+            text += (i ? "; " : "") + int_arg_name(i) + " : int";
+        }
+        return text;
+    }
 };
 
 extern const std::array<das_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs;

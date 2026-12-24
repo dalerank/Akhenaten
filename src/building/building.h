@@ -331,7 +331,7 @@ public:
     inline const building *next() const { return building_get(next_part_building_id); }
     inline bool has_next() const { return next_part_building_id > 0; }
     building* top_xy();
-    bool is_main();
+    bool is_main() const;
 
     inline bool is_valid() { return type != BUILDING_NONE && (state == BUILDING_STATE_VALID || state == BUILDING_STATE_CREATED); }
     inline bool is_valid() const { return type != BUILDING_NONE && (state == BUILDING_STATE_VALID || state == BUILDING_STATE_CREATED); }
