@@ -101,6 +101,32 @@ int reference_governor_t::place_works(reference_playthrough_t& ref, e_building_t
     } else if (params.needs.shoreline) {
         wish.radius = 0;
         wish.link = _rules.works.source_radius;
+    } else if (params.flags.is_harvester && _rules.works.harvest.walk_cost) {
+        const governor_harvest_rules_t& harvest = _rules.works.harvest;
+        const governor_ground_t& ground = ground_near(center);
+        const std::vector<int16_t> walks = ground.harvest_walks(params.output.resource);
+        wish.radius = harvest.radius ? harvest.radius : wish.radius;
+        wish.worth = [&walks, &harvest](tile2i tile) {
+            const int walk = walks[tile.grid_offset()];
+            return -harvest.walk_cost * (walk < 0 ? map_grid_width() : walk);
+        };
+        if (harvest.reach) {
+            placement_t close = wish;
+            close.fits = [&](tile2i tile) {
+                for (int i = 0; i < size * size; ++i) {
+                    const tile2i at(tile.x() + i % size, tile.y() + i / size);
+                    if (!ground.buildable(at) || _districts.source(at)) {
+                        return false;
+                    }
+                }
+                const int walk = walks[tile.grid_offset()];
+                return walk >= 0 && walk <= harvest.reach;
+            };
+            if (const int bid = place_linked(ref, close)) {
+                return bid;
+            }
+        }
+        return place_linked(ref, wish);
     }
     int bid = place_linked(ref, wish);
     if (bid || !wish.fits) {
