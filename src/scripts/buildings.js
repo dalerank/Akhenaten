@@ -36,10 +36,6 @@ import building.farm
 import building.fort
 import building.recruiter
 import building.palace
-import building.statue
-import building.statue_small
-import building.statue_medium
-import building.statue_large
 import building.temple_complex
 import building.entertainment
 import building.bullfight_school

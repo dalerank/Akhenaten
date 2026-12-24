@@ -91,4 +91,5 @@ require buildings/juggler_school
 require buildings/senet_house
 require buildings/palaces
 require buildings/mansions
+require buildings/statues
 require console_commands

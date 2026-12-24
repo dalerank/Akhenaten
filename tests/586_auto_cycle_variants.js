@@ -132,7 +132,7 @@ function run_test() {
     __log_marker('test586_og_cycle')
 
     game_features.set('gameplay_change_statue_variants', true)
-    var count = building_small_statue.variants.length
+    var count = 5
     var remake = test586_place_row(BUILDING_SMALL_STATUE, count + 1)
     if (!remake) {
         test586_fail('remake: could not place a row of small statues')

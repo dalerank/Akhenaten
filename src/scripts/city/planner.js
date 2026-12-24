@@ -58,9 +58,9 @@ function city_planner_on_rotate_building(ev) {
     if (__city_planner_auto_cycle_next_type()) {
         return
     }
-    if (statue_is_type(city_planner.build_type) && statue_og_mode()) {
-        statue_og_advance()
-        __city_planner_update_orientations()
+    if (city.get_building_params_by_type(city_planner.build_type).flag("is_statue")
+        && !game_features.gameplay_change_statue_variants) {
+        __city_planner_next_building_variant()
         return
     }
     city_planner.rotate_by_hotkey()
