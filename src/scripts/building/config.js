@@ -213,23 +213,6 @@ function building_artisans_guild_on_place_checks(ev) {
   }
 }
 
-building_roadblock = {
-  animations : {
-    preview : { pack:PACK_GENERAL, id:98 },
-    base : { pack:PACK_GENERAL, id:98 },
-    minimap: {pack:PACK_GENERAL, id:149, offset:5},
-  },
-  building_size : 1,
-  fire_proof : true,
-  damage_proof : true,
-  meta : { text_id: 155, help_link:"message_building_roadblock" }
-  labor_category : LABOR_CATEGORY_GOVERNMENT,
-  cost : [1, 2, 5, 10, 20 ]
-  flags {
-    no_road_access: true
-  }
-}
-
 building_pyramid_entry_tile = {
   animations : {
     preview : { pack:PACK_GENERAL, id:228 },
@@ -391,47 +374,6 @@ building_plaza {
   desirability { value[4], step[1], step_size[-2], radius[2] }
   flags {
     is_beautification: true
-  }
-}
-
-building_garden {
-  city_sound : "garden"
-  animations {
-    preview { pack:PACK_GENERAL, id:59 }
-    base { pack:PACK_GENERAL, id:59 }
-  }
-
-  variants1 {
-    _1 { pack:PACK_GENERAL, id:59, offset:0 }
-    _2 { pack:PACK_GENERAL, id:59, offset:1 }
-    _3 { pack:PACK_GENERAL, id:59, offset:2 }
-    _4 { pack:PACK_GENERAL, id:59, offset:3 }
-  }
-
-  variants2 {
-    _1 { pack:PACK_GENERAL, id:59, offset:4 }
-    _2 { pack:PACK_GENERAL, id:59, offset:5 }
-    _3 { pack:PACK_GENERAL, id:59, offset:6 }
-  }
-
-  variants3 {
-    _1 { pack:PACK_GENERAL, id:59, offset:7 }
-  }
-
-  planner_update_rule : {
-    is_draggable : true
-  }
-
-  fire_proof : true
-  damage_proof : true
-  meta { text_id:79, help_link:"message_building_garden_plaze_statue" }
-  info_sound : "Wavs/park1.wav"
-  building_size : 1
-  cost [ 3, 5, 10, 15, 20 ]
-  desirability { value[3], step[1], step_size[-1], radius[3] }
-  flags {
-    is_beautification: true
-    no_road_access: true
   }
 }
 

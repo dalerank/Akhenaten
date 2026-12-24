@@ -35,4 +35,10 @@ require buildings/stone_quarry
 require buildings/wood_cutter
 require buildings/reed_gatherer
 require buildings/hunting_lodge
+require buildings/cattle_ranch
+require buildings/garden
+require buildings/roadblock
+require buildings/stonemason_guild
+require buildings/recruiter
+require buildings/military_academy
 require console_commands

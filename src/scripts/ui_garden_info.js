@@ -13,6 +13,7 @@ terrain_info_garden {
 
 [es=(terrain_info_garden, init)]
 function terrain_info_garden_on_init(window) {
-    window.title.text = __loc(building_garden.meta.text_id, 0)
-    window.describe.text = __loc(building_garden.meta.text_id, 1)
+    var text_id = city.get_building_params_by_type(BUILDING_GARDENS).meta_text_id
+    window.title.text = __loc(text_id, 0)
+    window.describe.text = __loc(text_id, 1)
 }

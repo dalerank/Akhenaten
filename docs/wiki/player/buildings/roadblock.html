@@ -289,21 +289,26 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/buildings.js</code></summary>
+          <summary>Building config — <code>src/scripts/das/buildings/roadblock.das</code></summary>
           <div class="details-body">
-            <p>The Roadblock definition is in <span class="file-ref">src/scripts/buildings.js</span> at the <code>building_roadblock</code> block (line 506).</p>
-            <pre><code><span class="kw">building_roadblock</span> = {
-  <span class="kw">animations</span> : {
-    <span class="kw">preview</span>  : { pack:<span class="ty">PACK_GENERAL</span>, id:<span class="num">98</span> }
-    <span class="kw">base</span>     : { pack:<span class="ty">PACK_GENERAL</span>, id:<span class="num">98</span> }
-    <span class="kw">minimap</span>  : { pack:<span class="ty">PACK_GENERAL</span>, id:<span class="num">149</span>, offset:<span class="num">5</span> }
-  },
-  <span class="kw">building_size</span>   : <span class="num">1</span>,
-  <span class="kw">fire_proof</span>      : <span class="kw">true</span>,
-  <span class="kw">damage_proof</span>    : <span class="kw">true</span>,
-  <span class="kw">meta</span>            : { help_id: <span class="num">358</span>, text_id: <span class="num">155</span> }
-  <span class="kw">labor_category</span>  : <span class="ty">LABOR_CATEGORY_GOVERNMENT</span>,
-  <span class="kw">cost</span>            : [ <span class="num">1</span>, <span class="num">2</span>, <span class="num">5</span>, <span class="num">10</span>, <span class="num">20</span> ]
+            <p>The Roadblock definition is in <span class="file-ref">src/scripts/das/buildings/roadblock.das</span></p>
+            <pre><code>[building(type=roadblock)]
+struct Roadblock : BuildingBase {
+    function config(var p : building_static_params) {
+        with (p) {
+            animations.preview = Anim(pack = Pack.general, id = 98)
+            animations.base = Anim(pack = Pack.general, id = 98)
+            animations.minimap = Anim(pack = Pack.general, id = 149, offset = 5)
+            building_size = 1
+            fire_proof = true
+            damage_proof = true
+            meta.text_id = 155
+            meta.help_link = "message_building_roadblock"
+            labor_category = LaborCategory.government
+            cost.set(1, 2, 5, 10, 20)
+            flags.no_road_access = true
+        }
+    }
 }</code></pre>
           </div>
         </details>

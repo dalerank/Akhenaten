@@ -55,7 +55,6 @@ import building.pyramid
 import building.farm
 import building.fort
 import building.recruiter
-import building.military_academy
 import building.palace
 import building.village_palace
 import building.town_palace
@@ -65,7 +64,6 @@ import building.statue_small
 import building.statue_medium
 import building.statue_large
 import building.mansion
-import building.cattle_ranch
 import building.temple_complex
 import building.entertainment
 import building.senet_house
@@ -93,4 +91,3 @@ import building.mud_gatehouse
 import building.tower_gatehouse
 import building.zoo
 import building.conservatory
-import building.stonemason_guild
