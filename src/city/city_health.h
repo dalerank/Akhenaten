@@ -89,6 +89,9 @@ struct city_health_t {
     bool start_plague(bool random_house);
     void start_house_risks(building& b);
     static void restore_house_risks(building& b, building& saved);
+    int malaria_growth(const building_house& house) const;
+    int months_to_malaria(const building_house& house) const;
+    int malaria_radius() const;
     void update_month();
     void reset_mortuary_workers();
     void add_mortuary_workers(int amount);

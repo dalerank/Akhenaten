@@ -8,6 +8,7 @@
 #include "game/resource.h"
 
 #include <functional>
+#include <vector>
 
 struct god_state;
 struct scenario_request;
@@ -30,6 +31,12 @@ struct governor_care_rules_t {
     int health_risk;
     int health_radius;
     int health_days;
+    int malaria_months;
+    int malaria_months_near;
+    int malaria_people;
+    int malaria_reach;
+    int malaria_grace_days;
+    int malaria_healers;
     int cover_houses;
     int cover_radius;
     int request_funds;
@@ -45,8 +52,9 @@ struct governor_care_rules_t {
 };
 ANK_CONFIG_STRUCT(governor_care_rules_t, mood_low, mood_high, mood_spare, tax_floor, tax_step, wages_over,
   square_radius, square_funds, festival_funds, god_low, god_festival_months, god_coverage, temple_funds, health_risk,
-  health_radius, health_days, cover_houses, cover_radius, request_funds, request_margin, request_radius,
-  request_shortage, gift_margin, gift_savings, gift_size, gift_salary, gift_salary_funds, retry_days)
+  health_radius, health_days, malaria_months, malaria_months_near, malaria_people, malaria_reach, malaria_grace_days,
+  malaria_healers, cover_houses, cover_radius, request_funds, request_margin, request_radius, request_shortage,
+  gift_margin, gift_savings, gift_size, gift_salary, gift_salary_funds, retry_days)
 
 class governor_care_t {
 public:
@@ -81,6 +89,11 @@ public:
     };
     sick_house_t sick_house() const;
     sick_house_t uncovered_houses() const;
+    struct healer_site_t {
+        tile2i tile;
+        int day;
+    };
+    sick_house_t malaria_danger(std::vector<healer_site_t>& fresh, int day) const;
 
 private:
     const god_state* worst_god() const;

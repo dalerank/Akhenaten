@@ -463,7 +463,7 @@ void reference_governor_t::build_services(reference_playthrough_t& ref, const go
         const e_building_type type = service.god ? divine_building(service.type) : service.type;
         const bool by_coverage
           = type == BUILDING_ARCHITECT_POST && governor_architects_t(_rules.site.architects).enabled();
-        if (people < service.people || type == BUILDING_NONE
+        if (service.on_danger || people < service.people || type == BUILDING_NONE
             || !affordable(type, service.funds + (service.after_goals ? _reserve : 0)) || (!by_coverage && stands(slot))
             || (service.after_goals && !goals_met())) {
             continue;
@@ -490,6 +490,25 @@ void reference_governor_t::build_services(reference_playthrough_t& ref, const go
             return;
         }
     }
+}
+
+int reference_governor_t::place_healer(reference_playthrough_t& ref, const governor_care_t::sick_house_t& danger) {
+    for (int i = 0; i < _opened_districts; ++i) {
+        const governor_district_t& district = _districts.all()[i];
+        if (!district.covers(danger.tile)) {
+            continue;
+        }
+        for (const governor_district_t::slot_t& slot : district.slots) {
+            if (!slot.service.on_danger || slot.service.type != danger.healer || stands(slot)) {
+                continue;
+            }
+            clear_ruin(ref, slot.tile, slot.size);
+            if (const int bid = ref.place_building_at(danger.healer, slot.tile)) {
+                return bid;
+            }
+        }
+    }
+    return place_close(ref, danger.healer, danger.tile, _rules.care.malaria_reach);
 }
 
 void reference_governor_t::check_districts(reference_playthrough_t& ref) {

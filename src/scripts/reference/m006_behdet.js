@@ -61,6 +61,12 @@ reference_mission6 {
             health_risk: 800
             health_radius: 8
             health_days: 16
+            malaria_months: 12
+            malaria_months_near: 4
+            malaria_people: 60
+            malaria_reach: 5
+            malaria_grace_days: 64
+            malaria_healers: 2
             request_funds: 500
             request_margin: 2
             request_radius: 60

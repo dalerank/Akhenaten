@@ -70,6 +70,7 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _next_square_day = 0;
     _next_temple_day = 0;
     _next_health_day = 0;
+    _fresh_healers.clear();
     _next_request_day = 0;
     _requests.reset();
     _center = tile2i::invalid;
@@ -902,6 +903,18 @@ void reference_governor_t::check_health(reference_playthrough_t& ref) {
         report(ref, "health", "%s %s for %d houses near %d,%d", bid ? "placed" : "no_site",
           e_building_type_tokens.name(bare.healer), bare.risk, bare.tile.x(), bare.tile.y());
         return;
+    }
+    const governor_care_t::sick_house_t danger = care.malaria_danger(_fresh_healers, _day);
+    if (danger.healer != BUILDING_NONE) {
+        governor_journal().why({{"people", danger.risk}});
+        const int bid = place_healer(ref, danger);
+        _next_health_day = _day + (bid ? _rules.care.health_days : _rules.care.retry_days);
+        report(ref, "health", "%s %s for %d people in malaria danger near %d,%d", bid ? "placed" : "no_site",
+          e_building_type_tokens.name(danger.healer), danger.risk, danger.tile.x(), danger.tile.y());
+        if (bid) {
+            _fresh_healers.push_back({danger.tile, _day});
+            return;
+        }
     }
     const governor_care_t::sick_house_t sick = care.sick_house();
     if (sick.healer == BUILDING_NONE) {

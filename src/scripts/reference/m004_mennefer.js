@@ -37,6 +37,12 @@ reference_mission4 {
             health_risk: 950
             health_radius: 8
             health_days: 16
+            malaria_months: 12
+            malaria_months_near: 4
+            malaria_people: 60
+            malaria_reach: 5
+            malaria_grace_days: 64
+            malaria_healers: 2
             request_funds: 500
             request_margin: 2
             request_radius: 60
@@ -99,6 +105,7 @@ reference_mission4 {
                 { type: BUILDING_SHRINE_BAST, people: 200, funds: 300 },
                 { type: BUILDING_TEMPLE_PTAH, god: 1, people: 250, funds: 300 },
                 { type: BUILDING_PHYSICIAN, people: 210, funds: 600 },
+                { type: BUILDING_APOTHECARY, on_danger: 1 },
                 { type: BUILDING_TAX_COLLECTOR, people: 200, funds: 100 },
                 { type: BUILDING_COURTHOUSE, people: 280, lots: 80, funds: 400 },
                 { type: BUILDING_ROADBLOCK, people: 400 },

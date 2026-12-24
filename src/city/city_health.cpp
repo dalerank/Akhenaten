@@ -219,16 +219,12 @@ void city_health_t::restore_house_risks(building& b, building& saved) {
     d.water_distance = kept.water_distance;
 }
 
-void city_health_t::update_house_risks(building_house& house) {
+int city_health_t::malaria_growth(const building_house& house) const {
+    if (remake_disease()) {
+        return 0;
+    }
     const auto& rules = city_health_rules;
-    random_generate_next();
-    auto& d = house.runtime_data();
-    const model_house& model = house.model();
-
-    const int health_shortfall = rules.disease_health_level - value;
-    const int disease = d.disease_risk + model.disease_risk + health_shortfall * rules.disease_health_weight;
-    d.disease_risk = (uint16_t)std::clamp(disease, 0, rules.risk_max);
-
+    const auto& d = house.runtime_data();
     const city_health_malaria_climate* climate = malaria_climate();
     int water_distance = d.water_distance;
     int bonus = 0;
@@ -242,24 +238,48 @@ void city_health_t::update_house_risks(building_house& house) {
     }
 
     const int marsh_nearness = (rules.malaria_marsh_distance - d.marsh_distance) * rules.malaria_marsh_weight;
-    const int change = (model.malaria_risk - value + marsh_nearness - water_distance + bonus) / divisor;
-    d.malaria_risk = (uint16_t)std::clamp(d.malaria_risk + change, 0, rules.risk_max);
+    return (house.model().malaria_risk - value + marsh_nearness - water_distance + bonus) / divisor;
 }
 
-void city_health_t::spread_malaria(building_house& house) {
-    const auto& rules = city_health_rules;
-    infect_house(house.base);
-    malaria_message_building = house.id();
+int city_health_t::months_to_malaria(const building_house& house) const {
+    const int left = city_health_rules.risk_max - house.runtime_data().malaria_risk;
+    const int growth = malaria_growth(house);
+    if (growth <= 0) {
+        return -1;
+    }
+    return (left + growth - 1) / growth;
+}
 
+int city_health_t::malaria_radius() const {
+    const auto& rules = city_health_rules;
     int radius = (100 - value) / std::max(1, rules.malaria_radius_health_step);
     const auto& months = rules.malaria_radius_bonus_months;
     if (std::find(months.begin(), months.end(), (e_month)simtime().month) != months.end()) {
         radius++;
     }
+    return std::min(radius, rules.malaria_max_radius);
+}
+
+void city_health_t::update_house_risks(building_house& house) {
+    const auto& rules = city_health_rules;
+    random_generate_next();
+    auto& d = house.runtime_data();
+    const model_house& model = house.model();
+
+    const int health_shortfall = rules.disease_health_level - value;
+    const int disease = d.disease_risk + model.disease_risk + health_shortfall * rules.disease_health_weight;
+    d.disease_risk = (uint16_t)std::clamp(disease, 0, rules.risk_max);
+    d.malaria_risk = (uint16_t)std::clamp(d.malaria_risk + malaria_growth(house), 0, rules.risk_max);
+}
+
+void city_health_t::spread_malaria(building_house& house) {
+    infect_house(house.base);
+    malaria_message_building = house.id();
+
+    const int radius = malaria_radius();
     if (radius <= 0) {
         return;
     }
-    radius = std::min(radius, rules.malaria_max_radius);
 
     const tile2i source = house.tile();
     const int x_min = std::max(0, source.x() - radius);

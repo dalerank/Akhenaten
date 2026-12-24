@@ -50,6 +50,12 @@ reference_mission5 {
             health_risk: 100
             health_radius: 8
             health_days: 8
+            malaria_months: 12
+            malaria_months_near: 4
+            malaria_people: 60
+            malaria_reach: 5
+            malaria_grace_days: 64
+            malaria_healers: 2
             retry_days: 32
         }
         site: {

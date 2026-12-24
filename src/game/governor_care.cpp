@@ -6,6 +6,7 @@
 #include "city/buildings.h"
 #include "city/city_festival.h"
 #include "city/city_finance.h"
+#include "city/city_health.h"
 #include "city/city_resource.h"
 #include "city/city_resource_handle.h"
 #include "city/city_kingdome_relations.h"
@@ -287,6 +288,73 @@ governor_care_t::sick_house_t governor_care_t::uncovered_houses() const {
         }
     }
     return best;
+}
+
+governor_care_t::sick_house_t governor_care_t::malaria_danger(std::vector<healer_site_t>& fresh, int day) const {
+    sick_house_t worst{BUILDING_NONE, tile2i::invalid, 0};
+    if (!_rules.malaria_months || !scenario().building_allowed(BUILDING_APOTHECARY)) {
+        return worst;
+    }
+    fresh.erase(std::remove_if(fresh.begin(), fresh.end(),
+                  [&](const healer_site_t& it) { return day - it.day >= _rules.malaria_grace_days; }),
+      fresh.end());
+    const auto reaches
+      = [&](tile2i from, tile2i to) { return calc_maximum_distance(from, to) <= _rules.malaria_reach; };
+    std::vector<tile2i> healers;
+    buildings_valid_do([&](building& b) { healers.push_back(b.tile); }, BUILDING_APOTHECARY);
+
+    struct home_t {
+        tile2i tile;
+        int people;
+        int counted;
+    };
+    std::vector<home_t> homes;
+    std::vector<tile2i> sources;
+    buildings_house_do([&](building_house* house) {
+        const tile2i tile = house->base.tile;
+        if (!house->base.is_main() || house->house_population() <= 0) {
+            return;
+        }
+        homes.push_back({tile, house->house_population(), -1});
+        const int close
+          = (int)std::count_if(healers.begin(), healers.end(), [&](tile2i it) { return reaches(it, tile); });
+        if (close >= _rules.malaria_healers) {
+            return;
+        }
+        const bool near = close > 0 || house->runtime_data().apothecary > 0;
+        const int months = city_health().months_to_malaria(*house);
+        if (months >= 0 && months <= (near ? _rules.malaria_months_near : _rules.malaria_months)
+            && std::none_of(fresh.begin(), fresh.end(),
+              [&](const healer_site_t& it) { return reaches(it.tile, tile); })) {
+            sources.push_back(tile);
+        }
+    });
+
+    const int radius = std::max(0, city_health().malaria_radius());
+    std::vector<std::vector<int>> victims(sources.size());
+    for (size_t i = 0; i < sources.size(); ++i) {
+        for (size_t home = 0; home < homes.size(); ++home) {
+            if (calc_maximum_distance(sources[i], homes[home].tile) <= radius) {
+                victims[i].push_back((int)home);
+            }
+        }
+    }
+    for (size_t center = 0; center < sources.size(); ++center) {
+        int people = 0;
+        for (size_t i = 0; i < sources.size(); ++i) {
+            if (!reaches(sources[center], sources[i])) {
+                continue;
+            }
+            for (const int home : victims[i]) {
+                people += homes[home].counted == (int)center ? 0 : homes[home].people;
+                homes[home].counted = (int)center;
+            }
+        }
+        if (people >= _rules.malaria_people && people > worst.risk) {
+            worst = {BUILDING_APOTHECARY, sources[center], people};
+        }
+    }
+    return worst;
 }
 
 governor_care_t::sick_house_t governor_care_t::sick_house() const {
