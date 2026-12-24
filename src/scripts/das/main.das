@@ -15,4 +15,14 @@ require buildings/tax_collector
 require buildings/tax_collector_upgraded
 require buildings/temples
 require buildings/shrines
+require buildings/brewery
+require buildings/jewels_workshop
+require buildings/bricks_workshop
+require buildings/chariots_workshop
+require buildings/lamp_workshop
+require buildings/paint_workshop
+require buildings/papyrus_workshop
+require buildings/pottery_workshop
+require buildings/weaver_workshop
+require buildings/weaponsmith
 require console_commands

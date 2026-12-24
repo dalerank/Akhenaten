@@ -65,11 +65,6 @@ import building.statue_small
 import building.statue_medium
 import building.statue_large
 import building.mansion
-import building.workshop
-import building.bricks_workshop
-import building.lamp_workshop
-import building.paint_workshop
-import building.chariots_workshop
 import building.cattle_ranch
 import building.wood_cutter
 import building.temple_complex
@@ -80,10 +75,6 @@ import building.booth
 import building.bandstand
 import building.festival_square
 import building.hunting_lodge
-import building.pottery
-import building.papyrus_maker
-import building.weaver
-import building.weaponsmith
 import building.mine_common
 import building.mine_copper
 import building.mine_gold

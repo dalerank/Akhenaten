@@ -94,7 +94,7 @@ function run_test() {
     }
     __log_marker('industry_rates_og_ok')
 
-    err = test340_run(true, building_pottery.production_rate, 4, 2)
+    err = test340_run(true, 40, 4, 2)
     if (err) {
         return test340_fail(err)
     }
