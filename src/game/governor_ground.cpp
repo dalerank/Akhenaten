@@ -1,5 +1,6 @@
 #include "game/governor_ground.h"
 
+#include "grid/building.h"
 #include "grid/copper.h"
 #include "grid/gems.h"
 #include "grid/golden.h"
@@ -99,8 +100,8 @@ void governor_ground_t::spread(const std::function<bool(tile2i)>& barred, const 
         for (const vec2i side : SIDES) {
             const tile2i next(tile.x() + side.x, tile.y() + side.y);
             if (!reachable(next) || _distance[next.grid_offset()] != UNKNOWN
-                || map_terrain_is(next, TERRAIN_ROAD_BLOCKED | TERRAIN_ROAD) || barred(next) || !paves(next, side)
-                || !straight(tile, side)) {
+                || map_terrain_is(next, TERRAIN_ROAD_BLOCKED | TERRAIN_ROAD) || map_building_at(next) || barred(next)
+                || !paves(next, side) || !straight(tile, side)) {
                 continue;
             }
             _distance[next.grid_offset()] = _distance[tile.grid_offset()] + 1;
