@@ -92,4 +92,6 @@ require buildings/senet_house
 require buildings/palaces
 require buildings/mansions
 require buildings/statues
+require buildings/festival_square
+require buildings/bullfight_school
 require console_commands

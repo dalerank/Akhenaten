@@ -38,8 +38,6 @@ import building.recruiter
 import building.palace
 import building.temple_complex
 import building.entertainment
-import building.bullfight_school
-import building.festival_square
 import building.granary
 import building.storage_yard
 import building.architect_post
