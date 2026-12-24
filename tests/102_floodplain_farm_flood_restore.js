@@ -48,6 +48,18 @@ function test102_try_clear(tile) {
     return true
 }
 
+function test102_footprint_blocked(tile) {
+    var fertile = 0
+    for (var i = 0; i < 9; i++) {
+        var t = __map_tile_shift_offset(tile, city_planner.tile_grid_offset(0, i))
+        if (__building_at(t.x, t.y) != 0 || __map_has_figure_at(t)) {
+            return true
+        }
+        fertile += terrain.is(t, TERRAIN_MEADOW | TERRAIN_FLOODPLAIN) ? 1 : 0
+    }
+    return fertile < 4
+}
+
 function run_test() {
     __log_info_native('[test:102] floodplain farm flood restore')
     test_reload_city_session('data/default.map')
@@ -138,8 +150,7 @@ function run_test() {
         test102_fail('dry_farm_not_cleared')
         return
     }
-    var footprint = building_farm_footprint_check({ x: farm_x, y: farm_y }, 3)
-    if (footprint.blocked) {
+    if (test102_footprint_blocked(field)) {
         test102_fail('footprint_blocked_after_demolish')
         return
     }

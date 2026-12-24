@@ -100,4 +100,5 @@ require buildings/docks
 require buildings/wharves
 require buildings/shipyard
 require buildings/ferry
+require buildings/farms
 require console_commands

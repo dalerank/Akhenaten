@@ -399,27 +399,30 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/building/farm.js</code></summary>
+          <summary>Building config — <code>src/scripts/das/buildings/farms.das</code></summary>
           <div class="details-body">
-            <p>All 16 farm variants are defined in <span class="file-ref">src/scripts/building/farm.js</span>. Each entry follows the same structure; here is the floodplain grain farm as a representative example:</p>
-            <pre><code><span class="kw">building_farm_grain</span> {
-  <span class="kw">output</span>  { resource: RESOURCE_GRAIN, resource_second: RESOURCE_STRAW }
-  <span class="cmt">// harvest also spawns a fixed 100-load straw cart (OG)</span>
+            <p>All 16 farm variants are defined in <span class="file-ref">src/scripts/das/buildings/farms.das</span>. A <code>Crop</code> holds what both variants of a crop share; <span class="file-ref">src/scripts/das/buildings/farm.das</span> holds what all farms share (<code>Farm</code>: price, desirability, workers, risks, placement check) and the two variants (<code>FloodplainFarm</code>, <code>MeadowFarm</code>). Grain as an example:</p>
+            <pre><code><span class="kw">let</span> grain = Crop(
+    resource = Resource.grain,
+    second_resource = Resource.straw,  <span class="cmt">// harvest also spawns a fixed 100-load straw cart (OG)</span>
+    picture = <span class="num">12</span>,
+    harvest = Month.january,
+    late_harvest = Month.may,
+    city_sound = <span class="str">"grain_farm"</span>,
+    info_sound = <span class="str">"Wavs/farm1.wav"</span>,
+    help_link = <span class="str">"message_building_grain_farm"</span>
+)
 
-  <span class="kw">building_size</span>  : <span class="num">3</span>
-  <span class="kw">month_harvest</span>  : [MONTH_JANUARY, MONTH_MAY]
-  <span class="kw">progress_max</span>   : <span class="num">2000</span>
-  <span class="kw">fire_proof</span>     : <span class="kw">true</span>
-  <span class="kw">damage_proof</span>   : <span class="kw">true</span>
-  <span class="kw">labor_category</span> : LABOR_CATEGORY_FOOD_PRODUCTION
-
-  <span class="kw">cost</span>          [ <span class="num">8</span>, <span class="num">10</span>, <span class="num">15</span>, <span class="num">20</span>, <span class="num">50</span> ]  <span class="cmt">// VeryEasy … VeryHard</span>
-  <span class="kw">desirability</span>  { value:[-<span class="num">2</span>], step:[<span class="num">1</span>], step_size:[<span class="num">1</span>], range:[<span class="num">2</span>] }
-  <span class="kw">laborers</span>[<span class="num">10</span>],  <span class="kw">fire_risk</span>[<span class="num">0</span>],  <span class="kw">damage_risk</span>[<span class="num">0</span>]
-  <span class="kw">meta</span> { help_id:<span class="num">89</span>, text_id:<span class="num">112</span> }
-  <span class="kw">tile_offsets</span> : building_floodplain_farm_tile_offsets
+[building(type=grain_meadow_farm)]
+<span class="kw">struct</span> GrainMeadowFarm : MeadowFarm {
+    <span class="kw">function</span> <span class="fn">config</span>(var p : building_static_params) {
+        self.meadow_config(p, grain)
+        <span class="kw">with</span> (p) {
+            build_menu_text = <span class="str">"#building_meadow_farm_grain"</span>
+        }
+    }
 }</code></pre>
-            <p>Meadow variants use <code>building_meadow_farm_tile_offsets</code> (5-tile layout) instead of the 9-tile floodplain layout. The <code>month_harvest</code> array controls when meadow farms dispatch their cartpusher — the check fires on day 1–2 of each listed month.</p>
+            <p>Meadow farms draw their crops on <code>meadow_tiles</code> (5 pictures), floodplain farms on <code>floodplain_tiles</code> (9 pictures). The harvest months control when meadow farms dispatch their cartpusher — the check fires on day 1–2 of each listed month.</p>
 
             <p><strong>Harvest month reference (both variants):</strong></p>
             <table class="wiki-table" style="margin-top:0.5rem">
@@ -464,19 +467,19 @@ d.ready_production = d.progress * farm_fertility / <span class="num">100</span>;
         </details>
 
         <details>
-          <summary>Worker animation — <code>src/scripts/building/farm.js</code></summary>
+          <summary>Worker animation — <code>src/scripts/das/buildings/farm.das</code></summary>
           <div class="details-body">
-            <p>The JS update handler in <span class="file-ref">src/scripts/building/farm.js</span> maps progress to a visual farm worker position. For floodplain farms (progress 0–2000):</p>
+            <p><code>MeadowFarm.update_graphic</code> in <span class="file-ref">src/scripts/das/buildings/farm.das</span> maps the progress of a meadow farm to what its worker does:</p>
             <table class="wiki-table progress-table" style="margin-top:0.5rem">
-              <thead><tr><th>Progress range</th><th>Worker action</th><th>Position</th></tr></thead>
+              <thead><tr><th>Progress range</th><th>Worker action</th></tr></thead>
               <tbody>
-                <tr><td>0 – 399</td><td>hidden</td><td>—</td></tr>
-                <tr><td>400 – 999</td><td>tiling</td><td>moves across 6 tiles</td></tr>
-                <tr><td>1000 – 1199</td><td>seeding</td><td>3 tiles</td></tr>
-                <tr><td>1200 – 2000</td><td>harvesting</td><td>8 tiles progressively</td></tr>
+                <tr><td>0 – 99</td><td>hidden</td></tr>
+                <tr><td>100 – 399</td><td>tiling</td></tr>
+                <tr><td>400 – 799</td><td>seeding</td></tr>
+                <tr><td>800 – 2000</td><td>harvesting, on three tiles in turn (from 800, 1200 and 1600)</td></tr>
               </tbody>
             </table>
-            <p style="margin-top:0.6rem">Meadow farms use a simpler 5-step layout with coarser progress thresholds (0/100/400/800/1200/1600).</p>
+            <p style="margin-top:0.6rem">Floodplain farms use <code>building_farm::floodplain_worker_pose()</code> in <span class="file-ref">src/building/building_farm.cpp</span>: seeding in the middle of the field below progress 400, then tiling across the 9 tiles, and harvesting when the flood is imminent.</p>
           </div>
         </details>
 

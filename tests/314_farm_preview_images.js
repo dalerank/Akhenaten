@@ -38,7 +38,7 @@ function run_test() {
         return
     }
     var house_img = meadow_params.first_img('farm_house')
-    var meadow_img = building_farm_get_image(meadow_type, tile)
+    var meadow_img = __test_farm_image(meadow_type, tile)
     if (meadow_img != house_img) {
         __log_info_native('[test:314] meadow route mismatch img=' + meadow_img + ' house=' + house_img)
         __test_signal_ready()
@@ -56,7 +56,7 @@ function run_test() {
     var fert = __fertility_for_farm_at_tile(tile.x, tile.y)
     var fertility_index = Math.min(7, Math.max(0, Math.floor(fert / 12)))
     var expected_flood = land_img + fertility_index
-    var flood_img = building_farm_get_image(flood_type, tile)
+    var flood_img = __test_farm_image(flood_type, tile)
     if (flood_img != expected_flood) {
         __log_info_native('[test:314] floodplain route mismatch img=' + flood_img + ' expected=' + expected_flood)
         __test_signal_ready()

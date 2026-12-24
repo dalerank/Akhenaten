@@ -113,7 +113,7 @@ void building_farm::draw_farm_worker(painter &ctx, int direction, int action, ve
 void building_farm::draw_crops(painter &ctx, e_building_type type, int progress, tile2i tile, vec2i point, color color_mask) {
     int image_crops = get_crops_image(type, 0);
 
-    // Layout follows terrain (not building type). Offset tables SoT = JS tile_offsets on
+    // Layout follows terrain (not building type). Offset tables SoT = tile_offsets of the
     // canonical grain farms — cast to shared farm_params_t so ?: branches share one type.
     const farm_params_t &layout = map_terrain_is(tile, TERRAIN_FLOODPLAIN)
         ? static_cast<const farm_params_t &>(building_farm_grain::current_params())

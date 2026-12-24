@@ -91,8 +91,8 @@ When moving building placement preview from C++ `preview::ghost_preview` into Mu
 3. **Draw order.** Match the old C++ sequence: first a parent command (`draw_ghost` /
    `render_queue().push`), then overlays as subcommands (`draw_from_below` /
    `draw_ghost_overlay` use `push_sub`). Wrong order breaks attachment to the
-   ghost tile. Reference: farm preview in `src/scripts/building/farm.js`
-   (`building_farm_ghost_preview`).
+   ghost tile. Reference: farm preview in `src/scripts/das/buildings/farm.das`
+   (`ghost_preview`, `draw_crops`; das has the same primitives on `PlannerPreview`).
 
 4. **Logic vs paint.** Prefer computing image ids / blocked tiles in JS
    (`params.first_img`, terrain helpers), then paint. Keep C++ copies only where placed
