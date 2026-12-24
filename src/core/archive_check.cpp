@@ -24,6 +24,12 @@ namespace archive_check {
         std::unordered_set<std::string> g_reported;
         std::unordered_set<const void*> g_seen_fields;
 
+        struct object_range {
+            const char* begin;
+            const char* end;
+        };
+        std::vector<object_range> g_fresh_objects;
+
         // One config object can be read by several readers (building params: base fields, then the
         // derived type), so read keys are collected per object and compared once per refresh.
         struct object_keys {
@@ -112,7 +118,24 @@ namespace archive_check {
         }
     }
 
+    fresh_object::fresh_object(const void* object, size_t size) : depth(g_fresh_objects.size()) {
+        const char* begin = (const char*)object;
+        g_fresh_objects.push_back({begin, begin + size});
+    }
+
+    fresh_object::~fresh_object() {
+        if (g_fresh_objects.size() > depth) {
+            g_fresh_objects.resize(depth);
+        }
+    }
+
     bool first_read(const void* field_addr) {
+        const char* addr = (const char*)field_addr;
+        for (const object_range& range : g_fresh_objects) {
+            if (addr >= range.begin && addr < range.end) {
+                return true;
+            }
+        }
         return g_seen_fields.insert(field_addr).second;
     }
 
