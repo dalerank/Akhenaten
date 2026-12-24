@@ -49,10 +49,10 @@ struct IndustryOffice : BuildingBase {
             show_construction_warning("#build_papyrus_maker")
         }
         if (!can_import_resource(Resource.papyrus)) {
-            show_construction_warning("#import_papyrus_overseer")
+            show_construction_warning("#import_papyrus_trade_route")
         }
         if (!is_import_ordered(Resource.papyrus)) {
-            show_construction_warning("#import_papyrus_trade_route")
+            show_construction_warning("#import_papyrus_overseer")
         }
     }
 
