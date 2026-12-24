@@ -1,6 +1,6 @@
 module figure_config
 
-require ../buildings/building_config.das public
+require game/anim public
 
 struct Sound {
     file : string
