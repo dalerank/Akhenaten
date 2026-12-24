@@ -54,6 +54,13 @@ struct CityPalace : Palace {
             animations.work = Anim(pos = int2(-1, -1), pack = Pack.general, id = 18, offset = 1, max_frames = 12)
             building_size = 6
             cost.set(300, 400, 500, 800, 1000)
+            desirability.value.set(24)
+            desirability.step.set(2)
+            desirability.step_size.set(-6)
+            desirability.radius.set(6)
+            laborers.set(30)
+            fire_risk.set(4)
+            damage_risk.set(1)
         }
     }
 }
