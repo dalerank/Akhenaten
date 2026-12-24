@@ -29,8 +29,6 @@ public:
     };
 
     struct runtime_data_t : public no_copy_assignment {
-        vec2i worker_tile;
-        uint8_t worker_action;
         bool is_floodplain;
         uint16_t ready_production;
         figure_id worker_id;

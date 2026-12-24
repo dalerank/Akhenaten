@@ -171,22 +171,4 @@ struct MeadowFarm : Farm {
             p.farm().tile_offsets.push(point)
         }
     }
-
-    function update_graphic() {
-        b.base_update_graphic()
-        let progress = int(b.progress)
-        if (progress < 100) {
-            b.set_farm_worker(-1, int2(1, 1))
-        } elif (progress < 400) {
-            b.set_farm_worker(int(FarmWorkerState.tiling), int2(0, 1))
-        } elif (progress < 800) {
-            b.set_farm_worker(int(FarmWorkerState.seeding), int2(1, 2))
-        } elif (progress < 1200) {
-            b.set_farm_worker(int(FarmWorkerState.harvesting), int2(2, 2))
-        } elif (progress < 1600) {
-            b.set_farm_worker(int(FarmWorkerState.harvesting), int2(2, 1))
-        } else {
-            b.set_farm_worker(int(FarmWorkerState.harvesting), int2(2, 0))
-        }
-    }
 }

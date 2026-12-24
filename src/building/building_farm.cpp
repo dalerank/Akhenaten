@@ -60,9 +60,6 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_meadow_farm_henna);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_farm_figs);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_meadow_farm_figs);
 
-using e_farm_worker_state_tokens_t = token_holder<e_farm_worker_state, e_farm_worker_tiling, e_farm_worker_count>;
-const e_farm_worker_state_tokens_t ANK_CONFIG_ENUM(e_farm_worker_state_tokens);
-
 void building_farm::map_building_tiles_add_farm(e_building_type type, int building_id, tile2i tile, int progress) {
     building *b = building_get(building_id);
     map_building_tiles_add(building_id, tile, b->size, get_farm_image(type, tile), TERRAIN_BUILDING);
@@ -140,20 +137,13 @@ bool building_farm::requested_workers() const {
 }
 
 void building_farm::draw_workers(painter &ctx, building *b, tile2i tile, vec2i pos) {
-    if (b->num_workers == 0 || city_plagues().locusts_countdown > 0) {
+    if (b->num_workers == 0 || !b->is_floodplain_farm() || city_plagues().locusts_countdown > 0) {
         return;
     }
 
     pos += {30, -15};
-    if (b->is_floodplain_farm()) {
-        const worker_pose pose = floodplain_worker_pose();
-        draw_farm_worker(ctx, pose.direction, pose.action, farm_params().tile_coord(pos, pose.slot % 3, pose.slot / 3));
-        return;
-    }
-
-    auto &d = runtime_data();
-    const int direction = map_random_get(b->tile.grid_offset()) % 8;
-    draw_farm_worker(ctx, direction, d.worker_action, farm_params().tile_coord(pos, d.worker_tile.x, d.worker_tile.y));
+    const worker_pose pose = floodplain_worker_pose();
+    draw_farm_worker(ctx, pose.direction, pose.action, farm_params().tile_coord(pos, pose.slot % 3, pose.slot / 3));
 }
 
 building_farm::worker_pose building_farm::floodplain_worker_pose() const {

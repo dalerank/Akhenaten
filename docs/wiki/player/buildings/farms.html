@@ -467,19 +467,9 @@ d.ready_production = d.progress * farm_fertility / <span class="num">100</span>;
         </details>
 
         <details>
-          <summary>Worker animation — <code>src/scripts/das/buildings/farm.das</code></summary>
+          <summary>Worker animation — <code>src/building/building_farm.cpp</code></summary>
           <div class="details-body">
-            <p><code>MeadowFarm.update_graphic</code> in <span class="file-ref">src/scripts/das/buildings/farm.das</span> maps the progress of a meadow farm to what its worker does:</p>
-            <table class="wiki-table progress-table" style="margin-top:0.5rem">
-              <thead><tr><th>Progress range</th><th>Worker action</th></tr></thead>
-              <tbody>
-                <tr><td>0 – 99</td><td>hidden</td></tr>
-                <tr><td>100 – 399</td><td>tiling</td></tr>
-                <tr><td>400 – 799</td><td>seeding</td></tr>
-                <tr><td>800 – 2000</td><td>harvesting, on three tiles in turn (from 800, 1200 and 1600)</td></tr>
-              </tbody>
-            </table>
-            <p style="margin-top:0.6rem">Floodplain farms use <code>building_farm::floodplain_worker_pose()</code> in <span class="file-ref">src/building/building_farm.cpp</span>: seeding in the middle of the field below progress 400, then tiling across the 9 tiles, and harvesting when the flood is imminent.</p>
+            <p>Only floodplain farms show a worker, as in the original. They use <code>building_farm::floodplain_worker_pose()</code> in <span class="file-ref">src/building/building_farm.cpp</span>: seeding in the middle of the field below progress 400, then tiling across the 9 tiles, and harvesting when the flood is imminent.</p>
           </div>
         </details>
 

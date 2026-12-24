@@ -42,14 +42,6 @@ namespace {
         static bool tile_has_figure(const tile2i& tile) { return map_has_figure_at(tile); }
         static bool tile_terrain_is(const tile2i& tile, int32_t mask) { return map_terrain_is(tile, mask); }
         static int32_t tile_farm_fertility(const tile2i& tile) { return map_get_fertility_for_farm(tile); }
-
-        static void building_set_farm_worker(building& b, int32_t action, das::int2 tile) {
-            building_farm* farm = b.dcast_farm();
-            if (farm) {
-                farm->runtime_data().worker_tile = {tile.x, tile.y};
-                farm->runtime_data().worker_action = (uint8_t)action;
-            }
-        }
     };
 
 } // namespace
@@ -78,8 +70,5 @@ void das_bind_farms(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"tile", "mask"});
     addExtern<DAS_BIND_FUN(B::tile_farm_fertility)>(module, lib, "farm_fertility", read, "B::tile_farm_fertility")
       ->args({"tile"});
-    addExtern<DAS_BIND_FUN(B::building_set_farm_worker)>(module, lib, "set_farm_worker", change,
-      "B::building_set_farm_worker")
-      ->args({"b", "action", "tile"});
     addConstant(module, "TERRAIN_MEADOW", (int32_t)TERRAIN_MEADOW);
 }
