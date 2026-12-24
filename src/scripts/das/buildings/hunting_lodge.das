@@ -7,6 +7,7 @@ struct Config {
     spawn_delays : int[5] = fixed_array(1, 5, 10, 15, 30)
     max_hunters : int = 3
     max_stored_meat : int = 500
+    cart_load : int = 100
     hunter_by_climate : FigureType[3] = fixed_array(FigureType.birds_hunter, FigureType.antelope_hunter, FigureType.ostrich_hunter)
     hunter_by_climate_legacy : FigureType[3] = fixed_array(FigureType.antelope_hunter, FigureType.ostrich_hunter, FigureType.ostrich_hunter)
 }
@@ -60,8 +61,9 @@ struct HuntingLodge : BuildingBase {
         if (b.has_figure(BuildingSlot.cartpusher) || b.stored_resource(Resource.gamemeat) <= 0) {
             return
         }
-        let amount = temple_complex_has_oracle(BuildingType.temple_complex_osiris) ? 200 : 100
-        b.consume_resource(Resource.gamemeat, 100)
+        let taken = min(settings.cart_load, b.stored_resource(Resource.gamemeat))
+        let amount = temple_complex_has_oracle(BuildingType.temple_complex_osiris) ? taken * 2 : taken
+        b.consume_resource(Resource.gamemeat, taken)
         let cart = b.create_cartpusher(Resource.gamemeat, amount, int(CartpusherAction.initial), BuildingSlot.cartpusher)
         if (cart != null && int(cart.id) != 0) {
             b.produced_resources(Resource.gamemeat, amount)
