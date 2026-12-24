@@ -22,13 +22,7 @@ namespace archive_check {
         std::vector<frame_data> g_frames;
         std::vector<std::string> g_roots;
         std::unordered_set<std::string> g_reported;
-        std::unordered_set<const void*> g_seen_fields;
-
-        struct object_range {
-            const char* begin;
-            const char* end;
-        };
-        std::vector<object_range> g_fresh_objects;
+        std::set<const char*, std::less<>> g_seen_fields;
 
         // One config object can be read by several readers (building params: base fields, then the
         // derived type), so read keys are collected per object and compared once per refresh.
@@ -118,25 +112,16 @@ namespace archive_check {
         }
     }
 
-    fresh_object::fresh_object(const void* object, size_t size) : depth(g_fresh_objects.size()) {
-        const char* begin = (const char*)object;
-        g_fresh_objects.push_back({begin, begin + size});
-    }
-
-    fresh_object::~fresh_object() {
-        if (g_fresh_objects.size() > depth) {
-            g_fresh_objects.resize(depth);
+    void forget(const void* object, size_t size) {
+        if (!report_keys) {
+            return;
         }
+        const char* begin = (const char*)object;
+        g_seen_fields.erase(g_seen_fields.lower_bound(begin), g_seen_fields.lower_bound(begin + size));
     }
 
     bool first_read(const void* field_addr) {
-        const char* addr = (const char*)field_addr;
-        for (const object_range& range : g_fresh_objects) {
-            if (addr >= range.begin && addr < range.end) {
-                return true;
-            }
-        }
-        return g_seen_fields.insert(field_addr).second;
+        return g_seen_fields.insert((const char*)field_addr).second;
     }
 
     bool key_missing(void* js_state, pcstr key) {
