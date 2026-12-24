@@ -51,10 +51,11 @@ figure::action_perform()
 4. Define nested `static_params` and `runtime_data_t` (max 40 bytes, `static_assert` enforced).
    A subclass may add **no data members** — `static_assert(sizeof(T) == sizeof(figure_impl))`
    enforces this; all mutable state lives in `runtime_data` (`FIGURE_RUNTIME_DATA_T`).
-5. Static params bind **by class-name string** (`CLSID`): class `figure_mytype` ⇄ config
-   `figure_mytype = { ... }` in `src/scripts/figures.js` / `enemies.js`. Animations, sounds,
-   and combat live in the `figure_static_params` base (parsed generically); `ANK_CONFIG_STRUCT`
-   lists only the **extra** fields. New `.cpp` files need a CMake reconfigure (see root
+5. Static params come from the `config` method of the `[figure(type=...)]` struct in
+   `src/scripts/das/figures/*.das`; enemies and natives are still JS and bind **by class-name
+   string** (`CLSID`): class `figure_mytype` ⇄ `figure_mytype = { ... }` in `enemies.js` /
+   `figures.js`. Animations, sounds, and combat live in the `figure_static_params` base;
+   `ANK_CONFIG_STRUCT` lists only the **extra** fields. New `.cpp` files need a CMake reconfigure (see root
    `CLAUDE.md`). Reference: `figure_enemy_chariot.{h,cpp}` (12 leaves, shared base, one config
    per class); regression pattern: `tests/327_enemy_chariot_registered.js`.
 

@@ -1,5 +1,6 @@
 module hippo
 
+require figure_config
 require figure_data
 require animal
 require game/map
@@ -58,7 +59,7 @@ struct Config {
     )
 }
 
-let config = Config()
+let settings = Config()
 
 struct HippoData {
     hunt_ticks : uint8
@@ -82,7 +83,7 @@ function advance_action(var f : Figure; action : Action) {
 }
 
 function is_forbidden_prey(figure_type : FigureType) : bool {
-    for (forbidden in config.forbidden_prey) {
+    for (forbidden in settings.forbidden_prey) {
         if (forbidden == figure_type) {
             return true
         }
@@ -117,6 +118,27 @@ function pick(choices : Choices) : Action {
 [figure(type=hippo)]
 struct Hippo : Animal {
     d : HippoData?
+
+    function config(var p : figure_static_params) {
+        with (p) {
+            herd_size = uint8(3)
+            animations.walk = Anim(pack = Pack.spr_ambient, id = 22, max_frames = 12)
+            animations.idle = Anim(pack = Pack.spr_ambient, id = 22, max_frames = 1)
+            animations.death = Anim(pack = Pack.spr_ambient, id = 23, max_frames = 8, duration = 3, loop = false)
+            animations.attack = Anim(pack = Pack.spr_ambient, id = 24, max_frames = 7)
+            animations.swim = Anim(pack = Pack.spr_ambient, id = 25, max_frames = 12)
+            animations.swim_animate = Anim(pack = Pack.spr_ambient, id = 26, max_frames = 12)
+            animations.swim_idle = Anim(pack = Pack.spr_ambient, id = 27, max_frames = 12)
+            animations.eating = Anim(pack = Pack.spr_ambient, id = 28, max_frames = 12)
+            animations.bubbles = Anim(pack = Pack.spr_ambient, id = 11, max_frames = 23, duration = 1, loop = false)
+            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.hippo))
+            category = FigureCategory.hostile
+            max_damage = 250
+            attack_value = 12
+            terrain_usage = TerrainUsage.amphibia
+            speed_mult = uint8(1)
+        }
+    }
 
     function in_deep_water() : bool {
         let tile = f.tile
@@ -220,19 +242,19 @@ struct Hippo : Animal {
             return
         }
         d.hunt_ticks = uint8(int(d.hunt_ticks) + 1)
-        if (int(d.hunt_ticks) < config.hunt_delay) {
+        if (int(d.hunt_ticks) < settings.hunt_delay) {
             return
         }
         d.hunt_ticks = uint8(0)
         random_reseed_from_clock()
 
-        let prey_id = self.find_prey(config.hunt_radius)
+        let prey_id = self.find_prey(settings.hunt_radius)
         if (prey_id == 0) {
             return
         }
         self.target(prey_id)
         f.advance_action(Action.chase)
-        f.wait_ticks = int16(config.hunt_radius * config.chase_ticks_per_ring)
+        f.wait_ticks = int16(settings.hunt_radius * settings.chase_ticks_per_ring)
     }
 
     function go_to_water() {
@@ -248,9 +270,9 @@ struct Hippo : Animal {
         }
 
         var best = tile
-        var best_distance = config.water_search_radius + 1
-        for (dy in range(-config.water_search_radius, config.water_search_radius + 1)) {
-            for (dx in range(-config.water_search_radius, config.water_search_radius + 1)) {
+        var best_distance = settings.water_search_radius + 1
+        for (dy in range(-settings.water_search_radius, settings.water_search_radius + 1)) {
+            for (dx in range(-settings.water_search_radius, settings.water_search_radius + 1)) {
                 let distance = max(abs(dx), abs(dy))
                 if (distance > 0 && distance < best_distance && is_open_water(tile + int2(dx, dy))) {
                     best_distance = distance
@@ -279,18 +301,18 @@ struct Hippo : Animal {
     function choose_next_action() {
         let state = f.action
         if (state == Action.choose || state == Action.charge) {
-            self.start_action(pick(config.choice_idle))
+            self.start_action(pick(settings.choice_idle))
         } elif (state == Action.go_to_water) {
-            self.start_action(pick(config.choice_in_water))
+            self.start_action(pick(settings.choice_in_water))
         } elif (state == Action.animate) {
-            self.start_action(pick(config.choice_animating))
+            self.start_action(pick(settings.choice_animating))
         } else {
-            self.start_action(pick(config.choice_other))
+            self.start_action(pick(settings.choice_other))
         }
     }
 
     function hunt_or_choose_action() {
-        let prey_id = self.find_prey(config.hunt_radius * 2)
+        let prey_id = self.find_prey(settings.hunt_radius * 2)
         if (prey_id != 0) {
             self.target(prey_id)
             return
@@ -304,18 +326,18 @@ struct Hippo : Animal {
 
         if (state == Action.rest) {
             random_next()
-            f.wait_ticks = int16(config.rest_base_ticks + random_byte() % max(1, config.rest_random_ticks))
-            d.frame_count = uint8(config.frames_walk)
+            f.wait_ticks = int16(settings.rest_base_ticks + random_byte() % max(1, settings.rest_random_ticks))
+            d.frame_count = uint8(settings.frames_walk)
         } elif (state == Action.go_to_water) {
-            d.frame_count = uint8(config.frames_walk)
+            d.frame_count = uint8(settings.frames_walk)
             self.go_to_water()
         } elif (state == Action.animate) {
-            d.frame_count = uint8(config.frames_walk)
-            f.wait_ticks = int16(config.animate_ticks)
+            d.frame_count = uint8(settings.frames_walk)
+            f.wait_ticks = int16(settings.animate_ticks)
         } else {
             self.hunt_or_choose_action()
-            d.frame_count = uint8(config.frames_charge)
-            f.wait_ticks = int16(config.after_hunt_ticks)
+            d.frame_count = uint8(settings.frames_charge)
+            f.wait_ticks = int16(settings.after_hunt_ticks)
         }
     }
 
@@ -338,7 +360,7 @@ struct Hippo : Animal {
     function rest() {
         if (self.wait_is_over()) {
             if (!self.random_walk_near(self.herd_center())) {
-                f.wait_ticks = int16(config.no_tile_wait_ticks)
+                f.wait_ticks = int16(settings.no_tile_wait_ticks)
             }
         }
         self.look_for_prey()
@@ -391,7 +413,7 @@ struct Hippo : Animal {
             if (int(f.wait_ticks) == 0) {
                 f.play_die_sound()
             }
-            d.frame_count = uint8(config.frames_death)
+            d.frame_count = uint8(settings.frames_death)
         } elif (state == Action.choose) {
             self.choose_next_action()
         } elif (state == Action.walk || state == Action.move || state == Action.go_to_water) {
@@ -402,7 +424,7 @@ struct Hippo : Animal {
                 f.play_die_sound()
             }
             f.wait_ticks = int16(int(f.wait_ticks) + 1)
-            if (int(f.wait_ticks) > config.dying_ticks) {
+            if (int(f.wait_ticks) > settings.dying_ticks) {
                 f.advance_action(Action.corpse)
             }
         } elif (state == Action.prowl) {
@@ -418,7 +440,7 @@ struct Hippo : Animal {
         } elif (state == Action.spawned) {
             if (self.wait_is_over()) {
                 d.anim_tick = uint8(0)
-                d.frame_count = uint8(config.frames_death)
+                d.frame_count = uint8(settings.frames_death)
                 f.advance_action(Action.choose)
             } else {
                 f.set_flag(FIGURE_FLAG_INVISIBLE, true)
@@ -480,7 +502,7 @@ struct Hippo : Animal {
 
     function create() {
         f.set_move_type(MOVE_AMPHIBIAN)
-        d.frame_count = uint8(config.frames_walk)
+        d.frame_count = uint8(settings.frames_walk)
         d.anim_tick = uint8(0)
         d.hunt_ticks = uint8(0)
     }
@@ -575,7 +597,7 @@ struct Hippo : Animal {
         if (first <= 0) {
             return
         }
-        let last = (water ? config.frames_bubbles : config.frames_death) - 1
+        let last = (water ? settings.frames_bubbles : settings.frames_death) - 1
         let frame = water || state == Action.dying ? min(int(f.wait_ticks), last) : last
         f.main_image_id = uint16(first + frame)
     }

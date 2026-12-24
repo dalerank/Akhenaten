@@ -64,6 +64,15 @@ require figures/standard_bearer
 require figures/formation_layouts
 require figures/ballista
 require figures/missiles
+require figures/predators
+require figures/hyena
+require figures/crocodile
+require figures/antelope
+require figures/birds
+require figures/frog
+require figures/flotsam
+require figures/locust
+require figures/scenery
 require buildings/clay_pit
 require buildings/apothecary
 require buildings/dentist

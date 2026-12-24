@@ -79,28 +79,20 @@ namespace {
         return (const predator_static_params&)figure_static_params::get(type);
     }
 
-    uint32_t terrain_mask_of(const svector<uint32_t, 16>& flags) {
-        uint32_t mask = 0;
-        for (const uint32_t flag : flags) {
-            mask |= flag;
-        }
-        return mask;
-    }
-
     bool predator_terrain_allowed(const predator_static_params& p, tile2i tile) {
         if (!map_grid_is_inside(tile, 1)) {
             return false;
         }
         const uint32_t terrain = map_terrain_get(tile.grid_offset());
-        if (terrain & p.blocked_mask) {
+        if (terrain & p.herd_blocked_terrain) {
             return false;
         }
-        const uint32_t special = terrain & p.special_mask;
-        if (p.allowed_mask || special) {
-            if ((terrain & TERRAIN_WATER) && !(p.allowed_mask & TERRAIN_WATER)) {
+        const uint32_t special = terrain & p.herd_special_terrain;
+        if (p.herd_allowed_terrain || special) {
+            if ((terrain & TERRAIN_WATER) && !(p.herd_allowed_terrain & TERRAIN_WATER)) {
                 return false;
             }
-            if ((terrain & TERRAIN_MARSHLAND) && !(p.allowed_mask & TERRAIN_MARSHLAND)) {
+            if ((terrain & TERRAIN_MARSHLAND) && !(p.herd_allowed_terrain & TERRAIN_MARSHLAND)) {
                 return false;
             }
         }
@@ -190,16 +182,13 @@ namespace {
 
 } // namespace
 
-void predator_static_params::archive_load(archive arch) {
+void predator_static_params::archive_init() {
     verify_no_crash(rest_random_ticks > 0);
     verify_no_crash(dying_ticks > 0);
     verify_no_crash(hunt_delay > 0);
     verify_no_crash(move_cycle.size() > 0);
     verify_no_crash(prowl_cycle.size() > 0);
     verify_no_crash(herd_spawn_wait_range > 0);
-    allowed_mask = terrain_mask_of(herd_allowed_terrain);
-    blocked_mask = terrain_mask_of(herd_blocked_terrain);
-    special_mask = terrain_mask_of(herd_special_terrain);
 }
 
 const predator_static_params& figure_predator::predator_config() const {

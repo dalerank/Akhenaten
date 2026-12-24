@@ -59,7 +59,7 @@
           <thead><tr><th>Path</th><th>Contents</th></tr></thead>
           <tbody>
             <tr><td><code>src/scripts/building/*.js</code></td><td>One file per building or building family: static params, ghost preview, spawn logic.</td></tr>
-            <tr><td><code>src/scripts/figure/*.js</code></td><td>One file per figure type: animations, sounds, phrases.</td></tr>
+            <tr><td><code>src/scripts/das/figures/*.das</code></td><td>Figures: animations, sounds, phrases, behaviour. Enemies and natives are still in <code>src/scripts/figure/enemy_*.js</code>, <code>enemies.js</code> and <code>figures.js</code>.</td></tr>
             <tr><td><code>src/scripts/ui_*.js</code></td><td>Window layouts (<code>ui { … }</code> trees) and their handlers.</td></tr>
             <tr><td><code>src/scripts/mission/*.js</code></td><td>Mission scripts.</td></tr>
             <tr><td><code>src/scripts/game.js</code></td><td>The <code>game_features</code> list and other game-wide objects.</td></tr>
@@ -223,7 +223,7 @@ ANK_CONFIG_STRUCT(building_conservatory::static_params, spawn_interval)
       <p>Fields that no <code>ANK_CONFIG_STRUCT</code> lists are still part of the script object, so script code can use them. That is the usual place for values that only script logic needs.</p>
 
       <h2 id="figures">Figure Configs</h2>
-      <p>A figure config in <code>src/scripts/figure/*.js</code> follows the same rules. Figures are moving to das, where the <code>config</code> method writes the same C++ fields. The embalmer (<code>src/scripts/das/figures/embalmer_walker.das</code>), shortened:</p>
+      <p>The config of an enemy in <code>src/scripts/figure/enemy_*.js</code> follows the same rules. All other figures are in das, where the <code>config</code> method writes the same C++ fields. The embalmer (<code>src/scripts/das/figures/embalmer_walker.das</code>), shortened:</p>
       <pre class="wiki-code">
 [figure(type=embalmer)]
 struct EmbalmerWalker : ServiceWalker {

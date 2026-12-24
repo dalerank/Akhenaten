@@ -12,7 +12,7 @@
 
 var ACTION_FLOTSAM_CREATED = 8
 var ACTION_FLOTSAM_FLOATING = 9
-var FLOTSAM_MAX_ALIVE = figure_flotsam.max_alive
+var FLOTSAM_MAX_ALIVE = __figure_get_static_params_property(FIGURE_FLOTSAM, 'max_alive')
 
 var __test153_ok = false
 

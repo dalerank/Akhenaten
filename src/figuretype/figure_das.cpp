@@ -36,12 +36,15 @@ void figure_das::load_params() {
         das_params_t& das = all[type];
         das.name = e_figure_type_tokens.name(type);
         das.name.tolower();
+        das.params = figure_static_params{};
         das.params.name = das.name.c_str();
         das.params.ftype = type;
-        if (!g_config_arch.r(das.name.c_str(), das.params)) {
+        if (das_vm().figure_config(type, das.params)) {
+            das.params.script_loaded();
+            das.params.initialize();
+        } else {
             logs::error("[das] no config for %s", das.name.c_str());
         }
-        das.params.initialize();
         figure_static_params::set(type, das.params);
     }
 }
