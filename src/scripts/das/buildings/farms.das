@@ -220,6 +220,7 @@ struct FlaxMeadowFarm : MeadowFarm {
         self.meadow_config(p, flax)
         with (p) {
             build_menu_text = "#building_meadow_farm_flax"
+            flags.is_food = false
         }
     }
 }
