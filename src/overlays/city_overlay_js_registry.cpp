@@ -28,6 +28,8 @@ std::unique_ptr<city_overlay> city_overlay::create(e_overlay e) {
         return std::make_unique<city_overlay_disease>();
     case OVERLAY_MALARIA:
         return std::make_unique<city_overlay_malaria>();
+    case OVERLAY_MALARIA_RISK:
+        return std::make_unique<city_overlay_malaria_risk>();
     default:
         return std::make_unique<city_overlay>(e);
     }
