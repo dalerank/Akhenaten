@@ -162,6 +162,8 @@ namespace {
             return true;
         }
 
+        const std::string& load_error() const { return error; }
+
         das::Context& context() { return *ctx; }
 
         template <typename T>
@@ -188,13 +190,16 @@ namespace {
             for (auto& err : program->errors) {
                 tout << das::reportError(err.at, err.what, err.extra, err.fixme, err.cerr);
             }
-            das_log_context::log_lines(true, tout.str().c_str());
+            error = tout.str().c_str();
+            error.erase(error.find_last_not_of(" \r\n") + 1);
+            das_log_context::log_lines(true, error.c_str());
         }
 
         das::ModuleGroup group;
         das::smart_ptr<das_file_access> files;
         das::ProgramPtr program;
         std::unique_ptr<das_log_context> ctx;
+        std::string error;
     };
 
 } // namespace
@@ -204,7 +209,7 @@ struct das_game_t {
         das::SimFunction* function = nullptr;
         bool failed = false;
     };
-    das_script script;
+    std::unique_ptr<das_script> script;
     std::array<std::array<hook_t, DAS_FIGURE_HOOKS>, FIGURE_MAX> figure_hooks;
     std::array<std::array<hook_t, DAS_BUILDING_HOOKS>, BUILDING_MAX> building_hooks;
     std::array<bool, BUILDING_MAX> building_bound{};
@@ -215,19 +220,20 @@ struct das_game_t {
     };
     std::vector<console_command_t> console_commands;
     int depth = 0;
-    bool loaded = false;
 
-    void load(pcstr scripts_folder) {
-        loaded = script.load(game_main_file, scripts_folder);
-        if (loaded) {
-            bind_hooks();
+    bool load(pcstr scripts_folder) {
+        script = std::make_unique<das_script>();
+        if (!script->load(game_main_file, scripts_folder)) {
+            return false;
         }
+        bind_hooks();
+        return true;
     }
 
     void bind_hooks() {
         int figures = 0;
         int buildings = 0;
-        script.foreach_function([&](const das::Function& fn) {
+        script->foreach_function([&](const das::Function& fn) {
             for (const das::AnnotationDeclarationPtr& decl : fn.annotations) {
                 if (decl->annotation && decl->annotation->name == "console_command") {
                     bind_console_command(fn);
@@ -241,7 +247,7 @@ struct das_game_t {
                 if (!target.parse(decl->arguments, err)) {
                     continue;
                 }
-                das::SimFunction* function = script.context().fnByMangledName(fn.getMangledNameHash());
+                das::SimFunction* function = script->context().fnByMangledName(fn.getMangledNameHash());
                 if (!function) {
                     logs::error("[das] %s is not in the context", fn.name.c_str());
                     continue;
@@ -266,7 +272,7 @@ struct das_game_t {
     }
 
     void bind_console_command(const das::Function& fn) {
-        das::SimFunction* function = script.context().fnByMangledName(fn.getMangledNameHash());
+        das::SimFunction* function = script->context().fnByMangledName(fn.getMangledNameHash());
         if (!function) {
             logs::error("[das] %s is not in the context", fn.name.c_str());
             return;
@@ -287,7 +293,7 @@ struct das_game_t {
     }
 
     int32_t call(hook_t& hook, void* record, pcstr what, int id, int32_t value, int32_t value2 = 0) {
-        das::Context& ctx = script.context();
+        das::Context& ctx = script->context();
         vec4f args[3]
           = {das::cast<void*>::from(record), das::cast<int32_t>::from(value), das::cast<int32_t>::from(value2)};
 
@@ -315,7 +321,7 @@ das_vm_t& das_vm() {
     return inst;
 }
 
-void das_vm_t::init(pcstr scripts_folder) {
+e_das_load das_vm_t::init(pcstr scripts_folder) {
     const auto t0 = das_clock::now();
     NEED_ALL_DEFAULT_MODULES;
     NEED_MODULE(Module_JobQue);
@@ -325,7 +331,21 @@ void das_vm_t::init(pcstr scripts_folder) {
     logs::info("[das] daScript runtime initialized in %.1f ms", das_script::ms_since(t0));
 
     game = new das_game_t();
-    game->load(scripts_folder);
+    if (game->load(scripts_folder)) {
+        return DAS_LOAD_OK;
+    }
+    error = game->script->load_error();
+    if (!scripts_folder || !*scripts_folder) {
+        return DAS_LOAD_FAILED;
+    }
+
+    logs::error("[das] scripts in %s are not used because of the error above, loading the built-in ones",
+      scripts_folder);
+    if (!game->load(nullptr)) {
+        error = game->script->load_error();
+        return DAS_LOAD_FAILED;
+    }
+    return DAS_LOAD_BUILTIN;
 }
 
 void das_vm_t::shutdown() {

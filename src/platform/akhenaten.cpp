@@ -177,6 +177,8 @@ private:
     bool validate_data_directory(bool support_window_options, bool& options_window_shown);
     bool create_window(bool options_window_shown);
     void add_scripts_folders();
+    static bool startup_dialog_allowed();
+    bool init_das();
     bool init_game();
     void teardown();
     void run_and_draw();
@@ -492,9 +494,48 @@ void akhenaten_launcher_t::add_scripts_folders() {
     }
 }
 
+bool akhenaten_launcher_t::startup_dialog_allowed() {
+    return crash_dialog_allowed() && g_args.get_das_run().empty() && g_args.get_config_compare().empty();
+}
+
+bool akhenaten_launcher_t::init_das() {
+    constexpr size_t shown_error_length = 700;
+
+    const xstring& folder = g_args.get_scripts_directory();
+    const e_das_load result = das_vm().init(folder.c_str());
+    if (result == DAS_LOAD_OK) {
+        return true;
+    }
+
+    const std::string error = das_vm().load_error().substr(0, shown_error_length);
+    bstring2048 message;
+    if (result == DAS_LOAD_BUILTIN && startup_dialog_allowed()) {
+        message.printf("The das scripts in %s have an error, the game uses the built-in ones instead.\n\n%s\n\n"
+                       "The log has the full text.",
+          folder.c_str(), error.c_str());
+        show_crash_message("Script error", message.c_str());
+        return true;
+    }
+    if (result == DAS_LOAD_BUILTIN && !g_args.is_integral_tests()) {
+        return true;
+    }
+
+    logs::error("Exiting: das scripts failed to load");
+    das_vm().shutdown();
+    if (startup_dialog_allowed()) {
+        message.printf("The built-in das scripts of this build are broken, the game cannot start.\n\n%s\n\n"
+                       "The log has the full text.",
+          error.c_str());
+        show_crash_message("Script error", message.c_str());
+    }
+    return false;
+}
+
 bool akhenaten_launcher_t::init_game() {
     platform.append_startup_log("Startup: das_vm init");
-    das_vm().init(g_args.get_scripts_directory().c_str());
+    if (!init_das()) {
+        return abort_startup(2);
+    }
     building_das_register_models();
 
     platform.append_startup_log("Startup: js_vm_setup");

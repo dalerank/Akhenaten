@@ -5,6 +5,7 @@
 #include "figure/figure_type.h"
 
 #include <cstdint>
+#include <string>
 
 class console_args;
 class console_output;
@@ -60,10 +61,17 @@ enum e_das_building_hook : uint8_t {
     DAS_BUILDING_HOOKS
 };
 
+enum e_das_load : uint8_t {
+    DAS_LOAD_OK,
+    DAS_LOAD_BUILTIN,
+    DAS_LOAD_FAILED,
+};
+
 struct das_game_t;
 
 struct das_vm_t {
-    void init(pcstr scripts_folder);
+    e_das_load init(pcstr scripts_folder);
+    const std::string& load_error() const { return error; }
     void shutdown();
     bool has_figure(e_figure_type type) const;
     bool figure_call(e_das_figure_hook hook, figure& f, int32_t arg = 0);
@@ -82,6 +90,7 @@ struct das_vm_t {
 
 private:
     das_game_t* game = nullptr;
+    std::string error;
 };
 
 das_vm_t& das_vm();
