@@ -33,4 +33,37 @@ struct Garden : BuildingBase {
         }
         fill(p.garden_variants(3).add("_1"), Anim(pack = Pack.general, id = 59, offset = 7))
     }
+
+    function plant(p : PlannerPreview; terrain : int) : int {
+        let from = p.drag_start
+        let to = p.tile
+        var planted = 0
+        for (y in range(min(from.y, to.y), max(from.y, to.y) + 1)) {
+            for (x in range(min(from.x, to.x), max(from.x, to.x) + 1)) {
+                let tile = Tile(x, y)
+                if (tile.inside() && tile.can_place_garden() && !herd_point_in_area(tile, tile)) {
+                    tile.add_terrain(terrain)
+                    planted++
+                }
+            }
+        }
+        update_garden_images()
+        return planted
+    }
+
+    function construction_update(var p : PlannerPreview) {
+        restore_map_before_build(true)
+        p.items = self.plant(p, TERRAIN_GARDEN | TERRAIN_PLANER_FUTURE)
+    }
+
+    function construction_place(var p : PlannerPreview) {
+        p.update_land_routing()
+        restore_map_before_build(true)
+        if (herd_point_in_area(p.drag_start, p.tile)) {
+            clear_construction_marks()
+            show_construction_warning("#cannot_build_over_animal_breeding_grounds")
+            return
+        }
+        p.items = self.plant(p, TERRAIN_GARDEN)
+    }
 }

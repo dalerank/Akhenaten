@@ -67,6 +67,22 @@ registration when the value is **computed** and cannot be modelled any other way
 Don't add custom get/set bindings for a primitive field — add it to
 `ANK_CONFIG_PROPERTY` instead.
 
+### Drag construction in das
+
+A building laid by dragging implements these hooks in its das struct; each gets a `PlannerPreview`:
+
+| Hook | When | Result |
+|---|---|---|
+| `can_construction_start` | the mouse button goes down | `p.allow` |
+| `construction_update` | the drag changes | `p.items`: tiles to pay for |
+| `construction_place` | the button is released | `p.items`; 0 = nothing placed, the planner restores the map |
+
+`p.drag_start` is the first tile and `p.tile` the last one. A hook that changes the map starts with
+`restore_map_before_build(...)`, because the previous step of the drag is still on it, and `construction_place`
+calls `p.update_land_routing()`. Between the hooks the path is kept in the planner (`p.add_path_tile`,
+`p.path_tile`). References: `road.das`, `irrigation_ditch.das` (shared part in `routed.das`), `garden.das`.
+Types without a das struct (plaza, walls, dike, bridges) keep the JS event or the C++ `preview` struct.
+
 ### JS `ghost_preview` / placement draw APIs
 
 When moving building placement preview from C++ `preview::ghost_preview` into MuJS
