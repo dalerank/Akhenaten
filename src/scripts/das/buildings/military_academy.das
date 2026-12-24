@@ -14,6 +14,7 @@ struct MilitaryAcademyBase : BuildingBase {
             meta.help_link = "message_building_recruiter_academy"
             info_sound = "Wavs/BARRACK.WAV"
             building_size = 4
+            planner_update_rule.unique_building = true
             min_houses_coverage = 100
             desirability.value.set(8)
             desirability.step.set(2)
@@ -37,7 +38,6 @@ struct MilitaryAcademyBase : BuildingBase {
 struct MilitaryAcademy : MilitaryAcademyBase {
     function config(var p : building_static_params) {
         self.config_common(p)
-        p.planner_update_rule.unique_building = true
         p.cost.set(240, 300, 500, 1000, 1500)
         p.laborers.set(25)
     }

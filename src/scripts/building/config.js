@@ -16,6 +16,11 @@ function building_is_unique_built(type) {
         || type == BUILDING_VILLAGE_PALACE_UP || type == BUILDING_TOWN_PALACE_UP) {
         return __city_get_palace_id() > 0
     }
+    if (type == BUILDING_MILITARY_ACADEMY || type == BUILDING_MILITARY_ACADEMY_2 || type == BUILDING_MILITARY_ACADEMY_3) {
+        return __city_count_total_buildings(BUILDING_MILITARY_ACADEMY) > 0
+            || __city_count_total_buildings(BUILDING_MILITARY_ACADEMY_2) > 0
+            || __city_count_total_buildings(BUILDING_MILITARY_ACADEMY_3) > 0
+    }
     return __city_count_total_buildings(type) > 0
 }
 

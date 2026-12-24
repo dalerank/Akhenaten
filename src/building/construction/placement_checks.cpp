@@ -4,6 +4,7 @@
 #include "city/city_finance.h"
 
 #include "building/building.h"
+#include "building/building_barracks.h"
 #include "building/building_dock.h"
 #include "building/building_road.h"
 #include "building/building_temple_complex.h"
@@ -355,6 +356,11 @@ void build_planner::update_unique_only_one_check() {
     case BUILDING_TOWN_PALACE_UP:
         // OG palace_placed: one palace of any tier.
         unique_already_placed = city_building_stats().has_palace();
+        break;
+    case BUILDING_MILITARY_ACADEMY:
+    case BUILDING_MILITARY_ACADEMY_2:
+    case BUILDING_MILITARY_ACADEMY_3:
+        unique_already_placed = building_recruiter::has_military_academy();
         break;
     case BUILDING_TAX_COLLECTOR:
     case BUILDING_TAX_COLLECTOR_UPGRADED:

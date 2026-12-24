@@ -97,6 +97,12 @@ bool building_recruiter::building_is_military_academy(e_building_type type) {
         || type == BUILDING_MILITARY_ACADEMY_3;
 }
 
+bool building_recruiter::has_military_academy() {
+    return city_building_stats().count_total(
+             {BUILDING_MILITARY_ACADEMY, BUILDING_MILITARY_ACADEMY_2, BUILDING_MILITARY_ACADEMY_3})
+           > 0;
+}
+
 // OG formation_find_closest_academy: working academy (full laborers) nearest the fort.
 int building_recruiter::get_closest_military_academy(building* fort) {
     int min_building_id = 0;
