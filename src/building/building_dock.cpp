@@ -175,21 +175,6 @@ void building_dock::bind_dynamic(io_buffer* iob) {
     iob->bind(BIND_SIGNATURE_INT16, &d.trade_ship);
 }
 
-int building_dock::count_idle_dockers() const {
-    int num_idle = 0;
-    auto &d = runtime_data();
-    for (int i = 0; i < 3; i++) {
-        if (d.docker_ids[i]) {
-            figure* f = figure_get(d.docker_ids[i]);
-            if (f->action_state == ACTION_0_DOCKER_IDLING
-                || f->action_state == ACTION_1_DOCKER_IMPORT_QUEUE) {
-                num_idle++;
-            }
-        }
-    }
-    return num_idle;
-}
-
 bool map_tile_is_connected_to_open_water(tile2i tile) {
     tile2i river_entry = scenario().map.river_entry_point;
     routing().calculate_distances_water_boat(river_entry);

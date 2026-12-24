@@ -105,12 +105,6 @@ bool __building_is_monument(int bid) {
 }
 ANK_FUNCTION_1(__building_is_monument)
 
-bool __building_is_storage_yard(int bid) {
-    building *b = building_get(bid);
-    return b && b->is_placed() && storage_yard_cast(b);
-}
-ANK_FUNCTION_1(__building_is_storage_yard)
-
 bool __building_is_temple_complex(int bid) {
     return !!building_get_ex<building_temple_complex>(bid);
 }
