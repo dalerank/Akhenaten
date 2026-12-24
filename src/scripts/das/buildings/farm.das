@@ -4,7 +4,6 @@ require building_base public
 require building_config public
 
 struct Config {
-    required_fertile_tiles : int = 4
     ghost_offset : int2 = int2(-60, 30)
     floodplain_tiles : int2[9] = fixed_array(int2(60, 0), int2(90, 15), int2(120, 30), int2(30, 15), int2(60, 30), int2(90, 45), int2(0, 30), int2(30, 45), int2(60, 60))
     meadow_tiles : int2[5] = fixed_array(int2(0, 30), int2(30, 45), int2(60, 60), int2(90, 45), int2(120, 30))
@@ -64,35 +63,6 @@ struct Farm : BuildingBase {
         }
     }
 
-    function footprint_size(p : PlannerPreview) : int {
-        let size = int(building_params(p.building_type).building_size)
-        return size * size
-    }
-
-    function is_occupied(tile : Tile) : bool {
-        return tile.has_building() || tile.has_figure()
-    }
-
-    function is_fertile(tile : Tile) : bool {
-        return tile.terrain_is(TERRAIN_MEADOW | TERRAIN_FLOODPLAIN)
-    }
-
-    function occupied_tiles(p : PlannerPreview; origin : Tile) : int {
-        var count = 0
-        for (i in range(self.footprint_size(p))) {
-            count += self.is_occupied(p.footprint_tile(origin, i)) ? 1 : 0
-        }
-        return count
-    }
-
-    function fertile_tiles(p : PlannerPreview; origin : Tile) : int {
-        var count = 0
-        for (i in range(self.footprint_size(p))) {
-            count += self.is_fertile(p.footprint_tile(origin, i)) ? 1 : 0
-        }
-        return count
-    }
-
     function ground_image(p : PlannerPreview; on_floodplain : bool) : int {
         if (on_floodplain) {
             let fertility_look = clamp(p.tile.farm_fertility() / 12, 0, 7)
@@ -115,31 +85,10 @@ struct Farm : BuildingBase {
     }
 
     function ghost_preview(var p : PlannerPreview) {
-        let occupied = self.occupied_tiles(p, p.tile) > 0
-        if (occupied || self.fertile_tiles(p, p.tile) < settings.required_fertile_tiles) {
-            for (i in range(self.footprint_size(p))) {
-                let tile = p.footprint_tile(p.tile, i)
-                p.draw_flat_tile(tile, occupied ? self.is_occupied(tile) : !self.is_fertile(tile))
-            }
-            return
-        }
         let pixel = p.pixel + settings.ghost_offset
-        let on_floodplain = p.tile.terrain_is(TERRAIN_FLOODPLAIN)
+        let on_floodplain = (p.tile.terrain() & TERRAIN_FLOODPLAIN) != 0
         p.draw_ghost(pixel, self.ground_image(p, on_floodplain))
         self.draw_crops(p, pixel, on_floodplain)
-    }
-
-    function refuse(var p : PlannerPreview; reason : string) {
-        p.set_warning(reason)
-        p.state = CAN_NOT_PLACE
-    }
-
-    function finalize_check(var p : PlannerPreview) {
-        if (self.occupied_tiles(p, p.start) > 0) {
-            self.refuse(p, "Some tiles blocked")
-        } elif (self.fertile_tiles(p, p.start) < settings.required_fertile_tiles) {
-            self.refuse(p, "Need more meadow tiles")
-        }
     }
 }
 

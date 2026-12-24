@@ -351,7 +351,7 @@
 
       <!-- ─── Placement ─────────────────────────────────────── -->
       <h2 id="placement">Placement</h2>
-      <p>Placement allows a farm as long as at least <strong>4 of the 9 tiles</strong> (3×3 footprint) sit on valid terrain (floodplain or meadow). The remaining tiles may be on non-farmable ground — the ghost preview highlights invalid tiles in red so you can see exactly what you are getting.</p>
+      <p>A farm needs at least <strong>one meadow or floodplain tile</strong> under its 3×3 footprint or directly next to it. The footprint must lie either wholly on the floodplain or wholly off it: a farm cannot straddle the floodplain edge. Buildings, trees, water and people standing on the site block it — the ghost preview shows those tiles in red.</p>
       <p>For <strong>floodplain farms</strong>, position matters in two ways:</p>
       <ul>
         <li><strong>Fertility:</strong> tiles close to the Nile bank are more fertile. Place farms as close to the water as the terrain allows.</li>
@@ -401,7 +401,7 @@
         <details>
           <summary>Building config — <code>src/scripts/das/buildings/farms.das</code></summary>
           <div class="details-body">
-            <p>All 16 farm variants are defined in <span class="file-ref">src/scripts/das/buildings/farms.das</span>. A <code>Crop</code> holds what both variants of a crop share; <span class="file-ref">src/scripts/das/buildings/farm.das</span> holds what all farms share (<code>Farm</code>: price, desirability, workers, risks, placement check) and the two variants (<code>FloodplainFarm</code>, <code>MeadowFarm</code>). Grain as an example:</p>
+            <p>All 16 farm variants are defined in <span class="file-ref">src/scripts/das/buildings/farms.das</span>. A <code>Crop</code> holds what both variants of a crop share; <span class="file-ref">src/scripts/das/buildings/farm.das</span> holds what all farms share (<code>Farm</code>: price, desirability, workers, risks, preview) and the two variants (<code>FloodplainFarm</code>, <code>MeadowFarm</code>). Grain as an example:</p>
             <pre><code><span class="kw">let</span> grain = Crop(
     resource = Resource.grain,
     second_resource = Resource.straw,  <span class="cmt">// harvest also spawns a fixed 100-load straw cart (OG)</span>
@@ -453,7 +453,8 @@ d.ready_production = d.progress * farm_fertility / <span class="num">100</span>;
 <span class="cmt">// expected_produce() = (progress / 2.5) * modifier</span>
 <span class="cmt">// floodplain + city Osiris double-yield flag → modifier = 2; else 1</span>
 
-<span class="cmt">// Placement rule: 4 of 9 tiles must be TERRAIN_FLOODPLAIN | TERRAIN_MEADOW</span>
+<span class="cmt">// Placement rule (build_planner): TERRAIN_MEADOW | TERRAIN_FLOODPLAIN within 1 tile of the footprint,
+// and the footprint is all floodplain or has none of it</span>
 
 <span class="cmt">// Soil depletion after harvest:</span>
 <span class="kw">void</span> building_farm::<span class="fn">deplete_soil</span>() {

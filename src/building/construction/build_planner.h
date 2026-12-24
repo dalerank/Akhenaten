@@ -104,6 +104,7 @@ class build_planner {
     void set_tile_size(int row, int column, int size);
 
     void set_flag(e_planner_rule flags, int param1 = -1, int param2 = -1, int param3 = -1);
+    bool footprint_crosses_floodplain_edge() const;
     void update_obstructions_check();
     void update_requirements_check();
     void update_special_case_orientations_check();
