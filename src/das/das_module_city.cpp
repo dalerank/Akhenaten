@@ -516,6 +516,7 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(roam_wander_freely)>("roam_wander_freely", "roam_wander_freely");
             addField<DAS_BIND_MANAGED_FIELD(terrain_usage)>("terrain_usage", "terrain_usage");
             addField<DAS_BIND_MANAGED_FIELD(sender_building_id)>("sender_building_id", "sender_building_id");
+            addField<DAS_BIND_MANAGED_FIELD(min_max_seen)>("min_max_seen", "min_max_seen");
         }
     };
 
@@ -570,6 +571,7 @@ const std::array<das_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs = {{
   {"herd_scare", 0},
   {"damaged", 1},
   {"config", 0, "figure_static_params"},
+  {"setup_phrase", 0},
 }};
 
 const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
@@ -1554,6 +1556,7 @@ public:
         bind_building_services(lib);
         bind_industry(lib);
         das_bind_config(*this, lib);
+        das_bind_city_state(*this, lib);
         das_bind_console(*this, lib);
         das_bind_gatherers(*this, lib);
         das_bind_civic(*this, lib);

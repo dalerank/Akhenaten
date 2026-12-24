@@ -27,6 +27,7 @@ enum e_das_figure_hook : uint8_t {
     DAS_FIGURE_HERD_SCARE,
     DAS_FIGURE_DAMAGED,
     DAS_FIGURE_CONFIG,
+    DAS_FIGURE_SETUP_PHRASE,
 
     DAS_FIGURE_HOOKS
 };

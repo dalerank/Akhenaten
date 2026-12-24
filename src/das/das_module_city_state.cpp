@@ -1,0 +1,99 @@
+#include "daScript/daScript.h"
+#include "daScript/ast/ast_handle.h"
+
+#include "city/city.h"
+#include "city/city_festival.h"
+#include "city/city_health.h"
+#include "city/city_houses.h"
+#include "city/city_kingdome_relations.h"
+#include "city/city_labor.h"
+#include "city/city_religion.h"
+#include "city/city_sentiment.h"
+#include "city/city_taxes.h"
+#include "das/das_types.h"
+#include "figure/formation.h"
+
+#include <cmath>
+#include <cstdlib>
+
+struct das_city_view {
+    int32_t health() const { return city_health().value; }
+    int32_t sentiment() const { return city_sentiment().value; }
+    int32_t criminals() const { return city_sentiment().criminals; }
+    int32_t num_forts() const { return formations().num_forts(); }
+    int32_t workers_needed() const { return city_labor().workers_needed; }
+    int32_t unemployment_percentage() const { return city_labor().unemployment_percentage; }
+    int32_t kingdom_rating() const { return city_kingdome().rating; }
+    int32_t months_since_festival() const { return city_festival().months_since_festival; }
+    int32_t percentage_taxed_people() const { return city_taxes().percentage_taxed_people; }
+    int32_t houses_missing_more_entertainment() const { return city_houses().missing.more_entertainment; }
+};
+
+MAKE_TYPE_FACTORY(City, das_city_view);
+
+namespace {
+
+    struct das_city_state_bindings {
+        static const das_city_view& city() {
+            static const das_city_view view;
+            return view;
+        }
+
+        static bool is_god(int32_t god) { return god >= 0 && god < MAX_GODS; }
+
+        static bool god_known(int32_t god) {
+            return is_god(god) && city_gods().is_god_known((e_god)god) != GOD_STATUS_UNKNOWN;
+        }
+
+        static int32_t god_mood(int32_t god) { return is_god(god) ? city_gods().gods[god].mood : 0; }
+
+        static int32_t crt_random(int32_t count) { return (int32_t)std::floor(rand() / (RAND_MAX + 1.0) * count); }
+
+        static void figure_say(figure& f, const char* key) {
+            f.phrase_key = key ? key : "";
+            f.phrase_sound = f.dcast()->get_sound_reaction(f.phrase_key).sound;
+        }
+    };
+
+} // namespace
+
+namespace das {
+
+    struct CityAnnotation : ManagedStructureAnnotation<das_city_view, false, false> {
+        CityAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("City", ml) {
+            addProperty<DAS_BIND_MANAGED_PROP(health)>("health", "health");
+            addProperty<DAS_BIND_MANAGED_PROP(sentiment)>("sentiment", "sentiment");
+            addProperty<DAS_BIND_MANAGED_PROP(criminals)>("criminals", "criminals");
+            addProperty<DAS_BIND_MANAGED_PROP(num_forts)>("num_forts", "num_forts");
+            addProperty<DAS_BIND_MANAGED_PROP(workers_needed)>("workers_needed", "workers_needed");
+            addProperty<DAS_BIND_MANAGED_PROP(unemployment_percentage)>("unemployment_percentage",
+              "unemployment_percentage");
+            addProperty<DAS_BIND_MANAGED_PROP(kingdom_rating)>("kingdom_rating", "kingdom_rating");
+            addProperty<DAS_BIND_MANAGED_PROP(months_since_festival)>("months_since_festival", "months_since_festival");
+            addProperty<DAS_BIND_MANAGED_PROP(percentage_taxed_people)>("percentage_taxed_people",
+              "percentage_taxed_people");
+            addProperty<DAS_BIND_MANAGED_PROP(houses_missing_more_entertainment)>("houses_missing_more_entertainment",
+              "houses_missing_more_entertainment");
+        }
+    };
+
+} // namespace das
+
+void das_bind_city_state(das::Module& module, das::ModuleLibrary& lib) {
+    using namespace das;
+    using B = das_city_state_bindings;
+
+    module.addAnnotation(new CityAnnotation(lib));
+    addConstant(module, "MAX_GODS", (int32_t)MAX_GODS);
+
+    addExtern<DAS_BIND_FUN(B::city), SimNode_ExtFuncCallRef>(module, lib, "city", SideEffects::accessExternal,
+      "B::city");
+    addExtern<DAS_BIND_FUN(B::god_known)>(module, lib, "god_known", SideEffects::accessExternal, "B::god_known")
+      ->args({"god"});
+    addExtern<DAS_BIND_FUN(B::god_mood)>(module, lib, "god_mood", SideEffects::accessExternal, "B::god_mood")
+      ->args({"god"});
+    addExtern<DAS_BIND_FUN(B::crt_random)>(module, lib, "crt_random", SideEffects::modifyExternal, "B::crt_random")
+      ->args({"count"});
+    addExtern<DAS_BIND_FUN(B::figure_say)>(module, lib, "say", SideEffects::modifyArgumentAndExternal, "B::figure_say")
+      ->args({"f", "key"});
+}

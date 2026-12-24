@@ -53,7 +53,9 @@ void figure_impl::setup_phrase() {
     }
     base.phrase_key = "waiting_for_phrase";
     base.phrase_sound = {};
-    es(__func__);
+    if (!das_vm().figure_call(DAS_FIGURE_SETUP_PHRASE, base)) {
+        es(__func__);
+    }
 }
 
 static int cart_image_offset_from_amount(int amount) {
