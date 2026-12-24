@@ -20,7 +20,9 @@ function run_test() {
         test424_fail('OG magistrate is fighting unit 1 (citizen)')
         return
     }
-    if (figure_magistrate.max_damage != 10 || figure_magistrate.attack_value != 0 || figure_magistrate.defense_value != 0) {
+    if (__figure_get_static_params_property(FIGURE_MAGISTRATE, 'max_damage') != 10
+        || __figure_get_static_params_property(FIGURE_MAGISTRATE, 'attack_value') != 0
+        || __figure_get_static_params_property(FIGURE_MAGISTRATE, 'defense_value') != 0) {
         test424_fail('OG magistrate stats: 10 hit points, attack 0, armor 0')
         return
     }
@@ -75,8 +77,8 @@ function run_test() {
         test424_fail('fighting magistrate must use the attack animation, got ' + __figure_get_anim_key(fid))
         return
     }
-    var anims = figure_magistrate.animations
-    if (anims.attack.id != anims.walk.id || anims.attack.pack != anims.walk.pack) {
+    var params = FigureParams.for_type(FIGURE_MAGISTRATE)
+    if (params.first_img('attack') != params.first_img('walk')) {
         test424_fail('OG magistrate fights with its walk sprites')
         return
     }

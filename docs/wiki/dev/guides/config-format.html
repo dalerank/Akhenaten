@@ -223,28 +223,29 @@ ANK_CONFIG_STRUCT(building_conservatory::static_params, spawn_interval)
       <p>Fields that no <code>ANK_CONFIG_STRUCT</code> lists are still part of the script object, so script code can use them. That is the usual place for values that only script logic needs.</p>
 
       <h2 id="figures">Figure Configs</h2>
-      <p>A figure config follows the same rules. The embalmer (<code>src/scripts/figure/embalmer.js</code>), shortened:</p>
+      <p>A figure config in <code>src/scripts/figure/*.js</code> follows the same rules. Figures are moving to das, where the <code>config</code> method writes the same C++ fields. The embalmer (<code>src/scripts/das/figures/embalmer_walker.das</code>), shortened:</p>
       <pre class="wiki-code">
-figure_embalmer {
-    overlay : OVERLAY_MORTUARY
-    animations {
-        walk { pack:PACK_SPR_MAIN, id:195, max_frames:12 }
-        death { pack:PACK_SPR_MAIN, id:196, max_frames:8, loop:false }
-        big_image { pack:PACK_UNLOADED, id:25, offset:FIGURE_EMBALMER }
+[figure(type=embalmer)]
+struct EmbalmerWalker : ServiceWalker {
+    function config(var p : figure_static_params) {
+        with (p) {
+            overlay = Overlay.mortuary
+            animations.walk = Anim(pack = Pack.spr_main, id = 195, max_frames = 12)
+            animations.death = Anim(pack = Pack.spr_main, id = 196, max_frames = 8, loop = false)
+            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.embalmer))
+            sounds.embalmer_city_is_ok = Sound(file = "embalmer_g09.WAV", text = "#embalmer_city_is_ok")
+            ...
+            category = FigureCategory.citizen
+            max_damage = 10
+            terrain_usage = TerrainUsage.roads
+            max_roam_length = 384
+            permission = Permission.medicine
+        }
     }
-    sounds {
-        embalmer_city_is_ok { sound:"embalmer_g09.WAV", text: "#embalmer_city_is_ok" }
-        ...
-    }
-    category: figure_category_citizen
-    max_damage : 10
-    terrain_usage : TERRAIN_USAGE_ROADS
-    max_roam_length : 384
-    permission : epermission_medicine
 }
 </pre>
       <p>Fields read for every figure (<code>figure_static_params.h</code>): <code>terrain_usage</code>, <code>animations</code>, <code>sounds</code>, <code>max_roam_length</code>, <code>speed_mult</code>, <code>meta</code>, <code>permission</code>, <code>is_enemy</code>, <code>is_soldier</code>, <code>use_cart</code>, <code>category</code>, <code>max_damage</code>, <code>attack_value</code>, <code>defense_value</code>, <code>missile_defense_value</code>, <code>missile_attack_value</code>, <code>missile_delay</code>, <code>missile_range</code>, <code>corpse_time_delay</code>, <code>render_on_flat_tiles</code>, <code>record_path</code>, <code>can_cross_ferry</code>, <code>boards_ferry</code>, <code>overlay</code>.</p>
-      <p>Each <code>sounds</code> entry is a phrase key. Script code picks a key in the figure's <code>setup_phrase</code> handler; the key gives both the speech file and the text shown in the info window.</p>
+      <p>Each <code>sounds</code> entry is a phrase key. Script code picks a key in the figure's <code>setup_phrase</code> handler (a <code>ServiceWalker</code> in das returns it from <code>phrase_key</code>); the key gives both the speech file and the text shown in the info window.</p>
 
       <h2 id="reuse">Shared Objects and Globals</h2>
       <p>A config may point at another script object instead of repeating it. The three forts share one ghost description:</p>

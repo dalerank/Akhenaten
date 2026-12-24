@@ -1,5 +1,16 @@
 require figures/hippo
 require figures/ostrich
+require figures/physician_walker
+require figures/dentist_walker
+require figures/herbalist_walker
+require figures/embalmer_walker
+require figures/magistrate_walker
+require figures/tax_collector_walker
+require figures/teacher_walker
+require figures/librarian_walker
+require figures/scriber_walker
+require figures/academy_scriber_walker
+require figures/water_carrier_walker
 require buildings/clay_pit
 require buildings/apothecary
 require buildings/dentist

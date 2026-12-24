@@ -193,9 +193,12 @@ function run_test() {
     }
     __log_marker('test148_og_model')
 
-    var key = figure_embalmer_phrase_key()
+    game_features.set('gameplay_change_walker_phrases_remake', true)
+    var embalmer = city.get_figure(fid)
+    embalmer.setup_phrase()
+    var key = embalmer.phrase_key
     var low_health = city.health_rating < 30
-    if (!figure_embalmer.sounds[key] || (low_health && key != 'embalmer_health_worsening')) {
+    if (!embalmer.phrase_sound || (low_health && key != 'embalmer_health_worsening')) {
         test148_fail('bad phrase key ' + key + ' health=' + city.health_rating)
         return
     }

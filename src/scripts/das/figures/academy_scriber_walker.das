@@ -1,0 +1,32 @@
+module academy_scriber_walker
+
+require service_walker
+require scriber_walker
+require figure_config
+
+[figure(type=academy_scriber)]
+struct AcademyScriberWalker : ScriberWalker {
+    function config(var p : figure_static_params) {
+        with (p) {
+            overlay = Overlay.scribal_school
+            animations.walk = Anim(pack = Pack.spr_main, id = 199, max_frames = 12)
+            animations.death = Anim(pack = Pack.spr_main, id = 200, max_frames = 8, loop = false)
+            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = 29)
+            sounds.scriber_these_festivals = Sound(file = "scribe_e01.wav", text = "#scriber_these_festivals")
+            sounds.scriber_plague_could_break_out = Sound(file = "scribe_g01.wav", text = "#scriber_plague_could_break_out")
+            sounds.scriber_no_food_in_city = Sound(file = "scribe_g02.wav", text = "#scriber_no_food_in_city")
+            sounds.scriber_defenses_are_weak = Sound(file = "scribe_g03.wav", text = "#scriber_defenses_are_weak")
+            sounds.scriber_need_more_workers = Sound(file = "scribe_g04.wav", text = "#scriber_need_more_workers")
+            sounds.scriber_gods_are_angry = Sound(file = "scribe_g05.wav", text = "#scriber_gods_are_angry")
+            sounds.scriber_reputation_is_low = Sound(file = "scribe_g06.wav", text = "#scriber_reputation_is_low")
+            sounds.scriber_high_unemployment = Sound(file = "scribe_g07.wav", text = "#scriber_high_unemployment")
+            sounds.scriber_low_entertainment = Sound(file = "scribe_g08.wav", text = "#scriber_low_entertainment")
+            sounds.scriber_city_is_ok = Sound(file = "scribe_g09.wav", text = "#scriber_city_is_ok")
+            sounds.scriber_city_is_amazing = Sound(file = "scribe_g10.wav", text = "#scriber_city_is_amazing")
+            category = FigureCategory.citizen
+            max_damage = 20
+            terrain_usage = TerrainUsage.roads
+            max_roam_length = 384
+        }
+    }
+}
