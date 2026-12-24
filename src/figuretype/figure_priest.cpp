@@ -8,19 +8,6 @@
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_priest);
 
-void figure_priest::static_params::archive_load(archive arch) {
-    gods.clear();
-    for (const xstring& config : god_configs) {
-        god_params& p = gods.emplace_back();
-        (figure_static_params&)p = (const figure_static_params&)*this;
-        p.config = config;
-        p.name = p.config.c_str();
-        const bool loaded = g_config_arch.r(p.config.c_str(), p);
-        verify_no_crash_var(loaded, "Variable not exist in config: %s", p.config.c_str());
-        p.initialize();
-    }
-}
-
 figure_priest::god_params& figure_priest::static_params::add_god(const xstring& config) {
     god_params& p = gods.emplace_back();
     (figure_static_params&)p = (const figure_static_params&)*this;

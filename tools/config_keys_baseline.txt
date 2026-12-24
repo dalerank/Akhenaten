@@ -146,7 +146,6 @@ unknown | figure_egyptian_transport_ship:figure_static_params.max_amount
 unknown | figure_egyptian_war_ship:figure_static_params.max_amount
 unknown | figure_enemy_transport_generic:figure_static_params.max_amount
 unknown | figure_enemy_warship_generic:figure_static_params.max_amount
-unknown | figure_funeral_walker:figure_static_params.max_amount
 unknown | figure_hittite_archer:figure_static_params.max_amount
 unknown | figure_hittite_chariot:figure_static_params.max_amount
 unknown | figure_hittite_spearman:figure_static_params.max_amount
@@ -180,7 +179,6 @@ unknown | figure_persian_chariot:figure_static_params.max_amount
 unknown | figure_persian_spearman:figure_static_params.max_amount
 unknown | figure_persian_transport_ship:figure_static_params.max_amount
 unknown | figure_persian_war_ship:figure_static_params.max_amount
-unknown | figure_pharaoh:figure_static_params.max_amount
 unknown | figure_phoenician_chariot:figure_static_params.max_amount
 unknown | figure_phoenician_spearman:figure_static_params.max_amount
 unknown | figure_phoenician_swordman:figure_static_params.max_amount
@@ -196,7 +194,6 @@ unknown | figure_seapeople_axeman:figure_static_params.max_amount
 unknown | figure_seapeople_chariot:figure_static_params.max_amount
 unknown | figure_seapeople_transport_ship:figure_static_params.max_amount
 unknown | figure_seapeople_war_ship:figure_static_params.max_amount
-unknown | figure_tomb_robber:figure_static_params.max_amount
 unknown | figure_tower_sentry:figure_static_params.max_amount
 unknown | file_dialog_delete:ui::widget.error_flash_start_ms
 unknown | file_dialog_delete:ui::widget.show_filename

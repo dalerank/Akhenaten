@@ -282,37 +282,42 @@
         </details>
 
         <details>
-          <summary>Architect figure — <span class="file-ref">figures.js</span> / <span class="file-ref">figure_architector.cpp</span></summary>
+          <summary>Architect figure — <span class="file-ref">src/scripts/das/figures/architect_walker.das</span> / <span class="file-ref">figure_architector.cpp</span></summary>
           <div class="details-body">
-<pre><span class="kw">figure_architector</span> {
-    <span class="kw">animations</span> {
-        _pack      { pack:<span class="str">PACK_SPR_MAIN</span> }
-        walk       { id:<span class="num">4</span>,  max_frames:<span class="num">12</span> }
-        death      { id:<span class="num">5</span>,  max_frames:<span class="num">8</span>, loop:<span class="kw">false</span> }
-        work_ground { id:<span class="num">49</span>, max_frames:<span class="num">6</span> }
-        work_stand  { id:<span class="num">50</span>, max_frames:<span class="num">6</span> }
-        big_image  { pack:<span class="str">PACK_UNLOADED</span>, id:<span class="num">25</span>, offset:<span class="str">FIGURE_ARCHITECT</span> }
+<pre>[figure(type=architect)]
+<span class="kw">struct</span> <span class="fn">ArchitectWalker</span> : ServiceWalker {
+    <span class="kw">function</span> <span class="fn">config</span>(<span class="kw">var</span> p : figure_architector_static_params) {
+        <span class="kw">with</span> (p) {
+            overlay = Overlay.damage
+            animations.walk = Anim(pack = Pack.spr_main, id = <span class="num">4</span>, max_frames = <span class="num">12</span>)
+            animations.death = Anim(pack = Pack.spr_main, id = <span class="num">5</span>, max_frames = <span class="num">8</span>, loop = <span class="kw">false</span>)
+            animations.work_ground = Anim(pack = Pack.spr_main, id = <span class="num">49</span>, max_frames = <span class="num">6</span>)
+            animations.work_stand = Anim(pack = Pack.spr_main, id = <span class="num">50</span>, max_frames = <span class="num">6</span>)
+            animations.big_image = Anim(pack = Pack.unloaded, id = <span class="num">25</span>, offset = int(FigureType.architect))
+            sounds.engineer_extreme_damage_level = Sound(file = <span class="str">"engineer_e01.wav"</span>, text = <span class="str">"#engineer_extreme_damage_level"</span>)
+            sounds.engineer_i_am_works = Sound(file = <span class="str">"engineer_e02.wav"</span>, text = <span class="str">"#engineer_i_am_works"</span>)
+            sounds.engineer_high_damage_level = Sound(file = <span class="str">"engineer_g01.wav"</span>, text = <span class="str">"#engineer_high_damage_level"</span>)
+            sounds.engineer_no_food_in_city = Sound(file = <span class="str">"engineer_g02.wav"</span>, text = <span class="str">"#engineer_no_food_in_city"</span>)
+            sounds.engineer_city_not_safety = Sound(file = <span class="str">"engineer_g03.wav"</span>, text = <span class="str">"#engineer_city_not_safety"</span>)
+            sounds.engineer_need_more_workers = Sound(file = <span class="str">"engineer_g04.wav"</span>, text = <span class="str">"#engineer_need_more_workers"</span>)
+            sounds.engineer_gods_are_angry = Sound(file = <span class="str">"engineer_g05.wav"</span>, text = <span class="str">"#engineer_gods_are_angry"</span>)
+            sounds.engineer_city_has_bad_reputation = Sound(file = <span class="str">"engineer_g06.wav"</span>, text = <span class="str">"#engineer_city_has_bad_reputation"</span>)
+            sounds.engineer_city_is_good = Sound(file = <span class="str">"engineer_g07.wav"</span>, text = <span class="str">"#engineer_city_is_good"</span>)
+            sounds.engineer_low_entertainment = Sound(file = <span class="str">"engineer_g08.wav"</span>, text = <span class="str">"#engineer_low_entertainment"</span>)
+            sounds.engineer_city_is_bad = Sound(file = <span class="str">"engineer_g09.wav"</span>, text = <span class="str">"#engineer_city_is_bad"</span>)
+            sounds.engineer_city_is_amazing = Sound(file = <span class="str">"engineer_g10.wav"</span>, text = <span class="str">"#engineer_city_is_amazing"</span>)
+            category = FigureCategory.citizen
+            max_damage = <span class="num">20</span>
+            terrain_usage = TerrainUsage.roads
+            max_service_buildings = <span class="num">100</span>
+            max_roam_length = <span class="num">640</span>
+            permission = Permission.maintenance
+            effect_radius = <span class="num">2</span>
+            risk_reduction_strength = <span class="num">100</span>
+            risk_reduction_amount = <span class="num">100</span>
+            record_path = <span class="kw">true</span>
+        }
     }
-    <span class="kw">sounds</span> {
-        engineer_extreme_damage_level  { sound:<span class="str">"engineer_e01.wav"</span> }
-        engineer_i_am_works            { sound:<span class="str">"engineer_e02.wav"</span> }
-        engineer_high_damage_level     { sound:<span class="str">"engineer_g01.wav"</span> }
-        engineer_no_food_in_city       { sound:<span class="str">"engineer_g02.wav"</span> }
-        engineer_city_not_safety       { sound:<span class="str">"engineer_g03.wav"</span> }
-        engineer_need_more_workers     { sound:<span class="str">"engineer_g04.wav"</span> }
-        engineer_gods_are_angry        { sound:<span class="str">"engineer_g05.wav"</span> }
-        engineer_city_has_bad_reputation { sound:<span class="str">"engineer_g06.wav"</span> }
-        engineer_city_is_good          { sound:<span class="str">"engineer_g07.wav"</span> }
-        engineer_low_entertainment     { sound:<span class="str">"engineer_g08.wav"</span> }
-        engineer_city_is_bad           { sound:<span class="str">"engineer_g09.wav"</span> }
-        engineer_city_is_amazing       { sound:<span class="str">"engineer_g10.wav"</span> }
-    }
-    category         : figure_category_citizen
-    max_damage       : <span class="num">20</span>
-    terrain_usage    : <span class="str">TERRAIN_USAGE_ROADS</span>
-    max_roam_length  : <span class="num">640</span>
-    max_service_buildings : <span class="num">100</span>
-    permission       : epermission_maintenance
 }</pre>
             <p><code>provide_service()</code> in <span class="file-ref">figure_architector.cpp</span> iterates a grid area around the architect's current tile and reduces <code>collapse_risk</code> on every building found — either completely (<code>risk_reduction ≥ 100</code>) or as a percentage. <code>phrase_key()</code> picks a situation sound based on city state (damage levels, sentiment, food, labour).</p>
           </div>

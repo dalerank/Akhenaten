@@ -64,7 +64,7 @@ function run_test() {
     }
     __test_figure_provide_service(arch)
     var after = hut_b.collapse_risk | 0
-    var amount = (figure_architector.risk_reduction_amount | 0) || 100
+    var amount = __figure_get_static_params_property(FIGURE_ARCHITECT, 'risk_reduction_amount')
     var expect = 250 - amount
     if (expect < 0) {
         expect = 0

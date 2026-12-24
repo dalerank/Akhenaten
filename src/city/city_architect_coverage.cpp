@@ -7,12 +7,15 @@
 #include "core/profiler.h"
 #include "core/thread_pools.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "game/sim_schedule.h"
 #include "game/simulation.h"
 #include "grid/grid.h"
 #include "io/chunk_serializer.h"
 
 #include <algorithm>
+
+static das_config_table_of<architect_coverage_config_t> coverage_table("city_architect_coverage");
 
 city_architect_coverage_t& city_architect_coverage() {
     return xvalue<city_architect_coverage_t>::ref();
@@ -35,9 +38,7 @@ void ANK_REGISTER_APPLICATION_MODULE(register_architect_coverage_system) {
 }
 
 void city_architect_coverage_t::reload_config() {
-    _config = {};
-    const bool ok = g_config_arch.r("city_architect_coverage", _config);
-    verify_no_crash_var(ok, "Variable not exist in config: %s", "city_architect_coverage");
+    coverage_table.load(coverage_table.name, _config);
     _config.full_value = std::clamp(_config.full_value, 0, 255);
 }
 

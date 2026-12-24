@@ -202,7 +202,7 @@ void figure_carpenter::figure_action() {
             } else if (b_dest->dcast_monument()) {
                 advance_action(ACTION_2_CARPENTER_WORK);
             } else {
-                advance_action(ACTION_3_CARPENTER_RETURN);
+                advance_action(ACTION_3_CARPENTER_RETURN_HOME);
             }
         }
         break;
@@ -214,8 +214,8 @@ void figure_carpenter::figure_action() {
         // OG: mode 1 claims via needs_ramp / worker_figure_id. Mode 0 is remake
         // timber climb when no ramp part was claimed at assign.
         const int climb_mode = rd.ramp_part_bid ? 1 : 0;
-        pyramid_figure_walk_on_ramp(id(), climb_mode, ACTION_3_CARPENTER_RETURN, ACTION_2_CARPENTER_WORK);
-        if (action_state() == ACTION_3_CARPENTER_RETURN && rd.ramp_part_bid) {
+        pyramid_figure_walk_on_ramp(id(), climb_mode, ACTION_3_CARPENTER_RETURN_HOME, ACTION_2_CARPENTER_WORK);
+        if (action_state() == ACTION_3_CARPENTER_RETURN_HOME && rd.ramp_part_bid) {
             if (auto* ps = pyramid_part_state_get(rd.ramp_part_bid)) {
                 if (ps->worker_figure_id == id()) {
                     ps->worker_figure_id = 0;
@@ -246,7 +246,7 @@ void figure_carpenter::figure_action() {
             base.set_flag(e_figure_flag_invisible);
             if (sphinx->work_tick(base)) {
                 base.set_flag(e_figure_flag_invisible, false);
-                advance_action(ACTION_3_CARPENTER_RETURN);
+                advance_action(ACTION_3_CARPENTER_RETURN_HOME);
             }
             break;
         }
@@ -256,7 +256,7 @@ void figure_carpenter::figure_action() {
             if (abu->work_tick(base)) {
                 base.set_flag(e_figure_flag_invisible, false);
                 abu->remove_worker(id());
-                advance_action(ACTION_3_CARPENTER_RETURN);
+                advance_action(ACTION_3_CARPENTER_RETURN_HOME);
             }
             break;
         }
@@ -266,7 +266,7 @@ void figure_carpenter::figure_action() {
             if (lighthouse->work_tick(base)) {
                 base.set_flag(e_figure_flag_invisible, false);
                 lighthouse->remove_worker(id());
-                advance_action(ACTION_3_CARPENTER_RETURN);
+                advance_action(ACTION_3_CARPENTER_RETURN_HOME);
             }
             break;
         }
@@ -275,7 +275,7 @@ void figure_carpenter::figure_action() {
             base.set_flag(e_figure_flag_invisible);
             if (cae->work_tick(base)) {
                 base.set_flag(e_figure_flag_invisible, false);
-                advance_action(ACTION_3_CARPENTER_RETURN);
+                advance_action(ACTION_3_CARPENTER_RETURN_HOME);
             }
             break;
         }
@@ -287,7 +287,7 @@ void figure_carpenter::figure_action() {
                 if (auto *mon = worked->dcast_monument()) {
                     mon->remove_worker(id());
                 }
-                advance_action(ACTION_3_CARPENTER_RETURN);
+                advance_action(ACTION_3_CARPENTER_RETURN_HOME);
             }
             break;
         }
@@ -314,7 +314,7 @@ void figure_carpenter::figure_action() {
                 if (auto *mon = worked->dcast_monument()) {
                     mon->remove_worker(id());
                 }
-                advance_action(ACTION_3_CARPENTER_RETURN);
+                advance_action(ACTION_3_CARPENTER_RETURN_HOME);
             }
             break;
         }
@@ -333,7 +333,7 @@ void figure_carpenter::figure_action() {
                     ps->worker_figure_id = 0;
                 }
                 rd.ramp_part_bid = 0;
-                advance_action(ACTION_3_CARPENTER_RETURN);
+                advance_action(ACTION_3_CARPENTER_RETURN_HOME);
                 break;
             }
             base.wait_ticks++;
@@ -343,7 +343,7 @@ void figure_carpenter::figure_action() {
             pyramid_engine_build_ramp(rd.ramp_part_bid);
             ps->worker_figure_id = 0;
             rd.ramp_part_bid = 0;
-            advance_action(ACTION_3_CARPENTER_RETURN);
+            advance_action(ACTION_3_CARPENTER_RETURN_HOME);
             break;
         }
 
@@ -359,7 +359,7 @@ void figure_carpenter::figure_action() {
             if (auto statue = smart_cast<building_statue>(worked)) {
                 statue->set_service(100);
             }
-            advance_action(ACTION_3_CARPENTER_RETURN);
+            advance_action(ACTION_3_CARPENTER_RETURN_HOME);
             break;
         }
 
@@ -385,11 +385,11 @@ void figure_carpenter::figure_action() {
             break;
         }
 
-        advance_action(ACTION_3_CARPENTER_RETURN);
+        advance_action(ACTION_3_CARPENTER_RETURN_HOME);
         break;
     }
 
-    case ACTION_3_CARPENTER_RETURN:
+    case ACTION_3_CARPENTER_RETURN_HOME:
         // OG return_and_disappear with destination still at the work site:
         // arrival / lost / reroute all end the figure where it stands.
         poof();
@@ -397,7 +397,7 @@ void figure_carpenter::figure_action() {
 
     case ACTION_5_CARPENTER_GO_TO_GUILD_ROAD:
         // OG TERRAIN_USAGE_ROADS_OR_MONUMENT → remake ANY.
-        if (do_goto(base.destination_tile, TERRAIN_USAGE_ANY, -1, ACTION_3_CARPENTER_RETURN)) {
+        if (do_goto(base.destination_tile, TERRAIN_USAGE_ANY, -1, ACTION_3_CARPENTER_RETURN_HOME)) {
             base.wait_ticks = 0;
             base.set_flag(e_figure_flag_invisible);
             advance_action(ACTION_0_CARPENTER_ROAM);
@@ -452,7 +452,7 @@ void figure_carpenter::update_animation() {
         break;
 
     case ACTION_1_CARPENTER_GO_TO_SITE:
-    case ACTION_3_CARPENTER_RETURN:
+    case ACTION_3_CARPENTER_RETURN_HOME:
     case ACTION_5_CARPENTER_GO_TO_GUILD_ROAD:
         image_set_animation(animkeys().walk);
         break;

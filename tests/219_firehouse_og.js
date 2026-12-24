@@ -38,8 +38,9 @@ function run_test() {
     if ((__test_figure_type_max_roam(FIGURE_FIREMAN) | 0) !== 640) {
         return test219_fail('fireman max_roam want 640')
     }
-    if ((figure_fireman.fire_detection_distance | 0) !== 25) {
-        return test219_fail('fire_detection_distance want 25 got ' + figure_fireman.fire_detection_distance)
+    var detection = __figure_get_static_params_property(FIGURE_FIREMAN, 'fire_detection_distance')
+    if (detection !== 25) {
+        return test219_fail('fire_detection_distance want 25 got ' + detection)
     }
     __log_marker('firehouse_og_config_ok')
 
@@ -60,7 +61,7 @@ function run_test() {
     }
     __test_figure_provide_service(fireman)
     var after = hut_b.fire_risk | 0
-    var amount = (figure_fireman.risk_reduction_amount | 0) || 100
+    var amount = __figure_get_static_params_property(FIGURE_FIREMAN, 'risk_reduction_amount')
     var expect = 250 - amount
     if (expect < 0) {
         expect = 0
