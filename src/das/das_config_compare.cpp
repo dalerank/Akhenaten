@@ -116,6 +116,8 @@ namespace {
                 compare_list(((const int_dcy*)a)->value, ((const int_dcy*)b)->value, path);
             } else if (type == typeid(int8_dcy)) {
                 compare_list(((const int8_dcy*)a)->value, ((const int8_dcy*)b)->value, path);
+            } else if (type == typeid(int16_dcy)) {
+                compare_list(((const int16_dcy*)a)->value, ((const int16_dcy*)b)->value, path);
             } else if (type == typeid(int8_list)) {
                 compare_list(*(const int8_list*)a, *(const int8_list*)b, path);
             } else if (type == typeid(figure_type_list)) {

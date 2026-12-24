@@ -31,8 +31,8 @@ struct model_house {
     int8_dcy crime_risk_base;
 
     //
-    int8_dcy prosperity;           /**< Prosperity contribution */
-    int8_dcy max_people;           /**< Maximum people per tile (medium insula and lower) or per house (large insula and up) */
+    int16_dcy prosperity; /**< Prosperity contribution */
+    int16_dcy max_people; /**< Maximum people per tile (medium insula and lower) or per house (large insula and up) */
     int8_dcy tax_multiplier;       /**< Tax rate multiplier */
 
     // pharaoh

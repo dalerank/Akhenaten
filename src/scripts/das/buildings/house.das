@@ -7,6 +7,10 @@ function every(var list : int8_dcy; value : int) {
     list.set(value, value, value, value, value)
 }
 
+function every(var list : int16_dcy; value : int) {
+    list.set(value, value, value, value, value)
+}
+
 struct House : BuildingBase {
     function house_config(var p : building_static_params) {
         with (p) {

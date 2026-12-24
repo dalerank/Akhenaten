@@ -31,6 +31,7 @@ MAKE_TYPE_FACTORY(xstring, xstring);
 MAKE_TYPE_FACTORY(vec2i, vec2i);
 MAKE_TYPE_FACTORY(int_dcy, int_dcy);
 MAKE_TYPE_FACTORY(int8_dcy, int8_dcy);
+MAKE_TYPE_FACTORY(int16_dcy, int16_dcy);
 MAKE_TYPE_FACTORY(int8_list, int8_list);
 MAKE_TYPE_FACTORY(figure_type_list, figure_type_list);
 MAKE_TYPE_FACTORY(corpse_frame_list, corpse_frame_list);
@@ -65,6 +66,7 @@ namespace {
 
         static svector<int, 5>& values(int_dcy& d) { return d.value; }
         static svector<int8_t, 5>& values(int8_dcy& d) { return d.value; }
+        static svector<int16_t, 5>& values(int16_dcy& d) { return d.value; }
         static int32_t int8_dcy_get(const int8_dcy& d) { return d.get(); }
 
         template <typename C>
@@ -180,6 +182,10 @@ namespace das {
 
     struct Int8DcyAnnotation : ManagedStructureAnnotation<int8_dcy, false, false> {
         Int8DcyAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("int8_dcy", ml) {}
+    };
+
+    struct Int16DcyAnnotation : ManagedStructureAnnotation<int16_dcy, false, false> {
+        Int16DcyAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("int16_dcy", ml) {}
     };
 
     struct Int8ListAnnotation : ManagedStructureAnnotation<int8_list, false, false> {
@@ -335,6 +341,7 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_custom<vec2i, Vec2iAnnotation>();
     types.add_custom<int_dcy, IntDcyAnnotation>();
     types.add_custom<int8_dcy, Int8DcyAnnotation>();
+    types.add_custom<int16_dcy, Int16DcyAnnotation>();
     types.add_custom<int8_list, Int8ListAnnotation>();
     types.add_custom<figure_type_list, FigureTypeListAnnotation>();
     types.add_custom<corpse_frame_list, CorpseFrameListAnnotation>();
@@ -382,6 +389,7 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_list_setters<int_dcy, 5>(module, lib);
     add_list_setters<int8_list, 6>(module, lib);
     add_list_setters<int8_dcy, 5>(module, lib);
+    add_list_setters<int16_dcy, 5>(module, lib);
     addExtern<DAS_BIND_FUN(das_config_bindings::int8_dcy_get)>(module, lib, "get", SideEffects::accessExternal,
       "das_config_bindings::int8_dcy_get")
       ->args({"value"});
