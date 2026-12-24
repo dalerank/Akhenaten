@@ -441,11 +441,6 @@ void building_impl::draw_overlay_anims(painter& ctx, vec2i point, color color_ma
     }
 }
 
-void building_impl::draw_usable_paths(painter &ctx) {
-    (void)ctx;
-    es(__func__);
-}
-
 bool building_impl::is_enemies_nearby() const {
     if (city_figures().total_invading_enemies() > 0) {
         if (map_enemy_strength_get(base.tile) > 0) {

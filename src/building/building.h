@@ -410,8 +410,6 @@ public:
 
     int mothball_toggle();
 
-    void draw_usable_paths(painter &ctx);
-
     int worker_percentage() const;
     bool workshop_has_resources();
 

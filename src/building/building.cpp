@@ -512,10 +512,6 @@ bool building::is_monument() const {
     }
 }
 
-void building::draw_usable_paths(painter &ctx) {
-    dcast()->draw_usable_paths(ctx);
-}
-
 int building::stored_amount(e_resource res) const {
     building *b = (building *)this;
     return b->dcast()->stored_amount(res);
