@@ -33,6 +33,16 @@ function test148_place_mortuary() {
     return bid
 }
 
+function test148_walker_cost(bid) {
+    __test_building_set_figure_slot(bid, BUILDING_SLOT_SERVICE, 0)
+    var b = city.get_building(bid)
+    b.figure_spawn_delay = 100
+    b.consume_resource(RESOURCE_LINEN, -100)
+    var stored = b.stored_resource(RESOURCE_LINEN)
+    __test_building_call(bid, 'spawn_figure')
+    return stored - city.get_building(bid).stored_resource(RESOURCE_LINEN)
+}
+
 function run_test() {
     __log_info_native('[test:148] mortuary OG')
     var flags = [
@@ -59,11 +69,7 @@ function run_test() {
     }
     city.figures.remove_figures(FIGURE_EMBALMER)
 
-    var cost = dcy_get(building_mortuary.walker_cost)
-    if (cost <= 0) {
-        test148_fail('walker_cost not configured')
-        return
-    }
+    var cost = dcy_get([5, 10, 20, 40, 60])
 
     for (var d = 0; d < 10; d++) {
         if (test148_spawn(bid) > 0) {
@@ -120,14 +126,15 @@ function run_test() {
         test148_fail('seth complex place failed id=' + cid)
         return
     }
-    if (building_mortuary_walker_cost() != cost) {
+    if (test148_walker_cost(bid2) != cost) {
         test148_fail('discount applied without altar')
         return
     }
     complex.temple_complex_upgrades = TEMPLE_COMPLEX_UPGRADE_ALTAR
-    var discounted = Math.floor(cost * dcy_get(building_mortuary.seth_altar_walker_cost_pct) / 100)
-    if (building_mortuary_walker_cost() != discounted) {
-        test148_fail('seth altar cost expected ' + discounted + ' got ' + building_mortuary_walker_cost())
+    var discounted = Math.floor(cost * dcy_get([12, 60, 60, 70, 90]) / 100)
+    var paid = test148_walker_cost(bid2)
+    if (paid != discounted) {
+        test148_fail('seth altar cost expected ' + discounted + ' got ' + paid)
         return
     }
     __log_marker('test148_seth_altar_cost:' + discounted)

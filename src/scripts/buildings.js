@@ -58,7 +58,6 @@ import building.recruiter
 import building.military_academy
 import building.education
 import building.academy
-import building.physician
 import building.scribal_school
 import building.palace
 import building.village_palace
@@ -111,8 +110,6 @@ import building.limestone_quarry
 import building.granite_quarry
 import building.granary
 import building.storage_yard
-import building.health
-import building.mortuary
 import building.architect_post
 import building.courthouse
 import building.garden

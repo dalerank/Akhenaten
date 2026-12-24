@@ -42,7 +42,6 @@ unknown | building_chariots_workshop:building_static_params.info_advisors
 unknown | building_chariots_workshop:building_static_params.type
 unknown | building_city_palace:building_static_params.type
 unknown | building_courthouse:building_static_params.type
-unknown | building_dentist:building_static_params.spawn_delays
 unknown | building_firehouse:building_static_params.type
 unknown | building_granite_quarry:building_static_params.type
 unknown | building_hunting_lodge:building_static_params.hunter_by_climate
@@ -70,15 +69,10 @@ unknown | building_military_academy_3:building_static_params.type
 unknown | building_mine_copper:building_static_params.type
 unknown | building_mine_gems:building_static_params.type
 unknown | building_mine_gold:building_static_params.type
-unknown | building_mortuary:building_static_params.seth_altar_walker_cost_pct
-unknown | building_mortuary:building_static_params.spawn_delays
-unknown | building_mortuary:building_static_params.walker_cost
 unknown | building_paint_workshop:building_static_params.info_advisors
 unknown | building_paint_workshop:building_static_params.type
 unknown | building_papyrus_maker:building_static_params.info_advisors
 unknown | building_papyrus_maker:building_static_params.type
-unknown | building_physician:building_static_params.spawn_delays
-unknown | building_physician:building_static_params.type
 unknown | building_pottery:building_static_params.info_advisors
 unknown | building_pottery:building_static_params.type
 unknown | building_road:building_static_params.show_in_debug
