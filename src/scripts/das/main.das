@@ -110,4 +110,5 @@ require buildings/industry_office
 require buildings/bridges
 require buildings/water_lift
 require buildings/dike
+require buildings/guilds
 require console_commands
