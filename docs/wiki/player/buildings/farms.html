@@ -470,7 +470,8 @@ d.ready_production = d.progress * farm_fertility / <span class="num">100</span>;
         <details>
           <summary>Worker animation — <code>src/building/building_farm.cpp</code></summary>
           <div class="details-body">
-            <p>Only floodplain farms show a worker, as in the original. They use <code>building_farm::floodplain_worker_pose()</code> in <span class="file-ref">src/building/building_farm.cpp</span>: seeding in the middle of the field below progress 400, then tiling across the 9 tiles, and harvesting when the flood is imminent.</p>
+            <p>Meadow farms use <code>building_farm::meadow_worker_pose()</code>: the worker stands on the tile whose crop is growing and moves to the next of the 5 tiles every 400 progress. On each tile it tills first and sows from the middle on; at full progress it harvests on the last tile. The original draws no worker on meadow farms.</p>
+            <p>Floodplain farms use <code>building_farm::floodplain_worker_pose()</code> in <span class="file-ref">src/building/building_farm.cpp</span>: seeding in the middle of the field below progress 400, then tiling across the 9 tiles, and harvesting when the flood is imminent.</p>
           </div>
         </details>
 

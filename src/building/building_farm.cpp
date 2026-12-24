@@ -107,15 +107,19 @@ void building_farm::draw_farm_worker(painter &ctx, int direction, int action, ve
     command.mask = color_mask;
 }
 
+// Layout follows terrain (not building type). Offset tables SoT = tile_offsets of the
+// canonical grain farms.
+const building_farm::farm_params_t& building_farm::field_layout(tile2i tile) {
+    if (map_terrain_is(tile, TERRAIN_FLOODPLAIN)) {
+        return building_farm_grain::current_params();
+    }
+    return building_meadow_farm_grain::current_params();
+}
+
 void building_farm::draw_crops(painter &ctx, e_building_type type, int progress, tile2i tile, vec2i point, color color_mask) {
     int image_crops = get_crops_image(type, 0);
 
-    // Layout follows terrain (not building type). Offset tables SoT = tile_offsets of the
-    // canonical grain farms — cast to shared farm_params_t so ?: branches share one type.
-    const farm_params_t &layout = map_terrain_is(tile, TERRAIN_FLOODPLAIN)
-        ? static_cast<const farm_params_t &>(building_farm_grain::current_params())
-        : static_cast<const farm_params_t &>(building_meadow_farm_grain::current_params());
-    const auto &offsets = layout.tile_offsets;
+    const auto& offsets = field_layout(tile).tile_offsets;
     if (offsets.empty()) {
         return;
     }
@@ -137,13 +141,32 @@ bool building_farm::requested_workers() const {
 }
 
 void building_farm::draw_workers(painter &ctx, building *b, tile2i tile, vec2i pos) {
-    if (b->num_workers == 0 || !b->is_floodplain_farm() || city_plagues().locusts_countdown > 0) {
+    if (b->num_workers == 0 || city_plagues().locusts_countdown > 0) {
+        return;
+    }
+
+    const auto& offsets = field_layout(b->tile).tile_offsets;
+    const worker_pose pose = b->is_floodplain_farm() ? floodplain_worker_pose() : meadow_worker_pose();
+    if (pose.slot < 0 || pose.slot >= (int)offsets.size()) {
         return;
     }
 
     pos += {30, -15};
-    const worker_pose pose = floodplain_worker_pose();
-    draw_farm_worker(ctx, pose.direction, pose.action, farm_params().tile_coord(pos, pose.slot % 3, pose.slot / 3));
+    draw_farm_worker(ctx, pose.direction, pose.action, pos + offsets[pose.slot]);
+}
+
+building_farm::worker_pose building_farm::meadow_worker_pose() const {
+    const int slots = (int)field_layout(base.tile).tile_offsets.size();
+    const int progress_max = std::max<int>(base.progress_max, 1);
+    const int walked = base.progress * slots;
+    const int slot = std::min(walked / progress_max, slots - 1);
+    const int direction = (map_random_get(base.tile.grid_offset()) + slot) % 8;
+    if (base.progress >= progress_max) {
+        return {e_farm_worker_harvesting, slot, direction};
+    }
+
+    const bool sown = walked % progress_max >= progress_max / 2;
+    return {sown ? e_farm_worker_seeding : e_farm_worker_tiling, slot, direction};
 }
 
 building_farm::worker_pose building_farm::floodplain_worker_pose() const {
@@ -158,7 +181,7 @@ building_farm::worker_pose building_farm::floodplain_worker_pose() const {
         return {e_farm_worker_harvesting, slot, map_random_get(grid_offset) % 7};
     }
 
-    const int slots = (int)farm_params().tile_offsets.size();
+    const int slots = (int)field_layout(base.tile).tile_offsets.size();
     const int slot = (int)((double)progress / (base.progress_max + 1) * slots);
     return {e_farm_worker_tiling, slot, (map_random_get(grid_offset) + slot) % 7};
 }

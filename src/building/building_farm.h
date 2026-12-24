@@ -21,11 +21,6 @@ public:
     struct farm_params_t {
         svector<e_month, 2> month_harvest;
         svector<vec2i, 16> tile_offsets;
-
-        vec2i tile_coord(vec2i pos, int tile_x, int tile_y) const {
-            int tile_id = 3 * abs(tile_y) + abs(tile_x);
-            return pos + tile_offsets[tile_id];
-        }
     };
 
     struct runtime_data_t : public no_copy_assignment {
@@ -83,6 +78,8 @@ public:
         int direction;
     };
     worker_pose floodplain_worker_pose() const;
+    worker_pose meadow_worker_pose() const;
+    static const farm_params_t& field_layout(tile2i tile);
     bool time_to_deliver(bool floodplains, int resource_id = 0);
     e_month next_harvest_month() const;
     int expected_produce();
