@@ -1,6 +1,7 @@
 #pragma once
 
 #include "building/building_type.h"
+#include "core/archive.h"
 #include "core/bstring.h"
 #include "figure/figure_type.h"
 
@@ -79,6 +80,17 @@ enum e_das_load : uint8_t {
 
 struct das_game_t;
 
+struct das_config_table {
+    pcstr name;
+    const config_reflect::struct_info* (*type)();
+    const void* (*das_values)(pcstr name);
+    const void* (*script_values)(pcstr name);
+    const das_config_table* next;
+
+    static inline const das_config_table* tail = nullptr;
+    static const das_config_table* find(pcstr name);
+};
+
 struct das_vm_t {
     e_das_load init(pcstr scripts_folder);
     const std::string& load_error() const { return error; }
@@ -93,6 +105,7 @@ struct das_vm_t {
     void building_planner_needs(e_building_type type, building_planner_need_rule& needs);
     bool has_figure_config(e_figure_type type) const;
     bool figure_config(e_figure_type type, figure_static_params& params);
+    bool config_table(pcstr name, void* table);
     bool building_preview(e_das_building_hook hook, e_building_type type, das_planner_preview& preview);
     int config_compare(pcstr name);
     int run_file(pcstr path);
@@ -104,3 +117,38 @@ private:
 };
 
 das_vm_t& das_vm();
+
+template <typename T>
+struct das_config_table_of : das_config_table {
+    explicit das_config_table_of(pcstr table_name)
+      : das_config_table{table_name, &table_type, &read_das, &read_script, tail} {
+        tail = this;
+    }
+
+    static const config_reflect::struct_info* table_type() { return config_reflect::reflect<T>::template info<>(); }
+
+    static void load(pcstr table_name, T& table) {
+        table = T{};
+        das_vm().config_table(table_name, &table);
+    }
+
+    static const void* read_das(pcstr table_name) {
+        static T table;
+        load(table_name, table);
+        return &table;
+    }
+
+    static const void* read_script(pcstr table_name) {
+        static T table;
+        table = T{};
+        return g_config_arch.r(table_name, table) ? &table : nullptr;
+    }
+};
+
+#define DAS_CONFIG_TABLE(a)                                                          \
+    a;                                                                               \
+    static das_config_table_of<decltype(a)> ANK_CONFIG_CC1(das_table, __LINE__)(#a); \
+    ANK_DECLARE_CONFIG_ITERATOR(config_load_##a);                                    \
+    void config_load_##a() {                                                         \
+        das_config_table_of<decltype(a)>::load(#a, a);                               \
+    }

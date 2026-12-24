@@ -10,8 +10,13 @@
 #include "core/log.h"
 #include "das/das_vm.h"
 #include "figure/figure_static_params.h"
+#include "figure/formation_layout.h"
+#include "figuretype/animal_predator.h"
 #include "figuretype/figure_constable.h"
+#include "figuretype/figure_festival_priest.h"
 #include "figuretype/figure_plagued_citizen.h"
+#include "figuretype/figure_priest.h"
+#include "figuretype/figure_sled.h"
 #include "game/difficulty.h"
 
 #include <algorithm>
@@ -58,7 +63,7 @@ namespace {
         }
 
         template <typename T>
-        void compare_structs(const T& a, const T& b, const std::string& path) {
+        void compare_rows(const T& a, const T& b, const std::string& path) {
             for (size_t i = 0; i < std::max(a.size(), b.size()); i++) {
                 const std::string item = path + "[" + std::to_string(i) + "]";
                 if (i >= a.size() || i >= b.size()) {
@@ -93,7 +98,11 @@ namespace {
             }
         }
 
-        void compare_unlisted(const figure_sound_t&, const figure_sound_t&, const std::string&) {}
+        void compare_unlisted(const figure_sound_t& a, const figure_sound_t& b, const std::string& path) {
+            if (a.order != b.order) {
+                report(path + ".order", std::to_string(a.order), std::to_string(b.order));
+            }
+        }
 
         template <typename V, typename M>
         void compare_map(const M& a, const M& b, const std::string& path) {
@@ -114,6 +123,16 @@ namespace {
                     report(path + "[" + key.c_str() + "]", "missing", "present");
                 }
             }
+        }
+
+        template <typename... T>
+        bool compare_lists(const std::type_info& type, const uint8_t* a, const uint8_t* b, const std::string& path) {
+            return ((type == typeid(T) && (compare_list(*(const T*)a, *(const T*)b, path), true)) || ...);
+        }
+
+        template <typename... T>
+        bool compare_tables(const std::type_info& type, const uint8_t* a, const uint8_t* b, const std::string& path) {
+            return ((type == typeid(T) && (compare_rows(*(const T*)a, *(const T*)b, path), true)) || ...);
         }
 
         void compare_custom(const config_reflect::field_info& f, const uint8_t* a, const uint8_t* b,
@@ -149,9 +168,9 @@ namespace {
             } else if (type == typeid(figure_type_list)) {
                 compare_list(*(const figure_type_list*)a, *(const figure_type_list*)b, path);
             } else if (type == typeid(corpse_frame_list)) {
-                compare_structs(*(const corpse_frame_list*)a, *(const corpse_frame_list*)b, path);
+                compare_rows(*(const corpse_frame_list*)a, *(const corpse_frame_list*)b, path);
             } else if (type == typeid(staff_tier_list)) {
-                compare_structs(*(const staff_tier_list*)a, *(const staff_tier_list*)b, path);
+                compare_rows(*(const staff_tier_list*)a, *(const staff_tier_list*)b, path);
             } else if (type == typeid(pick_limits)) {
                 compare_list(*(const pick_limits*)a, *(const pick_limits*)b, path);
             } else if (type == typeid(animations_t)) {
@@ -160,7 +179,16 @@ namespace {
                 compare_map<building_overlay_anim>(*(const overlay_anims_t*)a, *(const overlay_anims_t*)b, path);
             } else if (type == typeid(figure_sounds_t)) {
                 compare_map<figure_sound_t>(((const figure_sounds_t*)a)->data, ((const figure_sounds_t*)b)->data, path);
-            } else {
+            } else if (
+              !compare_lists<decltype(predator_static_params::move_cycle),
+                decltype(predator_static_params::raid_non_targets), decltype(figure_priest::god_params::temples),
+                decltype(figure_festival_priest::look_t::buildings),
+                decltype(figure_festival_priest::celebrant_group_t::buildings)>(type, a, b, path)
+              && !compare_tables<decltype(figure_festival_priest::static_params::celebrant_groups),
+                decltype(figure_festival_priest::static_params::active_counts_as),
+                decltype(figure_festival_priest::static_params::looks),
+                decltype(figure_sled::static_params::resource_images), decltype(formation_layouts_t::rows)>(type, a, b,
+                path)) {
                 logs::info("[config-compare] %s%s: not compared (%s)", clsid, path.c_str(), type.name());
             }
         }
@@ -268,7 +296,38 @@ int das_vm_t::config_compare(pcstr name) {
                 cmp.compare(info, (const uint8_t*)&das_params, (const uint8_t*)js_params, "");
             }
         }
+        if (type == FIGURE_PRIEST) {
+            const auto& das_gods = ((const figure_priest::static_params&)das_params).gods;
+            const auto& js_gods = ((const figure_priest::static_params*)js_params)->gods;
+            for (size_t god = 0; god < std::max(das_gods.size(), js_gods.size()); god++) {
+                if (god >= das_gods.size() || god >= js_gods.size() || das_gods[god].config != js_gods[god].config) {
+                    cmp.report(".gods[" + std::to_string(god) + "]", "other god", "other god");
+                    continue;
+                }
+                for (const auto* info : {config_reflect::reflect<figure_static_params>::info<>(),
+                       config_reflect::reflect<figure_priest::god_params>::info<>()}) {
+                    cmp.compare(info, (const uint8_t*)&das_gods[god], (const uint8_t*)&js_gods[god],
+                      std::string(".") + das_gods[god].name);
+                }
+            }
+        }
         logs::info("[config-compare] %s: %d difference(s)", das_params.name, cmp.diffs);
+        compared++;
+        differing += cmp.diffs ? 1 : 0;
+    }
+
+    for (const das_config_table* table = das_config_table::tail; table; table = table->next) {
+        if (!all && strcmp(table->name, name)) {
+            continue;
+        }
+        const void* js_values = table->script_values(table->name);
+        if (!js_values) {
+            logs::info("[config-compare] %s: no JS config to compare with", table->name);
+            continue;
+        }
+        config_compare_t cmp{table->name};
+        cmp.compare(table->type(), (const uint8_t*)table->das_values(table->name), (const uint8_t*)js_values, "");
+        logs::info("[config-compare] %s: %d difference(s)", table->name, cmp.diffs);
         compared++;
         differing += cmp.diffs ? 1 : 0;
     }

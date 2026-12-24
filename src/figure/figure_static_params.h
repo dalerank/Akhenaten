@@ -40,7 +40,7 @@ struct figure_static_params {
     int defense_value;
     int8_t missile_defense_value;
     int8_t missile_attack_value;
-    int8_t missile_delay;
+    int16_t missile_delay;
     int8_t missile_range;
     uint16_t corpse_time_delay;
     bool render_on_flat_tiles;

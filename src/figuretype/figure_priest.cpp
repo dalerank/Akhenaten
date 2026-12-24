@@ -21,6 +21,22 @@ void figure_priest::static_params::archive_load(archive arch) {
     }
 }
 
+figure_priest::god_params& figure_priest::static_params::add_god(const xstring& config) {
+    god_params& p = gods.emplace_back();
+    (figure_static_params&)p = (const figure_static_params&)*this;
+    p.animations.data.clear();
+    p.config = config;
+    p.name = p.config.c_str();
+    return p;
+}
+
+void figure_priest::static_params::archive_init() {
+    for (god_params& p : gods) {
+        p.script_loaded();
+        p.initialize();
+    }
+}
+
 const figure_priest::god_params* figure_priest::god_of(const building* temple) {
     if (!temple) {
         return nullptr;

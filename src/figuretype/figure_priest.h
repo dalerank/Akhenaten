@@ -20,6 +20,8 @@ public:
         svector<god_params, MAX_GODS> gods;
 
         void archive_load(archive arch);
+        void archive_init();
+        god_params& add_god(const xstring& config);
     } FIGURE_STATIC_DATA_T;
 
     virtual figure_priest* dcast_priest() override { return this; }

@@ -1,29 +1,31 @@
-// Formation layout spots come from formation_layouts in figures.js: 16 layouts in order, 16 spots each,
-// OG herd spots 11 (0,3) and 15 (-3,2), chariot double-line spots twice the infantry gaps.
+// Formation layout spots: the second spot of each of the 16 layouts in order, OG herd spots 11 (0,3) and 15 (-3,2),
+// chariot double-line spots twice the infantry gaps.
+
+var SECOND_SPOTS = [
+    [1, 0], [0, 1], [0, -1], [2, 0], [0, -2], [0, -1], [1, 0], [1, 0],
+    [1, -1], [2, 1], [0, 0], [2, 0], [1, 0], [1, 0], [1, 0], [1, 0]
+]
+
+function t452_spot(packed) {
+    return [packed >> 16, (packed << 16) >> 16]
+}
 
 function t452_check() {
-    var rows = formation_layouts
-    if (!rows || rows.length != 16) {
-        return '16 layouts expected, got ' + (rows ? rows.length : 'none')
-    }
-    for (var i = 0; i < rows.length; i++) {
-        if (rows[i].layout != i || !rows[i].hint || !rows[i].spots || rows[i].spots.length != 16) {
-            return 'layout row ' + i + ' says layout ' + rows[i].layout
+    for (var i = 0; i < SECOND_SPOTS.length; i++) {
+        var spot = t452_spot(__test_formation_layout_position(i, 1))
+        if (spot[0] != SECOND_SPOTS[i][0] || spot[1] != SECOND_SPOTS[i][1]) {
+            return 'layout ' + i + ' spot 1 = ' + spot
         }
     }
-    var herd = rows[FORMATION_HERD].spots
-    if (herd[11][0] != 0 || herd[11][1] != 3 || herd[15][0] != -3 || herd[15][1] != 2) {
-        return 'herd spots 11/15: ' + herd[11] + ' / ' + herd[15]
+    var herd11 = t452_spot(__test_formation_layout_position(FORMATION_HERD, 11))
+    var herd15 = t452_spot(__test_formation_layout_position(FORMATION_HERD, 15))
+    if (herd11[0] != 0 || herd11[1] != 3 || herd15[0] != -3 || herd15[1] != 2) {
+        return 'herd spots 11/15: ' + herd11 + ' / ' + herd15
     }
-    var dl1 = rows[FORMATION_DOUBLE_LINE_1]
-    if (!dl1.chariot_spots || dl1.chariot_spots.length != 16 || dl1.chariot_spots[2][0] != 2 * dl1.spots[2][0]) {
-        return 'chariot double line 1 spots'
-    }
-    var packed = __test_formation_layout_position(FORMATION_HERD, 15)
-    var px = packed >> 16
-    var py = (packed << 16) >> 16
-    if (px != -3 || py != 2) {
-        return 'formation_layout_position(herd, 15) = ' + px + ',' + py
+    var infantry = t452_spot(__test_formation_figure_position(FIGURE_INFANTRY, FORMATION_DOUBLE_LINE_1, 2))
+    var chariot = t452_spot(__test_formation_figure_position(FIGURE_FCHARIOTEER, FORMATION_DOUBLE_LINE_1, 2))
+    if (infantry[0] != -1 || chariot[0] != 2 * infantry[0]) {
+        return 'double line 1 spot 2: infantry ' + infantry + ' chariot ' + chariot
     }
     return ''
 }

@@ -14,6 +14,7 @@
 #include <array>
 #include <chrono>
 #include <cstring>
+#include <map>
 #include <set>
 #include <string>
 
@@ -219,6 +220,7 @@ struct das_game_t {
         hook_t hook;
     };
     std::vector<console_command_t> console_commands;
+    std::map<std::string, hook_t> config_tables;
     int depth = 0;
 
     bool load(pcstr scripts_folder) {
@@ -237,6 +239,10 @@ struct das_game_t {
             for (const das::AnnotationDeclarationPtr& decl : fn.annotations) {
                 if (decl->annotation && decl->annotation->name == "console_command") {
                     bind_console_command(fn);
+                    continue;
+                }
+                if (decl->annotation && decl->annotation->name == "config_table") {
+                    bind_config_table(fn);
                     continue;
                 }
                 if (!decl->annotation || decl->annotation->name != "es") {
@@ -269,6 +275,17 @@ struct das_game_t {
         });
         logs::info("[das] %d figure hooks, %d building hooks, %d console commands bound", figures, buildings,
           (int)console_commands.size());
+    }
+
+    void bind_config_table(const das::Function& fn) {
+        das::SimFunction* function = script->context().fnByMangledName(fn.getMangledNameHash());
+        if (!function) {
+            logs::error("[das] %s is not in the context", fn.name.c_str());
+            return;
+        }
+        if (!config_tables.emplace(fn.name.c_str(), hook_t{function}).second) {
+            logs::error("[das] config table %s is defined twice", fn.name.c_str());
+        }
     }
 
     void bind_console_command(const das::Function& fn) {
@@ -416,6 +433,28 @@ bool das_vm_t::figure_config(e_figure_type type, figure_static_params& params) {
         return false;
     }
     game->call(game->figure_hooks[type][DAS_FIGURE_CONFIG], &params, "figure config", (int)type, 0);
+    return true;
+}
+
+const das_config_table* das_config_table::find(pcstr name) {
+    for (const das_config_table* table = tail; table; table = table->next) {
+        if (!strcmp(table->name, name)) {
+            return table;
+        }
+    }
+    return nullptr;
+}
+
+bool das_vm_t::config_table(pcstr name, void* table) {
+    if (!game) {
+        return false;
+    }
+    const auto it = game->config_tables.find(name);
+    if (it == game->config_tables.end()) {
+        logs::error("[das] no config table %s", name);
+        return false;
+    }
+    game->call(it->second, table, name, 0, 0);
     return true;
 }
 

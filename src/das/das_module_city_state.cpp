@@ -37,6 +37,7 @@ struct das_city_view {
     int32_t nobles_left_this_year() const { return city_migration().nobles_leave_city_this_year; }
     int32_t invading_enemies() const { return city_figures().total_invading_enemies(); }
     bool floods_farmable() const { return floods().state_is(FLOOD_STATE_FARMABLE); }
+    bool high_fire_risk() const { return city_building_stats().has_high_fire_risk; }
 };
 
 MAKE_TYPE_FACTORY(City, das_city_view);
@@ -93,6 +94,7 @@ namespace das {
             addProperty<DAS_BIND_MANAGED_PROP(nobles_left_this_year)>("nobles_left_this_year", "nobles_left_this_year");
             addProperty<DAS_BIND_MANAGED_PROP(invading_enemies)>("invading_enemies", "invading_enemies");
             addProperty<DAS_BIND_MANAGED_PROP(floods_farmable)>("floods_farmable", "floods_farmable");
+            addProperty<DAS_BIND_MANAGED_PROP(high_fire_risk)>("high_fire_risk", "high_fire_risk");
         }
     };
 

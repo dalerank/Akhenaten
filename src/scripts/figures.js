@@ -46,7 +46,7 @@ import figure.warship
 
 // Spot offsets of the 16 figures of a formation, per layout (OG enemy_formation_layout_offsets, figure_data.c).
 // chariot_spots: the wider double line of chariot batalions (OG soldier_layout_offset).
-formation_layouts = [
+formation_layouts = { rows: [
     { layout: FORMATION_COLUMN, hint: "column",
       spots: [[0,0], [1,0], [0,1], [1,1], [-1,0], [-1,1], [0,-1], [1,-1], [-1,-1], [2,-1], [2,0], [2,1], [0,2], [1,2], [-1,2], [2,2]] }
     { layout: FORMATION_DOUBLE_LINE_1, hint: "double line, first rank",
@@ -81,7 +81,7 @@ formation_layouts = [
       spots: [[0,0], [1,0], [0,1], [1,1], [-1,0], [-1,1], [0,-1], [1,-1], [-1,-1], [2,-1], [2,0], [2,1], [0,2], [1,2], [-1,2], [2,2]] }
     { layout: FORMATION_CHARGE, hint: "after a charge, column spacing",
       spots: [[0,0], [1,0], [0,1], [1,1], [-1,0], [-1,1], [0,-1], [1,-1], [-1,-1], [2,-1], [2,0], [2,1], [0,2], [1,2], [-1,2], [2,2]] }
-]
+]}
 
 figure_ostrich {
 	herd_size : 7

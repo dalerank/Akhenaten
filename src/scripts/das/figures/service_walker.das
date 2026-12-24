@@ -69,6 +69,25 @@ function pick(keys : array<string>; fallback : string) : string {
     return count == 0 ? fallback : keys[crt_random(count)]
 }
 
+function add_city_phrases(var keys : array<string>; prefix : string) {
+    keys.add_if(city().health < 30, "{prefix}_disease_risk")
+    keys.add_if(mood_is(LowMoodReason.no_food), "{prefix}_no_food_in_city")
+    keys.add_if(no_army(), "{prefix}_city_have_no_army")
+    keys.add_if(need_workers(), "{prefix}_need_workers")
+    keys.add_if(gods_are_angry(), "{prefix}_gods_are_angry")
+    keys.add_if(low_reputation(), "{prefix}_city_is_bad")
+    keys.add_if(mood_is(LowMoodReason.no_jobs), "{prefix}_much_unemployment")
+    keys.add_if(low_entertainment(), "{prefix}_low_entertainment")
+    keys.add_if(city().sentiment > 50, "{prefix}_city_is_good")
+    keys.add_if(city().sentiment > 90, "{prefix}_city_is_amazing")
+}
+
+function city_phrase(prefix, fallback : string) : string {
+    var keys : array<string>
+    keys.add_city_phrases(prefix)
+    return keys.pick(fallback)
+}
+
 struct ServiceWalker {
     f : Figure?
 
