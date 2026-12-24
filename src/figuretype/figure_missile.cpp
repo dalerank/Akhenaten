@@ -22,7 +22,7 @@
 #include <cmath>
 #include "scenario/scenario.h"
 
-missile_rules_t ANK_VARIABLE(missile_rules);
+missile_rules_t DAS_CONFIG_TABLE(missile_rules);
 hunter_spear_rules_t DAS_CONFIG_TABLE(hunter_spear_rules);
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_hunter_spear);

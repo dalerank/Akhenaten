@@ -4,6 +4,7 @@
 #include "building/building.h"
 #include "city/city_figures.h"
 #include "core/calc.h"
+#include "das/das_vm.h"
 #include "figure/combat.h"
 #include "figuretype/figure_missile.h"
 #include "game/game_events.h"
@@ -11,7 +12,7 @@
 #include "js/js_register.h"
 #include "game/sound_effect.h"
 
-ballista_rules_t ANK_VARIABLE(ballista_rules);
+ballista_rules_t DAS_CONFIG_TABLE(ballista_rules);
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_ballista);
 

@@ -194,7 +194,6 @@ unknown | figure_seapeople_axeman:figure_static_params.max_amount
 unknown | figure_seapeople_chariot:figure_static_params.max_amount
 unknown | figure_seapeople_transport_ship:figure_static_params.max_amount
 unknown | figure_seapeople_war_ship:figure_static_params.max_amount
-unknown | figure_tower_sentry:figure_static_params.max_amount
 unknown | file_dialog_delete:ui::widget.error_flash_start_ms
 unknown | file_dialog_delete:ui::widget.show_filename
 unknown | file_dialog_delete:ui::widget.show_filename_applied

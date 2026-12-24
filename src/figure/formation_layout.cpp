@@ -1,9 +1,9 @@
 #include "formation_layout.h"
 
-#include "core/archive.h"
+#include "das/das_vm.h"
 #include "js/js_register.h"
 
-formation_layouts_t ANK_VARIABLE(formation_layouts);
+formation_layouts_t DAS_CONFIG_TABLE(formation_layouts);
 
 static vec2i layout_spot(const svector<vec2i, FORMATION_LAYOUT_SPOTS>& spots, int index) {
     return index < (int)spots.size() ? spots[index] : vec2i{0, 0};

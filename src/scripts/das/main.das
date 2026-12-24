@@ -58,6 +58,12 @@ require figures/ferry_boat
 require figures/transport_ship
 require figures/warship
 require figures/trade_ship
+require figures/soldier_walker
+require figures/tower_sentry_walker
+require figures/standard_bearer
+require figures/formation_layouts
+require figures/ballista
+require figures/missiles
 require buildings/clay_pit
 require buildings/apothecary
 require buildings/dentist

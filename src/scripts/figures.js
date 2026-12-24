@@ -13,47 +13,6 @@ import figure.enemy_transport
 import figure.enemy_warship
 import figure.flotsam
 import figure.frog
-import figure.soldier
-import figure.tower_sentry
-
-// Spot offsets of the 16 figures of a formation, per layout (OG enemy_formation_layout_offsets, figure_data.c).
-// chariot_spots: the wider double line of chariot batalions (OG soldier_layout_offset).
-formation_layouts = { rows: [
-    { layout: FORMATION_COLUMN, hint: "column",
-      spots: [[0,0], [1,0], [0,1], [1,1], [-1,0], [-1,1], [0,-1], [1,-1], [-1,-1], [2,-1], [2,0], [2,1], [0,2], [1,2], [-1,2], [2,2]] }
-    { layout: FORMATION_DOUBLE_LINE_1, hint: "double line, first rank",
-      spots: [[0,0], [0,1], [-1,0], [1,0], [-1,1], [1,1], [-2,0], [-2,1], [2,0], [2,1], [-3,0], [-3,1], [3,0], [3,1], [-4,0], [-4,1]],
-      chariot_spots: [[0,0], [0,2], [-2,0], [2,0], [-2,2], [2,2], [-4,0], [-4,2], [4,0], [4,2], [-6,0], [-6,2], [6,0], [6,2], [-8,0], [-8,2]] }
-    { layout: FORMATION_DOUBLE_LINE_2, hint: "double line, second rank",
-      spots: [[0,0], [0,-1], [0,1], [1,0], [1,-1], [1,1], [0,-2], [1,-2], [0,2], [1,2], [0,-3], [1,-3], [0,3], [1,3], [0,-4], [1,-4]],
-      chariot_spots: [[0,0], [0,-2], [0,2], [2,0], [2,-2], [2,2], [0,-4], [2,-4], [0,4], [2,4], [0,-6], [2,-6], [0,6], [2,6], [0,-8], [2,-8]] }
-    { layout: FORMATION_SINGLE_LINE_1, hint: "single line, first rank",
-      spots: [[0,0], [2,0], [-2,0], [1,1], [-1,1], [3,1], [-3,1], [4,0], [-4,0], [5,1], [6,0], [-5,1], [-6,0], [7,1], [8,0], [-7,1]] }
-    { layout: FORMATION_SINGLE_LINE_2, hint: "single line, second rank",
-      spots: [[0,0], [0,-2], [0,2], [1,-1], [1,1], [1,-3], [1,3], [0,-4], [0,4], [1,-5], [0,-6], [1,5], [0,6], [1,-7], [0,-8], [1,7]] }
-    { layout: FORMATION_TORTOISE, hint: "tortoise; also the herd spawn spots (OG layout 5)",
-      spots: [[0,0], [0,-1], [1,0], [0,1], [-1,0], [1,-1], [1,1], [-1,1], [-1,-1], [1,-1], [1,1], [-1,1], [-1,-1], [1,0], [-1,0], [0,0]] }
-    { layout: FORMATION_MOP_UP, hint: "mop up",
-      spots: [[0,0], [1,0], [0,1], [1,1], [2,0], [2,1], [1,2], [0,2], [2,2], [3,0], [3,1], [3,2], [1,3], [2,3], [0,3], [3,3]] }
-    { layout: FORMATION_AT_REST, hint: "at rest",
-      spots: [[0,0], [1,0], [0,1], [1,1], [2,0], [2,1], [1,2], [0,2], [2,2], [3,0], [3,1], [3,2], [1,3], [2,3], [0,3], [3,3]] }
-    { layout: FORMATION_ENEMY_MOB, hint: "enemy mob",
-      spots: [[0,0], [1,-1], [0,1], [0,0], [1,0], [-1,1], [2,1], [-1,-1], [1,-1], [0,1], [1,0], [0,2], [1,1], [-1,1], [1,-2], [-1,1]] }
-    { layout: FORMATION_HERD, hint: "herd roaming spots, every animal herd",
-      spots: [[0,0], [2,1], [-1,-1], [1,1], [1,0], [-1,1], [3,1], [-2,-1], [0,2], [-4,0], [-1,3], [0,3], [1,4], [4,0], [2,3], [-3,2]] }
-    { layout: FORMATION_ENEMY_DOUBLE_LINE, hint: "enemy double line",
-      spots: [[0,0], [0,0], [0,0], [0,0], [0,0], [0,0], [0,0], [0,0], [0,0], [0,0], [0,0], [0,0], [0,0], [0,0], [0,0], [0,0]] }
-    { layout: FORMATION_ENEMY_WIDE_COLUMN, hint: "enemy wide column",
-      spots: [[0,0], [2,0], [0,2], [2,2], [-2,0], [-2,2], [0,-2], [2,-2], [-2,-2], [4,-2], [4,0], [4,2], [0,4], [2,4], [-2,4], [4,4]] }
-    { layout: FORMATION_ENEMY12, hint: "enemy 12",
-      spots: [[0,0], [1,0], [0,1], [1,1], [2,0], [2,1], [1,2], [0,2], [2,2], [3,0], [3,1], [3,2], [1,3], [2,3], [0,3], [3,3]] }
-    { layout: FORMATION_UNUSED_13, hint: "unused",
-      spots: [[0,0], [1,0], [0,1], [1,1], [-1,0], [-1,1], [0,-1], [1,-1], [-1,-1], [2,-1], [2,0], [2,1], [0,2], [1,2], [-1,2], [2,2]] }
-    { layout: FORMATION_UNUSED_14, hint: "unused",
-      spots: [[0,0], [1,0], [0,1], [1,1], [-1,0], [-1,1], [0,-1], [1,-1], [-1,-1], [2,-1], [2,0], [2,1], [0,2], [1,2], [-1,2], [2,2]] }
-    { layout: FORMATION_CHARGE, hint: "after a charge, column spacing",
-      spots: [[0,0], [1,0], [0,1], [1,1], [-1,0], [-1,1], [0,-1], [1,-1], [-1,-1], [2,-1], [2,0], [2,1], [0,2], [1,2], [-1,2], [2,2]] }
-]}
 
 figure_ostrich {
 	herd_size : 7
@@ -370,29 +329,6 @@ figure_horses = {
 	terrain_usage : TERRAIN_USAGE_ANIMAL,
 }
 
-// OG military.c figure_ballista_action (FIG_BALLISTA).
-ballista_rules {
-	search_ticks: 20
-	aim_ticks: 10
-	reload_ticks: 23
-}
-
-figure_ballista {
-	animations {
-		// OG IMAGE_GROUP_FIGURE_BALLISTA / _FIRE (SprAmbient 17 / 19).
-		walk { pack:PACK_SPR_AMBIENT, id:17, max_frames:8 }
-		fire { pack:PACK_SPR_AMBIENT, id:19, max_frames:12 }
-		big_image : { pack:PACK_UNLOADED, id:25, offset:FIGURE_BALLISTA }
-	}
-
-	category: figure_category_inactive
-	max_damage: 100
-	missile_attack_value: 100
-	missile_delay: 100
-	missile_range: 15
-	terrain_usage : TERRAIN_USAGE_WALLS
-}
-
 figure_birds = {
 	herd_size : 7
 	// OG IMAGE_GROUP_FIGURE_BIRDS/_DEATH (SprMain 114/115); flock is non-directional (frame>>1).
@@ -472,107 +408,6 @@ figure_hippo = {
 	attack_value: 12
 	terrain_usage : TERRAIN_USAGE_AMPHIBIA
 	speed_mult: 1
-}
-
-// OG missiles.h / missiles.c constants (arrow/bolt/spear flight + spear_set_image).
-missile_rules {
-    speed: 4
-    flight_ticks: 120
-    max_defense: 20
-    damage_base: 30
-    arrow_image_offset: 16
-    bolt_image_offset: 32
-    image_directions: 16
-    spear_image_directions: 32
-    spear_orientation_mult: 4
-    facing_away_penalty: 4
-    single_line_bonus: 4
-    mop_up_penalty: 2
-    attack_timeout: 6
-    docked_warship_bonus: 2
-}
-
-figure_arrow = {
-	animations : {
-		walk : { pack:PACK_SPR_MAIN, id:0, max_frames:12 }
-		shadow : { pack:PACK_SPR_MAIN, id:1, max_frames:12 }
-		big_image : { pack:PACK_UNLOADED, id:25, offset:FIGURE_ARROW }
-	}
-
-	category: figure_category_inactive
-    max_damage : 100
-    missile_attack_value : 6
-    terrain_usage : TERRAIN_USAGE_ANY
-}
-
-// OG FIG_ENEMY_MISSILE / figure_spear_action — SprMain 198 + shadow 199, 32 dirs.
-figure_spear = {
-	animations : {
-		walk : { pack:PACK_SPR_MAIN, id:198, max_frames:32 }
-		shadow : { pack:PACK_SPR_MAIN, id:199, max_frames:32 }
-		big_image : { pack:PACK_UNLOADED, id:25, offset:FIGURE_SPEAR }
-	}
-
-	category: figure_category_inactive
-	max_damage : 100
-	missile_attack_value : 20
-	terrain_usage : TERRAIN_USAGE_ANY
-}
-
-// OG military.c figure_javelin_action (FIG_PLAYER_MISSILE).
-javelin_rules {
-    speed: 4
-    flight_ticks: 120
-    max_defense: 20
-    damage_base: 20
-    image_directions: 32
-    orientation_mult: 4
-    max_experience: 100
-    attack_timeout: 6
-}
-
-// OG: javelin draws hunter spear; tower/ballista draws enemy spear (tower anim).
-figure_javelin = {
-	animations : {
-		walk : { pack:PACK_SPR_AMBIENT, id:44, max_frames:32 }
-		shadow : { pack:PACK_SPR_AMBIENT, id:43, max_frames:32 }
-		tower : { pack:PACK_SPR_MAIN, id:198, max_frames:32 }
-		big_image : { pack:PACK_UNLOADED, id:25, offset:FIGURE_JAVELIN }
-	}
-
-	category: figure_category_inactive
-    max_damage : 100
-    missile_attack_value : 5
-    terrain_usage : TERRAIN_USAGE_ANY
-}
-
-// OG FIG_BOLT: game never spawns it in play (only test / create); ballista fires javelin.
-figure_bolt = {
-	animations : {
-		walk : { pack:PACK_SPR_MAIN, id:0, max_frames:16 }
-		big_image : { pack:PACK_UNLOADED, id:25, offset:FIGURE_BOLT }
-	}
-
-	category: figure_category_inactive
-    max_damage : 100
-    missile_attack_value : 100
-    terrain_usage : TERRAIN_USAGE_ANY
-}
-
-figure_standard_bearer {
-	animations {
-		walk { pack:PACK_SPR_MAIN, id:45, max_frames:12 }
-		pole { pack:PACK_GENERAL, id:54, offset:0, max_frames:21 }
-		flag_infantry { pack:PACK_GENERAL, id:126, offset:0, max_frames:9, duration:6 }
-		flag_archers  { pack:PACK_GENERAL, id:126, offset:10, max_frames:9, duration:6 }
-		flag_chariots { pack:PACK_GENERAL, id:126, offset:20, max_frames:9, duration:6 }
-		sign { pack:PACK_GENERAL, id:3 }
-		big_image { pack:PACK_UNLOADED, id:25, offset:FIGURE_STANDARD_BEARER }
-	}
-
-    is_soldier : true
-	category: figure_category_inactive
-	terrain_usage : TERRAIN_USAGE_ANY
 }
 
 figure_native = {

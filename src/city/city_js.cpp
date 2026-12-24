@@ -135,11 +135,6 @@ std::optional<bvariant> __city_get_migration_property(pcstr property) {
 }
 ANK_FUNCTION_1(__city_get_migration_property)
 
-int __city_figures_total_invading_enemies() {
-    return city_figures().total_invading_enemies();
-}
-ANK_FUNCTION(__city_figures_total_invading_enemies)
-
 std::optional<bvariant> __city_get_population_property(pcstr property) {
     return archive_helper::get(city_population(), property, true);
 }
