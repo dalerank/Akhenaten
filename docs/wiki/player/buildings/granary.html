@@ -343,40 +343,36 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/building_granary.js</code></summary>
+          <summary>Building config — <code>src/scripts/das/buildings/granary.das</code></summary>
           <div class="details-body">
-            <p>The building definition and placement check live in <span class="file-ref">src/scripts/building_granary.js</span>.</p>
-            <pre><code><span class="kw">building_granary</span> {
-  <span class="kw">labor_category</span>  : LABOR_CATEGORY_INFRASTRUCTURE
-  <span class="kw">meta</span>            { help_id: <span class="num">3</span>, text_id: <span class="num">98</span> }
-  <span class="kw">building_size</span>   : <span class="num">4</span>           <span class="cmt">// 4×4 tiles</span>
-
-  <span class="kw">cost</span> [ <span class="num">50</span>, <span class="num">70</span>, <span class="num">100</span>, <span class="num">200</span>, <span class="num">300</span> ]   <span class="cmt">// VeryEasy … VeryHard</span>
-  <span class="kw">laborers</span>        [<span class="num">20</span>]
-  <span class="kw">fire_risk</span>       [<span class="num">0</span>]            <span class="cmt">// no fire risk</span>
-  <span class="kw">damage_risk</span>     [<span class="num">5</span>]
-  <span class="kw">desirability</span>    { value[<span class="num">-8</span>], step[<span class="num">1</span>], step_size[<span class="num">-2</span>], range[<span class="num">4</span>] }
-
-  <span class="kw">max_capacty_stored</span>              : <span class="num">3200</span>
-  <span class="kw">allow_food_types</span>                : <span class="num">4</span>
-  <span class="kw">min_workers_percent_for_tasks</span>   : <span class="num">50</span>   <span class="cmt">// cart pushers active above this</span>
-  <span class="kw">min_workers_percent_for_accepting</span>: <span class="num">75</span>  <span class="cmt">// accepts deliveries above this</span>
-  <span class="kw">min_workers_percent_for_getting</span>  : <span class="num">100</span> <span class="cmt">// Get Up To orders honored at 100% only</span>
-
-  <span class="kw">begin_spot_pos</span>    [<span class="num">110</span>, <span class="num">-74</span>]
-  <span class="kw">res_image_offsets</span> [[<span class="num">0</span>,<span class="num">0</span>],[<span class="num">16</span>,<span class="num">9</span>],[<span class="num">35</span>,<span class="num">18</span>],[<span class="num">51</span>,<span class="num">26</span>],
-                     [<span class="num">-16</span>,<span class="num">7</span>],[<span class="num">1</span>,<span class="num">16</span>],[<span class="num">20</span>,<span class="num">26</span>],[<span class="num">37</span>,<span class="num">35</span>]]   <span class="cmt">// 8 fill-hole positions</span>
-
-  <span class="kw">city_sound</span>      : "granary"
-  <span class="kw">overlay</span>         : OVERLAY_FOOD_STOCKS
-  <span class="kw">flags</span> { is_food: <span class="kw">true</span> }
-}
-
-<span class="cmt">// Placement warning: shown if no Bazaar exists in the city yet</span>
-[<span class="kw">es</span>=(<span class="ev">building_granary</span>, <span class="ev">on_place_checks</span>)]
-<span class="fn">function</span> building_granary_on_place_checks(ev) {
-    <span class="kw">var</span> has_bazaar = city.count_active_buildings(BUILDING_BAZAAR) > <span class="num">0</span>
-    city.warnings.show_if_not(has_bazaar, <span class="str">"#build_bazaars_to_distribute_food"</span>)
+            <p>The building definition lives in <span class="file-ref">src/scripts/das/buildings/granary.das</span>.</p>
+            <pre><code><span class="kw">function</span> <span class="fn">config</span>(var p : building_static_params) {
+    <span class="kw">with</span> (p) {
+        labor_category = LaborCategory.infrastructure
+        meta.text_id = <span class="num">98</span>
+        building_size = <span class="num">4</span>           <span class="cmt">// 4×4 tiles</span>
+        cost.set(<span class="num">50</span>, <span class="num">70</span>, <span class="num">100</span>, <span class="num">200</span>, <span class="num">300</span>)   <span class="cmt">// VeryEasy … VeryHard</span>
+        laborers.set(<span class="num">20</span>)
+        fire_risk.set(<span class="num">0</span>)           <span class="cmt">// no fire risk</span>
+        damage_risk.set(<span class="num">5</span>)
+        desirability.value.set(<span class="num">-8</span>)
+        desirability.step.set(<span class="num">1</span>)
+        desirability.step_size.set(<span class="num">-2</span>)
+        desirability.radius.set(<span class="num">4</span>)
+        city_sound = <span class="str">"granary"</span>
+        overlay = Overlay.food_stocks
+        flags.is_food = <span class="kw">true</span>
+    }
+    <span class="kw">with</span> (p.granary()) {
+        max_capacty_stored = uint16(<span class="num">3200</span>)
+        allow_food_types = uint8(<span class="num">4</span>)
+        min_workers_percent_for_tasks = uint8(<span class="num">50</span>)       <span class="cmt">// cart pushers active above this</span>
+        min_workers_percent_for_accepting = uint8(<span class="num">75</span>)   <span class="cmt">// accepts deliveries above this</span>
+        min_workers_percent_for_getting = uint8(<span class="num">100</span>)    <span class="cmt">// Get Up To orders honored at 100% only</span>
+        begin_spot_pos = int2(<span class="num">110</span>, <span class="num">-74</span>)
+        res_image_offsets.push(int2(<span class="num">0</span>, <span class="num">0</span>))        <span class="cmt">// 8 fill-hole positions, one push each</span>
+        …
+    }
 }</code></pre>
             <p>To adjust storage capacity, change <code>max_capacty_stored</code> (note: typo in the original — <em>capacty</em>). To allow more food types simultaneously, raise <code>allow_food_types</code>. The <code>res_image_offsets</code> array defines the pixel positions of the 8 fill-hole overlays drawn on top of the base sprite.</p>
           </div>

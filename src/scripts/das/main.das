@@ -94,4 +94,6 @@ require buildings/mansions
 require buildings/statues
 require buildings/festival_square
 require buildings/bullfight_school
+require buildings/storage_yard
+require buildings/granary
 require console_commands

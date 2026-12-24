@@ -55,9 +55,6 @@ unknown | building_small_pyramid_wall:building_static_params.stair_0_4_corner_of
 unknown | building_small_pyramid_wall:building_static_params.stair_0_4_offset
 unknown | building_small_pyramid_wall:building_static_params.stair_0_5_offset
 unknown | building_small_pyramid_wall:building_static_params.stair_0_6_offset
-unknown | building_storage_yard:building_static_params.preview_cover_offset
-unknown | building_storage_yard:building_static_params.preview_space
-unknown | building_storage_yard:building_static_params.preview_view_offsets
 unknown | building_temple_complex_bast:building_static_params.spawn_delays
 unknown | building_temple_complex_osiris:building_static_params.spawn_delays
 unknown | building_temple_complex_ptah:building_static_params.spawn_delays
