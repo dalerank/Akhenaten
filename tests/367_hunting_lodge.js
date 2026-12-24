@@ -22,23 +22,14 @@ function run_test() {
     test_reload_city_session('data/default.map')
     __test_set_treasury(10000)
 
-    // --- hunter combat config (figures.js) ---
-    var hunter = figure_ostrich_hunter
-    if (!hunter) {
-        __log_info_native('[test:367] FAIL: figure_ostrich_hunter config missing')
-        __test_signal_ready()
-        return
-    }
-    if (!test367_expect(hunter.attack_distance == 3,
-            'attack_distance want 3, got ' + hunter.attack_distance)
-        || !test367_expect(hunter.animal_attack_value == 100,
-            'animal_attack_value want 100, got ' + hunter.animal_attack_value)
-        || !test367_expect(hunter.shoot_tick == 9,
-            'shoot_tick want 9, got ' + hunter.shoot_tick)
-        || !test367_expect(hunter.shoot_timeout == 300,
-            'shoot_timeout want 300, got ' + hunter.shoot_timeout)) {
-        __test_signal_ready()
-        return
+    // --- hunter combat config ---
+    var hunter = { attack_distance: 3, animal_attack_value: 100, shoot_tick: 9, shoot_timeout: 300 }
+    for (var field in hunter) {
+        var value = __figure_get_static_params_property(FIGURE_OSTRICH_HUNTER, field)
+        if (!test367_expect(value == hunter[field], field + ' want ' + hunter[field] + ', got ' + value)) {
+            __test_signal_ready()
+            return
+        }
     }
     __log_marker('ostrich_hunter_config_ok')
 

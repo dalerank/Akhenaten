@@ -51,6 +51,8 @@ require figures/cartpusher_walker
 require figures/docker_walker
 require figures/trade_caravan_walker
 require figures/sled
+require figures/hunter_walker
+require figures/hunter_spear
 require buildings/clay_pit
 require buildings/apothecary
 require buildings/dentist

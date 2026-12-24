@@ -4,9 +4,6 @@ import figure.prototype
 import figure.figure_params
 import figure.phrase
 import figure.phrase_speech
-import figure.ostrich_hunter
-import figure.antelope_hunter
-import figure.birds_hunter
 import figure.bubbles
 import figure.enemy_chariot
 import figure.enemy_archer
@@ -480,44 +477,6 @@ figure_hippo = {
 	attack_value: 12
 	terrain_usage : TERRAIN_USAGE_AMPHIBIA
 	speed_mult: 1
-}
-
-// OG animals.c hunter_spear_action (FIG_HUNTER_SPEAR = 74).
-hunter_spear_rules {
-	speed: 3
-	flight_ticks: 104
-	image_directions: 32
-	orientation_mult: 4
-}
-
-figure_hunter_spear {
-	animations {
-		// OG SpeAmbient groups 39/40 → remake ambient 44/43 (same as hunter javelin sheet).
-		walk { pack:PACK_SPR_AMBIENT, id:44, max_frames:32 }
-		shadow { pack:PACK_SPR_AMBIENT, id:43, max_frames:32 }
-		// OG SpeMain group 50: central climate frame stick (5 frames, no shadow).
-		central { pack:PACK_SPR_MAIN, id:50, max_frames:5 }
-		big_image { pack:PACK_UNLOADED, id:25, offset:FIGURE_HUNTER_SPEAR }
-	}
-
-	category: figure_category_inactive
-	max_damage : 100
-	missile_attack_value : 6
-	terrain_usage : TERRAIN_USAGE_ANY
-}
-
-// Remake-only alias type (179); hunters fire FIGURE_HUNTER_SPEAR like OG.
-figure_antelope_hunter_javelin = {
-	animations : {
-		walk : { pack:PACK_SPR_AMBIENT, id:44, max_frames:12 }
-		shadow : { pack:PACK_SPR_AMBIENT, id:43, max_frames:12 }
-		big_image : { pack:PACK_UNLOADED, id:25, offset:FIGURE_HUNTER_SPEAR }
-	}
-
-	category: figure_category_inactive
-	max_damage : 100
-	missile_attack_value : 6
-	terrain_usage : TERRAIN_USAGE_ANY,
 }
 
 // OG missiles.h / missiles.c constants (arrow/bolt/spear flight + spear_set_image).
