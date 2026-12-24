@@ -74,12 +74,6 @@ unknown | building_well:building_static_params.desirability_fancy
 unknown | building_well:building_static_params.range_radius
 unknown | building_well:building_static_params.type
 unknown | building_well:building_static_params.unnecessary_range_check
-unknown | building_work_camp:building_static_params.nearest_eligible_farm
-unknown | building_work_camp:building_static_params.nearest_eligible_monument
-unknown | building_work_camp:building_static_params.nearest_waiting_bricklayer_monument
-unknown | building_work_camp:building_static_params.search_radius
-unknown | building_work_camp:building_static_params.spawn_with_destination
-unknown | building_work_camp:building_static_params.type
 unknown | city_overlay.title
 unknown | city_overlay.tooltip_base
 unknown | clouds_config:clouds_t::config_t.cloud_max_creation_timeout

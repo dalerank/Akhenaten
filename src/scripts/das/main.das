@@ -41,4 +41,5 @@ require buildings/roadblock
 require buildings/stonemason_guild
 require buildings/recruiter
 require buildings/military_academy
+require buildings/work_camp
 require console_commands

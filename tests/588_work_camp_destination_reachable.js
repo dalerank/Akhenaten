@@ -66,8 +66,12 @@ function run_test() {
         return test588_fail('farms do not request workers')
     }
 
-    building_work_camp.spawn_with_destination(city.get_building(camp))
-    var fid = __test_building_figure_id(camp, BUILDING_SLOT_SERVICE) | 0
+    __test_building_set_houses_covered(camp, 300)
+    var fid = 0
+    for (var i = 0; i < 40 && !fid; i++) {
+        __test_building_call(camp, 'spawn_figure')
+        fid = __test_building_figure_id(camp, BUILDING_SLOT_SERVICE) | 0
+    }
     if (!fid) {
         return test588_fail('no labourer spawned')
     }
