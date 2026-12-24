@@ -214,6 +214,7 @@ localization_zh = [
     { key:"#follow_walker", text:"跟随行人" }
     { key:"#stop_following", text:"停止" }
     { key:"#warning_follow_walker_lost", text:"跟丢了被跟随的行人" }
+    { key:"#warning_shipwright_needed", text:"需要造船厂为此码头建造船只" }
     { key:"#invasion_quick_battle_title", text:"快速决战" }
     { key:"#invasion_quick_battle_hint", text:"入侵者在入口等待。需要时可征兵。可立即结算，或等待计时结束。" }
     { key:"#invasion_quick_battle_resolve", text:"立即结算" }

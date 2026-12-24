@@ -312,6 +312,7 @@ localization_ru = [
     { key:"#follow_walker", text:"Следить за ходоком"}
     { key:"#stop_following", text:"Стоп"}
     { key:"#warning_follow_walker_lost", text:"Потерян след выбранного ходока"}
+    { key:"#warning_shipwright_needed", text:"Для этой пристани нужна верфь, чтобы строить лодки"}
     { key:"#invasion_quick_battle_title", text:"Быстрая битва"}
     { key:"#invasion_quick_battle_hint", text:"Враги ждут у входа. Можно донабрать войска. Сразиться сейчас или ждать таймер."}
     { key:"#invasion_quick_battle_resolve", text:"Сразиться"}

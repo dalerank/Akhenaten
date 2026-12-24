@@ -47,6 +47,7 @@ localization_pr = [
      { key: "#follow_walker", text:"Seguir caminhante"},
      { key: "#stop_following", text:"Parar"},
      { key: "#warning_follow_walker_lost", text:"Caminhante seguido perdido"},
+     { key: "#warning_shipwright_needed", text:"É preciso um estaleiro para construir os barcos deste cais"},
      { key: "#invasion_quick_battle_title", text:"Batalha rápida"},
      { key: "#invasion_quick_battle_hint", text:"Os invasores aguardam na entrada. Recrute se precisar. Combata agora ou espere o temporizador."},
      { key: "#invasion_quick_battle_resolve", text:"Combater"},

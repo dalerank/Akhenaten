@@ -151,6 +151,7 @@ localization_fr = [
   { key:"#follow_walker", text:"Suivre le marcheur"},
   { key:"#stop_following", text:"Arrêter"},
   { key:"#warning_follow_walker_lost", text:"Marcheur suivi perdu"},
+  { key:"#warning_shipwright_needed", text:"Un chantier naval est nécessaire pour construire les bateaux de ce quai"},
   { key:"#invasion_quick_battle_title", text:"Combat rapide"},
   { key:"#invasion_quick_battle_hint", text:"Les envahisseurs attendent au point d'entrée. Recrutez si besoin. Combattez maintenant ou attendez le minuteur."},
   { key:"#invasion_quick_battle_resolve", text:"Combattre"},

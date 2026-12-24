@@ -47,6 +47,7 @@ localization_po = [
  { key:"#follow_walker", text:"Śledź piechura"},
  { key:"#stop_following", text:"Stop"},
  { key:"#warning_follow_walker_lost", text:"Utracono śledzonego piechura"},
+ { key:"#warning_shipwright_needed", text:"Potrzebny jest szkutnik, który zbuduje łodzie dla tej przystani"},
  { key:"#invasion_quick_battle_title", text:"Szybka bitwa"},
  { key:"#invasion_quick_battle_hint", text:"Najeźdźcy czekają przy wejściu. Rekrutuj w razie potrzeby. Walcz teraz lub poczekaj na timer."},
  { key:"#invasion_quick_battle_resolve", text:"Walcz"},
