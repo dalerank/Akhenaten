@@ -38,6 +38,8 @@ struct MarketTraderWalker : ServiceWalker {
         let sentiment = city().sentiment
         keys.push(returning ? "goods_are_finished" : "we_are_selling_goods")
         keys.add_if(city().health < 30, "seller_city_has_low_health")
+        keys.add_if(mood_is(LowMoodReason.no_food), "seller_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "seller_much_unemployments")
         keys.add_if(no_army(), "seller_city_have_no_army")
         keys.add_if(gods_are_angry(), "seller_gods_are_angry")
         keys.add_if(low_reputation(), "seller_city_is_bad_reputation")

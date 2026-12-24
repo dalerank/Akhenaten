@@ -48,6 +48,8 @@ struct PlaguedCitizenWalker : ServiceWalker {
         let sentiment = city().sentiment
         keys.push("plagued_i_feel_awful")
         keys.push("plagued_fever_spreads")
+        keys.add_if(mood_is(LowMoodReason.no_food), "plagued_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "plagued_much_unemployment")
         keys.add_if(no_army(), "plagued_city_have_no_army")
         keys.add_if(need_workers(), "plagued_need_workers")
         keys.add_if(gods_are_angry(), "plagued_gods_are_angry")

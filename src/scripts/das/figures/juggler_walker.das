@@ -42,6 +42,8 @@ struct JugglerWalker : ServiceWalker {
         keys.add_if(festival_was_near(), "juggler_i_like_festivals")
         keys.add_if(sentiment < 20, "juggler_city_verylow_sentiment")
         keys.add_if(sentiment < 30, "juggler_city_low_sentiment")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "juggler_much_unemployments")
+        keys.add_if(mood_is(LowMoodReason.low_wages), "juggler_salary_too_low")
         keys.add_if(gods_are_angry(), "juggler_gods_are_angry")
         keys.add_if(low_entertainment(), "juggler_low_entertainment")
         keys.add_if(sentiment > 40, "juggler_city_is_good")

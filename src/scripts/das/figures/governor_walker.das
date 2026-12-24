@@ -35,6 +35,8 @@ struct GovernorWalker : ServiceWalker {
         keys.add_if(nobles > 0 && 100 * city().nobles_left_this_year / nobles > 10, "governor_city_left_much_nobles")
         keys.add_if(city().months_since_festival < 6, "governor_festival_was_near")
         keys.add_if(city().health < 30, "governor_disease_risk")
+        keys.add_if(mood_is(LowMoodReason.no_food), "governor_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "governor_much_unemployment")
         keys.add_if(no_army(), "governor_city_have_no_army")
         keys.add_if(need_workers(), "governor_need_workers")
         keys.add_if(gods_are_angry(), "governor_gods_are_angry")

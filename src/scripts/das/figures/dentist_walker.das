@@ -32,6 +32,8 @@ struct DentistWalker : ServiceWalker {
         var keys : array<string>
         let sentiment = city().sentiment
         keys.add_if(city().health < 40, "dentist_concerned_about_plague")
+        keys.add_if(mood_is(LowMoodReason.no_food), "dentist_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "dentist_unemployment_is_high")
         keys.add_if(no_army(), "dentist_defenses_weak")
         keys.add_if(need_workers(), "dentist_need_more_workers")
         keys.add_if(gods_are_angry(), "dentist_gods_are_angry")

@@ -39,6 +39,8 @@ struct NobleWalker : ServiceWalker {
             keys.push("noble_returning_home")
         }
         keys.add_if(city().health < 30, "noble_disease_risk")
+        keys.add_if(mood_is(LowMoodReason.no_food), "noble_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "noble_much_unemployment")
         keys.add_if(no_army(), "noble_city_have_no_army")
         keys.add_if(need_workers(), "noble_need_workers")
         keys.add_if(gods_are_angry(), "noble_gods_are_angry")

@@ -41,6 +41,8 @@ struct SenetPlayerWalker : ServiceWalker {
         keys.add_if(festival_was_near(), "senet_i_like_festivals")
         keys.add_if(sentiment < 20, "senet_city_verylow_sentiment")
         keys.add_if(sentiment < 30, "senet_city_low_sentiment")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "senet_much_unemployments")
+        keys.add_if(mood_is(LowMoodReason.low_wages), "senet_salary_too_low")
         keys.add_if(gods_are_angry(), "senet_gods_are_angry")
         keys.add_if(low_entertainment(), "senet_low_entertainment")
         keys.add_if(sentiment > 40, "senet_city_is_good")

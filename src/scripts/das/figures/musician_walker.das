@@ -34,6 +34,8 @@ struct MusicianWalker : ServiceWalker {
         var keys : array<string>
         let sentiment = city().sentiment
         keys.add_if(festival_was_near(), "musician_i_like_festivals")
+        keys.add_if(mood_is(LowMoodReason.no_food), "musician_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "musician_much_unemployments")
         keys.add_if(no_army(), "musician_city_not_safety_workers_leaving")
         keys.add_if(city().health < 40, "musician_city_heath_too_low")
         keys.add_if(need_workers(), "musician_need_workers")

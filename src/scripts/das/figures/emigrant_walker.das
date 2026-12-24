@@ -34,8 +34,12 @@ struct EmigrantWalker : ServiceWalker {
     function phrase_key() : string {
         var keys : array<string>
         let sentiment = city().sentiment
-        keys.add_if(int(f.destination_building_id) == 0, "emigrant_no_house_for_me")
+        keys.add_if(mood_is(LowMoodReason.many_tents) || int(f.destination_building_id) == 0, "emigrant_no_house_for_me")
         keys.add_if(city().health < 30, "emigrant_disease_risk")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "emigrant_no_job_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_food), "emigrant_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.high_taxes), "emigrant_tax_too_high")
+        keys.add_if(mood_is(LowMoodReason.low_wages), "emigrant_salary_too_low")
         keys.add_if(no_army(), "emigrant_city_have_no_army")
         keys.add_if(need_workers(), "emigrant_need_workers")
         keys.add_if(gods_are_angry(), "emigrant_gods_are_angry")

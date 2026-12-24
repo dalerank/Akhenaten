@@ -40,6 +40,8 @@ struct MarketBuyerWalker : ServiceWalker {
         }
         let sentiment = city().sentiment
         keys.add_if(city().health < 30, "buyer_city_has_low_health")
+        keys.add_if(mood_is(LowMoodReason.no_food), "buyer_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "buyer_much_unemployments")
         keys.add_if(no_army(), "buyer_city_have_no_army")
         keys.add_if(gods_are_angry(), "buyer_gods_are_angry")
         keys.add_if(low_reputation(), "buyer_city_is_bad_reputation")

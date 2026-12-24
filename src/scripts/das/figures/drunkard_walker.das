@@ -41,6 +41,8 @@ struct DrunkardWalker : ServiceWalker {
         var keys : array<string>
         let sentiment = city().sentiment
         keys.add_if(city().health < 30, "drunkard_disease_risk")
+        keys.add_if(mood_is(LowMoodReason.no_food), "drunkard_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "drunkard_much_unemployment")
         keys.add_if(no_army(), "drunkard_city_have_no_army")
         keys.add_if(need_workers(), "drunkard_need_workers")
         keys.add_if(gods_are_angry(), "drunkard_gods_are_angry")

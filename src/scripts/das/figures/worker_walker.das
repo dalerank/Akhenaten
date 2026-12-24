@@ -64,6 +64,8 @@ struct WorkerWalker : ServiceWalker {
         keys.add_if(!city().floods_farmable, "worker_farm_is_flooded")
         keys.add_if(city().health < 30, "worker_desease_can_start_at_any_moment")
         keys.add_if(need_workers(), "worker_need_workers")
+        keys.add_if(mood_is(LowMoodReason.no_food), "worker_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "worker_much_unemployments")
         keys.add_if(gods_are_angry(), "worker_gods_are_angry")
         keys.add_if(low_reputation(), "worker_city_is_bad")
         keys.add_if(low_entertainment(), "worker_low_entertainment")

@@ -36,6 +36,7 @@ struct TeacherWalker : ServiceWalker {
         let sentiment = city().sentiment
         keys.add_if(city().health < 20, "teacher_desease_can_start_at_any_moment")
         keys.add_if(low_entertainment(), "teacher_low_entertainment")
+        keys.add_if(mood_is(LowMoodReason.no_food), "teacher_no_food_in_city")
         keys.add_if(no_army(), "teacher_city_not_safety")
         keys.add_if(gods_are_angry(), "teacher_gods_are_angry")
         keys.add_if(need_workers(), "teacher_need_workers")

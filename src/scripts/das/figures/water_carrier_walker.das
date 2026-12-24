@@ -31,6 +31,8 @@ struct WaterCarrierWalker : ServiceWalker {
         var keys : array<string>
         let sentiment = city().sentiment
         keys.add_if(city().health < 30, "water_desease_can_start_at_any_moment")
+        keys.add_if(mood_is(LowMoodReason.no_food), "water_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "water_much_unemployments")
         keys.add_if(no_army(), "water_city_have_no_army")
         keys.add_if(need_workers(), "water_need_workers")
         keys.add_if(gods_are_angry(), "water_gods_are_angry")

@@ -47,6 +47,8 @@ struct ZookeeperWalker : ServiceWalker {
         let sentiment = city().sentiment
         keys.add_if(sentiment < 30, "zookeeper_reputation_is_low")
         keys.add_if(city().workers_needed > 10, "zookeeper_need_more_workers")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "zookeeper_high_unemployment")
+        keys.add_if(mood_is(LowMoodReason.no_food), "zookeeper_no_food_in_city")
         keys.add_if(gods_are_angry(), "zookeeper_gods_are_angry")
         keys.add_if(low_entertainment(), "zookeeper_low_entertainment")
         if (sentiment > 90) {

@@ -37,6 +37,8 @@ struct EmbalmerWalker : ServiceWalker {
         var keys : array<string>
         let sentiment = city().sentiment
         keys.add_if(city().health < 40, "embalmer_health_worsening")
+        keys.add_if(mood_is(LowMoodReason.no_food), "embalmer_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "embalmer_unemployment_is_high")
         keys.add_if(no_army(), "embalmer_defenses_weak")
         keys.add_if(need_workers(), "embalmer_need_more_workers")
         keys.add_if(gods_are_angry(), "embalmer_gods_are_angry")

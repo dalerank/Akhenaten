@@ -38,6 +38,8 @@ struct LibrarianWalker : ServiceWalker {
             keys.push("library_low_entertainment")
         }
         keys.add_if(city().health < 40, "library_people_are_sick")
+        keys.add_if(mood_is(LowMoodReason.no_food), "library_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "library_high_unemployment")
         keys.add_if(no_army(), "library_defenses_are_weak")
         keys.add_if(need_workers(), "library_need_more_workers")
         keys.add_if(gods_are_angry(), "library_gods_are_angry")

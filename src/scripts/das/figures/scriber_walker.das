@@ -37,6 +37,8 @@ struct ScriberWalker : ServiceWalker {
             keys.push("scriber_low_entertainment")
         }
         keys.add_if(city().health < 40, "scriber_plague_could_break_out")
+        keys.add_if(mood_is(LowMoodReason.no_food), "scriber_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "scriber_high_unemployment")
         keys.add_if(no_army(), "scriber_defenses_are_weak")
         keys.add_if(need_workers(), "scriber_need_more_workers")
         keys.add_if(gods_are_angry(), "scriber_gods_are_angry")

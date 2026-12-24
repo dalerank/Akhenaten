@@ -68,6 +68,7 @@ struct ConstableWalker : ServiceWalker {
         } else {
             keys.push("policeman_usual_crime_level")
         }
+        keys.add_if(mood_is(LowMoodReason.no_food), "policeman_no_food_in_city")
         if (no_army()) {
             keys.push("policeman_city_not_safety")
             keys.push("policeman_enemies_are_coming")

@@ -43,6 +43,8 @@ struct PhysicianWalker : ServiceWalker {
         } elif (health > 80) {
             keys.push("doctor_city_is_the_best")
         }
+        keys.add_if(mood_is(LowMoodReason.no_food), "doctor_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "doctor_unemployment_is_high")
         keys.add_if(no_army(), "doctor_defenses_weak")
         keys.add_if(need_workers(), "doctor_need_more_workers")
         keys.add_if(gods_are_angry(), "doctor_gods_are_angry")

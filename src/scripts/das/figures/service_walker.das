@@ -37,6 +37,10 @@ function gods_are_angry() : bool {
     return false
 }
 
+function mood_is(cause : LowMoodReason) : bool {
+    return city().low_mood_cause == int(cause)
+}
+
 function low_reputation() : bool {
     return city().kingdom_rating < phrase_limits.low_kingdom_rating
 }

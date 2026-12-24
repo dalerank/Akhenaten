@@ -32,6 +32,18 @@ struct RioterWalker : ServiceWalker {
     }
 
     function phrase_key() : string {
+        if (mood_is(LowMoodReason.high_taxes)) {
+            return "rioter_tax_too_high"
+        }
+        if (mood_is(LowMoodReason.low_wages)) {
+            return "rioter_wages_too_low"
+        }
+        if (mood_is(LowMoodReason.no_jobs)) {
+            return "rioter_no_jobs"
+        }
+        if (mood_is(LowMoodReason.no_food)) {
+            return "rioter_no_food_in_city"
+        }
         var keys : array<string>
         let sentiment = city().sentiment
         keys.push("rioter_burn_it_down")

@@ -35,6 +35,9 @@ struct DancerWalker : ServiceWalker {
         let sentiment = city().sentiment
         keys.add_if(festival_was_near(), "dancer_i_like_festivals")
         keys.add_if(city().health < 20, "dancer_desease_can_start_at_any_moment")
+        keys.add_if(mood_is(LowMoodReason.no_food), "dancer_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.low_wages), "dancer_salary_too_low")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "dancer_much_unemployments")
         keys.add_if(no_army(), "dancer_city_not_safety_workers_leaving")
         keys.add_if(need_workers(), "dancer_need_workers")
         keys.add_if(gods_are_angry(), "dancer_gods_are_angry")

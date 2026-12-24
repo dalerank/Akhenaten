@@ -46,6 +46,8 @@ struct MagistrateWalker : ServiceWalker {
         var keys : array<string>
         let sentiment = city().sentiment
         keys.add_if(city().criminals <= 0, "magistrate_no_criminals_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_food), "magistrate_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "magistrate_much_unemployments")
         keys.add_if(no_army(), "magistrate_city_not_safety")
         keys.add_if(need_workers(), "magistrate_need_workers")
         keys.add_if(gods_are_angry(), "magistrate_gods_are_angry")

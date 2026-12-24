@@ -31,6 +31,18 @@ struct HomelessWalker : ServiceWalker {
     }
 
     function phrase_key() : string {
+        if (mood_is(LowMoodReason.no_jobs)) {
+            return "homeless_no_job_in_city"
+        }
+        if (mood_is(LowMoodReason.no_food)) {
+            return "homeless_no_food_in_city"
+        }
+        if (mood_is(LowMoodReason.high_taxes)) {
+            return "homeless_tax_too_high"
+        }
+        if (mood_is(LowMoodReason.low_wages)) {
+            return "homeless_salary_too_low"
+        }
         var keys : array<string>
         let action = int(f.action_state)
         let sentiment = city().sentiment

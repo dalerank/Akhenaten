@@ -24,6 +24,7 @@
 struct das_city_view {
     int32_t health() const { return city_health().value; }
     int32_t sentiment() const { return city_sentiment().value; }
+    int32_t low_mood_cause() const { return city_sentiment().low_mood_cause; }
     int32_t criminals() const { return city_sentiment().criminals; }
     int32_t num_forts() const { return formations().num_forts(); }
     int32_t workers_needed() const { return city_labor().workers_needed; }
@@ -76,6 +77,7 @@ namespace das {
         CityAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("City", ml) {
             addProperty<DAS_BIND_MANAGED_PROP(health)>("health", "health");
             addProperty<DAS_BIND_MANAGED_PROP(sentiment)>("sentiment", "sentiment");
+            addProperty<DAS_BIND_MANAGED_PROP(low_mood_cause)>("low_mood_cause", "low_mood_cause");
             addProperty<DAS_BIND_MANAGED_PROP(criminals)>("criminals", "criminals");
             addProperty<DAS_BIND_MANAGED_PROP(num_forts)>("num_forts", "num_forts");
             addProperty<DAS_BIND_MANAGED_PROP(workers_needed)>("workers_needed", "workers_needed");

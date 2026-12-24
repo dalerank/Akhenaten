@@ -43,6 +43,7 @@ struct ImmigrantWalker : ServiceWalker {
             keys.push("immigrant_city_has_plenty_of_food")
         }
         keys.add_if(city().health < 30, "immigrant_disease_risk")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "immigrant_much_unemployment")
         keys.add_if(no_army(), "immigrant_city_have_no_army")
         keys.add_if(need_workers(), "immigrant_need_workers")
         keys.add_if(gods_are_angry(), "immigrant_gods_are_angry")

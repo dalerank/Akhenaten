@@ -1,6 +1,7 @@
 #include "daScript/daScript.h"
 
 #include "building/building.h"
+#include "city/constants.h"
 #include "city/labor_category.h"
 #include "core/log.h"
 #include "core/tokenum.h"
@@ -230,6 +231,13 @@ void das_bind_enums(das::Module& module) {
         {"BUILDING_SLOT_JUGGLER", BUILDING_SLOT_JUGGLER}, {"BUILDING_SLOT_DRUNKARD", BUILDING_SLOT_DRUNKARD}};
     enums.add(typeid(e_building_slot), "e_building_slot", (int)sizeof(e_building_slot),
       std::is_signed_v<std::underlying_type_t<e_building_slot>>, slots);
+
+    const std::vector<token> low_mood_reasons
+      = {{"LOW_MOOD_NONE", LOW_MOOD_NONE}, {"LOW_MOOD_NO_FOOD", LOW_MOOD_NO_FOOD},
+        {"LOW_MOOD_NO_JOBS", LOW_MOOD_NO_JOBS}, {"LOW_MOOD_HIGH_TAXES", LOW_MOOD_HIGH_TAXES},
+        {"LOW_MOOD_LOW_WAGES", LOW_MOOD_LOW_WAGES}, {"LOW_MOOD_MANY_TENTS", LOW_MOOD_MANY_TENTS}};
+    enums.add(typeid(e_low_mood_reason), "e_low_mood_reason", (int)sizeof(e_low_mood_reason),
+      std::is_signed_v<std::underlying_type_t<e_low_mood_reason>>, low_mood_reasons);
     enums.module = nullptr;
 }
 

@@ -55,6 +55,8 @@ struct DeliveryBoyWalker : ServiceWalker {
         var keys : array<string>
         let sentiment = city().sentiment
         keys.add_if(city().health < 30, "marketboy_disease_risk")
+        keys.add_if(mood_is(LowMoodReason.no_food), "marketboy_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "marketboy_much_unemployment")
         keys.add_if(no_army(), "marketboy_city_have_no_army")
         keys.add_if(need_workers(), "marketboy_need_workers")
         keys.add_if(gods_are_angry(), "marketboy_gods_are_angry")

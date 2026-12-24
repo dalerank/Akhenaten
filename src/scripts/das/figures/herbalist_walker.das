@@ -39,6 +39,8 @@ struct HerbalistWalker : ServiceWalker {
         } else {
             keys.push("malaria_not_a_problem")
         }
+        keys.add_if(mood_is(LowMoodReason.no_food), "herbalist_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "herbalist_much_unemployment")
         keys.add_if(no_army(), "herbalist_city_have_no_army")
         keys.add_if(need_workers(), "herbalist_need_workers")
         keys.add_if(gods_are_angry(), "herbalist_gods_are_angry")
