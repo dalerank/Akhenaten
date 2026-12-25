@@ -291,24 +291,9 @@ void formation::change_morale(int amount) {
         max_morale = 100;
     else if (figure_type == FIGURE_ARCHER || figure_type == FIGURE_INFANTRY)
         max_morale = has_military_training ? 80 : 60;
-    else {
-        switch (enemy_type) {
-        case ENEMY_0_BARBARIAN:
-        case ENEMY_1_ASSYRIAN:
-        case ENEMY_2_CANAANITE:
-        case ENEMY_3_EGYPTIAN:
-        case ENEMY_4_HITTITE:
-            max_morale = 80;
-            break;
-        case ENEMY_5_HYKSOS:
-        case ENEMY_6_KUSHITE:
-            max_morale = 90;
-            break;
-        default:
-            max_morale = 70;
-            break;
-        }
-    }
+    else
+        max_morale = (enemy_type == ENEMY_13_BEDOUIN) ? 80 : 70;
+
     morale = calc_bound(morale + amount, 0, max_morale);
 }
 
