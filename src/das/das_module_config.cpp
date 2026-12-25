@@ -158,7 +158,6 @@ namespace {
         static void assign_xstring(xstring& to, const char* value) {
             to = (value && *value) ? xstring(value) : xstring();
         }
-        static void set_text(xstring& to, int32_t group, int32_t id) { to = textid::lookup(group, id); }
         static void assign_vec2i(vec2i& to, das::int2 value) {
             to.x = value.x;
             to.y = value.y;
@@ -716,9 +715,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(das_config_bindings::assign_xstring)>(module, lib, "=", SideEffects::modifyArgument,
       "das_config_bindings::assign_xstring")
       ->args({"to", "value"});
-    addExtern<DAS_BIND_FUN(das_config_bindings::set_text)>(module, lib, "set_text", SideEffects::modifyArgument,
-      "das_config_bindings::set_text")
-      ->args({"to", "group", "id"});
     addExtern<DAS_BIND_FUN(das_config_bindings::assign_vec2i)>(module, lib, "=", SideEffects::modifyArgument,
       "das_config_bindings::assign_vec2i")
       ->args({"to", "value"});

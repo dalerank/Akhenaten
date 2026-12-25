@@ -9,7 +9,7 @@ function enemy_libian(var army : enemy_properties_t) {
         percentage_type1 = 50
         percentage_type2 = 50
         percentage_type3 = 0
-        army_title.set_text(37, 33)
+        army_title = 33
         layout = FormationLayout.enemy_double_line
         warship = FigureType.enemy_libian_war_ship
         transport = FigureType.enemy_libian_transport_ship

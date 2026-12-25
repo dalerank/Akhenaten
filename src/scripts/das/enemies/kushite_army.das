@@ -9,6 +9,7 @@ function enemy_kushite(var army : enemy_properties_t) {
         percentage_type1 = 50
         percentage_type2 = 50
         percentage_type3 = 0
+        army_title = 32
         layout = FormationLayout.enemy_double_line
         warship = FigureType.enemy_kushite_war_ship
         transport = FigureType.enemy_kushite_transport_ship

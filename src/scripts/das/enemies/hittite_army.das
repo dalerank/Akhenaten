@@ -9,6 +9,7 @@ function enemy_hittite(var army : enemy_properties_t) {
         percentage_type1 = 50
         percentage_type2 = 50
         percentage_type3 = 0
+        army_title = 30
         layout = FormationLayout.enemy_mob
         warship = FigureType.enemy_hittite_war_ship
         transport = FigureType.enemy_hittite_transport_ship

@@ -9,6 +9,7 @@ function enemy_barbarian(var army : enemy_properties_t) {
         percentage_type1 = 80
         percentage_type2 = 20
         percentage_type3 = 0
+        army_title = 28
         layout = FormationLayout.enemy_mob
         warship = FigureType.enemy_warship
         transport = FigureType.enemy_barbarian_transport_ship

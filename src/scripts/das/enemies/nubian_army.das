@@ -9,6 +9,7 @@ function enemy_nubian(var army : enemy_properties_t) {
         percentage_type1 = 60
         percentage_type2 = 40
         percentage_type3 = 0
+        army_title = 34
         layout = FormationLayout.enemy_double_line
         warship = FigureType.enemy_nubian_war_ship
         transport = FigureType.enemy_nubian_transport_ship

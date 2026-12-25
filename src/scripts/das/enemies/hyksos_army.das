@@ -9,6 +9,7 @@ function enemy_hyksos(var army : enemy_properties_t) {
         percentage_type1 = 50
         percentage_type2 = 40
         percentage_type3 = 10
+        army_title = 28
         layout = FormationLayout.column
         warship = FigureType.enemy_hyksos_war_ship
         transport = FigureType.enemy_hyksos_transport_ship

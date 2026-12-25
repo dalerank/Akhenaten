@@ -117,7 +117,7 @@ struct enemy_properties_t {
     int percentage_type2;
     int percentage_type3;
     std::array<e_figure_type, 3> figure_types;
-    xstring army_title;
+    int army_title;
     e_formation_layout layout;
     e_figure_type warship;
     e_figure_type transport;

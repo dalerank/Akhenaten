@@ -9,6 +9,7 @@ function enemy_seapeople(var army : enemy_properties_t) {
         percentage_type1 = 80
         percentage_type2 = 20
         percentage_type3 = 0
+        army_title = 29
         layout = FormationLayout.column
         warship = FigureType.enemy_seapeople_war_ship
         transport = FigureType.enemy_seapeople_transport_ship

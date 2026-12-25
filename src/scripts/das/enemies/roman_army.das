@@ -9,6 +9,7 @@ function enemy_roman(var army : enemy_properties_t) {
         percentage_type1 = 50
         percentage_type2 = 50
         percentage_type3 = 0
+        army_title = 37
         layout = FormationLayout.column
         warship = FigureType.enemy_roman_war_ship
         transport = FigureType.enemy_roman_transport_ship

@@ -9,6 +9,7 @@ function enemy_assyrian(var army : enemy_properties_t) {
         percentage_type1 = 40
         percentage_type2 = 50
         percentage_type3 = 10
+        army_title = 36
         layout = FormationLayout.enemy_mob
         warship = FigureType.enemy_assyrian_war_ship
         transport = FigureType.enemy_assyrian_transport_ship

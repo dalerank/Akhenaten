@@ -9,6 +9,7 @@ function enemy_phoenician(var army : enemy_properties_t) {
         percentage_type1 = 80
         percentage_type2 = 20
         percentage_type3 = 0
+        army_title = 38
         layout = FormationLayout.enemy_wide_column
         warship = FigureType.enemy_phoenician_war_ship
         transport = FigureType.enemy_phoenician_transport_ship

@@ -9,6 +9,7 @@ function enemy_bedouin(var army : enemy_properties_t) {
         percentage_type1 = 100
         percentage_type2 = 0
         percentage_type3 = 0
+        army_title = 41
         layout = FormationLayout.enemy_mob
     }
 }
