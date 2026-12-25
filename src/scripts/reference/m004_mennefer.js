@@ -117,9 +117,8 @@ reference_mission4 {
             ]
         }
         town: {
-            open_people: 500
+            open_people: 900
             open_funds: 800
-            open_after_goals: 1
             idle_people: 160
             max_unemployment: 12
             idle_funds: 900

@@ -20,7 +20,6 @@ ANK_CONFIG_STRUCT(governor_town_service_t, type, god, people, every, funds, afte
 struct governor_town_rules_t {
     int open_people;
     int open_funds;
-    int open_after_goals;
     int idle_people;
     int max_unemployment;
     int idle_funds;
@@ -44,10 +43,10 @@ struct governor_town_rules_t {
     governor_monument_rules_t monument;
     svector<governor_town_service_t, 32> services;
 };
-ANK_CONFIG_STRUCT(governor_town_rules_t, open_people, open_funds, open_after_goals, idle_people, max_unemployment,
-  idle_funds, idle_unemployment, push_unemployment, lot_funds, rescue_first, radius, link, link_cost, max_sealed,
-  seal_detour, guard_passages, lane_step, retry_days, hamlet_days, hamlet_people, hamlet_lots, hamlet_radius,
-  hamlet_rebuild_days, monument, services)
+ANK_CONFIG_STRUCT(governor_town_rules_t, open_people, open_funds, idle_people, max_unemployment, idle_funds,
+  idle_unemployment, push_unemployment, lot_funds, rescue_first, radius, link, link_cost, max_sealed, seal_detour,
+  guard_passages, lane_step, retry_days, hamlet_days, hamlet_people, hamlet_lots, hamlet_radius, hamlet_rebuild_days,
+  monument, services)
 
 struct governor_workforce_rules_t {
     int unstaffed_days;

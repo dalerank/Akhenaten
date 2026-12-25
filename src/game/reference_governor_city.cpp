@@ -581,7 +581,6 @@ void reference_governor_t::check_lots(reference_playthrough_t& ref) {
     }
     governor_journal().outcome(e_journal_outcome_no_site);
     if (_opened_districts < (int)_districts.all().size() && city_population().current >= _rules.town.open_people
-        && (!_rules.town.open_after_goals || goals_met())
         && city_finance().treasury() >= _rules.town.open_funds + _reserve) {
         const governor_district_t& next = _districts.all()[_opened_districts++];
         report(ref, "district", "opened %d,%d pop=%d funds=%d", next.corner.x(), next.corner.y(),
