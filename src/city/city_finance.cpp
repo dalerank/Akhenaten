@@ -300,9 +300,8 @@ void city_finance_t::pay_tribute() {
     const int population = city_population().current;
     int income
       = last_year.income.donated + last_year.income.taxes + last_year.income.exports + last_year.income.gold_delivered;
-    int expenses = last_year.expenses.stolen + last_year.expenses.salary + last_year.expenses.interest
-                   + last_year.expenses.construction + last_year.expenses.wages + last_year.expenses.imports
-                   + last_year.expenses.festivals + last_year.expenses.kingdome + last_year.expenses.disasters;
+    int expenses = last_year.expenses.salary + last_year.expenses.interest + last_year.expenses.construction
+                   + last_year.expenses.wages + last_year.expenses.imports;
 
     tribute_not_paid_last_year = 0;
     if (_treasury <= 0) {
