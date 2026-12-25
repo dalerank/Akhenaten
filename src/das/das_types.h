@@ -108,5 +108,6 @@ void das_bind_docks(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_farms(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_roads(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_walkers(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_animals(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_overlays(das::Module& module, das::ModuleLibrary& lib);

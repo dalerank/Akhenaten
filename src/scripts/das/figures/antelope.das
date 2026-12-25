@@ -1,10 +1,13 @@
 module antelope
 
 require figure_config
+require grazing_animal
 
 [figure(type=antelope)]
-struct Antelope : FigureRecord {
-    function config(var p : figure_antelope_static_params) {
+struct Antelope : GrazingAnimal {
+    override settings = GrazingConfig(impassable = TERRAIN_IMPASSABLE_ANTELOPE)
+
+    function config(var p : figure_static_params) {
         with (p) {
             herd_size = uint8(7)
             animations.walk = Anim(pack = Pack.spr_ambient, id = 30, max_frames = 12)
@@ -18,12 +21,27 @@ struct Antelope : FigureRecord {
             max_damage = 100
             terrain_usage = TerrainUsage.animal
             speed_mult = uint8(1)
-            scared_ticks = uint8(128)
-            rest_base_ticks = uint16(150)
-            rest_random_ticks = uint16(150)
-            no_tile_wait_ticks = uint16(100)
-            dying_ticks = uint16(500)
-            alert_ticks = uint16(20)
+        }
+    }
+
+    function animation() {
+        let state = f.action
+        if (state == Action.spawned) {
+            return
+        }
+        if (state == Action.hunted || state == Action.corpse) {
+            f.set_animation("death")
+        } elif (state == Action.rest) {
+            f.set_animation("idle")
+        } elif (state == Action.graze || state == Action.at_rest) {
+            f.set_animation("eating")
+        } elif (state == Action.choose || state == Action.alert || state == Action.alerted_by_mate) {
+            f.set_animation("walk")
+            f.set_animation_frame(0)
+        } elif (state == Action.flee || state == Action.stampede) {
+            f.set_animation("run")
+        } else {
+            f.set_animation("walk")
         }
     }
 }

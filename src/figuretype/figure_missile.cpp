@@ -15,7 +15,6 @@
 #include "SDL_stdinc.h"
 #include "figuretype/figure_hunter.h"
 #include "figuretype/figure_birds.h"
-#include "figuretype/figure_antelope.h"
 #include "game/game_events.h"
 #include "js/js_register.h"
 
@@ -478,13 +477,11 @@ static figure_id hunter_spear_prey_on_tile(tile2i tile) {
 static void hunter_spear_mark_hunted(figure *prey) {
     switch (prey->type) {
     case FIGURE_OSTRICH:
+    case FIGURE_ANTELOPE:
         prey->advance_action(ACTION_12_HERD_HUNTED);
         break;
     case FIGURE_BIRDS:
         prey->advance_action(ACTION_12_BIRDS_HUNTED);
-        break;
-    case FIGURE_ANTELOPE:
-        prey->advance_action(ACTION_12_ANTELOPE_HUNTED);
         break;
     default:
         break;

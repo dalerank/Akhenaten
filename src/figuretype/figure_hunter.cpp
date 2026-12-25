@@ -8,7 +8,6 @@
 #include "figuretype/figure_animal.h"
 #include "figuretype/figure_missile.h"
 #include "figuretype/figure_birds.h"
-#include "figuretype/figure_antelope.h"
 #include "city/city_figures.h"
 #include "city/city_recorded_paths.h"
 #include "core/random.h"
@@ -57,7 +56,6 @@ bool figure_hunter::prey_is_downed(const figure *prey) {
     const int state = prey->action_state;
     return state == ACTION_12_HERD_HUNTED
         || state == ACTION_12_BIRDS_HUNTED
-        || state == ACTION_12_ANTELOPE_HUNTED
         || state == FIGURE_ACTION_149_CORPSE;
 }
 

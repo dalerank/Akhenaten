@@ -1593,6 +1593,7 @@ public:
         das_bind_farms(*this, lib);
         das_bind_roads(*this, lib);
         das_bind_walkers(*this, lib);
+        das_bind_animals(*this, lib);
     }
 };
 
