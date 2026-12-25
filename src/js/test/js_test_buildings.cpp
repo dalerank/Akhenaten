@@ -306,6 +306,25 @@ static int __test_house_set_population(int bid, int pop) {
 }
 ANK_FUNCTION_2(__test_house_set_population);
 
+static int __test_house_set_tax_visit(int bid, int collector_id) {
+    building* b = building_get(bid);
+    auto* house = (b && b->is_valid()) ? b->dcast_house() : nullptr;
+    if (!house) {
+        return -1;
+    }
+    house->runtime_data().tax_coverage = 50;
+    house->runtime_data().tax_collector_id = (building_id)collector_id;
+    return house->runtime_data().tax_collector_id;
+}
+ANK_FUNCTION_2(__test_house_set_tax_visit);
+
+static int __test_house_tax_collector_id(int bid) {
+    building* b = building_get(bid);
+    auto* house = (b && b->is_valid()) ? b->dcast_house() : nullptr;
+    return house ? house->runtime_data().tax_collector_id : -1;
+}
+ANK_FUNCTION_1(__test_house_tax_collector_id);
+
 static int __test_house_add_population(int bid, int num_people) {
     building* b = building_get(bid);
     if (!b || !b->is_valid()) {

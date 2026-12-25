@@ -1,10 +1,15 @@
 #pragma once
 
 #include <cstdint>
+#include <utility>
+#include <vector>
+
+#include "building/building_type.h"
 
 #include "core/archive.h"
 #include "game/difficulty.h"
 
+class building;
 class building_house;
 
 struct city_taxes_t {
@@ -43,7 +48,10 @@ struct city_taxes_t {
     int house_tax_units_from_income(int tax_income) const;
 
 private:
+    using collector_units = std::vector<std::pair<building*, int>>;
+
     int tax_rate_scale() const;
+    static void credit_collector(collector_units& collectors, building_id id, int units);
 };
 ANK_CONFIG_PROPERTY(city_taxes_t, tax_percentage, percentage_taxed_people, house_tax_bonus_percentage)
 

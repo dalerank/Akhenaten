@@ -108,6 +108,21 @@ int city_taxes_t::estimated_income() const {
     return yearly_collected() + (12 - simtime().month) * monthly_income;
 }
 
+void city_taxes_t::credit_collector(collector_units& collectors, building_id id, int units) {
+    building* collector = id ? building_get(id) : nullptr;
+    if (!collector || !collector->is_valid() || !collector->is_tax_collector()) {
+        return;
+    }
+
+    auto it
+      = std::find_if(collectors.begin(), collectors.end(), [collector](const auto& c) { return c.first == collector; });
+    if (it == collectors.end()) {
+        collectors.push_back({collector, units});
+    } else {
+        it->second += units;
+    }
+}
+
 void city_taxes_t::collect_monthly() {
     taxed_citizens = 0;
     taxed_nobles = 0;
@@ -119,27 +134,7 @@ void city_taxes_t::collect_monthly() {
     monthly.collected_nobles = 0;
 
     const bool collectors_keep_taxes = !!game_features::gameplay_change_new_tax_collection_system;
-    svector<std::pair<building_id, uint32_t>, 256> collectors;
-    auto collector_amount = [&collectors](building_id id) -> uint32_t* {
-        for (auto& c : collectors) {
-            if (c.first == id) {
-                return &c.second;
-            }
-        }
-        if (collectors.size() >= collectors.capacity()) {
-            return nullptr;
-        }
-        collectors.push_back({id, 0});
-        return &collectors.back().second;
-    };
-
-    if (collectors_keep_taxes) {
-        svector<building*, 64> buildings;
-        buildings_get(buildings, BUILDING_TAX_COLLECTOR, BUILDING_TAX_COLLECTOR_UPGRADED);
-        for (auto& b : buildings) {
-            collector_amount(b->id);
-        }
-    }
+    collector_units collectors;
 
     buildings_house_do([&](auto house) {
         if (!house->hsize()) {
@@ -161,9 +156,7 @@ void city_taxes_t::collect_monthly() {
             }
 
             if (collectors_keep_taxes) {
-                if (uint32_t* amount = collector_amount(housed.tax_collector_id)) {
-                    *amount += tax;
-                }
+                credit_collector(collectors, housed.tax_collector_id, tax);
                 housed.tax_collector_id = 0;
             }
 
@@ -190,8 +183,9 @@ void city_taxes_t::collect_monthly() {
     city_finance().set_tax_income_this_year(yearly_collected());
 
     if (collectors_keep_taxes) {
-        for (auto& c : collectors) {
-            building_get(c.first)->deben_storage += apply_tax_rate((int)c.second);
+        for (const auto& [collector, units] : collectors) {
+            collector->dcast()->store_resource(RESOURCE_GOLD,
+              (int16_t)std::clamp(apply_tax_rate(units), 0, (int)INT16_MAX));
         }
     } else {
         city_finance().collect_taxes(collected_total);
