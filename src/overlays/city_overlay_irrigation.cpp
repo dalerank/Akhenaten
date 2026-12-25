@@ -13,15 +13,9 @@
 #include "core/point.h"
 #include "grid/property.h"
 #include "grid/terrain.h"
-#include "js/js_game.h"
 #include "core/profiler.h"
 
 #include <algorithm>
-
-int __irrigation_value_at_tile(int x, int y) {
-    return irrigation_value().get(tile2i(x, y).grid_offset());
-}
-ANK_FUNCTION_2(__irrigation_value_at_tile)
 
 static int terrain_on_irrigation_overlay() {
     return TERRAIN_TREE | TERRAIN_ROCK | TERRAIN_WATER | TERRAIN_ROAD | TERRAIN_ELEVATION

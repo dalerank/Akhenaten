@@ -157,12 +157,6 @@ void __building_des_influence_range_j(js_State* J) {
     J->push(building_get(bid)->des_influence.radius);
 }
 
-void __building_crime_influence_value_j(js_State* J) {
-    const int bid = building_this_id(J);
-    building *b = building_get(bid);
-    J->push(b ? b->crime_influence.value : 0);
-}
-
 void __building_stored_resource(js_State* J) {
     const int bid = building_this_id(J);
     const int resource = J->to<int>(1);
@@ -680,7 +674,6 @@ void js_register_building(js_State *J) {
     jsB_propf(J, js_intern("Building.prototype.__des_influence_value"), __building_des_influence_value_j, 0);
     jsB_propf(J, js_intern("Building.prototype.__des_influence_step_size"), __building_des_influence_step_size_j, 0);
     jsB_propf(J, js_intern("Building.prototype.__des_influence_range"), __building_des_influence_range_j, 0);
-    jsB_propf(J, js_intern("Building.prototype.__crime_influence_value"), __building_crime_influence_value_j, 0);
     jsB_propf(J, js_intern("Building.prototype.__property_getter"), building_proto___property_getter, 1);
     jsB_propf(J, js_intern("Building.prototype.__property_setter"), building_proto___property_setter, 2);
     jsB_propf(J, js_intern("Building.prototype.has_figure"), __building_has_figure, 1);

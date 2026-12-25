@@ -12,7 +12,6 @@
 #include "city/city_buildings.h"
 #include "figuretype/figure_physician.h"
 #include "game/game_config.h"
-#include "js/js_game.h"
 
 void building_update_malaria_risk(void) {
     OZZY_PROFILER_FUNCTION();
@@ -66,11 +65,6 @@ void building_update_malaria_risk(void) {
         b.malaria_risk = (uint8_t)calc_bound(risk, 0, 100);
     });
 }
-
-int __malaria_risk_at_tile(int x, int y) {
-    return malaria_risk().get(tile2i(x, y));
-}
-ANK_FUNCTION_2(__malaria_risk_at_tile)
 
 class malaria_risk_system : public sim_system {
 public:
