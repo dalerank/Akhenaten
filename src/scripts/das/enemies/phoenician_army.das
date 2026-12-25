@@ -44,8 +44,10 @@ struct PhoenicianSwordman : EnemySwordsman {
             animations.death = Anim(pack = Pack.enemy_phoenician, id = 5, max_frames = 8, loop = false)
             animations.attack = Anim(pack = Pack.enemy_phoenician, id = 6, max_frames = 9)
             animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = 44)
-            category = FigureCategory.inactive
-            is_enemy = false
+            max_damage = 85
+            attack_value = 10
+            defense_value = 2
+            missile_defense_value = int8(3)
         }
     }
 }
