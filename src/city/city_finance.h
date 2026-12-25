@@ -87,6 +87,12 @@ struct palace_treasury_shares_t {
 ANK_CONFIG_STRUCT(palace_treasury_shares_t, tax_collector_weight, courthouse_weight, palace_weight)
 extern palace_treasury_shares_t palace_treasury_shares;
 
+struct finance_rules_t {
+    int ra_complex_interest_reduction;
+};
+ANK_CONFIG_STRUCT(finance_rules_t, ra_complex_interest_reduction)
+extern finance_rules_t finance_rules;
+
 struct city_finance_t {
     int8_t wages;
     int8_t wages_kingdome;
@@ -116,6 +122,7 @@ struct city_finance_t {
 
     void init();
     bool is_out_of_money() const;
+    int interest_rate() const;
     void advance_month();
     void pay_monthly_wages();
     void advance_year();

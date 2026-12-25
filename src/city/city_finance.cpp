@@ -16,6 +16,7 @@
 #include "city/city_labor.h"
 #include "city/city_population.h"
 #include "city/city_taxes.h"
+#include "city/city_temple_complexes.h"
 #include "game/game_events.h"
 #include "core/calc.h"
 #include "game/difficulty.h"
@@ -38,6 +39,7 @@ using e_finance_request_type_tokens_t = token_holder<e_finance_request_type, efi
 const e_finance_request_type_tokens_t ANK_CONFIG_ENUM(e_finance_request_type_tokens);
 
 palace_treasury_shares_t ANK_VARIABLE(palace_treasury_shares);
+finance_rules_t ANK_VARIABLE(finance_rules);
 
 void city_finance_t::init() {
     wages_kingdome = 30;
@@ -218,10 +220,17 @@ void city_finance_t::pay_monthly_wages() {
     wage_rate_paid_this_year += wages;
 }
 
+int city_finance_t::interest_rate() const {
+    const int rate = scenario().debt_interest();
+    if (!city_temple_complexes().id(BUILDING_TEMPLE_COMPLEX_RA)) {
+        return rate;
+    }
+    return std::max(0, rate - finance_rules.ra_complex_interest_reduction);
+}
+
 void city_finance_t::pay_monthly_interest() {
     if (_treasury < 0) {
-        const int rate = scenario().debt_interest();
-        int interest = calc_adjust_with_percentage(-_treasury, rate) / 12;
+        int interest = calc_adjust_with_percentage(-_treasury, interest_rate()) / 12;
         change_treasury(-interest);
         interest_so_far += interest;
     }

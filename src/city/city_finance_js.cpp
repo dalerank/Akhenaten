@@ -29,7 +29,7 @@ void __city_finance_cheat_add_money(int amount) {
 ANK_FUNCTION_1(__city_finance_cheat_add_money)
 
 int __city_finance_interest_rate() {
-    return scenario().debt_interest();
+    return city_finance().interest_rate();
 }
 ANK_FUNCTION(__city_finance_interest_rate)
 
