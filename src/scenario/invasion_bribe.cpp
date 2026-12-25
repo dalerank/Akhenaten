@@ -221,7 +221,7 @@ int clamp_bribe_cost(int cost_raw) {
 }
 
 void pay_bribe_deben(int cost) {
-    city_finance().apply(efinance_request_disasters, cost);
+    city_finance().apply(efinance_request_requests_and_festivals, cost);
     city_finance().calculate_totals();
 }
 

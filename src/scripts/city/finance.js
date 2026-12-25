@@ -50,9 +50,7 @@ function make_finance_expenses(current) {
         @salary { }
         @stolen { }
         @tribute { }
-        @festivals { }
-        @kingdome { }
-        @disasters { }
+        @requests_and_festivals { }
         @total { }
     }
 }

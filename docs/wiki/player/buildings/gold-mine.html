@@ -277,10 +277,10 @@ struct GoldMine : Mine {
             <p>The handler is shared by the gold, copper and gemstone mines and fires before a collapse:</p>
 <pre>    function on_before_collapse() {
         if (game_feature("gameplay_change_random_mine_or_pit_collapses_take_money")) {
-            finance_request(FinanceRequestType.disasters, 250)
+            finance_request(FinanceRequestType.requests_and_festivals, 250)
         }
     }</pre>
-            <p>When the <code>gameplay_change_random_mine_or_pit_collapses_take_money</code> feature flag is active, a collapsing Gold Mine charges 250 deben as a disaster cost before the structure is destroyed.</p>
+            <p>When the <code>gameplay_change_random_mine_or_pit_collapses_take_money</code> feature flag is active, a collapsing Gold Mine charges 250 deben (booked under requests and festivals) before the structure is destroyed.</p>
           </div>
         </details>
 

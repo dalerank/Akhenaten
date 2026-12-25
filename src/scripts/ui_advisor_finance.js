@@ -164,7 +164,7 @@ function advisor_financial_window_update_expenses(window) {
     line_y = draw_row(__loc(60, 15), line_y, last_year.expenses.salary, this_year.expenses.salary)
     line_y = draw_row(__loc(60, 16), line_y, last_year.expenses.stolen, this_year.expenses.stolen)
     line_y = draw_row(__loc(60, 21), line_y, last_year.expenses.tribute, this_year.expenses.tribute)
-    line_y = draw_row(__loc(60, 22), line_y, __city_finance_requests_and_festivals(false), __city_finance_requests_and_festivals(true))
+    line_y = draw_row(__loc(60, 22), line_y, last_year.expenses.requests_and_festivals, this_year.expenses.requests_and_festivals)
 
     ui.line(true, vec2i(line_start_x, line_y), line_size_x);
     line_y += 5

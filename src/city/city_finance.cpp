@@ -108,7 +108,7 @@ finance_overview city_finance_t::this_year_view() const {
     year.income.total = year.income.donated + year.income.taxes + year.income.exports + year.income.gold_delivered;
     year.expenses.total = year.expenses.stolen + year.expenses.salary + year.expenses.interest
                           + year.expenses.construction + year.expenses.wages + year.expenses.imports
-                          + year.expenses.festivals + year.expenses.kingdome + year.expenses.disasters;
+                          + year.expenses.requests_and_festivals;
     year.net_in_out = year.income.total - year.expenses.total;
     year.balance = last_year.balance + year.net_in_out;
     return year;
@@ -127,19 +127,9 @@ void city_finance_t::calculate_totals() {
 
 void city_finance_t::apply(e_finance_request_type type, int deben) {
     switch (type) {
-    case efinance_request_festival:
+    case efinance_request_requests_and_festivals:
         change_treasury(-deben);
-        this_year.expenses.festivals += deben;
-        break;
-
-    case efinance_request_kigdome:
-        change_treasury(-deben);
-        this_year.expenses.kingdome += deben;
-        break;
-
-    case efinance_request_disasters:
-        change_treasury(-deben);
-        this_year.expenses.disasters += deben;
+        this_year.expenses.requests_and_festivals += deben;
         break;
 
     case efinance_request_import:
@@ -288,12 +278,8 @@ void city_finance_t::copy_amounts_to_last_year() {
     salary_so_far = 0;
 
     // sundries
-    last_year.expenses.festivals = this_year.expenses.festivals;
-    this_year.expenses.festivals = 0;
-    last_year.expenses.disasters = this_year.expenses.disasters;
-    this_year.expenses.disasters = 0;
-    last_year.expenses.kingdome = this_year.expenses.kingdome;
-    this_year.expenses.kingdome = 0;
+    last_year.expenses.requests_and_festivals = this_year.expenses.requests_and_festivals;
+    this_year.expenses.requests_and_festivals = 0;
     last_year.expenses.stolen = this_year.expenses.stolen;
     this_year.expenses.stolen = 0;
 

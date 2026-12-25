@@ -9,9 +9,7 @@ class building_house;
 
 enum e_finance_request_type {
     efinance_request_none = 0,
-    efinance_request_festival,
-    efinance_request_kigdome,
-    efinance_request_disasters,
+    efinance_request_requests_and_festivals,
     efinance_request_import,
     efinance_request_export,
     efinance_request_personal_salary,
@@ -59,12 +57,8 @@ struct finance_overview {
         int32_t salary;
         int32_t stolen;
         int32_t tribute;
-        int32_t festivals;
-        int32_t kingdome;
-        int32_t disasters;
+        int32_t requests_and_festivals;
         int total;
-
-        int requests_and_festivals() const { return festivals + kingdome + disasters; }
     } expenses;
 
     int net_in_out;
@@ -77,7 +71,7 @@ ANK_CONFIG_PROPERTY(finance_overview::income_t,
     taxes, exports, donated, gold_delivered, total)
 
 ANK_CONFIG_PROPERTY(finance_overview::expenses_t, imports, wages, construction, interest, salary, stolen, tribute,
-  festivals, kingdome, disasters, total)
+  requests_and_festivals, total)
 
 struct palace_treasury_shares_t {
     int tax_collector_weight = 2;

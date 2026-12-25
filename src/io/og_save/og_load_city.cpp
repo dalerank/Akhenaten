@@ -171,6 +171,8 @@ namespace og {
         assign(city_finance().last_year.expenses.wages, p.wages_last_year);
         assign(city_finance().this_year.income.gold_delivered, p.gold_this_year);
         assign(city_finance().last_year.income.gold_delivered, p.gold_last_year);
+        assign(city_finance().last_year.expenses.requests_and_festivals, p.requests_and_festivals_last_year);
+        assign(city_finance().this_year.expenses.requests_and_festivals, p.requests_and_festivals_this_year);
         assign(city_kingdome().months_in_debt, p.months_in_debt);
         assign(city_kingdome().years_in_debt, p.years_in_debt);
         assign(city_kingdome().bailout_taken, p.bailout_taken != 0);

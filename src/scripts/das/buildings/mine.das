@@ -13,7 +13,7 @@ struct Mine : RawSite {
 
     function on_before_collapse() {
         if (game_feature("gameplay_change_random_mine_or_pit_collapses_take_money")) {
-            finance_request(FinanceRequestType.disasters, 250)
+            finance_request(FinanceRequestType.requests_and_festivals, 250)
         }
     }
 }

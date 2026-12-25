@@ -46,7 +46,7 @@ struct ClayPit : Industry {
         b.num_workers = 0
         b.progress = 0
         if (game_feature("gameplay_change_random_mine_or_pit_collapses_take_money")) {
-            finance_request(FinanceRequestType.disasters, 250)
+            finance_request(FinanceRequestType.requests_and_festivals, 250)
         }
     }
 

@@ -53,5 +53,6 @@
 //  layout
 //  204 akhenaten: city_finance ledger and city_kingdome savings as int32, OG salary slots, grain wages saved
 //  205 akhenaten: buildings in the same layout; a mission saved before has its start city added once on load
-constexpr uint32_t latest_save_version = 205;
+//  206 akhenaten: city_finance festival, kingdom-request and disaster costs in the one OG requests_and_festivals slot
+constexpr uint32_t latest_save_version = 206;
 constexpr uint32_t min_save_version = 203;

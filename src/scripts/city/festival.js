@@ -85,7 +85,7 @@ city.festival.schedule = function(god, size, theme, cult) {
 		__city_local_cults.planned_cult = cult
 	}
 
-	emit event_finance_request{ type: efinance_request_festival, deben: cost }
+	emit event_finance_request{ type: efinance_request_requests_and_festivals, deben: cost }
 	emit event_festival_hold{ god: god, type: size }
 	if (size === 3 && beer > 0) {
 		emit event_storageyards_remove_resource{ resource: RESOURCE_BEER, amount: beer }

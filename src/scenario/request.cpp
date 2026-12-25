@@ -416,7 +416,7 @@ void scenario_requests_t::dispatch(int index) {
     random_generate_next();
     ev->quest_months_left = (uint8_t)((random_short() & 3) + 1);
     if (request.resource == RESOURCE_DEBEN) {
-        events::emit(event_finance_request{efinance_request_kigdome, request.amount});
+        events::emit(event_finance_request{efinance_request_requests_and_festivals, request.amount});
     } else {
         events::emit(event_city_remove_resource{request.resource, request.resource_amount()});
     }
