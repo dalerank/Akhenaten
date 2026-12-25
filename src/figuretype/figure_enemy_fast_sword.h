@@ -127,6 +127,18 @@ public:
 };
 ANK_CONFIG_STRUCT(figure_nubian_axeman::static_params, interval_attack_delay)
 
+class figure_persian_spearman : public figure_enemy_fast_sword {
+public:
+    FIGURE_METAINFO(FIGURE_ENEMY_PERSIAN_SPEARMAN, figure_persian_spearman)
+    figure_persian_spearman(figure* f) : figure_enemy_fast_sword(f) {}
+
+    struct static_params : public base_params_t, public figure_static_params {
+    } FIGURE_STATIC_DATA_T;
+
+    virtual int8_t interval_attack_delay() const override { return current_params().interval_attack_delay; }
+};
+ANK_CONFIG_STRUCT(figure_persian_spearman::static_params, interval_attack_delay)
+
 class figure_phoenician_swordman : public figure_enemy_fast_sword {
 public:
     FIGURE_METAINFO(FIGURE_ENEMY_PHOENICIAN_SWORDMAN, figure_phoenician_swordman)    

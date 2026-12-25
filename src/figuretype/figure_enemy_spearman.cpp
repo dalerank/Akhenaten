@@ -21,7 +21,6 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_egyptian_spearman)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_kingdome_javelin)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_hittite_spearman)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_kushite_spearman)
-REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_persian_spearman)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_phoenician_spearman)
 
 void figure_enemy_spearman::on_create() {

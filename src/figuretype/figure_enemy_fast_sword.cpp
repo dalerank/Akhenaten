@@ -17,7 +17,7 @@
 #include "grid/terrain.h"
 #include "js/js_register.h"
 
-const e_action_enemy_fast_sword_tokens_t ANK_CONFIG_ENUM(e_action_enemy_fast_sword_tokens)
+const e_action_enemy_fast_sword_tokens_t ANK_CONFIG_ENUM(e_action_enemy_fast_sword_tokens);
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_barbarian_sword)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_assyrian_sword)
@@ -26,6 +26,7 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_hyksos_sword)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_kushite_axeman)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_libian_sword)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_nubian_axeman)
+REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_persian_spearman)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_phoenician_swordman)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_roman_legioner)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_seapeople_axeman)

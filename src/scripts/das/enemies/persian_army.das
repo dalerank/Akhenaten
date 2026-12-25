@@ -36,18 +36,18 @@ struct PersianArcher : EnemyArcher {
 }
 
 [figure(type=enemy_persian_spearman)]
-struct PersianSpearman : EnemySpearman {
-    function config(var p : figure_enemy_spearman_static_params) {
-        p.enemy_spearman_config()
+struct PersianSpearman : EnemySwordsman {
+    function config(var p : figure_persian_spearman_static_params) {
+        p.enemy_sword_config()
         with (p) {
             animations.walk = Anim(pack = Pack.enemy_persian, id = 4, max_frames = 12)
             animations.death = Anim(pack = Pack.enemy_persian, id = 5, max_frames = 8, loop = false)
             animations.attack = Anim(pack = Pack.enemy_persian, id = 6, max_frames = 8)
             animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = 44)
-            max_damage = 90
-            attack_value = 7
-            missile_defense_value = int8(0)
-            missile_type = FigureType.none
+            max_damage = 135
+            attack_value = 13
+            defense_value = 6
+            missile_defense_value = int8(6)
         }
     }
 }

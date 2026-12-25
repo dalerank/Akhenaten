@@ -77,12 +77,6 @@ public:
     figure_kushite_spearman(figure *f) : figure_enemy_spearman(f) {}
 };
 
-class figure_persian_spearman : public figure_enemy_spearman {
-public:
-    FIGURE_METAINFO(FIGURE_ENEMY_PERSIAN_SPEARMAN, figure_persian_spearman)
-    figure_persian_spearman(figure *f) : figure_enemy_spearman(f) {}
-};
-
 class figure_phoenician_spearman : public figure_enemy_spearman {
 public:
     FIGURE_METAINFO(FIGURE_ENEMY_PHOENICIAN_SPEARMAN, figure_phoenician_spearman)
