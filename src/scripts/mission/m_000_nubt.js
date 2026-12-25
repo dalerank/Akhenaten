@@ -43,7 +43,7 @@ mission0 { // Nubt
 
 	buildings [
 		BUILDING_HOUSE_VACANT_LOT, BUILDING_CLEAR_LAND, BUILDING_ROAD
-	]
+		]
 
 	sounds {
 		briefing : "Voice/Mission/200_mission.mp3"
