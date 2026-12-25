@@ -23,6 +23,8 @@ let settings = Config()
 
 [building(type=mortuary)]
 struct Mortuary : ServiceBuilding {
+    d : MortuaryData?
+
     function config(var p : building_static_params) {
         with (p) {
             animations.preview = Anim(pack = Pack.general, id = 175)
@@ -31,6 +33,7 @@ struct Mortuary : ServiceBuilding {
             overlay_anims.linen = OverlayAnim(pos = int2(45, 3), pack = Pack.general, id = 206, resource = Resource.linen, stack = true, step = int2(5, -5), max_count = 8, default_active = true)
             input.resource = Resource.linen
             labor_category = LaborCategory.water_health
+            overlay = Overlay.mortuary
             city_sound = "mortuary"
             min_houses_coverage = 50
             max_serve_clients = 1000
@@ -65,13 +68,33 @@ struct Mortuary : ServiceBuilding {
         self.spawn_stock_walker(FigureType.embalmer, Resource.linen, self.walker_cost(), settings.spawn_delays)
     }
 
-    function update_month() {
-        b.base_update_month()
+    function use_up_linen() {
         if (!game_feature("gameplay_change_mortuary_linen_upkeep") || b.num_workers <= 0 || !b.has_road_access) {
             return
         }
         let upkeep = settings.monthly_linen_consumption * b.worker_percentage / 100
         b.consume_resource(Resource.linen, min(b.stored_resource(Resource.linen), upkeep))
+    }
+
+    function update_month() {
+        b.base_update_month()
+        self.use_up_linen()
+        if (d.residents_served_this_month > 0) {
+            d.months_active++
+        }
+        d.total_residents_served += d.residents_served_this_month
+        d.residents_served_this_year += d.residents_served_this_month
+        d.residents_served_this_month = 0
+    }
+
+    function update_year() {
+        b.base_update_year()
+        d.residents_served_this_year = 0
+    }
+
+    function update_count() {
+        b.base_update_count()
+        add_mortuary_workers(b.num_workers)
     }
 
     function update_animation() {

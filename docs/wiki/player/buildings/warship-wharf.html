@@ -240,12 +240,13 @@
         </details>
 
         <details>
-          <summary>Behavior — <code>src/building/building_warship_wharf.cpp</code></summary>
+          <summary>Behavior — <code>src/scripts/das/buildings/wharves.das</code></summary>
           <div class="details-body">
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
-              <li><code>clear_invalid_boat</code> — drops <code>BUILDING_SLOT_BOAT</code> if the figure is dead or not <code>FIGURE_WARSHIP</code></li>
+              <li><code>drop_lost_ship</code> — drops <code>BUILDING_SLOT_BOAT</code> if the figure is dead or not <code>FIGURE_WARSHIP</code></li>
               <li><code>spawn_figure</code> — labor problem check, clear stale boat, labor seeker via <code>min_houses_coverage</code></li>
-              <li><code>update_month</code> — if staffed + open water + no valid boat → <code>request_warship_ship()</code></li>
+              <li><code>update_month</code> — refresh docking points</li>
+              <li><code>update_count</code> — if staffed + open water + no valid boat → <code>request_warship_ship()</code></li>
               <li><code>on_undo</code> — clears the boat slot</li>
             </ul>
             <p>Integral coverage: <span class="file-ref">tests/262_warship_wharf_og.js</span>, <span class="file-ref">tests/270_warship_wharf_max_og.js</span>.</p>

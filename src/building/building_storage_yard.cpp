@@ -4,7 +4,6 @@
 #include "building/building_barracks.h"
 #include "building/building_storage_room.h"
 #include "building/building_granary.h"
-#include "building/building_police_station.h"
 #include "city/city_industry.h"
 #include "building/construction/build_planner.h"
 #include "city/buildings.h"

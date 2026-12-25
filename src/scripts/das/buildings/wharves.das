@@ -4,6 +4,7 @@ require waterside
 
 struct Config {
     max_warship_wharves : int = 6
+    docking_offset : int = 2
 }
 
 let settings = Config()
@@ -32,6 +33,49 @@ struct MilitaryWharf : Wharf {
             min_houses_coverage = 50
             fire_risk.set(1)
             damage_risk.set(1)
+        }
+    }
+
+    function ship() : FigureType {
+        return FigureType.none
+    }
+
+    function request_ship() {
+    }
+
+    function drop_lost_ship() {
+        let boat = b.slot_figure(BuildingSlot.boat)
+        if (boat == null || boat.figure_type != self.ship()) {
+            b.clear_slot(BuildingSlot.boat)
+        }
+    }
+
+    function on_undo() {
+        b.clear_slot(BuildingSlot.boat)
+    }
+
+    function spawn_figure() {
+        b.check_labor_problem()
+        self.drop_lost_ship()
+        if (b.has_road_access) {
+            b.common_spawn_labor_seeker(int(b.params().min_houses_coverage))
+        }
+    }
+
+    function update_day() {
+        b.base_update_day()
+        self.drop_lost_ship()
+    }
+
+    function update_month() {
+        b.base_update_month()
+        b.update_docking_points(settings.docking_offset)
+    }
+
+    function update_count() {
+        b.base_update_count()
+        if (b.num_workers > 0 && b.has_open_water_access && b.slot_figure(BuildingSlot.boat) == null) {
+            self.request_ship()
         }
     }
 }
@@ -89,6 +133,14 @@ struct FishingWharf : Wharf {
 
 [building(type=transport_wharf)]
 struct TransportWharf : MilitaryWharf {
+    function ship() : FigureType {
+        return FigureType.transport_ship
+    }
+
+    function request_ship() {
+        request_transport_ship()
+    }
+
     function config(var p : building_static_params) {
         self.military_wharf_config(p)
         with (p) {
@@ -109,6 +161,14 @@ struct TransportWharf : MilitaryWharf {
 
 [building(type=warship_wharf)]
 struct WarshipWharf : MilitaryWharf {
+    function ship() : FigureType {
+        return FigureType.warship
+    }
+
+    function request_ship() {
+        request_warship_ship()
+    }
+
     function config(var p : building_static_params) {
         self.military_wharf_config(p)
         with (p) {

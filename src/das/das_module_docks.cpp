@@ -42,6 +42,15 @@ namespace {
             return valid_figure(b.get_figure_id(slot));
         }
 
+        static void building_clear_slot(building& b, e_building_slot slot) { b.set_figure(slot, 0); }
+
+        static void building_update_docking_points(building& b, int32_t offset) {
+            map_water_update_docking_points(b, b.dcast()->get_orientation(), offset);
+        }
+
+        static void request_transport_ship() { city_building_stats().request_transport_ship(); }
+        static void request_warship_ship() { city_building_stats().request_warship_ship(); }
+
         static figure* dock_trade_ship(building& b) {
             const building_dock* dock = b.dcast()->dcast_dock();
             return dock ? valid_figure(dock->runtime_data().trade_ship) : nullptr;
@@ -77,6 +86,15 @@ void das_bind_docks(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"b", "index"});
     addExtern<DAS_BIND_FUN(B::building_slot_figure)>(module, lib, "slot_figure", read, "B::building_slot_figure")
       ->args({"b", "slot"});
+    addExtern<DAS_BIND_FUN(B::building_clear_slot)>(module, lib, "clear_slot", change, "B::building_clear_slot")
+      ->args({"b", "slot"});
+    addExtern<DAS_BIND_FUN(B::building_update_docking_points)>(module, lib, "update_docking_points", change,
+      "B::building_update_docking_points")
+      ->args({"b", "offset"});
+    addExtern<DAS_BIND_FUN(B::request_transport_ship)>(module, lib, "request_transport_ship", write,
+      "B::request_transport_ship");
+    addExtern<DAS_BIND_FUN(B::request_warship_ship)>(module, lib, "request_warship_ship", write,
+      "B::request_warship_ship");
     addExtern<DAS_BIND_FUN(B::dock_trade_ship)>(module, lib, "trade_ship", read, "B::dock_trade_ship")->args({"b"});
     addExtern<DAS_BIND_FUN(B::tile_highlight)>(module, lib, "highlight", write, "B::tile_highlight")
       ->args({"tile", "mode"});

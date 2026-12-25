@@ -1,7 +1,6 @@
 #include "building/building_conservatory.h"
 #include "city/buildings.h"
 
-#include "building/building_dance_school.h"
 #include "building/building_festival_square.h"
 #include "figuretype/figure_entertainer.h"
 #include "city/city_labor.h"
@@ -99,12 +98,7 @@ building_id building_conservatory::determine_dancer_school_destination() {
             return;
         }
 
-        building_dancer_school *dance_school = b.dcast_dancer_school();
-        if (!dance_school) {
-            return;
-        }
-
-        uint8_t help_count = dance_school->conservatory_help();
+        uint8_t help_count = b.dcast_entertainment()->runtime_data().conservatory_help;
         int dist = calc_distance_with_penalty(b.tile, base.tile, base.distance_from_entry, b.distance_from_entry);
 
         // Prefer school with less help, or if equal help, prefer closer one

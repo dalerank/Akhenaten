@@ -13,7 +13,8 @@ public:
         bool spawned_worker_this_month;
         uint8_t max_gatheres;
         uint8_t water_stored;
-        uint8_t unk_b[9];
+        uint8_t process_water;
+        uint8_t unk_b[8];
         uint8_t unk_c[13];
         uint8_t produce_multiplier;
         //bool has_raw_materials;
@@ -27,16 +28,15 @@ public:
     virtual void produce_uptick_per_day();
     virtual void base_produce_uptick_per_day();
 
-    virtual void update_preproduction();
+    void update_preproduction();
     virtual void update_production();
     virtual void base_update_production();
-    virtual void production_started() { /*do nothing*/ }
 
     short cycle_progress_max() const;
     short input_load(e_resource r) const;
     bool has_inputs() const;
     void start_new_production();
-    virtual short input_consumed(e_resource r) const;
+    short input_consumed(e_resource r) const;
     short base_input_consumed(e_resource r) const;
 
     virtual void bind_dynamic(io_buffer* iob) override;

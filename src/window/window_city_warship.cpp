@@ -9,7 +9,7 @@
 #include "figuretype/figure_war_ship.h"
 #include "game/game_events.h"
 #include "window/window_info.h"
-#include "building/building_warship_wharf.h"
+#include "building/building_wharf.h"
 #include "figuretype/figure_enemy_transport.h"
 #include "figuretype/figure_enemy_warship.h"
 #include "grid/building.h"
@@ -89,7 +89,7 @@ bool window_city_warship_click(int warship_figure_id, tile2i tile) {
     if (bid > 0) {
         building* b = ::building_get(bid);
         if (b && b->is_valid()) {
-            building_warship_wharf* wharf = b->dcast_warship_wharf();
+            building_wharf* wharf = building_wharf::of_type(b, BUILDING_WARSHIP_WHARF);
             if (wharf) {
                 tile2i dock = wharf->get_water_access_tiles().point_a;
                 if (dock.valid()) {

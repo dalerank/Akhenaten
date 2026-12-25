@@ -3,6 +3,14 @@ module jewels_workshop
 require workshop
 require building_config
 
+struct Config {
+    gems_to_work : int = 100
+    discount_per_nearby_workshop : int = 5
+    min_gems_per_batch : int = 50
+}
+
+let settings = Config()
+
 [building(type=jewels_workshop)]
 struct JewelsWorkshop : Workshop {
     function config(var p : building_static_params) {
@@ -29,9 +37,7 @@ struct JewelsWorkshop : Workshop {
             fire_risk.set(4)
             damage_risk.set(0)
         }
-        with (p.jewels_workshop()) {
-            material_reduction_per_nearby_workshop = 5
-        }
+
     }
 
     function produce_uptick_per_day() {
@@ -40,6 +46,15 @@ struct JewelsWorkshop : Workshop {
     }
 
     function can_work() : bool {
-        return true
+        return b.stored_resource(Resource.gems) >= settings.gems_to_work
+    }
+
+    function input_consumed(resource : int) : int {
+        let load = b.base_input_consumed(resource)
+        if (!game_feature("gameplay_change_jeweler_nearby_discount")) {
+            return load
+        }
+        let discount = b.count_adjacent_buildings(BuildingType.jewels_workshop) * settings.discount_per_nearby_workshop
+        return max(load - discount, settings.min_gems_per_batch)
     }
 }

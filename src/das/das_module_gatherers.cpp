@@ -5,6 +5,7 @@
 #include "city/city_animals.h"
 #include "das/das_types.h"
 #include "figuretype/figure_lumberjack.h"
+#include "figuretype/figure_reed_gatherer.h"
 #include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "grid/trees.h"
@@ -35,6 +36,7 @@ namespace {
         }
 
         static int32_t lumberjack_load() { return figure_lumberjack::current_params().max_amount; }
+        static int32_t reed_gatherer_load() { return figure_reed_gatherer::current_params().max_amount; }
         static int32_t scenario_climate() { return scenario().climate; }
     };
 
@@ -65,6 +67,7 @@ void das_bind_gatherers(das::Module& module, das::ModuleLibrary& lib) {
       "B::building_produced_resources")
       ->args({"b", "resource", "amount"});
     addExtern<DAS_BIND_FUN(B::lumberjack_load)>(module, lib, "lumberjack_load", read, "B::lumberjack_load");
+    addExtern<DAS_BIND_FUN(B::reed_gatherer_load)>(module, lib, "reed_gatherer_load", read, "B::reed_gatherer_load");
     addExtern<DAS_BIND_FUN(B::scenario_climate)>(module, lib, "scenario_climate", read, "B::scenario_climate");
     addExtern<DAS_BIND_FUN(::scenario_has_prey_points)>(module, lib, "scenario_has_prey_points", read,
       "::scenario_has_prey_points");

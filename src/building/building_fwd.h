@@ -16,12 +16,10 @@ class building;
     X(juggler_school)          \
     X(storage_yard)            \
     X(storage_room)            \
-    X(brewery)                 \
     X(bazaar)                  \
     X(booth)                   \
     X(granary)                 \
     X(conservatory)            \
-    X(reed_gatherer)           \
     X(dock)                    \
     X(mastaba)                 \
     X(small_mastaba)           \
@@ -34,7 +32,6 @@ class building;
     X(fort)                    \
     X(fort_ground)             \
     X(fishing_wharf)           \
-    X(warship_wharf)           \
     X(shipyard)                \
     X(house)                   \
     X(burning_ruin)            \
@@ -50,7 +47,6 @@ class building;
     X(entertainment)           \
     X(mansion)                 \
     X(wharf)                   \
-    X(transport_wharf)         \
     X(temple_complex)          \
     X(temple_complex_altar)    \
     X(temple_complex_oracle)   \
@@ -58,10 +54,6 @@ class building;
     X(monument)                \
     X(tower)                   \
     X(gatehouse)               \
-    X(dancer_school)           \
-    X(police_station)          \
-    X(dentist)                 \
-    X(mortuary)                \
     X(pyramid)                 \
     X(small_stepped_pyramid)   \
     X(medium_stepped_pyramid)  \

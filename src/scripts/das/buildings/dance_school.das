@@ -1,10 +1,21 @@
 module dance_school
 
-require building_base
+require entertainment
 require building_config
 
+struct Config {
+    min_houses : int = 50
+    delay_reduction : int = 30
+}
+
+let settings = Config()
+
+function percentage(value, total : int) : int {
+    return total == 0 ? 0 : 100 * value / total
+}
+
 [building(type=dance_school)]
-struct DanceSchool : BuildingBase {
+struct DanceSchool : Entertainment {
     function config(var p : building_static_params) {
         with (p) {
             animations.preview = Anim(pack = Pack.general, id = 52)
@@ -28,6 +39,55 @@ struct DanceSchool : BuildingBase {
             flags.is_entertainment = true
             flags.draw_normal_anim = true
             flags.work_anim = true
+        }
+    }
+
+    function conservatories_help() : bool {
+        return game_feature("gameplay_conservatory_helps_dance_school")
+    }
+
+    function on_tick(refresh_only : int) {
+        b.base_on_tick(refresh_only)
+        var school = b.entertainment()
+        if (int(school.conservatory_help) > 0 && self.conservatories_help()) {
+            school.conservatory_help = uint8(int(school.conservatory_help) - 1)
+        }
+    }
+
+    function spawn_delay() : int {
+        let delay = b.figure_spawn_timer()
+        let help = int(b.entertainment().conservatory_help)
+        if (delay > 0 && help > 0 && self.conservatories_help()) {
+            return percentage(delay, percentage(settings.delay_reduction, 100 - help))
+        }
+        return delay
+    }
+
+    function spawn_figure() {
+        b.check_labor_problem()
+        if (!b.has_road_access) {
+            return
+        }
+        if (b.is_main) {
+            b.common_spawn_labor_seeker(settings.min_houses)
+        }
+        if (b.has_figure(BuildingSlot.service) || b.figure_spawn_timer() == -1) {
+            return
+        }
+        let delay = self.spawn_delay()
+        b.figure_spawn_delay += 1
+        if (b.figure_spawn_delay > delay) {
+            b.figure_spawn_delay = 0
+            self.send_dancer()
+        }
+    }
+
+    function send_dancer() {
+        let venue = b.venue_destination(FigureType.dancer, BuildingType.pavillion, BuildingType.none, BuildingType.none)
+        if (venue > 0) {
+            b.create_figure_to(FigureType.dancer, venue, int(EntertainerAction.going_to_venue), BuildingSlot.service)
+        } elif (b.common_spawn_figure_trigger(int(b.params().min_houses_coverage), BuildingSlot.service)) {
+            b.create_roaming_figure(FigureType.dancer, int(EntertainerAction.at_school_created), BuildingSlot.service)
         }
     }
 }

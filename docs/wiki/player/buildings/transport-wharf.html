@@ -251,17 +251,18 @@
         </details>
 
         <details>
-          <summary>Behavior — <code>src/building/building_transport_wharf.cpp</code></summary>
+          <summary>Behavior — <code>src/scripts/das/buildings/wharves.das</code></summary>
           <div class="details-body">
-            <p>C++ class <code>building_transport_wharf</code> (lines 1–55) extends <code>building_wharf</code>:</p>
+            <p>das struct <code>MilitaryWharf</code>, shared with the warship wharf, over the C++ class <code>building_wharf</code>:</p>
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
-              <li><code>clear_invalid_boat</code> — drops <code>BUILDING_SLOT_BOAT</code> if the figure is dead or not <code>FIGURE_TRANSPORT_SHIP</code></li>
+              <li><code>drop_lost_ship</code> — drops <code>BUILDING_SLOT_BOAT</code> if the figure is dead or not <code>FIGURE_TRANSPORT_SHIP</code></li>
               <li><code>spawn_figure</code> — labor problem check, clear stale boat, labor seeker via <code>min_houses_coverage</code></li>
               <li><code>update_day</code> — base wharf day tick + clear invalid boat</li>
-              <li><code>update_month</code> — if staffed + open water + no valid boat → <code>g_city.buildings.request_transport_ship()</code>; refresh docking points</li>
+              <li><code>update_month</code> — refresh docking points</li>
+              <li><code>update_count</code> — if staffed + open water + no valid boat → <code>request_transport_ship()</code></li>
               <li><code>on_undo</code> — clears the boat slot</li>
             </ul>
-            <p>Headers: <span class="file-ref">src/building/building_transport_wharf.h</span>. Shared wharf helpers: <span class="file-ref">src/building/building_wharf.cpp</span>.</p>
+            <p>Shared wharf helpers: <span class="file-ref">src/building/building_wharf.cpp</span>.</p>
           </div>
         </details>
 
