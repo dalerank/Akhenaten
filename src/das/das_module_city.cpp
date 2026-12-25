@@ -511,6 +511,7 @@ namespace das {
               "previous_tile_direction");
             addField<DAS_BIND_MANAGED_FIELD(speed_multiplier)>("speed_multiplier", "speed_multiplier");
             addField<DAS_BIND_MANAGED_FIELD(index_in_formation)>("index_in_formation", "index_in_formation");
+            addField<DAS_BIND_MANAGED_FIELD(attack_image_offset)>("attack_image_offset", "attack_image_offset");
             addField<DAS_BIND_MANAGED_FIELD(target_figure_id)>("target_figure_id", "target_figure_id");
             addField<DAS_BIND_MANAGED_FIELD(opponent_id)>("opponent_id", "opponent_id");
             addField<DAS_BIND_MANAGED_FIELD(use_cross_country)>("use_cross_country", "use_cross_country");

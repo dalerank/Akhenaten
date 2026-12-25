@@ -102,6 +102,8 @@ struct EnemyArcher : ServiceWalker {
             return "enemy_archer_marching"
         } elif (action == int(ActionEnemyArcher.leaving)) {
             return "enemy_archer_leaving"
+        } elif (action == int(ActionEnemyArcher.initial) && int(f.attack_image_offset) != 0) {
+            return "enemy_archer_shooting"
         } elif (action == int(ActionEnemyArcher.initial) || action == int(ActionEnemyArcher.waiting)) {
             return "enemy_archer_waiting"
         }
