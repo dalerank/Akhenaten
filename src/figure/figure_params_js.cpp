@@ -28,7 +28,8 @@ static const figure_static_params *figure_params_for_type(int type) {
 }
 
 static std::optional<bvariant> figure_own_number(const figure_static_params& params, int type, pcstr property) {
-    const config_reflect::struct_info* own = figure_static_params::config_model((e_figure_type)type).own_params;
+    const figure_config_model& model = figure_static_params::config_model((e_figure_type)type);
+    const config_reflect::struct_info* own = model.own_params;
     if (!own) {
         return {};
     }
@@ -39,7 +40,7 @@ static std::optional<bvariant> figure_own_number(const figure_static_params& par
             continue;
         }
         uint32_t bits = 0;
-        memcpy(&bits, (const uint8_t*)&params + field.offset, field.size);
+        memcpy(&bits, model.own_data(params) + field.offset, field.size);
         const int unused_bits = 32 - field.size * 8;
         return is_unsigned ? bvariant(bits) : bvariant((int32_t)(bits << unused_bits) >> unused_bits);
     }

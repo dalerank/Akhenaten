@@ -13,11 +13,14 @@
 #include "figure/formation_layout.h"
 #include "figuretype/animal_predator.h"
 #include "figuretype/figure_constable.h"
+#include "figuretype/figure_enemy_warship.h"
 #include "figuretype/figure_festival_priest.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_priest.h"
 #include "figuretype/figure_sled.h"
 #include "game/difficulty.h"
+#include "scenario/event_phrases.h"
+#include "scenario/scenario_invasion.h"
 
 #include <algorithm>
 #include <cstring>
@@ -183,12 +186,15 @@ namespace {
               !compare_lists<decltype(predator_static_params::move_cycle),
                 decltype(predator_static_params::raid_non_targets), decltype(figure_priest::god_params::temples),
                 decltype(figure_festival_priest::look_t::buildings),
-                decltype(figure_festival_priest::celebrant_group_t::buildings)>(type, a, b, path)
+                decltype(figure_festival_priest::celebrant_group_t::buildings),
+                decltype(enemy_properties_t::figure_types), svector<e_building_type, 100>,
+                std::array<e_phrase_message, 5>, decltype(enemy_ship_ram_divisor_row_t::own)>(type, a, b, path)
               && !compare_tables<decltype(figure_festival_priest::static_params::celebrant_groups),
                 decltype(figure_festival_priest::static_params::active_counts_as),
                 decltype(figure_festival_priest::static_params::looks),
-                decltype(figure_sled::static_params::resource_images), decltype(formation_layouts_t::rows)>(type, a, b,
-                path)) {
+                decltype(figure_sled::static_params::resource_images), decltype(formation_layouts_t::rows),
+                decltype(enemy_warship_rules_t::speed_cycles), decltype(enemy_warship_rules_t::ram_divisors)>(type, a,
+                b, path)) {
                 logs::info("[config-compare] %s%s: not compared (%s)", clsid, path.c_str(), type.name());
             }
         }
@@ -291,10 +297,10 @@ int das_vm_t::config_compare(pcstr name) {
         }
 
         config_compare_t cmp{das_params.name};
-        for (const auto* info : {config_reflect::reflect<figure_static_params>::info<>(), model.own_params}) {
-            if (info) {
-                cmp.compare(info, (const uint8_t*)&das_params, (const uint8_t*)js_params, "");
-            }
+        cmp.compare(config_reflect::reflect<figure_static_params>::info<>(), (const uint8_t*)&das_params,
+          (const uint8_t*)js_params, "");
+        if (model.own_params) {
+            cmp.compare(model.own_params, model.own_data(das_params), model.own_data(*js_params), "");
         }
         if (type == FIGURE_PRIEST) {
             const auto& das_gods = ((const figure_priest::static_params&)das_params).gods;

@@ -1,10 +1,5 @@
 log_info("akhenaten: figure phrase started")
 
-function figure_apply_phrase(f, key) {
-    f.phrase_key = key
-    f.phrase_sound = f.sound_path(key)
-}
-
 function figure_info_on_phrase_ready(ev) {
     var oi = city.object_info
     if (!oi.can_play_sound) {

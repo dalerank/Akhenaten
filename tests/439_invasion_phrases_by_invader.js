@@ -1,4 +1,4 @@
-// EVENT_TYPE_INVASION message phrases come from the invader's config entry (enemies.js invader_*):
+// EVENT_TYPE_INVASION message phrases come from the invader's config entry (das/enemies/invaders.das invader_*):
 // announcement and 2-year reminder, the transport landing alert (none for Pharaoh's army) and the
 // city-attacked alert, for a foreign army, Pharaoh's army and the Bedouins. Only a favour chain runs the
 // OG invasion cycle: the army a favour invasion sends gives the low-kingdom text, a wave that army chains

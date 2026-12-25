@@ -432,7 +432,8 @@ bool das_vm_t::figure_config(e_figure_type type, figure_static_params& params) {
     if (!has_figure_config(type)) {
         return false;
     }
-    game->call(game->figure_hooks[type][DAS_FIGURE_CONFIG], &params, "figure config", (int)type, 0);
+    void* own_params = (void*)figure_static_params::config_model(type).own_data(params);
+    game->call(game->figure_hooks[type][DAS_FIGURE_CONFIG], own_params, "figure config", (int)type, 0);
     return true;
 }
 

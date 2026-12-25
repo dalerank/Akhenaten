@@ -15,6 +15,9 @@ struct figure_static_params;
 struct figure_config_model {
     const config_reflect::struct_info* own_params = nullptr;
     const figure_static_params* (*read_script)() = nullptr;
+    uint32_t base_offset = 0;
+
+    const uint8_t* own_data(const figure_static_params& params) const { return (const uint8_t*)&params - base_offset; }
 };
 
 struct figure_static_params {

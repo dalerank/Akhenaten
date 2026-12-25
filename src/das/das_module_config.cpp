@@ -30,6 +30,7 @@
 #include "figure/formation_layout.h"
 #include "figuretype/animal_predator.h"
 #include "figuretype/figure_constable.h"
+#include "figuretype/figure_enemy_warship.h"
 #include "figuretype/figure_festival_priest.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_priest.h"
@@ -37,6 +38,8 @@
 #include "game/difficulty.h"
 #include "game/resource.h"
 #include "graphics/img_flags.h"
+#include "scenario/event_phrases.h"
+#include "scenario/scenario_invasion.h"
 
 #include <map>
 #include <string>
@@ -60,6 +63,15 @@ using counts_as_list = decltype(figure_festival_priest::static_params::active_co
 using look_list = decltype(figure_festival_priest::static_params::looks);
 using sled_image_list = decltype(figure_sled::static_params::resource_images);
 using layout_row_list = decltype(formation_layouts_t::rows);
+using army_figure_list = decltype(enemy_properties_t::figure_types);
+using attack_target_list = svector<e_building_type, 100>;
+using invader_warning_list = std::array<e_phrase_message, 5>;
+using speed_cycle_list = decltype(enemy_warship_rules_t::speed_cycles);
+using ram_divisor_list = decltype(enemy_ship_ram_divisor_row_t::own);
+using ram_divisor_row_list = decltype(enemy_warship_rules_t::ram_divisors);
+
+DAS_BASE_BIND_ENUM_FACTORY(e_phrase_message, "PhraseMessage")
+DAS_BASE_BIND_ENUM_CAST(e_phrase_message, "PhraseMessage")
 
 MAKE_TYPE_FACTORY(xstring, xstring);
 MAKE_TYPE_FACTORY(vec2i, vec2i);
@@ -83,6 +95,12 @@ MAKE_TYPE_FACTORY(counts_as_list, counts_as_list);
 MAKE_TYPE_FACTORY(look_list, look_list);
 MAKE_TYPE_FACTORY(sled_image_list, sled_image_list);
 MAKE_TYPE_FACTORY(layout_row_list, layout_row_list);
+MAKE_TYPE_FACTORY(army_figure_list, army_figure_list);
+MAKE_TYPE_FACTORY(attack_target_list, attack_target_list);
+MAKE_TYPE_FACTORY(invader_warning_list, invader_warning_list);
+MAKE_TYPE_FACTORY(speed_cycle_list, speed_cycle_list);
+MAKE_TYPE_FACTORY(ram_divisor_list, ram_divisor_list);
+MAKE_TYPE_FACTORY(ram_divisor_row_list, ram_divisor_row_list);
 MAKE_TYPE_FACTORY(animations_t, animations_t);
 MAKE_TYPE_FACTORY(overlay_anims_t, overlay_anims_t);
 MAKE_TYPE_FACTORY(animation_t, animation_t);
@@ -117,6 +135,8 @@ MAKE_TYPE_FACTORY(figure_festival_priest_counts_as_t, figure_festival_priest::co
 MAKE_TYPE_FACTORY(figure_festival_priest_look_t, figure_festival_priest::look_t);
 MAKE_TYPE_FACTORY(figure_sled_resource_image_t, figure_sled::resource_image_t);
 MAKE_TYPE_FACTORY(formation_layout_row, formation_layout_row);
+MAKE_TYPE_FACTORY(enemy_ship_speed_cycle_t, enemy_ship_speed_cycle_t);
+MAKE_TYPE_FACTORY(enemy_ship_ram_divisor_row_t, enemy_ship_ram_divisor_row_t);
 
 namespace {
 
@@ -124,6 +144,7 @@ namespace {
         static void assign_xstring(xstring& to, const char* value) {
             to = (value && *value) ? xstring(value) : xstring();
         }
+        static void set_text(xstring& to, int32_t group, int32_t id) { to = textid::lookup(group, id); }
         static void assign_vec2i(vec2i& to, das::int2 value) {
             to.x = value.x;
             to.y = value.y;
@@ -211,6 +232,15 @@ namespace {
 
         static void pick_limits_set(pick_limits& list, int32_t a, int32_t b, int32_t c, int32_t d) {
             list = {(uint16_t)a, (uint16_t)b, (uint16_t)c, (uint16_t)d};
+        }
+
+        static void army_figures_set(army_figure_list& list, e_figure_type a, e_figure_type b, e_figure_type c) {
+            list = {a, b, c};
+        }
+
+        static void invader_warnings_set(invader_warning_list& list, e_phrase_message a, e_phrase_message b,
+          e_phrase_message c, e_phrase_message d, e_phrase_message e) {
+            list = {a, b, c, d, e};
         }
 
         static void corpse_frames_add(corpse_frame_list& list, int32_t wait_ticks, int32_t frame) {
@@ -349,7 +379,7 @@ namespace das {
         std::map<std::type_index, TypeAnnotation*> custom;
 
         ConfigStructAnnotation* bind(const config_reflect::struct_info* info,
-          const config_reflect::struct_info* base = nullptr) {
+          const config_reflect::struct_info* base = nullptr, uint32_t base_offset = 0) {
             if (!info) {
                 return nullptr;
             }
@@ -359,20 +389,19 @@ namespace das {
             }
             auto* ann = new ConfigStructAnnotation(*info, name, lib);
             structs.emplace(name, ann);
-            for (const config_reflect::struct_info* table : {base, info}) {
-                if (table) {
-                    add_fields(*ann, *table);
-                }
+            if (base) {
+                add_fields(*ann, *base, base_offset);
             }
+            add_fields(*ann, *info);
             module.addAnnotation(ann);
             return ann;
         }
 
-        void add_fields(ConfigStructAnnotation& ann, const config_reflect::struct_info& info) {
+        void add_fields(ConfigStructAnnotation& ann, const config_reflect::struct_info& info, uint32_t offset = 0) {
             for (const config_reflect::field_info& field : info.fields) {
                 TypeDeclPtr type = ann.fields.count(field.name) ? nullptr : field_type(field);
                 if (type) {
-                    ann.addFieldEx(field.name, field.name, field.offset, type);
+                    ann.addFieldEx(field.name, field.name, field.offset + offset, type);
                 }
             }
         }
@@ -381,7 +410,8 @@ namespace das {
             const config_reflect::struct_info* base = config_reflect::reflect<figure_static_params>::info<>();
             bind(base);
             for (int type = FIGURE_NONE + 1; type < FIGURE_MAX; type++) {
-                bind(figure_static_params::config_model((e_figure_type)type).own_params, base);
+                const figure_config_model& model = figure_static_params::config_model((e_figure_type)type);
+                bind(model.own_params, base, model.base_offset);
             }
         }
 
@@ -566,6 +596,12 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_list<look_list>("look_list");
     types.add_list<sled_image_list>("sled_image_list");
     types.add_list<layout_row_list>("layout_row_list");
+    types.add_list<army_figure_list>("army_figure_list");
+    types.add_list<attack_target_list>("attack_target_list");
+    types.add_list<invader_warning_list>("invader_warning_list");
+    types.add_list<speed_cycle_list>("speed_cycle_list");
+    types.add_list<ram_divisor_list>("ram_divisor_list");
+    types.add_list<ram_divisor_row_list>("ram_divisor_row_list");
     types.add_custom<animations_t, AnimationsAnnotation>();
     types.add_custom<overlay_anims_t, OverlayAnimsAnnotation>();
     types.add_custom<figure_sounds_t, FigureSoundsAnnotation>();
@@ -622,12 +658,22 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_rows<look_list>(types);
     add_rows<sled_image_list>(types);
     add_rows<layout_row_list>(types);
+    add_rows<speed_cycle_list>(types);
+    add_rows<ram_divisor_row_list>(types);
     add_list_push<figure_type_list>(module, lib);
     add_list_push<raid_type_list>(module, lib);
     add_list_push<temple_type_list>(module, lib);
     add_list_push<look_type_list>(module, lib);
     add_list_push<celebrant_type_list>(module, lib);
     add_list_push<cycle_list>(module, lib);
+    add_list_push<attack_target_list>(module, lib);
+    add_list_push<ram_divisor_list>(module, lib);
+    addExtern<DAS_BIND_FUN(das_config_bindings::army_figures_set)>(module, lib, "set", SideEffects::modifyArgument,
+      "das_config_bindings::army_figures_set")
+      ->args({"list", "a", "b", "c"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::invader_warnings_set)>(module, lib, "set", SideEffects::modifyArgument,
+      "das_config_bindings::invader_warnings_set")
+      ->args({"list", "a", "b", "c", "d", "e"});
     addExtern<DAS_BIND_FUN(das_config_bindings::priest_add_god), SimNode_ExtFuncCallRef>(module, lib, "add_god",
       SideEffects::modifyArgument, "das_config_bindings::priest_add_god")
       ->args({"p", "name"});
@@ -639,6 +685,9 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(das_config_bindings::assign_xstring)>(module, lib, "=", SideEffects::modifyArgument,
       "das_config_bindings::assign_xstring")
       ->args({"to", "value"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::set_text)>(module, lib, "set_text", SideEffects::modifyArgument,
+      "das_config_bindings::set_text")
+      ->args({"to", "group", "id"});
     addExtern<DAS_BIND_FUN(das_config_bindings::assign_vec2i)>(module, lib, "=", SideEffects::modifyArgument,
       "das_config_bindings::assign_vec2i")
       ->args({"to", "value"});

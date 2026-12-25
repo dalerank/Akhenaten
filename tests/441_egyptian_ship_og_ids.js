@@ -29,16 +29,15 @@ function run_test() {
     }
     __log_marker('egyptian_ship_ids_ok')
 
-    var nations = [enemy_barbarian, enemy_assyrian, enemy_canaanite, enemy_egyptian, enemy_hittite, enemy_hyksos,
-        enemy_kushite, enemy_libian, enemy_nubian, enemy_persian, enemy_phoenician, enemy_roman, enemy_seapeople]
-    for (var n = 0; n < nations.length; n++) {
-        if (nations[n].type != n || !nations[n].warship || !nations[n].transport) {
-            return test441_fail('enemy config ' + n + ' type=' + nations[n].type + ' warship=' + nations[n].warship
-                + ' transport=' + nations[n].transport)
+    for (var nation = ENEMY_0_BARBARIAN; nation < ENEMY_13_BEDOUIN; nation++) {
+        var warship = __test_enemy_army_value(nation, 'warship')
+        var transport = __test_enemy_army_value(nation, 'transport')
+        if (warship <= 0 || transport <= 0) {
+            return test441_fail('enemy army ' + nation + ' warship=' + warship + ' transport=' + transport)
         }
-    }
-    if (enemy_egyptian.warship != 100 || enemy_egyptian.transport != 101) {
-        return test441_fail('enemy_egyptian ships ' + enemy_egyptian.warship + '/' + enemy_egyptian.transport)
+        if (nation == ENEMY_3_EGYPTIAN && (warship != 100 || transport != 101)) {
+            return test441_fail('egyptian army ships ' + warship + '/' + transport)
+        }
     }
 
     test_reload_city_session('data/default.map')

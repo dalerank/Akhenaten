@@ -6,6 +6,7 @@
 #include "city/city_buildings.h"
 #include "city/city_warnings.h"
 #include "core/calc.h"
+#include "das/das_vm.h"
 #include "figure/figure_names.h"
 #include "figure/route.h"
 #include "game/game_events.h"
@@ -19,7 +20,7 @@
 
 const e_action_enemy_transport_tokens_t ANK_CONFIG_ENUM(e_action_enemy_transport_tokens)
 
-enemy_transport_rules_t ANK_VARIABLE(enemy_transport_rules);
+enemy_transport_rules_t DAS_CONFIG_TABLE(enemy_transport_rules);
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_enemy_transport_generic)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_egyptian_transport_ship)

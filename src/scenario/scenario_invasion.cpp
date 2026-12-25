@@ -13,6 +13,7 @@
 #include "city/city_message.h"
 #include "core/calc.h"
 #include "core/random.h"
+#include "das/das_vm.h"
 #include "empire/empire_object.h"
 #include "figure/figure.h"
 #include "figure/formation.h"
@@ -102,20 +103,20 @@ declare_console_command_p(start_invasion_fast) {
     }
 }
 
-enemy_properties_t ANK_VARIABLE(enemy_barbarian);
-enemy_properties_t ANK_VARIABLE(enemy_assyrian);
-enemy_properties_t ANK_VARIABLE(enemy_canaanite);
-enemy_properties_t ANK_VARIABLE(enemy_egyptian);
-enemy_properties_t ANK_VARIABLE(enemy_hittite);
-enemy_properties_t ANK_VARIABLE(enemy_hyksos);
-enemy_properties_t ANK_VARIABLE(enemy_kushite);
-enemy_properties_t ANK_VARIABLE(enemy_libian);
-enemy_properties_t ANK_VARIABLE(enemy_nubian);
-enemy_properties_t ANK_VARIABLE(enemy_persian);
-enemy_properties_t ANK_VARIABLE(enemy_phoenician);
-enemy_properties_t ANK_VARIABLE(enemy_roman);
-enemy_properties_t ANK_VARIABLE(enemy_seapeople);
-enemy_properties_t ANK_VARIABLE(enemy_bedouin);
+enemy_properties_t DAS_CONFIG_TABLE(enemy_barbarian);
+enemy_properties_t DAS_CONFIG_TABLE(enemy_assyrian);
+enemy_properties_t DAS_CONFIG_TABLE(enemy_canaanite);
+enemy_properties_t DAS_CONFIG_TABLE(enemy_egyptian);
+enemy_properties_t DAS_CONFIG_TABLE(enemy_hittite);
+enemy_properties_t DAS_CONFIG_TABLE(enemy_hyksos);
+enemy_properties_t DAS_CONFIG_TABLE(enemy_kushite);
+enemy_properties_t DAS_CONFIG_TABLE(enemy_libian);
+enemy_properties_t DAS_CONFIG_TABLE(enemy_nubian);
+enemy_properties_t DAS_CONFIG_TABLE(enemy_persian);
+enemy_properties_t DAS_CONFIG_TABLE(enemy_phoenician);
+enemy_properties_t DAS_CONFIG_TABLE(enemy_roman);
+enemy_properties_t DAS_CONFIG_TABLE(enemy_seapeople);
+enemy_properties_t DAS_CONFIG_TABLE(enemy_bedouin);
 
 std::array<enemy_properties_t*, ENEMY_COUNT> g_enemy_properties = {
   &enemy_barbarian,

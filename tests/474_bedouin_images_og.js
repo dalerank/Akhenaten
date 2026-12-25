@@ -17,11 +17,11 @@ function test474_fail(msg) {
 }
 
 function test474_groups() {
-    var a = figure_bedouin.animations
-    var groups = [[a.walk, 13], [a.death, 14], [a.attack, 15]]
+    var groups = [['walk', 13], ['death', 14], ['attack', 15]]
     for (var i = 0; i < groups.length; i++) {
-        if (groups[i][0].pack != PACK_SPR_AMBIENT || groups[i][0].id != groups[i][1]) {
-            test474_fail('animation ' + i + ' is pack ' + groups[i][0].pack + ' id ' + groups[i][0].id
+        var image = __test_figure_type_anim_image(FIGURE_BEDOUIN, groups[i][0])
+        if (image.x != PACK_SPR_AMBIENT || image.y != groups[i][1]) {
+            test474_fail('animation ' + groups[i][0] + ' is pack ' + image.x + ' id ' + image.y
                 + ', want SprAmbient ' + groups[i][1])
             return
         }

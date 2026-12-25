@@ -7,6 +7,7 @@
 #include "city/city_message.h"
 #include "core/calc.h"
 #include "core/random.h"
+#include "das/das_vm.h"
 #include "figure/enemy_army.h"
 #include "figure/figure.h"
 #include "figure/formation.h"
@@ -27,7 +28,7 @@
 
 // OG enemy_attack_priority / enemy_attack_fallback (figure_data.c:499-511): building types by priority,
 // the first type in a list wins, distance only breaks ties within one type.
-using stage_attack_rules = svector<uint16_t, 100>;
+using stage_attack_rules = svector<e_building_type, 100>;
 
 struct enemy_attack_priority_t {
     stage_attack_rules food_chain;
@@ -58,7 +59,7 @@ struct enemy_attack_rules_t {
 };
 ANK_CONFIG_STRUCT(enemy_attack_rules_t, priority)
 
-enemy_attack_rules_t ANK_VARIABLE(enemy_attack_rules);
+enemy_attack_rules_t DAS_CONFIG_TABLE(enemy_attack_rules);
 
 // Battalion position offsets for different formation types and orientations
 // [layout][orientation][battalion_index * 2] = x_offset, [layout][orientation][battalion_index * 2 + 1] = y_offset

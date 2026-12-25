@@ -4,7 +4,7 @@
 #include "figuretype/figure_enemy.h"
 
 // OG figure/enemy_ships.c figure_enemy_warship_action (FIG_ENEMY_WARSHIP) and figure_egyptian_warship_action.
-// One leaf per nation; config blocks live in src/scripts/enemies.js (figure_<nation>_war_ship, enemy_warship_rules).
+// One leaf per nation; configs live in src/scripts/das/enemies (<nation>_army.das, enemy_ships.das).
 
 enum e_action_enemy_warship : uint16_t {
     ACTION_8_ENEMY_WARSHIP_WAITING = 8,
@@ -145,7 +145,7 @@ private:
 };
 
 // Leaf: OG figure_properties for the nation's ENEMY_MODEL_WARSHIP row (max_damage, attack = slow ram damage,
-// missile stats, speed, ship_steps, ship_moves); ANK_CONFIG_STRUCT re-reads base fields so JS animations bind.
+// missile stats, speed, ship_steps, ship_moves).
 #define FIGURE_ENEMY_WARSHIP_LEAF(enum_type, class_name, egyptian)                                                   \
     class class_name : public figure_enemy_warship {                                                                 \
     public:                                                                                                          \

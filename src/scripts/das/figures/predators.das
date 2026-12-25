@@ -12,12 +12,6 @@ let not_raided = fixed_array(
     FigureType.ballista, FigureType.creature
 )
 
-function add_steps(var cycle : cycle_list; steps : array<int>) {
-    for (step in steps) {
-        cycle.push(uint8(step))
-    }
-}
-
 function predator_config(var p : predator_static_params) {
     with (p) {
         category = FigureCategory.hostile

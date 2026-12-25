@@ -4,6 +4,7 @@
 #include "city/city_warnings.h"
 #include "core/calc.h"
 #include "core/random.h"
+#include "das/das_vm.h"
 #include "figure/figure_names.h"
 #include "figure/formation.h"
 #include "figure/movement.h"
@@ -27,7 +28,7 @@
 
 const e_action_enemy_warship_tokens_t ANK_CONFIG_ENUM(e_action_enemy_warship_tokens)
 
-enemy_warship_rules_t ANK_VARIABLE(enemy_warship_rules);
+enemy_warship_rules_t DAS_CONFIG_TABLE(enemy_warship_rules);
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_enemy_warship_generic)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_assyrian_war_ship)

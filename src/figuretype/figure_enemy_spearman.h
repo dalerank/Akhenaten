@@ -22,8 +22,6 @@ public:
     virtual figure_enemy_spearman *dcast_enemy_spearman() override { return this; }
 
     struct static_params : public figure_static_params {
-        int8_t missile_attack_value;
-        int8_t missile_delay;
         int8_t attack_distance;
         e_figure_type missile_type = FIGURE_ARROW;
     };
@@ -37,8 +35,8 @@ public:
     virtual bool is_archer() const override { return true; }
     virtual bool is_attack() const override { return base.in_attack(); }
 
-    virtual int8_t missile_attack_value() const { return current_params().missile_attack_value; }
-    virtual int8_t missile_delay() const { return current_params().missile_delay; }
+    virtual int8_t missile_attack_value() const { return params().missile_attack_value; }
+    virtual int8_t missile_delay() const { return params().missile_delay; }
     virtual int8_t attack_distance() const { return current_params().attack_distance; }
     virtual e_figure_type missile_type() const override { return current_params().missile_type; }
 
@@ -51,8 +49,7 @@ public:
     virtual void enemy_fighting(formation *m) override;
     virtual void leave_city() override;
 };
-ANK_CONFIG_STRUCT(figure_enemy_spearman::static_params,
-    missile_attack_value, missile_delay, attack_distance, missile_type)
+ANK_CONFIG_STRUCT(figure_enemy_spearman::static_params, attack_distance, missile_type)
 
 class figure_egyptian_spearman : public figure_enemy_spearman {
 public:

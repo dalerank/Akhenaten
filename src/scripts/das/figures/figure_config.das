@@ -31,3 +31,9 @@ function add_quotes(var sounds : figure_sounds_t; prefix : string; quotes : stri
         sounds.add_quote("{prefix}_{quote}")
     }
 }
+
+function add_steps(var cycle : cycle_list; steps : array<int>) {
+    for (step in steps) {
+        cycle.push(uint8(step))
+    }
+}

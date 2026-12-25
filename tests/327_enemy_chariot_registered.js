@@ -3,7 +3,7 @@
 // (src/figuretype/figure_enemy_chariot.h). Before F2, spawning one fell through
 // figure_impl::acquire to a base figure_impl (dcast_enemy == null; assert(false)
 // in debug), so __test_enemy_figure_registered() returned false. Assyrian and
-// Hyksos armies actually field chariots (enemies.js type3 = 10%), which blocked
+// Hyksos armies actually field chariots (percentage_type3 = 10), which blocked
 // missions 32/33.
 // Markers:
 //   [test-marker] chariot_control_registered_ok

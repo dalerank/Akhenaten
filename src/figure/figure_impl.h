@@ -270,7 +270,12 @@ struct model_t {
 
         figure_static_params::set(TYPE, static_params());
         figure_static_params::config_model(TYPE)
-          = {config_reflect::reflect<typename T::static_params>::template info<>(), &read_script_params};
+          = {config_reflect::reflect<typename T::static_params>::template info<>(), &read_script_params, base_offset()};
+    }
+
+    static uint32_t base_offset() {
+        const figure_static_params& base = static_params();
+        return uint32_t((const uint8_t*)&base - (const uint8_t*)&static_params());
     }
 
     static const figure_static_params* read_script_params() {

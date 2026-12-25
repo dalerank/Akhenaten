@@ -649,6 +649,30 @@ bool __test_enemy_figure_registered(int type) {
 }
 ANK_FUNCTION_1(__test_enemy_figure_registered);
 
+static int __test_enemy_army_value(int nation, xstring key) {
+    if (nation < 0 || nation >= ENEMY_COUNT) {
+        return -1;
+    }
+    const enemy_properties_t& army = invasions().get_prop((e_enemy_type)nation);
+    const std::pair<pcstr, int> values[] = {
+      {"percentage_type1", army.percentage_type1},
+      {"percentage_type2", army.percentage_type2},
+      {"percentage_type3", army.percentage_type3},
+      {"figure_type1", army.figure_types[0]},
+      {"figure_type2", army.figure_types[1]},
+      {"figure_type3", army.figure_types[2]},
+      {"warship", army.warship},
+      {"transport", army.transport},
+    };
+    for (const auto& [name, value] : values) {
+        if (key == name) {
+            return value;
+        }
+    }
+    return -1;
+}
+ANK_FUNCTION_2(__test_enemy_army_value);
+
 namespace {
 
     tile2i test_find_or_make_water_strip(int* out_cx, int* out_cy) {
