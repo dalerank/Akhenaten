@@ -75,6 +75,23 @@ static int __test_overlay_show_figure(int overlay_id, int fid) {
 }
 ANK_FUNCTION_2(__test_overlay_show_figure);
 
+static int __test_overlay_column_height(int overlay_id, int bid) {
+    const city_overlay* overlay = city_overlay::get((e_overlay)overlay_id);
+    return overlay ? overlay->get_column_height(building_get(bid)) : COLUMN_TYPE_NONE;
+}
+ANK_FUNCTION_2(__test_overlay_column_height);
+
+static xstring __test_overlay_tooltip(int overlay_id, int bid) {
+    city_overlay* overlay = city_overlay::get((e_overlay)overlay_id);
+    tooltip_context c;
+    xstring tooltip;
+    if (overlay) {
+        overlay->get_tooltip_for_building(&c, building_get(bid), tooltip);
+    }
+    return tooltip;
+}
+ANK_FUNCTION_2(__test_overlay_tooltip);
+
 static int __test_frog_house(int fid) {
     figure* f = figure_get(fid);
     if (!f || !f->is_alive() || f->type != FIGURE_FROG) {

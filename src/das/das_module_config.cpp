@@ -39,6 +39,7 @@
 #include "game/difficulty.h"
 #include "game/resource.h"
 #include "graphics/img_flags.h"
+#include "overlays/city_overlay.h"
 #include "scenario/event_phrases.h"
 #include "scenario/scenario_invasion.h"
 
@@ -76,6 +77,8 @@ using speech_phrase_list = decltype(figure_speech_t::phrases);
 
 DAS_BASE_BIND_ENUM_FACTORY(e_phrase_message, "PhraseMessage")
 DAS_BASE_BIND_ENUM_CAST(e_phrase_message, "PhraseMessage")
+using overlay_walker_list = decltype(city_overlay_params::walkers);
+using overlay_building_list = decltype(city_overlay_params::buildings);
 
 MAKE_TYPE_FACTORY(xstring, xstring);
 MAKE_TYPE_FACTORY(vec2i, vec2i);
@@ -108,6 +111,8 @@ MAKE_TYPE_FACTORY(ram_divisor_row_list, ram_divisor_row_list);
 MAKE_TYPE_FACTORY(speech_file_list, speech_file_list);
 MAKE_TYPE_FACTORY(speech_sound_list, speech_sound_list);
 MAKE_TYPE_FACTORY(speech_phrase_list, speech_phrase_list);
+MAKE_TYPE_FACTORY(overlay_walker_list, overlay_walker_list);
+MAKE_TYPE_FACTORY(overlay_building_list, overlay_building_list);
 MAKE_TYPE_FACTORY(animations_t, animations_t);
 MAKE_TYPE_FACTORY(overlay_anims_t, overlay_anims_t);
 MAKE_TYPE_FACTORY(animation_t, animation_t);
@@ -618,6 +623,8 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_list<speech_file_list>("speech_file_list");
     types.add_list<speech_sound_list>("speech_sound_list");
     types.add_list<speech_phrase_list>("speech_phrase_list");
+    types.add_list<overlay_walker_list>("overlay_walker_list");
+    types.add_list<overlay_building_list>("overlay_building_list");
     types.add_custom<animations_t, AnimationsAnnotation>();
     types.add_custom<overlay_anims_t, OverlayAnimsAnnotation>();
     types.add_custom<figure_sounds_t, FigureSoundsAnnotation>();
@@ -665,6 +672,7 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.bind(config_reflect::reflect<figure_sound_t>::info<>());
     types.bind_figures();
     types.bind(config_reflect::reflect<figure_priest::god_params>::info<>());
+    types.bind(config_reflect::reflect<city_overlay_params>::info<>());
     for (const das_config_table* table = das_config_table::tail; table; table = table->next) {
         types.bind(table->type());
     }
@@ -695,6 +703,8 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(das_config_bindings::invader_warnings_set)>(module, lib, "set", SideEffects::modifyArgument,
       "das_config_bindings::invader_warnings_set")
       ->args({"list", "a", "b", "c", "d", "e"});
+    add_list_push<overlay_walker_list>(module, lib);
+    add_list_push<overlay_building_list>(module, lib);
     addExtern<DAS_BIND_FUN(das_config_bindings::priest_add_god), SimNode_ExtFuncCallRef>(module, lib, "add_god",
       SideEffects::modifyArgument, "das_config_bindings::priest_add_god")
       ->args({"p", "name"});

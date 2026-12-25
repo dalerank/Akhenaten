@@ -213,6 +213,7 @@ struct das_game_t {
     std::unique_ptr<das_script> script;
     std::array<std::array<hook_t, DAS_FIGURE_HOOKS>, FIGURE_MAX> figure_hooks;
     std::array<std::array<hook_t, DAS_BUILDING_HOOKS>, BUILDING_MAX> building_hooks;
+    std::array<std::array<hook_t, DAS_OVERLAY_HOOKS>, OVERLAY_SIZE> overlay_hooks;
     std::array<bool, BUILDING_MAX> building_bound{};
     std::array<das::string, BUILDING_MAX> building_bases;
     struct console_command_t {
@@ -235,6 +236,7 @@ struct das_game_t {
     void bind_hooks() {
         int figures = 0;
         int buildings = 0;
+        int overlays = 0;
         script->foreach_function([&](const das::Function& fn) {
             for (const das::AnnotationDeclarationPtr& decl : fn.annotations) {
                 if (decl->annotation && decl->annotation->name == "console_command") {
@@ -266,6 +268,9 @@ struct das_game_t {
                             building_bases[type] = target.base;
                         }
                         buildings++;
+                    } else if (target.kind == &das_overlay_es) {
+                        overlay_hooks[type][target.hook].function = function;
+                        overlays++;
                     } else {
                         figure_hooks[type][target.hook].function = function;
                         figures++;
@@ -273,8 +278,8 @@ struct das_game_t {
                 }
             }
         });
-        logs::info("[das] %d figure hooks, %d building hooks, %d console commands bound", figures, buildings,
-          (int)console_commands.size());
+        logs::info("[das] %d figure hooks, %d building hooks, %d overlay hooks, %d console commands bound", figures,
+          buildings, overlays, (int)console_commands.size());
     }
 
     void bind_config_table(const das::Function& fn) {
@@ -435,6 +440,29 @@ bool das_vm_t::figure_config(e_figure_type type, figure_static_params& params) {
     void* own_params = (void*)figure_static_params::config_model(type).own_data(params);
     game->call(game->figure_hooks[type][DAS_FIGURE_CONFIG], own_params, "figure config", (int)type, 0);
     return true;
+}
+
+bool das_vm_t::has_overlay_config(e_overlay type) const {
+    return game && type < OVERLAY_SIZE && game->overlay_hooks[type][DAS_OVERLAY_CONFIG].function;
+}
+
+bool das_vm_t::overlay_config(e_overlay type, city_overlay_params& params) {
+    if (!has_overlay_config(type)) {
+        return false;
+    }
+    game->call(game->overlay_hooks[type][DAS_OVERLAY_CONFIG], &params, "overlay config", (int)type, 0);
+    return true;
+}
+
+std::optional<int32_t> das_vm_t::overlay_call(e_das_overlay_hook hook, e_overlay type, city_overlay_view& view) {
+    if (!game || type >= OVERLAY_SIZE) {
+        return {};
+    }
+    das_game_t::hook_t& target = game->overlay_hooks[type][hook];
+    if (!target.function) {
+        return {};
+    }
+    return game->call(target, &view, "overlay", (int)type, 0);
 }
 
 const das_config_table* das_config_table::find(pcstr name) {

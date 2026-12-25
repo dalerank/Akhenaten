@@ -4,8 +4,10 @@
 #include "core/archive.h"
 #include "core/bstring.h"
 #include "figure/figure_type.h"
+#include "overlays/city_overlay_fwd.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 
 class console_args;
@@ -13,6 +15,8 @@ class console_output;
 class building;
 class figure;
 struct building_static_params;
+struct city_overlay_params;
+struct city_overlay_view;
 struct building_planner_need_rule;
 struct figure_static_params;
 struct das_planner_preview;
@@ -72,6 +76,20 @@ enum e_das_building_hook : uint8_t {
     DAS_BUILDING_HOOKS
 };
 
+enum e_das_overlay_hook : uint8_t {
+    DAS_OVERLAY_CONFIG,
+    DAS_OVERLAY_TILE_TOOLTIP,
+    DAS_OVERLAY_BUILDING_TOOLTIP,
+    DAS_OVERLAY_COLUMN_HEIGHT,
+    DAS_OVERLAY_COLUMN_COLOR,
+    DAS_OVERLAY_SHOW_FIGURE,
+    DAS_OVERLAY_SHOW_BUILDING,
+    DAS_OVERLAY_BUILDING_MASK,
+    DAS_OVERLAY_DRAW_CUSTOM_TOP,
+
+    DAS_OVERLAY_HOOKS
+};
+
 enum e_das_load : uint8_t {
     DAS_LOAD_OK,
     DAS_LOAD_BUILTIN,
@@ -105,6 +123,9 @@ struct das_vm_t {
     void building_planner_needs(e_building_type type, building_planner_need_rule& needs);
     bool has_figure_config(e_figure_type type) const;
     bool figure_config(e_figure_type type, figure_static_params& params);
+    bool has_overlay_config(e_overlay type) const;
+    bool overlay_config(e_overlay type, city_overlay_params& params);
+    std::optional<int32_t> overlay_call(e_das_overlay_hook hook, e_overlay type, city_overlay_view& view);
     bool config_table(pcstr name, void* table);
     bool building_preview(e_das_building_hook hook, e_building_type type, das_planner_preview& preview);
     int config_compare(pcstr name);

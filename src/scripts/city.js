@@ -187,13 +187,6 @@ city {
         least_happy: __city_religion_least_happy_god
     }
 
-    @overlay_tooltip: { set: __city_overlay_set_tooltip }
-    @overlay_column_height: { set: __city_overlay_set_column_height }
-    @overlay_column_color: { set: __city_overlay_set_column_color }
-    @overlay_show_figure: { set: __city_overlay_set_show_figure }
-    @overlay_show_building: { set: __city_overlay_set_show_building }
-    @overlay_color_mask: { set: __city_overlay_set_color_mask }
-
     remove_animals : __city_remove_animals
     add_animals_point : __city_add_animals_point
     set_animals_area : __city_set_animals_area
@@ -548,6 +541,14 @@ city.get_figure_params_by_type = function(type) {
 
 city.get_building = function(building_id) {
     return new Building(building_id)
+}
+
+city.get_firehouse = function(building_id) {
+    var b = city.get_building(building_id)
+    if (!b.valid || b.type != BUILDING_FIREHOUSE) {
+        return null
+    }
+    return b
 }
 
 city.create_distant_battle = function(obj) {

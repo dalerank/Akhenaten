@@ -28,7 +28,6 @@ import localization_base_en
 import localization_en
 import eventmsg_en
 import buildings
-import overlays
 import images
 import population
 import health

@@ -40,7 +40,7 @@ struct das_hook_spec {
     pcstr name;
     int int_args;
     pcstr arg_handle = nullptr;
-    bool returns_int = false;
+    das::Type result = das::Type::tVoid;
 
     static das::string int_arg_name(int index) { return index ? "value" + std::to_string(index + 1) : "value"; }
 
@@ -51,10 +51,13 @@ struct das_hook_spec {
         }
         return text;
     }
+
+    das::string result_text() const { return das::das_to_string(result); }
 };
 
 extern const std::array<das_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs;
 extern const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs;
+extern const std::array<das_hook_spec, DAS_OVERLAY_HOOKS> das_overlay_hook_specs;
 
 struct das_es_kind {
     uint8_t id;
@@ -77,6 +80,7 @@ struct das_es_kind {
 
 extern const das_es_kind das_figure_es;
 extern const das_es_kind das_building_es;
+extern const das_es_kind das_overlay_es;
 
 struct das_es_target {
     const das_es_kind* kind = nullptr;
@@ -105,3 +109,4 @@ void das_bind_farms(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_roads(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_walkers(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_overlays(das::Module& module, das::ModuleLibrary& lib);

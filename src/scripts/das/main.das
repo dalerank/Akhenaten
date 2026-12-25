@@ -175,4 +175,12 @@ require buildings/fortifications
 require buildings/plaza
 require buildings/burning_ruin
 require buildings/pyramid_entry_tile
+require overlays/terrain_overlays
+require overlays/risk_overlays
+require overlays/administration_overlays
+require overlays/goods_overlays
+require overlays/entertainment_overlays
+require overlays/education_overlays
+require overlays/health_overlays
+require overlays/religion_overlays
 require console_commands

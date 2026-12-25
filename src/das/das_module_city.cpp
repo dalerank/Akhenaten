@@ -595,7 +595,7 @@ const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
   {"produce_uptick_per_day", 0},
   {"config", 0, "building_static_params"},
   {"on_before_flooded", 0},
-  {"fire_risk", 1, nullptr, true},
+  {"fire_risk", 1, nullptr, das::Type::tInt},
   {"add_resource", 2},
   {"planner_needs", 0, "building_planner_need_rule"},
   {"consume_food_weekly", 0},
@@ -697,17 +697,18 @@ bool das_es_target::parse(const das::AnnotationArgumentList& args, das::string& 
             continue;
         }
         const das_es_kind* arg_kind = nullptr;
-        for (const das_es_kind* record : {&das_figure_es, &das_building_es}) {
+        for (const das_es_kind* record : {&das_figure_es, &das_building_es, &das_overlay_es}) {
             if (arg.name == record->type_arg || arg.name == record->types_arg) {
                 arg_kind = record;
             }
         }
         if (!arg_kind) {
-            err = "es: unknown argument '" + arg.name + "', expected type, types, building, buildings or on";
+            err = "es: unknown argument '" + arg.name
+                  + "', expected type, types, building, buildings, overlay, overlays or on";
             return false;
         }
         if (kind && kind != arg_kind) {
-            err = "es: figure and building types in one binding";
+            err = das::string("es: ") + kind->annotation + " and " + arg_kind->annotation + " types in one binding";
             return false;
         }
         kind = arg_kind;
@@ -716,7 +717,7 @@ bool das_es_target::parse(const das::AnnotationArgumentList& args, das::string& 
         }
     }
     if (!kind) {
-        err = "es: no type, write type=<figure> or building=<building>";
+        err = "es: no type, write type=<figure>, building=<building> or overlay=<overlay>";
         return false;
     }
     if (hooks != 1) {
@@ -738,10 +739,10 @@ bool das_es_target::parse(const das::AnnotationArgumentList& args, das::string& 
 namespace das {
 
     static bool is_hook_result(const TypeDecl* result, const das_hook_spec& spec) {
-        if (spec.returns_int) {
-            return result && result->baseType == Type::tInt && !result->ref;
+        if (spec.result == Type::tVoid) {
+            return !result || result->isVoid();
         }
-        return !result || result->isVoid();
+        return result && result->baseType == spec.result && !result->ref;
     }
 
     struct EsBindings : ModuleGroupUserData {
@@ -783,7 +784,8 @@ namespace das {
                 if (!is_hook_signature(*func, handle, spec)) {
                     const string arg = string(spec.arg_handle ? "p" : record.record_field) + " : " + handle;
                     err = string("es: ") + func->name + " must be (var " + arg + (spec.int_args ? "; " : "")
-                          + spec.int_args_text() + ") : void for " + record.token(type) + " on=" + spec.name;
+                          + spec.int_args_text() + ") : " + spec.result_text() + " for " + record.token(type)
+                          + " on=" + spec.name;
                     return false;
                 }
             }
@@ -964,8 +966,7 @@ namespace das {
             if (spec.arg_handle) {
                 return string("(var p : ") + handle + ") : void";
             }
-            const string result = spec.returns_int ? " : int" : " : void";
-            return "(" + spec.int_args_text() + ")" + result;
+            return "(" + spec.int_args_text() + ") : " + spec.result_text();
         }
 
         static bool names_handle(const TypeDecl* type, const string& handle) {
@@ -1056,7 +1057,7 @@ namespace das {
             FunctionPtr fn = new Function();
             fn->name = st->name + "`" + kind.annotation + "`" + spec.name;
             fn->at = fn->atDecl = at;
-            fn->result = new TypeDecl(spec.returns_int ? Type::tInt : Type::tVoid, at);
+            fn->result = new TypeDecl(spec.result, at);
             fn->exports = true;
 
             auto* rec = new Variable();
@@ -1123,10 +1124,10 @@ namespace das {
             auto* block = new ExprBlock();
             block->at = at;
             block->list.push_back(let);
-            if (spec.returns_int) {
-                block->list.push_back(new ExprReturn(at, call));
-            } else {
+            if (spec.result == Type::tVoid) {
                 block->list.push_back(call);
+            } else {
+                block->list.push_back(new ExprReturn(at, call));
             }
             fn->body = block;
 
@@ -1405,6 +1406,7 @@ public:
         addAnnotation(es);
         addAnnotation(new RecordStructureAnnotation(das_figure_es, es));
         addAnnotation(new RecordStructureAnnotation(das_building_es, es));
+        addAnnotation(new RecordStructureAnnotation(das_overlay_es, es));
 
         addConstant(*this, "FIGURE_DATA_SIZE", (int32_t)sizeof(figure::runtime_data));
         addConstant(*this, "FIGURE_CATEGORY_INACTIVE", (int32_t)figure_category_inactive);
@@ -1581,6 +1583,7 @@ public:
         das_bind_config(*this, lib);
         das_bind_city_state(*this, lib);
         das_bind_buildings(*this, lib);
+        das_bind_overlays(*this, lib);
         das_bind_console(*this, lib);
         das_bind_gatherers(*this, lib);
         das_bind_civic(*this, lib);

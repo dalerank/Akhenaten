@@ -40,6 +40,7 @@
           <li><a href="#building-fields">Building fields</a></li>
           <li><a href="#custom-fields">Type-specific fields</a></li>
           <li><a href="#figures">Figure configs</a></li>
+          <li><a href="#overlays">Overlay configs</a></li>
           <li><a href="#reuse">Shared objects and globals</a></li>
           <li><a href="#events">Event handlers</a></li>
           <li><a href="#features">Feature flags</a></li>
@@ -61,6 +62,7 @@
             <tr><td><code>src/scripts/building/*.js</code></td><td>One file per building or building family: static params, ghost preview, spawn logic.</td></tr>
             <tr><td><code>src/scripts/das/figures/*.das</code></td><td>Figures: animations, sounds, phrases, behaviour.</td></tr>
             <tr><td><code>src/scripts/das/enemies/*.das</code></td><td>Enemy armies by nation with their units and ships, ship rules, attack targets, invader messages.</td></tr>
+            <tr><td><code>src/scripts/das/overlays/*.das</code></td><td>City overlays: title, shown walkers and buildings, columns, tooltips.</td></tr>
             <tr><td><code>src/scripts/ui_*.js</code></td><td>Window layouts (<code>ui { … }</code> trees) and their handlers.</td></tr>
             <tr><td><code>src/scripts/mission/*.js</code></td><td>Mission scripts.</td></tr>
             <tr><td><code>src/scripts/game.js</code></td><td>The <code>game_features</code> list and other game-wide objects.</td></tr>
@@ -247,6 +249,27 @@ struct EmbalmerWalker : ServiceWalker {
 </pre>
       <p>Fields read for every figure (<code>figure_static_params.h</code>): <code>terrain_usage</code>, <code>animations</code>, <code>sounds</code>, <code>max_roam_length</code>, <code>speed_mult</code>, <code>meta</code>, <code>permission</code>, <code>is_enemy</code>, <code>is_soldier</code>, <code>use_cart</code>, <code>category</code>, <code>max_damage</code>, <code>attack_value</code>, <code>defense_value</code>, <code>missile_defense_value</code>, <code>missile_attack_value</code>, <code>missile_delay</code>, <code>missile_range</code>, <code>corpse_time_delay</code>, <code>render_on_flat_tiles</code>, <code>record_path</code>, <code>can_cross_ferry</code>, <code>boards_ferry</code>, <code>overlay</code>.</p>
       <p>Each <code>sounds</code> entry is a phrase key. Script code picks a key in the figure's <code>setup_phrase</code> handler (a <code>ServiceWalker</code> in das returns it from <code>phrase_key</code>); the key gives both the speech file and the text shown in the info window.</p>
+
+      <h2 id="overlays">Overlay Configs</h2>
+      <p>Each city overlay is a das struct with the <code>[overlay(type=…)]</code> annotation; the type is the <code>e_overlay</code> name without <code>OVERLAY_</code>. The apothecary overlay (<code>src/scripts/das/overlays/health_overlays.das</code>), shortened:</p>
+      <pre class="wiki-code">
+[overlay(type=apothecary)]
+struct ApothecaryOverlay : HouseAccessOverlay {
+    function config(var p : city_overlay_params) {
+        p.title_text = "#overlay_apothecary"
+        p.columns(ColumnType.positive)
+        p.show_walkers(fixed_array(FigureType.herbalist))
+        p.show_buildings(fixed_array(BuildingType.apothecary, BuildingType.roadblock))
+    }
+
+    function access(house : HouseData?) : int {
+        return house.apothecary
+    }
+    ...
+}
+</pre>
+      <p>Fields of <code>city_overlay_params</code> (<code>src/overlays/city_overlay.h</code>): <code>walkers</code>, <code>buildings</code>, <code>column_type</code>, <code>column_anim</code>, <code>title_text</code>. An overlay without a C++ class of its own needs only the das struct.</p>
+      <p>Optional hooks read the drawn object from <code>o</code> (<code>o.building</code>, <code>o.house</code>, <code>o.figure</code>, <code>o.tile</code>): <code>building_tooltip</code> and <code>tile_tooltip</code> set <code>o.tooltip</code>; <code>column_height</code> and <code>column_color</code> return an int; <code>show_building</code> and <code>show_figure</code> override the two lists; <code>building_mask</code> returns a colour; <code>draw_custom_top</code> draws over the building. The common bases are <code>overlay_base.das</code> and <code>house_access.das</code>.</p>
 
       <h2 id="reuse">Shared Objects and Globals</h2>
       <p>A config may point at another script object instead of repeating it. The three forts share one ghost description:</p>

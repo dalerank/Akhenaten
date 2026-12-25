@@ -5,8 +5,6 @@
 #include <cstdint>
 
 struct city_overlay_architect_reach : public city_overlay_t<OVERLAY_ARCHITECT_REACH> {
-    city_overlay_architect_reach();
-
     virtual bool show_figure(const figure *f) const override;
     virtual int get_column_height(const building *b) const override;
     virtual bool draw_custom_footprint(vec2i pixel, tile2i point, painter &ctx) const override;

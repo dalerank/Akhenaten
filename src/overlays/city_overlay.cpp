@@ -1,4 +1,5 @@
 ﻿#include "city_overlay.h"
+#include "city_overlay_health.h"
 #include "game/game_events.h"
 #include "core/xvalue.h"
 
@@ -18,20 +19,13 @@
 #include "game/game_config.h"
 
 #include "city/city.h"
+#include "das/das_vm.h"
+#include "game/localization.h"
+#include "graphics/elements/ui.h"
+#include "graphics/screen.h"
 #include "js/js_game.h"
-#include "js/js_struct.h"
 
-struct overlay_tooltip_ev {
-    building_id bid;
-    tile2i tile;
-    vec2i mpos;
-};
-ANK_REGISTER_STRUCT_WRITER(overlay_tooltip_ev, bid, tile, mpos)
-
-struct overlay_figure_ev {
-    figure_id fid;
-};
-ANK_REGISTER_STRUCT_WRITER(overlay_figure_ev, fid)
+#include <algorithm>
 
 const e_overlay_tokens_t ANK_CONFIG_ENUM(e_overlay_tokens);
 const e_column_type_tokens_t ANK_CONFIG_ENUM(e_column_type_tokens);
@@ -42,20 +36,39 @@ overlay_list &city_overlay::overlays() {
 } ;
 
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_city_overlays) {
-    g_config_arch.r_array("overlays", [] (archive arch) {
-        const e_overlay e_v = arch.r_type<e_overlay>("id");
-        city_overlay* overlay = city_overlay::get(e_v);
+    static std::vector<std::unique_ptr<city_overlay>> created;
 
-        if (!overlay) {
-            return;
+    for (int i = OVERLAY_NONE + 1; i < OVERLAY_SIZE; i++) {
+        const e_overlay id = (e_overlay)i;
+        if (!das_vm().has_overlay_config(id)) {
+            continue;
         }
 
-        arch.r(*overlay);
-        const xstring title_cfg = arch.r_string("title");
-        if (!title_cfg.empty()) {
-            overlay->title_text = title_cfg;
+        if (!city_overlay::get(id)) {
+            created.push_back(city_overlay::create(id));
         }
-    });
+        city_overlay::get(id)->load_config();
+    }
+}
+
+std::unique_ptr<city_overlay> city_overlay::create(e_overlay e) {
+    switch (e) {
+    case OVERLAY_HEALTH:
+        return std::make_unique<city_overlay_health>();
+    case OVERLAY_DISEASE:
+        return std::make_unique<city_overlay_disease>();
+    case OVERLAY_MALARIA:
+        return std::make_unique<city_overlay_malaria>();
+    case OVERLAY_MALARIA_RISK:
+        return std::make_unique<city_overlay_malaria_risk>();
+    default:
+        return std::make_unique<city_overlay>(e);
+    }
+}
+
+void city_overlay::load_config() {
+    static_cast<city_overlay_params&>(*this) = {};
+    das_vm().overlay_config(id, *this);
 }
 
 city_overlay* city_overlay::get(e_overlay ov) {
@@ -114,82 +127,22 @@ xstring city_overlay::title() const {
     return localization().get_string(14, id);
 }
 
-const tooltips_t empty_tolltips{ "unknown_key", {} };
-const tooltips_t &city_overlay::get_tooltips(const xstring &level) const {
-    const auto it = tooltips.find(level);
-    if (it != tooltips.end()) {
-        return it->second;
-    }
-
-    return empty_tolltips;
-}
-
-void __city_overlay_set_tooltip(pcstr text) {
-    if (const city_overlay* overlay = view_overlay().get()) {
-        const_cast<city_overlay*>(overlay)->current_tooltip = localization().xtext_from_key(text);
-    }
-}
-ANK_FUNCTION_1(__city_overlay_set_tooltip)
-
-void __city_overlay_set_column_height(int height) {
-    if (const city_overlay* overlay = view_overlay().get()) {
-        const_cast<city_overlay *>(overlay)->current_column_height = height;
-    }
-}
-ANK_FUNCTION_1(__city_overlay_set_column_height)
-
-void __city_overlay_set_column_color(int color) {
-    if (const city_overlay* overlay = view_overlay().get()) {
-        const_cast<city_overlay *>(overlay)->current_column_color = color;
-    }
-}
-ANK_FUNCTION_1(__city_overlay_set_column_color)
-
-void __city_overlay_set_show_figure(int show) {
-    if (const city_overlay* overlay = view_overlay().get()) {
-        const_cast<city_overlay *>(overlay)->current_show_figure = (show != 0);
-    }
-}
-ANK_FUNCTION_1(__city_overlay_set_show_figure)
-
-void __city_overlay_set_show_building(int show) {
-    if (const city_overlay* overlay = view_overlay().get()) {
-        const_cast<city_overlay *>(overlay)->current_show_building = (show != 0);
-    }
-}
-ANK_FUNCTION_1(__city_overlay_set_show_building)
-
-void __city_overlay_set_color_mask(int mask) {
-    if (const city_overlay* overlay = view_overlay().get()) {
-        const_cast<city_overlay *>(overlay)->current_color_mask = (color)mask;
-    }
-}
-ANK_FUNCTION_1(__city_overlay_set_color_mask)
-
 int city_overlay::get_column_height(const building *b) const {
-    if (es_name.empty() || !b) {
+    if (!b) {
         return COLUMN_TYPE_NONE;
     }
 
-    auto *self = const_cast<city_overlay *>(this);
-    self->current_building_id = b->id;
-    self->current_column_height = COLUMN_TYPE_NONE;
-
-    js_event(overlay_tooltip_ev{ b->id, b->tile, {} }, es_name, __func__);
-    return self->current_column_height;
+    city_overlay_view view(*b);
+    return das_vm().overlay_call(DAS_OVERLAY_COLUMN_HEIGHT, id, view).value_or(COLUMN_TYPE_NONE);
 }
 
 e_column_color city_overlay::get_column_color(const building *b) const {
-    if (es_name.empty() || !b) {
+    if (!b) {
         return COLUMN_COLOR_NONE;
     }
 
-    auto *self = const_cast<city_overlay *>(this);
-    self->current_building_id = b->id;
-    self->current_column_color = COLUMN_COLOR_NONE;
-
-    js_event(overlay_tooltip_ev{ b->id, b->tile, {} }, es_name, __func__);
-    return (e_column_color)self->current_column_color;
+    city_overlay_view view(*b);
+    return (e_column_color)das_vm().overlay_call(DAS_OVERLAY_COLUMN_COLOR, id, view).value_or(COLUMN_COLOR_NONE);
 }
 
 void city_overlay::draw_overlay_column(e_column_color color, vec2i pixel, int height, int column_style, painter &ctx) const {
@@ -350,51 +303,77 @@ city_overlay::city_overlay(e_overlay t) : id(t) {
 
 bool city_overlay::show_figure(const figure *f) const {
     const bool default_show = std::find(walkers.begin(), walkers.end(), f->type) != walkers.end();
-    if (es_name.empty()) {
-        return default_show;
-    }
-
-    auto *self = const_cast<city_overlay *>(this);
-    self->current_show_figure = default_show;
-
-    js_event(overlay_figure_ev{ f->id }, es_name, __func__);
-    return self->current_show_figure;
+    city_overlay_view view(*f);
+    return das_vm().overlay_call(DAS_OVERLAY_SHOW_FIGURE, id, view).value_or(default_show) != 0;
 }
 
 void city_overlay::get_tooltip_for_building(tooltip_context* c, const building* b, xstring& tooltip) {
-    if (es_name.empty() || !b) {
+    if (!b) {
         return;
     }
 
-    current_building_id = b->id;
-    current_tooltip = {};
-
-    js_event(overlay_tooltip_ev{ b->id, b->tile, c->mpos }, es_name, __func__);
-    tooltip = current_tooltip;
+    city_overlay_view view(*b);
+    view.pixel = c->mpos;
+    if (das_vm().overlay_call(DAS_OVERLAY_BUILDING_TOOLTIP, id, view)) {
+        tooltip = view.text();
+        view.draw_rows();
+    }
 }
 
 void city_overlay::get_tooltip(tooltip_context *c, tile2i tile, xstring &tooltip) {
-    if (es_name.empty() || !tile.valid()) {
+    if (!tile.valid()) {
         return;
     }
 
-    current_building_id = 0;
-    current_tooltip = {};
+    city_overlay_view view(tile);
+    view.pixel = c->mpos;
+    if (das_vm().overlay_call(DAS_OVERLAY_TILE_TOOLTIP, id, view)) {
+        tooltip = view.text();
+    }
+}
 
-    js_event(overlay_tooltip_ev{ 0, tile, c->mpos }, es_name, __func__);
-    tooltip = current_tooltip;
+xstring city_overlay_view::text() const {
+    return tooltip.empty() ? xstring() : localization().xtext_from_key(tooltip);
+}
+
+void city_overlay_view::draw_rows() const {
+    if (rows.empty()) {
+        return;
+    }
+
+    constexpr int width = 220;
+    constexpr int line_height = 14;
+    constexpr int label_x = 5;
+    constexpr int value_x = 140;
+    const int height = (int)rows.size() * line_height + 10;
+
+    vec2i pos;
+    pos.x = (pixel.x < width + 20) ? pixel.x + 20 : pixel.x - width - 20;
+    if (pixel.y < 200) {
+        pos.y = pixel.y + 10;
+    } else if (pixel.y + height - 32 > screen_height()) {
+        pos.y = screen_height() - height;
+    } else {
+        pos.y = pixel.y - 32;
+    }
+
+    ui::begin_widget(pos);
+    ui::fill_rect({0, 0}, {width, height}, COLOR_TOOLTIP_FILL);
+    ui::border({0, 0}, {width, height}, COLOR_TOOLTIP_BORDER);
+
+    int y = 5;
+    for (const row_t& row : rows) {
+        const bstring256 value("\t", row.value.c_str());
+        ui::label_colored(row.label.c_str(), {label_x, y}, FONT_SMALL_SHADED, COLOR_TOOLTIP_TEXT);
+        ui::label_colored(value.c_str(), {value_x, y}, FONT_SMALL_SHADED, COLOR_TOOLTIP_TEXT);
+        y += line_height;
+    }
+
+    ui::end_widget();
 }
 
 void city_overlay::draw_custom_top(vec2i pixel, tile2i tile, painter& ctx) const {
     if (!map_property_is_draw_tile(tile)) {
-        return;
-    }
-
-    if (map_building_at(tile)) {
-        city_overlay::draw_building_top(pixel, tile, ctx);
-    }
-
-    if (es_name.empty()) {
         return;
     }
 
@@ -403,7 +382,12 @@ void city_overlay::draw_custom_top(vec2i pixel, tile2i tile, painter& ctx) const
         return;
     }
 
-    js_event(overlay_tooltip_ev{ (building_id)bid, tile, pixel }, es_name, __func__);
+    city_overlay::draw_building_top(pixel, tile, ctx);
+
+    city_overlay_view view(*building_get(bid));
+    view.tile = tile;
+    view.pixel = pixel;
+    das_vm().overlay_call(DAS_OVERLAY_DRAW_CUSTOM_TOP, id, view);
 }
 
 bool city_overlay::show_building(const building *b) const {
@@ -412,15 +396,8 @@ bool city_overlay::show_building(const building *b) const {
     }
 
     const bool default_show = std::find(buildings.begin(), buildings.end(), b->type) != buildings.end();
-    if (es_name.empty() || !b) {
-        return default_show;
-    }
-
-    auto *self = const_cast<city_overlay *>(this);
-    self->current_show_building = default_show;
-
-    js_event(overlay_tooltip_ev{ b->id, b->tile, {} }, es_name, __func__);
-    return self->current_show_building;
+    city_overlay_view view(*b);
+    return das_vm().overlay_call(DAS_OVERLAY_SHOW_BUILDING, id, view).value_or(default_show) != 0;
 }
 
 color city_overlay::color_mask_building_def(const building *b) const {
@@ -432,16 +409,12 @@ color city_overlay::color_mask_building_def(const building *b) const {
 }
 
 color city_overlay::color_mask_building(const building *b) const {
-    if (es_name.empty() || !b) {
+    if (!b) {
         return COLOR_MASK_NONE;
     }
 
-    auto *self = const_cast<city_overlay *>(this);
-    self->current_building_id = b->id;
-    self->current_color_mask = COLOR_MASK_NONE;
-
-    js_event(overlay_tooltip_ev{ b->id, b->tile, {} }, es_name, __func__);
-    return self->current_color_mask;
+    city_overlay_view view(*b);
+    return (color)das_vm().overlay_call(DAS_OVERLAY_BUILDING_MASK, id, view).value_or(COLOR_MASK_NONE);
 }
 
 void city_overlay::draw_overlay_building_column(building* b, vec2i pixel, tile2i tile, painter &ctx) const {
@@ -510,3 +483,11 @@ void __city_set_current_overlay(int overlay) {
     view_overlay().set((e_overlay)overlay);
 }
 ANK_FUNCTION_1(__city_set_current_overlay)
+
+pcstr __city_get_overlay_title(int overlay) {
+    static xstring storage;
+    const city_overlay* o = city_overlay::get((e_overlay)overlay);
+    storage = o ? o->title() : xstring("unknown");
+    return storage.c_str();
+}
+ANK_FUNCTION_1(__city_get_overlay_title)
