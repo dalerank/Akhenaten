@@ -1,6 +1,14 @@
 module industry
 
 require building_base public
+require building_data public
+
+struct IndustryData {
+    spawned_worker : uint8
+    max_gatherers : uint8
+    water_stored : uint8
+    process_water : uint8
+}
 
 struct Industry : BuildingBase {
     function ptah_complex_bonus() : int {

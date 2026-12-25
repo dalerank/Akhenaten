@@ -7,7 +7,6 @@
 #include "building/building_storage_yard.h"
 #include "building/building_food_mill.h"
 #include "figuretype/figure_market_buyer.h"
-#include "figuretype/figure_market_trader.h"
 #include "building/building_house.h"
 #include "city/city.h"
 #include "city/city_labor.h"
@@ -909,7 +908,7 @@ void building_bazaar::maintain_fancy_second_trader() {
 
     tile2i spawn_tile = base.road_access.valid() ? base.road_access : base.tile;
     figure *f = figure_create(FIGURE_MARKET_TRADER, spawn_tile, base.figure_roam_direction);
-    f->action_state = ACTION_125_MARKET_TRADER_ROAMING;
+    f->action_state = ACTION_125_ROAMER_ROAMING;
     f->set_home(base.id);
     f->init_roaming_from_building(base.figure_roam_direction);
     base.figure_roam_direction += 2;
@@ -1061,7 +1060,7 @@ void building_bazaar::spawn_figure() {
 
     if (spawn_due && !base.has_figure_of_type(BUILDING_SLOT_SERVICE, FIGURE_MARKET_TRADER)) {
         if (inventory > 0) {
-            create_roaming_figure(FIGURE_MARKET_TRADER, ACTION_125_MARKET_TRADER_ROAMING, BUILDING_SLOT_SERVICE);
+            create_roaming_figure(FIGURE_MARKET_TRADER, ACTION_125_ROAMER_ROAMING, BUILDING_SLOT_SERVICE);
         }
     }
 }

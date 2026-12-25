@@ -1,11 +1,19 @@
 module physician_walker
 
 require service_walker
+require walker_actions
 require figure_config
 
+struct Config {
+    health_heal_amount : int = 1
+    disease_risk_reduction : int = 25
+}
+
+let settings = Config()
+
 [figure(type=physician)]
-struct PhysicianWalker : ServiceWalker {
-    function config(var p : figure_physician_static_params) {
+struct PhysicianWalker : HomeWalker {
+    function config(var p : figure_static_params) {
         with (p) {
             overlay = Overlay.physician
             animations.walk = Anim(pack = Pack.spr_main, id = 71, max_frames = 12)
@@ -27,10 +35,49 @@ struct PhysicianWalker : ServiceWalker {
             terrain_usage = TerrainUsage.roads
             max_roam_length = 384
             permission = Permission.medicine
-            health_heal_amount = 1
-            malaria_risk_reduction = 25
-            disease_risk_reduction = 25
         }
+    }
+
+    function action() {
+        let state = int(f.action_state)
+        if (state == int(PhysicianAction.created)) {
+            f.advance_action(int(PhysicianAction.going))
+        } elif (state == int(PhysicianAction.going)) {
+            f.advance_action(int(PhysicianAction.roaming))
+        } elif (state == int(PhysicianAction.entering_home) || state == int(PhysicianAction.entering_home_old)) {
+            f.enter_home()
+        } elif (state == int(PhysicianAction.roaming)) {
+            f.roam(TerrainUsage.roads, int(PhysicianAction.returning))
+        } elif (state == int(PhysicianAction.returning)) {
+            f.return_home(TerrainUsage.roads, int(PhysicianAction.entering_home))
+        }
+    }
+
+    function serve_with_cap() : int {
+        var home = f.home
+        if (int(home.residents_served_this_month) >= int(home.params().max_serve_clients)) {
+            return 0
+        }
+        f.lower_disease_risk_nearby(settings.disease_risk_reduction)
+        return f.each_building_near($(var b : Building) {
+            let people = b.house_population
+            if (people <= 0) {
+                return
+            }
+            if (b.house_coverage(HouseCoverage.physician) < FULL_COVERAGE / 2) {
+                home.residents_served_this_month = uint16(int(home.residents_served_this_month) + people)
+                b.set_house_coverage(HouseCoverage.physician, FULL_COVERAGE)
+            }
+            b.common_health = min(b.common_health + settings.health_heal_amount, 100)
+        })
+    }
+
+    function provide_service() : int {
+        if (game_feature("gameplay_change_physician_service_cap")) {
+            return self.serve_with_cap()
+        }
+        f.lower_disease_risk_nearby(settings.disease_risk_reduction)
+        return f.cover_inhabited_houses(HouseCoverage.physician)
     }
 
     function phrase_key() : string {

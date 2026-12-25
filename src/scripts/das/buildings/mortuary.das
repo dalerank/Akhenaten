@@ -2,6 +2,14 @@ module mortuary
 
 require service
 require building_config
+require building_data public
+
+struct MortuaryData {
+    residents_served_this_month : int
+    residents_served_this_year : int
+    total_residents_served : int
+    months_active : int
+}
 
 struct Config {
     spawn_delays : int[5] = fixed_array(3, 7, 15, 29, 44)

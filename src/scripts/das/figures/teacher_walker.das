@@ -31,6 +31,10 @@ struct TeacherWalker : ServiceWalker {
         }
     }
 
+    function provide_service() : int {
+        return f.cover_inhabited_houses(HouseCoverage.school)
+    }
+
     function phrase_key() : string {
         var keys : array<string>
         let sentiment = city().sentiment

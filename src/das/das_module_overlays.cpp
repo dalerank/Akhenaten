@@ -175,7 +175,7 @@ const std::array<das_hook_spec, DAS_OVERLAY_HOOKS> das_overlay_hook_specs = {{
 
 const das_es_kind das_overlay_es = {2, "overlay", "OverlayView", "o", "overlay", "overlays", "OVERLAY_", OVERLAY_SIZE,
   [](int type) { return e_overlay_tokens.name((e_overlay)type); }, das_overlay_hook_specs.data(), DAS_OVERLAY_HOOKS,
-  false, nullptr};
+  nullptr};
 
 void das_bind_overlays(das::Module& module, das::ModuleLibrary& lib) {
     using namespace das;

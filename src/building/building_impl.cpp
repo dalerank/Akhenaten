@@ -83,7 +83,17 @@ void building_impl::on_place(int orientation, int variant) {
 }
 
 void building_impl::on_place_update_tiles(int orientation, int variant) {
+    if (!das_hook(DAS_BUILDING_ON_PLACE_UPDATE_TILES, orientation, variant)) {
+        building_impl::base_on_place_update_tiles(orientation, variant);
+    }
+}
+
+void building_impl::base_on_place_update_tiles(int orientation, int variant) {
     map_building_tiles_add(id(), tile(), base.size, base_img(), TERRAIN_BUILDING);
+}
+
+void building_impl::on_undo() {
+    das_hook(DAS_BUILDING_ON_UNDO);
 }
 
 void building_impl::on_before_collapse() {
@@ -463,9 +473,15 @@ void building_impl::base_update_animation() {
     es("update_animation");
 }
 
+void building_impl::update_count() const {
+    if (!das_hook(DAS_BUILDING_UPDATE_COUNT)) {
+        building_impl::base_update_count();
+    }
+}
+
 // OG building_count_update: active while it has workers; an always_work building (the shrines) has none and is
 // active with a road on an axis tile within road_access_distance.
-void building_impl::update_count() const {
+void building_impl::base_update_count() const {
     const auto& params = current_params();
     const bool active
       = params.always_work ? map_has_road_access_nearby(base.tile, params.road_access_distance) : base.num_workers > 0;
@@ -473,6 +489,7 @@ void building_impl::update_count() const {
 }
 
 void building_impl::update_map_orientation(int orientation) {
+    das_hook(DAS_BUILDING_UPDATE_MAP_ORIENTATION, orientation);
 }
 
 void building_impl::draw_normal_anim(painter &ctx, vec2i pixel, tile2i tile, color mask) {
@@ -686,7 +703,7 @@ int building_impl::get_fire_risk(int value) const {
     return building_impl::base_fire_risk(value);
 }
 
-bool building_impl::das_hook(e_das_building_hook hook, int arg, int arg2) {
+bool building_impl::das_hook(e_das_building_hook hook, int arg, int arg2) const {
     return das_vm().building_call(hook, base, arg, arg2);
 }
 
@@ -815,6 +832,12 @@ void building_impl::base_highlight_waypoints() { // highlight the 4 routing tile
 }
 
 void building_impl::on_tick(bool refresh_only) {
+    if (!das_hook(DAS_BUILDING_ON_TICK, refresh_only)) {
+        building_impl::base_on_tick(refresh_only);
+    }
+}
+
+void building_impl::base_on_tick(bool refresh_only) {
     tick_sprite_anims(refresh_only);
 
     if (base.anim.ticks()) {

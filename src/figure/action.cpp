@@ -165,7 +165,6 @@ void figure::action_perform() {
         switch (type) {
         case FIGURE_NATIVE_TRADER:
         case FIGURE_MISSIONARY:
-        case FIGURE_EMBALMER:
             if (b->state != BUILDING_STATE_VALID || !b->has_figure(0, id)) {
                 poof();
             }

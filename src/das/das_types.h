@@ -71,7 +71,6 @@ struct das_es_kind {
     pcstr (*token)(int type);
     const das_hook_spec* hooks;
     int hooks_count;
-    bool has_data;
     pcstr root_struct;
 
     int type_by_name(const das::string& name) const;
@@ -107,6 +106,7 @@ void das_bind_houses(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_docks(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_farms(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_roads(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_services(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_walkers(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_animals(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_placement(das::Module& module, das::ModuleLibrary& lib);

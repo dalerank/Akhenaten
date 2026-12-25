@@ -10,13 +10,11 @@
 #include "building/building_farm.h"
 #include "building/building_granary.h"
 #include "building/building_roadblock.h"
-#include "building/building_brewery.h"
 #include "building/building_industry.h"
 #include "building/building_storage_yard.h"
 #include "building/building_temple_complex.h"
 #include "building_mansion.h"
 #include "city/city_buildings.h"
-#include "figuretype/figure_entertainer.h"
 #include "grid/building.h"
 #include "grid/road_access.h"
 #include "grid/routing/routing.h"
@@ -470,7 +468,7 @@ int __building_determine_venue_destination(js_State *J) {
         return 0;
     }
 
-    return figure_entertainer::determine_venue_destination(b->road_access, (e_figure_type)figure_type, btypes);
+    return building_entertainment::find_venue(b->road_access, (e_figure_type)figure_type, btypes);
 }
 ANK_FUNCTION_RAW(__building_determine_venue_destination)
 

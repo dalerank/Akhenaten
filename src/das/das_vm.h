@@ -41,6 +41,9 @@ enum e_das_figure_hook : uint8_t {
     DAS_FIGURE_START_RAID,
     DAS_FIGURE_HERD_SPAWN,
     DAS_FIGURE_HERD_UPDATE,
+    DAS_FIGURE_BEFORE_ACTION,
+    DAS_FIGURE_ROAMING,
+    DAS_FIGURE_PROVIDE_SERVICE,
 
     DAS_FIGURE_HOOKS
 };
@@ -80,6 +83,13 @@ enum e_das_building_hook : uint8_t {
     DAS_BUILDING_CONSTRUCTION_PLACE,
     DAS_BUILDING_GHOST_BLOCKED,
     DAS_BUILDING_DRAW_TOOLTIP,
+    DAS_BUILDING_ON_TICK,
+    DAS_BUILDING_ON_UNDO,
+    DAS_BUILDING_UPDATE_COUNT,
+    DAS_BUILDING_ON_PLACE_UPDATE_TILES,
+    DAS_BUILDING_UPDATE_MAP_ORIENTATION,
+    DAS_BUILDING_UPDATE_PREPRODUCTION,
+    DAS_BUILDING_INPUT_CONSUMED,
 
     DAS_BUILDING_HOOKS
 };
@@ -121,12 +131,13 @@ struct das_vm_t {
     e_das_load init(pcstr scripts_folder);
     const std::string& load_error() const { return error; }
     void shutdown();
-    bool has_figure(e_figure_type type) const;
     bool figure_call(e_das_figure_hook hook, figure& f, int32_t arg = 0);
     bool herd_call(e_das_figure_hook hook, formation& herd);
+    bool figure_call_int(e_das_figure_hook hook, figure& f, int32_t& result);
+    bool figure_derives(e_figure_type type, pcstr das_struct) const;
     bool building_call(e_das_building_hook hook, building& b, int32_t arg = 0, int32_t arg2 = 0);
     bool building_call_int(e_das_building_hook hook, building& b, int32_t arg, int32_t& result);
-    pcstr building_base(e_building_type type) const;
+    bool building_derives(e_building_type type, pcstr das_struct) const;
     bool has_building_config(e_building_type type) const;
     bool building_config(e_building_type type, building_static_params& params);
     void building_planner_needs(e_building_type type, building_planner_need_rule& needs);

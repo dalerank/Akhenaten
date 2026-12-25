@@ -33,6 +33,27 @@ struct LaborSeekerWalker : ServiceWalker {
         }
     }
 
+    function before_action() {
+        if (!f.home.valid) {
+            f.poof()
+        }
+    }
+
+    function roaming() {
+    }
+
+    function action() {
+        if (int(f.action_state) == int(RoamerAction.roaming)) {
+            f.roam(TerrainUsage.roads, int(RoamerAction.returning))
+        } elif (int(f.action_state) == int(RoamerAction.returning)) {
+            f.return_home(TerrainUsage.roads, -1)
+        }
+    }
+
+    function provide_service() : int {
+        return f.count_inhabited_houses(game_feature("gameplay_change_nobles_dont_provide_labor"))
+    }
+
     function phrase_key() : string {
         var keys : array<string>
         keys.add_if(city().workers_needed >= 0, "recruiter_no_some_workers")

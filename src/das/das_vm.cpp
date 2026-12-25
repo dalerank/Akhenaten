@@ -216,6 +216,7 @@ struct das_game_t {
     std::array<std::array<hook_t, DAS_OVERLAY_HOOKS>, OVERLAY_SIZE> overlay_hooks;
     std::array<bool, BUILDING_MAX> building_bound{};
     std::array<das::string, BUILDING_MAX> building_bases;
+    std::array<das::string, FIGURE_MAX> figure_bases;
     struct console_command_t {
         std::string name;
         hook_t hook;
@@ -273,6 +274,9 @@ struct das_game_t {
                         overlays++;
                     } else {
                         figure_hooks[type][target.hook].function = function;
+                        if (!target.base.empty()) {
+                            figure_bases[type] = target.base;
+                        }
                         figures++;
                     }
                 }
@@ -379,10 +383,6 @@ void das_vm_t::shutdown() {
     das::Module::Shutdown();
 }
 
-bool das_vm_t::has_figure(e_figure_type type) const {
-    return game && type < FIGURE_MAX && game->figure_hooks[type][DAS_FIGURE_ACTION].function;
-}
-
 bool das_vm_t::figure_call(e_das_figure_hook hook, figure& f, int32_t arg) {
     if (!game || f.type >= FIGURE_MAX) {
         return false;
@@ -405,6 +405,26 @@ bool das_vm_t::herd_call(e_das_figure_hook hook, formation& herd) {
     }
     game->call(target, &herd, "herd", herd.id, 0);
     return true;
+}
+
+bool das_vm_t::figure_call_int(e_das_figure_hook hook, figure& f, int32_t& result) {
+    if (!game || f.type >= FIGURE_MAX) {
+        return false;
+    }
+    das_game_t::hook_t& target = game->figure_hooks[f.type][hook];
+    if (!target.function) {
+        return false;
+    }
+    result = game->call(target, &f, "figure", f.id, 0);
+    return true;
+}
+
+static bool names_struct(const das::string& chain, pcstr das_struct) {
+    return chain.find(das::string(",") + das_struct + ",") != das::string::npos;
+}
+
+bool das_vm_t::figure_derives(e_figure_type type, pcstr das_struct) const {
+    return game && type < FIGURE_MAX && names_struct(game->figure_bases[type], das_struct);
 }
 
 bool das_vm_t::building_call(e_das_building_hook hook, building& b, int32_t arg, int32_t arg2) {
@@ -565,6 +585,6 @@ bool das_vm_t::building_call_int(e_das_building_hook hook, building& b, int32_t 
     return true;
 }
 
-pcstr das_vm_t::building_base(e_building_type type) const {
-    return (game && type < BUILDING_MAX) ? game->building_bases[type].c_str() : "";
+bool das_vm_t::building_derives(e_building_type type, pcstr das_struct) const {
+    return game && type < BUILDING_MAX && names_struct(game->building_bases[type], das_struct);
 }

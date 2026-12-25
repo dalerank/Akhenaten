@@ -1,10 +1,16 @@
 module musician_walker
 
-require service_walker
+require entertainer
 require figure_config
 
+struct Config {
+    dance_school_help : int = 100
+}
+
+let settings = Config()
+
 [figure(type=musician)]
-struct MusicianWalker : ServiceWalker {
+struct MusicianWalker : Entertainer {
     function config(var p : figure_static_params) {
         with (p) {
             overlay = Overlay.bandstand
@@ -28,6 +34,29 @@ struct MusicianWalker : ServiceWalker {
             max_roam_length = 512
             permission = Permission.entertainer
         }
+    }
+
+    function venues() : BuildingType[3] {
+        return fixed_array(BuildingType.bandstand, BuildingType.pavillion, BuildingType.none)
+    }
+
+    function add_show(var show : EntertainmentData) {
+        show.musician_visited = uint8(entertainer_settings.show_days)
+    }
+
+    function provide_service() : int {
+        var stage = self.show_stage()
+        let stage_type = stage.building_type
+        if (stage_type == BuildingType.bandstand) {
+            return f.cover_inhabited_houses(HouseCoverage.bandstand_musician)
+        }
+        if (stage_type == BuildingType.pavillion) {
+            return f.cover_inhabited_houses(HouseCoverage.pavilion_musician)
+        }
+        if (stage_type == BuildingType.dance_school && game_feature("gameplay_conservatory_helps_dance_school")) {
+            stage.entertainment().conservatory_help = uint8(settings.dance_school_help)
+        }
+        return 0
     }
 
     function phrase_key() : string {

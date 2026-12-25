@@ -20,5 +20,7 @@ malaria_risk {
     tree_step_delta : 0
     tree_risk_range : 3
 
+    physician_risk_reduction : 25
+
     outside_map_risk : 0
 }

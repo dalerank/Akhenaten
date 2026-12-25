@@ -18,6 +18,17 @@ struct BuildingBase {
         b.base_on_before_collapse()
     }
 
+    function on_place_update_tiles(orientation, style : int) {
+        b.base_on_place_update_tiles(orientation, style)
+    }
+
+    function on_undo() {
+    }
+
+    function on_tick(refresh_only : int) {
+        b.base_on_tick(refresh_only)
+    }
+
     function on_destroy() {
         b.base_on_destroy()
     }
@@ -42,6 +53,13 @@ struct BuildingBase {
         b.base_update_year()
     }
 
+    function update_count() {
+        b.base_update_count()
+    }
+
+    function update_map_orientation(orientation : int) {
+    }
+
     function highlight_waypoints() {
         b.base_highlight_waypoints()
     }
@@ -52,6 +70,13 @@ struct BuildingBase {
 
     function update_graphic() {
         b.base_update_graphic()
+    }
+
+    function update_preproduction() {
+    }
+
+    function input_consumed(resource : int) : int {
+        return b.base_input_consumed(resource)
     }
 
     function update_production() {

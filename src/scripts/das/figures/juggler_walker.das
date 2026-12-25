@@ -1,10 +1,10 @@
 module juggler_walker
 
-require service_walker
+require entertainer
 require figure_config
 
 [figure(type=juggler)]
-struct JugglerWalker : ServiceWalker {
+struct JugglerWalker : Entertainer {
     function config(var p : figure_static_params) {
         with (p) {
             overlay = Overlay.booth
@@ -28,6 +28,25 @@ struct JugglerWalker : ServiceWalker {
             permission = Permission.entertainer
             record_path = true
         }
+    }
+
+    function venues() : BuildingType[3] {
+        return fixed_array(BuildingType.booth, BuildingType.bandstand, BuildingType.pavillion)
+    }
+
+    function add_show(var show : EntertainmentData) {
+        show.juggler_visited = uint8(entertainer_settings.show_days)
+    }
+
+    function provide_service() : int {
+        let home_type = f.home.building_type
+        if (home_type == BuildingType.booth) {
+            return f.cover_all_houses(HouseCoverage.booth_juggler)
+        }
+        if (home_type == BuildingType.bandstand) {
+            return f.cover_inhabited_houses(HouseCoverage.bandstand_juggler)
+        }
+        return 0
     }
 
     function phrase_key() : string {

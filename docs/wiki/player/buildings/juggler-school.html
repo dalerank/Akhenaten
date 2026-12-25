@@ -234,9 +234,9 @@
           <div class="details-body">
             <p><span class="file-ref">src/building/building_jugler_school.h</span> declares <code>building_juggler_school</code> (inherits <code>building_entertainment</code>), registered with <code>BUILDING_METAINFO(BUILDING_JUGGLER_SCHOOL, …)</code>. Its behaviour is in <span class="file-ref">juggler_school.das</span>:</p>
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
-              <li><code>spawn_figure()</code> — counts the days by <code>worker_percentage</code>, then asks <code>figure_entertainer::determine_venue_destination()</code> for a pavilion, bandstand or booth. With a venue it sends a juggler there (<code>ACTION_2_ENTERTAINER_GOING_TO_VENUE</code>), otherwise a roaming one (<code>ACTION_0_ENTERTAINER_AT_SCHOOL_CREATED</code>). With <code>gameplay_juggler_school_one_walker</code> on, the school keeps at most one living juggler.</li>
+              <li><code>spawn_figure()</code> — counts the days by <code>worker_percentage</code>, then asks <code>b.venue_destination()</code> for a pavilion, bandstand or booth. With a venue it sends a juggler there (<code>ACTION_2_ENTERTAINER_GOING_TO_VENUE</code>), otherwise a roaming one (<code>ACTION_0_ENTERTAINER_AT_SCHOOL_CREATED</code>). With <code>gameplay_juggler_school_one_walker</code> on, the school keeps at most one living juggler.</li>
             </ul>
-            <p>The juggler figure itself is implemented in <span class="file-ref">src/figuretype/figure_juggler.cpp</span>; the entertainment overlay is <code>OVERLAY_BOOTH</code>.</p>
+            <p>The juggler figure itself is implemented in <span class="file-ref">src/scripts/das/figures/juggler_walker.das</span>; the entertainment overlay is <code>OVERLAY_BOOTH</code>.</p>
           </div>
         </details>
 

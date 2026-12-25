@@ -19,7 +19,6 @@
 #include "das/das_types.h"
 #include "editor/editor.h"
 #include "figure/figure.h"
-#include "figuretype/figure_entertainer.h"
 #include "game/simulation_time.h"
 #include "graphics/image.h"
 #include "graphics/view/view.h"
@@ -66,7 +65,7 @@ namespace {
 
         static int32_t building_venue_destination(building& b, e_figure_type type, e_building_type venue1,
           e_building_type venue2, e_building_type venue3) {
-            return figure_entertainer::determine_venue_destination(b.road_access, type, {venue1, venue2, venue3});
+            return building_entertainment::find_venue(b.road_access, type, {venue1, venue2, venue3});
         }
 
         static void building_create_figure_to(building& b, e_figure_type type, int32_t destination, int32_t action,
@@ -236,6 +235,8 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(num_shows)>("num_shows", "num_shows");
             addField<DAS_BIND_MANAGED_FIELD(juggler_visited)>("juggler_visited", "juggler_visited");
             addField<DAS_BIND_MANAGED_FIELD(musician_visited)>("musician_visited", "musician_visited");
+            addField<DAS_BIND_MANAGED_FIELD(dancer_visited)>("dancer_visited", "dancer_visited");
+            addField<DAS_BIND_MANAGED_FIELD(conservatory_help)>("conservatory_help", "conservatory_help");
             addField<DAS_BIND_MANAGED_FIELD(play_index)>("play_index", "play_index");
         }
     };

@@ -103,6 +103,14 @@ bool building_industry::has_inputs() const {
 }
 
 short building_industry::input_consumed(e_resource r) const {
+    int result = 0;
+    if (das_vm().building_call_int(DAS_BUILDING_INPUT_CONSUMED, base, r, result)) {
+        return (short)result;
+    }
+    return base_input_consumed(r);
+}
+
+short building_industry::base_input_consumed(e_resource r) const {
     return input_load(r);
 }
 
@@ -130,6 +138,10 @@ void building_industry::base_update_animation() {
     if (city_resource().is_mothballed(base.output.resource)) {
         base.play_animation = false;
     }
+}
+
+void building_industry::update_preproduction() {
+    das_hook(DAS_BUILDING_UPDATE_PREPRODUCTION);
 }
 
 void building_industry::update_production() {
@@ -241,7 +253,13 @@ void building_industry::base_spawn_figure() {
 }
 
 void building_industry::update_count() const {
-    building_impl::update_count();
+    if (!das_hook(DAS_BUILDING_UPDATE_COUNT)) {
+        building_industry::base_update_count();
+    }
+}
+
+void building_industry::base_update_count() const {
+    building_impl::base_update_count();
 
     if (base.output.resource != RESOURCE_NONE) {
         city_building_stats().increase_industry_count(base.output.resource, num_workers() > 0);

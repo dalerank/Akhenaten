@@ -1,6 +1,7 @@
 #include "daScript/daScript.h"
 
 #include "building/building.h"
+#include "building/building_house.h"
 #include "city/constants.h"
 #include "city/labor_category.h"
 #include "core/log.h"
@@ -231,6 +232,7 @@ namespace {
             add_range<e_tower_sentry_action, ACTION_150_TOWER_SENTRY_ATTACK, ACTION_174_TOWER_SENTRY_GOING_TO_TOWER>(
               "e_tower_sentry_action");
             add_range<e_trade_ship_rule, TRADE_SHIP_NONE, TRADE_SHIP_SELLING>("e_trade_ship_rule");
+            add_range<e_house_coverage, HOUSE_COVERAGE_BOOTH_JUGGLER, HOUSE_COVERAGE_WATER_SUPPLY>("e_house_coverage");
 
             const std::vector<token> transport_actions
               = {{"ACTION_211_TRANSPORT_SHIP_WAITING", ACTION_211_TRANSPORT_SHIP_WAITING},

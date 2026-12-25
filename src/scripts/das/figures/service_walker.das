@@ -99,3 +99,11 @@ struct ServiceWalker {
         f.say(self.phrase_key())
     }
 }
+
+struct HomeWalker : ServiceWalker {
+    function before_action() {
+        if (!f.lives_at_home) {
+            f.poof()
+        }
+    }
+}

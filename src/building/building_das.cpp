@@ -10,7 +10,6 @@
 #include "das/das_vm.h"
 
 #include <array>
-#include <cstring>
 #include <memory>
 
 namespace {
@@ -22,23 +21,28 @@ namespace {
     std::array<std::unique_ptr<das_building_model>, BUILDING_MAX> models;
     building_planer_renderer planer;
 
+    template <typename T>
     building_impl* create(e_building_type, building& b) {
-        return b.acquire_impl<building_impl>();
+        return b.acquire_impl<T>();
     }
 
-    building_impl* create_industry(e_building_type, building& b) {
-        return b.acquire_impl<building_industry>();
-    }
+    struct record_class {
+        pcstr das_struct;
+        buildings::create_building_function_cb* ctor;
+    };
 
-    building_impl* create_entertainment(e_building_type, building& b) {
-        return b.acquire_impl<building_entertainment>();
-    }
+    constexpr record_class record_classes[] = {
+      {"Industry", &create<building_industry>},
+      {"Entertainment", &create<building_entertainment>},
+    };
 
-    buildings::create_building_function_cb* ctor_of(pcstr base) {
-        if (!strcmp(base, "Industry")) {
-            return &create_industry;
+    buildings::create_building_function_cb* ctor_of(e_building_type type) {
+        for (const record_class& record : record_classes) {
+            if (das_vm().building_derives(type, record.das_struct)) {
+                return record.ctor;
+            }
         }
-        return strcmp(base, "Entertainment") ? &create : &create_entertainment;
+        return &create<building_impl>;
     }
 } // namespace
 
@@ -60,7 +64,7 @@ void building_das_register_models() {
 
         building_static_params::register_model(type, model->params);
         building_planer_renderer::register_model(type, planer);
-        buildings::register_ctor(type, ctor_of(das_vm().building_base(type)));
+        buildings::register_ctor(type, ctor_of(type));
         logs::info("[das] building %s registered", model->name.c_str());
         models[i] = std::move(model);
     }

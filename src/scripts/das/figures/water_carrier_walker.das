@@ -1,10 +1,18 @@
 module water_carrier_walker
 
 require service_walker
+require walker_actions
 require figure_config
+require ../buildings/industry.das
+
+struct Config {
+    brewery_water : int = 100
+}
+
+let settings = Config()
 
 [figure(type=water_carrier)]
-struct WaterCarrierWalker : ServiceWalker {
+struct WaterCarrierWalker : HomeWalker {
     function config(var p : figure_static_params) {
         with (p) {
             overlay = Overlay.water
@@ -25,6 +33,43 @@ struct WaterCarrierWalker : ServiceWalker {
             max_roam_length = 640
             record_path = true
         }
+    }
+
+    function acquire_attack() {
+        f.kill()
+    }
+
+    function action() {
+        let state = int(f.action_state)
+        if (state == int(WaterCarrierAction.roaming)) {
+            f.roam(TerrainUsage.roads, int(WaterCarrierAction.returning))
+        } elif (state == int(WaterCarrierAction.returning)) {
+            if (f.return_home(TerrainUsage.prefer_roads, -1)) {
+                f.hand_path_to_home()
+            }
+        } elif (state == int(WaterCarrierAction.attacked)) {
+            f.kill()
+        } else {
+            f.advance_action(int(WaterCarrierAction.roaming))
+        }
+    }
+
+    function fill_breweries() {
+        f.each_building_near($(var b : Building) {
+            if (b.building_type == BuildingType.brewery_workshop) {
+                b.data(type<IndustryData>).process_water = uint8(settings.brewery_water)
+            }
+        })
+    }
+
+    function provide_service() : int {
+        if (blood_river_active()) {
+            return 0
+        }
+        if (game_feature("gameplay_brewery_requires_water")) {
+            self.fill_breweries()
+        }
+        return f.cover_inhabited_houses(HouseCoverage.water_supply)
     }
 
     function phrase_key() : string {

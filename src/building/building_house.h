@@ -7,6 +7,24 @@
 #include "grid/building.h"
 #include "grid/grid.h"
 
+enum e_house_coverage : uint8_t {
+    HOUSE_COVERAGE_BOOTH_JUGGLER,
+    HOUSE_COVERAGE_BANDSTAND_JUGGLER,
+    HOUSE_COVERAGE_BANDSTAND_MUSICIAN,
+    HOUSE_COVERAGE_PAVILION_MUSICIAN,
+    HOUSE_COVERAGE_PAVILION_DANCER,
+    HOUSE_COVERAGE_SENET_PLAYER,
+    HOUSE_COVERAGE_MAGISTRATE,
+    HOUSE_COVERAGE_SCHOOL,
+    HOUSE_COVERAGE_LIBRARY,
+    HOUSE_COVERAGE_ACADEMY,
+    HOUSE_COVERAGE_APOTHECARY,
+    HOUSE_COVERAGE_MORTUARY,
+    HOUSE_COVERAGE_PHYSICIAN,
+    HOUSE_COVERAGE_BAZAAR,
+    HOUSE_COVERAGE_WATER_SUPPLY,
+};
+
 enum e_house_progress {
     e_house_evolve = 1,
     e_house_none = 0,
@@ -141,6 +159,7 @@ public:
     inline void change_population(short delta) { runtime_data().population += delta; }
     inline e_house_level house_level() const { return (e_house_level)(type() - BUILDING_HOUSE_CRUDE_HUT); }
     inline uint8_t hsize() const { return runtime_data().hsize; }
+    uint8_t& coverage(e_house_coverage kind);
     inline bool is_nobles() const { return (house_level() >= HOUSE_COMMON_MANOR); }
 
     void decay_services();
