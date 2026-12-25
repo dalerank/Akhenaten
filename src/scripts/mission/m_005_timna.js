@@ -8,15 +8,15 @@ log_info("akhenaten: mission 5 timna started")
 // Monuments: none.
 // Trade:     can open — Nekhen, Nubt, Thinis; opened by events — Men-nefer (gems or weapons delivered);
 //            display only — Perwadjyt.
-// Enemies:   Libyan raids by land; Pharaoh's army (45) if the kingdom rating falls to 0.
+// Enemies:   Bedouin raids by land; Pharaoh's army (45) if the kingdom rating falls to 0.
 // Timeline:  y0m8 request 5 copper; y2m4 request 15 gems (delivered: Men-nefer route opens); raid 9
 //            announced y2m7, attacks y3m7; y2m8 request 885 deben (delivered: Pharaoh gifts 16 chickpeas);
 //            raid 16 announced y3m9, attacks y4m6, and again every time its army is gone; raid 24 announced
 //            y5m0, attacks y5m7, also recurring; y7m3 request 11 weapons (delivered: Men-nefer route opens).
 //
 // Notes for developers:
-// - The original raid events name Bedouins (their phrases), but the scenario enemy is Libyan, so Libyan
-//   soldiers come. Raids follow the OG invasion cycle (missions.js mission_raids_month): warnings from the
+// - The raids are Bedouin, as the original events name them; the scenario enemy (Canaanite) sends no
+//   army. Raids follow the OG invasion cycle (missions.js mission_raids_month): warnings from the
 //   event's month, the attack months_initial months later, the point rolled from the event's location_fields;
 //   a recurring raid comes back its year plus the years since start later (OG scenario_events_rearm).
 
@@ -388,7 +388,7 @@ function mission5_fire_request(tag, resource, amount, months, ok_tag, fail_tag, 
 
 [es=event_mission_start, mission=mission5]
 function mission5_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_LIBIAN)
+	__image_request_pak(PACK_ENEMY_CANAANITE)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	mission_show_start_message(mission, "message_history_military")
 	empire.set_id(1)
@@ -470,14 +470,14 @@ function mission5_pharaoh_request_weapons(ev) {
 	ok_ev.set_completed_action_tag(404)
 }
 
-// pak i=4, 8, 9: the Bedouin events (Libyan soldiers); i=8 and i=9 recur.
+// pak i=4, 8, 9: the Bedouin events; i=8 and i=9 recur.
 function mission5_raid_list() {
 	return [
-		{ key: "i4", invasion_id: 4, year: 2, month: 7, invader: EVENT_INVADER_BEDUINS, enemy: ENEMY_7_LIBIAN, amount: 9,
+		{ key: "i4", invasion_id: 4, year: 2, month: 7, invader: EVENT_INVADER_BEDUINS, enemy: ENEMY_13_BEDOUIN, amount: 9,
 			months_initial: 12, location: [2, 2, -1, -1], attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i8", invasion_id: 8, year: 3, month: 9, invader: EVENT_INVADER_BEDUINS, enemy: ENEMY_7_LIBIAN, amount: 16,
+		{ key: "i8", invasion_id: 8, year: 3, month: 9, invader: EVENT_INVADER_BEDUINS, enemy: ENEMY_13_BEDOUIN, amount: 16,
 			months_initial: 9, location: [1, 1, -1, -1], attack_target: EVENT_ATTACK_TARGET_VAULTS, recurring: true },
-		{ key: "i9", invasion_id: 9, year: 5, month: 0, invader: EVENT_INVADER_BEDUINS, enemy: ENEMY_7_LIBIAN, amount: 24,
+		{ key: "i9", invasion_id: 9, year: 5, month: 0, invader: EVENT_INVADER_BEDUINS, enemy: ENEMY_13_BEDOUIN, amount: 24,
 			months_initial: 7, location: [3, -1, 1, 4], attack_target: EVENT_ATTACK_TARGET_VAULTS, recurring: true }
 	]
 }

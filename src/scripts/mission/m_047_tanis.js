@@ -9,7 +9,7 @@ log_info("akhenaten: mission 47 tanis started")
 // Trade:     can open — Enkomi, Athens (by sea), Men-nefer; display only — Abu, Behdet, Byblos,
 //            Dakhla Oasis, Farafra Oasis, Gaza, Henen-nesw, Jericho, Kyrene, Menat Khufu, Nekhen, On,
 //            Qadesh, Migdol, Sauty, Sawu, Sharuhen, Thinis, Timna, Tyre, Waset.
-// Enemies:   Roman raids by sea (the scenario enemy; the briefing speaks of Persians under Conon);
+// Enemies:   Persian raids by sea;
 //            Pharaoh's army (26) by land if the kingdom rating falls to 0.
 // Timeline:  y2m7 Pharaoh asks 7 papyrus (delivered: gift of 7 chickpeas; late: chickpeas cost more;
 //            refused: Men-nefer route lost, then a request for 10 reeds — delivered or late: the route
@@ -694,7 +694,7 @@ mission47 { // Tanis - Rebirth of a Navy
 [es=event_mission_start, mission=mission47]
 function mission47_on_start(ev) {
 	log_info("mission47: on_start", {ev:ev})
-	__image_request_pak(PACK_ENEMY_ROMAN)
+	__image_request_pak(PACK_ENEMY_PERSIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	scenario.start_year = -395
 	__scenario_monuments.first = 0
@@ -704,21 +704,21 @@ function mission47_on_start(ev) {
 	empire.set_id(1)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_11_ROMAN)
+	city.set_scenario_enemy_id(ENEMY_11_PERSIAN)
 }
 
 // pak i=0, 5, 12: the calendar invasions of the scenario enemy, all by sea. As i=5 attacks it chains a copy of
 // i=0 (OG invasion_attack chains on_completed without the chain-only check), due 4 months later (i=0 time.year).
 function mission47_raid_list() {
 	return [
-		{ key: "i0", invasion_id: 0, year: 4, month: 0, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_11_ROMAN, amount: 0,
+		{ key: "i0", invasion_id: 0, year: 4, month: 0, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_11_PERSIAN, amount: 0,
 			months_initial: 2, location: [9, -1, 9, 10], warships: 3, attack_target: EVENT_ATTACK_TARGET_TROOPS },
-		{ key: "i5", invasion_id: 5, year: 6, month: 2, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_11_ROMAN, amount: 16,
+		{ key: "i5", invasion_id: 5, year: 6, month: 2, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_11_PERSIAN, amount: 16,
 			months_initial: 8, location: [11, 11, -1, -1], warships: 5, attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS,
 			then: [{ key: "i0_copy", delay: 4 }] },
-		{ key: "i0_copy", invasion_id: 20, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_11_ROMAN, amount: 0,
+		{ key: "i0_copy", invasion_id: 20, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_11_PERSIAN, amount: 0,
 			months_initial: 2, location: [9, -1, 9, 10], warships: 3, attack_target: EVENT_ATTACK_TARGET_TROOPS },
-		{ key: "i12", invasion_id: 12, year: 8, month: 2, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_11_ROMAN, amount: 12,
+		{ key: "i12", invasion_id: 12, year: 8, month: 2, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_11_PERSIAN, amount: 12,
 			months_initial: 10, location: [11, -1, 10, 12], warships: 4, attack_target: EVENT_ATTACK_TARGET_RANDOM }
 	]
 }

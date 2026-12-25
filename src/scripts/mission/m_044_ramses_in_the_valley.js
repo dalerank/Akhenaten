@@ -12,7 +12,7 @@ log_info("akhenaten: mission 44 ramses in the valley started")
 // Trade:     can open — Piramesse, Sumur, Enkomi (by sea), Timna, Kharga Oasis, Dakhla Oasis, Pwenet;
 //            display only — Men-nefer, Sawu, Tyre, Waset, Abu, Thinis, Qadesh, Migdol, Abu Simbel, Heh.
 // Enemies:   Pharaoh's army (27) by sea with 4 warships if the kingdom rating falls to 0. The scenario
-//            enemy is set to Kushite, but no Kushite army is sent.
+//            enemy is set to Nubian, but no Nubian army is sent.
 // Timeline:  y4m4 blood river, then clay pits flood twice; from y4m10 Pharaoh asks 7 beer every year;
 //            from y5m4 request 10 bricks every year; y6m4 request 10 grain (delivered or late: Timna buys
 //            more oil; refused: grain demand falls); y6m6 request 14 troops; y6m7 frogs; y8m3 request
@@ -917,7 +917,7 @@ mission44 {
 [es=event_mission_start, mission=mission44]
 function mission44_on_start(ev) {
 	log_info("mission44: on_start", {ev:ev})
-	__image_request_pak(PACK_ENEMY_KUSHITE)
+	__image_request_pak(PACK_ENEMY_NUBIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	scenario.start_year = -1250
 	scenario.climate = 2
@@ -928,6 +928,6 @@ function mission44_on_start(ev) {
 	empire.set_id(21)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_6_KUSHITE)
+	city.set_scenario_enemy_id(ENEMY_6_NUBIAN)
 }
 

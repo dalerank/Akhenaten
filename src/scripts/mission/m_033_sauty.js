@@ -736,7 +736,7 @@ function mission33_on_start(ev) {
 	empire.set_id(21)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_5_HYKSOS)
+	city.set_scenario_enemy_id(ENEMY_0_HYKSOS)
 	__scenario_monuments.first = 4
 	__scenario_monuments.second = 4
 	__scenario_monuments.third = 4

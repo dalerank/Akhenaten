@@ -12,7 +12,7 @@ log_info("akhenaten: mission 51 alexandria_3 started")
 // Trade:     can open — Rome, Athens, Knossos, Enkomi, Tyre, Gaza, Iunet, Pwenet (by sea), Men-nefer,
 //            Bahariya Oasis, Serabit Khadim; opened by events — On, Meidum; display only — Kyrene, Migdol,
 //            Waset, Buhen, Byblos.
-// Enemies:   2 Persian warships with no soldiers after each refused luxury-goods request (announced 6 months
+// Enemies:   2 Roman warships with no soldiers after each refused luxury-goods request (announced 6 months
 //            later, attack a year after that).
 // Timeline:  y0m6 gift of 10 chickpeas, then a request for 5 papyrus; y0m8 gift of 6 timber, then a request
 //            for 10 grain (followed by luxury goods and a request for 7 grain); from y3m7 request 5 luxury
@@ -1211,7 +1211,7 @@ mission51 { // Cleopatra's Alexandria - The Legacy of a Queen
 
 [es=event_mission_start, mission=mission51]
 function mission51_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_PERSIAN)
+	__image_request_pak(PACK_ENEMY_ROMAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	scenario.start_year = -40
 	__scenario_monuments.first = 30
@@ -1223,14 +1223,14 @@ function mission51_on_start(ev) {
 	empire.set_id(0)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_9_PERSIAN)
+	city.set_scenario_enemy_id(ENEMY_9_ROMAN)
 }
 
-// pak i=5 (5 luxury goods every year) refused -> i=39: 2 Persian warships with no soldiers, due 6 months later (its
+// pak i=5 (5 luxury goods every year) refused -> i=39: 2 Roman warships with no soldiers, due 6 months later (its
 // time.year), once for every refusal. The map has no sea invasion point; OG then sails from the map exit.
 function mission51_raid_list() {
 	return [
-		{ key: "i39", invasion_id: 39, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_9_PERSIAN, amount: 0, months_initial: 12,
+		{ key: "i39", invasion_id: 39, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_9_ROMAN, amount: 0, months_initial: 12,
 			location: [9, -1, 9, 10], warships: 2, attack_target: EVENT_ATTACK_TARGET_RANDOM }
 	]
 }

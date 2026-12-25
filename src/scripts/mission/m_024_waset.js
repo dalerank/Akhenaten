@@ -11,7 +11,7 @@ log_info("akhenaten: mission 24 waset started")
 //            Nekhen, Sauty.
 // Enemies:   no timed raids; small Egyptian raids by sea if an oil request is refused; an Egyptian army
 //            (66, then 40, then 40 by sea with 9 warships) if the kingdom rating falls to 0. The scenario
-//            enemy is set to Kushite, but no Kushite army is sent.
+//            enemy is set to Nubian, but no Nubian army is sent.
 // Timeline:  every m3 from y2 Nekhen asks for 11 fish (not while the last ask is open); y3m1 Kerma route
 //            opens; y4m10 Nekhen demands 884 oil (refused: Egyptian raid 6 by sea with 1 warship
 //            announced 4 months later, attacking 2 months after that; delivered: kingdom -6); y7m2 Nekhen asks for 8 troops; y9m1 Sauty asks for 7 copper;
@@ -676,7 +676,7 @@ function mission24_ensure_granite_leaves() {
 
 [es=event_mission_start, mission=mission24]
 function mission24_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_KUSHITE)
+	__image_request_pak(PACK_ENEMY_NUBIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	__image_request_pak(PACK_SUN_TEMPLE_1)
 	__image_request_pak(PACK_SUN_TEMPLE_2)
@@ -686,7 +686,7 @@ function mission24_on_start(ev) {
 	empire.set_id(1)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_6_KUSHITE)
+	city.set_scenario_enemy_id(ENEMY_6_NUBIAN)
 	mission24_ensure_fish_leaves()
 	mission24_ensure_oil_i4_leaves()
 	mission24_ensure_troops_i10_leaves()
@@ -797,7 +797,7 @@ function mission24_event_i42_new_trade_kerma(ev) {
 
 // pak i=7 / i=21: Egyptian raids after the oil requests i=4 / i=18 are refused, due 4 months on (time.year).
 function mission24_raid_list() {
-	var G = ENEMY_3_EGYPTIAN
+	var G = ENEMY_12_EGYPTIAN
 	var E = EVENT_INVADER_EGYPT
 	return [
 		{ key: "i7", invasion_id: 7, invader: E, enemy: G, amount: 6, months_initial: 2, location: [9, 9, -1, -1],

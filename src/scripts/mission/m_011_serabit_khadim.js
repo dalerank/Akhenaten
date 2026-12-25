@@ -8,7 +8,7 @@ log_info("akhenaten: mission 11 serabit khadim started")
 // Monuments: none.
 // Trade:     can open — Men-nefer, Selima Oasis, Abu, Nekhen, Behdet (all by land); Nekhen also opens if
 //            the 21 weapons are refused; display only — Byblos, Kerma, Kyrene, Saqqara.
-// Enemies:   Libyan raids by land, including a yearly Bedouin raid that uses Libyan soldiers; Pharaoh's
+// Enemies:   Canaanite raids by land, including a yearly Bedouin raid; Pharaoh's
 //            army (51, rolled 45-80) if the kingdom rating falls to 0.
 // Timeline:  five clay pits flood every year in month 0 from y1; y1m7 Pharaoh gifts 32 chickpeas; request
 //            8 copper every year in month 7 from y1; raid 8 (aimed at the treasury) announced y1m10, attacks
@@ -510,7 +510,7 @@ function mission11_fire_request(tag, resource, amount, months, ok_tag, fail_tag,
 
 [es=event_mission_start, mission=mission11]
 function mission11_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_LIBIAN)
+	__image_request_pak(PACK_ENEMY_CANAANITE)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	mission_show_start_message(mission, "message_mission_serabit_khadim")
 	empire.set_id(8)
@@ -686,24 +686,24 @@ function mission11_pharaoh_request_weapons2(ev) {
 	mission11_fire_request(5, RESOURCE_WEAPONS, 21, 12, 26, 27, 25, 0) // pak sender=0 city
 }
 
-// pak i=5 (the recurring Bedouin event, Libyan soldiers), 6, 8, 9, 12, 14, 15: raids of the scenario enemy.
+// pak i=5 (the recurring Bedouin event), 6, 8, 9, 12, 14, 15: raids of the scenario enemy.
 function mission11_raid_list() {
-	var L = ENEMY_7_LIBIAN
+	var C = ENEMY_7_CANAANITE
 	var E = EVENT_INVADER_ENEMY
 	return [
-		{ key: "i5", invasion_id: 5, year: 2, month: 4, invader: EVENT_INVADER_BEDUINS, enemy: L, amount: 16,
+		{ key: "i5", invasion_id: 5, year: 2, month: 4, invader: EVENT_INVADER_BEDUINS, enemy: ENEMY_13_BEDOUIN, amount: 16,
 			months_initial: 0, location: [1, -1, 1, 4], attack_target: EVENT_ATTACK_TARGET_RANDOM, recurring: true },
-		{ key: "i6", invasion_id: 6, year: 1, month: 10, invader: E, enemy: L, amount: 8, months_initial: 24,
+		{ key: "i6", invasion_id: 6, year: 1, month: 10, invader: E, enemy: C, amount: 8, months_initial: 24,
 			location: [4, 4, -1, -1], attack_target: EVENT_ATTACK_TARGET_VAULTS },
-		{ key: "i8", invasion_id: 8, year: 3, month: 3, invader: E, enemy: L, amount: 12, months_initial: 12,
+		{ key: "i8", invasion_id: 8, year: 3, month: 3, invader: E, enemy: C, amount: 12, months_initial: 12,
 			location: [3, 3, -1, -1], attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS },
-		{ key: "i9", invasion_id: 9, year: 4, month: 8, invader: E, enemy: L, amount: 20, months_initial: 24,
+		{ key: "i9", invasion_id: 9, year: 4, month: 8, invader: E, enemy: C, amount: 20, months_initial: 24,
 			location: [4, 4, -1, -1], attack_target: EVENT_ATTACK_TARGET_FOOD },
-		{ key: "i12", invasion_id: 12, year: 6, month: 0, invader: E, enemy: L, amount: 28, months_initial: 24,
+		{ key: "i12", invasion_id: 12, year: 6, month: 0, invader: E, enemy: C, amount: 28, months_initial: 24,
 			location: [1, 1, -1, -1], attack_target: EVENT_ATTACK_TARGET_VAULTS },
-		{ key: "i14", invasion_id: 14, year: 8, month: 6, invader: E, enemy: L, amount: 28, months_initial: 18,
+		{ key: "i14", invasion_id: 14, year: 8, month: 6, invader: E, enemy: C, amount: 28, months_initial: 18,
 			location: [2, 2, -1, -1], attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i15", invasion_id: 15, year: 10, month: 1, invader: E, enemy: L, amount: 32, months_initial: 24,
+		{ key: "i15", invasion_id: 15, year: 10, month: 1, invader: E, enemy: C, amount: 32, months_initial: 24,
 			location: [3, -1, 3, 4], attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS }
 	]
 }

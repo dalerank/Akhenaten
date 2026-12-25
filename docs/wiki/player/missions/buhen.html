@@ -160,7 +160,7 @@
         <p>At Buhen you will encounter fierce and seasoned Nubian warriors. After rigorous training at a Military Academy, your fighting men may emerge as seasoned veterans themselves. Our military engineers have perfected the design of fortified Towers, Walls and Gatehouses. Transport ships may also be employed, to aid in moving your army around by water.</p>
         <p>Pharaoh's burial place, a unique and spectacular monument, is currently under construction at Dahshur. From time to time Pharaoh may request that you contribute some limestone to aid in the completion of this project.</p>
       </div>
-      <p>Buhen was a real Egyptian fortress at the second cataract of the Nile in Lower Nubia, one of a chain of mud-brick strongholds that guarded the southern frontier and the gold and trade routes. In the campaign it is the military branch of the Snofru fork: a walled garrison town that must survive repeated raids from the south (the briefing text calls the attackers "Nubian", but the scenario data wires them as the <a href="#events">Kushite</a> enemy pack) while feeding limestone to Pharaoh's pyramid at Dahshur — all under the patronage of Ptah and Seth alone, with no temples to Osiris or Ra this far south.</p>
+      <p>Buhen was a real Egyptian fortress at the second cataract of the Nile in Lower Nubia, one of a chain of mud-brick strongholds that guarded the southern frontier and the gold and trade routes. In the campaign it is the military branch of the Snofru fork: a walled garrison town that must survive repeated raids from the south while feeding limestone to Pharaoh's pyramid at Dahshur — all under the patronage of Ptah and Seth alone, with no temples to Osiris or Ra this far south.</p>
 
       <h2 id="objectives">Objectives</h2>
       <ul class="objectives-list">
@@ -176,7 +176,7 @@
       </div>
 
       <h2 id="events">Scripted events</h2>
-      <p>Full empire redefine + event schedule verified against original campaign scenario 13 (2026-07-26 dump). Empire id <strong>13</strong>. Scenario enemy is <strong>Kushite</strong> (<code>ENEMY_6_KUSHITE</code>) — not Nubian, despite the briefing text. Pharaoh's favour chains <strong>three</strong> waves if kingdom rating hits 0: size <strong>22 → 21 → 28</strong> (<code>BY_FAVOUR</code> events in <code>events[]</code>, pak i=48→49→50). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>events[]</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months_initial</code>, then the attack; the chained waves attack together with it. It is called off if the rating reaches 15 before the attack, and can come again 12 months later. Timed raids are still proxied in JS until B2-migrate.</p>
+      <p>Full empire redefine + event schedule verified against original campaign scenario 13 (2026-07-26 dump). Empire id <strong>13</strong>. Scenario enemy is <strong>Nubian</strong> (<code>ENEMY_6_NUBIAN</code>). Pharaoh's favour chains <strong>three</strong> waves if kingdom rating hits 0: size <strong>22 → 21 → 28</strong> (<code>BY_FAVOUR</code> events in <code>events[]</code>, pak i=48→49→50). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>events[]</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months_initial</code>, then the attack; the chained waves attack together with it. It is called off if the rating reaches 15 before the attack, and can come again 12 months later. Timed raids are still proxied in JS until B2-migrate.</p>
 
       <div class="tutorial-step">
         <span class="step-tag">Year 1 · month 6</span>
@@ -203,7 +203,7 @@
         <span>Pharaoh requests <strong>2 000 oil</strong> / 6 months — an unusually large amount, taken straight from the pak data.</span>
       </div>
       <div class="tutorial-step">
-        <span class="step-tag">Kushite raids — years 6 to 20</span>
+        <span class="step-tag">Nubian raids — years 6 to 20</span>
         <span>Eight scripted invasions escalate through the mission: size <strong>8</strong> (y6m5), <strong>16</strong> (y10m6), <strong>16</strong> (y12m8), <strong>24</strong> (y13m3), <strong>24</strong> (y15m5), <strong>32</strong> (y17m1), <strong>32</strong> (y18m1), and <strong>36</strong> (y20m8) — attack targets rotate between best buildings, random, vaults, and food stores.</span>
       </div>
       <div class="tutorial-step">
@@ -220,11 +220,11 @@
       </div>
 
       <h2 id="strategy">Strategy</h2>
-      <p>Buhen is a fortress economy under a demanding kingdom rating: hold the line against escalating Kushite raids, keep Pharaoh's Dahshur pyramid supplied with limestone, and answer the city's own call for troops — all under Ptah and Seth alone, with no Osiris or Ra to lean on.</p>
+      <p>Buhen is a fortress economy under a demanding kingdom rating: hold the line against escalating Nubian raids, keep Pharaoh's Dahshur pyramid supplied with limestone, and answer the city's own call for troops — all under Ptah and Seth alone, with no Osiris or Ra to lean on.</p>
       <h3>Phase 1 — Settle behind walls</h3>
       <p>Pick a compact site and wall it early with mud walls, gatehouses, and towers. Hunting Lodges and floodplain grain feed the town; a Limestone Quarry is essential — it supplies your own needs plus the five limestone requests spread across years 1, 3, 4, 7, 9, and 11. All six trading partners start closed: Selima Oasis (300 Db) and Abu (600 Db) are the cheapest land routes; Men-nefer (800 Db, sea) and Meidum (900 Db, sea) come next; Serabit Khadim (1 250 Db, land) and Enkomi (1 580 Db, sea) are the priciest.</p>
       <h3>Phase 2 — A veteran army</h3>
-      <p>Build a Recruiter, Weaponsmith, and a Military Academy, then raise infantry and archer companies and run them through the academy — trained veterans matter against the Kushite raids, which grow from size 8 in year 6 to size 36 by year 20. Keep a standing garrison at all times behind the mud fortifications; the raids never really stop, and a Transport Wharf helps shuttle troops along the Nile.</p>
+      <p>Build a Recruiter, Weaponsmith, and a Military Academy, then raise infantry and archer companies and run them through the academy — trained veterans matter against the Nubian raids, which grow from size 8 in year 6 to size 36 by year 20. Keep a standing garrison at all times behind the mud fortifications; the raids never really stop, and a Transport Wharf helps shuttle troops along the Nile.</p>
       <h3>Phase 3 — The obelisk and the kingdom rating</h3>
       <p>There is no granite this far south — import it from Abu until you have 100 blocks in a staffed Storage Yard, then place the <a href="../buildings/obelisk.html">small obelisk</a> for monument rating 6. The real challenge is kingdom rating 75: answer every limestone and beer request, keep the year-4 troop levy (and its recurring 400-troop follow-ups) fulfilled, and watch for the granite demand spikes at years 5 and 10.</p>
       <h3>Tips</h3>
@@ -293,12 +293,12 @@
         <details>
           <summary>Event handlers — all functions in <code>m_013_buhen.js</code></summary>
           <div class="details-body">
-            <p>Handlers fire only while <code>mission=mission13</code> is active. Raids use the JS API <code>city.start_foreign_army_invasion</code> with <code>ENEMY_6_KUSHITE</code>; native <code>EVENT_TYPE_INVASION</code> binds exist (B2), but this mission still uses JS poll until <strong>B2-migrate</strong>. Every pak event index that isn't skipped junk gets its own <code>event_advance_month</code> handler, gated by a once-flag or a per-year "last fired" guard for recurring roots:</p>
+            <p>Handlers fire only while <code>mission=mission13</code> is active. Raids use the JS API <code>city.start_foreign_army_invasion</code> with <code>ENEMY_6_NUBIAN</code>; native <code>EVENT_TYPE_INVASION</code> binds exist (B2), but this mission still uses JS poll until <strong>B2-migrate</strong>. Every pak event index that isn't skipped junk gets its own <code>event_advance_month</code> handler, gated by a once-flag or a per-year "last fired" guard for recurring roots:</p>
             <ul class="event-list">
               <li>
                 <span class="ev-name">event_mission_start</span>
                 <span class="ev-line">line 630</span>
-                <span class="ev-desc">Start message; <code>empire.set_id(13)</code>; <code>city.set_scenario_enemy_id(ENEMY_6_KUSHITE)</code>; wires every dormant chain leaf up front.</span>
+                <span class="ev-desc">Start message; <code>empire.set_id(13)</code>; <code>city.set_scenario_enemy_id(ENEMY_6_NUBIAN)</code>; wires every dormant chain leaf up front.</span>
                 <span class="ev-fn">mission13_on_start</span>
               </li>
               <li>
@@ -320,9 +320,9 @@
                 <span class="ev-fn">mission13_event_i3_beer_recurring / mission13_clay_pit_flood_recurring</span>
               </li>
               <li>
-                <span class="ev-name">Kushite raids; Pharaoh favour</span>
+                <span class="ev-name">Nubian raids; Pharaoh favour</span>
                 <span class="ev-line">lines 769–950 / ~82 (events[])</span>
-                <span class="ev-desc">Eight one-shot <code>ENEMY_6_KUSHITE</code> invasions (size 8→36, years 6–20, attack targets vary); the pak's three-wave <code>BY_FAVOUR</code> chain (22 → 21 → 28) is in <code>events[]</code> and sent by the engine at Kingdom rating 0.</span>
+                <span class="ev-desc">Eight one-shot <code>ENEMY_6_NUBIAN</code> invasions (size 8→36, years 6–20, attack targets vary); the pak's three-wave <code>BY_FAVOUR</code> chain (22 → 21 → 28) is in <code>events[]</code> and sent by the engine at Kingdom rating 0.</span>
                 <span class="ev-fn">mission13_event_i&lt;n&gt;_kushite_invasion</span>
               </li>
             </ul>
@@ -349,7 +349,7 @@
           <div class="details-body">
             <ul>
               <li><strong>Monuments:</strong> goal 6 = pak; one finished small obelisk (weight 1) → <code>trunc(6.32·√1+0.5)=6</code> in <span class="file-ref">src/scripts/city/monuments.js</span>.</li>
-              <li><strong>Invasion points omitted:</strong> pak <code>inv_land_count</code> / <code>inv_sea_count</code> are both 0 — the engine falls back to the map exit tile for every Kushite raid (<code>scenario_start_invasion_impl</code>).</li>
+              <li><strong>Invasion points omitted:</strong> pak <code>inv_land_count</code> / <code>inv_sea_count</code> are both 0 — the engine falls back to the map exit tile for every Nubian raid (<code>scenario_start_invasion_impl</code>).</li>
               <li><strong>Troops request (OG):</strong> dispatched empire-service companies are away for the route travel months (12 without a route); at the deadline they win when their strength covers the amount (losses by <code>troops_loss_brackets</code>, none under Seth’s blessing) and fire the ok chain, else they are lost and fire the defeat chain (i=36→47); still more than 2 months away they come back too late (late chain). Never sent → refuse chain. Winners return after the travel months. Source: <code>src/scenario/request.cpp</code> <code>troops_request_process</code>; test <code>tests/474_troops_request_og.js</code>.</li>
               <li><strong>Troops MESSAGE / CITY_STATUS subtypes:</strong> i=33 MESSAGE subtype 0 = city saved (already handled). i=34/36 CITY_STATUS subtype 0 = Egyptian city falls — as in OG the city turns foreign (a trading one stays trading, the route stays open) and the "city falls" message (MM 338) is posted; a city that is not Egyptian is left alone.</li>
               <li><strong>Empire routes 8/9/10 skipped:</strong> the pak polylines exist but no map object references them — orphan data, the same pattern seen in earlier missions.</li>

@@ -9,7 +9,7 @@ log_info("akhenaten: mission 12 meidum started")
 //            mastabas are also available.
 // Trade:     can open — Saqqara, Serabit Khadim, Abu (by sea), Behdet (by sea), Nekhen (by sea); display
 //            only — Men-nefer (Pharaoh's city, no goods), Byblos, Kerma, Kyrene, Selima Oasis.
-// Enemies:   Hyksos raids by land; Pharaoh's army (25, then 60 more) if the kingdom rating falls to 0.
+// Enemies:   Libyan raids by land; Pharaoh's army (25, then 60 more) if the kingdom rating falls to 0.
 // Timeline:  y3m4 request 10 timber; y5m3 wages fall; y5m7 request 8 reeds; raid 17 announced y7m6,
 //            attacks y8m6, and again every time its army is gone; from y8 request 7 pottery in month 1 (its
 //            outcome moves clay demand and may lead to a 6-clay request and contaminated water); from y11
@@ -26,7 +26,7 @@ log_info("akhenaten: mission 12 meidum started")
 //   same good is cleared (mission_recurring_request_may_fire).
 // - Left out from the original: events dated year 98 and later, an orphan route on the empire map and
 //   two follow-up events nothing points at.
-// - The Hyksos raid (pak i=70, recurring) uses the only land invasion point [114,79].
+// - The Libyan raid (pak i=70, recurring) uses the only land invasion point [114,79].
 // - Raids follow the OG invasion cycle (missions.js mission_raids_month): warnings from the event's month,
 //   the attack months_initial months later, the point rolled from the event's location_fields; a recurring
 //   raid comes back its year plus the years since start later (OG scenario_events_rearm).
@@ -660,7 +660,7 @@ function mission12_ensure_gift_leaves() {
 
 [es=event_mission_start, mission=mission12]
 function mission12_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_HYKSOS)
+	__image_request_pak(PACK_ENEMY_LIBIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	__image_request_pak(PACK_MASTABA)
 	__image_request_pak(PACK_STEPPED_PYRAMID)
@@ -668,7 +668,7 @@ function mission12_on_start(ev) {
 	empire.set_id(1)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_5_HYKSOS)
+	city.set_scenario_enemy_id(ENEMY_5_LIBIAN)
 
 	// Wire all dormant ONLY_VIA_EVENT chain leaves up front — harmless, they stay inert
 	// until a root's ok/refuse/late action tag references them.
@@ -1256,10 +1256,10 @@ function mission12_event_i63_stone_gift_recurring(ev) {
 	mission12_fire_request(3000 + 63 * 100 + ev.years_since_start, RESOURCE_STONE, 12, 12, 1064, 1028, 1030, 4)
 }
 
-// pak i=70: the recurring Hyksos raid.
+// pak i=70: the recurring Libyan raid.
 function mission12_raid_list() {
 	return [
-		{ key: "i70", invasion_id: 70, year: 7, month: 6, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_5_HYKSOS, amount: 17,
+		{ key: "i70", invasion_id: 70, year: 7, month: 6, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_5_LIBIAN, amount: 17,
 			months_initial: 12, location: [1, 1, -1, -1], attack_target: EVENT_ATTACK_TARGET_RANDOM, recurring: true }
 	]
 }

@@ -10,7 +10,7 @@ log_info("akhenaten: mission 22 dakhla started")
 //            y3 timber request); display only — Buhen, Byblos, Djedu, Dunqul Oasis, Henen-nesw, Iunet,
 //            Kharga Oasis, Men-nefer.
 // Enemies:   no raids; Pharaoh's army (90) if the kingdom rating falls to 0. The scenario enemy is set
-//            to Kushite, but no Kushite army is sent.
+//            to Nubian, but no Nubian army is sent.
 // Timeline:  y3m3 request 18 timber (delivered: gift of 14 meat and the Selima Oasis route opens;
 //            refused: kingdom -28, then 17 bricks; late: Selima Oasis opens).
 //            One-off requests (delivered kingdom +6, refused -7, late -4): y7m2 4 grain, y10m10
@@ -665,13 +665,13 @@ function mission22_ensure_timber_i23_leaves() {
 
 [es=event_mission_start, mission=mission22]
 function mission22_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_KUSHITE)
+	__image_request_pak(PACK_ENEMY_NUBIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	mission_show_start_message(mission, "message_mission_dakhla")
 	empire.set_id(1)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_6_KUSHITE)
+	city.set_scenario_enemy_id(ENEMY_6_NUBIAN)
 	mission22_ensure_timber_i23_leaves()
 }
 

@@ -298,7 +298,7 @@
       <p>Goals match original campaign scenario 5. Culture and monument ratings are off — the pressure is on population, prosperity, and kingdom favour through copper, gems, deben, and weapons shipments.</p>
 
       <h2 id="events">Scripted events</h2>
-      <p>Schedule verified against original campaign scenario 5. Scenario <code>enemy_id</code> is <strong>Libyan</strong> (<code>ENEMY_7_LIBIAN</code>); invasion event fields label Bedouins. Favour-KR Pharaoh army (size 45, warning 12 months) is the <code>BY_FAVOUR</code> event in <code>events[]</code> (pak i=13).</p>
+      <p>Schedule verified against original campaign scenario 5. Scenario <code>enemy_id</code> is <strong>Canaanite</strong> (<code>ENEMY_7_CANAANITE</code>); the raids are Bedouin (<code>ENEMY_13_BEDOUIN</code>), as the invasion events say. Favour-KR Pharaoh army (size 45, warning 12 months) is the <code>BY_FAVOUR</code> event in <code>events[]</code> (pak i=13).</p>
 
       <div class="tutorial-step">
         <span class="step-tag">Year 0 · month 8</span>
@@ -310,7 +310,7 @@
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Year 2 · month 7</span>
-        <span>Libyan raid, size <strong>9</strong>.</span>
+        <span>Bedouin raid, size <strong>9</strong>.</span>
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Year 2 · month 8</span>
@@ -318,11 +318,11 @@
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Year 3 · month 9</span>
-        <span>Libyan raid, size <strong>16</strong>.</span>
+        <span>Bedouin raid, size <strong>16</strong>.</span>
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Year 5</span>
-        <span>Libyan raid, size <strong>24</strong>.</span>
+        <span>Bedouin raid, size <strong>24</strong>.</span>
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Year 7 · month 3</span>
@@ -422,7 +422,7 @@
               <li>
                 <span class="ev-name">event_mission_start</span>
                 <span class="ev-line">~386</span>
-                <span class="ev-desc">Military history message; <code>empire.set_id(1)</code> / <code>set_expanded(false)</code>; empire map; loads <code>PACK_ENEMY_LIBIAN</code>.</span>
+                <span class="ev-desc">Military history message; <code>empire.set_id(1)</code> / <code>set_expanded(false)</code>; empire map; loads <code>PACK_ENEMY_CANAANITE</code>.</span>
                 <span class="ev-fn">mission5_on_start</span>
               </li>
               <li>
@@ -434,8 +434,8 @@
               <li>
                 <span class="ev-name">event_advance_month</span>
                 <span class="ev-line">~475–500</span>
-                <span class="ev-desc">Libyan raids sizes 9 / 16 / 24 at y2m7, y3m9, y5.</span>
-                <span class="ev-fn">mission5_libyan_invasion_*</span>
+                <span class="ev-desc">Bedouin raids sizes 9 / 16 / 24 at y2m7, y3m9, y5.</span>
+                <span class="ev-fn">mission5_raid_list</span>
               </li>
               <li>
                 <span class="ev-name">events[] (engine)</span>

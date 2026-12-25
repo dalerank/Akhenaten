@@ -413,7 +413,7 @@ function mission9_fire_request(tag, resource, amount, months, ok_tag, fail_tag, 
 [es=event_mission_start, mission=mission9]
 function mission9_on_start(ev) {
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
-	__image_request_pak(PACK_ENEMY_HYKSOS)
+	__image_request_pak(PACK_ENEMY_LIBIAN)
 	mission_show_start_message(mission, "message_history_abu")
 	empire.set_id(1)
 	empire.set_expanded(false)

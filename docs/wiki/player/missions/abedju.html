@@ -283,7 +283,7 @@
       <p>Goals match original campaign scenario 7. Small and medium mastabas plus bricklayers guild support the monument target.</p>
 
       <h2 id="events">Scripted events</h2>
-      <p>Verified against pak scenario 7 (2026-07-25 dump). Enemy is <strong>Kushite</strong> (<code>ENEMY_6_KUSHITE</code>). Favour-KR Pharaoh army size 40 → chained 40: <code>BY_FAVOUR</code> events in <code>events[]</code> (pak i=19→20).</p>
+      <p>Verified against pak scenario 7 (2026-07-25 dump). Enemy is <strong>Nubian</strong> (<code>ENEMY_6_NUBIAN</code>). Favour-KR Pharaoh army size 40 → chained 40: <code>BY_FAVOUR</code> events in <code>events[]</code> (pak i=19→20).</p>
 
       <div class="tutorial-step">
         <span class="step-tag">Year 2 · month 2</span>
@@ -319,7 +319,7 @@
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Year 14 · month 9</span>
-        <span>Kushite raid size <strong>3</strong>.</span>
+        <span>Nubian raid size <strong>3</strong>.</span>
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Year 15 · month 4</span>
@@ -348,7 +348,7 @@
       <p>Cheap openers: Nubt (270 Db, sea) and Behdet (400 Db, sea). Byblos (1 000 Db) for timber; Perwadjyt / Men-nefer / Timna for extra goods. Export papyrus and linen to fund cedar.</p>
 
       <h3>Phase 3 — Defense and monuments</h3>
-      <p>Recruiter + forts before the year-14 Kushite raid. Bricklayers Guild + gifted/produced bricks for small/medium mastabas (monument 17 is steeper than Behdet).</p>
+      <p>Recruiter + forts before the year-14 Nubian raid. Bricklayers Guild + gifted/produced bricks for small/medium mastabas (monument 17 is steeper than Behdet).</p>
 
       <h2 id="buildings">Available buildings</h2>
       <p>Military, navy, mastabas, Osiris temples, pottery/beer/papyrus/linen/bricks industry, dentist, and standard civic buildings are available from the start (see <code>buildings[]</code> in the script).</p>
@@ -361,7 +361,7 @@
           <summary>Mission script — <code>src/scripts/mission/m_007_abydos.js</code></summary>
           <div class="details-body">
             <p>Imported by <span class="file-ref">src/scripts/missions.js</span>. Full empire redefine: <code>hide_pak_cities</code> / <code>hide_pak_routes</code> / <code>hide_pak_objects</code>, <code>map_background</code>, empire id <strong>0</strong>, cities with <code>pos</code>/<code>idx</code>, sea+land <code>empire_routes</code>, region texts, mastaba ornament.</p>
-            <p>OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; the JS raid passes them as <code>via_sea</code> / <code>sea_point</code> / <code>warships</code>: Kushite i=13 ×3 with 1 warship (loc 9 &rarr; <code>[127,59]</code>). <code>mission7_kushite_invasion_1</code>.</p>
+            <p>OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; the JS raid passes them as <code>via_sea</code> / <code>sea_point</code> / <code>warships</code>: Nubian i=13 ×3 with 1 warship (loc 9 &rarr; <code>[127,59]</code>). <code>mission7_raid_list</code>.</p>
             <pre><code><span class="kw">win_criteria</span> {
   <span class="kw">population</span> <span class="num">2500</span> · <span class="kw">culture</span> <span class="num">25</span> · <span class="kw">prosperity</span> <span class="num">25</span>
   <span class="kw">monuments</span> <span class="num">17</span> · <span class="kw">kingdom</span> <span class="num">60</span>
@@ -380,7 +380,7 @@
               <li>
                 <span class="ev-name">event_mission_start</span>
                 <span class="ev-line">~on_start</span>
-                <span class="ev-desc">Kushite sprites; soldiers/forts message; <code>empire.set_id(0)</code> / <code>set_expanded(false)</code>.</span>
+                <span class="ev-desc">Nubian sprites; soldiers/forts message; <code>empire.set_id(0)</code> / <code>set_expanded(false)</code>.</span>
                 <span class="ev-fn">mission7_on_start</span>
               </li>
               <li>
@@ -392,8 +392,8 @@
               <li>
                 <span class="ev-name">event_advance_month</span>
                 <span class="ev-line">invasions</span>
-                <span class="ev-desc">Kushite size 3 (y14m9); favour army 40 + chain 40 from <code>events[]</code> (engine).</span>
-                <span class="ev-fn">mission7_kushite_invasion_1</span>
+                <span class="ev-desc">Nubian size 3 (y14m9); favour army 40 + chain 40 from <code>events[]</code> (engine).</span>
+                <span class="ev-fn">mission7_raid_list</span>
               </li>
             </ul>
           </div>

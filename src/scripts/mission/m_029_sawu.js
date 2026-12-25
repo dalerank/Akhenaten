@@ -10,16 +10,16 @@ log_info("akhenaten: mission 29 sawu started")
 // Trade:     nothing open at start; can open — Dakhla Oasis, Itjtawy, Men-nefer (by sea), Menat Khufu,
 //            Pwenet (by sea), Waset, Dunqul Oasis; opened by events — Buhen (pottery delivered), Kerma
 //            (henna delivered); display only — Byblos, Iken, Jericho, Kebet, Kharga Oasis.
-// Enemies:   Bedouin raids by land and Libyan raids by sea (all with the Libyan army); Egyptian army
+// Enemies:   Bedouin raids by land and Canaanite raids by sea; Egyptian army
 //            (three waves of 40) if the kingdom rating falls to 0.
 // Timeline:  y1m1 request 2 weapons for Kebet; y2m2 request 22 pottery (sent or late: Buhen route
 //            opens); y2m8 gold mine collapse; y3m3 clay pit flood; y3m5 request 11 linen; yearly while
 //            no such request is open: 16 troops from y4m0, 24 henna from y7m9 (sent: Kerma route
 //            opens), 21 beer from y9m0, 15 beer from y11m4. Refusing the weapons or troops request:
 //            Kerma falls, kingdom -18, then a request for 17 weapons for Iken (sent or late: Iken is
-//            conquered). Raids (announced, then attacking): Bedouins 9 y4m10, y5m6; Libyans 5 by sea with
-//            2 warships y12m0, y13m0; Bedouins 8 y20m0, y20m8; Libyans 8 by sea with 2 warships y23m11,
-//            y24m11; Bedouins 9 y30m0, y30m8, and Libyans 9 by sea with 2 warships y45m4, y46m4, both
+//            conquered). Raids (announced, then attacking): Bedouins 9 y4m10, y5m6; Canaanites 5 by sea with
+//            2 warships y12m0, y13m0; Bedouins 8 y20m0, y20m8; Canaanites 8 by sea with 2 warships y23m11,
+//            y24m11; Bedouins 9 y30m0, y30m8, and Canaanites 9 by sea with 2 warships y45m4, y46m4, both
 //            again every time their army is gone.
 //            Other requests only move the kingdom rating.
 //
@@ -734,13 +734,13 @@ function mission29_ensure_all_leaves() {
 
 [es=event_mission_start, mission=mission29]
 function mission29_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_LIBIAN)
+	__image_request_pak(PACK_ENEMY_CANAANITE)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	mission_show_start_message(mission, "message_mission_mersa_gawasis")
 	empire.set_id(1)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_7_LIBIAN)
+	city.set_scenario_enemy_id(ENEMY_7_CANAANITE)
 	mission29_ensure_all_leaves()
 }
 
@@ -821,23 +821,24 @@ function mission29_requests_and_events(ev) {
 	}
 }
 
-// pak i=23, 25, 27 (recurring): Bedouins; i=24, 26, 28 (recurring): the scenario enemy by sea. All Libyan soldiers.
+// pak i=23, 25, 27 (recurring): Bedouins; i=24, 26, 28 (recurring): the scenario enemy by sea.
 function mission29_raid_list() {
-	var L = ENEMY_7_LIBIAN
+	var C = ENEMY_7_CANAANITE
+	var D = ENEMY_13_BEDOUIN
 	var B = EVENT_INVADER_BEDUINS
 	var E = EVENT_INVADER_ENEMY
 	return [
-		{ key: "i23", invasion_id: 23, year: 4, month: 10, invader: B, enemy: L, amount: 9, months_initial: 8,
+		{ key: "i23", invasion_id: 23, year: 4, month: 10, invader: B, enemy: D, amount: 9, months_initial: 8,
 			location: [3, 3, -1, -1], attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i24", invasion_id: 24, year: 12, month: 0, invader: E, enemy: L, amount: 5, months_initial: 12,
+		{ key: "i24", invasion_id: 24, year: 12, month: 0, invader: E, enemy: C, amount: 5, months_initial: 12,
 			location: [9, 9, -1, -1], warships: 2, attack_target: EVENT_ATTACK_TARGET_TROOPS },
-		{ key: "i25", invasion_id: 25, year: 20, month: 0, invader: B, enemy: L, amount: 8, months_initial: 8,
+		{ key: "i25", invasion_id: 25, year: 20, month: 0, invader: B, enemy: D, amount: 8, months_initial: 8,
 			location: [1, -1, 1, 2], attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i26", invasion_id: 26, year: 23, month: 11, invader: E, enemy: L, amount: 8, months_initial: 12,
+		{ key: "i26", invasion_id: 26, year: 23, month: 11, invader: E, enemy: C, amount: 8, months_initial: 12,
 			location: [9, 9, -1, -1], warships: 2, attack_target: EVENT_ATTACK_TARGET_FOOD },
-		{ key: "i27", invasion_id: 27, year: 30, month: 0, invader: B, enemy: L, amount: 9, months_initial: 8,
+		{ key: "i27", invasion_id: 27, year: 30, month: 0, invader: B, enemy: D, amount: 9, months_initial: 8,
 			location: [1, -1, 1, 2], attack_target: EVENT_ATTACK_TARGET_RANDOM, recurring: true },
-		{ key: "i28", invasion_id: 28, year: 45, month: 4, invader: E, enemy: L, amount: 9, months_initial: 12,
+		{ key: "i28", invasion_id: 28, year: 45, month: 4, invader: E, enemy: C, amount: 9, months_initial: 12,
 			location: [9, 9, -1, -1], warships: 2, attack_target: EVENT_ATTACK_TARGET_TROOPS, recurring: true }
 	]
 }

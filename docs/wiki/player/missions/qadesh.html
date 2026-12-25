@@ -63,7 +63,7 @@
           <dt>Campaign</dt><dd>Ramses II (6)</dd>
           <dt>Start year</dt><dd>1277 BC (pak)</dd>
           <dt>Player rank</dt><dd>10 (pak; briefing = Pharaoh Ramses II)</dd>
-          <dt>Enemy (pak)</dt><dd><code>ENEMY_2_CANAANITE</code> (briefing says Hittites)</dd>
+          <dt>Enemy (pak)</dt><dd><code>ENEMY_2_HITTITE</code></dd>
           <dt>Funds (Normal)</dt>
           <dd>
             <div class="funds-row">
@@ -83,7 +83,7 @@
 
       <div class="deviation-note">
         <strong>Full redefine (2026-07-31):</strong> <code>hide_pak_*</code> empire + JS event graph
-        (dump <span class="file-ref">tmp/mission42_pak.txt</span>). Invasions i=1→19→22 → JS canaanite raids.
+        (dump <span class="file-ref">tmp/mission42_pak.txt</span>). Invasions i=1→19→22 → JS hittite raids.
         SKIP already_fired gifts i=8/i=9. Shared refuse KR via <code>request_cleared</code>.
         <br /><strong>CO2:</strong> <code>carry_troops: ["infantry","chariot"]</code> — notice at start;
         place matching forts immediately to receive Sumur veterans (entry → fort). Building anything else
@@ -116,7 +116,7 @@
               Empire id 23, <code>map_background</code> pack empire id 21. SKIP empty map_obj idx=3.
               Trade (JS): Sumur · Jericho · Timna · Migdol · Men-nefer; display Tyre / Waset (pharaoh→NEW_TRADE via i=5) / oases / Enkomi.
               Land routes 1–6; ornament <code>img=13863</code>.
-              Events: luxury×2, troops×27, beer, gems, pomegranates; canaanite×50→×30→×35; land trade y6; SKIP i=8/i=9.</p>
+              Events: luxury×2, troops×27, beer, gems, pomegranates; hittite×50→×30→×35; land trade y6; SKIP i=8/i=9.</p>
             <p>Raids: <code>mission42_raid_list</code> runs through <code>mission_raids_month</code> / <code>mission_raid_schedule</code> (<span class="file-ref">src/scripts/missions.js</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months_initial</code> months later, the point rolled from the event&rsquo;s <code>location_fields</code>, its <code>on_completed</code> chain as it attacks; a chained raid is due its <code>time.year</code> months after its parent attacks or its request clears. i=1 ×50 announced y1m4 &rarr; attacks y2m4 · i=19 ×30 chained (e.g. announced y2m4 &rarr; attacks y2m4) · i=22 ×35 chained (e.g. announced y2m6 &rarr; attacks y2m6).</p>
           </div>
         </details>

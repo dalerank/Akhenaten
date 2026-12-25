@@ -9,23 +9,23 @@ log_info("akhenaten: mission 34 byblos started")
 // Trade:     open at start — Abu (by sea); opened by events — Men-nefer (timber delivered), Qadesh
 //            (fish), Rowarty (chariots), Heh (henna for Iken), Iken (weapons/grain chain); display only —
 //            Gaza, Itjtawy, Kerma, Khmun, Knossos, Sharuhen, Waset.
-// Enemies:   Canaanite raids (late ones by sea), Bedouin raids (Libyan army); Egyptian army of 161 by
+// Enemies:   Hittite raids (late ones by sea), Bedouin raids; Egyptian army of 161 by
 //            sea with 9 warships if the kingdom rating falls to 0 (events[] also lists a second
 //            favour army of 128, not chained to the first).
-// Timeline:  raids are given by the month they are announced. y2m0 Canaanite raid 28 (attacks y2m6); y2m2
+// Timeline:  raids are given by the month they are announced. y2m0 Hittite raid 28 (attacks y2m6); y2m2
 //            request 17 timber (sent: Men-nefer route opens); y4m0
 //            request 44 henna for Abu (sent: Abu is conquered; otherwise kingdom -9), then 11 fish
-//            (sent: Qadesh route opens; otherwise one retry with 5 fish); y6m4 Canaanite raid 64 (attacks y6m6);
+//            (sent: Qadesh route opens; otherwise one retry with 5 fish); y6m4 Hittite raid 64 (attacks y6m6);
 //            y7m1 request 34 henna for Khmun (sent: Khmun is conquered; otherwise as Abu); y8m10
 //            request 52 henna for Gaza (sent: Gaza is conquered; refused or late: sea trade problems);
 //            every 6 months from y9m0 request 9 timber while none is open; y9m8 request 11 chariots
 //            (sent: Rowarty route opens; otherwise kingdom -3 and one retry with 8 chariots); y12m3
 //            Bedouin raid 96 (attacks y12m9); y13m7 request 64 henna for Iken (sent: Iken is
 //            conquered, Heh route opens; otherwise the Gaza route is lost and a troops/weapons/grain chain
-//            follows in which failures make Byblos fall); y16m0 Canaanite raid 125 by sea with 12 warships
+//            follows in which failures make Byblos fall); y16m0 Hittite raid 125 by sea with 12 warships
 //            (attacks y16m6); every 2 months price rises from y19m2
-//            (timber), y21m4 (copper), y22m6 (weapons); y22m8 Canaanite raid 119 (attacks y24m2); y23m0, y24m0, y25m0
-//            Abu buys more timber, copper, weapons; y28m8 Canaanite raid 141 by sea with 12 warships
+//            (timber), y21m4 (copper), y22m6 (weapons); y22m8 Hittite raid 119 (attacks y24m2); y23m0, y24m0, y25m0
+//            Abu buys more timber, copper, weapons; y28m8 Hittite raid 141 by sea with 12 warships
 //            (attacks y29m2). The Bedouin raid and the two sea raids come back every time their army is
 //            gone.
 //
@@ -822,14 +822,13 @@ function mission34_ensure_chain_leaves() {
 
 [es=event_mission_start, mission=mission34]
 function mission34_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_CANAANITE)
-	__image_request_pak(PACK_ENEMY_LIBIAN)
+	__image_request_pak(PACK_ENEMY_HITTITE)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	mission_show_start_message(mission, "message_mission_byblos")
 	empire.set_id(33)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_2_CANAANITE)
+	city.set_scenario_enemy_id(ENEMY_2_HITTITE)
 	__scenario_monuments.first = 23
 	__scenario_monuments.second = 22
 	__scenario_monuments.third = 22
@@ -925,24 +924,24 @@ function mission34_on_request_cleared(ev) {
 	}
 }
 
-// pak i=0, 5, 33: Canaanite raids; i=24 (recurring): Bedouins with Libyan soldiers; i=29, 37 (recurring): Canaanite
+// pak i=0, 5, 33: Hittite raids; i=24 (recurring): Bedouins; i=29, 37 (recurring): Hittite
 // raids by sea. The chained raids i=4, 12, 27 of the request outcomes are not wired (see mission34_on_request_cleared).
 function mission34_raid_list() {
-	var C = ENEMY_2_CANAANITE
+	var H = ENEMY_2_HITTITE
 	var E = EVENT_INVADER_ENEMY
 	return [
-		{ key: "i0", invasion_id: 0, year: 2, month: 0, invader: E, enemy: C, amount: 28, months_initial: 6,
+		{ key: "i0", invasion_id: 0, year: 2, month: 0, invader: E, enemy: H, amount: 28, months_initial: 6,
 			location: [3, -1, 1, 4], attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS },
-		{ key: "i5", invasion_id: 5, year: 6, month: 4, invader: E, enemy: C, amount: 64, months_initial: 2,
+		{ key: "i5", invasion_id: 5, year: 6, month: 4, invader: E, enemy: H, amount: 64, months_initial: 2,
 			location: [5, -1, 5, 8], attack_target: EVENT_ATTACK_TARGET_FOOD },
-		{ key: "i24", invasion_id: 24, year: 12, month: 3, invader: EVENT_INVADER_BEDUINS, enemy: ENEMY_7_LIBIAN,
+		{ key: "i24", invasion_id: 24, year: 12, month: 3, invader: EVENT_INVADER_BEDUINS, enemy: ENEMY_13_BEDOUIN,
 			amount: 96, months_initial: 6, location: [1, -1, 1, 8], attack_target: EVENT_ATTACK_TARGET_FOOD,
 			recurring: true },
-		{ key: "i29", invasion_id: 29, year: 16, month: 0, invader: E, enemy: C, amount: 125, months_initial: 6,
+		{ key: "i29", invasion_id: 29, year: 16, month: 0, invader: E, enemy: H, amount: 125, months_initial: 6,
 			location: [11, -1, 9, 13], warships: 12, attack_target: EVENT_ATTACK_TARGET_RANDOM, recurring: true },
-		{ key: "i33", invasion_id: 33, year: 22, month: 8, invader: E, enemy: C, amount: 119, months_initial: 18,
+		{ key: "i33", invasion_id: 33, year: 22, month: 8, invader: E, enemy: H, amount: 119, months_initial: 18,
 			location: [3, -1, 1, 8], attack_target: EVENT_ATTACK_TARGET_VAULTS },
-		{ key: "i37", invasion_id: 37, year: 28, month: 8, invader: E, enemy: C, amount: 141, months_initial: 6,
+		{ key: "i37", invasion_id: 37, year: 28, month: 8, invader: E, enemy: H, amount: 141, months_initial: 6,
 			location: [12, -1, 9, 13], warships: 12, attack_target: EVENT_ATTACK_TARGET_FOOD, recurring: true }
 	]
 }

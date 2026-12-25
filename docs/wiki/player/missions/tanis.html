@@ -76,7 +76,7 @@
 
       <div class="deviation-note">
         <strong>Briefing:</strong> Governor ~10 years; build ships + land troops; open Enkomi for timber and copper against Conon's force.
-        <br /><strong>Enemy:</strong> briefing is Persian / Conon; pak scenario enemy is <code>ENEMY_11_ROMAN</code>.
+        <br /><strong>Enemy:</strong> <code>ENEMY_11_PERSIAN</code>.
         <br /><strong>Soft / TEMP:</strong> warship wharf in menu (CL-M / Naval).
         <br /><strong>Topo:</strong> AC campaign end (<code>next_mission: -1</code>). Never spill to Alexandria / Capital.
       </div>
@@ -93,7 +93,7 @@
 
       <h2 id="events">Scripted events (summary)</h2>
       <p>JS <code>events[]</code> (20): papyrus / fish / reeds requests, Pharaoh's favour army (i=19), gifts, price/demand, city status, locusts, reputation ±. Empire via <code>hide_pak_*</code> + cities/routes (Enkomi timber+copper · Men-nefer · Athens).</p>
-      <p>Roman raids by sea from mission JS. Each raid follows the OG invasion cycle: from the event&rsquo;s month the OG warnings (announcement, then reminders at 24/12/6/1 months left), the attack <code>months_initial</code> months later. Announced <strong>y4m0</strong> &rarr; attack <strong>y4m2</strong>: 3 warships, no soldiers (point 9 = sea point 0, target troops) · <strong>y6m2</strong> &rarr; <strong>y6m10</strong> ×16 with 5 warships (best buildings), which chains another 3 warships announced <strong>y7m2</strong>, attacking <strong>y7m4</strong> · <strong>y8m2</strong> &rarr; <strong>y9m0</strong> ×12 with 4 warships (random; the point rolls 10 or 11 = sea point 1 or 2, and 2, which the map lacks, wraps round to sea point 0).</p>
+      <p>Persian raids by sea from mission JS. Each raid follows the OG invasion cycle: from the event&rsquo;s month the OG warnings (announcement, then reminders at 24/12/6/1 months left), the attack <code>months_initial</code> months later. Announced <strong>y4m0</strong> &rarr; attack <strong>y4m2</strong>: 3 warships, no soldiers (point 9 = sea point 0, target troops) · <strong>y6m2</strong> &rarr; <strong>y6m10</strong> ×16 with 5 warships (best buildings), which chains another 3 warships announced <strong>y7m2</strong>, attacking <strong>y7m4</strong> · <strong>y8m2</strong> &rarr; <strong>y9m0</strong> ×12 with 4 warships (random; the point rolls 10 or 11 = sea point 1 or 2, and 2, which the map lacks, wraps round to sea point 0).</p>
 
       <div class="dev-section">
         <h2 id="dev">Developer reference</h2>

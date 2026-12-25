@@ -9,7 +9,7 @@ log_info("akhenaten: mission 42 qadesh started")
 // Monuments: none.
 // Trade:     can open — Sumur, Jericho, Timna, Migdol, Men-nefer; opened by events — Waset; display only —
 //            Bahariya Oasis, Dakhla Oasis, Tyre, Enkomi.
-// Enemies:   Canaanite raids (the briefing speaks of Hittites), all entering at the map exit.
+// Enemies:   Hittite raids, all entering at the map exit.
 // Timeline:  raid 50 announced y1m4, attacks y2m4 together with raid 30, and 2 months later raid 35
 //            attacks (OG: each chains the next as it attacks); y1m6 Waset asks
 //            5 luxury goods (delivered: gift of 7 chickpeas; late: gift of 4 fish); y4m8 Waset asks
@@ -526,7 +526,7 @@ function mission42_ensure_chain_leaves() {
 [es=event_mission_start, mission=mission42]
 function mission42_on_start(ev) {
 	log_info("mission42: on_start", {ev:ev})
-	__image_request_pak(PACK_ENEMY_CANAANITE)
+	__image_request_pak(PACK_ENEMY_HITTITE)
 	scenario.start_year = -1277
 	__scenario_monuments.first = 0
 	__scenario_monuments.second = 0
@@ -535,7 +535,7 @@ function mission42_on_start(ev) {
 	empire.set_id(23)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_2_CANAANITE)
+	city.set_scenario_enemy_id(ENEMY_2_HITTITE)
 	mission42_ensure_chain_leaves()
 }
 
@@ -657,16 +657,16 @@ function mission42_on_request_cleared(ev) {
 	}
 }
 
-// pak i=1 -> i=19 (at once) -> i=22 (2 months on, its time.year): the Canaanite raids.
+// pak i=1 -> i=19 (at once) -> i=22 (2 months on, its time.year): the Hittite raids.
 function mission42_raid_list() {
-	var C = ENEMY_2_CANAANITE
+	var H = ENEMY_2_HITTITE
 	var E = EVENT_INVADER_ENEMY
 	return [
-		{ key: "i1", invasion_id: 1, year: 1, month: 4, invader: E, enemy: C, amount: 50, months_initial: 12,
+		{ key: "i1", invasion_id: 1, year: 1, month: 4, invader: E, enemy: H, amount: 50, months_initial: 12,
 			location: [1, -1, 1, 3], attack_target: EVENT_ATTACK_TARGET_TROOPS, then: [{ key: "i19", delay: 0 }] },
-		{ key: "i19", invasion_id: 19, invader: E, enemy: C, amount: 30, months_initial: 0, location: [4, -1, 4, 5],
+		{ key: "i19", invasion_id: 19, invader: E, enemy: H, amount: 30, months_initial: 0, location: [4, -1, 4, 5],
 			attack_target: EVENT_ATTACK_TARGET_TROOPS, then: [{ key: "i22", delay: 2 }] },
-		{ key: "i22", invasion_id: 22, invader: E, enemy: C, amount: 35, months_initial: 0, location: [1, -1, 1, 5],
+		{ key: "i22", invasion_id: 22, invader: E, enemy: H, amount: 35, months_initial: 0, location: [1, -1, 1, 5],
 			attack_target: EVENT_ATTACK_TARGET_RANDOM }
 	]
 }

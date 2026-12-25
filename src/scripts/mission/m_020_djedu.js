@@ -10,7 +10,7 @@ log_info("akhenaten: mission 20 djedu started")
 //            Oasis, Dahshur, Byblos (see the timeline); display only — Iunet, Saqqara, Abedju, Bahariya
 //            Oasis, Behdet, Buhen, Henen-nesw, Kharga Oasis, Men-nefer, Nekhen.
 // Enemies:   no raids; Pharaoh's army (25, then 25, 25 and 45) if the kingdom rating falls to 0.
-//            The scenario enemy is set to Hyksos, but no Hyksos army is sent.
+//            The scenario enemy is set to Libyan, but no Libyan army is sent.
 // Timeline:  y2m0 Pharaoh asks for 500 oil (delivered: the game meat ask below comes at once);
 //            y4m0 request 5 game meat (refused: Dahshur loses its route; refused or late: 13 game meat,
 //            which opens Dunqul Oasis and then asks for 8 more); y4m3 request 7 fish (delivered:
@@ -794,7 +794,7 @@ function mission20_fire_gamemeat_i5() {
 
 [es=event_mission_start, mission=mission20]
 function mission20_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_HYKSOS)
+	__image_request_pak(PACK_ENEMY_LIBIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	__image_request_pak(PACK_SUN_TEMPLE_1)
 	__image_request_pak(PACK_SUN_TEMPLE_2)
@@ -804,7 +804,7 @@ function mission20_on_start(ev) {
 	empire.set_id(19)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_5_HYKSOS)
+	city.set_scenario_enemy_id(ENEMY_5_LIBIAN)
 	mission20_ensure_oil_kr_and_gamemeat_i5()
 	mission20_ensure_fish_i12_leaves()
 	mission20_ensure_fish_i21_leaves()

@@ -11,7 +11,7 @@ function run_test() {
     test_reload_city_session('data/default.map')
 
     // --- E3b disembark ---
-    var ship = __test_enemy_transport_spawn_loaded(ENEMY_4_HITTITE, 4)
+    var ship = __test_enemy_transport_spawn_loaded(ENEMY_2_HITTITE, 4)
     if (!ship) {
         __log_info_native('[test:011] failed to spawn loaded transport')
         __test_signal_ready()
@@ -43,7 +43,7 @@ function run_test() {
 
     // --- E3c via_sea fleet ---
     test_reload_city_session('data/default.map')
-    if (!__test_start_sea_invasion(ENEMY_4_HITTITE, 8, 1)) {
+    if (!__test_start_sea_invasion(ENEMY_2_HITTITE, 8, 1)) {
         __log_info_native('[test:011] sea invasion failed to start')
         __test_signal_ready()
         return
@@ -59,7 +59,7 @@ function run_test() {
 
     // --- E3a-smoke: sink_all_ships kills enemy warship ---
     test_reload_city_session('data/default.map')
-    var wid = __test_spawn_enemy_warship_on_water(ENEMY_4_HITTITE)
+    var wid = __test_spawn_enemy_warship_on_water(ENEMY_2_HITTITE)
     if (!wid) {
         __log_info_native('[test:011] failed to spawn enemy warship')
         __test_signal_ready()

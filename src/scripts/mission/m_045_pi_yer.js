@@ -10,16 +10,16 @@ log_info("akhenaten: mission 45 pi-yer started")
 //            Siwi Oasis, Farafra Oasis; events open Kyrene and close the Kyrene, Farafra and Jericho routes;
 //            display only — Djedu, Gaza, Jericho, Menat Khufu, On, Qadesh, Sauty, Sawu, Serabit Khadim,
 //            Timna, Buhen, Abu.
-// Enemies:   Assyrian raids (the briefing speaks of sea-borne tribes allied with the Libyans), two of them
+// Enemies:   Sea People raids, two of them
 //            by sea with 3 warships each; one Egyptian raid if Pharaoh's second troop request is refused.
 // Timeline:  y1m2 Gaza asks 9 copper, then Kyrene 9 weapons, then Gaza 23 weapons — every path ends with
-//            the Farafra Oasis route lost and an Assyrian raid 17 by sea announced a month later, attacking
+//            the Farafra Oasis route lost and a Sea People raid 17 by sea announced a month later, attacking
 //            8 months after that, and a month after that attack raid 13 by land is announced (attacks
 //            2 months later); y2m6 Pharaoh asks 11 troops for Men-nefer (won: kingdom +14 and a gift of
 //            11 weapons; late: kingdom +9 and 7 luxury goods; lost or refused: Jericho route lost); from
 //            y3m2 Farafra asks 6 chickpeas every year (delivered: gift of 6 weapons; refused: luxury goods
 //            cost more; late: gift of 3 timber); y3m7 battle lost at Farafra, Kyrene route lost; y7m10
-//            Farafra asks 8 bricks (delivered or late: Kyrene route opens; refused: Assyrian raid 27 by
+//            Farafra asks 8 bricks (delivered or late: Kyrene route opens; refused: Sea People raid 27 by
 //            sea announced 11 months later, attacking 6 months after that); y8m3 Jericho asks 8 papyrus; y11m8 Gaza asks 11 grain (delivered: gift of 9 copper;
 //            refused: Kyrene route lost; late: gift of 7 timber); y13m0 Pharaoh asks 12 troops for Gaza
 //            (refused: kingdom −10 and Pharaoh's army 12 announced 4 months later, attacking a year after
@@ -655,7 +655,7 @@ function mission45_ensure_chain_leaves() {
 
 [es=event_mission_start, mission=mission45]
 function mission45_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_ASSYRIAN)
+	__image_request_pak(PACK_ENEMY_SEAPEOPLE)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	scenario.start_year = -1235
 	__scenario_monuments.first = 0
@@ -665,7 +665,7 @@ function mission45_on_start(ev) {
 	empire.set_id(1)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_1_ASSYRIAN)
+	city.set_scenario_enemy_id(ENEMY_1_SEAPEOPLE)
 	mission45_ensure_chain_leaves()
 }
 
@@ -906,16 +906,16 @@ function mission45_on_request_cleared(ev) {
 
 // pak i=4 (chains i=9 as it attacks), i=29, i=39: the raids the request outcomes send; delays are their time.year.
 function mission45_raid_list() {
-	var A = ENEMY_1_ASSYRIAN
+	var S = ENEMY_1_SEAPEOPLE
 	var E = EVENT_INVADER_ENEMY
 	return [
-		{ key: "i4", invasion_id: 4, invader: E, enemy: A, amount: 17, months_initial: 8, location: [9, 9, -1, -1],
+		{ key: "i4", invasion_id: 4, invader: E, enemy: S, amount: 17, months_initial: 8, location: [9, 9, -1, -1],
 			warships: 3, attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS, then: [{ key: "i9", delay: 1 }] },
-		{ key: "i9", invasion_id: 9, invader: E, enemy: A, amount: 13, months_initial: 2, location: [1, 1, -1, -1],
+		{ key: "i9", invasion_id: 9, invader: E, enemy: S, amount: 13, months_initial: 2, location: [1, 1, -1, -1],
 			attack_target: EVENT_ATTACK_TARGET_FOOD },
-		{ key: "i29", invasion_id: 29, invader: EVENT_INVADER_PHARAOH, enemy: ENEMY_3_EGYPTIAN, amount: 12,
+		{ key: "i29", invasion_id: 29, invader: EVENT_INVADER_PHARAOH, enemy: ENEMY_12_EGYPTIAN, amount: 12,
 			months_initial: 12, location: [2, 2, -1, -1], attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS },
-		{ key: "i39", invasion_id: 39, invader: E, enemy: A, amount: 27, months_initial: 6, location: [9, 9, -1, -1],
+		{ key: "i39", invasion_id: 39, invader: E, enemy: S, amount: 27, months_initial: 6, location: [9, 9, -1, -1],
 			warships: 3, attack_target: EVENT_ATTACK_TARGET_RANDOM }
 	]
 }

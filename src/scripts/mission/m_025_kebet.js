@@ -10,7 +10,7 @@ log_info("akhenaten: mission 25 kebet started")
 //            Khmun (henna delivered), Men-nefer (13 fish delivered); display only — Byblos, Kerma,
 //            Dakhla Oasis, Thinis, Dunqul Oasis, Henen-nesw, Jericho.
 // Enemies:   Egyptian raids (Khmun loyalists); Pharaoh's army (60, then 60 more) if the kingdom
-//            rating falls to 0. The scenario enemy is set to Kushite, but no Kushite army is sent.
+//            rating falls to 0. The scenario enemy is set to Nubian, but no Nubian army is sent.
 // Timeline:  raids are announced 6 months before they attack: y2m4 raid 17; y5m1 raid 33; y7m3 failed
 //            flood; y7m9 raid 55; y7m11 Waset buys more figs;
 //            y9m0 request 13 fish (delivered: Men-nefer route opens); y9m3 failed flood; y9m11 request 28 figs
@@ -764,7 +764,7 @@ function mission25_ensure_leaves() {
 
 [es=event_mission_start, mission=mission25]
 function mission25_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_KUSHITE)
+	__image_request_pak(PACK_ENEMY_NUBIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	__image_request_pak(PACK_OBELISK_EXTRA)
 	__image_request_pak(PACK_OBELISK_X3_A)
@@ -781,7 +781,7 @@ function mission25_on_start(ev) {
 	empire.set_id(24)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_6_KUSHITE)
+	city.set_scenario_enemy_id(ENEMY_6_NUBIAN)
 	mission25_ensure_leaves()
 }
 
@@ -860,7 +860,7 @@ function mission25_requests_and_events(ev) {
 
 // pak i=24..27 (i=27 chains the warship-only i=28 as it attacks); i=19 after the henna refusal (chains i=20).
 function mission25_raid_list() {
-	var G = ENEMY_3_EGYPTIAN
+	var G = ENEMY_12_EGYPTIAN
 	var E = EVENT_INVADER_EGYPT
 	return [
 		{ key: "i24", invasion_id: 24, year: 2, month: 4, invader: E, enemy: G, amount: 17, months_initial: 6,

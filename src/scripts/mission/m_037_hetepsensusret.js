@@ -11,7 +11,7 @@ log_info("akhenaten: mission 37 hetepsensusret started")
 //            routes (y15m8, y16m0, y25m2, y35m8); display only — Abu, Bahariya Oasis, Farafra Oasis,
 //            Itjtawy, Knossos, Men-nefer, Menat Khufu, Mycenae, Pwenet, Qadesh, Rowarty, Tyre, Waset.
 // Enemies:   no raids; Egyptian army (three waves of 40) if the kingdom rating falls to 0. The
-//            scenario enemy is set to Assyrian, but no Assyrian army is sent.
+//            scenario enemy is set to Sea People, but no Sea People army is sent.
 // Timeline:  requests y0m11 8 timber, y1m8 500 deben, y2m8 11 game meat, y5m1 10 bricks, y7m3
 //            12 papyrus, y13m8 32 papyrus, y45m1 32 papyrus; recurring requests from y9m6 18 fish,
 //            y11m0 26 reeds, y22m3 24 grain; gifts of bricks y17m2 and recurring from y26m0, of
@@ -1572,13 +1572,13 @@ mission37 { // Hetepsensusret (Kahun) — The Glory of Pharaoh
 
 [es=event_mission_start, mission=mission37]
 function mission37_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_ASSYRIAN)
+	__image_request_pak(PACK_ENEMY_SEAPEOPLE)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	mission_show_start_message(mission, "message_mission_kahun")
 	empire.set_id(23)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_1_ASSYRIAN)
+	city.set_scenario_enemy_id(ENEMY_1_SEAPEOPLE)
 	scenario.start_year = -1382
 	scenario.climate = 0 // CLIMATE_CENTRAL (pak)
 	// Gods from pak: Osiris/Ra/Ptah known, Bast patron — city.gods.set_known is bool-only

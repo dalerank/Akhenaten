@@ -11,19 +11,19 @@ log_info("akhenaten: mission 18 rostja started")
 // Trade:     nothing open at start; can open — On (by sea), Byblos (by sea); opened by events —
 //            Men-nefer (gems or luxury goods delivered), Iunet (y5m4, y15m5, or troops delivered);
 //            display only — Dahshur, Kyrene, Buhen, Nekhen, Saqqara, Bahariya Oasis.
-// Enemies:   Hyksos raids by land; Pharaoh's army (50, then 20, then 50) if the kingdom rating falls
+// Enemies:   Libyan raids by land; Pharaoh's army (50, then 20, then 50) if the kingdom rating falls
 //            to 0.
 // Timeline:  y2m5 request 10 gems (delivered: Men-nefer route opens, then 14 gems for a gift of 23
 //            copper; refused: 11 luxury goods, which also open Men-nefer); every year from y3m9
-//            Pharaoh asks for 5 gems; y5m4 Iunet route opens; Hyksos raid 6 announced y5m7, attacks
-//            y6m5; y7m0 request 13 gems within 3 months (refused or late: Hyksos raid 11 announced 8 months
+//            Pharaoh asks for 5 gems; y5m4 Iunet route opens; Libyan raid 6 announced y5m7, attacks
+//            y6m5; y7m0 request 13 gems within 3 months (refused or late: Libyan raid 11 announced 8 months
 //            later, attacking 6 months after that); y8m3 Men-nefer asks for 40 troops (won: Iunet route
-//            opens; late: sea trade trouble, then 47 troops; refused or lost: kingdom -2 and Hyksos raid 9
+//            opens; late: sea trade trouble, then 47 troops; refused or lost: kingdom -2 and Libyan raid 9
 //            announced 7 months later, which brings a new ask for 47 troops as it attacks 9 months after
 //            that); y11m0 wages drop; y11m3 sea trade trouble;
 //            every year from y12m8 request 15 game meat; y15..y24 stone, limestone and timber prices
 //            and demand shift; y16m10 Pharaoh asks for 12 game meat; y22m9 Pharaoh asks for 16 gems;
-//            Hyksos raid 10 announced y26m10, attacks y27m0 (kingdom +1), and again every time its army is
+//            Libyan raid 10 announced y26m10, attacks y27m0 (kingdom +1), and again every time its army is
 //            gone; every year from y35m4 Pharaoh asks for 10 timber;
 //            y35m11 gift of 19 limestone; every year from y44m4 Pharaoh asks for 15 game meat.
 //            Yearly requests are not repeated while the last one is open.
@@ -607,8 +607,8 @@ function mission18_ensure_pharaoh_gift_leaves() {
 }
 
 // Troops chain: ok→31 KR+3→32 NEW_TRADE Iunet; late→33 SEA→34 troops×47 (first re-arm only).
-// Refuse/defeat → JS Hyksos×9 + unique KR−2 + fresh re-arm tag (unique tags remain hygiene; B14 allows shared).
-// 1035: the on_defeat leaf, pak i=35 (the Hyksos×9 invasion). It stays inert (no favour trigger in its chain);
+// Refuse/defeat → JS Libyan×9 + unique KR−2 + fresh re-arm tag (unique tags remain hygiene; B14 allows shared).
+// 1035: the on_defeat leaf, pak i=35 (the Libyan×9 invasion). It stays inert (no favour trigger in its chain);
 // the raid itself comes from JS on the cleared request.
 function mission18_ensure_troops_chain_leaves() {
 	if (mission.troops_chain_leaves_wired) {
@@ -661,7 +661,7 @@ function mission18_troops_refuse_raid(tag) {
 	mission.troops_rearm_seq = (mission.troops_rearm_seq | 0) + 1
 	var rearm_tag = 4100 + mission.troops_rearm_seq
 	mission18_create_troops_rearm_request(rearm_tag)
-	log_info("akhenaten: mission 18 rostja hyksos×9 after troops refuse/defeat tag=" + tag + " rearm=" + rearm_tag)
+	log_info("akhenaten: mission 18 rostja libyan×9 after troops refuse/defeat tag=" + tag + " rearm=" + rearm_tag)
 	mission_raid_schedule(mission, mission18_raid_list(), "i35", 7)
 }
 
@@ -671,7 +671,7 @@ function mission18_is_troops_rearm_tag(tag) {
 
 [es=event_mission_start, mission=mission18]
 function mission18_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_HYKSOS)
+	__image_request_pak(PACK_ENEMY_LIBIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	__image_request_pak(PACK_MASTABA)
 	__image_request_pak(PACK_STEPPED_PYRAMID)
@@ -680,7 +680,7 @@ function mission18_on_start(ev) {
 	empire.set_id(18)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_5_HYKSOS)
+	city.set_scenario_enemy_id(ENEMY_5_LIBIAN)
 
 	mission18_ensure_shared_kr_leaves()
 	mission18_ensure_gems_ladder_leaves()
@@ -922,7 +922,7 @@ function mission18_event_i27_gems_crisis(ev) {
 }
 
 // pak i=30: troops×40/12mo once y8m3 subtype=1 city=Men-nefer;
-// ok→31; late→33; refuse/defeat→1035 → JS Hyksos×9 → 1034 re-arm.
+// ok→31; late→33; refuse/defeat→1035 → JS Libyan×9 → 1034 re-arm.
 [es=event_advance_month, mission=mission18]
 function mission18_event_i30_troops(ev) {
 	if (mission.event30_troops_done) {
@@ -945,14 +945,14 @@ function mission18_on_request_cleared(ev) {
 	var outcome = mission_request_outcome(ev)
 	var tag = ev.tag_id
 
-	// pak i=29 Hyksos×11 after gems crisis refuse/late (EVENT_TYPE_INVASION no-op).
+	// pak i=29 Libyan×11 after gems crisis refuse/late (EVENT_TYPE_INVASION no-op).
 	if (tag == 2027 && outcome != "ok") {
-		log_info("akhenaten: mission 18 rostja hyksos×11 after gems crisis (" + outcome + ")", {ev:ev})
+		log_info("akhenaten: mission 18 rostja libyan×11 after gems crisis (" + outcome + ")", {ev:ev})
 		mission_raid_schedule(mission, mission18_raid_list(), "i29", 8)
 		return
 	}
 
-	// pak i=35 Hyksos×9 after troops refuse/defeat (not late→SEA).
+	// pak i=35 Libyan×9 after troops refuse/defeat (not late→SEA).
 	// 2030 / SEA-armed 1034 / fresh re-arm tags 4100+.
 	if ((tag == 2030 || tag == 1034 || mission18_is_troops_rearm_tag(tag)) && outcome == "refuse") {
 		mission18_troops_refuse_raid(tag)
@@ -1042,16 +1042,16 @@ function mission18_event_i43_new_trade_route(ev) {
 // which brings the newest 47-troops ask (4100 + n) as it attacks; i=37 recurring (kingdom +1, pak i=3, as it
 // attacks).
 function mission18_raid_list() {
-	var H = ENEMY_5_HYKSOS
+	var L = ENEMY_5_LIBIAN
 	var E = EVENT_INVADER_ENEMY
 	return [
-		{ key: "i26", invasion_id: 26, year: 5, month: 7, invader: E, enemy: H, amount: 6, months_initial: 10,
+		{ key: "i26", invasion_id: 26, year: 5, month: 7, invader: E, enemy: L, amount: 6, months_initial: 10,
 			location: [4, -1, 1, 8], attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS },
-		{ key: "i29", invasion_id: 29, invader: E, enemy: H, amount: 11, months_initial: 6, location: [5, -1, 1, 8],
+		{ key: "i29", invasion_id: 29, invader: E, enemy: L, amount: 11, months_initial: 6, location: [5, -1, 1, 8],
 			attack_target: EVENT_ATTACK_TARGET_VAULTS },
-		{ key: "i35", invasion_id: 35, invader: E, enemy: H, amount: 9, months_initial: 9, location: [7, -1, 1, 8],
+		{ key: "i35", invasion_id: 35, invader: E, enemy: L, amount: 9, months_initial: 9, location: [7, -1, 1, 8],
 			attack_target: EVENT_ATTACK_TARGET_FOOD, on_attack: mission18_raid_i35_chain },
-		{ key: "i37", invasion_id: 37, year: 26, month: 10, invader: E, enemy: H, amount: 10, months_initial: 2,
+		{ key: "i37", invasion_id: 37, year: 26, month: 10, invader: E, enemy: L, amount: 10, months_initial: 2,
 			location: [3, -1, 1, 8], attack_target: EVENT_ATTACK_TARGET_FOOD, recurring: true,
 			on_attack: mission18_raid_i37_chain }
 	]

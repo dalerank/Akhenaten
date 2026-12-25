@@ -293,7 +293,7 @@
       <p>Goals match original campaign scenario 9. No monument requirement — ratings and trade dominate.</p>
 
       <h2 id="events">Scripted events</h2>
-      <p>Verified against pak scenario 9 (2026-07-25 dump). Scenario enemy id is <strong>Hyksos</strong>; timed invasions are Pharaoh favour only (<code>ENEMY_3_EGYPTIAN</code>). Favour chain: 40 (attack food) → 20 (random) → 20 (random), <code>BY_FAVOUR</code> events in <code>events[]</code> (pak i=15→18→19). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>events[]</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months_initial</code>, then the attack; the chained waves attack together with it. It is called off if the rating reaches 15 before the attack, and can come again 12 months later.</p>
+      <p>Verified against pak scenario 9 (2026-07-25 dump). Scenario enemy id is <strong>Libyan</strong>; timed invasions are Pharaoh favour only (<code>ENEMY_12_EGYPTIAN</code>). Favour chain: 40 (attack food) → 20 (random) → 20 (random), <code>BY_FAVOUR</code> events in <code>events[]</code> (pak i=15→18→19). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>events[]</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months_initial</code>, then the attack; the chained waves attack together with it. It is called off if the rating reaches 15 before the attack, and can come again 12 months later.</p>
 
       <div class="tutorial-step">
         <span class="step-tag">Year 2 · month 4</span>
@@ -375,7 +375,7 @@
               <li>
                 <span class="ev-name">event_mission_start</span>
                 <span class="ev-line">~on_start</span>
-                <span class="ev-desc">Egyptian/Hyksos sprites; history message; <code>empire.set_id(1)</code> / <code>set_expanded(false)</code>.</span>
+                <span class="ev-desc">Egyptian/Libyan sprites; history message; <code>empire.set_id(1)</code> / <code>set_expanded(false)</code>.</span>
                 <span class="ev-fn">mission9_on_start</span>
               </li>
               <li>

@@ -9,25 +9,24 @@ log_info("akhenaten: mission 15 north dahshur started")
 // Trade:     nothing open at start; can open — Selima Oasis, Serabit Khadim, Abu (by sea), Byblos
 //            (by sea), Meidum (by sea); display only — Men-nefer, Bahariya Oasis, Buhen, Enkomi, Kerma,
 //            Kyrene, Nekhen, Saqqara.
-// Enemies:   Hyksos raids, Bedouin raids; Pharaoh's army (75) if the kingdom rating falls to 0.
+// Enemies:   Libyan raids, Bedouin raids; Pharaoh's army (75) if the kingdom rating falls to 0.
 // Timeline:  every January from y1 clay pits flood (two waves of 8%); every other year from y2m1
-//            Pharaoh asks for 12 henna (refused or late: Hyksos raid 12 announced 3 years later, attacking
-//            30 months after that); Hyksos raid 5 announced y3m11, attacks y5m5, and each Hyksos raid 6
+//            Pharaoh asks for 12 henna (refused or late: Libyan raid 12 announced 3 years later, attacking
+//            30 months after that); Libyan raid 5 announced y3m11, attacks y5m5, and each Libyan raid 6
 //            that follows is announced 43 or 56 months after the last one attacks, attacking two years
 //            later, for the rest of the mission; every year from y4 Pharaoh asks for 8 grain (delivered:
 //            gift of 48 stone; late: 24 stone); Bedouin raid 10 announced y6m8, attacks y6m10, and again
 //            every time its army is gone; every year from y13m3 a gift of 48 stone, followed by a request
 //            for 24 limestone; every year from y17m4 request 18 grain (delivered: gift of 24 copper;
-//            refused: Kerma loses its trade route); Hyksos raid 11 announced y20m7, attacks y22m7. Yearly
+//            refused: Kerma loses its trade route); Libyan raid 11 announced y20m7, attacks y22m7. Yearly
 //            requests are not repeated while the last one is open.
 //
 // Notes for developers:
 // - The original dates the clay pit floods and the henna request at year 24; they are run as yearly
 //   floods and an every-other-year henna request (12 instead of 8) instead.
-// - The endless Hyksos chain follows the original: the two size-6 events (pak i=8, i=9) chain each other
+// - The endless Libyan chain follows the original: the two size-6 events (pak i=8, i=9) chain each other
 //   as they attack, 43 and 56 months on (their time.year).
-// - The map has no invasion points, so raids come in by the map exit. Bedouins use the Libyan army
-//   sprites.
+// - The map has no invasion points, so raids come in by the map exit.
 // - Raids follow the OG invasion cycle (missions.js mission_raids_month): warnings from the event's month,
 //   the attack months_initial months later, the point rolled from the event's location_fields; a recurring
 //   raid comes back its year plus the years since start later (OG scenario_events_rearm).
@@ -550,7 +549,7 @@ function mission15_ensure_grain2_leaves() {
 }
 
 // pak i=11 henna tails (skip MESSAGE i=12/15): ok→KR+25 (i16); refuse→KR−40 (i13);
-// late→KR−20 (i14). i=30 INVASION no-op → Hyksos×12 via event_request_cleared.
+// late→KR−20 (i14). i=30 INVASION no-op → Libyan×12 via event_request_cleared.
 function mission15_ensure_henna_leaves() {
 	if (mission.henna_leaves_wired) {
 		return
@@ -567,8 +566,7 @@ function mission15_is_henna_request_tag(tag) {
 
 [es=event_mission_start, mission=mission15]
 function mission15_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_HYKSOS)
-	__image_request_pak(PACK_ENEMY_LIBIAN) // beduin sprites
+	__image_request_pak(PACK_ENEMY_LIBIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN) // favour
 	__image_request_pak(PACK_MASTABA)
 	__image_request_pak(PACK_STEPPED_PYRAMID)
@@ -577,7 +575,7 @@ function mission15_on_start(ev) {
 	empire.set_id(14)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_5_HYKSOS)
+	city.set_scenario_enemy_id(ENEMY_5_LIBIAN)
 
 	mission15_ensure_grain_kr_leaves()
 	mission15_ensure_limestone_leaves()
@@ -702,7 +700,7 @@ function mission15_event_i5_grain_recurring(ev) {
 	mission15_fire_request(3000 + 5 * 100 + ev.years_since_start, RESOURCE_GRAIN, 18, 18, 1025, 1026, 1027, 5, 0)
 }
 
-// Factual request close — pak i=30 Hyksos×12 after henna refuse/late (INVASION no-op).
+// Factual request close — pak i=30 Libyan×12 after henna refuse/late (INVASION no-op).
 // Leaf KR still via wired on_* tags. Tags = 3000+11*100+year (biennial).
 [es=event_request_cleared, mission=mission15]
 function mission15_on_request_cleared(ev) {
@@ -713,27 +711,27 @@ function mission15_on_request_cleared(ev) {
 	if (outcome != "refuse" && outcome != "late") {
 		return
 	}
-	log_info("akhenaten: mission 15 henna " + outcome + " → hyksos×12 tag=" + ev.tag_id, {ev:ev})
+	log_info("akhenaten: mission 15 henna " + outcome + " → libyan×12 tag=" + ev.tag_id, {ev:ev})
 	mission_raid_schedule(mission, mission15_raid_list(), "i30", 36)
 }
 
-// pak i=6 (recurring Bedouins, Libyan soldiers), i=7 -> i=8 <-> i=9 (Hyksos), i=10, i=30 (after a refused or late
+// pak i=6 (recurring Bedouins), i=7 -> i=8 <-> i=9 (Libyan), i=10, i=30 (after a refused or late
 // henna request, see mission15_on_request_cleared).
 function mission15_raid_list() {
-	var H = ENEMY_5_HYKSOS
+	var L = ENEMY_5_LIBIAN
 	var E = EVENT_INVADER_ENEMY
 	return [
-		{ key: "i6", invasion_id: 6, year: 6, month: 8, invader: EVENT_INVADER_BEDUINS, enemy: ENEMY_7_LIBIAN, amount: 10,
+		{ key: "i6", invasion_id: 6, year: 6, month: 8, invader: EVENT_INVADER_BEDUINS, enemy: ENEMY_13_BEDOUIN, amount: 10,
 			months_initial: 2, location: [2, -1, 1, 3], attack_target: EVENT_ATTACK_TARGET_RANDOM, recurring: true },
-		{ key: "i7", invasion_id: 7, year: 3, month: 11, invader: E, enemy: H, amount: 5, months_initial: 18,
+		{ key: "i7", invasion_id: 7, year: 3, month: 11, invader: E, enemy: L, amount: 5, months_initial: 18,
 			location: [1, -1, 1, 2], attack_target: EVENT_ATTACK_TARGET_FOOD, then: [{ key: "i8", delay: 43 }] },
-		{ key: "i8", invasion_id: 8, invader: E, enemy: H, amount: 6, months_initial: 24, location: [1, -1, 1, 2],
+		{ key: "i8", invasion_id: 8, invader: E, enemy: L, amount: 6, months_initial: 24, location: [1, -1, 1, 2],
 			attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS, then: [{ key: "i9", delay: 56 }] },
-		{ key: "i9", invasion_id: 9, invader: E, enemy: H, amount: 6, months_initial: 24, location: [1, -1, 1, 2],
+		{ key: "i9", invasion_id: 9, invader: E, enemy: L, amount: 6, months_initial: 24, location: [1, -1, 1, 2],
 			attack_target: EVENT_ATTACK_TARGET_FOOD, then: [{ key: "i8", delay: 43 }] },
-		{ key: "i10", invasion_id: 10, year: 20, month: 7, invader: E, enemy: H, amount: 11, months_initial: 24,
+		{ key: "i10", invasion_id: 10, year: 20, month: 7, invader: E, enemy: L, amount: 11, months_initial: 24,
 			location: [1, -1, 1, 2], attack_target: EVENT_ATTACK_TARGET_VAULTS },
-		{ key: "i30", invasion_id: 30, invader: E, enemy: H, amount: 12, months_initial: 30, location: [1, -1, 1, 2],
+		{ key: "i30", invasion_id: 30, invader: E, enemy: L, amount: 12, months_initial: 30, location: [1, -1, 1, 2],
 			attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS }
 	]
 }

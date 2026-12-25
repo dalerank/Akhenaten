@@ -7,14 +7,14 @@ log_info("akhenaten: mission 28 iken started")
 // Gods:      Osiris, Seth, Bast.
 // Monuments: large obelisk.
 // Trade:     nothing open at start; can open — Buhen, Kebet, Men-nefer, Sawu, Waset (all by sea),
-//            Dakhla Oasis, Farafra Oasis; opened by events — Byblos (y3m0), Kerma (after the Hittite
+//            Dakhla Oasis, Farafra Oasis; opened by events — Byblos (y3m0), Kerma (after the Kushite
 //            raid series), Sawu (linen delivered), Waset (weapons); display only — Kharga Oasis,
 //            Menat Khufu.
-// Enemies:   Bedouin raids (Libyan army), Hittite raids (some by sea), one Egyptian raid after a
+// Enemies:   Bedouin raids, Kushite raids (some by sea), one Egyptian raid after a
 //            refused request; Egyptian army (three waves of 40) if the kingdom rating falls to 0.
 // Timeline:  y0m2 request 6 game meat (sent: gift of 8 copper; refused: granite price rises);
 //            y0m9 Kebet buys less copper; y1m1 request 200 copper in one month — whatever the outcome,
-//            a Hittite raid series follows, each announced a few months after the previous one attacks:
+//            a Kushite raid series follows, each announced a few months after the previous one attacks:
 //            32 by sea with 5 warships (announced 6 months on, attacks 9 later), 64 (3, 12), 72 (3, 12),
 //            24 by sea with 6 warships (9, 9), 96 (2, 4); as the last attacks, kingdom +25 and the Kerma
 //            route opens; y1m8 request 1168 oil (sent: gift of 8 copper; refused: Egyptian raid 64
@@ -23,7 +23,7 @@ log_info("akhenaten: mission 28 iken started")
 //            yearly from y2m8 request 10 linen while none is open (sent: gift of 8 copper, Sawu route
 //            opens, Sawu buys more copper); y3m0 Byblos route opens; y7m7 request 15 weapons (sent or
 //            late: Waset route opens; refused: Sawu is besieged, loses its route, then reopens it);
-//            Hittite raid 12 by sea with 2 warships announced y10m7, attacks y10m11; Bedouin raids
+//            Kushite raid 12 by sea with 2 warships announced y10m7, attacks y10m11; Bedouin raids
 //            announced y12m9 64, y15m3 64, y20m10 64, y23m7 96, y27m0 96, attacking 6, 6, 4, 6, 4 months
 //            later.
 //
@@ -690,8 +690,7 @@ function mission28_ensure_shared_leaves() {
 
 [es=event_mission_start, mission=mission28]
 function mission28_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_HITTITE)
-	__image_request_pak(PACK_ENEMY_LIBIAN)
+	__image_request_pak(PACK_ENEMY_KUSHITE)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	__image_request_pak(PACK_OBELISK_EXTRA)
 	__image_request_pak(PACK_OBELISK_X5_A)
@@ -704,7 +703,7 @@ function mission28_on_start(ev) {
 	empire.set_id(13)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_4_HITTITE)
+	city.set_scenario_enemy_id(ENEMY_4_KUSHITE)
 	mission28_ensure_shared_leaves()
 }
 
@@ -774,39 +773,39 @@ function mission28_requests_and_events(ev) {
 	}
 }
 
-// pak i=6, 36..40: Bedouins (Libyan soldiers); i=7: Hittites by sea; i=5 after the oil refusal; i=18 -> 19 -> 21 ->
+// pak i=6, 36..40: Bedouins; i=7: Kushites by sea; i=5 after the oil refusal; i=18 -> 19 -> 21 ->
 // 22 -> 23 -> kingdom +25 (pak i=25), each chained as the previous one attacks, after the copper request i=16.
 function mission28_raid_list() {
-	var H = ENEMY_4_HITTITE
-	var L = ENEMY_7_LIBIAN
+	var K = ENEMY_4_KUSHITE
+	var D = ENEMY_13_BEDOUIN
 	var E = EVENT_INVADER_ENEMY
 	var B = EVENT_INVADER_BEDUINS
 	return [
-		{ key: "i6", invasion_id: 6, year: 2, month: 8, invader: B, enemy: L, amount: 12, months_initial: 6,
+		{ key: "i6", invasion_id: 6, year: 2, month: 8, invader: B, enemy: D, amount: 12, months_initial: 6,
 			location: [3, 3, -1, -1], attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i7", invasion_id: 7, year: 10, month: 7, invader: E, enemy: H, amount: 12, months_initial: 4,
+		{ key: "i7", invasion_id: 7, year: 10, month: 7, invader: E, enemy: K, amount: 12, months_initial: 4,
 			location: [9, 9, -1, -1], warships: 2, attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i36", invasion_id: 36, year: 12, month: 9, invader: B, enemy: L, amount: 64, months_initial: 6,
+		{ key: "i36", invasion_id: 36, year: 12, month: 9, invader: B, enemy: D, amount: 64, months_initial: 6,
 			location: [7, -1, 1, 8], attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i37", invasion_id: 37, year: 15, month: 3, invader: B, enemy: L, amount: 64, months_initial: 6,
+		{ key: "i37", invasion_id: 37, year: 15, month: 3, invader: B, enemy: D, amount: 64, months_initial: 6,
 			location: [2, -1, 1, 8], attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i38", invasion_id: 38, year: 20, month: 10, invader: B, enemy: L, amount: 64, months_initial: 4,
+		{ key: "i38", invasion_id: 38, year: 20, month: 10, invader: B, enemy: D, amount: 64, months_initial: 4,
 			location: [7, -1, 1, 8], attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i39", invasion_id: 39, year: 23, month: 7, invader: B, enemy: L, amount: 96, months_initial: 6,
+		{ key: "i39", invasion_id: 39, year: 23, month: 7, invader: B, enemy: D, amount: 96, months_initial: 6,
 			location: [6, -1, 1, 8], attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i40", invasion_id: 40, year: 27, month: 0, invader: B, enemy: L, amount: 96, months_initial: 4,
+		{ key: "i40", invasion_id: 40, year: 27, month: 0, invader: B, enemy: D, amount: 96, months_initial: 4,
 			location: [4, -1, 1, 8], attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i5", invasion_id: 5, invader: EVENT_INVADER_EGYPT, enemy: ENEMY_3_EGYPTIAN, amount: 64, months_initial: 6,
+		{ key: "i5", invasion_id: 5, invader: EVENT_INVADER_EGYPT, enemy: ENEMY_12_EGYPTIAN, amount: 64, months_initial: 6,
 			location: [4, 4, -1, -1], attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS },
-		{ key: "i18", invasion_id: 18, invader: E, enemy: H, amount: 32, months_initial: 9, location: [9, 9, -1, -1],
+		{ key: "i18", invasion_id: 18, invader: E, enemy: K, amount: 32, months_initial: 9, location: [9, 9, -1, -1],
 			warships: 5, attack_target: EVENT_ATTACK_TARGET_RANDOM, then: [{ key: "i19", delay: 3 }] },
-		{ key: "i19", invasion_id: 19, invader: E, enemy: H, amount: 64, months_initial: 12, location: [2, -1, 1, 3],
+		{ key: "i19", invasion_id: 19, invader: E, enemy: K, amount: 64, months_initial: 12, location: [2, -1, 1, 3],
 			attack_target: EVENT_ATTACK_TARGET_FOOD, then: [{ key: "i21", delay: 3 }] },
-		{ key: "i21", invasion_id: 21, invader: E, enemy: H, amount: 72, months_initial: 12, location: [3, 3, -1, -1],
+		{ key: "i21", invasion_id: 21, invader: E, enemy: K, amount: 72, months_initial: 12, location: [3, 3, -1, -1],
 			attack_target: EVENT_ATTACK_TARGET_TROOPS, then: [{ key: "i22", delay: 9 }] },
-		{ key: "i22", invasion_id: 22, invader: E, enemy: H, amount: 24, months_initial: 9, location: [9, 9, -1, -1],
+		{ key: "i22", invasion_id: 22, invader: E, enemy: K, amount: 24, months_initial: 9, location: [9, 9, -1, -1],
 			warships: 6, attack_target: EVENT_ATTACK_TARGET_FOOD, then: [{ key: "i23", delay: 2 }] },
-		{ key: "i23", invasion_id: 23, invader: E, enemy: H, amount: 96, months_initial: 4, location: [3, 3, -1, -1],
+		{ key: "i23", invasion_id: 23, invader: E, enemy: K, amount: 96, months_initial: 4, location: [3, 3, -1, -1],
 			attack_target: EVENT_ATTACK_TARGET_RANDOM, chain_tag: 1025 }
 	]
 }

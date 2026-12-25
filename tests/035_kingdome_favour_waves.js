@@ -36,7 +36,7 @@ function run_test() {
     // size 50 → even very-easy (40%) yields adjusted ≥ 10 → n3 ≥ 1 mounted.
     var seq1 = city.start_foreign_army_invasion({
         mode: ATTACK_TYPE_ENEMIES,
-        enemy: ENEMY_3_EGYPTIAN,
+        enemy: ENEMY_12_EGYPTIAN,
         kind: INVASION_KIND_KINGDOME,
         size: 50,
         invasion_id: 26,
@@ -78,7 +78,7 @@ function run_test() {
 
     var seq2 = city.start_foreign_army_invasion({
         mode: ATTACK_TYPE_ENEMIES,
-        enemy: ENEMY_3_EGYPTIAN,
+        enemy: ENEMY_12_EGYPTIAN,
         kind: INVASION_KIND_KINGDOME,
         size: 20,
         invasion_id: 27,

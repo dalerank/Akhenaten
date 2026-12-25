@@ -8,7 +8,7 @@ log_info("akhenaten: mission 8 selima started")
 // Monuments: none.
 // Trade:     can open — Men-nefer, Timna, Behdet, Abedju, Kerma (all by land); Men-nefer also opens when a
 //            troops request is answered; display only — Byblos, Kyrene, Nekhen, Nubt.
-// Enemies:   Hyksos raids by land, aimed at your troops; Pharaoh's army (63, rolled 40-75) if the kingdom
+// Enemies:   Libyan raids by land, aimed at your troops; Pharaoh's army (63, rolled 40-75) if the kingdom
 //            rating falls to 0.
 // Timeline:  y0m2 luxury goods get cheaper; from y1, every 2 years, request 2 luxury goods in 4 months
 //            (late: Kerma under siege, then a request for 4 troops); raid 9 announced y2m4, attacks y3m4
@@ -384,7 +384,7 @@ mission8 { // Selima — The Road to Africa
 
 [es=event_mission_start, mission=mission8]
 function mission8_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_HYKSOS)
+	__image_request_pak(PACK_ENEMY_LIBIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	__image_request_pak(PACK_TEMPLE_SETH)
 	mission_show_start_message(mission, "message_the_finer_things_tutorial")
@@ -413,7 +413,7 @@ function mission8_luxury_price_decrease(ev) {
 }
 
 // pak: luxury_goods 2 / 4mo from y1m0, trigger=recurring — re-request every 2 years.
-// ok→+10; refuse→−19; late→KR+2→Kerma siege→troops×4 (pak late=i=9→i=1→i=19, same as Hyksos×22 wipe).
+// ok→+10; refuse→−19; late→KR+2→Kerma siege→troops×4 (pak late=i=9→i=1→i=19, same as Libyan×22 wipe).
 [es=event_advance_month, mission=mission8]
 function mission8_pharaoh_request_luxury(ev) {
 	var next_year = 1 + mission.pharaoh_luxury_request_count * 2
@@ -566,7 +566,7 @@ function mission8_wage_increase(ev) {
 	}).execute()
 }
 
-// pak i=19: troops×4 / 16mo. From Hyksos×22 wipe / luxury late (i=9→i=1→i=19).
+// pak i=19: troops×4 / 16mo. From Libyan×22 wipe / luxury late (i=9→i=1→i=19).
 // subtype=2 distant_battle. ok→MESSAGE→NEW_TRADE(Men-nefer)→KR+2; refuse→lost→KR−2; late→lost.
 // as_chain_child=true → ONLY_VIA_EVENT template (luxury late siege); else ONCE+execute.
 function mission8_ensure_troops_request_4(as_chain_child) {
@@ -660,14 +660,14 @@ function mission8_luxury_demand_increase(ev) {
 	}).execute()
 }
 
-// pak i=5 (recurring) and i=25: Hyksos raids aimed at your troops. As they attack, on_completed: kingdom +2
+// pak i=5 (recurring) and i=25: Libyan raids aimed at your troops. As they attack, on_completed: kingdom +2
 // (pak i=11) for i=5; kingdom +2, Kerma under siege, then the 4-troops request (pak i=9 -> i=1 -> i=19) for i=25.
 function mission8_raid_list() {
 	return [
-		{ key: "i5", invasion_id: 5, year: 2, month: 4, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_5_HYKSOS, amount: 9,
+		{ key: "i5", invasion_id: 5, year: 2, month: 4, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_5_LIBIAN, amount: 9,
 			months_initial: 12, location: [2, 2, -1, -1], attack_target: EVENT_ATTACK_TARGET_TROOPS, recurring: true,
 			chain_event: { tag_id: 1011, type: EVENT_TYPE_REPUTATION_INCREASE, amount: 2 } },
-		{ key: "i25", invasion_id: 25, year: 7, month: 0, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_5_HYKSOS, amount: 22,
+		{ key: "i25", invasion_id: 25, year: 7, month: 0, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_5_LIBIAN, amount: 22,
 			months_initial: 4, location: [2, 2, -1, -1], attack_target: EVENT_ATTACK_TARGET_TROOPS,
 			on_attack: mission8_raid_i25_chain }
 	]

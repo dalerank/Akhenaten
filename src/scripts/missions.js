@@ -274,7 +274,7 @@ function mission_start_raid(config, raid, location) {
 		opts.via_sea = 1
 		opts.sea_point = location - 9
 		opts.warships = raid.warships || 0
-	} else if (raid.enemy != ENEMY_9_PERSIAN) {
+	} else if (raid.enemy != ENEMY_11_PERSIAN) {
 		var tile = mission_raid_land_tile(config, location)
 		opts.tilex = tile[0]
 		opts.tiley = tile[1]

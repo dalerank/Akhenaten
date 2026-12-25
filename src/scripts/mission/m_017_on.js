@@ -10,7 +10,7 @@ log_info("akhenaten: mission 17 on started")
 // Trade:     nothing open at start; can open — Iunet, Saqqara, Dahshur, Meidum (all by sea); display
 //            only — Men-nefer, Bahariya Oasis, Buhen, Byblos, Kerma, Kyrene, Nekhen, Selima Oasis.
 // Enemies:   no raids; Pharaoh's army (five armies of 20) if the kingdom rating falls to 0.
-//            The scenario enemy is set to Hittite, but no Hittite army is sent.
+//            The scenario enemy is set to Kushite, but no Kushite army is sent.
 // Timeline:  y3m2 Dahshur buys more limestone; from y3m5 a city asks for 25 limestone once a year (not
 //            while the last ask is open; refused: Kyrene loses its trade route); every m7 from y4 a
 //            perfect flood, followed by Pharaoh asking for 9 game meat; y7m9 clay pits flood (8%);
@@ -556,7 +556,7 @@ function mission17_ensure_gamemeat_leaves() {
 
 [es=event_mission_start, mission=mission17]
 function mission17_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_HITTITE)
+	__image_request_pak(PACK_ENEMY_KUSHITE)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	__image_request_pak(PACK_MASTABA)
 	__image_request_pak(PACK_TEMPLE_BAST)
@@ -564,7 +564,7 @@ function mission17_on_start(ev) {
 	empire.set_id(1)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_4_HITTITE)
+	city.set_scenario_enemy_id(ENEMY_4_KUSHITE)
 
 	mission17_ensure_limestone_leaves()
 	mission17_ensure_gamemeat_leaves()

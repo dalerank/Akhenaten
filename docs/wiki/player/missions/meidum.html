@@ -335,7 +335,7 @@
 
       <!-- ─── Scripted events ───────────────────────────────── -->
       <h2 id="events">Scripted events</h2>
-      <p>Full empire redefine + event schedule verified against original campaign scenario 12 (2026-07-25 dump). Empire id <strong>1</strong>. Scenario enemy is <strong>Hyksos</strong> (<code>ENEMY_5_HYKSOS</code>) — not Libyan. Favour-KR Pharaoh army size <strong>25</strong>, with a chained second wave of <strong>60</strong> (<code>BY_FAVOUR</code> events in <code>events[]</code>, pak i=71→72). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>events[]</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months_initial</code>, then the attack; the chained wave attacks together with it. It is called off if the rating reaches 15 before the attack, and can come again 12 months later. Timed raids are still proxied in JS until B2-migrate.</p>
+      <p>Full empire redefine + event schedule verified against original campaign scenario 12 (2026-07-25 dump). Empire id <strong>1</strong>. Scenario enemy is <strong>Libyan</strong> (<code>ENEMY_5_LIBIAN</code>). Favour-KR Pharaoh army size <strong>25</strong>, with a chained second wave of <strong>60</strong> (<code>BY_FAVOUR</code> events in <code>events[]</code>, pak i=71→72). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>events[]</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months_initial</code>, then the attack; the chained wave attacks together with it. It is called off if the rating reaches 15 before the attack, and can come again 12 months later. Timed raids are still proxied in JS until B2-migrate.</p>
 
       <div class="tutorial-step">
         <span class="step-tag">Year 3 · month 4</span>
@@ -351,7 +351,7 @@
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Year 7+ · month 6</span>
-        <span><strong>Hyksos raid</strong>, size <strong>17</strong>, recurring roughly yearly for as long as no enemy formation remains on the map. Pharaoh's favour separately sends an army of 25 (with a chained 60) if the kingdom rating hits 0.</span>
+        <span><strong>Libyan raid</strong>, size <strong>17</strong>, recurring roughly yearly for as long as no enemy formation remains on the map. Pharaoh's favour separately sends an army of 25 (with a chained 60) if the kingdom rating hits 0.</span>
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Year 8+ · month 1</span>
@@ -384,8 +384,8 @@
       <h3>Phase 2 — The necropolis</h3>
       <p>Lay out the small stepped pyramid and the stepped pyramid complex early — they take years to finish. Stone Quarries plus a Work Camp and the Stonemasons' Guild drive construction; the Carpenters' and Bricklayers' Guilds are needed for the early phases. Keep a dedicated Storage Yard for plain stone next to the sites. Mastabas for the nobles can be added alongside — they contribute a little to the monument rating but are not required for the goal. The complex needs a clear causeway path to water (temples not built yet).</p>
 
-      <h3>Phase 3 — Defense against the Hyksos</h3>
-      <p>Starting around year 7, Hyksos raiders (not Libyans) land near the pak invasion point at roughly tile [114, 79] and return each year once the previous force is cleared. Build a Recruiter and Weaponsmith in advance and keep one company of infantry and one of archers ready; a Transport Wharf and warships help intercept along the river. Pharaoh's favour can also send a Pharaoh-aligned army of 25 (with a chained 60) if the kingdom rating hits 0, so a healthy KR is part of your defense plan too.</p>
+      <h3>Phase 3 — Defense against the Libyans</h3>
+      <p>Starting around year 7, Libyan raiders land near the pak invasion point at roughly tile [114, 79] and return each year once the previous force is cleared. Build a Recruiter and Weaponsmith in advance and keep one company of infantry and one of archers ready; a Transport Wharf and warships help intercept along the river. Pharaoh's favour can also send a Pharaoh-aligned army of 25 (with a chained 60) if the kingdom rating hits 0, so a healthy KR is part of your defense plan too.</p>
 
       <h3>Phase 4 — Culture and prosperity</h3>
       <p>Culture 25 needs schools, libraries, temples, and entertainment coverage; prosperity 25 needs housing beyond the basic levels — import gems from Serabit Khadim, craft jewelry, and let the luxury goods raise home values. Hold festivals for Osiris and Ptah to keep the gods content while the pyramids consume the city's labor.</p>
@@ -475,11 +475,11 @@
         <details>
           <summary>Event handlers — all functions in <code>m_012_meidum.js</code></summary>
           <div class="details-body">
-            <p>Handlers fire only while <code>mission=mission12</code> is active. Raids use the JS API <code>city.start_foreign_army_invasion</code> with <code>ENEMY_5_HYKSOS</code>; native <code>EVENT_TYPE_INVASION</code> awaits B2 / B2-migrate. Every pak event index (<code>i=0…70</code>) that isn't skipped junk gets its own <code>event_advance_month</code> handler, gated by a once-flag or a per-year "last fired" guard for recurring roots — rather than list all ~40 of them individually, they group into:</p>
+            <p>Handlers fire only while <code>mission=mission12</code> is active. Raids use the JS API <code>city.start_foreign_army_invasion</code> with <code>ENEMY_5_LIBIAN</code>; native <code>EVENT_TYPE_INVASION</code> awaits B2 / B2-migrate. Every pak event index (<code>i=0…70</code>) that isn't skipped junk gets its own <code>event_advance_month</code> handler, gated by a once-flag or a per-year "last fired" guard for recurring roots — rather than list all ~40 of them individually, they group into:</p>
             <ul class="event-list">
               <li>
                 <span class="ev-name">event_mission_start</span>
-                <span class="ev-desc">Start message; <code>empire.set_id(1)</code>; <code>city.set_scenario_enemy_id(ENEMY_5_HYKSOS)</code>; wires every dormant chain leaf up front.</span>
+                <span class="ev-desc">Start message; <code>empire.set_id(1)</code>; <code>city.set_scenario_enemy_id(ENEMY_5_LIBIAN)</code>; wires every dormant chain leaf up front.</span>
                 <span class="ev-fn">mission12_on_start</span>
               </li>
               <li>
@@ -498,9 +498,9 @@
                 <span class="ev-fn">mission12_event_i&lt;n&gt;_*_recurring</span>
               </li>
               <li>
-                <span class="ev-name">Hyksos raid + Pharaoh favour</span>
-                <span class="ev-desc">Recurring size-17 Hyksos raid from y7m6+, gated on <code>city.num_enemy_formations == 0</code> so it re-arms once the map is clear; the size-25 Pharaoh favour army and its size-60 chained wave are <code>events[]</code> entries the engine sends at Kingdom rating 0.</span>
-                <span class="ev-fn">mission12_event_i70_hyksos_invasion_recurring</span>
+                <span class="ev-name">Libyan raid + Pharaoh favour</span>
+                <span class="ev-desc">Recurring size-17 Libyan raid from y7m6+, gated on <code>city.num_enemy_formations == 0</code> so it re-arms once the map is clear; the size-25 Pharaoh favour army and its size-60 chained wave are <code>events[]</code> entries the engine sends at Kingdom rating 0.</span>
+                <span class="ev-fn">mission12_raid_list</span>
               </li>
             </ul>
           </div>

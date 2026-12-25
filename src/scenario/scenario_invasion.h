@@ -53,7 +53,7 @@ struct event_invasion_warning {
 
 struct invasion_opts_t {
     e_attack_faction mode = ATTACK_TYPE_ENEMIES;
-    e_enemy_type enemy_type = ENEMY_0_BARBARIAN;
+    e_enemy_type enemy_type = ENEMY_14_BARBARIAN;
     e_invasion_spawn_kind kind = INVASION_KIND_FOREIGN;
     int size = 0;
     int invasion_id = 0;

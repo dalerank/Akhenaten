@@ -1,4 +1,4 @@
-// B14: ONLY_VIA leaf stays a template — second via re-fires (Iunet 1011 pottery/Hittite×48).
+// B14: ONLY_VIA leaf stays a template — second via re-fires (Iunet 1011 pottery/Kushite×48).
 // Markers:
 //   [test-marker] shared_leaf_kr_twice_ok
 //   [test-marker] shared_leaf_iunet_1011_twice_ok

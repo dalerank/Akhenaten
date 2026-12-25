@@ -10,7 +10,7 @@ log_info("akhenaten: mission 26 menat khufu started")
 // Trade:     nothing open at start; can open — Waset (by sea), Men-nefer (by sea), Dakhla Oasis;
 //            display only — Buhen, Byblos, Dunqul Oasis, Henen-nesw, Jericho, Kebet, Kerma, Kharga Oasis.
 // Enemies:   no timed raids; Pharaoh's army (40, then 40 more) if the kingdom rating falls to 0. The
-//            scenario enemy is set to Kushite, but no Kushite army is sent.
+//            scenario enemy is set to Nubian, but no Nubian army is sent.
 // Timeline:  y1m2 request 11 pomegranates; y2m9 request 20 figs; y4m0 request 20 pomegranates;
 //            y6m6 request 24 figs; y11m11 request 7 pomegranates; y12m0 Dakhla Oasis buys more linen;
 //            y14m2 request 19 pomegranates; y18m6 request 11 pomegranates; y21m9 request 24 pomegranates.
@@ -564,7 +564,7 @@ function mission26_ensure_all_leaves() {
 
 [es=event_mission_start, mission=mission26]
 function mission26_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_KUSHITE)
+	__image_request_pak(PACK_ENEMY_NUBIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	__image_request_pak(PACK_OBELISK_EXTRA)
 	__image_request_pak(PACK_OBELISK_X3_A)
@@ -575,7 +575,7 @@ function mission26_on_start(ev) {
 	empire.set_id(1)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_6_KUSHITE)
+	city.set_scenario_enemy_id(ENEMY_6_NUBIAN)
 	mission26_ensure_all_leaves()
 }
 

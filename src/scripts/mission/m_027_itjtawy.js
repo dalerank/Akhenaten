@@ -12,7 +12,7 @@ log_info("akhenaten: mission 27 itjtawy started")
 //            Menat Khufu; opened by events — Kerma (7 pottery delivered); display only — Kharga Oasis,
 //            Waset, Kebet.
 // Enemies:   Egyptian raids only after a refused request; Egyptian army (50, then 50 more) if the
-//            kingdom rating falls to 0. The scenario enemy is set to Libyan, but no Libyan army is sent.
+//            kingdom rating falls to 0. The scenario enemy is set to Canaanite, but no Canaanite army is sent.
 // Timeline:  y2m2 request 7 pottery (delivered: Kerma route opens); y2m7 request 9 meat (refused:
 //            raid 8 announced 5 months later, attacking 5 months after that, kingdom -10 as it attacks);
 //            y2m10 request 2 meat; y5m4 request 13 bricks (refused: raid 9 announced 7 months later,
@@ -639,13 +639,13 @@ function mission27_ensure_all_leaves() {
 
 [es=event_mission_start, mission=mission27]
 function mission27_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_LIBIAN)
+	__image_request_pak(PACK_ENEMY_CANAANITE)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	mission_show_start_message(mission, "message_mission_itjtawy")
 	empire.set_id(1)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_7_LIBIAN)
+	city.set_scenario_enemy_id(ENEMY_7_CANAANITE)
 	mission27_ensure_all_leaves()
 }
 
@@ -766,7 +766,7 @@ function mission27_requests_and_events(ev) {
 // pak i=3 / i=22 / i=76: the Egyptian raids of the refused meat / bricks / limestone requests (tags 2000 / 2017 /
 // 2070), due their time.year months on; as they attack, pak i=5 / i=23 / i=77.
 function mission27_raid_list() {
-	var G = ENEMY_3_EGYPTIAN
+	var G = ENEMY_12_EGYPTIAN
 	var E = EVENT_INVADER_EGYPT
 	return [
 		{ key: "i3", invasion_id: 3, invader: E, enemy: G, amount: 8, months_initial: 5, location: [2, -1, 1, 5],

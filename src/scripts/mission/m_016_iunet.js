@@ -9,20 +9,19 @@ log_info("akhenaten: mission 16 iunet started")
 // Trade:     nothing open at start; can open — Buhen, Selima Oasis, Dahshur (by sea), Kerma (by sea),
 //            Byblos (by sea); opened by events — Men-nefer (4 fish delivered), Abu (2 meat delivered);
 //            display only — Bahariya Oasis, Kyrene, Nekhen, Saqqara.
-// Enemies:   Hittite raids, all by sea; an Egyptian army by sea if the limestone request is refused;
+// Enemies:   Kushite raids, all by sea; an Egyptian army by sea if the limestone request is refused;
 //            Pharaoh's army (15, then 45, 30 and 30) if the kingdom rating falls to 0.
-// Timeline:  y1m0 Pharaoh asks for 4 fish (delivered: Men-nefer route opens); one Hittite warship with no
+// Timeline:  y1m0 Pharaoh asks for 4 fish (delivered: Men-nefer route opens); one Kushite warship with no
 //            soldiers announced y2m7, attacks y3m4; y3m2 request 2 meat (delivered: Abu route opens);
-//            Hittite raid 10 with 2 warships announced y4m0, attacks y4m9; y4m1 clay pits flood (7%);
-//            y5m2 request 15 pottery; Hittite raid 20 with 4 warships announced y5m10, attacks y6m7;
-//            Hittite raid 32 with 5 warships announced y8m0, attacks y9m0; y10m5 Pharaoh asks for 15
+//            Kushite raid 10 with 2 warships announced y4m0, attacks y4m9; y4m1 clay pits flood (7%);
+//            y5m2 request 15 pottery; Kushite raid 20 with 4 warships announced y5m10, attacks y6m7;
+//            Kushite raid 32 with 5 warships announced y8m0, attacks y9m0; y10m5 Pharaoh asks for 15
 //            limestone (delivered: gift of 15 meat; refused: kingdom -40, and an Egyptian raid 24 with
-//            6 warships announced 2 months later, attacking 2 months after that); Hittite raid 48 with
+//            6 warships announced 2 months later, attacking 2 months after that); Kushite raid 48 with
 //            8 warships announced y16m10, attacks y18m4 (kingdom +10 as it attacks).
 //
 // Notes for developers:
-// - The briefing speaks of Kushites, but the original scenario enemy is Hittite and the code keeps it.
-// - Hittite raids sail from sea point 0, the Egyptian raid from sea point 1 (original locations 9 / 10).
+// - Kushite raids sail from sea point 0, the Egyptian raid from sea point 1 (original locations 9 / 10).
 // - The late meat / pottery outcome (pak i=7, kingdom -5) points at the calendar raid i=8, which is not a
 //   chain-only event, so as in OG it sends no raid.
 // - Raids follow the OG invasion cycle (missions.js mission_raids_month): warnings from the event's month,
@@ -569,9 +568,9 @@ function mission16_ensure_fish_leaves() {
 		EVENT_SUBTYPE_NEW_TRADE_ROUTE, "Men-nefer")
 }
 
-// pak i=4 meat: ok→5 KR+10 →6 NEW_TRADE; late→7 KR−5→8 hittite×10; refuse→2.
+// pak i=4 meat: ok→5 KR+10 →6 NEW_TRADE; late→7 KR−5→8 kushite×10; refuse→2.
 // pak i=6 city=Iunet junk → remap Abu (egyptian + route 4).
-// i=7→i=8 INVASION no-op — JS hittite via event_request_cleared (late) + calendar i=8.
+// i=7→i=8 INVASION no-op — JS kushite via event_request_cleared (late) + calendar i=8.
 function mission16_ensure_meat_leaves() {
 	if (mission.meat_leaves_wired) {
 		return
@@ -610,7 +609,7 @@ function mission16_ensure_limestone_leaves() {
 
 [es=event_mission_start, mission=mission16]
 function mission16_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_HITTITE)
+	__image_request_pak(PACK_ENEMY_KUSHITE)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	__image_request_pak(PACK_MASTABA)
 	__image_request_pak(PACK_TEMPLE_BAST)
@@ -618,7 +617,7 @@ function mission16_on_start(ev) {
 	empire.set_id(1)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_4_HITTITE)
+	city.set_scenario_enemy_id(ENEMY_4_KUSHITE)
 
 	mission16_ensure_shared_kr_leaves()
 	mission16_ensure_fish_leaves()
@@ -643,7 +642,7 @@ function mission16_event_i0_fish(ev) {
 	mission16_fire_request(2000, RESOURCE_FISH, 4, 12, 1001, 1002, 1002, 3, 1)
 }
 
-// pak i=4: meat×2 / 12mo once y3m2. ok→KR+10; refuse→KR−10; late→KR−5→hittite×10.
+// pak i=4: meat×2 / 12mo once y3m2. ok→KR+10; refuse→KR−10; late→KR−5→kushite×10.
 [es=event_advance_month, mission=mission16]
 function mission16_event_i4_meat(ev) {
 	if (mission.event4_meat_done) {
@@ -711,23 +710,23 @@ function mission16_event_i14_limestone(ev) {
 	mission16_fire_request(2014, RESOURCE_LIMESTONE, 15, 12, 1015, 1018, 1002, 4, 1)
 }
 
-// pak i=3, 8, 12, 13, 17: Hittite raids by sea; i=17 brings kingdom +10 (pak i=11) as it attacks. pak i=16:
+// pak i=3, 8, 12, 13, 17: Kushite raids by sea; i=17 brings kingdom +10 (pak i=11) as it attacks. pak i=16:
 // the Egyptian raid after the limestone refusal (see mission16_on_request_cleared).
 function mission16_raid_list() {
-	var H = ENEMY_4_HITTITE
+	var K = ENEMY_4_KUSHITE
 	var E = EVENT_INVADER_ENEMY
 	return [
-		{ key: "i3", invasion_id: 3, year: 2, month: 7, invader: E, enemy: H, amount: 0, months_initial: 9,
+		{ key: "i3", invasion_id: 3, year: 2, month: 7, invader: E, enemy: K, amount: 0, months_initial: 9,
 			location: [9, 9, -1, -1], warships: 1, attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i8", invasion_id: 8, year: 4, month: 0, invader: E, enemy: H, amount: 10, months_initial: 9,
+		{ key: "i8", invasion_id: 8, year: 4, month: 0, invader: E, enemy: K, amount: 10, months_initial: 9,
 			location: [9, 9, -1, -1], warships: 2, attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i12", invasion_id: 12, year: 5, month: 10, invader: E, enemy: H, amount: 20, months_initial: 9,
+		{ key: "i12", invasion_id: 12, year: 5, month: 10, invader: E, enemy: K, amount: 20, months_initial: 9,
 			location: [9, 9, -1, -1], warships: 4, attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i13", invasion_id: 13, year: 8, month: 0, invader: E, enemy: H, amount: 32, months_initial: 12,
+		{ key: "i13", invasion_id: 13, year: 8, month: 0, invader: E, enemy: K, amount: 32, months_initial: 12,
 			location: [9, 9, -1, -1], warships: 5, attack_target: EVENT_ATTACK_TARGET_FOOD },
-		{ key: "i17", invasion_id: 17, year: 16, month: 10, invader: E, enemy: H, amount: 48, months_initial: 18,
+		{ key: "i17", invasion_id: 17, year: 16, month: 10, invader: E, enemy: K, amount: 48, months_initial: 18,
 			location: [9, 9, -1, -1], warships: 8, attack_target: EVENT_ATTACK_TARGET_FOOD, on_attack: mission16_raid_i17_chain },
-		{ key: "i16", invasion_id: 16, invader: EVENT_INVADER_EGYPT, enemy: ENEMY_3_EGYPTIAN, amount: 24, months_initial: 2,
+		{ key: "i16", invasion_id: 16, invader: EVENT_INVADER_EGYPT, enemy: ENEMY_12_EGYPTIAN, amount: 24, months_initial: 2,
 			location: [10, 10, -1, -1], warships: 6, attack_target: EVENT_ATTACK_TARGET_FOOD }
 	]
 }

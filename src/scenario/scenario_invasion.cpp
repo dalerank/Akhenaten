@@ -79,7 +79,7 @@ declare_console_command_p(start_invasion) {
     opts.want_destroy = args.next_int(0);
     opts.via_sea = args.next_int(0) != 0;
     opts.warships = opts.size / 4;
-    opts.kind = (opts.enemy_type == ENEMY_3_EGYPTIAN) ? INVASION_KIND_PHARAOH : INVASION_KIND_FOREIGN;
+    opts.kind = (opts.enemy_type == ENEMY_12_EGYPTIAN) ? INVASION_KIND_PHARAOH : INVASION_KIND_FOREIGN;
 
     invasions().start(opts);
 
@@ -89,7 +89,7 @@ declare_console_command_p(start_invasion) {
 declare_console_command_p(start_invasion_fast) {
     invasion_opts_t opts;
     opts.mode = ATTACK_TYPE_ENEMIES;
-    opts.enemy_type = ENEMY_0_BARBARIAN; // 0 type, 1 kingdome, 2 seth natives
+    opts.enemy_type = ENEMY_14_BARBARIAN; // 0 type, 1 kingdome, 2 seth natives
     opts.size = 10;
     opts.attack_type = FORMATION_ATTACK_FOOD_CHAIN;
     opts.invasion_point = tile2i::invalid;
@@ -111,6 +111,7 @@ enemy_properties_t DAS_CONFIG_TABLE(enemy_hittite);
 enemy_properties_t DAS_CONFIG_TABLE(enemy_hyksos);
 enemy_properties_t DAS_CONFIG_TABLE(enemy_kushite);
 enemy_properties_t DAS_CONFIG_TABLE(enemy_libian);
+enemy_properties_t DAS_CONFIG_TABLE(enemy_mitani);
 enemy_properties_t DAS_CONFIG_TABLE(enemy_nubian);
 enemy_properties_t DAS_CONFIG_TABLE(enemy_persian);
 enemy_properties_t DAS_CONFIG_TABLE(enemy_phoenician);
@@ -119,20 +120,21 @@ enemy_properties_t DAS_CONFIG_TABLE(enemy_seapeople);
 enemy_properties_t DAS_CONFIG_TABLE(enemy_bedouin);
 
 std::array<enemy_properties_t*, ENEMY_COUNT> g_enemy_properties = {
-  &enemy_barbarian,
-  &enemy_assyrian,
-  &enemy_canaanite,
-  &enemy_egyptian,
-  &enemy_hittite,
   &enemy_hyksos,
+  &enemy_seapeople,
+  &enemy_hittite,
+  &enemy_mitani,
   &enemy_kushite,
   &enemy_libian,
   &enemy_nubian,
-  &enemy_persian,
-  &enemy_phoenician,
+  &enemy_canaanite,
+  &enemy_assyrian,
   &enemy_roman,
-  &enemy_seapeople,
+  &enemy_phoenician,
+  &enemy_persian,
+  &enemy_egyptian,
   &enemy_bedouin,
+  &enemy_barbarian,
 };
 
 // The favour army uses figure IDs 55–57 instead of egyptian proxy types.
@@ -676,7 +678,7 @@ tile2i invasions_t::launch_by_sea(invasion_opts_t& opts) {
     }
     const int orientation = invasion_orientation(sea_spawn);
 
-    const bool egyptian = opts.enemy_type == ENEMY_3_EGYPTIAN;
+    const bool egyptian = opts.enemy_type == ENEMY_12_EGYPTIAN;
     const e_figure_type warship_type = enemy_warship_type_for(opts.enemy_type);
     const auto& warship_rules = enemy_warship_rules;
     for (int i = 0; i < opts.warships; i++) {
@@ -750,7 +752,7 @@ tile2i invasions_t::launch(invasion_opts_t& opts) {
     tile2i invasion_tile;
     if (opts.invasion_point.valid()) {
         invasion_tile = opts.invasion_point;
-    } else if (opts.enemy_type == ENEMY_9_PERSIAN) {
+    } else if (opts.enemy_type == ENEMY_11_PERSIAN) {
         invasion_tile = scenario().map.entry_point;
     } else {
         auto& lands = scenario().invasion_points_land;
@@ -852,10 +854,10 @@ void invasions_t::process() {
                 // opts.invasion_point = scenario().invasions[warning.invasion_id].from;
                 opts.attack_type = scenario().invasions[warning.invasion_id].attack_type;
                 opts.invasion_id = warning.invasion_id;
-                opts.kind = (enemy_id == ENEMY_3_EGYPTIAN) ? INVASION_KIND_PHARAOH : INVASION_KIND_FOREIGN;
+                opts.kind = (enemy_id == ENEMY_12_EGYPTIAN) ? INVASION_KIND_PHARAOH : INVASION_KIND_FOREIGN;
                 tile2i invasion_tile = launch(opts);
                 if (invasion_tile.valid()) {
-                    const bool egyptian = (enemy_id == ENEMY_3_EGYPTIAN);
+                    const bool egyptian = (enemy_id == ENEMY_12_EGYPTIAN);
                     emit_local_invasion_attack_message(
                       egyptian ? "message_legion_attacks" : "message_barbarians_attack", last_internal_invasion_id,
                       invasion_tile.grid_offset());
@@ -863,7 +865,7 @@ void invasions_t::process() {
             }
             if (scenario().invasions[warning.invasion_id].type == INVASION_TYPE_KNGDOME) {
                 invasion_opts_t opts;
-                opts.enemy_type = ENEMY_3_EGYPTIAN;
+                opts.enemy_type = ENEMY_12_EGYPTIAN;
                 opts.size = scenario().invasions[warning.invasion_id].amount;
                 // opts.invasion_point = scenario().invasions[warning.invasion_id].from;
                 opts.attack_type = scenario().invasions[warning.invasion_id].attack_type;
@@ -886,7 +888,7 @@ void invasions_t::process() {
             if (simtime().year == scenario().start_year + scenario().invasions[i].year
                 && simtime().month == scenario().invasions[i].month) {
                 invasion_opts_t opts;
-                opts.enemy_type = ENEMY_0_BARBARIAN;
+                opts.enemy_type = ENEMY_14_BARBARIAN;
                 opts.size = scenario().invasions[i].amount;
                 // opts.invasion_point = scenario().invasions[warning.invasion_id].from;
                 opts.attack_type = scenario().invasions[i].attack_type;
@@ -920,7 +922,7 @@ int map_invasion_point(tile2i point) {
 
 bool invasions_t::start_from_kingdome(int& size) {
     invasion_opts_t opts;
-    opts.enemy_type = ENEMY_3_EGYPTIAN;
+    opts.enemy_type = ENEMY_12_EGYPTIAN;
     opts.size = size;
     // opts.invasion_point = scenario().invasions[warning.invasion_id].from;
     opts.attack_type = FORMATION_ATTACK_BEST_BUILDINGS;
@@ -946,7 +948,7 @@ int invasions_t::start(invasion_opts_t opts) {
             opts.kind = INVASION_KIND_NATIVES;
         } else if (opts.mode == ATTACK_TYPE_KINGDOME) {
             opts.kind = INVASION_KIND_KINGDOME;
-        } else if (opts.enemy_type == ENEMY_3_EGYPTIAN) {
+        } else if (opts.enemy_type == ENEMY_12_EGYPTIAN) {
             opts.kind = INVASION_KIND_PHARAOH;
         }
     }
@@ -956,7 +958,7 @@ int invasions_t::start(invasion_opts_t opts) {
         if (invasion_tile.valid()) {
             if (!opts.announce) {
                 // the caller posts its own attack message
-            } else if (opts.enemy_type == ENEMY_3_EGYPTIAN || opts.kind == INVASION_KIND_KINGDOME) {
+            } else if (opts.enemy_type == ENEMY_12_EGYPTIAN || opts.kind == INVASION_KIND_KINGDOME) {
                 emit_local_invasion_attack_message("message_legion_attacks", last_internal_invasion_id,
                   invasion_tile.grid_offset());
             } else {
@@ -982,7 +984,7 @@ int invasions_t::start(invasion_opts_t opts) {
     }
     case ATTACK_TYPE_NATIVES: {
         opts.attack_type = FORMATION_ATTACK_FOOD_CHAIN;
-        opts.enemy_type = ENEMY_0_BARBARIAN;
+        opts.enemy_type = ENEMY_14_BARBARIAN;
         opts.kind = INVASION_KIND_NATIVES;
         tile2i invasion_tile = launch(opts);
         if (invasion_tile.valid()) {

@@ -9,7 +9,7 @@ log_info("akhenaten: mission 30 heh started")
 // Trade:     nothing open at start; can open — Buhen (by sea), Byblos (by sea), Dakhla Oasis, Pwenet;
 //            opened by events — Men-nefer, Itjtawy (troops delivered), Baki and Sawu (henna delivered);
 //            display only — Iken, Kebet, Menat Khufu, Toshka, Waset.
-// Enemies:   Kushite raids, mostly by sea; Egyptian army (60, then 60 more) if the kingdom rating
+// Enemies:   Nubian raids, mostly by sea; Egyptian army (60, then 60 more) if the kingdom rating
 //            falls to 0.
 // Timeline:  y0m7 gems price drops, then request 16 troops (sent: kingdom +2, Men-nefer route opens;
 //            otherwise kingdom -2 and the request repeats); y2m0 timber price drops, then request
@@ -18,7 +18,7 @@ log_info("akhenaten: mission 30 heh started")
 //            then request 40 henna (sent: Baki is conquered, Baki and Sawu routes open; otherwise
 //            kingdom -5 and the request repeats); y10m6 request 13 chickpeas; y12m9 gift of
 //            32 sandstone.
-//            Kushite raids (announced, then attacking): 16 by sea with 2 warships y6m11, y7m5; 38 by sea
+//            Nubian raids (announced, then attacking): 16 by sea with 2 warships y6m11, y7m5; 38 by sea
 //            with 6 y8m4, y9m1; 40 by sea with 4 y10m0, y10m9; 40 by land y12m6, y13m3, and as it attacks
 //            20 by sea with 2; 16 by land y14m0, y14m6, again every time its army is gone; 60 by sea with 6
 //            y16m0, y16m9; 40 by land y19m6, y20m6; 24 by land y21m0, y21m3; 72 by land y40m0, y41m0;
@@ -791,13 +791,13 @@ function mission30_ensure_all_leaves() {
 
 [es=event_mission_start, mission=mission30]
 function mission30_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_KUSHITE)
+	__image_request_pak(PACK_ENEMY_NUBIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	mission_show_start_message(mission, "message_mission_semna")
 	empire.set_id(20)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_6_KUSHITE)
+	city.set_scenario_enemy_id(ENEMY_6_NUBIAN)
 	mission30_ensure_all_leaves()
 }
 
@@ -849,34 +849,34 @@ function mission30_requests_and_events(ev) {
 	}
 }
 
-// pak i=18..31: the Kushite raids; i=22 chains i=23 (delay 0) as it attacks, i=28 recurs.
+// pak i=18..31: the Nubian raids; i=22 chains i=23 (delay 0) as it attacks, i=28 recurs.
 function mission30_raid_list() {
 	var E = EVENT_INVADER_ENEMY
-	var K = ENEMY_6_KUSHITE
+	var N = ENEMY_6_NUBIAN
 	return [
-		{ key: "i18", invasion_id: 18, year: 6, month: 11, invader: E, enemy: K, amount: 16, months_initial: 6,
+		{ key: "i18", invasion_id: 18, year: 6, month: 11, invader: E, enemy: N, amount: 16, months_initial: 6,
 			location: [10, 10, -1, -1], warships: 2, attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i20", invasion_id: 20, year: 8, month: 4, invader: E, enemy: K, amount: 38, months_initial: 9,
+		{ key: "i20", invasion_id: 20, year: 8, month: 4, invader: E, enemy: N, amount: 38, months_initial: 9,
 			location: [9, 9, -1, -1], warships: 6, attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i21", invasion_id: 21, year: 10, month: 0, invader: E, enemy: K, amount: 40, months_initial: 9,
+		{ key: "i21", invasion_id: 21, year: 10, month: 0, invader: E, enemy: N, amount: 40, months_initial: 9,
 			location: [9, 9, -1, -1], warships: 4, attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i22", invasion_id: 22, year: 12, month: 6, invader: E, enemy: K, amount: 40, months_initial: 9,
+		{ key: "i22", invasion_id: 22, year: 12, month: 6, invader: E, enemy: N, amount: 40, months_initial: 9,
 			location: [1, -1, 1, 3], attack_target: EVENT_ATTACK_TARGET_RANDOM, then: [{ key: "i23", delay: 0 }] },
-		{ key: "i23", invasion_id: 23, invader: E, enemy: K, amount: 20, months_initial: 0,
+		{ key: "i23", invasion_id: 23, invader: E, enemy: N, amount: 20, months_initial: 0,
 			location: [9, 9, -1, -1], warships: 2, attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i24", invasion_id: 24, year: 16, month: 0, invader: E, enemy: K, amount: 60, months_initial: 9,
+		{ key: "i24", invasion_id: 24, year: 16, month: 0, invader: E, enemy: N, amount: 60, months_initial: 9,
 			location: [9, 9, -1, -1], warships: 6, attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i25", invasion_id: 25, year: 19, month: 6, invader: E, enemy: K, amount: 40, months_initial: 12,
+		{ key: "i25", invasion_id: 25, year: 19, month: 6, invader: E, enemy: N, amount: 40, months_initial: 12,
 			location: [2, -1, 1, 8], attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i27", invasion_id: 27, year: 21, month: 0, invader: E, enemy: K, amount: 24, months_initial: 3,
+		{ key: "i27", invasion_id: 27, year: 21, month: 0, invader: E, enemy: N, amount: 24, months_initial: 3,
 			location: [8, 8, -1, -1], attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i28", invasion_id: 28, year: 14, month: 0, invader: E, enemy: K, amount: 16, months_initial: 6,
+		{ key: "i28", invasion_id: 28, year: 14, month: 0, invader: E, enemy: N, amount: 16, months_initial: 6,
 			location: [6, -1, 1, 8], attack_target: EVENT_ATTACK_TARGET_RANDOM, recurring: true },
-		{ key: "i29", invasion_id: 29, year: 40, month: 0, invader: E, enemy: K, amount: 72, months_initial: 12,
+		{ key: "i29", invasion_id: 29, year: 40, month: 0, invader: E, enemy: N, amount: 72, months_initial: 12,
 			location: [3, -1, 1, 8], attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i30", invasion_id: 30, year: 50, month: 7, invader: E, enemy: K, amount: 72, months_initial: 12,
+		{ key: "i30", invasion_id: 30, year: 50, month: 7, invader: E, enemy: N, amount: 72, months_initial: 12,
 			location: [9, 9, -1, -1], warships: 6, attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i31", invasion_id: 31, year: 60, month: 10, invader: E, enemy: K, amount: 72, months_initial: 12,
+		{ key: "i31", invasion_id: 31, year: 60, month: 10, invader: E, enemy: N, amount: 72, months_initial: 12,
 			location: [9, 9, -1, -1], warships: 7, attack_target: EVENT_ATTACK_TARGET_RANDOM }
 	]
 }

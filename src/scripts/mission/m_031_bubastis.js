@@ -612,7 +612,7 @@ function mission31_on_start(ev) {
 	empire.set_id(20)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_0_BARBARIAN)
+	city.set_scenario_enemy_id(ENEMY_0_HYKSOS)
 	mission31_ensure_shared_leaves()
 }
 

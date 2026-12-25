@@ -83,6 +83,7 @@ require enemies/hittite_army
 require enemies/hyksos_army
 require enemies/kushite_army
 require enemies/libian_army
+require enemies/mitani_army
 require enemies/nubian_army
 require enemies/persian_army
 require enemies/phoenician_army

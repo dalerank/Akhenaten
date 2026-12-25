@@ -9,7 +9,7 @@ log_info("akhenaten: mission 13 buhen started")
 // Trade:     nothing open at start; can open — Abu, Selima Oasis, Serabit Khadim, Men-nefer (by sea),
 //            Meidum (by sea), Enkomi (by sea); display only — Behdet, Byblos, Dahshur, Kerma, Kyrene,
 //            Nekhen, Saqqara.
-// Enemies:   Kushite raids by land (8 waves, 8 to 36 soldiers); Pharaoh's army (22, then 21, then 28)
+// Enemies:   Nubian raids by land (8 waves, 8 to 36 soldiers); Pharaoh's army (22, then 21, then 28)
 //            if the kingdom rating falls to 0.
 // Timeline:  every January from y1 clay pits flood; y1m6 request 8 limestone; every m9 from y2 Pharaoh
 //            asks for 9 beer (not while the last ask is open); y3m2 request 16 limestone; y4m7 Kyrene
@@ -488,7 +488,7 @@ mission13 { // Buhen — Expansion to Nubia
 		beer_recurring_was_busy : false
 		beer_recurring_idle_since_abs : -1
 
-		// One-shot Kushite invasions (pak i=9/14/16/17/18/19/20/21).
+		// One-shot Nubian invasions (pak i=9/14/16/17/18/19/20/21).
 
 		// Recurring clay pit floods (pak i=22-29), fired together every year from y1m0.
 		clay_pit_flood_last_year : -1
@@ -638,7 +638,7 @@ function mission13_ensure_troops_chain_leaves() {
 
 [es=event_mission_start, mission=mission13]
 function mission13_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_KUSHITE)
+	__image_request_pak(PACK_ENEMY_NUBIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN) // favour Pharaoh army (i48-50)
 	__image_request_pak(PACK_OBELISK_EXTRA)
 	__image_request_pak(PACK_OBELISK_X3_A)
@@ -649,7 +649,7 @@ function mission13_on_start(ev) {
 	empire.set_id(13)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_6_KUSHITE)
+	city.set_scenario_enemy_id(ENEMY_6_NUBIAN)
 
 	// Wire all dormant ONLY_VIA_EVENT chain leaves up front — harmless, they stay inert
 	// until a root's ok/refuse/late action tag references them.
@@ -867,26 +867,26 @@ function mission13_clay_pit_flood_recurring(ev) {
 	}
 }
 
-// pak i=9, 14, 16..21: the Kushite raids.
+// pak i=9, 14, 16..21: the Nubian raids.
 function mission13_raid_list() {
 	var E = EVENT_INVADER_ENEMY
-	var K = ENEMY_6_KUSHITE
+	var N = ENEMY_6_NUBIAN
 	return [
-		{ key: "i9", invasion_id: 9, year: 6, month: 5, invader: E, enemy: K, amount: 8, months_initial: 24,
+		{ key: "i9", invasion_id: 9, year: 6, month: 5, invader: E, enemy: N, amount: 8, months_initial: 24,
 			location: [1, 1, -1, -1], attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS },
-		{ key: "i14", invasion_id: 14, year: 10, month: 6, invader: E, enemy: K, amount: 16, months_initial: 24,
+		{ key: "i14", invasion_id: 14, year: 10, month: 6, invader: E, enemy: N, amount: 16, months_initial: 24,
 			location: [2, 2, -1, -1], attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS },
-		{ key: "i16", invasion_id: 16, year: 12, month: 8, invader: E, enemy: K, amount: 16, months_initial: 24,
+		{ key: "i16", invasion_id: 16, year: 12, month: 8, invader: E, enemy: N, amount: 16, months_initial: 24,
 			location: [3, 3, -1, -1], attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i17", invasion_id: 17, year: 13, month: 3, invader: E, enemy: K, amount: 24, months_initial: 24,
+		{ key: "i17", invasion_id: 17, year: 13, month: 3, invader: E, enemy: N, amount: 24, months_initial: 24,
 			location: [2, 2, -1, -1], attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i18", invasion_id: 18, year: 15, month: 5, invader: E, enemy: K, amount: 24, months_initial: 24,
+		{ key: "i18", invasion_id: 18, year: 15, month: 5, invader: E, enemy: N, amount: 24, months_initial: 24,
 			location: [1, 1, -1, -1], attack_target: EVENT_ATTACK_TARGET_VAULTS },
-		{ key: "i19", invasion_id: 19, year: 17, month: 1, invader: E, enemy: K, amount: 32, months_initial: 24,
+		{ key: "i19", invasion_id: 19, year: 17, month: 1, invader: E, enemy: N, amount: 32, months_initial: 24,
 			location: [3, 3, -1, -1], attack_target: EVENT_ATTACK_TARGET_FOOD },
-		{ key: "i20", invasion_id: 20, year: 18, month: 1, invader: E, enemy: K, amount: 32, months_initial: 24,
+		{ key: "i20", invasion_id: 20, year: 18, month: 1, invader: E, enemy: N, amount: 32, months_initial: 24,
 			location: [2, 2, -1, -1], attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS },
-		{ key: "i21", invasion_id: 21, year: 20, month: 8, invader: E, enemy: K, amount: 36, months_initial: 18,
+		{ key: "i21", invasion_id: 21, year: 20, month: 8, invader: E, enemy: N, amount: 36, months_initial: 18,
 			location: [2, -1, 1, 3], attack_target: EVENT_ATTACK_TARGET_RANDOM }
 	]
 }

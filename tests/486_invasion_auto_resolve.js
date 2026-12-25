@@ -73,7 +73,7 @@ function run_test() {
     game_features.set('gameplay_enhanced_auto_resolve_invasions', false)
     var seq_off = city.start_foreign_army_invasion({
         invasion_id: 11,
-        enemy: ENEMY_0_BARBARIAN,
+        enemy: ENEMY_14_BARBARIAN,
         size: 8,
         tilex: 2,
         tiley: mid_y
@@ -98,7 +98,7 @@ function run_test() {
     var kr_before = city.rating_kingdom
     var seq = city.start_foreign_army_invasion({
         invasion_id: 12,
-        enemy: ENEMY_0_BARBARIAN,
+        enemy: ENEMY_14_BARBARIAN,
         size: 6,
         tilex: 2,
         tiley: mid_y,
@@ -151,7 +151,7 @@ function run_test() {
     var kr_empty = city.rating_kingdom
     var seq_empty = city.start_foreign_army_invasion({
         invasion_id: 31,
-        enemy: ENEMY_0_BARBARIAN,
+        enemy: ENEMY_14_BARBARIAN,
         size: 4,
         tilex: 2,
         tiley: mid_y,
@@ -174,14 +174,14 @@ function run_test() {
     game_features.set('gameplay_enhanced_auto_resolve_invasions', true)
     var seq_a = city.start_foreign_army_invasion({
         invasion_id: 21,
-        enemy: ENEMY_0_BARBARIAN,
+        enemy: ENEMY_14_BARBARIAN,
         size: 4,
         tilex: 2,
         tiley: mid_y
     })
     var seq_b = city.start_foreign_army_invasion({
         invasion_id: 22,
-        enemy: ENEMY_0_BARBARIAN,
+        enemy: ENEMY_14_BARBARIAN,
         size: 4,
         tilex: 3,
         tiley: mid_y
@@ -241,7 +241,7 @@ function run_test() {
     var kr_win_before = city.rating_kingdom
     var seq_win = city.start_foreign_army_invasion({
         invasion_id: 41,
-        enemy: ENEMY_0_BARBARIAN,
+        enemy: ENEMY_14_BARBARIAN,
         size: 4,
         tilex: 2,
         tiley: mid_y,
@@ -274,7 +274,7 @@ function run_test() {
     __image_request_pak(PACK_ENEMY_EGYPTIAN)
     var seq_ph = city.start_foreign_army_invasion({
         invasion_id: 42,
-        enemy: ENEMY_3_EGYPTIAN,
+        enemy: ENEMY_12_EGYPTIAN,
         size: 4,
         tilex: 2,
         tiley: mid_y
@@ -300,7 +300,7 @@ function run_test() {
     for (i = 0; i < 8; i++) {
         full_seqs.push(city.start_foreign_army_invasion({
             invasion_id: 50 + i,
-            enemy: ENEMY_0_BARBARIAN,
+            enemy: ENEMY_14_BARBARIAN,
             size: 2,
             tilex: 2 + (i % 4),
             tiley: mid_y
@@ -310,7 +310,7 @@ function run_test() {
     var pending_full = __invasion_auto_resolve_pending_count()
     var seq_overflow = city.start_foreign_army_invasion({
         invasion_id: 59,
-        enemy: ENEMY_0_BARBARIAN,
+        enemy: ENEMY_14_BARBARIAN,
         size: 2,
         tilex: 6,
         tiley: mid_y
@@ -334,7 +334,7 @@ function run_test() {
     __test_clear_enemy_formations()
     var seq_sl = city.start_foreign_army_invasion({
         invasion_id: 61,
-        enemy: ENEMY_0_BARBARIAN,
+        enemy: ENEMY_14_BARBARIAN,
         size: 3,
         tilex: 2,
         tiley: mid_y
@@ -376,7 +376,7 @@ function run_test() {
     var kr_ch = city.rating_kingdom
     var seq_ch = city.start_foreign_army_invasion({
         invasion_id: 71,
-        enemy: ENEMY_0_BARBARIAN,
+        enemy: ENEMY_14_BARBARIAN,
         size: 3,
         tilex: 2,
         tiley: mid_y,
@@ -389,7 +389,7 @@ function run_test() {
     // Follow-up wave after win (simulates mission chain side-effect).
     var seq_follow = city.start_foreign_army_invasion({
         invasion_id: 72,
-        enemy: ENEMY_0_BARBARIAN,
+        enemy: ENEMY_14_BARBARIAN,
         size: 2,
         tilex: 4,
         tiley: mid_y

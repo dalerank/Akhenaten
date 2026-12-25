@@ -16,7 +16,7 @@ function test320_fail(msg) {
 function test320_session() {
     test_reload_city_session('data/default.map')
     __test_clear_enemy_formations()
-    __test_set_scenario_enemy_id(ENEMY_0_BARBARIAN)
+    __test_set_scenario_enemy_id(ENEMY_14_BARBARIAN)
     __test_invasion_points_clear()
     __test_invasion_land_point_set(0, 0, (__scenario_map.height / 2) | 0)
     __test_kingdom_set_rating(5)

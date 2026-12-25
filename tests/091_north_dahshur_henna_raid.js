@@ -1,8 +1,8 @@
-// B12/B13d: North Dahshur henna refuse/late → Hyksos×12 via event_request_cleared.
+// B12/B13d: North Dahshur henna refuse/late → Libyan×12 via event_request_cleared.
 // Tags match mission15_event_i11 (3000+11*100+year). RESOURCE_DEBEN for fulfill path.
 // Markers:
-//   [test-marker] nd_henna_refuse_hyksos_ok
-//   [test-marker] nd_henna_late_hyksos_ok
+//   [test-marker] nd_henna_refuse_libyan_ok
+//   [test-marker] nd_henna_late_libyan_ok
 //   [test-marker] nd_henna_ok_no_raid_ok
 
 function test091_fail(msg) {
@@ -37,7 +37,7 @@ function test091_hist_size12() {
 }
 
 function run_test() {
-    __log_info_native('[test:091] North Dahshur henna → hyksos×12 (B12)')
+    __log_info_native('[test:091] North Dahshur henna → libyan×12 (B12)')
 
     if (!test091_load()) {
         test091_fail('load mission15 failed')
@@ -66,7 +66,7 @@ function run_test() {
         }
         __log_info_native('[test:091] warn: no history size=12 id=30 after refuse (cleared ok)')
     }
-    __log_marker('nd_henna_refuse_hyksos_ok')
+    __log_marker('nd_henna_refuse_libyan_ok')
 
     if (!test091_load()) {
         test091_fail('reload for late failed')
@@ -89,7 +89,7 @@ function run_test() {
     if (test091_hist_size12() < hist0 + 1) {
         __log_info_native('[test:091] warn: no history size=12 id=30 after late (cleared ok)')
     }
-    __log_marker('nd_henna_late_hyksos_ok')
+    __log_marker('nd_henna_late_libyan_ok')
 
     if (!test091_load()) {
         test091_fail('reload for ok path failed')
@@ -110,7 +110,7 @@ function run_test() {
         return
     }
     if (test091_hist_size12() !== hist0) {
-        test091_fail('ok: hyksos×12 fired on on-time fulfill')
+        test091_fail('ok: libyan×12 fired on on-time fulfill')
         return
     }
     __log_marker('nd_henna_ok_no_raid_ok')
@@ -121,8 +121,8 @@ function run_test() {
 
 function check_valid() {
     var markers = [
-        'nd_henna_refuse_hyksos_ok',
-        'nd_henna_late_hyksos_ok',
+        'nd_henna_refuse_libyan_ok',
+        'nd_henna_late_libyan_ok',
         'nd_henna_ok_no_raid_ok'
     ]
     for (var i = 0; i < markers.length; i++) {

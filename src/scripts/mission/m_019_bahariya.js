@@ -9,27 +9,26 @@ log_info("akhenaten: mission 19 bahariya started")
 // Trade:     nothing open at start; can open — On, Iunet, Abu, Serabit Khadim; opened by events —
 //            Dahshur (y1m1); display only — Men-nefer, Buhen, Byblos, Dunqul Oasis, Henen-nesw,
 //            Kharga Oasis, Nekhen, Saqqara.
-// Enemies:   Hyksos raids and Bedouin raids, all by land and growing to 96 soldiers; Pharaoh's army
+// Enemies:   Libyan raids and Bedouin raids, all by land and growing to 96 soldiers; Pharaoh's army
 //            (76) if the kingdom rating falls to 0. No requests in this mission.
 // Timeline:  raids are given by the month they are announced, attacking 2 months later unless noted: y1m1
-//            Dahshur route opens; y2m0 Hyksos raid 8 (attacks y3m0, with a gift of 24 sandstone); y5m9
-//            Hyksos 8 (attacks at once; 7 months later another Hyksos 16 is announced); y7m4 Hyksos 16;
-//            y8m0 more timber demand (again as each Hyksos 16 and the Hyksos 32 attack); y8m10 Bedouin 16;
-//            y9m2 Hyksos 32 (attacks y10m2); y11m6 Hyksos 64; y11m9 timber dearer; y12m3 Bedouin 32;
-//            y13m7 less grain demand; y14m0 Bedouin 64; y14m11 land trade trouble; y17m4 Hyksos 80; y17m9
-//            Bedouin 32; y21m2 Hyksos 96; y22m1 Hyksos 48; y22m6 Bedouin 32; y26m3 Hyksos 80; y26m10
-//            Hyksos 48; y27m4 land trade trouble; y27m3 Bedouin 32; y31m1 Hyksos 64; y31m4 Hyksos 96;
-//            y31m10 Bedouin 48; every m8 from y39 contaminated water; y46m5 Hyksos 64 (attacks y46m11).
+//            Dahshur route opens; y2m0 Libyan raid 8 (attacks y3m0, with a gift of 24 sandstone); y5m9
+//            Libyan 8 (attacks at once; 7 months later another Libyan 16 is announced); y7m4 Libyan 16;
+//            y8m0 more timber demand (again as each Libyan 16 and the Libyan 32 attack); y8m10 Bedouin 16;
+//            y9m2 Libyan 32 (attacks y10m2); y11m6 Libyan 64; y11m9 timber dearer; y12m3 Bedouin 32;
+//            y13m7 less grain demand; y14m0 Bedouin 64; y14m11 land trade trouble; y17m4 Libyan 80; y17m9
+//            Bedouin 32; y21m2 Libyan 96; y22m1 Libyan 48; y22m6 Bedouin 32; y26m3 Libyan 80; y26m10
+//            Libyan 48; y27m4 land trade trouble; y27m3 Bedouin 32; y31m1 Libyan 64; y31m4 Libyan 96;
+//            y31m10 Bedouin 48; every m8 from y39 contaminated water; y46m5 Libyan 64 (attacks y46m11).
 //            The y26m10, y27m3, y31m10 and y46m5 raids come back each time their army is gone.
 //
 // Notes for developers:
-// - The original's raids name a generic "enemy"; they use the scenario enemy (Hyksos). Bedouins use the
-//   Libyan army sprites.
+// - The original's raids name a generic "enemy"; they use the scenario enemy (Libyan).
 // - The map has no invasion, river or disembark points, so raids come in by the map exit.
 // - Raids follow the OG invasion cycle (missions.js mission_raids_month): warnings from the event's month,
 //   the attack months_initial months later, the point rolled from the event's location_fields; a recurring
 //   raid comes back its year plus the years since start later (OG scenario_events_rearm). OG invasion_attack
-//   chains on_completed as the army attacks without the chain-only check: i=0 sends a copy of i=1 (Hyksos 16,
+//   chains on_completed as the army attacks without the chain-only check: i=0 sends a copy of i=1 (Libyan 16,
 //   7 months on), i=1 and i=4 more timber demand (pak i=2), i=26 the sandstone gift.
 // - tag_id: 1027 the sandstone gift, 2000 + i calendar events, 3000 + i*100 + year yearly events,
 //   7000 + i Pharaoh's army (i = event index in the original scenario, also quoted as "pak i=" in
@@ -482,7 +481,6 @@ function mission19_ensure_gift_leaf() {
 
 [es=event_mission_start, mission=mission19]
 function mission19_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_HYKSOS)
 	__image_request_pak(PACK_ENEMY_LIBIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	__image_request_pak(PACK_SUN_TEMPLE_1)
@@ -493,7 +491,7 @@ function mission19_on_start(ev) {
 	empire.set_id(18)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_5_HYKSOS)
+	city.set_scenario_enemy_id(ENEMY_5_LIBIAN)
 	mission19_ensure_gift_leaf()
 }
 
@@ -552,58 +550,58 @@ function mission19_raid_i26_chain() {
 	__city_event_fire_chain(1027)
 }
 
-// The Hyksos (scenario enemy) and Bedouin (Libyan soldiers) events of the original, by pak index.
+// The Libyan (scenario enemy) and Bedouin events of the original, by pak index.
 function mission19_raid_list() {
-	var H = ENEMY_5_HYKSOS
-	var L = ENEMY_7_LIBIAN
+	var L = ENEMY_5_LIBIAN
+	var D = ENEMY_13_BEDOUIN
 	var E = EVENT_INVADER_ENEMY
 	var B = EVENT_INVADER_BEDUINS
 	return [
-		{ key: "i0", invasion_id: 0, year: 5, month: 9, enemy: H, invader: E, amount: 8, months_initial: 0,
+		{ key: "i0", invasion_id: 0, year: 5, month: 9, enemy: L, invader: E, amount: 8, months_initial: 0,
 			location: [1, 1, -1, -1], attack_target: EVENT_ATTACK_TARGET_RANDOM,
 			then: [{ key: "i1_copy", delay: 7 }] },
-		{ key: "i1", invasion_id: 1, year: 7, month: 4, enemy: H, invader: E, amount: 16, months_initial: 2,
+		{ key: "i1", invasion_id: 1, year: 7, month: 4, enemy: L, invader: E, amount: 16, months_initial: 2,
 			location: [1, 1, -1, -1], attack_target: EVENT_ATTACK_TARGET_FOOD,
 			chain_event: mission19_timber_demand() },
-		{ key: "i3", invasion_id: 3, year: 8, month: 10, enemy: L, invader: B, amount: 16, months_initial: 2,
+		{ key: "i3", invasion_id: 3, year: 8, month: 10, enemy: D, invader: B, amount: 16, months_initial: 2,
 			location: [8, 8, -1, -1], attack_target: EVENT_ATTACK_TARGET_FOOD },
-		{ key: "i4", invasion_id: 4, year: 9, month: 2, enemy: H, invader: E, amount: 32, months_initial: 12,
+		{ key: "i4", invasion_id: 4, year: 9, month: 2, enemy: L, invader: E, amount: 32, months_initial: 12,
 			location: [3, 3, -1, -1], attack_target: EVENT_ATTACK_TARGET_VAULTS,
 			chain_event: mission19_timber_demand() },
-		{ key: "i5", invasion_id: 5, year: 11, month: 6, enemy: H, invader: E, amount: 64, months_initial: 2,
+		{ key: "i5", invasion_id: 5, year: 11, month: 6, enemy: L, invader: E, amount: 64, months_initial: 2,
 			location: [2, 2, -1, -1], attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS },
-		{ key: "i7", invasion_id: 7, year: 12, month: 3, enemy: L, invader: B, amount: 32, months_initial: 2,
+		{ key: "i7", invasion_id: 7, year: 12, month: 3, enemy: D, invader: B, amount: 32, months_initial: 2,
 			location: [7, 7, -1, -1], attack_target: EVENT_ATTACK_TARGET_FOOD },
-		{ key: "i9", invasion_id: 9, year: 14, month: 0, enemy: L, invader: B, amount: 64, months_initial: 2,
+		{ key: "i9", invasion_id: 9, year: 14, month: 0, enemy: D, invader: B, amount: 64, months_initial: 2,
 			location: [7, -1, 6, 8], attack_target: EVENT_ATTACK_TARGET_FOOD },
-		{ key: "i11", invasion_id: 11, year: 17, month: 4, enemy: H, invader: E, amount: 80, months_initial: 2,
+		{ key: "i11", invasion_id: 11, year: 17, month: 4, enemy: L, invader: E, amount: 80, months_initial: 2,
 			location: [1, -1, 1, 4], attack_target: EVENT_ATTACK_TARGET_TROOPS },
-		{ key: "i12", invasion_id: 12, year: 17, month: 9, enemy: L, invader: B, amount: 32, months_initial: 2,
+		{ key: "i12", invasion_id: 12, year: 17, month: 9, enemy: D, invader: B, amount: 32, months_initial: 2,
 			location: [7, -1, 4, 8], attack_target: EVENT_ATTACK_TARGET_FOOD },
-		{ key: "i13", invasion_id: 13, year: 21, month: 2, enemy: H, invader: E, amount: 96, months_initial: 2,
+		{ key: "i13", invasion_id: 13, year: 21, month: 2, enemy: L, invader: E, amount: 96, months_initial: 2,
 			location: [1, -1, 1, 4], attack_target: EVENT_ATTACK_TARGET_VAULTS },
-		{ key: "i14", invasion_id: 14, year: 22, month: 1, enemy: H, invader: E, amount: 48, months_initial: 2,
+		{ key: "i14", invasion_id: 14, year: 22, month: 1, enemy: L, invader: E, amount: 48, months_initial: 2,
 			location: [3, -1, 1, 4], attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS },
-		{ key: "i15", invasion_id: 15, year: 22, month: 6, enemy: L, invader: B, amount: 32, months_initial: 2,
+		{ key: "i15", invasion_id: 15, year: 22, month: 6, enemy: D, invader: B, amount: 32, months_initial: 2,
 			location: [5, -1, 4, 8], attack_target: EVENT_ATTACK_TARGET_FOOD },
-		{ key: "i17", invasion_id: 17, year: 26, month: 3, enemy: H, invader: E, amount: 80, months_initial: 2,
+		{ key: "i17", invasion_id: 17, year: 26, month: 3, enemy: L, invader: E, amount: 80, months_initial: 2,
 			location: [3, -1, 1, 4], attack_target: EVENT_ATTACK_TARGET_TROOPS },
-		{ key: "i18", invasion_id: 18, year: 26, month: 10, enemy: H, invader: E, amount: 48, months_initial: 2,
+		{ key: "i18", invasion_id: 18, year: 26, month: 10, enemy: L, invader: E, amount: 48, months_initial: 2,
 			location: [2, -1, 1, 4], attack_target: EVENT_ATTACK_TARGET_FOOD, recurring: true },
-		{ key: "i19", invasion_id: 19, year: 27, month: 3, enemy: L, invader: B, amount: 32, months_initial: 2,
+		{ key: "i19", invasion_id: 19, year: 27, month: 3, enemy: D, invader: B, amount: 32, months_initial: 2,
 			location: [5, -1, 4, 8], attack_target: EVENT_ATTACK_TARGET_FOOD, recurring: true },
-		{ key: "i21", invasion_id: 21, year: 31, month: 1, enemy: H, invader: E, amount: 64, months_initial: 2,
+		{ key: "i21", invasion_id: 21, year: 31, month: 1, enemy: L, invader: E, amount: 64, months_initial: 2,
 			location: [3, -1, 1, 4], attack_target: EVENT_ATTACK_TARGET_VAULTS },
-		{ key: "i22", invasion_id: 22, year: 31, month: 4, enemy: H, invader: E, amount: 96, months_initial: 2,
+		{ key: "i22", invasion_id: 22, year: 31, month: 4, enemy: L, invader: E, amount: 96, months_initial: 2,
 			location: [3, -1, 1, 4], attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS },
-		{ key: "i23", invasion_id: 23, year: 31, month: 10, enemy: L, invader: B, amount: 48, months_initial: 2,
+		{ key: "i23", invasion_id: 23, year: 31, month: 10, enemy: D, invader: B, amount: 48, months_initial: 2,
 			location: [4, -1, 4, 8], attack_target: EVENT_ATTACK_TARGET_FOOD, recurring: true },
-		{ key: "i24", invasion_id: 24, year: 46, month: 5, enemy: H, invader: E, amount: 64, months_initial: 6,
+		{ key: "i24", invasion_id: 24, year: 46, month: 5, enemy: L, invader: E, amount: 64, months_initial: 6,
 			location: [2, -1, 1, 4], attack_target: EVENT_ATTACK_TARGET_FOOD, recurring: true },
-		{ key: "i26", invasion_id: 26, year: 2, month: 0, enemy: H, invader: E, amount: 8, months_initial: 12,
+		{ key: "i26", invasion_id: 26, year: 2, month: 0, enemy: L, invader: E, amount: 8, months_initial: 12,
 			location: [2, -1, 1, 8], attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS,
 			on_attack: mission19_raid_i26_chain },
-		{ key: "i1_copy", invasion_id: 41, enemy: H, invader: E, amount: 16, months_initial: 2,
+		{ key: "i1_copy", invasion_id: 41, enemy: L, invader: E, amount: 16, months_initial: 2,
 			location: [1, 1, -1, -1], attack_target: EVENT_ATTACK_TARGET_FOOD, chain_event: mission19_timber_demand() }
 	]
 }

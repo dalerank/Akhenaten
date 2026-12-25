@@ -127,7 +127,7 @@ function mission129_on_start(ev) {
 // map i=0: Pharaoh's army.
 function mission129_raid_list() {
 	return [
-		{ key: "i0", invasion_id: 1, year: 25, month: 0, invader: EVENT_INVADER_PHARAOH, enemy: ENEMY_3_EGYPTIAN,
+		{ key: "i0", invasion_id: 1, year: 25, month: 0, invader: EVENT_INVADER_PHARAOH, enemy: ENEMY_12_EGYPTIAN,
 			amount: 16, months_initial: 1, location: [9, 9, -1, -1], warships: 9,
 			attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS }
 	]

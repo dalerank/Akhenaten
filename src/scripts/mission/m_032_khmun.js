@@ -654,7 +654,7 @@ function mission32_on_start(ev) {
 	empire.set_id(21)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_5_HYKSOS)
+	city.set_scenario_enemy_id(ENEMY_0_HYKSOS)
 	mission32_ensure_chain_leaves()
 }
 
@@ -691,7 +691,7 @@ function mission32_requests_and_events(ev) {
 // pak i=4 (chains the troops request i=5), i=10 (chains henna 32, i=8, again), i=13 (chains henna 48, i=14),
 // i=18 <-> i=19; delays are the events' time.year.
 function mission32_raid_list() {
-	var H = ENEMY_5_HYKSOS
+	var H = ENEMY_0_HYKSOS
 	var E = EVENT_INVADER_ENEMY
 	return [
 		{ key: "i4", invasion_id: 4, invader: E, enemy: H, amount: 16, months_initial: 9, location: [1, 1, -1, -1],

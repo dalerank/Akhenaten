@@ -8,7 +8,7 @@ log_info("akhenaten: mission 6 behdet started")
 // Monuments: small mastaba, medium mastaba.
 // Trade:     can open — Nekhen, Timna, Perwadjyt (by sea), Men-nefer (by sea), Byblos (by sea);
 //            display only — Abedju, Nubt, Thinis, Selima Oasis.
-// Enemies:   Kushite raids by sea; Pharaoh's army (45) if the kingdom rating falls to 0.
+// Enemies:   Nubian raids by sea; Pharaoh's army (45) if the kingdom rating falls to 0.
 // Timeline:  y1m0 more demand for papyrus; y1m7 request 14 pottery; y2m0 request 11 beer (delivered:
 //            Pharaoh gifts 28 bricks); y3m3 request 13 fish; raid by sea announced y5m1, attacks y6m7
 //            (5 soldiers, 2 warships), and again every time its army is gone; y8m6 a clay pit floods; a failed
@@ -408,7 +408,7 @@ function mission6_fire_request(tag, resource, amount, months, ok_tag, fail_tag, 
 
 [es=event_mission_start, mission=mission6]
 function mission6_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_KUSHITE)
+	__image_request_pak(PACK_ENEMY_NUBIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	mission_show_start_message(mission, "message_soldiers_and_forts")
 	empire.set_id(1)
@@ -536,17 +536,17 @@ function mission6_failed_flood(ev) {
 	}).execute()
 }
 
-// pak i=9 (recurring), 13, 18: Kushite raids by sea from sea point 0; i=13 brings kingdom +8 (pak i=8) as it
+// pak i=9 (recurring), 13, 18: Nubian raids by sea from sea point 0; i=13 brings kingdom +8 (pak i=8) as it
 // attacks.
 function mission6_raid_list() {
 	return [
-		{ key: "i9", invasion_id: 9, year: 5, month: 1, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_6_KUSHITE, amount: 5,
+		{ key: "i9", invasion_id: 9, year: 5, month: 1, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_6_NUBIAN, amount: 5,
 			months_initial: 18, location: [9, 9, -1, -1], warships: 2, attack_target: EVENT_ATTACK_TARGET_RANDOM,
 			recurring: true },
-		{ key: "i13", invasion_id: 13, year: 15, month: 0, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_6_KUSHITE, amount: 16,
+		{ key: "i13", invasion_id: 13, year: 15, month: 0, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_6_NUBIAN, amount: 16,
 			months_initial: 16, location: [9, 9, -1, -1], warships: 3, attack_target: EVENT_ATTACK_TARGET_TROOPS,
 			chain_event: { tag_id: 701, type: EVENT_TYPE_REPUTATION_INCREASE, amount: 8 } },
-		{ key: "i18", invasion_id: 18, year: 19, month: 4, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_6_KUSHITE, amount: 4,
+		{ key: "i18", invasion_id: 18, year: 19, month: 4, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_6_NUBIAN, amount: 4,
 			months_initial: 16, location: [9, 9, -1, -1], warships: 2, attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS }
 	]
 }

@@ -9,17 +9,17 @@ log_info("akhenaten: mission 41 sumur started")
 // Trade:     open at start — Qadesh; can open — Men-nefer, Rowarty, Waset, Enkomi (by sea), Timna, Jericho;
 //            opened by events — Knossos, Men-nefer; display only — Bahariya Oasis, Dakhla Oasis, Itjtawy,
 //            Menat Khufu, Pwenet, Tyre.
-// Enemies:   Canaanite raids (the briefing speaks of Hittites); Pharaoh's army (23) by sea with 3 warships
+// Enemies:   Hittite raids; Pharaoh's army (23) by sea with 3 warships
 //            if the kingdom rating falls to 0.
 // Timeline:  y0m2 gift of 16 grain and a request for 8 copper (kingdom +4, refused −3, late +1); y3m6
 //            Knossos asks 7 grain (delivered or late: Knossos route opens; refused: Qadesh asks 9 fish with
 //            the same outcomes); from y4m3 Menat Khufu asks 7 oil every year (delivered: gift of 8 granite);
 //            y5m1 Pwenet asks 9 gems (delivered: Men-nefer asks 20 weapons) — every path ends with the
-//            Qadesh route lost and a Canaanite raid 42 announced, attacking 10 months later; from y5m9 gift of 20 grain every year, each with a
+//            Qadesh route lost and a Hittite raid 42 announced, attacking 10 months later; from y5m9 gift of 20 grain every year, each with a
 //            new request for 8 copper; y7m0 wages rise; y7m2..y15 Qadesh asks 21 timber every year
 //            (delivered: gift of 21 lettuce; late: 14 lettuce); y8m0 Pwenet asks 19 timber (delivered or
 //            late: Men-nefer route opens); y8m6 Rowarty buys more copper; y11m9 Men-nefer buys more timber;
-//            Canaanite raid 33 announced y12m3, attacks y12m10; y12m5, y13m8 sea trade problems; from y14m7 contaminated water every
+//            Hittite raid 33 announced y12m3, attacks y12m10; y12m5, y13m8 sea trade problems; from y14m7 contaminated water every
 //            year; from y16m2 Men-nefer asks 14 timber every year (delivered: gift of 15 grain; late: 12
 //            lettuce); y20m0 wages rise. Most refusals cost 3 kingdom.
 //
@@ -655,7 +655,7 @@ function mission41_ensure_chain_leaves() {
 [es=event_mission_start, mission=mission41]
 function mission41_on_start(ev) {
 	log_info("mission41: on_start", {ev:ev})
-	__image_request_pak(PACK_ENEMY_CANAANITE)
+	__image_request_pak(PACK_ENEMY_HITTITE)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	scenario.start_year = -1300
 	__scenario_monuments.first = 22
@@ -665,7 +665,7 @@ function mission41_on_start(ev) {
 	empire.set_id(23)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_2_CANAANITE)
+	city.set_scenario_enemy_id(ENEMY_2_HITTITE)
 	mission41_ensure_chain_leaves()
 }
 
@@ -948,7 +948,7 @@ function mission41_event_i28_timber(ev) {
 	mission41_fire_request(2028, RESOURCE_TIMBER, 19, 12, 1029, 0, 1029, 4, 0, "Pwenet")
 }
 
-// Multi-fire outcomes + LOST Qadesh → canaanite×42 (pak i=11 loc=2)
+// Multi-fire outcomes + LOST Qadesh → hittite×42 (pak i=11 loc=2)
 [es=event_request_cleared, mission=mission41]
 function mission41_on_request_cleared(ev) {
 	var outcome = mission_request_outcome(ev)
@@ -1008,24 +1008,24 @@ function mission41_on_request_cleared(ev) {
 		return
 	}
 
-	// gems refuse|late / weapons any → LOST leaf (via tags) + canaanite×42
+	// gems refuse|late / weapons any → LOST leaf (via tags) + hittite×42
 	var lost_chain = (tag == 2009 && (outcome == "refuse" || outcome == "late"))
 		|| (tag == 1010 && (outcome == "ok" || outcome == "refuse" || outcome == "late"))
 	if (lost_chain && !mission.inv_lost_qadesh_done) {
 		mission.inv_lost_qadesh_done = true
-		log_info("akhenaten: mission 41 canaanite×42 after LOST Qadesh chain", {ev:ev, outcome:outcome})
+		log_info("akhenaten: mission 41 hittite×42 after LOST Qadesh chain", {ev:ev, outcome:outcome})
 		mission_raid_schedule(mission, mission41_raid_list(), "i11", 0)
 	}
 }
 
 // pak i=31; i=11 after the Qadesh route is lost (pak i=12, see mission41_on_request_cleared).
 function mission41_raid_list() {
-	var C = ENEMY_2_CANAANITE
+	var H = ENEMY_2_HITTITE
 	var E = EVENT_INVADER_ENEMY
 	return [
-		{ key: "i11", invasion_id: 11, invader: E, enemy: C, amount: 42, months_initial: 10, location: [2, -1, 1, 3],
+		{ key: "i11", invasion_id: 11, invader: E, enemy: H, amount: 42, months_initial: 10, location: [2, -1, 1, 3],
 			attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i31", invasion_id: 31, year: 12, month: 3, invader: E, enemy: C, amount: 33, months_initial: 7,
+		{ key: "i31", invasion_id: 31, year: 12, month: 3, invader: E, enemy: H, amount: 33, months_initial: 7,
 			location: [5, 5, -1, -1], attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS }
 	]
 }

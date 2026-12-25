@@ -10,7 +10,7 @@ log_info("akhenaten: mission 36 rowarty started")
 // Trade:     nothing open at start; can open — Abu (by sea), Byblos (by sea), Itjtawy; route-status
 //            events of the request chains can change routes; display only — Bahariya Oasis, Dakhla
 //            Oasis, Farafra Oasis, Gaza, Heh, Iken, Kerma, Men-nefer, Mycenae, Qadesh, Tyre.
-// Enemies:   Assyrian raids by sea (the briefing's Sea People); favour armies of 30 in four waves
+// Enemies:   Sea People raids by sea; favour armies of 30 in four waves
 //            (Egyptian, Egyptian, scenario enemy, Egyptian) if the kingdom rating falls to 0.
 // Timeline:  raids by sea (announced, then attacking): 38 with 5 warships y2m8, y3m1 (as it attacks:
 //            request 42 henna, which otherwise comes at y8m3); 20 with 2 y3m1, y3m7; 35 with 6 y5m8,
@@ -1501,13 +1501,13 @@ mission36 { // Rowarty (Avaris) — The Sea People
 
 [es=event_mission_start, mission=mission36]
 function mission36_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_ASSYRIAN)
+	__image_request_pak(PACK_ENEMY_SEAPEOPLE)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	mission_show_start_message(mission, "message_mission_avarist")
 	empire.set_id(35)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_1_ASSYRIAN)
+	city.set_scenario_enemy_id(ENEMY_1_SEAPEOPLE)
 	scenario.start_year = -1279
 	scenario.climate = 0 // CLIMATE_CENTRAL (pak)
 	__scenario_monuments.first = 26
@@ -1517,20 +1517,20 @@ function mission36_on_start(ev) {
 
 // pak i=0, 1, 5, 8 (chains the henna request i=6 as it attacks), 11 (recurring), 56 (after troops-70 fails).
 function mission36_raid_list() {
-	var A = ENEMY_1_ASSYRIAN
+	var S = ENEMY_1_SEAPEOPLE
 	var E = EVENT_INVADER_ENEMY
 	return [
-		{ key: "i0", invasion_id: 0, year: 3, month: 1, invader: E, enemy: A, amount: 20, months_initial: 6,
+		{ key: "i0", invasion_id: 0, year: 3, month: 1, invader: E, enemy: S, amount: 20, months_initial: 6,
 			location: [11, -1, 9, 13], warships: 2, attack_target: EVENT_ATTACK_TARGET_FOOD },
-		{ key: "i1", invasion_id: 1, year: 5, month: 8, invader: E, enemy: A, amount: 35, months_initial: 6,
+		{ key: "i1", invasion_id: 1, year: 5, month: 8, invader: E, enemy: S, amount: 35, months_initial: 6,
 			location: [11, -1, 9, 15], warships: 6, attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i5", invasion_id: 5, year: 7, month: 1, invader: E, enemy: A, amount: 44, months_initial: 6,
+		{ key: "i5", invasion_id: 5, year: 7, month: 1, invader: E, enemy: S, amount: 44, months_initial: 6,
 			location: [10, -1, 9, 13], warships: 8, attack_target: EVENT_ATTACK_TARGET_FOOD },
-		{ key: "i8", invasion_id: 8, year: 2, month: 8, invader: E, enemy: A, amount: 38, months_initial: 5,
+		{ key: "i8", invasion_id: 8, year: 2, month: 8, invader: E, enemy: S, amount: 38, months_initial: 5,
 			location: [9, -1, 9, 13], warships: 5, attack_target: EVENT_ATTACK_TARGET_VAULTS, on_attack: mission36_raid_i8_chain },
-		{ key: "i11", invasion_id: 11, year: 45, month: 10, invader: E, enemy: A, amount: 56, months_initial: 6,
+		{ key: "i11", invasion_id: 11, year: 45, month: 10, invader: E, enemy: S, amount: 56, months_initial: 6,
 			location: [12, -1, 9, 13], warships: 6, attack_target: EVENT_ATTACK_TARGET_RANDOM, recurring: true },
-		{ key: "i56", invasion_id: 56, invader: E, enemy: A, amount: 72, months_initial: 6, location: [10, -1, 9, 16],
+		{ key: "i56", invasion_id: 56, invader: E, enemy: S, amount: 72, months_initial: 6, location: [10, -1, 9, 16],
 			warships: 12, attack_target: EVENT_ATTACK_TARGET_RANDOM }
 	]
 }

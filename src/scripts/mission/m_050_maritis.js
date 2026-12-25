@@ -8,7 +8,7 @@ log_info("akhenaten: mission 50 maritis started")
 // Gods:      Ra, Ptah (patron).
 // Monuments: none.
 // Trade:     can open — Men-nefer, Meidum, Migdol, Tyre (by sea); display only — Gaza, Alexandria.
-// Enemies:   Egyptian raids, entering at the map exit. The scenario enemy is Persian, but no Persian army
+// Enemies:   Egyptian raids, entering at the map exit. The scenario enemy is Roman, but no Roman army
 //            is sent.
 // Timeline:  raid 30 announced y2m7, attacks y3m1, and a month later raid 25 is announced (attacks y3m8,
 //            with Pharaoh's gift of 10 weapons); y3m4 request 11 reeds (delivered: gift of 11 pottery; late:
@@ -722,7 +722,7 @@ mission50 { // Maritis - Caesar and Cleopatra
 
 [es=event_mission_start, mission=mission50]
 function mission50_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_PERSIAN)
+	__image_request_pak(PACK_ENEMY_ROMAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	scenario.start_year = -50
 	scenario.alt_predator_type = true
@@ -733,7 +733,7 @@ function mission50_on_start(ev) {
 	empire.set_id(0)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_9_PERSIAN)
+	city.set_scenario_enemy_id(ENEMY_9_ROMAN)
 }
 
 // pak i=3: the calendar Egyptian invasion; as it attacks it chains i=4, 25 more due a month later (its time.year),
@@ -741,12 +741,12 @@ function mission50_on_start(ev) {
 // in by the map exit. pak i=13: see mission50_on_request_cleared.
 function mission50_raid_list() {
 	return [
-		{ key: "i3", invasion_id: 3, year: 2, month: 7, invader: EVENT_INVADER_EGYPT, enemy: ENEMY_3_EGYPTIAN, amount: 30,
+		{ key: "i3", invasion_id: 3, year: 2, month: 7, invader: EVENT_INVADER_EGYPT, enemy: ENEMY_12_EGYPTIAN, amount: 30,
 			months_initial: 6, location: [3, -1, 1, 5], attack_target: EVENT_ATTACK_TARGET_TROOPS,
 			then: [{ key: "i4", delay: 1 }] },
-		{ key: "i4", invasion_id: 4, invader: EVENT_INVADER_EGYPT, enemy: ENEMY_3_EGYPTIAN, amount: 25, months_initial: 6,
+		{ key: "i4", invasion_id: 4, invader: EVENT_INVADER_EGYPT, enemy: ENEMY_12_EGYPTIAN, amount: 25, months_initial: 6,
 			location: [3, -1, 1, 5], attack_target: EVENT_ATTACK_TARGET_TROOPS, chain_tag: 1017 },
-		{ key: "i13", invasion_id: 13, invader: EVENT_INVADER_EGYPT, enemy: ENEMY_3_EGYPTIAN, amount: 26,
+		{ key: "i13", invasion_id: 13, invader: EVENT_INVADER_EGYPT, enemy: ENEMY_12_EGYPTIAN, amount: 26,
 			months_initial: 6, location: [2, -1, 1, 5], attack_target: EVENT_ATTACK_TARGET_RANDOM, chain_tag: 1014 }
 	]
 }

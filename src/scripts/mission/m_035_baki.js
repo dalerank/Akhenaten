@@ -11,7 +11,7 @@ log_info("akhenaten: mission 35 baki started")
 //            Rowarty, Waset; opened by events — Kerma (no route, cosmetic), Itjtawy; display only —
 //            Menat Khufu, Byblos, Gaza, Heh, Iken, Kerma, Knossos, Tyre.
 // Enemies:   no raids; Egyptian army (60, then 5, 15, 20, 20) if the kingdom rating falls to 0. The
-//            scenario enemy is set to Hittite, but no Hittite army is sent.
+//            scenario enemy is set to Kushite, but no Kushite army is sent.
 // Timeline:  y1m4 request 12 gems; y2m1 request 16 henna for Gaza (sent or late: request 16 henna for
 //            Iken — sent: Iken is conquered and the Kerma route opens; late: 32 henna with the same
 //            outcome); y4m0 request 10 luxury goods; y4m5 request 24 game meat; y5m11 request 64 gems
@@ -760,13 +760,13 @@ function mission35_ensure_all_leaves() {
 
 [es=event_mission_start, mission=mission35]
 function mission35_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_HITTITE)
+	__image_request_pak(PACK_ENEMY_KUSHITE)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	mission_show_start_message(mission, "message_mission_kuban")
 	empire.set_id(1)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_4_HITTITE)
+	city.set_scenario_enemy_id(ENEMY_4_KUSHITE)
 	__scenario_monuments.first = 25
 	__scenario_monuments.second = 4
 	__scenario_monuments.third = 3

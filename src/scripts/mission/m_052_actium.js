@@ -9,7 +9,7 @@ log_info("akhenaten: mission 52 actium started")
 // Monuments: none.
 // Trade:     can open — Athens, Alexandria (by sea); opened by events — Kyrene; display only — Enkomi, Gaza,
 //            Knossos, Men-nefer, Tyre, Meidum, Waset, Buhen, Byblos.
-// Enemies:   Persian fleet (the briefing's Octavian), both raids by sea from sea point 0 or 1.
+// Enemies:   Roman fleet (the briefing's Octavian), both raids by sea from sea point 0 or 1.
 // Timeline:  y1m8 request 5 timber (prices fall, or rise if refused); y2m4 request 6 copper
 //            (delivered or late: Kyrene route opens; refused: Alexandria buys less timber); y3m2 famine
 //            request for 5 fish (delivered: gift of 5 weapons, kingdom +6; refused: Alexandria route lost);
@@ -640,7 +640,7 @@ mission52 { // Actium - Antony and Cleopatra
 
 [es=event_mission_start, mission=mission52]
 function mission52_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_PERSIAN)
+	__image_request_pak(PACK_ENEMY_ROMAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	scenario.start_year = -35
 	scenario.alt_predator_type = true
@@ -651,18 +651,18 @@ function mission52_on_start(ev) {
 	empire.set_id(0)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_9_PERSIAN)
+	city.set_scenario_enemy_id(ENEMY_9_ROMAN)
 }
 
 // pak i=12 -> i=17 (2 months on, its time.year) -> i=18.
 function mission52_raid_list() {
-	var P = ENEMY_9_PERSIAN
+	var R = ENEMY_9_ROMAN
 	var E = EVENT_INVADER_ENEMY
 	return [
-		{ key: "i12", invasion_id: 12, year: 4, month: 4, invader: E, enemy: P, amount: 19, months_initial: 4,
+		{ key: "i12", invasion_id: 12, year: 4, month: 4, invader: E, enemy: R, amount: 19, months_initial: 4,
 			location: [9, -1, 9, 11], warships: 5, attack_target: EVENT_ATTACK_TARGET_TROOPS,
 			then: [{ key: "i17", delay: 2 }] },
-		{ key: "i17", invasion_id: 17, invader: E, enemy: P, amount: 40, months_initial: 1, location: [9, -1, 9, 11],
+		{ key: "i17", invasion_id: 17, invader: E, enemy: R, amount: 40, months_initial: 1, location: [9, -1, 9, 11],
 			warships: 4, attack_target: EVENT_ATTACK_TARGET_TROOPS, chain_tag: 18 }
 	]
 }

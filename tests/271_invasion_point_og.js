@@ -122,9 +122,9 @@ function run_test() {
     var off0 = __test_invasion_land_point_place_open(0)
     var off1 = __test_invasion_land_point_place_open(1)
     __test_random_set_state(0x1001, 0x2468)
-    var spawn1 = __test_start_land_invasion(ENEMY_0_BARBARIAN, 8)
+    var spawn1 = __test_start_land_invasion(ENEMY_14_BARBARIAN, 8)
     __test_random_set_state(0x1000, 0x2468)
-    var spawn0 = __test_start_land_invasion(ENEMY_0_BARBARIAN, 8)
+    var spawn0 = __test_start_land_invasion(ENEMY_14_BARBARIAN, 8)
     if (spawn1 != off1 || spawn0 != off0) {
         return test271_fail('land invasion spawn: expected ' + off1 + '/' + off0 + ' got ' + spawn1 + '/' + spawn0)
     }

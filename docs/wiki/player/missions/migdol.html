@@ -76,7 +76,7 @@
 
       <div class="deviation-note">
         <strong>Briefing:</strong> Hold the eastern Delta fortress ~7 years against Assyrian waves; train troops and trade for weapons / raw materials.
-        <br /><strong>Enemy:</strong> briefing is Assyrians; pak scenario enemy is <code>ENEMY_8_NUBIAN</code> (used for timed invasions).
+        <br /><strong>Enemy:</strong> <code>ENEMY_8_ASSYRIAN</code> (used for timed invasions).
         <br /><strong>Note:</strong> Inv land/sea empty in pak → invasions enter at the map exit <code>[71,16]</code> (OG <code>invasion_land_point</code> fallback).
         <br /><strong>Topo:</strong> linear AC chain 45→46→47 (<code>next_mission: 47</code>). Alt title Pelusium (msg 455).
       </div>
@@ -93,7 +93,7 @@
 
       <h2 id="events">Scripted events (summary)</h2>
       <p>JS <code>events[]</code> (6): lettuce request, gifts, contaminated water, demand decrease, city status. Empire via <code>hide_pak_*</code> + cities/routes (Enkomi · Men-nefer · Timna).</p>
-      <p>Nubian raids from mission JS, all at the map exit. Each raid follows the OG invasion cycle: from the event&rsquo;s month the OG warnings (announcement, then reminders at 24/12/6/1 months left), the attack <code>months_initial</code> months later. Announced <strong>y1m4</strong> &rarr; attack <strong>y1m5</strong> ×4 (target troops) · <strong>y2m8</strong> &rarr; <strong>y3m0</strong> ×8 (troops; the Enkomi route is lost as it attacks) · <strong>y4m3</strong> &rarr; <strong>y4m7</strong> ×15 (food) · <strong>y5m3</strong> &rarr; <strong>y5m8</strong> ×25 (best buildings).</p>
+      <p>Assyrian raids from mission JS, all at the map exit. Each raid follows the OG invasion cycle: from the event&rsquo;s month the OG warnings (announcement, then reminders at 24/12/6/1 months left), the attack <code>months_initial</code> months later. Announced <strong>y1m4</strong> &rarr; attack <strong>y1m5</strong> ×4 (target troops) · <strong>y2m8</strong> &rarr; <strong>y3m0</strong> ×8 (troops; the Enkomi route is lost as it attacks) · <strong>y4m3</strong> &rarr; <strong>y4m7</strong> ×15 (food) · <strong>y5m3</strong> &rarr; <strong>y5m8</strong> ×25 (best buildings).</p>
 
       <div class="dev-section">
         <h2 id="dev">Developer reference</h2>

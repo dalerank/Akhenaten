@@ -145,11 +145,11 @@ int figure::figure_image_corpse_offset() {
         break;
         // case FIGURE_ENEMY_EGYPTIAN_FAST_SPEAR:
         //     formation* m = formations().get(formation_id);
-        //     if (m->enemy_type == ENEMY_0_BARBARIAN)
+        //     if (m->enemy_type == ENEMY_14_BARBARIAN)
         //         type_offset = 441;
-        //     else if (m->enemy_type == ENEMY_1_ASSYRIAN)
+        //     else if (m->enemy_type == ENEMY_8_ASSYRIAN)
         //         type_offset = 641;
-        //     else if (m->enemy_type == ENEMY_4_HITTITE)
+        //     else if (m->enemy_type == ENEMY_2_HITTITE)
         //         type_offset = 593;
         //     break;
     }

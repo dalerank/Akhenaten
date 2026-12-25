@@ -11,7 +11,7 @@ log_info("akhenaten: mission 14 south dahshur started")
 //            (by sea); display only — Men-nefer, Bahariya Oasis, Buhen, Byblos, Enkomi, Kerma, Kyrene,
 //            Nekhen, Saqqara.
 // Enemies:   no timed raids; Pharaoh's army (49, then 21 by sea) if the kingdom rating falls to 0.
-//            The scenario enemy is set to Hyksos, but no Hyksos army is sent.
+//            The scenario enemy is set to Libyan, but no Libyan army is sent.
 // Timeline:  y1m6 request 500 oil (delivered: asks grow to 1000, 2000, 4000; late: 2000, 4000, 8000;
 //            refused or failed at the end: Dahshur is besieged, Byblos falls, copper and gems get
 //            dearer); from y2m10 Pharaoh asks for 10 grain once a year (not while the last ask is
@@ -606,13 +606,13 @@ function mission14_ensure_oil_ladder_leaves() {
 function mission14_on_start(ev) {
 	__image_request_pak(PACK_MASTABA)
 	__image_request_pak(PACK_BENT_PYRAMID)
-	__image_request_pak(PACK_ENEMY_HYKSOS)
+	__image_request_pak(PACK_ENEMY_LIBIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN) // favour Pharaoh army (i37→38)
 	mission_show_start_message(mission, "message_mission_south_dahshur")
 	empire.set_id(13)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_5_HYKSOS)
+	city.set_scenario_enemy_id(ENEMY_5_LIBIAN)
 
 	mission14_ensure_grain_kr_leaves()
 	mission14_ensure_limestone_gift_leaves()

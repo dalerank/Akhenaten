@@ -90,7 +90,7 @@ int god_seth_t::invasion_start_from_seth() {
 
     invasion_opts_t opts;
     opts.mode = ATTACK_TYPE_ENEMIES;
-    opts.enemy_type = ENEMY_0_BARBARIAN;
+    opts.enemy_type = ENEMY_14_BARBARIAN;
     opts.size = amount;
     opts.invasion_point = tile2i::invalid;
     opts.attack_type = FORMATION_ATTACK_FOOD_CHAIN;

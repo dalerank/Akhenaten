@@ -9,20 +9,20 @@ log_info("akhenaten: mission 43 abu simbel started")
 // Monuments: Abu Simbel.
 // Trade:     can open — Men-nefer, Waset, Sumur, Heh, Kerma (by sea), Pwenet; opened by events — Kharga
 //            Oasis; display only — Bahariya Oasis, Qadesh, Jericho, Enkomi, Timna, Abu, Piramesse.
-// Enemies:   Kushite raids at the land point [51,51]; Pharaoh's army (15) by sea with 2 warships if
+// Enemies:   Nubian raids at the land point [51,51]; Pharaoh's army (15) by sea with 2 warships if
 //            the kingdom rating falls to 0.
 // Timeline:  y2m4 request 7 figs (delivered or late: Kharga Oasis route opens; refused: kingdom −2);
 //            from y2m10 Pharaoh's gift of 15 linen every year, each followed by a request for 9 luxury
 //            goods; y3m3, y4m0 wages rise; y4m10 blood river; from y5m1 Pharaoh asks 34 sandstone every
 //            year (kingdom +2, refused −5, late −2); y5m3 request 7 figs (delivered: gift of 334 deben;
-//            late: gift of 3 luxury goods; refused: Kushite raid 25 announced a month later, attacking
+//            late: gift of 3 luxury goods; refused: Nubian raid 25 announced a month later, attacking
 //            6 months after that); from y7m10 Pharaoh asks 6 luxury goods every year (delivered: gift of
-//            10 linen); Kushite raid 27 announced y8m1, attacks y8m10 (as it attacks a trade route is lost
+//            10 linen); Nubian raid 27 announced y8m1, attacks y8m10 (as it attacks a trade route is lost
 //            and Pharaoh asks 12 troops — sent: a city is conquered and the route reopens, kingdom +2;
 //            refused: kingdom −5); y9m7 request 11 pottery; y10m4 frogs; y14m6 clay pits flood.
 //
 // Notes for developers:
-// - events[] invasions do not run (no favour trigger): the two Kushite raids follow the OG invasion cycle
+// - events[] invasions do not run (no favour trigger): the two Nubian raids follow the OG invasion cycle
 //   from JS (missions.js mission_raids_month: warnings from the event's month, the attack months_initial
 //   months later, the point rolled from the event's location_fields); the chain raid 27 sends as it
 //   attacks is rebuilt in mission43_fire_inv20_win_chain. Only Pharaoh's army runs from events[] (favour
@@ -854,7 +854,7 @@ mission43 {
 [es=event_mission_start, mission=mission43]
 function mission43_on_start(ev) {
 	log_info("mission43: on_start", {ev:ev})
-	__image_request_pak(PACK_ENEMY_KUSHITE)
+	__image_request_pak(PACK_ENEMY_NUBIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	scenario.start_year = -1270
 	scenario.climate = 2
@@ -865,7 +865,7 @@ function mission43_on_start(ev) {
 	empire.set_id(23)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_6_KUSHITE)
+	city.set_scenario_enemy_id(ENEMY_6_NUBIAN)
 }
 
 function mission43_fire_inv20_win_chain() {
@@ -923,12 +923,12 @@ function mission43_fire_inv20_win_chain() {
 
 // pak i=12 after the figs request (tag 2010) is refused, due a month on (its time.year); i=20 with its chain.
 function mission43_raid_list() {
-	var K = ENEMY_6_KUSHITE
+	var N = ENEMY_6_NUBIAN
 	var E = EVENT_INVADER_ENEMY
 	return [
-		{ key: "i12", invasion_id: 12, invader: E, enemy: K, amount: 25, months_initial: 6, location: [2, -1, 1, 3],
+		{ key: "i12", invasion_id: 12, invader: E, enemy: N, amount: 25, months_initial: 6, location: [2, -1, 1, 3],
 			attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i20", invasion_id: 20, year: 8, month: 1, invader: E, enemy: K, amount: 27, months_initial: 9,
+		{ key: "i20", invasion_id: 20, year: 8, month: 1, invader: E, enemy: N, amount: 27, months_initial: 9,
 			location: [3, 3, -1, -1], attack_target: EVENT_ATTACK_TARGET_TROOPS, on_attack: mission43_fire_inv20_win_chain }
 	]
 }

@@ -1146,7 +1146,7 @@ function mission48_raid_list() {
 			chain_tag: 1005 },
 		{ key: "i11", invasion_id: 11, year: 8, month: 8, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_10_PHOENICIAN,
 			amount: 0, months_initial: 6, location: [12, -1, 12, 13], warships: 3, attack_target: EVENT_ATTACK_TARGET_TROOPS },
-		{ key: "i26", invasion_id: 26, invader: EVENT_INVADER_PHARAOH, enemy: ENEMY_3_EGYPTIAN, amount: 20,
+		{ key: "i26", invasion_id: 26, invader: EVENT_INVADER_PHARAOH, enemy: ENEMY_12_EGYPTIAN, amount: 20,
 			months_initial: 6, location: [1, -1, 1, 3], attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS, chain_tag: 1028 }
 	]
 }

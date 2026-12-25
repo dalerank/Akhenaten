@@ -9,7 +9,7 @@ log_info("akhenaten: mission 46 migdol started")
 // Trade:     can open — Enkomi (by sea), Men-nefer, Timna; display only — Abu, Byblos, Dakhla Oasis,
 //            Djedu, Farafra Oasis, Gaza, Henen-nesw, Jericho, Kyrene, Mycenae, On, Qadesh, Sawu,
 //            Serabit Khadim, Sharuhen, Thinis, Tyre, Waset.
-// Enemies:   Nubian raids (the scenario enemy; the briefing speaks of Assyrians), entering at the map exit.
+// Enemies:   Assyrian raids, entering at the map exit.
 // Timeline:  raid 4 announced y1m4, attacks y1m5; raid 8 announced y2m8, attacks y3m0 (the Enkomi route is
 //            lost as it attacks); from y3m6 famine request for 6 lettuce, repeating (delivered: Pharaoh's gift
 //            of 10 copper; refused: Men-nefer buys less papyrus; late: gift of 5 weapons); raid 15 announced
@@ -483,7 +483,7 @@ mission46 { // Migdol - Repel the Assyrians
 [es=event_mission_start, mission=mission46]
 function mission46_on_start(ev) {
 	log_info("mission46: on_start", {ev:ev})
-	__image_request_pak(PACK_ENEMY_NUBIAN)
+	__image_request_pak(PACK_ENEMY_ASSYRIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	scenario.start_year = -677
 	__scenario_monuments.first = 0
@@ -493,20 +493,20 @@ function mission46_on_start(ev) {
 	empire.set_id(1)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_8_NUBIAN)
+	city.set_scenario_enemy_id(ENEMY_8_ASSYRIAN)
 }
 
 // pak i=6..9: the calendar invasions of the scenario enemy. The map has no invasion points, so they come in by
 // the map exit; i=7 costs the Enkomi route (pak i=2) as it attacks.
 function mission46_raid_list() {
 	return [
-		{ key: "i6", invasion_id: 6, year: 1, month: 4, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_8_NUBIAN, amount: 4,
+		{ key: "i6", invasion_id: 6, year: 1, month: 4, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_8_ASSYRIAN, amount: 4,
 			months_initial: 1, location: [1, 1, -1, -1], attack_target: EVENT_ATTACK_TARGET_TROOPS },
-		{ key: "i7", invasion_id: 7, year: 2, month: 8, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_8_NUBIAN, amount: 8,
+		{ key: "i7", invasion_id: 7, year: 2, month: 8, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_8_ASSYRIAN, amount: 8,
 			months_initial: 4, location: [1, -1, 1, 2], attack_target: EVENT_ATTACK_TARGET_TROOPS, chain_tag: 1002 },
-		{ key: "i8", invasion_id: 8, year: 4, month: 3, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_8_NUBIAN, amount: 15,
+		{ key: "i8", invasion_id: 8, year: 4, month: 3, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_8_ASSYRIAN, amount: 15,
 			months_initial: 4, location: [2, -1, 2, 3], attack_target: EVENT_ATTACK_TARGET_FOOD },
-		{ key: "i9", invasion_id: 9, year: 5, month: 3, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_8_NUBIAN, amount: 25,
+		{ key: "i9", invasion_id: 9, year: 5, month: 3, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_8_ASSYRIAN, amount: 25,
 			months_initial: 5, location: [4, -1, 4, 5], attack_target: EVENT_ATTACK_TARGET_BEST_BUILDINGS }
 	]
 }

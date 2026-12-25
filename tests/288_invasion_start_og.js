@@ -16,7 +16,7 @@ function test288_fail(msg) {
 function test288_invade(x, y) {
     return city.start_foreign_army_invasion({
         mode: ATTACK_TYPE_ENEMIES,
-        enemy: ENEMY_0_BARBARIAN,
+        enemy: ENEMY_14_BARBARIAN,
         size: 8,
         invasion_id: 1,
         tilex: x,

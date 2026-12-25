@@ -29,13 +29,16 @@ function run_test() {
     }
     __log_marker('egyptian_ship_ids_ok')
 
-    for (var nation = ENEMY_0_BARBARIAN; nation < ENEMY_13_BEDOUIN; nation++) {
+    for (var nation = ENEMY_0_HYKSOS; nation <= ENEMY_14_BARBARIAN; nation++) {
+        if (nation == ENEMY_13_BEDOUIN) {
+            continue
+        }
         var warship = __test_enemy_army_value(nation, 'warship')
         var transport = __test_enemy_army_value(nation, 'transport')
         if (warship <= 0 || transport <= 0) {
             return test441_fail('enemy army ' + nation + ' warship=' + warship + ' transport=' + transport)
         }
-        if (nation == ENEMY_3_EGYPTIAN && (warship != 100 || transport != 101)) {
+        if (nation == ENEMY_12_EGYPTIAN && (warship != 100 || transport != 101)) {
             return test441_fail('egyptian army ships ' + warship + '/' + transport)
         }
     }
@@ -51,7 +54,7 @@ function run_test() {
 
     var started = city.start_foreign_army_invasion({
         mode: ATTACK_TYPE_ENEMIES,
-        enemy: ENEMY_3_EGYPTIAN,
+        enemy: ENEMY_12_EGYPTIAN,
         size: 32,
         invasion_id: 23,
         via_sea: 1,

@@ -9,7 +9,7 @@ log_info("akhenaten: mission 39 valley tut started")
 //            1 chariot. The small royal tomb in the menu is carried over from mission 38.
 // Trade:     can open — Waset, Itjtawy, Abu (by sea), Sawu; display only — Kerma, Men-nefer, Menat Khufu,
 //            Pwenet, Tyre, Enkomi, Byblos.
-// Enemies:   none. The scenario enemy is set to Kushite, but no army is sent.
+// Enemies:   none. The scenario enemy is set to Nubian, but no army is sent.
 // Timeline:  y0m10 perfect flood, then clay pits flood; from y1m1 request 4 lettuce, repeating (kingdom +3,
 //            refused −3); y2m1 request 4 pottery (delivered or late: Pharaoh's gift of 4 oil; refused:
 //            luxury goods cost more); y3m2 wages fall; y4m0 request 5 henna (delivered: pottery demand
@@ -635,5 +635,5 @@ function mission39_on_start(ev) {
 	mission_show_start_message(mission, "message_mission_tutankhamun_valley")
 	empire.set_id(21)
 	empire.set_expanded(false)
-	city.set_scenario_enemy_id(ENEMY_6_KUSHITE)
+	city.set_scenario_enemy_id(ENEMY_6_NUBIAN)
 }

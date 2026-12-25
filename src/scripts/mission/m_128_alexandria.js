@@ -11,7 +11,7 @@ log_info("akhenaten: mission 128 alexandria started")
 // Trade:     none open at start; can open — Mycenae, Knossos, Enkomi, Kyrene, Men-nefer, Bubastis,
 //            Rowarty, Meidum, Menat Khufu, Iunet, Qadesh, Byblos (all by sea), Rostja, Bahariya Oasis,
 //            Pwenet; display only — Gaza, Tyre. Our city is Perwadjyt.
-// Enemies:   Bedouin raids (Libyan sprites) at land point [93,210].
+// Enemies:   Bedouin raids at land point [93,210].
 // Timeline:  y1m4 and every year after: request 11 bricks within 12 months (delivered: kingdom +5;
 //            refused or late: -6); every year from y3m9 contaminated water, from y6m4 a gold mine
 //            collapse, from y6m5 a clay pit flood; Bedouin raid 19 announced y8m0, attacks y9m6, and
@@ -632,11 +632,10 @@ function mission128_fire_request(tag, resource, amount, months, ok_tag, fail_tag
 
 [es=event_mission_start, mission=mission128]
 function mission128_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_LIBIAN)
 	empire.set_id(0)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_0_BARBARIAN)
+	city.set_scenario_enemy_id(ENEMY_0_HYKSOS)
 	// Gods come from Alexandria.map (Osiris/Ra/Ptah known, Bast patron, Seth unknown).
 }
 
@@ -714,10 +713,10 @@ function mission128_contaminated_water_recurring(ev) {
 	}).execute()
 }
 
-// map i=6: the recurring Bedouin raid (Libyan soldiers).
+// map i=6: the recurring Bedouin raid.
 function mission128_raid_list() {
 	return [
-		{ key: "i6", invasion_id: 6, year: 8, month: 0, invader: EVENT_INVADER_BEDUINS, enemy: ENEMY_7_LIBIAN, amount: 19,
+		{ key: "i6", invasion_id: 6, year: 8, month: 0, invader: EVENT_INVADER_BEDUINS, enemy: ENEMY_13_BEDOUIN, amount: 19,
 			months_initial: 18, location: [1, -1, 1, 2], attack_target: EVENT_ATTACK_TARGET_RANDOM, recurring: true }
 	]
 }

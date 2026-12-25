@@ -10,7 +10,7 @@ log_info("akhenaten: mission 38 valley thutmose started")
 // Trade:     nothing open at start; can open — Itjtawy, Kerma, Men-nefer, Waset, Enkomi (all by sea),
 //            Pwenet; two events open further routes; display only — Menat Khufu, Sawu, Tyre, Byblos, Abu.
 // Enemies:   no raids; Pharaoh's army of 13 if the kingdom rating falls to 0. The scenario enemy is
-//            set to Kushite, but no Kushite army is sent.
+//            set to Nubian, but no Nubian army is sent.
 // Timeline:  y1m8 gift of 16 beer, then request 5 henna; y4m3 request 5 linen (sent: a route opens;
 //            late: gift of 5 oil); y4m6 failed flood; y5m4 request 7 paint (sent or late: straw price
 //            drops; refused: it rises); y6m0 request 12 henna (sent or late: a route opens); y8m1
@@ -812,7 +812,7 @@ function mission38_on_start(ev) {
 	mission_show_start_message(mission, "message_mission_thutmose_valley")
 	empire.set_id(21)
 	empire.set_expanded(false)
-	city.set_scenario_enemy_id(ENEMY_6_KUSHITE)
+	city.set_scenario_enemy_id(ENEMY_6_NUBIAN)
 }
 
 // CL-VK / RT5: gradual unlock — lamps+guilds first, then Small royal tomb.

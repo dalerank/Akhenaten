@@ -10,8 +10,8 @@ log_info("akhenaten: mission 40 valley seti started")
 //            4 chariots. The small and medium royal tombs in the menu are carried over from missions 38-39.
 // Trade:     can open — Men-nefer, Itjtawy, Waset, Abu (by sea), Thinis, Sawu, Kharga Oasis; opened by
 //            events — Dakhla Oasis, Enkomi, Buhen; display only — Pwenet, Tyre.
-// Enemies:   Pharaoh's army (13) if the kingdom rating falls to 0. The scenario enemy is set to Kushite,
-//            but no Kushite army is sent.
+// Enemies:   Pharaoh's army (13) if the kingdom rating falls to 0. The scenario enemy is set to Nubian,
+//            but no Nubian army is sent.
 // Timeline:  y1m1 request 5 linen (kingdom +4, refused −2); y4m1 Pharaoh asks 9 linen (kingdom +4, refused
 //            −4); from y5m6 Pharaoh asks 11 beer, repeating (delivered: gift of 2 weapons, then kingdom +3);
 //            y6m3 request 8 bricks (delivered or late: Dakhla Oasis route opens); y7m11 request 6 linen
@@ -996,5 +996,5 @@ function mission40_on_start(ev) {
 	mission_show_start_message(mission, "message_mission_seti_valley")
 	empire.set_id(21)
 	empire.set_expanded(false)
-	city.set_scenario_enemy_id(ENEMY_6_KUSHITE)
+	city.set_scenario_enemy_id(ENEMY_6_NUBIAN)
 }

@@ -11,25 +11,25 @@ log_info("akhenaten: mission 23 thinis civil-war started")
 // Trade:     nothing open at start; can open — Waset, Dunqul Oasis, Nekhen, Sauty, Khmun, Men-nefer
 //            (by sea), Henen-nesw (by sea); display only — Kharga Oasis, Dakhla Oasis, Kerma, Jericho.
 //            Several routes are closed and reopened by the oil request (see the timeline).
-// Enemies:   Egyptian loyalist raids and Kushite raids, by land and by sea; an Egyptian army (50, then
+// Enemies:   Egyptian loyalist raids and Nubian raids, by land and by sea; an Egyptian army (50, then
 //            50) if the kingdom rating falls to 0.
 // Timeline:  raids are announced months_initial months before they attack. y1m7 request 120 henna within
 //            2 months (whatever the outcome, Henen-nesw falls and loses its route); y2m1 gift of 10 copper;
-//            y2m4 gift of 8 beer; y3m0 Sauty falls; y3m7 more pottery demand; y5m0 Kushite raid 21
+//            y2m4 gift of 8 beer; y3m0 Sauty falls; y3m7 more pottery demand; y5m0 Nubian raid 21
 //            (attacks y5m5, and again every time its army is gone); y5m1 request 10 game meat (refused or
 //            late: a gift of 16 copper follows); y6m0 request 142 oil within 2 months (refused: kingdom +7,
 //            Henen-nesw, Sauty and Khmun lose their routes, then Egyptian raid 38 a month later, attacking
 //            4 months after that; delivered or late: kingdom -10, Waset, Men-nefer and Dunqul Oasis lose
 //            their routes, then a request for 23 pottery, repeated until delivered, which reopens them and
 //            brings the Egyptian raid 38; as that raid attacks: kingdom +10 and a request for 39 pottery);
-//            y7m0 Kushite raid 24 by sea with 1 warship (attacks y7m10, kingdom +5); y10m3 Khmun is
-//            besieged and asks for 48 troops (sent: Men-nefer route opens, then Kushite raid 29 by sea with
+//            y7m0 Nubian raid 24 by sea with 1 warship (attacks y7m10, kingdom +5); y10m3 Khmun is
+//            besieged and asks for 48 troops (sent: Men-nefer route opens, then Nubian raid 29 by sea with
 //            2 warships and as it attacks Egyptian raid 33 by sea with 4 warships; refused: kingdom -20,
 //            Egyptian raid 72 by sea with 4 warships, which brings a request for 30 copper as it attacks —
 //            delivered: another raid 72, refused: raids 29 and 33, late: raid 33; late or lost: kingdom
 //            -10 and the ask repeats); y14m4 request 60 henna within 3 months (delivered: Egyptian raid 32
-//            by land, then Kushite raid 48 by sea with 3 warships, then the yearly troops asks start early;
-//            refused: kingdom -25, Egyptian raid 72 by sea with 5 warships, then Kushite raid 48 by sea with
+//            by land, then Nubian raid 48 by sea with 3 warships, then the yearly troops asks start early;
+//            refused: kingdom -25, Egyptian raid 72 by sea with 5 warships, then Nubian raid 48 by sea with
 //            3 warships; late: kingdom -12 and the yearly troops asks start early); every January from y17
 //            a request for 48 troops (not while the last one is open).
 //
@@ -790,13 +790,13 @@ function mission23_ensure_henna60_leaves() {
 
 [es=event_mission_start, mission=mission23]
 function mission23_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_KUSHITE)
+	__image_request_pak(PACK_ENEMY_NUBIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	mission_show_start_message(mission, "message_mission_thinis")
 	empire.set_id(23)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_6_KUSHITE)
+	city.set_scenario_enemy_id(ENEMY_6_NUBIAN)
 	mission23_ensure_shared_leaves()
 	mission23_ensure_troops_leaves()
 	mission23_ensure_henna60_leaves()
@@ -880,18 +880,18 @@ function mission23_calendar(ev) {
 // pak i=20, i=61 (recurring) on the calendar; the others chained from the requests in mission23_on_request_cleared or
 // from the raid before them as it attacks.
 function mission23_raid_list() {
-	var K = ENEMY_6_KUSHITE
-	var G = ENEMY_3_EGYPTIAN
+	var N = ENEMY_6_NUBIAN
+	var G = ENEMY_12_EGYPTIAN
 	var E = EVENT_INVADER_ENEMY
 	var EG = EVENT_INVADER_EGYPT
 	return [
-		{ key: "i20", invasion_id: 20, year: 7, month: 0, invader: E, enemy: K, amount: 24, months_initial: 10,
+		{ key: "i20", invasion_id: 20, year: 7, month: 0, invader: E, enemy: N, amount: 24, months_initial: 10,
 			location: [10, 10, -1, -1], warships: 1, attack_target: EVENT_ATTACK_TARGET_RANDOM, chain_tag: 1028 },
-		{ key: "i61", invasion_id: 61, year: 5, month: 0, invader: E, enemy: K, amount: 21, months_initial: 5,
+		{ key: "i61", invasion_id: 61, year: 5, month: 0, invader: E, enemy: N, amount: 21, months_initial: 5,
 			location: [3, -1, 3, 4], attack_target: EVENT_ATTACK_TARGET_RANDOM, recurring: true },
 		{ key: "i19", invasion_id: 19, invader: EG, enemy: G, amount: 38, months_initial: 4, location: [1, 1, -1, -1],
 			attack_target: EVENT_ATTACK_TARGET_RANDOM, chain_tag: 1027 },
-		{ key: "i38", invasion_id: 38, invader: E, enemy: K, amount: 29, months_initial: 4, location: [10, 10, -1, -1],
+		{ key: "i38", invasion_id: 38, invader: E, enemy: N, amount: 29, months_initial: 4, location: [10, 10, -1, -1],
 			warships: 2, attack_target: EVENT_ATTACK_TARGET_RANDOM, then: [{ key: "i43", delay: 1 }] },
 		{ key: "i43", invasion_id: 43, invader: EG, enemy: G, amount: 33, months_initial: 4, location: [9, 9, -1, -1],
 			warships: 4, attack_target: EVENT_ATTACK_TARGET_RANDOM, chain_tag: 1044 },
@@ -899,11 +899,11 @@ function mission23_raid_list() {
 			warships: 4, attack_target: EVENT_ATTACK_TARGET_RANDOM, on_attack: mission23_fire_copper30 },
 		{ key: "i47", invasion_id: 47, invader: EG, enemy: G, amount: 32, months_initial: 1, location: [2, 2, -1, -1],
 			attack_target: EVENT_ATTACK_TARGET_RANDOM, then: [{ key: "i48", delay: 1 }] },
-		{ key: "i48", invasion_id: 48, invader: E, enemy: K, amount: 48, months_initial: 2, location: [10, 10, -1, -1],
+		{ key: "i48", invasion_id: 48, invader: E, enemy: N, amount: 48, months_initial: 2, location: [10, 10, -1, -1],
 			warships: 3, attack_target: EVENT_ATTACK_TARGET_RANDOM, on_attack: mission23_raid_i48_chain },
 		{ key: "i51", invasion_id: 51, invader: EG, enemy: G, amount: 72, months_initial: 2, location: [9, 9, -1, -1],
 			warships: 5, attack_target: EVENT_ATTACK_TARGET_RANDOM, then: [{ key: "i52", delay: 1 }] },
-		{ key: "i52", invasion_id: 52, invader: E, enemy: K, amount: 48, months_initial: 2, location: [13, 13, -1, -1],
+		{ key: "i52", invasion_id: 52, invader: E, enemy: N, amount: 48, months_initial: 2, location: [13, 13, -1, -1],
 			warships: 3, attack_target: EVENT_ATTACK_TARGET_RANDOM, chain_tag: 1053 }
 	]
 }

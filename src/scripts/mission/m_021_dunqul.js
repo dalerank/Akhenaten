@@ -9,7 +9,7 @@ log_info("akhenaten: mission 21 dunqul started")
 // Trade:     nothing open at start; can open — Buhen, Byblos, Henen-nesw, Kerma, Men-nefer, On, Selima
 //            Oasis; display only — Djedu, Iunet, Nekhen, Saqqara, Dakhla Oasis, Bahariya Oasis, Kharga
 //            Oasis.
-// Enemies:   Bedouin raids and Hittite raids by land; Pharaoh's army (66) if the kingdom rating falls
+// Enemies:   Bedouin raids and Kushite raids by land; Pharaoh's army (66) if the kingdom rating falls
 //            to 0.
 // Timeline:  Bedouin raid 5 announced y1m0, attacks y1m6; y1m1 Henen-nesw loses its route, is besieged and asks for 60 weapons
 //            within 3 months — whatever the outcome, Djedu then falls; y1m9 Henen-nesw route opens
@@ -17,12 +17,10 @@ log_info("akhenaten: mission 21 dunqul started")
 //            12 granite (each: delivered kingdom +5, refused -36, late -5; not while the last ask is
 //            open); y3m0 Iunet is conquered, then the Kerma route opens; Bedouin raid 12 announced y3m0,
 //            attacks y3m3 (kingdom +5), and again every time its army is gone; y3m9 more timber demand;
-//            Hittite raid 43 announced y4m4, attacks y5m4 (kingdom +8), also recurring; y10m11 Kerma route
+//            Kushite raid 43 announced y4m4, attacks y5m4 (kingdom +8), also recurring; y10m11 Kerma route
 //            opens (if still closed).
 //
 // Notes for developers:
-// - The briefing speaks of Kushites, but the original scenario enemy is Hittite and the code keeps it.
-//   Bedouins use the Libyan army sprites.
 // - The map has no invasion, river or disembark points, so raids come in by the map exit.
 // - Raids follow the OG invasion cycle (missions.js mission_raids_month): warnings from the event's month,
 //   the attack months_initial months later, the point rolled from the event's location_fields; a recurring
@@ -657,14 +655,13 @@ function mission21_ensure_weapons_leaves() {
 
 [es=event_mission_start, mission=mission21]
 function mission21_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_HITTITE)
-	__image_request_pak(PACK_ENEMY_LIBIAN)
+	__image_request_pak(PACK_ENEMY_KUSHITE)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	mission_show_start_message(mission, "message_mission_dunqul")
 	empire.set_id(0)
 	empire.set_expanded(false)
 	city.set_empire_available(1)
-	city.set_scenario_enemy_id(ENEMY_4_HITTITE)
+	city.set_scenario_enemy_id(ENEMY_4_KUSHITE)
 	mission21_ensure_weapons_leaves()
 }
 
@@ -763,16 +760,16 @@ function mission21_on_request_cleared(ev) {
 	}
 }
 
-// pak i=11 and i=12 (recurring, kingdom +5 via pak i=1): Bedouins with Libyan soldiers; i=14 (recurring,
-// kingdom +8 via pak i=15): Hittites.
+// pak i=11 and i=12 (recurring, kingdom +5 via pak i=1): Bedouins; i=14 (recurring,
+// kingdom +8 via pak i=15): Kushites.
 function mission21_raid_list() {
 	return [
-		{ key: "i11", invasion_id: 11, year: 1, month: 0, invader: EVENT_INVADER_BEDUINS, enemy: ENEMY_7_LIBIAN, amount: 5,
+		{ key: "i11", invasion_id: 11, year: 1, month: 0, invader: EVENT_INVADER_BEDUINS, enemy: ENEMY_13_BEDOUIN, amount: 5,
 			months_initial: 6, location: [8, 8, -1, -1], attack_target: EVENT_ATTACK_TARGET_RANDOM },
-		{ key: "i12", invasion_id: 12, year: 3, month: 0, invader: EVENT_INVADER_BEDUINS, enemy: ENEMY_7_LIBIAN,
+		{ key: "i12", invasion_id: 12, year: 3, month: 0, invader: EVENT_INVADER_BEDUINS, enemy: ENEMY_13_BEDOUIN,
 			amount: 12, months_initial: 3, location: [4, -1, 1, 8], attack_target: EVENT_ATTACK_TARGET_RANDOM,
 			recurring: true, chain_event: { tag_id: 1001, type: EVENT_TYPE_REPUTATION_INCREASE, amount: 5 } },
-		{ key: "i14", invasion_id: 14, year: 4, month: 4, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_4_HITTITE,
+		{ key: "i14", invasion_id: 14, year: 4, month: 4, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_4_KUSHITE,
 			amount: 43, months_initial: 12, location: [3, -1, 3, 6], attack_target: EVENT_ATTACK_TARGET_RANDOM,
 			recurring: true, chain_event: { tag_id: 1015, type: EVENT_TYPE_REPUTATION_INCREASE, amount: 8 } }
 	]

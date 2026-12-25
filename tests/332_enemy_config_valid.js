@@ -71,7 +71,10 @@ function run_test() {
     }
     __log_marker('enemy_config_control_ok')
 
-    for (var nation = ENEMY_0_BARBARIAN; nation < ENEMY_13_BEDOUIN; nation++) {
+    for (var nation = ENEMY_0_HYKSOS; nation <= ENEMY_14_BARBARIAN; nation++) {
+        if (nation == ENEMY_13_BEDOUIN) {
+            continue
+        }
         if (!validate_nation(nation)) {
             __test_signal_ready()
             return
