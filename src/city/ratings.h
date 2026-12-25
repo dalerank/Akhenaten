@@ -52,6 +52,7 @@ struct city_ratings_t {
     int32_t prosperity_explanation;
 
     void reduce_prosperity_after_bailout();
+    int temple_complex_wage_bonus() const;
 
     static bool is_prosperity_update_month(int month);
 

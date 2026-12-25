@@ -21,7 +21,7 @@
 #include "core/calc.h"
 #include "game/difficulty.h"
 #include "game/game_config.h"
-#include "core/random.h"
+#include "city/ratings.h"
 #include "figure/figure.h"
 #include "building/building_mansion.h"
 #include "city/city_resource.h"
@@ -63,23 +63,17 @@ void city_finance_t::change_wages(int amount) {
     wages = calc_bound(wages, 0, 100);
 }
 
-int city_finance_t::raise_wages_kingdome() {
-    if (wages_kingdome >= 45)
-        return 0;
+bool city_finance_t::change_wages_kingdome(int delta) {
+    const int wages_new = wages_kingdome + delta;
+    const int wages_with_bonus = wages_new + city_ratings().temple_complex_wage_bonus();
+    const bool allowed = (delta >= 0) ? wages_with_bonus <= finance_rules.kingdom_wages_max
+                                      : wages_with_bonus >= finance_rules.kingdom_wages_min;
+    if (!allowed) {
+        return false;
+    }
 
-    wages_kingdome += 1 + (random_byte_alt() & 3);
-    if (wages_kingdome > 45)
-        wages_kingdome = 45;
-
-    return 1;
-}
-
-int city_finance_t::lower_wages_kingdome() {
-    if (wages_kingdome <= 5)
-        return 0;
-
-    wages_kingdome -= 1 + (random_byte_alt() & 3);
-    return 1;
+    wages_kingdome = (int8_t)wages_new;
+    return true;
 }
 
 bool city_finance_t::is_out_of_money() const {

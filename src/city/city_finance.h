@@ -83,8 +83,10 @@ extern palace_treasury_shares_t palace_treasury_shares;
 
 struct finance_rules_t {
     int ra_complex_interest_reduction;
+    int kingdom_wages_min;
+    int kingdom_wages_max;
 };
-ANK_CONFIG_STRUCT(finance_rules_t, ra_complex_interest_reduction)
+ANK_CONFIG_STRUCT(finance_rules_t, ra_complex_interest_reduction, kingdom_wages_min, kingdom_wages_max)
 extern finance_rules_t finance_rules;
 
 struct city_finance_t {
@@ -121,8 +123,7 @@ struct city_finance_t {
     void pay_monthly_wages();
     void advance_year();
     void change_wages(int amount);
-    int raise_wages_kingdome();
-    int lower_wages_kingdome();
+    bool change_wages_kingdome(int delta);
     void process_stolen(int stolen);
     void record_stolen(int stolen);
     void apply(e_finance_request_type type, int deben);

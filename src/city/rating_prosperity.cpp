@@ -49,14 +49,13 @@ ANK_CONFIG_STRUCT(prosperity_rating_params_t, months, finance_profit, finance_co
   tribute_not_paid_change, senet_change, completed_monument_change)
 prosperity_rating_params_t ANK_VARIABLE(prosperity_rating);
 
-namespace {
+int city_ratings_t::temple_complex_wage_bonus() const {
+    return city_temple_complexes().has_upgrade(BUILDING_TEMPLE_COMPLEX_RA, etc_upgrade_oracle)
+             ? prosperity_rating.ra_oracle_wage_bonus
+             : 0;
+}
 
-    // OG TEMPLE_COMPLEX_RA_WAGE_BONUS is subtracted from the wage difference.
-    int temple_complex_wage_bonus() {
-        return city_temple_complexes().has_upgrade(BUILDING_TEMPLE_COMPLEX_RA, etc_upgrade_oracle)
-                 ? prosperity_rating.ra_oracle_wage_bonus
-                 : 0;
-    }
+namespace {
 
     bool is_og_pyramid_or_sphinx(e_building_type type) {
         switch (type) {
@@ -132,7 +131,7 @@ namespace {
         in.unemployment = city_labor().unemployment_percentage;
         in.food_types = city_resource().food_types_eaten_max();
         in.wages = (city_finance().wage_rate_paid_last_year / 12) - city_finance().wages_kingdome
-                   - temple_complex_wage_bonus();
+                   - city_ratings().temple_complex_wage_bonus();
         in.huts_share = calc_percentage(city_population().people_in_shanties, city_population().current);
         in.manors_share = calc_percentage(city_population().people_in_manors, city_population().current);
         in.tribute_not_paid = city_finance().tribute_not_paid_last_year;

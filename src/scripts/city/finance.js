@@ -8,6 +8,8 @@ palace_treasury_shares {
 
 finance_rules {
   ra_complex_interest_reduction : 5
+  kingdom_wages_min : 5
+  kingdom_wages_max : 45
 }
 
 // tax_percentage: percent of the taxed amount the city keeps, per difficulty (OG 50 on all; a mission

@@ -30,14 +30,14 @@ static const int RANDOM_EVENT_PROBABILITY[128]
 
 void event_manager_t::raise_wages(void) {
     if (scenario().random_events.raise_wages) {
-        if (city_finance().raise_wages_kingdome())
+        if (city_finance().change_wages_kingdome(1 + (random_byte_alt() & 3)))
             events::emit(event_message{ true, "message_kingdome_raises_wages", 0, 0, SOURCE_LOCATION });
     }
 }
 
 void event_manager_t::lower_wages(void) {
     if (scenario().random_events.lower_wages) {
-        if (city_finance().lower_wages_kingdome())
+        if (city_finance().change_wages_kingdome(-(1 + (random_byte_alt() & 3))))
             events::emit(event_message{ true, "message_kingdome_lowers_wages", 0, 0, SOURCE_LOCATION });
     }
 }
