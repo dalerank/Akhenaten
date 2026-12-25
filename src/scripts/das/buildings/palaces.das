@@ -30,7 +30,7 @@ struct TownPalace : Palace {
         with (p) {
             animations.preview = Anim(pack = Pack.general, id = 39)
             animations.base = Anim(pack = Pack.general, id = 39)
-            animations.work = Anim(pos = int2(-1, -1), pack = Pack.general, id = 39, offset = 1, max_frames = 12)
+            animations.work = Anim(pos = int2(41, -11), pack = Pack.general, id = 39, offset = 1, max_frames = 5, duration = 5, can_reverse = true)
             building_size = 5
             cost.set(200, 300, 400, 500, 800)
             desirability.value.set(8)
@@ -51,7 +51,7 @@ struct CityPalace : Palace {
         with (p) {
             animations.preview = Anim(pack = Pack.general, id = 18)
             animations.base = Anim(pack = Pack.general, id = 18)
-            animations.work = Anim(pos = int2(-1, -1), pack = Pack.general, id = 18, offset = 1, max_frames = 12)
+            animations.work = Anim(pos = int2(49, -3), pack = Pack.general, id = 18, offset = 1, max_frames = 5, duration = 5, can_reverse = true)
             building_size = 6
             cost.set(300, 400, 500, 800, 1000)
             desirability.value.set(24)

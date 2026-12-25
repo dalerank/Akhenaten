@@ -46,7 +46,7 @@ struct FamilyMansion : Mansion {
         with (p) {
             animations.preview = Anim(pack = Pack.general, id = 86)
             animations.base = Anim(pack = Pack.general, id = 86)
-            animations.work = Anim(pos = int2(-1, -1), pack = Pack.general, id = 86, offset = 1, max_frames = 12)
+            animations.work = Anim(pos = int2(46, -63), pack = Pack.general, id = 86, offset = 1, max_frames = 12, duration = 3)
             meta.text_id = 103
             meta.help_link = "message_building_mansion"
             info_sound = "Wavs/GOV_MAN2.WAV"
@@ -70,7 +70,7 @@ struct DynastyMansion : Mansion {
         with (p) {
             animations.preview = Anim(pack = Pack.general, id = 87)
             animations.base = Anim(pack = Pack.general, id = 87)
-            animations.work = Anim(pos = int2(-1, -1), pack = Pack.general, id = 87, offset = 1, max_frames = 12)
+            animations.work = Anim(pos = int2(49, -64), pack = Pack.general, id = 87, offset = 1, max_frames = 12, duration = 3)
             info_sound = "Wavs/GOV_MAN3.WAV"
             building_size = 5
             cost.set(140, 200, 300, 400, 500)
