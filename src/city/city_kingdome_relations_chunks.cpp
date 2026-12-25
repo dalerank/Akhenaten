@@ -78,7 +78,9 @@ namespace {
             kingdome.salary_amount = salary_amount;
             kingdome.salary_rank = salary_rank;
             kingdome.campaign_carry_personal_savings = campaign_carry_personal_savings;
-            kingdome.debt_state = (e_debt_state)debt_state;
+            kingdome.bailout_taken = debt_state != 0 ? 1 : 0;
+            kingdome.bailout_refused_message_shown = 0;
+            kingdome.years_in_debt = 0;
             kingdome.months_in_debt = months_in_debt;
             kingdome.rating_cap = rating_cap;
             kingdome.invasion.duration_day_countdown = invasion_duration_day_countdown;
@@ -110,7 +112,9 @@ void city_kingdome_chunk::bind_data(io_buffer* iob) {
     iob->bind(BIND_SIGNATURE_UINT8, &city_kingdome().salary_amount);
     iob->bind(BIND_SIGNATURE_UINT8, &city_kingdome().salary_rank);
     iob->bind_i32(city_kingdome().campaign_carry_personal_savings);
-    iob->bind(BIND_SIGNATURE_INT32, &city_kingdome().debt_state);
+    iob->bind(BIND_SIGNATURE_UINT8, &city_kingdome().bailout_taken);
+    iob->bind(BIND_SIGNATURE_UINT8, &city_kingdome().bailout_refused_message_shown);
+    iob->bind(BIND_SIGNATURE_INT16, &city_kingdome().years_in_debt);
     iob->bind(BIND_SIGNATURE_INT32, &city_kingdome().months_in_debt);
     iob->bind(BIND_SIGNATURE_UINT8, &city_kingdome().rating_cap);
     iob->bind(BIND_SIGNATURE_UINT16, &city_kingdome().invasion.duration_day_countdown);

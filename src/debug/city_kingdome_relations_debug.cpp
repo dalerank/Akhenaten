@@ -33,7 +33,9 @@ void config_show_kingdome_properties(bool header) {
     game_debug_show_property("salary_rank", kingdome.salary_rank);
     game_debug_show_property("salary_amount", kingdome.salary_amount);
     game_debug_show_property("months_in_debt", kingdome.months_in_debt);
-    game_debug_show_property("debt_state", kingdome.debt_state);
+    game_debug_show_property("years_in_debt", kingdome.years_in_debt);
+    game_debug_show_property("bailout_taken", kingdome.bailout_taken);
+    game_debug_show_property("bailout_refused_message_shown", kingdome.bailout_refused_message_shown);
     game_debug_show_property("kingdom_salary_penalty", kingdome.kingdom_salary_penalty);
     game_debug_show_property("kingdom_milestone_penalty", kingdome.kingdom_milestone_penalty);
     game_debug_show_property("kingdom_ignored_request_penalty", kingdome.kingdom_ignored_request_penalty);

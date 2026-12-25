@@ -248,6 +248,7 @@ void city_finance_t::advance_month() {
     pay_monthly_wages();
     pay_monthly_interest();
     pay_monthly_salary();
+    city_kingdome().update_debt_months();
 }
 
 void city_finance_t::copy_amounts_to_last_year() {

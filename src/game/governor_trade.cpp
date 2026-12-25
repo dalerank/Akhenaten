@@ -59,7 +59,7 @@ bool governor_trade_t::wants_jobs() const {
 }
 
 bool governor_trade_t::rescue_ahead() {
-    return scenario().rescue_loan() > 0 && city_kingdome().debt_state == e_debt_none;
+    return scenario().rescue_loan() > 0 && !city_kingdome().bailout_taken;
 }
 
 bool governor_trade_t::wants_home_good(e_resource resource) const {

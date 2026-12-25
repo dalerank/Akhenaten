@@ -172,6 +172,9 @@ namespace og {
         assign(city_finance().this_year.income.gold_delivered, p.gold_this_year);
         assign(city_finance().last_year.income.gold_delivered, p.gold_last_year);
         assign(city_kingdome().months_in_debt, p.months_in_debt);
+        assign(city_kingdome().years_in_debt, p.years_in_debt);
+        assign(city_kingdome().bailout_taken, p.bailout_taken != 0);
+        assign(city_kingdome().bailout_refused_message_shown, p.bailout_refused_message_shown != 0);
         assign(city_trade().caravan_import_resource, p.caravan_import_resource);
         assign(city_trade().caravan_backup_import_resource, p.caravan_backup_import_resource);
         assign(city_ratings().culture, p.rating_culture);

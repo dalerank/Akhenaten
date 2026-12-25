@@ -57,76 +57,59 @@ void city_kingdome_t::load_scenario(int rank, int load_type) {
     salary_amount = (uint8_t)params().salary_ranks[rank_index];
 }
 
-void city_kingdome_t::update_debt_state() {
+void city_kingdome_t::update_bailout() {
     if (city_finance().treasury() >= 0) {
-        months_in_debt = -1;
+        months_in_debt = 0;
+        years_in_debt = 0;
+        bailout_refused_message_shown = 0;
         return;
     }
 
-    const int rescue_loan = scenario().rescue_loan();
-
-    switch (debt_state) {
-    case e_debt_none:
-        // provide bailout
-        events::emit(event_finance_donation{ rescue_loan });
+    if (!bailout_taken) {
+        const int rescue_loan = scenario().rescue_loan();
+        events::emit(event_finance_donation{rescue_loan});
         city_finance().calculate_totals();
-
-        debt_state = e_debt_one_time;
-        months_in_debt = 0;
-        messages::popup("message_out_of_money", 0, 0);
-        city_ratings().reduce_prosperity_after_bailout();
-        break;
-
-    case e_debt_one_time:
-        debt_state = e_debt_twice;
-        months_in_debt = 0;
+        bailout_taken = 1;
+        if (rescue_loan > 0) {
+            if (player_rank != PLAYER_RANK_PHARAOH) {
+                messages::popup("message_out_of_money", 0, 0);
+                city_ratings().reduce_prosperity_after_bailout();
+            } else {
+                messages::popup("message_out_of_money_again", 0, 0);
+            }
+        }
+    } else if (!bailout_refused_message_shown) {
+        bailout_refused_message_shown = 1;
         messages::popup("message_debt_again", 0, 0);
-        change(params().first_debt_penalty);
-        break;
-
-    case e_debt_twice:
-        if (months_in_debt == -1) {
-            messages::popup("message_out_of_money_again", 0, 0);
-            months_in_debt = 0;
-        }
-        if (simtime().day == 0) {
-            months_in_debt++;
-        }
-
-        if (months_in_debt >= 12) {
-            debt_state = e_debt_latest;
-            months_in_debt = 0;
-            if (!city_figures().kingdome_soldiers) {
-                messages::popup("message_wrath_of_the_emperor", 0, 0);
-                change(params().second_debt_penalty);
-            }
-        }
-        break;
-
-    case e_debt_latest:
-        if (months_in_debt == -1) {
-            messages::popup("message_wrath_of_the_emperor", 0, 0);
-            months_in_debt = 0;
-        }
-
-        if (simtime().day == 0) {
-            months_in_debt++;
-        }
-
-        if (months_in_debt >= 12) {
-            debt_state = e_debt_not_allowed;
-            months_in_debt = 0;
-
-            if (!city_figures().kingdome_soldiers) {
-                const uint8_t debt_ceiling = (uint8_t)std::clamp((int)params().last_debt_rating_cap, 0, 100);
-                rating = std::min(rating, debt_ceiling);
-            }
-        }
-        break;
-
-    case e_debt_not_allowed:
-        break;
     }
+}
+
+void city_kingdome_t::update_debt_months() {
+    if (city_finance().treasury() >= 0) {
+        months_in_debt = 0;
+        years_in_debt = 0;
+        return;
+    }
+
+    ++months_in_debt;
+    if (months_in_debt == 0 || (months_in_debt % simulation_time_t::months_in_year) != 0) {
+        return;
+    }
+
+    ++years_in_debt;
+    change(debt_penalty(years_in_debt));
+    messages::popup("message_debt_anniversary", 0, 0);
+}
+
+int city_kingdome_t::debt_penalty(int years) const {
+    for (const debt_penalty_t& row : params().debt_kingdom_penalties) {
+        if (row.difficulty != difficulty().get() || row.penalty_by_years_in_debt.empty()) {
+            continue;
+        }
+        const int index = std::clamp<int>(years, 1, row.penalty_by_years_in_debt.size()) - 1;
+        return row.penalty_by_years_in_debt[index];
+    }
+    return 0;
 }
 
 void city_kingdome_t::process_invasion() {
@@ -177,7 +160,7 @@ void city_kingdome_t::process_invasion() {
 
 void city_kingdome_t::update() {
     OZZY_PROFILER_FUNCTION();
-    update_debt_state();
+    update_bailout();
     scenario().events.update_kingdom_favour();
     process_invasion();
     events::emit(event_kingdome_update_gifts{(int)personal_savings});

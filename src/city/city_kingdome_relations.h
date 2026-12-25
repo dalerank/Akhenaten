@@ -4,13 +4,14 @@
 #include "core/runtime_item.h"
 #include "city/constants.h"
 #include "core/archive.h"
+#include "game/difficulty.h"
 
-enum e_debt_state {
-    e_debt_none = 0,
-    e_debt_one_time = 1,
-    e_debt_twice = 2,
-    e_debt_latest = 3,
-    e_debt_not_allowed = 4,
+enum e_player_rank {
+    PLAYER_RANK_PHARAOH = 10,
+};
+
+enum e_debt_penalty_shape {
+    DEBT_PENALTY_YEARS = 10,
 };
 
 struct event_send_gift_to_kingdome { int gift_size; };
@@ -25,12 +26,21 @@ struct event_player_donate_to_city {
     int amount;
 };
 
+struct debt_penalty_t {
+    e_difficulty difficulty;
+    svector<int, DEBT_PENALTY_YEARS> penalty_by_years_in_debt;
+    xstring hint;
+};
+ANK_CONFIG_STRUCT(debt_penalty_t, difficulty, penalty_by_years_in_debt, hint)
+
 struct city_kingdome_t {
     int32_t months_since_gift;
     int32_t gift_overdose_penalty;
 
-    e_debt_state debt_state;
     int32_t months_in_debt;
+    int16_t years_in_debt;
+    uint8_t bailout_taken;
+    uint8_t bailout_refused_message_shown;
     uint8_t rating;
     uint8_t rating_last_year;
     uint8_t rating_cap;
@@ -82,7 +92,9 @@ struct city_kingdome_t {
     void reset();
 
     void load_scenario(int rank, int load_type);
-    void update_debt_state();
+    void update_bailout();
+    void update_debt_months();
+    int debt_penalty(int years) const;
     void process_invasion();
     void update();
     // Caesar wrath / console attack: count++, zeros days_until_invasion, enables respect popups.
@@ -105,9 +117,7 @@ struct city_kingdome_t {
         svector<int8_t, 8> tribute_not_paid_years_penalty;
         int8_t player_salary_above_king_penalty;
         int8_t player_salary_less_king_promotion;
-        int8_t first_debt_penalty;
-        int8_t second_debt_penalty;
-        int8_t last_debt_rating_cap;
+        svector<debt_penalty_t, DIFFICULTY_MAX> debt_kingdom_penalties;
         int8_t yearly_decay;
         int8_t yearly_decay_from_mission;
         int8_t yearly_profit_bonus;
@@ -123,5 +133,5 @@ ANK_CONFIG_PROPERTY(city_kingdome_t, salary_rank, player_rank, kingdom_change, k
 
 ANK_CONFIG_STRUCT(city_kingdome_t::static_params, salary_ranks, gift_relation_change_first, gift_relation_change_second,
   gift_relation_change_third, gift_relation_change_last, months_since_gift_locker, tribute_not_paid_years_penalty,
-  player_salary_above_king_penalty, player_salary_less_king_promotion, first_debt_penalty, second_debt_penalty,
-  last_debt_rating_cap, yearly_decay, yearly_decay_from_mission, yearly_profit_bonus, ra_complex_yearly_bonus)
+  player_salary_above_king_penalty, player_salary_less_king_promotion, debt_kingdom_penalties, yearly_decay,
+  yearly_decay_from_mission, yearly_profit_bonus, ra_complex_yearly_bonus)

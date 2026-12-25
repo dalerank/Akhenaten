@@ -10,9 +10,13 @@ kingdome_relation {
 	tribute_not_paid_years_penalty [-3, -3, -5, -8, -8]
 	player_salary_above_king_penalty : 1
 	player_salary_less_king_promotion : 1
-	first_debt_penalty : -5
-	second_debt_penalty : -10
-	last_debt_rating_cap : 10
+	debt_kingdom_penalties : [
+		{ difficulty: DIFFICULTY_VERY_EASY, penalty_by_years_in_debt: [-2, -5, -7, -10, -15, -20, -27, -35, -47, -50], hint: "very easy: kingdom rating change after 1..10 full years in debt, the last repeats" }
+		{ difficulty: DIFFICULTY_EASY, penalty_by_years_in_debt: [-3, -7, -12, -20, -30, -35, -40, -45, -50, -50], hint: "easy" }
+		{ difficulty: DIFFICULTY_NORMAL, penalty_by_years_in_debt: [-5, -10, -20, -35, -50, -50, -50, -50, -50, -50], hint: "normal" }
+		{ difficulty: DIFFICULTY_HARD, penalty_by_years_in_debt: [-10, -25, -40, -50, -50, -50, -50, -50, -50, -50], hint: "hard" }
+		{ difficulty: DIFFICULTY_VERY_HARD, penalty_by_years_in_debt: [-15, -35, -50, -50, -50, -50, -50, -50, -50, -50], hint: "very hard" }
+	]
 	// OG update_kingdom_yearly: the yearly change from mission yearly_decay_from_mission on (and on custom
 	// maps), and the bonus after a year with the tribute paid and a profit; a Ra temple complex adds its
 	// bonus after the yearly ratings (temple_complex.c).
