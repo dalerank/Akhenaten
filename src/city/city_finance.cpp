@@ -304,7 +304,10 @@ void city_finance_t::pay_tribute() {
                    + last_year.expenses.wages + last_year.expenses.imports;
 
     tribute_not_paid_last_year = 0;
-    if (_treasury <= 0) {
+    if (city_kingdome().player_rank == PLAYER_RANK_PHARAOH) {
+        tribute_not_paid_total_years = 0;
+        last_year.expenses.tribute = 0;
+    } else if (_treasury <= 0) {
         // city is in debt
         tribute_not_paid_last_year = 1;
         tribute_not_paid_total_years++;
