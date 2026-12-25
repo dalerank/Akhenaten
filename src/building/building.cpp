@@ -8,6 +8,7 @@
 
 #include "building/building_type.h"
 #include "building/building_storage.h"
+#include "building/building_industry.h"
 #include "city/buildings.h"
 #include "city/city_population.h"
 #include "city/city_recorded_paths.h"
@@ -418,7 +419,7 @@ building* building::top_xy() {
     return top;
 }
 
-bool building::is_main() {
+bool building::is_main() const {
     return (prev_part_building_id == 0);
 }
 
@@ -511,10 +512,6 @@ bool building::is_monument() const {
     }
 }
 
-void building::draw_usable_paths(painter &ctx) {
-    dcast()->draw_usable_paths(ctx);
-}
-
 int building::stored_amount(e_resource res) const {
     building *b = (building *)this;
     return b->dcast()->stored_amount(res);
@@ -539,13 +536,8 @@ int building::max_storage_amount(e_resource resource) const {
 
 bool building::workshop_has_resources() {
     verify_no_crash(is_workshop());
-    bool has_second_material = true;
-    if (input.resource_second != RESOURCE_NONE) {
-        has_second_material = (stored_amount(input.resource_second) >= 100);
-    }
-
-    bool hase_first_resource = (stored_amount(input.resource) >= 100);
-    return has_second_material && hase_first_resource;
+    auto* industry = dcast_industry();
+    return industry && industry->has_inputs();
 }
 
 void building::force_damage(e_damage_type type, int16_t value) {

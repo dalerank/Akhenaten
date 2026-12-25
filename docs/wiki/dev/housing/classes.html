@@ -180,7 +180,7 @@ building_impl                          (src/building/building_impl.h)
           <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
           <tbody>
             <tr><td><code>devolve_delay</code></td><td>Countdown before a triggered devolution is actually applied. Prevents single-tick fluctuations from instantly downgrading a house.</td></tr>
-            <tr><td><code>unreachable_ticks</code></td><td>Incremented each tick that no road-walker can reach the house. Triggers devolution at <code>model.unreachable_ticks_devolve_threshold</code>.</td></tr>
+            <tr><td><code>unreachable_ticks</code></td><td>Days in a row the house has no way to the map entry. Without a road within 2 tiles the residents leave after 4 days; with a road that leads nowhere only an empty crude hut is removed, after 8 days.</td></tr>
             <tr><td><code>no_space_to_expand</code></td><td>Set when merge or size-upgrade is blocked by adjacent obstacles.</td></tr>
             <tr><td><code>house_happiness</code></td><td>General satisfaction score used for crime and prosperity calculations.</td></tr>
             <tr><td><code>criminal_active</code></td><td>Flag set when a criminal has spawned from this house.</td></tr>

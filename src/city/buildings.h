@@ -68,6 +68,7 @@ struct city_buildings_t {
 
     int get_palace_id() const { return palace_building_id; }
     bool has_palace() const;
+    bool palace_sends_tax_collectors() const;
 
     int get_mansion_id() const { return mansion_building_id; }
     bool has_mansion() const;

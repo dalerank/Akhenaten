@@ -28,8 +28,8 @@ function run_test() {
     __log_marker('hotreload_handlers_ok')
 
     // Full path: queue + exec + register handlers + config::refresh (UI reload).
-    // console_commands.js is the file that defines the leaking modifiers.
-    if (!__test_js_hotreload_file_stack_ok(':console_commands.js', iterations)) {
+    // empire.js defines console_command modifiers, the ones that leaked.
+    if (!__test_js_hotreload_file_stack_ok(':empire.js', iterations)) {
         __log_info_native('[test:359] file hotreload stack grew')
         __test_signal_ready()
         return

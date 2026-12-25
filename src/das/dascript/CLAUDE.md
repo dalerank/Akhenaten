@@ -28,8 +28,12 @@ Only the second-generation syntax is left: the old parser (`ds_parser`, `ds_lexe
 Our syntax change: `function name(...)` defines a function, the same as `def name(...)`. Our own
 `.das` files use `function` and dot calls (`ids.push(id)`, not `ids |> push(id)`); `def` and `|>` stay for `daslib/`.
 Auto-required modules: `FileAccess::autoRequireIn(fileName, isDep)` (upstream applied them to the entry file only)
-lets our `das_file_access` add `akhenaten` to the entry file and every `das_scripts/` file, so they need no
-`require akhenaten`; `daslib/` files do not get it.
+lets our `das_file_access` add `akhenaten`, `math` and `strings` to the entry file and every `das_scripts/` file,
+so they need no `require` for them; `daslib/` files do not get them.
+`[console_command]` on a top-level function of a `das_scripts/` file (host annotation, `src/das/das_module_console.cpp`)
+makes it an in-game console command named after the function: `function add_grain(var args : ConsoleArgs)` or no
+parameters; `args.int(default)`, `args.text(default)`, `args.rest()` read the console tokens. The commands live in
+`src/scripts/das/console_commands.das`.
 A module constant (C++ `addConstant`) is narrowed to a smaller integer like a literal (`tryPromoteConstInt`), with
 the same range check: `x = MAX_FIGURES` into an `int16` field.
 `with` takes an engine (handled) type or a pointer to one; its fields come from the annotation (`hasMatchingWith`).

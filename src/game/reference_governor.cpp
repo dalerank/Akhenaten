@@ -70,6 +70,7 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _next_square_day = 0;
     _next_temple_day = 0;
     _next_health_day = 0;
+    _fresh_healers.clear();
     _next_request_day = 0;
     _requests.reset();
     _center = tile2i::invalid;
@@ -83,6 +84,8 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _opened_districts = 0;
     _hamlets.clear();
     _shrines.clear();
+    _architects.clear();
+    _architect_targets.clear();
     _unstaffed.clear();
     _unreachable.clear();
     _failed_links.clear();
@@ -102,6 +105,8 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _next_roads_day = 0;
     _next_ruins_day = 0;
     _queue_days = 0;
+    _ground = {};
+    _outskirts = {};
     _landing = tile2i::invalid;
     _shores.clear();
     _surveyed = false;
@@ -119,6 +124,7 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _hold = 0;
     _threats.clear();
     _next_army_day = 0;
+    _next_monument_day = 0;
     _armed = false;
 }
 
@@ -175,7 +181,8 @@ void reference_governor_t::cover_damage(reference_playthrough_t& ref, const dama
 
 bool reference_governor_t::keeps_free(e_building_type type, tile2i tile) const {
     return _active
-           && (_districts.service(tile) || lost_site(tile) || governor_site_t(_rules.site).keeps_free(type, tile));
+           && (_districts.service(tile) || _districts.street(tile) || lost_site(tile)
+               || governor_site_t(_rules.site).keeps_free(type, tile));
 }
 
 bool reference_governor_t::refuses_hire(e_building_type type) const {
@@ -686,13 +693,7 @@ void reference_governor_t::check_camps(reference_playthrough_t& ref) {
         || city_labor().unemployment_percentage < _rules.camps_min_unemployment) {
         return;
     }
-    building* site = nullptr;
-    buildings_valid_do([&](building& b) {
-        building_monument* monument = b.dcast_monument();
-        if (!site && monument && b.main() == &b && monument->is_unfinished()) {
-            site = &b;
-        }
-    });
+    const building* site = unfinished_monument();
     if (!site) {
         return;
     }
@@ -904,6 +905,18 @@ void reference_governor_t::check_health(reference_playthrough_t& ref) {
           e_building_type_tokens.name(bare.healer), bare.risk, bare.tile.x(), bare.tile.y());
         return;
     }
+    const governor_care_t::sick_house_t danger = care.malaria_danger(_fresh_healers, _day);
+    if (danger.healer != BUILDING_NONE) {
+        governor_journal().why({{"people", danger.risk}});
+        const int bid = place_healer(ref, danger);
+        _next_health_day = _day + (bid ? _rules.care.health_days : _rules.care.retry_days);
+        report(ref, "health", "%s %s for %d people in malaria danger near %d,%d", bid ? "placed" : "no_site",
+          e_building_type_tokens.name(danger.healer), danger.risk, danger.tile.x(), danger.tile.y());
+        if (bid) {
+            _fresh_healers.push_back({danger.tile, _day});
+            return;
+        }
+    }
     const governor_care_t::sick_house_t sick = care.sick_house();
     if (sick.healer == BUILDING_NONE) {
         return;
@@ -1108,6 +1121,7 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
       {&reference_governor_t::check_damage, e_journal_rule_damage},
       {&reference_governor_t::check_losses, e_journal_rule_repair},
       {&reference_governor_t::check_supply, e_journal_rule_supply},
+      {&reference_governor_t::check_monument, e_journal_rule_monument},
       {&reference_governor_t::check_districts, e_journal_rule_districts},
       {&reference_governor_t::check_farming, e_journal_rule_farming},
       {&reference_governor_t::check_town, e_journal_rule_town},

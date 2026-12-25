@@ -16,10 +16,10 @@ public:
     };
 
     struct static_params : figure_impl::static_params {
-        svector<xstring, MAX_GODS> god_configs;
         svector<god_params, MAX_GODS> gods;
 
-        void archive_load(archive arch);
+        void archive_init();
+        god_params& add_god(const xstring& config);
     } FIGURE_STATIC_DATA_T;
 
     virtual figure_priest* dcast_priest() override { return this; }
@@ -32,4 +32,4 @@ public:
     const god_params* god() const;
 };
 ANK_CONFIG_STRUCT(figure_priest::god_params, god, temples, altar_cures_plague, overlay, animations, sounds)
-ANK_CONFIG_STRUCT(figure_priest::static_params, god_configs)
+ANK_CONFIG_STRUCT(figure_priest::static_params, gods)

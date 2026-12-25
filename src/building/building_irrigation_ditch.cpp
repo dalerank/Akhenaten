@@ -10,7 +10,8 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_irrigation_ditch);
 
 building_irrigation_ditch::image_set g_canal_images;
 
-void building_irrigation_ditch::static_params::archive_load(archive arch) {
+void building_irrigation_ditch::static_params::script_loaded() {
+    building_static_params::script_loaded();
     g_canal_images.begin = first_img("set_begin");
 }
 

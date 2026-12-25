@@ -4,6 +4,7 @@
 #include "figure_shipwreck.h"
 #include "grid/water.h"
 #include "grid/figure.h"
+#include "grid/orientation.h"
 #include "city/city_message.h"
 #include "game/game_config.h"
 #include "core/calc.h"
@@ -24,6 +25,7 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_fishing_boat);
 namespace {
 
 constexpr int k_og_fishing_time_ticks = 200;
+constexpr int k_og_fishing_image_turn = 2;
 
 water_dest map_water_get_wharf_for_new_fishing_boat(figure &boat) {
     building_wharf *wharf = building_first_ex<building_wharf>([&boat](building_wharf *w) {
@@ -36,7 +38,7 @@ water_dest map_water_get_wharf_for_new_fishing_boat(figure &boat) {
     }
 
     const auto water_tiles = wharf->get_water_access_tiles();
-    tile2i dock = water_tiles.point_a.valid() ? water_tiles.point_a : tile2i(wharf->base.tiles[0]);
+    tile2i dock = water_tiles.point_a;
     return {true, wharf->id(), dock};
 }
 
@@ -69,7 +71,7 @@ water_dest map_water_get_closest_wharf(figure &boat) {
 
 void fishing_boat_go_to_wharf(figure_fishing_boat &boat, building_fishing_wharf &wharf) {
     const auto water_tiles = wharf.get_water_access_tiles();
-    tile2i dock = water_tiles.point_a.valid() ? water_tiles.point_a : tile2i(wharf.base.tiles[0]);
+    tile2i dock = water_tiles.point_a;
     boat.base.destination_tile = dock;
     boat.base.source_tile = dock;
     boat.route_remove();
@@ -114,6 +116,7 @@ void figure_fishing_boat::update_animation() {
         anim_key = "work";
         break;
 
+    case ACTION_0_FISHING_BOAT_CREATED:
     case ACTION_4_FISHING_BOAT_AT_WHARF:
         anim_key = "idle";
         break;
@@ -124,6 +127,21 @@ void figure_fishing_boat::update_animation() {
     }
 
     image_set_animation(anim_key);
+}
+
+void figure_fishing_boat::main_image_update() {
+    if (base.state == FIGURE_STATE_DYING) {
+        figure_impl::main_image_update();
+        return;
+    }
+
+    int dir = (base.direction < DIR_FIGURE_NONE) ? base.direction : base.previous_tile_direction;
+    dir -= map_view_orientation();
+    if (action_state() == ACTION_2_FISHING_BOAT_FISHING) {
+        dir -= k_og_fishing_image_turn;
+    }
+    dir = (dir + 16) % 8;
+    base.main_image_id = base.animctx.start_frame() + dir + 8 * base.animctx.current_frame();
 }
 
 void figure_fishing_boat::figure_action() {

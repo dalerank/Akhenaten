@@ -15,6 +15,8 @@
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_homeless);
 
+const e_homeless_action_tokens_t ANK_CONFIG_ENUM(e_homeless_action_tokens);
+
 void ANK_PERMANENT_CALLBACK(event_create_homeless, ev) {
     // OG 0x00459020: remove_homeless, spawn at tile, action CREATED(=8), wait 0
     city_population().remove_homeless(ev.num_people);

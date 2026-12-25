@@ -138,7 +138,6 @@ city {
 
     warnings {
         show : __city_show_warning
-        show_if_not : function (condition, id) { if (!condition) { __city_show_warning(id) } }
     }
 
     resources {
@@ -167,7 +166,6 @@ city {
         cycle_trade_export : __city_resource_cycle_trade_export
         change_trading_amount : __city_resource_change_trading_amount
         toggle_stockpiled : __city_resource_toggle_stockpiled
-        note_consumed : __city_resource_note_consumed
     }
 
     gods {
@@ -202,7 +200,6 @@ city {
     yards_stored : __city_yards_stored
     yards_stored_staffed : __city_yards_stored_staffed
     granary_stored : __city_granary_stored
-    building_is_temple : __city_building_is_temple
     building_is_tax_collector : __city_building_is_tax_collector
     count_active_buildings : __city_count_active_buildings
     count_total_buildings : __city_count_total_buildings
@@ -369,11 +366,6 @@ city.get_formation = function(formation_id) {
 
 
 
-city.get_random_house = function() {
-    var building_id = __city_get_random_house_id()
-    return city.get_house(building_id)
-}
-
 city.get_house_model = function(level) {
     return {
         __property_getter: function(property) { return __house_model_property(this.level, property) }
@@ -493,11 +485,6 @@ city.create_foreign_army_attack_warning = function(obj) {
         set_image: function(image) { __city_request_set_image(this.tag_id, image) }
         execute: function() { __city_request_execute(this.tag_id) }
     }
-}
-
-city.get_random_building = function() {
-    var building_id = __city_get_random_building_id()
-    return city.get_building(building_id)
 }
 
 city.get_figure = function(figure_id) {

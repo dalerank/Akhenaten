@@ -12,27 +12,21 @@ function workshop_format_workers_text(b) {
 
 function workshop_info_window_show_advisor(slot) {
     var b = city.get_building(city.object_info.bid)
-    var cfg = get_building_config_by_id(b.type)
-    var advisors = (cfg && cfg.info_advisors) ? cfg.info_advisors : []
-    if (slot < 0 || slot >= advisors.length) {
-        return
-    }
-    var advisor = advisors[slot]
+    var advisor = city.get_building_params_by_type(b.type).info_advisor(slot)
     if (advisor && city.is_advisor_available(advisor)) {
         window_advisors_show_advisor(advisor)
     }
 }
 
 function workshop_info_window_setup_advisors(window, building_type) {
-    var cfg = get_building_config_by_id(building_type)
-    var advisors = (cfg && cfg.info_advisors) ? cfg.info_advisors : []
+    var params = city.get_building_params_by_type(building_type)
     var slots = ["advisor_btn_0", "advisor_btn_1", "advisor_btn_2"]
     for (var i = 0; i < slots.length; i++) {
         var btn = window[slots[i]]
         if (!btn) {
             continue
         }
-        var advisor = (i < advisors.length) ? advisors[i] : ADVISOR_NONE
+        var advisor = params.info_advisor(i)
         var show = (city.is_advisor_available(advisor) > 0)
         btn.enabled = !!show
         if (!show) {

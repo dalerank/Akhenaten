@@ -1,5 +1,5 @@
 // The updater's file swap (updater::swap_in / drop_asides / remove_leftovers) on a scratch install folder under the
-// system temp folder, never the game's own: new files move in and old ones to *.old, a failure partway rolls every
+// user folder, never the game's own: new files move in and old ones to *.old, a failure partway rolls every
 // file back, and the next start removes what update_old.txt lists. Also reads a streamed zip as the download is.
 // Markers:
 //   [test-marker] updater_swap_moves_in

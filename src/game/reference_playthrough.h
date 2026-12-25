@@ -115,6 +115,7 @@ private:
     bool row_builds(const reference_row_t& row) const;
     void site_area(const reference_row_t& row, tile2i& from, tile2i& to) const;
     vec2i site_size(e_building_type type) const;
+    vec2i site_door(e_building_type type) const;
     template <typename Test>
     bool site_any(const reference_row_t& row, Test test) const;
     bool site_flooded(const reference_row_t& row) const;

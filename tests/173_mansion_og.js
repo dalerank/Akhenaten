@@ -13,17 +13,17 @@ function run_test() {
     __log_info_native('[test:173] mansion OG behavior')
     test_ensure_city_session('data/default.map')
 
-    var personal = get_building_config_by_id(BUILDING_PERSONAL_MANSION)
-    var family = get_building_config_by_id(BUILDING_FAMILY_MANSION)
-    var dynasty = get_building_config_by_id(BUILDING_DYNASTY_MANSION)
+    var personal = city.get_building_params_by_type(BUILDING_PERSONAL_MANSION)
+    var family = city.get_building_params_by_type(BUILDING_FAMILY_MANSION)
+    var dynasty = city.get_building_params_by_type(BUILDING_DYNASTY_MANSION)
     if (!personal || !family || !dynasty) {
         __log_info_native('[test:173] missing mansion config')
         __test_signal_ready()
         return
     }
-    if (!personal.needs || !personal.needs.groundwater
-        || !family.needs || !family.needs.groundwater
-        || !dynasty.needs || !dynasty.needs.groundwater) {
+    if (!personal.need('groundwater')
+        || !family.need('groundwater')
+        || !dynasty.need('groundwater')) {
         __log_info_native('[test:173] groundwater need missing')
         __test_signal_ready()
         return

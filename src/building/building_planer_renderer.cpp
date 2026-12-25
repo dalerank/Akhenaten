@@ -3,12 +3,15 @@
 #include "building_static_params.h"
 #include "building/construction/build_planner.h"
 #include "grid/water.h"
+#include "building/planner_preview.h"
 #include "city/city_buildings.h"
+#include "das/das_vm.h"
 #include "building/building.h"
 #include "game/undo.h"
 #include "grid/figure.h"
 #include "js/js_register.h"
 #include "js/js_struct.h"
+#include "das/das_vm.h"
 
 struct ghost_preview_ev {
     tile2i start;
@@ -59,7 +62,8 @@ static std::array<const building_planer_renderer *, BUILDING_MAX> *building_plan
 
 bool building_planer_renderer::is_need_flag(build_planner &planer, e_building_need_rules flag) const {
     const auto &params = building_static_params::get(planer.build_type);
-    const auto &needs = params.needs;
+    building_planner_need_rule needs = params.needs;
+    das_vm().building_planner_needs(planer.build_type, needs);
     bool result = false;
     switch (flag) {
     case PLANNER_RULE_MEADOW: result = needs.meadow; break;
@@ -86,6 +90,11 @@ bool building_planer_renderer::is_need_flag(build_planner &planer, e_building_ne
 
 bool building_planer_renderer::ghost_allow_tile(build_planner &p, tile2i tile) const {
     bool result = !map_has_figure_at(tile);
+    das_planner_preview preview{p, p.draw_ctx, tile, {}, result};
+    if (das_vm().building_preview(DAS_BUILDING_GHOST_ALLOW_TILE, p.build_type, preview)) {
+        return preview.allow;
+    }
+
     const auto &params = building_static_params::get(p.build_type);
     const xstring event_name = js_helpers::es_hash_str(params.name, __func__).c_str();
     if (js_has_event_handlers(event_name)) {
@@ -98,6 +107,12 @@ bool building_planer_renderer::ghost_allow_tile(build_planner &p, tile2i tile) c
 }
 
 bool building_planer_renderer::can_construction_start(build_planner &p, tile2i start) const {
+    das_planner_preview preview{p, p.draw_ctx, start, {}, true};
+    preview.start = start;
+    if (das_vm().building_preview(DAS_BUILDING_CAN_CONSTRUCTION_START, p.build_type, preview)) {
+        return preview.allow;
+    }
+
     const auto &params = building_static_params::get(p.build_type);
     const xstring event_name = js_helpers::es_hash_str(params.name, __func__).c_str();
     if (js_has_event_handlers(event_name)) {
@@ -143,6 +158,11 @@ void building_planer_renderer::ghost_blocked(build_planner &planer, painter &ctx
 }
 
 void building_planer_renderer::ghost_preview(build_planner &planer, painter &ctx, tile2i start, tile2i end, vec2i pixel) const {
+    das_planner_preview preview{planer, &ctx, end, pixel, true};
+    if (das_vm().building_preview(DAS_BUILDING_GHOST_PREVIEW, planer.build_type, preview)) {
+        return;
+    }
+
     const auto &params = building_static_params::get(planer.build_type);
     const xstring event_name = js_helpers::es_hash_str(params.name, __func__).c_str();
     if (js_has_event_handlers(event_name)) {
@@ -154,6 +174,12 @@ void building_planer_renderer::ghost_preview(build_planner &planer, painter &ctx
 }
 
 int building_planer_renderer::can_place(build_planner &planer, tile2i start, tile2i end, int state) const {
+    das_planner_preview preview{planer, planer.draw_ctx, end, {}, true};
+    preview.state = state;
+    if (das_vm().building_preview(DAS_BUILDING_CAN_PLACE, planer.build_type, preview)) {
+        return preview.state;
+    }
+
     const auto &params = building_static_params::get(planer.build_type);
     const xstring event_name = js_helpers::es_hash_str(params.name, __func__).c_str();
     if (js_has_event_handlers(event_name)) {
@@ -166,6 +192,12 @@ int building_planer_renderer::can_place(build_planner &planer, tile2i start, til
 }
 
 int building_planer_renderer::finalize_check(build_planner &planer, tile2i start, tile2i end, int state) const {
+    das_planner_preview preview{planer, planer.draw_ctx, end, {}, true};
+    preview.state = state;
+    if (das_vm().building_preview(DAS_BUILDING_FINALIZE_CHECK, planer.build_type, preview)) {
+        return preview.state;
+    }
+
     const auto &params = building_static_params::get(planer.build_type);
     const xstring event_name = js_helpers::es_hash_str(params.name, __func__).c_str();
     if (js_has_event_handlers(event_name)) {
@@ -184,6 +216,13 @@ bool building_planer_renderer::monument_slot_free(build_planner& planer) const {
 }
 
 int building_planer_renderer::construction_place(build_planner &planer, tile2i start, tile2i end, int orientation, int variant) const {
+    das_planner_preview preview{planer, planer.draw_ctx, end, {}, true, variant};
+    preview.start = start;
+    if (das_vm().building_preview(DAS_BUILDING_CONSTRUCTION_PLACE, planer.build_type, preview)) {
+        planer.construction_update_items = preview.items;
+        return preview.items;
+    }
+
     const auto &params = building_static_params::get(planer.build_type);
     const xstring place_event = js_helpers::es_hash_str(params.name, __func__).c_str();
     if (js_has_event_handlers(place_event)) {
@@ -227,11 +266,23 @@ int building_planer_renderer::construction_place(build_planner &planer, tile2i s
 int building_planer_renderer::update_building_variant(build_planner &planer) const {
     const auto &params = building_static_params::get(planer.build_type);
 
+    das_planner_preview preview{planer, planer.draw_ctx, planer.end, {}, true, planer.custom_building_variant};
+    if (das_vm().building_preview(DAS_BUILDING_UPDATE_BUILDING_VARIANT, planer.build_type, preview)) {
+        return planer.building_variant;
+    }
+
     es_t(building_variant_ev{ planer.build_type, planer.end, planer.custom_building_variant, planer.relative_orientation }, params.name, __func__);
     return planer.building_variant;
 }
 
 int building_planer_renderer::construction_update(build_planner &planer, tile2i start, tile2i end) const {
+    das_planner_preview preview{planer, planer.draw_ctx, end, {}, true};
+    preview.start = start;
+    if (das_vm().building_preview(DAS_BUILDING_CONSTRUCTION_UPDATE, planer.build_type, preview)) {
+        planer.construction_update_items = preview.items;
+        return preview.items;
+    }
+
     const auto &params = building_static_params::get(planer.build_type);
     const xstring event_name = js_helpers::es_hash_str(params.name, __func__).c_str();
     if (js_has_event_handlers(event_name)) {
@@ -273,6 +324,11 @@ void building_planer_renderer::setup_preview_graphics(build_planner &planer) con
     img_id += params.planner_update_rule.relative_orientation * planer.relative_orientation;
     planer.set_tiles_building(img_id, params.building_size);
 
+    das_planner_preview preview{planer, planer.draw_ctx, planer.end, {}, true};
+    if (das_vm().building_preview(DAS_BUILDING_SETUP_PREVIEW_GRAPHICS, planer.build_type, preview)) {
+        return;
+    }
+
     es_t(ghost_preview_ev{planer.start, planer.end, ghost_draw::end_pixel(planer), planer.in_progress}, params.name,
       __func__);
 }
@@ -281,6 +337,11 @@ int building_planer_renderer::setup_building_variant(e_building_type type, tile2
     const auto &params = building_static_params::get(type);
 
     city_planner().custom_building_variant = variant;
+    das_planner_preview preview{city_planner(), nullptr, tile, {}, true, variant};
+    if (das_vm().building_preview(DAS_BUILDING_SETUP_BUILDING_VARIANT, type, preview)) {
+        return city_planner().custom_building_variant;
+    }
+
     es_t(building_variant_ev{type, tile, variant, city_planner().relative_orientation}, params.name, __func__);
     return city_planner().custom_building_variant;
 }
@@ -289,6 +350,11 @@ int building_planer_renderer::next_building_variant(e_building_type type, tile2i
     const auto &params = building_static_params::get(type);
 
     city_planner().custom_building_variant = (variant + 1) % 4;
+    das_planner_preview preview{city_planner(), nullptr, tile, {}, true, variant};
+    if (das_vm().building_preview(DAS_BUILDING_NEXT_BUILDING_VARIANT, type, preview)) {
+        return city_planner().custom_building_variant;
+    }
+
     es_t(building_variant_ev{type, tile, variant, city_planner().relative_orientation}, params.name, __func__);
     return city_planner().custom_building_variant;
 }
@@ -297,6 +363,11 @@ int building_planer_renderer::update_relative_orientation(build_planner &planer,
     const auto &params = building_static_params::get(planer.build_type);
 
     planer.relative_orientation = global_orientation;
+    das_planner_preview preview{planer, planer.draw_ctx, tile, {}, true, planer.custom_building_variant};
+    if (das_vm().building_preview(DAS_BUILDING_UPDATE_RELATIVE_ORIENTATION, planer.build_type, preview)) {
+        return planer.relative_orientation;
+    }
+
     es_t(building_variant_ev{ planer.build_type, tile, planer.custom_building_variant, global_orientation }, params.name, __func__);
     return planer.relative_orientation;
 }

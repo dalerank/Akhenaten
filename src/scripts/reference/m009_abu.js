@@ -35,6 +35,12 @@ reference_mission9 {
             health_risk: 250
             health_radius: 8
             health_days: 8
+            malaria_months: 12
+            malaria_months_near: 4
+            malaria_people: 60
+            malaria_reach: 5
+            malaria_grace_days: 64
+            malaria_healers: 2
             request_funds: 500
             request_margin: 2
             request_radius: 16
@@ -45,6 +51,16 @@ reference_mission9 {
             retry_days: 32
         }
         site: {
+            architects: {
+                by_coverage: 1
+                risk_budget: 400
+                min_risk: 6
+                cluster_reach: 4
+                place_radius: 4
+                tries: 3
+                grace_days: 30
+                retry_days: 120
+            }
             shrines: {
                 coverage_next_to: 4
                 coverage_falloff: -1

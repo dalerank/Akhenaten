@@ -105,12 +105,6 @@ bool __building_is_monument(int bid) {
 }
 ANK_FUNCTION_1(__building_is_monument)
 
-bool __building_is_storage_yard(int bid) {
-    building *b = building_get(bid);
-    return b && b->is_placed() && storage_yard_cast(b);
-}
-ANK_FUNCTION_1(__building_is_storage_yard)
-
 bool __building_is_temple_complex(int bid) {
     return !!building_get_ex<building_temple_complex>(bid);
 }
@@ -308,15 +302,6 @@ void __building_is_fancy(js_State *J) {
     const int bid = building_this_id(J);
     building *b = building_get(bid);
     J->push(b ? b->get_flag(e_building_fancy) : false);
-}
-
-void __building_common_spawn_roamer(js_State *J) {
-    const int bid = building_this_id(J);
-    const int figure_type = J->to<int>(1);
-    const int min_houses_coverage = J->to<int>(2);
-    const int action = J->to<int>(3);
-    bool result = building_get(bid)->dcast()->common_spawn_roamer((e_figure_type)figure_type, min_houses_coverage, (e_figure_action)action);
-    J->push(result);
 }
 
 void __building_common_spawn_figure_trigger(js_State *J) {
@@ -716,7 +701,6 @@ void js_register_building(js_State *J) {
     jsB_propf(J, js_intern("Building.prototype.has_overlay"), __building_has_overlay, 1);
     jsB_propf(J, js_intern("Building.prototype.set_fancy"), __building_set_fancy, 1);
     jsB_propf(J, js_intern("Building.prototype.__is_fancy"), __building_is_fancy, 0);
-    jsB_propf(J, js_intern("Building.prototype.common_spawn_roamer"), __building_common_spawn_roamer, 3);
     jsB_propf(J, js_intern("Building.prototype.common_spawn_figure_trigger"), __building_common_spawn_figure_trigger, 2);
     jsB_propf(J, js_intern("Building.prototype.check_labor_problem"), __building_check_labor_problem, 0);
     jsB_propf(J, js_intern("Building.prototype.figure_spawn_timer"), __building_figure_spawn_timer, 0);
@@ -752,6 +736,7 @@ struct js_building_model {
 };
 
 hvector<std::unique_ptr<js_building_model>, 64> js_buildings;
+std::array<xstring, BUILDING_MAX> js_building_sections;
 building_planer_renderer js_building_planer;
 
 building_impl *create_js_building(e_building_type, building &b) {
@@ -794,6 +779,7 @@ void register_es_building_model(pcstr name, buildings::create_building_function_
         return;
     }
 
+    js_building_sections[type] = name;
     if (buildings::has_ctor(type)) {
         logs::info("JS Building Registry: Type %d already has a C++ model, skipping '%s'", (int)type, name);
         return;
@@ -837,6 +823,10 @@ void register_es_building_entertainment(pcstr name) {
 }
 
 } // namespace
+
+pcstr building_js_section(e_building_type type) {
+    return js_building_sections[type].c_str();
+}
 
 ANK_REGISTER_ES_ITERATOR(building, register_es_building, clear_es_building);
 ANK_REGISTER_ES_ITERATOR(building_industry, register_es_building_industry, clear_es_building);

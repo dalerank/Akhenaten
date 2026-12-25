@@ -17,6 +17,15 @@ function test169_fail(msg) {
     __test_signal_ready()
 }
 
+function test169_sends_lumberjack(bid) {
+    city.figures.remove_figures(FIGURE_LUMBERJACK)
+    __test_building_set_figure_spawn_delay(bid, 50)
+    __test_building_call(bid, 'spawn_figure')
+    var sent = city.get_building(bid).get_figures_number(FIGURE_LUMBERJACK) > 0
+    city.figures.remove_figures(FIGURE_LUMBERJACK)
+    return sent
+}
+
 function test169_place_tree_near(bid, growth) {
     var t = __building_tile(bid)
     var rx = t.x + 2
@@ -55,7 +64,7 @@ function run_test() {
 
     // OG spawn gate uses the daily city flag (refreshed with tree growth), not a per-tick BFS.
     __map_trees_set_reachable(false)
-    if (wood_cutter_can_spawn_lumberjack(b)) {
+    if (test169_sends_lumberjack(bid)) {
         return test169_fail('OG spawn should block on ungrown tree')
     }
     if (b.citizen_found_timber()) {
@@ -67,7 +76,7 @@ function run_test() {
     __log_marker('test169_ungrown_blocks_og')
 
     game_features.set('gameplay_change_wood_cutter_single_gatherer', true)
-    if (!wood_cutter_can_spawn_lumberjack(b)) {
+    if (!test169_sends_lumberjack(bid)) {
         return test169_fail('remake feature should allow spawn on any TERRAIN_TREE')
     }
     game_features.set('gameplay_change_wood_cutter_single_gatherer', false)
@@ -79,7 +88,7 @@ function run_test() {
     if (!b.citizen_found_timber()) {
         return test169_fail('citizen_found_timber should be true for grown tree')
     }
-    if (!wood_cutter_can_spawn_lumberjack(b)) {
+    if (!test169_sends_lumberjack(bid)) {
         return test169_fail('OG spawn should allow grown timber')
     }
     __log_marker('test169_grown_allows_og')

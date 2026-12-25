@@ -1,9 +1,20 @@
 #include "daScript/daScript.h"
 
 #include "building/building.h"
+#include "city/constants.h"
+#include "city/labor_category.h"
 #include "core/log.h"
 #include "core/tokenum.h"
 #include "das/das_types.h"
+#include "figuretype/figure_reed_gatherer.h"
+#include "figuretype/figure_soldier.h"
+#include "figuretype/figure_storageyard_cart.h"
+#include "figuretype/figure_tomb_artisan.h"
+#include "figuretype/figure_tomb_robber.h"
+#include "figuretype/figure_tower_sentry.h"
+#include "figuretype/figure_trader_ship.h"
+#include "figuretype/figure_transport_ship.h"
+#include "figuretype/figure_war_ship.h"
 
 #include <array>
 #include <cctype>
@@ -199,6 +210,45 @@ namespace {
             std::vector<token> tokens(holder.values.begin(), holder.values.begin() + Holder::N);
             add(typeid(E), name, (int)sizeof(E), std::is_signed_v<std::underlying_type_t<E>>, tokens);
         }
+
+        template <typename E, E First, E Last>
+        void add_range(std::string_view name) {
+            static const token_holder<E, First, (E)(Last + 1)> tokens;
+            add_holder<E>(name, tokens);
+        }
+
+        void add_walker_actions() {
+            add_range<e_reed_gatherer_action, ACTION_8_REED_GATHERER_RECALCULATE, ACTION_14_REED_GATHERER_CREATED>(
+              "e_reed_gatherer_action");
+            add_range<e_tomb_artisan_action, ACTION_11_TOMB_ARTISAN_GOING, ACTION_16_TOMB_ARTISAN_RETURN_HOME>(
+              "e_tomb_artisan_action");
+            add_range<e_tomb_robber_action, ACTION_120_TOMB_ROBBER_CREATED, ACTION_124_TOMB_ROBBER_CAUGHT>(
+              "e_tomb_robber_action");
+            add_range<e_warehouse_cart_action, ACTION_9_WAREHOUSECART_DELIVERING_GOODS,
+              ACTION_60_WAREHOUSECART_UNLOADING_AT_HOME>("e_warehouse_cart_action");
+            add_range<e_warship_action, ACTION_8_WARSHIP_WAITING, ACTION_24_WARSHIP_ATTACKING_SHIP>("e_warship_action");
+            add_range<e_soldier_action, ACTION_0_SOLDIER_AT_REST, ACTION_18_SOLDIER_ON_SHIP>("e_soldier_action");
+            add_range<e_tower_sentry_action, ACTION_150_TOWER_SENTRY_ATTACK, ACTION_174_TOWER_SENTRY_GOING_TO_TOWER>(
+              "e_tower_sentry_action");
+            add_range<e_trade_ship_rule, TRADE_SHIP_NONE, TRADE_SHIP_SELLING>("e_trade_ship_rule");
+
+            const std::vector<token> transport_actions
+              = {{"ACTION_211_TRANSPORT_SHIP_WAITING", ACTION_211_TRANSPORT_SHIP_WAITING},
+                {"ACTION_212_TRANSPORT_SHIP_GOING_TO_WHARF", ACTION_212_TRANSPORT_SHIP_GOING_TO_WHARF},
+                {"ACTION_213_TRANSPORT_SHIP_DOCKED", ACTION_213_TRANSPORT_SHIP_DOCKED},
+                {"ACTION_214_TRANSPORT_SHIP_SAILING", ACTION_214_TRANSPORT_SHIP_SAILING},
+                {"ACTION_215_TRANSPORT_SHIP_EVADING", ACTION_215_TRANSPORT_SHIP_EVADING},
+                {"ACTION_216_TRANSPORT_SHIP_GOING_TO_SHIPWRIGHT", ACTION_216_TRANSPORT_SHIP_GOING_TO_SHIPWRIGHT},
+                {"ACTION_217_TRANSPORT_SHIP_QUEUED_AT_SHIPWRIGHT", ACTION_217_TRANSPORT_SHIP_QUEUED_AT_SHIPWRIGHT},
+                {"ACTION_218_TRANSPORT_SHIP_GOING_TO_LEGION", ACTION_218_TRANSPORT_SHIP_GOING_TO_LEGION},
+                {"ACTION_219_TRANSPORT_SHIP_GOING_TO_LANDING", ACTION_219_TRANSPORT_SHIP_GOING_TO_LANDING},
+                {"ACTION_220_TRANSPORT_SHIP_RETURNING_TO_LANDING", ACTION_220_TRANSPORT_SHIP_RETURNING_TO_LANDING},
+                {"ACTION_221_TRANSPORT_SHIP_GOING_TO_REQUEST", ACTION_221_TRANSPORT_SHIP_GOING_TO_REQUEST},
+                {"ACTION_222_TRANSPORT_SHIP_AWAY_ON_REQUEST", ACTION_222_TRANSPORT_SHIP_AWAY_ON_REQUEST},
+                {"ACTION_223_TRANSPORT_SHIP_RETURNING_FROM_REQUEST", ACTION_223_TRANSPORT_SHIP_RETURNING_FROM_REQUEST}};
+            add(typeid(e_transport_ship_action), "e_transport_ship_action", (int)sizeof(e_transport_ship_action),
+              std::is_signed_v<std::underlying_type_t<e_transport_ship_action>>, transport_actions);
+        }
     };
 
 } // namespace
@@ -206,6 +256,14 @@ namespace {
 void das_bind_enums(das::Module& module) {
     das_enums_t& enums = das_enums_t::instance();
     enums.module = &module;
+
+    static const e_labor_category_tokens_t labor_tokens;
+    std::vector<token> labor_categories = {{"LABOR_CATEGORY_NONE", LABOR_CATEGORY_NONE}};
+    labor_categories.insert(labor_categories.end(), labor_tokens.values.begin(),
+      labor_tokens.values.begin() + e_labor_category_tokens_t::N);
+    enums.add(typeid(e_labor_category), "e_labor_category", (int)sizeof(e_labor_category),
+      std::is_signed_v<std::underlying_type_t<e_labor_category>>, labor_categories);
+
     for (config::EnumIterator* s = config::EnumIterator::tail; s; s = s->next) {
         s->func({&das_enums_t::ignore_flat, &das_enums_t::table});
     }
@@ -217,9 +275,20 @@ void das_bind_enums(das::Module& module) {
     const std::vector<token> slots
       = {{"BUILDING_SLOT_SERVICE", BUILDING_SLOT_SERVICE}, {"BUILDING_SLOT_CARTPUSHER", BUILDING_SLOT_CARTPUSHER},
         {"BUILDING_SLOT_LABOR_SEEKER", BUILDING_SLOT_LABOR_SEEKER},
-        {"BUILDING_SLOT_MARKET_BUYER_2", BUILDING_SLOT_MARKET_BUYER_2}};
+        {"BUILDING_SLOT_MARKET_BUYER_2", BUILDING_SLOT_MARKET_BUYER_2}, {"BUILDING_SLOT_HUNTER", BUILDING_SLOT_HUNTER},
+        {"BUILDING_SLOT_JUGGLER", BUILDING_SLOT_JUGGLER}, {"BUILDING_SLOT_DRUNKARD", BUILDING_SLOT_DRUNKARD},
+        {"BUILDING_SLOT_BOAT", BUILDING_SLOT_BOAT}};
     enums.add(typeid(e_building_slot), "e_building_slot", (int)sizeof(e_building_slot),
       std::is_signed_v<std::underlying_type_t<e_building_slot>>, slots);
+
+    const std::vector<token> low_mood_reasons
+      = {{"LOW_MOOD_NONE", LOW_MOOD_NONE}, {"LOW_MOOD_NO_FOOD", LOW_MOOD_NO_FOOD},
+        {"LOW_MOOD_NO_JOBS", LOW_MOOD_NO_JOBS}, {"LOW_MOOD_HIGH_TAXES", LOW_MOOD_HIGH_TAXES},
+        {"LOW_MOOD_LOW_WAGES", LOW_MOOD_LOW_WAGES}, {"LOW_MOOD_MANY_TENTS", LOW_MOOD_MANY_TENTS}};
+    enums.add(typeid(e_low_mood_reason), "e_low_mood_reason", (int)sizeof(e_low_mood_reason),
+      std::is_signed_v<std::underlying_type_t<e_low_mood_reason>>, low_mood_reasons);
+
+    enums.add_walker_actions();
     enums.module = nullptr;
 }
 

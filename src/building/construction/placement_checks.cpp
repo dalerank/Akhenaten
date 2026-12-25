@@ -4,6 +4,7 @@
 #include "city/city_finance.h"
 
 #include "building/building.h"
+#include "building/building_barracks.h"
 #include "building/building_dock.h"
 #include "building/building_road.h"
 #include "building/building_temple_complex.h"
@@ -59,6 +60,18 @@ static bool is_tile_occupied_by_active_building(tile2i tile) {
         return false;
     }
     return true;
+}
+
+bool build_planner::footprint_crosses_floodplain_edge() const {
+    const bool first = map_terrain_is(tile_coord_cache[0][0], TERRAIN_FLOODPLAIN);
+    for (int row = 0; row < size.y; row++) {
+        for (int column = 0; column < size.x; column++) {
+            if (map_terrain_is(tile_coord_cache[row][column], TERRAIN_FLOODPLAIN) != first) {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 void build_planner::update_obstructions_check() {
@@ -123,6 +136,10 @@ void build_planner::update_obstructions_check() {
         }
     }
 
+    if (needMeadow() && footprint_crosses_floodplain_edge()) {
+        tiles_blocked_total++;
+    }
+
     if (tiles_blocked_total > 0) {
         immediate_warning = tiles_blocked_by_fog_only == tiles_blocked_total ? "#must_build_on_explored_land"
                                                                              : "#must_build_on_cleared_land";
@@ -169,8 +186,7 @@ void build_planner::update_requirements_check() {
     }
 
     if (needMeadow()) {
-        if (!map_terrain_exists_tile_in_radius_with_type(end, size.x, 1, TERRAIN_MEADOW)
-            && !map_terrain_all_tiles_in_radius_are(end, size.x, 0, TERRAIN_FLOODPLAIN)) {
+        if (!map_terrain_exists_tile_in_radius_with_type(north_tile, size.x, 1, TERRAIN_MEADOW | TERRAIN_FLOODPLAIN)) {
             immediate_warning = "#build_farms_on_meadow";
             can_place = CAN_NOT_PLACE;
         }
@@ -355,6 +371,11 @@ void build_planner::update_unique_only_one_check() {
     case BUILDING_TOWN_PALACE_UP:
         // OG palace_placed: one palace of any tier.
         unique_already_placed = city_building_stats().has_palace();
+        break;
+    case BUILDING_MILITARY_ACADEMY:
+    case BUILDING_MILITARY_ACADEMY_2:
+    case BUILDING_MILITARY_ACADEMY_3:
+        unique_already_placed = building_recruiter::has_military_academy();
         break;
     case BUILDING_TAX_COLLECTOR:
     case BUILDING_TAX_COLLECTOR_UPGRADED:

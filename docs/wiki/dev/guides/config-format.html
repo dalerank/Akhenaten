@@ -59,7 +59,7 @@
           <thead><tr><th>Path</th><th>Contents</th></tr></thead>
           <tbody>
             <tr><td><code>src/scripts/building/*.js</code></td><td>One file per building or building family: static params, ghost preview, spawn logic.</td></tr>
-            <tr><td><code>src/scripts/figure/*.js</code></td><td>One file per figure type: animations, sounds, phrases.</td></tr>
+            <tr><td><code>src/scripts/das/figures/*.das</code></td><td>Figures: animations, sounds, phrases, behaviour. Enemies and natives are still in <code>src/scripts/figure/enemy_*.js</code>, <code>enemies.js</code> and <code>figures.js</code>.</td></tr>
             <tr><td><code>src/scripts/ui_*.js</code></td><td>Window layouts (<code>ui { … }</code> trees) and their handlers.</td></tr>
             <tr><td><code>src/scripts/mission/*.js</code></td><td>Mission scripts.</td></tr>
             <tr><td><code>src/scripts/game.js</code></td><td>The <code>game_features</code> list and other game-wide objects.</td></tr>
@@ -75,23 +75,25 @@
       <h2 id="loading">How C++ Reads a Config</h2>
       <p>Every building and figure class is registered with a metainfo macro. Its class name is also the name of the script object that configures it:</p>
       <pre class="wiki-code">
-// src/building/building_mortuary.h
-class building_mortuary : public building_impl {
+// src/building/building_conservatory.h
+class building_conservatory : public building_entertainment {
 public:
-    BUILDING_METAINFO(BUILDING_MORTUARY, building_mortuary, building_impl)
+    BUILDING_METAINFO(BUILDING_CONSERVATORY, building_conservatory, building_entertainment)
     ...
 };
 
-// src/building/building_mortuary.cpp
-REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_mortuary);
+// src/building/building_conservatory.cpp
+REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_conservatory);
 </pre>
-      <p>At startup, <code>REPLICATE_STATIC_PARAMS_FROM_CONFIG</code> makes the model loader (<code>buildings::model_t::static_params_load</code> in <code>building_model.h</code>) look up the global script object named <code>building_mortuary</code> and read it twice:</p>
+      <p>At startup, <code>REPLICATE_STATIC_PARAMS_FROM_CONFIG</code> makes the model loader (<code>buildings::model_t::static_params_load</code> in <code>building_model.h</code>) look up the global script object named <code>building_conservatory</code> and read it twice:</p>
       <ol class="wiki-list">
         <li>into the shared <code>building_static_params</code> (cost, size, labor, animations, flags…), then</li>
         <li>into the class's own <code>static_params</code> struct, if the class declares extra fields.</li>
       </ol>
       <p>If the object is missing, the loader logs <code>Failed to load building static params TYPE=… CLSID=…</code> and stops. Figures work the same way through <code>FIGURE_METAINFO</code> and <code>figures::model_t</code> (<code>figure_impl.h</code>).</p>
       <p>Which fields C++ reads is decided by <code>ANK_CONFIG_STRUCT(type, field1, field2, …)</code>. Only listed names are read, matched by exact spelling. <code>ANK_CONFIG_PROPERTY</code> exposes the same fields to scripts for reading and writing. Both macros must be used at global scope.</p>
+
+      <p>Buildings are moving from JavaScript to daScript. A building with a <code>[building(type=…)]</code> struct in <code>src/scripts/das/buildings/</code> (for example <code>mortuary.das</code>) fills the same <code>building_static_params</code> fields in its <code>config</code> method, and its other methods replace the event handlers; it has no JavaScript object.</p>
 
       <h2 id="syntax">Syntax Extensions</h2>
       <p>The MuJS fork (<code>src/mujs/jsparse.cpp</code>) accepts a few forms that plain JavaScript does not. They all produce ordinary objects and arrays.</p>
@@ -112,41 +114,33 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_mortuary);
       </div>
 
       <h2 id="example">Annotated Building</h2>
-      <p>The mortuary (<code>src/scripts/building/mortuary.js</code>), shortened:</p>
+      <p>The JavaScript config the conservatory had before it moved to <code>src/scripts/das/buildings/conservatory.das</code>, shortened:</p>
       <pre class="wiki-code">
-building_mortuary {
+building_conservatory {
+  city_sound : "conservatory"
   animations {
-    preview { pack:PACK_GENERAL, id:175 },           // image shown while placing
-    base { pack:PACK_GENERAL, id:175 },              // idle image
-    work { pos[35, -20], pack:PACK_GENERAL, id:175,  // working animation, offset from the base
-           offset:1, max_frames:12, duration:4 },
+    preview { pack:PACK_GENERAL, id:51 }                // image shown while placing
+    base { pack:PACK_GENERAL, id:51 }                   // idle image
+    work { pos[52, -18], pack:PACK_SPR_AMBIENT, id:10,  // working animation, offset from the base
+           max_frames:11, duration:4 }
   }
-  input : { resource : RESOURCE_LINEN }              // what cart pushers deliver
-  walker_cost : [5, 10, 20, 40, 60]                  // read by the script only (see below)
-  spawn_delays : [3, 7, 15, 29, 44]
-  linen_required_for_animation : 100                 // building_mortuary::static_params
+  spawn_interval : 10                                   // building_conservatory::static_params
+  labor_category : LABOR_CATEGORY_ENTERTAINMENT
   min_houses_coverage : 50
-  building_size : 2
-  labor_category : LABOR_CATEGORY_WATER_HEALTH
-  meta { text_id:82, help_link:"message_building_mortuary" }
-  info_sound : "Wavs/EMBALM.WAV"
-  cost [ 20, 30, 50, 100, 200 ]                      // one value per difficulty
-  desirability { value[-3], step[2], step_size[1], range[2] }
+  building_size : 3
+  meta { text_id:75, help_link:"message_building_trading_centers" }
+  info_sound : "Wavs/music_school.wav"
+  cost [ 20, 50, 90, 150, 200 ]                         // one value per difficulty
+  desirability { value[-3], step[1], step_size[1], radius[3] }
   laborers[8]
   fire_risk[4]
   damage_risk[2]
   flags {
-    work_anim: true
+    draw_normal_anim: true
   }
 }
-
-[es=(building_mortuary, spawn_figure)]               // C++ spawn_figure() raises this event
-function building_mortuary_spawn_figure(ev) {
-    building_spawn_stock_walker(city.get_building(ev.bid), building_mortuary,
-                                FIGURE_EMBALMER, RESOURCE_LINEN, building_mortuary_walker_cost())
-}
 </pre>
-      <p>Constants such as <code>PACK_GENERAL</code>, <code>RESOURCE_LINEN</code> or <code>LABOR_CATEGORY_WATER_HEALTH</code> are C++ enum values registered as script globals.</p>
+      <p>Constants such as <code>PACK_GENERAL</code>, <code>PACK_SPR_AMBIENT</code> or <code>LABOR_CATEGORY_ENTERTAINMENT</code> are C++ enum values registered as script globals.</p>
 
       <h2 id="difficulty">Difficulty Arrays</h2>
       <p>Fields of the <code>*_dcy</code> types (<code>cost</code>, <code>laborers</code>, <code>fire_risk</code>, <code>damage_risk</code>, <code>production_rate_dcy</code>) and every member of <code>desirability</code> and <code>crime</code> are arrays indexed by difficulty:</p>
@@ -218,41 +212,40 @@ function building_mortuary_spawn_figure(ev) {
       <h2 id="custom-fields">Type-Specific Fields</h2>
       <p>A class that needs more parameters declares its own <code>static_params</code> and lists the new fields:</p>
       <pre class="wiki-code">
-// src/building/building_mortuary.h
+// src/building/building_conservatory.h
 struct static_params : public building_static_params {
-    uint16_t linen_required_for_animation;
-    uint16_t monthly_linen_consumption;
+    uint8_t spawn_interval;
 } BUILDING_STATIC_DATA_T;
 ...
-ANK_CONFIG_STRUCT(building_mortuary::static_params,
-    linen_required_for_animation, monthly_linen_consumption)
+ANK_CONFIG_STRUCT(building_conservatory::static_params, spawn_interval)
 </pre>
-      <p>C++ reads them with <code>current_params().linen_required_for_animation</code>.</p>
-      <p>Fields that no <code>ANK_CONFIG_STRUCT</code> lists are still part of the script object, so script code can use them: the mortuary's <code>walker_cost</code> and <code>spawn_delays</code> are read only by its spawn handler, through <code>building_mortuary.walker_cost</code>. That is the usual place for values that only script logic needs.</p>
+      <p>C++ reads them with <code>current_params().spawn_interval</code>.</p>
+      <p>Fields that no <code>ANK_CONFIG_STRUCT</code> lists are still part of the script object, so script code can use them. That is the usual place for values that only script logic needs.</p>
 
       <h2 id="figures">Figure Configs</h2>
-      <p>A figure config follows the same rules. The embalmer (<code>src/scripts/figure/embalmer.js</code>), shortened:</p>
+      <p>The config of an enemy in <code>src/scripts/figure/enemy_*.js</code> follows the same rules. All other figures are in das, where the <code>config</code> method writes the same C++ fields. The embalmer (<code>src/scripts/das/figures/embalmer_walker.das</code>), shortened:</p>
       <pre class="wiki-code">
-figure_embalmer {
-    overlay : OVERLAY_MORTUARY
-    animations {
-        walk { pack:PACK_SPR_MAIN, id:195, max_frames:12 }
-        death { pack:PACK_SPR_MAIN, id:196, max_frames:8, loop:false }
-        big_image { pack:PACK_UNLOADED, id:25, offset:FIGURE_EMBALMER }
+[figure(type=embalmer)]
+struct EmbalmerWalker : ServiceWalker {
+    function config(var p : figure_static_params) {
+        with (p) {
+            overlay = Overlay.mortuary
+            animations.walk = Anim(pack = Pack.spr_main, id = 195, max_frames = 12)
+            animations.death = Anim(pack = Pack.spr_main, id = 196, max_frames = 8, loop = false)
+            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.embalmer))
+            sounds.embalmer_city_is_ok = Sound(file = "embalmer_g09.WAV", text = "#embalmer_city_is_ok")
+            ...
+            category = FigureCategory.citizen
+            max_damage = 10
+            terrain_usage = TerrainUsage.roads
+            max_roam_length = 384
+            permission = Permission.medicine
+        }
     }
-    sounds {
-        embalmer_city_is_ok { sound:"embalmer_g09.WAV", text: "#embalmer_city_is_ok" }
-        ...
-    }
-    category: figure_category_citizen
-    max_damage : 10
-    terrain_usage : TERRAIN_USAGE_ROADS
-    max_roam_length : 384
-    permission : epermission_medicine
 }
 </pre>
       <p>Fields read for every figure (<code>figure_static_params.h</code>): <code>terrain_usage</code>, <code>animations</code>, <code>sounds</code>, <code>max_roam_length</code>, <code>speed_mult</code>, <code>meta</code>, <code>permission</code>, <code>is_enemy</code>, <code>is_soldier</code>, <code>use_cart</code>, <code>category</code>, <code>max_damage</code>, <code>attack_value</code>, <code>defense_value</code>, <code>missile_defense_value</code>, <code>missile_attack_value</code>, <code>missile_delay</code>, <code>missile_range</code>, <code>corpse_time_delay</code>, <code>render_on_flat_tiles</code>, <code>record_path</code>, <code>can_cross_ferry</code>, <code>boards_ferry</code>, <code>overlay</code>.</p>
-      <p>Each <code>sounds</code> entry is a phrase key. Script code picks a key in the figure's <code>setup_phrase</code> handler; the key gives both the speech file and the text shown in the info window.</p>
+      <p>Each <code>sounds</code> entry is a phrase key. Script code picks a key in the figure's <code>setup_phrase</code> handler (a <code>ServiceWalker</code> in das returns it from <code>phrase_key</code>); the key gives both the speech file and the text shown in the info window.</p>
 
       <h2 id="reuse">Shared Objects and Globals</h2>
       <p>A config may point at another script object instead of repeating it. The three forts share one ghost description:</p>

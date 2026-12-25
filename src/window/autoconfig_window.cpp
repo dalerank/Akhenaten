@@ -16,7 +16,6 @@
 using autoconfig_windows = std::unordered_map<xstring, autoconfig_window *>;
 autoconfig_windows* g_autoconfig_windows = nullptr;
 
-struct event_show_window { xstring id; };
 ANK_SCRIPT_EVENT(event_show_window, id)
 
 void ANK_PERMANENT_CALLBACK(event_show_window, ev) {

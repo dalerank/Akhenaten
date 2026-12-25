@@ -1,7 +1,6 @@
 #include "grid/terrain.h"
 #include "city/buildings.h"
 #include "grid/property.h"
-#include "grid/road_canal.h"
 #include "core/point.h"
 #include "grid/grid.h"
 #include "grid/moisture.h"
@@ -18,14 +17,11 @@
 #include "grid/tiles.h"
 #include "grid/trees.h"
 #include "grid/irrigation_value.h"
-#include "grid/gardens.h"
 #include "grid/routing/routing.h"
 #include "grid/building.h"
 #include "building/building_irrigation_ditch.h"
 #include "city/city.h"
 #include "city/city_flood_basins.h"
-#include "graphics/image.h"
-#include "core/image_groups.h"
 #include "core/profiler.h"
 #include "mujs/mujs.h"
 #include "js/js_game.h"
@@ -75,31 +71,6 @@ int __map_tiles_set_canal(tile2i tile) {
 }
 ANK_FUNCTION_1(__map_tiles_set_canal)
 
-bool __map_can_place_canal_on_road(tile2i tile) {
-    return map_can_place_canal_on_road(tile);
-}
-ANK_FUNCTION_1(__map_can_place_canal_on_road)
-
-bool __map_terrain_has_adjacent_x_with_type(tile2i tile, int terrain) {
-    return map_terrain_has_adjacent_x_with_type(tile.grid_offset(), terrain);
-}
-ANK_FUNCTION_2(__map_terrain_has_adjacent_x_with_type)
-
-bool __map_terrain_has_adjacent_y_with_type(tile2i tile, int terrain) {
-    return map_terrain_has_adjacent_y_with_type(tile.grid_offset(), terrain);
-}
-ANK_FUNCTION_2(__map_terrain_has_adjacent_y_with_type)
-
-bool __map_terrain_has_adjacent_with_type(tile2i tile, int terrain) {
-    return map_terrain_has_adjecent_with_type(tile.grid_offset(), terrain);
-}
-ANK_FUNCTION_2(__map_terrain_has_adjacent_with_type)
-
-int __map_terrain_count_directly_adjacent_with_type(tile2i tile, int terrain) {
-    return map_terrain_count_directly_adjacent_with_type(tile.grid_offset(), terrain);
-}
-ANK_FUNCTION_2(__map_terrain_count_directly_adjacent_with_type)
-
 bool __map_terrain_exists_in_area(tile2i tile, int size, int terrain) {
     return map_terrain_exists_tile_in_area_with_type(tile, size, terrain);
 }
@@ -109,21 +80,6 @@ bool __map_terrain_exists_in_radius(tile2i tile, int size, int radius, int terra
     return map_terrain_exists_tile_in_radius_with_type(tile, size, radius, terrain);
 }
 ANK_FUNCTION_4(__map_terrain_exists_in_radius)
-
-bool __map_can_place_road_under_canal(tile2i tile) {
-    return map_can_place_road_under_canal(tile);
-}
-ANK_FUNCTION_1(__map_can_place_road_under_canal)
-
-int __map_get_canal_with_road_image(tile2i tile) {
-    return map_get_canal_with_road_image(tile.grid_offset());
-}
-ANK_FUNCTION_1(__map_get_canal_with_road_image)
-
-int __terrain_dirt_road_image_base() {
-    return image_id_from_group(GROUP_TERRAIN_DIRT_ROAD);
-}
-ANK_FUNCTION(__terrain_dirt_road_image_base)
 
 int __terrain_canal_image_begin() {
     return building_irrigation_ditch::images().begin;
@@ -305,28 +261,6 @@ void __buildings_update_water_lifts_cycle() {
 }
 ANK_FUNCTION(__buildings_update_water_lifts_cycle);
 
-void __map_canal_update_all_tiles(int include_construction) {
-    map_canal_update_all_tiles(include_construction);
-}
-ANK_FUNCTION_1(__map_canal_update_all_tiles);
-
-bool __map_can_place_initial_road_or_canal(tile2i tile, int is_canal) {
-    return routing().can_place_initial_road_or_canal(tile.grid_offset(), is_canal);
-}
-ANK_FUNCTION_2(__map_can_place_initial_road_or_canal);
-
-int __map_canal_ghost_image(tile2i tile) {
-    const terrain_image img = map_image_context_get_canal(tile.grid_offset());
-    const bool is_road = map_terrain_is(tile, TERRAIN_ROAD);
-    return get_canal_image(tile.grid_offset(), is_road, 0, img);
-}
-ANK_FUNCTION_1(__map_canal_ghost_image);
-
-void __map_tiles_update_region_canals(tile2i pmin, tile2i pmax) {
-    map_tiles_update_region_canals(pmin, pmax);
-}
-ANK_FUNCTION_2(__map_tiles_update_region_canals);
-
 void __irrigation_value_update() {
     irrigation_value().update();
 }
@@ -337,25 +271,10 @@ int __irrigation_value_get(tile2i tile) {
 }
 ANK_FUNCTION_1(__irrigation_value_get);
 
-bool __map_grid_is_inside(tile2i tile) {
-    return map_grid_is_inside(tile, 1);
-}
-ANK_FUNCTION_1(__map_grid_is_inside)
-
 void __map_property_clear_constructing_and_deleted() {
     map_property_clear_constructing_and_deleted();
 }
 ANK_FUNCTION(__map_property_clear_constructing_and_deleted)
-
-void __map_tiles_gardens_update_all() {
-    map_tiles_gardens_update_all();
-}
-ANK_FUNCTION(__map_tiles_gardens_update_all)
-
-void __map_highlight_set(tile2i tile, int mode) {
-    map_highlight_set(tile, (e_highlight_mode)mode);
-}
-ANK_FUNCTION_2(__map_highlight_set)
 
 int __map_is_highlighted(tile2i tile) {
     return (int)map_is_highlighted(tile);

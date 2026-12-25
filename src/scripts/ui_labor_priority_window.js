@@ -5,6 +5,15 @@ function show_labor_priority_window(category) {
     emit event_show_window { id: "labor_priority_window" }
 }
 
+[console_command=show_labor_priority]
+function console_command_show_labor_priority(args) {
+    var category = parseInt((args && args[0]) || "0", 10)
+    if (category < 0 || category >= LABOR_CATEGORY_SIZE) {
+        category = 0
+    }
+    show_labor_priority_window(category)
+}
+
 [es=modal_window]
 labor_priority_window {
     pos: [(sw(0) - px(26))/2, (sh(0) - px(9))/2]

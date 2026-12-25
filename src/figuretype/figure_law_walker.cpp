@@ -3,6 +3,9 @@
 #include "building/building.h"
 #include "city/city_figures.h"
 #include "grid/road_access.h"
+#include "js/js_register.h"
+
+const e_law_walker_action_tokens_t ANK_CONFIG_ENUM(e_law_walker_action_tokens);
 
 void figure_law_walker::figure_before_action() {
     building* h = home();

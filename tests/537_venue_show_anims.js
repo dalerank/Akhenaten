@@ -68,11 +68,11 @@ function t537_slot_frames(bid, keys) {
 }
 
 function t537_check_juggler_config() {
-    var venues = [['booth', building_booth], ['pavilion', building_pavilion]]
+    var venues = [['booth', BUILDING_BOOTH], ['pavilion', BUILDING_PAVILLION]]
     for (var i = 0; i < venues.length; i++) {
-        var j = venues[i][1].animations.juggler
-        if (j.max_frames != 26 || j.duration != 2) {
-            t537_fail(venues[i][0] + '_juggler_config:' + j.max_frames + '/' + j.duration)
+        var j = __test_building_anim_timing(venues[i][1], 'juggler')
+        if (j.x != 26 || j.y != 2) {
+            t537_fail(venues[i][0] + '_juggler_config:' + j.x + '/' + j.y)
             return
         }
     }
@@ -85,8 +85,7 @@ function t537_run() {
         return
     }
 
-    var juggler = building_booth.animations.juggler
-    var img = get_image({ pack: juggler.pack, id: juggler.id })
+    var img = get_image({ pack: PACK_SPR_AMBIENT, id: 7 })
     if (!img || img.height <= 0) {
         __log_info_native('[test-marker] t537_skipped:no_resource')
         return

@@ -1,14 +1,42 @@
 #include "daScript/daScript.h"
 #include "daScript/ast/ast_handle.h"
 
+#include "building/building_artisans_guild.h"
+#include "building/building_bazaar.h"
+#include "building/building_brewery.h"
+#include "building/building_bridge.h"
+#include "building/building_burning_ruin.h"
+#include "building/building_conservatory.h"
+#include "building/building_farm.h"
+#include "building/building_ferry.h"
+#include "building/building_fishing_wharf.h"
+#include "building/building_food_mill.h"
+#include "building/building_granary.h"
+#include "building/building_guild_carpenters.h"
+#include "building/building_house.h"
+#include "building/building_industry_office.h"
+#include "building/building_irrigation_ditch.h"
+#include "building/building_jewels_workshop.h"
+#include "building/building_ship_bridge.h"
+#include "building/building_shipyard.h"
 #include "building/building_static_params.h"
+#include "building/building_water_lift.h"
 #include "city/labor_category.h"
 #include "core/animation.h"
 #include "core/image_groups.h"
 #include "core/log.h"
 #include "das/das_types.h"
+#include "figure/figure_static_params.h"
+#include "figure/formation_layout.h"
+#include "figuretype/animal_predator.h"
+#include "figuretype/figure_constable.h"
+#include "figuretype/figure_festival_priest.h"
+#include "figuretype/figure_plagued_citizen.h"
+#include "figuretype/figure_priest.h"
+#include "figuretype/figure_sled.h"
 #include "game/difficulty.h"
 #include "game/resource.h"
+#include "graphics/img_flags.h"
 
 #include <map>
 #include <string>
@@ -16,16 +44,79 @@
 
 using overlay_anims_t = std::unordered_map<xstring, building_overlay_anim>;
 using int8_list = svector<int8_t, 6>;
+using vec2i_list = decltype(building_granary::static_params::res_image_offsets);
+using farm_tile_list = decltype(building_farm::farm_params_t::tile_offsets);
+using month_list = decltype(building_farm::farm_params_t::month_harvest);
+using pick_limits = decltype(building_bazaar::static_params::pick_food_below);
+using figure_type_list = decltype(figure_constable::static_params::chased_animals);
+using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
+using cycle_list = decltype(predator_static_params::move_cycle);
+using raid_type_list = decltype(predator_static_params::raid_non_targets);
+using temple_type_list = decltype(figure_priest::god_params::temples);
+using look_type_list = decltype(figure_festival_priest::look_t::buildings);
+using celebrant_type_list = decltype(figure_festival_priest::celebrant_group_t::buildings);
+using celebrant_group_list = decltype(figure_festival_priest::static_params::celebrant_groups);
+using counts_as_list = decltype(figure_festival_priest::static_params::active_counts_as);
+using look_list = decltype(figure_festival_priest::static_params::looks);
+using sled_image_list = decltype(figure_sled::static_params::resource_images);
+using layout_row_list = decltype(formation_layouts_t::rows);
 
 MAKE_TYPE_FACTORY(xstring, xstring);
 MAKE_TYPE_FACTORY(vec2i, vec2i);
 MAKE_TYPE_FACTORY(int_dcy, int_dcy);
+MAKE_TYPE_FACTORY(int8_dcy, int8_dcy);
+MAKE_TYPE_FACTORY(int16_dcy, int16_dcy);
 MAKE_TYPE_FACTORY(int8_list, int8_list);
+MAKE_TYPE_FACTORY(vec2i_list, vec2i_list);
+MAKE_TYPE_FACTORY(farm_tile_list, farm_tile_list);
+MAKE_TYPE_FACTORY(month_list, month_list);
+MAKE_TYPE_FACTORY(pick_limits, pick_limits);
+MAKE_TYPE_FACTORY(figure_type_list, figure_type_list);
+MAKE_TYPE_FACTORY(corpse_frame_list, corpse_frame_list);
+MAKE_TYPE_FACTORY(cycle_list, cycle_list);
+MAKE_TYPE_FACTORY(raid_type_list, raid_type_list);
+MAKE_TYPE_FACTORY(temple_type_list, temple_type_list);
+MAKE_TYPE_FACTORY(look_type_list, look_type_list);
+MAKE_TYPE_FACTORY(celebrant_type_list, celebrant_type_list);
+MAKE_TYPE_FACTORY(celebrant_group_list, celebrant_group_list);
+MAKE_TYPE_FACTORY(counts_as_list, counts_as_list);
+MAKE_TYPE_FACTORY(look_list, look_list);
+MAKE_TYPE_FACTORY(sled_image_list, sled_image_list);
+MAKE_TYPE_FACTORY(layout_row_list, layout_row_list);
 MAKE_TYPE_FACTORY(animations_t, animations_t);
 MAKE_TYPE_FACTORY(overlay_anims_t, overlay_anims_t);
 MAKE_TYPE_FACTORY(animation_t, animation_t);
 MAKE_TYPE_FACTORY(building_overlay_anim, building_overlay_anim);
 MAKE_TYPE_FACTORY(building_static_params, building_static_params);
+MAKE_TYPE_FACTORY(building_brewery_static_params, building_brewery::static_params);
+MAKE_TYPE_FACTORY(building_jewels_workshop_static_params, building_jewels_workshop::static_params);
+MAKE_TYPE_FACTORY(model_house, model_house);
+MAKE_TYPE_FACTORY(building_house_house_params_t, building_house::house_params_t);
+MAKE_TYPE_FACTORY(figure_sounds_t, figure_sounds_t);
+MAKE_TYPE_FACTORY(figure_sound_t, figure_sound_t);
+MAKE_TYPE_FACTORY(building_conservatory_static_params, building_conservatory::static_params);
+MAKE_TYPE_FACTORY(building_granary_static_params, building_granary::static_params);
+MAKE_TYPE_FACTORY(building_fishing_wharf_static_params, building_fishing_wharf::static_params);
+MAKE_TYPE_FACTORY(building_shipyard_static_params, building_shipyard::static_params);
+MAKE_TYPE_FACTORY(building_ferry_static_params, building_ferry::static_params);
+MAKE_TYPE_FACTORY(building_farm_grain_static_params, building_farm_grain::static_params);
+MAKE_TYPE_FACTORY(building_irrigation_ditch_static_params, building_irrigation_ditch::static_params);
+MAKE_TYPE_FACTORY(building_bazaar_static_params, building_bazaar::static_params);
+MAKE_TYPE_FACTORY(building_food_mill_static_params, building_food_mill::static_params);
+MAKE_TYPE_FACTORY(building_industry_office_static_params, building_industry_office::static_params);
+MAKE_TYPE_FACTORY(building_low_bridge_static_params, building_low_bridge::static_params);
+MAKE_TYPE_FACTORY(building_ship_bridge_static_params, building_ship_bridge::static_params);
+MAKE_TYPE_FACTORY(building_water_lift_static_params, building_water_lift::static_params);
+MAKE_TYPE_FACTORY(building_carpenters_guild_static_params, building_carpenters_guild::static_params);
+MAKE_TYPE_FACTORY(building_artisans_guild_static_params, building_artisans_guild::static_params);
+MAKE_TYPE_FACTORY(building_burning_ruin_static_params, building_burning_ruin::static_params);
+MAKE_TYPE_FACTORY(figure_priest_static_params, figure_priest::static_params);
+MAKE_TYPE_FACTORY(figure_priest_god_params, figure_priest::god_params);
+MAKE_TYPE_FACTORY(figure_festival_priest_celebrant_group_t, figure_festival_priest::celebrant_group_t);
+MAKE_TYPE_FACTORY(figure_festival_priest_counts_as_t, figure_festival_priest::counts_as_t);
+MAKE_TYPE_FACTORY(figure_festival_priest_look_t, figure_festival_priest::look_t);
+MAKE_TYPE_FACTORY(figure_sled_resource_image_t, figure_sled::resource_image_t);
+MAKE_TYPE_FACTORY(formation_layout_row, formation_layout_row);
 
 namespace {
 
@@ -44,6 +135,9 @@ namespace {
         }
 
         static svector<int, 5>& values(int_dcy& d) { return d.value; }
+        static svector<int8_t, 5>& values(int8_dcy& d) { return d.value; }
+        static svector<int16_t, 5>& values(int16_dcy& d) { return d.value; }
+        static int32_t int8_dcy_get(const int8_dcy& d) { return d.get(); }
 
         template <typename C>
         static void assign(C& list, std::initializer_list<int32_t> items) {
@@ -80,12 +174,78 @@ namespace {
             assign(l, {a, b, c, d, e, f});
         }
 
+        template <typename C>
+        static void list_push(C& list, typename C::value_type value) {
+            if (list.full()) {
+                logs::error("[das] config list is full (%d)", (int)list.size());
+                return;
+            }
+            list.push_back(value);
+        }
+
+        template <typename C>
+        static typename C::value_type& row_add(C& list) {
+            if (list.full()) {
+                logs::error("[das] config list is full (%d)", (int)list.size());
+                return list.back();
+            }
+            return list.emplace_back();
+        }
+
+        static figure_priest::god_params& priest_add_god(figure_priest::static_params& p, const char* name) {
+            return p.add_god(xstring(name ? name : ""));
+        }
+
+        template <typename C>
+        static void points_push(C& list, das::int2 point) {
+            if (!list.full()) {
+                list.push_back({point.x, point.y});
+            }
+        }
+
+        static void months_push(month_list& list, e_month month) {
+            if (!list.full()) {
+                list.push_back(month);
+            }
+        }
+
+        static void pick_limits_set(pick_limits& list, int32_t a, int32_t b, int32_t c, int32_t d) {
+            list = {(uint16_t)a, (uint16_t)b, (uint16_t)c, (uint16_t)d};
+        }
+
+        static void corpse_frames_add(corpse_frame_list& list, int32_t wait_ticks, int32_t frame) {
+            list.push_back({(int16_t)wait_ticks, (uint8_t)frame});
+        }
+
         static animation_t& animations_add(animations_t& anims, const char* key) {
             const xstring name(key ? key : "");
             animation_t& anim = anims.data[name];
             anim = animation_t{};
             anim.key = name;
             return anim;
+        }
+
+        static void animation_set_internal_offset(animation_t& anim, bool value) {
+            anim.flags = value ? (anim.flags | ImgFlag_InternalOffset) : (anim.flags & ~ImgFlag_InternalOffset);
+        }
+
+        template <typename T>
+        static typename T::static_params& class_params(building_static_params& p) {
+            return static_cast<typename T::static_params&>(p);
+        }
+
+        static building_house::house_params_t& house_params(building_static_params& p) {
+            return static_cast<building_house_crude_hut::static_params&>(p);
+        }
+
+        static figure_sound_t& sounds_add(figure_sounds_t& sounds, const char* key) {
+            const xstring name(key ? key : "");
+            const int order = (int)sounds.data.size();
+            figure_sound_t& sound = sounds.data[name];
+            sound = figure_sound_t{};
+            sound.key = name;
+            sound.order = order;
+            return sound;
         }
 
         static const building_static_params& building_params(const building& b) { return b.params(); }
@@ -129,8 +289,45 @@ namespace das {
         IntDcyAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("int_dcy", ml) {}
     };
 
+    struct Int8DcyAnnotation : ManagedStructureAnnotation<int8_dcy, false, false> {
+        Int8DcyAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("int8_dcy", ml) {}
+    };
+
+    struct Int16DcyAnnotation : ManagedStructureAnnotation<int16_dcy, false, false> {
+        Int16DcyAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("int16_dcy", ml) {}
+    };
+
     struct Int8ListAnnotation : ManagedStructureAnnotation<int8_list, false, false> {
         Int8ListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("int8_list", ml) {}
+    };
+
+    struct Vec2iListAnnotation : ManagedStructureAnnotation<vec2i_list, false, false> {
+        Vec2iListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("vec2i_list", ml) {}
+    };
+
+    struct FarmTileListAnnotation : ManagedStructureAnnotation<farm_tile_list, false, false> {
+        FarmTileListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("farm_tile_list", ml) {}
+    };
+
+    struct MonthListAnnotation : ManagedStructureAnnotation<month_list, false, false> {
+        MonthListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("month_list", ml) {}
+    };
+
+    struct PickLimitsAnnotation : ManagedStructureAnnotation<pick_limits, false, false> {
+        PickLimitsAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("pick_limits", ml) {}
+    };
+
+    struct FigureTypeListAnnotation : ManagedStructureAnnotation<figure_type_list, false, false> {
+        FigureTypeListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("figure_type_list", ml) {}
+    };
+
+    template <typename T>
+    struct ListAnnotation : ManagedStructureAnnotation<T, false, false> {
+        ListAnnotation(const char* name, ModuleLibrary& ml) : ManagedStructureAnnotation<T, false, false>(name, ml) {}
+    };
+
+    struct CorpseFrameListAnnotation : ManagedStructureAnnotation<corpse_frame_list, false, false> {
+        CorpseFrameListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("corpse_frame_list", ml) {}
     };
 
     struct AnimationsAnnotation : ManagedStructureAnnotation<animations_t, false, false> {
@@ -141,37 +338,51 @@ namespace das {
         OverlayAnimsAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("overlay_anims_t", ml) {}
     };
 
+    struct FigureSoundsAnnotation : ManagedStructureAnnotation<figure_sounds_t, false, false> {
+        FigureSoundsAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("figure_sounds_t", ml) {}
+    };
+
     struct ConfigTypes {
         Module& module;
         ModuleLibrary& lib;
         std::map<string, ConfigStructAnnotation*> structs;
         std::map<std::type_index, TypeAnnotation*> custom;
 
-        static string das_name(pcstr cpp_name) {
-            string name = cpp_name;
-            for (size_t at = name.find("::"); at != string::npos; at = name.find("::")) {
-                name.replace(at, 2, "_");
-            }
-            return name;
-        }
-
-        ConfigStructAnnotation* bind(const config_reflect::struct_info* info) {
+        ConfigStructAnnotation* bind(const config_reflect::struct_info* info,
+          const config_reflect::struct_info* base = nullptr) {
             if (!info) {
                 return nullptr;
             }
-            const string name = das_name(info->name);
+            const string name = das_config_type_name(info->name);
             if (auto it = structs.find(name); it != structs.end()) {
                 return it->second;
             }
             auto* ann = new ConfigStructAnnotation(*info, name, lib);
             structs.emplace(name, ann);
-            for (const config_reflect::field_info& field : info->fields) {
-                if (TypeDeclPtr type = field_type(field)) {
-                    ann->addFieldEx(field.name, field.name, field.offset, type);
+            for (const config_reflect::struct_info* table : {base, info}) {
+                if (table) {
+                    add_fields(*ann, *table);
                 }
             }
             module.addAnnotation(ann);
             return ann;
+        }
+
+        void add_fields(ConfigStructAnnotation& ann, const config_reflect::struct_info& info) {
+            for (const config_reflect::field_info& field : info.fields) {
+                TypeDeclPtr type = ann.fields.count(field.name) ? nullptr : field_type(field);
+                if (type) {
+                    ann.addFieldEx(field.name, field.name, field.offset, type);
+                }
+            }
+        }
+
+        void bind_figures() {
+            const config_reflect::struct_info* base = config_reflect::reflect<figure_static_params>::info<>();
+            bind(base);
+            for (int type = FIGURE_NONE + 1; type < FIGURE_MAX; type++) {
+                bind(figure_static_params::config_model((e_figure_type)type).own_params, base);
+            }
         }
 
         TypeDeclPtr field_type(const config_reflect::field_info& field) {
@@ -219,6 +430,13 @@ namespace das {
             return type;
         }
 
+        template <typename T>
+        void add_list(const char* name) {
+            auto* ann = new ListAnnotation<T>(name, lib);
+            module.addAnnotation(ann);
+            custom.emplace(std::type_index(typeid(T)), ann);
+        }
+
         template <typename T, typename A>
         void add_custom() {
             auto* ann = new A(lib);
@@ -242,7 +460,85 @@ namespace das {
         }
     }
 
+    template <typename C>
+    static void add_list_push(Module& module, ModuleLibrary& lib) {
+        addExtern<DAS_BIND_FUN(das_config_bindings::list_push<C>)>(module, lib, "push", SideEffects::modifyArgument,
+          "das_config_bindings::list_push")
+          ->args({"list", "value"});
+    }
+
+    template <typename C>
+    static void add_rows(ConfigTypes& types) {
+        types.bind(config_reflect::reflect<typename C::value_type>::template info<>());
+        addExtern<DAS_BIND_FUN(das_config_bindings::row_add<C>), SimNode_ExtFuncCallRef>(types.module, types.lib, "add",
+          SideEffects::modifyArgument, "das_config_bindings::row_add")
+          ->args({"list"});
+    }
+
+    struct ConfigTableAnnotation : FunctionAnnotation {
+        ConfigTableAnnotation() : FunctionAnnotation("config_table") {}
+
+        bool apply(const FunctionPtr& func, ModuleGroup&, AnnotationArgumentList& args, string& err) override {
+            if (!args.empty()) {
+                err = "config_table takes no arguments, the table is named after the function";
+                return false;
+            }
+            func->exports = true;
+            return true;
+        }
+
+        bool finalize(const FunctionPtr& func, ModuleGroup&, AnnotationArgumentList&, const AnnotationArgumentList&,
+          string& err) override {
+            const das_config_table* table = das_config_table::find(func->name.c_str());
+            if (!table) {
+                err = "config_table: no table " + func->name;
+                return false;
+            }
+            const string type_name = das_config_type_name(table->type()->name);
+            if (!is_table_signature(*func, type_name)) {
+                err = "config_table: " + func->name + " must be (var t : " + type_name + ") : void";
+                return false;
+            }
+            return true;
+        }
+
+        bool apply(ExprBlock*, ModuleGroup&, AnnotationArgumentList&, string& err) override {
+            err = "config_table is not supported for blocks";
+            return false;
+        }
+
+        bool finalize(ExprBlock*, ModuleGroup&, AnnotationArgumentList&, const AnnotationArgumentList&,
+          string&) override {
+            return true;
+        }
+
+        static bool is_table_signature(const Function& func, const string& type_name) {
+            if (func.arguments.size() != 1 || (func.result && !func.result->isVoid())) {
+                return false;
+            }
+            const TypeDeclPtr& type = func.arguments[0]->type;
+            return type && type->baseType == Type::tHandle && !type->constant && type->annotation
+                   && type->annotation->name == type_name;
+        }
+    };
+
+    template <typename T>
+    static void add_class_params(ConfigTypes& types, const char* name) {
+        types.bind(config_reflect::reflect<typename T::static_params>::template info<>());
+        addExtern<DAS_BIND_FUN(das_config_bindings::class_params<T>), SimNode_ExtFuncCallRef>(types.module, types.lib,
+          name, SideEffects::modifyArgument, "das_config_bindings::class_params")
+          ->args({"p"});
+    }
+
 } // namespace das
+
+das::string das_config_type_name(pcstr cpp_name) {
+    das::string name = cpp_name;
+    for (size_t at = name.find("::"); at != das::string::npos; at = name.find("::")) {
+        name.replace(at, 2, "_");
+    }
+    return name;
+}
 
 void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     using namespace das;
@@ -251,13 +547,90 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_custom<xstring, XStringAnnotation>();
     types.add_custom<vec2i, Vec2iAnnotation>();
     types.add_custom<int_dcy, IntDcyAnnotation>();
+    types.add_custom<int8_dcy, Int8DcyAnnotation>();
+    types.add_custom<int16_dcy, Int16DcyAnnotation>();
     types.add_custom<int8_list, Int8ListAnnotation>();
+    types.add_custom<vec2i_list, Vec2iListAnnotation>();
+    types.add_custom<farm_tile_list, FarmTileListAnnotation>();
+    types.add_custom<month_list, MonthListAnnotation>();
+    types.add_custom<pick_limits, PickLimitsAnnotation>();
+    types.add_custom<figure_type_list, FigureTypeListAnnotation>();
+    types.add_custom<corpse_frame_list, CorpseFrameListAnnotation>();
+    types.add_list<cycle_list>("cycle_list");
+    types.add_list<raid_type_list>("raid_type_list");
+    types.add_list<temple_type_list>("temple_type_list");
+    types.add_list<look_type_list>("look_type_list");
+    types.add_list<celebrant_type_list>("celebrant_type_list");
+    types.add_list<celebrant_group_list>("celebrant_group_list");
+    types.add_list<counts_as_list>("counts_as_list");
+    types.add_list<look_list>("look_list");
+    types.add_list<sled_image_list>("sled_image_list");
+    types.add_list<layout_row_list>("layout_row_list");
     types.add_custom<animations_t, AnimationsAnnotation>();
     types.add_custom<overlay_anims_t, OverlayAnimsAnnotation>();
-    types.bind(config_reflect::reflect<animation_t>::info<>());
+    types.add_custom<figure_sounds_t, FigureSoundsAnnotation>();
+    const auto loop = config_reflect::field<animation_t>("loop", &animation_t::loop);
+    types.bind(config_reflect::reflect<animation_t>::info<>())
+      ->addFieldEx(loop.name, loop.name, loop.offset, types.field_type(loop));
     types.bind(config_reflect::reflect<building_overlay_anim>::info<>());
     types.bind(config_reflect::reflect<building_static_params>::info<>());
+    types.bind(config_reflect::reflect<building_brewery::static_params>::info<>());
+    types.bind(config_reflect::reflect<building_jewels_workshop::static_params>::info<>());
+    types.bind(config_reflect::reflect<building_house::house_params_t>::info<>());
 
+    addExtern<DAS_BIND_FUN(das_config_bindings::class_params<building_brewery>), SimNode_ExtFuncCallRef>(module, lib,
+      "brewery", SideEffects::modifyArgument, "das_config_bindings::class_params<building_brewery>")
+      ->args({"p"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::class_params<building_jewels_workshop>), SimNode_ExtFuncCallRef>(module,
+      lib, "jewels_workshop", SideEffects::modifyArgument,
+      "das_config_bindings::class_params<building_jewels_workshop>")
+      ->args({"p"});
+    types.bind(config_reflect::reflect<building_conservatory::static_params>::info<>());
+
+    addExtern<DAS_BIND_FUN(das_config_bindings::class_params<building_conservatory>), SimNode_ExtFuncCallRef>(module,
+      lib, "conservatory", SideEffects::modifyArgument, "das_config_bindings::class_params<building_conservatory>")
+      ->args({"p"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::animation_set_internal_offset)>(module, lib, "set_internal_offset",
+      SideEffects::modifyArgument, "das_config_bindings::animation_set_internal_offset")
+      ->args({"anim", "value"});
+
+    add_class_params<building_granary>(types, "granary");
+    add_class_params<building_fishing_wharf>(types, "fishing_wharf");
+    add_class_params<building_shipyard>(types, "shipyard");
+    add_class_params<building_ferry>(types, "ferry");
+    add_class_params<building_farm_grain>(types, "farm");
+    add_class_params<building_irrigation_ditch>(types, "irrigation_ditch");
+    add_class_params<building_bazaar>(types, "bazaar");
+    add_class_params<building_food_mill>(types, "food_mill");
+    add_class_params<building_industry_office>(types, "industry_office");
+    add_class_params<building_low_bridge>(types, "low_bridge");
+    add_class_params<building_ship_bridge>(types, "ship_bridge");
+    add_class_params<building_water_lift>(types, "water_lift");
+    add_class_params<building_carpenters_guild>(types, "carpenters_guild");
+    add_class_params<building_artisans_guild>(types, "artisans_guild");
+    add_class_params<building_burning_ruin>(types, "burning_ruin");
+
+    types.bind(config_reflect::reflect<figure_sound_t>::info<>());
+    types.bind_figures();
+    types.bind(config_reflect::reflect<figure_priest::god_params>::info<>());
+    for (const das_config_table* table = das_config_table::tail; table; table = table->next) {
+        types.bind(table->type());
+    }
+    module.addAnnotation(new ConfigTableAnnotation());
+    add_rows<celebrant_group_list>(types);
+    add_rows<counts_as_list>(types);
+    add_rows<look_list>(types);
+    add_rows<sled_image_list>(types);
+    add_rows<layout_row_list>(types);
+    add_list_push<figure_type_list>(module, lib);
+    add_list_push<raid_type_list>(module, lib);
+    add_list_push<temple_type_list>(module, lib);
+    add_list_push<look_type_list>(module, lib);
+    add_list_push<celebrant_type_list>(module, lib);
+    add_list_push<cycle_list>(module, lib);
+    addExtern<DAS_BIND_FUN(das_config_bindings::priest_add_god), SimNode_ExtFuncCallRef>(module, lib, "add_god",
+      SideEffects::modifyArgument, "das_config_bindings::priest_add_god")
+      ->args({"p", "name"});
 
     addExtern<DAS_BIND_FUN(das_config_bindings::building_params), SimNode_ExtFuncCallRef>(module, lib, "params",
       SideEffects::accessExternal, "das_config_bindings::building_params")
@@ -271,9 +644,35 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"to", "value"});
     add_list_setters<int_dcy, 5>(module, lib);
     add_list_setters<int8_list, 6>(module, lib);
+    add_list_setters<int8_dcy, 5>(module, lib);
+    add_list_setters<int16_dcy, 5>(module, lib);
+    addExtern<DAS_BIND_FUN(das_config_bindings::int8_dcy_get)>(module, lib, "get", SideEffects::accessExternal,
+      "das_config_bindings::int8_dcy_get")
+      ->args({"value"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::house_params), SimNode_ExtFuncCallRef>(module, lib, "house_params",
+      SideEffects::modifyArgument, "das_config_bindings::house_params")
+      ->args({"p"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::points_push<vec2i_list>)>(module, lib, "push",
+      SideEffects::modifyArgument, "das_config_bindings::points_push")
+      ->args({"list", "point"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::points_push<farm_tile_list>)>(module, lib, "push",
+      SideEffects::modifyArgument, "das_config_bindings::points_push")
+      ->args({"list", "point"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::months_push)>(module, lib, "push", SideEffects::modifyArgument,
+      "das_config_bindings::months_push")
+      ->args({"list", "month"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::pick_limits_set)>(module, lib, "set", SideEffects::modifyArgument,
+      "das_config_bindings::pick_limits_set")
+      ->args({"list", "a", "b", "c", "d"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::corpse_frames_add)>(module, lib, "add", SideEffects::modifyArgument,
+      "das_config_bindings::corpse_frames_add")
+      ->args({"list", "wait_ticks", "frame"});
     addExtern<DAS_BIND_FUN(das_config_bindings::animations_add), SimNode_ExtFuncCallRef>(module, lib, "add",
       SideEffects::modifyArgument, "das_config_bindings::animations_add")
       ->args({"anims", "key"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::sounds_add), SimNode_ExtFuncCallRef>(module, lib, "add",
+      SideEffects::modifyArgument, "das_config_bindings::sounds_add")
+      ->args({"sounds", "key"});
     addExtern<DAS_BIND_FUN(das_config_bindings::overlay_anims_add), SimNode_ExtFuncCallRef>(module, lib, "add",
       SideEffects::modifyArgument, "das_config_bindings::overlay_anims_add")
       ->args({"anims", "key"});

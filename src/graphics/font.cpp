@@ -14,6 +14,7 @@
 #include "core/frame_hooks.h"
 #include "platform/platform.h"
 #include "window/autoconfig_window.h"
+#include "window/window_info.h"
 #include "core/app_module.h"
 #include "core/xvalue.h"
 #include "game/game_events.h"
@@ -292,6 +293,7 @@ void fonts_t::update() {
     if (_reload_windows) {
         _reload_windows = false;
         autoconfig_window::refresh_all();
+        info_windows().load_configs();
     }
 }
 

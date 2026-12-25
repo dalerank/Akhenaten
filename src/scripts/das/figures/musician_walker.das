@@ -1,0 +1,48 @@
+module musician_walker
+
+require service_walker
+require figure_config
+
+[figure(type=musician)]
+struct MusicianWalker : ServiceWalker {
+    function config(var p : figure_static_params) {
+        with (p) {
+            overlay = Overlay.bandstand
+            animations.walk = Anim(pack = Pack.spr_main, id = 191, max_frames = 12)
+            animations.death = Anim(pack = Pack.spr_main, id = 192, max_frames = 8, loop = false)
+            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.musician))
+            sounds.musician_i_like_festivals = Sound(file = "musician_e01.wav", text = "#musician_i_like_festivals")
+            sounds.musician_city_heath_too_low = Sound(file = "musician_g01.wav", text = "#musician_city_heath_too_low")
+            sounds.musician_no_food_in_city = Sound(file = "musician_g02.wav", text = "#musician_no_food_in_city")
+            sounds.musician_city_not_safety_workers_leaving = Sound(file = "musician_g03.wav", text = "#musician_city_not_safety_workers_leaving")
+            sounds.musician_need_workers = Sound(file = "musician_g04.wav", text = "#musician_need_workers")
+            sounds.musician_gods_are_angry = Sound(file = "musician_g05.wav", text = "#musician_gods_are_angry")
+            sounds.musician_city_is_bad_reputation = Sound(file = "musician_g06.wav", text = "#musician_city_is_bad_reputation")
+            sounds.musician_much_unemployments = Sound(file = "musician_g07.wav", text = "#musician_much_unemployments")
+            sounds.musician_no_entertainment_need = Sound(file = "musician_g08.wav", text = "#musician_no_entertainment_need")
+            sounds.musician_city_not_bad = Sound(file = "musician_g09.wav", text = "#musician_city_not_bad")
+            sounds.musician_city_is_good = Sound(file = "musician_g10.wav", text = "#musician_city_is_good")
+            category = FigureCategory.citizen
+            max_damage = 20
+            terrain_usage = TerrainUsage.roads
+            max_roam_length = 512
+            permission = Permission.entertainer
+        }
+    }
+
+    function phrase_key() : string {
+        var keys : array<string>
+        let sentiment = city().sentiment
+        keys.add_if(festival_was_near(), "musician_i_like_festivals")
+        keys.add_if(mood_is(LowMoodReason.no_food), "musician_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "musician_much_unemployments")
+        keys.add_if(no_army(), "musician_city_not_safety_workers_leaving")
+        keys.add_if(city().health < 40, "musician_city_heath_too_low")
+        keys.add_if(need_workers(), "musician_need_workers")
+        keys.add_if(gods_are_angry(), "musician_gods_are_angry")
+        keys.add_if(sentiment < 30, "musician_city_is_bad_reputation")
+        keys.add_if(city().houses_missing_more_entertainment == 0, "musician_no_entertainment_need")
+        keys.push(sentiment < 50 ? "musician_city_not_bad" : "musician_city_is_good")
+        return keys.pick("")
+    }
+}

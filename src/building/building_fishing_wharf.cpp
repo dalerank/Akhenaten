@@ -38,7 +38,7 @@ void building_fishing_wharf::on_place_update_tiles(int orientation, int variant)
 }
 
 void building_fishing_wharf::update_count() const {
-    if (num_workers() > 0 && base.has_open_water_access) {
+    if (num_workers() > 0 && base.has_open_water_access && !game_features::gameplay_fishing_wharf_spawn_boats) {
         const figure *boat = get_figure(BUILDING_SLOT_BOAT);
         if (!boat->is_valid()) {
             city_building_stats().request_fishing_boat();
@@ -83,10 +83,11 @@ void building_fishing_wharf::spawn_figure() {
 
     if (!!game_features::gameplay_fishing_wharf_spawn_boats) {
         int spawn_delay = figure_spawn_timer();
-        if (spawn_delay != -1) {
-            base.figure_spawn_delay++;
-            if (!boat_id && base.figure_spawn_delay > spawn_delay) {
-                base.figure_spawn_delay = 0;
+        auto& d = runtime_data();
+        if (spawn_delay != -1 && !boat_id) {
+            d.boat_spawn_delay = (uint8_t)std::min(d.boat_spawn_delay + 1, 255);
+            if (d.boat_spawn_delay > spawn_delay) {
+                d.boat_spawn_delay = 0;
 
                 tile2i dtile = get_water_access_tiles().point_a;
                 if (dtile.valid() && map_terrain_is(dtile, TERRAIN_WATER)) {
@@ -129,6 +130,14 @@ void building_fishing_wharf::spawn_figure() {
     }
 }
 
+water_access_tiles building_fishing_wharf::get_water_access_tiles() const {
+    tile2i dock;
+    if (!map_water_tile_next_to(tile(), size(), dock)) {
+        return {};
+    }
+    return {dock, dock};
+}
+
 void building_fishing_wharf::on_undo() {
     base.set_figure(BUILDING_SLOT_BOAT, 0);
 }
@@ -161,4 +170,5 @@ void building_fishing_wharf::bind_dynamic(io_buffer* iob) {
     auto &d = runtime_data();
     iob->bind(BIND_SIGNATURE_UINT8, &d.fish_caught);
     iob->bind(BIND_SIGNATURE_UINT8, &d.no_fishing_points_warning_shown);
+    iob->bind(BIND_SIGNATURE_UINT8, &d.boat_spawn_delay);
 }

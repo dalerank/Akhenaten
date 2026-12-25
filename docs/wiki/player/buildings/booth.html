@@ -294,33 +294,9 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/building/booth.js</code></summary>
+          <summary>Building script — <code>src/scripts/das/buildings/booth.das</code></summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/building/booth.js</span> defines <code>building_booth</code> and its placement check. The <code>cost</code> array is indexed by difficulty (VE · Easy · Normal · Hard · VH).</p>
-            <pre><code><span class="kw">building_booth</span> {
-  <span class="kw">animations</span> {
-    <span class="kw">booth</span>   { pack:<span class="ty">PACK_GENERAL</span>, id:<span class="num">114</span> },
-    <span class="kw">square</span>  { pack:<span class="ty">PACK_GENERAL</span>, id:<span class="num">112</span> },        <span class="cmt">// underlying plaza</span>
-    <span class="kw">juggler</span> { pos [<span class="num">35</span>, <span class="num">17</span>], pack:<span class="ty">PACK_SPR_AMBIENT</span>, id:<span class="num">7</span>, offset:<span class="num">-1</span> }
-  }
-  <span class="kw">min_houses_coverage</span> : <span class="num">100</span>
-  <span class="kw">labor_category</span> : <span class="ty">LABOR_CATEGORY_ENTERTAINMENT</span>
-  <span class="kw">meta</span> { help_id:<span class="num">71</span>, text_id:<span class="num">72</span> }
-  <span class="kw">building_size</span> : <span class="num">2</span>
-  <span class="kw">cost</span> [ <span class="num">10</span>, <span class="num">20</span>, <span class="num">40</span>, <span class="num">80</span>, <span class="num">150</span> ]
-  <span class="kw">desirability</span> { value[<span class="num">2</span>], step[<span class="num">1</span>], step_size[<span class="num">-1</span>], range[<span class="num">2</span>] }
-  <span class="kw">laborers</span>[<span class="num">8</span>]
-  <span class="kw">fire_risk</span>[<span class="num">4</span>]
-  <span class="kw">damage_risk</span>[<span class="num">2</span>]
-  <span class="kw">flags</span> { is_entertainment: <span class="kw">true</span> }
-}
-
-<span class="cmt">// Warns the player if no Juggler School exists to staff the Booth</span>
-[es=(<span class="fn">building_booth</span>, <span class="ev">on_place_checks</span>)]
-<span class="kw">function</span> <span class="fn">building_booth_on_place_checks</span>(ev) {
-  <span class="kw">var</span> has_juggler_school = city.count_active_buildings(<span class="ty">BUILDING_JUGGLER_SCHOOL</span>) &gt; <span class="num">0</span>
-  city.warnings.show_if_not(has_juggler_school, <span class="str">"#build_juggling_school"</span>)
-}</code></pre>
+            <p><span class="file-ref">src/scripts/das/buildings/booth.das</span> defines the <code>Booth</code> struct: its <code>config</code> method (cost by difficulty, desirability, laborers, risks, flags), the placement preview, the daily show countdown and the monthly <code>play_index</code>. The rule that lets a venue stand on a road is in <span class="file-ref">venue.das</span>.</p>
           </div>
         </details>
 
@@ -330,11 +306,11 @@
             <p><span class="file-ref">src/building/building_booth.h</span> declares <code>building_booth</code> (inherits <code>building_entertainment</code>), registered with <code>BUILDING_METAINFO(BUILDING_BOOTH, …)</code>. Its overlay is <code>OVERLAY_BOOTH</code> and <code>get_fire_risk()</code> returns <code>value / 10</code>. Key behaviour in <span class="file-ref">building_booth.cpp</span>:</p>
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
               <li><code>spawn_figure()</code> — when the Booth has been visited (<code>runtime_data().juggler_visited &gt; 0</code>), creates a roaming <code>FIGURE_JUGGLER</code> (action <code>ACTION_94_ENTERTAINER_ROAMING</code>) from the juggler slot, gated by <code>min_houses_coverage</code>.</li>
-              <li><code>update_day()</code> — decrements <code>juggler_visited</code> and counts <code>num_shows</code> for that day; this is what makes the venue depend on a steady stream of visiting jugglers.</li>
-              <li><code>update_month()</code> — randomises <code>play_index</code> (0–9) for show-animation variety.</li>
+              <li><code>update_day()</code> (<code>booth.das</code>) — decrements <code>juggler_visited</code> and counts <code>num_shows</code> for that day; this is what makes the venue depend on a steady stream of visiting jugglers.</li>
+              <li><code>update_month()</code> (<code>booth.das</code>) — randomises <code>play_index</code> (0–9) for show-animation variety.</li>
               <li><code>on_place_update_tiles()</code> — lays the underlying plaza via <code>map_add_venue_plaza_tiles()</code> and attaches the booth part to the correct corner with <code>place_latch_on_venue(BUILDING_BOOTH, …)</code> based on orientation.</li>
               <li><code>draw_ornaments_and_animations_height()</code> — draws the juggler performing on the stage while <code>juggler_visited</code> is set.</li>
-              <li><code>preview::ghost_allow_tile()</code> — allows placement on road tiles (venue may sit on a road) or any tile with no figure on it.</li>
+              <li><code>ghost_allow_tile()</code> (<code>venue.das</code>) — allows placement on road tiles (venue may sit on a road) or any tile with no figure on it.</li>
             </ul>
           </div>
         </details>

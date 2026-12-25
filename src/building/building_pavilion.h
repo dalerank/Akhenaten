@@ -19,15 +19,8 @@ public:
     };
 
     struct static_params : public building_static_params {
-        int dancer_tile = 0;
-        int booth_tile = 0;
-        int musician_tile_s = 0;
-        int musician_tile_e = 0;
-
         svector<pavilion_preview_offset, 8> preview_dir;
         svector<venue_place_offset, 8> place_dir;
-
-        void archive_load(archive arch);
     } BUILDING_STATIC_DATA_T;
 
     virtual void on_create(int orientation) override;

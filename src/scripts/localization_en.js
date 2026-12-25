@@ -401,7 +401,7 @@ localization_en = [
   {key:"#TR_CONFIG_GOLDMINE_REDUCED_PRODUCTION", text:"Gold mine produces at 1/10 worker rate"}
   {key:"#TR_CONFIG_GOLDMINE_REDUCED_PRODUCTION_DESC", text:"Original: a gold mine's work advances by one point per worker each day. On: it advances by one point per 10 workers a day (at least 1), so the mine produces about ten times slower."}
   {key:"#TR_CONFIG_INDUSTRY_REMAKE_RATES", text:"Workshops yield 20-50 per cycle, copper and gem mines and quarries work at half or third speed"}
-  {key:"#TR_CONFIG_INDUSTRY_REMAKE_RATES_DESC", text:"Original: every finished cycle yields 100 goods, and mines and quarries gain one point per worker a day. On: potteries, brickworks and chariot makers yield 20 per cycle, papyrus makers and breweries 50; copper mines and quarries run at half speed, gem mines at a third."}
+  {key:"#TR_CONFIG_INDUSTRY_REMAKE_RATES_DESC", text:"Original: every finished cycle yields 100 goods, and mines and quarries gain one point per worker a day. On: potteries yield 40 per cycle, brickworks and chariot makers 20, papyrus makers and breweries 50; copper mines and quarries run at half speed, gem mines at a third."}
   {key:"#TR_CONFIG_NEW_TAX_COLLECTION_SYSTEM", text:"New tax collection system"}
   {key:"#TR_CONFIG_NEW_TAX_COLLECTION_SYSTEM_DESC", text:"Original: collected taxes go straight to the treasury each month. On: each tax collector keeps what it gathered and, once it holds over 100 deben, sends a cart with up to 400 deben a month to a staffed palace; the money reaches the treasury on delivery."}
   {key:"#TR_CONFIG_SMALL_HUT_NOT_CREATE_EMIGRANT", text:"Small hut houses not create enimgrant"}
@@ -1188,7 +1188,7 @@ localization_en = [
   {key: "#employees_needed", group:19, id:269}
   {key: "#must_be_over_cliffs", group:19, id:270}
   {key: "#entrance_on_clear_land", group:19, id:271}
-  {key: "#warning_shipwright_needed", group:19, id:316}
+  {key: "#warning_shipwright_needed", text:"A Shipwright is needed to build boats for this wharf"}
 
   {key: "#figure_none", group:64, id:0 }
   {key: "#figure_immigrant", group:64, id:1 }

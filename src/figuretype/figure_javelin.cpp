@@ -2,13 +2,14 @@
 #include "grid/orientation.h"
 
 #include "city/city_figures.h"
+#include "das/das_vm.h"
 #include "figure/formation.h"
 #include "figuretype/figure_native.h"
 #include "core/animkeys.h"
 #include "grid/figure.h"
 #include "js/js_register.h"
 
-javelin_rules_t ANK_VARIABLE(javelin_rules);
+javelin_rules_t DAS_CONFIG_TABLE(javelin_rules);
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_javelin);
 

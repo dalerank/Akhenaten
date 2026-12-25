@@ -1,0 +1,52 @@
+module senet_player_walker
+
+require service_walker
+require figure_config
+
+[figure(type=senet_player)]
+struct SenetPlayerWalker : ServiceWalker {
+    function config(var p : figure_static_params) {
+        with (p) {
+            overlay = Overlay.senet_house
+            animations.walk = Anim(pack = Pack.spr_main, id = 132, max_frames = 12)
+            animations.death = Anim(pack = Pack.spr_main, id = 133, max_frames = 8, loop = false)
+            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.senet_player))
+            sounds.senet_i_like_festivals = Sound(file = "senet_e01.wav", text = "#senet_i_like_festivals")
+            sounds.senet_disease_in_city = Sound(file = "senet_g01.wav", text = "#senet_disease_in_city")
+            sounds.senet_city_low_sentiment = Sound(file = "senet_g02.wav", text = "#senet_city_low_sentiment")
+            sounds.senet_city_not_safety_workers_leaving = Sound(file = "senet_g03.wav", text = "#senet_city_not_safety_workers_leaving")
+            sounds.senet_salary_too_low = Sound(file = "senet_g04.wav", text = "#senet_salary_too_low")
+            sounds.senet_gods_are_angry = Sound(file = "senet_g05.wav", text = "#senet_gods_are_angry")
+            sounds.senet_city_verylow_sentiment = Sound(file = "senet_g06.wav", text = "#senet_city_verylow_sentiment")
+            sounds.senet_much_unemployments = Sound(file = "senet_g07.wav", text = "#senet_much_unemployments")
+            sounds.senet_low_entertainment = Sound(file = "senet_g08.wav", text = "#senet_low_entertainment")
+            sounds.senet_city_is_good = Sound(file = "senet_g09.wav", text = "#senet_city_is_good")
+            sounds.senet_city_is_amazing = Sound(file = "senet_g10.wav", text = "#senet_city_is_amazing")
+            category = FigureCategory.citizen
+            max_damage = 20
+            max_roam_length = 640
+            permission = Permission.entertainer
+        }
+    }
+
+    function phrase_key() : string {
+        if (city().invading_enemies > 0) {
+            return "senet_city_not_safety_workers_leaving"
+        }
+        if (city().health < 20) {
+            return "senet_disease_in_city"
+        }
+        var keys : array<string>
+        let sentiment = city().sentiment
+        keys.add_if(festival_was_near(), "senet_i_like_festivals")
+        keys.add_if(sentiment < 20, "senet_city_verylow_sentiment")
+        keys.add_if(sentiment < 30, "senet_city_low_sentiment")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "senet_much_unemployments")
+        keys.add_if(mood_is(LowMoodReason.low_wages), "senet_salary_too_low")
+        keys.add_if(gods_are_angry(), "senet_gods_are_angry")
+        keys.add_if(low_entertainment(), "senet_low_entertainment")
+        keys.add_if(sentiment > 40, "senet_city_is_good")
+        keys.add_if(sentiment > 90, "senet_city_is_amazing")
+        return keys.pick("senet_city_is_good")
+    }
+}

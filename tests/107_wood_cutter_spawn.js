@@ -1,4 +1,4 @@
-// Wood cutter lumberjack spawn (JS in wood_cutter.js):
+// Wood cutter lumberjack spawn (das/buildings/wood_cutter.das):
 // OG: worker % → max jacks 1/2/3; capacity (500-stored)/25; spawn needs reachable grown timber.
 // Remake feature gameplay_change_wood_cutter_single_gatherer: max 1 + any TERRAIN_TREE gate.
 // Markers:
@@ -18,6 +18,15 @@ function test107_fail(msg) {
     __test_signal_ready()
 }
 
+function test107_spawned(bid, workers) {
+    city.figures.remove_figures(FIGURE_LUMBERJACK)
+    __test_building_set_workers(bid, workers)
+    __test_building_set_figure_spawn_delay(bid, 50)
+    __map_trees_set_reachable(true)
+    __test_building_call(bid, 'spawn_figure')
+    return city.get_building(bid).get_figures_number(FIGURE_LUMBERJACK)
+}
+
 function run_test() {
     __log_info_native('[test:107] wood cutter lumberjack spawn (OG staffing)')
     test_reload_city_session('data/default.map')
@@ -35,40 +44,43 @@ function run_test() {
     b.has_road_access = true
     b.figure_spawn_delay = 0
 
-    if (wood_cutter_max_lumberjacks(b) != 3) {
-        return test107_fail('full staff should allow 3 lumberjacks, got ' + wood_cutter_max_lumberjacks(b))
-    }
-    if (!wood_cutter_has_lumberjack_capacity(b)) {
-        return test107_fail('empty yard should have lumberjack capacity')
+    var spawned = test107_spawned(bid, 8)
+    if (spawned != 3) {
+        return test107_fail('full staff should send 3 lumberjacks, got ' + spawned)
     }
     __log_marker('test107_empty_yard_has_capacity')
     __log_marker('test107_full_staff_max_3')
 
-    __test_building_set_workers(bid, 4)
-    if (wood_cutter_max_lumberjacks(b) != 2) {
-        return test107_fail('50% staff should allow 2 lumberjacks, got ' + wood_cutter_max_lumberjacks(b))
+    spawned = test107_spawned(bid, 4)
+    if (spawned != 2) {
+        return test107_fail('50% staff should send 2 lumberjacks, got ' + spawned)
     }
     __log_marker('test107_half_staff_max_2')
 
-    __test_building_set_workers(bid, 8)
     game_features.gameplay_change_wood_cutter_single_gatherer = true
-    if (wood_cutter_max_lumberjacks(b) != 1) {
-        return test107_fail('remake feature should cap at 1, got ' + wood_cutter_max_lumberjacks(b))
+    var near = city.get_building(bid).tile
+    terrain.add({ x: near.x + 2, y: near.y }, TERRAIN_ROAD)
+    terrain.add({ x: near.x + 3, y: near.y }, TERRAIN_ROAD)
+    terrain.add({ x: near.x + 4, y: near.y }, TERRAIN_TREE)
+    __test_building_set_road_access(bid, near.x + 2, near.y)
+    __test_map_routing_update_land()
+    spawned = test107_spawned(bid, 8)
+    if (spawned != 1) {
+        return test107_fail('remake feature should cap at 1, got ' + spawned)
     }
     game_features.gameplay_change_wood_cutter_single_gatherer = false
     __log_marker('test107_remake_feature_caps_1')
 
     b.consume_resource(RESOURCE_TIMBER, -500)
-    if (wood_cutter_has_lumberjack_capacity(b)) {
-        return test107_fail('500 timber should fill spawn capacity')
+    spawned = test107_spawned(bid, 8)
+    if (spawned != 0) {
+        return test107_fail('500 timber should fill spawn capacity, got ' + spawned)
     }
     __log_marker('test107_full_stock_no_capacity')
 
-    b.consume_resource(RESOURCE_TIMBER, 500)
+    b.consume_resource(RESOURCE_TIMBER, b.stored_resource(RESOURCE_TIMBER))
     // OG spawn gate uses the daily city flag, not a per-tick BFS.
-    __map_trees_set_reachable(true)
-    __test_building_call(bid, 'spawn_figure')
-    if (b.get_figures_number(FIGURE_LUMBERJACK) < 1) {
+    if (test107_spawned(bid, 8) < 1) {
         return test107_fail('spawn with trees_reachable should create lumberjacks')
     }
     __log_marker('test107_spawn_figure_ran')

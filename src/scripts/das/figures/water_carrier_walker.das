@@ -1,0 +1,48 @@
+module water_carrier_walker
+
+require service_walker
+require figure_config
+
+[figure(type=water_carrier)]
+struct WaterCarrierWalker : ServiceWalker {
+    function config(var p : figure_static_params) {
+        with (p) {
+            overlay = Overlay.water
+            animations.walk = Anim(pack = Pack.spr_main, id = 59, max_frames = 12)
+            animations.death = Anim(pack = Pack.spr_main, id = 60, max_frames = 8, loop = false)
+            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.water_carrier))
+            sounds.water_desease_can_start_at_any_moment = Sound(file = "water_g01.wav", text = "#water_desease_can_start_at_any_moment")
+            sounds.water_no_food_in_city = Sound(file = "water_g02.wav", text = "#water_no_food_in_city")
+            sounds.water_city_have_no_army = Sound(file = "water_g03.wav", text = "#water_city_have_no_army")
+            sounds.water_need_workers = Sound(file = "water_g04.wav", text = "#water_need_workers")
+            sounds.water_gods_are_angry = Sound(file = "water_g05.wav", text = "#water_gods_are_angry")
+            sounds.water_city_is_bad = Sound(file = "water_g06.wav", text = "#water_city_is_bad")
+            sounds.water_much_unemployments = Sound(file = "water_g07.wav", text = "#water_much_unemployments")
+            sounds.water_low_entertainment = Sound(file = "water_g08.wav", text = "#water_low_entertainment")
+            sounds.water_city_is_good = Sound(file = "water_g09.wav", text = "#water_city_is_good")
+            sounds.water_city_is_amazing = Sound(file = "water_g10.wav", text = "#water_city_is_amazing")
+            terrain_usage = TerrainUsage.roads
+            max_roam_length = 640
+            record_path = true
+        }
+    }
+
+    function phrase_key() : string {
+        var keys : array<string>
+        let sentiment = city().sentiment
+        keys.add_if(city().health < 30, "water_desease_can_start_at_any_moment")
+        keys.add_if(mood_is(LowMoodReason.no_food), "water_no_food_in_city")
+        keys.add_if(mood_is(LowMoodReason.no_jobs), "water_much_unemployments")
+        keys.add_if(no_army(), "water_city_have_no_army")
+        keys.add_if(need_workers(), "water_need_workers")
+        keys.add_if(gods_are_angry(), "water_gods_are_angry")
+        keys.add_if(low_reputation(), "water_city_is_bad")
+        keys.add_if(low_entertainment(), "water_low_entertainment")
+        if (sentiment > 90) {
+            keys.push("water_city_is_amazing")
+        } elif (sentiment > 50) {
+            keys.push("water_city_is_good")
+        }
+        return keys.pick("water_city_is_good")
+    }
+}

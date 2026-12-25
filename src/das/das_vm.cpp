@@ -7,11 +7,14 @@
 #include "building/building.h"
 #include "cmrc/cmrc.hpp"
 #include "core/log.h"
+#include "core/console_io.h"
 #include "figure/figure.h"
+#include "widget/debug_console.h"
 
 #include <array>
 #include <chrono>
 #include <cstring>
+#include <map>
 #include <set>
 #include <string>
 
@@ -23,6 +26,7 @@ DECLARE_MODULE(Module_Akhenaten);
 namespace {
 
     constexpr const char* embedded_das_root = "das_embedded";
+    constexpr const char* game_scripts_folder = "das_scripts";
     constexpr const char* game_scripts_root = "das_scripts/";
     constexpr const char* game_main_file = "das_scripts/main.das";
 
@@ -76,7 +80,10 @@ namespace {
                 addFileSystem(new das_folder_fs(scripts_folder), true, false);
             }
             addFileSystem(new das_embedded_fs(daslib_prefix(), cmrc::akhenaten_das::get_filesystem()), true, false);
+            addFsRoot("game", game_scripts_folder);
             addAutoRequiredModule("akhenaten");
+            addAutoRequiredModule("math");
+            addAutoRequiredModule("strings");
         }
 
         bool autoRequireIn(const das::string& file_name, bool is_dep) const override {
@@ -156,6 +163,8 @@ namespace {
             return true;
         }
 
+        const std::string& load_error() const { return error; }
+
         das::Context& context() { return *ctx; }
 
         template <typename T>
@@ -182,13 +191,16 @@ namespace {
             for (auto& err : program->errors) {
                 tout << das::reportError(err.at, err.what, err.extra, err.fixme, err.cerr);
             }
-            das_log_context::log_lines(true, tout.str().c_str());
+            error = tout.str().c_str();
+            error.erase(error.find_last_not_of(" \r\n") + 1);
+            das_log_context::log_lines(true, error.c_str());
         }
 
         das::ModuleGroup group;
         das::smart_ptr<das_file_access> files;
         das::ProgramPtr program;
         std::unique_ptr<das_log_context> ctx;
+        std::string error;
     };
 
 } // namespace
@@ -198,26 +210,41 @@ struct das_game_t {
         das::SimFunction* function = nullptr;
         bool failed = false;
     };
-    das_script script;
+    std::unique_ptr<das_script> script;
     std::array<std::array<hook_t, DAS_FIGURE_HOOKS>, FIGURE_MAX> figure_hooks;
     std::array<std::array<hook_t, DAS_BUILDING_HOOKS>, BUILDING_MAX> building_hooks;
     std::array<bool, BUILDING_MAX> building_bound{};
     std::array<das::string, BUILDING_MAX> building_bases;
+    struct console_command_t {
+        std::string name;
+        hook_t hook;
+    };
+    std::vector<console_command_t> console_commands;
+    std::map<std::string, hook_t> config_tables;
     int depth = 0;
-    bool loaded = false;
 
-    void load(pcstr scripts_folder) {
-        loaded = script.load(game_main_file, scripts_folder);
-        if (loaded) {
-            bind_hooks();
+    bool load(pcstr scripts_folder) {
+        script = std::make_unique<das_script>();
+        if (!script->load(game_main_file, scripts_folder)) {
+            return false;
         }
+        bind_hooks();
+        return true;
     }
 
     void bind_hooks() {
         int figures = 0;
         int buildings = 0;
-        script.foreach_function([&](const das::Function& fn) {
+        script->foreach_function([&](const das::Function& fn) {
             for (const das::AnnotationDeclarationPtr& decl : fn.annotations) {
+                if (decl->annotation && decl->annotation->name == "console_command") {
+                    bind_console_command(fn);
+                    continue;
+                }
+                if (decl->annotation && decl->annotation->name == "config_table") {
+                    bind_config_table(fn);
+                    continue;
+                }
                 if (!decl->annotation || decl->annotation->name != "es") {
                     continue;
                 }
@@ -226,7 +253,7 @@ struct das_game_t {
                 if (!target.parse(decl->arguments, err)) {
                     continue;
                 }
-                das::SimFunction* function = script.context().fnByMangledName(fn.getMangledNameHash());
+                das::SimFunction* function = script->context().fnByMangledName(fn.getMangledNameHash());
                 if (!function) {
                     logs::error("[das] %s is not in the context", fn.name.c_str());
                     continue;
@@ -246,12 +273,46 @@ struct das_game_t {
                 }
             }
         });
-        logs::info("[das] %d figure hooks, %d building hooks bound", figures, buildings);
+        logs::info("[das] %d figure hooks, %d building hooks, %d console commands bound", figures, buildings,
+          (int)console_commands.size());
     }
 
-    int32_t call(hook_t& hook, void* record, pcstr what, int id, int32_t value) {
-        das::Context& ctx = script.context();
-        vec4f args[2] = {das::cast<void*>::from(record), das::cast<int32_t>::from(value)};
+    void bind_config_table(const das::Function& fn) {
+        das::SimFunction* function = script->context().fnByMangledName(fn.getMangledNameHash());
+        if (!function) {
+            logs::error("[das] %s is not in the context", fn.name.c_str());
+            return;
+        }
+        if (!config_tables.emplace(fn.name.c_str(), hook_t{function}).second) {
+            logs::error("[das] config table %s is defined twice", fn.name.c_str());
+        }
+    }
+
+    void bind_console_command(const das::Function& fn) {
+        das::SimFunction* function = script->context().fnByMangledName(fn.getMangledNameHash());
+        if (!function) {
+            logs::error("[das] %s is not in the context", fn.name.c_str());
+            return;
+        }
+        const std::string name = fn.name.c_str();
+        console_commands.push_back({name, {function}});
+        bind_debug_command(name.c_str(),
+          [name](console_args& args, console_output& out) { das_vm().console_call(name.c_str(), args, out); });
+    }
+
+    console_command_t* find_console_command(pcstr name) {
+        for (console_command_t& command : console_commands) {
+            if (command.name == name) {
+                return &command;
+            }
+        }
+        return nullptr;
+    }
+
+    int32_t call(hook_t& hook, void* record, pcstr what, int id, int32_t value, int32_t value2 = 0) {
+        das::Context& ctx = script->context();
+        vec4f args[3]
+          = {das::cast<void*>::from(record), das::cast<int32_t>::from(value), das::cast<int32_t>::from(value2)};
 
         depth++;
         const vec4f result = ctx.evalWithCatch(hook.function, args);
@@ -277,7 +338,7 @@ das_vm_t& das_vm() {
     return inst;
 }
 
-void das_vm_t::init(pcstr scripts_folder) {
+e_das_load das_vm_t::init(pcstr scripts_folder) {
     const auto t0 = das_clock::now();
     NEED_ALL_DEFAULT_MODULES;
     NEED_MODULE(Module_JobQue);
@@ -287,7 +348,21 @@ void das_vm_t::init(pcstr scripts_folder) {
     logs::info("[das] daScript runtime initialized in %.1f ms", das_script::ms_since(t0));
 
     game = new das_game_t();
-    game->load(scripts_folder);
+    if (game->load(scripts_folder)) {
+        return DAS_LOAD_OK;
+    }
+    error = game->script->load_error();
+    if (!scripts_folder || !*scripts_folder) {
+        return DAS_LOAD_FAILED;
+    }
+
+    logs::error("[das] scripts in %s are not used because of the error above, loading the built-in ones",
+      scripts_folder);
+    if (!game->load(nullptr)) {
+        error = game->script->load_error();
+        return DAS_LOAD_FAILED;
+    }
+    return DAS_LOAD_BUILTIN;
 }
 
 void das_vm_t::shutdown() {
@@ -315,7 +390,7 @@ bool das_vm_t::figure_call(e_das_figure_hook hook, figure& f, int32_t arg) {
     return true;
 }
 
-bool das_vm_t::building_call(e_das_building_hook hook, building& b, int32_t arg) {
+bool das_vm_t::building_call(e_das_building_hook hook, building& b, int32_t arg, int32_t arg2) {
     if (!game || b.type >= BUILDING_MAX || !game->building_bound[b.type]) {
         return false;
     }
@@ -323,7 +398,7 @@ bool das_vm_t::building_call(e_das_building_hook hook, building& b, int32_t arg)
     if (!target.function) {
         return false;
     }
-    game->call(target, &b, "building", b.id, arg);
+    game->call(target, &b, "building", b.id, arg, arg2);
     return true;
 }
 
@@ -336,6 +411,62 @@ bool das_vm_t::building_config(e_building_type type, building_static_params& par
         return false;
     }
     game->call(target, &params, "building config", (int)type, 0);
+    return true;
+}
+
+void das_vm_t::building_planner_needs(e_building_type type, building_planner_need_rule& needs) {
+    if (!game || type >= BUILDING_MAX) {
+        return;
+    }
+    das_game_t::hook_t& target = game->building_hooks[type][DAS_BUILDING_PLANNER_NEEDS];
+    if (target.function) {
+        game->call(target, &needs, "building planner needs", (int)type, 0);
+    }
+}
+
+bool das_vm_t::has_figure_config(e_figure_type type) const {
+    return game && type < FIGURE_MAX && game->figure_hooks[type][DAS_FIGURE_CONFIG].function;
+}
+
+bool das_vm_t::figure_config(e_figure_type type, figure_static_params& params) {
+    if (!has_figure_config(type)) {
+        return false;
+    }
+    game->call(game->figure_hooks[type][DAS_FIGURE_CONFIG], &params, "figure config", (int)type, 0);
+    return true;
+}
+
+const das_config_table* das_config_table::find(pcstr name) {
+    for (const das_config_table* table = tail; table; table = table->next) {
+        if (!strcmp(table->name, name)) {
+            return table;
+        }
+    }
+    return nullptr;
+}
+
+bool das_vm_t::config_table(pcstr name, void* table) {
+    if (!game) {
+        return false;
+    }
+    const auto it = game->config_tables.find(name);
+    if (it == game->config_tables.end()) {
+        logs::error("[das] no config table %s", name);
+        return false;
+    }
+    game->call(it->second, table, name, 0, 0);
+    return true;
+}
+
+bool das_vm_t::building_preview(e_das_building_hook hook, e_building_type type, das_planner_preview& preview) {
+    if (!game || type >= BUILDING_MAX) {
+        return false;
+    }
+    das_game_t::hook_t& target = game->building_hooks[type][hook];
+    if (!target.function) {
+        return false;
+    }
+    game->call(target, &preview, "building preview", (int)type, 0);
     return true;
 }
 
@@ -362,6 +493,19 @@ int das_vm_t::run_file(pcstr path) {
     const int rc = das::cast<int32_t>::to(result);
     logs::info("[das] %s: main returned %d in %.2f ms", path, rc, das_script::ms_since(t0));
     return rc;
+}
+
+void das_vm_t::console_call(pcstr name, console_args& args, console_output& out) {
+    das_game_t::console_command_t* command = game ? game->find_console_command(name) : nullptr;
+    if (!command) {
+        out.println("Error: das console command is not available");
+        return;
+    }
+    command->hook.failed = false;
+    game->call(command->hook, &args, "console command", 0, 0);
+    if (command->hook.failed) {
+        out.println("Error executing console command");
+    }
 }
 
 bool das_vm_t::has_building_config(e_building_type type) const {

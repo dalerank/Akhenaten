@@ -52,7 +52,10 @@ enum e_laborer_action : uint16_t {
     ACTION_19_WORKER_CLIMB_RAMP = ACTION_18_LABORER_CLIMB_RAMP,
     ACTION_20_WORKER_TO_MASON_ON_LAYER = ACTION_19_LABORER_TO_MASON,
     ACTION_21_WORKER_WALK_TO_MASON = ACTION_20_LABORER_WALK_TO_MASON,
+
+    ACTION_39_LABORER_MAX = 39,
 };
+using e_laborer_action_tokens_t = token_holder<e_laborer_action, ACTION_8_LABORER_IDLE, ACTION_39_LABORER_MAX>;
 
 class figure_worker : public figure_impl {
 public:
@@ -63,6 +66,9 @@ public:
 
     static bool farm_work_waiting();
     static building* find_farm_task(tile2i from);
+    static building* nearest_farm(const building& camp);
+    static figure_id spawn_from_camp(building& camp);
+    static void assign_brick_delivery(figure& f, building& monument, figure_id mason_fid);
 
     // OG laborer_rules[] (laborer.h / laborer.c defaults).
     struct static_params : public figure_static_params {
@@ -113,10 +119,7 @@ public:
 
     tile2i monumen_tile4work(building *b);
     // OG assign_pyramid block haul: style material → yard → mason.
-    bool assign_block_delivery(building *monument, figure_id mason_fid);
-    void assign_brick_delivery(building *monument, figure_id mason_fid) {
-        assign_block_delivery(monument, mason_fid);
-    }
+    bool assign_block_delivery(building* monument, figure_id mason_fid);
     void find_work();
     e_resource block_material_for(building *monument, figure_id mason_fid) const;
     // Its sled was left behind: free the mason for another laborer and go back idle.

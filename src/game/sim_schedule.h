@@ -136,6 +136,7 @@ enum e_sim_step : uint16_t {
     sim_step_buildings_day,
     sim_step_figures_day,
     sim_step_population_day,
+    sim_step_architect_coverage,
     sim_step_victory,
     sim_step_event_advance_day,
     sim_step_figures,

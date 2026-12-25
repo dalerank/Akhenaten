@@ -237,62 +237,60 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>JS config — <span class="file-ref">src/scripts/buildings.js</span></summary>
+          <summary>das config — <span class="file-ref">src/scripts/das/buildings/gold_mine.das</span></summary>
           <div class="details-body">
-            <p>Static parameters for the Gold Mine are defined inside <span class="file-ref">src/scripts/buildings.js</span> in the <code>building_mine_gold</code> block:</p>
-<pre><span class="kw">building_mine_gold</span> {
-  <span class="kw">animations</span> {
-    _pack { pack:<span class="str">PACK_GENERAL</span> }
-    preview { id:<span class="num">185</span> }
-    base    { id:<span class="num">185</span> }
-    work    { pos [<span class="num">54</span>, <span class="num">15</span>], pack:<span class="str">PACK_SPR_AMBIENT</span>, internal_offset:<span class="kw">true</span>,
-              id:<span class="num">48</span>, max_frames:<span class="num">16</span>, duration:<span class="num">2</span> }
-  }
+            <p>Static parameters for the Gold Mine are set in <code>GoldMine.config</code>. The values shared by every mine and quarry come from <span class="file-ref">src/scripts/das/buildings/mine.das</span> and <span class="file-ref">src/scripts/das/buildings/raw_site.das</span>:</p>
+<pre>[building(type=gold_mine)]
+struct GoldMine : Mine {
+    function config(var p : building_static_params) {
+        self.mine_config(p)
+        with (p) {
+            animations.preview = Anim(pack = Pack.general, id = 185)
+            animations.base = Anim(pack = Pack.general, id = 185)
+            animations.work = Anim(pos = int2(54, 15), pack = Pack.spr_ambient, id = 48, max_frames = 16, duration = 2, internal_offset = true)
+            output.resource = Resource.gold
+            meta.text_id = 162
+            meta.help_link = "message_building_gold_copper_mine"
+            info_sound = "Wavs/gold.wav"
+            needs.ore = true
+            flags.draw_normal_anim = true
+            cost.set(50, 100, 150, 250, 400)
+            desirability.value.set(-16)
+            desirability.step.set(2)
+            desirability.step_size.set(3)
+            desirability.radius.set(6)
+            laborers.set(12)
+        }
+    }
 
-  output          { resource: <span class="str">RESOURCE_GOLD</span> }
-  building_size   : <span class="num">2</span>
-  meta            { help_id:<span class="num">93</span>, text_id:<span class="num">162</span> }
-  info_sound      : <span class="str">"Wavs/gold.wav"</span>
-  labor_category  : <span class="str">LABOR_CATEGORY_INDUSTRY_COMMERCE</span>
-
-  needs { rock:<span class="kw">true</span>, ore:<span class="kw">true</span> }
-  flags { is_extractor:<span class="kw">true</span>, is_industry:<span class="kw">true</span> }
-
-  cost            [ <span class="num">50</span>, <span class="num">100</span>, <span class="num">150</span>, <span class="num">250</span>, <span class="num">400</span> ]   <span class="cmt">// VE · Easy · Normal · Hard · VH</span>
-  desirability    { value[<span class="num">-16</span>], step[<span class="num">2</span>], step_size[<span class="num">3</span>], range[<span class="num">6</span>] }
-  laborers        [<span class="num">12</span>]
-  fire_risk       [<span class="num">0</span>]
-  damage_risk     [<span class="num">2</span>]
-  progress_max    : <span class="num">200</span>
-  production_rate : <span class="num">100</span>
+    function produce_uptick_per_day() {
+        let reduced = game_feature("gameplay_change_goldmine_reduced_production")
+        self.set_uptick(reduced ? max(b.num_workers / 10, 1) : b.num_workers, self.ptah_complex_bonus())
+    }
 }</pre>
           </div>
         </details>
 
         <details>
-          <summary>JS event handler — <span class="file-ref">src/scripts/building_mine_gold.js</span></summary>
+          <summary>Collapse handler — <span class="file-ref">src/scripts/das/buildings/mine.das</span></summary>
           <div class="details-body">
-            <p>The only JS event handler for the Gold Mine fires before a collapse:</p>
-<pre><span class="cmt">// src/scripts/building_mine_gold.js</span>
-
-[<span class="ev">es=(building_mine_gold, on_before_collapse)</span>]
-<span class="kw">function</span> <span class="fn">building_mine_gold_on_before_collapse</span>(ev) {
-    <span class="kw">if</span> (!game_features.gameplay_change_random_mine_or_pit_collapses_take_money) {
-        <span class="kw">return</span>
-    }
-    <span class="kw">emit</span> event_finance_request { type: efinance_request_disasters, deben: <span class="num">250</span> }
-}</pre>
+            <p>The handler is shared by the gold, copper and gemstone mines and fires before a collapse:</p>
+<pre>    function on_before_collapse() {
+        if (game_feature("gameplay_change_random_mine_or_pit_collapses_take_money")) {
+            finance_request(FinanceRequestType.disasters, 250)
+        }
+    }</pre>
             <p>When the <code>gameplay_change_random_mine_or_pit_collapses_take_money</code> feature flag is active, a collapsing Gold Mine charges 250 deben as a disaster cost before the structure is destroyed.</p>
           </div>
         </details>
 
         <details>
-          <summary>C++ — <span class="file-ref">building_mine_gold.h</span> / <span class="file-ref">building_mine_gold.cpp</span></summary>
+          <summary>Production and depletion — <span class="file-ref">src/scripts/das/buildings/raw_site.das</span></summary>
           <div class="details-body">
-            <p>Production rate and ore depletion live in JS (<span class="file-ref">src/scripts/building/mine_gold.js</span>) on top of <code>building_industry</code>:</p>
+            <p>Production rate and ore depletion are das hooks on top of the C++ class <code>building_industry</code>:</p>
             <ul>
               <li><code>produce_uptick_per_day</code> — <code>num_workers</code> (OG). With <code>gameplay_change_goldmine_reduced_production</code>: <code>max(1, floor(workers / 10))</code>.</li>
-              <li><code>update_production</code> — depletes the best footprint ore tile via <code>map_get_golden</code> / <code>map_golden_deplete</code> by the progress delta.</li>
+              <li><code>update_production</code> — depletes the best footprint ore tile via <code>tile.deposit</code> / <code>tile.deplete</code> by the progress delta.</li>
             </ul>
             <p>Enum value: <code>BUILDING_GOLD_MINE = 161</code> (<span class="file-ref">src/building/building_type.h</span> line 140).</p>
           </div>
@@ -312,7 +310,7 @@
               This message is shared between the Gold Mine and the Copper Mine. It explains that both mines must be placed on rocky outcroppings with metallic patches, require road access and labor, and are among the most undesirable neighbours in the city. The gold section specifically notes that gold goes directly to the Palace rather than to Storage Yards.
             </p>
             <p style="margin-top:0.5rem;font-size:0.82rem;color:var(--text-muted)">
-              The message is shown when the player clicks the help icon on a Gold Mine's info window (<code>help_id: 93</code> in <span class="file-ref">src/scripts/buildings.js</span>).
+              The message is shown when the player clicks the help icon on a Gold Mine's info window (<code>meta.help_link</code> in <span class="file-ref">src/scripts/das/buildings/gold_mine.das</span>).
             </p>
           </div>
         </details>

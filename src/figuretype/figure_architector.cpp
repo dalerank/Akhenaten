@@ -3,6 +3,7 @@
 #include "building/building.h"
 #include "building/building_house.h"
 #include "city/city.h"
+#include "city/city_architect_coverage.h"
 #include "city/city_buildings.h"
 #include "city/city_recorded_paths.h"
 #include "core/calc.h"
@@ -245,6 +246,7 @@ int figure_architector::provide_service() {
     const int og_amount = params.risk_reduction_amount > 0 ? params.risk_reduction_amount : 100;
     const int remake_pct = params.risk_reduction_strength;
 
+    city_architect_coverage().visit(tile(), effect_radius);
     grid_area area = map_grid_get_area(tile(), 1, effect_radius);
     map_grid_area_foreach(area, [&] (tile2i tile) {
         int grid_offset = tile.grid_offset();

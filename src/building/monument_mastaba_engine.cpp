@@ -135,8 +135,7 @@ void monument_mastaba_engine::clear_all() {
 }
 
 // Production JS helpers used by work_camp / guild scripts.
-static int __pyramid_find_mason_waiting(int bid) {
-    building *b = building_get(bid);
+figure_id monument_find_mason_waiting(building* b) {
     building *head = b ? b->main() : nullptr;
     if (!head) {
         return 0;
@@ -146,17 +145,17 @@ static int __pyramid_find_mason_waiting(int bid) {
     }
     return pyramid_figure_engine().find_mason_waiting_for_block(head, 0);
 }
+
+static int __pyramid_find_mason_waiting(int bid) {
+    return monument_find_mason_waiting(building_get(bid));
+}
 ANK_FUNCTION_1(__pyramid_find_mason_waiting)
 
 static void __worker_assign_brick_delivery(int fid, int monument_bid, int mason_fid) {
-    figure *f = figure_get(fid);
-    auto *worker = f ? f->dcast_worker() : nullptr;
+    figure* f = figure_get(fid);
     building *mon = building_get(monument_bid);
-    if (!worker || !mon) {
-        return;
-    }
-    if (!worker->assign_block_delivery(mon->main() ? mon->main() : mon, (figure_id)mason_fid)) {
-        f->poof();
+    if (f && mon) {
+        figure_worker::assign_brick_delivery(*f, *mon, (figure_id)mason_fid);
     }
 }
 ANK_FUNCTION_3(__worker_assign_brick_delivery)

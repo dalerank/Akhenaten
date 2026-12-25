@@ -170,10 +170,12 @@ public:
     void check_for_corruption();
     e_house_progress check_requirements(house_demands *demands);
 
-    static void create_vacant_lot(tile2i tile, int image_id);
+    static building* create_vacant_lot(tile2i tile, int image_id);
     static void warn_after_plots_placed();
     static const model_house &get_model(int level);
 };
+ANK_CONFIG_STRUCT(building_house::house_params_t, model, can_merge, variants, variants_merged, variants_merged_inside,
+  evolve_to, devolve_to, merge_before_evolve, skip_devolve_delay)
 ANK_CONFIG_PROPERTY(building_house::runtime_data_t, population, tax_coverage, tax_bonus, house_happiness, entertainment,
   water_supply, bazaar_access, education, school, library, academy, magistrate, num_gods, shrine_access, dentist,
   apothecary, health, mortuary, physician, booth_juggler, bandstand_juggler, bandstand_musician, pavillion_musician,

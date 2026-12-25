@@ -49,7 +49,7 @@
       <h2>Overview</h2>
       <p>The housing subsystem handles all 20 tiers of residential buildings — from Crude Hut to Palatial Estate. It spans four distinct layers that need to stay in sync:</p>
       <ul class="wiki-list">
-        <li><strong>Config layer</strong> (<code>src/scripts/houses.js</code>) — defines all per-tier thresholds, risk values, and goods requirements for every difficulty level.</li>
+        <li><strong>Config layer</strong> (<code>src/scripts/das/buildings/house_*.das</code>) — defines all per-tier thresholds, risk values, and goods requirements for every difficulty level.</li>
         <li><strong>Data layer</strong> (<code>building_house.h</code>, <code>building_house_model.h</code>) — C++ structs that mirror the config and the per-instance runtime state.</li>
         <li><strong>Logic layer</strong> (<code>building_house.cpp</code>) — 20 tier classes, each implementing evolution, devolution, merge, and split logic.</li>
         <li><strong>Integration layer</strong> (<code>city/city_houses.cpp</code>, <code>figure/service.cpp</code>) — connects walkers to houses, aggregates service scores, drives the monthly update cycle.</li>
@@ -75,7 +75,7 @@
             </tr>
             <tr>
               <td><code>src/building/building_house_model.h</code></td>
-              <td><code>model_house_t</code> struct — the C++ mirror of a single <code>model{}</code> block from <code>houses.js</code>. All thresholds, divisors, risk values.</td>
+              <td><code>model_house_t</code> struct — the C++ mirror of a single <code>model{}</code> block from <code>house_*.das</code>. All thresholds, divisors, risk values.</td>
             </tr>
             <tr>
               <td><code>src/building/building_house_demands.h</code></td>
@@ -90,7 +90,7 @@
               <td>Service walker callbacks — how figures of type Teacher, Priest, Physician, etc. register their presence with nearby houses.</td>
             </tr>
             <tr>
-              <td><code>src/scripts/houses.js</code></td>
+              <td><code>src/scripts/das/buildings/house_*.das</code></td>
               <td>Canonical source of truth for all housing data. Every threshold, multiplier, and risk value lives here. Changes here affect gameplay immediately without a recompile.</td>
             </tr>
           </tbody>
@@ -141,7 +141,7 @@ city::house_process_evolve()          ← monthly driver in city_houses.cpp
         <a href="config.html" class="wiki-nav-card">
           <div class="wiki-nav-card-text">
             <strong>Config Format</strong>
-            <span>Annotated houses.js schema — every field explained.</span>
+            <span>Annotated house_*.das schema — every field explained.</span>
           </div>
         </a>
         <a href="adding-tier.html" class="wiki-nav-card">

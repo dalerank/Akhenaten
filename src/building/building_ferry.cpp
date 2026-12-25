@@ -261,7 +261,7 @@ namespace {
     void ferry_mark_path(tile2i from, tile2i to) {
         std::array<uint8_t, FERRY_PATH_MAX> path_data;
         routing().calculate_distances_water_boat(from);
-        int path_length = map_routing_get_path_on_water(path_data.data(), to, false);
+        int path_length = map_routing_get_path_on_water(path_data.data(), to, false, 4);
 
         map_terrain_add(from.grid_offset(), TERRAIN_FERRY_ROUTE);
         map_terrain_add(to.grid_offset(), TERRAIN_FERRY_ROUTE);
@@ -419,6 +419,7 @@ void building_ferry::update_routes() {
 
     if (ferry_remake()) {
         ferry_update_remake_routes();
+        routing().update_land_citizen();
         return;
     }
 
@@ -638,7 +639,6 @@ int building_ferry::route_find_partner_on_path(const figure &f, building *ferry)
 
 bool building_ferry::try_enter_ferry(figure &f) {
     if (f.action_state == f.dcast()->ferry_wait_action()) {
-        f.direction = DIR_FIGURE_NONE;
         return true;
     }
 
@@ -656,7 +656,6 @@ bool building_ferry::try_enter_ferry(figure &f) {
             f.action_state = f.dcast()->ferry_wait_action();
             f.wait_ticks = 0;
             f.route_remove();
-            f.direction = DIR_FIGURE_NONE;
             if (figure *boat = base.get_figure(BUILDING_SLOT_BOAT)) {
                 boat->wait_ticks = 0;
             }

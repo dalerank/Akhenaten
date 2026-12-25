@@ -1,3 +1,4 @@
+require game/map
 
 let MAP = "data/maps/m_000_nubt.map"
 struct Config {
@@ -10,11 +11,6 @@ struct Config {
 }
 
 let config = Config()
-
-function is_water(tile : int2) : bool {
-    let terrain = map_terrain(tile)
-    return (terrain & TERRAIN_WATER) != 0 && (terrain & TERRAIN_DIKE) == 0
-}
 
 function figure_tick(var f : Figure) {
     if (f.figure_type != FigureType.hippo) {
@@ -30,7 +26,7 @@ function figure_tick(var f : Figure) {
         for (dy in range(-r, r + 1)) {
             for (dx in range(-r, r + 1)) {
                 let t = tile + int2(dx, dy)
-                if (is_water(t)) {
+                if (is_open_water(t)) {
                     f.set_destination(t)
                     f.action_state = int16(config.action_to_water)
                     f.wait_ticks = int16(config.water_wait)
@@ -43,10 +39,10 @@ function figure_tick(var f : Figure) {
     f.wait_ticks = int16(4 + int(f.id) % 5)
 }
 
-function water_in_box(tile : int2) : bool {
+function water_in_box(tile : Tile) : bool {
     for (dy in range(-config.search_radius, config.search_radius + 1)) {
         for (dx in range(-config.search_radius, config.search_radius + 1)) {
-            if (is_water(tile + int2(dx, dy))) {
+            if (is_open_water(tile + int2(dx, dy))) {
                 return true
             }
         }
@@ -54,7 +50,7 @@ function water_in_box(tile : int2) : bool {
     return false
 }
 
-function in_box(center, tile : int2) : bool {
+function in_box(center, tile : Tile) : bool {
     let d = tile - center
     let r = config.search_radius
     return d.x >= -r && d.x <= r && d.y >= -r && d.y <= r
@@ -69,7 +65,7 @@ function check(f : Figure) : bool {
     }
     if (action == config.action_to_water) {
         let dest = f.destination
-        return is_water(dest) && in_box(tile, dest)
+        return is_open_water(dest) && in_box(tile, dest)
     }
     return action == config.action_idle && !water_in_box(tile)
 }
@@ -83,7 +79,7 @@ function main() : int {
     let size = map_size()
     var ids : array<int>
     for (i in range(config.hippo_count)) {
-        let id = figure_spawn(FigureType.hippo, int2(1 + (i * 7) % (size.x - 2), 1 + (i * 13) % (size.y - 2)))
+        let id = figure_spawn(FigureType.hippo, Tile(1 + (i * 7) % (size.x - 2), 1 + (i * 13) % (size.y - 2)))
         if (id != 0) {
             ids.push(id)
         }

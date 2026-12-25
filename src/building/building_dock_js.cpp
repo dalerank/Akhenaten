@@ -65,11 +65,6 @@ static void dock_proto_accepts_any_goods(js_State *J) {
     J->push(b ? b->accepts_any_goods() : false);
 }
 
-static void dock_proto_count_idle_dockers(js_State *J) {
-    building_dock *b = dock_this(J);
-    J->push(b ? b->count_idle_dockers() : 0);
-}
-
 static void dock_proto_toString(js_State *J) {
     char buf[64];
     snprintf(buf, sizeof buf, "Dock(%d)", dock_this_id(J));
@@ -98,7 +93,6 @@ void js_register_dock(js_State *J) {
     jsB_propf(J, js_intern("Dock.prototype.unaccept_all_goods"), dock_proto_unaccept_all_goods, 0);
     jsB_propf(J, js_intern("Dock.prototype.accept_all_goods"), dock_proto_accept_all_goods, 0);
     jsB_propf(J, js_intern("Dock.prototype.accepts_any_goods"), dock_proto_accepts_any_goods, 0);
-    jsB_propf(J, js_intern("Dock.prototype.count_idle_dockers"), dock_proto_count_idle_dockers, 0);
     jsB_propf(J, js_intern("Dock.prototype.toString"), dock_proto_toString, 0);
 
     J->newcconstructor(jsB_new_Dock, jsB_new_Dock, js_intern("Dock"), 1);

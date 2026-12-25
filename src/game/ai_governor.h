@@ -166,6 +166,7 @@ private:
     int _next_square_day = 0;
     int _next_temple_day = 0;
     int _next_health_day = 0;
+    std::vector<governor_care_t::healer_site_t> _fresh_healers;
     int _next_request_day = 0;
     governor_requests_t _requests;
 };

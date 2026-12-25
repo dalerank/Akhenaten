@@ -183,8 +183,8 @@
       <h3>Labor &amp; coverage</h3>
       <p>The wharf belongs to the <strong>Military</strong> labor category and needs <strong>15 workers</strong>. It sends a labor seeker when nearby house coverage is below the threshold (<code>min_houses_coverage: 50</code> — matching original Pharaoh, which generates a seeker when <code>houses_covered &lt; 51</code>). Without road access the seeker cannot spawn and the wharf will not stay staffed.</p>
 
-      <h3>Moored look</h3>
-      <p>While a warship is waiting or docked at the wharf, the building switches to the moored “wait” ambient animations for its facing. When the ship is away, the working water animations play instead.</p>
+      <h3>Look</h3>
+      <p>As in the original, the wharf picture itself has no animation: only the warship moored next to it changes the view. Workers with baskets and an idle fisherman belong to the fishing wharf and the docks.</p>
 
       <h3>Info window</h3>
       <p>Right-clicking the wharf opens the Military advisor as the first linked advisor. The description comes from language text group <strong>175</strong> (entry 1) when the building has road access; otherwise the generic “no road access” string is shown — matching original <code>draw_wharf</code>.</p>
@@ -222,19 +222,20 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root. Logic mirrors original Pharaoh <code>spawn_wharf</code> / shipwright request counters / max-wharf placement rule.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/building/warship_wharf.js</code></summary>
+          <summary>Building config — <code>src/scripts/das/buildings/wharves.das</code></summary>
           <div class="details-body">
-            <p>Definition lives in <span class="file-ref">src/scripts/building/warship_wharf.js</span>.</p>
-            <pre><code><span class="kw">building_warship_wharf</span> = {
-  <span class="kw">building_size</span> : <span class="num">3</span>,
-  <span class="kw">meta</span> : { text_id: <span class="num">175</span>, help_link:<span class="str">"message_building_warship_wharf"</span> },
-  <span class="kw">needs</span> : { water_access : <span class="kw">true</span>, shoreline : <span class="kw">true</span> },
-  <span class="kw">labor_category</span> : LABOR_CATEGORY_MILITARY,
-  <span class="kw">min_houses_coverage</span> : <span class="num">50</span>,
-  <span class="kw">cost</span>: [ <span class="num">120</span>, <span class="num">150</span>, <span class="num">200</span>, <span class="num">300</span>, <span class="num">400</span> ],
-  <span class="kw">laborers</span>:[<span class="num">15</span>]
+            <p><code>WarshipWharf</code> in <span class="file-ref">src/scripts/das/buildings/wharves.das</span>; <code>MilitaryWharf</code> holds what it shares with the transport wharf.</p>
+            <pre><code><span class="kw">function</span> <span class="fn">config</span>(var p : building_static_params) {
+    self.military_wharf_config(p)
+    <span class="kw">with</span> (p) {
+        meta.text_id = <span class="num">175</span>
+        meta.help_link = <span class="str">"message_building_warship_wharf"</span>
+        building_size = <span class="num">3</span>
+        cost.set(<span class="num">120</span>, <span class="num">150</span>, <span class="num">200</span>, <span class="num">300</span>, <span class="num">400</span>)
+        laborers.set(<span class="num">15</span>)
+    }
 }
-<span class="cmt">// can_place / finalize_check refuse when count &gt;= 6</span></code></pre>
+<span class="cmt">// can_place / finalize_check refuse when count &gt;= settings.max_warship_wharves (6)</span></code></pre>
           </div>
         </details>
 

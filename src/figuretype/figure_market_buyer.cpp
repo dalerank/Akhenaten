@@ -23,6 +23,8 @@
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_market_buyer);
 
+const e_market_buyer_action_tokens_t ANK_CONFIG_ENUM(e_market_buyer_action_tokens);
+
 namespace {
 
 int og_stock_loads(int stock, int max_loads) {

@@ -1,4 +1,4 @@
-// Wood cutter update_animation (JS in wood_cutter.js):
+// Wood cutter update_animation (das/buildings/wood_cutter.das):
 // 1) Handler stops animation when timber is at max storage.
 // 2) Handler keeps animation when timber is below max storage.
 
@@ -19,7 +19,7 @@ function run_test() {
     __test_building_set_workers(bid, 20)
     var ev = { bid: bid }
     var b
-    var max_storage = building_wood_cutter.max_storage_amount
+    var max_storage = 200
 
     b = city.get_building(bid)
     b.consume_resource(RESOURCE_TIMBER, -max_storage)

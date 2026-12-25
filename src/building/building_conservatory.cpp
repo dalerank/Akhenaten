@@ -46,7 +46,8 @@ void building_conservatory::spend_musician_to_festival_square() {
             if (square->is_valid() && map_has_road_access(square->tile, square->size)) {
                 // Check if we have road access and workers
                 if (has_road_access() && worker_percentage() > 0) {
-                    create_figure_with_destination(FIGURE_MUSICIAN, square, (e_figure_action)ACTION_6_ENTERTAINER_GOING_TO_SQUARE);
+                    create_figure_with_destination(FIGURE_MUSICIAN, square,
+                      (e_figure_action)ACTION_6_ENTERTAINER_GOING_TO_SQUARE, BUILDING_SLOT_GOVERNOR);
                 }
             }
         }

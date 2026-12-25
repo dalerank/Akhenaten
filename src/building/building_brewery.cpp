@@ -37,7 +37,7 @@ void building_brewery::update_production() {
         auto &d = runtime_data();
 
         // Only burn water while a batch is running. Idle drain cancelled refill (+1/day).
-        if (base.progress > 0) {
+        if (base.progress > 0 && base.progress < base.progress_max) {
             if (water_stored() > 0) {
                 set_water_stored(water_stored() - 1);
             } else {
@@ -46,6 +46,9 @@ void building_brewery::update_production() {
         }
 
         update_water_supply();
+        if (base.progress == 0 && water_stored() < current_params().water_amount_for_production) {
+            return;
+        }
     }
 
     building_industry::update_production();
@@ -57,19 +60,6 @@ void building_brewery::production_started() {
         int current_water = water_stored();
         current_water = std::max(0, current_water - current_params().water_amount_for_production);
         set_water_stored(current_water);
-    }
-}
-
-void building_brewery::start_production() {
-    if (!!game_features::gameplay_brewery_requires_water) {
-        // Check if we have enough water (need at least 50 units to start)
-        if (water_stored() < current_params().water_amount_for_production) {
-            return; // Can't start production without water
-        }
-
-        building_industry::start_production();
-    } else {
-        building_industry::start_production();
     }
 }
 

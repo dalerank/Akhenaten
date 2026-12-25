@@ -11,6 +11,8 @@
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_physician);
 
+const e_physician_action_tokens_t ANK_CONFIG_ENUM(e_physician_action_tokens);
+
 void figure_physician::figure_action() {
     OZZY_PROFILER_FUNCTION();
     switch (action_state()) {

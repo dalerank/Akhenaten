@@ -3,6 +3,7 @@
 //   [test-marker] hunter_climate_resolve_ok
 
 var __test479_ok = false
+var __test479_bid = 0
 
 // e_climate: CENTRAL=0, NORTHERN=1, DESERT=2
 var CLIMATE_CENTRAL = 0
@@ -16,31 +17,53 @@ function test479_fail(msg) {
     __test_signal_ready()
 }
 
+function test479_hunter_type() {
+    var types = [FIGURE_BIRDS_HUNTER, FIGURE_ANTELOPE_HUNTER, FIGURE_OSTRICH_HUNTER]
+    for (var i = 0; i < types.length; i++) {
+        city.figures.remove_figures(types[i])
+    }
+    __test_building_set_figure_spawn_delay(__test479_bid, 9)
+    __test_hunting_lodge_spawn_figure(__test479_bid)
+    for (i = 0; i < types.length; i++) {
+        if (city.get_building(__test479_bid).get_figures_number(types[i]) > 0) {
+            return types[i]
+        }
+    }
+    return FIGURE_NONE
+}
+
 function run_test() {
     __log_info_native('[test:479] hunting lodge climate → hunter type')
-    test_ensure_city_session('data/default.map')
+    test_reload_city_session('data/default.map')
+    __test479_bid = test_building_place(BUILDING_HUNTING_LODGE, -1, -1)
+    if (!__test479_bid) {
+        test479_fail('lodge place failed')
+        return
+    }
+    __test_building_set_workers(__test479_bid, 6)
+    __test_building_force_road_access(__test479_bid)
 
     // Prey points present: climate prey → hunter.
     __test_set_scenario_prey_point(0, 20, 20)
 
     __test_set_scenario_climate(CLIMATE_CENTRAL)
-    if (hunting_lodge_resolve_hunter_type() != FIGURE_BIRDS_HUNTER) {
+    if (test479_hunter_type() != FIGURE_BIRDS_HUNTER) {
         test479_fail('Central+prey → birds hunter, got '
-            + hunting_lodge_resolve_hunter_type())
+            + test479_hunter_type())
         return
     }
 
     __test_set_scenario_climate(CLIMATE_DESERT)
-    if (hunting_lodge_resolve_hunter_type() != FIGURE_OSTRICH_HUNTER) {
+    if (test479_hunter_type() != FIGURE_OSTRICH_HUNTER) {
         test479_fail('Desert+prey → ostrich hunter, got '
-            + hunting_lodge_resolve_hunter_type())
+            + test479_hunter_type())
         return
     }
 
     __test_set_scenario_climate(CLIMATE_NORTHERN)
-    if (hunting_lodge_resolve_hunter_type() != FIGURE_ANTELOPE_HUNTER) {
+    if (test479_hunter_type() != FIGURE_ANTELOPE_HUNTER) {
         test479_fail('Northern+prey → antelope hunter, got '
-            + hunting_lodge_resolve_hunter_type())
+            + test479_hunter_type())
         return
     }
 
@@ -48,16 +71,16 @@ function run_test() {
     __test_clear_scenario_prey_points()
 
     __test_set_scenario_climate(CLIMATE_CENTRAL)
-    if (hunting_lodge_resolve_hunter_type() != FIGURE_ANTELOPE_HUNTER) {
+    if (test479_hunter_type() != FIGURE_ANTELOPE_HUNTER) {
         test479_fail('Central+legacy → antelope hunter, got '
-            + hunting_lodge_resolve_hunter_type())
+            + test479_hunter_type())
         return
     }
 
     __test_set_scenario_climate(CLIMATE_NORTHERN)
-    if (hunting_lodge_resolve_hunter_type() != FIGURE_OSTRICH_HUNTER) {
+    if (test479_hunter_type() != FIGURE_OSTRICH_HUNTER) {
         test479_fail('Northern+legacy → ostrich interim, got '
-            + hunting_lodge_resolve_hunter_type())
+            + test479_hunter_type())
         return
     }
 

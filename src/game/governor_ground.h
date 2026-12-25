@@ -25,10 +25,12 @@ public:
     int link(tile2i site, int size, tile2i& from) const;
     int link(tile2i site, vec2i size, tile2i& from) const;
     std::vector<tile2i> path(tile2i from) const;
+    std::vector<int16_t> harvest_walks(e_resource resource) const;
 
     static bool clear(tile2i tile);
     static bool road(tile2i tile);
     static int deposit(e_resource resource, tile2i tile);
+    static bool harvest(e_resource resource, tile2i tile);
     static bool inside(tile2i tile);
 
 private:

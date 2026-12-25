@@ -1,6 +1,6 @@
 module ostrich
 
-require math
+require figure_config
 require figure_data
 require animal
 
@@ -30,7 +30,7 @@ struct Config {
     death_frames : int = 8
 }
 
-let config = Config()
+let settings = Config()
 
 struct OstrichData {
     applied_damage : int8
@@ -49,6 +49,22 @@ function advance_action(var f : Figure; action : Action) {
 struct Ostrich : Animal {
     d : OstrichData?
 
+    function config(var p : figure_static_params) {
+        with (p) {
+            herd_size = uint8(7)
+            animations.walk = Anim(pack = Pack.spr_main, id = 156, max_frames = 12)
+            animations.death = Anim(pack = Pack.spr_main, id = 157, max_frames = 8, duration = 3, loop = false)
+            animations.attack = Anim(pack = Pack.spr_main, id = 158, max_frames = 7)
+            animations.eating = Anim(pack = Pack.spr_main, id = 159, max_frames = 8)
+            animations.idle = Anim(pack = Pack.spr_main, id = 160, max_frames = 8)
+            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.ostrich))
+            category = FigureCategory.animal
+            max_damage = 100
+            terrain_usage = TerrainUsage.animal
+            speed_mult = uint8(1)
+        }
+    }
+
     function move_speed() : int {
         let speed = int(f.speed_multiplier)
         return speed == 0 ? 0 : max(1, speed)
@@ -60,32 +76,26 @@ struct Ostrich : Animal {
 
     function begin_rest_or_graze() {
         random_next()
-        f.wait_ticks = int16(config.rest_base_ticks + random_byte() % max(1, config.rest_random_ticks))
+        f.wait_ticks = int16(settings.rest_base_ticks + random_byte() % max(1, settings.rest_random_ticks))
         f.advance_action((random_byte() & 1) != 0 ? Action.rest : Action.graze)
     }
 
     function walk_near_destination() {
-        let destination = f.herd_destination
-        let home = f.herd_home
-        let center = tile_valid(destination) ? destination : (tile_valid(home) ? home : f.tile)
-
+        let center = self.herd_center()
         random_next()
-        let first = random_byte() % HERD_LAYOUT_SPOTS
-        for (i in range(HERD_LAYOUT_SPOTS)) {
-            let t = center + herd_layout_offset((first + i) % HERD_LAYOUT_SPOTS)
-            if (map_is_inside(t) && (map_terrain(t) & TERRAIN_IMPASSABLE_OSTRICH) == 0) {
-                f.set_destination(t)
-                f.route_remove()
-                f.advance_action(Action.walk)
-                return
-            }
+        let t = herd_spot(center, random_byte() % HERD_LAYOUT_SPOTS, TERRAIN_IMPASSABLE_OSTRICH)
+        if (t.valid) {
+            f.set_destination(t)
+            f.route_remove()
+            f.advance_action(Action.walk)
+            return
         }
-        f.wait_ticks = int16(config.no_tile_wait_ticks)
+        f.wait_ticks = int16(settings.no_tile_wait_ticks)
     }
 
     function alert() {
         f.advance_action(Action.alert)
-        f.wait_ticks = int16(config.alert_ticks)
+        f.wait_ticks = int16(settings.alert_ticks)
     }
 
     function start_flee() {
@@ -141,7 +151,7 @@ struct Ostrich : Animal {
 
     function scare() {
         f.set_flag(FIGURE_FLAG_SCARED, true)
-        d.scared_ticks = uint8(config.scared_ticks)
+        d.scared_ticks = uint8(settings.scared_ticks)
     }
 
     function action() {
@@ -160,7 +170,7 @@ struct Ostrich : Animal {
 
         if (int(d.applied_damage) > 0) {
             d.applied_damage = int8(0)
-            if (config.scared_ticks > 0) {
+            if (settings.scared_ticks > 0) {
                 self.scare()
             }
             self.start_flee()
@@ -181,7 +191,7 @@ struct Ostrich : Animal {
                 f.play_die_sound()
             }
             f.wait_ticks = int16(int(f.wait_ticks) + 1)
-            if (int(f.wait_ticks) > config.dying_ticks) {
+            if (int(f.wait_ticks) > settings.dying_ticks) {
                 f.advance_action(Action.corpse)
             }
         } elif (state == Action.spawned) {
@@ -252,7 +262,7 @@ struct Ostrich : Animal {
         if (first <= 0) {
             return
         }
-        let last = config.death_frames - 1
+        let last = settings.death_frames - 1
         let frame = state == Action.hunted ? min(int(f.wait_ticks), last) : last
         f.main_image_id = uint16(first + frame)
     }
@@ -271,7 +281,7 @@ struct Ostrich : Animal {
 
     function herd_scare() {
         let state = f.action
-        if (state == Action.hunted || state == Action.corpse || config.scared_ticks == 0) {
+        if (state == Action.hunted || state == Action.corpse || settings.scared_ticks == 0) {
             return
         }
         self.scare()

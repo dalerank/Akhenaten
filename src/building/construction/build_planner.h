@@ -104,6 +104,7 @@ class build_planner {
     void set_tile_size(int row, int column, int size);
 
     void set_flag(e_planner_rule flags, int param1 = -1, int param2 = -1, int param3 = -1);
+    bool footprint_crosses_floodplain_edge() const;
     void update_obstructions_check();
     void update_requirements_check();
     void update_special_case_orientations_check();
@@ -158,6 +159,7 @@ public:
     int last_items_cleared = 0;
     tile2i start;
     tile2i end;
+    std::vector<tile2i> preview_path;
     std::vector<std::vector<blocked_tile>> site_parts;
     bool site_blocked = false;
     int site_orientation = 0;

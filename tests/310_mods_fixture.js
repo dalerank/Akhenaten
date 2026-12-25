@@ -1,5 +1,5 @@
 // Mods: the folder mod tests/fixtures/mods/akh_test_mod is listed, and enabling it applies
-// 1) a config override from a new file (city.get_building_params_by_type(BUILDING_WELL).max_service = 777),
+// 1) a config override from a new file (city.get_building_params_by_type(BUILDING_SUN_TEMPLE).max_service = 777),
 // 2) a script override of a built-in path (speech.js defines akh_test_mod_speech).
 // Disabling it rebuilds the VM without the mod, so check_valid (reloaded by the runner) sees the
 // built-in values again.
@@ -24,8 +24,8 @@ function t310_listed(id) {
     return false
 }
 
-function t310_well_max_service() {
-    return city.get_building_params_by_type(BUILDING_WELL).max_service
+function t310_max_service() {
+    return city.get_building_params_by_type(BUILDING_SUN_TEMPLE).max_service
 }
 
 function run_test() {
@@ -40,12 +40,12 @@ function run_test() {
         t310_fail('fixture mod is enabled before the test enabled it')
     }
 
-    var before = t310_well_max_service()
+    var before = t310_max_service()
     mods.toggle(t310_mod)
     mods.remount()
     __test_pump_frames(3)
 
-    var after = t310_well_max_service()
+    var after = t310_max_service()
     if (!mods.enabled(t310_mod)) {
         t310_fail('mod not enabled after toggle')
     } else if (!__test_find_inlog('[test-marker] akh_test_mod loaded')) {
@@ -73,8 +73,8 @@ function check_valid() {
         t310_fail('mod still enabled after the second toggle')
         return false
     }
-    if (t310_well_max_service() == 777 || __js_global('akh_test_mod_speech') !== undefined) {
-        t310_fail('mod overrides survived disabling: max_service ' + t310_well_max_service())
+    if (t310_max_service() == 777 || __js_global('akh_test_mod_speech') !== undefined) {
+        t310_fail('mod overrides survived disabling: max_service ' + t310_max_service())
         return false
     }
     return true

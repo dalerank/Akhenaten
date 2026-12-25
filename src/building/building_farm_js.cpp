@@ -67,14 +67,11 @@ int __building_farm_fertility(int bid) {
 }
 ANK_FUNCTION_1(__building_farm_fertility)
 
-void __farm_set_worker(int bid, int action, vec2i coords) {
+int __building_farm_next_harvest_month(int bid) {
     building_farm* farm = building_get(bid)->dcast_farm();
-    if (farm) {
-        farm->runtime_data().worker_tile = coords;
-        farm->runtime_data().worker_action = action;
-    }
+    return farm ? farm->next_harvest_month() : MONTH_JANUARY;
 }
-ANK_FUNCTION_3(__farm_set_worker)
+ANK_FUNCTION_1(__building_farm_next_harvest_month)
 
 bool __farm_requested_workers(int bid) {
     building_farm *farm = building_get(bid)->dcast_farm();

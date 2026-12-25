@@ -449,7 +449,18 @@ void city_resources_t::calculate_food_stocks_and_supply_wheat() {
     }
 }
 
-// Remake model (scripts/building/house.js): the model's percentage, twice a month.
+void city_resources_t::note_consumed(e_resource resource, int amount) {
+    if (amount <= 0) {
+        return;
+    }
+
+    res_this_month.consumed[resource] += (uint16_t)amount;
+    if (resource > RESOURCE_NONE && resource < RESOURCES_FOODS_MAX) {
+        food_types_eaten[resource] = 1;
+    }
+}
+
+// Remake model (scripts/das/buildings/house.das): the model's percentage, twice a month.
 void city_resources_t::consume_food_weekly(const simulation_time_t& t) {
     if (!game_features::gameplay_change_food_consumption_remake.to_bool()) {
         return;

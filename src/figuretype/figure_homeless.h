@@ -17,7 +17,10 @@ enum e_homeless_action {
     LEGACY_HOMELESS_GOING_TO_HOUSE = 9,
     LEGACY_HOMELESS_ENTERING_HOUSE = 10,
     LEGACY_HOMELESS_LEAVING = 11,
+
+    ACTION_17_HOMELESS_MAX = 17,
 };
+using e_homeless_action_tokens_t = token_holder<e_homeless_action, ACTION_0_HOMELESS_CREATED, ACTION_17_HOMELESS_MAX>;
 
 class figure_homeless : public figure_impl {
 public:

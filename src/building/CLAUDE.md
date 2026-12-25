@@ -67,6 +67,22 @@ registration when the value is **computed** and cannot be modelled any other way
 Don't add custom get/set bindings for a primitive field — add it to
 `ANK_CONFIG_PROPERTY` instead.
 
+### Drag construction in das
+
+A building laid by dragging implements these hooks in its das struct; each gets a `PlannerPreview`:
+
+| Hook | When | Result |
+|---|---|---|
+| `can_construction_start` | the mouse button goes down | `p.allow` |
+| `construction_update` | the drag changes | `p.items`: tiles to pay for |
+| `construction_place` | the button is released | `p.items`; 0 = nothing placed, the planner restores the map |
+
+`p.drag_start` is the first tile and `p.tile` the last one. A hook that changes the map starts with
+`restore_map_before_build(...)`, because the previous step of the drag is still on it, and `construction_place`
+calls `p.update_land_routing()`. Between the hooks the path is kept in the planner (`p.add_path_tile`,
+`p.path_tile`). References: `road.das`, `irrigation_ditch.das` (shared part in `routed.das`), `garden.das`.
+Plaza, walls, dike and bridges have only their config in das; the C++ `preview` struct places them.
+
 ### JS `ghost_preview` / placement draw APIs
 
 When moving building placement preview from C++ `preview::ghost_preview` into MuJS
@@ -76,7 +92,7 @@ When moving building placement preview from C++ `preview::ghost_preview` into Mu
    Passing them through JS as `int` via `js_tointeger` corrupts the value (sprites vanish
    or look wrong). **Resolved (J1):** bind color params as `color` (== `uint32_t`), which
    routes through `js_to_value<unsigned int>` → `js_touint32` and preserves the full mask.
-   `draw_flat_tile` / `draw_overlay_tile` (`src/js/city_planner_js.cpp`) take `color`, so
+   `draw_flat_tile` (`src/js/city_planner_js.cpp`) takes `color`, so
    you may now pass full `COLOR_MASK_*` from JS (regression test: `tests/319_color_mask_passing.js`).
    Use `color` — not `int` — for any new color parameter; the `_30` masks are no longer a
    required workaround.
@@ -91,8 +107,8 @@ When moving building placement preview from C++ `preview::ghost_preview` into Mu
 3. **Draw order.** Match the old C++ sequence: first a parent command (`draw_ghost` /
    `render_queue().push`), then overlays as subcommands (`draw_from_below` /
    `draw_ghost_overlay` use `push_sub`). Wrong order breaks attachment to the
-   ghost tile. Reference: farm preview in `src/scripts/building/farm.js`
-   (`building_farm_ghost_preview`).
+   ghost tile. Reference: farm preview in `src/scripts/das/buildings/farm.das`
+   (`ghost_preview`, `draw_crops`; das has the same primitives on `PlannerPreview`).
 
 4. **Logic vs paint.** Prefer computing image ids / blocked tiles in JS
    (`params.first_img`, terrain helpers), then paint. Keep C++ copies only where placed
@@ -110,8 +126,9 @@ don't leak into trade/overlays/warehouses (those iterate `< RESOURCES_MAX`), and
 ### Animation state
 Buildings expose a runtime `bool play_animation` flag (not a virtual predicate).
 Override `virtual void update_animation()` to set `base.play_animation`, call the
-parent's `update_animation()` first, then `es(__func__)` at the end to let JS
-scripts override the decision (e.g. brewery rules live in `scripts/building/workshop.js`).
+parent's `update_animation()` first. Scripts override the decision after it: a das
+`update_animation` hook (e.g. brewery rules live in `scripts/das/buildings/brewery.das`)
+or a JS handler through `es(__func__)`.
 `update_animation()` is invoked before `update_graphic()` in `on_place`,
 `on_post_load`, and `update_day`. Rendering (`animation_offset`,
 `update_graphic_work_anim`) reads `base.play_animation` directly.

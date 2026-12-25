@@ -166,6 +166,7 @@ localization_it = [
   {key:"#follow_walker", text:"Segui il camminatore"}
   {key:"#stop_following", text:"Stop"}
   {key:"#warning_follow_walker_lost", text:"Camminatore seguito perso"}
+  {key:"#warning_shipwright_needed", text:"Serve un cantiere navale per costruire le barche di questo molo"}
   {key:"#invasion_quick_battle_title", text:"Battaglia rapida"}
   {key:"#invasion_quick_battle_hint", text:"Gli invasori attendono all'ingresso. Recluta se serve. Combatti ora o attendi il timer."}
   {key:"#invasion_quick_battle_resolve", text:"Combatti"}

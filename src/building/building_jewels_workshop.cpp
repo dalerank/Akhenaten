@@ -36,8 +36,8 @@ int building_jewels_workshop::count_nearby_workshops() const {
     return nearby_workshop_ids.size();
 }
 
-short building_jewels_workshop::og_input_consumed(e_resource r) const {
-    const short load = building_industry::og_input_consumed(r);
+short building_jewels_workshop::input_consumed(e_resource r) const {
+    const short load = building_industry::input_consumed(r);
     if (!game_features::gameplay_change_jeweler_nearby_discount) {
         return load;
     }

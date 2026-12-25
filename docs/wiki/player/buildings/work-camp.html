@@ -326,36 +326,43 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/building/config.js</code></summary>
+          <summary>Building config — <code>src/scripts/das/buildings/work_camp.das</code></summary>
           <div class="details-body">
-            <p>The static parameters are defined in <span class="file-ref">src/scripts/building/config.js</span> under the <code>building_work_camp</code> key (line 286).</p>
-            <pre><code><span class="kw">building_work_camp</span> = {
-  <span class="kw">animations</span> : {
-    <span class="kw">preview</span> : { pos:[<span class="num">0</span>,<span class="num">0</span>], pack:PACK_GENERAL, id:<span class="num">77</span> },
-    <span class="kw">base</span>    : { pos:[<span class="num">0</span>,<span class="num">0</span>], pack:PACK_GENERAL, id:<span class="num">77</span> },
-    <span class="kw">work</span>    : { pos:[<span class="num">25</span>,<span class="num">-12</span>], pack:PACK_GENERAL, id:<span class="num">77</span>,
-                offset:<span class="num">1</span>, max_frames:<span class="num">19</span>, can_reverse:<span class="kw">true</span>, duration:<span class="num">3</span> },
-    <span class="kw">minimap</span> : { pack:PACK_GENERAL, id:<span class="num">149</span>, offset:<span class="num">160</span> },
-  },
-  <span class="kw">labor_category</span> : LABOR_CATEGORY_INDUSTRY_COMMERCE,
-  <span class="kw">meta</span> : { help_id:<span class="num">81</span>, text_id:<span class="num">179</span> }
-  <span class="kw">info_sound</span> : <span class="str">"Wavs/eng_r.wav"</span>
-  <span class="kw">building_size</span> : <span class="num">2</span>,
-  <span class="kw">cost</span>          : [ <span class="num">12</span>, <span class="num">20</span>, <span class="num">40</span>, <span class="num">80</span>, <span class="num">120</span> ]   <span class="cmt">// VeryEasy … VeryHard</span>
-  <span class="kw">desirability</span>  : { value:[-<span class="num">3</span>], step:[<span class="num">1</span>], step_size:[<span class="num">1</span>], range:[<span class="num">3</span>] }
-  <span class="kw">laborers</span> : [<span class="num">20</span>],  <span class="kw">fire_risk</span> : [<span class="num">4</span>],  <span class="kw">damage_risk</span> : [<span class="num">2</span>]
-
-  <span class="kw">flags</span> { is_food: <span class="kw">true</span> }
+            <p>The building config and its behaviour live in one file: <span class="file-ref">src/scripts/das/buildings/work_camp.das</span></p>
+            <pre><code>[building(type=work_camp)]
+struct WorkCamp : BuildingBase {
+    function config(var p : building_static_params) {
+        with (p) {
+            animations.preview = Anim(pack = Pack.general, id = 77)
+            animations.base = Anim(pack = Pack.general, id = 77)
+            animations.work = Anim(pos = int2(25, -12), pack = Pack.general, id = 77, offset = 1, max_frames = 19, can_reverse = true, duration = 3)
+            animations.minimap = Anim(pack = Pack.general, id = 149, offset = 160)
+            labor_category = LaborCategory.industry_commerce
+            meta.text_id = 179
+            meta.help_link = "message_work_camp_history"
+            info_sound = "Wavs/eng_r.wav"
+            building_size = 2
+            cost.set(12, 20, 40, 80, 120)
+            desirability.value.set(-3)
+            desirability.step.set(1)
+            desirability.step_size.set(1)
+            desirability.radius.set(3)
+            laborers.set(20)
+            fire_risk.set(4)
+            damage_risk.set(2)
+            flags.keeps_visitor_paths = true
+        }
+    }
 }</code></pre>
             <p>The <code>desirability</code> gradient: −3 at the building tile, improving by 1 per tile over 3 tiles (reaches 0 at 3 tiles out).</p>
           </div>
         </details>
 
         <details>
-          <summary>Spawn logic — <code>src/scripts/building/work_camp.js</code></summary>
+          <summary>Spawn logic — <code>src/scripts/das/buildings/work_camp.das</code></summary>
           <div class="details-body">
-            <p>The Work Camp's core behavior lives in <span class="file-ref">src/scripts/building/work_camp.js</span>.</p>
-            <p>With <code>gameplay_change_work_camp_destination_at_spawn</code> the farm comes from <code>__work_camp_nearest_farm</code>, the same C++ search a laborer runs in <code>figure_worker::find_work</code> (<code>figure_worker::find_farm_task</code>, measured from the camp's road access). <code>nearest_eligible_monument</code> picks the nearest monument by squared distance:</p>
+            <p>The Work Camp's core behavior lives in <span class="file-ref">src/scripts/das/buildings/work_camp.das</span>.</p>
+            <p>With <code>gameplay_change_work_camp_destination_at_spawn</code> the farm comes from <code>work_camp_nearest_farm</code>, the same C++ search a laborer runs in <code>figure_worker::find_work</code> (<code>figure_worker::find_farm_task</code>, measured from the camp's road access). <code>nearest_monument</code> picks the nearest monument by squared distance:</p>
             <pre><code><span class="cmt">// Floodplain farm eligible when:</span>
 <span class="cmt">//   - Nile is in FLOOD_STATE_FARMABLE</span>
 <span class="cmt">//   - farm has road access, is reached from the city entry and is not mothballed</span>

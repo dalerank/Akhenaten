@@ -337,33 +337,39 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/buildings.js</code></summary>
+          <summary>Building config — <code>src/scripts/das/buildings/road.das</code>, <code>plaza.das</code></summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/buildings.js</span> defines <code>building_road</code> and <code>building_plaza</code>. The Roadblock config is documented on the <a href="roadblock.html">Roadblock page</a>.</p>
-            <pre><code><span class="kw">building_road</span> {
-  <span class="kw">animations</span> {
-    <span class="kw">preview</span> { pack:<span class="ty">PACK_TERRAIN</span>, id:<span class="num">33</span> }
-    <span class="kw">base</span>    { pack:<span class="ty">PACK_TERRAIN</span>, id:<span class="num">33</span> }
-  }
-  <span class="kw">building_size</span> : <span class="num">1</span>
-  <span class="kw">cost</span> [ <span class="num">1</span>, <span class="num">2</span>, <span class="num">5</span>, <span class="num">10</span>, <span class="num">15</span> ]    <span class="cmt">// VE · Easy · Normal · Hard · VH</span>
-  <span class="kw">planner_update_rule</span> {
-    <span class="kw">is_draggable</span> : <span class="kw">true</span>
-  }
+            <p><span class="file-ref">src/scripts/das/buildings/road.das</span> holds the config and the drag construction of the road; the part shared with the irrigation ditch is in <code>routed.das</code>. <span class="file-ref">src/scripts/das/buildings/plaza.das</span> holds the config of the plaza. The Roadblock config is documented on the <a href="roadblock.html">Roadblock page</a>.</p>
+            <pre><code><span class="kw">function</span> <span class="fn">routed_config</span>(<span class="kw">var</span> p : building_static_params) {
+    <span class="kw">with</span> (p) {
+        animations.preview = Anim(pack = Pack.terrain, id = <span class="num">33</span>)
+        animations.base = Anim(pack = Pack.terrain, id = <span class="num">33</span>)
+        building_size = <span class="num">1</span>
+        planner_update_rule.is_draggable = <span class="kw">true</span>
+        flags.no_road_access = <span class="kw">true</span>
+    }
 }
 
-<span class="kw">building_plaza</span> {
-  <span class="kw">animations</span> {
-    <span class="kw">preview</span> : { pack:<span class="ty">PACK_GENERAL</span>, id:<span class="num">168</span> }
-    <span class="kw">base</span>    : { pack:<span class="ty">PACK_GENERAL</span>, id:<span class="num">168</span> }
-  },
-  <span class="kw">planner_update_rule</span> { <span class="kw">is_draggable</span> : <span class="kw">true</span> }
-  <span class="kw">fire_proof</span>      : <span class="kw">true</span>
-  <span class="kw">damage_proof</span>    : <span class="kw">true</span>
-  <span class="kw">meta</span>            : { help_id: <span class="num">80</span>, text_id: <span class="num">137</span> }
-  <span class="kw">building_size</span>   : <span class="num">1</span>
-  <span class="kw">cost</span>            : [ <span class="num">3</span>, <span class="num">5</span>, <span class="num">10</span>, <span class="num">15</span>, <span class="num">20</span> ]
-  <span class="kw">desirability</span>    : { value[<span class="num">4</span>], step[<span class="num">1</span>], step_size[<span class="num">-2</span>], range[<span class="num">2</span>] }
+cost.set(<span class="num">1</span>, <span class="num">2</span>, <span class="num">5</span>, <span class="num">10</span>, <span class="num">15</span>)    <span class="cmt">// VE · Easy · Normal · Hard · VH</span>
+
+[building(type=plaza)]
+<span class="kw">struct</span> <span class="fn">Plaza</span> : BuildingBase {
+    <span class="kw">function</span> <span class="fn">config</span>(<span class="kw">var</span> p : building_static_params) {
+        <span class="kw">with</span> (p) {
+            animations.preview = Anim(pack = Pack.general, id = <span class="num">168</span>)
+            animations.base = Anim(pack = Pack.general, id = <span class="num">168</span>)
+            planner_update_rule.is_draggable = <span class="kw">true</span>
+            fire_proof = <span class="kw">true</span>
+            damage_proof = <span class="kw">true</span>
+            meta.text_id = <span class="num">137</span>
+            building_size = <span class="num">1</span>
+            cost.set(<span class="num">3</span>, <span class="num">5</span>, <span class="num">10</span>, <span class="num">15</span>, <span class="num">20</span>)
+            desirability.value.set(<span class="num">4</span>)
+            desirability.step.set(<span class="num">1</span>)
+            desirability.step_size.set(<span class="num">-2</span>)
+            desirability.radius.set(<span class="num">2</span>)
+        }
+    }
 }</code></pre>
           </div>
         </details>
@@ -377,9 +383,9 @@
               <li><code>is_paved(tile2i)</code> — returns <code>true</code> if desirability &gt; 4, or (desirability &gt; 0 &amp;&amp; within fountain range). This drives the visual switch between dirt and stone road images.</li>
               <li><code>set_image(tile2i)</code> — selects the correct image variant for a road tile based on adjacent terrain (auto-connects to neighbours, handles canal-over-road, floodplain, plaza).</li>
             </ul>
-            <p>The nested <code>preview</code> struct implements the drag-to-place planner:</p>
+            <p>The drag-to-place planner is in <span class="file-ref">src/scripts/das/buildings/road.das</span>:</p>
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
-              <li><code>can_construction_start()</code> — calls <code>routing().calculate_distances_for_building(ROUTED_BUILDING_ROAD, start)</code> to verify a route exists.</li>
+              <li><code>can_construction_start()</code> — asks <code>routing().calculate_distances_for_building(ROUTED_BUILDING_ROAD, start)</code> whether a road may start on the tile.</li>
               <li><code>construction_update()</code> / <code>construction_place()</code> — use <code>place_routed_building()</code> to lay tiles along the auto-routed path.</li>
               <li><code>ghost_preview()</code> — draws red ghost on blocked tiles (water, non-clearable terrain, inundated floodplain, out-of-money), green/neutral ghost otherwise.</li>
             </ul>

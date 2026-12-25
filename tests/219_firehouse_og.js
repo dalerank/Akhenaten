@@ -24,24 +24,23 @@ function run_test() {
 
     __test219_feat_prev = game_features.get('gameplay_og_fireman')
 
-    var cfg = building_firehouse
-    if (!cfg) {
-        return test219_fail('missing building_firehouse config')
-    }
+    var cfg = city.get_building_params_by_type(BUILDING_FIREHOUSE)
     if ((cfg.min_houses_coverage | 0) !== 101) {
         return test219_fail('min_houses_coverage want 101 got ' + cfg.min_houses_coverage)
     }
     if ((cfg.building_size | 0) !== 1) {
         return test219_fail('building_size want 1 got ' + cfg.building_size)
     }
-    if ((cfg.laborers[0] | 0) !== 6) {
-        return test219_fail('laborers want 6 got ' + cfg.laborers[0])
+    var laborers = __test_building_dcy(BUILDING_FIREHOUSE, 'laborers', 0)
+    if (laborers !== 6) {
+        return test219_fail('laborers want 6 got ' + laborers)
     }
     if ((__test_figure_type_max_roam(FIGURE_FIREMAN) | 0) !== 640) {
         return test219_fail('fireman max_roam want 640')
     }
-    if ((figure_fireman.fire_detection_distance | 0) !== 25) {
-        return test219_fail('fire_detection_distance want 25 got ' + figure_fireman.fire_detection_distance)
+    var detection = __figure_get_static_params_property(FIGURE_FIREMAN, 'fire_detection_distance')
+    if (detection !== 25) {
+        return test219_fail('fire_detection_distance want 25 got ' + detection)
     }
     __log_marker('firehouse_og_config_ok')
 
@@ -62,7 +61,7 @@ function run_test() {
     }
     __test_figure_provide_service(fireman)
     var after = hut_b.fire_risk | 0
-    var amount = (figure_fireman.risk_reduction_amount | 0) || 100
+    var amount = __figure_get_static_params_property(FIGURE_FIREMAN, 'risk_reduction_amount')
     var expect = 250 - amount
     if (expect < 0) {
         expect = 0

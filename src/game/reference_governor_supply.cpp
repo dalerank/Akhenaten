@@ -111,13 +111,7 @@ void reference_governor_t::supply_monument(reference_playthrough_t& ref) {
     if (!_rules.supply.monument_stock) {
         return;
     }
-    building* site = nullptr;
-    buildings_valid_do([&](building& b) {
-        building_monument* monument = b.dcast_monument();
-        if (!site && monument && b.main() == &b && monument->is_unfinished()) {
-            site = &b;
-        }
-    });
+    const building* site = unfinished_monument();
     if (!site) {
         return;
     }

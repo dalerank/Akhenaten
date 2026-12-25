@@ -1,4 +1,4 @@
-// Cattle ranch update_animation (JS in cattle_ranch.js):
+// Cattle ranch update_animation (das in cattle_ranch.das):
 // 1) Handler stops animation when straw is missing or workers < 50%.
 // 2) Handler keeps animation when straw is present and workers are enough.
 // 3) Real day tick also stops animation for a staffed ranch with no straw.

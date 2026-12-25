@@ -1,4 +1,0 @@
-log_info("akhenaten: loading building_house_modest_estate")
-
-[es=(building_house_modest_estate, consume_food_weekly)]
-function building_house_modest_estate_consume_food_weekly(ev) { house_es_consume_food_weekly(ev) }

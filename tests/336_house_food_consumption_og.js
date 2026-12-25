@@ -1,7 +1,7 @@
 // OG city/resources.c city_resource_consume_food: once a month a house eats 25% of its people (20% with a Bast
 // complex or an Osiris complex with its altar), split over the food kinds its level needs, taken from the first
 // city foods it has in stock; a kind with less than the share is emptied and still counts as eaten.
-// The remake model (house.js, twice a month) runs only with gameplay_change_food_consumption_remake.
+// The remake model (house.das, twice a month) runs only with gameplay_change_food_consumption_remake.
 //   [test-marker] house_food_consumption_og_ok
 
 var __test336_ok = false

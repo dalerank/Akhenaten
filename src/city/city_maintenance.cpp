@@ -296,15 +296,18 @@ void city_maintenance_t::check_kingdome_access() {
                 housed.unreachable_ticks = 0;
             } else {
                 // no reachable road in radius
-                if (!housed.unreachable_ticks) {
+                b.distance_from_entry = 0;
+                const bool empty_lot = b.type == BUILDING_HOUSE_CRUDE_HUT && housed.population == 0;
+                if (!housed.unreachable_ticks && (empty_lot || !problem_grid_offset)) {
                     problem_grid_offset = b.tile.grid_offset();
                 }
 
                 housed.unreachable_ticks++;
                 if (housed.unreachable_ticks > 8) {
-                    b.distance_from_entry = 0;
                     housed.unreachable_ticks = 0;
-                    b.state = BUILDING_STATE_UNDO;
+                    if (empty_lot) {
+                        b.state = BUILDING_STATE_UNDO;
+                    }
                 }
             }
         } else if (b.type == BUILDING_STORAGE_YARD) {

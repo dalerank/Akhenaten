@@ -45,7 +45,7 @@ struct reference_governor_rules_t {
     int jobs_unemployment;
     int jobs_days;
     int jobs_funds;
-    svector<int, 4> labor_focus;
+    svector<int, 8> labor_focus;
     int labor_focus_people;
     int labor_focus_below;
     int labor_focus_drop;
@@ -126,6 +126,7 @@ public:
     bool reclears_ruins() const { return _active && _rules.reclear_ruins; }
     bool one_building_per_day() const { return _active && _rules.site.housing_room; }
     bool keeps_free(e_building_type type, tile2i tile) const;
+    bool cuts_off(tile2i tile, int size);
     bool holds_import(e_resource resource) const;
     bool in_zone(xstring kind, tile2i tile, int size) const;
     bool refuses_hire(e_building_type type) const;
@@ -159,6 +160,7 @@ private:
         std::function<bool(tile2i)> fits = {};
         std::function<int(tile2i)> worth = {};
         bool civic = false;
+        vec2i door = {0, 0};
     };
 
     bool covered(tile2i tile, e_building_type type, int radius) const;
@@ -240,6 +242,7 @@ private:
     enum e_road_care { e_road_clear_of_services, e_road_clear_of_districts, e_road_through_lots };
     int place_linked(reference_playthrough_t& ref, const placement_t& wish);
     int place_close(reference_playthrough_t& ref, e_building_type type, tile2i center, int radius);
+    int place_healer(reference_playthrough_t& ref, const governor_care_t::sick_house_t& danger);
     int place_linked(reference_playthrough_t& ref, const placement_t& wish, e_road_care care, bool lanes);
     void keep_ferries(reference_playthrough_t& ref);
     void keep_ferry(reference_playthrough_t& ref, const std::array<tile2i, 2>& ferry);
@@ -285,6 +288,10 @@ private:
     bool supply(reference_playthrough_t& ref, e_resource resource, int stock);
     bool open_seller(reference_playthrough_t& ref);
     void supply_monument(reference_playthrough_t& ref);
+    static building* unfinished_monument();
+    void check_monument(reference_playthrough_t& ref);
+    bool start_monument(reference_playthrough_t& ref);
+    bool open_material_seller(reference_playthrough_t& ref, building& site);
     static bool sold_to_us(e_resource resource);
     static void stop_import(e_resource resource);
     static int request_stock(e_resource resource);
@@ -299,6 +306,11 @@ private:
     tile2i slot_tile(const governor_district_t::slot_t& slot) const;
     bool place_shrine(reference_playthrough_t& ref, e_building_type type, const governor_district_t& district,
       const governor_district_t::slot_t& slot);
+    int place_architect(reference_playthrough_t& ref, const std::function<bool(building&)>& wanted, int people,
+      const std::function<int(const governor_architects_t::target_t&)>& place = {});
+    bool place_district_architect(reference_playthrough_t& ref, const governor_district_t& district);
+    bool architect_waits(building& post) const;
+    void placed_architect(int bid);
     e_building_type divine_building(e_building_type type) const;
     void build_site(reference_playthrough_t& ref, e_building_type type, tile2i center, int radius, int& next_day,
       int days);
@@ -340,6 +352,7 @@ private:
     int _next_square_day = 0;
     int _next_temple_day = 0;
     int _next_health_day = 0;
+    std::vector<governor_care_t::healer_site_t> _fresh_healers;
     int _next_request_day = 0;
     governor_requests_t _requests;
     tile2i _center = tile2i::invalid;
@@ -370,6 +383,12 @@ private:
         tile2i tile;
     };
     std::vector<shrine_t> _shrines;
+    struct architect_t {
+        int bid;
+        int day;
+    };
+    std::vector<architect_t> _architects;
+    std::vector<architect_t> _architect_targets;
     struct unstaffed_t {
         int bid;
         int since;
@@ -412,6 +431,7 @@ private:
     svector<e_resource, 16> _supplies;
     std::vector<governor_threat_t> _threats;
     int _next_army_day = 0;
+    int _next_monument_day = 0;
     bool _armed = false;
     std::array<int, RESOURCES_MAX> _yard_short_days = {};
     int _granary_short_days = 0;

@@ -849,7 +849,7 @@ localization_hu = [
   {key: "#employees_needed", group:19, id:269}
   {key: "#must_be_over_cliffs", group:19, id:270}
   {key: "#entrance_on_clear_land", group:19, id:271}
-  {key: "#warning_shipwright_needed", group:19, id:316}
+  {key: "#warning_shipwright_needed", text:"Ehhez a kikötőhöz hajóács kell, aki hajókat épít"}
 
   {key: "#figure_none", group:64, id:0 }
   {key: "#figure_immigrant", group:64, id:1 }

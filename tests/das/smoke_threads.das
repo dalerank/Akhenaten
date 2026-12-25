@@ -1,4 +1,5 @@
 require daslib/jobque_boost
+require game/map
 
 let MAP = "data/maps/m_000_nubt.map"
 struct Config {
@@ -15,7 +16,7 @@ let config = Config()
 
 struct Move {
     id : int
-    to : int2
+    to : Tile
 }
 
 struct MoveBatch {
@@ -26,21 +27,16 @@ struct FigureSnapshot {
     id : int
     action : int
     wait : int
-    dest : int2
-    tile : int2
-}
-
-function is_water(tile : int2) : bool {
-    let terrain = map_terrain(tile)
-    return (terrain & TERRAIN_WATER) != 0 && (terrain & TERRAIN_DIKE) == 0
+    dest : Tile
+    tile : Tile
 }
 
 function sgn(x : int) : int {
     return x > 0 ? 1 : (x < 0 ? -1 : 0)
 }
 
-function other_hippo_on(tile : int2; self_id : int) : bool {
-    var id = map_figure_at(tile)
+function other_hippo_on(tile : Tile; self_id : int) : bool {
+    var id = tile.figure_id()
     var steps = 0
     while (id != 0 && steps < MAX_FIGURES) {
         let view = figure_view(id)
@@ -81,7 +77,7 @@ function hippo_decide(var f : Figure; var moves : array<Move>) {
         for (dy in range(-r, r + 1)) {
             for (dx in range(-r, r + 1)) {
                 let t = tile + int2(dx, dy)
-                if (is_water(t) && !other_hippo_on(t, int(f.id))) {
+                if (is_open_water(t) && !other_hippo_on(t, int(f.id))) {
                     f.set_destination(t)
                     f.action_state = int16(config.action_to_water)
                     f.wait_ticks = int16(0)
@@ -128,7 +124,7 @@ function tick_threaded(ids : array<int>) : int {
         }
         ch.for_each_clone() $(batch : MoveBatch#) {
             for (m in batch.moves) {
-                moves.push(Move(id = m.id, to = m.to))
+                moves.push(Move(id = m.id, to := m.to))
             }
         }
         ch.join()
@@ -193,7 +189,7 @@ function main() : int {
     let size = map_size()
     var ids : array<int>
     for (i in range(config.hippo_count)) {
-        let id = figure_spawn(FigureType.hippo, int2(1 + (i * 7) % (size.x - 2), 1 + (i * 13) % (size.y - 2)))
+        let id = figure_spawn(FigureType.hippo, Tile(1 + (i * 7) % (size.x - 2), 1 + (i * 13) % (size.y - 2)))
         if (id != 0) {
             ids.push(id)
         }

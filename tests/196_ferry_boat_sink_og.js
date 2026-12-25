@@ -35,16 +35,12 @@ function run_test() {
     __test_set_treasury(10000)
     __scenario_building_allow(BUILDING_FERRY, true)
 
-    if (dcy_get(figure_ferry_boat.sinking_ticks) != 33
-        || dcy_get(figure_ferry_boat.bubbles_frames) != 23
-        || dcy_get(figure_ferry_boat.slowness_min) != 2
-        || dcy_get(figure_ferry_boat.slowness_step) != 10
-        || dcy_get(figure_ferry_boat.tick_counter_limit) != 100) {
-        return test196_fail('config defaults mismatch sinking=' + dcy_get(figure_ferry_boat.sinking_ticks)
-            + ' bubbles=' + dcy_get(figure_ferry_boat.bubbles_frames)
-            + ' min=' + dcy_get(figure_ferry_boat.slowness_min)
-            + ' step=' + dcy_get(figure_ferry_boat.slowness_step)
-            + ' limit=' + dcy_get(figure_ferry_boat.tick_counter_limit))
+    var defaults = { sinking_ticks: 33, bubbles_frames: 23, slowness_min: 2, slowness_step: 10, tick_counter_limit: 100 }
+    for (var field in defaults) {
+        var value = __figure_get_static_params_property(FIGURE_FERRY_BOAT, field)
+        if (value != defaults[field]) {
+            return test196_fail('config ' + field + ' want ' + defaults[field] + ' got ' + value)
+        }
     }
     __log_marker('test196_config_defaults')
 

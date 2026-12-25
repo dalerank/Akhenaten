@@ -58,6 +58,7 @@
 #include "widget/city/fog_tile.h"
 #include "widget/city/ornaments.h"
 #include "widget/city/tile_draw.h"
+#include "widget/city/visitor_paths.h"
 #include "window/window_building_info.h"
 #include "window/window_city.h"
 #include "window/window_city_mode.h"
@@ -316,7 +317,7 @@ void screen_city_t::draw_recorded_delivery_paths(painter &ctx) {
         return;
     }
 
-    src->draw_usable_paths(ctx);
+    city_visitor_paths_draw(*src);
 }
 
 void screen_city_t::draw_figures(vec2i pixel, tile2i tile, painter& ctx) {

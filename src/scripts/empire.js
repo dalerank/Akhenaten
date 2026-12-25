@@ -1,5 +1,16 @@
 log_info("akhenaten: empire started")
 
+function console_tri_state_on_off(args, current) {
+	var v = args && args[0]
+	if (v === "0" || v === "off") {
+		return false
+	}
+	if (v === "1" || v === "on") {
+		return true
+	}
+	return !current
+}
+
 [console_command=empire_route_debug]
 function empire_route_debug_toggle(args) {
 	empire.route_debug_points = console_tri_state_on_off(args, empire.route_debug_points)

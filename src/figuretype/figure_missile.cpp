@@ -6,6 +6,7 @@
 #include "core/animkeys.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
+#include "das/das_vm.h"
 #include "figure/combat.h"
 #include "figure/formation.h"
 #include "figuretype/figure_enemy_archer.h"
@@ -21,8 +22,8 @@
 #include <cmath>
 #include "scenario/scenario.h"
 
-missile_rules_t ANK_VARIABLE(missile_rules);
-hunter_spear_rules_t ANK_VARIABLE(hunter_spear_rules);
+missile_rules_t DAS_CONFIG_TABLE(missile_rules);
+hunter_spear_rules_t DAS_CONFIG_TABLE(hunter_spear_rules);
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_hunter_spear);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_arrow);

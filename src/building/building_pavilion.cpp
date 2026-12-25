@@ -19,13 +19,6 @@
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_pavilion);
 
-void building_pavilion::static_params::archive_load(archive arch) {
-    dancer_tile = base_img();
-    booth_tile = first_img(animkeys().booth);
-    musician_tile_s = first_img(animkeys().stand_sn_s);
-    musician_tile_e = first_img(animkeys().stand_sn_e);
-}
-
 void building_pavilion::preview::setup_preview_graphics(build_planner &planer) const {
     const int s = building_static_params::get(planer.build_type).building_size;
     planer.init_tiles(s, s);
@@ -136,22 +129,22 @@ void building_pavilion::update_sprite_anims() {
 
 bool building_pavilion::draw_ornaments_and_animations_height(painter &ctx, vec2i point, tile2i tile, color color_mask) {
     auto &d = runtime_data();
-    if (d.dancer_visited && map_image_at(tile) == current_params().dancer_tile) {
+    if (d.dancer_visited && map_image_at(tile) == base_img()) {
         const animation_t &ranim = anim(animkeys().dancer);
         building_draw_normal_anim(ctx, point, &base, tile, ranim, color_mask);
     }
 
     if (d.musician_visited) {
-        if (map_image_at(tile) == current_params().musician_tile_s) {
+        if (map_image_at(tile) == first_img(animkeys().stand_sn_s)) {
             const animation_t &ranim = anim(animkeys().musician_sn);
             building_draw_normal_anim(ctx, point, &base, tile, ranim, color_mask);
-        } else if (map_image_at(tile) == current_params().musician_tile_e) {
+        } else if (map_image_at(tile) == first_img(animkeys().stand_sn_e)) {
             const animation_t &ranim = anim(animkeys().musician_we);
             building_draw_normal_anim(ctx, point, &base, tile, ranim, color_mask);
         }
     }
 
-    if (d.juggler_visited && map_image_at(tile) == current_params().booth_tile) {
+    if (d.juggler_visited && map_image_at(tile) == first_img(animkeys().booth)) {
         const animation_t &ranim = anim(animkeys().juggler);
         building_draw_normal_anim(ctx, point, &base, tile, ranim, color_mask);
     }

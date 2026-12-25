@@ -630,7 +630,7 @@ int reference_playthrough_t::place_near(e_building_type type, tile2i center, int
                     const tile2i part(tile.x() + i % size, tile.y() + i / size);
                     planned = (spare_plan && planned_at(part)) || _governor.keeps_free(type, part);
                 }
-                if (planned) {
+                if (planned || _governor.cuts_off(tile, size)) {
                     ++search.kept_free;
                     continue;
                 }
@@ -840,6 +840,13 @@ vec2i reference_playthrough_t::site_size(e_building_type type) const {
     }
     const int size = std::max(1, (int)building_static_params::get(type).building_size);
     return vec2i{size, size};
+}
+
+vec2i reference_playthrough_t::site_door(e_building_type type) const {
+    if (building_type_any_of(type, {BUILDING_SMALL_MASTABA, BUILDING_MEDIUM_MASTABA, BUILDING_LARGE_MASTABA})) {
+        return vec2i{0, building_mastaba::get_params(type).init_tiles.x};
+    }
+    return vec2i{0, 0};
 }
 
 void reference_playthrough_t::site_area(const reference_row_t& row, tile2i& from, tile2i& to) const {

@@ -422,37 +422,35 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/buildings.js</code></summary>
+          <summary>Building config — <code>src/scripts/das/buildings/bazaar.das</code></summary>
           <div class="details-body">
-            <p>The Bazaar definition is inside <span class="file-ref">src/scripts/buildings.js</span> at the <code>building_bazaar</code> block (line 234).</p>
-            <pre><code><span class="kw">building_bazaar</span> {
-  <span class="kw">animations</span> {
-    <span class="kw">base</span>        { pack:PACK_GENERAL, id:<span class="num">22</span> }          <span class="cmt">// standard appearance</span>
-    <span class="kw">fancy</span>       { pack:PACK_GENERAL, id:<span class="num">45</span> }          <span class="cmt">// upgraded appearance (des ≥ 30)</span>
-    <span class="kw">base_work</span>   { pack:PACK_GENERAL, id:<span class="num">22</span>, offset:<span class="num">0</span> }
-    <span class="kw">fancy_work</span>  { pack:PACK_GENERAL, id:<span class="num">45</span>, offset:<span class="num">0</span> }
-  }
-
-  <span class="kw">building_size</span>               : <span class="num">2</span>
-  <span class="kw">meta</span>                        { help_id: <span class="num">2</span>, text_id: <span class="num">97</span> }
-  <span class="kw">cost</span>                        [ <span class="num">8</span>, <span class="num">15</span>, <span class="num">30</span>, <span class="num">50</span>, <span class="num">100</span> ]  <span class="cmt">// VE … VH</span>
-  <span class="kw">laborers</span>                    [<span class="num">5</span>]
-  <span class="kw">fire_risk</span>                   [<span class="num">4</span>]
-  <span class="kw">damage_risk</span>                 [<span class="num">2</span>]
-  <span class="kw">desirability</span>                { value[<span class="num">-2</span>], step[<span class="num">1</span>], step_size[<span class="num">1</span>], range[<span class="num">6</span>] }
-
-  <span class="kw">max_search_distance</span>         : <span class="num">40</span>   <span class="cmt">// tiles buyer will travel</span>
-  <span class="kw">fancy_treshold_desirability</span> : <span class="num">30</span>   <span class="cmt">// upgrade threshold (note: typo in original)</span>
-  <span class="kw">min_houses_coverage</span>         : <span class="num">50</span>
-  <span class="kw">minimal_pick_food_amount</span>    : <span class="num">1</span>    <span class="cmt">// a granary is a food source while it holds any of that food</span>
-
-  <span class="cmt">// Restock thresholds: buyer fetches food when stock drops below these levels</span>
-  <span class="kw">pick_food_below</span> [<span class="num">600</span>, <span class="num">400</span>, <span class="num">200</span>, <span class="num">100</span>]
-  <span class="kw">pick_good_below</span> [<span class="num">150</span>, <span class="num">100</span>, <span class="num">50</span>,  <span class="num">25</span>]
-  <span class="kw">max_buyers</span> : <span class="num">2</span>   <span class="cmt">// Enhanced multi-buyer cap (flag OFF = still 1)</span>
-
-  <span class="kw">overlay</span>     : OVERLAY_BAZAAR_ACCESS
-  <span class="kw">flags</span> { is_food: <span class="kw">true</span> }
+            <p>The config of the Bazaar is the <code>config</code> function in <span class="file-ref">src/scripts/das/buildings/bazaar.das</span>. The functions its windows use are in <span class="file-ref">src/scripts/building/bazaar.js</span>.</p>
+            <pre><code><span class="kw">with</span> (p) {
+    animations.base = Anim(pack = Pack.general, id = <span class="num">22</span>)           <span class="cmt">// standard appearance</span>
+    animations.fancy = Anim(pack = Pack.general, id = <span class="num">45</span>)          <span class="cmt">// upgraded appearance (des ≥ 30)</span>
+    animations.base_work = Anim(pack = Pack.general, id = <span class="num">22</span>)
+    animations.fancy_work = Anim(pack = Pack.general, id = <span class="num">45</span>)
+    overlay = Overlay.bazaar_access
+    min_houses_coverage = <span class="num">50</span>
+    meta.text_id = <span class="num">97</span>
+    building_size = <span class="num">2</span>
+    cost.set(<span class="num">8</span>, <span class="num">15</span>, <span class="num">30</span>, <span class="num">50</span>, <span class="num">100</span>)                       <span class="cmt">// VE … VH</span>
+    desirability.value.set(<span class="num">-2</span>)
+    desirability.step.set(<span class="num">1</span>)
+    desirability.step_size.set(<span class="num">1</span>)
+    desirability.radius.set(<span class="num">6</span>)
+    laborers.set(<span class="num">5</span>)
+    fire_risk.set(<span class="num">4</span>)
+    damage_risk.set(<span class="num">2</span>)
+    flags.is_food = <span class="kw">true</span>
+}
+<span class="kw">with</span> (p.bazaar()) {
+    max_search_distance = uint8(<span class="num">40</span>)          <span class="cmt">// tiles buyer will travel</span>
+    fancy_treshold_desirability = uint8(<span class="num">30</span>)  <span class="cmt">// upgrade threshold (note: typo in original)</span>
+    minimal_pick_food_amount = uint8(<span class="num">1</span>)      <span class="cmt">// a granary is a food source while it holds any of that food</span>
+    max_buyers = uint8(<span class="num">2</span>)                    <span class="cmt">// Enhanced multi-buyer cap (flag OFF = still 1)</span>
+    pick_food_below.set(<span class="num">600</span>, <span class="num">400</span>, <span class="num">200</span>, <span class="num">100</span>)  <span class="cmt">// buyer fetches food when stock drops below these levels</span>
+    pick_good_below.set(<span class="num">150</span>, <span class="num">100</span>, <span class="num">50</span>, <span class="num">25</span>)
 }</code></pre>
             <p>To change the buyer's maximum travel distance, edit <code>max_search_distance</code>. To adjust the upgrade threshold, edit <code>fancy_treshold_desirability</code>. The <code>pick_food_below</code> array controls at what stock level (per slot) the food buyer makes a new trip — lower values mean less frequent restocking.</p>
           </div>

@@ -13,6 +13,14 @@ enum e_disease_tooltip {
     disease_tooltip_very_high = 131,
 };
 
+enum e_malaria_tooltip {
+    malaria_tooltip_none = 136,
+    malaria_tooltip_low = 137,
+    malaria_tooltip_medium = 138,
+    malaria_tooltip_high = 139,
+    malaria_tooltip_very_high = 140,
+};
+
 building_house* overlay_disease_risk::house(const building* b) {
     return b ? const_cast<building*>(b)->dcast_house() : nullptr;
 }
@@ -46,6 +54,36 @@ xstring overlay_disease_risk::og_tooltip(const building_house& house) {
         return ui::str(66, disease_tooltip_low);
     }
     return ui::str(66, disease_tooltip_none);
+}
+
+int overlay_disease_risk::og_malaria_height(const building* b) {
+    constexpr int risk_per_segment = 100;
+    building_house* home = house(b);
+    return home ? home->runtime_data().malaria_risk / risk_per_segment : COLUMN_TYPE_NONE;
+}
+
+xstring overlay_disease_risk::og_malaria_tooltip(const building* b) {
+    constexpr int risk_per_tenth = 10;
+    constexpr int very_high_above = 84;
+    constexpr int high_above = 59;
+    constexpr int medium_above = 44;
+    constexpr int low_above = 0;
+
+    building_house* home = house(b);
+    const int risk = home ? home->runtime_data().malaria_risk / risk_per_tenth : 0;
+    if (risk > very_high_above) {
+        return ui::str(66, malaria_tooltip_very_high);
+    }
+    if (risk > high_above) {
+        return ui::str(66, malaria_tooltip_high);
+    }
+    if (risk > medium_above) {
+        return ui::str(66, malaria_tooltip_medium);
+    }
+    if (risk > low_above) {
+        return ui::str(66, malaria_tooltip_low);
+    }
+    return ui::str(66, malaria_tooltip_none);
 }
 
 int city_overlay_health::get_column_height(const building* b) const {
@@ -191,9 +229,7 @@ int city_overlay_malaria::get_column_height(const building* b) const {
         return sick_height;
     }
 
-    constexpr int risk_per_segment = 100;
-    building_house* house = overlay_disease_risk::house(b);
-    return house ? house->runtime_data().malaria_risk / risk_per_segment : COLUMN_TYPE_NONE;
+    return overlay_disease_risk::og_malaria_height(b);
 }
 
 void city_overlay_malaria::get_tooltip_for_building(tooltip_context* c, const building* b, xstring& tooltip) {
@@ -208,30 +244,28 @@ void city_overlay_malaria::get_tooltip_for_building(tooltip_context* c, const bu
         return;
     }
 
-    enum {
-        malaria_tooltip_none = 136,
-        malaria_tooltip_low = 137,
-        malaria_tooltip_medium = 138,
-        malaria_tooltip_high = 139,
-        malaria_tooltip_very_high = 140,
-    };
-    constexpr int risk_per_tenth = 10;
-    constexpr int very_high_above = 84;
-    constexpr int high_above = 59;
-    constexpr int medium_above = 44;
-    constexpr int low_above = 0;
+    tooltip = overlay_disease_risk::og_malaria_tooltip(b);
+}
 
-    building_house* house = overlay_disease_risk::house(b);
-    const int risk = house ? house->runtime_data().malaria_risk / risk_per_tenth : 0;
-    int text = malaria_tooltip_none;
-    if (risk > very_high_above) {
-        text = malaria_tooltip_very_high;
-    } else if (risk > high_above) {
-        text = malaria_tooltip_high;
-    } else if (risk > medium_above) {
-        text = malaria_tooltip_medium;
-    } else if (risk > low_above) {
-        text = malaria_tooltip_low;
+bool city_overlay_malaria::show_building(const building* b) const {
+    const bool all_shown = !!game_features::gameui_overlay_show_gray_buildings;
+    if (!all_shown && !overlay_disease_risk::remake() && overlay_disease_risk::house(b)) {
+        return false;
     }
-    tooltip = ui::str(66, text);
+    return city_overlay::show_building(b);
+}
+
+int city_overlay_malaria_risk::get_column_height(const building* b) const {
+    return overlay_disease_risk::remake() ? city_overlay::get_column_height(b)
+                                          : overlay_disease_risk::og_malaria_height(b);
+}
+
+void city_overlay_malaria_risk::get_tooltip_for_building(tooltip_context* c, const building* b, xstring& tooltip) {
+    if (overlay_disease_risk::remake()) {
+        city_overlay::get_tooltip_for_building(c, b, tooltip);
+        return;
+    }
+    if (b && b->is_valid()) {
+        tooltip = overlay_disease_risk::og_malaria_tooltip(b);
+    }
 }

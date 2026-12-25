@@ -1,5 +1,7 @@
 #include "game/governor_ground.h"
 
+#include "figure/figure_type.h"
+#include "grid/building.h"
 #include "grid/copper.h"
 #include "grid/gems.h"
 #include "grid/golden.h"
@@ -99,8 +101,8 @@ void governor_ground_t::spread(const std::function<bool(tile2i)>& barred, const 
         for (const vec2i side : SIDES) {
             const tile2i next(tile.x() + side.x, tile.y() + side.y);
             if (!reachable(next) || _distance[next.grid_offset()] != UNKNOWN
-                || map_terrain_is(next, TERRAIN_ROAD_BLOCKED | TERRAIN_ROAD) || barred(next) || !paves(next, side)
-                || !straight(tile, side)) {
+                || map_terrain_is(next, TERRAIN_ROAD_BLOCKED | TERRAIN_ROAD) || map_building_at(next) || barred(next)
+                || !paves(next, side) || !straight(tile, side)) {
                 continue;
             }
             _distance[next.grid_offset()] = _distance[tile.grid_offset()] + 1;
@@ -195,6 +197,44 @@ bool governor_ground_t::straight(tile2i tile, vec2i side) {
 
 bool governor_ground_t::paves(tile2i tile, vec2i side) {
     return straight(tile, side) && routing().can_place_initial_road_or_canal(tile.grid_offset(), false);
+}
+
+bool governor_ground_t::harvest(e_resource resource, tile2i tile) {
+    switch (resource) {
+    case RESOURCE_REEDS:
+        return map_terrain_all_tiles_in_radius_are(tile, 1, 1, TERRAIN_MARSHLAND);
+    case RESOURCE_TIMBER:
+        return map_terrain_is(tile, TERRAIN_TREE);
+    default:
+        return false;
+    }
+}
+
+std::vector<int16_t> governor_ground_t::harvest_walks(e_resource resource) const {
+    std::vector<int16_t> walks(GRID_SIZE_TOTAL, UNKNOWN);
+    std::deque<tile2i> open;
+    for (int y = 0; y < map_grid_height(); ++y) {
+        for (int x = 0; x < map_grid_width(); ++x) {
+            const tile2i tile(x, y);
+            if (reachable(tile) && harvest(resource, tile)) {
+                walks[tile.grid_offset()] = 0;
+                open.push_back(tile);
+            }
+        }
+    }
+    while (!open.empty()) {
+        const tile2i tile = open.front();
+        open.pop_front();
+        for (const vec2i side : SIDES) {
+            const tile2i next(tile.x() + side.x, tile.y() + side.y);
+            if (reachable(next) && walks[next.grid_offset()] == UNKNOWN
+                && routing().passable_by_usage(TERRAIN_USAGE_PREFER_ROADS, next.grid_offset())) {
+                walks[next.grid_offset()] = walks[tile.grid_offset()] + 1;
+                open.push_back(next);
+            }
+        }
+    }
+    return walks;
 }
 
 int governor_ground_t::deposit(e_resource resource, tile2i tile) {

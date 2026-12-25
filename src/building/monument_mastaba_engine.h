@@ -81,6 +81,7 @@ int mastaba_engine_boost_blocks(building *main, int max_count);
 void mastaba_engine_find_frontier(building *main, svector<building_id, MASTABA_PARTS_CAPACITY> &frontier);
 
 building_id mastaba_engine_find_mason_waiting_for_block(building *main);
+figure_id monument_find_mason_waiting(building* b);
 void mastaba_engine_laborer_deliver_block(figure_id mason_fid);
 
 tile2i mastaba_engine_entry_tile(building *main);

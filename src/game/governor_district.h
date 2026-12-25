@@ -16,9 +16,10 @@ struct governor_district_service_t {
     int lots;
     int funds;
     int after_goals;
+    int on_danger;
     svector<xstring, 5> streets;
 };
-ANK_CONFIG_STRUCT(governor_district_service_t, type, god, people, lots, funds, after_goals, streets)
+ANK_CONFIG_STRUCT(governor_district_service_t, type, god, people, lots, funds, after_goals, on_danger, streets)
 
 struct governor_district_rules_t {
     int inner;
@@ -77,6 +78,7 @@ public:
     bool source(tile2i tile) const;
     bool service(tile2i tile) const;
     bool beside_service(tile2i tile) const;
+    bool street(tile2i tile) const;
     bool works(tile2i tile) const;
     bool planned() const { return !_districts.empty(); }
     const std::vector<governor_district_t>& all() const { return _districts; }
@@ -88,5 +90,6 @@ private:
     std::vector<uint8_t> _sources;
     std::vector<uint8_t> _services;
     std::vector<uint8_t> _beside;
+    std::vector<uint8_t> _streets;
     std::vector<uint8_t> _works;
 };

@@ -19,6 +19,7 @@
 #include "game/reference_playthrough.h"
 #include "grid/building.h"
 #include "grid/grid.h"
+#include "grid/road_access.h"
 #include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "grid/water.h"
@@ -372,18 +373,109 @@ bool reference_governor_t::place_shrine(reference_playthrough_t& ref, e_building
     return true;
 }
 
+int reference_governor_t::place_architect(reference_playthrough_t& ref, const std::function<bool(building&)>& wanted,
+  int people, const std::function<int(const governor_architects_t::target_t&)>& place) {
+    governor_journal_t::scope_t scope(e_journal_rule_architects, BUILDING_ARCHITECT_POST, {{"people", people}});
+    const governor_architects_t architects(_rules.site.architects);
+    const auto untried = [&](building& b) {
+        return std::none_of(_architect_targets.begin(), _architect_targets.end(), [&](const architect_t& it) {
+            return it.bid == (int)b.id && (!architects.retry_days() || _day - it.day < architects.retry_days());
+        });
+    };
+    const governor_architects_t::choice_t choice
+      = architects.choose(wanted, [this](building& post) { return architect_waits(post); }, untried);
+    governor_journal().why({{"uncovered", choice.uncovered}, {"pending", choice.pending}});
+    if (choice.targets.empty()) {
+        governor_journal().outcome(e_journal_outcome_waiting);
+        return 0;
+    }
+    for (const governor_architects_t::target_t& target : choice.targets) {
+        const int bid = place ? place(target)
+                              : place_linked(ref, {BUILDING_ARCHITECT_POST, target.tile, architects.place_radius(),
+                                                    _rules.town.link, _rules.town.link_cost});
+        if (bid) {
+            const tile2i placed = building_get(bid)->tile;
+            placed_architect(bid);
+            _architect_targets.push_back({target.bid, _day});
+            report(ref, "architects", "placed at %d,%d for %d,%d risk=%d uncovered=%d pending=%d", placed.x(),
+              placed.y(), target.tile.x(), target.tile.y(), target.risk, choice.uncovered, choice.pending);
+            return bid;
+        }
+    }
+    governor_journal().outcome(e_journal_outcome_no_site);
+    return 0;
+}
+
+bool reference_governor_t::place_district_architect(reference_playthrough_t& ref, const governor_district_t& district) {
+    const e_building_type type = BUILDING_ARCHITECT_POST;
+    const int place_radius = governor_architects_t(_rules.site.architects).place_radius();
+    const tile2i center = district.center();
+    const int radius = std::max(district.size.x, district.size.y) / 2 + district.depth + 1;
+    const auto spare = [&](tile2i tile) {
+        const bool slot = std::any_of(district.slots.begin(), district.slots.end(),
+          [&](const governor_district_t::slot_t& it) { return it.tile == tile && it.service.type == type; });
+        return slot
+               || (!keeps_free(type, tile) && !_districts.reserved(tile) && !_districts.source(tile)
+                   && !_districts.works(tile) && !ref.planned_at(tile));
+    };
+    const auto place = [&](const governor_architects_t::target_t& target) {
+        for (int distance = 1; distance <= place_radius; ++distance) {
+            for (int dy = -distance; dy < target.size + distance; ++dy) {
+                for (int dx = -distance; dx < target.size + distance; ++dx) {
+                    const tile2i tile(target.tile.x() + dx, target.tile.y() + dy);
+                    if (governor_architects_t::gap(tile, 1, target.tile, target.size) != distance
+                        || !governor_site_t::fits(tile, 1) || !map_has_road_access(tile, 1) || !spare(tile)
+                        || cuts_off(tile, 1)) {
+                        continue;
+                    }
+                    const int bid = ref.place_building_at(type, tile);
+                    if (bid) {
+                        return bid;
+                    }
+                }
+            }
+        }
+        return 0;
+    };
+    const auto near_center = [&](building& b) { return calc_maximum_distance(b.tile, center) <= radius; };
+    return place_architect(ref, near_center, district.population(), place) > 0;
+}
+
+bool reference_governor_t::architect_waits(building& post) const {
+    const int grace = governor_architects_t(_rules.site.architects).grace_days();
+    return post.num_workers == 0 || std::any_of(_architects.begin(), _architects.end(), [&](const architect_t& it) {
+        return it.bid == (int)post.id && _day - it.day < grace;
+    });
+}
+
+void reference_governor_t::placed_architect(int bid) {
+    const int grace = governor_architects_t(_rules.site.architects).grace_days();
+    _architects.erase(std::remove_if(_architects.begin(), _architects.end(),
+                        [&](const architect_t& it) { return it.bid == bid || _day - it.day >= grace; }),
+      _architects.end());
+    _architects.push_back({bid, _day});
+}
+
 void reference_governor_t::build_services(reference_playthrough_t& ref, const governor_district_t& district) {
     const int people = district.population();
     for (const governor_district_t::slot_t& slot : district.slots) {
         const governor_district_service_t& service = slot.service;
         const e_building_type type = service.god ? divine_building(service.type) : service.type;
-        if (people < service.people || type == BUILDING_NONE
-            || !affordable(type, service.funds + (service.after_goals ? _reserve : 0)) || stands(slot)
+        const bool by_coverage
+          = type == BUILDING_ARCHITECT_POST && governor_architects_t(_rules.site.architects).enabled();
+        if (service.on_danger || people < service.people || type == BUILDING_NONE
+            || !affordable(type, service.funds + (service.after_goals ? _reserve : 0)) || (!by_coverage && stands(slot))
             || (service.after_goals && !goals_met())) {
             continue;
         }
         if (building_static_params::get(type).flags.is_shrine && governor_shrines_t(_rules.site.shrines).enabled()) {
             if (place_shrine(ref, type, district, slot)) {
+                return;
+            }
+            continue;
+        }
+        if (by_coverage) {
+            if (place_district_architect(ref, district)) {
                 return;
             }
             continue;
@@ -398,6 +490,25 @@ void reference_governor_t::build_services(reference_playthrough_t& ref, const go
             return;
         }
     }
+}
+
+int reference_governor_t::place_healer(reference_playthrough_t& ref, const governor_care_t::sick_house_t& danger) {
+    for (int i = 0; i < _opened_districts; ++i) {
+        const governor_district_t& district = _districts.all()[i];
+        if (!district.covers(danger.tile)) {
+            continue;
+        }
+        for (const governor_district_t::slot_t& slot : district.slots) {
+            if (!slot.service.on_danger || slot.service.type != danger.healer || stands(slot)) {
+                continue;
+            }
+            clear_ruin(ref, slot.tile, slot.size);
+            if (const int bid = ref.place_building_at(danger.healer, slot.tile)) {
+                return bid;
+            }
+        }
+    }
+    return place_close(ref, danger.healer, danger.tile, _rules.care.malaria_reach);
 }
 
 void reference_governor_t::check_districts(reference_playthrough_t& ref) {
@@ -470,7 +581,6 @@ void reference_governor_t::check_lots(reference_playthrough_t& ref) {
     }
     governor_journal().outcome(e_journal_outcome_no_site);
     if (_opened_districts < (int)_districts.all().size() && city_population().current >= _rules.town.open_people
-        && (!_rules.town.open_after_goals || goals_met())
         && city_finance().treasury() >= _rules.town.open_funds + _reserve) {
         const governor_district_t& next = _districts.all()[_opened_districts++];
         report(ref, "district", "opened %d,%d pop=%d funds=%d", next.corner.x(), next.corner.y(),
@@ -479,6 +589,21 @@ void reference_governor_t::check_lots(reference_playthrough_t& ref) {
           {{"x", next.corner.x()}, {"y", next.corner.y()}, {"pop", city_population().current},
             {"funds", city_finance().treasury()}});
     }
+}
+
+bool reference_governor_t::cuts_off(tile2i tile, int size) {
+    if (!_rules.town.guard_passages || !_districts.planned()) {
+        return false;
+    }
+    governor_ground_t& ground = ground_near(tile);
+    const auto barred = [&](tile2i at) { return !governor_ground_t::road(at) && _districts.service(at); };
+    ground.spread(barred);
+    const int linked = ground.linked();
+    ground.spread([&](tile2i at) {
+        return barred(at)
+               || (at.x() >= tile.x() && at.y() >= tile.y() && at.x() < tile.x() + size && at.y() < tile.y() + size);
+    });
+    return linked - ground.linked() > size * size + _rules.town.max_sealed;
 }
 
 int reference_governor_t::place_close(reference_playthrough_t& ref, e_building_type type, tile2i center, int radius) {
@@ -535,6 +660,14 @@ int reference_governor_t::place_linked(reference_playthrough_t& ref, const place
     const int linked = ground.linked();
     const auto& params = building_static_params::get(wish.type);
     const vec2i size = ref.site_size(wish.type);
+    const bool doored = wish.door.x || wish.door.y;
+    const auto join = [&](tile2i site, tile2i& from) {
+        if (!doored) {
+            return ground.link(site, size, from);
+        }
+        from = tile2i(site.x() + wish.door.x, site.y() + wish.door.y);
+        return ground.distance(from);
+    };
     const bool extracts = params.needs.rock || params.needs.ore || params.needs.shoreline;
     const governor_workforce_rules_t& workforce = _rules.workforce;
     const int housed_penalty = workforce.prefer_housed                          ? workforce.prefer_housed
@@ -571,7 +704,7 @@ int reference_governor_t::place_linked(reference_playthrough_t& ref, const place
                        && !map_terrain_is(at, TERRAIN_BUILDING | TERRAIN_ROAD);
             }
             tile2i from = tile2i::invalid;
-            const int length = free ? ground.link(tile, size, from) : -1;
+            const int length = free ? join(tile, from) : -1;
             if (length < 0 || length > wish.link || (wish.fits && !wish.fits(tile))) {
                 continue;
             }
@@ -599,7 +732,7 @@ int reference_governor_t::place_linked(reference_playthrough_t& ref, const place
                    || (tile.x() >= site.tile.x() && tile.y() >= site.tile.y() && tile.x() < site.tile.x() + size.x
                        && tile.y() < site.tile.y() + size.y);
         });
-        site.length = ground.link(site.tile, size, site.from);
+        site.length = join(site.tile, site.from);
         return site.length < 0 || linked - ground.linked() > size.x * size.y + _rules.town.max_sealed;
     };
     int bid = 0;
@@ -612,7 +745,8 @@ int reference_governor_t::place_linked(reference_playthrough_t& ref, const place
             if (open && site.cost > sites.front().cost + _rules.town.seal_detour) {
                 break;
             }
-            if (!bid && !(open && seals(site))) {
+            const bool shut = !bid && (open || doored) && seals(site) && (open || site.length < 0);
+            if (!bid && !shut) {
                 ++search.tried;
                 bid = ref.place_at(wish.type, site.tile);
                 chosen = bid ? &site : nullptr;
@@ -623,7 +757,7 @@ int reference_governor_t::place_linked(reference_playthrough_t& ref, const place
         }
         ground.spread(barred);
         for (site_t& site : sites) {
-            site.length = ground.link(site.tile, size, site.from);
+            site.length = join(site.tile, site.from);
         }
     }
     ref.exit_build_mode();
@@ -700,6 +834,14 @@ void reference_governor_t::check_town(reference_playthrough_t& ref) {
             || !affordable(type, service.funds + (service.after_goals ? _reserve : 0))) {
             continue;
         }
+        if (type == BUILDING_ARCHITECT_POST && governor_architects_t(_rules.site.architects).enabled()) {
+            const auto near_center
+              = [&](building& b) { return calc_maximum_distance(b.tile, center) <= _rules.town.radius; };
+            if (place_architect(ref, near_center, people)) {
+                return;
+            }
+            continue;
+        }
         const int wanted = 1 + (service.every ? (people - service.people) / service.every : 0);
         int standing = city_building_stats().count_total(type);
         if (service.god) {
@@ -736,7 +878,9 @@ int reference_governor_t::hamlet_homes(tile2i work) const {
 }
 
 void reference_governor_t::check_hamlets(reference_playthrough_t& ref) {
-    if (!_rules.town.hamlet_days || _day % _rules.town.hamlet_days || !city_labor().workers_unemployed) {
+    const int busy_people = _rules.town.hamlet_people;
+    const bool settles = city_labor().workers_unemployed || (busy_people && city_population().current >= busy_people);
+    if (!_rules.town.hamlet_days || _day % _rules.town.hamlet_days || !settles) {
         return;
     }
     building* lonely = nullptr;

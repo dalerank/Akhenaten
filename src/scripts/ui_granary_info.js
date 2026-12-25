@@ -1,6 +1,6 @@
 log_info("akhenaten: ui granary window started")
 
-var GRANARY_INFO_FOOD_SLOTS = 4
+var GRANARY_INFO_FOOD_SLOTS = 6
 var GRANARY_INFO_FIRST_FOOD = RESOURCE_GRAIN
 var GRANARY_INFO_LAST_FOOD = RESOURCE_GAMEMEAT
 
@@ -21,6 +21,10 @@ info_window_granary {
         food2_text   : text({pos:[68, 99], font: FONT_NORMAL_BLACK_ON_LIGHT })
         food3_icon   : resource_icon({pos:[240, 92] })
         food3_text   : text({pos:[274, 99], font: FONT_NORMAL_BLACK_ON_LIGHT })
+        food4_icon   : resource_icon({pos:[34, 116] })
+        food4_text   : text({pos:[68, 123], font: FONT_NORMAL_BLACK_ON_LIGHT })
+        food5_icon   : resource_icon({pos:[240, 116] })
+        food5_text   : text({pos:[274, 123], font: FONT_NORMAL_BLACK_ON_LIGHT })
         workers_panel: inner_panel({pos:[16, 142], size:[27, 5] })
         workers_img  : image({pack:PACK_GENERAL, id:134, offset:14, pos:[40, 148] })
         workers_text : text({pos:[70, 154], font: FONT_NORMAL_BLACK_ON_DARK })
@@ -63,7 +67,7 @@ function info_window_granary_on_init(window) {
     }
 
     var food_index = 0
-    for (var r = GRANARY_INFO_FIRST_FOOD; r <= GRANARY_INFO_LAST_FOOD; r++) {
+    for (var r = GRANARY_INFO_FIRST_FOOD; r <= GRANARY_INFO_LAST_FOOD && food_index < GRANARY_INFO_FOOD_SLOTS; r++) {
         var stored = granary.amount(r)
         if (!stored) {
             continue

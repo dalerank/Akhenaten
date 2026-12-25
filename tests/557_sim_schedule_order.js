@@ -119,6 +119,7 @@ var T587_EXPECTED = [
     'SIM_PHASE_DAY:sim_step_buildings_day',
     'SIM_PHASE_DAY:sim_step_figures_day',
     'SIM_PHASE_DAY:sim_step_population_day',
+    'SIM_PHASE_DAY:sim_step_architect_coverage',
     'SIM_PHASE_DAY:sim_step_victory',
     'SIM_PHASE_DAY:sim_step_event_advance_day',
     'SIM_PHASE_TICK_END:sim_step_figures',

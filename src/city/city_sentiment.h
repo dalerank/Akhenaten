@@ -38,6 +38,6 @@ struct city_sentiment_t {
     void reset_protesters_criminals();
     void reset();
 };
-ANK_CONFIG_PROPERTY(city_sentiment_t, value, criminals)
+ANK_CONFIG_PROPERTY(city_sentiment_t, value, criminals, low_mood_cause)
 
 city_sentiment_t& city_sentiment();

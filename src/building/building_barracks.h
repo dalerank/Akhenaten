@@ -34,6 +34,7 @@ public:
     bool create_tower_sentry();
     bool create_soldier();
     formation_id get_closest_batalion_needing_soldiers();
+    static bool has_military_academy();
 
 private:
     static int city_military_training_bonus(int academy_id);

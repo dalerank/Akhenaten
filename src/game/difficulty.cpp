@@ -134,8 +134,3 @@ int difficulty_t::adjust_food_consumption(int pct) const {
     const int reduced = pct * (100 - current_level().food_reduction_pct) / 100;
     return (reduced / 5) * 5;
 }
-
-int difficulty_adjust_food_consumption(int pct) {
-    return difficulty().adjust_food_consumption(pct);
-}
-ANK_FUNCTION_1(difficulty_adjust_food_consumption)

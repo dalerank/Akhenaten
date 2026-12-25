@@ -42,6 +42,10 @@ struct BuildingBase {
         b.base_update_year()
     }
 
+    function highlight_waypoints() {
+        b.base_highlight_waypoints()
+    }
+
     function update_animation() {
         b.base_update_animation()
     }
@@ -58,7 +62,14 @@ struct BuildingBase {
         b.base_produce_uptick_per_day()
     }
 
+    function planner_needs(var needs : building_planner_need_rule) {
+    }
+
     function fire_risk(value : int) : int {
         return b.base_fire_risk(value)
+    }
+
+    function add_resource(resource : int; amount : int) {
+        b.base_add_resource(resource, amount)
     }
 }

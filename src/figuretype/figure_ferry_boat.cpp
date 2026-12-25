@@ -200,7 +200,6 @@ void figure_ferry_boat::unload_passengers(building_ferry *landing) {
         if (road.valid()) {
             p->tile = road;
             p->previous_tile = road;
-            p->destination_tile = road;
             p->progress_on_tile = 15;
         }
         p->action_state = p->action_state_before_attack;
@@ -437,4 +436,15 @@ void figure_ferry_boat::update_animation() {
         break;
     }
     image_set_animation(anim_key);
+}
+
+void figure_ferry_boat::main_image_update() {
+    if (base.state == FIGURE_STATE_DYING) {
+        figure_impl::main_image_update();
+        return;
+    }
+
+    const int dir = base.figure_image_normalize_direction(
+      base.direction < DIR_FIGURE_NONE ? base.direction : base.previous_tile_direction);
+    base.main_image_id = base.animctx.start_frame() + dir + 8 * base.animctx.current_frame();
 }

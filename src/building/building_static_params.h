@@ -23,6 +23,14 @@ struct building_overlay_anim : animation_t {
     bool archive_load(archive arch);
 };
 
+struct building_static_params;
+
+struct building_config_model {
+    const config_reflect::struct_info* own_params = nullptr;
+    const void* values = nullptr;
+    const void* (*read_script)() = nullptr;
+};
+
 struct building_static_params {
     static building_static_params dummy;
     e_building_type type;
@@ -44,6 +52,7 @@ struct building_static_params {
     uint8_t road_access_distance;
     uint16_t production_rate;
     int_dcy production_rate_dcy;
+    uint8_t second_input_load;
     xstring info_title_id;
     int_dcy cost;
     building_desirability_t desirability;
@@ -55,6 +64,8 @@ struct building_static_params {
     uint16_t max_storage_amount;
     uint16_t max_serve_clients;
     uint8_t max_gatherers;
+    svector<int8_t, 6> info_advisors;
+    bool hide_in_debug;
 
     int_dcy laborers;
     int_dcy fire_risk;
@@ -86,6 +97,7 @@ struct building_static_params {
     static void unregister_model(e_building_type);
     static const building_static_params &get(e_building_type);
     static building_static_params &ref(e_building_type e);
+    static building_config_model& config_model(e_building_type);
 };
 ANK_CONFIG_STRUCT(building_overlay_anim,
     pos, pack, id, offset, path, max_frames, duration, start_frame, can_reverse, reverse,
@@ -95,9 +107,11 @@ ANK_CONFIG_STRUCT(building_static_params, labor_category, fire_proof, damage_pro
   overlay_anims, laborers, fire_risk, damage_risk, max_walkers, planner_update_rule, needs, flags, build_menu_text,
   info_sound, cost, desirability, crime, output_resource_second_rate, building_size, info_title_id, progress_max,
   overlay, city_sound, max_service, max_storage_amount, max_serve_clients, max_gatherers, meta_id, meta,
-  production_rate, production_rate_dcy, min_houses_coverage, nearby_houses_radius, always_work, road_access_distance)
+  production_rate, production_rate_dcy, second_input_load, min_houses_coverage, nearby_houses_radius, always_work,
+  road_access_distance, info_advisors, hide_in_debug)
 
 ANK_CONFIG_PROPERTY(building_static_params, labor_category, fire_proof, damage_proof, laborers, fire_risk, damage_risk,
   max_walkers, guild_worker_terrain, build_menu_text, info_sound, cost, output_resource_second_rate, building_size,
   info_title_id, progress_max, overlay, city_sound, max_service, max_storage_amount, max_serve_clients, max_gatherers,
-  meta_id, production_rate, production_rate_dcy, min_houses_coverage, nearby_houses_radius)
+  meta_id, production_rate, production_rate_dcy, second_input_load, min_houses_coverage, nearby_houses_radius,
+  hide_in_debug)

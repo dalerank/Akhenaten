@@ -10,6 +10,8 @@
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_market_trader);
 
+const e_market_trader_action_tokens_t ANK_CONFIG_ENUM(e_market_trader_action_tokens);
+
 void figure_market_trader::figure_roaming_action() {
     switch (action_state()) {
     case FIGURE_ACTION_149_CORPSE:

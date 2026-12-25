@@ -10,16 +10,23 @@
 // OG military.h FIGURE_CORPSE_LAST_TICK 127: figure_combat_handle_corpse removes the corpse on tick 128.
 enum e_figure_corpse { FIGURE_CORPSE_TICKS = 128 };
 
+struct figure_static_params;
+
+struct figure_config_model {
+    const config_reflect::struct_info* own_params = nullptr;
+    const figure_static_params* (*read_script)() = nullptr;
+};
+
 struct figure_static_params {
     static figure_static_params dummy;
 
     e_figure_type ftype;
     pcstr name;
 
-    int8_t terrain_usage;
+    e_terrain_usage terrain_usage;
     animations_t animations;
     figure_sounds_t sounds;
-    uint16_t max_roam_length;
+    int max_roam_length;
     uint8_t speed_mult;
     metainfo meta;
     e_permission permission;
@@ -28,12 +35,12 @@ struct figure_static_params {
     bool is_predator;
     bool use_cart;
     e_figure_category category;
-    uint16_t max_damage;
-    int8_t attack_value;
-    int8_t defense_value;
+    int max_damage;
+    int attack_value;
+    int defense_value;
     int8_t missile_defense_value;
     int8_t missile_attack_value;
-    int8_t missile_delay;
+    int16_t missile_delay;
     int8_t missile_range;
     uint16_t corpse_time_delay;
     bool render_on_flat_tiles;
@@ -49,8 +56,10 @@ struct figure_static_params {
     static void set(e_figure_type, const figure_static_params &);
     static const figure_static_params &get(e_figure_type);
     static figure_static_params &ref(e_figure_type);
+    static figure_config_model& config_model(e_figure_type);
 
     void initialize();
+    void script_loaded();
 
     inline int first_img(const xstring &anim_key) const { return animations[anim_key].first_img(); }
 };

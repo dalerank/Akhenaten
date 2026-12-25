@@ -401,7 +401,7 @@ localization_po = [
   {key:"#TR_CONFIG_GOLDMINE_REDUCED_PRODUCTION", text:"Kopalnia złota: tempo pracy 1/10"}
   {key:"#TR_CONFIG_GOLDMINE_REDUCED_PRODUCTION_DESC", text:"Oryginał: praca w kopalni złota postępuje o jeden punkt na pracownika dziennie. Włączone: o jeden punkt na 10 pracowników dziennie (co najmniej 1), więc kopalnia produkuje około dziesięć razy wolniej."}
   {key:"#TR_CONFIG_INDUSTRY_REMAKE_RATES", text:"Warsztaty: 20-50 na cykl; kopalnie i kamieniołomy 2-3 razy wolniej"}
-  {key:"#TR_CONFIG_INDUSTRY_REMAKE_RATES_DESC", text:"Oryginał: każdy ukończony cykl daje 100 towarów, a kopalnie i kamieniołomy zyskują jeden punkt na pracownika dziennie. Włączone: garncarnie, cegielnie i producenci rydwanów dają 20 na cykl, producenci papirusu i browary 50; kopalnie miedzi i kamieniołomy pracują z połową szybkości, kopalnie diamentów z jedną trzecią."}
+  {key:"#TR_CONFIG_INDUSTRY_REMAKE_RATES_DESC", text:"Oryginał: każdy ukończony cykl daje 100 towarów, a kopalnie i kamieniołomy zyskują jeden punkt na pracownika dziennie. Włączone: garncarnie dają 40 na cykl, cegielnie i producenci rydwanów 20, producenci papirusu i browary 50; kopalnie miedzi i kamieniołomy pracują z połową szybkości, kopalnie diamentów z jedną trzecią."}
   {key:"#TR_CONFIG_NEW_TAX_COLLECTION_SYSTEM", text:"Nowy system poboru podatków"}
   {key:"#TR_CONFIG_NEW_TAX_COLLECTION_SYSTEM_DESC", text:"Oryginał: zebrane podatki co miesiąc trafiają prosto do skarbca. Włączone: każdy poborca zatrzymuje to, co zebrał, a gdy ma ponad 100 debenów, co miesiąc wysyła wózek z maksymalnie 400 debenami do obsadzonego pałacu; pieniądze trafiają do skarbca po dostarczeniu."}
   {key:"#TR_CONFIG_SMALL_HUT_NOT_CREATE_EMIGRANT", text:"Małe chaty nie tworzą emigrantów"}
@@ -1188,7 +1188,7 @@ localization_po = [
   {key: "#employees_needed", group:19, id:269}
   {key: "#must_be_over_cliffs", group:19, id:270}
   {key: "#entrance_on_clear_land", group:19, id:271}
-  {key: "#warning_shipwright_needed", group:19, id:316}
+  {key: "#warning_shipwright_needed", text:"Potrzebna jest stocznia, która zbuduje łodzie dla tej przystani"}
 
   {key: "#figure_none", group:64, id:0 }
   {key: "#figure_immigrant", group:64, id:1 }

@@ -6,6 +6,7 @@
 #include "mujs/jsvalue.h"
 
 #include <cstdio>
+#include <cstring>
 
 static int figure_params_this_type(js_State *J) {
     J->getproperty(J->toobject(0), js_intern("type"));
@@ -26,12 +27,32 @@ static const figure_static_params *figure_params_for_type(int type) {
     return &figure_static_params::get((e_figure_type)type);
 }
 
+static std::optional<bvariant> figure_own_number(const figure_static_params& params, int type, pcstr property) {
+    const config_reflect::struct_info* own = figure_static_params::config_model((e_figure_type)type).own_params;
+    if (!own) {
+        return {};
+    }
+    for (const config_reflect::field_info& field : own->fields) {
+        const bool is_unsigned = field.kind == config_reflect::kind_uint || field.kind == config_reflect::kind_bool;
+        if (
+          strcmp(field.name, property) || field.size > 4 || (field.kind != config_reflect::kind_int && !is_unsigned)) {
+            continue;
+        }
+        uint32_t bits = 0;
+        memcpy(&bits, (const uint8_t*)&params + field.offset, field.size);
+        const int unused_bits = 32 - field.size * 8;
+        return is_unsigned ? bvariant(bits) : bvariant((int32_t)(bits << unused_bits) >> unused_bits);
+    }
+    return {};
+}
+
 std::optional<bvariant> __figure_get_static_params_property(int type, pcstr property) {
     const figure_static_params *params = figure_params_for_type(type);
     if (!params) {
         return {};
     }
-    return archive_helper::get(*params, property, true);
+    const std::optional<bvariant> common = archive_helper::get(*params, property, true);
+    return common ? common : figure_own_number(*params, type, property);
 }
 ANK_FUNCTION_2(__figure_get_static_params_property)
 

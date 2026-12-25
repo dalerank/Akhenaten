@@ -5,6 +5,42 @@
 // BUILDING_MENU_FARMS; the next map click hit
 // `verify_no_crash(params.building_size > 0)` and left the UI stuck
 // ("No building model registered for type 2").
+// Enabling a building opens its menu category, whether its config is written in JS or in das.
+
+function menu_category_opens(type, category) {
+    building_menu_ctrl.set_all(false, false)
+    building_menu_ctrl.use_building(type, true)
+    return building_menu_ctrl.count_items(category) == 1 && !!building_menu_ctrl.enabled[category]
+}
+
+function check_menu_categories() {
+    var cases = [
+        { hint: 'temple',          type: BUILDING_TEMPLE_RA,         category: BUILDING_MENU_TEMPLES }
+        { hint: 'shrine',          type: BUILDING_SHRINE_RA,         category: BUILDING_MENU_SHRINES }
+        { hint: 'clay pit',        type: BUILDING_CLAY_PIT,          category: BUILDING_MENU_RAW_MATERIALS }
+        { hint: 'gold mine',       type: BUILDING_GOLD_MINE,         category: BUILDING_MENU_RAW_MATERIALS }
+        { hint: 'stone quarry',    type: BUILDING_STONE_QUARRY,      category: BUILDING_MENU_RAW_MATERIALS }
+        { hint: 'wood cutter',     type: BUILDING_WOOD_CUTTERS,      category: BUILDING_MENU_RAW_MATERIALS }
+        { hint: 'pottery',         type: BUILDING_POTTERY_WORKSHOP,  category: BUILDING_MENU_INDUSTRY }
+        { hint: 'barley farm',     type: BUILDING_BARLEY_FARM,       category: BUILDING_MENU_FARMS }
+        { hint: 'carpenter guild', type: BUILDING_CARPENTERS_GUILD,  category: BUILDING_MENU_CONSTURCTION_GUILDS }
+    ]
+    var failed = 0
+    for (var i = 0; i < cases.length; i++) {
+        if (!menu_category_opens(cases[i].type, cases[i].category)) {
+            __log_info_native('[test:menu_submenu_guard] FAIL: ' + cases[i].hint + ' does not open its category')
+            failed++
+        }
+    }
+    __log_marker('menu_submenu_guard:closed_categories=' + failed)
+}
+
+function check_workshop_advisors() {
+    var weaponsmith = city.get_building_params_by_type(BUILDING_WEAPONSMITH)
+    var ok = weaponsmith.info_advisor(0) == ADVISOR_LABOR && weaponsmith.info_advisor(1) == ADVISOR_MILITARY
+        && weaponsmith.info_advisor(2) == ADVISOR_NONE
+    __log_marker('menu_submenu_guard:workshop_advisors=' + (ok ? 1 : 0))
+}
 
 function run_test() {
     game_features.set('gameplay_enhanced_flood_basins', false)
@@ -44,6 +80,8 @@ function run_test() {
     var bid = test_building_place(BUILDING_WORK_CAMP, -1, -1)
     __log_marker('menu_submenu_guard:work_camp_placed=' + (bid ? 1 : 0))
 
+    check_menu_categories()
+    check_workshop_advisors()
     __test_signal_ready()
 }
 
@@ -52,6 +90,8 @@ function check_valid() {
         && __test_find_inlog('menu_submenu_guard:planner_after_direct_event=0')
         && __test_find_inlog('menu_submenu_guard:work_camp_placed=1')
         && __test_find_inlog('menu_submenu_guard:count_items_farms=0')
+        && __test_find_inlog('menu_submenu_guard:closed_categories=0')
+        && __test_find_inlog('menu_submenu_guard:workshop_advisors=1')
         && __test_find_inlog('menu_submenu_guard:next_index_type=' + BUILDING_WORK_CAMP)) {
         return true
     }

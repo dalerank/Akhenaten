@@ -41,19 +41,34 @@ namespace buildings {
             static typename T::preview planer_renderer;
 
             building_static_params::register_model(TYPE, static_params());
+            building_static_params::config_model(TYPE)
+              = {config_reflect::reflect<typename T::static_params>::template info<>(), &static_params(),
+                &read_script_params};
             building_planer_renderer::register_model(TYPE, planer_renderer);
             register_ctor(TYPE, &create);
+        }
+
+        static const void* read_script_params() {
+            static typename T::static_params params;
+            params = typename T::static_params{};
+            building_static_params& base = params;
+            if (!g_config_arch.r(CLSID, base)) {
+                return nullptr;
+            }
+            g_config_arch.r(CLSID, params);
+            base.initialize();
+            return &params;
         }
 
         static void static_params_load() {
             building_static_params &base = building_static_params::ref(TYPE);
 
             if (das_vm().has_building_config(TYPE)) {
-                base = building_static_params{};
+                static_params() = typename T::static_params{};
                 base.name = CLSID;
                 base.type = TYPE;
                 das_vm().building_config(TYPE, base);
-                base.script_loaded();
+                static_params().script_loaded();
             } else {
                 const bool loaded = g_config_arch.r(CLSID, base);
                 if (!loaded) {

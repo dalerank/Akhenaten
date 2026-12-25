@@ -52,18 +52,15 @@ struct predator_static_params : public figure_static_params {
     uint8_t herd_spawn_wait_range;
     uint8_t herd_spawn_wait_factor;
     uint8_t herd_new_animal_wait;
-    svector<uint32_t, 16> herd_allowed_terrain;
-    svector<uint32_t, 16> herd_blocked_terrain;
-    svector<uint32_t, 16> herd_special_terrain;
+    uint32_t herd_allowed_terrain;
+    uint32_t herd_blocked_terrain;
+    uint32_t herd_special_terrain;
 
     uint16_t raid_hunt_distance;
     uint8_t raid_chase_speed_mult;
     svector<e_figure_type, 32> raid_non_targets;
 
-    uint32_t allowed_mask;
-    uint32_t blocked_mask;
-    uint32_t special_mask;
-    void archive_load(archive arch);
+    void archive_init();
 };
 ANK_CONFIG_STRUCT(predator_static_params, reset_frame_on_walk, death_has_directions, rest_base_ticks, rest_random_ticks,
   arrival_rest_base_ticks, no_tile_wait_ticks, no_tile_wait_random_ticks, dying_ticks, chase_ticks_per_ring, hunt_delay,

@@ -36,9 +36,12 @@ Every line has `kind`, `day` (absolute day since the start) and `date` (`[year, 
 
 - `rule` — the governor job (`e_journal_rule`): `plan` (reference plan rows), `housing`, `districts`, `services`,
   `town`, `hamlets`, `workforce`, `food`, `farming`, `supply`, `works`, `keep_works`, `guard_works`, `income`,
-  `beauty`, `street`, `roads`, `camps`, `square`, `gods`, `health`, `requests`, `damage`, `repair`, `ruins`, `army`,
-  `defend`, `funds`, `labour`, `jobs`, `trade`, `mood`, `tax`, `wages`, `salary`, `festival`, `gifts`, `monument`,
-  `goal`, `other` (a placement outside any rule).
+  `beauty`, `shrines`, `architects` (an architect post for the targets the architect coverage grid leaves uncovered;
+  `why` has `uncovered` and `pending`, targets next to a post placed less than `grace_days` ago or without workers;
+  `out` is `waiting` while no target needs a post),
+  `street`, `roads`, `camps`, `square`, `gods`, `health`, `requests`, `damage`, `repair`, `ruins`, `army`, `defend`,
+  `funds`, `labour`, `jobs`, `trade`, `mood`, `tax`, `wages`, `salary`, `festival`, `gifts`, `monument`, `goal`,
+  `other` (a placement outside any rule).
 - `want` — building type (lower case, without `BUILDING_`; a vacant lot is `house_crude_hut`, the enum alias) for placements; `act` — the action name for decisions
   that change a setting (tax, wages, trade, army orders...).
 - `out` — `e_journal_outcome`: `placed`, `done`, `no_site`, `no_road`, `no_funds`, `no_labour` (hire reserve),

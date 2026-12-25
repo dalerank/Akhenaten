@@ -21,9 +21,9 @@ function test293_pos_matches_og(anim_key, base_offset) {
     if (!base || base.height <= 0) {
         return 'skip'
     }
-    var a = building_well.animations[anim_key]
-    var px = (a.pos.x !== undefined) ? a.pos.x : a.pos[0]
-    var py = (a.pos.y !== undefined) ? a.pos.y : a.pos[1]
+    var pos = __test_building_anim_pos(BUILDING_WELL, anim_key)
+    var px = pos.x
+    var py = pos.y
     var ox = base.animation_offset_x
     var oy = base.animation_offset_y - base.height + 30
     if (px != ox || py != oy) {

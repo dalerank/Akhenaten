@@ -10,7 +10,6 @@
 #include "building/building_house.h"
 #include "building/building_type.h"
 #include "grid/grid.h"
-#include "core/calc.h"
 #include "core/log.h"
 #include "game/game_events.h"
 #include "building/building.h"
@@ -122,21 +121,7 @@ int __city_get_mansion_id() {
 ANK_FUNCTION(__city_get_mansion_id);
 
 bool __city_palace_allows_tax_collectors() {
-    const int palace_id = city_building_stats().get_palace_id();
-    if (palace_id <= 0) {
-        return false;
-    }
-    building *palace = building_get(palace_id);
-    if (!palace || !palace->is_valid()) {
-        return false;
-    }
-    // OG spawn_tax_collector: palace_pct = workers / model laborers; spawn only if > 0.
-    const int laborers = (int)palace->max_workers;
-    const int workers = (int)palace->num_workers;
-    if (laborers <= 0) {
-        return workers > 0;
-    }
-    return calc_percentage(workers, laborers) > 0;
+    return city_building_stats().palace_sends_tax_collectors();
 }
 ANK_FUNCTION(__city_palace_allows_tax_collectors);
 
@@ -144,12 +129,6 @@ int __city_count_total_buildings(int btype) {
     return city_building_stats().count_total((e_building_type)btype);
 }
 ANK_FUNCTION_1(__city_count_total_buildings);
-
-bool __city_building_is_temple(int bid) {
-    building *b = building_get(bid);
-    return b && b->is_temple();
-}
-ANK_FUNCTION_1(__city_building_is_temple);
 
 void __city_set_advisor_available(int advisor, int available) {
     city_advisors().set_advisor_available((e_advisor)advisor, (e_availability)available);
@@ -176,39 +155,6 @@ bool __city_building_is_tax_collector(int bid) {
     return b && b->is_tax_collector();
 }
 ANK_FUNCTION_1(__city_building_is_tax_collector)
-
-int __city_get_random_building_id() {
-    hvector<building_id, 128> buildings;
-    buildings_valid_do([&] (building &b) {
-        if (b.is_valid()) {
-            buildings.push_back(b.id);
-        }
-    });
-
-    if (buildings.empty()) {
-        return 0;
-    }
-
-    return buildings[rand() % buildings.size()];
-}
-ANK_FUNCTION(__city_get_random_building_id)
-
-int __city_get_random_house_id() {
-    hvector<building_id, 128> houses;
-    buildings_valid_do([&] (building &b) {
-        auto house = b.dcast_house();
-        if (house && house->house_population() > 0) {
-            houses.push_back(b.id);
-        }
-    });
-
-    if (houses.empty()) {
-        return 0;
-    }
-
-    return houses[rand() % houses.size()];
-}
-ANK_FUNCTION(__city_get_random_house_id)
 
 int __building_at(int x, int y) {
     return map_building_at(tile2i(x, y));
@@ -262,8 +208,3 @@ hvector<building_id, 64> __city_find_manageable_industry(tile2i tile, int size, 
     return city_buildings().find_manageable_industry_in_radius(tile, size, radius);
 }
 ANK_FUNCTION_3(__city_find_manageable_industry)
-
-bool __city_has_high_fire_risk() {
-    return city_building_stats().has_high_fire_risk;
-}
-ANK_FUNCTION(__city_has_high_fire_risk)

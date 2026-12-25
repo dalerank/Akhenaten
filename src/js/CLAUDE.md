@@ -56,4 +56,5 @@ Ghost preview for buildings is increasingly implemented in JS
   wrappers around a single existing C++ draw function.
 - Call `draw_ghost` (parent) before `draw_from_below` / `draw_ghost_overlay` (subcommands).
 
-Reference implementation: `src/scripts/building/farm.js` (`building_farm_ghost_preview`).
+Reference implementation: `src/scripts/building/fort.js` (`building_fort_ghost_preview`); in das
+`src/scripts/das/buildings/farm.das` (`ghost_preview`).

@@ -34,18 +34,6 @@ void building_mortuary::update_month() {
 
     // Reset monthly counter
     data.residents_served_this_month = 0;
-
-    if (game_features::gameplay_change_mortuary_linen_upkeep.to_bool() && num_workers() > 0 && has_road_access()) {
-        const auto &params = current_params();
-        if (params.monthly_linen_consumption > 0) {
-            int pct_workers = worker_percentage();
-            int consumption = calc_adjust_with_percentage<int>(params.monthly_linen_consumption, pct_workers);
-
-            int available = base.stored_amount(RESOURCE_LINEN);
-            int to_consume = std::min<int>(available, consumption);
-            consume_resource(RESOURCE_LINEN, to_consume);
-        }
-    }
 }
 
 void building_mortuary::update_year() {

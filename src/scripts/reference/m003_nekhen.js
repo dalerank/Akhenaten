@@ -12,6 +12,15 @@ reference_mission3 {
         collapse_cover_radius: 5
         place_radius: 8
         site: {
+            architects: {
+                by_coverage: 1
+                risk_budget: 400
+                min_risk: 6
+                cluster_reach: 4
+                place_radius: 4
+                tries: 3
+                grace_days: 30
+            }
             shrines: {
                 coverage_next_to: 4
                 coverage_falloff: -1

@@ -1,7 +1,9 @@
 #include "building/building.h"
 #include "building/building_static_params.h"
 #include "building/building_type.h"
+#include "city/constants.h"
 #include "core/profiler.h"
+#include "das/das_vm.h"
 #include "grid/building.h"
 #include "js/js_game.h"
 #include "js/js.h"
@@ -59,6 +61,11 @@ int __building_static_first_img(int type, xstring anim_key) {
 }
 ANK_FUNCTION_2(__building_static_first_img)
 
+bool __building_has_das_config(int type) {
+    return type > BUILDING_NONE && type < BUILDING_MAX && das_vm().has_building_config((e_building_type)type);
+}
+ANK_FUNCTION_1(__building_has_das_config)
+
 static js_Object *g_building_params_proto = nullptr;
 
 static void building_params_proto___property_getter(js_State *J) {
@@ -84,6 +91,35 @@ static void building_params_proto_first_img(js_State *J) {
     J->push(building_static_first_img_for_type(type, anim_key));
 }
 
+static void building_params_proto_flag(js_State* J) {
+    const building_static_params* params = building_params_for_type(building_params_this_type(J));
+    const auto flag = params ? archive_helper::get(params->flags, J->to<xstring>(1), true) : std::optional<bvariant>{};
+    J->push(flag && flag->as_bool());
+}
+
+static void building_params_proto_need(js_State* J) {
+    const building_static_params* params = building_params_for_type(building_params_this_type(J));
+    const auto need = params ? archive_helper::get(params->needs, J->to<xstring>(1), true) : std::optional<bvariant>{};
+    J->push(need && need->as_bool());
+}
+
+static void building_params_proto___unique_building(js_State* J) {
+    const building_static_params* params = building_params_for_type(building_params_this_type(J));
+    J->push(params && params->planner_update_rule.unique_building);
+}
+
+static void building_params_proto___meta_text_id(js_State* J) {
+    const building_static_params* params = building_params_for_type(building_params_this_type(J));
+    J->push(params ? (int)params->meta.text_id : 0);
+}
+
+static void building_params_proto_info_advisor(js_State* J) {
+    const building_static_params* params = building_params_for_type(building_params_this_type(J));
+    const int slot = js_tointeger(J, 1);
+    const bool known = params && slot >= 0 && slot < (int)params->info_advisors.size();
+    J->push(known ? (int)params->info_advisors[slot] : (int)ADVISOR_NONE);
+}
+
 static void building_params_proto_toString(js_State *J) {
     char buf[64];
     snprintf(buf, sizeof buf, "BuildingParams(type=%d)", building_params_this_type(J));
@@ -103,6 +139,11 @@ void js_register_building_params(js_State *J) {
 
     jsB_propf(J, js_intern("BuildingParams.prototype.__property_getter"), building_params_proto___property_getter, 1);
     jsB_propf(J, js_intern("BuildingParams.prototype.__cost"), building_params_proto___cost, 0);
+    jsB_propf(J, js_intern("BuildingParams.prototype.flag"), building_params_proto_flag, 1);
+    jsB_propf(J, js_intern("BuildingParams.prototype.need"), building_params_proto_need, 1);
+    jsB_propf(J, js_intern("BuildingParams.prototype.__unique_building"), building_params_proto___unique_building, 0);
+    jsB_propf(J, js_intern("BuildingParams.prototype.__meta_text_id"), building_params_proto___meta_text_id, 0);
+    jsB_propf(J, js_intern("BuildingParams.prototype.info_advisor"), building_params_proto_info_advisor, 1);
     jsB_propf(J, js_intern("BuildingParams.prototype.first_img"), building_params_proto_first_img, 1);
     jsB_propf(J, js_intern("BuildingParams.prototype.toString"), building_params_proto_toString, 0);
 

@@ -8,7 +8,11 @@ enum e_law_walker_action {
     ACTION_72_LAW_WALKER_ROAMING = 72,
     ACTION_73_LAW_WALKER_RETURNING = 73,
     ACTION_76_LAW_WALKER_CHASE = 76,
+
+    ACTION_77_LAW_WALKER_MAX
 };
+using e_law_walker_action_tokens_t
+  = token_holder<e_law_walker_action, ACTION_70_LAW_WALKER_CREATED, ACTION_77_LAW_WALKER_MAX>;
 
 enum e_law_walker_limits {
     LAW_WALKER_ANIMATION_FRAMES = 12,

@@ -495,6 +495,12 @@ static int __test_formation_layout_position(int layout, int index) {
 }
 ANK_FUNCTION_2(__test_formation_layout_position);
 
+static int __test_formation_figure_position(int type, int layout, int index) {
+    const tile2i p = formation_layout_position_for_figure((e_figure_type)type, layout, index);
+    return (p.x() << 16) | (p.y() & 0xffff);
+}
+ANK_FUNCTION_3(__test_formation_figure_position);
+
 static int __test_figure_max_damage(int fid) {
     figure* f = figure_get(fid);
     return (f && f->id > 0) ? f->max_damage() : -1;

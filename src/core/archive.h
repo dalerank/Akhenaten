@@ -24,6 +24,10 @@
 struct animation_t;
 struct token;
 
+namespace archive_check {
+    void forget(const void* object, size_t size);
+} // namespace archive_check
+
 struct archive {
     void *state = nullptr;
     inline archive(void *_vm) : state(_vm) {}
@@ -141,6 +145,7 @@ struct archive {
         v.clear();
         this->r_objects(name, [&] (pcstr key, archive arch) {
             auto &itemv = v[key];
+            archive_check::forget(&itemv, sizeof(itemv));
             arch.r(itemv);
             itemv.key = key;
         });
@@ -148,8 +153,10 @@ struct archive {
 
     template<typename N, typename T>
     inline bool insert(pcstr name, std::unordered_map<N, T> &v) {
-        this->r_objects(name, [&] (pcstr key, archive arch) {
-            T itemv{}; arch.r(itemv);
+        this->r_objects(name, [&](pcstr key, archive arch) {
+            T itemv{};
+            archive_check::forget(&itemv, sizeof(itemv));
+            arch.r(itemv);
             v.insert({ key, itemv });
         });
         return true;
@@ -346,6 +353,7 @@ protected:
 
             if (isobject(-1)) {
                 arr.push_back(value_type());
+                archive_check::forget(&arr.back(), sizeof(value_type));
                 read_func(state, arr.back());
             }
 
@@ -460,8 +468,10 @@ struct g_archive : public archive {
     template<typename T>
     inline bool r(pcstr name, std::unordered_set<T>& v) {
         v.clear();
-        this->r_array(name, [&] (archive arch) {
-            T itemv{}; arch.r(itemv);
+        this->r_array(name, [&](archive arch) {
+            T itemv{};
+            archive_check::forget(&itemv, sizeof(itemv));
+            arch.r(itemv);
             v.insert(itemv);
         });
         return true;
@@ -469,8 +479,10 @@ struct g_archive : public archive {
 
     template<typename T>
     inline bool insert(pcstr name, std::unordered_set<T> &v) {
-        this->r_array(name, [&] (archive arch) {
-            T itemv{}; arch.r(itemv);
+        this->r_array(name, [&](archive arch) {
+            T itemv{};
+            archive_check::forget(&itemv, sizeof(itemv));
+            arch.r(itemv);
             v.insert(itemv);
         });
         return true;
@@ -484,6 +496,7 @@ struct g_archive : public archive {
         if (isarray(-1)) {
             r_array_impl([&] (void* arch_state) {
                 T itemv{};
+                archive_check::forget(&itemv, sizeof(itemv));
                 archive arch(arch_state);
                 arch.r(itemv);
                 v[itemv.key] = itemv;
@@ -493,6 +506,7 @@ struct g_archive : public archive {
             this->r_objects(name, [&] (xstring key, archive arch) {
                 auto &itemv = v[key];
                 itemv.key = key;
+                archive_check::forget(&itemv, sizeof(itemv));
                 arch.r(itemv);
             });
         } else {
@@ -511,6 +525,7 @@ struct g_archive : public archive {
         if (isarray(-1)) {
             r_array_impl([&] (void* arch_state) {
                 T itemv{};
+                archive_check::forget(&itemv, sizeof(itemv));
                 archive arch(arch_state);
                 arch.r(itemv);
                 verify_no_crash(!itemv.key.empty());
@@ -522,6 +537,7 @@ struct g_archive : public archive {
             this->r_objects(name, [&] (xstring key, archive arch) {
                 auto &itemv = v[str_hash(key)];
                 itemv.key = key;
+                archive_check::forget(&itemv, sizeof(itemv));
                 arch.r(itemv);
             });
         } else {
@@ -1042,9 +1058,17 @@ namespace archive_helper {                                                      
         verify_no_crash_var(ok, "Variable not exist in config: %s", name); \
     }
 
-#define ANK_CONFIG_ARRAY_VARIABLE(a, name) \
-    ANK_DECLARE_CONFIG_ITERATOR(config_load_ ## a); \
-    void config_load_ ## a() { a.archive_unload(); g_config_arch.r_array(name, [] (archive arch) { auto &it = a.emplace_back(); a.archive_load(it, arch); }); a.archive_init(); }
+#define ANK_CONFIG_ARRAY_VARIABLE(a, name)             \
+    ANK_DECLARE_CONFIG_ITERATOR(config_load_##a);      \
+    void config_load_##a() {                           \
+        a.archive_unload();                            \
+        g_config_arch.r_array(name, [](archive arch) { \
+            auto& it = a.emplace_back();               \
+            archive_check::forget(&it, sizeof(it));    \
+            a.archive_load(it, arch);                  \
+        });                                            \
+        a.archive_init();                              \
+    }
 
 #define ANK_CONFIG_OBJECTS_VARIABLE(a, name) \
     ANK_DECLARE_CONFIG_ITERATOR(config_load_ ## a); \
@@ -1173,6 +1197,7 @@ inline bool archive::r_stable_array_impl(pcstr name, T &arr) {
                 getindex(-1, i);
                 if (isobject(-1)) {
                     value_type item = value_type();
+                    archive_check::forget(&item, sizeof(item));
                     archive_helper::reader(*this, item);
                     const size_t slot = std::hash<value_type>()(item);
                     if (slot < arr.size()) {
@@ -1214,6 +1239,7 @@ inline bool archive::r_vector_impl(pcstr name, T &v, int max_size) {
             } else {
                 if (isobject(-1)) {
                     value_type item = value_type();
+                    archive_check::forget(&item, sizeof(item));
                     archive_helper::reader(archive(state), item);
                     v.push_back(std::move(item));
                 }

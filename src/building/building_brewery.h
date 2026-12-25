@@ -15,7 +15,6 @@ public:
     virtual int stored_amount(e_resource r) const override;
     virtual void update_preproduction() override;
     virtual void update_production() override;
-    virtual void start_production() override;
     virtual void production_started() override;
     virtual void on_create(int orientation) override;
 

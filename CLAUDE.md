@@ -104,8 +104,9 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 --screenshot-dir PATH directory for screenshots (created if missing; default: working dir)
 --das-run PATH        compile the das file, run its main() : int, log and exit with it
                       (the das smokes are tests/das/*.das, run from the repository root)
---config-compare NAME compare a building's das config with its JS config (NAME = building_x or all), log the
-                      differences, exit with the number of buildings that differ (for moving configs to das)
+--config-compare NAME compare the das config of a building or figure with its JS config (NAME = building_x, figure_x
+                      or all), log the differences, exit with the number of configs that differ (for moving configs
+                      to das)
 --governor-report FILE [FILE2]  summarise a governor journal (<user-dir>/governor/*.jsonl) and, with a second
                       journal, show where the two runs diverge; prints to stdout and exits
 --logjsfiles          log which JS files are opened

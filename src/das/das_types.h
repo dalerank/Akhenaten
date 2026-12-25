@@ -5,12 +5,17 @@
 
 #include "building/building.h"
 #include "city/city_finance.h"
+#include "core/point.h"
 #include "das/das_vm.h"
 #include "figure/figure.h"
+#include "game/resource.h"
+#include "game/simulation_time.h"
 
 #include <array>
+#include <string>
 #include <vector>
 
+MAKE_TYPE_FACTORY(Tile, tile2i);
 MAKE_TYPE_FACTORY(Figure, figure);
 MAKE_TYPE_FACTORY(Building, building);
 
@@ -26,12 +31,26 @@ DAS_BASE_BIND_ENUM_FACTORY(e_building_slot, "BuildingSlot")
 DAS_BASE_BIND_ENUM_CAST(e_building_slot, "BuildingSlot")
 DAS_BASE_BIND_ENUM_FACTORY(e_finance_request_type, "FinanceRequestType")
 DAS_BASE_BIND_ENUM_CAST(e_finance_request_type, "FinanceRequestType")
+DAS_BASE_BIND_ENUM_FACTORY(e_resource, "Resource")
+DAS_BASE_BIND_ENUM_CAST(e_resource, "Resource")
+DAS_BASE_BIND_ENUM_FACTORY(e_month, "Month")
+DAS_BASE_BIND_ENUM_CAST(e_month, "Month")
 
 struct das_hook_spec {
     pcstr name;
     int int_args;
     pcstr arg_handle = nullptr;
     bool returns_int = false;
+
+    static das::string int_arg_name(int index) { return index ? "value" + std::to_string(index + 1) : "value"; }
+
+    das::string int_args_text() const {
+        das::string text;
+        for (int i = 0; i < int_args; i++) {
+            text += (i ? "; " : "") + int_arg_name(i) + " : int";
+        }
+        return text;
+    }
 };
 
 extern const std::array<das_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs;
@@ -53,6 +72,7 @@ struct das_es_kind {
     pcstr root_struct;
 
     int type_by_name(const das::string& name) const;
+    das::string arg_handle(const das_hook_spec& spec, int type) const;
 };
 
 extern const das_es_kind das_figure_es;
@@ -73,4 +93,15 @@ private:
 
 void das_bind_enums(das::Module& module);
 das::EnumerationPtr das_enum_for(const std::type_info& type);
+das::string das_config_type_name(pcstr cpp_name);
 void das_bind_config(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_city_state(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_console(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_gatherers(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_civic(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_houses(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_docks(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_farms(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_roads(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_walkers(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib);

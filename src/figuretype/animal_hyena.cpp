@@ -435,7 +435,6 @@ void figure_hyena::update_animation() {
             break;
 
         case ACTION_18_HYENA_REST:
-            // figures.js eating = OG HYENA_REST sprites.
             anim_key = animkeys().eating;
             break;
 

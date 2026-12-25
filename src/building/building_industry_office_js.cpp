@@ -11,12 +11,6 @@ bool __building_industry_office_is_active(int bid) {
 }
 ANK_FUNCTION_1(__building_industry_office_is_active)
 
-int __building_industry_office_radius(int bid) {
-    auto *office = building_get_ex<building_industry_office>(bid);
-    return office ? office->management_radius() : 0;
-}
-ANK_FUNCTION_1(__building_industry_office_radius)
-
 hvector<building_id, 64> __building_industry_office_managed_ids(int bid) {
     hvector<building_id, 64> empty;
     auto *office = building_get_ex<building_industry_office>(bid);

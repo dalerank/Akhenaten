@@ -6,6 +6,7 @@
 
 #include "building/building_temple_complex.h"
 #include "city/city.h"
+#include "city/city_health.h"
 #include "city/city_taxes.h"
 #include "city/city_temple_complexes.h"
 #include "city/city_warnings.h"
@@ -269,11 +270,12 @@ const model_house &building_house::get_model(int level) {
     return params.model;
 }
 
-void building_house::create_vacant_lot(tile2i tile, int image_id) {
+building* building_house::create_vacant_lot(tile2i tile, int image_id) {
     building* b = city_buildings().create(BUILDING_HOUSE_VACANT_LOT, tile, 0);
 
     b->distance_from_entry = 0;
     map_building_tiles_add(b->id, b->tile, 1, image_id, TERRAIN_BUILDING);
+    return b;
 }
 
 void building_house::consume_food_weekly() {
@@ -281,7 +283,9 @@ void building_house::consume_food_weekly() {
         return;
     }
 
-    es(__func__);
+    if (!das_hook(DAS_BUILDING_CONSUME_FOOD_WEEKLY)) {
+        es(__func__);
+    }
 }
 
 // OG house_evolve.c house_consume_goods (days 0 and 7): a house bigger than 1x1 uses 4x the model's amounts, and
@@ -469,7 +473,8 @@ void building_house::change_to_vacant_lot() {
             if (dx == 0 && dy == 0) {
                 continue;
             }
-            building_house::create_vacant_lot(base.tile.shifted(dx, dy), vacant_lot_id);
+            building* lot = building_house::create_vacant_lot(base.tile.shifted(dx, dy), vacant_lot_id);
+            city_health().start_house_risks(*lot);
         }
     }
 }
@@ -578,11 +583,6 @@ e_house_progress building_house::check_requirements(house_demands* demands) {
     auto &d = runtime_data();
     const model_house& model = this->model();
 
-    // If house is unreachable beyond threshold, it should devolve
-    if (d.unreachable_ticks >= model.unreachable_ticks_devolve_threshold) {
-        return e_house_decay;
-    }
-
     // If house requires food and has been without food for too long, it should devolve
     if (model.food_types > 0 && model.days_without_food_devolve_threshold > 0) {
         if (d.days_without_food >= model.days_without_food_devolve_threshold) {
@@ -594,21 +594,7 @@ e_house_progress building_house::check_requirements(house_demands* demands) {
     if (!has_required_goods_and_services(0, demands)) { // check if it will devolve to previous step
         status = e_house_decay;
     } else if (status == e_house_evolve) { // check if it can evolve to the next step
-        // House cannot evolve if it's unreachable beyond threshold
-        // If threshold is 0, any unreachable state blocks evolution
-        if (model.unreachable_ticks_block_evolve_threshold == 0) {
-            if (d.unreachable_ticks > 0) {
-                status = e_house_none;
-            } else {
-                status = has_required_goods_and_services(1, demands);
-            }
-        } else {
-            if (d.unreachable_ticks >= model.unreachable_ticks_block_evolve_threshold) {
-                status = e_house_none;
-            } else {
-                status = has_required_goods_and_services(1, demands);
-            }
-        }
+        status = has_required_goods_and_services(1, demands);
 
         // House cannot evolve if it's been without food (only for houses that require food)
         if (model.food_types > 0 && d.days_without_food > 0) {
@@ -1002,6 +988,7 @@ e_house_progress building_house::check_evolve_desirability() {
 
 static void create_house_tile(e_building_type type, tile2i tile, int image_id, int population, xspan<int> inventory, xspan<int> foods) {
     auto house = city_buildings().create(type, tile, 0)->dcast_house();
+    city_health().start_house_risks(house->base);
 
     auto &housed = house->runtime_data();
     housed.population = population;

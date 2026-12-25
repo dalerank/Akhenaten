@@ -51,7 +51,6 @@ public:
     empire_city_handle trader_city();
     bool is_trade_accepted(e_resource r) const;
     void toggle_good_accepted(e_resource r);
-    int count_idle_dockers() const;
     /** Count goods from empire lists that this dock accepts (unweighted). */
     int count_matching_goods(const resource_list &importable, const resource_list &exportable) const;
     /**

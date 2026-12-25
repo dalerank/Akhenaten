@@ -1,6 +1,7 @@
 #include "building/building_das.h"
 
 #include "building/building.h"
+#include "building/building_entertainment.h"
 #include "building/building_impl.h"
 #include "building/building_industry.h"
 #include "building/building_model.h"
@@ -28,6 +29,17 @@ namespace {
     building_impl* create_industry(e_building_type, building& b) {
         return b.acquire_impl<building_industry>();
     }
+
+    building_impl* create_entertainment(e_building_type, building& b) {
+        return b.acquire_impl<building_entertainment>();
+    }
+
+    buildings::create_building_function_cb* ctor_of(pcstr base) {
+        if (!strcmp(base, "Industry")) {
+            return &create_industry;
+        }
+        return strcmp(base, "Entertainment") ? &create : &create_entertainment;
+    }
 } // namespace
 
 void building_das_register_models() {
@@ -48,8 +60,7 @@ void building_das_register_models() {
 
         building_static_params::register_model(type, model->params);
         building_planer_renderer::register_model(type, planer);
-        const bool industry = !strcmp(das_vm().building_base(type), "Industry");
-        buildings::register_ctor(type, industry ? &create_industry : &create);
+        buildings::register_ctor(type, ctor_of(das_vm().building_base(type)));
         logs::info("[das] building %s registered", model->name.c_str());
         models[i] = std::move(model);
     }

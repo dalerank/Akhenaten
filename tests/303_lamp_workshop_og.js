@@ -22,12 +22,12 @@ function test303_fail(msg) {
     __test_signal_ready()
 }
 
-function test303_same(a, b) {
-    if (a.length != b.length) {
-        return false
-    }
-    for (var i = 0; i < a.length; i++) {
-        if (a[i] != b[i]) {
+function test303_same(field, values) {
+    for (var d = 0; d < 5; d++) {
+        var expected = values[Math.min(d, values.length - 1)]
+        var got = __test_building_dcy(BUILDING_LAMP_WORKSHOP, field, d)
+        if (got != expected) {
+            test303_fail('model row: ' + field + '[' + d + '] expected ' + expected + ' got ' + got)
             return false
         }
     }
@@ -78,11 +78,8 @@ function test303_reload() {
 }
 
 function test303_check_model() {
-    var cfg = building_lamp_workshop
-    if (!test303_same(cfg.cost, [20, 80, 100, 120, 150]) || !test303_same(cfg.fire_risk, [4, 15, 20, 24, 30])
-        || !test303_same(cfg.damage_risk, [0]) || !test303_same(cfg.laborers, [12])) {
-        test303_fail('model row: cost=' + cfg.cost + ' fire=' + cfg.fire_risk + ' damage=' + cfg.damage_risk
-            + ' laborers=' + cfg.laborers)
+    if (!test303_same('cost', [20, 80, 100, 120, 150]) || !test303_same('fire_risk', [4, 15, 20, 24, 30])
+        || !test303_same('damage_risk', [0]) || !test303_same('laborers', [12])) {
         return false
     }
     if (__building_static_building_size(BUILDING_LAMP_WORKSHOP) != 2

@@ -61,12 +61,12 @@ struct ClayPit : Industry {
         if (b.destroy_reason == DestroyReason.flooded) {
             return
         }
-        var best_tile = int2(-1, -1)
+        var best_tile = Tile()
         var best_clay = 0
         for (dy in range(b.size)) {
             for (dx in range(b.size)) {
                 let tile = b.tile + int2(dx, dy)
-                let clay = map_clay(tile)
+                let clay = tile.clay()
                 if (clay > best_clay) {
                     best_tile = tile
                     best_clay = clay
@@ -80,7 +80,7 @@ struct ClayPit : Industry {
         b.base_update_production()
         let delta = b.progress - progress
         if (delta > 0) {
-            map_clay_deplete(best_tile, delta)
+            best_tile.deplete_clay(delta)
         }
     }
 

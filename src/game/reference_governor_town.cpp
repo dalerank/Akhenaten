@@ -47,6 +47,17 @@ void reference_governor_t::check_income(reference_playthrough_t& ref) {
         }
         const e_building_type palace = governor_income_t::missing_palace(type);
         if (palace != BUILDING_NONE) {
+            const tile2i source
+              = _rules.income.palace_radius && _districts.planned() ? income.site(type, homes) : tile2i::invalid;
+            if (source.valid()) {
+                const placement_t wish{
+                  palace, source, _rules.income.palace_radius, _rules.works.source_radius, _rules.town.link_cost};
+                const int bid = place_linked(ref, wish);
+                _next_income_day = _day + (bid ? 1 : _rules.site.retry_days);
+                report(ref, "income", "%s %s near %d,%d", bid ? "placed" : "no_site",
+                  e_building_type_tokens.name(palace), source.x(), source.y());
+                return;
+            }
             build_site(ref, palace, homes, _rules.site.housing_radius, _next_income_day, 1);
             return;
         }

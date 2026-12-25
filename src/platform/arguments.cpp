@@ -224,8 +224,9 @@ ANK_REGISTER_STRING_ARGUMENT_HANDLER("--screenshot-dir", "screenshot_dir", "Opti
 ANK_REGISTER_STRING_ARGUMENT_HANDLER("--das-run", "das_run", "Option --das-run must be followed by a .das file path",
   "--das-run PATH", "compile the das file, run its main() : int, log the result and exit with it");
 ANK_REGISTER_STRING_ARGUMENT_HANDLER("--config-compare", "config_compare",
-  "Option --config-compare must be followed by a building config name or all", "--config-compare NAME",
-  "compare a building's das config with its JS config (NAME = building_x or all), log the differences and exit");
+  "Option --config-compare must be followed by a building or figure config name or all", "--config-compare NAME",
+  "compare the das config of a building or figure with its JS config (NAME = building_x, figure_x or all), log the "
+  "differences and exit");
 
 // Register argument handler for --display-scale
 std::optional<arguments::argument_result> handle_display_scale(int argc, char **argv, int current_index) {

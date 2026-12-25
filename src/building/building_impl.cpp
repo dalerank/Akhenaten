@@ -441,11 +441,6 @@ void building_impl::draw_overlay_anims(painter& ctx, vec2i point, color color_ma
     }
 }
 
-void building_impl::draw_usable_paths(painter &ctx) {
-    (void)ctx;
-    es(__func__);
-}
-
 bool building_impl::is_enemies_nearby() const {
     if (city_figures().total_invading_enemies() > 0) {
         if (map_enemy_strength_get(base.tile) > 0) {
@@ -558,15 +553,27 @@ void building_impl::store_resource(e_resource r, int16_t amount) {
     base.store_resource(r, amount);
 }
 
+void building_impl::base_add_resource(e_resource resource, int amount, figure_id fid) {
+    es_t(add_resource_ev{id(), (int)resource, amount, (int)fid}, "add_resource");
+}
+
 bool building_impl::add_resource(e_resource resource, int amount, figure_id fid) {
+    auto accept = [&] {
+        if (!das_hook(DAS_BUILDING_ADD_RESOURCE, (int)resource, amount)) {
+            base_add_resource(resource, amount, fid);
+        }
+    };
+
     if (resource == RESOURCE_GOLD) {
         base.deben_storage = 0;
-        es_t(add_resource_ev{id(), (int)resource, amount, (int)fid}, __func__);
+        if (!das_hook(DAS_BUILDING_ADD_GOLD, amount, fid)) {
+            accept();
+        }
         return std::exchange(base.deben_storage, 0) > 0;
     }
 
     const int before = stored_amount(resource);
-    es_t(add_resource_ev{ id(), (int)resource, amount, (int)fid }, __func__);
+    accept();
     return stored_amount(resource) != before;
 }
 
@@ -676,8 +683,8 @@ int building_impl::get_fire_risk(int value) const {
     return building_impl::base_fire_risk(value);
 }
 
-bool building_impl::das_hook(e_das_building_hook hook, int arg) {
-    return das_vm().building_call(hook, base, arg);
+bool building_impl::das_hook(e_das_building_hook hook, int arg, int arg2) {
+    return das_vm().building_call(hook, base, arg, arg2);
 }
 
 void building_impl::es(pcstr es_name) const {
@@ -756,7 +763,13 @@ tile2i building_impl::access_tile() const {
     return base.road_access;
 }
 
-void building_impl::highlight_waypoints() { // highlight the 4 routing tiles for roams from this building
+void building_impl::highlight_waypoints() {
+    if (!das_hook(DAS_BUILDING_HIGHLIGHT_WAYPOINTS)) {
+        building_impl::base_highlight_waypoints();
+    }
+}
+
+void building_impl::base_highlight_waypoints() { // highlight the 4 routing tiles for roams from this building
     map_clear_highlights();
     if (has_road_access()) {
         map_highlight_set(base.road_access, HIGHLIGHT_RED);
@@ -795,7 +808,7 @@ void building_impl::highlight_waypoints() { // highlight the 4 routing tiles for
         map_highlight_set(road_tile, HIGHLIGHT_BLUE);
     }
 
-    es(__func__);
+    es("highlight_waypoints");
 }
 
 void building_impl::on_tick(bool refresh_only) {

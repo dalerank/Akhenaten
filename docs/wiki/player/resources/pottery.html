@@ -147,28 +147,45 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>Workshop config — <span class="file-ref">src/scripts/building/pottery.js</span></summary>
+          <summary>Workshop config — <span class="file-ref">src/scripts/das/buildings/pottery_workshop.das</span></summary>
           <div class="details-body">
             <p>The Potter workshop declares its clay&#8594;pottery conversion and production rate:</p>
-<pre><span class="kw">building_pottery</span> {
-  <span class="kw">input</span>  { resource : <span class="kw">RESOURCE_CLAY</span> }
-  <span class="kw">output</span> { resource : <span class="kw">RESOURCE_POTTERY</span> }
-  <span class="kw">production_rate</span> : <span class="num">20</span>
-  <span class="kw">labor_category</span> : <span class="kw">LABOR_CATEGORY_INDUSTRY_COMMERCE</span>
-  <span class="kw">building_size</span> : <span class="num">2</span>
-  <span class="kw">laborers</span>[<span class="num">12</span>]
-  <span class="kw">flags</span> { is_workshop: <span class="kw">true</span>, is_industry: <span class="kw">true</span> }
-}</pre>
-            <p>The same file's <code>on_place_checks</code> handler raises the <code>#building_needs_clay</code> warning when no clay industry is active and no clay is stored, plus the trade-route reminders when clay must be imported.</p>
+<pre>    function config(var p : building_static_params) {
+        self.workshop_config(p)
+        with (p) {
+            animations.preview = Anim(pos = int2(-1, -1), pack = Pack.general, id = 125)
+            animations.base = Anim(pos = int2(-1, -1), pack = Pack.general, id = 125)
+            animations.work = Anim(pos = int2(36, -4), pack = Pack.general, id = 125, offset = 1, max_frames = 18, duration = 12)
+            overlay_anims.clay = OverlayAnim(pos = int2(60, 30), pack = Pack.general, id = 205, offset = 9, resource = Resource.clay, stack = true, step = int2(5, -5), max_count = 8, default_active = true)
+            input.resource = Resource.clay
+            output.resource = Resource.pottery
+            production_rate = 40
+            production_rate_dcy.set(100, 80, 70, 60, 50)
+            labor_category = LaborCategory.industry_commerce
+            meta.text_id = 126
+            meta.help_link = "message_potter_history"
+            info_sound = "Wavs/pottery.wav"
+            city_sound = "pottery_workshop"
+            cost.set(12, 20, 30, 40, 50)
+            desirability.value.set(-4)
+            desirability.step.set(1)
+            desirability.step_size.set(1)
+            desirability.radius.set(4)
+            laborers.set(12)
+            fire_risk.set(4)
+            damage_risk.set(3)
+        }
+    }</pre>
+            <p>The table in <span class="file-ref">src/scripts/building/construction_warnings.js</span> raises the <code>#building_needs_clay</code> warning when no clay industry is active and no clay is stored, plus the trade-route reminders when clay must be imported.</p>
           </div>
         </details>
 
         <details>
-          <summary>Housing requirement — <span class="file-ref">src/scripts/houses.js</span></summary>
+          <summary>Housing requirement — <span class="file-ref">src/scripts/das/buildings/house_cottage.das</span></summary>
           <div class="details-body">
-            <p>Each house tier lists a per-level <code>pottery</code> requirement array. The flag flips from <code>0</code> to <code>1</code> exactly at the Modest Homestead tier:</p>
-<pre><span class="kw">building_house_ordinary_cottage</span> { pottery[<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>] }
-<span class="kw">building_house_modest_homestead</span>  { pottery[<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>] }
+            <p>Each house tier sets a <code>pottery</code> requirement, one value per difficulty. The flag flips from <code>0</code> to <code>1</code> exactly at the Modest Homestead tier:</p>
+<pre>HouseOrdinaryCottage { pottery.every(<span class="num">0</span>) }
+HouseModestHomestead { pottery.every(<span class="num">1</span>) }
 <span class="cmt">// every tier above modest_homestead also requires pottery</span></pre>
           </div>
         </details>

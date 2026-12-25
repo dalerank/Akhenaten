@@ -1289,3 +1289,8 @@ int __test_farm_food_warning() {
     return building_farm::food_warning();
 }
 ANK_FUNCTION(__test_farm_food_warning)
+
+int __test_farm_image(int type, tile2i tile) {
+    return building_farm::get_farm_image((e_building_type)type, tile);
+}
+ANK_FUNCTION_2(__test_farm_image)

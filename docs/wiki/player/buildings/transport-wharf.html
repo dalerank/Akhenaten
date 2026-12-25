@@ -184,8 +184,8 @@
       <h3>Labor &amp; coverage</h3>
       <p>The wharf belongs to the <strong>Military</strong> labor category and needs <strong>5 workers</strong>. Like other service buildings it sends a labor seeker when nearby house coverage is below the threshold (<code>min_houses_coverage: 50</code> — matching original Pharaoh, which generates a seeker when <code>houses_covered &lt; 51</code>). Without road access the seeker cannot spawn and the wharf will not stay staffed.</p>
 
-      <h3>Moored look</h3>
-      <p>While a transport ship is waiting or docked at the wharf, the building switches to the moored “wait” ambient animations for its facing. When the ship is away (sailing or en route), the working water animations play instead.</p>
+      <h3>Look</h3>
+      <p>As in the original, the wharf picture itself has no animation: only the transport ship moored next to it changes the view. Workers with baskets and an idle fisherman belong to the fishing wharf and the docks.</p>
 
       <h3>Info window</h3>
       <p>Right-clicking the wharf opens the Military advisor as the first linked advisor. The description comes from language text group <strong>174</strong> (entry 1) when the building has road access; otherwise the generic “no road access” string is shown.</p>
@@ -227,27 +227,26 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root. Logic mirrors original Pharaoh <code>spawn_wharf</code> / shipwright request counters.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/building/transport_wharf.js</code></summary>
+          <summary>Building config — <code>src/scripts/das/buildings/wharves.das</code></summary>
           <div class="details-body">
-            <p>Definition lives in <span class="file-ref">src/scripts/building/transport_wharf.js</span> (lines 1–49).</p>
-            <pre><code><span class="kw">building_transport_wharf</span> = {
-  <span class="kw">animations</span> : {
-    <span class="kw">preview</span> : { pack:PACK_TERRAIN, id:<span class="num">17</span> },
-    <span class="kw">base</span>    : { pack:PACK_TERRAIN, id:<span class="num">17</span> },
-    <span class="kw">work_*</span> / <span class="kw">wait_*</span>  <span class="cmt">// ambient water / moored sprites by facing</span>
-  },
-  <span class="kw">building_size</span> : <span class="num">2</span>,
-  <span class="kw">planner_update_rule</span> : { relative_orientation: <span class="num">1</span> },
-  <span class="kw">meta</span> : { text_id: <span class="num">174</span>, help_link:<span class="str">"message_building_transport_wharf"</span> },
-  <span class="kw">needs</span> : { water_access : <span class="kw">true</span>, shoreline : <span class="kw">true</span> },
-  <span class="kw">labor_category</span> : LABOR_CATEGORY_MILITARY,
-  <span class="cmt">// OG spawn_wharf: generate_labor_seeker when houses_covered &lt; 51</span>
-  <span class="kw">min_houses_coverage</span> : <span class="num">50</span>,
-  <span class="kw">cost</span>: [ <span class="num">40</span>, <span class="num">70</span>, <span class="num">100</span>, <span class="num">150</span>, <span class="num">300</span> ],
-  <span class="kw">desirability</span> : { value:[<span class="num">-8</span>], step:[<span class="num">2</span>], step_size:[<span class="num">2</span>], range: [<span class="num">4</span>] },
-  <span class="kw">laborers</span>:[<span class="num">5</span>], <span class="kw">fire_risk</span>:[<span class="num">1</span>], <span class="kw">damage_risk</span>: [<span class="num">1</span>]
+            <p><code>TransportWharf</code> in <span class="file-ref">src/scripts/das/buildings/wharves.das</span>; <code>MilitaryWharf</code> holds what it shares with the warship wharf, <span class="file-ref">src/scripts/das/buildings/waterside.das</span> what every shoreline building shares.</p>
+            <pre><code><span class="kw">function</span> <span class="fn">config</span>(var p : building_static_params) {
+    self.military_wharf_config(p)  <span class="cmt">// labor, coverage, risks</span>
+    <span class="kw">with</span> (p) {
+        animations.preview = Anim(pack = Pack.terrain, id = <span class="num">17</span>)
+        animations.base = Anim(pack = Pack.terrain, id = <span class="num">17</span>)
+        meta.text_id = <span class="num">174</span>
+        meta.help_link = <span class="str">"message_building_transport_wharf"</span>
+        building_size = <span class="num">2</span>
+        cost.set(<span class="num">40</span>, <span class="num">70</span>, <span class="num">100</span>, <span class="num">150</span>, <span class="num">300</span>)
+        desirability.value.set(<span class="num">-8</span>)
+        desirability.step.set(<span class="num">2</span>)
+        desirability.step_size.set(<span class="num">2</span>)
+        desirability.radius.set(<span class="num">4</span>)
+        laborers.set(<span class="num">5</span>)
+    }
 }</code></pre>
-            <p><code>update_graphic</code> calls <code>building_wharf_update_graphic_moored</code> when the boat is in <code>ACTION_211_TRANSPORT_SHIP_WAITING</code> or <code>ACTION_213_TRANSPORT_SHIP_DOCKED</code>. <code>highlight_waypoints</code> paints both water-access tiles green.</p>
+            <p><code>highlight_waypoints</code> paints both water-access tiles green.</p>
           </div>
         </details>
 
@@ -269,7 +268,7 @@
         <details>
           <summary>Transport ship — <code>src/figuretype/figure_transport_ship.*</code></summary>
           <div class="details-body">
-            <p>Figure implementation: <span class="file-ref">src/figuretype/figure_transport_ship.cpp</span> (~1242 lines), <span class="file-ref">src/figuretype/figure_transport_ship.h</span>, JS meta <span class="file-ref">src/scripts/figure/transport_ship.js</span>.</p>
+            <p>Figure implementation: <span class="file-ref">src/figuretype/figure_transport_ship.cpp</span> (~1242 lines), <span class="file-ref">src/figuretype/figure_transport_ship.h</span>, config and phrases <span class="file-ref">src/scripts/das/figures/transport_ship.das</span>.</p>
             <p>Action constants (also exported to JS in <span class="file-ref">src/js/js_constants.cpp</span>):</p>
             <pre><code>ACTION_211_TRANSPORT_SHIP_WAITING
 ACTION_212_TRANSPORT_SHIP_GOING_TO_WHARF

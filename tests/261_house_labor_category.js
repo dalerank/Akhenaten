@@ -1,4 +1,4 @@
-// Every house type takes LABOR_CATEGORY_HOUSE from houses.js (a misspelled key once left them at 0).
+// Every house type takes LABOR_CATEGORY_HOUSE from house.das (a misspelled key once left them at 0).
 
 var __test261_ok = false
 

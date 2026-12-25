@@ -86,23 +86,21 @@ building_menu_ctrl.use_building = function(type, en) {
     }
 
     if (en && !building_menu_ctrl.is_submenu(type)) {
-        var cfg = get_building_config_by_id(type)
-        var flags = (cfg && cfg.flags) || {}
-
-        var is_harvester = (flags.is_extractor || flags.is_harvester)
+        var params = city.get_building_params_by_type(type)
+        var is_harvester = (params.flag("is_extractor") || params.flag("is_harvester"))
         show_category(BUILDING_MENU_RAW_MATERIALS, is_harvester)
-        show_category(BUILDING_MENU_INDUSTRY, is_harvester || flags.is_workshop)
-        show_category(BUILDING_MENU_FARMS, flags.is_farm)
-        show_category(BUILDING_MENU_FORTS, flags.is_fort)
-        show_category(BUILDING_MENU_DEFENSES, flags.is_defense)
-        show_category(BUILDING_MENU_SHRINES, flags.is_shrine)
-        show_category(BUILDING_MENU_TEMPLES, flags.is_temple)
-        show_category(BUILDING_MENU_TEMPLE_COMPLEX, flags.is_temple_complex)
-        show_category(BUILDING_MENU_CONSTURCTION_GUILDS, flags.is_guild)
-        show_category(BUILDING_MENU_BEAUTIFICATION, flags.is_beautification)
-        show_category(BUILDING_MENU_WATER_CROSSINGS, flags.is_water_crossing)
-        show_category(BUILDING_MENU_MONUMENTS, flags.is_monument)
-        show_category(BUILDING_MENU_EDUCATION, flags.is_education)
+        show_category(BUILDING_MENU_INDUSTRY, is_harvester || params.flag("is_workshop"))
+        show_category(BUILDING_MENU_FARMS, params.flag("is_farm"))
+        show_category(BUILDING_MENU_FORTS, params.flag("is_fort"))
+        show_category(BUILDING_MENU_DEFENSES, params.flag("is_defense"))
+        show_category(BUILDING_MENU_SHRINES, params.flag("is_shrine"))
+        show_category(BUILDING_MENU_TEMPLES, params.flag("is_temple"))
+        show_category(BUILDING_MENU_TEMPLE_COMPLEX, params.flag("is_temple_complex"))
+        show_category(BUILDING_MENU_CONSTURCTION_GUILDS, params.flag("is_guild"))
+        show_category(BUILDING_MENU_BEAUTIFICATION, params.flag("is_beautification"))
+        show_category(BUILDING_MENU_WATER_CROSSINGS, params.flag("is_water_crossing"))
+        show_category(BUILDING_MENU_MONUMENTS, params.flag("is_monument"))
+        show_category(BUILDING_MENU_EDUCATION, params.flag("is_education"))
     }
 }
 
@@ -246,8 +244,8 @@ building_menu_ctrl.update_temple_complexes = function() {
         }
 
         for (var t = 0; t < BUILDING_MAX; t++) {
-            var cfg = get_building_config_by_id(t)
-            if (cfg && cfg.needs && (cfg.needs.altar || cfg.needs.oracle)) {
+            var params = city.get_building_params_by_type(t)
+            if (params.need("altar") || params.need("oracle")) {
                 building_menu_ctrl.set_visible(t, false)
             }
         }

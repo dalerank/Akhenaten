@@ -22,7 +22,7 @@ namespace archive_check {
         std::vector<frame_data> g_frames;
         std::vector<std::string> g_roots;
         std::unordered_set<std::string> g_reported;
-        std::unordered_set<const void*> g_seen_fields;
+        std::set<const char*, std::less<>> g_seen_fields;
 
         // One config object can be read by several readers (building params: base fields, then the
         // derived type), so read keys are collected per object and compared once per refresh.
@@ -112,8 +112,16 @@ namespace archive_check {
         }
     }
 
+    void forget(const void* object, size_t size) {
+        if (!report_keys) {
+            return;
+        }
+        const char* begin = (const char*)object;
+        g_seen_fields.erase(g_seen_fields.lower_bound(begin), g_seen_fields.lower_bound(begin + size));
+    }
+
     bool first_read(const void* field_addr) {
-        return g_seen_fields.insert(field_addr).second;
+        return g_seen_fields.insert((const char*)field_addr).second;
     }
 
     bool key_missing(void* js_state, pcstr key) {
