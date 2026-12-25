@@ -26,6 +26,7 @@
 #include "core/image_groups.h"
 #include "core/log.h"
 #include "das/das_types.h"
+#include "figure/figure_speech.h"
 #include "figure/figure_static_params.h"
 #include "figure/formation_layout.h"
 #include "figuretype/animal_predator.h"
@@ -69,6 +70,9 @@ using invader_warning_list = std::array<e_phrase_message, 5>;
 using speed_cycle_list = decltype(enemy_warship_rules_t::speed_cycles);
 using ram_divisor_list = decltype(enemy_ship_ram_divisor_row_t::own);
 using ram_divisor_row_list = decltype(enemy_warship_rules_t::ram_divisors);
+using speech_file_list = decltype(figure_speech_phrases_t::files);
+using speech_sound_list = decltype(figure_speech_t::sounds);
+using speech_phrase_list = decltype(figure_speech_t::phrases);
 
 DAS_BASE_BIND_ENUM_FACTORY(e_phrase_message, "PhraseMessage")
 DAS_BASE_BIND_ENUM_CAST(e_phrase_message, "PhraseMessage")
@@ -101,6 +105,9 @@ MAKE_TYPE_FACTORY(invader_warning_list, invader_warning_list);
 MAKE_TYPE_FACTORY(speed_cycle_list, speed_cycle_list);
 MAKE_TYPE_FACTORY(ram_divisor_list, ram_divisor_list);
 MAKE_TYPE_FACTORY(ram_divisor_row_list, ram_divisor_row_list);
+MAKE_TYPE_FACTORY(speech_file_list, speech_file_list);
+MAKE_TYPE_FACTORY(speech_sound_list, speech_sound_list);
+MAKE_TYPE_FACTORY(speech_phrase_list, speech_phrase_list);
 MAKE_TYPE_FACTORY(animations_t, animations_t);
 MAKE_TYPE_FACTORY(overlay_anims_t, overlay_anims_t);
 MAKE_TYPE_FACTORY(animation_t, animation_t);
@@ -137,6 +144,8 @@ MAKE_TYPE_FACTORY(figure_sled_resource_image_t, figure_sled::resource_image_t);
 MAKE_TYPE_FACTORY(formation_layout_row, formation_layout_row);
 MAKE_TYPE_FACTORY(enemy_ship_speed_cycle_t, enemy_ship_speed_cycle_t);
 MAKE_TYPE_FACTORY(enemy_ship_ram_divisor_row_t, enemy_ship_ram_divisor_row_t);
+MAKE_TYPE_FACTORY(figure_speech_sound_t, figure_speech_sound_t);
+MAKE_TYPE_FACTORY(figure_speech_phrases_t, figure_speech_phrases_t);
 
 namespace {
 
@@ -232,6 +241,10 @@ namespace {
 
         static void pick_limits_set(pick_limits& list, int32_t a, int32_t b, int32_t c, int32_t d) {
             list = {(uint16_t)a, (uint16_t)b, (uint16_t)c, (uint16_t)d};
+        }
+
+        static void speech_file_push(speech_file_list& list, const char* file) {
+            list_push(list, xstring(file ? file : ""));
         }
 
         static void army_figures_set(army_figure_list& list, e_figure_type a, e_figure_type b, e_figure_type c) {
@@ -602,6 +615,9 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_list<speed_cycle_list>("speed_cycle_list");
     types.add_list<ram_divisor_list>("ram_divisor_list");
     types.add_list<ram_divisor_row_list>("ram_divisor_row_list");
+    types.add_list<speech_file_list>("speech_file_list");
+    types.add_list<speech_sound_list>("speech_sound_list");
+    types.add_list<speech_phrase_list>("speech_phrase_list");
     types.add_custom<animations_t, AnimationsAnnotation>();
     types.add_custom<overlay_anims_t, OverlayAnimsAnnotation>();
     types.add_custom<figure_sounds_t, FigureSoundsAnnotation>();
@@ -660,6 +676,8 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_rows<layout_row_list>(types);
     add_rows<speed_cycle_list>(types);
     add_rows<ram_divisor_row_list>(types);
+    add_rows<speech_sound_list>(types);
+    add_rows<speech_phrase_list>(types);
     add_list_push<figure_type_list>(module, lib);
     add_list_push<raid_type_list>(module, lib);
     add_list_push<temple_type_list>(module, lib);
@@ -668,6 +686,9 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_list_push<cycle_list>(module, lib);
     add_list_push<attack_target_list>(module, lib);
     add_list_push<ram_divisor_list>(module, lib);
+    addExtern<DAS_BIND_FUN(das_config_bindings::speech_file_push)>(module, lib, "push", SideEffects::modifyArgument,
+      "das_config_bindings::speech_file_push")
+      ->args({"list", "file"});
     addExtern<DAS_BIND_FUN(das_config_bindings::army_figures_set)>(module, lib, "set", SideEffects::modifyArgument,
       "das_config_bindings::army_figures_set")
       ->args({"list", "a", "b", "c"});

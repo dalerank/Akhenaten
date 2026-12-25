@@ -9,6 +9,7 @@
 #include "core/archive.h"
 #include "core/log.h"
 #include "das/das_vm.h"
+#include "figure/figure_speech.h"
 #include "figure/figure_static_params.h"
 #include "figure/formation_layout.h"
 #include "figuretype/animal_predator.h"
@@ -55,6 +56,8 @@ namespace {
         static std::string item_text(const vec2i& item) {
             return std::to_string(item.x) + "," + std::to_string(item.y);
         }
+
+        static std::string item_text(const xstring& item) { return item.c_str(); }
 
         template <typename T>
         static std::string list_text(const T& list) {
@@ -188,13 +191,14 @@ namespace {
                 decltype(figure_festival_priest::look_t::buildings),
                 decltype(figure_festival_priest::celebrant_group_t::buildings),
                 decltype(enemy_properties_t::figure_types), svector<e_building_type, 100>,
-                std::array<e_phrase_message, 5>, decltype(enemy_ship_ram_divisor_row_t::own)>(type, a, b, path)
+                std::array<e_phrase_message, 5>, decltype(enemy_ship_ram_divisor_row_t::own),
+                decltype(figure_speech_phrases_t::files)>(type, a, b, path)
               && !compare_tables<decltype(figure_festival_priest::static_params::celebrant_groups),
                 decltype(figure_festival_priest::static_params::active_counts_as),
                 decltype(figure_festival_priest::static_params::looks),
                 decltype(figure_sled::static_params::resource_images), decltype(formation_layouts_t::rows),
-                decltype(enemy_warship_rules_t::speed_cycles), decltype(enemy_warship_rules_t::ram_divisors)>(type, a,
-                b, path)) {
+                decltype(enemy_warship_rules_t::speed_cycles), decltype(enemy_warship_rules_t::ram_divisors),
+                decltype(figure_speech_t::sounds), decltype(figure_speech_t::phrases)>(type, a, b, path)) {
                 logs::info("[config-compare] %s%s: not compared (%s)", clsid, path.c_str(), type.name());
             }
         }

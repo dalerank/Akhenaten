@@ -17,7 +17,9 @@
 #include "city/constants.h"
 #include "core/bstring.h"
 #include "core/calc.h"
+#include "das/das_vm.h"
 #include "figure/figure.h"
+#include "figure/figure_speech.h"
 #include "figure/figure_static_params.h"
 #include "figuretype/figure_bricklayer.h"
 #include "figuretype/figure_caravan_donkey.h"
@@ -44,20 +46,7 @@
 #include "game/localization.h"
 #include "scenario/scenario.h"
 
-struct figure_speech_sound_t {
-    int32_t type;
-    int32_t speech;
-};
-ANK_CONFIG_STRUCT(figure_speech_sound_t, type, speech)
-
-struct figure_speech_phrases_t {
-    int32_t speech;
-    svector<xstring, 20> files;
-};
-ANK_CONFIG_STRUCT(figure_speech_phrases_t, speech, files)
-
-svector<figure_speech_sound_t, 64> ANK_VARIABLE(figure_speech_sounds);
-svector<figure_speech_phrases_t, 64> ANK_VARIABLE(figure_speech_phrases);
+figure_speech_t DAS_CONFIG_TABLE(figure_speech);
 
 namespace {
 
@@ -73,8 +62,8 @@ namespace {
     constexpr e_figure_type FIGURE_REMAKE_TYPES_BEGIN = FIGURE_PHARAOH;
 
     int speech_of_type(e_figure_type type) {
-        for (const auto& s : figure_speech_sounds) {
-            if (s.type == type) {
+        for (const auto& s : figure_speech.sounds) {
+            if (s.speaker == type) {
                 return s.speech;
             }
         }
@@ -122,7 +111,7 @@ namespace {
     }
 
     const svector<xstring, 20>* speech_files(int speech) {
-        for (const auto& p : figure_speech_phrases) {
+        for (const auto& p : figure_speech.phrases) {
             if (p.speech == speech) {
                 return &p.files;
             }
