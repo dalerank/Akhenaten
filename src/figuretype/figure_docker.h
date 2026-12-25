@@ -76,6 +76,7 @@ public:
     empire_city_handle trader_city();
 
     virtual void set_cart_offset(int direction) const override;
+    virtual int cart_load_offset() const override { return 0; }
 
     static int haul_amount();
     static int import_loads(building_storage_yard *warehouse, e_resource resource, int max_amount);

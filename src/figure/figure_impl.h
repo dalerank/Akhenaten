@@ -63,6 +63,7 @@ public:
     bool can_move_by_ferry_water() const;
     void drop_route_if_heading_into_non_ferry_water();
     virtual void cart_image_update();
+    virtual int cart_load_offset() const;
     virtual void set_cart_offset(int direction) const;
     virtual void main_image_update();
     virtual e_minimap_figure_color minimap_color() const { return FIGURE_COLOR_NONE; }

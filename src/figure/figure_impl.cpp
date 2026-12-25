@@ -58,10 +58,6 @@ void figure_impl::setup_phrase() {
     }
 }
 
-static int cart_image_offset_from_amount(int amount) {
-    return ((amount > 100) & 1) + ((amount > 200) & 1);
-}
-
 void figure_impl::acquire(e_figure_type e, figure &f) {
     static_assert(sizeof(figure_impl) <= sizeof(figure::ptr_buffer_t));
 
@@ -104,73 +100,41 @@ void figure_impl::set_sled_offset(int direction) {
     base.cart_offset = cartpusher_sled_offsets[direction];
 }
 
+int figure_impl::cart_load_offset() const {
+    const int amount = base.resource_amount_full;
+    if (amount <= 200) {
+        return 0;
+    }
+    return amount > 400 ? 16 : 8;
+}
+
 void figure_impl::cart_image_update() {
     if (!base.use_cart) {
         return;
     }
 
     OZZY_PROFILER_FUNCTION();
-    base.cart_image_id = 0;
+    const bool sled = resource_is_big_cart(base.resource_id);
+    const bool loaded = base.resource_amount_full > 0;
+    const e_resource shown = loaded ? base.resource_id : RESOURCE_NONE;
 
-    switch (base.resource_id) {
-    case RESOURCE_STONE:
-    case RESOURCE_LIMESTONE:
-    case RESOURCE_GRANITE:
-    case RESOURCE_SANDSTONE:
-    case RESOURCE_BRICKS:
-        if (base.resource_amount_full > 0) {
-            image_desc imgd = resource2sled(base.resource_id);
-            base.cart_image_id = imgd.tid();
-        } else {
-            image_desc imgd = resource2sled(RESOURCE_NONE);
-            base.cart_image_id = imgd.tid();
-        }
-        break;
-
-    case RESOURCE_BARLEY:
-    case RESOURCE_COPPER:
-    case RESOURCE_BEER:
-    case RESOURCE_PAPYRUS:
-    case RESOURCE_REEDS:
-    case RESOURCE_GOLD:
-    case RESOURCE_GEMS:
-    case RESOURCE_FLAX:
-    case RESOURCE_TIMBER:
-        base.cart_image_id = resource2cart(RESOURCE_NONE).tid();
-        if (base.resource_amount_full > 0) {
-            base.cart_image_id = resource2cart(base.resource_id).tid();
-            int amount_offset = cart_image_offset_from_amount(base.resource_amount_full);
-            base.cart_image_id += 8 * amount_offset;
-        }
-        break;
-
-    default:
-        base.cart_image_id = resource2cart(RESOURCE_NONE).tid();
-        if (base.resource_amount_full > 0) {
-            int amount_offset = cart_image_offset_from_amount(base.resource_amount_full);
-            base.cart_image_id += 8 + 24 * (base.resource_id - 1) + 8 * amount_offset;
-        }
+    base.cart_image_id = sled ? resource2sled(shown).tid() : resource2cart(shown).tid();
+    if (!base.cart_image_id) {
+        return;
     }
-    int dir = base.figure_image_normalize_direction(base.direction < 8 ? base.direction : base.previous_tile_direction);
 
-    switch (base.resource_id) {
-    case RESOURCE_GRANITE:
-    case RESOURCE_STONE:
-    case RESOURCE_SANDSTONE:
-    case RESOURCE_LIMESTONE:
-    case RESOURCE_BRICKS:
-        if (base.cart_image_id) {
-            base.cart_image_id += dir;
-            set_sled_offset(dir);
-        }
-        break;
-
-    default:
-        if (base.cart_image_id) {
-            base.cart_image_id += dir;
-            set_cart_offset(dir);
-        }
+    const int facing = base.direction < 8 ? base.direction : base.previous_tile_direction;
+    const int dir = base.figure_image_normalize_direction(facing);
+    base.cart_image_id += dir;
+    if (sled) {
+        set_sled_offset(dir);
+        return;
     }
+
+    if (loaded) {
+        base.cart_image_id += cart_load_offset();
+    }
+    set_cart_offset(dir);
 }
 
 void figure_impl::on_attacked(figure *attacker) {
