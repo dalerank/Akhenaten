@@ -3,6 +3,17 @@ module garden
 require building_base
 require building_config
 
+[config_table]
+function garden_looks(var looks : garden_looks_t) {
+    for (i in range(4)) {
+        fill(looks.variants1.add("_{i + 1}"), Anim(pack = Pack.general, id = 59, offset = i))
+    }
+    for (i in range(3)) {
+        fill(looks.variants2.add("_{i + 1}"), Anim(pack = Pack.general, id = 59, offset = 4 + i))
+    }
+    fill(looks.variants3.add("_1"), Anim(pack = Pack.general, id = 59, offset = 7))
+}
+
 [building(type=gardens)]
 struct Garden : BuildingBase {
     function config(var p : building_static_params) {
@@ -25,13 +36,7 @@ struct Garden : BuildingBase {
             flags.is_beautification = true
             flags.no_road_access = true
         }
-        for (i in range(4)) {
-            fill(p.garden_variants(1).add("_{i + 1}"), Anim(pack = Pack.general, id = 59, offset = i))
-        }
-        for (i in range(3)) {
-            fill(p.garden_variants(2).add("_{i + 1}"), Anim(pack = Pack.general, id = 59, offset = 4 + i))
-        }
-        fill(p.garden_variants(3).add("_1"), Anim(pack = Pack.general, id = 59, offset = 7))
+
     }
 
     function plant(p : PlannerPreview; terrain : int) : int {

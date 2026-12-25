@@ -2,7 +2,6 @@
 #include "daScript/ast/ast_handle.h"
 
 #include "building/building_bricklayers_guild.h"
-#include "building/building_garden.h"
 #include "building/building_impl.h"
 #include "building/building_stonemason_guild.h"
 #include "building/monument_mastaba_engine.h"
@@ -16,7 +15,6 @@
 #include "figuretype/figure_worker.h"
 
 MAKE_TYPE_FACTORY(building_static_params, building_static_params);
-MAKE_TYPE_FACTORY(animations_t, animations_t);
 DAS_BASE_BIND_ENUM_FACTORY(e_trade_status, "TradeStatus")
 DAS_BASE_BIND_ENUM_CAST(e_trade_status, "TradeStatus")
 
@@ -35,11 +33,6 @@ namespace {
         static e_trade_status trade_status(e_resource r) { return city_resource().trade_status[r]; }
         static int32_t city_stored(e_resource r) { return city_resource().stored(r); }
         static int32_t count_total_industry(e_resource r) { return city_building_stats().count_industry_total(r); }
-
-        static animations_t& garden_variants(building_static_params& p, int32_t size) {
-            auto& garden = static_cast<building_garden::static_params&>(p);
-            return size >= 3 ? garden.variants3 : size == 2 ? garden.variants2 : garden.variants1;
-        }
 
         static bool building_spawned_worker(const building& b) { return b.spawned_worker_this_month != 0; }
         static void building_set_spawned_worker(building& b, bool value) { b.spawned_worker_this_month = value; }
@@ -98,9 +91,6 @@ void das_bind_civic(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::count_total_industry)>(module, lib, "count_total_industry", read,
       "B::count_total_industry")
       ->args({"resource"});
-    addExtern<DAS_BIND_FUN(B::garden_variants), SimNode_ExtFuncCallRef>(module, lib, "garden_variants",
-      SideEffects::modifyArgument, "B::garden_variants")
-      ->args({"p", "size"});
     addExtern<DAS_BIND_FUN(B::building_spawned_worker)>(module, lib, ".`spawned_worker_this_month", read,
       "B::building_spawned_worker")
       ->args({"b"});

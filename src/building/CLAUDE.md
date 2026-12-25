@@ -80,8 +80,8 @@ A building laid by dragging implements these hooks in its das struct; each gets 
 `p.drag_start` is the first tile and `p.tile` the last one. A hook that changes the map starts with
 `restore_map_before_build(...)`, because the previous step of the drag is still on it, and `construction_place`
 calls `p.update_land_routing()`. Between the hooks the path is kept in the planner (`p.add_path_tile`,
-`p.path_tile`). References: `road.das`, `irrigation_ditch.das` (shared part in `routed.das`), `garden.das`.
-Plaza, walls, dike and bridges have only their config in das; the C++ `preview` struct places them.
+`p.path_tile`). References: `road.das`, `irrigation_ditch.das` (shared part in `routed.das`), `garden.das`,
+`plaza.das`. Walls, dike and bridges have only their config in das; the C++ `preview` struct places them.
 
 ### Placement checks and ghosts in das
 

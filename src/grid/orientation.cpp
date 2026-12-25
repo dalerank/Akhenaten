@@ -4,7 +4,6 @@
 #include "building/monuments.h"
 #include "building/construction/build_planner.h"
 #include "building/monument_mastaba.h"
-#include "building/building_statue.h"
 #include "building/building_wall.h"
 #include "core/direction.h"
 #include "core/log.h"

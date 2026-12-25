@@ -6,6 +6,7 @@
 #include "building/building_industry.h"
 #include "building/building_model.h"
 #include "building/building_planer_renderer.h"
+#include "building/building_statue.h"
 #include "core/log.h"
 #include "das/das_vm.h"
 
@@ -34,6 +35,7 @@ namespace {
     constexpr record_class record_classes[] = {
       {"Industry", &create<building_industry>},
       {"Entertainment", &create<building_entertainment>},
+      {"Statue", &create<building_statue>},
     };
 
     buildings::create_building_function_cb* ctor_of(e_building_type type) {

@@ -106,7 +106,6 @@ grid/floodplain.cpp -> city/city.h
 grid/floodplain.cpp -> city/city_floods.h
 grid/floodplain.cpp -> city/city_industry.h
 grid/floodplain.cpp -> game/game_config.h
-grid/gardens.cpp -> building/building_garden.h
 grid/grid.cpp -> building/building.h
 grid/grid.cpp -> graphics/view/view.h
 grid/grid.cpp -> scenario/scenario.h
@@ -122,7 +121,6 @@ grid/natives.cpp -> building/building.h
 grid/natives.cpp -> city/buildings.h
 grid/natives.cpp -> city/city_buildings.h
 grid/natives.cpp -> scenario/scenario.h
-grid/orientation.cpp -> building/building_statue.h
 grid/orientation.cpp -> building/building_wall.h
 grid/orientation.cpp -> building/construction/build_planner.h
 grid/orientation.cpp -> building/monument_mastaba.h
@@ -147,8 +145,6 @@ grid/routing/routing_terrain.cpp -> building/monuments.h
 grid/routing/routing_terrain.cpp -> city/city_buildings.h
 grid/terrain.cpp -> city/city_floods.h
 grid/tiles.cpp -> building/building_dike.h
-grid/tiles.cpp -> building/building_garden.h
-grid/tiles.cpp -> building/building_plaza.h
 grid/tiles.cpp -> building/building_road.h
 grid/tiles.cpp -> city/city.h
 grid/tiles.cpp -> city/city_floods.h
