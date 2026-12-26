@@ -19,10 +19,13 @@ require windows/display_options_window
 require windows/drop_menu
 require windows/dynasty_menu
 require windows/editor_menu
+require windows/farm_window
 require windows/ferry_info_window
 require windows/file_dialogs
+require windows/guild_info_windows
 require windows/hotkey_windows
 require windows/house_window
+require windows/hunting_lodge_window
 require windows/industry_office_window
 require windows/invasion_quick_battle_window
 require windows/kingdom_windows
@@ -39,6 +42,7 @@ require windows/overlay_menu
 require windows/player_windows
 require windows/popup_dialogs
 require windows/popup_messages_window
+require windows/raw_material_info_window
 require windows/records_window
 require windows/report_bug_window
 require windows/sidebar
@@ -48,8 +52,11 @@ require windows/tax_windows
 require windows/top_menu
 require windows/trade_prices_window
 require windows/trade_resource_settings_window
+require windows/two_material_workshops
 require windows/victory_window
 require windows/water_trade_windows
 require windows/wharf_info_windows
 require windows/window_city
 require windows/window_features
+require windows/work_camp_window
+require windows/workshop_window
