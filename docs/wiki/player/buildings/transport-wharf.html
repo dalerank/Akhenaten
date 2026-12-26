@@ -280,21 +280,31 @@ ACTION_214_TRANSPORT_SHIP_SAILING</code></pre>
         </details>
 
         <details>
-          <summary>Info window — <code>src/scripts/ui_transport_wharf_info_window.js</code></summary>
+          <summary>Info window — <code>src/scripts/das/windows/wharf_info_windows.das</code></summary>
           <div class="details-body">
-            <p>Imported from <span class="file-ref">src/scripts/ui.js</span>. Layout inherits <code>building_info_window</code>; first advisor is <code>ADVISOR_MILITARY</code>.</p>
-            <pre><code>[<span class="kw">es</span>=<span class="ev">building_info_window</span>]
-<span class="kw">transport_wharf_info_window</span> {
-    first_advisor    : ADVISOR_MILITARY
-    related_buildings [BUILDING_TRANSPORT_WHARF]
-    ui : baseui(building_info_window, {
-        background   : outer_panel({size: [<span class="num">29</span>, <span class="num">16</span>]}),
-    })
+            <p>Layout inherits <code>BuildingInfoWindow</code> through <code>MilitaryWharfInfoWindow</code>, shared with the warship wharf; first advisor is <code>ADVISOR_MILITARY</code>.</p>
+            <pre><code><span class="kw">struct</span> MilitaryWharfInfoWindow : BuildingInfoWindow {
+    <span class="kw">function</span> config(<span class="kw">var</span> p : WindowParams) {
+        <span class="kw">super</span>.config(p)
+        p.first_advisor = Advisor.military
+        p.add(<span class="str">"background"</span>, OuterPanel(size = int2(<span class="num">29</span>, <span class="num">16</span>)))
+    }
+
+    <span class="cmt">// lang group meta_text_id (174) entry 1, or #building_no_road_access</span>
+    <span class="kw">function</span> init(bid : int) {
+        <span class="kw">let</span> b &amp; = get_building(bid)
+        w.warning_text.text = b.has_road_access ? loc(b.meta_text_id, <span class="num">1</span>) : loc(<span class="str">"#building_no_road_access"</span>)
+        self.setup_advisors()
+    }
 }
 
-<span class="cmt">// init: lang group meta_text_id (174) entry 1, or #building_no_road_access</span>
-window.warning_text.text = __loc(reason)
-building_info_window_setup_advisors(window)</code></pre>
+[<span class="kw">window</span>(kind=building_info_window)]
+<span class="kw">struct</span> TransportWharfInfoWindow : MilitaryWharfInfoWindow {
+    <span class="kw">function</span> config(<span class="kw">var</span> p : WindowParams) {
+        <span class="kw">super</span>.config(p)
+        p.add_related(BuildingType.transport_wharf)
+    }
+}</code></pre>
           </div>
         </details>
 
