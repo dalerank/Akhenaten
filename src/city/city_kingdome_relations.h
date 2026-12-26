@@ -5,14 +5,9 @@
 #include "core/runtime_item.h"
 #include "city/constants.h"
 #include "core/archive.h"
-#include "game/difficulty.h"
 
 enum e_player_rank {
     PLAYER_RANK_PHARAOH = 10,
-};
-
-enum e_debt_penalty_shape {
-    DEBT_PENALTY_YEARS = 10,
 };
 
 struct event_send_gift_to_kingdome { int gift_size; };
@@ -26,13 +21,6 @@ struct event_player_set_donation_amount {
 struct event_player_donate_to_city {
     int amount;
 };
-
-struct debt_penalty_t {
-    e_difficulty difficulty;
-    svector<int, DEBT_PENALTY_YEARS> penalty_by_years_in_debt;
-    xstring hint;
-};
-ANK_CONFIG_STRUCT(debt_penalty_t, difficulty, penalty_by_years_in_debt, hint)
 
 struct city_kingdome_t {
     int32_t months_since_gift;
@@ -91,7 +79,6 @@ struct city_kingdome_t {
 
     void change(int amount);
     void lose_savings(int amount);
-    void update_explanation();
     void reduce_missed_request(int penalty);
     void increase_success_request(int value);
     void increase_blessing_god(int value);
@@ -101,9 +88,6 @@ struct city_kingdome_t {
     void reset();
 
     void load_scenario(int rank, int load_type);
-    void update_bailout();
-    void update_debt_months();
-    int debt_penalty(int years) const;
     void process_invasion();
     void update();
     // Caesar wrath / console attack: count++, zeros days_until_invasion, enables respect popups.
@@ -114,33 +98,8 @@ struct city_kingdome_t {
     void begin_favour_army(int size);
     // Console / ATTACK_TYPE_KINGDOME. Returns false if spawn failed (no begin_invasion).
     bool force_attack(int size);
-    void advance_month();
-    void advance_year();
-    struct static_params {
-        svector<int, 16> salary_ranks;
-        svector<uint8_t, 4> gift_relation_change_first;
-        svector<uint8_t, 4> gift_relation_change_second;
-        svector<uint8_t, 4> gift_relation_change_third;
-        svector<uint8_t, 4> gift_relation_change_last;
-        uint8_t months_since_gift_locker;
-        svector<int8_t, 8> tribute_not_paid_years_penalty;
-        int8_t player_salary_above_king_penalty;
-        int8_t player_salary_less_king_promotion;
-        svector<debt_penalty_t, DIFFICULTY_MAX> debt_kingdom_penalties;
-        int8_t yearly_decay;
-        int8_t yearly_decay_from_mission;
-        int8_t yearly_profit_bonus;
-        int8_t ra_complex_yearly_bonus;
-    };
-
-    static const static_params &params();
 };
 
 city_kingdome_t& city_kingdome();
 ANK_CONFIG_PROPERTY(city_kingdome_t, salary_rank, player_rank, kingdom_change, kingdom_salary_penalty,
   kingdom_milestone_penalty, kingdom_ignored_request_penalty)
-
-ANK_CONFIG_STRUCT(city_kingdome_t::static_params, salary_ranks, gift_relation_change_first, gift_relation_change_second,
-  gift_relation_change_third, gift_relation_change_last, months_since_gift_locker, tribute_not_paid_years_penalty,
-  player_salary_above_king_penalty, player_salary_less_king_promotion, debt_kingdom_penalties, yearly_decay,
-  yearly_decay_from_mission, yearly_profit_bonus, ra_complex_yearly_bonus)

@@ -38,7 +38,6 @@ import figures
 import localization
 import fonts
 import desirability
-import kingdome_relation
 import floodplain
 import clouds
 import ui

@@ -135,10 +135,6 @@ namespace {
         static game_features::game_feature* feature(const char* name) {
             return game_features::find(xstring(name ? name : ""));
         }
-        static int32_t rank_salary(int32_t rank) {
-            const auto& salaries = city_kingdome_t::params().salary_ranks;
-            return rank >= 0 && rank < (int32_t)salaries.size() ? salaries[rank] : 0;
-        }
         static void music_update() { sound_music().update(true); }
         static void music_stop() { sound_music().stop(); }
         static void speech_stop() { sound_speech().stop(); }
@@ -216,7 +212,6 @@ void das_bind_controls(das::Module& module, das::ModuleLibrary& lib) {
     add_control<DAS_BIND_FUN(B::storage_max_get)>(module, lib, "storage_max_get", {"b", "resource"}, read);
     add_control<DAS_BIND_FUN(B::storage_empties_all)>(module, lib, ".`empties_all", {"b"}, read);
 
-    add_control<DAS_BIND_FUN(B::rank_salary)>(module, lib, "rank_salary", {"rank"}, read);
     add_control<DAS_BIND_FUN(B::music_update)>(module, lib, "music_update", {}, action);
     add_control<DAS_BIND_FUN(B::music_stop)>(module, lib, "music_stop", {}, action);
     add_control<DAS_BIND_FUN(B::speech_stop)>(module, lib, "speech_stop", {}, action);

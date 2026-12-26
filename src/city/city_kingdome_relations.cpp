@@ -1,33 +1,24 @@
 #include "city_kingdome_relations.h"
-#include "city/city_population.h"
 #include "game/simulation.h"
-#include "game/simulation_time.h"
 #include "core/app_module.h"
 #include "game/sim_schedule.h"
 #include "city/city_kingdome_relations_chunks.h"
 #include "city/city_figures.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "io/chunk_serializer.h"
 
 #include "city/city.h"
 #include "core/calc.h"
 #include "game/game_events.h"
-#include "city/city_finance.h"
 #include "city/city_message.h"
-#include "city/ratings.h"
-#include "core/calc.h"
 #include "core/profiler.h"
 #include "figure/formation.h"
-#include "game/difficulty.h"
 #include "scenario/scenario_invasion.h"
 #include "scenario/scenario.h"
 #include "game/session.h"
-#include "scenario/criteria.h"
-#include "game/game_config.h"
 
 #include <algorithm>
-
-city_kingdome_t::static_params ANK_VARIABLE(kingdome_relation);
 
 city_kingdome_t& city_kingdome() {
     return xvalue<city_kingdome_t>::ref();
@@ -54,62 +45,7 @@ void city_kingdome_t::load_scenario(int rank, int load_type) {
 
     const int rank_index = std::clamp((int)player_rank, 0, 10);
     salary_rank = (uint8_t)rank_index;
-    salary_amount = (uint8_t)params().salary_ranks[rank_index];
-}
-
-void city_kingdome_t::update_bailout() {
-    if (city_finance().treasury() >= 0) {
-        months_in_debt = 0;
-        years_in_debt = 0;
-        bailout_refused_message_shown = 0;
-        return;
-    }
-
-    if (!bailout_taken) {
-        const int rescue_loan = scenario().rescue_loan();
-        events::emit(event_finance_donation{rescue_loan});
-        city_finance().calculate_totals();
-        bailout_taken = 1;
-        if (rescue_loan > 0) {
-            if (player_rank != PLAYER_RANK_PHARAOH) {
-                messages::popup("message_out_of_money", 0, 0);
-                city_ratings().reduce_prosperity_after_bailout();
-            } else {
-                messages::popup("message_out_of_money_again", 0, 0);
-            }
-        }
-    } else if (!bailout_refused_message_shown) {
-        bailout_refused_message_shown = 1;
-        messages::popup("message_debt_again", 0, 0);
-    }
-}
-
-void city_kingdome_t::update_debt_months() {
-    if (city_finance().treasury() >= 0) {
-        months_in_debt = 0;
-        years_in_debt = 0;
-        return;
-    }
-
-    ++months_in_debt;
-    if (months_in_debt == 0 || (months_in_debt % simulation_time_t::months_in_year) != 0) {
-        return;
-    }
-
-    ++years_in_debt;
-    change(debt_penalty(years_in_debt));
-    messages::popup("message_debt_anniversary", 0, 0);
-}
-
-int city_kingdome_t::debt_penalty(int years) const {
-    for (const debt_penalty_t& row : params().debt_kingdom_penalties) {
-        if (row.difficulty != difficulty().get() || row.penalty_by_years_in_debt.empty()) {
-            continue;
-        }
-        const int index = std::clamp<int>(years, 1, row.penalty_by_years_in_debt.size()) - 1;
-        return row.penalty_by_years_in_debt[index];
-    }
-    return 0;
+    salary_amount = (uint8_t)das_vm().script_call("rank_salary", {bvariant((int32_t)rank_index)}).as_int32();
 }
 
 void city_kingdome_t::process_invasion() {
@@ -160,7 +96,7 @@ void city_kingdome_t::process_invasion() {
 
 void city_kingdome_t::update() {
     OZZY_PROFILER_FUNCTION();
-    update_bailout();
+    das_vm().script_call("kingdom_rescue_loan");
     scenario().events.update_kingdom_favour();
     process_invasion();
     events::emit(event_kingdome_update_gifts{(int)personal_savings});
@@ -257,123 +193,6 @@ bool city_kingdome_t::force_attack(int size) {
     return false;
 }
 
-void city_kingdome_t::advance_month() {
-    if (scenario().is_open_play) {
-        rating = 50;
-        return;
-    }
-
-    months_since_gift++;
-    if (months_since_gift >= params().months_since_gift_locker) {
-        gift_overdose_penalty = 0;
-    }
-
-    rating = calc_bound(rating, 0, (rating_cap == 0 ? 100 : rating_cap));
-}
-
-// OG update_kingdom_yearly; the monthly part (gift timer, clamp) already ran in advance_month.
-void city_kingdome_t::advance_year() {
-    if (scenario().is_open_play) {
-        rating = 50;
-        return;
-    }
-
-    kingdom_salary_penalty = 0;
-    kingdom_milestone_penalty = 0;
-    kingdom_ignored_request_penalty = 0;
-
-    int r = rating;
-    const bool can_update_rating = !game_features::gameplay_save_year_kingdome_rating;
-    const bool is_custom_map = ((scenario().mode() != e_scenario_normal));
-    if (can_update_rating && (is_custom_map || scenario().campaign_scenario_id >= params().yearly_decay_from_mission)) {
-        r += params().yearly_decay;
-    }
-
-    const auto& finance = city_finance();
-    if (!finance.tribute_not_paid_last_year) {
-        if (finance.last_year.expenses.total < finance.last_year.income.total) {
-            r += params().yearly_profit_bonus;
-        }
-    } else {
-        const auto& tribute_penalties = params().tribute_not_paid_years_penalty;
-        int years_missed
-          = std::clamp<int>(finance.tribute_not_paid_total_years, 0, static_cast<int>(tribute_penalties.size()) - 1);
-        r += tribute_penalties[years_missed];
-    }
-
-    // rank salary
-    const int salary_delta = salary_rank - player_rank;
-    if (player_rank != 0) {
-        if (salary_delta > 0) {
-            // salary too high
-            r -= salary_delta;
-            kingdom_salary_penalty = salary_delta + params().player_salary_above_king_penalty;
-        } else if (salary_delta < 0) {
-            // salary lower than rank
-            r += params().player_salary_less_king_promotion;
-        }
-    } else if (salary_delta > 0) {
-        r -= salary_delta;
-        kingdom_salary_penalty = salary_delta;
-    }
-
-    // milestone
-    int milestone_pct = 0;
-    if (scenario_criteria().milestone_year(25) == simtime().year) {
-        milestone_pct = 25;
-    } else if (scenario_criteria().milestone_year(50) == simtime().year) {
-        milestone_pct = 50;
-    } else if (scenario_criteria().milestone_year(75) == simtime().year) {
-        milestone_pct = 75;
-    }
-
-    auto& ratings = city_ratings();
-    if (milestone_pct) {
-        int bonus = 1;
-        if (scenario().win_criteria.culture.target()
-            && ratings.culture < calc_adjust_with_percentage(scenario().win_criteria.culture.target(), milestone_pct)) {
-            bonus = 0;
-        }
-        if (scenario().win_criteria.prosperity.target()
-            && ratings.prosperity
-                 < calc_adjust_with_percentage(scenario().win_criteria.prosperity.target(), milestone_pct)) {
-            bonus = 0;
-        }
-        if (scenario().win_criteria.monuments.target()
-            && ratings.monument
-                 < calc_adjust_with_percentage(scenario().win_criteria.monuments.target(), milestone_pct)) {
-            bonus = 0;
-        }
-        if (scenario().win_criteria.kingdom.target()
-            && r < calc_adjust_with_percentage(scenario().win_criteria.kingdom.target(), milestone_pct)) {
-            bonus = 0;
-        }
-        if (scenario().win_criteria.population.target()
-            && city_population().current
-                 < calc_adjust_with_percentage(scenario().win_criteria.population.target(), milestone_pct)) {
-            bonus = 0;
-        }
-
-        if (bonus) {
-            r += 5;
-        } else {
-            r -= 2;
-            kingdom_milestone_penalty = 2;
-        }
-    }
-
-    if (r < rating_last_year) {
-        kingdom_change = e_rating_dropping;
-    } else if (r == rating_last_year) {
-        kingdom_change = e_rating_stalling;
-    } else {
-        kingdom_change = e_rating_rising;
-    }
-
-    rating = (uint8_t)calc_bound(r, 0, (rating_cap == 0 ? 100 : rating_cap));
-    rating_last_year = rating;
-}
-
 void city_kingdome_t::reduce_missed_request(int penalty) {
     change(-penalty);
     kingdom_ignored_request_penalty = penalty;
@@ -410,10 +229,6 @@ void city_kingdome_t::reset() {
     rating_cap = 100;
 }
 
-const city_kingdome_t::static_params& city_kingdome_t::params() {
-    return kingdome_relation;
-}
-
 class kingdome_relations_system : public sim_system {
 public:
     const char* name() const override { return "kingdome_relations"; }
@@ -421,7 +236,8 @@ public:
     void push_save_sections() override { g_chunk_io.push_chunk<city_kingdome_chunk>(city_kingdome_chunk::size, false); }
     void register_steps(sim_schedule_t& schedule) override {
         schedule.add({sim_step_kingdome, SIM_PHASE_TICK, [](int) { city_kingdome().update(); }, 4});
-        schedule.add({sim_step_kingdome_month, SIM_PHASE_MONTH_CITY, [](int) { city_kingdome().advance_month(); }});
+        schedule.add(
+          {sim_step_kingdome_month, SIM_PHASE_MONTH_CITY, [](int) { das_vm().script_call("kingdom_month"); }});
     }
 };
 

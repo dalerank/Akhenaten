@@ -390,7 +390,7 @@ xstring reference_playthrough_t::set_wages(const reference_row_t& row) {
 }
 
 xstring reference_playthrough_t::set_salary(const reference_row_t& row) {
-    if (row.value < 0 || row.value >= (int)city_kingdome_t::params().salary_ranks.size()) {
+    if (row.value < 0 || row.value > PLAYER_RANK_PHARAOH) {
         return "salary_rank";
     }
     events::emit(event_player_set_salary{row.value});

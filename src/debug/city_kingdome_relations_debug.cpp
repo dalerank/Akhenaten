@@ -5,6 +5,7 @@
 #include "imgui.h"
 #include "imgui_internal.h"
 #include "city/city.h"
+#include "das/das_vm.h"
 
 ANK_REGISTER_PROPS_ITERATOR(config_show_kingdome_properties);
 void config_show_kingdome_properties(bool header) {
@@ -65,9 +66,9 @@ void config_show_kingdome_properties(bool header) {
 declare_console_command_p(updatekingdome) {
     int value = args.next_int(0);
     if (!!value) {
-        city_kingdome().advance_year();
+        das_vm().script_call("kingdom_year");
     } else {
-        city_kingdome().advance_month();
+        das_vm().script_call("kingdom_month");
     }
 }
 

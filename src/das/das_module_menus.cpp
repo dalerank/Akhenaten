@@ -93,6 +93,7 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(continue_months_left)>("continue_months_left", "continue_months_left");
             addField<DAS_BIND_MANAGED_FIELD(continue_months_chosen)>("continue_months_chosen",
               "continue_months_chosen");
+            addProperty<DAS_BIND_MANAGED_PROP(rescue_loan)>("rescue_loan", "rescue_loan");
             add_env("has_animals", offsetof(scenario_data_t::env_t, has_animals), type_bool(ml));
             add_env("flotsam_enabled", offsetof(scenario_data_t::env_t, flotsam_enabled), type_bool(ml));
         }

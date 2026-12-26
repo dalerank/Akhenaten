@@ -69,11 +69,11 @@ function run_test() {
     __log_marker('kingdom_yearly_decay_ok')
 
     __test_kingdom_set_rating(50)
-    __test_city_ra_yearly_favour()
+    __das_call('ra_complex_year')
     var without_ra = __test_kingdom_rating()
     var ra = __test_building_create(BUILDING_TEMPLE_COMPLEX_RA, -1, -1)
     __test_city_buildings_update_tick()
-    __test_city_ra_yearly_favour()
+    __das_call('ra_complex_year')
     var with_ra = __test_kingdom_rating()
     if (!ra || without_ra !== 50 || with_ra !== 51) {
         __log_info_native('[test:347] Ra complex bid=' + ra + ' without=' + without_ra + ' with=' + with_ra)

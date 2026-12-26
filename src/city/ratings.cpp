@@ -158,7 +158,7 @@ void city_ratings_t::update_culture_rating() {
 void city_ratings_t::update(bool is_yearly_update) {
     update_culture_rating();
     if (is_yearly_update) {
-        city_kingdome().advance_year();
+        das_vm().script_call("kingdom_year");
     }
     calculate_max_prosperity();
 

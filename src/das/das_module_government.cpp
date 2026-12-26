@@ -11,13 +11,13 @@
 #include "city/city_local_cults.h"
 #include "city/city_mission.h"
 #include "city/city_religion.h"
+#include "city/ratings.h"
 #include "das/das_types.h"
 #include "figuretype/figure_festival_priest.h"
 #include "scenario/scenario.h"
 #include "window/window_warnings.h"
 
 #include <algorithm>
-#include <iterator>
 #include <string>
 #include <type_traits>
 
@@ -61,16 +61,8 @@ namespace {
             return kingdom.gifts[std::clamp<int32_t>(size, 0, (int32_t)kingdom.gifts.size() - 1)];
         }
 
-        static int32_t gift_rating_change(int32_t sent, int32_t size) {
-            const auto& params = city_kingdome_t::params();
-            const svector<uint8_t, 4>* changes[]
-              = {&params.gift_relation_change_first, &params.gift_relation_change_second,
-                &params.gift_relation_change_third, &params.gift_relation_change_last};
-            if (sent < 0 || sent >= (int32_t)std::size(changes) || size < 0 || size >= (int32_t)changes[sent]->size()) {
-                return 0;
-            }
-            return (*changes[sent])[size];
-        }
+        static void change_rating(city_kingdome_t& kingdom, int32_t delta) { kingdom.change(delta); }
+        static void reduce_prosperity_after_bailout() { city_ratings().reduce_prosperity_after_bailout(); }
 
         static void plan_cult_festival(int32_t theme, int32_t cult) {
             city_local_cults().planned_theme = (uint8_t)theme;
@@ -110,6 +102,7 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(months_since_gift)>("months_since_gift", "months_since_gift");
             addField<DAS_BIND_MANAGED_FIELD(gift_overdose_penalty)>("gift_overdose_penalty", "gift_overdose_penalty");
             addField<DAS_BIND_MANAGED_FIELD(chosen_gift)>("chosen_gift", "chosen_gift");
+            addField<DAS_BIND_MANAGED_FIELD(months_in_debt)>("months_in_debt", "months_in_debt");
         }
     };
 
@@ -162,14 +155,25 @@ void das_bind_government(das::Module& module, das::ModuleLibrary& lib) {
 
     add_government_state<DAS_BIND_FUN(B::kingdom)>(module, lib, "kingdom");
     DAS_STATE_FIELD(city_kingdome_t, rating);
-    DAS_STATE_FIELD(city_kingdome_t, rating_cap);
+    DAS_STATE_FIELD(city_kingdome_t, rating_last_year);
+    DAS_STATE_FIELD(city_kingdome_t, player_rank);
+    DAS_STATE_FIELD(city_kingdome_t, kingdom_change);
+    DAS_STATE_FIELD(city_kingdome_t, kingdom_salary_penalty);
+    DAS_STATE_FIELD(city_kingdome_t, kingdom_milestone_penalty);
+    DAS_STATE_FIELD(city_kingdome_t, kingdom_ignored_request_penalty);
+    DAS_STATE_FIELD(city_kingdome_t, years_in_debt);
+    DAS_STATE_FIELD(city_kingdome_t, bailout_taken);
+    DAS_STATE_FIELD(city_kingdome_t, bailout_refused_message_shown);
     DAS_STATE_FIELD(city_kingdome_t, salary_rank);
     DAS_STATE_FIELD(city_kingdome_t, salary_amount);
     addExtern<DAS_BIND_FUN(B::gift), SimNode_ExtFuncCallRef>(module, lib, "gift", SideEffects::modifyArgument,
       "B::gift")
       ->args({"kingdom", "size"});
-    addExtern<DAS_BIND_FUN(B::gift_rating_change)>(module, lib, "gift_rating_change", read, "B::gift_rating_change")
-      ->args({"sent", "size"});
+    addExtern<DAS_BIND_FUN(B::change_rating)>(module, lib, "change_rating", SideEffects::modifyArgument,
+      "B::change_rating")
+      ->args({"kingdom", "delta"});
+    addExtern<DAS_BIND_FUN(B::reduce_prosperity_after_bailout)>(module, lib, "reduce_prosperity_after_bailout", action,
+      "B::reduce_prosperity_after_bailout");
 
     add_government_state<DAS_BIND_FUN(B::festival)>(module, lib, "festival");
     DAS_STATE_FIELD(city_festival_t, planned_god);
