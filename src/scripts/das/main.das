@@ -93,6 +93,17 @@ require enemies/bedouin_army
 require enemies/enemy_ships
 require enemies/attack_targets
 require enemies/invaders
+require city/finance_rules
+require city/rating_rules
+require city/tax_sentiment
+require city/food_supply
+require city/flood_rules
+require city/victory
+require city/problem_rules
+require city/popup_messages
+require city/city_sounds
+require city/figure_sounds
+require city/ai_governor
 require rules/advisor_rules
 require rules/info_window_rules
 require rules/sidebar_rules

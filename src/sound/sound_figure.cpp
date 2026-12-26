@@ -4,6 +4,7 @@
 #include "core/log.h"
 #include "city/city_figures.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "figure/figure.h"
 #include "game/game_config.h"
 #include "graphics/view/view.h"
@@ -24,12 +25,13 @@ sound_figure_t& sound_figure() {
     return xvalue<sound_figure_t>::ref();
 }
 
+static das_config_table_of<sound_figure_t> figure_sounds_table("figure_sounds");
+
 ANK_DECLARE_CONFIG_ITERATOR(config_load_sound_figure);
 void config_load_sound_figure() {
-    call_unload_if_exists(sound_figure());
-    const bool ok = g_config_arch.r("figure_sounds", sound_figure());
-    call_init_if_exists(sound_figure());
-    verify_no_crash_var(ok, "Variable not exist in config: %s", "figure_sounds");
+    sound_figure().archive_unload();
+    das_vm().config_table(figure_sounds_table.name, &sound_figure());
+    sound_figure().archive_init();
 }
 
 void ANK_PERMANENT_CALLBACK(event_sound_figure, ev) {

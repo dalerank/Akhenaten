@@ -650,7 +650,7 @@ namespace das {
                 err = "config_table: no table " + func->name;
                 return false;
             }
-            const string type_name = das_config_type_name(table->type()->name);
+            const string& type_name = types[table->name];
             if (!is_table_signature(*func, type_name)) {
                 err = "config_table: " + func->name + " must be (var t : " + type_name + ") : void";
                 return false;
@@ -676,6 +676,8 @@ namespace das {
             return type && type->baseType == Type::tHandle && !type->constant && type->annotation
                    && type->annotation->name == type_name;
         }
+
+        std::map<string, string> types;
     };
 
     template <typename T>
@@ -791,10 +793,11 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.bind_figures();
     types.bind(config_reflect::reflect<figure_priest::god_params>::info<>());
     types.bind(config_reflect::reflect<city_overlay_params>::info<>());
+    auto* table_types = new ConfigTableAnnotation();
     for (const das_config_table* table = das_config_table::tail; table; table = table->next) {
-        types.bind(table->type());
+        table_types->types[table->name] = types.field_type(table->type())->annotation->name;
     }
-    module.addAnnotation(new ConfigTableAnnotation());
+    module.addAnnotation(table_types);
     add_rows<celebrant_group_list>(types);
     add_rows<counts_as_list>(types);
     add_rows<look_list>(types);

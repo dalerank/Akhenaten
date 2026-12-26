@@ -5,6 +5,7 @@
 #include "building/building.h"
 #include "building/building_farm.h"
 #include "core/calc.h"
+#include "das/das_vm.h"
 #include "core/profiler.h"
 #include "core/random.h"
 #include "core/svector.h"
@@ -241,9 +242,9 @@ struct flood_quality_step_t {
     int delta;
 };
 ANK_CONFIG_STRUCT(flood_quality_step_t, weight, delta)
-svector<flood_quality_step_t, 16> ANK_VARIABLE(flood_quality_steps);
+svector<flood_quality_step_t, 16> DAS_CONFIG_TABLE(flood_quality_steps);
 
-// OG floods.c floodplain_settings_randomize_next_quality; the steps table lives in city/floods.js.
+// OG floods.c floodplain_settings_randomize_next_quality; the steps table lives in das/city/flood_rules.das.
 static int flood_randomized_quality(int quality) {
     random_generate_next();
     const int roll = random_short() % 99 + 1;

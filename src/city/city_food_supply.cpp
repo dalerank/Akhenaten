@@ -2,6 +2,7 @@
 #include "city/buildings.h"
 #include "game/simulation.h"
 #include "core/app_module.h"
+#include "das/das_vm.h"
 #include "game/sim_schedule.h"
 #include "city/city_food_supply_chunks.h"
 #include "core/xvalue.h"
@@ -21,7 +22,7 @@
 
 #include <algorithm>
 
-city_food_supply_rules_t ANK_VARIABLE(city_food_supply_rules);
+city_food_supply_rules_t DAS_CONFIG_TABLE(city_food_supply_rules);
 
 int food_supply_farm_expected_produce(int fertility, int laborers, bool blessed,
   const city_food_supply_rules_t& rules) {

@@ -1,16 +1,5 @@
 log_info("akhenaten: city victory started")
 
-// time_limit_extra_years: years added to a time limit per difficulty (OG 7 on Very Easy, 2 on Easy).
-// lost_population_*: the city is lost when enemies and kingdom soldiers outnumber its soldiers by more than
-// extra_enemies and the population falls under highest_ever / fraction (OG 2 and 4).
-// lower_difficulty_max: "Lower Difficulty" after a lost time limit leaves at most this difficulty (OG 1, Easy).
-victory_rules {
-  time_limit_extra_years [7, 2, 0, 0, 0]
-  lost_population_extra_enemies : 2
-  lost_population_fraction : 4
-  lower_difficulty_max : 1
-}
-
 var VICTORY_DIFFICULTY_EASY = 1
 
 city.victory = extend(__city_victory, {

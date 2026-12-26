@@ -19,6 +19,7 @@
 #include "city/city_temple_complexes.h"
 #include "game/game_events.h"
 #include "core/calc.h"
+#include "das/das_vm.h"
 #include "game/difficulty.h"
 #include "game/game_config.h"
 #include "city/ratings.h"
@@ -38,8 +39,8 @@ const e_finance_value_tokens_t ANK_CONFIG_ENUM(e_finance_value_tokens);
 using e_finance_request_type_tokens_t = token_holder<e_finance_request_type, efinance_request_none, efinance_request_max>;
 const e_finance_request_type_tokens_t ANK_CONFIG_ENUM(e_finance_request_type_tokens);
 
-palace_treasury_shares_t ANK_VARIABLE(palace_treasury_shares);
-finance_rules_t ANK_VARIABLE(finance_rules);
+palace_treasury_shares_t DAS_CONFIG_TABLE(palace_treasury_shares);
+finance_rules_t DAS_CONFIG_TABLE(finance_rules);
 
 void city_finance_t::init() {
     wages_kingdome = 30;

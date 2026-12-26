@@ -12,6 +12,7 @@
 #include "core/calc.h"
 #include "core/log.h"
 #include "core/profiler.h"
+#include "das/das_vm.h"
 #include "graphics/view/view.h"
 #include "grid/terrain.h"
 #include "sound/channel.h"
@@ -129,7 +130,7 @@ struct terrain_sound_t {
     int channel = -1;
 };
 ANK_CONFIG_STRUCT(terrain_sound_t, terrain, sound)
-svector<terrain_sound_t, 16> ANK_VARIABLE(terrain_sounds);
+svector<terrain_sound_t, 16> DAS_CONFIG_TABLE(terrain_sounds);
 
 void sound_city_t::mark_terrain_view(int terrain, int grid_offset, int direction) {
     for (auto& t : terrain_sounds) {
@@ -162,7 +163,7 @@ struct zoo_ambient_band_t {
     int channel = -1;
 };
 ANK_CONFIG_STRUCT(zoo_ambient_band_t, min_population, sound)
-svector<zoo_ambient_band_t, 8> ANK_VARIABLE(zoo_ambient_bands);
+svector<zoo_ambient_band_t, 8> DAS_CONFIG_TABLE(zoo_ambient_bands);
 
 int sound_city_t::zoo_ambient_channel() {
     const int population = city_population().current;
@@ -242,7 +243,7 @@ struct city_stream_config_t {
     int full_volume = 100;
 };
 ANK_CONFIG_STRUCT(city_stream_config_t, fade_step_ms, fade_down_step, fade_up_step, floor_volume, full_volume)
-city_stream_config_t ANK_VARIABLE_N(g_city_stream_config, "city_stream");
+city_stream_config_t DAS_CONFIG_TABLE(city_stream_config);
 
 void city_stream_t::reset() {
     volume.fill(0);
@@ -264,7 +265,7 @@ int sound_city_t::channel_volume(int channel, int city_volume) const {
 
 bool sound_city_t::stream_step_due(time_millis now) {
     const int elapsed = (int)(now - stream.last_step);
-    if (elapsed >= 0 && elapsed < g_city_stream_config.fade_step_ms) {
+    if (elapsed >= 0 && elapsed < city_stream_config.fade_step_ms) {
         return false;
     }
     stream.last_step = now;
@@ -272,7 +273,7 @@ bool sound_city_t::stream_step_due(time_millis now) {
 }
 
 bool sound_city_t::fade_stream_volume(int& volume, bool scrolling, int city_volume) const {
-    const auto& cfg = g_city_stream_config;
+    const auto& cfg = city_stream_config;
     if (scrolling) {
         volume -= cfg.fade_down_step;
         return volume >= cfg.floor_volume;
@@ -408,7 +409,7 @@ struct city_ambient_config_t {
 };
 ANK_CONFIG_STRUCT(city_ambient_config_t, max_voices, min_gain_pct, crossfade_ms, duck_pct, duck_ms, gap_min_ms,
   gap_max_ms, full_tiles)
-city_ambient_config_t ANK_VARIABLE_N(g_city_ambient_config, "city_ambient");
+city_ambient_config_t DAS_CONFIG_TABLE(city_ambient_config);
 
 namespace {
 
@@ -486,7 +487,7 @@ bool sound_city_t::ambient_play() {
     }
     a.running = true;
 
-    const auto& cfg = g_city_ambient_config;
+    const auto& cfg = city_ambient_config;
     const time_millis now = time_get_millis();
     const float dt = (float)std::clamp<int>((int)(now - a.last_ms), 0, 100);
     a.last_ms = now;

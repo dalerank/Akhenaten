@@ -17,6 +17,7 @@
 #include "platform/platform.h"
 #include "platform/vita/vita.h"
 #include "core/thread_pools.h"
+#include "das/das_vm.h"
 #include "js/js_register.h"
 
 #include "lame_helper.h"
@@ -54,15 +55,25 @@ static struct {
 } vita_music_data;
 #endif
 
+struct city_sound_file_t {
+    xstring id;
+    xstring file;
+    bool stream;
+};
+ANK_CONFIG_STRUCT(city_sound_file_t, id, file, stream)
+using city_sound_files_t = svector<city_sound_file_t, 96>;
+static das_config_table_of<city_sound_files_t> city_sounds_table("city_sounds");
+
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_city_sounds) {
+    city_sound_files_t files;
+    city_sounds_table.load(city_sounds_table.name, files);
     sound_city().clear_names();
     int channel = SOUND_CHANNEL_CITY_MIN;
-    g_config_arch.r_array("city_sounds", [&channel](archive arch) {
-        sound_city().set_name(channel, arch.r_string("id"), arch.r_bool("stream"));
-        xstring path = arch.r_string("p");
-        sound_manager().update_channel(channel, path.c_str());
+    for (const city_sound_file_t& sound : files) {
+        sound_city().set_name(channel, sound.id, sound.stream);
+        sound_manager().update_channel(channel, sound.file.c_str());
         ++channel;
-    });
+    }
 }
 
 sound_video_stream_t& sound_video_stream() {
@@ -987,10 +998,21 @@ void ANK_PERMANENT_CALLBACK(event_music_update, ev) {
 
 const e_sound_effect_tokens_t ANK_CONFIG_ENUM(e_sound_effect_tokens);
 
+struct sound_effect_file_t {
+    e_sound_effect effect;
+    xstring file;
+};
+ANK_CONFIG_STRUCT(sound_effect_file_t, effect, file)
+using sound_effect_files_t = svector<sound_effect_file_t, 32>;
+static das_config_table_of<sound_effect_files_t> sound_effect_files_table("sound_effect_files");
+
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_sound_effects) {
+    sound_effect_files_t files;
+    sound_effect_files_table.load(sound_effect_files_table.name, files);
     sound_manager().clear_effect_files();
-    g_config_arch.r_array("sound_effect_files",
-      [](archive arch) { sound_manager().set_effect_file(arch.r_int("effect"), arch.r_string("p")); });
+    for (const sound_effect_file_t& sound : files) {
+        sound_manager().set_effect_file(sound.effect, sound.file);
+    }
 }
 
 bool sound_manager_t::log_events() const {

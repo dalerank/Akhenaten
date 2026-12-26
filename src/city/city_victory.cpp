@@ -14,6 +14,7 @@
 #include "io/gamestate/boilerplate.h"
 #include "js/js_register.h"
 #include "core/app_module.h"
+#include "das/das_vm.h"
 #include "core/profiler.h"
 #include "core/xvalue.h"
 #include "game/simulation.h"
@@ -23,7 +24,7 @@
 
 #include <algorithm>
 
-victory_rules_t ANK_VARIABLE(victory_rules);
+victory_rules_t DAS_CONFIG_TABLE(victory_rules);
 
 city_victory_t& city_victory() {
     return xvalue<city_victory_t>::ref();

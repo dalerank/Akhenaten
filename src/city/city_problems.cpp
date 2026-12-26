@@ -10,12 +10,13 @@
 #include "city/city.h"
 #include "city/city_population.h"
 #include "city/city_resource.h"
+#include "das/das_vm.h"
 #include "core/random.h"
 #include "figure/formation.h"
 #include "scenario/scenario.h"
 #include "scenario/scenario_invasion.h"
 
-city_problem_rules_t ANK_VARIABLE(city_problem_rules);
+city_problem_rules_t DAS_CONFIG_TABLE(city_problem_rules);
 
 namespace {
 

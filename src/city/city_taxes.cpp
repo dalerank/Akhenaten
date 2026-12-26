@@ -10,6 +10,7 @@
 #include "city/city_taxes_chunks.h"
 #include "core/app_module.h"
 #include "core/calc.h"
+#include "das/das_vm.h"
 #include "core/svector.h"
 #include "core/xvalue.h"
 #include "game/game_events.h"
@@ -23,7 +24,7 @@
 #include <algorithm>
 #include <utility>
 
-finance_tax_rules_t ANK_VARIABLE(finance_tax_rules);
+finance_tax_rules_t DAS_CONFIG_TABLE(finance_tax_rules);
 
 city_taxes_t& city_taxes() {
     return xvalue<city_taxes_t>::ref();

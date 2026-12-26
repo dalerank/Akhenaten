@@ -21,6 +21,7 @@
 #include "city/city_message.h"
 #include "city/city_population.h"
 #include "core/calc.h"
+#include "das/das_vm.h"
 #include "core/profiler.h"
 #include "game/difficulty.h"
 #include "game/simulation.h"
@@ -56,7 +57,7 @@ struct tax_sentiment_model_t {
     svector<tax_sentiment_row_t, 32> rows;
 };
 ANK_CONFIG_STRUCT(tax_sentiment_model_t, hint, difficulty_shift, rows)
-tax_sentiment_model_t ANK_VARIABLE(tax_sentiment_model);
+tax_sentiment_model_t DAS_CONFIG_TABLE(tax_sentiment_model);
 
 static int sentiment_for_taxes(int tax_rate, int percentage_taxed) {
     int column = 0;

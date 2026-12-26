@@ -10,10 +10,8 @@ function t313_fail(msg) {
     __log_info_native('[test:313] FAIL: ' + msg)
 }
 
-function t313_max_tax() {
-    emit event_finance_change_tax{ value: 100 }
-    __test_process_events()
-    return city.taxes.tax_percentage
+function t313_group_title() {
+    return __game_feature_group_title(0)
 }
 
 var t313_save = 'test_373_mods.svx'
@@ -54,7 +52,7 @@ function run_test() {
                 t313_fail('switch not logged')
             } else if (!__test_find_inlog('[mods] the save\'s mods match the enabled ones: akh_test_mod')) {
                 t313_fail('save not reloaded with the saved mods')
-            } else if (t313_max_tax() != 77) {
+            } else if (t313_group_title() != 'mod title') {
                 t313_fail('saved mod scripts not active after the reload')
             } else {
                 __log_marker('mods_saveload_apply_ok')

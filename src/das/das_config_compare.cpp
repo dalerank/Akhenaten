@@ -458,7 +458,7 @@ int das_vm_t::config_compare(pcstr name) {
             continue;
         }
         config_compare_t cmp{table->name};
-        cmp.compare(table->type(), (const uint8_t*)table->das_values(table->name), (const uint8_t*)js_values, "");
+        cmp.compare_field(table->type(), (const uint8_t*)table->das_values(table->name), (const uint8_t*)js_values, "");
         logs::info("[config-compare] %s: %d difference(s)", table->name, cmp.diffs);
         compared++;
         differing += cmp.diffs ? 1 : 0;

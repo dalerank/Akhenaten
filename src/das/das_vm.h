@@ -119,7 +119,7 @@ struct das_game_t;
 
 struct das_config_table {
     pcstr name;
-    const config_reflect::struct_info* (*type)();
+    config_reflect::field_info (*type)();
     const void* (*das_values)(pcstr name);
     const void* (*script_values)(pcstr name);
     const das_config_table* next;
@@ -167,7 +167,7 @@ struct das_config_table_of : das_config_table {
         tail = this;
     }
 
-    static const config_reflect::struct_info* table_type() { return config_reflect::reflect<T>::template info<>(); }
+    static config_reflect::field_info table_type() { return config_reflect::describe<T>("", 0); }
 
     static void load(pcstr table_name, T& table) {
         table = T{};

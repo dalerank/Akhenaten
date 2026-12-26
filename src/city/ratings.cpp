@@ -11,6 +11,7 @@
 #include "game/simulation.h"
 #include "game/simulation_time.h"
 #include "core/app_module.h"
+#include "das/das_vm.h"
 #include "game/sim_schedule.h"
 
 #include "building/building.h"
@@ -29,7 +30,7 @@ struct culture_rating_record {
 };
 ANK_CONFIG_STRUCT(culture_rating_record, coverage, points, limits)
 
-// OG culture_records (city_data.c) and city_ratings_culture_bonus, in scripts/city/ratings.js.
+// OG culture_records (city_data.c) and city_ratings_culture_bonus, in scripts/das/city/rating_rules.das.
 struct culture_rating_params_t {
     svector<culture_rating_record, 16> records;
     svector<int, 8> bonus_limits;
@@ -37,7 +38,7 @@ struct culture_rating_params_t {
     int bonus_points;
 };
 ANK_CONFIG_STRUCT(culture_rating_params_t, records, bonus_limits, bonus_margin, bonus_points)
-culture_rating_params_t ANK_VARIABLE(culture_rating);
+culture_rating_params_t DAS_CONFIG_TABLE(culture_rating);
 
 namespace {
 

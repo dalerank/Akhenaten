@@ -1523,6 +1523,7 @@ public:
         addConstant(*this, "TERRAIN_GROUNDWATER", (int32_t)TERRAIN_GROUNDWATER);
         addConstant(*this, "TERRAIN_FOUNTAIN_RANGE", (int32_t)TERRAIN_FOUNTAIN_RANGE);
         addConstant(*this, "TERRAIN_FLOODPLAIN", (int32_t)TERRAIN_FLOODPLAIN);
+        addConstant(*this, "TERRAIN_MEADOW", (int32_t)TERRAIN_MEADOW);
         addConstant(*this, "TERRAIN_IMPASSABLE_HIPPO", (int32_t)TERRAIN_IMPASSABLE_HIPPO);
         addConstant(*this, "TERRAIN_IMPASSABLE_OSTRICH", (int32_t)TERRAIN_IMPASSABLE_OSTRICH);
 
