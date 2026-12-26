@@ -33,7 +33,7 @@ namespace {
         }
 
         struct list_choice {
-            ui::widget* window = nullptr;
+            ui::widget* window;
             xstring event;
         };
         static inline list_choice choice;
