@@ -128,11 +128,6 @@ bool __empire_trader_faces_left(int index) {
 }
 ANK_FUNCTION_1(__empire_trader_faces_left)
 
-vec2i __empire_map_adjust_scroll(vec2i pos) {
-    return empire_map().adjust_scroll(pos);
-}
-ANK_FUNCTION_1(__empire_map_adjust_scroll)
-
 vec2i __empire_map_get_scroll() {
     return empire_map().get_scroll();
 }
@@ -233,11 +228,6 @@ vec2i __empire_region_label_pos(int object_index, vec2i draw_pos, float scale, i
     return obj ? obj->region_label_pos(draw_pos, scale, text_width) : draw_pos;
 }
 ANK_FUNCTION_4(__empire_region_label_pos)
-
-int __empire_city_image_id(int city_type) {
-    return empire_city_images.image_id((e_empire_city)city_type, scenario_empire_is_expanded());
-}
-ANK_FUNCTION_1(__empire_city_image_id)
 
 void js_register_empire_objects(js_State *J) {
     js_register_empire_object_proto(J);

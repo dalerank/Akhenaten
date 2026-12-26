@@ -336,18 +336,6 @@ void __ui_window_message_dialog_editor(pcstr template_name) {
 }
 ANK_FUNCTION_1(__ui_window_message_dialog_editor)
 
-static void select_list_js_callback(int id) {
-    const xstring cb = std::exchange(ui::ui_state().select_list_callback, xstring());
-    if (!cb.empty()) {
-        js_call_function(cb, id, 0);
-    }
-}
-
-void __ui_window_select_list_show(int x, int y, int group, int count, js_helpers::js_function_ref cb) {
-    ui::ui_state().select_list_callback = cb.ref;
-    window_select_list_show(x, y, group, count, select_list_js_callback);
-}
-ANK_FUNCTION_5(__ui_window_select_list_show)
 void __ui_draw_texture(vec2i pos, int img_id) {
     ui::draw::image(img_id, pos);
 }

@@ -117,15 +117,6 @@ int __figure_get_resource_amount(int fid) {
 }
 ANK_FUNCTION_1(__figure_get_resource_amount)
 
-int __figure_get_direction(int fid) {
-    if (!fid) {
-        return 0;
-    }
-    figure *f = figure_get(fid);
-    return f ? f->direction : 0;
-}
-ANK_FUNCTION_1(__figure_get_direction)
-
 int __figure_get_wait_ticks(int fid) {
     if (!fid) {
         return 0;

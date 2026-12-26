@@ -156,8 +156,6 @@ city {
         can_produce : __city_resource_can_produce
         can_import : __city_resource_can_import
         trade_status : __city_resource_trade_status
-        count : __city_resources_count
-        type : __city_resource_at
 
         get_name : __city_resource_name
         id_by_name : __city_resource_id_by_name

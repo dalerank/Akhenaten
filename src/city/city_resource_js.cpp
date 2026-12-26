@@ -37,16 +37,6 @@ void __cheat_add_resource(int resource, int amount) {
 }
 ANK_FUNCTION_2(__cheat_add_resource)
 
-int __city_resources_count() {
-    return (int)resource_list::all.size() - 1;
-}
-ANK_FUNCTION(__city_resources_count)
-
-e_resource __city_resource_at(int index) {
-    return resource_list::all.at(index).type;
-}
-ANK_FUNCTION_1(__city_resource_at)
-
 void __city_resource_set_produce(int resource, bool val) {
     empire().set_produce_resource((e_resource)resource, val);
     if ((e_resource)resource == RESOURCE_FISH) {

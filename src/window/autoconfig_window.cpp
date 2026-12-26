@@ -199,14 +199,6 @@ bool autoconfig_window::draws_underlying(xstring section) {
     return w && w->draw_underlying;
 }
 
-// A script window's pos is computed once from the screen size; this lets an open window follow a resize.
-static void __window_set_pos(xstring section, int x, int y) {
-    if (autoconfig_window *w = get_window_current(section)) {
-        w->pos = {x, y};
-    }
-}
-ANK_FUNCTION_3(__window_set_pos)
-
 void autoconfig_window::show(xstring section) {
     auto it = autoconfig_registry().find(section);
     if (it == autoconfig_registry().end()) {
