@@ -79,12 +79,6 @@ bool __building_is_dock(int bid) {
 }
 ANK_FUNCTION_1(__building_is_dock)
 
-bool __building_is_roadblock(int bid) {
-    building *b = building_get(bid);
-    return b && b->is_placed() && b->dcast_roadblock();
-}
-ANK_FUNCTION_1(__building_is_roadblock)
-
 bool __building_is_entertainment(int bid) {
     building *b = building_get(bid);
     return b && b->is_placed() && b->dcast_entertainment();

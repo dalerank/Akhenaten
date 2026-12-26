@@ -392,13 +392,6 @@ city.get_temple_complex = function(type) {
     return id > 0 ? new TempleComplex(id) : null
 }
 
-city.get_roadblock = function(building_id) {
-    if (!__building_is_roadblock(building_id)) {
-        return null
-    }
-    return new Roadblock(building_id)
-}
-
 city.create_good_request = function(obj) {
     __city_create_good_request(obj)
     return {
@@ -550,101 +543,4 @@ city.create_distant_battle = function(obj) {
 
 crime {
 
-}
-
-[es=event_player_cycle_trade_import]
-function city_on_player_cycle_trade_import(ev) {
-    city.resources.cycle_trade_import(ev.resource)
-}
-
-[es=event_player_cycle_trade_export]
-function city_on_player_cycle_trade_export(ev) {
-    city.resources.cycle_trade_export(ev.resource)
-}
-
-[es=event_player_change_trading_amount]
-function city_on_player_change_trading_amount(ev) {
-    city.resources.change_trading_amount(ev.resource, ev.delta)
-}
-
-[es=event_player_toggle_stockpiled]
-function city_on_player_toggle_stockpiled(ev) {
-    city.resources.toggle_stockpiled(ev.resource)
-}
-
-[es=event_player_storage_cycle_state]
-function city_on_player_storage_cycle_state(ev) {
-    var s = city_player_storage(ev.bid)
-    if (s) {
-        s.cycle_resource_state(ev.resource)
-    }
-}
-
-[es=event_player_storage_change_state]
-function city_on_player_storage_change_state(ev) {
-    var s = city_player_storage(ev.bid)
-    if (s) {
-        s.increase_decrease_resource_state(ev.resource, ev.increase)
-    }
-}
-
-[es=event_player_storage_toggle_empty_all]
-function city_on_player_storage_toggle_empty_all(ev) {
-    var s = city_player_storage(ev.bid)
-    if (s) {
-        s.toggle_empty_all()
-    }
-}
-
-[es=event_player_storage_accept_none]
-function city_on_player_storage_accept_none(ev) {
-    var s = city_player_storage(ev.bid)
-    if (s) {
-        s.accept_none()
-    }
-}
-
-function city_player_storage(bid) {
-    return city.get_granary(bid) || city.get_food_mill(bid) || city.get_storage_yard(bid)
-}
-
-[es=event_player_building_mothball_toggle]
-function city_on_player_building_mothball_toggle(ev) {
-    var b = city.get_building(ev.bid)
-    if (b.max_workers) {
-        b.mothball_toggle()
-    }
-}
-
-[es=event_player_batalion_return_home]
-function city_on_player_batalion_return_home(ev) {
-    __formation_batalion_idx_return_to_fort(ev.index)
-}
-
-[es=event_player_batalion_set_empire_service]
-function city_on_player_batalion_set_empire_service(ev) {
-    __formation_batalion_idx_set_empire_service(ev.index, ev.value)
-}
-
-[es=event_player_dispatch_distant_battle]
-function city_on_player_dispatch_distant_battle(ev) {
-    __imperial_dispatch_distant_battle()
-}
-
-[es=event_player_request_dispatch]
-function city_on_player_request_dispatch(ev) {
-    __scenario_request_dispatch(ev.index)
-}
-
-[es=event_player_fleet_ship_return_to_dock]
-function city_on_player_fleet_ship_return_to_dock(ev) {
-    __fleet_ship_return_to_dock(ev.index)
-}
-
-[es=event_player_warship_set_order]
-function city_on_player_warship_set_order(ev) {
-    var ship = city.get_warship(ev.fid)
-    if (ship.valid) {
-        ship.set_order(ev.order)
-    }
 }

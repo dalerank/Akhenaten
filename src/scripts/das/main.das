@@ -104,6 +104,7 @@ require city/kingdom
 require city/festivals
 require city/labor
 require city/building_rotation
+require city/player_orders
 require city/problem_rules
 require city/popup_messages
 require city/city_sounds
