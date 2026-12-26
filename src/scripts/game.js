@@ -266,7 +266,7 @@ function game_try_ironwill_checkpoint_before_menu() {
 function game_confirm_exit_to_main_menu() {
     ui.show_yesno("#popup_dialog_quit",
         function() {
-            widget_top_menu_clear_state()
+            __top_menu_clear()
             if (!game_try_ironwill_checkpoint_before_menu()) {
                 ui.window_city_show()
                 return

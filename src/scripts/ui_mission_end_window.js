@@ -235,7 +235,7 @@ function window_mission_lost_on_new_game(window) {
     scenario.continue_months_left = 0
     scenario.continue_months_chosen = 0
     __game_undo_disable()
-    widget_top_menu_clear_state()
+    __top_menu_clear()
     emit event_show_main_menu{ play_intro: true }
 }
 
@@ -253,7 +253,7 @@ function mission_end_replay_mission() {
             ui.window_city_show()
         }
     } else if (scenario.scmode == e_scenario_selected) {
-        widget_top_menu_clear_state()
+        __top_menu_clear()
         city.kingdome.campaign_carry_personal_savings = 0
         city.kingdome.personal_savings = 0
         __campaign_carry_clear()
@@ -261,7 +261,7 @@ function mission_end_replay_mission() {
         scenario.scmode = e_scenario_selected
         __game_start_loaded_file()
     } else {
-        widget_top_menu_clear_state()
+        __top_menu_clear()
         __game_load_mission(scenario.campaign_scenario_id, 1)
     }
 }

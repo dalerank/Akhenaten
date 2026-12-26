@@ -149,7 +149,7 @@ function build_menu_widget_click_item(window, ev) {
 [es=(build_menu_widget, draw_background)]
 function build_menu_widget_draw_background(window) {
     __ui_window_city_draw_panels()
-    top_menu_draw()
+    __top_menu_draw()
 }
 
 [es=(build_menu_widget, ui_draw_foreground)]
@@ -213,4 +213,10 @@ function build_menu_widget_ui_draw_foreground(window) {
     }
 }
 
-ui.window_build_menu_show = build_menu_widget.show
+function build_menu_show(submenu) {
+    build_menu_widget.show(submenu)
+}
+
+function building_menu_count_items(submenu) {
+    return building_menu_ctrl.count_items(submenu)
+}

@@ -2,7 +2,6 @@ log_info("akhenaten: ui config started")
 
 import ui_common
 import ui_main_menu
-import ui_editor
 import ui_logo_screen
 import ui_advisors_window
 import ui_terrain_info
@@ -26,10 +25,6 @@ import ui_figure_trader_window
 import ui_figure_transport_ship_window
 import ui_figure_warship_window
 import ui_figure_enemy_window
-import ui_top_menu_actions
-import ui_top_menu_widget
-import ui_top_menu_bar
-import ui_top_menu_editor
 import ui_advisor_religion
 import ui_advisor_finance
 import ui_advisor_health
@@ -63,7 +58,6 @@ import ui_carpenters_guild_window
 import ui_stonemason_guild_window
 import ui_artisans_guild_window
 import ui_garden_info
-import ui_sidebar_window
 import ui_batalion_window
 import ui_fort_window
 import ui_mods_window
@@ -84,7 +78,6 @@ import ui_file_dialog_load
 import ui_file_dialog_delete
 import ui_file_dialog_load_scenario
 import ui_file_dialog_save_scenario
-import ui_overlay_menu
 import ui_build_menu
 import ui_market_buyer_window
 import ui_abu_simbel_info_window
@@ -142,7 +135,6 @@ import ui_farm_info_window
 import ui_courthouse_window
 import ui_statue_window
 import ui_legacy_building_info_window
-import ui_window_city
 import ui_architect_post_window
 import ui_well_info_window
 import ui_roadblock_info_window
@@ -155,5 +147,4 @@ import ui_player_selection
 import ui_new_career
 import ui_records_window
 import ui_trade_prices_window
-import ui_sidebar_extra
 import ui_report_bug_window
