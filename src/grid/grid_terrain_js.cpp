@@ -56,7 +56,7 @@ void __map_water_rebuild_shores() {
 }
 ANK_FUNCTION(__map_water_rebuild_shores)
 
-int __map_water_supply_is_well_unnecessary(int bid, int radius) {
+e_well_status __map_water_supply_is_well_unnecessary(int bid, int radius) {
     return map_water_supply_is_well_unnecessary(bid, radius);
 }
 ANK_FUNCTION_2(__map_water_supply_is_well_unnecessary)

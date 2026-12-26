@@ -53,7 +53,6 @@ class building;
 struct object_info {
     vec2i offset;
     vec2i bgsize;
-    svector<e_figure_type, 16> forbidden_figure_types;
     int grid_offset = 0;
     int help_id;
     xstring help_link;
@@ -91,6 +90,4 @@ struct object_info {
         return smart_cast<T>(figure_get());
     }
 };
-ANK_CONFIG_STRUCT(object_info, forbidden_figure_types)
-
 ANK_CONFIG_PROPERTY(object_info, bid, group_id, offset)

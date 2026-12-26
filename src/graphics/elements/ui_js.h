@@ -91,10 +91,13 @@ namespace ui {
         widget::event(ev, evname_str);
     }
 
-    template <typename T, typename... ES>
-    inline void widget::event(const T& ev, ES... es) {
-        xstring evname_str = js_helpers::es_hash_str(es...).c_str();
-        widget::event(ev, evname_str);
+    template <typename T>
+    inline void widget::event(const T& ev, xstring section, xstring sub_event) {
+        OZZY_PROFILER_SECTION(_, sub_event.c_str());
+
+        bvariant_map::scoped payload;
+        js_helper::writer(*payload, ev);
+        section_event(section, sub_event, *payload);
     }
 
     template <typename T>

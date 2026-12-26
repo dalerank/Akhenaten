@@ -135,8 +135,8 @@ void __city_set_advisor_available(int advisor, int available) {
 }
 ANK_FUNCTION_2(__city_set_advisor_available)
 
-int __city_is_advisor_available(int advisor) {
-    return (int)city_advisors().is_advisor_available((e_advisor)advisor);
+int __city_is_advisor_available(e_advisor advisor) {
+    return (int)city_advisors().is_advisor_available(advisor);
 }
 ANK_FUNCTION_1(__city_is_advisor_available)
 

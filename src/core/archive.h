@@ -870,6 +870,7 @@ namespace config_reflect {
 
     template <typename T>
     struct reflect {
+        static constexpr bool defined = false;
         template <typename R = T>
         static const struct_info* info() {
             return nullptr;
@@ -890,7 +891,7 @@ namespace config_reflect {
             result.kind = std::is_signed_v<F> ? kind_int : kind_uint;
         } else if constexpr (std::is_floating_point_v<F>) {
             result.kind = kind_float;
-        } else if constexpr (archive_helper::class_has_archive_reader<F>()) {
+        } else if constexpr (reflect<F>::defined) {
             result.kind = kind_struct;
             result.nested = reflect<F>::template info<>();
         }
@@ -978,23 +979,11 @@ namespace archive_check {
 // ANK_CONFIG_STRUCT / ANK_CONFIG_PROPERTY open `namespace archive_helper` and specialize
 // ::archive_helper::{reader,get,set,...}. Use them only at global (or named) namespace scope —
 // never inside an anonymous namespace (MSVC: C2988 / nested archive_helper).
-#define ANK_CONFIG_STRUCT(Type, ...)                                                                   \
-    namespace archive_helper {                                                                         \
-        template <>                                                                                    \
-        constexpr bool class_has_archive_reader<Type>() {                                              \
-            return true;                                                                               \
-        }                                                                                              \
-        template <>                                                                                    \
-        inline void reader<Type>(archive js_j, Type& js_t) {                                           \
-            archive_check::frame js_check(#Type, js_j.state);                                          \
-            call_unload_if_exists(js_t);                                                               \
-            ANK_CONFIG_STRUCT_EXPAND(ANK_CONFIG_STRUCT_PASTE(ANK_CONFIG_STRUCT_FROM, __VA_ARGS__));    \
-            call_load_if_exists(js_j, js_t);                                                           \
-        }                                                                                              \
-    }                                                                                                  \
+#define ANK_CONFIG_REFLECT(Type, ...)                                                                  \
     namespace config_reflect {                                                                         \
         template <>                                                                                    \
         struct reflect<Type> {                                                                         \
+            static constexpr bool defined = true;                                                      \
             template <typename R = Type>                                                               \
             static const struct_info* info() {                                                         \
                 using reflected_t = R;                                                                 \
@@ -1007,6 +996,22 @@ namespace archive_check {
             }                                                                                          \
         };                                                                                             \
     }
+
+#define ANK_CONFIG_STRUCT(Type, ...)                                                                \
+    namespace archive_helper {                                                                      \
+        template <>                                                                                 \
+        constexpr bool class_has_archive_reader<Type>() {                                           \
+            return true;                                                                            \
+        }                                                                                           \
+        template <>                                                                                 \
+        inline void reader<Type>(archive js_j, Type& js_t) {                                        \
+            archive_check::frame js_check(#Type, js_j.state);                                       \
+            call_unload_if_exists(js_t);                                                            \
+            ANK_CONFIG_STRUCT_EXPAND(ANK_CONFIG_STRUCT_PASTE(ANK_CONFIG_STRUCT_FROM, __VA_ARGS__)); \
+            call_load_if_exists(js_j, js_t);                                                        \
+        }                                                                                           \
+    }                                                                                               \
+    ANK_CONFIG_REFLECT(Type, __VA_ARGS__)
 
 // See note on ANK_CONFIG_STRUCT above (global scope only).
 #define ANK_CONFIG_PROPERTY(Type, ...)                                                            \

@@ -17,8 +17,6 @@
 #include "grid/routing/routing.h"
 #include "grid/terrain.h"
 
-MAKE_TYPE_FACTORY(Formation, formation);
-
 namespace {
 
     struct das_animal_bindings {
@@ -195,6 +193,12 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(max_figures)>("max_figures", "max_figures");
             addField<DAS_BIND_MANAGED_FIELD(herd_spawn_delay)>("herd_spawn_delay", "herd_spawn_delay");
             addField<DAS_BIND_MANAGED_FIELD(herd_direction)>("herd_direction", "herd_direction");
+            addField<DAS_BIND_MANAGED_FIELD(batalion_id)>("batalion_id", "batalion_id");
+            addField<DAS_BIND_MANAGED_FIELD(morale)>("morale", "morale");
+            addField<DAS_BIND_MANAGED_FIELD(experience)>("experience", "experience");
+            addField<DAS_BIND_MANAGED_FIELD(total_damage)>("total_damage", "total_damage");
+            addField<DAS_BIND_MANAGED_FIELD(max_total_damage)>("max_total_damage", "max_total_damage");
+            addField<DAS_BIND_MANAGED_FIELD(cursed_by_seth)>("cursed_by_seth", "cursed_by_seth");
         }
     };
 

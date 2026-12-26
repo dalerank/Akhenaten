@@ -6,6 +6,7 @@
 #include "window/message_dialog.h"
 #include "core/profiler.h"
 #include "graphics/elements/ui_js.h"
+#include "graphics/elements/ui_params.h"
 #include "graphics/window.h"
 #include "js/js_events.h"
 #include "input/input.h"
@@ -85,18 +86,18 @@ void autoconfig_window::on_restore() {
     ui.end_widget();
 }
 
-void autoconfig_window::archive_load(archive arch) {
-    ui::widget::archive_load(arch);
+void autoconfig_window::setup(const ui::window_params& p) {
+    ui::widget::setup(p);
 
     assert(elements.size() > 0);
     _is_inited = false;
-    help_id = arch.r_string("help_id");
-    allow_rmb_goback = arch.r_bool("allow_rmb_goback");
-    draw_underlying = arch.r_bool("draw_underlying", false);
-    defer_relayout = arch.r_bool("defer_relayout", false);
-    sim_time_runs = arch.r_bool("sim_time_runs");
-    stack_root = arch.r_bool("stack_root", false);
-    stack_group = arch.r_string("stack_group");
+    help_id = p.help_id;
+    allow_rmb_goback = p.allow_rmb_goback;
+    draw_underlying = p.draw_underlying;
+    defer_relayout = p.defer_relayout;
+    sim_time_runs = p.sim_time_runs;
+    stack_root = p.stack_root;
+    stack_group = p.stack_group;
 }
 
 void autoconfig_window::go_back() {

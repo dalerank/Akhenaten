@@ -570,6 +570,11 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(prev_part_building_id)>("prev_part_building_id", "prev_part_building_id");
             addField<DAS_BIND_MANAGED_FIELD(next_part_building_id)>("next_part_building_id", "next_part_building_id");
             addField<DAS_BIND_MANAGED_FIELD(deben_storage)>("deben_storage", "deben_storage");
+            addField<DAS_BIND_MANAGED_FIELD(max_workers)>("max_workers", "max_workers");
+            addField<DAS_BIND_MANAGED_FIELD(formation_id)>("formation_id", "formation_id");
+            addField<DAS_BIND_MANAGED_FIELD(tax_income_or_storage)>("tax_income_or_storage", "tax_income_or_storage");
+            addField<DAS_BIND_MANAGED_FIELD(curse_days_left)>("curse_days_left", "curse_days_left");
+            addField<DAS_BIND_MANAGED_FIELD(distance_from_entry)>("distance_from_entry", "distance_from_entry");
             addField<DAS_BIND_MANAGED_FIELD(residents_served_this_month)>("residents_served_this_month",
               "residents_served_this_month");
             addField<DAS_BIND_MANAGED_FIELD(buildings_served_this_month)>("buildings_served_this_month",
@@ -581,7 +586,6 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(months_active)>("months_active", "months_active");
             addField<DAS_BIND_MANAGED_FIELD(has_water_access)>("has_water_access", "has_water_access");
             addField<DAS_BIND_MANAGED_FIELD(has_open_water_access)>("has_open_water_access", "has_open_water_access");
-            addField<DAS_BIND_MANAGED_FIELD(distance_from_entry)>("distance_from_entry", "distance_from_entry");
             addField<DAS_BIND_MANAGED_FIELD(road_network_id)>("road_network_id", "road_network_id");
             addField<DAS_BIND_MANAGED_FIELD(show_on_problem_overlay)>("show_on_problem_overlay",
               "show_on_problem_overlay");
@@ -1685,6 +1689,14 @@ public:
         das_bind_animals(*this, lib);
         das_bind_placement(*this, lib);
         das_bind_services(*this, lib);
+        das_bind_windows(*this, lib);
+        das_bind_building_info(*this, lib);
+        das_bind_figure_info(*this, lib);
+        das_bind_controls(*this, lib);
+        das_bind_advisors(*this, lib);
+        das_bind_menus(*this, lib);
+        das_bind_empire(*this, lib);
+        das_bind_hud(*this, lib);
     }
 };
 

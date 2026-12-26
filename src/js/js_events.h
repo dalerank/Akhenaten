@@ -1,6 +1,7 @@
 #pragma once
 
 #include "js/js_struct.h"
+#include "js/script_native.h"
 #include "js/js.h"
 #include "js/js_register.h"
 
@@ -139,11 +140,13 @@ namespace js_emit_detail {
 #define ANK_SCRIPT_EVENT_EMIT_VALUE(v1) js_emit_detail::value_or_default<decltype(EventType::v1)>(args, #v1),
 #define ANK_SCRIPT_EVENT_EMIT_VALUES(...) ANK_CONFIG_STRUCT_EXPAND(ANK_CONFIG_STRUCT_PASTE(ANK_SCRIPT_EVENT_EMIT_VALUE, __VA_ARGS__))
 
+void script_game_event(const xstring& name, const bvariant_map& payload);
+
 template<typename Type>
 void script_permanent_callback_t(pcstr name, const Type &ev) {
     bvariant_map::scoped vmap;
     js_helper::writer(*vmap, ev);
-    js_call_event_handlers(name, *vmap);
+    script_game_event(name, *vmap);
 }
 
 template<typename Type>
@@ -154,15 +157,25 @@ void script_emit_handler_t(const Type &ev) {
 using js_script_emit_handler = void (*)(const bvariant_map &args);
 void js_register_script_emit_handler(pcstr event_name, js_script_emit_handler handler);
 
-#define ANK_SCRIPT_EVENT(Type, ...)                                                               \
-    ANK_REGISTER_STRUCT_WRITER(Type, __VA_ARGS__)                                                 \
-    void ANK_PERMANENT_CALLBACK(Type, ev) { script_permanent_callback_t(#Type, ev); }             \
-    void script_emit_handler_ ##Type(const bvariant_map &args) {                                  \
-        using EventType = Type;                                                                   \
-        script_emit_handler_t(Type{ ANK_SCRIPT_EVENT_EMIT_VALUES(__VA_ARGS__) });                 \
-    }                                                                                             \
-    ANK_DECLARE_JSFUNCTION_ITERATOR(register_script_emit_ ##Type);                                \
-    inline void register_script_emit_ ##Type(js_State *) {                                        \
-        js_register_script_emit_handler(#Type, script_emit_handler_ ##Type);                      \
-    }
+#define ANK_SCRIPT_EVENT_FIELD(v1) {#v1, script_type::of<decltype(EventType::v1)>()},
+
+#define ANK_SCRIPT_EVENT(Type, ...)                                                                      \
+    ANK_REGISTER_STRUCT_WRITER(Type, __VA_ARGS__)                                                        \
+    void ANK_PERMANENT_CALLBACK(Type, ev) {                                                              \
+        script_permanent_callback_t(#Type, ev);                                                          \
+    }                                                                                                    \
+    void script_emit_handler_##Type(const bvariant_map& args) {                                          \
+        using EventType = Type;                                                                          \
+        script_emit_handler_t(Type{ANK_SCRIPT_EVENT_EMIT_VALUES(__VA_ARGS__)});                          \
+    }                                                                                                    \
+    ANK_DECLARE_JSFUNCTION_ITERATOR(register_script_emit_##Type);                                        \
+    inline void register_script_emit_##Type(js_State*) {                                                 \
+        js_register_script_emit_handler(#Type, script_emit_handler_##Type);                              \
+    }                                                                                                    \
+    static std::vector<script_event_field> script_event_fields_##Type() {                                \
+        using EventType = Type;                                                                          \
+        return {ANK_CONFIG_STRUCT_EXPAND(ANK_CONFIG_STRUCT_PASTE(ANK_SCRIPT_EVENT_FIELD, __VA_ARGS__))}; \
+    }                                                                                                    \
+    static script_event ANK_CONFIG_CC1(script_event_, __LINE__)(#Type, script_emit_handler_##Type,       \
+      script_event_fields_##Type());
 /* END ANK_SCRIPT_EVENT */

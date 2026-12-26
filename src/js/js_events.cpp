@@ -29,6 +29,7 @@
 #include "city/city_population.h"
 #include "dev/debug.h"
 #include "content/mods.h"
+#include "das/das_windows.h"
 #include "app/game.h"
 #include "js/js_game.h"
 #include "window/autoconfig_window.h"
@@ -141,6 +142,11 @@ ANK_SCRIPT_EVENT(event_goto_bookmark, value)
 ANK_SCRIPT_EVENT(event_show_main_menu, play_intro)
 ANK_SCRIPT_EVENT(event_exit_to_menu_requested, reserved)
 ANK_SCRIPT_EVENT(event_copy_build_from_cursor, value)
+
+void script_game_event(const xstring& name, const bvariant_map& payload) {
+    js_call_event_handlers(name, payload);
+    das_windows().game_event(name, payload);
+}
 
 int js_emit_script_event(pcstr event_name, const bvariant_map &args) {
     auto it = g_script_emit_handlers.find(event_name);

@@ -32,6 +32,8 @@ struct difficulty_level_t {
 
 class difficulty_t {
 public:
+    bool options_locked = false;
+
     e_difficulty get() const;
     void set(e_difficulty v);
     void increase();

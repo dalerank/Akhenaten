@@ -33,6 +33,7 @@
 #include "graphics/text.h"
 
 struct tooltip_context;
+struct das_window;
 
 enum UiFlags_ {
     UiFlags_None = 0,
@@ -67,6 +68,8 @@ namespace ui {
 
     struct einput;
     struct eimg_queue;
+    struct element_params;
+    struct window_params;
 
     namespace draw {
         void image(int image_id, vec2i pos, color mask = COLOR_MASK_NONE, float scale = 1.f,
@@ -358,11 +361,14 @@ namespace ui {
         int centery = nomargin;
     };
 
+    struct widget;
+
     struct element {
         using ptr = std::shared_ptr<element>;
         using items = hvector<ptr, 4>;
         using draw_callback = std::function<void(element*, UiFlags)>;
 
+        widget* owner = nullptr;
         int debug_tag;
         xstring id;
         xstring parent_id;
@@ -385,7 +391,9 @@ namespace ui {
         virtual ~element();
 
         virtual void draw(UiFlags flags) {}
-        virtual void load(archive, element* parent, items& elems);
+        virtual void setup(const element_params& p);
+        static ptr create(const xstring& type);
+        static bool is_type(const xstring& type);
         virtual void text(pcstr) {}
         inline void text(textid t) { text(ui::str(t)); }
         virtual void tooltip(textid t) {}
@@ -443,6 +451,8 @@ namespace ui {
 
         void set_ref(const xstring& key, const xstring& ref);
         const xstring& js_ref(const xstring& key) const;
+        bvariant call_ref(const xstring& key, int first, int second);
+        bvariant call_ref(const xstring& key, const bvariant_map& args);
 
         void set_event(const xstring& kind, const xstring& value);
         const xstring& event_name(const xstring& kind) const;
@@ -543,7 +553,7 @@ namespace ui {
         xstring _tooltip;
 
         virtual void draw(UiFlags flags) override;
-        virtual void load(archive elem, element* parent, items& elems) override;
+        virtual void setup(const element_params& p) override;
         virtual void image(const image_desc& image) override;
         virtual void image(const animation_t& image) override;
         virtual void image(int image) override;
@@ -576,7 +586,7 @@ namespace ui {
         void clear_queue();
 
         virtual void draw(UiFlags flags) override;
-        virtual void load(archive elem, element* parent, items& elems) override;
+        virtual void setup(const element_params& p) override;
         virtual void image(const image_desc& image) override;
         virtual void image(const animation_t& image) override;
         virtual void image(int image) override;
@@ -598,7 +608,7 @@ namespace ui {
         bool fit = true;
 
         virtual void draw(UiFlags flags) override;
-        virtual void load(archive elem, element* parent, items& elems) override;
+        virtual void setup(const element_params& p) override;
         virtual image_desc image() const override { return img_desc; }
     };
 
@@ -606,7 +616,7 @@ namespace ui {
         int border;
         color colori;
 
-        virtual void load(archive elem, element* parent, items& elems) override;
+        virtual void setup(const element_params& p) override;
         virtual void draw(UiFlags flags) override;
     };
 
@@ -618,21 +628,19 @@ namespace ui {
         virtual void image(int image) override;
         virtual void text(pcstr) override;
         virtual const xstring& format() const override { return prop; }
-        virtual void load(archive elem, element* parent, items& elems) override;
+        virtual void setup(const element_params& p) override;
     };
 
     struct eouter_panel : public element {
         virtual void draw(UiFlags flags) override;
         virtual vec2i pxsize() const override { return size * 16; }
         virtual void set_pxsize(vec2i v) override { size = {v.x / 16, v.y / 16}; }
-        virtual void load(archive elem, element* parent, items& elems) override;
     };
 
     struct einner_panel : public element {
         virtual void draw(UiFlags flags) override;
         virtual vec2i pxsize() const override { return size * 16; }
         virtual void set_pxsize(vec2i v) override { size = {v.x / 16, v.y / 16}; }
-        virtual void load(archive elem, element* parent, items& elems) override;
     };
 
     struct elabel : public element {
@@ -656,7 +664,7 @@ namespace ui {
         bool _clip_area;
 
         virtual void draw(UiFlags flags) override;
-        virtual void load(archive elem, element* parent, items& elems) override;
+        virtual void setup(const element_params& p) override;
         virtual void text(pcstr) override;
         virtual void text_color(color) override;
         virtual void font(int) override;
@@ -677,10 +685,7 @@ namespace ui {
         // here need todo rich_text_pool
         std::unique_ptr<rich_text_t> rich_text;
 
-        static std::shared_ptr<etext> acquire();
-
         virtual void draw(UiFlags flags) override;
-        virtual void load(archive elem, element* parent, items& elems) override;
         virtual etext* dcast_etext() override { return this; }
 
         void reset_scroll(int position = 0);
@@ -697,7 +702,7 @@ namespace ui {
         virtual void max_value(int v) override { scrollbar.max_scroll_position = v; }
         virtual void onevent(std::function<void()> func) override { scrollbar.onscroll(func); }
         virtual void draw(UiFlags flags) override;
-        virtual void load(archive elem, element* parent, items& elems) override;
+        virtual void setup(const element_params& p) override;
     };
 
     struct escrollable_list : public element {
@@ -710,7 +715,7 @@ namespace ui {
 
         virtual void draw(UiFlags flags) override;
 
-        virtual void load(archive elem, element* parent, items& elems) override;
+        virtual void setup(const element_params& p) override;
         virtual ~escrollable_list();
 
         static const xstring skind() { return "UIScrollableList"; }
@@ -755,7 +760,7 @@ namespace ui {
         bool _hover_prev = false;
 
         virtual void draw(UiFlags flags) override;
-        virtual void load(archive arch, element* parent, items& elems) override;
+        virtual void setup(const element_params& p) override;
         virtual void tooltip(textid t) override { _tooltip = ui::str(t); }
         virtual void tooltip(const xstring& t) override { _tooltip = t; }
         virtual void select(bool v) override { _selected = v; }
@@ -791,7 +796,7 @@ namespace ui {
         virtual xstring kind() const override { return echeckbox::skind(); }
 
         virtual void draw(UiFlags flags) override;
-        virtual void load(archive arch, element* parent, items& elems) override;
+        virtual void setup(const element_params& p) override;
         virtual void select(bool v) override { _checked = v; }
         virtual bool selected() const override { return _checked; }
     };
@@ -807,7 +812,7 @@ namespace ui {
         button_onclick_cb _func;
         button_onclick_simple_cb _sfunc;
 
-        virtual void load(archive elem, element* parent, items& elems) override;
+        virtual void setup(const element_params& p) override;
         virtual void draw(UiFlags flags) override;
         virtual element& onclick(button_onclick_cb func) override {
             _func = func;
@@ -837,7 +842,7 @@ namespace ui {
         button_onclick_cb _func, _rfunc;
         button_onclick_simple_cb _sfunc, _srfunc;
 
-        virtual void load(archive elem, element* parent, items& elems) override;
+        virtual void setup(const element_params& p) override;
         virtual void select(bool v) override { _selected = v; }
         virtual bool selected() const override { return _selected; }
         virtual void draw(UiFlags flags) override;
@@ -875,11 +880,13 @@ namespace ui {
         bool check_errors = false;
         e_font default_font = FONT_INVALID;
         element::items elements;
+        das_window* script = nullptr;
         widget& ui;
         g_archive_section io;
 
         virtual void draw(UiFlags flags = UiFlags_None);
         virtual void archive_load(archive arch);
+        virtual void setup(const window_params& p);
         void load(xstring section);
 
         widget() : ui(*this) {}
@@ -914,12 +921,14 @@ namespace ui {
 
         template <typename T>
         inline void event(const T& ev);
-        template <typename T, typename... Args>
-        inline void event(const T& ev, Args... args);
+        template <typename T>
+        inline void event(const T& ev, xstring section, xstring sub_event);
         template <typename T>
         inline void event(const T& ev, xstring evname);
 
         void event(xstring evname, const bvariant_map& js_j);
+        void section_event(const xstring& section, const xstring& sub_event, const bvariant_map& payload);
+        bvariant call_script(const xstring& fn, const bvariant_map& args);
 
         void begin_widget(vec2i offset, bool relative = false);
         void end_widget();
@@ -957,22 +966,6 @@ namespace ui {
 
 ANK_CONFIG_STRUCT(rich_text_t::margin_t, left, top, right, bottom)
 
-void ui_widget_load_elements(archive arch, pcstr section, ui::element* parent, ui::element::items& elements);
-
-template <>
-inline void archive::r<ui::widget>(pcstr name, ui::widget& v) {
-    v.elements.clear();
-    v.pos = r_vec2i("pos");
-    e_font default_font = r_type<e_font>("default_font", FONT_NORMAL_BLACK_ON_LIGHT);
-
-    ui_widget_load_elements(*this, name, nullptr, v.elements);
-
-    for (auto& e : v.elements) {
-        if (e->font() == FONT_INVALID) {
-            e->font(default_font);
-        }
-    }
-}
 ANK_CONFIG_STRUCT(ui::widget, pos)
 
 extern void (*graphics_draw_background)(painter&, int image_id, float scale, vec2i offset, bool fit);

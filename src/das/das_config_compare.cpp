@@ -12,6 +12,7 @@
 #include "core/archive.h"
 #include "core/log.h"
 #include "das/das_vm.h"
+#include "das/das_windows.h"
 #include "figure/figure_speech.h"
 #include "figure/figure_static_params.h"
 #include "figure/formation_layout.h"
@@ -22,6 +23,7 @@
 #include "figuretype/figure_priest.h"
 #include "figuretype/figure_sled.h"
 #include "game/difficulty.h"
+#include "graphics/elements/ui_params.h"
 #include "scenario/event_phrases.h"
 #include "scenario/scenario_invasion.h"
 
@@ -61,7 +63,7 @@ namespace {
             return std::to_string(item.x) + "," + std::to_string(item.y);
         }
 
-        static std::string item_text(const xstring& item) { return item.c_str(); }
+        static std::string item_text(const xstring& item) { return item.empty() ? "" : item.c_str(); }
 
         template <typename T>
         static std::string list_text(const T& list) {
@@ -152,7 +154,7 @@ namespace {
                 const xstring& xa = *(const xstring*)a;
                 const xstring& xb = *(const xstring*)b;
                 if (xa != xb && !(xa.empty() && xb.empty())) {
-                    report(path, xa.c_str(), xb.c_str());
+                    report(path, item_text(xa), item_text(xb));
                 }
             } else if (type == typeid(vec2i)) {
                 const vec2i& va = *(const vec2i*)a;
@@ -196,7 +198,10 @@ namespace {
                 decltype(enemy_properties_t::figure_types), svector<e_building_type, 100>,
                 std::array<e_phrase_message, 5>, decltype(enemy_ship_ram_divisor_row_t::own),
                 decltype(figure_speech_phrases_t::files), decltype(build_planner_auto_cycle::types),
-                decltype(warning_rules::road_access_exempt), decltype(gatehouse_view::order)>(type, a, b, path)
+                decltype(warning_rules::road_access_exempt), decltype(gatehouse_view::order),
+                decltype(ui::window_params::related_buildings), decltype(ui::window_params::related_figures),
+                decltype(ui::window_params::related_terrain), decltype(ui::window_params::open_sounds)>(type, a, b,
+                path)
               && !compare_tables<decltype(figure_festival_priest::static_params::celebrant_groups),
                 decltype(figure_festival_priest::static_params::active_counts_as),
                 decltype(figure_festival_priest::static_params::looks),
@@ -240,6 +245,46 @@ namespace {
                     compare_custom(f, fa, fb, field);
                     break;
                 }
+            }
+        }
+
+        static void keep_presence(ui::window_params& params) {
+            const auto mark = [](xstring& fn) { fn = fn.empty() ? "" : "function"; };
+            mark(params.check_fn);
+            for (ui::element_params& element : params.elements) {
+                ui::element_callbacks& fns = element.callbacks;
+                for (xstring* fn : {&fns.textfn, &fns.checkedfn, &fns.ondraw, &fns.oninput, &fns.onrender_item}) {
+                    mark(*fn);
+                }
+            }
+        }
+
+        void compare_windows(ui::window_params& a, ui::window_params& b) {
+            keep_presence(a);
+            keep_presence(b);
+            compare(config_reflect::reflect<ui::window_params>::info<>(), (const uint8_t*)&a, (const uint8_t*)&b, "");
+            std::string das_order;
+            std::string js_order;
+            for (const ui::element_params& element : a.elements) {
+                const std::string item = std::string(".") + element.name.c_str();
+                if (const ui::element_params* other = b.find(element.name)) {
+                    das_order += item;
+                    compare(config_reflect::reflect<ui::element_params>::info<>(), (const uint8_t*)&element,
+                      (const uint8_t*)other, item);
+                } else {
+                    report(item, "present", "missing");
+                }
+            }
+            for (const ui::element_params& element : b.elements) {
+                const std::string item = std::string(".") + element.name.c_str();
+                if (a.find(element.name)) {
+                    js_order += item;
+                } else {
+                    report(item, "missing", "present");
+                }
+            }
+            if (das_order != js_order) {
+                report(" order", das_order, js_order);
             }
         }
     };
@@ -348,6 +393,24 @@ int das_vm_t::config_compare(pcstr name) {
         config_compare_t cmp{table->name};
         cmp.compare(table->type(), (const uint8_t*)table->das_values(table->name), (const uint8_t*)js_values, "");
         logs::info("[config-compare] %s: %d difference(s)", table->name, cmp.diffs);
+        compared++;
+        differing += cmp.diffs ? 1 : 0;
+    }
+
+    for (const xstring& section : das_windows().sections()) {
+        if (!all && strcmp(section.c_str(), name)) {
+            continue;
+        }
+        ui::window_params js_params;
+        if (!g_config_arch.r_section(section.c_str(), [&](archive arch) { js_params.read(arch); })) {
+            logs::info("[config-compare] %s: no JS config to compare with", section.c_str());
+            continue;
+        }
+        ui::window_params das_params;
+        das_windows().config(*das_windows().find(section), das_params);
+        config_compare_t cmp{section.c_str()};
+        cmp.compare_windows(das_params, js_params);
+        logs::info("[config-compare] %s: %d difference(s)", section.c_str(), cmp.diffs);
         compared++;
         differing += cmp.diffs ? 1 : 0;
     }

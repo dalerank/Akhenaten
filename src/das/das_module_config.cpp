@@ -91,6 +91,8 @@ using gatehouse_tower_list = decltype(building_decorative_gatehouse::static_para
 
 DAS_BASE_BIND_ENUM_FACTORY(e_phrase_message, "PhraseMessage")
 DAS_BASE_BIND_ENUM_CAST(e_phrase_message, "PhraseMessage")
+DAS_BASE_BIND_ENUM_FACTORY(e_pack, "Pack")
+DAS_BASE_BIND_ENUM_CAST(e_pack, "Pack")
 using overlay_walker_list = decltype(city_overlay_params::walkers);
 using overlay_building_list = decltype(city_overlay_params::buildings);
 
@@ -104,6 +106,7 @@ MAKE_TYPE_FACTORY(vec2i_list, vec2i_list);
 MAKE_TYPE_FACTORY(farm_tile_list, farm_tile_list);
 MAKE_TYPE_FACTORY(month_list, month_list);
 MAKE_TYPE_FACTORY(pick_limits, pick_limits);
+MAKE_TYPE_FACTORY(ImageDesc, image_desc);
 MAKE_TYPE_FACTORY(figure_type_list, figure_type_list);
 MAKE_TYPE_FACTORY(corpse_frame_list, corpse_frame_list);
 MAKE_TYPE_FACTORY(cycle_list, cycle_list);
@@ -282,6 +285,9 @@ namespace {
             }
         }
 
+        static void image_set(image_desc& image, e_pack pack, int32_t id, int32_t offset) {
+            image = image_desc{(int16_t)pack, (int16_t)id, (int16_t)offset};
+        }
         static void pick_limits_set(pick_limits& list, int32_t a, int32_t b, int32_t c, int32_t d) {
             list = {(uint16_t)a, (uint16_t)b, (uint16_t)c, (uint16_t)d};
         }
@@ -401,6 +407,10 @@ namespace das {
 
     struct PickLimitsAnnotation : ManagedStructureAnnotation<pick_limits, false, false> {
         PickLimitsAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("pick_limits", ml) {}
+    };
+
+    struct ImageDescAnnotation : ManagedStructureAnnotation<image_desc, false, false> {
+        ImageDescAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("ImageDesc", ml) {}
     };
 
     struct FigureTypeListAnnotation : ManagedStructureAnnotation<figure_type_list, false, false> {
@@ -640,6 +650,7 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_custom<farm_tile_list, FarmTileListAnnotation>();
     types.add_custom<month_list, MonthListAnnotation>();
     types.add_custom<pick_limits, PickLimitsAnnotation>();
+    types.add_custom<image_desc, ImageDescAnnotation>();
     types.add_custom<figure_type_list, FigureTypeListAnnotation>();
     types.add_custom<corpse_frame_list, CorpseFrameListAnnotation>();
     types.add_list<cycle_list>("cycle_list");
@@ -796,6 +807,9 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(das_config_bindings::months_push)>(module, lib, "push", SideEffects::modifyArgument,
       "das_config_bindings::months_push")
       ->args({"list", "month"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::image_set)>(module, lib, "set", SideEffects::modifyArgument,
+      "das_config_bindings::image_set")
+      ->args({"image", "pack", "id", "offset"});
     addExtern<DAS_BIND_FUN(das_config_bindings::pick_limits_set)>(module, lib, "set", SideEffects::modifyArgument,
       "das_config_bindings::pick_limits_set")
       ->args({"list", "a", "b", "c", "d"});

@@ -59,6 +59,16 @@ void __empire_map_clear_selected_object() {
 }
 ANK_FUNCTION(__empire_map_clear_selected_object)
 
+bool __empire_map_shows_route_points() {
+    return empire_map().show_route_points;
+}
+ANK_FUNCTION(__empire_map_shows_route_points)
+
+void __empire_map_show_route_points(bool show) {
+    empire_map().show_route_points = show;
+}
+ANK_FUNCTION_1(__empire_map_show_route_points)
+
 void __empire_markers_update() {
     empire_markers().update();
 }

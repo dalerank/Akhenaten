@@ -239,6 +239,14 @@ void city_victory_t::lower_difficulty() {
     difficulty().set((e_difficulty)value);
 }
 
+void city_victory_t::continue_governing(int months) {
+    scenario().has_won = true;
+    scenario().continue_months_left += months;
+    scenario().continue_months_chosen = months;
+    city_kingdome().salary_rank = 0;
+    city_kingdome().salary_amount = 0;
+}
+
 // OG city_victory_score (monument_city.c); OG has no guard against the first month (months 0).
 int city_victory_score(int months, int monument_weight) {
     const double m = std::max(months, 1);

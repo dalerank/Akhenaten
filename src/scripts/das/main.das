@@ -93,6 +93,9 @@ require enemies/bedouin_army
 require enemies/enemy_ships
 require enemies/attack_targets
 require enemies/invaders
+require rules/advisor_rules
+require rules/info_window_rules
+require rules/sidebar_rules
 require buildings/clay_pit
 require buildings/apothecary
 require buildings/dentist

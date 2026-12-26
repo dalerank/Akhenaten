@@ -148,89 +148,52 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_ui_options) {
     });
 }
 
-static ui::element::ptr create_element(const xstring type) {
-    ui::element::ptr elm;
-#define _ str_hash
-    switch (type.hash()) {
-    case _("outer_panel"):
-        elm = std::make_shared<ui::eouter_panel>();
-        break;
-    case _("scrollbar"):
-        elm = std::make_shared<ui::escrollbar>();
-        break;
-    case _("scrollable_list"):
-        elm = std::make_shared<ui::escrollable_list>();
-        break;
-    case _("inner_panel"):
-        elm = std::make_shared<ui::einner_panel>();
-        break;
-    case _("background"):
-        elm = std::make_shared<ui::ebackground>();
-        break;
-    case _("image"):
-        elm = std::make_shared<ui::eimg>();
-        break;
-    case _("image_queue"):
-        elm = std::make_shared<ui::eimg_queue>();
-        break;
-    case _("label"):
-        elm = std::make_shared<ui::elabel>();
-        break;
-    case _("text"):
-        elm = ui::etext::acquire();
-        break;
-    case _("generic_button"):
-        elm = std::make_shared<ui::egeneric_button>();
-        break;
-    case _("checkbox"):
-        elm = std::make_shared<ui::echeckbox>();
-        break;
-    case _("image_button"):
-        elm = std::make_shared<ui::eimage_button>();
-        break;
-    case _("resource_icon"):
-        elm = std::make_shared<ui::eresource_icon>();
-        break;
-    case _("arrow_button"):
-        elm = std::make_shared<ui::earrow_button>();
-        break;
-    case _("border"):
-        elm = std::make_shared<ui::eborder>();
-        break;
-    case _("input"):
-        elm = std::make_shared<ui::einput>();
-        break;
-    case _("large_button"):
-        auto btn = std::make_shared<ui::egeneric_button>();
-        btn->mode = 1;
-        elm = btn;
+namespace {
+    using element_factory = ui::element::ptr (*)();
+
+    template <typename T>
+    ui::element::ptr make_element() {
+        return std::make_shared<T>();
     }
 
-    return elm;
+    ui::element::ptr make_large_button() {
+        auto button = std::make_shared<ui::egeneric_button>();
+        button->mode = 1;
+        return button;
+    }
+
+    element_factory element_factory_of(const xstring& type) {
+        static const std::unordered_map<xstring, element_factory> factories = {
+          {"outer_panel", make_element<ui::eouter_panel>},
+          {"inner_panel", make_element<ui::einner_panel>},
+          {"scrollbar", make_element<ui::escrollbar>},
+          {"scrollable_list", make_element<ui::escrollable_list>},
+          {"background", make_element<ui::ebackground>},
+          {"image", make_element<ui::eimg>},
+          {"image_queue", make_element<ui::eimg_queue>},
+          {"label", make_element<ui::elabel>},
+          {"text", make_element<ui::etext>},
+          {"generic_button", make_element<ui::egeneric_button>},
+          {"large_button", make_large_button},
+          {"checkbox", make_element<ui::echeckbox>},
+          {"image_button", make_element<ui::eimage_button>},
+          {"resource_icon", make_element<ui::eresource_icon>},
+          {"arrow_button", make_element<ui::earrow_button>},
+          {"border", make_element<ui::eborder>},
+          {"input", make_element<ui::einput>},
+        };
+        const auto it = factories.find(type);
+        return it != factories.end() ? it->second : nullptr;
+    }
+} // namespace
+
+ui::element::ptr ui::element::create(const xstring& type) {
+    const element_factory factory = element_factory_of(type);
+    return factory ? factory() : nullptr;
 }
 
-void ui_widget_load_elements(archive arch, pcstr section, ui::element* parent, ui::element::items& elements) {
-    e_font default_font = arch.r_type<e_font>("default_font", FONT_INVALID);
-
-    const int last_index = static_cast<int>(elements.size());
-    arch.r_objects(section, [&elements, parent](pcstr key, archive elem) {
-        const xstring type = elem.r_string("type");
-        ui::element::ptr elm = create_element(type);
-
-        if (elm) {
-            elm->id = key;
-            elements.push_back(elm);
-            elm->load(elem, parent, elements);
-        }
-    });
-
-    if (default_font != FONT_INVALID) {
-        for (size_t i = last_index; i < elements.size(); ++i) {
-            if (elements[i]->font() == FONT_INVALID) {
-                elements[i]->font(default_font);
-            }
-        }
-    }
+bool ui::element::is_type(const xstring& type) {
+    return element_factory_of(type) != nullptr;
 }
 
 void ui::begin_widget(vec2i offset, bool relative) {
@@ -371,6 +334,11 @@ void ui::dispatch_autoconfig_es_event(widget* root, xstring sub_event, const bva
     }
     const xstring sec = root->get_section();
     if (sec.empty()) {
+        return;
+    }
+
+    if (root->script) {
+        root->section_event(sec, sub_event, payload);
         return;
     }
 

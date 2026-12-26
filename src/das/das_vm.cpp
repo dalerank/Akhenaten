@@ -1,209 +1,26 @@
 #include "daScript/daScript.h"
-#include "daScript/simulate/fs_file_info.h"
 
-#include "das/das_vm.h"
+#include "das/das_script.h"
 #include "das/das_types.h"
+#include "das/das_vm.h"
+#include "das/das_windows.h"
 
 #include "building/building.h"
-#include "cmrc/cmrc.hpp"
 #include "core/log.h"
 #include "core/console_io.h"
 #include "figure/figure.h"
 #include "widget/debug_console.h"
 
 #include <array>
-#include <chrono>
 #include <cstring>
 #include <map>
-#include <set>
 #include <string>
 
-CMRC_DECLARE(akhenaten_das);
-CMRC_DECLARE(akhenaten_das_scripts);
-
 DECLARE_MODULE(Module_Akhenaten);
+DECLARE_MODULE(Module_AkhenatenNative);
 
-namespace {
-
-    constexpr const char* embedded_das_root = "das_embedded";
-    constexpr const char* game_scripts_folder = "das_scripts";
-    constexpr const char* game_scripts_root = "das_scripts/";
-    constexpr const char* game_main_file = "das_scripts/main.das";
-
-    using das_clock = std::chrono::steady_clock;
-
-    class das_embedded_fs : public das::AnyFileSystem {
-    public:
-        das_embedded_fs(std::string path_prefix, cmrc::embedded_filesystem files)
-          : prefix(std::move(path_prefix)), embedded(files) {}
-
-        das::FileInfo* tryOpenFile(const das::string& file_name) override {
-            if (file_name.compare(0, prefix.size(), prefix.c_str()) != 0) {
-                return nullptr;
-            }
-            const std::string path(file_name.c_str() + prefix.size());
-            if (!embedded.is_file(path)) {
-                return nullptr;
-            }
-            const cmrc::file file = embedded.open(path);
-            return new das::TextFileInfo(file.begin(), (uint32_t)file.size(), false);
-        }
-
-    private:
-        std::string prefix;
-        cmrc::embedded_filesystem embedded;
-    };
-
-    class das_folder_fs : public das::FsFileSystem {
-    public:
-        explicit das_folder_fs(std::string scripts_folder) : folder(std::move(scripts_folder)) {}
-
-        das::FileInfo* tryOpenFile(const das::string& file_name) override {
-            const std::string prefix = game_scripts_root;
-            if (file_name.compare(0, prefix.size(), prefix.c_str()) != 0) {
-                return nullptr;
-            }
-            const std::string path = folder + "/das/" + (file_name.c_str() + prefix.size());
-            return das::FsFileSystem::tryOpenFile(path.c_str());
-        }
-
-    private:
-        std::string folder;
-    };
-
-    class das_file_access : public das::FsFileAccess {
-    public:
-        explicit das_file_access(pcstr scripts_folder) {
-            addFileSystem(new das_embedded_fs(game_scripts_root, cmrc::akhenaten_das_scripts::get_filesystem()), true,
-              false);
-            if (scripts_folder && *scripts_folder) {
-                addFileSystem(new das_folder_fs(scripts_folder), true, false);
-            }
-            addFileSystem(new das_embedded_fs(daslib_prefix(), cmrc::akhenaten_das::get_filesystem()), true, false);
-            addFsRoot("game", game_scripts_folder);
-            addAutoRequiredModule("akhenaten");
-            addAutoRequiredModule("math");
-            addAutoRequiredModule("strings");
-        }
-
-        bool autoRequireIn(const das::string& file_name, bool is_dep) const override {
-            return !is_dep || file_name.compare(0, strlen(game_scripts_root), game_scripts_root) == 0;
-        }
-
-        bool isOptionAllowed(const das::string& option, const das::string& from) const override {
-            const std::string prefix = daslib_prefix();
-            if (from.compare(0, prefix.size(), prefix.c_str()) == 0) {
-                return true;
-            }
-            return option != "persistent_heap" && option != "no_global_heap" && option != "no_global_variables"
-                   && option != "no_global_variables_at_all";
-        }
-
-    private:
-        static std::string daslib_prefix() { return std::string(das::getDasRoot().c_str()) + "/"; }
-    };
-
-    class das_log_context : public das::Context {
-    public:
-        explicit das_log_context(uint32_t stack_size) : das::Context(stack_size) {}
-
-        void to_out(const das::LineInfo*, int level, const char* message) override {
-            log_lines(level >= das::LogLevel::error, message);
-        }
-
-        void to_err(const das::LineInfo*, const char* message) override { log_lines(true, message); }
-
-        static void log_lines(bool error, const char* text) {
-            std::string all = text ? text : "";
-            size_t start = 0;
-            while (start < all.size()) {
-                size_t end = all.find('\n', start);
-                if (end == std::string::npos) {
-                    end = all.size();
-                }
-                const std::string line = all.substr(start, end - start);
-                if (!line.empty()) {
-                    if (error) {
-                        logs::error("[das] %s", line.c_str());
-                    } else {
-                        logs::info("[das] %s", line.c_str());
-                    }
-                }
-                start = end + 1;
-            }
-        }
-    };
-
-    class das_script {
-    public:
-        bool load(pcstr path, pcstr scripts_folder) {
-            das::TextWriter tout;
-            das::CodeOfPolicies policies;
-            policies.no_global_variables = true;
-            policies.no_global_heap = true;
-
-            auto t0 = das_clock::now();
-            files = das::make_smart<das_file_access>(scripts_folder);
-            program = das::compileDaScript(path, files, tout, group, policies);
-            const double compile_ms = ms_since(t0);
-            if (program->failed()) {
-                logs::error("[das] compile failed: %s", path);
-                log_compile_output(tout);
-                return false;
-            }
-
-            t0 = das_clock::now();
-            ctx = std::make_unique<das_log_context>(program->getContextStackSize());
-            if (!program->simulate(*ctx, tout)) {
-                logs::error("[das] simulate failed: %s", path);
-                log_compile_output(tout);
-                return false;
-            }
-            logs::info("[das] compiled %s in %.1f ms, simulated in %.1f ms", path, compile_ms, ms_since(t0));
-            return true;
-        }
-
-        const std::string& load_error() const { return error; }
-
-        das::Context& context() { return *ctx; }
-
-        template <typename T>
-        void foreach_function(T&& visit) {
-            std::set<das::Module*> seen;
-            auto visit_module = [&](das::Module* module) {
-                if (module && seen.insert(module).second) {
-                    for (const das::FunctionPtr& fn : module->functions.each()) {
-                        visit(*fn);
-                    }
-                }
-                return true;
-            };
-            group.foreach (visit_module, "*");
-            visit_module(program->thisModule.get());
-        }
-
-        static double ms_since(das_clock::time_point t0) {
-            return std::chrono::duration<double, std::milli>(das_clock::now() - t0).count();
-        }
-
-    private:
-        void log_compile_output(das::TextWriter& tout) {
-            for (auto& err : program->errors) {
-                tout << das::reportError(err.at, err.what, err.extra, err.fixme, err.cerr);
-            }
-            error = tout.str().c_str();
-            error.erase(error.find_last_not_of(" \r\n") + 1);
-            das_log_context::log_lines(true, error.c_str());
-        }
-
-        das::ModuleGroup group;
-        das::smart_ptr<das_file_access> files;
-        das::ProgramPtr program;
-        std::unique_ptr<das_log_context> ctx;
-        std::string error;
-    };
-
-} // namespace
+static constexpr const char* embedded_das_root = "das_embedded";
+static constexpr const char* game_main_file = "das_scripts/main.das";
 
 struct das_game_t {
     struct hook_t {
@@ -223,11 +40,17 @@ struct das_game_t {
     };
     std::vector<console_command_t> console_commands;
     std::map<std::string, hook_t> config_tables;
+    std::string error;
     int depth = 0;
 
     bool load(pcstr scripts_folder) {
         script = std::make_unique<das_script>();
         if (!script->load(game_main_file, scripts_folder)) {
+            error = script->load_error();
+            return false;
+        }
+        if (!das_windows().load(scripts_folder)) {
+            error = das_windows().load_error();
             return false;
         }
         bind_hooks();
@@ -352,6 +175,7 @@ e_das_load das_vm_t::init(pcstr scripts_folder) {
     NEED_ALL_DEFAULT_MODULES;
     NEED_MODULE(Module_JobQue);
     NEED_MODULE(Module_Akhenaten);
+    NEED_MODULE(Module_AkhenatenNative);
     das::Module::Initialize();
     das::setDasRoot(embedded_das_root);
     logs::info("[das] daScript runtime initialized in %.1f ms", das_script::ms_since(t0));
@@ -360,7 +184,7 @@ e_das_load das_vm_t::init(pcstr scripts_folder) {
     if (game->load(scripts_folder)) {
         return DAS_LOAD_OK;
     }
-    error = game->script->load_error();
+    error = game->error;
     if (!scripts_folder || !*scripts_folder) {
         return DAS_LOAD_FAILED;
     }
@@ -368,7 +192,7 @@ e_das_load das_vm_t::init(pcstr scripts_folder) {
     logs::error("[das] scripts in %s are not used because of the error above, loading the built-in ones",
       scripts_folder);
     if (!game->load(nullptr)) {
-        error = game->script->load_error();
+        error = game->error;
         return DAS_LOAD_FAILED;
     }
     return DAS_LOAD_BUILTIN;
@@ -378,6 +202,7 @@ void das_vm_t::shutdown() {
     if (!game) {
         return;
     }
+    das_windows().shutdown();
     delete game;
     game = nullptr;
     das::Module::Shutdown();

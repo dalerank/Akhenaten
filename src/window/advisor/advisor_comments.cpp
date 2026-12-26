@@ -14,6 +14,7 @@
 #include "city/city_taxes.h"
 #include "city/city_floods.h"
 #include "core/variant.h"
+#include "das/das_vm.h"
 #include "game/resource.h"
 #include "js/js_game.h"
 #include "scenario/scenario.h"
@@ -22,8 +23,8 @@
 
 #include <algorithm>
 
-advisor_comment_rules_t ANK_VARIABLE(advisor_comment_rules);
-chief_advisor_rules_t ANK_VARIABLE(chief_advisor_rules);
+advisor_comment_rules_t DAS_CONFIG_TABLE(advisor_comment_rules);
+chief_advisor_rules_t DAS_CONFIG_TABLE(chief_advisor_rules);
 
 const e_advisor_comment_topic_tokens_t ANK_CONFIG_ENUM(e_advisor_comment_topic_tokens);
 const e_advisor_text_tone_tokens_t ANK_CONFIG_ENUM(e_advisor_text_tone_tokens);

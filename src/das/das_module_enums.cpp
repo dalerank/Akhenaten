@@ -16,6 +16,11 @@
 #include "figuretype/figure_trader_ship.h"
 #include "figuretype/figure_transport_ship.h"
 #include "figuretype/figure_war_ship.h"
+#include "graphics/font.h"
+#include "grid/water_supply.h"
+#include "platform/app_updater.h"
+#include "window/window_city_mode.h"
+#include "scenario/scenario.h"
 
 #include <array>
 #include <cctype>
@@ -55,7 +60,7 @@ namespace {
         }
 
         static std::string cpp_name(std::string_view type_name) {
-            std::string name(type_name);
+            std::string name(type_name.substr(0, type_name.find('\0')));
             if (name.compare(0, 5, "enum ") == 0) {
                 name = name.substr(5);
             }
@@ -156,8 +161,9 @@ namespace {
             std::vector<std::string> cpp_values;
             std::vector<int> ids;
             for (const token& t : tokens) {
-                if (t.name && is_identifier(t.name)) {
-                    cpp_values.push_back(t.name);
+                const std::string value = t.name ? cpp_name(t.name) : "";
+                if (is_identifier(value)) {
+                    cpp_values.push_back(value);
                     ids.push_back(t.id);
                 }
             }
@@ -231,8 +237,13 @@ namespace {
             add_range<e_soldier_action, ACTION_0_SOLDIER_AT_REST, ACTION_18_SOLDIER_ON_SHIP>("e_soldier_action");
             add_range<e_tower_sentry_action, ACTION_150_TOWER_SENTRY_ATTACK, ACTION_174_TOWER_SENTRY_GOING_TO_TOWER>(
               "e_tower_sentry_action");
+            add_range<figure_warship::e_order, figure_warship::e_order_none, figure_warship::e_order_move_to_tile>(
+              "e_warship_order");
+            add_range<e_transport_pick_mode, TRANSPORT_PICK_MOVE, TRANSPORT_PICK_LANDING>("e_transport_pick_mode");
             add_range<e_trade_ship_rule, TRADE_SHIP_NONE, TRADE_SHIP_SELLING>("e_trade_ship_rule");
             add_range<e_house_coverage, HOUSE_COVERAGE_BOOTH_JUGGLER, HOUSE_COVERAGE_WATER_SUPPLY>("e_house_coverage");
+            add_range<e_scenario_mode, e_scenario_normal, e_scenario_custom_map>("e_scenario_mode");
+            add_range<e_updater_state, UPDATER_OFF, UPDATER_FAILED>("e_updater_state");
 
             const std::vector<token> transport_actions
               = {{"ACTION_211_TRANSPORT_SHIP_WAITING", ACTION_211_TRANSPORT_SHIP_WAITING},
@@ -266,6 +277,11 @@ void das_bind_enums(das::Module& module) {
     enums.add(typeid(e_labor_category), "e_labor_category", (int)sizeof(e_labor_category),
       std::is_signed_v<std::underlying_type_t<e_labor_category>>, labor_categories);
 
+    static const e_font_tokens_t font_tokens;
+    std::vector<token> fonts = {{"FONT_INVALID", FONT_INVALID}};
+    fonts.insert(fonts.end(), font_tokens.values.begin(), font_tokens.values.begin() + e_font_tokens_t::N);
+    enums.add(typeid(e_font), "e_font", (int)sizeof(e_font), std::is_signed_v<std::underlying_type_t<e_font>>, fonts);
+
     for (config::EnumIterator* s = config::EnumIterator::tail; s; s = s->next) {
         s->func({&das_enums_t::ignore_flat, &das_enums_t::table});
     }
@@ -277,6 +293,7 @@ void das_bind_enums(das::Module& module) {
     const std::vector<token> slots
       = {{"BUILDING_SLOT_SERVICE", BUILDING_SLOT_SERVICE}, {"BUILDING_SLOT_CARTPUSHER", BUILDING_SLOT_CARTPUSHER},
         {"BUILDING_SLOT_LABOR_SEEKER", BUILDING_SLOT_LABOR_SEEKER},
+        {"BUILDING_SLOT_MARKET_BUYER", BUILDING_SLOT_MARKET_BUYER},
         {"BUILDING_SLOT_MARKET_BUYER_2", BUILDING_SLOT_MARKET_BUYER_2}, {"BUILDING_SLOT_HUNTER", BUILDING_SLOT_HUNTER},
         {"BUILDING_SLOT_JUGGLER", BUILDING_SLOT_JUGGLER}, {"BUILDING_SLOT_DRUNKARD", BUILDING_SLOT_DRUNKARD},
         {"BUILDING_SLOT_BOAT", BUILDING_SLOT_BOAT}};
@@ -289,6 +306,15 @@ void das_bind_enums(das::Module& module) {
         {"LOW_MOOD_LOW_WAGES", LOW_MOOD_LOW_WAGES}, {"LOW_MOOD_MANY_TENTS", LOW_MOOD_MANY_TENTS}};
     enums.add(typeid(e_low_mood_reason), "e_low_mood_reason", (int)sizeof(e_low_mood_reason),
       std::is_signed_v<std::underlying_type_t<e_low_mood_reason>>, low_mood_reasons);
+
+    const std::vector<token> well_statuses
+      = {{"WELL_NECESSARY", WELL_NECESSARY}, {"WELL_UNNECESSARY_FOUNTAIN", WELL_UNNECESSARY_FOUNTAIN},
+        {"WELL_UNNECESSARY_NO_HOUSES", WELL_UNNECESSARY_NO_HOUSES}};
+    enums.add(typeid(e_well_status), "e_well_status", (int)sizeof(e_well_status),
+      std::is_signed_v<std::underlying_type_t<e_well_status>>, well_statuses);
+
+    static const token_holder<e_building_state, BUILDING_STATE_UNUSED, BUILDING_STATE_COUNT> building_states;
+    enums.add_holder<e_building_state>("e_building_state", building_states);
 
     enums.add_walker_actions();
     enums.module = nullptr;

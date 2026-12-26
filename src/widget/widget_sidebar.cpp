@@ -17,6 +17,7 @@
 #include "sound/sound.h"
 #include "game/session.h"
 
+#include "das/das_vm.h"
 #include "js/js_register.h"
 
 #include <cmath>
@@ -26,18 +27,27 @@
 struct sidebar_window_draw { vec2i pos; int opened_menu; };
 ANK_REGISTER_STRUCT_WRITER(sidebar_window_draw, pos, opened_menu);
 
-ui::sidebar_window_expanded_t ANK_VARIABLE(sidebar_window_expanded);
+ui::sidebar_window_expanded_t sidebar_window_expanded;
 
 static void sidebar_subscribe_events() {
     sidebar_window_expanded.subscribe_events();
 }
 static events::session_subscriber g_sidebar_session(&sidebar_subscribe_events);
-ui::sidebar_window_collapsed_t ANK_VARIABLE(sidebar_window_collapsed);
+ui::sidebar_window_collapsed_t sidebar_window_collapsed;
 
-ui::sidebar_window g_sidebar;
+struct sidebar_layouts_t {
+    ui::sidebar_layout expanded;
+    ui::sidebar_layout collapsed;
+    image_desc menu_image;
+};
+ANK_CONFIG_STRUCT(ui::slide_params, deceleration_offset_x, acceleration_millis, speed_x)
+ANK_CONFIG_STRUCT(ui::sidebar_layout, extra_block, relief_block, extra_block_x, width, slide)
+ANK_CONFIG_STRUCT(sidebar_layouts_t, expanded, collapsed, menu_image)
 
-void ui::sidebar_window_expanded_t::archive_load(archive arch) {
-    autoconfig_window::archive_load(arch);
+sidebar_layouts_t DAS_CONFIG_TABLE(sidebar_layouts);
+
+void ui::sidebar_window_expanded_t::setup(const ui::window_params& p) {
+    autoconfig_window::setup(p);
 
     if (game_session().active) {
         init();
@@ -45,7 +55,7 @@ void ui::sidebar_window_expanded_t::archive_load(archive arch) {
 }
 
 void ui::sidebar_window_expanded_t::init() {
-    const image_t *img = image_get(extra_block);
+    const image_t* img = image_get(sidebar_layouts.expanded.extra_block);
     extra_block_size = img ? img->size() : vec2i{0, 0};
 
     widget_minimap_init();
@@ -55,7 +65,7 @@ void ui::sidebar_window_expanded_t::subscribe_events() {
     events::subscribe([this] (event_building_change_mode ev) {
         image_desc img{ ev.pack, ev.id, ev.offset };
         if (img.id == 0 && img.pack == 0) {
-            img = def_image;
+            img = sidebar_layouts.menu_image;
         }
 
         ui["build_image"].image(img);
@@ -70,21 +80,13 @@ void ui::sidebar_window_expanded_t::subscribe_events() {
 
 void ui::sidebar_window_expanded_t::collapse() {
     camera().start_sidebar_toggle();
-    slider.slide_mode = slider.e_slide_collapse;
-    slider.position = 0;
-    speed_clear(slider.slide_speed);
-    speed_set_target(slider.slide_speed, slider.slide_speed_x, slider.slide_acceleration_millis, 1);
-    sound_manager().play_effect(SOUND_EFFECT_SIDEBAR);
+    slider.start(slide_driver::e_slide_collapse, sidebar_layouts.expanded.slide);
 }
 
 void ui::sidebar_window_expanded_t::expand() {
     camera().start_sidebar_toggle();
     camera().toggle_sidebar(false);
-    slider.slide_mode = slider.e_slide_expand;
-    slider.position = 0;
-    speed_clear(slider.slide_speed);
-    speed_set_target(slider.slide_speed, slider.slide_speed_x, slider.slide_acceleration_millis, 1);
-    sound_manager().play_effect(SOUND_EFFECT_SIDEBAR);
+    slider.start(slide_driver::e_slide_expand, sidebar_layouts.expanded.slide);
 }
 
 void ui::sidebar_window_expanded_t::ui_draw_relief(UiFlags flags) {
@@ -95,7 +97,7 @@ void ui::sidebar_window_expanded_t::ui_draw_relief(UiFlags flags) {
         extra_h = bg.pxsize().y;
     }
     int relief_y_offset = SIDEBAR_MAIN_SECTION_HEIGHT + TOP_MENU_HEIGHT + extra_h;
-    sidebar_common_draw_relief({ x_offset, relief_y_offset }, relief_block);
+    sidebar_common_draw_relief({x_offset, relief_y_offset}, sidebar_layouts.expanded.relief_block);
 }
 
 void ui::sidebar_window_expanded_t::ui_draw_extra(UiFlags flags) {
@@ -118,7 +120,7 @@ void ui::sidebar_window_expanded_t::ui_draw_foreground(UiFlags flags) {
     x_offset = screen_width();
     {
         OZZY_PROFILER_SECTION(_, "slider.update")
-        slider.update(x_offset, expanded_offset_x,
+        slider.update(x_offset, sidebar_layouts.expanded,
           [this] { camera().toggle_sidebar(slider.slide_mode == slider.e_slide_collapse); });
     }
 
@@ -147,25 +149,17 @@ void ui::sidebar_window_expanded_t::ui_draw_foreground(UiFlags flags) {
 
 void ui::sidebar_window_collapsed_t::collapse() {
     camera().start_sidebar_toggle();
-    slider.slide_mode = slider.e_slide_collapse;
-    slider.position = 0;
-    speed_clear(slider.slide_speed);
-    speed_set_target(slider.slide_speed, slider.slide_speed_x, slider.slide_acceleration_millis, 1);
-    sound_manager().play_effect(SOUND_EFFECT_SIDEBAR);
+    slider.start(slide_driver::e_slide_collapse, sidebar_layouts.collapsed.slide);
 }
 
 void ui::sidebar_window_collapsed_t::expand() {
     camera().start_sidebar_toggle();
     camera().toggle_sidebar(false);
-    slider.slide_mode = slider.e_slide_expand;
-    slider.position = 0;
-    speed_clear(slider.slide_speed);
-    speed_set_target(slider.slide_speed, slider.slide_speed_x, slider.slide_acceleration_millis, 1);
-    sound_manager().play_effect(SOUND_EFFECT_SIDEBAR);
+    slider.start(slide_driver::e_slide_expand, sidebar_layouts.collapsed.slide);
 }
 
-void ui::sidebar_window_collapsed_t::archive_load(archive arch) {
-    autoconfig_window::archive_load(arch);
+void ui::sidebar_window_collapsed_t::setup(const ui::window_params& p) {
+    autoconfig_window::setup(p);
 
     if (game_session().active) {
         init();
@@ -173,16 +167,10 @@ void ui::sidebar_window_collapsed_t::archive_load(archive arch) {
 }
 
 void ui::sidebar_window_collapsed_t::init() {
-    const image_t *img = image_get(extra_block);
+    const image_t* img = image_get(sidebar_layouts.collapsed.extra_block);
     extra_block_size = img ? img->size() : vec2i{0, 0};
 
-    ui["expand"].onclick([this] {
-        slider.slide_mode = slider.e_slide_collapse;
-        slider.position = 0;
-        speed_clear(slider.slide_speed);
-        speed_set_target(slider.slide_speed, slider.slide_speed_x, slider.slide_acceleration_millis, 1);
-        sound_manager().play_effect(SOUND_EFFECT_SIDEBAR);
-    });
+    ui["expand"].onclick([this] { slider.start(slide_driver::e_slide_collapse, sidebar_layouts.collapsed.slide); });
 
     widget_minimap_init();
 }
@@ -190,7 +178,7 @@ void ui::sidebar_window_collapsed_t::init() {
 void ui::sidebar_window_collapsed_t::ui_draw_foreground(UiFlags flags) {
     const size_t sidebar_commands = ui::command_mark();
     x_offset = screen_width();
-    slider.update(x_offset, expanded_offset_x, [this] {
+    slider.update(x_offset, sidebar_layouts.collapsed, [this] {
         if (slider.slide_mode == slider.e_slide_collapse) {
             camera().toggle_sidebar(false);
             sidebar_window_expanded.expand();
@@ -216,7 +204,7 @@ void ui::sidebar_window_collapsed_t::ui_draw_foreground(UiFlags flags) {
 
     const size_t relief_commands = ui::command_mark();
     int relief_y_offset = SIDEBAR_MAIN_SECTION_HEIGHT + TOP_MENU_HEIGHT;
-    sidebar_common_draw_relief({ x_offset, relief_y_offset }, relief_block);
+    sidebar_common_draw_relief({x_offset, relief_y_offset}, sidebar_layouts.collapsed.relief_block);
     ui::move_commands_below(relief_commands, sidebar_commands);
 }
 
@@ -230,16 +218,15 @@ int widget_sidebar_city_offset_x() {
 }
 
 int widget_sidebar_city_offset_max() {
-    return (camera().sidebar_collapsed) ? sidebar_window_collapsed.expanded_offset_x
-                                        : sidebar_window_expanded.expanded_offset_x;
+    return camera().sidebar_collapsed ? sidebar_layouts.collapsed.width : sidebar_layouts.expanded.width;
 }
 
 int widget_sidebar_city_collapsed_max() {
-    return sidebar_window_collapsed.expanded_offset_x;
+    return sidebar_layouts.collapsed.width;
 }
 
 int widget_sidebar_city_expanded_max() {
-    return sidebar_window_expanded.expanded_offset_x;
+    return sidebar_layouts.expanded.width;
 }
 
 int widget_sidebar_set_type(int id) {
@@ -270,20 +257,22 @@ void widget_sidebar_city_draw_foreground() {
     const int sw = screen_width();
 
     if (collapsed) {
-        const auto& eb = sidebar_window_collapsed;
-        draw_sidebar_extra_blocks(eb.extra_block, sw + eb.extra_block_x, eb.extra_block_size);
+        const ui::sidebar_layout& layout = sidebar_layouts.collapsed;
+        draw_sidebar_extra_blocks(layout.extra_block, sw + layout.extra_block_x,
+          sidebar_window_collapsed.extra_block_size);
         sidebar_window_collapsed.ui_draw_foreground(UiFlags_None);
     } else {
         sidebar_window_expanded.ui_draw_foreground(UiFlags_None);
-        const auto& eb = sidebar_window_expanded;
-        draw_sidebar_extra_blocks(eb.extra_block, sw + eb.extra_block_x, eb.extra_block_size);
+        const ui::sidebar_layout& layout = sidebar_layouts.expanded;
+        draw_sidebar_extra_blocks(layout.extra_block, sw + layout.extra_block_x,
+          sidebar_window_expanded.extra_block_size);
     }
 }
 
 void widget_sidebar_city_draw_foreground_military() {
     widget_sidebar_city_draw_foreground();
-    widget_minimap_draw({screen_width() - sidebar_window_expanded.expanded_offset_x + MINIMAP_X_OFFSET, MINIMAP_Y_OFFSET}, 1);
-    widget_minimap_draw_border(screen_width() - sidebar_window_expanded.expanded_offset_x);
+    widget_minimap_draw({screen_width() - sidebar_layouts.expanded.width + MINIMAP_X_OFFSET, MINIMAP_Y_OFFSET}, 1);
+    widget_minimap_draw_border(screen_width() - sidebar_layouts.expanded.width);
 }
 
 int widget_sidebar_city_handle_mouse() {
@@ -313,25 +302,33 @@ int widget_sidebar_city_handle_mouse_build_menu() {
     }
 }
 
-void ui::slide_driver::update(int &x_offset, int expanded_offset_x, std::function<void()> callback) {
+void ui::slide_driver::start(e_slide_mode mode, const slide_params& params) {
+    slide_mode = mode;
+    position = 0;
+    speed_clear(slide_speed);
+    speed_set_target(slide_speed, params.speed_x, params.acceleration_millis, 1);
+    sound_manager().play_effect(SOUND_EFFECT_SIDEBAR);
+}
+
+void ui::slide_driver::update(int& x_offset, const sidebar_layout& layout, std::function<void()> callback) {
     if (slide_mode != e_slide_none) {
         position += speed_get_delta(slide_speed);
-        if (position >= expanded_offset_x) {
+        if (position >= layout.width) {
             callback();
             slide_mode = e_slide_none;
         } else {
             int rel_offset = 0;
             if (slide_mode == e_slide_collapse) {
-                if (position > deceleration_offset_x) {
-                    speed_set_target(slide_speed, 1, slide_acceleration_millis, 1);
+                if (position > layout.slide.deceleration_offset_x) {
+                    speed_set_target(slide_speed, 1, layout.slide.acceleration_millis, 1);
                 }
-                rel_offset = -expanded_offset_x + position;
+                rel_offset = -layout.width + position;
             } else {
                 rel_offset = -position;
             }
             x_offset += rel_offset;
         }
     } else {
-        x_offset -= expanded_offset_x;
+        x_offset -= layout.width;
     }
 }

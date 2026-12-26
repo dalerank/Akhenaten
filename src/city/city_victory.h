@@ -49,6 +49,7 @@ struct city_victory_t : public game_system {
     void lost_cleanup();
     e_defeat_options defeat_options() const;
     void lower_difficulty();
+    void continue_governing(int months);
 };
 
 city_victory_t& city_victory();

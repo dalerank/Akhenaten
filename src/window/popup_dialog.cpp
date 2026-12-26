@@ -44,8 +44,8 @@ void popup_dialog::prepare(xstring header, xstring cbody, window_popup_dialog_ca
     apply();
 }
 
-void popup_dialog::archive_load(archive arch) {
-    autoconfig_window::archive_load(arch);
+void popup_dialog::setup(const ui::window_params& p) {
+    autoconfig_window::setup(p);
     apply();
 }
 

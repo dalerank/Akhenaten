@@ -18,6 +18,8 @@
 #include "city/ratings.h"
 #include "das/das_types.h"
 #include "figure/formation.h"
+#include "game/simulation_time.h"
+#include "scenario/scenario.h"
 
 #include <cmath>
 #include <cstdlib>
@@ -35,12 +37,29 @@ struct das_city_view {
     int32_t culture_rating() const { return city_ratings().culture; }
     int32_t prosperity_rating() const { return city_ratings().prosperity; }
     int32_t monument_rating() const { return city_ratings().monument; }
+    int32_t donate_amount() const { return city_kingdome().donate_amount; }
     int32_t months_since_festival() const { return city_festival().months_since_festival; }
     int32_t percentage_taxed_people() const { return city_taxes().percentage_taxed_people; }
     int32_t houses_missing_more_entertainment() const { return city_houses().missing.more_entertainment; }
     int32_t people_in_manors() const { return city_population().people_in_manors; }
     int32_t nobles_left_this_year() const { return city_migration().nobles_leave_city_this_year; }
     int32_t invading_enemies() const { return city_figures().total_invading_enemies(); }
+    int32_t tax_percentage() const { return city_taxes().tax_percentage; }
+    int32_t festival_size() const { return city_festival().planned_size; }
+    int32_t festival_months_left() const { return city_festival().months_till_next; }
+    bool mission_won() const { return scenario().has_won != 0; }
+    int32_t month() const { return simtime().month; }
+    int32_t year() const { return simtime().year; }
+    int32_t start_year() const { return scenario().start_year; }
+    bool open_play() const { return scenario().is_open_play; }
+    int32_t floods_state() const { return floods().state; }
+    int32_t floods_last_quality() const { return floods().quality_last; }
+    bool nilometer_hidden() const { return scenario().env.hide_nilometer; }
+    bool nilometer_shown() const { return !scenario().env.hide_nilometer && floods().has_floodplains; }
+    bool floods_water_high() const {
+        return floods().state_is(FLOOD_STATE_FLOODING) || floods().state_is(FLOOD_STATE_INUNDATED)
+               || floods().state_is(FLOOD_STATE_CONTRACTING);
+    }
     bool floods_farmable() const { return floods().state_is(FLOOD_STATE_FARMABLE); }
     bool high_fire_risk() const { return city_building_stats().has_high_fire_risk; }
 };
@@ -94,6 +113,7 @@ namespace das {
             addProperty<DAS_BIND_MANAGED_PROP(culture_rating)>("culture_rating", "culture_rating");
             addProperty<DAS_BIND_MANAGED_PROP(prosperity_rating)>("prosperity_rating", "prosperity_rating");
             addProperty<DAS_BIND_MANAGED_PROP(monument_rating)>("monument_rating", "monument_rating");
+            addProperty<DAS_BIND_MANAGED_PROP(donate_amount)>("donate_amount", "donate_amount");
             addProperty<DAS_BIND_MANAGED_PROP(months_since_festival)>("months_since_festival", "months_since_festival");
             addProperty<DAS_BIND_MANAGED_PROP(percentage_taxed_people)>("percentage_taxed_people",
               "percentage_taxed_people");
@@ -102,6 +122,19 @@ namespace das {
             addProperty<DAS_BIND_MANAGED_PROP(people_in_manors)>("people_in_manors", "people_in_manors");
             addProperty<DAS_BIND_MANAGED_PROP(nobles_left_this_year)>("nobles_left_this_year", "nobles_left_this_year");
             addProperty<DAS_BIND_MANAGED_PROP(invading_enemies)>("invading_enemies", "invading_enemies");
+            addProperty<DAS_BIND_MANAGED_PROP(tax_percentage)>("tax_percentage", "tax_percentage");
+            addProperty<DAS_BIND_MANAGED_PROP(festival_size)>("festival_size", "festival_size");
+            addProperty<DAS_BIND_MANAGED_PROP(festival_months_left)>("festival_months_left", "festival_months_left");
+            addProperty<DAS_BIND_MANAGED_PROP(mission_won)>("mission_won", "mission_won");
+            addProperty<DAS_BIND_MANAGED_PROP(month)>("month", "month");
+            addProperty<DAS_BIND_MANAGED_PROP(year)>("year", "year");
+            addProperty<DAS_BIND_MANAGED_PROP(start_year)>("start_year", "start_year");
+            addProperty<DAS_BIND_MANAGED_PROP(open_play)>("open_play", "open_play");
+            addProperty<DAS_BIND_MANAGED_PROP(floods_state)>("floods_state", "floods_state");
+            addProperty<DAS_BIND_MANAGED_PROP(floods_last_quality)>("floods_last_quality", "floods_last_quality");
+            addProperty<DAS_BIND_MANAGED_PROP(nilometer_hidden)>("nilometer_hidden", "nilometer_hidden");
+            addProperty<DAS_BIND_MANAGED_PROP(nilometer_shown)>("nilometer_shown", "nilometer_shown");
+            addProperty<DAS_BIND_MANAGED_PROP(floods_water_high)>("floods_water_high", "floods_water_high");
             addProperty<DAS_BIND_MANAGED_PROP(floods_farmable)>("floods_farmable", "floods_farmable");
             addProperty<DAS_BIND_MANAGED_PROP(high_fire_risk)>("high_fire_risk", "high_fire_risk");
         }

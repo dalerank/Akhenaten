@@ -8,6 +8,7 @@
 #include "core/point.h"
 #include "das/das_vm.h"
 #include "figure/figure.h"
+#include "figure/formation.h"
 #include "game/resource.h"
 #include "game/simulation_time.h"
 
@@ -18,6 +19,7 @@
 MAKE_TYPE_FACTORY(Tile, tile2i);
 MAKE_TYPE_FACTORY(Figure, figure);
 MAKE_TYPE_FACTORY(Building, building);
+MAKE_TYPE_FACTORY(Formation, formation);
 
 DAS_BASE_BIND_ENUM_FACTORY(e_figure_type, "FigureType")
 DAS_BASE_BIND_ENUM_CAST(e_figure_type, "FigureType")
@@ -112,3 +114,12 @@ void das_bind_animals(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_placement(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_overlays(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_windows(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_building_info(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_figure_info(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_controls(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_advisors(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_menus(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_empire(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_hud(das::Module& module, das::ModuleLibrary& lib);
+const das::Function* das_window_method(const das::Structure& st, const das::Structure::FieldDeclaration& field);

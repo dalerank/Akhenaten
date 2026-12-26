@@ -26,8 +26,7 @@ struct common_info_window : public ui::widget {
     virtual void window_info_foreground(object_info& c);
     virtual int window_info_handle_mouse(object_info& c) { return 0; }
     virtual textid get_tooltip(object_info &c) { return {0, 0}; }
-    using widget::load;
-    virtual void archive_load(archive arch) override;
+    virtual void setup(const ui::window_params& p) override;
     virtual void init(object_info &c);
     virtual void update(object_info &c) {}
     static object_info& get_object_info();

@@ -97,6 +97,7 @@ namespace config {
 void js_register_mission_vars(const settings_vars_t& vars);
 void js_unref_function(xstring onclick_ref);
 void js_call_function(xstring onclick_ref);
+int js_call_global(pcstr name, int arg);
 void js_call_function_bool(xstring js_ref, bool param);
 bvariant js_call_function(xstring js_ref, int param1, int param2);
 bvariant js_call_function(xstring js_ref, const bvariant_map& params);

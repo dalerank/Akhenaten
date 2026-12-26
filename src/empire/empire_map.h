@@ -13,6 +13,7 @@ public:
     int selected_obj;
     int viewport_width;
     int viewport_height;
+    bool show_route_points = false;
 
 public:
     void init_scenario();

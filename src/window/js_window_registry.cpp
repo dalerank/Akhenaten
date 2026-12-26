@@ -15,7 +15,7 @@
 std::vector<std::unique_ptr<js_building_info_window>> building_windows;
 std::vector<std::unique_ptr<js_figure_info_window>> figure_windows;
 std::vector<std::unique_ptr<js_terrain_info_window>> terrain_windows;
-hvector<std::unique_ptr<js_advisor_window>, ADVISOR_MAX> advisor_windows;
+std::vector<std::unique_ptr<js_advisor_window>> advisor_windows;
 hvector<std::unique_ptr<js_common_window>, 32> common_windows;
 hvector<std::unique_ptr<js_common_modal_window>, 32> modal_windows;
 
@@ -79,32 +79,13 @@ void register_es_terrain_info_window(pcstr name) {
 ANK_REGISTER_ES_ITERATOR(terrain_info_window, register_es_terrain_info_window, clear_es_terrain_info_window);
 
 void register_es_advisor_window(pcstr name) {
-    e_advisor adv = ADVISOR_NONE;
-    g_config_arch.r_section(name, [&] (archive arch) {
-        adv = arch.r_type<e_advisor>("advisor");
-    });
-
-    if (adv == ADVISOR_NONE) {
-        logs::info("JS Window Registry: Unknown advisor window name '%s', skipping", name);
-        return;
-    }
-
-    logs::info("JS Window Registry: Registering advisor window '%s' for advisor %d", name, (int)adv);
-
-    if (advisor_windows.size() < ADVISOR_MAX) {
-        advisor_windows.resize(ADVISOR_MAX);
-    }
-
-    auto window = std::make_unique<js_advisor_window>(name);
-    advisor_windows[adv] = std::move(window);
+    logs::info("JS Window Registry: Registering advisor window '%s'", name);
+    advisor_windows.push_back(std::make_unique<js_advisor_window>(name));
 }
 
 void clear_es_advisor_window() {
     logs::info("JS Window Registry: Clearing %d registered advisor windows", (int)advisor_windows.size());
-    for (auto &w : advisor_windows) {
-        if (!w) {
-            continue;
-        }
+    for (auto& w : advisor_windows) {
         autoconfig_window::unregister_section(w->get_section());
     }
     advisor_windows.clear();

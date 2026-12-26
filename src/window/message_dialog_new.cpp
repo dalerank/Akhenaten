@@ -84,8 +84,8 @@ xstring ui::message_dialog_base::section() const {
     return config_name;
 }
 
-void ui::message_dialog_base::archive_load(archive arch) {
-    autoconfig_window::archive_load(arch);
+void ui::message_dialog_base::setup(const ui::window_params& p) {
+    autoconfig_window::setup(p);
     defer_relayout = true;
     stack_group = "window_message_dialog";
 }

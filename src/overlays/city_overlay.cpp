@@ -474,13 +474,13 @@ void ANK_PERMANENT_CALLBACK(event_game_mission_pre_load, ev) {
     view_overlay().reset();
 }
 
-int __city_get_current_overlay() {
+e_overlay __city_get_current_overlay() {
     return view_overlay().current;
 }
 ANK_FUNCTION(__city_get_current_overlay)
 
-void __city_set_current_overlay(int overlay) {
-    view_overlay().set((e_overlay)overlay);
+void __city_set_current_overlay(e_overlay overlay) {
+    view_overlay().set(overlay);
 }
 ANK_FUNCTION_1(__city_set_current_overlay)
 

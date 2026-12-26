@@ -14,7 +14,7 @@
 #include "graphics/view/view.h"
 #include "graphics/window.h"
 #include "game/game_config.h"
-#include "js/js.h"
+#include "window/autoconfig_window.h"
 #include "widget/map_editor.h"
 #include "widget/sidebar/editor.h"
 #include "window/editor/attributes.h"
@@ -45,11 +45,17 @@ struct window_editor_map : window_base {
 
 static window_editor_map g_window_editor_map;
 
+static void editor_menu_call(pcstr method) {
+    if (autoconfig_window* menu = autoconfig_window::find("top_menu_editor_submenu")) {
+        menu->call_script(method, {});
+    }
+}
+
 void window_editor_map::draw_background(int) {
     g_render.clear_screen();
     sidebar_hud_draw(widget_sidebar_editor_draw_background);
     ui::hud_scope hud("top_menu", {0, 0}, {screen_width(), TOP_MENU_HEIGHT});
-    js_call_event_handlers("top_menu_editor_draw", {});
+    editor_menu_call("draw_bar");
 }
 
 void window_editor_map::draw_cancel_construction() {
@@ -81,7 +87,7 @@ void window_editor_map::draw_foreground(int) {
 }
 
 void window_editor_map::handle_input() {
-    js_call_event_handlers("top_menu_editor_handle_input", {});
+    editor_menu_call("handle_bar");
     widget_map_editor_handle_input();
 }
 

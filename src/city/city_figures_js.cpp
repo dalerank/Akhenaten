@@ -209,9 +209,9 @@ void __figure_phrase_next_problem(int fid) {
 }
 ANK_FUNCTION_1(__figure_phrase_next_problem)
 
-int __figure_phrase_advisor(int fid) {
+e_advisor __figure_phrase_advisor(int fid) {
     figure* f = figure_get(fid);
-    return (f && f->is_valid() && figure_phrase_is_og(f->type)) ? figure_phrase_advisor(*f) : 0;
+    return (f && f->is_valid() && figure_phrase_is_og(f->type)) ? (e_advisor)figure_phrase_advisor(*f) : ADVISOR_NONE;
 }
 ANK_FUNCTION_1(__figure_phrase_advisor)
 

@@ -1,9 +1,11 @@
 #include "ui.h"
+#include "ui_params.h"
 #include "ui_internal.h"
 
 #include "button.h"
 #include "core/string.h"
 #include "core/animation.h"
+#include "das/das_windows.h"
 #include "generic_button.h"
 #include "arrow_button.h"
 #include "image_button.h"
@@ -45,7 +47,7 @@ void ui::element::invoke_draw_callbacks(UiFlags flags) {
         bvariant_map::scoped m;
         (*m)["flags"] = (int32_t)flags;
         (*m)["active_id"] = bvariant(id.c_str());
-        js_call_function(js, *m);
+        call_ref(ONDRAW, *m);
     }
 
     const xstring& ondraw_event = event_name(ONDRAW_EVENT);
@@ -89,6 +91,17 @@ const xstring& ui::element::js_ref(const xstring& key) const {
     return it->second;
 }
 
+bvariant ui::element::call_ref(const xstring& key, const bvariant_map& args) {
+    return owner ? owner->call_script(js_ref(key), args) : js_call_function(js_ref(key), args);
+}
+
+bvariant ui::element::call_ref(const xstring& key, int first, int second) {
+    if (owner && owner->script) {
+        return owner->call_script(js_ref(key), {{"param1", (int32_t)first}, {"param2", (int32_t)second}});
+    }
+    return js_call_function(js_ref(key), first, second);
+}
+
 void ui::element::set_event(const xstring& key, const xstring& ref) {
     _events[key] = ref;
 }
@@ -102,27 +115,17 @@ const xstring& ui::element::event_name(const xstring& kind) const {
     return it->second;
 }
 
-void ui::element::load(archive arch, element* parent, element::items& items) {
-    debug_tag = arch.r_int("debug_tag");
-    parent_id = parent ? parent->id : xstring();
-    pos = arch.r_vec2i("pos");
-    size = arch.r_size2i("size");
-    set_event(ONDRAW_EVENT, arch.r_string(ONDRAW_EVENT));
-    enabled = arch.r_bool("enabled", true);
-    fill_width = arch.r_bool("fill_width", false);
-    fill_height = arch.r_bool("fill_height", false);
-
-    arch.r_section("margin", [this](archive m) {
-        margin.bottom = m.r_int("bottom", margini::nomargin);
-        margin.left = m.r_int("left", margini::nomargin);
-        margin.right = m.r_int("right", margini::nomargin);
-        margin.top = m.r_int("top", margini::nomargin);
-        margin.centerx = m.r_int("centerx", margini::nomargin);
-        margin.centery = m.r_int("centery", margini::nomargin);
-        int i = 0;
-    });
-
-    ui_widget_load_elements(arch, "ui", this, items);
+void ui::element::setup(const element_params& p) {
+    id = p.name;
+    parent_id = p.parent;
+    debug_tag = p.debug_tag;
+    pos = p.pos;
+    size = p.size;
+    set_event(ONDRAW_EVENT, p.callbacks.ondraw_event);
+    enabled = p.enabled;
+    fill_width = p.fill_width;
+    fill_height = p.fill_height;
+    margin = p.margin;
 }
 
 pcstr ui::element::text_from_key(pcstr key) {
@@ -159,23 +162,9 @@ void ui::eouter_panel::draw(UiFlags flags) {
     ui::panel(pos, size, UiFlags_PanelOuter);
 }
 
-void ui::eouter_panel::load(archive arch, element* parent, items& elems) {
-    element::load(arch, parent, elems);
-
-    xstring type = arch.r_string("type");
-    assert(type == "outer_panel");
-}
-
 void ui::einner_panel::draw(UiFlags flags) {
     scr_pos = pos + ui::current_offset();
     ui::panel(pos, size, UiFlags_PanelInner);
-}
-
-void ui::einner_panel::load(archive arch, element* parent, items& elems) {
-    element::load(arch, parent, elems);
-
-    xstring type = arch.r_string("type");
-    assert(type == "inner_panel");
 }
 
 void ui::widget::draw(UiFlags flags) {
@@ -218,22 +207,59 @@ void ui::widget::draw(UiFlags flags) {
 }
 
 void ui::widget::archive_load(archive arch) {
+    window_params params;
+    params.read(arch);
+    setup(params);
+}
+
+void ui::widget::setup(const window_params& p) {
     elements.clear();
-    pos = arch.r_vec2i("pos");
-    e_font default_font = arch.r_type<e_font>("default_font", FONT_NORMAL_BLACK_ON_LIGHT);
+    pos = p.pos;
 
-    ui_widget_load_elements(arch, "ui", nullptr, elements);
-
-    for (auto& e : elements) {
-        if (e->font() == FONT_INVALID) {
-            e->font(default_font);
+    for (const element_params& params : p.elements) {
+        const element::ptr e = element::create(params.type);
+        if (!e) {
+            continue;
         }
+        e->owner = this;
+        e->setup(params);
+        if (e->font() == FONT_INVALID) {
+            e->font(p.inherited_font(params));
+        }
+        elements.push_back(e);
     }
 }
 
 void ui::widget::load(xstring section) {
     io.name = section;
-    g_config_arch.r(section.c_str(), *this);
+    script = das_windows().find(section);
+    if (!script) {
+        g_config_arch.r(section.c_str(), *this);
+        return;
+    }
+    window_params params;
+    if (das_windows().config(*script, params)) {
+        setup(params);
+    }
+}
+
+bvariant ui::widget::call_script(const xstring& fn, const bvariant_map& args) {
+    return script ? das_windows().call(*script, *this, fn, args) : js_call_function(fn, args);
+}
+
+void ui::widget::section_event(const xstring& section, const xstring& sub_event, const bvariant_map& payload) {
+    if (!script) {
+        event(js_helpers::es_hash_str(section, sub_event).c_str(), payload);
+        return;
+    }
+    const bool pushed = push_widget(this);
+    das_windows().event(*script, *this, sub_event, payload);
+    pop_widget(pushed);
+
+    const xstring js_handlers(js_helpers::es_hash_str(section, sub_event).c_str());
+    if (js_has_event_handlers(js_handlers)) {
+        event(js_handlers, payload);
+    }
 }
 
 bool ui::widget::contains(const xstring& id) const {
@@ -364,18 +390,15 @@ void ui::eimg::draw(UiFlags flags) {
     }
 }
 
-void ui::eimg::load(archive arch, element* parent, items& elems) {
-    element::load(arch, parent, elems);
-
-    xstring type = arch.r_string("type");
-    assert(type == "image");
-    img_desc.pack = arch.r_int("pack");
-    img_desc.id = arch.r_int("id");
-    img_desc.offset = arch.r_int("offset");
-    isometric = arch.r_bool("isometric");
-    centering = arch.r_vec2i("centering", {-1001, -1001});
-    fit = arch.r_bool("fit");
-    _tooltip = arch.r_string("tooltip");
+void ui::eimg::setup(const element_params& p) {
+    element::setup(p);
+    img_desc.pack = p.pack;
+    img_desc.id = p.id;
+    img_desc.offset = p.offset;
+    isometric = p.isometric;
+    centering = p.centering;
+    fit = p.fit;
+    _tooltip = p.tooltip;
 }
 
 void ui::eimg::image(const image_desc& image) {
@@ -508,18 +531,15 @@ void ui::eimg_queue::draw(UiFlags flags) {
     draw_one(incoming, alpha_mask(alpha_in));
 }
 
-void ui::eimg_queue::load(archive arch, element* parent, items& elems) {
-    element::load(arch, parent, elems);
-
-    xstring type = arch.r_string("type");
-    assert(type == "image_queue");
-    showing.pack = arch.r_int("pack");
-    showing.id = arch.r_int("id");
-    showing.offset = arch.r_int("offset");
-    fit = arch.r_bool("fit");
-    upscale = arch.r_bool("upscale");
-    coalesce = arch.r_bool("coalesce", true);
-    fade_ms = arch.r_int("fade_ms", 280);
+void ui::eimg_queue::setup(const element_params& p) {
+    element::setup(p);
+    showing.pack = p.pack;
+    showing.id = p.id;
+    showing.offset = p.offset;
+    fit = p.fit;
+    upscale = p.upscale;
+    coalesce = p.coalesce;
+    fade_ms = p.fade_ms;
 }
 
 void ui::eimg_queue::image(const image_desc& image) {
@@ -541,24 +561,20 @@ void ui::ebackground::draw(UiFlags flags) {
     ui::draw::background(img_desc.tid(), pos, 1.f, fit);
 }
 
-void ui::ebackground::load(archive arch, element* parent, items& elems) {
-    element::load(arch, parent, elems);
-
-    xstring type = arch.r_string("type");
-    assert(type == "background");
-    scale = arch.r_float("scale", 1.f);
-    fit = arch.r_bool("fit", true);
-    img_desc.pack = arch.r_int("pack");
-    img_desc.id = arch.r_int("id");
-    img_desc.offset = arch.r_int("offset");
-    img_desc.path = arch.r_string("path");
+void ui::ebackground::setup(const element_params& p) {
+    element::setup(p);
+    scale = p.scale;
+    fit = p.fit;
+    img_desc.pack = p.pack;
+    img_desc.id = p.id;
+    img_desc.offset = p.offset;
+    img_desc.path = p.path;
 }
 
-void ui::eborder::load(archive arch, element* parent, items& elems) {
-    element::load(arch, parent, elems);
-
-    border = arch.r_int("border");
-    colori = arch.r_int("color");
+void ui::eborder::setup(const element_params& p) {
+    element::setup(p);
+    border = p.border;
+    colori = p.color_mask;
 }
 
 void ui::eborder::draw(UiFlags flags) {
@@ -585,9 +601,9 @@ void ui::einput::stop_input() {
     }
 }
 
-void ui::einput::load(archive arch, element* parent, items& elems) {
-    element::load(arch, parent, elems);
-    _box.font = (e_font)arch.r_type<e_font>("font", FONT_NORMAL_WHITE_ON_DARK);
+void ui::einput::setup(const element_params& p) {
+    element::setup(p);
+    _box.font = p.font;
     if (size.x <= 0) {
         size.x = 20;
     }
@@ -596,20 +612,16 @@ void ui::einput::load(archive arch, element* parent, items& elems) {
     }
     _box.width_blocks = size.x;
     _box.height_blocks = size.y;
-    _multiline = arch.r_bool("multiline", false);
-    int max_len = arch.r_int("max_length", MAX_PLAYER_NAME - 1);
+    _multiline = p.multiline;
     constexpr int input_cap = 8192;
-    if (max_len > input_cap - 2) {
-        max_len = input_cap - 2;
-    }
-    _box.max_length = max_len;
+    _box.max_length = std::min(p.max_length, input_cap - 2);
     _box.multiline = _multiline ? 1 : 0;
-    _allow_punctuation = arch.r_int("allow_punctuation", 1);
+    _allow_punctuation = p.allow_punctuation;
     _box.allow_punctuation = _allow_punctuation;
     _box.host_input = nullptr;
-    set_ref(ONINPUT, arch.r_function("oninput"));
-    set_event(ONINPUT_EVENT, arch.r_string(ONINPUT_EVENT.c_str()));
-    set_event(ONACCEPT_EVENT, arch.r_string(ONACCEPT_EVENT.c_str()));
+    set_ref(ONINPUT, p.callbacks.oninput);
+    set_event(ONINPUT_EVENT, p.callbacks.oninput_event);
+    set_event(ONACCEPT_EVENT, p.callbacks.onaccept_event);
 }
 
 void ui::einput::draw(UiFlags flags) {
@@ -642,7 +654,7 @@ void ui::einput::draw(UiFlags flags) {
         if (!oninput_event.empty()) {
             dispatch_autoconfig_es_event(get_current_widget(), oninput_event.c_str(), bvariant_map{{"value", value}});
         } else if (!js_ref(ONINPUT).empty()) {
-            js_call_function(js_ref(ONINPUT), bvariant_map{{"value", value}});
+            call_ref(ONINPUT, bvariant_map{{"value", value}});
         }
     }
 }
@@ -694,13 +706,10 @@ void ui::eresource_icon::text(pcstr v) {
     }
 }
 
-void ui::eresource_icon::load(archive arch, element* parent, items& elems) {
-    element::load(arch, parent, elems);
-
-    xstring type = arch.r_string("type");
-    assert(type == "resource_icon");
-    res = arch.r_type<e_resource>("resource");
-    prop = arch.r_string("prop");
+void ui::eresource_icon::setup(const element_params& p) {
+    element::setup(p);
+    res = p.resource;
+    prop = p.prop;
 }
 
 void ui::elabel::draw(UiFlags flags) {
@@ -708,7 +717,7 @@ void ui::elabel::draw(UiFlags flags) {
     scr_pos = ui_state().offset() + pos;
 
     if (!js_ref(TEXTFN).empty()) {
-        bvariant dyn = js_call_function(js_ref(TEXTFN), 0, 0);
+        bvariant dyn = call_ref(TEXTFN, 0, 0);
         ui_scope_property holder;
         _text = ui::sformat<1024>(&holder, dyn.to_str().c_str());
     }
@@ -766,43 +775,39 @@ void ui::elabel::draw(UiFlags flags) {
     invoke_draw_callbacks(flags);
 }
 
-void ui::elabel::load(archive arch, element* parent, items& elems) {
-    element::load(arch, parent, elems);
+void ui::elabel::setup(const element_params& p) {
+    element::setup(p);
 
-    _text = arch.r_string("text");
-    set_ref(TEXTFN, arch.r_function("textfn"));
-    set_ref(ONDRAW, arch.r_function("ondraw"));
-    if (_text[0] == '#') {
+    _text = p.text;
+    set_ref(TEXTFN, p.callbacks.textfn);
+    set_ref(ONDRAW, p.callbacks.ondraw);
+    if (!_text.empty() && _text[0] == '#') {
         _text = localization().text_from_key(_text.c_str());
     }
 
     if (!_text.empty() && strchr(_text.c_str(), '{')) {
         _format = _text.c_str();
     }
-    _font = arch.r_type<e_font>("font", FONT_INVALID);
-    _font_link = arch.r_type<e_font>("font_link", FONT_NORMAL_YELLOW);
-    _font_hover = arch.r_type<e_font>("font_hover", FONT_INVALID);
-    _body = arch.r_size2i("body");
-    _color = arch.r_uint("color");
-    _wrap = arch.r_int("wrap");
-    _clip_area = arch.r_bool("clip_area");
-    _shadow_color = arch.r_uint("shadow");
-    _tooltip = arch.r_string("tooltip");
-    arch.r("text_margin", _text_margin);
+    _font = p.font;
+    _font_link = p.font_link;
+    _font_hover = p.font_hover;
+    _body = p.body;
+    _color = p.color_mask;
+    _wrap = p.wrap;
+    _clip_area = p.clip_area;
+    _shadow_color = p.shadow;
+    _tooltip = p.tooltip;
+    _text_margin = p.text_margin;
 
-    xstring talign = arch.r_string("align");
-    bool multiline = arch.r_bool("multiline");
-    bool rich = arch.r_bool("rich");
-    bool scroll = arch.r_bool("scroll", true);
-    bool aligncenter = (talign == "center");
-    bool alignleft = (talign == "left");
-    bool alignycenter = (talign == "ycenter");
-    bool alignxcenter = (talign == "xcenter");
+    const bool aligncenter = (p.align == "center");
+    const bool alignleft = (p.align == "left");
+    const bool alignycenter = (p.align == "ycenter");
+    const bool alignxcenter = (p.align == "xcenter");
     _flags = (aligncenter ? UiFlags_AlignCentered : UiFlags_None)
              | (alignycenter ? UiFlags_AlignYCentered : UiFlags_None)
              | (alignxcenter ? UiFlags_AlignXCentered : UiFlags_None) | (alignleft ? UiFlags_AlignLeft : UiFlags_None)
-             | (multiline ? UiFlags_LabelMultiline : UiFlags_None) | (rich ? UiFlags_Rich : UiFlags_None)
-             | (scroll ? UiFlags_None : UiFlags_NoScroll);
+             | (p.multiline ? UiFlags_LabelMultiline : UiFlags_None) | (p.rich ? UiFlags_Rich : UiFlags_None)
+             | (p.scroll ? UiFlags_None : UiFlags_NoScroll);
 }
 
 void ui::elabel::text(pcstr v) {
@@ -831,33 +836,30 @@ void ui::elabel::width(int v) {
     _wrap = v;
 }
 
-void ui::eimage_button::load(archive arch, element* parent, items& elems) {
-    element::load(arch, parent, elems);
+void ui::eimage_button::setup(const element_params& p) {
+    element::setup(p);
 
-    xstring type = arch.r_string("type");
-    assert(type == "image_button");
-
-    scale = arch.r_float("scale", 1.f);
-    composite = arch.r_bool("composite", false);
-    param1 = arch.r_int("param1");
-    param2 = arch.r_int("param2");
-    img_desc.pack = arch.r_int("pack");
-    img_desc.id = arch.r_int("id");
-    img_desc.offset = arch.r_int("offset");
-    img_desc.path = arch.r_string("path");
-    border = arch.r_int("border");
+    scale = p.scale;
+    composite = p.composite;
+    param1 = p.param1;
+    param2 = p.param2;
+    img_desc.pack = p.pack;
+    img_desc.id = p.id;
+    img_desc.offset = p.offset;
+    img_desc.path = p.path;
+    border = p.border;
     offsets.data[0] = img_desc.offset;
-    offsets.data[1] = arch.r_int("offset_focused", 1);
-    offsets.data[2] = arch.r_int("offset_pressed", 2);
-    offsets.data[3] = arch.r_int("offset_disabled", 3);
-    _tooltip = arch.r_string("tooltip");
-    set_event(ONCLICK_EVENT, arch.r_string(ONCLICK_EVENT.c_str()));
-    set_event(ONRCLICK_EVENT, arch.r_string(ONRCLICK_EVENT.c_str()));
-    set_event(ONHOVER_EVENT, arch.r_string(ONHOVER_EVENT.c_str()));
-    set_event(ONUNHOVER_EVENT, arch.r_string(ONUNHOVER_EVENT.c_str()));
+    offsets.data[1] = p.offset_focused;
+    offsets.data[2] = p.offset_pressed;
+    offsets.data[3] = p.offset_disabled;
+    _tooltip = p.tooltip;
+    set_event(ONCLICK_EVENT, p.callbacks.onclick_event);
+    set_event(ONRCLICK_EVENT, p.callbacks.onrclick_event);
+    set_event(ONHOVER_EVENT, p.callbacks.onhover_event);
+    set_event(ONUNHOVER_EVENT, p.callbacks.onunhover_event);
 
-    icon_texture = arch.r_string("icon_texture");
-    dimmed = arch.r_bool("dimmed", false);
+    icon_texture = p.icon_texture;
+    dimmed = p.dimmed;
 }
 
 void ui::eimage_button::draw(UiFlags gflags) {
@@ -966,13 +968,6 @@ void ui::eimage_button::image(const animation_t& d) {
     img_desc = d.to_desc();
 }
 
-void ui::etext::load(archive arch, element* parent, items& elems) {
-    elabel::load(arch, parent, elems);
-
-    xstring type = arch.r_string("type");
-    assert(type == "text");
-}
-
 void ui::etext::reset_scroll(int position) {
     if (rich_text) {
         rich_text->reset(position);
@@ -984,12 +979,8 @@ void ui::escrollbar::draw(UiFlags flags) {
     ui::scrollbar(this->scrollbar, pos, this->scrollbar.scroll_position);
 }
 
-void ui::escrollbar::load(archive arch, element* parent, items& elems) {
-    element::load(arch, parent, elems);
-
-    xstring type = arch.r_string("type");
-    assert(type == "scrollbar");
-
+void ui::escrollbar::setup(const element_params& p) {
+    element::setup(p);
     scrollbar.pos = pos;
     scrollbar.height = size.y;
 }
@@ -1021,7 +1012,7 @@ void ui::escrollable_list::on_render_item(int index, int flags, const scrollable
     if (!js_ref(ONRENDER_ITEM).empty()) {
         ensure_panel();
         const scrollable_list_ui_params& up = panel->ui_params;
-        js_call_function(js_ref(ONRENDER_ITEM),
+        call_ref(ONRENDER_ITEM,
           {{"index", (int32_t)index}, {"flags", (int32_t)flags}, {"hover", (flags & 2) != 0},
             {"select", (flags & 1) != 0}, {"text", entry.text}, {"user_data", (int32_t)entry.user_data},
             {"x", (int32_t)pos.x}, {"y", (int32_t)pos.y}, {"sizex", (int32_t)up.buttons_size_x},
@@ -1173,46 +1164,18 @@ void ui::escrollable_list::draw(UiFlags flags) {
     }
 }
 
-void ui::escrollable_list::load(archive arch, element* parent, items& elems) {
-    element::load(arch, parent, elems);
+void ui::escrollable_list::setup(const element_params& p) {
+    element::setup(p);
 
-    xstring type = arch.r_string("type");
-    assert(type == "scrollable_list");
+    set_ref(ONRENDER_ITEM, p.callbacks.onrender_item);
+    set_event(ONCLICK_EVENT, p.callbacks.onclick_event);
+    set_event(ONRCLICK_EVENT, p.callbacks.onrclick_event);
+    set_event(ONDOUBLECLICK_EVENT, p.callbacks.ondoubleclick_event);
 
-    set_ref(ONRENDER_ITEM, arch.r_function("onrender_item"));
-    set_event(ONCLICK_EVENT, arch.r_string(ONCLICK_EVENT.c_str()));
-    set_event(ONRCLICK_EVENT, arch.r_string(ONRCLICK_EVENT.c_str()));
-    set_event(ONDOUBLECLICK_EVENT, arch.r_string(ONDOUBLECLICK_EVENT.c_str()));
-
-    params.files_dir = arch.r_string("dir");
-    params.file_ext = arch.r_string("file_ext");
-    params.use_file_finder = arch.r_bool("use_file_finder", false);
-    params.view_items = arch.r_int("view_items", 10);
+    params = p.list;
     params.pos = pos;
     params.blocks_x = size.x;
     params.blocks_y = size.y;
-    params.buttons_size_x = arch.r_int("buttons_size_x", -1);
-    params.buttons_size_y = arch.r_int("buttons_size_y", 16);
-    params.buttons_margin_x = arch.r_int("buttons_margin_x", 2);
-    params.buttons_margin_y = arch.r_int("buttons_margin_y", 10);
-    params.text_padding_x = arch.r_int("text_padding_x", 6);
-    params.text_padding_y = arch.r_int("text_padding_y", 0);
-    params.text_max_width = arch.r_int("text_max_width", -1);
-    params.text_centered = arch.r_bool("text_centered", false);
-    params.scrollbar_margin_x = arch.r_int("scrollbar_margin_x", 0);
-    params.scrollbar_margin_top = arch.r_int("scrollbar_margin_top", 0);
-    params.scrollbar_margin_bottom = arch.r_int("scrollbar_margin_bottom", 0);
-    params.scrollbar_dot_padding = arch.r_int("scrollbar_dot_padding", 0);
-    params.thin_scrollbar = arch.r_bool("thin_scrollbar", false);
-    params.draw_scrollbar_always = arch.r_bool("draw_scrollbar_always", false);
-    params.draw_paneling = arch.r_bool("draw_paneling", true);
-    params.font_asleep = (e_font)arch.r_int("font_asleep", FONT_NORMAL_BLACK_ON_DARK);
-    params.font_focus = (e_font)arch.r_int("font_focus", FONT_NORMAL_YELLOW);
-    params.font_selected = (e_font)arch.r_int("font_selected", FONT_NORMAL_WHITE_ON_DARK);
-}
-
-std::shared_ptr<ui::etext> ui::etext::acquire() {
-    return std::make_shared<etext>();
 }
 
 static void rich_text_links(const rich_text_t& rt) {
@@ -1236,7 +1199,7 @@ static void rich_text_links(const rich_text_t& rt) {
 void ui::etext::draw(UiFlags flags) {
     scr_pos = ui_state().offset() + pos;
     if (!js_ref(TEXTFN).empty()) {
-        bvariant dyn = js_call_function(js_ref(TEXTFN), 0, 0);
+        bvariant dyn = call_ref(TEXTFN, 0, 0);
         ui_scope_property holder;
         _text = ui::sformat<1024>(&holder, dyn.to_str().c_str());
     }
@@ -1313,17 +1276,17 @@ void ui::etext::draw(UiFlags flags) {
     invoke_draw_callbacks(flags);
 }
 
-void ui::earrow_button::load(archive arch, element* parent, items& elems) {
-    element::load(arch, parent, elems);
+void ui::earrow_button::setup(const element_params& p) {
+    element::setup(p);
 
-    tiny = arch.r_bool("tiny");
-    down = arch.r_bool("down");
-    allow_repeat = arch.r_bool("allow_repeat", true);
-    param1 = arch.r_int("param1");
-    param2 = arch.r_int("param2");
-    set_event(ONCLICK_EVENT, arch.r_string(ONCLICK_EVENT.c_str()));
-    set_event(ONHOVER_EVENT, arch.r_string(ONHOVER_EVENT.c_str()));
-    set_event(ONUNHOVER_EVENT, arch.r_string(ONUNHOVER_EVENT.c_str()));
+    tiny = p.tiny;
+    down = p.down;
+    allow_repeat = p.allow_repeat;
+    param1 = p.param1;
+    param2 = p.param2;
+    set_event(ONCLICK_EVENT, p.callbacks.onclick_event);
+    set_event(ONHOVER_EVENT, p.callbacks.onhover_event);
+    set_event(ONUNHOVER_EVENT, p.callbacks.onunhover_event);
 }
 
 void ui::earrow_button::draw(UiFlags flags) {
@@ -1359,7 +1322,7 @@ void ui::egeneric_button::draw(UiFlags gflags) {
     bstring256 button_text = _text.c_str();
     scr_pos = ui_state().offset() + pos;
     if (!js_ref(TEXTFN).empty()) {
-        bvariant dyn = js_call_function(js_ref(TEXTFN), param1, param2);
+        bvariant dyn = call_ref(TEXTFN, param1, param2);
         ui_scope_property holder;
         ui::format(button_text, &holder, dyn.to_str().c_str());
     }
@@ -1413,50 +1376,45 @@ void ui::egeneric_button::draw(UiFlags gflags) {
     }
 }
 
-void ui::egeneric_button::load(archive arch, element* parent, items& elems) {
-    elabel::load(arch, parent, elems);
+void ui::egeneric_button::setup(const element_params& p) {
+    elabel::setup(p);
 
-    xstring mode_str = arch.r_string("mode");
-    if (mode_str == "large") {
+    if (p.mode == "large") {
         mode = 1;
     }
-    _tooltip = arch.r_string("tooltip");
-    _border = arch.r_int("border", 1);
-    _hbody = arch.r_bool("hbody", true);
-    _split = arch.r_bool("split", false);
-    set_ref(TEXTFN, arch.r_function("textfn"));
-    set_event(ONCLICK_EVENT, arch.r_string(ONCLICK_EVENT));
-    set_event(ONRCLICK_EVENT, arch.r_string(ONRCLICK_EVENT));
-    set_event(ONHOVER_EVENT, arch.r_string(ONHOVER_EVENT));
-    set_event(ONUNHOVER_EVENT, arch.r_string(ONUNHOVER_EVENT));
-    param1 = arch.r_int("param1");
-    param2 = arch.r_int("param2");
+    _tooltip = p.tooltip;
+    _border = p.border;
+    _hbody = p.hbody;
+    _split = p.split;
+    set_event(ONCLICK_EVENT, p.callbacks.onclick_event);
+    set_event(ONRCLICK_EVENT, p.callbacks.onrclick_event);
+    set_event(ONHOVER_EVENT, p.callbacks.onhover_event);
+    set_event(ONUNHOVER_EVENT, p.callbacks.onunhover_event);
+    param1 = p.param1;
+    param2 = p.param2;
 }
 
 void ui::echeckbox::draw(UiFlags flags) {
     scr_pos = ui_state().offset() + pos;
     if (!js_ref(CHECKEDFN).empty()) {
-        _checked = js_call_function(js_ref(CHECKEDFN), param1, param2).to_bool();
+        _checked = call_ref(CHECKEDFN, param1, param2).to_bool();
     }
 
     if (js_ref(TEXTFN).empty()) {
         _text = _checked ? _checked_text : _unchecked_text;
     } else {
-        bvariant dyn = js_call_function(js_ref(TEXTFN), 0, 0);
+        bvariant dyn = call_ref(TEXTFN, 0, 0);
         _text = dyn.to_str();
     }
 
     egeneric_button::draw(flags);
 }
 
-void ui::echeckbox::load(archive arch, element* parent, items& elems) {
-    egeneric_button::load(arch, parent, elems);
+void ui::echeckbox::setup(const element_params& p) {
+    egeneric_button::setup(p);
 
-    xstring type = arch.r_string("type");
-    assert(type == "checkbox");
-
-    _checked = arch.r_bool("checked", false);
-    _checked_text = arch.r_string("checked_text", "x");
-    _unchecked_text = arch.r_string("unchecked_text", "");
-    set_ref(CHECKEDFN, arch.r_function("checkedfn"));
+    _checked = p.checked;
+    _checked_text = p.checked_text;
+    _unchecked_text = p.unchecked_text;
+    set_ref(CHECKEDFN, p.callbacks.checkedfn);
 }

@@ -27,6 +27,7 @@
 #include "scenario/scenario.h"
 #include "scenario/criteria.h"
 #include "scenario/invasion_auto_resolve.h"
+#include "widget/top_menu.h"
 #include "widget/widget_sidebar.h"
 #include "widget/widget_city.h"
 #include "widget/widget_figure_follow.h"
@@ -294,7 +295,7 @@ void window_city::draw_foreground(UiFlags flags) {
     {
         ui::hud_scope hud("top_menu", {0, 0}, {screen_width(), TOP_MENU_HEIGHT});
         render_stats::phase_scope phase(render_stats::phase_top_menu);
-        js_call_event_handlers("top_menu_draw_bar", {});
+        top_menu_draw_bar();
     }
     ui::move_commands_below(top_menu_commands, sidebar_commands);
     ui::dispatch_autoconfig_es_event(this, __func__, {});
@@ -418,6 +419,8 @@ window_city &window_city::instance() {
     return xvalue<window_city>::ref();
 }
 
+[[maybe_unused]] static const window_city& g_window_city = window_city::instance();
+
 window_city::window_city() {
     set_stack_flags();
 }
@@ -428,8 +431,8 @@ void window_city::set_stack_flags() {
     city_sounds = true;
 }
 
-void window_city::archive_load(archive arch) {
-    autoconfig_window::archive_load(arch);
+void window_city::setup(const ui::window_params& p) {
+    autoconfig_window::setup(p);
     set_stack_flags();
 }
 

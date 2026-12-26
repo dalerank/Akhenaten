@@ -78,8 +78,8 @@ namespace {
             return home && home->is_valid() ? home->type : BUILDING_NONE;
         }
 
-        static entertainment_data* building_entertainment_data(building& b) {
-            auto* venue = b.dcast_entertainment();
+        static entertainment_data* building_entertainment_data(const building& b) {
+            auto* venue = const_cast<building&>(b).dcast_entertainment();
             return venue ? &venue->runtime_data() : nullptr;
         }
 
