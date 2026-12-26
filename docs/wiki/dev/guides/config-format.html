@@ -176,7 +176,7 @@ building_conservatory {
           </tbody>
         </table>
       </div>
-      <p>An <code>_pack { pack: … }</code> entry inside <code>animations</code> sets the default pack for the other entries (see <code>fort.js</code>). Buildings can also declare <code>overlay_anims</code>, animations tied to a stored resource, with the extra fields <code>resource</code>, <code>stack</code>, <code>step</code>, <code>max_count</code> and <code>default_active</code>.</p>
+      <p>An <code>_pack { pack: … }</code> entry inside <code>animations</code> sets the default pack for the other entries. Buildings can also declare <code>overlay_anims</code>, animations tied to a stored resource, with the extra fields <code>resource</code>, <code>stack</code>, <code>step</code>, <code>max_count</code> and <code>default_active</code>.</p>
 
       <h2 id="building-fields">Building Fields</h2>
       <p>Read for every building (<code>ANK_CONFIG_STRUCT(building_static_params, …)</code> in <code>building_static_params.h</code>):</p>
@@ -272,16 +272,30 @@ struct ApothecaryOverlay : HouseAccessOverlay {
       <p>Optional hooks read the drawn object from <code>o</code> (<code>o.building</code>, <code>o.house</code>, <code>o.figure</code>, <code>o.tile</code>): <code>building_tooltip</code> and <code>tile_tooltip</code> set <code>o.tooltip</code>; <code>column_height</code> and <code>column_color</code> return an int; <code>show_building</code> and <code>show_figure</code> override the two lists; <code>building_mask</code> returns a colour; <code>draw_custom_top</code> draws over the building. The common bases are <code>overlay_base.das</code> and <code>house_access.das</code>.</p>
 
       <h2 id="reuse">Shared Objects and Globals</h2>
-      <p>A config may point at another script object instead of repeating it. The three forts share one ghost description:</p>
+      <p>A config may point at another script object instead of repeating it. In das a common base struct fills the shared fields. The three forts (<code>src/scripts/das/buildings/forts.das</code>), shortened:</p>
       <pre class="wiki-code">
-base_fort_ghost {
-    main_view_offset [[-55, 20], [-55, -35], [-55, -35], [-60, -40]]
+struct Fort : MilitarySite {
+    function fort_config(var p : building_static_params; picture : int) {
+        self.military_config(p)
+        with (p) {
+            animations.base = Anim(pack = Pack.general, id = 66)
+            animations.picture = Anim(pos = int2(93, -21), pack = Pack.general, id = 66, offset = picture)
+            building_size = 3
+            ...
+        }
+    }
     ...
 }
 
-building_fort_charioteers {
-    ghost : base_fort_ghost
-    ...
+[building(type=fort_archers)]
+struct FortArchers : Fort {
+    function config(var p : building_static_params) {
+        self.fort_config(p, 2)
+        with (p) {
+            info_sound = "Wavs/F_ARCHER.WAV"
+            cost.set(200, 800, 1000, 1200, 1500)
+        }
+    }
 }
 </pre>
       <p>Plain C++ globals can be configured too. <code>std::array&lt;vec2i, 8&gt; ANK_VARIABLE(cartpusher_sled_offsets);</code> fills the C++ variable from the script global of the same name (<code>cartpusher_sled_offsets = [ … ]</code> in <code>images.js</code>). <code>ANK_VARIABLE_N</code> takes a different script name, and <code>ANK_ARRAY_VARIABLE</code> reads an array of objects.</p>
@@ -303,7 +317,7 @@ building_fort_charioteers {
           </tbody>
         </table>
       </div>
-      <p>One function can serve several objects: <code>[es=(building_fort_charioteers, can_place), es=(building_fort_infantry, can_place)]</code>. When no handler is registered, C++ keeps its default behaviour.</p>
+      <p>One function can serve several objects: <code>[es=(advisor_window, help), es=(modal_window, help)]</code>. In das a building struct handles an event with a method of the same name (<code>function can_place(var p : PlannerPreview)</code> sets <code>p.state</code>). When no handler is registered, C++ keeps its default behaviour.</p>
 
       <h2 id="features">Feature Flags</h2>
       <p>Behaviour that differs from the original game sits behind a feature flag that is off by default. A flag is declared in three places:</p>

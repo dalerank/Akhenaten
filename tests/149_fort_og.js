@@ -17,6 +17,14 @@ function test149_place_fort() {
     return bid
 }
 
+function test149_site_state(tile) {
+    test_planner_enter_build_mode(BUILDING_FORT_CHARIOTEERS)
+    city_planner.update(tile.x, tile.y)
+    var state = city_planner.can_be_placed()
+    test_planner_exit_build_mode()
+    return state
+}
+
 function run_test() {
     game_features.set('gameplay_enable_extra_forts', false)
     __log_info_native('[test:149] fort OG placement')
@@ -85,10 +93,7 @@ function run_test() {
         return
     }
     var tile = { x: gtile.x - 3, y: gtile.y + 1 }
-    city_planner.build_type = BUILDING_FORT_CHARIOTEERS
-    city_planner.finalize_check_result = CAN_PLACE
-    building_fort_can_place({ start: tile, end: tile, state: CAN_PLACE })
-    if (city_planner.finalize_check_result != CAN_NOT_PLACE) {
+    if (test149_site_state(tile) != CAN_NOT_PLACE) {
         test149_fail('full complement must refuse placement')
         return
     }
@@ -101,15 +106,12 @@ function run_test() {
         test149_fail('no buildable tile for the ground check')
         return
     }
-    city_planner.build_type = BUILDING_FORT_CHARIOTEERS
-    building_fort_can_place({ start: t2, end: t2, state: CAN_PLACE })
-    if (city_planner.finalize_check_result != CAN_PLACE) {
+    if (test149_site_state(t2) != CAN_PLACE) {
         test149_fail('clear site must be placeable')
         return
     }
     terrain.add({ x: t2.x + 4, y: t2.y }, TERRAIN_ROAD)
-    building_fort_can_place({ start: t2, end: t2, state: CAN_PLACE })
-    if (city_planner.finalize_check_result != CAN_NOT_PLACE) {
+    if (test149_site_state(t2) != CAN_NOT_PLACE) {
         test149_fail('blocked parade ground must refuse placement')
         return
     }

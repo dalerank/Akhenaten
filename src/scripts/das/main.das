@@ -173,6 +173,7 @@ require buildings/water_lift
 require buildings/dike
 require buildings/guilds
 require buildings/fortifications
+require buildings/forts
 require buildings/plaza
 require buildings/burning_ruin
 require buildings/pyramid_entry_tile

@@ -1,12 +1,28 @@
-// Fort ghost_preview lives in fort.js (shared by charioteers/infantry/archers).
+// Fort ghost (forts.das, shared by charioteers/infantry/archers): the 3x3 fort and the 4x4 parade ground.
 // Markers:
-//   [test-marker] test111_ghost_tables
 //   [test-marker] test111_max_forts
-//   [test-marker] test111_placement_check
+//   [test-marker] test111_clear_site
+//   [test-marker] test111_blocked_ground
 //   [test-marker] test111_out_of_money_blocks
 //   [test-marker] test111_place_ok
 
 var __test111_ok = false
+var TEST111_FOOTPRINT = 9 + 16
+
+function test111_fail(msg) {
+    __log_info_native('[test:111] FAIL: ' + msg)
+    test_planner_exit_build_mode()
+    __test_signal_ready()
+}
+
+function test111_preview(tile) {
+    test_planner_enter_build_mode(BUILDING_FORT_INFANTRY)
+    city_planner.global_rotation = 0
+    city_planner.update(tile.x, tile.y)
+    var result = { state: city_planner.can_be_placed(), red: __test_planner_preview_red_tiles() }
+    test_planner_exit_build_mode()
+    return result
+}
 
 function run_test() {
     __log_info_native('[test:111] fort ghost preview')
@@ -19,74 +35,42 @@ function run_test() {
         __scenario_building_allow(BUILDING_FORT_GROUND, true)
     }
 
-    var ghost = building_fort_ghost_config(BUILDING_FORT_INFANTRY)
-    var n_ground = 0
-    while (ghost && ghost.ground_check_offset && ghost.ground_check_offset[n_ground] !== undefined) {
-        n_ground++
-    }
-    var n_main = 0
-    while (ghost && ghost.main_view_offset && ghost.main_view_offset[n_main] !== undefined) {
-        n_main++
-    }
-    var n_view = 0
-    while (ghost && ghost.ground_view_offset && ghost.ground_view_offset[n_view] !== undefined) {
-        n_view++
-    }
-    if (!ghost || n_ground != 16 || n_main != 4 || n_view != 4) {
-        __log_info_native('[test:111] FAIL: ghost tables ground=' + n_ground + ' main=' + n_main + ' view=' + n_view
-            + ' cfg_ghost=' + (building_fort_infantry && building_fort_infantry.ghost))
-        __test_signal_ready()
-        return
-    }
-    __log_marker('test111_ghost_tables')
-
     if ((city.max_forts | 0) < 6) {
-        __log_info_native('[test:111] FAIL: max_forts=' + city.max_forts)
-        __test_signal_ready()
-        return
+        return test111_fail('max_forts=' + city.max_forts)
     }
     __log_marker('test111_max_forts')
 
     var tile = test_find_buildable_tile(BUILDING_FORT_INFANTRY)
     if (!tile) {
-        __log_info_native('[test:111] FAIL: no buildable tile')
-        __test_signal_ready()
-        return
+        return test111_fail('no buildable tile')
     }
 
-    city_planner.build_type = BUILDING_FORT_INFANTRY
-    city_planner.global_rotation = 0
-    var ev = { start: tile, end: tile, pixel: { x: 0, y: 0 } }
-    var check = building_fort_placement_check(ev)
-    if (!check
-        || check.fort_tiles.length != 9
-        || check.ground_tiles.length != 16
-        || check.orientation_index < 0
-        || check.orientation_index > 3) {
-        __log_info_native('[test:111] FAIL: placement_check sizes'
-            + ' fort=' + (check ? check.fort_tiles.length : -1)
-            + ' ground=' + (check ? check.ground_tiles.length : -1)
-            + ' ori=' + (check ? check.orientation_index : -1))
-        __test_signal_ready()
-        return
+    var clear = test111_preview(tile)
+    if (clear.state != CAN_PLACE || clear.red != 0) {
+        return test111_fail('clear site state=' + clear.state + ' red=' + clear.red)
     }
-    __log_marker('test111_placement_check')
+    __log_marker('test111_clear_site')
+
+    var road = { x: tile.x + 4, y: tile.y }
+    terrain.add(road, TERRAIN_ROAD)
+    var ground = test111_preview(tile)
+    terrain.remove(road, TERRAIN_ROAD)
+    if (ground.state != CAN_NOT_PLACE || ground.red != 1) {
+        return test111_fail('road on the parade ground state=' + ground.state + ' red=' + ground.red)
+    }
+    __log_marker('test111_blocked_ground')
 
     __test_set_treasury(-5000)
-    var broke = building_fort_placement_check(ev)
+    var broke = test111_preview(tile)
     __test_set_treasury(50000)
-    if (!broke || !broke.fully_blocked || !broke.blocked) {
-        __log_info_native('[test:111] FAIL: out of money should fully block')
-        __test_signal_ready()
-        return
+    if (broke.red != TEST111_FOOTPRINT) {
+        return test111_fail('out of money should fully block, red=' + broke.red)
     }
     __log_marker('test111_out_of_money_blocks')
 
     var bid = test_building_place(BUILDING_FORT_INFANTRY, tile.x, tile.y)
     if (!bid) {
-        __log_info_native('[test:111] FAIL: place fort')
-        __test_signal_ready()
-        return
+        return test111_fail('place fort')
     }
     __log_marker('test111_place_ok')
 
@@ -96,9 +80,9 @@ function run_test() {
 
 function check_valid() {
     return __test111_ok
-        && __test_find_inlog('[test-marker] test111_ghost_tables')
         && __test_find_inlog('[test-marker] test111_max_forts')
-        && __test_find_inlog('[test-marker] test111_placement_check')
+        && __test_find_inlog('[test-marker] test111_clear_site')
+        && __test_find_inlog('[test-marker] test111_blocked_ground')
         && __test_find_inlog('[test-marker] test111_out_of_money_blocks')
         && __test_find_inlog('[test-marker] test111_place_ok')
 }

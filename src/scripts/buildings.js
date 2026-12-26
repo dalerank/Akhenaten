@@ -25,7 +25,6 @@ import building.pharos_lighthouse
 import building.royal_tomb
 import building.pyramid
 import building.farm
-import building.fort
 import building.recruiter
 import building.palace
 import building.temple_complex
