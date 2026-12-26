@@ -66,6 +66,7 @@ namespace vfs {
     void umount_pack(path filename);
 
     bool mounted_entry_resolve(path in_path, path& out_path);
+    path extract_pack_path(const path& filename);
 
     /**
      * Create folders if not exists

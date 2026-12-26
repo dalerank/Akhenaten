@@ -44,7 +44,10 @@ vfs::reader lame_helper::decode(const char* mp3_in) {
         int mp3_len = (int)chunk_size;
         int samples = 0;
         do {
-            samples = hip_decode1_headers(hip, mp3_buffer, mp3_len, pcm_l, pcm_r, &mp3data);
+            {
+                std::lock_guard<std::mutex> lock(hip_static_buffer_mutex);
+                samples = hip_decode1_headers(hip, mp3_buffer, mp3_len, pcm_l, pcm_r, &mp3data);
+            }
 
             if (mp3data.header_parsed == 1) {
                 channels = mp3data.stereo;

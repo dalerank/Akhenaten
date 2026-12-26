@@ -39,6 +39,8 @@ public:
 
         // The file is decoded on a worker; the main thread picks it up in begin_frame.
         std::future<vfs::reader> pending;
+        std::future<vfs::reader> pending_samples;
+        vfs::reader samples;
         bool play_requested = false;
         bool panned = false;
     };
@@ -87,6 +89,8 @@ private:
     void unload_formats();
     void set_channel_panning(int channel, int left, int right);
     void* load_chunk(pcstr filename, bool cache);
+    bool request_samples(int channel, pcstr filename);
+    static vfs::reader read_samples(vfs::path filename, int rate, uint16_t format, int channels);
     void* chunk_from_reader(const vfs::reader& r);
     void start_channel(int channel);
     void request_channel(int channel);

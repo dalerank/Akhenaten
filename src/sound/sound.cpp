@@ -249,6 +249,60 @@ void* sound_manager_t::load_chunk(pcstr filename, bool cache) {
     return NULL;
 }
 
+vfs::reader sound_manager_t::read_samples(vfs::path filename, int rate, uint16_t format, int channels) {
+    SDL_AudioSpec spec;
+    Uint8* wav = nullptr;
+    Uint32 wav_size = 0;
+    const auto load_wav = [&](const vfs::reader& r) {
+        return r && SDL_LoadWAV_RW(SDL_RWFromConstMem(r->data(), r->size()), SDL_TRUE, &spec, &wav, &wav_size);
+    };
+
+    bool loaded = load_wav(read_chunk_file(filename));
+    if (!loaded && platform.is_android() && get_format_from_file(filename) == FILE_FORMAT_MP3) {
+        loaded = load_wav(lame_helper().decode(filename));
+    }
+    if (!loaded) {
+        return {};
+    }
+
+    vfs::reader samples;
+    SDL_AudioCVT cvt;
+    if (SDL_BuildAudioCVT(&cvt, spec.format, spec.channels, spec.freq, format, (Uint8)channels, rate) >= 0) {
+        const int sample_size = SDL_AUDIO_BITSIZE(spec.format) / 8 * spec.channels;
+        cvt.len = (int)wav_size / sample_size * sample_size;
+        cvt.buf = (Uint8*)calloc(cvt.len_mult, cvt.len);
+        if (cvt.buf) {
+            memcpy(cvt.buf, wav, cvt.len);
+            SDL_ConvertAudio(&cvt);
+            void* data = realloc(cvt.buf, std::max(cvt.len_cvt, 1));
+            samples = std::make_shared<vfs::data_reader>(filename, data ? data : cvt.buf, cvt.len_cvt);
+        }
+    }
+    SDL_FreeWAV(wav);
+    return samples;
+}
+
+bool sound_manager_t::request_samples(int channel, pcstr filename) {
+    if (!is_chunk_format(filename) || !vfs::extract_pack_path(filename).empty()) {
+        return false;
+    }
+
+    int rate = 0;
+    Uint16 format = 0;
+    int channels = 0;
+    if (!threading::task_pool().get_thread_count() || !Mix_QuerySpec(&rate, &format, &channels)) {
+        return false;
+    }
+
+    if (options.log) {
+        logs::info("Sound: load samples %s", filename);
+    }
+
+    _channels[channel].pending_samples = threading::task_pool().submit_task(
+      [path = vfs::path(filename), rate, format, channels] { return read_samples(path, rate, format, channels); });
+    return true;
+}
+
 void sound_manager_t::start_channel(int channel) {
     channel_t& ch = _channels[channel];
     ch.play_requested = false;
@@ -271,6 +325,15 @@ void sound_manager_t::start_channel(int channel) {
 void sound_manager_t::poll_pending_chunks() {
     for (int i = 0, size = (int)_channels.size(); i < size; i++) {
         channel_t& ch = _channels[i];
+        if (ch.pending_samples.valid()
+            && ch.pending_samples.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+            ch.samples = ch.pending_samples.get();
+            if (ch.samples) {
+                ch.chunk = Mix_QuickLoad_RAW((Uint8*)ch.samples->data(), ch.samples->size());
+            }
+            start_channel(i);
+        }
+
         if (!ch.pending.valid() || ch.pending.wait_for(std::chrono::seconds(0)) != std::future_status::ready) {
             continue;
         }
@@ -508,6 +571,14 @@ bool sound_manager_t::play_file_on_channel(pcstr filename, int channel, int volu
     }
 
     stop_channel(channel);
+    if (request_samples(channel, filename)) {
+        channel_t& ch = _channels[channel];
+        ch.volume = volume_pct;
+        ch.panned = false;
+        ch.play_requested = true;
+        return true;
+    }
+
     _channels[channel].chunk = load_chunk(filename, false);
     if (!_channels[channel].chunk) {
         return false;
@@ -673,6 +744,7 @@ void sound_manager_t::stop_channel(int channel) {
 
     channel_t* ch = &_channels[channel];
     ch->play_requested = false;
+    ch->pending_samples = {};
     if (!ch->chunk) {
         return;
     }
@@ -681,6 +753,7 @@ void sound_manager_t::stop_channel(int channel) {
     Mix_HaltChannel(channel);
     Mix_FreeChunk((Mix_Chunk*)ch->chunk);
     ch->chunk = 0;
+    ch->samples.reset();
     ch->playing = false;
 }
 
