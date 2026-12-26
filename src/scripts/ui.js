@@ -17,11 +17,9 @@ import ui_figure_warship_window
 import ui_figure_enemy_window
 import ui_building_info_window
 import ui_widgets
-import ui_bazaar_orders_window
 import ui_bazaar_window
 import ui_granary_info
 import ui_food_mill_info
-import ui_granary_orders_window
 import ui_mission_briefing_window
 import ui_mission_end_window
 import ui_mission_choice_window
@@ -50,10 +48,8 @@ import ui_obelisk_info_window
 import ui_mastaba_info_window
 import ui_gatehouse_info_window
 import ui_storage_yard_info_window
-import ui_storage_yard_orders_window
 import ui_dock_info_window
 import ui_ferry_info_window
-import ui_dock_orders_window
 import ui_police_station_window
 import ui_recruiter_window
 import ui_milacademy_info_window
@@ -91,7 +87,6 @@ import ui_legacy_building_info_window
 import ui_architect_post_window
 import ui_well_info_window
 import ui_roadblock_info_window
-import ui_roadblock_orders_window
 import ui_scenario_selection
 import ui_scenario_selection_campaign
 import ui_scenario_selection_custom

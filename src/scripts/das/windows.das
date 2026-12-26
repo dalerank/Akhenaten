@@ -27,6 +27,7 @@ require windows/message_dialogs
 require windows/messages_window
 require windows/mods_window
 require windows/options_windows
+require windows/orders_windows
 require windows/overlay_menu
 require windows/player_windows
 require windows/popup_dialogs
