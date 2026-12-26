@@ -2,19 +2,8 @@ log_info("akhenaten: ui config started")
 
 import ui_common
 import ui_advisors_window
-import ui_terrain_info
-import ui_figure_info
-import ui_figure_animal_window
-import ui_figure_carrier_window
-import ui_figure_docker_window
-import ui_figure_hunter_window
 import ui_hold_festival_window
 import ui_send_gift_window
-import ui_figure_trader_window
-import ui_figure_transport_ship_window
-import ui_figure_warship_window
-import ui_figure_enemy_window
-import ui_building_info_window
 import ui_widgets
 import ui_mission_briefing_window
 import ui_mission_end_window
@@ -27,8 +16,6 @@ import ui_empire_trade_panel
 import ui_empire_chrome
 import ui_empire_window
 import ui_build_menu
-import ui_market_buyer_window
-import ui_legacy_building_info_window
 import ui_scenario_selection
 import ui_scenario_selection_campaign
 import ui_scenario_selection_custom

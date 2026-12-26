@@ -29,6 +29,11 @@ require windows/entertainment_windows
 require windows/farm_window
 require windows/ferry_info_window
 require windows/festival_square_window
+require windows/figure_carrier_windows
+require windows/figure_enemy_windows
+require windows/figure_info_window
+require windows/figure_ship_windows
+require windows/figure_trader_window
 require windows/file_dialogs
 require windows/fort_window
 require windows/gatehouse_info_window
@@ -70,6 +75,7 @@ require windows/statue_window
 require windows/storage_windows
 require windows/storage_yard_window
 require windows/tax_windows
+require windows/terrain_info_windows
 require windows/top_menu
 require windows/tower_window
 require windows/trade_prices_window
