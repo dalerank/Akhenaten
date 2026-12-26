@@ -1,7 +1,8 @@
-// A screen size change re-runs the ui_* scripts, which rebuilds their windows. Display options sets
-// defer_relayout so its unsaved state survives; that must hold while a popup is open over it too (the
-// popup draws it underneath). Once both are closed the relayout runs.
-// display_options_snapshot is the window's script state: a re-run of its script resets it to 0x0.
+// A screen size change rebuilds the script windows. Display options sets defer_relayout so its unsaved state
+// survives; that must hold while a popup is open over it too (the popup draws it underneath). Once both are
+// closed the relayout runs.
+// The state is the size the window was opened with: Cancel restores it. A rebuild counts the registered windows
+// in the log.
 // Markers:
 //   [test-marker] t505_ok
 //   [test-marker] t505_fail:<what>
@@ -13,8 +14,12 @@ function t505_fail(what) {
     __t505_failed = true
 }
 
-function t505_snapshot_width() {
-    return display_options_snapshot.window_size.x
+function t505_rebuilds() {
+    return __test_count_inlog('script windows')
+}
+
+function t505_width() {
+    return __display_options_get_window_size().x
 }
 
 function t505_resize(w, h) {
@@ -29,11 +34,7 @@ function run_test() {
 
     window_show_by_id("display_options_window")
     __test_pump_frames(3)
-    if (t505_snapshot_width() != start.x) {
-        t505_fail('snapshot_init:' + t505_snapshot_width())
-        __test_signal_ready()
-        return
-    }
+    var rebuilds = t505_rebuilds()
 
     ui.show_ok("t801", "t801")
     __test_pump_frames(3)
@@ -42,20 +43,27 @@ function run_test() {
     }
 
     t505_resize(start.x + 64, start.y + 48)
-    if (t505_snapshot_width() != start.x) {
-        t505_fail('rebuilt_under_popup:' + t505_snapshot_width())
+    __test_pump_frames(3)
+    if (t505_width() != start.x + 64) {
+        t505_fail('not_resized:' + t505_width())
+    }
+    if (t505_rebuilds() != rebuilds) {
+        t505_fail('rebuilt_under_popup')
     }
 
     window_go_back()
-    window_go_back()
     __test_pump_frames(3)
+    emit display_options_window.go_back{ value: 0 }
+    __test_process_events()
+    __test_pump_frames(3)
+    if (t505_width() != start.x) {
+        t505_fail('cancel_lost_the_size:' + t505_width())
+    }
     __test_sleep_ms(600)
     __test_pump_frames(3)
-    if (t505_snapshot_width() != 0) {
-        t505_fail('no_relayout_after_close:' + t505_snapshot_width())
+    if (t505_rebuilds() == rebuilds) {
+        t505_fail('no_relayout_after_close')
     }
-
-    t505_resize(start.x, start.y)
 
     if (!__t505_failed) {
         __log_info_native('[test-marker] t505_ok')

@@ -5,10 +5,6 @@ game = extend({}, {
     mission_briefing_is_review : false
     mission_choice_open_scenario_id : 0
 
-    main_menu_update_dismissed : false
-    // The recent-commits answer re-inits the main menu, so asking again from its init would loop.
-    main_menu_commits_requested : false
-
     simtime: __game_simtime
 
     @absolute_day { get: __game_absolute_day }
@@ -33,6 +29,7 @@ game = extend({}, {
         set: function(name) { game_features.gameopt_player_name = name }
     }
     @gods_enabled { get: __game_gods_enabled }
+    @mission_options_locked { get: __game_mission_options_locked, set: __game_set_mission_options_locked }
     @locale_year_before_ad { get: __game_locale_year_before_ad }
 
     save_screenshot: __game_save_screenshot
@@ -221,17 +218,16 @@ game_features.group_feature = __game_feature_group_feature
 // Ironwill (IW*): player saves only via ironwill.svx checkpoint (Exit / Escape / Alt+F4).
 // Choice is made on mission briefing (like difficulty); locked after Start until next briefing.
 var IRONWILL_CHECKPOINT_FILENAME = "ironwill.svx"
-var game_mission_options_locked = false
 
 function game_decrease_difficulty_if_allowed() {
-    if (game_mission_options_locked) {
+    if (game.mission_options_locked) {
         return
     }
     __game_decrease_difficulty()
 }
 
 function game_increase_difficulty_if_allowed() {
-    if (game_mission_options_locked) {
+    if (game.mission_options_locked) {
         return
     }
     __game_increase_difficulty()
@@ -293,16 +289,16 @@ function game_on_level_post_load_mission_options_lock(ev) {
     // Campaign mission: unlock for briefing (Start locks again).
     // Custom map: do NOT lock here — map is often preview-loaded before Start.
     if (ev.session_kind === e_session_save) {
-        game_mission_options_locked = true
+        game.mission_options_locked = true
     } else if (ev.session_kind === e_session_mission) {
-        game_mission_options_locked = false
+        game.mission_options_locked = false
     }
 }
 
 [es=event_mission_start]
 function game_on_mission_start_options_lock(ev) {
     // Sim/city about to run. Campaign briefing init unlocks again until Start.
-    game_mission_options_locked = true
+    game.mission_options_locked = true
 }
 
 [es=event_mission_won]

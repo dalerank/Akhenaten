@@ -1,8 +1,6 @@
 log_info("akhenaten: ui config started")
 
 import ui_common
-import ui_main_menu
-import ui_logo_screen
 import ui_advisors_window
 import ui_terrain_info
 import ui_figure_info
@@ -17,7 +15,6 @@ import ui_figure_trader_window
 import ui_figure_transport_ship_window
 import ui_figure_warship_window
 import ui_figure_enemy_window
-import ui_records_window
 import ui_building_info_window
 import ui_widgets
 import ui_bazaar_orders_window
@@ -46,18 +43,8 @@ import ui_artisans_guild_window
 import ui_garden_info
 import ui_batalion_window
 import ui_fort_window
-import ui_mods_window
 import ui_messages_window
 import ui_house_window
-import ui_window_features
-import ui_hotkey_config_window
-import ui_hotkey_editor_window
-import ui_file_dialog_common
-import ui_file_dialog_save
-import ui_file_dialog_load
-import ui_file_dialog_delete
-import ui_file_dialog_load_scenario
-import ui_file_dialog_save_scenario
 import ui_build_menu
 import ui_market_buyer_window
 import ui_abu_simbel_info_window
@@ -69,18 +56,13 @@ import ui_storage_yard_orders_window
 import ui_dock_info_window
 import ui_ferry_info_window
 import ui_dock_orders_window
-import ui_popup_dialog
 import ui_invasion_quick_battle_window
 import ui_police_station_window
 import ui_recruiter_window
 import ui_milacademy_info_window
 import ui_tower_window
 import ui_message_dialog
-import ui_display_options_window
-import ui_sound_options_window
-import ui_speed_options_window
 import ui_ai_governor_window
-import ui_difficulty_options_window
 import ui_popup_messages_window
 import ui_work_camp_window
 import ui_water_lift_window
@@ -116,11 +98,6 @@ import ui_architect_post_window
 import ui_well_info_window
 import ui_roadblock_info_window
 import ui_roadblock_orders_window
-import ui_dynasty_menu
 import ui_scenario_selection
 import ui_scenario_selection_campaign
 import ui_scenario_selection_custom
-import ui_player_selection
-import ui_new_career
-import ui_records_window
-import ui_report_bug_window
