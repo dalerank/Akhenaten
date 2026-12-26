@@ -58,6 +58,9 @@ public:
 
     virtual tile2i center_point() const override;
     virtual tile2i access_point() const override { return footprint_nw().shifted(footprint_params().enter_offset); }
+
+    virtual int polish_phase_begin() const { return 0; }
+    bool is_polishing() const { return polish_phase_begin() > 0 && runtime_data().phase >= polish_phase_begin(); }
     virtual tile2i access_tile() const override { return base.main()->tile.shifted(pyramid_params().access_offset); }
     virtual grid_area get_area() const override;
 
@@ -359,6 +362,7 @@ public:
     // Top-down casing: phase 24 → layers ≥1; phase ≥25 / finished → all.
     virtual bool use_polish_sprites_for_layer(int layer) const override;
     static constexpr int k_polish_phase_begin = 24;
+    virtual int polish_phase_begin() const override { return k_polish_phase_begin; }
     // Stepped uses phase 24/30 to raise L3/L4 rings — those numbers are polish for true.
     virtual void on_phase_changed(int old, int current) override;
 
@@ -399,6 +403,7 @@ public:
 
     virtual bool use_polish_sprites_for_layer(int layer) const override;
     static constexpr int k_polish_phase_begin = 24;
+    virtual int polish_phase_begin() const override { return k_polish_phase_begin; }
     virtual void on_phase_changed(int old, int current) override;
 
     virtual const monument &config() const override;
@@ -431,6 +436,7 @@ public:
     } BUILDING_STATIC_DATA_T;
 
     static constexpr int k_polish_phase_begin = 32;
+    virtual int polish_phase_begin() const override { return k_polish_phase_begin; }
 
     virtual void update_day() override;
     virtual bool draw_ornaments_and_animations_flat(painter &ctx, vec2i point, tile2i tile, color mask) override;
@@ -470,6 +476,7 @@ public:
 
     // Height courses end at 35 (same band as true/stepped large); polish count = 16/4 = 4.
     static constexpr int k_polish_phase_begin = 36;
+    virtual int polish_phase_begin() const override { return k_polish_phase_begin; }
     static constexpr int k_polish_layers = 4;
 
     virtual void update_day() override;
@@ -558,6 +565,7 @@ public:
 
     // First polish phase index (height courses end at 31; polish count = 12/4).
     static constexpr int k_polish_phase_begin = 32;
+    virtual int polish_phase_begin() const override { return k_polish_phase_begin; }
 
     virtual void update_day() override;
     virtual bool draw_ornaments_and_animations_flat(painter &ctx, vec2i point, tile2i tile, color mask) override;
@@ -598,6 +606,7 @@ public:
 
     // First polish phase (height courses end at 35; polish count = 20/4 = 5).
     static constexpr int k_polish_phase_begin = 36;
+    virtual int polish_phase_begin() const override { return k_polish_phase_begin; }
     static constexpr int k_polish_layers = 5;
 
     virtual void update_day() override;

@@ -53,6 +53,9 @@ struct das_city_view {
     int32_t start_year() const { return scenario().start_year; }
     bool open_play() const { return scenario().is_open_play; }
     int32_t floods_state() const { return floods().state; }
+    bool floods_rising() const {
+        return floods().state >= FLOOD_STATE_IMMINENT && floods().state <= FLOOD_STATE_INUNDATED;
+    }
     int32_t floods_last_quality() const { return floods().quality_last; }
     bool nilometer_hidden() const { return scenario().env.hide_nilometer; }
     bool nilometer_shown() const { return !scenario().env.hide_nilometer && floods().has_floodplains; }
@@ -131,6 +134,7 @@ namespace das {
             addProperty<DAS_BIND_MANAGED_PROP(start_year)>("start_year", "start_year");
             addProperty<DAS_BIND_MANAGED_PROP(open_play)>("open_play", "open_play");
             addProperty<DAS_BIND_MANAGED_PROP(floods_state)>("floods_state", "floods_state");
+            addProperty<DAS_BIND_MANAGED_PROP(floods_rising)>("floods_rising", "floods_rising");
             addProperty<DAS_BIND_MANAGED_PROP(floods_last_quality)>("floods_last_quality", "floods_last_quality");
             addProperty<DAS_BIND_MANAGED_PROP(nilometer_hidden)>("nilometer_hidden", "nilometer_hidden");
             addProperty<DAS_BIND_MANAGED_PROP(nilometer_shown)>("nilometer_shown", "nilometer_shown");

@@ -1,27 +1,51 @@
 module monument_windows
 
-require building_info_window
+require building_info_window public
 require strings
 
+function first_note(notes : int[]) : int {
+    for (note in notes) {
+        if (note > 0) {
+            return note
+        }
+    }
+    return 0
+}
+
 struct MonumentWindow : BuildingInfoWindow {
-    function add_frame(var p : WindowParams; height : int) {
+    function add_frame(var p : WindowParams; height : int; title : string = "$\{building.name\}") {
         p.add("background", OuterPanel(size = int2(29, height)))
-        p.add("title", Text(pos = int2(0, 16), text = "$\{building.name\}", size = int2(px(29), 20),
+        p.add("title", Text(pos = int2(0, 16), text = title, size = int2(px(29), 20),
             font = Font.large_black_on_light, align = "center"))
+    }
+
+    function add_line(var p : WindowParams; name : string; y : int) {
+        p.add(name, Text(pos = int2(32, y), size = int2(px(27), -1), wrap = px(27), multiline = true,
+            font = Font.normal_black_on_light))
     }
 
     function add_progress(var p : WindowParams) {
         p.add("subtitle", Text(pos = int2(32, 46), text = "$\{text.12\}", size = int2(px(27), -1), wrap = px(27),
             font = Font.normal_black_on_light, multiline = true))
         p.add("progress_text", Text(pos = int2(32, 66), size = int2(px(27), 20), font = Font.normal_black_on_light))
-        p.add("warning_text", Text(pos = int2(32, 96), size = int2(px(27), -1), wrap = px(27), multiline = true,
+        self.add_line(p, "warning_text", 96)
+    }
+
+    function add_percent(var p : WindowParams) {
+        self.add_progress(p)
+        p.add("progress_text", Text(pos = int2(32, 66), size = int2(px(20), 20), font = Font.normal_black_on_light))
+        p.add("progress_pct", Text(pos = int2(200, 66), size = int2(px(8), 20), font = Font.normal_black_on_light))
+    }
+
+    function add_material(var p : WindowParams; name : string; material : Resource; pos : int2; width : int = 15) {
+        p.add("{name}_icon", ResourceIcon(pos = pos, resource = material))
+        p.add("{name}_text", Text(pos = pos + int2(38, 4), size = int2(px(width), 20),
             font = Font.normal_black_on_light))
     }
 
-    function add_material(var p : WindowParams; name : string; material : Resource; pos : int2) {
-        p.add("{name}_icon", ResourceIcon(pos = pos, resource = material))
-        p.add("{name}_text", Text(pos = pos + int2(38, 4), size = int2(px(15), 20),
-            font = Font.normal_black_on_light))
+    function add_workers_row(var p : WindowParams) {
+        p.add("workers_img", Image(pack = Pack.general, id = 134, offset = 14, pos = int2(260, 215)))
+        p.add("workers_text", Text(pos = int2(290, 219), size = int2(px(10), 20), font = Font.normal_black_on_light))
     }
 
     function add_buttons(var p : WindowParams) {
@@ -42,6 +66,62 @@ struct MonumentWindow : BuildingInfoWindow {
         w.element("{name}_text").text = (
             needed > 0 ? "{min(needed * b.monument_resource_pct(material) / 100, needed)} / {needed}" : ""
         )
+    }
+
+    function show_loads(name : string; progress : MonumentProgress; load_size : int; shown : bool = true) {
+        let delivered = max(0, progress.material_total - progress.material)
+        w.element("{name}_icon").enabled = shown
+        w.element("{name}_text").text = (
+            shown ? "{delivered / load_size} / {progress.material_total / load_size}" : ""
+        )
+    }
+
+    function show_workers(b : Building) {
+        w.workers_text.text = b.monument_stage == -1 ? "" : "{b.monument_workers} / {b.monument_worker_slots}"
+    }
+
+    function percent_line(name, percent : int) : string {
+        return (loc(178, 61).replace("[monument_name]", loc(178, name))
+            .replace("[percent_complete]", "{percent}%"))
+    }
+
+    function guild_note(guild : BuildingType; no_guild, idle_guild : int; on_site : int = 0) : int {
+        return (
+            city_count_total_buildings(int(guild)) == 0 ? no_guild
+            : city_count_active_buildings(int(guild)) == 0 && on_site == 0 ? idle_guild
+            : 0
+        )
+    }
+
+    function masons_note(on_site : int = 0) : int {
+        return self.guild_note(BuildingType.stonemasons_guild, 14, 18, on_site)
+    }
+
+    function carpenters_note(on_site : int = 0) : int {
+        return self.guild_note(BuildingType.carpenters_guild, 16, 20, on_site)
+    }
+
+    function camp_note(on_site : int = 0) : int {
+        return self.guild_note(BuildingType.work_camp, 13, 17, on_site)
+    }
+
+    function peasants_note(on_site : int = 0) : int {
+        return self.guild_note(BuildingType.work_camp, 13, city().floods_rising ? 51 : 17, on_site)
+    }
+
+    function delivery_note(progress : MonumentProgress; material : Resource; stockpiled, missing : int) : int {
+        let needed = progress.stonemasons_waiting * 400
+        return (
+            needed == 0 || progress.material == 0 ? 0
+            : city_resource_is_stockpiled(int(material)) ? stockpiled
+            : needed > yards_stored(material) ? missing
+            : 0
+        )
+    }
+
+    function cut_off(entry : Tile; distance_from_entry : int) : bool {
+        let blocked = entry.x >= 0 && map_citizen_grid(int2(entry.x, entry.y)) < 0
+        return blocked || distance_from_entry == 0
     }
 }
 
@@ -97,8 +177,7 @@ struct InfoWindowMastaba : MonumentWindow {
         self.add_progress(p)
         self.add_material(p, "bricks", Resource.bricks, int2(32, 200))
         self.add_material(p, "clay", Resource.clay, int2(32, 230))
-        p.add("workers_img", Image(pack = Pack.general, id = 134, offset = 14, pos = int2(260, 215)))
-        p.add("workers_text", Text(pos = int2(290, 219), size = int2(px(10), 20), font = Font.normal_black_on_light))
+        self.add_workers_row(p)
         self.add_buttons(p)
     }
 
@@ -136,7 +215,7 @@ struct InfoWindowMastaba : MonumentWindow {
         self.show_progress(b)
         self.show_material(b, "bricks", Resource.bricks)
         self.show_material(b, "clay", Resource.clay)
-        w.workers_text.text = done ? "" : "{b.monument_workers} / {b.monument_worker_slots}"
+        self.show_workers(b)
     }
 }
 
@@ -145,20 +224,9 @@ struct InfoWindowAbuSimbel : MonumentWindow {
     function config(var p : WindowParams) {
         p.add_related(BuildingType.abu_simbel)
         self.add_frame(p, 16)
-        for (id, y in fixed_array("warning_text", "progress_text"), fixed_array(56, 136)) {
-            p.add(id, Text(pos = int2(32, y), size = int2(px(27), -1), wrap = px(27), multiline = true,
-                font = Font.normal_black_on_light))
-        }
+        self.add_line(p, "warning_text", 56)
+        self.add_line(p, "progress_text", 136)
         self.add_buttons(p)
-    }
-
-    function guild_note(b : Building; worker : FigureType; guild : BuildingType; no_guild, idle_guild : int) : int {
-        return (
-            !b.monument_has_free_spot(worker) ? 0
-            : city_count_total_buildings(int(guild)) == 0 ? no_guild
-            : city_count_active_buildings(int(guild)) == 0 ? idle_guild
-            : 0
-        )
     }
 
     function stage(b : Building) : int {
@@ -167,18 +235,12 @@ struct InfoWindowAbuSimbel : MonumentWindow {
     }
 
     function status(b : Building; distance_from_entry : int) : int {
-        let entry = b.monument_access_point
-        if (map_citizen_grid(int2(entry.x, entry.y)) < 0 || distance_from_entry == 0) {
-            return 149
-        }
-        let masons = self.guild_note(b, FigureType.stonemason, BuildingType.stonemasons_guild, 14, 18)
-        let carpenters = self.guild_note(b, FigureType.carpenter, BuildingType.carpenters_guild, 16, 20)
-        return (
-            masons > 0 ? masons
-            : carpenters > 0 ? carpenters
-            : self.stage(b) < b.monument_stages ? 141
-            : 142
-        )
+        return first_note(fixed_array(
+            self.cut_off(b.monument_access_point, distance_from_entry) ? 149 : 0,
+            b.monument_has_free_spot(FigureType.stonemason) ? self.masons_note() : 0,
+            b.monument_has_free_spot(FigureType.carpenter) ? self.carpenters_note() : 0,
+            self.stage(b) < b.monument_stages ? 141 : 142
+        ))
     }
 
     function init(bid : int) {
@@ -188,9 +250,6 @@ struct InfoWindowAbuSimbel : MonumentWindow {
         }
         w.warning_text.text = loc(178, self.status(b, int(b.distance_from_entry)))
         let percent = self.stage(b) * 100 / b.monument_stages
-        w.progress_text.text = (
-            percent >= 100 ? ""
-            : loc(178, 61).replace("[monument_name]", loc(178, 82)).replace("[percent_complete]", "{percent}%")
-        )
+        w.progress_text.text = percent >= 100 ? "" : self.percent_line(82, percent)
     }
 }

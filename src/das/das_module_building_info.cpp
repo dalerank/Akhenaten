@@ -7,8 +7,17 @@
 #include "building/building_house.h"
 #include "building/building_industry_office.h"
 #include "building/building_shipyard.h"
+#include "building/monument_alexandria_library.h"
+#include "building/monument_caesareum.h"
+#include "building/monument_mausoleum.h"
+#include "building/monument_pharos_lighthouse.h"
+#include "building/monument_pyramid.h"
+#include "building/monument_royal_tomb.h"
+#include "building/monument_sphinx.h"
+#include "building/monument_sun_temple.h"
 #include "building/monuments.h"
 #include "city/city_buildings.h"
+#include "city/city_figures.h"
 #include "city/city_resource.h"
 #include "das/das_types.h"
 #include "grid/grid.h"
@@ -16,8 +25,29 @@
 using house_data = building_house::runtime_data_t;
 using shipyard_data = building_shipyard::runtime_data_t;
 
+struct monument_site_progress {
+    int32_t stage = 0;
+    int32_t status = 0;
+    int32_t percent = 0;
+    int32_t stonemasons = 0;
+    int32_t stonemasons_waiting = 0;
+    int32_t laborers = 0;
+    int32_t carpenters = 0;
+    int32_t blocks_left = 0;
+    int32_t rough_parts = 0;
+    int32_t material = 0;
+    int32_t material_total = 0;
+    int32_t material_kind = RESOURCE_NONE;
+    int32_t carpentry_pct = 0;
+    int32_t masonry_pct = 0;
+    int32_t stage_text = 0;
+    bool courtyard_done = false;
+    bool walls_done = false;
+};
+
 MAKE_TYPE_FACTORY(HouseData, house_data);
 MAKE_TYPE_FACTORY(ShipyardData, shipyard_data);
+MAKE_TYPE_FACTORY(MonumentProgress, monument_site_progress);
 MAKE_TYPE_FACTORY(model_house, model_house);
 
 namespace {
@@ -104,6 +134,112 @@ namespace {
             return m ? m->workers_onsite(type) : 0;
         }
 
+        static int32_t monument_variant(const building& b) {
+            const building_monument* m = monument(b);
+            return m ? m->runtime_data().variant : 0;
+        }
+        static bool monument_polishing(const building& b) {
+            building_monument* m = monument(b);
+            const building_pyramid* pyramid = m ? m->dcast_pyramid() : nullptr;
+            return pyramid && pyramid->is_polishing();
+        }
+
+        static void read_progress(const building_sphinx& sphinx, monument_site_progress& p) {
+            p.stage = sphinx.stage();
+            sphinx.work_percentages(p.carpentry_pct, p.masonry_pct);
+        }
+        static void read_progress(const building_sun_temple& temple, monument_site_progress& p) {
+            int slots[SUN_TEMPLE_PROGRESS_SLOTS] = {};
+            p.percent = temple.get_progress(slots);
+            p.status = slots[SUN_TEMPLE_PROGRESS_STATUS];
+            p.stonemasons = slots[SUN_TEMPLE_PROGRESS_STONEMASONS];
+            p.stonemasons_waiting = slots[SUN_TEMPLE_PROGRESS_STONEMASONS_WAITING];
+            p.laborers = slots[SUN_TEMPLE_PROGRESS_LABORERS];
+            p.carpenters = slots[SUN_TEMPLE_PROGRESS_CARPENTERS];
+            p.material = slots[SUN_TEMPLE_PROGRESS_MATERIAL];
+            p.material_total = slots[SUN_TEMPLE_PROGRESS_MATERIAL_TOTAL];
+            const int walls = SUN_TEMPLE_FORECOURT_DONE | SUN_TEMPLE_ENCLOSURE_DONE;
+            p.walls_done = (temple.work_flags() & walls) == walls;
+            p.courtyard_done = temple.work_flags() & SUN_TEMPLE_COURTYARD_DONE;
+        }
+        static void read_progress(const building_mausoleum& mausoleum, monument_site_progress& p) {
+            int slots[MAUSOLEUM_PROGRESS_SLOTS] = {};
+            p.percent = mausoleum.get_progress(slots);
+            p.status = slots[MAUSOLEUM_PROGRESS_STATUS];
+            p.stonemasons = slots[MAUSOLEUM_PROGRESS_STONEMASONS];
+            p.stonemasons_waiting = slots[MAUSOLEUM_PROGRESS_STONEMASONS_WAITING];
+            p.laborers = slots[MAUSOLEUM_PROGRESS_LABORERS];
+            p.carpenters = slots[MAUSOLEUM_PROGRESS_CARPENTERS];
+            p.blocks_left = slots[MAUSOLEUM_PROGRESS_BLOCKS_LEFT];
+            p.rough_parts = slots[MAUSOLEUM_PROGRESS_PARTS_BELOW_2];
+            p.material = slots[MAUSOLEUM_PROGRESS_MATERIAL];
+            p.material_total = slots[MAUSOLEUM_PROGRESS_MATERIAL_TOTAL];
+        }
+        static void read_progress(const building_caesareum& caesareum, monument_site_progress& p) {
+            caesareum_progress report;
+            p.percent = caesareum.get_progress(&report);
+            p.stage = report.stage;
+            p.stonemasons = report.stonemasons;
+            p.stonemasons_waiting = report.stonemasons_waiting;
+            p.laborers = report.laborers;
+            p.carpenters = report.carpenters;
+            p.material = report.material;
+            p.material_kind = report.stage < building_caesareum::STAGE_GRANITE ? RESOURCE_MARBLE : RESOURCE_GRANITE;
+        }
+        static void read_progress(const building_alexandria_library& library, monument_site_progress& p) {
+            int slots[LIBRARY_PROGRESS_SLOTS] = {};
+            p.percent = library.get_progress(slots);
+            p.stage = library.part_stage();
+            p.carpenters = slots[LIBRARY_PROGRESS_CARPENTERS];
+            p.material = slots[LIBRARY_PROGRESS_MATERIAL];
+            p.material_total = slots[LIBRARY_PROGRESS_MATERIAL_TOTAL];
+            p.material_kind = building_alexandria_library::material_for_stage(p.stage);
+        }
+        static void read_progress(const building_pharos_lighthouse& lighthouse, monument_site_progress& p) {
+            building_pharos_lighthouse::progress_info report;
+            p.percent = lighthouse.get_progress(&report);
+            p.stage = report.stage;
+            p.stonemasons = report.stonemasons;
+            p.stonemasons_waiting = report.stonemasons_waiting;
+            p.carpenters = report.carpenters;
+            p.material = report.material;
+            p.material_total = report.material_total;
+            const auto& stages = lighthouse.lighthouse_params().stages;
+            p.stage_text = p.stage < (int)stages.size() ? stages[p.stage].text : 0;
+        }
+        static monument_site_progress monument_progress(const building& b) {
+            monument_site_progress p;
+            building_monument* m = monument(b);
+            if (!m) {
+                return p;
+            }
+            if (auto* sphinx = m->dcast_sphinx()) {
+                read_progress(*sphinx, p);
+            } else if (auto* temple = m->dcast_sun_temple()) {
+                read_progress(*temple, p);
+            } else if (auto* mausoleum = m->dcast_mausoleum()) {
+                read_progress(*mausoleum, p);
+            } else if (auto* caesareum = m->dcast_caesareum()) {
+                read_progress(*caesareum, p);
+            } else if (auto* library = m->dcast_alexandria_library()) {
+                read_progress(*library, p);
+            } else if (auto* lighthouse = m->dcast_pharos_lighthouse()) {
+                read_progress(*lighthouse, p);
+            }
+            return p;
+        }
+
+        static bool figure_heading_to(e_figure_type type, e_building_type destination) {
+            for (int i = 1; i < MAX_FIGURES; ++i) {
+                figure* f = figure_get(i);
+                const building* goal = f && f->is_alive() && f->type == type ? f->destination() : nullptr;
+                if (goal && goal->type == destination) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         static int32_t main_id(const building& b) { return b.main()->id; }
 
         static shipyard_data* shipyard(const building& b) {
@@ -180,6 +316,32 @@ namespace das {
         }
     };
 
+    struct MonumentProgressAnnotation : ManagedStructureAnnotation<monument_site_progress, false, false> {
+        MonumentProgressAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("MonumentProgress", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(stage)>("stage", "stage");
+            addField<DAS_BIND_MANAGED_FIELD(status)>("status", "status");
+            addField<DAS_BIND_MANAGED_FIELD(percent)>("percent", "percent");
+            addField<DAS_BIND_MANAGED_FIELD(stonemasons)>("stonemasons", "stonemasons");
+            addField<DAS_BIND_MANAGED_FIELD(stonemasons_waiting)>("stonemasons_waiting", "stonemasons_waiting");
+            addField<DAS_BIND_MANAGED_FIELD(laborers)>("laborers", "laborers");
+            addField<DAS_BIND_MANAGED_FIELD(carpenters)>("carpenters", "carpenters");
+            addField<DAS_BIND_MANAGED_FIELD(blocks_left)>("blocks_left", "blocks_left");
+            addField<DAS_BIND_MANAGED_FIELD(rough_parts)>("rough_parts", "rough_parts");
+            addField<DAS_BIND_MANAGED_FIELD(material)>("material", "material");
+            addField<DAS_BIND_MANAGED_FIELD(material_total)>("material_total", "material_total");
+            addField<DAS_BIND_MANAGED_FIELD(material_kind)>("material_kind", "material_kind");
+            addField<DAS_BIND_MANAGED_FIELD(carpentry_pct)>("carpentry_pct", "carpentry_pct");
+            addField<DAS_BIND_MANAGED_FIELD(masonry_pct)>("masonry_pct", "masonry_pct");
+            addField<DAS_BIND_MANAGED_FIELD(stage_text)>("stage_text", "stage_text");
+            addField<DAS_BIND_MANAGED_FIELD(courtyard_done)>("courtyard_done", "courtyard_done");
+            addField<DAS_BIND_MANAGED_FIELD(walls_done)>("walls_done", "walls_done");
+        }
+
+        bool hasNonTrivialCtor() const override { return false; }
+        bool isPod() const override { return true; }
+        bool isRawPod() const override { return true; }
+    };
+
     template <auto Field>
     static void add_info_house_value(Module& module, ModuleLibrary& lib, const char* name) {
         addExtern<DAS_BIND_FUN(das_building_info_bindings::house_value<Field>)>(module, lib, name, SideEffects::none,
@@ -200,6 +362,7 @@ void das_bind_building_info(das::Module& module, das::ModuleLibrary& lib) {
     using B = das_building_info_bindings;
 
     module.addAnnotation(new ShipyardDataAnnotation(lib));
+    module.addAnnotation(new MonumentProgressAnnotation(lib));
 
     add_info_house_value<&house_data::fancy_bazaar_access>(module, lib, ".`fancy_bazaar_access");
     add_info_house_value<&house_data::water_supply>(module, lib, ".`water_supply");
@@ -235,6 +398,13 @@ void das_bind_building_info(das::Module& module, das::ModuleLibrary& lib) {
     add_building_info<DAS_BIND_FUN(B::monument_workers)>(module, lib, ".`monument_workers", {"b"});
     add_building_info<DAS_BIND_FUN(B::monument_worker_slots)>(module, lib, ".`monument_worker_slots", {"b"});
     add_building_info<DAS_BIND_FUN(B::monument_workers_onsite)>(module, lib, "monument_workers_onsite", {"b", "type"});
+
+    add_building_info<DAS_BIND_FUN(B::monument_variant)>(module, lib, ".`monument_variant", {"b"});
+    add_building_info<DAS_BIND_FUN(B::monument_polishing)>(module, lib, ".`monument_polishing", {"b"});
+    addExtern<DAS_BIND_FUN(B::monument_progress), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, ".`monument_progress",
+      SideEffects::accessExternal, "B::monument_progress")
+      ->args({"b"});
+    add_building_info<DAS_BIND_FUN(B::figure_heading_to)>(module, lib, "figure_heading_to", {"type", "destination"});
 
     add_building_info<DAS_BIND_FUN(B::main_id)>(module, lib, ".`main_id", {"b"});
     add_building_info<DAS_BIND_FUN(B::shipyard)>(module, lib, ".`shipyard", {"b"});

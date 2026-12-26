@@ -61,6 +61,7 @@ require windows/mission_briefing_window
 require windows/mission_choice_window
 require windows/mission_end_windows
 require windows/mods_window
+require windows/monument_site_windows
 require windows/monument_windows
 require windows/mortuary_window
 require windows/options_windows
@@ -71,6 +72,7 @@ require windows/player_windows
 require windows/police_station_window
 require windows/popup_dialogs
 require windows/popup_messages_window
+require windows/pyramid_windows
 require windows/raw_material_info_window
 require windows/records_window
 require windows/recruiter_window
