@@ -172,7 +172,7 @@
       </ul>
       <p>All goals match original campaign scenario 13.</p>
       <div class="deviation-note">
-        <strong>Matches the original:</strong> monument goal <strong>6</strong>. One finished small obelisk (weight 1) gives <code>trunc(6.32 × √1 + 0.5) = 6</code> under the original formula in <code>city/monuments.js</code>; Buhen has no burial provisions.
+        <strong>Matches the original:</strong> monument goal <strong>6</strong>. One finished small obelisk (weight 1) gives <code>trunc(6.32 × √1 + 0.5) = 6</code> under the original formula in <code>city/monument_rating.das</code>; Buhen has no burial provisions.
       </div>
 
       <h2 id="events">Scripted events</h2>
@@ -348,7 +348,7 @@
           <summary>Known deviations from the original (tracked)</summary>
           <div class="details-body">
             <ul>
-              <li><strong>Monuments:</strong> goal 6 = pak; one finished small obelisk (weight 1) → <code>trunc(6.32·√1+0.5)=6</code> in <span class="file-ref">src/scripts/city/monuments.js</span>.</li>
+              <li><strong>Monuments:</strong> goal 6 = pak; one finished small obelisk (weight 1) → <code>trunc(6.32·√1+0.5)=6</code> in <span class="file-ref">src/scripts/das/city/monument_rating.das</span>.</li>
               <li><strong>Invasion points omitted:</strong> pak <code>inv_land_count</code> / <code>inv_sea_count</code> are both 0 — the engine falls back to the map exit tile for every Nubian raid (<code>scenario_start_invasion_impl</code>).</li>
               <li><strong>Troops request (OG):</strong> dispatched empire-service companies are away for the route travel months (12 without a route); at the deadline they win when their strength covers the amount (losses by <code>troops_loss_brackets</code>, none under Seth’s blessing) and fire the ok chain, else they are lost and fire the defeat chain (i=36→47); still more than 2 months away they come back too late (late chain). Never sent → refuse chain. Winners return after the travel months. Source: <code>src/scenario/request.cpp</code> <code>troops_request_process</code>; test <code>tests/474_troops_request_og.js</code>.</li>
               <li><strong>Troops MESSAGE / CITY_STATUS subtypes:</strong> i=33 MESSAGE subtype 0 = city saved (already handled). i=34/36 CITY_STATUS subtype 0 = Egyptian city falls — as in OG the city turns foreign (a trading one stays trading, the route stays open) and the "city falls" message (MM 338) is posted; a city that is not Egyptian is left alone.</li>

@@ -3,6 +3,8 @@
 #include "city/city_warnings.h"
 #include "window/autoconfig_window.h"
 
+#include <unordered_map>
+
 struct window_warnings : autoconfig_window_t<window_warnings> {
     struct warning {
         time_millis time;
@@ -18,11 +20,13 @@ struct window_warnings : autoconfig_window_t<window_warnings> {
     int top_offset = 30;
     int message_width = 25;
     int message_interval = 25;
+    std::unordered_map<xstring, int> interval_shown;
 
     void on_mission_start() override;
     void subscribe_events();
     void show(pcstr type);
     void show_custom(pcstr text);
+    void show_once_in_interval(pcstr type);
     // City-message banner (OG Popup Messages). Ignores gameopt_warnings.
     // message_sequence >= 0: left-click opens that archive entry (I1).
     void show_message_banner(pcstr text, int message_sequence = -1);

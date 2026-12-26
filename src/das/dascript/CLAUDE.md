@@ -30,6 +30,8 @@ Our syntax change: `function name(...)` defines a function, the same as `def nam
 Auto-required modules: `FileAccess::autoRequireIn(fileName, isDep)` (upstream applied them to the entry file only)
 lets our `das_file_access` add `akhenaten`, `math` and `strings` to the entry file and every `das_scripts/` file,
 so they need no `require` for them; `daslib/` files do not get them.
+`require <root>/<folder>/<file>` keeps the folders under a file-system root (`addFsRoot`, `FsFileAccess::getModuleInfo`):
+`require game/city/kingdom` is `das_scripts/city/kingdom.das`.
 `[console_command]` on a top-level function of a `das_scripts/` file (host annotation, `src/das/das_module_console.cpp`)
 makes it an in-game console command named after the function: `function add_grain(var args : ConsoleArgs)` or no
 parameters; `args.int(default)`, `args.text(default)`, `args.rest()` read the console tokens. The commands live in

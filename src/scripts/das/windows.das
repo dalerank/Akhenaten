@@ -41,6 +41,7 @@ require windows/fort_window
 require windows/gatehouse_info_window
 require windows/guild_info_windows
 require windows/health_info_window
+require windows/hold_festival_window
 require windows/hotkey_windows
 require windows/house_window
 require windows/hunting_lodge_window

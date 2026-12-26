@@ -238,7 +238,7 @@ function run_test() {
     __log_marker(fin_phase == -1 ? 'large_mastaba_finished_ok' : ('large_mastaba_finished_fail:' + fin_phase))
 
     test_monument_slots([BUILDING_LARGE_MASTABA])
-    city_update_monthly_monument_rating({})
+    __city_ratings_set_monument(__das_call("monument_rating"))
     var rating = city.rating.monument | 0
     if (rating < 21) {
         __log_info_native('[test:038] rating want >=21 got ' + rating)

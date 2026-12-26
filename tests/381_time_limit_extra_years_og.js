@@ -71,7 +71,7 @@ function run_test() {
         fired: city.mission.fired_message_shown,
     }
     game_features.gameplay_fix_editor_events = false
-    city.victory.reasons = {}
+    __city_victory_clear_goals()
     var wc = __win_criteria
     wc.culture.enabled = false
     wc.prosperity.enabled = false
@@ -100,7 +100,7 @@ function run_test() {
         var tc = T511_CASES[c]
         test381_setup(tc[0], tc[1], tc[2])
         game.simtime.year = city.victory.end_year() + tc[3]
-        var st = city_victory_determine_state()
+        var st = __city_victory_determine_state()
         if (st != tc[4]) {
             return test381_fail('case ' + c + ': state ' + st + ' want ' + tc[4])
         }
@@ -113,13 +113,13 @@ function run_test() {
     for (var p = 0; p < popups.length; p++) {
         test381_set_difficulty(popups[p][0])
         __win_criteria.time_limit.enabled = popups[p][1]
-        if (city_victory_lost_shows_popup() != popups[p][2]) {
+        if (__das_call("defeat_shows_popup") != popups[p][2]) {
             return test381_fail('popup case ' + p)
         }
     }
     city.mission.fired_message_shown = true
     test381_set_difficulty(0)
-    if (city_victory_lost_shows_popup()) {
+    if (__das_call("defeat_shows_popup")) {
         return test381_fail('popup shown twice')
     }
     __log_marker('time_defeat_popup_ok')
@@ -128,7 +128,7 @@ function run_test() {
     test381_set_difficulty(2)
     test381_setup(true, true, false)
     game.simtime.year = city.victory.end_year()
-    var fixed = city_victory_determine_state()
+    var fixed = __city_victory_determine_state()
     if (fixed != -1) {
         return test381_fail('fix_editor_events: goals met at the time limit gives ' + fixed)
     }

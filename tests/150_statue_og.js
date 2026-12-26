@@ -58,7 +58,8 @@ function run_test() {
         return
     }
     for (var r = 1; r <= 17; r++) {
-        city_planner_on_rotate_building({})
+        emit event_rotate_building { value: 1 }
+        __test_process_events()
         var expected = r % 16
         if (test150_counter() != expected) {
             test150_fail('after ' + r + ' rotations expected ' + expected + ' got ' + test150_counter())

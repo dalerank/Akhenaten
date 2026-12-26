@@ -124,7 +124,7 @@ function test_find_buildable_tile(type, step) {
 function test_monument_slots(types) {
     var defs = [0, 0, 0]
     for (var i = 0; i < types.length && i < 3; i++) {
-        defs[i] = MONUMENT_DEF_IDS[types[i]][0]
+        defs[i] = __das_call("monument_goal_id", types[i])
     }
     __scenario_monuments.first = defs[0]
     __scenario_monuments.second = defs[1]

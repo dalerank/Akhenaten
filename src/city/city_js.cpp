@@ -469,10 +469,37 @@ void __city_victory_reset() {
 }
 ANK_FUNCTION(__city_victory_reset)
 
-int __city_victory_determine_state(bool script_goals_met) {
-    return city_victory().determine_state(script_goals_met);
+int __city_victory_determine_state() {
+    return city_victory().determine_state();
 }
-ANK_FUNCTION_1(__city_victory_determine_state)
+ANK_FUNCTION(__city_victory_determine_state)
+
+void __city_victory_set_goal(xstring name, bool met) {
+    city_victory().set_script_goal(name, met);
+}
+ANK_FUNCTION_2(__city_victory_set_goal)
+
+void __city_victory_clear_goals() {
+    city_victory().script_goals.clear();
+}
+ANK_FUNCTION(__city_victory_clear_goals)
+
+int __city_victory_goals_count() {
+    return (int)city_victory().script_goals.size();
+}
+ANK_FUNCTION(__city_victory_goals_count)
+
+xstring __city_victory_goal_name(int index) {
+    const auto& goals = city_victory().script_goals;
+    return index >= 0 && index < (int)goals.size() ? goals[index].name : xstring();
+}
+ANK_FUNCTION_1(__city_victory_goal_name)
+
+bool __city_victory_goal_met(int index) {
+    const auto& goals = city_victory().script_goals;
+    return index >= 0 && index < (int)goals.size() && goals[index].met;
+}
+ANK_FUNCTION_1(__city_victory_goal_met)
 
 void __city_victory_lost_cleanup() {
     city_victory().lost_cleanup();

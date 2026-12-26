@@ -2,6 +2,7 @@ module kingdom_windows
 
 require modal_window
 require advisors
+require game/city/kingdom
 
 let SALARY_RANKS = 11
 let MANSION_WIDTH = 464
@@ -121,5 +122,80 @@ struct DonateToCityWindow : ModalWindow {
 
     function on_btn_cancel() {
         show_advisors()
+    }
+}
+
+let GIFTS = fixed_array("modest", "generous", "lavish")
+let GIFT_NAMES = 51
+
+[window(kind=modal_window)]
+struct GiftToKingdomeWindow : ModalWindow {
+    function config(var p : WindowParams) {
+        self.place(p, int2(30, 15))
+        p.add("background_image", Background(pack = Pack.unloaded, id = 11))
+        p.add("background", OuterPanel(size = int2(30, 15)))
+        p.add("title", Header(pos = int2(0, 15), size = int2(px(30), 20), text = "#ui_gift_to_kingdome_window_title",
+            align = "center"))
+        p.add("deben_icon", ResourceIcon(pos = int2(15, 15), resource = Resource.gold))
+        p.add("last_gift", TextCenter(pos = int2(0, 45), size = int2(px(30), 20), textfn = "last_gift_text"))
+        p.add("cant_send_gifts", TextCenter(margin = Margin(left = 16, bottom = -85), size = int2(px(28), -1),
+            text = "#ui_gift_cannot_afford_savings", multiline = true))
+        p.add("panel", InnerPanel(pos = int2(16, 70), size = int2(28, 5)))
+        for (name, size in GIFTS, 0..GIFT_SIZES) {
+            p.add("lb_{name}", Label(parent = "panel", pos = int2(16, 10 + 20 * size), text = "#ui_gift_label_{name}"))
+            p.add("link_{name}", Link(parent = "panel", pos = int2(100, 5 + 20 * size), size = int2(250, 20),
+                font = Font.normal_white_on_dark, param1 = size, onclick_event = "choose_gift"))
+        }
+        p.add("send_gift", Button(margin = Margin(left = 20, bottom = -40), size = int2(260, 20),
+            textfn = "send_text"))
+        p.add("button_close", Button(margin = Margin(right = -180, bottom = -40), size = int2(160, 20),
+            text = "#TR_BUTTON_CANCEL"))
+    }
+
+    function init() {
+        set_gift_costs(kingdom().personal_savings)
+        for (name, size in GIFTS, 0..GIFT_SIZES) {
+            w.element("link_{name}").text = self.gift_text(size)
+            w.element("link_{name}").readonly = !can_send_gift(size)
+        }
+        let can_send = can_send_gift(0)
+        w.cant_send_gifts.enabled = !can_send
+        w.send_gift.readonly = !can_send
+        w.send_gift.darkened = can_send ? 0 : 1
+        self.on_choose_gift(can_send_gift(1) && !can_send_gift(2) ? 1 : 0)
+    }
+
+    function gift_text(size : int) : string {
+        if (!can_send_gift(size)) {
+            return loc("#ui_unable_to_fulfill_request")
+        }
+        let present & = unsafe(gift(kingdom(), size))
+        return "{loc(52, GIFT_NAMES + GIFT_ITEMS * size + present.item)} ({present.cost} db)"
+    }
+
+    function last_gift_text() : string {
+        return "{loc("#ui_gift_time_since_last")} {kingdom().months_since_gift} {loc(8, 4)}"
+    }
+
+    function send_text() : string {
+        return loc("#ui_gift_dispatch_{GIFTS[kingdom().chosen_gift]}")
+    }
+
+    function on_choose_gift(param1 : int) {
+        kingdom().chosen_gift = param1
+        for (name, size in GIFTS, 0..GIFT_SIZES) {
+            w.element("link_{name}").selected = size == param1
+        }
+    }
+
+    function on_send_gift() {
+        if (can_send_gift(kingdom().chosen_gift)) {
+            emit(event_send_gift_to_kingdome(gift_size = kingdom().chosen_gift))
+            show_advisors()
+        }
+    }
+
+    function on_button_close() {
+        window_go_back()
     }
 }

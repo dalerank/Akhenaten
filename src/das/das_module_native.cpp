@@ -83,19 +83,10 @@ namespace {
     }
 
     struct das_event_bindings {
-        static const script_event* find(const char* name) {
-            for (const script_event* event = script_event::tail; event; event = event->next) {
-                if (!strcmp(event->name, name)) {
-                    return event;
-                }
-            }
-            return nullptr;
-        }
-
         static vec4f emit(das::Context&, das::SimNode_CallBase* call, vec4f* args) {
             const das::TypeInfo* info = call->types[0];
             const char* data = das::cast<char*>::to(args[0]);
-            const script_event* event = find(info->structType->name);
+            const script_event* event = das_find_script_event(info->structType->name);
             if (!event) {
                 logs::error("[das] no script event %s", info->structType->name);
                 return v_zero();
@@ -289,6 +280,15 @@ vec4f das_value_type::write(das::Context& ctx, const bvariant& value) const {
     default:
         return v_zero();
     }
+}
+
+const script_event* das_find_script_event(pcstr name) {
+    for (const script_event* event = script_event::tail; event; event = event->next) {
+        if (!strcmp(event->name, name)) {
+            return event;
+        }
+    }
+    return nullptr;
 }
 
 das::string das_script_events_source() {

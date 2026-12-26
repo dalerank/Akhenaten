@@ -27,4 +27,5 @@ struct das_field_name {
     static pcstr from_das(pcstr name) { return strcmp(name, replacement) ? name : reserved; }
 };
 
+const script_event* das_find_script_event(pcstr name);
 das::string das_script_events_source();

@@ -39,11 +39,11 @@ function test380_restore() {
 // Loses by time at the current difficulty through the real outcome handler and opens the defeat window.
 function test380_lose_by_time() {
     game.simtime.year = city.victory.end_year()
-    city.victory.state = city_victory_determine_state()
+    city.victory.state = __city_victory_determine_state()
     if (city.victory.state != -1 || city.victory.lost_by_population) {
         return false
     }
-    city_victory_handle_outcome()
+    __das_call("victory_handle_outcome")
     return true
 }
 
@@ -71,7 +71,7 @@ function run_test() {
     wc.time_limit.years = 5
     wc.survival_time.enabled = false
     __test_scenario_init_max_year()
-    city.victory.reasons = {}
+    __city_victory_clear_goals()
     var max_year = __scenario_criteria_max_year()
 
     test380_set_difficulty(2)
@@ -98,7 +98,7 @@ function run_test() {
     if (game.difficulty != 1 || city.victory.end_year() != max_year + 2) {
         return test380_fail('lower: difficulty ' + game.difficulty + ' end ' + city.victory.end_year())
     }
-    if (city_victory_determine_state() != 0) {
+    if (__city_victory_determine_state() != 0) {
         return test380_fail('lower: the city does not go on')
     }
     __log_marker('defeat_lower_to_easy_ok')
@@ -119,8 +119,8 @@ function run_test() {
     __log_marker('defeat_lower_to_very_easy_ok')
 
     game.simtime.year = city.victory.end_year()
-    city.victory.state = city_victory_determine_state()
-    if (city.victory.state != -1 || !city_victory_lost_shows_popup()) {
+    city.victory.state = __city_victory_determine_state()
+    if (city.victory.state != -1 || !__das_call("defeat_shows_popup")) {
         return test380_fail('very easy: the defeat popup is not due')
     }
     city.victory.lost_by_population = false

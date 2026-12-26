@@ -83,7 +83,7 @@ function run_test() {
     __log_marker('med_royal_tomb_finished_ok')
 
     test_monument_slots([BUILDING_MEDIUM_ROYAL_TOMB])
-    city_update_monthly_monument_rating({})
+    __city_ratings_set_monument(__das_call("monument_rating"))
     var rating_done = city.rating.monument | 0
     // OG weight 12 → trunc(6.32*sqrt(12)+0.5)=22
     if (rating_done < 22) {

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include "core/runtime_item.h"
 #include "city/constants.h"
@@ -52,6 +53,14 @@ struct city_kingdome_t {
     int8_t kingdom_salary_penalty;
     int32_t donate_amount;
     int32_t personal_savings;
+
+    struct gift_t {
+        int32_t item;
+        int32_t cost;
+    };
+    std::array<gift_t, 3> gifts;
+    int32_t chosen_gift;
+
     // Savings carried over from the previous campaign mission
     //  survives pre_load and is applied on next mission start
     int32_t campaign_carry_personal_savings;

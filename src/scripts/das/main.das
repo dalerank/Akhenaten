@@ -99,6 +99,11 @@ require city/tax_sentiment
 require city/food_supply
 require city/flood_rules
 require city/victory
+require city/monument_rating
+require city/kingdom
+require city/festivals
+require city/labor
+require city/building_rotation
 require city/problem_rules
 require city/popup_messages
 require city/city_sounds

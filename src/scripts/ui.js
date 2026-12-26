@@ -2,8 +2,6 @@ log_info("akhenaten: ui config started")
 
 import ui_common
 import ui_advisors_window
-import ui_hold_festival_window
-import ui_send_gift_window
 import ui_widgets
 import ui_mission_briefing_window
 import ui_mission_end_window

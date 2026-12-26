@@ -33,6 +33,9 @@ struct city_festival_t : public game_system {
     int8_t first_festival_effect_months;
     int8_t second_festival_effect_months;
 
+    e_god chosen_god = GOD_UNKNOWN;
+    e_festival_type chosen_size = FESTIVAL_NONE;
+
     bool entertainment_is_low() const { return months_since_festival > 6; }
     bool was_recent() const { return months_since_festival < 6; }
 

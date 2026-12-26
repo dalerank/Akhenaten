@@ -80,11 +80,10 @@ function mission_won_completion_months() {
 
 function mission_won_summary() {
     var months = mission_won_completion_months()
-    var monuments = city_finished_slot_monuments()
     return {
         months: months,
-        monuments: monuments.count,
-        score: __city_victory_score(months, monuments.weight)
+        monuments: __das_call("finished_monuments_count"),
+        score: __city_victory_score(months, __das_call("finished_monuments_weight"))
     }
 }
 
@@ -131,7 +130,7 @@ function mission_won_erected_monuments_text() {
         if (!monument || monument.phase() != -1) {
             continue
         }
-        var name = __building_static_text(monument_weight_btype(bid), "build_menu_text")
+        var name = __building_static_text(__das_call("monument_type", bid), "build_menu_text")
         if (!name || name.length == 0) {
             name = __building_display_name(bid)
         }
@@ -309,6 +308,11 @@ function mission_end_advance_to_next_mission() {
     } else {
         game_show_mission_choice(next_scenario_id, completed_id)
     }
+}
+
+[es=event_mission_end]
+function mission_end_on_event(ev) {
+    mission_end_show(ev.won ? MISSION_END_STATE_WON : MISSION_END_STATE_LOST)
 }
 
 function mission_end_show(state) {

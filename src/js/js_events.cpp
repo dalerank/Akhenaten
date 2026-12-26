@@ -29,6 +29,7 @@
 #include "city/city_population.h"
 #include "dev/debug.h"
 #include "content/mods.h"
+#include "das/das_vm.h"
 #include "das/das_windows.h"
 #include "app/game.h"
 #include "js/js_game.h"
@@ -52,6 +53,7 @@ ANK_SCRIPT_EVENT(event_population_changed, value)
 ANK_SCRIPT_EVENT(event_fire_damage, bid)
 ANK_SCRIPT_EVENT(event_mission_start, id)
 ANK_SCRIPT_EVENT(event_mission_won, scenario_id, next_scenario_id)
+ANK_SCRIPT_EVENT(event_mission_end, won)
 ANK_SCRIPT_EVENT(event_level_post_load, session_kind, scenario_id)
 ANK_SCRIPT_EVENT(event_collase_damage, bid)
 ANK_SCRIPT_EVENT(event_granary_resource_added, bid, r, amount)
@@ -144,9 +146,15 @@ ANK_SCRIPT_EVENT(event_exit_to_menu_requested, reserved)
 ANK_SCRIPT_EVENT(event_copy_build_from_cursor, value)
 
 void script_game_event(const xstring& name, const bvariant_map& payload) {
+    das_vm().game_event(name, payload);
     js_call_event_handlers(name, payload);
     das_windows().game_event(name, payload);
 }
+
+bvariant __das_call(pcstr name, int arg, int arg2) {
+    return das_vm().script_call(name, {bvariant(arg), bvariant(arg2)});
+}
+ANK_FUNCTION_3(__das_call)
 
 int js_emit_script_event(pcstr event_name, const bvariant_map &args) {
     auto it = g_script_emit_handlers.find(event_name);

@@ -1,0 +1,182 @@
+#include "daScript/daScript.h"
+#include "daScript/ast/ast_handle.h"
+
+#include "building/construction/build_planner.h"
+#include "building/monuments.h"
+#include "city/city_festival.h"
+#include "city/city_kingdome_relations.h"
+#include "city/city_local_cults.h"
+#include "city/city_mission.h"
+#include "das/das_types.h"
+#include "scenario/scenario.h"
+#include "window/window_warnings.h"
+
+#include <algorithm>
+#include <iterator>
+#include <string>
+#include <type_traits>
+
+using kingdom_gift = city_kingdome_t::gift_t;
+
+MAKE_TYPE_FACTORY(Kingdom, city_kingdome_t);
+MAKE_TYPE_FACTORY(KingdomGift, kingdom_gift);
+MAKE_TYPE_FACTORY(Festival, city_festival_t);
+MAKE_TYPE_FACTORY(CityMission, city_mission_t);
+MAKE_TYPE_FACTORY(BuildPlanner, build_planner);
+
+namespace {
+
+    template <auto Field>
+    struct das_state_field;
+
+    template <typename S, typename V, V S::* Field>
+    struct das_state_field<Field> {
+        using value_t = std::conditional_t<std::is_same_v<V, bool>, bool, int32_t>;
+
+        static value_t get(const S& state) { return (value_t)(state.*Field); }
+        static void set(S& state, value_t value) { state.*Field = (V)value; }
+
+        static void bind(das::Module& module, das::ModuleLibrary& lib, const std::string& name) {
+            using namespace das;
+            addExtern<DAS_BIND_FUN(get)>(module, lib, (".`" + name).c_str(), SideEffects::none, name.c_str())
+              ->args({"state"});
+            addExtern<DAS_BIND_FUN(set)>(module, lib, (".`" + name + "`clone").c_str(), SideEffects::modifyArgument,
+              name.c_str())
+              ->args({"state", "value"});
+        }
+    };
+
+    struct das_government_bindings {
+        static city_kingdome_t& kingdom() { return city_kingdome(); }
+        static city_festival_t& festival() { return city_festival(); }
+        static city_mission_t& mission() { return city_mission(); }
+        static build_planner& planner() { return city_planner(); }
+
+        static kingdom_gift& gift(city_kingdome_t& kingdom, int32_t size) {
+            return kingdom.gifts[std::clamp<int32_t>(size, 0, (int32_t)kingdom.gifts.size() - 1)];
+        }
+
+        static int32_t gift_rating_change(int32_t sent, int32_t size) {
+            const auto& params = city_kingdome_t::params();
+            const svector<uint8_t, 4>* changes[]
+              = {&params.gift_relation_change_first, &params.gift_relation_change_second,
+                &params.gift_relation_change_third, &params.gift_relation_change_last};
+            if (sent < 0 || sent >= (int32_t)std::size(changes) || size < 0 || size >= (int32_t)changes[sent]->size()) {
+                return 0;
+            }
+            return (*changes[sent])[size];
+        }
+
+        static void plan_cult_festival(int32_t theme, int32_t cult) {
+            city_local_cults().planned_theme = (uint8_t)theme;
+            city_local_cults().planned_cult = (uint8_t)cult;
+        }
+
+        static bool time_limit_on() { return scenario().win_criteria.time_limit.enabled; }
+        static int32_t monument_goal(int32_t slot) {
+            const auto& monuments = scenario().monuments;
+            return slot == 0 ? monuments.first : slot == 1 ? monuments.second : slot == 2 ? monuments.third : 0;
+        }
+        static bool monument_carried_over(const building& b) {
+            const building_monument* monument = const_cast<building&>(b).dcast_monument();
+            return monument && monument->is_preexisting();
+        }
+
+        static void add_warning(const char* text) { warning_manager().show_once_in_interval(text ? text : ""); }
+
+        static e_building_type planner_type(const build_planner& planner) { return planner.build_type; }
+    };
+
+} // namespace
+
+namespace das {
+
+    struct KingdomAnnotation : ManagedStructureAnnotation<city_kingdome_t, false, false> {
+        KingdomAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("Kingdom", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(personal_savings)>("personal_savings", "personal_savings");
+            addField<DAS_BIND_MANAGED_FIELD(donate_amount)>("donate_amount", "donate_amount");
+            addField<DAS_BIND_MANAGED_FIELD(months_since_gift)>("months_since_gift", "months_since_gift");
+            addField<DAS_BIND_MANAGED_FIELD(gift_overdose_penalty)>("gift_overdose_penalty", "gift_overdose_penalty");
+            addField<DAS_BIND_MANAGED_FIELD(chosen_gift)>("chosen_gift", "chosen_gift");
+        }
+    };
+
+    struct KingdomGiftAnnotation : ManagedStructureAnnotation<kingdom_gift, false, false> {
+        KingdomGiftAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("KingdomGift", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(item)>("item", "item");
+            addField<DAS_BIND_MANAGED_FIELD(cost)>("cost", "cost");
+        }
+    };
+
+    struct FestivalAnnotation : ManagedStructureAnnotation<city_festival_t, false, false> {
+        FestivalAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("Festival", ml) {}
+    };
+
+    struct CityMissionAnnotation : ManagedStructureAnnotation<city_mission_t, false, false> {
+        CityMissionAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("CityMission", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(fired_message_shown)>("fired_message_shown", "fired_message_shown");
+            addField<DAS_BIND_MANAGED_FIELD(victory_message_shown)>("victory_message_shown", "victory_message_shown");
+        }
+    };
+
+    struct BuildPlannerAnnotation : ManagedStructureAnnotation<build_planner, false, false> {
+        BuildPlannerAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("BuildPlanner", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(global_rotation)>("global_rotation", "global_rotation");
+            addField<DAS_BIND_MANAGED_FIELD(relative_orientation)>("relative_orientation", "relative_orientation");
+            addField<DAS_BIND_MANAGED_FIELD(road_orientation)>("road_orientation", "road_orientation");
+        }
+    };
+
+    template <typename FuncT, FuncT fn>
+    static void add_government_state(Module& module, ModuleLibrary& lib, const char* name) {
+        addExtern<FuncT, fn, SimNode_ExtFuncCallRef>(module, lib, name, SideEffects::accessExternal, name);
+    }
+
+} // namespace das
+
+#define DAS_STATE_FIELD(type, field) das_state_field<&type::field>::bind(module, lib, #field)
+
+void das_bind_government(das::Module& module, das::ModuleLibrary& lib) {
+    using namespace das;
+    using B = das_government_bindings;
+    const auto read = SideEffects::accessExternal;
+    const auto action = SideEffects::modifyExternal;
+
+    module.addAnnotation(new KingdomGiftAnnotation(lib));
+    module.addAnnotation(new KingdomAnnotation(lib));
+    module.addAnnotation(new FestivalAnnotation(lib));
+    module.addAnnotation(new CityMissionAnnotation(lib));
+    module.addAnnotation(new BuildPlannerAnnotation(lib));
+
+    add_government_state<DAS_BIND_FUN(B::kingdom)>(module, lib, "kingdom");
+    DAS_STATE_FIELD(city_kingdome_t, rating);
+    DAS_STATE_FIELD(city_kingdome_t, rating_cap);
+    DAS_STATE_FIELD(city_kingdome_t, salary_rank);
+    DAS_STATE_FIELD(city_kingdome_t, salary_amount);
+    addExtern<DAS_BIND_FUN(B::gift), SimNode_ExtFuncCallRef>(module, lib, "gift", SideEffects::modifyArgument,
+      "B::gift")
+      ->args({"kingdom", "size"});
+    addExtern<DAS_BIND_FUN(B::gift_rating_change)>(module, lib, "gift_rating_change", read, "B::gift_rating_change")
+      ->args({"sent", "size"});
+
+    add_government_state<DAS_BIND_FUN(B::festival)>(module, lib, "festival");
+    DAS_STATE_FIELD(city_festival_t, planned_god);
+    DAS_STATE_FIELD(city_festival_t, planned_size);
+    DAS_STATE_FIELD(city_festival_t, months_till_next);
+    DAS_STATE_FIELD(city_festival_t, chosen_god);
+    DAS_STATE_FIELD(city_festival_t, chosen_size);
+    addExtern<DAS_BIND_FUN(B::plan_cult_festival)>(module, lib, "plan_cult_festival", action, "B::plan_cult_festival")
+      ->args({"theme", "cult"});
+
+    add_government_state<DAS_BIND_FUN(B::mission)>(module, lib, "city_mission");
+    addExtern<DAS_BIND_FUN(B::time_limit_on)>(module, lib, "time_limit_on", read, "B::time_limit_on");
+    addExtern<DAS_BIND_FUN(B::monument_goal)>(module, lib, "monument_goal", read, "B::monument_goal")->args({"slot"});
+    addExtern<DAS_BIND_FUN(B::monument_carried_over)>(module, lib, "monument_carried_over", read,
+      "B::monument_carried_over")
+      ->args({"b"});
+    addExtern<DAS_BIND_FUN(B::add_warning)>(module, lib, "add_warning", action, "B::add_warning")->args({"text"});
+
+    add_government_state<DAS_BIND_FUN(B::planner)>(module, lib, "city_planner");
+    addExtern<DAS_BIND_FUN(B::planner_type)>(module, lib, ".`build_type", SideEffects::none, "B::planner_type")
+      ->args({"planner"});
+}

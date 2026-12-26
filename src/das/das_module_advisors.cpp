@@ -47,6 +47,7 @@ struct das_finance_view {
 
 struct das_labor_view {
     int32_t available() const { return city_labor().workers_available; }
+    int32_t needed() const { return city_labor().workers_needed; }
     int32_t employed() const { return city_labor().workers_employed; }
     int32_t unemployed() const { return city_labor().workers_unemployed; }
     int32_t unemployment_percentage() const { return city_labor().unemployment_percentage; }
@@ -323,6 +324,7 @@ namespace das {
     struct LaborAnnotation : ManagedStructureAnnotation<das_labor_view, false, false> {
         LaborAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("Labor", ml) {
             DAS_VIEW_PROP(available);
+            DAS_VIEW_PROP(needed);
             DAS_VIEW_PROP(employed);
             DAS_VIEW_PROP(unemployed);
             DAS_VIEW_PROP(unemployment_percentage);

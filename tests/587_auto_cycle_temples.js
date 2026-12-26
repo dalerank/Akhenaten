@@ -50,9 +50,11 @@ function test587_place_row(type, step, count, keys_before) {
     for (var i = 0; i < tiles.length; i++) {
         var key = keys_before ? keys_before[i] : null
         if (key == 'rotate') {
-            city_planner_on_rotate_building({})
+            emit event_rotate_building { value: 1 }
+            __test_process_events()
         } else if (key == 'variant') {
-            city_planner_on_change_building_variant({})
+            emit event_change_building_variant { value: 1 }
+            __test_process_events()
         }
         var t = tiles[i]
         city_planner.update(t.x, t.y)
@@ -128,8 +130,10 @@ function run_test() {
         test587_fail('temple complex build mode')
         return
     }
-    city_planner_on_change_building_variant({})
-    city_planner_on_rotate_building({})
+    emit event_change_building_variant { value: 1 }
+    __test_process_events()
+    emit event_rotate_building { value: 1 }
+    __test_process_events()
     var complex_type = city_planner.build_type
     test_planner_exit_build_mode()
     if (complex_type != BUILDING_TEMPLE_COMPLEX_OSIRIS) {

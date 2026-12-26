@@ -337,7 +337,7 @@
       <h2 id="rating">Monument rating</h2>
       <p>
         Finished (and partially built) monuments contribute to the city’s <strong>Monuments</strong> rating.
-        Akhenaten uses the original formula from <span class="file-ref">src/scripts/city/monuments.js</span>:
+        Akhenaten uses the original formula from <span class="file-ref">src/scripts/das/city/monument_rating.das</span>:
         only the monuments the scenario asks for count — each of its up to three monument slots takes the first
         matching monument built in this city (one carried over from an earlier mission takes none) — and each adds
         <code>trunc(weight × progress% / 100)</code> points; each required burial provision adds
@@ -369,7 +369,7 @@
           <summary>Scripts &amp; rating</summary>
           <div class="details-body">
             <ul>
-              <li><span class="file-ref">src/scripts/city/monuments.js</span> — <code>MONUMENT_WEIGHTS</code>, monthly rating update</li>
+              <li><span class="file-ref">src/scripts/das/city/monument_rating.das</span> — <code>MONUMENTS</code>, monthly rating update</li>
               <li>Per-building configs under <span class="file-ref">src/scripts/das/buildings/</span> (e.g. <code>sphinx.das</code>)</li>
               <li>Catalogue summary: <a href="index.html#monuments">buildings/index.html#monuments</a></li>
             </ul>

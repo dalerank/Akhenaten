@@ -1,7 +1,7 @@
 module window_base
 
 require engine_natives public
-require script_events public
+require game/script_events public
 require elements public
 
 struct WindowBase {

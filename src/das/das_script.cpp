@@ -16,7 +16,7 @@ namespace {
 
     constexpr const char* game_scripts_folder = "das_scripts";
     constexpr const char* game_scripts_root = "das_scripts/";
-    constexpr const char* script_events_file = "das_scripts/windows/script_events.das";
+    constexpr const char* script_events_file = "das_scripts/script_events.das";
 
     class das_embedded_fs : public das::AnyFileSystem {
     public:

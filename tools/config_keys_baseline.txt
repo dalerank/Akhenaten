@@ -85,11 +85,7 @@ unknown | file_dialog_save:ui::widget.show_filename
 unknown | file_dialog_save:ui::widget.show_filename_applied
 unknown | file_dialog_save_scenario:ui::widget.show_filename
 unknown | file_dialog_save_scenario:ui::widget.show_filename_applied
-unknown | gift_to_kingdome_window:ui::widget.selected_size
 unknown | granary_orders_window:ui::widget.granary
-unknown | hold_festival_window:ui::widget.needs_sync
-unknown | hold_festival_window:ui::widget.on_close_cb
-unknown | hold_festival_window:ui::widget.show
 unknown | labor_priority_window:ui::widget.category
 unknown | loc_textid.lang
 unknown | message_list_window:ui::widget.read_icon

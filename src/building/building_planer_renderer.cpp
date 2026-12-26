@@ -216,9 +216,8 @@ int building_planer_renderer::finalize_check(build_planner &planer, tile2i start
 }
 
 bool building_planer_renderer::monument_slot_free(build_planner& planer) const {
-    planer.finalize_check_result = CAN_PLACE;
-    es_t(finalize_check_ev{planer.start, planer.end, CAN_PLACE}, "city_planner", "monument_slot_check");
-    return planer.finalize_check_result == CAN_PLACE;
+    const bvariant free = das_vm().script_call("monument_goal_free", {bvariant((int32_t)planer.build_type)});
+    return !free.is_bool() || free.as_bool();
 }
 
 int building_planer_renderer::construction_place(build_planner &planer, tile2i start, tile2i end, int orientation, int variant) const {

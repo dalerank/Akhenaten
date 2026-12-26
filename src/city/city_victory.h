@@ -1,11 +1,15 @@
 #pragma once
 
 #include "core/archive.h"
+#include "core/svector.h"
 #include "core/xstring.h"
 #include "game/difficulty.h"
 #include "game/game_system.h"
 
 struct event_update_victory_state { int population; };
+struct event_mission_end {
+    bool won;
+};
 
 enum e_victory_state {
     e_victory_state_lost = -1,
@@ -42,10 +46,18 @@ struct city_victory_t : public game_system {
     bool lost_by_population;
     bool lost_can_replay;
 
+    struct script_goal_t {
+        xstring name;
+        bool met;
+    };
+    svector<script_goal_t, 32> script_goals;
+
     void reset();
     void victory_check();
+    void set_script_goal(const xstring& name, bool met);
+    bool script_goals_met() const;
 
-    e_victory_state determine_state(bool script_goals_met);
+    e_victory_state determine_state();
     void lost_cleanup();
     e_defeat_options defeat_options() const;
     void lower_difficulty();

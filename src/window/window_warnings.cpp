@@ -2,6 +2,7 @@
 #include "core/xvalue.h"
 #include "game/game_pace.h"
 #include "game/localization.h"
+#include "game/simulation_time.h"
 #include "window/message_dialog.h"
 
 #include "building/building.h"
@@ -92,6 +93,7 @@ void window_warnings::show_console(pcstr warning_text) {
 void window_warnings::on_mission_start() {
     has_warning = false;
     clear_all();
+    interval_shown.clear();
 }
 
 void window_warnings::subscribe_events() {
@@ -125,6 +127,16 @@ void window_warnings::show_custom(pcstr text) {
     }
 
     show_message_banner(text);
+}
+
+void window_warnings::show_once_in_interval(pcstr type) {
+    const int today = simtime().absolute_day(true);
+    const auto [shown, first_time] = interval_shown.try_emplace(type, today);
+    if (!first_time && today >= shown->second && today - shown->second < message_interval) {
+        return;
+    }
+    shown->second = today;
+    events::emit(event_construction_warning{type});
 }
 
 void window_warnings::show_message_banner(pcstr text, int message_sequence) {

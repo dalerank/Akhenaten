@@ -39,7 +39,7 @@ struct WindowVictoryDialog : WindowBase {
         log_marker("window_show:window_victory_dialog")
         let rank = mission().rank
         let custom = mission().mode != ScenarioMode.normal
-        let won = city_victory().state == 1
+        let won = city_victory().state == VictoryState.won
         let early = won && (rank < EARLY_CAMPAIGN_RANKS || custom)
         let ended = won && !early
         let may_continue = won && (rank >= CONTINUE_FROM_RANK || custom)

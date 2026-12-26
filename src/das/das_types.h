@@ -123,4 +123,6 @@ void das_bind_advisors(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_menus(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_empire(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_hud(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_government(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_hooks(das::Module& module);
 const das::Function* das_window_method(const das::Structure& st, const das::Structure::FieldDeclaration& field);

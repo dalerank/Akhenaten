@@ -2,6 +2,7 @@
 
 #include "das/das_script.h"
 #include "das/das_types.h"
+#include "das/das_value.h"
 #include "das/das_vm.h"
 #include "das/das_windows.h"
 
@@ -15,6 +16,7 @@
 #include <cstring>
 #include <map>
 #include <string>
+#include <unordered_map>
 
 DECLARE_MODULE(Module_Akhenaten);
 DECLARE_MODULE(Module_AkhenatenNative);
@@ -40,6 +42,24 @@ struct das_game_t {
     };
     std::vector<console_command_t> console_commands;
     std::map<std::string, hook_t> config_tables;
+    struct event_hook_t {
+        struct field_t {
+            xstring name;
+            uint32_t offset;
+            uint32_t size;
+            das_value_type type;
+        };
+        hook_t hook;
+        uint32_t size = 0;
+        std::vector<field_t> fields;
+    };
+    std::unordered_map<xstring, std::vector<event_hook_t>> event_hooks;
+    struct script_call_t {
+        hook_t hook;
+        std::vector<das_value_type> args;
+        das_value_type result;
+    };
+    std::unordered_map<xstring, script_call_t> script_calls;
     std::string error;
     int depth = 0;
 
@@ -69,6 +89,14 @@ struct das_game_t {
                 }
                 if (decl->annotation && decl->annotation->name == "config_table") {
                     bind_config_table(fn);
+                    continue;
+                }
+                if (decl->annotation && decl->annotation->name == "on_event") {
+                    bind_event_hook(fn);
+                    continue;
+                }
+                if (decl->annotation && decl->annotation->name == "script_call") {
+                    bind_script_call(fn);
                     continue;
                 }
                 if (!decl->annotation || decl->annotation->name != "es") {
@@ -105,8 +133,10 @@ struct das_game_t {
                 }
             }
         });
-        logs::info("[das] %d figure hooks, %d building hooks, %d overlay hooks, %d console commands bound", figures,
-          buildings, overlays, (int)console_commands.size());
+        logs::info("[das] %d figure hooks, %d building hooks, %d overlay hooks, %d console commands, %d events, "
+                   "%d script calls bound",
+          figures, buildings, overlays, (int)console_commands.size(), (int)event_hooks.size(),
+          (int)script_calls.size());
     }
 
     void bind_config_table(const das::Function& fn) {
@@ -118,6 +148,36 @@ struct das_game_t {
         if (!config_tables.emplace(fn.name.c_str(), hook_t{function}).second) {
             logs::error("[das] config table %s is defined twice", fn.name.c_str());
         }
+    }
+
+    void bind_event_hook(const das::Function& fn) {
+        das::SimFunction* function = script->sim_function(fn);
+        if (!function) {
+            return;
+        }
+        const das::Structure* event = fn.arguments[0]->type->structType;
+        event_hook_t target;
+        target.hook.function = function;
+        target.size = (uint32_t)event->getSizeOf();
+        for (const das::Structure::FieldDeclaration& field : event->fields) {
+            target.fields.push_back({das_field_name::from_das(field.name.c_str()), (uint32_t)field.offset,
+              (uint32_t)field.type->getSizeOf(), das_value_type::of(field.type)});
+        }
+        event_hooks[event->name.c_str()].push_back(std::move(target));
+    }
+
+    void bind_script_call(const das::Function& fn) {
+        das::SimFunction* function = script->sim_function(fn);
+        if (!function) {
+            return;
+        }
+        script_call_t target;
+        target.hook.function = function;
+        target.result = das_value_type::of(fn.result);
+        for (const das::VariablePtr& arg : fn.arguments) {
+            target.args.push_back(das_value_type::of(arg->type));
+        }
+        script_calls.emplace(fn.name.c_str(), std::move(target));
     }
 
     void bind_console_command(const das::Function& fn) {
@@ -142,10 +202,15 @@ struct das_game_t {
     }
 
     int32_t call(hook_t& hook, void* record, pcstr what, int id, int32_t value, int32_t value2 = 0) {
-        das::Context& ctx = script->context();
         vec4f args[3]
           = {das::cast<void*>::from(record), das::cast<int32_t>::from(value), das::cast<int32_t>::from(value2)};
+        const int32_t result = das::cast<int32_t>::to(eval(hook, args, what, id));
+        collect();
+        return result;
+    }
 
+    vec4f eval(hook_t& hook, vec4f* args, pcstr what, int id) {
+        das::Context& ctx = script->context();
         depth++;
         const vec4f result = ctx.evalWithCatch(hook.function, args);
         depth--;
@@ -158,10 +223,39 @@ struct das_game_t {
             }
             ctx.clearException();
         }
+        return result;
+    }
+
+    void collect() {
+        das::Context& ctx = script->context();
         if (depth == 0 && (ctx.heap->bytesAllocated() > 0 || ctx.stringHeap->bytesAllocated() > 0)) {
             ctx.restartHeaps();
         }
-        return das::cast<int32_t>::to(result);
+    }
+
+    void game_event(event_hook_t& target, const xstring& name, const bvariant_map& payload) {
+        std::vector<char> data(target.size);
+        for (const event_hook_t::field_t& field : target.fields) {
+            const auto value = payload.find(field.name);
+            if (value != payload.end()) {
+                const vec4f written = field.type.write(script->context(), value->second);
+                memcpy(data.data() + field.offset, &written, field.size);
+            }
+        }
+        vec4f args[1] = {das::cast<void*>::from(data.data())};
+        eval(target.hook, args, name.c_str(), 0);
+        collect();
+    }
+
+    bvariant script_call(script_call_t& target, pcstr name, std::initializer_list<bvariant> values) {
+        vec4f args[16];
+        auto value = values.begin();
+        for (size_t i = 0; i < target.args.size(); i++) {
+            args[i] = target.args[i].write(script->context(), value != values.end() ? *value++ : bvariant());
+        }
+        const bvariant result = target.result.read(eval(target.hook, args, name, 0));
+        collect();
+        return result;
     }
 };
 
@@ -392,6 +486,31 @@ void das_vm_t::console_call(pcstr name, console_args& args, console_output& out)
     if (command->hook.failed) {
         out.println("Error executing console command");
     }
+}
+
+void das_vm_t::game_event(const xstring& name, const bvariant_map& payload) {
+    if (!game) {
+        return;
+    }
+    const auto it = game->event_hooks.find(name);
+    if (it == game->event_hooks.end()) {
+        return;
+    }
+    for (das_game_t::event_hook_t& target : it->second) {
+        game->game_event(target, name, payload);
+    }
+}
+
+bvariant das_vm_t::script_call(pcstr name, std::initializer_list<bvariant> args) {
+    if (!game) {
+        return {};
+    }
+    const auto it = game->script_calls.find(xstring(name));
+    if (it == game->script_calls.end()) {
+        logs::error("[das] no script call %s", name);
+        return {};
+    }
+    return game->script_call(it->second, name, args);
 }
 
 bool das_vm_t::has_building_config(e_building_type type) const {

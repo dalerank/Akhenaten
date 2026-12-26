@@ -319,7 +319,7 @@ namespace das {
             auto ert = extraRoots.find(top);
             if ( ert!=extraRoots.end() ) {
                 info.moduleName = mod_name;
-                info.fileName = ert->second + "/" + mod_name + ".das";
+                info.fileName = ert->second + "/" + (path.empty() ? "" : path + "/") + mod_name + ".das";
                 return info;
             }
             if ( top==DASTEST_MODULE_NAME ) {

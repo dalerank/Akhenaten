@@ -23,7 +23,3 @@ Monument.prototype.foreach_tile = function(fn) {
         part = city.get_building(part.next_part_building_id)
     }
 }
-
-Monument.prototype.weight_btype = function() {
-    return monument_weight_btype(this.id)
-}

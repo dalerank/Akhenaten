@@ -205,19 +205,6 @@ city {
     set_empire_available : __city_set_empire_available
     is_empire_available : __city_is_empire_available
     set_scenario_enemy_id : __city_set_scenario_enemy_id
-    rank_title : function(rank) { return __loc(52, rank + 4) }
-    rank_salary : function(rank) {
-        var r = kingdome_relation.salary_ranks
-        if (!r || rank < 0 || rank >= r.length) {
-            return 0
-        }
-        return r[rank]
-    }
-
-    apply_salary_rank : function(rank) {
-        city.kingdome.salary_rank = rank
-        city.kingdome.salary_amount = city.rank_salary(rank)
-    }
     start_foreign_army_invasion : function(obj) { return __city_start_foreign_army_invasion(obj) }
     invasion_history_count : __city_invasion_history_count
     invasion_history_at : function(index) {

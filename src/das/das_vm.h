@@ -3,10 +3,12 @@
 #include "building/building_type.h"
 #include "core/archive.h"
 #include "core/bstring.h"
+#include "core/variant.h"
 #include "figure/figure_type.h"
 #include "overlays/city_overlay_fwd.h"
 
 #include <cstdint>
+#include <initializer_list>
 #include <optional>
 #include <string>
 
@@ -152,6 +154,8 @@ struct das_vm_t {
     int config_compare(pcstr name);
     int run_file(pcstr path);
     void console_call(pcstr name, console_args& args, console_output& out);
+    void game_event(const xstring& name, const bvariant_map& payload);
+    bvariant script_call(pcstr name, std::initializer_list<bvariant> args = {});
 
 private:
     das_game_t* game = nullptr;

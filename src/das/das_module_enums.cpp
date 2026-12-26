@@ -2,6 +2,7 @@
 
 #include "building/building.h"
 #include "building/building_house.h"
+#include "city/city_victory.h"
 #include "city/constants.h"
 #include "city/labor_category.h"
 #include "core/log.h"
@@ -312,6 +313,11 @@ void das_bind_enums(das::Module& module) {
         {"WELL_UNNECESSARY_NO_HOUSES", WELL_UNNECESSARY_NO_HOUSES}};
     enums.add(typeid(e_well_status), "e_well_status", (int)sizeof(e_well_status),
       std::is_signed_v<std::underlying_type_t<e_well_status>>, well_statuses);
+
+    const std::vector<token> victory_states = {{"e_victory_state_lost", e_victory_state_lost},
+      {"e_victory_state_none", e_victory_state_none}, {"e_victory_state_won", e_victory_state_won}};
+    enums.add(typeid(e_victory_state), "e_victory_state", (int)sizeof(e_victory_state),
+      std::is_signed_v<std::underlying_type_t<e_victory_state>>, victory_states);
 
     static const token_holder<e_building_state, BUILDING_STATE_UNUSED, BUILDING_STATE_COUNT> building_states;
     enums.add_holder<e_building_state>("e_building_state", building_states);
