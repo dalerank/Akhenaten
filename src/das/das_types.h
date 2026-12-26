@@ -112,6 +112,7 @@ void das_bind_services(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_walkers(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_animals(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_placement(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_monuments(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_overlays(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_windows(das::Module& module, das::ModuleLibrary& lib);

@@ -109,4 +109,5 @@ void das_bind_docks(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"p", "id"});
     addConstant(module, "CAN_PLACE", (int32_t)CAN_PLACE);
     addConstant(module, "CAN_NOT_PLACE", (int32_t)CAN_NOT_PLACE);
+    addConstant(module, "CAN_NOT_BUT_GREEN", (int32_t)CAN_NOT_BUT_GREEN);
 }

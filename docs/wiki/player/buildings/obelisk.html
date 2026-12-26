@@ -249,14 +249,14 @@
       </div>
 
       <h2 id="overview">Overview</h2>
-      <p>Obelisks are single buildings (no linked parts). Granite amount required to place comes from each building’s JS <code>placement_resources</code> — currently <strong>100</strong> for small and <strong>200</strong> for large. Storage Yards that hold that granite must have workers (<code>num_workers &gt; 0</code>); empty yards do not count toward the pre-stock check, and granite is removed only from staffed yards on place.</p>
+      <p>Obelisks are single buildings (no linked parts). Granite amount required to place comes from each building’s <code>placement_resources</code> — currently <strong>100</strong> for small and <strong>200</strong> for large. Storage Yards that hold that granite must have workers (<code>num_workers &gt; 0</code>); empty yards do not count toward the pre-stock check, and granite is removed only from staffed yards on place.</p>
       <p>Under the original rating formula, one finished small obelisk (weight 1) yields monument rating <code>trunc(6.32·√1+0.5)</code> = <strong>6</strong> — the goal used on <a href="../missions/buhen.html">Buhen</a>; a large obelisk (weight 3) alone yields 11.</p>
 
       <div class="note-box">
         <strong>Akhenaten status:</strong> place, granite pre-stock / consume, only-one unfinished rule, art stages, info window, menu, and Buhen buildings list are in.
         Small construction matches OG: <strong>4 carpenter + 6 stonemason</strong> stages with
         <code>work_ticks</code> from Pharaoh <code>obelisk_small_work_spots</code>
-        (<span class="file-ref">src/scripts/building/small_obelisk.js</span>).
+        (<span class="file-ref">src/scripts/das/buildings/obelisks.das</span>).
         Large granite (200 vs some charts’ 300) is config-only via <code>placement_resources</code>.
         Integral test <code>44_obelisk_place</code> covers staffed-SY place + granite consume +
         carpenter worker slots + one scaffold / timber consume.
@@ -307,30 +307,23 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root. </p>
 
         <details open>
-          <summary>Building config — <code>src/scripts/building/small_obelisk.js</code> /
-            <code>src/scripts/building/large_obelisk.js</code></summary>
+          <summary>Building config — <code>src/scripts/das/buildings/obelisks.das</code></summary>
           <div class="details-body">
-            <pre><code><span class="kw">building_small_obelisk</span> {
-  <span class="kw">building_size</span> : <span class="num">3</span>
-  <span class="com">// 10 stages: 4 carpenter (work_ticks 320/320/600/600) + 6 stonemason (580/580/520/520/340/340)</span>
-  <span class="kw">placement_resources</span> [
-    { resource: RESOURCE_GRANITE, count: <span class="num">100</span> }
-  ]
-  <span class="kw">cost</span> [ <span class="num">1500</span>, <span class="num">2000</span>, <span class="num">2500</span>, <span class="num">3500</span>, <span class="num">5000</span> ]
-  <span class="kw">meta</span> { help_id: <span class="num">372</span>, text_id: <span class="num">178</span> }
-  <span class="kw">info_title_id</span> [198, 22]
-  <span class="kw">flags</span> { is_monument: <span class="kw">true</span> }
+            <pre><code><span class="kw">struct</span> Config {
+    small_granite : int = <span class="num">100</span>
+    large_granite : int = <span class="num">200</span>
+    bay_timber : int = <span class="num">200</span>
 }
 
-<span class="kw">building_large_obelisk</span> {
-  <span class="kw">building_size</span> : <span class="num">5</span>
-  <span class="com">// 18 stages: 8 carpenter (320/320/610/610/680/680/750/750) + 10 stonemason (740..340)</span>
-  <span class="kw">placement_resources</span> [
-    { resource: RESOURCE_GRANITE, count: <span class="num">200</span> }
-  ]
-  <span class="kw">cost</span> [ <span class="num">3000</span>, <span class="num">4000</span>, <span class="num">5000</span>, <span class="num">7000</span>, <span class="num">10000</span> ]
-  <span class="kw">info_title_id</span> [198, 23]
-}</code></pre>
+<span class="com">// SmallObelisk — 10 stages: 4 carpenter (320/320/600/600) + 6 stonemason (580/580/520/520/340/340)</span>
+building_size = <span class="num">3</span>
+cost.set(<span class="num">1500</span>, <span class="num">2000</span>, <span class="num">2500</span>, <span class="num">3500</span>, <span class="num">5000</span>)
+placement_resources.add(resource = Resource.granite, count = settings.small_granite)
+
+<span class="com">// LargeObelisk — 18 stages: 8 carpenter (320/320/610/610/680/680/750/750) + 10 stonemason (740..340)</span>
+building_size = <span class="num">5</span>
+cost.set(<span class="num">3000</span>, <span class="num">4000</span>, <span class="num">5000</span>, <span class="num">7000</span>, <span class="num">10000</span>)
+placement_resources.add(resource = Resource.granite, count = settings.large_granite)</code></pre>
             <p>Imagepaks <code>PACK_OBELISK_*</code> at dense indices <code>51000..51025</code> in
               <span class="file-ref">src/scripts/imagepaks.js</span>.</p>
           </div>

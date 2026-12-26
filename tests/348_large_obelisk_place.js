@@ -28,7 +28,7 @@ function run_test() {
     }
     __log_marker('lobelisk_reject_no_granite_ok')
 
-    // Matches building_large_obelisk.placement_resources in large_obelisk.js.
+    // Matches the large obelisk placement_resources in obelisks.das.
     var granite_need = 200
 
     var sy = 0

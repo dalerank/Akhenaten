@@ -153,7 +153,6 @@ public:
     BUILDING_METAINFO(BUILDING_SMALL_ROYAL_TOMB, building_small_royal_tomb, building_royal_tomb)
     struct static_params : public building_royal_tomb::static_params {
         void script_loaded();
-        void archive_load(archive arch) { script_loaded(); }
     } BUILDING_STATIC_DATA_T;
     virtual const monument &config() const override;
 };
@@ -164,7 +163,6 @@ public:
     BUILDING_METAINFO(BUILDING_MEDIUM_ROYAL_TOMB, building_medium_royal_tomb, building_royal_tomb)
     struct static_params : public building_royal_tomb::static_params {
         void script_loaded();
-        void archive_load(archive arch) { script_loaded(); }
     } BUILDING_STATIC_DATA_T;
     virtual const monument &config() const override;
 };
@@ -175,7 +173,6 @@ public:
     BUILDING_METAINFO(BUILDING_LARGE_ROYAL_TOMB, building_large_royal_tomb, building_royal_tomb)
     struct static_params : public building_royal_tomb::static_params {
         void script_loaded();
-        void archive_load(archive arch) { script_loaded(); }
     } BUILDING_STATIC_DATA_T;
     virtual const monument &config() const override;
 };
@@ -186,7 +183,6 @@ public:
     BUILDING_METAINFO(BUILDING_GRAND_ROYAL_TOMB, building_grand_royal_tomb, building_royal_tomb)
     struct static_params : public building_royal_tomb::static_params {
         void script_loaded();
-        void archive_load(archive arch) { script_loaded(); }
     } BUILDING_STATIC_DATA_T;
     virtual const monument &config() const override;
 };

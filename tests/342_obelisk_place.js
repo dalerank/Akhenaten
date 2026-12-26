@@ -1,5 +1,5 @@
 // Small obelisk place via planner after staffing a Storage Yard with granite
-// from placement_resources (100 in small_obelisk.js). Also rejects place without granite
+// from placement_resources (100 in obelisks.das). Also rejects place without granite
 // and a second unfinished obelisk, then exercises monument resource delivery.
 
 function run_test() {
@@ -30,7 +30,7 @@ function run_test() {
     }
     __log_marker('obelisk_reject_no_granite_ok')
 
-    // Granite amount must match building_small_obelisk.placement_resources in small_obelisk.js.
+    // Granite amount must match the small obelisk placement_resources in obelisks.das.
     var granite_need = 100
 
     // Keep the Storage Yard off-centre so the 3×3 obelisk can sit at the map centre
@@ -130,7 +130,7 @@ function run_test() {
     }
 
     // Carpenter slot + one scaffold visit (consumes stages.stage_1.timber from a staffed yard).
-    var timber_need = 200 // matches stage_1.timber in small_obelisk.js
+    var timber_need = 200 // matches bay_timber in obelisks.das
     var ty = 0
     var timber_spots = [
         {x: 12, y: 40}, {x: 25, y: 25}, {x: 30, y: 10}, {x: 40, y: 40}

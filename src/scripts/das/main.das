@@ -187,6 +187,12 @@ require buildings/zoo
 require buildings/clear_land
 require buildings/planner_auto_cycles
 require buildings/construction_warnings
+require buildings/monument_engine
+require buildings/pyramid_engine
+require buildings/caesareum
+require buildings/pharos_lighthouse
+require buildings/royal_tombs
+require buildings/obelisks
 require overlays/terrain_overlays
 require overlays/risk_overlays
 require overlays/administration_overlays

@@ -1689,6 +1689,7 @@ public:
         das_bind_animals(*this, lib);
         das_bind_placement(*this, lib);
         das_bind_services(*this, lib);
+        das_bind_monuments(*this, lib);
         das_bind_windows(*this, lib);
         das_bind_building_info(*this, lib);
         das_bind_figure_info(*this, lib);
