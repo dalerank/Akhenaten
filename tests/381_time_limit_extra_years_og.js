@@ -85,12 +85,12 @@ function run_test() {
         test381_set_difficulty(d)
         test381_setup(false, true, false)
         var max_year = __scenario_criteria_max_year()
-        if (city.victory.end_year() != max_year + extra[d]) {
-            return test381_fail('time limit, difficulty ' + d + ': end ' + city.victory.end_year() + ' max ' + max_year)
+        if (__das_call('city_end_year') != max_year + extra[d]) {
+            return test381_fail('time limit, difficulty ' + d + ': end ' + __das_call('city_end_year') + ' max ' + max_year)
         }
         test381_setup(false, false, true)
-        if (city.victory.end_year() != __scenario_criteria_max_year()) {
-            return test381_fail('survival, difficulty ' + d + ': end ' + city.victory.end_year())
+        if (__das_call('city_end_year') != __scenario_criteria_max_year()) {
+            return test381_fail('survival, difficulty ' + d + ': end ' + __das_call('city_end_year'))
         }
     }
     __log_marker('time_extra_years_ok')
@@ -99,8 +99,8 @@ function run_test() {
     for (var c = 0; c < T511_CASES.length; c++) {
         var tc = T511_CASES[c]
         test381_setup(tc[0], tc[1], tc[2])
-        game.simtime.year = city.victory.end_year() + tc[3]
-        var st = __city_victory_determine_state()
+        game.simtime.year = __das_call('city_end_year') + tc[3]
+        var st = __das_call('mission_state')
         if (st != tc[4]) {
             return test381_fail('case ' + c + ': state ' + st + ' want ' + tc[4])
         }
@@ -127,8 +127,8 @@ function run_test() {
     game_features.gameplay_fix_editor_events = true
     test381_set_difficulty(2)
     test381_setup(true, true, false)
-    game.simtime.year = city.victory.end_year()
-    var fixed = __city_victory_determine_state()
+    game.simtime.year = __das_call('city_end_year')
+    var fixed = __das_call('mission_state')
     if (fixed != -1) {
         return test381_fail('fix_editor_events: goals met at the time limit gives ' + fixed)
     }

@@ -1005,11 +1005,12 @@ void reference_playthrough_t::log_month_line() {
       _month + 1, date().c_str(), city_population().current, city_finance().treasury(),
       city_finance().this_year_view().income.taxes, city_ratings().culture, city_ratings().prosperity,
       city_ratings().monument, (int)city_kingdome().rating, city_population().total_housing_buildings(),
-      city_count_houses_at_least(winning.housing_level.goal), winning.housing_count.goal,
+      city_population().houses_at_least(winning.housing_level.goal), winning.housing_count.goal,
       (int)city_labor().unemployment_percentage, city_sentiment().value, city_sentiment().low_mood_cause,
       city_labor().workers_employed, city_labor().workers_needed, city_labor().workers_available,
-      city_count_houses_at_least(HOUSE_MODEST_HOMESTEAD), city_count_houses_at_least(HOUSE_SPACIOUS_HOMESTEAD),
-      city_count_houses_at_least(HOUSE_MODEST_APARTMENT), city_finance().this_year.income.gold_delivered);
+      city_population().houses_at_least(HOUSE_MODEST_HOMESTEAD),
+      city_population().houses_at_least(HOUSE_SPACIOUS_HOMESTEAD),
+      city_population().houses_at_least(HOUSE_MODEST_APARTMENT), city_finance().this_year.income.gold_delivered);
     for (e_resource resource : _data.city_stored) {
         bstring64 field;
         field.printf(" %s=%d", reference_resource_name(resource).c_str(), city_resource().stored(resource));

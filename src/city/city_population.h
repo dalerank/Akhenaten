@@ -86,6 +86,7 @@ struct city_population_t {
     int get_people_aged_between(int min, int max) const;
     int at_month(int max_months, int month) const;
     int total_housing_buildings() const;
+    int houses_at_least(int min_level) const;
     int average_age() const;
 
     void reset();

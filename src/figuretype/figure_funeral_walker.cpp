@@ -120,16 +120,6 @@ bool figure_funeral_walker::is_burial_tomb(building &b) {
     return building_monument_is_finished_burial_tomb(b);
 }
 
-bool figure_funeral_walker::city_burial_provisions_complete() {
-    for (int r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
-        const auto& bp = scenario().monuments.burial_provisions[r];
-        if (bp.dispatched < bp.required) {
-            return false;
-        }
-    }
-    return true;
-}
-
 bool figure_funeral_walker::tomb_needs_funeral(building &b) {
     if (!is_burial_tomb(b)) {
         return false;
@@ -302,7 +292,7 @@ void figure_funeral_walker::update_animation() {
 }
 
 int figure_funeral_walker::try_spawn_all(bool force_ignore_road) {
-    if (!city_burial_provisions_complete()) {
+    if (!scenario().burial_provisions_complete()) {
         return 0;
     }
 

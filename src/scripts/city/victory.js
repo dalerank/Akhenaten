@@ -13,9 +13,5 @@ city.victory = extend(__city_victory, {
             return true
         }
         return city.victory.houses_of_required_level() >= city.winning.housing_count.goal
-    },
-
-    end_year: __city_victory_end_year,
-    defeat_options: __city_victory_defeat_options,
-    lower_difficulty: __city_victory_lower_difficulty
+    }
 })

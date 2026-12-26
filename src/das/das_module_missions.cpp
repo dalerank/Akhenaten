@@ -3,11 +3,13 @@
 
 #include "city/city.h"
 #include "city/city_kingdome_relations.h"
+#include "core/vfs/vfs.h"
 #include "das/das_types.h"
 #include "das/das_windows.h"
 #include "game/mission.h"
 #include "game/mission_card.h"
 #include "graphics/elements/ui.h"
+#include "io/gamestate/boilerplate.h"
 #include "js/js_register.h"
 #include "scenario/scenario.h"
 #include "window/victory_video.h"
@@ -16,6 +18,12 @@ MAKE_TYPE_FACTORY(Mission, scenario_data_t);
 MAKE_TYPE_FACTORY(Window, ui::widget);
 MAKE_TYPE_FACTORY(MissionCard, mission_card_t);
 MAKE_TYPE_FACTORY(MissionBranch, mission_branch_t);
+
+using win_criteria_set = scenario_data_t::win_criterias_t;
+
+MAKE_TYPE_FACTORY(WinGoal, win_criteria_t);
+MAKE_TYPE_FACTORY(WinYears, scenario_win_criteria_time_t);
+MAKE_TYPE_FACTORY(WinCriteria, win_criteria_set);
 
 namespace {
 
@@ -66,9 +74,10 @@ namespace {
                    : goal == "housing_level" ? criteria.housing_level.target()
                                              : 0;
         }
-        static int32_t years(const scenario_win_criteria_time_t& limit) { return limit.enabled ? limit.years : -1; }
-        static int32_t survival_years() { return years(scenario().win_criteria.survival_time); }
-        static int32_t time_limit_years() { return years(scenario().win_criteria.time_limit); }
+        static const win_criteria_set& win_criteria() { return scenario().win_criteria; }
+        static bool goal_enabled(const win_criteria_t& goal) { return goal.enabled; }
+        static bool years_enabled(const scenario_win_criteria_time_t& limit) { return limit.enabled; }
+        static bool map_file_exists(const char* name) { return name && *name && vfs::file_exists(fullpath_maps(name)); }
         static int32_t map_width() { return scenario().map.width; }
 
         static void keep_savings(int32_t amount) { city_kingdome().campaign_carry_personal_savings = amount; }
@@ -97,6 +106,36 @@ namespace das {
     struct MissionBranchAnnotation : ManagedStructureAnnotation<mission_branch_t, false, false> {
         MissionBranchAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("MissionBranch", ml) {
             addField<DAS_BIND_MANAGED_FIELD(id)>("id", "id");
+        }
+    };
+
+    struct WinGoalAnnotation : ManagedStructureAnnotation<win_criteria_t, false, false> {
+        WinGoalAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("WinGoal", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(goal)>("goal", "goal");
+            addProperty<DAS_BIND_MANAGED_PROP(target)>("target", "target");
+        }
+    };
+
+    struct WinYearsAnnotation : ManagedStructureAnnotation<scenario_win_criteria_time_t, false, false> {
+        WinYearsAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("WinYears", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(years)>("years", "years");
+        }
+    };
+
+    struct WinCriteriaAnnotation : ManagedStructureAnnotation<win_criteria_set, false, false> {
+        WinCriteriaAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("WinCriteria", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(population)>("population", "population");
+            addField<DAS_BIND_MANAGED_FIELD(culture)>("culture", "culture");
+            addField<DAS_BIND_MANAGED_FIELD(prosperity)>("prosperity", "prosperity");
+            addField<DAS_BIND_MANAGED_FIELD(monuments)>("monuments", "monuments");
+            addField<DAS_BIND_MANAGED_FIELD(kingdom)>("kingdom", "kingdom");
+            addField<DAS_BIND_MANAGED_FIELD(housing_count)>("housing_count", "housing_count");
+            addField<DAS_BIND_MANAGED_FIELD(housing_level)>("housing_level", "housing_level");
+            addField<DAS_BIND_MANAGED_FIELD(time_limit)>("time_limit", "time_limit");
+            addField<DAS_BIND_MANAGED_FIELD(survival_time)>("survival_time", "survival_time");
+            addField<DAS_BIND_MANAGED_FIELD(milestone25_year)>("milestone25_year", "milestone25_year");
+            addField<DAS_BIND_MANAGED_FIELD(milestone50_year)>("milestone50_year", "milestone50_year");
+            addField<DAS_BIND_MANAGED_FIELD(milestone75_year)>("milestone75_year", "milestone75_year");
         }
     };
 
@@ -143,8 +182,14 @@ void das_bind_missions(das::Module& module, das::ModuleLibrary& lib) {
       {"mission", "context", "at"});
     add_mission_call<DAS_BIND_FUN(B::goal_hint)>(module, lib, "mission_goal_hint", {"id", "context", "at"}, action);
     add_mission_call<DAS_BIND_FUN(B::mission_goal)>(module, lib, "mission_goal", {"name"});
-    add_mission_call<DAS_BIND_FUN(B::survival_years)>(module, lib, "mission_survival_years", {});
-    add_mission_call<DAS_BIND_FUN(B::time_limit_years)>(module, lib, "mission_time_limit_years", {});
+    module.addAnnotation(new WinGoalAnnotation(lib));
+    module.addAnnotation(new WinYearsAnnotation(lib));
+    module.addAnnotation(new WinCriteriaAnnotation(lib));
+    addExtern<DAS_BIND_FUN(B::win_criteria), SimNode_ExtFuncCallRef>(module, lib, "win_criteria", read,
+      "B::win_criteria");
+    add_mission_call<DAS_BIND_FUN(B::goal_enabled)>(module, lib, ".`enabled", {"goal"});
+    add_mission_call<DAS_BIND_FUN(B::years_enabled)>(module, lib, ".`enabled", {"limit"});
+    add_mission_call<DAS_BIND_FUN(B::map_file_exists)>(module, lib, "map_file_exists", {"name"});
     add_mission_call<DAS_BIND_FUN(B::map_width)>(module, lib, "mission_map_width", {});
 
     add_mission_call<DAS_BIND_FUN(B::keep_savings)>(module, lib, "keep_savings_for_campaign", {"amount"}, action);

@@ -34,7 +34,6 @@ public:
     // force_ignore_road: tests may skip the road-access gate.
     static int try_spawn_all(bool force_ignore_road = false);
 
-    static bool city_burial_provisions_complete();
     static bool is_burial_tomb(building &b);
     static bool tomb_needs_funeral(building &b);
     static bool tomb_has_active_funeral(building_id tomb_id);

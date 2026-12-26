@@ -180,7 +180,7 @@ int __city_housing_type_count_at(int index) {
 ANK_FUNCTION_1(__city_housing_type_count_at)
 
 int __city_count_houses_at_least(int min_level) {
-    return city_count_houses_at_least(min_level);
+    return city_population().houses_at_least(min_level);
 }
 ANK_FUNCTION_1(__city_count_houses_at_least)
 
@@ -469,11 +469,6 @@ void __city_victory_reset() {
 }
 ANK_FUNCTION(__city_victory_reset)
 
-int __city_victory_determine_state() {
-    return city_victory().determine_state();
-}
-ANK_FUNCTION(__city_victory_determine_state)
-
 void __city_victory_set_goal(xstring name, bool met) {
     city_victory().set_script_goal(name, met);
 }
@@ -500,31 +495,6 @@ bool __city_victory_goal_met(int index) {
     return index >= 0 && index < (int)goals.size() && goals[index].met;
 }
 ANK_FUNCTION_1(__city_victory_goal_met)
-
-void __city_victory_lost_cleanup() {
-    city_victory().lost_cleanup();
-}
-ANK_FUNCTION(__city_victory_lost_cleanup)
-
-int __city_victory_defeat_options() {
-    return city_victory().defeat_options();
-}
-ANK_FUNCTION(__city_victory_defeat_options)
-
-void __city_victory_lower_difficulty() {
-    city_victory().lower_difficulty();
-}
-ANK_FUNCTION(__city_victory_lower_difficulty)
-
-int __city_victory_end_year() {
-    return city_victory_end_year();
-}
-ANK_FUNCTION(__city_victory_end_year)
-
-int __city_victory_score(int months, int monument_weight) {
-    return city_victory_score(months, monument_weight);
-}
-ANK_FUNCTION_2(__city_victory_score)
 
 void js_register_city_objects(js_State *J) {
 }

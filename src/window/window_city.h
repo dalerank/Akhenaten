@@ -18,7 +18,7 @@ struct window_city : public autoconfig_window_t<window_city> {
 
     static window_city &instance();
     static void show();
-    void draw_paused_panel();
+    void draw_panels();
     void draw_all();
 
 private:
@@ -37,5 +37,4 @@ bool is_in_construction_buttons_region(vec2i pt);
 void window_city_draw_all();
 void window_city_draw_panels();
 void window_city_draw();
-void window_city_draw_time_left_panel();
 void window_city_show();

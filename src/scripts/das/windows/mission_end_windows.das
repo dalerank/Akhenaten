@@ -4,6 +4,7 @@ require window_base
 require strings
 require game/city/mission_flow
 require game/city/monument_rating
+require game/city/victory
 
 let END_ART = 18
 let WON_WIDTH = 38
@@ -14,8 +15,6 @@ let CUSTOM_VICTORY_TEXT = 53
 let SCORE_TEXTS = 148
 let LOST_TEXTS = 62
 let VICTORY_VIDEO = "gameopt_victory_video"
-let DEFEAT_NEW_GAME = 1
-let DEFEAT_LOWER_DIFFICULTY = 3
 let RECORD_TEXTS = fixed_array(0, 10, 11, 12, 13, 14, 16)
 let DIFFICULTY_NAMES = fixed_array("very_easy", "easy", "normal", "hard", "very_hard")
 
@@ -130,7 +129,7 @@ function months_to_victory() : int {
 }
 
 function victory_score() : int {
-    return city_victory_score(months_to_victory(), finished_monuments_weight())
+    return city_score(months_to_victory(), finished_monuments_weight())
 }
 
 function finished_monument_names() : string {
@@ -170,20 +169,20 @@ struct WindowMissionLost : WindowBase {
         speech_stop()
         play_speech("Wavs/FANFARE2.WAV")
 
-        let defeat_options = city_victory_defeat_options()
-        let lower = defeat_options == DEFEAT_LOWER_DIFFICULTY
+        let choice = defeat_choice()
+        let lower = choice == DefeatChoice.lower_difficulty
         w.title.text = loc(LOST_TEXTS, lower ? 38 : 1)
         w.warning_text.text = loc(LOST_TEXTS, lower ? 39 : 16)
         w.lower_difficulty.enabled = lower
         w.new_game.pos = int2(lower ? 208 : 64, 215)
-        w.new_game.size = int2(px(defeat_options == DEFEAT_NEW_GAME ? 26 : 9), 20)
-        w.replay_mission.enabled = defeat_options != DEFEAT_NEW_GAME
+        w.new_game.size = int2(px(choice == DefeatChoice.new_game ? 26 : 9), 20)
+        w.replay_mission.enabled = choice != DefeatChoice.new_game
         w.replay_mission.pos = int2(lower ? 384 : 352, 215)
-        log_marker("mission_lost_options:{defeat_options}")
+        log_marker("mission_lost_options:{int(choice)}")
     }
 
     function on_lower_difficulty() {
-        city_victory_lower_difficulty()
+        lower_difficulty()
         log_marker("mission_lost_lower_difficulty:{game_difficulty()}")
         ui_window_city_show()
     }

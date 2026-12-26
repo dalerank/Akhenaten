@@ -96,7 +96,6 @@ namespace {
         static city_victory_t& victory() { return city_victory(); }
         static e_victory_state victory_state(const city_victory_t& v) { return v.state; }
         static void victory_set_state(city_victory_t& v, e_victory_state value) { v.state = value; }
-        static e_victory_state victory_determine_state(city_victory_t& v) { return v.determine_state(); }
     };
 
 } // namespace
@@ -112,6 +111,8 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(force_win)>("force_win", "force_win");
             addField<DAS_BIND_MANAGED_FIELD(force_lost)>("force_lost", "force_lost");
             addField<DAS_BIND_MANAGED_FIELD(lost_by_population)>("lost_by_population", "lost_by_population");
+            addField<DAS_BIND_MANAGED_FIELD(lost_can_replay)>("lost_can_replay", "lost_can_replay");
+            addProperty<DAS_BIND_MANAGED_PROP(script_goals_met)>("script_goals_met", "script_goals_met");
         }
     };
 
@@ -241,9 +242,6 @@ void das_bind_console(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(C::victory), SimNode_ExtFuncCallRef>(module, lib, "city_victory",
       SideEffects::accessExternal, "C::victory");
     addExtern<DAS_BIND_FUN(C::victory_state)>(module, lib, ".`state", SideEffects::accessExternal, "C::victory_state")
-      ->args({"v"});
-    addExtern<DAS_BIND_FUN(C::victory_determine_state)>(module, lib, "determine_state",
-      SideEffects::modifyArgumentAndExternal, "C::victory_determine_state")
       ->args({"v"});
     addExtern<DAS_BIND_FUN(C::victory_set_state)>(module, lib, ".`state`clone", SideEffects::modifyArgument,
       "C::victory_set_state")

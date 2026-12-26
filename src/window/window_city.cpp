@@ -8,7 +8,6 @@
 #include "city/city_message.h"
 #include "game/game_events.h"
 #include "city/city.h"
-#include "city/city_victory.h"
 #include "window/window_warnings.h"
 #include "core/profiler.h"
 #include "graphics/render_stats.h"
@@ -25,7 +24,6 @@
 #include "graphics/view/lookup.h"
 #include "grid/grid.h"
 #include "scenario/scenario.h"
-#include "scenario/criteria.h"
 #include "scenario/invasion_auto_resolve.h"
 #include "widget/top_menu.h"
 #include "widget/widget_sidebar.h"
@@ -123,37 +121,8 @@ void window_city::draw_background(int flags) {
     autoconfig_window::draw_background(flags);
 }
 
-void window_city::draw_paused_panel() {
+void window_city::draw_panels() {
     ui::dispatch_autoconfig_es_event(&window_city::instance(), __func__, {});
-}
-
-void window_city_draw_time_left_panel() {
-    if (scenario().win_criteria.time_limit.enabled && !scenario().has_won) {
-        const int end_year = city_victory_end_year();
-        int years;
-        if (end_year <= simtime().year + 1) {
-            years = 0;
-        } else {
-            years = end_year - simtime().year - 1;
-        }
-        int total_months = 12 - simtime().month + simulation_time_t::months_in_year * years;
-        ui::draw::small_panel(vec2i{1, 25}, 15, 1, COLOR_MASK_NONE);
-        const int width = ui::text_abs(ui::str(6, 2), {6, 29}, FONT_NORMAL_BLACK_ON_LIGHT);
-        ui::number_abs(total_months, '@', " ", {6 + width, 29}, FONT_NORMAL_BLACK_ON_LIGHT);
-        //        city_view_dirty = 1;
-    } else if (scenario().win_criteria.survival_time.enabled && !scenario().has_won) {
-        int years;
-        if (scenario_criteria().max_year() <= simtime().year + 1) {
-            years = 0;
-        } else {
-            years = scenario_criteria().max_year() - simtime().year - 1;
-        }
-        int total_months
-          = simulation_time_t::months_in_year - simtime().month + simulation_time_t::months_in_year * years;
-        ui::draw::small_panel(vec2i{1, 25}, 15, 1, COLOR_MASK_NONE);
-        const int width = ui::text_abs(ui::str(6, 3), {6, 29}, FONT_NORMAL_BLACK_ON_LIGHT);
-        ui::number_abs(total_months, '@', " ", {6 + width, 29}, FONT_NORMAL_BLACK_ON_LIGHT);
-    }
 }
 
 void window_city::draw_construction_buttons() {
@@ -301,8 +270,7 @@ void window_city::draw_foreground(UiFlags flags) {
     ui::dispatch_autoconfig_es_event(this, __func__, {});
 
     if (window_is_city_view()) {
-        draw_paused_panel();
-        window_city_draw_time_left_panel();
+        draw_panels();
         draw_construction_buttons();
         figure_follow().draw_panel();
     }

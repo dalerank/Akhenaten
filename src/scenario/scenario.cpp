@@ -101,6 +101,11 @@ int scenario_data_t::rescue_loan() const {
     return difficulty.loan_money(finance.rescue_loan);
 }
 
+bool scenario_data_t::burial_provisions_complete() const {
+    return std::all_of(std::begin(monuments.burial_provisions) + RESOURCES_MIN, std::end(monuments.burial_provisions),
+      [](const auto& goods) { return goods.dispatched >= goods.required; });
+}
+
 int scenario_data_t::debt_interest() const {
     const int rate = meta.debt_interest.get();
     if (rate > 0) {

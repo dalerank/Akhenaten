@@ -355,6 +355,11 @@ int city_population_t::total_housing_buildings() const {
     return total;
 }
 
+int city_population_t::houses_at_least(int min_level) const {
+    const int first = std::clamp<int>(min_level, HOUSE_CRUDE_HUT, HOUSE_LEVEL_MAX);
+    return std::accumulate(housing_type_counts.begin() + first, housing_type_counts.end(), 0);
+}
+
 int city_population_t::death_percentage(int health, int decennium) const {
     int percentage = 0;
     for (const auto& row : city_population_rules.deaths_per_health) {

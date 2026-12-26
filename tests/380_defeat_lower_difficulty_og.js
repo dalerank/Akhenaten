@@ -42,8 +42,8 @@ function test380_restore() {
 
 // Loses by time at the current difficulty through the real outcome handler and opens the defeat window.
 function test380_lose_by_time() {
-    game.simtime.year = city.victory.end_year()
-    city.victory.state = __city_victory_determine_state()
+    game.simtime.year = __das_call('city_end_year')
+    city.victory.state = __das_call('mission_state')
     if (city.victory.state != -1 || city.victory.lost_by_population) {
         return false
     }
@@ -80,8 +80,8 @@ function run_test() {
 
     test380_set_difficulty(2)
     city.mission.fired_message_shown = false
-    if (city.victory.end_year() != max_year) {
-        return test380_fail('normal end year ' + city.victory.end_year() + ' want ' + max_year)
+    if (__das_call('city_end_year') != max_year) {
+        return test380_fail('normal end year ' + __das_call('city_end_year') + ' want ' + max_year)
     }
     if (!test380_lose_by_time()) {
         return test380_fail('normal: not lost by time, state ' + city.victory.state)
@@ -91,18 +91,18 @@ function run_test() {
     }
     city.victory.lost_can_replay = true
     __test_pump_frames(6)
-    if (city.victory.defeat_options() != TEST380_LOWER_DIFFICULTY
+    if (__das_call('defeat_choice') != TEST380_LOWER_DIFFICULTY
         || !__test_find_inlog('[test-marker] mission_lost_options:3')) {
-        return test380_fail('normal: lower difficulty not offered, options ' + city.victory.defeat_options())
+        return test380_fail('normal: lower difficulty not offered, options ' + __das_call('defeat_choice'))
     }
     __log_marker('defeat_normal_lower_offered')
 
     emit window_mission_lost.lower_difficulty{ value: 0 }
     __test_pump_frames(2)
-    if (game.difficulty != 1 || city.victory.end_year() != max_year + 2) {
-        return test380_fail('lower: difficulty ' + game.difficulty + ' end ' + city.victory.end_year())
+    if (game.difficulty != 1 || __das_call('city_end_year') != max_year + 2) {
+        return test380_fail('lower: difficulty ' + game.difficulty + ' end ' + __das_call('city_end_year'))
     }
-    if (__city_victory_determine_state() != 0) {
+    if (__das_call('mission_state') != 0) {
         return test380_fail('lower: the city does not go on')
     }
     __log_marker('defeat_lower_to_easy_ok')
@@ -112,34 +112,34 @@ function run_test() {
     }
     city.victory.lost_can_replay = true
     __test_pump_frames(6)
-    if (city.victory.defeat_options() != TEST380_LOWER_DIFFICULTY) {
-        return test380_fail('easy: options ' + city.victory.defeat_options())
+    if (__das_call('defeat_choice') != TEST380_LOWER_DIFFICULTY) {
+        return test380_fail('easy: options ' + __das_call('defeat_choice'))
     }
     emit window_mission_lost.lower_difficulty{ value: 0 }
     __test_pump_frames(2)
-    if (game.difficulty != 0 || city.victory.end_year() != max_year + 7) {
-        return test380_fail('easy lower: difficulty ' + game.difficulty + ' end ' + city.victory.end_year())
+    if (game.difficulty != 0 || __das_call('city_end_year') != max_year + 7) {
+        return test380_fail('easy lower: difficulty ' + game.difficulty + ' end ' + __das_call('city_end_year'))
     }
     __log_marker('defeat_lower_to_very_easy_ok')
 
-    game.simtime.year = city.victory.end_year()
-    city.victory.state = __city_victory_determine_state()
+    game.simtime.year = __das_call('city_end_year')
+    city.victory.state = __das_call('mission_state')
     if (city.victory.state != -1 || !__das_call("defeat_shows_popup")) {
         return test380_fail('very easy: the defeat popup is not due')
     }
     city.victory.lost_by_population = false
     city.victory.lost_can_replay = true
-    if (city.victory.defeat_options() != TEST380_REPLAY) {
-        return test380_fail('very easy: options ' + city.victory.defeat_options())
+    if (__das_call('defeat_choice') != TEST380_REPLAY) {
+        return test380_fail('very easy: options ' + __das_call('defeat_choice'))
     }
     city.victory.lost_can_replay = false
-    if (city.victory.defeat_options() != TEST380_NEW_GAME) {
-        return test380_fail('very easy without replay: options ' + city.victory.defeat_options())
+    if (__das_call('defeat_choice') != TEST380_NEW_GAME) {
+        return test380_fail('very easy without replay: options ' + __das_call('defeat_choice'))
     }
     __log_marker('defeat_very_easy_replay_ok')
 
     test380_set_difficulty(3)
-    city.victory.lower_difficulty()
+    __das_call('lower_difficulty')
     if (game.difficulty != 1) {
         return test380_fail('hard lowers to ' + game.difficulty)
     }

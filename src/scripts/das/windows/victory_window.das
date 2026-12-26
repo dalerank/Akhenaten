@@ -1,6 +1,7 @@
 module victory_window
 
 require window_base
+require game/city/victory
 
 let CONTINUE_SHORT_MONTHS = 24
 let CONTINUE_LONG_MONTHS = 60

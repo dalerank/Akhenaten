@@ -94,13 +94,7 @@ int __scenario_burial_provisions_remaining(int resource) {
 ANK_FUNCTION_1(__scenario_burial_provisions_remaining)
 
 bool __scenario_burial_provisions_complete() {
-    for (int r = RESOURCES_MIN; r < RESOURCES_MAX; r++) {
-        const auto& bp = scenario().monuments.burial_provisions[r];
-        if (bp.dispatched < bp.required) {
-            return false;
-        }
-    }
-    return true;
+    return scenario().burial_provisions_complete();
 }
 ANK_FUNCTION(__scenario_burial_provisions_complete)
 

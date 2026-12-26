@@ -72,7 +72,6 @@ namespace {
             city_local_cults().planned_cult = (uint8_t)cult;
         }
 
-        static bool time_limit_on() { return scenario().win_criteria.time_limit.enabled; }
         static int32_t monument_goal(int32_t slot) {
             const auto& monuments = scenario().monuments;
             return slot == 0 ? monuments.first : slot == 1 ? monuments.second : slot == 2 ? monuments.third : 0;
@@ -169,7 +168,6 @@ void das_bind_government(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"theme", "cult"});
 
     add_government_state<DAS_BIND_FUN(B::mission)>(module, lib, "city_mission");
-    addExtern<DAS_BIND_FUN(B::time_limit_on)>(module, lib, "time_limit_on", read, "B::time_limit_on");
     addExtern<DAS_BIND_FUN(B::monument_goal)>(module, lib, "monument_goal", read, "B::monument_goal")->args({"slot"});
     addExtern<DAS_BIND_FUN(B::monument_carried_over)>(module, lib, "monument_carried_over", read,
       "B::monument_carried_over")

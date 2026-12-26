@@ -796,6 +796,8 @@ void ui::panel(vec2i pos, vec2i size, UiFlags flags) {
         ui::draw::outer_panel(offset + pos, size);
     } else if (!!(flags & UiFlags_PanelInner)) {
         ui::draw::inner_panel(offset + pos, size);
+    } else if (!!(flags & UiFlags_PanelSmall)) {
+        ui::draw::small_panel(offset + pos, size.x, size.y, COLOR_MASK_NONE);
     }
 }
 

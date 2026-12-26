@@ -52,10 +52,11 @@ function time_limit_text() : string {
     if (city().open_play) {
         return ""
     }
-    if (mission_survival_years() >= 0) {
-        return "{loc(MAP_TEXTS, 55)}:{months_text(mission_survival_years() * 12)}"
+    let win & = unsafe(win_criteria())
+    if (win.survival_time.enabled) {
+        return "{loc(MAP_TEXTS, 55)}:{months_text(win.survival_time.years * 12)}"
     }
-    return mission_time_limit_years() >= 0 ? "{loc(MAP_TEXTS, 54)}:{months_text(mission_time_limit_years() * 12)}" : ""
+    return win.time_limit.enabled ? "{loc(MAP_TEXTS, 54)}:{months_text(win.time_limit.years * 12)}" : ""
 }
 
 function monument_goal_lines() : string {

@@ -1,9 +1,11 @@
 module window_city
 
 require window_base
+require game/city/victory
 
 let QUICKSAVE_FILE = "quicksave.svx"
 let PAUSE_PANEL = int2(28, 3)
+let TIME_TEXTS = 6
 
 [window(kind=hud, name=window_city)]
 struct WindowCity : WindowBase {
@@ -21,7 +23,25 @@ struct WindowCity : WindowBase {
         }
     }
 
-    function on_draw_paused_panel() {
+    function on_draw_panels() {
+        self.draw_paused()
+        self.draw_time_left()
+    }
+
+    function draw_time_left() {
+        let limit = win_criteria().time_limit.enabled
+        if (mission().has_won != 0 || !(limit || win_criteria().survival_time.enabled)) {
+            return
+        }
+        let font = int(Font.normal_black_on_light)
+        let text = loc(TIME_TEXTS, limit ? 2 : 3)
+        let months = 12 - city().month + 12 * max(city_end_year() - city().year - 1, 0)
+        ui_panel(int2(1, 25), int2(15, 1), UI_PANEL_SMALL)
+        ui_text_abs(text, int2(6, 29), font)
+        ui_text_abs("@{months} ", int2(6 + ui_text_width(text, font), 29), font)
+    }
+
+    function draw_paused() {
         if (!game_paused()) {
             return
         }

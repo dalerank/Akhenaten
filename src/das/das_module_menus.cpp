@@ -4,7 +4,6 @@
 #include "city/campaign_carry.h"
 #include "city/city_kingdome_relations.h"
 #include "city/city_message.h"
-#include "city/city_victory.h"
 #include "das/das_types.h"
 #include "game/game_config.h"
 #include "game/session.h"
@@ -29,8 +28,6 @@ namespace {
         static scenario_data_t& mission() { return scenario(); }
         static e_scenario_mode mission_mode(const scenario_data_t& m) { return m.scmode; }
         static void set_mission_mode(scenario_data_t& m, e_scenario_mode mode) { m.scmode = mode; }
-
-        static void continue_governing(int32_t months) { city_victory().continue_governing(months); }
 
         static void clear_campaign_carry() {
             city_kingdome().campaign_carry_personal_savings = 0;
@@ -120,7 +117,6 @@ void das_bind_menus(das::Module& module, das::ModuleLibrary& lib) {
     add_menu_call<DAS_BIND_FUN(B::mission_mode)>(module, lib, ".`mode", {"m"}, read);
     add_menu_call<DAS_BIND_FUN(B::set_mission_mode)>(module, lib, ".`mode`clone", {"m", "mode"},
       SideEffects::modifyArgument);
-    add_menu_call<DAS_BIND_FUN(B::continue_governing)>(module, lib, "continue_governing", {"months"}, action);
     add_menu_call<DAS_BIND_FUN(B::clear_campaign_carry)>(module, lib, "forget_previous_mission", {}, action);
     add_menu_call<DAS_BIND_FUN(B::option_text)>(module, lib, "game_option_text", {"name", "context", "at"}, read);
     add_menu_call<DAS_BIND_FUN(B::set_option_text)>(module, lib, "set_game_option_text", {"name", "text"}, action);

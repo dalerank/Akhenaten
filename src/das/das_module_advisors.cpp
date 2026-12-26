@@ -43,6 +43,7 @@ struct das_finance_view {
     int32_t grain_wages_last_year() const { return city_finance().wages_grain_deben_last_year; }
     int32_t tribute_unpaid_years() const { return city_finance().tribute_not_paid_total_years; }
     bool tribute_unpaid_last_year() const { return city_finance().tribute_not_paid_last_year; }
+    int32_t cheated_money() const { return city_finance().cheated_money; }
 };
 
 struct das_labor_view {
@@ -55,6 +56,7 @@ struct das_labor_view {
 
 struct das_population_view {
     int32_t current() const { return city_population().current; }
+    int32_t highest_ever() const { return city_population().highest_ever; }
     int32_t in_manors() const { return city_population().people_in_manors; }
     int32_t in_shanties() const { return city_population().people_in_shanties; }
     int32_t yearly_births() const { return city_population().yearly_births; }
@@ -91,6 +93,7 @@ struct das_army_view {
     int32_t rioters() const { return city_figures().rioters; }
     int32_t battalions() const { return city_military().total_batalions; }
     int32_t soldiers() const { return city_military().total_soldiers; }
+    int32_t soldier_figures() const { return city_figures().soldiers; }
     int32_t battalions_in_service() const { return city_military().kingdome_service_batalions; }
     int32_t months_until_battle() const { return distant_battles().battle.months_until_battle; }
     int32_t months_to_travel_forth() const { return distant_battles().battle.egyptian_months_to_travel_forth; }
@@ -318,6 +321,7 @@ namespace das {
             DAS_VIEW_PROP(grain_wages_last_year);
             DAS_VIEW_PROP(tribute_unpaid_years);
             DAS_VIEW_PROP(tribute_unpaid_last_year);
+            DAS_VIEW_PROP(cheated_money);
         }
     };
 
@@ -342,6 +346,7 @@ namespace das {
     struct PopulationAnnotation : ManagedStructureAnnotation<das_population_view, false, false> {
         PopulationAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("Population", ml) {
             DAS_VIEW_PROP(current);
+            DAS_VIEW_PROP(highest_ever);
             DAS_VIEW_PROP(in_manors);
             DAS_VIEW_PROP(in_shanties);
             DAS_VIEW_PROP(yearly_births);
@@ -407,6 +412,7 @@ namespace das {
             DAS_VIEW_PROP(rioters);
             DAS_VIEW_PROP(battalions);
             DAS_VIEW_PROP(soldiers);
+            DAS_VIEW_PROP(soldier_figures);
             DAS_VIEW_PROP(battalions_in_service);
             DAS_VIEW_PROP(months_until_battle);
             DAS_VIEW_PROP(months_to_travel_forth);

@@ -98,7 +98,7 @@ function run_test() {
     var want = (weight / (months * months * 0.00015625)) * (weight * 20.0) + ratings * (city.population * 0.002)
     want = (want + city.finance.treasury / (months * 0.03333333333333333)) * ((game.difficulty + 1.0) * 0.3333333333333333)
     want = want < 0 ? Math.ceil(want) : Math.floor(want)
-    var got = __city_victory_score(months, weight)
+    var got = __das_call('city_score', months, weight)
     if (got != want) {
         return test382_fail('score ' + got + ' want ' + want)
     }

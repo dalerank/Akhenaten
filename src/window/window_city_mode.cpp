@@ -90,8 +90,7 @@ void window_city_mode::draw_foreground(int) {
             widget_sidebar_city_draw_foreground();
         }
     }
-    window_city::instance().draw_paused_panel();
-    window_city_draw_time_left_panel();
+    window_city::instance().draw_panels();
     figure_follow().draw_panel();
 }
 

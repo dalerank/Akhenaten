@@ -424,6 +424,7 @@ struct scenario_data_t {
 
     int startup_funds() const;
     int rescue_loan() const;
+    bool burial_provisions_complete() const;
     int debt_interest() const; // annual % for current difficulty
     int city_tax_percentage() const;
 
