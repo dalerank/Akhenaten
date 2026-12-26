@@ -1029,7 +1029,7 @@ int monument_pyramid_figure::claim_next_part(figure_id fid, int set_height, int 
           = pyramid_engine().uses_block_engine(head) ? pyramid_engine().needs_main_material(*ps, style) : true;
         switch (style) {
         case PYRAMID_STYLE_MASTABA:
-        case PYRAMID_STYLE_TRUE:
+        case PYRAMID_STYLE_TRUE_PYRAMID:
         case PYRAMID_STYLE_STEPPED:
         case PYRAMID_STYLE_BENT:
             break;

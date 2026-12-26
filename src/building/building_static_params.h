@@ -71,7 +71,7 @@ struct building_static_params {
     int_dcy fire_risk;
     int_dcy damage_risk;
     uint8_t max_walkers;
-    int8_t guild_worker_terrain = TERRAIN_USAGE_PREFER_ROADS;
+    e_terrain_usage guild_worker_terrain = TERRAIN_USAGE_PREFER_ROADS;
 
     building_planner_update_rule planner_update_rule;
     building_planner_need_rule needs;

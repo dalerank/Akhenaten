@@ -233,7 +233,7 @@ int building_monument::phase_worker_count(int ph_id, e_figure_type type) const {
     }
     int total = 0;
     for (const auto &w : cfg.phases[ph_id].workers) {
-        if (w.type == type) {
+        if (w.figure == type) {
             total += w.count;
         }
     }

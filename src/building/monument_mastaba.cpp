@@ -111,15 +111,18 @@ int building_mastaba::layout_index(building* part) {
     return get_params(part->type).layout_part_at(offset);
 }
 
-void building_small_mastaba::static_params::archive_load(archive /*arch*/) {
+void building_small_mastaba::static_params::script_loaded() {
+    building_static_params::script_loaded();
     finalize_construction(BUILDING_SMALL_MASTABA);
 }
 
-void building_medium_mastaba::static_params::archive_load(archive /*arch*/) {
+void building_medium_mastaba::static_params::script_loaded() {
+    building_static_params::script_loaded();
     finalize_construction(BUILDING_MEDIUM_MASTABA);
 }
 
-void building_large_mastaba::static_params::archive_load(archive /*arch*/) {
+void building_large_mastaba::static_params::script_loaded() {
+    building_static_params::script_loaded();
     finalize_construction(BUILDING_LARGE_MASTABA);
 }
 
@@ -456,7 +459,7 @@ void building_mastaba::on_place(int orientation, int variant) {
             continue;
         }
 
-        part.b = city_buildings().create(part.type, tile().shifted(part.offset), 0);
+        part.b = city_buildings().create(part.part_type, tile().shifted(part.offset), 0);
         // Part JS configs historically omitted building_size; force 2Ã—2 like the main piece.
         if (part.b->size <= 0) {
             part.b->size = base.size > 0 ? base.size : 2;

@@ -271,7 +271,8 @@ bool keeps_front_tile_image(int part, int row, int col) {
 
 } // namespace
 
-void building_alexandria_library::static_params::archive_load(archive /*arch*/) {
+void building_alexandria_library::static_params::script_loaded() {
+    building_static_params::script_loaded();
     g_monument_alexandria_library.btype = BUILDING_ALEXANDRIA_LIBRARY;
     g_monument_alexandria_library.phases.clear();
     // Keep 0..COMPLETE so set_phase(n) is not collapsed to FINISHED.

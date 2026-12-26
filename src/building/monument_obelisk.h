@@ -80,7 +80,8 @@ class building_small_obelisk : public building_obelisk {
 public:
     BUILDING_METAINFO(BUILDING_SMALL_OBELISK, building_small_obelisk, building_obelisk)
     struct static_params : public building_obelisk::static_params {
-        void archive_load(archive arch);
+        void script_loaded();
+        void archive_load(archive arch) { script_loaded(); }
     } BUILDING_STATIC_DATA_T;
     virtual const monument &config() const override;
 };
@@ -90,7 +91,8 @@ class building_large_obelisk : public building_obelisk {
 public:
     BUILDING_METAINFO(BUILDING_LARGE_OBELISK, building_large_obelisk, building_obelisk)
     struct static_params : public building_obelisk::static_params {
-        void archive_load(archive arch);
+        void script_loaded();
+        void archive_load(archive arch) { script_loaded(); }
     } BUILDING_STATIC_DATA_T;
     virtual const monument &config() const override;
 };

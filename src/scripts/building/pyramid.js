@@ -20,11 +20,6 @@ building_small_stepped_pyramid {
       ground_phase_0 { path:"stepped_pyramid/pyramid_phase_one_00013" }
       basement { path:"stepped_pyramid/pyramid_phase_one_00058" }
       enter { path:"pharaoh_general/plazatiles_00064"}
-      stair_0_2 { path:"stepped_pyramid/stepped_pyramid_00112" }
-      stair_0_4 { path:"stepped_pyramid/stepped_pyramid_00110" }
-      stair_0_4_corner { path:"stepped_pyramid/stepped_pyramid_00122" }
-      stair_0_5 { path:"stepped_pyramid/stepped_pyramid_00114" }
-      stair_0_6 { path:"stepped_pyramid/stepped_pyramid_00115" }
     }
     building_size : 2
     info_title_id [198, 8]
@@ -160,11 +155,6 @@ building_small_stepped_pyramid {
       ground_phase_0 { path:"stepped_pyramid/pyramid_phase_one_00013" }
       basement { path:"stepped_pyramid/pyramid_phase_one_00058" }
       enter { path:"pharaoh_general/plazatiles_00064"}
-      stair_0_2 { path:"stepped_pyramid/stepped_pyramid_00112" }
-      stair_0_4 { path:"stepped_pyramid/stepped_pyramid_00110" }
-      stair_0_4_corner { path:"stepped_pyramid/stepped_pyramid_00122" }
-      stair_0_5 { path:"stepped_pyramid/stepped_pyramid_00114" }
-      stair_0_6 { path:"stepped_pyramid/stepped_pyramid_00115" }
     }
     building_size : 2
     info_title_id [198, 9]
@@ -461,11 +451,6 @@ building_small_stepped_pyramid {
       ground_phase_0 { path:"stepped_pyramid/pyramid_phase_one_00013" }
       basement { path:"stepped_pyramid/pyramid_phase_one_00058" }
       enter { path:"pharaoh_general/plazatiles_00064"}
-      stair_0_2 { path:"stepped_pyramid/stepped_pyramid_00112" }
-      stair_0_4 { path:"stepped_pyramid/stepped_pyramid_00110" }
-      stair_0_4_corner { path:"stepped_pyramid/stepped_pyramid_00122" }
-      stair_0_5 { path:"stepped_pyramid/stepped_pyramid_00114" }
-      stair_0_6 { path:"stepped_pyramid/stepped_pyramid_00115" }
     }
     building_size : 2
     info_title_id [198, 11]
@@ -775,11 +760,6 @@ building_small_stepped_pyramid {
       ground_phase_0 { path:"stepped_pyramid/pyramid_phase_one_00013" }
       basement { path:"stepped_pyramid/pyramid_phase_one_00058" }
       enter { path:"pharaoh_general/plazatiles_00064"}
-      stair_0_2 { path:"stepped_pyramid/stepped_pyramid_00112" }
-      stair_0_4 { path:"stepped_pyramid/stepped_pyramid_00110" }
-      stair_0_4_corner { path:"stepped_pyramid/stepped_pyramid_00122" }
-      stair_0_5 { path:"stepped_pyramid/stepped_pyramid_00114" }
-      stair_0_6 { path:"stepped_pyramid/stepped_pyramid_00115" }
     }
     building_size : 2
     info_title_id [198, 12]
@@ -1089,7 +1069,6 @@ building_small_stepped_pyramid {
       half_bricks { path:"bent_pyramid/Bent_pyramid_00112" }
       wall_bricks { path:"bent_pyramid/Bent_pyramid_00005" }
       // Same casing row layout as true: polish at 00049, finished course → 00089.
-      base_polish { path:"bent_pyramid/Bent_pyramid_00103" }
       corner_polish { path:"bent_pyramid/Bent_pyramid_00049" }
       wall_polish { path:"bent_pyramid/Bent_pyramid_00053" }
       base_grounded { path:"bent_pyramid/pyramid_phase_one_00013" }
@@ -1133,12 +1112,6 @@ building_small_stepped_pyramid {
       {first:12, second:13}, {first:14, second:15}
     ]
 
-    stair_0_0_offset : [2, 8]
-    stair_0_1_offset : [4, 8]
-    stair_0_4_offset : [6, 8]
-    stair_0_4_corner_offset : [6, 6]
-    stair_0_5_offset : [6, 5]
-    stair_0_6_offset : [6, 4]
 
     corner_type : BUILDING_SMALL_BENT_PYRAMID_CORNER
     wall_type : BUILDING_SMALL_BENT_PYRAMID_WALL
@@ -1174,7 +1147,6 @@ building_small_stepped_pyramid {
       // OG IMAGE_GROUP_BENT_PYRAMID — half-course rows (6×8), not the Pyramid-shared 1..111.
       half_bricks { path:"bent_pyramid/Bent_pyramid_00112" }
       wall_bricks { path:"bent_pyramid/Bent_pyramid_00005" }
-      base_polish { path:"bent_pyramid/Bent_pyramid_00103" }
       corner_polish { path:"bent_pyramid/Bent_pyramid_00049" }
       wall_polish { path:"bent_pyramid/Bent_pyramid_00053" }
       base_grounded { path:"bent_pyramid/pyramid_phase_one_00013" }
@@ -1189,11 +1161,6 @@ building_small_stepped_pyramid {
       ground_phase_0 { path:"bent_pyramid/pyramid_phase_one_00013" }
       basement { path:"bent_pyramid/pyramid_phase_one_00058" }
       enter { path:"pharaoh_general/plazatiles_00064"}
-      stair_0_2 { path:"bent_pyramid/Bent_pyramid_00112" }
-      stair_0_4 { path:"bent_pyramid/Bent_pyramid_00110" }
-      stair_0_4_corner { path:"bent_pyramid/Bent_pyramid_00122" }
-      stair_0_5 { path:"bent_pyramid/Bent_pyramid_00114" }
-      stair_0_6 { path:"bent_pyramid/Bent_pyramid_00115" }
     }
     building_size : 2
     info_title_id [198, 2]
@@ -1267,7 +1234,6 @@ building_small_stepped_pyramid {
       corner_bricks { path:"Pyramid/Pyramid_00001" }
       wall_bricks { path:"Pyramid/Pyramid_00005" }
       // Rows after the 6 brick courses: OG (11-blocks)*8 for blocks 5..0.
-      base_polish { path:"Pyramid/Pyramid_00103" }
       corner_polish { path:"Pyramid/Pyramid_00049" }
       wall_polish { path:"Pyramid/Pyramid_00053" }
       base_grounded { path:"Pyramid/pyramid_phase_one_00013" }
@@ -1311,12 +1277,6 @@ building_small_stepped_pyramid {
       {first:12, second:13}, {first:14, second:15}
     ]
 
-    stair_0_0_offset : [2, 8]
-    stair_0_1_offset : [4, 8]
-    stair_0_4_offset : [6, 8]
-    stair_0_4_corner_offset : [6, 6]
-    stair_0_5_offset : [6, 5]
-    stair_0_6_offset : [6, 4]
 
     corner_type : BUILDING_SMALL_PYRAMID_CORNER
     wall_type : BUILDING_SMALL_PYRAMID_WALL
@@ -1334,7 +1294,7 @@ building_small_stepped_pyramid {
       { part: 6, ramp1_height: 5 }
       { part: 5, ramp1_height: 6 }
     ]
-    pyramide_type : PYRAMID_STYLE_TRUE
+    pyramide_type : PYRAMID_STYLE_TRUE_PYRAMID
   }
 
   building_small_pyramid_corner = building_small_pyramid
@@ -1351,7 +1311,6 @@ building_small_stepped_pyramid {
       corner_bricks { path:"mudbrick_pyramid/mudbrick_pyramid_00001" }
       wall_bricks { path:"mudbrick_pyramid/mudbrick_pyramid_00005" }
       // Polish casing (same corner/wall offset layout as bricks, pack index +53)
-      base_polish { path:"mudbrick_pyramid/mudbrick_pyramid_00103" }
       corner_polish { path:"mudbrick_pyramid/mudbrick_pyramid_00054" }
       wall_polish { path:"mudbrick_pyramid/mudbrick_pyramid_00058" }
       base_grounded { path:"mudbrick_pyramid/pyramid_phase_one_00013" }
@@ -1395,12 +1354,6 @@ building_small_stepped_pyramid {
       {first:12, second:13}, {first:14, second:15}
     ]
 
-    stair_0_0_offset : [2, 8]
-    stair_0_1_offset : [4, 8]
-    stair_0_4_offset : [6, 8]
-    stair_0_4_corner_offset : [6, 6]
-    stair_0_5_offset : [6, 5]
-    stair_0_6_offset : [6, 4]
 
     corner_type : BUILDING_SMALL_MUDBRICK_PYRAMID_CORNER
     wall_type : BUILDING_SMALL_MUDBRICK_PYRAMID_WALL
@@ -1435,7 +1388,6 @@ building_small_stepped_pyramid {
       base_bricks { path:"mudbrick_pyramid/mudbrick_pyramid_00103" }
       corner_bricks { path:"mudbrick_pyramid/mudbrick_pyramid_00001" }
       wall_bricks { path:"mudbrick_pyramid/mudbrick_pyramid_00005" }
-      base_polish { path:"mudbrick_pyramid/mudbrick_pyramid_00103" }
       corner_polish { path:"mudbrick_pyramid/mudbrick_pyramid_00054" }
       wall_polish { path:"mudbrick_pyramid/mudbrick_pyramid_00058" }
       base_grounded { path:"mudbrick_pyramid/pyramid_phase_one_00013" }
@@ -1642,7 +1594,6 @@ building_small_stepped_pyramid {
       base_bricks { path:"mudbrick_pyramid/mudbrick_pyramid_00103" }
       corner_bricks { path:"mudbrick_pyramid/mudbrick_pyramid_00001" }
       wall_bricks { path:"mudbrick_pyramid/mudbrick_pyramid_00005" }
-      base_polish { path:"mudbrick_pyramid/mudbrick_pyramid_00103" }
       corner_polish { path:"mudbrick_pyramid/mudbrick_pyramid_00054" }
       wall_polish { path:"mudbrick_pyramid/mudbrick_pyramid_00058" }
       base_grounded { path:"mudbrick_pyramid/pyramid_phase_one_00013" }
@@ -1859,7 +1810,6 @@ building_small_stepped_pyramid {
       base_bricks { path:"mudbrick_pyramid/mudbrick_pyramid_00103" }
       corner_bricks { path:"mudbrick_pyramid/mudbrick_pyramid_00001" }
       wall_bricks { path:"mudbrick_pyramid/mudbrick_pyramid_00005" }
-      base_polish { path:"mudbrick_pyramid/mudbrick_pyramid_00103" }
       corner_polish { path:"mudbrick_pyramid/mudbrick_pyramid_00054" }
       wall_polish { path:"mudbrick_pyramid/mudbrick_pyramid_00058" }
       base_grounded { path:"mudbrick_pyramid/pyramid_phase_one_00013" }
@@ -1979,7 +1929,6 @@ building_small_stepped_pyramid {
       base_bricks { path:"mudbrick_pyramid/mudbrick_pyramid_00103" }
       corner_bricks { path:"mudbrick_pyramid/mudbrick_pyramid_00001" }
       wall_bricks { path:"mudbrick_pyramid/mudbrick_pyramid_00005" }
-      base_polish { path:"mudbrick_pyramid/mudbrick_pyramid_00103" }
       corner_polish { path:"mudbrick_pyramid/mudbrick_pyramid_00054" }
       wall_polish { path:"mudbrick_pyramid/mudbrick_pyramid_00058" }
       base_grounded { path:"mudbrick_pyramid/pyramid_phase_one_00013" }
@@ -2139,7 +2088,6 @@ building_small_stepped_pyramid {
       base_bricks { path:"Pyramid/Pyramid_00103" }
       corner_bricks { path:"Pyramid/Pyramid_00001" }
       wall_bricks { path:"Pyramid/Pyramid_00005" }
-      base_polish { path:"Pyramid/Pyramid_00103" }
       corner_polish { path:"Pyramid/Pyramid_00049" }
       wall_polish { path:"Pyramid/Pyramid_00053" }
       base_grounded { path:"Pyramid/pyramid_phase_one_00013" }
@@ -2330,7 +2278,7 @@ building_small_stepped_pyramid {
       { part: 10, ramp1_height: 11, ramp1_linked_part: 12 }
       { part: 13, ramp1_height: 12 }
     ]
-    pyramide_type : PYRAMID_STYLE_TRUE
+    pyramide_type : PYRAMID_STYLE_TRUE_PYRAMID
   }
 
   building_medium_pyramid_corner = building_medium_pyramid
@@ -2345,7 +2293,6 @@ building_small_stepped_pyramid {
       base_bricks { path:"Pyramid/Pyramid_00103" }
       corner_bricks { path:"Pyramid/Pyramid_00001" }
       wall_bricks { path:"Pyramid/Pyramid_00005" }
-      base_polish { path:"Pyramid/Pyramid_00103" }
       corner_polish { path:"Pyramid/Pyramid_00049" }
       wall_polish { path:"Pyramid/Pyramid_00053" }
       base_grounded { path:"Pyramid/pyramid_phase_one_00013" }
@@ -2360,11 +2307,6 @@ building_small_stepped_pyramid {
       ground_phase_0 { path:"Pyramid/pyramid_phase_one_00013" }
       basement { path:"Pyramid/pyramid_phase_one_00058" }
       enter { path:"pharaoh_general/plazatiles_00064"}
-      stair_0_2 { path:"Pyramid/Pyramid_00112" }
-      stair_0_4 { path:"Pyramid/Pyramid_00110" }
-      stair_0_4_corner { path:"Pyramid/Pyramid_00122" }
-      stair_0_5 { path:"Pyramid/Pyramid_00114" }
-      stair_0_6 { path:"Pyramid/Pyramid_00115" }
     }
     building_size : 2
     info_title_id [198, 15]
@@ -2550,7 +2492,7 @@ building_small_stepped_pyramid {
       { part: 14, ramp1_height: 17, ramp1_linked_part: 15 }
       { part: 11, ramp1_height: 18 }
     ]
-    pyramide_type : PYRAMID_STYLE_TRUE
+    pyramide_type : PYRAMID_STYLE_TRUE_PYRAMID
   }
 
 
@@ -2568,7 +2510,6 @@ building_small_stepped_pyramid {
       base_bricks { path:"Pyramid/Pyramid_00103" }
       corner_bricks { path:"Pyramid/Pyramid_00001" }
       wall_bricks { path:"Pyramid/Pyramid_00005" }
-      base_polish { path:"Pyramid/Pyramid_00103" }
       corner_polish { path:"Pyramid/Pyramid_00049" }
       wall_polish { path:"Pyramid/Pyramid_00053" }
       base_grounded { path:"Pyramid/pyramid_phase_one_00013" }
@@ -2585,11 +2526,6 @@ building_small_stepped_pyramid {
       enter { path:"pharaoh_general/plazatiles_00064"}
       // OG image_mausoleum_walkway_b = pack group 8 (same as mudbrick complex).
       complex_walkway { id:8, offset:0 }
-      stair_0_2 { path:"Pyramid/Pyramid_00112" }
-      stair_0_4 { path:"Pyramid/Pyramid_00110" }
-      stair_0_4_corner { path:"Pyramid/Pyramid_00122" }
-      stair_0_5 { path:"Pyramid/Pyramid_00114" }
-      stair_0_6 { path:"Pyramid/Pyramid_00115" }
     }
     building_size : 2
     info_title_id [198, 16]
@@ -2877,7 +2813,7 @@ building_small_stepped_pyramid {
       { part: 9, ramp1_height: 23, ramp1_linked_part: 7 }
       { part: 6, ramp1_height: 24 }
     ]
-    pyramide_type : PYRAMID_STYLE_TRUE
+    pyramide_type : PYRAMID_STYLE_TRUE_PYRAMID
   }
 
 
@@ -2891,7 +2827,6 @@ building_small_stepped_pyramid {
       base_bricks { path:"Pyramid/Pyramid_00103" }
       corner_bricks { path:"Pyramid/Pyramid_00001" }
       wall_bricks { path:"Pyramid/Pyramid_00005" }
-      base_polish { path:"Pyramid/Pyramid_00103" }
       corner_polish { path:"Pyramid/Pyramid_00049" }
       wall_polish { path:"Pyramid/Pyramid_00053" }
       base_grounded { path:"Pyramid/pyramid_phase_one_00013" }
@@ -2907,11 +2842,6 @@ building_small_stepped_pyramid {
       basement { path:"Pyramid/pyramid_phase_one_00058" }
       enter { path:"pharaoh_general/plazatiles_00064"}
       complex_walkway { id:8, offset:0 }
-      stair_0_2 { path:"Pyramid/Pyramid_00112" }
-      stair_0_4 { path:"Pyramid/Pyramid_00110" }
-      stair_0_4_corner { path:"Pyramid/Pyramid_00122" }
-      stair_0_5 { path:"Pyramid/Pyramid_00114" }
-      stair_0_6 { path:"Pyramid/Pyramid_00115" }
     }
     building_size : 2
     info_title_id [198, 17]
@@ -3203,7 +3133,7 @@ building_small_stepped_pyramid {
       { part: 9, ramp1_height: 23, ramp1_linked_part: 7 }
       { part: 6, ramp1_height: 24 }
     ]
-    pyramide_type : PYRAMID_STYLE_TRUE
+    pyramide_type : PYRAMID_STYLE_TRUE_PYRAMID
   }
 
 

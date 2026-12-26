@@ -52,12 +52,12 @@ building_small_mastaba {
         phases [
             { id: 0, resources: [ { resource: RESOURCE_NONE, count: 1 } ] }
             { id: 1, resources: [ { resource: RESOURCE_NONE, count: 1 } ] }
-            { id: 2, blocks: 9,  resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_BRICKS, count: 1800 } ],  workers: [ { type: FIGURE_BRICKLAYER, count: 1 }, { type: FIGURE_LABORER, count: 1 } ] }
-            { id: 3, blocks: 9,  resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 2000 }, { resource: RESOURCE_BRICKS, count: 1800 } ],  workers: [ { type: FIGURE_BRICKLAYER, count: 1 }, { type: FIGURE_LABORER, count: 1 } ] }
-            { id: 4, blocks: 9,  resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 1600 }, { resource: RESOURCE_BRICKS, count: 1800 } ],  workers: [ { type: FIGURE_BRICKLAYER, count: 1 }, { type: FIGURE_LABORER, count: 1 } ] }
-            { id: 5, blocks: 9,  resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 1200 }, { resource: RESOURCE_BRICKS, count: 1800 } ],  workers: [ { type: FIGURE_BRICKLAYER, count: 1 }, { type: FIGURE_LABORER, count: 1 } ] }
-            { id: 6, blocks: 9,  resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 800 },  { resource: RESOURCE_BRICKS, count: 1800 } ],  workers: [ { type: FIGURE_BRICKLAYER, count: 1 }, { type: FIGURE_LABORER, count: 1 } ] }
-            { id: 7, blocks: 10, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 400 },  { resource: RESOURCE_BRICKS, count: 2000 } ], workers: [ { type: FIGURE_BRICKLAYER, count: 1 }, { type: FIGURE_LABORER, count: 1 } ] }
+            { id: 2, blocks: 9,  resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_BRICKS, count: 1800 } ],  workers: [ { figure: FIGURE_BRICKLAYER, count: 1 }, { figure: FIGURE_LABORER, count: 1 } ] }
+            { id: 3, blocks: 9,  resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 2000 }, { resource: RESOURCE_BRICKS, count: 1800 } ],  workers: [ { figure: FIGURE_BRICKLAYER, count: 1 }, { figure: FIGURE_LABORER, count: 1 } ] }
+            { id: 4, blocks: 9,  resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 1600 }, { resource: RESOURCE_BRICKS, count: 1800 } ],  workers: [ { figure: FIGURE_BRICKLAYER, count: 1 }, { figure: FIGURE_LABORER, count: 1 } ] }
+            { id: 5, blocks: 9,  resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 1200 }, { resource: RESOURCE_BRICKS, count: 1800 } ],  workers: [ { figure: FIGURE_BRICKLAYER, count: 1 }, { figure: FIGURE_LABORER, count: 1 } ] }
+            { id: 6, blocks: 9,  resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 800 },  { resource: RESOURCE_BRICKS, count: 1800 } ],  workers: [ { figure: FIGURE_BRICKLAYER, count: 1 }, { figure: FIGURE_LABORER, count: 1 } ] }
+            { id: 7, blocks: 10, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 400 },  { resource: RESOURCE_BRICKS, count: 2000 } ], workers: [ { figure: FIGURE_BRICKLAYER, count: 1 }, { figure: FIGURE_LABORER, count: 1 } ] }
             { id: 8, resources: [ { resource: RESOURCE_NONE, count: 0 } ] }
         ]
     }
@@ -69,35 +69,35 @@ building_small_mastaba {
     }
 
     config_north [
-        { type: BUILDING_SMALL_MASTABA,      offset[-1, -1], base:true }, { type: BUILDING_SMALL_MASTABA,      offset[2, 0] },  
-        { type: BUILDING_SMALL_MASTABA_WALL, offset[0, 2] },              { type: BUILDING_SMALL_MASTABA_WALL, offset[2, 2] },
-        { type: BUILDING_SMALL_MASTABA_ENTRANCE, offset[2, 4]},           { type: BUILDING_SMALL_MASTABA_WALL, offset[0, 4] },
-        { type: BUILDING_SMALL_MASTABA_WALL, offset[0, 6] },              { type: BUILDING_SMALL_MASTABA_WALL, offset[2, 6] },
-        { type: BUILDING_SMALL_MASTABA_SIDE, offset[0, 8] },              { type: BUILDING_SMALL_MASTABA_SIDE, offset[2, 8] }
+        { part_type: BUILDING_SMALL_MASTABA,      offset[-1, -1], base:true }, { part_type: BUILDING_SMALL_MASTABA,      offset[2, 0] },  
+        { part_type: BUILDING_SMALL_MASTABA_WALL, offset[0, 2] },              { part_type: BUILDING_SMALL_MASTABA_WALL, offset[2, 2] },
+        { part_type: BUILDING_SMALL_MASTABA_ENTRANCE, offset[2, 4]},           { part_type: BUILDING_SMALL_MASTABA_WALL, offset[0, 4] },
+        { part_type: BUILDING_SMALL_MASTABA_WALL, offset[0, 6] },              { part_type: BUILDING_SMALL_MASTABA_WALL, offset[2, 6] },
+        { part_type: BUILDING_SMALL_MASTABA_SIDE, offset[0, 8] },              { part_type: BUILDING_SMALL_MASTABA_SIDE, offset[2, 8] }
     ]
 
     config_east [
-        { type: BUILDING_SMALL_MASTABA,      offset[-2, 0]},     { type: BUILDING_SMALL_MASTABA,      offset[-1, -1], base:true },
-        { type: BUILDING_SMALL_MASTABA_WALL, offset[0, 2] },     { type: BUILDING_SMALL_MASTABA_WALL, offset[-2, 2] },
-        { type: BUILDING_SMALL_MASTABA_ENTRANCE, offset[0, 4] }, { type: BUILDING_SMALL_MASTABA_WALL, offset[-2, 4] },
-        { type: BUILDING_SMALL_MASTABA_WALL, offset[0, 6] },     { type: BUILDING_SMALL_MASTABA_WALL, offset[-2, 6] },
-        { type: BUILDING_SMALL_MASTABA_SIDE, offset[0, 8] },     { type: BUILDING_SMALL_MASTABA_SIDE, offset[-2, 8] }
+        { part_type: BUILDING_SMALL_MASTABA,      offset[-2, 0]},     { part_type: BUILDING_SMALL_MASTABA,      offset[-1, -1], base:true },
+        { part_type: BUILDING_SMALL_MASTABA_WALL, offset[0, 2] },     { part_type: BUILDING_SMALL_MASTABA_WALL, offset[-2, 2] },
+        { part_type: BUILDING_SMALL_MASTABA_ENTRANCE, offset[0, 4] }, { part_type: BUILDING_SMALL_MASTABA_WALL, offset[-2, 4] },
+        { part_type: BUILDING_SMALL_MASTABA_WALL, offset[0, 6] },     { part_type: BUILDING_SMALL_MASTABA_WALL, offset[-2, 6] },
+        { part_type: BUILDING_SMALL_MASTABA_SIDE, offset[0, 8] },     { part_type: BUILDING_SMALL_MASTABA_SIDE, offset[-2, 8] }
     ]
 
     config_south [
-        { type: BUILDING_SMALL_MASTABA,      offset[-2, -8] },    { type: BUILDING_SMALL_MASTABA,      offset[0, -8] },
-        { type: BUILDING_SMALL_MASTABA_WALL, offset[0, -2] },     { type: BUILDING_SMALL_MASTABA_WALL, offset[-2, -2] },
-        { type: BUILDING_SMALL_MASTABA_ENTRANCE, offset[0, -4] }, { type: BUILDING_SMALL_MASTABA_WALL, offset[-2, -4] },
-        { type: BUILDING_SMALL_MASTABA_WALL, offset[0, -6] },     { type: BUILDING_SMALL_MASTABA_WALL, offset[-2, -6] },
-        { type: BUILDING_SMALL_MASTABA_SIDE, offset[-2, 0] },     { type: BUILDING_SMALL_MASTABA,      offset[-1, -1], base:true }
+        { part_type: BUILDING_SMALL_MASTABA,      offset[-2, -8] },    { part_type: BUILDING_SMALL_MASTABA,      offset[0, -8] },
+        { part_type: BUILDING_SMALL_MASTABA_WALL, offset[0, -2] },     { part_type: BUILDING_SMALL_MASTABA_WALL, offset[-2, -2] },
+        { part_type: BUILDING_SMALL_MASTABA_ENTRANCE, offset[0, -4] }, { part_type: BUILDING_SMALL_MASTABA_WALL, offset[-2, -4] },
+        { part_type: BUILDING_SMALL_MASTABA_WALL, offset[0, -6] },     { part_type: BUILDING_SMALL_MASTABA_WALL, offset[-2, -6] },
+        { part_type: BUILDING_SMALL_MASTABA_SIDE, offset[-2, 0] },     { part_type: BUILDING_SMALL_MASTABA,      offset[-1, -1], base:true }
     ]
 
     config_west [
-        { type: BUILDING_SMALL_MASTABA,      offset[0, -8] },     { type: BUILDING_SMALL_MASTABA,      offset[2, -8] },
-        { type: BUILDING_SMALL_MASTABA_WALL, offset[0, -6] },     { type: BUILDING_SMALL_MASTABA_WALL, offset[2, -6] },
-        { type: BUILDING_SMALL_MASTABA_ENTRANCE, offset[2, -4] }, { type: BUILDING_SMALL_MASTABA_WALL, offset[0, -4] },
-        { type: BUILDING_SMALL_MASTABA_WALL, offset[0, -2] },     { type: BUILDING_SMALL_MASTABA_WALL, offset[2, -2] },
-        { type: BUILDING_SMALL_MASTABA_SIDE, offset[2, 0] },      { type: BUILDING_SMALL_MASTABA, offset[-1, -1], base:true }
+        { part_type: BUILDING_SMALL_MASTABA,      offset[0, -8] },     { part_type: BUILDING_SMALL_MASTABA,      offset[2, -8] },
+        { part_type: BUILDING_SMALL_MASTABA_WALL, offset[0, -6] },     { part_type: BUILDING_SMALL_MASTABA_WALL, offset[2, -6] },
+        { part_type: BUILDING_SMALL_MASTABA_ENTRANCE, offset[2, -4] }, { part_type: BUILDING_SMALL_MASTABA_WALL, offset[0, -4] },
+        { part_type: BUILDING_SMALL_MASTABA_WALL, offset[0, -2] },     { part_type: BUILDING_SMALL_MASTABA_WALL, offset[2, -2] },
+        { part_type: BUILDING_SMALL_MASTABA_SIDE, offset[2, 0] },      { part_type: BUILDING_SMALL_MASTABA, offset[-1, -1], base:true }
     ]
   }
 
@@ -170,12 +170,12 @@ building_small_mastaba {
         phases [
             { id: 0, resources: [ { resource: RESOURCE_NONE, count: 1 } ] }
             { id: 1, resources: [ { resource: RESOURCE_NONE, count: 1 } ] }
-            { id: 2, blocks: 20, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_BRICKS, count: 4000 } ], workers: [ { type: FIGURE_BRICKLAYER, count: 1 }, { type: FIGURE_LABORER, count: 1 } ] }
-            { id: 3, blocks: 20, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 4000 }, { resource: RESOURCE_BRICKS, count: 4000 } ], workers: [ { type: FIGURE_BRICKLAYER, count: 1 }, { type: FIGURE_LABORER, count: 1 } ] }
-            { id: 4, blocks: 20, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 3200 }, { resource: RESOURCE_BRICKS, count: 4000 } ], workers: [ { type: FIGURE_BRICKLAYER, count: 1 }, { type: FIGURE_LABORER, count: 1 } ] }
-            { id: 5, blocks: 20, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 2400 }, { resource: RESOURCE_BRICKS, count: 4000 } ], workers: [ { type: FIGURE_BRICKLAYER, count: 1 }, { type: FIGURE_LABORER, count: 1 } ] }
-            { id: 6, blocks: 20, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 1600 }, { resource: RESOURCE_BRICKS, count: 4000 } ], workers: [ { type: FIGURE_BRICKLAYER, count: 1 }, { type: FIGURE_LABORER, count: 1 } ] }
-            { id: 7, blocks: 21, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 800 },  { resource: RESOURCE_BRICKS, count: 4200 } ], workers: [ { type: FIGURE_BRICKLAYER, count: 1 }, { type: FIGURE_LABORER, count: 1 } ] }
+            { id: 2, blocks: 20, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_BRICKS, count: 4000 } ], workers: [ { figure: FIGURE_BRICKLAYER, count: 1 }, { figure: FIGURE_LABORER, count: 1 } ] }
+            { id: 3, blocks: 20, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 4000 }, { resource: RESOURCE_BRICKS, count: 4000 } ], workers: [ { figure: FIGURE_BRICKLAYER, count: 1 }, { figure: FIGURE_LABORER, count: 1 } ] }
+            { id: 4, blocks: 20, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 3200 }, { resource: RESOURCE_BRICKS, count: 4000 } ], workers: [ { figure: FIGURE_BRICKLAYER, count: 1 }, { figure: FIGURE_LABORER, count: 1 } ] }
+            { id: 5, blocks: 20, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 2400 }, { resource: RESOURCE_BRICKS, count: 4000 } ], workers: [ { figure: FIGURE_BRICKLAYER, count: 1 }, { figure: FIGURE_LABORER, count: 1 } ] }
+            { id: 6, blocks: 20, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 1600 }, { resource: RESOURCE_BRICKS, count: 4000 } ], workers: [ { figure: FIGURE_BRICKLAYER, count: 1 }, { figure: FIGURE_LABORER, count: 1 } ] }
+            { id: 7, blocks: 21, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 800 },  { resource: RESOURCE_BRICKS, count: 4200 } ], workers: [ { figure: FIGURE_BRICKLAYER, count: 1 }, { figure: FIGURE_LABORER, count: 1 } ] }
             { id: 8, resources: [ { resource: RESOURCE_NONE, count: 0 } ] }
         ]
     }
@@ -187,43 +187,43 @@ building_small_mastaba {
     }
 
     config_north [
-        { type: BUILDING_MEDIUM_MASTABA, offset[-1, -1], base:true }, { type: BUILDING_MEDIUM_MASTABA,      offset[2, 0] },  { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[4, 0] },
-        { type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, 2] },         { type: BUILDING_MEDIUM_MASTABA_WALL, offset[2, 2] },  { type: BUILDING_MEDIUM_MASTABA_WALL, offset[4, 2] },
-        { type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, 4] },         { type: BUILDING_MEDIUM_MASTABA_WALL, offset[2, 4] },  { type: BUILDING_MEDIUM_MASTABA_WALL, offset[4, 4] },
-        { type: BUILDING_MEDIUM_MASTABA_ENTRANCE, offset[4, 6] },     { type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, 6] },  { type: BUILDING_MEDIUM_MASTABA_WALL, offset[2, 6] },
-        { type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, 8] },         { type: BUILDING_MEDIUM_MASTABA_WALL, offset[2, 8] },  { type: BUILDING_MEDIUM_MASTABA_WALL, offset[4, 8] },
-        { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[0, 10] },        { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[2, 10] }, { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[4, 10] },
-        { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[0, 12] },        { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[2, 12] }, { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[4, 12] }
+        { part_type: BUILDING_MEDIUM_MASTABA, offset[-1, -1], base:true }, { part_type: BUILDING_MEDIUM_MASTABA,      offset[2, 0] },  { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[4, 0] },
+        { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, 2] },         { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[2, 2] },  { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[4, 2] },
+        { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, 4] },         { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[2, 4] },  { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[4, 4] },
+        { part_type: BUILDING_MEDIUM_MASTABA_ENTRANCE, offset[4, 6] },     { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, 6] },  { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[2, 6] },
+        { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, 8] },         { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[2, 8] },  { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[4, 8] },
+        { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[0, 10] },        { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[2, 10] }, { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[4, 10] },
+        { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[0, 12] },        { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[2, 12] }, { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[4, 12] }
     ]
 
     config_east [
-        { type: BUILDING_MEDIUM_MASTABA,      offset[-2, 0]},     { type: BUILDING_MEDIUM_MASTABA,      offset[-4, 0] },  { type: BUILDING_MEDIUM_MASTABA,      offset[-1, -1], base:true }
-        { type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, 2] },     { type: BUILDING_MEDIUM_MASTABA_WALL, offset[-2, 2] },  { type: BUILDING_MEDIUM_MASTABA_WALL, offset[-4, 2] },
-        { type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, 4] },     { type: BUILDING_MEDIUM_MASTABA_WALL, offset[-2, 4] },  { type: BUILDING_MEDIUM_MASTABA_WALL, offset[-4, 4] },
-        { type: BUILDING_MEDIUM_MASTABA_ENTRANCE, offset[0, 6] }, { type: BUILDING_MEDIUM_MASTABA_WALL, offset[-2, 6] },  { type: BUILDING_MEDIUM_MASTABA_WALL, offset[-4, 6] },
-        { type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, 8] },     { type: BUILDING_MEDIUM_MASTABA_WALL, offset[-2, 8] },  { type: BUILDING_MEDIUM_MASTABA_WALL, offset[-4, 8] },
-        { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[0, 10] },    { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[-2, 10] }, { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[-4, 10] },
-        { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[0, 12] },    { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[-2, 12] }, { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[-4, 12] }
+        { part_type: BUILDING_MEDIUM_MASTABA,      offset[-2, 0]},     { part_type: BUILDING_MEDIUM_MASTABA,      offset[-4, 0] },  { part_type: BUILDING_MEDIUM_MASTABA,      offset[-1, -1], base:true }
+        { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, 2] },     { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[-2, 2] },  { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[-4, 2] },
+        { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, 4] },     { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[-2, 4] },  { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[-4, 4] },
+        { part_type: BUILDING_MEDIUM_MASTABA_ENTRANCE, offset[0, 6] }, { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[-2, 6] },  { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[-4, 6] },
+        { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, 8] },     { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[-2, 8] },  { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[-4, 8] },
+        { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[0, 10] },    { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[-2, 10] }, { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[-4, 10] },
+        { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[0, 12] },    { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[-2, 12] }, { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[-4, 12] }
     ]
 
     config_south [
-        { type: BUILDING_MEDIUM_MASTABA,      offset[-4, -12] },   { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[-2, -12] }, { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[0, -12] },
-        { type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, -10] },    { type: BUILDING_MEDIUM_MASTABA_WALL, offset[-2, -10] }, { type: BUILDING_MEDIUM_MASTABA_WALL, offset[-4, -10] },
-        { type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, -8] },     { type: BUILDING_MEDIUM_MASTABA_WALL, offset[-2, -8] },  { type: BUILDING_MEDIUM_MASTABA_WALL, offset[-4, -8] },
-        { type: BUILDING_MEDIUM_MASTABA_ENTRANCE, offset[0, -6] }, { type: BUILDING_MEDIUM_MASTABA_WALL, offset[-2, -6] },  { type: BUILDING_MEDIUM_MASTABA_WALL, offset[-4, -6] },
-        { type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, -4] },     { type: BUILDING_MEDIUM_MASTABA_WALL, offset[-2, -4] },  { type: BUILDING_MEDIUM_MASTABA_WALL, offset[-4, -4] },
-        { type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, -2] },     { type: BUILDING_MEDIUM_MASTABA_WALL, offset[-2, -2] },  { type: BUILDING_MEDIUM_MASTABA_WALL, offset[-4, -2] },
-        { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[-2, 0] },     { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[-4, 0] },   { type: BUILDING_MEDIUM_MASTABA, offset[-1, -1], base:true }
+        { part_type: BUILDING_MEDIUM_MASTABA,      offset[-4, -12] },   { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[-2, -12] }, { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[0, -12] },
+        { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, -10] },    { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[-2, -10] }, { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[-4, -10] },
+        { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, -8] },     { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[-2, -8] },  { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[-4, -8] },
+        { part_type: BUILDING_MEDIUM_MASTABA_ENTRANCE, offset[0, -6] }, { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[-2, -6] },  { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[-4, -6] },
+        { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, -4] },     { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[-2, -4] },  { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[-4, -4] },
+        { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, -2] },     { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[-2, -2] },  { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[-4, -2] },
+        { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[-2, 0] },     { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[-4, 0] },   { part_type: BUILDING_MEDIUM_MASTABA, offset[-1, -1], base:true }
     ]
 
     config_west [
-        { type: BUILDING_MEDIUM_MASTABA,      offset[0, -12] },    { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[2, -12] },  { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[4, -12] },
-        { type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, -10] },    { type: BUILDING_MEDIUM_MASTABA_WALL, offset[2, -10] },  { type: BUILDING_MEDIUM_MASTABA_WALL, offset[4, -10] },
-        { type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, -8] },     { type: BUILDING_MEDIUM_MASTABA_WALL, offset[2, -8] },   { type: BUILDING_MEDIUM_MASTABA_WALL, offset[4, -8] },
-        { type: BUILDING_MEDIUM_MASTABA_ENTRANCE, offset[4, -6] }, { type: BUILDING_MEDIUM_MASTABA_WALL, offset[2, -6] },   { type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, -6] },
-        { type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, -4] },     { type: BUILDING_MEDIUM_MASTABA_WALL, offset[2, -4] },   { type: BUILDING_MEDIUM_MASTABA_WALL, offset[4, -4] },
-        { type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, -2] },     { type: BUILDING_MEDIUM_MASTABA_WALL, offset[2, -2] },   { type: BUILDING_MEDIUM_MASTABA_WALL, offset[4, -2] },
-        { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[2, 0] },      { type: BUILDING_MEDIUM_MASTABA_SIDE, offset[4, 0] },   { type: BUILDING_MEDIUM_MASTABA, offset[-1, -1], base:true }
+        { part_type: BUILDING_MEDIUM_MASTABA,      offset[0, -12] },    { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[2, -12] },  { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[4, -12] },
+        { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, -10] },    { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[2, -10] },  { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[4, -10] },
+        { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, -8] },     { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[2, -8] },   { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[4, -8] },
+        { part_type: BUILDING_MEDIUM_MASTABA_ENTRANCE, offset[4, -6] }, { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[2, -6] },   { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, -6] },
+        { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, -4] },     { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[2, -4] },   { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[4, -4] },
+        { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[0, -2] },     { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[2, -2] },   { part_type: BUILDING_MEDIUM_MASTABA_WALL, offset[4, -2] },
+        { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[2, 0] },      { part_type: BUILDING_MEDIUM_MASTABA_SIDE, offset[4, 0] },   { part_type: BUILDING_MEDIUM_MASTABA, offset[-1, -1], base:true }
     ]
   }
 
@@ -311,12 +311,12 @@ building_small_mastaba {
         phases [
             { id: 0, resources: [ { resource: RESOURCE_NONE, count: 1 } ] }
             { id: 1, resources: [ { resource: RESOURCE_NONE, count: 1 } ] }
-            { id: 2, blocks: 62, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_BRICKS, count: 12400 } ], workers: [ { type: FIGURE_BRICKLAYER, count: 1 }, { type: FIGURE_LABORER, count: 1 } ] }
-            { id: 3, blocks: 62, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 6800 }, { resource: RESOURCE_BRICKS, count: 12400 } ], workers: [ { type: FIGURE_BRICKLAYER, count: 1 }, { type: FIGURE_LABORER, count: 1 } ] }
-            { id: 4, blocks: 62, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 5600 }, { resource: RESOURCE_BRICKS, count: 12400 } ], workers: [ { type: FIGURE_BRICKLAYER, count: 1 }, { type: FIGURE_LABORER, count: 1 } ] }
-            { id: 5, blocks: 62, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 4000 }, { resource: RESOURCE_BRICKS, count: 12400 } ], workers: [ { type: FIGURE_BRICKLAYER, count: 1 }, { type: FIGURE_LABORER, count: 1 } ] }
-            { id: 6, blocks: 62, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 2800 }, { resource: RESOURCE_BRICKS, count: 12400 } ], workers: [ { type: FIGURE_BRICKLAYER, count: 1 }, { type: FIGURE_LABORER, count: 1 } ] }
-            { id: 7, blocks: 63, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 1400 }, { resource: RESOURCE_BRICKS, count: 12600 } ], workers: [ { type: FIGURE_BRICKLAYER, count: 1 }, { type: FIGURE_LABORER, count: 1 } ] }
+            { id: 2, blocks: 62, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_BRICKS, count: 12400 } ], workers: [ { figure: FIGURE_BRICKLAYER, count: 1 }, { figure: FIGURE_LABORER, count: 1 } ] }
+            { id: 3, blocks: 62, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 6800 }, { resource: RESOURCE_BRICKS, count: 12400 } ], workers: [ { figure: FIGURE_BRICKLAYER, count: 1 }, { figure: FIGURE_LABORER, count: 1 } ] }
+            { id: 4, blocks: 62, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 5600 }, { resource: RESOURCE_BRICKS, count: 12400 } ], workers: [ { figure: FIGURE_BRICKLAYER, count: 1 }, { figure: FIGURE_LABORER, count: 1 } ] }
+            { id: 5, blocks: 62, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 4000 }, { resource: RESOURCE_BRICKS, count: 12400 } ], workers: [ { figure: FIGURE_BRICKLAYER, count: 1 }, { figure: FIGURE_LABORER, count: 1 } ] }
+            { id: 6, blocks: 62, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 2800 }, { resource: RESOURCE_BRICKS, count: 12400 } ], workers: [ { figure: FIGURE_BRICKLAYER, count: 1 }, { figure: FIGURE_LABORER, count: 1 } ] }
+            { id: 7, blocks: 63, resources: [ { resource: RESOURCE_NONE, count: 1 }, { resource: RESOURCE_CLAY, count: 1400 }, { resource: RESOURCE_BRICKS, count: 12600 } ], workers: [ { figure: FIGURE_BRICKLAYER, count: 1 }, { figure: FIGURE_LABORER, count: 1 } ] }
             { id: 8, resources: [ { resource: RESOURCE_NONE, count: 0 } ] }
         ]
     }
@@ -329,51 +329,51 @@ building_small_mastaba {
 
     // 4×9 parts on 8×18 footprint (mirror medium pattern scaled).
     config_north [
-        { type: BUILDING_LARGE_MASTABA, offset[-1, -1], base:true }, { type: BUILDING_LARGE_MASTABA, offset[2, 0] }, { type: BUILDING_LARGE_MASTABA, offset[4, 0] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[6, 0] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, 2] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[2, 2] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[4, 2] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[6, 2] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, 4] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[2, 4] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[4, 4] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[6, 4] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, 6] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[2, 6] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[4, 6] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[6, 6] },
-        { type: BUILDING_LARGE_MASTABA_ENTRANCE, offset[6, 8] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[0, 8] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[2, 8] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[4, 8] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, 10] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[2, 10] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[4, 10] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[6, 10] },
-        { type: BUILDING_LARGE_MASTABA_SIDE, offset[0, 12] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[2, 12] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[4, 12] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[6, 12] },
-        { type: BUILDING_LARGE_MASTABA_SIDE, offset[0, 14] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[2, 14] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[4, 14] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[6, 14] },
-        { type: BUILDING_LARGE_MASTABA_SIDE, offset[0, 16] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[2, 16] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[4, 16] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[6, 16] }
+        { part_type: BUILDING_LARGE_MASTABA, offset[-1, -1], base:true }, { part_type: BUILDING_LARGE_MASTABA, offset[2, 0] }, { part_type: BUILDING_LARGE_MASTABA, offset[4, 0] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[6, 0] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, 2] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[2, 2] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[4, 2] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[6, 2] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, 4] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[2, 4] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[4, 4] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[6, 4] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, 6] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[2, 6] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[4, 6] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[6, 6] },
+        { part_type: BUILDING_LARGE_MASTABA_ENTRANCE, offset[6, 8] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, 8] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[2, 8] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[4, 8] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, 10] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[2, 10] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[4, 10] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[6, 10] },
+        { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[0, 12] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[2, 12] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[4, 12] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[6, 12] },
+        { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[0, 14] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[2, 14] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[4, 14] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[6, 14] },
+        { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[0, 16] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[2, 16] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[4, 16] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[6, 16] }
     ]
 
     config_east [
-        { type: BUILDING_LARGE_MASTABA, offset[-2, 0] }, { type: BUILDING_LARGE_MASTABA, offset[-4, 0] }, { type: BUILDING_LARGE_MASTABA, offset[-6, 0] }, { type: BUILDING_LARGE_MASTABA, offset[-1, -1], base:true },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, 2] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-2, 2] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-4, 2] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-6, 2] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, 4] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-2, 4] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-4, 4] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-6, 4] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, 6] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-2, 6] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-4, 6] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-6, 6] },
-        { type: BUILDING_LARGE_MASTABA_ENTRANCE, offset[0, 8] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-2, 8] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-4, 8] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-6, 8] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, 10] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-2, 10] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-4, 10] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-6, 10] },
-        { type: BUILDING_LARGE_MASTABA_SIDE, offset[0, 12] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[-2, 12] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[-4, 12] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[-6, 12] },
-        { type: BUILDING_LARGE_MASTABA_SIDE, offset[0, 14] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[-2, 14] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[-4, 14] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[-6, 14] },
-        { type: BUILDING_LARGE_MASTABA_SIDE, offset[0, 16] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[-2, 16] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[-4, 16] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[-6, 16] }
+        { part_type: BUILDING_LARGE_MASTABA, offset[-2, 0] }, { part_type: BUILDING_LARGE_MASTABA, offset[-4, 0] }, { part_type: BUILDING_LARGE_MASTABA, offset[-6, 0] }, { part_type: BUILDING_LARGE_MASTABA, offset[-1, -1], base:true },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, 2] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-2, 2] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-4, 2] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-6, 2] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, 4] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-2, 4] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-4, 4] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-6, 4] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, 6] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-2, 6] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-4, 6] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-6, 6] },
+        { part_type: BUILDING_LARGE_MASTABA_ENTRANCE, offset[0, 8] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-2, 8] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-4, 8] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-6, 8] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, 10] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-2, 10] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-4, 10] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-6, 10] },
+        { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[0, 12] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[-2, 12] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[-4, 12] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[-6, 12] },
+        { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[0, 14] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[-2, 14] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[-4, 14] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[-6, 14] },
+        { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[0, 16] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[-2, 16] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[-4, 16] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[-6, 16] }
     ]
 
     config_south [
-        { type: BUILDING_LARGE_MASTABA, offset[-6, -16] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[-4, -16] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[-2, -16] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[0, -16] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, -14] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-2, -14] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-4, -14] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-6, -14] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, -12] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-2, -12] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-4, -12] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-6, -12] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, -10] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-2, -10] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-4, -10] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-6, -10] },
-        { type: BUILDING_LARGE_MASTABA_ENTRANCE, offset[0, -8] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-2, -8] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-4, -8] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-6, -8] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, -6] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-2, -6] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-4, -6] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-6, -6] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, -4] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-2, -4] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-4, -4] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-6, -4] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, -2] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-2, -2] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-4, -2] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[-6, -2] },
-        { type: BUILDING_LARGE_MASTABA_SIDE, offset[-2, 0] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[-4, 0] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[-6, 0] }, { type: BUILDING_LARGE_MASTABA, offset[-1, -1], base:true }
+        { part_type: BUILDING_LARGE_MASTABA, offset[-6, -16] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[-4, -16] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[-2, -16] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[0, -16] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, -14] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-2, -14] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-4, -14] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-6, -14] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, -12] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-2, -12] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-4, -12] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-6, -12] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, -10] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-2, -10] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-4, -10] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-6, -10] },
+        { part_type: BUILDING_LARGE_MASTABA_ENTRANCE, offset[0, -8] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-2, -8] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-4, -8] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-6, -8] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, -6] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-2, -6] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-4, -6] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-6, -6] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, -4] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-2, -4] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-4, -4] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-6, -4] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, -2] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-2, -2] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-4, -2] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[-6, -2] },
+        { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[-2, 0] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[-4, 0] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[-6, 0] }, { part_type: BUILDING_LARGE_MASTABA, offset[-1, -1], base:true }
     ]
 
     config_west [
-        { type: BUILDING_LARGE_MASTABA, offset[0, -16] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[2, -16] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[4, -16] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[6, -16] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, -14] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[2, -14] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[4, -14] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[6, -14] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, -12] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[2, -12] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[4, -12] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[6, -12] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, -10] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[2, -10] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[4, -10] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[6, -10] },
-        { type: BUILDING_LARGE_MASTABA_ENTRANCE, offset[6, -8] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[4, -8] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[2, -8] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[0, -8] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, -6] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[2, -6] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[4, -6] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[6, -6] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, -4] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[2, -4] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[4, -4] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[6, -4] },
-        { type: BUILDING_LARGE_MASTABA_WALL, offset[0, -2] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[2, -2] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[4, -2] }, { type: BUILDING_LARGE_MASTABA_WALL, offset[6, -2] },
-        { type: BUILDING_LARGE_MASTABA_SIDE, offset[2, 0] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[4, 0] }, { type: BUILDING_LARGE_MASTABA_SIDE, offset[6, 0] }, { type: BUILDING_LARGE_MASTABA, offset[-1, -1], base:true }
+        { part_type: BUILDING_LARGE_MASTABA, offset[0, -16] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[2, -16] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[4, -16] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[6, -16] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, -14] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[2, -14] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[4, -14] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[6, -14] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, -12] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[2, -12] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[4, -12] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[6, -12] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, -10] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[2, -10] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[4, -10] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[6, -10] },
+        { part_type: BUILDING_LARGE_MASTABA_ENTRANCE, offset[6, -8] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[4, -8] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[2, -8] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, -8] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, -6] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[2, -6] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[4, -6] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[6, -6] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, -4] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[2, -4] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[4, -4] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[6, -4] },
+        { part_type: BUILDING_LARGE_MASTABA_WALL, offset[0, -2] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[2, -2] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[4, -2] }, { part_type: BUILDING_LARGE_MASTABA_WALL, offset[6, -2] },
+        { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[2, 0] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[4, 0] }, { part_type: BUILDING_LARGE_MASTABA_SIDE, offset[6, 0] }, { part_type: BUILDING_LARGE_MASTABA, offset[-1, -1], base:true }
     ]
   }
 

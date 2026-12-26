@@ -147,10 +147,10 @@ building_mausoleum {
     // y7: W . 9 9 5 5 9 9 5 5 9 9 5 5 9 9 5 5 6 7 6 w
     //
     blocks [
-      { hint: "#0 sandstone block 0", offset: [2, 2], size: 4, kind: 0, block: -1, pair: -1 }
-      { hint: "#1 sandstone block 1", offset: [6, 2], size: 4, kind: 1, block: -1, pair: -1 }
-      { hint: "#2 sandstone block 2", offset: [10, 2], size: 4, kind: 2, block: -1, pair: -1 }
-      { hint: "#3 sandstone block 3", offset: [14, 2], size: 4, kind: 3, block: -1, pair: -1 }
+      { hint: "#0 sandstone block 0", offset: [2, 2], size: 4, kind: 0, block_index: -1, pair: -1 }
+      { hint: "#1 sandstone block 1", offset: [6, 2], size: 4, kind: 1, block_index: -1, pair: -1 }
+      { hint: "#2 sandstone block 2", offset: [10, 2], size: 4, kind: 2, block_index: -1, pair: -1 }
+      { hint: "#3 sandstone block 3", offset: [14, 2], size: 4, kind: 3, block_index: -1, pair: -1 }
     ]
     fence_map [
       "W . 8 8 5 5 8 8 5 5 8 8 5 5 8 8 5 5 6 7 6 w"
@@ -163,22 +163,22 @@ building_mausoleum {
       "W . 9 9 5 5 9 9 5 5 9 9 5 5 9 9 5 5 6 7 6 w"
     ]
     fence_links [
-      { offset: [2, 1], block: 0, pair: 0 }
-      { offset: [2, 6], block: 0, pair: 2 }
-      { offset: [6, 1], block: 1, pair: 0 }
-      { offset: [6, 6], block: 1, pair: 2 }
-      { offset: [10, 1], block: 2, pair: 0 }
-      { offset: [10, 6], block: 2, pair: 2 }
-      { offset: [14, 1], block: 3, pair: 0 }
-      { offset: [14, 6], block: 3, pair: 2 }
-      { offset: [5, 1], block: 0, pair: 1 }
-      { offset: [5, 6], block: 0, pair: 3 }
-      { offset: [9, 1], block: 1, pair: 1 }
-      { offset: [9, 6], block: 1, pair: 3 }
-      { offset: [13, 1], block: 2, pair: 1 }
-      { offset: [13, 6], block: 2, pair: 3 }
-      { offset: [17, 1], block: 3, pair: 1 }
-      { offset: [17, 6], block: 3, pair: 3 }
+      { offset: [2, 1], block_index: 0, pair: 0 }
+      { offset: [2, 6], block_index: 0, pair: 2 }
+      { offset: [6, 1], block_index: 1, pair: 0 }
+      { offset: [6, 6], block_index: 1, pair: 2 }
+      { offset: [10, 1], block_index: 2, pair: 0 }
+      { offset: [10, 6], block_index: 2, pair: 2 }
+      { offset: [14, 1], block_index: 3, pair: 0 }
+      { offset: [14, 6], block_index: 3, pair: 2 }
+      { offset: [5, 1], block_index: 0, pair: 1 }
+      { offset: [5, 6], block_index: 0, pair: 3 }
+      { offset: [9, 1], block_index: 1, pair: 1 }
+      { offset: [9, 6], block_index: 1, pair: 3 }
+      { offset: [13, 1], block_index: 2, pair: 1 }
+      { offset: [13, 6], block_index: 2, pair: 3 }
+      { offset: [17, 1], block_index: 3, pair: 1 }
+      { offset: [17, 6], block_index: 3, pair: 3 }
     ]
     // --- END GENERATED ---
     fire_proof : true

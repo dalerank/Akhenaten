@@ -65,6 +65,11 @@ namespace {
 
         static std::string item_text(const xstring& item) { return item.empty() ? "" : item.c_str(); }
 
+        static std::string image_text(const image_desc& image) {
+            return std::to_string(image.pack) + "/" + std::to_string(image.id) + "/" + std::to_string(image.offset)
+                   + " " + item_text(image.path);
+        }
+
         template <typename T>
         static std::string list_text(const T& list) {
             std::string text;
@@ -147,6 +152,51 @@ namespace {
             return ((type == typeid(T) && (compare_rows(*(const T*)a, *(const T*)b, path), true)) || ...);
         }
 
+        void compare_container(const config_reflect::field_info& f, const uint8_t* a, const uint8_t* b,
+          const std::string& path) {
+            using namespace config_reflect;
+            if (!f.container) {
+                diffs++;
+                logs::info("[config-compare] %s%s: not compared (%s)", clsid, path.c_str(), f.custom->name());
+                return;
+            }
+
+            const container_info& list = *f.container;
+            if (list.shape == shape_map) {
+                struct pass_t {
+                    config_compare_t& self;
+                    const container_info& list;
+                    const uint8_t* other;
+                    const std::string& path;
+                    bool das_side;
+                } das_pass{*this, list, b, path, true}, js_pass{*this, list, a, path, false};
+                const auto visit = [](void* context, pcstr key, const void* item) {
+                    const pass_t& pass = *(const pass_t*)context;
+                    const std::string item_path = pass.path + "[" + key + "]";
+                    const void* other = pass.list.find(pass.other, key);
+                    if (!other) {
+                        pass.self.report(item_path, pass.das_side ? "present" : "missing",
+                          pass.das_side ? "missing" : "present");
+                    } else if (pass.das_side) {
+                        pass.self.compare_field(pass.list.item, (const uint8_t*)item, (const uint8_t*)other, item_path);
+                    }
+                };
+                list.each(a, &das_pass, visit);
+                list.each(b, &js_pass, visit);
+                return;
+            }
+
+            const size_t das_count = list.count(a);
+            const size_t js_count = list.count(b);
+            if (das_count != js_count) {
+                report(path + ".size", std::to_string(das_count), std::to_string(js_count));
+            }
+            for (size_t i = 0; i < std::min(das_count, js_count); i++) {
+                compare_field(list.item, (const uint8_t*)list.at((void*)a, i), (const uint8_t*)list.at((void*)b, i),
+                  path + "[" + std::to_string(i) + "]");
+            }
+        }
+
         void compare_custom(const config_reflect::field_info& f, const uint8_t* a, const uint8_t* b,
           const std::string& path) {
             const std::type_info& type = *f.custom;
@@ -162,6 +212,18 @@ namespace {
                 if (va.x != vb.x || va.y != vb.y) {
                     report(path, std::to_string(va.x) + "," + std::to_string(va.y),
                       std::to_string(vb.x) + "," + std::to_string(vb.y));
+                }
+            } else if (type == typeid(tile2i)) {
+                const tile2i& ta = *(const tile2i*)a;
+                const tile2i& tb = *(const tile2i*)b;
+                if (ta != tb) {
+                    report(path, item_text(vec2i{ta.x(), ta.y()}), item_text(vec2i{tb.x(), tb.y()}));
+                }
+            } else if (type == typeid(image_desc)) {
+                const image_desc& ia = *(const image_desc*)a;
+                const image_desc& ib = *(const image_desc*)b;
+                if (ia.pack != ib.pack || ia.id != ib.id || ia.offset != ib.offset || ia.path != ib.path) {
+                    report(path, image_text(ia), image_text(ib));
                 }
             } else if (type == typeid(int_dcy)) {
                 compare_list(((const int_dcy*)a)->value, ((const int_dcy*)b)->value, path);
@@ -214,37 +276,42 @@ namespace {
                 decltype(warning_rules::two_inputs), decltype(warning_rules::finished_goods),
                 decltype(gatehouse_params::parts), decltype(gatehouse_params::views),
                 decltype(gatehouse_params::towers)>(type, a, b, path)) {
-                logs::info("[config-compare] %s%s: not compared (%s)", clsid, path.c_str(), type.name());
+                compare_container(f, a, b, path);
             }
         }
 
         void compare(const config_reflect::struct_info* info, const uint8_t* a, const uint8_t* b,
           const std::string& path) {
+            for (const config_reflect::field_info& f : info->fields) {
+                compare_field(f, a + f.offset, b + f.offset, path + "." + f.name);
+            }
+        }
+
+        void compare_field(const config_reflect::field_info& f, const uint8_t* a, const uint8_t* b,
+          const std::string& path) {
             using namespace config_reflect;
-            for (const field_info& f : info->fields) {
-                const uint8_t* fa = a + f.offset;
-                const uint8_t* fb = b + f.offset;
-                const std::string field = path + "." + f.name;
-                switch (f.kind) {
-                case kind_int:
-                case kind_uint:
-                case kind_bool:
-                case kind_float:
-                    if (memcmp(fa, fb, f.size) != 0) {
-                        int64_t va = 0;
-                        int64_t vb = 0;
-                        memcpy(&va, fa, f.size);
-                        memcpy(&vb, fb, f.size);
-                        report(field, std::to_string(va), std::to_string(vb));
-                    }
-                    break;
-                case kind_struct:
-                    compare(f.nested, fa, fb, field);
-                    break;
-                case kind_custom:
-                    compare_custom(f, fa, fb, field);
-                    break;
+            switch (f.kind) {
+            case kind_int:
+            case kind_uint:
+            case kind_bool:
+            case kind_float:
+                if (memcmp(a, b, f.size) != 0) {
+                    int64_t va = 0;
+                    int64_t vb = 0;
+                    memcpy(&va, a, f.size);
+                    memcpy(&vb, b, f.size);
+                    report(path, std::to_string(va), std::to_string(vb));
                 }
+                break;
+            case kind_struct:
+                compare(f.nested, a, b, path);
+                if (*f.custom == typeid(animation_t)) {
+                    compare_unlisted(*(const animation_t*)a, *(const animation_t*)b, path);
+                }
+                break;
+            case kind_custom:
+                compare_custom(f, a, b, path);
+                break;
             }
         }
 

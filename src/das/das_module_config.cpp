@@ -27,6 +27,7 @@
 #include "core/animation.h"
 #include "core/image_groups.h"
 #include "core/log.h"
+#include "das/das_config_calls.h"
 #include "das/das_types.h"
 #include "figure/figure_speech.h"
 #include "figure/figure_static_params.h"
@@ -45,6 +46,7 @@
 #include "scenario/scenario_invasion.h"
 
 #include <map>
+#include <set>
 #include <string>
 #include <typeindex>
 
@@ -98,6 +100,7 @@ using overlay_building_list = decltype(city_overlay_params::buildings);
 
 MAKE_TYPE_FACTORY(xstring, xstring);
 MAKE_TYPE_FACTORY(vec2i, vec2i);
+MAKE_TYPE_FACTORY(image_desc, image_desc);
 MAKE_TYPE_FACTORY(int_dcy, int_dcy);
 MAKE_TYPE_FACTORY(int8_dcy, int8_dcy);
 MAKE_TYPE_FACTORY(int16_dcy, int16_dcy);
@@ -106,7 +109,6 @@ MAKE_TYPE_FACTORY(vec2i_list, vec2i_list);
 MAKE_TYPE_FACTORY(farm_tile_list, farm_tile_list);
 MAKE_TYPE_FACTORY(month_list, month_list);
 MAKE_TYPE_FACTORY(pick_limits, pick_limits);
-MAKE_TYPE_FACTORY(ImageDesc, image_desc);
 MAKE_TYPE_FACTORY(figure_type_list, figure_type_list);
 MAKE_TYPE_FACTORY(corpse_frame_list, corpse_frame_list);
 MAKE_TYPE_FACTORY(cycle_list, cycle_list);
@@ -357,7 +359,9 @@ namespace das {
 
     struct ConfigStructAnnotation : BasicStructureAnnotation {
         ConfigStructAnnotation(const config_reflect::struct_info& info, const string& name, ModuleLibrary& ml)
-          : BasicStructureAnnotation(name, info.name, &ml), size(info.size), align(info.align) {}
+          : ConfigStructAnnotation(name, info.name, info.size, info.align, ml) {}
+        ConfigStructAnnotation(const string& name, const string& cpp_name, size_t s, size_t a, ModuleLibrary& ml)
+          : BasicStructureAnnotation(name, cpp_name, &ml), size(s), align(a) {}
 
         size_t getSizeOf() const override { return size; }
         size_t getAlignOf() const override { return align; }
@@ -374,6 +378,15 @@ namespace das {
         Vec2iAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("vec2i", ml) {
             addField<DAS_BIND_MANAGED_FIELD(x)>("x", "x");
             addField<DAS_BIND_MANAGED_FIELD(y)>("y", "y");
+        }
+    };
+
+    struct ImageDescAnnotation : ManagedStructureAnnotation<image_desc, false, false> {
+        ImageDescAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("image_desc", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(pack)>("pack", "pack");
+            addField<DAS_BIND_MANAGED_FIELD(id)>("id", "id");
+            addField<DAS_BIND_MANAGED_FIELD(offset)>("offset", "offset");
+            addField<DAS_BIND_MANAGED_FIELD(path)>("path", "path");
         }
     };
 
@@ -409,10 +422,6 @@ namespace das {
         PickLimitsAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("pick_limits", ml) {}
     };
 
-    struct ImageDescAnnotation : ManagedStructureAnnotation<image_desc, false, false> {
-        ImageDescAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("ImageDesc", ml) {}
-    };
-
     struct FigureTypeListAnnotation : ManagedStructureAnnotation<figure_type_list, false, false> {
         FigureTypeListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("figure_type_list", ml) {}
     };
@@ -443,6 +452,7 @@ namespace das {
         ModuleLibrary& lib;
         std::map<string, ConfigStructAnnotation*> structs;
         std::map<std::type_index, TypeAnnotation*> custom;
+        std::set<string> params_names;
 
         ConfigStructAnnotation* bind(const config_reflect::struct_info* info,
           const config_reflect::struct_info* base = nullptr, uint32_t base_offset = 0) {
@@ -515,9 +525,59 @@ namespace das {
                 if (auto it = custom.find(std::type_index(*field.custom)); it != custom.end()) {
                     return handle(it->second);
                 }
-                return nullptr;
+                return field.container ? container_type(*field.custom, *field.container) : nullptr;
             }
             return nullptr;
+        }
+
+        TypeDeclPtr container_type(const std::type_info& type, const config_reflect::container_info& container) {
+            const TypeDeclPtr item = field_type(container.item);
+            if (!item) {
+                return nullptr;
+            }
+            auto* ann = new ConfigStructAnnotation(container_name(container, *item), type.name(), container.size,
+              container.align, lib);
+            module.addAnnotation(ann);
+            custom.emplace(std::type_index(type), ann);
+            das_config_call::bind_list(module, ann, container, item);
+            return handle(ann);
+        }
+
+        string container_name(const config_reflect::container_info& container, const TypeDecl& item) const {
+            using namespace config_reflect;
+            string name = item.annotation ? item.annotation->name
+                          : item.enumType ? item.enumType->name
+                                          : das_to_string(item.baseType);
+            name += container.shape == shape_list ? "_list" : container.shape == shape_array ? "_array" : "_map";
+            if (container.capacity) {
+                name += "_" + to_string(container.capacity);
+            }
+            while (module.findAnnotation(name)) {
+                name += "_";
+            }
+            return name;
+        }
+
+        void bind_class_params() {
+            const config_reflect::struct_info* base = config_reflect::reflect<building_static_params>::info<>();
+            const string suffix = "::static_params";
+            const string prefix = "building_";
+            for (int type = BUILDING_NONE + 1; type < BUILDING_MAX; type++) {
+                const building_config_model& model = building_static_params::config_model((e_building_type)type);
+                if (!model.own_params || model.own_params == base) {
+                    continue;
+                }
+                string name = model.own_params->name;
+                if (name.size() <= prefix.size() + suffix.size() || name.compare(0, prefix.size(), prefix) != 0
+                    || name.compare(name.size() - suffix.size(), suffix.size(), suffix) != 0) {
+                    continue;
+                }
+                name = name.substr(prefix.size(), name.size() - prefix.size() - suffix.size());
+                if (params_names.insert(name).second) {
+                    das_config_call::bind_params(module, name, handle(bind(base)), bind(model.own_params),
+                      model.own_params, const_cast<void*>(model.values));
+                }
+            }
         }
 
         static TypeDeclPtr handle(TypeAnnotation* ann) {
@@ -620,6 +680,7 @@ namespace das {
 
     template <typename T>
     static void add_class_params(ConfigTypes& types, const char* name) {
+        types.params_names.insert(name);
         types.bind(config_reflect::reflect<typename T::static_params>::template info<>());
         addExtern<DAS_BIND_FUN(das_config_bindings::class_params<T>), SimNode_ExtFuncCallRef>(types.module, types.lib,
           name, SideEffects::modifyArgument, "das_config_bindings::class_params")
@@ -640,8 +701,10 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     using namespace das;
 
     ConfigTypes types{module, lib};
+    types.custom.emplace(std::type_index(typeid(tile2i)), (TypeAnnotation*)module.findAnnotation("Tile"));
     types.add_custom<xstring, XStringAnnotation>();
     types.add_custom<vec2i, Vec2iAnnotation>();
+    types.add_custom<image_desc, ImageDescAnnotation>();
     types.add_custom<int_dcy, IntDcyAnnotation>();
     types.add_custom<int8_dcy, Int8DcyAnnotation>();
     types.add_custom<int16_dcy, Int16DcyAnnotation>();
@@ -650,7 +713,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_custom<farm_tile_list, FarmTileListAnnotation>();
     types.add_custom<month_list, MonthListAnnotation>();
     types.add_custom<pick_limits, PickLimitsAnnotation>();
-    types.add_custom<image_desc, ImageDescAnnotation>();
     types.add_custom<figure_type_list, FigureTypeListAnnotation>();
     types.add_custom<corpse_frame_list, CorpseFrameListAnnotation>();
     types.add_list<cycle_list>("cycle_list");
@@ -694,14 +756,13 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.bind(config_reflect::reflect<animation_t>::info<>())
       ->addFieldEx(loop.name, loop.name, loop.offset, types.field_type(loop));
     types.bind(config_reflect::reflect<building_overlay_anim>::info<>());
-    types.bind(config_reflect::reflect<building_static_params>::info<>());
+    const auto terrain = config_reflect::field<building_static_params>("guild_worker_terrain",
+      &building_static_params::guild_worker_terrain);
+    types.bind(config_reflect::reflect<building_static_params>::info<>())
+      ->addFieldEx(terrain.name, terrain.name, terrain.offset, types.field_type(terrain));
     types.bind(config_reflect::reflect<building_house::house_params_t>::info<>());
 
-    types.bind(config_reflect::reflect<building_conservatory::static_params>::info<>());
-
-    addExtern<DAS_BIND_FUN(das_config_bindings::class_params<building_conservatory>), SimNode_ExtFuncCallRef>(module,
-      lib, "conservatory", SideEffects::modifyArgument, "das_config_bindings::class_params<building_conservatory>")
-      ->args({"p"});
+    add_class_params<building_conservatory>(types, "conservatory");
     addExtern<DAS_BIND_FUN(das_config_bindings::animation_set_internal_offset)>(module, lib, "set_internal_offset",
       SideEffects::modifyArgument, "das_config_bindings::animation_set_internal_offset")
       ->args({"anim", "value"});
@@ -724,6 +785,7 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_class_params<building_temple_complex_osiris>(types, "temple_complex");
     add_class_params<building_temple_complex_bast>(types, "temple_complex_bast");
     add_class_params<building_decorative_gatehouse>(types, "decorative_gatehouse");
+    types.bind_class_params();
 
     types.bind(config_reflect::reflect<figure_sound_t>::info<>());
     types.bind_figures();

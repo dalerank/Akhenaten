@@ -67,7 +67,7 @@ bool building_type_is_grand_pyramid_complex(e_building_type t) {
 }
 
 static bool pyramid_style_draws_og_parts(e_pyramid_style style) {
-    return style == PYRAMID_STYLE_BENT || style == PYRAMID_STYLE_TRUE || style == PYRAMID_STYLE_MUDBRICK;
+    return style == PYRAMID_STYLE_BENT || style == PYRAMID_STYLE_TRUE_PYRAMID || style == PYRAMID_STYLE_MUDBRICK;
 }
 
 static int og_pyramid_part_image(building& part, const pyramid_part_state& ps, bool finished, e_pyramid_style style,
@@ -1111,7 +1111,7 @@ void building_pyramid::post_completion_message() {
     pcstr congrats = "stepped_pyramid_congratulations";
     if (style == PYRAMID_STYLE_MUDBRICK) {
         congrats = "mudbrick_pyramid_congratulations";
-    } else if (style == PYRAMID_STYLE_TRUE) {
+    } else if (style == PYRAMID_STYLE_TRUE_PYRAMID) {
         congrats = "pyramid_congratulations";
     } else if (style == PYRAMID_STYLE_BENT) {
         congrats = "bent_pyramid_congratulations";
@@ -1183,7 +1183,8 @@ bool building_pyramid::need_bricklayers() {
             return ms->remaining_blocks > 0 && need_workers();
         }
     }
-    if (pyramid_params().pyramide_type == PYRAMID_STYLE_TRUE || pyramid_params().pyramide_type == PYRAMID_STYLE_STEPPED
+    if (pyramid_params().pyramide_type == PYRAMID_STYLE_TRUE_PYRAMID
+        || pyramid_params().pyramide_type == PYRAMID_STYLE_STEPPED
         || pyramid_params().pyramide_type == PYRAMID_STYLE_BENT) {
         return false;
     }
@@ -3082,7 +3083,7 @@ bool building_small_pyramid::draw_ornaments_and_animations_height(painter &ctx, 
 }
 
 bool building_small_pyramid::need_stonemason() {
-    if (pyramid_params().pyramide_type == PYRAMID_STYLE_TRUE) {
+    if (pyramid_params().pyramide_type == PYRAMID_STYLE_TRUE_PYRAMID) {
         return building_pyramid::need_stonemason();
     }
     if (is_finished() || !is_main()) {
@@ -3545,7 +3546,7 @@ bool building_medium_pyramid::draw_ornaments_and_animations_height(painter &ctx,
 }
 
 bool building_medium_pyramid::need_stonemason() {
-    if (pyramid_params().pyramide_type == PYRAMID_STYLE_TRUE) {
+    if (pyramid_params().pyramide_type == PYRAMID_STYLE_TRUE_PYRAMID) {
         return building_pyramid::need_stonemason();
     }
     if (is_finished() || !is_main()) {
@@ -3625,7 +3626,7 @@ bool building_large_pyramid::draw_ornaments_and_animations_height(painter &ctx, 
 }
 
 bool building_large_pyramid::need_stonemason() {
-    if (pyramid_params().pyramide_type == PYRAMID_STYLE_TRUE) {
+    if (pyramid_params().pyramide_type == PYRAMID_STYLE_TRUE_PYRAMID) {
         return building_pyramid::need_stonemason();
     }
     if (is_finished() || !is_main()) {

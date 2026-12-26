@@ -85,15 +85,15 @@ struct mausoleum_part_desc {
     xstring hint;
     vec2i offset;
     uint8_t size = 1;
-    // JS writes the base kind (0..13) plus optional walkway/block/pair; pack_kind packs the OG word.
+    // The config writes the base kind (0..13) plus optional walkway/block_index/pair; pack_kind packs the OG word.
     uint32_t kind = 0;
     bool walkway = false;
-    int16_t block = -1;
+    int16_t block_index = -1;
     int16_t pair = -1;
 
     void pack_kind();
 };
-ANK_CONFIG_STRUCT(mausoleum_part_desc, hint, offset, size, kind, walkway, block, pair)
+ANK_CONFIG_STRUCT(mausoleum_part_desc, hint, offset, size, kind, walkway, block_index, pair)
 
 // Legend entry for one fence_map glyph. Unknown glyphs are skipped (e.g. '#' sandstone).
 struct mausoleum_fence_token {
@@ -107,10 +107,10 @@ ANK_CONFIG_STRUCT(mausoleum_fence_token, token, kind, walkway, pair_dy)
 // Masonry-link overlay for fence_map tiles (block/pair bits the ASCII cannot carry alone).
 struct mausoleum_fence_link {
     vec2i offset;
-    int16_t block = -1;
+    int16_t block_index = -1;
     int16_t pair = -1;
 };
-ANK_CONFIG_STRUCT(mausoleum_fence_link, offset, block, pair)
+ANK_CONFIG_STRUCT(mausoleum_fence_link, offset, block_index, pair)
 
 class building_mausoleum : public building_monument {
 public:
@@ -136,7 +136,8 @@ public:
     };
 
     struct static_params : public base_params, public building_static_params {
-        void archive_load(archive arch);
+        void script_loaded();
+        void archive_load(archive arch) { script_loaded(); }
     } BUILDING_STATIC_DATA_T;
 
     struct preview : building_planer_renderer {

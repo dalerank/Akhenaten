@@ -3,6 +3,7 @@
 #include "building/monuments.h"
 #include "building/building.h"
 #include "building/monument_royal_tomb_data.h"
+#include "core/image_groups.h"
 #include "core/vec2i.h"
 
 #include <array>
@@ -47,7 +48,7 @@ public:
     } BUILDING_RUNTIME_DATA_T;
 
     struct base_params {
-        int art_pack = 0;
+        e_pack art_pack = PACK_NONE;
     };
 
     struct static_params : public base_params, public building_static_params {
@@ -151,7 +152,8 @@ class building_small_royal_tomb : public building_royal_tomb {
 public:
     BUILDING_METAINFO(BUILDING_SMALL_ROYAL_TOMB, building_small_royal_tomb, building_royal_tomb)
     struct static_params : public building_royal_tomb::static_params {
-        void archive_load(archive arch);
+        void script_loaded();
+        void archive_load(archive arch) { script_loaded(); }
     } BUILDING_STATIC_DATA_T;
     virtual const monument &config() const override;
 };
@@ -161,7 +163,8 @@ class building_medium_royal_tomb : public building_royal_tomb {
 public:
     BUILDING_METAINFO(BUILDING_MEDIUM_ROYAL_TOMB, building_medium_royal_tomb, building_royal_tomb)
     struct static_params : public building_royal_tomb::static_params {
-        void archive_load(archive arch);
+        void script_loaded();
+        void archive_load(archive arch) { script_loaded(); }
     } BUILDING_STATIC_DATA_T;
     virtual const monument &config() const override;
 };
@@ -171,7 +174,8 @@ class building_large_royal_tomb : public building_royal_tomb {
 public:
     BUILDING_METAINFO(BUILDING_LARGE_ROYAL_TOMB, building_large_royal_tomb, building_royal_tomb)
     struct static_params : public building_royal_tomb::static_params {
-        void archive_load(archive arch);
+        void script_loaded();
+        void archive_load(archive arch) { script_loaded(); }
     } BUILDING_STATIC_DATA_T;
     virtual const monument &config() const override;
 };
@@ -181,7 +185,8 @@ class building_grand_royal_tomb : public building_royal_tomb {
 public:
     BUILDING_METAINFO(BUILDING_GRAND_ROYAL_TOMB, building_grand_royal_tomb, building_royal_tomb)
     struct static_params : public building_royal_tomb::static_params {
-        void archive_load(archive arch);
+        void script_loaded();
+        void archive_load(archive arch) { script_loaded(); }
     } BUILDING_STATIC_DATA_T;
     virtual const monument &config() const override;
 };
