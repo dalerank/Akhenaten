@@ -3,6 +3,7 @@
 
 #include "city/city_figures.h"
 #include "das/das_types.h"
+#include "figure/figure.h"
 #include "grid/figure.h"
 #include "grid/grid.h"
 #include "grid/ring.h"
@@ -56,7 +57,9 @@ void das_bind_animals(das::Module& module, das::ModuleLibrary& lib) {
     using B = das_animal_bindings;
     const auto read = SideEffects::accessExternal;
 
+    addConstant(module, "MOVE_TERRAIN", (int32_t)EMOVE_TERRAIN);
     addConstant(module, "TERRAIN_IMPASSABLE_ANTELOPE", (int32_t)TERRAIN_IMPASSABLE_ANTELOPE);
+    addConstant(module, "TERRAIN_IMPASSABLE_HYENA", (int32_t)TERRAIN_IMPASSABLE_HYENA);
 
     addExtern<DAS_BIND_FUN(B::tile_is_surrounded_by)>(module, lib, "is_surrounded_by", read, "B::tile_is_surrounded_by")
       ->args({"tile", "terrain"});

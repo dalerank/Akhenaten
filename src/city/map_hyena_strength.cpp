@@ -7,8 +7,6 @@
 #include "grid/grid.h"
 #include "grid/routing/routing.h"
 #include "city/city_figures.h"
-#include "figuretype/animal_hyena.h"
-
 
 void map_hyena_strength_clear() {
     grids().get(e_grid_id::hyena_strength).clear();
@@ -23,7 +21,7 @@ void map_hyena_strength_add(tile2i tile, int radius, int amount) {
         if (map_has_figure_at(grid_offset)) {
             int fid = map_figure_id_get(grid_offset);
             figure* f = figure_get(fid);
-            if (::smart_cast<figure_hyena>(f)) {
+            if (f->type == FIGURE_HYENA) {
                 grids().get(e_grid_id::hyena_strength).set(grid_offset, v + amount + 2);
             }
         }
@@ -40,7 +38,7 @@ void map_hyena_strength_add(tile2i tile, int radius, int amount) {
         if (map_has_figure_at(grid_offset)) {
             int fid = map_figure_id_get(grid_offset);
             figure* f = figure_get(fid);
-            if (::smart_cast<figure_hyena>(f)) {
+            if (f->type == FIGURE_HYENA) {
                 grids().get(e_grid_id::hyena_strength).set(grid_offset, v + amount + 2);
             }
         }
