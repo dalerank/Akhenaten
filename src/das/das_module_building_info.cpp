@@ -33,6 +33,7 @@ struct monument_site_progress {
     int32_t stonemasons_waiting = 0;
     int32_t laborers = 0;
     int32_t carpenters = 0;
+    int32_t artisans = 0;
     int32_t blocks_left = 0;
     int32_t rough_parts = 0;
     int32_t material = 0;
@@ -43,6 +44,13 @@ struct monument_site_progress {
     int32_t stage_text = 0;
     bool courtyard_done = false;
     bool walls_done = false;
+    int32_t tomb_size = 0;
+    int32_t lamps = 0;
+    bool dark = false;
+    bool wants_stonemason = false;
+    bool wants_artisan = false;
+    bool preexisting = false;
+    bool goals_reached = false;
 };
 
 MAKE_TYPE_FACTORY(HouseData, house_data);
@@ -207,6 +215,20 @@ namespace {
             const auto& stages = lighthouse.lighthouse_params().stages;
             p.stage_text = p.stage < (int)stages.size() ? stages[p.stage].text : 0;
         }
+        static void read_progress(const building_royal_tomb& tomb, monument_site_progress& p) {
+            const auto report = tomb.get_progress();
+            p.percent = report.percent;
+            p.stonemasons = report.stonemasons;
+            p.laborers = report.laborers;
+            p.artisans = report.artisans;
+            p.lamps = report.stock;
+            p.tomb_size = building_royal_tomb::size_index(tomb.base.type);
+            p.dark = tomb.is_idle();
+            p.wants_stonemason = tomb.has_chamber_at(ROYAL_TOMB_STAGE_STONEMASONS, ROYAL_TOMB_STAGE_STONEMASONS);
+            p.wants_artisan = tomb.has_chamber_at(ROYAL_TOMB_STAGE_STONEMASONS + 1, ROYAL_TOMB_STAGE_ARTISANS_LAST);
+            p.preexisting = tomb.is_preexisting();
+            p.goals_reached = building_royal_tomb::goals_reached();
+        }
         static monument_site_progress monument_progress(const building& b) {
             monument_site_progress p;
             building_monument* m = monument(b);
@@ -225,6 +247,8 @@ namespace {
                 read_progress(*library, p);
             } else if (auto* lighthouse = m->dcast_pharos_lighthouse()) {
                 read_progress(*lighthouse, p);
+            } else if (auto* tomb = m->dcast_royal_tomb()) {
+                read_progress(*tomb, p);
             }
             return p;
         }
@@ -325,6 +349,7 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(stonemasons_waiting)>("stonemasons_waiting", "stonemasons_waiting");
             addField<DAS_BIND_MANAGED_FIELD(laborers)>("laborers", "laborers");
             addField<DAS_BIND_MANAGED_FIELD(carpenters)>("carpenters", "carpenters");
+            addField<DAS_BIND_MANAGED_FIELD(artisans)>("artisans", "artisans");
             addField<DAS_BIND_MANAGED_FIELD(blocks_left)>("blocks_left", "blocks_left");
             addField<DAS_BIND_MANAGED_FIELD(rough_parts)>("rough_parts", "rough_parts");
             addField<DAS_BIND_MANAGED_FIELD(material)>("material", "material");
@@ -335,6 +360,13 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(stage_text)>("stage_text", "stage_text");
             addField<DAS_BIND_MANAGED_FIELD(courtyard_done)>("courtyard_done", "courtyard_done");
             addField<DAS_BIND_MANAGED_FIELD(walls_done)>("walls_done", "walls_done");
+            addField<DAS_BIND_MANAGED_FIELD(tomb_size)>("tomb_size", "tomb_size");
+            addField<DAS_BIND_MANAGED_FIELD(lamps)>("lamps", "lamps");
+            addField<DAS_BIND_MANAGED_FIELD(dark)>("dark", "dark");
+            addField<DAS_BIND_MANAGED_FIELD(wants_stonemason)>("wants_stonemason", "wants_stonemason");
+            addField<DAS_BIND_MANAGED_FIELD(wants_artisan)>("wants_artisan", "wants_artisan");
+            addField<DAS_BIND_MANAGED_FIELD(preexisting)>("preexisting", "preexisting");
+            addField<DAS_BIND_MANAGED_FIELD(goals_reached)>("goals_reached", "goals_reached");
         }
 
         bool hasNonTrivialCtor() const override { return false; }

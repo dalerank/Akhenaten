@@ -43,9 +43,9 @@ struct MonumentWindow : BuildingInfoWindow {
             font = Font.normal_black_on_light))
     }
 
-    function add_workers_row(var p : WindowParams) {
-        p.add("workers_img", Image(pack = Pack.general, id = 134, offset = 14, pos = int2(260, 215)))
-        p.add("workers_text", Text(pos = int2(290, 219), size = int2(px(10), 20), font = Font.normal_black_on_light))
+    function add_workers_row(var p : WindowParams; icon_pos, text_pos : int2) {
+        p.add("workers_img", Image(pack = Pack.general, id = 134, offset = 14, pos = icon_pos))
+        p.add("workers_text", Text(pos = text_pos, size = int2(px(10), 20), font = Font.normal_black_on_light))
     }
 
     function add_buttons(var p : WindowParams) {
@@ -77,7 +77,10 @@ struct MonumentWindow : BuildingInfoWindow {
     }
 
     function show_workers(b : Building) {
-        w.workers_text.text = b.monument_stage == -1 ? "" : "{b.monument_workers} / {b.monument_worker_slots}"
+        let building = b.monument_stage != -1
+        w.workers_img.enabled = building
+        w.workers_text.enabled = building
+        w.workers_text.text = "{b.monument_workers} / {b.monument_worker_slots}"
     }
 
     function percent_line(name, percent : int) : string {
@@ -177,7 +180,7 @@ struct InfoWindowMastaba : MonumentWindow {
         self.add_progress(p)
         self.add_material(p, "bricks", Resource.bricks, int2(32, 200))
         self.add_material(p, "clay", Resource.clay, int2(32, 230))
-        self.add_workers_row(p)
+        self.add_workers_row(p, int2(260, 215), int2(290, 219))
         self.add_buttons(p)
     }
 

@@ -15,10 +15,10 @@ struct PyramidWindow : MonumentWindow {
     function add_pyramid(var p : WindowParams) {
         self.add_frame(p, 18)
         self.add_progress(p)
-        self.add_material(p, "stone", Resource.stone, int2(32, 200), 12)
+        self.add_material(p, "core", self.core, int2(32, 200), 12)
         self.add_material(p, "limestone", Resource.limestone, int2(180, 200), 12)
         self.add_material(p, "timber", Resource.timber, int2(32, 230), 12)
-        self.add_workers_row(p)
+        self.add_workers_row(p, int2(182, 226), int2(218, 234))
         self.add_buttons(p)
     }
 
@@ -67,7 +67,7 @@ struct PyramidWindow : MonumentWindow {
             done ? ""
             : "{b.monument_stage} / {max(0, b.monument_stages - 1)}    {b.monument_material_pct}%"
         )
-        self.show_material(b, "stone", self.core)
+        self.show_material(b, "core", self.core)
         self.show_material(b, "limestone", Resource.limestone)
         self.show_material(b, "timber", Resource.timber)
         self.show_workers(b)

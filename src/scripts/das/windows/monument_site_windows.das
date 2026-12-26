@@ -3,6 +3,14 @@ module monument_site_windows
 require monument_windows
 require strings
 
+function stages_passed(stage : int; stage_ends : int[]) : int {
+    var passed = 0
+    for (stage_end in stage_ends) {
+        passed += stage >= stage_end ? 1 : 0
+    }
+    return passed
+}
+
 [window(kind=building_info_window)]
 struct InfoWindowSphinx : MonumentWindow {
     function config(var p : WindowParams) {
@@ -200,11 +208,7 @@ struct InfoWindowCaesareum : MonumentWindow {
     }
 
     function stage_note(stage : int) : int {
-        var note = 122
-        for (stage_end in fixed_array(0, 1, 6, 9, 12, 14, 17, 18, 19)) {
-            note += stage >= stage_end ? 1 : 0
-        }
-        return note
+        return 122 + stages_passed(stage, fixed_array(0, 1, 6, 9, 12, 14, 17, 18, 19))
     }
 
     function work_note(b : Building; progress : MonumentProgress; distance_from_entry : int) : int {
@@ -262,23 +266,24 @@ struct InfoWindowAlexandriaLibrary : MonumentWindow {
             progress.stage < 3 ? 114
             : progress.carpenters > 0 && !carpenters ? 16
             : !masons && (copper || b.monument_needs_stonemason) ? 14
-            : copper ? 119
-            : 115
+            : 114 + stages_passed(progress.stage, fixed_array(3, 6, 9, 12, 16, 20))
         )
     }
 
     function init(bid : int) {
         let b & = get_building(building_main_id(bid))
-        if (!b.has_monument || b.monument_stage == -1) {
+        if (!b.has_monument) {
             return
         }
         let progress = b.monument_progress
+        let done = b.monument_stage == -1
         let copper = progress.material_kind == int(Resource.copper)
-        w.warning_text.text = self.work_text(b, progress)
-        w.progress_text.text = loc(199, 61)
-        w.progress_pct.text = "{progress.percent}%"
-        self.show_loads("marble", progress, 400, progress.stage >= 3 && !copper)
-        self.show_loads("copper", progress, 400, progress.stage >= 3 && copper)
+        let building = !done && progress.stage >= 3
+        w.warning_text.text = done ? loc(178, 121) : self.work_text(b, progress)
+        w.progress_text.text = loc(199, done ? 62 : 61)
+        w.progress_pct.text = done ? "" : "{progress.percent}%"
+        self.show_loads("marble", progress, 400, building && !copper)
+        self.show_loads("copper", progress, 400, building && copper)
     }
 }
 
@@ -315,5 +320,57 @@ struct InfoWindowPharosLighthouse : MonumentWindow {
         w.progress_text.text = loc(199, done ? 70 : 69)
         w.progress_pct.text = done ? "" : "{progress.percent}%"
         self.show_loads("marble", progress, 100, !done)
+    }
+}
+
+[window(kind=building_info_window)]
+struct InfoWindowRoyalTomb : MonumentWindow {
+    function config(var p : WindowParams) {
+        for (tomb in fixed_array(BuildingType.small_royal_tomb, BuildingType.medium_royal_tomb,
+            BuildingType.large_royal_tomb, BuildingType.grand_royal_tomb)) {
+            p.add_related(tomb)
+        }
+        self.add_frame(p, 16)
+        for (id, y in fixed_array("lamps_text", "warning_text", "progress_text"), fixed_array(60, 84, 180)) {
+            self.add_line(p, id, y)
+        }
+        self.add_buttons(p)
+    }
+
+    function work_note(progress : MonumentProgress) : int {
+        return first_note(fixed_array(
+            self.camp_note(progress.laborers),
+            progress.dark ? 143 : 0,
+            progress.wants_stonemason ? self.masons_note(progress.stonemasons) : 0,
+            progress.wants_artisan ? self.guild_note(BuildingType.artisans_guild, 105, 106, progress.artisans) : 0,
+            144
+        ))
+    }
+
+    function entrance_blocked(entry : Tile) : bool {
+        return entry.x < 0 || map_citizen_grid(int2(entry.x, entry.y)) < 0
+    }
+
+    function note(b : Building; progress : MonumentProgress) : int {
+        return (
+            progress.preexisting ? 146
+            : progress.percent >= 100 ? (progress.goals_reached ? 146 : 145)
+            : self.entrance_blocked(b.monument_access_point) ? 148
+            : self.work_note(progress)
+        )
+    }
+
+    function init(bid : int) {
+        let b & = get_building(building_main_id(bid))
+        if (!b.has_monument) {
+            return
+        }
+        let progress = b.monument_progress
+        w.lamps_text.text = "{loc(178, 147)} {progress.lamps} {loc(8, progress.lamps == 1 ? 10 : 11)}"
+        w.warning_text.text = loc(178, self.note(b, progress))
+        w.progress_text.text = (
+            progress.preexisting || progress.percent >= 100 ? ""
+            : self.percent_line(83 + progress.tomb_size, progress.percent)
+        )
     }
 }
