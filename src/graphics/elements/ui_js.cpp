@@ -361,10 +361,6 @@ void __ui_draw_minimap_preview_sized(vec2i pos, vec2i size, vec2i generate_size)
 }
 ANK_FUNCTION_3(__ui_draw_minimap_preview_sized)
 
-void __ui_widget_sidebar_set_type(int id) {
-    widget_sidebar_set_type(id);
-}
-ANK_FUNCTION_1(__ui_widget_sidebar_set_type)
 int __ui_widget_sidebar_city_offset_x() {
     return widget_sidebar_city_offset_x();
 }

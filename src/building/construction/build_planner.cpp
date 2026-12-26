@@ -405,41 +405,8 @@ void build_planner::setup_build(e_building_type type) { // select building for c
     building_ferry::placement_cancel(*this);
     reset();
 
-    // ignore empty building types
-    switch (type) {
-    case BUILDING_NONE:
-    case BUILDING_MENU_FARMS:
-    case BUILDING_MENU_RAW_MATERIALS:
-    case BUILDING_MENU_CONSTURCTION_GUILDS:
-    case BUILDING_MENU_SHRINES:
-    case BUILDING_MENU_TEMPLES:
-    case BUILDING_MENU_TEMPLE_COMPLEX:
-    case BUILDING_MENU_MONUMENTS:
-    case BUILDING_MENU_DEFENSES:
-    case BUILDING_MENU_FORTS:
-    case BUILDING_MENU_WATER_CROSSINGS:
-    case BUILDING_MENU_BEAUTIFICATION:
-    case BUILDING_MENU_EDUCATION:
-    case BUILDING_MENU_MUD_STRUCTURES:
-    case BUILDING_MENU_BRICK_STRUCTURES:
-    case BUILDING_MENU_VACANT_HOUSE:
-    case BUILDING_MENU_CLEAR_LAND:
-    case BUILDING_MENU_ROAD:
-    case BUILDING_MENU_HEALTH:
-    case BUILDING_MENU_RELIGION:
-    case BUILDING_MENU_ENTERTAINMENT:
-    case BUILDING_MENU_ADMINISTRATION:
-    case BUILDING_MENU_SECURITY:
-    case BUILDING_MENU_INDUSTRY:
-    case BUILDING_MENU_GUILDS:
-    case BUILDING_MENU_LARGE_TEMPLES:
-    case BUILDING_MENU_FOOD:
-    case BUILDING_MENU_DISTRIBUTION:
-    case BUILDING_MENU_BRICK_DEFENSES:
-    case BUILDING_MENU_DEFAULT:
+    if (type == BUILDING_NONE || das_vm().script_call("is_build_menu", {bvariant((int32_t)type)}).as_bool()) {
         return;
-    default:
-        break;
     }
 
     build_type = type;

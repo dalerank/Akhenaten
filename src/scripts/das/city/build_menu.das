@@ -311,6 +311,7 @@ function build_menu_of(menu : BuildingType; icon : int; items : auto(T)[]) : Bui
     return result
 }
 
+[script_call]
 function is_build_menu(building : BuildingType) : bool {
     for (entry in BUILD_MENUS) {
         if (entry.menu == building) {

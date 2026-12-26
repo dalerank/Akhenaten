@@ -35,65 +35,61 @@ struct Sidebar : WindowBase {
             tooltip = loc(68, 20 + index)))
     }
 
-    function draw_menus(opened_menu : int) {
+    function draw_menus() {
+        let opened = build_menu().opened != BuildingType.none
         for (item, i in MENUS, count()) {
             var button & = unsafe(w.element(item.name))
             button.readonly = i >= ALWAYS_OPEN_MENUS && !build_menu_has_items(item.menu)
-            button.selected = int(item.menu) == opened_menu
+            button.selected = opened && item.menu == build_menu().requested
         }
     }
 
-    function open_menu(menu : BuildingType) {
-        ui_widget_sidebar_set_type(int(menu))
-        open_build_menu(menu)
-    }
-
     function on_build_house() {
-        self.open_menu(BuildingType.menu_vacant_house)
+        open_build_menu(BuildingType.menu_vacant_house)
     }
 
     function on_build_road() {
-        self.open_menu(BuildingType.menu_road)
+        open_build_menu(BuildingType.menu_road)
     }
 
     function on_clear_land() {
-        self.open_menu(BuildingType.menu_clear_land)
+        open_build_menu(BuildingType.menu_clear_land)
     }
 
     function on_build_food() {
-        self.open_menu(BuildingType.menu_food)
+        open_build_menu(BuildingType.menu_food)
     }
 
     function on_build_industry() {
-        self.open_menu(BuildingType.menu_industry)
+        open_build_menu(BuildingType.menu_industry)
     }
 
     function on_build_distribution() {
-        self.open_menu(BuildingType.menu_distribution)
+        open_build_menu(BuildingType.menu_distribution)
     }
 
     function on_build_entertainment() {
-        self.open_menu(BuildingType.menu_entertainment)
+        open_build_menu(BuildingType.menu_entertainment)
     }
 
     function on_build_religion() {
-        self.open_menu(BuildingType.menu_religion)
+        open_build_menu(BuildingType.menu_religion)
     }
 
     function on_build_education() {
-        self.open_menu(BuildingType.menu_education)
+        open_build_menu(BuildingType.menu_education)
     }
 
     function on_build_health() {
-        self.open_menu(BuildingType.menu_health)
+        open_build_menu(BuildingType.menu_health)
     }
 
     function on_build_admin() {
-        self.open_menu(BuildingType.menu_administration)
+        open_build_menu(BuildingType.menu_administration)
     }
 
     function on_build_security() {
-        self.open_menu(BuildingType.menu_security)
+        open_build_menu(BuildingType.menu_security)
     }
 }
 
@@ -108,8 +104,8 @@ struct SidebarCollapsed : Sidebar {
         }
     }
 
-    function draw(opened_menu : int) {
-        self.draw_menus(opened_menu)
+    function draw() {
+        self.draw_menus()
     }
 }
 
@@ -188,8 +184,8 @@ struct SidebarExpanded : Sidebar {
         }
     }
 
-    function draw(opened_menu : int) {
-        self.draw_menus(opened_menu)
+    function draw() {
+        self.draw_menus()
         let messages = city_message_count()
         w.show_briefing.readonly = !ui_scenario_mission_briefing_button_enabled()
         w.show_messages.readonly = messages <= 0

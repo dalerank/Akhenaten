@@ -41,7 +41,6 @@ struct sidebar_window_expanded_t : public autoconfig_window {
     slide_driver slider;
 
     // dynamic
-    int opened_menu;
     vec2i extra_block_size;
 
     void draw_background(int flags) override {}
@@ -91,7 +90,6 @@ int widget_sidebar_city_offset_x();
 int widget_sidebar_city_offset_max();
 int widget_sidebar_city_collapsed_max();
 int widget_sidebar_city_expanded_max();
-int widget_sidebar_set_type(int id);
 void widget_sidebar_expanded_collapse();
 
 void widget_sidebar_city_draw_foreground();

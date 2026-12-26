@@ -24,8 +24,10 @@
 #include "js/js_struct.h"
 #include "graphics/elements/ui_js.h"
 
-struct sidebar_window_draw { vec2i pos; int opened_menu; };
-ANK_REGISTER_STRUCT_WRITER(sidebar_window_draw, pos, opened_menu);
+struct sidebar_window_draw {
+    vec2i pos;
+};
+ANK_REGISTER_STRUCT_WRITER(sidebar_window_draw, pos);
 
 ui::sidebar_window_expanded_t sidebar_window_expanded;
 
@@ -70,12 +72,6 @@ void ui::sidebar_window_expanded_t::subscribe_events() {
 
         ui["build_image"].image(img);
     });
-
-    events::subscribe([this](event_build_menu_submenu_changed ev) {
-        if (ev.submenu == BUILDING_NONE) {
-            opened_menu = 0;
-        }
-    });
 }
 
 void ui::sidebar_window_expanded_t::collapse() {
@@ -102,7 +98,7 @@ void ui::sidebar_window_expanded_t::ui_draw_relief(UiFlags flags) {
 
 void ui::sidebar_window_expanded_t::ui_draw_extra(UiFlags flags) {
     ui.begin_widget(pos);
-    ui.event(sidebar_window_draw{ pos, opened_menu }, get_section(), __func__);
+    ui.event(sidebar_window_draw{pos}, get_section(), __func__);
     ui.end_widget();
 }
 
@@ -113,7 +109,7 @@ void ui::sidebar_window_expanded_t::ui_draw_foreground(UiFlags flags) {
     {
         OZZY_PROFILER_SECTION(_, "sidebar_window_draw")
         ui.begin_widget(pos);
-        ui.event(sidebar_window_draw{ pos, opened_menu }, get_section(), __func__);
+        ui.event(sidebar_window_draw{pos}, get_section(), __func__);
         ui.end_widget();
     }
 
@@ -190,7 +186,7 @@ void ui::sidebar_window_collapsed_t::ui_draw_foreground(UiFlags flags) {
     {
         OZZY_PROFILER_SECTION(_, "sidebar_window_draw")
         ui.begin_widget(pos);
-        ui.event(sidebar_window_draw{ pos, sidebar_window_expanded.opened_menu }, get_section(), __func__);
+        ui.event(sidebar_window_draw{pos}, get_section(), __func__);
         ui.end_widget();
     }
 
@@ -227,10 +223,6 @@ int widget_sidebar_city_collapsed_max() {
 
 int widget_sidebar_city_expanded_max() {
     return sidebar_layouts.expanded.width;
-}
-
-int widget_sidebar_set_type(int id) {
-    return sidebar_window_expanded.opened_menu = id;
 }
 
 void widget_sidebar_expanded_collapse() {
