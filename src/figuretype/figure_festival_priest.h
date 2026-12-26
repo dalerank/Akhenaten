@@ -38,7 +38,6 @@ public:
 
     struct static_params : public figure_static_params {
         int8_t trips;
-        uint8_t celebrants_per_size;
         svector<celebrant_group_t, 4> celebrant_groups;
         svector<counts_as_t, 4> active_counts_as;
         svector<look_t, 16> looks;
@@ -66,5 +65,4 @@ public:
 ANK_CONFIG_STRUCT(figure_festival_priest::look_t, buildings, figure, anim)
 ANK_CONFIG_STRUCT(figure_festival_priest::celebrant_group_t, rate, buildings)
 ANK_CONFIG_STRUCT(figure_festival_priest::counts_as_t, building, counts)
-ANK_CONFIG_STRUCT(figure_festival_priest::static_params, trips, celebrants_per_size, celebrant_groups, active_counts_as,
-  looks, default_look)
+ANK_CONFIG_STRUCT(figure_festival_priest::static_params, trips, celebrant_groups, active_counts_as, looks, default_look)

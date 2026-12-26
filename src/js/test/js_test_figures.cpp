@@ -661,11 +661,6 @@ static int __test_figure_get_leading(int fid) {
 }
 ANK_FUNCTION_1(__test_figure_get_leading);
 
-static void __test_festival_execute() {
-    city_festival().execute_festival();
-}
-ANK_FUNCTION(__test_festival_execute);
-
 static void __test_festival_spawn_celebrants(int size) {
     figure_festival_priest::spawn_celebrants(size);
 }

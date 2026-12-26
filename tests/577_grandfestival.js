@@ -3,7 +3,7 @@ function grandfestival_blessing_after(feature) {
     __test_set_god_blessing_done(GOD_RA, true)
     __city_festival.planned_god = GOD_RA
     __city_festival.planned_size = FESTIVAL_GRAND
-    __test_festival_execute()
+    __das_call('hold_festival')
     return __test_god_blessing_done(GOD_RA)
 }
 

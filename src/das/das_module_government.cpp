@@ -3,11 +3,16 @@
 
 #include "building/construction/build_planner.h"
 #include "building/monuments.h"
+#include "city/buildings.h"
+#include "city/city_buildings.h"
 #include "city/city_festival.h"
+#include "city/city_houses.h"
 #include "city/city_kingdome_relations.h"
 #include "city/city_local_cults.h"
 #include "city/city_mission.h"
+#include "city/city_religion.h"
 #include "das/das_types.h"
+#include "figuretype/figure_festival_priest.h"
 #include "scenario/scenario.h"
 #include "window/window_warnings.h"
 
@@ -71,6 +76,14 @@ namespace {
             city_local_cults().planned_theme = (uint8_t)theme;
             city_local_cults().planned_cult = (uint8_t)cult;
         }
+        static int32_t planned_cult() { return city_local_cults().planned_cult; }
+        static int32_t planned_cult_theme() { return city_local_cults().planned_theme; }
+        static bool festival_square_built() {
+            return city_buildings().at(city_building_get_festival_square_position())->is_valid();
+        }
+        static void god_festival_held(int32_t god) { city_gods().gods[god].months_since_festival = 0; }
+        static void god_may_bless_again(int32_t god) { city_gods().gods[god].blessing_done = 0; }
+        static void houses_change_happiness(int32_t amount) { city_houses().change_happiness(amount); }
 
         static int32_t monument_goal(int32_t slot) {
             const auto& monuments = scenario().monuments;
@@ -164,8 +177,26 @@ void das_bind_government(das::Module& module, das::ModuleLibrary& lib) {
     DAS_STATE_FIELD(city_festival_t, months_till_next);
     DAS_STATE_FIELD(city_festival_t, chosen_god);
     DAS_STATE_FIELD(city_festival_t, chosen_size);
+    DAS_STATE_FIELD(city_festival_t, months_since_festival);
+    DAS_STATE_FIELD(city_festival_t, first_festival_effect_months);
+    DAS_STATE_FIELD(city_festival_t, second_festival_effect_months);
     addExtern<DAS_BIND_FUN(B::plan_cult_festival)>(module, lib, "plan_cult_festival", action, "B::plan_cult_festival")
       ->args({"theme", "cult"});
+    addExtern<DAS_BIND_FUN(B::planned_cult)>(module, lib, "planned_cult", read, "B::planned_cult");
+    addExtern<DAS_BIND_FUN(B::planned_cult_theme)>(module, lib, "planned_cult_theme", read, "B::planned_cult_theme");
+    addExtern<DAS_BIND_FUN(B::festival_square_built)>(module, lib, "festival_square_built", read,
+      "B::festival_square_built");
+    addExtern<DAS_BIND_FUN(B::god_festival_held)>(module, lib, "god_festival_held", action, "B::god_festival_held")
+      ->args({"god"});
+    addExtern<DAS_BIND_FUN(B::god_may_bless_again)>(module, lib, "god_may_bless_again", action,
+      "B::god_may_bless_again")
+      ->args({"god"});
+    addExtern<DAS_BIND_FUN(B::houses_change_happiness)>(module, lib, "houses_change_happiness", action,
+      "B::houses_change_happiness")
+      ->args({"amount"});
+    addExtern<DAS_BIND_FUN(figure_festival_priest::spawn_celebrants)>(module, lib, "spawn_festival_priests", action,
+      "figure_festival_priest::spawn_celebrants")
+      ->args({"count"});
 
     add_government_state<DAS_BIND_FUN(B::mission)>(module, lib, "city_mission");
     addExtern<DAS_BIND_FUN(B::monument_goal)>(module, lib, "monument_goal", read, "B::monument_goal")->args({"slot"});

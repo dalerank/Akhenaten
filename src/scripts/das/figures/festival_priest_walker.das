@@ -33,7 +33,6 @@ struct FestivalPriestWalker : ServiceWalker {
     function config(var p : figure_festival_priest_static_params) {
         with (p) {
             trips = int8(10)
-            celebrants_per_size = uint8(10)
             overlay = Overlay.religion
             animations.musician_walk = Anim(pack = Pack.spr_main, id = 191, max_frames = 12)
             animations.juggler_walk = Anim(pack = Pack.spr_main, id = 130, max_frames = 12)

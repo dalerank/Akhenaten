@@ -159,7 +159,7 @@ function run_test() {
     // A small festival (10): schools 1, temples 2 + carried, venues 2.
     __city_festival.planned_size = FESTIVAL_SMALL
     __city_festival.planned_god = GOD_RA
-    __test_festival_execute()
+    __das_call('hold_festival')
     want = {}
     want[t610.ra] = FIGURE_PRIEST
     want[t610.osiris] = FIGURE_PRIEST

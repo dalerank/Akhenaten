@@ -36,12 +36,7 @@ struct city_festival_t : public game_system {
     e_god chosen_god = GOD_UNKNOWN;
     e_festival_type chosen_size = FESTIVAL_NONE;
 
-    bool entertainment_is_low() const { return months_since_festival > 6; }
-    bool was_recent() const { return months_since_festival < 6; }
-
     void reset();
-    void execute_festival();
-    void advance_month();
 };
 
 city_festival_t& city_festival();
