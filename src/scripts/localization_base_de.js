@@ -2803,7 +2803,7 @@ localization_base_de = [
     { group:66, id:94, text: "Dieses Gebäude hat derzeit keinen Zugang zu Menschen, die es mit Arbeitskraft versorgen" }
     { group:66, id:95, text: "Dieses Gebäude hat derzeit sehr wenig Zugang zu Menschen, die es mit Arbeitskraft versorgen" }
     { group:66, id:96, text: "Dieses Gebäude hat derzeit schlechten Zugang zu Menschen, die es mit Arbeitskraft versorgen" }
-    { group:66, id:97, text: "Dieses Gebäude hat derzeit etwas Zugang zu Menschen, die es mit Arbeitskraft versorgen" }заpf
+    { group:66, id:97, text: "Dieses Gebäude hat derzeit etwas Zugang zu Menschen, die es mit Arbeitskraft versorgen" }
     { group:66, id:98, text: "Dieses Gebäude hat derzeit guten Zugang zu Menschen, die es mit Arbeitskraft versorgen" }
     { group:66, id:99, text: "Dieses Gebäude hat derzeit ausgezeichneten Zugang zu Menschen, die es mit Arbeitskraft versorgen" }
     { group:66, id:104, text: "Diese Hütte sammelt ihre eigene Nahrung..." }
@@ -5256,15 +5256,15 @@ localization_base_de = [
     { group:297, id:50, text: "Mithradates' römische Legionen schlugen Kleopatras rebellisches Geschwister Ptolemaios XIII. in einer großen Schlacht an den Ufern des Mariutsees nieder." }
     { group:297, id:51, text: "Die herrliche Entwicklung Alexandrias setzte sich fort, als das Caesareum und ein weiterer Totentempel ihrer Liste wunderbarer Stätten hinzugefügt wurden." }
     { group:297, id:52, text: "Die kombinierte Stärke von Ägyptens Flotte und Antonius' Streitkräften zerschmetterte Octavian, und Ägypten und Rom wurden als Gleiche vereint, um über die bekannte Welt zu herrschen." }
-    { group:298, id:0, text: "Abschließende Kulturbewertung war" }
-    { group:298, id:1, text: "Abschließende Wohlstandsbewertung war" }
-    { group:298, id:2, text: "Abschließende Monumentbewertung war" }
-    { group:298, id:3, text: "Abschließende Reichsbewertung war" }
-    { group:298, id:4, text: "Endgültige Bevölkerungszahl war" }
-    { group:298, id:5, text: "Endgültige Stadtfinanzen waren" }
-    { group:298, id:6, text: "Mission wurde abgeschlossen in" }
-    { group:298, id:7, text: "Niedrigster verw. Schwierigkeitsgrad:" }
-    { group:298, id:8, text: "Endgültige Punktzahl war:" }
+    { group:298, id:0, text: "Kulturbewertung:" }
+    { group:298, id:1, text: "Wohlstandsbewertung:" }
+    { group:298, id:2, text: "Monumentbewertung:" }
+    { group:298, id:3, text: "Reichsbewertung:" }
+    { group:298, id:4, text: "Bevölkerungszahl:" }
+    { group:298, id:5, text: "Stadtfinanzen:" }
+    { group:298, id:6, text: "Mission abgeschlossen in" }
+    { group:298, id:7, text: "Schwierigkeitsgrad:" }
+    { group:298, id:8, text: "Endgültige Punktzahl:" }
     { group:298, id:9, text: "Jahre" }
     { group:299, id:0, text: "Direktes Ergebnis" }
     { group:299, id:1, text: "Nebensächlich" }

@@ -1755,7 +1755,7 @@ localization_base_hu = [
     { group:44, id:217, text: "Kilépés" }
     { group:44, id:218, text: "Küldetés kezdése" }
     { group:44, id:219, text: "Mégse" }
-    { group:44, id:220, text: "Korábbi eredmények megjelenítése" }
+    { group:44, id:220, text: "Eredmények megjelenítése" }
     { group:44, id:221, text: "Küldetés céljainak megjelenítése" }
     { group:44, id:222, text: "Királyságépítő" }
     { group:44, id:223, text: "Visszaállítás" }

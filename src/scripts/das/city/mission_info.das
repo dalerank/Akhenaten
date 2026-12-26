@@ -45,7 +45,7 @@ function start_year_text() : string {
 }
 
 function months_text(months : int) : string {
-    return months >= 24 ? "{months / 12}{loc(RECORD_TEXTS, 9)}" : "{months}{loc(MONTHS_TEXT.x, MONTHS_TEXT.y)}"
+    return months >= 24 ? "{months / 12} {loc(RECORD_TEXTS, 9)}" : "{months} {loc(MONTHS_TEXT.x, MONTHS_TEXT.y)}"
 }
 
 function time_limit_text() : string {
@@ -54,9 +54,9 @@ function time_limit_text() : string {
     }
     let win & = unsafe(win_criteria())
     if (win.survival_time.enabled) {
-        return "{loc(MAP_TEXTS, 55)}:{months_text(win.survival_time.years * 12)}"
+        return "{loc(MAP_TEXTS, 55)}: {months_text(win.survival_time.years * 12)}"
     }
-    return win.time_limit.enabled ? "{loc(MAP_TEXTS, 54)}:{months_text(win.time_limit.years * 12)}" : ""
+    return win.time_limit.enabled ? "{loc(MAP_TEXTS, 54)}: {months_text(win.time_limit.years * 12)}" : ""
 }
 
 function monument_goal_lines() : string {

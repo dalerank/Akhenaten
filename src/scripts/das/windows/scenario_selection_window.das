@@ -105,7 +105,7 @@ struct ScenarioSelectionWindow : ScenarioInfoWindow {
     function show_page() {
         self.show_info(!scores_shown)
         self.show_scores()
-        w.btn_scores.text = loc(MAP_TEXTS, scores_shown ? 220 : 221)
+        w.btn_scores.text = loc(MAP_TEXTS, scores_shown ? 221 : 220)
     }
 
     function show_scores() {

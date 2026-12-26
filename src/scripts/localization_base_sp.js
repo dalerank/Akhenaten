@@ -1796,8 +1796,8 @@ localization_base_sp = [
     { group:44, id:217, text: "Salir" }
     { group:44, id:218, text: "Comenzar la misión" }
     { group:44, id:219, text: "Cancelar" }
-    { group:44, id:220, text: "Mostrar resultados anteriores" }
-    { group:44, id:221, text: "Mostrar objetivos de la misión" }
+    { group:44, id:220, text: "Mostrar resultados" }
+    { group:44, id:221, text: "Mostrar objetivos" }
     { group:44, id:222, text: "Editor del imperio" }
     { group:44, id:223, text: "Restablecer" }
     { group:44, id:224, text: "Punto de entrada fijado" }

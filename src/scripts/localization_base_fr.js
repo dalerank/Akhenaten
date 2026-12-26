@@ -1732,7 +1732,7 @@ localization_base_fr = [
     { group:44, id:217, text: "Quitter" }
     { group:44, id:218, text: "Lancer la mission" }
     { group:44, id:219, text: "Annuler" }
-    { group:44, id:220, text: "Afficher les résultats précédents" }
+    { group:44, id:220, text: "Afficher les résultats" }
     { group:44, id:221, text: "Afficher résumé de mission" }
     { group:44, id:222, text: "Royaume" }
     { group:44, id:223, text: "Restaurer" }
