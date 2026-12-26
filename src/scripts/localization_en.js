@@ -895,14 +895,20 @@ localization_en = [
   {key: "#trade_overseer_goto_empire", group:54, id:30}
   {key: "#trade_overseer_goto_empire_hint", group:68, id:42}
   {key: "#festival_square_info_title", group:188, id:0}
+  {key: "#building_small_mastaba", group:198, id:18}
+  {key: "#building_medium_mastaba", group:198, id:19}
+  {key: "#building_large_mastaba", group:198, id:20}
+  {key: "#building_sphinx", group:198, id:21}
   {key: "#building_small_obelisk", group:198, id:22}
   {key: "#building_large_obelisk", group:198, id:23}
+  {key: "#building_mausoleum", group:198, id:25}
   {key: "#building_pharos_lighthouse", group:198, id:28}
   {key: "#building_caesareum", group:198, id:30}
   {key: "#building_small_royal_tomb", group:198, id:33}
   {key: "#building_medium_royal_tomb", group:198, id:34}
   {key: "#building_large_royal_tomb", group:198, id:35}
   {key: "#building_grand_royal_tomb", group:198, id:36}
+  {key: "#building_abu_simbel", group:198, id:37}
   {key: "#visit_rating_advisor", text: "Visit your Ratings Overseer?"}
   {key: "#tax_rate_of", text: "Tax rate of"}
   {key: "#palace_vaults_hold", text: "Vaults hold"}

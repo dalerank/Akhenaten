@@ -27,7 +27,7 @@ struct mastaba_layout_part {
 };
 ANK_CONFIG_STRUCT(mastaba_layout_part, part, hint, x, y, layers, decor)
 
-// Matches construction.phases ids in mastaba.js (0..8). Values are stored in monument runtime.
+// Matches construction.phases ids in mastaba.das (0..8). Values are stored in monument runtime.
 enum e_mastaba_phase : int8_t {
     MASTABA_PHASE_SITE = 0,        // sticks + grounded fade
     MASTABA_PHASE_FOUNDATION = 1,  // grounded + structure fade
@@ -160,7 +160,6 @@ public:
 
     struct static_params : public base_params, public building_static_params {
         void script_loaded();
-        void archive_load(archive arch) { script_loaded(); }
     } BUILDING_STATIC_DATA_T;
 };
 ANK_CONFIG_STRUCT(building_small_mastaba::static_params, init_tiles, config_north, config_east, config_south,
@@ -188,7 +187,6 @@ public:
 
     struct static_params : public base_params, public building_static_params {
         void script_loaded();
-        void archive_load(archive arch) { script_loaded(); }
     } BUILDING_STATIC_DATA_T;
 };
 ANK_CONFIG_STRUCT(building_medium_mastaba::static_params, init_tiles, config_north, config_east, config_south,
@@ -216,7 +214,6 @@ public:
 
     struct static_params : public base_params, public building_static_params {
         void script_loaded();
-        void archive_load(archive arch) { script_loaded(); }
     } BUILDING_STATIC_DATA_T;
 };
 ANK_CONFIG_STRUCT(building_large_mastaba::static_params, init_tiles, config_north, config_east, config_south,

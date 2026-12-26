@@ -9,12 +9,8 @@ import building.shipyard
 import building.roadblock
 import building.house
 import building.monument
-import building.mastaba
-import building.sphinx
 import building.sun_temple
-import building.abu_simbel
 import building.alexandria_library
-import building.mausoleum
 import building.pyramid
 import building.farm
 import building.recruiter

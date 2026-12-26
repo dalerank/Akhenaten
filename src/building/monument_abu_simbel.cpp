@@ -358,7 +358,7 @@ void building_abu_simbel::refresh_part_images() {
     }
 }
 
-// OG abu_simbel_part_image: the art of a record by its kind and the camera view (part_kinds in abu_simbel.js).
+// OG abu_simbel_part_image: the art of a record by its kind and the camera view (part_kinds in abu_simbel.das).
 int building_abu_simbel::building_image_get() const {
     const abu_simbel_part_kind* kind = part_kind();
     if (!kind) {

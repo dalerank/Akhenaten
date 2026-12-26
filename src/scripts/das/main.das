@@ -193,6 +193,10 @@ require buildings/caesareum
 require buildings/pharos_lighthouse
 require buildings/royal_tombs
 require buildings/obelisks
+require buildings/mastaba
+require buildings/sphinx
+require buildings/mausoleum
+require buildings/abu_simbel
 require overlays/terrain_overlays
 require overlays/risk_overlays
 require overlays/administration_overlays

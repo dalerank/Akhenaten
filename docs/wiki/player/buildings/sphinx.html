@@ -271,17 +271,14 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root. </p>
 
         <details open>
-          <summary>Building config — <code>src/scripts/building/sphinx.js</code></summary>
+          <summary>Building config — <code>src/scripts/das/buildings/sphinx.das</code></summary>
           <div class="details-body">
-            <pre><code><span class="kw">building_sphinx</span> {
-  <span class="kw">building_size</span> : <span class="num">6</span>
-  <span class="kw">init_tiles</span> [6, 18]
-  <span class="kw">part_b_offset</span> [[0, 6], [-6, 0], [0, -6], [6, 0]]
-  <span class="kw">part_c_offset</span> [[0, 12], [-12, 0], [0, -12], [12, 0]]
-  <span class="kw">cost</span> [ <span class="num">2500</span>, <span class="num">3500</span>, <span class="num">4500</span>, <span class="num">6500</span>, <span class="num">10000</span> ]
-  <span class="kw">meta</span> { help_id: <span class="num">362</span>, text_id: <span class="num">178</span> }
-  <span class="kw">info_title_id</span> [198, 21]
-  <span class="kw">flags</span> { is_monument: <span class="kw">true</span> }
+            <pre><code>self.monument_config(p, "message_building_sphinx")
+<span class="kw">with</span> (p) {
+    building_size = <span class="num">6</span>
+    info_title_id = "#building_sphinx"
+    cost.set(<span class="num">0</span>)
+    planner_update_rule.unique_building = <span class="kw">true</span>
 }</code></pre>
             <p>Animations <code>s1a1</code>…<code>s6c2</code> map packs <code>PACK_SPHINX_{stage}_{part}</code> (dense indices <code>53000..53036</code> in <span class="file-ref">src/scripts/imagepaks.js</span>).</p>
           </div>

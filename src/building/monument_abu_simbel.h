@@ -7,7 +7,7 @@
 
 class figure;
 
-// Rows of the part_kinds, parts and stages tables in abu_simbel.js.
+// Rows of the part_kinds, parts and stages tables in abu_simbel.das.
 struct abu_simbel_view_art {
     xstring image;
     uint8_t offset = 0;

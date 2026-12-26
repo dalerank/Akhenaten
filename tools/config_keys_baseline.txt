@@ -24,15 +24,6 @@ unknown | build_menu_widget:ui::widget.show
 unknown | build_menu_widget:ui::widget.y_offset_for
 unknown | building_apothecary:building_static_params.spawn_delays
 unknown | building_apothecary:building_static_params.type
-unknown | building_large_mastaba_part_entrance:building_static_params.show_in_debug
-unknown | building_large_mastaba_part_side:building_static_params.show_in_debug
-unknown | building_large_mastaba_part_wall:building_static_params.show_in_debug
-unknown | building_medium_mastaba_part_entrance:building_static_params.show_in_debug
-unknown | building_medium_mastaba_part_side:building_static_params.show_in_debug
-unknown | building_medium_mastaba_part_wall:building_static_params.show_in_debug
-unknown | building_small_mastaba_part_entrance:building_static_params.show_in_debug
-unknown | building_small_mastaba_part_side:building_static_params.show_in_debug
-unknown | building_small_mastaba_part_wall:building_static_params.show_in_debug
 unknown | clouds_config:clouds_t::config_t.cloud_max_creation_timeout
 unknown | clouds_config:clouds_t::config_t.cloud_min_creation_timeout
 unknown | clouds_config:clouds_t::config_t.pause_min_frames

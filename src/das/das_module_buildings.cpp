@@ -120,6 +120,10 @@ namespace {
         static tile2i preview_tile(const das_planner_preview& p) { return tile2i(p.tile.x(), p.tile.y()); }
 
         static void preview_init_tiles(das_planner_preview& p, int32_t x, int32_t y) { p.planner.init_tiles(x, y); }
+        static das::int2 preview_pivot(const das_planner_preview& p) {
+            return das::int2(p.planner.pivot.x, p.planner.pivot.y);
+        }
+        static void preview_set_pivot(das_planner_preview& p, das::int2 pivot) { p.planner.pivot = {pivot.x, pivot.y}; }
 
         static void preview_draw_ghost(das_planner_preview& p, das::int2 pixel, int32_t image) {
             if (p.ctx) {
@@ -315,6 +319,9 @@ void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::preview_tile), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, ".`tile", SideEffects::none,
       "B::preview_tile")
       ->args({"p"});
+    addExtern<DAS_BIND_FUN(B::preview_pivot)>(module, lib, ".`pivot", read, "B::preview_pivot")->args({"p"});
+    addExtern<DAS_BIND_FUN(B::preview_set_pivot)>(module, lib, ".`pivot`clone", change, "B::preview_set_pivot")
+      ->args({"p", "value"});
     addExtern<DAS_BIND_FUN(B::preview_init_tiles)>(module, lib, "init_tiles", change, "B::preview_init_tiles")
       ->args({"p", "x", "y"});
     addExtern<DAS_BIND_FUN(B::preview_draw_ghost)>(module, lib, "draw_ghost", change, "B::preview_draw_ghost")
@@ -334,6 +341,7 @@ void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"p"});
     das_bind_planner_field<&build_planner::global_rotation>(module, lib, "global_rotation");
     das_bind_planner_field<&build_planner::relative_orientation>(module, lib, "relative_orientation");
+    das_bind_planner_field<&build_planner::absolute_orientation>(module, lib, "absolute_orientation");
     das_bind_planner_field<&build_planner::building_variant>(module, lib, "building_variant");
     das_bind_planner_field<&build_planner::custom_building_variant>(module, lib, "custom_variant");
     addConstant(module, "RANDOM_SALT_STATUE_OFFSET", (int32_t)RANDOM_SALT_STATUE_OFFSET);

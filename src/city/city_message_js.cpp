@@ -2,7 +2,6 @@
 #include "city/city.h"
 
 #include "core/tokenum.h"
-#include "game/localization.h"
 #include "js/js_game.h"
 #include "js/js_global_object.h"
 
@@ -14,13 +13,3 @@ const e_popup_message_category_tokens_t ANK_CONFIG_ENUM(e_popup_message_category
 
 ANK_GLOBAL_OBJECT(message_manager(), __city_messages, consecutive_message_delay, next_message_sequence, total_messages,
   current_message_id, problem_count, problem_index);
-
-void __city_message_post_with_popup_delay(int category, bool force_popup, xstring text, int param1, int param2, bool hide_img, xstring help_link) {
-    city_message& msg
-      = message_manager().post_with_popup_delay((e_mesage_category)category, force_popup, text, param1, (short)param2);
-    msg.hide_img = hide_img;
-    if (!help_link.empty()) {
-        msg.help_text_id = localization().message_uid(help_link);
-    }
-}
-ANK_FUNCTION_7(__city_message_post_with_popup_delay)
