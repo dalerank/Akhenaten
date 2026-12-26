@@ -1,4 +1,5 @@
 #include "js_game.h"
+#include "das/das_windows.h"
 #include "sound/sound_speech.h"
 
 #include "core/vfs/vfs.h"
@@ -502,7 +503,7 @@ void js_register_entity_systems() {
                 const auto name = prop->name;
                 js_getglobal(J, name->value.c_str());
 
-                if (js_hasobject_modifier(J, -1, property_es)) {
+                if (js_hasobject_modifier(J, -1, property_es) && !das_windows().find(name->value.c_str())) {
                     auto es_value = js_getobject_modifier(J, -1, property_es);
                     for (config::ESIteratorEntry *e = config::ESIteratorEntry::tail; e; e = e->next) {
                         if (!!e->es_type && es_value && (es_value == e->es_type._get())) {
@@ -521,7 +522,15 @@ void js_register_entity_systems() {
         prop = prop->next;
     }
 
-    logs::info("JS: Registered %d dynamic windows", window_count);
+    das_windows().reset();
+    for (config::ESIteratorEntry* e = config::ESIteratorEntry::tail; e; e = e->next) {
+        for (const xstring& section : das_windows().sections_of(e->es_type)) {
+            e->regnew(section.c_str());
+            window_count++;
+        }
+    }
+
+    logs::info("Registered %d script windows", window_count);
 }
 
 pcstr __game_get_last_loaded_file(int type) {
@@ -690,6 +699,27 @@ void js_call_function(xstring js_ref) {
     } else {
         js_pop(J, 1);
     }
+}
+
+int js_call_global(pcstr name, int arg) {
+    js_State* J = js_vm_state();
+    js_getglobal(J, name);
+    if (!J->iscallable(-1)) {
+        logs::error("JS: no function %s", name);
+        js_pop(J, 1);
+        return 0;
+    }
+    js_frame_zone zone(js_callable_wants_frame(J, -1) ? J : nullptr);
+    js_pushnull(J);
+    js_pushnumber(J, (double)arg);
+    int result = 0;
+    if (J->pcall(1) != 0) {
+        logs::error("JS %s error: %s", name, js_error_message(J, -1));
+    } else if (J->isnumber(-1)) {
+        result = js_tointeger(J, -1);
+    }
+    js_pop(J, 1);
+    return result;
 }
 
 void js_call_function_bool(xstring js_ref, bool param) {

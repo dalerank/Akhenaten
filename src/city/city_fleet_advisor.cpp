@@ -2,7 +2,7 @@
 #include "city/city_figures.h"
 
 #include "building/building.h"
-#include "building/building_warship_wharf.h"
+#include "building/building_wharf.h"
 #include "city/city.h"
 #include "city/legion_requests.h"
 #include "core/calc.h"
@@ -91,7 +91,7 @@ namespace {
 
     bool ship_at_dock(figure_warship* ship) {
         building* home_b = ship->home();
-        auto* wharf = home_b ? home_b->dcast_warship_wharf() : nullptr;
+        auto* wharf = building_wharf::of_type(home_b, BUILDING_WARSHIP_WHARF);
         if (!wharf) {
             return false;
         }

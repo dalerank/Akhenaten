@@ -47,6 +47,9 @@ public:
     void latch_stand_offsets(vec2i main_offset, vec2i add_offset);
     void latch_stand_offsets(const venue_place_offset& place);
     void place_venue_items(const venue_place_offset& place, int stand_orientation);
+
+    static int find_venue(tile2i tile, e_figure_type ftype, const svector<e_building_type, 4>& btypes);
+    static int find_closest_venue(tile2i tile, const svector<e_building_type, 4>& btypes);
 };
 
 ANK_CONFIG_PROPERTY(building_entertainment::runtime_data_t, spawned_entertainer_days, num_shows, juggler_visited,

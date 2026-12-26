@@ -174,7 +174,7 @@
       </div>
 
       <h2 id="events">Scripted events</h2>
-      <p>Full empire redefine + event schedule verified against original campaign scenario 14. Empire id <strong>13</strong> (same fork map as Buhen). Scenario enemy is <strong>Hyksos</strong> (<code>ENEMY_5_HYKSOS</code>); there are <strong>no</strong> timed enemy raids — only Pharaoh's favour punishment (size <strong>49 → 21</strong>, <code>BY_FAVOUR</code> events in <code>events[]</code>, pak i=37→38). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>events[]</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months_initial</code>, then the attack; the chained wave attacks together with it. It is called off if the rating reaches 15 before the attack, and can come again 12 months later.</p>
+      <p>Full empire redefine + event schedule verified against original campaign scenario 14. Empire id <strong>13</strong> (same fork map as Buhen). Scenario enemy is <strong>Libyan</strong> (<code>ENEMY_5_LIBIAN</code>); there are <strong>no</strong> timed enemy raids — only Pharaoh's favour punishment (size <strong>49 → 21</strong>, <code>BY_FAVOUR</code> events in <code>events[]</code>, pak i=37→38). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>events[]</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months_initial</code>, then the attack; the chained wave attacks together with it. It is called off if the rating reaches 15 before the attack, and can come again 12 months later.</p>
       <div class="tutorial-step"><span class="step-tag">Year 1 · month 6</span><span>Oil ladder root: <strong>500 oil</strong> / 12 months. Success KR steps chain further oil asks (1 000 → 2 000 → 4 000); refuse/late branches escalate amounts up to <strong>8 000</strong> and eventually land on CITY_UNDER_SIEGE Dahshur → Byblos falls → copper/gems price &amp; demand cascade.</span></div>
       <div class="tutorial-step"><span class="step-tag">Year 2 · month 10+</span><span>Recurring Pharaoh request: <strong>10 grain</strong> / 24 months (idle-gated). Completing +8 kingdom; refuse −8; late −4.</span></div>
       <div class="tutorial-step"><span class="step-tag">Year 4 · month 8</span><span>Limestone <strong>×32</strong> / 24 months → ok: KR+8 then stone gift ×64; refuse: KR−15 then stone demand −8; late: KR−5 then stone gift ×32.</span></div>
@@ -253,7 +253,7 @@
           <summary>Event handlers — <code>m_014_south_dahshur.js</code></summary>
           <div class="details-body">
             <ul class="event-list">
-              <li><span class="ev-name">event_mission_start</span><span class="ev-desc">Start message; <code>empire.set_id(13)</code>; <code>ENEMY_5_HYKSOS</code>; wire oil / limestone / grain chain leaves.</span><span class="ev-fn">mission14_on_start</span></li>
+              <li><span class="ev-name">event_mission_start</span><span class="ev-desc">Start message; <code>empire.set_id(13)</code>; <code>ENEMY_5_LIBIAN</code>; wire oil / limestone / grain chain leaves.</span><span class="ev-fn">mission14_on_start</span></li>
               <li><span class="ev-name">Oil ladder (i=2…8)</span><span class="ev-desc">y1m6 oil×500 root; chain-only asks 1000/2000/4000/8000; refuse/late → siege Dahshur → Byblos fell → copper/gems cascade.</span><span class="ev-fn">mission14_event_i2_oil_request / mission14_ensure_oil_ladder_leaves</span></li>
               <li><span class="ev-name">Grain recurring (i=9)</span><span class="ev-desc">y2m10+ grain×10/24mo, idle-gated, Pharaoh sender.</span><span class="ev-fn">mission14_event_i9_grain_recurring</span></li>
               <li><span class="ev-name">Limestone once (i=10)</span><span class="ev-desc">y4m8 limestone×32 → stone gift / demand leaves.</span><span class="ev-fn">mission14_event_i10_limestone_request</span></li>
@@ -286,7 +286,7 @@
               <li><strong>Route 5 (Men-nefer):</strong> pak has no polyline — 2-point stub + deviation from Dahshur to Men-nefer.</li>
               <li><strong>map_obj idx=10</strong> empty stub skipped.</li>
               <li><strong>Oil ladder end:</strong> completing the final KR+16 leaf also chains into CITY_UNDER_SIEGE Dahshur (pak wiring copied faithfully — odd for a success path).</li>
-              <li><strong>Favour invasions</strong> are native <code>events[]</code> <code>BY_FAVOUR</code> entries (no timed Hyksos raids in this scenario).</li>
+              <li><strong>Favour invasions</strong> are native <code>events[]</code> <code>BY_FAVOUR</code> entries (no timed Libyan raids in this scenario).</li>
               <li><strong>Next mission 15</strong> (North Dahshur) is not scripted yet; the campaign currently ends after a win here.</li>
             </ul>
           </div>

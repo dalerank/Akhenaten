@@ -109,10 +109,9 @@ void figure_tomb_artisan::figure_action() {
     case ACTION_11_TOMB_ARTISAN_GOING: {
         base.set_flag(e_figure_flag_invisible, false);
         // OG ROADS_OR_MONUMENT for a royal tomb is building.guild_worker_terrain ANY in its config.
-        const e_terrain_usage terrain
-          = (b_dest && b_dest->is_valid())
-              ? (e_terrain_usage)building_static_params::get(b_dest->type).guild_worker_terrain
-              : TERRAIN_USAGE_PREFER_ROADS;
+        const e_terrain_usage terrain = (b_dest && b_dest->is_valid())
+                                          ? building_static_params::get(b_dest->type).guild_worker_terrain
+                                          : TERRAIN_USAGE_PREFER_ROADS;
         if (do_goto(base.destination_tile, terrain, -1, ACTION_12_TOMB_ARTISAN_ROAM)) {
             if (b_dest && b_dest->is_valid() && b_dest->dcast_monument()) {
                 advance_action(ACTION_14_TOMB_ARTISAN_WORK);

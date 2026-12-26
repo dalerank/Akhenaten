@@ -241,7 +241,7 @@ void scenario_data_t::apply_editor_allowed_buildings() {
         }
     }
 
-    // Monuments chosen in the editor (OG monument def ids, see city/monuments.js).
+    // Monuments chosen in the editor (OG monument def ids, see city/monument_rating.das).
     auto allow_monument_def = [this] (int def_id) {
         switch (def_id) {
         case 1: allowed_buildings[BUILDING_SMALL_BENT_PYRAMID] = true; break;

@@ -41,14 +41,14 @@ function run_test() {
     game_features.set('gameplay_change_recruit_nearest_fort', false)
 
     var costs = [
-        [building_fort_charioteers, [500, 800, 1000, 1200, 1500]],
-        [building_fort_archers, [200, 800, 1000, 1200, 1500]],
-        [building_fort_infantry, [200, 800, 1000, 1200, 1500]]
+        [BUILDING_FORT_CHARIOTEERS, [500, 800, 1000, 1200, 1500]],
+        [BUILDING_FORT_ARCHERS, [200, 800, 1000, 1200, 1500]],
+        [BUILDING_FORT_INFANTRY, [200, 800, 1000, 1200, 1500]]
     ]
     for (var c = 0; c < costs.length; c++) {
         for (var d = 0; d < 5; d++) {
-            if (costs[c][0].cost[d] != costs[c][1][d]) {
-                test151_fail('fort ' + c + ' cost[' + d + '] expected ' + costs[c][1][d] + ' got ' + costs[c][0].cost[d])
+            if (__test_building_dcy(costs[c][0], 'cost', d) != costs[c][1][d]) {
+                test151_fail('fort ' + c + ' cost[' + d + '] expected ' + costs[c][1][d] + ' got ' + __test_building_dcy(costs[c][0], 'cost', d))
                 return
             }
         }

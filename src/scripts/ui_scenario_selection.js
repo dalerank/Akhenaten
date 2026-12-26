@@ -24,6 +24,33 @@ function history_slot_pos(x, y, fixed_w, fixed_h) {
     return [Math.round(x * k + (fixed_w * k - fixed_w) / 2), Math.round(y * k + (fixed_h * k - fixed_h) / 2)]
 }
 
+function scenario_selection_leave_free_play() {
+    window_scenario_selection.free_play = false
+}
+
+function scenario_selection_open_free_play() {
+    window_scenario_selection.free_play = true
+    window_scenario_selection.individual_missions = true
+    window_scenario_selection.campaign_sub_dialog = -1
+    scenario.scmode = e_scenario_selected
+    window_show_by_id("window_scenario_selection")
+}
+
+function scenario_selection_open_history() {
+    window_scenario_selection_campaign.period_hover = -1
+    window_scenario_selection_campaign.period_selected = 0
+    window_scenario_selection_campaign.active_tab = 0
+    window_scenario_selection.individual_missions = false
+    window_scenario_selection.free_play = false
+    window_show_by_id("window_scenario_selection_campaign")
+}
+
+function scenario_selection_open_custom() {
+    window_scenario_selection.free_play = false
+    scenario.scmode = e_scenario_custom_map
+    window_show_by_id("window_scenario_selection_custom")
+}
+
 function scenario_selection_add_campaign_missions(list, campaign_id, MAX_MANUAL_ENTRIES) {
     var first_sid = -1
     for (var i = 0; i < MAX_MANUAL_ENTRIES; i++) {

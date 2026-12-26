@@ -1,10 +1,10 @@
 module senet_player_walker
 
-require service_walker
+require entertainer
 require figure_config
 
 [figure(type=senet_player)]
-struct SenetPlayerWalker : ServiceWalker {
+struct SenetPlayerWalker : Entertainer {
     function config(var p : figure_static_params) {
         with (p) {
             overlay = Overlay.senet_house
@@ -27,6 +27,18 @@ struct SenetPlayerWalker : ServiceWalker {
             max_roam_length = 640
             permission = Permission.entertainer
         }
+    }
+
+    function venues() : BuildingType[3] {
+        return fixed_array(BuildingType.senet_house, BuildingType.none, BuildingType.none)
+    }
+
+    function add_show(var show : EntertainmentData) {
+        show.juggler_visited = uint8(entertainer_settings.show_days)
+    }
+
+    function provide_service() : int {
+        return f.cover_all_houses(HouseCoverage.senet_player)
     }
 
     function phrase_key() : string {

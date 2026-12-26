@@ -227,12 +227,23 @@ function test303_check_cycle() {
 }
 
 function test303_check_staff_texts() {
-    var pcts = [100, 75, 74, 50, 49, 25, 24, 1]
+    test303_reload()
+    var bid = __test_building_create(BUILDING_LAMP_WORKSHOP, -1, -1)
+    var b = city.get_building(bid)
+    __test_building_force_road_access(bid)
+    b.consume_resource(RESOURCE_OIL, -100)
+    b.consume_resource(RESOURCE_POTTERY, -100)
+    var workers = [12, 9, 8, 6, 5, 3, 2, 1]
     var want = [6, 7, 8, 8, 9, 9, 10, 10]
-    for (var i = 0; i < pcts.length; i++) {
-        var got = info_window_lamp_workshop_staff_text(pcts[i])
-        if (got != want[i]) {
-            test303_fail('staff text for ' + pcts[i] + '% = ' + got + ' expected ' + want[i])
+    for (var i = 0; i < workers.length; i++) {
+        __test_building_set_workers(bid, workers[i])
+        __test_show_tile_info(bid)
+        __test_pump_frames(3)
+        var got = __test_info_ui_text('warning_text')
+        window_go_back()
+        __test_pump_frames(2)
+        if (got != __loc(b.meta_text_id, want[i])) {
+            test303_fail('staff text for ' + workers[i] + ' workers = "' + got + '" expected ' + want[i])
             return false
         }
     }

@@ -112,7 +112,7 @@ function run_test() {
         __test_signal_ready()
         return
     }
-    var cost = building_zoo_feed_cost()
+    var cost = [20, 20, 20, 40, 60][__game_difficulty()]
     var straw_after = b.stored_resource(RESOURCE_STRAW)
     var meat_after = b.stored_resource(RESOURCE_GAMEMEAT)
     if (straw_after != straw_before - cost || meat_after != meat_before - cost) {

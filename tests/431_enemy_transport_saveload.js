@@ -30,7 +30,7 @@ function run_test() {
     __test_invasion_points_clear()
     __test_invasion_sea_point_set(0, cx + 8, cy + 6)
     __test_disembark_point_add(cx - 8, cy - 1)
-    if (!__test_sea_invasion_start(ENEMY_4_HITTITE, 12)) {
+    if (!__test_sea_invasion_start(ENEMY_2_HITTITE, 12)) {
         return test431_fail('sea invasion did not start')
     }
     var ship = parseInt('' + __test_enemy_transports())

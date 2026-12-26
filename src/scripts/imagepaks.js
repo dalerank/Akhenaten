@@ -64,7 +64,7 @@ imagepaks = [
   {id: PACK_MUDBRICK_PYRAMID, name:"mudbrick_pyramid", index:34900, delayed:true, system:false}, // 34900 --> 34900 + 201 + 228
   {id: PACK_STEPPED_PYRAMID, name:"stepped_pyramid", index:35350, delayed:true, system:false}, // 35350 --> 35350 + 201 + 228
   // AbuSimbel.sg3: 201 SYSTEM + 70 layers (backing/2statue/midcut/stairs/cliffs/scaffold).
-  // Keep system slots (no compact) — JS uses group ids 1..16 (see abu_simbel.js).
+  // Keep system slots (no compact) — JS uses group ids 1..16 (see abu_simbel.das).
   {id: PACK_ABUSIMBEL, name:"AbuSimbel", index:35850, delayed:true, system:false}, // 35850 --> 35850 + 201 + 70
   // caesareum1..20: one pack per OG stage (0..18, 19 = complete), 9 part images each (compact).
   {id: PACK_CAESAREUM_1, name:"caesareum1", index:36150, delayed:true, system:false, compact:true},

@@ -5,7 +5,6 @@
 #include "building/building_entertainment.h"
 #include "building/building_impl.h"
 #include "building/building_pavilion.h"
-#include "building/building_statue.h"
 #include "building/construction/build_planner.h"
 #include "building/planner_preview.h"
 #include "city/buildings.h"
@@ -19,7 +18,6 @@
 #include "das/das_types.h"
 #include "editor/editor.h"
 #include "figure/figure.h"
-#include "figuretype/figure_entertainer.h"
 #include "game/simulation_time.h"
 #include "graphics/image.h"
 #include "graphics/view/view.h"
@@ -66,7 +64,7 @@ namespace {
 
         static int32_t building_venue_destination(building& b, e_figure_type type, e_building_type venue1,
           e_building_type venue2, e_building_type venue3) {
-            return figure_entertainer::determine_venue_destination(b.road_access, type, {venue1, venue2, venue3});
+            return building_entertainment::find_venue(b.road_access, type, {venue1, venue2, venue3});
         }
 
         static void building_create_figure_to(building& b, e_figure_type type, int32_t destination, int32_t action,
@@ -80,8 +78,8 @@ namespace {
             return home && home->is_valid() ? home->type : BUILDING_NONE;
         }
 
-        static entertainment_data* building_entertainment_data(building& b) {
-            auto* venue = b.dcast_entertainment();
+        static entertainment_data* building_entertainment_data(const building& b) {
+            auto* venue = const_cast<building&>(b).dcast_entertainment();
             return venue ? &venue->runtime_data() : nullptr;
         }
 
@@ -122,6 +120,10 @@ namespace {
         static tile2i preview_tile(const das_planner_preview& p) { return tile2i(p.tile.x(), p.tile.y()); }
 
         static void preview_init_tiles(das_planner_preview& p, int32_t x, int32_t y) { p.planner.init_tiles(x, y); }
+        static das::int2 preview_pivot(const das_planner_preview& p) {
+            return das::int2(p.planner.pivot.x, p.planner.pivot.y);
+        }
+        static void preview_set_pivot(das_planner_preview& p, das::int2 pivot) { p.planner.pivot = {pivot.x, pivot.y}; }
 
         static void preview_draw_ghost(das_planner_preview& p, das::int2 pixel, int32_t image) {
             if (p.ctx) {
@@ -165,21 +167,20 @@ namespace {
 
         static e_building_type preview_building_type(const das_planner_preview& p) { return p.planner.build_type; }
 
-        static void statue_variant(building_static_params& p, e_pack pack, int32_t id, int32_t offset) {
-            auto* variants = building_statue::variants_of(p);
-            if (variants && !variants->full()) {
-                variants->push_back({(int16_t)pack, (int16_t)id, (int16_t)offset});
-            }
+        static int32_t pack_image(e_pack pack, int32_t id, int32_t offset) {
+            return image_desc{(int16_t)pack, (int16_t)id, (int16_t)offset}.tid();
         }
 
-        static int32_t statue_variants(e_building_type type) {
-            const auto* variants = building_statue::variants_of(building_static_params::ref(type));
-            return variants ? (int32_t)variants->size() : 0;
+        static bool image_exists(int32_t image) { return image_get(image) != nullptr; }
+        static int32_t building_orientation(const building& b) { return b.orientation; }
+        static void building_set_orientation(building& b, int32_t value) { b.orientation = (uint8_t)value; }
+
+        static void building_place_tiles(building& b, int32_t image) {
+            map_building_tiles_add(b.id, b.tile, b.size, image, TERRAIN_BUILDING);
         }
 
-        static int32_t statue_image(e_building_type type, int32_t orientation, int32_t variant) {
-            const int image = building_statue::get_image(type, orientation, variant);
-            return image_get(image) ? image : 0;
+        static int32_t building_tick_roll(const building& b, int32_t salt, int32_t sides) {
+            return (int32_t)(random_hash(simtime().absolute_tick(), b.id, (uint32_t)salt) % (uint32_t)sides);
         }
 
         static bool editor_active() { return editor_is_active() != 0; }
@@ -236,7 +237,9 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(num_shows)>("num_shows", "num_shows");
             addField<DAS_BIND_MANAGED_FIELD(juggler_visited)>("juggler_visited", "juggler_visited");
             addField<DAS_BIND_MANAGED_FIELD(musician_visited)>("musician_visited", "musician_visited");
+            addField<DAS_BIND_MANAGED_FIELD(dancer_visited)>("dancer_visited", "dancer_visited");
             addField<DAS_BIND_MANAGED_FIELD(play_index)>("play_index", "play_index");
+            addField<DAS_BIND_MANAGED_FIELD(conservatory_help)>("conservatory_help", "conservatory_help");
         }
     };
 
@@ -316,6 +319,9 @@ void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::preview_tile), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, ".`tile", SideEffects::none,
       "B::preview_tile")
       ->args({"p"});
+    addExtern<DAS_BIND_FUN(B::preview_pivot)>(module, lib, ".`pivot", read, "B::preview_pivot")->args({"p"});
+    addExtern<DAS_BIND_FUN(B::preview_set_pivot)>(module, lib, ".`pivot`clone", change, "B::preview_set_pivot")
+      ->args({"p", "value"});
     addExtern<DAS_BIND_FUN(B::preview_init_tiles)>(module, lib, "init_tiles", change, "B::preview_init_tiles")
       ->args({"p", "x", "y"});
     addExtern<DAS_BIND_FUN(B::preview_draw_ghost)>(module, lib, "draw_ghost", change, "B::preview_draw_ghost")
@@ -335,15 +341,26 @@ void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"p"});
     das_bind_planner_field<&build_planner::global_rotation>(module, lib, "global_rotation");
     das_bind_planner_field<&build_planner::relative_orientation>(module, lib, "relative_orientation");
+    das_bind_planner_field<&build_planner::absolute_orientation>(module, lib, "absolute_orientation");
     das_bind_planner_field<&build_planner::building_variant>(module, lib, "building_variant");
     das_bind_planner_field<&build_planner::custom_building_variant>(module, lib, "custom_variant");
-    addExtern<DAS_BIND_FUN(B::statue_variant)>(module, lib, "statue_variant", SideEffects::modifyArgument,
-      "B::statue_variant")
-      ->args({"p", "pack", "id", "offset"});
-    addExtern<DAS_BIND_FUN(B::statue_variants)>(module, lib, "statue_variants", read, "B::statue_variants")
-      ->args({"type"});
-    addExtern<DAS_BIND_FUN(B::statue_image)>(module, lib, "statue_image", read, "B::statue_image")
-      ->args({"type", "orientation", "variant"});
+    addConstant(module, "RANDOM_SALT_STATUE_OFFSET", (int32_t)RANDOM_SALT_STATUE_OFFSET);
+    addConstant(module, "RESOURCES_MAX", (int32_t)RESOURCES_MAX);
+    addExtern<DAS_BIND_FUN(B::pack_image)>(module, lib, "pack_image", read, "B::pack_image")
+      ->args({"pack", "id", "offset"});
+    addExtern<DAS_BIND_FUN(B::image_exists)>(module, lib, "image_exists", read, "B::image_exists")->args({"image"});
+    addExtern<DAS_BIND_FUN(::map_view_relative_orientation)>(module, lib, "view_orientation", read,
+      "::map_view_relative_orientation")
+      ->args({"orientation"});
+    addExtern<DAS_BIND_FUN(B::building_orientation)>(module, lib, ".`orientation", read, "B::building_orientation")
+      ->args({"b"});
+    addExtern<DAS_BIND_FUN(B::building_set_orientation)>(module, lib, ".`orientation`clone",
+      SideEffects::modifyArgument, "B::building_set_orientation")
+      ->args({"b", "value"});
+    addExtern<DAS_BIND_FUN(B::building_place_tiles)>(module, lib, "place_tiles", change, "B::building_place_tiles")
+      ->args({"b", "image"});
+    addExtern<DAS_BIND_FUN(B::building_tick_roll)>(module, lib, "tick_roll", read, "B::building_tick_roll")
+      ->args({"b", "salt", "sides"});
     addExtern<DAS_BIND_FUN(B::editor_active)>(module, lib, "editor_is_active", read, "B::editor_active");
     addExtern<DAS_BIND_FUN(B::count_buildings)>(module, lib, "count_buildings", read, "B::count_buildings")
       ->args({"type"});

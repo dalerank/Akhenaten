@@ -80,11 +80,10 @@ function mission_won_completion_months() {
 
 function mission_won_summary() {
     var months = mission_won_completion_months()
-    var monuments = city_finished_slot_monuments()
     return {
         months: months,
-        monuments: monuments.count,
-        score: __city_victory_score(months, monuments.weight)
+        monuments: __das_call("finished_monuments_count"),
+        score: __city_victory_score(months, __das_call("finished_monuments_weight"))
     }
 }
 
@@ -131,7 +130,7 @@ function mission_won_erected_monuments_text() {
         if (!monument || monument.phase() != -1) {
             continue
         }
-        var name = __building_static_text(monument_weight_btype(bid), "build_menu_text")
+        var name = __building_static_text(__das_call("monument_type", bid), "build_menu_text")
         if (!name || name.length == 0) {
             name = __building_display_name(bid)
         }
@@ -235,7 +234,7 @@ function window_mission_lost_on_new_game(window) {
     scenario.continue_months_left = 0
     scenario.continue_months_chosen = 0
     __game_undo_disable()
-    widget_top_menu_clear_state()
+    __top_menu_clear()
     emit event_show_main_menu{ play_intro: true }
 }
 
@@ -253,7 +252,7 @@ function mission_end_replay_mission() {
             ui.window_city_show()
         }
     } else if (scenario.scmode == e_scenario_selected) {
-        widget_top_menu_clear_state()
+        __top_menu_clear()
         city.kingdome.campaign_carry_personal_savings = 0
         city.kingdome.personal_savings = 0
         __campaign_carry_clear()
@@ -261,7 +260,7 @@ function mission_end_replay_mission() {
         scenario.scmode = e_scenario_selected
         __game_start_loaded_file()
     } else {
-        widget_top_menu_clear_state()
+        __top_menu_clear()
         __game_load_mission(scenario.campaign_scenario_id, 1)
     }
 }
@@ -309,6 +308,11 @@ function mission_end_advance_to_next_mission() {
     } else {
         game_show_mission_choice(next_scenario_id, completed_id)
     }
+}
+
+[es=event_mission_end]
+function mission_end_on_event(ev) {
+    mission_end_show(ev.won ? MISSION_END_STATE_WON : MISSION_END_STATE_LOST)
 }
 
 function mission_end_show(state) {

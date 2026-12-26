@@ -1,4 +1,4 @@
-// EVENT_TYPE_INVASION message phrases come from the invader's config entry (enemies.js invader_*):
+// EVENT_TYPE_INVASION message phrases come from the invader's config entry (das/enemies/invaders.das invader_*):
 // announcement and 2-year reminder, the transport landing alert (none for Pharaoh's army) and the
 // city-attacked alert, for a foreign army, Pharaoh's army and the Bedouins. Only a favour chain runs the
 // OG invasion cycle: the army a favour invasion sends gives the low-kingdom text, a wave that army chains
@@ -15,7 +15,7 @@ function test439_fail(msg) {
 function test439_session() {
     test_reload_city_session('data/default.map')
     __test_clear_enemy_formations()
-    __test_set_scenario_enemy_id(ENEMY_0_BARBARIAN)
+    __test_set_scenario_enemy_id(ENEMY_14_BARBARIAN)
     __test_invasion_points_clear()
     __test_invasion_land_point_set(0, 0, (__scenario_map.height / 2) | 0)
     __test_kingdom_set_rating(5)

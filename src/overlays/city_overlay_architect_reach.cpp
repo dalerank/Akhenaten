@@ -21,10 +21,6 @@
 
 city_overlay_architect_reach g_city_overlay_architect_reach;
 
-city_overlay_architect_reach::city_overlay_architect_reach() {
-    es_name = "overlay_architect_reach";
-}
-
 void city_overlay_architect_reach::ensure_up_to_date() const {
     if (last_update_frame == frame_events().frame) {
         return;

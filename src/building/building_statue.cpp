@@ -1,85 +1,16 @@
 #include "building_statue.h"
-#include "grid/orientation.h"
 
 #include "building/building.h"
-#include "city/object_info.h"
-#include "game/resource.h"
-#include "core/image_ids.h"
-#include "io/gamefiles/lang.h"
 #include "game/game_config.h"
-#include "game/simulation_time.h"
-#include "core/random.h"
-#include "core/svector.h"
-#include "grid/terrain.h"
-#include "grid/building_tiles.h"
+#include "game/resource.h"
 #include "io/io_buffer.h"
-#include "construction/build_planner.h"
-
 #include "js/js_register.h"
 
 BUILDING_RUNTIME_DATA_IMPL(building_statue)
-REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_small_statue);
-REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_medium_statue);
-REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_large_statue);
-
-svector<image_desc, 8>* building_statue::variants_of(building_static_params& params) {
-    switch (params.type) {
-    case BUILDING_SMALL_STATUE:
-        return &static_cast<building_small_statue::static_params&>(params).variants;
-    case BUILDING_MEDIUM_STATUE:
-        return &static_cast<building_medium_statue::static_params&>(params).variants;
-    case BUILDING_LARGE_STATUE:
-        return &static_cast<building_large_statue::static_params&>(params).variants;
-    default:
-        return nullptr;
-    }
-}
-
-int building_statue::get_image(e_building_type type, int orientation, int variant) {
-    const auto* variants = variants_of(building_static_params::ref(type));
-
-    int size = variants ? (int)variants->size() : 0;
-
-    if (!size) {
-        return 0;
-    }
-    //
-    while (orientation < 0) { orientation += 4; }
-    //
-    while (orientation > 3) { orientation -= 4; }
-
-    while (variant < 0) { variant += 4; }
-
-    while (variant > (size - 1)) { variant -= size; }
-
-    variant %= size;
-    image_desc imdesc = (*variants)[variant];
-    return (imdesc + orientation).tid();
-}
 
 // Guild workers tending statues is a remake addition; OG statues need no service.
 bool building_statue::guild_service_enabled() {
     return game_features::gameplay_change_guild_statue_service.to_bool();
-}
-
-void building_statue::on_create(int orientation) {
-    base.orientation = orientation;
-
-    runtime_data().statue_offset = random_hash(simtime().absolute_tick(), id(), RANDOM_SALT_STATUE_OFFSET) % 4;
-}
-
-void building_statue::on_place_update_tiles(int orientation, int variant) {
-    base.orientation = orientation;
-    runtime_data().variant = variant;
-    int orientation_rel = map_view_relative_orientation(orientation);
-    int image_id = get_image(type(), orientation_rel, variant);
-    map_building_tiles_add(id(), tile(), size(), image_id, TERRAIN_BUILDING);
-}
-
-void building_statue::update_map_orientation(int /*map_orientation*/) {
-    int orientation_rel = map_view_relative_orientation(base.orientation);
-    int image_id = get_image(type(), orientation_rel, runtime_data().variant);
-    map_building_tiles_add(id(), tile(), base.size, image_id, TERRAIN_BUILDING);
 }
 
 void building_statue::bind_dynamic(io_buffer* iob) {
@@ -100,13 +31,4 @@ void building_statue::bind_dynamic(io_buffer* iob) {
 
 void building_statue::add_workers(figure_id fid) {
     base.set_figure(0, fid);
-}
-
-void building_statue::update_day() {
-    building_impl::update_day();
-
-    auto &d = runtime_data();
-    if (d.service > 0) {
-        d.service--;
-    }
 }

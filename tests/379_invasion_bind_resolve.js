@@ -28,7 +28,7 @@ function run_test() {
 
     var seq = city.start_foreign_army_invasion({
         invasion_id: 7,
-        enemy: ENEMY_0_BARBARIAN,
+        enemy: ENEMY_14_BARBARIAN,
         size: 10,
         tilex: 2,
         tiley: mid_y,

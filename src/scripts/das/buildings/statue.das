@@ -2,15 +2,82 @@ module statue
 
 require building_base public
 require building_config public
+require building_data public
+
+struct StatueData {
+    style : uint8
+    statue_offset : uint8
+    temple_complex_upgrades : uint8
+    resources_pct : uint8[RESOURCES_MAX]
+    service : uint8
+    upgrades : uint8
+}
+
+struct StatueLook {
+    pack : Pack
+    id : int
+    offset : int
+}
 
 struct Config {
     edge_margin : int = 3
     og_looks : int = 4
+    orientations : int = 4
 }
 
 let settings = Config()
 
+function wrapped(value, count : int) : int {
+    return (value % count + count) % count
+}
+
 struct Statue : BuildingBase {
+    d : StatueData?
+
+    function looks_count() : int {
+        return 0
+    }
+
+    function look(index : int) : StatueLook {
+        return StatueLook()
+    }
+
+    function look_image(orientation, style : int) : int {
+        let count = self.looks_count()
+        if (count == 0) {
+            return 0
+        }
+        let turns = settings.orientations
+        let picked = self.look((style < 0 ? wrapped(style, turns) : style) % count)
+        return pack_image(picked.pack, picked.id, picked.offset + wrapped(orientation, turns))
+    }
+
+    function place_look(style : int) {
+        b.place_tiles(self.look_image(view_orientation(b.orientation), style))
+    }
+
+    function on_create(value : int) {
+        b.orientation = value
+        d.statue_offset = uint8(b.tick_roll(RANDOM_SALT_STATUE_OFFSET, settings.orientations))
+    }
+
+    function on_place_update_tiles(orientation, style : int) {
+        b.orientation = orientation
+        d.style = uint8(style)
+        self.place_look(style)
+    }
+
+    function update_map_orientation(orientation : int) {
+        self.place_look(int(d.style))
+    }
+
+    function update_day() {
+        b.base_update_day()
+        if (int(d.service) > 0) {
+            d.service = uint8(int(d.service) - 1)
+        }
+    }
+
     function statue_config(var p : building_static_params) {
         with (p) {
             city_sound = "statue"
@@ -31,18 +98,18 @@ struct Statue : BuildingBase {
 
     function next_og_look(var p : PlannerPreview) {
         let looks = settings.og_looks
-        let look = (p.global_rotation * looks + p.building_variant % looks + 1) % (looks * 4)
-        p.custom_variant = look % looks
-        p.global_rotation = look / looks
+        let step = (p.global_rotation * looks + p.building_variant % looks + 1) % (looks * 4)
+        p.custom_variant = step % looks
+        p.global_rotation = step / looks
     }
 
     function setup_preview_graphics(var p : PlannerPreview) {
-        p.set_tiles(statue_image(p.building_type, p.relative_orientation, p.building_variant),
-            building_params(p.building_type).building_size)
+        let image = self.look_image(p.relative_orientation, p.building_variant)
+        p.set_tiles(image_exists(image) ? image : 0, building_params(p.building_type).building_size)
     }
 
     function setup_building_variant(var p : PlannerPreview) {
-        p.custom_variant = self.og_variants() ? p.building_variant % settings.og_looks : crt_random(statue_variants(p.building_type))
+        p.custom_variant = self.og_variants() ? p.building_variant % settings.og_looks : crt_random(self.looks_count())
     }
 
     function next_building_variant(var p : PlannerPreview) {
@@ -50,7 +117,7 @@ struct Statue : BuildingBase {
             self.next_og_look(p)
             return
         }
-        let count = statue_variants(p.building_type)
+        let count = self.looks_count()
         if (p.current_variant < 0) {
             p.custom_variant = 0
         } else {

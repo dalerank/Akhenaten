@@ -1,10 +1,10 @@
 module dancer_walker
 
-require service_walker
+require entertainer
 require figure_config
 
 [figure(type=dancer)]
-struct DancerWalker : ServiceWalker {
+struct DancerWalker : Entertainer {
     function config(var p : figure_static_params) {
         with (p) {
             overlay = Overlay.pavilion
@@ -28,6 +28,18 @@ struct DancerWalker : ServiceWalker {
             max_roam_length = 512
             permission = Permission.entertainer
         }
+    }
+
+    function venues() : BuildingType[3] {
+        return fixed_array(BuildingType.pavillion, BuildingType.none, BuildingType.none)
+    }
+
+    function add_show(var show : EntertainmentData) {
+        show.dancer_visited = uint8(entertainer_settings.show_days)
+    }
+
+    function provide_service() : int {
+        return f.cover_inhabited_houses(HouseCoverage.pavilion_dancer)
     }
 
     function phrase_key() : string {

@@ -2,13 +2,20 @@
 
 #include "figure/service.h"
 #include "building/building_house.h"
-#include "building/building_dentist.h"
 #include "city/city.h"
 #include "city/city_buildings.h"
 #include "game/game_config.h"
 #include "js/js_register.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_dentist);
+
+struct dentist_data_t {
+    int residents_served_this_month;
+};
+
+static dentist_data_t* dentist_data_of(building* b) {
+    return b->type == BUILDING_DENTIST ? (dentist_data_t*)b->runtime_data : nullptr;
+}
 
 void figure_dentist::figure_action() {
     if (!game_features::gameplay_change_dentist_toothache.to_bool()) {
@@ -106,13 +113,13 @@ void figure_dentist::treat_nobles_in_house(building_house *house) {
         return;
     }
 
-    auto dentist = dentist_building->dcast_dentist();
+    dentist_data_t* dentist = dentist_data_of(dentist_building);
     if (!dentist) {
         return;
     }
 
-    auto &dentist_data = dentist->runtime_data();
-    const auto &params = dentist->current_params();
+    dentist_data_t& dentist_data = *dentist;
+    const auto& params = dentist_building->params();
 
     const bool capped = game_features::gameplay_change_dentist_service_cap.to_bool();
     if (capped && dentist_data.residents_served_this_month >= params.max_serve_clients) {
@@ -149,13 +156,13 @@ int figure_dentist::provide_service() {
         return 0;
     }
 
-    auto dentist = dentist_building->dcast_dentist();
+    dentist_data_t* dentist = dentist_data_of(dentist_building);
     if (!dentist) {
         return 0;
     }
 
-    auto &dentist_data = dentist->runtime_data();
-    const auto &params = dentist->current_params();
+    dentist_data_t& dentist_data = *dentist;
+    const auto& params = dentist_building->params();
 
     // Check if already served max_serve_clients residents this month
     if (dentist_data.residents_served_this_month >= params.max_serve_clients) {

@@ -15,6 +15,7 @@
 #include "core/archive.h"
 #include "core/svector.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "io/chunk_serializer.h"
 #include "city/city_warnings.h"
 #include "figure/formation.h"
@@ -36,7 +37,7 @@ struct popup_message_category_t {
     svector<xstring, 16> messages;
 };
 ANK_CONFIG_STRUCT(popup_message_category_t, category, hint, messages)
-svector<popup_message_category_t, POPUP_MSG_MAX> ANK_VARIABLE(popup_message_categories);
+svector<popup_message_category_t, POPUP_MSG_MAX> DAS_CONFIG_TABLE(popup_message_categories);
 
 e_popup_message_category popup_message_category_for_key(xstring message_key) {
     if (message_key.empty()) {

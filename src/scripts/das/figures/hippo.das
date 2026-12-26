@@ -3,6 +3,7 @@ module hippo
 require figure_config
 require figure_data
 require animal
+require prey
 require game/map
 
 enum Action {
@@ -50,13 +51,6 @@ struct Config {
     choice_in_water : Choices = Choices(water = 75, rest = 5, animate = 20)
     choice_animating : Choices = Choices(water = 90, rest = 1, animate = 9)
     choice_other : Choices = Choices(water = 29, rest = 70, charge = 1)
-
-    forbidden_prey : FigureType[10] = fixed_array(
-        FigureType.fishing_boat, FigureType.trade_ship, FigureType.ferry_boat,
-        FigureType.transport_ship, FigureType.warship, FigureType.shipwreck,
-        FigureType.enemy_transport, FigureType.enemy_warship,
-        FigureType.enemy_egyptian_transport_ship, FigureType.enemy_egyptian_warship
-    )
 }
 
 let settings = Config()
@@ -80,25 +74,6 @@ function operator . action(f : Figure) : Action {
 
 function advance_action(var f : Figure; action : Action) {
     f.advance_action(int(action))
-}
-
-function is_forbidden_prey(figure_type : FigureType) : bool {
-    for (forbidden in settings.forbidden_prey) {
-        if (forbidden == figure_type) {
-            return true
-        }
-    }
-    return false
-}
-
-function is_prey_alive(prey_id : int) : bool {
-    let prey = figure_view(prey_id)
-    return prey != null && prey.alive
-}
-
-function is_prey_standing(prey_id : int) : bool {
-    let prey = figure_view(prey_id)
-    return prey != null && prey.alive && prey.action_state != ACTION_CORPSE
 }
 
 function pick(choices : Choices) : Action {
@@ -140,35 +115,14 @@ struct Hippo : Animal {
         }
     }
 
-    function in_deep_water() : bool {
-        let tile = f.tile
-        for (dy in range(-1, 2)) {
-            for (dx in range(-1, 2)) {
-                if (((tile + int2(dx, dy)).terrain() & TERRAIN_WATER) == 0) {
-                    return false
-                }
-            }
-        }
-        return true
-    }
-
     function walk_speed() : int {
         let speed = int(f.speed_multiplier)
-        return speed > 0 && self.in_deep_water() ? max(1, speed / 2) : speed
+        return speed > 0 && is_deep_water(f.tile) ? max(1, speed / 2) : speed
     }
 
     function charge_speed() : int {
         let speed = int(f.speed_multiplier)
-        return self.in_deep_water() ? speed : speed * 2
-    }
-
-    function go_to(tile : Tile) {
-        f.set_destination(tile)
-        f.route_remove()
-    }
-
-    function keep_tile_direction() {
-        f.direction = f.previous_tile_direction
+        return is_deep_water(f.tile) ? speed : speed * 2
     }
 
     function advance_frame() {
@@ -178,49 +132,6 @@ struct Hippo : Animal {
             d.anim_tick = uint8(0)
             d.frame_advanced = uint8(1)
         }
-    }
-
-    function is_prey(other : FigureView) : bool {
-        return (other.alive && other.figure_type != FigureType.none && other.id != int(f.id)
-            && other.action_state != ACTION_CORPSE && other.figure_type != f.figure_type
-            && other.category != FIGURE_CATEGORY_INACTIVE && !is_forbidden_prey(other.figure_type))
-    }
-
-    function prey_on_tile(tile : Tile) : int {
-        if ((tile.terrain() & TERRAIN_DIKE) != 0) {
-            return 0
-        }
-        var id = tile.figure_id()
-        var steps = 0
-        while (id > 0 && steps < MAX_FIGURES) {
-            let other = figure_view(id)
-            if (other == null) {
-                return 0
-            }
-            if (self.is_prey(*other)) {
-                return id
-            }
-            id = other.next_on_tile
-            steps++
-        }
-        return 0
-    }
-
-    function find_prey(radius : int) : int {
-        let center = f.tile
-        let here = self.prey_on_tile(center)
-        if (here != 0) {
-            return here
-        }
-        for (distance in range(1, radius + 1)) {
-            for (i in range(map_ring_start(1, distance), map_ring_end(1, distance))) {
-                let id = self.prey_on_tile(center + map_ring_offset(i))
-                if (id != 0) {
-                    return id
-                }
-            }
-        }
-        return 0
     }
 
     function target(prey_id : int) {
@@ -248,39 +159,13 @@ struct Hippo : Animal {
         d.hunt_ticks = uint8(0)
         random_reseed_from_clock()
 
-        let prey_id = self.find_prey(settings.hunt_radius)
+        let prey_id = f.find_prey(settings.hunt_radius)
         if (prey_id == 0) {
             return
         }
         self.target(prey_id)
         f.advance_action(Action.chase)
         f.wait_ticks = int16(settings.hunt_radius * settings.chase_ticks_per_ring)
-    }
-
-    function go_to_water() {
-        let tile = f.tile
-        random_next()
-        let first = random_byte() % 8
-        for (i in range(8)) {
-            let t = tile.neighbour((first + i) % 8)
-            if (is_open_water(t)) {
-                self.go_to(t)
-                return
-            }
-        }
-
-        var best = tile
-        var best_distance = settings.water_search_radius + 1
-        for (dy in range(-settings.water_search_radius, settings.water_search_radius + 1)) {
-            for (dx in range(-settings.water_search_radius, settings.water_search_radius + 1)) {
-                let distance = max(abs(dx), abs(dy))
-                if (distance > 0 && distance < best_distance && is_open_water(tile + int2(dx, dy))) {
-                    best_distance = distance
-                    best = tile + int2(dx, dy)
-                }
-            }
-        }
-        self.go_to(best)
     }
 
     function walk_near(center : Tile; first : int) : bool {
@@ -312,7 +197,7 @@ struct Hippo : Animal {
     }
 
     function hunt_or_choose_action() {
-        let prey_id = self.find_prey(settings.hunt_radius * 2)
+        let prey_id = f.find_prey(settings.hunt_radius * 2)
         if (prey_id != 0) {
             self.target(prey_id)
             return
@@ -330,7 +215,7 @@ struct Hippo : Animal {
             d.frame_count = uint8(settings.frames_walk)
         } elif (state == Action.go_to_water) {
             d.frame_count = uint8(settings.frames_walk)
-            self.go_to_water()
+            self.go_to(random_water_near(f.tile, settings.water_search_radius))
         } elif (state == Action.animate) {
             d.frame_count = uint8(settings.frames_walk)
             f.wait_ticks = int16(settings.animate_ticks)
@@ -350,11 +235,6 @@ struct Hippo : Animal {
     function give_up_hunt() {
         d.hunt_ticks = uint8(0)
         f.advance_action(Action.return_to_herd)
-    }
-
-    function wait_is_over() : bool {
-        f.wait_ticks = int16(int(f.wait_ticks) - 1)
-        return int(f.wait_ticks) <= 0
     }
 
     function rest() {
@@ -385,7 +265,7 @@ struct Hippo : Animal {
             return HippoMove()
         }
         let prey_id = int(f.target_figure_id)
-        if (int(d.frame_advanced) != 0 && is_prey_alive(prey_id)) {
+        if (int(d.frame_advanced) != 0 && is_alive(prey_id)) {
             self.follow(prey_id)
         }
         return HippoMove(active = true, speed = self.walk_speed(), prey_id = prey_id)
@@ -397,7 +277,7 @@ struct Hippo : Animal {
             return HippoMove()
         }
         let prey_id = int(f.target_figure_id)
-        if (is_prey_standing(prey_id)) {
+        if (is_standing(prey_id)) {
             if (int(d.frame_advanced) != 0) {
                 self.follow(prey_id)
             }
@@ -483,14 +363,14 @@ struct Hippo : Animal {
         if (state == Action.prowl) {
             self.end_chase()
         } elif (state == Action.chase) {
-            if (blocked || !is_prey_alive(move.prey_id) || !self.follow(move.prey_id)) {
+            if (blocked || !is_alive(move.prey_id) || !self.follow(move.prey_id)) {
                 self.end_chase()
             }
         } elif (state == Action.charge) {
             if (blocked) {
                 self.keep_tile_direction()
                 self.give_up_hunt()
-            } elif (!is_prey_standing(move.prey_id) || !self.follow(move.prey_id)) {
+            } elif (!is_standing(move.prey_id) || !self.follow(move.prey_id)) {
                 self.keep_tile_direction()
                 self.hunt_or_choose_action()
             }
@@ -539,7 +419,7 @@ struct Hippo : Animal {
 
         self.advance_frame()
 
-        if (f.in_attack || is_prey_standing(int(f.opponent_id))) {
+        if (f.in_attack || is_standing(int(f.opponent_id))) {
             f.set_flag(FIGURE_FLAG_IN_ATTACK, true)
             f.play_attack_sound()
             f.fight()
@@ -562,7 +442,7 @@ struct Hippo : Animal {
             return
         }
 
-        let water = self.in_deep_water()
+        let water = is_deep_water(f.tile)
         var key = water ? "swim_idle" : "eating"
         if (!f.in_attack) {
             if (state == Action.corpse || state == Action.dying) {
@@ -592,7 +472,7 @@ struct Hippo : Animal {
             return
         }
 
-        let water = self.in_deep_water()
+        let water = is_deep_water(f.tile)
         let first = f.first_image(water ? "bubbles" : "death")
         if (first <= 0) {
             return

@@ -32,18 +32,3 @@ city.labor = extend(__city_labor, {
     house : get_labor_category(LABOR_CATEGORY_HOUSE)
     storage : get_labor_category(LABOR_CATEGORY_STORAGE)
 })
-
-[es=(city_warnings, update_monthly)]
-function city_warnings_needs_more_workers() {
-    var avail = city.labor.workers_available
-    var needed = city.labor.workers_needed
-    var pct = avail ? Math.calc_percentage(needed, avail) : (needed > 0 ? 100 : 0)
-    if (pct >= 15) {
-        city.warnings.add("#city_needs_more_workers")
-    }
-}
-
-[es=event_player_set_labor_priority]
-function city_labor_on_player_set_priority(ev) {
-    city.labor.set_priority(ev.category, ev.priority)
-}

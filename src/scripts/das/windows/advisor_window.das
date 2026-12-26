@@ -1,0 +1,89 @@
+module advisor_window
+
+require modal_window public
+require advisors public
+
+struct StripButton {
+    name : string
+    advisor : Advisor
+    x : int
+    width : int
+}
+
+let STRIP = fixed_array(
+    StripButton(name = "labor", advisor = Advisor.labor, x = 12, width = 33),
+    StripButton(name = "military", advisor = Advisor.military, x = 52, width = 39),
+    StripButton(name = "imperial", advisor = Advisor.kingdom, x = 96, width = 34),
+    StripButton(name = "ratings", advisor = Advisor.ratings, x = 135, width = 38),
+    StripButton(name = "trade", advisor = Advisor.trade, x = 178, width = 46),
+    StripButton(name = "population", advisor = Advisor.population, x = 229, width = 48),
+    StripButton(name = "health", advisor = Advisor.health, x = 282, width = 35),
+    StripButton(name = "education", advisor = Advisor.education, x = 322, width = 38),
+    StripButton(name = "entertainment", advisor = Advisor.entertainment, x = 363, width = 39),
+    StripButton(name = "religion", advisor = Advisor.religion, x = 406, width = 35),
+    StripButton(name = "financial", advisor = Advisor.financial, x = 445, width = 40),
+    StripButton(name = "chief", advisor = Advisor.chief, x = 490, width = 46),
+    StripButton(name = "monuments", advisor = Advisor.monuments, x = 542, width = 40)
+)
+
+let AREA_WIDTH = 40
+
+struct AdvisorWindow : ListWindow {
+    advisor : Advisor
+
+    function add_advisor(var p : WindowParams; shown : Advisor; portrait : int; help : string; rows : int = 27) {
+        advisor = shown
+        p.advisor = shown
+        p.stack_group = "advisors"
+        p.allow_rmb_goback = true
+        p.help_id = help
+        self.add_strip(p)
+        p.add("advisor_area", Dummy(pos = int2(sw(-px(AREA_WIDTH)) / 2, sh(-px(30)) / 2),
+            size = int2(px(AREA_WIDTH), px(rows))))
+        p.default_parent = "advisor_area"
+        p.add("background", OuterPanel(size = int2(AREA_WIDTH, rows)))
+        p.add("advisor_icon", Image(pack = Pack.general, id = 128, offset = portrait, pos = int2(10, 10)))
+    }
+
+    function add_strip(var p : WindowParams) {
+        let corner = int2(sw(-640) / 2, sh(418) / 2)
+        p.add("advisors_backdrop", Background(pack = Pack.unloaded, id = 11))
+        p.add("advisors_strip", Image(pack = Pack.general, id = 160, pos = int2(corner.x, sh(400) / 2)))
+        for (button, i in STRIP, count()) {
+            p.add("{button.name}_btn", ImageButton(pos = corner + int2(button.x, 0), size = int2(button.width, 32),
+                pack = Pack.general, id = 159, offset = i * 4, tooltip = loc(68, 71 + i),
+                param1 = int(button.advisor), onclick_event = "show_advisor"))
+        }
+        p.add("back_btn", ImageButton(pos = corner + int2(588, 0), size = int2(40, 32), pack = Pack.general, id = 159,
+            offset = 52, tooltip = loc(68, 84), onclick_event = "close_advisors"))
+    }
+
+    function init() {
+        let on_strip = advisor == Advisor.fleet ? Advisor.military : advisor
+        for (button in STRIP) {
+            var element & = unsafe(w.element("{button.name}_btn"))
+            element.selected = button.advisor == on_strip
+            element.readonly = city_is_advisor_available(button.advisor) == 0
+        }
+    }
+
+    function on_show_advisor(param1 : int) {
+        show_advisor(unsafe(reinterpret<Advisor>(param1)))
+    }
+
+    function on_close_advisors() {
+        ui_window_city_show()
+    }
+}
+
+function draw_text(text : string; pos : int2; font : Font) {
+    ui_draw_label(text, pos, int(font))
+}
+
+function draw_centered(text : string; pos : int2; font : Font; width : int) {
+    ui_draw_label_ex(text, pos, int(font), UI_ALIGN_CENTERED, width)
+}
+
+function draw_cell(text : string; pos : int2; font : Font; width : int) {
+    ui_draw_label_ex(text, pos, int(font), UI_ALIGN_Y_CENTERED | UI_ALIGN_CENTERED, width)
+}

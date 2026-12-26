@@ -1,26 +1,5 @@
 log_info("akhenaten: city finance started")
 
-palace_treasury_shares {
-  tax_collector_weight : 2
-  courthouse_weight : 3
-  palace_weight : 50
-}
-
-finance_rules {
-  ra_complex_interest_reduction : 5
-  kingdom_wages_min : 5
-  kingdom_wages_max : 45
-}
-
-// tax_percentage: percent of the taxed amount the city keeps, per difficulty (OG 50 on all; a mission
-// may override it).
-finance_tax_rules {
-  tax_percentage [50, 50, 50, 50, 50]
-  initial_tax_rate : 9
-  min_tax_rate : 0
-  max_tax_rate : 25
-}
-
 function make_finance_year(current) {
     return {
         __property_getter: function(property) { return __city_finance_overview(property, current) }

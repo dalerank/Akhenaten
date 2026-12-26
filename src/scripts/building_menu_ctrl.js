@@ -66,7 +66,7 @@ building_menu_ctrl.is_enabled = function(type) {
         return false
     }
     var e = building_menu_ctrl.enabled[type]
-    return (e !== undefined && e !== null) ? (e && city_monument_slot_free(type)) : false
+    return (e !== undefined && e !== null) ? (e && __das_call("monument_goal_free", type)) : false
 }
 
 building_menu_ctrl.use_building = function(type, en) {

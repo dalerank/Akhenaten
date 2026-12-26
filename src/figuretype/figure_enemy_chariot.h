@@ -4,7 +4,7 @@
 
 // Enemy chariots are OG FIG_ENEMY_HEAVY (45) / FIGURE_ENEMY_CHARIOT: shared
 // fast-sword enemy AI plus the chariot cart trailer (enemy_set_cart). Only
-// Assyrian and Hyksos armies field chariots today (enemies.js type3 = 10%);
+// Assyrian and Hyksos armies field chariots today (percentage_type3 = 10);
 // the rest are registered so every FIGURE_ENEMY_*_CHARIOT resolves to a class.
 class figure_enemy_chariot : public figure_enemy_fast_sword {
 public:

@@ -15,7 +15,7 @@ function test286_invade(size) {
     var mid_y = (__scenario_map.height / 2) | 0
     city.start_foreign_army_invasion({
         mode: ATTACK_TYPE_ENEMIES,
-        enemy: ENEMY_0_BARBARIAN,
+        enemy: ENEMY_14_BARBARIAN,
         size: size,
         invasion_id: 1,
         tilex: 2,

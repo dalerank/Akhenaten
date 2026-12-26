@@ -30,6 +30,8 @@ Our syntax change: `function name(...)` defines a function, the same as `def nam
 Auto-required modules: `FileAccess::autoRequireIn(fileName, isDep)` (upstream applied them to the entry file only)
 lets our `das_file_access` add `akhenaten`, `math` and `strings` to the entry file and every `das_scripts/` file,
 so they need no `require` for them; `daslib/` files do not get them.
+`require <root>/<folder>/<file>` keeps the folders under a file-system root (`addFsRoot`, `FsFileAccess::getModuleInfo`):
+`require game/city/kingdom` is `das_scripts/city/kingdom.das`.
 `[console_command]` on a top-level function of a `das_scripts/` file (host annotation, `src/das/das_module_console.cpp`)
 makes it an in-game console command named after the function: `function add_grain(var args : ConsoleArgs)` or no
 parameters; `args.int(default)`, `args.text(default)`, `args.rest()` read the console tokens. The commands live in
@@ -41,8 +43,13 @@ A struct method with the name of an inherited method overrides it without `overr
 `override` does); a second method of that name in the same struct is still an error.
 `x.name = value` on a type with no `name` field or named setter calls a generic `operator . (var x; name : string;
 value)` with the field name as a string (`tryProperty`, like the generic read): `animations.work = Anim(...)`.
+The hook wrapper of `[figure]` / `[building]` / `[overlay]` copies a generated constant record (`Lion`pattern`) instead
+of running the struct initializers on every call; the lint pass lets such a generated constant hold null pointers
+(`isRecordPattern` in `ast_lint.cpp`).
 A method call on a pointer to an engine type dereferences it (`InferTypes::visit(ExprInvoke*)`): `f.set_tile(t)`, not
 `(*f).set_tile(t)`, with the usual script error on null.
+`x.f(...)` never turns `f` into a property (`makeInvokeMethod`): on a type with a generic `operator .` the call
+`w.element("x")` finds the function `element`, not the element named so.
 Our `daslib/` edits: `ast`, `quote` and `rtti` opt out of `no_global_variables` / `no_global_heap`, which the host sets
 for every compile and forbids our own files to change.
 The parser `.cpp`/`.hpp` files are generated from the grammar by bison/flex, which the build does not run:

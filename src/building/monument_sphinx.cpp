@@ -218,9 +218,6 @@ namespace {
     }
 } // namespace
 
-void building_sphinx::static_params::archive_load(archive /*arch*/) {
-}
-
 const monument& building_sphinx::config() const {
     return g_monument_sphinx;
 }

@@ -40,7 +40,8 @@ void building_industry::bind_dynamic(io_buffer* iob) {
     iob->bind_u8(d.max_gatheres);
     iob->bind_u8(d.water_stored);
 
-    for (int i = 0; i < 9; i++) {
+    iob->bind_u8(d.process_water);
+    for (int i = 0; i < 8; i++) {
         iob->bind(BIND_SIGNATURE_UINT8, &d.unk_b[i]);
     }
 
@@ -103,6 +104,14 @@ bool building_industry::has_inputs() const {
 }
 
 short building_industry::input_consumed(e_resource r) const {
+    int result = 0;
+    if (das_vm().building_call_int(DAS_BUILDING_INPUT_CONSUMED, base, r, result)) {
+        return (short)result;
+    }
+    return base_input_consumed(r);
+}
+
+short building_industry::base_input_consumed(e_resource r) const {
     return input_load(r);
 }
 
@@ -130,6 +139,10 @@ void building_industry::base_update_animation() {
     if (city_resource().is_mothballed(base.output.resource)) {
         base.play_animation = false;
     }
+}
+
+void building_industry::update_preproduction() {
+    das_hook(DAS_BUILDING_UPDATE_PREPRODUCTION);
 }
 
 void building_industry::update_production() {
@@ -170,9 +183,6 @@ void building_industry::base_update_production() {
     }
 
     base.progress_before = base.progress;
-    if (base.progress == 0) {
-        production_started();
-    }
 
     produce_uptick_per_day();
     const int progress_per_day = base.produce_uptick;
@@ -200,6 +210,9 @@ void building_industry::base_on_create(int orientation) {
 }
 
 int building_industry::stored_amount(e_resource r) const {
+    if (r == RESOURCE_WATER) {
+        return runtime_data().process_water;
+    }
     return building_impl::stored_amount(r);
 }
 
@@ -241,7 +254,13 @@ void building_industry::base_spawn_figure() {
 }
 
 void building_industry::update_count() const {
-    building_impl::update_count();
+    if (!das_hook(DAS_BUILDING_UPDATE_COUNT)) {
+        building_industry::base_update_count();
+    }
+}
+
+void building_industry::base_update_count() const {
+    building_impl::base_update_count();
 
     if (base.output.resource != RESOURCE_NONE) {
         city_building_stats().increase_industry_count(base.output.resource, num_workers() > 0);

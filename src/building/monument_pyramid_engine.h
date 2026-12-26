@@ -45,27 +45,27 @@ enum e_pyramid_part_kind : int {
 };
 
 struct pyramid_ramp_offsets_t {
-    std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> PYRAMID_PART_CORNER_TOP{};
-    std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> PYRAMID_PART_CORNER_LEFT{};
-    std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> PYRAMID_PART_CORNER_BOTTOM{};
-    std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> PYRAMID_PART_CORNER_RIGHT{};
-    std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> PYRAMID_PART_EDGE_TOP_LEFT{};
-    std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> PYRAMID_PART_EDGE_BOTTOM_LEFT{};
-    std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> PYRAMID_PART_EDGE_BOTTOM_RIGHT{};
-    std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> PYRAMID_PART_EDGE_TOP_RIGHT{};
-    std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> PYRAMID_PART_INNER{};
+    std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> corner_top{};
+    std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> corner_left{};
+    std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> corner_bottom{};
+    std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> corner_right{};
+    std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> edge_top_left{};
+    std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> edge_bottom_left{};
+    std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> edge_bottom_right{};
+    std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> edge_top_right{};
+    std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> inner{};
 
     const std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> &operator[](int kind) const {
-        const std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS> *rows[PYRAMID_PART_KIND_MAX] = {
-            &PYRAMID_PART_CORNER_TOP,
-            &PYRAMID_PART_CORNER_LEFT,
-            &PYRAMID_PART_CORNER_BOTTOM,
-            &PYRAMID_PART_CORNER_RIGHT,
-            &PYRAMID_PART_EDGE_TOP_LEFT,
-            &PYRAMID_PART_EDGE_BOTTOM_LEFT,
-            &PYRAMID_PART_EDGE_BOTTOM_RIGHT,
-            &PYRAMID_PART_EDGE_TOP_RIGHT,
-            &PYRAMID_PART_INNER,
+        const std::array<vec2i, PYRAMID_RAMP_OFFSET_ROWS>* rows[PYRAMID_PART_KIND_MAX] = {
+          &corner_top,
+          &corner_left,
+          &corner_bottom,
+          &corner_right,
+          &edge_top_left,
+          &edge_bottom_left,
+          &edge_bottom_right,
+          &edge_top_right,
+          &inner,
         };
         if (kind < 0) {
             kind = 0;
@@ -76,10 +76,8 @@ struct pyramid_ramp_offsets_t {
         return *rows[kind];
     }
 };
-ANK_CONFIG_STRUCT(pyramid_ramp_offsets_t,
-    PYRAMID_PART_CORNER_TOP, PYRAMID_PART_CORNER_LEFT, PYRAMID_PART_CORNER_BOTTOM, PYRAMID_PART_CORNER_RIGHT,
-    PYRAMID_PART_EDGE_TOP_LEFT, PYRAMID_PART_EDGE_BOTTOM_LEFT, PYRAMID_PART_EDGE_BOTTOM_RIGHT, PYRAMID_PART_EDGE_TOP_RIGHT,
-    PYRAMID_PART_INNER)
+ANK_CONFIG_STRUCT(pyramid_ramp_offsets_t, corner_top, corner_left, corner_bottom, corner_right, edge_top_left,
+  edge_bottom_left, edge_bottom_right, edge_top_right, inner)
 
 struct pyramid_engine_config_t {
     int blocks_per_layer = 6;

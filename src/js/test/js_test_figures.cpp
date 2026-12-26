@@ -391,6 +391,15 @@ static int __test_figure_type_missile_delay(int type) {
 }
 ANK_FUNCTION_1(__test_figure_type_missile_delay);
 
+static vec2i __test_figure_type_anim_image(int type, xstring key) {
+    if (type <= FIGURE_NONE || type >= FIGURE_MAX) {
+        return {-1, -1};
+    }
+    const animation_t& anim = figure_static_params::get((e_figure_type)type).animations[key];
+    return {anim.pack, anim.id};
+}
+ANK_FUNCTION_2(__test_figure_type_anim_image);
+
 static int __test_figure_type_missile_range(int type) {
     if (type <= FIGURE_NONE || type >= FIGURE_MAX) {
         return -1;

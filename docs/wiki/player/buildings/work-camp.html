@@ -420,14 +420,14 @@ d.labor_state    = LABOR_STATE_JUST_ENTERED;
         </details>
 
         <details>
-          <summary>UI window — <code>src/scripts/ui_work_camp_window.js</code></summary>
+          <summary>UI window — <code>src/scripts/das/windows/work_camp_window.das</code></summary>
           <div class="details-body">
-            <p>The right-click info panel is defined in <span class="file-ref">src/scripts/ui_work_camp_window.js</span>. It displays a status message based on the current state of the Work Camp's laborer:</p>
-            <pre><code><span class="kw">if</span> (b.has_road_access == <span class="kw">false</span>)  <span class="cmt">→ "no road access"</span>
-<span class="kw">else if</span> (b.num_workers == <span class="num">0</span>)    <span class="cmt">→ "needs workers"  (text_id 2)</span>
-<span class="kw">else if</span> (dest.is_farm)          <span class="cmt">→ "working on floodplains" (id 5)</span>
-<span class="kw">else if</span> (dest.is_monument)      <span class="cmt">→ "working on monuments"   (id 6)</span>
-<span class="kw">else</span>                            <span class="cmt">→ "idle / looking for work" (id 3–4)</span></code></pre>
+            <p>The right-click info panel is defined in <span class="file-ref">src/scripts/das/windows/work_camp_window.das</span>. It displays a status message based on the current state of the Work Camp's laborer:</p>
+            <pre><code>no road access            <span class="cmt">→ "no road access"</span>
+no workers                <span class="cmt">→ "needs workers"  (text_id 2)</span>
+worker sent to a farm     <span class="cmt">→ "working on floodplains" (id 5)</span>
+worker sent to a monument <span class="cmt">→ "working on monuments"   (id 6)</span>
+otherwise                 <span class="cmt">→ "idle / looking for work" (id 3–4)</span></code></pre>
             <p>The worker percentage description is drawn from group 179 (the Work Camp's <code>meta.text_id</code>), mapped via <code>Math.approximate_value</code> to one of five qualitative descriptions (IDs 4–8).</p>
           </div>
         </details>

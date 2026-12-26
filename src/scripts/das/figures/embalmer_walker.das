@@ -2,9 +2,10 @@ module embalmer_walker
 
 require service_walker
 require figure_config
+require ../buildings/mortuary.das
 
 [figure(type=embalmer)]
-struct EmbalmerWalker : ServiceWalker {
+struct EmbalmerWalker : HomeWalker {
     function config(var p : figure_static_params) {
         with (p) {
             overlay = Overlay.mortuary
@@ -28,6 +29,31 @@ struct EmbalmerWalker : ServiceWalker {
             max_roam_length = 384
             permission = Permission.medicine
         }
+    }
+
+    function serve_with_cap() : int {
+        var home = f.home
+        if (home.building_type != BuildingType.mortuary) {
+            return 0
+        }
+        var served = home.data(type<MortuaryData>)
+        if (served.residents_served_this_month >= int(home.params().max_serve_clients)) {
+            return 0
+        }
+        return f.each_building_near($(var b : Building) {
+            let people = b.house_population
+            if (people > 0 && b.house_coverage(HouseCoverage.mortuary) < FULL_COVERAGE / 2) {
+                served.residents_served_this_month += people
+                b.set_house_coverage(HouseCoverage.mortuary, FULL_COVERAGE)
+            }
+        })
+    }
+
+    function provide_service() : int {
+        if (game_feature("gameplay_change_mortuary_service_cap")) {
+            return self.serve_with_cap()
+        }
+        return f.cover_inhabited_houses(HouseCoverage.mortuary)
     }
 
     function phrase_key() : string {

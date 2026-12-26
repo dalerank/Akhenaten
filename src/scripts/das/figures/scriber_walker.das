@@ -29,6 +29,10 @@ struct ScriberWalker : ServiceWalker {
         }
     }
 
+    function provide_service() : int {
+        return f.cover_all_houses(HouseCoverage.academy)
+    }
+
     function phrase_key() : string {
         var keys : array<string>
         let sentiment = city().sentiment

@@ -118,21 +118,23 @@ void run_es_hash_unit_tests() {
 }
 
 void run_multi_es_handler_unit_tests() {
-    // Parent fallback: windows tagged [es=advisor_window] resolve
-    // missing exact handlers via advisor_window+event.
-    const bstring128 show = js_helpers::es_hash_str("advisor_window", "show_advisor");
-    const bstring128 close = js_helpers::es_hash_str("advisor_window", "close_advisors");
-    const bstring128 overlay = js_helpers::es_hash_str("building_info_window", "show_overlay");
-    const bstring128 mothball = js_helpers::es_hash_str("building_info_window", "mothball");
-
-    expect_true(js_has_event_handlers(xstring(show.c_str())),
-                "es_parent: advisor_window+show_advisor registered");
-    expect_true(js_has_event_handlers(xstring(close.c_str())),
-                "es_parent: advisor_window+close_advisors registered");
-    expect_true(js_has_event_handlers(xstring(overlay.c_str())),
-                "es_parent: building_info_window+show_overlay registered");
-    expect_true(js_has_event_handlers(xstring(mothball.c_str())),
-                "es_parent: building_info_window+mothball registered");
+    // Parent fallback: windows tagged [es=modal_window] resolve
+    // missing exact handlers via modal_window+event.
+    struct parent_handler {
+        pcstr parent;
+        pcstr event;
+        pcstr label;
+    };
+    const parent_handler handlers[] = {
+      {"modal_window", "help", "es_parent: modal_window+help registered"},
+      {"modal_window", "go_back", "es_parent: modal_window+go_back registered"},
+      {"building_info_window", "help", "es_parent: building_info_window+help registered"},
+      {"building_info_window", "go_back", "es_parent: building_info_window+go_back registered"},
+    };
+    for (const parent_handler& h : handlers) {
+        const bstring128 key = js_helpers::es_hash_str(h.parent, h.event);
+        expect_true(js_has_event_handlers(xstring(key.c_str())), h.label);
+    }
 }
 
 // Regression: bstring::cat() previously used snprintf(_data, _size, "%s%s", _data, s),

@@ -8,7 +8,7 @@
 #include "figuretype/figure_transport_ship.h"
 #include "game/game_events.h"
 #include "window/window_info.h"
-#include "building/building_transport_wharf.h"
+#include "building/building_wharf.h"
 #include "figure/formation.h"
 #include "grid/building.h"
 #include "grid/figure.h"
@@ -119,7 +119,7 @@ bool window_city_transport_click(int transport_figure_id, e_transport_pick_mode 
         if (bid > 0) {
             building* b = ::building_get(bid);
             if (b && b->is_valid()) {
-                building_transport_wharf* wharf = b->dcast_transport_wharf();
+                building_wharf* wharf = building_wharf::of_type(b, BUILDING_TRANSPORT_WHARF);
                 if (wharf) {
                     tile2i dock = wharf->get_water_access_tiles().point_a;
                     if (dock.valid()) {

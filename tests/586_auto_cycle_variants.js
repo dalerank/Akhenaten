@@ -51,7 +51,8 @@ function test586_place_row(type, count, rotate_before) {
     for (var i = 0; i < tiles.length; i++) {
         var presses = rotate_before && rotate_before[i] ? rotate_before[i] : 0
         for (var r = 0; r < presses; r++) {
-            city_planner_on_rotate_building({})
+            emit event_rotate_building { value: 1 }
+            __test_process_events()
         }
         var t = tiles[i]
         city_planner.update(t.x, t.y)

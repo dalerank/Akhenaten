@@ -20,6 +20,7 @@
 #include "core/string.h"
 #include "core/log.h"
 #include "core/variant.h"
+#include "das/das_vm.h"
 #include "event_phrases.h"
 #include "io/gamefiles/lang.h"
 #include "empire/empire.h"
@@ -117,11 +118,11 @@ using auto_phrases_t = stable_array<auto_phrase>;
 auto_phrases_t ANK_VARIABLE(eventmsg_auto_phrases);
 
 struct invader_phrases_t {
-    int title;
-    std::array<int, 5> warnings;
-    int city_attacked;
-    int no_reason;
-    int low_kingdom;
+    e_phrase_message title;
+    std::array<e_phrase_message, 5> warnings;
+    e_phrase_message city_attacked;
+    e_phrase_message no_reason;
+    e_phrase_message low_kingdom;
     int disembarked = -1; // OG scenario_invasion_landing_message; -1: no message
 };
 ANK_CONFIG_STRUCT(invader_phrases_t, title, warnings, city_attacked, no_reason, low_kingdom, disembarked)
@@ -131,10 +132,10 @@ struct invader_properties_t {
 };
 ANK_CONFIG_STRUCT(invader_properties_t, phrases)
 
-invader_properties_t ANK_VARIABLE(invader_enemy);
-invader_properties_t ANK_VARIABLE(invader_egypt);
-invader_properties_t ANK_VARIABLE(invader_pharaoh);
-invader_properties_t ANK_VARIABLE(invader_bedouins);
+invader_properties_t DAS_CONFIG_TABLE(invader_enemy);
+invader_properties_t DAS_CONFIG_TABLE(invader_egypt);
+invader_properties_t DAS_CONFIG_TABLE(invader_pharaoh);
+invader_properties_t DAS_CONFIG_TABLE(invader_bedouins);
 
 static const invader_phrases_t& invader_phrases(int invader) {
     static const std::array<const invader_properties_t*, EVENT_INVADER_MAX - EVENT_INVADER_ENEMY> invaders
@@ -1745,11 +1746,15 @@ void event_manager_t::invasion_attack(event_ph_t& e) {
         opts.enemy_type = scenario().enemy_id;
         break;
     case EVENT_INVADER_EGYPT:
-    case EVENT_INVADER_PHARAOH: opts.enemy_type = ENEMY_3_EGYPTIAN; break;
+    case EVENT_INVADER_PHARAOH:
+        opts.enemy_type = ENEMY_12_EGYPTIAN;
+        break;
     case EVENT_INVADER_BEDUINS:
         opts.enemy_type = ENEMY_13_BEDOUIN;
         break;
-    default: opts.enemy_type = ENEMY_0_BARBARIAN; break;
+    default:
+        opts.enemy_type = ENEMY_14_BARBARIAN;
+        break;
     }
     opts.size = e.amount.value;
     opts.invasion_id = e.event_id;

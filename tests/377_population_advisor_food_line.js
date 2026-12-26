@@ -33,7 +33,11 @@ function run_test() {
     t377_expect('no people', { food_supply_percentage: 500, population: 0 }, 500, 36)
 
     __test_advisor_state_clear()
-    var line = advisor_population_food_supply_line()
+    city.set_advisor_available(ADVISOR_POPULATION, 1)
+    emit event_show_advisor{ advisor: ADVISOR_POPULATION }
+    __test_pump_frames(3)
+    var line = __test_window_list_draw_text('advisor_population_window', 'info_lines_list', 0)
+    ui.window_city_show()
     if (typeof line !== 'string' || line.length === 0) {
         __log_info_native('[test:377] empty food line')
         t377_failed = true

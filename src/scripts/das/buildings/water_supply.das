@@ -2,6 +2,7 @@ module water_supply
 
 require service
 require building_config
+require ../figures/walker_actions.das
 
 struct Config {
     spawn_delays : int[5] = fixed_array(1, 3, 7, 15, 29)

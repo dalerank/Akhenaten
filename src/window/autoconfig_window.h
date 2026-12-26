@@ -27,7 +27,7 @@ struct autoconfig_window : public ui::widget, public window_base {
     void on_restore() override;
     virtual bool is_modal() const { return false; }
 
-    virtual void archive_load(archive arch) override;
+    virtual void setup(const ui::window_params& p) override;
     virtual int ui_handle_mouse();
     virtual void go_back();
 

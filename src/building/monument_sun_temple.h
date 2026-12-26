@@ -148,7 +148,7 @@ public:
     };
 
     struct static_params : public base_params, public building_static_params {
-        void archive_load(archive arch);
+        void script_loaded();
     } BUILDING_STATIC_DATA_T;
 
     struct preview : building_planer_renderer {

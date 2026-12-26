@@ -6,6 +6,7 @@
 #include "window/window_advisors.h"
 #include "window/autoconfig_window.h"
 #include "city/constants.h"
+#include "graphics/elements/ui_params.h"
 #include "core/xstring.h"
 
 #include <memory>
@@ -39,9 +40,9 @@ struct js_advisor_window : public advisor_window {
 
     js_advisor_window(xstring name) : advisor_window(name), window_name(name) {}
     virtual xstring section() const override { return window_name; }
-    virtual void archive_load(archive arch) override {
-        advisor_window::archive_load(arch);
-        advisor = arch.r_type<e_advisor>("advisor");
+    virtual void setup(const ui::window_params& p) override {
+        advisor_window::setup(p);
+        advisor = p.advisor;
     }
     void ui_draw_foreground(UiFlags flags) override;
 };

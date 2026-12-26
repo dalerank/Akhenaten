@@ -6,7 +6,7 @@
 
 // OG figure/enemy_ships.c figure_enemy_transport_action (FIG_ENEMY_TRANSPORT). The ship carries a soldier
 // count, not figures: the soldiers are created as formations when it reaches its landing point.
-// Config blocks live in src/scripts/enemies.js (figure_<nation>_transport_ship, enemy_transport_rules).
+// Configs live in src/scripts/das/enemies (<nation>_army.das, enemy_ships.das).
 
 enum e_action_enemy_transport : uint16_t {
     ACTION_8_ENEMY_TRANSPORT_WAITING = 8,
@@ -99,7 +99,7 @@ private:
 };
 
 // Leaf: OG figure_properties for the nation's ENEMY_MODEL_TRANSPORT_SHIP row (max_damage, missile_defense,
-// speed as move_cycle); ANK_CONFIG_STRUCT re-reads base fields so JS animations bind to the CLSID block.
+// speed as move_cycle).
 #define FIGURE_ENEMY_TRANSPORT_LEAF(enum_type, class_name)                                                       \
     class class_name : public figure_enemy_transport {                                                           \
     public:                                                                                                      \

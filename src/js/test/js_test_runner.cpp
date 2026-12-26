@@ -67,6 +67,7 @@
 #include <cstdlib>
 #include "window/popup_dialog.h"
 
+#include <climits>
 #include <cstring>
 #include <fstream>
 #include <map>
@@ -184,6 +185,11 @@ static bool __test_find_inlog(pcstr marker) {
     return test_log_contains(marker);
 }
 ANK_FUNCTION_1(__test_find_inlog);
+
+static int __test_count_inlog(pcstr marker) {
+    return marker && *marker ? (int)test_log_lines_with({marker}, INT_MAX).size() : 0;
+}
+ANK_FUNCTION_1(__test_count_inlog);
 
 static void test_pump(int n) {
     for (int i = 0; i < n && !g_app.quit; ++i) {
@@ -438,6 +444,32 @@ pcstr __test_info_ui_text(pcstr element_id) {
     return buf.c_str();
 }
 ANK_FUNCTION_1(__test_info_ui_text);
+
+void __test_info_ui_event(pcstr event) {
+    object_info& context = common_info_window::get_object_info();
+    if (context.ui && event) {
+        context.ui->section_event(context.ui->get_section(), event, {});
+    }
+}
+ANK_FUNCTION_1(__test_info_ui_event);
+
+pcstr __test_window_ui_text(pcstr window_id, pcstr element_id) {
+    static bstring512 buf;
+    buf = "";
+    autoconfig_window* w = autoconfig_window::find(window_id);
+    if (w && w->contains(element_id)) {
+        buf = (*w)[element_id].text().c_str();
+    }
+    return buf.c_str();
+}
+ANK_FUNCTION_2(__test_window_ui_text);
+
+int __test_window_list_size(pcstr window_id, pcstr element_id) {
+    autoconfig_window* w = autoconfig_window::find(window_id);
+    ui::escrollable_list* list = w && w->contains(element_id) ? (*w)[element_id].dcast_scrollable_list() : nullptr;
+    return list ? list->items_count() : 0;
+}
+ANK_FUNCTION_2(__test_window_list_size);
 
 pcstr __test_window_list_draw_text(pcstr window_id, pcstr element_id, int index) {
     static bstring256 buf;

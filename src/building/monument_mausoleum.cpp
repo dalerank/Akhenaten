@@ -133,8 +133,8 @@ void mausoleum_part_desc::pack_kind() {
     if (walkway) {
         word |= MAUSOLEUM_KIND_WALKWAY;
     }
-    if (block >= 0 && block < MAUSOLEUM_BLOCKS) {
-        word |= block_bit[block];
+    if (block_index >= 0 && block_index < MAUSOLEUM_BLOCKS) {
+        word |= block_bit[block_index];
     }
     if (pair >= 0 && pair < MAUSOLEUM_BLOCKS) {
         word |= pair_bit[pair];
@@ -155,7 +155,8 @@ void push_fence_part(svector<mausoleum_part_desc, MAUSOLEUM_PARTS> &parts, int x
 
 } // namespace
 
-void building_mausoleum::static_params::archive_load(archive /*arch*/) {
+void building_mausoleum::static_params::script_loaded() {
+    building_static_params::script_loaded();
     parts.clear();
     for (auto &p : blocks) {
         p.pack_kind();
@@ -215,7 +216,7 @@ void building_mausoleum::static_params::archive_load(archive /*arch*/) {
     for (const auto &link : fence_links) {
         for (auto &p : parts) {
             if (p.offset == link.offset) {
-                p.block = link.block;
+                p.block_index = link.block_index;
                 p.pair = link.pair;
                 break;
             }

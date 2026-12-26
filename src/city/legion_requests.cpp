@@ -1,7 +1,6 @@
 #include "city/legion_requests.h"
 
 #include "building/building.h"
-#include "building/building_warship_wharf.h"
 #include "city/city.h"
 #include "city/city_figures.h"
 #include "core/calc.h"

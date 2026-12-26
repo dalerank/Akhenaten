@@ -4,8 +4,7 @@ BUILDING_RUNTIME_DATA_IMPL(building_shipyard)
 
 #include "building/building.h"
 #include "building/building_fishing_wharf.h"
-#include "building/building_warship_wharf.h"
-#include "building/building_transport_wharf.h"
+#include "building/building_wharf.h"
 #include "figuretype/figure_fishing_boat.h"
 #include "figuretype/figure_war_ship.h"
 #include "figuretype/figure_transport_ship.h"
@@ -58,7 +57,7 @@ void finish_ship_repair(figure *f) {
     if (auto *warship = smart_cast<figure_warship>(f)) {
         warship->runtime_data().active_order = figure_warship::e_order_goto_wharf;
         building *home_b = warship->home();
-        building_warship_wharf *wharf = (home_b && home_b->id) ? home_b->dcast_warship_wharf() : nullptr;
+        building_wharf* wharf = building_wharf::of_type(home_b, BUILDING_WARSHIP_WHARF);
         if (wharf) {
             tile2i dock = wharf->get_water_access_tiles().point_a;
             if (dock.valid()) {
@@ -72,7 +71,7 @@ void finish_ship_repair(figure *f) {
 
     if (auto *transport = smart_cast<figure_transport_ship>(f)) {
         building *home_b = transport->home();
-        building_transport_wharf *wharf = (home_b && home_b->id) ? home_b->dcast_transport_wharf() : nullptr;
+        building_wharf* wharf = building_wharf::of_type(home_b, BUILDING_TRANSPORT_WHARF);
         if (wharf) {
             tile2i dock = wharf->get_water_access_tiles().point_a;
             if (!dock.valid()) {

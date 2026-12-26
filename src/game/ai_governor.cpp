@@ -21,6 +21,7 @@
 #include "core/frame_hooks.h"
 #include "core/log.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "empire/empire.h"
 #include "figure/formation.h"
 #include "game/ai_governor_chunks.h"
@@ -43,7 +44,7 @@
 #include <cstdlib>
 #include <vector>
 
-ai_governor_settings_t ANK_VARIABLE(ai_governor_defaults);
+ai_governor_settings_t DAS_CONFIG_TABLE(ai_governor_defaults);
 
 ai_governor_t& ai_governor() {
     return xvalue<ai_governor_t>::ref();

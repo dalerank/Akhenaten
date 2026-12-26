@@ -19,10 +19,10 @@ struct monument_phase_resource {
 ANK_CONFIG_STRUCT(monument_phase_resource, resource, count)
 
 struct monument_phase_worker {
-    e_figure_type type = FIGURE_NONE;
+    e_figure_type figure = FIGURE_NONE;
     uint8_t count = 0;
 };
-ANK_CONFIG_STRUCT(monument_phase_worker, type, count)
+ANK_CONFIG_STRUCT(monument_phase_worker, figure, count)
 
 struct monument_phase {
     uint8_t id = 0;
@@ -43,7 +43,7 @@ enum e_pyramid_style : uint8_t {
     PYRAMID_STYLE_NONE = 0,
     PYRAMID_STYLE_MASTABA = 1,
     PYRAMID_STYLE_MUDBRICK = 2,
-    PYRAMID_STYLE_TRUE = 3, // true style shares mudbrick block totals
+    PYRAMID_STYLE_TRUE_PYRAMID = 3, // shares mudbrick block totals
     PYRAMID_STYLE_STEPPED = 4,
     PYRAMID_STYLE_BENT = 5,
     PYRAMID_STYLE_COUNT,

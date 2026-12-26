@@ -2,7 +2,7 @@
 #include "core/draw_phase.h"
 
 #include "building/building_shipyard.h"
-#include "building/building_transport_wharf.h"
+#include "building/building_wharf.h"
 #include "city/city.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
@@ -110,9 +110,9 @@ int transport_farthest_water_on_line(tile2i from, tile2i to, tile2i &out) {
 } // namespace
 
 water_dest map_water_get_wharf_for_new_transport_ship(figure &boat) {
-    building_transport_wharf *wharf = building_first_ex<building_transport_wharf>([&boat](building_transport_wharf *w) {
+    building_wharf* wharf = building_first_ex<building_wharf>([&boat](building_wharf* w) {
         int wharf_boat_id = w->get_figure_id(BUILDING_SLOT_BOAT);
-        return !wharf_boat_id || wharf_boat_id == boat.id;
+        return w->type() == BUILDING_TRANSPORT_WHARF && (!wharf_boat_id || wharf_boat_id == boat.id);
     });
 
     if (!wharf) {
@@ -387,7 +387,8 @@ void figure_transport_ship::move_to_wharf(int wharf_building_id, tile2i dock_til
     }
 
     building *new_home = building_get(wharf_building_id);
-    if (!new_home || !new_home->id || !new_home->is_valid() || !new_home->dcast_transport_wharf()) {
+    if (!new_home || !new_home->id || !new_home->is_valid()
+        || !building_wharf::of_type(new_home, BUILDING_TRANSPORT_WHARF)) {
         return;
     }
 
@@ -655,7 +656,7 @@ void figure_transport_ship::set_repair_order() {
 void figure_transport_ship::return_to_wharf() {
     draw_phase::check_write("transport_order");
     building* b = home();
-    auto* wharf = b ? b->dcast_transport_wharf() : nullptr;
+    auto* wharf = building_wharf::of_type(b, BUILDING_TRANSPORT_WHARF);
     if (!wharf) {
         return;
     }
@@ -770,7 +771,7 @@ void figure_transport_ship::action_waiting() {
     base.wait_ticks = 0;
 
     building *b = home();
-    building_transport_wharf *wharf = (b && b->id) ? b->dcast_transport_wharf() : nullptr;
+    building_wharf* wharf = building_wharf::of_type(b, BUILDING_TRANSPORT_WHARF);
     if (wharf) {
         tile2i dock = wharf->get_water_access_tiles().point_a;
         if (!dock.valid()) {
@@ -842,7 +843,7 @@ tile2i figure_transport_ship::home_berth_tile() const {
 
     // Fallback: orientation access point (wharf layout).
     building *mutable_b = building_get(b->id);
-    if (auto *wharf = mutable_b ? mutable_b->dcast_transport_wharf() : nullptr) {
+    if (auto* wharf = building_wharf::of_type(mutable_b, BUILDING_TRANSPORT_WHARF)) {
         tile2i berth = wharf->get_water_access_tiles().point_a;
         if (berth.valid()) {
             return berth;

@@ -63,21 +63,10 @@ int __city_count_industry_total(int resource) {
 }
 ANK_FUNCTION_1(__city_count_industry_total)
 
-bool __city_buildings_ships_requested() {
-    return city_building_stats().fishing_boats_requested > 0 || city_building_stats().warships_requested > 0;
-}
-ANK_FUNCTION(__city_buildings_ships_requested)
-
 void __city_show_warning(pcstr id) {
     events::emit(event_construction_warning{ id });
 }
 ANK_FUNCTION_1(__city_show_warning)
-
-void __city_warnings_run(pcstr system, pcstr method) {
-    bvariant_map empty;
-    js_call_event_handlers(js_helpers::es_hash_str(system, method).c_str(), empty);
-}
-ANK_FUNCTION_2(__city_warnings_run)
 
 int __map_rubble_building_type_at_grid(int grid_offset) {
     return map_rubble_building_type(grid_offset);
@@ -135,8 +124,8 @@ void __city_set_advisor_available(int advisor, int available) {
 }
 ANK_FUNCTION_2(__city_set_advisor_available)
 
-int __city_is_advisor_available(int advisor) {
-    return (int)city_advisors().is_advisor_available((e_advisor)advisor);
+int __city_is_advisor_available(e_advisor advisor) {
+    return (int)city_advisors().is_advisor_available(advisor);
 }
 ANK_FUNCTION_1(__city_is_advisor_available)
 

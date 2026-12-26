@@ -9,6 +9,7 @@
 #include "building/monuments.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
+#include "das/das_vm.h"
 #include "figure/figure.h"
 #include "figuretype/figure_bricklayer.h"
 #include "figuretype/figure_carpenter.h"
@@ -18,7 +19,7 @@
 
 #include <algorithm>
 
-pyramid_engine_config_t ANK_VARIABLE(pyramid_engine_config);
+pyramid_engine_config_t DAS_CONFIG_TABLE(pyramid_engine_config);
 monument_pyramid_engine& pyramid_engine() {
     return xvalue<monument_pyramid_engine>::ref();
 }

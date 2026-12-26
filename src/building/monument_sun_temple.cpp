@@ -223,7 +223,8 @@ void footprint_bounds(int &min_x, int &min_y, int &max_x, int &max_y) {
 
 } // namespace
 
-void building_sun_temple::static_params::archive_load(archive /*arch*/) {
+void building_sun_temple::static_params::script_loaded() {
+    building_static_params::script_loaded();
     // Guild demand is driven by spots / part kinds. Keep 0..13 so set_phase(n)
     // for main-temple stages is not collapsed to MONUMENT_FINISHED (phases()==n).
     g_monument_sun_temple.btype = BUILDING_SUN_TEMPLE;

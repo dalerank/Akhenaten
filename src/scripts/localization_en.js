@@ -281,6 +281,16 @@ localization_en = [
   {key:"#bazaar_min_variety", text:"Minimum mill variety:"}
   {key:"#bazaar_waiting_mill_variety", text:"Waiting for mill food variety."}
   {key:"#tower_gatehouse", text:"Tower Gatehouse"}
+  {key:"#building_temple_complex_altar_sebek", group:189, id:0}
+  {key:"#building_temple_complex_oracle_min", group:189, id:1}
+  {key:"#building_temple_complex_altar_maat", group:189, id:2}
+  {key:"#building_temple_complex_oracle_horus", group:189, id:3}
+  {key:"#building_temple_complex_altar_amon", group:189, id:4}
+  {key:"#building_temple_complex_oracle_thoth", group:189, id:5}
+  {key:"#building_temple_complex_altar_anubis", group:189, id:6}
+  {key:"#building_temple_complex_oracle_sekhmet", group:189, id:7}
+  {key:"#building_temple_complex_altar_isis", group:189, id:8}
+  {key:"#building_temple_complex_oracle_hathor", group:189, id:9}
   {key:"#building_dike", text:"Dike"}
   {key:"#building_dike_info", text:"Earth embankment for floodplain basin irrigation. Seal a contour around farms to improve yields after the inundation."}
   {key:"#building_meadow_farm_grain", text:"Grain Meadow Farm"}
@@ -885,6 +895,39 @@ localization_en = [
   {key: "#trade_overseer_goto_empire", group:54, id:30}
   {key: "#trade_overseer_goto_empire_hint", group:68, id:42}
   {key: "#festival_square_info_title", group:188, id:0}
+  {key: "#building_small_bent_pyramid", group:198, id:1}
+  {key: "#building_medium_bent_pyramid", group:198, id:2}
+  {key: "#building_small_mudbrick_pyramid", group:198, id:3}
+  {key: "#building_medium_mudbrick_pyramid", group:198, id:4}
+  {key: "#building_large_mudbrick_pyramid", group:198, id:5}
+  {key: "#building_mudbrick_pyramid_complex", group:198, id:6}
+  {key: "#building_grand_mudbrick_pyramid_complex", group:198, id:7}
+  {key: "#building_small_stepped_pyramid", group:198, id:8}
+  {key: "#building_medium_stepped_pyramid", group:198, id:9}
+  {key: "#building_large_stepped_pyramid", group:198, id:10}
+  {key: "#building_stepped_pyramid_complex", group:198, id:11}
+  {key: "#building_grand_stepped_pyramid_complex", group:198, id:12}
+  {key: "#building_small_pyramid", group:198, id:13}
+  {key: "#building_medium_pyramid", group:198, id:14}
+  {key: "#building_large_pyramid", group:198, id:15}
+  {key: "#building_pyramid_complex", group:198, id:16}
+  {key: "#building_grand_pyramid_complex", group:198, id:17}
+  {key: "#building_small_mastaba", group:198, id:18}
+  {key: "#building_medium_mastaba", group:198, id:19}
+  {key: "#building_large_mastaba", group:198, id:20}
+  {key: "#building_sphinx", group:198, id:21}
+  {key: "#building_small_obelisk", group:198, id:22}
+  {key: "#building_large_obelisk", group:198, id:23}
+  {key: "#building_sun_temple", group:198, id:24}
+  {key: "#building_mausoleum", group:198, id:25}
+  {key: "#building_pharos_lighthouse", group:198, id:28}
+  {key: "#building_alexandria_library", group:198, id:29}
+  {key: "#building_caesareum", group:198, id:30}
+  {key: "#building_small_royal_tomb", group:198, id:33}
+  {key: "#building_medium_royal_tomb", group:198, id:34}
+  {key: "#building_large_royal_tomb", group:198, id:35}
+  {key: "#building_grand_royal_tomb", group:198, id:36}
+  {key: "#building_abu_simbel", group:198, id:37}
   {key: "#visit_rating_advisor", text: "Visit your Ratings Overseer?"}
   {key: "#tax_rate_of", text: "Tax rate of"}
   {key: "#palace_vaults_hold", text: "Vaults hold"}

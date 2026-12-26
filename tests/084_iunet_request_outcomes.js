@@ -97,7 +97,7 @@ function run_test() {
     }
     __log_marker('iunet_pottery_late_no_raid_ok')
 
-    // --- on-time meat fulfill → ok leaf only (no hittite via late path) ---
+    // --- on-time meat fulfill → ok leaf only (no kushite via late path) ---
     if (!test084_load()) {
         test084_fail('reload for ok path failed')
         return

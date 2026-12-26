@@ -319,7 +319,7 @@ src/
 ├── dev/          dev tooling (console commands, event history)
 ├── js/           MuJS JavaScript VM integration
 ├── das/          daScript runtime: the game VM (das_vm.h), bindings, --das-run
-├── scripts/      embedded game JS (building/, city/, ui_*, mission_*) and das (das/, figure behaviour)
+├── scripts/      embedded game das (das/: figures, buildings, overlays, windows) and JS (building/, city/, mission_*)
 └── platform/     platform-specific code (Android, Vita, Switch)
 ```
 (`bzip/`, `lame/`, `lzma/` are vendored third-party sources — don't edit them.

@@ -2,10 +2,34 @@ module magistrate_walker
 
 require service_walker
 require figure_config
+require figure_data
+
+struct Config {
+    home_road_radius : int = 2
+    crime_reduction : int = 500
+    walk_frames : int = 12
+}
+
+let settings = Config()
+
+struct MagistrateData {
+    wait_ticks_next_target : uint8
+    walk_frame : uint8
+}
+
+function is_action(f : Figure; action : LawWalkerAction) : bool {
+    return int(f.action_state) == int(action)
+}
+
+function advance_action(var f : Figure; action : LawWalkerAction) {
+    f.advance_action(int(action))
+}
 
 [figure(type=magistrate)]
-struct MagistrateWalker : ServiceWalker {
-    function config(var p : figure_magistrate_static_params) {
+struct MagistrateWalker : HomeWalker {
+    d : MagistrateData?
+
+    function config(var p : figure_static_params) {
         with (p) {
             overlay = Overlay.couthouse
             animations.walk = Anim(pack = Pack.spr_main, id = 212, max_frames = 12)
@@ -34,9 +58,95 @@ struct MagistrateWalker : ServiceWalker {
             meta.help_link = "message_history_defensive_structures"
             terrain_usage = TerrainUsage.roads
             max_roam_length = 640
-            home_road_radius = 2
-            crime_reduction = 500
         }
+    }
+
+    function acquire_attack() {
+        f.set_flag(FIGURE_FLAG_IN_ATTACK, true)
+    }
+
+    function home_road() : Tile {
+        return f.home.closest_road(settings.home_road_radius)
+    }
+
+    function leave_home() {
+        d.walk_frame = uint8(0)
+        f.wait_ticks = int16(int(f.wait_ticks) - 1)
+        if (int(f.wait_ticks) > 0) {
+            return
+        }
+        if (!self.home_road().valid) {
+            f.poof()
+            return
+        }
+        f.advance_action(LawWalkerAction.roaming)
+        f.roam_length = int16(0)
+    }
+
+    function return_home() {
+        let road = self.home_road()
+        if (!road.valid) {
+            f.poof()
+            return
+        }
+        f.advance_action(LawWalkerAction.returning)
+        f.set_destination(road)
+        f.route_remove()
+    }
+
+    function walk_home() {
+        f.move_ticks(int(f.speed_multiplier))
+        let direction = int(f.direction)
+        if (direction == DIR_REROUTE || direction == DIR_CAN_NOT_REACH) {
+            f.poof()
+        } elif (direction == DIR_NONE) {
+            f.advance_action(LawWalkerAction.entering_exiting)
+            f.set_destination(f.home.tile)
+            f.roam_length = int16(0)
+        }
+    }
+
+    function action() {
+        f.terrain_usage = uint8(TerrainUsage.roads)
+        let frame = int(d.walk_frame) + 1
+        d.walk_frame = uint8(frame >= settings.walk_frames ? 0 : frame)
+
+        if (f.in_attack) {
+            f.fight()
+            return
+        }
+
+        if (f.is_action(LawWalkerAction.roaming)) {
+            f.roam_length = int16(int(f.roam_length) + 1)
+            if (int(f.roam_length) >= int(f.max_roam_length)) {
+                self.return_home()
+            }
+            f.roam_ticks(int(f.speed_multiplier))
+        } elif (f.is_action(LawWalkerAction.returning)) {
+            self.walk_home()
+        } elif (f.is_action(LawWalkerAction.entering_exiting)) {
+            f.enter_home()
+        } elif (f.is_action(LawWalkerAction.created)) {
+            self.leave_home()
+        } elif (int(f.action_state) != ACTION_CORPSE) {
+            f.advance_action(LawWalkerAction.created)
+        }
+    }
+
+    function animation() {
+        f.set_default_animation()
+        if (int(f.action_state) == ACTION_CORPSE) {
+            f.set_animation("death")
+        } else {
+            f.set_animation(f.in_attack ? "attack" : "walk")
+        }
+    }
+
+    function provide_service() : int {
+        let crime_seen = f.reduce_crime(settings.crime_reduction)
+        f.cover_inhabited_houses(HouseCoverage.magistrate)
+        f.min_max_seen = uint8(crime_seen)
+        return 0
     }
 
     function phrase_key() : string {

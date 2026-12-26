@@ -156,8 +156,6 @@ city {
         can_produce : __city_resource_can_produce
         can_import : __city_resource_can_import
         trade_status : __city_resource_trade_status
-        count : __city_resources_count
-        type : __city_resource_at
 
         get_name : __city_resource_name
         id_by_name : __city_resource_id_by_name
@@ -187,13 +185,6 @@ city {
         least_happy: __city_religion_least_happy_god
     }
 
-    @overlay_tooltip: { set: __city_overlay_set_tooltip }
-    @overlay_column_height: { set: __city_overlay_set_column_height }
-    @overlay_column_color: { set: __city_overlay_set_column_color }
-    @overlay_show_figure: { set: __city_overlay_set_show_figure }
-    @overlay_show_building: { set: __city_overlay_set_show_building }
-    @overlay_color_mask: { set: __city_overlay_set_color_mask }
-
     remove_animals : __city_remove_animals
     add_animals_point : __city_add_animals_point
     set_animals_area : __city_set_animals_area
@@ -214,19 +205,6 @@ city {
     set_empire_available : __city_set_empire_available
     is_empire_available : __city_is_empire_available
     set_scenario_enemy_id : __city_set_scenario_enemy_id
-    rank_title : function(rank) { return __loc(52, rank + 4) }
-    rank_salary : function(rank) {
-        var r = kingdome_relation.salary_ranks
-        if (!r || rank < 0 || rank >= r.length) {
-            return 0
-        }
-        return r[rank]
-    }
-
-    apply_salary_rank : function(rank) {
-        city.kingdome.salary_rank = rank
-        city.kingdome.salary_amount = city.rank_salary(rank)
-    }
     start_foreign_army_invasion : function(obj) { return __city_start_foreign_army_invasion(obj) }
     invasion_history_count : __city_invasion_history_count
     invasion_history_at : function(index) {
@@ -414,13 +392,6 @@ city.get_temple_complex = function(type) {
     return id > 0 ? new TempleComplex(id) : null
 }
 
-city.get_roadblock = function(building_id) {
-    if (!__building_is_roadblock(building_id)) {
-        return null
-    }
-    return new Roadblock(building_id)
-}
-
 city.create_good_request = function(obj) {
     __city_create_good_request(obj)
     return {
@@ -550,6 +521,14 @@ city.get_building = function(building_id) {
     return new Building(building_id)
 }
 
+city.get_firehouse = function(building_id) {
+    var b = city.get_building(building_id)
+    if (!b.valid || b.type != BUILDING_FIREHOUSE) {
+        return null
+    }
+    return b
+}
+
 city.create_distant_battle = function(obj) {
     __city_event_create_distant_battle(obj)
     return {
@@ -564,101 +543,4 @@ city.create_distant_battle = function(obj) {
 
 crime {
 
-}
-
-[es=event_player_cycle_trade_import]
-function city_on_player_cycle_trade_import(ev) {
-    city.resources.cycle_trade_import(ev.resource)
-}
-
-[es=event_player_cycle_trade_export]
-function city_on_player_cycle_trade_export(ev) {
-    city.resources.cycle_trade_export(ev.resource)
-}
-
-[es=event_player_change_trading_amount]
-function city_on_player_change_trading_amount(ev) {
-    city.resources.change_trading_amount(ev.resource, ev.delta)
-}
-
-[es=event_player_toggle_stockpiled]
-function city_on_player_toggle_stockpiled(ev) {
-    city.resources.toggle_stockpiled(ev.resource)
-}
-
-[es=event_player_storage_cycle_state]
-function city_on_player_storage_cycle_state(ev) {
-    var s = city_player_storage(ev.bid)
-    if (s) {
-        s.cycle_resource_state(ev.resource)
-    }
-}
-
-[es=event_player_storage_change_state]
-function city_on_player_storage_change_state(ev) {
-    var s = city_player_storage(ev.bid)
-    if (s) {
-        s.increase_decrease_resource_state(ev.resource, ev.increase)
-    }
-}
-
-[es=event_player_storage_toggle_empty_all]
-function city_on_player_storage_toggle_empty_all(ev) {
-    var s = city_player_storage(ev.bid)
-    if (s) {
-        s.toggle_empty_all()
-    }
-}
-
-[es=event_player_storage_accept_none]
-function city_on_player_storage_accept_none(ev) {
-    var s = city_player_storage(ev.bid)
-    if (s) {
-        s.accept_none()
-    }
-}
-
-function city_player_storage(bid) {
-    return city.get_granary(bid) || city.get_food_mill(bid) || city.get_storage_yard(bid)
-}
-
-[es=event_player_building_mothball_toggle]
-function city_on_player_building_mothball_toggle(ev) {
-    var b = city.get_building(ev.bid)
-    if (b.max_workers) {
-        b.mothball_toggle()
-    }
-}
-
-[es=event_player_batalion_return_home]
-function city_on_player_batalion_return_home(ev) {
-    __formation_batalion_idx_return_to_fort(ev.index)
-}
-
-[es=event_player_batalion_set_empire_service]
-function city_on_player_batalion_set_empire_service(ev) {
-    __formation_batalion_idx_set_empire_service(ev.index, ev.value)
-}
-
-[es=event_player_dispatch_distant_battle]
-function city_on_player_dispatch_distant_battle(ev) {
-    __imperial_dispatch_distant_battle()
-}
-
-[es=event_player_request_dispatch]
-function city_on_player_request_dispatch(ev) {
-    __scenario_request_dispatch(ev.index)
-}
-
-[es=event_player_fleet_ship_return_to_dock]
-function city_on_player_fleet_ship_return_to_dock(ev) {
-    __fleet_ship_return_to_dock(ev.index)
-}
-
-[es=event_player_warship_set_order]
-function city_on_player_warship_set_order(ev) {
-    var ship = city.get_warship(ev.fid)
-    if (ship.valid) {
-        ship.set_order(ev.order)
-    }
 }

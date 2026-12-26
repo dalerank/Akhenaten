@@ -10,7 +10,7 @@ struct window_city : public autoconfig_window_t<window_city> {
     virtual void draw_foreground(UiFlags flags) override;
     void draw_background(int flags) override;
     void draw_tooltip(tooltip_context* c) override;
-    void archive_load(archive arch) override;
+    void setup(const ui::window_params& p) override;
     void set_stack_flags();
 
     void init_city();

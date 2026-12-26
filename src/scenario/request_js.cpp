@@ -187,7 +187,7 @@ static event_ph_t script_invasion_event(const bvariant_map &args) {
 int ANK_FUNCTION_UNIFIED(__city_start_foreign_army_invasion)(const bvariant_map &args) {
     invasion_opts_t opts;
     opts.mode = (e_attack_faction)args.i32("mode", ATTACK_TYPE_ENEMIES);
-    opts.enemy_type = (e_enemy_type)args.i32("enemy", ENEMY_0_BARBARIAN);
+    opts.enemy_type = (e_enemy_type)args.i32("enemy", ENEMY_14_BARBARIAN);
     opts.size = args.i32("size", 0);
     opts.invasion_point = { args.i32("tilex", -1), args.i32("tiley", -1) };
     opts.invasion_id = args.i32("invasion_id", 0);

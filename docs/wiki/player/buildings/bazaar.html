@@ -484,27 +484,20 @@
         </details>
 
         <details>
-          <summary>Info window — <code>src/scripts/ui_bazaar_window.js</code></summary>
+          <summary>Info window — <code>src/scripts/das/windows/bazaar_window.das</code></summary>
           <div class="details-body">
-            <p>The right-click panel is defined in <span class="file-ref">src/scripts/ui_bazaar_window.js</span> as a <code>bazaar_info_window</code> bound to both <code>BUILDING_BAZAAR</code> and <code>BUILDING_BAZAAR_UP</code> (the upgraded variant). Window size: <strong>29×17 tiles</strong>.</p>
-            <pre><code><span class="kw">bazaar_info_window</span> {
-    related_buildings [BUILDING_BAZAAR, BUILDING_BAZAAR_UP]
-    ui {
-        background   : outer_panel({size[<span class="num">29</span>, <span class="num">17</span>]})
-        title        : text({font: FONT_LARGE_BLACK_ON_LIGHT, align:<span class="str">"center"</span>})
-        warning_text : text({pos[<span class="num">32</span>, <span class="num">36</span>], wrap:px(<span class="num">27</span>), multiline:<span class="kw">true</span>})
-
-        food0_icon   : resource_icon({pos[<span class="num">32</span>,  <span class="num">85</span>]})    <span class="cmt">// food row y=85</span>
-        food1_icon   : resource_icon({pos[<span class="num">142</span>, <span class="num">85</span>]})
-        food2_icon   : resource_icon({pos[<span class="num">252</span>, <span class="num">85</span>]})
-        food3_icon   : resource_icon({pos[<span class="num">362</span>, <span class="num">85</span>]})
-        good0_icon   : resource_icon({pos[<span class="num">32</span>,  <span class="num">110</span>]})   <span class="cmt">// goods row y=110</span>
-        good1_icon   : resource_icon({pos[<span class="num">142</span>, <span class="num">110</span>]})
-        good2_icon   : resource_icon({pos[<span class="num">252</span>, <span class="num">110</span>]})
-        good3_icon   : resource_icon({pos[<span class="num">362</span>, <span class="num">110</span>]})
-
-        workers_panel: inner_panel({pos[<span class="num">16</span>, <span class="num">136</span>], size[<span class="num">27</span>, <span class="num">4</span>]})
-        orders       : button({text:<span class="str">"${98.5}"</span>, onclick: show_window_by_id(<span class="str">"bazaar_orders_window"</span>)})
+            <p>The right-click panel is defined in <span class="file-ref">src/scripts/das/windows/bazaar_window.das</span> as <code>BazaarInfoWindow</code> bound to both <code>BUILDING_BAZAAR</code> and <code>BUILDING_BAZAAR_UP</code> (the upgraded variant). Window size: <strong>29×17 tiles</strong>.</p>
+            <pre><code>[<span class="kw">window</span>(kind=building_info_window)]
+<span class="kw">struct</span> BazaarInfoWindow : BuildingInfoWindow {
+    <span class="kw">function</span> config(<span class="kw">var</span> p : WindowParams) {
+        p.add_related(BuildingType.bazaar)
+        p.add_related(BuildingType.bazaar_up)
+        p.add(<span class="str">"background"</span>, OuterPanel(size = int2(<span class="num">29</span>, <span class="num">17</span>)))
+        p.add(<span class="str">"title"</span>, Text(text = <span class="str">"#bazaar_info_title"</span>, font = Font.large_black_on_light, align = <span class="str">"center"</span>, ...))
+        p.add(<span class="str">"warning_text"</span>, Text(pos = int2(<span class="num">32</span>, <span class="num">36</span>), wrap = px(<span class="num">27</span>), multiline = <span class="kw">true</span>, ...))
+        add_stock_rows(p, <span class="num">85</span>, <span class="num">90</span>, <span class="num">110</span>, <span class="num">114</span>)   <span class="cmt">// food icons and text, goods icons and text: y of each row</span>
+        p.add(<span class="str">"workers_panel"</span>, InnerPanel(pos = int2(<span class="num">16</span>, <span class="num">136</span>), size = int2(<span class="num">27</span>, <span class="num">4</span>)))
+        p.add(<span class="str">"orders"</span>, Button(text = <span class="str">"$\{98.5\}"</span>, ...))   <span class="cmt">// on_orders() opens bazaar_orders_window</span>
     }
 }</code></pre>
             <p>The <code>warning_text</code> field shows the current walker status: both active, buyer only, trader only, or "no goods stocked." Text strings come from the building's <code>meta_text_id</code> (97) — text group 97 in the localisation file, entries 1, 4, 10, 11, 12.</p>

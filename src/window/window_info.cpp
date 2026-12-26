@@ -9,6 +9,7 @@
 #include "city/city_resource.h"
 #include "overlays/city_overlay.h"
 #include "core/calc.h"
+#include "das/das_vm.h"
 #include "figure/figure.h"
 #include "graphics/font.h"
 #include "graphics/image.h"
@@ -33,11 +34,13 @@
 #include "window/window_advisors.h"
 #include "window/autoconfig_window.h"
 #include "graphics/elements/ui_js.h"
+#include "graphics/elements/ui_params.h"
 #include "window/building/common.h"
 #include "window/building/figures.h"
 #include "window/window_building_info.h"
 #include "window/window_figure_info.h"
 #include "window/window_city.h"
+#include "widget/top_menu.h"
 #include "widget/widget_sidebar.h"
 #include "game/localization.h"
 #include "core/log.h"
@@ -83,9 +86,6 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_info_window) {
 }
 
 void info_windows_t::load_configs() {
-    const bool ok = g_config_arch.r("def_object_info", object);
-    verify_no_crash_var(ok, "Variable not exist in config: %s", "def_object_info");
-
     if (!figure_common) {
         figure_common = std::make_unique<figure_info_window>();
         building_common = std::make_unique<building_info_window>();
@@ -111,6 +111,13 @@ void info_windows_t::load_configs() {
 
 declare_console_var_int(fill_figure_radius, 30);
 
+struct info_window_rules_t {
+    svector<e_figure_type, 16> hidden_figures;
+};
+ANK_CONFIG_STRUCT(info_window_rules_t, hidden_figures)
+
+info_window_rules_t DAS_CONFIG_TABLE(info_window_rules);
+
 void object_info::fill_figures_info(tile2i center) {
     figure_selected_index = 0;
     figure_ids.clear();
@@ -122,8 +129,8 @@ void object_info::fill_figures_info(tile2i center) {
         int figure_id = map_figure_id_get(tile);
         while (figure_id > 0 && !possible_figures.full()) {
             figure* f = ::figure_get(figure_id);
-            const bool valid_figure = std::find(forbidden_figure_types.begin(), forbidden_figure_types.end(), f->type)
-                                      == forbidden_figure_types.end();
+            const auto& hidden = info_window_rules.hidden_figures;
+            const bool valid_figure = std::find(hidden.begin(), hidden.end(), f->type) == hidden.end();
             const bool is_alive = f->state != FIGURE_STATE_DEAD && f->action_state != FIGURE_ACTION_149_CORPSE;
             const bool in_radius = center_pos.dist(map_figure_draw_state(f->id).main_pos) < fill_figure_radius();
             if (is_alive && valid_figure && in_radius && city_fog_of_war().figure_seen(*f)) {
@@ -250,7 +257,7 @@ void window_building_info::draw_background(int) {
 
     animation_timers().enabled = false;
     window_city_draw_panels();
-    js_call_event_handlers("top_menu_draw", {});
+    top_menu_draw();
     window_city_draw();
     widget_sidebar_city_draw_foreground();
     context.ui->window_info_background(context);
@@ -344,9 +351,9 @@ object_info &common_info_window::get_object_info() {
     return info_windows().object;
 }
 
-void common_info_window::archive_load(archive arch) {
-    widget::archive_load(arch);
-    arch.r_array_str("open_sounds", open_sounds);
+void common_info_window::setup(const ui::window_params& p) {
+    widget::setup(p);
+    open_sounds = p.open_sounds;
 }
 
 void common_info_window::init(object_info &c) {

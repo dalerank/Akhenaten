@@ -13,7 +13,7 @@ function test293_fail(msg) {
 
 function test293_day(bid) {
     __test_building_update_day(bid)
-    return city.get_well(bid)
+    return city.get_building(bid)
 }
 
 function test293_pos_matches_og(anim_key, base_offset) {

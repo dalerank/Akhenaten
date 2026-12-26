@@ -11,6 +11,7 @@
 #include "window/message_dialog.h"
 #include "js/js_struct.h"
 #include "graphics/elements/ui_js.h"
+#include "graphics/elements/ui_params.h"
 
 #include <algorithm>
 
@@ -104,10 +105,10 @@ terrain_info_window::terrain_info_window() {
     info_windows().register_terrain(this);
 }
 
-void terrain_info_window::archive_load(archive arch) {
-    common_info_window::archive_load(arch);
-    arch.r("related_terrain", related_terrain);
-    arch.r("help_id", help_id);
+void terrain_info_window::setup(const ui::window_params& p) {
+    common_info_window::setup(p);
+    related_terrain = p.related_terrain;
+    help_id = p.help_id;
 }
 
 bool terrain_info_window::check(object_info &c) {

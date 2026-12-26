@@ -129,7 +129,7 @@ static int __test_map_inside_building_area(int x, int y) {
 }
 ANK_FUNCTION_2(__test_map_inside_building_area);
 
-// Mark a road tile as plaza (same bookkeeping as building_plaza::planer_place).
+// Mark a road tile as plaza (same bookkeeping as the plaza das script).
 static void __test_plaza_mark_tile(int x, int y) {
     tile2i tile(x, y);
     map_image_set(tile, 0);

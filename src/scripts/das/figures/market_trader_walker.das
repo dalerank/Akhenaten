@@ -1,7 +1,14 @@
 module market_trader_walker
 
 require service_walker
+require walker_actions
 require figure_config
+
+struct Config {
+    out_of_stock_roam_length : int = 96
+}
+
+let settings = Config()
 
 [figure(type=market_trader)]
 struct MarketTraderWalker : ServiceWalker {
@@ -30,6 +37,32 @@ struct MarketTraderWalker : ServiceWalker {
             permission = Permission.market
             record_path = true
         }
+    }
+
+    function roaming() {
+        let state = int(f.action_state)
+        if (state == int(MarketTraderAction.roaming) || state == int(MarketTraderAction.returning)
+                || state == ACTION_CORPSE) {
+            f.base_roaming()
+        } else {
+            f.advance_action(int(MarketTraderAction.returning))
+        }
+    }
+
+    function action() {
+        if (int(f.roam_length) < settings.out_of_stock_roam_length) {
+            return
+        }
+        var home = f.home
+        if (home.building_type == BuildingType.bazaar && home.market_stock <= 0) {
+            f.roam_length = f.max_roam_length
+        }
+    }
+
+    function provide_service() : int {
+        let houses = f.sell_market_goods()
+        f.cover_inhabited_houses(HouseCoverage.bazaar)
+        return houses
     }
 
     function phrase_key() : string {

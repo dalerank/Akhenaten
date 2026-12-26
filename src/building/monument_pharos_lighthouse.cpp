@@ -86,9 +86,6 @@ namespace {
     }
 } // namespace
 
-void building_pharos_lighthouse::static_params::archive_load(archive /*arch*/) {
-}
-
 const building_pharos_lighthouse::base_params& building_pharos_lighthouse::lighthouse_params() {
     return (const base_params&)current_params();
 }

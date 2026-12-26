@@ -46,7 +46,7 @@ function run_test() {
     __log_marker('tell_more_shown_ok')
 
     var before = __test_info_ui_text('phrase')
-    figure_info_window_on_tell_more({})
+    __test_info_ui_event('tell_more')
     __test_pump_frames(3)
     var text = __test_info_ui_text('phrase')
     var said = __test_figure_phrase_now(juggler)

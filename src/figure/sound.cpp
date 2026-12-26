@@ -1,6 +1,7 @@
 #include "figure/figure_sound.h"
 
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "figure/figure.h"
 #include "game/game_events.h"
 #include "js/js_register.h"
@@ -15,12 +16,13 @@ figure_sound_kinds_t& figure_sound_kinds() {
     return xvalue<figure_sound_kinds_t>::ref();
 }
 
+static das_config_table_of<figure_sound_kinds_t> figure_sound_kinds_table("figure_sound_kinds");
+
 ANK_DECLARE_CONFIG_ITERATOR(config_load_figure_sound_kinds);
 void config_load_figure_sound_kinds() {
-    call_unload_if_exists(figure_sound_kinds());
-    const bool ok = g_config_arch.r("figure_sound_kinds", figure_sound_kinds());
-    call_init_if_exists(figure_sound_kinds());
-    verify_no_crash_var(ok, "Variable not exist in config: %s", "figure_sound_kinds");
+    figure_sound_kinds().archive_unload();
+    das_vm().config_table(figure_sound_kinds_table.name, &figure_sound_kinds());
+    figure_sound_kinds().archive_init();
 }
 
 void figure_sound_kinds_t::archive_unload() {

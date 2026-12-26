@@ -280,7 +280,7 @@
       <div class="game-quote">
         <p>A new Pharaoh, Nebka, has been proclaimed, heralding the beginning of the third dynasty of Egyptian rulers. Nebka has brought great organization and structure to Egypt, ordering that all our realm be divided into districts, or nomes… Merchant caravans, travelling oasis by oasis from deep within the African interior, have begun to provide Egypt with many rare and exotic luxury goods… To secure these trade routes, Pharaoh Nebka wishes you to establish a military post at the Selima Oasis… From the Selima Oasis, you may import ebony from the African nation of Kerma.</p>
       </div>
-      <p>Selima is a desert oasis outpost: hunt and fell timber, import copper from Timna, and open Kerma for luxury goods (ebony) while Hyksos raids threaten the caravan hub.</p>
+      <p>Selima is a desert oasis outpost: hunt and fell timber, import copper from Timna, and open Kerma for luxury goods (ebony) while Libyan raids threaten the caravan hub.</p>
 
       <h2 id="objectives">Objectives</h2>
       <ul class="objectives-list">
@@ -293,7 +293,7 @@
       <p>Goals match original campaign scenario 8. No monument requirement — military and trade ratings dominate.</p>
 
       <h2 id="events">Scripted events</h2>
-      <p>Verified against pak scenario 8 (2026-07-25 dump). Enemy is <strong>Hyksos</strong> (<code>ENEMY_5_HYKSOS</code>). Favour Pharaoh army size 63 (rolled 40–75, 9 warning months) is an <code>events[]</code> BY_FAVOUR invasion: at Kingdom rating 0 the engine sends it (<code>event_manager_t::update_kingdom_favour</code>, OG <code>city/kingdom.c</code> <code>city_emperor_update</code>): warnings, then the attack; chained waves attack with it; called off if the rating reaches 15 first; it can come again 12 months later. No distant-battle event in pak.</p>
+      <p>Verified against pak scenario 8 (2026-07-25 dump). Enemy is <strong>Libyan</strong> (<code>ENEMY_5_LIBIAN</code>). Favour Pharaoh army size 63 (rolled 40–75, 9 warning months) is an <code>events[]</code> BY_FAVOUR invasion: at Kingdom rating 0 the engine sends it (<code>event_manager_t::update_kingdom_favour</code>, OG <code>city/kingdom.c</code> <code>city_emperor_update</code>): warnings, then the attack; chained waves attack with it; called off if the rating reaches 15 first; it can come again 12 months later. No distant-battle event in pak.</p>
 
       <div class="tutorial-step">
         <span class="step-tag">Year 0 · month 2</span>
@@ -301,15 +301,15 @@
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Year 1+</span>
-        <span>Pharaoh requests <strong>2 luxury goods</strong> (4 months), recurring every 2 years. KR +10 / refuse −19 / late → KR <strong>+2</strong> → Kerma siege → <strong>4 troops</strong> (same chain as Hyksos×22 wipe).</span>
+        <span>Pharaoh requests <strong>2 luxury goods</strong> (4 months), recurring every 2 years. KR +10 / refuse −19 / late → KR <strong>+2</strong> → Kerma siege → <strong>4 troops</strong> (same chain as Libyan×22 wipe).</span>
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Year 2+ · month 4</span>
-        <span>Hyksos raid, size <strong>9</strong> (recurring yearly). Wipe → KR <strong>+2</strong>.</span>
+        <span>Libyan raid, size <strong>9</strong> (recurring yearly). Wipe → KR <strong>+2</strong>.</span>
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Year 7</span>
-        <span>Hyksos raid, size <strong>22</strong> (once). Wipe → KR <strong>+2</strong> → Kerma siege → <strong>4 troops</strong> (distant-battle subtype); destroy-goal leave → KR <strong>−2</strong> → same troops request.</span>
+        <span>Libyan raid, size <strong>22</strong> (once). Wipe → KR <strong>+2</strong> → Kerma siege → <strong>4 troops</strong> (distant-battle subtype); destroy-goal leave → KR <strong>−2</strong> → same troops request.</span>
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Year 7 · month 8</span>
@@ -337,7 +337,7 @@
       </div>
 
       <h2 id="strategy">Strategy</h2>
-      <p>Open Kerma early for luxury goods (cheap at 450 Db) and sell timber from wood cutters. Import copper from Timna for weapons before the year-2 Hyksos raid. Keep kingdom rating healthy — favour punishment is a large Pharaoh army (63).</p>
+      <p>Open Kerma early for luxury goods (cheap at 450 Db) and sell timber from wood cutters. Import copper from Timna for weapons before the year-2 Libyan raid. Keep kingdom rating healthy — favour punishment is a large Pharaoh army (63).</p>
 
       <h3>Phase 1 — Oasis economy</h3>
       <p>Hunting lodge for game meat, wood cutters for timber export. Pottery / beer / papyrus from imports or local workshops. Seth / Ra temples for desert religion coverage.</p>
@@ -346,7 +346,7 @@
       <p>Cheap openers: Behdet (400 Db), Kerma (450 Db), Abedju (500 Db). Timna (1 650 Db) for copper/weapons; Men-nefer (1 100 Db) for chickpeas/papyrus. Stock luxury goods for Pharaoh’s recurring requests.</p>
 
       <h3>Phase 3 — Defense</h3>
-      <p>Recruiter + infantry/archer/chariot forts before year 2. Year 7 needs spare companies for both the Kerma siege troops request (×7) and the Hyksos×22 follow-up (×4).</p>
+      <p>Recruiter + infantry/archer/chariot forts before year 2. Year 7 needs spare companies for both the Kerma siege troops request (×7) and the Libyan×22 follow-up (×4).</p>
 
       <h2 id="buildings">Available buildings</h2>
       <p>Military (including charioteers), Seth temple complex, hunting, wood cutters, pottery/beer/papyrus, and standard civic buildings including the dentist (without one the culture rating stops at 15) — no farms or Nile docks (desert oasis). See <code>buildings[]</code> in the script.</p>
@@ -377,20 +377,20 @@
               <li>
                 <span class="ev-name">event_mission_start</span>
                 <span class="ev-line">~on_start</span>
-                <span class="ev-desc">Hyksos/Egyptian/Seth sprites; finer-things message; <code>empire.set_id(0)</code> / <code>set_expanded(false)</code>.</span>
+                <span class="ev-desc">Libyan/Egyptian/Seth sprites; finer-things message; <code>empire.set_id(0)</code> / <code>set_expanded(false)</code>.</span>
                 <span class="ev-fn">mission8_on_start</span>
               </li>
               <li>
                 <span class="ev-name">event_advance_month</span>
                 <span class="ev-line">requests</span>
-                <span class="ev-desc">Luxury recurring +10/−19/late→+2→Kerma siege→troops 4; Kerma siege y7→troops 7 (MESSAGE→open Men-nefer / −10); Hyksos×22→+2→siege→troops 4 (MESSAGE→open Men-nefer→+2 / −2); demand timber/luxury; wage; price luxury↓ / reeds↑.</span>
+                <span class="ev-desc">Luxury recurring +10/−19/late→+2→Kerma siege→troops 4; Kerma siege y7→troops 7 (MESSAGE→open Men-nefer / −10); Libyan×22→+2→siege→troops 4 (MESSAGE→open Men-nefer→+2 / −2); demand timber/luxury; wage; price luxury↓ / reeds↑.</span>
                 <span class="ev-fn">mission8_pharaoh_request_* / kerma_siege / demands</span>
               </li>
               <li>
                 <span class="ev-name">event_advance_month</span>
                 <span class="ev-line">invasions</span>
-                <span class="ev-desc">Hyksos 9 yearly m4 (clear → +2) / 22 once (clear → +2, destroy-goal → −2); favour 63. Demand timber y8+ m8 / luxury y19+ m2 yearly.</span>
-                <span class="ev-fn">mission8_hyksos_* / demands / events[] favour</span>
+                <span class="ev-desc">Libyan 9 yearly m4 (clear → +2) / 22 once (clear → +2, destroy-goal → −2); favour 63. Demand timber y8+ m8 / luxury y19+ m2 yearly.</span>
+                <span class="ev-fn">mission8_raid_list / demands / events[] favour</span>
               </li>
             </ul>
           </div>

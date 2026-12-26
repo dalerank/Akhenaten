@@ -22,6 +22,9 @@
 #include <cstring>
 #include <iostream>
 
+DAS_BASE_BIND_ENUM_FACTORY(e_victory_state, "VictoryState")
+DAS_BASE_BIND_ENUM_CAST(e_victory_state, "VictoryState")
+
 MAKE_TYPE_FACTORY(ConsoleArgs, console_args);
 MAKE_TYPE_FACTORY(CityVictory, city_victory_t);
 
@@ -91,8 +94,9 @@ namespace {
         }
 
         static city_victory_t& victory() { return city_victory(); }
-        static int32_t victory_state(const city_victory_t& v) { return (int32_t)v.state; }
-        static void victory_set_state(city_victory_t& v, int32_t value) { v.state = (e_victory_state)value; }
+        static e_victory_state victory_state(const city_victory_t& v) { return v.state; }
+        static void victory_set_state(city_victory_t& v, e_victory_state value) { v.state = value; }
+        static e_victory_state victory_determine_state(city_victory_t& v) { return v.determine_state(); }
     };
 
 } // namespace
@@ -107,6 +111,7 @@ namespace das {
         CityVictoryAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("CityVictory", ml) {
             addField<DAS_BIND_MANAGED_FIELD(force_win)>("force_win", "force_win");
             addField<DAS_BIND_MANAGED_FIELD(force_lost)>("force_lost", "force_lost");
+            addField<DAS_BIND_MANAGED_FIELD(lost_by_population)>("lost_by_population", "lost_by_population");
         }
     };
 
@@ -236,6 +241,9 @@ void das_bind_console(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(C::victory), SimNode_ExtFuncCallRef>(module, lib, "city_victory",
       SideEffects::accessExternal, "C::victory");
     addExtern<DAS_BIND_FUN(C::victory_state)>(module, lib, ".`state", SideEffects::accessExternal, "C::victory_state")
+      ->args({"v"});
+    addExtern<DAS_BIND_FUN(C::victory_determine_state)>(module, lib, "determine_state",
+      SideEffects::modifyArgumentAndExternal, "C::victory_determine_state")
       ->args({"v"});
     addExtern<DAS_BIND_FUN(C::victory_set_state)>(module, lib, ".`state`clone", SideEffects::modifyArgument,
       "C::victory_set_state")

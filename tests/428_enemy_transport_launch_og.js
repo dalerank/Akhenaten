@@ -39,7 +39,7 @@ function run_test() {
     __log_info_native('[test:428] enemy transport launch (OG invasion_start_sea)')
 
     var p = test428_session()
-    if (!__test_sea_invasion_start(ENEMY_4_HITTITE, 40)) {
+    if (!__test_sea_invasion_start(ENEMY_2_HITTITE, 40)) {
         return test428_fail('sea invasion of 40 did not start')
     }
     var ships = test428_transports()
@@ -69,7 +69,7 @@ function run_test() {
     __log_marker('transport_launch_no_soldiers_ok')
 
     test428_session()
-    if (!__test_sea_invasion_start(ENEMY_4_HITTITE, 200)) {
+    if (!__test_sea_invasion_start(ENEMY_2_HITTITE, 200)) {
         return test428_fail('sea invasion of 200 did not start')
     }
     ships = test428_transports()

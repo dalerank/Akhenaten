@@ -86,7 +86,8 @@ function run_test() {
     t500_toggle()
     t500_wait(function() { return __display_options_is_fullscreen() })
 
-    display_options_window_go_back(display_options_window)
+    emit display_options_window.go_back{ value: 0 }
+    __test_pump_frames(3)
     if (!t500_wait(function() { return !__display_options_is_fullscreen() && t500_window_is(picked.x, picked.y) })) {
         var s = __display_options_get_window_size()
         t500_fail('cancel_restore:' + s.x + 'x' + s.y + ' fs=' + __display_options_is_fullscreen())

@@ -12,7 +12,6 @@
 #include "io/io_buffer.h"
 #include "city/city.h"
 #include "city/city_buildings.h"
-#include "js/js_game.h"
 
 
 crime_t& crime() {
@@ -153,8 +152,3 @@ int crime_t::get_avg(tile2i tile, int size) {
 
     return summ / count;
 }
-
-int __crime_at_tile(int x, int y) {
-    return crime().get(tile2i(x, y));
-}
-ANK_FUNCTION_2(__crime_at_tile)

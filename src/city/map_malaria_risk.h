@@ -24,6 +24,8 @@ struct malaria_risk_t {
     int8_t tree_step_delta;
     uint8_t tree_risk_range;
 
+    uint8_t physician_risk_reduction;
+
     void update_terrain();
     void clear_map();
     void update();
@@ -38,6 +40,6 @@ struct malaria_risk_t {
 };
 ANK_CONFIG_STRUCT(malaria_risk_t, max_risk, outside_map_risk, max_range, water_risk, water_step_delta, water_risk_range,
   floodplain_risk, floodplain_step_delta, floodplain_risk_range, marshland_risk, marshland_step_delta,
-  marshland_risk_range, tree_risk, tree_step_delta, tree_risk_range)
+  marshland_risk_range, tree_risk, tree_step_delta, tree_risk_range, physician_risk_reduction)
 
 malaria_risk_t& malaria_risk();

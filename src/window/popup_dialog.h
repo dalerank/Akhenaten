@@ -87,7 +87,7 @@ struct popup_dialog : public autoconfig_window {
     virtual int ui_handle_mouse() override;
     virtual xstring section() const override { return section_name; }
     virtual void ui_draw_foreground(UiFlags flags) override;
-    virtual void archive_load(archive arch) override;
+    virtual void setup(const ui::window_params& p) override;
 
     void prepare(xstring header, xstring body, window_popup_dialog_callback close_cb, e_popup_dialog_btns buttons);
 

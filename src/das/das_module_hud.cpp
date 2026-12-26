@@ -1,0 +1,133 @@
+#include "daScript/daScript.h"
+#include "daScript/ast/ast_handle.h"
+
+#include "city/city_floods.h"
+#include "das/das_types.h"
+#include "das/das_windows.h"
+#include "game/ai_governor.h"
+#include "graphics/elements/ui.h"
+#include "graphics/screenshot.h"
+#include "graphics/view/view.h"
+#include "js/js.h"
+#include "js/js_game.h"
+#include "js/js_struct.h"
+#include "scenario/scenario.h"
+#include "sound/sound_music.h"
+#include "widget/widget_city.h"
+#include "window/select_list.h"
+
+#include "js/js_debugger.h"
+
+MAKE_TYPE_FACTORY(Window, ui::widget);
+
+namespace {
+
+    struct das_hud_bindings {
+        static das::int2 to_das(vec2i v) { return {v.x, v.y}; }
+        static das::int2 to_das(tile2i t) { return {t.x(), t.y()}; }
+
+        static void fire(ui::widget& w, const char* event) {
+            if (w.script && event) {
+                das_windows().event(*w.script, w, event, {});
+            }
+        }
+
+        struct list_choice {
+            ui::widget* window = nullptr;
+            xstring event;
+        };
+        static inline list_choice choice;
+
+        static void pick_from_list(ui::widget& w, das::int2 pos, int32_t group, int32_t count, const char* event) {
+            choice = {&w, event ? event : ""};
+            window_select_list_show(pos.x, pos.y, group, count, [](int value) {
+                if (choice.window && choice.window->script) {
+                    das_windows().event(*choice.window->script, *choice.window, choice.event,
+                      {{"value", (int32_t)value}});
+                }
+            });
+        }
+
+        static das::int4 camera_view_rect() {
+            const viewport_t& view = camera();
+            return {view.offset.x, view.offset.y, view.size_pixels.x, view.size_pixels.y};
+        }
+        static das::int2 camera_view_center() { return to_das(camera().view_center); }
+        static das::int2 screen_city_current_tile() { return to_das(screen_city().current_tile); }
+        static bool screen_city_captures_input() { return screen_city().capture_input; }
+
+        static bool ai_governor_active() { return ai_governor().active(); }
+        static int32_t governor_option(const char* name) {
+            if (!strcmp(name ? name : "", "active")) {
+                return ai_governor().active();
+            }
+            const auto value = archive_helper::get(ai_governor().settings(), name ? name : "", true);
+            return !value ? 0 : value->is_bool() ? (int32_t)value->as_bool() : value->int32_or_def(0);
+        }
+        static void set_governor_option(const char* name, int32_t value) {
+            if (!strcmp(name ? name : "", "active")) {
+                ai_governor().set_active(value != 0);
+            } else {
+                archive_helper::set(ai_governor().settings(), name ? name : "", bvariant(value), true);
+            }
+        }
+        static const char* scenario_name(das::Context* context, das::LineInfoArg* at) {
+            const char* name = scenario().scenario_name.c_str();
+            return context->allocateString(name, (uint32_t)strlen(name), at);
+        }
+
+        static bool js_debugger_is_running() { return g_mujs_debugger.is_running(); }
+        static void js_debugger_start(int32_t port) {
+            if (!js_debugger_is_running()) {
+                g_mujs_debugger.start(js_vm_state(), port);
+            }
+        }
+        static void js_debugger_stop() {
+            if (js_debugger_is_running()) {
+                g_mujs_debugger.stop();
+            }
+        }
+
+        static void play_intro_music() { sound_music().play_intro(); }
+
+        static int32_t flood_water_level() { return 30 - std::clamp(floods().flood_progress, 0, 30); }
+    };
+
+} // namespace
+
+void das_bind_hud(das::Module& module, das::ModuleLibrary& lib) {
+    using namespace das;
+    using B = das_hud_bindings;
+    const auto read = SideEffects::accessExternal;
+    const auto action = SideEffects::worstDefault;
+
+    addConstant(module, "UI_PANEL_SMALL", (int32_t)UiFlags_PanelSmall);
+    addConstant(module, "UI_PANEL_OUTER", (int32_t)UiFlags_PanelOuter);
+    addConstant(module, "SCREENSHOT_DISPLAY", (int32_t)SCREENSHOT_DISPLAY);
+    addConstant(module, "SCREENSHOT_FULL_CITY", (int32_t)SCREENSHOT_FULL_CITY);
+
+    addExtern<DAS_BIND_FUN(B::fire)>(module, lib, "fire", action, "B::fire")->args({"w", "event"});
+    addExtern<DAS_BIND_FUN(B::pick_from_list)>(module, lib, "pick_from_list", action, "B::pick_from_list")
+      ->args({"w", "pos", "group", "count", "event"});
+    addExtern<DAS_BIND_FUN(B::camera_view_rect)>(module, lib, "camera_view_rect", read, "B::camera_view_rect");
+    addExtern<DAS_BIND_FUN(B::camera_view_center)>(module, lib, "camera_view_center", read, "B::camera_view_center");
+    addExtern<DAS_BIND_FUN(B::screen_city_current_tile)>(module, lib, "screen_city_current_tile", read,
+      "B::screen_city_current_tile");
+    addExtern<DAS_BIND_FUN(B::screen_city_captures_input)>(module, lib, "screen_city_captures_input", read,
+      "B::screen_city_captures_input");
+    addExtern<DAS_BIND_FUN(B::ai_governor_active)>(module, lib, "ai_governor_active", read, "B::ai_governor_active");
+    addExtern<DAS_BIND_FUN(B::scenario_name)>(module, lib, "scenario_name", read, "B::scenario_name")
+      ->args({"context", "at"});
+    addExtern<DAS_BIND_FUN(B::js_debugger_is_running)>(module, lib, "js_debugger_is_running", read,
+      "B::js_debugger_is_running");
+    addExtern<DAS_BIND_FUN(B::js_debugger_start)>(module, lib, "js_debugger_start", action, "B::js_debugger_start")
+      ->args({"port"});
+    addExtern<DAS_BIND_FUN(B::js_debugger_stop)>(module, lib, "js_debugger_stop", action, "B::js_debugger_stop");
+    addExtern<DAS_BIND_FUN(B::governor_option)>(module, lib, "governor_option", read, "B::governor_option")
+      ->args({"name"});
+    addExtern<DAS_BIND_FUN(B::set_governor_option)>(module, lib, "set_governor_option", action,
+      "B::set_governor_option")
+      ->args({"name", "value"});
+    addExtern<DAS_BIND_FUN(B::play_intro_music)>(module, lib, "play_intro_music", action, "B::play_intro_music");
+    addExtern<DAS_BIND_FUN(B::flood_water_level)>(module, lib, "flood_water_level", read, "B::flood_water_level");
+}

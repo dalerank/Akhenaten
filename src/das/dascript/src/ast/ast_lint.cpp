@@ -553,6 +553,14 @@ namespace das {
                 }
             }
         }
+        static bool isRecordPattern ( const VariablePtr & var ) {
+            if ( !var->generated || !var->type->isConst() || var->type->baseType!=Type::tStructure ) return false;
+            for ( auto & field : var->type->structType->fields ) {
+                bool nullPointer = field.type->baseType==Type::tPointer && !field.init;
+                if ( !nullPointer && !field.type->isNoHeapType() ) return false;
+            }
+            return true;
+        }
         virtual void preVisitGlobalLet ( const VariablePtr & var ) override {
             Visitor::preVisitGlobalLet(var);
             if ( checkNoGlobalVariables && !var->generated ) {
@@ -565,7 +573,7 @@ namespace das {
                 }
             }
             if ( checkNoGlobalHeap ) {
-                if ( !var->type->isNoHeapType() ) { // note: this is too dangerous to allow even with generated
+                if ( !var->type->isNoHeapType() && !isRecordPattern(var) ) { // note: this is too dangerous to allow even with generated
                     program->error("variable '" + var->name + "' uses heap, which is disabled via option no_global_heap", "", "",
                         var->at, CompilationError::cant_global );
                 }

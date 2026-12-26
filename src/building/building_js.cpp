@@ -10,13 +10,11 @@
 #include "building/building_farm.h"
 #include "building/building_granary.h"
 #include "building/building_roadblock.h"
-#include "building/building_brewery.h"
 #include "building/building_industry.h"
 #include "building/building_storage_yard.h"
 #include "building/building_temple_complex.h"
 #include "building_mansion.h"
 #include "city/city_buildings.h"
-#include "figuretype/figure_entertainer.h"
 #include "grid/building.h"
 #include "grid/road_access.h"
 #include "grid/routing/routing.h"
@@ -80,12 +78,6 @@ bool __building_is_dock(int bid) {
     return b && b->is_placed() && b->dcast_dock();
 }
 ANK_FUNCTION_1(__building_is_dock)
-
-bool __building_is_roadblock(int bid) {
-    building *b = building_get(bid);
-    return b && b->is_placed() && b->dcast_roadblock();
-}
-ANK_FUNCTION_1(__building_is_roadblock)
 
 bool __building_is_entertainment(int bid) {
     building *b = building_get(bid);
@@ -155,12 +147,6 @@ void __building_des_influence_step_size_j(js_State* J) {
 void __building_des_influence_range_j(js_State* J) {
     const int bid = building_this_id(J);
     J->push(building_get(bid)->des_influence.radius);
-}
-
-void __building_crime_influence_value_j(js_State* J) {
-    const int bid = building_this_id(J);
-    building *b = building_get(bid);
-    J->push(b ? b->crime_influence.value : 0);
 }
 
 void __building_stored_resource(js_State* J) {
@@ -476,7 +462,7 @@ int __building_determine_venue_destination(js_State *J) {
         return 0;
     }
 
-    return figure_entertainer::determine_venue_destination(b->road_access, (e_figure_type)figure_type, btypes);
+    return building_entertainment::find_venue(b->road_access, (e_figure_type)figure_type, btypes);
 }
 ANK_FUNCTION_RAW(__building_determine_venue_destination)
 
@@ -680,7 +666,6 @@ void js_register_building(js_State *J) {
     jsB_propf(J, js_intern("Building.prototype.__des_influence_value"), __building_des_influence_value_j, 0);
     jsB_propf(J, js_intern("Building.prototype.__des_influence_step_size"), __building_des_influence_step_size_j, 0);
     jsB_propf(J, js_intern("Building.prototype.__des_influence_range"), __building_des_influence_range_j, 0);
-    jsB_propf(J, js_intern("Building.prototype.__crime_influence_value"), __building_crime_influence_value_j, 0);
     jsB_propf(J, js_intern("Building.prototype.__property_getter"), building_proto___property_getter, 1);
     jsB_propf(J, js_intern("Building.prototype.__property_setter"), building_proto___property_setter, 2);
     jsB_propf(J, js_intern("Building.prototype.has_figure"), __building_has_figure, 1);

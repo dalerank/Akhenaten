@@ -23,8 +23,7 @@ void ui::message_dialog_god::draw_foreground(UiFlags flags) {
 
     int imgid = message_picture_id(msg);
     if (!imgid) {
-        const xstring god_name = e_god_short_tokens.name((e_god_short)god);
-        imgid = god_images[god_name].first_img();
+        imgid = call_script("god_image", {{"god", (int32_t)god}}).int32_or_def(0);
     }
 
     const vec2i area_pos = pos + ui["god_image_area"].pos;
@@ -48,12 +47,6 @@ void ui::message_dialog_god::init_data(xstring text_id, int message_id, void (*b
             god = (e_god)city_msg.god;
         }
     }
-}
-
-void ui::message_dialog_god::archive_load(archive arch) {
-    message_dialog_base::archive_load(arch);
-
-    arch.r("god_images", god_images);
 }
 
 void ui::message_dialog_god::draw_city_message_text(const lang_message& msg) {

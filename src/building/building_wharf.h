@@ -15,6 +15,8 @@ public:
 
     virtual building_wharf *dcast_wharf() override { return this; }
 
+    static building_wharf* of_type(building* b, e_building_type type);
+
     virtual void on_create(int orientation) override;
     virtual void on_place(int orientation, int variant) override;
     virtual void on_place_update_tiles(int orientation, int variant) override;

@@ -1,23 +1,31 @@
 #include "building/building_bazaar.h"
 #include "building/building_das.h"
 #include "building/building_farm.h"
+#include "building/building_gatehouse.h"
 #include "building/building_granary.h"
 #include "building/building_house.h"
 #include "building/building_static_params.h"
 #include "building/building_stonemason_guild.h"
+#include "building/construction/build_planner.h"
+#include "building/construction/construction_warnings.h"
 #include "core/animation.h"
 #include "core/archive.h"
 #include "core/log.h"
 #include "das/das_vm.h"
+#include "das/das_windows.h"
+#include "figure/figure_speech.h"
 #include "figure/figure_static_params.h"
 #include "figure/formation_layout.h"
-#include "figuretype/animal_predator.h"
 #include "figuretype/figure_constable.h"
+#include "figuretype/figure_enemy_warship.h"
 #include "figuretype/figure_festival_priest.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_priest.h"
 #include "figuretype/figure_sled.h"
 #include "game/difficulty.h"
+#include "graphics/elements/ui_params.h"
+#include "scenario/event_phrases.h"
+#include "scenario/scenario_invasion.h"
 
 #include <algorithm>
 #include <cstring>
@@ -34,6 +42,8 @@ namespace {
     using staff_tier_list = decltype(building_stonemason_guild::static_params::staff_tiers);
     using figure_type_list = decltype(figure_constable::static_params::chased_animals);
     using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
+    using warning_rules = construction_warnings_t::static_params;
+    using gatehouse_params = building_decorative_gatehouse::static_params;
 
     struct config_compare_t {
         pcstr clsid;
@@ -51,6 +61,13 @@ namespace {
 
         static std::string item_text(const vec2i& item) {
             return std::to_string(item.x) + "," + std::to_string(item.y);
+        }
+
+        static std::string item_text(const xstring& item) { return item.empty() ? "" : item.c_str(); }
+
+        static std::string image_text(const image_desc& image) {
+            return std::to_string(image.pack) + "/" + std::to_string(image.id) + "/" + std::to_string(image.offset)
+                   + " " + item_text(image.path);
         }
 
         template <typename T>
@@ -135,6 +152,51 @@ namespace {
             return ((type == typeid(T) && (compare_rows(*(const T*)a, *(const T*)b, path), true)) || ...);
         }
 
+        void compare_container(const config_reflect::field_info& f, const uint8_t* a, const uint8_t* b,
+          const std::string& path) {
+            using namespace config_reflect;
+            if (!f.container) {
+                diffs++;
+                logs::info("[config-compare] %s%s: not compared (%s)", clsid, path.c_str(), f.custom->name());
+                return;
+            }
+
+            const container_info& list = *f.container;
+            if (list.shape == shape_map) {
+                struct pass_t {
+                    config_compare_t& self;
+                    const container_info& list;
+                    const uint8_t* other;
+                    const std::string& path;
+                    bool das_side;
+                } das_pass{*this, list, b, path, true}, js_pass{*this, list, a, path, false};
+                const auto visit = [](void* context, pcstr key, const void* item) {
+                    const pass_t& pass = *(const pass_t*)context;
+                    const std::string item_path = pass.path + "[" + key + "]";
+                    const void* other = pass.list.find(pass.other, key);
+                    if (!other) {
+                        pass.self.report(item_path, pass.das_side ? "present" : "missing",
+                          pass.das_side ? "missing" : "present");
+                    } else if (pass.das_side) {
+                        pass.self.compare_field(pass.list.item, (const uint8_t*)item, (const uint8_t*)other, item_path);
+                    }
+                };
+                list.each(a, &das_pass, visit);
+                list.each(b, &js_pass, visit);
+                return;
+            }
+
+            const size_t das_count = list.count(a);
+            const size_t js_count = list.count(b);
+            if (das_count != js_count) {
+                report(path + ".size", std::to_string(das_count), std::to_string(js_count));
+            }
+            for (size_t i = 0; i < std::min(das_count, js_count); i++) {
+                compare_field(list.item, (const uint8_t*)list.at((void*)a, i), (const uint8_t*)list.at((void*)b, i),
+                  path + "[" + std::to_string(i) + "]");
+            }
+        }
+
         void compare_custom(const config_reflect::field_info& f, const uint8_t* a, const uint8_t* b,
           const std::string& path) {
             const std::type_info& type = *f.custom;
@@ -142,7 +204,7 @@ namespace {
                 const xstring& xa = *(const xstring*)a;
                 const xstring& xb = *(const xstring*)b;
                 if (xa != xb && !(xa.empty() && xb.empty())) {
-                    report(path, xa.c_str(), xb.c_str());
+                    report(path, item_text(xa), item_text(xb));
                 }
             } else if (type == typeid(vec2i)) {
                 const vec2i& va = *(const vec2i*)a;
@@ -150,6 +212,18 @@ namespace {
                 if (va.x != vb.x || va.y != vb.y) {
                     report(path, std::to_string(va.x) + "," + std::to_string(va.y),
                       std::to_string(vb.x) + "," + std::to_string(vb.y));
+                }
+            } else if (type == typeid(tile2i)) {
+                const tile2i& ta = *(const tile2i*)a;
+                const tile2i& tb = *(const tile2i*)b;
+                if (ta != tb) {
+                    report(path, item_text(vec2i{ta.x(), ta.y()}), item_text(vec2i{tb.x(), tb.y()}));
+                }
+            } else if (type == typeid(image_desc)) {
+                const image_desc& ia = *(const image_desc*)a;
+                const image_desc& ib = *(const image_desc*)b;
+                if (ia.pack != ib.pack || ia.id != ib.id || ia.offset != ib.offset || ia.path != ib.path) {
+                    report(path, image_text(ia), image_text(ib));
                 }
             } else if (type == typeid(int_dcy)) {
                 compare_list(((const int_dcy*)a)->value, ((const int_dcy*)b)->value, path);
@@ -180,46 +254,104 @@ namespace {
             } else if (type == typeid(figure_sounds_t)) {
                 compare_map<figure_sound_t>(((const figure_sounds_t*)a)->data, ((const figure_sounds_t*)b)->data, path);
             } else if (
-              !compare_lists<decltype(predator_static_params::move_cycle),
-                decltype(predator_static_params::raid_non_targets), decltype(figure_priest::god_params::temples),
+              !compare_lists<decltype(enemy_ship_speed_cycle_t::ticks), decltype(figure_priest::god_params::temples),
                 decltype(figure_festival_priest::look_t::buildings),
-                decltype(figure_festival_priest::celebrant_group_t::buildings)>(type, a, b, path)
+                decltype(figure_festival_priest::celebrant_group_t::buildings),
+                decltype(enemy_properties_t::figure_types), svector<e_building_type, 100>,
+                std::array<e_phrase_message, 5>, decltype(enemy_ship_ram_divisor_row_t::own),
+                decltype(figure_speech_phrases_t::files), decltype(build_planner_auto_cycle::types),
+                decltype(warning_rules::road_access_exempt), decltype(gatehouse_view::order),
+                decltype(ui::window_params::related_buildings), decltype(ui::window_params::related_figures),
+                decltype(ui::window_params::related_terrain), decltype(ui::window_params::open_sounds)>(type, a, b,
+                path)
               && !compare_tables<decltype(figure_festival_priest::static_params::celebrant_groups),
                 decltype(figure_festival_priest::static_params::active_counts_as),
                 decltype(figure_festival_priest::static_params::looks),
-                decltype(figure_sled::static_params::resource_images), decltype(formation_layouts_t::rows)>(type, a, b,
-                path)) {
-                logs::info("[config-compare] %s%s: not compared (%s)", clsid, path.c_str(), type.name());
+                decltype(figure_sled::static_params::resource_images), decltype(formation_layouts_t::rows),
+                decltype(enemy_warship_rules_t::speed_cycles), decltype(enemy_warship_rules_t::ram_divisors),
+                decltype(figure_speech_t::sounds), decltype(figure_speech_t::phrases),
+                decltype(planner_auto_cycles_t::cycles), decltype(warning_rules::road_access_area),
+                decltype(warning_rules::requires_building), decltype(warning_rules::requires_stock),
+                decltype(warning_rules::venue_schools), decltype(warning_rules::raw_materials),
+                decltype(warning_rules::two_inputs), decltype(warning_rules::finished_goods),
+                decltype(gatehouse_params::parts), decltype(gatehouse_params::views),
+                decltype(gatehouse_params::towers)>(type, a, b, path)) {
+                compare_container(f, a, b, path);
             }
         }
 
         void compare(const config_reflect::struct_info* info, const uint8_t* a, const uint8_t* b,
           const std::string& path) {
+            for (const config_reflect::field_info& f : info->fields) {
+                compare_field(f, a + f.offset, b + f.offset, path + "." + f.name);
+            }
+        }
+
+        void compare_field(const config_reflect::field_info& f, const uint8_t* a, const uint8_t* b,
+          const std::string& path) {
             using namespace config_reflect;
-            for (const field_info& f : info->fields) {
-                const uint8_t* fa = a + f.offset;
-                const uint8_t* fb = b + f.offset;
-                const std::string field = path + "." + f.name;
-                switch (f.kind) {
-                case kind_int:
-                case kind_uint:
-                case kind_bool:
-                case kind_float:
-                    if (memcmp(fa, fb, f.size) != 0) {
-                        int64_t va = 0;
-                        int64_t vb = 0;
-                        memcpy(&va, fa, f.size);
-                        memcpy(&vb, fb, f.size);
-                        report(field, std::to_string(va), std::to_string(vb));
-                    }
-                    break;
-                case kind_struct:
-                    compare(f.nested, fa, fb, field);
-                    break;
-                case kind_custom:
-                    compare_custom(f, fa, fb, field);
-                    break;
+            switch (f.kind) {
+            case kind_int:
+            case kind_uint:
+            case kind_bool:
+            case kind_float:
+                if (memcmp(a, b, f.size) != 0) {
+                    int64_t va = 0;
+                    int64_t vb = 0;
+                    memcpy(&va, a, f.size);
+                    memcpy(&vb, b, f.size);
+                    report(path, std::to_string(va), std::to_string(vb));
                 }
+                break;
+            case kind_struct:
+                compare(f.nested, a, b, path);
+                if (*f.custom == typeid(animation_t)) {
+                    compare_unlisted(*(const animation_t*)a, *(const animation_t*)b, path);
+                }
+                break;
+            case kind_custom:
+                compare_custom(f, a, b, path);
+                break;
+            }
+        }
+
+        static void keep_presence(ui::window_params& params) {
+            const auto mark = [](xstring& fn) { fn = fn.empty() ? "" : "function"; };
+            mark(params.check_fn);
+            for (ui::element_params& element : params.elements) {
+                ui::element_callbacks& fns = element.callbacks;
+                for (xstring* fn : {&fns.textfn, &fns.checkedfn, &fns.ondraw, &fns.oninput, &fns.onrender_item}) {
+                    mark(*fn);
+                }
+            }
+        }
+
+        void compare_windows(ui::window_params& a, ui::window_params& b) {
+            keep_presence(a);
+            keep_presence(b);
+            compare(config_reflect::reflect<ui::window_params>::info<>(), (const uint8_t*)&a, (const uint8_t*)&b, "");
+            std::string das_order;
+            std::string js_order;
+            for (const ui::element_params& element : a.elements) {
+                const std::string item = std::string(".") + element.name.c_str();
+                if (const ui::element_params* other = b.find(element.name)) {
+                    das_order += item;
+                    compare(config_reflect::reflect<ui::element_params>::info<>(), (const uint8_t*)&element,
+                      (const uint8_t*)other, item);
+                } else {
+                    report(item, "present", "missing");
+                }
+            }
+            for (const ui::element_params& element : b.elements) {
+                const std::string item = std::string(".") + element.name.c_str();
+                if (a.find(element.name)) {
+                    js_order += item;
+                } else {
+                    report(item, "missing", "present");
+                }
+            }
+            if (das_order != js_order) {
+                report(" order", das_order, js_order);
             }
         }
     };
@@ -291,10 +423,10 @@ int das_vm_t::config_compare(pcstr name) {
         }
 
         config_compare_t cmp{das_params.name};
-        for (const auto* info : {config_reflect::reflect<figure_static_params>::info<>(), model.own_params}) {
-            if (info) {
-                cmp.compare(info, (const uint8_t*)&das_params, (const uint8_t*)js_params, "");
-            }
+        cmp.compare(config_reflect::reflect<figure_static_params>::info<>(), (const uint8_t*)&das_params,
+          (const uint8_t*)js_params, "");
+        if (model.own_params) {
+            cmp.compare(model.own_params, model.own_data(das_params), model.own_data(*js_params), "");
         }
         if (type == FIGURE_PRIEST) {
             const auto& das_gods = ((const figure_priest::static_params&)das_params).gods;
@@ -326,8 +458,26 @@ int das_vm_t::config_compare(pcstr name) {
             continue;
         }
         config_compare_t cmp{table->name};
-        cmp.compare(table->type(), (const uint8_t*)table->das_values(table->name), (const uint8_t*)js_values, "");
+        cmp.compare_field(table->type(), (const uint8_t*)table->das_values(table->name), (const uint8_t*)js_values, "");
         logs::info("[config-compare] %s: %d difference(s)", table->name, cmp.diffs);
+        compared++;
+        differing += cmp.diffs ? 1 : 0;
+    }
+
+    for (const xstring& section : das_windows().sections()) {
+        if (!all && strcmp(section.c_str(), name)) {
+            continue;
+        }
+        ui::window_params js_params;
+        if (!g_config_arch.r_section(section.c_str(), [&](archive arch) { js_params.read(arch); })) {
+            logs::info("[config-compare] %s: no JS config to compare with", section.c_str());
+            continue;
+        }
+        ui::window_params das_params;
+        das_windows().config(*das_windows().find(section), das_params);
+        config_compare_t cmp{section.c_str()};
+        cmp.compare_windows(das_params, js_params);
+        logs::info("[config-compare] %s: %d difference(s)", section.c_str(), cmp.diffs);
         compared++;
         differing += cmp.diffs ? 1 : 0;
     }

@@ -45,11 +45,13 @@ void building_obelisk::static_params::rebuild_construction(e_building_type type)
     }
 }
 
-void building_small_obelisk::static_params::archive_load(archive /*arch*/) {
+void building_small_obelisk::static_params::script_loaded() {
+    building_static_params::script_loaded();
     rebuild_construction(BUILDING_SMALL_OBELISK);
 }
 
-void building_large_obelisk::static_params::archive_load(archive /*arch*/) {
+void building_large_obelisk::static_params::script_loaded() {
+    building_static_params::script_loaded();
     rebuild_construction(BUILDING_LARGE_OBELISK);
 }
 

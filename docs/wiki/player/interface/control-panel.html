@@ -244,9 +244,9 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root. The Control Panel is defined declaratively in JS and rendered by C++ widgets.</p>
 
         <details>
-          <summary>Side panel config — <code>src/scripts/ui_sidebar_window.js</code></summary>
+          <summary>Side panel config — <code>src/scripts/das/windows/sidebar.das</code></summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/ui_sidebar_window.js</span> declares two layouts, <code>sidebar_window_expanded</code> (186&nbsp;px wide) and <code>sidebar_window_collapsed</code> (66&nbsp;px). Each defines its buttons as <code>image_button</code> / <code>link</code> elements with a <code>tooltip</code> (group&nbsp;68) and an <code>onclick</code> handler:</p>
+            <p><span class="file-ref">src/scripts/das/windows/sidebar.das</span> declares two layouts, <code>sidebar_window_expanded</code> (186&nbsp;px wide) and <code>sidebar_window_collapsed</code> (66&nbsp;px). Each defines its buttons as <code>image_button</code> / <code>link</code> elements with a <code>tooltip</code> (group&nbsp;68) and an <code>onclick</code> handler:</p>
             <pre><code><span class="kw">build_house</span> : image_button({ ... tooltip:[<span class="num">68</span>, <span class="num">20</span>], onclick: <span class="fn">window_build_menu_build_house</span> })
 <span class="kw">show_overlays</span> : link({ onclick: <span class="fn">show_window_by_id</span>(<span class="str">"overlay_menu_widget"</span>), onrclick: <span class="fn">window_city_overlays_right_click</span> })
 <span class="kw">show_advisors</span> : advisor_button({ ... onclick: <span class="fn">window_advisors_show_checked</span> })
@@ -257,9 +257,9 @@
         </details>
 
         <details>
-          <summary>Top menu config — <code>src/scripts/ui_top_menu_widget.js</code></summary>
+          <summary>Top menu config — <code>src/scripts/das/windows/top_menu.das</code></summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/ui_top_menu_widget.js</span> defines <code>top_menu_widget</code>: the <code>headers</code> block (file, options, help, advisors, plus debug/render headers) and one items block per menu. The right-aligned <code>ui</code> block defines the <code>date</code>, <code>population</code>, and <code>funds</code> links and the <code>rotate_left / rotate_reset / rotate_right</code> controls.</p>
+            <p><span class="file-ref">src/scripts/das/windows/top_menu.das</span> defines <code>top_menu_widget</code>: the <code>headers</code> block (file, options, help, advisors, plus debug/render headers) and one items block per menu. The right-aligned <code>ui</code> block defines the <code>date</code>, <code>population</code>, and <code>funds</code> links and the <code>rotate_left / rotate_reset / rotate_right</code> controls.</p>
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
               <li><code>top_menu_widget_draw</code> (on <code>top_menu_widget_draw</code> event) writes the funds text — <code>__loc(6,0) + treasury</code>, red font when treasury &lt; 0 — and the cached date / population strings.</li>
               <li><code>top_menu_update_population_text</code> / <code>top_menu_update_date_text</code> rebuild those strings on <code>event_population_changed</code> and <code>event_advance_day</code>.</li>

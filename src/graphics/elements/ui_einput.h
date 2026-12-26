@@ -17,7 +17,7 @@ namespace ui {
         bool handle_accept();
 
         virtual void draw(UiFlags flags) override;
-        virtual void load(archive elem, element* parent, items& elems) override;
+        virtual void setup(const element_params& p) override;
         virtual pcstr get_value() const override;
         virtual void set_value(pcstr utf8) override;
         static const xstring skind() { return "UITextInput"; }

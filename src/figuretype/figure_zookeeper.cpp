@@ -99,7 +99,6 @@ void figure_zookeeper::figure_action() {
         }
         base.move_ticks(base.speed_multiplier);
         if (direction() == DIR_FIGURE_NONE) {
-            update_shows();
             poof();
         } else if (direction() == DIR_FIGURE_REROUTE) {
             route_remove();
@@ -150,15 +149,14 @@ void figure_zookeeper::figure_action() {
     }
 }
 
-void figure_zookeeper::update_animation() {
-    figure_impl::update_animation();
-}
-
 int figure_zookeeper::provide_service() {
-    return provide_entertainment(0, [](building* b, int) {
-        auto house = b->dcast_house();
-        if (house) {
+    int houses = 0;
+    figure_provide_service(tile(), nullptr, [&houses](building* b, figure*) {
+        auto* house = b->dcast_house();
+        if (house && house->runtime_data().hsize && house->house_population() > 0) {
             house->runtime_data().zookeeper = MAX_COVERAGE;
+            houses++;
         }
     });
+    return houses;
 }

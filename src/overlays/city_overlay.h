@@ -8,6 +8,7 @@
 #include "core/svector.h"
 #include "core/tokenum.h"
 #include <memory>
+#include <vector>
 
 extern const token_holder<e_overlay, OVERLAY_NONE, OVERLAY_SIZE> e_overlay_tokens;
 extern const token_holder<e_column_type, COLUMN_TYPE_RISK, COLUMN_TYPE_SIZE> e_column_type_tokens;
@@ -19,36 +20,38 @@ struct painter;
 inline bool show_figure_none(const figure *f) { return false; }
 using overlay_list = std::array<struct city_overlay *, OVERLAY_SIZE>;
 
-struct tooltips_t {
-    xstring key;
-    svector<xstring, 8> values;
-};
-ANK_CONFIG_STRUCT(tooltips_t, key, values)
-
-struct building_tooltips_t {
-    e_building_type building_type;
-    svector<xstring, 10> tooltips;
-};
-ANK_CONFIG_STRUCT(building_tooltips_t, building_type, tooltips)
-
-struct city_overlay {
-    e_overlay id;
-    building_id current_building_id;
-    xstring current_tooltip;
-    int current_column_height = COLUMN_TYPE_NONE;
-    int current_column_color = COLUMN_COLOR_NONE;
-    color current_color_mask = COLOR_MASK_NONE;
-    bool current_show_figure = false;
-    bool current_show_building = false;
-
+struct city_overlay_params {
     svector<e_figure_type, 10> walkers;
     svector<e_building_type, 10> buildings;
-    std::unordered_map<xstring, tooltips_t> tooltips;
-    svector<building_tooltips_t, 10> building_tooltips;
     e_column_type column_type = COLUMN_TYPE_NONE;
     animation_t column_anim;
     xstring title_text;
-    xstring es_name;
+};
+ANK_CONFIG_STRUCT(city_overlay_params, walkers, buildings, column_type, column_anim, title_text)
+
+struct city_overlay_view {
+    struct row_t {
+        xstring label;
+        xstring value;
+    };
+
+    building* b = nullptr;
+    figure* f = nullptr;
+    tile2i tile;
+    vec2i pixel;
+    xstring tooltip;
+    std::vector<row_t> rows;
+
+    explicit city_overlay_view(tile2i at) : tile(at) {}
+    explicit city_overlay_view(const building& shown) : b(const_cast<building*>(&shown)), tile(shown.tile) {}
+    explicit city_overlay_view(const figure& shown) : f(const_cast<figure*>(&shown)) {}
+
+    xstring text() const;
+    void draw_rows() const;
+};
+
+struct city_overlay : public city_overlay_params {
+    e_overlay id;
 
     city_overlay(e_overlay t);
     virtual ~city_overlay() = default;
@@ -69,7 +72,7 @@ struct city_overlay {
 
     xstring title() const;
     color color_mask_building_def(const building *b) const;
-    const tooltips_t& get_tooltips(const xstring &level) const;
+    void load_config();
     void draw_overlay_column(e_column_color c, vec2i pixel, int height, int column_style, painter &ctx) const;
     bool is_drawable_farm_corner(tile2i tile) const;
     bool is_drawable_building_corner(tile2i tile, tile2i main, int size) const;
@@ -81,7 +84,6 @@ struct city_overlay {
     static std::unique_ptr<city_overlay> create(e_overlay e);
     static overlay_list &overlays();
 };
-ANK_CONFIG_STRUCT(city_overlay, id, walkers, buildings, column_type, column_anim, tooltips, building_tooltips)
 
 struct city_view_overlay {
     e_overlay current = OVERLAY_NONE;

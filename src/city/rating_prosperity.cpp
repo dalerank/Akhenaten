@@ -8,13 +8,14 @@
 #include "city/entertainment.h"
 
 #include "core/calc.h"
+#include "das/das_vm.h"
 #include "game/simulation_time.h"
 #include "scenario/scenario.h"
 #include "building/building_house.h"
 #include "building/building_temple_complex.h"
 #include "building/monuments.h"
 
-// OG city_ratings_update_prosperity / city_ratings_prosperity_explanation terms, in scripts/city/ratings.js.
+// OG city_ratings_update_prosperity / city_ratings_prosperity_explanation terms, in scripts/das/city/rating_rules.das.
 struct prosperity_rating_params_t {
     svector<int, 12> months;
     int finance_profit;
@@ -47,7 +48,7 @@ ANK_CONFIG_STRUCT(prosperity_rating_params_t, months, finance_profit, finance_co
   unemployment_changes, food_types_min, few_food_types_change, wage_above, wage_above_changes, wage_below,
   wage_below_changes, ra_oracle_wage_bonus, huts_share, huts_change, manors_share, manors_change,
   tribute_not_paid_change, senet_change, completed_monument_change)
-prosperity_rating_params_t ANK_VARIABLE(prosperity_rating);
+prosperity_rating_params_t DAS_CONFIG_TABLE(prosperity_rating);
 
 int city_ratings_t::temple_complex_wage_bonus() const {
     return city_temple_complexes().has_upgrade(BUILDING_TEMPLE_COMPLEX_RA, etc_upgrade_oracle)

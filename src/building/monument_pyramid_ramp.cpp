@@ -484,7 +484,7 @@ static vec2i pyramid_ramp_origin_for_part(const viewport_t& view, building& part
     int lift = 0;
     if (ps && style == PYRAMID_STYLE_BENT) {
         lift = pyramid_engine().bent_layer_pixel_height((int)ps->size_variant, (int)ps->layer);
-    } else if (ps && (style == PYRAMID_STYLE_TRUE || style == PYRAMID_STYLE_MUDBRICK)) {
+    } else if (ps && (style == PYRAMID_STYLE_TRUE_PYRAMID || style == PYRAMID_STYLE_MUDBRICK)) {
         lift = TILE_HEIGHT_PIXELS * 3 * (int)ps->layer;
     } else if (auto* mon = part.dcast_monument()) {
         lift = TILE_HEIGHT_PIXELS * 3 * (int)mon->runtime_data().layer;

@@ -8,6 +8,10 @@
 
 BUILDING_RUNTIME_DATA_IMPL(building_wharf)
 
+building_wharf* building_wharf::of_type(building* b, e_building_type type) {
+    return b && b->type == type ? b->dcast_wharf() : nullptr;
+}
+
 void building_wharf::on_create(int orientation) {
     base.orientation = orientation;
 }

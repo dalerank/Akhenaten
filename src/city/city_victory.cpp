@@ -14,6 +14,7 @@
 #include "io/gamestate/boilerplate.h"
 #include "js/js_register.h"
 #include "core/app_module.h"
+#include "das/das_vm.h"
 #include "core/profiler.h"
 #include "core/xvalue.h"
 #include "game/simulation.h"
@@ -23,7 +24,7 @@
 
 #include <algorithm>
 
-victory_rules_t ANK_VARIABLE(victory_rules);
+victory_rules_t DAS_CONFIG_TABLE(victory_rules);
 
 city_victory_t& city_victory() {
     return xvalue<city_victory_t>::ref();
@@ -49,7 +50,21 @@ void city_victory_t::reset() {
     force_lost = false;
     lost_by_population = false;
     lost_can_replay = false;
-    emit(js_helpers::es_hash_str(esid(), __func__));
+    script_goals.clear();
+}
+
+void city_victory_t::set_script_goal(const xstring& name, bool met) {
+    for (script_goal_t& goal : script_goals) {
+        if (goal.name == name) {
+            goal.met = met;
+            return;
+        }
+    }
+    script_goals.push_back({name, met});
+}
+
+bool city_victory_t::script_goals_met() const {
+    return std::all_of(script_goals.begin(), script_goals.end(), [](const script_goal_t& goal) { return goal.met; });
 }
 
 void city_victory_t::victory_check() {
@@ -57,7 +72,7 @@ void city_victory_t::victory_check() {
         const bvariant_map args{{"population", city_population().current}};
         emit("event_update_victory_state", args);
     }
-    emit(js_helpers::es_hash_str(esid(), __func__));
+    das_vm().script_call("victory_check");
 }
 
 int city_victory_end_year() {
@@ -115,7 +130,7 @@ static e_victory_state fixed_editor_events_time_check(e_victory_state st, bool& 
     return st;
 }
 
-e_victory_state city_victory_t::determine_state(bool script_goals_met) {
+e_victory_state city_victory_t::determine_state() {
     const auto& wc = scenario().win_criteria;
     lost_by_population = false;
 
@@ -158,7 +173,7 @@ e_victory_state city_victory_t::determine_state(bool script_goals_met) {
             st = e_victory_state_none;
         }
     }
-    if (!script_goals_met) {
+    if (!script_goals_met()) {
         st = e_victory_state_none;
     }
 
@@ -237,6 +252,14 @@ e_defeat_options city_victory_t::defeat_options() const {
 void city_victory_t::lower_difficulty() {
     const int value = std::min<int>(difficulty().get() - 1, victory_rules.lower_difficulty_max);
     difficulty().set((e_difficulty)value);
+}
+
+void city_victory_t::continue_governing(int months) {
+    scenario().has_won = true;
+    scenario().continue_months_left += months;
+    scenario().continue_months_chosen = months;
+    city_kingdome().salary_rank = 0;
+    city_kingdome().salary_amount = 0;
 }
 
 // OG city_victory_score (monument_city.c); OG has no guard against the first month (months 0).

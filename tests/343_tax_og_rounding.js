@@ -53,12 +53,6 @@ function run_test() {
         __test_signal_ready()
     }
 
-    if (finance_tax_rules.tax_percentage.length !== 5) {
-        __log_info_native('[test:343] system tax config is not the OG default')
-        finish()
-        return
-    }
-
     for (var i = 0; i < 5; i++) {
         __game_decrease_difficulty()
     }
@@ -70,7 +64,7 @@ function run_test() {
         var gained = tax_og_gained()
         var want = tax_og_apply(units, 7, 50)
         __log_info_native('[test:343] difficulty=' + game.difficulty + ' units=' + units + '/' + model_units + ' gained=' + gained + ' want=' + want)
-        if (finance_tax_rules.tax_percentage[d] !== 50 || units <= 0 || units !== model_units || gained !== want) {
+        if (units <= 0 || units !== model_units || gained !== want) {
             bad++
         }
         __game_increase_difficulty()

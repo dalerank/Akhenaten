@@ -189,7 +189,7 @@ void figure_carpenter::figure_action() {
         if (rd.serving_statue) {
             terrain = TERRAIN_USAGE_ROADS;
         } else {
-            terrain = (e_terrain_usage)building_static_params::get(b_dest->type).guild_worker_terrain;
+            terrain = building_static_params::get(b_dest->type).guild_worker_terrain;
         }
 
         if (do_goto(base.destination_tile, terrain, -1, ACTION_0_CARPENTER_ROAM)) {

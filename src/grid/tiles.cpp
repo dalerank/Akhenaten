@@ -16,8 +16,7 @@
 #include "grid/property.h"
 #include "grid/random.h"
 #include "grid/terrain.h"
-#include "building/building_garden.h"
-#include "building/building_plaza.h"
+
 #include "building/building_road.h"
 #include "building/building_dike.h"
 #include "city/city.h"
@@ -351,10 +350,40 @@ static void clear_plaza_image(int grid_offset) {
     }
 }
 
+static bool is_bare_plaza(int grid_offset) {
+    // OG map_plaza_square_fits: road + plaza bit, no water/building/canal, no image yet.
+    return map_terrain_is(grid_offset, TERRAIN_ROAD) && map_property_is_plaza_or_earthquake(tile2i(grid_offset))
+           && !map_terrain_is(grid_offset, TERRAIN_WATER | TERRAIN_BUILDING | TERRAIN_CANAL)
+           && !map_image_at(grid_offset);
+}
+
+static bool starts_plaza_square(int grid_offset) {
+    return is_bare_plaza(grid_offset + GRID_OFFSET(1, 0)) && is_bare_plaza(grid_offset + GRID_OFFSET(0, 1))
+           && is_bare_plaza(grid_offset + GRID_OFFSET(1, 1));
+}
+
+static void set_plaza_image(int grid_offset) {
+    const tile2i tile(grid_offset);
+    if (!map_terrain_is(tile, TERRAIN_ROAD) || !map_property_is_plaza_or_earthquake(tile) || map_image_at(tile)) {
+        return;
+    }
+
+    const int base_image_id = building_static_params::get(BUILDING_PLAZA).base_img();
+    if (starts_plaza_square(grid_offset)) {
+        const int image_id = image_offset(base_image_id, (map_random_get(grid_offset) & 1) ? 7 : 6);
+        map_building_tiles_add(0, tile, 2, image_id, TERRAIN_ROAD);
+        return;
+    }
+
+    constexpr int single_tile_looks[] = {0, 2, 1};
+    const int look = single_tile_looks[(tile.x() & 1) + (tile.y() & 1)];
+    map_image_set(grid_offset, image_offset(base_image_id, look));
+}
+
 void map_tiles_update_all_plazas(void) {
     map_tiles_foreach_map_tile(remove_plaza_below_building);
     map_tiles_foreach_map_tile(clear_plaza_image);
-    map_tiles_foreach_map_tile(building_plaza::set_image);
+    map_tiles_foreach_map_tile(set_plaza_image);
 }
 
 void map_tiles_update_region_canals(tile2i pmin, tile2i pmax) {

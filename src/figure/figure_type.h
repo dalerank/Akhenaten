@@ -4,24 +4,25 @@
 #include "core/tokenum.h"
 
 enum e_enemy_type {
-    ENEMY_0_BARBARIAN = 0,
-    ENEMY_1_ASSYRIAN = 1,
-    ENEMY_2_CANAANITE = 2,
-    ENEMY_3_EGYPTIAN = 3,
-    ENEMY_4_HITTITE = 4,
-    ENEMY_5_HYKSOS = 5,
-    ENEMY_6_KUSHITE = 6,
-    ENEMY_7_LIBIAN = 7,
-    ENEMY_8_NUBIAN = 8,
-    ENEMY_9_PERSIAN = 9,
+    ENEMY_0_HYKSOS = 0,
+    ENEMY_1_SEAPEOPLE = 1,
+    ENEMY_2_HITTITE = 2,
+    ENEMY_3_MITANI = 3,
+    ENEMY_4_KUSHITE = 4,
+    ENEMY_5_LIBIAN = 5,
+    ENEMY_6_NUBIAN = 6,
+    ENEMY_7_CANAANITE = 7,
+    ENEMY_8_ASSYRIAN = 8,
+    ENEMY_9_ROMAN = 9,
     ENEMY_10_PHOENICIAN = 10,
-    ENEMY_11_ROMAN = 11,
-    ENEMY_12_SEAPEOPLE = 12,
+    ENEMY_11_PERSIAN = 11,
+    ENEMY_12_EGYPTIAN = 12,
     ENEMY_13_BEDOUIN = 13,
+    ENEMY_14_BARBARIAN = 14,
 
     ENEMY_COUNT
 };
-using e_enemy_type_tokens_t = token_holder<e_enemy_type, ENEMY_0_BARBARIAN, ENEMY_COUNT>;
+using e_enemy_type_tokens_t = token_holder<e_enemy_type, ENEMY_0_HYKSOS, ENEMY_COUNT>;
 extern const e_enemy_type_tokens_t e_enemy_type_tokens;
 
 enum e_figure_state {

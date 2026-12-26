@@ -9,6 +9,7 @@
 #include "js/js_register.h"
 #include "js/js_struct.h"
 #include "graphics/elements/ui_js.h"
+#include "graphics/elements/ui_params.h"
 #include "window/figure_info_thumbnails.h"
 #include "window/building/common.h"
 
@@ -33,10 +34,10 @@ void figure_info_window::window_info_foreground(object_info &c) {
     c.figure_drawn = 1;
 }
 
-void figure_info_window::archive_load(archive arch) {
-    common_info_window::archive_load(arch);
+void figure_info_window::setup(const ui::window_params& p) {
+    common_info_window::setup(p);
     assert(elements.size() > 0);
-    arch.r("related_figures", related_figures);
+    related_figures = p.related_figures;
 }
 
 void figure_info_window::init(object_info &c) {

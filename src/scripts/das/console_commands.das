@@ -261,8 +261,22 @@ function show_mission_won() {
 }
 
 [console_command]
+function show_warning(var args : ConsoleArgs) {
+    let first = args.text("")
+    let more = args.rest()
+    let force = first == "force"
+    let given = force || more == "" ? more : "{first} {more}"
+    let text = given != "" ? given : force || first == "" ? "Test warning" : first
+    if (force) {
+        show_warning(text)
+    } else {
+        add_warning(text)
+    }
+}
+
+[console_command]
 function show_victory_dialog() {
-    city_victory().state = 1
+    city_victory().state = VictoryState.won
     show_window("window_victory_dialog")
 }
 

@@ -130,7 +130,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `353_bridge_placement.js` | Low Bridge on synthetic 3-wide channel: place (`WATER\|ROAD` + `bridge_part`/`bridge_type` + sprite dual-write), floodplain reject, max_length reject, citizen `CITIZEN_0_ROAD` |
 | `047_ship_bridge_placement.js` | SB3: Ship Bridge via `__map_bridge_add(_, true)` (no menu): min_length reject vs low, place len≥5 (parts 7–15), long span 10 OK for ship / reject for low |
 | `359_js_hotreload_stack.js` | Hot-reload MuJS stack stability: 20× `js_register_game_handlers` + 20× reload `:console_commands.js` via `js_vm_sync` must not grow the value stack (former `[console_command=…]` getglobal leak → stackoverflow after ~10 mixed saves) |
-| `332_enemy_config_valid.js` | Static validator (V1) for all 13 `enemy_*` configs in `enemies.js`: `percentage_type1+2+3 == 100`, a nonzero share has a non-NONE `figure_types[i]` (F1), and every declared figure type resolves to a registered enemy class via `__test_enemy_figure_registered` (F2) |
+| `332_enemy_config_valid.js` | Static validator (V1) for all 13 `enemy_*` army configs in `das/enemies/*_army.das`: `percentage_type1+2+3 == 100`, a nonzero share has a non-NONE `figure_types[i]` (F1), and every declared figure type resolves to a registered enemy class via `__test_enemy_figure_registered` (F2) |
 | `338_sphinx_place.js` | C6 Sphinx: planner-place `BUILDING_SPHINX`, assert 3 linked parts (`next_part_building_id`), open info window without TypeError |
 | `342_obelisk_place.js` | C7 Small Obelisk: reject without granite / second unfinished; then staffed SY + 100 granite → place 3×3 (no parts), granite consumed, `__test_monument_add_resource` fills timber; display + full-city screenshots |
 | `349_mastaba_place.js` | Small mastaba: planner-place `BUILDING_SMALL_MASTABA`, assert 10 linked parts, `image_stick` resolves (#431), bricks via `__test_monument_add_resource`, phase walk + screenshots |
@@ -184,9 +184,9 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `042_birds_herd_scare.js` | Birds companion gets `e_figure_flag_scared` after kill in range (BH0b) |
 | `043_nilometer_ui.js` | Enhanced nilometer helpers: flag OFF default, hide/floodplain gates, quality tiers, phase keys, water bar |
 | `083_invasion_warnings_saveload.js` | B3/B4: invasion_warnings saveload + MESSAGE phrase from reasons / fallback |
-| `084_iunet_request_outcomes.js` | B13a: Iunet meat/pottery late→hittite×10 once; ok leaf; limestone refuse→egypt×24 ≠ favour |
+| `084_iunet_request_outcomes.js` | B13a: Iunet meat/pottery late→kushite×10 once; ok leaf; limestone refuse→egypt×24 ≠ favour |
 | `097_request_saveload.js` | Pharaoh request `.svx` round-trip: tag/state/months/faction; fulfill after load keeps `event_request_cleared.tag_id` |
-| `091_north_dahshur_henna_raid.js` | B12/B13d: North Dahshur henna refuse/late→Hyksos×12; on-time fulfill no raid |
+| `091_north_dahshur_henna_raid.js` | B12/B13d: North Dahshur henna refuse/late→Libyan×12; on-time fulfill no raid |
 | `310_mods_fixture.js` | Folder mod `fixtures/mods/akh_test_mod`: config + script override applied on enable, gone after disable (VM rebuild) |
 | `311_mods_order.js` | Two mods with the same `speech.js`: the later id (`akh_test_mod_b`) wins regardless of enable order; clash logged |
 | `312_mods_broken.js` | Mod whose script throws is reported broken; the next mod queued in the same sync still runs |
@@ -307,6 +307,7 @@ A new test binding goes into the matching domain file; a new domain file needs a
 | `__test_floods_season_month()` | month | OG floods `season_month` (`season / 30`, 0 without floodplain) |
 | `__test_figure_use_cross_country(fid)` / `__test_figure_terrain_usage(fid)` | 0\|1 / usage | Figure movement mode |
 | `__test_overlay_show_figure(overlay, fid)` | 0\|1 | `city_overlay::show_figure` of that overlay |
+| `__test_overlay_column_height(overlay, bid)` / `__test_overlay_tooltip(overlay, bid)` | height / string | Column height (-1 = no column) and tooltip text of a building in that overlay |
 | `__test_figure_current_height(fid)` | height | Figure `current_height` (float) |
 | `__test_lion_setup_curse_raid(fid, days)` | 0\|1 | Mark `FIGURE_LION` as Bast curse raid with duration days |
 | `__test_lion_is_curse_raid(fid)` | 0\|1 | Whether lion has curse-raid flag |
@@ -365,13 +366,9 @@ Loaded via `import integral_test` in `modules.js` (after `city_planner`).
 
 ## Window markers
 
-There is no global window-init hook. Each observable window logs `__log_marker("window_show:<name>")` from its `[es=(<window>, init)]` handler in `src/scripts/ui_<window>.js`, for example:
+There is no global window-init hook. Each observable window logs `window_show:<name>` when it opens: a das window (`src/scripts/das/windows/*.das`) with `log_marker("window_show:<name>")` in its `init`, a window still in JS (`src/scripts/ui_mission_end_window.js`) with `__log_marker(...)` in its `[es=(<window>, init)]` handler.
 
-- `ui_player_selection.js`, `ui_records_window.js`, `ui_mods_window.js`
-- `ui_stonemason_guild_window.js`, `ui_granary_info.js`, `ui_work_camp_window.js`
-- `ui_file_dialog_load.js`, `ui_mission_end_window.js`, `ui_victory_dialog.js`
-
-When adding a test that asserts a window transition, add the matching `__log_marker` in that window's `init` handler so a broken script fails the test if `init` never runs.
+When adding a test that asserts a window transition, add the matching marker to that window's `init` so a broken script fails the test if `init` never runs.
 
 ## Constraints
 

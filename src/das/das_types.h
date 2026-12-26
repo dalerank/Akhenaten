@@ -8,6 +8,7 @@
 #include "core/point.h"
 #include "das/das_vm.h"
 #include "figure/figure.h"
+#include "figure/formation.h"
 #include "game/resource.h"
 #include "game/simulation_time.h"
 
@@ -18,6 +19,7 @@
 MAKE_TYPE_FACTORY(Tile, tile2i);
 MAKE_TYPE_FACTORY(Figure, figure);
 MAKE_TYPE_FACTORY(Building, building);
+MAKE_TYPE_FACTORY(Formation, formation);
 
 DAS_BASE_BIND_ENUM_FACTORY(e_figure_type, "FigureType")
 DAS_BASE_BIND_ENUM_CAST(e_figure_type, "FigureType")
@@ -40,7 +42,7 @@ struct das_hook_spec {
     pcstr name;
     int int_args;
     pcstr arg_handle = nullptr;
-    bool returns_int = false;
+    das::Type result = das::Type::tVoid;
 
     static das::string int_arg_name(int index) { return index ? "value" + std::to_string(index + 1) : "value"; }
 
@@ -51,10 +53,13 @@ struct das_hook_spec {
         }
         return text;
     }
+
+    das::string result_text() const { return das::das_to_string(result); }
 };
 
 extern const std::array<das_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs;
 extern const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs;
+extern const std::array<das_hook_spec, DAS_OVERLAY_HOOKS> das_overlay_hook_specs;
 
 struct das_es_kind {
     uint8_t id;
@@ -68,7 +73,6 @@ struct das_es_kind {
     pcstr (*token)(int type);
     const das_hook_spec* hooks;
     int hooks_count;
-    bool has_data;
     pcstr root_struct;
 
     int type_by_name(const das::string& name) const;
@@ -77,6 +81,7 @@ struct das_es_kind {
 
 extern const das_es_kind das_figure_es;
 extern const das_es_kind das_building_es;
+extern const das_es_kind das_overlay_es;
 
 struct das_es_target {
     const das_es_kind* kind = nullptr;
@@ -103,5 +108,22 @@ void das_bind_houses(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_docks(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_farms(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_roads(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_services(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_walkers(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_animals(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_placement(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_monuments(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_overlays(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_windows(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_building_info(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_figure_info(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_controls(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_advisors(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_menus(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_empire(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_hud(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_government(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_orders(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_hooks(das::Module& module);
+const das::Function* das_window_method(const das::Structure& st, const das::Structure::FieldDeclaration& field);

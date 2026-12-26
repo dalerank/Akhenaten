@@ -8,7 +8,7 @@ log_info("akhenaten: mission 7 abydos started")
 // Monuments: small mastaba, medium mastaba.
 // Trade:     can open — Men-nefer, Timna, Behdet (by sea), Byblos (by sea), Nubt (by sea), Perwadjyt
 //            (by sea); display only — Nekhen, Thinis, Selima Oasis.
-// Enemies:   one Kushite raid by sea; Pharaoh's army (40, then 40 more) if the kingdom rating falls to 0.
+// Enemies:   one Nubian raid by sea; Pharaoh's army (40, then 40 more) if the kingdom rating falls to 0.
 // Timeline:  y2m2 request 9 beer (delivered: Pharaoh gifts 21 bricks); a perfect flood every year in
 //            month 8 from y2; y5m3 contaminated water; y7m7 sea trade problem; y8m0 wages rise; y9m7 more
 //            demand for linen; y10m11 more demand for beer; y12m1 request 18 fish (delivered: the same
@@ -453,7 +453,7 @@ function mission7_fire_request(tag, resource, amount, months, ok_tag, fail_tag, 
 
 [es=event_mission_start, mission=mission7]
 function mission7_on_start(ev) {
-	__image_request_pak(PACK_ENEMY_KUSHITE)
+	__image_request_pak(PACK_ENEMY_NUBIAN)
 	__image_request_pak(PACK_ENEMY_EGYPTIAN)
 	mission_show_start_message(mission, "message_soldiers_and_forts")
 	empire.set_id(0)
@@ -657,10 +657,10 @@ function mission7_contaminated_water_2(ev) {
 	}).execute()
 }
 
-// pak i=13: the Kushite raid by sea from sea point 0.
+// pak i=13: the Nubian raid by sea from sea point 0.
 function mission7_raid_list() {
 	return [
-		{ key: "i13", invasion_id: 13, year: 14, month: 9, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_6_KUSHITE, amount: 3,
+		{ key: "i13", invasion_id: 13, year: 14, month: 9, invader: EVENT_INVADER_ENEMY, enemy: ENEMY_6_NUBIAN, amount: 3,
 			months_initial: 16, location: [9, 9, -1, -1], warships: 1, attack_target: EVENT_ATTACK_TARGET_RANDOM }
 	]
 }

@@ -1,11 +1,52 @@
 module herbalist_walker
 
 require service_walker
+require walker_actions
 require figure_config
+require figure_data
+
+struct TerrainRisk {
+    terrain : int
+    radius : int
+    risk : int
+}
+
+struct Config {
+    malaria_risk_reduction : int = 25
+    low_health : int = 20
+    remake_min_health : int = 50
+    remake_risk_reduction : int = 30
+    remake_shore_risk : int = 40
+    remake_terrain_risks : TerrainRisk[5] = fixed_array(
+        TerrainRisk(terrain = TERRAIN_MARSHLAND, radius = 3, risk = 50),
+        TerrainRisk(terrain = TERRAIN_MARSHLAND, radius = 2, risk = 40),
+        TerrainRisk(terrain = TERRAIN_WATER, radius = 2, risk = 30),
+        TerrainRisk(terrain = TERRAIN_FLOODPLAIN, radius = 1, risk = 40),
+        TerrainRisk(terrain = TERRAIN_FLOODPLAIN, radius = 2, risk = 30)
+    )
+}
+
+let settings = Config()
+
+struct HerbalistData {
+    see_low_health : int16
+}
+
+function terrain_risk(tile : Tile; size : int) : int {
+    var risk = tile.adjacent_to_water(size) ? settings.remake_shore_risk : 0
+    for (row in settings.remake_terrain_risks) {
+        if (row.risk > risk && tile.terrain_in_radius(size, row.radius, row.terrain)) {
+            risk = row.risk
+        }
+    }
+    return risk
+}
 
 [figure(type=herbalist)]
-struct HerbalistWalker : ServiceWalker {
-    function config(var p : figure_herbalist_static_params) {
+struct HerbalistWalker : HomeWalker {
+    d : HerbalistData?
+
+    function config(var p : figure_static_params) {
         with (p) {
             overlay = Overlay.apothecary
             animations.walk = Anim(pack = Pack.spr_main, id = 180, max_frames = 12)
@@ -27,8 +68,64 @@ struct HerbalistWalker : ServiceWalker {
             terrain_usage = TerrainUsage.roads
             max_roam_length = 384
             permission = Permission.medicine
-            malaria_risk_reduction = 25
         }
+    }
+
+    function action() {
+        let state = int(f.action_state)
+        if (state == ACTION_CORPSE) {
+            return
+        }
+        if (state == int(HerbalistAction.created)) {
+            f.advance_action(int(HerbalistAction.going))
+        } elif (state == int(HerbalistAction.entering_home) || state == int(HerbalistAction.entering_home_old)) {
+            f.enter_home()
+        } elif (state == int(HerbalistAction.roaming)) {
+            f.roam(TerrainUsage.roads, int(HerbalistAction.returning))
+        } elif (state == int(HerbalistAction.returning)) {
+            f.return_home(TerrainUsage.roads, int(HerbalistAction.entering_home))
+        } else {
+            f.advance_action(int(HerbalistAction.returning))
+        }
+    }
+
+    function note_low_health(b : Building) {
+        if (b.common_health < settings.low_health) {
+            d.see_low_health = int16(int(d.see_low_health) + 1)
+        }
+    }
+
+    function serve_remake() : int {
+        let houses = f.each_building_near($(var b : Building) {
+            self.note_low_health(b)
+            b.common_health = max(b.common_health, settings.remake_min_health)
+            if (b.is_house) {
+                b.set_house_coverage(HouseCoverage.apothecary, FULL_COVERAGE)
+                let risk = max(terrain_risk(b.tile, b.size), b.malaria_risk - settings.remake_risk_reduction)
+                b.malaria_risk = clamp(risk, 0, 100)
+            }
+        })
+        f.cure_plagued_nearby(1)
+        return houses
+    }
+
+    function serve() : int {
+        var houses = 0
+        f.each_building_near($(var b : Building) {
+            if (b.house_population > 0) {
+                self.note_low_health(b)
+                b.set_house_coverage(HouseCoverage.apothecary, FULL_COVERAGE)
+                houses++
+            }
+        })
+        return houses
+    }
+
+    function provide_service() : int {
+        f.lower_malaria_risk_nearby(settings.malaria_risk_reduction)
+        let houses = game_feature("gameplay_change_apothecary_remake") ? self.serve_remake() : self.serve()
+        f.min_max_seen = uint8(d.see_low_health)
+        return houses
     }
 
     function phrase_key() : string {

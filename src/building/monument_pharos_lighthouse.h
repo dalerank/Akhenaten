@@ -41,7 +41,6 @@ public:
     };
 
     struct static_params : public base_params, public building_static_params {
-        void archive_load(archive arch);
     } BUILDING_STATIC_DATA_T;
 
     struct progress_info {

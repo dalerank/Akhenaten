@@ -53,7 +53,7 @@ struct event_invasion_warning {
 
 struct invasion_opts_t {
     e_attack_faction mode = ATTACK_TYPE_ENEMIES;
-    e_enemy_type enemy_type = ENEMY_0_BARBARIAN;
+    e_enemy_type enemy_type = ENEMY_14_BARBARIAN;
     e_invasion_spawn_kind kind = INVASION_KIND_FOREIGN;
     int size = 0;
     int invasion_id = 0;
@@ -117,7 +117,7 @@ struct enemy_properties_t {
     int percentage_type2;
     int percentage_type3;
     std::array<e_figure_type, 3> figure_types;
-    xstring army_title;
+    int army_title;
     e_formation_layout layout;
     e_figure_type warship;
     e_figure_type transport;

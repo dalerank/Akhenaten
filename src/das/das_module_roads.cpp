@@ -2,13 +2,14 @@
 #include "daScript/ast/ast_handle.h"
 
 #include "building/building_bridge.h"
-#include "building/building_garden.h"
 #include "building/building_irrigation_ditch.h"
+#include "building/building_road.h"
 #include "building/construction/build_planner.h"
 #include "building/construction/routed.h"
 #include "building/planner_preview.h"
 #include "city/city_animals.h"
 #include "city/city_finance.h"
+#include "city/city_fog_of_war.h"
 #include "core/calc.h"
 #include "core/image_groups.h"
 #include "core/image_ids.h"
@@ -18,6 +19,7 @@
 #include "graphics/view/view.h"
 #include "grid/canals.h"
 #include "grid/gardens.h"
+#include "grid/image.h"
 #include "grid/property.h"
 #include "grid/road_canal.h"
 #include "grid/routing/routing.h"
@@ -123,7 +125,17 @@ namespace {
             map_tiles_update_region_canals(tmin, tmax);
         }
 
-        static bool tile_can_place_garden(const tile2i& tile) { return building_garden::can_place_on_tile(tile); }
+        static bool tile_can_place_garden(const tile2i& tile) {
+            return map_garden_fits(tile) && city_fog_of_war().is_explored(tile);
+        }
+        static bool tile_is_paved_road(const tile2i& tile) { return building_road::is_paved(tile); }
+        static void tile_mark_plaza(const tile2i& tile) {
+            map_image_set(tile, 0);
+            map_property_mark_plaza_or_earthquake(tile.grid_offset());
+            map_property_set_multi_tile_size(tile.grid_offset(), 1);
+            map_property_mark_draw_tile(tile.grid_offset());
+        }
+        static void update_plaza_images() { map_tiles_update_all_plazas(); }
         static bool herd_point_in_area(const tile2i& tmin, const tile2i& tmax) {
             return city_animals().herd_point_in_area(tmin, tmax);
         }
@@ -216,6 +228,11 @@ void das_bind_roads(das::Module& module, das::ModuleLibrary& lib) {
 
     addExtern<DAS_BIND_FUN(B::tile_can_place_garden)>(module, lib, "can_place_garden", read, "B::tile_can_place_garden")
       ->args({"tile"});
+    addExtern<DAS_BIND_FUN(B::tile_is_paved_road)>(module, lib, "is_paved_road", read, "B::tile_is_paved_road")
+      ->args({"tile"});
+    addExtern<DAS_BIND_FUN(B::tile_mark_plaza)>(module, lib, "mark_plaza", write, "B::tile_mark_plaza")->args({"tile"});
+    addExtern<DAS_BIND_FUN(B::update_plaza_images)>(module, lib, "update_plaza_images", write,
+      "B::update_plaza_images");
     addExtern<DAS_BIND_FUN(B::herd_point_in_area)>(module, lib, "herd_point_in_area", read, "B::herd_point_in_area")
       ->args({"tmin", "tmax"});
     addExtern<DAS_BIND_FUN(B::update_garden_images)>(module, lib, "update_garden_images", write,

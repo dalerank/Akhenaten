@@ -18,19 +18,3 @@ enum e_entertainer_action : uint16_t {
 };
 using e_entertainer_action_tokens_t = token_holder<e_entertainer_action, ACTION_0_ENTERTAINER_AT_SCHOOL_CREATED, ACTION_10_ENTERTAINER_MAX>;
 extern const e_entertainer_action_tokens_t e_entertainer_action_tokens;
-
-class figure_entertainer : public figure_impl {
-public:
-    figure_entertainer(figure *f) : figure_impl(f) {}
-
-    virtual void figure_action() override;
-    virtual void update_shows() = 0;
-    virtual svector<e_building_type, 4> allow_venue_types() const = 0;
-    virtual building *current_destination();
-    virtual void update_animation() override;
-
-    int provide_entertainment(int shows, void (*callback)(building *, int));
-
-    static int determine_venue_destination(tile2i tile, e_figure_type ftype, const svector<e_building_type, 4> &btypes);
-    static int determine_closest_venue_destination(tile2i tile, const svector<e_building_type, 4> &btypes);
-};

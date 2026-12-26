@@ -87,16 +87,15 @@ function mission_debug_draw_properties_victory_reasons(ev) {
         return
     }
 
-    var reasons = city.victory.reasons
-    var names = Object.keys(reasons)
-    if (names.length <= 0) {
+    var count = __city_victory_goals_count()
+    if (count <= 0) {
         imgui.tree_pop()
         return
     }
 
     imgui.begin_table("VictoryReasons", 2, imgui.table_flags_debug_props())
-    for (var i = 0; i < names.length; i++) {
-        imgui.property_input(names[i], reasons[names[i]])
+    for (var i = 0; i < count; i++) {
+        imgui.property_input(__city_victory_goal_name(i), __city_victory_goal_met(i))
     }
 
     imgui.end_table()

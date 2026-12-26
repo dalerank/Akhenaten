@@ -10,13 +10,12 @@
 struct painter;
 
 struct mastaba_part {
-    e_building_type type;
+    e_building_type part_type;
     tile2i offset;
     building *b;
     bool base;
 };
-ANK_CONFIG_STRUCT(mastaba_part,
-    type, offset, base)
+ANK_CONFIG_STRUCT(mastaba_part, part_type, offset, base)
 
 struct mastaba_layout_part {
     uint8_t part = 0;
@@ -28,7 +27,7 @@ struct mastaba_layout_part {
 };
 ANK_CONFIG_STRUCT(mastaba_layout_part, part, hint, x, y, layers, decor)
 
-// Matches construction.phases ids in mastaba.js (0..8). Values are stored in monument runtime.
+// Matches construction.phases ids in mastaba.das (0..8). Values are stored in monument runtime.
 enum e_mastaba_phase : int8_t {
     MASTABA_PHASE_SITE = 0,        // sticks + grounded fade
     MASTABA_PHASE_FOUNDATION = 1,  // grounded + structure fade
@@ -160,7 +159,7 @@ public:
     virtual building_small_mastaba *dcast_small_mastaba() override { return this; }
 
     struct static_params : public base_params, public building_static_params {
-        void archive_load(archive arch);
+        void script_loaded();
     } BUILDING_STATIC_DATA_T;
 };
 ANK_CONFIG_STRUCT(building_small_mastaba::static_params, init_tiles, config_north, config_east, config_south,
@@ -187,7 +186,7 @@ public:
     virtual building_medium_mastaba *dcast_medium_mastaba() override { return this; }
 
     struct static_params : public base_params, public building_static_params {
-        void archive_load(archive arch);
+        void script_loaded();
     } BUILDING_STATIC_DATA_T;
 };
 ANK_CONFIG_STRUCT(building_medium_mastaba::static_params, init_tiles, config_north, config_east, config_south,
@@ -214,7 +213,7 @@ public:
     virtual building_large_mastaba *dcast_large_mastaba() override { return this; }
 
     struct static_params : public base_params, public building_static_params {
-        void archive_load(archive arch);
+        void script_loaded();
     } BUILDING_STATIC_DATA_T;
 };
 ANK_CONFIG_STRUCT(building_large_mastaba::static_params, init_tiles, config_north, config_east, config_south,

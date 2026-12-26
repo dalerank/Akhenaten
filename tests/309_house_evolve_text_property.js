@@ -1,7 +1,7 @@
 // Verifies House.property runtime bindings via the generic {} accessor.
 //  - evolve_text (xstring coerce) roundtrip
 //  - worst_desirability_building_id (building_id / uint16) int roundtrip  [H1]
-//  - full house info-window fill path (both determine helpers) runs without TypeError  [H1]
+//  - the house info window names what the house needs
 // Markers:
 //   [test-marker] house_evolve_text_roundtrip_ok
 //   [test-marker] house_evolve_text_clear_ok
@@ -67,13 +67,14 @@ function run_test() {
     }
     __log_marker('house_worst_desirability_int_roundtrip_ok')
 
-    // H1 / UI branch: the info_window_house init fill path calls these two helpers, which read
-    // and write worst_desirability_building_id and evolve_text. A regression re-introducing the
-    // property-binding TypeError would throw here and the marker below would be missing.
-    house_determine_worst_desirability_building(house)
-    house_determine_evolve_text(house)
-    if (typeof house.evolve_text != "string") {
-        __log_info_native('[test:309] evolve_text not filled after determine, type=' + (typeof house.evolve_text))
+    __test_house_add_population(bid, 7)
+    __test_show_tile_info(bid)
+    __test_pump_frames(3)
+    var shown = __test_info_ui_text('evolve_reason')
+    window_go_back()
+    __test_pump_frames(2)
+    if (!shown) {
+        __log_info_native('[test:309] the house window names no reason')
         __test_signal_ready()
         return
     }

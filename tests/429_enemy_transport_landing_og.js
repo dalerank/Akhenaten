@@ -28,7 +28,7 @@ function run_test() {
     // Boats route only on water with no land around it: the lake's inner tiles.
     __test_set_scenario_river_points(cx + 8, cy + 1, cx - 9, cy + 6)
 
-    if (!__test_sea_invasion_start(ENEMY_4_HITTITE, 16)) {
+    if (!__test_sea_invasion_start(ENEMY_2_HITTITE, 16)) {
         return test429_fail('sea invasion did not start')
     }
     var ship = parseInt('' + __test_enemy_transports())

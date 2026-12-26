@@ -44,7 +44,7 @@ namespace ui {
         virtual int ui_handle_mouse() override;
         virtual bool is_modal() const override { return true; }
         virtual void init() override;
-        virtual void archive_load(archive arch) override;
+        virtual void setup(const ui::window_params& p) override;
         void on_restore() override;
 
         void show(xstring text_id, int message_id, void (*background_callback)(void));

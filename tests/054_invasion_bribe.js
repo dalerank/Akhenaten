@@ -29,7 +29,7 @@ function run_test() {
     game_features.set('gameplay_enhanced_auto_resolve_invasions', false)
     var seq_off = city.start_foreign_army_invasion({
         invasion_id: 41,
-        enemy: ENEMY_0_BARBARIAN,
+        enemy: ENEMY_14_BARBARIAN,
         size: 6,
         tilex: 2,
         tiley: mid_y
@@ -59,7 +59,7 @@ function run_test() {
 
     var seq = city.start_foreign_army_invasion({
         invasion_id: 42,
-        enemy: ENEMY_0_BARBARIAN,
+        enemy: ENEMY_14_BARBARIAN,
         size: 8,
         tilex: 2,
         tiley: mid_y,
@@ -110,7 +110,7 @@ function run_test() {
     __test_set_treasury(50000)
     var seq_k = city.start_foreign_army_invasion({
         mode: ATTACK_TYPE_ENEMIES,
-        enemy: ENEMY_3_EGYPTIAN,
+        enemy: ENEMY_12_EGYPTIAN,
         kind: INVASION_KIND_KINGDOME,
         size: 8,
         invasion_id: 24,

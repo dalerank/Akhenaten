@@ -111,7 +111,7 @@ function run_test() {
     __log_marker('t028_finished_ok')
 
     test_monument_slots([BUILDING_ABU_SIMBEL])
-    city_update_monthly_monument_rating({})
+    __city_ratings_set_monument(__das_call("monument_rating"))
     var rating_done = city.rating.monument | 0
     if (rating_done < 44) {
         return t028_fail('finished rating want >=44 got ' + rating_done)

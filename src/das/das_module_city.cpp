@@ -55,9 +55,11 @@ struct das_figure_view {
     e_figure_type type() const { return record().type; }
     int32_t category() const { return (int32_t)record().category(); }
     int32_t action_state() const { return (int32_t)record().action_state; }
+    bool valid() const { return record().is_valid(); }
     bool alive() const { return record().is_alive(); }
     int32_t damage() const { return (int32_t)record().damage; }
     int32_t next_on_tile() const { return (int32_t)record().next_figure; }
+    int32_t targeted_by_figure_id() const { return (int32_t)record().targeted_by_figure_id; }
 };
 
 MAKE_TYPE_FACTORY(FigureView, das_figure_view);
@@ -243,6 +245,8 @@ namespace {
 
         static void* figure_runtime_data(figure& f) { return f.runtime_data; }
 
+        static void* building_runtime_data(building& b) { return b.runtime_data; }
+
         static tile2i herd_destination(const figure& f) {
             const formation* herd = formations().get(f.formation_id);
             return tile_rebuilt(herd ? herd->destination : tile2i::invalid);
@@ -290,7 +294,9 @@ namespace {
         static void building_set_num_workers(building& b, int32_t value) { b.num_workers = (uint8_t)value; }
         static int32_t building_progress(const building& b) { return b.progress; }
         static void building_set_progress(building& b, int32_t value) { b.progress = (uint16_t)value; }
+        static int32_t building_progress_max(const building& b) { return b.progress_max; }
         static tile2i building_tile(const building& b) { return tile_copy(b.tile); }
+        static tile2i building_road_access(const building& b) { return tile_copy(b.road_access); }
         static int32_t building_size(const building& b) { return b.size; }
         static void building_set_flag(building& b, e_building_flag flag, bool value) { b.set_flag(flag, value); }
 
@@ -307,6 +313,15 @@ namespace {
         static void base_update_year(building& b) { b.dcast()->base_update_year(); }
         static void base_highlight_waypoints(building& b) { b.dcast()->base_highlight_waypoints(); }
         static int32_t base_fire_risk(building& b, int32_t value) { return b.dcast()->base_fire_risk(value); }
+        static void base_on_tick(building& b, int32_t refresh_only) { b.dcast()->base_on_tick(refresh_only != 0); }
+        static void base_update_count(building& b) { b.dcast()->base_update_count(); }
+        static void base_on_place_update_tiles(building& b, int32_t orientation, int32_t variant) {
+            b.dcast()->base_on_place_update_tiles(orientation, variant);
+        }
+        static int32_t base_input_consumed(building& b, int32_t resource) {
+            const auto* industry = b.dcast_industry();
+            return industry ? industry->base_input_consumed((e_resource)resource) : 0;
+        }
 
         static void base_update_production(building& b) {
             if (auto* industry = b.dcast_industry()) {
@@ -366,9 +381,10 @@ namespace {
             b.dcast()->common_spawn_labor_seeker(min_houses);
         }
 
-        static void building_create_roaming_figure(building& b, e_figure_type type, int32_t action,
+        static figure* building_create_roaming_figure(building& b, e_figure_type type, int32_t action,
           e_building_slot slot) {
-            b.dcast()->create_roaming_figure(type, (e_figure_action)action, slot);
+            figure* f = b.dcast()->create_roaming_figure(type, (e_figure_action)action, slot);
+            return f->id > 0 ? f : nullptr;
         }
 
         static bool building_common_spawn_figure_trigger(building& b, int32_t min_houses, e_building_slot slot) {
@@ -510,7 +526,9 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(previous_tile_direction)>("previous_tile_direction",
               "previous_tile_direction");
             addField<DAS_BIND_MANAGED_FIELD(speed_multiplier)>("speed_multiplier", "speed_multiplier");
+            addField<DAS_BIND_MANAGED_FIELD(formation_id)>("formation_id", "formation_id");
             addField<DAS_BIND_MANAGED_FIELD(index_in_formation)>("index_in_formation", "index_in_formation");
+            addField<DAS_BIND_MANAGED_FIELD(attack_image_offset)>("attack_image_offset", "attack_image_offset");
             addField<DAS_BIND_MANAGED_FIELD(target_figure_id)>("target_figure_id", "target_figure_id");
             addField<DAS_BIND_MANAGED_FIELD(opponent_id)>("opponent_id", "opponent_id");
             addField<DAS_BIND_MANAGED_FIELD(use_cross_country)>("use_cross_country", "use_cross_country");
@@ -520,6 +538,9 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(min_max_seen)>("min_max_seen", "min_max_seen");
             addField<DAS_BIND_MANAGED_FIELD(destination_building_id)>("destination_building_id",
               "destination_building_id");
+            addField<DAS_BIND_MANAGED_FIELD(roam_length)>("roam_length", "roam_length");
+            addField<DAS_BIND_MANAGED_FIELD(max_roam_length)>("max_roam_length", "max_roam_length");
+            addField<DAS_BIND_MANAGED_FIELD(wait_ticks_missile)>("wait_ticks_missile", "wait_ticks_missile");
         }
     };
 
@@ -529,9 +550,11 @@ namespace das {
             addProperty<DAS_BIND_MANAGED_PROP(type)>("figure_type", "type");
             addProperty<DAS_BIND_MANAGED_PROP(category)>("category", "category");
             addProperty<DAS_BIND_MANAGED_PROP(action_state)>("action_state", "action_state");
+            addProperty<DAS_BIND_MANAGED_PROP(valid)>("valid", "valid");
             addProperty<DAS_BIND_MANAGED_PROP(alive)>("alive", "alive");
             addProperty<DAS_BIND_MANAGED_PROP(damage)>("damage", "damage");
             addProperty<DAS_BIND_MANAGED_PROP(next_on_tile)>("next_on_tile", "next_on_tile");
+            addProperty<DAS_BIND_MANAGED_PROP(targeted_by_figure_id)>("targeted_by_figure_id", "targeted_by_figure_id");
         }
     };
 
@@ -547,6 +570,11 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(prev_part_building_id)>("prev_part_building_id", "prev_part_building_id");
             addField<DAS_BIND_MANAGED_FIELD(next_part_building_id)>("next_part_building_id", "next_part_building_id");
             addField<DAS_BIND_MANAGED_FIELD(deben_storage)>("deben_storage", "deben_storage");
+            addField<DAS_BIND_MANAGED_FIELD(max_workers)>("max_workers", "max_workers");
+            addField<DAS_BIND_MANAGED_FIELD(formation_id)>("formation_id", "formation_id");
+            addField<DAS_BIND_MANAGED_FIELD(tax_income_or_storage)>("tax_income_or_storage", "tax_income_or_storage");
+            addField<DAS_BIND_MANAGED_FIELD(curse_days_left)>("curse_days_left", "curse_days_left");
+            addField<DAS_BIND_MANAGED_FIELD(distance_from_entry)>("distance_from_entry", "distance_from_entry");
             addField<DAS_BIND_MANAGED_FIELD(residents_served_this_month)>("residents_served_this_month",
               "residents_served_this_month");
             addField<DAS_BIND_MANAGED_FIELD(buildings_served_this_month)>("buildings_served_this_month",
@@ -557,6 +585,8 @@ namespace das {
               "total_buildings_served");
             addField<DAS_BIND_MANAGED_FIELD(months_active)>("months_active", "months_active");
             addField<DAS_BIND_MANAGED_FIELD(has_water_access)>("has_water_access", "has_water_access");
+            addField<DAS_BIND_MANAGED_FIELD(has_open_water_access)>("has_open_water_access", "has_open_water_access");
+            addField<DAS_BIND_MANAGED_FIELD(road_network_id)>("road_network_id", "road_network_id");
             addField<DAS_BIND_MANAGED_FIELD(show_on_problem_overlay)>("show_on_problem_overlay",
               "show_on_problem_overlay");
         }
@@ -578,6 +608,14 @@ const std::array<das_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs = {{
   {"damaged", 1},
   {"config", 0, "figure_static_params"},
   {"setup_phrase", 0},
+  {"update_day", 0},
+  {"before_poof", 0},
+  {"start_raid", 1},
+  {"herd_spawn", 0, "Formation"},
+  {"herd_update", 0, "Formation"},
+  {"before_action", 0},
+  {"roaming", 0},
+  {"provide_service", 0, nullptr, das::Type::tInt},
 }};
 
 const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
@@ -595,7 +633,7 @@ const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
   {"produce_uptick_per_day", 0},
   {"config", 0, "building_static_params"},
   {"on_before_flooded", 0},
-  {"fire_risk", 1, nullptr, true},
+  {"fire_risk", 1, nullptr, das::Type::tInt},
   {"add_resource", 2},
   {"planner_needs", 0, "building_planner_need_rule"},
   {"consume_food_weekly", 0},
@@ -613,15 +651,25 @@ const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
   {"can_construction_start", 0, "PlannerPreview"},
   {"construction_update", 0, "PlannerPreview"},
   {"construction_place", 0, "PlannerPreview"},
+  {"ghost_blocked", 0, "PlannerPreview"},
+  {"draw_tooltip", 2},
+  {"on_tick", 1},
+  {"on_undo", 0},
+  {"update_count", 0},
+  {"on_place_update_tiles", 2},
+  {"update_map_orientation", 1},
+  {"update_preproduction", 0},
+  {"input_consumed", 1, nullptr, das::Type::tInt},
+  {"complete_construction", 0},
 }};
 
 const das_es_kind das_figure_es = {0, "figure", "Figure", "f", "type", "types", "FIGURE_", FIGURE_MAX,
   [](int type) { return e_figure_type_tokens.name((e_figure_type)type); }, das_figure_hook_specs.data(),
-  DAS_FIGURE_HOOKS, true, nullptr};
+  DAS_FIGURE_HOOKS, nullptr};
 
 const das_es_kind das_building_es = {1, "building", "Building", "b", "building", "buildings", "BUILDING_", BUILDING_MAX,
   [](int type) { return e_building_type_tokens.name((e_building_type)type); }, das_building_hook_specs.data(),
-  DAS_BUILDING_HOOKS, false, "BuildingBase"};
+  DAS_BUILDING_HOOKS, "BuildingBase"};
 
 int das_es_kind::type_by_name(const das::string& name) const {
     const size_t prefix = strlen(token_prefix);
@@ -697,17 +745,18 @@ bool das_es_target::parse(const das::AnnotationArgumentList& args, das::string& 
             continue;
         }
         const das_es_kind* arg_kind = nullptr;
-        for (const das_es_kind* record : {&das_figure_es, &das_building_es}) {
+        for (const das_es_kind* record : {&das_figure_es, &das_building_es, &das_overlay_es}) {
             if (arg.name == record->type_arg || arg.name == record->types_arg) {
                 arg_kind = record;
             }
         }
         if (!arg_kind) {
-            err = "es: unknown argument '" + arg.name + "', expected type, types, building, buildings or on";
+            err = "es: unknown argument '" + arg.name
+                  + "', expected type, types, building, buildings, overlay, overlays or on";
             return false;
         }
         if (kind && kind != arg_kind) {
-            err = "es: figure and building types in one binding";
+            err = das::string("es: ") + kind->annotation + " and " + arg_kind->annotation + " types in one binding";
             return false;
         }
         kind = arg_kind;
@@ -716,7 +765,7 @@ bool das_es_target::parse(const das::AnnotationArgumentList& args, das::string& 
         }
     }
     if (!kind) {
-        err = "es: no type, write type=<figure> or building=<building>";
+        err = "es: no type, write type=<figure>, building=<building> or overlay=<overlay>";
         return false;
     }
     if (hooks != 1) {
@@ -738,10 +787,10 @@ bool das_es_target::parse(const das::AnnotationArgumentList& args, das::string& 
 namespace das {
 
     static bool is_hook_result(const TypeDecl* result, const das_hook_spec& spec) {
-        if (spec.returns_int) {
-            return result && result->baseType == Type::tInt && !result->ref;
+        if (spec.result == Type::tVoid) {
+            return !result || result->isVoid();
         }
-        return !result || result->isVoid();
+        return result && result->baseType == spec.result && !result->ref;
     }
 
     struct EsBindings : ModuleGroupUserData {
@@ -783,7 +832,8 @@ namespace das {
                 if (!is_hook_signature(*func, handle, spec)) {
                     const string arg = string(spec.arg_handle ? "p" : record.record_field) + " : " + handle;
                     err = string("es: ") + func->name + " must be (var " + arg + (spec.int_args ? "; " : "")
-                          + spec.int_args_text() + ") : void for " + record.token(type) + " on=" + spec.name;
+                          + spec.int_args_text() + ") : " + spec.result_text() + " for " + record.token(type)
+                          + " on=" + spec.name;
                     return false;
                 }
             }
@@ -856,12 +906,6 @@ namespace das {
                 return false;
             }
             for (const Field& field : st->fields) {
-                if (&field != record_field && is_data_pointer(field) && !kind.has_data) {
-                    err = prefix + st->name + "." + field.name + ": " + kind.annotation + " records have no data";
-                    return false;
-                }
-            }
-            for (const Field& field : st->fields) {
                 if (const char* hook = field.classMethod ? near_hook(field.name) : nullptr) {
                     err = prefix + st->name + "." + field.name + " is not a " + kind.annotation + " hook, did you mean "
                           + hook + "?";
@@ -878,12 +922,13 @@ namespace das {
                     return false;
                 }
             }
+            const bool has_pattern = add_pattern(st);
             for (int i = 0; i < kind.hooks_count; i++) {
                 const das_hook_spec& spec = kind.hooks[i];
                 const Field* method = st->findField(spec.name);
                 const string handle = kind.arg_handle(spec, target.types.front());
                 if (method && !is_root_default(*method)
-                    && !add_hook(st, *record_field, *method, spec, handle, args, err)) {
+                    && !add_hook(st, *record_field, *method, spec, handle, has_pattern, args, err)) {
                     return false;
                 }
             }
@@ -931,12 +976,12 @@ namespace das {
             return root->name;
         }
 
-        static string base_kind_name(const Structure& st) {
-            const Structure* kind = &st;
-            while (kind->parent && kind->parent->parent) {
-                kind = kind->parent;
+        static string base_struct_names(const Structure& st) {
+            string names = ",";
+            for (const Structure* base_struct = st.parent; base_struct; base_struct = base_struct->parent) {
+                names += base_struct->name + ",";
             }
-            return kind == &st ? string() : kind->name;
+            return names;
         }
 
         static string method_owner(const Field& field) {
@@ -964,8 +1009,7 @@ namespace das {
             if (spec.arg_handle) {
                 return string("(var p : ") + handle + ") : void";
             }
-            const string result = spec.returns_int ? " : int" : " : void";
-            return "(" + spec.int_args_text() + ")" + result;
+            return "(" + spec.int_args_text() + ") : " + spec.result_text();
         }
 
         static bool names_handle(const TypeDecl* type, const string& handle) {
@@ -1050,13 +1094,43 @@ namespace das {
             return true;
         }
 
+        static string pattern_name(const Structure& st) { return st.name + "`pattern"; }
+
+        static ExprMakeStruct* make_record(const StructurePtr& st, MakeStruct* fields, const LineInfo& at) {
+            auto* make = new ExprMakeStruct(at);
+            make->makeType = new TypeDecl(st, at);
+            make->useInitializer = true;
+            make->structs.push_back(fields);
+            return make;
+        }
+
+        static bool add_pattern(const StructurePtr& st) {
+            for (const Field& field : st->fields) {
+                const Type type = field.type ? field.type->baseType : Type::none;
+                if (type == Type::tArray || type == Type::tTable || type == Type::tBlock || type == Type::tLambda) {
+                    return false;
+                }
+            }
+            auto* pattern = new Variable();
+            pattern->name = pattern_name(*st);
+            pattern->at = st->at;
+            pattern->type = new TypeDecl(st, st->at);
+            pattern->type->constant = true;
+            pattern->init = make_record(st, new MakeStruct(), st->at);
+            pattern->init_via_move = true;
+            pattern->generated = true;
+            pattern->private_variable = true;
+            st->module->addVariable(pattern, true);
+            return true;
+        }
+
         bool add_hook(const StructurePtr& st, const Field& record_field, const Field& method, const das_hook_spec& spec,
-          const string& handle, const AnnotationArgumentList& args, string& err) const {
+          const string& handle, bool has_pattern, const AnnotationArgumentList& args, string& err) const {
             const LineInfo at = method.inherited ? st->at : method.at;
             FunctionPtr fn = new Function();
             fn->name = st->name + "`" + kind.annotation + "`" + spec.name;
             fn->at = fn->atDecl = at;
-            fn->result = new TypeDecl(spec.returns_int ? Type::tInt : Type::tVoid, at);
+            fn->result = new TypeDecl(spec.result, at);
             fn->exports = true;
 
             auto* rec = new Variable();
@@ -1097,17 +1171,20 @@ namespace das {
                 data->arguments.push_back(new ExprTypeDecl(at, data_type));
                 fields->push_back(new MakeFieldDecl(at, field.name, data, false, false));
             }
-            auto* make = new ExprMakeStruct(at);
-            make->makeType = new TypeDecl(st, at);
-            make->useInitializer = true;
-            make->structs.push_back(fields);
-
             auto* self = new Variable();
             self->name = "self";
             self->at = at;
             self->type = new TypeDecl(st, at);
-            self->init = make;
-            self->init_via_move = true;
+            if (has_pattern) {
+                auto* copy = new ExprCast(at, new ExprVar(at, pattern_name(*st)), new TypeDecl(st, at));
+                copy->reinterpret = true;
+                copy->alwaysSafe = true;
+                copy->userSaidItsSafe = true;
+                self->init = copy;
+            } else {
+                self->init = make_record(st, fields, at);
+                self->init_via_move = true;
+            }
             auto* let = new ExprLet();
             let->at = let->atInit = let->visibility = at;
             let->variables.push_back(self);
@@ -1123,10 +1200,16 @@ namespace das {
             auto* block = new ExprBlock();
             block->at = at;
             block->list.push_back(let);
-            if (spec.returns_int) {
-                block->list.push_back(new ExprReturn(at, call));
-            } else {
+            if (has_pattern) {
+                for (const MakeFieldDeclPtr& field : *fields) {
+                    block->list.push_back(
+                      new ExprCopy(at, new ExprField(at, new ExprVar(at, "self"), field->name), field->value));
+                }
+            }
+            if (spec.result == Type::tVoid) {
                 block->list.push_back(call);
+            } else {
+                block->list.push_back(new ExprReturn(at, call));
             }
             fn->body = block;
 
@@ -1138,9 +1221,7 @@ namespace das {
                 bind->arguments.push_back(es_arg);
             }
             bind->arguments.push_back(AnnotationArgument("on", string(spec.name), at));
-            if (const string base_kind = base_kind_name(*st); kind.id == das_building_es.id && !base_kind.empty()) {
-                bind->arguments.push_back(AnnotationArgument("base", base_kind, at));
-            }
+            bind->arguments.push_back(AnnotationArgument("base", base_struct_names(*st), at));
             bind->at = at;
             fn->annotations.push_back(bind);
 
@@ -1238,10 +1319,16 @@ public:
         addExtern<DAS_BIND_FUN(B::building_progress)>(*this, lib, ".`progress", SideEffects::accessExternal,
           "B::building_progress")
           ->args({"b"});
+        addExtern<DAS_BIND_FUN(B::building_progress_max)>(*this, lib, ".`progress_max", SideEffects::accessExternal,
+          "B::building_progress_max")
+          ->args({"b"});
         addExtern<DAS_BIND_FUN(B::building_set_progress)>(*this, lib, ".`progress`clone", SideEffects::modifyArgument,
           "B::building_set_progress")
           ->args({"b", "value"});
         bind_tile_value<DAS_BIND_FUN(B::building_tile)>(lib, ".`tile", SideEffects::accessExternal, "B::building_tile")
+          ->args({"b"});
+        bind_tile_value<DAS_BIND_FUN(B::building_road_access)>(lib, ".`road_access", SideEffects::accessExternal,
+          "B::building_road_access")
           ->args({"b"});
         addExtern<DAS_BIND_FUN(B::building_size)>(*this, lib, ".`size", SideEffects::accessExternal, "B::building_size")
           ->args({"b"});
@@ -1261,6 +1348,11 @@ public:
         bind_base<DAS_BIND_FUN(B::base_update_year)>(lib, "base_update_year")->args({"b"});
         bind_base<DAS_BIND_FUN(B::base_highlight_waypoints)>(lib, "base_highlight_waypoints")->args({"b"});
         bind_base<DAS_BIND_FUN(B::base_fire_risk)>(lib, "base_fire_risk")->args({"b", "value"});
+        bind_base<DAS_BIND_FUN(B::base_on_tick)>(lib, "base_on_tick")->args({"b", "refresh_only"});
+        bind_base<DAS_BIND_FUN(B::base_update_count)>(lib, "base_update_count")->args({"b"});
+        bind_base<DAS_BIND_FUN(B::base_on_place_update_tiles)>(lib, "base_on_place_update_tiles")
+          ->args({"b", "orientation", "variant"});
+        bind_base<DAS_BIND_FUN(B::base_input_consumed)>(lib, "base_input_consumed")->args({"b", "resource"});
         bind_base<DAS_BIND_FUN(B::base_update_production)>(lib, "base_update_production")->args({"b"});
         bind_base<DAS_BIND_FUN(B::base_produce_uptick_per_day)>(lib, "base_produce_uptick_per_day")->args({"b"});
         bind_base<DAS_BIND_FUN(B::building_set_slot_animation)>(lib, "set_slot_animation")->args({"b", "slot", "key"});
@@ -1405,8 +1497,10 @@ public:
         addAnnotation(es);
         addAnnotation(new RecordStructureAnnotation(das_figure_es, es));
         addAnnotation(new RecordStructureAnnotation(das_building_es, es));
+        addAnnotation(new RecordStructureAnnotation(das_overlay_es, es));
 
         addConstant(*this, "FIGURE_DATA_SIZE", (int32_t)sizeof(figure::runtime_data));
+        addConstant(*this, "BUILDING_DATA_SIZE", (int32_t)sizeof(building::runtime_data));
         addConstant(*this, "FIGURE_CATEGORY_INACTIVE", (int32_t)figure_category_inactive);
         addConstant(*this, "FIGURE_FLAG_IN_ATTACK", (int32_t)e_figure_flag_inattack);
         addConstant(*this, "FIGURE_FLAG_INVISIBLE", (int32_t)e_figure_flag_invisible);
@@ -1429,6 +1523,7 @@ public:
         addConstant(*this, "TERRAIN_GROUNDWATER", (int32_t)TERRAIN_GROUNDWATER);
         addConstant(*this, "TERRAIN_FOUNTAIN_RANGE", (int32_t)TERRAIN_FOUNTAIN_RANGE);
         addConstant(*this, "TERRAIN_FLOODPLAIN", (int32_t)TERRAIN_FLOODPLAIN);
+        addConstant(*this, "TERRAIN_MEADOW", (int32_t)TERRAIN_MEADOW);
         addConstant(*this, "TERRAIN_IMPASSABLE_HIPPO", (int32_t)TERRAIN_IMPASSABLE_HIPPO);
         addConstant(*this, "TERRAIN_IMPASSABLE_OSTRICH", (int32_t)TERRAIN_IMPASSABLE_OSTRICH);
 
@@ -1509,6 +1604,9 @@ public:
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_runtime_data)>(*this, lib, "runtime_data",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_runtime_data")
           ->args({"f"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::building_runtime_data)>(*this, lib, "runtime_data",
+          SideEffects::modifyArgumentAndExternal, "das_city_bindings::building_runtime_data")
+          ->args({"b"});
         addExtern<DAS_BIND_FUN(das_city_bindings::herd_layout_offset)>(*this, lib, "herd_layout_offset",
           SideEffects::accessExternal, "das_city_bindings::herd_layout_offset")
           ->args({"index"});
@@ -1581,6 +1679,7 @@ public:
         das_bind_config(*this, lib);
         das_bind_city_state(*this, lib);
         das_bind_buildings(*this, lib);
+        das_bind_overlays(*this, lib);
         das_bind_console(*this, lib);
         das_bind_gatherers(*this, lib);
         das_bind_civic(*this, lib);
@@ -1589,6 +1688,21 @@ public:
         das_bind_farms(*this, lib);
         das_bind_roads(*this, lib);
         das_bind_walkers(*this, lib);
+        das_bind_animals(*this, lib);
+        das_bind_placement(*this, lib);
+        das_bind_services(*this, lib);
+        das_bind_monuments(*this, lib);
+        das_bind_windows(*this, lib);
+        das_bind_building_info(*this, lib);
+        das_bind_figure_info(*this, lib);
+        das_bind_controls(*this, lib);
+        das_bind_advisors(*this, lib);
+        das_bind_menus(*this, lib);
+        das_bind_empire(*this, lib);
+        das_bind_hud(*this, lib);
+        das_bind_government(*this, lib);
+        das_bind_orders(*this, lib);
+        das_bind_hooks(*this);
     }
 };
 

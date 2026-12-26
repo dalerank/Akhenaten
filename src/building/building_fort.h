@@ -3,24 +3,12 @@
 #include "building/building.h"
 #include "figure/formation.h"
 
-struct building_fort_ghost {
-    svector<vec2i, 4> main_view_offset;
-    svector<vec2i, 4> ground_view_offset;
-    svector<vec2i, 32> ground_check_offset;
-};
-ANK_CONFIG_STRUCT(building_fort_ghost,
-    main_view_offset, ground_view_offset, ground_check_offset)
-
 class building_fort : public building_impl {
 public:
     using inherited = building_impl;
 
     building_fort(building &b) : building_impl(b) {}
     virtual building_fort *dcast_fort() override { return this; }
-
-    struct base_params {
-        building_fort_ghost ghost;
-    };
 
     struct runtime_data_t {
         building_id ground;
@@ -56,26 +44,14 @@ public:
 class building_fort_charioteers : public building_fort {
 public:
     BUILDING_METAINFO(BUILDING_FORT_CHARIOTEERS, building_fort_charioteers, building_fort)
-
-    struct static_params : public base_params, public building_static_params {
-    } BUILDING_STATIC_DATA_T;
 };
-ANK_CONFIG_STRUCT(building_fort_charioteers::static_params, ghost)
 
 class building_fort_archers : public building_fort {
 public:
     BUILDING_METAINFO(BUILDING_FORT_ARCHERS, building_fort_archers, building_fort)
-
-    struct static_params : public base_params, public building_static_params {
-    } BUILDING_STATIC_DATA_T;
 };
-ANK_CONFIG_STRUCT(building_fort_archers::static_params, ghost)
 
 class building_fort_infantry : public building_fort {
 public:
     BUILDING_METAINFO(BUILDING_FORT_INFANTRY, building_fort_infantry, building_fort)
-
-    struct static_params : public base_params, public building_static_params {
-    } BUILDING_STATIC_DATA_T;
 };
-ANK_CONFIG_STRUCT(building_fort_infantry::static_params, ghost)

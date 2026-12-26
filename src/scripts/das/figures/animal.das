@@ -31,6 +31,20 @@ struct Animal {
         return destination.valid ? destination : (home.valid ? home : f.tile)
     }
 
+    function keep_tile_direction() {
+        f.direction = f.previous_tile_direction
+    }
+
+    function go_to(tile : Tile) {
+        f.set_destination(tile)
+        f.route_remove()
+    }
+
+    function wait_is_over() : bool {
+        f.wait_ticks = int16(int(f.wait_ticks) - 1)
+        return int(f.wait_ticks) <= 0
+    }
+
     function create() {
     }
 

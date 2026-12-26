@@ -84,8 +84,8 @@ xstring ui::message_dialog_base::section() const {
     return config_name;
 }
 
-void ui::message_dialog_base::archive_load(archive arch) {
-    autoconfig_window::archive_load(arch);
+void ui::message_dialog_base::setup(const ui::window_params& p) {
+    autoconfig_window::setup(p);
     defer_relayout = true;
     stack_group = "window_message_dialog";
 }
@@ -365,7 +365,7 @@ void ui::message_dialog_base::eventmsg_template_combine(pcstr template_ptr, T& b
       {"[greeting]", (pcstr)localization().get_string(32, 11 + scenario().campaign_scenario_id)},
       {"[player_name]", city_player_name()}, {"[reason_phrase]", phrase_text.c_str()},
       {"[city_name]", (pcstr)localization().get_string(195, city_name_id)},
-      {"[a_foreign_army]", invasions().get_prop((e_enemy_type)msg.sender_faction).army_title},
+      {"[a_foreign_army]", (pcstr)localization().get_string(37, invasions().get_prop(scenario().enemy_id).army_title)},
       {"[amount]", amount.c_str()}, {"[amount_granted]", ""}, // TODO
       {"[item]",
         (pcstr)localization().get_string(23, 54 + (phrase_modifier ? msg.req_resource_past : msg.req_resource))},

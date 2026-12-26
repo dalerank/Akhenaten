@@ -52,7 +52,7 @@ function run_test() {
     __log_info_native('[test:432] enemy warship launch (OG invasion_start_sea)')
 
     test432_session()
-    if (!test432_invade(ENEMY_4_HITTITE, 16, 3)) {
+    if (!test432_invade(ENEMY_2_HITTITE, 16, 3)) {
         return test432_fail('sea invasion of 16 with 3 warships did not start')
     }
     var ships = test432_ships(FIGURE_ENEMY_HITTITE_WAR_SHIP)
@@ -70,7 +70,7 @@ function run_test() {
     __log_marker('warship_launch_stagger_ok')
 
     test432_session()
-    if (!test432_invade(ENEMY_4_HITTITE, 0, 2)) {
+    if (!test432_invade(ENEMY_2_HITTITE, 0, 2)) {
         return test432_fail('sea invasion of 0 soldiers with 2 warships did not start')
     }
     ships = test432_ships(FIGURE_ENEMY_HITTITE_WAR_SHIP)
@@ -80,7 +80,7 @@ function run_test() {
     __log_marker('warship_launch_no_soldiers_ok')
 
     var p = test432_session()
-    if (!test432_invade(ENEMY_3_EGYPTIAN, 0, 2)) {
+    if (!test432_invade(ENEMY_12_EGYPTIAN, 0, 2)) {
         return test432_fail('egyptian sea invasion did not start')
     }
     var egypt = test432_ships(FIGURE_ENEMY_EGYPTIAN_WARSHIP)

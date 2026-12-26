@@ -28,7 +28,6 @@ import localization_base_en
 import localization_en
 import eventmsg_en
 import buildings
-import overlays
 import images
 import population
 import health
@@ -53,7 +52,6 @@ import figure_names_en
 import music
 import speech
 import invasions
-import enemies
 import sentiment
 import empire
 import empire_city_prototype

@@ -7,6 +7,7 @@ int attack_is_same_direction(int dir1, int dir2);
 
 int figure_combat_get_target_for_soldier(tile2i tile, int max_distance);
 int figure_combat_get_target_for_enemy(tile2i tile);
+int figure_combat_get_target_for_hyena(tile2i tile, int max_distance);
 
 int figure_combat_get_missile_target_for_soldier(figure* shooter, int max_distance, tile2i* tile);
 

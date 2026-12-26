@@ -144,6 +144,42 @@ void building_house::update_count() const {
     city_building_stats().increase_count(type(), house_population() > 0);
 }
 
+uint8_t& building_house::coverage(e_house_coverage kind) {
+    auto& d = runtime_data();
+    switch (kind) {
+    case HOUSE_COVERAGE_BOOTH_JUGGLER:
+        return d.booth_juggler;
+    case HOUSE_COVERAGE_BANDSTAND_JUGGLER:
+        return d.bandstand_juggler;
+    case HOUSE_COVERAGE_BANDSTAND_MUSICIAN:
+        return d.bandstand_musician;
+    case HOUSE_COVERAGE_PAVILION_MUSICIAN:
+        return d.pavillion_musician;
+    case HOUSE_COVERAGE_PAVILION_DANCER:
+        return d.pavillion_dancer;
+    case HOUSE_COVERAGE_SENET_PLAYER:
+        return d.senet_player;
+    case HOUSE_COVERAGE_MAGISTRATE:
+        return d.magistrate;
+    case HOUSE_COVERAGE_SCHOOL:
+        return d.school;
+    case HOUSE_COVERAGE_LIBRARY:
+        return d.library;
+    case HOUSE_COVERAGE_ACADEMY:
+        return d.academy;
+    case HOUSE_COVERAGE_APOTHECARY:
+        return d.apothecary;
+    case HOUSE_COVERAGE_MORTUARY:
+        return d.mortuary;
+    case HOUSE_COVERAGE_PHYSICIAN:
+        return d.physician;
+    case HOUSE_COVERAGE_BAZAAR:
+        return d.bazaar_access;
+    default:
+        return d.water_supply;
+    }
+}
+
 void building_house::bind_dynamic(io_buffer* iob) {
     auto &d = runtime_data();
 

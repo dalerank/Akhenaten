@@ -9,8 +9,7 @@ struct figure_info_window : public common_info_window {
 
     svector<e_figure_type, 16> related_figures;
 
-    using widget::archive_load;
-    virtual void archive_load(archive arch) override;
+    virtual void setup(const ui::window_params& p) override;
 
     virtual void window_info_foreground(object_info &c) override;
 

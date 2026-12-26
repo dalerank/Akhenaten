@@ -71,6 +71,10 @@ mission_briefing_window {
     }
 }
 
+function mission_briefing_review(scenario_id) {
+    mission_briefing_show(scenario_id, true)
+}
+
 [event=event_mission_briefing_show_after_load]
 function mission_briefing_on_show_after_load(ev) {
     mission_briefing_show(ev.scenario_id, false)
@@ -78,7 +82,7 @@ function mission_briefing_on_show_after_load(ev) {
 
 [es=(mission_briefing_window, start_mission)]
 function mission_briefing_window_on_start_mission(window) {
-    game_mission_options_locked = true
+    game.mission_options_locked = true
     __game_sound.speech_stop()
     __game_sound.music_update(1)
     ui.window_city_show()
@@ -123,7 +127,7 @@ function mission_briefing_window_on_inc_diff(window) {
 
 [es=(mission_briefing_window, toggle_ironwill)]
 function mission_briefing_window_on_toggle_ironwill(window) {
-    if (game.mission_briefing_is_review || game_mission_options_locked) {
+    if (game.mission_briefing_is_review || game.mission_options_locked) {
         return
     }
     game_features.gameopt_ironwill = !game_features.gameopt_ironwill
@@ -146,10 +150,10 @@ function mission_briefing_window_on_init(window) {
     }
 
     if (!is_review) {
-        game_mission_options_locked = false
+        game.mission_options_locked = false
     }
 
-    var can_edit_options = !is_review && !game_mission_options_locked
+    var can_edit_options = !is_review && !game.mission_options_locked
     window.dec_difficulty.enabled = can_edit_options
     window.inc_difficulty.enabled = can_edit_options
     window.ironwill_check.enabled = true

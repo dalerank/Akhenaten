@@ -153,19 +153,23 @@ void building_royal_tomb::static_params::rebuild_construction(e_building_type ty
     }
 }
 
-void building_small_royal_tomb::static_params::archive_load(archive) {
+void building_small_royal_tomb::static_params::script_loaded() {
+    building_static_params::script_loaded();
     rebuild_construction(BUILDING_SMALL_ROYAL_TOMB);
 }
 
-void building_medium_royal_tomb::static_params::archive_load(archive) {
+void building_medium_royal_tomb::static_params::script_loaded() {
+    building_static_params::script_loaded();
     rebuild_construction(BUILDING_MEDIUM_ROYAL_TOMB);
 }
 
-void building_large_royal_tomb::static_params::archive_load(archive) {
+void building_large_royal_tomb::static_params::script_loaded() {
+    building_static_params::script_loaded();
     rebuild_construction(BUILDING_LARGE_ROYAL_TOMB);
 }
 
-void building_grand_royal_tomb::static_params::archive_load(archive) {
+void building_grand_royal_tomb::static_params::script_loaded() {
+    building_static_params::script_loaded();
     rebuild_construction(BUILDING_GRAND_ROYAL_TOMB);
 }
 

@@ -92,9 +92,6 @@ public:
     ALLOW_SMART_CAST_FIGURE_I(trade_ship)
     ALLOW_SMART_CAST_FIGURE_I(sled)
     ALLOW_SMART_CAST_FIGURE_I(sled_puller)
-    ALLOW_SMART_CAST_FIGURE_I(musician)
-    ALLOW_SMART_CAST_FIGURE_I(dancer)
-    ALLOW_SMART_CAST_FIGURE_I(labor_seeker)
     ALLOW_SMART_CAST_FIGURE_I(worker)
     ALLOW_SMART_CAST_FIGURE_I(soldier)
     ALLOW_SMART_CAST_FIGURE_I(enemy)
@@ -117,10 +114,7 @@ public:
     ALLOW_SMART_CAST_FIGURE_I(fireman)
     ALLOW_SMART_CAST_FIGURE_I(festival_priest)
     ALLOW_SMART_CAST_FIGURE_I(priest)
-    ALLOW_SMART_CAST_FIGURE_I(antelope)
-    ALLOW_SMART_CAST_FIGURE_I(hyena)
     ALLOW_SMART_CAST_FIGURE_I(animal)
-    ALLOW_SMART_CAST_FIGURE_I(predator)
     ALLOW_SMART_CAST_FIGURE_I(ballista)
     ALLOW_SMART_CAST_FIGURE_I(market_buyer)
     ALLOW_SMART_CAST_FIGURE_I(bricklayer)
@@ -205,9 +199,6 @@ GENERATE_SMART_CAST_FIGURE(storageyard_cart)
 GENERATE_SMART_CAST_FIGURE(trade_ship)
 GENERATE_SMART_CAST_FIGURE(sled)
 GENERATE_SMART_CAST_FIGURE(sled_puller)
-GENERATE_SMART_CAST_FIGURE(musician)
-GENERATE_SMART_CAST_FIGURE(dancer)
-GENERATE_SMART_CAST_FIGURE(labor_seeker)
 GENERATE_SMART_CAST_FIGURE(worker)
 GENERATE_SMART_CAST_FIGURE(fishing_boat)
 GENERATE_SMART_CAST_FIGURE(ferry_boat)
@@ -227,10 +218,7 @@ GENERATE_SMART_CAST_FIGURE(enemy_transport)
 GENERATE_SMART_CAST_FIGURE(missile)
 GENERATE_SMART_CAST_FIGURE(fireman)
 GENERATE_SMART_CAST_FIGURE(festival_priest)
-GENERATE_SMART_CAST_FIGURE(antelope)
-GENERATE_SMART_CAST_FIGURE(hyena)
 GENERATE_SMART_CAST_FIGURE(animal)
-GENERATE_SMART_CAST_FIGURE(predator)
 GENERATE_SMART_CAST_FIGURE(ballista)
 GENERATE_SMART_CAST_FIGURE(market_buyer)
 GENERATE_SMART_CAST_FIGURE(bricklayer)
@@ -270,7 +258,12 @@ struct model_t {
 
         figure_static_params::set(TYPE, static_params());
         figure_static_params::config_model(TYPE)
-          = {config_reflect::reflect<typename T::static_params>::template info<>(), &read_script_params};
+          = {config_reflect::reflect<typename T::static_params>::template info<>(), &read_script_params, base_offset()};
+    }
+
+    static uint32_t base_offset() {
+        const figure_static_params& base = static_params();
+        return uint32_t((const uint8_t*)&base - (const uint8_t*)&static_params());
     }
 
     static const figure_static_params* read_script_params() {

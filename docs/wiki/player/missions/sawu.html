@@ -81,7 +81,7 @@
         <strong>Names:</strong> briefing title is <em>Mersa Gawasis</em> / <em>Punt</em>; JS / wiki / history use <em>Sawu</em> / <em>Pwenet</em>. History popup is <code>message_history_sawu</code> (229).
         <br/><strong>Monuments 21:</strong> Mausoleum (5) + Small mudbrick (4) → <code>trunc(6.32·√9+0.5)=19</code>;
         burial linen 16/16 + papyrus 16/16 add 2 → <code>trunc(6.32·√11+0.5)=21</code> = pak 21.
-        <br/><strong>Enemy:</strong> scenario enemy is <code>ENEMY_7_LIBIAN</code> — timed beduin and “enemy” waves share Libyan sprites; favour uses Egyptian. Sea inv <code>[74,16]</code> packed loc2 → <code>via_sea</code> (E3c); OOB navy → sea0.
+        <br/><strong>Enemy:</strong> scenario enemy is <code>ENEMY_7_CANAANITE</code> for the “enemy” waves; the beduin waves are <code>ENEMY_13_BEDOUIN</code>; favour uses Egyptian. Sea inv <code>[74,16]</code> packed loc2 → <code>via_sea</code> (E3c); OOB navy → sea0.
       </div>
 
       <h2 id="objectives">Objectives</h2>
@@ -95,7 +95,7 @@
       </ul>
 
       <h2 id="events">Scripted events (summary)</h2>
-      <p>Weapons for Kebet; linen for Itjtawy; pottery unlocks <strong>Buhen</strong> sea route (pak goods empty). Recurring <strong>troops</strong> and henna asks support sibling <strong>Iken</strong> (henna → NEW_TRADE Kerma, also empty goods). Beer festival asks from Jericho. Gold-mine collapse and clay-pit flood once. Timed Libyan raids; beduin recurring every <strong>8 months</strong> from y30; enemy recurring <strong>yearly</strong> from y45m4 (pak <code>months_initial</code>); favour Egyptian army ×40→×40→×40 (land points rolled 1–8 → 3 → 8). It is the OG kingdom army: when the kingdom rating falls to <strong>0</strong>, the engine sends the first favour invasion — announcement and reminders first, the attack 6 months later; chained waves follow as soon as the previous wave attacks. It is called off if the rating climbs back to <strong>15</strong> before it attacks, and can come again 12 months later while the rating stays at 0. Refuse of early weapons / troops can fire a Kerma-fell → Iken weapons×17 chain.</p>
+      <p>Weapons for Kebet; linen for Itjtawy; pottery unlocks <strong>Buhen</strong> sea route (pak goods empty). Recurring <strong>troops</strong> and henna asks support sibling <strong>Iken</strong> (henna → NEW_TRADE Kerma, also empty goods). Beer festival asks from Jericho. Gold-mine collapse and clay-pit flood once. Timed Canaanite raids; beduin recurring every <strong>8 months</strong> from y30; enemy recurring <strong>yearly</strong> from y45m4 (pak <code>months_initial</code>); favour Egyptian army ×40→×40→×40 (land points rolled 1–8 → 3 → 8). It is the OG kingdom army: when the kingdom rating falls to <strong>0</strong>, the engine sends the first favour invasion — announcement and reminders first, the attack 6 months later; chained waves follow as soon as the previous wave attacks. It is called off if the rating climbs back to <strong>15</strong> before it attacks, and can come again 12 months later while the rating stays at 0. Refuse of early weapons / troops can fire a Kerma-fell → Iken weapons×17 chain.</p>
 
       <div class="dev-section">
         <h2 id="dev">Developer reference</h2>
@@ -103,9 +103,9 @@
           <summary>Mission script</summary>
           <div class="details-body">
             <p><span class="file-ref">src/scripts/mission/m_029_sawu.js</span> · import in <span class="file-ref">src/scripts/missions.js</span></p>
-            <p>Sea raids carry the OG warship count (pak <code>phrase_var</code>) as <code>warships</code>: Libyan i=24 ×5, i=26 ×8, recurring i=28 ×9 &mdash; 2 warships each (loc 9 &rarr; sea[0]). <code>mission29_libyan_raid</code>.</p>
+            <p>Sea raids carry the OG warship count (pak <code>phrase_var</code>) as <code>warships</code>: Canaanite i=24 ×5, i=26 ×8, recurring i=28 ×9 &mdash; 2 warships each (loc 9 &rarr; sea[0]). <code>mission29_raid_list</code>.</p>
             <p>Favour army: <code>events[]</code> pak i=32→33→34 (<code>EVENT_TRIGGER_BY_FAVOUR</code> master, <code>ONLY_VIA_EVENT</code> chain), sent by <code>event_manager_t::update_kingdom_favour</code> (OG <code>city/kingdom.c</code> <code>city_emperor_update</code>); no mission JS.</p>
-            <p>Empire id <strong>1</strong> (pak). Map <span class="file-ref">data/maps/m_029_sawu.map</span>. Rank 10. Scenario enemy <code>ENEMY_7_LIBIAN</code>; favour <code>ENEMY_3_EGYPTIAN</code>. Dump 2026-07-27.</p>
+            <p>Empire id <strong>1</strong> (pak). Map <span class="file-ref">data/maps/m_029_sawu.map</span>. Rank 10. Scenario enemy <code>ENEMY_7_CANAANITE</code>; favour <code>ENEMY_12_EGYPTIAN</code>. Dump 2026-07-27.</p>
             <p><code>choice[]</code> → Heh/Bubastis (g144 61/62/63). SKIP: empty map_obj idx=11; orphan MESSAGE i=14/20/29–31; orphan routes 20–22. Sea inv <code>[74,16]</code> packed loc2 → <code>via_sea</code> (E3c).</p>
             <p>Raids: <code>mission29_raid_list</code> runs through <code>mission_raids_month</code> (<span class="file-ref">src/scripts/missions.js</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months_initial</code> months later, the point rolled from the event&rsquo;s <code>location_fields</code>, its <code>on_completed</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=23 ×9 announced y4m10 &rarr; attacks y5m6 · i=24 ×5 with 2 warships announced y12m0 &rarr; attacks y13m0 · i=25 ×8 announced y20m0 &rarr; attacks y20m8 · i=26 ×8 with 2 warships announced y23m11 &rarr; attacks y24m11 · i=27 ×9 announced y30m0 &rarr; attacks y30m8, recurring · i=28 ×9 with 2 warships announced y45m4 &rarr; attacks y46m4, recurring.</p>
           </div>

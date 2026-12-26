@@ -46,7 +46,7 @@ function run_test() {
     }
     __test_monument_set_phase(complex, -1)
     test_monument_slots([BUILDING_STEPPED_PYRAMID_COMPLEX, BUILDING_SMALL_STEPPED_PYRAMID])
-    city_update_monthly_monument_rating({})
+    __city_ratings_set_monument(__das_call("monument_rating"))
     var alone = city.rating.monument | 0
     // OG stepped complex weight 36: trunc(6.32*sqrt(36)+0.5)=38
     if (alone != 38) {
@@ -63,7 +63,7 @@ function run_test() {
     }
     __test_monument_set_phase(small, -1)
     test_monument_slots([BUILDING_STEPPED_PYRAMID_COMPLEX, BUILDING_SMALL_STEPPED_PYRAMID])
-    city_update_monthly_monument_rating({})
+    __city_ratings_set_monument(__das_call("monument_rating"))
     var rating = city.rating.monument | 0
     if (rating != 39) {
         __log_info_native('[test:016] both want 39 got ' + rating)

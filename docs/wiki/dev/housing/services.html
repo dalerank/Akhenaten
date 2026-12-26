@@ -82,18 +82,12 @@
 </pre>
 
       <h2 id="walker-registration">Walker Registration</h2>
-      <p>Service figures inherit from <code>figure_service_walker</code> (or a similar base). During their movement tick they call <code>provide_service()</code>, which scans the tiles within range and stamps the relevant flag on each house found:</p>
+      <p>Service figures are das structs over <code>ServiceWalker</code> (<code>src/scripts/das/figures/service_walker.das</code>). During their movement tick the engine calls their <code>provide_service()</code> hook, which scans the tiles within range and stamps the relevant flag on each house found:</p>
       <pre class="wiki-code">
-// Example: scribal school teacher (src/figure/service.cpp)
-void figure_teacher::provide_service() {
-    int range = 2;  // tiles
-    for each tile within range of current position:
-        building* b = map_building_at(tile);
-        if (auto* house = b->dcast_house()) {
-            house->runtime_data().school = MAX_COVERAGE;
-            // MAX_COVERAGE is typically 4 — decay takes 4 months
-            // to reach 0, giving walkers time to re-visit
-        }
+// Example: scribal school teacher (src/scripts/das/figures/teacher_walker.das)
+function provide_service() : int {
+    // stamps MAX_COVERAGE on every inhabited house in the 5x5 tiles around the walker
+    return f.cover_inhabited_houses(HouseCoverage.school)
 }
 </pre>
       <p>The flag value <code>MAX_COVERAGE</code> is not a boolean — it is a counter. <code>decay_services()</code> decrements it each month. A house covered last month still has a positive flag this month, giving the walker a grace window before the flag drops to zero and coverage is lost.</p>

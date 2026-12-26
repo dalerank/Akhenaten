@@ -3,7 +3,6 @@
 
 #include "building/building_artisans_guild.h"
 #include "building/building_bazaar.h"
-#include "building/building_brewery.h"
 #include "building/building_bridge.h"
 #include "building/building_burning_ruin.h"
 #include "building/building_conservatory.h"
@@ -11,25 +10,30 @@
 #include "building/building_ferry.h"
 #include "building/building_fishing_wharf.h"
 #include "building/building_food_mill.h"
+#include "building/building_gatehouse.h"
 #include "building/building_granary.h"
 #include "building/building_guild_carpenters.h"
 #include "building/building_house.h"
 #include "building/building_industry_office.h"
 #include "building/building_irrigation_ditch.h"
-#include "building/building_jewels_workshop.h"
 #include "building/building_ship_bridge.h"
 #include "building/building_shipyard.h"
 #include "building/building_static_params.h"
+#include "building/building_temple_complex.h"
 #include "building/building_water_lift.h"
+#include "building/construction/build_planner.h"
+#include "building/construction/construction_warnings.h"
 #include "city/labor_category.h"
 #include "core/animation.h"
 #include "core/image_groups.h"
 #include "core/log.h"
+#include "das/das_config_calls.h"
 #include "das/das_types.h"
+#include "figure/figure_speech.h"
 #include "figure/figure_static_params.h"
 #include "figure/formation_layout.h"
-#include "figuretype/animal_predator.h"
 #include "figuretype/figure_constable.h"
+#include "figuretype/figure_enemy_warship.h"
 #include "figuretype/figure_festival_priest.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_priest.h"
@@ -37,8 +41,12 @@
 #include "game/difficulty.h"
 #include "game/resource.h"
 #include "graphics/img_flags.h"
+#include "overlays/city_overlay.h"
+#include "scenario/event_phrases.h"
+#include "scenario/scenario_invasion.h"
 
 #include <map>
+#include <set>
 #include <string>
 #include <typeindex>
 
@@ -50,8 +58,7 @@ using month_list = decltype(building_farm::farm_params_t::month_harvest);
 using pick_limits = decltype(building_bazaar::static_params::pick_food_below);
 using figure_type_list = decltype(figure_constable::static_params::chased_animals);
 using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
-using cycle_list = decltype(predator_static_params::move_cycle);
-using raid_type_list = decltype(predator_static_params::raid_non_targets);
+using cycle_list = svector<uint8_t, 4>;
 using temple_type_list = decltype(figure_priest::god_params::temples);
 using look_type_list = decltype(figure_festival_priest::look_t::buildings);
 using celebrant_type_list = decltype(figure_festival_priest::celebrant_group_t::buildings);
@@ -60,9 +67,40 @@ using counts_as_list = decltype(figure_festival_priest::static_params::active_co
 using look_list = decltype(figure_festival_priest::static_params::looks);
 using sled_image_list = decltype(figure_sled::static_params::resource_images);
 using layout_row_list = decltype(formation_layouts_t::rows);
+using army_figure_list = decltype(enemy_properties_t::figure_types);
+using attack_target_list = svector<e_building_type, 100>;
+using invader_warning_list = std::array<e_phrase_message, 5>;
+using speed_cycle_list = decltype(enemy_warship_rules_t::speed_cycles);
+using ram_divisor_list = decltype(enemy_ship_ram_divisor_row_t::own);
+using ram_divisor_row_list = decltype(enemy_warship_rules_t::ram_divisors);
+using speech_file_list = decltype(figure_speech_phrases_t::files);
+using speech_sound_list = decltype(figure_speech_t::sounds);
+using speech_phrase_list = decltype(figure_speech_t::phrases);
+using building_list_8 = decltype(build_planner_auto_cycle::types);
+using building_list_64 = decltype(construction_warnings_t::static_params::road_access_exempt);
+using auto_cycle_list = decltype(planner_auto_cycles_t::cycles);
+using warning_road_area_list = decltype(construction_warnings_t::static_params::road_access_area);
+using warning_requirement_list = decltype(construction_warnings_t::static_params::requires_building);
+using warning_stock_list = decltype(construction_warnings_t::static_params::requires_stock);
+using warning_school_list = decltype(construction_warnings_t::static_params::venue_schools);
+using warning_material_list = decltype(construction_warnings_t::static_params::raw_materials);
+using warning_two_inputs_list = decltype(construction_warnings_t::static_params::two_inputs);
+using warning_finished_good_list = decltype(construction_warnings_t::static_params::finished_goods);
+using gatehouse_part_list = decltype(building_decorative_gatehouse::static_params::parts);
+using gatehouse_view_list = decltype(building_decorative_gatehouse::static_params::views);
+using gatehouse_order_list = decltype(gatehouse_view::order);
+using gatehouse_tower_list = decltype(building_decorative_gatehouse::static_params::towers);
+
+DAS_BASE_BIND_ENUM_FACTORY(e_phrase_message, "PhraseMessage")
+DAS_BASE_BIND_ENUM_CAST(e_phrase_message, "PhraseMessage")
+DAS_BASE_BIND_ENUM_FACTORY(e_pack, "Pack")
+DAS_BASE_BIND_ENUM_CAST(e_pack, "Pack")
+using overlay_walker_list = decltype(city_overlay_params::walkers);
+using overlay_building_list = decltype(city_overlay_params::buildings);
 
 MAKE_TYPE_FACTORY(xstring, xstring);
 MAKE_TYPE_FACTORY(vec2i, vec2i);
+MAKE_TYPE_FACTORY(image_desc, image_desc);
 MAKE_TYPE_FACTORY(int_dcy, int_dcy);
 MAKE_TYPE_FACTORY(int8_dcy, int8_dcy);
 MAKE_TYPE_FACTORY(int16_dcy, int16_dcy);
@@ -74,7 +112,6 @@ MAKE_TYPE_FACTORY(pick_limits, pick_limits);
 MAKE_TYPE_FACTORY(figure_type_list, figure_type_list);
 MAKE_TYPE_FACTORY(corpse_frame_list, corpse_frame_list);
 MAKE_TYPE_FACTORY(cycle_list, cycle_list);
-MAKE_TYPE_FACTORY(raid_type_list, raid_type_list);
 MAKE_TYPE_FACTORY(temple_type_list, temple_type_list);
 MAKE_TYPE_FACTORY(look_type_list, look_type_list);
 MAKE_TYPE_FACTORY(celebrant_type_list, celebrant_type_list);
@@ -83,13 +120,36 @@ MAKE_TYPE_FACTORY(counts_as_list, counts_as_list);
 MAKE_TYPE_FACTORY(look_list, look_list);
 MAKE_TYPE_FACTORY(sled_image_list, sled_image_list);
 MAKE_TYPE_FACTORY(layout_row_list, layout_row_list);
+MAKE_TYPE_FACTORY(army_figure_list, army_figure_list);
+MAKE_TYPE_FACTORY(attack_target_list, attack_target_list);
+MAKE_TYPE_FACTORY(invader_warning_list, invader_warning_list);
+MAKE_TYPE_FACTORY(speed_cycle_list, speed_cycle_list);
+MAKE_TYPE_FACTORY(ram_divisor_list, ram_divisor_list);
+MAKE_TYPE_FACTORY(ram_divisor_row_list, ram_divisor_row_list);
+MAKE_TYPE_FACTORY(speech_file_list, speech_file_list);
+MAKE_TYPE_FACTORY(speech_sound_list, speech_sound_list);
+MAKE_TYPE_FACTORY(speech_phrase_list, speech_phrase_list);
+MAKE_TYPE_FACTORY(building_list_8, building_list_8);
+MAKE_TYPE_FACTORY(building_list_64, building_list_64);
+MAKE_TYPE_FACTORY(auto_cycle_list, auto_cycle_list);
+MAKE_TYPE_FACTORY(warning_road_area_list, warning_road_area_list);
+MAKE_TYPE_FACTORY(warning_requirement_list, warning_requirement_list);
+MAKE_TYPE_FACTORY(warning_stock_list, warning_stock_list);
+MAKE_TYPE_FACTORY(warning_school_list, warning_school_list);
+MAKE_TYPE_FACTORY(warning_material_list, warning_material_list);
+MAKE_TYPE_FACTORY(warning_two_inputs_list, warning_two_inputs_list);
+MAKE_TYPE_FACTORY(warning_finished_good_list, warning_finished_good_list);
+MAKE_TYPE_FACTORY(gatehouse_part_list, gatehouse_part_list);
+MAKE_TYPE_FACTORY(gatehouse_view_list, gatehouse_view_list);
+MAKE_TYPE_FACTORY(gatehouse_order_list, gatehouse_order_list);
+MAKE_TYPE_FACTORY(gatehouse_tower_list, gatehouse_tower_list);
+MAKE_TYPE_FACTORY(overlay_walker_list, overlay_walker_list);
+MAKE_TYPE_FACTORY(overlay_building_list, overlay_building_list);
 MAKE_TYPE_FACTORY(animations_t, animations_t);
 MAKE_TYPE_FACTORY(overlay_anims_t, overlay_anims_t);
 MAKE_TYPE_FACTORY(animation_t, animation_t);
 MAKE_TYPE_FACTORY(building_overlay_anim, building_overlay_anim);
 MAKE_TYPE_FACTORY(building_static_params, building_static_params);
-MAKE_TYPE_FACTORY(building_brewery_static_params, building_brewery::static_params);
-MAKE_TYPE_FACTORY(building_jewels_workshop_static_params, building_jewels_workshop::static_params);
 MAKE_TYPE_FACTORY(model_house, model_house);
 MAKE_TYPE_FACTORY(building_house_house_params_t, building_house::house_params_t);
 MAKE_TYPE_FACTORY(figure_sounds_t, figure_sounds_t);
@@ -110,6 +170,9 @@ MAKE_TYPE_FACTORY(building_water_lift_static_params, building_water_lift::static
 MAKE_TYPE_FACTORY(building_carpenters_guild_static_params, building_carpenters_guild::static_params);
 MAKE_TYPE_FACTORY(building_artisans_guild_static_params, building_artisans_guild::static_params);
 MAKE_TYPE_FACTORY(building_burning_ruin_static_params, building_burning_ruin::static_params);
+MAKE_TYPE_FACTORY(building_temple_complex_osiris_static_params, building_temple_complex_osiris::static_params);
+MAKE_TYPE_FACTORY(building_temple_complex_bast_static_params, building_temple_complex_bast::static_params);
+MAKE_TYPE_FACTORY(building_decorative_gatehouse_static_params, building_decorative_gatehouse::static_params);
 MAKE_TYPE_FACTORY(figure_priest_static_params, figure_priest::static_params);
 MAKE_TYPE_FACTORY(figure_priest_god_params, figure_priest::god_params);
 MAKE_TYPE_FACTORY(figure_festival_priest_celebrant_group_t, figure_festival_priest::celebrant_group_t);
@@ -117,6 +180,21 @@ MAKE_TYPE_FACTORY(figure_festival_priest_counts_as_t, figure_festival_priest::co
 MAKE_TYPE_FACTORY(figure_festival_priest_look_t, figure_festival_priest::look_t);
 MAKE_TYPE_FACTORY(figure_sled_resource_image_t, figure_sled::resource_image_t);
 MAKE_TYPE_FACTORY(formation_layout_row, formation_layout_row);
+MAKE_TYPE_FACTORY(enemy_ship_speed_cycle_t, enemy_ship_speed_cycle_t);
+MAKE_TYPE_FACTORY(enemy_ship_ram_divisor_row_t, enemy_ship_ram_divisor_row_t);
+MAKE_TYPE_FACTORY(figure_speech_sound_t, figure_speech_sound_t);
+MAKE_TYPE_FACTORY(figure_speech_phrases_t, figure_speech_phrases_t);
+MAKE_TYPE_FACTORY(build_planner_auto_cycle, build_planner_auto_cycle);
+MAKE_TYPE_FACTORY(construction_warning_road_area, construction_warning_road_area);
+MAKE_TYPE_FACTORY(construction_warning_requirement, construction_warning_requirement);
+MAKE_TYPE_FACTORY(construction_warning_stock, construction_warning_stock);
+MAKE_TYPE_FACTORY(construction_warning_school, construction_warning_school);
+MAKE_TYPE_FACTORY(construction_warning_material, construction_warning_material);
+MAKE_TYPE_FACTORY(construction_warning_two_inputs, construction_warning_two_inputs);
+MAKE_TYPE_FACTORY(construction_warning_finished_good, construction_warning_finished_good);
+MAKE_TYPE_FACTORY(gatehouse_part, gatehouse_part);
+MAKE_TYPE_FACTORY(gatehouse_view, gatehouse_view);
+MAKE_TYPE_FACTORY(gatehouse_tower, gatehouse_tower);
 
 namespace {
 
@@ -209,8 +287,24 @@ namespace {
             }
         }
 
+        static void image_set(image_desc& image, e_pack pack, int32_t id, int32_t offset) {
+            image = image_desc{(int16_t)pack, (int16_t)id, (int16_t)offset};
+        }
         static void pick_limits_set(pick_limits& list, int32_t a, int32_t b, int32_t c, int32_t d) {
             list = {(uint16_t)a, (uint16_t)b, (uint16_t)c, (uint16_t)d};
+        }
+
+        static void speech_file_push(speech_file_list& list, const char* file) {
+            list_push(list, xstring(file ? file : ""));
+        }
+
+        static void army_figures_set(army_figure_list& list, e_figure_type a, e_figure_type b, e_figure_type c) {
+            list = {a, b, c};
+        }
+
+        static void invader_warnings_set(invader_warning_list& list, e_phrase_message a, e_phrase_message b,
+          e_phrase_message c, e_phrase_message d, e_phrase_message e) {
+            list = {a, b, c, d, e};
         }
 
         static void corpse_frames_add(corpse_frame_list& list, int32_t wait_ticks, int32_t frame) {
@@ -265,7 +359,9 @@ namespace das {
 
     struct ConfigStructAnnotation : BasicStructureAnnotation {
         ConfigStructAnnotation(const config_reflect::struct_info& info, const string& name, ModuleLibrary& ml)
-          : BasicStructureAnnotation(name, info.name, &ml), size(info.size), align(info.align) {}
+          : ConfigStructAnnotation(name, info.name, info.size, info.align, ml) {}
+        ConfigStructAnnotation(const string& name, const string& cpp_name, size_t s, size_t a, ModuleLibrary& ml)
+          : BasicStructureAnnotation(name, cpp_name, &ml), size(s), align(a) {}
 
         size_t getSizeOf() const override { return size; }
         size_t getAlignOf() const override { return align; }
@@ -282,6 +378,15 @@ namespace das {
         Vec2iAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("vec2i", ml) {
             addField<DAS_BIND_MANAGED_FIELD(x)>("x", "x");
             addField<DAS_BIND_MANAGED_FIELD(y)>("y", "y");
+        }
+    };
+
+    struct ImageDescAnnotation : ManagedStructureAnnotation<image_desc, false, false> {
+        ImageDescAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("image_desc", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(pack)>("pack", "pack");
+            addField<DAS_BIND_MANAGED_FIELD(id)>("id", "id");
+            addField<DAS_BIND_MANAGED_FIELD(offset)>("offset", "offset");
+            addField<DAS_BIND_MANAGED_FIELD(path)>("path", "path");
         }
     };
 
@@ -347,9 +452,10 @@ namespace das {
         ModuleLibrary& lib;
         std::map<string, ConfigStructAnnotation*> structs;
         std::map<std::type_index, TypeAnnotation*> custom;
+        std::set<string> params_names;
 
         ConfigStructAnnotation* bind(const config_reflect::struct_info* info,
-          const config_reflect::struct_info* base = nullptr) {
+          const config_reflect::struct_info* base = nullptr, uint32_t base_offset = 0) {
             if (!info) {
                 return nullptr;
             }
@@ -359,20 +465,19 @@ namespace das {
             }
             auto* ann = new ConfigStructAnnotation(*info, name, lib);
             structs.emplace(name, ann);
-            for (const config_reflect::struct_info* table : {base, info}) {
-                if (table) {
-                    add_fields(*ann, *table);
-                }
+            if (base) {
+                add_fields(*ann, *base, base_offset);
             }
+            add_fields(*ann, *info);
             module.addAnnotation(ann);
             return ann;
         }
 
-        void add_fields(ConfigStructAnnotation& ann, const config_reflect::struct_info& info) {
+        void add_fields(ConfigStructAnnotation& ann, const config_reflect::struct_info& info, uint32_t offset = 0) {
             for (const config_reflect::field_info& field : info.fields) {
                 TypeDeclPtr type = ann.fields.count(field.name) ? nullptr : field_type(field);
                 if (type) {
-                    ann.addFieldEx(field.name, field.name, field.offset, type);
+                    ann.addFieldEx(field.name, field.name, field.offset + offset, type);
                 }
             }
         }
@@ -381,7 +486,8 @@ namespace das {
             const config_reflect::struct_info* base = config_reflect::reflect<figure_static_params>::info<>();
             bind(base);
             for (int type = FIGURE_NONE + 1; type < FIGURE_MAX; type++) {
-                bind(figure_static_params::config_model((e_figure_type)type).own_params, base);
+                const figure_config_model& model = figure_static_params::config_model((e_figure_type)type);
+                bind(model.own_params, base, model.base_offset);
             }
         }
 
@@ -419,9 +525,59 @@ namespace das {
                 if (auto it = custom.find(std::type_index(*field.custom)); it != custom.end()) {
                     return handle(it->second);
                 }
-                return nullptr;
+                return field.container ? container_type(*field.custom, *field.container) : nullptr;
             }
             return nullptr;
+        }
+
+        TypeDeclPtr container_type(const std::type_info& type, const config_reflect::container_info& container) {
+            const TypeDeclPtr item = field_type(container.item);
+            if (!item) {
+                return nullptr;
+            }
+            auto* ann = new ConfigStructAnnotation(container_name(container, *item), type.name(), container.size,
+              container.align, lib);
+            module.addAnnotation(ann);
+            custom.emplace(std::type_index(type), ann);
+            das_config_call::bind_list(module, ann, container, item);
+            return handle(ann);
+        }
+
+        string container_name(const config_reflect::container_info& container, const TypeDecl& item) const {
+            using namespace config_reflect;
+            string name = item.annotation ? item.annotation->name
+                          : item.enumType ? item.enumType->name
+                                          : das_to_string(item.baseType);
+            name += container.shape == shape_list ? "_list" : container.shape == shape_array ? "_array" : "_map";
+            if (container.capacity) {
+                name += "_" + to_string(container.capacity);
+            }
+            while (module.findAnnotation(name)) {
+                name += "_";
+            }
+            return name;
+        }
+
+        void bind_class_params() {
+            const config_reflect::struct_info* base = config_reflect::reflect<building_static_params>::info<>();
+            const string suffix = "::static_params";
+            const string prefix = "building_";
+            for (int type = BUILDING_NONE + 1; type < BUILDING_MAX; type++) {
+                const building_config_model& model = building_static_params::config_model((e_building_type)type);
+                if (!model.own_params || model.own_params == base) {
+                    continue;
+                }
+                string name = model.own_params->name;
+                if (name.size() <= prefix.size() + suffix.size() || name.compare(0, prefix.size(), prefix) != 0
+                    || name.compare(name.size() - suffix.size(), suffix.size(), suffix) != 0) {
+                    continue;
+                }
+                name = name.substr(prefix.size(), name.size() - prefix.size() - suffix.size());
+                if (params_names.insert(name).second) {
+                    das_config_call::bind_params(module, name, handle(bind(base)), bind(model.own_params),
+                      model.own_params, const_cast<void*>(model.values));
+                }
+            }
         }
 
         static TypeDeclPtr handle(TypeAnnotation* ann) {
@@ -494,7 +650,7 @@ namespace das {
                 err = "config_table: no table " + func->name;
                 return false;
             }
-            const string type_name = das_config_type_name(table->type()->name);
+            const string& type_name = types[table->name];
             if (!is_table_signature(*func, type_name)) {
                 err = "config_table: " + func->name + " must be (var t : " + type_name + ") : void";
                 return false;
@@ -520,10 +676,13 @@ namespace das {
             return type && type->baseType == Type::tHandle && !type->constant && type->annotation
                    && type->annotation->name == type_name;
         }
+
+        std::map<string, string> types;
     };
 
     template <typename T>
     static void add_class_params(ConfigTypes& types, const char* name) {
+        types.params_names.insert(name);
         types.bind(config_reflect::reflect<typename T::static_params>::template info<>());
         addExtern<DAS_BIND_FUN(das_config_bindings::class_params<T>), SimNode_ExtFuncCallRef>(types.module, types.lib,
           name, SideEffects::modifyArgument, "das_config_bindings::class_params")
@@ -544,8 +703,10 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     using namespace das;
 
     ConfigTypes types{module, lib};
+    types.custom.emplace(std::type_index(typeid(tile2i)), (TypeAnnotation*)module.findAnnotation("Tile"));
     types.add_custom<xstring, XStringAnnotation>();
     types.add_custom<vec2i, Vec2iAnnotation>();
+    types.add_custom<image_desc, ImageDescAnnotation>();
     types.add_custom<int_dcy, IntDcyAnnotation>();
     types.add_custom<int8_dcy, Int8DcyAnnotation>();
     types.add_custom<int16_dcy, Int16DcyAnnotation>();
@@ -557,7 +718,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_custom<figure_type_list, FigureTypeListAnnotation>();
     types.add_custom<corpse_frame_list, CorpseFrameListAnnotation>();
     types.add_list<cycle_list>("cycle_list");
-    types.add_list<raid_type_list>("raid_type_list");
     types.add_list<temple_type_list>("temple_type_list");
     types.add_list<look_type_list>("look_type_list");
     types.add_list<celebrant_type_list>("celebrant_type_list");
@@ -566,6 +726,31 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_list<look_list>("look_list");
     types.add_list<sled_image_list>("sled_image_list");
     types.add_list<layout_row_list>("layout_row_list");
+    types.add_list<army_figure_list>("army_figure_list");
+    types.add_list<attack_target_list>("attack_target_list");
+    types.add_list<invader_warning_list>("invader_warning_list");
+    types.add_list<speed_cycle_list>("speed_cycle_list");
+    types.add_list<ram_divisor_list>("ram_divisor_list");
+    types.add_list<ram_divisor_row_list>("ram_divisor_row_list");
+    types.add_list<speech_file_list>("speech_file_list");
+    types.add_list<speech_sound_list>("speech_sound_list");
+    types.add_list<speech_phrase_list>("speech_phrase_list");
+    types.add_list<building_list_8>("building_list_8");
+    types.add_list<building_list_64>("building_list_64");
+    types.add_list<auto_cycle_list>("auto_cycle_list");
+    types.add_list<warning_road_area_list>("warning_road_area_list");
+    types.add_list<warning_requirement_list>("warning_requirement_list");
+    types.add_list<warning_stock_list>("warning_stock_list");
+    types.add_list<warning_school_list>("warning_school_list");
+    types.add_list<warning_material_list>("warning_material_list");
+    types.add_list<warning_two_inputs_list>("warning_two_inputs_list");
+    types.add_list<warning_finished_good_list>("warning_finished_good_list");
+    types.add_list<gatehouse_part_list>("gatehouse_part_list");
+    types.add_list<gatehouse_view_list>("gatehouse_view_list");
+    types.add_list<gatehouse_order_list>("gatehouse_order_list");
+    types.add_list<gatehouse_tower_list>("gatehouse_tower_list");
+    types.add_list<overlay_walker_list>("overlay_walker_list");
+    types.add_list<overlay_building_list>("overlay_building_list");
     types.add_custom<animations_t, AnimationsAnnotation>();
     types.add_custom<overlay_anims_t, OverlayAnimsAnnotation>();
     types.add_custom<figure_sounds_t, FigureSoundsAnnotation>();
@@ -573,23 +758,13 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.bind(config_reflect::reflect<animation_t>::info<>())
       ->addFieldEx(loop.name, loop.name, loop.offset, types.field_type(loop));
     types.bind(config_reflect::reflect<building_overlay_anim>::info<>());
-    types.bind(config_reflect::reflect<building_static_params>::info<>());
-    types.bind(config_reflect::reflect<building_brewery::static_params>::info<>());
-    types.bind(config_reflect::reflect<building_jewels_workshop::static_params>::info<>());
+    const auto terrain = config_reflect::field<building_static_params>("guild_worker_terrain",
+      &building_static_params::guild_worker_terrain);
+    types.bind(config_reflect::reflect<building_static_params>::info<>())
+      ->addFieldEx(terrain.name, terrain.name, terrain.offset, types.field_type(terrain));
     types.bind(config_reflect::reflect<building_house::house_params_t>::info<>());
 
-    addExtern<DAS_BIND_FUN(das_config_bindings::class_params<building_brewery>), SimNode_ExtFuncCallRef>(module, lib,
-      "brewery", SideEffects::modifyArgument, "das_config_bindings::class_params<building_brewery>")
-      ->args({"p"});
-    addExtern<DAS_BIND_FUN(das_config_bindings::class_params<building_jewels_workshop>), SimNode_ExtFuncCallRef>(module,
-      lib, "jewels_workshop", SideEffects::modifyArgument,
-      "das_config_bindings::class_params<building_jewels_workshop>")
-      ->args({"p"});
-    types.bind(config_reflect::reflect<building_conservatory::static_params>::info<>());
-
-    addExtern<DAS_BIND_FUN(das_config_bindings::class_params<building_conservatory>), SimNode_ExtFuncCallRef>(module,
-      lib, "conservatory", SideEffects::modifyArgument, "das_config_bindings::class_params<building_conservatory>")
-      ->args({"p"});
+    add_class_params<building_conservatory>(types, "conservatory");
     addExtern<DAS_BIND_FUN(das_config_bindings::animation_set_internal_offset)>(module, lib, "set_internal_offset",
       SideEffects::modifyArgument, "das_config_bindings::animation_set_internal_offset")
       ->args({"anim", "value"});
@@ -609,25 +784,61 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_class_params<building_carpenters_guild>(types, "carpenters_guild");
     add_class_params<building_artisans_guild>(types, "artisans_guild");
     add_class_params<building_burning_ruin>(types, "burning_ruin");
+    add_class_params<building_temple_complex_osiris>(types, "temple_complex");
+    add_class_params<building_temple_complex_bast>(types, "temple_complex_bast");
+    add_class_params<building_decorative_gatehouse>(types, "decorative_gatehouse");
+    types.bind_class_params();
 
     types.bind(config_reflect::reflect<figure_sound_t>::info<>());
     types.bind_figures();
     types.bind(config_reflect::reflect<figure_priest::god_params>::info<>());
+    types.bind(config_reflect::reflect<city_overlay_params>::info<>());
+    auto* table_types = new ConfigTableAnnotation();
     for (const das_config_table* table = das_config_table::tail; table; table = table->next) {
-        types.bind(table->type());
+        table_types->types[table->name] = types.field_type(table->type())->annotation->name;
     }
-    module.addAnnotation(new ConfigTableAnnotation());
+    module.addAnnotation(table_types);
     add_rows<celebrant_group_list>(types);
     add_rows<counts_as_list>(types);
     add_rows<look_list>(types);
     add_rows<sled_image_list>(types);
     add_rows<layout_row_list>(types);
+    add_rows<speed_cycle_list>(types);
+    add_rows<ram_divisor_row_list>(types);
+    add_rows<speech_sound_list>(types);
+    add_rows<speech_phrase_list>(types);
+    add_rows<auto_cycle_list>(types);
+    add_rows<warning_road_area_list>(types);
+    add_rows<warning_requirement_list>(types);
+    add_rows<warning_stock_list>(types);
+    add_rows<warning_school_list>(types);
+    add_rows<warning_material_list>(types);
+    add_rows<warning_two_inputs_list>(types);
+    add_rows<warning_finished_good_list>(types);
+    add_rows<gatehouse_part_list>(types);
+    add_rows<gatehouse_view_list>(types);
+    add_rows<gatehouse_tower_list>(types);
     add_list_push<figure_type_list>(module, lib);
-    add_list_push<raid_type_list>(module, lib);
     add_list_push<temple_type_list>(module, lib);
     add_list_push<look_type_list>(module, lib);
     add_list_push<celebrant_type_list>(module, lib);
     add_list_push<cycle_list>(module, lib);
+    add_list_push<attack_target_list>(module, lib);
+    add_list_push<ram_divisor_list>(module, lib);
+    add_list_push<building_list_8>(module, lib);
+    add_list_push<building_list_64>(module, lib);
+    add_list_push<gatehouse_order_list>(module, lib);
+    addExtern<DAS_BIND_FUN(das_config_bindings::speech_file_push)>(module, lib, "push", SideEffects::modifyArgument,
+      "das_config_bindings::speech_file_push")
+      ->args({"list", "file"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::army_figures_set)>(module, lib, "set", SideEffects::modifyArgument,
+      "das_config_bindings::army_figures_set")
+      ->args({"list", "a", "b", "c"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::invader_warnings_set)>(module, lib, "set", SideEffects::modifyArgument,
+      "das_config_bindings::invader_warnings_set")
+      ->args({"list", "a", "b", "c", "d", "e"});
+    add_list_push<overlay_walker_list>(module, lib);
+    add_list_push<overlay_building_list>(module, lib);
     addExtern<DAS_BIND_FUN(das_config_bindings::priest_add_god), SimNode_ExtFuncCallRef>(module, lib, "add_god",
       SideEffects::modifyArgument, "das_config_bindings::priest_add_god")
       ->args({"p", "name"});
@@ -661,6 +872,9 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(das_config_bindings::months_push)>(module, lib, "push", SideEffects::modifyArgument,
       "das_config_bindings::months_push")
       ->args({"list", "month"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::image_set)>(module, lib, "set", SideEffects::modifyArgument,
+      "das_config_bindings::image_set")
+      ->args({"image", "pack", "id", "offset"});
     addExtern<DAS_BIND_FUN(das_config_bindings::pick_limits_set)>(module, lib, "set", SideEffects::modifyArgument,
       "das_config_bindings::pick_limits_set")
       ->args({"list", "a", "b", "c", "d"});

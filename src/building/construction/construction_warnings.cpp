@@ -10,6 +10,7 @@
 #include "city/city_warnings.h"
 #include "city/constants.h"
 #include "core/calc.h"
+#include "das/das_vm.h"
 #include "game/game_events.h"
 #include "empire/empire.h"
 #include "grid/road_access.h"
@@ -19,7 +20,7 @@
 
 #include <algorithm>
 
-construction_warnings_t::static_params ANK_VARIABLE(construction_warning_rules);
+construction_warnings_t::static_params DAS_CONFIG_TABLE(construction_warning_rules);
 
 const construction_warnings_t::static_params& construction_warnings_t::params() {
     return construction_warning_rules;

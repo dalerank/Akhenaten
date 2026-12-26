@@ -61,6 +61,16 @@ ANK_FUNCTION_1(__game_set_tick_timer_ms)
 int __game_difficulty() { return difficulty().get(); }
 ANK_FUNCTION(__game_difficulty)
 
+bool __game_mission_options_locked() {
+    return difficulty().options_locked;
+}
+ANK_FUNCTION(__game_mission_options_locked)
+
+void __game_set_mission_options_locked(bool locked) {
+    difficulty().options_locked = locked;
+}
+ANK_FUNCTION_1(__game_set_mission_options_locked)
+
 void __game_decrease_difficulty() {
     difficulty().decrease();
 }

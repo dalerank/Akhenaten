@@ -111,9 +111,6 @@ namespace {
     }
 } // namespace
 
-void building_caesareum::static_params::archive_load(archive /*arch*/) {
-}
-
 const monument &building_caesareum::config() const {
     return g_monument_caesareum;
 }

@@ -15,6 +15,7 @@
 #include "js/js_struct.h"
 #include "core/profiler.h"
 #include "graphics/elements/ui_js.h"
+#include "graphics/elements/ui_params.h"
 #include "window/autoconfig_window.h"
 #include "js/js_register.h"
 
@@ -35,23 +36,23 @@ int building_info_window::window_info_handle_mouse(object_info& c) {
     return result;
 }
 
-void building_info_window::archive_load(archive arch) {
-    common_info_window::archive_load(arch);
-    arch.r("first_advisor", first_advisor);
-    arch.r("second_advisor", second_advisor);
-    arch.r("third_advisor", third_advisor);
-    arch.r("related_buildings", related_buildings);
-    arch.r("help_id", help_id);
+void building_info_window::setup(const ui::window_params& p) {
+    common_info_window::setup(p);
+    first_advisor = p.first_advisor;
+    second_advisor = p.second_advisor;
+    third_advisor = p.third_advisor;
+    related_buildings = p.related_buildings;
+    help_id = p.help_id;
 
-    if (!check_fn.empty()) {
+    if (!check_fn.empty() && !script) {
         js_unref_function(check_fn);
     }
-    check_fn = arch.r_function("check_fn");
+    check_fn = p.check_fn;
 }
 
 bool building_info_window::check(object_info &c) {
     if (!check_fn.empty()) {
-        return js_call_function(check_fn, 0, 0).to_bool();
+        return call_script(check_fn, {}).to_bool();
     }
 
     building *b = c.building_get();

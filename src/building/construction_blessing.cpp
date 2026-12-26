@@ -8,6 +8,7 @@
 #include "core/app_module.h"
 #include "core/random.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "figure/figure.h"
 #include "game/game_config.h"
 #include "game/sim_schedule.h"
@@ -16,7 +17,7 @@
 #include <algorithm>
 #include <array>
 
-construction_blessing_config_t ANK_VARIABLE(construction_blessing_config);
+construction_blessing_config_t DAS_CONFIG_TABLE(construction_blessing_config);
 
 construction_blessing_t& construction_blessing() {
     return xvalue<construction_blessing_t>::ref();

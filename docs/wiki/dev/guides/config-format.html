@@ -40,6 +40,7 @@
           <li><a href="#building-fields">Building fields</a></li>
           <li><a href="#custom-fields">Type-specific fields</a></li>
           <li><a href="#figures">Figure configs</a></li>
+          <li><a href="#overlays">Overlay configs</a></li>
           <li><a href="#reuse">Shared objects and globals</a></li>
           <li><a href="#events">Event handlers</a></li>
           <li><a href="#features">Feature flags</a></li>
@@ -59,7 +60,9 @@
           <thead><tr><th>Path</th><th>Contents</th></tr></thead>
           <tbody>
             <tr><td><code>src/scripts/building/*.js</code></td><td>One file per building or building family: static params, ghost preview, spawn logic.</td></tr>
-            <tr><td><code>src/scripts/das/figures/*.das</code></td><td>Figures: animations, sounds, phrases, behaviour. Enemies and natives are still in <code>src/scripts/figure/enemy_*.js</code>, <code>enemies.js</code> and <code>figures.js</code>.</td></tr>
+            <tr><td><code>src/scripts/das/figures/*.das</code></td><td>Figures: animations, sounds, phrases, behaviour.</td></tr>
+            <tr><td><code>src/scripts/das/enemies/*.das</code></td><td>Enemy armies by nation with their units and ships, ship rules, attack targets, invader messages.</td></tr>
+            <tr><td><code>src/scripts/das/overlays/*.das</code></td><td>City overlays: title, shown walkers and buildings, columns, tooltips.</td></tr>
             <tr><td><code>src/scripts/ui_*.js</code></td><td>Window layouts (<code>ui { … }</code> trees) and their handlers.</td></tr>
             <tr><td><code>src/scripts/mission/*.js</code></td><td>Mission scripts.</td></tr>
             <tr><td><code>src/scripts/game.js</code></td><td>The <code>game_features</code> list and other game-wide objects.</td></tr>
@@ -173,7 +176,7 @@ building_conservatory {
           </tbody>
         </table>
       </div>
-      <p>An <code>_pack { pack: … }</code> entry inside <code>animations</code> sets the default pack for the other entries (see <code>fort.js</code>). Buildings can also declare <code>overlay_anims</code>, animations tied to a stored resource, with the extra fields <code>resource</code>, <code>stack</code>, <code>step</code>, <code>max_count</code> and <code>default_active</code>.</p>
+      <p>An <code>_pack { pack: … }</code> entry inside <code>animations</code> sets the default pack for the other entries. Buildings can also declare <code>overlay_anims</code>, animations tied to a stored resource, with the extra fields <code>resource</code>, <code>stack</code>, <code>step</code>, <code>max_count</code> and <code>default_active</code>.</p>
 
       <h2 id="building-fields">Building Fields</h2>
       <p>Read for every building (<code>ANK_CONFIG_STRUCT(building_static_params, …)</code> in <code>building_static_params.h</code>):</p>
@@ -247,17 +250,52 @@ struct EmbalmerWalker : ServiceWalker {
       <p>Fields read for every figure (<code>figure_static_params.h</code>): <code>terrain_usage</code>, <code>animations</code>, <code>sounds</code>, <code>max_roam_length</code>, <code>speed_mult</code>, <code>meta</code>, <code>permission</code>, <code>is_enemy</code>, <code>is_soldier</code>, <code>use_cart</code>, <code>category</code>, <code>max_damage</code>, <code>attack_value</code>, <code>defense_value</code>, <code>missile_defense_value</code>, <code>missile_attack_value</code>, <code>missile_delay</code>, <code>missile_range</code>, <code>corpse_time_delay</code>, <code>render_on_flat_tiles</code>, <code>record_path</code>, <code>can_cross_ferry</code>, <code>boards_ferry</code>, <code>overlay</code>.</p>
       <p>Each <code>sounds</code> entry is a phrase key. Script code picks a key in the figure's <code>setup_phrase</code> handler (a <code>ServiceWalker</code> in das returns it from <code>phrase_key</code>); the key gives both the speech file and the text shown in the info window.</p>
 
-      <h2 id="reuse">Shared Objects and Globals</h2>
-      <p>A config may point at another script object instead of repeating it. The three forts share one ghost description:</p>
+      <h2 id="overlays">Overlay Configs</h2>
+      <p>Each city overlay is a das struct with the <code>[overlay(type=…)]</code> annotation; the type is the <code>e_overlay</code> name without <code>OVERLAY_</code>. The apothecary overlay (<code>src/scripts/das/overlays/health_overlays.das</code>), shortened:</p>
       <pre class="wiki-code">
-base_fort_ghost {
-    main_view_offset [[-55, 20], [-55, -35], [-55, -35], [-60, -40]]
+[overlay(type=apothecary)]
+struct ApothecaryOverlay : HouseAccessOverlay {
+    function config(var p : city_overlay_params) {
+        p.title_text = "#overlay_apothecary"
+        p.columns(ColumnType.positive)
+        p.show_walkers(fixed_array(FigureType.herbalist))
+        p.show_buildings(fixed_array(BuildingType.apothecary, BuildingType.roadblock))
+    }
+
+    function access(house : HouseData?) : int {
+        return house.apothecary
+    }
+    ...
+}
+</pre>
+      <p>Fields of <code>city_overlay_params</code> (<code>src/overlays/city_overlay.h</code>): <code>walkers</code>, <code>buildings</code>, <code>column_type</code>, <code>column_anim</code>, <code>title_text</code>. An overlay without a C++ class of its own needs only the das struct.</p>
+      <p>Optional hooks read the drawn object from <code>o</code> (<code>o.building</code>, <code>o.house</code>, <code>o.figure</code>, <code>o.tile</code>): <code>building_tooltip</code> and <code>tile_tooltip</code> set <code>o.tooltip</code>; <code>column_height</code> and <code>column_color</code> return an int; <code>show_building</code> and <code>show_figure</code> override the two lists; <code>building_mask</code> returns a colour; <code>draw_custom_top</code> draws over the building. The common bases are <code>overlay_base.das</code> and <code>house_access.das</code>.</p>
+
+      <h2 id="reuse">Shared Objects and Globals</h2>
+      <p>A config may point at another script object instead of repeating it. In das a common base struct fills the shared fields. The three forts (<code>src/scripts/das/buildings/forts.das</code>), shortened:</p>
+      <pre class="wiki-code">
+struct Fort : MilitarySite {
+    function fort_config(var p : building_static_params; picture : int) {
+        self.military_config(p)
+        with (p) {
+            animations.base = Anim(pack = Pack.general, id = 66)
+            animations.picture = Anim(pos = int2(93, -21), pack = Pack.general, id = 66, offset = picture)
+            building_size = 3
+            ...
+        }
+    }
     ...
 }
 
-building_fort_charioteers {
-    ghost : base_fort_ghost
-    ...
+[building(type=fort_archers)]
+struct FortArchers : Fort {
+    function config(var p : building_static_params) {
+        self.fort_config(p, 2)
+        with (p) {
+            info_sound = "Wavs/F_ARCHER.WAV"
+            cost.set(200, 800, 1000, 1200, 1500)
+        }
+    }
 }
 </pre>
       <p>Plain C++ globals can be configured too. <code>std::array&lt;vec2i, 8&gt; ANK_VARIABLE(cartpusher_sled_offsets);</code> fills the C++ variable from the script global of the same name (<code>cartpusher_sled_offsets = [ … ]</code> in <code>images.js</code>). <code>ANK_VARIABLE_N</code> takes a different script name, and <code>ANK_ARRAY_VARIABLE</code> reads an array of objects.</p>
@@ -279,7 +317,7 @@ building_fort_charioteers {
           </tbody>
         </table>
       </div>
-      <p>One function can serve several objects: <code>[es=(building_fort_charioteers, can_place), es=(building_fort_infantry, can_place)]</code>. When no handler is registered, C++ keeps its default behaviour.</p>
+      <p>One function can serve several objects: <code>[es=(advisor_window, help), es=(modal_window, help)]</code>. In das a building struct handles an event with a method of the same name (<code>function can_place(var p : PlannerPreview)</code> sets <code>p.state</code>). When no handler is registered, C++ keeps its default behaviour.</p>
 
       <h2 id="features">Feature Flags</h2>
       <p>Behaviour that differs from the original game sits behind a feature flag that is off by default. A flag is declared in three places:</p>

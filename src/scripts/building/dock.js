@@ -20,27 +20,3 @@ city.get_dock = function(building_id) {
     }
     return new Dock(building_id)
 }
-
-[es=event_player_dock_accept_all]
-function building_dock_on_player_accept_all(ev) {
-    var dock = city.get_dock(ev.bid)
-    if (dock) {
-        dock.accept_all_goods()
-    }
-}
-
-[es=event_player_dock_accept_none]
-function building_dock_on_player_accept_none(ev) {
-    var dock = city.get_dock(ev.bid)
-    if (dock) {
-        dock.unaccept_all_goods()
-    }
-}
-
-[es=event_player_dock_toggle_good]
-function building_dock_on_player_toggle_good(ev) {
-    var dock = city.get_dock(ev.bid)
-    if (dock) {
-        dock.toggle_good_accepted(ev.resource)
-    }
-}

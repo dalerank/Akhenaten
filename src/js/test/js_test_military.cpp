@@ -12,8 +12,7 @@
 #include "building/building_delivery_path.h"
 #include "building/building_fort.h"
 #include "building/building_gatehouse.h"
-#include "building/building_transport_wharf.h"
-#include "building/building_warship_wharf.h"
+#include "building/building_wharf.h"
 #include "city/city.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
@@ -499,7 +498,7 @@ ANK_FUNCTION(__test_kingdome_set_kills_to_size);
 
 static void __test_transport_wharf_spawn_figure(int bid) {
     building* b = building_get(bid);
-    auto* wharf = (b && b->is_valid()) ? b->dcast_transport_wharf() : nullptr;
+    auto* wharf = b && b->is_valid() ? building_wharf::of_type(b, BUILDING_TRANSPORT_WHARF) : nullptr;
     if (!wharf) {
         return;
     }
@@ -519,7 +518,7 @@ ANK_FUNCTION_1(__test_transport_wharf_spawn_figure);
 
 static void __test_transport_wharf_update_count(int bid) {
     building* b = building_get(bid);
-    auto* wharf = (b && b->is_valid()) ? b->dcast_transport_wharf() : nullptr;
+    auto* wharf = b && b->is_valid() ? building_wharf::of_type(b, BUILDING_TRANSPORT_WHARF) : nullptr;
     if (!wharf) {
         return;
     }
@@ -539,7 +538,7 @@ ANK_FUNCTION_1(__test_transport_ships_requested_set);
 
 static void __test_warship_wharf_spawn_figure(int bid) {
     building* b = building_get(bid);
-    auto* wharf = (b && b->is_valid()) ? b->dcast_warship_wharf() : nullptr;
+    auto* wharf = b && b->is_valid() ? building_wharf::of_type(b, BUILDING_WARSHIP_WHARF) : nullptr;
     if (!wharf) {
         return;
     }
@@ -559,7 +558,7 @@ ANK_FUNCTION_1(__test_warship_wharf_spawn_figure);
 
 static void __test_warship_wharf_update_count(int bid) {
     building* b = building_get(bid);
-    auto* wharf = (b && b->is_valid()) ? b->dcast_warship_wharf() : nullptr;
+    auto* wharf = b && b->is_valid() ? building_wharf::of_type(b, BUILDING_WARSHIP_WHARF) : nullptr;
     if (!wharf) {
         return;
     }
@@ -648,6 +647,30 @@ bool __test_enemy_figure_registered(int type) {
     return is_enemy;
 }
 ANK_FUNCTION_1(__test_enemy_figure_registered);
+
+static int __test_enemy_army_value(int nation, xstring key) {
+    if (nation < 0 || nation >= ENEMY_COUNT) {
+        return -1;
+    }
+    const enemy_properties_t& army = invasions().get_prop((e_enemy_type)nation);
+    const std::pair<pcstr, int> values[] = {
+      {"percentage_type1", army.percentage_type1},
+      {"percentage_type2", army.percentage_type2},
+      {"percentage_type3", army.percentage_type3},
+      {"figure_type1", army.figure_types[0]},
+      {"figure_type2", army.figure_types[1]},
+      {"figure_type3", army.figure_types[2]},
+      {"warship", army.warship},
+      {"transport", army.transport},
+    };
+    for (const auto& [name, value] : values) {
+        if (key == name) {
+            return value;
+        }
+    }
+    return -1;
+}
+ANK_FUNCTION_2(__test_enemy_army_value);
 
 namespace {
 
@@ -856,7 +879,7 @@ int __test_player_transport_spawn_for_embark(int soldier_count) {
     wharf_b->state = BUILDING_STATE_VALID;
     wharf_b->num_workers = 10;
     wharf_b->max_workers = 10;
-    if (auto* wharf = wharf_b->dcast_transport_wharf()) {
+    if (auto* wharf = wharf_b->dcast_wharf()) {
         wharf->set_water_access_tiles({water, water});
     }
 

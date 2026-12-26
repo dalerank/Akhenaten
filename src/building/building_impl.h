@@ -44,7 +44,7 @@ public:
     virtual void on_destroy();
     virtual void on_before_collapse();
     virtual void on_before_flooded();
-    virtual void on_undo() {}
+    virtual void on_undo();
     virtual void on_post_load();
     virtual void on_map_start(const scenario_map_building_t& row);
     virtual xstring demolish_blocked_message() const { return {}; }
@@ -70,8 +70,11 @@ public:
     virtual void base_update_month();
     virtual void base_update_year();
     virtual void base_highlight_waypoints();
+    virtual void base_on_tick(bool refresh_only);
+    virtual void base_update_count() const;
+    virtual void base_on_place_update_tiles(int orientation, int variant);
     void base_add_resource(e_resource resource, int amount, figure_id fid = 0);
-    bool das_hook(e_das_building_hook hook, int arg = 0, int arg2 = 0);
+    bool das_hook(e_das_building_hook hook, int arg = 0, int arg2 = 0) const;
     virtual void remove_dead_figures();
     virtual bool draw_ornaments_and_animations_height(painter &ctx, vec2i point, tile2i tile, color mask);
     virtual bool draw_ornaments_and_animations_flat(painter &ctx, vec2i point, tile2i tile, color mask) { return false; }

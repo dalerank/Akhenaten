@@ -1,4 +1,4 @@
-// Overlay smoke: overlay ids resolve, stock helpers, and Cleopatra Y/Z/H hotkey defaults.
+// Overlay smoke: overlay ids resolve, stock column and tooltip steps, and Cleopatra Y/Z/H hotkey defaults.
 // Markers:
 //   [test-marker] overlays_menu_ids_ok
 //   [test-marker] overlays_hotkeys_ok
@@ -77,47 +77,27 @@ function run_test() {
         return
     }
 
-    // Helper thresholds: clamp / tooltip keys stay in sync with goods_stock.js.
-    if (typeof goods_stock_clamp_column !== 'function'
-        || typeof goods_stock_tooltip_key !== 'function'
-        || typeof goods_stock_food_amount !== 'function') {
-        __log_info_native('[test:018] goods_stock helpers missing')
-        __test_signal_ready()
-        return
-    }
-    if (goods_stock_clamp_column(0) !== 0
-        || goods_stock_clamp_column(99) !== 9
-        || goods_stock_clamp_column(100) !== 10
-        || goods_stock_clamp_column(250) !== 10) {
-        __log_info_native('[test:018] goods_stock_clamp_column mismatch')
-        __test_signal_ready()
-        return
-    }
-    if (goods_stock_tooltip_key('pottery', 0) !== '#pottery_stocks_none'
-        || goods_stock_tooltip_key('pottery', 30) !== '#pottery_stocks_low'
-        || goods_stock_tooltip_key('pottery', 70) !== '#pottery_stocks_medium'
-        || goods_stock_tooltip_key('pottery', 71) !== '#pottery_stocks_high') {
-        __log_info_native('[test:018] goods_stock_tooltip_key mismatch')
-        __test_signal_ready()
-        return
-    }
-
-    // Food lookup: resource absent from mission allowed_foods → 0.
-    var grain_amt = goods_stock_food_amount(house, RESOURCE_GRAIN)
-    if (grain_amt < 0) {
-        __log_info_native('[test:018] food amount negative')
-        __test_signal_ready()
-        return
-    }
-
-    if (typeof malaria_is_active_case === 'function') {
-        var b = city.get_building(hid)
-        if (malaria_is_active_case(b)) {
-            __log_info_native('[test:018] unexpected active malaria on fresh house')
+    var stocks = [
+        { amount: 0, height: -1, tooltip: '#pottery_stocks_none' },
+        { amount: 30, height: 3, tooltip: '#pottery_stocks_low' },
+        { amount: 70, height: 7, tooltip: '#pottery_stocks_medium' },
+        { amount: 71, height: 7, tooltip: '#pottery_stocks_high' },
+        { amount: 99, height: 9, tooltip: '#pottery_stocks_high' },
+        { amount: 100, height: 10, tooltip: '#pottery_stocks_high' },
+        { amount: 250, height: 10, tooltip: '#pottery_stocks_high' }
+    ]
+    for (var s = 0; s < stocks.length; s++) {
+        var stock = stocks[s]
+        house.set_inv(0, stock.amount)
+        var height = __test_overlay_column_height(OVERLAY_POTTERY, hid)
+        var tooltip = __test_overlay_tooltip(OVERLAY_POTTERY, hid)
+        if (height != stock.height || tooltip != __loc(stock.tooltip)) {
+            __log_info_native('[test:018] pottery ' + stock.amount + ': height ' + height + ' tooltip ' + tooltip)
             __test_signal_ready()
             return
         }
     }
+    house.set_inv(0, 0)
 
     city.current_overlay = OVERLAY_BREWERY
     var beer = house.inv(3)
@@ -129,7 +109,7 @@ function run_test() {
     city.current_overlay = OVERLAY_CITY_DEFENSES
     city.current_overlay = OVERLAY_NONE
 
-    __log_info_native('[test:018] house stocks beer=' + beer + ' pottery=' + pottery + ' grain=' + grain_amt)
+    __log_info_native('[test:018] house stocks beer=' + beer + ' pottery=' + pottery)
     __log_marker('overlays_stocks_ok')
     __log_marker('overlays_helpers_ok')
     __test_signal_ready()
