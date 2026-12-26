@@ -23,17 +23,17 @@ function run_test() {
         return
     }
 
-    var well = city.get_well(bid)
+    var well = city.get_building(bid)
     if (!well) {
         __log_info_native('[test:106] FAIL: get_well returned null')
         __test_signal_ready()
         return
     }
 
-    var status = well.necessity_status(2)
+    var status = __map_water_supply_is_well_unnecessary(bid, 2)
     var ev = { bid: bid }
     __test_building_call(ev.bid, 'update_animation')
-    well = city.get_well(bid)
+    well = city.get_building(bid)
 
     var expect_on = (status == WELL_NECESSARY)
     if (well.play_animation != expect_on) {
@@ -51,7 +51,7 @@ function run_test() {
         __test_signal_ready()
         return
     }
-    well = city.get_well(bid)
+    well = city.get_building(bid)
     var expect_fancy = __desirability_at_tile(well.tile.x, well.tile.y) >= 30
     if (!!well.is_fancy != expect_fancy) {
         __log_info_native('[test:106] FAIL: is_fancy=' + well.is_fancy + ' expect=' + expect_fancy)

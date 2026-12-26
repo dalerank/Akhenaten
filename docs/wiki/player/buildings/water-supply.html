@@ -293,23 +293,21 @@
         </details>
 
         <details>
-          <summary>Info window — <code>src/scripts/ui_water_supply_window.js</code></summary>
+          <summary>Info window — <code>src/scripts/das/windows/water_windows.das</code></summary>
           <div class="details-body">
-            <p>The info window inherits the base <code>building_info_window</code> layout and adds a <code>workers_desc</code> field and a <code>warning_text</code>. The warning text is resolved from text group <strong>108</strong> (the building's <code>meta_text_id</code>):</p>
-            <pre><code>[<span class="kw">es</span>=<span class="ev">building_info_window</span>]
-<span class="kw">info_window_water_supply</span> {
-    related_buildings [BUILDING_WATER_SUPPLY]
-    ui : baseui(building_info_window, {
-        workers_desc : text({ pos[<span class="num">70</span>, <span class="num">144</span>], font: FONT_NORMAL_BLACK_ON_DARK,
-                              wrap:px(<span class="num">24</span>), multiline:<span class="kw">true</span> })
-        warning_text : text({ pos[<span class="num">32</span>, <span class="num">46</span>], wrap:px(<span class="num">26</span>),
-                              font: FONT_NORMAL_BLACK_ON_LIGHT, multiline:<span class="kw">true</span> })
-    })
-}
-
-<span class="cmt">// Staffing % mapped to 5 quality descriptors (entries 7, 5, 4, 3, 2 of text group 108)</span>
-workers.id = Math.approximate_value(b.worker_percentage / <span class="num">100.0</span>, [<span class="num">7</span>, <span class="num">5</span>, <span class="num">4</span>, <span class="num">3</span>, <span class="num">2</span>])</code></pre>
-            <p>The <code>warning_text</code> defaults to entry 1 of group 108 ("the building is operating normally"). If road access is missing, it falls back to group 69 entry 25 (the generic no-road-access message).</p>
+            <p>The info window inherits the base <code>BuildingInfoWindow</code> layout with its own <code>warning_text</code>. The warning text is resolved from text group <strong>108</strong> (the building's <code>meta_text_id</code>):</p>
+            <pre><code>[<span class="kw">window</span>(kind=building_info_window)]
+<span class="kw">struct</span> InfoWindowWaterSupply : WaterBuildingWindow {
+    <span class="kw">function</span> init(bid : int) {
+        <span class="kw">let</span> b &amp; = get_building(bid)
+        <span class="kw">let</span> group = b.meta_text_id
+        <span class="kw">let</span> road = b.has_road_access
+        w.warning_text.text = road ? loc(group, <span class="num">1</span>) : loc(<span class="str">"#building_no_road_access"</span>)
+        <span class="cmt">// Staffing % mapped to 5 quality descriptors (entries 7, 5, 4, 3, 2 of text group 108)</span>
+        w.workers_desc.text = loc(group, road ? by_share(b.worker_percentage, fixed_array(<span class="num">7</span>, <span class="num">5</span>, <span class="num">4</span>, <span class="num">3</span>, <span class="num">2</span>)) : <span class="num">0</span>)
+    }
+}</code></pre>
+            <p>The <code>warning_text</code> defaults to entry 1 of group 108 ("the building is operating normally"). If road access is missing, it falls back to <code>#building_no_road_access</code>.</p>
           </div>
         </details>
 
