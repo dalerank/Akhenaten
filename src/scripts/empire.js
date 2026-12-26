@@ -338,7 +338,7 @@ empire {
         @pos {}
     }
 
-    route_debug_points : false
+    @route_debug_points { get: __empire_map_shows_route_points, set: __empire_map_show_route_points }
 
     object_slots : 200
     trader_slots : 100

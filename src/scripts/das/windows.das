@@ -24,6 +24,8 @@ require windows/drop_menu
 require windows/dynasty_menu
 require windows/editor_menu
 require windows/education_window
+require windows/empire_map_view
+require windows/empire_window
 require windows/entertainment_school_window
 require windows/entertainment_windows
 require windows/farm_window
