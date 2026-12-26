@@ -13,6 +13,7 @@ let HISTORY_POS = int2(537, 265)
 let HISTORY_WIDTH = 270
 let RECORD_ROWS = 8
 let RECORD_STEP = 16
+let LINE_GAP = 5
 
 [window(kind=window, name=window_scenario_selection)]
 struct ScenarioSelectionWindow : ScenarioInfoWindow {
@@ -105,7 +106,12 @@ struct ScenarioSelectionWindow : ScenarioInfoWindow {
     function show_page() {
         self.show_info(!scores_shown)
         self.show_scores()
+        w.btn_scores.font = self.text_font(Font.normal_black_on_dark)
         w.btn_scores.text = loc(MAP_TEXTS, scores_shown ? 221 : 220)
+    }
+
+    function text_font(font : Font) : Font {
+        return art_scale < 1.0lf ? Font.small_plain : font
     }
 
     function show_scores() {
@@ -113,7 +119,7 @@ struct ScenarioSelectionWindow : ScenarioInfoWindow {
         let beaten = game_mission_scenario_beaten(id) != 0
         w.side_scores_intro.enabled = scores_shown
         w.side_scores_intro.text = beaten ? strip(loc(HISTORY_TEXTS, id)) : loc(305, 0)
-        w.side_scores_intro.font = beaten ? Font.normal_black_on_dark : Font.normal_yellow
+        w.side_scores_intro.font = self.text_font(beaten ? Font.normal_black_on_dark : Font.normal_yellow)
         var records : array<string>
         if (scores_shown && beaten) {
             records <- record_lines(id)
@@ -124,14 +130,21 @@ struct ScenarioSelectionWindow : ScenarioInfoWindow {
     function show_records(records : array<string>) {
         let count = length(records)
         let bottom = w.btn_scores.pos.y - 2
-        var line = w.side_scores_intro.pos + int2(0, w.side_scores_intro.text_height + LINE_STEP)
-        let step = clamp((bottom - line.y) / RECORD_ROWS, RECORD_STEP, LINE_STEP)
-        line.y = min(line.y, bottom - count * step)
+        let history_bottom = w.side_scores_intro.pos.y + w.side_scores_intro.text_height
+        let step = clamp((bottom - history_bottom - LINE_STEP) / RECORD_ROWS, RECORD_STEP, LINE_STEP)
+        let last_top = bottom - count * step
+        var line = w.side_scores_intro.pos
+        if (count == 0 || history_bottom - LINE_GAP <= last_top) {
+            line.y = min(history_bottom + LINE_STEP, last_top)
+        } else {
+            w.side_scores_intro.enabled = false
+        }
         for (row in 0..RECORD_ROWS) {
             let name = "side_record_{row}"
             w.element(name).enabled = row < count
             w.element(name).text = row < count ? records[row] : ""
-            w.element(name).font = row == count - 1 ? Font.normal_white_on_dark : Font.normal_black_on_dark
+            let font = row == count - 1 ? Font.normal_white_on_dark : Font.normal_black_on_dark
+            w.element(name).font = self.text_font(font)
             w.element(name).pos = line
             line.y += step
         }
