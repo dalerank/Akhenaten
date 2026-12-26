@@ -32,8 +32,4 @@ import building.entertainment
 import building.granary
 import building.food_mill
 import building.industry_office
-import building.gatehouse_common
-import building.brick_gatehouse
-import building.mud_gatehouse
-import building.tower_gatehouse
 import building.zoo

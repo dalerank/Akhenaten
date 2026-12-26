@@ -83,6 +83,21 @@ calls `p.update_land_routing()`. Between the hooks the path is kept in the plann
 `p.path_tile`). References: `road.das`, `irrigation_ditch.das` (shared part in `routed.das`), `garden.das`.
 Plaza, walls, dike and bridges have only their config in das; the C++ `preview` struct places them.
 
+### Placement checks and ghosts in das
+
+| Hook | When | Result |
+|---|---|---|
+| `can_place` | the cursor moves | `p.state`, `p.set_warning(...)` |
+| `finalize_check` | the final click | `p.state`, `p.set_warning(...)` |
+| `ghost_preview` | the site is free | draws the ghost |
+| `ghost_blocked` | the site is refused or partly blocked | draws the red and green tiles |
+
+`p.tile` is the tile under the cursor. `ghost_tiles.das` has the shared footprint check and drawing; references:
+`forts.das`, `gatehouses.das`.
+
+Fill a row of a config list through a reference: `var row & = unsafe(list.add())`. `with (list.add())` adds a
+new row for every field it writes.
+
 ### JS `ghost_preview` / placement draw APIs
 
 When moving building placement preview from C++ `preview::ghost_preview` into MuJS

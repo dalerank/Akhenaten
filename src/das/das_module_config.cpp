@@ -11,6 +11,7 @@
 #include "building/building_ferry.h"
 #include "building/building_fishing_wharf.h"
 #include "building/building_food_mill.h"
+#include "building/building_gatehouse.h"
 #include "building/building_granary.h"
 #include "building/building_guild_carpenters.h"
 #include "building/building_house.h"
@@ -84,6 +85,10 @@ using warning_school_list = decltype(construction_warnings_t::static_params::ven
 using warning_material_list = decltype(construction_warnings_t::static_params::raw_materials);
 using warning_two_inputs_list = decltype(construction_warnings_t::static_params::two_inputs);
 using warning_finished_good_list = decltype(construction_warnings_t::static_params::finished_goods);
+using gatehouse_part_list = decltype(building_decorative_gatehouse::static_params::parts);
+using gatehouse_view_list = decltype(building_decorative_gatehouse::static_params::views);
+using gatehouse_order_list = decltype(gatehouse_view::order);
+using gatehouse_tower_list = decltype(building_decorative_gatehouse::static_params::towers);
 
 DAS_BASE_BIND_ENUM_FACTORY(e_phrase_message, "PhraseMessage")
 DAS_BASE_BIND_ENUM_CAST(e_phrase_message, "PhraseMessage")
@@ -130,6 +135,10 @@ MAKE_TYPE_FACTORY(warning_school_list, warning_school_list);
 MAKE_TYPE_FACTORY(warning_material_list, warning_material_list);
 MAKE_TYPE_FACTORY(warning_two_inputs_list, warning_two_inputs_list);
 MAKE_TYPE_FACTORY(warning_finished_good_list, warning_finished_good_list);
+MAKE_TYPE_FACTORY(gatehouse_part_list, gatehouse_part_list);
+MAKE_TYPE_FACTORY(gatehouse_view_list, gatehouse_view_list);
+MAKE_TYPE_FACTORY(gatehouse_order_list, gatehouse_order_list);
+MAKE_TYPE_FACTORY(gatehouse_tower_list, gatehouse_tower_list);
 MAKE_TYPE_FACTORY(overlay_walker_list, overlay_walker_list);
 MAKE_TYPE_FACTORY(overlay_building_list, overlay_building_list);
 MAKE_TYPE_FACTORY(animations_t, animations_t);
@@ -159,6 +168,7 @@ MAKE_TYPE_FACTORY(building_water_lift_static_params, building_water_lift::static
 MAKE_TYPE_FACTORY(building_carpenters_guild_static_params, building_carpenters_guild::static_params);
 MAKE_TYPE_FACTORY(building_artisans_guild_static_params, building_artisans_guild::static_params);
 MAKE_TYPE_FACTORY(building_burning_ruin_static_params, building_burning_ruin::static_params);
+MAKE_TYPE_FACTORY(building_decorative_gatehouse_static_params, building_decorative_gatehouse::static_params);
 MAKE_TYPE_FACTORY(figure_priest_static_params, figure_priest::static_params);
 MAKE_TYPE_FACTORY(figure_priest_god_params, figure_priest::god_params);
 MAKE_TYPE_FACTORY(figure_festival_priest_celebrant_group_t, figure_festival_priest::celebrant_group_t);
@@ -178,6 +188,9 @@ MAKE_TYPE_FACTORY(construction_warning_school, construction_warning_school);
 MAKE_TYPE_FACTORY(construction_warning_material, construction_warning_material);
 MAKE_TYPE_FACTORY(construction_warning_two_inputs, construction_warning_two_inputs);
 MAKE_TYPE_FACTORY(construction_warning_finished_good, construction_warning_finished_good);
+MAKE_TYPE_FACTORY(gatehouse_part, gatehouse_part);
+MAKE_TYPE_FACTORY(gatehouse_view, gatehouse_view);
+MAKE_TYPE_FACTORY(gatehouse_tower, gatehouse_tower);
 
 namespace {
 
@@ -658,6 +671,10 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_list<warning_material_list>("warning_material_list");
     types.add_list<warning_two_inputs_list>("warning_two_inputs_list");
     types.add_list<warning_finished_good_list>("warning_finished_good_list");
+    types.add_list<gatehouse_part_list>("gatehouse_part_list");
+    types.add_list<gatehouse_view_list>("gatehouse_view_list");
+    types.add_list<gatehouse_order_list>("gatehouse_order_list");
+    types.add_list<gatehouse_tower_list>("gatehouse_tower_list");
     types.add_list<overlay_walker_list>("overlay_walker_list");
     types.add_list<overlay_building_list>("overlay_building_list");
     types.add_custom<animations_t, AnimationsAnnotation>();
@@ -703,6 +720,7 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_class_params<building_carpenters_guild>(types, "carpenters_guild");
     add_class_params<building_artisans_guild>(types, "artisans_guild");
     add_class_params<building_burning_ruin>(types, "burning_ruin");
+    add_class_params<building_decorative_gatehouse>(types, "decorative_gatehouse");
 
     types.bind(config_reflect::reflect<figure_sound_t>::info<>());
     types.bind_figures();
@@ -729,6 +747,9 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_rows<warning_material_list>(types);
     add_rows<warning_two_inputs_list>(types);
     add_rows<warning_finished_good_list>(types);
+    add_rows<gatehouse_part_list>(types);
+    add_rows<gatehouse_view_list>(types);
+    add_rows<gatehouse_tower_list>(types);
     add_list_push<figure_type_list>(module, lib);
     add_list_push<temple_type_list>(module, lib);
     add_list_push<look_type_list>(module, lib);
@@ -738,6 +759,7 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_list_push<ram_divisor_list>(module, lib);
     add_list_push<building_list_8>(module, lib);
     add_list_push<building_list_64>(module, lib);
+    add_list_push<gatehouse_order_list>(module, lib);
     addExtern<DAS_BIND_FUN(das_config_bindings::speech_file_push)>(module, lib, "push", SideEffects::modifyArgument,
       "das_config_bindings::speech_file_push")
       ->args({"list", "file"});

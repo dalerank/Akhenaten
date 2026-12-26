@@ -174,6 +174,7 @@ require buildings/dike
 require buildings/guilds
 require buildings/fortifications
 require buildings/forts
+require buildings/gatehouses
 require buildings/plaza
 require buildings/burning_ruin
 require buildings/pyramid_entry_tile

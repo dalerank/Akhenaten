@@ -1,6 +1,7 @@
 #include "building/building_bazaar.h"
 #include "building/building_das.h"
 #include "building/building_farm.h"
+#include "building/building_gatehouse.h"
 #include "building/building_granary.h"
 #include "building/building_house.h"
 #include "building/building_static_params.h"
@@ -40,6 +41,7 @@ namespace {
     using figure_type_list = decltype(figure_constable::static_params::chased_animals);
     using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
     using warning_rules = construction_warnings_t::static_params;
+    using gatehouse_params = building_decorative_gatehouse::static_params;
 
     struct config_compare_t {
         pcstr clsid;
@@ -194,7 +196,7 @@ namespace {
                 decltype(enemy_properties_t::figure_types), svector<e_building_type, 100>,
                 std::array<e_phrase_message, 5>, decltype(enemy_ship_ram_divisor_row_t::own),
                 decltype(figure_speech_phrases_t::files), decltype(build_planner_auto_cycle::types),
-                decltype(warning_rules::road_access_exempt)>(type, a, b, path)
+                decltype(warning_rules::road_access_exempt), decltype(gatehouse_view::order)>(type, a, b, path)
               && !compare_tables<decltype(figure_festival_priest::static_params::celebrant_groups),
                 decltype(figure_festival_priest::static_params::active_counts_as),
                 decltype(figure_festival_priest::static_params::looks),
@@ -204,7 +206,9 @@ namespace {
                 decltype(planner_auto_cycles_t::cycles), decltype(warning_rules::road_access_area),
                 decltype(warning_rules::requires_building), decltype(warning_rules::requires_stock),
                 decltype(warning_rules::venue_schools), decltype(warning_rules::raw_materials),
-                decltype(warning_rules::two_inputs), decltype(warning_rules::finished_goods)>(type, a, b, path)) {
+                decltype(warning_rules::two_inputs), decltype(warning_rules::finished_goods),
+                decltype(gatehouse_params::parts), decltype(gatehouse_params::views),
+                decltype(gatehouse_params::towers)>(type, a, b, path)) {
                 logs::info("[config-compare] %s%s: not compared (%s)", clsid, path.c_str(), type.name());
             }
         }
