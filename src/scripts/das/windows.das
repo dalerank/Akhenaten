@@ -1,8 +1,22 @@
 options gc = true
 
+require windows/advisor_chief_window
+require windows/advisor_finance_window
+require windows/advisor_imperial_window
+require windows/advisor_labor_window
+require windows/advisor_military_windows
+require windows/advisor_monuments_window
+require windows/advisor_population_windows
+require windows/advisor_ratings_window
+require windows/advisor_religion_window
+require windows/advisor_services_windows
+require windows/advisor_trade_window
 require windows/drop_menu
 require windows/editor_menu
+require windows/kingdom_windows
 require windows/overlay_menu
 require windows/sidebar
 require windows/top_menu
+require windows/trade_prices_window
+require windows/trade_resource_settings_window
 require windows/window_city

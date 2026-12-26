@@ -33,6 +33,22 @@ function fixed_workers_fill_ages(lo, hi, per_age) {
     }
 }
 
+// The second line of the census page: "<label> <percent>".
+function fixed_workers_advisor_pct() {
+    city.set_advisor_available(ADVISOR_POPULATION, 1)
+    emit event_show_advisor{ advisor: ADVISOR_POPULATION }
+    __test_pump_frames(3)
+    for (var i = 0; i < 3 && __test_window_ui_text('advisor_population_window', 'title') != __loc(55, 1); i++) {
+        emit advisor_population_window.next_graph{ value: 0 }
+        __test_pump_frames(2)
+    }
+    var line = __test_window_list_draw_text('advisor_population_window', 'info_lines_list', 1)
+    ui.window_city_show()
+    __test_pump_frames(2)
+    var label = __loc('#TR_ADVISOR_PERCENT_IN_WORKFORCE') + ' '
+    return line.indexOf(label) == 0 ? parseInt(line.substring(label.length)) : -1
+}
+
 function run_test() {
     __log_info_native('[test:457] fixed workers ratio')
     test_ensure_city_session('data/default.map')
@@ -69,14 +85,9 @@ function run_test() {
     __log_marker('fixed_workers_on_pool_ok')
 
     // Advisor must use workers_available / total — never hardcode 38.
-    if (typeof advisor_population_percent_in_workforce_value !== 'function') {
-        __log_info_native('[test:457] advisor helper missing')
-        done()
-        return
-    }
     var cur = city.population_stats.current
     if (!cur) {
-        var pct_empty = advisor_population_percent_in_workforce_value()
+        var pct_empty = fixed_workers_advisor_pct()
         if (pct_empty != 0) {
             __log_info_native('[test:457] advisor empty want 0 got ' + pct_empty)
             done()
@@ -86,7 +97,7 @@ function run_test() {
         // Empty city → 0% of total (already ≠ feature percent 38).
         __log_marker('fixed_workers_advisor_not_38_ok')
     } else {
-        var pct = advisor_population_percent_in_workforce_value()
+        var pct = fixed_workers_advisor_pct()
         var expect = (100 * avail / cur) | 0
         if (pct != expect) {
             __log_info_native('[test:457] advisor want ' + expect + ' got ' + pct

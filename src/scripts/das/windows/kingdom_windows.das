@@ -1,0 +1,125 @@
+module kingdom_windows
+
+require modal_window
+require advisors
+
+let SALARY_RANKS = 11
+let MANSION_WIDTH = 464
+
+struct SalaryWindow : ListWindow {
+    function add_salaries(var p : WindowParams) {
+        self.place(p, int2(24, 25))
+        p.add("background", OuterPanel(size = int2(24, 25)))
+        p.add("resource_icon", ResourceIcon(pos = int2(16, 16), resource = Resource.deben))
+        p.add("title", TextCenter(pos = int2(48, 16), size = int2(px(24) - 64, 20), text = loc(52, 15),
+            font = Font.large_black_on_light))
+        p.add("salary_ranks", ScrollableList(pos = int2(16, 48), size = int2(22, 15), view_items = SALARY_RANKS,
+            buttons_size_y = 20, buttons_margin_x = 4, buttons_margin_y = 12, text_padding_x = 0, text_padding_y = 0,
+            onrender_item = "on_row", onclick_event = "click_item"))
+        p.add("explanation_text", Text(pos = int2(16, 304), size = int2(px(22), -1), wrap = px(22),
+            font = Font.normal_black_on_light, multiline = true))
+        p.add("btn_cancel", Button(margin = Margin(centerx = -80, bottom = -40), size = int2(160, 20),
+            text = loc(13, 4)))
+    }
+
+    function init() {
+        let won = city().mission_won
+        w.salary_ranks.clear_items()
+        w.salary_ranks.readonly = won
+        for (rank in 0..SALARY_RANKS) {
+            w.salary_ranks.add_item("", rank)
+        }
+        w.explanation_text.text = loc(52, won ? 77 : player_salary_rank() <= city_player_rank() ? 76 : 71)
+    }
+
+    function draw_row(row : ListRow) {
+        self.row_label(row, 32, "{loc(52, row.value + 4)}: {rank_salary(row.value)} {loc("#top_menu_funds")}",
+            Font.normal_white_on_dark, row.size.x - 40)
+    }
+
+    function on_click_item(user_data : int) {
+        emit(event_player_set_salary(rank = user_data))
+        window_go_back()
+    }
+
+    function on_btn_cancel() {
+        window_go_back()
+    }
+}
+
+[window(kind=modal_window)]
+struct SetSalaryWindow : SalaryWindow {
+    function config(var p : WindowParams) {
+        p.add("background_image", Background(pack = Pack.unloaded, id = 11))
+        self.add_salaries(p)
+    }
+}
+
+[window(kind=modal_window)]
+struct SetSalaryWindowMansion : SalaryWindow {
+    function config(var p : WindowParams) {
+        self.add_salaries(p)
+    }
+
+    function init() {
+        let offset = object_info().offset
+        w.pos = int2(clamp(offset.x + MANSION_WIDTH / 2 - 200, 0, max(0, sw(-px(24)))),
+            clamp(offset.y, 0, max(0, sh(-px(25)))))
+        super.init()
+    }
+}
+
+let EVERYTHING = 1000000
+
+[window(kind=modal_window)]
+struct DonateToCityWindow : ModalWindow {
+    function config(var p : WindowParams) {
+        self.place(p, int2(32, 10))
+        p.add("background_image", Background(pack = Pack.unloaded, id = 11))
+        p.add("background", OuterPanel(size = int2(32, 10)))
+        p.add("resource_icon", ResourceIcon(pos = int2(16, 16), resource = Resource.deben))
+        p.add("title", TextCenter(pos = int2(48, 16), size = int2(px(32) - 64, 20), text = loc(52, 16),
+            font = Font.large_black_on_light))
+        p.add("amounts_panel", InnerPanel(pos = int2(48, 48), size = int2(26, 4)))
+        for (amount, slot in fixed_array(0, 500, 2000, 5000, EVERYTHING), 0..5) {
+            p.add(amount == EVERYTHING ? "btn_all" : "btn_{amount}", Button(parent = "amounts_panel",
+                pos = int2(16 + 80 * slot, 8), size = int2(64, 20), param1 = amount, onclick_event = "set_amount",
+                text = amount == EVERYTHING ? loc(52, 19) : "{amount}", font = Font.normal_white_on_dark))
+        }
+        p.add("hint_label", Text(pos = int2(64, 88), text = loc(52, 17), font = Font.normal_white_on_dark))
+        p.add("arrow_down", ArrowDown(pos = int2(176, 82)))
+        p.add("arrow_up", ArrowUp(pos = int2(200, 82)))
+        p.add("amount_value", Label(pos = int2(256, 88), textfn = "amount_text"))
+        p.add("btn_donate", Button(pos = int2(80, 123), size = int2(160, 20), text = loc(52, 18)))
+        p.add("btn_cancel", Button(pos = int2(272, 123), size = int2(160, 20), text = loc(13, 4)))
+    }
+
+    function init() {
+        self.on_set_amount(city().donate_amount)
+    }
+
+    function amount_text() : string {
+        return "{city().donate_amount}"
+    }
+
+    function on_set_amount(param1 : int) {
+        emit(event_player_set_donation_amount(amount = param1))
+    }
+
+    function on_arrow_down() {
+        self.on_set_amount(city().donate_amount - 10)
+    }
+
+    function on_arrow_up() {
+        self.on_set_amount(city().donate_amount + 10)
+    }
+
+    function on_btn_donate() {
+        emit(event_player_donate_to_city(amount = city().donate_amount))
+        show_advisors()
+    }
+
+    function on_btn_cancel() {
+        show_advisors()
+    }
+}

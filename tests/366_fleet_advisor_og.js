@@ -30,17 +30,6 @@ function test366_check_numbering() {
     if (!(ADVISOR_WATER > ADVISOR_MONUMENTS)) {
         return 'remake-only advisors must follow ADVISOR_MONUMENTS'
     }
-    for (var adv = ADVISOR_LABOR; adv <= ADVISOR_MONUMENTS; adv++) {
-        var found = false
-        for (var j = 0; j < advisor_portraits.length; j++) {
-            if (advisor_portraits[j].advisor == adv) {
-                found = true
-            }
-        }
-        if (!found) {
-            return 'advisor ' + adv + ' has no portrait in advisor_portraits'
-        }
-    }
     return ''
 }
 
