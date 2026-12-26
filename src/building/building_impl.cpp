@@ -494,6 +494,9 @@ void building_impl::draw_normal_anim(painter &ctx, const animation_context &rani
 }
 
 void building_impl::draw_tooltip(tooltip_context *c) const {
+    if (das_vm().building_call(DAS_BUILDING_DRAW_TOOLTIP, base, c->mpos.x, c->mpos.y)) {
+        return;
+    }
     es_t(building_tooltip_ev{ base.id, c->mpos.x, c->mpos.y }, __func__);
 }
 

@@ -15,6 +15,7 @@
 #include "city/city_religion.h"
 #include "city/city_sentiment.h"
 #include "city/city_taxes.h"
+#include "city/ratings.h"
 #include "das/das_types.h"
 #include "figure/formation.h"
 
@@ -27,9 +28,13 @@ struct das_city_view {
     int32_t low_mood_cause() const { return city_sentiment().low_mood_cause; }
     int32_t criminals() const { return city_sentiment().criminals; }
     int32_t num_forts() const { return formations().num_forts(); }
+    int32_t max_forts() const { return formations().max_forts(); }
     int32_t workers_needed() const { return city_labor().workers_needed; }
     int32_t unemployment_percentage() const { return city_labor().unemployment_percentage; }
     int32_t kingdom_rating() const { return city_kingdome().rating; }
+    int32_t culture_rating() const { return city_ratings().culture; }
+    int32_t prosperity_rating() const { return city_ratings().prosperity; }
+    int32_t monument_rating() const { return city_ratings().monument; }
     int32_t months_since_festival() const { return city_festival().months_since_festival; }
     int32_t percentage_taxed_people() const { return city_taxes().percentage_taxed_people; }
     int32_t houses_missing_more_entertainment() const { return city_houses().missing.more_entertainment; }
@@ -81,10 +86,14 @@ namespace das {
             addProperty<DAS_BIND_MANAGED_PROP(low_mood_cause)>("low_mood_cause", "low_mood_cause");
             addProperty<DAS_BIND_MANAGED_PROP(criminals)>("criminals", "criminals");
             addProperty<DAS_BIND_MANAGED_PROP(num_forts)>("num_forts", "num_forts");
+            addProperty<DAS_BIND_MANAGED_PROP(max_forts)>("max_forts", "max_forts");
             addProperty<DAS_BIND_MANAGED_PROP(workers_needed)>("workers_needed", "workers_needed");
             addProperty<DAS_BIND_MANAGED_PROP(unemployment_percentage)>("unemployment_percentage",
               "unemployment_percentage");
             addProperty<DAS_BIND_MANAGED_PROP(kingdom_rating)>("kingdom_rating", "kingdom_rating");
+            addProperty<DAS_BIND_MANAGED_PROP(culture_rating)>("culture_rating", "culture_rating");
+            addProperty<DAS_BIND_MANAGED_PROP(prosperity_rating)>("prosperity_rating", "prosperity_rating");
+            addProperty<DAS_BIND_MANAGED_PROP(monument_rating)>("monument_rating", "monument_rating");
             addProperty<DAS_BIND_MANAGED_PROP(months_since_festival)>("months_since_festival", "months_since_festival");
             addProperty<DAS_BIND_MANAGED_PROP(percentage_taxed_people)>("percentage_taxed_people",
               "percentage_taxed_people");

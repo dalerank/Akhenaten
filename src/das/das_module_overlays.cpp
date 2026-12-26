@@ -12,6 +12,8 @@
 #include "figure/figure.h"
 #include "game/localization.h"
 #include "graphics/elements/ui.h"
+#include "graphics/font.h"
+#include "graphics/screen.h"
 #include "grid/basin.h"
 #include "grid/bridge.h"
 #include "grid/floodplain.h"
@@ -26,6 +28,8 @@ using house_data = building_house::runtime_data_t;
 MAKE_TYPE_FACTORY(xstring, xstring);
 MAKE_TYPE_FACTORY(HouseData, house_data);
 MAKE_TYPE_FACTORY(OverlayView, city_overlay_view);
+DAS_BASE_BIND_ENUM_FACTORY(e_font, "Font")
+DAS_BASE_BIND_ENUM_CAST(e_font, "Font")
 
 namespace {
 
@@ -54,6 +58,18 @@ namespace {
 
         static void view_draw_debug_text(const city_overlay_view& view, const char* text, uint32_t text_color) {
             ui::text_abs(text ? text : "", view.pixel + vec2i{15, 15}, FONT_SMALL_OUTLINED, text_color);
+        }
+
+        static void begin_widget(das::int2 pos) { ui::begin_widget({pos.x, pos.y}); }
+        static void end_widget() { ui::end_widget(); }
+        static void fill_rect(das::int2 pos, das::int2 size, uint32_t color) {
+            ui::fill_rect({pos.x, pos.y}, {size.x, size.y}, color);
+        }
+        static void border(das::int2 pos, das::int2 size, uint32_t color) {
+            ui::border({pos.x, pos.y}, {size.x, size.y}, color);
+        }
+        static void label_colored(const char* text, das::int2 pos, e_font font, uint32_t color) {
+            ui::label_colored(text ? text : "", {pos.x, pos.y}, font, color);
         }
 
         static bool overlay_debug_text() { return debug_render_mode() == e_debug_render_overlay_add; }
@@ -175,6 +191,9 @@ void das_bind_overlays(das::Module& module, das::ModuleLibrary& lib) {
     addConstant(module, "COLOR_LIGHT_GREEN", (uint32_t)COLOR_LIGHT_GREEN);
     addConstant(module, "COLOR_LIGHT_RED", (uint32_t)COLOR_LIGHT_RED);
     addConstant(module, "COLOR_YELLOW", (uint32_t)COLOR_YELLOW);
+    addConstant(module, "COLOR_TOOLTIP_FILL", (uint32_t)COLOR_TOOLTIP_FILL);
+    addConstant(module, "COLOR_TOOLTIP_BORDER", (uint32_t)COLOR_TOOLTIP_BORDER);
+    addConstant(module, "COLOR_TOOLTIP_TEXT", (uint32_t)COLOR_TOOLTIP_TEXT);
     addConstant(module, "TERRAIN_ACCESS_RAMP", (int32_t)TERRAIN_ACCESS_RAMP);
 
     add_house_value<&house_data::population>(module, lib, ".`population");
@@ -242,6 +261,16 @@ void das_bind_overlays(das::Module& module, das::ModuleLibrary& lib) {
       "B::view_draw_debug_text")
       ->args({"o", "text", "color"});
     addExtern<DAS_BIND_FUN(B::overlay_debug_text)>(module, lib, "overlay_debug_text", read, "B::overlay_debug_text");
+
+    const auto draw = SideEffects::modifyExternal;
+    addExtern<DAS_BIND_FUN(B::begin_widget)>(module, lib, "begin_widget", draw, "B::begin_widget")->args({"pos"});
+    addExtern<DAS_BIND_FUN(B::end_widget)>(module, lib, "end_widget", draw, "B::end_widget");
+    addExtern<DAS_BIND_FUN(B::fill_rect)>(module, lib, "fill_rect", draw, "B::fill_rect")
+      ->args({"pos", "size", "color"});
+    addExtern<DAS_BIND_FUN(B::border)>(module, lib, "border", draw, "B::border")->args({"pos", "size", "color"});
+    addExtern<DAS_BIND_FUN(B::label_colored)>(module, lib, "label_colored", draw, "B::label_colored")
+      ->args({"text", "pos", "font", "color"});
+    addExtern<DAS_BIND_FUN(screen_height)>(module, lib, "screen_height", read, "screen_height");
 
     addExtern<DAS_BIND_FUN(B::tile_crime)>(module, lib, "crime", read, "B::tile_crime")->args({"tile"});
     addExtern<DAS_BIND_FUN(B::tile_malaria_risk)>(module, lib, "malaria_risk", read, "B::tile_malaria_risk")

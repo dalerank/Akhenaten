@@ -141,6 +141,11 @@ void building_planer_renderer::unregister_model(e_building_type e) {
 }
 
 void building_planer_renderer::ghost_blocked(build_planner &planer, painter &ctx, tile2i start, tile2i end, vec2i pixel, bool fully_blocked) const {
+    das_planner_preview preview{planer, &ctx, end, pixel, true};
+    if (das_vm().building_preview(DAS_BUILDING_GHOST_BLOCKED, planer.build_type, preview)) {
+        return;
+    }
+
     const auto &params = building_static_params::get(planer.build_type);
     const xstring event_name = js_helpers::es_hash_str(params.name, __func__).c_str();
     if (js_has_event_handlers(event_name)) {
@@ -175,6 +180,7 @@ void building_planer_renderer::ghost_preview(build_planner &planer, painter &ctx
 
 int building_planer_renderer::can_place(build_planner &planer, tile2i start, tile2i end, int state) const {
     das_planner_preview preview{planer, planer.draw_ctx, end, {}, true};
+    preview.start = start;
     preview.state = state;
     if (das_vm().building_preview(DAS_BUILDING_CAN_PLACE, planer.build_type, preview)) {
         return preview.state;
