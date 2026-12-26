@@ -891,12 +891,13 @@ namespace das {
                     return false;
                 }
             }
+            const bool has_pattern = add_pattern(st);
             for (int i = 0; i < kind.hooks_count; i++) {
                 const das_hook_spec& spec = kind.hooks[i];
                 const Field* method = st->findField(spec.name);
                 const string handle = kind.arg_handle(spec, target.types.front());
                 if (method && !is_root_default(*method)
-                    && !add_hook(st, *record_field, *method, spec, handle, args, err)) {
+                    && !add_hook(st, *record_field, *method, spec, handle, has_pattern, args, err)) {
                     return false;
                 }
             }
@@ -1062,8 +1063,38 @@ namespace das {
             return true;
         }
 
+        static string pattern_name(const Structure& st) { return st.name + "`pattern"; }
+
+        static ExprMakeStruct* make_record(const StructurePtr& st, MakeStruct* fields, const LineInfo& at) {
+            auto* make = new ExprMakeStruct(at);
+            make->makeType = new TypeDecl(st, at);
+            make->useInitializer = true;
+            make->structs.push_back(fields);
+            return make;
+        }
+
+        static bool add_pattern(const StructurePtr& st) {
+            for (const Field& field : st->fields) {
+                const Type type = field.type ? field.type->baseType : Type::none;
+                if (type == Type::tArray || type == Type::tTable || type == Type::tBlock || type == Type::tLambda) {
+                    return false;
+                }
+            }
+            auto* pattern = new Variable();
+            pattern->name = pattern_name(*st);
+            pattern->at = st->at;
+            pattern->type = new TypeDecl(st, st->at);
+            pattern->type->constant = true;
+            pattern->init = make_record(st, new MakeStruct(), st->at);
+            pattern->init_via_move = true;
+            pattern->generated = true;
+            pattern->private_variable = true;
+            st->module->addVariable(pattern, true);
+            return true;
+        }
+
         bool add_hook(const StructurePtr& st, const Field& record_field, const Field& method, const das_hook_spec& spec,
-          const string& handle, const AnnotationArgumentList& args, string& err) const {
+          const string& handle, bool has_pattern, const AnnotationArgumentList& args, string& err) const {
             const LineInfo at = method.inherited ? st->at : method.at;
             FunctionPtr fn = new Function();
             fn->name = st->name + "`" + kind.annotation + "`" + spec.name;
@@ -1109,17 +1140,20 @@ namespace das {
                 data->arguments.push_back(new ExprTypeDecl(at, data_type));
                 fields->push_back(new MakeFieldDecl(at, field.name, data, false, false));
             }
-            auto* make = new ExprMakeStruct(at);
-            make->makeType = new TypeDecl(st, at);
-            make->useInitializer = true;
-            make->structs.push_back(fields);
-
             auto* self = new Variable();
             self->name = "self";
             self->at = at;
             self->type = new TypeDecl(st, at);
-            self->init = make;
-            self->init_via_move = true;
+            if (has_pattern) {
+                auto* copy = new ExprCast(at, new ExprVar(at, pattern_name(*st)), new TypeDecl(st, at));
+                copy->reinterpret = true;
+                copy->alwaysSafe = true;
+                copy->userSaidItsSafe = true;
+                self->init = copy;
+            } else {
+                self->init = make_record(st, fields, at);
+                self->init_via_move = true;
+            }
             auto* let = new ExprLet();
             let->at = let->atInit = let->visibility = at;
             let->variables.push_back(self);
@@ -1135,6 +1169,12 @@ namespace das {
             auto* block = new ExprBlock();
             block->at = at;
             block->list.push_back(let);
+            if (has_pattern) {
+                for (const MakeFieldDeclPtr& field : *fields) {
+                    block->list.push_back(
+                      new ExprCopy(at, new ExprField(at, new ExprVar(at, "self"), field->name), field->value));
+                }
+            }
             if (spec.result == Type::tVoid) {
                 block->list.push_back(call);
             } else {
