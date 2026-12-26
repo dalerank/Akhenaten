@@ -2,6 +2,7 @@ module guilds
 
 require building_base
 require building_config
+require trade_hints
 
 struct Guild : BuildingBase {
     function guild_config(var p : building_static_params) {
@@ -102,20 +103,11 @@ struct ArtisansGuild : Guild {
         return count_active_industry(resource) > 0 || city_stored(resource) > 0
     }
 
-    function hint_import(resource : Resource; no_route, not_imported : string) {
-        let status = trade_status(resource)
-        if (!can_import_resource(resource)) {
-            show_construction_warning(no_route)
-        } elif (status != TradeStatus.import && status != TradeStatus.import_as_needed) {
-            show_construction_warning(not_imported)
-        }
-    }
-
     function hint_clay() {
         if (can_produce_resource(Resource.clay)) {
             show_construction_warning("#build_clay_pit")
         } else {
-            self.hint_import(Resource.clay, "#import_clay_trade_route", "#import_clay_overseer")
+            hint_import(Resource.clay, "#import_clay_trade_route", "#import_clay_overseer")
         }
     }
 
@@ -123,14 +115,14 @@ struct ArtisansGuild : Guild {
         let no_paint_maker = count_total_industry(Resource.paint) == 0
         if (no_paint_maker && (can_produce_resource(Resource.henna) || could_import_resource(Resource.henna))) {
             if (could_import_resource(Resource.paint)) {
-                self.hint_import(Resource.paint, "#build_paint_maker_or_import", "#paint_import_overseer")
+                hint_import(Resource.paint, "#build_paint_maker_or_import", "#paint_import_overseer")
             } else {
                 show_construction_warning("#build_paint_maker")
             }
         } elif (!no_paint_maker && could_import_resource(Resource.henna)) {
-            self.hint_import(Resource.henna, "#import_henna_trade_route", "#import_henna_overseer")
+            hint_import(Resource.henna, "#import_henna_trade_route", "#import_henna_overseer")
         } elif (could_import_resource(Resource.paint)) {
-            self.hint_import(Resource.paint, "#setup_trade_route_to_import", "#overseer_of_commerce_to_import")
+            hint_import(Resource.paint, "#setup_trade_route_to_import", "#overseer_of_commerce_to_import")
         }
     }
 
