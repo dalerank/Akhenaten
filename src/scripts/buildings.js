@@ -26,7 +26,6 @@ import building.royal_tomb
 import building.pyramid
 import building.farm
 import building.recruiter
-import building.palace
 import building.temple_complex
 import building.entertainment
 import building.granary
