@@ -9,7 +9,6 @@ import building.shipyard
 import building.roadblock
 import building.house
 import building.monument
-import building.pyramid
 import building.farm
 import building.recruiter
 import building.temple_complex

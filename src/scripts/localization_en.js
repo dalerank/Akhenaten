@@ -895,6 +895,23 @@ localization_en = [
   {key: "#trade_overseer_goto_empire", group:54, id:30}
   {key: "#trade_overseer_goto_empire_hint", group:68, id:42}
   {key: "#festival_square_info_title", group:188, id:0}
+  {key: "#building_small_bent_pyramid", group:198, id:1}
+  {key: "#building_medium_bent_pyramid", group:198, id:2}
+  {key: "#building_small_mudbrick_pyramid", group:198, id:3}
+  {key: "#building_medium_mudbrick_pyramid", group:198, id:4}
+  {key: "#building_large_mudbrick_pyramid", group:198, id:5}
+  {key: "#building_mudbrick_pyramid_complex", group:198, id:6}
+  {key: "#building_grand_mudbrick_pyramid_complex", group:198, id:7}
+  {key: "#building_small_stepped_pyramid", group:198, id:8}
+  {key: "#building_medium_stepped_pyramid", group:198, id:9}
+  {key: "#building_large_stepped_pyramid", group:198, id:10}
+  {key: "#building_stepped_pyramid_complex", group:198, id:11}
+  {key: "#building_grand_stepped_pyramid_complex", group:198, id:12}
+  {key: "#building_small_pyramid", group:198, id:13}
+  {key: "#building_medium_pyramid", group:198, id:14}
+  {key: "#building_large_pyramid", group:198, id:15}
+  {key: "#building_pyramid_complex", group:198, id:16}
+  {key: "#building_grand_pyramid_complex", group:198, id:17}
   {key: "#building_small_mastaba", group:198, id:18}
   {key: "#building_medium_mastaba", group:198, id:19}
   {key: "#building_large_mastaba", group:198, id:20}

@@ -1702,7 +1702,7 @@ void building_stepped_pyramid::on_destroy() {
 }
 
 void building_stepped_pyramid::on_config_reload() {
-    // stairs[] is reloaded from pyramid.js on --mixed / reload_scripts, but each
+    // stairs[] is reloaded from pyramids.das on --mixed / reload_scripts, but each
     // part keeps a cached stair_index from place/load — rebind so part/tex/offset
     // edits apply without restarting the mission.
     assign_stair();
