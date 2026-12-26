@@ -7,8 +7,8 @@
 #include "core/log.h"
 #include "core/random.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "figuretype/figure_animal.h"
-#include "figuretype/animal_predator.h"
 #include "js/js_game.h"
 #include "grid/terrain.h"
 #include "city/map_soldier_strength.h"
@@ -213,7 +213,7 @@ formation* city_animals_t::create_herd(tile2i tile, e_figure_type herd_type, int
 
     formation* formation = formations().create_herd(herd_type, tile, num_animals);
     if (formation && formation->id > 0 && figure_static_params::get(herd_type).is_predator) {
-        figure_predator::create_herd_animals(*formation, herd_type, num_animals);
+        das_vm().herd_call(DAS_FIGURE_HERD_SPAWN, *formation);
     } else if (formation && formation->id > 0) {
         for (int fig = 0; fig < num_animals; fig++) {
             random_generate_next();
@@ -487,7 +487,7 @@ void city_animals_t::update_herd_formation(formation* m) {
     }
 
     if (figure_static_params::get(m->figure_type).is_predator) {
-        figure_predator::update_herd(*m);
+        das_vm().herd_call(DAS_FIGURE_HERD_UPDATE, *m);
         return;
     }
 

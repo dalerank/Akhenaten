@@ -8,6 +8,8 @@ public:
 
     virtual void on_create() override;
     virtual void on_post_load() override;
+    virtual void before_poof() override;
+    virtual void update_day() override;
     virtual void figure_action() override;
     virtual void update_animation() override;
     virtual void main_image_update() override;
@@ -18,6 +20,7 @@ public:
     virtual void herd_rest() override;
     virtual void herd_scare() override;
     virtual void moveto(tile2i tile) override;
+    virtual void start_raid(int days) override;
 
     virtual e_minimap_figure_color minimap_color() const override { return FIGURE_COLOR_ANIMAL; }
 

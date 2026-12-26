@@ -60,6 +60,16 @@ void figure_das::on_post_load() {
     }
 }
 
+void figure_das::before_poof() {
+    figure_animal::before_poof();
+    das_vm().figure_call(DAS_FIGURE_BEFORE_POOF, base);
+}
+
+void figure_das::update_day() {
+    figure_animal::update_day();
+    das_vm().figure_call(DAS_FIGURE_UPDATE_DAY, base);
+}
+
 void figure_das::figure_action() {
     OZZY_PROFILER_FUNCTION();
     das_vm().figure_call(DAS_FIGURE_ACTION, base);
@@ -100,6 +110,10 @@ void figure_das::moveto(tile2i tile) {
     if (!das_vm().figure_call(DAS_FIGURE_MOVE_TO, base)) {
         figure_animal::moveto(tile);
     }
+}
+
+void figure_das::start_raid(int days) {
+    das_vm().figure_call(DAS_FIGURE_START_RAID, base, days);
 }
 
 void figure_das::apply_damage(int hit_dmg, figure_id attacker_id) {

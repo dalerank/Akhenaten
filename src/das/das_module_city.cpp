@@ -55,9 +55,11 @@ struct das_figure_view {
     e_figure_type type() const { return record().type; }
     int32_t category() const { return (int32_t)record().category(); }
     int32_t action_state() const { return (int32_t)record().action_state; }
+    bool valid() const { return record().is_valid(); }
     bool alive() const { return record().is_alive(); }
     int32_t damage() const { return (int32_t)record().damage; }
     int32_t next_on_tile() const { return (int32_t)record().next_figure; }
+    int32_t targeted_by_figure_id() const { return (int32_t)record().targeted_by_figure_id; }
 };
 
 MAKE_TYPE_FACTORY(FigureView, das_figure_view);
@@ -510,6 +512,7 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(previous_tile_direction)>("previous_tile_direction",
               "previous_tile_direction");
             addField<DAS_BIND_MANAGED_FIELD(speed_multiplier)>("speed_multiplier", "speed_multiplier");
+            addField<DAS_BIND_MANAGED_FIELD(formation_id)>("formation_id", "formation_id");
             addField<DAS_BIND_MANAGED_FIELD(index_in_formation)>("index_in_formation", "index_in_formation");
             addField<DAS_BIND_MANAGED_FIELD(attack_image_offset)>("attack_image_offset", "attack_image_offset");
             addField<DAS_BIND_MANAGED_FIELD(target_figure_id)>("target_figure_id", "target_figure_id");
@@ -530,9 +533,11 @@ namespace das {
             addProperty<DAS_BIND_MANAGED_PROP(type)>("figure_type", "type");
             addProperty<DAS_BIND_MANAGED_PROP(category)>("category", "category");
             addProperty<DAS_BIND_MANAGED_PROP(action_state)>("action_state", "action_state");
+            addProperty<DAS_BIND_MANAGED_PROP(valid)>("valid", "valid");
             addProperty<DAS_BIND_MANAGED_PROP(alive)>("alive", "alive");
             addProperty<DAS_BIND_MANAGED_PROP(damage)>("damage", "damage");
             addProperty<DAS_BIND_MANAGED_PROP(next_on_tile)>("next_on_tile", "next_on_tile");
+            addProperty<DAS_BIND_MANAGED_PROP(targeted_by_figure_id)>("targeted_by_figure_id", "targeted_by_figure_id");
         }
     };
 
@@ -579,6 +584,11 @@ const std::array<das_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs = {{
   {"damaged", 1},
   {"config", 0, "figure_static_params"},
   {"setup_phrase", 0},
+  {"update_day", 0},
+  {"before_poof", 0},
+  {"start_raid", 1},
+  {"herd_spawn", 0, "Formation"},
+  {"herd_update", 0, "Formation"},
 }};
 
 const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{

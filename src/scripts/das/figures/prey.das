@@ -6,12 +6,6 @@ let boats = fixed_array(
     FigureType.enemy_egyptian_transport_ship, FigureType.enemy_egyptian_warship
 )
 
-function add_boats(var prey : figure_type_list) {
-    for (boat in boats) {
-        prey.push(boat)
-    }
-}
-
 function is_boat(figure_type : FigureType) : bool {
     for (boat in boats) {
         if (figure_type == boat) {

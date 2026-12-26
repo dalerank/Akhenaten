@@ -12,7 +12,6 @@
 #include "figure/figure_speech.h"
 #include "figure/figure_static_params.h"
 #include "figure/formation_layout.h"
-#include "figuretype/animal_predator.h"
 #include "figuretype/figure_constable.h"
 #include "figuretype/figure_enemy_warship.h"
 #include "figuretype/figure_festival_priest.h"
@@ -186,8 +185,7 @@ namespace {
             } else if (type == typeid(figure_sounds_t)) {
                 compare_map<figure_sound_t>(((const figure_sounds_t*)a)->data, ((const figure_sounds_t*)b)->data, path);
             } else if (
-              !compare_lists<decltype(predator_static_params::move_cycle),
-                decltype(predator_static_params::raid_non_targets), decltype(figure_priest::god_params::temples),
+              !compare_lists<decltype(enemy_ship_speed_cycle_t::ticks), decltype(figure_priest::god_params::temples),
                 decltype(figure_festival_priest::look_t::buildings),
                 decltype(figure_festival_priest::celebrant_group_t::buildings),
                 decltype(enemy_properties_t::figure_types), svector<e_building_type, 100>,

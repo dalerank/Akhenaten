@@ -33,7 +33,6 @@ class figure_homeless;
 class figure_festival_priest;
 class figure_priest;
 class figure_animal;
-class figure_predator;
 class figure_ballista;
 class figure_market_buyer;
 class figure_bricklayer;

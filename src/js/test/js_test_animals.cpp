@@ -21,9 +21,7 @@
 #include "figure/figure_names.h"
 #include "figure/formation.h"
 #include "figure/formation_layout.h"
-#include "figuretype/animal_asp.h"
-#include "figuretype/animal_lion.h"
-#include "figuretype/animal_scorpion.h"
+#include "figuretype/figure_animal.h"
 #include "figuretype/figure_fishing_point.h"
 #include "figuretype/figure_frog.h"
 #include "figuretype/figure_hunter.h"
@@ -158,63 +156,50 @@ static int __test_floods_season_month() {
 }
 ANK_FUNCTION(__test_floods_season_month);
 
-static int __test_lion_setup_curse_raid(int fid, int days) {
+static int test_start_raid(int fid, e_figure_type type, int days) {
     figure* f = figure_get(fid);
-    if (!f || !f->is_alive() || f->type != FIGURE_LION) {
+    if (!f || !f->is_alive() || f->type != type) {
         return 0;
     }
-    figure_predator_setup_curse_raid(*f, days);
+    f->dcast_animal()->start_raid(days);
     return 1;
+}
+
+static int test_is_raiding(int fid, e_figure_type type) {
+    constexpr int raid_look_for_prey = 25;
+    constexpr int raid_investigate = 28;
+    figure* f = figure_get(fid);
+    return (f && f->type == type && f->action_state >= raid_look_for_prey && f->action_state <= raid_investigate) ? 1
+                                                                                                                  : 0;
+}
+
+static int __test_lion_setup_curse_raid(int fid, int days) {
+    return test_start_raid(fid, FIGURE_LION, days);
 }
 ANK_FUNCTION_2(__test_lion_setup_curse_raid);
 
 static int __test_lion_is_curse_raid(int fid) {
-    figure* f = figure_get(fid);
-    if (!f || f->type != FIGURE_LION) {
-        return 0;
-    }
-    auto lion = f->dcast<figure_predator>();
-    return (lion && lion->is_curse_raid()) ? 1 : 0;
+    return test_is_raiding(fid, FIGURE_LION);
 }
 ANK_FUNCTION_1(__test_lion_is_curse_raid);
 
 static int __test_asp_setup_curse_raid(int fid, int days) {
-    figure* f = figure_get(fid);
-    if (!f || !f->is_alive() || f->type != FIGURE_ASP) {
-        return 0;
-    }
-    figure_predator_setup_curse_raid(*f, days);
-    return 1;
+    return test_start_raid(fid, FIGURE_ASP, days);
 }
 ANK_FUNCTION_2(__test_asp_setup_curse_raid);
 
 static int __test_asp_is_curse_raid(int fid) {
-    figure* f = figure_get(fid);
-    if (!f || f->type != FIGURE_ASP) {
-        return 0;
-    }
-    auto asp = f->dcast<figure_predator>();
-    return (asp && asp->is_curse_raid()) ? 1 : 0;
+    return test_is_raiding(fid, FIGURE_ASP);
 }
 ANK_FUNCTION_1(__test_asp_is_curse_raid);
 
 static int __test_scorpion_setup_curse_raid(int fid, int days) {
-    figure* f = figure_get(fid);
-    if (!f || !f->is_alive() || f->type != FIGURE_SCORPION) {
-        return 0;
-    }
-    figure_predator_setup_curse_raid(*f, days);
-    return 1;
+    return test_start_raid(fid, FIGURE_SCORPION, days);
 }
 ANK_FUNCTION_2(__test_scorpion_setup_curse_raid);
 
 static int __test_scorpion_is_curse_raid(int fid) {
-    figure* f = figure_get(fid);
-    if (!f || f->type != FIGURE_SCORPION) {
-        return 0;
-    }
-    auto scorpion = f->dcast<figure_predator>();
-    return (scorpion && scorpion->is_curse_raid()) ? 1 : 0;
+    return test_is_raiding(fid, FIGURE_SCORPION);
 }
 ANK_FUNCTION_1(__test_scorpion_is_curse_raid);
 

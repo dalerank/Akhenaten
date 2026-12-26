@@ -395,6 +395,18 @@ bool das_vm_t::figure_call(e_das_figure_hook hook, figure& f, int32_t arg) {
     return true;
 }
 
+bool das_vm_t::herd_call(e_das_figure_hook hook, formation& herd) {
+    if (!game || herd.figure_type >= FIGURE_MAX) {
+        return false;
+    }
+    das_game_t::hook_t& target = game->figure_hooks[herd.figure_type][hook];
+    if (!target.function) {
+        return false;
+    }
+    game->call(target, &herd, "herd", herd.id, 0);
+    return true;
+}
+
 bool das_vm_t::building_call(e_das_building_hook hook, building& b, int32_t arg, int32_t arg2) {
     if (!game || b.type >= BUILDING_MAX || !game->building_bound[b.type]) {
         return false;

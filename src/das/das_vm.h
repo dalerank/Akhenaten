@@ -19,6 +19,7 @@ struct city_overlay_params;
 struct city_overlay_view;
 struct building_planner_need_rule;
 struct figure_static_params;
+struct formation;
 struct das_planner_preview;
 
 enum e_das_figure_hook : uint8_t {
@@ -35,6 +36,11 @@ enum e_das_figure_hook : uint8_t {
     DAS_FIGURE_DAMAGED,
     DAS_FIGURE_CONFIG,
     DAS_FIGURE_SETUP_PHRASE,
+    DAS_FIGURE_UPDATE_DAY,
+    DAS_FIGURE_BEFORE_POOF,
+    DAS_FIGURE_START_RAID,
+    DAS_FIGURE_HERD_SPAWN,
+    DAS_FIGURE_HERD_UPDATE,
 
     DAS_FIGURE_HOOKS
 };
@@ -115,6 +121,7 @@ struct das_vm_t {
     void shutdown();
     bool has_figure(e_figure_type type) const;
     bool figure_call(e_das_figure_hook hook, figure& f, int32_t arg = 0);
+    bool herd_call(e_das_figure_hook hook, formation& herd);
     bool building_call(e_das_building_hook hook, building& b, int32_t arg = 0, int32_t arg2 = 0);
     bool building_call_int(e_das_building_hook hook, building& b, int32_t arg, int32_t& result);
     pcstr building_base(e_building_type type) const;

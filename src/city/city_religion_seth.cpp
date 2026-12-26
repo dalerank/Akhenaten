@@ -13,7 +13,7 @@
 #include "figure/figure.h"
 #include "figure/figure_type.h"
 #include "figure/formation.h"
-#include "figuretype/animal_predator.h"
+#include "figuretype/figure_animal.h"
 #include "figuretype/water.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
@@ -129,7 +129,7 @@ bool god_seth_t::perform_asps() {
         if (!f || !f->is_valid()) {
             continue;
         }
-        figure_predator_setup_curse_raid(*f, days);
+        f->dcast_animal()->start_raid(days);
         spawned++;
     }
 

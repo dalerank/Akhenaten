@@ -29,7 +29,6 @@
 #include "figure/figure_speech.h"
 #include "figure/figure_static_params.h"
 #include "figure/formation_layout.h"
-#include "figuretype/animal_predator.h"
 #include "figuretype/figure_constable.h"
 #include "figuretype/figure_enemy_warship.h"
 #include "figuretype/figure_festival_priest.h"
@@ -55,8 +54,7 @@ using month_list = decltype(building_farm::farm_params_t::month_harvest);
 using pick_limits = decltype(building_bazaar::static_params::pick_food_below);
 using figure_type_list = decltype(figure_constable::static_params::chased_animals);
 using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
-using cycle_list = decltype(predator_static_params::move_cycle);
-using raid_type_list = decltype(predator_static_params::raid_non_targets);
+using cycle_list = svector<uint8_t, 4>;
 using temple_type_list = decltype(figure_priest::god_params::temples);
 using look_type_list = decltype(figure_festival_priest::look_t::buildings);
 using celebrant_type_list = decltype(figure_festival_priest::celebrant_group_t::buildings);
@@ -93,7 +91,6 @@ MAKE_TYPE_FACTORY(pick_limits, pick_limits);
 MAKE_TYPE_FACTORY(figure_type_list, figure_type_list);
 MAKE_TYPE_FACTORY(corpse_frame_list, corpse_frame_list);
 MAKE_TYPE_FACTORY(cycle_list, cycle_list);
-MAKE_TYPE_FACTORY(raid_type_list, raid_type_list);
 MAKE_TYPE_FACTORY(temple_type_list, temple_type_list);
 MAKE_TYPE_FACTORY(look_type_list, look_type_list);
 MAKE_TYPE_FACTORY(celebrant_type_list, celebrant_type_list);
@@ -604,7 +601,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_custom<figure_type_list, FigureTypeListAnnotation>();
     types.add_custom<corpse_frame_list, CorpseFrameListAnnotation>();
     types.add_list<cycle_list>("cycle_list");
-    types.add_list<raid_type_list>("raid_type_list");
     types.add_list<temple_type_list>("temple_type_list");
     types.add_list<look_type_list>("look_type_list");
     types.add_list<celebrant_type_list>("celebrant_type_list");
@@ -686,7 +682,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_rows<speech_sound_list>(types);
     add_rows<speech_phrase_list>(types);
     add_list_push<figure_type_list>(module, lib);
-    add_list_push<raid_type_list>(module, lib);
     add_list_push<temple_type_list>(module, lib);
     add_list_push<look_type_list>(module, lib);
     add_list_push<celebrant_type_list>(module, lib);
