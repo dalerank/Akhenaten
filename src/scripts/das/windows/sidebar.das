@@ -2,6 +2,7 @@ module sidebar
 
 require window_base
 require floods_text
+require game/city/build_menu
 
 struct SidebarMenu {
     name : string
@@ -37,14 +38,14 @@ struct Sidebar : WindowBase {
     function draw_menus(opened_menu : int) {
         for (item, i in MENUS, count()) {
             var button & = unsafe(w.element(item.name))
-            button.readonly = i >= ALWAYS_OPEN_MENUS && js_call("building_menu_count_items", int(item.menu)) == 0
+            button.readonly = i >= ALWAYS_OPEN_MENUS && !build_menu_has_items(item.menu)
             button.selected = int(item.menu) == opened_menu
         }
     }
 
     function open_menu(menu : BuildingType) {
         ui_widget_sidebar_set_type(int(menu))
-        js_call("build_menu_show", int(menu))
+        open_build_menu(menu)
     }
 
     function on_build_house() {

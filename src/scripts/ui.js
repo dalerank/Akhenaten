@@ -6,7 +6,6 @@ import ui_widgets
 import ui_mission_briefing_window
 import ui_mission_end_window
 import ui_mission_choice_window
-import ui_build_menu
 import ui_scenario_selection
 import ui_scenario_selection_campaign
 import ui_scenario_selection_custom

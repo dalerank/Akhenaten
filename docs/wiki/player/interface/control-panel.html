@@ -247,12 +247,11 @@
           <summary>Side panel config — <code>src/scripts/das/windows/sidebar.das</code></summary>
           <div class="details-body">
             <p><span class="file-ref">src/scripts/das/windows/sidebar.das</span> declares two layouts, <code>sidebar_window_expanded</code> (186&nbsp;px wide) and <code>sidebar_window_collapsed</code> (66&nbsp;px). Each defines its buttons as <code>image_button</code> / <code>link</code> elements with a <code>tooltip</code> (group&nbsp;68) and an <code>onclick</code> handler:</p>
-            <pre><code><span class="kw">build_house</span> : image_button({ ... tooltip:[<span class="num">68</span>, <span class="num">20</span>], onclick: <span class="fn">window_build_menu_build_house</span> })
-<span class="kw">show_overlays</span> : link({ onclick: <span class="fn">show_window_by_id</span>(<span class="str">"overlay_menu_widget"</span>), onrclick: <span class="fn">window_city_overlays_right_click</span> })
+            <pre><code><span class="kw">show_overlays</span> : link({ onclick: <span class="fn">show_window_by_id</span>(<span class="str">"overlay_menu_widget"</span>), onrclick: <span class="fn">window_city_overlays_right_click</span> })
 <span class="kw">show_advisors</span> : advisor_button({ ... onclick: <span class="fn">window_advisors_show_checked</span> })
 <span class="kw">show_empire</span> : image_button({ ... onclick: <span class="fn">window_empire_show_checked</span> })
 <span class="kw">undo_btn</span> : image_button({ ... onclick: <span class="fn">__ui_game_undo_perform</span> })</code></pre>
-            <p>The twelve category buttons map to <code>window_build_menu_build_*</code> helpers, each calling <code>ui.sidebar_set_type()</code> + <code>ui.window_build_menu_show()</code>. <code>sidebar_window_draw_background()</code> sets each button's <code>readonly</code> flag from <code>building_menu_ctrl.count_items(BUILDING_MENU_*)</code> (0 items → greyed out) and its <code>selected</code> flag from the currently open menu. The expanded layout's bottom block holds the speed control and the Unemployment / Population / Culture / Prosperity / Monument / Kingdom read-outs.</p>
+            <p>The twelve category buttons call <code>open_build_menu(BuildingType.menu_*)</code> from <span class="file-ref">src/scripts/das/city/build_menu.das</span>, which holds the menu table and its rules. The sidebar sets each button's <code>readonly</code> flag when <code>build_menu_has_items()</code> finds nothing to build in that category, and its <code>selected</code> flag from the currently open menu. The expanded layout's bottom block holds the speed control and the Unemployment / Population / Culture / Prosperity / Monument / Kingdom read-outs.</p>
           </div>
         </details>
 

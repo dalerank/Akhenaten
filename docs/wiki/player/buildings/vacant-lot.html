@@ -166,12 +166,9 @@
           <div class="details-body">
             <p>The Vacant Lot is not a separate building type — it is an alias for the lowest housing tier. In <span class="file-ref">src/building/building_type.h</span>:</p>
             <pre><code><span class="kw">constexpr</span> e_building_type <span class="ty">BUILDING_HOUSE_VACANT_LOT</span> = <span class="ty">BUILDING_HOUSE_CRUDE_HUT</span>;</code></pre>
-            <p>It is exposed through the Housing build menu in <span class="file-ref">src/scripts/building_menu.js</span>:</p>
-            <pre><code>{
-  id: <span class="ty">BUILDING_MENU_VACANT_HOUSE</span>,
-  items[<span class="ty">BUILDING_HOUSE_VACANT_LOT</span>]
-}</code></pre>
-            <p>The sidebar's Housing button (<span class="file-ref">src/scripts/das/windows/sidebar.das</span>) opens this menu through <code>build_menu_show</code> → <code>BUILDING_MENU_VACANT_HOUSE</code>.</p>
+            <p>It is exposed through the Housing build menu in <span class="file-ref">src/scripts/das/city/build_menu.das</span>:</p>
+            <pre><code>build_menu_of(BuildingType.<span class="ty">menu_vacant_house</span>, <span class="num">1</span>, fixed_array(BuildingType.<span class="ty">house_vacant_lot</span>))</code></pre>
+            <p>The sidebar's Housing button (<span class="file-ref">src/scripts/das/windows/sidebar.das</span>) opens this menu through <code>open_build_menu(BuildingType.menu_vacant_house)</code>.</p>
           </div>
         </details>
 

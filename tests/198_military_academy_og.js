@@ -34,7 +34,7 @@ function run_test() {
     if (!aid) {
         return test198_fail('create academy failed')
     }
-    if (!building_is_unique_built(BUILDING_MILITARY_ACADEMY)) {
+    if (!__das_call('unique_building_built', BUILDING_MILITARY_ACADEMY)) {
         return test198_fail('academy should be unique once placed')
     }
     __log_marker('academy_unique_ok')

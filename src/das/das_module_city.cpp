@@ -1702,6 +1702,7 @@ public:
         das_bind_hud(*this, lib);
         das_bind_government(*this, lib);
         das_bind_orders(*this, lib);
+        das_bind_build_menu(*this, lib);
         das_bind_hooks(*this);
     }
 };

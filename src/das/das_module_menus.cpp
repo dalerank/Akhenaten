@@ -91,6 +91,7 @@ namespace das {
         MissionAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("Mission", ml) {
             addField<DAS_BIND_MANAGED_FIELD(campaign_scenario_id)>("id", "campaign_scenario_id");
             addField<DAS_BIND_MANAGED_FIELD(campaign_mission_rank)>("rank", "campaign_mission_rank");
+            addField<DAS_BIND_MANAGED_FIELD(player_rank)>("player_rank", "player_rank");
             addField<DAS_BIND_MANAGED_FIELD(has_won)>("has_won", "has_won");
             addField<DAS_BIND_MANAGED_FIELD(continue_months_left)>("continue_months_left", "continue_months_left");
             addField<DAS_BIND_MANAGED_FIELD(continue_months_chosen)>("continue_months_chosen",

@@ -31,7 +31,8 @@ function run_test() {
     var prev = game_features.get('gameplay_enhanced_industry_office')
     function finish() {
         game_features.set('gameplay_enhanced_industry_office', prev)
-        building_menu_ctrl.apply_enhanced_buildings()
+        emit event_building_menu_update{ stage: "apply_enhanced" }
+        __test_process_events()
         __test_signal_ready()
     }
 
@@ -41,8 +42,9 @@ function run_test() {
         return
     }
     game_features.set('gameplay_enhanced_industry_office', false)
-    building_menu_ctrl.apply_enhanced_buildings()
-    if (building_menu_ctrl.is_enabled(BUILDING_INDUSTRY_OFFICE)) {
+    emit event_building_menu_update{ stage: "apply_enhanced" }
+    __test_process_events()
+    if (__das_call('build_menu_enabled', BUILDING_INDUSTRY_OFFICE)) {
         __log_info_native('[test:067] menu should be disabled while flag OFF')
         finish()
         return
@@ -51,8 +53,9 @@ function run_test() {
     __test067_ok.flag = true
 
     game_features.set('gameplay_enhanced_industry_office', true)
-    building_menu_ctrl.apply_enhanced_buildings()
-    if (!building_menu_ctrl.is_enabled(BUILDING_INDUSTRY_OFFICE)) {
+    emit event_building_menu_update{ stage: "apply_enhanced" }
+    __test_process_events()
+    if (!__das_call('build_menu_enabled', BUILDING_INDUSTRY_OFFICE)) {
         __log_info_native('[test:067] apply_enhanced should enable office menu')
         finish()
         return

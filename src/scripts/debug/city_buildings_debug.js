@@ -32,7 +32,6 @@ function city_buildings_debug_building_allowed(type, label) {
     var next = imgui.property_input(label, allowed)
     if (next != allowed) {
         city.use_building(type, next)
-        emit event_building_menu_changed{ temp: true }
     }
 }
 

@@ -37,7 +37,8 @@ function run_test() {
     }
 
     game_features.set('gameplay_enhanced_food_mill', true)
-    building_menu_ctrl.apply_enhanced_buildings()
+    emit event_building_menu_update{ stage: "apply_enhanced" }
+    __test_process_events()
 
     var mill = __test_building_create(BUILDING_FOOD_MILL, -1, -1)
     var granary = __test_building_create(BUILDING_GRANARY, -1, -1)
@@ -95,8 +96,9 @@ function run_test() {
     __test069_ok.spawn = true
 
     game_features.set('gameplay_enhanced_food_mill', false)
-    building_menu_ctrl.apply_enhanced_buildings()
-    if (building_menu_ctrl.is_enabled(BUILDING_FOOD_MILL)) {
+    emit event_building_menu_update{ stage: "apply_enhanced" }
+    __test_process_events()
+    if (__das_call('build_menu_enabled', BUILDING_FOOD_MILL)) {
         __log_info_native('[test:069] menu should clear when flag OFF')
         finish()
         return

@@ -35,9 +35,9 @@ function run_test() {
     }
 
     // OG palace_placed: any other palace tier blocked as unique.
-    if (!building_is_unique_built(BUILDING_VILLAGE_PALACE)
-        || !building_is_unique_built(BUILDING_TOWN_PALACE)
-        || !building_is_unique_built(BUILDING_CITY_PALACE)) {
+    if (!__das_call('unique_building_built', BUILDING_VILLAGE_PALACE)
+        || !__das_call('unique_building_built', BUILDING_TOWN_PALACE)
+        || !__das_call('unique_building_built', BUILDING_CITY_PALACE)) {
         return test195_fail('unique across palace tiers failed')
     }
     __log_marker('palace_og_unique_ok')

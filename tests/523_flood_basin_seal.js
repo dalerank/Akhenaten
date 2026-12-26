@@ -45,7 +45,7 @@ function run_test() {
 
     // Flag OFF → no basin ids even with a closed contour.
     game_features.set('gameplay_enhanced_flood_basins', false)
-    if (building_menu_ctrl.is_enabled(BUILDING_DIKE)) {
+    if (__das_call('build_menu_enabled', BUILDING_DIKE)) {
         __test523_result = { ok: false, reason: 'menu_dike_enabled_flag_off' }
         game_features.set('gameplay_enhanced_flood_basins', __test523_feat_prev)
         __test_signal_ready()

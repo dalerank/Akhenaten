@@ -46,7 +46,8 @@ function run_test() {
 
     game_features.set('gameplay_enhanced_food_mill', true)
     game_features.set('gameplay_change_bazaar_multi_buyers', false)
-    building_menu_ctrl.apply_enhanced_buildings()
+    emit event_building_menu_update{ stage: "apply_enhanced" }
+    __test_process_events()
 
     // --no-resource / default.map often has empty allowed_foods; pin two types for FM3.
     __test_set_allowed_food(0, RESOURCE_GRAIN)

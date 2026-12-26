@@ -71,8 +71,8 @@ void ui::sidebar_window_expanded_t::subscribe_events() {
         ui["build_image"].image(img);
     });
 
-    events::subscribe([this] (event_build_menu_submenu_changed ev) {
-        if (ev.submenu == 0) {
+    events::subscribe([this](event_build_menu_submenu_changed ev) {
+        if (ev.submenu == BUILDING_NONE) {
             opened_menu = 0;
         }
     });

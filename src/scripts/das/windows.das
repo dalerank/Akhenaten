@@ -15,6 +15,7 @@ require windows/ai_governor_window
 require windows/architect_post_window
 require windows/batalion_info_window
 require windows/bazaar_window
+require windows/build_menu_window
 require windows/bullfight_info_window
 require windows/burning_ruin_window
 require windows/courthouse_window

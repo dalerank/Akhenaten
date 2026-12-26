@@ -24,8 +24,9 @@ function run_test() {
     }
 
     game_features.set('gameplay_enhanced_food_mill', false)
-    building_menu_ctrl.enabled[BUILDING_FOOD_MILL] = false
-    if (building_menu_ctrl.is_enabled(BUILDING_FOOD_MILL)) {
+    emit event_use_building{ type: BUILDING_FOOD_MILL, en: false }
+    __test_process_events()
+    if (__das_call('build_menu_enabled', BUILDING_FOOD_MILL)) {
         __log_info_native('[test:068] menu should be off while flag OFF')
         finish()
         return
@@ -35,8 +36,9 @@ function run_test() {
 
     game_features.set('gameplay_enhanced_food_mill', true)
     // Flag toggle emits apply_enhanced; also call explicitly for clarity.
-    building_menu_ctrl.apply_enhanced_buildings()
-    if (!building_menu_ctrl.is_enabled(BUILDING_FOOD_MILL)) {
+    emit event_building_menu_update{ stage: "apply_enhanced" }
+    __test_process_events()
+    if (!__das_call('build_menu_enabled', BUILDING_FOOD_MILL)) {
         __log_info_native('[test:068] menu should unlock after apply_enhanced')
         finish()
         return

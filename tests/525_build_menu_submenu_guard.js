@@ -8,9 +8,10 @@
 // Enabling a building opens its menu category, whether its config is written in JS or in das.
 
 function menu_category_opens(type, category) {
-    building_menu_ctrl.set_all(false, false)
-    building_menu_ctrl.use_building(type, true)
-    return building_menu_ctrl.count_items(category) == 1 && !!building_menu_ctrl.enabled[category]
+    emit event_building_menu_update{ stage: 'disable_all' }
+    emit event_use_building{ type: type, en: true }
+    __test_process_events()
+    return __das_call('build_menu_count', category) == 1 && __das_call('build_menu_enabled', category)
 }
 
 function check_menu_categories() {
@@ -55,20 +56,19 @@ function run_test() {
     }
     __scenario_building_allow(BUILDING_MENU_FARMS, true)
     __scenario_building_allow(BUILDING_WORK_CAMP, true)
-    building_menu_ctrl.update('stage_normal')
+    emit event_building_menu_update{ stage: 'stage_normal' }
+    __test_process_events()
 
     // The empty Farms submenu must not be reported as a menu entry.
-    __log_marker('menu_submenu_guard:count_items_farms=' + building_menu_ctrl.count_items(BUILDING_MENU_FARMS))
-    var first_index = building_menu_ctrl.next_index(BUILDING_MENU_FOOD, -1)
-    var first_type = building_menu_ctrl.item_type(BUILDING_MENU_FOOD, first_index)
-    __log_marker('menu_submenu_guard:next_index_food=' + first_index)
-    __log_marker('menu_submenu_guard:next_index_type=' + first_type)
+    __log_marker('menu_submenu_guard:count_items_farms=' + __das_call('build_menu_count', BUILDING_MENU_FARMS))
+    __log_marker('menu_submenu_guard:count_items_food=' + __das_call('build_menu_count', BUILDING_MENU_FOOD))
+    __log_marker('menu_submenu_guard:work_camp_enabled=' + __das_call('build_menu_enabled', BUILDING_WORK_CAMP))
 
     // Clicking the submenu entry switches the menu but leaves the planner unarmed.
-    build_menu_widget.set_submenu(BUILDING_MENU_FOOD)
-    build_menu_widget.button_menu_item(0)
+    __das_call('open_build_menu', BUILDING_MENU_FOOD)
+    __test_pump_frames(2)
+    __das_call('choose_menu_item', BUILDING_MENU_FARMS)
     __test_process_events()
-    __log_marker('menu_submenu_guard:selected_submenu=' + build_menu_widget.selected_submenu)
     __log_marker('menu_submenu_guard:planner_after_submenu_click=' + city_planner.build_type)
 
     // A direct event for a menu group must also be a no-op.
@@ -92,7 +92,8 @@ function check_valid() {
         && __test_find_inlog('menu_submenu_guard:count_items_farms=0')
         && __test_find_inlog('menu_submenu_guard:closed_categories=0')
         && __test_find_inlog('menu_submenu_guard:workshop_advisors=1')
-        && __test_find_inlog('menu_submenu_guard:next_index_type=' + BUILDING_WORK_CAMP)) {
+        && __test_find_inlog('menu_submenu_guard:count_items_food=1')
+        && __test_find_inlog('menu_submenu_guard:work_camp_enabled=true')) {
         return true
     }
     __log_info_native('[test:menu_submenu_guard] guard conditions not met')

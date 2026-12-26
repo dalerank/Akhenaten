@@ -70,9 +70,9 @@ function run_test() {
     __test_city_buildings_update_tick()
     __test_mansion_update_money_values()
 
-    if (!building_is_unique_built(BUILDING_PERSONAL_MANSION)
-        || !building_is_unique_built(BUILDING_FAMILY_MANSION)
-        || !building_is_unique_built(BUILDING_DYNASTY_MANSION)) {
+    if (!__das_call('unique_building_built', BUILDING_PERSONAL_MANSION)
+        || !__das_call('unique_building_built', BUILDING_FAMILY_MANSION)
+        || !__das_call('unique_building_built', BUILDING_DYNASTY_MANSION)) {
         __log_info_native('[test:173] unique across tiers failed after personal placed')
         __test_signal_ready()
         return

@@ -8,9 +8,8 @@ function run_test() {
     } else {
         __log_marker('bridge_menu_ok:perwadjyt_day0')
     }
-    // city.use_building emits an event; with 0 frames the handler never runs.
-    // Call the menu ctrl directly (same as mission2 pottery step-2 unlock).
-    building_menu_ctrl.use_building(BUILDING_LOW_BRIDGE, true)
+    emit event_use_building{ type: BUILDING_LOW_BRIDGE, en: true }
+    __test_process_events()
     if (!__scenario_building_allowed(BUILDING_LOW_BRIDGE)) {
         __log_marker('bridge_menu_fail:perwadjyt_unlock')
     } else {

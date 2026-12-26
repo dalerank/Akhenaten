@@ -11,8 +11,9 @@ function test318_fail(msg) {
 
 function test318_menu_enabled() {
     __scenario_building_allow(BUILDING_PAINT_WORKSHOP, true)
-    building_menu_ctrl.update("stage_normal")
-    return building_menu_ctrl.is_enabled(BUILDING_PAINT_WORKSHOP)
+    emit event_building_menu_update{ stage: "stage_normal" }
+    __test_process_events()
+    return __das_call('build_menu_enabled', BUILDING_PAINT_WORKSHOP)
 }
 
 function run_test() {
@@ -48,7 +49,8 @@ function run_test() {
     __city_resource_set_produce(RESOURCE_HENNA, henna_prev)
     __city_resource_set_produce(RESOURCE_PAINT, paint_prev)
     __scenario_building_allow(BUILDING_PAINT_WORKSHOP, true)
-    building_menu_ctrl.update("stage_normal")
+    emit event_building_menu_update{ stage: "stage_normal" }
+    __test_process_events()
     __test318_ok = true
     __test_signal_ready()
 }

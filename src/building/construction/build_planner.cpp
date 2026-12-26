@@ -694,7 +694,7 @@ void build_planner::construction_cancel(bool release_sidebar) {
     } else {
         setup_build(BUILDING_NONE);
         if (release_sidebar) {
-            events::emit(event_build_menu_submenu_changed{ 0 });
+            events::emit(event_build_menu_submenu_changed{BUILDING_NONE});
         }
     }
 

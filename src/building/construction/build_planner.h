@@ -61,12 +61,14 @@ struct event_building_change_mode {
 };
 
 struct event_build_menu_submenu_changed {
-    int submenu = 0;
+    e_building_type submenu = BUILDING_NONE;
 };
 
 struct event_building_menu_update { xstring stage; };
-struct event_building_menu_changed { bool temp; };
-struct event_use_building { int type = 0; bool en = false; };
+struct event_use_building {
+    e_building_type type = BUILDING_NONE;
+    bool en = false;
+};
 struct event_city_building_mode { int value; };
 struct event_build_tool_selected {
     int type = 0;
