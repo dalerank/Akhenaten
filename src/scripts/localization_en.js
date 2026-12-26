@@ -281,6 +281,16 @@ localization_en = [
   {key:"#bazaar_min_variety", text:"Minimum mill variety:"}
   {key:"#bazaar_waiting_mill_variety", text:"Waiting for mill food variety."}
   {key:"#tower_gatehouse", text:"Tower Gatehouse"}
+  {key:"#building_temple_complex_altar_sebek", group:189, id:0}
+  {key:"#building_temple_complex_oracle_min", group:189, id:1}
+  {key:"#building_temple_complex_altar_maat", group:189, id:2}
+  {key:"#building_temple_complex_oracle_horus", group:189, id:3}
+  {key:"#building_temple_complex_altar_amon", group:189, id:4}
+  {key:"#building_temple_complex_oracle_thoth", group:189, id:5}
+  {key:"#building_temple_complex_altar_anubis", group:189, id:6}
+  {key:"#building_temple_complex_oracle_sekhmet", group:189, id:7}
+  {key:"#building_temple_complex_altar_isis", group:189, id:8}
+  {key:"#building_temple_complex_oracle_hathor", group:189, id:9}
   {key:"#building_dike", text:"Dike"}
   {key:"#building_dike_info", text:"Earth embankment for floodplain basin irrigation. Seal a contour around farms to improve yields after the inundation."}
   {key:"#building_meadow_farm_grain", text:"Grain Meadow Farm"}

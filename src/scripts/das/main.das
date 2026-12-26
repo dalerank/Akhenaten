@@ -178,6 +178,8 @@ require buildings/gatehouses
 require buildings/plaza
 require buildings/burning_ruin
 require buildings/pyramid_entry_tile
+require buildings/temple_complexes
+require buildings/temple_complex_upgrades
 require buildings/clear_land
 require buildings/planner_auto_cycles
 require buildings/construction_warnings
