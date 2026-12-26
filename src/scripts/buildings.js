@@ -9,8 +9,6 @@ import building.shipyard
 import building.roadblock
 import building.house
 import building.monument
-import building.sun_temple
-import building.alexandria_library
 import building.pyramid
 import building.farm
 import building.recruiter

@@ -901,8 +901,10 @@ localization_en = [
   {key: "#building_sphinx", group:198, id:21}
   {key: "#building_small_obelisk", group:198, id:22}
   {key: "#building_large_obelisk", group:198, id:23}
+  {key: "#building_sun_temple", group:198, id:24}
   {key: "#building_mausoleum", group:198, id:25}
   {key: "#building_pharos_lighthouse", group:198, id:28}
+  {key: "#building_alexandria_library", group:198, id:29}
   {key: "#building_caesareum", group:198, id:30}
   {key: "#building_small_royal_tomb", group:198, id:33}
   {key: "#building_medium_royal_tomb", group:198, id:34}

@@ -197,6 +197,8 @@ require buildings/mastaba
 require buildings/sphinx
 require buildings/mausoleum
 require buildings/abu_simbel
+require buildings/sun_temple
+require buildings/alexandria_library
 require overlays/terrain_overlays
 require overlays/risk_overlays
 require overlays/administration_overlays
