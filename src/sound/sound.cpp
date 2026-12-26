@@ -274,8 +274,9 @@ vfs::reader sound_manager_t::read_samples(vfs::path filename, int rate, uint16_t
         if (cvt.buf) {
             memcpy(cvt.buf, wav, cvt.len);
             SDL_ConvertAudio(&cvt);
-            void* data = realloc(cvt.buf, std::max(cvt.len_cvt, 1));
-            samples = std::make_shared<vfs::data_reader>(filename, data ? data : cvt.buf, cvt.len_cvt);
+            const int size = cvt.len_cvt;
+            void* data = realloc(cvt.buf, std::max(size, 1));
+            samples = std::make_shared<vfs::data_reader>(filename, data ? data : cvt.buf, size);
         }
     }
     SDL_FreeWAV(wav);
