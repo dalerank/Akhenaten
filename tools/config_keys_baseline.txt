@@ -22,7 +22,6 @@ unknown | build_menu_widget:ui::widget.selected_submenu
 unknown | build_menu_widget:ui::widget.set_submenu
 unknown | build_menu_widget:ui::widget.show
 unknown | build_menu_widget:ui::widget.y_offset_for
-unknown | build_planner_clear_land:building_static_params.show_in_debug
 unknown | building_apothecary:building_static_params.spawn_delays
 unknown | building_apothecary:building_static_params.type
 unknown | building_large_mastaba_part_entrance:building_static_params.show_in_debug

@@ -176,6 +176,9 @@ require buildings/fortifications
 require buildings/plaza
 require buildings/burning_ruin
 require buildings/pyramid_entry_tile
+require buildings/clear_land
+require buildings/planner_auto_cycles
+require buildings/construction_warnings
 require overlays/terrain_overlays
 require overlays/risk_overlays
 require overlays/administration_overlays

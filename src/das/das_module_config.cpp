@@ -21,6 +21,8 @@
 #include "building/building_shipyard.h"
 #include "building/building_static_params.h"
 #include "building/building_water_lift.h"
+#include "building/construction/build_planner.h"
+#include "building/construction/construction_warnings.h"
 #include "city/labor_category.h"
 #include "core/animation.h"
 #include "core/image_groups.h"
@@ -72,6 +74,16 @@ using ram_divisor_row_list = decltype(enemy_warship_rules_t::ram_divisors);
 using speech_file_list = decltype(figure_speech_phrases_t::files);
 using speech_sound_list = decltype(figure_speech_t::sounds);
 using speech_phrase_list = decltype(figure_speech_t::phrases);
+using building_list_8 = decltype(build_planner_auto_cycle::types);
+using building_list_64 = decltype(construction_warnings_t::static_params::road_access_exempt);
+using auto_cycle_list = decltype(planner_auto_cycles_t::cycles);
+using warning_road_area_list = decltype(construction_warnings_t::static_params::road_access_area);
+using warning_requirement_list = decltype(construction_warnings_t::static_params::requires_building);
+using warning_stock_list = decltype(construction_warnings_t::static_params::requires_stock);
+using warning_school_list = decltype(construction_warnings_t::static_params::venue_schools);
+using warning_material_list = decltype(construction_warnings_t::static_params::raw_materials);
+using warning_two_inputs_list = decltype(construction_warnings_t::static_params::two_inputs);
+using warning_finished_good_list = decltype(construction_warnings_t::static_params::finished_goods);
 
 DAS_BASE_BIND_ENUM_FACTORY(e_phrase_message, "PhraseMessage")
 DAS_BASE_BIND_ENUM_CAST(e_phrase_message, "PhraseMessage")
@@ -108,6 +120,16 @@ MAKE_TYPE_FACTORY(ram_divisor_row_list, ram_divisor_row_list);
 MAKE_TYPE_FACTORY(speech_file_list, speech_file_list);
 MAKE_TYPE_FACTORY(speech_sound_list, speech_sound_list);
 MAKE_TYPE_FACTORY(speech_phrase_list, speech_phrase_list);
+MAKE_TYPE_FACTORY(building_list_8, building_list_8);
+MAKE_TYPE_FACTORY(building_list_64, building_list_64);
+MAKE_TYPE_FACTORY(auto_cycle_list, auto_cycle_list);
+MAKE_TYPE_FACTORY(warning_road_area_list, warning_road_area_list);
+MAKE_TYPE_FACTORY(warning_requirement_list, warning_requirement_list);
+MAKE_TYPE_FACTORY(warning_stock_list, warning_stock_list);
+MAKE_TYPE_FACTORY(warning_school_list, warning_school_list);
+MAKE_TYPE_FACTORY(warning_material_list, warning_material_list);
+MAKE_TYPE_FACTORY(warning_two_inputs_list, warning_two_inputs_list);
+MAKE_TYPE_FACTORY(warning_finished_good_list, warning_finished_good_list);
 MAKE_TYPE_FACTORY(overlay_walker_list, overlay_walker_list);
 MAKE_TYPE_FACTORY(overlay_building_list, overlay_building_list);
 MAKE_TYPE_FACTORY(animations_t, animations_t);
@@ -148,6 +170,14 @@ MAKE_TYPE_FACTORY(enemy_ship_speed_cycle_t, enemy_ship_speed_cycle_t);
 MAKE_TYPE_FACTORY(enemy_ship_ram_divisor_row_t, enemy_ship_ram_divisor_row_t);
 MAKE_TYPE_FACTORY(figure_speech_sound_t, figure_speech_sound_t);
 MAKE_TYPE_FACTORY(figure_speech_phrases_t, figure_speech_phrases_t);
+MAKE_TYPE_FACTORY(build_planner_auto_cycle, build_planner_auto_cycle);
+MAKE_TYPE_FACTORY(construction_warning_road_area, construction_warning_road_area);
+MAKE_TYPE_FACTORY(construction_warning_requirement, construction_warning_requirement);
+MAKE_TYPE_FACTORY(construction_warning_stock, construction_warning_stock);
+MAKE_TYPE_FACTORY(construction_warning_school, construction_warning_school);
+MAKE_TYPE_FACTORY(construction_warning_material, construction_warning_material);
+MAKE_TYPE_FACTORY(construction_warning_two_inputs, construction_warning_two_inputs);
+MAKE_TYPE_FACTORY(construction_warning_finished_good, construction_warning_finished_good);
 
 namespace {
 
@@ -618,6 +648,16 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_list<speech_file_list>("speech_file_list");
     types.add_list<speech_sound_list>("speech_sound_list");
     types.add_list<speech_phrase_list>("speech_phrase_list");
+    types.add_list<building_list_8>("building_list_8");
+    types.add_list<building_list_64>("building_list_64");
+    types.add_list<auto_cycle_list>("auto_cycle_list");
+    types.add_list<warning_road_area_list>("warning_road_area_list");
+    types.add_list<warning_requirement_list>("warning_requirement_list");
+    types.add_list<warning_stock_list>("warning_stock_list");
+    types.add_list<warning_school_list>("warning_school_list");
+    types.add_list<warning_material_list>("warning_material_list");
+    types.add_list<warning_two_inputs_list>("warning_two_inputs_list");
+    types.add_list<warning_finished_good_list>("warning_finished_good_list");
     types.add_list<overlay_walker_list>("overlay_walker_list");
     types.add_list<overlay_building_list>("overlay_building_list");
     types.add_custom<animations_t, AnimationsAnnotation>();
@@ -681,6 +721,14 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_rows<ram_divisor_row_list>(types);
     add_rows<speech_sound_list>(types);
     add_rows<speech_phrase_list>(types);
+    add_rows<auto_cycle_list>(types);
+    add_rows<warning_road_area_list>(types);
+    add_rows<warning_requirement_list>(types);
+    add_rows<warning_stock_list>(types);
+    add_rows<warning_school_list>(types);
+    add_rows<warning_material_list>(types);
+    add_rows<warning_two_inputs_list>(types);
+    add_rows<warning_finished_good_list>(types);
     add_list_push<figure_type_list>(module, lib);
     add_list_push<temple_type_list>(module, lib);
     add_list_push<look_type_list>(module, lib);
@@ -688,6 +736,8 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_list_push<cycle_list>(module, lib);
     add_list_push<attack_target_list>(module, lib);
     add_list_push<ram_divisor_list>(module, lib);
+    add_list_push<building_list_8>(module, lib);
+    add_list_push<building_list_64>(module, lib);
     addExtern<DAS_BIND_FUN(das_config_bindings::speech_file_push)>(module, lib, "push", SideEffects::modifyArgument,
       "das_config_bindings::speech_file_push")
       ->args({"list", "file"});

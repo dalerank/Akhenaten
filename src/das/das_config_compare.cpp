@@ -5,6 +5,8 @@
 #include "building/building_house.h"
 #include "building/building_static_params.h"
 #include "building/building_stonemason_guild.h"
+#include "building/construction/build_planner.h"
+#include "building/construction/construction_warnings.h"
 #include "core/animation.h"
 #include "core/archive.h"
 #include "core/log.h"
@@ -37,6 +39,7 @@ namespace {
     using staff_tier_list = decltype(building_stonemason_guild::static_params::staff_tiers);
     using figure_type_list = decltype(figure_constable::static_params::chased_animals);
     using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
+    using warning_rules = construction_warnings_t::static_params;
 
     struct config_compare_t {
         pcstr clsid;
@@ -190,13 +193,18 @@ namespace {
                 decltype(figure_festival_priest::celebrant_group_t::buildings),
                 decltype(enemy_properties_t::figure_types), svector<e_building_type, 100>,
                 std::array<e_phrase_message, 5>, decltype(enemy_ship_ram_divisor_row_t::own),
-                decltype(figure_speech_phrases_t::files)>(type, a, b, path)
+                decltype(figure_speech_phrases_t::files), decltype(build_planner_auto_cycle::types),
+                decltype(warning_rules::road_access_exempt)>(type, a, b, path)
               && !compare_tables<decltype(figure_festival_priest::static_params::celebrant_groups),
                 decltype(figure_festival_priest::static_params::active_counts_as),
                 decltype(figure_festival_priest::static_params::looks),
                 decltype(figure_sled::static_params::resource_images), decltype(formation_layouts_t::rows),
                 decltype(enemy_warship_rules_t::speed_cycles), decltype(enemy_warship_rules_t::ram_divisors),
-                decltype(figure_speech_t::sounds), decltype(figure_speech_t::phrases)>(type, a, b, path)) {
+                decltype(figure_speech_t::sounds), decltype(figure_speech_t::phrases),
+                decltype(planner_auto_cycles_t::cycles), decltype(warning_rules::road_access_area),
+                decltype(warning_rules::requires_building), decltype(warning_rules::requires_stock),
+                decltype(warning_rules::venue_schools), decltype(warning_rules::raw_materials),
+                decltype(warning_rules::two_inputs), decltype(warning_rules::finished_goods)>(type, a, b, path)) {
                 logs::info("[config-compare] %s%s: not compared (%s)", clsid, path.c_str(), type.name());
             }
         }

@@ -24,14 +24,6 @@ function building_is_unique_built(type) {
     return __city_count_total_buildings(type) > 0
 }
 
-build_planner_clear_land {
-  show_in_debug: false
-  planner_update_rule {
-    is_draggable : true
-  }
-  building_size : 1
-}
-
 building_strong_gatehouse = {
   animations : {
     preview : { pack:PACK_GENERAL, id:218 },

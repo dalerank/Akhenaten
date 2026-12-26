@@ -61,6 +61,7 @@
 #include "city/city_health.h"
 #include "js/js_register.h"
 #include "core/profiler.h"
+#include "das/das_vm.h"
 #include "scenario/scenario.h"
 
 class build_planner_clear_land : public building_impl {
@@ -80,10 +81,7 @@ build_planner& city_planner() {
     return xvalue<build_planner>::ref();
 }
 
-void ANK_REGISTER_CONFIG_ITERATOR(config_load_planner_auto_cycles) {
-    city_planner().auto_cycles.clear();
-    g_config_arch.r("planner_auto_cycles", city_planner().auto_cycles);
-}
+planner_auto_cycles_t DAS_CONFIG_TABLE(planner_auto_cycles);
 
 static void city_planner_subscribe_events() {
     city_planner().reset();
@@ -370,7 +368,7 @@ void build_planner::setup_building_variant(tile2i tile, e_building_type type) {
 }
 
 bool build_planner::auto_cycle_next_type() {
-    for (const auto& cycle : auto_cycles) {
+    for (const auto& cycle : planner_auto_cycles.cycles) {
         const auto current = std::find(cycle.types.begin(), cycle.types.end(), build_type);
         if (current == cycle.types.end()) {
             continue;
