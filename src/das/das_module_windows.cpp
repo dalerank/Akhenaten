@@ -224,6 +224,7 @@ namespace {
             const vec2i pos = e.screen_pos();
             return {pos.x, pos.y};
         }
+        static int32_t element_text_height(const ui::element& e) { return e.text_height(); }
         static e_font element_font(const ui::element& e) { return e.font(); }
         static void element_set_font(ui::element& e, e_font font) { e.font(font); }
         static uint32_t element_text_color(const ui::element& e) { return e.text_color(); }
@@ -520,6 +521,8 @@ void das_bind_windows(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::element_set_size)>(module, lib, ".`size`clone", write, "B::element_set_size")
       ->args({"e", "value"});
     addExtern<DAS_BIND_FUN(B::element_screen_pos)>(module, lib, ".`screen_pos", read, "B::element_screen_pos")
+      ->args({"e"});
+    addExtern<DAS_BIND_FUN(B::element_text_height)>(module, lib, ".`text_height", read, "B::element_text_height")
       ->args({"e"});
     addExtern<DAS_BIND_FUN(B::element_font)>(module, lib, ".`font", read, "B::element_font")->args({"e"});
     addExtern<DAS_BIND_FUN(B::element_set_font)>(module, lib, ".`font`clone", write, "B::element_set_font")

@@ -836,6 +836,17 @@ void ui::elabel::width(int v) {
     _wrap = v;
 }
 
+int ui::elabel::wrap_width() const {
+    const int width = _wrap > 0 ? _wrap : size.x;
+    return width > 0 ? width : 9999;
+}
+
+int ui::elabel::text_height() const {
+    const bool multiline = !!(_flags & UiFlags_LabelMultiline);
+    return multiline ? text_multiline_height(_text.c_str(), wrap_width(), _font)
+                     : fonts().definition(_font)->line_height;
+}
+
 void ui::eimage_button::setup(const element_params& p) {
     element::setup(p);
 
@@ -1205,10 +1216,7 @@ void ui::etext::draw(UiFlags flags) {
     }
 
     if (!!(_flags & UiFlags_LabelMultiline)) {
-        int boxw = _wrap > 0 ? _wrap : size.x;
-        if (boxw <= 0) {
-            boxw = 9999;
-        }
+        const int boxw = wrap_width();
         if (!!(_flags & UiFlags_AlignCentered)) {
             ui::draw::text_multiline_centered(_text.c_str(), scr_pos, boxw, _font, _color);
         } else {
@@ -1234,8 +1242,7 @@ void ui::etext::draw(UiFlags flags) {
         const int symbolh = fonts().definition(_font)->line_height;
         int maxlines = pxsize().y > 0 ? std::max(1, pxsize().y / symbolh) : 0xff;
 
-        int rwrap = _wrap <= 0 ? size.x : _wrap;
-        rwrap = rwrap <= 0 ? 9999 : rwrap;
+        const int rwrap = wrap_width();
 
         if (!rich_text) {
             rich_text = std::make_unique<rich_text_t>();

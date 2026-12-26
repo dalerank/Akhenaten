@@ -399,6 +399,7 @@ namespace ui {
         virtual void tooltip(textid t) {}
         virtual void tooltip(const xstring& t) {}
         virtual int text_width() { return 0; }
+        virtual int text_height() const { return 0; }
         virtual vec2i pxsize() const {
             return vec2i{
               fill_width ? screen_width() : size.x,
@@ -676,6 +677,8 @@ namespace ui {
         virtual const xstring& format() const override { return _format; }
         virtual const xstring& text() const override { return _text; }
         virtual void width(int) override;
+        virtual int text_height() const override;
+        int wrap_width() const;
 
         static const xstring skind() { return "UILabel"; }
         virtual xstring kind() const override { return elabel::skind(); }

@@ -5443,7 +5443,7 @@ localization_base_hu = [
     { group:298, id:4, text: "A befejezéskori népesség:" }
     { group:298, id:5, text: "Végső városi pénzkészlet:" }
     { group:298, id:6, text: "A küldetés teljesítési ideje:" }
-    { group:298, id:7, text: "Legalacsonyabb használt nehézségi szint:" }
+    { group:298, id:7, text: "Legkisebb nehézség:" }
     { group:298, id:8, text: "Végső pontszám:" }
     { group:298, id:9, text: "év" }
     { group:299, id:0, text: "Közvetlen eredmény" }

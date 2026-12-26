@@ -6630,9 +6630,9 @@ localization_base_sp = [
     { group:298, id:3, text: "Puntuación de imperio" }
     { group:298, id:4, text: "Población final" }
     { group:298, id:5, text: "Fondos finales" }
-    { group:298, id:6, text: "La misión se ha terminado en" }
-    { group:298, id:7, text: "Nivel de dificultad:" }
-    { group:298, id:8, text: "La puntuación final ha sido:" }
+    { group:298, id:6, text: "Misión terminada en" }
+    { group:298, id:7, text: "Dificultad:" }
+    { group:298, id:8, text: "Puntuación final:" }
     { group:298, id:9, text: "años" }
     { group:299, id:0, text: "Resultado directo" }
     { group:299, id:1, text: "Accesorio" }

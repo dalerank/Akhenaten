@@ -507,10 +507,12 @@ static bool multiline_take_next_line(pcstr* io_str, int* io_has_more, pcstr full
     return true;
 }
 
+static int multiline_line_step(e_font font) {
+    return std::max(fonts().definition(font)->line_height, 11) + 5;
+}
+
 int text_draw_multiline(xstring strkey, vec2i offset, int box_width, e_font font, uint32_t color) {
-    int line_height = fonts().definition(font)->line_height;
-    if (line_height < 11)
-        line_height = 11;
+    const int line_step = multiline_line_step(font);
 
     pcstr str = strkey.c_str();
     pcstr full_start = str;
@@ -531,17 +533,14 @@ int text_draw_multiline(xstring strkey, vec2i offset, int box_width, e_font font
         (void)end_idx;
         (void)visual_begin_idx;
         text_draw(line, offset.x, y, font, color);
-        y += line_height + 5;
+        y += line_step;
     }
 
     return y - offset.y;
 }
 
 int text_draw_multiline_centered(xstring strkey, vec2i offset, int box_width, e_font font, uint32_t color) {
-    int line_height = fonts().definition(font)->line_height;
-    if (line_height < 11) {
-        line_height = 11;
-    }
+    const int line_step = multiline_line_step(font);
 
     pcstr str = strkey.c_str();
     pcstr full_start = str;
@@ -562,7 +561,7 @@ int text_draw_multiline_centered(xstring strkey, vec2i offset, int box_width, e_
         (void)end_idx;
         (void)visual_begin_idx;
         text_draw_centered(line, offset.x, y, box_width, font, color);
-        y += line_height + 5;
+        y += line_step;
     }
 
     return y - offset.y;
@@ -579,11 +578,7 @@ bool text_multiline_cursor_screen_pos(pcstr utf8_full, int cursor_utf8_byte, vec
         cursor_utf8_byte = full_len;
     }
 
-    int line_height = fonts().definition(font)->line_height;
-    if (line_height < 11) {
-        line_height = 11;
-    }
-    const int line_spacing = line_height + 5;
+    const int line_spacing = multiline_line_step(font);
     /** Matches single-line caret vs multiline text origin (see input_box_draw). */
     const int caret_y_adjust = 4;
 
@@ -685,4 +680,8 @@ int text_measure_multiline(pcstr str, int box_width, e_font font) {
         num_lines += 1;
     }
     return num_lines;
+}
+
+int text_multiline_height(pcstr str, int box_width, e_font font) {
+    return text_measure_multiline(str, box_width, font) * multiline_line_step(font);
 }

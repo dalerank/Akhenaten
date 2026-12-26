@@ -1,6 +1,7 @@
 module scenario_selection_window
 
 require scenario_info_window
+require strings
 
 let ALL_PERIODS = -1
 let FREE_PLAY = -2
@@ -8,6 +9,10 @@ let FREE_PLAY_MISSIONS = 100
 let PERIOD_TEXTS = 294
 let INDIVIDUAL_MISSIONS_TEXT = 38
 let HISTORY_TEXTS = 297
+let HISTORY_POS = int2(537, 265)
+let HISTORY_WIDTH = 270
+let RECORD_ROWS = 8
+let RECORD_STEP = 16
 
 [window(kind=window, name=window_scenario_selection)]
 struct ScenarioSelectionWindow : ScenarioInfoWindow {
@@ -28,8 +33,12 @@ struct ScenarioSelectionWindow : ScenarioInfoWindow {
         p.add("side_mission_title", title)
         p.add("side_subtitle", self.panel_header(220, 20, Font.normal_white_on_dark))
         p.add("side_year", self.panel_header(245, 17, plain))
-        p.add("side_scores_intro", self.panel_block(280, 100))
-        p.add("side_scores_body", self.panel_block(280, 130))
+        let history_width = self.scaled_px(HISTORY_WIDTH)
+        p.add("side_scores_intro", Text(pos = self.scaled(HISTORY_POS), size = int2(history_width, LINE_STEP),
+            font = plain, multiline = true))
+        for (row in 0..RECORD_ROWS) {
+            p.add("side_record_{row}", Text(size = int2(history_width, RECORD_STEP), align = "center"))
+        }
         self.add_info(p, 272, 377)
     }
 
@@ -103,10 +112,29 @@ struct ScenarioSelectionWindow : ScenarioInfoWindow {
         let id = mission().id
         let beaten = game_mission_scenario_beaten(id) != 0
         w.side_scores_intro.enabled = scores_shown
-        w.side_scores_intro.text = beaten ? loc(HISTORY_TEXTS, id) : loc(305, 0)
+        w.side_scores_intro.text = beaten ? strip(loc(HISTORY_TEXTS, id)) : loc(305, 0)
         w.side_scores_intro.font = beaten ? Font.normal_black_on_dark : Font.normal_yellow
-        w.side_scores_body.enabled = scores_shown && beaten
-        w.side_scores_body.text = beaten ? record_lines(id) : ""
+        var records : array<string>
+        if (scores_shown && beaten) {
+            records <- record_lines(id)
+        }
+        self.show_records(records)
+    }
+
+    function show_records(records : array<string>) {
+        let count = length(records)
+        let bottom = w.btn_scores.pos.y - 2
+        var line = w.side_scores_intro.pos + int2(0, w.side_scores_intro.text_height + LINE_STEP)
+        let step = clamp((bottom - line.y) / RECORD_ROWS, RECORD_STEP, LINE_STEP)
+        line.y = min(line.y, bottom - count * step)
+        for (row in 0..RECORD_ROWS) {
+            let name = "side_record_{row}"
+            w.element(name).enabled = row < count
+            w.element(name).text = row < count ? records[row] : ""
+            w.element(name).font = row == count - 1 ? Font.normal_white_on_dark : Font.normal_black_on_dark
+            w.element(name).pos = line
+            line.y += step
+        }
     }
 
     function on_click_item(user_data : int) {
@@ -147,14 +175,25 @@ function add_period_missions(var missions : array<int>; period : int) {
     }
 }
 
-function record_lines(id : int) : string {
-    let difficulty = loc(153, 1 + game_player_scenario_record_difficulty(id))
-    return ("{loc(RECORD_TEXTS, 6)} {months_text(game_player_scenario_record_completion_months(id))}\n"
-        + "{loc(RECORD_TEXTS, 4)} {game_player_scenario_record_final_population(id)}\n"
-        + "{loc(RECORD_TEXTS, 5)} {game_player_scenario_record_final_funds(id)}\n"
-        + "{loc(RECORD_TEXTS, 0)} {game_player_scenario_record_rating_culture(id)}\n"
-        + "{loc(RECORD_TEXTS, 1)} {game_player_scenario_record_rating_prosperity(id)}\n"
-        + "{loc(RECORD_TEXTS, 3)} {game_player_scenario_record_rating_kingdom(id)}\n"
-        + "{loc(RECORD_TEXTS, 7)} {difficulty}\n"
-        + "{loc(RECORD_TEXTS, 8)} {game_player_scenario_record_score(id)}")
+function record_lines(id : int) : array<string> {
+    var lines : array<string>
+    add_goal_record(lines, "culture", 0, game_player_scenario_record_rating_culture(id))
+    add_goal_record(lines, "prosperity", 1, game_player_scenario_record_rating_prosperity(id))
+    add_goal_record(lines, "kingdom", 3, game_player_scenario_record_rating_kingdom(id))
+    add_goal_record(lines, "population", 4, game_player_scenario_record_final_population(id))
+    add_record(lines, 5, "{game_player_scenario_record_final_funds(id)}")
+    add_record(lines, 7, difficulty_name(game_player_scenario_record_difficulty(id)))
+    add_record(lines, 6, months_text(game_player_scenario_record_completion_months(id)))
+    add_record(lines, 8, "{game_player_scenario_record_score(id)}")
+    return <- lines
+}
+
+function add_goal_record(var lines : array<string>; goal : string; text_id, value : int) {
+    if (mission_goal(goal) > 0) {
+        add_record(lines, text_id, "{value}")
+    }
+}
+
+function add_record(var lines : array<string>; text_id : int; value : string) {
+    lines.push("{loc(RECORD_TEXTS, text_id)} {value}")
 }

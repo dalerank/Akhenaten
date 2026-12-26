@@ -111,8 +111,7 @@ struct ScenarioInfoWindow : WindowBase {
         w.info_line_climate.text = loc(MAP_TEXTS, 77 + scenario_climate())
         w.info_line_mapsize.text = loc(MAP_TEXTS, 121 + clamp((mission_map_width() - 50) / 30, 0, 4))
         w.info_line_invasion.text = loc(MAP_TEXTS, 112 + game_scenario_invasion_count() / 2)
-        let difficulty = loc("#difficulty_{DIFFICULTY_NAMES[game_difficulty()]}")
-        w.info_line_start_region.text = "{loc(MAP_TEXTS, 216)} {difficulty}"
+        w.info_line_start_region.text = "{loc(MAP_TEXTS, 216)} {difficulty_name(game_difficulty())}"
 
         let has_goals = !city().open_play
         w.info_hdr_goals.enabled = shown && has_goals
@@ -141,6 +140,10 @@ struct ScenarioInfoWindow : WindowBase {
         let size = w.scenario_minimap.size
         ui_draw_minimap_preview_sized(w.scenario_minimap.screen_pos, size, size)
     }
+}
+
+function difficulty_name(level : int) : string {
+    return loc("#difficulty_{DIFFICULTY_NAMES[clamp(level, 0, length(DIFFICULTY_NAMES) - 1)]}")
 }
 
 function count_lines(text : string) : int {
