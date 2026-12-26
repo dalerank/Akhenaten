@@ -64,7 +64,7 @@ void ui::sidebar_window_expanded_t::init() {
 }
 
 void ui::sidebar_window_expanded_t::subscribe_events() {
-    events::subscribe([this] (event_building_change_mode ev) {
+    events::subscribe([this](event_building_change_mode ev) {
         image_desc img{ ev.pack, ev.id, ev.offset };
         if (img.id == 0 && img.pack == 0) {
             img = sidebar_layouts.menu_image;

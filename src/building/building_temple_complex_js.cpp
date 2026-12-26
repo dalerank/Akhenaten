@@ -44,7 +44,7 @@ void js_register_temple_complex_building(js_State *J) {
     g_temple_complex_proto = jsV_newobject(J, JS_COBJECT, building_proto);
     js_pushobject(J, g_temple_complex_proto);
 
-    jsB_propf(J, js_intern("BuildingTempleComplex.prototype.has_upgrade"),          temple_complex_proto_has_upgrade,          1);
+    jsB_propf(J, js_intern("BuildingTempleComplex.prototype.has_upgrade"), temple_complex_proto_has_upgrade, 1);
     jsB_propf(J, js_intern("BuildingTempleComplex.prototype.toString"),             temple_complex_proto_toString,             0);
 
     J->newcconstructor(jsB_new_BuildingTempleComplex, jsB_new_BuildingTempleComplex, js_intern("BuildingTempleComplex"), 1);
