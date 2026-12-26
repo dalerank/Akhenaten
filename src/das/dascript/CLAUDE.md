@@ -46,6 +46,8 @@ of running the struct initializers on every call; the lint pass lets such a gene
 (`isRecordPattern` in `ast_lint.cpp`).
 A method call on a pointer to an engine type dereferences it (`InferTypes::visit(ExprInvoke*)`): `f.set_tile(t)`, not
 `(*f).set_tile(t)`, with the usual script error on null.
+`x.f(...)` never turns `f` into a property (`makeInvokeMethod`): on a type with a generic `operator .` the call
+`w.element("x")` finds the function `element`, not the element named so.
 Our `daslib/` edits: `ast`, `quote` and `rtti` opt out of `no_global_variables` / `no_global_heap`, which the host sets
 for every compile and forbids our own files to change.
 The parser `.cpp`/`.hpp` files are generated from the grammar by bison/flex, which the build does not run:
