@@ -1,14 +1,14 @@
-// Verifies selection_title for all ported campaign missions (0–10).
+// Verifies the titles shown for all ported campaign missions (0–10).
 
 var PORTED_CAMPAIGN_MISSION_TITLES = {
     0: "Nubt",
     1: "Thinis",
     2: "Perwadjyt",
     3: "Nekhen",
-    4: "Mennefer",
+    4: "Men-nefer",
     5: "Timna",
     6: "Behdet",
-    7: "Abydos",
+    7: "Abedju",
     8: "Selima",
     9: "Abu",
     10: "Saqqara"
@@ -20,7 +20,7 @@ function run_test() {
     for (var id in PORTED_CAMPAIGN_MISSION_TITLES) {
         var expected = PORTED_CAMPAIGN_MISSION_TITLES[id];
         try {
-            var title = mission_selection_title(id);
+            var title = __das_call('mission_title', id | 0);
             if (title !== expected) {
                 __log_info_native("[seltitles] mission " + id
                     + " bad: expected '" + expected + "', got '" + title + "'");

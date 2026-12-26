@@ -19,12 +19,11 @@ function run_test() {
         __log_info_native('[test:172] bad scmode=' + scenario.scmode);
     }
 
-    if (window_scenario_selection.free_play) {
-        __log_info_native('[test-marker] free_play_flag_set');
-    }
-
-    if (window_scenario_selection.individual_missions) {
-        __log_info_native('[test-marker] free_play_individual_list');
+    var rows = __test_window_list_size('window_scenario_selection', 'scenario_map_list');
+    if (rows >= 40) {
+        __log_info_native('[test-marker] free_play_all_missions');
+    } else {
+        __log_info_native('[test:172] bad list size=' + rows);
     }
 
     __test_signal_ready();
@@ -33,6 +32,5 @@ function run_test() {
 function check_valid() {
     return __test_find_inlog('[test-marker] window_show:window_scenario_selection_free_play')
         && __test_find_inlog('[test-marker] free_play_scmode_selected')
-        && __test_find_inlog('[test-marker] free_play_flag_set')
-        && __test_find_inlog('[test-marker] free_play_individual_list');
+        && __test_find_inlog('[test-marker] free_play_all_missions');
 }

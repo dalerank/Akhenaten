@@ -2,15 +2,11 @@
 function run_test() {
     __log_info_native("[test:99i] open campaign then Individual Missions")
 
-    window_scenario_selection_campaign.period_hover = -1
-    window_scenario_selection_campaign.period_selected = 0
-    window_scenario_selection_campaign.active_tab = CAMPAIGN_TAB_CAMPAIGNS
-    window_scenario_selection.individual_missions = false
     window_show_by_id("window_scenario_selection_campaign")
     __test_pump_frames(5)
 
-    __log_info_native("[test:99i] calling campaign_tab_individual")
-    campaign_tab_individual()
+    __log_info_native("[test:99i] opening Individual Missions")
+    emit window_scenario_selection_campaign.tab_individual{ value: 0 }
     __test_pump_frames(20)
 
     __log_info_native("[test:99i] scenario_id=" + scenario.campaign_scenario_id)

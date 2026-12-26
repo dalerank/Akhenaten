@@ -130,7 +130,6 @@ struct missions_t {
     const mission_step_t* campaign_step(int campaign_id, int step_index) const;
     const mission_step_t* scenario_step(int scenario_id) const;
     int scenario_campaign_id(int scenario_id) const;
-    int first_mission_in_campaign(int campaign_id) const;
 
 private:
     struct campaign_mission_id {

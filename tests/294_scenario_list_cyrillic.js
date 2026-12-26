@@ -4,10 +4,7 @@ function scenario_list_cyrillic_check() {
         throw "could not switch language to ru"
     }
 
-    window_scenario_selection.individual_missions = false
-    window_scenario_selection.free_play = true
-    window_scenario_selection.campaign_sub_dialog = -1
-    window_show_by_id("window_scenario_selection")
+    emit window_main_menu.free_play{ value: 0 }
     __test_pump_frames(5)
     __test_draw_frames(2)
 
@@ -19,7 +16,7 @@ function scenario_list_cyrillic_check() {
     var expected = []
     for (var sid = 0; sid < 100; sid++) {
         if (!skip[sid] && get_mission_config(sid) !== undefined) {
-            expected.push(mission_selection_title(sid))
+            expected.push(__das_call('mission_title', sid))
         }
     }
     if (expected.length === 0) {
@@ -51,7 +48,6 @@ function run_test() {
         scenario_list_cyrillic_check()
         __log_marker("scenario_list_cyrillic_ok")
     } finally {
-        window_scenario_selection.free_play = false
         __game_language_set_current(prev_lang && prev_lang !== "" ? prev_lang : "en")
     }
     __test_signal_ready()

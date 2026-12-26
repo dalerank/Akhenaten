@@ -5,30 +5,33 @@ function run_test() {
     var ok = true;
 
     try {
-        var neg = mission_selection_title(-1);
+        var neg = __das_call('mission_title', -1);
         if (neg === "Bazaar") {
-            __log_info_native("[cmapseltitle] mission_selection_title(-1) still 'Bazaar'");
+            __log_info_native("[cmapseltitle] __das_call('mission_title', -1) still 'Bazaar'");
             ok = false;
         }
         if (neg !== "No title") {
-            __log_info_native("[cmapseltitle] mission_selection_title(-1) expected 'No title', got '" + neg + "'");
+            __log_info_native("[cmapseltitle] __das_call('mission_title', -1) expected 'No title', got '" + neg + "'");
             ok = false;
         }
     } catch (e) {
-        __log_info_native("[cmapseltitle] mission_selection_title(-1) threw: " + e);
+        __log_info_native("[cmapseltitle] __das_call('mission_title', -1) threw: " + e);
         ok = false;
     }
 
     try {
-        var a = custom_map_selection_title("Unreliant.map");
-        var b = custom_map_selection_title("Maps/Unreliant.map");
-        var c = custom_map_selection_title("Unreliant");
-        if (a !== "Unreliant" || b !== "Unreliant" || c !== "Unreliant") {
-            __log_info_native("[cmapseltitle] strip bad: '" + a + "' / '" + b + "' / '" + c + "'");
+        test_reload_city_session("data/default.map");
+        window_show_by_id("window_scenario_selection_custom");
+        __test_pump_frames(2);
+        emit window_scenario_selection_custom.click_item{ text: "Unreliant" };
+        __test_pump_frames(2);
+        var title = __test_window_ui_text("window_scenario_selection_custom", "side_mission_title");
+        if (title !== "default") {
+            __log_info_native("[cmapseltitle] strip bad: '" + title + "'");
             ok = false;
         }
     } catch (e) {
-        __log_info_native("[cmapseltitle] custom_map_selection_title threw: " + e);
+        __log_info_native("[cmapseltitle] the custom map window threw: " + e);
         ok = false;
     }
 

@@ -101,14 +101,6 @@ int missions_t::scenario_campaign_id(int scenario_id) const {
     return CAMPAIGN_NULL;
 }
 
-int missions_t::first_mission_in_campaign(int campaign_id) const {
-    if (campaign_id < CAMPAIGN_PHARAOH_PREDYNASTIC || campaign_id >= num_campaigns)
-        return SCENARIO_NULL;
-
-    auto campaign = &campaigns[campaign_id];
-    return campaign->num_steps > 0 ? campaign->steps[0].scenario_id : SCENARIO_NULL;
-}
-
 bool game_scenario_beaten(int scenario_id) {
     if (scenario_id < 0 || scenario_id >= SCENARIO_MAX)
         return false;

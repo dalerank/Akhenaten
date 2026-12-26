@@ -3,6 +3,7 @@ module main_menu
 require window_base
 require file_dialogs
 require popup_dialogs
+require scenario_selection_window
 
 struct MenuEntry {
     name : string
@@ -121,7 +122,7 @@ struct WindowMainMenu : WindowBase {
     }
 
     function on_free_play() {
-        js_call("scenario_selection_open_free_play", 0)
+        open_window("window_scenario_selection", FREE_PLAY)
     }
 
     function on_show_records() {
@@ -205,7 +206,6 @@ struct WindowMainMenu : WindowBase {
             play_intro_music()
         }
         game_set_mission_options_locked(false)
-        js_call("scenario_selection_leave_free_play", 0)
         window_show_by_id("window_main_menu")
     }
 

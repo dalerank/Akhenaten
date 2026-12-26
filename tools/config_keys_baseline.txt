@@ -182,15 +182,6 @@ unknown | window_hotkey_editor:ui::widget.modifiers
 unknown | window_logo:ui::widget.logo_tick
 unknown | window_player_selection:ui::widget.dynasty_name_changed
 unknown | window_player_selection:ui::widget.need_refresh_list
-unknown | window_scenario_selection:ui::widget.campaign_first_mission
-unknown | window_scenario_selection:ui::widget.campaign_sub_dialog
-unknown | window_scenario_selection:ui::widget.free_play
-unknown | window_scenario_selection:ui::widget.individual_missions
-unknown | window_scenario_selection:ui::widget.scores_or_goals
-unknown | window_scenario_selection:ui::widget.selected_mission_index
-unknown | window_scenario_selection_campaign:ui::widget.active_tab
-unknown | window_scenario_selection_campaign:ui::widget.period_hover
-unknown | window_scenario_selection_campaign:ui::widget.period_selected
 zeroed | animation_t.can_reverse
 zeroed | animation_t.duration
 zeroed | animation_t.max_frames

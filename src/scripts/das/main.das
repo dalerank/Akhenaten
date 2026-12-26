@@ -106,6 +106,7 @@ require city/labor
 require city/building_rotation
 require city/build_menu
 require city/mission_flow
+require city/mission_info
 require city/player_orders
 require city/problem_rules
 require city/popup_messages

@@ -77,6 +77,10 @@ require windows/recruiter_window
 require windows/religion_windows
 require windows/report_bug_window
 require windows/roadblock_info_window
+require windows/scenario_custom_window
+require windows/scenario_history_window
+require windows/scenario_info_window
+require windows/scenario_selection_window
 require windows/sidebar
 require windows/statue_window
 require windows/storage_windows

@@ -4,36 +4,6 @@ function scenario_win_criteria_goal(c) {
     return c.enabled ? c.goal : 0
 }
 
-function mission_selection_title(scenario_id) {
-    if (scenario_id === undefined || scenario_id === null || scenario_id < 0) {
-        return "No title"
-    }
-    var orig = __lang_message_title_text(200 + scenario_id)
-    if (orig && orig.length > 0) {
-        return orig
-    }
-    var config = get_mission_config(scenario_id)
-    if (config && config.selection_title && config.selection_title.length > 0) {
-        return config.selection_title
-    }
-    return "No title"
-}
-
-function custom_map_selection_title(filename) {
-    var base = filename || ""
-    var slash = base.lastIndexOf("/")
-    var bslash = base.lastIndexOf("\\")
-    var cut = slash > bslash ? slash : bslash
-    if (cut >= 0) {
-        base = base.substring(cut + 1)
-    }
-    var n = base.length
-    if (n >= 4 && base.substring(n - 4).toLowerCase() === ".map") {
-        return base.substring(0, n - 4)
-    }
-    return base
-}
-
 scenario = extend(__scenario, {
     map: __scenario_map,
     has_animals: __scenario_has_animals

@@ -1,33 +1,25 @@
 // Free play lists remake mission*.js configs (Pharaoh + Cleopatra), not campaign.txt alone.
 
 function run_test() {
-    var mock = {
-        items: [],
-        add_item: function(title, sid) {
-            this.items.push({ title: title, sid: sid | 0 })
-            this.items_count = this.items.length
-        },
-        items_count: 0
-    }
+    emit window_main_menu.free_play{ value: 0 }
+    __test_pump_frames(5)
+    __test_draw_frames(2)
 
-    var first = scenario_selection_add_free_play_missions(mock)
-    __log_info_native('[test:174] free_play items_count=' + mock.items_count + ' first=' + first)
-
-    if (mock.items_count >= 40) {
+    var rows = __test_window_list_size('window_scenario_selection', 'scenario_map_list')
+    __log_info_native('[test:174] free_play rows=' + rows)
+    if (rows >= 40) {
         __log_info_native('[test-marker] free_play_list_size_ok')
     } else {
-        __log_info_native('[test:174] list too short: ' + mock.items_count)
+        __log_info_native('[test:174] list too short: ' + rows)
     }
 
     var want = [10, 48, 52]
     for (var w = 0; w < want.length; w++) {
         var sid = want[w]
+        var title = __das_call('mission_title', sid)
         var found = false
-        for (var i = 0; i < mock.items.length; i++) {
-            if (mock.items[i].sid === sid) {
-                found = true
-                break
-            }
+        for (var i = 0; i < rows && !found; i++) {
+            found = __test_window_list_draw_text('window_scenario_selection', 'scenario_map_list', i) === title
         }
         if (found) {
             __log_info_native('[test-marker] free_play_has_mission_' + sid)

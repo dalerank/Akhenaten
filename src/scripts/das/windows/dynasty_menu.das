@@ -51,7 +51,7 @@ struct DynastyMenu : WindowBase {
     }
 
     function on_explore() {
-        js_call("scenario_selection_open_history", 0)
+        window_show_by_id("window_scenario_selection_campaign")
     }
 
     function on_load() {
@@ -59,7 +59,7 @@ struct DynastyMenu : WindowBase {
     }
 
     function on_custom() {
-        js_call("scenario_selection_open_custom", 0)
+        window_show_by_id("window_scenario_selection_custom")
     }
 
     function on_back() {
