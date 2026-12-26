@@ -366,13 +366,9 @@ Loaded via `import integral_test` in `modules.js` (after `city_planner`).
 
 ## Window markers
 
-There is no global window-init hook. Each observable window logs `__log_marker("window_show:<name>")` from its `[es=(<window>, init)]` handler in `src/scripts/ui_<window>.js`, for example:
+There is no global window-init hook. Each observable window logs `window_show:<name>` when it opens: a das window (`src/scripts/das/windows/*.das`) with `log_marker("window_show:<name>")` in its `init`, a window still in JS (`src/scripts/ui_mission_end_window.js`) with `__log_marker(...)` in its `[es=(<window>, init)]` handler.
 
-- `ui_player_selection.js`, `ui_records_window.js`, `ui_mods_window.js`
-- `ui_stonemason_guild_window.js`, `ui_granary_info.js`, `ui_work_camp_window.js`
-- `ui_file_dialog_load.js`, `ui_mission_end_window.js`, `ui_victory_dialog.js`
-
-When adding a test that asserts a window transition, add the matching `__log_marker` in that window's `init` handler so a broken script fails the test if `init` never runs.
+When adding a test that asserts a window transition, add the matching marker to that window's `init` so a broken script fails the test if `init` never runs.
 
 ## Constraints
 

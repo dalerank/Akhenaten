@@ -4,8 +4,8 @@ Bridge between game C++ and embedded MuJS scripts (`src/scripts/`).
 
 ## UI callbacks (ES-only)
 
-Canon for new / migrated UI element trees (`ui { … }` in `src/scripts/ui_*.js`).
-Full migration checklist: `docs/ui_es_only_migration.md`.
+New windows are written in das (`src/window/CLAUDE.md` → «Windows in das»). This is the canon for the element trees
+still in JS (`ui { … }` in `src/scripts/ui_*.js`).
 
 **Do:**
 
@@ -15,23 +15,19 @@ Full migration checklist: `docs/ui_es_only_migration.md`.
   (element key in `ui { }`). Use explicit `onclick_event` when the event
   name should differ from the element id (shared handlers, helpers).
 - Put logic in `[es=(widget_id, event_name)]` handlers.
-- Helpers: override like empire —
+- Helpers: override —
   `help_button({ onclick_event: "help" })` + `[es=(W, help)]`
   (defaults already use `onclick_event: "help"` / `"go_back"`).
 - Shared chrome across a window family: tag windows `[es=ParentType]` and
   register one `[es=(ParentType, event)]`. Dispatch tries exact
   `section+event` first, then falls back to `ParentType+event`
   (advisor strip, building_info mothball/overlay).
-- Top menu: submenu items use immediate `ui.button` + `onclick_event`
-  (fallback: menu `onclick_event`, then `item.id`; handlers on
-  `top_menu_submenu` / `top_menu_editor_submenu`).
 
 **Do not (new code):**
 
 - `onclick: function(){…}` / other anonymous push callbacks in config
 - `onclick: factory(…)` (e.g. `show_window_by_id("…")`, `show_advisor_window(…)`)
 - `onclick: named_global` / `.onclick = …` on button elements (accessor removed)
-- Top-menu item `onclick: named` (use `onclick_event` on `ui.button`)
 
 Named `onclick` / `onrclick` / `onhover` / `onunhover` on button elements
 and named `onclick_item` / `onrightclick_item` / `ondoubleclick_item` on
@@ -40,7 +36,7 @@ JS `onclick` accessor removed.
 
 **Out of scope for this rule:** anonymous `textfn` / `checkedfn` (pull APIs).
 
-Reference: `src/scripts/ui_empire_window.js`.
+Reference: `src/scripts/ui_hold_festival_window.js`.
 
 ## Placement preview draw APIs
 

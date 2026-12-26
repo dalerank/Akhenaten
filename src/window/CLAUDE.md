@@ -18,7 +18,7 @@
 |------|---------|
 | `widget_city.h` | Main gameplay screen: isometric rendering, tile input, overlay tooltips |
 | `widget_sidebar.h` | Collapsible sidebar with expanded/collapsed states |
-| *(JS)* | Top menu: `ui_top_menu_actions.js` / `ui_top_menu_widget.js` / `ui_top_menu_bar.js` (`top_menu_draw` / `top_menu_handle_input`) |
+| `top_menu.h` | Top menu entry points; the menu itself is `src/scripts/das/windows/top_menu.das`, the sidebar's buttons `sidebar.das` |
 | `widget_minimap.h` | Small map overlay |
 | `city/` | City rendering helpers (tile drawing, building ghosts, ornaments) |
 
@@ -35,18 +35,52 @@
 `windows_manager_t` (`window_manager()`) — queue of up to 6 windows.
 Windows are modal (one active), but underlying windows draw for dialogs over gameplay.
 
+## Windows in das
+
+Most windows are das structs in `src/scripts/das/windows/*.das` (listed in `src/scripts/das/windows.das`), run by
+`das_windows()` (`src/das/das_windows.cpp`). A window still in JS (scenario selection, mission briefing / choice / end,
+build menu, festival, gift) has no das struct; the das one wins when both exist.
+
+```
+[window(kind=modal_window)]
+struct DifficultyOptionsWindow : ModalWindow {
+    function config(var p : WindowParams) {
+        p.add("btn_gods", Button(pos = int2(238, 102), size = int2(50, 22), onclick_event = "toggle_gods"))
+    }
+
+    function init() { ... }
+    function draw_background() { ... }
+    function on_toggle_gods() { ... }
+}
+```
+
+- The section is the struct name in snake case (`difficulty_options_window`) unless `name=` gives one. `kind` picks the
+  C++ class: `modal_window`, `building_info_window`, `advisor_window`, `figure_info_window`, `popup_dialog`, `hud`, …
+- `config` builds the element tree; it runs again when the UI relayouts, so it reads no state that `init` should set.
+  Element structs and their fields: `elements.das`.
+- `init`, `draw_background`, `draw` and `on_<event>` are called when they exist. An element without `onclick_event`
+  emits its own name (`p.add("dec_tax", ArrowDown(...))` → `on_dec_tax`). `on_event_<name>` hears a game event
+  whether the window is open or not. Parameters are taken from the event payload by name.
+- `w.<element>` is an element of the live window: `w.title.text = ...`, `w.btn.enabled = false`.
+- Shared behaviour is inheritance: a parent struct without `[window]` (`BuildingInfoWindow`, `AdvisorWindow`,
+  `ModalWindow`) gives its children the frame, the common buttons and their handlers; `super.config(p)` calls the parent.
+- Adding a panel under a name that is already there replaces it and drops its children.
+- `"#key"` as a `text` follows a language switch; `loc("#key")` in `config` is resolved once.
+- A das error in a window fails the start of the integral tests (exit code 2).
+
 ## Adding a New Window
 
-1. Create `window_my_window.h` inheriting from `autoconfig_window`
-2. Implement: `draw_background()`, `draw_foreground()`, `handle_input()`, `get_section()`
-3. Override `archive_load()` to load element tree from config
-4. Build UI in `draw_foreground()` using `ui::button()`, `ui::panel()`, `ui::label()`; act on a click where the button is drawn: `if (ui::button(...).clicked())`
-5. Show it with `autoconfig_window::show(section)`; a plain `window_base` class is pushed with `window_manager().show(stack_ref())`
+1. Add the struct to a file in `src/scripts/das/windows/` and, for a new file, a `require` line to `windows.das`
+2. Show it with `emit(event_show_window(id = "my_window"))` from das, `autoconfig_window::show(section)` from C++
+3. Only a window with its own C++ drawing needs a class: inherit from `autoconfig_window`, implement `draw_background()`,
+   `draw_foreground()`, `handle_input()`, `get_section()`, take extra config fields in `setup(const ui::window_params&)`,
+   act on a click where the button is drawn (`if (ui::button(...).clicked())`); a plain `window_base` class is pushed
+   with `window_manager().show(stack_ref())`
 
 ## Adding a New Widget
 
 1. Create in `widget/` inheriting from `autoconfig_window`
-2. Call from main game loop (see `js_call_event_handlers("top_menu_draw")`, `widget_sidebar_city_*()`)
+2. Call from main game loop (see `top_menu_draw_bar()`, `widget_sidebar_city_*()`)
 3. Manages state across frames; handles its own input and drawing
 
 ## Adding a New UI Element Type
@@ -73,11 +107,6 @@ Windows are modal (one active), but underlying windows draw for dialogs over gam
   `input_go_back_requested()` is RMB or Escape; JS reads the same through `__mouse`
 - Tooltips: set via `ui::set_tooltip()` during draw or input; queried via `ui::get_tooltip()`; element hover is
   `ui::imgui_hovering_rect` (its ImGui window hovered and the mouse in the rect, inside the draw clip)
-
-## JS Callbacks
-
-`autoconfig_window` elements can have JavaScript callbacks.
-Use `ui_js.h` bindings to expose new element events to scripts.
 
 ## Invariants
 
