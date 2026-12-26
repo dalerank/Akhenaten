@@ -1,0 +1,70 @@
+# The Akhenaten fork of daScript
+
+A fork of daScript (https://github.com/GaijinEntertainment/daScript, BSD-3, `LICENSE`), started at tag v0.6.5, commit
+5b58f7c5ee3488b83c569a8a379e145479b56db1. It is the script language of the game Akhenaten
+(https://github.com/dalerank/Akhenaten).
+
+The branch `akhenaten` is the fork; `upstream` is the original repository. The fork changes the language on purpose, so
+a newer upstream is merged as a reviewed merge (`git merge <upstream tag>`), never taken over blindly. After such a
+merge delete the `options gen2` lines from the new `daslib/*.das` files.
+
+Akhenaten builds a copy of `include/`, `src/`, `daslib/` and of the fmt and uriparser sources, taken from a commit of
+this repository by its `cmake/UpdateDaScript.cmake`. This file travels with the copy. Change these files here, commit,
+then update the copy.
+
+## Building it alone
+
+The build is upstream's own (`skills/internal/build_and_debug.md`). The compiler without the optional modules:
+
+```
+cmake -B build -DDAS_HV_DISABLED=ON -DDAS_GLFW_DISABLED=ON -DDAS_IMGUI_DISABLED=ON -DDAS_VULKAN_DISABLED=ON -DDAS_AUDIO_DISABLED=ON -DDAS_STDDLG_DISABLED=ON -DDAS_MESHOPTIMIZER_DISABLED=ON -DDAS_STBIMAGE_DISABLED=ON -DDAS_CLIPBOARD_DISABLED=ON -DDAS_PUGIXML_DISABLED=ON -DDAS_TREE_SITTER_DISABLED=ON -DDAS_TERMINAL_DISABLED=ON -DDAS_CUDA_DISABLED=ON -DDAS_TUTORIAL_DISABLED=ON -DDAS_AOT_EXAMPLES_DISABLED=ON
+cmake --build build --config Release --target daslang
+bin/Release/daslang dastest/dastest.das -- --test tests/language
+```
+
+Upstream's CMake starts one MSVC compiler per core; the environment variable `_CL_=/MP4` limits it to four.
+
+The parser `.cpp`/`.hpp` files are generated from the grammar by bison/flex and committed; without bison and flex the
+build uses the committed ones. After a grammar change, regenerate them and commit both
+(`bison -d -o ds2_parser.cpp ds2_parser.ypp`, bison 3.8.2, on an LF copy of the grammar; `%expect 0` turns any conflict
+into an error).
+
+## What differs from upstream
+
+Syntax:
+
+- Only the second-generation syntax is left: the old parser (`ds_parser`, `ds_lexer`), the `version_2_syntax` /
+  `gen2_make_syntax` policies, `options print_c_style` and `daslib/rst_comment.das` (old syntax) are removed.
+  `options gen2` is an unknown option for the library; the programs of this repository (`daslang`, `daslang-live`,
+  `tests-cpp`) register it, so that upstream's own scripts and tests still load.
+- `function name(...)` defines a function, the same as `def name(...)`. `def` and `|>` stay for `daslib/`.
+- `require <root>/<folder>/<file>` keeps the folders under a file-system root (`addFsRoot`,
+  `FsFileAccess::getModuleInfo`): with the root `game`, `require game/city/kingdom` is `city/kingdom.das` under it.
+
+Type inference:
+
+- A module constant (C++ `addConstant`) is narrowed to a smaller integer like a literal (`tryPromoteConstInt`), with
+  the same range check: `x = MAX_FIGURES` into an `int16` field.
+- `with` takes an engine (handled) type or a pointer to one; its fields come from the annotation (`hasMatchingWith`).
+- A struct method with the name of an inherited method overrides it without `override` (`parser_impl.cpp`, as
+  `override` does); a second method of that name in the same struct is still an error.
+- `x.name = value` on a type with no `name` field or named setter calls a generic
+  `operator . (var x; name : string; value)` with the field name as a string (`tryProperty`, like the generic read):
+  `animations.work = Anim(...)`.
+- A method call on a pointer to an engine type dereferences it (`InferTypes::visit(ExprInvoke*)`): `f.set_tile(t)`, not
+  `(*f).set_tile(t)`, with the usual script error on null.
+- `x.f(...)` never turns `f` into a property (`makeInvokeMethod`): on a type with a generic `operator .` the call
+  `w.element("x")` finds the function `element`, not the element named so.
+
+Host interface:
+
+- `FileAccess::autoRequireIn(fileName, isDep)` says which files get the auto-required modules; upstream applied them to
+  the entry file only, which is still the default.
+- The lint pass lets a generated constant of a struct type hold null pointers (`isRecordPattern` in `ast_lint.cpp`), so a
+  host macro can copy a prepared record instead of running the struct initializers on every call.
+- `daslib/ast`, `daslib/quote` and `daslib/rtti` opt out of `no_global_variables` / `no_global_heap`, so a host can set
+  these policies for every compile.
+
+Platforms:
+
+- `builtin_system` in `module_builtin_fio.cpp` reports an error on iOS, where `system()` is unavailable.
