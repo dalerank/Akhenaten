@@ -23,7 +23,6 @@ set(DAS_FORK_FILES
     ":(exclude)src/misc/aot_stub.cpp"
     ":(exclude)3rdparty/uriparser/src/*.in"
     ":(exclude)daslib/*.md"
-    ":(exclude)daslib/*.LICENSE"
     ":(exclude)daslib/.lint_config"
 )
 set(DAS_LOCAL_FILES

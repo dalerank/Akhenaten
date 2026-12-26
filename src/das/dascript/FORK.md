@@ -6,7 +6,7 @@ A fork of daScript (https://github.com/GaijinEntertainment/daScript, BSD-3, `LIC
 
 The branch `akhenaten` is the fork; `upstream` is the original repository. The fork changes the language on purpose, so
 a newer upstream is merged as a reviewed merge (`git merge <upstream tag>`), never taken over blindly. After such a
-merge delete the `options gen2` lines from the new `daslib/*.das` files.
+merge delete the `options gen2` lines from the new `daslib/*.das` files and from `modules/dasUnitTest/unit_test.das`.
 
 Akhenaten builds a copy of `include/`, `src/`, `daslib/` and of the fmt and uriparser sources, taken from a commit of
 this repository by its `cmake/UpdateDaScript.cmake`. This file travels with the copy. Change these files here, commit,
@@ -34,7 +34,9 @@ into an error).
 Syntax:
 
 - Only the second-generation syntax is left: the old parser (`ds_parser`, `ds_lexer`), the `version_2_syntax` /
-  `gen2_make_syntax` policies, `options print_c_style` and `daslib/rst_comment.das` (old syntax) are removed.
+  `gen2_make_syntax` policies, `options print_c_style`, `daslib/rst_comment.das` (old syntax), the converter
+  `utils/gen1-to-gen2` and the tests of the old syntax are removed. The reference generator
+  `doc/reflections/das2rst.das` needs `rst_comment` and does not run here.
   `options gen2` is an unknown option for the library; the programs of this repository (`daslang`, `daslang-live`,
   `tests-cpp`) register it, so that upstream's own scripts and tests still load.
 - `function name(...)` defines a function, the same as `def name(...)`. `def` and `|>` stay for `daslib/`.
