@@ -214,7 +214,6 @@ mission130 { // Sandbox.map — Just city-building
 		tree_grow : default_tree_grow
 	}
 	religion_enabled : true
-	hide_won_screen : false
 
 	buildings [
 		BUILDING_HOUSE_VACANT_LOT, BUILDING_CLEAR_LAND, BUILDING_ROAD, BUILDING_ROADBLOCK,

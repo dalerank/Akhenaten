@@ -15,8 +15,7 @@ log_info("akhenaten: mission 1 started")
 //            Bast — booth and juggler school.
 //
 // Notes for developers:
-// - Victory also waits a few days after the last tutorial step (victory_last_action_delay); the win
-//   screen is skipped (hide_won_screen).
+// - Victory also waits a few days after the last tutorial step (victory_last_action_delay).
 
 mission1 {
 	map_file : "data/maps/m_001_thinis.map"
@@ -37,7 +36,6 @@ mission1 {
 		hide_nilometer : true
 	}
 	player_rank : 0
-	hide_won_screen : true
 	initial_funds [6000, 3000, 3000, 3000, 2250]
 	rescue_loans [7500, 5000, 3750, 2500, 2000]
 

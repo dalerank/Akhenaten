@@ -1,0 +1,155 @@
+#include "daScript/daScript.h"
+#include "daScript/ast/ast_handle.h"
+
+#include "city/city.h"
+#include "city/city_kingdome_relations.h"
+#include "das/das_types.h"
+#include "das/das_windows.h"
+#include "game/mission.h"
+#include "game/mission_card.h"
+#include "graphics/elements/ui.h"
+#include "js/js_register.h"
+#include "scenario/scenario.h"
+#include "window/victory_video.h"
+
+MAKE_TYPE_FACTORY(Mission, scenario_data_t);
+MAKE_TYPE_FACTORY(Window, ui::widget);
+MAKE_TYPE_FACTORY(MissionCard, mission_card_t);
+MAKE_TYPE_FACTORY(MissionBranch, mission_branch_t);
+
+namespace {
+
+    struct das_mission_bindings {
+        static const mission_card_t& card(int32_t id) { return mission_cards().get(id); }
+        static const mission_branch_t& branch(const mission_card_t& card, int32_t index) {
+            static const mission_branch_t none;
+            return index >= 0 && index < (int32_t)card.choice.size() ? card.choice[index] : none;
+        }
+        static int32_t branches(const mission_card_t& card) { return (int32_t)card.choice.size(); }
+
+        static char* copy(const xstring& text, das::Context* ctx, das::LineInfoArg* at) {
+            return text.empty() ? nullptr : ctx->allocateString(text.c_str(), (uint32_t)strlen(text.c_str()), at);
+        }
+        template <xstring mission_card_t::* Field>
+        static char* card_text(const mission_card_t& card, das::Context* ctx, das::LineInfoArg* at) {
+            return copy(card.*Field, ctx, at);
+        }
+        template <xstring scenario_data_t::* Field>
+        static char* mission_text(const scenario_data_t& mission, das::Context* ctx, das::LineInfoArg* at) {
+            return copy(mission.*Field, ctx, at);
+        }
+        static char* goal_hint(int32_t id, das::Context* ctx, das::LineInfoArg* at) {
+            return copy(js_call_global_text("mission_goal_tooltip", id), ctx, at);
+        }
+
+        static das::int2 point(vec2i p) { return {p.x, p.y}; }
+        static das::int2 choice_title(const mission_card_t& card) { return point(card.choice_title); }
+        static das::int2 choice_image_pos(const mission_card_t& card) { return point(card.choice_image_pos); }
+        static das::int2 branch_tooltip(const mission_branch_t& branch) { return point(branch.tooltip); }
+        static das::int2 branch_pos(const mission_branch_t& branch) { return point(branch.pos); }
+        static int32_t choice_background(const mission_card_t& card) { return card.choice_background.tid(); }
+        static int32_t choice_image(const mission_card_t& card) { return card.choice_image.tid(); }
+        static int32_t branch_image(const mission_branch_t& branch) { return branch.image.tid(); }
+
+        static int32_t fork_host() { return mission_cards().fork_host; }
+        static void set_fork_host(int32_t id) { mission_cards().fork_host = id; }
+
+        static int32_t mission_goal(const char* name) {
+            const auto& criteria = scenario().win_criteria;
+            const xstring goal(name ? name : "");
+            return goal == "culture"         ? criteria.culture.target()
+                   : goal == "prosperity"    ? criteria.prosperity.target()
+                   : goal == "monuments"     ? criteria.monuments.target()
+                   : goal == "kingdom"       ? criteria.kingdom.target()
+                   : goal == "population"    ? criteria.population.target()
+                   : goal == "housing_count" ? criteria.housing_count.target()
+                   : goal == "housing_level" ? criteria.housing_level.target()
+                                             : 0;
+        }
+        static int32_t years(const scenario_win_criteria_time_t& limit) { return limit.enabled ? limit.years : -1; }
+        static int32_t survival_years() { return years(scenario().win_criteria.survival_time); }
+        static int32_t time_limit_years() { return years(scenario().win_criteria.time_limit); }
+        static int32_t map_width() { return scenario().map.width; }
+
+        static void keep_savings(int32_t amount) { city_kingdome().campaign_carry_personal_savings = amount; }
+
+        static void play_victory_video(ui::widget& w, const char* path, const char* done) {
+            const xstring on_done(done ? done : "");
+            window_victory_video_show(path ? path : "", 400, 292, [&w, on_done] {
+                if (w.script) {
+                    das_windows().event(*w.script, w, on_done, {});
+                }
+            });
+        }
+    };
+
+} // namespace
+
+namespace das {
+
+    struct MissionCardAnnotation : ManagedStructureAnnotation<mission_card_t, false, false> {
+        MissionCardAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("MissionCard", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(found)>("found", "found");
+            addField<DAS_BIND_MANAGED_FIELD(next_mission)>("next_mission", "next_mission");
+        }
+    };
+
+    struct MissionBranchAnnotation : ManagedStructureAnnotation<mission_branch_t, false, false> {
+        MissionBranchAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("MissionBranch", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(id)>("id", "id");
+        }
+    };
+
+    template <typename FuncT, FuncT fn>
+    static void add_mission_call(Module& module, ModuleLibrary& lib, const char* name,
+      std::initializer_list<const char*> args, SideEffects effects = SideEffects::accessExternal) {
+        addExtern<FuncT, fn>(module, lib, name, effects, name)->args(args);
+    }
+
+} // namespace das
+
+void das_bind_missions(das::Module& module, das::ModuleLibrary& lib) {
+    using namespace das;
+    using B = das_mission_bindings;
+    const auto read = SideEffects::accessExternal;
+    const auto action = SideEffects::worstDefault;
+
+    module.addAnnotation(new MissionBranchAnnotation(lib));
+    module.addAnnotation(new MissionCardAnnotation(lib));
+    addExtern<DAS_BIND_FUN(B::card), SimNode_ExtFuncCallRef>(module, lib, "mission_card", read, "B::card")
+      ->args({"id"});
+    addExtern<DAS_BIND_FUN(B::branch), SimNode_ExtFuncCallRef>(module, lib, "branch", read, "B::branch")
+      ->args({"card", "index"});
+    add_mission_call<DAS_BIND_FUN(B::branches)>(module, lib, ".`branches", {"card"});
+    add_mission_call<DAS_BIND_FUN(B::card_text<&mission_card_t::briefing_speech>)>(module, lib, ".`briefing_speech",
+      {"card", "context", "at"});
+    add_mission_call<DAS_BIND_FUN(B::card_text<&mission_card_t::victory_speech>)>(module, lib, ".`victory_speech",
+      {"card", "context", "at"});
+    add_mission_call<DAS_BIND_FUN(B::card_text<&mission_card_t::selection_title>)>(module, lib, ".`selection_title",
+      {"card", "context", "at"});
+    add_mission_call<DAS_BIND_FUN(B::choice_title)>(module, lib, ".`choice_title", {"card"});
+    add_mission_call<DAS_BIND_FUN(B::choice_background)>(module, lib, ".`choice_background", {"card"});
+    add_mission_call<DAS_BIND_FUN(B::choice_image)>(module, lib, ".`choice_image", {"card"});
+    add_mission_call<DAS_BIND_FUN(B::choice_image_pos)>(module, lib, ".`choice_image_pos", {"card"});
+    add_mission_call<DAS_BIND_FUN(B::branch_tooltip)>(module, lib, ".`tooltip", {"branch"});
+    add_mission_call<DAS_BIND_FUN(B::branch_pos)>(module, lib, ".`pos", {"branch"});
+    add_mission_call<DAS_BIND_FUN(B::branch_image)>(module, lib, ".`image", {"branch"});
+    add_mission_call<DAS_BIND_FUN(B::fork_host)>(module, lib, "mission_fork_host", {});
+    add_mission_call<DAS_BIND_FUN(B::set_fork_host)>(module, lib, "set_mission_fork_host", {"id"}, action);
+
+    add_mission_call<DAS_BIND_FUN(B::mission_text<&scenario_data_t::subtitle>)>(module, lib, ".`subtitle",
+      {"mission", "context", "at"});
+    add_mission_call<DAS_BIND_FUN(B::mission_text<&scenario_data_t::scenario_name>)>(module, lib, ".`map_file",
+      {"mission", "context", "at"});
+    add_mission_call<DAS_BIND_FUN(B::goal_hint)>(module, lib, "mission_goal_hint", {"id", "context", "at"}, action);
+    add_mission_call<DAS_BIND_FUN(B::mission_goal)>(module, lib, "mission_goal", {"name"});
+    add_mission_call<DAS_BIND_FUN(B::survival_years)>(module, lib, "mission_survival_years", {});
+    add_mission_call<DAS_BIND_FUN(B::time_limit_years)>(module, lib, "mission_time_limit_years", {});
+    add_mission_call<DAS_BIND_FUN(B::map_width)>(module, lib, "mission_map_width", {});
+
+    add_mission_call<DAS_BIND_FUN(B::keep_savings)>(module, lib, "keep_savings_for_campaign", {"amount"}, action);
+    add_mission_call<DAS_BIND_FUN(city_restore_campaign_player_name)>(module, lib, "restore_campaign_player_name", {},
+      action);
+    add_mission_call<DAS_BIND_FUN(B::play_victory_video)>(module, lib, "play_victory_video", {"w", "path", "done"},
+      action);
+}

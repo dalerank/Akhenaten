@@ -36,7 +36,6 @@ mission129 { // Bridges.map
 		hide_nilometer : true
 	}
 	religion_enabled : true
-	hide_won_screen : false
 
 	buildings [
 		BUILDING_HOUSE_VACANT_LOT, BUILDING_CLEAR_LAND, BUILDING_ROAD,

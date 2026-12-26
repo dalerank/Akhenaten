@@ -10,7 +10,7 @@ function run_test() {
     }
 
     var cfg = get_mission_config(48)
-    check("playable48", mission_is_playable(48))
+    check("playable48", __das_call('mission_playable', 48))
     check("enable_events", !!cfg.enable_scenario_events)
     check("events40", cfg.events && cfg.events.length == 40)
     check("hide_cities", !!cfg.hide_pak_cities)

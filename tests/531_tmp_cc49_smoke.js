@@ -9,8 +9,8 @@ function run_test() {
         }
     }
 
-    check("playable48", mission_is_playable(48))
-    check("playable49", mission_is_playable(49))
+    check("playable48", __das_call('mission_playable', 48))
+    check("playable49", __das_call('mission_playable', 49))
 
     var cfg48 = get_mission_config(48)
     check("48.next49", cfg48.next_mission == 49)

@@ -36,8 +36,6 @@ JS `onclick` accessor removed.
 
 **Out of scope for this rule:** anonymous `textfn` / `checkedfn` (pull APIs).
 
-Reference: `src/scripts/ui_mission_briefing_window.js`.
-
 ## Placement preview draw APIs
 
 Ghost preview for buildings is increasingly implemented in JS

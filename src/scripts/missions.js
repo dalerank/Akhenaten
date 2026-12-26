@@ -65,70 +65,9 @@ function get_mission_config(scenario_id) {
     return __js_global("mission" + scenario_id)
 }
 
-function mission_is_playable(scenario_id) {
-    if (get_mission_config(scenario_id) === undefined) {
-        return false
-    }
-    return __game_mission_is_valid(scenario_id)
-}
-
-function mission_get_visible_choices(mission_config, completed_id) {
-    if (!mission_config || !mission_config.choice || mission_config.choice.length === 0) {
-        return []
-    }
-
-    var out = []
-    var seen = {}
-    for (var i = 0; i < mission_config.choice.length; i++) {
-        var pt = mission_config.choice[i]
-        if (!pt || pt.id === undefined || pt.id === null) {
-            continue
-        }
-        if (pt.after !== undefined && pt.after !== null && pt.after !== completed_id) {
-            continue
-        }
-        if (!mission_is_playable(pt.id)) {
-            log_info("mission_choice: dropping choice target " + pt.id + " — not a scripted/playable mission yet (B5)")
-            continue
-        }
-        if (seen[pt.id]) {
-            continue
-        }
-        seen[pt.id] = true
-        out.push(pt)
-    }
-    return out
-}
-
-function mission_has_post_victory_choice(completed_id) {
-    var src = get_mission_config(completed_id)
-    return mission_get_visible_choices(src, completed_id).length > 0
-}
-
-function mission_end_compute_next_scenario_id(completed_id) {
-    if (scenario.scmode == e_scenario_custom_map || scenario.scmode == e_scenario_selected) {
-        log_info("mission_end_compute_next: free/custom play, ending session")
-        return -1
-    }
-    var src = get_mission_config(completed_id)
-    var next_id = (src && src.next_mission) ? src.next_mission : 0
-
-    if (!next_id) {
-        if (src && src.choice && src.choice.length > 0) {
-            log_info("mission_end_compute_next: completed=" + completed_id
-                + " has choice[] and no next_mission -> end of game (no completed+1)")
-            return -1
-        }
-        next_id = completed_id + 1
-    }
-    if (next_id < 0 || !mission_is_playable(next_id)) {
-        log_info("mission_end_compute_next: completed=" + completed_id
-            + " scmode=" + scenario.scmode + " next_id=" + next_id
-            + " not a scripted/playable campaign step -> end of game")
-        return -1
-    }
-    log_info("mission_end_compute_next: completed=" + completed_id + " scmode=" + scenario.scmode + " -> next_scenario_id=" + next_id)
-    return next_id
+function mission_goal_tooltip(scenario_id) {
+    var config = get_mission_config(scenario_id)
+    return config && config.goal_tooltip ? config.goal_tooltip() : ""
 }
 
 function mission_should_reshow_start_message() {

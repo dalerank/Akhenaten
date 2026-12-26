@@ -23,7 +23,6 @@ mission134 { // Default, custom mission
 		hide_nilometer : true
 	}
 	religion_enabled : true
-	hide_won_screen : false
 	player_rank : 0
 
 	initial_funds [7500, 5000, 3750, 2500, 2000]

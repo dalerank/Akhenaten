@@ -413,7 +413,6 @@
     <span class="kw">hide_nilometer</span>    : <span class="num">true</span>
   }
   <span class="kw">player_rank</span>      : <span class="num">0</span>
-  <span class="kw">hide_won_screen</span>  : <span class="num">true</span>         <span class="cmt">// skip victory screen, proceed to next mission</span>
 
   <span class="kw">initial_funds</span>  [<span class="num">6000</span>, <span class="num">3000</span>, <span class="num">3000</span>, <span class="num">3000</span>, <span class="num">2250</span>]  <span class="cmt">// Very Easy … Very Hard</span>
   <span class="kw">rescue_loans</span>   [<span class="num">7500</span>, <span class="num">5000</span>, <span class="num">3750</span>, <span class="num">2500</span>, <span class="num">2000</span>]
@@ -453,7 +452,7 @@
             <ul class="event-list">
               <li>
                 <span class="ev-name">event_mission_start</span>
-                <span class="ev-line">line 61</span>
+                <span class="ev-line">line 93</span>
                 <span class="ev-desc">Hides all advisors except Population on fresh start. On load/restart, re-unlocks any buildings whose event was already fired (religion if <code>gold_mined_handled</code>, entertainment if <code>temples_built</code>), restoring mid-mission state correctly.</span>
                 <span class="ev-fn">mission1_on_start</span>
                 <span></span>
@@ -467,48 +466,48 @@
               </li>
               <li>
                 <span class="ev-name">event_advance_day · gold check</span>
-                <span class="ev-line">line 93</span>
+                <span class="ev-line">line 114</span>
                 <span class="ev-desc">Checks daily whether <code>city.finance.this_year.income.gold_delivered ≥ 500</code>. When reached, sets <code>gold_mined_handled = true</code>, unlocks Temple of Bast / Shrine of Bast / Festival Square, enables Religion Advisor, and shows <code>message_tutorial_the_gods_of_egypt</code>. Runs only once (guard on <code>gold_mined_handled</code>).</span>
                 <span class="ev-fn">mission1_check_gold_mined</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_migration_update</span>
-                <span class="ev-line">line 115</span>
+                <span class="ev-line">line 136</span>
                 <span class="ev-desc">Caps immigration when no Granary exists: calls <code>migration.set_population_cap("no_granary_population_cap", 150)</code>. Lifted to 0 (no cap) as soon as any active Granary is present.</span>
                 <span class="ev-fn">mission1_handle_population_cap</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_update_victory_state</span>
-                <span class="ev-line">line 123</span>
+                <span class="ev-line">line 144</span>
                 <span class="ev-desc">Evaluates all four milestone flags plus a 4-day cooldown since the last event. All must be true before victory can be granted. Also sets named reasons for the UI tooltip that describes what remains to be done.</span>
                 <span class="ev-fn">mission1_handle_victory_state</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_advance_day · temple check</span>
-                <span class="ev-line">line 134</span>
+                <span class="ev-line">line 155</span>
                 <span class="ev-desc">Polls daily for an active Temple of Bast. When found, sets <code>temples_built = true</code>, unlocks Booth and Juggler's School, enables Entertainment Advisor, shows <code>message_tutorial_entertainment</code>. Runs only once.</span>
                 <span class="ev-fn">mission1_on_build_temple</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_advance_day · booth check</span>
-                <span class="ev-line">line 156</span>
+                <span class="ev-line">line 177</span>
                 <span class="ev-desc">Polls daily for an active Booth. Sets <code>booth_built = true</code> on first detection. Runs only once.</span>
                 <span class="ev-fn">mission1_on_build_booth</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_advance_day · juggler school check</span>
-                <span class="ev-line">line 171</span>
+                <span class="ev-line">line 192</span>
                 <span class="ev-desc">Polls daily for an active Juggler's School. Sets <code>juggler_school_built = true</code> on first detection. Runs only once.</span>
                 <span class="ev-fn">mission1_on_build_juggler_school</span>
                 <span></span>
               </li>
             </ul>
-            <p style="margin-top:0.75rem">The goal tooltip <code>mission1.goal_tooltip()</code> (line 73) shows the next pending step in the OG order (<code>city_warning_tutorial_hint_text</code>): mine gold (<code>#mission1_goal_build_mines</code>), build temples to Bast (<code>#mission1_goal_build_temples</code>), build a booth and a juggler school (<code>#mission1_goal_build_entertainment</code>); once the tutorial steps are done and the housing goal is not met it asks to evolve 10 houses to Ordinary Cottage (<code>#mission1_goal_evolve_housing</code>). It is shown as the immediate goal in the mission briefing window.</p>
+            <p style="margin-top:0.75rem">The goal tooltip <code>mission1.goal_tooltip()</code> (line 71) shows the next pending step in the OG order (<code>city_warning_tutorial_hint_text</code>): mine gold (<code>#mission1_goal_build_mines</code>), build temples to Bast (<code>#mission1_goal_build_temples</code>), build a booth and a juggler school (<code>#mission1_goal_build_entertainment</code>); once the tutorial steps are done and the housing goal is not met it asks to evolve 10 houses to Ordinary Cottage (<code>#mission1_goal_evolve_housing</code>). It is shown as the immediate goal in the mission briefing window.</p>
           </div>
         </details>
 

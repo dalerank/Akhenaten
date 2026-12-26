@@ -404,7 +404,6 @@ struct scenario_data_t {
 
     struct meta_t {
         xstring start_message;
-        bool hide_won_screen;
         int_dcy initial_funds;
         int_dcy rescue_loans;
         int_dcy tax_percentage;
@@ -466,7 +465,7 @@ struct scenario_data_t {
         return is_scenario_id(make_span(values));
     }
 };
-ANK_CONFIG_STRUCT(scenario_data_t::meta_t, start_message, hide_won_screen, initial_funds, rescue_loans, tax_percentage,
+ANK_CONFIG_STRUCT(scenario_data_t::meta_t, start_message, initial_funds, rescue_loans, tax_percentage,
   house_tax_multipliers, debt_interest, map_buildings, start_ratings)
 ANK_CONFIG_STRUCT(scenario_data_t::env_t, flotsam_enabled, has_animals, gods_least_mood, hide_nilometer, marshland_grow,
   tree_grow)

@@ -31,8 +31,6 @@ mission14 { // South Dahshur — Snofru's Bent Pyramid
 	player_rank : 5
 
 	// Choice-pair partner of Buhen (13); both converge on North Dahshur (15).
-	// NOTE: mission 15 is not scripted yet; until it exists the campaign ends after
-	// this mission (mission_end_compute_next returns -1 for an invalid next id).
 	next_mission : 15
 
 	// pak Normal funds=10000 loan=3500 debt_interest=20 → int_dcy row (verified).

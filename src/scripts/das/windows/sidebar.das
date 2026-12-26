@@ -330,7 +330,7 @@ struct SidebarExpanded : Sidebar {
     }
 
     function on_show_briefing() {
-        js_call("mission_briefing_review", mission().id)
+        open_window("mission_briefing_window", 1)
     }
 
     function on_undo_btn() {

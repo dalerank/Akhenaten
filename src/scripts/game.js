@@ -1,9 +1,6 @@
 log_info("akhenaten: game started")
 
 game = extend({}, {
-    mission_briefing_scenario_id : 0
-    mission_briefing_is_review : false
-    mission_choice_open_scenario_id : 0
 
     simtime: __game_simtime
 
@@ -218,20 +215,6 @@ game_features.group_feature = __game_feature_group_feature
 // Ironwill (IW*): player saves only via ironwill.svx checkpoint (Exit / Escape / Alt+F4).
 // Choice is made on mission briefing (like difficulty); locked after Start until next briefing.
 var IRONWILL_CHECKPOINT_FILENAME = "ironwill.svx"
-
-function game_decrease_difficulty_if_allowed() {
-    if (game.mission_options_locked) {
-        return
-    }
-    __game_decrease_difficulty()
-}
-
-function game_increase_difficulty_if_allowed() {
-    if (game.mission_options_locked) {
-        return
-    }
-    __game_increase_difficulty()
-}
 
 function game_allows_player_save() {
     return !game_features.gameopt_ironwill

@@ -1,6 +1,5 @@
-// After Timna victory the Behdet/Abydos fork map must reopen from the next mission's
-// briefing Back button. go_back used to omit completed_id, so choice[] collapsed and
-// Timna reloaded instead.
+// After Timna victory the Behdet/Abydos fork map must reopen from the next mission's briefing Back button;
+// it used to reload Timna instead. The Back button of a mission outside the fork leads nowhere.
 // Markers:
 //   [test-marker] timna_briefing_go_back_ok
 
@@ -14,31 +13,33 @@ function test130_fail(msg) {
 function run_test() {
     __log_info_native('[test:130] Timna briefing go_back restores choice map')
 
-    game.mission_choice_open_scenario_id = 5
-    game.mission_choice_completed_scenario_id = -1
-    game.mission_briefing_scenario_id = 6
-    mission_briefing_window_on_go_back({})
+    __das_call('open_mission_fork', 5)
     __test_pump_frames(5)
+    if (!ui.window_is('mission_choice_window')) {
+        test130_fail('no fork map after Timna')
+        return
+    }
 
-    if (__test_find_inlog('mission_choice: no active fork for host 5 (completed -1)')) {
-        test130_fail('go_back fell through to reload Timna (missing completed_id)')
+    emit mission_choice_window.choose{ param1: 0 }
+    __test_pump_frames(5)
+    if (!ui.window_is('mission_briefing_window') || scenario.campaign_scenario_id != 6) {
+        test130_fail('Behdet briefing not opened, scenario ' + scenario.campaign_scenario_id)
         return
     }
-    if (!__test_find_inlog('mission_briefing: go_back completed_id missing/invalid')) {
-        test130_fail('missing go_back fallback log')
+
+    emit mission_briefing_window.go_back{ value: 0 }
+    __test_pump_frames(5)
+    if (!ui.window_is('mission_choice_window')) {
+        test130_fail('go_back did not reopen the fork map')
         return
     }
-    if (!__test_find_inlog('mission_choice: open fork map host=5')) {
-        test130_fail('missing open fork map log for Timna')
-        return
-    }
-    if (game.mission_choice_open_scenario_id != 5) {
-        test130_fail('expected open_scenario_id=5, got ' + game.mission_choice_open_scenario_id)
-        return
-    }
-    if (game.mission_choice_completed_scenario_id != 5) {
-        test130_fail('expected completed_scenario_id=5 after go_back, got '
-            + game.mission_choice_completed_scenario_id)
+
+    __game_load_mission(8, 1)
+    __test_pump_frames(5)
+    emit mission_briefing_window.go_back{ value: 0 }
+    __test_pump_frames(5)
+    if (!ui.window_is('mission_briefing_window')) {
+        test130_fail('go_back left the briefing of a mission outside the fork')
         return
     }
 

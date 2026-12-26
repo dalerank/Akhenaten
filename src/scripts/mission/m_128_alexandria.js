@@ -43,7 +43,6 @@ mission128 { // Alexandria.map — An Alexandrian Affair
 		tree_grow : default_tree_grow
 	}
 	religion_enabled : true
-	hide_won_screen : false
 
 	buildings [
 		BUILDING_HOUSE_VACANT_LOT, BUILDING_CLEAR_LAND, BUILDING_ROAD,

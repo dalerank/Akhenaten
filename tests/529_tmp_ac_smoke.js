@@ -27,7 +27,7 @@
     check("47.enkomi", !!empire.get_city("Enkomi"))
     check("47.athens", !!empire.get_city("Athens"))
     check("47.tanis", !!empire.get_city("Tanis"))
-    check("47.no_spill", mission_end_compute_next_scenario_id(47) == -1)
+    check("47.no_spill", __das_call('next_mission_id', 47) == -1)
 
     log_info("AC redefine smoke fails=" + fails)
     __test_signal_ready()

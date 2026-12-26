@@ -3,9 +3,6 @@ log_info("akhenaten: ui config started")
 import ui_common
 import ui_advisors_window
 import ui_widgets
-import ui_mission_briefing_window
-import ui_mission_end_window
-import ui_mission_choice_window
 import ui_scenario_selection
 import ui_scenario_selection_campaign
 import ui_scenario_selection_custom

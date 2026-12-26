@@ -1,5 +1,7 @@
 module console_commands
 
+require game/city/mission_flow
+
 function amount_or(var args : ConsoleArgs; fallback : int) : int {
     let amount = args.int(fallback)
     return amount <= 0 ? fallback : amount
@@ -253,6 +255,11 @@ function test_request_pottery(var args : ConsoleArgs) {
         amount = 0
     }
     create_good_request(1, Resource.pottery, amount, 12)
+}
+
+[console_command]
+function update_mission_next(var args : ConsoleArgs) {
+    open_mission_fork(args.int(0))
 }
 
 [console_command]

@@ -9,7 +9,7 @@ function run_test() {
         }
     }
 
-    check("playable52", mission_is_playable(52))
+    check("playable52", __das_call('mission_playable', 52))
 
     var cfg = get_mission_config(52)
     check("enable_events", !!cfg.enable_scenario_events)

@@ -14,8 +14,7 @@ log_info("akhenaten: mission 0 nubt started")
 //            and the population advisor; 400 game meat in a granary — water supply.
 //
 // Notes for developers:
-// - Victory also waits a few days after the last tutorial step (victory_last_action_delay); the win
-//   screen is skipped (hide_won_screen).
+// - Victory also waits a few days after the last tutorial step (victory_last_action_delay).
 
 mission0 { // Nubt
 	map_file : "data/maps/m_000_nubt.map"
@@ -35,7 +34,6 @@ mission0 { // Nubt
 		hide_nilometer : true
 	}
 	religion_enabled : false
-	hide_won_screen : true
 	player_rank : 0
 
 	initial_funds [5000, 2500, 2500, 2500, 1875]

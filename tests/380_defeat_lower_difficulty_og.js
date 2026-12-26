@@ -10,6 +10,10 @@
 //   [test-marker] defeat_very_easy_replay_ok
 //   [test-marker] defeat_hard_to_easy_ok
 
+var TEST380_NEW_GAME = 1
+var TEST380_REPLAY = 2
+var TEST380_LOWER_DIFFICULTY = 3
+
 var t510 = {}
 
 function test380_set_difficulty(d) {
@@ -87,13 +91,13 @@ function run_test() {
     }
     city.victory.lost_can_replay = true
     __test_pump_frames(6)
-    if (city.victory.defeat_options() != DEFEAT_OPTIONS_LOWER_DIFFICULTY
+    if (city.victory.defeat_options() != TEST380_LOWER_DIFFICULTY
         || !__test_find_inlog('[test-marker] mission_lost_options:3')) {
         return test380_fail('normal: lower difficulty not offered, options ' + city.victory.defeat_options())
     }
     __log_marker('defeat_normal_lower_offered')
 
-    window_mission_lost_on_lower_difficulty(null)
+    emit window_mission_lost.lower_difficulty{ value: 0 }
     __test_pump_frames(2)
     if (game.difficulty != 1 || city.victory.end_year() != max_year + 2) {
         return test380_fail('lower: difficulty ' + game.difficulty + ' end ' + city.victory.end_year())
@@ -108,10 +112,10 @@ function run_test() {
     }
     city.victory.lost_can_replay = true
     __test_pump_frames(6)
-    if (city.victory.defeat_options() != DEFEAT_OPTIONS_LOWER_DIFFICULTY) {
+    if (city.victory.defeat_options() != TEST380_LOWER_DIFFICULTY) {
         return test380_fail('easy: options ' + city.victory.defeat_options())
     }
-    window_mission_lost_on_lower_difficulty(null)
+    emit window_mission_lost.lower_difficulty{ value: 0 }
     __test_pump_frames(2)
     if (game.difficulty != 0 || city.victory.end_year() != max_year + 7) {
         return test380_fail('easy lower: difficulty ' + game.difficulty + ' end ' + city.victory.end_year())
@@ -125,11 +129,11 @@ function run_test() {
     }
     city.victory.lost_by_population = false
     city.victory.lost_can_replay = true
-    if (city.victory.defeat_options() != DEFEAT_OPTIONS_REPLAY) {
+    if (city.victory.defeat_options() != TEST380_REPLAY) {
         return test380_fail('very easy: options ' + city.victory.defeat_options())
     }
     city.victory.lost_can_replay = false
-    if (city.victory.defeat_options() != DEFEAT_OPTIONS_NEW_GAME) {
+    if (city.victory.defeat_options() != TEST380_NEW_GAME) {
         return test380_fail('very easy without replay: options ' + city.victory.defeat_options())
     }
     __log_marker('defeat_very_easy_replay_ok')

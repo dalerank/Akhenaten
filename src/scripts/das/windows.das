@@ -57,6 +57,9 @@ require windows/mansion_window
 require windows/message_dialogs
 require windows/messages_window
 require windows/milacademy_info_window
+require windows/mission_briefing_window
+require windows/mission_choice_window
+require windows/mission_end_windows
 require windows/mods_window
 require windows/monument_windows
 require windows/mortuary_window
