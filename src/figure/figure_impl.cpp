@@ -33,9 +33,6 @@
 struct figure_es_ev { int fid; };
 ANK_REGISTER_STRUCT_WRITER(figure_es_ev, fid)
 
-std::array<vec2i, 8> ANK_VARIABLE(cartpusher_sled_offsets);
-std::array<vec2i, 8> ANK_VARIABLE(cartpusher_cart_offsets);
-
 template<typename T>
 void figure_impl::es_t(const T &ev, pcstr func) const {
     js_event(ev, params().name, func);
@@ -93,11 +90,11 @@ void figure_impl::on_post_load() {
 }
 
 void figure_impl::set_cart_offset(int direction) const {
-    base.cart_offset = cartpusher_cart_offsets[direction];
+    base.cart_offset = cart_offsets.cartpusher_cart.at(direction);
 }
 
 void figure_impl::set_sled_offset(int direction) {
-    base.cart_offset = cartpusher_sled_offsets[direction];
+    base.cart_offset = cart_offsets.cartpusher_sled.at(direction);
 }
 
 int figure_impl::cart_load_offset() const {

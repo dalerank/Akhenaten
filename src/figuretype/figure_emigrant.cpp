@@ -6,12 +6,11 @@
 #include "building/building_house.h"
 #include "city/city.h"
 #include "city/city_population.h"
+#include "figure/cart_images.h"
 #include "game/game_events.h"
 #include "js/js_register.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_emigrant);
-
-std::array<vec2i, 8> ANK_VARIABLE(immigrant_cart_offsets);
 
 void ANK_PERMANENT_CALLBACK(event_create_emigrant, ev) {
     auto house = building_get(ev.bid)->dcast_house();
@@ -112,5 +111,5 @@ void figure_emigrant::update_animation() {
 }
 
 void figure_emigrant::set_cart_offset(int direction) const {
-    base.cart_offset = immigrant_cart_offsets[direction];
+    base.cart_offset = cart_offsets.immigrant_cart.at(direction);
 }

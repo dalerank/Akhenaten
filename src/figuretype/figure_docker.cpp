@@ -15,6 +15,7 @@
 #include "empire/empire.h"
 #include "empire/empire_map.h"
 #include "empire/trade_route.h"
+#include "figure/cart_images.h"
 #include "figure/combat.h"
 #include "figure/movement.h"
 #include "figure/route.h"
@@ -31,8 +32,6 @@
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_docker);
 
 const figure_docker_action_tokens_t ANK_CONFIG_ENUM(figure_docker_action_tokens)
-
-std::array<vec2i, 8> ANK_VARIABLE(docker_cart_offsets); //= { {17, -7}, {22, -1}, {17, 7}, {0, 11}, {-17, 6}, {-22, -1}, {-17, -7}, {0, -12} };
 
 namespace {
     const figure_docker::static_params &docker_params() {
@@ -194,7 +193,7 @@ int figure_docker::try_import_resource(building *b, e_resource resource, empire_
 }
 
 void figure_docker::set_cart_offset(int direction) const {
-    base.cart_offset = docker_cart_offsets[direction];
+    base.cart_offset = cart_offsets.docker_cart.at(direction);
 }
 
 // OG figure_docker_try_export_resource: up to 4 loads of what the yard holds, keeping the city's stock

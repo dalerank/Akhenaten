@@ -301,7 +301,7 @@ struct FortArchers : Fort {
     }
 }
 </pre>
-      <p>Plain C++ globals can be configured too. <code>std::array&lt;vec2i, 8&gt; ANK_VARIABLE(cartpusher_sled_offsets);</code> fills the C++ variable from the script global of the same name (<code>cartpusher_sled_offsets = [ … ]</code> in <code>images.js</code>). <code>ANK_VARIABLE_N</code> takes a different script name, and <code>ANK_ARRAY_VARIABLE</code> reads an array of objects.</p>
+      <p>Plain C++ globals can be configured too. <code>cart_offsets_t DAS_CONFIG_TABLE(cart_offsets);</code> fills the C++ variable from the das function of the same name with the <code>[config_table]</code> annotation (<code>function cart_offsets(var offsets : cart_offsets_t)</code> in <code>src/scripts/das/look/cart_images.das</code>). Lists get a row with <code>rows.add(field = value, …)</code>, value lists with <code>list.set([…])</code>. For tables that are still in JavaScript, <code>ANK_VARIABLE</code> fills a C++ variable from the script global of the same name, <code>ANK_VARIABLE_N</code> takes a different script name, and <code>ANK_ARRAY_VARIABLE</code> reads an array of objects.</p>
 
       <h2 id="events">Event Handlers</h2>
       <p>Behaviour lives next to the data. C++ raises named events on the config object, and a function tagged <code>[es=(object, event)]</code> handles them. Common building events:</p>

@@ -5,6 +5,7 @@
 #include "building/building_static_params.h"
 #include "core/log.h"
 #include "das/das_types.h"
+#include "das/das_value.h"
 
 #include <algorithm>
 #include <cstring>
@@ -192,9 +193,13 @@ void das_config_call::bind(das::Module& module, const das::string& name, const d
 
 void das_config_call::add_fields(std::vector<arg_t>& args) {
     for (const field_info& field : list->item.nested->fields) {
+        if (args.size() == DAS_MAX_FUNCTION_ARGUMENTS) {
+            return;
+        }
         if (const das::TypeDeclPtr type = value_type(field)) {
             fields.push_back(field);
-            args.push_back({field.name, type, value_init(field, (const uint8_t*)list->defaults + field.offset, type)});
+            args.push_back({das_field_name::to_das(field.name), type,
+              value_init(field, (const uint8_t*)list->defaults + field.offset, type)});
         }
     }
 }

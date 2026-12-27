@@ -28,6 +28,7 @@
 #include "core/log.h"
 #include "das/das_config_calls.h"
 #include "das/das_types.h"
+#include "das/das_value.h"
 #include "figure/figure_speech.h"
 #include "figure/figure_static_params.h"
 #include "figure/formation_layout.h"
@@ -469,9 +470,10 @@ namespace das {
 
         void add_fields(ConfigStructAnnotation& ann, const config_reflect::struct_info& info, uint32_t offset = 0) {
             for (const config_reflect::field_info& field : info.fields) {
-                TypeDeclPtr type = ann.fields.count(field.name) ? nullptr : field_type(field);
+                const char* name = das_field_name::to_das(field.name);
+                TypeDeclPtr type = ann.fields.count(name) ? nullptr : field_type(field);
                 if (type) {
-                    ann.addFieldEx(field.name, field.name, field.offset + offset, type);
+                    ann.addFieldEx(name, field.name, field.offset + offset, type);
                 }
             }
         }

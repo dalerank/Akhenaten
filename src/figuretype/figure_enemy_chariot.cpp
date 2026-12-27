@@ -1,8 +1,7 @@
 #include "figure_enemy_chariot.h"
 
+#include "figure/cart_images.h"
 #include "js/js_register.h"
-
-std::array<vec2i, 8> ANK_VARIABLE(enemy_chariot_cart_offsets);
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_assyrian_chariot)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_hyksos_chariot)
@@ -39,8 +38,8 @@ void figure_enemy_chariot::update_chariot_cart() {
     }
 
     base.cart_image_id = (uint16_t)(cart_base + base.animctx.frame * 8 + dir);
-    if (dir >= 0 && dir < (int)enemy_chariot_cart_offsets.size()) {
-        base.cart_offset = enemy_chariot_cart_offsets[dir];
+    if (dir >= 0 && dir < DIR_8_NONE) {
+        base.cart_offset = cart_offsets.enemy_chariot_cart.at(dir);
     }
 }
 

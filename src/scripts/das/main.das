@@ -253,3 +253,4 @@ require city/mission_events
 require city/trade_routes
 require city/population
 require debug/debug_panels
+require look/cart_images

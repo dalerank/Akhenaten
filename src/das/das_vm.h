@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <initializer_list>
+#include <new>
 #include <optional>
 #include <string>
 
@@ -176,7 +177,8 @@ struct das_config_table_of : das_config_table {
     static config_reflect::field_info table_type() { return config_reflect::describe<T>("", 0); }
 
     static void load(pcstr table_name, T& table) {
-        table = T{};
+        table.~T();
+        new (&table) T{};
         das_vm().config_table(table_name, &table);
     }
 
