@@ -293,7 +293,7 @@
       <p>Goals match original campaign scenario 9. No monument requirement — ratings and trade dominate.</p>
 
       <h2 id="events">Scripted events</h2>
-      <p>Verified against pak scenario 9 (2026-07-25 dump). Scenario enemy id is <strong>Libyan</strong>; timed invasions are Pharaoh favour only (<code>ENEMY_12_EGYPTIAN</code>). Favour chain: 40 (attack food) → 20 (random) → 20 (random), <code>BY_FAVOUR</code> events in <code>events[]</code> (pak i=15→18→19). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>events[]</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months_initial</code>, then the attack; the chained waves attack together with it. It is called off if the rating reaches 15 before the attack, and can come again 12 months later.</p>
+      <p>Verified against pak scenario 9 (2026-07-25 dump). Scenario enemy id is <strong>Libyan</strong>; timed invasions are Pharaoh favour only (<code>ENEMY_12_EGYPTIAN</code>). Favour chain: 40 (attack food) → 20 (random) → 20 (random), <code>BY_FAVOUR</code> events in <code>t.scenario_events</code> (pak i=15→18→19). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>t.scenario_events</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months</code>, then the attack; the chained waves attack together with it. It is called off if the rating reaches 15 before the attack, and can come again 12 months later.</p>
 
       <div class="tutorial-step">
         <span class="step-tag">Year 2 · month 4</span>
@@ -356,13 +356,14 @@
         <p style="color:var(--text-muted);font-size:0.85rem">Paths relative to repository root.</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/mission/m_009_abu.js</code></summary>
+          <summary>Mission script — <code>src/scripts/das/missions/m_009_abu.das</code></summary>
           <div class="details-body">
-            <p>Imported by <span class="file-ref">src/scripts/missions.js</span>. Full empire redefine: <code>hide_pak_cities</code> / <code>hide_pak_routes</code> / <code>hide_pak_objects</code>, <code>map_background</code>, empire id <strong>1</strong>, cities with <code>pos</code>/<code>idx</code>, sea/land <code>empire_routes</code>, region texts, ornaments.</p>
-            <pre><code><span class="kw">win_criteria</span> {
-  <span class="kw">population</span> <span class="num">4000</span> · <span class="kw">culture</span> <span class="num">30</span> · <span class="kw">prosperity</span> <span class="num">30</span>
-  <span class="kw">kingdom</span> <span class="num">50</span> · monuments off
-}
+            <p>Shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. The method <code>empire</code> gives the whole empire map (its cities replace those of the original file): cities, sea and land routes, region texts, ornaments; empire id <strong>1</strong> (<code>t.empire_map</code>).</p>
+            <pre><code>m.goals.population = <span class="num">4000</span>
+m.goals.culture = <span class="num">30</span>
+m.goals.prosperity = <span class="num">30</span>
+m.goals.kingdom = <span class="num">50</span>
+m.goals.housing_level = <span class="num">10</span>
 <span class="cmt">// Trade: Men-nefer r1 sea 1100 · Behdet r3 sea 250 · Timna r4 1450 · Abedju r5 600</span>
 <span class="cmt">// Display: Selima r2 cost 550 · Nubt 6 / Kyrene 8 / Byblos 10</span></code></pre>
           </div>
@@ -374,20 +375,20 @@
             <ul class="event-list">
               <li>
                 <span class="ev-name">event_mission_start</span>
-                <span class="ev-line">~on_start</span>
-                <span class="ev-desc">Egyptian/Libyan sprites; history message; <code>empire.set_id(1)</code> / <code>set_expanded(false)</code>.</span>
-                <span class="ev-fn">mission9_on_start</span>
+                <span class="ev-line">line 126</span>
+                <span class="ev-desc">The shared handler shows <code>t.start_message</code>, loads <code>t.image_packs</code> (Egyptian and Libyan sprites) and opens empire map 1 (<code>t.empire_map</code>, <code>t.empire_access</code>).</span>
+                <span class="ev-fn">on_event_mission_start (mission_base.das)</span>
               </li>
               <li>
                 <span class="ev-name">event_advance_month</span>
-                <span class="ev-line">requests / trade</span>
+                <span class="ev-line">line 151</span>
                 <span class="ev-desc">Granite +6/−7/−3; sandstone construction +6/−11/−5; Selima CITY_STATUS conquered→NEW_TRADE Kyrene; Nubt MESSAGE battle won→linen demand; flax/gems demand; land/sea trade problems; contaminated water.</span>
-                <span class="ev-fn">mission9_pharaoh_request_* / selima_* / demands</span>
+                <span class="ev-fn">t.calendar rows, outcomes in t.chained</span>
               </li>
               <li>
-                <span class="ev-name">event_advance_month</span>
-                <span class="ev-line">invasions</span>
-                <span class="ev-desc">Favour i15 size 40 FOOD → i18 size 20 RANDOM → i19 size 20 RANDOM — <code>events[]</code>, sent by the engine at Kingdom rating 0.</span>
+                <span class="ev-name">t.scenario_events (engine)</span>
+                <span class="ev-line">line 132</span>
+                <span class="ev-desc">Favour i15 size 40 FOOD → i18 size 20 RANDOM → i19 size 20 RANDOM, sent by the engine at Kingdom rating 0.</span>
                 <span class="ev-fn">event_manager_t::update_kingdom_favour</span>
               </li>
             </ul>
