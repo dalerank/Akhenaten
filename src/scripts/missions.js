@@ -301,7 +301,6 @@ function mission_request_outcome(ev) {
 }
 
 import mission.m_023_thinis
-import mission.m_024_waset
 import mission.m_025_kebet
 import mission.m_027_itjtawy
 import mission.m_028_iken
