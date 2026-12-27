@@ -283,7 +283,7 @@
       <p>Goals match original campaign scenario 7. Small and medium mastabas plus bricklayers guild support the monument target.</p>
 
       <h2 id="events">Scripted events</h2>
-      <p>Verified against pak scenario 7 (2026-07-25 dump). Enemy is <strong>Nubian</strong> (<code>ENEMY_6_NUBIAN</code>). Favour-KR Pharaoh army size 40 → chained 40: <code>BY_FAVOUR</code> events in <code>events[]</code> (pak i=19→20).</p>
+      <p>Verified against pak scenario 7 (2026-07-25 dump). Enemy is <strong>Nubian</strong> (<code>ENEMY_6_NUBIAN</code>). Favour-KR Pharaoh army size 40 → chained 40: <code>BY_FAVOUR</code> events in <code>t.scenario_events</code> (pak i=19→20).</p>
 
       <div class="tutorial-step">
         <span class="step-tag">Year 2 · month 2</span>
@@ -335,7 +335,7 @@
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Favour KR</span>
-        <span>Pharaoh punishment army size <strong>40</strong>; when it attacks, a chained army of <strong>40</strong> attacks at a second entry point. At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>events[]</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months_initial</code>, then the attack. It is called off if the rating reaches 15 before the attack, and can come again 12 months later.</span>
+        <span>Pharaoh punishment army size <strong>40</strong>; when it attacks, a chained army of <strong>40</strong> attacks at a second entry point. At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>t.scenario_events</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months</code>, then the attack. It is called off if the rating reaches 15 before the attack, and can come again 12 months later.</span>
       </div>
 
       <h2 id="strategy">Strategy</h2>
@@ -355,21 +355,23 @@
 
       <div class="dev-section">
         <h2 id="dev">Developer reference</h2>
-        <p style="color:var(--text-muted);font-size:0.85rem">Paths relative to repository root. Script file keeps historical name <code>m_007_abydos.js</code>.</p>
+        <p style="color:var(--text-muted);font-size:0.85rem">Paths relative to repository root. Script file keeps historical name <code>m_007_abydos.das</code>.</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/mission/m_007_abydos.js</code></summary>
+          <summary>Mission script — <code>src/scripts/das/missions/m_007_abydos.das</code></summary>
           <div class="details-body">
-            <p>Imported by <span class="file-ref">src/scripts/missions.js</span>. Full empire redefine: <code>hide_pak_cities</code> / <code>hide_pak_routes</code> / <code>hide_pak_objects</code>, <code>map_background</code>, empire id <strong>0</strong>, cities with <code>pos</code>/<code>idx</code>, sea+land <code>empire_routes</code>, region texts, mastaba ornament.</p>
-            <p>OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; the JS raid passes them as <code>via_sea</code> / <code>sea_point</code> / <code>warships</code>: Nubian i=13 ×3 with 1 warship (loc 9 &rarr; <code>[127,59]</code>). <code>mission7_raid_list</code>.</p>
-            <pre><code><span class="kw">win_criteria</span> {
-  <span class="kw">population</span> <span class="num">2500</span> · <span class="kw">culture</span> <span class="num">25</span> · <span class="kw">prosperity</span> <span class="num">25</span>
-  <span class="kw">monuments</span> <span class="num">17</span> · <span class="kw">kingdom</span> <span class="num">60</span>
-}
+            <p>Shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. The method <code>empire</code> gives the whole empire map (its cities replace those of the original file): cities, sea and land routes, region texts, mastaba ornament; empire id <strong>0</strong> (<code>t.empire_map</code>).</p>
+            <p>OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; the raid row has them as <code>point = 9</code> and <code>warships</code>: Nubian i=13 ×3 with 1 warship (loc 9 &rarr; <code>[127,59]</code>). Row <code>t.raids</code>.</p>
+            <pre><code>m.goals.population = <span class="num">2500</span>
+m.goals.culture = <span class="num">25</span>
+m.goals.prosperity = <span class="num">25</span>
+m.goals.monuments = <span class="num">17</span>
+m.goals.kingdom = <span class="num">60</span>
+m.goals.housing_level = <span class="num">10</span>
 <span class="cmt">// Trade: Perwadjyt r1 sea 900 · Behdet r2 sea 400 · Men-nefer r3 land 700</span>
 <span class="cmt">//         Timna r4 land 900 · Byblos r5 sea 1000 · Nubt r6 sea 270</span>
 <span class="cmt">// Display: Nekhen, Thinis, Selima Oasis · approach route 7</span></code></pre>
-            <p>Raids: <code>mission7_raid_list</code> runs through <code>mission_raids_month</code> (<span class="file-ref">src/scripts/missions.js</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months_initial</code> months later, the point rolled from the event&rsquo;s <code>location_fields</code>, its <code>on_completed</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=13 ×3 with 1 warships announced y14m9 &rarr; attacks y16m1.</p>
+            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=13 ×3 with 1 warships announced y14m9 &rarr; attacks y16m1.</p>
           </div>
         </details>
 
@@ -379,21 +381,27 @@
             <ul class="event-list">
               <li>
                 <span class="ev-name">event_mission_start</span>
-                <span class="ev-line">~on_start</span>
-                <span class="ev-desc">Nubian sprites; soldiers/forts message; <code>empire.set_id(0)</code> / <code>set_expanded(false)</code>.</span>
-                <span class="ev-fn">mission7_on_start</span>
+                <span class="ev-line">line 146</span>
+                <span class="ev-desc">The shared handler shows <code>t.start_message</code>, loads <code>t.image_packs</code> (Nubian and Egyptian sprites) and opens empire map 0 (<code>t.empire_map</code>, <code>t.empire_access</code>).</span>
+                <span class="ev-fn">on_event_mission_start (mission_base.das)</span>
               </li>
               <li>
                 <span class="ev-name">event_advance_month</span>
-                <span class="ev-line">requests</span>
+                <span class="ev-line">line 166</span>
                 <span class="ev-desc">Beer (+13→bricks gift) y2m2; fish (+10/−10/−9) y12m1; demand linen/beer/fish; perfect flood yearly m8; wage/sea/contaminated with real engine effects.</span>
-                <span class="ev-fn">mission7_pharaoh_request_* / demands / floods</span>
+                <span class="ev-fn">t.calendar rows, outcomes in t.chained</span>
               </li>
               <li>
                 <span class="ev-name">event_advance_month</span>
-                <span class="ev-line">invasions</span>
-                <span class="ev-desc">Nubian size 3 (y14m9); favour army 40 + chain 40 from <code>events[]</code> (engine).</span>
-                <span class="ev-fn">mission7_raid_list</span>
+                <span class="ev-line">line 191</span>
+                <span class="ev-desc">Nubian size 3 (y14m9).</span>
+                <span class="ev-fn">t.raids row</span>
+              </li>
+              <li>
+                <span class="ev-name">t.scenario_events (engine)</span>
+                <span class="ev-line">line 152</span>
+                <span class="ev-desc">Favour army 40 + chain 40, sent by the engine at Kingdom rating 0.</span>
+                <span class="ev-fn">event_manager_t::update_kingdom_favour</span>
               </li>
             </ul>
           </div>
