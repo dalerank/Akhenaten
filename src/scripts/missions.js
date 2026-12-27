@@ -304,7 +304,6 @@ import mission.m_000_nubt
 import mission.m_001_thinis
 import mission.m_003_nekhen
 import mission.m_010_saqqara
-import mission.m_011_serabit_khadim
 import mission.m_012_meidum
 import mission.m_023_thinis
 import mission.m_024_waset
