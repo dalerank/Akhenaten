@@ -308,11 +308,11 @@
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Modest Homesteads</span>
-        <span>Goal tooltip first asks for Modest Homesteads (<code>#reach_modest_houses_number</code>). The script sets <code>modest_houses_reached</code> when ≥ <strong>10</strong> houses are at Modest Homestead or higher (<code>mission.modest_houses_needed</code>).</span>
+        <span>Goal tooltip first asks for Modest Homesteads (<code>#reach_modest_houses_number</code>). The script sets <code>modest_houses_reached</code> when ≥ <strong>10</strong> houses are at Modest Homestead or higher (<code>modest_houses_needed</code>).</span>
       </div>
       <div class="tutorial-step">
         <span class="step-tag">300 beer in yards</span>
-        <span>When Storage Yards collectively hold ≥ <strong>300 beer</strong> (<code>mission.beer_stored</code>), Tax Collector and Personal Mansion unlock, the Financial and Chief advisors open, and <code>message_tutorial_finances</code> pops up. Tooltip then asks to brew beer (<code>#mission3_brew_beer</code>) until that milestone fires.</span>
+        <span>When Storage Yards collectively hold ≥ <strong>300 beer</strong> (<code>beer_stored</code>), Tax Collector and Personal Mansion unlock, the Financial and Chief advisors open, and <code>message_tutorial_finances</code> pops up. Tooltip then asks to brew beer (<code>#mission3_brew_beer</code>) until that milestone fires.</span>
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Build Tax Collector</span>
@@ -373,70 +373,91 @@
         <p style="color:var(--text-muted);font-size:0.85rem">Collapsed sections show where this mission lives in the source tree. Paths are relative to the repository root.</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/mission/m_003_nekhen.js</code></summary>
+          <summary>Mission script — <code>src/scripts/das/missions/m_003_nekhen.das</code></summary>
           <div class="details-body">
-            <p>Imported by <span class="file-ref">src/scripts/missions.js</span>. Static block:</p>
-            <pre><code><span class="cmt">// m_003_nekhen.js</span>
-<span class="kw">mission3</span> {
-  <span class="kw">start_message</span> : <span class="str">"message_developing_culture"</span>
-  <span class="kw">selection_title</span> : <span class="str">"Nekhen"</span>
-  <span class="kw">player_rank</span> : <span class="num">0</span>
-  <span class="kw">initial_funds</span> [<span class="num">20000</span>, <span class="num">10000</span>, <span class="num">10000</span>, <span class="num">10000</span>, <span class="num">7500</span>]
-  <span class="kw">rescue_loans</span> [<span class="num">7500</span>, <span class="num">5000</span>, <span class="num">3750</span>, <span class="num">2500</span>, <span class="num">2000</span>]
+            <p>The game finds the file by its name; what all missions share (start message, empire access, calendar, raids) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. Level data:</p>
+            <pre><code><span class="cmt">// lines 10 – 50  (m_003_nekhen.das)</span>
+<span class="kw">struct</span> Nekhen : MissionBase {
+    beer_stored : int = <span class="num">300</span>
+    modest_houses_needed : int = <span class="num">10</span>
+    victory_last_action_delay : int = <span class="num">3</span>
+    beer_stored_handled : bool = <span class="num">false</span>
+    tax_collector_built : bool = <span class="num">false</span>
+    modest_houses_reached : bool = <span class="num">false</span>
+    last_action_time : int = <span class="num">0</span>
 
-  <span class="kw">win_criteria</span> {
-    <span class="kw">population</span>    { enabled : <span class="num">true</span>, goal : <span class="num">1000</span> }
-    <span class="kw">housing_count</span> { enabled : <span class="num">true</span>, goal : <span class="num">10</span> }
-    <span class="kw">housing_level</span> { enabled : <span class="num">true</span>, goal : <span class="num">8</span> }  <span class="cmt">// Modest Apartment (e_house_level)</span>
-  }
+    <span class="kw">function</span> config(var m : mission_config_t) {
+        m.title = <span class="str">"Nekhen"</span>
+        m.map_file = <span class="str">"data/maps/m_003_nekhen.map"</span>
+        m.briefing_speech = <span class="str">"Voice/Mission/203_mission.mp3"</span>
+        m.victory_speech = <span class="str">"Voice/Mission/203_victory.mp3"</span>
 
-  <span class="kw">vars</span> {
-    <span class="kw">beer_stored</span> : <span class="num">300</span>
-    <span class="kw">modest_houses_needed</span> : <span class="num">10</span>
-    <span class="kw">victory_last_action_delay</span> : <span class="num">3</span>
-    beer_stored_handled / tax_collector_built / modest_houses_reached / …
-  }
-}</code></pre>
-            <p>Empire is disabled on start via <code>city.set_empire_available(-1)</code>. Modest Homestead milestone counts houses at level ≥ 6 (Modest Homestead and above) so further evolution still satisfies the tooltip gate; it is not a victory reason.</p>
+        m.player_rank = <span class="num">0</span>
+        m.initial_funds.set(<span class="num">20000</span>, <span class="num">10000</span>, <span class="num">10000</span>, <span class="num">10000</span>, <span class="num">7500</span>)
+        m.rescue_loans.set(<span class="num">7500</span>, <span class="num">5000</span>, <span class="num">3750</span>, <span class="num">2500</span>, <span class="num">2000</span>)
+
+        m.goals.population = <span class="num">1000</span>
+        m.goals.housing_count = <span class="num">10</span>
+        m.goals.housing_level = <span class="num">8</span>
+
+        m.buildings.set([
+            BuildingType.roadblock, BuildingType.firehouse, BuildingType.architect_post, BuildingType.police_station,
+            BuildingType.village_palace, BuildingType.water_supply, BuildingType.apothecary, BuildingType.physician,
+            BuildingType.grain_farm, BuildingType.barley_farm, BuildingType.work_camp, BuildingType.booth,
+            BuildingType.juggler_school, BuildingType.bandstand, BuildingType.conservatory, BuildingType.bazaar,
+            BuildingType.granary, BuildingType.low_bridge, BuildingType.ferry, BuildingType.clay_pit,
+            BuildingType.pottery_workshop, BuildingType.storage_yard, BuildingType.temple_osiris,
+            BuildingType.shrine_osiris, BuildingType.temple_ra, BuildingType.shrine_ra, BuildingType.temple_bast,
+            BuildingType.shrine_bast, BuildingType.festival_square, BuildingType.small_statue,
+            BuildingType.medium_statue, BuildingType.large_statue, BuildingType.gardens, BuildingType.plaza,
+            BuildingType.brewery_workshop
+        ])
+    }
+
+    <span class="kw">function</span> timeline(var t : mission_timeline_t) {
+        t.start_message = <span class="str">"message_developing_culture"</span>
+        t.empire_access = EmpireAccess.closed
+    }</code></pre>
+            <p>The empire map stays closed (<code>t.empire_access</code>). Modest Homestead milestone counts houses at level ≥ 6 (Modest Homestead and above) so further evolution still satisfies the tooltip gate; it is not a victory reason.</p>
           </div>
         </details>
 
         <details>
-          <summary>Event handlers — <code>m_003_nekhen.js</code></summary>
+          <summary>Event handlers — the other methods in <code>m_003_nekhen.das</code></summary>
           <div class="details-body">
             <ul class="event-list">
               <li>
                 <span class="ev-name">event_mission_start</span>
-                <span class="ev-line">~82</span>
-                <span class="ev-desc">Shows <code>message_developing_culture</code>; disables empire; restores Tax Collector / Mansion if beer flag already set; closes the Military, Fleet, Ratings, Trade, Education, and Monuments advisors, and the Financial and Chief advisors until the beer flag is set (the rest stay open); binds goal tooltip.</span>
-                <span class="ev-fn">mission3_on_start</span>
+                <span class="ev-line">line 52</span>
+                <span class="ev-desc">The base shows <code>message_developing_culture</code> and keeps the empire closed; <code>on_start</code> restores Tax Collector / Mansion if the beer flag is already set, closes the Military, Fleet, Ratings, Trade, Education, and Monuments advisors, and the Financial and Chief advisors until the beer flag is set (the rest stay open).</span>
+                <span class="ev-fn">on_start</span>
               </li>
               <li>
                 <span class="ev-name">event_storageyard_stocks_calculated</span>
-                <span class="ev-line">~102</span>
+                <span class="ev-line">line 66</span>
                 <span class="ev-desc">When total beer in yards ≥ 300: unlock Tax Collector + Personal Mansion; open the Financial and Chief advisors; popup <code>message_tutorial_finances</code>.</span>
-                <span class="ev-fn">mission3_warehouse_beer_check</span>
+                <span class="ev-fn">on_event_storageyard_stocks_calculated</span>
               </li>
               <li>
                 <span class="ev-name">event_building_create</span>
-                <span class="ev-line">~124</span>
+                <span class="ev-line">line 78</span>
                 <span class="ev-desc">Sets <code>tax_collector_built</code> when a Tax Collector is placed.</span>
-                <span class="ev-fn">mission3_on_build_tax_collector</span>
+                <span class="ev-fn">on_event_building_create</span>
               </li>
               <li>
                 <span class="ev-name">event_advance_day</span>
-                <span class="ev-line">~139</span>
+                <span class="ev-line">line 86</span>
                 <span class="ev-desc">Sets <code>modest_houses_reached</code> when ≥ 10 houses are at Modest Homestead or higher.</span>
-                <span class="ev-fn">mission3_handle_modest_houses</span>
+                <span class="ev-fn">on_event_advance_day</span>
               </li>
               <li>
                 <span class="ev-name">event_update_victory_state</span>
-                <span class="ev-line">~152</span>
+                <span class="ev-line">line 92</span>
                 <span class="ev-desc">Gates victory on beer + tax flags and the 3-day post-action delay.</span>
-                <span class="ev-fn">mission3_handle_victory_state</span>
+                <span class="ev-fn">update_victory</span>
               </li>
             </ul>
-            <p style="margin-top:0.75rem"><code>mission3_get_goal_tooltip()</code> cycles hints: Modest Homesteads → brew beer → build Tax Collector.</p>
+            <p style="margin-top:0.75rem"><code>goal_tooltip()</code> (line 99) cycles hints: brew beer → build Tax Collector → Modest Homesteads.</p>
           </div>
         </details>
 
@@ -475,7 +496,7 @@
           <div class="details-body">
             <p>Map / terrain come from the original save:</p>
             <p><span class="file-ref">bin_x64/Missions/mission_03.sav</span></p>
-            <p>JS is loaded via <span class="file-ref">src/scripts/missions.js</span> → <code>mission/m_003_nekhen.js</code>. Voice lines: <code>Voice/Mission/203_mission.mp3</code>, <code>203_victory.mp3</code>.</p>
+            <p>The mission script is found by the number in its file name, <code>m_003_</code>. Voice lines: <code>Voice/Mission/203_mission.mp3</code>, <code>203_victory.mp3</code>.</p>
           </div>
         </details>
       </div><!-- .dev-section -->
