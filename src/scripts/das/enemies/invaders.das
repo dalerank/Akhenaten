@@ -67,3 +67,9 @@ function invader_bedouins(var invader : invader_properties_t) {
         disembarked = int(PhraseMessage.bedouin_attacks_you_disembarked_alert)
     }
 }
+
+[config_table]
+function invasion_limits(var limits : invasion_limits_t) {
+    limits.min_amount = 1
+    limits.max_amount = 150
+}

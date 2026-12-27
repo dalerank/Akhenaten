@@ -12,18 +12,8 @@ function test370_fail(msg) {
     __log_info_native('[test:370] FAIL: ' + msg)
 }
 
-function test370_city_id(name) {
-    var names = empire_city_options.script_names
-    for (var i = 0; i < names.length; i++) {
-        if (names[i].name == name || names[i].new_name == name) {
-            return names[i].id
-        }
-    }
-    return -1
-}
-
 function test370_type(name) {
-    var id = test370_city_id(name)
+    var id = __test_empire_city_id(name)
     return id < 0 ? -1 : empire.get_city(id).type
 }
 

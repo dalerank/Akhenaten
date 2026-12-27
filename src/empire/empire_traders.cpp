@@ -19,13 +19,14 @@
 #include "city/city_figures.h"
 #include "core/log.h"
 #include "core/random.h"
-#include "js/js_register.h"
+#include "das/das_vm.h"
 #include "scenario/empire.h"
 
-static empire_traders_manager ANK_VARIABLE_N(g_empire_traders, "empire_traders");
+empire_trader_delays_t DAS_CONFIG_TABLE(empire_trader_delays);
 
 empire_traders_manager& empire_traders() {
-    return g_empire_traders;
+    static empire_traders_manager instance;
+    return instance;
 }
 
 declare_console_command_p(empire_traders_reset) {
@@ -182,7 +183,7 @@ bool empire_traders_manager::send_trader(int city_id) {
     trader->state = empire_trader::estate_trading;
     trader->is_ship = (route.route_type == 2);
 
-    vec2i movement_delay_range = trader->is_ship ? ship_movement_delay : land_movement_delay;
+    vec2i movement_delay_range = trader->is_ship ? empire_trader_delays.ship : empire_trader_delays.land;
     if (trader->is_ship) {
         if (city->ship_movement_delay_min != 0) {
             movement_delay_range.x = city->ship_movement_delay_min;

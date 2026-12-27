@@ -3,9 +3,9 @@
 #include "core/xvalue.h"
 
 #include "city/city.h"
-#include "js/js_register.h"
+#include "das/das_vm.h"
 
-stable_array<trade_price> ANK_VARIABLE(default_prices);
+stable_array<trade_price> DAS_CONFIG_TABLE(default_prices);
 
 trade_prices_t& trade_prices() {
     return xvalue<trade_prices_t>::ref();

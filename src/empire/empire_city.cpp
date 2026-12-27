@@ -4,18 +4,19 @@
 #include "game/game_config.h"
 #include "core/image_ids.h"
 #include "game/localization.h"
+#include "das/das_vm.h"
 #include "js/js_register.h"
 
 #include <algorithm>
 
 const e_empire_city_tokens_t ANK_CONFIG_ENUM(e_empire_city_tokens);
 const e_luxury_kind_tokens_t ANK_CONFIG_ENUM(e_luxury_kind_tokens);
-empire_city_options_t ANK_VARIABLE(empire_city_options);
-empire_city_images_t ANK_VARIABLE(empire_city_images);
-empire_city_type_changes_t ANK_VARIABLE(empire_city_conquest);
-empire_city_type_changes_t ANK_VARIABLE(empire_city_fall_to_enemy);
-empire_city_type_changes_t ANK_VARIABLE(empire_city_new_trade_route);
-empire_city_cultures_t ANK_VARIABLE(empire_city_cultures);
+stable_array<empire_city_name_t> DAS_CONFIG_TABLE(empire_city_names);
+empire_city_text_groups_t DAS_CONFIG_TABLE(empire_city_text_groups);
+empire_city_images_t DAS_CONFIG_TABLE(empire_city_images);
+empire_city_type_changes_t DAS_CONFIG_TABLE(empire_city_conquest);
+empire_city_type_changes_t DAS_CONFIG_TABLE(empire_city_fall_to_enemy);
+empire_city_type_changes_t DAS_CONFIG_TABLE(empire_city_new_trade_route);
 
 image_desc empire_city_images_t::for_type(e_empire_city type, bool expanded) const {
     image_desc desc;
@@ -208,7 +209,7 @@ int empire_city::free_trader_slot() const {
 }
 
 bool empire_city::change_type(const empire_city_type_changes_t& changes) {
-    for (const empire_city_type_change& change : changes.types) {
+    for (const empire_city_type_change& change : changes) {
         if (change.from == type) {
             type = change.to;
             return true;
@@ -270,9 +271,8 @@ void empire_city::archive_load(archive arch) {
 }
 
 bstring32 empire_city::get_display_name(int nid) {
-    int text_group = !!game_features::gameui_empire_city_old_names 
-                            ? empire_city_options.text_group_old_names 
-                            : empire_city_options.text_group_new_names;
+    const int text_group = !!game_features::gameui_empire_city_old_names ? empire_city_text_groups.old_names
+                                                                         : empire_city_text_groups.new_names;
 
     return localization().get_string(text_group, nid);
 }

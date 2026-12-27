@@ -27,13 +27,11 @@ import localization
 import fonts
 import clouds
 import ui
-import economic
 import migration
 import eventmsg_phrase_auto
 import figure_names_en
 import music
 import speech
-import invasions
 import empire
 import empire_city_prototype
 import player

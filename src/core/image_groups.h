@@ -343,7 +343,6 @@ extern const e_pack_tokens_t e_pack_type_tokens;
 #define GROUP_RESOURCE_STOCK_CHARIOTS_2 PACK_GENERAL, 209
 //#define GROUP_RESOURCE_STOCK_COPPER_2 PACK_GENERAL, 203
 // Empire-map city buildings: Pharaoh_General group 169 (empire_bits_00057..00073, 17 frames).
-// Prefer empire_city_images paths in empire.js over these macros.
 #define GROUP_EMPIRE_CITY PACK_GENERAL, 169
 #define GROUP_EMPIRE_CITY_OFFSET_OURS 0
 #define GROUP_EMPIRE_CITY_OFFSET_EGYPTIAN 6

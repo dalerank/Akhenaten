@@ -8,6 +8,7 @@
 
 #include "core/profiler.h"
 #include "core/console_command.h"
+#include "das/das_vm.h"
 #include "js/js_register.h"
 #include "empire/empire_traders.h"
 #include "city/buildings.h"
@@ -38,7 +39,7 @@
 empire_t& empire() {
     return xvalue<empire_t>::ref();
 }
-empire_trade_rules_t ANK_VARIABLE(empire_trade_rules);
+empire_trade_rules_t DAS_CONFIG_TABLE(empire_trade_rules);
 
 #ifndef _WIN32
 #define stricmp strcasecmp
@@ -275,8 +276,8 @@ int empire_t::count_luxury_goods_kinds() {
         if (get_route(city.route_id).limit(RESOURCE_LUXURY_GOODS) <= 0) {
             continue;
         }
-        const auto& table = empire_city_cultures.luxury_kind;
-        const int kind = (city.name_id < table.size()) ? table[city.name_id] : LUXURY_JEWELRY;
+        const int kind
+          = (city.name_id < empire_city_names.size()) ? empire_city_names[city.name_id].luxury : LUXURY_JEWELRY;
         if (kind < LUXURY_KIND_MAX) {
             kinds[kind]++;
         }

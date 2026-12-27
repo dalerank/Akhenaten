@@ -26,6 +26,11 @@ static bool __test_empire_route_set(int route_id, int route_type, vec2i a, vec2i
 }
 ANK_FUNCTION_5(__test_empire_route_set);
 
+static int __test_empire_city_id(pcstr name) {
+    return empire().find_city_name_id(name);
+}
+ANK_FUNCTION_1(__test_empire_city_id);
+
 static bool __test_empire_city_set_route(int city_id, int route_id) {
     empire_city* city = empire().city(city_id);
     if (!city || !city->in_use) {

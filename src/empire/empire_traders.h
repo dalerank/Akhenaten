@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/archive.h"
 #include "core/vec2i.h"
 #include "figure/figure.h"
 #include "empire/empire_object.h"
@@ -40,6 +41,12 @@ struct empire_trader {
 };
 ANK_CONFIG_PROPERTY(empire_trader, current_position, is_ship, is_active, id, trade_route_id, destination_city_id)
 
+struct empire_trader_delays_t {
+    vec2i ship;
+    vec2i land;
+};
+ANK_CONFIG_STRUCT(empire_trader_delays_t, ship, land)
+
 class empire_traders_manager {
 public:
     void reset();
@@ -50,13 +57,10 @@ public:
     void purge_dead();
 
     std::array<empire_trader, 100> traders;
-    vec2i ship_movement_delay;
-    vec2i land_movement_delay;
 
 private:
     empire_trader* get_free_trader();
     vec2i get_position_on_route(int route_id, int point_index);
 };
-ANK_CONFIG_STRUCT(empire_traders_manager, ship_movement_delay, land_movement_delay)
 
 empire_traders_manager& empire_traders();

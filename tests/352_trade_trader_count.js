@@ -87,7 +87,7 @@ function run_test() {
 
     var prev = __test_empire_set_max_traders_per_city(3)
     if (prev != 3) {
-        test352_fail('empire.js max_traders_per_city want 3 got ' + prev)
+        test352_fail('empire_trade_rules.max_traders_per_city want 3 got ' + prev)
     } else {
         __log_marker('trader_count_default_cap_ok')
         __test352_ok.cap = true

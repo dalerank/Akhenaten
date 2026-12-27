@@ -132,7 +132,7 @@ int empire_t::find_city_name_id(pcstr name) const {
         return -1;
     }
 
-    for (const auto& entry : empire_city_options.script_names) {
+    for (const auto& entry : empire_city_names) {
         if (entry.id < 0 || entry.id >= empire_t::MAX_CITIES) {
             continue;
         }

@@ -15,13 +15,8 @@ function test372_fail(msg) {
 }
 
 function test372_city(name) {
-    var names = empire_city_options.script_names
-    for (var i = 0; i < names.length; i++) {
-        if (names[i].name == name || names[i].new_name == name) {
-            return empire.get_city(names[i].id)
-        }
-    }
-    return null
+    var id = __test_empire_city_id(name)
+    return id < 0 ? null : empire.get_city(id)
 }
 
 function test372_event(tag, subtype, name) {

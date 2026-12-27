@@ -9,23 +9,49 @@
 #include "core/archive.h"
 #include "core/svector.h"
 
-struct empire_city_script_name {
+// What a foreign city sells as luxury goods. OG keeps the resource-name text id (group 23, 38 + 2 * kind).
+enum e_luxury_kind : uint8_t {
+    LUXURY_JEWELRY = 0,
+    LUXURY_WINE,
+    LUXURY_IVORY,
+    LUXURY_EBONY,
+    LUXURY_INCENSE,
+    LUXURY_OLIVE_OIL,
+    LUXURY_LEOPARD_SKINS,
+    LUXURY_PERFUME,
+    LUXURY_KIND_MAX
+};
+using e_luxury_kind_tokens_t = token_holder<e_luxury_kind, LUXURY_JEWELRY, LUXURY_KIND_MAX>;
+
+struct empire_city_name_t {
     int id = -1;
     xstring name;
     xstring new_name;
+    e_luxury_kind luxury = LUXURY_JEWELRY;
 };
-ANK_CONFIG_STRUCT(empire_city_script_name, id, name, new_name)
+ANK_CONFIG_STRUCT(empire_city_name_t, id, name, new_name, luxury)
 
-struct empire_city_options_t {
-    uint16_t text_group_old_names;
-    uint16_t text_group_new_names;
-    svector<empire_city_script_name, 80> script_names;
+template <>
+struct stable_array_max_elements<empire_city_name_t> {
+    enum { max_elements = 80 };
 };
-ANK_CONFIG_STRUCT(empire_city_options_t, text_group_old_names, text_group_new_names, script_names)
 
-extern empire_city_options_t empire_city_options;
+template <>
+struct std::hash<empire_city_name_t> {
+    [[nodiscard]] size_t operator()(const empire_city_name_t& city) const noexcept { return city.id; }
+};
 
-// Empire-map city sprites by type (configured in empire.js — no Cleopatra absolute IDs).
+extern stable_array<empire_city_name_t> empire_city_names;
+
+struct empire_city_text_groups_t {
+    uint16_t old_names;
+    uint16_t new_names;
+};
+ANK_CONFIG_STRUCT(empire_city_text_groups_t, old_names, new_names)
+
+extern empire_city_text_groups_t empire_city_text_groups;
+
+// Empire-map city sprites by type (no Cleopatra absolute IDs).
 struct empire_city_images_t {
     image_desc ours;
     image_desc ours_expanded;
@@ -52,36 +78,11 @@ struct empire_city_type_change {
 ANK_CONFIG_STRUCT(empire_city_type_change, from, to)
 
 // OG city_status_new_type rows of one city-status subtype; a city whose type has no row is left alone.
-struct empire_city_type_changes_t {
-    svector<empire_city_type_change, 4> types;
-};
-ANK_CONFIG_STRUCT(empire_city_type_changes_t, types)
+using empire_city_type_changes_t = svector<empire_city_type_change, 4>;
 
 extern empire_city_type_changes_t empire_city_conquest;
 extern empire_city_type_changes_t empire_city_fall_to_enemy;
 extern empire_city_type_changes_t empire_city_new_trade_route;
-
-// What a foreign city sells as luxury goods. OG keeps the resource-name text id (group 23, 38 + 2 * kind).
-enum e_luxury_kind : uint8_t {
-    LUXURY_JEWELRY = 0,
-    LUXURY_WINE,
-    LUXURY_IVORY,
-    LUXURY_EBONY,
-    LUXURY_INCENSE,
-    LUXURY_OLIVE_OIL,
-    LUXURY_LEOPARD_SKINS,
-    LUXURY_PERFUME,
-    LUXURY_KIND_MAX
-};
-using e_luxury_kind_tokens_t = token_holder<e_luxury_kind, LUXURY_JEWELRY, LUXURY_KIND_MAX>;
-
-// OG empire_culture_table (luxury_kind only): one entry per city name id; configured in empire.js.
-struct empire_city_cultures_t {
-    svector<uint8_t, 66> luxury_kind;
-};
-ANK_CONFIG_STRUCT(empire_city_cultures_t, luxury_kind)
-
-extern empire_city_cultures_t empire_city_cultures;
 
 struct empire_city {
     enum {
@@ -106,7 +107,7 @@ struct empire_city {
     int trader_figure_ids[3];
     uint8_t months_under_siege;  // Track if city is under siege
     // Per-city cadence overrides. 0 = use defaults (32-day sea / 4-day land entry,
-    // and the empire-wide ship_movement_delay range from empire.js).
+    // and the empire-wide empire_trader_delays.ship range).
     uint8_t trader_entry_delay_override;
     uint8_t ship_movement_delay_min;
     uint8_t ship_movement_delay_max;

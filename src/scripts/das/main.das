@@ -118,6 +118,9 @@ require city/environment_rules
 require city/difficulty_levels
 require city/routing_rules
 require city/fog_of_war_rules
+require empire/city_names
+require empire/city_types
+require empire/trade_rules
 require city/popup_messages
 require city/city_sounds
 require city/figure_sounds

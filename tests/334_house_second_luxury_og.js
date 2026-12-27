@@ -1,5 +1,5 @@
 // OG house_evolve_checks.c: a house whose (size-scaled) jewelry need is 2 or more also needs two luxury kinds.
-// OG empire.c counts the kinds by the culture (empire_city_cultures in empire.js) of the open cities that sell
+// OG empire.c counts the kinds by the culture (luxury in empire_city_names) of the open cities that sell
 // luxury goods while the city imports them, plus one kind when the city has a luxury workshop.
 //   [test-marker] house_second_luxury_ok
 

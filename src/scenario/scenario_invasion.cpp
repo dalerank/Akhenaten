@@ -176,13 +176,7 @@ invasions_t& invasions() {
     return instance;
 }
 
-ANK_DECLARE_CONFIG_ITERATOR(config_load_invasions);
-void config_load_invasions() {
-    call_unload_if_exists(invasions());
-    const bool ok = g_config_arch.r("invasions", invasions());
-    call_init_if_exists(invasions());
-    verify_no_crash_var(ok, "Variable not exist in config: %s", "invasions");
-}
+invasion_limits_t DAS_CONFIG_TABLE(invasion_limits);
 
 void invasions_t::clear(void) {
     memset(warnings.data(), 0, warnings.size() * sizeof(invasion_warning_t));
@@ -668,7 +662,7 @@ invasion_army_spawn_t invasions_t::spawn_army(const invasion_opts_t& opts, int s
 // OG invasion.c invasion_start_sea: warships first, then one transport per 16 soldiers, all sailing to the one
 // landing rolled for the invasion; the soldiers are created when a transport lands (figure_enemy_transport::unload).
 tile2i invasions_t::launch_by_sea(invasion_opts_t& opts) {
-    opts.size = std::min<int>(opts.size, max_invasion_amount);
+    opts.size = std::min<int>(opts.size, invasion_limits.max_amount);
     next_sequence();
 
     const tile2i sea_spawn = sea_spawn_tile(opts);
@@ -744,7 +738,8 @@ tile2i invasions_t::launch(invasion_opts_t& opts) {
         return tile2i::invalid;
     }
 
-    opts.size = std::clamp<int>(difficulty().adjust_enemies(opts.size), min_invasion_amount, max_invasion_amount);
+    opts.size
+      = std::clamp<int>(difficulty().adjust_enemies(opts.size), invasion_limits.min_amount, invasion_limits.max_amount);
     next_sequence();
 
     // determine invasion point: an explicit JS tile wins; OG scenario_invasion_start (invasion.c:303) sends the

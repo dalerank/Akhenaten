@@ -130,6 +130,12 @@ struct invasion_army_spawn_t {
     int last_wait_ticks = 0;
 };
 
+struct invasion_limits_t {
+    int min_amount;
+    int max_amount;
+};
+ANK_CONFIG_STRUCT(invasion_limits_t, min_amount, max_amount)
+
 struct invasions_t {
     enum {
         MAX_ACTIVE_BINDS = 16,
@@ -137,8 +143,6 @@ struct invasions_t {
     };
 
     int last_internal_invasion_id;
-    int min_invasion_amount;
-    int max_invasion_amount;
     std::array<invasion_warning_t, 101> warnings;
     std::array<invasion_bind_t, MAX_ACTIVE_BINDS> binds;
     std::array<invasion_history_entry_t, MAX_HISTORY> history;
@@ -201,7 +205,6 @@ private:
     static void determine_formations(int num_soldiers, int* num_formations, int soldiers_per_formation[]);
     static int invasion_orientation(tile2i tile);
 };
-ANK_CONFIG_STRUCT(invasions_t, min_invasion_amount, max_invasion_amount)
 invasions_t& invasions();
 
 extern const int LOCAL_UPRISING_NUM_ENEMIES[20];

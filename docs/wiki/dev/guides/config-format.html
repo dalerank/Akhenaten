@@ -62,6 +62,7 @@
             <tr><td><code>src/scripts/building/*.js</code></td><td>One file per building or building family: static params, ghost preview, spawn logic.</td></tr>
             <tr><td><code>src/scripts/das/figures/*.das</code></td><td>Figures: animations, sounds, phrases, behaviour.</td></tr>
             <tr><td><code>src/scripts/das/enemies/*.das</code></td><td>Enemy armies by nation with their units and ships, ship rules, attack targets, invader messages.</td></tr>
+            <tr><td><code>src/scripts/das/city/*.das</code>, <code>das/empire/*.das</code></td><td>City and empire rules: health, population, migration, gods, difficulty, desirability, routing, prices, trade, city names.</td></tr>
             <tr><td><code>src/scripts/das/overlays/*.das</code></td><td>City overlays: title, shown walkers and buildings, columns, tooltips.</td></tr>
             <tr><td><code>src/scripts/das/reference/*.das</code></td><td>Reference playthroughs of the campaign missions, one file each: build plan and governor rules. <code>plans.das</code> lists them; a file is compiled only when its playthrough starts (console <code>reference_run N</code>).</td></tr>
             <tr><td><code>src/scripts/ui_*.js</code></td><td>Window layouts (<code>ui { … }</code> trees) and their handlers.</td></tr>
@@ -98,6 +99,7 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_conservatory);
       <p>Which fields C++ reads is decided by <code>ANK_CONFIG_STRUCT(type, field1, field2, …)</code>. Only listed names are read, matched by exact spelling. <code>ANK_CONFIG_PROPERTY</code> exposes the same fields to scripts for reading and writing. Both macros must be used at global scope.</p>
 
       <p>Buildings are moving from JavaScript to daScript. A building with a <code>[building(type=…)]</code> struct in <code>src/scripts/das/buildings/</code> (for example <code>mortuary.das</code>) fills the same <code>building_static_params</code> fields in its <code>config</code> method, and its other methods replace the event handlers; it has no JavaScript object.</p>
+      <p>A rules table is a das function with <code>[config_table]</code> that fills the C++ variable of the same name, declared with <code>DAS_CONFIG_TABLE</code>. A list takes one row per <code>add(field = value, …)</code>. A table keyed by an enum or an id (a C++ <code>stable_array</code>, for example <code>default_prices</code>) takes the same rows in any order; an entry without a row keeps its default.</p>
 
       <h2 id="syntax">Syntax Extensions</h2>
       <p>The MuJS fork (<code>src/mujs/jsparse.cpp</code>) accepts a few forms that plain JavaScript does not. They all produce ordinary objects and arrays.</p>

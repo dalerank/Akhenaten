@@ -5,6 +5,7 @@
 #include "empire/empire.h"
 #include "empire/empire_object.h"
 #include "game/resource.h"
+#include "das/das_vm.h"
 #include "js/js_register.h"
 #include "scenario/request.h"
 #include "scenario/scenario.h"
@@ -12,7 +13,8 @@
 #include <algorithm>
 
 const e_empire_marker_kind_tokens_t ANK_CONFIG_ENUM(e_empire_marker_kind_tokens);
-empire_markers_rules_t ANK_VARIABLE(empire_markers_rules);
+empire_markers_rules_t DAS_CONFIG_TABLE(empire_markers_rules);
+
 empire_markers_t& empire_markers() {
     return xvalue<empire_markers_t>::ref();
 }

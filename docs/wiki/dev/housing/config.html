@@ -179,7 +179,7 @@ struct HouseOrdinaryCottage : HouseCottage {
             <tr><td><code>pottery</code></td><td><code>int[5]</code></td><td>Pottery required in inventory. Amounts are for houses bigger than 1×1; a 1×1 house needs (value+2)/4, at least 1.</td></tr>
             <tr><td><code>beer</code></td><td><code>int[5]</code></td><td>1 = beer required.</td></tr>
             <tr><td><code>linen</code></td><td><code>int[5]</code></td><td>1 = linen required.</td></tr>
-            <tr><td><code>jewelry</code></td><td><code>int[5]</code></td><td>Jewelry required (luxury good). When the size-scaled need is 2 or more the city must also have two luxury kinds (cultures in <code>empire_city_cultures</code>, <code>scripts/empire.js</code>).</td></tr>
+            <tr><td><code>jewelry</code></td><td><code>int[5]</code></td><td>Jewelry required (luxury good). When the size-scaled need is 2 or more the city must also have two luxury kinds (<code>luxury</code> in <code>empire_city_names</code>, <code>scripts/das/empire/city_names.das</code>).</td></tr>
             <tr><td><code>fire_risk</code></td><td><code>int[5]</code></td><td>Monthly probability of a fire starting (0–100). Peaks at tier 6, then falls.</td></tr>
             <tr><td><code>damage_risk</code></td><td><code>int[5]</code></td><td>Monthly probability of structural damage.</td></tr>
             <tr><td><code>disease_risk</code></td><td><code>int[5]</code></td><td>Monthly probability of a disease outbreak.</td></tr>
