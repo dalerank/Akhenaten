@@ -1749,11 +1749,11 @@ expr_call_pipe_no_bracket
 data_block
     :   NAME[target] '{' {
         yyextra->push_nesteds(DAS_EMIT_SEMICOLON);
-        yyextra->das_data_blocks.push_back({*$target,nullptr});
+        ast_openDataBlock(scanner,*$target,tokAt(scanner,@target));
     } expressions[body] {
         yyextra->pop_nesteds();
     } '}' {
-        $$ = ast_dataBlock(scanner,*$target,$body,tokAt(scanner,@$));
+        $$ = ast_dataBlock(scanner,$body,tokAt(scanner,@$));
         delete $target;
     }
     ;

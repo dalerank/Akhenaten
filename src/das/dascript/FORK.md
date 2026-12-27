@@ -57,6 +57,22 @@ Syntax:
   in its field `parent`, unless it sets that field. The fields of an element go before its children. A field value
   `(a, b)` of two to four values is `int2` .. `int4`. Other statements (`for`, `if`, `let`, calls) work inside as usual;
   `name = value` directly in a block or an element is always a field, never a variable.
+
+  A block inside a block is the field (or the property) of that name of the outer target. A method call directly in a
+  block sees the names of the target like in `with`, so rows of a table are calls:
+
+  ```
+  p {
+      building_size = 5
+      meta { text_id = 178 }
+      sun_temple {
+          spots.add(stage = 0, tile = (3, 4))
+      }
+  }
+  ```
+
+  is `p.building_size = 5`, `p.meta.text_id = 178`, `p.sun_temple.spots.add(stage = 0, tile = int2(3, 4))`. The
+  named arguments of such a call take `(a, b)` like fields.
 - `require <root>/<folder>/<file>` keeps the folders under a file-system root (`addFsRoot`,
   `FsFileAccess::getModuleInfo`): with the root `game`, `require game/city/kingdom` is `city/kingdom.das` under it.
 

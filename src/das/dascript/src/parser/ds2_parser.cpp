@@ -8425,7 +8425,7 @@ yyreduce:
   case 359: /* $@20: %empty  */
                          {
         yyextra->push_nesteds(DAS_EMIT_SEMICOLON);
-        yyextra->das_data_blocks.push_back({*(yyvsp[-1].s),nullptr});
+        ast_openDataBlock(scanner,*(yyvsp[-1].s),tokAt(scanner,(yylsp[-1])));
     }
     break;
 
@@ -8437,7 +8437,7 @@ yyreduce:
 
   case 361: /* data_block: "name" '{' $@20 expressions $@21 '}'  */
           {
-        (yyval.pExpression) = ast_dataBlock(scanner,*(yyvsp[-5].s),(yyvsp[-2].pExpression),tokAt(scanner,(yyloc)));
+        (yyval.pExpression) = ast_dataBlock(scanner,(yyvsp[-2].pExpression),tokAt(scanner,(yyloc)));
         delete (yyvsp[-5].s);
     }
     break;

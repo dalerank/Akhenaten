@@ -16,7 +16,7 @@ namespace das {
     };
 
     struct DataBlockScope {
-        string       target;
+        Expression * target = nullptr;
         Expression * parent = nullptr;
     };
 

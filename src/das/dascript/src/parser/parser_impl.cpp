@@ -1495,29 +1495,62 @@ namespace das {
         return names;
     }
 
+    static Expression * ast_dataValue ( yyscan_t scanner, Expression * value ) {
+        if ( !value->rtti_isMakeTuple() ) return value;
+        auto tuple = static_cast<ExprMakeTuple *>(value);
+        auto count = tuple->values.size();
+        if ( !tuple->recordNames.empty() || count<2 || count>4 ) return value;
+        auto vec = yyextra->g_Program->makeCall(tuple->at, "int" + to_string(count));
+        vec->arguments = tuple->values;
+        return vec;
+    }
+
     static ExprOp2 * ast_dataField ( yyscan_t scanner, Expression * expr ) {
         if ( !expr->rtti_isCopy() && !expr->rtti_isClone() && strcmp(expr->__rtti,"ExprMove")!=0 ) return nullptr;
         auto op = static_cast<ExprOp2 *>(expr);
         if ( !op->left->rtti_isVar() ) return nullptr;
-        if ( op->right->rtti_isMakeTuple() ) {
-            auto tuple = static_cast<ExprMakeTuple *>(op->right);
-            auto count = tuple->values.size();
-            if ( tuple->recordNames.empty() && count>=2 && count<=4 ) {
-                auto vec = yyextra->g_Program->makeCall(tuple->at, "int" + to_string(count));
-                vec->arguments = tuple->values;
-                op->right = vec;
-            }
-        }
+        op->right = ast_dataValue(scanner, op->right);
         return op;
     }
 
-    Expression * ast_dataBlock ( yyscan_t scanner, const string & target, Expression * body, const LineInfo & at ) {
+    void ast_openDataBlock ( yyscan_t scanner, const string & name, const LineInfo & at ) {
+        DataBlockScope scope;
+        scope.target = new ExprVar(at, name);
+        if ( !yyextra->das_data_blocks.empty() ) {
+            const auto & outer = yyextra->das_data_blocks.back();
+            if ( outer.parent ) {
+                das2_yyerror(scanner, "a data element holds fields and elements, not the block " + name, at,
+                    CompilationError::syntax_error);
+            } else {
+                scope.target = new ExprField(at, outer.target->clone(), name);
+            }
+        }
+        yyextra->das_data_blocks.push_back(scope);
+    }
+
+    Expression * ast_dataBlock ( yyscan_t scanner, Expression * body, const LineInfo & at ) {
+        auto target = yyextra->das_data_blocks.back().target;
         yyextra->das_data_blocks.pop_back();
-        for ( auto expr : static_cast<ExprBlock *>(body)->list ) {
+        for ( auto & expr : static_cast<ExprBlock *>(body)->list ) {
             if ( auto field = ast_dataField(scanner, expr) ) {
                 auto name = static_cast<ExprVar *>(field->left);
-                field->left = new ExprField(name->at, new ExprVar(name->at, target), name->name);
+                field->left = new ExprField(name->at, target->clone(), name->name);
+                continue;
             }
+            if ( expr->rtti_isNamedCall() ) {
+                for ( auto & argument : *static_cast<ExprNamedCall *>(expr)->arguments ) {
+                    argument->value = ast_dataValue(scanner, argument->value);
+                }
+            } else if ( !expr->rtti_isInvoke() ) {
+                continue;
+            }
+            auto call = new ExprBlock();
+            call->at = expr->at;
+            call->list.push_back(expr);
+            auto scope = new ExprWith(expr->at);
+            scope->with = target->clone();
+            scope->body = call;
+            expr = scope;
         }
         body->at = at;
         return body;
@@ -1572,7 +1605,7 @@ namespace das {
             make->alwaysUseInitializer = true;
             record = make;
         }
-        auto add = makeInvokeMethod(at, typeAt, new ExprVar(typeAt, scope.target), "add");
+        auto add = makeInvokeMethod(at, typeAt, scope.target->clone(), "add");
         add->arguments.push_back(name);
         add->arguments.push_back(record);
         if ( children->list.empty() ) return add;
