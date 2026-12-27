@@ -417,9 +417,7 @@
 <span class="kw">struct</span> GrainMeadowFarm : MeadowFarm {
     <span class="kw">function</span> <span class="fn">config</span>(var p : building_static_params) {
         self.meadow_config(p, grain)
-        <span class="kw">with</span> (p) {
-            build_menu_text = <span class="str">"#building_meadow_farm_grain"</span>
-        }
+        p.build_menu_text = <span class="str">"#building_meadow_farm_grain"</span>
     }
 }</code></pre>
             <p>Meadow farms draw their crops on <code>meadow_tiles</code> (5 pictures), floodplain farms on <code>floodplain_tiles</code> (9 pictures). The harvest months control when meadow farms dispatch their cartpusher — the check fires on day 1–2 of each listed month.</p>

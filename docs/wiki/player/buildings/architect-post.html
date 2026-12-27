@@ -297,31 +297,37 @@
 [figure(type=architect)]
 <span class="kw">struct</span> <span class="fn">ArchitectWalker</span> : BuildingWalker {
     <span class="kw">function</span> <span class="fn">config</span>(<span class="kw">var</span> p : figure_static_params) {
-        <span class="kw">with</span> (p) {
+        p {
             overlay = Overlay.damage
-            animations.walk = Anim(pack = Pack.spr_main, id = <span class="num">4</span>, max_frames = <span class="num">12</span>)
-            animations.death = Anim(pack = Pack.spr_main, id = <span class="num">5</span>, max_frames = <span class="num">8</span>, loop = <span class="kw">false</span>)
-            animations.work_ground = Anim(pack = Pack.spr_main, id = <span class="num">49</span>, max_frames = <span class="num">6</span>)
-            animations.work_stand = Anim(pack = Pack.spr_main, id = <span class="num">50</span>, max_frames = <span class="num">6</span>)
-            animations.big_image = Anim(pack = Pack.unloaded, id = <span class="num">25</span>, offset = int(FigureType.architect))
-            sounds.engineer_extreme_damage_level = Sound(file = <span class="str">"engineer_e01.wav"</span>, text = <span class="str">"#engineer_extreme_damage_level"</span>)
-            sounds.engineer_i_am_works = Sound(file = <span class="str">"engineer_e02.wav"</span>, text = <span class="str">"#engineer_i_am_works"</span>)
-            sounds.engineer_high_damage_level = Sound(file = <span class="str">"engineer_g01.wav"</span>, text = <span class="str">"#engineer_high_damage_level"</span>)
-            sounds.engineer_no_food_in_city = Sound(file = <span class="str">"engineer_g02.wav"</span>, text = <span class="str">"#engineer_no_food_in_city"</span>)
-            sounds.engineer_city_not_safety = Sound(file = <span class="str">"engineer_g03.wav"</span>, text = <span class="str">"#engineer_city_not_safety"</span>)
-            sounds.engineer_need_more_workers = Sound(file = <span class="str">"engineer_g04.wav"</span>, text = <span class="str">"#engineer_need_more_workers"</span>)
-            sounds.engineer_gods_are_angry = Sound(file = <span class="str">"engineer_g05.wav"</span>, text = <span class="str">"#engineer_gods_are_angry"</span>)
-            sounds.engineer_city_has_bad_reputation = Sound(file = <span class="str">"engineer_g06.wav"</span>, text = <span class="str">"#engineer_city_has_bad_reputation"</span>)
-            sounds.engineer_city_is_good = Sound(file = <span class="str">"engineer_g07.wav"</span>, text = <span class="str">"#engineer_city_is_good"</span>)
-            sounds.engineer_low_entertainment = Sound(file = <span class="str">"engineer_g08.wav"</span>, text = <span class="str">"#engineer_low_entertainment"</span>)
-            sounds.engineer_city_is_bad = Sound(file = <span class="str">"engineer_g09.wav"</span>, text = <span class="str">"#engineer_city_is_bad"</span>)
-            sounds.engineer_city_is_amazing = Sound(file = <span class="str">"engineer_g10.wav"</span>, text = <span class="str">"#engineer_city_is_amazing"</span>)
             category = FigureCategory.citizen
             max_damage = <span class="num">20</span>
             terrain_usage = TerrainUsage.roads
             max_roam_length = <span class="num">640</span>
             permission = Permission.maintenance
             record_path = <span class="kw">true</span>
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = <span class="num">4</span>; max_frames = <span class="num">12</span> }
+                Anim death { pack = Pack.spr_main; id = <span class="num">5</span>; max_frames = <span class="num">8</span>; loop = <span class="kw">false</span> }
+                Anim work_ground { pack = Pack.spr_main; id = <span class="num">49</span>; max_frames = <span class="num">6</span> }
+                Anim work_stand { pack = Pack.spr_main; id = <span class="num">50</span>; max_frames = <span class="num">6</span> }
+                Anim big_image { pack = Pack.unloaded; id = <span class="num">25</span>; offset = int(FigureType.architect) }
+            }
+
+            sounds {
+                Sound engineer_extreme_damage_level { file = <span class="str">"engineer_e01.wav"</span>; text = <span class="str">"#engineer_extreme_damage_level"</span> }
+                Sound engineer_i_am_works { file = <span class="str">"engineer_e02.wav"</span>; text = <span class="str">"#engineer_i_am_works"</span> }
+                Sound engineer_high_damage_level { file = <span class="str">"engineer_g01.wav"</span>; text = <span class="str">"#engineer_high_damage_level"</span> }
+                Sound engineer_no_food_in_city { file = <span class="str">"engineer_g02.wav"</span>; text = <span class="str">"#engineer_no_food_in_city"</span> }
+                Sound engineer_city_not_safety { file = <span class="str">"engineer_g03.wav"</span>; text = <span class="str">"#engineer_city_not_safety"</span> }
+                Sound engineer_need_more_workers { file = <span class="str">"engineer_g04.wav"</span>; text = <span class="str">"#engineer_need_more_workers"</span> }
+                Sound engineer_gods_are_angry { file = <span class="str">"engineer_g05.wav"</span>; text = <span class="str">"#engineer_gods_are_angry"</span> }
+                Sound engineer_city_has_bad_reputation { file = <span class="str">"engineer_g06.wav"</span>; text = <span class="str">"#engineer_city_has_bad_reputation"</span> }
+                Sound engineer_city_is_good { file = <span class="str">"engineer_g07.wav"</span>; text = <span class="str">"#engineer_city_is_good"</span> }
+                Sound engineer_low_entertainment { file = <span class="str">"engineer_g08.wav"</span>; text = <span class="str">"#engineer_low_entertainment"</span> }
+                Sound engineer_city_is_bad { file = <span class="str">"engineer_g09.wav"</span>; text = <span class="str">"#engineer_city_is_bad"</span> }
+                Sound engineer_city_is_amazing { file = <span class="str">"engineer_g10.wav"</span>; text = <span class="str">"#engineer_city_is_amazing"</span> }
+            }
         }
     }
 }</pre>
