@@ -1398,6 +1398,7 @@ namespace das {
         ExprConst::clone(cexpr);
         cexpr->text = text;
         cexpr->blobState = blobState;
+        cexpr->dataElementName = dataElementName;
         return cexpr;
     }
 
@@ -1542,6 +1543,7 @@ namespace das {
         auto cexpr = clonePtr<ExprInvoke>(expr);
         ExprLooksLikeCall::clone(cexpr);
         cexpr->isInvokeMethod = isInvokeMethod;
+        cexpr->isDataElement = isDataElement;
         return cexpr;
     }
 

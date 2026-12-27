@@ -138,6 +138,7 @@ namespace das {
     vector<string> ast_tupleCollectShorthandNames ( const vector<ExpressionPtr> & values );
     void ast_openDataBlock ( yyscan_t scanner, const string & name, const LineInfo & at );
     Expression * ast_dataBlock ( yyscan_t scanner, Expression * body, const LineInfo & at );
+    Expression * ast_dataElementName ( const string & name, const LineInfo & at );
     void ast_openDataElement ( yyscan_t scanner, Expression * name, const LineInfo & at );
     Expression * ast_dataElement ( yyscan_t scanner, const string & type, Expression * name, Expression * body, const LineInfo & at, const LineInfo & typeAt );
 }

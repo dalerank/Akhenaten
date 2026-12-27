@@ -59,6 +59,12 @@ Syntax:
   statements (`for`, `if`, `let`, calls) work inside as usual; `name = value` directly in a block or an element is always a
   field, never a variable.
 
+  When `add` takes an enumeration as its first argument, the name of an element is a value of it: with
+  `add(var t : HullTable; id : HullId; row : HullRow)`, a method or a function (also a C++ one),
+  `HullRow small_sol { hold = 70 }` is `add(HullId.small_sol, HullRow(hold = 70))`. A name the enumeration does not have
+  and a name in quotes are compile errors. A field `parent` of an enumeration type gets the outer name as its value too.
+  An `add` that takes a string for the same record wins, the name then stays a string.
+
   A block inside a block is the field (or the property) of that name of the outer target. A method call directly in a
   block sees the names of the target like in `with`, so rows of a table are calls:
 

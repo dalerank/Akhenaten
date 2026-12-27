@@ -1557,6 +1557,12 @@ namespace das {
         return body;
     }
 
+    Expression * ast_dataElementName ( const string & name, const LineInfo & at ) {
+        auto text = new ExprConstString(at, name);
+        text->dataElementName = true;
+        return text;
+    }
+
     void ast_openDataElement ( yyscan_t scanner, Expression * name, const LineInfo & at ) {
         DataBlockScope scope;
         if ( yyextra->das_data_blocks.empty() ) {
@@ -1607,6 +1613,7 @@ namespace das {
             record = make;
         }
         auto add = makeInvokeMethod(at, typeAt, scope.target->clone(), "add");
+        add->isDataElement = true;
         add->arguments.push_back(name);
         add->arguments.push_back(record);
         if ( children->list.empty() ) return add;

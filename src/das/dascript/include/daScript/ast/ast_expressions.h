@@ -931,6 +931,7 @@ namespace das
         virtual void gc_collect ( gc_root * target, gc_root * from ) override;
         string  text;
         mutable BlobState blobState = BlobState::unknown;
+        bool    dataElementName = false;    // a bare name of a data element, becomes a value of an enumeration where one is expected
     };
 
     struct DAS_API ExprStringBuilder : Expression {
@@ -1153,6 +1154,7 @@ namespace das
         bool        doesNotNeedSp = false;
         bool        isInvokeMethod = false;
         bool        cmresAlias = false;
+        bool        isDataElement = false;  // target.add(name, record) of a data block
     };
 
     struct DAS_API ExprAssert : ExprLikeCall<ExprAssert> {

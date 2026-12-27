@@ -1759,7 +1759,7 @@ data_block
     ;
 
 data_element_name
-    :   NAME[name]          { $$ = new ExprConstString(tokAt(scanner,@name),*$name); delete $name; }
+    :   NAME[name]          { $$ = ast_dataElementName(*$name,tokAt(scanner,@name)); delete $name; }
     |   string_builder[sb]  { $$ = $sb; }
     ;
 

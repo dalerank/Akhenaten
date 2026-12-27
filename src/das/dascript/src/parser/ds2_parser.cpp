@@ -8443,7 +8443,7 @@ yyreduce:
     break;
 
   case 362: /* data_element_name: "name"  */
-                            { (yyval.pExpression) = new ExprConstString(tokAt(scanner,(yylsp[0])),*(yyvsp[0].s)); delete (yyvsp[0].s); }
+                            { (yyval.pExpression) = ast_dataElementName(*(yyvsp[0].s),tokAt(scanner,(yylsp[0]))); delete (yyvsp[0].s); }
     break;
 
   case 363: /* data_element_name: string_builder  */

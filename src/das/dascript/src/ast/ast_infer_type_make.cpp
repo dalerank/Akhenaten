@@ -669,6 +669,25 @@ namespace das {
         }
         auto mkBaseT = expr->makeType;
         while (mkBaseT->baseType==Type::tFixedArray && mkBaseT->firstType) mkBaseT = mkBaseT->firstType;
+        if (decl->value->rtti_isStringConstant() && static_cast<ExprConstString *>(decl->value)->dataElementName) {
+            TypeDeclPtr fieldType = nullptr;
+            if (mkBaseT->baseType == Type::tStructure) {
+                if (auto field = mkBaseT->structType->findField(decl->name)) fieldType = field->type;
+            } else if (mkBaseT->baseType == Type::tHandle) {
+                fieldType = mkBaseT->annotation->makeFieldType(decl->name, false);
+            }
+            if (fieldType && fieldType->isEnum() && fieldType->enumType) {
+                auto name = static_cast<ExprConstString *>(decl->value);
+                if (fieldType->enumType->find(name->text).second) {
+                    reportAstChanged();
+                    decl->value = new ExprConstEnumeration(name->at, name->text, new TypeDecl(fieldType->enumType));
+                } else {
+                    error("'" + name->text + "' is not a value of enumeration " + fieldType->enumType->name + ", the type of " + decl->name, "", "",
+                          name->at, CompilationError::not_resolved_yet_enumerator);
+                }
+                return Visitor::visitMakeStructureField(expr, index, decl, last);
+            }
+        }
         if (decl->cloneSemantics) {
             if (mkBaseT->isAutoOrAlias() || mkBaseT->isExprType()) {
                 return Visitor::visitMakeStructureField(expr, index, decl, last);

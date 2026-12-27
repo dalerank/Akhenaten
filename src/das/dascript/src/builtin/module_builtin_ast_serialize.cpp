@@ -1969,7 +1969,7 @@ namespace das {
         serializeBase(expr);
         ser << expr->name                   << expr->arguments;
         ser << expr->argumentsFailedToInfer << expr->aliasSubstitution << expr->atEnclosure;
-        ser << expr->pipedCallArgument;
+        ser << expr->pipedCallArgument << expr->bracketVector;
     }
 
     void SerializeVisitor::serializeCallFunc ( ExprCallFunc * expr ) {
@@ -2303,7 +2303,7 @@ namespace das {
 
     void SerializeVisitor::preVisit ( ExprConstString * expr ) {
         serializeConst(expr);
-        ser << expr->text;
+        ser << expr->text << expr->dataElementName;
     }
 
     void SerializeVisitor::preVisit ( ExprStringBuilder * expr ) {
@@ -2360,7 +2360,8 @@ namespace das {
 
     void SerializeVisitor::preVisit ( ExprInvoke * expr ) {
         serializeLooksLikeCall(expr);
-        ser << expr->stackTop << expr->doesNotNeedSp << expr->isInvokeMethod << expr->cmresAlias;
+        ser << expr->stackTop << expr->doesNotNeedSp << expr->isInvokeMethod << expr->cmresAlias
+            << expr->isDataElement;
     }
 
     void SerializeVisitor::preVisit ( ExprAssert * expr ) {

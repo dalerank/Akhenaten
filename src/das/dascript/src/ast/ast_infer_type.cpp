@@ -1691,7 +1691,80 @@ namespace das {
         return eFoo;
     }
 
+    // the enumeration add() of the target takes as the name of this data element, nullptr when it takes a string
+    Enumeration *InferTypes::dataElementEnum(ExprInvoke *expr) const {
+        auto method = expr->arguments[0];
+        if (method->rtti_isR2V()) method = static_cast<ExprRef2Value *>(method)->subexpr;
+        if (method->type) {
+            auto &argTypes = method->type->argTypes;
+            return method->type->isGoodFunctionType() && argTypes.size() >= 3 && argTypes[1]->isEnum() ? argTypes[1]->enumType : nullptr;
+        }
+        if (!method->rtti_isField()) return nullptr;
+        auto field = static_cast<ExprField *>(method);
+        auto value = expr->arguments[1]->rtti_isTypeDecl() ? field->value : extractCastAutoDeref(expr->arguments[1]);
+        if (value->rtti_isR2V()) value = static_cast<ExprRef2Value *>(value)->subexpr;
+        auto make = expr->arguments[3];
+        auto record = make->type ? make->type : make->rtti_isMakeStruct() ? static_cast<ExprMakeStruct *>(make)->makeType : nullptr;
+        if (!value->type || value->type->isAutoOrAlias() || !record || record->isAutoOrAlias()) return nullptr;
+        vector<TypeDeclPtr> targets = {value->type};
+        if (value->type->baseType == Type::tPointer && value->type->firstType) {
+            targets.push_back(new TypeDecl(*value->type->firstType));
+            targets.back()->constant |= value->type->constant;
+        }
+        vector<string> names = {"_::" + field->name};
+        if (targets.back()->baseType == Type::tStructure) {
+            for (auto st = targets.back()->structType; st; st = st->parent) names.push_back("_::" + st->name + "`" + field->name);
+        }
+        auto takes = [&](const TypeDeclPtr &nameType) {
+            MatchingFunctions functions, generics;
+            for (auto &target : targets) {
+                for (auto &name : names) findMatchingFunctionsAndGenerics(functions, generics, name, {target, nameType, record});
+            }
+            return !functions.empty() || !generics.empty();
+        };
+        if (takes(new TypeDecl(Type::tString, expr->at))) return nullptr;
+        Enumeration *found = nullptr;
+        for (auto &name : names) {
+            auto candidates = findMissingCandidates(name, true);
+            auto generics = findMissingGenericCandidates(name, true);
+            candidates.insert(candidates.end(), generics.begin(), generics.end());
+            for (auto &fn : candidates) {
+                if (fn->arguments.size() < 3 || !fn->arguments[1]->type->isEnum()) continue;
+                auto enu = fn->arguments[1]->type->enumType;
+                if (!enu || enu == found || !takes(new TypeDecl(enu))) continue;
+                if (found) return nullptr;      // two enumerations fit, the call itself reports it
+                found = enu;
+            }
+        }
+        return found;
+    }
+
+    bool InferTypes::dataElementNameReady(ExprInvoke *expr) {
+        auto enu = dataElementEnum(expr);
+        if (!enu) return true;
+        auto &name = expr->arguments[2];
+        string text, problem;
+        if (!name->rtti_isStringConstant() || !static_cast<ExprConstString *>(name)->dataElementName) {
+            problem = "the name of this data element is a value of enumeration " + enu->name + ", it is written without quotes";
+        } else {
+            text = static_cast<ExprConstString *>(name)->text;
+            if (!enu->find(text).second) problem = "'" + text + "' is not a value of enumeration " + enu->name;
+        }
+        if (!problem.empty()) {
+            // the call goes on with some value, otherwise it reports the missing add() too
+            program->stickyError(problem, verbose && func ? func->getLocationExtra() : "", "", name->at, CompilationError::invalid_enumerator_name);
+            text = enu->list.empty() ? "" : enu->list.front().name;
+        }
+        name = new ExprConstEnumeration(name->at, text, new TypeDecl(enu));
+        expr->isDataElement = false;
+        reportAstChanged();
+        return false;
+    }
+
     ExpressionPtr InferTypes::visit(ExprInvoke *expr) {
+        if (expr->isDataElement && !dataElementNameReady(expr)) {
+            return Visitor::visit(expr);
+        }
         if (expr->argumentsFailedToInfer) {
             auto blockT = expr->arguments[0]->type;
             if ( expr->isInvokeMethod && expr->arguments[0]->rtti_isField() && expr->arguments[1]->rtti_isTypeDecl() ) {

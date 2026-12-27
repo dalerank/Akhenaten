@@ -431,6 +431,8 @@ namespace das {
         // find call macro
         ExprLooksLikeCall *makeCallMacro(const LineInfo &at, const string &funcName);
         // ExprInvoke
+        Enumeration *dataElementEnum(ExprInvoke *expr) const;
+        bool dataElementNameReady(ExprInvoke *expr);
         virtual ExpressionPtr visit(ExprInvoke *expr) override;
 
         // ExprSetInsert
