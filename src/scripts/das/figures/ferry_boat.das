@@ -6,36 +6,43 @@ require figure_config
 [figure(type=ferry_boat)]
 struct FerryBoat : ServiceWalker {
     function config(var p : figure_ferry_boat_static_params) {
-        with (p) {
-            animations.walk = Anim(pack = Pack.spr_main, id = 138, max_frames = 4, duration = 4)
-            animations.swim = Anim(pack = Pack.spr_main, id = 138, max_frames = 4, duration = 4)
-            animations.death = Anim(pack = Pack.spr_main, id = 139, max_frames = 8, loop = false)
-            animations.idle = Anim(pack = Pack.spr_main, id = 140, max_frames = 1)
-            animations.bubbles = Anim(pack = Pack.spr_ambient, id = 11, max_frames = 22, duration = 1)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.ferry_boat))
-            sounds.ferry_boat_ready = Sound(file = "ferry_boat_e01.wav", text = "#ferry_boat_ready")
-            sounds.ferry_boat_going = Sound(file = "ferry_boat_e02.wav", text = "#ferry_boat_going")
-            sounds.ferry_boat_at_destination = Sound(file = "ferry_boat_e03.wav", text = "#ferry_boat_at_destination")
-            sounds.ferry_boat_returning = Sound(file = "ferry_boat_e04.wav", text = "#ferry_boat_returning")
-            sounds.ferry_boat_waiting = Sound(file = "ferry_boat_e05.wav", text = "#ferry_boat_waiting")
-            sounds.ferry_boat_disease_risk = Sound(file = "ferry_boat_disease_risk.wav", text = "#ferry_boat_disease_risk")
-            sounds.ferry_boat_no_food_in_city = Sound(file = "ferry_boat_no_food_in_city.wav", text = "#ferry_boat_no_food_in_city")
-            sounds.ferry_boat_city_have_no_army = Sound(file = "ferry_boat_city_have_no_army.wav", text = "#ferry_boat_city_have_no_army")
-            sounds.ferry_boat_need_workers = Sound(file = "hunter_ostrich_need_workers.wav", text = "#hunter_ostrich_need_workers")
-            sounds.ferry_boat_gods_are_angry = Sound(file = "ferry_boat_gods_are_angry.wav", text = "#ferry_boat_gods_are_angry")
-            sounds.ferry_boat_city_is_bad = Sound(file = "hunter_ostrich_city_is_bad.wav", text = "#hunter_ostrich_city_is_bad")
-            sounds.ferry_boat_much_unemployment = Sound(file = "hunter_ostrich_much_unemployment.wav", text = "#hunter_ostrich_much_unemployment")
-            sounds.ferry_boat_low_entertainment = Sound(file = "ferry_boat_low_entertainment.wav", text = "#ferry_boat_low_entertainment")
-            sounds.ferry_boat_city_is_good = Sound(file = "ferry_boat_city_is_good.wav", text = "#ferry_boat_city_is_good")
-            sounds.ferry_boat_city_is_amazing = Sound(file = "ferry_boat_city_is_amazing.wav", text = "#ferry_boat_city_is_amazing")
+        p {
             category = FigureCategory.citizen
             max_damage = 20
             terrain_usage = TerrainUsage.any
-            sinking_ticks = uint16(33)
-            bubbles_frames = uint16(23)
-            slowness_min = uint8(2)
-            slowness_step = uint8(10)
-            tick_counter_limit = uint16(100)
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 138; max_frames = 4; duration = 4 }
+                Anim swim { pack = Pack.spr_main; id = 138; max_frames = 4; duration = 4 }
+                Anim death { pack = Pack.spr_main; id = 139; max_frames = 8; loop = false }
+                Anim idle { pack = Pack.spr_main; id = 140; max_frames = 1 }
+                Anim bubbles { pack = Pack.spr_ambient; id = 11; max_frames = 22; duration = 1 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.ferry_boat) }
+            }
+
+            sounds {
+                Sound ferry_boat_ready { file = "ferry_boat_e01.wav"; text = "#ferry_boat_ready" }
+                Sound ferry_boat_going { file = "ferry_boat_e02.wav"; text = "#ferry_boat_going" }
+                Sound ferry_boat_at_destination { file = "ferry_boat_e03.wav"; text = "#ferry_boat_at_destination" }
+                Sound ferry_boat_returning { file = "ferry_boat_e04.wav"; text = "#ferry_boat_returning" }
+                Sound ferry_boat_waiting { file = "ferry_boat_e05.wav"; text = "#ferry_boat_waiting" }
+                Sound ferry_boat_disease_risk { file = "ferry_boat_disease_risk.wav"; text = "#ferry_boat_disease_risk" }
+                Sound ferry_boat_no_food_in_city { file = "ferry_boat_no_food_in_city.wav"; text = "#ferry_boat_no_food_in_city" }
+                Sound ferry_boat_city_have_no_army { file = "ferry_boat_city_have_no_army.wav"; text = "#ferry_boat_city_have_no_army" }
+                Sound ferry_boat_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound ferry_boat_gods_are_angry { file = "ferry_boat_gods_are_angry.wav"; text = "#ferry_boat_gods_are_angry" }
+                Sound ferry_boat_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
+                Sound ferry_boat_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound ferry_boat_low_entertainment { file = "ferry_boat_low_entertainment.wav"; text = "#ferry_boat_low_entertainment" }
+                Sound ferry_boat_city_is_good { file = "ferry_boat_city_is_good.wav"; text = "#ferry_boat_city_is_good" }
+                Sound ferry_boat_city_is_amazing { file = "ferry_boat_city_is_amazing.wav"; text = "#ferry_boat_city_is_amazing" }
+            }
+
+            sinking_ticks = 33
+            bubbles_frames = 23
+            slowness_min = 2
+            slowness_step = 10
+            tick_counter_limit = 100
         }
     }
 

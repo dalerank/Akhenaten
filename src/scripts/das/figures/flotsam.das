@@ -96,17 +96,21 @@ struct Flotsam : ServiceWalker {
     d : FlotsamData?
 
     function config(var p : figure_static_params) {
-        p.sounds.add_quotes("flotsam_plato", plato_quotes)
-        with (p) {
-            animations.walk = Anim(pack = Pack.general, id = 153)
-            animations.debris_a = Anim(pack = Pack.general, id = 154)
-            animations.debris_b = Anim(pack = Pack.general, id = 155)
-            animations.sinking = Anim(pack = Pack.general, id = 156)
-            animations.special = Anim(pack = Pack.general, id = 163)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.flotsam))
+        p {
             category = FigureCategory.inactive
             max_damage = 0
             terrain_usage = TerrainUsage.any
+
+            animations {
+                Anim walk { pack = Pack.general; id = 153 }
+                Anim debris_a { pack = Pack.general; id = 154 }
+                Anim debris_b { pack = Pack.general; id = 155 }
+                Anim sinking { pack = Pack.general; id = 156 }
+                Anim special { pack = Pack.general; id = 163 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.flotsam) }
+            }
+
+            sounds.add_quotes("flotsam_plato", plato_quotes)
         }
     }
 

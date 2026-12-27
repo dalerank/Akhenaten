@@ -99,11 +99,14 @@ struct Scenery : FigureRecord {
 [figure(type=seagulls)]
 struct Seagulls : Scenery {
     function config(var p : figure_static_params) {
-        with (p) {
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.seagulls))
+        p {
             category = FigureCategory.inactive
             max_damage = 0
             terrain_usage = TerrainUsage.any
+
+            animations {
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.seagulls) }
+            }
         }
     }
 
@@ -128,14 +131,17 @@ struct Seagulls : Scenery {
 [figure(type=fishing_point)]
 struct FishingPoint : FigureRecord {
     function config(var p : figure_static_params) {
-        with (p) {
-            animations.point = Anim(pack = Pack.spr_ambient, id = 8, max_frames = 22, duration = 4)
-            animations.bubbles = Anim(pack = Pack.spr_ambient, id = 11, max_frames = 22, duration = 4)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = 95)
+        p {
             category = FigureCategory.inactive
             max_damage = 100
             terrain_usage = TerrainUsage.any
             render_on_flat_tiles = true
+
+            animations {
+                Anim point { pack = Pack.spr_ambient; id = 8; max_frames = 22; duration = 4 }
+                Anim bubbles { pack = Pack.spr_ambient; id = 11; max_frames = 22; duration = 4 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = 95 }
+            }
         }
     }
 }
@@ -143,12 +149,15 @@ struct FishingPoint : FigureRecord {
 [figure(type=bubbles)]
 struct Bubbles : Scenery {
     function config(var p : figure_static_params) {
-        with (p) {
-            animations.walk = Anim(pack = Pack.spr_ambient, id = 11, max_frames = 22, duration = 1)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.bubbles))
+        p {
             category = FigureCategory.inactive
             max_damage = 0
             terrain_usage = TerrainUsage.any
+
+            animations {
+                Anim walk { pack = Pack.spr_ambient; id = 11; max_frames = 22; duration = 1 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.bubbles) }
+            }
         }
     }
 
@@ -167,12 +176,15 @@ struct Bubbles : Scenery {
 [figure(type=shipwreck)]
 struct Shipwreck : Scenery {
     function config(var p : figure_static_params) {
-        with (p) {
-            animations.walk = Anim(pack = Pack.spr_ambient, id = 0, max_frames = 36)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.shipwreck))
+        p {
             category = FigureCategory.inactive
             max_damage = 10
             terrain_usage = TerrainUsage.any
+
+            animations {
+                Anim walk { pack = Pack.spr_ambient; id = 0; max_frames = 36 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.shipwreck) }
+            }
         }
     }
 
@@ -203,12 +215,15 @@ struct Shipwreck : Scenery {
 [figure(type=explosion)]
 struct Explosion : Scenery {
     function config(var p : figure_static_params) {
-        with (p) {
-            animations.poof = Anim(pack = Pack.spr_ambient, id = 12, max_frames = 12)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.explosion))
+        p {
             category = FigureCategory.inactive
             max_damage = 0
             terrain_usage = TerrainUsage.any
+
+            animations {
+                Anim poof { pack = Pack.spr_ambient; id = 12; max_frames = 12 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.explosion) }
+            }
         }
     }
 
@@ -229,11 +244,14 @@ struct Explosion : Scenery {
 [figure(type=map_flag)]
 struct MapFlag : FigureRecord {
     function config(var p : figure_static_params) {
-        with (p) {
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.map_flag))
+        p {
             category = FigureCategory.inactive
             max_damage = 0
             terrain_usage = TerrainUsage.any
+
+            animations {
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.map_flag) }
+            }
         }
     }
 }

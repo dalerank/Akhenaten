@@ -6,52 +6,59 @@ require figure_config
 [figure(type=warship)]
 struct Warship : ServiceWalker {
     function config(var p : figure_warship_static_params) {
-        with (p) {
-            animations.walk = Anim(pack = Pack.spr_main, id = 141, max_frames = 4, duration = 10)
-            animations.swim = Anim(pack = Pack.spr_main, id = 141, max_frames = 4, duration = 10)
-            animations.death = Anim(pack = Pack.spr_main, id = 142, max_frames = 8, loop = false)
-            animations.attack = Anim(pack = Pack.spr_main, id = 141, max_frames = 4, duration = 10)
-            animations.idle = Anim(pack = Pack.spr_main, id = 143, max_frames = 1)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.warship))
-            sounds.warship_well_fight_to_the_death = Sound(file = "warship_e01.wav", text = "#warship_well_fight_to_the_death")
-            sounds.warship_enemy_is_too_much_for_us = Sound(file = "warship_e02.wav", text = "#warship_enemy_is_too_much_for_us")
-            sounds.warship_enemies_coming_this_way = Sound(file = "warship_e03.wav", text = "#warship_enemies_coming_this_way")
-            sounds.warship_ready_to_attack_invaders = Sound(file = "warship_e04.wav", text = "#warship_ready_to_attack_invaders")
-            sounds.warship_ready_if_foes_come = Sound(file = "warship_e05.wav", text = "#warship_ready_if_foes_come")
+        p {
             category = FigureCategory.armed
             max_damage = 250
             attack_value = 12
-            missile_attack_value = int8(6)
-            missile_delay = int16(200)
-            hunt_range = int16(228)
-            missile_range = int8(10)
-            patrol_extra_range = int16(10)
-            patrol_radius = int16(10)
-            damaged_percent = int16(15)
-            dock_wait_ticks = int16(50)
-            face_enemy_wait = int16(19)
-            face_enemy_range = int16(5)
-            ram_cooldown = int16(15)
-            evade_ticks = int16(75)
-            evade_range = int16(18)
-            shoot_ticks = int16(100)
-            target_check_ticks = int16(10)
-            full_moves = int16(80)
-            full_steps = int16(8)
-            fatigue_ticks = int16(200)
-            ram_fast_percent = int16(120)
-            score_loaded_transport = int8(25)
-            score_land_enemy = int8(17)
-            score_warship = int8(15)
-            score_transport = int8(10)
-            escape_distance = int16(10)
-            fatigue_rest_interval = int16(40)
-            fatigue_grow_interval = int16(80)
-            fatigue_combat_interval = int16(20)
-            fatigue_rest_amount = int8(2)
-            meta.text_id = 184
-            meta.help_link = "message_building_warship"
+            missile_attack_value = 6
+            missile_delay = 200
+            missile_range = 10
             terrain_usage = TerrainUsage.any
+
+            meta { text_id = 184; help_link = "message_building_warship" }
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 141; max_frames = 4; duration = 10 }
+                Anim swim { pack = Pack.spr_main; id = 141; max_frames = 4; duration = 10 }
+                Anim death { pack = Pack.spr_main; id = 142; max_frames = 8; loop = false }
+                Anim attack { pack = Pack.spr_main; id = 141; max_frames = 4; duration = 10 }
+                Anim idle { pack = Pack.spr_main; id = 143; max_frames = 1 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.warship) }
+            }
+
+            sounds {
+                Sound warship_well_fight_to_the_death { file = "warship_e01.wav"; text = "#warship_well_fight_to_the_death" }
+                Sound warship_enemy_is_too_much_for_us { file = "warship_e02.wav"; text = "#warship_enemy_is_too_much_for_us" }
+                Sound warship_enemies_coming_this_way { file = "warship_e03.wav"; text = "#warship_enemies_coming_this_way" }
+                Sound warship_ready_to_attack_invaders { file = "warship_e04.wav"; text = "#warship_ready_to_attack_invaders" }
+                Sound warship_ready_if_foes_come { file = "warship_e05.wav"; text = "#warship_ready_if_foes_come" }
+            }
+
+            hunt_range = 228
+            patrol_extra_range = 10
+            patrol_radius = 10
+            damaged_percent = 15
+            dock_wait_ticks = 50
+            face_enemy_wait = 19
+            face_enemy_range = 5
+            ram_cooldown = 15
+            evade_ticks = 75
+            evade_range = 18
+            shoot_ticks = 100
+            target_check_ticks = 10
+            full_moves = 80
+            full_steps = 8
+            fatigue_ticks = 200
+            ram_fast_percent = 120
+            score_loaded_transport = 25
+            score_land_enemy = 17
+            score_warship = 15
+            score_transport = 10
+            escape_distance = 10
+            fatigue_rest_interval = 40
+            fatigue_grow_interval = 80
+            fatigue_combat_interval = 20
+            fatigue_rest_amount = 2
         }
     }
 
