@@ -298,7 +298,7 @@
       <p>Goals match original campaign scenario 5. Culture and monument ratings are off — the pressure is on population, prosperity, and kingdom favour through copper, gems, deben, and weapons shipments.</p>
 
       <h2 id="events">Scripted events</h2>
-      <p>Schedule verified against original campaign scenario 5. Scenario <code>enemy_id</code> is <strong>Canaanite</strong> (<code>ENEMY_7_CANAANITE</code>); the raids are Bedouin (<code>ENEMY_13_BEDOUIN</code>), as the invasion events say. Favour-KR Pharaoh army (size 45, warning 12 months) is the <code>BY_FAVOUR</code> event in <code>events[]</code> (pak i=13).</p>
+      <p>Schedule verified against original campaign scenario 5. Scenario <code>enemy_id</code> is <strong>Canaanite</strong> (<code>ENEMY_7_CANAANITE</code>); the raids are Bedouin (<code>ENEMY_13_BEDOUIN</code>), as the invasion events say. Favour-KR Pharaoh army (size 45, warning 12 months) is the <code>BY_FAVOUR</code> event in <code>t.scenario_events</code> (pak i=13).</p>
 
       <div class="tutorial-step">
         <span class="step-tag">Year 0 · month 8</span>
@@ -330,7 +330,7 @@
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Favour KR</span>
-        <span>If kingdom rating collapses, Pharaoh's punishment army (size <strong>45</strong>). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>events[]</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months_initial</code>, then the attack. It is called off if the rating reaches 15 before the attack, and can come again 12 months later.</span>
+        <span>If kingdom rating collapses, Pharaoh's punishment army (size <strong>45</strong>). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>t.scenario_events</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months</code>, then the attack. It is called off if the rating reaches 15 before the attack, and can come again 12 months later.</span>
       </div>
 
       <h2 id="strategy">Strategy</h2>
@@ -357,7 +357,7 @@
       </ul>
 
       <h2 id="buildings">Available buildings</h2>
-      <p>Listed in <code>mission5.buildings</code> (plus stage unlocks for irrigation / guild tutorials):</p>
+      <p>Listed in <code>m.buildings</code> (plus stage unlocks for irrigation / guild tutorials):</p>
       <div class="wiki-table-wrap">
         <table class="wiki-table">
           <thead>
@@ -380,68 +380,71 @@
 
       <div class="dev-section">
         <h2 id="dev">Developer reference</h2>
-        <p style="color:var(--text-muted);font-size:0.85rem">Paths relative to the repository root. Empire map for this mission is a full JS redefine (see <span class="file-ref">docs/MISSION_TO_JS.md</span>).</p>
+        <p style="color:var(--text-muted);font-size:0.85rem">Paths relative to the repository root. The empire map of this mission is redefined in full by its script (see <span class="file-ref">docs/MISSION_TO_JS.md</span>).</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/mission/m_005_timna.js</code></summary>
+          <summary>Mission script — <code>src/scripts/das/missions/m_005_timna.das</code></summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/mission/m_005_timna.js</span> imported from <span class="file-ref">src/scripts/missions.js</span>.</p>
-            <pre><code><span class="cmt">// m_005_timna.js — mission5 config (excerpt)</span>
-<span class="kw">mission5</span> {
-  <span class="kw">start_message</span> : <span class="str">"message_history_military"</span>
-  <span class="kw">player_rank</span> : <span class="num">2</span>
-  <span class="kw">env</span> { <span class="kw">hide_nilometer</span> : <span class="num">true</span> }
+            <p><span class="file-ref">src/scripts/das/missions/m_005_timna.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>.</p>
+            <pre><code><span class="cmt">// lines 9 – 28  (m_005_timna.das)</span>
+<span class="kw">struct</span> Timna : ChainMission {
+    <span class="kw">function</span> config(var m : mission_config_t) {
+        m.title = <span class="str">"Timna"</span>
+        m.map_file = <span class="str">"data/maps/m_005_timna.map"</span>
+        m.briefing_speech = <span class="str">"Voice/Mission/205_mission.mp3"</span>
+        m.victory_speech = <span class="str">"Voice/Mission/205_victory.mp3"</span>
 
-  <span class="kw">choice</span> [
-    { <span class="kw">name</span> : <span class="str">"Behdet"</span>, <span class="kw">id</span> : <span class="num">6</span> }
-    { <span class="kw">name</span> : <span class="str">"Abydos"</span>, <span class="kw">id</span> : <span class="num">7</span> }
-  ]
+        m.choice_title = int2(<span class="num">144</span>, <span class="num">19</span>)
+        m.choice.add(id = <span class="num">6</span>, name = <span class="str">"Behdet"</span>, tooltip = int2(<span class="num">144</span>, <span class="num">20</span>), pos = int2(<span class="num">640</span>, <span class="num">480</span>))
+        m.choice.add(id = <span class="num">7</span>, name = <span class="str">"Abydos"</span>, tooltip = int2(<span class="num">144</span>, <span class="num">21</span>), pos = int2(<span class="num">620</span>, <span class="num">420</span>))
 
-  <span class="kw">win_criteria</span> {
-    <span class="kw">population</span>    { enabled : <span class="num">true</span>, goal : <span class="num">2000</span> }
-    <span class="kw">prosperity</span>    { enabled : <span class="num">true</span>, goal : <span class="num">15</span> }
-    <span class="kw">kingdom</span>       { enabled : <span class="num">true</span>, goal : <span class="num">70</span> }
-    <span class="kw">housing_level</span> { enabled : <span class="num">true</span>, goal : <span class="num">10</span> }
-  }
+        m.player_rank = <span class="num">2</span>
+        m.initial_funds.set(<span class="num">12000</span>, <span class="num">6000</span>, <span class="num">6000</span>, <span class="num">6000</span>, <span class="num">4500</span>)
+        m.rescue_loans.set(<span class="num">7500</span>, <span class="num">5000</span>, <span class="num">3750</span>, <span class="num">2500</span>, <span class="num">2000</span>)
+        m.env.hide_nilometer = <span class="num">true</span>
 
-  <span class="kw">hide_pak_cities</span> : <span class="num">true</span>
-  <span class="kw">hide_pak_routes</span> : <span class="num">true</span>
-  <span class="kw">hide_pak_objects</span> : <span class="num">true</span>
-  <span class="kw">map_background</span> : { <span class="kw">pack</span>:PACK_EMPIRE, <span class="kw">id</span>:<span class="num">1</span> }
-  <span class="cmt">// cities[] / empire_routes[] / empire_ornaments[] / empire_texts[] from pak dump</span>
-}</code></pre>
+        m.goals.population = <span class="num">2000</span>
+        m.goals.prosperity = <span class="num">15</span>
+        m.goals.kingdom = <span class="num">70</span>
+        m.goals.housing_level = <span class="num">10</span></code></pre>
             <p>Trade partners (pak): Nekhen route 4 cost 1020; Nubt route 1 cost 850; Thinis route 2 cost 800 — all closed land. Men-nefer: locked Pharaoh city (route 5, cost 460) — <code>CITY_STATUS_CHANGE</code> / <code>NEW_TRADE_ROUTE</code> after gems or weapons success enables trading type and opens the route. Perwadjyt display-only. Ornament: mastaba <code>pharaoh_general/empire_bits_00120</code> at [522, 492].</p>
-            <p>Raids: <code>mission5_raid_list</code> runs through <code>mission_raids_month</code> (<span class="file-ref">src/scripts/missions.js</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months_initial</code> months later, the point rolled from the event&rsquo;s <code>location_fields</code>, its <code>on_completed</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=4 ×9 announced y2m7 &rarr; attacks y3m7 · i=8 ×16 announced y3m9 &rarr; attacks y4m6, recurring · i=9 ×24 announced y5m0 &rarr; attacks y5m7, recurring.</p>
+            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=4 ×9 announced y2m7 &rarr; attacks y3m7 · i=8 ×16 announced y3m9 &rarr; attacks y4m6, recurring · i=9 ×24 announced y5m0 &rarr; attacks y5m7, recurring.</p>
           </div>
         </details>
 
         <details>
-          <summary>Event handlers — <code>m_005_timna.js</code></summary>
+          <summary>Event handlers — <code>m_005_timna.das</code></summary>
           <div class="details-body">
             <ul class="event-list">
               <li>
                 <span class="ev-name">event_mission_start</span>
-                <span class="ev-line">~386</span>
-                <span class="ev-desc">Military history message; <code>empire.set_id(1)</code> / <code>set_expanded(false)</code>; empire map; loads <code>PACK_ENEMY_CANAANITE</code>.</span>
-                <span class="ev-fn">mission5_on_start</span>
+                <span class="ev-line">line 107</span>
+                <span class="ev-desc">The shared handler shows <code>t.start_message</code>, loads <code>t.image_packs</code> (<code>PACK_ENEMY_CANAANITE</code>, <code>PACK_ENEMY_EGYPTIAN</code>) and opens empire map 1 (<code>t.empire_map</code>, <code>t.empire_access</code>).</span>
+                <span class="ev-fn">on_event_mission_start (mission_base.das)</span>
               </li>
               <li>
                 <span class="ev-name">event_advance_month</span>
-                <span class="ev-line">~400–472</span>
+                <span class="ev-line">line 134</span>
                 <span class="ev-desc">Pharaoh requests: copper 5@y0m8/9mo → gems 15@y2m4/12mo (ok→open Men-nefer) → deben 885@y2m8/12mo (ok→chickpeas gift ×16) → weapons 11@y7m3/12mo (ok→open Men-nefer again).</span>
-                <span class="ev-fn">mission5_pharaoh_request_*</span>
+                <span class="ev-fn">t.calendar rows, outcomes in t.chained</span>
               </li>
               <li>
                 <span class="ev-name">event_advance_month</span>
-                <span class="ev-line">~475–500</span>
+                <span class="ev-line">line 147</span>
                 <span class="ev-desc">Bedouin raids sizes 9 / 16 / 24 at y2m7, y3m9, y5.</span>
-                <span class="ev-fn">mission5_raid_list</span>
+                <span class="ev-fn">t.raids rows</span>
               </li>
               <li>
-                <span class="ev-name">events[] (engine)</span>
-                <span class="ev-line">~10</span>
+                <span class="ev-name">t.scenario_events (engine)</span>
+                <span class="ev-line">line 113</span>
                 <span class="ev-desc">Favour-KR Pharaoh army size 45: <code>BY_FAVOUR</code> event sent by the engine at Kingdom rating 0.</span>
                 <span class="ev-fn">event_manager_t::update_kingdom_favour</span>
+              </li>
+              <li>
+                <span class="ev-name">goal hint</span>
+                <span class="ev-line">line 155</span>
+                <span class="ev-desc">The next step of the mission: food, water, mines, copper stock, military industry, fort, gems, deben, weapons.</span>
+                <span class="ev-fn">goal_tooltip</span>
               </li>
             </ul>
           </div>
@@ -457,7 +460,7 @@
                   <td><code>message_history_military</code></td>
                   <td>184</td>
                   <td>2125</td>
-                  <td><code>start_message</code> / <code>mission5_on_start</code> — military history panel</td>
+                  <td><code>t.start_message</code> — military history panel</td>
                 </tr>
                 <tr>
                   <td><code>message_history_timna</code></td>
@@ -480,7 +483,7 @@
         <details>
           <summary>Save file and map data</summary>
           <div class="details-body">
-            <p>Terrain, ore, and entry points: <span class="file-ref">data/maps/m_005_timna.map</span>. Empire overlay is fully replaced from JS (<code>hide_pak_cities</code> / <code>hide_pak_routes</code> / <code>hide_pak_objects</code>). Import path: <span class="file-ref">src/scripts/missions.js</span> → <code>mission/m_005_timna</code>.</p>
+            <p>Terrain, ore, and entry points: <span class="file-ref">data/maps/m_005_timna.map</span>. The empire map is replaced by the method <code>empire</code> of the mission script.</p>
           </div>
         </details>
       </div>
