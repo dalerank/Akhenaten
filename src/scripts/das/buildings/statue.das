@@ -79,16 +79,18 @@ struct Statue : BuildingBase {
     }
 
     function statue_config(var p : building_static_params) {
-        with (p) {
+        p {
             city_sound = "statue"
-            meta.text_id = 80
-            meta.help_link = "message_building_garden_plaze_statue"
             info_sound = "Wavs/STATUE1.WAV"
-            flags.is_statue = true
-            flags.is_beautification = true
-            flags.allow_rotate = true
-            flags.auto_cycle_variant = true
-            flags.no_road_access = true
+
+            meta { text_id = 80; help_link = "message_building_garden_plaze_statue" }
+            flags {
+                is_statue = true
+                is_beautification = true
+                allow_rotate = true
+                auto_cycle_variant = true
+                no_road_access = true
+            }
         }
     }
 

@@ -36,13 +36,11 @@ struct SmallStatue : Statue {
 
     function config(var p : building_static_params) {
         self.statue_config(p)
-        with (p) {
+        p {
             building_size = 1
-            cost.set(3, 10, 12, 14, 18)
-            desirability.value.set(3)
-            desirability.step.set(1)
-            desirability.step_size.set(-1)
-            desirability.radius.set(3)
+            cost = (3, 10, 12, 14, 18)
+
+            desirability { value = 3; step = 1; step_size = -1; radius = 3 }
         }
     }
 }
@@ -59,13 +57,11 @@ struct MediumStatue : Statue {
 
     function config(var p : building_static_params) {
         self.statue_config(p)
-        with (p) {
+        p {
             building_size = 2
-            cost.set(12, 48, 60, 72, 90)
-            desirability.value.set(10)
-            desirability.step.set(1)
-            desirability.step_size.set(-2)
-            desirability.radius.set(4)
+            cost = (12, 48, 60, 72, 90)
+
+            desirability { value = 10; step = 1; step_size = -2; radius = 4 }
         }
     }
 }
@@ -82,13 +78,11 @@ struct LargeStatue : Statue {
 
     function config(var p : building_static_params) {
         self.statue_config(p)
-        with (p) {
+        p {
             building_size = 3
-            cost.set(30, 45, 60, 90, 150)
-            desirability.value.set(14)
-            desirability.step.set(2)
-            desirability.step_size.set(-2)
-            desirability.radius.set(5)
+            cost = (30, 45, 60, 90, 150)
+
+            desirability { value = 14; step = 2; step_size = -2; radius = 5 }
         }
     }
 }

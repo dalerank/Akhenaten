@@ -18,9 +18,7 @@ struct RoadLook {
 struct Road : RoutedBuilding {
     function config(var p : building_static_params) {
         self.routed_config(p)
-        with (p) {
-            cost.set(1, 2, 5, 10, 15)
-        }
+        p.cost = (1, 2, 5, 10, 15)
     }
 
     function add_next_tile(var p : PlannerPreview; tile : Tile; distance : int) : bool {

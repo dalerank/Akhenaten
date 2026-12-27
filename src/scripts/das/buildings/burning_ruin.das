@@ -18,21 +18,22 @@ let settings = Config()
 [building(type=burning_ruin)]
 struct BurningRuin : BuildingBase {
     function config(var p : building_static_params) {
-        with (p) {
-            city_sound = "burning_ruin"
+        p {
             building_size = 1
+            city_sound = "burning_ruin"
             fire_proof = true
             damage_proof = true
-            desirability.value.set(-3)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(3)
-            flags.draw_normal_anim = true
-        }
-        for (i in range(settings.fires)) {
-            let first = i * settings.images_per_fire
-            fill(p.animations.add("base{i}"), Anim(pack = Pack.terrain, id = 36, offset = first))
-            fill(p.animations.add("fire{i}"), Anim(pack = Pack.terrain, id = 36, offset = first + 1, max_frames = 8, duration = 2))
+
+            flags { draw_normal_anim = true }
+            desirability { value = -3; step = 1; step_size = 1; radius = 3 }
+
+            animations {
+                for (i in range(settings.fires)) {
+                    let first = i * settings.images_per_fire
+                    Anim "base{i}" { pack = Pack.terrain; id = 36; offset = first }
+                    Anim "fire{i}" { pack = Pack.terrain; id = 36; offset = first + 1; max_frames = 8; duration = 2 }
+                }
+            }
         }
     }
 

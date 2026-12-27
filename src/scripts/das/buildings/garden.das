@@ -5,38 +5,45 @@ require building_config
 
 [config_table]
 function garden_looks(var looks : garden_looks_t) {
-    for (i in range(4)) {
-        fill(looks.variants1.add("_{i + 1}"), Anim(pack = Pack.general, id = 59, offset = i))
+    looks {
+        variants1 {
+            Anim _1 { pack = Pack.general; id = 59 }
+            Anim _2 { pack = Pack.general; id = 59; offset = 1 }
+            Anim _3 { pack = Pack.general; id = 59; offset = 2 }
+            Anim _4 { pack = Pack.general; id = 59; offset = 3 }
+        }
+        variants2 {
+            Anim _1 { pack = Pack.general; id = 59; offset = 4 }
+            Anim _2 { pack = Pack.general; id = 59; offset = 5 }
+            Anim _3 { pack = Pack.general; id = 59; offset = 6 }
+        }
+        variants3 {
+            Anim _1 { pack = Pack.general; id = 59; offset = 7 }
+        }
     }
-    for (i in range(3)) {
-        fill(looks.variants2.add("_{i + 1}"), Anim(pack = Pack.general, id = 59, offset = 4 + i))
-    }
-    fill(looks.variants3.add("_1"), Anim(pack = Pack.general, id = 59, offset = 7))
 }
 
 [building(type=gardens)]
 struct Garden : BuildingBase {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 59)
-            animations.base = Anim(pack = Pack.general, id = 59)
-            planner_update_rule.is_draggable = true
+        p {
+            building_size = 1
+            cost = (3, 5, 10, 15, 20)
             fire_proof = true
             damage_proof = true
-            meta.text_id = 79
-            meta.help_link = "message_building_garden_plaze_statue"
             info_sound = "Wavs/park1.wav"
             city_sound = "garden"
-            building_size = 1
-            cost.set(3, 5, 10, 15, 20)
-            desirability.value.set(3)
-            desirability.step.set(1)
-            desirability.step_size.set(-1)
-            desirability.radius.set(3)
-            flags.is_beautification = true
-            flags.no_road_access = true
-        }
 
+            meta { text_id = 79; help_link = "message_building_garden_plaze_statue" }
+            flags { is_beautification = true; no_road_access = true }
+            desirability { value = 3; step = 1; step_size = -1; radius = 3 }
+            planner_update_rule { is_draggable = true }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 59 }
+                Anim base { pack = Pack.general; id = 59 }
+            }
+        }
     }
 
     function plant(p : PlannerPreview; terrain : int) : int {
