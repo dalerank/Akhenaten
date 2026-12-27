@@ -2,6 +2,19 @@ module governor_walker
 
 require service_walker
 require figure_config
+require engine_natives
+
+enum Action {
+    created = 0
+    moving = 1
+}
+
+struct Config {
+    palace_road_radius : int = 2
+    idle_ticks : int = 200
+}
+
+let settings = Config()
 
 [figure(type=governor)]
 struct GovernorWalker : ServiceWalker {
@@ -25,6 +38,49 @@ struct GovernorWalker : ServiceWalker {
             category = FigureCategory.citizen
             max_damage = 10
             terrain_usage = TerrainUsage.roads
+        }
+    }
+
+    function create() {
+    }
+
+    function set_off() {
+        f.wait_ticks = int16(0)
+        let palace = city_get_palace_id()
+        let road = get_building(palace).closest_road(settings.palace_road_radius)
+        if (!road.valid) {
+            f.poof()
+            return
+        }
+        f.set_destination(road)
+        f.set_destination_building(palace)
+        f.advance_action(int(Action.moving))
+        f.route_remove()
+    }
+
+    function walk() {
+        f.move_ticks(1)
+        f.wait_ticks = int16(0)
+        let direction = int(f.direction)
+        if (direction == DIR_NONE) {
+            f.poof()
+        } elif (direction == DIR_REROUTE || direction == DIR_CAN_NOT_REACH) {
+            f.advance_action(int(Action.created))
+            f.route_remove()
+        }
+    }
+
+    function action() {
+        let state = int(f.action_state)
+        if (state == int(Action.created)) {
+            self.set_off()
+        } elif (state == int(Action.moving)) {
+            self.walk()
+        }
+        f.wait_ticks = int16(int(f.wait_ticks) + 1)
+        if (int(f.wait_ticks) > settings.idle_ticks) {
+            f.poof()
+            f.set_animation_frame(0)
         }
     }
 

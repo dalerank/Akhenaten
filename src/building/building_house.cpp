@@ -18,7 +18,6 @@
 #include "city/city_labor.h"
 #include "core/calc.h"
 #include "core/random.h"
-#include "figuretype/figure_noble.h"
 #include "game/resource.h"
 #include "core/image_ids.h"
 #include "grid/building.h"
@@ -295,7 +294,6 @@ void building_house::spawn_figure() {
 
     tile2i spawn_tile = base.road_access.valid() ? base.road_access : base.tile;
     figure *f = figure_create(FIGURE_NOBLES, spawn_tile, DIR_4_BOTTOM_LEFT);
-    f->action_state = ACTION_0_NOBLE_ROAMING;
     f->set_home(base.id);
     f->init_roaming_from_building(DIR_4_BOTTOM_LEFT);
 }

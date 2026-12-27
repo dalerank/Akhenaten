@@ -4,7 +4,7 @@
 
 #include "scenario/scenario.h"
 #include "figuretype/figure_fishing_point.h"
-#include "figuretype/figure_seagulls.h"
+#include "das/das_vm.h"
 #include "city/city.h"
 #include "city/city_figures.h"
 #include "grid/water.h"
@@ -28,7 +28,7 @@ city_fishing_points_t& city_fishing_points() {
 void city_fishing_points_t::create() {
     scenario().foreach_fishing_point([](tile2i tile) {
         // OG: create_flotsam spawns FIGURE_SEAGULLS; create_fishing_points spawns JUMPING_FISH.
-        figure_seagulls::create(tile);
+        das_vm().script_call("spawn_seagulls", {bvariant(tile)});
         figure_fishing_point::create(tile);
     });
 }

@@ -6,7 +6,6 @@
 #include "city/city_buildings.h"
 #include "core/calc.h"
 #include "core/random.h"
-#include "figuretype/figure_noble.h"
 #include "game/game_config.h"
 #include "grid/road_access.h"
 #include "js/js_register.h"
@@ -18,6 +17,7 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_protestor);
 namespace {
 
 constexpr int k_harass_happiness_hit = 15;
+constexpr int k_noble_returning = 1;
 
 struct hunt_target {
     int figure_id = 0;
@@ -43,7 +43,7 @@ void scare_noble(figure &noble) {
     if (noble.type != FIGURE_NOBLES || !noble.is_alive()) {
         return;
     }
-    noble.action_state = ACTION_1_NOBLE_RETURNING;
+    noble.action_state = k_noble_returning;
     noble.route_remove();
     if (building *home = noble.home()) {
         harass_noble_house(*home);

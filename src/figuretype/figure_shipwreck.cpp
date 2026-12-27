@@ -1,63 +1,15 @@
 #include "figure_shipwreck.h"
 
-#include "figuretype/figure_bubbles.h"
-#include "grid/water.h"
 #include "core/animkeys.h"
 #include "js/js_register.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_shipwreck);
 
-void figure_shipwreck::on_create() {
-    figure_impl::on_create();
-    base.allow_move_type = EMOVE_DEEPWATER;
-    base.wait_ticks = 0;
-    base.progress_on_tile = 0;
-}
-
-void figure_shipwreck::figure_action() {
-    // OG figure_shipwreck_action (shipwreck.c).
-    base.set_flag(e_figure_flag_invisible, false);
-    base.height_adjusted_ticks = 0;
-    base.allow_move_type = EMOVE_DEEPWATER;
-
-    if (++base.progress_on_tile >= SHIPWRECK_FRAMES) {
-        poof();
-        return;
-    }
-
-    if (base.wait_ticks < SHIPWRECK_WAIT_SETTLED) {
-        base.map_figure_remove();
-        water_dest result = map_water_find_shipwreck_tile(base);
-        if (result.found) {
-            base.tile = result.tile;
-            base.cc_coords.x = 15 * tilex() + 7;
-            base.cc_coords.y = 15 * tiley() + 7;
-        }
-        base.map_figure_add();
-        base.wait_ticks = SHIPWRECK_WAIT_SETTLED;
-    }
-}
-
-void figure_shipwreck::update_animation() {
-    const int img = anim(animkeys().walk).first_img();
-    base.main_image_id = img + base.progress_on_tile;
-    base.animctx.base = 0;
-}
-
-bool figure_shipwreck::window_info_image(int &image_id) {
+bool figure_shipwreck::window_info_image(int& image_id) {
     image_id = anim(animkeys().big_image).first_img();
     return true;
 }
 
-figure *figure_shipwreck::create(tile2i tile) {
-    figure_bubbles::create(tile);
-    figure *f = figure_create(FIGURE_SHIPWRECK, tile, DIR_0_TOP_RIGHT);
-    if (!f || !f->id) {
-        return nullptr;
-    }
-    f->wait_ticks = 0;
-    f->progress_on_tile = 0;
-    f->allow_move_type = EMOVE_DEEPWATER;
-    f->image_set_animation(animkeys().walk);
-    return f;
+void figure_shipwreck::create(tile2i tile) {
+    das_vm().script_call("spawn_shipwreck", {bvariant(tile)});
 }

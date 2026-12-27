@@ -1,6 +1,7 @@
 module noble_walker
 
 require service_walker
+require walker_actions
 require figure_config
 
 [figure(type=nobles)]
@@ -29,13 +30,28 @@ struct NobleWalker : ServiceWalker {
         }
     }
 
+    function before_action() {
+        if (f.home.state != BuildingState.valid) {
+            f.poof()
+        }
+    }
+
+    function action() {
+        let state = int(f.action_state)
+        if (state == int(NobleAction.roaming)) {
+            f.roam(TerrainUsage.roads, int(NobleAction.returning))
+        } elif (state == int(NobleAction.returning)) {
+            f.return_home(TerrainUsage.roads, -1)
+        }
+    }
+
     function phrase_key() : string {
         var keys : array<string>
-        let action = int(f.action_state)
+        let state = int(f.action_state)
         let sentiment = city().sentiment
-        if (action == int(NobleAction.roaming)) {
+        if (state == int(NobleAction.roaming)) {
             keys.push("noble_taking_a_stroll")
-        } elif (action == int(NobleAction.returning)) {
+        } elif (state == int(NobleAction.returning)) {
             keys.push("noble_returning_home")
         }
         keys.add_if(city().health < 30, "noble_disease_risk")

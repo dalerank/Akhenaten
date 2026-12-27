@@ -172,12 +172,6 @@ void figure::action_perform() {
             }
             break;
 
-        case FIGURE_NOBLES:
-            if (b->state != BUILDING_STATE_VALID) {
-                poof();
-            }
-            break;
-
         default:
             dcast()->figure_before_action();
             break;

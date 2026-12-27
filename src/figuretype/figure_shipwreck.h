@@ -1,22 +1,13 @@
 #pragma once
 
-#include "figure/figure.h"
+#include "figuretype/figure_das.h"
 
-enum shipwreck_limit {
-    SHIPWRECK_FRAMES = 36,
-    SHIPWRECK_WAIT_SETTLED = 1000,
-};
-
-class figure_shipwreck : public figure_impl {
+class figure_shipwreck : public figure_das_hooks<figure_impl> {
 public:
     FIGURE_METAINFO(FIGURE_SHIPWRECK, figure_shipwreck)
-    figure_shipwreck(figure *f) : figure_impl(f) {}
+    figure_shipwreck(figure* f) : figure_das_hooks(f) {}
 
-    virtual void on_create() override;
-    virtual void figure_action() override;
-    virtual void update_animation() override;
-    virtual void main_image_update() override {}
-    virtual bool window_info_image(int &image_id) override;
+    virtual bool window_info_image(int& image_id) override;
 
-    static figure *create(tile2i t);
+    static void create(tile2i tile);
 };

@@ -11,6 +11,7 @@
 #include "core/profiler.h"
 #include "city/city.h"
 #include "city/city_figures.h"
+#include "das/das_vm.h"
 #include "figure/figure_names.h"
 #include "figure/visited_houses.h"
 #include "core/custom_span.hpp"
@@ -205,6 +206,10 @@ figure *figure_create(e_figure_type type, tile2i tile, int dir) {
     f->dcast()->on_create();
 
     return f;
+}
+
+void figure_create_explosion_cloud(tile2i tile, int size) {
+    das_vm().script_call("spawn_explosion_cloud", {bvariant(tile), bvariant(size)});
 }
 
 void figure_clear_all() {

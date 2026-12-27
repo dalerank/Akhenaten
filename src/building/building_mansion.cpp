@@ -12,7 +12,6 @@
 #include "core/calc.h"
 #include "core/random.h"
 #include "figure/figure.h"
-#include "figuretype/figure_governor.h"
 #include "game/difficulty.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
@@ -102,7 +101,6 @@ void building_mansion::spawn_figure() {
     }
 
     figure *f = figure_create(FIGURE_GOVERNOR, spawn_tile, DIR_4_BOTTOM_LEFT);
-    f->advance_action(ACTION_0_GOVERNOR_CREATED);
     f->set_home(&base);
     f->wait_ticks = 10 + (base.map_random_7bit & 0xf);
     base.set_figure(BUILDING_SLOT_GOVERNOR, f);

@@ -543,6 +543,8 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(wait_ticks_missile)>("wait_ticks_missile", "wait_ticks_missile");
             addField<DAS_BIND_MANAGED_FIELD(movement_ticks_watchdog)>("movement_ticks_watchdog",
               "movement_ticks_watchdog");
+            addField<DAS_BIND_MANAGED_FIELD(progress_on_tile)>("progress_on_tile", "progress_on_tile");
+            addField<DAS_BIND_MANAGED_FIELD(height_adjusted_ticks)>("height_adjusted_ticks", "height_adjusted_ticks");
         }
     };
 
@@ -1708,6 +1710,7 @@ public:
         das_bind_build_menu(*this, lib);
         das_bind_missions(*this, lib);
         das_bind_mission_scripts(*this, lib);
+        das_bind_nature(*this, lib);
         das_bind_debug(*this, lib);
         das_bind_hooks(*this);
     }

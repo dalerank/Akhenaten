@@ -3,6 +3,18 @@ module pharaoh_walker
 require service_walker
 require figure_config
 
+enum Action {
+    created = 120
+    roaming = 121
+}
+
+struct Config {
+    roam_length : int = 320
+    roam_ticks : int = 50 * 8
+}
+
+let settings = Config()
+
 [figure(type=pharaoh)]
 struct PharaohWalker : ServiceWalker {
     function config(var p : figure_static_params) {
@@ -24,6 +36,32 @@ struct PharaohWalker : ServiceWalker {
             max_damage = 10
             terrain_usage = TerrainUsage.any
             max_roam_length = 320
+        }
+    }
+
+    function create() {
+        f.roam_wander_freely = true
+        f.max_roam_length = int16(settings.roam_length)
+        f.advance_action(int(Action.created))
+    }
+
+    function roaming() {
+    }
+
+    function action() {
+        if (!f.alive) {
+            return
+        }
+        let state = int(f.action_state)
+        if (state == int(Action.created)) {
+            f.wait_ticks = int16(0)
+            f.advance_action(int(Action.roaming))
+        } elif (state == int(Action.roaming)) {
+            f.roam_ticks(1)
+            f.wait_ticks = int16(int(f.wait_ticks) + 1)
+            if (int(f.wait_ticks) > settings.roam_ticks) {
+                f.poof()
+            }
         }
     }
 

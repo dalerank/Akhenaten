@@ -1,6 +1,7 @@
 module console_commands
 
 require game/city/mission_flow
+require figures/walker_actions
 
 function amount_or(var args : ConsoleArgs; fallback : int) : int {
     let amount = args.int(fallback)

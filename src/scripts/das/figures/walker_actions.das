@@ -37,3 +37,8 @@ enum MarketTraderAction {
     roaming = 125
     returning = 126
 }
+
+enum NobleAction {
+    roaming = 0
+    returning = 1
+}
