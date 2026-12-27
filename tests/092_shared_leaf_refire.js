@@ -61,11 +61,10 @@ function run_test() {
     __log_marker('shared_leaf_burned_revive_ok')
 
     __game_load_mission(16, 1)
-    if (typeof mission16_ensure_pottery_leaves !== 'function') {
-        test092_fail('mission16_ensure_pottery_leaves missing')
+    if (!mission.pottery_leaves_wired) {
+        test092_fail('the pottery events of Iunet are missing after load')
         return
     }
-    mission16_ensure_pottery_leaves()
     __test_kingdom_set_rating(50)
     __city_event_fire_chain(1011)
     __test_process_scenario_events()

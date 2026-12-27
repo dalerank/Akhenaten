@@ -1,5 +1,5 @@
-// B13a: Iunet request-outcome smoke (event_request_cleared → JS raids on the OG cycle).
-// Uses RESOURCE_DEBEN so fulfill/refuse need no storage yard; tags match mission16. A late meat or pottery
+// B13a: Iunet request-outcome smoke (event_request_cleared → raids on the OG cycle).
+// Uses RESOURCE_DEBEN so fulfill/refuse need no storage yard; tags match m_016_iunet.das. A late meat or pottery
 // request chains pak i=7 (kingdom -5), whose on_completed points at the calendar raid i=8; as that is not a
 // chain-only event, OG sends no raid. The refused limestone request arms the Egyptian raid i=16 2 months on.
 // Markers:
@@ -28,21 +28,26 @@ function test084_hist_count_matching(size, invasion_id) {
 }
 
 function test084_armed(key) {
-    return mission_raids_state(mission)[key]
+    return mission.raids ? JSON.parse(mission.raids)[key] : undefined
+}
+
+function test084_fire_request(tag, amount, ok_tag, fail_tag, late_tag, subtype, sender_faction) {
+    var request = city.create_good_request({ tag_id: tag, resource: RESOURCE_DEBEN, amount: amount, months_initial: 12,
+        subtype: subtype })
+    request.set_sender_faction(sender_faction)
+    request.set_completed_action_tag(ok_tag)
+    request.set_refusal_action_tag(fail_tag)
+    request.set_too_late_action_tag(late_tag)
+    request.execute()
 }
 
 function test084_fire_tagged(tag, ok_tag, fail_tag, late_tag) {
-    return mission16_fire_request(tag, RESOURCE_DEBEN, 2, 12, ok_tag, fail_tag, late_tag, 0, 0)
+    test084_fire_request(tag, 2, ok_tag, fail_tag, late_tag, 0, 0)
 }
 
 function test084_load() {
     __game_load_mission(16, 1)
-    if (typeof mission16_fire_request !== 'function') {
-        __log_info_native('[test:084] mission16_fire_request missing')
-        return false
-    }
-    // mission.* = scenario vars proxy (not mission16 config); flags must exist after start.
-    if (typeof mission16_raid_list !== 'function' || typeof mission.raids !== 'string') {
+    if (typeof mission.raids !== 'string') {
         __log_info_native('[test:084] mission vars missing after load16')
         return false
     }
@@ -53,7 +58,7 @@ function run_test() {
     __log_info_native('[test:084] Iunet request outcomes (B13a)')
 
     if (!test084_load()) {
-        test084_fail('mission16 helpers / mission global missing after load')
+        test084_fail('mission vars missing after load')
         return
     }
     __test_set_treasury(500000)
@@ -127,13 +132,13 @@ function run_test() {
         return
     }
     __test_kingdom_set_rating(50)
-    mission16_fire_request(2014, RESOURCE_DEBEN, 15, 12, 1015, 1018, 1002, 4, 1)
+    test084_fire_request(2014, 15, 1015, 1018, 1002, 4, 1)
     __test_process_events()
     __test_request_force_refuse_now(2014)
     __test_process_events()
 
     var i16 = test084_armed('i16')
-    if (!i16 || i16.date != mission_months_since_start() + 2) {
+    if (!i16 || i16.date != (game.simtime.year - scenario.start_year) * 12 + game.simtime.month + 2) {
         test084_fail('limestone refuse: i16 not armed 2 months on, state=' + mission.raids)
         return
     }
@@ -163,7 +168,7 @@ function run_test() {
     __log_marker('iunet_favour_not_egypt24_ok')
 
     // --- KR0 + limestone refuse still → egypt×24 ---
-    mission16_fire_request(2014, RESOURCE_DEBEN, 15, 12, 1015, 1018, 1002, 4, 1)
+    test084_fire_request(2014, 15, 1015, 1018, 1002, 4, 1)
     __test_process_events()
     __test_request_force_refuse_now(2014)
     __test_process_events()

@@ -312,7 +312,6 @@ import mission.m_009_abu
 import mission.m_010_saqqara
 import mission.m_011_serabit_khadim
 import mission.m_012_meidum
-import mission.m_016_iunet
 import mission.m_017_on
 import mission.m_018_rostja
 import mission.m_021_dunqul

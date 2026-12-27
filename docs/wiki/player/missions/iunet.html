@@ -206,27 +206,37 @@
         <h2 id="dev">Developer reference</h2>
         <p style="color:var(--text-muted);font-size:0.85rem">Paths relative to repository root.</p>
         <details>
-          <summary>Mission script — <code>src/scripts/mission/m_016_iunet.js</code></summary>
+          <summary>Mission script — <code>src/scripts/das/missions/m_016_iunet.das</code></summary>
           <div class="details-body">
-            <pre><code><span class="kw">mission16</span> {
-  <span class="kw">player_rank</span> : <span class="num">6</span>
-  <span class="kw">next_mission</span> : <span class="num">18</span>
-  <span class="cmt">// funds Normal 10000 / loan 2500 / debt 8%</span>
-  <span class="cmt">// pop 4000, culture 30, prosperity 30, monuments 9, kingdom 65, housing 16</span>
-}</code></pre>
-            <p>Empire id <strong>1</strong> via <code>empire.set_id(1)</code>. Enemy <code>ENEMY_4_KUSHITE</code>.</p>
-            <p>Raids: <code>mission16_raid_list</code> runs through <code>mission_raids_month</code> (<span class="file-ref">src/scripts/missions.js</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months_initial</code> months later, the point rolled from the event&rsquo;s <code>location_fields</code>, its <code>on_completed</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=3 ×0 with 1 warships announced y2m7 &rarr; attacks y3m4 · i=8 ×10 with 2 warships announced y4m0 &rarr; attacks y4m9 · i=12 ×20 with 4 warships announced y5m10 &rarr; attacks y6m7 · i=13 ×32 with 5 warships announced y8m0 &rarr; attacks y9m0 · i=17 ×48 with 8 warships announced y16m10 &rarr; attacks y18m4.</p>
+            <pre><code><span class="kw">struct</span> Iunet : MissionBase {
+    <span class="kw">function</span> config(<span class="kw">var</span> m : mission_config_t) {
+        m.next_mission = <span class="num">18</span>
+
+        m.player_rank = <span class="num">6</span>
+        m.initial_funds.set(<span class="num">20000</span>, <span class="num">10000</span>, <span class="num">10000</span>, <span class="num">10000</span>, <span class="num">7500</span>)
+        m.rescue_loans.set(<span class="num">5000</span>, <span class="num">3300</span>, <span class="num">2500</span>, <span class="num">1700</span>, <span class="num">1300</span>)
+        m.debt_interest.set(<span class="num">4</span>, <span class="num">6</span>, <span class="num">8</span>, <span class="num">10</span>, <span class="num">12</span>)
+
+        m.goals.population = <span class="num">4000</span>
+        m.goals.culture = <span class="num">30</span>
+        m.goals.prosperity = <span class="num">30</span>
+        m.goals.monuments = <span class="num">9</span>
+        m.goals.kingdom = <span class="num">65</span>
+        m.goals.housing_level = <span class="num">16</span>
+    }</code></pre>
+            <p>The game finds the file by the number in its name; what all missions share (start message, empire access, calendar, raids) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. Empire id <strong>1</strong> by <code>t.empire_map</code>. Enemy Kushite.</p>
+            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=3 ×0 with 1 warships announced y2m7 &rarr; attacks y3m4 · i=8 ×10 with 2 warships announced y4m0 &rarr; attacks y4m9 · i=12 ×20 with 4 warships announced y5m10 &rarr; attacks y6m7 · i=13 ×32 with 5 warships announced y8m0 &rarr; attacks y9m0 · i=17 ×48 with 8 warships announced y16m10 &rarr; attacks y18m4.</p>
           </div>
         </details>
 
         <details>
-          <summary>Event handlers — <code>m_016_iunet.js</code></summary>
+          <summary>Events — <code>timeline</code> and the methods in <code>m_016_iunet.das</code></summary>
           <div class="details-body">
             <ul class="event-list">
-              <li><span class="ev-name">event_mission_start</span><span class="ev-desc"><code>empire.set_id(1)</code>; Kushite; wire KR leaves.</span><span class="ev-fn">mission16_on_start</span></li>
-              <li><span class="ev-name">Requests</span><span class="ev-desc">fish×4 y1; meat×2 y3m2 (late→kushite×10); pottery×15 y5m2; limestone×15 y10m5.</span><span class="ev-fn">mission16_event_i0/i4/i10/i14_*</span></li>
-              <li><span class="ev-name">Request cleared</span><span class="ev-desc">limestone refuse→egypt×24; meat/pottery late→kushite×10 (<code>event_request_cleared</code>).</span><span class="ev-fn">mission16_on_request_cleared</span></li>
-              <li><span class="ev-name">Kushite + clay + favour</span><span class="ev-desc">size 10/20/32/48 (×48 bind KR±10); clay 7% y4m1; favour 15→45→30→30.</span><span class="ev-fn">mission16_event_i8/i12/i13/i17 / events[] favour</span></li>
+              <li><span class="ev-name">event_mission_start</span><span class="ev-desc">Start message; empire map 1; enemy Kushite; <code>mission_base.das</code> creates the KR chains up front.</span><span class="ev-fn">timeline</span></li>
+              <li><span class="ev-name">Requests</span><span class="ev-desc">fish×4 y1; meat×2 y3m2; pottery×15 y5m2; limestone×15 y10m5.</span><span class="ev-fn">t.calendar 2000 / 2004 / 2010 / 2014</span></li>
+              <li><span class="ev-name">Request cleared</span><span class="ev-desc">limestone refuse→egypt×24; a late meat or pottery delivery sends no raid.</span><span class="ev-fn">on_request_cleared</span></li>
+              <li><span class="ev-name">Kushite + clay + favour</span><span class="ev-desc">size 10/20/32/48 (×48 bind KR±10); clay 7% y4m1; favour 15→45→30→30.</span><span class="ev-fn">t.raids i8–i17 / on_due (clay) / t.scenario_events</span></li>
             </ul>
           </div>
         </details>
@@ -249,12 +259,12 @@
           <div class="details-body">
             <ul>
               <li><strong>NEW_TRADE i=1/6</strong> — pak city=Iunet + ok=999/99 junk; remapped to Men-nefer (fish ok) / Abu (meat ok) with filled sells/buys.</li>
-              <li><strong>Invasion i=3 amount=0</strong> is OG&rsquo;s warship-only raid: 1 Kushite warship at y2m7, no soldiers (<code>mission16_event_i3_warships</code>).</li>
-              <li><strong>Egypt×24 on limestone refuse</strong> / <strong>Kushite×10 on meat|pottery late</strong> — JS via <code>event_request_cleared</code>; <code>EVENT_TYPE_INVASION</code> chain child still no-op. Smoke: <code>tests/170_iunet_request_outcomes.js</code> (B13a).</li>
-              <li><strong>Shared leaf 1011</strong> (pottery ok KR+10 ≡ Kushite×48 wipe) re-fires — engine clone-on-fire (B14). Smoke: <code>tests/177_shared_leaf_refire.js</code>.</li>
+              <li><strong>Invasion i=3 amount=0</strong> is OG&rsquo;s warship-only raid: 1 Kushite warship at y2m7, no soldiers (<code>t.raids</code> i3).</li>
+              <li><strong>Egypt×24 on limestone refuse</strong> / <strong>Kushite×10 on meat|pottery late</strong> — the Egyptian raid i16 is armed by <code>on_request_cleared</code>; a late meat or pottery delivery sends nothing, as in OG (raid 8 is no chained event). Smoke: <code>tests/084_iunet_request_outcomes.js</code> (B13a).</li>
+              <li><strong>Shared leaf 1011</strong> (pottery ok KR+10 ≡ Kushite×48 wipe) re-fires — engine clone-on-fire (B14). Smoke: <code>tests/092_shared_leaf_refire.js</code>.</li>
               <li><strong>Orphan route 15</strong> / empty map_obj idx=9 skipped; Saqqara/Nekhen route 5/8 have no polyline.</li>
-              <li><strong>Sea invasions</strong> &mdash; OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; the JS raid passes them as <code>via_sea</code> / <code>sea_point</code> / <code>warships</code>: Kushite i=3 ×0 / 1 warship, i=8 ×10 / 2, i=12 ×20 / 4, i=13 ×32 / 5, i=17 ×48 / 8 (loc 9 &rarr; sea[0]); Egypt i=16 ×24 / 6 (loc 10 &rarr; sea[1]).</li>
-              <li><strong>Favour</strong> — Kingdom army: at Kingdom rating 0 the engine sends the <code>EVENT_TRIGGER_BY_FAVOUR</code> invasion from <code>events[]</code> (<code>update_kingdom_favour</code>, <code>src/scenario/scenario_event_manager.cpp</code>): warnings for its <code>months_initial</code>, then the attack; its <code>on_completed_action</code> chain joins at the attack. Called off if the rating reaches 15 before it attacks; it can come again 12 months later. Chain pak i=19→20→21→22 (15 → 45 → 30 → 30); the three follow-up armies land when the first attacks.</li>
+              <li><strong>Sea invasions</strong> &mdash; OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; a <code>t.raids</code> row has <code>point</code> 9+ and <code>warships</code>: Kushite i=3 ×0 / 1 warship, i=8 ×10 / 2, i=12 ×20 / 4, i=13 ×32 / 5, i=17 ×48 / 8 (loc 9 &rarr; sea[0]); Egypt i=16 ×24 / 6 (loc 10 &rarr; sea[1]).</li>
+              <li><strong>Favour</strong> — Kingdom army: at Kingdom rating 0 the engine sends the <code>EVENT_TRIGGER_BY_FAVOUR</code> invasion from <code>t.scenario_events</code> (<code>update_kingdom_favour</code>, <code>src/scenario/scenario_event_manager.cpp</code>): warnings for its <code>months</code>, then the attack; its <code>ok</code> chain joins at the attack. Called off if the rating reaches 15 before it attacks; it can come again 12 months later. Chain pak i=19→20→21→22 (15 → 45 → 30 → 30); the three follow-up armies land when the first attacks.</li>
             </ul>
           </div>
         </details>
