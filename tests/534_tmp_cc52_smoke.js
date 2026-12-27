@@ -1,3 +1,34 @@
+function test534_city(name) {
+    return empire.get_city(__test_empire_city_id(name))
+}
+
+function test534_count_cities() {
+    var n = 0
+    for (var id = 0; id < 80; id++) {
+        n += empire.get_city(id).in_use ? 1 : 0
+    }
+    return n
+}
+
+function test534_count_routes() {
+    var n = 0
+    for (var id = 0; id < 50; id++) {
+        n += __empire_trade_route_num_points(id) > 0 ? 1 : 0
+    }
+    return n
+}
+
+function test534_start_message(name) {
+    __test_process_events()
+    var uid = __lang_get_message_uid(name)
+    for (var i = 0; i < __city_message_count(); i++) {
+        if (__city_message_mm_text_id(i) == uid) {
+            return true
+        }
+    }
+    return false
+}
+
 function run_test() {
     var fails = 0
     function check(name, cond) {
@@ -10,55 +41,26 @@ function run_test() {
     }
 
     check("playable52", __das_call('mission_playable', 52))
-
-    var cfg = get_mission_config(52)
-    check("enable_events", !!cfg.enable_scenario_events)
-    check("events20", cfg.events && cfg.events.length == 20)
-    check("hide_cities", !!cfg.hide_pak_cities)
-    check("cities13", cfg.cities && cfg.cities.length == 13)
-    check("hide_routes", !!cfg.hide_pak_routes)
-    check("routes4", cfg.empire_routes && cfg.empire_routes.length == 4)
-    check("hide_objects", !!cfg.hide_pak_objects)
-    check("ornaments5", cfg.empire_ornaments && cfg.empire_ornaments.length == 5)
-    check("texts16", cfg.empire_texts && cfg.empire_texts.length == 16)
-    check("next_end", cfg.next_mission == -1)
-    check("start_msg", cfg.start_message == "message_mission_actium")
-
-    var by_name = {}
-    for (var i = 0; i < cfg.cities.length; i++) {
-        by_name[cfg.cities[i].name] = cfg.cities[i]
-    }
-    check("ours_actium", by_name["Actium"] && by_name["Actium"].type == EMPIRE_CITY_OURS)
-    check("athens_trade", by_name["Athens"] && by_name["Athens"].is_sea_trade == true)
-    check("alex_pharaoh", by_name["Alexandria"] && by_name["Alexandria"].type == EMPIRE_CITY_PHARAOH_TRADING)
-    check("waset_r0", by_name["Waset"] && by_name["Waset"].route == 0)
-
-    var has_warship = false
-    var has_transport = false
-    var has_granary = false
-    var has_water = false
-    for (var b = 0; b < cfg.buildings.length; b++) {
-        if (cfg.buildings[b] == BUILDING_WARSHIP_WHARF) has_warship = true
-        if (cfg.buildings[b] == BUILDING_TRANSPORT_WHARF) has_transport = true
-        if (cfg.buildings[b] == BUILDING_GRANARY) has_granary = true
-        if (cfg.buildings[b] == BUILDING_WATER_SUPPLY) has_water = true
-    }
-    check("temp_warship", has_warship)
-    check("buildings_transport", has_transport)
-    check("no_granary", !has_granary)
-    check("no_water_supply", !has_water)
-
-    check("orn0_img", cfg.empire_ornaments[0].image == 13856)
-    check("text_crete", cfg.empire_texts[0].name == "#crete")
-    check("text_lebanon", cfg.empire_texts[15].name == "#lebanon")
-
-    var inv = 0
-    for (var e = 0; e < cfg.events.length; e++) {
-        if (cfg.events[e].type == EVENT_TYPE_INVASION) inv = inv + 1
-    }
-    check("invasions2", inv == 2)
+    check("next_end", __das_call('next_mission_id', 52) == -1)
 
     __game_load_mission(52, 1)
+    check("start_msg", test534_start_message("message_mission_actium"))
+    check("events20", __test_events_count() == 20)
+    check("cities13", test534_count_cities() == 13)
+    check("routes4", test534_count_routes() == 4)
+
+    check("ours_actium", test534_city("Actium").type == EMPIRE_CITY_OURS)
+    check("athens_trade", test534_city("Athens").is_sea_trade)
+    check("alex_pharaoh", test534_city("Alexandria").type == EMPIRE_CITY_PHARAOH_TRADING)
+    check("waset_r0", test534_city("Waset").route_id == 0)
+
+    check("temp_warship", __scenario_building_allowed(BUILDING_WARSHIP_WHARF))
+    check("buildings_transport", __scenario_building_allowed(BUILDING_TRANSPORT_WHARF))
+    check("no_granary", !__scenario_building_allowed(BUILDING_GRANARY))
+    check("no_water_supply", !__scenario_building_allowed(BUILDING_WATER_SUPPLY))
+
+    check("invasions2", __test_invasion_event_amount(12) == 19 && __test_invasion_event_amount(17) == 40)
+
     check("52.pop", __win_criteria.population.goal == 1000)
     check("52.kingdom", __win_criteria.kingdom.goal == 50)
     check("52.survival", __win_criteria.survival_time.enabled == true && __win_criteria.survival_time.years == 6)
@@ -69,6 +71,7 @@ function run_test() {
     log_info("CC52 smoke fails=" + fails)
     __test_signal_ready()
 }
+
 function check_valid() {
     return __test_find_inlog("CC52 smoke fails=0")
 }

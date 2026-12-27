@@ -92,19 +92,19 @@
       </ul>
 
       <h2>Events (pak)</h2>
-      <p>20 timed events: timber/copper/fish requests, price/demand/status chains, sea-trade problem, two Roman sea invasions (<code>via_sea</code> loc=9 → sea_point 0; amounts 19 then 40 after wipe; then city-status i=18). Engine <code>EVENT_TYPE_INVASION</code> is a no-op — JS calendar fires the fleet.</p>
+      <p>20 timed events: timber/copper/fish requests, price/demand/status chains, sea-trade problem, two Roman sea invasions (<code>via_sea</code> loc=9 → sea_point 0; amounts 19 then 40 after wipe; then city-status i=18). Engine <code>EVENT_TYPE_INVASION</code> is a no-op, the <code>t.raids</code> rows send the fleet.</p>
 
       <div class="dev-section">
         <h2>Developer Reference</h2>
         <details open>
           <summary>Scripts &amp; data</summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/mission/m_052_actium.js</span> — full redefine</p>
-            <p>Sea invasion events carry the OG warship count as <code>warships</code> (pak <code>phrase_var</code>): i=12 ×5, i=17 ×4. The JS calendar raids that send them (<code>mission52_enemy_raid</code>) pass the same counts.</p>
+            <p><span class="file-ref">src/scripts/das/missions/m_052_actium.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
+            <p>Sea invasion events carry the OG warship count as <code>warships</code> (pak <code>phrase_var</code>): i=12 ×5, i=17 ×4. The <code>t.raids</code> rows that send them have the same counts.</p>
             <p><span class="file-ref">data/maps/m_052_actium.map</span> — exported city map</p>
             <p><span class="file-ref">tmp/mission52_pak.txt</span> — pak dump</p>
             <p>Enum <code>SCENARIO_ACTIUM = 52</code>. Notes §13.15.</p>
-            <p>Raids: <code>mission52_raid_list</code> runs through <code>mission_raids_month</code> / <code>mission_raid_schedule</code> (<span class="file-ref">src/scripts/missions.js</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months_initial</code> months later, the point rolled from the event&rsquo;s <code>location_fields</code>, its <code>on_completed</code> chain as it attacks; a chained raid is due its <code>time.year</code> months after its parent attacks or its request clears. i=12 ×19 with 5 warships announced y4m4 &rarr; attacks y4m8 · i=17 ×40 with 4 warships chained (e.g. announced y4m10 &rarr; attacks y4m11).</p>
+            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a chained raid is due its <code>time.year</code> months after its parent attacks or its request clears. i=12 ×19 with 5 warships announced y4m4 &rarr; attacks y4m8 · i=17 ×40 with 4 warships chained (e.g. announced y4m10 &rarr; attacks y4m11).</p>
           </div>
         </details>
         <details>
