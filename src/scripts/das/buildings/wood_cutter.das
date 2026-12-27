@@ -7,31 +7,38 @@ require ../figures/gatherer.das
 [building(type=wood_cutters)]
 struct WoodCutter : BuildingBase {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 65)
-            animations.base = Anim(pack = Pack.general, id = 65)
-            animations.work = Anim(pos = int2(30, -17), pack = Pack.general, id = 65, offset = 1, max_frames = 12, duration = 4)
-            overlay_anims.wood = OverlayAnim(pos = int2(65, 3), pack = Pack.general, id = 202, resource = Resource.timber, default_active = true)
-            output.resource = Resource.timber
-            flags.is_harvester = true
-            flags.is_industry = true
-            flags.work_anim = true
+        p {
             building_size = 2
-            meta.text_id = 120
-            meta.help_link = "message_building_woodcutter_and_reed_gatherer"
+            cost = (10, 20, 40, 80, 140)
+            laborers = 8
+            fire_risk = 4
+            damage_risk = 3
             info_sound = "Wavs/lumber.wav"
             labor_category = LaborCategory.industry_commerce
             min_houses_coverage = 100
             max_storage_amount = 200
             max_gatherers = 1
-            cost.set(10, 20, 40, 80, 140)
-            desirability.value.set(-4)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(3)
-            laborers.set(8)
-            fire_risk.set(4)
-            damage_risk.set(3)
+
+            meta { text_id = 120; help_link = "message_building_woodcutter_and_reed_gatherer" }
+            flags { is_harvester = true; is_industry = true; work_anim = true }
+            desirability { value = -4; step = 1; step_size = 1; radius = 3 }
+            output { resource = Resource.timber }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 65 }
+                Anim base { pack = Pack.general; id = 65 }
+                Anim work { pos = (30, -17); pack = Pack.general; id = 65; offset = 1; max_frames = 12; duration = 4 }
+            }
+
+            overlay_anims {
+                OverlayAnim wood {
+                    pos = (65, 3)
+                    pack = Pack.general
+                    id = 202
+                    resource = Resource.timber
+                    default_active = true
+                }
+            }
         }
     }
 

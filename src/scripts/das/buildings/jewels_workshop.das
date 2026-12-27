@@ -15,29 +15,38 @@ let settings = Config()
 struct JewelsWorkshop : Workshop {
     function config(var p : building_static_params) {
         self.workshop_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 119)
-            animations.base = Anim(pack = Pack.general, id = 119)
-            animations.work = Anim(pos = int2(7, -10), pack = Pack.general, id = 119, offset = 1, max_frames = 9)
-            overlay_anims.gems = OverlayAnim(pos = int2(65, 3), pack = Pack.general, id = 200, resource = Resource.gems, max_count = 2, default_active = true)
-            input.resource = Resource.gems
-            output.resource = Resource.luxury_goods
-            meta.text_id = 125
-            meta.help_link = "message_building_jeweler_and_luxury_goods"
+        p {
+            cost = (18, 30, 50, 100, 200)
+            laborers = 12
+            fire_risk = 4
+            damage_risk = 0
             info_sound = "Wavs/jewelry.wav"
-            info_advisors.set(int(Advisor.labor))
+            info_advisors = [Advisor.labor]
             city_sound = "jewels_workshop"
             labor_category = LaborCategory.industry_commerce
-            cost.set(18, 30, 50, 100, 200)
-            desirability.value.set(-2)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(2)
-            laborers.set(12)
-            fire_risk.set(4)
-            damage_risk.set(0)
-        }
 
+            meta { text_id = 125; help_link = "message_building_jeweler_and_luxury_goods" }
+            desirability { value = -2; step = 1; step_size = 1; radius = 2 }
+            input { resource = Resource.gems }
+            output { resource = Resource.luxury_goods }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 119 }
+                Anim base { pack = Pack.general; id = 119 }
+                Anim work { pos = (7, -10); pack = Pack.general; id = 119; offset = 1; max_frames = 9 }
+            }
+
+            overlay_anims {
+                OverlayAnim gems {
+                    pos = (65, 3)
+                    pack = Pack.general
+                    id = 200
+                    resource = Resource.gems
+                    max_count = 2
+                    default_active = true
+                }
+            }
+        }
     }
 
     function produce_uptick_per_day() {

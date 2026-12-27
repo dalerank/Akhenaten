@@ -7,22 +7,29 @@ require building_config
 struct GoldMine : Mine {
     function config(var p : building_static_params) {
         self.mine_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 185)
-            animations.base = Anim(pack = Pack.general, id = 185)
-            animations.work = Anim(pos = int2(54, 15), pack = Pack.spr_ambient, id = 48, max_frames = 16, duration = 2, internal_offset = true)
-            output.resource = Resource.gold
-            meta.text_id = 162
-            meta.help_link = "message_building_gold_copper_mine"
+        p {
+            cost = (50, 100, 150, 250, 400)
+            laborers = 12
             info_sound = "Wavs/gold.wav"
-            needs.ore = true
-            flags.draw_normal_anim = true
-            cost.set(50, 100, 150, 250, 400)
-            desirability.value.set(-16)
-            desirability.step.set(2)
-            desirability.step_size.set(3)
-            desirability.radius.set(6)
-            laborers.set(12)
+
+            meta { text_id = 162; help_link = "message_building_gold_copper_mine" }
+            flags { draw_normal_anim = true }
+            desirability { value = -16; step = 2; step_size = 3; radius = 6 }
+            output { resource = Resource.gold }
+            needs { ore = true }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 185 }
+                Anim base { pack = Pack.general; id = 185 }
+                Anim work {
+                    pos = (54, 15)
+                    pack = Pack.spr_ambient
+                    id = 48
+                    max_frames = 16
+                    duration = 2
+                    internal_offset = true
+                }
+            }
         }
     }
 

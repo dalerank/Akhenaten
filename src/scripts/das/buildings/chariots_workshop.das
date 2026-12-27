@@ -7,32 +7,48 @@ require building_config
 struct ChariotsWorkshop : Workshop {
     function config(var p : building_static_params) {
         self.workshop_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 120)
-            animations.base = Anim(pack = Pack.general, id = 120)
-            animations.work = Anim(pos = int2(81, -31), pack = Pack.general, id = 120, offset = 1, max_frames = 11, duration = 5)
-            overlay_anims.timber = OverlayAnim(pos = int2(166, -23), pack = Pack.general, id = 202, resource = Resource.timber, max_count = 4, default_active = true)
-            overlay_anims.weapons = OverlayAnim(pos = int2(136, -8), pack = Pack.general, id = 201, resource = Resource.weapons, max_count = 4, default_active = true)
-            input.resource = Resource.timber
-            input.resource_second = Resource.weapons
-            output.resource = Resource.chariots
-            production_rate = 20
-            production_rate_dcy.set(100, 80, 70, 60, 50)
-            labor_category = LaborCategory.military
-            meta.text_id = 185
-            meta.help_link = "message_building_weapongsmith_and_chariot_maker"
-            info_sound = "Wavs/chariot.wav"
-            info_advisors.set(int(Advisor.military), int(Advisor.trade))
-            city_sound = "chariots_workshop"
+        p {
             building_size = 4
-            cost.set(50, 200, 250, 300, 375)
-            desirability.value.set(-6)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(6)
-            laborers.set(30)
-            fire_risk.set(4, 15, 20, 24, 30)
-            damage_risk.set(0)
+            cost = (50, 200, 250, 300, 375)
+            laborers = 30
+            fire_risk = (4, 15, 20, 24, 30)
+            damage_risk = 0
+            production_rate = 20
+            production_rate_dcy = (100, 80, 70, 60, 50)
+            labor_category = LaborCategory.military
+            info_sound = "Wavs/chariot.wav"
+            info_advisors = [Advisor.military, Advisor.trade]
+            city_sound = "chariots_workshop"
+
+            meta { text_id = 185; help_link = "message_building_weapongsmith_and_chariot_maker" }
+            desirability { value = -6; step = 1; step_size = 1; radius = 6 }
+            input { resource = Resource.timber; resource_second = Resource.weapons }
+            output { resource = Resource.chariots }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 120 }
+                Anim base { pack = Pack.general; id = 120 }
+                Anim work { pos = (81, -31); pack = Pack.general; id = 120; offset = 1; max_frames = 11; duration = 5 }
+            }
+
+            overlay_anims {
+                OverlayAnim timber {
+                    pos = (166, -23)
+                    pack = Pack.general
+                    id = 202
+                    resource = Resource.timber
+                    max_count = 4
+                    default_active = true
+                }
+                OverlayAnim weapons {
+                    pos = (136, -8)
+                    pack = Pack.general
+                    id = 201
+                    resource = Resource.weapons
+                    max_count = 4
+                    default_active = true
+                }
+            }
         }
     }
 

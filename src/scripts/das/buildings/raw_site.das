@@ -4,16 +4,15 @@ require industry public
 
 struct RawSite : Industry {
     function raw_site_config(var p : building_static_params) {
-        with (p) {
+        p {
+            building_size = 2
+            fire_risk = 0
             progress_max = 200
             production_rate = 100
-            building_size = 2
             labor_category = LaborCategory.industry_commerce
-            needs.rock = true
-            flags.is_extractor = true
-            flags.is_industry = true
-            flags.work_anim = true
-            fire_risk.set(0)
+
+            flags { is_extractor = true; is_industry = true; work_anim = true }
+            needs { rock = true }
         }
     }
 

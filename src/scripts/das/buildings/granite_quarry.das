@@ -7,16 +7,20 @@ require building_config
 struct GraniteQuarry : Quarry {
     function config(var p : building_static_params) {
         self.quarry_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 38)
-            animations.base = Anim(pack = Pack.general, id = 38)
-            animations.work = Anim(pos = int2(54, 15), pack = Pack.spr_ambient, id = 49, max_frames = 16, duration = 2)
-            output.resource = Resource.granite
-            meta.text_id = 162
+        p {
+            cost = (20, 40, 80, 150, 200)
+            damage_risk = 1
             info_sound = "Wavs/marble.wav"
-            flags.draw_normal_anim = true
-            cost.set(20, 40, 80, 150, 200)
-            damage_risk.set(1)
+
+            meta { text_id = 162 }
+            flags { draw_normal_anim = true }
+            output { resource = Resource.granite }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 38 }
+                Anim base { pack = Pack.general; id = 38 }
+                Anim work { pos = (54, 15); pack = Pack.spr_ambient; id = 49; max_frames = 16; duration = 2 }
+            }
         }
     }
 }

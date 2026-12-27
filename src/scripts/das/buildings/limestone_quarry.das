@@ -7,17 +7,20 @@ require building_config
 struct LimestoneQuarry : Quarry {
     function config(var p : building_static_params) {
         self.quarry_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 170)
-            animations.base = Anim(pack = Pack.general, id = 170)
-            animations.work = Anim(pos = int2(54, 15), pack = Pack.spr_ambient, id = 49, max_frames = 16, duration = 2)
-            output.resource = Resource.limestone
-            meta.text_id = 162
+        p {
+            cost = (15, 30, 50, 80, 150)
+            damage_risk = 2
             nearby_houses_radius = 6
-            flags.draw_normal_anim = true
-            flags.need_nearby_houses_for_work = true
-            cost.set(15, 30, 50, 80, 150)
-            damage_risk.set(2)
+
+            meta { text_id = 162 }
+            flags { draw_normal_anim = true; need_nearby_houses_for_work = true }
+            output { resource = Resource.limestone }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 170 }
+                Anim base { pack = Pack.general; id = 170 }
+                Anim work { pos = (54, 15); pack = Pack.spr_ambient; id = 49; max_frames = 16; duration = 2 }
+            }
         }
     }
 }

@@ -7,27 +7,45 @@ require building_config
 struct Weaponsmith : Workshop {
     function config(var p : building_static_params) {
         self.workshop_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 123)
-            animations.base = Anim(pack = Pack.general, id = 123)
-            animations.work = Anim(pos = int2(57, -16), pack = Pack.general, id = 123, offset = 1, max_frames = 20, duration = 5, can_reverse = true)
-            overlay_anims.copper = OverlayAnim(pos = int2(93, 0), pack = Pack.general, id = 203, resource = Resource.copper, max_count = 2, default_active = true)
-            input.resource = Resource.copper
-            output.resource = Resource.weapons
+        p {
+            cost = (24, 40, 80, 120, 150)
+            laborers = 12
+            fire_risk = 4
+            damage_risk = 2
             labor_category = LaborCategory.military
-            meta.text_id = 124
-            meta.help_link = "message_building_weapongsmith_and_chariot_maker"
             info_sound = "Wavs/weapon.wav"
-            info_advisors.set(int(Advisor.labor), int(Advisor.military))
+            info_advisors = [Advisor.labor, Advisor.military]
             city_sound = "weapons_workshop"
-            cost.set(24, 40, 80, 120, 150)
-            desirability.value.set(-3)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(3)
-            laborers.set(12)
-            fire_risk.set(4)
-            damage_risk.set(2)
+
+            meta { text_id = 124; help_link = "message_building_weapongsmith_and_chariot_maker" }
+            desirability { value = -3; step = 1; step_size = 1; radius = 3 }
+            input { resource = Resource.copper }
+            output { resource = Resource.weapons }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 123 }
+                Anim base { pack = Pack.general; id = 123 }
+                Anim work {
+                    pos = (57, -16)
+                    pack = Pack.general
+                    id = 123
+                    offset = 1
+                    max_frames = 20
+                    duration = 5
+                    can_reverse = true
+                }
+            }
+
+            overlay_anims {
+                OverlayAnim copper {
+                    pos = (93, 0)
+                    pack = Pack.general
+                    id = 203
+                    resource = Resource.copper
+                    max_count = 2
+                    default_active = true
+                }
+            }
         }
     }
 

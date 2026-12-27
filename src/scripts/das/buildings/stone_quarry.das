@@ -7,15 +7,34 @@ require building_config
 struct StoneQuarry : Quarry {
     function config(var p : building_static_params) {
         self.quarry_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 187)
-            animations.base = Anim(pack = Pack.general, id = 187)
-            animations.work = Anim(pos = int2(84, 15), pack = Pack.spr_ambient, id = 49, max_frames = 6, duration = 3, internal_offset = true)
-            animations.work_2 = Anim(pos = int2(44, 20), pack = Pack.spr_ambient, id = 49, offset = 7, max_frames = 6, duration = 3, internal_offset = true)
-            output.resource = Resource.stone
-            meta.text_id = 118
-            cost.set(15, 30, 50, 80, 150)
-            damage_risk.set(2)
+        p {
+            cost = (15, 30, 50, 80, 150)
+            damage_risk = 2
+
+            meta { text_id = 118 }
+            output { resource = Resource.stone }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 187 }
+                Anim base { pack = Pack.general; id = 187 }
+                Anim work {
+                    pos = (84, 15)
+                    pack = Pack.spr_ambient
+                    id = 49
+                    max_frames = 6
+                    duration = 3
+                    internal_offset = true
+                }
+                Anim work_2 {
+                    pos = (44, 20)
+                    pack = Pack.spr_ambient
+                    id = 49
+                    offset = 7
+                    max_frames = 6
+                    duration = 3
+                    internal_offset = true
+                }
+            }
         }
     }
 

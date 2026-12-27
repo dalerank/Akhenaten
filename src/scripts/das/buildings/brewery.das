@@ -18,32 +18,41 @@ struct Brewery : Workshop {
 
     function config(var p : building_static_params) {
         self.workshop_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 116)
-            animations.base = Anim(pack = Pack.general, id = 116)
-            animations.work = Anim(pos = int2(49, -10), pack = Pack.general, id = 116, offset = 1, max_frames = 10, duration = 4)
-            overlay_anims.beer = OverlayAnim(pos = int2(28, -35), pack = Pack.general, id = 208, resource = Resource.beer, max_count = 2, default_active = true)
-            input.resource = Resource.barley
-            output.resource = Resource.beer
+        p {
+            cost = (15, 25, 50, 80, 120)
+            laborers = 12
+            fire_risk = 4
+            damage_risk = 2
             overlay = Overlay.brewery
             progress_max = 400
             production_rate = 50
-            production_rate_dcy.set(100, 80, 70, 60, 50)
-            meta.text_id = 122
-            meta.help_link = "message_building_brewery"
+            production_rate_dcy = (100, 80, 70, 60, 50)
             info_sound = "Wavs/brewery.wav"
-            info_advisors.set(int(Advisor.labor))
+            info_advisors = [Advisor.labor]
             city_sound = "brewery_workshop"
-            cost.set(15, 25, 50, 80, 120)
-            desirability.value.set(-5)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(5)
-            laborers.set(12)
-            fire_risk.set(4)
-            damage_risk.set(2)
-        }
 
+            meta { text_id = 122; help_link = "message_building_brewery" }
+            desirability { value = -5; step = 1; step_size = 1; radius = 5 }
+            input { resource = Resource.barley }
+            output { resource = Resource.beer }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 116 }
+                Anim base { pack = Pack.general; id = 116 }
+                Anim work { pos = (49, -10); pack = Pack.general; id = 116; offset = 1; max_frames = 10; duration = 4 }
+            }
+
+            overlay_anims {
+                OverlayAnim beer {
+                    pos = (28, -35)
+                    pack = Pack.general
+                    id = 208
+                    resource = Resource.beer
+                    max_count = 2
+                    default_active = true
+                }
+            }
+        }
     }
 
     function needs_water() : bool {

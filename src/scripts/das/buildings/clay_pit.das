@@ -6,33 +6,40 @@ require building_config
 [building(type=clay_pit)]
 struct ClayPit : Industry {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 40)
-            animations.base = Anim(pack = Pack.general, id = 40)
-            animations.work = Anim(pos = int2(18, -20), pack = Pack.general, id = 40, offset = 1, max_frames = 23, duration = 2)
-            animations.flooded = Anim(pack = Pack.general, id = 40)
-            overlay_anims.clay = OverlayAnim(pos = int2(65, 3), pack = Pack.general, id = 208, resource = Resource.clay, default_active = true)
-            output.resource = Resource.clay
-            progress_max = 200
+        p {
             building_size = 2
+            cost = (8, 15, 30, 50, 100)
+            laborers = 8
+            fire_risk = 0
+            damage_risk = 1
+            progress_max = 200
             production_rate = 100
-            meta.text_id = 121
-            meta.help_link = "message_building_clay_pit"
             info_sound = "Wavs/clay.wav"
             city_sound = "clay_pit"
-            needs.nearby_water = true
-            flags.is_extractor = true
-            flags.is_industry = true
-            flags.work_anim = true
             labor_category = LaborCategory.industry_commerce
-            cost.set(8, 15, 30, 50, 100)
-            desirability.value.set(-3)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(2)
-            laborers.set(8)
-            fire_risk.set(0)
-            damage_risk.set(1)
+
+            meta { text_id = 121; help_link = "message_building_clay_pit" }
+            flags { is_extractor = true; is_industry = true; work_anim = true }
+            desirability { value = -3; step = 1; step_size = 1; radius = 2 }
+            output { resource = Resource.clay }
+            needs { nearby_water = true }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 40 }
+                Anim base { pack = Pack.general; id = 40 }
+                Anim work { pos = (18, -20); pack = Pack.general; id = 40; offset = 1; max_frames = 23; duration = 2 }
+                Anim flooded { pack = Pack.general; id = 40 }
+            }
+
+            overlay_anims {
+                OverlayAnim clay {
+                    pos = (65, 3)
+                    pack = Pack.general
+                    id = 208
+                    resource = Resource.clay
+                    default_active = true
+                }
+            }
         }
     }
 

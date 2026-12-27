@@ -4,11 +4,10 @@ require industry public
 
 struct Workshop : Industry {
     function workshop_config(var p : building_static_params) {
-        with (p) {
+        p {
             building_size = 2
-            flags.is_workshop = true
-            flags.is_industry = true
-            flags.work_anim = true
+
+            flags { is_workshop = true; is_industry = true; work_anim = true }
         }
     }
 

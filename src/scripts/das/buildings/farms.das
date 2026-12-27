@@ -82,9 +82,12 @@ let henna = Crop(
 struct GrainFarm : FloodplainFarm {
     function config(var p : building_static_params) {
         self.floodplain_config(p, grain)
-        with (p) {
-            animations.work = Anim(pack = Pack.general, id = 37, max_frames = 1)
-            meta.text_id = 112
+        p {
+            meta { text_id = 112 }
+
+            animations {
+                Anim work { pack = Pack.general; id = 37; max_frames = 1 }
+            }
         }
     }
 }
@@ -93,9 +96,7 @@ struct GrainFarm : FloodplainFarm {
 struct GrainMeadowFarm : MeadowFarm {
     function config(var p : building_static_params) {
         self.meadow_config(p, grain)
-        with (p) {
-            build_menu_text = "#building_meadow_farm_grain"
-        }
+        p.build_menu_text = "#building_meadow_farm_grain"
     }
 }
 
@@ -103,9 +104,7 @@ struct GrainMeadowFarm : MeadowFarm {
 struct LettuceFarm : FloodplainFarm {
     function config(var p : building_static_params) {
         self.floodplain_config(p, lettuce)
-        with (p) {
-            meta.text_id = 113
-        }
+        p.meta.text_id = 113
     }
 }
 
@@ -113,9 +112,7 @@ struct LettuceFarm : FloodplainFarm {
 struct LettuceMeadowFarm : MeadowFarm {
     function config(var p : building_static_params) {
         self.meadow_config(p, lettuce)
-        with (p) {
-            build_menu_text = "#building_meadow_farm_lettuce"
-        }
+        p.build_menu_text = "#building_meadow_farm_lettuce"
     }
 }
 
@@ -123,9 +120,7 @@ struct LettuceMeadowFarm : MeadowFarm {
 struct ChickpeasFarm : FloodplainFarm {
     function config(var p : building_static_params) {
         self.floodplain_config(p, chickpeas)
-        with (p) {
-            meta.text_id = 182
-        }
+        p.meta.text_id = 182
     }
 }
 
@@ -133,9 +128,7 @@ struct ChickpeasFarm : FloodplainFarm {
 struct ChickpeasMeadowFarm : MeadowFarm {
     function config(var p : building_static_params) {
         self.meadow_config(p, chickpeas)
-        with (p) {
-            build_menu_text = "#building_meadow_farm_chickpeas"
-        }
+        p.build_menu_text = "#building_meadow_farm_chickpeas"
     }
 }
 
@@ -143,12 +136,16 @@ struct ChickpeasMeadowFarm : MeadowFarm {
 struct PomegranatesFarm : FloodplainFarm {
     function config(var p : building_static_params) {
         self.floodplain_config(p, pomegranates)
-        with (p) {
-            animations.farmland = Anim(pack = Pack.general, id = 37, offset = 20)
-            meta.text_id = 114
-            laborers.set(12)
-            fire_risk.set(4)
-            damage_risk.set(1)
+        p {
+            laborers = 12
+            fire_risk = 4
+            damage_risk = 1
+
+            meta { text_id = 114 }
+
+            animations {
+                Anim farmland { pack = Pack.general; id = 37; offset = 20 }
+            }
         }
     }
 }
@@ -157,9 +154,7 @@ struct PomegranatesFarm : FloodplainFarm {
 struct PomegranatesMeadowFarm : MeadowFarm {
     function config(var p : building_static_params) {
         self.meadow_config(p, pomegranates)
-        with (p) {
-            build_menu_text = "#building_meadow_farm_pomegranates"
-        }
+        p.build_menu_text = "#building_meadow_farm_pomegranates"
     }
 }
 
@@ -167,9 +162,7 @@ struct PomegranatesMeadowFarm : MeadowFarm {
 struct FigsFarm : FloodplainFarm {
     function config(var p : building_static_params) {
         self.floodplain_config(p, figs)
-        with (p) {
-            meta.text_id = 183
-        }
+        p.meta.text_id = 183
     }
 }
 
@@ -177,9 +170,7 @@ struct FigsFarm : FloodplainFarm {
 struct FigsMeadowFarm : MeadowFarm {
     function config(var p : building_static_params) {
         self.meadow_config(p, figs)
-        with (p) {
-            build_menu_text = "#building_meadow_farm_figs"
-        }
+        p.build_menu_text = "#building_meadow_farm_figs"
     }
 }
 
@@ -187,9 +178,7 @@ struct FigsMeadowFarm : MeadowFarm {
 struct BarleyFarm : FloodplainFarm {
     function config(var p : building_static_params) {
         self.floodplain_config(p, barley)
-        with (p) {
-            meta.text_id = 181
-        }
+        p.meta.text_id = 181
     }
 }
 
@@ -197,9 +186,7 @@ struct BarleyFarm : FloodplainFarm {
 struct BarleyMeadowFarm : MeadowFarm {
     function config(var p : building_static_params) {
         self.meadow_config(p, barley)
-        with (p) {
-            build_menu_text = "#building_meadow_farm_barley"
-        }
+        p.build_menu_text = "#building_meadow_farm_barley"
     }
 }
 
@@ -207,9 +194,9 @@ struct BarleyMeadowFarm : MeadowFarm {
 struct FlaxFarm : FloodplainFarm {
     function config(var p : building_static_params) {
         self.floodplain_config(p, flax)
-        with (p) {
-            meta.text_id = 115
-            flags.is_food = false
+        p {
+            meta { text_id = 115 }
+            flags { is_food = false }
         }
     }
 }
@@ -218,9 +205,10 @@ struct FlaxFarm : FloodplainFarm {
 struct FlaxMeadowFarm : MeadowFarm {
     function config(var p : building_static_params) {
         self.meadow_config(p, flax)
-        with (p) {
+        p {
             build_menu_text = "#building_meadow_farm_flax"
-            flags.is_food = false
+
+            flags { is_food = false }
         }
     }
 }
@@ -229,9 +217,9 @@ struct FlaxMeadowFarm : MeadowFarm {
 struct HennaFarm : FloodplainFarm {
     function config(var p : building_static_params) {
         self.floodplain_config(p, henna)
-        with (p) {
-            meta.text_id = 306
-            flags.is_food = false
+        p {
+            meta { text_id = 306 }
+            flags { is_food = false }
         }
     }
 }
@@ -240,9 +228,10 @@ struct HennaFarm : FloodplainFarm {
 struct HennaMeadowFarm : MeadowFarm {
     function config(var p : building_static_params) {
         self.meadow_config(p, henna)
-        with (p) {
+        p {
             build_menu_text = "#building_meadow_farm_henna"
-            flags.is_food = false
+
+            flags { is_food = false }
         }
     }
 }

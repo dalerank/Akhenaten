@@ -5,9 +5,10 @@ require raw_site public
 struct Mine : RawSite {
     function mine_config(var p : building_static_params) {
         self.raw_site_config(p)
-        with (p) {
-            flags.keeps_visitor_paths = true
-            damage_risk.set(2)
+        p {
+            damage_risk = 2
+
+            flags { keeps_visitor_paths = true }
         }
     }
 

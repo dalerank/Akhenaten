@@ -17,30 +17,40 @@ let settings = Config()
 [building(type=hunting_lodge)]
 struct HuntingLodge : BuildingBase {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 176)
-            animations.base = Anim(pack = Pack.general, id = 176)
-            animations.work = Anim(pos = int2(20, -15), pack = Pack.general, id = 176, offset = 1, max_frames = 18, duration = 3)
-            animations.minimap = Anim(pack = Pack.general, id = 149, offset = 160)
-            overlay_anims.gamemeat = OverlayAnim(pos = int2(61, 14), pack = Pack.general, id = 205, max_frames = 5, resource = Resource.gamemeat, default_active = true)
+        p {
+            building_size = 2
+            cost = (5, 10, 25, 40, 60)
+            laborers = 6
+            fire_risk = 5
+            damage_risk = 2
             labor_category = LaborCategory.food_production
-            output.resource = Resource.gamemeat
-            meta.help_link = "message_building_hunting_lodge"
             info_title_id = "#hunting_lodge"
             info_sound = "Wavs/lo_hunt.wav"
             city_sound = "hunter_lodge"
-            building_size = 2
             min_houses_coverage = 100
-            cost.set(5, 10, 25, 40, 60)
-            desirability.value.set(-4)
-            desirability.step.set(1)
-            desirability.step_size.set(2)
-            desirability.radius.set(4)
-            laborers.set(6)
-            fire_risk.set(5)
-            damage_risk.set(2)
-            flags.is_food = true
-            flags.keeps_visitor_paths = true
+
+            meta { help_link = "message_building_hunting_lodge" }
+            flags { is_food = true; keeps_visitor_paths = true }
+            desirability { value = -4; step = 1; step_size = 2; radius = 4 }
+            output { resource = Resource.gamemeat }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 176 }
+                Anim base { pack = Pack.general; id = 176 }
+                Anim work { pos = (20, -15); pack = Pack.general; id = 176; offset = 1; max_frames = 18; duration = 3 }
+                Anim minimap { pack = Pack.general; id = 149; offset = 160 }
+            }
+
+            overlay_anims {
+                OverlayAnim gamemeat {
+                    pos = (61, 14)
+                    pack = Pack.general
+                    id = 205
+                    max_frames = 5
+                    resource = Resource.gamemeat
+                    default_active = true
+                }
+            }
         }
     }
 
