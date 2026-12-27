@@ -401,98 +401,99 @@
         <p style="color:var(--text-muted);font-size:0.85rem">Collapsed sections below show exactly where each part of this mission lives in the source tree. All paths are relative to the repository root.</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/mission/m_002_perwadjyt.js</code></summary>
+          <summary>Mission script — <code>src/scripts/das/missions/m_002_perwadjyt.das</code></summary>
           <div class="details-body">
-            <p>The entire mission — configuration block, variables, and all event handlers — lives in one file:</p>
-            <p><span class="file-ref">src/scripts/mission/m_002_perwadjyt.js</span></p>
-            <p><strong>REMAP (editor Bridge):</strong> campaign map slot 28 Bridge is OFF for this mission, but the pottery step-2 tutorial still unlocks <code>BUILDING_LOW_BRIDGE</code> (and Ferry) via <code>city.use_building</code>. Menu truth is JS; map editor flags are audit. See <span class="file-ref">docs/bridge_editor_allow_triage.md</span>.</p>
-            <p>This file is imported by <span class="file-ref">src/scripts/missions.js</span>. The <code>mission2 { … }</code> block at the top is the static configuration parsed at startup:</p>
-            <pre><code><span class="cmt">// lines 3 – 47  (m_002_perwadjyt.js)</span>
-<span class="kw">mission2</span> {
-  <span class="kw">start_message</span> : <span class="str">"message_farming_along_the_nile"</span>  <span class="cmt">// intro popup: farming + Work Camps</span>
-  <span class="kw">selection_title</span> : <span class="str">"Perwadjyt"</span>
-  <span class="kw">env</span> {
-    <span class="kw">has_animals</span>     : <span class="num">true</span>
-    <span class="kw">gods_least_mood</span> : <span class="num">50</span>
-    <span class="kw">marshland_grow</span>  : default_marshland_grow
-    <span class="kw">tree_grow</span>       : default_tree_grow
-  }
-  <span class="kw">player_rank</span>  : <span class="num">0</span>
+            <p>The entire mission — level data, variables and event handlers — lives in one daScript file:</p>
+            <p><span class="file-ref">src/scripts/das/missions/m_002_perwadjyt.das</span></p>
+            <p><strong>REMAP (editor Bridge):</strong> campaign map slot 28 Bridge is OFF for this mission, but the pottery step-2 tutorial still unlocks <code>BUILDING_LOW_BRIDGE</code> (and Ferry) via <code>use_building</code>. Menu truth is the mission script; map editor flags are audit. See <span class="file-ref">docs/bridge_editor_allow_triage.md</span>.</p>
+            <p>The game finds the file by its name; what all missions share (start message, empire access, calendar, raids) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. The fields at the top are the mission variables kept in the save, <code>config</code> and <code>timeline</code> fill the level data:</p>
+            <pre><code><span class="cmt">// lines 10 – 49  (m_002_perwadjyt.das)</span>
+<span class="kw">struct</span> Perwadjyt : MissionBase {
+    figs_stored : int = <span class="num">800</span>
+    figs_stored_handled : bool = <span class="num">false</span>
+    pottery_stored : int = <span class="num">200</span>
+    pottery_stored_handled : bool = <span class="num">false</span>
+    disease_handled : bool = <span class="num">false</span>
+    last_action_time : int = <span class="num">0</span>
+    victory_last_action_delay : int = <span class="num">3</span>
 
-  <span class="kw">initial_funds</span>  [<span class="num">12000</span>, <span class="num">6000</span>, <span class="num">6000</span>, <span class="num">6000</span>, <span class="num">4500</span>]  <span class="cmt">// Very Easy … Very Hard</span>
-  <span class="kw">rescue_loans</span>   [<span class="num">7500</span>, <span class="num">5000</span>, <span class="num">3750</span>, <span class="num">2500</span>, <span class="num">2000</span>]
+    <span class="kw">function</span> config(var m : mission_config_t) {
+        m.title = <span class="str">"Perwadjyt"</span>
+        m.map_file = <span class="str">"data/maps/m_002_perwadjyt.map"</span>
+        m.briefing_speech = <span class="str">"Voice/Mission/202_mission.mp3"</span>
+        m.victory_speech = <span class="str">"Voice/Mission/202_victory.mp3"</span>
 
-  <span class="kw">buildings</span> [                                   <span class="cmt">// available at start</span>
-    BUILDING_FIREHOUSE, BUILDING_ARCHITECT_POST, BUILDING_POLICE_STATION,
-    BUILDING_VILLAGE_PALACE, BUILDING_WATER_SUPPLY,
-    BUILDING_FIGS_FARM, BUILDING_WORK_CAMP,
-    BUILDING_BOOTH, BUILDING_JUGGLER_SCHOOL,
-    BUILDING_BAZAAR, BUILDING_GRANARY,
-    BUILDING_TEMPLE_OSIRIS, BUILDING_SHRINE_OSIRIS, BUILDING_FESTIVAL_SQUARE
-  ]                                             <span class="cmt">// industry / deco / health unlock via events</span>
+        m.player_rank = <span class="num">0</span>
+        m.initial_funds.set(<span class="num">12000</span>, <span class="num">6000</span>, <span class="num">6000</span>, <span class="num">6000</span>, <span class="num">4500</span>)
+        m.rescue_loans.set(<span class="num">7500</span>, <span class="num">5000</span>, <span class="num">3750</span>, <span class="num">2500</span>, <span class="num">2000</span>)
+        m.env.gods_least_mood = <span class="num">50</span>
 
-  <span class="kw">win_criteria</span> {
-    <span class="kw">population</span>    { enabled : <span class="num">true</span>, goal : <span class="num">600</span> }
-    <span class="kw">housing_count</span> { enabled : <span class="num">true</span>, goal : <span class="num">10</span> }
-    <span class="kw">housing_level</span> { enabled : <span class="num">true</span>, goal : <span class="num">6</span> }  <span class="cmt">// level 6 = Modest Homestead</span>
-  }
+        m.goals.population = <span class="num">600</span>
+        m.goals.housing_count = <span class="num">10</span>
+        m.goals.housing_level = <span class="num">6</span>
 
-  <span class="kw">vars</span> {
-    <span class="kw">figs_stored</span>                    : <span class="num">800</span>   <span class="cmt">// figs threshold to unlock pottery</span>
-    <span class="kw">pottery_stored</span>                 : <span class="num">200</span>   <span class="cmt">// pottery stored to unlock deco buildings</span>
-    <span class="kw">victory_last_action_delay</span>      : <span class="num">3</span>
+        m.buildings.set([
+            BuildingType.firehouse, BuildingType.architect_post, BuildingType.police_station,
+            BuildingType.village_palace, BuildingType.water_supply, BuildingType.figs_farm, BuildingType.work_camp,
+            BuildingType.booth, BuildingType.juggler_school, BuildingType.bazaar, BuildingType.granary,
+            BuildingType.temple_osiris, BuildingType.shrine_osiris, BuildingType.festival_square
+        ])
 
-    figs_stored_handled           : <span class="num">false</span>
-    disease_handled               : <span class="num">false</span>
-    pottery_stored_handled        : <span class="num">false</span>
-  }
-}</code></pre>
+        m.invasion_points_sea.set([(<span class="num">36</span>, <span class="num">22</span>)])
+        m.predators.add(tile = int2(<span class="num">71</span>, <span class="num">36</span>))
+        m.predators.add(tile = int2(<span class="num">17</span>, <span class="num">65</span>))
+    }
+
+    <span class="kw">function</span> timeline(var t : mission_timeline_t) {
+        t.start_message = <span class="str">"message_farming_along_the_nile"</span>
+        t.empire_access = EmpireAccess.closed
+    }</code></pre>
             <p>To change the figs threshold that unlocks pottery, edit <code>figs_stored</code>. To change the pottery threshold that unlocks the municipal structures, edit <code>pottery_stored</code>.</p>
           </div>
         </details>
 
         <details>
-          <summary>Event handlers — all functions in <code>m_002_perwadjyt.js</code></summary>
+          <summary>Event handlers — the other methods in <code>m_002_perwadjyt.das</code></summary>
           <div class="details-body">
-            <p>Each function is bound to a game event via an attribute annotation. Handlers fire only while <code>mission=mission2</code> is active.</p>
+            <p>A method named <code>on_</code> + event name runs on that game event while mission 2 is active; <code>mission_base.das</code> calls <code>on_start</code> and <code>update_victory</code>.</p>
             <ul class="event-list">
               <li>
                 <span class="ev-name">event_mission_start</span>
-                <span class="ev-line">line 85</span>
-                <span class="ev-desc">Enables the empire map, then hides all advisors. Re-enables Population, Entertainment, and Religion advisors unconditionally. On load/restart, re-unlocks industry buildings if <code>figs_stored_handled</code> is already set, decorative buildings if <code>pottery_stored_handled</code> is set, and health buildings if <code>disease_handled</code> is set — restoring mid-mission state correctly.</span>
-                <span class="ev-fn">mission2_on_start</span>
+                <span class="ev-line">line 51</span>
+                <span class="ev-desc">Hides all advisors (the base keeps the empire map closed). Re-enables Population, Entertainment, and Religion advisors unconditionally. On load/restart, re-unlocks industry buildings if <code>figs_stored_handled</code> is already set, decorative buildings if <code>pottery_stored_handled</code> is set, and health buildings if <code>disease_handled</code> is set — restoring mid-mission state correctly.</span>
+                <span class="ev-fn">on_start</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_granary_stocks_calculated</span>
-                <span class="ev-line">line 123</span>
+                <span class="ev-line">line 69</span>
                 <span class="ev-desc">Fires after every granary stock calculation. Once the working granaries together hold ≥ 800 figs (configurable via <code>figs_stored</code>), sets <code>figs_stored_handled = true</code>, unlocks Clay Pit / Pottery Workshop / Storage Yard, enables Labor Advisor, and shows <code>message_tutorial_industry</code> (ID 259). Runs only once.</span>
-                <span class="ev-fn">mission2_on_granary_stocks</span>
+                <span class="ev-fn">on_event_granary_stocks_calculated</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_storageyard_stocks_calculated</span>
-                <span class="ev-line">line 145</span>
+                <span class="ev-line">line 79</span>
                 <span class="ev-desc">Fires each time the storage yard stocks are recalculated (once a day). Once the city's total pottery across all Storage Yards reaches ≥ 200 units (configurable via <code>pottery_stored</code>), sets <code>pottery_stored_handled = true</code>, unlocks Road Block / all Statues / Gardens / Plaza / Low Bridge / Ferry, and shows <code>message_tutorial_municipal_structures</code> (ID 256). Runs only once.</span>
-                <span class="ev-fn">mission2_warehouse_pottery_check</span>
+                <span class="ev-fn">on_event_storageyard_stocks_calculated</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_city_disease</span>
-                <span class="ev-line">line 171</span>
+                <span class="ev-line">line 89</span>
                 <span class="ev-desc">Fires on the first epidemic. Sets <code>disease_handled = true</code>, unlocks Apothecary and Physician, enables Health Advisor, and shows <code>message_basic_healthcare</code> (ID 250). Runs only once.</span>
-                <span class="ev-fn">mission2_on_disease</span>
+                <span class="ev-fn">on_event_city_disease</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_update_victory_state</span>
-                <span class="ev-line">line 189</span>
+                <span class="ev-line">line 100</span>
                 <span class="ev-desc">Checks both scripted flags (<code>figs_stored_handled</code>, <code>pottery_stored_handled</code>) plus a 3-day cooldown after the last event. All must be true before the core win criteria (population 600, 10 houses at level 6+) can grant victory.</span>
-                <span class="ev-fn">mission2_handle_victory_state</span>
+                <span class="ev-fn">update_victory</span>
                 <span></span>
               </li>
             </ul>
-            <p style="margin-top:0.75rem">The goal tooltip function <code>mission2_get_goal_tooltip()</code> (line 71) returns a different hint string depending on which milestone is still pending — it is called by <code>city.goal_tooltip</code> to drive the in-game objective display.</p>
+            <p style="margin-top:0.75rem">The goal tooltip function <code>goal_tooltip()</code> (line 107) returns a different hint string depending on which milestone is still pending — the briefing window calls it (<code>mission_goal_hint</code>) to drive the in-game objective display.</p>
           </div>
         </details>
 
@@ -519,19 +520,19 @@
                   <td><code>message_tutorial_industry</code></td>
                   <td>259</td>
                   <td>3268</td>
-                  <td>Shown by <code>mission2_on_granary_stocks</code> when the granaries hold 800 figs; introduces Clay Pit and Pottery Workshop</td>
+                  <td>Shown by <code>on_event_granary_stocks_calculated</code> when the granaries hold 800 figs; introduces Clay Pit and Pottery Workshop</td>
                 </tr>
                 <tr>
                   <td><code>message_tutorial_municipal_structures</code></td>
                   <td>256</td>
                   <td>3236</td>
-                  <td>Shown by <code>mission2_warehouse_pottery_2_check</code> when 200 pottery stored; introduces statues, gardens, road blocks, and water crossings</td>
+                  <td>Shown by <code>on_event_storageyard_stocks_calculated</code> when 200 pottery stored; introduces statues, gardens, road blocks, and water crossings</td>
                 </tr>
                 <tr>
                   <td><code>message_basic_healthcare</code></td>
                   <td>250</td>
                   <td>3175</td>
-                  <td>Shown by <code>mission2_on_disease</code> on first epidemic; introduces Apothecary, Physician, malaria, and disease overlays</td>
+                  <td>Shown by <code>on_event_city_disease</code> on first epidemic; introduces Apothecary, Physician, malaria, and disease overlays</td>
                 </tr>
               </tbody>
             </table>
@@ -544,8 +545,8 @@
           <div class="details-body">
             <p>The original Pharaoh save file that provides the map layout, terrain, Nile course, and floodplain tiles for Perwadjyt is:</p>
             <p><span class="file-ref">bin_x64/Missions/mission_02.sav</span></p>
-            <p>This binary file is loaded by the engine before the JS script runs. It encodes the tile map, Nile layout (including floodplain bounds), predefined animal spawn zones, and the kingdom road entry point. The floodplain tiles are embedded in the map data — their exact positions determine where Fig Farms can be placed and how large a harvest the player can achieve. To replace the map, swap the <code>.sav</code> file; the JS script will still apply on top of it.</p>
-            <p>The scripting system is loaded from <span class="file-ref">src/scripts/missions.js</span>, which imports <code>mission/m_002_perwadjyt.js</code> by path. If you rename or move the file, update the import there.</p>
+            <p>This binary file is loaded by the engine before the mission script runs. It encodes the tile map, Nile layout (including floodplain bounds), predefined animal spawn zones, and the kingdom road entry point. The floodplain tiles are embedded in the map data — their exact positions determine where Fig Farms can be placed and how large a harvest the player can achieve. To replace the map, swap the <code>.sav</code> file; the mission script will still apply on top of it.</p>
+            <p>The mission script is found by the number in its file name, <code>m_002_</code>; the rest of the name is free.</p>
           </div>
         </details>
 
