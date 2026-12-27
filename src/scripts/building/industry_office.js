@@ -8,24 +8,28 @@ IndustryOffice.prototype = Object.create(Building.prototype)
 IndustryOffice.prototype.constructor = IndustryOffice
 
 IndustryOffice.prototype.is_management_active = function() {
-  return __building_industry_office_is_active(this.id)
+  return __das_call("industry_office_is_active", this.id)
 }
 
 IndustryOffice.prototype.managed_ids = function() {
-  return __building_industry_office_managed_ids(this.id)
+  var ids = []
+  var count = this.managed_count()
+  for (var i = 0; i < count; i++) {
+    ids.push(__das_call("managed_industry_id", this.id, i))
+  }
+  return ids
 }
 
 IndustryOffice.prototype.managed_count = function() {
-  var ids = this.managed_ids()
-  return ids ? ids.length : 0
+  return __das_call("managed_industry_count", this.id)
 }
 
 IndustryOffice.prototype.mothball_all = function() {
-  return __building_industry_office_mothball_all(this.id, true)
+  return __das_call("mothball_managed_industry", this.id, true)
 }
 
 IndustryOffice.prototype.unmothball_all = function() {
-  return __building_industry_office_mothball_all(this.id, false)
+  return __das_call("mothball_managed_industry", this.id, false)
 }
 
 city.get_industry_office = function(building_id) {

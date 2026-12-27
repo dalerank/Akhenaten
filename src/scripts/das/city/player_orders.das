@@ -2,6 +2,7 @@ module player_orders
 
 require engine_natives
 require game/script_events
+require game/city/industry_management
 
 [on_event]
 function on_import(ev : event_player_cycle_trade_import) {
@@ -97,7 +98,7 @@ function on_mothball(ev : event_player_building_mothball_toggle) {
 
 [on_event]
 function on_mothball_all(ev : event_player_industry_office_mothball_all) {
-    building_industry_office_mothball_all(ev.bid, ev.mothball)
+    mothball_managed_industry(ev.bid, ev.mothball)
 }
 
 [on_event]

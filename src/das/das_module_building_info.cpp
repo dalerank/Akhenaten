@@ -5,7 +5,6 @@
 #include "building/building_bazaar.h"
 #include "building/building_dock.h"
 #include "building/building_house.h"
-#include "building/building_industry_office.h"
 #include "building/building_shipyard.h"
 #include "building/monument_alexandria_library.h"
 #include "building/monument_caesareum.h"
@@ -291,14 +290,6 @@ namespace {
             return count;
         }
 
-        static int32_t managed_industry_count(const building& b) {
-            auto* office = building_get_ex<building_industry_office>(b.id);
-            return office ? (int32_t)city_buildings()
-                              .find_manageable_industry_in_radius(b.tile, b.size, office->management_radius())
-                              .size()
-                          : 0;
-        }
-
         static bool listed(const resource_list& goods, e_resource resource) {
             for (const auto& r : goods) {
                 if (r.type == resource) {
@@ -444,7 +435,6 @@ void das_bind_building_info(das::Module& module, das::ModuleLibrary& lib) {
     add_building_info<DAS_BIND_FUN(B::dock_has_trade_ship)>(module, lib, ".`dock_has_trade_ship", {"b"});
     add_building_info<DAS_BIND_FUN(B::formation_of)>(module, lib, ".`formation", {"b"});
     add_building_info<DAS_BIND_FUN(B::buildings_near)>(module, lib, "buildings_near", {"tile", "type", "radius"});
-    add_building_info<DAS_BIND_FUN(B::managed_industry_count)>(module, lib, ".`managed_industry_count", {"b"});
     add_building_info<DAS_BIND_FUN(B::resource_available)>(module, lib, "resource_available", {"resource"});
     add_building_info<DAS_BIND_FUN(B::food_available)>(module, lib, "food_available", {"resource"});
     add_building_info<DAS_BIND_FUN(B::market_good_available)>(module, lib, "market_good_available", {"resource"});

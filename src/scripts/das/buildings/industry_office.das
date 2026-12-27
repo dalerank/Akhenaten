@@ -2,10 +2,10 @@ module industry_office
 
 require building_base
 require building_config
+require game/city/industry_management
 
 struct Config {
     size : int = 2
-    management_radius : int = 7
     papyrus_per_100_workers : int = 50
 }
 
@@ -37,7 +37,6 @@ struct IndustryOffice : BuildingBase {
             damage_risk.set(2)
             flags.is_administration = true
         }
-        p.industry_office().management_radius = uint8(settings.management_radius)
     }
 
     function on_place_checks() {
@@ -56,6 +55,17 @@ struct IndustryOffice : BuildingBase {
         }
     }
 
+    function add_resource(resource : int; amount : int) {
+        if (resource == int(Resource.papyrus)) {
+            b.store_resource(Resource.papyrus, amount)
+        }
+    }
+
+    function update_graphic() {
+        b.base_on_place_update_tiles(0, 0)
+        b.base_update_graphic()
+    }
+
     function update_month() {
         b.base_update_month()
         let stored = b.stored_resource(Resource.papyrus)
@@ -65,7 +75,7 @@ struct IndustryOffice : BuildingBase {
     }
 
     function ghost_preview(var p : PlannerPreview) {
-        p.draw_range(p.tile, settings.size, settings.management_radius)
+        p.draw_range(p.tile, settings.size, MANAGEMENT_RADIUS)
         p.draw_allowed(p.pixel, settings.size * settings.size)
     }
 }

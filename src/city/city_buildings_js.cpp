@@ -192,8 +192,3 @@ hvector<building_id, 64> __city_find_buildings(int btype, tile2i center, int rad
     return result;
 }
 ANK_FUNCTION_3(__city_find_buildings)
-
-hvector<building_id, 64> __city_find_manageable_industry(tile2i tile, int size, int radius) {
-    return city_buildings().find_manageable_industry_in_radius(tile, size, radius);
-}
-ANK_FUNCTION_3(__city_find_manageable_industry)

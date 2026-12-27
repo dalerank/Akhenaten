@@ -1,12 +1,9 @@
 #include "building_industry_office.h"
 
 #include "building/construction/build_planner.h"
-#include "game/game_config.h"
 #include "game/localization.h"
 #include "graphics/text.h"
 #include "graphics/view/view.h"
-#include "grid/building_tiles.h"
-#include "grid/image.h"
 #include "js/js_register.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_industry_office);
@@ -14,43 +11,6 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_industry_office);
 namespace {
 constexpr int k_size = 2;
 } // namespace
-
-bool building_industry_office::is_management_active() const {
-    if (!game_features::gameplay_enhanced_industry_office.to_bool()) {
-        return false;
-    }
-    if (base.state != BUILDING_STATE_VALID) {
-        return false;
-    }
-    if (base.num_workers <= 0) {
-        return false;
-    }
-    return stored_amount(RESOURCE_PAPYRUS) > 0;
-}
-
-int building_industry_office::management_radius() const {
-    const int r = current_params().management_radius;
-    return r > 0 ? r : 7;
-}
-
-bool building_industry_office::add_resource(e_resource resource, int amount, figure_id fid) {
-    if (resource != RESOURCE_PAPYRUS) {
-        return false;
-    }
-
-    verify_no_crash(id() > 0);
-    store_resource(RESOURCE_PAPYRUS, amount);
-    return true;
-}
-
-void building_industry_office::on_place_update_tiles(int orientation, int variant) {
-    map_building_tiles_add(id(), tile(), k_size, anim(animkeys().base).first_img(), TERRAIN_BUILDING);
-}
-
-void building_industry_office::update_graphic() {
-    map_building_tiles_add(id(), tile(), k_size, anim(animkeys().base).first_img(), TERRAIN_BUILDING);
-    building_impl::update_graphic();
-}
 
 void building_industry_office::draw_placeholder(painter &ctx, color color_mask) const {
     const color mask = color_mask ? color_mask : COLOR_MASK_GREEN;

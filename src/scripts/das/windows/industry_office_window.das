@@ -1,6 +1,7 @@
 module industry_office_window
 
 require building_info_window
+require game/city/industry_management
 
 [window(kind=building_info_window)]
 struct IndustryOfficeInfoWindow : BuildingInfoWindow {
@@ -21,7 +22,7 @@ struct IndustryOfficeInfoWindow : BuildingInfoWindow {
 
     function mothball_industry(mothball : bool) {
         let bid = object_info().bid
-        if (building_industry_office_is_active(bid)) {
+        if (industry_office_is_active(bid)) {
             emit(event_player_industry_office_mothball_all(bid = bid, mothball = mothball))
         }
     }
@@ -37,7 +38,7 @@ struct IndustryOfficeInfoWindow : BuildingInfoWindow {
     function init(bid : int) {
         let b & = get_building(bid)
         let papyrus = b.stored_resource(Resource.papyrus)
-        let active = building_industry_office_is_active(bid)
+        let active = industry_office_is_active(bid)
         let idle_note = (
             papyrus <= 0 ? "#industry_office_needs_papyrus"
             : b.num_workers <= 0 ? "#industry_office_needs_workers"
@@ -47,7 +48,7 @@ struct IndustryOfficeInfoWindow : BuildingInfoWindow {
         w.resource_icon.resource = Resource.papyrus
         w.resource_stored.text = "{loc(23, 77)} {papyrus}"
         w.managed_text.text = (
-            active ? "{loc("#industry_office_managing")} {b.managed_industry_count}" : loc(idle_note)
+            active ? "{loc("#industry_office_managing")} {managed_industry_count(bid)}" : loc(idle_note)
         )
         w.mothball_all.enabled = active
         w.unmothball_all.enabled = active

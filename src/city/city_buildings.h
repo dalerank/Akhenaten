@@ -39,7 +39,6 @@ public:
 
     hvector<building_id, 16> find_farms_in_radius(tile2i center, int radius);
     hvector<building_id, 16> find_monuments_in_radius(tile2i center, int radius);
-    hvector<building_id, 64> find_manageable_industry_in_radius(tile2i tile, int size, int radius);
 
     building_id closest_route(
       building& home, std::function<bool(building&)> pred,
@@ -76,8 +75,6 @@ inline building* building_begin() {
 inline building* building_end() {
     return city_buildings().end();
 }
-
-bool building_is_manageable_industry(const building& b);
 
 template<typename T>
 T* building_at_ex(tile2i tile) {

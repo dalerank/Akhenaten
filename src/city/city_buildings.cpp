@@ -99,63 +99,6 @@ hvector<building_id, 16> city_building_registry_t::find_monuments_in_radius(tile
     return result;
 }
 
-bool building_is_manageable_industry(const building &b) {
-    if (b.type == BUILDING_NONE) {
-        return false;
-    }
-    if (b.state != BUILDING_STATE_VALID && b.state != BUILDING_STATE_MOTHBALLED) {
-        return false;
-    }
-    if (!b.is_industry() || b.is_farm() || b.is_guild()) {
-        return false;
-    }
-    // SY / granary / food mill / dock also set is_industry in config — carve out (IO0).
-    switch (b.type) {
-    case BUILDING_STORAGE_YARD:
-    case BUILDING_STORAGE_ROOM:
-    case BUILDING_GRANARY:
-    case BUILDING_FOOD_MILL:
-    case BUILDING_DOCK:
-    case BUILDING_DOCK_UP:
-        return false;
-    default:
-        break;
-    }
-    return true;
-}
-
-hvector<building_id, 64> city_building_registry_t::find_manageable_industry_in_radius(tile2i tile, int size,
-  int radius) {
-    hvector<building_id, 64> result;
-    if (size < 1) {
-        size = 1;
-    }
-    if (radius < 0) {
-        return result;
-    }
-
-    const grid_area area = map_grid_get_area(tile, size, radius);
-    for (auto& b : *this) {
-        if (!building_is_manageable_industry(b)) {
-            continue;
-        }
-
-        bool covered = false;
-        for (int dy = 0; dy < b.size && !covered; dy++) {
-            for (int dx = 0; dx < b.size && !covered; dx++) {
-                const tile2i t = b.tile.shifted(dx, dy);
-                if (t.x() >= area.tmin_x && t.x() <= area.tmax_x && t.y() >= area.tmin_y && t.y() <= area.tmax_y) {
-                    covered = true;
-                }
-            }
-        }
-        if (covered) {
-            result.push_back(b.id);
-        }
-    }
-    return result;
-}
-
 building* city_building_registry_t::first(e_building_type type) {
     for (int i = 1; i < MAX_BUILDINGS; ++i) {
         building* b = get(i);
