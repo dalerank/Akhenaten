@@ -1,6 +1,8 @@
 module console_commands
 
 require game/city/mission_flow
+require figures/frog
+require figures/locust
 require figures/walker_actions
 
 function amount_or(var args : ConsoleArgs; fallback : int) : int {
@@ -45,6 +47,13 @@ function locust_start_plague() {
     start_locust_plague()
     popup_message("message_plague_of_locusts")
     show_warning("Crop Busters")
+}
+
+[console_command]
+function frog_plague() {
+    start_ptah_frogs()
+    popup_message("message_plague_of_frogs")
+    show_warning("Frog Plague")
 }
 
 [console_command]

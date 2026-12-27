@@ -15,6 +15,7 @@
 #include "core/bstring.h"
 #include "core/random.h"
 #include "core/xstring.h"
+#include "das/das_vm.h"
 #include "empire/trader_handler.h"
 #include "figure/figure.h"
 #include "figure/figure_impl.h"
@@ -23,8 +24,6 @@
 #include "figure/formation_layout.h"
 #include "figuretype/figure_animal.h"
 #include "figuretype/figure_fishing_point.h"
-#include "figuretype/figure_frog.h"
-#include "figuretype/figure_locust.h"
 #include "figuretype/figure_missile.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "grid/grid.h"
@@ -41,12 +40,12 @@ static int __test_locust_farm(int fid) {
     if (!f || !f->is_alive() || f->type != FIGURE_LOCUST) {
         return 0;
     }
-    return figure_locust(f).runtime_data().farm_id;
+    return *(const building_id*)f->runtime_data;
 }
 ANK_FUNCTION_1(__test_locust_farm);
 
 static void __test_locust_update_month(int month) {
-    figure_locust::update_month(month);
+    das_vm().script_call("locusts_month", {bvariant(month)});
 }
 ANK_FUNCTION_1(__test_locust_update_month);
 
@@ -94,7 +93,7 @@ static int __test_frog_house(int fid) {
     if (!f || !f->is_alive() || f->type != FIGURE_FROG) {
         return 0;
     }
-    return figure_frog(f).runtime_data().house_id;
+    return *(const building_id*)f->runtime_data;
 }
 ANK_FUNCTION_1(__test_frog_house);
 
@@ -103,8 +102,7 @@ static int __test_frog_create_at(int bid, int x, int y) {
     if (!b || !b->is_valid()) {
         return 0;
     }
-    figure* f = figure_frog::create_at(*b, tile2i(x, y));
-    return f ? f->id : 0;
+    return das_vm().script_call("create_frog", {bvariant(bid), bvariant(tile2i(x, y))}).as_int32();
 }
 ANK_FUNCTION_3(__test_frog_create_at);
 
@@ -113,7 +111,7 @@ static int __test_frog_infest_house(int bid) {
     if (!b || !b->is_valid()) {
         return 0;
     }
-    figure_frog::infest_house(*b);
+    das_vm().script_call("infest_house", {bvariant(bid)});
     auto* house = b->dcast_house();
     if (!house) {
         return 0;

@@ -8,6 +8,7 @@
 #include "city/city_figures.h"
 #include "city/object_info.h"
 #include "core/xstring.h"
+#include "das/das_vm.h"
 #include "empire/trader_handler.h"
 #include "figure/figure.h"
 #include "figure/figure_impl.h"
@@ -15,7 +16,6 @@
 #include "figuretype/figure_festival_priest.h"
 #include "figuretype/figure_funeral_walker.h"
 #include "figuretype/figure_immigrant.h"
-#include "figuretype/figure_mummy.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "game/game_events.h"
 #include "core/animkeys.h"
@@ -404,8 +404,7 @@ static void __test_figure_set_wait_ticks_missile(int fid, int ticks) {
 ANK_FUNCTION_2(__test_figure_set_wait_ticks_missile);
 
 static int __test_mummy_start_plague(int amount) {
-    figure* f = figure_mummy::start_plague(amount);
-    return f ? f->id : 0;
+    return das_vm().script_call("start_mummy_plague", {bvariant(amount)}).as_int32();
 }
 ANK_FUNCTION_1(__test_mummy_start_plague);
 

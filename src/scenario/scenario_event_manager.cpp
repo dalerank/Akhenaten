@@ -48,9 +48,6 @@
 #include "figure/enemy_army.h"
 #include "figure/formation.h"
 #include "figuretype/figure_enemy_transport.h"
-#include "figuretype/figure_mummy.h"
-#include "figuretype/figure_locust.h"
-#include "figuretype/figure_frog.h"
 #include "figuretype/figure_tomb_robber.h"
 #include "figuretype/figure_fishing_boat.h"
 #include "grid/figure.h"
@@ -1404,7 +1401,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
         break;
 
     case EVENT_TYPE_MUMMY: {
-        figure_mummy::start_plague(event.amount.value);
+        das_vm().script_call("start_mummy_plague", {bvariant((int32_t)event.amount.value)});
         messages::popup("message_mummy_attacks", 0, 0);
         }
         break;
@@ -1543,7 +1540,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
         break;
     }
     case EVENT_TYPE_LOCUSTS:
-        figure_locust::start_plague();
+        das_vm().script_call("start_locust_plague");
         messages::popup("message_plague_of_locusts", 0, 0);
         break;
 
@@ -1554,7 +1551,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
         break;
     }
     case EVENT_TYPE_FROGS:
-        figure_frog::start_plague(event.amount.value);
+        das_vm().script_call("start_frog_plague", {bvariant((int32_t)event.amount.value)});
         messages::popup("message_plague_of_frogs", 0, 0);
         break;
 

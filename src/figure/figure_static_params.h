@@ -1,6 +1,7 @@
 #pragma once
 
 #include "figure/figure_type.h"
+#include "figure/figure_common.h"
 #include "core/animation.h"
 #include "sound/sound_walker.h"
 #include "building/building_fwd.h"
@@ -55,6 +56,7 @@ struct figure_static_params {
     e_overlay overlay = OVERLAY_NONE;
     // OG scenario_climate.c climate_animals[].max_figures: a herd point spawns this many, no roll.
     uint8_t herd_size = 0;
+    e_minimap_figure_color minimap_color = FIGURE_COLOR_NONE;
 
     static void set(e_figure_type, const figure_static_params &);
     static const figure_static_params &get(e_figure_type);
@@ -71,7 +73,7 @@ struct figure_static_params {
 ANK_CONFIG_STRUCT(figure_static_params, terrain_usage, animations, sounds, max_roam_length, speed_mult, meta,
   permission, is_enemy, is_soldier, is_predator, use_cart, category, max_damage, attack_value, defense_value,
   missile_defense_value, missile_attack_value, missile_delay, missile_range, corpse_time_delay, render_on_flat_tiles,
-  record_path, can_cross_ferry, boards_ferry, ignored_by_enemy_missiles, no_portrait, overlay, herd_size)
+  record_path, can_cross_ferry, boards_ferry, ignored_by_enemy_missiles, no_portrait, overlay, herd_size, minimap_color)
 
 ANK_CONFIG_PROPERTY(figure_static_params, terrain_usage, max_roam_length, speed_mult, permission, is_enemy, is_soldier,
   use_cart, category, max_damage, attack_value, defense_value, missile_defense_value, missile_attack_value,

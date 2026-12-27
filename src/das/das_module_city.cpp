@@ -57,6 +57,7 @@ struct das_figure_view {
     int32_t action_state() const { return (int32_t)record().action_state; }
     bool valid() const { return record().is_valid(); }
     bool alive() const { return record().is_alive(); }
+    bool dead() const { return figure_get(id)->is_dead(); }
     int32_t damage() const { return (int32_t)record().damage; }
     int32_t next_on_tile() const { return (int32_t)record().next_figure; }
     int32_t targeted_by_figure_id() const { return (int32_t)record().targeted_by_figure_id; }
@@ -545,6 +546,8 @@ namespace das {
               "movement_ticks_watchdog");
             addField<DAS_BIND_MANAGED_FIELD(progress_on_tile)>("progress_on_tile", "progress_on_tile");
             addField<DAS_BIND_MANAGED_FIELD(height_adjusted_ticks)>("height_adjusted_ticks", "height_adjusted_ticks");
+            addField<DAS_BIND_MANAGED_FIELD(in_building_wait_ticks)>("in_building_wait_ticks",
+              "in_building_wait_ticks");
         }
     };
 
@@ -556,6 +559,7 @@ namespace das {
             addProperty<DAS_BIND_MANAGED_PROP(action_state)>("action_state", "action_state");
             addProperty<DAS_BIND_MANAGED_PROP(valid)>("valid", "valid");
             addProperty<DAS_BIND_MANAGED_PROP(alive)>("alive", "alive");
+            addProperty<DAS_BIND_MANAGED_PROP(dead)>("dead", "dead");
             addProperty<DAS_BIND_MANAGED_PROP(damage)>("damage", "damage");
             addProperty<DAS_BIND_MANAGED_PROP(next_on_tile)>("next_on_tile", "next_on_tile");
             addProperty<DAS_BIND_MANAGED_PROP(targeted_by_figure_id)>("targeted_by_figure_id", "targeted_by_figure_id");

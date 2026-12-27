@@ -8,9 +8,9 @@
 #include "city/city_message.h"
 #include "core/calc.h"
 #include "core/random.h"
+#include "das/das_vm.h"
 #include "figure/figure.h"
 #include "figuretype/figure_animal.h"
-#include "figuretype/figure_frog.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "game/simulation_time.h"
@@ -54,7 +54,7 @@ bool god_ptah_t::perform_industry_destruction() {
 }
 
 void god_ptah_t::perform_frogs() {
-    figure_frog::start_plague(figure_frog::current_params().ptah_curse_amount);
+    das_vm().script_call("start_ptah_frogs");
 }
 
 bool god_ptah_t::perform_scorpions() {

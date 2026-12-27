@@ -306,7 +306,7 @@ void das_bind_enums(das::Module& module) {
         {"BUILDING_SLOT_MARKET_BUYER", BUILDING_SLOT_MARKET_BUYER},
         {"BUILDING_SLOT_MARKET_BUYER_2", BUILDING_SLOT_MARKET_BUYER_2}, {"BUILDING_SLOT_HUNTER", BUILDING_SLOT_HUNTER},
         {"BUILDING_SLOT_JUGGLER", BUILDING_SLOT_JUGGLER}, {"BUILDING_SLOT_DRUNKARD", BUILDING_SLOT_DRUNKARD},
-        {"BUILDING_SLOT_BOAT", BUILDING_SLOT_BOAT}};
+        {"BUILDING_SLOT_BOAT", BUILDING_SLOT_BOAT}, {"BUILDING_SLOT_IMMIGRANT", BUILDING_SLOT_IMMIGRANT}};
     enums.add(typeid(e_building_slot), "e_building_slot", (int)sizeof(e_building_slot),
       std::is_signed_v<std::underlying_type_t<e_building_slot>>, slots);
 

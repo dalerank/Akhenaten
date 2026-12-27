@@ -167,6 +167,10 @@ void figure_impl::on_change_terrain(int old, int current) {
     }
 }
 
+e_minimap_figure_color figure_impl::minimap_color() const {
+    return figure_static_params::get(base.type).minimap_color;
+}
+
 void figure_impl::figure_dying_action() {
     base.figure_combat_handle_corpse();
 }

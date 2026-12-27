@@ -6,7 +6,10 @@
 
 #include "core/app_module.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "game/simulation.h"
+#include "game/simulation_time.h"
+#include "js/js_game.h"
 
 city_plagues_t& city_plagues() {
     return xvalue<city_plagues_t>::ref();
@@ -17,6 +20,8 @@ public:
     const char* name() const override { return "plagues"; }
     void register_steps(sim_schedule_t& schedule) override {
         schedule.add({sim_step_plagues, SIM_PHASE_TICK_CITY_END, [](int) { city_plagues().decrease_countdowns(); }});
+        schedule.add({sim_step_locusts_month, SIM_PHASE_MONTH,
+          [](int) { das_vm().script_call("locusts_month", {bvariant(simtime().month + 1)}); }});
     }
     void on_reset() override { city_plagues().reset(); }
 };
@@ -25,6 +30,11 @@ void ANK_REGISTER_APPLICATION_MODULE(register_plagues_system) {
     static plagues_system system;
     g_simulation.register_system(&system);
 }
+
+void __locust_start_plague() {
+    das_vm().script_call("start_locust_plague");
+}
+ANK_FUNCTION(__locust_start_plague)
 
 void city_plagues_t::reset() {
     *this = {};

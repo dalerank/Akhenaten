@@ -10,7 +10,6 @@
 #include "city/city_warnings.h"
 #include "core/console_io.h"
 #include "das/das_types.h"
-#include "figuretype/figure_locust.h"
 #include "game/game_events.h"
 #include "game/localization.h"
 #include "scenario/scenario.h"
@@ -58,7 +57,6 @@ namespace {
 
         static void monuments_clear() { map_monuments_clear(); }
         static void cheat_add_money(int32_t amount) { city_finance().cheat_add_money(amount); }
-        static void start_locust_plague() { figure_locust::start_plague(); }
         static void popup_message(const char* id) { messages::popup(xstring(id ? id : ""), 0, 0); }
         static void show_warning(const char* text) { events::emit(event_construction_warning{text ? text : ""}); }
         static void show_window(const char* id) { events::emit(event_show_window{id ? id : ""}); }
@@ -211,8 +209,6 @@ void das_bind_console(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(C::cheat_add_money)>(module, lib, "cheat_add_money", SideEffects::modifyExternal,
       "C::cheat_add_money")
       ->args({"amount"});
-    addExtern<DAS_BIND_FUN(C::start_locust_plague)>(module, lib, "start_locust_plague", SideEffects::modifyExternal,
-      "C::start_locust_plague");
     addExtern<DAS_BIND_FUN(C::popup_message)>(module, lib, "popup_message", SideEffects::modifyExternal,
       "C::popup_message")
       ->args({"id"});
