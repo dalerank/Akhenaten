@@ -77,8 +77,8 @@
       <div class="deviation-note">
         <strong>Briefing:</strong> Sea Peoples with Maraye / Libyans threaten the Delta; import wood + copper for warships and weapons.
         <br /><strong>Enemy:</strong> <code>ENEMY_1_SEAPEOPLE</code> (used for timed chain invasions).
-        <br /><strong>Soft / TEMP:</strong> chain-only invasions via JS. Navy/warship fidelity tracked CL-M. Survival 7y is Migdol, not this mission.
-        <br /><strong>Topo:</strong> linear AC chain 45→46→47 (<code>next_mission: 46</code>).
+        <br /><strong>Soft / TEMP:</strong> chain-only invasions via <code>on_request_cleared</code>. Navy/warship fidelity tracked CL-M. Survival 7y is Migdol, not this mission.
+        <br /><strong>Topo:</strong> linear AC chain 45→46→47 (<code>next_mission = 46</code>).
       </div>
 
       <h2 id="objectives">Objectives</h2>
@@ -99,11 +99,11 @@
         <details open>
           <summary>Mission script</summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/mission/m_045_pi_yer.js</span></p>
-            <p>OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; the JS raid passes them as <code>via_sea</code> / <code>sea_point</code> / <code>warships</code>: Sea People i=4 ×17 and i=39 ×27, 3 warships each (loc 9 &rarr; sea[0]). <code>mission45_raid_list</code>.</p>
+            <p><span class="file-ref">src/scripts/das/missions/m_045_pi_yer.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
+            <p>OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; the raid row has them as <code>point = 9</code> and <code>warships</code>: Sea People i=4 ×17 and i=39 ×27, 3 warships each (loc 9 &rarr; sea[0]). Rows of <code>t.raids</code>.</p>
             <p><code>map_file</code>: <span class="file-ref">data/maps/m_045_pi_yer.map</span>. Empire id 1, <code>map_background</code> pack empire id 24. SKIP empty map_obj idx=9. Dump 2026-07-28 Cleop. Recurring tags: <code>3000 + i×100 + year</code>. Weapons×9 city = <strong>Kyrene</strong> (pak city 7). Wave2 ×13 bind tag <code>1009</code> (COMPLETED only).</p>
             <p>Engine: <code>empire_t::MAX_CITIES</code> 80 (classic saves 61); save <strong>v178</strong> <code>empire_cities</code> chunk 8480 — Cleopatra name ids 61+ (Siwi, …).</p>
-            <p>Raids: <code>mission45_raid_list</code> runs through <code>mission_raids_month</code> / <code>mission_raid_schedule</code> (<span class="file-ref">src/scripts/missions.js</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months_initial</code> months later, the point rolled from the event&rsquo;s <code>location_fields</code>, its <code>on_completed</code> chain as it attacks; a chained raid is due its <code>time.year</code> months after its parent attacks or its request clears. i=4 ×17 with 3 warships chained (e.g. announced y1m4 &rarr; attacks y2m0) · i=9 ×13 chained (e.g. announced y2m1 &rarr; attacks y2m3) · i=39 ×27 with 3 warships chained (e.g. announced y9m5 &rarr; attacks y9m11) · i=29 ×12 chained (e.g. announced y13m10 &rarr; attacks y14m10).</p>
+            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> / <code>schedule_raid</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a chained raid is due <code>next_delay</code> months after its parent attacks, or the delay of <code>schedule_raid</code> after its request clears. i=4 ×17 with 3 warships chained (e.g. announced y1m4 &rarr; attacks y2m0) · i=9 ×13 chained (e.g. announced y2m1 &rarr; attacks y2m3) · i=39 ×27 with 3 warships chained (e.g. announced y9m5 &rarr; attacks y9m11) · i=29 ×12 chained (e.g. announced y13m10 &rarr; attacks y14m10).</p>
           </div>
         </details>
         <details>
