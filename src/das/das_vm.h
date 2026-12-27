@@ -151,6 +151,7 @@ struct das_vm_t {
     bool overlay_config(e_overlay type, city_overlay_params& params);
     std::optional<int32_t> overlay_call(e_das_overlay_hook hook, e_overlay type, city_overlay_view& view);
     bool config_table(pcstr name, void* table);
+    bool config_file(pcstr file, pcstr name, void* table);
     bool building_preview(e_das_building_hook hook, e_building_type type, das_planner_preview& preview);
     int config_compare(pcstr name);
     int run_file(pcstr path);
@@ -177,6 +178,11 @@ struct das_config_table_of : das_config_table {
     static void load(pcstr table_name, T& table) {
         table = T{};
         das_vm().config_table(table_name, &table);
+    }
+
+    static bool load_file(pcstr file, pcstr table_name, T& table) {
+        table = T{};
+        return das_vm().config_file(file, table_name, &table);
     }
 
     static const void* read_das(pcstr table_name) {

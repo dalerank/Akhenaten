@@ -22,6 +22,7 @@ DECLARE_MODULE(Module_Akhenaten);
 DECLARE_MODULE(Module_AkhenatenNative);
 
 static constexpr const char* embedded_das_root = "das_embedded";
+static constexpr const char* game_scripts_root = "das_scripts/";
 static constexpr const char* game_main_file = "das_scripts/main.das";
 
 struct das_game_t {
@@ -60,10 +61,12 @@ struct das_game_t {
         das_value_type result;
     };
     std::unordered_map<xstring, script_call_t> script_calls;
+    std::string folder;
     std::string error;
     int depth = 0;
 
     bool load(pcstr scripts_folder) {
+        folder = scripts_folder ? scripts_folder : "";
         script = std::make_unique<das_script>();
         if (!script->load(game_main_file, scripts_folder)) {
             error = script->load_error();
@@ -435,6 +438,31 @@ bool das_vm_t::config_table(pcstr name, void* table) {
         return false;
     }
     game->call(it->second, table, name, 0, 0);
+    return true;
+}
+
+bool das_vm_t::config_file(pcstr file, pcstr name, void* table) {
+    if (!game) {
+        return false;
+    }
+    const std::string path = std::string(game_scripts_root) + file + ".das";
+    das_script script;
+    if (!script.load(path.c_str(), game->folder.c_str())) {
+        return false;
+    }
+
+    das::Context& ctx = script.context();
+    das::SimFunction* function = ctx.findFunction(name);
+    if (!function) {
+        logs::error("[das] no config table %s in %s", name, path.c_str());
+        return false;
+    }
+    vec4f args[1] = {das::cast<void*>::from(table)};
+    ctx.evalWithCatch(function, args);
+    if (const char* exception = ctx.getException()) {
+        logs::error("[das] %s in %s: %s", name, path.c_str(), exception);
+        return false;
+    }
     return true;
 }
 
