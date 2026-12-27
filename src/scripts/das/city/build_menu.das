@@ -352,7 +352,19 @@ function build_menu_enabled(building : BuildingType) : bool {
             return false
         }
     }
+    if (building == BuildingType.menu_temple_complex && temple_complex_finished()) {
+        return false
+    }
     return build_menu().enabled[int(building)] && monument_goal_free(building)
+}
+
+function temple_complex_finished() : bool {
+    let id = city_temple_complex_id(0)
+    if (id == 0 || game_feature("gameplay_change_multiple_temple_complexes")) {
+        return false
+    }
+    var complex & = unsafe(get_building(id))
+    return complex.temple_upgrade_built(false) && complex.temple_upgrade_built(true)
 }
 
 function build_menu_offers(building : BuildingType) : bool {
@@ -487,16 +499,11 @@ function update_temple_complexes() {
         return
     }
     var complex & = unsafe(get_building(id))
-    var finished = true
     for (oracle in fixed_array(false, true)) {
         let built = complex.temple_upgrade_built(oracle)
         for (i in 0..complex.temple_upgrades_count(oracle)) {
             hide_building(complex.temple_upgrade_at(oracle, i), built)
         }
-        finished &&= built
-    }
-    if (finished) {
-        use_building(BuildingType.menu_temple_complex, false)
     }
 }
 
