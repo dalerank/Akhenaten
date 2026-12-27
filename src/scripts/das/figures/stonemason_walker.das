@@ -6,32 +6,38 @@ require figure_config
 [figure(type=stonemason)]
 struct StonemasonWalker : ServiceWalker {
     function config(var p : figure_static_params) {
-        with (p) {
-            animations.walk = Anim(pack = Pack.spr_main, id = 150, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 151, max_frames = 8, loop = false)
-            animations.work_ground = Anim(pack = Pack.spr_main, id = 152, max_frames = 7)
-            animations.work_wall = Anim(pack = Pack.spr_main, id = 153, max_frames = 7)
-            animations.climbing = Anim(pack = Pack.spr_main, id = 154, max_frames = 3)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.stonemason))
-            sounds.stonemason_ready = Sound(file = "stone_e01.wav", text = "#stonemason_ready")
-            sounds.stonemason_going_to_work = Sound(file = "stone_e01.wav", text = "#stonemason_going_to_work")
-            sounds.stonemason_working_ground = Sound(file = "stone_e02.wav", text = "#stonemason_working_ground")
-            sounds.stonemason_working_wall = Sound(file = "stone_e02.wav", text = "#stonemason_working_wall")
-            sounds.stonemason_work_complete = Sound(file = "stone_e02.wav", text = "#stonemason_work_complete")
-            sounds.stonemason_looking_for_work = Sound(file = "stone_e01.wav", text = "#stonemason_looking_for_work")
-            sounds.stonemason_disease_risk = Sound(file = "stonemason_disease_risk.wav", text = "#stonemason_disease_risk")
-            sounds.stonemason_no_food_in_city = Sound(file = "stonemason_no_food_in_city.wav", text = "#stonemason_no_food_in_city")
-            sounds.stonemason_city_have_no_army = Sound(file = "stonemason_city_have_no_army.wav", text = "#stonemason_city_have_no_army")
-            sounds.stonemason_need_workers = Sound(file = "hunter_ostrich_need_workers.wav", text = "#hunter_ostrich_need_workers")
-            sounds.stonemason_gods_are_angry = Sound(file = "stonemason_gods_are_angry.wav", text = "#stonemason_gods_are_angry")
-            sounds.stonemason_city_is_bad = Sound(file = "hunter_ostrich_city_is_bad.wav", text = "#hunter_ostrich_city_is_bad")
-            sounds.stonemason_much_unemployment = Sound(file = "hunter_ostrich_much_unemployment.wav", text = "#hunter_ostrich_much_unemployment")
-            sounds.stonemason_low_entertainment = Sound(file = "stonemason_low_entertainment.wav", text = "#stonemason_low_entertainment")
-            sounds.stonemason_city_is_good = Sound(file = "stonemason_city_is_good.wav", text = "#stonemason_city_is_good")
-            sounds.stonemason_city_is_amazing = Sound(file = "stonemason_city_is_amazing.wav", text = "#stonemason_city_is_amazing")
+        p {
             category = FigureCategory.citizen
             max_damage = 10
             terrain_usage = TerrainUsage.roads
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 150; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 151; max_frames = 8; loop = false }
+                Anim work_ground { pack = Pack.spr_main; id = 152; max_frames = 7 }
+                Anim work_wall { pack = Pack.spr_main; id = 153; max_frames = 7 }
+                Anim climbing { pack = Pack.spr_main; id = 154; max_frames = 3 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.stonemason) }
+            }
+
+            sounds {
+                Sound stonemason_ready { file = "stone_e01.wav"; text = "#stonemason_ready" }
+                Sound stonemason_going_to_work { file = "stone_e01.wav"; text = "#stonemason_going_to_work" }
+                Sound stonemason_working_ground { file = "stone_e02.wav"; text = "#stonemason_working_ground" }
+                Sound stonemason_working_wall { file = "stone_e02.wav"; text = "#stonemason_working_wall" }
+                Sound stonemason_work_complete { file = "stone_e02.wav"; text = "#stonemason_work_complete" }
+                Sound stonemason_looking_for_work { file = "stone_e01.wav"; text = "#stonemason_looking_for_work" }
+                Sound stonemason_disease_risk { file = "stonemason_disease_risk.wav"; text = "#stonemason_disease_risk" }
+                Sound stonemason_no_food_in_city { file = "stonemason_no_food_in_city.wav"; text = "#stonemason_no_food_in_city" }
+                Sound stonemason_city_have_no_army { file = "stonemason_city_have_no_army.wav"; text = "#stonemason_city_have_no_army" }
+                Sound stonemason_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound stonemason_gods_are_angry { file = "stonemason_gods_are_angry.wav"; text = "#stonemason_gods_are_angry" }
+                Sound stonemason_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
+                Sound stonemason_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound stonemason_low_entertainment { file = "stonemason_low_entertainment.wav"; text = "#stonemason_low_entertainment" }
+                Sound stonemason_city_is_good { file = "stonemason_city_is_good.wav"; text = "#stonemason_city_is_good" }
+                Sound stonemason_city_is_amazing { file = "stonemason_city_is_amazing.wav"; text = "#stonemason_city_is_amazing" }
+            }
         }
     }
 

@@ -13,27 +13,8 @@ let settings = Config()
 [figure(type=docker)]
 struct DockerWalker : ServiceWalker {
     function config(var p : figure_docker_static_params) {
-        with (p) {
-            animations.walk = Anim(pack = Pack.spr_main, id = 43, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 44, max_frames = 8, loop = false)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.docker))
-            sounds.docker_need_more_help = Sound(file = "dockpusher_e01.wav", text = "#docker_need_more_help")
-            sounds.docker_wait_until_space_opens_up = Sound(file = "dockpusher_e02.wav", text = "#docker_wait_until_space_opens_up")
-            sounds.docker_cant_haul_goods_much_farther = Sound(file = "dockpusher_e03.wav", text = "#docker_cant_haul_goods_much_farther")
-            sounds.docker_disease_risk = Sound(file = "docker_disease_risk.wav", text = "#docker_disease_risk")
-            sounds.docker_no_food_in_city = Sound(file = "docker_no_food_in_city.wav", text = "#docker_no_food_in_city")
-            sounds.docker_city_have_no_army = Sound(file = "docker_city_have_no_army.wav", text = "#docker_city_have_no_army")
-            sounds.docker_need_workers = Sound(file = "hunter_ostrich_need_workers.wav", text = "#hunter_ostrich_need_workers")
-            sounds.docker_gods_are_angry = Sound(file = "docker_gods_are_angry.wav", text = "#docker_gods_are_angry")
-            sounds.docker_city_is_bad = Sound(file = "hunter_ostrich_city_is_bad.wav", text = "#hunter_ostrich_city_is_bad")
-            sounds.docker_much_unemployment = Sound(file = "hunter_ostrich_much_unemployment.wav", text = "#hunter_ostrich_much_unemployment")
-            sounds.docker_low_entertainment = Sound(file = "docker_low_entertainment.wav", text = "#docker_low_entertainment")
-            sounds.docker_city_is_good = Sound(file = "docker_city_is_good.wav", text = "#docker_city_is_good")
-            sounds.docker_city_is_amazing = Sound(file = "docker_city_is_amazing.wav", text = "#docker_city_is_amazing")
+        p {
             use_cart = true
-            load_amount = uint16(100)
-            max_loads = uint8(4)
-            room_capacity = uint16(400)
             category = FigureCategory.citizen
             max_damage = 10
             terrain_usage = TerrainUsage.roads
@@ -41,6 +22,32 @@ struct DockerWalker : ServiceWalker {
             boards_ferry = true
             ferry_wait_action = int(DockerAction.wait_for_ferry)
             ferry_ride_action = int(DockerAction.on_ferry)
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 43; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 44; max_frames = 8; loop = false }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.docker) }
+            }
+
+            sounds {
+                Sound docker_need_more_help { file = "dockpusher_e01.wav"; text = "#docker_need_more_help" }
+                Sound docker_wait_until_space_opens_up { file = "dockpusher_e02.wav"; text = "#docker_wait_until_space_opens_up" }
+                Sound docker_cant_haul_goods_much_farther { file = "dockpusher_e03.wav"; text = "#docker_cant_haul_goods_much_farther" }
+                Sound docker_disease_risk { file = "docker_disease_risk.wav"; text = "#docker_disease_risk" }
+                Sound docker_no_food_in_city { file = "docker_no_food_in_city.wav"; text = "#docker_no_food_in_city" }
+                Sound docker_city_have_no_army { file = "docker_city_have_no_army.wav"; text = "#docker_city_have_no_army" }
+                Sound docker_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound docker_gods_are_angry { file = "docker_gods_are_angry.wav"; text = "#docker_gods_are_angry" }
+                Sound docker_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
+                Sound docker_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound docker_low_entertainment { file = "docker_low_entertainment.wav"; text = "#docker_low_entertainment" }
+                Sound docker_city_is_good { file = "docker_city_is_good.wav"; text = "#docker_city_is_good" }
+                Sound docker_city_is_amazing { file = "docker_city_is_amazing.wav"; text = "#docker_city_is_amazing" }
+            }
+
+            load_amount = 100
+            max_loads = 4
+            room_capacity = 400
         }
     }
 

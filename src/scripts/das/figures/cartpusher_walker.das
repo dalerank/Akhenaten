@@ -4,33 +4,39 @@ require service_walker
 require figure_config
 
 function cart_config(var p : auto) {
-    with (p) {
-        animations.walk = Anim(pack = Pack.spr_main, id = 43, max_frames = 12)
-        animations.idle = Anim(pack = Pack.spr_main, id = 43, max_frames = 1, loop = false)
-        animations.death = Anim(pack = Pack.spr_main, id = 44, max_frames = 8, loop = false)
-        animations.swim = Anim(pack = Pack.spr_main, id = 138, max_frames = 4, duration = 4)
-        sounds.cartpusher_have_no_place_for_goods = Sound(file = "cartpusher_e01.wav", text = "#cartpusher_have_no_place_for_goods")
-        sounds.cartpusher_i_have_time_for_rest = Sound(file = "cartpusher_e02.wav", text = "#cartpusher_i_have_time_for_rest")
-        sounds.cartpusher_road_too_long = Sound(file = "cartpusher_e03.wav", text = "#cartpusher_road_too_long")
-        sounds.cartpusher_i_have_no_destination = Sound(file = "cartpusher_e01.wav", text = "#cartpusher_i_have_no_destination")
-        sounds.cartpusher_back_to_home = Sound(file = "cartpusher_e02.wav", text = "#cartpusher_back_to_home")
-        sounds.cartpusher_delivering_items = Sound(file = "cartpusher_e03.wav", text = "#cartpusher_delivering_items")
-        sounds.cartpusher_disease_risk = Sound(file = "cartpusher_disease_risk.wav", text = "#cartpusher_disease_risk")
-        sounds.cartpusher_no_food_in_city = Sound(file = "cartpusher_no_food_in_city.wav", text = "#cartpusher_no_food_in_city")
-        sounds.cartpusher_city_have_no_army = Sound(file = "cartpusher_city_have_no_army.wav", text = "#cartpusher_city_have_no_army")
-        sounds.cartpusher_need_workers = Sound(file = "hunter_ostrich_need_workers.wav", text = "#hunter_ostrich_need_workers")
-        sounds.cartpusher_gods_are_angry = Sound(file = "cartpusher_gods_are_angry.wav", text = "#cartpusher_gods_are_angry")
-        sounds.cartpusher_city_is_bad = Sound(file = "hunter_ostrich_city_is_bad.wav", text = "#hunter_ostrich_city_is_bad")
-        sounds.cartpusher_much_unemployment = Sound(file = "hunter_ostrich_much_unemployment.wav", text = "#hunter_ostrich_much_unemployment")
-        sounds.cartpusher_low_entertainment = Sound(file = "cartpusher_low_entertainment.wav", text = "#cartpusher_low_entertainment")
-        sounds.cartpusher_city_is_good = Sound(file = "cartpusher_city_is_good.wav", text = "#cartpusher_city_is_good")
-        sounds.cartpusher_city_is_amazing = Sound(file = "cartpusher_city_is_amazing.wav", text = "#cartpusher_city_is_amazing")
+    p {
         use_cart = true
         category = FigureCategory.citizen
         max_damage = 20
         terrain_usage = TerrainUsage.roads
         can_cross_ferry = true
         boards_ferry = true
+
+        animations {
+            Anim walk { pack = Pack.spr_main; id = 43; max_frames = 12 }
+            Anim idle { pack = Pack.spr_main; id = 43; max_frames = 1; loop = false }
+            Anim death { pack = Pack.spr_main; id = 44; max_frames = 8; loop = false }
+            Anim swim { pack = Pack.spr_main; id = 138; max_frames = 4; duration = 4 }
+        }
+
+        sounds {
+            Sound cartpusher_have_no_place_for_goods { file = "cartpusher_e01.wav"; text = "#cartpusher_have_no_place_for_goods" }
+            Sound cartpusher_i_have_time_for_rest { file = "cartpusher_e02.wav"; text = "#cartpusher_i_have_time_for_rest" }
+            Sound cartpusher_road_too_long { file = "cartpusher_e03.wav"; text = "#cartpusher_road_too_long" }
+            Sound cartpusher_i_have_no_destination { file = "cartpusher_e01.wav"; text = "#cartpusher_i_have_no_destination" }
+            Sound cartpusher_back_to_home { file = "cartpusher_e02.wav"; text = "#cartpusher_back_to_home" }
+            Sound cartpusher_delivering_items { file = "cartpusher_e03.wav"; text = "#cartpusher_delivering_items" }
+            Sound cartpusher_disease_risk { file = "cartpusher_disease_risk.wav"; text = "#cartpusher_disease_risk" }
+            Sound cartpusher_no_food_in_city { file = "cartpusher_no_food_in_city.wav"; text = "#cartpusher_no_food_in_city" }
+            Sound cartpusher_city_have_no_army { file = "cartpusher_city_have_no_army.wav"; text = "#cartpusher_city_have_no_army" }
+            Sound cartpusher_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+            Sound cartpusher_gods_are_angry { file = "cartpusher_gods_are_angry.wav"; text = "#cartpusher_gods_are_angry" }
+            Sound cartpusher_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
+            Sound cartpusher_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+            Sound cartpusher_low_entertainment { file = "cartpusher_low_entertainment.wav"; text = "#cartpusher_low_entertainment" }
+            Sound cartpusher_city_is_good { file = "cartpusher_city_is_good.wav"; text = "#cartpusher_city_is_good" }
+            Sound cartpusher_city_is_amazing { file = "cartpusher_city_is_amazing.wav"; text = "#cartpusher_city_is_amazing" }
+        }
     }
 }
 
@@ -49,10 +55,14 @@ struct CartWalker : ServiceWalker {
 struct CartpusherWalker : CartWalker {
     function config(var p : figure_cartpusher_static_params) {
         p.cart_config()
-        with (p) {
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.cart_pusher))
-            wait_on_calculate_destination = uint8(30)
+        p {
             record_path = true
+
+            animations {
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.cart_pusher) }
+            }
+
+            wait_on_calculate_destination = 30
         }
     }
 
@@ -86,8 +96,10 @@ struct CartpusherWalker : CartWalker {
 struct StorageyardCartWalker : CartWalker {
     function config(var p : figure_cartpusher_static_params) {
         p.cart_config()
-        with (p) {
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.storageyard_cart))
+        p {
+            animations {
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.storageyard_cart) }
+            }
         }
     }
 

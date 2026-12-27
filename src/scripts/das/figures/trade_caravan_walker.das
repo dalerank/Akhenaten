@@ -12,24 +12,31 @@ let cicero_quotes = fixed_array(
 [figure(type=trade_caravan)]
 struct TradeCaravanWalker : ServiceWalker {
     function config(var p : figure_trade_caravan_static_params) {
-        with (p) {
-            animations.walk = Anim(pack = Pack.spr_ambient, id = 20, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_ambient, id = 21, max_frames = 8, loop = false)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.trade_caravan))
-            sounds.trader_city_not_trades = Sound(file = "caravan_e01.wav", text = "#trader_city_not_trades")
-            sounds.trader_buy_for_less_sell_for_more = Sound(file = "caravan_e02.wav", text = "#trader_buy_for_less_sell_for_more")
-            sounds.trader_its_my_life = Sound(file = "caravan_e03.wav", text = "#trader_its_my_life")
-            sounds.trader_i_ll_be_a_hero = Sound(file = "caravan_e04.wav", text = "#trader_i_ll_be_a_hero")
-            sounds.trader_you_talk_a_fine_bargain = Sound(file = "caravan_e05.wav", text = "#trader_you_talk_a_fine_bargain")
+        p {
             category = FigureCategory.citizen
             max_damage = 20
-            wait_ticks_after_create = uint16(10)
             terrain_usage = TerrainUsage.prefer_roads
-            max_capacity = uint16(800)
-            min_capacity = uint16(100)
-            capacity_random = uint16(701)
             can_cross_ferry = true
             boards_ferry = true
+
+            animations {
+                Anim walk { pack = Pack.spr_ambient; id = 20; max_frames = 12 }
+                Anim death { pack = Pack.spr_ambient; id = 21; max_frames = 8; loop = false }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.trade_caravan) }
+            }
+
+            sounds {
+                Sound trader_city_not_trades { file = "caravan_e01.wav"; text = "#trader_city_not_trades" }
+                Sound trader_buy_for_less_sell_for_more { file = "caravan_e02.wav"; text = "#trader_buy_for_less_sell_for_more" }
+                Sound trader_its_my_life { file = "caravan_e03.wav"; text = "#trader_its_my_life" }
+                Sound trader_i_ll_be_a_hero { file = "caravan_e04.wav"; text = "#trader_i_ll_be_a_hero" }
+                Sound trader_you_talk_a_fine_bargain { file = "caravan_e05.wav"; text = "#trader_you_talk_a_fine_bargain" }
+            }
+
+            wait_ticks_after_create = 10
+            max_capacity = 800
+            min_capacity = 100
+            capacity_random = 701
         }
     }
 
@@ -53,15 +60,19 @@ struct TradeCaravanWalker : ServiceWalker {
 [figure(type=trade_caravan_donkey)]
 struct CaravanDonkeyWalker : ServiceWalker {
     function config(var p : figure_static_params) {
-        p.sounds.add_quotes("donkey_cicero", cicero_quotes)
-        p.sounds.add_quote("donkey_cicero_runaway")
-        with (p) {
-            animations.walk = Anim(pack = Pack.spr_main, id = 52, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 53, max_frames = 8, loop = false)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.trade_caravan_donkey))
+        p {
             category = FigureCategory.citizen
             max_damage = 20
             terrain_usage = TerrainUsage.prefer_roads
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 52; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 53; max_frames = 8; loop = false }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.trade_caravan_donkey) }
+            }
+
+            sounds.add_quotes("donkey_cicero", cicero_quotes)
+            sounds.add_quote("donkey_cicero_runaway")
         }
     }
 

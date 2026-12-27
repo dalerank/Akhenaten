@@ -12,28 +12,34 @@ let settings = Config()
 [figure(type=delivery_boy)]
 struct DeliveryBoyWalker : ServiceWalker {
     function config(var p : figure_static_params) {
-        with (p) {
+        p {
             overlay = Overlay.bazaar_access
-            animations.walk = Anim(pack = Pack.spr_main, id = 9, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 10, max_frames = 8, loop = false)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.delivery_boy))
-            sounds.marketboy_these_baskets_are_too_heavy = Sound(file = "marketboy_e01.wav", text = "#marketboy_these_baskets_are_too_heavy")
-            sounds.marketboy_bossy_lady_makes_me_carry_goods = Sound(file = "marketboy_e02.wav", text = "#marketboy_bossy_lady_makes_me_carry_goods")
-            sounds.marketboy_one_day_ill_run_the_bazaar = Sound(file = "marketboy_e03.wav", text = "#marketboy_one_day_ill_run_the_bazaar")
-            sounds.marketboy_runaway = Sound(file = "marketboy_runaway.wav", text = "#marketboy_runaway")
-            sounds.marketboy_disease_risk = Sound(file = "marketboy_disease_risk.wav", text = "#marketboy_disease_risk")
-            sounds.marketboy_no_food_in_city = Sound(file = "marketboy_no_food_in_city.wav", text = "#marketboy_no_food_in_city")
-            sounds.marketboy_city_have_no_army = Sound(file = "marketboy_city_have_no_army.wav", text = "#marketboy_city_have_no_army")
-            sounds.marketboy_need_workers = Sound(file = "marketboy_need_workers.wav", text = "#marketboy_need_workers")
-            sounds.marketboy_gods_are_angry = Sound(file = "marketboy_gods_are_angry.wav", text = "#marketboy_gods_are_angry")
-            sounds.marketboy_city_is_bad = Sound(file = "marketboy_city_is_bad.wav", text = "#marketboy_city_is_bad")
-            sounds.marketboy_much_unemployment = Sound(file = "marketboy_much_unemployment.wav", text = "#marketboy_much_unemployment")
-            sounds.marketboy_low_entertainment = Sound(file = "marketboy_low_entertainment.wav", text = "#marketboy_low_entertainment")
-            sounds.marketboy_city_is_good = Sound(file = "marketboy_city_is_good.wav", text = "#marketboy_city_is_good")
-            sounds.marketboy_city_is_amazing = Sound(file = "marketboy_city_is_amazing.wav", text = "#marketboy_city_is_amazing")
             category = FigureCategory.citizen
             max_damage = 10
             terrain_usage = TerrainUsage.roads
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 9; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 10; max_frames = 8; loop = false }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.delivery_boy) }
+            }
+
+            sounds {
+                Sound marketboy_these_baskets_are_too_heavy { file = "marketboy_e01.wav"; text = "#marketboy_these_baskets_are_too_heavy" }
+                Sound marketboy_bossy_lady_makes_me_carry_goods { file = "marketboy_e02.wav"; text = "#marketboy_bossy_lady_makes_me_carry_goods" }
+                Sound marketboy_one_day_ill_run_the_bazaar { file = "marketboy_e03.wav"; text = "#marketboy_one_day_ill_run_the_bazaar" }
+                Sound marketboy_runaway { file = "marketboy_runaway.wav"; text = "#marketboy_runaway" }
+                Sound marketboy_disease_risk { file = "marketboy_disease_risk.wav"; text = "#marketboy_disease_risk" }
+                Sound marketboy_no_food_in_city { file = "marketboy_no_food_in_city.wav"; text = "#marketboy_no_food_in_city" }
+                Sound marketboy_city_have_no_army { file = "marketboy_city_have_no_army.wav"; text = "#marketboy_city_have_no_army" }
+                Sound marketboy_need_workers { file = "marketboy_need_workers.wav"; text = "#marketboy_need_workers" }
+                Sound marketboy_gods_are_angry { file = "marketboy_gods_are_angry.wav"; text = "#marketboy_gods_are_angry" }
+                Sound marketboy_city_is_bad { file = "marketboy_city_is_bad.wav"; text = "#marketboy_city_is_bad" }
+                Sound marketboy_much_unemployment { file = "marketboy_much_unemployment.wav"; text = "#marketboy_much_unemployment" }
+                Sound marketboy_low_entertainment { file = "marketboy_low_entertainment.wav"; text = "#marketboy_low_entertainment" }
+                Sound marketboy_city_is_good { file = "marketboy_city_is_good.wav"; text = "#marketboy_city_is_good" }
+                Sound marketboy_city_is_amazing { file = "marketboy_city_is_amazing.wav"; text = "#marketboy_city_is_amazing" }
+            }
         }
     }
 

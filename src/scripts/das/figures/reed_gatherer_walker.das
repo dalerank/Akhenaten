@@ -17,29 +17,35 @@ function advance_action(var f : Figure; action : ReedGathererAction) {
 [figure(type=reed_gatherer)]
 struct ReedGathererWalker : Gatherer {
     function config(var p : figure_static_params) {
-        with (p) {
-            animations.walk = Anim(pack = Pack.spr_main, id = 37, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 38, max_frames = 8, loop = false)
-            animations.work = Anim(pack = Pack.spr_main, id = 39, max_frames = 15)
-            animations.back = Anim(pack = Pack.spr_main, id = 40, max_frames = 12)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.reed_gatherer))
-            sounds.reed_to_the_marsh_i_march = Sound(file = "REED_E01.WAV", text = "#reed_to_the_marsh_i_march")
-            sounds.reed_will_make_some_fine_papyrus = Sound(file = "REED_E02.WAV", text = "#reed_will_make_some_fine_papyrus")
-            sounds.reed_disease_risk = Sound(file = "reed_disease_risk.wav", text = "#reed_disease_risk")
-            sounds.reed_no_food_in_city = Sound(file = "reed_no_food_in_city.wav", text = "#reed_no_food_in_city")
-            sounds.reed_city_have_no_army = Sound(file = "reed_city_have_no_army.wav", text = "#reed_city_have_no_army")
-            sounds.reed_need_workers = Sound(file = "hunter_ostrich_need_workers.wav", text = "#hunter_ostrich_need_workers")
-            sounds.reed_gods_are_angry = Sound(file = "reed_gods_are_angry.wav", text = "#reed_gods_are_angry")
-            sounds.reed_city_is_bad = Sound(file = "hunter_ostrich_city_is_bad.wav", text = "#hunter_ostrich_city_is_bad")
-            sounds.reed_much_unemployment = Sound(file = "hunter_ostrich_much_unemployment.wav", text = "#hunter_ostrich_much_unemployment")
-            sounds.reed_low_entertainment = Sound(file = "reed_low_entertainment.wav", text = "#reed_low_entertainment")
-            sounds.reed_city_is_good = Sound(file = "reed_city_is_good.wav", text = "#reed_city_is_good")
-            sounds.reed_city_is_amazing = Sound(file = "reed_city_is_amazing.wav", text = "#reed_city_is_amazing")
+        p {
             category = FigureCategory.citizen
             max_damage = 10
             terrain_usage = TerrainUsage.any
             can_cross_ferry = true
             boards_ferry = true
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 37; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 38; max_frames = 8; loop = false }
+                Anim work { pack = Pack.spr_main; id = 39; max_frames = 15 }
+                Anim back { pack = Pack.spr_main; id = 40; max_frames = 12 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.reed_gatherer) }
+            }
+
+            sounds {
+                Sound reed_to_the_marsh_i_march { file = "REED_E01.WAV"; text = "#reed_to_the_marsh_i_march" }
+                Sound reed_will_make_some_fine_papyrus { file = "REED_E02.WAV"; text = "#reed_will_make_some_fine_papyrus" }
+                Sound reed_disease_risk { file = "reed_disease_risk.wav"; text = "#reed_disease_risk" }
+                Sound reed_no_food_in_city { file = "reed_no_food_in_city.wav"; text = "#reed_no_food_in_city" }
+                Sound reed_city_have_no_army { file = "reed_city_have_no_army.wav"; text = "#reed_city_have_no_army" }
+                Sound reed_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound reed_gods_are_angry { file = "reed_gods_are_angry.wav"; text = "#reed_gods_are_angry" }
+                Sound reed_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
+                Sound reed_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound reed_low_entertainment { file = "reed_low_entertainment.wav"; text = "#reed_low_entertainment" }
+                Sound reed_city_is_good { file = "reed_city_is_good.wav"; text = "#reed_city_is_good" }
+                Sound reed_city_is_amazing { file = "reed_city_is_amazing.wav"; text = "#reed_city_is_amazing" }
+            }
         }
     }
 
