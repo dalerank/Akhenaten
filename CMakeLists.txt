@@ -109,6 +109,7 @@ set(GAME_PROCESSOR_ARCH "x64")
 
 set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
 include("${CMAKE_MODULE_PATH}/CMakeRC.cmake")
+include("${CMAKE_MODULE_PATH}/BuildDependency.cmake")
 
 # Force using zlib from FetchContent, ignore system zlib
 # This prevents find_package(ZLIB) from finding system libraries
@@ -389,11 +390,7 @@ set(ZLIB_BUILD_CMAKE_ARGS
     -DZLIB_ADDITIONAL_CMAKE_ARGS=${BUILD_ADDITIONAL_CMAKE_ARGS}
     -DZLIB_BUILD_TYPE=${CMAKE_BUILD_TYPE}
 )
-execute_process(
-    COMMAND ${CMAKE_COMMAND} ${ZLIB_BUILD_CMAKE_ARGS} -P ${ZLIB_BUILD_SCRIPT}
-    WORKING_DIRECTORY ${ZLIB_BUILD_BASE_DIR}
-    RESULT_VARIABLE ZLIB_BUILD_RESULT
-)
+akhenaten_build_dependency(ZLIB)
 
 # Set ZLIB library path - use absolute path to avoid issues with find_package
 if(MSVC)
@@ -472,11 +469,7 @@ if(NOT WIN_EMSCRIPTEN)
         -DSDL2_ADDITIONAL_CMAKE_ARGS=${BUILD_ADDITIONAL_CMAKE_ARGS}
         -DSDL2_BUILD_TYPE=${CMAKE_BUILD_TYPE}
     )
-    execute_process(
-        COMMAND ${CMAKE_COMMAND} ${SDL2_BUILD_CMAKE_ARGS} -P ${SDL2_BUILD_SCRIPT}
-        WORKING_DIRECTORY ${SDL2_BUILD_BASE_DIR}
-        RESULT_VARIABLE SDL2_BUILD_RESULT
-    )
+    akhenaten_build_dependency(SDL2)
 
     # Set SDL2 library path - use absolute path to avoid issues with find_package
     if(MSVC)
@@ -574,11 +567,7 @@ if(NOT WIN_EMSCRIPTEN)
         -DSDL2_MIXER_ADDITIONAL_CMAKE_ARGS=${SDL2_MIXER_EXTRA_CMAKE_ARGS}
         -DSDL2_MIXER_BUILD_TYPE=${CMAKE_BUILD_TYPE}
     )
-    execute_process(
-        COMMAND ${CMAKE_COMMAND} ${SDL2_MIXER_BUILD_CMAKE_ARGS} -P ${SDL2_MIXER_BUILD_SCRIPT}
-        WORKING_DIRECTORY ${SDL2_MIXER_BUILD_BASE_DIR}
-        RESULT_VARIABLE SDL2_MIXER_BUILD_RESULT
-    )
+    akhenaten_build_dependency(SDL2_MIXER)
 
     # Set SDL2_mixer library path - use absolute path to avoid issues with find_package
     if(MSVC)
@@ -663,11 +652,7 @@ set(FREETYPE_BUILD_CMAKE_ARGS
     -DFREETYPE_ADDITIONAL_CMAKE_ARGS=${BUILD_ADDITIONAL_CMAKE_ARGS}
 )
 
-execute_process(
-    COMMAND ${CMAKE_COMMAND} ${FREETYPE_BUILD_CMAKE_ARGS} -P ${FREETYPE_BUILD_SCRIPT}
-    WORKING_DIRECTORY ${FREETYPE_BUILD_BASE_DIR}
-    RESULT_VARIABLE FREETYPE_BUILD_RESULT
-)
+akhenaten_build_dependency(FREETYPE)
 
 # Set freetype library path - use absolute path to avoid issues with find_package
 if(MSVC)
@@ -744,11 +729,7 @@ set(HARFBUZZ_BUILD_CMAKE_ARGS
     -DFREETYPE_LIBRARY=${FREETYPE_LIBRARY}
 )
 
-execute_process(
-    COMMAND ${CMAKE_COMMAND} ${HARFBUZZ_BUILD_CMAKE_ARGS} -P ${HARFBUZZ_BUILD_SCRIPT}
-    WORKING_DIRECTORY ${HARFBUZZ_BUILD_BASE_DIR}
-    RESULT_VARIABLE HARFBUZZ_BUILD_RESULT
-)
+akhenaten_build_dependency(HARFBUZZ)
 
 # Set harfbuzz library path - use absolute path to avoid issues with find_package
 if(MSVC)
