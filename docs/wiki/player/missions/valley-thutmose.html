@@ -72,12 +72,12 @@
             </div>
           </dd>
           <dt>Gods</dt><dd>Osiris (1), Ptah (2), Bast (1)</dd>
-          <dt>Next</dt><dd>39 Tut in the Valley (<code>next_mission: 39</code>)</dd>
+          <dt>Next</dt><dd>39 Tut in the Valley (<code>next_mission = 39</code>)</dd>
         </dl>
       </div>
 
       <div class="deviation-note">
-        <strong>Status:</strong> JS redefine (dump 2026-07-28) — <code>map_file</code> terrain; <code>hide_pak_cities/routes/objects</code> + <code>events[]</code>.
+        <strong>Status:</strong> own empire map and event list (dump 2026-07-28) — <code>map_file</code> terrain; <code>m.cities</code>, <code>m.routes</code>, <code>m.ornaments</code>, <code>t.scenario_events</code>.
         <br /><strong>Monuments:</strong> goal <strong>13</strong> (pak first=33 Small Royal Tomb, weight 4 → <code>trunc(6.32·√4+0.5)=13</code>). Tomb place/phases = C10. Lamp/paint/artisans in menu.
         <br /><strong>Deviations:</strong> <code>pak_allowed</code> dump quirk — full menu in script. Empire routes/objects still from map. Tutorial gradual unlocks TODO.
         <br /><strong>Topo:</strong> linear VK 38→39→40→<code>-1</code>.
@@ -100,7 +100,7 @@
         <details open>
           <summary>Mission script</summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/mission/m_038_valley_thutmose.js</span></p>
+            <p><span class="file-ref">src/scripts/das/missions/m_038_valley_thutmose.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
             <p><span class="file-ref">data/maps/m_038_valley_thutmose.map</span></p>
             <p>start_message <code>message_mission_thutmose_valley</code> (id 447); alt history <code>deir_el_medina</code> 462.</p>
             <p>Dump: <span class="file-ref">tmp/mission38_pak.txt</span></p>

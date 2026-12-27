@@ -336,7 +336,6 @@ import mission.m_034_byblos
 import mission.m_035_baki
 import mission.m_036_rowarty
 import mission.m_037_hetepsensusret
-import mission.m_038_valley_thutmose
 import mission.m_039_valley_tut
 import mission.m_040_valley_seti
 import mission.m_044_ramses_in_the_valley
