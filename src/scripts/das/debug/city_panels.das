@@ -6,6 +6,19 @@ require game/debug/text_filter
 require game/city/build_menu
 
 let CONFIG_PREFIXES = fixed_array("building_", "build_planner_")
+let HIDDEN_BUILDINGS = fixed_array(
+    BuildingType.clear_land,
+    BuildingType.road,
+    BuildingType.small_mastaba_side,
+    BuildingType.small_mastaba_wall,
+    BuildingType.small_mastaba_entrance,
+    BuildingType.medium_mastaba_side,
+    BuildingType.medium_mastaba_wall,
+    BuildingType.medium_mastaba_entrance,
+    BuildingType.large_mastaba_side,
+    BuildingType.large_mastaba_wall,
+    BuildingType.large_mastaba_entrance
+)
 
 function migration_panel() {
     if (!imgui_tree_node("Migration")) {
@@ -153,10 +166,19 @@ function building_count_rows() {
     imgui_end_table()
 }
 
+function listed(types : BuildingType[]; building : int) : bool {
+    for (kind in types) {
+        if (int(kind) == building) {
+            return true
+        }
+    }
+    return false
+}
+
 function filtered_buildings(filter : TextFilter) : array<int> {
     var shown : array<int>
     for (building in range(1, int(BuildingType.max))) {
-        if (building_has_das_config(building) && !building_params(as_building(building)).hide_in_debug
+        if (building_has_das_config(building) && !listed(HIDDEN_BUILDINGS, building)
             && filter.matches(building_label(building))) {
             shown.push(building)
         }

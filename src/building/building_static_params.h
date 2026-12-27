@@ -65,7 +65,6 @@ struct building_static_params {
     uint16_t max_serve_clients;
     uint8_t max_gatherers;
     svector<int8_t, 6> info_advisors;
-    bool hide_in_debug;
 
     int_dcy laborers;
     int_dcy fire_risk;
@@ -108,10 +107,9 @@ ANK_CONFIG_STRUCT(building_static_params, labor_category, fire_proof, damage_pro
   info_sound, cost, desirability, crime, output_resource_second_rate, building_size, info_title_id, progress_max,
   overlay, city_sound, max_service, max_storage_amount, max_serve_clients, max_gatherers, meta_id, meta,
   production_rate, production_rate_dcy, second_input_load, min_houses_coverage, nearby_houses_radius, always_work,
-  road_access_distance, info_advisors, hide_in_debug)
+  road_access_distance, info_advisors)
 
 ANK_CONFIG_PROPERTY(building_static_params, labor_category, fire_proof, damage_proof, laborers, fire_risk, damage_risk,
   max_walkers, guild_worker_terrain, build_menu_text, info_sound, cost, output_resource_second_rate, building_size,
   info_title_id, progress_max, overlay, city_sound, max_service, max_storage_amount, max_serve_clients, max_gatherers,
-  meta_id, production_rate, production_rate_dcy, second_input_load, min_houses_coverage, nearby_houses_radius,
-  hide_in_debug)
+  meta_id, production_rate, production_rate_dcy, second_input_load, min_houses_coverage, nearby_houses_radius)

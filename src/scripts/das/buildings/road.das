@@ -19,7 +19,6 @@ struct Road : RoutedBuilding {
     function config(var p : building_static_params) {
         self.routed_config(p)
         with (p) {
-            hide_in_debug = true
             cost.set(1, 2, 5, 10, 15)
         }
     }

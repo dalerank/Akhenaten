@@ -26,7 +26,6 @@ BuildingParams.property.city_sound = { }
 BuildingParams.property.max_service = { }
 BuildingParams.property.max_storage_amount = { }
 BuildingParams.property.meta_id = { }
-BuildingParams.property.hide_in_debug = { }
 BuildingParams.property.meta_text_id = { get: function() { return this.__meta_text_id() } }
 BuildingParams.property.unique_building = { get: function() { return this.__unique_building() } }
 

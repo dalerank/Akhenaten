@@ -116,10 +116,7 @@ struct MastabaBlock : Monument {
 ))]
 struct MastabaPart : MastabaBlock {
     function config(var p : building_static_params) {
-        with (p) {
-            building_size = settings.part_size
-            hide_in_debug = true
-        }
+        p.building_size = settings.part_size
     }
 }
 
