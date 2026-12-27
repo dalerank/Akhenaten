@@ -336,5 +336,4 @@ import mission.m_034_byblos
 import mission.m_035_baki
 import mission.m_036_rowarty
 import mission.m_037_hetepsensusret
-import mission.m_134_default
 import mission.m_135_enkomi
