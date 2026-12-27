@@ -12,6 +12,7 @@
 #include "city/city.h"
 #include "city/city_figures.h"
 #include "figure/figure_names.h"
+#include "figure/visited_houses.h"
 #include "core/custom_span.hpp"
 #include "core/random.h"
 #include "city/city_buildings.h"
@@ -232,6 +233,7 @@ public:
         figure_clear_all();
         figure_route_clear_all();
         map_figure_draw_states_clear_all();
+        visited_houses().clear();
     }
     void push_save_sections() override { g_chunk_io.push_chunk<city_figures_chunk>(city_figures_chunk::size, false); }
     void register_steps(sim_schedule_t& schedule) override {

@@ -11,7 +11,7 @@
 #include "das/das_types.h"
 #include "figure/figure.h"
 #include "figure/service.h"
-#include "figuretype/figure_librarian.h"
+#include "figure/visited_houses.h"
 #include "figuretype/figure_market_buyer.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "grid/road_access.h"
@@ -129,10 +129,11 @@ namespace {
               [&](building* b, figure*) { das::das_invoke<void>::invoke<building&>(context, at, block, *b); });
         }
 
-        static bool visit_house(figure& f, const building& house) {
-            figure_librarian* librarian = f.dcast()->dcast_librarian();
-            return !librarian || librarian->visit_house(house.id);
+        static bool visit_house(const figure& f, const building& house) {
+            return visited_houses().visit(f.id, house.id);
         }
+
+        static void forget_houses(const figure& f) { visited_houses().forget(f.id); }
 
         static int32_t reduce_crime(const figure& f, int32_t reduction) {
             return figure_provide_crime_coverage(f.tile, reduction);
@@ -238,6 +239,7 @@ void das_bind_services(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::each_building_near)>(module, lib, "each_building_near", change, "B::each_building_near")
       ->args({"f", "block", "context", "at"});
     addExtern<DAS_BIND_FUN(B::visit_house)>(module, lib, "visit_house", change, "B::visit_house")->args({"f", "house"});
+    addExtern<DAS_BIND_FUN(B::forget_houses)>(module, lib, "forget_houses", change, "B::forget_houses")->args({"f"});
     addExtern<DAS_BIND_FUN(B::reduce_crime)>(module, lib, "reduce_crime", change, "B::reduce_crime")
       ->args({"f", "reduction"});
     addExtern<DAS_BIND_FUN(B::lower_disease_risk_nearby)>(module, lib, "lower_disease_risk_nearby", change,

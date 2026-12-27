@@ -29,7 +29,6 @@ class figure_emigrant;
 class figure_homeless;
 class figure_festival_priest;
 class figure_priest;
-class figure_librarian;
 class figure_animal;
 class figure_ballista;
 class figure_market_buyer;

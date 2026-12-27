@@ -616,6 +616,7 @@ const std::array<das_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs = {{
   {"before_action", 0},
   {"roaming", 0},
   {"provide_service", 0, nullptr, das::Type::tInt},
+  {"destroy", 0},
 }};
 
 const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{

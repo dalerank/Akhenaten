@@ -71,6 +71,10 @@ struct LibrarianWalker : ServiceWalker {
         return f.cover_inhabited_houses(HouseCoverage.library)
     }
 
+    function destroy() {
+        f.forget_houses()
+    }
+
     function phrase_key() : string {
         var keys : array<string>
         let sentiment = city().sentiment
