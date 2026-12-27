@@ -1,11 +1,21 @@
 module lumberjack_walker
 
-require service_walker
+require gatherer
 require figure_config
 
+struct Config {
+    lost_wait_ticks : int = 10
+}
+
+let settings = Config()
+
+function advance_action(var f : Figure; action : LumberjackAction) {
+    f.advance_action(int(action))
+}
+
 [figure(type=lumberjack)]
-struct LumberjackWalker : ServiceWalker {
-    function config(var p : figure_lumberjack_static_params) {
+struct LumberjackWalker : Gatherer {
+    function config(var p : figure_static_params) {
         p {
             category = FigureCategory.armed
             max_damage = 40
@@ -13,7 +23,6 @@ struct LumberjackWalker : ServiceWalker {
             terrain_usage = TerrainUsage.any
             can_cross_ferry = true
             boards_ferry = true
-            max_amount = 25
 
             animations {
                 Anim walk { pack = Pack.spr_main; id = 73; max_frames = 12 }
@@ -40,12 +49,99 @@ struct LumberjackWalker : ServiceWalker {
         }
     }
 
+    function acquire_attack() {
+        f.set_flag(FIGURE_FLAG_IN_ATTACK, true)
+    }
+
+    function find_tree() {
+        f.set_animation_frame(0)
+        f.wait_ticks = int16(int(f.wait_ticks) - 1)
+        if (int(f.wait_ticks) > 0) {
+            return
+        }
+        let tree = f.find_resource_tile(Resource.timber)
+        if (!tree.valid) {
+            f.poof()
+            return
+        }
+        f.do_goto(tree, int(TerrainUsage.prefer_roads), -1, -1)
+        f.advance_action(LumberjackAction.goto_resource)
+    }
+
+    function walk_to_tree() {
+        if (f.do_goto(f.destination, int(TerrainUsage.prefer_roads), -1, -1)) {
+            if (f.destination.can_harvest()) {
+                f.advance_action(LumberjackAction.work)
+            } else {
+                f.wait_ticks = int16(0)
+                f.advance_action(LumberjackAction.recalculate)
+            }
+        } elif (int(f.direction) == DIR_CAN_NOT_REACH) {
+            f.kill()
+        }
+    }
+
+    function carry_home() {
+        if (f.return_home(TerrainUsage.prefer_roads, -1)) {
+            f.home.store_resource(Resource.timber, gatherer_settings.timber_load)
+            f.poof()
+        } elif (int(f.direction) == DIR_CAN_NOT_REACH) {
+            f.kill()
+        }
+    }
+
+    function find_tree_if_ferry_refused() {
+        if (int(f.action_state) == int(CommonAction.recalculate)) {
+            f.advance_action(LumberjackAction.recalculate)
+        }
+    }
+
+    function action() {
+        if (f.in_attack) {
+            f.fight()
+            return
+        }
+        let state = int(f.action_state)
+        if (state == ACTION_CORPSE || self.use_ferry(int(LumberjackAction.recalculate))) {
+            return
+        }
+        if (state == int(LumberjackAction.recalculate) || state == int(LumberjackAction.created)) {
+            self.find_tree()
+        } elif (state == int(LumberjackAction.goto_resource)) {
+            self.walk_to_tree()
+            self.find_tree_if_ferry_refused()
+        } elif (state == int(LumberjackAction.work)) {
+            self.harvest(int(LumberjackAction.return_home))
+        } elif (state == int(LumberjackAction.return_home)) {
+            self.carry_home()
+            self.find_tree_if_ferry_refused()
+        } else {
+            f.advance_action(LumberjackAction.recalculate)
+            f.wait_ticks = int16(settings.lost_wait_ticks)
+        }
+    }
+
+    function animation() {
+        let state = int(f.action_state)
+        if (f.in_attack) {
+            f.set_default_animation()
+        } elif (state == ACTION_CORPSE) {
+            f.set_animation("death")
+        } elif (state == int(LumberjackAction.work)) {
+            f.set_animation("work")
+        } elif (state == int(LumberjackAction.return_home)) {
+            f.set_animation("back")
+        } else {
+            f.set_animation("walk")
+        }
+    }
+
     function action_phrase() : string {
-        let action = int(f.action_state)
-        if (action == int(LumberjackAction.created) || action == int(LumberjackAction.recalculate)
-                || action == int(LumberjackAction.goto_resource) || action == int(LumberjackAction.work)) {
+        let state = int(f.action_state)
+        if (state == int(LumberjackAction.created) || state == int(LumberjackAction.recalculate)
+                || state == int(LumberjackAction.goto_resource) || state == int(LumberjackAction.work)) {
             return "lumberjack_hunting"
-        } elif (action == int(LumberjackAction.return_home)) {
+        } elif (state == int(LumberjackAction.return_home)) {
             return "lumberjack_back"
         }
         return ""

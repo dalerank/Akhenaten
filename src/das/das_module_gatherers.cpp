@@ -4,11 +4,11 @@
 #include "building/building_impl.h"
 #include "city/city_animals.h"
 #include "das/das_types.h"
-#include "figuretype/figure_lumberjack.h"
-#include "figuretype/figure_reed_gatherer.h"
+#include "figure/figure.h"
 #include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "grid/trees.h"
+#include "grid/vegetation.h"
 #include "scenario/scenario.h"
 
 namespace {
@@ -35,9 +35,17 @@ namespace {
             b.dcast()->produced_resources(resource, amount);
         }
 
-        static int32_t lumberjack_load() { return figure_lumberjack::current_params().max_amount; }
-        static int32_t reed_gatherer_load() { return figure_reed_gatherer::current_params().max_amount; }
         static int32_t scenario_climate() { return scenario().climate; }
+
+        static tile2i find_resource_tile(figure& f, e_resource resource) {
+            resource_tile found = f.find_resource_tile(resource);
+            return found.res == resource ? tile2i(found.tile.x(), found.tile.y()) : tile2i();
+        }
+
+        static int32_t tile_vegetation_growth(const tile2i& tile) { return map_get_vegetation_growth(tile); }
+        static void tile_deplete_vegetation(const tile2i& tile) { map_vegetation_deplete(tile); }
+        static bool tile_can_harvest(const tile2i& tile) { return can_harvest_point(tile); }
+        static int32_t tile_gatherers_count(const tile2i& tile) { return gatherers_harvesting_point(tile); }
     };
 
 } // namespace
@@ -66,11 +74,23 @@ void das_bind_gatherers(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::building_produced_resources)>(module, lib, "produced_resources", change,
       "B::building_produced_resources")
       ->args({"b", "resource", "amount"});
-    addExtern<DAS_BIND_FUN(B::lumberjack_load)>(module, lib, "lumberjack_load", read, "B::lumberjack_load");
-    addExtern<DAS_BIND_FUN(B::reed_gatherer_load)>(module, lib, "reed_gatherer_load", read, "B::reed_gatherer_load");
     addExtern<DAS_BIND_FUN(B::scenario_climate)>(module, lib, "scenario_climate", read, "B::scenario_climate");
     addExtern<DAS_BIND_FUN(::scenario_has_prey_points)>(module, lib, "scenario_has_prey_points", read,
       "::scenario_has_prey_points");
     addExtern<DAS_BIND_FUN(::map_trees_reachable)>(module, lib, "map_trees_reachable", read, "::map_trees_reachable");
     addConstant(module, "TERRAIN_TREE", (int32_t)TERRAIN_TREE);
+
+    addExtern<DAS_BIND_FUN(B::find_resource_tile), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, "find_resource_tile",
+      change, "B::find_resource_tile")
+      ->args({"f", "resource"});
+    addExtern<DAS_BIND_FUN(B::tile_vegetation_growth)>(module, lib, "vegetation_growth", read,
+      "B::tile_vegetation_growth")
+      ->args({"tile"});
+    addExtern<DAS_BIND_FUN(B::tile_deplete_vegetation)>(module, lib, "deplete_vegetation", SideEffects::modifyExternal,
+      "B::tile_deplete_vegetation")
+      ->args({"tile"});
+    addExtern<DAS_BIND_FUN(B::tile_can_harvest)>(module, lib, "can_harvest", read, "B::tile_can_harvest")
+      ->args({"tile"});
+    addExtern<DAS_BIND_FUN(B::tile_gatherers_count)>(module, lib, "gatherers_count", read, "B::tile_gatherers_count")
+      ->args({"tile"});
 }

@@ -1,11 +1,22 @@
 module reed_gatherer_walker
 
-require service_walker
+require gatherer
 require figure_config
 
+struct Config {
+    first_wait_ticks : int = 10
+    grown_reeds : int = 255
+}
+
+let settings = Config()
+
+function advance_action(var f : Figure; action : ReedGathererAction) {
+    f.advance_action(int(action))
+}
+
 [figure(type=reed_gatherer)]
-struct ReedGathererWalker : ServiceWalker {
-    function config(var p : figure_reed_gatherer_static_params) {
+struct ReedGathererWalker : Gatherer {
+    function config(var p : figure_static_params) {
         with (p) {
             animations.walk = Anim(pack = Pack.spr_main, id = 37, max_frames = 12)
             animations.death = Anim(pack = Pack.spr_main, id = 38, max_frames = 8, loop = false)
@@ -29,16 +40,75 @@ struct ReedGathererWalker : ServiceWalker {
             terrain_usage = TerrainUsage.any
             can_cross_ferry = true
             boards_ferry = true
-            max_amount = 50
+        }
+    }
+
+    function find_reeds() {
+        f.set_animation_frame(0)
+        let waited = int(f.wait_ticks)
+        f.wait_ticks = int16(waited + 1)
+        if (waited < settings.first_wait_ticks) {
+            return
+        }
+        let reeds = blood_river_active() ? Tile() : f.find_resource_tile(Resource.reeds)
+        if (!reeds.valid) {
+            f.poof()
+            return
+        }
+        f.do_goto(reeds, int(TerrainUsage.prefer_roads), -1, -1)
+        f.advance_action(ReedGathererAction.goto_resource)
+    }
+
+    function find_other_reeds() {
+        f.wait_ticks = int16(0)
+        f.advance_action(ReedGathererAction.recalculate)
+    }
+
+    function action() {
+        if (self.use_ferry(int(ReedGathererAction.recalculate))) {
+            return
+        }
+        let state = int(f.action_state)
+        if (state == int(ReedGathererAction.recalculate) || state == int(ReedGathererAction.created)) {
+            self.find_reeds()
+        } elif (state == int(ReedGathererAction.goto_resource)) {
+            if (f.do_goto(f.destination, int(TerrainUsage.prefer_roads), -1, -1)) {
+                if (f.destination.can_harvest()) {
+                    f.advance_action(ReedGathererAction.work)
+                } else {
+                    self.find_other_reeds()
+                }
+            }
+        } elif (state == int(ReedGathererAction.work)) {
+            if (f.tile.vegetation_growth() < settings.grown_reeds) {
+                self.find_other_reeds()
+            } else {
+                self.harvest(int(ReedGathererAction.return_home))
+            }
+        } elif (state == int(ReedGathererAction.return_home)) {
+            if (f.return_home(TerrainUsage.prefer_roads, -1)) {
+                f.home.store_resource(Resource.reeds, gatherer_settings.reeds_load)
+            }
+        }
+    }
+
+    function animation() {
+        let state = int(f.action_state)
+        if (state == int(ReedGathererAction.work)) {
+            f.set_animation("work")
+        } elif (state == int(ReedGathererAction.return_home)) {
+            f.set_animation("back")
+        } else {
+            f.set_animation("walk")
         }
     }
 
     function action_phrase() : string {
-        let action = int(f.action_state)
-        if (action == int(ReedGathererAction.recalculate) || action == int(ReedGathererAction.created)
-                || action == int(ReedGathererAction.goto_resource)) {
+        let state = int(f.action_state)
+        if (state == int(ReedGathererAction.recalculate) || state == int(ReedGathererAction.created)
+                || state == int(ReedGathererAction.goto_resource)) {
             return "reed_to_the_marsh_i_march"
-        } elif (action == int(ReedGathererAction.work) || action == int(ReedGathererAction.return_home)) {
+        } elif (state == int(ReedGathererAction.work) || state == int(ReedGathererAction.return_home)) {
             return "reed_will_make_some_fine_papyrus"
         }
         return ""

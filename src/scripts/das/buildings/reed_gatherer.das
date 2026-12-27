@@ -2,6 +2,7 @@ module reed_gatherer
 
 require industry
 require building_config
+require ../figures/gatherer.das
 
 [building(type=reed_gatherer)]
 struct ReedGatherer : Industry {
@@ -43,7 +44,7 @@ struct ReedGatherer : Industry {
     }
 
     function can_spawn_gatherer() : bool {
-        let load = reed_gatherer_load()
+        let load = gatherer_settings.reeds_load
         let gatherers = b.figures_count(FigureType.reed_gatherer)
         let stored_loads = b.stored_resource(Resource.reeds) / load
         if (gatherers >= int(d.max_gatherers) || gatherers + stored_loads >= int(b.params().max_storage_amount) / load) {

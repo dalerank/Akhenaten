@@ -2,6 +2,7 @@ module wood_cutter
 
 require building_base
 require building_config
+require ../figures/gatherer.das
 
 [building(type=wood_cutters)]
 struct WoodCutter : BuildingBase {
@@ -49,8 +50,7 @@ struct WoodCutter : BuildingBase {
         if (game_feature("gameplay_change_wood_cutter_single_gatherer")) {
             count = min(count, int(b.params().max_gatherers))
         }
-        let load = lumberjack_load() < 1 ? 25 : lumberjack_load()
-        return max(min(count, (500 - b.stored_resource(Resource.timber)) / load), 0)
+        return max(min(count, (500 - b.stored_resource(Resource.timber)) / gatherer_settings.timber_load), 0)
     }
 
     function can_spawn_lumberjack() : bool {

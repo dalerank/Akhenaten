@@ -31,3 +31,23 @@ enum e_roamer_action {
     ACTION_127_ROAMER_MAX
 };
 using e_roamer_action_tokens_t = token_holder<e_roamer_action, ACTION_10_ROAMER_GOING, ACTION_127_ROAMER_MAX>;
+
+enum e_lumberjack_action : uint16_t {
+    ACTION_0_LUMBERJACK_CREATED = 0,
+    ACTION_1_LUMBERJACK_RECALCULATE = 1,
+    ACTION_2_LUMBERJACK_GOTO_RESOURCE = 2,
+    ACTION_3_LUMBERJACK_WORK = 3,
+    ACTION_4_LUMBERJACK_RETURN_HOME = 4,
+
+    ACTION_5_LUMBERJACK_MAX
+};
+using e_lumberjack_action_tokens_t
+  = token_holder<e_lumberjack_action, ACTION_0_LUMBERJACK_CREATED, ACTION_5_LUMBERJACK_MAX>;
+
+enum e_reed_gatherer_action {
+    ACTION_8_REED_GATHERER_RECALCULATE = 8,
+    ACTION_9_REED_GATHERER_GOTO_RESOURCE = 9,
+    ACTION_10_REED_GATHERER_WORK = 10,
+    ACTION_11_REED_GATHERER_RETURN_HOME = 11,
+    ACTION_14_REED_GATHERER_CREATED = 14,
+};

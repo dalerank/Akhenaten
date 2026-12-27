@@ -8,7 +8,6 @@
 #include "core/log.h"
 #include "core/tokenum.h"
 #include "das/das_types.h"
-#include "figuretype/figure_reed_gatherer.h"
 #include "figuretype/figure_soldier.h"
 #include "figuretype/figure_storageyard_cart.h"
 #include "figuretype/figure_tomb_artisan.h"
