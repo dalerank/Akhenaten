@@ -5,18 +5,18 @@ require building_config
 
 struct Wall : BuildingBase {
     function wall_config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 138, offset = 27)
-            animations.base = Anim(pack = Pack.general, id = 138)
+        p {
             building_size = 1
-            planner_update_rule.is_draggable = true
-            cost.set(7, 12, 25, 40, 70)
-            desirability.value.set(-3)
-            desirability.step.set(3)
-            desirability.step_size.set(3)
-            desirability.radius.set(3)
-            flags.is_wall = true
-            flags.is_defense = true
+            cost = (7, 12, 25, 40, 70)
+
+            flags { is_wall = true; is_defense = true }
+            desirability { value = -3; step = 3; step_size = 3; radius = 3 }
+            planner_update_rule { is_draggable = true }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 138; offset = 27 }
+                Anim base { pack = Pack.general; id = 138 }
+            }
         }
     }
 }
@@ -25,10 +25,10 @@ struct Wall : BuildingBase {
 struct BrickWall : Wall {
     function config(var p : building_static_params) {
         self.wall_config(p)
-        with (p) {
-            laborers.set(0)
-            fire_risk.set(0)
-            damage_risk.set(0)
+        p {
+            laborers = 0
+            fire_risk = 0
+            damage_risk = 0
         }
     }
 }
@@ -42,15 +42,18 @@ struct MudWall : Wall {
 
 struct Tower : BuildingBase {
     function tower_config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 135)
-            animations.base = Anim(pack = Pack.general, id = 135)
+        p {
             building_size = 2
             fire_proof = true
             labor_category = LaborCategory.military
-            meta.text_id = 91
-            meta.help_link = "message_building_defensive_structures"
-            flags.is_wall = true
+
+            meta { text_id = 91; help_link = "message_building_defensive_structures" }
+            flags { is_wall = true }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 135 }
+                Anim base { pack = Pack.general; id = 135 }
+            }
         }
     }
 }
@@ -59,16 +62,14 @@ struct Tower : BuildingBase {
 struct BrickTower : Tower {
     function config(var p : building_static_params) {
         self.tower_config(p)
-        with (p) {
+        p {
+            cost = (50, 100, 150, 300, 500)
+            laborers = 20
+            fire_risk = 0
+            damage_risk = 4
             min_houses_coverage = 50
-            cost.set(50, 100, 150, 300, 500)
-            desirability.value.set(16)
-            desirability.step.set(2)
-            desirability.step_size.set(-3)
-            desirability.radius.set(5)
-            laborers.set(20)
-            fire_risk.set(0)
-            damage_risk.set(4)
+
+            desirability { value = 16; step = 2; step_size = -3; radius = 5 }
         }
     }
 }
@@ -77,17 +78,15 @@ struct BrickTower : Tower {
 struct StrongTower : Tower {
     function config(var p : building_static_params) {
         self.tower_config(p)
-        with (p) {
+        p {
+            cost = (50, 80, 100, 150, 300)
+            laborers = 20
+            fire_risk = 4
+            damage_risk = 4
             min_houses_coverage = 50
-            cost.set(50, 80, 100, 150, 300)
-            desirability.value.set(-6)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(6)
-            laborers.set(20)
-            fire_risk.set(4)
-            damage_risk.set(4)
-            flags.is_defense = true
+
+            flags { is_defense = true }
+            desirability { value = -6; step = 1; step_size = 1; radius = 6 }
         }
     }
 }
@@ -96,17 +95,15 @@ struct StrongTower : Tower {
 struct MudTower : Tower {
     function config(var p : building_static_params) {
         self.tower_config(p)
-        with (p) {
+        p {
+            cost = (30, 120, 150, 180, 225)
+            laborers = 6
+            fire_risk = 0
+            damage_risk = (3, 12, 15, 18, 22)
             min_houses_coverage = 51
-            cost.set(30, 120, 150, 180, 225)
-            desirability.value.set(-8)
-            desirability.step.set(1)
-            desirability.step_size.set(2)
-            desirability.radius.set(3)
-            laborers.set(6)
-            fire_risk.set(0)
-            damage_risk.set(3, 12, 15, 18, 22)
-            flags.is_defense = true
+
+            flags { is_defense = true }
+            desirability { value = -8; step = 1; step_size = 2; radius = 3 }
         }
     }
 }

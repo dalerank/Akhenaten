@@ -19,16 +19,13 @@ let settings = Config()
 
 struct MilitarySite : BuildingBase {
     function military_config(var p : building_static_params) {
-        with (p) {
+        p {
             labor_category = LaborCategory.military
             fire_proof = true
             damage_proof = true
-            desirability.value.set(-20)
-            desirability.step.set(2)
-            desirability.step_size.set(2)
-            desirability.radius.set(6)
-            flags.is_fort = true
-            flags.is_military = true
+
+            flags { is_fort = true; is_military = true }
+            desirability { value = -20; step = 2; step_size = 2; radius = 6 }
         }
     }
 }
@@ -36,13 +33,16 @@ struct MilitarySite : BuildingBase {
 struct Fort : MilitarySite {
     function fort_config(var p : building_static_params; picture : int) {
         self.military_config(p)
-        with (p) {
-            animations.base = Anim(pack = Pack.general, id = 66)
-            animations.ground = Anim(pack = Pack.general, id = 66, offset = 1)
-            animations.picture = Anim(pos = int2(93, -21), pack = Pack.general, id = 66, offset = picture)
+        p {
             building_size = 3
-            meta.text_id = 89
-            meta.help_link = "message_fort_and_company"
+
+            meta { text_id = 89; help_link = "message_fort_and_company" }
+
+            animations {
+                Anim base { pack = Pack.general; id = 66 }
+                Anim ground { pack = Pack.general; id = 66; offset = 1 }
+                Anim picture { pos = (93, -21); pack = Pack.general; id = 66; offset = picture }
+            }
         }
     }
 
@@ -121,9 +121,9 @@ struct Fort : MilitarySite {
 struct FortCharioteers : Fort {
     function config(var p : building_static_params) {
         self.fort_config(p, 3)
-        with (p) {
+        p {
+            cost = (500, 800, 1000, 1200, 1500)
             info_sound = "Wavs/f_chariot.wav"
-            cost.set(500, 800, 1000, 1200, 1500)
         }
     }
 }
@@ -132,9 +132,9 @@ struct FortCharioteers : Fort {
 struct FortInfantry : Fort {
     function config(var p : building_static_params) {
         self.fort_config(p, 4)
-        with (p) {
+        p {
+            cost = (200, 800, 1000, 1200, 1500)
             info_sound = "Wavs/f_infantry.wav"
-            cost.set(200, 800, 1000, 1200, 1500)
         }
     }
 }
@@ -143,9 +143,9 @@ struct FortInfantry : Fort {
 struct FortArchers : Fort {
     function config(var p : building_static_params) {
         self.fort_config(p, 2)
-        with (p) {
+        p {
+            cost = (200, 800, 1000, 1200, 1500)
             info_sound = "Wavs/F_ARCHER.WAV"
-            cost.set(200, 800, 1000, 1200, 1500)
         }
     }
 }
@@ -154,10 +154,10 @@ struct FortArchers : Fort {
 struct FortGround : MilitarySite {
     function config(var p : building_static_params) {
         self.military_config(p)
-        with (p) {
+        p {
             building_size = 4
-            fire_risk.set(0)
-            damage_risk.set(0)
+            fire_risk = 0
+            damage_risk = 0
         }
     }
 }
