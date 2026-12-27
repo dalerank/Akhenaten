@@ -599,10 +599,6 @@ e_permission figure_impl::get_permission() const {
     return current_params().permission;
 }
 
-bool figure_impl::is_home(const building *b) const {
-    return base.home_building_id > 0 && base.home_building_id == (b ? b->id : 0);
-}
-
 bool figure_impl::is_destination(const building *b) const {
     return base.destination_building_id > 0 && base.destination_building_id == (b ? b->id : 0);
 }

@@ -115,11 +115,6 @@ void figure_ferry_boat::on_destroy() {
 void figure_ferry_boat::before_poof() {
 }
 
-bool figure_ferry_boat::is_idle_at_dock() const {
-    return action_state() == ACTION_4_FERRY_BOAT_WAITING
-        || action_state() == ACTION_0_FERRY_BOAT_CREATED;
-}
-
 bool figure_ferry_boat::is_crossing() const {
     return action_state() == ACTION_1_FERRY_BOAT_GOING_TO_DESTINATION;
 }

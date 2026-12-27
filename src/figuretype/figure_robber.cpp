@@ -191,10 +191,6 @@ void remake_instant_steal_on_create(figure &f) {
 
 } // namespace
 
-void city_show_message_criminal(xstring message_id, int money_stolen, int tile_offset) {
-    show_robbery_message(message_id.c_str(), money_stolen, tile_offset);
-}
-
 void figure_robber::figure_action() {
     if (game_features::gameplay_change_robber_remake.to_bool()) {
         switch (action_state()) {

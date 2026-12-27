@@ -41,8 +41,6 @@ public:
     virtual void send_to_distant_battle();
     virtual void goback_to_fort();
 
-    bool is_charging() const { return action_state() == ACTION_12_SOLDIER_CHARGING; }
-
 private:
     int soldier_reload_and_look(int extra_range);
     void charioteer_at_standard();

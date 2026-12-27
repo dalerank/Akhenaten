@@ -73,7 +73,6 @@ public:
     virtual void on_config_reload() {}
     virtual void on_update_home() {}
     virtual xstring action_tip() const { static xstring tip(""); return tip; }
-    virtual bool is_home(const building *b) const;
     virtual bool is_destination(const building *b) const;
     virtual empire_city_handle empire_city() const { return empire_city_handle{}; }
     virtual void formation_reset_to_initial(const formation *m) {}

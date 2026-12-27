@@ -37,10 +37,6 @@ public:
     virtual void figure_action() override;
     virtual void figure_before_action() override;
     virtual void figure_roaming_action() override { /*nothing*/ }
-    virtual bool is_home(const building *b) const override {
-        return (base.home_building_id > 0) &&
-            (base.home_building_id == b->id || runtime_data().adv_home_building_id == b->id);
-    }
 
     int find_closest_house_with_room(tile2i tile);
     bool go_to_house(int house_id);

@@ -96,7 +96,6 @@ void map_orientation_change(int counter_clockwise) {
     routing().update_walls();
 
     figure_tower_sentry_reroute();
-    //figure_hippodrome_horse_reroute();
     city_planner().update_orientations(false);
 }
 

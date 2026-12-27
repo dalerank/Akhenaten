@@ -38,10 +38,6 @@ public:
     virtual void update_animation() override;
     virtual bool can_move_by_water() const override;
     virtual figure_sound_t get_sound_reaction(xstring key) const override;
-    virtual bool is_home(const building *b) const override {
-        return (base.home_building_id > 0) &&
-            (base.home_building_id == b->id || runtime_data().adv_home_building_id == b->id);
-    }
 
     building* immigrant_home();
 

@@ -57,7 +57,6 @@ public:
     virtual void main_image_update() override;
     virtual bool can_move_by_water() const override { return true; }
 
-    bool is_idle_at_dock() const;
     bool is_crossing() const;
     void order_goto(tile2i destination);
 

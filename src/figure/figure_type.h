@@ -125,7 +125,7 @@ enum e_figure_type : uint16_t {
     FIGURE_OSTRICH = 69,
     FIGURE_ANTELOPE = 70,
     FIGURE_SPEAR = 71,
-    FIGURE_CHARIOR_RACER = 72, // Caesar hippodrome leftover — legacy hippodrome_horse_action stub
+    FIGURE_CHARIOR_RACER = 72, // Caesar hippodrome leftover
     FIGURE_OSTRICH_HUNTER = 73,
     FIGURE_HUNTER_SPEAR = 74, // OG FIG_HUNTER_SPEAR
     FIGURE_LUMBERJACK = 75,

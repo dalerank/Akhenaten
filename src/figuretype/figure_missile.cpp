@@ -80,10 +80,6 @@ figure_id figure_missile::get_non_citizen_on_tile() {
     return map_figure_foreach_until(tile(), TEST_SEARCH_NON_CITIZEN);
 }
 
-figure_id figure_missile::get_citizen_on_tile() {
-    return map_figure_foreach_until(tile(), TEST_SEARCH_CITIZEN);
-}
-
 void figure_missile::set_image_direction(vec2i src, vec2i dst) {
     float dx = dst.x - src.x;
     float dy = src.y - dst.y;
@@ -554,5 +550,3 @@ void figure_antelope_hunter_javelin::figure_action() {
 void figure_antelope_hunter_javelin::main_image_update() {
     hunter_spear_main_image_update(this);
 }
-
-

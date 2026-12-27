@@ -852,15 +852,6 @@ tile2i figure_transport_ship::home_berth_tile() const {
     return tile2i::invalid;
 }
 
-bool figure_transport_ship::is_docked() const {
-    // OG ship_is_docked: home dock's ship_id == this figure.
-    const building *b = base.home();
-    if (!b || !b->id) {
-        return false;
-    }
-    return b->get_figure_id(BUILDING_SLOT_BOAT) == base.id;
-}
-
 void figure_transport_ship::update_dock() {
     // OG ship_update_dock: claim berth only while ship stands on map_water_tile_next_to.
     building *b = home();

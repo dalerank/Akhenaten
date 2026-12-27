@@ -17,7 +17,6 @@
 #include "core/random.h"
 #include "game/game_events.h"
 #include "grid/figure.h"
-#include "grid/terrain.h"
 #include "grid/water.h"
 #include "scenario/scenario.h"
 #include "game/sound_effect.h"
@@ -64,12 +63,6 @@ tile2i tile_ahead(tile2i tile, int direction) {
     default: break;
     }
     return tile;
-}
-
-bool usable_water(tile2i tile) {
-    return tile.valid()
-        && map_terrain_is(tile, TERRAIN_WATER | TERRAIN_DEEPWATER)
-        && !map_terrain_is(tile, TERRAIN_BUILDING);
 }
 
 int clamp_dir8(int dir) {

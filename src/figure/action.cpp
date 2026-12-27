@@ -231,18 +231,10 @@ void figure::action_perform() {
             }
         }
 
-        switch (type) {
-        case FIGURE_CHARIOR_RACER: hippodrome_horse_action(); break;
-
-        default:
-            {
-                auto *impl = dcast();
-                impl->figure_action();
-                if (state != FIGURE_STATE_DEAD) {
-                    impl->update_animation();
-                }
-            }
-            break;
+        figure_impl* impl = dcast();
+        impl->figure_action();
+        if (state != FIGURE_STATE_DEAD) {
+            impl->update_animation();
         }
 
         // if DEAD, delete figure -- this is UNSAFE, and should only be done here.

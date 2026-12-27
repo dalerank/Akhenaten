@@ -14,7 +14,6 @@
 #include "figure/figure_type.h"
 #include "figure/formation.h"
 #include "figuretype/figure_animal.h"
-#include "figuretype/water.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "game/simulation_time.h"

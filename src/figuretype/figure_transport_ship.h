@@ -137,7 +137,6 @@ private:
     void action_going_to_request();
     void action_away_on_request();
     void go_to_best_shipwright();
-    bool is_docked() const;
     void update_dock();
     tile2i home_berth_tile() const;
     tile2i find_shore_tile(tile2i water_tile) const;
