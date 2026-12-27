@@ -72,13 +72,13 @@
             </div>
           </dd>
           <dt>Gods</dt><dd>Osiris (1), Ra (2)</dd>
-          <dt>Time limit</dt><dd>8 years (JS <code>win_criteria.time_limit</code>)</dd>
-          <dt>Next</dt><dd>40 Seti in the Valley (<code>next_mission: 40</code>)</dd>
+          <dt>Time limit</dt><dd>8 years (<code>m.goals.time_limit</code>)</dd>
+          <dt>Next</dt><dd>40 Seti in the Valley (<code>next_mission = 40</code>)</dd>
         </dl>
       </div>
 
       <div class="deviation-note">
-        <strong>Status:</strong> JS redefine (dump 2026-07-28) — <code>map_file</code> terrain; <code>hide_pak_cities/routes/objects</code> + <code>events[]</code>.
+        <strong>Status:</strong> own empire map and event list (dump 2026-07-28) — <code>map_file</code> terrain; <code>m.cities</code>, <code>m.routes</code>, <code>m.ornaments</code>, <code>t.scenario_events</code>.
         <br /><strong>Monuments:</strong> goal <strong>22</strong> (pak first=34 Medium Royal Tomb, weight 12 → <code>trunc(6.32·√12+0.5)=22</code>).
         <br /><strong>Deviations:</strong> Culture/prosperity off (pak).
         <br /><strong>Topo:</strong> linear VK 38→39→40→<code>-1</code>.
@@ -102,7 +102,7 @@
         <details open>
           <summary>Mission script</summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/mission/m_039_valley_tut.js</span></p>
+            <p><span class="file-ref">src/scripts/das/missions/m_039_valley_tut.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
             <p><span class="file-ref">data/maps/m_039_valley_tut.map</span></p>
             <p>start_message <code>message_mission_tutankhamun_valley</code> (id 448); alt <code>_2</code> 463.</p>
             <p>Dump: <span class="file-ref">tmp/mission39_pak.txt</span></p>
