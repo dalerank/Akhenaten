@@ -8,6 +8,7 @@
 #include "figure/figure.h"
 #include "game/undo.h"
 #include "game/game_events.h"
+#include "grid/building.h"
 #include "grid/building_tiles.h"
 #include "grid/terrain.h"
 #include "grid/image.h"
@@ -17,14 +18,8 @@
 
 #include <limits>
 #include "js/js_register.h"
-#include "game/game_pool.h"
 
 BUILDING_RUNTIME_DATA_IMPL(building_temple_complex)
-
-building_temple_complex::decoraive_tiles_pool_t &building_temple_complex::get_decorative_tiles_pool() {
-    static decoraive_tiles_pool_t _inst;
-    return _inst;
-}
 
 tile2i building_part_offset(int orientation, int size) {
     tile2i offset = { 0, 0 };
@@ -179,9 +174,7 @@ building_temple_complex::area_t building_temple_complex::decor_area(tile2i main_
     return {main_tile, {0, 0}};
 }
 
-void building_temple_complex::map_add_tiles(e_building_type type, tile2i north_tile, int orientation, building_temple_complex::decoraive_tiles_t& tiles_list) {
-    tiles_list.clear();
-
+void building_temple_complex::map_add_tiles(e_building_type type, tile2i north_tile, int orientation) {
     const auto& anims = building_static_params::get(type).animations;
     int flooring_image_id = anims["tiles_0"].first_img();
     int statue1_image_id = anims["statue_1"].first_img();
@@ -258,7 +251,6 @@ void building_temple_complex::map_add_tiles(e_building_type type, tile2i north_t
                 int image_id = TEMPLE_COMPLEX_SCHEME[row][column];
                 if (image_id != EMPTY______) {
                     map_image_set(current_tile, image_id);
-                    tiles_list.push_back(current_tile.grid_offset());
                 }
             }
         }
@@ -281,7 +273,6 @@ void building_temple_complex::map_add_tiles(e_building_type type, tile2i north_t
                 int image_id = TEMPLE_COMPLEX_SCHEME[row][column];
                 if (image_id != EMPTY______) {
                     map_image_set(current_tile, image_id);
-                    tiles_list.push_back(current_tile.grid_offset());
                 }
             }
         }
@@ -310,7 +301,6 @@ void building_temple_complex::map_add_tiles(e_building_type type, tile2i north_t
                 int image_id = TEMPLE_COMPLEX_SCHEME[row][column];
                 if (image_id != EMPTY______) {
                     map_image_set(current_tile, image_id);
-                    tiles_list.push_back(current_tile.grid_offset());
                 }
             }
         }
@@ -333,7 +323,6 @@ void building_temple_complex::map_add_tiles(e_building_type type, tile2i north_t
                 int image_id = TEMPLE_COMPLEX_SCHEME[row][column];
                 if (image_id != EMPTY______) {
                     map_image_set(current_tile, image_id);
-                    tiles_list.push_back(current_tile.grid_offset());
                 }
             }
         }
@@ -350,7 +339,6 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_temple_complex_bast);
 
 void building_temple_complex::on_create(int orientation) {
     runtime_data().variant = (10 - (2 * orientation)) % 8; // ugh!
-    runtime_data().decorative_tiles = get_decorative_tiles_pool().allocate();
     city_building_stats().track_building(base, false);
 }
 
@@ -360,9 +348,7 @@ void building_temple_complex::on_post_load() {
     const bool is_active = num_workers() > 0;
     city_building_stats().track_building(base, is_active);
 
-    // save decorative tiles to runtime_data
     const int city_orientation = map_view_orientation() / 2;
-    runtime_data().decorative_tiles = get_decorative_tiles_pool().allocate();
     update_map_orientation(city_orientation);
 }
 
@@ -382,10 +368,13 @@ building *add_temple_complex_element(tile2i tile, e_building_type type, int orie
 void building_temple_complex::on_place(int orientation, int variant) {
     building_impl::on_place(orientation, variant);
 
-    auto& decorative_tiles = *runtime_data().decorative_tiles;
-    map_add_tiles(type(), tile(), orientation, decorative_tiles);
-    for (int grid_offset : decorative_tiles) {
-        map_building_tiles_add(id(), tile2i(grid_offset), 1, map_image_at(grid_offset), TERRAIN_BUILDING);
+    map_add_tiles(type(), tile(), orientation);
+    area_t site = decor_area(tile(), orientation);
+    for (int dy = 0; dy < site.size.y; dy++) {
+        for (int dx = 0; dx < site.size.x; dx++) {
+            const tile2i t = site.origin.shifted(dx, dy);
+            map_building_tiles_add(id(), t, 1, map_image_at(t), TERRAIN_BUILDING);
+        }
     }
 
     tile2i offset = building_part_offset(orientation, 3);
@@ -393,7 +382,6 @@ void building_temple_complex::on_place(int orientation, int variant) {
     building *altar = add_temple_complex_element(tile().shifted(offset), base_params().allowed_altar.front(), orientation, &base);
     building *oracle = add_temple_complex_element(tile().shifted(offset * 2), base_params().allowed_oracle.front(), orientation, altar);
 
-    // save decorative tiles to runtime_data
     update_map_orientation(orientation);
 }
 
@@ -458,7 +446,7 @@ void building_temple_complex::update_map_orientation(int orientation) {
 
     // first, add the base tiles
     orientation = (5 - (runtime_data().variant / 2)) % 4;
-    map_add_tiles(type(), tile(), orientation, *runtime_data().decorative_tiles);
+    map_add_tiles(type(), tile(), orientation);
 
     // Altar and oracle are Akhenaten-specific sub-buildings created in on_place().
     // Missions/saves authored without them (e.g. original Pharaoh mission packs that
@@ -559,30 +547,28 @@ void building_temple_complex::update_count() const {
 }
 
 void building_temple_complex::on_destroy() {
-    auto &tiles = *runtime_data().decorative_tiles;
-    if (is_main() && !tiles.empty()) {
-        // Per-tile reset matches what map_building_tiles_remove() does for a
-        // building's footprint � without it the decorative sprites stay drawn
-        // and the cursor-to-building grid keeps stale ids on those tiles.
-        for (auto &t : tiles) {
-            map_building_tile_clear_at(t, /*building_type*/ 0);
-        }
-
-        tile2i first(tiles[0]);
-        int xmin = first.x(), xmax = xmin;
-        int ymin = first.y(), ymax = ymin;
-        for (auto &t : tiles) {
-            tile2i tp(t);
-            xmin = std::min(xmin, tp.x());
-            xmax = std::max(xmax, tp.x());
-            ymin = std::min(ymin, tp.y());
-            ymax = std::max(ymax, tp.y());
-        }
-        map_tiles_update_region_empty_land(true,
-            tile2i(xmin - 2, ymin - 2),
-            tile2i(xmax + 2, ymax + 2));
+    if (!is_main()) {
+        return;
     }
 
-    get_decorative_tiles_pool().destroy(runtime_data().decorative_tiles);
-    runtime_data().decorative_tiles = nullptr;
+    area_t site = decor_area(tile(), (5 - (runtime_data().variant / 2)) % 4);
+    const tile2i main_end = tile().shifted(size() - 1, size() - 1);
+    bool cleared = false;
+    for (int dy = 0; dy < site.size.y; dy++) {
+        for (int dx = 0; dx < site.size.x; dx++) {
+            const tile2i t = site.origin.shifted(dx, dy);
+            const bool main_part
+              = t.x() >= tile().x() && t.y() >= tile().y() && t.x() <= main_end.x() && t.y() <= main_end.y();
+            if (main_part || map_building_at(t) != id()) {
+                continue;
+            }
+            map_building_tile_clear_at(t.grid_offset(), 0);
+            cleared = true;
+        }
+    }
+
+    if (cleared) {
+        map_tiles_update_region_empty_land(true, site.origin.shifted(-2, -2),
+          site.origin.shifted(site.size.x + 1, site.size.y + 1));
+    }
 }

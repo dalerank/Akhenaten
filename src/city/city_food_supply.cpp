@@ -1,5 +1,6 @@
 #include "city/city_food_supply.h"
 #include "city/buildings.h"
+#include "game/game_events.h"
 #include "game/simulation.h"
 #include "core/app_module.h"
 #include "das/das_vm.h"

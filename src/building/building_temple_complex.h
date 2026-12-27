@@ -3,7 +3,6 @@
 #include "building/building.h"
 #include "core/svector.h"
 #include "core/point.h"
-#include "game/game_pool.h"
 #include "game/gods.h"
 
 enum e_temple_compex_upgrade : uint8_t {
@@ -12,10 +11,6 @@ enum e_temple_compex_upgrade : uint8_t {
 };
 
 class building_temple_complex : public building_impl {
-    using decoraive_tiles_t = svector<int, 128>;
-    using decoraive_tiles_pool_t
-      = mission_permanent_memory_pool<building_temple_complex::decoraive_tiles_t, 2 * MAX_GODS>;
-
 public:
     using inherited = building_impl;
 
@@ -39,8 +34,6 @@ public:
     struct runtime_data_t {
         uint8_t variant;
         uint8_t temple_complex_upgrades;
-        // tiles around the complex that are covered by statues, floor tiles, etc.
-        decoraive_tiles_t* decorative_tiles = nullptr;
     } BUILDING_RUNTIME_DATA_T;
 
     virtual void on_create(int orientation) override;
@@ -64,9 +57,7 @@ public:
         vec2i size;
     };
     static area_t decor_area(tile2i main_tile, int orientation);
-    void map_add_tiles(e_building_type type, tile2i north_tile, int orientation, building_temple_complex::decoraive_tiles_t &tiles_list);
-
-    decoraive_tiles_pool_t &get_decorative_tiles_pool();
+    void map_add_tiles(e_building_type type, tile2i north_tile, int orientation);
 
     static void map_tiles_add_temple_complex_parts(building *b);
     static int get_temple_complex_part_image(e_building_type type, int part, int orientation, int level);
