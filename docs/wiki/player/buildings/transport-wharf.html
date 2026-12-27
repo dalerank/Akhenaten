@@ -230,20 +230,20 @@
           <summary>Building config — <code>src/scripts/das/buildings/wharves.das</code></summary>
           <div class="details-body">
             <p><code>TransportWharf</code> in <span class="file-ref">src/scripts/das/buildings/wharves.das</span>; <code>MilitaryWharf</code> holds what it shares with the warship wharf, <span class="file-ref">src/scripts/das/buildings/waterside.das</span> what every shoreline building shares.</p>
-            <pre><code><span class="kw">function</span> <span class="fn">config</span>(var p : building_static_params) {
+            <pre><code><span class="kw">function</span> <span class="fn">config</span>(<span class="kw">var</span> p : building_static_params) {
     self.military_wharf_config(p)  <span class="cmt">// labor, coverage, risks</span>
-    <span class="kw">with</span> (p) {
-        animations.preview = Anim(pack = Pack.terrain, id = <span class="num">17</span>)
-        animations.base = Anim(pack = Pack.terrain, id = <span class="num">17</span>)
-        meta.text_id = <span class="num">174</span>
-        meta.help_link = <span class="str">"message_building_transport_wharf"</span>
+    p {
         building_size = <span class="num">2</span>
-        cost.set(<span class="num">40</span>, <span class="num">70</span>, <span class="num">100</span>, <span class="num">150</span>, <span class="num">300</span>)
-        desirability.value.set(<span class="num">-8</span>)
-        desirability.step.set(<span class="num">2</span>)
-        desirability.step_size.set(<span class="num">2</span>)
-        desirability.radius.set(<span class="num">4</span>)
-        laborers.set(<span class="num">5</span>)
+        cost = (<span class="num">40</span>, <span class="num">70</span>, <span class="num">100</span>, <span class="num">150</span>, <span class="num">300</span>)
+        laborers = <span class="num">5</span>
+
+        meta { text_id = <span class="num">174</span>; help_link = <span class="str">"message_building_transport_wharf"</span> }
+        desirability { value = <span class="num">-8</span>; step = <span class="num">2</span>; step_size = <span class="num">2</span>; radius = <span class="num">4</span> }
+
+        animations {
+            Anim preview { pack = Pack.terrain; id = <span class="num">17</span> }
+            Anim base { pack = Pack.terrain; id = <span class="num">17</span> }
+        }
     }
 }</code></pre>
             <p><code>highlight_waypoints</code> paints both water-access tiles green.</p>

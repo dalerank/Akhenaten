@@ -332,25 +332,33 @@
             <pre><code>[building(type=work_camp)]
 struct WorkCamp : BuildingBase {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 77)
-            animations.base = Anim(pack = Pack.general, id = 77)
-            animations.work = Anim(pos = int2(25, -12), pack = Pack.general, id = 77, offset = 1, max_frames = 19, can_reverse = true, duration = 3)
-            animations.minimap = Anim(pack = Pack.general, id = 149, offset = 160)
-            labor_category = LaborCategory.industry_commerce
-            meta.text_id = 179
-            meta.help_link = "message_work_camp_history"
-            info_sound = "Wavs/eng_r.wav"
+        p {
             building_size = 2
-            cost.set(12, 20, 40, 80, 120)
-            desirability.value.set(-3)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(3)
-            laborers.set(20)
-            fire_risk.set(4)
-            damage_risk.set(2)
-            flags.keeps_visitor_paths = true
+            cost = (12, 20, 40, 80, 120)
+            laborers = 20
+            fire_risk = 4
+            damage_risk = 2
+            labor_category = LaborCategory.industry_commerce
+            info_sound = "Wavs/eng_r.wav"
+
+            meta { text_id = 179; help_link = "message_work_camp_history" }
+            flags { keeps_visitor_paths = true }
+            desirability { value = -3; step = 1; step_size = 1; radius = 3 }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 77 }
+                Anim base { pack = Pack.general; id = 77 }
+                Anim work {
+                    pos = (25, -12)
+                    pack = Pack.general
+                    id = 77
+                    offset = 1
+                    max_frames = 19
+                    can_reverse = true
+                    duration = 3
+                }
+                Anim minimap { pack = Pack.general; id = 149; offset = 160 }
+            }
         }
     }
 }</code></pre>

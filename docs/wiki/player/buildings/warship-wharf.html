@@ -225,14 +225,20 @@
           <summary>Building config — <code>src/scripts/das/buildings/wharves.das</code></summary>
           <div class="details-body">
             <p><code>WarshipWharf</code> in <span class="file-ref">src/scripts/das/buildings/wharves.das</span>; <code>MilitaryWharf</code> holds what it shares with the transport wharf.</p>
-            <pre><code><span class="kw">function</span> <span class="fn">config</span>(var p : building_static_params) {
+            <pre><code><span class="kw">function</span> <span class="fn">config</span>(<span class="kw">var</span> p : building_static_params) {
     self.military_wharf_config(p)
-    <span class="kw">with</span> (p) {
-        meta.text_id = <span class="num">175</span>
-        meta.help_link = <span class="str">"message_building_warship_wharf"</span>
+    p {
         building_size = <span class="num">3</span>
-        cost.set(<span class="num">120</span>, <span class="num">150</span>, <span class="num">200</span>, <span class="num">300</span>, <span class="num">400</span>)
-        laborers.set(<span class="num">15</span>)
+        cost = (<span class="num">120</span>, <span class="num">150</span>, <span class="num">200</span>, <span class="num">300</span>, <span class="num">400</span>)
+        laborers = <span class="num">15</span>
+
+        meta { text_id = <span class="num">175</span>; help_link = <span class="str">"message_building_warship_wharf"</span> }
+        desirability { value = <span class="num">-4</span>; step = <span class="num">1</span>; step_size = <span class="num">1</span>; radius = <span class="num">4</span> }
+
+        animations {
+            Anim preview { pack = Pack.terrain; id = <span class="num">28</span> }
+            Anim base { pack = Pack.terrain; id = <span class="num">28</span> }
+        }
     }
 }
 <span class="cmt">// can_place / finalize_check refuse when count &gt;= settings.max_warship_wharves (6)</span></code></pre>
