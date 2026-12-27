@@ -1502,6 +1502,7 @@ namespace das {
         if ( !tuple->recordNames.empty() || count<2 || count>4 ) return value;
         auto vec = yyextra->g_Program->makeCall(tuple->at, "int" + to_string(count));
         vec->arguments = tuple->values;
+        vec->bracketVector = true;
         return vec;
     }
 

@@ -2697,6 +2697,7 @@ namespace das {
         cexpr->atEnclosure = atEnclosure;
         cexpr->name = name;
         cexpr->pipedCallArgument = pipedCallArgument;
+        cexpr->bracketVector = bracketVector;
         for ( auto & arg : arguments ) {
             cexpr->arguments.push_back(arg->clone());
         }

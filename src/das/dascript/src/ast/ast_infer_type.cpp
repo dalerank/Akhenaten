@@ -6232,6 +6232,16 @@ namespace das {
                 func->notInferred();
             return Visitor::visit(expr);
         }
+        if (expr->bracketVector) {
+            expr->bracketVector = false;
+            for (auto &arg : expr->arguments) {
+                if (arg->type && (arg->type->baseType == Type::tFloat || arg->type->baseType == Type::tDouble)) {
+                    expr->name = "float" + to_string(expr->arguments.size());
+                    reportAstChanged();
+                    break;
+                }
+            }
+        }
         if (!expr->func && !expr->arguments.empty()) {
             if (auto aliasT = findAlias(expr->name)) {
                 if (aliasT->isVariant()) {

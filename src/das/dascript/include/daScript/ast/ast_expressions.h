@@ -397,6 +397,7 @@ namespace das
         vector<ExpressionPtr>   arguments;
         bool                    argumentsFailedToInfer = false;
         bool                    pipedCallArgument = false;      // last argument was attached via trailing pipe
+        bool                    bracketVector = false;          // (a, b) in a data block: intN, floatN once an argument is a float
         TypeDeclPtr             aliasSubstitution = nullptr;  // only used during infer
         LineInfo                atEnclosure;
     };

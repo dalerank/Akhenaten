@@ -55,8 +55,9 @@ Syntax:
   is `ui.pos = int2(10, 20)`, `ui.add("panel", InnerPanel(size = int2(27, 6)))` and
   `ui.add("line_{i}", Text(text = "a", wrap = px(21), parent = "panel"))`. A nested element gets the name of the outer one
   in its field `parent`, unless it sets that field. The fields of an element go before its children. A field value
-  `(a, b)` of two to four values is `int2` .. `int4`. Other statements (`for`, `if`, `let`, calls) work inside as usual;
-  `name = value` directly in a block or an element is always a field, never a variable.
+  `(a, b)` of two to four values is `int2` .. `int4`, or `float2` .. `float4` when any of the values is a float. Other
+  statements (`for`, `if`, `let`, calls) work inside as usual; `name = value` directly in a block or an element is always a
+  field, never a variable.
 
   A block inside a block is the field (or the property) of that name of the outer target. A method call directly in a
   block sees the names of the target like in `with`, so rows of a table are calls:
