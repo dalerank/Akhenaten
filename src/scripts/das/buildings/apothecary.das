@@ -13,28 +13,28 @@ let settings = Config()
 [building(type=apothecary)]
 struct Apothecary : AnimatedServiceBuilding {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 68)
-            animations.base = Anim(pack = Pack.general, id = 68)
-            animations.work = Anim(pos = int2(25, -35), pack = Pack.general, id = 68, offset = 1, max_frames = 11)
+        p {
+            building_size = 1
+            cost = (6, 24, 30, 36, 45)
+            laborers = 5
+            fire_risk = (4, 17, 20, 24, 30)
+            damage_risk = 0
             labor_category = LaborCategory.water_health
             overlay = Overlay.apothecary
             city_sound = "apothecary"
             min_houses_coverage = 50
             max_serve_clients = 100
-            meta.text_id = 81
-            meta.help_link = "message_building_apothecary"
             info_sound = "Wavs/apothecary.wav"
-            building_size = 1
-            cost.set(6, 24, 30, 36, 45)
-            desirability.value.set(1)
-            desirability.step.set(1)
-            desirability.step_size.set(-1)
-            desirability.radius.set(1)
-            laborers.set(5)
-            fire_risk.set(4, 17, 20, 24, 30)
-            damage_risk.set(0)
-            flags.draw_normal_anim = true
+
+            meta { text_id = 81; help_link = "message_building_apothecary" }
+            flags { draw_normal_anim = true }
+            desirability { value = 1; step = 1; step_size = -1; radius = 1 }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 68 }
+                Anim base { pack = Pack.general; id = 68 }
+                Anim work { pos = (25, -35); pack = Pack.general; id = 68; offset = 1; max_frames = 11 }
+            }
         }
     }
 

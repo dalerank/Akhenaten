@@ -14,29 +14,56 @@ let settings = Config()
 [building(type=zoo)]
 struct Zoo : ServiceBuilding {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.expansion, id = 6)
-            animations.base = Anim(pack = Pack.expansion, id = 6)
-            animations.work = Anim(pack = Pack.expansion, id = 6, offset = 1, max_frames = 19, duration = 3, can_reverse = true)
-            overlay_anims.gamemeat = OverlayAnim(pos = int2(90, 70), pack = Pack.general, id = 205, resource = Resource.gamemeat, stack = true, step = int2(5, -5), max_count = 8, default_active = true)
-            overlay_anims.straw = OverlayAnim(pos = int2(100, 78), pack = Pack.general, id = 206, resource = Resource.straw, stack = true, step = int2(5, -5), max_count = 8, default_active = true)
-            input.resource = Resource.gamemeat
-            input.resource_second = Resource.straw
-            meta.text_id = 308
-            meta.help_link = "message_building_zoo"
+        p {
             building_size = 6
+            cost = (500, 1500, 2000, 2200, 2600)
+            laborers = 30
+            fire_risk = (5, 5, 5, 5, 7)
+            damage_risk = (5, 5, 5, 5, 7)
             labor_category = LaborCategory.entertainment
             min_houses_coverage = 51
             city_sound = "zoo"
-            cost.set(500, 1500, 2000, 2200, 2600)
-            desirability.value.set(-6)
-            desirability.step.set(1)
-            desirability.step_size.set(2)
-            desirability.radius.set(3)
-            laborers.set(30)
-            fire_risk.set(5, 5, 5, 5, 7)
-            damage_risk.set(5, 5, 5, 5, 7)
-            flags.is_entertainment = true
+
+            meta { text_id = 308; help_link = "message_building_zoo" }
+            flags { is_entertainment = true }
+            desirability { value = -6; step = 1; step_size = 2; radius = 3 }
+            input { resource = Resource.gamemeat; resource_second = Resource.straw }
+
+            animations {
+                Anim preview { pack = Pack.expansion; id = 6 }
+                Anim base { pack = Pack.expansion; id = 6 }
+                Anim work {
+                    pack = Pack.expansion
+                    id = 6
+                    offset = 1
+                    max_frames = 19
+                    duration = 3
+                    can_reverse = true
+                }
+            }
+
+            overlay_anims {
+                OverlayAnim gamemeat {
+                    pos = (90, 70)
+                    pack = Pack.general
+                    id = 205
+                    resource = Resource.gamemeat
+                    stack = true
+                    step = (5, -5)
+                    max_count = 8
+                    default_active = true
+                }
+                OverlayAnim straw {
+                    pos = (100, 78)
+                    pack = Pack.general
+                    id = 206
+                    resource = Resource.straw
+                    stack = true
+                    step = (5, -5)
+                    max_count = 8
+                    default_active = true
+                }
+            }
         }
     }
 

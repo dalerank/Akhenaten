@@ -7,28 +7,26 @@ require ../figures/walker_actions.das
 [building(type=firehouse)]
 struct Firehouse : AnimatedServiceBuilding {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 78)
-            animations.base = Anim(pack = Pack.general, id = 78)
-            animations.work = Anim(pos = int2(25, -30), pack = Pack.general, id = 78, offset = 1, max_frames = 11)
+        p {
+            building_size = 1
+            cost = (6, 12, 25, 40, 60)
+            laborers = 6
+            fire_risk = 0
+            damage_risk = 0
             labor_category = LaborCategory.infrastructure
             overlay = Overlay.fire
             min_houses_coverage = 101
-            meta.text_id = 164
-            meta.help_link = "message_building_firehouse"
             info_sound = "Wavs/prefecture.wav"
-            building_size = 1
-            cost.set(6, 12, 25, 40, 60)
-            desirability.value.set(-2)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(2)
-            laborers.set(6)
-            fire_risk.set(0)
-            damage_risk.set(0)
-            flags.is_infrastructure = true
-            flags.keeps_visitor_paths = true
-            flags.draw_normal_anim = true
+
+            meta { text_id = 164; help_link = "message_building_firehouse" }
+            flags { is_infrastructure = true; keeps_visitor_paths = true; draw_normal_anim = true }
+            desirability { value = -2; step = 1; step_size = 1; radius = 2 }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 78 }
+                Anim base { pack = Pack.general; id = 78 }
+                Anim work { pos = (25, -30); pack = Pack.general; id = 78; offset = 1; max_frames = 11 }
+            }
         }
     }
 

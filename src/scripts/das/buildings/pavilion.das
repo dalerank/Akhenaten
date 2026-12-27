@@ -6,32 +6,38 @@ require building_config
 [building(type=pavillion)]
 struct Pavilion : BuildingBase {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.base = Anim(pack = Pack.general, id = 48)
-            animations.square = Anim(pack = Pack.general, id = 50)
-            animations.stand_sn_s = Anim(pack = Pack.general, id = 92)
-            animations.stand_sn_n = Anim(pack = Pack.general, id = 92, offset = 1)
-            animations.stand_sn_e = Anim(pack = Pack.general, id = 92, offset = 2)
-            animations.juggler = Anim(pos = int2(35, 17), pack = Pack.spr_ambient, id = 7, offset = -1, max_frames = 26, duration = 2)
-            animations.dancer = Anim(pos = int2(65, 0), pack = Pack.spr_ambient, id = 6, max_frames = 35)
-            animations.musician_sn = Anim(pos = int2(50, 0), pack = Pack.spr_ambient, id = 9, max_frames = 11)
-            animations.musician_we = Anim(pos = int2(48, 4), pack = Pack.spr_ambient, id = 10, max_frames = 11)
-            animations.booth = Anim(pack = Pack.general, id = 114)
+        p {
+            building_size = 4
+            cost = (100, 200, 300, 500, 800)
+            laborers = 20
+            fire_risk = 4
+            damage_risk = 4
             city_sound = "pavilion"
             min_houses_coverage = 100
-            meta.text_id = 74
-            meta.help_link = "message_building_pavilion"
-            building_size = 4
-            cost.set(100, 200, 300, 500, 800)
-            desirability.value.set(6)
-            desirability.step.set(1)
-            desirability.step_size.set(-1)
-            desirability.radius.set(6)
-            laborers.set(20)
-            fire_risk.set(4)
-            damage_risk.set(4)
-            flags.no_map_edge_margin = true
-            flags.is_entertainment = true
+
+            meta { text_id = 74; help_link = "message_building_pavilion" }
+            flags { no_map_edge_margin = true; is_entertainment = true }
+            desirability { value = 6; step = 1; step_size = -1; radius = 6 }
+
+            animations {
+                Anim base { pack = Pack.general; id = 48 }
+                Anim square { pack = Pack.general; id = 50 }
+                Anim stand_sn_s { pack = Pack.general; id = 92 }
+                Anim stand_sn_n { pack = Pack.general; id = 92; offset = 1 }
+                Anim stand_sn_e { pack = Pack.general; id = 92; offset = 2 }
+                Anim juggler {
+                    pos = (35, 17)
+                    pack = Pack.spr_ambient
+                    id = 7
+                    offset = -1
+                    max_frames = 26
+                    duration = 2
+                }
+                Anim dancer { pos = (65, 0); pack = Pack.spr_ambient; id = 6; max_frames = 35 }
+                Anim musician_sn { pos = (50, 0); pack = Pack.spr_ambient; id = 9; max_frames = 11 }
+                Anim musician_we { pos = (48, 4); pack = Pack.spr_ambient; id = 10; max_frames = 11 }
+                Anim booth { pack = Pack.general; id = 114 }
+            }
         }
         self.preview_config(p)
         self.place_config(p)

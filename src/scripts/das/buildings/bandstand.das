@@ -5,35 +5,48 @@ require venue
 [building(type=bandstand)]
 struct Bandstand : Venue {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.booth = Anim(pack = Pack.general, id = 114)
-            animations.square = Anim(pack = Pack.general, id = 58)
-            animations.stand_sn_s = Anim(pack = Pack.general, id = 92)
-            animations.stand_sn_n = Anim(pack = Pack.general, id = 92, offset = 1)
-            animations.stand_we_w = Anim(pack = Pack.general, id = 92, offset = 2)
-            animations.stand_we_e = Anim(pack = Pack.general, id = 92, offset = 3)
-            animations.juggler = Anim(pos = int2(35, 15), pack = Pack.spr_ambient, id = 7, max_frames = 26, duration = 2, internal_offset = true)
-            animations.musician_sn = Anim(pos = int2(-10, -36), pack = Pack.spr_ambient, id = 10, max_frames = 11, duration = 3)
-            animations.musician_we = Anim(pos = int2(30, 10), pack = Pack.spr_ambient, id = 9, max_frames = 11, duration = 3, internal_offset = true)
+        p {
+            building_size = 3
+            cost = (30, 50, 100, 150, 200)
+            laborers = 12
+            fire_risk = 4
+            damage_risk = 3
             city_sound = "bandstand"
             overlay = Overlay.bandstand
             labor_category = LaborCategory.entertainment
             min_houses_coverage = 100
             fire_proof = true
-            meta.text_id = 71
-            meta.help_link = "message_building_bandstand"
             info_sound = "Wavs/music_r.wav"
-            building_size = 3
-            cost.set(30, 50, 100, 150, 200)
-            desirability.value.set(4)
-            desirability.step.set(1)
-            desirability.step_size.set(-1)
-            desirability.radius.set(4)
-            laborers.set(12)
-            fire_risk.set(4)
-            damage_risk.set(3)
-            flags.no_map_edge_margin = true
-            flags.is_entertainment = true
+
+            meta { text_id = 71; help_link = "message_building_bandstand" }
+            flags { no_map_edge_margin = true; is_entertainment = true }
+            desirability { value = 4; step = 1; step_size = -1; radius = 4 }
+
+            animations {
+                Anim booth { pack = Pack.general; id = 114 }
+                Anim square { pack = Pack.general; id = 58 }
+                Anim stand_sn_s { pack = Pack.general; id = 92 }
+                Anim stand_sn_n { pack = Pack.general; id = 92; offset = 1 }
+                Anim stand_we_w { pack = Pack.general; id = 92; offset = 2 }
+                Anim stand_we_e { pack = Pack.general; id = 92; offset = 3 }
+                Anim juggler {
+                    pos = (35, 15)
+                    pack = Pack.spr_ambient
+                    id = 7
+                    max_frames = 26
+                    duration = 2
+                    internal_offset = true
+                }
+                Anim musician_sn { pos = (-10, -36); pack = Pack.spr_ambient; id = 10; max_frames = 11; duration = 3 }
+                Anim musician_we {
+                    pos = (30, 10)
+                    pack = Pack.spr_ambient
+                    id = 9
+                    max_frames = 11
+                    duration = 3
+                    internal_offset = true
+                }
+            }
         }
         self.place_config(p)
     }

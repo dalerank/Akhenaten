@@ -14,31 +14,39 @@ let settings = Config()
 [building(type=senet_house)]
 struct SenetHouse : Entertainment {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 17)
-            animations.base = Anim(pack = Pack.general, id = 17)
-            animations.work = Anim(pos = int2(30, -35), pack = Pack.general, id = 17, offset = 1, max_frames = 18, duration = 5)
-            overlay_anims.beer = OverlayAnim(pos = int2(65, 3), pack = Pack.general, id = 198, resource = Resource.beer, stack = true, step = int2(5, -5), max_count = 8, default_active = true)
-            input.resource = Resource.beer
-            meta.text_id = 73
-            meta.help_link = "message_building_senet_house"
+        p {
             building_size = 4
+            cost = (300, 400, 500, 700, 1000)
+            laborers = 25
+            fire_risk = 1
+            damage_risk = 1
             labor_category = LaborCategory.entertainment
             city_sound = "senet_house"
-            cost.set(300, 400, 500, 700, 1000)
-            desirability.value.set(-6)
-            desirability.step.set(1)
-            desirability.step_size.set(2)
-            desirability.radius.set(3)
-            laborers.set(25)
-            fire_risk.set(1)
-            damage_risk.set(1)
-            crime.value.set(5)
-            crime.step.set(1)
-            crime.step_size.set(1)
-            crime.radius.set(3)
-            flags.is_entertainment = true
-            flags.work_anim = true
+
+            meta { text_id = 73; help_link = "message_building_senet_house" }
+            flags { is_entertainment = true; work_anim = true }
+            desirability { value = -6; step = 1; step_size = 2; radius = 3 }
+            crime { value = 5; step = 1; step_size = 1; radius = 3 }
+            input { resource = Resource.beer }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 17 }
+                Anim base { pack = Pack.general; id = 17 }
+                Anim work { pos = (30, -35); pack = Pack.general; id = 17; offset = 1; max_frames = 18; duration = 5 }
+            }
+
+            overlay_anims {
+                OverlayAnim beer {
+                    pos = (65, 3)
+                    pack = Pack.general
+                    id = 198
+                    resource = Resource.beer
+                    stack = true
+                    step = (5, -5)
+                    max_count = 8
+                    default_active = true
+                }
+            }
         }
     }
 

@@ -20,29 +20,28 @@ struct Dentist : ServiceBuilding {
     d : DentistData?
 
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 67)
-            animations.base = Anim(pack = Pack.general, id = 67)
-            animations.work = Anim(pack = Pack.general, id = 67, offset = 1, max_frames = 12)
+        p {
+            building_size = 1
+            cost = (10, 40, 50, 60, 75)
+            laborers = 2
+            fire_risk = (4, 15, 20, 24, 30)
+            damage_risk = 0
             labor_category = LaborCategory.water_health
             overlay = Overlay.dentist
             city_sound = "dentist"
             min_houses_coverage = 50
             max_serve_clients = 1000
-            meta.text_id = 84
-            meta.help_link = "message_building_dentist"
             info_sound = "Wavs/DOCTOR.WAV"
-            building_size = 1
-            cost.set(10, 40, 50, 60, 75)
-            desirability.value.set(2)
-            desirability.step.set(1)
-            desirability.step_size.set(-1)
-            desirability.radius.set(2)
-            laborers.set(2)
-            fire_risk.set(4, 15, 20, 24, 30)
-            damage_risk.set(0)
-            flags.draw_normal_anim = true
-            flags.work_anim = true
+
+            meta { text_id = 84; help_link = "message_building_dentist" }
+            flags { draw_normal_anim = true; work_anim = true }
+            desirability { value = 2; step = 1; step_size = -1; radius = 2 }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 67 }
+                Anim base { pack = Pack.general; id = 67 }
+                Anim work { pack = Pack.general; id = 67; offset = 1; max_frames = 12 }
+            }
         }
     }
 

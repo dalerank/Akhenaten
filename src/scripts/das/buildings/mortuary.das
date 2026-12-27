@@ -26,30 +26,42 @@ struct Mortuary : ServiceBuilding {
     d : MortuaryData?
 
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 175)
-            animations.base = Anim(pack = Pack.general, id = 175)
-            animations.work = Anim(pos = int2(35, -20), pack = Pack.general, id = 175, offset = 1, max_frames = 12, duration = 4)
-            overlay_anims.linen = OverlayAnim(pos = int2(45, 3), pack = Pack.general, id = 206, resource = Resource.linen, stack = true, step = int2(5, -5), max_count = 8, default_active = true)
-            input.resource = Resource.linen
+        p {
+            building_size = 2
+            cost = (20, 80, 100, 120, 150)
+            laborers = 8
+            fire_risk = (4, 17, 20, 24, 30)
+            damage_risk = 0
             labor_category = LaborCategory.water_health
             overlay = Overlay.mortuary
             city_sound = "mortuary"
             min_houses_coverage = 50
             max_serve_clients = 1000
-            meta.text_id = 82
-            meta.help_link = "message_building_mortuary"
             info_sound = "Wavs/EMBALM.WAV"
-            building_size = 2
-            cost.set(20, 80, 100, 120, 150)
-            desirability.value.set(-3)
-            desirability.step.set(2)
-            desirability.step_size.set(1)
-            desirability.radius.set(2)
-            laborers.set(8)
-            fire_risk.set(4, 17, 20, 24, 30)
-            damage_risk.set(0)
-            flags.work_anim = true
+
+            meta { text_id = 82; help_link = "message_building_mortuary" }
+            flags { work_anim = true }
+            desirability { value = -3; step = 2; step_size = 1; radius = 2 }
+            input { resource = Resource.linen }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 175 }
+                Anim base { pack = Pack.general; id = 175 }
+                Anim work { pos = (35, -20); pack = Pack.general; id = 175; offset = 1; max_frames = 12; duration = 4 }
+            }
+
+            overlay_anims {
+                OverlayAnim linen {
+                    pos = (45, 3)
+                    pack = Pack.general
+                    id = 206
+                    resource = Resource.linen
+                    stack = true
+                    step = (5, -5)
+                    max_count = 8
+                    default_active = true
+                }
+            }
         }
     }
 

@@ -7,31 +7,27 @@ require ../figures/walker_actions.das
 [building(type=courthouse)]
 struct Courthouse : AnimatedServiceBuilding {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 62)
-            animations.base = Anim(pack = Pack.general, id = 62)
-            animations.work = Anim(pos = int2(80, -80), pack = Pack.general, id = 62, offset = 1, max_frames = 11)
+        p {
+            building_size = 3
+            cost = (30, 50, 100, 200, 400)
+            laborers = 10
+            fire_risk = 0
+            damage_risk = 1
             labor_category = LaborCategory.infrastructure
             overlay = Overlay.couthouse
             min_houses_coverage = 100
-            meta.text_id = 176
-            meta.help_link = "message_building_courthouse"
             info_sound = "Wavs/forum.WAV"
-            building_size = 3
-            cost.set(30, 50, 100, 200, 400)
-            desirability.value.set(8)
-            desirability.step.set(2)
-            desirability.step_size.set(-2)
-            desirability.radius.set(3)
-            crime.value.set(-5)
-            crime.step.set(1)
-            crime.step_size.set(-1)
-            crime.radius.set(4)
-            laborers.set(10)
-            fire_risk.set(0)
-            damage_risk.set(1)
-            flags.is_administration = true
-            flags.draw_normal_anim = true
+
+            meta { text_id = 176; help_link = "message_building_courthouse" }
+            flags { is_administration = true; draw_normal_anim = true }
+            desirability { value = 8; step = 2; step_size = -2; radius = 3 }
+            crime { value = -5; step = 1; step_size = -1; radius = 4 }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 62 }
+                Anim base { pack = Pack.general; id = 62 }
+                Anim work { pos = (80, -80); pack = Pack.general; id = 62; offset = 1; max_frames = 11 }
+            }
         }
     }
 

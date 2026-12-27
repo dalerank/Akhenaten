@@ -6,25 +6,25 @@ require building_config
 [building(type=academy)]
 struct Academy : ServiceBuilding {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 44)
-            animations.base = Anim(pack = Pack.general, id = 44)
-            animations.work = Anim(pos = int2(36, -4), pack = Pack.general, id = 44, offset = 1, max_frames = 18)
+        p {
+            building_size = 2
+            cost = (200, 250, 300, 400, 500)
+            laborers = 20
+            fire_risk = 4
+            damage_risk = 1
             labor_category = LaborCategory.education
             overlay = Overlay.education
             min_houses_coverage = 50
             max_service = 100
-            building_size = 2
-            cost.set(200, 250, 300, 400, 500)
-            desirability.value.set(-3)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(3)
-            laborers.set(20)
-            fire_risk.set(4)
-            damage_risk.set(1)
-            flags.draw_normal_anim = true
-            flags.work_anim = true
+
+            flags { draw_normal_anim = true; work_anim = true }
+            desirability { value = -3; step = 1; step_size = 1; radius = 3 }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 44 }
+                Anim base { pack = Pack.general; id = 44 }
+                Anim work { pos = (36, -4); pack = Pack.general; id = 44; offset = 1; max_frames = 18 }
+            }
         }
     }
 

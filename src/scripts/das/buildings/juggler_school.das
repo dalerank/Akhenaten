@@ -12,28 +12,26 @@ let settings = Config()
 [building(type=juggler_school)]
 struct JugglerSchool : ServiceBuilding {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 46)
-            animations.base = Anim(pack = Pack.general, id = 46)
-            animations.work = Anim(pos = int2(33, -38), pack = Pack.general, id = 46, offset = 1, max_frames = 14, duration = 3)
-            meta.text_id = 77
-            meta.help_link = "message_building_trading_centers"
+        p {
+            building_size = 2
+            cost = (10, 20, 50, 100, 200)
+            laborers = 5
+            fire_risk = 4
+            damage_risk = 2
             info_sound = "Wavs/juggler_school.wav"
             overlay = Overlay.booth
             city_sound = "juggler_school"
-            building_size = 2
             min_houses_coverage = 50
-            cost.set(10, 20, 50, 100, 200)
-            desirability.value.set(-3)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(3)
-            laborers.set(5)
-            fire_risk.set(4)
-            damage_risk.set(2)
-            flags.is_entertainment = true
-            flags.draw_normal_anim = true
-            flags.work_anim = true
+
+            meta { text_id = 77; help_link = "message_building_trading_centers" }
+            flags { is_entertainment = true; draw_normal_anim = true; work_anim = true }
+            desirability { value = -3; step = 1; step_size = 1; radius = 3 }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 46 }
+                Anim base { pack = Pack.general; id = 46 }
+                Anim work { pos = (33, -38); pack = Pack.general; id = 46; offset = 1; max_frames = 14; duration = 3 }
+            }
         }
     }
 

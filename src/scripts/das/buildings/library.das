@@ -14,28 +14,28 @@ let settings = Config()
 [building(type=library)]
 struct Library : PapyrusSchool {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 43)
-            animations.base = Anim(pack = Pack.general, id = 43)
-            animations.work = Anim(pos = int2(48, -20), pack = Pack.general, id = 43, offset = 1, max_frames = 12, duration = 8)
-            input.resource = Resource.papyrus
+        p {
+            building_size = 3
+            cost = (90, 360, 450, 540, 675)
+            laborers = 30
+            fire_risk = (6, 25, 30, 36, 45)
+            damage_risk = (1, 3, 5, 6, 7)
             labor_category = LaborCategory.education
             overlay = Overlay.library
             min_houses_coverage = 50
             max_service = 800
             max_storage_amount = 500
-            meta.text_id = 87
-            meta.help_link = "message_building_library"
-            building_size = 3
-            cost.set(90, 360, 450, 540, 675)
-            desirability.value.set(8)
-            desirability.step.set(2)
-            desirability.step_size.set(-2)
-            desirability.radius.set(6)
-            laborers.set(30)
-            fire_risk.set(6, 25, 30, 36, 45)
-            damage_risk.set(1, 3, 5, 6, 7)
-            flags.draw_normal_anim = true
+
+            meta { text_id = 87; help_link = "message_building_library" }
+            flags { draw_normal_anim = true }
+            desirability { value = 8; step = 2; step_size = -2; radius = 6 }
+            input { resource = Resource.papyrus }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 43 }
+                Anim base { pack = Pack.general; id = 43 }
+                Anim work { pos = (48, -20); pack = Pack.general; id = 43; offset = 1; max_frames = 12; duration = 8 }
+            }
         }
     }
 

@@ -6,23 +6,22 @@ require building_config
 [building(type=festival_square)]
 struct FestivalSquare : BuildingBase {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.base = Anim(pack = Pack.general, id = 49)
-            animations.square = Anim(pack = Pack.general, id = 49)
+        p {
             building_size = 5
-            meta.text_id = 188
-            meta.help_link = "message_building_festival_square"
+            cost = (100, 250, 500, 1000, 1500)
             info_sound = "Wavs/prefecture.wav"
             fire_proof = true
             damage_proof = true
-            planner_update_rule.unique_building = true
-            cost.set(100, 250, 500, 1000, 1500)
-            desirability.value.set(16)
-            desirability.step.set(2)
-            desirability.step_size.set(-3)
-            desirability.radius.set(5)
-            flags.no_map_edge_margin = true
-            flags.is_religion = true
+
+            meta { text_id = 188; help_link = "message_building_festival_square" }
+            flags { no_map_edge_margin = true; is_religion = true }
+            desirability { value = 16; step = 2; step_size = -3; radius = 5 }
+            planner_update_rule { unique_building = true }
+
+            animations {
+                Anim base { pack = Pack.general; id = 49 }
+                Anim square { pack = Pack.general; id = 49 }
+            }
         }
     }
 

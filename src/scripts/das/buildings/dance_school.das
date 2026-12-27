@@ -17,28 +17,33 @@ function percentage(value, total : int) : int {
 [building(type=dance_school)]
 struct DanceSchool : Entertainment {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 52)
-            animations.base = Anim(pack = Pack.general, id = 52)
-            animations.work = Anim(pos = int2(104, 0), pack = Pack.spr_ambient, id = 6, max_frames = 35, duration = 2, internal_offset = true)
+        p {
+            building_size = 4
+            cost = (30, 50, 100, 150, 200)
+            laborers = 10
+            fire_risk = 4
+            damage_risk = 2
             city_sound = "dance_school"
             overlay = Overlay.entertainment
             min_houses_coverage = 50
-            building_size = 4
-            meta.text_id = 76
-            meta.help_link = "message_building_trading_centers"
             info_sound = "Wavs/dance_school.wav"
-            cost.set(30, 50, 100, 150, 200)
-            desirability.value.set(-3)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(3)
-            laborers.set(10)
-            fire_risk.set(4)
-            damage_risk.set(2)
-            flags.is_entertainment = true
-            flags.draw_normal_anim = true
-            flags.work_anim = true
+
+            meta { text_id = 76; help_link = "message_building_trading_centers" }
+            flags { is_entertainment = true; draw_normal_anim = true; work_anim = true }
+            desirability { value = -3; step = 1; step_size = 1; radius = 3 }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 52 }
+                Anim base { pack = Pack.general; id = 52 }
+                Anim work {
+                    pos = (104, 0)
+                    pack = Pack.spr_ambient
+                    id = 6
+                    max_frames = 35
+                    duration = 2
+                    internal_offset = true
+                }
+            }
         }
     }
 

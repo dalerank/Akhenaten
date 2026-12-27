@@ -21,27 +21,39 @@ struct PoliceStation : AnimatedServiceBuilding {
     d : PoliceData?
 
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 64)
-            animations.base = Anim(pack = Pack.general, id = 64)
-            animations.work = Anim(pos = int2(20, -40), pack = Pack.general, id = 64, offset = 1, max_frames = 12)
-            overlay_anims.weapons = OverlayAnim(pos = int2(20, -20), pack = Pack.general, id = 99, offset = 12, resource = Resource.weapons, stack = true, max_count = 1, default_active = true)
+        p {
+            building_size = 1
+            cost = (6, 24, 30, 36, 45)
+            laborers = 6
+            fire_risk = (2, 8, 10, 12, 15)
+            damage_risk = 0
             labor_category = LaborCategory.infrastructure
             overlay = Overlay.crime
             city_sound = "police"
             min_houses_coverage = 100
-            meta.text_id = 88
-            meta.help_link = "message_building_police_station"
-            building_size = 1
-            cost.set(6, 24, 30, 36, 45)
-            desirability.value.set(-2)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(2)
-            laborers.set(6)
-            fire_risk.set(2, 8, 10, 12, 15)
-            damage_risk.set(0)
-            flags.is_infrastructure = true
+
+            meta { text_id = 88; help_link = "message_building_police_station" }
+            flags { is_infrastructure = true }
+            desirability { value = -2; step = 1; step_size = 1; radius = 2 }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 64 }
+                Anim base { pack = Pack.general; id = 64 }
+                Anim work { pos = (20, -40); pack = Pack.general; id = 64; offset = 1; max_frames = 12 }
+            }
+
+            overlay_anims {
+                OverlayAnim weapons {
+                    pos = (20, -20)
+                    pack = Pack.general
+                    id = 99
+                    offset = 12
+                    resource = Resource.weapons
+                    stack = true
+                    max_count = 1
+                    default_active = true
+                }
+            }
         }
     }
 
