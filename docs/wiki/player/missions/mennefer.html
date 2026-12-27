@@ -349,20 +349,20 @@
         <p style="color:var(--text-muted);font-size:0.85rem">Paths relative to repository root. Full empire redefine like Timna/Behdet.</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/mission/m_004_mennefer.js</code></summary>
+          <summary>Mission script — <code>src/scripts/das/missions/m_004_mennefer.das</code></summary>
           <div class="details-body">
-            <p>Imported by <span class="file-ref">src/scripts/missions.js</span>. <code>hide_pak_cities</code> / <code>hide_pak_routes</code> / <code>hide_pak_objects</code>, <code>map_background</code> empire id 1.</p>
-            <pre><code><span class="kw">win_criteria</span> {
-  <span class="kw">population</span> <span class="num">1500</span> · <span class="kw">culture</span> <span class="num">15</span> · <span class="kw">prosperity</span> <span class="num">20</span>
-  <span class="kw">monuments</span> <span class="num">9</span> · <span class="kw">kingdom</span> <span class="num">40</span>
-}
+            <p>Shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. The method <code>empire</code> gives the whole empire map (its cities replace those of the original file), empire id 1 (<code>t.empire_map</code>).</p>
+            <pre><code>m.goals.population = <span class="num">1500</span>
+m.goals.culture = <span class="num">15</span>
+m.goals.prosperity = <span class="num">20</span>
+m.goals.monuments = <span class="num">9</span>
+m.goals.kingdom = <span class="num">40</span>
+m.goals.housing_level = <span class="num">10</span>
 <span class="cmt">// Trade: Perwadjyt r1 land 300 · Nekhen r4 land 550</span>
 <span class="cmt">// Display: Nubt, Thinis · empire starts off until papyrus milestone</span>
-<span class="kw">vars</span> {
-  <span class="kw">spacious_apartment_needed</span> : <span class="num">1</span>
-  <span class="kw">papyrus_stored</span> : <span class="num">100</span>
-  <span class="kw">bricks_stored_needed</span> : <span class="num">100</span>
-}</code></pre>
+spacious_apartment_needed : int = <span class="num">1</span>
+papyrus_stored : int = <span class="num">100</span>
+bricks_stored_needed : int = <span class="num">100</span></code></pre>
           </div>
         </details>
 
@@ -372,33 +372,33 @@
             <ul class="event-list">
               <li>
                 <span class="ev-name">event_mission_start</span>
-                <span class="ev-line">~225</span>
-                <span class="ev-desc"><code>message_trade_on_the_water</code>; empire id 1; map off until papyrus; closes the Military and Fleet advisors, Trade / Education / Monuments follow their vars; restore unlocks from vars.</span>
-                <span class="ev-fn">mission4_on_start</span>
+                <span class="ev-line">line 130</span>
+                <span class="ev-desc">The base shows <code>message_trade_on_the_water</code>, sets empire id 1 and keeps the map closed until papyrus; <code>on_start</code> closes the Military and Fleet advisors, Trade / Education / Monuments follow their variables, and restores the unlocks.</span>
+                <span class="ev-fn">on_start</span>
               </li>
               <li>
                 <span class="ev-name">event_advance_day</span>
-                <span class="ev-line">~261</span>
+                <span class="ev-line">line 147</span>
                 <span class="ev-desc">Spacious Apartment → education buildings + popup.</span>
-                <span class="ev-fn">mission4_handle_spacious_apartment</span>
+                <span class="ev-fn">on_event_advance_day</span>
               </li>
               <li>
                 <span class="ev-name">event_storageyard_stocks_calculated</span>
-                <span class="ev-line">~295 / ~316</span>
+                <span class="ev-line">lines 194 / 205</span>
                 <span class="ev-desc">100 papyrus → trade/dock; 100 bricks → mastaba guild.</span>
-                <span class="ev-fn">mission4_handle_papyrus / bricks</span>
+                <span class="ev-fn">check_papyrus / check_bricks</span>
               </li>
               <li>
                 <span class="ev-name">event_advance_month</span>
-                <span class="ev-line">requests</span>
+                <span class="ev-line">line 116</span>
                 <span class="ev-desc">Beer (+5→gift bricks 20); papyrus (demand± then KR); barley/pottery (+9/−6).</span>
-                <span class="ev-fn">mission4_pharaoh_request_*</span>
+                <span class="ev-fn">t.calendar rows, outcomes in t.chained</span>
               </li>
               <li>
                 <span class="ev-name">event_update_victory_state</span>
-                <span class="ev-line">~285</span>
+                <span class="ev-line">line 164</span>
                 <span class="ev-desc">Gates on apartment + papyrus + bricks flags and delay.</span>
-                <span class="ev-fn">mission4_handle_victory_state</span>
+                <span class="ev-fn">update_victory</span>
               </li>
             </ul>
           </div>

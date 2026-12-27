@@ -303,7 +303,6 @@ function mission_request_outcome(ev) {
 import mission.m_000_nubt
 import mission.m_001_thinis
 import mission.m_003_nekhen
-import mission.m_004_mennefer
 import mission.m_006_behdet
 import mission.m_007_abydos
 import mission.m_008_selima
