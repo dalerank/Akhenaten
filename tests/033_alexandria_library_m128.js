@@ -1,25 +1,19 @@
 // Alexandria's Library on custom mission 128 (Alexandria.map sandbox).
 // Prefer Maps/Alexandria.map (Cleopatra); if place fails / map missing → default.map.
 
+function test033_allowed_by_mission() {
+    test_reload_city_session('data/default.map')
+    __scenario_building_allow(BUILDING_ALEXANDRIA_LIBRARY, false)
+    __test_set_campaign_scenario_id(128)
+    return __test_save_memory('test033') && __test_load_memory('test033')
+        && __scenario_building_allowed(BUILDING_ALEXANDRIA_LIBRARY)
+}
+
 function run_test() {
     __log_info_native('[test:033] alexandria library m_128 place + finish')
 
-    var cfg = get_mission_config(128)
-    if (!cfg) {
-        __log_info_native('[test:033] no mission 128 config')
-        __test_signal_ready()
-        return
-    }
-
-    var has_lib = false
-    for (var b = 0; b < cfg.buildings.length; b++) {
-        if (cfg.buildings[b] == BUILDING_ALEXANDRIA_LIBRARY) {
-            has_lib = true
-            break
-        }
-    }
-    if (!has_lib) {
-        __log_info_native('[test:033] mission 128 buildings[] missing LIBRARY')
+    if (!test033_allowed_by_mission()) {
+        __log_info_native('[test:033] mission 128 does not allow LIBRARY')
         __test_signal_ready()
         return
     }
