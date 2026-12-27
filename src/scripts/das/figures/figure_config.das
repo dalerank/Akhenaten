@@ -1,6 +1,7 @@
 module figure_config
 
 require game/anim public
+require game/config_values public
 
 struct FigureRecord {
     f : Figure?
@@ -13,6 +14,10 @@ struct Sound {
 }
 
 function operator . (var sounds : figure_sounds_t; key : string; s : Sound) {
+    fill(sounds.add(key), s)
+}
+
+function add(var sounds : figure_sounds_t; key : string; s : Sound) {
     fill(sounds.add(key), s)
 }
 

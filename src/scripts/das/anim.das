@@ -19,6 +19,10 @@ function operator . (var anims : animations_t; key : string; a : Anim) {
     fill(anims.add(key), a)
 }
 
+function add(var anims : animations_t; key : string; a : Anim) {
+    fill(anims.add(key), a)
+}
+
 function fill(var anim : animation_t; a : Anim) {
     with (anim) {
         pos = a.pos

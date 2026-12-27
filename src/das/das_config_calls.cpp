@@ -300,7 +300,10 @@ void das_config_call::bind_list(das::Module& module, das::TypeAnnotation* type, 
         whole.container = &list;
         whole.custom = &typeid(container_info);
         call.run = &run_set;
-        call.bind(module, "set", void_type(), {{"list", handle(type, false)}, {"values", value_type(whole)}}, modify);
+        for (const char* name : {"set", "="}) {
+            call.bind(module, name, void_type(), {{"list", handle(type, false)}, {"values", value_type(whole)}},
+              modify);
+        }
         if (list.shape == shape_list && list.item.kind != kind_struct) {
             call.run = &run_push;
             call.bind(module, "push", void_type(), {{"list", handle(type, false)}, {"value", value}}, modify);
@@ -320,8 +323,10 @@ void das_config_call::bind_params(das::Module& module, const das::string& name, 
         self->explicitConst = true;
         const das::TypeDeclPtr result = handle(type, constant);
         result->ref = true;
-        call.bind(module, name, result, {{"p", self}},
-          constant ? das::SideEffects::accessExternal : das::SideEffects::modifyArgument);
+        for (const das::string& function : {name, ".`" + name}) {
+            call.bind(module, function, new das::TypeDecl(*result), {{"p", new das::TypeDecl(*self)}},
+              constant ? das::SideEffects::accessExternal : das::SideEffects::modifyArgument);
+        }
     }
 }
 

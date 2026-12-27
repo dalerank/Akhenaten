@@ -215,12 +215,28 @@ namespace {
         static int32_t int8_dcy_get(const int8_dcy& d) { return d.get(); }
 
         template <typename C>
+        static void push_number(C& list, int32_t number) {
+            using item_t = typename C::value_type;
+            if (list.full() || int32_t(item_t(number)) != number) {
+                logs::error("[das] config value %d does not fit a list of %d", number, (int)list.capacity());
+                return;
+            }
+            list.push_back(item_t(number));
+        }
+
+        template <typename C>
         static void assign(C& list, std::initializer_list<int32_t> items) {
             auto& v = values(list);
-            using item_t = typename std::decay_t<decltype(v)>::value_type;
             v.clear();
             for (int32_t item : items) {
-                v.push_back(item_t(item));
+                push_number(v, item);
+            }
+        }
+
+        static void cycles_assign(cycle_list& list, const das::TArray<int32_t>& numbers) {
+            list.clear();
+            for (uint32_t i = 0; i < numbers.size; i++) {
+                push_number(list, ((const int32_t*)numbers.data)[i]);
             }
         }
 
@@ -685,9 +701,11 @@ namespace das {
     static void add_class_params(ConfigTypes& types, const char* name) {
         types.params_names.insert(name);
         types.bind(config_reflect::reflect<typename T::static_params>::template info<>());
-        addExtern<DAS_BIND_FUN(das_config_bindings::class_params<T>), SimNode_ExtFuncCallRef>(types.module, types.lib,
-          name, SideEffects::modifyArgument, "das_config_bindings::class_params")
-          ->args({"p"});
+        for (const string& function : {string(name), ".`" + string(name)}) {
+            addExtern<DAS_BIND_FUN(das_config_bindings::class_params<T>), SimNode_ExtFuncCallRef>(types.module,
+              types.lib, function.c_str(), SideEffects::modifyArgument, "das_config_bindings::class_params")
+              ->args({"p"});
+        }
     }
 
 } // namespace das
@@ -823,6 +841,9 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_list_push<temple_type_list>(module, lib);
     add_list_push<celebrant_type_list>(module, lib);
     add_list_push<cycle_list>(module, lib);
+    addExtern<DAS_BIND_FUN(das_config_bindings::cycles_assign)>(module, lib, "=", SideEffects::modifyArgument,
+      "das_config_bindings::cycles_assign")
+      ->args({"to", "numbers"});
     add_list_push<attack_target_list>(module, lib);
     add_list_push<ram_divisor_list>(module, lib);
     add_list_push<building_list_64>(module, lib);
@@ -852,6 +873,14 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(das_config_bindings::assign_vec2i)>(module, lib, "=", SideEffects::modifyArgument,
       "das_config_bindings::assign_vec2i")
       ->args({"to", "value"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::set1<int_dcy>)>(module, lib, "=", SideEffects::modifyArgument, "set1")
+      ->args({"to", "value"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::set1<int8_dcy>)>(module, lib, "=", SideEffects::modifyArgument, "set1")
+      ->args({"to", "value"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::set1<int8_list>)>(module, lib, "=", SideEffects::modifyArgument, "set1")
+      ->args({"to", "value"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::set1<int16_dcy>)>(module, lib, "=", SideEffects::modifyArgument, "set1")
+      ->args({"to", "value"});
     add_list_setters<int_dcy, 5>(module, lib);
     add_list_setters<int8_list, 6>(module, lib);
     add_list_setters<int8_dcy, 5>(module, lib);
@@ -860,6 +889,9 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
       "das_config_bindings::int8_dcy_get")
       ->args({"value"});
     addExtern<DAS_BIND_FUN(das_config_bindings::house_params), SimNode_ExtFuncCallRef>(module, lib, "house_params",
+      SideEffects::modifyArgument, "das_config_bindings::house_params")
+      ->args({"p"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::house_params), SimNode_ExtFuncCallRef>(module, lib, ".`house_params",
       SideEffects::modifyArgument, "das_config_bindings::house_params")
       ->args({"p"});
     addExtern<DAS_BIND_FUN(das_config_bindings::points_push<vec2i_list>)>(module, lib, "push",

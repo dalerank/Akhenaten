@@ -1,6 +1,7 @@
 module building_config
 
 require game/anim public
+require game/config_values public
 
 struct OverlayAnim {
     pos : int2
@@ -17,6 +18,10 @@ struct OverlayAnim {
 }
 
 function operator . (var anims : overlay_anims_t; key : string; a : OverlayAnim) {
+    fill(anims.add(key), a)
+}
+
+function add(var anims : overlay_anims_t; key : string; a : OverlayAnim) {
     fill(anims.add(key), a)
 }
 
