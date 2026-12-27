@@ -1,5 +1,5 @@
 // B12/B13d: North Dahshur henna refuse/late → Libyan×12 via event_request_cleared.
-// Tags match mission15_event_i11 (3000+11*100+year). RESOURCE_DEBEN for fulfill path.
+// Tags match the henna request of m_015_north_dahshur.das (4100 + year). RESOURCE_DEBEN for fulfill path.
 // Markers:
 //   [test-marker] nd_henna_refuse_libyan_ok
 //   [test-marker] nd_henna_late_libyan_ok
@@ -12,12 +12,21 @@ function test091_fail(msg) {
 
 function test091_load() {
     __game_load_mission(15, 1)
-    if (typeof mission15_fire_request !== 'function'
-        || typeof mission15_on_request_cleared !== 'function') {
-        __log_info_native('[test:091] mission15 helpers missing after load')
+    if (typeof mission.raids !== 'string') {
+        __log_info_native('[test:091] mission vars missing after load')
         return false
     }
     return true
+}
+
+function test091_ask_for_henna(tag) {
+    var request = city.create_good_request({ tag_id: tag, resource: RESOURCE_DEBEN, amount: 12, months_initial: 24,
+        subtype: 2 })
+    request.set_sender_faction(1)
+    request.set_completed_action_tag(1016)
+    request.set_refusal_action_tag(1013)
+    request.set_too_late_action_tag(1014)
+    request.execute()
 }
 
 function test091_henna_tag(year) {
@@ -46,8 +55,7 @@ function run_test() {
     __test_set_treasury(500000)
 
     var tag_refuse = test091_henna_tag(2)
-    mission15_ensure_henna_leaves()
-    mission15_fire_request(tag_refuse, RESOURCE_DEBEN, 12, 24, 1016, 1013, 1014, 2, 1)
+    test091_ask_for_henna(tag_refuse)
     __test_process_events()
     if (!city.has_active_request(RESOURCE_DEBEN)) {
         test091_fail('refuse: request not active')
@@ -74,8 +82,7 @@ function run_test() {
     }
     __test_set_treasury(500000)
     var tag_late = test091_henna_tag(4)
-    mission15_ensure_henna_leaves()
-    mission15_fire_request(tag_late, RESOURCE_DEBEN, 12, 24, 1016, 1013, 1014, 2, 1)
+    test091_ask_for_henna(tag_late)
     __test_process_events()
     hist0 = test091_hist_size12()
     __test_request_force_fulfill(tag_late, 1)
@@ -97,8 +104,7 @@ function run_test() {
     }
     __test_set_treasury(500000)
     var tag_ok = test091_henna_tag(6)
-    mission15_ensure_henna_leaves()
-    mission15_fire_request(tag_ok, RESOURCE_DEBEN, 12, 24, 1016, 1013, 1014, 2, 1)
+    test091_ask_for_henna(tag_ok)
     __test_process_events()
     hist0 = test091_hist_size12()
     __test_request_force_fulfill(tag_ok, 0)

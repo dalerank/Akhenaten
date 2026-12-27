@@ -177,7 +177,7 @@
       </div>
 
       <h2 id="events">Scripted events</h2>
-      <p>Full empire redefine + schedule verified against original campaign scenario 15 (2026-07-26). Empire id <strong>14</strong>. Scenario enemy <strong>Libyan</strong> (<code>ENEMY_5_LIBIAN</code>). Favour Pharaoh army size <strong>75</strong> (no chain), <code>BY_FAVOUR</code> event in <code>events[]</code> (pak i=31). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>events[]</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months_initial</code>, then the attack. It is called off if the rating reaches 15 before the attack, and can come again 12 months later. Invasion points omitted (none on map).</p>
+      <p>Full empire redefine + schedule verified against original campaign scenario 15 (2026-07-26). Empire id <strong>14</strong>. Scenario enemy <strong>Libyan</strong> (<code>ENEMY_5_LIBIAN</code>). Favour Pharaoh army size <strong>75</strong> (no chain), <code>BY_FAVOUR</code> event in <code>t.scenario_events</code> (pak i=31). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>t.scenario_events</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months</code>, then the attack. It is called off if the rating reaches 15 before the attack, and can come again 12 months later. Invasion points omitted (none on map).</p>
       <div class="tutorial-step"><span class="step-tag">Year 1+</span><span>Annual <strong>clay pit floods</strong> (pak i=0/1 amount=8 → 8% of clay pits ×2 waves).</span></div>
       <div class="tutorial-step"><span class="step-tag">Year 2 · month 1+</span><span>Biennial <strong>henna ×12</strong> / 24 months (ok KR+25; refuse −40; late −20).</span></div>
       <div class="tutorial-step"><span class="step-tag">Year 3 · month 11</span><span><strong>Libyan</strong> size 5 once → then a continuous size-6 chain alternating attack targets (pak i=7→8↔9).</span></div>
@@ -232,35 +232,41 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths are relative to the repository root.</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/mission/m_015_north_dahshur.js</code></summary>
+          <summary>Mission script — <code>src/scripts/das/missions/m_015_north_dahshur.das</code></summary>
           <div class="details-body">
-            <p>Imported by <span class="file-ref">src/scripts/missions.js</span>. Key parts of the <code>mission15 { … }</code> block:</p>
-            <pre><code><span class="kw">mission15</span> { <span class="cmt">// North Dahshur — The True Pyramid</span>
-  <span class="kw">player_rank</span> : <span class="num">6</span>
-  <span class="kw">choice</span> [ { <span class="kw">name</span> : <span class="str">"Iunet"</span>, <span class="kw">id</span> : <span class="num">16</span> }, { <span class="kw">name</span> : <span class="str">"On"</span>, <span class="kw">id</span> : <span class="num">17</span> } ]
+            <p>The game finds the file by the number in its name; what all missions share (start message, empire access, calendar, raids) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. Key parts of <code>config</code>:</p>
+            <pre><code><span class="kw">struct</span> NorthDahshur : MissionBase {
+    <span class="kw">function</span> config(<span class="kw">var</span> m : mission_config_t) {
+        m.choice.add(id = <span class="num">16</span>, name = <span class="str">"Iunet"</span>, tooltip = int2(<span class="num">144</span>, <span class="num">38</span>), pos = int2(<span class="num">620</span>, <span class="num">420</span>))
+        m.choice.add(id = <span class="num">17</span>, name = <span class="str">"On"</span>, tooltip = int2(<span class="num">144</span>, <span class="num">39</span>), pos = int2(<span class="num">640</span>, <span class="num">480</span>))
 
-  <span class="cmt">// pak Normal funds=10000 loan=4000 debt_interest=20</span>
-  <span class="kw">initial_funds</span> [<span class="num">20000</span>, <span class="num">10000</span>, <span class="num">10000</span>, <span class="num">10000</span>, <span class="num">7500</span>]
-  <span class="kw">debt_interest</span> [<span class="num">10</span>, <span class="num">15</span>, <span class="num">20</span>, <span class="num">25</span>, <span class="num">30</span>]
+        m.player_rank = <span class="num">6</span>
+        m.initial_funds.set(<span class="num">20000</span>, <span class="num">10000</span>, <span class="num">10000</span>, <span class="num">10000</span>, <span class="num">7500</span>)
+        m.rescue_loans.set(<span class="num">8000</span>, <span class="num">5300</span>, <span class="num">4000</span>, <span class="num">2700</span>, <span class="num">2100</span>)
+        m.debt_interest.set(<span class="num">10</span>, <span class="num">15</span>, <span class="num">20</span>, <span class="num">25</span>, <span class="num">30</span>)
 
-  <span class="cmt">// pop 3000, culture 20, prosperity 30, monuments 32 (large true weight 26 → 32), kingdom 55, housing 10</span>
-  <span class="kw">win_criteria</span> { … }
-}</code></pre>
-            <p>Empire id <strong>14</strong> via <code>empire.set_id(14)</code>. Choice → Iunet/On (scripts exist; empire redefine still pending for 16/17).</p>
-            <p>Raids: <code>mission15_raid_list</code> runs through <code>mission_raids_month</code> (<span class="file-ref">src/scripts/missions.js</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months_initial</code> months later, the point rolled from the event&rsquo;s <code>location_fields</code>, its <code>on_completed</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=7 ×5 announced y3m11 &rarr; attacks y5m5 · i=30 ×12 announced after a refused or late henna request + 36 months (e.g. y5m3) &rarr; attacks y7m9 · i=6 ×10 announced y6m8 &rarr; attacks y6m10, recurring · i=8 ×6 announced y9m0 &rarr; attacks y11m0 · i=9 ×6 announced y15m8 &rarr; attacks y17m8 · i=10 ×11 announced y20m7 &rarr; attacks y22m7 · i=8 ×6 announced y21m3 &rarr; attacks y23m3.</p>
+        m.goals.population = <span class="num">3000</span>
+        m.goals.culture = <span class="num">20</span>
+        m.goals.prosperity = <span class="num">30</span>
+        m.goals.monuments = <span class="num">32</span>
+        m.goals.kingdom = <span class="num">55</span>
+        m.goals.housing_level = <span class="num">10</span>
+    }</code></pre>
+            <p>Empire id <strong>14</strong> by <code>t.empire_map</code>. Choice → Iunet/On (scripts exist; empire redefine still pending for 16/17).</p>
+            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=7 ×5 announced y3m11 &rarr; attacks y5m5 · i=30 ×12 announced after a refused or late henna request + 36 months (e.g. y5m3) &rarr; attacks y7m9 · i=6 ×10 announced y6m8 &rarr; attacks y6m10, recurring · i=8 ×6 announced y9m0 &rarr; attacks y11m0 · i=9 ×6 announced y15m8 &rarr; attacks y17m8 · i=10 ×11 announced y20m7 &rarr; attacks y22m7 · i=8 ×6 announced y21m3 &rarr; attacks y23m3.</p>
           </div>
         </details>
 
         <details>
-          <summary>Event handlers — <code>m_015_north_dahshur.js</code></summary>
+          <summary>Events — <code>timeline</code> and the methods in <code>m_015_north_dahshur.das</code></summary>
           <div class="details-body">
             <ul class="event-list">
-              <li><span class="ev-name">event_mission_start</span><span class="ev-desc"><code>empire.set_id(14)</code>; <code>ENEMY_5_LIBIAN</code>; wire grain/limestone/grain2 leaves.</span><span class="ev-fn">mission15_on_start</span></li>
-              <li><span class="ev-name">Clay pit floods</span><span class="ev-desc">i=0/1 annual y1m0+; each wave floods ceil(N×8/100) clay pits (amount as %).</span><span class="ev-fn">mission15_clay_pit_flood_recurring</span></li>
-              <li><span class="ev-name">Henna</span><span class="ev-desc">i=11 biennial y2m1+ henna×12/24mo; KR +25 / −40 / −20; refuse/late→Libyan×12.</span><span class="ev-fn">mission15_event_i11_henna_recurring</span></li>
-              <li><span class="ev-name">Request cleared</span><span class="ev-desc">henna refuse/late→Libyan×12 (<code>event_request_cleared</code>; pak i=30).</span><span class="ev-fn">mission15_on_request_cleared</span></li>
-              <li><span class="ev-name">Grain / gift / limestone</span><span class="ev-desc">i=2 grain×8 y4+; i=3 stone gift y13m3+ → limestone×24; i=5 grain×18 y17m4+.</span><span class="ev-fn">mission15_event_i2_* / i3_* / i5_*</span></li>
-              <li><span class="ev-name">Libyan + Beduin + favour</span><span class="ev-desc">i=7 size5→size6 chain; i=6 beduin×10 y6m8+; i=10 size11 y20m7; favour 75 (<code>events[]</code>, engine).</span><span class="ev-fn">mission15_event_i7_* / i6_* / i10_*</span></li>
+              <li><span class="ev-name">event_mission_start</span><span class="ev-desc">Start message; empire map 14; enemy Libyan; <code>mission_base.das</code> creates the grain / gift / limestone chains up front.</span><span class="ev-fn">timeline</span></li>
+              <li><span class="ev-name">Clay pit floods</span><span class="ev-desc">i=0/1 annual y1m0+; each wave floods ceil(N×8/100) clay pits (amount as %).</span><span class="ev-fn">t.calendar 4000 / flood_clay_pits</span></li>
+              <li><span class="ev-name">Henna</span><span class="ev-desc">i=11 biennial y2m1+ henna×12/24mo; KR +25 / −40 / −20; refuse/late→Libyan×12.</span><span class="ev-fn">t.calendar 4100 / ask_for_henna</span></li>
+              <li><span class="ev-name">Request cleared</span><span class="ev-desc">henna refuse/late→Libyan×12 (<code>event_request_cleared</code>; pak i=30).</span><span class="ev-fn">on_request_cleared</span></li>
+              <li><span class="ev-name">Grain / gift / limestone</span><span class="ev-desc">i=2 grain×8 y4+; i=3 stone gift y13m3+ → limestone×24; i=5 grain×18 y17m4+.</span><span class="ev-fn">t.calendar 3200 / 3300 / 3500</span></li>
+              <li><span class="ev-name">Libyan + Beduin + favour</span><span class="ev-desc">i=7 size5→size6 chain; i=6 beduin×10 y6m8+; i=10 size11 y20m7; favour 75 (<code>t.scenario_events</code>, engine).</span><span class="ev-fn">t.raids i6–i10 / t.scenario_events</span></li>
             </ul>
           </div>
         </details>
@@ -288,11 +294,11 @@
                 Stepped S/M still on the build list as extras.
                 </li>
               <li><strong>Clay floods i=0/1</strong> — pak year=24 reinterpreted as annual y1m0+; amount=8 = 8% of clay pits per wave (×2 waves).</li>
-              <li><strong>Henna i=11</strong> — pak year=24 amount=8 once → biennial y2m1+ amount=<strong>12</strong>; MESSAGE i=12/15 skipped. Invasion i=30 → JS Libyan×12 via <code>event_request_cleared</code> (B12; smoke <code>tests/176_north_dahshur_henna_raid.js</code>).</li>
+              <li><strong>Henna i=11</strong> — pak year=24 amount=8 once → biennial y2m1+ amount=<strong>12</strong>; MESSAGE i=12/15 skipped. Invasion i=30 → Libyan×12 armed by <code>on_request_cleared</code> (B12; smoke <code>tests/091_north_dahshur_henna_raid.js</code>).</li>
               <li><strong>Routes 7/8</strong> orphan polylines skipped; map_obj idx=10 empty stub skipped.</li>
               <li><strong>Invasion points</strong> omitted (pak 0/0) — raids use map exit fallback.</li>
-              <li><strong>Libyan size-6 chain</strong> after i=7 is infinite in pak (8↔9); mirrored with a month tick until B2-migrate bind tags.</li>
-              <li><strong>Invasions</strong> JS-proxied until B2-migrate; <strong>favour</strong> is a native <code>events[]</code> <code>BY_FAVOUR</code> entry.</li>
+              <li><strong>Libyan size-6 chain</strong> after i=7 is infinite in pak (8↔9): raids i8 and i9 name each other in <code>next</code>.</li>
+              <li><strong>Invasions</strong> are <code>t.raids</code> rows run by <code>mission_base.das</code>; <strong>favour</strong> is a native <code>BY_FAVOUR</code> row of <code>t.scenario_events</code>.</li>
               <li><strong>Iunet/On (16/17)</strong> have scripts but not full empire redefine yet.</li>
             </ul>
           </div>
