@@ -253,4 +253,8 @@ require city/mission_events
 require city/trade_routes
 require city/population
 require debug/debug_panels
+require look/cursors
 require look/cart_images
+require app/hotkey_defaults
+require app/scroll
+require app/camera_zoom

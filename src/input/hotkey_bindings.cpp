@@ -9,6 +9,7 @@
 #include "core/archive.h"
 #include "core/core.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 
 #include <iterator>
 #include <stdio.h>
@@ -36,6 +37,8 @@ struct hotkey_defaults_t {
     svector<hotkey_default_row, HOTKEY_MAX_ITEMS> mappings;
 };
 ANK_CONFIG_STRUCT(hotkey_defaults_t, mappings)
+
+static das_config_table_of<hotkey_defaults_t> hotkey_defaults_table("hotkey_defaults");
 
 hotkey_bindings_t& hotkey_bindings() {
     return xvalue<hotkey_bindings_t>::ref();
@@ -84,8 +87,7 @@ static void warn_duplicate_defaults(const std::array<hotkey_mapping, 128>& defau
 void hotkey_bindings_t::load_defaults() {
     _defaults.fill(hotkey_mapping{});
     hotkey_defaults_t config;
-    const bool ok = g_config_arch.r("hotkey_defaults", config);
-    verify_no_crash_var(ok, "Variable not exist in config: %s", "hotkey_defaults");
+    hotkey_defaults_table.load(hotkey_defaults_table.name, config);
     for (const hotkey_default_row& row : config.mappings) {
         if (row.action <= HOTKEY_NONE || row.action >= HOTKEY_MAX_ITEMS) {
             logs::warn("[hotkeys] %s has no action", row.name.c_str());

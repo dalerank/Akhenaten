@@ -3,17 +3,21 @@
 #include "input/touch.h"
 #include "core/archive.h"
 
-struct zoom_t {
+struct zoom_config_t {
     float zoom_default = 100.f;
     float zoom_min = 25.f;
     float zoom_max = 250.0f;
     float zoom_epsilon = 0.05f;
     float zoom_lerp_coeff = 0.55f;
+    float zoom_speed = 26.0f;
+};
+ANK_CONFIG_STRUCT(zoom_config_t, zoom_default, zoom_min, zoom_max, zoom_epsilon, zoom_lerp_coeff, zoom_speed)
 
-    float zoom = zoom_default;
-    float target = zoom_default;
+struct zoom_t {
+    zoom_config_t config;
+    float zoom = config.zoom_default;
+    float target = config.zoom_default;
     float delta;
-    float zoom_speed = 25.0f;
     vec2i input_offset;
 
     struct {
@@ -35,6 +39,5 @@ struct zoom_t {
     void set_value(float z);
     void set_scale(float z);
 };
-ANK_CONFIG_STRUCT(zoom_t, zoom_default, zoom_min, zoom_max, zoom_epsilon, zoom_lerp_coeff, zoom_speed)
 
 zoom_t& camera_zoom();

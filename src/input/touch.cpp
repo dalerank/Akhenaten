@@ -1,16 +1,18 @@
 #include "input/touch.h"
 #include "core/archive.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 
 #include <cstdlib>
-
-static touch_config_t g_touch_config;
 
 ANK_CONFIG_STRUCT(touch_config_t, click_time, not_moving_range, scroll_finger_radius, move_end_tolerance,
   stale_touch_time)
 
+static touch_config_t g_touch_config;
+static das_config_table_of<touch_config_t> touch_config_table("touch_config");
+
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_touch_config) {
-    g_config_arch.r("touch_config", g_touch_config);
+    touch_config_table.load(touch_config_table.name, g_touch_config);
 }
 
 const touch_config_t& touch_config() {

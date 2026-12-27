@@ -6,6 +6,7 @@
 #include "core/log.h"
 #include "core/svector.h"
 #include "core/vec2i.h"
+#include "das/das_vm.h"
 #include "figure/formation.h"
 #include "figuretype/figure_transport_ship.h"
 #include "grid/terrain.h"
@@ -41,26 +42,35 @@ struct cursors_config_t {
     cursor_shape_config arrow;
     cursor_shape_config shovel;
     cursor_shape_config sword;
+};
+ANK_CONFIG_STRUCT(cursors_config_t, colors, arrow, shovel, sword)
 
+struct cursors_t {
     struct built_image {
         std::string pixels;
         cursor image{};
     };
+
+    cursors_config_t config;
     std::array<std::array<built_image, CURSOR_SCALE_MAX>, CURSOR_MAX> built;
     int generation = 0;
 
-    void archive_init();
-    void build(cursor_shape shape, cursor_scale scale, const cursor_image_config& config);
+    void load();
+    void build(cursor_shape shape, cursor_scale scale, const cursor_image_config& image);
 };
-ANK_CONFIG_STRUCT(cursors_config_t, colors, arrow, shovel, sword)
 
-static cursors_config_t ANK_VARIABLE_N(g_cursors, "cursors");
+static cursors_t g_cursors;
+static das_config_table_of<cursors_config_t> cursors_table("cursors");
 
-void cursors_config_t::build(cursor_shape shape, cursor_scale scale, const cursor_image_config& config) {
+void ANK_REGISTER_CONFIG_ITERATOR(config_load_cursors) {
+    g_cursors.load();
+}
+
+void cursors_t::build(cursor_shape shape, cursor_scale scale, const cursor_image_config& image) {
     built_image& out = built[shape][scale];
     out.pixels.clear();
-    const size_t width = config.rows.empty() ? 0 : config.rows.front().size();
-    for (const xstring& row : config.rows) {
+    const size_t width = image.rows.empty() ? 0 : image.rows.front().size();
+    for (const xstring& row : image.rows) {
         if (row.size() != width) {
             logs::error("cursors: shape %d scale %d has rows of different width", shape, scale);
         }
@@ -68,11 +78,12 @@ void cursors_config_t::build(cursor_shape shape, cursor_scale scale, const curso
         out.pixels.append(row.c_str(), std::min(row.size(), width));
         out.pixels.resize(row_start + width, ' ');
     }
-    out.image = {config.hotspot.x, config.hotspot.y, (int)width, (int)config.rows.size(), out.pixels.c_str()};
+    out.image = {image.hotspot.x, image.hotspot.y, (int)width, (int)image.rows.size(), out.pixels.c_str()};
 }
 
-void cursors_config_t::archive_init() {
-    const std::array<const cursor_shape_config*, CURSOR_MAX> shapes = {&arrow, &shovel, &sword};
+void cursors_t::load() {
+    cursors_table.load(cursors_table.name, config);
+    const std::array<const cursor_shape_config*, CURSOR_MAX> shapes = {&config.arrow, &config.shovel, &config.sword};
     for (int shape = 0; shape < CURSOR_MAX; ++shape) {
         build((cursor_shape)shape, CURSOR_SCALE_1, shapes[shape]->scale_1);
         build((cursor_shape)shape, CURSOR_SCALE_1_5, shapes[shape]->scale_1_5);
@@ -92,7 +103,7 @@ const cursor* input_cursor_data(cursor_shape cursor_id, cursor_scale scale) {
 }
 
 color input_cursor_color(char symbol) {
-    for (const auto& entry : g_cursors.colors) {
+    for (const auto& entry : g_cursors.config.colors) {
         if (entry.symbol.size() == 1 && entry.symbol.c_str()[0] == symbol) {
             return entry.value;
         }

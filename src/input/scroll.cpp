@@ -8,6 +8,7 @@
 #include "graphics/screen.h"
 #include "input/input.h"
 #include "input/touch.h"
+#include "das/das_vm.h"
 #include "game/game_config.h"
 #include "js/js_game.h"
 
@@ -35,8 +36,10 @@ scroll_t& scroll_state() {
     return xvalue<scroll_t>::ref();
 }
 
+static das_config_table_of<scroll_t::config_t> scroll_config_table("scroll_config");
+
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_scroll_config) {
-    g_config_arch.r("scroll_config", scroll_state().config);
+    scroll_config_table.load(scroll_config_table.name, scroll_state().config);
 }
 
 ANK_GLOBAL_OBJECT(scroll_state().config, __scroll_config, mouse_border, touch_border, drag_min_delta, drag_decay_time,

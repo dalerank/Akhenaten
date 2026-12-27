@@ -4,12 +4,8 @@ include(":akhenaten.conf")
 include(":hotkeys.conf")
 
 import common
-import camera
 import game
 import game_feature_groups
-import scroll
-import cursors
-import hotkey_defaults
 import scenario
 import math
 import city

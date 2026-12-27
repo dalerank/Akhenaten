@@ -1,15 +1,20 @@
 ﻿#include "zoom.h"
 
 #include "core/calc.h"
+#include "das/das_vm.h"
 #include "graphics/elements/menu.h"
 #include "game/game_config.h"
 #include "input/input.h"
 #include "lookup.h"
 #include "view.h"
-#include "js/js_register.h"
 #include <cmath>
 
-static zoom_t ANK_VARIABLE_N(g_zoom, "camera_zoom");
+static zoom_t g_zoom;
+static das_config_table_of<zoom_config_t> camera_zoom_table("camera_zoom");
+
+void ANK_REGISTER_CONFIG_ITERATOR(config_load_camera_zoom) {
+    camera_zoom_table.load(camera_zoom_table.name, g_zoom.config);
+}
 
 zoom_t& camera_zoom() {
     return g_zoom;
@@ -59,7 +64,7 @@ void zoom_t::handle_mouse() {
 
     // Middle button also pans the camera: only a release without a drag is a click.
     if (input::clicked(input::mouse_button::middle)) {
-        target = zoom_default;
+        target = config.zoom_default;
     }
 
     const e_scroll scrolled = input::wheel();
@@ -68,10 +73,10 @@ void zoom_t::handle_mouse() {
         // stepped and smooth modes. Otherwise a clamp at zoom_min/zoom_max shifts every later step and the
         // wheel can never return to exactly 100%: any other value takes the downscaled draw path, which
         // shows tile seams and edge bleeding.
-        const float step = zoom_speed;
+        const float step = config.zoom_speed;
         const float stepped = target + scrolled * step;
-        const float snapped = zoom_default + std::round((stepped - zoom_default) / step) * step;
-        target = std::clamp(snapped, zoom_min, zoom_max);
+        const float snapped = config.zoom_default + std::round((stepped - config.zoom_default) / step) * step;
+        target = std::clamp(snapped, config.zoom_min, config.zoom_max);
     }
 
     input_offset = input::mouse_pos();
@@ -79,13 +84,13 @@ void zoom_t::handle_mouse() {
 
 bool zoom_t::update_value(vec2i* camera_position) {
     if (!game_features::gameui_zoom) {
-        target = zoom_default;
+        target = config.zoom_default;
     }
 
     const bool has_touch_input = touch.active;
     const float diff = target - zoom;
 
-    if (!has_touch_input && std::fabs(diff) <= zoom_epsilon) {
+    if (!has_touch_input && std::fabs(diff) <= config.zoom_epsilon) {
         delta = 0.0f;
         zoom = target;
         return false;
@@ -98,20 +103,21 @@ bool zoom_t::update_value(vec2i* camera_position) {
             // Fixed step zoom: immediately set to target without interpolation
             change = diff;
         } else {
-            change = diff * zoom_lerp_coeff;
+            change = diff * config.zoom_lerp_coeff;
         }
     } else {
         change = (float)(touch.current_zoom - zoom);
     }
 
-    float new_zoom = std::clamp(zoom + change, zoom_min, zoom_max); // todo: bind camera to max window size... or find a way to mask the borders
+    // todo: bind camera to max window size... or find a way to mask the borders
+    float new_zoom = std::clamp(zoom + change, config.zoom_min, config.zoom_max);
 
     if (has_touch_input) {
         target = new_zoom;
     } else if (!game_features::gameui_smooth_zoom) {
         // Fixed step zoom: immediately snap to target
         new_zoom = target;
-    } else if (std::fabs(target - new_zoom) <= zoom_epsilon) {
+    } else if (std::fabs(target - new_zoom) <= config.zoom_epsilon) {
         new_zoom = target;
     }
 
@@ -163,10 +169,10 @@ float zoom_t::get_percentage() {
 
 void zoom_t::set_value(float z) {
     if (!game_features::gameui_zoom) {
-        z = zoom_default;
+        z = config.zoom_default;
     }
 
-    z = calc_bound(z, zoom_min, zoom_max);
+    z = calc_bound(z, config.zoom_min, config.zoom_max);
     zoom = z;
     target = z;
 }
