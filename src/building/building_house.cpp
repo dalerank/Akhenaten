@@ -175,6 +175,16 @@ uint8_t& building_house::coverage(e_house_coverage kind) {
         return d.physician;
     case HOUSE_COVERAGE_BAZAAR:
         return d.bazaar_access;
+    case HOUSE_COVERAGE_TEMPLE_OSIRIS:
+        return d.temple_osiris;
+    case HOUSE_COVERAGE_TEMPLE_RA:
+        return d.temple_ra;
+    case HOUSE_COVERAGE_TEMPLE_PTAH:
+        return d.temple_ptah;
+    case HOUSE_COVERAGE_TEMPLE_SETH:
+        return d.temple_seth;
+    case HOUSE_COVERAGE_TEMPLE_BAST:
+        return d.temple_bast;
     default:
         return d.water_supply;
     }

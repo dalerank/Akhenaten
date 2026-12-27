@@ -23,6 +23,7 @@ struct Cult {
     god : God
     temple : BuildingType
     temple_complex : BuildingType
+    coverage : HouseCoverage
     overlay : Overlay
     walk_id : int
     cures_plague : bool
@@ -30,16 +31,20 @@ struct Cult {
 
 let cults = fixed_array(
     Cult(name = "osiris", god = God.god_osiris, temple = BuildingType.temple_osiris,
-        temple_complex = BuildingType.temple_complex_osiris, overlay = Overlay.religion_osiris, walk_id = 197),
+        temple_complex = BuildingType.temple_complex_osiris, coverage = HouseCoverage.temple_osiris,
+        overlay = Overlay.religion_osiris, walk_id = 197),
     Cult(name = "ra", god = God.god_ra, temple = BuildingType.temple_ra,
-        temple_complex = BuildingType.temple_complex_ra, overlay = Overlay.religion_ra, walk_id = 210),
+        temple_complex = BuildingType.temple_complex_ra, coverage = HouseCoverage.temple_ra,
+        overlay = Overlay.religion_ra, walk_id = 210),
     Cult(name = "ptah", god = God.god_ptah, temple = BuildingType.temple_ptah,
-        temple_complex = BuildingType.temple_complex_ptah, overlay = Overlay.religion_ptah, walk_id = 187),
+        temple_complex = BuildingType.temple_complex_ptah, coverage = HouseCoverage.temple_ptah,
+        overlay = Overlay.religion_ptah, walk_id = 187),
     Cult(name = "seth", god = God.god_seth, temple = BuildingType.temple_seth,
-        temple_complex = BuildingType.temple_complex_seth, overlay = Overlay.religion_seth, walk_id = 193),
+        temple_complex = BuildingType.temple_complex_seth, coverage = HouseCoverage.temple_seth,
+        overlay = Overlay.religion_seth, walk_id = 193),
     Cult(name = "bast", god = God.god_bast, temple = BuildingType.temple_bast,
-        temple_complex = BuildingType.temple_complex_bast, overlay = Overlay.religion_bast, walk_id = 208,
-        cures_plague = true)
+        temple_complex = BuildingType.temple_complex_bast, coverage = HouseCoverage.temple_bast,
+        overlay = Overlay.religion_bast, walk_id = 208, cures_plague = true)
 )
 
 function line_file(cult : Cult; line : Line) : string {
@@ -64,7 +69,6 @@ function add_cult(var p : figure_priest_static_params; cult : Cult) {
         temples.push(cult.temple)
         temples.push(cult.temple_complex)
         overlay = cult.overlay
-        altar_cures_plague = cult.cures_plague
         animations.walk = Anim(pack = Pack.spr_main, id = cult.walk_id, max_frames = 12)
         animations.death = Anim(pack = Pack.spr_main, id = cult.walk_id + 1, loop = false)
         for (line in priest_lines) {
@@ -74,7 +78,7 @@ function add_cult(var p : figure_priest_static_params; cult : Cult) {
 }
 
 [figure(type=priest)]
-struct PriestWalker : ServiceWalker {
+struct PriestWalker : HomeWalker {
     function config(var p : figure_priest_static_params) {
         with (p) {
             animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.priest))
@@ -88,6 +92,35 @@ struct PriestWalker : ServiceWalker {
         for (cult in cults) {
             p.add_cult(cult)
         }
+    }
+
+    function serve(cult : Cult) : int {
+        let cures_plague = cult.cures_plague && f.home.main.temple_upgrade_built(false)
+        let houses = f.each_building_near($(var b : Building) {
+            if (!b.is_house) {
+                return
+            }
+            if (b.house_population > 0) {
+                b.set_house_coverage(cult.coverage, FULL_COVERAGE)
+            }
+            if (cures_plague) {
+                b.main.cure_plague()
+            }
+        })
+        if (cures_plague) {
+            f.cure_plagued_nearby(1)
+        }
+        return houses
+    }
+
+    function provide_service() : int {
+        let god = f.home_god
+        for (cult in cults) {
+            if (int(cult.god) == god) {
+                return self.serve(cult)
+            }
+        }
+        return 0
     }
 
     function setup_phrase() {

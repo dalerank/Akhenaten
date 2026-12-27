@@ -242,7 +242,7 @@ namespace {
               "e_warship_order");
             add_range<e_transport_pick_mode, TRANSPORT_PICK_MOVE, TRANSPORT_PICK_LANDING>("e_transport_pick_mode");
             add_range<e_trade_ship_rule, TRADE_SHIP_NONE, TRADE_SHIP_SELLING>("e_trade_ship_rule");
-            add_range<e_house_coverage, HOUSE_COVERAGE_BOOTH_JUGGLER, HOUSE_COVERAGE_WATER_SUPPLY>("e_house_coverage");
+            add_range<e_house_coverage, HOUSE_COVERAGE_BOOTH_JUGGLER, HOUSE_COVERAGE_TEMPLE_BAST>("e_house_coverage");
             add_range<e_scenario_mode, e_scenario_normal, e_scenario_custom_map>("e_scenario_mode");
             add_range<e_updater_state, UPDATER_OFF, UPDATER_FAILED>("e_updater_state");
 

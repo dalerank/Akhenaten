@@ -146,6 +146,13 @@ namespace {
             figure_plagued_citizen::cure_nearby(f.tile, radius);
         }
 
+        static void cure_plague(building& b) {
+            if (b.has_plague) {
+                b.has_plague = false;
+                b.disease_days = 0;
+            }
+        }
+
         static int32_t sell_market_goods(figure& f) { return provide_market_goods(f.home(), f.tile); }
         static bool blood_river_active() { return scenario().events.blood_river_sweep_active(); }
 
@@ -235,6 +242,8 @@ void das_bind_services(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::cure_plagued_nearby)>(module, lib, "cure_plagued_nearby", change,
       "B::cure_plagued_nearby")
       ->args({"f", "radius"});
+    addExtern<DAS_BIND_FUN(B::cure_plague)>(module, lib, "cure_plague", SideEffects::modifyArgument, "B::cure_plague")
+      ->args({"b"});
     addExtern<DAS_BIND_FUN(B::sell_market_goods)>(module, lib, "sell_market_goods", change, "B::sell_market_goods")
       ->args({"f"});
     addExtern<DAS_BIND_FUN(B::blood_river_active)>(module, lib, "blood_river_active", read, "B::blood_river_active");
