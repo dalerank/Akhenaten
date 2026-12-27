@@ -1,20 +1,19 @@
 # daScript (our modified version)
 
-daScript v0.6.5 with our changes. The sources live here: edit them in this folder and commit them with the game.
+daScript v0.6.5 with our changes. The sources belong to the game and are the same as in our full daScript repository, which
+has the history, upstream's tests and the merges of newer versions. Edit them on either side, commit, then sync:
+
+```
+cmake -DDAS_REPO=<folder of our daScript repository> -P cmake/SyncDaScript.cmake
+```
+
+The script commits the edits made here since the last sync to the branch checked out there (merging when that branch has
+new commits too), then takes the result back and leaves it staged: commit it alone, `REVISION` names the synced commit and
+its last change marks the last sync. It refuses to run over uncommitted changes on either side. Which files are synced is its
+`DAS_FORK_FILES`; `.clang-format` (it disables formatting) and this file are not part of daScript. The build never runs the
+script and needs no network.
 What differs from upstream daScript (syntax, inference, host interface), and how to regenerate the parser: `FORK.md`; add a
 new difference there.
-
-`cmake/UpdateDaScript.cmake` replaces the folder with a commit of a full daScript repository, for example after a merge
-of a newer upstream:
-
-```
-cmake -DDAS_REPO=<path or URL> -DDAS_REF=<branch, tag or full commit hash> -P cmake/UpdateDaScript.cmake
-```
-
-It overwrites every edit committed here after the commit in `REVISION`: carry them over to that repository first. The script
-refuses to run over uncommitted changes and leaves the update staged; which files it copies is its `DAS_FORK_FILES`.
-`.clang-format` (it disables formatting) and this file are not part of daScript. The build never runs the script and needs no
-network.
 
 ## How Akhenaten builds and uses it
 
