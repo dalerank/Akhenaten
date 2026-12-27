@@ -85,21 +85,23 @@ struct HouseMyNewTier : HouseCottage {
     function config(var p : building_static_params) {
         self.cottage_config(p)
         self.plot_art(p, 28, 2)
-        with (p) {
-            desirability.value.set(-1)
-            desirability.radius.set(1)
-            fire_risk.set(4)
-            damage_risk.set(4)
-        }
-        with (p.house_params()) {
-            evolve_to = BuildingType.house_modest_homestead
-            devolve_to = BuildingType.house_ordinary_cottage
-        }
-        with (p.house_params().model) {
-            devolve_desirability.set(4, 6, 6, 6, 7)
-            evolve_desirability.set(10, 11, 12, 12, 13)
-            max_people.every(15)
-            // ... every other field the family does not set
+        p {
+            fire_risk = 4
+            damage_risk = 4
+
+            desirability { value = -1; radius = 1 }
+
+            house_params {
+                evolve_to = BuildingType.house_modest_homestead
+                devolve_to = BuildingType.house_ordinary_cottage
+
+                model {
+                    devolve_desirability = (4, 6, 6, 6, 7)
+                    evolve_desirability = (10, 11, 12, 12, 13)
+                    max_people.every(15)
+                    // ... every other field the family does not set
+                }
+            }
         }
     }
 }

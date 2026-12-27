@@ -317,11 +317,14 @@ struct Bahariya : MissionBase {
 struct Fort : MilitarySite {
     function fort_config(var p : building_static_params; picture : int) {
         self.military_config(p)
-        with (p) {
-            animations.base = Anim(pack = Pack.general, id = 66)
-            animations.picture = Anim(pos = int2(93, -21), pack = Pack.general, id = 66, offset = picture)
+        p {
             building_size = 3
             ...
+
+            animations {
+                Anim base { pack = Pack.general; id = 66 }
+                Anim picture { pos = (93, -21); pack = Pack.general; id = 66; offset = picture }
+            }
         }
     }
     ...
@@ -331,9 +334,9 @@ struct Fort : MilitarySite {
 struct FortArchers : Fort {
     function config(var p : building_static_params) {
         self.fort_config(p, 2)
-        with (p) {
+        p {
+            cost = (200, 800, 1000, 1200, 1500)
             info_sound = "Wavs/F_ARCHER.WAV"
-            cost.set(200, 800, 1000, 1200, 1500)
         }
     }
 }

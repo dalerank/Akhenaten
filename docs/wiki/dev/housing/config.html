@@ -68,34 +68,36 @@
       </ul>
 
       <h2 id="annotated">Annotated Example</h2>
-      <p>The cottage family and Ordinary Cottage (tier 6). <code>every(n)</code> writes the same value for all five difficulties, <code>set(...)</code> gives them one by one. <code>plot_art(p, id, first)</code> fills the house sprite, its two 1×1 variants and the merged 2×2 variant.</p>
+      <p>The cottage family and Ordinary Cottage (tier 6). <code>every(n)</code> writes the same value for all five difficulties, <code>= (a, b, c, d, e)</code> gives them one by one. <code>plot_art(p, id, first)</code> fills the house sprite, its two 1×1 variants and the merged 2×2 variant.</p>
       <pre class="wiki-code">
 // src/scripts/das/buildings/house_cottage.das
 
 struct HouseCottage : House {
     function cottage_config(var p : building_static_params) {
         self.house_config(p)
-        with (p) {
-            desirability.step.set(1)
-            desirability.step_size.set(1)
+        p {
             city_sound = "house_poor"
-        }
-        with (p.house_params()) {
-            can_merge = true
-            merge_before_evolve = true
-        }
-        with (p.house_params().model) {
-            water.every(2)
-            religion.every(1)
-            education.every(0)
-            food.every(1)
-            dentist.every(0)
-            courthouse.every(0)
-            food_types.every(1)
-            linen.every(0)
-            jewelry.every(0)
-            beer.every(0)
-            food_storage_multiplier.every(5)
+
+            desirability { step = 1; step_size = 1 }
+
+            house_params {
+                can_merge = true
+                merge_before_evolve = true
+
+                model {
+                    water.every(2)
+                    religion.every(1)
+                    education.every(0)
+                    food.every(1)
+                    dentist.every(0)
+                    courthouse.every(0)
+                    food_types.every(1)
+                    linen.every(0)
+                    jewelry.every(0)
+                    beer.every(0)
+                    food_storage_multiplier.every(5)
+                }
+            }
         }
     }
 }
@@ -105,34 +107,33 @@ struct HouseOrdinaryCottage : HouseCottage {
     function config(var p : building_static_params) {
         self.cottage_config(p)
         self.plot_art(p, 28, 2)
-        with (p) {
-            desirability.value.set(-2)
-            desirability.radius.set(2)
-            crime.value.set(0)
-            crime.step.set(1)
-            crime.step_size.set(-1)
-            crime.radius.set(4)
-            fire_risk.set(4)
-            damage_risk.set(0)
-        }
-        with (p.house_params()) {
-            evolve_to = BuildingType.house_modest_homestead
-            devolve_to = BuildingType.house_rough_cottage
-        }
-        with (p.house_params().model) {
-            devolve_desirability.set(4, 6, 6, 6, 7)
-            evolve_desirability.set(10, 11, 12, 12, 13)
-            entertainment.every(10)
-            health.every(0)
-            food_consumption_percentage.every(40)
-            pottery.every(0)
-            crime_risk.set(0, 15, 19, 26, 32)
-            crime_risk_base.set(1, 17, 20, 30, 30)
-            prosperity.set(40, 35, 30, 30, 30)
-            max_people.every(15)
-            tax_multiplier.set(3, 2, 2, 2, 2)
-            malaria_risk.set(-120, 5, 0, 20, 30)
-            disease_risk.set(-120, 3, 0, 10, 30)
+        p {
+            fire_risk = 4
+            damage_risk = 0
+
+            desirability { value = -2; radius = 2 }
+            crime { value = 0; step = 1; step_size = -1; radius = 4 }
+
+            house_params {
+                evolve_to = BuildingType.house_modest_homestead
+                devolve_to = BuildingType.house_rough_cottage
+
+                model {
+                    devolve_desirability = (4, 6, 6, 6, 7)
+                    evolve_desirability = (10, 11, 12, 12, 13)
+                    entertainment.every(10)
+                    health.every(0)
+                    food_consumption_percentage.every(40)
+                    pottery.every(0)
+                    crime_risk = (0, 15, 19, 26, 32)
+                    crime_risk_base = (1, 17, 20, 30, 30)
+                    prosperity = (40, 35, 30, 30, 30)
+                    max_people.every(15)
+                    tax_multiplier = (3, 2, 2, 2, 2)
+                    malaria_risk = (-120, 5, 0, 20, 30)
+                    disease_risk = (-120, 3, 0, 10, 30)
+                }
+            }
         }
     }
 }

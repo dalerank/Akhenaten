@@ -238,38 +238,43 @@ struct HouseCrudeHut : HouseShanty {
     function config(var p : building_static_params) {
         self.shanty_config(p)
         self.plot_art(p, 26, 0)
-        with (p) {
-            meta.text_id = 65535
-            meta.help_link = "message_housing_and_desirability"
-            animations.preview = Anim(pack = Pack.general, id = 36)
-            animations.base = Anim(pack = Pack.general, id = 36)
-            planner_update_rule.is_draggable = true
-            cost.set(5, 10, 20, 40, 50)
-            laborers.set(0)
-            desirability.radius.set(3)
-            crime.value.set(5)
-            fire_risk.set(3)
-            damage_risk.set(0)
-        }
-        with (p.house_params()) {
-            evolve_to = BuildingType.house_sturdy_hut
-            skip_devolve_delay = true
-        }
-        with (p.house_params().model) {
-            devolve_desirability.every(-99)
-            evolve_desirability.every(-10)
-            water.every(0)
-            religion.every(0)
-            food.every(0)
-            food_types.every(0)
-            food_consumption_percentage.every(30)
-            crime_risk.set(0, 20, 30, 40, 50)
-            crime_risk_base.set(1, 22, 25, 35, 35)
-            prosperity.set(15, 10, 5, 5, 5)
-            max_people.every(5)
-            tax_multiplier.set(2, 1, 1, 1, 1)
-            malaria_risk.set(-120, 40, 50, 60, 70)
-            disease_risk.set(-120, 30, 40, 60, 70)
+        p {
+            cost = (5, 10, 20, 40, 50)
+            laborers = 0
+            fire_risk = 3
+            damage_risk = 0
+
+            meta { text_id = 65535; help_link = "message_housing_and_desirability" }
+            desirability { radius = 3 }
+            crime { value = 5 }
+            planner_update_rule { is_draggable = true }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 36 }
+                Anim base { pack = Pack.general; id = 36 }
+            }
+
+            house_params {
+                evolve_to = BuildingType.house_sturdy_hut
+                skip_devolve_delay = true
+
+                model {
+                    devolve_desirability.every(-99)
+                    evolve_desirability.every(-10)
+                    water.every(0)
+                    religion.every(0)
+                    food.every(0)
+                    food_types.every(0)
+                    food_consumption_percentage.every(30)
+                    crime_risk = (0, 20, 30, 40, 50)
+                    crime_risk_base = (1, 22, 25, 35, 35)
+                    prosperity = (15, 10, 5, 5, 5)
+                    max_people.every(5)
+                    tax_multiplier = (2, 1, 1, 1, 1)
+                    malaria_risk = (-120, 40, 50, 60, 70)
+                    disease_risk = (-120, 30, 40, 60, 70)
+                }
+            }
         }
     }
 }
@@ -279,31 +284,34 @@ struct HouseSturdyHut : HouseShanty {
     function config(var p : building_static_params) {
         self.shanty_config(p)
         self.plot_art(p, 26, 2)
-        with (p) {
-            desirability.radius.set(3)
-            crime.value.set(4)
-            fire_risk.set(3)
-            damage_risk.set(0)
-        }
-        with (p.house_params()) {
-            evolve_to = BuildingType.house_meager_shanty
-            devolve_to = BuildingType.house_crude_hut
-        }
-        with (p.house_params().model) {
-            devolve_desirability.every(-12)
-            evolve_desirability.set(-7, -6, -5, -5, -5)
-            water.every(1)
-            religion.every(0)
-            food.every(0)
-            food_types.every(0)
-            food_consumption_percentage.every(32)
-            crime_risk.set(0, 19, 27, 36, 45)
-            crime_risk_base.set(1, 22, 25, 35, 35)
-            prosperity.set(20, 15, 10, 10, 10)
-            max_people.every(7)
-            tax_multiplier.set(2, 1, 1, 1, 1)
-            malaria_risk.set(-120, 30, 40, 50, 70)
-            disease_risk.set(-120, 20, 30, 50, 60)
+        p {
+            fire_risk = 3
+            damage_risk = 0
+
+            desirability { radius = 3 }
+            crime { value = 4 }
+
+            house_params {
+                evolve_to = BuildingType.house_meager_shanty
+                devolve_to = BuildingType.house_crude_hut
+
+                model {
+                    devolve_desirability.every(-12)
+                    evolve_desirability = (-7, -6, -5, -5, -5)
+                    water.every(1)
+                    religion.every(0)
+                    food.every(0)
+                    food_types.every(0)
+                    food_consumption_percentage.every(32)
+                    crime_risk = (0, 19, 27, 36, 45)
+                    crime_risk_base = (1, 22, 25, 35, 35)
+                    prosperity = (20, 15, 10, 10, 10)
+                    max_people.every(7)
+                    tax_multiplier = (2, 1, 1, 1, 1)
+                    malaria_risk = (-120, 30, 40, 50, 70)
+                    disease_risk = (-120, 20, 30, 50, 60)
+                }
+            }
         }
     }
 }</code></pre>

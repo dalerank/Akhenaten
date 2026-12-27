@@ -251,25 +251,26 @@
 <pre>[building(type=architect_post)]
 <span class="kw">struct</span> <span class="fn">ArchitectPost</span> : AnimatedServiceBuilding {
     <span class="kw">function</span> <span class="fn">config</span>(<span class="kw">var</span> p : building_static_params) {
-        <span class="kw">with</span> (p) {
-            animations.preview = Anim(pack = Pack.general, id = <span class="num">81</span>)
-            animations.base = Anim(pack = Pack.general, id = <span class="num">81</span>)
-            animations.work = Anim(pos = int2(<span class="num">20</span>, <span class="num">-35</span>), pack = Pack.general, id = <span class="num">81</span>, offset = <span class="num">1</span>, max_frames = <span class="num">11</span>)
+        p {
+            building_size = <span class="num">1</span>
+            cost = (<span class="num">6</span>, <span class="num">12</span>, <span class="num">25</span>, <span class="num">40</span>, <span class="num">60</span>)
+            laborers = <span class="num">5</span>
+            fire_risk = <span class="num">0</span>
+            damage_risk = <span class="num">0</span>
             labor_category = LaborCategory.infrastructure
             overlay = Overlay.damage
             city_sound = <span class="str">"engineers_post"</span>
             min_houses_coverage = <span class="num">101</span>
-            meta.text_id = <span class="num">104</span>
-            meta.help_link = <span class="str">"message_building_architect_post"</span>
             info_sound = <span class="str">"Wavs/eng.wav"</span>
-            building_size = <span class="num">1</span>
-            cost.set(<span class="num">6</span>, <span class="num">12</span>, <span class="num">25</span>, <span class="num">40</span>, <span class="num">60</span>)
-            laborers.set(<span class="num">5</span>)
-            fire_risk.set(<span class="num">0</span>)
-            damage_risk.set(<span class="num">0</span>)
-            flags.is_infrastructure = <span class="kw">true</span>
-            flags.keeps_visitor_paths = <span class="kw">true</span>
-            flags.draw_normal_anim = <span class="kw">true</span>
+
+            meta { text_id = <span class="num">104</span>; help_link = <span class="str">"message_building_architect_post"</span> }
+            flags { is_infrastructure = <span class="kw">true</span>; keeps_visitor_paths = <span class="kw">true</span>; draw_normal_anim = <span class="kw">true</span> }
+
+            animations {
+                Anim preview { pack = Pack.general; id = <span class="num">81</span> }
+                Anim base { pack = Pack.general; id = <span class="num">81</span> }
+                Anim work { pos = (<span class="num">20</span>, <span class="num">-35</span>); pack = Pack.general; id = <span class="num">81</span>; offset = <span class="num">1</span>; max_frames = <span class="num">11</span> }
+            }
         }
     }
 
