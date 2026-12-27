@@ -177,6 +177,9 @@ if(NOT IOS AND (CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo" OR CMAKE_BUILD_TYPE S
             URL https://github.com/jeremy-rifkin/cpptrace/archive/refs/tags/${CPPTRACE_VERSION}.tar.gz
     )
     FetchContent_MakeAvailable(cpptrace)
+    if (MSVC)
+        target_compile_options(cpptrace-lib PRIVATE /MP)
+    endif()
 
     set(CPPTRACE_LIBRARY cpptrace::cpptrace)
 endif()
