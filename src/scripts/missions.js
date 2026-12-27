@@ -339,7 +339,6 @@ import mission.m_037_hetepsensusret
 import mission.m_038_valley_thutmose
 import mission.m_039_valley_tut
 import mission.m_040_valley_seti
-import mission.m_041_sumur
 import mission.m_042_qadesh
 import mission.m_044_ramses_in_the_valley
 import mission.m_046_migdol
