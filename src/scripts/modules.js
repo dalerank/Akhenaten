@@ -37,7 +37,6 @@ import desirability
 import floodplain
 import clouds
 import ui
-import debug
 import routing
 import economic
 import migration

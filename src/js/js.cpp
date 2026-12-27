@@ -1056,7 +1056,6 @@ void js_reset_vm_state() {
     js_registeremit(vm.J, js_game_emit);
 
     js_register_vm_functions(vm.J);
-    js_register_debug_props_functions(vm.J);
     js_register_game_functions(vm.J);
     js_register_sound_object(vm.J);
     js_register_mission_objects(vm.J);
@@ -1071,7 +1070,6 @@ void js_reset_vm_state() {
     js_register_figure_params(vm.J);
     js_register_imperial_visible_request(vm.J);
     js_register_house(vm.J);
-    js_register_enemy_army(vm.J);
     js_register_temple_complex_building(vm.J);
     js_register_storage_yard(vm.J);
     js_register_dock(vm.J);

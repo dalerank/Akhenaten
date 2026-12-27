@@ -62,6 +62,8 @@ namespace {
         static int32_t fork_host() { return mission_cards().fork_host; }
         static void set_fork_host(int32_t id) { mission_cards().fork_host = id; }
 
+        static int32_t& starting_kingdom(scenario_data_t& mission) { return mission.settings.starting_kingdom; }
+
         static int32_t mission_goal(const char* name) {
             const auto& criteria = scenario().win_criteria;
             const xstring goal(name ? name : "");
@@ -180,6 +182,9 @@ void das_bind_missions(das::Module& module, das::ModuleLibrary& lib) {
       {"mission", "context", "at"});
     add_mission_call<DAS_BIND_FUN(B::mission_text<&scenario_data_t::scenario_name>)>(module, lib, ".`map_file",
       {"mission", "context", "at"});
+    addExtern<DAS_BIND_FUN(B::starting_kingdom), SimNode_ExtFuncCallRef>(module, lib, ".`starting_kingdom",
+      SideEffects::modifyArgument, "B::starting_kingdom")
+      ->args({"mission"});
     add_mission_call<DAS_BIND_FUN(B::goal_hint)>(module, lib, "mission_goal_hint", {"id", "context", "at"}, action);
     add_mission_call<DAS_BIND_FUN(B::mission_goal)>(module, lib, "mission_goal", {"name"});
     module.addAnnotation(new WinGoalAnnotation(lib));

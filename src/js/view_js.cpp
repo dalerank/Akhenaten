@@ -21,10 +21,7 @@ void __camera_rotate_north() {
 }
 ANK_FUNCTION(__camera_rotate_north);
 
-ANK_GLOBAL_OBJECT(camera(), __camera, camera_position, camera_mappoint, camera_pixel_offset_internal, camera_max_tile,
-  camera_max_pixel_offset, scroll_min_screentile, view_center, offset, size_pixels, size_tiles, viewport_tiles,
-  mouse_viewport, mouse_camera_coord, mouse_camera_offset, mouse_grid_offset, mouse_terrain_type, mouse_tile_pixel,
-  orientation);
+ANK_GLOBAL_OBJECT(camera(), __camera, camera_position, offset, size_pixels, orientation);
 
 void __camera_go_to_bookmark_tile(tile2i tile) {
     if (!tile.valid()) {

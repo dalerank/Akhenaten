@@ -229,3 +229,4 @@ require overlays/education_overlays
 require overlays/health_overlays
 require overlays/religion_overlays
 require console_commands
+require debug/debug_panels

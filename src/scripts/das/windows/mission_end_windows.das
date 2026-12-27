@@ -105,7 +105,6 @@ struct WindowMissionWon : WindowBase {
     }
 
     function on_event_mission_end(won : bool) {
-        mouse_reset_up_state()
         if (!won) {
             window_show_by_id("window_mission_lost")
         } elif (campaign_ends_with(mission().id)) {

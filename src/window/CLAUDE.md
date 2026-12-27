@@ -104,7 +104,7 @@ struct DifficultyOptionsWindow : ModalWindow {
 - Mouse and touch: `input::` (`input/input.h`), a stateless view of the game UI ImGui IO — `mouse_pos()`, `down` /
   `pressed` / `released` / `clicked` per button, `wheel()`, `taken_by_ui(button)` (a UI item, not the world, held
   the released button), `is_touch()`. `handle_input` takes no arguments: keys go through `hotkey_state()`,
-  `input_go_back_requested()` is RMB or Escape; JS reads the same through `__mouse`
+  `input_go_back_requested()` is RMB or Escape
 - Tooltips: set via `ui::set_tooltip()` during draw or input; queried via `ui::get_tooltip()`; element hover is
   `ui::imgui_hovering_rect` (its ImGui window hovered and the mouse in the rect, inside the draw clip)
 

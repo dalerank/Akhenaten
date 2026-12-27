@@ -8,6 +8,7 @@
 #include "dev/debug.h"
 
 #include <functional>
+#include <unordered_map>
 #include "core/settings_vars.h"
 #include "game/simulation_time.h"
 
@@ -15,6 +16,7 @@ struct debug_windows_t {
     bool console = false;
     bool properties = false;
     bool terrain_paint = false;
+    std::unordered_map<xstring, xstring> texts;
 };
 
 debug_windows_t& debug_windows();

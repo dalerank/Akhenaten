@@ -22,8 +22,6 @@ ANK_GLOBAL_OBJECT(scenario(), __scenario, start_year, climate, image_id, kingdom
   is_open_play, subtitle, scmode, player_rank, campaign_mission_rank, has_won, continue_months_left,
   continue_months_chosen, scenario_name);
 
-ANK_GLOBAL_OBJECT(scenario().settings, __scenario_settings, starting_kingdom);
-
 ANK_GLOBAL_OBJECT(scenario().map, __scenario_map, width, height);
 
 ANK_GLOBAL_OBJECT(scenario().monuments, __scenario_monuments, first, second, third);

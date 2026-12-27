@@ -88,7 +88,7 @@ namespace {
 
         static void add_warning(const char* text) { warning_manager().show_once_in_interval(text ? text : ""); }
 
-        static e_building_type planner_type(const build_planner& planner) { return planner.build_type; }
+        static int32_t& planner_end_x(build_planner& planner) { return *planner.end.private_access(_X); }
     };
 
 } // namespace
@@ -126,6 +126,14 @@ namespace das {
 
     struct BuildPlannerAnnotation : ManagedStructureAnnotation<build_planner, false, false> {
         BuildPlannerAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("BuildPlanner", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(build_type)>("build_type", "build_type");
+            addField<DAS_BIND_MANAGED_FIELD(in_progress)>("in_progress", "in_progress");
+            addField<DAS_BIND_MANAGED_FIELD(draw_as_constructing)>("draw_as_constructing", "draw_as_constructing");
+            addField<DAS_BIND_MANAGED_FIELD(absolute_orientation)>("absolute_orientation", "absolute_orientation");
+            addField<DAS_BIND_MANAGED_FIELD(building_variant)>("building_variant", "building_variant");
+            addField<DAS_BIND_MANAGED_FIELD(start)>("start", "start");
+            addField<DAS_BIND_MANAGED_FIELD(end)>("end", "end");
+            addField<DAS_BIND_MANAGED_FIELD(total_cost)>("total_cost", "total_cost");
             addField<DAS_BIND_MANAGED_FIELD(global_rotation)>("global_rotation", "global_rotation");
             addField<DAS_BIND_MANAGED_FIELD(relative_orientation)>("relative_orientation", "relative_orientation");
             addField<DAS_BIND_MANAGED_FIELD(road_orientation)>("road_orientation", "road_orientation");
@@ -210,6 +218,7 @@ void das_bind_government(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::add_warning)>(module, lib, "add_warning", action, "B::add_warning")->args({"text"});
 
     add_government_state<DAS_BIND_FUN(B::planner)>(module, lib, "city_planner");
-    addExtern<DAS_BIND_FUN(B::planner_type)>(module, lib, ".`build_type", SideEffects::none, "B::planner_type")
+    addExtern<DAS_BIND_FUN(B::planner_end_x), SimNode_ExtFuncCallRef>(module, lib, ".`end_x",
+      SideEffects::modifyArgument, "B::planner_end_x")
       ->args({"planner"});
 }
