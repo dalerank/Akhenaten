@@ -104,7 +104,8 @@ void map_orientation_update_buildings() {
     int orientation_is_top_bottom = map_orientation == DIR_0_TOP_RIGHT || map_orientation == DIR_4_BOTTOM_LEFT;
     for (int i = 1; i < MAX_BUILDINGS; i++) {
         building* b = building_get(i);
-        if (b->state == BUILDING_STATE_UNUSED) {
+        if (b->state == BUILDING_STATE_UNUSED || b->state == BUILDING_STATE_RUBBLE
+            || b->state == BUILDING_STATE_DELETED_BY_GAME) {
             continue;
         }
 
