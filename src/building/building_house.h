@@ -813,37 +813,6 @@ void buildings_house_do(T func) {
     });
 }
 
-template<typename T, typename Processed>
-void buildings_house_in_radius_do(tile2i center, int radius, Processed* processed_buildings, T func) {
-    grid_area area = map_grid_get_area(center, 1, radius);
-    for (int yy = area.tmin_y; yy <= area.tmax_y; yy++) {
-        for (int xx = area.tmin_x; xx <= area.tmax_x; xx++) {
-            tile2i current_tile(xx, yy);
-            int grid_offset = current_tile.grid_offset();
-            int building_id = map_building_at(grid_offset);
-
-            if (!building_id) {
-                continue;
-            }
-
-            if (processed_buildings && processed_buildings->find(building_id) != processed_buildings->end()) {
-                continue;
-            }
-
-            building *b = building_get(building_id);
-            auto house = b->dcast_house();
-
-            if (house) {
-                if (processed_buildings) {
-                    processed_buildings->insert({ building_id, true });
-                }
-
-                func(house);
-            }
-        }
-    }
-}
-
 template<typename T>
 void buildings_houses_get(T &arr) {
     arr.clear();

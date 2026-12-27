@@ -3,6 +3,13 @@ module librarian_walker
 require service_walker
 require figure_config
 
+struct Config {
+    house_road_radius : int = 2
+    default_max_residents : int = 1000
+}
+
+let settings = Config()
+
 [figure(type=librarian)]
 struct LibrarianWalker : ServiceWalker {
     function config(var p : figure_static_params) {
@@ -28,6 +35,40 @@ struct LibrarianWalker : ServiceWalker {
             max_roam_length = 384
             permission = Permission.education
         }
+    }
+
+    function serve_with_cap() : int {
+        let home = f.home
+        if (!home.valid) {
+            return 0
+        }
+        let cap = int(home.params().max_service)
+        let max_residents = cap > 0 ? cap : settings.default_max_residents
+        var residents = 0
+        var houses = 0
+        f.each_building_near($(var b : Building) {
+            if (!b.is_house || !f.visit_house(b)) {
+                return
+            }
+            let people = b.house_population
+            if (residents >= max_residents || people <= 0) {
+                return
+            }
+            if (!b.closest_road(settings.house_road_radius).valid) {
+                return
+            }
+            b.set_house_coverage(HouseCoverage.library, FULL_COVERAGE)
+            residents += people
+            houses++
+        })
+        return houses
+    }
+
+    function provide_service() : int {
+        if (game_feature("gameplay_change_library_service_cap")) {
+            return self.serve_with_cap()
+        }
+        return f.cover_inhabited_houses(HouseCoverage.library)
     }
 
     function phrase_key() : string {

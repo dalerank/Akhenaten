@@ -114,6 +114,7 @@ public:
     ALLOW_SMART_CAST_FIGURE_I(fireman)
     ALLOW_SMART_CAST_FIGURE_I(festival_priest)
     ALLOW_SMART_CAST_FIGURE_I(priest)
+    ALLOW_SMART_CAST_FIGURE_I(librarian)
     ALLOW_SMART_CAST_FIGURE_I(animal)
     ALLOW_SMART_CAST_FIGURE_I(ballista)
     ALLOW_SMART_CAST_FIGURE_I(market_buyer)
