@@ -397,117 +397,112 @@
         <p style="color:var(--text-muted);font-size:0.85rem">Collapsed sections below show exactly where each part of this mission lives in the source tree. All paths are relative to the repository root.</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/mission_1_thinis.js</code></summary>
+          <summary>Mission script — <code>src/scripts/das/missions/m_001_thinis.das</code></summary>
           <div class="details-body">
-            <p>The entire mission — configuration block, variables, and all event handlers — lives in one file:</p>
-            <p><span class="file-ref">src/scripts/mission_1_thinis.js</span></p>
-            <p>This file is imported by <span class="file-ref">src/scripts/missions.js</span>. The <code>mission1 { … }</code> block at the top is the static configuration parsed at startup:</p>
-            <pre><code><span class="cmt">// lines 3 – 39  (mission_1_thinis.js)</span>
-<span class="kw">mission1</span> {
-  <span class="kw">start_message</span> : <span class="str">"message_gold_and_crime"</span>   <span class="cmt">// intro popup: gold + crime</span>
-  <span class="kw">env</span> {
-    <span class="kw">has_animals</span>       : <span class="num">true</span>
-    <span class="kw">gods_least_mood</span>   : <span class="num">50</span>
-    <span class="kw">marshland_grow</span>    : default_marshland_grow
-    <span class="kw">tree_grow</span>         : default_tree_grow
-    <span class="kw">hide_nilometer</span>    : <span class="num">true</span>
-  }
-  <span class="kw">player_rank</span>      : <span class="num">0</span>
+            <p>The entire mission — level data, variables and event handlers — lives in one daScript file:</p>
+            <p><span class="file-ref">src/scripts/das/missions/m_001_thinis.das</span></p>
+            <p>The game finds the file by its name; what all missions share (start message, empire access, calendar, raids) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. The fields at the top are the mission variables kept in the save, <code>config</code> and <code>timeline</code> fill the level data:</p>
+            <pre><code><span class="cmt">// lines 9 – 48  (m_001_thinis.das)</span>
+<span class="kw">struct</span> Thinis : MissionBase {
+    gold_mined : int = <span class="num">500</span>
+    victory_last_action_delay : int = <span class="num">4</span>
+    nogranary_population_cap : int = <span class="num">150</span>
+    gold_mined_handled : bool = <span class="num">false</span>
+    temples_built : bool = <span class="num">false</span>
+    booth_built : bool = <span class="num">false</span>
+    juggler_school_built : bool = <span class="num">false</span>
+    last_action_time : int = <span class="num">0</span>
 
-  <span class="kw">initial_funds</span>  [<span class="num">6000</span>, <span class="num">3000</span>, <span class="num">3000</span>, <span class="num">3000</span>, <span class="num">2250</span>]  <span class="cmt">// Very Easy … Very Hard</span>
-  <span class="kw">rescue_loans</span>   [<span class="num">7500</span>, <span class="num">5000</span>, <span class="num">3750</span>, <span class="num">2500</span>, <span class="num">2000</span>]
+    <span class="kw">function</span> config(var m : mission_config_t) {
+        m.title = <span class="str">"Thinis"</span>
+        m.map_file = <span class="str">"data/maps/m_001_thinis.map"</span>
+        m.briefing_speech = <span class="str">"Voice/Mission/201_mission.mp3"</span>
+        m.victory_speech = <span class="str">"Voice/Mission/201_victory.mp3"</span>
 
-  <span class="kw">buildings</span> [
-    BUILDING_HOUSE_VACANT_LOT, BUILDING_CLEAR_LAND, BUILDING_ROAD,
-    BUILDING_ARCHITECT_POST, BUILDING_FIREHOUSE, BUILDING_POLICE_STATION,
-    BUILDING_BAZAAR, BUILDING_GRANARY, BUILDING_WATER_SUPPLY,
-    BUILDING_GOLD_MINE, BUILDING_VILLAGE_PALACE, BUILDING_HUNTING_LODGE,
-  ]                      <span class="cmt">// temples / entertainment unlock via events</span>
+        m.player_rank = <span class="num">0</span>
+        m.initial_funds.set(<span class="num">6000</span>, <span class="num">3000</span>, <span class="num">3000</span>, <span class="num">3000</span>, <span class="num">2250</span>)
+        m.rescue_loans.set(<span class="num">7500</span>, <span class="num">5000</span>, <span class="num">3750</span>, <span class="num">2500</span>, <span class="num">2000</span>)
+        m.env.gods_least_mood = <span class="num">50</span>
+        m.env.hide_nilometer = <span class="num">true</span>
 
-  <span class="kw">win_criteria</span> {
-    <span class="kw">housing_count</span> { enabled : <span class="num">true</span>, goal : <span class="num">10</span> }
-    <span class="kw">housing_level</span> { enabled : <span class="num">true</span>, goal : <span class="num">5</span> }   <span class="cmt">// level 5 = Ordinary Cottage</span>
-  }
+        m.goals.housing_count = <span class="num">10</span>
+        m.goals.housing_level = <span class="num">5</span>
 
-  <span class="kw">vars</span> {
-    <span class="kw">gold_mined</span>               : <span class="num">500</span>   <span class="cmt">// deben threshold to unlock religion</span>
-    <span class="kw">victory_last_action_delay</span> : <span class="num">4</span>
-    <span class="kw">nogranary_population_cap</span> : <span class="num">150</span>   <span class="cmt">// pop cap without a granary</span>
-    <span class="cmt">// boolean flags — persist across saves</span>
-    gold_mined_handled     : <span class="num">false</span>
-    temples_built          : <span class="num">false</span>
-    booth_built            : <span class="num">false</span>
-    juggler_school_built   : <span class="num">false</span>
-    last_action_time       : <span class="num">0</span>
-  }
-}</code></pre>
+        m.buildings.set([
+            BuildingType.house_crude_hut, BuildingType.clear_land, BuildingType.road, BuildingType.architect_post,
+            BuildingType.firehouse, BuildingType.police_station, BuildingType.bazaar, BuildingType.granary,
+            BuildingType.water_supply, BuildingType.gold_mine, BuildingType.village_palace,
+            BuildingType.hunting_lodge
+        ])
+
+        m.prey.add(tile = int2(<span class="num">67</span>, <span class="num">84</span>), animal = FigureType.ostrich, count = <span class="num">8</span>, radius = <span class="num">16</span>)
+        m.prey.add(tile = int2(<span class="num">55</span>, <span class="num">95</span>), animal = FigureType.ostrich, count = <span class="num">8</span>, radius = <span class="num">16</span>)
+    }
+
+    <span class="kw">function</span> timeline(var t : mission_timeline_t) {
+        t.start_message = <span class="str">"message_gold_and_crime"</span>
+        t.empire_access = EmpireAccess.closed
+    }</code></pre>
             <p>To change the gold threshold that unlocks religion, edit <code>gold_mined</code>. To adjust the population cap enforced before a Granary is built, edit <code>nogranary_population_cap</code>.</p>
           </div>
         </details>
 
         <details>
-          <summary>Event handlers — all functions in <code>mission_1_thinis.js</code></summary>
+          <summary>Event handlers — the other methods in <code>m_001_thinis.das</code></summary>
           <div class="details-body">
-            <p>Each function is bound to a game event via an attribute annotation. Handlers fire only while <code>mission=mission1</code> is active.</p>
+            <p>A method named <code>on_</code> + event name runs on that game event while mission 1 is active; <code>mission_base.das</code> calls <code>on_start</code> and <code>update_victory</code>.</p>
             <ul class="event-list">
               <li>
                 <span class="ev-name">event_mission_start</span>
-                <span class="ev-line">line 93</span>
-                <span class="ev-desc">Hides all advisors except Population on fresh start. On load/restart, re-unlocks any buildings whose event was already fired (religion if <code>gold_mined_handled</code>, entertainment if <code>temples_built</code>), restoring mid-mission state correctly.</span>
-                <span class="ev-fn">mission1_on_start</span>
+                <span class="ev-line">line 50</span>
+                <span class="ev-desc">Hides all advisors except Population (the base keeps the empire map closed). On load/restart, re-unlocks any buildings whose event was already fired (religion if <code>gold_mined_handled</code>, entertainment if <code>temples_built</code>), restoring mid-mission state correctly.</span>
+                <span class="ev-fn">on_start</span>
                 <span></span>
               </li>
               <li>
-                <span class="ev-name">mission config — herd_points_prey</span>
-                <span class="ev-line">mission1</span>
+                <span class="ev-name">mission config — m.prey</span>
+                <span class="ev-line">line 41</span>
                 <span class="ev-desc">Places two fixed ostrich herds (8 each, roam radius 16) at (67, 84) and (55, 95).</span>
-                <span class="ev-fn">herd_points_prey</span>
+                <span class="ev-fn">config</span>
+                <span></span>
+              </li>
+              <li>
+                <span class="ev-name">event_advance_day</span>
+                <span class="ev-line">line 59</span>
+                <span class="ev-desc">Runs the daily checks in this order: gold, temple, booth, juggler school. The last two set <code>booth_built</code> and <code>juggler_school_built</code> when the first active Booth and Juggler's School are found.</span>
+                <span class="ev-fn">on_event_advance_day</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_advance_day · gold check</span>
-                <span class="ev-line">line 114</span>
-                <span class="ev-desc">Checks daily whether <code>city.finance.this_year.income.gold_delivered ≥ 500</code>. When reached, sets <code>gold_mined_handled = true</code>, unlocks Temple of Bast / Shrine of Bast / Festival Square, enables Religion Advisor, and shows <code>message_tutorial_the_gods_of_egypt</code>. Runs only once (guard on <code>gold_mined_handled</code>).</span>
-                <span class="ev-fn">mission1_check_gold_mined</span>
-                <span></span>
-              </li>
-              <li>
-                <span class="ev-name">event_migration_update</span>
-                <span class="ev-line">line 136</span>
-                <span class="ev-desc">Caps immigration when no Granary exists: calls <code>migration.set_population_cap("no_granary_population_cap", 150)</code>. Lifted to 0 (no cap) as soon as any active Granary is present.</span>
-                <span class="ev-fn">mission1_handle_population_cap</span>
-                <span></span>
-              </li>
-              <li>
-                <span class="ev-name">event_update_victory_state</span>
-                <span class="ev-line">line 144</span>
-                <span class="ev-desc">Evaluates all four milestone flags plus a 4-day cooldown since the last event. All must be true before victory can be granted. Also sets named reasons for the UI tooltip that describes what remains to be done.</span>
-                <span class="ev-fn">mission1_handle_victory_state</span>
+                <span class="ev-line">line 99</span>
+                <span class="ev-desc">Checks daily whether <code>finance_this_year().income.gold_delivered ≥ 500</code>. When reached, sets <code>gold_mined_handled = true</code>, unlocks Temple of Bast / Shrine of Bast / Festival Square, enables Religion Advisor, and shows <code>message_tutorial_the_gods_of_egypt</code>. Runs only once (guard on <code>gold_mined_handled</code>).</span>
+                <span class="ev-fn">check_gold_mined</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_advance_day · temple check</span>
-                <span class="ev-line">line 155</span>
+                <span class="ev-line">line 109</span>
                 <span class="ev-desc">Polls daily for an active Temple of Bast. When found, sets <code>temples_built = true</code>, unlocks Booth and Juggler's School, enables Entertainment Advisor, shows <code>message_tutorial_entertainment</code>. Runs only once.</span>
-                <span class="ev-fn">mission1_on_build_temple</span>
+                <span class="ev-fn">check_temple</span>
                 <span></span>
               </li>
               <li>
-                <span class="ev-name">event_advance_day · booth check</span>
-                <span class="ev-line">line 177</span>
-                <span class="ev-desc">Polls daily for an active Booth. Sets <code>booth_built = true</code> on first detection. Runs only once.</span>
-                <span class="ev-fn">mission1_on_build_booth</span>
+                <span class="ev-name">event_migration_update</span>
+                <span class="ev-line">line 72</span>
+                <span class="ev-desc">Caps immigration when no Granary exists: calls <code>migration_set_population_cap("no_granary_population_cap", 150)</code>. Lifted to 0 (no cap) as soon as any active Granary is present.</span>
+                <span class="ev-fn">on_event_migration_update</span>
                 <span></span>
               </li>
               <li>
-                <span class="ev-name">event_advance_day · juggler school check</span>
-                <span class="ev-line">line 192</span>
-                <span class="ev-desc">Polls daily for an active Juggler's School. Sets <code>juggler_school_built = true</code> on first detection. Runs only once.</span>
-                <span class="ev-fn">mission1_on_build_juggler_school</span>
+                <span class="ev-name">event_update_victory_state</span>
+                <span class="ev-line">line 77</span>
+                <span class="ev-desc">Evaluates all four milestone flags plus a 4-day cooldown since the last event. All must be true before victory can be granted. Also sets named reasons for the UI tooltip that describes what remains to be done.</span>
+                <span class="ev-fn">update_victory</span>
                 <span></span>
               </li>
             </ul>
-            <p style="margin-top:0.75rem">The goal tooltip <code>mission1.goal_tooltip()</code> (line 71) shows the next pending step in the OG order (<code>city_warning_tutorial_hint_text</code>): mine gold (<code>#mission1_goal_build_mines</code>), build temples to Bast (<code>#mission1_goal_build_temples</code>), build a booth and a juggler school (<code>#mission1_goal_build_entertainment</code>); once the tutorial steps are done and the housing goal is not met it asks to evolve 10 houses to Ordinary Cottage (<code>#mission1_goal_evolve_housing</code>). It is shown as the immediate goal in the mission briefing window.</p>
+            <p style="margin-top:0.75rem">The goal tooltip <code>goal_tooltip()</code> (line 86) shows the next pending step in the OG order (<code>city_warning_tutorial_hint_text</code>): mine gold (<code>#mission1_goal_build_mines</code>), build temples to Bast (<code>#mission1_goal_build_temples</code>), build a booth and a juggler school (<code>#mission1_goal_build_entertainment</code>); once the tutorial steps are done and the housing goal is not met it asks to evolve 10 houses to Ordinary Cottage (<code>#mission1_goal_evolve_housing</code>). It is shown as the immediate goal in the mission briefing window.</p>
           </div>
         </details>
 
@@ -524,11 +519,11 @@
                 </tr>
                 <tr>
                   <td><code>message_tutorial_the_gods_of_egypt</code></td>
-                  <td>Shown by <code>mission1_check_gold_mined</code> when 500 deben of gold has been delivered; introduces religion and Bast</td>
+                  <td>Shown by <code>check_gold_mined</code> when 500 deben of gold has been delivered; introduces religion and Bast</td>
                 </tr>
                 <tr>
                   <td><code>message_tutorial_entertainment</code></td>
-                  <td>Shown by <code>mission1_on_build_temple</code> when the first Temple of Bast is placed; introduces entertainment buildings</td>
+                  <td>Shown by <code>check_temple</code> when the first Temple of Bast is placed; introduces entertainment buildings</td>
                 </tr>
               </tbody>
             </table>
@@ -540,8 +535,8 @@
           <div class="details-body">
             <p>The original Pharaoh save file that provides the map layout, terrain, gold ore deposits, and starting positions for Thinis is:</p>
             <p><span class="file-ref">bin_x64/Missions/mission_01.sav</span></p>
-            <p>This binary file is loaded by the engine before the JS script runs. It encodes the tile map, Nile course, gold deposit positions, and the kingdom road entry point. Ostrich herds come from <code>herd_points_prey</code> in the mission config. To replace the map entirely, swap the <code>.sav</code> file; the JS script will still apply on top of it.</p>
-            <p>The scripting system is loaded from <span class="file-ref">src/scripts/missions.js</span>, which imports <code>mission_1_thinis.js</code> by path. If you rename or move the file, update the import there.</p>
+            <p>This binary file is loaded by the engine before the mission script runs. It encodes the tile map, Nile course, gold deposit positions, and the kingdom road entry point. Ostrich herds come from the <code>m.prey</code> rows of the mission script. To replace the map entirely, swap the <code>.sav</code> file; the mission script will still apply on top of it.</p>
+            <p>The mission script is found by the number in its file name, <code>m_001_</code>; the rest of the name is free.</p>
           </div>
         </details>
 
