@@ -229,28 +229,34 @@
         <h2 id="dev">Developer reference</h2>
         <p style="color:var(--text-muted);font-size:0.85rem">All paths are relative to the repository root.</p>
         <details>
-          <summary>Mission script — <code>src/scripts/mission/m_018_rostja.js</code></summary>
+          <summary>Mission script — <code>src/scripts/das/missions/m_018_rostja.das</code></summary>
           <div class="details-body">
-            <p>Imported by <span class="file-ref">src/scripts/missions.js</span>. Key config:</p>
-            <pre><code><span class="kw">mission18</span> {
-  <span class="kw">start_message</span> : <span class="str">"message_mission_giza"</span>
-  <span class="kw">player_rank</span> : <span class="num">6</span>
-  <span class="kw">choice</span> [ { <span class="kw">id</span> : <span class="num">19</span> }, { <span class="kw">id</span> : <span class="num">20</span> } ]
-  <span class="cmt">// funds Normal 10000 / loan 5000 / debt 20%</span>
-  <span class="cmt">// monuments 53 (complex 48 + medium 12 + Sphinx 10), kingdom 50</span>
-  <span class="cmt">// empire.set_id(18); ENEMY_5_LIBIAN</span>
-}</code></pre>
-            <p>Empire id <strong>18</strong> via <code>empire.set_id(18)</code>. Full <code>hide_pak_*</code> redefine.</p>
-            <p>Raids: <code>mission18_raid_list</code> runs through <code>mission_raids_month</code> (<span class="file-ref">src/scripts/missions.js</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months_initial</code> months later, the point rolled from the event&rsquo;s <code>location_fields</code>, its <code>on_completed</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=26 ×6 announced y5m7 &rarr; attacks y6m5 · i=29 ×11 announced after the refused or late gems crisis + 8 months (e.g. y7m9) &rarr; attacks y8m3 · i=35 ×9 announced after a refused or lost troops ask + 7 months (e.g. y9m7) &rarr; attacks y10m4 · i=37 ×10 announced y26m10 &rarr; attacks y27m0, recurring.</p>
+            <p>The game finds the file by the number in its name; what all missions share (start message, empire access, calendar, raids) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. Key parts of <code>config</code>:</p>
+            <pre><code><span class="kw">struct</span> Rostja : MissionBase {
+    <span class="kw">function</span> config(<span class="kw">var</span> m : mission_config_t) {
+        m.choice.add(id = <span class="num">19</span>, name = <span class="str">"Bahariya"</span>, tooltip = int2(<span class="num">144</span>, <span class="num">44</span>), pos = int2(<span class="num">620</span>, <span class="num">420</span>))
+        m.choice.add(id = <span class="num">20</span>, name = <span class="str">"Djedu"</span>, tooltip = int2(<span class="num">144</span>, <span class="num">45</span>), pos = int2(<span class="num">640</span>, <span class="num">480</span>))
+
+        m.player_rank = <span class="num">6</span>
+        m.initial_funds.set(<span class="num">20000</span>, <span class="num">10000</span>, <span class="num">10000</span>, <span class="num">10000</span>, <span class="num">7500</span>)
+        m.rescue_loans.set(<span class="num">10000</span>, <span class="num">6700</span>, <span class="num">5000</span>, <span class="num">3300</span>, <span class="num">2700</span>)
+        m.debt_interest.set(<span class="num">10</span>, <span class="num">15</span>, <span class="num">20</span>, <span class="num">25</span>, <span class="num">30</span>)
+
+        m.goals.monuments = <span class="num">53</span>
+        m.goals.kingdom = <span class="num">50</span>
+        m.goals.housing_level = <span class="num">10</span>
+    }</code></pre>
+            <p>Empire id <strong>18</strong> by <code>t.empire_map</code>, the map itself is in <code>empire</code>. Enemy Libyan.</p>
+            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=26 ×6 announced y5m7 &rarr; attacks y6m5 · i=29 ×11 announced after the refused or late gems crisis + 8 months (e.g. y7m9) &rarr; attacks y8m3 · i=35 ×9 announced after a refused or lost troops ask + 7 months (e.g. y9m7) &rarr; attacks y10m4 · i=37 ×10 announced y26m10 &rarr; attacks y27m0, recurring.</p>
           </div>
         </details>
         <details>
-          <summary>Event handlers — <code>m_018_rostja.js</code></summary>
+          <summary>Events — <code>timeline</code> and the methods in <code>m_018_rostja.das</code></summary>
           <div class="details-body">
             <ul class="event-list">
-              <li><span class="ev-name">event_mission_start</span><span class="ev-desc"><code>empire.set_id(18)</code>; wire shared / gems / troops leaves.</span><span class="ev-fn">mission18_on_start</span></li>
-              <li><span class="ev-name">Gems ladder / crisis</span><span class="ev-desc">gems×10 y2m5 → Men-nefer; gems×13 y7 → Libyan×11 on refuse.</span><span class="ev-fn">mission18_event_i19 / i27</span></li>
-              <li><span class="ev-name">Troops / Libyan / favour</span><span class="ev-desc">troops×40 y8m3; Libyan×6 / ×10 rec; favour 50→20→50.</span><span class="ev-fn">mission18_event_i30 / i26 / i37 / events[] favour</span></li>
+              <li><span class="ev-name">event_mission_start</span><span class="ev-desc">Start message; empire map 18; enemy Libyan; <code>mission_base.das</code> creates the shared / gems / troops chains up front.</span><span class="ev-fn">timeline</span></li>
+              <li><span class="ev-name">Gems ladder / crisis</span><span class="ev-desc">gems×10 y2m5 → Men-nefer; gems×13 y7 → Libyan×11 on refuse.</span><span class="ev-fn">t.calendar 2019 / 2027</span></li>
+              <li><span class="ev-name">Troops / Libyan / favour</span><span class="ev-desc">troops×40 y8m3; Libyan×6 / ×10 rec; favour 50→20→50.</span><span class="ev-fn">t.calendar 2030 / troops_refused / t.raids i26, i37 / t.scenario_events</span></li>
             </ul>
           </div>
         </details>
@@ -267,14 +273,14 @@
             <ul style="margin-top:0.75rem">
               <li><strong>Monuments 53</strong> (pak) — complex + medium true + Sphinx ✅
                 (weights 48 + 12 + 10 → 53; causeway temples still open).</li>
-              <li><strong>Burial provisions</strong> (JS): beer×6, gems×6, luxury×3, timber×18, granite×12 — <code>hide_pak_burial</code> + <code>burial_provisions</code>.</li>
+              <li><strong>Burial provisions</strong> (<code>m.burial_provisions</code>): beer×6, gems×6, luxury×3, timber×18, granite×12.</li>
               <li><strong>NEW_TRADE Nekhen</strong> (i=32/42/43) remapped → <strong>Iunet</strong> (route 3).</li>
               <li><strong>Orphan routes 5/6/25</strong> skipped; empty map_obj idx=6 skipped.</li>
               <li><strong>Kyrene route 7 / Men-nefer route 19</strong> — no pak polyline; 2-pt stubs.</li>
-              <li><strong>Troops refuse/defeat</strong> → JS Libyan×9 (FOOD) + unique KR−2 + fresh re-arm tag via <code>event_request_cleared</code> (pak i=35 INVASION no-op; defeat also emits cleared).</li>
-              <li><strong>Gems crisis refuse/late</strong> → JS Libyan×11 via <code>event_request_cleared</code> (leaf 1029 still applies KR−1).</li>
+              <li><strong>Troops refuse/defeat</strong> → Libyan×9 (FOOD) + unique KR−2 + fresh re-arm tag in <code>troops_refused</code> (pak i=35 INVASION no-op; defeat also emits cleared).</li>
+              <li><strong>Gems crisis refuse/late</strong> → Libyan×11 armed by <code>on_request_cleared</code> (leaf 1029 still applies KR−1).</li>
               <li><strong>Shared ONLY_VIA burn (B14)</strong> — troops refuse loop uses unique KR/re-arm tags (Dunqul-style); SEA leaf 1033 still burns after first late.</li>
-              <li><strong>Favour</strong> — Kingdom army: at Kingdom rating 0 the engine sends the <code>EVENT_TRIGGER_BY_FAVOUR</code> invasion from <code>events[]</code> (<code>update_kingdom_favour</code>, <code>src/scenario/scenario_event_manager.cpp</code>): warnings for its <code>months_initial</code>, then the attack; its <code>on_completed_action</code> chain joins at the attack. Called off if the rating reaches 15 before it attacks; it can come again 12 months later. Chain pak i=18→40→41 (50 → 20 → 50).</li>
+              <li><strong>Favour</strong> — Kingdom army: at Kingdom rating 0 the engine sends the <code>EVENT_TRIGGER_BY_FAVOUR</code> invasion from <code>t.scenario_events</code> (<code>update_kingdom_favour</code>, <code>src/scenario/scenario_event_manager.cpp</code>): warnings for its <code>months</code>, then the attack; its <code>ok</code> chain joins at the attack. Called off if the rating reaches 15 before it attacks; it can come again 12 months later. Chain pak i=18→40→41 (50 → 20 → 50).</li>
               <li><strong>Choice 19/20</strong> (Bahariya / Djedu) — see D6 / mission scripts.</li>
             </ul>
           </div>
