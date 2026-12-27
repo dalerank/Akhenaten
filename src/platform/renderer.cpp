@@ -499,6 +499,9 @@ static void forget_grayscale_of(SDL_Texture* source) {
 }
 
 void graphics_renderer_interface::destroy_texture(texture_handle handle) {
+    if (!g_renderer_data.renderer) {
+        return;
+    }
     SDL_Texture* texture = sdl_texture(handle);
     g_renderer_data.flush_sprites();
     if (texture) {
