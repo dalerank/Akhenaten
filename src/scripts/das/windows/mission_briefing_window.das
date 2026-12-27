@@ -17,42 +17,126 @@ let DIFFICULTY_NAMES = fixed_array("very_easy", "easy", "normal", "hard", "very_
 struct MissionBriefingWindow : WindowBase {
     goals_shown : int
 
-    function config(var p : WindowParams) {
-        let dark = Font.normal_black_on_light
-        p.pos = int2(sw(-px(WIDTH)) / 2, sh(-px(HEIGHT)) / 2)
-        p.add("splash", Background(pack = Pack.unloaded, id = 18, offset = 1))
-        p.add("background", OuterPanel(pos = int2(16, 32), size = int2(WIDTH, HEIGHT)))
-        p.add("title", Text(pos = int2(32, 48), font = Font.large_black_on_light))
-        p.add("subtitle", Text(pos = int2(32, 78), font = dark))
+    function config(var ui : WindowParams) {
+        ui {
+            pos = (sw(-px(WIDTH)) / 2, sh(-px(HEIGHT)) / 2)
 
-        p.add("objectives_panel", InnerPanel(pos = int2(32, 96), size = int2(36, 6)))
-        p.add("objectives_label", Label(pos = int2(48, 104), text = loc(GOAL_TEXTS, 10)))
-        for (i in 0..GOALS) {
-            p.add("goal_{i}", Label(pos = int2(48 + 256 * (i % 2), 122 + 22 * (i / 2)), body = int2(15, 1),
-                font = Font.normal_yellow, enabled = false))
+            Background splash {
+                pack = Pack.unloaded
+                id = 18
+                offset = 1
+            }
+
+            OuterPanel background {
+                pos = (16, 32)
+                size = (WIDTH, HEIGHT)
+            }
+
+            Text title {
+                pos = (32, 48)
+                font = Font.large_black_on_light
+            }
+
+            Text subtitle {
+                pos = (32, 78)
+                font = Font.normal_black_on_light
+            }
+
+            InnerPanel objectives_panel {
+                pos = (32, 96)
+                size = (36, 6)
+
+                Label objectives_label {
+                    pos = (16, 8)
+                    text = loc(GOAL_TEXTS, 10)
+                }
+
+                for (i in 0..GOALS) {
+                    Label "goal_{i}" {
+                        pos = (16 + 256 * (i % 2), 26 + 22 * (i / 2))
+                        body = (15, 1)
+                        font = Font.normal_yellow
+                        enabled = false
+                    }
+                }
+
+                Label goal_immediate {
+                    pos = (16, 72)
+                    body = (31, 1)
+                    font = Font.normal_yellow
+                    enabled = false
+                }
+            }
+
+            InnerPanel description_panel {
+                pos = (32, 200)
+                size = (33, 14)
+
+                Text description_text {
+                    pos = (8, 0)
+                    size = (px(34), px(14))
+                    wrap = px(34)
+                    text_margin = TextMargin(right = 30, top = 3)
+                    font = Font.normal_white_on_dark
+                    rich = true
+                    clip_area = true
+                }
+            }
+
+            ImageButton back {
+                pos = (26, 428)
+                size = (31, 20)
+                pack = Pack.general
+                id = 90
+                offset = 8
+                enabled = false
+                onclick_event = "go_back"
+            }
+
+            ImageButton dec_difficulty {
+                pos = (65, 428)
+                size = (17, 17)
+                pack = Pack.general
+                id = 212
+                offset = 3
+                onclick_event = "easier"
+            }
+
+            ImageButton inc_difficulty {
+                pos = (83, 428)
+                size = (17, 17)
+                pack = Pack.general
+                id = 212
+                onclick_event = "harder"
+            }
+
+            Label difficulty_label {
+                pos = (105, 433)
+                size = (80, 14)
+                font = Font.normal_black_on_light
+            }
+
+            Checkbox ironwill_check {
+                pos = (200, 428)
+                checkedfn = "ironwill"
+                onclick_event = "toggle_ironwill"
+            }
+
+            Label ironwill_label {
+                pos = (226, 433)
+                size = (100, 14)
+                font = Font.normal_black_on_light
+                text = "#ironwill_briefing_label"
+            }
+
+            Label tocity_label {
+                margin = Margin(right = -140, bottom = 0)
+                text = loc(GOAL_TEXTS, 7)
+                font = Font.normal_black_on_light
+            }
+
+            NextButton start_mission { margin = Margin(right = -40, bottom = -3) }
         }
-        p.add("goal_immediate", Label(pos = int2(48, 168), body = int2(31, 1), font = Font.normal_yellow,
-            enabled = false))
-
-        p.add("description_panel", InnerPanel(pos = int2(32, 200), size = int2(33, 14)))
-        p.add("description_text", Text(pos = int2(40, 200), size = int2(px(34), px(14)), wrap = px(34),
-            text_margin = TextMargin(right = 30, top = 3), font = Font.normal_white_on_dark, rich = true,
-            clip_area = true))
-
-        p.add("back", ImageButton(pos = int2(26, 428), size = int2(31, 20), pack = Pack.general, id = 90, offset = 8,
-            enabled = false, onclick_event = "go_back"))
-        p.add("dec_difficulty", ImageButton(pos = int2(65, 428), size = int2(17, 17), pack = Pack.general, id = 212,
-            offset = 3, onclick_event = "easier"))
-        p.add("inc_difficulty", ImageButton(pos = int2(83, 428), size = int2(17, 17), pack = Pack.general, id = 212,
-            onclick_event = "harder"))
-        p.add("difficulty_label", Label(pos = int2(105, 433), size = int2(80, 14), font = dark))
-        p.add("ironwill_check", Checkbox(pos = int2(200, 428), checkedfn = "ironwill",
-            onclick_event = "toggle_ironwill"))
-        p.add("ironwill_label", Label(pos = int2(226, 433), size = int2(100, 14), font = dark,
-            text = "#ironwill_briefing_label"))
-        p.add("tocity_label", Label(margin = Margin(right = -140, bottom = 0), text = loc(GOAL_TEXTS, 7),
-            font = dark))
-        p.add("start_mission", NextButton(margin = Margin(right = -40, bottom = -3)))
     }
 
     function init() {

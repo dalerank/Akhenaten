@@ -29,21 +29,58 @@ function labor_category_text(category : LaborCategory) : string {
 
 [window(kind=advisor_window)]
 struct AdvisorLaborsWindow : AdvisorWindow {
-    function config(var p : WindowParams) {
-        self.add_advisor(p, Advisor.labor, 0, "message_overseer_workers")
-        p.add("title", Text(pos = int2(60, 12), text = loc(50, 0), font = Font.large_black_on_light))
-        for (x, id in fixed_array(60, 170, 400, 500), 21..25) {
-            p.add("h{id - 20}", Text(pos = int2(x, 46), text = loc(50, id), font = Font.normal_black_on_light))
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_advisor(ui, Advisor.labor, 0, "message_overseer_workers")
+
+            Text title {
+                pos = (60, 12)
+                text = loc(50, 0)
+                font = Font.large_black_on_light
+            }
+
+            for (x, id in fixed_array(60, 170, 400, 500), 21..25) {
+                Text "h{id - 20}" {
+                    pos = (x, 46)
+                    text = loc(50, id)
+                    font = Font.normal_black_on_light
+                }
+            }
+
+            InnerPanel main_panel {
+                pos = (32, 65)
+                size = (36, 16)
+            }
+
+            Dummy items_area { pos = (0, 67) }
+
+            Text employed {
+                pos = (32, 325)
+                font = Font.normal_black_on_light
+            }
+
+            InnerPanel wages_panel {
+                pos = (64, 350)
+                size = (32, 2)
+
+                ArrowDown dec_wages { pos = (94, 4) }
+                ArrowUp inc_wages { pos = (118, 4) }
+
+                Text wages_title {
+                    pos = (6, 9)
+                    text = loc(50, 14)
+                    font = Font.normal_white_on_dark
+                }
+
+                Text wages_value {
+                    pos = (166, 9)
+                    font = Font.normal_white_on_dark
+                    textfn = "wages_text"
+                }
+            }
+
+            HelpButton button_help {}
         }
-        p.add("main_panel", InnerPanel(pos = int2(32, 65), size = int2(36, 16)))
-        p.add("items_area", Dummy(pos = int2(0, 67)))
-        p.add("employed", Text(pos = int2(32, 325), font = Font.normal_black_on_light))
-        p.add("wages_panel", InnerPanel(pos = int2(64, 350), size = int2(32, 2)))
-        p.add("dec_wages", ArrowDown(pos = int2(158, 354)))
-        p.add("inc_wages", ArrowUp(pos = int2(182, 354)))
-        p.add("wages_title", Text(pos = int2(70, 359), text = loc(50, 14), font = Font.normal_white_on_dark))
-        p.add("wages_value", Text(pos = int2(230, 359), font = Font.normal_white_on_dark, textfn = "wages_text"))
-        p.add("button_help", HelpButton())
     }
 
     function wages_text() : string {
@@ -94,13 +131,27 @@ struct AdvisorLaborsWindow : AdvisorWindow {
 
 [window(kind=modal_window)]
 struct LaborPriorityWindow : ModalWindow {
-    function config(var p : WindowParams) {
-        self.place(p, int2(26, 9))
-        p.add("background", OuterPanel(size = int2(26, 9)))
-        p.add("title", Header(pos = int2(0, 20), size = int2(px(20), 20), text = loc(50, 25), align = "center"))
-        p.add("btn_areas", Dummy(pos = int2(24, 60)))
-        p.add("no_priority", Button(margin = Margin(centerx = -140, bottom = -40), size = int2(280, 25),
-            text = loc(50, 26)))
+    function config(var ui : WindowParams) {
+        ui {
+            self.place(ui, int2(26, 9))
+
+            OuterPanel background { size = (26, 9) }
+
+            Header title {
+                pos = (0, 20)
+                size = (px(20), 20)
+                text = loc(50, 25)
+                align = "center"
+            }
+
+            Dummy btn_areas { pos = (24, 60) }
+
+            Button no_priority {
+                margin = Margin(centerx = -140, bottom = -40)
+                size = (280, 25)
+                text = loc(50, 26)
+            }
+        }
     }
 
     function draw() {

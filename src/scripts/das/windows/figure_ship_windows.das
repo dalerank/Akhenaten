@@ -3,17 +3,39 @@ module figure_ship_windows
 require figure_info_window
 
 struct FigureShipWindow : FigureInfoWindow {
-    function add_ship_window(var p : WindowParams) {
-        p.add("background", OuterPanel(size = int2(29, 23)))
-        p.add("name", Text(pos = int2(16, 16), size = int2(px(27), 20), text = "$\{figure.class_name\}",
-            font = Font.large_black_on_dark, align = "center"))
-        p.add("inner_panel", InnerPanel(pos = int2(16, 220), size = int2(27, 6)))
-        p.add("action_header", Text(parent = "inner_panel", pos = int2(10, 10), font = Font.normal_white_on_dark))
-        p.add("action_text", Text(parent = "inner_panel", pos = int2(10, 30), font = Font.normal_black_on_dark,
-            wrap = px(21), multiline = true))
-        p.add("button_help", HelpButton())
-        p.add("button_close", CloseButton())
-        self.add_follow_button(p, -64)
+    function add_ship_window(var ui : WindowParams) {
+        ui {
+            OuterPanel background { size = (29, 23) }
+
+            Text name {
+                pos = (16, 16)
+                size = (px(27), 20)
+                text = "$\{figure.class_name\}"
+                font = Font.large_black_on_dark
+                align = "center"
+            }
+
+            InnerPanel inner_panel {
+                pos = (16, 220)
+                size = (27, 6)
+
+                Text action_header {
+                    pos = (10, 10)
+                    font = Font.normal_white_on_dark
+                }
+
+                Text action_text {
+                    pos = (10, 30)
+                    font = Font.normal_black_on_dark
+                    wrap = px(21)
+                    multiline = true
+                }
+            }
+
+            HelpButton button_help {}
+            CloseButton button_close {}
+            self.add_follow_button(ui, -64)
+        }
     }
 
     function init(figure_id : int) {
@@ -35,17 +57,39 @@ let ORDERS = fixed_array(WarshipOrder.hold_position, WarshipOrder.engage_nearby,
 
 [window(kind=figure_info_window)]
 struct FigureWarshipInfoWindow : FigureShipWindow {
-    function config(var p : WindowParams) {
-        p.add_related(FigureType.warship)
-        self.add_ship_window(p)
-        p.add("hullstrength_lb", Text(pos = int2(102, 58), text = "$\{184.2\}"))
-        p.add("hullstrength_val", Text(pos = int2(232, 58)))
-        p.add("crewfatique_lb", Text(pos = int2(102, 88), text = "$\{184.27\}"))
-        p.add("crewfatique_val", Text(pos = int2(232, 88)))
-        for (name, order, slot in ORDER_BUTTONS, ORDERS, count()) {
-            p.add(name, ImageButton(param1 = int(order), param2 = order_text_id(int(order)),
-                pos = int2(87 * slot + 16, 134), pack = Pack.unloaded, id = 37, offset = slot, offset_pressed = 0,
-                offset_focused = 0, border = 1, onclick_event = "set_order"))
+    function config(var ui : WindowParams) {
+        ui {
+            ui.add_related(FigureType.warship)
+            self.add_ship_window(ui)
+
+            Text hullstrength_lb {
+                pos = (102, 58)
+                text = "$\{184.2\}"
+            }
+
+            Text hullstrength_val { pos = (232, 58) }
+
+            Text crewfatique_lb {
+                pos = (102, 88)
+                text = "$\{184.27\}"
+            }
+
+            Text crewfatique_val { pos = (232, 88) }
+
+            for (name, order, slot in ORDER_BUTTONS, ORDERS, count()) {
+                ImageButton "{name}" {
+                    pos = (87 * slot + 16, 134)
+                    pack = Pack.unloaded
+                    id = 37
+                    offset = slot
+                    offset_pressed = 0
+                    offset_focused = 0
+                    border = 1
+                    param1 = int(order)
+                    param2 = order_text_id(int(order))
+                    onclick_event = "set_order"
+                }
+            }
         }
     }
 
@@ -85,14 +129,26 @@ struct FigureWarshipInfoWindow : FigureShipWindow {
 
 [window(kind=figure_info_window)]
 struct FigureTransportShipInfoWindow : FigureShipWindow {
-    function config(var p : WindowParams) {
-        p.add_related(FigureType.transport_ship)
-        self.add_ship_window(p)
-        self.add_text(p, "onboard", int2(102, 58))
-        p.add("embark", Button(pos = int2(48, 134), size = int2(160, 25), text = "$\{184.23\}",
-            onclick_event = "embark"))
-        p.add("disembark", Button(pos = int2(248, 134), size = int2(160, 25), text = "$\{184.25\}",
-            onclick_event = "disembark"))
+    function config(var ui : WindowParams) {
+        ui {
+            ui.add_related(FigureType.transport_ship)
+            self.add_ship_window(ui)
+            self.add_text(ui, "onboard", int2(102, 58))
+
+            Button embark {
+                pos = (48, 134)
+                size = (160, 25)
+                text = "$\{184.23\}"
+                onclick_event = "embark"
+            }
+
+            Button disembark {
+                pos = (248, 134)
+                size = (160, 25)
+                text = "$\{184.25\}"
+                onclick_event = "disembark"
+            }
+        }
     }
 
     function draw_background() {
