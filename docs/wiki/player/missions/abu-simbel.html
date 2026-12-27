@@ -74,14 +74,14 @@
           </dd>
           <dt>Gods</dt><dd>Osiris (1), Ra (2), Ptah (1)</dd>
           <dt>Previous</dt><dd><a href="qadesh.html">42 Qadesh</a></dd>
-          <dt>Next</dt><dd><a href="ramses-valley.html">44 Ramses in the Valley</a> (<code>next_mission: 44</code>)</dd>
+          <dt>Next</dt><dd><a href="ramses-valley.html">44 Ramses in the Valley</a> (<code>next_mission = 44</code>)</dd>
           <dt>Status</dt><dd><span class="mission-badge badge-impl">Implemented</span></dd>
         </dl>
       </div>
 
       <div class="deviation-note">
-        <strong>Full redefine (2026-07-31):</strong> <code>hide_pak_*</code> empire + JS event graph
-        (dump <span class="file-ref">tmp/mission43_pak.txt</span>). Invasions JS: calendar enemy×27; favour Pharaoh×15 FOOD is <code>events[]</code> BY_FAVOUR pak i=26, sent by the engine at Kingdom rating 0 (<code>event_manager_t::update_kingdom_favour</code>);
+        <strong>Full redefine (2026-07-31):</strong> own empire map and event graph
+        (dump <span class="file-ref">tmp/mission43_pak.txt</span>). Invasions: calendar enemy×27 in <code>t.raids</code>; favour Pharaoh×15 FOOD is <code>t.scenario_events</code> <code>by_favour</code> pak i=26, sent by the engine at Kingdom rating 0 (<code>event_manager_t::update_kingdom_favour</code>);
         Monument goal <strong>44</strong> (OG; weight 48 — one finished Abu Simbel → <code>trunc(6.32·√48+0.5)=44</code>). Engine: OG 16-record layout on monument rock, 56 carpenter/stonemason stages, no materials.
       </div>
 
@@ -105,16 +105,16 @@
           <summary>Files &amp; dump</summary>
           <div class="details-body">
             <p><code>map_file</code>: <span class="file-ref">data/maps/m_043_abu_simbel.map</span>.
-              Script: <span class="file-ref">src/scripts/mission/m_043_abu_simbel.js</span>.
+              Script: <span class="file-ref">src/scripts/das/missions/m_043_abu_simbel.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>.
               Dump: <span class="file-ref">tmp/mission43_pak.txt</span> (2026-07-31).
               Empire id 23, <code>map_background</code> pack empire id 21. Climate desert.
               Messages: <code>message_mission_abu_simbel</code> (452) / <code>_2</code> (467).
-              SKIP empty map_obj idx=2. Events in JS (27).
-              Trade (JS): Men-nefer · Waset · Sumur · Heh · Kerma · Pwenet; display Bahariya / Qadesh /
+              SKIP empty map_obj idx=2. Events in <code>t.scenario_events</code> (27).
+              Trade: Men-nefer · Waset · Sumur · Heh · Kerma · Pwenet; display Bahariya / Qadesh /
               Jericho / Enkomi / Timna / Kharga (route 6) / Abu / Piramesse.
               Sea routes 1–4,7 · land 5–6; ornament <code>img=13863</code>.</p>
             <p>Sea invasion events carry the OG warship count as <code>warships</code> (pak <code>phrase_var</code>): i=26 ×2.</p>
-            <p>Raids: <code>mission43_raid_list</code> runs through <code>mission_raids_month</code> / <code>mission_raid_schedule</code> (<span class="file-ref">src/scripts/missions.js</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months_initial</code> months later, the point rolled from the event&rsquo;s <code>location_fields</code>, its <code>on_completed</code> chain as it attacks; a chained raid is due its <code>time.year</code> months after its parent attacks or its request clears. i=12 ×25 chained (e.g. announced y5m10 &rarr; attacks y6m4) · i=20 ×27 announced y8m1 &rarr; attacks y8m10.</p>
+            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> / <code>schedule_raid</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a chained raid is due <code>next_delay</code> months after its parent attacks, or the delay of <code>schedule_raid</code> after its request clears. i=12 ×25 chained (e.g. announced y5m10 &rarr; attacks y6m4) · i=20 ×27 announced y8m1 &rarr; attacks y8m10.</p>
           </div>
         </details>
       </div>
