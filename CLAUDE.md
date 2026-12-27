@@ -327,5 +327,5 @@ src/
 ```
 (`bzip/`, `lame/`, `lzma/` are vendored third-party sources — don't edit them.
 `mujs/` is vendored too, but it is a fork we actively modify — see `src/mujs/CLAUDE.md`.
-`das/dascript/` is a copy of our daScript fork (v0.6.5): never edit it here, change the fork repository and update the copy
-with `cmake/UpdateDaScript.cmake` — see `src/das/dascript/CLAUDE.md`.)
+`das/dascript/` is our modified daScript (v0.6.5): its sources live here and are edited here — see
+`src/das/dascript/CLAUDE.md`.)

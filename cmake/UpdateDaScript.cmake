@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 
 if (NOT DAS_REPO OR NOT DAS_REF)
     message(FATAL_ERROR
-        "usage: cmake -DDAS_REPO=<path or URL of the daScript fork> -DDAS_REF=<branch, tag or full commit hash> "
+        "usage: cmake -DDAS_REPO=<path or URL of a daScript repository> -DDAS_REF=<branch, tag or full commit hash> "
         "-P cmake/UpdateDaScript.cmake")
 endif()
 
@@ -55,8 +55,7 @@ endif()
 git(${ROOT} changes status --short --untracked-files=all -- ${DAS_FOLDER})
 if (changes)
     message(FATAL_ERROR
-        "${DAS_FOLDER} has uncommitted changes, nothing was updated. "
-        "Edits belong in the fork repository; commit or drop these first:\n${changes}")
+        "${DAS_FOLDER} has uncommitted changes, nothing was updated; commit or drop these first:\n${changes}")
 endif()
 
 git(${ROOT} WORK rev-parse --git-path dascript-update)

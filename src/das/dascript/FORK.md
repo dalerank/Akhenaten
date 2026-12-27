@@ -8,9 +8,8 @@ The branch `akhenaten` is the fork; `upstream` is the original repository. The f
 a newer upstream is merged as a reviewed merge (`git merge <upstream tag>`), never taken over blindly. After such a
 merge delete the `options gen2` lines from the new `daslib/*.das` files and from `modules/dasUnitTest/unit_test.das`.
 
-Akhenaten builds a copy of `include/`, `src/`, `daslib/` and of the fmt and uriparser sources, taken from a commit of
-this repository by its `cmake/UpdateDaScript.cmake`. This file travels with the copy. Change these files here, commit,
-then update the copy.
+The game builds `include/`, `src/`, `daslib/` and the fmt and uriparser sources from its own folder `src/das/dascript`;
+they are edited there. The full repository described here is needed to merge a newer upstream and to run upstream's tests.
 
 ## Building it alone
 

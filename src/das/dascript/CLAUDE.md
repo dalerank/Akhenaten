@@ -1,17 +1,20 @@
-# daScript (a copy of our fork)
+# daScript (our modified version)
 
-Do not edit the files here. This folder is a copy taken from the repository of our daScript fork, at the commit in
-`REVISION`: change the fork there, commit, then update the copy from it and commit the result here:
+daScript v0.6.5 with our changes. The sources live here: edit them in this folder and commit them with the game.
+What differs from upstream daScript (syntax, inference, host interface), and how to regenerate the parser: `FORK.md`; add a
+new difference there.
+
+`cmake/UpdateDaScript.cmake` replaces the folder with a commit of a full daScript repository, for example after a merge
+of a newer upstream:
 
 ```
-cmake -DDAS_REPO=<path or URL of the fork> -DDAS_REF=<branch, tag or full commit hash> -P cmake/UpdateDaScript.cmake
+cmake -DDAS_REPO=<path or URL> -DDAS_REF=<branch, tag or full commit hash> -P cmake/UpdateDaScript.cmake
 ```
 
-The script takes committed files only, refuses to run over uncommitted changes in this folder, and leaves the update
-staged. Which files are copied is its `DAS_FORK_FILES`. Only this file and `.clang-format` (it disables formatting) belong
-to Akhenaten. The build never runs the script and needs no network.
-What the fork changes against upstream daScript (syntax, inference, host interface), and how to regenerate its parser:
-`FORK.md`, which comes with the copy.
+It overwrites every edit committed here after the commit in `REVISION`: carry them over to that repository first. The script
+refuses to run over uncommitted changes and leaves the update staged; which files it copies is its `DAS_FORK_FILES`.
+`.clang-format` (it disables formatting) and this file are not part of daScript. The build never runs the script and needs no
+network.
 
 ## How Akhenaten builds and uses it
 
