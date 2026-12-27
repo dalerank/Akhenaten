@@ -95,11 +95,11 @@ bool mission_event_t::gate_open(int now) const {
 
 bool mission_event_t::is_due(int year_since_start, int month_now) const {
     const int now = year_since_start * 12 + month_now;
-    if (every_year) {
-        return year_since_start >= year && month_now == month && scenario().vars.get_int(done) != year_since_start
-               && gate_open(now);
-    }
     const int date = year * 12 + month;
+    if (every_year) {
+        const bool in_time = or_later ? now >= date : (year_since_start >= year && month_now == month);
+        return in_time && scenario().vars.get_int(done) != year_since_start && gate_open(now);
+    }
     return !scenario().vars.get_bool(done) && (or_later ? now >= date : now == date) && gate_open(now);
 }
 
