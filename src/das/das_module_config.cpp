@@ -32,10 +32,8 @@
 #include "figure/figure_speech.h"
 #include "figure/figure_static_params.h"
 #include "figure/formation_layout.h"
-#include "figuretype/figure_enemy_warship.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_priest.h"
-#include "figuretype/figure_sled.h"
 #include "game/difficulty.h"
 #include "game/resource.h"
 #include "graphics/img_flags.h"
@@ -59,14 +57,8 @@ using figure_type_list = svector<e_figure_type, 16>;
 using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
 using cycle_list = svector<uint8_t, 4>;
 using temple_type_list = decltype(figure_priest::god_params::temples);
-using sled_image_list = decltype(figure_sled::static_params::resource_images);
 using layout_row_list = decltype(formation_layouts_t::rows);
-using army_figure_list = decltype(enemy_properties_t::figure_types);
 using attack_target_list = svector<e_building_type, 100>;
-using invader_warning_list = std::array<e_phrase_message, 5>;
-using speed_cycle_list = decltype(enemy_warship_rules_t::speed_cycles);
-using ram_divisor_list = decltype(enemy_ship_ram_divisor_row_t::own);
-using ram_divisor_row_list = decltype(enemy_warship_rules_t::ram_divisors);
 using speech_file_list = decltype(figure_speech_phrases_t::files);
 using speech_sound_list = decltype(figure_speech_t::sounds);
 using speech_phrase_list = decltype(figure_speech_t::phrases);
@@ -103,14 +95,8 @@ MAKE_TYPE_FACTORY(figure_type_list, figure_type_list);
 MAKE_TYPE_FACTORY(corpse_frame_list, corpse_frame_list);
 MAKE_TYPE_FACTORY(cycle_list, cycle_list);
 MAKE_TYPE_FACTORY(temple_type_list, temple_type_list);
-MAKE_TYPE_FACTORY(sled_image_list, sled_image_list);
 MAKE_TYPE_FACTORY(layout_row_list, layout_row_list);
-MAKE_TYPE_FACTORY(army_figure_list, army_figure_list);
 MAKE_TYPE_FACTORY(attack_target_list, attack_target_list);
-MAKE_TYPE_FACTORY(invader_warning_list, invader_warning_list);
-MAKE_TYPE_FACTORY(speed_cycle_list, speed_cycle_list);
-MAKE_TYPE_FACTORY(ram_divisor_list, ram_divisor_list);
-MAKE_TYPE_FACTORY(ram_divisor_row_list, ram_divisor_row_list);
 MAKE_TYPE_FACTORY(speech_file_list, speech_file_list);
 MAKE_TYPE_FACTORY(speech_sound_list, speech_sound_list);
 MAKE_TYPE_FACTORY(speech_phrase_list, speech_phrase_list);
@@ -153,10 +139,7 @@ MAKE_TYPE_FACTORY(building_temple_complex_bast_static_params, building_temple_co
 MAKE_TYPE_FACTORY(building_decorative_gatehouse_static_params, building_decorative_gatehouse::static_params);
 MAKE_TYPE_FACTORY(figure_priest_static_params, figure_priest::static_params);
 MAKE_TYPE_FACTORY(figure_priest_god_params, figure_priest::god_params);
-MAKE_TYPE_FACTORY(figure_sled_resource_image_t, figure_sled::resource_image_t);
 MAKE_TYPE_FACTORY(formation_layout_row, formation_layout_row);
-MAKE_TYPE_FACTORY(enemy_ship_speed_cycle_t, enemy_ship_speed_cycle_t);
-MAKE_TYPE_FACTORY(enemy_ship_ram_divisor_row_t, enemy_ship_ram_divisor_row_t);
 MAKE_TYPE_FACTORY(figure_speech_sound_t, figure_speech_sound_t);
 MAKE_TYPE_FACTORY(figure_speech_phrases_t, figure_speech_phrases_t);
 MAKE_TYPE_FACTORY(build_planner_auto_cycle, build_planner_auto_cycle);
@@ -299,15 +282,6 @@ namespace {
 
         static void speech_file_push(speech_file_list& list, const char* file) {
             list_push(list, xstring(file ? file : ""));
-        }
-
-        static void army_figures_set(army_figure_list& list, e_figure_type a, e_figure_type b, e_figure_type c) {
-            list = {a, b, c};
-        }
-
-        static void invader_warnings_set(invader_warning_list& list, e_phrase_message a, e_phrase_message b,
-          e_phrase_message c, e_phrase_message d, e_phrase_message e) {
-            list = {a, b, c, d, e};
         }
 
         static void corpse_frames_add(corpse_frame_list& list, int32_t wait_ticks, int32_t frame) {
@@ -726,14 +700,8 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_custom<corpse_frame_list, CorpseFrameListAnnotation>();
     types.add_list<cycle_list>("cycle_list");
     types.add_list<temple_type_list>("temple_type_list");
-    types.add_list<sled_image_list>("sled_image_list");
     types.add_list<layout_row_list>("layout_row_list");
-    types.add_list<army_figure_list>("army_figure_list");
     types.add_list<attack_target_list>("attack_target_list");
-    types.add_list<invader_warning_list>("invader_warning_list");
-    types.add_list<speed_cycle_list>("speed_cycle_list");
-    types.add_list<ram_divisor_list>("ram_divisor_list");
-    types.add_list<ram_divisor_row_list>("ram_divisor_row_list");
     types.add_list<speech_file_list>("speech_file_list");
     types.add_list<speech_sound_list>("speech_sound_list");
     types.add_list<speech_phrase_list>("speech_phrase_list");
@@ -796,10 +764,7 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
         table_types->types[table->name] = types.field_type(table->type())->annotation->name;
     }
     module.addAnnotation(table_types);
-    add_rows<sled_image_list>(types);
     add_rows<layout_row_list>(types);
-    add_rows<speed_cycle_list>(types);
-    add_rows<ram_divisor_row_list>(types);
     add_rows<speech_sound_list>(types);
     add_rows<speech_phrase_list>(types);
     add_rows<auto_cycle_list>(types);
@@ -820,17 +785,10 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
       "das_config_bindings::advisors_assign")
       ->args({"to", "advisors"});
     add_list_push<attack_target_list>(module, lib);
-    add_list_push<ram_divisor_list>(module, lib);
     add_list_push<building_list_64>(module, lib);
     addExtern<DAS_BIND_FUN(das_config_bindings::speech_file_push)>(module, lib, "push", SideEffects::modifyArgument,
       "das_config_bindings::speech_file_push")
       ->args({"list", "file"});
-    addExtern<DAS_BIND_FUN(das_config_bindings::army_figures_set)>(module, lib, "set", SideEffects::modifyArgument,
-      "das_config_bindings::army_figures_set")
-      ->args({"list", "a", "b", "c"});
-    addExtern<DAS_BIND_FUN(das_config_bindings::invader_warnings_set)>(module, lib, "set", SideEffects::modifyArgument,
-      "das_config_bindings::invader_warnings_set")
-      ->args({"list", "a", "b", "c", "d", "e"});
     add_list_push<overlay_walker_list>(module, lib);
     add_list_push<overlay_building_list>(module, lib);
     addExtern<DAS_BIND_FUN(das_config_bindings::priest_add_god), SimNode_ExtFuncCallRef>(module, lib, "add_god",

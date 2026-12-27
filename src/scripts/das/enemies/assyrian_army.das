@@ -4,8 +4,12 @@ require enemy_units
 
 [config_table]
 function enemy_assyrian(var army : enemy_properties_t) {
-    with (army) {
-        figure_types.set(FigureType.enemy_assyrian_archer, FigureType.enemy_assyrian_sword, FigureType.enemy_assyrian_chariot)
+    army {
+        figure_types = [
+            FigureType.enemy_assyrian_archer,
+            FigureType.enemy_assyrian_sword,
+            FigureType.enemy_assyrian_chariot
+        ]
         percentage_type1 = 40
         percentage_type2 = 50
         percentage_type3 = 10
@@ -20,18 +24,21 @@ function enemy_assyrian(var army : enemy_properties_t) {
 struct AssyrianArcher : EnemyArcher {
     function config(var p : figure_assyrian_archer_static_params) {
         p.enemy_archer_config()
-        with (p) {
-            animations.walk = Anim(pack = Pack.enemy_assyrian, id = 0, max_frames = 12)
-            animations.death = Anim(pack = Pack.enemy_assyrian, id = 1, max_frames = 8, loop = false)
-            animations.bow_attack = Anim(pack = Pack.enemy_assyrian, id = 2, max_frames = 12)
-            animations.dagger_attack = Anim(pack = Pack.enemy_assyrian, id = 3, max_frames = 12)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = 54)
+        p {
             max_damage = 50
             attack_value = 6
             defense_value = 2
-            missile_defense_value = int8(0)
-            missile_attack_value = int8(6)
-            missile_delay = int16(50)
+            missile_defense_value = 0
+            missile_attack_value = 6
+            missile_delay = 50
+
+            animations {
+                Anim walk { pack = Pack.enemy_assyrian; id = 0; max_frames = 12 }
+                Anim death { pack = Pack.enemy_assyrian; id = 1; max_frames = 8; loop = false }
+                Anim bow_attack { pack = Pack.enemy_assyrian; id = 2; max_frames = 12 }
+                Anim dagger_attack { pack = Pack.enemy_assyrian; id = 3; max_frames = 12 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = 54 }
+            }
         }
     }
 }
@@ -40,15 +47,18 @@ struct AssyrianArcher : EnemyArcher {
 struct AssyrianSword : EnemySwordsman {
     function config(var p : figure_assyrian_sword_static_params) {
         p.enemy_sword_config()
-        with (p) {
-            animations.walk = Anim(pack = Pack.enemy_assyrian, id = 4, max_frames = 12)
-            animations.death = Anim(pack = Pack.enemy_assyrian, id = 5, max_frames = 8, loop = false)
-            animations.attack = Anim(pack = Pack.enemy_assyrian, id = 6, max_frames = 12)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = 55)
+        p {
             max_damage = 90
             attack_value = 7
             defense_value = 3
-            missile_defense_value = int8(1)
+            missile_defense_value = 1
+
+            animations {
+                Anim walk { pack = Pack.enemy_assyrian; id = 4; max_frames = 12 }
+                Anim death { pack = Pack.enemy_assyrian; id = 5; max_frames = 8; loop = false }
+                Anim attack { pack = Pack.enemy_assyrian; id = 6; max_frames = 12 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = 55 }
+            }
         }
     }
 }
@@ -57,14 +67,18 @@ struct AssyrianSword : EnemySwordsman {
 struct AssyrianTransportShip : EnemyTransport {
     function config(var p : figure_assyrian_transport_ship_static_params) {
         p.enemy_transport_config()
-        with (p) {
-            animations.swim = Anim(pack = Pack.enemy_assyrian, id = 7, max_frames = 4)
-            animations.death = Anim(pack = Pack.enemy_assyrian, id = 8, max_frames = 11, duration = 3, loop = false)
-            animations.idle = Anim(pack = Pack.enemy_assyrian, id = 9, max_frames = 1)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = 44)
+        p {
             max_damage = 95
-            missile_defense_value = int8(4)
-            move_cycle.add_steps([1])
+            missile_defense_value = 4
+
+            animations {
+                Anim swim { pack = Pack.enemy_assyrian; id = 7; max_frames = 4 }
+                Anim death { pack = Pack.enemy_assyrian; id = 8; max_frames = 11; duration = 3; loop = false }
+                Anim idle { pack = Pack.enemy_assyrian; id = 9; max_frames = 1 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = 44 }
+            }
+
+            move_cycle = [1]
         }
     }
 }
@@ -73,21 +87,25 @@ struct AssyrianTransportShip : EnemyTransport {
 struct AssyrianWarShip : EnemyWarship {
     function config(var p : figure_assyrian_war_ship_static_params) {
         p.enemy_warship_config()
-        with (p) {
-            animations.swim = Anim(pack = Pack.enemy_assyrian, id = 10, max_frames = 4)
-            animations.death = Anim(pack = Pack.enemy_assyrian, id = 11, max_frames = 11, duration = 3, loop = false)
-            animations.idle = Anim(pack = Pack.enemy_assyrian, id = 12, max_frames = 1)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = 44)
+        p {
             max_damage = 0
-            hit_points = uint16(0)
             attack_value = 0
-            missile_defense_value = int8(0)
-            missile_attack_value = int8(0)
-            missile_delay = int16(0)
-            missile_range = int8(0)
-            speed = uint8(0)
-            ship_steps = uint8(0)
-            ship_moves = uint16(0)
+            missile_defense_value = 0
+            missile_attack_value = 0
+            missile_delay = 0
+            missile_range = 0
+
+            animations {
+                Anim swim { pack = Pack.enemy_assyrian; id = 10; max_frames = 4 }
+                Anim death { pack = Pack.enemy_assyrian; id = 11; max_frames = 11; duration = 3; loop = false }
+                Anim idle { pack = Pack.enemy_assyrian; id = 12; max_frames = 1 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = 44 }
+            }
+
+            hit_points = 0
+            speed = 0
+            ship_steps = 0
+            ship_moves = 0
         }
     }
 }
@@ -96,16 +114,19 @@ struct AssyrianWarShip : EnemyWarship {
 struct AssyrianChariot : EnemyChariot {
     function config(var p : figure_assyrian_chariot_static_params) {
         p.enemy_chariot_config()
-        with (p) {
-            animations.walk = Anim(pack = Pack.enemy_assyrian, id = 13, max_frames = 12)
-            animations.death = Anim(pack = Pack.enemy_assyrian, id = 14, max_frames = 12, loop = false)
-            animations.attack = Anim(pack = Pack.enemy_assyrian, id = 15, max_frames = 12)
-            animations.attack2 = Anim(pack = Pack.enemy_assyrian, id = 15, max_frames = 12)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = 44)
+        p {
             max_damage = 120
             attack_value = 9
             defense_value = 4
-            missile_defense_value = int8(0)
+            missile_defense_value = 0
+
+            animations {
+                Anim walk { pack = Pack.enemy_assyrian; id = 13; max_frames = 12 }
+                Anim death { pack = Pack.enemy_assyrian; id = 14; max_frames = 12; loop = false }
+                Anim attack { pack = Pack.enemy_assyrian; id = 15; max_frames = 12 }
+                Anim attack2 { pack = Pack.enemy_assyrian; id = 15; max_frames = 12 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = 44 }
+            }
         }
     }
 }

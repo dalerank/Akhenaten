@@ -4,8 +4,12 @@ require enemy_units
 
 [config_table]
 function enemy_mitani(var army : enemy_properties_t) {
-    with (army) {
-        figure_types.set(FigureType.enemy_hittite_archer, FigureType.enemy_hittite_spearman, FigureType.enemy_hittite_chariot)
+    army {
+        figure_types = [
+            FigureType.enemy_hittite_archer,
+            FigureType.enemy_hittite_spearman,
+            FigureType.enemy_hittite_chariot
+        ]
         percentage_type1 = 50
         percentage_type2 = 50
         percentage_type3 = 0

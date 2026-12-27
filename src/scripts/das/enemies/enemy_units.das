@@ -17,7 +17,7 @@ let spearman_taunts = fixed_array("enemy_spearman_city_will_fall", "enemy_spearm
 let chariot_taunts = fixed_array("enemy_chariot_city_will_fall", "enemy_chariot_no_match", "enemy_chariot_for_glory")
 
 function enemy_config(var p : auto) {
-    with (p) {
+    p {
         overlay = Overlay.enemies
         category = FigureCategory.hostile
         terrain_usage = TerrainUsage.any
@@ -27,42 +27,65 @@ function enemy_config(var p : auto) {
 
 function enemy_archer_config(var p : auto) {
     p.enemy_config()
-    p.sounds.add_quotes("enemy_archer", archer_quotes)
-    p.missile_type = FigureType.spear
-    p.attack_distance = int8(5)
+    p {
+        sounds.add_quotes("enemy_archer", archer_quotes)
+
+        missile_type = FigureType.spear
+        attack_distance = 5
+    }
 }
 
 function enemy_spearman_config(var p : auto) {
     p.enemy_config()
-    p.sounds.add_quotes("enemy_spearman", spearman_quotes)
-    p.missile_type = FigureType.spear
-    p.attack_distance = int8(3)
+    p {
+        sounds.add_quotes("enemy_spearman", spearman_quotes)
+
+        missile_type = FigureType.spear
+        attack_distance = 3
+    }
 }
 
 function enemy_sword_config(var p : auto) {
     p.enemy_config()
-    p.sounds.add_quotes("enemy_sword", sword_quotes)
-    p.sounds.add_quotes("enemy_sword", city_quotes)
+    p {
+        sounds.add_quotes("enemy_sword", sword_quotes)
+        sounds.add_quotes("enemy_sword", city_quotes)
+    }
 }
 
 function enemy_chariot_config(var p : auto) {
     p.enemy_config()
-    p.sounds.add_quotes("enemy_chariot", chariot_quotes)
-    p.animations.cart = Anim(pack = Pack.spr_main, id = 113)
+    p {
+        animations {
+            Anim cart { pack = Pack.spr_main; id = 113 }
+        }
+
+        sounds.add_quotes("enemy_chariot", chariot_quotes)
+    }
 }
 
 function enemy_transport_config(var p : auto) {
     p.enemy_config()
-    p.sounds.add_quotes("enemy_transport", transport_quotes)
-    p.sounds.add_quotes("enemy_transport", city_quotes)
-    p.animations.bubbles = Anim(pack = Pack.spr_ambient, id = 11, max_frames = 23, loop = false)
+    p {
+        animations {
+            Anim bubbles { pack = Pack.spr_ambient; id = 11; max_frames = 23; loop = false }
+        }
+
+        sounds.add_quotes("enemy_transport", transport_quotes)
+        sounds.add_quotes("enemy_transport", city_quotes)
+    }
 }
 
 function enemy_warship_config(var p : auto) {
     p.enemy_config()
-    p.sounds.add_quotes("enemy_warship", warship_quotes)
-    p.sounds.add_quotes("enemy_warship", city_quotes)
-    p.animations.bubbles = Anim(pack = Pack.spr_ambient, id = 11, max_frames = 23, loop = false)
+    p {
+        animations {
+            Anim bubbles { pack = Pack.spr_ambient; id = 11; max_frames = 23; loop = false }
+        }
+
+        sounds.add_quotes("enemy_warship", warship_quotes)
+        sounds.add_quotes("enemy_warship", city_quotes)
+    }
 }
 
 function pick_taunt(taunts : string[]) : string {
