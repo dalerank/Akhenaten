@@ -4,6 +4,7 @@
 var ACTION_TOMB_ROBBER_CREATED = 120
 var ACTION_TOMB_ROBBER_GOING = 121
 var ACTION_TOMB_ROBBER_CAUGHT = 124
+var ACTION_0_FUNERAL_CREATED = 0
 
 function place_finished_small_royal() {
     if (!__scenario_building_allowed(BUILDING_SMALL_ROYAL_TOMB)) {

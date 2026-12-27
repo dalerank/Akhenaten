@@ -2,6 +2,7 @@ module festivals
 
 require engine_natives
 require game/script_events
+require ../figures/festival_priest_walker.das
 
 struct FestivalRule {
     size : FestivalType

@@ -15,6 +15,11 @@
 //   [test-marker] funeral_active_action_blocks_ok
 //   [test-marker] funeral_midwalk_saveload_ok  (or funeral_midwalk_saveload_skipped)
 
+var ACTION_0_FUNERAL_CREATED = 0
+var ACTION_1_FUNERAL_GOING_TO_TOMB = 1
+var ACTION_2_FUNERAL_ARRIVED = 2
+var ACTION_3_FUNERAL_ABORT = 3
+
 var __test508_saveload_ok = false
 var __test508_saveload_skipped = false
 

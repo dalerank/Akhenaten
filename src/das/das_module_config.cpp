@@ -34,7 +34,6 @@
 #include "figure/formation_layout.h"
 #include "figuretype/figure_constable.h"
 #include "figuretype/figure_enemy_warship.h"
-#include "figuretype/figure_festival_priest.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_priest.h"
 #include "figuretype/figure_sled.h"
@@ -62,10 +61,6 @@ using figure_type_list = decltype(figure_constable::static_params::chased_animal
 using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
 using cycle_list = svector<uint8_t, 4>;
 using temple_type_list = decltype(figure_priest::god_params::temples);
-using celebrant_type_list = decltype(figure_festival_priest::celebrant_group_t::buildings);
-using celebrant_group_list = decltype(figure_festival_priest::static_params::celebrant_groups);
-using counts_as_list = decltype(figure_festival_priest::static_params::active_counts_as);
-using look_list = decltype(figure_festival_priest::static_params::looks);
 using sled_image_list = decltype(figure_sled::static_params::resource_images);
 using layout_row_list = decltype(formation_layouts_t::rows);
 using army_figure_list = decltype(enemy_properties_t::figure_types);
@@ -113,10 +108,6 @@ MAKE_TYPE_FACTORY(figure_type_list, figure_type_list);
 MAKE_TYPE_FACTORY(corpse_frame_list, corpse_frame_list);
 MAKE_TYPE_FACTORY(cycle_list, cycle_list);
 MAKE_TYPE_FACTORY(temple_type_list, temple_type_list);
-MAKE_TYPE_FACTORY(celebrant_type_list, celebrant_type_list);
-MAKE_TYPE_FACTORY(celebrant_group_list, celebrant_group_list);
-MAKE_TYPE_FACTORY(counts_as_list, counts_as_list);
-MAKE_TYPE_FACTORY(look_list, look_list);
 MAKE_TYPE_FACTORY(sled_image_list, sled_image_list);
 MAKE_TYPE_FACTORY(layout_row_list, layout_row_list);
 MAKE_TYPE_FACTORY(army_figure_list, army_figure_list);
@@ -172,9 +163,6 @@ MAKE_TYPE_FACTORY(building_temple_complex_bast_static_params, building_temple_co
 MAKE_TYPE_FACTORY(building_decorative_gatehouse_static_params, building_decorative_gatehouse::static_params);
 MAKE_TYPE_FACTORY(figure_priest_static_params, figure_priest::static_params);
 MAKE_TYPE_FACTORY(figure_priest_god_params, figure_priest::god_params);
-MAKE_TYPE_FACTORY(figure_festival_priest_celebrant_group_t, figure_festival_priest::celebrant_group_t);
-MAKE_TYPE_FACTORY(figure_festival_priest_counts_as_t, figure_festival_priest::counts_as_t);
-MAKE_TYPE_FACTORY(figure_festival_priest_look_t, figure_festival_priest::look_t);
 MAKE_TYPE_FACTORY(figure_sled_resource_image_t, figure_sled::resource_image_t);
 MAKE_TYPE_FACTORY(formation_layout_row, formation_layout_row);
 MAKE_TYPE_FACTORY(enemy_ship_speed_cycle_t, enemy_ship_speed_cycle_t);
@@ -738,10 +726,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_custom<corpse_frame_list, CorpseFrameListAnnotation>();
     types.add_list<cycle_list>("cycle_list");
     types.add_list<temple_type_list>("temple_type_list");
-    types.add_list<celebrant_type_list>("celebrant_type_list");
-    types.add_list<celebrant_group_list>("celebrant_group_list");
-    types.add_list<counts_as_list>("counts_as_list");
-    types.add_list<look_list>("look_list");
     types.add_list<sled_image_list>("sled_image_list");
     types.add_list<layout_row_list>("layout_row_list");
     types.add_list<army_figure_list>("army_figure_list");
@@ -817,9 +801,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
         table_types->types[table->name] = types.field_type(table->type())->annotation->name;
     }
     module.addAnnotation(table_types);
-    add_rows<celebrant_group_list>(types);
-    add_rows<counts_as_list>(types);
-    add_rows<look_list>(types);
     add_rows<sled_image_list>(types);
     add_rows<layout_row_list>(types);
     add_rows<speed_cycle_list>(types);
@@ -839,7 +820,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_rows<gatehouse_tower_list>(types);
     add_list_push<figure_type_list>(module, lib);
     add_list_push<temple_type_list>(module, lib);
-    add_list_push<celebrant_type_list>(module, lib);
     add_list_push<cycle_list>(module, lib);
     addExtern<DAS_BIND_FUN(das_config_bindings::cycles_assign)>(module, lib, "=", SideEffects::modifyArgument,
       "das_config_bindings::cycles_assign")

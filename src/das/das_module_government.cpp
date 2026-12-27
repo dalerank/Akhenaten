@@ -13,7 +13,6 @@
 #include "city/city_religion.h"
 #include "city/ratings.h"
 #include "das/das_types.h"
-#include "figuretype/figure_festival_priest.h"
 #include "scenario/scenario.h"
 #include "window/window_warnings.h"
 
@@ -206,9 +205,6 @@ void das_bind_government(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::houses_change_happiness)>(module, lib, "houses_change_happiness", action,
       "B::houses_change_happiness")
       ->args({"amount"});
-    addExtern<DAS_BIND_FUN(figure_festival_priest::spawn_celebrants)>(module, lib, "spawn_festival_priests", action,
-      "figure_festival_priest::spawn_celebrants")
-      ->args({"count"});
 
     add_government_state<DAS_BIND_FUN(B::mission)>(module, lib, "city_mission");
     addExtern<DAS_BIND_FUN(B::monument_goal)>(module, lib, "monument_goal", read, "B::monument_goal")->args({"slot"});

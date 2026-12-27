@@ -2,6 +2,7 @@
 #include "game/simulation.h"
 #include "core/app_module.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "game/sim_schedule.h"
 
 #include "game/game_events.h"
@@ -21,6 +22,7 @@ public:
     void on_reset() override {}
     void register_steps(sim_schedule_t& schedule) override {
         schedule.add({sim_step_monuments_year, SIM_PHASE_YEAR, [](int) { city_monuments().advance_year(); }});
+        schedule.add({sim_step_funeral_walkers, SIM_PHASE_DAY, [](int) { das_vm().script_call("funeral_day"); }});
     }
 };
 

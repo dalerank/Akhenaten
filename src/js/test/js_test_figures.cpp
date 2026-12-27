@@ -13,8 +13,6 @@
 #include "figure/figure.h"
 #include "figure/figure_impl.h"
 #include "figure/formation.h"
-#include "figuretype/figure_festival_priest.h"
-#include "figuretype/figure_funeral_walker.h"
 #include "figuretype/figure_immigrant.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "game/game_events.h"
@@ -440,7 +438,7 @@ static int __test_figure_get_opponent_id(int fid) {
 ANK_FUNCTION_1(__test_figure_get_opponent_id);
 
 static int __test_funeral_try_spawn(int force_ignore_road) {
-    return figure_funeral_walker::try_spawn_all(force_ignore_road != 0);
+    return das_vm().script_call("spawn_funerals", {bvariant(force_ignore_road != 0)}).as_int32();
 }
 ANK_FUNCTION_1(__test_funeral_try_spawn);
 
@@ -449,7 +447,7 @@ static int __test_funeral_target_tomb(int fid) {
     if (!f || !f->is_valid() || f->type != FIGURE_FUNERAL_WALKER) {
         return 0;
     }
-    return figure_funeral_walker(f).runtime_data().target_tomb_id;
+    return *(const building_id*)f->runtime_data;
 }
 ANK_FUNCTION_1(__test_funeral_target_tomb);
 
@@ -470,11 +468,7 @@ static int __test_funeral_tomb_dest_is_road(int bid) {
     if (!b || !b->is_valid()) {
         return 0;
     }
-    tile2i dest = figure_funeral_walker::tomb_destination_tile(*b);
-    if (!dest.valid()) {
-        return 0;
-    }
-    return map_terrain_is(dest, TERRAIN_ROAD | TERRAIN_FERRY_ROUTE) ? 1 : 0;
+    return das_vm().script_call("tomb_has_road", {bvariant(bid)}).as_bool() ? 1 : 0;
 }
 ANK_FUNCTION_1(__test_funeral_tomb_dest_is_road);
 
@@ -647,20 +641,21 @@ static int __test_figure_get_leading(int fid) {
 ANK_FUNCTION_1(__test_figure_get_leading);
 
 static void __test_festival_spawn_celebrants(int size) {
-    figure_festival_priest::spawn_celebrants(size);
+    das_vm().script_call("spawn_festival_priests", {bvariant(size)});
 }
 ANK_FUNCTION_1(__test_festival_spawn_celebrants);
 
 static int __test_festival_priest_trips(int fid) {
     figure* f = figure_get(fid);
-    auto* priest = (f && f->is_alive()) ? f->dcast_festival_priest() : nullptr;
-    return priest ? priest->runtime_data().trips : -100;
+    return f && f->is_alive() && f->type == FIGURE_FESTIVAL_PRIEST ? *(const int8_t*)f->runtime_data : -100;
 }
 ANK_FUNCTION_1(__test_festival_priest_trips);
 
 static int __test_festival_priest_look(int fid) {
     figure* f = figure_get(fid);
-    auto* priest = (f && f->is_alive()) ? f->dcast_festival_priest() : nullptr;
-    return priest ? (int)priest->look() : -1;
+    if (!f || !f->is_alive() || f->type != FIGURE_FESTIVAL_PRIEST) {
+        return -1;
+    }
+    return das_vm().script_call("festival_walker", {bvariant(fid)}).as_int32();
 }
 ANK_FUNCTION_1(__test_festival_priest_look);

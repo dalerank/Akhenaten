@@ -26,7 +26,6 @@
 #include "figuretype/figure_carpenter.h"
 #include "figuretype/figure_cartpusher.h"
 #include "figuretype/figure_docker.h"
-#include "figuretype/figure_festival_priest.h"
 #include "figuretype/figure_fireman.h"
 #include "figuretype/figure_fishing_boat.h"
 #include "figuretype/figure_kingdome_trader.h"
@@ -99,8 +98,7 @@ namespace {
 
     // OG keeps the walker a festival priest stands for in resource_id.
     e_figure_type festival_walker(const figure& f) {
-        const auto* priest = f.dcast<figure_festival_priest>();
-        return priest ? priest->look() : FIGURE_NONE;
+        return (e_figure_type)das_vm().script_call("festival_walker", {bvariant((int32_t)f.id)}).as_int32();
     }
 
     e_figure_type speech_type(const figure& f) {

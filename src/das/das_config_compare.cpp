@@ -19,7 +19,6 @@
 #include "figure/formation_layout.h"
 #include "figuretype/figure_constable.h"
 #include "figuretype/figure_enemy_warship.h"
-#include "figuretype/figure_festival_priest.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_priest.h"
 #include "figuretype/figure_sled.h"
@@ -258,8 +257,6 @@ namespace {
                 compare_map<figure_sound_t>(((const figure_sounds_t*)a)->data, ((const figure_sounds_t*)b)->data, path);
             } else if (
               !compare_lists<decltype(enemy_ship_speed_cycle_t::ticks), decltype(figure_priest::god_params::temples),
-                decltype(figure_festival_priest::look_t::buildings),
-                decltype(figure_festival_priest::celebrant_group_t::buildings),
                 decltype(enemy_properties_t::figure_types), svector<e_building_type, 100>,
                 std::array<e_phrase_message, 5>, decltype(enemy_ship_ram_divisor_row_t::own),
                 decltype(figure_speech_phrases_t::files), decltype(build_planner_auto_cycle::types),
@@ -267,18 +264,15 @@ namespace {
                 decltype(ui::window_params::related_buildings), decltype(ui::window_params::related_figures),
                 decltype(ui::window_params::related_terrain), decltype(ui::window_params::open_sounds)>(type, a, b,
                 path)
-              && !compare_tables<decltype(figure_festival_priest::static_params::celebrant_groups),
-                decltype(figure_festival_priest::static_params::active_counts_as),
-                decltype(figure_festival_priest::static_params::looks),
-                decltype(figure_sled::static_params::resource_images), decltype(formation_layouts_t::rows),
-                decltype(enemy_warship_rules_t::speed_cycles), decltype(enemy_warship_rules_t::ram_divisors),
-                decltype(figure_speech_t::sounds), decltype(figure_speech_t::phrases),
-                decltype(planner_auto_cycles_t::cycles), decltype(warning_rules::road_access_area),
-                decltype(warning_rules::requires_building), decltype(warning_rules::requires_stock),
-                decltype(warning_rules::venue_schools), decltype(warning_rules::raw_materials),
-                decltype(warning_rules::two_inputs), decltype(warning_rules::finished_goods),
-                decltype(gatehouse_params::parts), decltype(gatehouse_params::views),
-                decltype(gatehouse_params::towers)>(type, a, b, path)) {
+              && !compare_tables<decltype(figure_sled::static_params::resource_images),
+                decltype(formation_layouts_t::rows), decltype(enemy_warship_rules_t::speed_cycles),
+                decltype(enemy_warship_rules_t::ram_divisors), decltype(figure_speech_t::sounds),
+                decltype(figure_speech_t::phrases), decltype(planner_auto_cycles_t::cycles),
+                decltype(warning_rules::road_access_area), decltype(warning_rules::requires_building),
+                decltype(warning_rules::requires_stock), decltype(warning_rules::venue_schools),
+                decltype(warning_rules::raw_materials), decltype(warning_rules::two_inputs),
+                decltype(warning_rules::finished_goods), decltype(gatehouse_params::parts),
+                decltype(gatehouse_params::views), decltype(gatehouse_params::towers)>(type, a, b, path)) {
                 compare_container(f, a, b, path);
             }
         }
