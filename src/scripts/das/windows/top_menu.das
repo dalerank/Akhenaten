@@ -2,6 +2,7 @@ module top_menu
 
 require drop_menu
 require advisors
+require game/app/exit_flow
 
 enum TopMenuTab {
     file
@@ -364,7 +365,7 @@ struct TopMenu : DropMenu {
 
     function on_exit_game() {
         self.dismiss()
-        js_call("game_confirm_exit_to_main_menu", 0)
+        confirm_exit_to_main_menu()
     }
 
     function on_display_options() {

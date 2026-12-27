@@ -241,19 +241,6 @@ bool __ui_draw_arw_button(vec2i pos, bool down, bool tiny, bool allow_repeat) {
 }
 ANK_FUNCTION_4(__ui_draw_arw_button);
 
-void __ui_dialog_show_yesno(pcstr text, js_helpers::js_function_ref cb_yes, js_helpers::js_function_ref cb_no) {
-    xstring yes_ref = cb_yes.ref;
-    xstring no_ref = cb_no.ref;
-    popup_dialog::show_yesno(text, [yes_ref, no_ref](bool accepted) {
-        if (accepted && !yes_ref.empty()) {
-            js_call_function_bool(yes_ref, true);
-        } else if (!accepted && !no_ref.empty()) {
-            js_call_function_bool(no_ref, false);
-        }
-    });
-}
-ANK_FUNCTION_3(__ui_dialog_show_yesno)
-
 void __ui_dialog_show_ok(pcstr text, pcstr title) {
     if (!title || !*title || strcmp(title, "undefined") == 0) {
         popup_dialog::show_ok(text, [] {});

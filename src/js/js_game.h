@@ -36,12 +36,6 @@ enum e_resource : uint8_t;
 
 // Helper functions to convert JS values to C++ types
 namespace js_helpers {
-    /** Reference to a JS function stored in the registry (for callbacks). */
-    struct js_function_ref {
-        xstring ref;
-        bool empty() const { return ref.empty(); }
-    };
-
     extern js_StringNode property_x;
     extern js_StringNode property_y;
     extern js_StringNode property_minx;
@@ -91,20 +85,6 @@ struct js_convert<xstring> {
         return r;
     }
     static void push(js_State *J, const xstring &v) { J->pushstring((js_StringNode)v._get()); }
-};
-
-template<>
-struct js_convert<js_helpers::js_function_ref> {
-    static js_helpers::js_function_ref to(js_State *J, int idx) {
-        if (!J->iscallable(idx)) {
-            return js_helpers::js_function_ref{};
-        }
-        J->copy(idx);
-        auto pp = js_ref(J);
-        xstring r; r._set(pp);
-        js_pop(J, 1);
-        return js_helpers::js_function_ref{ r };
-    }
 };
 
 template<>

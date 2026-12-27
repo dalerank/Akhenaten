@@ -229,4 +229,7 @@ require overlays/education_overlays
 require overlays/health_overlays
 require overlays/religion_overlays
 require console_commands
+require app/speed_options
+require app/exit_flow
+require city/mission_events
 require debug/debug_panels

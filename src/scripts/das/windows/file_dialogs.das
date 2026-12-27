@@ -188,7 +188,6 @@ struct FileDialogSave : FileDialog {
         }
         if (game_option("gameopt_ironwill") != 0.) {
             city_show_warning("#ironwill_save_blocked")
-            js_call("app_clear_pending_exit_after_save", 0)
             ui_window_city_show()
             return
         }
@@ -196,12 +195,6 @@ struct FileDialogSave : FileDialog {
         game_write_savegame("{name}.svx")
         ui_window_city_show()
         set_last_loaded_utf8(FILE_SAVED_GAME, name)
-        js_call("app_finish_exit_after_save", 0)
-    }
-
-    function on_go_back() {
-        js_call("app_clear_pending_exit_after_save", 0)
-        window_go_back()
     }
 }
 

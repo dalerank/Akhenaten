@@ -99,7 +99,6 @@ void js_unref_function(xstring onclick_ref);
 void js_call_function(xstring onclick_ref);
 int js_call_global(pcstr name, int arg);
 xstring js_call_global_text(pcstr name, int arg);
-void js_call_function_bool(xstring js_ref, bool param);
 bvariant js_call_function(xstring js_ref, int param1, int param2);
 bvariant js_call_function(xstring js_ref, const bvariant_map& params);
 int js_game_emit_es(xstring es, xstring sub_event, bvariant_map args);

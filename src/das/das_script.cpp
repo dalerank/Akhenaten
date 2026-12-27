@@ -105,13 +105,11 @@ namespace {
     public:
         explicit das_log_context(uint32_t stack_size) : das::Context(stack_size) {}
 
-        void to_out(const das::LineInfo*, int level, const char* message) override {
-            log_lines(level >= das::LogLevel::error, message);
-        }
+        void to_out(const das::LineInfo*, int level, const char* message) override { log_lines(level, message); }
 
-        void to_err(const das::LineInfo*, const char* message) override { log_lines(true, message); }
+        void to_err(const das::LineInfo*, const char* message) override { log_lines(das::LogLevel::error, message); }
 
-        static void log_lines(bool error, const char* text) {
+        static void log_lines(int level, const char* text) {
             std::string all = text ? text : "";
             size_t start = 0;
             while (start < all.size()) {
@@ -121,8 +119,10 @@ namespace {
                 }
                 const std::string line = all.substr(start, end - start);
                 if (!line.empty()) {
-                    if (error) {
+                    if (level >= das::LogLevel::error) {
                         logs::error("[das] %s", line.c_str());
+                    } else if (level >= das::LogLevel::warning) {
+                        logs::warn("[das] %s", line.c_str());
                     } else {
                         logs::info("[das] %s", line.c_str());
                     }
@@ -179,5 +179,5 @@ void das_script::log_compile_output(das::TextWriter& tout) {
     }
     error = tout.str().c_str();
     error.erase(error.find_last_not_of(" \r\n") + 1);
-    das_log_context::log_lines(true, error.c_str());
+    das_log_context::log_lines(das::LogLevel::error, error.c_str());
 }

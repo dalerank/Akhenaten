@@ -124,7 +124,6 @@ ui.window_message_dialog_show = __ui_window_message_dialog_show
 ui.window_message_dialog = __ui_window_message_dialog
 ui.scenario_mission_briefing_button_enabled = __ui_scenario_mission_briefing_button_enabled
 ui.sidebar_overlay_link_text = __ui_sidebar_overlay_link_text
-ui.show_yesno = __ui_dialog_show_yesno
 ui.show_ok = __ui_dialog_show_ok
 
 function px(i) { return i * 16 }

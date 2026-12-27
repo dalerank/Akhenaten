@@ -5,6 +5,7 @@
 #include "city/city_kingdome_relations.h"
 #include "city/city_message.h"
 #include "das/das_types.h"
+#include "das/das_vm.h"
 #include "game/game_config.h"
 #include "game/session.h"
 #include "graphics/elements/ui.h"
@@ -13,6 +14,7 @@
 #include "input/keys.h"
 #include "io/file_types.h"
 #include "scenario/scenario.h"
+#include "window/popup_dialog.h"
 
 DAS_BASE_BIND_ENUM_FACTORY(e_hotkey_action, "HotkeyAction")
 DAS_BASE_BIND_ENUM_CAST(e_hotkey_action, "HotkeyAction")
@@ -73,6 +75,13 @@ namespace {
         static bool mouse_released() {
             return released(input::mouse_button::left) || released(input::mouse_button::right);
         }
+        static void ask_yesno(const char* text, const char* answer) {
+            popup_dialog::show_yesno(text, [on_yes = xstring(answer)](bool accepted) {
+                if (accepted) {
+                    das_vm().script_call(on_yes.c_str(), {});
+                }
+            });
+        }
     };
 
 } // namespace
@@ -123,6 +132,7 @@ void das_bind_menus(das::Module& module, das::ModuleLibrary& lib) {
     add_menu_call<DAS_BIND_FUN(B::set_option_text)>(module, lib, "set_game_option_text", {"name", "text"}, action);
     addConstant(module, "FILE_SAVED_GAME", (int32_t)FILE_TYPE_SAVED_GAME);
     addConstant(module, "FILE_SCENARIO", (int32_t)FILE_TYPE_SCENARIO);
+    addConstant(module, "SESSION_MISSION", (int32_t)e_session_mission);
     addConstant(module, "SESSION_SAVE", (int32_t)e_session_save);
     addConstant(module, "SESSION_CUSTOM_MAP", (int32_t)e_session_custom_map);
     addConstant(module, "KEY_ENTER", (int32_t)KEY_ENTER);
@@ -134,4 +144,5 @@ void das_bind_menus(das::Module& module, das::ModuleLibrary& lib) {
     add_menu_call<DAS_BIND_FUN(B::select_city_message)>(module, lib, "select_city_message", {"index"}, action);
     add_menu_call<DAS_BIND_FUN(B::option_size)>(module, lib, "game_option_size", {"name"}, read);
     add_menu_call<DAS_BIND_FUN(B::mouse_released)>(module, lib, "mouse_released", {}, read);
+    add_menu_call<DAS_BIND_FUN(B::ask_yesno)>(module, lib, "ask_yesno", {"text", "answer"}, action);
 }

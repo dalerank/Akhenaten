@@ -103,10 +103,6 @@ function log_info(message, locals) {
     __log_info_native(_eformat(message, locals));
 }
 
-function log_warning(message, locals) {
-    __log_warning_native(_eformat(message, locals));
-}
-
 // Native Vec2i (frame-zone safe): methods live on C prototype, no per-instance closures.
 function vec2i(x, y) {
     if (y === undefined) {

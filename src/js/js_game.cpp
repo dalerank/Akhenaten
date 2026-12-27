@@ -737,29 +737,6 @@ xstring js_call_global_text(pcstr name, int arg) {
     });
 }
 
-void js_call_function_bool(xstring js_ref, bool param) {
-    if (js_ref.empty()) {
-        return;
-    }
-
-    js_State *J = js_vm_state();
-    verify_no_crash(J);
-
-    js_getregistry(J, (js_StringNode)js_ref._get());
-    if (J->iscallable(-1)) {
-        js_frame_zone zone(js_callable_wants_frame(J, -1) ? J : nullptr);
-        js_pushnull(J);
-        js_pushboolean(J, param);
-        int result = J->pcall(1);
-        if (result != 0) {
-            logs::error("JS dialog callback error: %s", js_error_message(J, -1));
-        }
-        js_pop(J, 1); // result or error
-    } else {
-        js_pop(J, 1);
-    }
-}
-
 bvariant js_call_function(xstring js_ref, int param1, int param2) {
     if (js_ref.empty()) {
         return bvariant();
