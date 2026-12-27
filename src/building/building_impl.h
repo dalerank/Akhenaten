@@ -9,7 +9,6 @@
 #include "figure/figure_type.h"
 #include "figure/action.h"
 #include "building_static_params.h"
-#include "das/das_vm.h"
 
 struct object_info;
 struct tooltip_context;
@@ -18,6 +17,7 @@ struct water_access_tiles;
 class figure;
 struct painter;
 struct animation_context;
+enum e_das_building_hook : uint8_t;
 
 struct event_building_place_checks { building_id bid; };
 struct scenario_map_building_t;

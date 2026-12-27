@@ -2,7 +2,6 @@
 
 #include "core/log.h"
 #include "core/archive.h"
-#include "das/das_vm.h"
 #include "building_static_params.h"
 #include "building_planer_renderer.h"
 #include "building_fwd.h"
@@ -63,11 +62,11 @@ namespace buildings {
         static void static_params_load() {
             building_static_params &base = building_static_params::ref(TYPE);
 
-            if (das_vm().has_building_config(TYPE)) {
+            if (building_static_params::has_das_config(TYPE)) {
                 static_params() = typename T::static_params{};
                 base.name = CLSID;
                 base.type = TYPE;
-                das_vm().building_config(TYPE, base);
+                building_static_params::load_das_config(TYPE, base);
                 static_params().script_loaded();
             } else {
                 const bool loaded = g_config_arch.r(CLSID, base);

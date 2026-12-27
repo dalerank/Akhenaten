@@ -8,7 +8,6 @@ struct animations_t;
 struct formation;
 struct animation_context;
 
-#include "das/das_vm.h"
 #include "figure/figure_static_params.h"
 #include "figure/figure_classes.h"
 #include "overlays/city_overlay_fwd.h"
@@ -279,11 +278,11 @@ struct model_t {
     static void static_params_load() {
         figure_static_params &base = figure_static_params::ref(TYPE);
 
-        if (das_vm().has_figure_config(TYPE)) {
+        if (figure_static_params::has_das_config(TYPE)) {
             static_params() = typename T::static_params{};
             static_params().name = CLSID;
             static_params().ftype = TYPE;
-            das_vm().figure_config(TYPE, static_params());
+            figure_static_params::load_das_config(TYPE, static_params());
             call_init_if_exists(static_params());
             base.script_loaded();
         } else {

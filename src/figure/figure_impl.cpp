@@ -25,6 +25,7 @@
 #include "building/building.h"
 #include "core/object_property.h"
 #include "core/profiler.h"
+#include "das/das_vm.h"
 #include "scenario/invasion_auto_resolve.h"
 #include "js/js_register.h"
 #include "js/js_struct.h"

@@ -60,6 +60,8 @@ struct figure_static_params {
     static const figure_static_params &get(e_figure_type);
     static figure_static_params &ref(e_figure_type);
     static figure_config_model& config_model(e_figure_type);
+    static bool has_das_config(e_figure_type);
+    static void load_das_config(e_figure_type, figure_static_params&);
 
     void initialize();
     void script_loaded();

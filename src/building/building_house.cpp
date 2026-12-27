@@ -36,6 +36,7 @@
 #include "js/js_register.h"
 #include "widget/widget_city.h"
 #include "core/console_command.h"
+#include "das/das_vm.h"
 #include "scenario/scenario.h"
 
 #define MAX_DIR 4

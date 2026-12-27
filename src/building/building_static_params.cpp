@@ -10,6 +10,7 @@
 #include "grid/building_tiles.h"
 #include "grid/terrain.h"
 #include "building/construction/build_planner.h"
+#include "das/das_vm.h"
 
 #include <array>
 
@@ -27,6 +28,14 @@ bool building_static_params::archive_load(archive arch) {
 building_config_model& building_static_params::config_model(e_building_type e) {
     static std::array<building_config_model, BUILDING_MAX> models;
     return models[e];
+}
+
+bool building_static_params::has_das_config(e_building_type e) {
+    return das_vm().has_building_config(e);
+}
+
+void building_static_params::load_das_config(e_building_type e, building_static_params& params) {
+    das_vm().building_config(e, params);
 }
 
 void building_static_params::archive_unload() {

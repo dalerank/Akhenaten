@@ -97,6 +97,8 @@ struct building_static_params {
     static const building_static_params &get(e_building_type);
     static building_static_params &ref(e_building_type e);
     static building_config_model& config_model(e_building_type);
+    static bool has_das_config(e_building_type);
+    static void load_das_config(e_building_type, building_static_params&);
 };
 ANK_CONFIG_STRUCT(building_overlay_anim,
     pos, pack, id, offset, path, max_frames, duration, start_frame, can_reverse, reverse,

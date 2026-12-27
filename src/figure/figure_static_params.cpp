@@ -1,5 +1,7 @@
 #include "figure/figure_static_params.h"
 
+#include "das/das_vm.h"
+
 static std::array<const figure_static_params *, FIGURE_MAX> figure_impl_params;
 
 void figure_static_params::set(e_figure_type e, const figure_static_params &p) {
@@ -20,6 +22,14 @@ figure_static_params &figure_static_params::ref(e_figure_type e) {
 figure_config_model& figure_static_params::config_model(e_figure_type e) {
     static std::array<figure_config_model, FIGURE_MAX> models;
     return models[e];
+}
+
+bool figure_static_params::has_das_config(e_figure_type e) {
+    return das_vm().has_figure_config(e);
+}
+
+void figure_static_params::load_das_config(e_figure_type e, figure_static_params& params) {
+    das_vm().figure_config(e, params);
 }
 
 figure_static_params figure_static_params::dummy;

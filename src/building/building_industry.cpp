@@ -10,6 +10,7 @@
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "city/city_resource.h"
+#include "das/das_vm.h"
 #include "js/js_game.h"
 
 enum e_industry_cycle {
