@@ -24,9 +24,17 @@ enum HerbalistAction {
     entering_home_old = 9
 }
 
-enum ConstableAction {
+enum LawWalkerAction {
     created = 70
+    entering_exiting = 71
+    roaming = 72
+    returning = 73
     requesting_weapons = 74
+    chase = 76
+}
+
+enum NativeAction {
+    attacking = 11
 }
 
 enum DentistAction {

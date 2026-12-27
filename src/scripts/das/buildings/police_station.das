@@ -49,7 +49,7 @@ struct PoliceStation : AnimatedServiceBuilding {
         return game_feature("gameplay_change_police_weapons")
     }
 
-    function send_constable(action : ConstableAction) : Figure? {
+    function send_constable(action : LawWalkerAction) : Figure? {
         return b.create_roaming_figure(FigureType.constable, int(action), BuildingSlot.service)
     }
 
@@ -62,7 +62,7 @@ struct PoliceStation : AnimatedServiceBuilding {
         if (yard == null) {
             return false
         }
-        var constable = self.send_constable(ConstableAction.requesting_weapons)
+        var constable = self.send_constable(LawWalkerAction.requesting_weapons)
         if (constable != null && yard.road_access.valid) {
             constable.set_destination(yard.road_access)
             constable.set_destination_building(int(yard.id))
@@ -87,7 +87,7 @@ struct PoliceStation : AnimatedServiceBuilding {
                 b.consume_resource(Resource.weapons, settings.weapons_per_patrol)
             }
         }
-        self.send_constable(ConstableAction.created)
+        self.send_constable(LawWalkerAction.created)
     }
 
     function update_month() {

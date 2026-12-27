@@ -32,7 +32,6 @@
 #include "figure/figure_speech.h"
 #include "figure/figure_static_params.h"
 #include "figure/formation_layout.h"
-#include "figuretype/figure_constable.h"
 #include "figuretype/figure_enemy_warship.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_priest.h"
@@ -57,7 +56,7 @@ using vec2i_list = decltype(building_granary::static_params::res_image_offsets);
 using farm_tile_list = decltype(building_farm::farm_params_t::tile_offsets);
 using month_list = decltype(building_farm::farm_params_t::month_harvest);
 using pick_limits = decltype(building_bazaar::static_params::pick_food_below);
-using figure_type_list = decltype(figure_constable::static_params::chased_animals);
+using figure_type_list = svector<e_figure_type, 16>;
 using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
 using cycle_list = svector<uint8_t, 4>;
 using temple_type_list = decltype(figure_priest::god_params::temples);

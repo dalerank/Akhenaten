@@ -1,12 +1,18 @@
 #include "daScript/daScript.h"
 #include "daScript/ast/ast_handle.h"
 
+#include <algorithm>
+
 #include "building/building_house.h"
+#include "building/building_storage_yard.h"
 #include "city/city_architect_coverage.h"
 #include "city/city_buildings.h"
+#include "city/city_figures.h"
 #include "core/calc.h"
 #include "das/das_types.h"
+#include "figure/enemy_army.h"
 #include "figure/figure.h"
+#include "figuretype/figure_tomb_robber.h"
 #include "grid/building.h"
 #include "grid/random.h"
 #include "grid/road_access.h"
@@ -22,6 +28,49 @@ namespace {
 
         static bool walk_to_building(figure& f, building& b, int32_t next_action, int32_t fail_action) {
             return f.do_gotobuilding(&b, true, TERRAIN_USAGE_ROADS, (short)next_action, (short)fail_action);
+        }
+
+        static bool city_is_threatened() {
+            return city_figures().has_security_breach() || enemy_armies().total_enemy_formations() > 0;
+        }
+
+        static bool figure_is_enemy_soldier(figure& f) { return f.dcast()->dcast_enemy() && !f.is_boat(); }
+
+        static figure* figure_nearby_hostile(figure& f, int32_t max_distance) {
+            const nearby_result found = f.is_nearby(NEARBY_HOSTILE, max_distance);
+            return (found.fid > 0 && found.distance <= max_distance) ? figure_get(found.fid) : nullptr;
+        }
+
+        static bool arrest_tomb_robber(figure& f) {
+            auto* robber = (f.type == FIGURE_TOMB_ROBER) ? f.dcast<figure_tomb_robber>() : nullptr;
+            return robber && robber->arrest();
+        }
+
+        static bool figure_target_alive(figure& f) { return f.target_is_alive(); }
+
+        static void figure_follow_target(figure& f) {
+            f.destination_tile = figure_get(f.target_figure_id)->tile;
+            f.route_remove();
+        }
+
+        static building* figure_destination_yard(figure& f) {
+            building* yard = f.has_destination() ? f.destination() : nullptr;
+            return (yard && yard->dcast_storage_yard()) ? yard : nullptr;
+        }
+
+        static void building_queue_weapons(building& b, const building& station) {
+            building_storage_yard* yard = b.dcast_storage_yard();
+            if (!yard) {
+                return;
+            }
+            auto& requests = yard->runtime_data().police_station_weapon_requests;
+            if (std::find(requests.begin(), requests.end(), station.id) != requests.end()) {
+                return;
+            }
+            const auto free_place = std::find(requests.begin(), requests.end(), 0);
+            if (free_place != requests.end()) {
+                *free_place = station.id;
+            }
         }
 
         static int32_t tile_grid_offset(const tile2i& tile) { return tile.grid_offset(); }
@@ -110,6 +159,25 @@ void das_bind_city_services(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"f", "direction"});
     addExtern<DAS_BIND_FUN(B::walk_to_building)>(module, lib, "walk_to_building", change, "B::walk_to_building")
       ->args({"f", "b", "next_action", "fail_action"});
+
+    addExtern<DAS_BIND_FUN(B::city_is_threatened)>(module, lib, "city_is_threatened", read, "B::city_is_threatened");
+    addExtern<DAS_BIND_FUN(B::figure_is_enemy_soldier)>(module, lib, ".`is_enemy_soldier", read,
+      "B::figure_is_enemy_soldier")
+      ->args({"f"});
+    addExtern<DAS_BIND_FUN(B::figure_nearby_hostile)>(module, lib, "nearby_hostile", read, "B::figure_nearby_hostile")
+      ->args({"f", "max_distance"});
+    addExtern<DAS_BIND_FUN(B::arrest_tomb_robber)>(module, lib, "arrest_tomb_robber", change, "B::arrest_tomb_robber")
+      ->args({"f"});
+    addExtern<DAS_BIND_FUN(B::figure_target_alive)>(module, lib, ".`target_alive", read, "B::figure_target_alive")
+      ->args({"f"});
+    addExtern<DAS_BIND_FUN(B::figure_follow_target)>(module, lib, "follow_target", change, "B::figure_follow_target")
+      ->args({"f"});
+    addExtern<DAS_BIND_FUN(B::figure_destination_yard)>(module, lib, ".`destination_yard", read,
+      "B::figure_destination_yard")
+      ->args({"f"});
+    addExtern<DAS_BIND_FUN(B::building_queue_weapons)>(module, lib, "queue_weapons", SideEffects::modifyArgument,
+      "B::building_queue_weapons")
+      ->args({"b", "station"});
 
     addExtern<DAS_BIND_FUN(B::tile_grid_offset)>(module, lib, ".`grid_offset", SideEffects::none, "B::tile_grid_offset")
       ->args({"tile"});

@@ -17,7 +17,6 @@
 #include "figure/figure_speech.h"
 #include "figure/figure_static_params.h"
 #include "figure/formation_layout.h"
-#include "figuretype/figure_constable.h"
 #include "figuretype/figure_enemy_warship.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_priest.h"
@@ -42,7 +41,7 @@ namespace {
     using month_list = decltype(building_farm::farm_params_t::month_harvest);
     using pick_limits = decltype(building_bazaar::static_params::pick_food_below);
     using staff_tier_list = decltype(building_stonemason_guild::static_params::staff_tiers);
-    using figure_type_list = decltype(figure_constable::static_params::chased_animals);
+    using figure_type_list = svector<e_figure_type, 16>;
     using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
     using warning_rules = construction_warnings_t::static_params;
     using gatehouse_params = building_decorative_gatehouse::static_params;

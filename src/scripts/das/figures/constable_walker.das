@@ -1,11 +1,29 @@
 module constable_walker
 
-require service_walker
+require law_walker
 require figure_config
 
+struct Config {
+    crime_reduction : int = 100
+    enemy_search_ticks : int = 10
+    enemy_search_distance : int = 30
+    native_distance_factor : int = 1
+    enemy_distance_factor : int = 2
+    animal_distance_factor : int = 3
+    max_enemies : int = 100
+    tomb_robber_arrest_distance : int = 22
+}
+
+let settings = Config()
+
+let chased_animals = fixed_array(
+    FigureType.crocodile, FigureType.hyena, FigureType.hippo, FigureType.lion, FigureType.scorpion, FigureType.asp,
+    FigureType.mummy
+)
+
 [figure(type=constable)]
-struct ConstableWalker : ServiceWalker {
-    function config(var p : figure_constable_static_params) {
+struct ConstableWalker : LawWalker {
+    function config(var p : figure_static_params) {
         with (p) {
             overlay = Overlay.crime
             animations.walk = Anim(pack = Pack.spr_main, id = 20, max_frames = 12)
@@ -36,26 +54,129 @@ struct ConstableWalker : ServiceWalker {
             defense_value = 0
             terrain_usage = TerrainUsage.roads
             max_roam_length = 640
-            home_road_radius = 2
-            enemy_search_ticks = 10
-            enemy_search_distance = 30
-            native_distance_factor = 1
-            enemy_distance_factor = 2
-            animal_distance_factor = 3
-            chased_animals.push(FigureType.crocodile)
-            chased_animals.push(FigureType.hyena)
-            chased_animals.push(FigureType.hippo)
-            chased_animals.push(FigureType.lion)
-            chased_animals.push(FigureType.scorpion)
-            chased_animals.push(FigureType.asp)
-            chased_animals.push(FigureType.mummy)
-            crime_reduction = 100
-            tomb_robber_arrest_distance = 22
         }
     }
 
+    function on_patrol() : bool {
+        return (int(f.action_state) != ACTION_CORPSE && !f.is_action(LawWalkerAction.created)
+            && !f.is_action(LawWalkerAction.entering_exiting) && !f.is_action(LawWalkerAction.chase))
+    }
+
+    function distance_factor(var enemy : Figure) : int {
+        if (enemy.figure_type == FigureType.indigenous_native
+                && int(enemy.action_state) == int(NativeAction.attacking)) {
+            return settings.native_distance_factor
+        } elif (enemy.is_enemy_soldier) {
+            return settings.enemy_distance_factor
+        }
+        return has_value(chased_animals, enemy.figure_type) ? settings.animal_distance_factor : 0
+    }
+
+    function closest_enemy() : int {
+        var ids : array<int>
+        var offsets : array<int>
+        var id = next_figure(0)
+        while (id != 0 && length(ids) < settings.max_enemies) {
+            var enemy = figure_at(id)
+            if (enemy != null && figure_view(id).targeted_by_figure_id == 0) {
+                let factor = self.distance_factor(*enemy)
+                if (factor > 0 && f.tile.distance_to(enemy.tile) * factor < settings.enemy_search_distance) {
+                    ids.push(id)
+                    offsets.push(enemy.tile.grid_offset)
+                }
+            }
+            id = next_figure(id)
+        }
+        let index = empty(ids) ? -1 : f.tile.first_reachable(offsets)
+        return index < 0 ? 0 : ids[index]
+    }
+
+    function look_for_enemy() {
+        if (!city_is_threatened() || f.in_attack || !self.on_patrol()) {
+            return
+        }
+        d.wait_ticks_next_target = uint8(int(d.wait_ticks_next_target) + 1)
+        if (int(d.wait_ticks_next_target) < settings.enemy_search_ticks) {
+            return
+        }
+        d.wait_ticks_next_target = uint8(0)
+        let enemy_id = self.closest_enemy()
+        if (enemy_id != 0) {
+            f.advance_action(LawWalkerAction.chase)
+            f.set_destination(figure_view(enemy_id).tile)
+            f.target_figure_id = uint16(enemy_id)
+            set_targeted_by(enemy_id, int(f.id))
+            f.route_remove()
+        }
+    }
+
+    function look_for_tomb_robber() {
+        if (!game_feature("gameplay_change_tomb_robber_remake") || f.in_attack || !self.on_patrol()) {
+            return
+        }
+        var robber = f.nearby_hostile(settings.tomb_robber_arrest_distance)
+        if (robber != null && robber.arrest_tomb_robber()) {
+            f.target_figure_id = uint16(0)
+        }
+    }
+
+    function on_walk_cycle(finished : bool) {
+        if (finished) {
+            self.look_for_enemy()
+        }
+        self.look_for_tomb_robber()
+    }
+
+    function on_attack_tick() {
+        f.play_attack_sound()
+    }
+
+    function chase() {
+        f.terrain_usage = uint8(TerrainUsage.any)
+        if (!f.target_alive) {
+            self.return_home()
+            f.roam_length = int16(0)
+        }
+        f.move_ticks(int(f.speed_multiplier))
+        let direction = int(f.direction)
+        if (direction == DIR_REROUTE || direction == DIR_CAN_NOT_REACH) {
+            f.poof()
+        } elif (direction == DIR_NONE) {
+            f.follow_target()
+        }
+    }
+
+    function request_weapons() {
+        f.terrain_usage = uint8(TerrainUsage.roads)
+        var yard = f.destination_yard
+        if (yard != null) {
+            if (int(f.direction) == DIR_NONE) {
+                yard.queue_weapons(*f.home)
+            } else {
+                f.move_ticks(1)
+                if (int(f.direction) != DIR_CAN_NOT_REACH) {
+                    return
+                }
+            }
+        }
+        self.return_home()
+    }
+
+    function action() {
+        if (f.is_action(LawWalkerAction.requesting_weapons) && !f.in_attack) {
+            self.request_weapons()
+        } else {
+            self.patrol()
+        }
+    }
+
+    function provide_service() : int {
+        f.min_max_seen = uint8(f.reduce_crime(settings.crime_reduction))
+        return 0
+    }
+
     function phrase_key() : string {
-        if (int(f.action_state) == int(LawWalkerAction.chase)) {
+        if (f.is_action(LawWalkerAction.chase)) {
             return "policeman_enemies_are_coming"
         }
         var keys : array<string>

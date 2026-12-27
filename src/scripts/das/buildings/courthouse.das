@@ -2,6 +2,7 @@ module courthouse
 
 require service
 require building_config
+require ../figures/walker_actions.das
 
 [building(type=courthouse)]
 struct Courthouse : AnimatedServiceBuilding {
