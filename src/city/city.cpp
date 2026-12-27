@@ -64,7 +64,6 @@
 #include "figuretype/figure_kingdome_trader.h"
 #include "figuretype/figure_trader_ship.h"
 #include "figuretype/figure_tomb_robber.h"
-#include "figuretype/figure_flotsam.h"
 #include "figuretype/figure_funeral_walker.h"
 #include "city_warnings.h"
 #include "game/game_events.h"

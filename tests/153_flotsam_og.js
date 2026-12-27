@@ -5,14 +5,14 @@
 //   [test-marker] flotsam_spawn_ok         spawned at the river entry, floating (9) and visible
 //   [test-marker] flotsam_image_ok | flotsam_image_skipped
 //   [test-marker] flotsam_feature_off_ok   daily spawn does nothing without gameplay_city_flotsam_enabled
-//   [test-marker] flotsam_daily_cap_ok     daily spawn adds flotsam, stops exactly at figure_flotsam.max_alive, OG kinds only
+//   [test-marker] flotsam_daily_cap_ok     daily spawn adds flotsam, stops exactly at max_alive of flotsam.das, OG kinds only
 //   [test-marker] flotsam_arrival_ok       reaching the exit removes the figure
 //   [test-marker] flotsam_og_wait_ok       an OG-save waiting flotsam (8) floats after its wait
 //   [test-marker] flotsam_unknown_action_ok an unknown action (old 128) removes it
 
 var ACTION_FLOTSAM_CREATED = 8
 var ACTION_FLOTSAM_FLOATING = 9
-var FLOTSAM_MAX_ALIVE = __figure_get_static_params_property(FIGURE_FLOTSAM, 'max_alive')
+var FLOTSAM_MAX_ALIVE = 1
 
 var __test153_ok = false
 

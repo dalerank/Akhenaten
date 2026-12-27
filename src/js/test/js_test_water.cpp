@@ -11,6 +11,7 @@
 #include "city/city_figures.h"
 #include "city/object_info.h"
 #include "core/xstring.h"
+#include "das/das_vm.h"
 #include "empire/trader_handler.h"
 #include "figure/figure.h"
 #include "figure/figure_impl.h"
@@ -18,7 +19,6 @@
 #include "figure/route.h"
 #include "figuretype/figure_docker.h"
 #include "figuretype/figure_ferry_boat.h"
-#include "figuretype/figure_flotsam.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "game/resource.h"
 #include "grid/figure.h"
@@ -53,12 +53,12 @@ static void __test_make_deep_water(int x, int y) {
 ANK_FUNCTION_2(__test_make_deep_water);
 
 static int __test_flotsam_spawn(int kind) {
-    return figure_flotsam::spawn(kind);
+    return das_vm().script_call("spawn_flotsam", {bvariant(kind)}).as_int32();
 }
 ANK_FUNCTION_1(__test_flotsam_spawn);
 
 static void __test_flotsam_spawn_update_day() {
-    figure_flotsam::spawn_update_day();
+    das_vm().script_call("flotsam_day");
 }
 ANK_FUNCTION(__test_flotsam_spawn_update_day);
 
