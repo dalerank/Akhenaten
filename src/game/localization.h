@@ -125,6 +125,7 @@ private:
     bool read_tables(const game_language& lang, tables_t& out) const;
     void read_files(const game_language& lang, bool only_missing, tables_t& out) const;
     static lang_message read_message(const text_value& row);
+    static void fill_missing(lang_message& message, const lang_message& english);
 
     game_languages_vec _languages;
     game_language _current;

@@ -89,7 +89,7 @@ std::string text_check_t::compare(const table_t& table, const table_t& english, 
     int translated = 0;
     for (const auto& [name, original] : english.entries) {
         const auto it = table.entries.find(name);
-        if (it != table.entries.end() && it->second.id != original.id) {
+        if (it != table.entries.end() && it->second.id && it->second.id != original.id) {
             logs::error("[texts] %s:%d: %s has id %d, the English one %d", table.file.c_str(), it->second.line,
               name.c_str(), it->second.id, original.id);
             ++_errors;

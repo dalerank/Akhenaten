@@ -139,6 +139,38 @@ lang_message localization_t::read_message(const text_value& row) {
     return message;
 }
 
+void localization_t::fill_missing(lang_message& message, const lang_message& english) {
+    const auto fill = [](auto& value, const auto& original) {
+        if (value == std::decay_t<decltype(value)>{}) {
+            value = original;
+        }
+    };
+    const auto fill_text = [](xstring& text, const xstring& original) {
+        if (text.empty()) {
+            text = original;
+        }
+    };
+
+    fill(message.id, english.id);
+    fill(message.type, english.type);
+    fill(message.message_type, english.message_type);
+    fill(message.advisor, english.advisor);
+    fill(message.urgent, english.urgent);
+    fill(message.size, english.size);
+    fill(message.pos, english.pos);
+    fill(message.title.pos, english.title.pos);
+    fill(message.content.pos, english.content.pos);
+    if (message.image.id == 0 && message.image.pack == 0) {
+        message.image = english.image;
+    }
+    if (message.video.text.empty()) {
+        message.video = english.video;
+    }
+    fill_text(message.title.text, english.title.text);
+    fill_text(message.content.text, english.content.text);
+    fill_text(message.help_link, english.help_link);
+}
+
 void localization_t::read_files(const game_language& lang, bool only_missing, tables_t& out) const {
     read_table(lang.base_table, [&out](const std::string&, const text_value& row) -> pcstr {
         if (!row.find("group") || !row.find("id")) {
@@ -173,9 +205,12 @@ void localization_t::read_files(const game_language& lang, bool only_missing, ta
     });
 
     read_table(lang.game_messages, [&out, only_missing](const std::string& key, const text_value& row) -> pcstr {
-        const xstring name(key.c_str());
-        if (!only_missing || !out.game_messages.count(name)) {
-            out.game_messages.insert_or_assign(name, read_message(row));
+        const lang_message message = read_message(row);
+        const auto [it, added] = out.game_messages.insert({xstring(key.c_str()), message});
+        if (!added && only_missing) {
+            fill_missing(it->second, message);
+        } else {
+            it->second = message;
         }
         return nullptr;
     });
