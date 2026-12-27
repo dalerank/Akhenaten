@@ -1,6 +1,6 @@
-log_info("akhenaten: localization_en config started")
+log_info("akhenaten: localization_kr config started")
 
-localization_en = [
+localization_kr = [
      { key:"#TR_NO_PATCH_TITLE", text:""},
      { key:"#TR_NO_PATCH_MESSAGE", text:""},
      { key:"#TR_NO_EDITOR_TITLE", text:"편집기가 설치되지 않음"},
