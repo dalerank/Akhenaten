@@ -293,7 +293,7 @@
       <p>Goals match original campaign scenario 10. Culture is disabled; the stepped pyramid dominates.</p>
 
       <h2 id="events">Scripted events</h2>
-      <p>Verified against pak scenario 10 (2026-07-25 dump). No land/sea invasion spawn points on the map. Favour-KR Pharaoh army size <strong>69</strong> (attack random, no chain), <code>BY_FAVOUR</code> event in <code>events[]</code> (pak i=30). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>events[]</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months_initial</code>, then the attack. It is called off if the rating reaches 15 before the attack, and can come again 12 months later.</p>
+      <p>Verified against pak scenario 10 (2026-07-25 dump). No land/sea invasion spawn points on the map. Favour-KR Pharaoh army size <strong>69</strong> (attack random, no chain), <code>BY_FAVOUR</code> event in <code>t.scenario_events</code> (pak i=30). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>t.scenario_events</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months</code>, then the attack. It is called off if the rating reaches 15 before the attack, and can come again 12 months later.</p>
 
       <div class="tutorial-step">
         <span class="step-tag">Year 1 · month 11</span>
@@ -377,13 +377,14 @@
         <p style="color:var(--text-muted);font-size:0.85rem">Paths relative to repository root.</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/mission/m_010_saqqara.js</code></summary>
+          <summary>Mission script — <code>src/scripts/das/missions/m_010_saqqara.das</code></summary>
           <div class="details-body">
-            <p>Imported by <span class="file-ref">src/scripts/missions.js</span>. Full empire redefine: <code>hide_pak_cities</code> / <code>hide_pak_routes</code> / <code>hide_pak_objects</code>, <code>map_background</code>, empire id <strong>1</strong>, cities with <code>pos</code>/<code>idx</code>, sea/land <code>empire_routes</code>, region texts, ornaments.</p>
-            <pre><code><span class="kw">win_criteria</span> {
-  <span class="kw">population</span> <span class="num">3500</span> · <span class="kw">prosperity</span> <span class="num">15</span> · <span class="kw">monuments</span> <span class="num">19</span>
-  <span class="kw">kingdom</span> <span class="num">50</span> · culture off
-}
+            <p>Shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. The method <code>empire</code> gives the whole empire map (its cities replace those of the original file): cities, sea and land routes, region texts, ornaments; empire id <strong>1</strong> (<code>t.empire_map</code>).</p>
+            <pre><code>m.goals.population = <span class="num">3500</span>
+m.goals.prosperity = <span class="num">15</span>
+m.goals.monuments = <span class="num">19</span>
+m.goals.kingdom = <span class="num">50</span>
+m.goals.housing_level = <span class="num">10</span>
 <span class="cmt">// Trade: Men-nefer r1 150 · Selima r2 645 · Kerma r3 sea 780</span>
 <span class="cmt">// Abu r4 500 · Abedju r5 sea 350 · Behdet r6 sea 400</span>
 <span class="cmt">// Display: Kyrene / Nubt / Byblos (route 0)</span>
@@ -397,20 +398,26 @@
             <ul class="event-list">
               <li>
                 <span class="ev-name">event_mission_start</span>
-                <span class="ev-line">~on_start</span>
-                <span class="ev-desc">Mastaba/pyramid/Seth/Egyptian sprites; history message; <code>empire.set_id(1)</code>.</span>
-                <span class="ev-fn">mission10_on_start</span>
+                <span class="ev-line">line 153</span>
+                <span class="ev-desc">The shared handler shows <code>t.start_message</code>, loads <code>t.image_packs</code> (mastaba, pyramid, Seth and Egyptian sprites) and opens empire map 1 (<code>t.empire_map</code>, <code>t.empire_access</code>).</span>
+                <span class="ev-fn">on_event_mission_start (mission_base.das)</span>
               </li>
               <li>
                 <span class="ev-name">event_advance_month</span>
-                <span class="ev-line">requests / disasters</span>
+                <span class="ev-line">line 190</span>
                 <span class="ev-desc">Gamemeat/oil/stone/luxury chains (+ y33/y44/y46 late recurring); gift pomegranates→timber demand; gold collapse; wages; land trade; contaminated water.</span>
-                <span class="ev-fn">mission10_pharaoh_* / gold_* / wage_*</span>
+                <span class="ev-fn">t.calendar rows, outcomes in t.chained</span>
               </li>
               <li>
-                <span class="ev-name">event_advance_month</span>
-                <span class="ev-line">invasions</span>
-                <span class="ev-desc">Favour size 69, attack RANDOM, no chain — <code>events[]</code>, sent by the engine at Kingdom rating 0.</span>
+                <span class="ev-name">yearly requests</span>
+                <span class="ev-line">line 233</span>
+                <span class="ev-desc">A yearly request adds 10 per year to its tag and to the tags of its outcomes.</span>
+                <span class="ev-fn">run_event</span>
+              </li>
+              <li>
+                <span class="ev-name">t.scenario_events (engine)</span>
+                <span class="ev-line">line 159</span>
+                <span class="ev-desc">Favour size 69, attack RANDOM, no chain, sent by the engine at Kingdom rating 0.</span>
                 <span class="ev-fn">event_manager_t::update_kingdom_favour</span>
               </li>
             </ul>

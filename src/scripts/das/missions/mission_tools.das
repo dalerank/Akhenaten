@@ -38,10 +38,11 @@ struct ChainMission : MissionBase {
 
     function follow(row : mission_event_t; var led_to : array<bool>) {
         for (tag in fixed_array(row.ok, row.refused, row.late, row.defeat)) {
-            let next = self.loose_row(tag)
-            if (next >= 0 && !led_to[next]) {
-                led_to[next] = true
-                self.follow(plan.chained[next], led_to)
+            for (next in 0..length(led_to)) {
+                if (tag != 0 && plan.chained[next].tag == tag && !led_to[next]) {
+                    led_to[next] = true
+                    self.follow(plan.chained[next], led_to)
+                }
             }
         }
     }

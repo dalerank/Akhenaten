@@ -301,7 +301,6 @@ function mission_request_outcome(ev) {
 }
 
 import mission.m_000_nubt
-import mission.m_010_saqqara
 import mission.m_012_meidum
 import mission.m_023_thinis
 import mission.m_024_waset
