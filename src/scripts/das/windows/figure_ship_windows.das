@@ -64,14 +64,14 @@ struct FigureWarshipInfoWindow : FigureShipWindow {
 
             Text hullstrength_lb {
                 pos = (102, 58)
-                text = "$\{184.2\}"
+                text = loc(184, 2)
             }
 
             Text hullstrength_val { pos = (232, 58) }
 
             Text crewfatique_lb {
                 pos = (102, 88)
-                text = "$\{184.27\}"
+                text = loc(184, 27)
             }
 
             Text crewfatique_val { pos = (232, 88) }
@@ -138,14 +138,14 @@ struct FigureTransportShipInfoWindow : FigureShipWindow {
             Button embark {
                 pos = (48, 134)
                 size = (160, 25)
-                text = "$\{184.23\}"
+                text = loc(184, 23)
                 onclick_event = "embark"
             }
 
             Button disembark {
                 pos = (248, 134)
                 size = (160, 25)
-                text = "$\{184.25\}"
+                text = loc(184, 25)
                 onclick_event = "disembark"
             }
         }
