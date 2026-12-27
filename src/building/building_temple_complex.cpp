@@ -451,18 +451,6 @@ building* building_temple_complex::get_oracle() const {
     return temple_complex_find_part(base, base_params().allowed_oracle);
 }
 
-building *building_temple_complex::get_upgrade(e_temple_compex_upgrade type) const {
-    if (type == etc_upgrade_altar) {
-        return get_altar();
-    }
-
-    if (type == etc_upgrade_oracle) {
-        return get_oracle();
-    }
-
-    return &base;
-}
-
 void building_temple_complex::update_map_orientation(int orientation) {
     if (!is_main()) {
         return;
@@ -501,24 +489,6 @@ void building_temple_complex::update_map_orientation(int orientation) {
 
         map_building_tiles_add(id(), tile(), current_params().building_size, image_id, TERRAIN_BUILDING);
     }
-}
-
-tile2i temple_complex_part_target(building *main, int part) {
-    building *b = main;
-    if (part == 1) {
-        b = b->next();          // altar (first linked part)
-    } else if (part == 2) {
-        b = b->next()->next();  // oracle / front-facing part (second linked part)
-    }
-
-    int x = b->tile.x();
-    int y = b->tile.y();
-    switch (map_view_orientation() / 2) {
-    case 1:  x += 2; break; // east
-    case 2:  x += 2; y += 2; break; // south
-    case 3:  y += 2; break; // west
-    }
-    return tile2i(x, y);
 }
 
 

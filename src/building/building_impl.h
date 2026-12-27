@@ -182,7 +182,6 @@ public:
     }
     void tick_sprite_anims(bool refresh_only);
 
-    virtual resource_vec required_resources() const;
     virtual bool required_resource(e_resource) const;
     virtual int stored_amount(e_resource) const;
     metainfo get_info() const;

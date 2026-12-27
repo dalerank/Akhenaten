@@ -9,5 +9,3 @@ struct routed_building_result {
 };
 
 routed_building_result place_routed_building(tile2i start, tile2i end, e_routed_mode type);
-
-int building_construction_place_canal(bool measure_only, tile2i start, tile2i end);

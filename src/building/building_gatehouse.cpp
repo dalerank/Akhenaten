@@ -97,21 +97,6 @@ void building_gatehouse::on_create(int orientation) {
     base.orientation = orientation;
 }
 
-static bool is_gatehouse_building_type(e_building_type type) {
-    switch (type) {
-    case BUILDING_MUD_GATEHOUSE:
-    case BUILDING_MUD_GATEHOUSE_UP:
-    case BUILDING_GATEHOUSE:
-    case BUILDING_BRICK_GATEHOUSE:
-    case BUILDING_BRICK_GATEHOUSE_UP:
-    case BUILDING_DECORATIVE_GATEHOUSE:
-    case BUILDING_TOWER_GATEHOUSE:
-        return true;
-    default:
-        return false;
-    }
-}
-
 // OG mud/brick gatehouse is a size-2 footprint. The road pair is two opposite tiles;
 // the other two tiles of the 2x2 are the flanking side parts (cover sprites).
 tile2i building_gatehouse::gatehouse_footprint_origin(tile2i road_a, tile2i road_b) {

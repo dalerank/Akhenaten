@@ -227,23 +227,6 @@ int building_impl::stored_amount(e_resource r) const {
     return base.storage.get(r);
 }
 
-resource_vec building_impl::required_resources() const {
-    if (base.input.resource == RESOURCE_NONE && base.input.resource_second == RESOURCE_NONE) {
-        return {};
-    }
-
-    resource_vec r;
-    if (base.input.resource != RESOURCE_NONE) {
-        r.push_back(base.input.resource);
-    }
-
-    if (base.input.resource_second != RESOURCE_NONE) {
-        r.push_back(base.input.resource_second);
-    }
-
-    return r;
-}
-
 metainfo building_impl::get_info() const {
     const auto &metainfo = !current_params().meta_id.empty()
                                 ? base.get_info(current_params().meta_id)
@@ -404,19 +387,6 @@ const building* building::main() const {
 
 building* building::main() {
     return const_cast<building*>(static_cast<const building*>(this)->main());
-}
-
-building* building::top_xy() {
-    building* top = main();
-    building* b = top;
-    for (int guard = 0; guard < (int)MAX_BUILDINGS && b; guard++) {
-        if (b->tile.x() < top->tile.x()
-            || (b->tile.x() == top->tile.x() && b->tile.y() < top->tile.y())) {
-            top = b;
-        }
-        b = b->has_next() ? b->next() : nullptr;
-    }
-    return top;
 }
 
 bool building::is_main() const {

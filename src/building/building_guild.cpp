@@ -24,8 +24,3 @@ void building_guild::on_create(int orientation) {
         base.progress_max = MAX_PROGRESS_GUILD;
     }
 }
-
-bool building_guild::has_resources() const {
-    const bool hase_first_resource = (stored_amount(base.input.resource) >= 100);
-    return hase_first_resource;
-}

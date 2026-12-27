@@ -13,28 +13,10 @@
 #include "grid/grid.h"
 #include "grid/random.h"
 #include "scenario/scenario.h"
-#include "grid/road_access.h"
 #include "grid/routing/routing.h"
 #include "js/js_register.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_burning_ruin);
-
-tile2i building_burning_ruin::can_be_accessed() {
-    int base_offset = tile().grid_offset();
-    offsets_array offsets;
-    map_grid_adjacent_offsets(1, offsets);
-    for (const auto &tile_delta: offsets) {
-        int grid_offset = base_offset + tile_delta;
-
-        if (road_tile_valid_access(grid_offset)
-            || (city_buildings().at(grid_offset)->type == BUILDING_BURNING_RUIN
-                && city_buildings().at(grid_offset)->fire_duration <= 0)) {
-            return tile2i(grid_offset);
-        }
-    }
-
-    return tile2i::invalid;
-}
 
 std::pair<int, tile2i> building_burning_ruin::get_closest_from(tile2i tile, int max_distance) {
     std::vector<building *> burning_ruins;

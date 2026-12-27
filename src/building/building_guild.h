@@ -22,7 +22,6 @@ public:
     virtual void on_create(int orientation) override;
     virtual void bind_dynamic(io_buffer* iob) override;
 
-    bool has_resources() const;
 };
 
 ANK_CONFIG_PROPERTY(building_guild::runtime_data_t, max_walkers)

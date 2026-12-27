@@ -330,7 +330,6 @@ public:
     inline building *next() { return building_get(next_part_building_id); }
     inline const building *next() const { return building_get(next_part_building_id); }
     inline bool has_next() const { return next_part_building_id > 0; }
-    building* top_xy();
     bool is_main() const;
 
     inline bool is_valid() { return type != BUILDING_NONE && (state == BUILDING_STATE_VALID || state == BUILDING_STATE_CREATED); }
@@ -367,7 +366,6 @@ public:
     bool is_military() const { return get_flag(e_building_military); }
     bool is_deletable() const;
 
-    inline bool same_network(building &b) const { return road_network_id == b.road_network_id; }
     xstring get_sound();
     xstring cls_name() const;
 
@@ -536,15 +534,6 @@ inline bool building_type_any_of(building &b, const e_building_type &type) {
 
 inline bool building_type_any_of(building &b, const std::initializer_list<e_building_type> &types) {
     return building_type_any_of(b.type, types);
-}
-
-template<typename T>
-bool building_type_none_of(building &b, const T& types) {
-    return (std::find(types.begin(), types.end(), b.type) == types.end());
-}
-
-inline bool building_type_none_of(building &b, const std::initializer_list<e_building_type> &types) {
-    return (std::find(types.begin(), types.end(), b.type) == types.end());
 }
 
 void add_building(building *b, int orientation, int variant);

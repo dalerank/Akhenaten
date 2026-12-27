@@ -27,7 +27,6 @@ public:
     virtual bool target_route_tile_blocked(int grid_offset) const override;
     bool update();
 
-    tile2i can_be_accessed();
     void extinguish() { base.fire_duration = RUIN_BURN_DAYS + 1 - FIRE_OUT_DURATION; }
 
     static int initial_burned_days(const building& b) { return (b.map_random_7bit & 7) + 1; }

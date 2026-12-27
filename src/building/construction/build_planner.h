@@ -240,8 +240,6 @@ public:
     bool auto_cycle_next_type();
     void setup_building_variant(tile2i tile, e_building_type type);
     void mark_construction(tile2i tile, vec2i size, int terrain, bool absolute_xy);
-
-    bool attach_temple_upgrade(int upgrade_param, int grid_offset);
 };
 
 build_planner& city_planner();

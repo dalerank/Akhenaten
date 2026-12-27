@@ -186,8 +186,6 @@ using resource_allow_vec = svector<resource_allow, RESOURCES_MAX>;
 inline e_resource& resource_next(e_resource& e) { e = e_resource(e + 1); return e; }
 inline e_resource& operator++(e_resource& e) { e = e_resource(e + 1); return e; };
 
-using resource_vec = svector<e_resource, 4>;
-
 struct resource_list : public svector<resource_value, RESOURCES_MAX> {
     inline resource_list() {}
 

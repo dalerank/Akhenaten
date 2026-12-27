@@ -57,7 +57,6 @@ public:
     bool is_staffed() const { return num_workers() > 0; }
 
     int freespace(e_resource resource);
-    int16_t stored_full_amount() const { return base.storage.sum();  }
 
     int for_getting(e_resource resource, tile2i *dst);
 
@@ -75,4 +74,3 @@ building_storage_yard *storage_yard_cast(building *b);
 
 building_id building_storage_yard_for_storing(tile2i tile, e_resource resource, int distance_from_entry,
   int road_network_id, int* understaffed, tile2i& dst);
-building_id building_storage_yard_for_getting(building* src, e_resource resource, bool full_only, tile2i& dst);

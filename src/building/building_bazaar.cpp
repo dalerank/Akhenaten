@@ -365,10 +365,6 @@ void building_bazaar::toggle_res_accepted(e_resource res) {
     }
 }
 
-void building_bazaar::toggle_idx_accepted(uint8_t idx) {
-    runtime_data().market_goods.inv(idx);
-}
-
 void building_bazaar::unaccept_all_goods() {
     runtime_data().market_goods.set_zero();
 }
@@ -423,17 +419,6 @@ void building_bazaar::reclaim_inactive_buyer_slot(e_building_slot slot) {
         return;
     }
     f->poof();
-    base.remove_figure(slot);
-}
-
-void building_bazaar::force_clear_buyer_slot(e_building_slot slot) {
-    if (slot != BUILDING_SLOT_MARKET_BUYER && slot != BUILDING_SLOT_MARKET_BUYER_2) {
-        return;
-    }
-    figure *f = base.get_figure(slot);
-    if (f && f->id) {
-        f->poof();
-    }
     base.remove_figure(slot);
 }
 

@@ -69,7 +69,6 @@ public:
     void collect_buyer_busy_state(bool *exclude, bool *has_food_buyer, bool *has_good_buyer) const;
     building *pick_next_buyer_destination();
     void reclaim_inactive_buyer_slot(e_building_slot slot);
-    void force_clear_buyer_slot(e_building_slot slot);
     void tick_good_demands();
     static bool is_active_market_buyer(figure *f);
 
@@ -87,10 +86,8 @@ public:
     bool idx_accepted(uint8_t index) const;
     bool res_accepted(e_resource res) const;
     void toggle_res_accepted(e_resource index);
-    void toggle_idx_accepted(uint8_t index);
     void unaccept_all_goods();
     inline int allow_food_types() const { return 4; }
-    inline int allow_good_types() const { return 4; }
 };
 ANK_CONFIG_PROPERTY(building_bazaar::runtime_data_t, pottery_demand)
 ANK_CONFIG_STRUCT(building_bazaar::static_params,

@@ -265,9 +265,6 @@ void building_storage_increase_decrease_resource_state(int storage_id, int resou
     }
 }
 
-void building_storage_load_state(buffer* buf) {
-}
-
 const storage_t *building_storage::storage() const {
     return building_storage_get(base.storage_id);
 }
