@@ -40,9 +40,11 @@ function add_part_pairs(var list; rings : int) {
 }
 
 function set_footprint(var site; tiles : int) {
-    site.init_tiles = int2(tiles, tiles)
-    site.enter_offset = int2(2, tiles)
-    site.part_count = uint16(tiles * tiles / 4)
+    site {
+        init_tiles = (tiles, tiles)
+        enter_offset = (2, tiles)
+        part_count = uint16(tiles * tiles / 4)
+    }
 }
 
 function add_stairs(var site; sheet : string; stairs : array<Stair>) {
@@ -55,7 +57,7 @@ function add_stairs(var site; sheet : string; stairs : array<Stair>) {
 function small_plan(var site) {
     site.set_footprint(8)
     site.part_pairs.add_part_pairs(2)
-    with (site) {
+    site {
         entry_points.add(part = 13, height = 1)
         entry_points.add(part = 14, height = 2)
         entry_points.add(part = 15, height = 2)
@@ -70,6 +72,7 @@ function small_plan(var site) {
         entry_points.add(part = 1, height = 10)
         entry_points.add(part = 0, height = 11)
         entry_points.add(part = 2, height = 12)
+
         ramps.add(part = 13, ramp1_height = 1)
         ramps.add(part = 14, ramp1_height = 2, ramp1_linked_part = 15)
         ramps.add(part = 11, ramp1_height = 3)
@@ -82,7 +85,7 @@ function small_plan(var site) {
 function medium_plan(var site) {
     site.set_footprint(12)
     site.part_pairs.add_part_pairs(3)
-    with (site) {
+    site {
         entry_points.add(part = 31, height = 1)
         entry_points.add(part = 32, height = 2)
         entry_points.add(part = 33, height = 3)
@@ -105,6 +108,7 @@ function medium_plan(var site) {
         entry_points.add(part = 2, height = 16)
         entry_points.add(part = 3, height = 17)
         entry_points.add(part = 1, height = 18)
+
         ramps.add(part = 31, ramp1_height = 1)
         ramps.add(part = 32, ramp1_height = 2)
         ramps.add(part = 33, ramp1_height = 3)
@@ -123,7 +127,7 @@ function medium_plan(var site) {
 function large_plan(var site) {
     site.set_footprint(16)
     site.part_pairs.add_part_pairs(4)
-    with (site) {
+    site {
         entry_points.add(part = 57, height = 1)
         entry_points.add(part = 58, height = 2)
         entry_points.add(part = 59, height = 3)
@@ -154,6 +158,7 @@ function large_plan(var site) {
         entry_points.add(part = 3, height = 22)
         entry_points.add(part = 1, height = 23)
         entry_points.add(part = 0, height = 24)
+
         ramps.add(part = 57, ramp1_height = 1)
         ramps.add(part = 58, ramp1_height = 2)
         ramps.add(part = 59, ramp1_height = 3)
@@ -178,7 +183,7 @@ function large_plan(var site) {
 function complex_plan(var site) {
     site.set_footprint(20)
     site.part_pairs.add_part_pairs(5)
-    with (site) {
+    site {
         entry_points.add(part = 91, height = 1)
         entry_points.add(part = 92, height = 2)
         entry_points.add(part = 93, height = 3)
@@ -222,7 +227,7 @@ function complex_plan(var site) {
 }
 
 function add_complex_ramps(var site) {
-    with (site) {
+    site {
         ramps.add(part = 91, ramp1_height = 1)
         ramps.add(part = 92, ramp1_height = 2)
         ramps.add(part = 93, ramp1_height = 3)
@@ -253,7 +258,7 @@ function add_complex_ramps(var site) {
 function grand_complex_plan(var site) {
     site.set_footprint(20)
     site.part_pairs.add_part_pairs(6)
-    with (site) {
+    site {
         entry_points.add(part = 133, height = 1)
         entry_points.add(part = 134, height = 2)
         entry_points.add(part = 135, height = 3)
@@ -446,38 +451,40 @@ function grand_mudbrick_complex_stairs() : array<Stair> {
 struct Pyramid : Monument {
     function pyramid_config(var p : building_static_params; art : PyramidArt; help_link : string) {
         self.monument_flags(p)
-        p.meta.text_id = 178
-        p.meta.help_link = help_link
-        p.building_size = 2
+        p {
+            building_size = 2
+
+            meta { text_id = 178; help_link = help_link }
+        }
         self.add_art(p, art)
     }
 
     function add_art(var p : building_static_params; art : PyramidArt) {
-        with (p) {
-            animations.preview = Anim(pack = art.pack, id = 2, offset = 7)
-            animations.base = Anim(pack = art.pack, id = 2, offset = 7)
-            animations.clear_land = Anim(pack = art.pack, id = 2, offset = 12)
-            animations.base_bricks = Anim(path = image_path(art.sheet, 103))
-            animations.corner_bricks = Anim(path = image_path(art.sheet, 1))
-            animations.wall_bricks = Anim(path = image_path(art.sheet, 5))
-            animations.empty_land = Anim(path = image_path(art.sheet, 109))
-            animations.ramps = Anim(path = image_path(art.sheet, 110))
-            animations.enter = Anim(path = "pharaoh_general/plazatiles_00064")
-        }
-        if (art.polish != 0) {
-            p.animations.corner_polish = Anim(path = image_path(art.sheet, art.polish))
-            p.animations.wall_polish = Anim(path = image_path(art.sheet, art.polish + 4))
-        }
         let site = "{art.folder}/pyramid_phase_one"
-        with (p) {
-            animations.base_grounded = Anim(path = image_path(site, 13))
-            animations.ground_phase_0 = Anim(path = image_path(site, 13))
-            animations.image_stick = Anim(path = image_path(site, 21))
-            animations.ditches_phase_1 = Anim(path = image_path(site, 22))
-            animations.ditches_phase_2 = Anim(path = image_path(site, 31))
-            animations.ditches_phase_3 = Anim(path = image_path(site, 40))
-            animations.ditches_phase_4 = Anim(path = image_path(site, 49))
-            animations.basement = Anim(path = image_path(site, 58))
+        p {
+            animations {
+                Anim preview { pack = art.pack; id = 2; offset = 7 }
+                Anim base { pack = art.pack; id = 2; offset = 7 }
+                Anim clear_land { pack = art.pack; id = 2; offset = 12 }
+                Anim base_bricks { path = image_path(art.sheet, 103) }
+                Anim corner_bricks { path = image_path(art.sheet, 1) }
+                Anim wall_bricks { path = image_path(art.sheet, 5) }
+                Anim empty_land { path = image_path(art.sheet, 109) }
+                Anim ramps { path = image_path(art.sheet, 110) }
+                Anim enter { path = "pharaoh_general/plazatiles_00064" }
+                if (art.polish != 0) {
+                    Anim corner_polish { path = image_path(art.sheet, art.polish) }
+                    Anim wall_polish { path = image_path(art.sheet, art.polish + 4) }
+                }
+                Anim base_grounded { path = image_path(site, 13) }
+                Anim ground_phase_0 { path = image_path(site, 13) }
+                Anim image_stick { path = image_path(site, 21) }
+                Anim ditches_phase_1 { path = image_path(site, 22) }
+                Anim ditches_phase_2 { path = image_path(site, 31) }
+                Anim ditches_phase_3 { path = image_path(site, 40) }
+                Anim ditches_phase_4 { path = image_path(site, 49) }
+                Anim basement { path = image_path(site, 58) }
+            }
         }
     }
 }
@@ -502,15 +509,18 @@ function true_art() : PyramidArt {
 struct SmallSteppedPyramid : Pyramid {
     function config(var p : building_static_params) {
         self.pyramid_config(p, stepped_art(), "message_building_stepped_pyramid")
-        p.info_title_id = "#building_small_stepped_pyramid"
-        with (p.small_stepped_pyramid()) {
-            pyramide_type = PyramidStyle.stepped
-            access_offset = int2(0, 10)
-            corner_type = BuildingType.small_stepped_pyramid_corner
-            wall_type = BuildingType.small_stepped_pyramid_wall
-            cone_type = BuildingType.small_stepped_pyramid_cone
-            filler_type = BuildingType.small_stepped_pyramid
-            block_total = uint16(120)
+        p {
+            info_title_id = "#building_small_stepped_pyramid"
+
+            small_stepped_pyramid {
+                pyramide_type = PyramidStyle.stepped
+                access_offset = (0, 10)
+                corner_type = BuildingType.small_stepped_pyramid_corner
+                wall_type = BuildingType.small_stepped_pyramid_wall
+                cone_type = BuildingType.small_stepped_pyramid_cone
+                filler_type = BuildingType.small_stepped_pyramid
+                block_total = 120
+            }
         }
         p.small_stepped_pyramid().small_plan()
         p.small_stepped_pyramid().add_stairs(stepped_art().sheet, small_stepped_stairs())
@@ -521,15 +531,18 @@ struct SmallSteppedPyramid : Pyramid {
 struct MediumSteppedPyramid : Pyramid {
     function config(var p : building_static_params) {
         self.pyramid_config(p, stepped_art(), "message_building_stepped_pyramid")
-        p.info_title_id = "#building_medium_stepped_pyramid"
-        with (p.medium_stepped_pyramid()) {
-            pyramide_type = PyramidStyle.stepped
-            access_offset = int2(0, 14)
-            corner_type = BuildingType.medium_stepped_pyramid_corner
-            wall_type = BuildingType.medium_stepped_pyramid_wall
-            cone_type = BuildingType.medium_stepped_pyramid_cone
-            filler_type = BuildingType.medium_stepped_pyramid
-            block_total = uint16(336)
+        p {
+            info_title_id = "#building_medium_stepped_pyramid"
+
+            medium_stepped_pyramid {
+                pyramide_type = PyramidStyle.stepped
+                access_offset = (0, 14)
+                corner_type = BuildingType.medium_stepped_pyramid_corner
+                wall_type = BuildingType.medium_stepped_pyramid_wall
+                cone_type = BuildingType.medium_stepped_pyramid_cone
+                filler_type = BuildingType.medium_stepped_pyramid
+                block_total = 336
+            }
         }
         p.medium_stepped_pyramid().medium_plan()
         p.medium_stepped_pyramid().add_stairs(stepped_art().sheet, medium_stairs())
@@ -540,15 +553,18 @@ struct MediumSteppedPyramid : Pyramid {
 struct LargeSteppedPyramid : Pyramid {
     function config(var p : building_static_params) {
         self.pyramid_config(p, stepped_art(), "message_building_stepped_pyramid")
-        p.info_title_id = "#building_large_stepped_pyramid"
-        with (p.large_stepped_pyramid()) {
-            pyramide_type = PyramidStyle.stepped
-            access_offset = int2(0, 22)
-            corner_type = BuildingType.large_stepped_pyramid_corner
-            wall_type = BuildingType.large_stepped_pyramid_wall
-            cone_type = BuildingType.large_stepped_pyramid_cone
-            filler_type = BuildingType.large_stepped_pyramid
-            block_total = uint16(720)
+        p {
+            info_title_id = "#building_large_stepped_pyramid"
+
+            large_stepped_pyramid {
+                pyramide_type = PyramidStyle.stepped
+                access_offset = (0, 22)
+                corner_type = BuildingType.large_stepped_pyramid_corner
+                wall_type = BuildingType.large_stepped_pyramid_wall
+                cone_type = BuildingType.large_stepped_pyramid_cone
+                filler_type = BuildingType.large_stepped_pyramid
+                block_total = 720
+            }
         }
         p.large_stepped_pyramid().large_plan()
     }
@@ -558,15 +574,18 @@ struct LargeSteppedPyramid : Pyramid {
 struct SteppedPyramidComplex : Pyramid {
     function config(var p : building_static_params) {
         self.pyramid_config(p, stepped_art(), "message_building_stepped_pyramid")
-        p.info_title_id = "#building_stepped_pyramid_complex"
-        with (p.stepped_pyramid_complex()) {
-            pyramide_type = PyramidStyle.stepped
-            access_offset = int2(0, 22)
-            corner_type = BuildingType.large_stepped_pyramid_corner
-            wall_type = BuildingType.large_stepped_pyramid_wall
-            cone_type = BuildingType.large_stepped_pyramid_cone
-            filler_type = BuildingType.large_stepped_pyramid
-            block_total = uint16(1320)
+        p {
+            info_title_id = "#building_stepped_pyramid_complex"
+
+            stepped_pyramid_complex {
+                pyramide_type = PyramidStyle.stepped
+                access_offset = (0, 22)
+                corner_type = BuildingType.large_stepped_pyramid_corner
+                wall_type = BuildingType.large_stepped_pyramid_wall
+                cone_type = BuildingType.large_stepped_pyramid_cone
+                filler_type = BuildingType.large_stepped_pyramid
+                block_total = 1320
+            }
         }
         p.stepped_pyramid_complex().complex_plan()
         p.stepped_pyramid_complex().add_stairs(stepped_art().sheet, complex_stairs())
@@ -577,15 +596,18 @@ struct SteppedPyramidComplex : Pyramid {
 struct GrandSteppedPyramidComplex : Pyramid {
     function config(var p : building_static_params) {
         self.pyramid_config(p, stepped_art(), "message_building_stepped_pyramid")
-        p.info_title_id = "#building_grand_stepped_pyramid_complex"
-        with (p.grand_stepped_pyramid_complex()) {
-            pyramide_type = PyramidStyle.stepped
-            access_offset = int2(0, 22)
-            corner_type = BuildingType.large_stepped_pyramid_corner
-            wall_type = BuildingType.large_stepped_pyramid_wall
-            cone_type = BuildingType.large_stepped_pyramid_cone
-            filler_type = BuildingType.grand_stepped_pyramid_complex
-            block_total = uint16(1320)
+        p {
+            info_title_id = "#building_grand_stepped_pyramid_complex"
+
+            grand_stepped_pyramid_complex {
+                pyramide_type = PyramidStyle.stepped
+                access_offset = (0, 22)
+                corner_type = BuildingType.large_stepped_pyramid_corner
+                wall_type = BuildingType.large_stepped_pyramid_wall
+                cone_type = BuildingType.large_stepped_pyramid_cone
+                filler_type = BuildingType.grand_stepped_pyramid_complex
+                block_total = 1320
+            }
         }
         p.grand_stepped_pyramid_complex().grand_complex_plan()
         p.grand_stepped_pyramid_complex().add_stairs(stepped_art().sheet, complex_stairs())
@@ -596,17 +618,23 @@ struct GrandSteppedPyramidComplex : Pyramid {
 struct SmallBentPyramid : Pyramid {
     function config(var p : building_static_params) {
         self.pyramid_config(p, bent_art(), "message_bent_pyramid")
-        p.info_title_id = "#building_small_bent_pyramid"
-        p.animations.half_bricks = Anim(path = image_path(bent_art().sheet, 112))
-        with (p.small_bent_pyramid()) {
-            pyramide_type = PyramidStyle.bent
-            access_offset = int2(0, 10)
-            corner_type = BuildingType.small_bent_pyramid_corner
-            wall_type = BuildingType.small_bent_pyramid_wall
-            cone_type = BuildingType.small_bent_pyramid_cone
-            filler_type = BuildingType.small_bent_pyramid
-            block_total = uint16(192)
-            casing_total = uint16(84)
+        p {
+            info_title_id = "#building_small_bent_pyramid"
+
+            animations {
+                Anim half_bricks { path = image_path(bent_art().sheet, 112) }
+            }
+
+            small_bent_pyramid {
+                pyramide_type = PyramidStyle.bent
+                access_offset = (0, 10)
+                corner_type = BuildingType.small_bent_pyramid_corner
+                wall_type = BuildingType.small_bent_pyramid_wall
+                cone_type = BuildingType.small_bent_pyramid_cone
+                filler_type = BuildingType.small_bent_pyramid
+                block_total = 192
+                casing_total = 84
+            }
         }
         p.small_bent_pyramid().small_plan()
     }
@@ -616,17 +644,23 @@ struct SmallBentPyramid : Pyramid {
 struct MediumBentPyramid : Pyramid {
     function config(var p : building_static_params) {
         self.pyramid_config(p, bent_art(), "message_bent_pyramid")
-        p.info_title_id = "#building_medium_bent_pyramid"
-        p.animations.half_bricks = Anim(path = image_path(bent_art().sheet, 112))
-        with (p.medium_bent_pyramid()) {
-            pyramide_type = PyramidStyle.bent
-            access_offset = int2(0, 14)
-            corner_type = BuildingType.medium_bent_pyramid_corner
-            wall_type = BuildingType.medium_bent_pyramid_wall
-            cone_type = BuildingType.medium_bent_pyramid_cone
-            filler_type = BuildingType.medium_bent_pyramid
-            block_total = uint16(444)
-            casing_total = uint16(168)
+        p {
+            info_title_id = "#building_medium_bent_pyramid"
+
+            animations {
+                Anim half_bricks { path = image_path(bent_art().sheet, 112) }
+            }
+
+            medium_bent_pyramid {
+                pyramide_type = PyramidStyle.bent
+                access_offset = (0, 14)
+                corner_type = BuildingType.medium_bent_pyramid_corner
+                wall_type = BuildingType.medium_bent_pyramid_wall
+                cone_type = BuildingType.medium_bent_pyramid_cone
+                filler_type = BuildingType.medium_bent_pyramid
+                block_total = 444
+                casing_total = 168
+            }
         }
         p.medium_bent_pyramid().medium_plan()
     }
@@ -636,16 +670,19 @@ struct MediumBentPyramid : Pyramid {
 struct SmallMudbrickPyramid : Pyramid {
     function config(var p : building_static_params) {
         self.pyramid_config(p, mudbrick_art(), "message_brick_core_pyramid")
-        p.info_title_id = "#building_small_mudbrick_pyramid"
-        with (p.small_mudbrick_pyramid()) {
-            pyramide_type = PyramidStyle.mudbrick
-            access_offset = int2(0, 10)
-            corner_type = BuildingType.small_mudbrick_pyramid_corner
-            wall_type = BuildingType.small_mudbrick_pyramid_wall
-            cone_type = BuildingType.small_mudbrick_pyramid_cone
-            filler_type = BuildingType.small_mudbrick_pyramid
-            block_total = uint16(216)
-            casing_total = uint16(96)
+        p {
+            info_title_id = "#building_small_mudbrick_pyramid"
+
+            small_mudbrick_pyramid {
+                pyramide_type = PyramidStyle.mudbrick
+                access_offset = (0, 10)
+                corner_type = BuildingType.small_mudbrick_pyramid_corner
+                wall_type = BuildingType.small_mudbrick_pyramid_wall
+                cone_type = BuildingType.small_mudbrick_pyramid_cone
+                filler_type = BuildingType.small_mudbrick_pyramid
+                block_total = 216
+                casing_total = 96
+            }
         }
         p.small_mudbrick_pyramid().small_plan()
     }
@@ -655,16 +692,19 @@ struct SmallMudbrickPyramid : Pyramid {
 struct MediumMudbrickPyramid : Pyramid {
     function config(var p : building_static_params) {
         self.pyramid_config(p, mudbrick_art(), "message_brick_core_pyramid")
-        p.info_title_id = "#building_medium_mudbrick_pyramid"
-        with (p.medium_mudbrick_pyramid()) {
-            pyramide_type = PyramidStyle.mudbrick
-            access_offset = int2(0, 14)
-            corner_type = BuildingType.medium_mudbrick_pyramid_corner
-            wall_type = BuildingType.medium_mudbrick_pyramid_wall
-            cone_type = BuildingType.medium_mudbrick_pyramid_cone
-            filler_type = BuildingType.medium_mudbrick_pyramid
-            block_total = uint16(552)
-            casing_total = uint16(216)
+        p {
+            info_title_id = "#building_medium_mudbrick_pyramid"
+
+            medium_mudbrick_pyramid {
+                pyramide_type = PyramidStyle.mudbrick
+                access_offset = (0, 14)
+                corner_type = BuildingType.medium_mudbrick_pyramid_corner
+                wall_type = BuildingType.medium_mudbrick_pyramid_wall
+                cone_type = BuildingType.medium_mudbrick_pyramid_cone
+                filler_type = BuildingType.medium_mudbrick_pyramid
+                block_total = 552
+                casing_total = 216
+            }
         }
         p.medium_mudbrick_pyramid().medium_plan()
         p.medium_mudbrick_pyramid().add_stairs(mudbrick_art().sheet, medium_mudbrick_stairs())
@@ -675,16 +715,19 @@ struct MediumMudbrickPyramid : Pyramid {
 struct LargeMudbrickPyramid : Pyramid {
     function config(var p : building_static_params) {
         self.pyramid_config(p, mudbrick_art(), "message_brick_core_pyramid")
-        p.info_title_id = "#building_large_mudbrick_pyramid"
-        with (p.large_mudbrick_pyramid()) {
-            pyramide_type = PyramidStyle.mudbrick
-            access_offset = int2(0, 18)
-            corner_type = BuildingType.large_mudbrick_pyramid_corner
-            wall_type = BuildingType.large_mudbrick_pyramid_wall
-            cone_type = BuildingType.large_mudbrick_pyramid_cone
-            filler_type = BuildingType.large_mudbrick_pyramid
-            block_total = uint16(1104)
-            casing_total = uint16(384)
+        p {
+            info_title_id = "#building_large_mudbrick_pyramid"
+
+            large_mudbrick_pyramid {
+                pyramide_type = PyramidStyle.mudbrick
+                access_offset = (0, 18)
+                corner_type = BuildingType.large_mudbrick_pyramid_corner
+                wall_type = BuildingType.large_mudbrick_pyramid_wall
+                cone_type = BuildingType.large_mudbrick_pyramid_cone
+                filler_type = BuildingType.large_mudbrick_pyramid
+                block_total = 1104
+                casing_total = 384
+            }
         }
         p.large_mudbrick_pyramid().large_plan()
         p.large_mudbrick_pyramid().add_stairs(mudbrick_art().sheet, large_stairs())
@@ -695,17 +738,23 @@ struct LargeMudbrickPyramid : Pyramid {
 struct MudbrickPyramidComplex : Pyramid {
     function config(var p : building_static_params) {
         self.pyramid_config(p, mudbrick_art(), "message_brick_core_pyramid")
-        p.info_title_id = "#building_mudbrick_pyramid_complex"
-        p.animations.complex_walkway = Anim(pack = Pack.mudbrick_pyramid, id = 8)
-        with (p.mudbrick_pyramid_complex()) {
-            pyramide_type = PyramidStyle.mudbrick
-            access_offset = int2(0, 22)
-            corner_type = BuildingType.large_mudbrick_pyramid_corner
-            wall_type = BuildingType.large_mudbrick_pyramid_wall
-            cone_type = BuildingType.large_mudbrick_pyramid_cone
-            filler_type = BuildingType.mudbrick_pyramid_complex
-            block_total = uint16(1920)
-            casing_total = uint16(600)
+        p {
+            info_title_id = "#building_mudbrick_pyramid_complex"
+
+            animations {
+                Anim complex_walkway { pack = Pack.mudbrick_pyramid; id = 8 }
+            }
+
+            mudbrick_pyramid_complex {
+                pyramide_type = PyramidStyle.mudbrick
+                access_offset = (0, 22)
+                corner_type = BuildingType.large_mudbrick_pyramid_corner
+                wall_type = BuildingType.large_mudbrick_pyramid_wall
+                cone_type = BuildingType.large_mudbrick_pyramid_cone
+                filler_type = BuildingType.mudbrick_pyramid_complex
+                block_total = 1920
+                casing_total = 600
+            }
         }
         p.mudbrick_pyramid_complex().complex_plan()
         p.mudbrick_pyramid_complex().add_stairs(mudbrick_art().sheet, mudbrick_complex_stairs())
@@ -716,17 +765,23 @@ struct MudbrickPyramidComplex : Pyramid {
 struct GrandMudbrickPyramidComplex : Pyramid {
     function config(var p : building_static_params) {
         self.pyramid_config(p, mudbrick_art(), "message_brick_core_pyramid")
-        p.info_title_id = "#building_grand_mudbrick_pyramid_complex"
-        p.animations.complex_walkway = Anim(pack = Pack.mudbrick_pyramid, id = 8)
-        with (p.grand_mudbrick_pyramid_complex()) {
-            pyramide_type = PyramidStyle.mudbrick
-            access_offset = int2(0, 22)
-            corner_type = BuildingType.large_mudbrick_pyramid_corner
-            wall_type = BuildingType.large_mudbrick_pyramid_wall
-            cone_type = BuildingType.large_mudbrick_pyramid_cone
-            filler_type = BuildingType.grand_mudbrick_pyramid_complex
-            block_total = uint16(1920)
-            casing_total = uint16(600)
+        p {
+            info_title_id = "#building_grand_mudbrick_pyramid_complex"
+
+            animations {
+                Anim complex_walkway { pack = Pack.mudbrick_pyramid; id = 8 }
+            }
+
+            grand_mudbrick_pyramid_complex {
+                pyramide_type = PyramidStyle.mudbrick
+                access_offset = (0, 22)
+                corner_type = BuildingType.large_mudbrick_pyramid_corner
+                wall_type = BuildingType.large_mudbrick_pyramid_wall
+                cone_type = BuildingType.large_mudbrick_pyramid_cone
+                filler_type = BuildingType.grand_mudbrick_pyramid_complex
+                block_total = 1920
+                casing_total = 600
+            }
         }
         p.grand_mudbrick_pyramid_complex().grand_complex_plan()
         p.grand_mudbrick_pyramid_complex().add_stairs(mudbrick_art().sheet, grand_mudbrick_complex_stairs())
@@ -737,16 +792,19 @@ struct GrandMudbrickPyramidComplex : Pyramid {
 struct SmallPyramid : Pyramid {
     function config(var p : building_static_params) {
         self.pyramid_config(p, true_art(), "message_true_pyramid")
-        p.info_title_id = "#building_small_pyramid"
-        with (p.small_pyramid()) {
-            pyramide_type = PyramidStyle.true_pyramid
-            access_offset = int2(0, 10)
-            corner_type = BuildingType.small_pyramid_corner
-            wall_type = BuildingType.small_pyramid_wall
-            cone_type = BuildingType.small_pyramid_cone
-            filler_type = BuildingType.small_pyramid
-            block_total = uint16(216)
-            casing_total = uint16(96)
+        p {
+            info_title_id = "#building_small_pyramid"
+
+            small_pyramid {
+                pyramide_type = PyramidStyle.true_pyramid
+                access_offset = (0, 10)
+                corner_type = BuildingType.small_pyramid_corner
+                wall_type = BuildingType.small_pyramid_wall
+                cone_type = BuildingType.small_pyramid_cone
+                filler_type = BuildingType.small_pyramid
+                block_total = 216
+                casing_total = 96
+            }
         }
         p.small_pyramid().small_plan()
     }
@@ -756,16 +814,19 @@ struct SmallPyramid : Pyramid {
 struct MediumPyramid : Pyramid {
     function config(var p : building_static_params) {
         self.pyramid_config(p, true_art(), "message_true_pyramid")
-        p.info_title_id = "#building_medium_pyramid"
-        with (p.medium_pyramid()) {
-            pyramide_type = PyramidStyle.true_pyramid
-            access_offset = int2(0, 14)
-            corner_type = BuildingType.medium_pyramid_corner
-            wall_type = BuildingType.medium_pyramid_wall
-            cone_type = BuildingType.medium_pyramid_cone
-            filler_type = BuildingType.medium_pyramid
-            block_total = uint16(552)
-            casing_total = uint16(216)
+        p {
+            info_title_id = "#building_medium_pyramid"
+
+            medium_pyramid {
+                pyramide_type = PyramidStyle.true_pyramid
+                access_offset = (0, 14)
+                corner_type = BuildingType.medium_pyramid_corner
+                wall_type = BuildingType.medium_pyramid_wall
+                cone_type = BuildingType.medium_pyramid_cone
+                filler_type = BuildingType.medium_pyramid
+                block_total = 552
+                casing_total = 216
+            }
         }
         p.medium_pyramid().medium_plan()
         p.medium_pyramid().add_stairs(true_art().sheet, medium_stairs())
@@ -776,16 +837,19 @@ struct MediumPyramid : Pyramid {
 struct LargePyramid : Pyramid {
     function config(var p : building_static_params) {
         self.pyramid_config(p, true_art(), "message_true_pyramid")
-        p.info_title_id = "#building_large_pyramid"
-        with (p.large_pyramid()) {
-            pyramide_type = PyramidStyle.true_pyramid
-            access_offset = int2(0, 22)
-            corner_type = BuildingType.large_pyramid_corner
-            wall_type = BuildingType.large_pyramid_wall
-            cone_type = BuildingType.large_pyramid_cone
-            filler_type = BuildingType.large_pyramid
-            block_total = uint16(1104)
-            casing_total = uint16(384)
+        p {
+            info_title_id = "#building_large_pyramid"
+
+            large_pyramid {
+                pyramide_type = PyramidStyle.true_pyramid
+                access_offset = (0, 22)
+                corner_type = BuildingType.large_pyramid_corner
+                wall_type = BuildingType.large_pyramid_wall
+                cone_type = BuildingType.large_pyramid_cone
+                filler_type = BuildingType.large_pyramid
+                block_total = 1104
+                casing_total = 384
+            }
         }
         p.large_pyramid().large_plan()
         p.large_pyramid().add_stairs(true_art().sheet, large_stairs())
@@ -796,17 +860,23 @@ struct LargePyramid : Pyramid {
 struct PyramidComplex : Pyramid {
     function config(var p : building_static_params) {
         self.pyramid_config(p, true_art(), "message_true_pyramid")
-        p.info_title_id = "#building_pyramid_complex"
-        p.animations.complex_walkway = Anim(pack = Pack.pyramid, id = 8)
-        with (p.pyramid_complex()) {
-            pyramide_type = PyramidStyle.true_pyramid
-            access_offset = int2(0, 22)
-            corner_type = BuildingType.large_pyramid_corner
-            wall_type = BuildingType.large_pyramid_wall
-            cone_type = BuildingType.large_pyramid_cone
-            filler_type = BuildingType.pyramid_complex
-            block_total = uint16(1920)
-            casing_total = uint16(600)
+        p {
+            info_title_id = "#building_pyramid_complex"
+
+            animations {
+                Anim complex_walkway { pack = Pack.pyramid; id = 8 }
+            }
+
+            pyramid_complex {
+                pyramide_type = PyramidStyle.true_pyramid
+                access_offset = (0, 22)
+                corner_type = BuildingType.large_pyramid_corner
+                wall_type = BuildingType.large_pyramid_wall
+                cone_type = BuildingType.large_pyramid_cone
+                filler_type = BuildingType.pyramid_complex
+                block_total = 1920
+                casing_total = 600
+            }
         }
         p.pyramid_complex().complex_plan()
         p.pyramid_complex().add_stairs(true_art().sheet, complex_stairs())
@@ -817,17 +887,23 @@ struct PyramidComplex : Pyramid {
 struct GrandPyramidComplex : Pyramid {
     function config(var p : building_static_params) {
         self.pyramid_config(p, true_art(), "message_true_pyramid")
-        p.info_title_id = "#building_grand_pyramid_complex"
-        p.animations.complex_walkway = Anim(pack = Pack.pyramid, id = 8)
-        with (p.grand_pyramid_complex()) {
-            pyramide_type = PyramidStyle.true_pyramid
-            access_offset = int2(0, 22)
-            corner_type = BuildingType.large_pyramid_corner
-            wall_type = BuildingType.large_pyramid_wall
-            cone_type = BuildingType.large_pyramid_cone
-            filler_type = BuildingType.grand_pyramid_complex
-            block_total = uint16(1920)
-            casing_total = uint16(600)
+        p {
+            info_title_id = "#building_grand_pyramid_complex"
+
+            animations {
+                Anim complex_walkway { pack = Pack.pyramid; id = 8 }
+            }
+
+            grand_pyramid_complex {
+                pyramide_type = PyramidStyle.true_pyramid
+                access_offset = (0, 22)
+                corner_type = BuildingType.large_pyramid_corner
+                wall_type = BuildingType.large_pyramid_wall
+                cone_type = BuildingType.large_pyramid_cone
+                filler_type = BuildingType.grand_pyramid_complex
+                block_total = 1920
+                casing_total = 600
+            }
         }
         p.grand_pyramid_complex().grand_complex_plan()
         p.grand_pyramid_complex().add_stairs(true_art().sheet, complex_stairs())
@@ -837,8 +913,13 @@ struct GrandPyramidComplex : Pyramid {
 struct ComplexAnnex : Monument {
     function annex_config(var p : building_static_params; image : int) {
         self.monument_flags(p)
-        p.building_size = 2
-        p.animations.base = Anim(pack = Pack.mudbrick_pyramid, id = image)
+        p {
+            building_size = 2
+
+            animations {
+                Anim base { pack = Pack.mudbrick_pyramid; id = image }
+            }
+        }
     }
 }
 

@@ -31,8 +31,9 @@ function first_bays(bays : array<int2>; count : int) : array<int2> {
 }
 
 function set_art(var stage : obelisk_stage; art : Pack) {
-    stage.obelisk_tx.pack = int16(int(art))
-    stage.obelisk_tx.id = int16(1)
+    stage {
+        obelisk_tx { pack = int16(int(art)); id = 1 }
+    }
 }
 
 function raise_bay(var stages : obelisk_stage_list_18; bay : int; art : Pack; bays : array<int2>; ticks : int; point : int2) {
@@ -53,7 +54,11 @@ function carve(var stages : obelisk_stage_list_18; bays_left : int; art : Pack; 
 struct Obelisk : Monument {
     function obelisk_config(var p : building_static_params) {
         self.monument_config(p, "message_building_obelisk")
-        p.animations.ladder = Anim(pack = Pack.obelisk_extra, id = 1)
+        p {
+            animations {
+                Anim ladder { pack = Pack.obelisk_extra; id = 1 }
+            }
+        }
     }
 
     function granite_need(obelisk : BuildingType) : int {
@@ -87,24 +92,28 @@ struct Obelisk : Monument {
 struct SmallObelisk : Obelisk {
     function config(var p : building_static_params) {
         self.obelisk_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.obelisk_x3_a, id = 1)
+        p {
             building_size = 3
+            cost = (1500, 2000, 2500, 3500, 5000)
             info_title_id = "#building_small_obelisk"
-            cost.set(1500, 2000, 2500, 3500, 5000)
-        }
-        with (p.small_obelisk()) {
-            placement_resources.add(resource = Resource.granite, count = settings.small_granite)
-            stages.raise_bay(0, Pack.obelisk_x3_a, small_bays(), 320, int2(30, 40))
-            stages.raise_bay(1, Pack.obelisk_x3_a, small_bays(), 320, int2(120, -20))
-            stages.raise_bay(2, Pack.obelisk_x3_a, small_bays(), 600, int2(160, 40))
-            stages.raise_bay(3, Pack.obelisk_x3_a, small_bays(), 600, int2(70, -84))
-            stages.carve(4, Pack.obelisk_x3_a, small_bays(), 580, int2(70, -84))
-            stages.carve(4, Pack.obelisk_x3_a, small_bays(), 580, int2(120, -84))
-            stages.carve(2, Pack.obelisk_x3_b, small_bays(), 520, int2(70, -24))
-            stages.carve(2, Pack.obelisk_x3_b, small_bays(), 520, int2(120, -24))
-            stages.carve(1, Pack.obelisk_x3_c, small_bays(), 340, int2(120, 0))
-            stages.carve(0, Pack.obelisk_x3_d, small_bays(), 340, int2(70, 0))
+
+            animations {
+                Anim preview { pack = Pack.obelisk_x3_a; id = 1 }
+            }
+
+            small_obelisk {
+                placement_resources.add(resource = Resource.granite, count = settings.small_granite)
+                stages.raise_bay(0, Pack.obelisk_x3_a, small_bays(), 320, int2(30, 40))
+                stages.raise_bay(1, Pack.obelisk_x3_a, small_bays(), 320, int2(120, -20))
+                stages.raise_bay(2, Pack.obelisk_x3_a, small_bays(), 600, int2(160, 40))
+                stages.raise_bay(3, Pack.obelisk_x3_a, small_bays(), 600, int2(70, -84))
+                stages.carve(4, Pack.obelisk_x3_a, small_bays(), 580, int2(70, -84))
+                stages.carve(4, Pack.obelisk_x3_a, small_bays(), 580, int2(120, -84))
+                stages.carve(2, Pack.obelisk_x3_b, small_bays(), 520, int2(70, -24))
+                stages.carve(2, Pack.obelisk_x3_b, small_bays(), 520, int2(120, -24))
+                stages.carve(1, Pack.obelisk_x3_c, small_bays(), 340, int2(120, 0))
+                stages.carve(0, Pack.obelisk_x3_d, small_bays(), 340, int2(70, 0))
+            }
         }
     }
 }
@@ -113,32 +122,36 @@ struct SmallObelisk : Obelisk {
 struct LargeObelisk : Obelisk {
     function config(var p : building_static_params) {
         self.obelisk_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.obelisk_x5_a, id = 1)
+        p {
             building_size = 5
+            cost = (3000, 4000, 5000, 7000, 10000)
             info_title_id = "#building_large_obelisk"
-            cost.set(3000, 4000, 5000, 7000, 10000)
-        }
-        with (p.large_obelisk()) {
-            placement_resources.add(resource = Resource.granite, count = settings.large_granite)
-            stages.raise_bay(0, Pack.obelisk_x5_a, large_bays(), 320, int2(86, 13))
-            stages.raise_bay(1, Pack.obelisk_x5_a, large_bays(), 320, int2(158, 13))
-            stages.raise_bay(2, Pack.obelisk_x5_a, large_bays(), 610, int2(86, -47))
-            stages.raise_bay(3, Pack.obelisk_x5_a, large_bays(), 610, int2(158, -47))
-            stages.raise_bay(4, Pack.obelisk_x5_a, large_bays(), 680, int2(86, -107))
-            stages.raise_bay(5, Pack.obelisk_x5_a, large_bays(), 680, int2(158, -107))
-            stages.raise_bay(6, Pack.obelisk_x5_a, large_bays(), 750, int2(86, -167))
-            stages.raise_bay(7, Pack.obelisk_x5_a, large_bays(), 750, int2(158, -167))
-            stages.carve(8, Pack.obelisk_x5_a, large_bays(), 740, int2(158, -167))
-            stages.carve(8, Pack.obelisk_x5_a, large_bays(), 740, int2(86, -167))
-            stages.carve(7, Pack.obelisk_x5_b, large_bays(), 670, int2(158, -167))
-            stages.carve(6, Pack.obelisk_x5_b, large_bays(), 670, int2(86, -167))
-            stages.carve(5, Pack.obelisk_x5_c, large_bays(), 500, int2(158, -107))
-            stages.carve(4, Pack.obelisk_x5_d, large_bays(), 500, int2(86, -107))
-            stages.carve(3, Pack.obelisk_x5_e, large_bays(), 530, int2(158, -47))
-            stages.carve(2, Pack.obelisk_x5_e, large_bays(), 530, int2(86, -47))
-            stages.carve(1, Pack.obelisk_x5_f, large_bays(), 340, int2(158, 13))
-            stages.carve(0, Pack.obelisk_x5_f, large_bays(), 340, int2(122, 13))
+
+            animations {
+                Anim preview { pack = Pack.obelisk_x5_a; id = 1 }
+            }
+
+            large_obelisk {
+                placement_resources.add(resource = Resource.granite, count = settings.large_granite)
+                stages.raise_bay(0, Pack.obelisk_x5_a, large_bays(), 320, int2(86, 13))
+                stages.raise_bay(1, Pack.obelisk_x5_a, large_bays(), 320, int2(158, 13))
+                stages.raise_bay(2, Pack.obelisk_x5_a, large_bays(), 610, int2(86, -47))
+                stages.raise_bay(3, Pack.obelisk_x5_a, large_bays(), 610, int2(158, -47))
+                stages.raise_bay(4, Pack.obelisk_x5_a, large_bays(), 680, int2(86, -107))
+                stages.raise_bay(5, Pack.obelisk_x5_a, large_bays(), 680, int2(158, -107))
+                stages.raise_bay(6, Pack.obelisk_x5_a, large_bays(), 750, int2(86, -167))
+                stages.raise_bay(7, Pack.obelisk_x5_a, large_bays(), 750, int2(158, -167))
+                stages.carve(8, Pack.obelisk_x5_a, large_bays(), 740, int2(158, -167))
+                stages.carve(8, Pack.obelisk_x5_a, large_bays(), 740, int2(86, -167))
+                stages.carve(7, Pack.obelisk_x5_b, large_bays(), 670, int2(158, -167))
+                stages.carve(6, Pack.obelisk_x5_b, large_bays(), 670, int2(86, -167))
+                stages.carve(5, Pack.obelisk_x5_c, large_bays(), 500, int2(158, -107))
+                stages.carve(4, Pack.obelisk_x5_d, large_bays(), 500, int2(86, -107))
+                stages.carve(3, Pack.obelisk_x5_e, large_bays(), 530, int2(158, -47))
+                stages.carve(2, Pack.obelisk_x5_e, large_bays(), 530, int2(86, -47))
+                stages.carve(1, Pack.obelisk_x5_f, large_bays(), 340, int2(158, 13))
+                stages.carve(0, Pack.obelisk_x5_f, large_bays(), 340, int2(122, 13))
+            }
         }
     }
 }

@@ -35,17 +35,19 @@ function add_worker_images(var images) {
 struct Monument : BuildingBase {
     function monument_config(var p : building_static_params; help_link : string) {
         self.monument_flags(p)
-        p.meta.text_id = 178
-        p.meta.help_link = help_link
-        p.info_sound = "Wavs/rock3.wav"
+        p {
+            info_sound = "Wavs/rock3.wav"
+
+            meta { text_id = 178; help_link = help_link }
+        }
     }
 
     function monument_flags(var p : building_static_params) {
-        with (p) {
+        p {
             fire_proof = true
             damage_proof = true
-            flags.is_monument = true
-            flags.non_deletable = true
+
+            flags { is_monument = true; non_deletable = true }
         }
     }
 
@@ -54,9 +56,13 @@ struct Monument : BuildingBase {
     }
 
     function stage_art(var p : building_static_params; first : Pack; stages : int) {
-        p.animations.preview = Anim(pack = first, id = 1)
-        for (i in range(stages)) {
-            p.animations.add("s{i + 1}").fill(Anim(pack = self.pack_after(first, i), id = 1))
+        p {
+            animations {
+                Anim preview { pack = first; id = 1 }
+                for (i in range(stages)) {
+                    Anim "s{i + 1}" { pack = self.pack_after(first, i); id = 1 }
+                }
+            }
         }
     }
 }
