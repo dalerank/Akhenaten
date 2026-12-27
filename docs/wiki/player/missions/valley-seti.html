@@ -74,12 +74,12 @@
           <dt>Start city</dt>
           <dd>architect post, decorative gatehouse, 2× ferry, 2× large statue, temple complex ra, temple ra. Placed when the mission starts, as in the original mission1.pak; a save from an older version gets the ones that still fit once when it is loaded.</dd>
           <dt>Gods</dt><dd>Osiris (1), Ra (2), Ptah (1)</dd>
-          <dt>Next</dt><dd>campaign end (<code>next_mission: -1</code> — not Sumur 41)</dd>
+          <dt>Next</dt><dd>campaign end (<code>next_mission = -1</code> — not Sumur 41)</dd>
         </dl>
       </div>
 
       <div class="deviation-note">
-        <strong>Status:</strong> JS redefine (dump 2026-07-28) — <code>map_file</code> terrain; <code>hide_pak_cities/routes/objects</code> + <code>events[]</code>.
+        <strong>Status:</strong> own empire map and event list (dump 2026-07-28) — <code>map_file</code> terrain; <code>m.cities</code>, <code>m.routes</code>, <code>m.ornaments</code>, <code>t.scenario_events</code>.
         <br /><strong>Monuments 32</strong> (pak): a finished Large Royal Tomb (26) gives <code>trunc(6.32·√26+0.5)=32</code>; burial loads are all below one divisor, and tombs carried over from earlier missions take no monument slot. Tomb robbers via TR engine.
         <br /><strong>Topo:</strong> terminal of VK chain. Victory must not spill to R2 Sumur.
       </div>
@@ -102,7 +102,7 @@
         <details open>
           <summary>Mission script</summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/mission/m_040_valley_seti.js</span></p>
+            <p><span class="file-ref">src/scripts/das/missions/m_040_valley_seti.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
             <p><span class="file-ref">data/maps/m_040_valley_seti.map</span></p>
             <p>start_message <code>message_mission_seti_valley</code> (id 449); alt <code>_2</code> 464.</p>
             <p>Dump: <span class="file-ref">tmp/mission40_pak.txt</span></p>
