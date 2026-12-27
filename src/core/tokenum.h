@@ -1,6 +1,5 @@
 #pragma once
 
-#include <iostream>
 #include <typeinfo>
 
 #include <string.h>
@@ -256,6 +255,8 @@ struct token_holder {
 };
 
 #ifdef TOKENNUM_TEST
+#include <iostream>
+
 enum test_enum { te_first, te_second, te_third, te_count };
 
 int main() {
