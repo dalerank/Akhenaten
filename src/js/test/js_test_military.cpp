@@ -23,7 +23,6 @@
 #include "core/xstring.h"
 #include "empire/trader_handler.h"
 #include "figure/combat.h"
-#include "figure/enemy_army.h"
 #include "figure/figure.h"
 #include "figure/figure_impl.h"
 #include "figure/formation.h"
@@ -45,37 +44,10 @@
 #include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "grid/water.h"
-#include "scenario/distant_battle.h"
 #include "scenario/scenario.h"
 #include "scenario/scenario_invasion.h"
 
 #include <algorithm>
-
-void __test_distant_battle_set_egyptian_strength(int strength) {
-    if (strength <= 0) {
-        distant_battles().battle.egyptian_strength = 0;
-        distant_battles().battle.egyptian_months_to_travel_forth = 0;
-    } else {
-        distant_battles().battle.egyptian_strength = (uint8_t)std::min(255, strength);
-        distant_battles().battle.egyptian_months_to_travel_forth = 1;
-    }
-}
-ANK_FUNCTION_1(__test_distant_battle_set_egyptian_strength);
-
-void __test_process_distant_battle_month() {
-    distant_battles().process_distant_battle_impl();
-}
-ANK_FUNCTION(__test_process_distant_battle_month);
-
-int __test_distant_battle_egyptian_strength() {
-    return (int)distant_battles().battle.egyptian_strength;
-}
-ANK_FUNCTION(__test_distant_battle_egyptian_strength);
-
-int __test_distant_battle_enemy_strength() {
-    return (int)distant_battles().battle.enemy_strength;
-}
-ANK_FUNCTION(__test_distant_battle_enemy_strength);
 
 void __test_process_invasion_binds() {
     invasions().process_bind_resolutions();
@@ -194,15 +166,6 @@ void __test_set_scenario_enemy_id(int enemy_id) {
     scenario().enemy_id = (e_enemy_type)enemy_id;
 }
 ANK_FUNCTION_1(__test_set_scenario_enemy_id);
-
-void __test_set_army_buildings_destroyed(int invasion_id, int count) {
-    if (invasion_id <= 0 || invasion_id >= enemy_armies_t::MAX_ENEMY_ARMIES) {
-        return;
-    }
-    enemy_army* army = enemy_armies().get_editable((uint8_t)invasion_id);
-    army->buildings_destroyed = (uint8_t)std::clamp(count, 0, 255);
-}
-ANK_FUNCTION_2(__test_set_army_buildings_destroyed);
 
 // Place a gatehouse road-pair at (x,y)/(x+1,y) with flanking walls, claim the OG 2x2 footprint.
 // Returns the number of TERRAIN_GATEHOUSE tiles in the 2x2 (expect 4).
@@ -427,20 +390,6 @@ static int __test_missile_create(int shooter_fid, int type, int dst_x, int dst_y
     return missile ? missile->id() : 0;
 }
 ANK_FUNCTION_4(__test_missile_create);
-
-// Returns figure type of OG javelin attack target on tile, or 0.
-static int __test_javelin_target_type_at(int x, int y) {
-    figure_id tid = javelin_find_attack_target(tile2i(x, y));
-    figure* f = tid ? figure_get(tid) : nullptr;
-    return f ? (int)f->type : 0;
-}
-ANK_FUNCTION_2(__test_javelin_target_type_at);
-
-static int __test_formation_get_experience(int formation_id) {
-    formation* m = formations().get(formation_id);
-    return m ? m->experience : -1;
-}
-ANK_FUNCTION_1(__test_formation_get_experience);
 
 static void __test_barracks_request_tower_sentry() {
     city_military().request_tower_sentry();
@@ -1181,11 +1130,6 @@ ANK_FUNCTION(__test_seth_sink_all_ships);
 
 #include "core/random.h"
 
-int __test_rng_byte() {
-    return random_byte();
-}
-ANK_FUNCTION(__test_rng_byte);
-
 int __test_rng_short() {
     return random_short();
 }
@@ -1456,12 +1400,6 @@ static int __test_land_company_create(int soldier_count) {
     return m->num_figures > 0 ? m->id : 0;
 }
 ANK_FUNCTION_1(__test_land_company_create);
-
-static int __test_formation_num_figures(int formation_id) {
-    formation* m = formations().get(formation_id);
-    return (m && m->in_use) ? m->num_figures : -1;
-}
-ANK_FUNCTION_1(__test_formation_num_figures);
 
 static void __test_set_seth_protect_troops(int months) {
     city_gods().seth_protect_player_troops_months = (uint8_t)months;

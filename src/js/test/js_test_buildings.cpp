@@ -339,20 +339,6 @@ static int __test_house_add_population(int bid, int num_people) {
 }
 ANK_FUNCTION_2(__test_house_add_population);
 
-static int __test_house_mark_plague(int bid, int days) {
-    building* b = building_get(bid);
-    if (!b || !b->is_valid()) {
-        return 0;
-    }
-    building* main = b->main();
-    if (!main) {
-        return 0;
-    }
-    main->mark_plague(days);
-    return main->has_plague ? 1 : 0;
-}
-ANK_FUNCTION_2(__test_house_mark_plague);
-
 static int __test_building_has_plague(int bid) {
     building* b = building_get(bid);
     if (!b || !b->is_valid()) {
@@ -496,32 +482,6 @@ static void __test_building_call(int bid, pcstr hook) {
 }
 ANK_FUNCTION_2(__test_building_call);
 
-static void __test_building_flood(int bid) {
-    building* b = building_get(bid);
-    if (b && b->is_valid()) {
-        b->destroy_by_flooded();
-    }
-}
-ANK_FUNCTION_1(__test_building_flood);
-
-static pcstr __test_building_record(int bid) {
-    static bstring256 out;
-    building* b = building_get(bid);
-    out.clear();
-    if (b) {
-        out.printf("reason=%d workers=%d progress=%d state=%d", (int)b->destroy_reason, (int)b->num_workers,
-          (int)b->progress, (int)b->state);
-    }
-    return out.c_str();
-}
-ANK_FUNCTION_1(__test_building_record);
-
-static bool __test_building_non_deletable(int bid) {
-    building* b = building_get(bid);
-    return b && b->get_flag(e_building_non_deletable);
-}
-ANK_FUNCTION_1(__test_building_non_deletable);
-
 static void __test_building_update_graphic(int bid) {
     building* b = building_get(bid);
     auto* impl = b ? b->dcast() : nullptr;
@@ -551,12 +511,6 @@ static int __test_building_figure_id(int bid, int slot) {
     return b->get_figure_id(slot);
 }
 ANK_FUNCTION_2(__test_building_figure_id);
-
-static int __test_building_is_fancy(int bid) {
-    building* b = building_get(bid);
-    return (b && b->is_valid() && b->get_flag(e_building_fancy)) ? 1 : 0;
-}
-ANK_FUNCTION_1(__test_building_is_fancy);
 
 static int __test_building_road_access_tile(int bid) {
     building* b = building_get(bid);
@@ -708,15 +662,6 @@ static void __test_city_buildings_update_counters() {
     city_building_stats().update_counters();
 }
 ANK_FUNCTION(__test_city_buildings_update_counters);
-
-static int __test_building_shows_delivery_paths(int bid) {
-    building* b = building_get(bid);
-    if (!b) {
-        return 0;
-    }
-    return building_shows_delivery_paths(*b) ? 1 : 0;
-}
-ANK_FUNCTION_1(__test_building_shows_delivery_paths);
 
 static void __test_building_push_recorded_path(int bid, int path_id) {
     building* b = building_get(bid);

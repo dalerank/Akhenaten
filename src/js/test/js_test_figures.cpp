@@ -116,15 +116,6 @@ static void __test_figure_set_speed(int fid, int speed) {
 }
 ANK_FUNCTION_2(__test_figure_set_speed);
 
-static int __test_figure_get_speed(int fid) {
-    figure* f = figure_get(fid);
-    if (!f || !f->is_alive()) {
-        return -1;
-    }
-    return f->speed_multiplier;
-}
-ANK_FUNCTION_1(__test_figure_get_speed);
-
 static int __test_figure_apply_params_speed(int fid) {
     figure* f = figure_get(fid);
     if (!f || !f->is_alive()) {
@@ -331,11 +322,6 @@ int __test_count_figures(int type) {
     return count;
 }
 ANK_FUNCTION_1(__test_count_figures);
-
-static int __test_figure_missile_defense(int type) {
-    return figure_static_params::get((e_figure_type)type).missile_defense_value;
-}
-ANK_FUNCTION_1(__test_figure_missile_defense);
 
 static int __test_figure_get_formation_id(int fid) {
     figure* f = figure_get(fid);

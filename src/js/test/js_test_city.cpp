@@ -419,12 +419,6 @@ static void __test_house_set_happiness(int bid, int v) {
 }
 ANK_FUNCTION_2(__test_house_set_happiness);
 
-static int __test_building_malaria_risk(int bid) {
-    building* b = building_get(bid);
-    return b ? b->malaria_risk : -1;
-}
-ANK_FUNCTION_1(__test_building_malaria_risk);
-
 static void __test_set_earthquake_point(int x, int y) {
     scenario().earthquake_point = (x < 0 || y < 0) ? tile2i::invalid : tile2i(x, y);
 }

@@ -221,47 +221,6 @@ static int __test_monument_phase(int bid) {
 }
 ANK_FUNCTION_1(__test_monument_phase);
 
-// Halt / unhalt monument construction (MOTHBALLED). Used by construction-blessing tests.
-static void __test_monument_set_halted(int bid, int halted) {
-    building* b = building_get(bid);
-    building* head = b ? b->main() : nullptr;
-    auto* mm = head ? head->dcast_monument() : nullptr;
-    if (!mm) {
-        return;
-    }
-    const bool want = halted != 0;
-    if ((bool)mm->is_construction_halted() != want) {
-        mm->toggle_construction_halted();
-    }
-}
-ANK_FUNCTION_2(__test_monument_set_halted);
-
-static int __test_monument_next_part(int bid) {
-    building* b = building_get(bid);
-    building* head = b ? b->main() : nullptr;
-    if (!head || !head->has_next()) {
-        return 0;
-    }
-    return head->next()->id;
-}
-ANK_FUNCTION_1(__test_monument_next_part);
-
-// 1 if every part in the monument chain has the given building state (e.g. MOTHBALLED=7).
-static int __test_monument_chain_all_state(int bid, int state) {
-    building* b = building_get(bid);
-    building* head = b ? b->main() : nullptr;
-    if (!head) {
-        return 0;
-    }
-    for (building* part = head; part; part = part->has_next() ? part->next() : nullptr) {
-        if ((int)part->state != state) {
-            return 0;
-        }
-    }
-    return 1;
-}
-ANK_FUNCTION_2(__test_monument_chain_all_state);
-
 // Deliver resource loads into a monument (updates resources_pct like cart delivery).
 // amount is resource units (same as deliver_resource); returns false if full / not a monument.
 static bool __test_monument_add_resource(int bid, int resource, int amount) {
@@ -754,17 +713,6 @@ static int __test_royal_tomb_part_can_take(int bid, int index) {
 }
 ANK_FUNCTION_2(__test_royal_tomb_part_can_take);
 
-// Work left in the part's current stage.
-static int __test_royal_tomb_part_work(int bid, int index) {
-    auto* p = test_royal_tomb_part(bid, index);
-    if (!p) {
-        return -1;
-    }
-    const int s = p->stage();
-    return (s >= 1 && s <= 3) ? p->runtime_data().remaining_work[s - 1] : 0;
-}
-ANK_FUNCTION_2(__test_royal_tomb_part_work);
-
 static int __test_royal_tomb_part_worker(int bid, int index) {
     auto* p = test_royal_tomb_part(bid, index);
     return p ? p->runtime_data().worker_figure_id : -1;
@@ -795,23 +743,11 @@ static int __test_royal_tomb_wants_lamps(int bid) {
 }
 ANK_FUNCTION_1(__test_royal_tomb_wants_lamps);
 
-static int __test_royal_tomb_sealed(int bid) {
-    auto* tomb = test_royal_tomb_main(bid);
-    return tomb && tomb->is_sealed() ? 1 : 0;
-}
-ANK_FUNCTION_1(__test_royal_tomb_sealed);
-
 static int __test_royal_tomb_idle(int bid) {
     auto* tomb = test_royal_tomb_main(bid);
     return tomb && tomb->is_idle() ? 1 : 0;
 }
 ANK_FUNCTION_1(__test_royal_tomb_idle);
-
-static int __test_royal_tomb_part_image(int bid, int index) {
-    auto* p = test_royal_tomb_part(bid, index);
-    return p ? p->building_image_get() : -1;
-}
-ANK_FUNCTION_2(__test_royal_tomb_part_image);
 
 // The part a guild worker of this type would be sent to (probe, nothing assigned), -1 if none.
 static int __test_royal_tomb_find_work(int figure_type, int only_stage) {
@@ -878,27 +814,6 @@ static int __test_royal_tomb_work(int fid, int max_ticks) {
     return -1;
 }
 ANK_FUNCTION_2(__test_royal_tomb_work);
-
-// Minimum map_monuments progress across the monument chain (all parts).
-static int __test_monument_min_progress(int bid) {
-    building* b = building_get(bid);
-    building* head = b ? b->main() : nullptr;
-    if (!head || !head->dcast_monument()) {
-        return -1;
-    }
-    // map_grid_get_tiles(head) already walks the whole part chain — do not
-    // nest another per-part walk (that re-counts the same tiles).
-    grid_tiles tiles = map_grid_get_tiles(head, 0);
-    if (tiles.empty()) {
-        return -1;
-    }
-    int min_p = 200;
-    for (auto& t : tiles) {
-        min_p = std::min(min_p, (int)map_monuments_get_progress(t));
-    }
-    return min_p;
-}
-ANK_FUNCTION_1(__test_monument_min_progress);
 
 // Override tile progress after set_phase (which fills 200). Mid-progress keeps
 // update_day from advancing the phase across save/load day ticks.
@@ -1129,12 +1044,6 @@ static int __test_caesareum_worker(int bid) {
 }
 ANK_FUNCTION_1(__test_caesareum_worker);
 
-static int __test_caesareum_access(int bid) {
-    auto *c = test_caesareum(bid);
-    return c ? c->access_point().grid_offset() : -1;
-}
-ANK_FUNCTION_1(__test_caesareum_access);
-
 static building_abu_simbel* test_abu_simbel(int bid) {
     building* b = building_get(bid);
     auto* a = b ? b->dcast_abu_simbel() : nullptr;
@@ -1246,12 +1155,6 @@ static int __test_lighthouse_spot_work(int bid, int figure_type) {
 }
 ANK_FUNCTION_2(__test_lighthouse_spot_work);
 
-static int __test_lighthouse_worker(int bid) {
-    auto* l = test_lighthouse(bid);
-    return (l && l->part_has_active_worker()) ? l->worker_figure_id() : 0;
-}
-ANK_FUNCTION_1(__test_lighthouse_worker);
-
 static int __test_lighthouse_percent(int bid) {
     auto* l = test_lighthouse(bid);
     return l ? l->get_progress(nullptr) : -1;
@@ -1347,12 +1250,6 @@ static int __test_sun_temple_stage(int bid) {
     return s ? s->part_stage() : -1;
 }
 ANK_FUNCTION_1(__test_sun_temple_stage);
-
-static int __test_sun_temple_progress(int bid) {
-    auto *s = test_sun_temple(bid);
-    return s ? s->get_progress(nullptr) : -1;
-}
-ANK_FUNCTION_1(__test_sun_temple_progress);
 
 static int __test_sun_temple_has_spot(int bid, int figure_type) {
     auto *s = test_sun_temple(bid);
@@ -1499,12 +1396,6 @@ static int __test_alexandria_library_stage(int bid) {
     return s ? s->part_stage() : -1;
 }
 ANK_FUNCTION_1(__test_alexandria_library_stage);
-
-static int __test_alexandria_library_progress(int bid) {
-    auto *s = test_alexandria_library(bid);
-    return s ? s->get_progress(nullptr) : -1;
-}
-ANK_FUNCTION_1(__test_alexandria_library_progress);
 
 static int __test_alexandria_library_work(int bid, int fid) {
     building *b = building_get(bid);

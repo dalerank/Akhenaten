@@ -19,7 +19,6 @@
 #include "grid/limestone.h"
 #include "city/map_malaria_risk.h"
 #include "grid/property.h"
-#include "grid/road_access.h"
 #include "grid/road_network.h"
 #include "grid/routing/routing.h"
 #include "grid/sandstone.h"
@@ -66,20 +65,6 @@ static void __test_map_quarry_deposits_init() {
     map_granite_init();
 }
 ANK_FUNCTION(__test_map_quarry_deposits_init);
-
-static int __test_resolve_building_road_access(int type, int x, int y, int size, int orientation) {
-    if (type <= BUILDING_NONE || type >= BUILDING_MAX) {
-        return 0;
-    }
-    tile2i tile(x, y);
-    if (!tile.valid()) {
-        return 0;
-    }
-    building_road_access_result r = resolve_building_road_access(tile, (e_building_type)type, size, orientation, 0,
-      road_access_resolve_mode::Preview, false);
-    return r.valid ? 1 : 0;
-}
-ANK_FUNCTION_5(__test_resolve_building_road_access);
 
 static void __test_map_set_vegetation_growth(int x, int y, int growth) {
     tile2i tile(x, y);

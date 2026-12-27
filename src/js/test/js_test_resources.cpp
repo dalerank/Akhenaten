@@ -106,12 +106,6 @@ static bool __test_image_cached(int id) {
 }
 ANK_FUNCTION_1(__test_image_cached);
 
-static int __test_pak_first_image(pcstr name) {
-    const int pak_id = test_pak_id(name);
-    return pak_id < 0 ? -1 : images().slot(pak_id)->config.index;
-}
-ANK_FUNCTION_1(__test_pak_first_image);
-
 static void __test_image_unload_pak(pcstr name) {
     images().unload(test_pak_id(name));
 }

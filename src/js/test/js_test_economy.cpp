@@ -5,7 +5,6 @@
 #include "building/building.h"
 #include "building/building_barracks.h"
 #include "building/building_bazaar.h"
-#include "building/building_delivery_path.h"
 #include "building/building_farm.h"
 #include "building/building_fishing_wharf.h"
 #include "building/building_food_mill.h"
@@ -63,7 +62,6 @@
 #include "game/resource.h"
 #include "grid/grid.h"
 #include "grid/road_access.h"
-#include "grid/road_network.h"
 #include "grid/routing/routing.h"
 #include "scenario/scenario.h"
 
@@ -908,16 +906,6 @@ static int __test_granary_worker_task_resource(int bid) {
 }
 ANK_FUNCTION_1(__test_granary_worker_task_resource);
 
-static int __test_granary_worker_task_amount(int bid) {
-    building* b = building_get(bid);
-    auto* granary = b ? b->dcast_granary() : nullptr;
-    if (!granary || !b->is_valid()) {
-        return 0;
-    }
-    return granary->determine_worker_task().amount;
-}
-ANK_FUNCTION_1(__test_granary_worker_task_amount);
-
 static void __test_granary_spawn_figure(int bid) {
     building* b = building_get(bid);
     auto* granary = b ? b->dcast_granary() : nullptr;
@@ -1171,95 +1159,6 @@ static void __test_update_farms() {
     building_industry_update_farms();
 }
 ANK_FUNCTION(__test_update_farms);
-
-static void __test_link_producer_for_delivery(int producer_id, int storage_id) {
-    building* producer = building_get(producer_id);
-    building* storage = building_get(storage_id);
-    if (!producer || !storage) {
-        return;
-    }
-
-    producer->has_road_access = true;
-    if (!producer->road_access.valid()) {
-        producer->road_access = producer->tile;
-    }
-    if (producer->distance_from_entry <= 0) {
-        producer->distance_from_entry = 1;
-    }
-
-    // Match map network under access tile when present (predict prefers map net).
-    int net = map_road_network_get(producer->road_access);
-    if (net <= 0) {
-        net = producer->road_network_id > 0 ? producer->road_network_id : 1;
-    }
-    producer->road_network_id = net;
-
-    for (building* part = storage->main(); part;) {
-        part->road_network_id = net;
-        part->distance_from_entry = producer->distance_from_entry;
-        part->has_road_access = true;
-        if (!part->road_access.valid()) {
-            part->road_access = part->tile;
-        }
-        if (part->max_workers > 0) {
-            part->num_workers = part->max_workers;
-        } else {
-            part->num_workers = std::max(1, (int)part->num_workers);
-        }
-        if (!part->has_next()) {
-            break;
-        }
-        part = part->next();
-    }
-}
-ANK_FUNCTION_2(__test_link_producer_for_delivery);
-
-static int __test_predict_delivery(int bid) {
-    building* b = building_get(bid);
-    if (!b || !b->is_valid()) {
-        return 0;
-    }
-    delivery_path_query q = building_predict_delivery(*b);
-    if (!q.to) {
-        return 0;
-    }
-    building* dest = building_get(q.to);
-    return dest && dest->is_valid() ? dest->main()->id : q.to;
-}
-ANK_FUNCTION_1(__test_predict_delivery);
-
-static int __test_predict_delivery_kind(int bid) {
-    building* b = building_get(bid);
-    if (!b || !b->is_valid()) {
-        return 0;
-    }
-    delivery_path_query q = building_predict_delivery(*b);
-    return (int)q.kind;
-}
-ANK_FUNCTION_1(__test_predict_delivery_kind);
-
-static int __test_predict_delivery_reason(int bid) {
-    building* b = building_get(bid);
-    if (!b || !b->is_valid()) {
-        return -1;
-    }
-    delivery_path_query q = building_predict_delivery(*b);
-    return (int)q.reason;
-}
-ANK_FUNCTION_1(__test_predict_delivery_reason);
-
-static void __test_storage_toggle_empty_all(int bid) {
-    building* b = building_get(bid);
-    if (!b) {
-        return;
-    }
-    building* m = b->main();
-    if (!m || m->storage_id <= 0) {
-        return;
-    }
-    building_storage_toggle_empty_all(m->storage_id);
-}
-ANK_FUNCTION_1(__test_storage_toggle_empty_all);
 
 void __test_set_osiris_double_farm_yield(int active) {
     city_gods().osiris_double_farm_yield_days = active ? 1 : 0;
