@@ -15,6 +15,11 @@ namespace das {
         bool    keyword = false;
     };
 
+    struct DataBlockScope {
+        string       target;
+        Expression * parent = nullptr;
+    };
+
     struct DasParserState {
         int das_current_line_indent = 0;
         int das_indent_level = 0;
@@ -39,6 +44,7 @@ namespace das {
         vector<int> das_column_no; // saved/restored alongside das_line_no across pushed lexer buffers (include / reader-macro rewrite)
         vector<pair<size_t,LineInfo>> das_rewrite_at;
         vector<Nesteds> das_nesteds;
+        vector<DataBlockScope> das_data_blocks;
         das_hash_set<string> das_already_include;
         das_hash_map<string,string>   das_module_alias;
         das_hash_map<string,DasKeyword> das_keywords;

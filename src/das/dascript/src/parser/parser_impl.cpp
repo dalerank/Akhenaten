@@ -1495,6 +1495,91 @@ namespace das {
         return names;
     }
 
+    static ExprOp2 * ast_dataField ( yyscan_t scanner, Expression * expr ) {
+        if ( !expr->rtti_isCopy() && !expr->rtti_isClone() && strcmp(expr->__rtti,"ExprMove")!=0 ) return nullptr;
+        auto op = static_cast<ExprOp2 *>(expr);
+        if ( !op->left->rtti_isVar() ) return nullptr;
+        if ( op->right->rtti_isMakeTuple() ) {
+            auto tuple = static_cast<ExprMakeTuple *>(op->right);
+            auto count = tuple->values.size();
+            if ( tuple->recordNames.empty() && count>=2 && count<=4 ) {
+                auto vec = yyextra->g_Program->makeCall(tuple->at, "int" + to_string(count));
+                vec->arguments = tuple->values;
+                op->right = vec;
+            }
+        }
+        return op;
+    }
+
+    Expression * ast_dataBlock ( yyscan_t scanner, const string & target, Expression * body, const LineInfo & at ) {
+        yyextra->das_data_blocks.pop_back();
+        for ( auto expr : static_cast<ExprBlock *>(body)->list ) {
+            if ( auto field = ast_dataField(scanner, expr) ) {
+                auto name = static_cast<ExprVar *>(field->left);
+                field->left = new ExprField(name->at, new ExprVar(name->at, target), name->name);
+            }
+        }
+        body->at = at;
+        return body;
+    }
+
+    void ast_openDataElement ( yyscan_t scanner, Expression * name, const LineInfo & at ) {
+        DataBlockScope scope;
+        if ( yyextra->das_data_blocks.empty() ) {
+            das2_yyerror(scanner, "a data element needs a data block around it, target { Type name { ... } }", at,
+                CompilationError::syntax_error);
+        } else {
+            scope.target = yyextra->das_data_blocks.back().target;
+        }
+        scope.parent = name;
+        yyextra->das_data_blocks.push_back(scope);
+    }
+
+    Expression * ast_dataElement ( yyscan_t scanner, const string & type, Expression * name, Expression * body, const LineInfo & at, const LineInfo & typeAt ) {
+        yyextra->das_data_blocks.pop_back();
+        if ( yyextra->das_data_blocks.empty() ) return body;
+        const auto & scope = yyextra->das_data_blocks.back();
+        auto fields = new MakeStruct();
+        auto children = new ExprBlock();
+        children->at = at;
+        bool hasParent = false;
+        for ( auto expr : static_cast<ExprBlock *>(body)->list ) {
+            auto field = ast_dataField(scanner, expr);
+            if ( !field ) {
+                children->list.push_back(expr);
+                continue;
+            }
+            auto var = static_cast<ExprVar *>(field->left);
+            if ( !children->list.empty() ) {
+                das2_yyerror(scanner, "the fields of a data element go before its children, " + var->name, field->at,
+                    CompilationError::syntax_error);
+            }
+            hasParent |= var->name=="parent";
+            fields->push_back(new MakeFieldDecl(var->at, var->name, field->right, !field->rtti_isCopy() && !field->rtti_isClone(),
+                field->rtti_isClone()));
+        }
+        if ( scope.parent && !hasParent ) {
+            fields->push_back(new MakeFieldDecl(at, "parent", scope.parent->clone(), false, false));
+        }
+        Expression * record = nullptr;
+        if ( fields->empty() ) {
+            record = yyextra->g_Program->makeCall(typeAt, type);
+        } else {
+            auto make = new ExprMakeStruct(at);
+            make->structs.push_back(fields);
+            make->makeType = yyextra->g_Program->makeTypeDeclaration(typeAt, type);
+            make->useInitializer = true;
+            make->alwaysUseInitializer = true;
+            record = make;
+        }
+        auto add = makeInvokeMethod(at, typeAt, new ExprVar(typeAt, scope.target), "add");
+        add->arguments.push_back(name);
+        add->arguments.push_back(record);
+        if ( children->list.empty() ) return add;
+        children->list.insert(children->list.begin(), add);
+        return children;
+    }
+
     Expression * ast_makeStructToMakeVariant ( MakeStruct * decl, const LineInfo & locAt ) {
         auto mks = new ExprMakeStruct(locAt);
         if ( decl ) {

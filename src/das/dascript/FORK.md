@@ -39,6 +39,24 @@ Syntax:
   `options gen2` is an unknown option for the library; the programs of this repository (`daslang`, `daslang-live`,
   `tests-cpp`) register it, so that upstream's own scripts and tests still load.
 - `function name(...)` defines a function, the same as `def name(...)`. `def` and `|>` stay for `daslib/`.
+- Data blocks, for windows and other nested tables. `target` is any variable with a method or function
+  `add(name, record)`:
+
+  ```
+  ui {
+      pos = (10, 20)
+      InnerPanel panel {
+          size = (27, 6)
+          Text "line_{i}" { text = "a"; wrap = px(21) }
+      }
+  }
+  ```
+
+  is `ui.pos = int2(10, 20)`, `ui.add("panel", InnerPanel(size = int2(27, 6)))` and
+  `ui.add("line_{i}", Text(text = "a", wrap = px(21), parent = "panel"))`. A nested element gets the name of the outer one
+  in its field `parent`, unless it sets that field. The fields of an element go before its children. A field value
+  `(a, b)` of two to four values is `int2` .. `int4`. Other statements (`for`, `if`, `let`, calls) work inside as usual;
+  `name = value` directly in a block or an element is always a field, never a variable.
 - `require <root>/<folder>/<file>` keeps the folders under a file-system root (`addFsRoot`,
   `FsFileAccess::getModuleInfo`): with the root `game`, `require game/city/kingdom` is `city/kingdom.das` under it.
 

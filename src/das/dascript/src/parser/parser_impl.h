@@ -136,4 +136,7 @@ namespace das {
     CaptureEntry * ast_makeCaptureEntry ( yyscan_t scanner, const LineInfo & at, const string & op, const string & name );
     Expression * ast_makeMoveArgument ( yyscan_t scanner, Expression * expr, const LineInfo & at );
     vector<string> ast_tupleCollectShorthandNames ( const vector<ExpressionPtr> & values );
+    Expression * ast_dataBlock ( yyscan_t scanner, const string & target, Expression * body, const LineInfo & at );
+    void ast_openDataElement ( yyscan_t scanner, Expression * name, const LineInfo & at );
+    Expression * ast_dataElement ( yyscan_t scanner, const string & type, Expression * name, Expression * body, const LineInfo & at, const LineInfo & typeAt );
 }

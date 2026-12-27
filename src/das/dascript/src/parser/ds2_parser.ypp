@@ -552,6 +552,9 @@
 %type <pExpression>         expr_full_block_assumed_piped
 %type <pExpression>         expr_named_call
 %type <pExpression>         expression_any
+%type <pExpression>         data_block
+%type <pExpression>         data_element
+%type <pExpression>         data_element_name
 %type <pExpression>         expr_numeric_const
 %type <pExpression>         string_builder_body
 %type <pExpression>         string_builder
@@ -1743,8 +1746,39 @@ expr_call_pipe_no_bracket
     ;
 
 
+data_block
+    :   NAME[target] '{' {
+        yyextra->push_nesteds(DAS_EMIT_SEMICOLON);
+        yyextra->das_data_blocks.push_back({*$target,nullptr});
+    } expressions[body] {
+        yyextra->pop_nesteds();
+    } '}' {
+        $$ = ast_dataBlock(scanner,*$target,$body,tokAt(scanner,@$));
+        delete $target;
+    }
+    ;
+
+data_element_name
+    :   NAME[name]          { $$ = new ExprConstString(tokAt(scanner,@name),*$name); delete $name; }
+    |   string_builder[sb]  { $$ = $sb; }
+    ;
+
+data_element
+    :   name_in_namespace[type] data_element_name[name] '{' {
+        yyextra->push_nesteds(DAS_EMIT_SEMICOLON);
+        ast_openDataElement(scanner,$name,tokAt(scanner,@name));
+    } expressions[body] {
+        yyextra->pop_nesteds();
+    } '}' {
+        $$ = ast_dataElement(scanner,*$type,$name,$body,tokAt(scanner,@$),tokAt(scanner,@type));
+        delete $type;
+    }
+    ;
+
 expression_any
     :   SEMICOLON                                 { $$ = nullptr; }
+    |   data_block[subexpr]                       { $$ = $subexpr; }
+    |   data_element[subexpr]                     { $$ = $subexpr; }
     |   expr_assign_no_bracket[subexpr] SEMICOLON   { $$ = $subexpr; }
     |   expression_delete[subexpr] SEMICOLON      { $$ = $subexpr; }
     |   expression_let[subexpr]                   { $$ = $subexpr; }
