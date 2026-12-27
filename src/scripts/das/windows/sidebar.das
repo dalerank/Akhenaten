@@ -3,6 +3,7 @@ module sidebar
 require window_base
 require floods_text
 require game/city/build_menu
+require game/app/advisor_windows
 
 struct SidebarMenu {
     name : string
@@ -301,7 +302,7 @@ struct SidebarExpanded : Sidebar {
     }
 
     function on_show_advisors() {
-        js_call("window_advisors_show_checked", 0)
+        show_available_advisor()
     }
 
     function on_show_empire() {

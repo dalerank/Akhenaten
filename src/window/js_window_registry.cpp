@@ -1,12 +1,14 @@
 #include "js_window_registry.h"
 
 #include "window/window_info.h"
+#include "js/js_game.h"
 #include "js/js_register.h"
 #include "js/js_struct.h"
 #include "core/profiler.h"
 #include "graphics/elements/ui_js.h"
 #include "graphics/elements/ui_scope_property.h"
 #include "core/log.h"
+#include "core/xvalue.h"
 #include "city/constants.h"
 #include <algorithm>
 #include <cstring>
@@ -134,6 +136,20 @@ void js_advisor_window::ui_draw_foreground(UiFlags flags) {
     ui.format_all(&holder);
     advisor_window::ui_draw_foreground(flags);
 }
+
+advisors_state& advisors() {
+    return xvalue<advisors_state>::ref();
+}
+
+e_advisor __game_last_advisor() {
+    return advisors().last_shown;
+}
+ANK_FUNCTION(__game_last_advisor)
+
+void __game_set_last_advisor(e_advisor advisor) {
+    advisors().last_shown = advisor;
+}
+ANK_FUNCTION_1(__game_set_last_advisor)
 
 js_window_registry &js_window_registry::instance() {
     static js_window_registry registry;

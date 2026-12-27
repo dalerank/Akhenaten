@@ -761,7 +761,6 @@ void js_register_game_functions(js_State *J);
 void js_register_sound_object(js_State* J);
 void js_register_empire_objects(js_State *J);
 void js_register_empire_object_proto(js_State* J);
-void js_register_empire_city_map_proto(js_State* J);
 void js_register_empire_city_proto(js_State* J);
 void js_register_empire_trader_proto(js_State* J);
 void js_register_mission_objects(js_State *J);

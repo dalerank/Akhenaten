@@ -28,14 +28,6 @@ function console_command_distant_battle_test(args) {
 	log_info("distant_battle_test: city_id=ы" + cityId + " strength=" + strength)
 }
 
-Object.defineProperty(EmpireCity.prototype, "empire_object", {
-    get: function() {
-        return new EmpireCityObject(this.id)
-    },
-    enumerable: true,
-    configurable: true
-})
-
 Object.defineProperty(EmpireCity.prototype, "is_sieged", {
     get: function() {
         return this.months_under_siege > 0
@@ -347,10 +339,6 @@ empire {
     trade_route_point : __empire_trade_route_point
 }
 
-empire.get_city_object = function(city_id) {
-    return new EmpireCityObject(city_id)
-}
-
 empire.get_object = function(object_id) {
     return new EmpireObject(object_id)
 }
@@ -370,12 +358,4 @@ empire.get_trader = function(index) {
 
 empire.get_city = function(city_id) {
     return new EmpireCity(city_id)
-}
-
-[es=event_player_open_trade_route]
-function empire_on_player_open_trade_route(ev) {
-    var city = empire.get_city(ev.city)
-    city.is_open = true
-    city.empire_object.trade_route_open = 1
-    emit event_finance_request{ type: efinance_request_construction, deben: city.cost_to_open }
 }

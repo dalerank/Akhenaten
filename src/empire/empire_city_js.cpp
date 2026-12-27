@@ -13,7 +13,6 @@
 
 #include <cstdio>
 
-static js_Object* g_empire_city_map_proto = nullptr;
 static js_Object* g_empire_city_proto = nullptr;
 static js_Object* g_empire_object_proto = nullptr;
 
@@ -81,43 +80,6 @@ static void jsB_new_EmpireObject(js_State* J) {
     js_push_empire_object(J, slot);
 }
 
-static void empire_city_map_proto___property_getter(js_State* J) {
-    const int cid = empire_city_this_id(J);
-    xstring prop = js_toxstring(J, 1);
-    const empire_city* city = empire().city(cid);
-    if (!city) {
-        js_helpers::js_push_void(J);
-        return;
-    }
-    const empire_object* empire_obj = city->get_empire_object();
-    if (!empire_obj) {
-        js_helpers::js_push_void(J);
-        return;
-    }
-    auto opt = archive_helper::get(*empire_obj, prop, true);
-    J->push<std::optional<bvariant>>(opt);
-}
-
-static void empire_city_map_proto_toString(js_State* J) {
-    const int id = empire_city_this_id(J);
-    bstring64 buf;
-    buf.printf("EmpireCityMap(%d)", id);
-    J->pushstring(buf.c_str());
-}
-
-static void js_push_empire_city_object(js_State* J, int id, js_Object* proto) {
-    empire_city* c = empire().city(id);
-    if (!c || !c->in_use) {
-        id = -1;
-        c = nullptr;
-    }
-    full_empire_object* full = (c && c->in_use) ? empire().ref_full_object(c->empire_object_id) : nullptr;
-    js_pushobject(J, jsV_newobject(J, JS_COBJECT, proto));
-    js_pushnumber(J, (double)id);
-    js_setproperty(J, -2, js_intern("id"));
-    J->set_cobj_ptr(full);
-}
-
 static void js_push_empire_city(js_State* J, int id, js_Object* proto) {
     empire_city* cobj_slot = empire().city(id);
     if (!cobj_slot || !cobj_slot->in_use) {
@@ -128,11 +90,6 @@ static void js_push_empire_city(js_State* J, int id, js_Object* proto) {
     js_pushnumber(J, (double)id);
     js_setproperty(J, -2, js_intern("id"));
     J->set_cobj_ptr(cobj_slot);
-}
-
-static void jsB_new_EmpireCityObject(js_State* J) {
-    const int id = J->gettop() > 1 ? (int)js_tointeger(J, 1) : 0;
-    js_push_empire_city_object(J, id, g_empire_city_map_proto);
 }
 
 static void empire_city_proto_city_buys_resource(js_State* J) {
@@ -183,16 +140,6 @@ void js_register_empire_object_proto(js_State* J) {
     jsB_propf(J, js_intern("EmpireObject.prototype.toString"), empire_object_proto_toString, 0);
     J->newcconstructor(jsB_new_EmpireObject, jsB_new_EmpireObject, js_intern("EmpireObject"), 1);
     js_defglobal(J, js_intern("EmpireObject"), JS_DONTENUM);
-}
-
-void js_register_empire_city_map_proto(js_State* J) {
-    g_empire_city_map_proto = jsV_newobject(J, JS_COBJECT, J->Object_prototype);
-    js_pushobject(J, g_empire_city_map_proto);
-    JS_REGISTER_BOUND_OFFSET_MEMBER_LIT(J, full_empire_object, trade_route_open);
-    jsB_propf(J, js_intern("EmpireCityObject.prototype.__property_getter"), empire_city_map_proto___property_getter, 1);
-    jsB_propf(J, js_intern("EmpireCityObject.prototype.toString"), empire_city_map_proto_toString, 0);
-    J->newcconstructor(jsB_new_EmpireCityObject, jsB_new_EmpireCityObject, js_intern("EmpireCityObject"), 1);
-    js_defglobal(J, js_intern("EmpireCityObject"), JS_DONTENUM);
 }
 
 void js_register_empire_city_proto(js_State* J) {

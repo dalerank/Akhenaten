@@ -275,7 +275,6 @@ namespace {
             const image_t* img = image_get(image);
             return img ? das::int2(img->width, img->height) : das::int2(0, 0);
         }
-        static int32_t js_call(const char* name, int32_t arg) { return js_call_global(name, arg); }
 
         static object_info& get_object_info() { return common_info_window::get_object_info(); }
         static char* object_info_help_link(const object_info& info, das::Context* ctx, das::LineInfoArg* at) {
@@ -566,8 +565,6 @@ void das_bind_windows(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::image_id_by_path)>(module, lib, "image_id", read, "B::image_id_by_path")->args({"path"});
     addExtern<DAS_BIND_FUN(B::image_id)>(module, lib, "image_id", read, "B::image_id")->args({"pack", "id", "offset"});
     addExtern<DAS_BIND_FUN(B::image_size)>(module, lib, "image_size", read, "B::image_size")->args({"image"});
-    addExtern<DAS_BIND_FUN(B::js_call)>(module, lib, "js_call", SideEffects::worstDefault, "B::js_call")
-      ->args({"name", "value"});
     addExtern<DAS_BIND_FUN(B::object_info_bid)>(module, lib, ".`bid", read, "B::object_info_bid")->args({"info"});
     addExtern<DAS_BIND_FUN(B::object_info_building), SimNode_ExtFuncCallRef>(module, lib, ".`building", read,
       "B::object_info_building")

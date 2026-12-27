@@ -49,7 +49,7 @@ game = extend({}, {
     editor_write_scenario: __game_editor_write_scenario
     init_editor: __game_init_editor
     editor_is_active: __editor_is_active
-    last_advisor: ADVISOR_LABOR
+    @last_advisor { get: __game_last_advisor }
 })
 
 screen = extend(__screen, {

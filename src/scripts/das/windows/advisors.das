@@ -1,6 +1,7 @@
 module advisors
 
 require engine_natives public
+require game/app/advisor_windows public
 
 function advisor_portrait(advisor : Advisor) : int {
     let offset = (
@@ -28,10 +29,6 @@ function advisor_available(advisor : Advisor) : bool {
 
 function show_advisor(advisor : Advisor) {
     if (advisor_available(advisor)) {
-        js_call("window_advisors_show_advisor", int(advisor))
+        open_advisor(advisor)
     }
-}
-
-function show_advisors() {
-    js_call("window_advisors_show", 0)
 }

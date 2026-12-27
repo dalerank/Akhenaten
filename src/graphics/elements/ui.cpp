@@ -24,6 +24,7 @@
 #include "game/localization.h"
 #include "js/js_game.h"
 #include "js/js.h"
+#include "das/das_vm.h"
 #include "ui_scope_property.h"
 #include "graphics/elements/scroll_list_panel.h"
 #include "graphics/elements/ui_einput.h"
@@ -356,7 +357,9 @@ void ui::dispatch_autoconfig_es_event(widget* root, xstring sub_event, const bva
     const xstring parent_ev = js_helpers::es_hash_str(parent, sub_event).c_str();
     if (js_has_event_handlers(parent_ev)) {
         root->event(parent_ev, payload);
+        return;
     }
+    das_vm().script_call("window_default_event", {bvariant(parent), bvariant(sub_event)});
 }
 
 void ui::element_click(xstring es_event, const ui::button_onclick_cb& func, const ui::button_onclick_simple_cb& sfunc,

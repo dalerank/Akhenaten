@@ -8,19 +8,3 @@ camera_zoom {
     zoom_lerp_coeff : 0.55
     zoom_speed : 26
 }
-
-[es=event_rotate_map]
-function camera_on_rotate_map(ev) {
-    if (ev.value === HOTKEY_ROTATE_MAP_LEFT) {
-        __camera_rotate_left()
-    }
-
-    if (ev.value === HOTKEY_ROTATE_MAP_RIGHT) {
-        __camera_rotate_right()
-    }
-}
-
-[es=event_rotate_map_reset]
-function camera_on_rotate_map_reset(ev) {
-    __camera_rotate_north()
-}

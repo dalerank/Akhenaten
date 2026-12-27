@@ -723,10 +723,6 @@ static T js_call_global_as(pcstr name, int arg, F&& read) {
     return result;
 }
 
-int js_call_global(pcstr name, int arg) {
-    return js_call_global_as<int>(name, arg, [](js_State* J) { return J->isnumber(-1) ? js_tointeger(J, -1) : 0; });
-}
-
 xstring js_call_global_text(pcstr name, int arg) {
     return js_call_global_as<xstring>(name, arg, [](js_State* J) {
         xstring text;

@@ -72,8 +72,8 @@ namespace {
             }
         }
         static const char* scenario_name(das::Context* context, das::LineInfoArg* at) {
-            const char* name = scenario().scenario_name.c_str();
-            return context->allocateString(name, (uint32_t)strlen(name), at);
+            const xstring& name = scenario().scenario_name;
+            return name.empty() ? nullptr : context->allocateString(name.c_str(), (uint32_t)strlen(name.c_str()), at);
         }
 
         static bool js_debugger_is_running() { return g_mujs_debugger.is_running(); }

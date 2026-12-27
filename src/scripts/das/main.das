@@ -231,5 +231,11 @@ require overlays/religion_overlays
 require console_commands
 require app/speed_options
 require app/exit_flow
+require app/map_rotation
+require app/discord_presence
+require app/advisor_windows
+require app/window_defaults
 require city/mission_events
+require city/trade_routes
+require city/population
 require debug/debug_panels

@@ -121,7 +121,6 @@ ui.line = function(hline, pos, size) {
 ui.window_city_show = __ui_window_city_show
 ui.window_editor_map_show = __ui_window_editor_map_show
 ui.window_message_dialog_show = __ui_window_message_dialog_show
-ui.window_message_dialog = __ui_window_message_dialog
 ui.scenario_mission_briefing_button_enabled = __ui_scenario_mission_briefing_button_enabled
 ui.sidebar_overlay_link_text = __ui_sidebar_overlay_link_text
 ui.show_ok = __ui_dialog_show_ok
@@ -198,31 +197,3 @@ function help_button(config) { var i = image_button({margin{left:14, bottom:-40}
 function close_button(config) { var i = image_button({margin{right:-40, bottom:-40}, size[27, 27], pack:PACK_GENERAL, id:134, offset:4, onclick_event: "go_back" }); return ui_extend(i, config) }
 function next_button(config) { var i = image_button({size[27, 27], pack:PACK_GENERAL, id:90 }); return ui_extend(i, config) }
 function advisor_button(config) { var i = image_button({pack:PACK_GENERAL, id:106, offset:12, tooltip[68, 41]}); return ui_extend(i, config) }
-
-
-[es=(building_info_window, help)]
-function info_window_help_button_on_help(window) {
-    var oi = city.object_info
-    if (oi.help_link) {
-        ui.window_message_dialog(oi.help_link)
-    } else if (oi.help_id > 0) {
-        ui.window_message_dialog(__lang_get_message_id(oi.help_id))
-    } else {
-        ui.window_message_dialog("message_table_of_contents")
-    }
-}
-
-[es=(modal_window, help), es=(window, help), es=(ui_window, help)]
-function ui_help_button_on_help(window) {
-    window_show_help()
-}
-
-[es=(building_info_window, go_back)]
-function info_window_close_button_on_go_back(window) {
-    ui.window_city_show()
-}
-
-[es=(modal_window, go_back), es=(window, go_back), es=(ui_window, go_back)]
-function ui_close_button_on_go_back(window) {
-    window_go_back()
-}

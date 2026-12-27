@@ -7,13 +7,11 @@ import common
 import camera
 import game
 import game_feature_groups
-import game_speed
 import difficulty
 import scroll
 import cursors
 import hotkey_defaults
 import scenario
-import discord_presence
 import math
 import animal_herds
 import gods

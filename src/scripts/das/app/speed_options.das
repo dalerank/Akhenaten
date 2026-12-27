@@ -8,6 +8,8 @@ let FULL_SPEED = 100
 let FAST_STEP = 100
 let FASTEST_GAME = 1000
 let SLOWEST_GAME = 10
+let TICK_FUDGE_MS = 2
+let MILLIS_PER_TICK = fixed_array(0, 20, 35, 55, 80, 110, 160, 240, 350, 500, 700)
 
 function rounded_option(name : string) : int {
     return int(floor(game_option(name) + 0.5))
@@ -48,6 +50,12 @@ function on_game_speed(ev : event_change_gamespeed) {
     let speed = next_game_speed(rounded_option("gameopt_game_speed"), ev.increase)
     set_game_option("gameopt_game_speed", float(speed))
     emit(event_update_game_tick_timer(reserved = 0))
+}
+
+[on_event]
+function on_update_tick_timer(ev : event_update_game_tick_timer) {
+    let slowdown = (FULL_SPEED - min(rounded_option("gameopt_game_speed"), FULL_SPEED)) / STEP
+    game_set_tick_timer_ms(MILLIS_PER_TICK[min(slowdown, length(MILLIS_PER_TICK) - 1)] + TICK_FUDGE_MS)
 }
 
 [on_event]

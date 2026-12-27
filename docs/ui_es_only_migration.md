@@ -226,7 +226,7 @@ Empire override works anytime without this.
 
 - [x] **H6a** Initially kept named JS defaults; superseded by H6b.
 - [x] **H6b** `help_button` / `close_button` default to `onclick_event: "help"` /
-      `"go_back"`; shared parent ES in `ui_common.js`
+      `"go_back"`; shared parent defaults in `das/app/window_defaults.das`
       (`building_info_window` / `advisor_window` / `modal_window` / `window` /
       `terrain_info_window` / `figure_info_window` / `ui_window`) calls `window_show_help` /
       `window_go_back`. Tag new windows with one of those parents instead of

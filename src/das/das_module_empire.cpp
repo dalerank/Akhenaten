@@ -62,6 +62,16 @@ namespace {
             const empire_city* city = empire().city(id);
             return city ? *city : none;
         }
+        static void open_trade_route(int32_t id) {
+            empire_city* city = empire().city(id);
+            if (!city || !city->in_use) {
+                return;
+            }
+            city->is_open = true;
+            if (full_empire_object* object = empire().ref_full_object(city->empire_object_id)) {
+                object->trade_route_open = 1;
+            }
+        }
         static int32_t object_city(int32_t object) { return empire().get_city_for_object(object); }
         static das::int2 city_pos(int32_t id) {
             const empire_city* city = empire().city(id);
@@ -199,6 +209,9 @@ void das_bind_empire(das::Module& module, das::ModuleLibrary& lib) {
     add_empire_read<DAS_BIND_FUN(B::object_text_key)>(module, lib, ".`text_key", {"o", "context", "at"});
 
     add_empire_ref<DAS_BIND_FUN(B::trade_city)>(module, lib, "trade_city", {"id"});
+    addExtern<DAS_BIND_FUN(B::open_trade_route)>(module, lib, "open_trade_route", SideEffects::modifyExternal,
+      "B::open_trade_route")
+      ->args({"city"});
     add_empire_read<DAS_BIND_FUN(B::object_city)>(module, lib, "empire_object_city", {"index"});
     add_empire_read<DAS_BIND_FUN(B::city_pos)>(module, lib, "empire_city_pos", {"id"});
     add_empire_read<DAS_BIND_FUN(B::city_in_use)>(module, lib, ".`in_use", {"c"});

@@ -14,19 +14,6 @@
 #include "core/profiler.h"
 #include "js/js_game.h"
 
-std::optional<bvariant> __empire_get_city_object_property(int cid, pcstr property) {
-    const auto* empire_city = empire().city(cid);
-    if (!empire_city) {
-        return {};
-    }
-
-    const auto *empire_obj = empire_city->get_empire_object();
-    verify_no_crash(empire_obj && "empire_obj should exist");
-
-    return archive_helper::get(*empire_obj, property, true);
-}
-ANK_FUNCTION_2(__empire_get_city_object_property)
-
 std::optional<bvariant> __empire_get_ourcity_property(pcstr property) {
     const auto* ourcity_obj = empire().ourcity_object();
     if (!ourcity_obj) {
@@ -231,7 +218,6 @@ ANK_FUNCTION_4(__empire_region_label_pos)
 
 void js_register_empire_objects(js_State *J) {
     js_register_empire_object_proto(J);
-    js_register_empire_city_map_proto(J);
     js_register_empire_city_proto(J);
     js_register_empire_trader_proto(J);
 }

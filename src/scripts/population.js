@@ -30,8 +30,3 @@ city_population_rules {
         { health_min: 100, hint: "health 100", per_age_decennium: [0, 0, 0, 0, 0, 0, 0, 2, 5, 10] }
     ]
 }
-
-[es=event_population_changed]
-function on_population_changed(ev) {
-    log_info("Population changed! New value: " + ev.value)
-}
