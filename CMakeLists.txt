@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.16...3.26)
 if(POLICY CMP0156)
     cmake_policy(SET CMP0156 NEW)
 endif()
+if(POLICY CMP0168)
+    cmake_policy(SET CMP0168 NEW)
+endif()
 include(CMakeDependentOption)
 include(FetchContent)
 include(ExternalProject)
@@ -171,8 +174,7 @@ if(NOT IOS AND (CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo" OR CMAKE_BUILD_TYPE S
 
     FetchContent_Declare(
             cpptrace
-            GIT_REPOSITORY https://github.com/jeremy-rifkin/cpptrace.git
-            GIT_TAG        ${CPPTRACE_VERSION}
+            URL https://github.com/jeremy-rifkin/cpptrace/archive/refs/tags/${CPPTRACE_VERSION}.tar.gz
     )
     FetchContent_MakeAvailable(cpptrace)
 
@@ -246,8 +248,7 @@ if (OPTION_ENABLE_TRACY)
 
     FetchContent_Declare(
         tracy
-        GIT_REPOSITORY https://github.com/wolfpld/tracy.git
-        GIT_TAG        ${TRACY_VERSION}
+        URL https://github.com/wolfpld/tracy/archive/refs/tags/${TRACY_VERSION}.tar.gz
     )
 
     # Configure Tracy options before FetchContent_MakeAvailable
@@ -278,8 +279,7 @@ if(NOT WIN_EMSCRIPTEN AND NOT MACOS_X64_BUILD AND NOT IOS)
 
     FetchContent_Declare(
         curl
-        GIT_REPOSITORY https://github.com/curl/curl.git
-        GIT_TAG        ${CURL_VERSION}
+        URL https://github.com/curl/curl/archive/refs/tags/${CURL_VERSION}.tar.gz
     )
 
     # Configure curl build options
@@ -353,8 +353,7 @@ endif()
 
 FetchContent_Declare(
     zlib
-    GIT_REPOSITORY https://github.com/madler/zlib
-    GIT_TAG ${ZLIB_VERSION}
+    URL https://github.com/madler/zlib/archive/refs/tags/${ZLIB_VERSION}.tar.gz
 )
 
 FetchContent_GetProperties(zlib)
@@ -433,8 +432,7 @@ if(NOT WIN_EMSCRIPTEN)
 
     FetchContent_Declare(
         SDL2
-        GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-        GIT_TAG        release-${SDL2_VERSION}
+        URL https://github.com/libsdl-org/SDL/archive/refs/tags/release-${SDL2_VERSION}.tar.gz
     )
 
     FetchContent_GetProperties(SDL2)
@@ -526,6 +524,7 @@ if(NOT WIN_EMSCRIPTEN)
         SDL2_mixer
         GIT_REPOSITORY https://github.com/libsdl-org/SDL_mixer.git
         GIT_TAG        release-${SDL2_MIXER_VERSION}
+        GIT_SHALLOW TRUE
     )
 
     FetchContent_GetProperties(SDL2_mixer)
@@ -613,8 +612,7 @@ endif()
 
 FetchContent_Declare(
     freetype
-    GIT_REPOSITORY https://github.com/freetype/freetype.git
-    GIT_TAG        ${FREETYPE_VERSION}
+    URL https://github.com/freetype/freetype/archive/refs/tags/${FREETYPE_VERSION}.tar.gz
 )
 
 FetchContent_GetProperties(freetype)
@@ -689,8 +687,7 @@ endif()
 
 FetchContent_Declare(
     harfbuzz
-    GIT_REPOSITORY https://github.com/harfbuzz/harfbuzz.git
-    GIT_TAG        ${HARFBUZZ_VERSION}
+    URL https://github.com/harfbuzz/harfbuzz/archive/refs/tags/${HARFBUZZ_VERSION}.tar.gz
 )
 
 FetchContent_GetProperties(harfbuzz)
@@ -761,8 +758,7 @@ endif()
 
 FetchContent_Declare(
     stb
-    GIT_REPOSITORY https://github.com/nothings/stb.git
-    GIT_TAG        ${STB_VERSION}
+    URL https://github.com/nothings/stb/archive/${STB_VERSION}.tar.gz
 )
 FetchContent_MakeAvailable(stb)
 
@@ -773,8 +769,7 @@ endif()
 
 FetchContent_Declare(
     imgui
-    GIT_REPOSITORY https://github.com/ocornut/imgui.git
-    GIT_TAG        ${IMGUI_VERSION}
+    URL https://github.com/ocornut/imgui/archive/refs/tags/${IMGUI_VERSION}.tar.gz
 )
 FetchContent_MakeAvailable(imgui)
 
@@ -1392,8 +1387,7 @@ endif()
 
 FetchContent_Declare(
     libpng
-    GIT_REPOSITORY https://github.com/pnggroup/libpng.git
-    GIT_TAG ${LIBPNG_VERSION}
+    URL https://github.com/pnggroup/libpng/archive/refs/tags/${LIBPNG_VERSION}.tar.gz
 )
 
 FetchContent_MakeAvailable(libpng)
