@@ -1,5 +1,6 @@
 #include "version.hpp"
 
+#include "build_info.h"
 #include "core/version.h"
 #include "platform.h"
 

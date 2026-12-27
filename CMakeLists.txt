@@ -897,10 +897,6 @@ message("GAME_BUILD_NUMBER now is ${GAME_BUILD_NUMBER}")
 message(STATUS "GAME_BUILD_DATE is ${GAME_BUILD_DATE}")
 message(STATUS "GAME_BUILD_TIME is ${GAME_BUILD_TIME}")
 
-add_definitions(-DGAME_BUILD_NUMBER=${GAME_BUILD_NUMBER})
-add_definitions(-DGAME_BUILD_DATE=\"${GAME_BUILD_DATE}\")
-add_definitions(-DGAME_BUILD_TIME=\"${GAME_BUILD_TIME}\")
-
 # The game's own update (src/platform/app_updater.cpp): on by default in the CI's builds only, whose artifacts
 # nightly.link serves, so a build of one's own is never replaced by them. The commit and its time decide whether the
 # newest master build is newer than this one.
@@ -923,11 +919,8 @@ if(git_result EQUAL 0 AND git_commit_time MATCHES "^[0-9]+$")
     set(GAME_BUILD_COMMIT_TIME ${git_commit_time})
 endif()
 message(STATUS "AKHENATEN_UPDATER=${AKHENATEN_UPDATER}, commit ${GAME_BUILD_COMMIT} (${GAME_BUILD_COMMIT_TIME})")
-set(updater_definitions "GAME_BUILD_COMMIT=\"${GAME_BUILD_COMMIT}\";GAME_BUILD_COMMIT_TIME=${GAME_BUILD_COMMIT_TIME}LL")
-if(AKHENATEN_UPDATER)
-    list(APPEND updater_definitions GAME_UPDATER)
-endif()
-set_source_files_properties("${PROJECT_SOURCE_DIR}/src/platform/app_updater.cpp" PROPERTIES COMPILE_DEFINITIONS "${updater_definitions}")
+set(GAME_UPDATER ${AKHENATEN_UPDATER})
+configure_file("${CMAKE_SOURCE_DIR}/gen/build_info.h.in" "${CMAKE_BINARY_DIR}/generated/build_info.h" @ONLY)
 
 set(BUILD_INFO_DIR "${CMAKE_BINARY_DIR}")
 file(MAKE_DIRECTORY "${BUILD_INFO_DIR}")
@@ -1260,6 +1253,7 @@ if(NOT WIN_EMSCRIPTEN)
 endif()
 include_directories(${PROJECT_SOURCE_DIR}/src/mujs)
 include_directories(${CMRC_INCLUDE_DIR})
+include_directories(${CMAKE_BINARY_DIR}/generated)
 include_directories(${PROJECT_SOURCE_DIR}/src/lame/include)
 include_directories(src)
 include_directories(${imgui_SOURCE_DIR})

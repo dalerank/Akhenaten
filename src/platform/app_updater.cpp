@@ -3,6 +3,7 @@
 #include "core/vfs/vfs.h"
 #include "core/vfs/zipreader.hpp"
 #include "app/app.h"
+#include "build_info.h"
 #include "core/log.h"
 #include "core/frame_hooks.h"
 #include "game/game_config.h"
@@ -37,13 +38,6 @@
 #if defined(GAME_UPDATER) && !defined(GAME_PLATFORM_IOS)                                           \
   && (defined(GAME_PLATFORM_WIN) || defined(GAME_PLATFORM_LINUX) || defined(GAME_PLATFORM_MACOSX))
 #define GAME_UPDATER_ACTIVE 1
-#endif
-
-#ifndef GAME_BUILD_COMMIT
-#define GAME_BUILD_COMMIT ""
-#endif
-#ifndef GAME_BUILD_COMMIT_TIME
-#define GAME_BUILD_COMMIT_TIME 0
 #endif
 
 namespace fs = std::filesystem;

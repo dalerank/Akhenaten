@@ -208,11 +208,14 @@ target_include_directories(akhenaten PRIVATE
 # Preprocessor / compile definitions.
 string(TIMESTAMP GAME_BUILD_DATE "%Y-%m-%d" UTC)
 string(TIMESTAMP GAME_BUILD_TIME "%H:%M:%S" UTC)
+set(GAME_BUILD_NUMBER 0)
+set(GAME_BUILD_COMMIT "")
+set(GAME_BUILD_COMMIT_TIME 0)
+set(GAME_UPDATER OFF)
+configure_file("${SRC_ROOT}/../gen/build_info.h.in" "${CMAKE_CURRENT_BINARY_DIR}/generated/build_info.h" @ONLY)
+target_include_directories(akhenaten PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_definitions(akhenaten PRIVATE
     ANDROID_BUILD=ON
-    GAME_BUILD_NUMBER=0
-    "GAME_BUILD_DATE=\"${GAME_BUILD_DATE}\""
-    "GAME_BUILD_TIME=\"${GAME_BUILD_TIME}\""
     HAVE_MEMCPY=1
     STDC_HEADERS=1
     HAVE_MPGLIB=1
