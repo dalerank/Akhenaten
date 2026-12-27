@@ -5,6 +5,7 @@
 #include "core/string.h"
 #include "core/svector.h"
 #include "core/xstring.h"
+#include "game/text_file.h"
 #include "io/gamefiles/lang.h"
 
 #include <unordered_map>
@@ -58,7 +59,6 @@ struct loc_textid {
     bool operator!=(const loc_textid& other) const noexcept { return key != other.key; }
     bool operator<(const loc_textid& other) const noexcept { return key < other.key; }
 };
-ANK_CONFIG_STRUCT(loc_textid, key, group, id, text)
 
 template <>
 struct std::hash<loc_textid> {
@@ -73,7 +73,6 @@ struct loc_message {
     bool operator!=(const loc_message& other) const noexcept { return key != other.key; }
     bool operator<(const loc_message& other) const noexcept { return key < other.key; }
 };
-ANK_CONFIG_STRUCT(loc_message, key, text)
 
 template <>
 struct std::hash<loc_message> {
@@ -109,7 +108,9 @@ public:
     xstring message_key(int id) const;
     uint16_t message_uid(xstring key) const;
 
-    bool android_load_base_en_direct(pcstr path);
+    static bool is_text_file(pcstr path);
+    static game_language english();
+    bool read_table(const xstring& table, const text_file_t::row_callback& on_row, int* errors = nullptr) const;
 
 private:
     struct tables_t {
@@ -121,16 +122,13 @@ private:
 
     game_language resolve_language(const xstring& lang) const;
     bool load(const game_language& lang);
-    bool exec_files(const game_language& lang);
     bool read_tables(const game_language& lang, tables_t& out) const;
+    void read_files(const game_language& lang, bool only_missing, tables_t& out) const;
+    static lang_message read_message(const text_value& row);
 
     game_languages_vec _languages;
     game_language _current;
     tables_t _tables;
-
-    bool _android_base_en_loaded_direct = false;
-    std::string _android_active_base_path;
-    std::unordered_set<loc_base_textid> _android_base;
 };
 
 localization_t& localization();

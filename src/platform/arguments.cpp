@@ -227,6 +227,10 @@ ANK_REGISTER_STRING_ARGUMENT_HANDLER("--config-compare", "config_compare",
   "Option --config-compare must be followed by a building or figure config name or all", "--config-compare NAME",
   "compare the das config of a building or figure with its JS config (NAME = building_x, figure_x or all), log the "
   "differences and exit");
+ANK_REGISTER_STRING_ARGUMENT_HANDLER("--check-texts", "check_texts",
+  "Option --check-texts must be followed by a language code or all", "--check-texts LANG",
+  "check the text files of a language (or all) against the English ones: broken rows, repeated keys, lost [names], how "
+  "much is translated; with one language also log every text left to translate; exit with 1 on errors");
 
 // Register argument handler for --display-scale
 std::optional<arguments::argument_result> handle_display_scale(int argc, char **argv, int current_index) {

@@ -34,6 +34,14 @@ uint32_t js_vm_generation();
 void js_vm_request_ui_relayout();
 int js_vm_load_file_and_exec(pcstr path);
 
+struct js_script_file {
+    vfs::reader reader;
+    vfs::path path;
+    xstring mod;
+};
+/** The file a script path stands for: an enabled mod's copy, the script folders, then the built-in one. */
+js_script_file js_vm_open_script(pcstr path);
+
 void js_vm_add_scripts_folder(vfs::path folder);
 void js_call_event_handlers(const xstring &event_name, const bvariant_map &object);
 int js_vm_trypcall(js_State *J, int params);

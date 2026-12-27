@@ -52,6 +52,7 @@
 #include "imgui_impl_sdl2.h"
 #include "imgui_impl_sdlrenderer2.h"
 #include "dev/governor_report.h"
+#include "dev/text_check.h"
 #include "dev/imguifiledialog.h"
 #include "misc/cpp/imgui_stdlib.h"
 
@@ -178,6 +179,7 @@ private:
     bool create_window(bool options_window_shown);
     void add_scripts_folders();
     static bool startup_dialog_allowed();
+    static int run_report();
     bool init_das();
     bool init_game();
     void teardown();
@@ -494,8 +496,18 @@ void akhenaten_launcher_t::add_scripts_folders() {
     }
 }
 
+int akhenaten_launcher_t::run_report() {
+    if (!g_args.get_das_run().empty()) {
+        return das_vm().run_file(g_args.get_das_run().c_str());
+    }
+    if (!g_args.get_config_compare().empty()) {
+        return das_vm().config_compare(g_args.get_config_compare().c_str());
+    }
+    return text_check_t().run(g_args.get_check_texts().c_str());
+}
+
 bool akhenaten_launcher_t::startup_dialog_allowed() {
-    return crash_dialog_allowed() && g_args.get_das_run().empty() && g_args.get_config_compare().empty();
+    return crash_dialog_allowed() && !g_args.is_report_run();
 }
 
 bool akhenaten_launcher_t::init_das() {
@@ -818,20 +830,12 @@ int akhenaten_launcher_t::run(int argc, char** argv) {
     platform.append_startup_log("Startup: first frame done");
     platform.hide_startup_log();
 
-    if (!g_args.get_das_run().empty()) {
-        const int das_rc = das_vm().run_file(g_args.get_das_run().c_str());
+    if (g_args.is_report_run()) {
+        const int report_rc = run_report();
         ui::imgui_shutdown();
         game_imgui_overlay_destroy();
         teardown();
-        return das_rc;
-    }
-
-    if (!g_args.get_config_compare().empty()) {
-        const int compare_rc = das_vm().config_compare(g_args.get_config_compare().c_str());
-        ui::imgui_shutdown();
-        game_imgui_overlay_destroy();
-        teardown();
-        return compare_rc;
+        return report_rc;
     }
 
     int integral_rc = EXIT_SUCCESS;

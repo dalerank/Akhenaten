@@ -121,6 +121,10 @@ public:
     [[nodiscard]] const xstring& get_screenshot_dir() const { return get_str("screenshot_dir"); }
     [[nodiscard]] const xstring& get_das_run() const { return get_str("das_run"); }
     [[nodiscard]] const xstring& get_config_compare() const { return get_str("config_compare"); }
+    [[nodiscard]] const xstring& get_check_texts() const { return get_str("check_texts"); }
+    [[nodiscard]] bool is_report_run() const {
+        return !get_das_run().empty() || !get_config_compare().empty() || !get_check_texts().empty();
+    }
 
     void set_custom_font(pcstr value);
 

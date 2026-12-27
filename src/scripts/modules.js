@@ -23,10 +23,6 @@ import terrain
 import image_context
 import routed_building
 import images
-import game_messages_en
-import localization_base_en
-import localization_en
-import eventmsg_en
 import buildings
 import images
 import population

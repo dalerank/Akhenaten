@@ -519,21 +519,37 @@ static void js_vm_log_script_parse_or_compile_failure(js_State *J, pcstr path_la
     logs::info("!!! Script load failed (%s): %s", path_label, buf);
 }
 
+js_script_file js_vm_open_script(pcstr path) {
+    const bool prefer_internal_script = platform.is_android() && (*path == ':');
+    pcstr npath = (*path == ':') ? (path + 1) : path;
+
+    if (prefer_internal_script) {
+        if (vfs::reader reader = vfs::file_open(path, "rt")) {
+            return {reader, path, {}};
+        }
+    } else {
+        const mod_reader r = mods_manager().find_script(npath, true);
+        if (!!r.reader) {
+            return {r.reader, r.path.c_str(), r.mod};
+        }
+    }
+
+    const vfs::path rpath = vm.scripts_folders.empty() ? vfs::path(path) : js_vm_get_absolute_path(npath);
+    vfs::reader reader = vfs::file_open(rpath, "rt");
+    if (!reader && !prefer_internal_script) {
+        reader = vfs::file_open(path, "rt");
+    }
+    return {reader, rpath, {}};
+}
+
 int js_vm_load_file_and_exec(pcstr path) {
     if (!path || !*path) {
         return 0;
     }
 
-    if constexpr (platform.is_android()) {
-        if (strcmp(path, ":localization_base_en.js") == 0) {
-            if (localization().android_load_base_en_direct(path)) {
-                logs::info("Loaded localization base directly on Android: %s", path);
-                return 1;
-            }
-        }
+    if (localization_t::is_text_file(path)) {
+        return 1;
     }
-
-    const bool prefer_internal_script = platform.is_android() && (*path == ':');
 
     auto startup_log = [](pcstr stage, pcstr detail) {
         if constexpr (platform.is_android()) {
@@ -543,94 +559,33 @@ int js_vm_load_file_and_exec(pcstr path) {
         }
     };
 
-    pcstr npath = (*path == ':') ? (path + 1) : path;
-
-    if (!prefer_internal_script) {
-        auto r = mods_manager().find_script(npath, true);
-        if (!!r.reader) {
-            startup_log("js open", r.path.c_str());
-            const uint32_t fsize = r.reader->size();
-            std::string data = (char *)r.reader->data();
-
-            startup_log("js parse", r.path.c_str());
-            int error = js_ploadstring(vm.J, r.path.c_str(), data.c_str());
-            if (error) {
-                js_vm_log_script_parse_or_compile_failure(vm.J, r.path.c_str());
-                mods_manager().mark_broken(r.mod, r.path.c_str());
-                startup_log("js parse failed", r.path.c_str());
-                return 0;
-            }
-
-            startup_log("js exec", r.path.c_str());
-            js_getglobal(vm.J, "");
-            int ok = js_vm_trypcall(vm.J, 0);
-            if (!ok) {
-                mods_manager().mark_broken(r.mod, r.path.c_str());
-                // The mod is dropped on the next rebuild; the rest of the queue still has to run.
-                js_vm_reset_error();
-                logs::error("Fatal error on call base after load %s", r.path.c_str());
-                if (vm.error_str.len() > 0) {
-                    logs::error("Error details: %s", vm.error_str.c_str());
-                } else if (vm.J->gettop() > 0) {
-                    auto error_msg = js_tostring(vm.J, -1);
-                    if (!error_msg->value.empty()) {
-                        logs::error("Error details: %s", error_msg->value.c_str());
-                    }
-                }
-                startup_log("js exec failed", r.path.c_str());
-                return 0;
-            }
-            startup_log("js done", r.path.c_str());
-            return 1;
-        }
-    }
-
-    vfs::path rpath = path;
-    vfs::reader reader;
-
-    if (prefer_internal_script) {
-        reader = vfs::file_open(path, "rt");
-        if (reader) {
-            rpath = path;
-        }
-    }
-
-    if (!vm.scripts_folders.empty()) {
-        if (!reader) {
-            rpath = js_vm_get_absolute_path(npath);
-        }
-    }
-
-    startup_log("js open", rpath.c_str());
-    if (!reader) {
-        reader = vfs::file_open(rpath, "rt");
-    }
-    if (!reader && !prefer_internal_script) {
-        reader = vfs::file_open(path, "rt");
-    }
-
-    if (!reader) {
-        logs::info("!!! Cant find script at %s", rpath.c_str());
-        startup_log("js open failed", rpath.c_str());
+    const js_script_file script = js_vm_open_script(path);
+    pcstr label = script.path.c_str();
+    startup_log("js open", label);
+    if (!script.reader) {
+        logs::info("!!! Cant find script at %s", label);
+        startup_log("js open failed", label);
         return 0;
     }
 
-    const uint32_t fsize = reader->size();
-    std::string data = (char *)reader->data();
-
-    startup_log("js parse", rpath.c_str());
-    int error = js_ploadstring(vm.J, rpath, data.c_str());
-    if (error) {
-        js_vm_log_script_parse_or_compile_failure(vm.J, rpath.c_str());
-        startup_log("js parse failed", rpath.c_str());
+    const std::string data = (pcstr)script.reader->data();
+    startup_log("js parse", label);
+    if (js_ploadstring(vm.J, label, data.c_str())) {
+        js_vm_log_script_parse_or_compile_failure(vm.J, label);
+        mods_manager().mark_broken(script.mod, label);
+        startup_log("js parse failed", label);
         return 0;
     }
 
-    startup_log("js exec", rpath.c_str());
+    startup_log("js exec", label);
     js_getglobal(vm.J, "");
-    int ok = js_vm_trypcall(vm.J, 0);
-    if (!ok) {
-        logs::error("Fatal error on call base after load %s", path);
+    if (!js_vm_trypcall(vm.J, 0)) {
+        if (!script.mod.empty()) {
+            mods_manager().mark_broken(script.mod, label);
+            // The mod is dropped on the next rebuild; the rest of the queue still has to run.
+            js_vm_reset_error();
+        }
+        logs::error("Fatal error on call base after load %s", label);
         if (vm.error_str.len() > 0) {
             logs::error("Error details: %s", vm.error_str.c_str());
         } else if (vm.J->gettop() > 0) {
@@ -639,11 +594,10 @@ int js_vm_load_file_and_exec(pcstr path) {
                 logs::error("Error details: %s", js_strnode_cstr(error_msg));
             }
         }
-        // js_pop(internal_J, 1);
-        startup_log("js exec failed", rpath.c_str());
+        startup_log("js exec failed", label);
         return 0;
     }
-    startup_log("js done", rpath.c_str());
+    startup_log("js done", label);
     return 1;
 }
 

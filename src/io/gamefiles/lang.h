@@ -52,7 +52,6 @@ struct lang_message {
     limage image;
     uint8_t advisor;
     vec2i size;
-    xstring key;
     vec2i pos;
     e_message_arch type;
     e_message_category message_type;
@@ -63,11 +62,6 @@ struct lang_message {
         max_messages = 512
     };
 };
-ANK_CONFIG_STRUCT(lang_message::limage, pos, pack, id, offset)
-ANK_CONFIG_STRUCT(lang_message::ltext, text, pos)
-ANK_CONFIG_STRUCT(lang_message, title, subtitle, video, content, image,
-    advisor, size, key, pos, type, message_type, help_link, id, urgent)
-
 template<>
 struct stable_array_max_elements<lang_message> {
     enum { max_elements = lang_message::max_messages };

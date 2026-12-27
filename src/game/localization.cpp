@@ -9,12 +9,9 @@
 #include "game/game_events.h"
 #include "js/js.h"
 #include "js/js_register.h"
-#include "platform/platform.h"
 
 #include <algorithm>
-#include <cstdlib>
-#include <cstring>
-#include <string>
+#include <string_view>
 
 localization_t& localization() {
     return xvalue<localization_t>::ref();
@@ -22,132 +19,6 @@ localization_t& localization() {
 
 void ANK_REGISTER_APPLICATION_MODULE(register_localization_module) {
     textid::set_lookup([](int group, int index) { return localization().get_string(group, index); });
-}
-
-namespace {
-    const char* skip_ws(const char* p, const char* end) {
-        while (p < end && (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')) {
-            ++p;
-        }
-        return p;
-    }
-
-    bool read_int_field(const char* begin, const char* end, const char* name, int& value) {
-        const std::string key = std::string(name) + ":";
-        const char* pos = std::search(begin, end, key.begin(), key.end());
-        if (pos == end) {
-            return false;
-        }
-
-        pos += key.size();
-        pos = skip_ws(pos, end);
-        char* parse_end = nullptr;
-        value = static_cast<int>(std::strtol(pos, &parse_end, 10));
-        return parse_end && parse_end > pos;
-    }
-
-    bool read_string_field(const char* begin, const char* end, const char* name, std::string& value) {
-        const std::string key = std::string(name) + ":";
-        const char* pos = std::search(begin, end, key.begin(), key.end());
-        if (pos == end) {
-            return false;
-        }
-
-        pos += key.size();
-        pos = skip_ws(pos, end);
-        if (pos >= end || *pos != '"') {
-            return false;
-        }
-
-        ++pos;
-        value.clear();
-        while (pos < end) {
-            const char ch = *pos++;
-            if (ch == '\\') {
-                if (pos >= end) {
-                    break;
-                }
-                const char esc = *pos++;
-                switch (esc) {
-                case 'n':
-                    value.push_back('\n');
-                    break;
-                case 'r':
-                    value.push_back('\r');
-                    break;
-                case 't':
-                    value.push_back('\t');
-                    break;
-                case '\\':
-                    value.push_back('\\');
-                    break;
-                case '"':
-                    value.push_back('"');
-                    break;
-                default:
-                    value.push_back(esc);
-                    break;
-                }
-                continue;
-            }
-
-            if (ch == '"') {
-                return true;
-            }
-
-            value.push_back(ch);
-        }
-
-        return false;
-    }
-} // namespace
-
-bool localization_t::android_load_base_en_direct(pcstr path) {
-    if (!_android_active_base_path.empty() && _android_active_base_path != path) {
-        return true;
-    }
-
-    auto reader = vfs::file_open(path, "rt");
-    if (!reader) {
-        return false;
-    }
-
-    const char* data = static_cast<const char*>(reader->data());
-    if (!data) {
-        return false;
-    }
-
-    std::unordered_set<loc_base_textid> loaded;
-    const char* cursor = data;
-    while ((cursor = strchr(cursor, '{')) != nullptr) {
-        const char* object_end = strchr(cursor, '}');
-        if (!object_end) {
-            break;
-        }
-
-        int group = 0;
-        int id = 0;
-        std::string text;
-        const bool ok = read_int_field(cursor, object_end, "group", group)
-                        && read_int_field(cursor, object_end, "id", id)
-                        && read_string_field(cursor, object_end, "text", text);
-        if (ok) {
-            loc_base_textid item(group, id);
-            item.text = text.c_str();
-            loaded.insert(item);
-        }
-
-        cursor = object_end + 1;
-    }
-
-    if (loaded.empty()) {
-        return false;
-    }
-
-    _android_base = std::move(loaded);
-    _android_base_en_loaded_direct = true;
-    platform.append_startup_log("Startup: localization base direct load done");
-    return true;
 }
 
 void localization_t::load_config() {
@@ -196,12 +67,9 @@ bool localization_t::set_language(const xstring& lang) {
 }
 
 bool localization_t::load(const game_language& lang) {
-    if (!exec_files(lang)) {
-        return false;
-    }
-
     tables_t tables;
     if (!read_tables(lang, tables)) {
+        logs::error("Failed to load the texts of language %s", lang.lang.c_str());
         return false;
     }
 
@@ -214,143 +82,129 @@ bool localization_t::load(const game_language& lang) {
     return true;
 }
 
-bool localization_t::exec_files(const game_language& lang) {
-    _android_base_en_loaded_direct = false;
-    if constexpr (platform.is_android()) {
-        platform.append_startup_log("Startup: localized files reload begin");
-    }
+bool localization_t::is_text_file(pcstr path) {
+    const std::string_view name(*path == ':' ? path + 1 : path);
+    const auto starts_with = [name](std::string_view prefix) { return name.substr(0, prefix.size()) == prefix; };
+    return starts_with("localization_") || starts_with("game_messages_")
+           || (starts_with("eventmsg_") && !starts_with("eventmsg_phrase_"));
+}
 
-    const xstring localization_base_table = lang.base_table;
-    if (localization_base_table.empty()) {
-        logs::error("localization_base_table is empty, cannot load localization files");
+bool localization_t::read_table(const xstring& table, const text_file_t::row_callback& on_row, int* errors) const {
+    const js_script_file file = js_vm_open_script(vfs::path(":", table.c_str(), ".js"));
+    if (!file.reader) {
+        logs::info("[texts] there is no file %s.js", table.c_str());
         return false;
     }
-    {
-        vfs::path lang_base_file(":", localization_base_table.c_str(), ".js");
-        bool lang_base_file_loaded = false;
-        if constexpr (platform.is_android()) {
-            _android_active_base_path = lang_base_file.c_str();
-            if (android_load_base_en_direct(lang_base_file.c_str())) {
-                logs::info("Loaded localization base directly on Android: %s", lang_base_file.c_str());
-                lang_base_file_loaded = true;
-            }
-        }
-        if (!lang_base_file_loaded) {
-            lang_base_file_loaded = js_vm_load_file_and_exec(lang_base_file.c_str());
-        }
-        if (!lang_base_file_loaded && localization_base_table == "localization_base_en") {
-            logs::error("Failed to load localization base file: %s", lang_base_file.c_str());
-            return false;
-        }
+
+    text_file_t text;
+    const std::string_view data((pcstr)file.reader->data(), file.reader->size());
+    const bool found = text.read(data, table.c_str(), on_row);
+    for (const auto& issue : text.issues()) {
+        logs::error("[texts] %s:%d: %s", file.path.c_str(), issue.line, issue.text.c_str());
     }
-
-    {
-        const xstring localization_table = lang.table;
-        if (localization_table.empty()) {
-            logs::error("localization_table is empty, cannot load localization files");
-            return false;
-        }
-
-        vfs::path lang_file(":", localization_table.c_str(), ".js");
-
-        const bool lang_file_loaded = js_vm_load_file_and_exec(lang_file.c_str());
-        if (!lang_file_loaded) {
-            logs::error("Failed to load localization file: %s", lang_file.c_str());
-            return false;
-        }
+    if (!found) {
+        logs::error("[texts] %s has no table %s", file.path.c_str(), table.c_str());
     }
-
-    {
-        const xstring message_table = lang.message_table;
-        if (!message_table.empty()) {
-            vfs::path eventmsg_file(":", message_table.c_str(), ".js");
-            const bool eventmsg_loaded = js_vm_load_file_and_exec(eventmsg_file.c_str());
-            if (!eventmsg_loaded && message_table == "eventmsg_en") {
-                logs::error("Failed to load eventmsg file: %s", eventmsg_file.c_str());
-                return false;
-            }
-        }
+    if (errors) {
+        *errors += (int)text.issues().size() + (found ? 0 : 1);
     }
+    return found;
+}
 
-    {
-        const xstring game_message_table = lang.game_messages;
-        if (game_message_table.empty()) {
-            logs::error("game_message_table is empty, cannot load game messages");
-            return false;
-        }
-        vfs::path lang_file(":", game_message_table.c_str(), ".js");
+lang_message localization_t::read_message(const text_value& row) {
+    const auto part = [&row](std::string_view name) {
+        const text_value* value = row.find(name);
+        return value ? lang_message::ltext{value->r_string("text"), value->r_vec2i("pos")} : lang_message::ltext{};
+    };
 
-        const bool lang_file_loaded = js_vm_load_file_and_exec(lang_file.c_str());
-        if (!lang_file_loaded && game_message_table == "game_messages_en") {
-            logs::error("Failed to load localization file: %s", lang_file.c_str());
-            return false;
-        }
+    lang_message message{};
+    message.title = part("title");
+    message.subtitle = part("subtitle");
+    message.video = part("video");
+    message.content = part("content");
+    if (const text_value* image = row.find("image")) {
+        message.image.pos = image->r_vec2i("pos");
+        message.image.pack = (int16_t)image->r_int("pack");
+        message.image.id = (int16_t)image->r_int("id");
+        message.image.offset = (int16_t)image->r_int("offset");
     }
+    message.advisor = (uint8_t)row.r_int("advisor");
+    message.size = row.r_vec2i("size");
+    message.pos = row.r_vec2i("pos");
+    message.type = (e_message_arch)row.r_int("type");
+    message.message_type = (e_message_category)row.r_int("message_type");
+    message.help_link = row.r_string("help_link");
+    message.id = (uint16_t)row.r_int("id");
+    message.urgent = row.r_int("urgent") != 0;
+    return message;
+}
 
-    if constexpr (platform.is_android()) {
-        platform.append_startup_log("Startup: localized files reload done");
-    }
-    return true;
+void localization_t::read_files(const game_language& lang, bool only_missing, tables_t& out) const {
+    read_table(lang.base_table, [&out](const std::string&, const text_value& row) -> pcstr {
+        if (!row.find("group") || !row.find("id")) {
+            return "the text has no group or id";
+        }
+        loc_base_textid item(row.r_int("group"), row.r_int("id"));
+        item.text = row.r_string("text");
+        out.base.insert(item);
+        return nullptr;
+    });
+
+    read_table(lang.table, [&out, only_missing](const std::string&, const text_value& row) -> pcstr {
+        const loc_textid item{
+          row.r_string("key"), (uint16_t)row.r_int("group"), (uint16_t)row.r_int("id"), row.r_string("text")};
+        if (item.key.empty()) {
+            return "the text has no key";
+        }
+        if (only_missing) {
+            out.texts.insert({str_hash(item.key), item});
+        } else {
+            out.texts.insert_or_assign(str_hash(item.key), item);
+        }
+        return nullptr;
+    });
+
+    read_table(lang.message_table, [&out](const std::string&, const text_value& row) -> pcstr {
+        if (!row.find("key")) {
+            return "the text has no key";
+        }
+        out.event_messages.insert({(uint16_t)row.r_int("key"), row.r_string("text")});
+        return nullptr;
+    });
+
+    read_table(lang.game_messages, [&out, only_missing](const std::string& key, const text_value& row) -> pcstr {
+        const xstring name(key.c_str());
+        if (!only_missing || !out.game_messages.count(name)) {
+            out.game_messages.insert_or_assign(name, read_message(row));
+        }
+        return nullptr;
+    });
 }
 
 bool localization_t::read_tables(const game_language& lang, tables_t& out) const {
-    if (lang.table.empty()) {
-        return false;
+    const game_language en = english();
+    const bool translated = lang.table != en.table;
+    if (translated) {
+        read_files(lang, false, out);
     }
+    read_files(en, translated, out);
+    return !out.base.empty();
+}
 
-    const bool read_base_tables = !_android_base_en_loaded_direct;
-    if (!read_base_tables) {
-        out.base = _android_base;
-    }
-
-    auto loc_base_item_read = [&out](archive a) {
-        int group = a.r_int("group");
-        int id = a.r_int("id");
-        loc_base_textid item(group, id);
-        item.text = a.r_string("text");
-
-        out.base.insert(item);
-    };
-
-    if (read_base_tables) {
-        g_config_arch.r_array(lang.base_table.c_str(), loc_base_item_read);
-    }
-
-    g_config_arch.r(lang.table.c_str(), out.texts);
-    g_config_arch.r(lang.message_table.c_str(), out.event_messages);
-
-    if (read_base_tables) {
-        g_config_arch.r_array("localization_base_en", loc_base_item_read);
-    }
-
-    g_config_arch.r_array("localization_en", [&out](archive arch) {
-        text_table::mapped_type itemv;
-        arch.r(itemv);
-        out.texts.insert({str_hash(itemv.key), itemv});
-    });
-
-    g_config_arch.insert("eventmsg_en", out.event_messages);
-
-    g_config_arch.r(lang.game_messages.c_str(), out.game_messages);
-    game_messages_table game_messages_en;
-    g_config_arch.r("game_messages_en", game_messages_en);
-    for (const auto& it : game_messages_en) {
-        out.game_messages.insert(it);
-    }
-
-    return true;
+game_language localization_t::english() {
+    game_language lang;
+    lang.lang = "en";
+    lang.base_table = "localization_base_en";
+    lang.table = "localization_en";
+    lang.message_table = "eventmsg_en";
+    lang.game_messages = "game_messages_en";
+    return lang;
 }
 
 game_language localization_t::resolve_language(const xstring& lang) const {
     if (_languages.empty()) {
         logs::error("game_languages is empty, falling back to the built-in English tables");
-        game_language default_lang;
-        default_lang.lang = "en";
-        default_lang.base_table = "localization_base_en";
-        default_lang.table = "localization_en";
-        default_lang.message_table = "eventmsg_en";
-        default_lang.game_messages = "game_messages_en";
-        return default_lang;
+        return english();
     }
 
     auto find_lang

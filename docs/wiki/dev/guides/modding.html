@@ -58,6 +58,7 @@
       <h2 id="contents">What a mod can change</h2>
       <ul class="wiki-list">
         <li><strong>Scripts.</strong> Every <code>*.js</code> in the archive runs when the mod is mounted. A file with the same path as a built-in script (for example <code>migration.js</code>) is loaded instead of the built-in one on every later <code>import</code>. Configs are scripts too, so a mod can change the building and figure parameters that are still in JS; the ones in <code>das/</code> cannot be changed by a mod.</li>
+        <li><strong>Texts.</strong> <code>localization_*.js</code>, <code>eventmsg_&lt;lang&gt;.js</code> and <code>game_messages_*.js</code> are tables of texts, not scripts: the game reads them without running them. A mod's file with the same name replaces the built-in one whole; texts a translation leaves out are shown in English, so a mod that replaces an English file has to keep every row. A broken row is skipped and logged with its file and line as <code>[texts]</code>. <code>--check-texts ru</code> lists the errors of a language and the texts left to translate.</li>
         <li><strong>Sounds.</strong> <code>*.wav</code>, <code>*.mp3</code>, <code>*.ogg</code> with the same path as a speech file replace it.</li>
         <li><strong>Images.</strong> An image pack named after the mod (<code>&lt;id&gt;.js</code> inside the archive describes its groups).</li>
       </ul>
