@@ -43,10 +43,10 @@
     <div class="wiki-content">
       <div class="wiki-breadcrumb"><a href="../../index.html">Wiki</a> / <a href="../index.html">Developer Docs</a> / Modding</div>
       <h1>Modding</h1>
-      <p class="section-intro">A short note on how the mod system works today. The code is <code>src/content/mods.{h,cpp}</code>; the built-in catalog of downloadable mods is <code>src/scripts/mods.js</code>.</p>
+      <p class="section-intro">A short note on how the mod system works today. The code is <code>src/content/mods.{h,cpp}</code>; the built-in catalog of downloadable mods is <code>src/scripts/das/app/mods_catalog.das</code>.</p>
 
       <h2 id="what">What a mod is</h2>
-      <p>A mod is a zip archive with the <code>.sgx</code> extension, or a plain folder with the same layout. Its id is the file name without the extension (or the folder name). A folder mod can carry scripts and sounds, not an image pack. A mod has no manifest: the description, version and author shown in the Mods window come from the catalog in <code>mods.js</code>, if the id is listed there.</p>
+      <p>A mod is a zip archive with the <code>.sgx</code> extension, or a plain folder with the same layout. Its id is the file name without the extension (or the folder name). A folder mod can carry scripts and sounds, not an image pack. A mod has no manifest: the description, version and author shown in the Mods window come from the catalog in <code>mods_catalog.das</code>, if the id is listed there.</p>
 
       <h2 id="where">Where mods live</h2>
       <ul class="wiki-list">

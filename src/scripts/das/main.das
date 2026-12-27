@@ -265,4 +265,6 @@ require look/warning_panel
 require app/hotkey_defaults
 require app/scroll
 require app/camera_zoom
+require app/music
 require app/languages
+require app/mods_catalog

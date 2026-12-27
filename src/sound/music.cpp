@@ -15,9 +15,9 @@
 #include "core/system_time.h"
 #include "core/vfs/dir.h"
 #include "io/io.h"
+#include "das/das_vm.h"
 #include "scenario/scenario.h"
 #include "sound/sound.h"
-#include "js/js_register.h"
 
 #include "core/console_command.h"
 #include <algorithm>
@@ -42,7 +42,7 @@ ANK_CONFIG_STRUCT(sound_music_t::pop_soundtrack, pop, tracks)
 ANK_CONFIG_STRUCT(music_config_t, menu_track, battle_track, playlist_file, post_tune_delay_sec, soundtracks,
   music_populations)
 
-music_config_t ANK_VARIABLE_N(music_config, "music");
+music_config_t DAS_CONFIG_TABLE(music_config);
 
 sound_music_t& sound_music() {
     return xvalue<sound_music_t>::ref();
@@ -64,14 +64,15 @@ void sound_music_t::play_track(const xstring track, bool loop) {
         return;
     }
 
+    const pcstr file = it->file.empty() ? "" : it->file.c_str();
     if (sound_manager().log_events()) {
-        logs::info("[sound] music %s %s%s", track.c_str(), it->file.c_str(), loop ? " loop" : "");
+        logs::info("[sound] music %s %s%s", track.c_str(), file, loop ? " loop" : "");
     }
 
     const int volume = calc_bound(game_features::gameopt_sound_music_volume.to_int(), 0, 100);
-    vfs::path corrected_filename = it->file.c_str();
-    if (strncmp(it->file.c_str(), vfs::content_audio, strlen(vfs::content_audio)) != 0) {
-        corrected_filename = vfs::path(vfs::content_audio, it->file.c_str());
+    vfs::path corrected_filename = file;
+    if (strncmp(file, vfs::content_audio, strlen(vfs::content_audio)) != 0) {
+        corrected_filename = vfs::path(vfs::content_audio, file);
     }
 
     const bool played = sound_manager().play_music(corrected_filename.resolve(), volume, loop);
@@ -109,7 +110,7 @@ bool sound_music_t::music_iequals(std::string_view a, std::string_view b) {
 xstring sound_music_t::music_track_key_for_file(std::string_view file) {
     const std::string_view name = music_file_basename(file);
     for (const auto& t : music_config.soundtracks) {
-        if (music_iequals(music_file_basename(t.file.c_str()), name)) {
+        if (music_iequals(music_file_basename(t.file), name)) {
             return t.key;
         }
     }

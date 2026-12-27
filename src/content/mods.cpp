@@ -7,6 +7,7 @@
 #include "graphics/imagepak_holder.h"
 #include "core/log.h"
 #include "core/string.h"
+#include "das/das_vm.h"
 #include "js/js.h"
 #include "game/game_config.h"
 #include "core/settings_vars.h"
@@ -33,7 +34,7 @@ mods_manager_t& mods_manager() {
     return instance;
 }
 
-mods_config ANK_VARIABLE_N(g_mods_config, "mods_config");
+mods_catalog_t DAS_CONFIG_TABLE(mods_catalog);
 
 namespace {
     struct mod_dir_entry {
@@ -830,7 +831,7 @@ void mods_manager_t::load() {
 }
 
 void mods_manager_t::refresh_from_config() {
-    for (const auto& cmod : g_mods_config.mods_list) {
+    for (const auto& cmod : mods_catalog.mods) {
         mod_info* mod = add_remote_file(cmod.name, cmod.url);
         if (!mod) {
             continue;

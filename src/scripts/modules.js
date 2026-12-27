@@ -19,7 +19,6 @@ import ui
 import migration
 import eventmsg_phrase_auto
 import figure_names_en
-import music
 import speech
 import empire
 import mods

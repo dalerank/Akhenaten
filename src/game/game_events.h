@@ -12,7 +12,7 @@ struct event_sound_effect {
     int source_line = __builtin_LINE();
 };
 
-// Plays a music/ambient track by its music.js key.
+// Plays a music/ambient track by its key in app/music.das.
 struct event_sound_track {
     xstring track;
     pcstr source_file = __builtin_FILE();

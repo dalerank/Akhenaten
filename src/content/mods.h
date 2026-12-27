@@ -9,6 +9,7 @@
 #include <vector>
 #include "core/vfs/vfs.h"
 #include "core/hvector.h"
+#include "core/svector.h"
 #include "core/archive.h"
 
 struct event_mods_info_updated { uint64_t count; };
@@ -33,10 +34,10 @@ struct mod_entry {
 ANK_CONFIG_STRUCT(mod_entry,
     name, desc, version, author, url, email)
 
-struct mods_config {
-    std::vector<mod_entry> mods_list;
+struct mods_catalog_t {
+    svector<mod_entry, 32> mods;
 };
-ANK_CONFIG_STRUCT(mods_config, mods_list)
+ANK_CONFIG_STRUCT(mods_catalog_t, mods)
 
 struct mod_info : public mod_entry {
     vfs::path path;
