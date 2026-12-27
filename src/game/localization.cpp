@@ -5,6 +5,7 @@
 #include "core/encoding.h"
 #include "core/log.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "js/js.h"
@@ -21,17 +22,10 @@ void ANK_REGISTER_APPLICATION_MODULE(register_localization_module) {
     textid::set_lookup([](int group, int index) { return localization().get_string(group, index); });
 }
 
-void localization_t::load_config() {
-    g_config_arch.r("game_languages", _languages);
-    if (_languages.empty()) {
-        logs::info("game_languages is empty, attempting to load localization.js");
-        js_vm_load_file_and_exec(":localization.js");
-        g_config_arch.r("game_languages", _languages);
+static das_config_table_of<game_languages_vec> game_languages_table("game_languages");
 
-        if (_languages.empty()) {
-            logs::error("Failed to load game_languages from localization.js");
-        }
-    }
+void localization_t::load_config() {
+    game_languages_table.load(game_languages_table.name, _languages);
 
     const xstring lang = !!_current.lang ? _current.lang : game_features::gameopt_language.to_string();
     load(resolve_language(lang));
@@ -182,7 +176,7 @@ void localization_t::read_files(const game_language& lang, bool only_missing, ta
         return nullptr;
     });
 
-    read_table(lang.table, [&out, only_missing](const std::string&, const text_value& row) -> pcstr {
+    read_table(lang.text_table, [&out, only_missing](const std::string&, const text_value& row) -> pcstr {
         const loc_textid item{
           row.r_string("key"), (uint16_t)row.r_int("group"), (uint16_t)row.r_int("id"), row.r_string("text")};
         if (item.key.empty()) {
@@ -218,7 +212,7 @@ void localization_t::read_files(const game_language& lang, bool only_missing, ta
 
 bool localization_t::read_tables(const game_language& lang, tables_t& out) const {
     const game_language en = english();
-    const bool translated = lang.table != en.table;
+    const bool translated = lang.text_table != en.text_table;
     if (translated) {
         read_files(lang, false, out);
     }
@@ -230,7 +224,7 @@ game_language localization_t::english() {
     game_language lang;
     lang.lang = "en";
     lang.base_table = "localization_base_en";
-    lang.table = "localization_en";
+    lang.text_table = "localization_en";
     lang.message_table = "eventmsg_en";
     lang.game_messages = "game_messages_en";
     return lang;

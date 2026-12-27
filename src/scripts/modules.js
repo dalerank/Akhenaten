@@ -15,8 +15,6 @@ import routed_building
 import buildings
 import missions
 import figures
-import localization
-import fonts
 import ui
 import migration
 import eventmsg_phrase_auto

@@ -1577,7 +1577,7 @@ if (MSVC)
 elseif(NOT ANDROID AND NOT EMSCRIPTEN AND NOT WIN_EMSCRIPTEN)
     # Linux/macOS/MinGW: place next to the binary. Use lowercase "data/" so
     # vfs::path::resolve("./data/neucha.ttf") finds it on case-sensitive FS
-    # (localization.js references data/..., Windows "Data/" is case-insensitive).
+    # (languages.das references data/..., Windows "Data/" is case-insensitive).
     set(AKHENATEN_DATA_OUT_DIR "$<TARGET_FILE_DIR:${GAME}>/data")
 endif()
 

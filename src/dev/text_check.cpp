@@ -80,7 +80,7 @@ text_check_t::table_t text_check_t::read_messages(const xstring& name) {
 }
 
 text_check_t::tables_t text_check_t::read(const game_language& lang) {
-    return {read_texts(lang.base_table), read_texts(lang.table), read_texts(lang.message_table),
+    return {read_texts(lang.base_table), read_texts(lang.text_table), read_texts(lang.message_table),
       read_messages(lang.game_messages)};
 }
 
@@ -130,7 +130,7 @@ int text_check_t::run(pcstr lang) {
     bool known = all || wanted == "en";
     std::string summary;
     for (const game_language& it : localization().languages()) {
-        if (it.table == localization_t::english().table || (!all && wanted != it.lang.c_str())) {
+        if (it.text_table == localization_t::english().text_table || (!all && wanted != it.lang.c_str())) {
             continue;
         }
         known = true;

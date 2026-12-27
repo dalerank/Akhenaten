@@ -254,6 +254,7 @@ require city/trade_routes
 require city/population
 require debug/debug_panels
 require look/cursors
+require look/fonts
 require look/image_context
 require look/image_packs
 require look/cart_images
@@ -264,3 +265,4 @@ require look/warning_panel
 require app/hotkey_defaults
 require app/scroll
 require app/camera_zoom
+require app/languages

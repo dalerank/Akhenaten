@@ -73,7 +73,7 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 --cursor-scale N      cursor scale factor, 1 / 1.5 / 2
 --render RENDERER     force renderer (direct3d11, opengl, direct3d, software); without it Windows tries
                       opengl -> direct3d11 -> direct3d -> software, other platforms SDL's pick -> software
---font PATH           use custom TTF font (overrides the font from localization.js)
+--font PATH           use custom TTF font (overrides the font of the language)
 --language ru         set language (en, ru, fr, de, it, sp, po, pr, sw, tc, sc, kr)
 --nosound             disable audio (skips sound manager init and audio file probing)
 --no-resource         run without Pharaoh data files (skips campaign.txt and AUDIO/ probing)

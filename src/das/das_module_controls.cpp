@@ -187,6 +187,8 @@ void das_bind_controls(das::Module& module, das::ModuleLibrary& lib) {
     addConstant(module, "COLOR_FONT_RED", (uint32_t)COLOR_FONT_RED);
     addConstant(module, "COLOR_BLACK", (uint32_t)COLOR_BLACK);
     addConstant(module, "COLOR_RED", (uint32_t)COLOR_RED);
+    addConstant(module, "COLOR_FONT_PLAIN", (uint32_t)COLOR_FONT_PLAIN);
+    addConstant(module, "COLOR_FONT_SHADOW", (uint32_t)COLOR_FONT_SHADOW);
 
     add_control<DAS_BIND_FUN(B::clear_items)>(module, lib, "clear_items", {"e"}, write);
     add_control<DAS_BIND_FUN(B::add_item)>(module, lib, "add_item", {"e", "text", "value"}, write);

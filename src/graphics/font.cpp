@@ -5,6 +5,7 @@
 #include "image.h"
 #include "js/js_register.h"
 #include "core/color.h"
+#include "das/das_vm.h"
 #include "graphics/font_raster.h"
 #include "graphics/imagepak_holder.h"
 #include "graphics/render_device.h"
@@ -58,6 +59,8 @@ struct font_tables_t {
 };
 ANK_CONFIG_STRUCT(font_tables_t, definitions, sg3_glyphs)
 
+static das_config_table_of<font_tables_t> font_tables_source("font_tables");
+
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_external_fonts) {
     fonts().load_tables();
     fonts().refresh();
@@ -95,7 +98,8 @@ bool fonts_t::same_letter_styles(const font_letter_style& a, const font_letter_s
 
 void fonts_t::load_tables() {
     font_tables_t tables;
-    if (!g_config_arch.r("font_tables", tables)) {
+    font_tables_source.load(font_tables_source.name, tables);
+    if (tables.definitions.empty()) {
         logs::error("font: font_tables is missing from the scripts");
         return;
     }

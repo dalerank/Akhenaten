@@ -16,7 +16,7 @@ struct game_language {
     xstring lang;
     xstring caption;
     xstring base_table;
-    xstring table;
+    xstring text_table;
     xstring message_table;
     xstring game_messages;
     xstring symbols;
@@ -26,8 +26,8 @@ struct game_language {
 
     void decode_symbols(font_utf8_symbols_t& out) const;
 };
-ANK_CONFIG_STRUCT(game_language, lang, caption, key, base_table, table, message_table, game_messages, symbols, font,
-  is_bitmap_font, font_configs)
+ANK_CONFIG_STRUCT(game_language, lang, caption, key, base_table, text_table, message_table, game_messages, symbols,
+  font, is_bitmap_font, font_configs)
 
 using game_languages_vec = svector<game_language, 16>;
 
