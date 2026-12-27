@@ -205,3 +205,10 @@ struct das_config_table_of : das_config_table {
     void config_load_##a() {                                                         \
         das_config_table_of<decltype(a)>::load(#a, a);                               \
     }
+
+#define DAS_CONFIG_ACCESSOR(accessor)                                                                              \
+    static das_config_table_of<std::decay_t<decltype(accessor())>> ANK_CONFIG_CC1(das_table, __LINE__)(#accessor); \
+    ANK_DECLARE_CONFIG_ITERATOR(config_load_##accessor);                                                           \
+    void config_load_##accessor() {                                                                                \
+        das_config_table_of<std::decay_t<decltype(accessor())>>::load(#accessor, accessor());                      \
+    }

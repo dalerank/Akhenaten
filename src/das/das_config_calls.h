@@ -42,6 +42,7 @@ private:
 
     static vec4f run_add(const das_config_call& call, vec4f* args);
     static vec4f run_add_key(const das_config_call& call, vec4f* args);
+    static vec4f run_add_keyed(const das_config_call& call, vec4f* args);
     static vec4f run_put(const das_config_call& call, vec4f* args);
     static vec4f run_push(const das_config_call& call, vec4f* args);
     static vec4f run_set(const das_config_call& call, vec4f* args);

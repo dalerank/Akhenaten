@@ -863,10 +863,11 @@ namespace config_reflect {
         const container_info* container;
     };
 
-    enum e_shape : uint8_t { shape_list, shape_array, shape_map };
+    enum e_shape : uint8_t { shape_list, shape_array, shape_map, shape_keyed };
 
     struct container_info {
         using visit_fn = void(void* context, pcstr key, const void* item);
+        using fill_fn = void(void* context, void* row);
 
         e_shape shape;
         uint32_t size;
@@ -880,6 +881,7 @@ namespace config_reflect {
         const void* (*find)(const void* container, pcstr key);
         void (*clear)(void* container);
         void (*each)(const void* container, void* context, visit_fn* visit);
+        void* (*place)(void* container, void* context, fill_fn* fill);
     };
 
     struct struct_info {
@@ -945,6 +947,7 @@ namespace config_reflect {
                 visit(context, nullptr, &item);
             }
         }
+        static void* place(void*, void*, container_info::fill_fn*) { return nullptr; }
     };
 
     template <typename C, typename T, size_t N>
@@ -975,6 +978,26 @@ namespace config_reflect {
 
         static void* add(void*, pcstr) { return nullptr; }
         static void clear(void* c) { *(std::array<T, N>*)c = std::array<T, N>(); }
+    };
+
+    template <typename T>
+    struct container_ops<stable_array<T>> : container_base<stable_array<T>, T> {
+        static constexpr e_shape shape = shape_keyed;
+        static constexpr size_t capacity = stable_array_max_elements<T>::max_elements;
+
+        static void* add(void*, pcstr) { return nullptr; }
+        static void clear(void* c) { ((stable_array<T>*)c)->fill(T()); }
+        static void* place(void* c, void* context, container_info::fill_fn* fill) {
+            T row = T();
+            fill(context, &row);
+            const size_t slot = std::hash<T>()(row);
+            if (slot >= capacity) {
+                return nullptr;
+            }
+            T& item = (*(stable_array<T>*)c)[slot];
+            item = row;
+            return &item;
+        }
     };
 
     template <typename T>
@@ -1014,7 +1037,7 @@ namespace config_reflect {
             using ops = container_ops<F>;
             static const container_info info{ops::shape, uint32_t(sizeof(F)), uint32_t(alignof(F)),
               uint32_t(ops::capacity), describe<typename ops::item_t>("", 0), ops::defaults(), &ops::count, &ops::at,
-              &ops::add, &ops::find, &ops::clear, &ops::each};
+              &ops::add, &ops::find, &ops::clear, &ops::each, &ops::place};
             return &info;
         } else {
             return nullptr;

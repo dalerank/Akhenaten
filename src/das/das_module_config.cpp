@@ -542,8 +542,11 @@ namespace das {
             string name = item.annotation ? item.annotation->name
                           : item.enumType ? item.enumType->name
                                           : das_to_string(item.baseType);
-            name += container.shape == shape_list ? "_list" : container.shape == shape_array ? "_array" : "_map";
-            if (container.capacity) {
+            name += container.shape == shape_list    ? "_list"
+                    : container.shape == shape_array ? "_array"
+                    : container.shape == shape_keyed ? "_table"
+                                                     : "_map";
+            if (container.capacity && container.shape != shape_keyed) {
                 name += "_" + to_string(container.capacity);
             }
             while (module.findAnnotation(name)) {

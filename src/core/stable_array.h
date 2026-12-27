@@ -78,5 +78,5 @@ public:
     reverse_iterator rend() const noexcept { return reverse_iterator(begin()); }
 
 private:
-    std::array<T, stable_array_max_elements<T>::max_elements> _data;
+    std::array<T, stable_array_max_elements<T>::max_elements> _data{};
 };

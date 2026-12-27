@@ -64,7 +64,8 @@ das::TypeDeclPtr das_config_call::value_type(const field_info& field) {
         type = new das::TypeDecl(das::Type::tString, das::LineInfo());
     } else if (field.kind == kind_custom && (*field.custom == typeid(vec2i) || *field.custom == typeid(tile2i))) {
         type = new das::TypeDecl(das::Type::tInt2, das::LineInfo());
-    } else if (field.container && !field.container->item.container && field.container->shape != shape_map) {
+    } else if (field.container && !field.container->item.container
+               && (field.container->shape == shape_list || field.container->shape == shape_array)) {
         if (const das::TypeDeclPtr item = value_type(field.container->item)) {
             type = new das::TypeDecl(das::Type::tArray, das::LineInfo());
             type->firstType = item;
@@ -222,7 +223,10 @@ void das_config_call::bind_list(das::Module& module, das::TypeAnnotation* type, 
       read);
 
     if (list.item.kind == kind_struct) {
-        call.run = list.shape == shape_map ? &run_add_key : list.shape == shape_array ? &run_put : &run_add;
+        call.run = list.shape == shape_map     ? &run_add_key
+                   : list.shape == shape_array ? &run_put
+                   : list.shape == shape_keyed ? &run_add_keyed
+                                               : &run_add;
         std::vector<arg_t> args{{"list", handle(type, false)}};
         if (list.shape == shape_map) {
             auto* key = new das::TypeDecl(das::Type::tString, das::LineInfo());
@@ -293,6 +297,23 @@ vec4f das_config_call::run_add(const das_config_call& call, vec4f* args) {
 vec4f das_config_call::run_add_key(const das_config_call& call, vec4f* args) {
     const char* key = das::cast<char*>::to(args[1]);
     return call.store_row(call.list->add(das::cast<void*>::to(args[0]), key ? key : ""), args + 2);
+}
+
+vec4f das_config_call::run_add_keyed(const das_config_call& call, vec4f* args) {
+    struct row_values {
+        const das_config_call& call;
+        const vec4f* values;
+    } row{call, args + 1};
+    void* container = das::cast<void*>::to(args[0]);
+    void* item = call.list->place(container, &row, [](void* context, void* to) {
+        const row_values& from = *(const row_values*)context;
+        from.call.store_row(to, from.values);
+    });
+    if (!item) {
+        logs::error("[das] config table of %s has no slot for the row", call.list->item.custom->name());
+        item = call.list->at(container, call.list->capacity - 1);
+    }
+    return das::cast<void*>::from(item);
 }
 
 vec4f das_config_call::run_put(const das_config_call& call, vec4f* args) {
