@@ -78,7 +78,6 @@ class animals_sim_system : public sim_system {
 public:
     const char* name() const override { return "animals"; }
     void on_reset() override { city_animals().reset(); }
-    void on_reload_config() override { city_animals().reload_config(); }
 };
 
 void ANK_REGISTER_APPLICATION_MODULE(register_animals_system) {
@@ -86,15 +85,9 @@ void ANK_REGISTER_APPLICATION_MODULE(register_animals_system) {
     g_simulation.register_system(&system);
 }
 
-void city_animals_t::reload_config() {
-    const bool ok = g_config_arch.r(esid(), *this);
-    verify_no_crash_var(ok, "Variable not exist in config: %s", esid());
-}
-
 void city_animals_t::reset() {
     *this = {};
     allow_spawn_ostrich = true;
-    reload_config();
 }
 
 namespace {

@@ -76,7 +76,7 @@ function run_test() {
     emit advisor_religion_window.god_click{ user_data: 1 }
     __test_pump_frames(3)
     if (!ui.window_is('god_description_window')
-        || __test_window_ui_text('god_description_window', 'text') != __loc(59, 32 + gods[1].type)) {
+        || __test_window_ui_text('god_description_window', 'text') != __loc(59, 32 + GOD_RA)) {
         return t378_fail('god description text "' + __test_window_ui_text('god_description_window', 'text') + '"')
     }
     __log_marker('god_description_window_ok')

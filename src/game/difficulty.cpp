@@ -1,24 +1,14 @@
 #include "difficulty.h"
 
 #include "core/calc.h"
-#include "core/core.h"
-#include "core/log.h"
-#include "core/svector.h"
 #include "core/tokenum.h"
+#include "das/das_vm.h"
 #include "game/game_config.h"
-#include "js/js_game.h"
 #include "js/js_register.h"
 
 #include <algorithm>
 
-ANK_CONFIG_STRUCT(difficulty_level_t, difficulty, enemies_pct, money_pct, starting_kingdom, sentiment, risk_multiplier,
-  food_reduction_pct, wolf_attack, wolf_keeps_attack, robber_steal_pct, tomb_robbery_kingdom_penalty,
-  mansion_enemy_theft_pct, hint)
-
-struct difficulty_rules_t {
-    svector<difficulty_level_t, 8> levels;
-};
-ANK_CONFIG_STRUCT(difficulty_rules_t, levels)
+stable_array<difficulty_level_t> DAS_CONFIG_TABLE(difficulty_levels);
 
 using e_difficulty_tokens_t = token_holder<e_difficulty, DIFFICULTY_VERY_EASY, DIFFICULTY_MAX>;
 const e_difficulty_tokens_t ANK_CONFIG_ENUM(e_difficulty_tokens);
@@ -45,56 +35,15 @@ void difficulty_t::decrease() {
 }
 
 const difficulty_level_t& difficulty_t::current_level() const {
-    return levels[get()];
+    return difficulty_levels[get()];
 }
 
 const difficulty_level_t& difficulty_t::clamped_level() const {
-    return levels[std::clamp<int>(get(), DIFFICULTY_VERY_EASY, DIFFICULTY_VERY_HARD)];
-}
-
-void difficulty_t::load_config() {
-    difficulty_rules_t config;
-    const bool ok = g_config_arch.r("difficulty_rules", config);
-    verify_no_crash_var(ok, "Variable not exist in config: %s", "difficulty_rules");
-
-    std::array<bool, DIFFICULTY_MAX> found = {};
-    levels.fill(difficulty_level_t{});
-    for (const difficulty_level_t& row : config.levels) {
-        if (row.difficulty < DIFFICULTY_VERY_EASY || row.difficulty >= DIFFICULTY_MAX) {
-            logs::warn("[difficulty] row \"%s\" has no valid difficulty (%d)", row.hint.c_str(), (int)row.difficulty);
-            continue;
-        }
-        if (found[row.difficulty]) {
-            logs::warn("[difficulty] %s is listed twice, row \"%s\" ignored", e_difficulty_tokens.name(row.difficulty),
-              row.hint.c_str());
-            continue;
-        }
-        found[row.difficulty] = true;
-        levels[row.difficulty] = row;
-    }
-
-    for (int d = DIFFICULTY_VERY_EASY; d < DIFFICULTY_MAX; ++d) {
-        if (found[d]) {
-            continue;
-        }
-        const e_difficulty level = (e_difficulty)d;
-        if (found[DIFFICULTY_NORMAL]) {
-            logs::warn("[difficulty] %s has no row, using %s", e_difficulty_tokens.name(level),
-              e_difficulty_tokens.name(DIFFICULTY_NORMAL));
-            levels[d] = levels[DIFFICULTY_NORMAL];
-        } else {
-            logs::warn("[difficulty] %s has no row, using defaults", e_difficulty_tokens.name(level));
-        }
-        levels[d].difficulty = level;
-    }
-}
-
-void ANK_REGISTER_CONFIG_ITERATOR(config_load_difficulty_rules) {
-    difficulty().load_config();
+    return difficulty_levels[std::clamp<int>(get(), DIFFICULTY_VERY_EASY, DIFFICULTY_VERY_HARD)];
 }
 
 int difficulty_t::starting_kingdom(int level) const {
-    return levels[level].starting_kingdom;
+    return difficulty_levels[level].starting_kingdom;
 }
 
 int difficulty_t::sentiment() const {

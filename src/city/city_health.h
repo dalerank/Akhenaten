@@ -6,6 +6,7 @@
 #include "core/svector.h"
 #include "core/xstring.h"
 #include "game/simulation_time.h"
+#include "scenario/climate.h"
 
 struct event_city_disease { int absday; };
 
@@ -19,7 +20,7 @@ struct city_health_population_bonus {
 ANK_CONFIG_STRUCT(city_health_population_bonus, pop, bonus)
 
 struct city_health_malaria_climate {
-    int32_t climate;
+    e_climate climate;
     xstring hint;
     bool measure_water;
     int32_t water_distance;
@@ -29,13 +30,11 @@ struct city_health_malaria_climate {
 ANK_CONFIG_STRUCT(city_health_malaria_climate, climate, hint, measure_water, water_distance, bonus, divisor)
 
 struct city_health_warning {
-    int32_t index;
-    xstring hint;
     int32_t below;
     xstring falling;
     xstring rising;
 };
-ANK_CONFIG_STRUCT(city_health_warning, index, hint, below, falling, rising)
+ANK_CONFIG_STRUCT(city_health_warning, below, falling, rising)
 
 struct city_health_rules_t {
     float coverage_factor = 0.01f;

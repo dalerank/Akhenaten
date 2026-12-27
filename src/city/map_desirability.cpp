@@ -6,6 +6,7 @@
 #include "core/calc.h"
 #include "core/profiler.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "grid/grid.h"
 #include "grid/property.h"
 #include "grid/ring.h"
@@ -16,7 +17,7 @@
 desirability_t& desirability() {
     return xvalue<desirability_t>::ref();
 }
-ANK_CONFIG_ACCESSOR_N(desirability, "desirability");
+DAS_CONFIG_ACCESSOR(desirability);
 
 void desirability_t::add_to_terrain_at_distance(tile2i tile, int size, int distance, int desirability) {
     int partially_outside_map = 0;

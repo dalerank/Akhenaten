@@ -657,6 +657,8 @@ public:
     }
 };
 
+const e_climate_tokens_t ANK_CONFIG_ENUM(e_climate_tokens);
+
 void ANK_REGISTER_APPLICATION_MODULE(register_scenario_system) {
     static scenario_system system;
     g_simulation.register_system(&system);

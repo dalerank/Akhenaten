@@ -18,13 +18,13 @@
 #include "grid/water.h"
 #include "routing_grids.h"
 #include "city/city_buildings.h"
-#include "js/js_register.h"
+#include "das/das_vm.h"
 #include <array>
 #include <cstdlib>
 
 struct building_penalty {
-    e_building_type type = BUILDING_NONE;
-    int penalty = - 1;
+    e_building_type building = BUILDING_NONE;
+    int penalty = -1;
 };
 
 template<>
@@ -34,25 +34,12 @@ struct stable_array_max_elements<building_penalty> {
 
 template<>
 struct std::hash<building_penalty> {
-    [[nodiscard]] size_t operator()(const building_penalty &bp) const noexcept {
-        return bp.type;
-    }
+    [[nodiscard]] size_t operator()(const building_penalty& bp) const noexcept { return bp.building; }
 };
-ANK_CONFIG_STRUCT(building_penalty, type, penalty)
+ANK_CONFIG_STRUCT(building_penalty, building, penalty)
 
-stable_array<building_penalty> routing_amphibia_buildings;
-stable_array<building_penalty> routing_citizen_buildings;
-stable_array<building_penalty> routing_noncitizen_buildings;
-
-void ANK_REGISTER_CONFIG_ITERATOR(config_load_routing_config) {
-    routing_amphibia_buildings.fill({ BUILDING_NONE, -1 });
-    routing_citizen_buildings.fill({ BUILDING_NONE, -1 });
-    routing_noncitizen_buildings.fill({ BUILDING_NONE, 0 }); // why it  0
-
-    g_config_arch.r("routing_amphibia", routing_amphibia_buildings);
-    g_config_arch.r("routing_citizen", routing_citizen_buildings);
-    g_config_arch.r("routing_noncitizen", routing_noncitizen_buildings);
-}
+stable_array<building_penalty> DAS_CONFIG_TABLE(routing_amphibia);
+stable_array<building_penalty> DAS_CONFIG_TABLE(routing_citizen);
 
 int routing_t::get_land_type_citizen_building(int grid_offset) {
     auto base = city_buildings().at(grid_offset);
@@ -80,7 +67,7 @@ int routing_t::get_land_type_citizen_building(int grid_offset) {
     //    }
     //    break;
 
-    return routing_citizen_buildings[base->type].penalty;
+    return routing_citizen[base->type].penalty;
 }
 int routing_t::get_land_type_citizen_canal(int grid_offset) {
     return CITIZEN_N3_CANAL;
@@ -106,7 +93,7 @@ int routing_t::get_land_type_citizen_canal(int grid_offset) {
 
 int routing_t::land_penalty_amphibia(int grid_offset) const {
     building* b = city_buildings().at(grid_offset);
-    return routing_amphibia_buildings[b->type].penalty;
+    return routing_amphibia[b->type].penalty;
 }
 
 // OG noncitizen_building_value (routing_terrain.c:176): enemies treat any building as one to break through,

@@ -9,6 +9,7 @@
 #include "scenario_event_manager.h"
 #include "grid/map_geometry.h"
 #include "core/point.h"
+#include "scenario/climate.h"
 #include "scenario/types.h"
 #include "scenario/scenario_difficulty.h"
 #include "game/difficulty.h"
@@ -100,12 +101,6 @@ struct scenario_data_buffers {
     buffer* events_ph = nullptr;
 
     buffer* monuments = nullptr;
-};
-
-enum e_climate {
-    CLIMATE_CENTRAL = 0,
-    CLIMATE_NORTHERN = 1,
-    CLIMATE_DESERT = 2
 };
 
 struct win_criteria_t {

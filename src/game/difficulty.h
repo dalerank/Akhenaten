@@ -3,8 +3,6 @@
 #include "core/archive.h"
 #include "core/xstring.h"
 
-#include <array>
-
 enum e_difficulty {
     DIFFICULTY_VERY_EASY = 0,
     DIFFICULTY_EASY = 1,
@@ -29,6 +27,19 @@ struct difficulty_level_t {
     int32_t mansion_enemy_theft_pct = 0;
     xstring hint;
 };
+ANK_CONFIG_STRUCT(difficulty_level_t, difficulty, enemies_pct, money_pct, starting_kingdom, sentiment, risk_multiplier,
+  food_reduction_pct, wolf_attack, wolf_keeps_attack, robber_steal_pct, tomb_robbery_kingdom_penalty,
+  mansion_enemy_theft_pct, hint)
+
+template <>
+struct stable_array_max_elements<difficulty_level_t> {
+    enum { max_elements = DIFFICULTY_MAX };
+};
+
+template <>
+struct std::hash<difficulty_level_t> {
+    [[nodiscard]] size_t operator()(const difficulty_level_t& level) const noexcept { return level.difficulty; }
+};
 
 class difficulty_t {
 public:
@@ -38,8 +49,6 @@ public:
     void set(e_difficulty v);
     void increase();
     void decrease();
-
-    void load_config();
 
     int starting_kingdom(int level) const;
     int sentiment() const;
@@ -55,8 +64,6 @@ public:
 private:
     const difficulty_level_t& current_level() const;
     const difficulty_level_t& clamped_level() const;
-
-    std::array<difficulty_level_t, DIFFICULTY_MAX> levels;
 };
 
 difficulty_t& difficulty();
@@ -73,6 +80,12 @@ struct value_dcy {
 
     inline operator T() const { return get(); }
 };
+
+namespace config_reflect {
+    template <typename T>
+    struct container_ops<value_dcy<T>> : container_ops<svector<T, 5>> {};
+} // namespace config_reflect
+
 using int_dcy = value_dcy<int>;
 using int8_dcy = value_dcy<int8_t>;
 using uint8_dcy = value_dcy<uint8_t>;

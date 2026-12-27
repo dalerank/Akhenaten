@@ -38,6 +38,7 @@
 #include "city/city_warnings.h"
 #include "game/difficulty.h"
 #include "core/stable_array.h"
+#include "das/das_vm.h"
 #include "js/js_register.h"
 
 #include <algorithm>
@@ -104,7 +105,7 @@ declare_console_command_p(reset_god_moods) {
     out.println("God moods reset to initial values (50)");
 }
 
-stable_array<god_state::static_params_t> ANK_VARIABLE_N(gods_static_data, "gods");
+stable_array<god_state::static_params_t> DAS_CONFIG_TABLE(god_buildings);
 
 struct god_mood_bolts_t {
     int min_mood;
@@ -112,7 +113,7 @@ struct god_mood_bolts_t {
     int_dcy wrath_bolts;
 };
 ANK_CONFIG_STRUCT(god_mood_bolts_t, min_mood, happy_ankhs, wrath_bolts)
-svector<god_mood_bolts_t, 16> ANK_VARIABLE(god_mood_bolts);
+svector<god_mood_bolts_t, 16> DAS_CONFIG_TABLE(god_mood_bolts);
 
 city_gods_t& city_gods() {
     return xvalue<city_gods_t>::ref();
@@ -1001,7 +1002,7 @@ void city_gods_t::spirit_of_seth_mark_used() {
 }
 
 const god_state::static_params_t &god_state::static_params() const {
-    return gods_static_data[type];
+    return god_buildings[type];
 }
 
 class gods_sim_system : public sim_system {

@@ -6,7 +6,6 @@
 struct city_animals_t : public game_system {
     ANK_ESID(city_animals)
 
-    bool herd_migration;
     bool allow_spawn_ostrich;
 
     void create_herds();
@@ -31,7 +30,6 @@ struct city_animals_t : public game_system {
     void set_animals_area(int index, int reseach_radius);
 
     void reset();
-    void reload_config();
 };
 
 // Climate prey animal for herd spawn points.
@@ -42,5 +40,3 @@ bool scenario_has_prey_points();
 bool figure_is_prey(e_figure_type type);
 
 city_animals_t& city_animals();
-
-ANK_CONFIG_STRUCT(city_animals_t, herd_migration)

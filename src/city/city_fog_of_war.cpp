@@ -8,6 +8,7 @@
 #include "core/log.h"
 #include "core/profiler.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "figure/figure.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
@@ -21,6 +22,8 @@
 city_fog_of_war_t& city_fog_of_war() {
     return xvalue<city_fog_of_war_t>::ref();
 }
+
+static das_config_table_of<fog_of_war_config_t> fog_of_war_table("fog_of_war_rules");
 
 class fog_of_war_system : public sim_system {
 public:
@@ -57,9 +60,7 @@ void city_fog_of_war_t::reset() {
 }
 
 void city_fog_of_war_t::reload_config() {
-    config = {};
-    const bool ok = g_config_arch.r("city_fog_of_war", config);
-    verify_no_crash_var(ok, "Variable not exist in config: %s", "city_fog_of_war");
+    fog_of_war_table.load(fog_of_war_table.name, config);
     if (config.update_every_ticks <= 0 || 50 % config.update_every_ticks != 0) {
         logs::warn("[fog_of_war] update_every_ticks %d does not divide 50, using 5", config.update_every_ticks);
         config.update_every_ticks = 5;

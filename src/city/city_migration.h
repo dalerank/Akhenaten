@@ -8,11 +8,17 @@
 
 struct event_migration_update { int population; };
 
-struct sentiment_step_t { int s; int i; };
-ANK_CONFIG_STRUCT(sentiment_step_t, s, i)
+struct sentiment_step_t {
+    int sentiment;
+    int percentage;
+};
+ANK_CONFIG_STRUCT(sentiment_step_t, sentiment, percentage)
 
-struct unemployment_step_t { int u; int p; };
-ANK_CONFIG_STRUCT(unemployment_step_t, u, p)
+struct unemployment_step_t {
+    int unemployment;
+    int percentage;
+};
+ANK_CONFIG_STRUCT(unemployment_step_t, unemployment, percentage)
 
 struct city_migration_defaults_t {
     uint8_t max_immigration_amount_per_batch;

@@ -6,6 +6,7 @@
 #include "core/calc.h"
 #include "core/profiler.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "grid/grid.h"
 #include "grid/property.h"
 #include "grid/ring.h"
@@ -17,7 +18,7 @@
 malaria_risk_t& malaria_risk() {
     return xvalue<malaria_risk_t>::ref();
 }
-ANK_CONFIG_ACCESSOR_N(malaria_risk, "malaria_risk");
+DAS_CONFIG_ACCESSOR(malaria_risk);
 
 static void add_tree_malaria_reduction(int grid_offset) {
     tile2i tile(grid_offset);

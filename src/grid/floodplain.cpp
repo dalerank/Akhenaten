@@ -18,6 +18,7 @@
 #include "core/calc.h"
 #include "city/city.h"
 #include "city/city_industry.h"
+#include "das/das_vm.h"
 #include "js/js_game.h"
 #include "grid/basin.h"
 #include "grid/bridge.h"
@@ -34,13 +35,7 @@ tile_cache floodplain_tiles_caches_by_row[MAX_FLOODPLAIN_ROWS + 1];
 tile_cache floodplain_tiles_random;
 tile_cache floodplain_tiles_local;
 
-image_desc floodplain_tile;
-
-void ANK_REGISTER_CONFIG_ITERATOR(config_load_floodplain) {
-    g_config_arch.r_section("floodplain", [] (archive arch) {
-        arch.r_desc("floodplain_tile", floodplain_tile);
-    });
-}
+image_desc DAS_CONFIG_TABLE(floodplain_tile);
 
 void foreach_floodplain_row(int is_flooding, int row, void (*callback)(int is_flooding, int grid_offset, int order)) {
     if (row < 0 || row > MAX_FLOODPLAIN_ROWS) {

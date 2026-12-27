@@ -10,10 +10,9 @@ struct event_population_changed { int value; };
 
 struct population_milestone {
     uint32_t pop;
-    xstring title;
     xstring message;
 };
-ANK_CONFIG_STRUCT(population_milestone, pop, title, message)
+ANK_CONFIG_STRUCT(population_milestone, pop, message)
 
 enum e_house_goods_demand : uint8_t {
     HOUSE_DEMAND_POTTERY,
@@ -25,10 +24,9 @@ enum e_house_goods_demand : uint8_t {
 
 struct population_deaths_row {
     uint8_t health_min;
-    xstring hint;
     std::array<int8_t, 10> per_age_decennium;
 };
-ANK_CONFIG_STRUCT(population_deaths_row, health_min, hint, per_age_decennium)
+ANK_CONFIG_STRUCT(population_deaths_row, health_min, per_age_decennium)
 
 struct city_population_rules_t {
     std::array<int8_t, 10> births_per_age_decennium = { 0, 3, 16, 9, 2, 0, 0, 0, 0, 0 };

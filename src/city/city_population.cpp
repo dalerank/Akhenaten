@@ -16,14 +16,14 @@
 #include "core/random.h"
 #include "game/game_config.h"
 #include "core/profiler.h"
-#include "js/js_register.h"
+#include "das/das_vm.h"
 
 #include <cstring>
 #include <numeric>
 #include <algorithm>
 #include <array>
 
-city_population_rules_t ANK_VARIABLE(city_population_rules);
+city_population_rules_t DAS_CONFIG_TABLE(city_population_rules);
 
 city_population_t& city_population() {
     return xvalue<city_population_t>::ref();

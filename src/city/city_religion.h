@@ -25,7 +25,7 @@ struct event_religion_god_status_update { e_god god; e_god_status status; };
 
 struct god_state {
     struct static_params_t {
-        e_god type;
+        e_god god;
         e_building_type shrine_type;
         e_building_type temple_type;
         e_building_type complex_type;
@@ -62,12 +62,10 @@ struct stable_array_max_elements<god_state::static_params_t> {
 
 template<>
 struct std::hash<god_state::static_params_t> {
-    [[nodiscard]] size_t operator()(const god_state::static_params_t &g) const noexcept {
-        return g.type;
-    }
+    [[nodiscard]] size_t operator()(const god_state::static_params_t& g) const noexcept { return g.god; }
 };
 
-ANK_CONFIG_STRUCT(god_state::static_params_t, type, shrine_type, temple_type, complex_type)
+ANK_CONFIG_STRUCT(god_state::static_params_t, god, shrine_type, temple_type, complex_type)
 
 enum e_god_mood {
     GOD_MOOD_WRATHFUL = -3,

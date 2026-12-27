@@ -110,6 +110,14 @@ require city/mission_info
 require city/industry_management
 require city/player_orders
 require city/problem_rules
+require city/health_rules
+require city/population_rules
+require city/migration_rules
+require city/god_rules
+require city/environment_rules
+require city/difficulty_levels
+require city/routing_rules
+require city/fog_of_war_rules
 require city/popup_messages
 require city/city_sounds
 require city/figure_sounds

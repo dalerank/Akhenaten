@@ -29,3 +29,8 @@ function flood_basin_rules(var rules : flood_basin_rules_t) {
         canal_hold_level = 5
     }
 }
+
+[config_table]
+function floodplain_tile(var image : image_desc) {
+    image.set(Pack.terrain, 31, 0)
+}

@@ -21,11 +21,12 @@
 #include "game/simulation_time.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
+#include "das/das_vm.h"
 #include "js/js_register.h"
 
-city_migration_defaults_t ANK_VARIABLE(migration_defaults);
-svector<sentiment_step_t, 16> ANK_VARIABLE(migration_sentiment_influence);
-svector<unemployment_step_t, 16> ANK_VARIABLE(migration_unemployment_percentage);
+city_migration_defaults_t DAS_CONFIG_TABLE(migration_defaults);
+svector<sentiment_step_t, 16> DAS_CONFIG_TABLE(migration_sentiment_influence);
+svector<unemployment_step_t, 16> DAS_CONFIG_TABLE(migration_unemployment_percentage);
 
 e_no_immigration_reason_tokens_t ANK_CONFIG_ENUM(no_immigration_reason_tokens);
 
@@ -37,16 +38,16 @@ void city_migration_t::update_status() {
     auto& params = migration_defaults;
 
     const auto& sentiment = city_sentiment();
-    auto sent_it = std::find_if(migration_sentiment_influence.begin(), migration_sentiment_influence.end(), [sentiment = sentiment.value] (const auto& t) {
-        return sentiment >= t.s;
-    });
+    auto sent_it = std::find_if(migration_sentiment_influence.begin(), migration_sentiment_influence.end(),
+      [sentiment = sentiment.value](const auto& t) { return sentiment >= t.sentiment; });
 
     const int8_t unemployment_percentage = city_labor().unemployment_percentage;
-    auto unemployment_it = std::find_if(migration_unemployment_percentage.begin(), migration_unemployment_percentage.end(), [unemployment_percentage] (const auto &t) {
-        return unemployment_percentage > t.u;
-    });
+    auto unemployment_it
+      = std::find_if(migration_unemployment_percentage.begin(), migration_unemployment_percentage.end(),
+        [unemployment_percentage](const auto& t) { return unemployment_percentage > t.unemployment; });
 
-    int want_percentage_by_unemployments = (unemployment_it != migration_unemployment_percentage.end()) ? unemployment_it->p : 0;
+    int want_percentage_by_unemployments
+      = (unemployment_it != migration_unemployment_percentage.end()) ? unemployment_it->percentage : 0;
     std::pair<int, int> range_percentage_by_unemployments{ -9999, 9999 };
     for (const auto& it : unemployment_cap_reasons) {
         range_percentage_by_unemployments.first = std::max(range_percentage_by_unemployments.first, it.second.first);
@@ -59,7 +60,7 @@ void city_migration_t::update_status() {
         percentage_by_unemployments = 0;
     }
 
-    percentage_by_sentiment = (sent_it != migration_sentiment_influence.end()) ? sent_it->i : 0;
+    percentage_by_sentiment = (sent_it != migration_sentiment_influence.end()) ? sent_it->percentage : 0;
     percentage = (percentage_by_sentiment + percentage_by_unemployments);
 
     immigration_amount_per_batch = 0;

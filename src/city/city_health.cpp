@@ -30,12 +30,12 @@
 #include "grid/building.h"
 #include "grid/grid.h"
 #include "grid/terrain.h"
-#include "js/js_register.h"
+#include "das/das_vm.h"
 
 #include <algorithm>
 #include <cmath>
 
-city_health_rules_t ANK_VARIABLE(city_health_rules);
+city_health_rules_t DAS_CONFIG_TABLE(city_health_rules);
 
 void city_health_t::change(int amount) {
     value = calc_bound(value + amount, 0, 100);
