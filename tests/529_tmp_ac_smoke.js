@@ -1,37 +1,57 @@
-﻿function run_test() {
+function test529_city(name) {
+    return empire.get_city(__test_empire_city_id(name))
+}
+
+function test529_count_cities() {
+    var n = 0
+    for (var id = 0; id < 80; id++) {
+        n += empire.get_city(id).in_use ? 1 : 0
+    }
+    return n
+}
+
+function test529_count_routes() {
+    var n = 0
+    for (var id = 0; id < 50; id++) {
+        n += __empire_trade_route_num_points(id) > 0 ? 1 : 0
+    }
+    return n
+}
+
+function run_test() {
     var fails = 0
     function check(name, cond) {
-        if (!cond) { log_info("FAIL: " + name); fails = fails + 1 } else { log_info("ok: " + name) }
+        if (!cond) {
+            log_info("FAIL: " + name)
+            fails = fails + 1
+        } else {
+            log_info("ok: " + name)
+        }
     }
 
-    check("enable46", get_mission_config(46).enable_scenario_events == true)
-    check("hide46", get_mission_config(46).hide_pak_cities == true)
-    check("events46", get_mission_config(46).events && get_mission_config(46).events.length == 6)
-    check("cities46", get_mission_config(46).cities && get_mission_config(46).cities.length == 22)
-    check("routes46", get_mission_config(46).empire_routes && get_mission_config(46).empire_routes.length == 3)
-
-    check("enable47", get_mission_config(47).enable_scenario_events == true)
-    check("events47", get_mission_config(47).events && get_mission_config(47).events.length == 20)
-    check("cities47", get_mission_config(47).cities && get_mission_config(47).cities.length == 25)
-    check("routes47", get_mission_config(47).empire_routes && get_mission_config(47).empire_routes.length == 3)
-    check("47.next", get_mission_config(47).next_mission == -1)
-
     __game_load_mission(46, 1)
+    check("events46", __test_events_count() == 6)
+    check("cities46", test529_count_cities() == 22)
+    check("routes46", test529_count_routes() == 3)
     check("46.surv", __win_criteria.survival_time.years == 7)
-    check("46.enkomi", !!empire.get_city("Enkomi"))
-    check("46.timna", !!empire.get_city("Timna"))
-    check("46.migdol", !!empire.get_city("Migdol"))
+    check("46.enkomi", test529_city("Enkomi").in_use)
+    check("46.timna", test529_city("Timna").in_use)
+    check("46.migdol", test529_city("Migdol").in_use)
 
     __game_load_mission(47, 1)
+    check("events47", __test_events_count() == 20)
+    check("cities47", test529_count_cities() == 25)
+    check("routes47", test529_count_routes() == 3)
     check("47.surv", __win_criteria.survival_time.years == 10)
-    check("47.enkomi", !!empire.get_city("Enkomi"))
-    check("47.athens", !!empire.get_city("Athens"))
-    check("47.tanis", !!empire.get_city("Tanis"))
+    check("47.enkomi", test529_city("Enkomi").in_use)
+    check("47.athens", test529_city("Athens").in_use)
+    check("47.tanis", test529_city("Tanis").in_use)
     check("47.no_spill", __das_call('next_mission_id', 47) == -1)
 
     log_info("AC redefine smoke fails=" + fails)
     __test_signal_ready()
 }
+
 function check_valid() {
     return __test_find_inlog("AC redefine smoke fails=0")
 }
