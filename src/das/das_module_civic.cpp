@@ -1,10 +1,8 @@
 #include "daScript/daScript.h"
 #include "daScript/ast/ast_handle.h"
 
-#include "building/building_bricklayers_guild.h"
 #include "building/building_house.h"
 #include "building/building_impl.h"
-#include "building/building_stonemason_guild.h"
 #include "building/building_storage_yard.h"
 #include "building/monument_mastaba_engine.h"
 #include "building/monuments.h"
@@ -28,14 +26,6 @@ DAS_BASE_BIND_ENUM_CAST(e_trade_status, "TradeStatus")
 namespace {
 
     struct das_civic_bindings {
-        template <typename T>
-        static void staff_tier(building_static_params& p, int32_t percent, int32_t figures) {
-            auto& tiers = static_cast<typename T::static_params&>(p).staff_tiers;
-            if (!tiers.full()) {
-                tiers.push_back({(uint8_t)percent, (uint8_t)figures});
-            }
-        }
-
         static bool could_import_resource(e_resource r) { return empire().can_import_resource(r, false); }
         static e_trade_status trade_status(e_resource r) { return city_resource().trade_status[r]; }
         static int32_t city_stored(e_resource r) { return city_resource().stored(r); }
@@ -141,12 +131,6 @@ void das_bind_civic(das::Module& module, das::ModuleLibrary& lib) {
     using B = das_civic_bindings;
     const auto read = SideEffects::accessExternal;
     const auto change = SideEffects::modifyArgumentAndExternal;
-    addExtern<DAS_BIND_FUN(B::staff_tier<building_stonemason_guild>)>(module, lib, "stonemason_staff_tier",
-      SideEffects::modifyArgument, "B::staff_tier<building_stonemason_guild>")
-      ->args({"p", "percent", "figures"});
-    addExtern<DAS_BIND_FUN(B::staff_tier<building_bricklayers_guild>)>(module, lib, "bricklayer_staff_tier",
-      SideEffects::modifyArgument, "B::staff_tier<building_bricklayers_guild>")
-      ->args({"p", "percent", "figures"});
     addExtern<DAS_BIND_FUN(B::could_import_resource)>(module, lib, "could_import_resource", read,
       "B::could_import_resource")
       ->args({"resource"});

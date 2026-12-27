@@ -84,21 +84,22 @@ function footprint_origin(main, second : Tile) : Tile {
 
 struct Gatehouse : BuildingBase {
     function gatehouse_config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 218)
-            animations.base_n = Anim(pack = Pack.general, id = 218)
-            animations.base_second_n = Anim(pack = Pack.general, id = 219)
-            animations.base_cover_n = Anim(pack = Pack.general, id = 220)
-            animations.base_w = Anim(pack = Pack.general, id = 218, offset = 1)
-            animations.base_second_w = Anim(pack = Pack.general, id = 219, offset = 1)
-            animations.base_cover_w = Anim(pack = Pack.general, id = 220, offset = 1)
+        p {
             building_size = 1
-            meta.text_id = 90
-            meta.help_link = "message_building_defensive_structures"
-            fire_risk.set(0)
-            flags.no_map_edge_margin = true
-            flags.is_wall = true
-            flags.is_gatehouse = true
+            fire_risk = 0
+
+            meta { text_id = 90; help_link = "message_building_defensive_structures" }
+            flags { no_map_edge_margin = true; is_wall = true; is_gatehouse = true }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 218 }
+                Anim base_n { pack = Pack.general; id = 218 }
+                Anim base_second_n { pack = Pack.general; id = 219 }
+                Anim base_cover_n { pack = Pack.general; id = 220 }
+                Anim base_w { pack = Pack.general; id = 218; offset = 1 }
+                Anim base_second_w { pack = Pack.general; id = 219; offset = 1 }
+                Anim base_cover_w { pack = Pack.general; id = 220; offset = 1 }
+            }
         }
     }
 
@@ -160,12 +161,12 @@ struct Gatehouse : BuildingBase {
 struct BrickGate : Gatehouse {
     function brick_gate_config(var p : building_static_params) {
         self.gatehouse_config(p)
-        with (p) {
-            cost.set(60, 90, 150, 250, 300)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            laborers.set(9)
-            damage_risk.set(2)
+        p {
+            cost = (60, 90, 150, 250, 300)
+            laborers = 9
+            damage_risk = 2
+
+            desirability { step = 1; step_size = 1 }
         }
     }
 
@@ -178,9 +179,8 @@ struct BrickGate : Gatehouse {
 struct StrongGatehouse : BrickGate {
     function config(var p : building_static_params) {
         self.brick_gate_config(p)
-        with (p) {
-            desirability.value.set(-5)
-            desirability.radius.set(5)
+        p {
+            desirability { value = -5; radius = 5 }
         }
     }
 }
@@ -189,10 +189,9 @@ struct StrongGatehouse : BrickGate {
 struct BrickGatehouse : BrickGate {
     function config(var p : building_static_params) {
         self.brick_gate_config(p)
-        with (p) {
-            desirability.value.set(-7)
-            desirability.radius.set(6)
-            flags.is_defense = true
+        p {
+            flags { is_defense = true }
+            desirability { value = -7; radius = 6 }
         }
     }
 }
@@ -201,15 +200,13 @@ struct BrickGatehouse : BrickGate {
 struct MudGatehouse : Gatehouse {
     function config(var p : building_static_params) {
         self.gatehouse_config(p)
-        with (p) {
-            cost.set(50, 200, 250, 300, 375)
-            desirability.value.set(-6)
-            desirability.step.set(1)
-            desirability.step_size.set(2)
-            desirability.radius.set(6)
-            laborers.set(3)
-            damage_risk.set(3, 12, 15, 18, 22)
-            flags.is_defense = true
+        p {
+            cost = (50, 200, 250, 300, 375)
+            laborers = 3
+            damage_risk = (3, 12, 15, 18, 22)
+
+            flags { is_defense = true }
+            desirability { value = -6; step = 1; step_size = 2; radius = 6 }
         }
     }
 
@@ -221,29 +218,27 @@ struct MudGatehouse : Gatehouse {
 [building(type=tower_gatehouse)]
 struct TowerGatehouse : BuildingBase {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 213)
-            animations.base = Anim(pack = Pack.general, id = 213)
-            animations.base_osiris = Anim(pack = Pack.general, id = 213)
-            animations.base_ra = Anim(pack = Pack.general, id = 214)
-            animations.base_ptah = Anim(pack = Pack.general, id = 215)
-            animations.base_seth = Anim(pack = Pack.general, id = 216)
-            animations.base_bast = Anim(pack = Pack.general, id = 217)
-            info_title_id = "#tower_gatehouse"
+        p {
             building_size = 2
-            meta.text_id = 90
-            meta.help_link = "message_building_defensive_structures"
-            cost.set(200, 300, 400, 500, 600)
-            desirability.value.set(4)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(3)
-            laborers.set(6)
-            fire_risk.set(0)
-            damage_risk.set(2)
-            flags.no_map_edge_margin = true
-            flags.is_defense = true
-            flags.is_wall = true
+            cost = (200, 300, 400, 500, 600)
+            laborers = 6
+            fire_risk = 0
+            damage_risk = 2
+            info_title_id = "#tower_gatehouse"
+
+            meta { text_id = 90; help_link = "message_building_defensive_structures" }
+            flags { no_map_edge_margin = true; is_defense = true; is_wall = true }
+            desirability { value = 4; step = 1; step_size = 1; radius = 3 }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 213 }
+                Anim base { pack = Pack.general; id = 213 }
+                Anim base_osiris { pack = Pack.general; id = 213 }
+                Anim base_ra { pack = Pack.general; id = 214 }
+                Anim base_ptah { pack = Pack.general; id = 215 }
+                Anim base_seth { pack = Pack.general; id = 216 }
+                Anim base_bast { pack = Pack.general; id = 217 }
+            }
         }
     }
 
@@ -281,86 +276,51 @@ struct TowerGatehouse : BuildingBase {
 [building(type=decorative_gatehouse)]
 struct DecorativeGatehouse : BuildingBase {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 218)
-            animations.tower_ra = Anim(pack = Pack.general, id = 213)
-            animations.tower_seth = Anim(pack = Pack.general, id = 214)
-            animations.tower_bast = Anim(pack = Pack.general, id = 215)
-            animations.tower_ptah = Anim(pack = Pack.general, id = 216)
-            animations.tower_osiris = Anim(pack = Pack.general, id = 217)
-            animations.gate_back = Anim(pack = Pack.general, id = 219)
-            animations.gate_front = Anim(pack = Pack.general, id = 218)
-            animations.arch = Anim(pack = Pack.general, id = 220)
+        p {
             building_size = 2
+            cost = (80, 320, 400, 480, 600)
+            laborers = 0
+            fire_risk = 0
+            damage_risk = 0
             fire_proof = true
-            meta.text_id = 168
-            meta.help_link = "message_building_defensive_structures"
-            cost.set(80, 320, 400, 480, 600)
-            desirability.value.set(-4)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(4)
-            laborers.set(0)
-            fire_risk.set(0)
-            damage_risk.set(0)
-            flags.allow_rotate = true
-            flags.is_defense = true
-            flags.is_wall = true
-            flags.is_gatehouse = true
+
+            meta { text_id = 168; help_link = "message_building_defensive_structures" }
+            flags { allow_rotate = true; is_defense = true; is_wall = true; is_gatehouse = true }
+            desirability { value = -4; step = 1; step_size = 1; radius = 4 }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 218 }
+                Anim tower_ra { pack = Pack.general; id = 213 }
+                Anim tower_seth { pack = Pack.general; id = 214 }
+                Anim tower_bast { pack = Pack.general; id = 215 }
+                Anim tower_ptah { pack = Pack.general; id = 216 }
+                Anim tower_osiris { pack = Pack.general; id = 217 }
+                Anim gate_back { pack = Pack.general; id = 219 }
+                Anim gate_front { pack = Pack.general; id = 218 }
+                Anim arch { pack = Pack.general; id = 220 }
+            }
+
+            decorative_gatehouse {
+                parts.add(part = 0, hint = "first tower", x = 0, y = 0, size = 2)
+                parts.add(part = 1, hint = "gate, left half", x = 0, y = 2, size = 1, road = true)
+                parts.add(part = 2, hint = "gate, right half", x = 1, y = 2, size = 1, road = true)
+                parts.add(part = 3, hint = "second tower", x = 0, y = 3, size = 2)
+
+                views.add(facing = 0, hint = "map from the north, gate along y", order = [0, 1, 2, 3], image_offset = 1, arch = (-1, -65))
+                views.add(facing = 1, hint = "map from the north, gate along x", order = [0, 1, 2, 3], image_offset = 0, arch = (12, -64))
+                views.add(facing = 2, hint = "map from the east, gate along y", order = [0, 2, 1, 3], image_offset = 0, arch = (12, -64))
+                views.add(facing = 3, hint = "map from the east, gate along x", order = [3, 1, 2, 0], image_offset = 1, arch = (-1, -65))
+                views.add(facing = 4, hint = "map from the south, gate along y", order = [3, 2, 1, 0], image_offset = 1, arch = (-1, -65))
+                views.add(facing = 5, hint = "map from the south, gate along x", order = [3, 2, 1, 0], image_offset = 0, arch = (12, -64))
+                views.add(facing = 6, hint = "map from the west, gate along y", order = [3, 1, 2, 0], image_offset = 0, arch = (12, -64))
+                views.add(facing = 7, hint = "map from the west, gate along x", order = [0, 2, 1, 3], image_offset = 1, arch = (-1, -65))
+
+                towers.add(god = God.god_osiris, anim = "tower_osiris")
+                towers.add(god = God.god_ra, anim = "tower_ra")
+                towers.add(god = God.god_ptah, anim = "tower_ptah")
+                towers.add(god = God.god_seth, anim = "tower_seth")
+                towers.add(god = God.god_bast, anim = "tower_bast")
+            }
         }
-        var gate & = unsafe(p.decorative_gatehouse())
-        gate.parts.add_part(0, "first tower", int2(0, 0), 2, false)
-        gate.parts.add_part(1, "gate, left half", int2(0, 2), 1, true)
-        gate.parts.add_part(2, "gate, right half", int2(1, 2), 1, true)
-        gate.parts.add_part(3, "second tower", int2(0, 3), 2, false)
-
-        gate.views.add_view(0, "map from the north, gate along y", int4(0, 1, 2, 3), 1, int2(-1, -65))
-        gate.views.add_view(1, "map from the north, gate along x", int4(0, 1, 2, 3), 0, int2(12, -64))
-        gate.views.add_view(2, "map from the east, gate along y", int4(0, 2, 1, 3), 0, int2(12, -64))
-        gate.views.add_view(3, "map from the east, gate along x", int4(3, 1, 2, 0), 1, int2(-1, -65))
-        gate.views.add_view(4, "map from the south, gate along y", int4(3, 2, 1, 0), 1, int2(-1, -65))
-        gate.views.add_view(5, "map from the south, gate along x", int4(3, 2, 1, 0), 0, int2(12, -64))
-        gate.views.add_view(6, "map from the west, gate along y", int4(3, 1, 2, 0), 0, int2(12, -64))
-        gate.views.add_view(7, "map from the west, gate along x", int4(0, 2, 1, 3), 1, int2(-1, -65))
-
-        gate.towers.add_tower(God.god_osiris, "tower_osiris")
-        gate.towers.add_tower(God.god_ra, "tower_ra")
-        gate.towers.add_tower(God.god_ptah, "tower_ptah")
-        gate.towers.add_tower(God.god_seth, "tower_seth")
-        gate.towers.add_tower(God.god_bast, "tower_bast")
-    }
-}
-
-function add_part(var parts : gatehouse_part_list; index : int; about : string; at : int2; tiles : int; is_road : bool) {
-    var row & = unsafe(parts.add())
-    with (row) {
-        part = int8(index)
-        hint = about
-        x = int8(at.x)
-        y = int8(at.y)
-        size = int8(tiles)
-        road = is_road
-    }
-}
-
-function add_view(var views : gatehouse_view_list; index : int; about : string; parts : int4; image : int; arch_pos : int2) {
-    var row & = unsafe(views.add())
-    with (row) {
-        facing = int8(index)
-        hint = about
-        order.push(int8(parts.x))
-        order.push(int8(parts.y))
-        order.push(int8(parts.z))
-        order.push(int8(parts.w))
-        image_offset = int8(image)
-        arch = arch_pos
-    }
-}
-
-function add_tower(var towers : gatehouse_tower_list; tower_god : God; tower_anim : string) {
-    var row & = unsafe(towers.add())
-    with (row) {
-        god = tower_god
-        anim = tower_anim
     }
 }

@@ -21,6 +21,7 @@
 #include "building/building_water_lift.h"
 #include "building/construction/build_planner.h"
 #include "building/construction/construction_warnings.h"
+#include "city/constants.h"
 #include "city/labor_category.h"
 #include "core/animation.h"
 #include "core/image_groups.h"
@@ -51,7 +52,6 @@
 
 using overlay_anims_t = std::unordered_map<xstring, building_overlay_anim>;
 using int8_list = svector<int8_t, 6>;
-using vec2i_list = decltype(building_granary::static_params::res_image_offsets);
 using farm_tile_list = decltype(building_farm::farm_params_t::tile_offsets);
 using month_list = decltype(building_farm::farm_params_t::month_harvest);
 using pick_limits = decltype(building_bazaar::static_params::pick_food_below);
@@ -79,11 +79,9 @@ using warning_school_list = decltype(construction_warnings_t::static_params::ven
 using warning_material_list = decltype(construction_warnings_t::static_params::raw_materials);
 using warning_two_inputs_list = decltype(construction_warnings_t::static_params::two_inputs);
 using warning_finished_good_list = decltype(construction_warnings_t::static_params::finished_goods);
-using gatehouse_part_list = decltype(building_decorative_gatehouse::static_params::parts);
-using gatehouse_view_list = decltype(building_decorative_gatehouse::static_params::views);
-using gatehouse_order_list = decltype(gatehouse_view::order);
-using gatehouse_tower_list = decltype(building_decorative_gatehouse::static_params::towers);
 
+DAS_BASE_BIND_ENUM_FACTORY(e_advisor, "Advisor")
+DAS_BASE_BIND_ENUM_CAST(e_advisor, "Advisor")
 DAS_BASE_BIND_ENUM_FACTORY(e_phrase_message, "PhraseMessage")
 DAS_BASE_BIND_ENUM_CAST(e_phrase_message, "PhraseMessage")
 DAS_BASE_BIND_ENUM_FACTORY(e_pack, "Pack")
@@ -98,7 +96,6 @@ MAKE_TYPE_FACTORY(int_dcy, int_dcy);
 MAKE_TYPE_FACTORY(int8_dcy, int8_dcy);
 MAKE_TYPE_FACTORY(int16_dcy, int16_dcy);
 MAKE_TYPE_FACTORY(int8_list, int8_list);
-MAKE_TYPE_FACTORY(vec2i_list, vec2i_list);
 MAKE_TYPE_FACTORY(farm_tile_list, farm_tile_list);
 MAKE_TYPE_FACTORY(month_list, month_list);
 MAKE_TYPE_FACTORY(pick_limits, pick_limits);
@@ -126,10 +123,6 @@ MAKE_TYPE_FACTORY(warning_school_list, warning_school_list);
 MAKE_TYPE_FACTORY(warning_material_list, warning_material_list);
 MAKE_TYPE_FACTORY(warning_two_inputs_list, warning_two_inputs_list);
 MAKE_TYPE_FACTORY(warning_finished_good_list, warning_finished_good_list);
-MAKE_TYPE_FACTORY(gatehouse_part_list, gatehouse_part_list);
-MAKE_TYPE_FACTORY(gatehouse_view_list, gatehouse_view_list);
-MAKE_TYPE_FACTORY(gatehouse_order_list, gatehouse_order_list);
-MAKE_TYPE_FACTORY(gatehouse_tower_list, gatehouse_tower_list);
 MAKE_TYPE_FACTORY(overlay_walker_list, overlay_walker_list);
 MAKE_TYPE_FACTORY(overlay_building_list, overlay_building_list);
 MAKE_TYPE_FACTORY(animations_t, animations_t);
@@ -174,9 +167,6 @@ MAKE_TYPE_FACTORY(construction_warning_school, construction_warning_school);
 MAKE_TYPE_FACTORY(construction_warning_material, construction_warning_material);
 MAKE_TYPE_FACTORY(construction_warning_two_inputs, construction_warning_two_inputs);
 MAKE_TYPE_FACTORY(construction_warning_finished_good, construction_warning_finished_good);
-MAKE_TYPE_FACTORY(gatehouse_part, gatehouse_part);
-MAKE_TYPE_FACTORY(gatehouse_view, gatehouse_view);
-MAKE_TYPE_FACTORY(gatehouse_tower, gatehouse_tower);
 
 namespace {
 
@@ -225,6 +215,13 @@ namespace {
             }
         }
 
+        static void advisors_assign(int8_list& list, const das::TArray<e_advisor>& advisors) {
+            list.clear();
+            for (uint32_t i = 0; i < advisors.size; i++) {
+                push_number(list, ((const e_advisor*)advisors.data)[i]);
+            }
+        }
+
         template <typename C>
         static void set1(C& l, int32_t a) {
             assign(l, {a});
@@ -257,6 +254,14 @@ namespace {
                 return;
             }
             list.push_back(value);
+        }
+
+        template <typename C>
+        static void list_assign(C& list, const das::TArray<typename C::value_type>& items) {
+            list.clear();
+            for (uint32_t i = 0; i < items.size; i++) {
+                list_push(list, ((const typename C::value_type*)items.data)[i]);
+            }
         }
 
         template <typename C>
@@ -402,10 +407,6 @@ namespace das {
 
     struct Int8ListAnnotation : ManagedStructureAnnotation<int8_list, false, false> {
         Int8ListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("int8_list", ml) {}
-    };
-
-    struct Vec2iListAnnotation : ManagedStructureAnnotation<vec2i_list, false, false> {
-        Vec2iListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("vec2i_list", ml) {}
     };
 
     struct FarmTileListAnnotation : ManagedStructureAnnotation<farm_tile_list, false, false> {
@@ -623,6 +624,9 @@ namespace das {
         addExtern<DAS_BIND_FUN(das_config_bindings::list_push<C>)>(module, lib, "push", SideEffects::modifyArgument,
           "das_config_bindings::list_push")
           ->args({"list", "value"});
+        addExtern<DAS_BIND_FUN(das_config_bindings::list_assign<C>)>(module, lib, "=", SideEffects::modifyArgument,
+          "das_config_bindings::list_assign")
+          ->args({"to", "items"});
     }
 
     template <typename C>
@@ -715,7 +719,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_custom<int8_dcy, Int8DcyAnnotation>();
     types.add_custom<int16_dcy, Int16DcyAnnotation>();
     types.add_custom<int8_list, Int8ListAnnotation>();
-    types.add_custom<vec2i_list, Vec2iListAnnotation>();
     types.add_custom<farm_tile_list, FarmTileListAnnotation>();
     types.add_custom<month_list, MonthListAnnotation>();
     types.add_custom<pick_limits, PickLimitsAnnotation>();
@@ -743,10 +746,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_list<warning_material_list>("warning_material_list");
     types.add_list<warning_two_inputs_list>("warning_two_inputs_list");
     types.add_list<warning_finished_good_list>("warning_finished_good_list");
-    types.add_list<gatehouse_part_list>("gatehouse_part_list");
-    types.add_list<gatehouse_view_list>("gatehouse_view_list");
-    types.add_list<gatehouse_order_list>("gatehouse_order_list");
-    types.add_list<gatehouse_tower_list>("gatehouse_tower_list");
     types.add_list<overlay_walker_list>("overlay_walker_list");
     types.add_list<overlay_building_list>("overlay_building_list");
     types.add_custom<animations_t, AnimationsAnnotation>();
@@ -811,19 +810,18 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_rows<warning_material_list>(types);
     add_rows<warning_two_inputs_list>(types);
     add_rows<warning_finished_good_list>(types);
-    add_rows<gatehouse_part_list>(types);
-    add_rows<gatehouse_view_list>(types);
-    add_rows<gatehouse_tower_list>(types);
     add_list_push<figure_type_list>(module, lib);
     add_list_push<temple_type_list>(module, lib);
     add_list_push<cycle_list>(module, lib);
     addExtern<DAS_BIND_FUN(das_config_bindings::cycles_assign)>(module, lib, "=", SideEffects::modifyArgument,
       "das_config_bindings::cycles_assign")
       ->args({"to", "numbers"});
+    addExtern<DAS_BIND_FUN(das_config_bindings::advisors_assign)>(module, lib, "=", SideEffects::modifyArgument,
+      "das_config_bindings::advisors_assign")
+      ->args({"to", "advisors"});
     add_list_push<attack_target_list>(module, lib);
     add_list_push<ram_divisor_list>(module, lib);
     add_list_push<building_list_64>(module, lib);
-    add_list_push<gatehouse_order_list>(module, lib);
     addExtern<DAS_BIND_FUN(das_config_bindings::speech_file_push)>(module, lib, "push", SideEffects::modifyArgument,
       "das_config_bindings::speech_file_push")
       ->args({"list", "file"});
@@ -870,9 +868,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(das_config_bindings::house_params), SimNode_ExtFuncCallRef>(module, lib, ".`house_params",
       SideEffects::modifyArgument, "das_config_bindings::house_params")
       ->args({"p"});
-    addExtern<DAS_BIND_FUN(das_config_bindings::points_push<vec2i_list>)>(module, lib, "push",
-      SideEffects::modifyArgument, "das_config_bindings::points_push")
-      ->args({"list", "point"});
     addExtern<DAS_BIND_FUN(das_config_bindings::points_push<farm_tile_list>)>(module, lib, "push",
       SideEffects::modifyArgument, "das_config_bindings::points_push")
       ->args({"list", "point"});

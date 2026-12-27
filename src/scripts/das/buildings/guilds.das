@@ -6,17 +6,13 @@ require trade_hints
 
 struct Guild : BuildingBase {
     function guild_config(var p : building_static_params) {
-        with (p) {
-            min_houses_coverage = 50
+        p {
             building_size = 2
-            meta.help_link = "message_construction_guilds"
-            desirability.value.set(-6)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(4)
-            flags.is_guild = true
-            flags.is_industry = true
-            flags.work_anim = true
+            min_houses_coverage = 50
+
+            meta { help_link = "message_construction_guilds" }
+            flags { is_guild = true; is_industry = true; work_anim = true }
+            desirability { value = -6; step = 1; step_size = 1; radius = 4 }
         }
     }
 }
@@ -25,24 +21,31 @@ struct Guild : BuildingBase {
 struct BricklayersGuild : Guild {
     function config(var p : building_static_params) {
         self.guild_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 57)
-            animations.base = Anim(pack = Pack.general, id = 57)
-            animations.work = Anim(pos = int2(75, -14), pack = Pack.general, id = 57, offset = 1, max_frames = 12, duration = 4)
+        p {
+            cost = (20, 40, 80, 120, 200)
+            laborers = 10
+            fire_risk = 2
+            damage_risk = 2
             labor_category = LaborCategory.infrastructure
-            input.resource = Resource.bricks
-            meta.text_id = 172
-            info_advisors.set(int(Advisor.labor))
-            cost.set(20, 40, 80, 120, 200)
-            laborers.set(10)
-            fire_risk.set(2)
-            damage_risk.set(2)
-            max_walkers = uint8(1)
+            info_advisors = [Advisor.labor]
+            max_walkers = 1
+
+            meta { text_id = 172 }
+            input { resource = Resource.bricks }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 57 }
+                Anim base { pack = Pack.general; id = 57 }
+                Anim work { pos = (75, -14); pack = Pack.general; id = 57; offset = 1; max_frames = 12; duration = 4 }
+            }
+
+            bricklayers_guild {
+                staff_tiers.add(percent = 100, figures = 4)
+                staff_tiers.add(percent = 75, figures = 3)
+                staff_tiers.add(percent = 50, figures = 2)
+                staff_tiers.add(percent = 25, figures = 1)
+            }
         }
-        p.bricklayer_staff_tier(100, 4)
-        p.bricklayer_staff_tier(75, 3)
-        p.bricklayer_staff_tier(50, 2)
-        p.bricklayer_staff_tier(25, 1)
     }
 }
 
@@ -50,25 +53,30 @@ struct BricklayersGuild : Guild {
 struct CarpentersGuild : Guild {
     function config(var p : building_static_params) {
         self.guild_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 91)
-            animations.base = Anim(pack = Pack.general, id = 91)
-            animations.work = Anim(pos = int2(73, -12), pack = Pack.general, id = 91, offset = 1, max_frames = 13, duration = 4)
+        p {
+            cost = (10, 15, 30, 50, 100)
+            laborers = 8
+            fire_risk = 4
+            damage_risk = 2
             labor_category = LaborCategory.infrastructure
-            input.resource = Resource.timber
-            meta.text_id = 171
-            info_advisors.set(int(Advisor.labor))
-            cost.set(10, 15, 30, 50, 100)
-            laborers.set(8)
-            fire_risk.set(4)
-            damage_risk.set(2)
-            max_walkers = uint8(4)
-            flags.takes_input = true
-        }
-        with (p.carpenters_guild()) {
-            progress_ready = uint16(400)
-            progress_cap = uint16(400)
-            timber_load = uint16(100)
+            info_advisors = [Advisor.labor]
+            max_walkers = 4
+
+            meta { text_id = 171 }
+            flags { takes_input = true }
+            input { resource = Resource.timber }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 91 }
+                Anim base { pack = Pack.general; id = 91 }
+                Anim work { pos = (73, -12); pack = Pack.general; id = 91; offset = 1; max_frames = 13; duration = 4 }
+            }
+
+            carpenters_guild {
+                progress_ready = 400
+                progress_cap = 400
+                timber_load = 100
+            }
         }
     }
 }
@@ -77,26 +85,49 @@ struct CarpentersGuild : Guild {
 struct ArtisansGuild : Guild {
     function config(var p : building_static_params) {
         self.guild_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.expansion, id = 31)
-            animations.base = Anim(pack = Pack.expansion, id = 31)
-            animations.work = Anim(pos = int2(75, -14), pack = Pack.expansion, id = 31, offset = 1, max_frames = 12, duration = 4)
-            overlay_anims.clay = OverlayAnim(pos = int2(1, 7), pack = Pack.general, id = 207, resource = Resource.clay, max_count = 4, default_active = true)
-            overlay_anims.paint = OverlayAnim(pos = int2(46, 12), pack = Pack.expansion, id = 34, resource = Resource.paint, max_count = 4, default_active = true)
+        p {
+            cost = (30, 120, 150, 180, 225)
+            laborers = (15, 20, 20, 20, 20)
+            fire_risk = (2, 8, 10, 12, 15)
+            damage_risk = (2, 8, 10, 12, 15)
             labor_category = LaborCategory.industry_commerce
-            input.resource = Resource.paint
-            input.resource_second = Resource.clay
-            meta.text_id = 312
             info_sound = "Wavs/artisans_r.wav"
             city_sound = "artisans_guild"
-            cost.set(30, 120, 150, 180, 225)
-            laborers.set(15, 20, 20, 20, 20)
-            fire_risk.set(2, 8, 10, 12, 15)
-            damage_risk.set(2, 8, 10, 12, 15)
-            max_walkers = uint8(4)
-            flags.takes_input = true
+            max_walkers = 4
+
+            meta { text_id = 312 }
+            flags { takes_input = true }
+            input { resource = Resource.paint; resource_second = Resource.clay }
+
+            animations {
+                Anim preview { pack = Pack.expansion; id = 31 }
+                Anim base { pack = Pack.expansion; id = 31 }
+                Anim work { pos = (75, -14); pack = Pack.expansion; id = 31; offset = 1; max_frames = 12; duration = 4 }
+            }
+
+            overlay_anims {
+                OverlayAnim clay {
+                    pos = (1, 7)
+                    pack = Pack.general
+                    id = 207
+                    resource = Resource.clay
+                    max_count = 4
+                    default_active = true
+                }
+                OverlayAnim paint {
+                    pos = (46, 12)
+                    pack = Pack.expansion
+                    id = 34
+                    resource = Resource.paint
+                    max_count = 4
+                    default_active = true
+                }
+            }
+
+            artisans_guild {
+                material_load = 100
+            }
         }
-        p.artisans_guild().material_load = uint16(100)
     }
 
     function has_material(resource : Resource) : bool {

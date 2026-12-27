@@ -17,3 +17,7 @@ function operator = (var to : int16_dcy; value : ByDifficulty) {
 function operator = (var to : pick_limits; value : int4) {
     to.set(value.x, value.y, value.z, value.w)
 }
+
+function operator = (var to : vec2i_list_8; points : array<tuple<int; int>>) {
+    to = [for (point in points); int2(point._0, point._1)]
+}
