@@ -170,7 +170,7 @@
         <li><span class="obj-label">Kingdom rating</span><span class="obj-value">60</span></li>
       </ul>
       <div class="deviation-note">
-        <strong>Matches the original:</strong> monument goal 18 — three small mastabas (weight 2 each) plus the limestone and granite burial loads (32/32 each, one point apiece) under the original rating formula (<code>trunc(6.32·√points+0.5)</code> → <code>trunc(6.32·√8+0.5) = 18</code>, in <code>city/monument_rating.das</code>). After construction, dispatch burial provisions via the Overseer of Monuments: linen / luxury goods / timber ×8 and limestone / granite ×32 (from JS <code>burial_provisions</code>; win waits until these are sent). When a mastaba is finished and those provisions are complete, a one-shot <strong>funeral walker</strong> procession walks to that tomb.
+        <strong>Matches the original:</strong> monument goal 18 — three small mastabas (weight 2 each) plus the limestone and granite burial loads (32/32 each, one point apiece) under the original rating formula (<code>trunc(6.32·√points+0.5)</code> → <code>trunc(6.32·√8+0.5) = 18</code>, in <code>city/monument_rating.das</code>). After construction, dispatch burial provisions via the Overseer of Monuments: linen / luxury goods / timber ×8 and limestone / granite ×32 (<code>m.burial_provisions</code>; win waits until these are sent). When a mastaba is finished and those provisions are complete, a one-shot <strong>funeral walker</strong> procession walks to that tomb.
       </div>
 
       <h2 id="events">Scripted events</h2>
@@ -224,26 +224,35 @@
         <h2 id="dev">Developer reference</h2>
         <p style="color:var(--text-muted);font-size:0.85rem">All paths are relative to the repository root.</p>
         <details>
-          <summary>Mission script — <code>src/scripts/mission/m_017_on.js</code></summary>
+          <summary>Mission script — <code>src/scripts/das/missions/m_017_on.das</code></summary>
           <div class="details-body">
-            <p>Imported by <span class="file-ref">src/scripts/missions.js</span>. Key config:</p>
-            <pre><code><span class="kw">mission17</span> {
-  <span class="kw">start_message</span> : <span class="str">"message_mission_heliopolis"</span>
-  <span class="kw">player_rank</span> : <span class="num">6</span>
-  <span class="kw">next_mission</span> : <span class="num">18</span>
-  <span class="cmt">// funds Normal 6000 / loan 3000 / debt 20%</span>
-  <span class="cmt">// pop 4000, culture 40, prosperity 35, monuments 18, kingdom 60, housing 10</span>
-}</code></pre>
-            <p>Empire id <strong>1</strong> via <code>empire.set_id(1)</code>. Enemy <code>ENEMY_4_KUSHITE</code> (scenario id only — no timed raids).</p>
+            <p>The game finds the file by the number in its name; what all missions share (start message, empire access, calendar, raids) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. Key parts of <code>config</code>:</p>
+            <pre><code><span class="kw">struct</span> On : MissionBase {
+    <span class="kw">function</span> config(<span class="kw">var</span> m : mission_config_t) {
+        m.next_mission = <span class="num">18</span>
+
+        m.player_rank = <span class="num">6</span>
+        m.initial_funds.set(<span class="num">12000</span>, <span class="num">6000</span>, <span class="num">6000</span>, <span class="num">6000</span>, <span class="num">4500</span>)
+        m.rescue_loans.set(<span class="num">6000</span>, <span class="num">4000</span>, <span class="num">3000</span>, <span class="num">2000</span>, <span class="num">1600</span>)
+        m.debt_interest.set(<span class="num">10</span>, <span class="num">15</span>, <span class="num">20</span>, <span class="num">25</span>, <span class="num">30</span>)
+
+        m.goals.population = <span class="num">4000</span>
+        m.goals.culture = <span class="num">40</span>
+        m.goals.prosperity = <span class="num">35</span>
+        m.goals.monuments = <span class="num">18</span>
+        m.goals.kingdom = <span class="num">60</span>
+        m.goals.housing_level = <span class="num">10</span>
+    }</code></pre>
+            <p>Empire id <strong>1</strong> by <code>t.empire_map</code>. Enemy Kushite (scenario id only — no timed raids).</p>
           </div>
         </details>
         <details>
-          <summary>Event handlers — <code>m_017_on.js</code></summary>
+          <summary>Events — <code>timeline</code> and the methods in <code>m_017_on.das</code></summary>
           <div class="details-body">
             <ul class="event-list">
-              <li><span class="ev-name">event_mission_start</span><span class="ev-desc"><code>empire.set_id(1)</code>; wire limestone / gamemeat leaves.</span><span class="ev-fn">mission17_on_start</span></li>
-              <li><span class="ev-name">Requests / floods</span><span class="ev-desc">limestone×25 y3m5+; perfect flood→gamemeat×9; clay 8% y7m9.</span><span class="ev-fn">mission17_event_i5 / i1 / i2</span></li>
-              <li><span class="ev-name">Demand / wage / favour</span><span class="ev-desc">demand +6/+9; wage +7; favour 20×5.</span><span class="ev-fn">mission17_event_i0/i3/i4 / events[] favour</span></li>
+              <li><span class="ev-name">event_mission_start</span><span class="ev-desc">Start message; empire map 1; <code>mission_base.das</code> creates the limestone / gamemeat chains up front.</span><span class="ev-fn">timeline</span></li>
+              <li><span class="ev-name">Requests / floods</span><span class="ev-desc">limestone×25 y3m5+; perfect flood→gamemeat×9; clay 8% y7m9.</span><span class="ev-fn">t.calendar 3500 / 3100 / 2002 with on_due</span></li>
+              <li><span class="ev-name">Demand / wage / favour</span><span class="ev-desc">demand +6/+9; wage +7; favour 20×5.</span><span class="ev-fn">t.calendar 2000 / 2003 / 2004 / t.scenario_events</span></li>
             </ul>
           </div>
         </details>
@@ -262,7 +271,7 @@
               <li><strong>Men-nefer route 7</strong> — no pak polyline; 2-pt stub + deviation.</li>
               <li><strong>Empty map_obj idx=9</strong> skipped.</li>
               <li><strong>Briefing Byblos ivory</strong> — Byblos is non-trade foreign on this map; luxury via Saqqara.</li>
-              <li><strong>Favour</strong> — Kingdom army: at Kingdom rating 0 the engine sends the <code>EVENT_TRIGGER_BY_FAVOUR</code> invasion from <code>events[]</code> (<code>update_kingdom_favour</code>, <code>src/scenario/scenario_event_manager.cpp</code>): warnings for its <code>months_initial</code>, then the attack; its <code>on_completed_action</code> chain joins at the attack. Called off if the rating reaches 15 before it attacks; it can come again 12 months later. Chain pak i=15→16→17→18→19, 20 each; the last wave targets food.</li>
+              <li><strong>Favour</strong> — Kingdom army: at Kingdom rating 0 the engine sends the <code>EVENT_TRIGGER_BY_FAVOUR</code> invasion from <code>t.scenario_events</code> (<code>update_kingdom_favour</code>, <code>src/scenario/scenario_event_manager.cpp</code>): warnings for its <code>months</code>, then the attack; its <code>ok</code> chain joins at the attack. Called off if the rating reaches 15 before it attacks; it can come again 12 months later. Chain pak i=15→16→17→18→19, 20 each; the last wave targets food.</li>
               <li><strong>LOST_TRADE Kyrene</strong> on limestone refuse — Kyrene is already non-trading foreign (pak as-is).</li>
             </ul>
           </div>
