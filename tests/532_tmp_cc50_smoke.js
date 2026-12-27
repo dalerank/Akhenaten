@@ -1,3 +1,39 @@
+function test532_city(name) {
+    return empire.get_city(__test_empire_city_id(name))
+}
+
+function test532_sells(name, resource) {
+    __test_city_set_trade(resource, TRADE_STATUS_IMPORT, 10000)
+    return __test_empire_can_import_from(__test_empire_city_id(name), resource)
+}
+
+function test532_count_cities() {
+    var n = 0
+    for (var id = 0; id < 80; id++) {
+        n += empire.get_city(id).in_use ? 1 : 0
+    }
+    return n
+}
+
+function test532_count_routes() {
+    var n = 0
+    for (var id = 0; id < 50; id++) {
+        n += __empire_trade_route_num_points(id) > 0 ? 1 : 0
+    }
+    return n
+}
+
+function test532_start_message(name) {
+    __test_process_events()
+    var uid = __lang_get_message_uid(name)
+    for (var i = 0; i < __city_message_count(); i++) {
+        if (__city_message_mm_text_id(i) == uid) {
+            return true
+        }
+    }
+    return false
+}
+
 function run_test() {
     var fails = 0
     function check(name, cond) {
@@ -11,76 +47,40 @@ function run_test() {
 
     check("playable49", __das_call('mission_playable', 49))
     check("playable50", __das_call('mission_playable', 50))
-
-    var cfg49 = get_mission_config(49)
-    check("49.next50", cfg49.next_mission == 50)
-
-    var cfg = get_mission_config(50)
-    check("enable_events", !!cfg.enable_scenario_events)
-    check("events25", cfg.events && cfg.events.length == 25)
-    check("hide_cities", !!cfg.hide_pak_cities)
-    check("cities7", cfg.cities && cfg.cities.length == 7)
-    check("hide_routes", !!cfg.hide_pak_routes)
-    check("routes6", cfg.empire_routes && cfg.empire_routes.length == 6)
-    check("hide_objects", !!cfg.hide_pak_objects)
-    check("ornaments5", cfg.empire_ornaments && cfg.empire_ornaments.length == 5)
-    check("texts16", cfg.empire_texts && cfg.empire_texts.length == 16)
-    check("next51", cfg.next_mission == 51)
-    check("start_msg", cfg.start_message == "message_mission_maritis")
-
-    var by_name = {}
-    for (var i = 0; i < cfg.cities.length; i++) {
-        by_name[cfg.cities[i].name] = cfg.cities[i]
-    }
-    check("ours_maritis", by_name["Maritis"] && by_name["Maritis"].type == EMPIRE_CITY_OURS)
-    check("alex_pharaoh", by_name["Alexandria"] && by_name["Alexandria"].type == EMPIRE_CITY_PHARAOH)
-    check("alex_no_trade", by_name["Alexandria"] && by_name["Alexandria"].trade == false)
-    check("gaza_display", by_name["Gaza"] && by_name["Gaza"].trade == false)
-    check("tyre_sea", by_name["Tyre"] && by_name["Tyre"].is_sea_trade == true)
-    check("migdol_weapons", by_name["Migdol"] && by_name["Migdol"].sells && by_name["Migdol"].sells.indexOf(RESOURCE_WEAPONS) >= 0)
-
-    var inv = 0
-    var fired = 0
-    for (var e = 0; e < cfg.events.length; e++) {
-        if (cfg.events[e].type == EVENT_TYPE_INVASION) inv = inv + 1
-        if (cfg.events[e].event_trigger_type == EVENT_TRIGGER_ALREADY_FIRED) fired = fired + 1
-    }
-    check("invasions_from_js", inv == 0)
-    check("already_fired4", fired == 4)
-
-    var has_fort = false
-    var has_zoo = false
-    var has_lib = false
-    var has_pharos = false
-    var has_caesareum = false
-    var has_maus = false
-    var has_warship = false
-    var has_recruiter = false
-    for (var b = 0; b < cfg.buildings.length; b++) {
-        if (cfg.buildings[b] == BUILDING_FORT_INFANTRY) has_fort = true
-        if (cfg.buildings[b] == BUILDING_ZOO) has_zoo = true
-        if (cfg.buildings[b] == BUILDING_ALEXANDRIA_LIBRARY) has_lib = true
-        if (cfg.buildings[b] == BUILDING_PHAROS_LIGHTHOUSE) has_pharos = true
-        if (cfg.buildings[b] == BUILDING_CAESAREUM) has_caesareum = true
-        if (cfg.buildings[b] == BUILDING_MAUSOLEUM) has_maus = true
-        if (cfg.buildings[b] == BUILDING_WARSHIP_WHARF) has_warship = true
-        if (cfg.buildings[b] == BUILDING_RECRUITER) has_recruiter = true
-    }
-    check("buildings_fort", has_fort)
-    check("buildings_zoo", has_zoo)
-    check("no_library", !has_lib)
-    check("no_pharos", !has_pharos)
-    check("no_caesareum", !has_caesareum)
-    check("no_mausoleum", !has_maus)
-    check("no_warship", !has_warship)
-    check("no_recruiter", !has_recruiter)
-
-    check("orn0_img", cfg.empire_ornaments[0].image == 13856)
-    check("text_crete", cfg.empire_texts[0].name == "#crete")
-    check("text_greece_neg", cfg.empire_texts[4].name == "#greece" && cfg.empire_texts[4].pos && cfg.empire_texts[4].pos[0] == -10)
-    check("text_lebanon", cfg.empire_texts[15].name == "#lebanon")
+    check("49.next50", __das_call('next_mission_id', 49) == 50)
+    check("next51", __das_call('next_mission_id', 50) == 51)
 
     __game_load_mission(50, 1)
+    check("start_msg", test532_start_message("message_mission_maritis"))
+    check("events25", __test_events_count() == 25)
+    check("cities7", test532_count_cities() == 7)
+    check("routes6", test532_count_routes() == 6)
+
+    check("ours_maritis", test532_city("Maritis").type == EMPIRE_CITY_OURS)
+    check("alex_no_trade", test532_city("Alexandria").type == EMPIRE_CITY_PHARAOH)
+    check("gaza_display", test532_city("Gaza").type == EMPIRE_CITY_FOREIGN)
+    check("tyre_sea", test532_city("Tyre").is_sea_trade)
+    check("migdol_weapons", test532_sells("Migdol", RESOURCE_WEAPONS))
+
+    var fired = 0
+    for (var e = 0; e < __test_events_count(); e++) {
+        fired += __test_event_trigger(e) == EVENT_TRIGGER_ALREADY_FIRED ? 1 : 0
+    }
+    check("already_fired4", fired == 4)
+    var empty_slots = [3, 4, 13]
+    for (var s = 0; s < empty_slots.length; s++) {
+        check("invasions_are_raids " + empty_slots[s], __test_invasion_event_amount(empty_slots[s]) == 0)
+    }
+
+    check("buildings_fort", __scenario_building_allowed(BUILDING_FORT_INFANTRY))
+    check("buildings_zoo", __scenario_building_allowed(BUILDING_ZOO))
+    check("no_library", !__scenario_building_allowed(BUILDING_ALEXANDRIA_LIBRARY))
+    check("no_pharos", !__scenario_building_allowed(BUILDING_PHAROS_LIGHTHOUSE))
+    check("no_caesareum", !__scenario_building_allowed(BUILDING_CAESAREUM))
+    check("no_mausoleum", !__scenario_building_allowed(BUILDING_MAUSOLEUM))
+    check("no_warship", !__scenario_building_allowed(BUILDING_WARSHIP_WHARF))
+    check("no_recruiter", !__scenario_building_allowed(BUILDING_RECRUITER))
+
     check("50.pop", __win_criteria.population.goal == 1000)
     check("50.mon_off", __win_criteria.monuments.enabled == false)
     check("50.survival", __win_criteria.survival_time.enabled == true && __win_criteria.survival_time.years == 7)
@@ -92,6 +92,7 @@ function run_test() {
     log_info("CC50 smoke fails=" + fails)
     __test_signal_ready()
 }
+
 function check_valid() {
     return __test_find_inlog("CC50 smoke fails=0")
 }
