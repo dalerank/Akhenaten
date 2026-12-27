@@ -100,9 +100,9 @@
         <details open>
           <summary>Mission script</summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/mission/m_047_tanis.js</span></p>
-            <p>Raids: <code>mission47_raid_list</code> (line 715) holds pak i=0 ×3, i=5 ×5, i=12 ×4 warships (pak <code>phrase_var</code>); <code>mission47_raids</code> (line 730) runs them through <code>mission_raids_month</code> (<span class="file-ref">src/scripts/missions.js</span>:305). Their <code>events[]</code> slots (lines 116, 183, 282) are <code>EVENT_TYPE_NONE</code> so the other indexes keep. i=5 has <code>on_completed 0</code>: OG <code>invasion_attack</code> chains it without the chain-only check, so a copy of i=0 (<code>invasion_id 20</code>) is announced 4 months after i=5 attacks (its <code>time.year</code>).</p>
-            <p><code>map_file</code>: <span class="file-ref">data/maps/m_047_tanis.map</span>. Empire id 1, <code>map_background</code> pack empire id 24. Dump 2026-07-31 Cleop. SKIP empty map_obj idx=13. Rank 6. <code>enable_scenario_events</code> + <code>hide_pak_cities/routes/objects</code>. Config-only fish/herd/disembark/inv. Warship TEMP.</p>
+            <p><span class="file-ref">src/scripts/das/missions/m_047_tanis.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
+            <p>Raids: the <code>t.raids</code> rows hold pak i=0 ×3, i=5 ×5, i=12 ×4 warships (pak <code>phrase_var</code>) and run through <code>raids_month</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>). Their rows in <code>t.scenario_events</code> are empty (<code>t.scenario_events.add()</code>) so the other indexes keep. i=5 has <code>on_completed 0</code>: OG <code>invasion_attack</code> chains it without the chain-only check, so a copy of i=0 (<code>i0_copy</code>, <code>id = 20</code>) is announced 4 months after i=5 attacks (its <code>time.year</code>).</p>
+            <p><code>map_file</code>: <span class="file-ref">data/maps/m_047_tanis.map</span>. Empire id 1. Dump 2026-07-31 Cleop. SKIP empty map_obj idx=13. Rank 6. The events, cities, routes and ornaments of the script replace the ones of the map. Config-only fish/herd/disembark/inv. Warship TEMP.</p>
           </div>
         </details>
         <details>
