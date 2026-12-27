@@ -15,18 +15,20 @@ let settings = Config()
 
 struct Palace : BuildingBase {
     function palace_config(var p : building_static_params) {
-        with (p) {
+        p {
             labor_category = LaborCategory.government
-            planner_update_rule.unique_building = true
-            meta.text_id = 105
-            meta.help_link = "message_building_palace"
             info_sound = "Wavs/palace.wav"
-            needs.groundwater = true
-            flags.is_palace = true
-            flags.is_administration = true
-            flags.keeps_visitor_paths = true
-            flags.work_anim = true
-            flags.draw_normal_anim = true
+
+            meta { text_id = 105; help_link = "message_building_palace" }
+            flags {
+                is_palace = true
+                is_administration = true
+                keeps_visitor_paths = true
+                work_anim = true
+                draw_normal_anim = true
+            }
+            needs { groundwater = true }
+            planner_update_rule { unique_building = true }
         }
     }
 

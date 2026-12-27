@@ -13,35 +13,60 @@ function every(var list : int16_dcy; value : int) {
 
 struct House : BuildingBase {
     function house_config(var p : building_static_params) {
-        with (p) {
+        p {
             building_size = 1
             labor_category = LaborCategory.house
             info_sound = "Wavs/housing_r.wav"
-            flags.is_house = true
-            animations.minimap = Anim(pack = Pack.general, id = 148)
-        }
-        with (p.house_params().model) {
-            devolve_delay.every(2)
-            entertainment_juggler_divider.every(50)
-            entertainment_musician_divider.every(40)
-            entertainment_dancer_divider.every(30)
-            entertainment_senet_divider.every(25)
-            days_without_food_devolve_threshold.every(3)
+
+            flags { is_house = true }
+
+            animations {
+                Anim minimap { pack = Pack.general; id = 148 }
+            }
+
+            house_params {
+                model {
+                    devolve_delay.every(2)
+                    entertainment_juggler_divider.every(50)
+                    entertainment_musician_divider.every(40)
+                    entertainment_dancer_divider.every(30)
+                    entertainment_senet_divider.every(25)
+                    days_without_food_devolve_threshold.every(3)
+                }
+            }
         }
     }
 
     function plot_art(var p : building_static_params; id : int; first : int) {
-        p.animations.house = Anim(pack = Pack.general, id = id, offset = first)
-        with (p.house_params()) {
-            variants._1 = Anim(pack = Pack.general, id = id, offset = first)
-            variants._2 = Anim(pack = Pack.general, id = id, offset = first + 1)
-            variants_merged._1 = Anim(pack = Pack.general, id = id, offset = 4 + first / 2)
+        p {
+            animations {
+                Anim house { pack = Pack.general; id = id; offset = first }
+            }
+
+            house_params {
+                variants {
+                    Anim _1 { pack = Pack.general; id = id; offset = first }
+                    Anim _2 { pack = Pack.general; id = id; offset = first + 1 }
+                }
+                variants_merged {
+                    Anim _1 { pack = Pack.general; id = id; offset = 4 + first / 2 }
+                }
+            }
         }
     }
 
     function villa_art(var p : building_static_params; id : int; offset : int) {
-        p.animations.house = Anim(pack = Pack.general, id = id, offset = offset)
-        p.house_params().variants._1 = Anim(pack = Pack.general, id = id, offset = offset)
+        p {
+            animations {
+                Anim house { pack = Pack.general; id = id; offset = offset }
+            }
+
+            house_params {
+                variants {
+                    Anim _1 { pack = Pack.general; id = id; offset = offset }
+                }
+            }
+        }
     }
 
     function food_per_type() : int {

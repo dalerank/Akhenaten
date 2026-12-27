@@ -6,19 +6,28 @@ require palace
 struct VillagePalace : Palace {
     function config(var p : building_static_params) {
         self.palace_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 47)
-            animations.base = Anim(pack = Pack.general, id = 47)
-            animations.work = Anim(pos = int2(24, -20), pack = Pack.general, id = 47, offset = 1, max_frames = 5, duration = 5, can_reverse = true)
+        p {
             building_size = 4
-            cost.set(100, 200, 300, 400, 500)
-            desirability.value.set(8)
-            desirability.step.set(2)
-            desirability.step_size.set(-2)
-            desirability.radius.set(6)
-            laborers.set(20)
-            fire_risk.set(4)
-            damage_risk.set(1)
+            cost = (100, 200, 300, 400, 500)
+            laborers = 20
+            fire_risk = 4
+            damage_risk = 1
+
+            desirability { value = 8; step = 2; step_size = -2; radius = 6 }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 47 }
+                Anim base { pack = Pack.general; id = 47 }
+                Anim work {
+                    pos = (24, -20)
+                    pack = Pack.general
+                    id = 47
+                    offset = 1
+                    max_frames = 5
+                    duration = 5
+                    can_reverse = true
+                }
+            }
         }
     }
 }
@@ -27,19 +36,28 @@ struct VillagePalace : Palace {
 struct TownPalace : Palace {
     function config(var p : building_static_params) {
         self.palace_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 39)
-            animations.base = Anim(pack = Pack.general, id = 39)
-            animations.work = Anim(pos = int2(41, -11), pack = Pack.general, id = 39, offset = 1, max_frames = 5, duration = 5, can_reverse = true)
+        p {
             building_size = 5
-            cost.set(200, 300, 400, 500, 800)
-            desirability.value.set(8)
-            desirability.step.set(2)
-            desirability.step_size.set(-1)
-            desirability.radius.set(6)
-            laborers.set(30)
-            fire_risk.set(4)
-            damage_risk.set(1)
+            cost = (200, 300, 400, 500, 800)
+            laborers = 30
+            fire_risk = 4
+            damage_risk = 1
+
+            desirability { value = 8; step = 2; step_size = -1; radius = 6 }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 39 }
+                Anim base { pack = Pack.general; id = 39 }
+                Anim work {
+                    pos = (41, -11)
+                    pack = Pack.general
+                    id = 39
+                    offset = 1
+                    max_frames = 5
+                    duration = 5
+                    can_reverse = true
+                }
+            }
         }
     }
 }
@@ -48,19 +66,28 @@ struct TownPalace : Palace {
 struct CityPalace : Palace {
     function config(var p : building_static_params) {
         self.palace_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 18)
-            animations.base = Anim(pack = Pack.general, id = 18)
-            animations.work = Anim(pos = int2(49, -3), pack = Pack.general, id = 18, offset = 1, max_frames = 5, duration = 5, can_reverse = true)
+        p {
             building_size = 6
-            cost.set(300, 400, 500, 800, 1000)
-            desirability.value.set(24)
-            desirability.step.set(2)
-            desirability.step_size.set(-6)
-            desirability.radius.set(6)
-            laborers.set(30)
-            fire_risk.set(4)
-            damage_risk.set(1)
+            cost = (300, 400, 500, 800, 1000)
+            laborers = 30
+            fire_risk = 4
+            damage_risk = 1
+
+            desirability { value = 24; step = 2; step_size = -6; radius = 6 }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 18 }
+                Anim base { pack = Pack.general; id = 18 }
+                Anim work {
+                    pos = (49, -3)
+                    pack = Pack.general
+                    id = 18
+                    offset = 1
+                    max_frames = 5
+                    duration = 5
+                    can_reverse = true
+                }
+            }
         }
     }
 }
