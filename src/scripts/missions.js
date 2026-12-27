@@ -300,4 +300,3 @@ function mission_request_outcome(ev) {
 	return "ok"
 }
 
-import mission.m_029_sawu
