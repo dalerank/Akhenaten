@@ -150,28 +150,34 @@ struct FuneralWalker : ServiceWalker {
     d : FuneralData?
 
     function config(var p : figure_static_params) {
-        with (p) {
-            animations.walk = Anim(pack = Pack.spr_main, id = 116, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 117, max_frames = 8, loop = false)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.funeral_walker))
-            sounds.funeral_walker_ready = Sound(file = "funeral_walker_ready.wav", text = "#funeral_walker_ready")
-            sounds.funeral_walker_going_to_tomb = Sound(file = "funeral_walker_going_to_tomb.wav", text = "#funeral_walker_going_to_tomb")
-            sounds.funeral_walker_arrived = Sound(file = "funeral_walker_arrived.wav", text = "#funeral_walker_arrived")
-            sounds.funeral_walker_lost_path = Sound(file = "funeral_walker_lost_path.wav", text = "#funeral_walker_lost_path")
-            sounds.funeral_walker_disease_risk = Sound(file = "funeral_walker_disease_risk.wav", text = "#funeral_walker_disease_risk")
-            sounds.funeral_walker_no_food_in_city = Sound(file = "funeral_walker_no_food_in_city.wav", text = "#funeral_walker_no_food_in_city")
-            sounds.funeral_walker_city_have_no_army = Sound(file = "funeral_walker_city_have_no_army.wav", text = "#funeral_walker_city_have_no_army")
-            sounds.funeral_walker_need_workers = Sound(file = "funeral_walker_need_workers.wav", text = "#funeral_walker_need_workers")
-            sounds.funeral_walker_gods_are_angry = Sound(file = "funeral_walker_gods_are_angry.wav", text = "#funeral_walker_gods_are_angry")
-            sounds.funeral_walker_city_is_bad = Sound(file = "funeral_walker_city_is_bad.wav", text = "#funeral_walker_city_is_bad")
-            sounds.funeral_walker_much_unemployment = Sound(file = "funeral_walker_much_unemployment.wav", text = "#funeral_walker_much_unemployment")
-            sounds.funeral_walker_low_entertainment = Sound(file = "funeral_walker_low_entertainment.wav", text = "#funeral_walker_low_entertainment")
-            sounds.funeral_walker_city_is_good = Sound(file = "funeral_walker_city_is_good.wav", text = "#funeral_walker_city_is_good")
-            sounds.funeral_walker_city_is_amazing = Sound(file = "funeral_walker_city_is_amazing.wav", text = "#funeral_walker_city_is_amazing")
+        p {
             category = FigureCategory.citizen
             max_damage = 10
             terrain_usage = TerrainUsage.any
             can_cross_ferry = true
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 116; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 117; max_frames = 8; loop = false }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.funeral_walker) }
+            }
+
+            sounds {
+                Sound funeral_walker_ready { file = "funeral_walker_ready.wav"; text = "#funeral_walker_ready" }
+                Sound funeral_walker_going_to_tomb { file = "funeral_walker_going_to_tomb.wav"; text = "#funeral_walker_going_to_tomb" }
+                Sound funeral_walker_arrived { file = "funeral_walker_arrived.wav"; text = "#funeral_walker_arrived" }
+                Sound funeral_walker_lost_path { file = "funeral_walker_lost_path.wav"; text = "#funeral_walker_lost_path" }
+                Sound funeral_walker_disease_risk { file = "funeral_walker_disease_risk.wav"; text = "#funeral_walker_disease_risk" }
+                Sound funeral_walker_no_food_in_city { file = "funeral_walker_no_food_in_city.wav"; text = "#funeral_walker_no_food_in_city" }
+                Sound funeral_walker_city_have_no_army { file = "funeral_walker_city_have_no_army.wav"; text = "#funeral_walker_city_have_no_army" }
+                Sound funeral_walker_need_workers { file = "funeral_walker_need_workers.wav"; text = "#funeral_walker_need_workers" }
+                Sound funeral_walker_gods_are_angry { file = "funeral_walker_gods_are_angry.wav"; text = "#funeral_walker_gods_are_angry" }
+                Sound funeral_walker_city_is_bad { file = "funeral_walker_city_is_bad.wav"; text = "#funeral_walker_city_is_bad" }
+                Sound funeral_walker_much_unemployment { file = "funeral_walker_much_unemployment.wav"; text = "#funeral_walker_much_unemployment" }
+                Sound funeral_walker_low_entertainment { file = "funeral_walker_low_entertainment.wav"; text = "#funeral_walker_low_entertainment" }
+                Sound funeral_walker_city_is_good { file = "funeral_walker_city_is_good.wav"; text = "#funeral_walker_city_is_good" }
+                Sound funeral_walker_city_is_amazing { file = "funeral_walker_city_is_amazing.wav"; text = "#funeral_walker_city_is_amazing" }
+            }
         }
     }
 

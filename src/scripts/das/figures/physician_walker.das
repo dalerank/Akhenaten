@@ -14,27 +14,33 @@ let settings = Config()
 [figure(type=physician)]
 struct PhysicianWalker : HomeWalker {
     function config(var p : figure_static_params) {
-        with (p) {
+        p {
             overlay = Overlay.physician
-            animations.walk = Anim(pack = Pack.spr_main, id = 71, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 72, max_frames = 8, loop = false)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.physician))
-            sounds.doctor_plague_could_strike_us_dead = Sound(file = "doctor_e01.wav", text = "#doctor_plague_could_strike_us_dead")
-            sounds.doctor_concerned_about_plague = Sound(file = "doctor_g01.wav", text = "#doctor_concerned_about_plague")
-            sounds.doctor_no_food_in_city = Sound(file = "doctor_g02.wav", text = "#doctor_no_food_in_city")
-            sounds.doctor_defenses_weak = Sound(file = "doctor_g03.wav", text = "#doctor_defenses_are_weak")
-            sounds.doctor_need_more_workers = Sound(file = "doctor_g04.wav", text = "#doctor_need_more_workers")
-            sounds.doctor_gods_are_angry = Sound(file = "doctor_g05.wav", text = "#doctor_gods_are_angry")
-            sounds.doctor_reputation_is_low = Sound(file = "doctor_g06.wav", text = "#doctor_reputation_is_low")
-            sounds.doctor_unemployment_is_high = Sound(file = "doctor_g07.wav", text = "#doctor_unemployment_is_high")
-            sounds.doctor_low_entertainment = Sound(file = "doctor_g08.wav", text = "#doctor_low_entertainment")
-            sounds.doctor_city_is_ok = Sound(file = "doctor_g09.wav", text = "#doctor_city_is_ok")
-            sounds.doctor_city_is_the_best = Sound(file = "doctor_g10.wav", text = "#doctor_city_is_the_best")
             category = FigureCategory.citizen
             max_damage = 10
             terrain_usage = TerrainUsage.roads
             max_roam_length = 384
             permission = Permission.medicine
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 71; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 72; max_frames = 8; loop = false }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.physician) }
+            }
+
+            sounds {
+                Sound doctor_plague_could_strike_us_dead { file = "doctor_e01.wav"; text = "#doctor_plague_could_strike_us_dead" }
+                Sound doctor_concerned_about_plague { file = "doctor_g01.wav"; text = "#doctor_concerned_about_plague" }
+                Sound doctor_no_food_in_city { file = "doctor_g02.wav"; text = "#doctor_no_food_in_city" }
+                Sound doctor_defenses_weak { file = "doctor_g03.wav"; text = "#doctor_defenses_are_weak" }
+                Sound doctor_need_more_workers { file = "doctor_g04.wav"; text = "#doctor_need_more_workers" }
+                Sound doctor_gods_are_angry { file = "doctor_g05.wav"; text = "#doctor_gods_are_angry" }
+                Sound doctor_reputation_is_low { file = "doctor_g06.wav"; text = "#doctor_reputation_is_low" }
+                Sound doctor_unemployment_is_high { file = "doctor_g07.wav"; text = "#doctor_unemployment_is_high" }
+                Sound doctor_low_entertainment { file = "doctor_g08.wav"; text = "#doctor_low_entertainment" }
+                Sound doctor_city_is_ok { file = "doctor_g09.wav"; text = "#doctor_city_is_ok" }
+                Sound doctor_city_is_the_best { file = "doctor_g10.wav"; text = "#doctor_city_is_the_best" }
+            }
         }
     }
 

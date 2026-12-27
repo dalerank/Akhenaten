@@ -24,36 +24,42 @@ let chased_animals = fixed_array(
 [figure(type=constable)]
 struct ConstableWalker : LawWalker {
     function config(var p : figure_static_params) {
-        with (p) {
+        p {
             overlay = Overlay.crime
-            animations.walk = Anim(pack = Pack.spr_main, id = 20, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 21, max_frames = 8, loop = false)
-            animations.attack = Anim(pack = Pack.spr_main, id = 22, max_frames = 6)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.constable))
-            sounds.policeman_low_crime_level = Sound(file = "police_e01.WAV", text = "#policeman_low_crime_level")
-            sounds.policeman_usual_crime_level = Sound(file = "police_e02.WAV", text = "#policeman_usual_crime_level")
-            sounds.policeman_very_low_crime_level = Sound(file = "police_e03.WAV", text = "#policeman_very_low_crime_level")
-            sounds.policeman_iam_too_busy_that_talk = Sound(file = "police_e04.WAV", text = "#policeman_iam_too_busy_that_talk")
-            sounds.policeman_i_hope_my_work_is_need = Sound(file = "police_e05.WAV", text = "#policeman_i_hope_my_work_is_need")
-            sounds.policeman_city_not_safety = Sound(file = "police_e06.WAV", text = "#policeman_city_not_safety")
-            sounds.policeman_need_workers = Sound(file = "police_e07.WAV", text = "#policeman_need_workers")
-            sounds.policeman_enemies_are_coming = Sound(file = "police_e08.WAV", text = "#policeman_enemies_are_coming")
-            sounds.policeman_desease_can_start_at_any_moment = Sound(file = "police_g01.WAV", text = "#policeman_desease_can_start_at_any_moment")
-            sounds.policeman_no_food_in_city = Sound(file = "police_g02.WAV", text = "#policeman_no_food_in_city")
-            sounds.policeman_no_army = Sound(file = "police_g03.WAV", text = "#policeman_no_army")
-            sounds.policeman_need_more_workers = Sound(file = "police_g04.WAV", text = "#policeman_need_more_workers")
-            sounds.policeman_gods_are_angry = Sound(file = "police_g05.WAV", text = "#policeman_gods_are_angry")
-            sounds.policeman_no_army_2 = Sound(file = "police_g06.wav", text = "#policeman_no_army_2")
-            sounds.policeman_much_unemployments = Sound(file = "police_g07.WAV", text = "#policeman_much_unemployments")
-            sounds.policeman_low_entertainment = Sound(file = "police_g08.WAV", text = "#policeman_low_entertainment")
-            sounds.policeman_city_is_good = Sound(file = "police_g09.WAV", text = "#policeman_city_is_good")
-            sounds.policeman_city_is_amazing = Sound(file = "police_g10.WAV", text = "#policeman_city_is_amazing")
             category = FigureCategory.armed
             max_damage = 20
             attack_value = 5
             defense_value = 0
             terrain_usage = TerrainUsage.roads
             max_roam_length = 640
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 20; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 21; max_frames = 8; loop = false }
+                Anim attack { pack = Pack.spr_main; id = 22; max_frames = 6 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.constable) }
+            }
+
+            sounds {
+                Sound policeman_low_crime_level { file = "police_e01.WAV"; text = "#policeman_low_crime_level" }
+                Sound policeman_usual_crime_level { file = "police_e02.WAV"; text = "#policeman_usual_crime_level" }
+                Sound policeman_very_low_crime_level { file = "police_e03.WAV"; text = "#policeman_very_low_crime_level" }
+                Sound policeman_iam_too_busy_that_talk { file = "police_e04.WAV"; text = "#policeman_iam_too_busy_that_talk" }
+                Sound policeman_i_hope_my_work_is_need { file = "police_e05.WAV"; text = "#policeman_i_hope_my_work_is_need" }
+                Sound policeman_city_not_safety { file = "police_e06.WAV"; text = "#policeman_city_not_safety" }
+                Sound policeman_need_workers { file = "police_e07.WAV"; text = "#policeman_need_workers" }
+                Sound policeman_enemies_are_coming { file = "police_e08.WAV"; text = "#policeman_enemies_are_coming" }
+                Sound policeman_desease_can_start_at_any_moment { file = "police_g01.WAV"; text = "#policeman_desease_can_start_at_any_moment" }
+                Sound policeman_no_food_in_city { file = "police_g02.WAV"; text = "#policeman_no_food_in_city" }
+                Sound policeman_no_army { file = "police_g03.WAV"; text = "#policeman_no_army" }
+                Sound policeman_need_more_workers { file = "police_g04.WAV"; text = "#policeman_need_more_workers" }
+                Sound policeman_gods_are_angry { file = "police_g05.WAV"; text = "#policeman_gods_are_angry" }
+                Sound policeman_no_army_2 { file = "police_g06.wav"; text = "#policeman_no_army_2" }
+                Sound policeman_much_unemployments { file = "police_g07.WAV"; text = "#policeman_much_unemployments" }
+                Sound policeman_low_entertainment { file = "police_g08.WAV"; text = "#policeman_low_entertainment" }
+                Sound policeman_city_is_good { file = "police_g09.WAV"; text = "#policeman_city_is_good" }
+                Sound policeman_city_is_amazing { file = "police_g10.WAV"; text = "#policeman_city_is_amazing" }
+            }
         }
     }
 

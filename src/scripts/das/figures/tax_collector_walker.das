@@ -23,29 +23,35 @@ struct TaxCollectorWalker : BuildingWalker {
     d : TaxCollectorData?
 
     function config(var p : figure_static_params) {
-        with (p) {
+        p {
             overlay = Overlay.tax_income
-            animations.walk = Anim(pack = Pack.spr_main, id = 41, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 42, max_frames = 8, loop = false)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.tax_collector))
-            sounds.taxman_need_more_tax_collectors = Sound(file = "taxman_e01.wav", text = "#taxman_need_more_tax_collectors")
-            sounds.taxman_high_taxes = Sound(file = "taxman_e02.wav", text = "#taxman_high_taxes")
-            sounds.taxman_much_pooh_houses = Sound(file = "taxman_e03.wav", text = "#taxman_much_pooh_houses")
-            sounds.taxman_desease_can_start_at_any_moment = Sound(file = "taxman_g01.wav", text = "#taxman_desease_can_start_at_any_moment")
-            sounds.taxman_no_food_in_city = Sound(file = "taxman_g02.wav", text = "#taxman_no_food_in_city")
-            sounds.taxman_city_have_no_army = Sound(file = "taxman_g03.wav", text = "#taxman_city_have_no_army")
-            sounds.taxman_need_workers = Sound(file = "taxman_g04.wav", text = "#taxman_need_workers")
-            sounds.taxman_gods_are_angry = Sound(file = "taxman_g05.wav", text = "#taxman_gods_are_angry")
-            sounds.taxman_city_is_bad = Sound(file = "taxman_g06.wav", text = "#taxman_city_is_bad")
-            sounds.taxman_much_unemployments = Sound(file = "taxman_g07.wav", text = "#taxman_much_unemployments")
-            sounds.taxman_low_entertainment = Sound(file = "taxman_g08.wav", text = "#taxman_low_entertainment")
-            sounds.taxman_city_is_good = Sound(file = "taxman_g09.wav", text = "#taxman_city_is_good")
-            sounds.taxman_city_is_amazing = Sound(file = "taxman_g10.wav", text = "#taxman_city_is_amazing")
             category = FigureCategory.citizen
             max_damage = 20
             terrain_usage = TerrainUsage.roads
             max_roam_length = 512
             permission = Permission.tax_collector
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 41; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 42; max_frames = 8; loop = false }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.tax_collector) }
+            }
+
+            sounds {
+                Sound taxman_need_more_tax_collectors { file = "taxman_e01.wav"; text = "#taxman_need_more_tax_collectors" }
+                Sound taxman_high_taxes { file = "taxman_e02.wav"; text = "#taxman_high_taxes" }
+                Sound taxman_much_pooh_houses { file = "taxman_e03.wav"; text = "#taxman_much_pooh_houses" }
+                Sound taxman_desease_can_start_at_any_moment { file = "taxman_g01.wav"; text = "#taxman_desease_can_start_at_any_moment" }
+                Sound taxman_no_food_in_city { file = "taxman_g02.wav"; text = "#taxman_no_food_in_city" }
+                Sound taxman_city_have_no_army { file = "taxman_g03.wav"; text = "#taxman_city_have_no_army" }
+                Sound taxman_need_workers { file = "taxman_g04.wav"; text = "#taxman_need_workers" }
+                Sound taxman_gods_are_angry { file = "taxman_g05.wav"; text = "#taxman_gods_are_angry" }
+                Sound taxman_city_is_bad { file = "taxman_g06.wav"; text = "#taxman_city_is_bad" }
+                Sound taxman_much_unemployments { file = "taxman_g07.wav"; text = "#taxman_much_unemployments" }
+                Sound taxman_low_entertainment { file = "taxman_g08.wav"; text = "#taxman_low_entertainment" }
+                Sound taxman_city_is_good { file = "taxman_g09.wav"; text = "#taxman_city_is_good" }
+                Sound taxman_city_is_amazing { file = "taxman_g10.wav"; text = "#taxman_city_is_amazing" }
+            }
         }
     }
 

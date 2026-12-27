@@ -13,21 +13,8 @@ let settings = Config()
 [figure(type=zookeeper)]
 struct ZookeeperWalker : BuildingWalker {
     function config(var p : figure_static_params) {
-        with (p) {
+        p {
             overlay = Overlay.zoo
-            animations.walk = Anim(pack = Pack.expansion_spr, id = 20, max_frames = 12)
-            animations.death = Anim(pack = Pack.expansion_spr, id = 21, max_frames = 8, loop = false)
-            animations.big_image = Anim(pack = Pack.expansion, id = 1)
-            sounds.zookeeper_danger_of_plague = Sound(file = "zookeeper_e01.wav", text = "#zookeeper_danger_of_plague")
-            sounds.zookeeper_no_food_in_city = Sound(file = "zookeeper_e02.wav", text = "#zookeeper_no_food_in_city")
-            sounds.zookeeper_defenses_are_weak = Sound(file = "zookeeper_e03.wav", text = "#zookeeper_defenses_are_weak")
-            sounds.zookeeper_need_more_workers = Sound(file = "zookeeper_e04.wav", text = "#zookeeper_need_more_workers")
-            sounds.zookeeper_gods_are_angry = Sound(file = "zookeeper_e05.wav", text = "#zookeeper_gods_are_angry")
-            sounds.zookeeper_reputation_is_low = Sound(file = "zookeeper_e06.wav", text = "#zookeeper_reputation_is_low")
-            sounds.zookeeper_high_unemployment = Sound(file = "zookeeper_e07.wav", text = "#zookeeper_high_unemployment")
-            sounds.zookeeper_low_entertainment = Sound(file = "zookeeper_e08.wav", text = "#zookeeper_low_entertainment")
-            sounds.zookeeper_city_is_ok = Sound(file = "zookeeper_e09.wav", text = "#zookeeper_city_is_ok")
-            sounds.zookeeper_city_is_amazing = Sound(file = "zookeeper_e10.wav", text = "#zookeeper_city_is_amazing")
             category = FigureCategory.armed
             max_damage = 50
             attack_value = 5
@@ -39,6 +26,25 @@ struct ZookeeperWalker : BuildingWalker {
             boards_ferry = true
             ferry_wait_action = int(EntertainerAction.wait_for_ferry)
             ferry_ride_action = int(EntertainerAction.on_ferry)
+
+            animations {
+                Anim walk { pack = Pack.expansion_spr; id = 20; max_frames = 12 }
+                Anim death { pack = Pack.expansion_spr; id = 21; max_frames = 8; loop = false }
+                Anim big_image { pack = Pack.expansion; id = 1 }
+            }
+
+            sounds {
+                Sound zookeeper_danger_of_plague { file = "zookeeper_e01.wav"; text = "#zookeeper_danger_of_plague" }
+                Sound zookeeper_no_food_in_city { file = "zookeeper_e02.wav"; text = "#zookeeper_no_food_in_city" }
+                Sound zookeeper_defenses_are_weak { file = "zookeeper_e03.wav"; text = "#zookeeper_defenses_are_weak" }
+                Sound zookeeper_need_more_workers { file = "zookeeper_e04.wav"; text = "#zookeeper_need_more_workers" }
+                Sound zookeeper_gods_are_angry { file = "zookeeper_e05.wav"; text = "#zookeeper_gods_are_angry" }
+                Sound zookeeper_reputation_is_low { file = "zookeeper_e06.wav"; text = "#zookeeper_reputation_is_low" }
+                Sound zookeeper_high_unemployment { file = "zookeeper_e07.wav"; text = "#zookeeper_high_unemployment" }
+                Sound zookeeper_low_entertainment { file = "zookeeper_e08.wav"; text = "#zookeeper_low_entertainment" }
+                Sound zookeeper_city_is_ok { file = "zookeeper_e09.wav"; text = "#zookeeper_city_is_ok" }
+                Sound zookeeper_city_is_amazing { file = "zookeeper_e10.wav"; text = "#zookeeper_city_is_amazing" }
+            }
         }
     }
 

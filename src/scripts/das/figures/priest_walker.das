@@ -64,15 +64,18 @@ function add_line(var sounds : figure_sounds_t; name, key, file : string) {
 
 function add_cult(var p : figure_priest_static_params; cult : Cult) {
     var priest & = unsafe(p.add_god("figure_priest_{cult.name}"))
-    with (priest) {
+    priest {
         god = cult.god
-        temples.push(cult.temple)
-        temples.push(cult.temple_complex)
+        temples = [cult.temple, cult.temple_complex]
         overlay = cult.overlay
-        animations.walk = Anim(pack = Pack.spr_main, id = cult.walk_id, max_frames = 12)
-        animations.death = Anim(pack = Pack.spr_main, id = cult.walk_id + 1, loop = false)
+
+        animations {
+            Anim walk { pack = Pack.spr_main; id = cult.walk_id; max_frames = 12 }
+            Anim death { pack = Pack.spr_main; id = cult.walk_id + 1; loop = false }
+        }
+
         for (line in priest_lines) {
-            sounds.add_line(cult.name, line.key, line_file(cult, line))
+            priest.sounds.add_line(cult.name, line.key, line_file(cult, line))
         }
     }
 }
@@ -80,14 +83,17 @@ function add_cult(var p : figure_priest_static_params; cult : Cult) {
 [figure(type=priest)]
 struct PriestWalker : HomeWalker {
     function config(var p : figure_priest_static_params) {
-        with (p) {
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.priest))
+        p {
             category = FigureCategory.citizen
             max_damage = 10
             terrain_usage = TerrainUsage.roads
             max_roam_length = 384
             permission = Permission.priest
             record_path = true
+
+            animations {
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.priest) }
+            }
         }
         for (cult in cults) {
             p.add_cult(cult)

@@ -13,27 +13,33 @@ let settings = Config()
 [figure(type=librarian)]
 struct LibrarianWalker : ServiceWalker {
     function config(var p : figure_static_params) {
-        with (p) {
+        p {
             overlay = Overlay.library
-            animations.walk = Anim(pack = Pack.spr_main, id = 57, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 58, max_frames = 8, loop = false)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.librarian))
-            sounds.library_read_about_festivals = Sound(file = "library_e01.wav", text = "#library_read_about_festivals")
-            sounds.library_people_are_sick = Sound(file = "library_g01.wav", text = "#library_people_are_sick")
-            sounds.library_no_food_in_city = Sound(file = "library_g02.wav", text = "#library_no_food_in_city")
-            sounds.library_defenses_are_weak = Sound(file = "library_g03.wav", text = "#library_defenses_are_weak")
-            sounds.library_need_more_workers = Sound(file = "library_g04.wav", text = "#library_need_more_workers")
-            sounds.library_gods_are_angry = Sound(file = "library_g05.wav", text = "#library_gods_are_angry")
-            sounds.library_reputation_is_low = Sound(file = "library_g06.wav", text = "#library_reputation_is_low")
-            sounds.library_high_unemployment = Sound(file = "library_g07.wav", text = "#library_high_unemployment")
-            sounds.library_low_entertainment = Sound(file = "library_g08.wav", text = "#library_low_entertainment")
-            sounds.library_city_is_ok = Sound(file = "library_g09.wav", text = "#library_city_is_ok")
-            sounds.library_city_is_amazing = Sound(file = "library_g10.wav", text = "#library_city_is_amazing")
             category = FigureCategory.citizen
             max_damage = 10
             terrain_usage = TerrainUsage.roads
             max_roam_length = 384
             permission = Permission.education
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 57; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 58; max_frames = 8; loop = false }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.librarian) }
+            }
+
+            sounds {
+                Sound library_read_about_festivals { file = "library_e01.wav"; text = "#library_read_about_festivals" }
+                Sound library_people_are_sick { file = "library_g01.wav"; text = "#library_people_are_sick" }
+                Sound library_no_food_in_city { file = "library_g02.wav"; text = "#library_no_food_in_city" }
+                Sound library_defenses_are_weak { file = "library_g03.wav"; text = "#library_defenses_are_weak" }
+                Sound library_need_more_workers { file = "library_g04.wav"; text = "#library_need_more_workers" }
+                Sound library_gods_are_angry { file = "library_g05.wav"; text = "#library_gods_are_angry" }
+                Sound library_reputation_is_low { file = "library_g06.wav"; text = "#library_reputation_is_low" }
+                Sound library_high_unemployment { file = "library_g07.wav"; text = "#library_high_unemployment" }
+                Sound library_low_entertainment { file = "library_g08.wav"; text = "#library_low_entertainment" }
+                Sound library_city_is_ok { file = "library_g09.wav"; text = "#library_city_is_ok" }
+                Sound library_city_is_amazing { file = "library_g10.wav"; text = "#library_city_is_amazing" }
+            }
         }
     }
 

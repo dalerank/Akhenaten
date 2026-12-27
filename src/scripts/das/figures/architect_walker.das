@@ -25,31 +25,37 @@ let settings = Config()
 [figure(type=architect)]
 struct ArchitectWalker : BuildingWalker {
     function config(var p : figure_static_params) {
-        with (p) {
+        p {
             overlay = Overlay.damage
-            animations.walk = Anim(pack = Pack.spr_main, id = 4, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 5, max_frames = 8, loop = false)
-            animations.work_ground = Anim(pack = Pack.spr_main, id = 49, max_frames = 6)
-            animations.work_stand = Anim(pack = Pack.spr_main, id = 50, max_frames = 6)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.architect))
-            sounds.engineer_extreme_damage_level = Sound(file = "engineer_e01.wav", text = "#engineer_extreme_damage_level")
-            sounds.engineer_i_am_works = Sound(file = "engineer_e02.wav", text = "#engineer_i_am_works")
-            sounds.engineer_high_damage_level = Sound(file = "engineer_g01.wav", text = "#engineer_high_damage_level")
-            sounds.engineer_no_food_in_city = Sound(file = "engineer_g02.wav", text = "#engineer_no_food_in_city")
-            sounds.engineer_city_not_safety = Sound(file = "engineer_g03.wav", text = "#engineer_city_not_safety")
-            sounds.engineer_need_more_workers = Sound(file = "engineer_g04.wav", text = "#engineer_need_more_workers")
-            sounds.engineer_gods_are_angry = Sound(file = "engineer_g05.wav", text = "#engineer_gods_are_angry")
-            sounds.engineer_city_has_bad_reputation = Sound(file = "engineer_g06.wav", text = "#engineer_city_has_bad_reputation")
-            sounds.engineer_city_is_good = Sound(file = "engineer_g07.wav", text = "#engineer_city_is_good")
-            sounds.engineer_low_entertainment = Sound(file = "engineer_g08.wav", text = "#engineer_low_entertainment")
-            sounds.engineer_city_is_bad = Sound(file = "engineer_g09.wav", text = "#engineer_city_is_bad")
-            sounds.engineer_city_is_amazing = Sound(file = "engineer_g10.wav", text = "#engineer_city_is_amazing")
             category = FigureCategory.citizen
             max_damage = 20
             terrain_usage = TerrainUsage.roads
             max_roam_length = 640
             permission = Permission.maintenance
             record_path = true
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 4; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 5; max_frames = 8; loop = false }
+                Anim work_ground { pack = Pack.spr_main; id = 49; max_frames = 6 }
+                Anim work_stand { pack = Pack.spr_main; id = 50; max_frames = 6 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.architect) }
+            }
+
+            sounds {
+                Sound engineer_extreme_damage_level { file = "engineer_e01.wav"; text = "#engineer_extreme_damage_level" }
+                Sound engineer_i_am_works { file = "engineer_e02.wav"; text = "#engineer_i_am_works" }
+                Sound engineer_high_damage_level { file = "engineer_g01.wav"; text = "#engineer_high_damage_level" }
+                Sound engineer_no_food_in_city { file = "engineer_g02.wav"; text = "#engineer_no_food_in_city" }
+                Sound engineer_city_not_safety { file = "engineer_g03.wav"; text = "#engineer_city_not_safety" }
+                Sound engineer_need_more_workers { file = "engineer_g04.wav"; text = "#engineer_need_more_workers" }
+                Sound engineer_gods_are_angry { file = "engineer_g05.wav"; text = "#engineer_gods_are_angry" }
+                Sound engineer_city_has_bad_reputation { file = "engineer_g06.wav"; text = "#engineer_city_has_bad_reputation" }
+                Sound engineer_city_is_good { file = "engineer_g07.wav"; text = "#engineer_city_is_good" }
+                Sound engineer_low_entertainment { file = "engineer_g08.wav"; text = "#engineer_low_entertainment" }
+                Sound engineer_city_is_bad { file = "engineer_g09.wav"; text = "#engineer_city_is_bad" }
+                Sound engineer_city_is_amazing { file = "engineer_g10.wav"; text = "#engineer_city_is_amazing" }
+            }
         }
     }
 
@@ -258,7 +264,7 @@ struct ArchitectWalker : BuildingWalker {
 
 [config_table]
 function city_architect_coverage(var t : architect_coverage_config_t) {
-    with (t) {
+    t {
         full_value = 255
         daily_decay = 1
         covered_from = 155

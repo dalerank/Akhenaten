@@ -15,25 +15,31 @@ let toothache = Toothache()
 [figure(type=dentist)]
 struct DentistWalker : HomeWalker {
     function config(var p : figure_static_params) {
-        with (p) {
-            animations.walk = Anim(pack = Pack.spr_main, id = 182, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 183, max_frames = 8, loop = false)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.dentist))
-            sounds.dentist_concerned_about_plague = Sound(file = "dentist_g01.wav", text = "#dentist_concerned_about_plague")
-            sounds.dentist_no_food_in_city = Sound(file = "dentist_g02.wav", text = "#dentist_no_food_in_city")
-            sounds.dentist_defenses_weak = Sound(file = "dentist_g03.wav", text = "#dentist_defenses_are_weak")
-            sounds.dentist_need_more_workers = Sound(file = "dentist_g04.wav", text = "#dentist_need_more_workers")
-            sounds.dentist_gods_are_angry = Sound(file = "dentist_g05.wav", text = "#dentist_gods_are_angry")
-            sounds.dentist_reputation_is_low = Sound(file = "dentist_g06.wav", text = "#dentist_reputation_is_low")
-            sounds.dentist_unemployment_is_high = Sound(file = "dentist_g07.wav", text = "#dentist_much_unemployments")
-            sounds.dentist_low_entertainment = Sound(file = "dentist_g08.wav", text = "#dentist_low_entertainment")
-            sounds.dentist_city_is_ok = Sound(file = "dentist_g09.wav", text = "#dentist_city_is_ok")
-            sounds.dentist_city_is_the_best = Sound(file = "dentist_g10.wav", text = "#dentist_city_is_amazing")
+        p {
             category = FigureCategory.citizen
             max_damage = 10
             terrain_usage = TerrainUsage.roads
             max_roam_length = 384
             permission = Permission.medicine
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 182; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 183; max_frames = 8; loop = false }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.dentist) }
+            }
+
+            sounds {
+                Sound dentist_concerned_about_plague { file = "dentist_g01.wav"; text = "#dentist_concerned_about_plague" }
+                Sound dentist_no_food_in_city { file = "dentist_g02.wav"; text = "#dentist_no_food_in_city" }
+                Sound dentist_defenses_weak { file = "dentist_g03.wav"; text = "#dentist_defenses_are_weak" }
+                Sound dentist_need_more_workers { file = "dentist_g04.wav"; text = "#dentist_need_more_workers" }
+                Sound dentist_gods_are_angry { file = "dentist_g05.wav"; text = "#dentist_gods_are_angry" }
+                Sound dentist_reputation_is_low { file = "dentist_g06.wav"; text = "#dentist_reputation_is_low" }
+                Sound dentist_unemployment_is_high { file = "dentist_g07.wav"; text = "#dentist_much_unemployments" }
+                Sound dentist_low_entertainment { file = "dentist_g08.wav"; text = "#dentist_low_entertainment" }
+                Sound dentist_city_is_ok { file = "dentist_g09.wav"; text = "#dentist_city_is_ok" }
+                Sound dentist_city_is_the_best { file = "dentist_g10.wav"; text = "#dentist_city_is_amazing" }
+            }
         }
     }
 

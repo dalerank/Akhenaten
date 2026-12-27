@@ -14,24 +14,30 @@ let settings = Config()
 [figure(type=water_carrier)]
 struct WaterCarrierWalker : HomeWalker {
     function config(var p : figure_static_params) {
-        with (p) {
+        p {
             overlay = Overlay.water
-            animations.walk = Anim(pack = Pack.spr_main, id = 59, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 60, max_frames = 8, loop = false)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.water_carrier))
-            sounds.water_desease_can_start_at_any_moment = Sound(file = "water_g01.wav", text = "#water_desease_can_start_at_any_moment")
-            sounds.water_no_food_in_city = Sound(file = "water_g02.wav", text = "#water_no_food_in_city")
-            sounds.water_city_have_no_army = Sound(file = "water_g03.wav", text = "#water_city_have_no_army")
-            sounds.water_need_workers = Sound(file = "water_g04.wav", text = "#water_need_workers")
-            sounds.water_gods_are_angry = Sound(file = "water_g05.wav", text = "#water_gods_are_angry")
-            sounds.water_city_is_bad = Sound(file = "water_g06.wav", text = "#water_city_is_bad")
-            sounds.water_much_unemployments = Sound(file = "water_g07.wav", text = "#water_much_unemployments")
-            sounds.water_low_entertainment = Sound(file = "water_g08.wav", text = "#water_low_entertainment")
-            sounds.water_city_is_good = Sound(file = "water_g09.wav", text = "#water_city_is_good")
-            sounds.water_city_is_amazing = Sound(file = "water_g10.wav", text = "#water_city_is_amazing")
             terrain_usage = TerrainUsage.roads
             max_roam_length = 640
             record_path = true
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 59; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 60; max_frames = 8; loop = false }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.water_carrier) }
+            }
+
+            sounds {
+                Sound water_desease_can_start_at_any_moment { file = "water_g01.wav"; text = "#water_desease_can_start_at_any_moment" }
+                Sound water_no_food_in_city { file = "water_g02.wav"; text = "#water_no_food_in_city" }
+                Sound water_city_have_no_army { file = "water_g03.wav"; text = "#water_city_have_no_army" }
+                Sound water_need_workers { file = "water_g04.wav"; text = "#water_need_workers" }
+                Sound water_gods_are_angry { file = "water_g05.wav"; text = "#water_gods_are_angry" }
+                Sound water_city_is_bad { file = "water_g06.wav"; text = "#water_city_is_bad" }
+                Sound water_much_unemployments { file = "water_g07.wav"; text = "#water_much_unemployments" }
+                Sound water_low_entertainment { file = "water_g08.wav"; text = "#water_low_entertainment" }
+                Sound water_city_is_good { file = "water_g09.wav"; text = "#water_city_is_good" }
+                Sound water_city_is_amazing { file = "water_g10.wav"; text = "#water_city_is_amazing" }
+            }
         }
     }
 

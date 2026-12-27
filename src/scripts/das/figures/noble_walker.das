@@ -7,26 +7,32 @@ require figure_config
 [figure(type=nobles)]
 struct NobleWalker : ServiceWalker {
     function config(var p : figure_static_params) {
-        with (p) {
-            animations.walk = Anim(pack = Pack.spr_main, id = 45, max_frames = 12)
-            animations.cart = Anim(pack = Pack.spr_main, id = 52, max_frames = 1)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.nobles))
-            sounds.noble_taking_a_stroll = Sound(file = "noble_taking_a_stroll.wav", text = "#noble_taking_a_stroll")
-            sounds.noble_returning_home = Sound(file = "noble_returning_home.wav", text = "#noble_returning_home")
-            sounds.noble_disease_risk = Sound(file = "noble_disease_risk.wav", text = "#noble_disease_risk")
-            sounds.noble_no_food_in_city = Sound(file = "noble_no_food_in_city.wav", text = "#noble_no_food_in_city")
-            sounds.noble_city_have_no_army = Sound(file = "noble_city_have_no_army.wav", text = "#noble_city_have_no_army")
-            sounds.noble_need_workers = Sound(file = "hunter_ostrich_need_workers.wav", text = "#hunter_ostrich_need_workers")
-            sounds.noble_gods_are_angry = Sound(file = "noble_gods_are_angry.wav", text = "#noble_gods_are_angry")
-            sounds.noble_city_is_bad = Sound(file = "hunter_ostrich_city_is_bad.wav", text = "#hunter_ostrich_city_is_bad")
-            sounds.noble_much_unemployment = Sound(file = "hunter_ostrich_much_unemployment.wav", text = "#hunter_ostrich_much_unemployment")
-            sounds.noble_low_entertainment = Sound(file = "noble_low_entertainment.wav", text = "#noble_low_entertainment")
-            sounds.noble_city_is_good = Sound(file = "noble_city_is_good.wav", text = "#noble_city_is_good")
-            sounds.noble_city_is_amazing = Sound(file = "noble_city_is_amazing.wav", text = "#noble_city_is_amazing")
+        p {
             category = FigureCategory.citizen
             max_damage = 10
             max_roam_length = 128
             terrain_usage = TerrainUsage.roads
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 45; max_frames = 12 }
+                Anim cart { pack = Pack.spr_main; id = 52; max_frames = 1 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.nobles) }
+            }
+
+            sounds {
+                Sound noble_taking_a_stroll { file = "noble_taking_a_stroll.wav"; text = "#noble_taking_a_stroll" }
+                Sound noble_returning_home { file = "noble_returning_home.wav"; text = "#noble_returning_home" }
+                Sound noble_disease_risk { file = "noble_disease_risk.wav"; text = "#noble_disease_risk" }
+                Sound noble_no_food_in_city { file = "noble_no_food_in_city.wav"; text = "#noble_no_food_in_city" }
+                Sound noble_city_have_no_army { file = "noble_city_have_no_army.wav"; text = "#noble_city_have_no_army" }
+                Sound noble_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound noble_gods_are_angry { file = "noble_gods_are_angry.wav"; text = "#noble_gods_are_angry" }
+                Sound noble_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
+                Sound noble_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound noble_low_entertainment { file = "noble_low_entertainment.wav"; text = "#noble_low_entertainment" }
+                Sound noble_city_is_good { file = "noble_city_is_good.wav"; text = "#noble_city_is_good" }
+                Sound noble_city_is_amazing { file = "noble_city_is_amazing.wav"; text = "#noble_city_is_amazing" }
+            }
         }
     }
 

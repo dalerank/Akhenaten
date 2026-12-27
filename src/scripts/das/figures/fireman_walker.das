@@ -25,31 +25,37 @@ struct FiremanWalker : HomeWalker {
     d : FiremanData?
 
     function config(var p : figure_static_params) {
-        with (p) {
+        p {
             overlay = Overlay.fire
-            animations.walk = Anim(pack = Pack.spr_main, id = 6, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 7, max_frames = 8, loop = false)
-            animations.fight_fire = Anim(pack = Pack.spr_main, id = 8, max_frames = 36)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.fireman))
-            sounds.fireman_fighting_fire = Sound(file = "fireman_e01.wav", text = "#fireman_fighting_fire")
-            sounds.fireman_going_to_fire = Sound(file = "fireman_e02.wav", text = "#fireman_going_to_fire")
-            sounds.fireman_fighting_fire_also = Sound(file = "fireman_e03.wav", text = "#fireman_fighting_fire_also")
-            sounds.fireman_desease_can_start_at_any_moment = Sound(file = "fireman_g01.wav", text = "#fireman_desease_can_start_at_any_moment")
-            sounds.fireman_no_food_in_city = Sound(file = "fireman_g02.wav", text = "#fireman_no_food_in_city")
-            sounds.fireman_city_not_safety_workers_leaving = Sound(file = "fireman_g03.wav", text = "#fireman_city_not_safety_workers_leaving")
-            sounds.fireman_need_workers = Sound(file = "fireman_g04.wav", text = "#fireman_need_workers")
-            sounds.fireman_gods_are_angry = Sound(file = "fireman_g05.wav", text = "#fireman_gods_are_angry")
-            sounds.fireman_hight_fire_level = Sound(file = "fireman_g06.wav", text = "#fireman_hight_fire_level")
-            sounds.fireman_need_more_workers = Sound(file = "fireman_g07.wav", text = "#fireman_need_more_workers")
-            sounds.fireman_low_entertainment = Sound(file = "fireman_g08.wav", text = "#fireman_low_entertainment")
-            sounds.fireman_gods_are_pleasures = Sound(file = "fireman_g09.wav", text = "#fireman_gods_are_pleasures")
-            sounds.fireman_city_is_amazing = Sound(file = "fireman_g10.wav", text = "#fireman_city_is_amazing")
             category = FigureCategory.citizen
             max_damage = 20
             terrain_usage = TerrainUsage.animal
             max_roam_length = 640
             permission = Permission.maintenance
             record_path = true
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 6; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 7; max_frames = 8; loop = false }
+                Anim fight_fire { pack = Pack.spr_main; id = 8; max_frames = 36 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.fireman) }
+            }
+
+            sounds {
+                Sound fireman_fighting_fire { file = "fireman_e01.wav"; text = "#fireman_fighting_fire" }
+                Sound fireman_going_to_fire { file = "fireman_e02.wav"; text = "#fireman_going_to_fire" }
+                Sound fireman_fighting_fire_also { file = "fireman_e03.wav"; text = "#fireman_fighting_fire_also" }
+                Sound fireman_desease_can_start_at_any_moment { file = "fireman_g01.wav"; text = "#fireman_desease_can_start_at_any_moment" }
+                Sound fireman_no_food_in_city { file = "fireman_g02.wav"; text = "#fireman_no_food_in_city" }
+                Sound fireman_city_not_safety_workers_leaving { file = "fireman_g03.wav"; text = "#fireman_city_not_safety_workers_leaving" }
+                Sound fireman_need_workers { file = "fireman_g04.wav"; text = "#fireman_need_workers" }
+                Sound fireman_gods_are_angry { file = "fireman_g05.wav"; text = "#fireman_gods_are_angry" }
+                Sound fireman_hight_fire_level { file = "fireman_g06.wav"; text = "#fireman_hight_fire_level" }
+                Sound fireman_need_more_workers { file = "fireman_g07.wav"; text = "#fireman_need_more_workers" }
+                Sound fireman_low_entertainment { file = "fireman_g08.wav"; text = "#fireman_low_entertainment" }
+                Sound fireman_gods_are_pleasures { file = "fireman_g09.wav"; text = "#fireman_gods_are_pleasures" }
+                Sound fireman_city_is_amazing { file = "fireman_g10.wav"; text = "#fireman_city_is_amazing" }
+            }
         }
     }
 

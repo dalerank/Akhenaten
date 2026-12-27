@@ -19,25 +19,31 @@ let settings = Config()
 [figure(type=governor)]
 struct GovernorWalker : ServiceWalker {
     function config(var p : figure_static_params) {
-        with (p) {
-            animations.walk = Anim(pack = Pack.spr_main, id = 189, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 190, max_frames = 8, loop = false)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.governor))
-            sounds.governor_city_left_much_nobles = Sound(file = "governor_e01.wav", text = "#governor_city_left_much_nobles")
-            sounds.governor_festival_was_near = Sound(file = "governor_e02.wav", text = "#governor_festival_was_near")
-            sounds.governor_disease_risk = Sound(file = "governor_disease_risk.wav", text = "#governor_disease_risk")
-            sounds.governor_no_food_in_city = Sound(file = "governor_no_food_in_city.wav", text = "#governor_no_food_in_city")
-            sounds.governor_city_have_no_army = Sound(file = "governor_city_have_no_army.wav", text = "#governor_city_have_no_army")
-            sounds.governor_need_workers = Sound(file = "hunter_ostrich_need_workers.wav", text = "#hunter_ostrich_need_workers")
-            sounds.governor_gods_are_angry = Sound(file = "governor_gods_are_angry.wav", text = "#governor_gods_are_angry")
-            sounds.governor_city_is_bad = Sound(file = "hunter_ostrich_city_is_bad.wav", text = "#hunter_ostrich_city_is_bad")
-            sounds.governor_much_unemployment = Sound(file = "hunter_ostrich_much_unemployment.wav", text = "#hunter_ostrich_much_unemployment")
-            sounds.governor_low_entertainment = Sound(file = "governor_low_entertainment.wav", text = "#governor_low_entertainment")
-            sounds.governor_city_is_good = Sound(file = "governor_city_is_good.wav", text = "#governor_city_is_good")
-            sounds.governor_city_is_amazing = Sound(file = "governor_city_is_amazing.wav", text = "#governor_city_is_amazing")
+        p {
             category = FigureCategory.citizen
             max_damage = 10
             terrain_usage = TerrainUsage.roads
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 189; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 190; max_frames = 8; loop = false }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.governor) }
+            }
+
+            sounds {
+                Sound governor_city_left_much_nobles { file = "governor_e01.wav"; text = "#governor_city_left_much_nobles" }
+                Sound governor_festival_was_near { file = "governor_e02.wav"; text = "#governor_festival_was_near" }
+                Sound governor_disease_risk { file = "governor_disease_risk.wav"; text = "#governor_disease_risk" }
+                Sound governor_no_food_in_city { file = "governor_no_food_in_city.wav"; text = "#governor_no_food_in_city" }
+                Sound governor_city_have_no_army { file = "governor_city_have_no_army.wav"; text = "#governor_city_have_no_army" }
+                Sound governor_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound governor_gods_are_angry { file = "governor_gods_are_angry.wav"; text = "#governor_gods_are_angry" }
+                Sound governor_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
+                Sound governor_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound governor_low_entertainment { file = "governor_low_entertainment.wav"; text = "#governor_low_entertainment" }
+                Sound governor_city_is_good { file = "governor_city_is_good.wav"; text = "#governor_city_is_good" }
+                Sound governor_city_is_amazing { file = "governor_city_is_amazing.wav"; text = "#governor_city_is_amazing" }
+            }
         }
     }
 

@@ -7,27 +7,33 @@ require ../buildings/mortuary.das
 [figure(type=embalmer)]
 struct EmbalmerWalker : HomeWalker {
     function config(var p : figure_static_params) {
-        with (p) {
+        p {
             overlay = Overlay.mortuary
-            animations.walk = Anim(pack = Pack.spr_main, id = 195, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 196, max_frames = 8, loop = false)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.embalmer))
-            sounds.embalmer_health_worsening = Sound(file = "embalmer_e01.WAV", text = "#embalmer_health_worsening")
-            sounds.embalmer_concerned_about_plague = Sound(file = "embalmer_g01.WAV", text = "#embalmer_concerned_about_plague")
-            sounds.embalmer_no_food_in_city = Sound(file = "embalmer_g02.WAV", text = "#embalmer_no_food_in_city")
-            sounds.embalmer_defenses_weak = Sound(file = "embalmer_g03.WAV", text = "#embalmer_defenses_weak")
-            sounds.embalmer_need_more_workers = Sound(file = "embalmer_g04.WAV", text = "#embalmer_need_more_workers")
-            sounds.embalmer_gods_are_angry = Sound(file = "embalmer_g05.WAV", text = "#embalmer_gods_are_angry")
-            sounds.embalmer_reputation_is_low = Sound(file = "embalmer_g06.WAV", text = "#embalmer_reputation_is_low")
-            sounds.embalmer_unemployment_is_high = Sound(file = "embalmer_g07.WAV", text = "#embalmer_unemployment_is_high")
-            sounds.embalmer_low_entertainment = Sound(file = "embalmer_g08.WAV", text = "#embalmer_low_entertainment")
-            sounds.embalmer_city_is_ok = Sound(file = "embalmer_g09.WAV", text = "#embalmer_city_is_ok")
-            sounds.embalmer_city_is_the_best = Sound(file = "embalmer_g10.WAV", text = "#embalmer_city_is_the_best")
             category = FigureCategory.citizen
             max_damage = 10
             terrain_usage = TerrainUsage.roads
             max_roam_length = 384
             permission = Permission.medicine
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 195; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 196; max_frames = 8; loop = false }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.embalmer) }
+            }
+
+            sounds {
+                Sound embalmer_health_worsening { file = "embalmer_e01.WAV"; text = "#embalmer_health_worsening" }
+                Sound embalmer_concerned_about_plague { file = "embalmer_g01.WAV"; text = "#embalmer_concerned_about_plague" }
+                Sound embalmer_no_food_in_city { file = "embalmer_g02.WAV"; text = "#embalmer_no_food_in_city" }
+                Sound embalmer_defenses_weak { file = "embalmer_g03.WAV"; text = "#embalmer_defenses_weak" }
+                Sound embalmer_need_more_workers { file = "embalmer_g04.WAV"; text = "#embalmer_need_more_workers" }
+                Sound embalmer_gods_are_angry { file = "embalmer_g05.WAV"; text = "#embalmer_gods_are_angry" }
+                Sound embalmer_reputation_is_low { file = "embalmer_g06.WAV"; text = "#embalmer_reputation_is_low" }
+                Sound embalmer_unemployment_is_high { file = "embalmer_g07.WAV"; text = "#embalmer_unemployment_is_high" }
+                Sound embalmer_low_entertainment { file = "embalmer_g08.WAV"; text = "#embalmer_low_entertainment" }
+                Sound embalmer_city_is_ok { file = "embalmer_g09.WAV"; text = "#embalmer_city_is_ok" }
+                Sound embalmer_city_is_the_best { file = "embalmer_g10.WAV"; text = "#embalmer_city_is_the_best" }
+            }
         }
     }
 

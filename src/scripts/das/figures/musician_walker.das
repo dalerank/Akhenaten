@@ -12,27 +12,33 @@ let settings = Config()
 [figure(type=musician)]
 struct MusicianWalker : Entertainer {
     function config(var p : figure_static_params) {
-        with (p) {
+        p {
             overlay = Overlay.bandstand
-            animations.walk = Anim(pack = Pack.spr_main, id = 191, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 192, max_frames = 8, loop = false)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.musician))
-            sounds.musician_i_like_festivals = Sound(file = "musician_e01.wav", text = "#musician_i_like_festivals")
-            sounds.musician_city_heath_too_low = Sound(file = "musician_g01.wav", text = "#musician_city_heath_too_low")
-            sounds.musician_no_food_in_city = Sound(file = "musician_g02.wav", text = "#musician_no_food_in_city")
-            sounds.musician_city_not_safety_workers_leaving = Sound(file = "musician_g03.wav", text = "#musician_city_not_safety_workers_leaving")
-            sounds.musician_need_workers = Sound(file = "musician_g04.wav", text = "#musician_need_workers")
-            sounds.musician_gods_are_angry = Sound(file = "musician_g05.wav", text = "#musician_gods_are_angry")
-            sounds.musician_city_is_bad_reputation = Sound(file = "musician_g06.wav", text = "#musician_city_is_bad_reputation")
-            sounds.musician_much_unemployments = Sound(file = "musician_g07.wav", text = "#musician_much_unemployments")
-            sounds.musician_no_entertainment_need = Sound(file = "musician_g08.wav", text = "#musician_no_entertainment_need")
-            sounds.musician_city_not_bad = Sound(file = "musician_g09.wav", text = "#musician_city_not_bad")
-            sounds.musician_city_is_good = Sound(file = "musician_g10.wav", text = "#musician_city_is_good")
             category = FigureCategory.citizen
             max_damage = 20
             terrain_usage = TerrainUsage.roads
             max_roam_length = 512
             permission = Permission.entertainer
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 191; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 192; max_frames = 8; loop = false }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.musician) }
+            }
+
+            sounds {
+                Sound musician_i_like_festivals { file = "musician_e01.wav"; text = "#musician_i_like_festivals" }
+                Sound musician_city_heath_too_low { file = "musician_g01.wav"; text = "#musician_city_heath_too_low" }
+                Sound musician_no_food_in_city { file = "musician_g02.wav"; text = "#musician_no_food_in_city" }
+                Sound musician_city_not_safety_workers_leaving { file = "musician_g03.wav"; text = "#musician_city_not_safety_workers_leaving" }
+                Sound musician_need_workers { file = "musician_g04.wav"; text = "#musician_need_workers" }
+                Sound musician_gods_are_angry { file = "musician_g05.wav"; text = "#musician_gods_are_angry" }
+                Sound musician_city_is_bad_reputation { file = "musician_g06.wav"; text = "#musician_city_is_bad_reputation" }
+                Sound musician_much_unemployments { file = "musician_g07.wav"; text = "#musician_much_unemployments" }
+                Sound musician_no_entertainment_need { file = "musician_g08.wav"; text = "#musician_no_entertainment_need" }
+                Sound musician_city_not_bad { file = "musician_g09.wav"; text = "#musician_city_not_bad" }
+                Sound musician_city_is_good { file = "musician_g10.wav"; text = "#musician_city_is_good" }
+            }
         }
     }
 

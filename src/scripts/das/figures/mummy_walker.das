@@ -89,25 +89,7 @@ struct MummyWalker : ServiceWalker {
     d : MummyData?
 
     function config(var p : figure_static_params) {
-        with (p) {
-            animations.walk = Anim(pack = Pack.expansion_spr, id = 40, max_frames = 12)
-            animations.attack = Anim(pack = Pack.expansion_spr, id = 41, max_frames = 11)
-            animations.idle = Anim(pack = Pack.expansion_spr, id = 42, max_frames = 12)
-            animations.death = Anim(pack = Pack.expansion_spr, id = 40, max_frames = 8, loop = false)
-            animations.big_image = Anim(pack = Pack.expansion, id = 1, offset = 8)
-            sounds.mummy_risen = Sound(file = "mummy_risen.wav", text = "#mummy_risen")
-            sounds.mummy_walks_streets = Sound(file = "mummy_walks_streets.wav", text = "#mummy_walks_streets")
-            sounds.mummy_attacking = Sound(file = "mummy_attacking.wav", text = "#mummy_attacking")
-            sounds.mummy_disease_risk = Sound(file = "mummy_disease_risk.wav", text = "#mummy_disease_risk")
-            sounds.mummy_no_food_in_city = Sound(file = "mummy_no_food_in_city.wav", text = "#mummy_no_food_in_city")
-            sounds.mummy_city_have_no_army = Sound(file = "mummy_city_have_no_army.wav", text = "#mummy_city_have_no_army")
-            sounds.mummy_need_workers = Sound(file = "mummy_need_workers.wav", text = "#mummy_need_workers")
-            sounds.mummy_gods_are_angry = Sound(file = "mummy_gods_are_angry.wav", text = "#mummy_gods_are_angry")
-            sounds.mummy_city_is_bad = Sound(file = "mummy_city_is_bad.wav", text = "#mummy_city_is_bad")
-            sounds.mummy_much_unemployment = Sound(file = "mummy_much_unemployment.wav", text = "#mummy_much_unemployment")
-            sounds.mummy_low_entertainment = Sound(file = "mummy_low_entertainment.wav", text = "#mummy_low_entertainment")
-            sounds.mummy_city_is_good = Sound(file = "mummy_city_is_good.wav", text = "#mummy_city_is_good")
-            sounds.mummy_city_is_amazing = Sound(file = "mummy_city_is_amazing.wav", text = "#mummy_city_is_amazing")
+        p {
             category = FigureCategory.hostile
             is_enemy = true
             max_damage = 20
@@ -115,6 +97,30 @@ struct MummyWalker : ServiceWalker {
             defense_value = 2
             terrain_usage = TerrainUsage.any
             max_roam_length = 480
+
+            animations {
+                Anim walk { pack = Pack.expansion_spr; id = 40; max_frames = 12 }
+                Anim attack { pack = Pack.expansion_spr; id = 41; max_frames = 11 }
+                Anim idle { pack = Pack.expansion_spr; id = 42; max_frames = 12 }
+                Anim death { pack = Pack.expansion_spr; id = 40; max_frames = 8; loop = false }
+                Anim big_image { pack = Pack.expansion; id = 1; offset = 8 }
+            }
+
+            sounds {
+                Sound mummy_risen { file = "mummy_risen.wav"; text = "#mummy_risen" }
+                Sound mummy_walks_streets { file = "mummy_walks_streets.wav"; text = "#mummy_walks_streets" }
+                Sound mummy_attacking { file = "mummy_attacking.wav"; text = "#mummy_attacking" }
+                Sound mummy_disease_risk { file = "mummy_disease_risk.wav"; text = "#mummy_disease_risk" }
+                Sound mummy_no_food_in_city { file = "mummy_no_food_in_city.wav"; text = "#mummy_no_food_in_city" }
+                Sound mummy_city_have_no_army { file = "mummy_city_have_no_army.wav"; text = "#mummy_city_have_no_army" }
+                Sound mummy_need_workers { file = "mummy_need_workers.wav"; text = "#mummy_need_workers" }
+                Sound mummy_gods_are_angry { file = "mummy_gods_are_angry.wav"; text = "#mummy_gods_are_angry" }
+                Sound mummy_city_is_bad { file = "mummy_city_is_bad.wav"; text = "#mummy_city_is_bad" }
+                Sound mummy_much_unemployment { file = "mummy_much_unemployment.wav"; text = "#mummy_much_unemployment" }
+                Sound mummy_low_entertainment { file = "mummy_low_entertainment.wav"; text = "#mummy_low_entertainment" }
+                Sound mummy_city_is_good { file = "mummy_city_is_good.wav"; text = "#mummy_city_is_good" }
+                Sound mummy_city_is_amazing { file = "mummy_city_is_amazing.wav"; text = "#mummy_city_is_amazing" }
+            }
         }
     }
 

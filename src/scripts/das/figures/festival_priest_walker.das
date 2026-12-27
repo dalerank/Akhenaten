@@ -204,32 +204,38 @@ struct FestivalPriestWalker : ServiceWalker {
     d : PriestData?
 
     function config(var p : figure_static_params) {
-        with (p) {
+        p {
             overlay = Overlay.religion
-            animations.musician_walk = Anim(pack = Pack.spr_main, id = 191, max_frames = 12)
-            animations.juggler_walk = Anim(pack = Pack.spr_main, id = 130, max_frames = 12)
-            animations.dancer_walk = Anim(pack = Pack.spr_main, id = 128, max_frames = 12)
-            animations.teacher_walk = Anim(pack = Pack.spr_main, id = 57, max_frames = 12)
-            animations.zookeeper_walk = Anim(pack = Pack.expansion_spr, id = 20, max_frames = 12)
-            animations.priest_osiris_walk = Anim(pack = Pack.spr_main, id = 197, max_frames = 12)
-            animations.priest_ra_walk = Anim(pack = Pack.spr_main, id = 210, max_frames = 12)
-            animations.priest_ptah_walk = Anim(pack = Pack.spr_main, id = 187, max_frames = 12)
-            animations.priest_seth_walk = Anim(pack = Pack.spr_main, id = 193, max_frames = 12)
-            animations.priest_bast_walk = Anim(pack = Pack.spr_main, id = 208, max_frames = 12)
-            animations.patrician_walk = Anim(pack = Pack.spr_main, id = 199, max_frames = 12)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.festival_priest))
-            sounds.osiris_god_love_festival = Sound(file = "priest_osiris_e01.wav", group = 230)
-            sounds.ra_god_love_festival = Sound(file = "priest_ra_e01.wav", group = 231)
-            sounds.ptah_god_love_festival = Sound(file = "priest_ptah_e01.wav", group = 232)
-            sounds.seth_god_love_festival = Sound(file = "priest_seth_e01.wav", group = 233)
-            sounds.bast_god_love_festival = Sound(file = "priest_bast_e01.wav", group = 234)
-            sounds.juggler_i_like_festivals = Sound(file = "juggler_e01.wav")
-            sounds.musician_i_like_festivals = Sound(file = "musician_e01.wav")
-            sounds.dancer_i_like_festivals = Sound(file = "dancer_e01.wav")
             category = FigureCategory.citizen
             max_damage = 10
             terrain_usage = TerrainUsage.roads
             permission = Permission.entertainer
+
+            animations {
+                Anim musician_walk { pack = Pack.spr_main; id = 191; max_frames = 12 }
+                Anim juggler_walk { pack = Pack.spr_main; id = 130; max_frames = 12 }
+                Anim dancer_walk { pack = Pack.spr_main; id = 128; max_frames = 12 }
+                Anim teacher_walk { pack = Pack.spr_main; id = 57; max_frames = 12 }
+                Anim zookeeper_walk { pack = Pack.expansion_spr; id = 20; max_frames = 12 }
+                Anim priest_osiris_walk { pack = Pack.spr_main; id = 197; max_frames = 12 }
+                Anim priest_ra_walk { pack = Pack.spr_main; id = 210; max_frames = 12 }
+                Anim priest_ptah_walk { pack = Pack.spr_main; id = 187; max_frames = 12 }
+                Anim priest_seth_walk { pack = Pack.spr_main; id = 193; max_frames = 12 }
+                Anim priest_bast_walk { pack = Pack.spr_main; id = 208; max_frames = 12 }
+                Anim patrician_walk { pack = Pack.spr_main; id = 199; max_frames = 12 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.festival_priest) }
+            }
+
+            sounds {
+                Sound osiris_god_love_festival { file = "priest_osiris_e01.wav"; group = 230 }
+                Sound ra_god_love_festival { file = "priest_ra_e01.wav"; group = 231 }
+                Sound ptah_god_love_festival { file = "priest_ptah_e01.wav"; group = 232 }
+                Sound seth_god_love_festival { file = "priest_seth_e01.wav"; group = 233 }
+                Sound bast_god_love_festival { file = "priest_bast_e01.wav"; group = 234 }
+                Sound juggler_i_like_festivals { file = "juggler_e01.wav" }
+                Sound musician_i_like_festivals { file = "musician_e01.wav" }
+                Sound dancer_i_like_festivals { file = "dancer_e01.wav" }
+            }
         }
     }
 

@@ -13,29 +13,35 @@ let settings = Config()
 [figure(type=market_trader)]
 struct MarketTraderWalker : ServiceWalker {
     function config(var p : figure_static_params) {
-        with (p) {
+        p {
             overlay = Overlay.bazaar_access
-            animations.walk = Anim(pack = Pack.spr_main, id = 18, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 19, max_frames = 8, loop = false)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.market_trader))
-            sounds.goods_are_finished = Sound(file = "mkt_seller_e01.wav", text = "#goods_are_finished")
-            sounds.we_are_selling_goods = Sound(file = "mkt_seller_e02.wav", text = "#we_are_selling_goods")
-            sounds.seller_city_has_low_health = Sound(file = "seller_city_has_low_health.wav", text = "#seller_city_has_low_health")
-            sounds.seller_no_food_in_city = Sound(file = "seller_no_food_in_city.wav", text = "#seller_no_food_in_city")
-            sounds.seller_city_have_no_army = Sound(file = "seller_city_have_no_army.wav", text = "#seller_city_have_no_army")
-            sounds.seller_much_unemployments = Sound(file = "seller_much_unemployments.wav", text = "#seller_much_unemployments")
-            sounds.seller_gods_are_angry = Sound(file = "seller_gods_are_angry.wav", text = "#seller_gods_are_angry")
-            sounds.seller_city_is_bad_reputation = Sound(file = "seller_city_is_bad_reputation.wav", text = "#seller_city_is_bad_reputation")
-            sounds.seller_too_much_unemployments = Sound(file = "seller_too_much_unemployments.wav", text = "#seller_too_much_unemployments")
-            sounds.seller_low_entertainment = Sound(file = "seller_low_entertainment.wav", text = "#seller_low_entertainment")
-            sounds.seller_city_is_good = Sound(file = "seller_city_is_good.wav", text = "#seller_city_is_good")
-            sounds.seller_city_is_amazing = Sound(file = "seller_city_is_amazing.wav", text = "#seller_city_is_amazing")
             category = FigureCategory.citizen
             max_damage = 10
             terrain_usage = TerrainUsage.roads
             max_roam_length = 384
             permission = Permission.market
             record_path = true
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 18; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 19; max_frames = 8; loop = false }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.market_trader) }
+            }
+
+            sounds {
+                Sound goods_are_finished { file = "mkt_seller_e01.wav"; text = "#goods_are_finished" }
+                Sound we_are_selling_goods { file = "mkt_seller_e02.wav"; text = "#we_are_selling_goods" }
+                Sound seller_city_has_low_health { file = "seller_city_has_low_health.wav"; text = "#seller_city_has_low_health" }
+                Sound seller_no_food_in_city { file = "seller_no_food_in_city.wav"; text = "#seller_no_food_in_city" }
+                Sound seller_city_have_no_army { file = "seller_city_have_no_army.wav"; text = "#seller_city_have_no_army" }
+                Sound seller_much_unemployments { file = "seller_much_unemployments.wav"; text = "#seller_much_unemployments" }
+                Sound seller_gods_are_angry { file = "seller_gods_are_angry.wav"; text = "#seller_gods_are_angry" }
+                Sound seller_city_is_bad_reputation { file = "seller_city_is_bad_reputation.wav"; text = "#seller_city_is_bad_reputation" }
+                Sound seller_too_much_unemployments { file = "seller_too_much_unemployments.wav"; text = "#seller_too_much_unemployments" }
+                Sound seller_low_entertainment { file = "seller_low_entertainment.wav"; text = "#seller_low_entertainment" }
+                Sound seller_city_is_good { file = "seller_city_is_good.wav"; text = "#seller_city_is_good" }
+                Sound seller_city_is_amazing { file = "seller_city_is_amazing.wav"; text = "#seller_city_is_amazing" }
+            }
         }
     }
 

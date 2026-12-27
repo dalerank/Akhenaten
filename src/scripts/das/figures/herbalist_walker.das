@@ -47,27 +47,33 @@ struct HerbalistWalker : HomeWalker {
     d : HerbalistData?
 
     function config(var p : figure_static_params) {
-        with (p) {
+        p {
             overlay = Overlay.apothecary
-            animations.walk = Anim(pack = Pack.spr_main, id = 180, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 181, max_frames = 8, loop = false)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.herbalist))
-            sounds.malaria_not_a_problem = Sound(file = "apothecary_e02.wav", text = "#malaria_not_a_problem")
-            sounds.malaria_outbreak_could_strike = Sound(file = "apothecary_e03.wav", text = "#malaria_outbreak_could_strike")
-            sounds.herbalist_no_food_in_city = Sound(file = "herbalist_no_food_in_city.wav", text = "#herbalist_no_food_in_city")
-            sounds.herbalist_city_have_no_army = Sound(file = "herbalist_city_have_no_army.wav", text = "#herbalist_city_have_no_army")
-            sounds.herbalist_need_workers = Sound(file = "hunter_ostrich_need_workers.wav", text = "#hunter_ostrich_need_workers")
-            sounds.herbalist_gods_are_angry = Sound(file = "herbalist_gods_are_angry.wav", text = "#herbalist_gods_are_angry")
-            sounds.herbalist_city_is_bad = Sound(file = "hunter_ostrich_city_is_bad.wav", text = "#hunter_ostrich_city_is_bad")
-            sounds.herbalist_much_unemployment = Sound(file = "hunter_ostrich_much_unemployment.wav", text = "#hunter_ostrich_much_unemployment")
-            sounds.herbalist_low_entertainment = Sound(file = "herbalist_low_entertainment.wav", text = "#herbalist_low_entertainment")
-            sounds.herbalist_city_is_good = Sound(file = "herbalist_city_is_good.wav", text = "#herbalist_city_is_good")
-            sounds.herbalist_city_is_amazing = Sound(file = "herbalist_city_is_amazing.wav", text = "#herbalist_city_is_amazing")
             category = FigureCategory.citizen
             max_damage = 10
             terrain_usage = TerrainUsage.roads
             max_roam_length = 384
             permission = Permission.medicine
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 180; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 181; max_frames = 8; loop = false }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.herbalist) }
+            }
+
+            sounds {
+                Sound malaria_not_a_problem { file = "apothecary_e02.wav"; text = "#malaria_not_a_problem" }
+                Sound malaria_outbreak_could_strike { file = "apothecary_e03.wav"; text = "#malaria_outbreak_could_strike" }
+                Sound herbalist_no_food_in_city { file = "herbalist_no_food_in_city.wav"; text = "#herbalist_no_food_in_city" }
+                Sound herbalist_city_have_no_army { file = "herbalist_city_have_no_army.wav"; text = "#herbalist_city_have_no_army" }
+                Sound herbalist_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound herbalist_gods_are_angry { file = "herbalist_gods_are_angry.wav"; text = "#herbalist_gods_are_angry" }
+                Sound herbalist_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
+                Sound herbalist_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound herbalist_low_entertainment { file = "herbalist_low_entertainment.wav"; text = "#herbalist_low_entertainment" }
+                Sound herbalist_city_is_good { file = "herbalist_city_is_good.wav"; text = "#herbalist_city_is_good" }
+                Sound herbalist_city_is_amazing { file = "herbalist_city_is_amazing.wav"; text = "#herbalist_city_is_amazing" }
+            }
         }
     }
 
