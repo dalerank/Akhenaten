@@ -289,7 +289,7 @@
 };</pre>
             <p>Key methods:</p>
             <ul>
-              <li><code>spawn_figure()</code> — spawns the Fire Marshal via <code>common_spawn_roamer(FIGURE_FIREMAN, min_houses_coverage, ACTION_0_FIREMAN_CREATED)</code></li>
+              <li><code>spawn_figure()</code> — spawns the Fire Marshal via <code>common_spawn_roamer(FIGURE_FIREMAN, min_houses_coverage, FiremanAction.created)</code></li>
               <li><code>update_month()</code> — accumulates buildings served; increments <code>months_active</code> if at least one building was served</li>
               <li><code>update_year()</code> — resets <code>buildings_served_this_year</code></li>
               <li><code>get_overlay()</code> → <code>OVERLAY_FIRE</code></li>
@@ -300,11 +300,20 @@
         </details>
 
         <details>
-          <summary>Fire Marshal figure — <span class="file-ref">src/scripts/das/figures/fireman_walker.das</span> / <span class="file-ref">figure_fireman.cpp</span></summary>
+          <summary>Fire Marshal figure — <span class="file-ref">src/scripts/das/figures/fireman_walker.das</span></summary>
           <div class="details-body">
-<pre>[figure(type=fireman)]
-<span class="kw">struct</span> <span class="fn">FiremanWalker</span> : ServiceWalker {
-    <span class="kw">function</span> <span class="fn">config</span>(<span class="kw">var</span> p : figure_fireman_static_params) {
+<pre><span class="kw">struct</span> <span class="fn">Config</span> {
+    fire_detection_distance : int = <span class="num">25</span>
+    look_ticks : int = <span class="num">20</span>
+    ticks_at_fire : int = <span class="num">50</span>
+    lost_ticks : int = <span class="num">10</span>
+    risk_reduction_percent : int = <span class="num">100</span>
+    og_risk_reduction : int = <span class="num">100</span>
+}
+
+[figure(type=fireman)]
+<span class="kw">struct</span> <span class="fn">FiremanWalker</span> : HomeWalker {
+    <span class="kw">function</span> <span class="fn">config</span>(<span class="kw">var</span> p : figure_static_params) {
         <span class="kw">with</span> (p) {
             overlay = Overlay.fire
             animations.walk = Anim(pack = Pack.spr_main, id = <span class="num">6</span>, max_frames = <span class="num">12</span>)
@@ -329,9 +338,6 @@
             terrain_usage = TerrainUsage.animal
             max_roam_length = <span class="num">640</span>
             permission = Permission.maintenance
-            fire_detection_distance = <span class="num">25</span>
-            risk_reduction_strength = <span class="num">100</span>
-            risk_reduction_amount = <span class="num">100</span>
             record_path = <span class="kw">true</span>
         }
     }

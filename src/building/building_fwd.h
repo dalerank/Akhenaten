@@ -34,7 +34,6 @@ class building;
     X(fishing_wharf)           \
     X(shipyard)                \
     X(house)                   \
-    X(burning_ruin)            \
     X(storage)                 \
     X(temple)                  \
     X(roadblock)               \

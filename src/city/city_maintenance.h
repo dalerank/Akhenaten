@@ -28,6 +28,7 @@ struct city_maintenance_t {
     void check_kingdome_access();
     void update_fire_direction();
     void update_burning_ruins();
+    bool update_burning_ruin(building& ruin);
 
     int find_nearest_enemy_formation(tile2i tile);
 };

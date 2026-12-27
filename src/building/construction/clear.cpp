@@ -22,7 +22,6 @@
 #include "grid/terrain.h"
 #include "grid/tiles.h"
 #include "game/game_config.h"
-#include "building/building_burning_ruin.h"
 #include "city/city_flood_basins.h"
 
 struct clear_confirm_t {

@@ -4,7 +4,7 @@
 #include "game/simulation_time.h"
 #include "core/app_module.h"
 #include "core/xvalue.h"
-#include "building/building_burning_ruin.h"
+#include "building/building_burning_ruin_chunks.h"
 #include "game/sim_schedule.h"
 
 #include "building/building_house.h"
@@ -17,6 +17,7 @@
 #include "city/city_buildings.h"
 #include "core/profiler.h"
 #include "core/random.h"
+#include "das/das_vm.h"
 #include "scenario/scenario.h"
 #include "figuretype/figure_homeless.h"
 #include "city/city.h"
@@ -398,6 +399,10 @@ void city_maintenance_t::check_kingdome_access() {
     }
 }
 
+bool city_maintenance_t::update_burning_ruin(building& ruin) {
+    return das_vm().script_call("burning_ruin_update", {bvariant((int32_t)ruin.id)}).as_bool();
+}
+
 void city_maintenance_t::update_burning_ruins() {
     OZZY_PROFILER_FUNCTION();
     bool recalculate_terrain = false;
@@ -405,10 +410,9 @@ void city_maintenance_t::update_burning_ruins() {
     auto& ruins = xvalue<burning_ruins_t>::ref().ids;
     ruins.clear();
     buildings_valid_do(
-      [&recalculate_terrain, &ruins](building& b) {
-          auto ruin = b.dcast_burning_ruin();
+      [&](building& b) {
           ruins.push_back(b.id);
-          recalculate_terrain |= ruin->update();
+          recalculate_terrain |= update_burning_ruin(b);
       },
       BUILDING_BURNING_RUIN);
 

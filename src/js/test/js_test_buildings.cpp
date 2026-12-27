@@ -683,7 +683,6 @@ static int __test_building_recorded_path_at(int bid, int index) {
 }
 ANK_FUNCTION_2(__test_building_recorded_path_at);
 
-#include "building/building_burning_ruin.h"
 #include "grid/random.h"
 
 static int __test_map_random_at(int x, int y) {
@@ -699,8 +698,8 @@ ANK_FUNCTION_2(__test_burning_ruin_create);
 
 static int __test_burning_ruin_update(int bid) {
     building* b = building_get(bid);
-    auto* ruin = b ? b->dcast_burning_ruin() : nullptr;
-    return ruin ? (ruin->update() ? 1 : 0) : -1;
+    const bool is_ruin = b && b->type == BUILDING_BURNING_RUIN;
+    return is_ruin ? (city_maintenance().update_burning_ruin(*b) ? 1 : 0) : -1;
 }
 ANK_FUNCTION_1(__test_burning_ruin_update);
 
@@ -715,51 +714,49 @@ static void __test_city_check_building_destroying() {
 }
 ANK_FUNCTION(__test_city_check_building_destroying);
 
-#include "figuretype/figure_fireman.h"
+struct test_fireman_t {
+    static constexpr short AT_FIRE = 5;
 
-// One ACTION_5_FIREMAN_AT_FIRE tick from a fireman standing next to the ruin; returns the ruin's fire_duration.
+    static figure* create_at_fire(int ruin_id, int distance) {
+        building* ruin = building_get(ruin_id);
+        if (!ruin || ruin->type != BUILDING_BURNING_RUIN) {
+            return nullptr;
+        }
+
+        figure* f = figure_create(FIGURE_FIREMAN, ruin->tile.shifted(distance, 0), DIR_0_TOP_RIGHT);
+        if (!f || f->type != FIGURE_FIREMAN) {
+            return nullptr;
+        }
+        f->action_state = AT_FIRE;
+        f->wait_ticks = 50;
+        f->set_destination(ruin_id);
+        return f;
+    }
+};
+
+// One tick at the fire from a fireman standing next to the ruin; returns the ruin's fire_duration.
 static int __test_fireman_extinguish_tick(int ruin_id) {
-    building* ruin = building_get(ruin_id);
-    if (!ruin || !ruin->dcast_burning_ruin()) {
+    figure* f = test_fireman_t::create_at_fire(ruin_id, 1);
+    if (!f) {
         return -1000;
     }
 
-    figure* f = figure_create(FIGURE_FIREMAN, ruin->tile.shifted(1, 0), DIR_0_TOP_RIGHT);
-    figure_fireman* fireman = f ? f->dcast<figure_fireman>() : nullptr;
-    if (!fireman) {
-        return -1000;
-    }
-
-    f->action_state = ACTION_5_FIREMAN_AT_FIRE;
-    f->wait_ticks = 50;
-    f->set_destination(ruin_id);
-    fireman->extinguish_fire();
+    f->dcast()->figure_action();
     f->poof();
-    return ruin->fire_duration;
+    return building_get(ruin_id)->fire_duration;
 }
 ANK_FUNCTION_1(__test_fireman_extinguish_tick);
 
-// Calls extinguish_fire on a fresh fireman standing `distance` tiles from the ruin until he leaves the fire.
+// Runs a fresh fireman standing `distance` tiles from the ruin until he leaves the fire.
 static int __test_fireman_ticks_at_fire(int ruin_id, int distance) {
-    building* ruin = building_get(ruin_id);
-    if (!ruin || !ruin->dcast_burning_ruin()) {
+    figure* f = test_fireman_t::create_at_fire(ruin_id, distance);
+    if (!f) {
         return -1000;
     }
-
-    figure* f = figure_create(FIGURE_FIREMAN, ruin->tile.shifted(distance, 0), DIR_0_TOP_RIGHT);
-    figure_fireman* fireman = f ? f->dcast<figure_fireman>() : nullptr;
-    if (!fireman) {
-        return -1000;
-    }
-
-    f->action_state = ACTION_5_FIREMAN_AT_FIRE;
-    f->wait_ticks = 50;
-    f->set_destination(ruin_id);
-    fireman->runtime_data().extinguish_ticks = 0;
 
     int ticks = 0;
-    while (f->action_state == ACTION_5_FIREMAN_AT_FIRE && ticks < 1000) {
-        fireman->extinguish_fire();
+    while (f->action_state == test_fireman_t::AT_FIRE && ticks < 1000) {
+        f->dcast()->figure_action();
         ++ticks;
     }
     f->poof();

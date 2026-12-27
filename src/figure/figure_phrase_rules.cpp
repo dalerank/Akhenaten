@@ -26,7 +26,6 @@
 #include "figuretype/figure_carpenter.h"
 #include "figuretype/figure_cartpusher.h"
 #include "figuretype/figure_docker.h"
-#include "figuretype/figure_fireman.h"
 #include "figuretype/figure_fishing_boat.h"
 #include "figuretype/figure_kingdome_trader.h"
 #include "figuretype/figure_market_buyer.h"
@@ -52,6 +51,7 @@ namespace {
         SPEECH_NONE = -1,
         SPEECH_PRIEST_OSIRIS = 230,
         PHRASE_FAR_DISTANCE = 25,
+        FIREMAN_AT_FIRE = 5,
     };
 
     // The first figure type of the remake's own walkers; OG types all come before it.
@@ -331,7 +331,7 @@ namespace {
 
         case FIGURE_FIREMAN:
             st.next_sequence(13, 0);
-            if (action == ACTION_5_FIREMAN_AT_FIRE) {
+            if (action == FIREMAN_AT_FIRE) {
                 st.phrase = f.phrase_sequence;
             }
             break;

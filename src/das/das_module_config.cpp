@@ -4,7 +4,6 @@
 #include "building/building_artisans_guild.h"
 #include "building/building_bazaar.h"
 #include "building/building_bridge.h"
-#include "building/building_burning_ruin.h"
 #include "building/building_conservatory.h"
 #include "building/building_farm.h"
 #include "building/building_ferry.h"
@@ -156,7 +155,6 @@ MAKE_TYPE_FACTORY(building_ship_bridge_static_params, building_ship_bridge::stat
 MAKE_TYPE_FACTORY(building_water_lift_static_params, building_water_lift::static_params);
 MAKE_TYPE_FACTORY(building_carpenters_guild_static_params, building_carpenters_guild::static_params);
 MAKE_TYPE_FACTORY(building_artisans_guild_static_params, building_artisans_guild::static_params);
-MAKE_TYPE_FACTORY(building_burning_ruin_static_params, building_burning_ruin::static_params);
 MAKE_TYPE_FACTORY(building_temple_complex_osiris_static_params, building_temple_complex_osiris::static_params);
 MAKE_TYPE_FACTORY(building_temple_complex_bast_static_params, building_temple_complex_bast::static_params);
 MAKE_TYPE_FACTORY(building_decorative_gatehouse_static_params, building_decorative_gatehouse::static_params);
@@ -782,7 +780,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_class_params<building_water_lift>(types, "water_lift");
     add_class_params<building_carpenters_guild>(types, "carpenters_guild");
     add_class_params<building_artisans_guild>(types, "artisans_guild");
-    add_class_params<building_burning_ruin>(types, "burning_ruin");
     add_class_params<building_temple_complex_osiris>(types, "temple_complex");
     add_class_params<building_temple_complex_bast>(types, "temple_complex_bast");
     add_class_params<building_decorative_gatehouse>(types, "decorative_gatehouse");

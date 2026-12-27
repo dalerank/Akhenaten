@@ -2,6 +2,7 @@ module firehouse
 
 require service
 require building_config
+require ../figures/walker_actions.das
 
 [building(type=firehouse)]
 struct Firehouse : AnimatedServiceBuilding {

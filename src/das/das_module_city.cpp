@@ -548,6 +548,7 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(height_adjusted_ticks)>("height_adjusted_ticks", "height_adjusted_ticks");
             addField<DAS_BIND_MANAGED_FIELD(in_building_wait_ticks)>("in_building_wait_ticks",
               "in_building_wait_ticks");
+            addField<DAS_BIND_MANAGED_FIELD(attack_direction)>("attack_direction", "attack_direction");
         }
     };
 
@@ -597,6 +598,8 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(road_network_id)>("road_network_id", "road_network_id");
             addField<DAS_BIND_MANAGED_FIELD(show_on_problem_overlay)>("show_on_problem_overlay",
               "show_on_problem_overlay");
+            addField<DAS_BIND_MANAGED_FIELD(fire_duration)>("fire_duration", "fire_duration");
+            addField<DAS_BIND_MANAGED_FIELD(map_random_7bit)>("map_random_7bit", "map_random_7bit");
         }
     };
 

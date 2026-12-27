@@ -1,6 +1,5 @@
 #include "building/building_burning_ruin_chunks.h"
 
-#include "building/building_burning_ruin.h"
 #include "core/xvalue.h"
 #include "io/io_buffer.h"
 

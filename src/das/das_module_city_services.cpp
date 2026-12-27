@@ -2,21 +2,32 @@
 #include "daScript/ast/ast_handle.h"
 
 #include <algorithm>
+#include <vector>
 
+#include "building/building_burning_ruin_chunks.h"
 #include "building/building_house.h"
 #include "building/building_storage_yard.h"
 #include "city/city_architect_coverage.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
+#include "city/city_maintenance.h"
 #include "core/calc.h"
+#include "core/xvalue.h"
 #include "das/das_types.h"
 #include "figure/enemy_army.h"
 #include "figure/figure.h"
 #include "figuretype/figure_tomb_robber.h"
+#include "game/game_events.h"
+#include "game/sound_effect.h"
+#include "game/undo.h"
 #include "grid/building.h"
+#include "grid/building_tiles.h"
+#include "grid/grid.h"
 #include "grid/random.h"
 #include "grid/road_access.h"
 #include "grid/routing/routing.h"
+#include "grid/terrain.h"
+#include "scenario/scenario.h"
 
 namespace {
 
@@ -71,6 +82,76 @@ namespace {
             if (free_place != requests.end()) {
                 *free_place = station.id;
             }
+        }
+
+        static int32_t burning_ruins() { return (int32_t)xvalue<burning_ruins_t>::ref().ids.size(); }
+        static int32_t fire_spread_direction() { return city_maintenance().fire_spread_direction; }
+        static void fire_splash() { events::emit(event_sound_effect{SOUND_EFFECT_FIRE_SPLASH}); }
+
+        static std::vector<building*> unclaimed_ruins_by_distance(const tile2i& tile) {
+            std::vector<building*> ruins;
+            buildings_valid_do(
+              [&](building& b) {
+                  const bool burns
+                    = b.state == BUILDING_STATE_VALID || b.state == BUILDING_STATE_MOTHBALLED || b.has_plague;
+                  if (burns && !b.has_figure(BUILDING_SLOT_CLAIM)) {
+                      ruins.push_back(&b);
+                  }
+              },
+              BUILDING_BURNING_RUIN);
+            std::sort(ruins.begin(), ruins.end(), [&](const building* a, const building* b) {
+                return calc_maximum_distance(tile, a->tile) < calc_maximum_distance(tile, b->tile);
+            });
+            return ruins;
+        }
+
+        static building* head_to_closest_fire(figure& f, int32_t max_distance) {
+            bool distances_known = false;
+            for (building* ruin : unclaimed_ruins_by_distance(f.tile)) {
+                if (calc_maximum_distance(f.tile, ruin->tile) > max_distance + 1) {
+                    break;
+                }
+                for (const tile2i& t : map_grid_get_tiles(ruin, 1)) {
+                    const bool reached = distances_known ? routing().distance(t) != 0
+                                                         : routing().citizen_can_travel_over_land(f.tile, t);
+                    distances_known = true;
+                    if (!reached) {
+                        continue;
+                    }
+                    if (calc_maximum_distance(f.tile, t) > max_distance) {
+                        return nullptr;
+                    }
+                    f.destination_tile = t;
+                    f.set_destination(ruin->id);
+                    f.route_remove();
+                    return ruin;
+                }
+            }
+            return nullptr;
+        }
+
+        static building* tile_building(const tile2i& tile) {
+            const int id = map_building_at(tile);
+            return id > 0 ? building_get(id) : nullptr;
+        }
+
+        static int32_t building_house_happiness(building& b) {
+            const auto* house = b.dcast_house();
+            return house ? house->runtime_data().house_happiness : 0;
+        }
+
+        static bool building_catches_fire(const building& b) { return !b.fire_proof && !b.main()->is_monument(); }
+        static void building_burn_down(building& b) { b.destroy_by_fire(); }
+
+        static void building_stand_on_map(building& b, const char* image_key) {
+            b.state = BUILDING_STATE_VALID;
+            const int image_id = b.dcast()->anim(xstring(image_key ? image_key : "")).first_img();
+            map_building_tiles_add(b.id, b.tile, b.size, image_id, TERRAIN_BUILDING);
+        }
+
+        static void building_fall_to_rubble(building& b) {
+            b.state = BUILDING_STATE_RUBBLE;
+            map_building_tiles_set_rubble(b.id, b.tile, b.size);
         }
 
         static int32_t tile_grid_offset(const tile2i& tile) { return tile.grid_offset(); }
@@ -151,6 +232,7 @@ void das_bind_city_services(das::Module& module, das::ModuleLibrary& lib) {
     const auto change_external = SideEffects::modifyExternal;
 
     addConstant(module, "NO_ROUTE", (int32_t)B::NO_ROUTE);
+    addConstant(module, "CLIMATE_DESERT", (int32_t)CLIMATE_DESERT);
 
     addExtern<DAS_BIND_FUN(B::roam_random_counter)>(module, lib, ".`roam_random_counter", read,
       "B::roam_random_counter")
@@ -178,6 +260,28 @@ void das_bind_city_services(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::building_queue_weapons)>(module, lib, "queue_weapons", SideEffects::modifyArgument,
       "B::building_queue_weapons")
       ->args({"b", "station"});
+
+    addExtern<DAS_BIND_FUN(B::burning_ruins)>(module, lib, "burning_ruins", read, "B::burning_ruins");
+    addExtern<DAS_BIND_FUN(B::fire_spread_direction)>(module, lib, "fire_spread_direction", read,
+      "B::fire_spread_direction");
+    addExtern<DAS_BIND_FUN(B::fire_splash)>(module, lib, "fire_splash", change_external, "B::fire_splash");
+    addExtern<DAS_BIND_FUN(::game_undo_disable)>(module, lib, "disable_undo", change_external, "::game_undo_disable");
+    addExtern<DAS_BIND_FUN(B::head_to_closest_fire)>(module, lib, "head_to_closest_fire", change,
+      "B::head_to_closest_fire")
+      ->args({"f", "max_distance"});
+    addExtern<DAS_BIND_FUN(B::tile_building)>(module, lib, ".`building", read, "B::tile_building")->args({"tile"});
+    addExtern<DAS_BIND_FUN(B::building_house_happiness)>(module, lib, ".`house_happiness", read,
+      "B::building_house_happiness")
+      ->args({"b"});
+    addExtern<DAS_BIND_FUN(B::building_catches_fire)>(module, lib, ".`catches_fire", read, "B::building_catches_fire")
+      ->args({"b"});
+    addExtern<DAS_BIND_FUN(B::building_burn_down)>(module, lib, "burn_down", change, "B::building_burn_down")
+      ->args({"b"});
+    addExtern<DAS_BIND_FUN(B::building_stand_on_map)>(module, lib, "stand_on_map", change, "B::building_stand_on_map")
+      ->args({"b", "image_key"});
+    addExtern<DAS_BIND_FUN(B::building_fall_to_rubble)>(module, lib, "fall_to_rubble", change,
+      "B::building_fall_to_rubble")
+      ->args({"b"});
 
     addExtern<DAS_BIND_FUN(B::tile_grid_offset)>(module, lib, ".`grid_offset", SideEffects::none, "B::tile_grid_offset")
       ->args({"tile"});

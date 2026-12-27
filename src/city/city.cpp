@@ -54,7 +54,6 @@
 #include "city/city_temple_complexes.h"
 #include "building/building_barracks.h"
 #include "building/building_temple_complex.h"
-#include "building/building_burning_ruin.h"
 #include "figure/figure.h"
 #include "figuretype/figure_native.h"
 #include "figuretype/figure_fishing_point.h"

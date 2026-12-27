@@ -22,7 +22,6 @@ class figure_enemy_fast_sword;
 class figure_enemy_spearman;
 class figure_enemy_warship;
 class figure_enemy_transport;
-class figure_fireman;
 class figure_missile;
 class figure_emigrant;
 class figure_homeless;

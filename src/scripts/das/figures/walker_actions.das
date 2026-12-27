@@ -24,6 +24,16 @@ enum HerbalistAction {
     entering_home_old = 9
 }
 
+enum FiremanAction {
+    created = 0
+    entering_exiting = 1
+    roaming = 2
+    returning = 3
+    going_to_fire = 4
+    at_fire = 5
+    going_to_enemy = 6
+}
+
 enum LawWalkerAction {
     created = 70
     entering_exiting = 71
