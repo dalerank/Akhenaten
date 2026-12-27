@@ -12,7 +12,7 @@ let settings = Config()
 struct Wharf : Pier {
     function wharf_config(var p : building_static_params) {
         self.waterside_config(p)
-        with (p) {
+        p {
             city_sound = "wharf"
             info_sound = "Wavs/shipyrd_r.wav"
         }
@@ -28,11 +28,11 @@ struct Wharf : Pier {
 struct MilitaryWharf : Wharf {
     function military_wharf_config(var p : building_static_params) {
         self.wharf_config(p)
-        with (p) {
+        p {
+            fire_risk = 1
+            damage_risk = 1
             labor_category = LaborCategory.military
             min_houses_coverage = 50
-            fire_risk.set(1)
-            damage_risk.set(1)
         }
     }
 
@@ -84,38 +84,81 @@ struct MilitaryWharf : Wharf {
 struct FishingWharf : Wharf {
     function config(var p : building_static_params) {
         self.wharf_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.terrain, id = 18)
-            animations.base = Anim(pack = Pack.terrain, id = 18)
-            animations.work_n = Anim(pos = int2(75, 10), pack = Pack.spr_ambient, id = 46, offset = 3, max_frames = 24, duration = 4)
-            animations.work_w = Anim(pos = int2(78, 7), pack = Pack.spr_ambient, id = 46, max_frames = 24, duration = 4)
-            animations.work_s = Anim(pos = int2(62, 18), pack = Pack.spr_ambient, id = 46, offset = 1, max_frames = 24, duration = 4)
-            animations.work_e = Anim(pos = int2(48, 8), pack = Pack.spr_ambient, id = 46, offset = 2, max_frames = 24, duration = 4)
-            animations.wait_n = Anim(pos = int2(75, 10), pack = Pack.spr_ambient, id = 55, offset = 3, max_frames = 24, duration = 4)
-            animations.wait_w = Anim(pos = int2(78, 7), pack = Pack.spr_ambient, id = 55, max_frames = 24, duration = 4)
-            animations.wait_s = Anim(pos = int2(62, 18), pack = Pack.spr_ambient, id = 55, offset = 1, max_frames = 24, duration = 4)
-            animations.wait_e = Anim(pos = int2(48, 8), pack = Pack.spr_ambient, id = 55, offset = 2, max_frames = 24, duration = 4)
-            animations.minimap = Anim(pack = Pack.general, id = 149, offset = 160)
-            output.resource = Resource.fish
+        p {
+            building_size = 2
+            cost = (40, 70, 100, 150, 300)
+            laborers = 6
+            fire_risk = 4
+            damage_risk = 1
             labor_category = LaborCategory.food_production
             min_houses_coverage = 100
-            meta.text_id = 102
-            meta.help_link = "message_building_fishing_wharf"
-            building_size = 2
-            cost.set(40, 70, 100, 150, 300)
-            desirability.value.set(-4)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(4)
-            laborers.set(6)
-            fire_risk.set(4)
-            damage_risk.set(1)
-            flags.is_food = true
-        }
-        with (p.fishing_wharf()) {
-            max_storage = uint16(400)
-            wait_time_multiplier = uint8(5)
-            wait_time_base = uint8(102)
+
+            meta { text_id = 102; help_link = "message_building_fishing_wharf" }
+            flags { is_food = true }
+            desirability { value = -4; step = 1; step_size = 1; radius = 4 }
+            output { resource = Resource.fish }
+
+            animations {
+                Anim preview { pack = Pack.terrain; id = 18 }
+                Anim base { pack = Pack.terrain; id = 18 }
+                Anim work_n {
+                    pos = (75, 10)
+                    pack = Pack.spr_ambient
+                    id = 46
+                    offset = 3
+                    max_frames = 24
+                    duration = 4
+                }
+                Anim work_w { pos = (78, 7); pack = Pack.spr_ambient; id = 46; max_frames = 24; duration = 4 }
+                Anim work_s {
+                    pos = (62, 18)
+                    pack = Pack.spr_ambient
+                    id = 46
+                    offset = 1
+                    max_frames = 24
+                    duration = 4
+                }
+                Anim work_e {
+                    pos = (48, 8)
+                    pack = Pack.spr_ambient
+                    id = 46
+                    offset = 2
+                    max_frames = 24
+                    duration = 4
+                }
+                Anim wait_n {
+                    pos = (75, 10)
+                    pack = Pack.spr_ambient
+                    id = 55
+                    offset = 3
+                    max_frames = 24
+                    duration = 4
+                }
+                Anim wait_w { pos = (78, 7); pack = Pack.spr_ambient; id = 55; max_frames = 24; duration = 4 }
+                Anim wait_s {
+                    pos = (62, 18)
+                    pack = Pack.spr_ambient
+                    id = 55
+                    offset = 1
+                    max_frames = 24
+                    duration = 4
+                }
+                Anim wait_e {
+                    pos = (48, 8)
+                    pack = Pack.spr_ambient
+                    id = 55
+                    offset = 2
+                    max_frames = 24
+                    duration = 4
+                }
+                Anim minimap { pack = Pack.general; id = 149; offset = 160 }
+            }
+
+            fishing_wharf {
+                max_storage = 400
+                wait_time_multiplier = 5
+                wait_time_base = 102
+            }
         }
     }
 
@@ -143,18 +186,18 @@ struct TransportWharf : MilitaryWharf {
 
     function config(var p : building_static_params) {
         self.military_wharf_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.terrain, id = 17)
-            animations.base = Anim(pack = Pack.terrain, id = 17)
-            meta.text_id = 174
-            meta.help_link = "message_building_transport_wharf"
+        p {
             building_size = 2
-            cost.set(40, 70, 100, 150, 300)
-            desirability.value.set(-8)
-            desirability.step.set(2)
-            desirability.step_size.set(2)
-            desirability.radius.set(4)
-            laborers.set(5)
+            cost = (40, 70, 100, 150, 300)
+            laborers = 5
+
+            meta { text_id = 174; help_link = "message_building_transport_wharf" }
+            desirability { value = -8; step = 2; step_size = 2; radius = 4 }
+
+            animations {
+                Anim preview { pack = Pack.terrain; id = 17 }
+                Anim base { pack = Pack.terrain; id = 17 }
+            }
         }
     }
 }
@@ -171,18 +214,18 @@ struct WarshipWharf : MilitaryWharf {
 
     function config(var p : building_static_params) {
         self.military_wharf_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.terrain, id = 28)
-            animations.base = Anim(pack = Pack.terrain, id = 28)
-            meta.text_id = 175
-            meta.help_link = "message_building_warship_wharf"
+        p {
             building_size = 3
-            cost.set(120, 150, 200, 300, 400)
-            desirability.value.set(-4)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(4)
-            laborers.set(15)
+            cost = (120, 150, 200, 300, 400)
+            laborers = 15
+
+            meta { text_id = 175; help_link = "message_building_warship_wharf" }
+            desirability { value = -4; step = 1; step_size = 1; radius = 4 }
+
+            animations {
+                Anim preview { pack = Pack.terrain; id = 28 }
+                Anim base { pack = Pack.terrain; id = 28 }
+            }
         }
     }
 

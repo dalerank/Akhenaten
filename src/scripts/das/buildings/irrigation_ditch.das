@@ -6,11 +6,17 @@ require routed
 struct IrrigationDitch : RoutedBuilding {
     function config(var p : building_static_params) {
         self.routed_config(p)
-        with (p) {
-            animations.set_begin = Anim(pack = Pack.terrain, id = 9)
-            cost.set(2, 4, 7, 10, 15)
+        p {
+            cost = (2, 4, 7, 10, 15)
+
+            animations {
+                Anim set_begin { pack = Pack.terrain; id = 9 }
+            }
+
+            irrigation_ditch {
+                canal_irrigation_value_multiplier = 2
+            }
         }
-        p.irrigation_ditch().canal_irrigation_value_multiplier = uint8(2)
     }
 
     function can_construction_start(var p : PlannerPreview) {

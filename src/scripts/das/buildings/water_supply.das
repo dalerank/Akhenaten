@@ -17,31 +17,30 @@ let settings = Config()
 [building(type=water_supply)]
 struct WaterSupply : ServiceBuilding {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 69)
-            animations.base = Anim(pack = Pack.general, id = 69)
-            animations.base_work = Anim(pos = int2(42, 10), pack = Pack.general, id = 69, offset = 1, max_frames = 1)
-            animations.fancy = Anim(pack = Pack.general, id = 69, offset = 2)
-            animations.fancy_work = Anim(pos = int2(10, 0), pack = Pack.general, id = 69, offset = 3, max_frames = 1)
+        p {
+            building_size = 2
+            cost = (10, 20, 40, 80, 140)
+            laborers = 5
+            fire_risk = 0
+            damage_risk = 0
             min_houses_coverage = 50
             overlay = Overlay.water
             labor_category = LaborCategory.water_health
             fire_proof = true
-            meta.text_id = 108
-            meta.help_link = "message_building_water_supply"
             info_sound = "Wavs/WELL.WAV"
-            building_size = 2
-            needs.groundwater = true
-            cost.set(10, 20, 40, 80, 140)
-            desirability.value.set(4)
-            desirability.step.set(1)
-            desirability.step_size.set(-1)
-            desirability.radius.set(4)
-            laborers.set(5)
-            fire_risk.set(0)
-            damage_risk.set(0)
-            flags.keeps_visitor_paths = true
-            flags.draw_normal_anim = true
+
+            meta { text_id = 108; help_link = "message_building_water_supply" }
+            flags { keeps_visitor_paths = true; draw_normal_anim = true }
+            desirability { value = 4; step = 1; step_size = -1; radius = 4 }
+            needs { groundwater = true }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 69 }
+                Anim base { pack = Pack.general; id = 69 }
+                Anim base_work { pos = (42, 10); pack = Pack.general; id = 69; offset = 1; max_frames = 1 }
+                Anim fancy { pack = Pack.general; id = 69; offset = 2 }
+                Anim fancy_work { pos = (10, 0); pack = Pack.general; id = 69; offset = 3; max_frames = 1 }
+            }
         }
     }
 

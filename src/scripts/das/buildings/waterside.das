@@ -5,11 +5,10 @@ require building_config public
 
 struct Waterside : BuildingBase {
     function waterside_config(var p : building_static_params) {
-        with (p) {
-            planner_update_rule.relative_orientation = 1
-            needs.water_access = true
-            needs.shoreline = true
-            flags.no_map_edge_margin = true
+        p {
+            flags { no_map_edge_margin = true }
+            needs { water_access = true; shoreline = true }
+            planner_update_rule { relative_orientation = 1 }
         }
     }
 

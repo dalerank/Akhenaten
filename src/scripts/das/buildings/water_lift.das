@@ -6,38 +6,63 @@ require waterside
 struct WaterLift : Waterside {
     function config(var p : building_static_params) {
         self.waterside_config(p)
-        with (p) {
-            animations.preview = Anim(path = "pharaoh_terrain/transport_00029")
-            animations.base = Anim(path = "pharaoh_terrain/transport_00029")
-            animations.base_no_water = Anim(path = "pharaoh_terrain/transport_00033")
-            animations.base_floodplain = Anim(path = "pharaoh_terrain/transport_00037")
-            animations.work_n = Anim(pos = int2(50, 15), path = "sprambient/shadne_00038", max_frames = 12, duration = 8, internal_offset = true)
-            animations.work_e = Anim(pos = int2(54, 14), path = "sprambient/shadse_00051", max_frames = 12, duration = 8, internal_offset = true)
-            animations.work_s = Anim(pos = int2(60, 15), path = "sprambient/shadsw_00064", max_frames = 12, duration = 8, internal_offset = true)
-            animations.work_w = Anim(pos = int2(68, 20), path = "sprambient/shadnw_00077", max_frames = 12, duration = 8, internal_offset = true)
-            animations.minimap = Anim(pack = Pack.general, id = 151)
+        p {
+            building_size = 2
+            cost = (6, 12, 25, 50, 100)
+            laborers = 8
+            fire_risk = 0
+            damage_risk = 3
             labor_category = LaborCategory.food_production
-            planner_update_rule.canals = true
-            needs.floodplain_shoreline = true
             fire_proof = true
-            meta.text_id = 107
-            meta.help_link = "message_game_concept_irrigation"
             info_sound = "Wavs/waterwheel.WAV"
             city_sound = "water_lift"
-            building_size = 2
-            cost.set(6, 12, 25, 50, 100)
-            desirability.value.set(-3)
-            desirability.step.set(1)
-            desirability.step_size.set(1)
-            desirability.radius.set(3)
-            laborers.set(8)
-            fire_risk.set(0)
-            damage_risk.set(3)
-            flags.draw_normal_anim = true
-        }
-        with (p.water_lift()) {
-            irrigation_radius = uint8(2)
-            base_irrigation_value = uint8(32)
+
+            meta { text_id = 107; help_link = "message_game_concept_irrigation" }
+            flags { draw_normal_anim = true }
+            desirability { value = -3; step = 1; step_size = 1; radius = 3 }
+            needs { floodplain_shoreline = true }
+            planner_update_rule { canals = true }
+
+            animations {
+                Anim preview { path = "pharaoh_terrain/transport_00029" }
+                Anim base { path = "pharaoh_terrain/transport_00029" }
+                Anim base_no_water { path = "pharaoh_terrain/transport_00033" }
+                Anim base_floodplain { path = "pharaoh_terrain/transport_00037" }
+                Anim work_n {
+                    pos = (50, 15)
+                    path = "sprambient/shadne_00038"
+                    max_frames = 12
+                    duration = 8
+                    internal_offset = true
+                }
+                Anim work_e {
+                    pos = (54, 14)
+                    path = "sprambient/shadse_00051"
+                    max_frames = 12
+                    duration = 8
+                    internal_offset = true
+                }
+                Anim work_s {
+                    pos = (60, 15)
+                    path = "sprambient/shadsw_00064"
+                    max_frames = 12
+                    duration = 8
+                    internal_offset = true
+                }
+                Anim work_w {
+                    pos = (68, 20)
+                    path = "sprambient/shadnw_00077"
+                    max_frames = 12
+                    duration = 8
+                    internal_offset = true
+                }
+                Anim minimap { pack = Pack.general; id = 151 }
+            }
+
+            water_lift {
+                irrigation_radius = 2
+                base_irrigation_value = 32
+            }
         }
     }
 

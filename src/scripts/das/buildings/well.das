@@ -16,30 +16,30 @@ let settings = Config()
 [building(type=well)]
 struct Well : BuildingBase {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 23, max_frames = 1)
-            animations.base = Anim(pack = Pack.general, id = 23, max_frames = 1)
-            animations.base_work = Anim(pos = int2(26, 12), pack = Pack.general, id = 23, offset = 1, max_frames = 1)
-            animations.fancy = Anim(pack = Pack.general, id = 23, offset = 2, max_frames = 1)
-            animations.fancy_work = Anim(pos = int2(28, 14), pack = Pack.general, id = 23, offset = 3, max_frames = 1)
-            animations.minimap = Anim(pack = Pack.general, id = 151)
-            fire_proof = true
+        p {
             building_size = 1
-            meta.text_id = 109
-            meta.help_link = "message_building_well"
+            cost = (1, 2, 5, 10, 20)
+            laborers = 0
+            fire_risk = 0
+            damage_risk = 0
+            fire_proof = true
             info_sound = "Wavs/WELL.WAV"
             city_sound = "well"
-            needs.groundwater = true
             labor_category = LaborCategory.water_health
-            cost.set(1, 2, 5, 10, 20)
-            desirability.value.set(1)
-            desirability.step.set(1)
-            desirability.step_size.set(-1)
-            desirability.radius.set(1)
-            laborers.set(0)
-            fire_risk.set(0)
-            damage_risk.set(0)
-            flags.no_road_access = true
+
+            meta { text_id = 109; help_link = "message_building_well" }
+            flags { no_road_access = true }
+            desirability { value = 1; step = 1; step_size = -1; radius = 1 }
+            needs { groundwater = true }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 23; max_frames = 1 }
+                Anim base { pack = Pack.general; id = 23; max_frames = 1 }
+                Anim base_work { pos = (26, 12); pack = Pack.general; id = 23; offset = 1; max_frames = 1 }
+                Anim fancy { pack = Pack.general; id = 23; offset = 2; max_frames = 1 }
+                Anim fancy_work { pos = (28, 14); pack = Pack.general; id = 23; offset = 3; max_frames = 1 }
+                Anim minimap { pack = Pack.general; id = 151 }
+            }
         }
     }
 

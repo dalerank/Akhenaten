@@ -6,35 +6,36 @@ require waterside
 struct Shipyard : Waterside {
     function config(var p : building_static_params) {
         self.waterside_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.terrain, id = 26, max_frames = 1)
-            animations.base = Anim(pack = Pack.terrain, id = 26, max_frames = 1)
-            animations.wood = Anim(pos = int2(55, 20), pack = Pack.general, id = 202)
-            animations.work_warship = Anim(pack = Pack.spr_ambient, id = 52, max_frames = 12, duration = 4)
-            animations.work_fishing_boat = Anim(pack = Pack.spr_ambient, id = 54, max_frames = 11, duration = 4)
-            animations.work_transport = Anim(pack = Pack.spr_ambient, id = 54, max_frames = 11, duration = 4)
-            input.resource = Resource.timber
+        p {
+            building_size = 3
+            cost = (70, 100, 150, 200, 300)
+            laborers = 20
+            fire_risk = 4
+            damage_risk = 1
             city_sound = "shipyard"
             labor_category = LaborCategory.industry_commerce
             min_houses_coverage = 50
-            meta.text_id = 100
-            meta.help_link = "message_building_shipwright"
             info_sound = "Wavs/shipyrd.wav"
-            building_size = 3
-            cost.set(70, 100, 150, 200, 300)
-            desirability.value.set(-12)
-            desirability.step.set(2)
-            desirability.step_size.set(2)
-            desirability.radius.set(6)
-            laborers.set(20)
-            fire_risk.set(4)
-            damage_risk.set(1)
-            flags.is_industry = true
-        }
-        with (p.shipyard()) {
-            transport_progress_cost = 400
-            warship_progress_cost = 400
-            fishingboat_progress_cost = 100
+
+            meta { text_id = 100; help_link = "message_building_shipwright" }
+            flags { is_industry = true }
+            desirability { value = -12; step = 2; step_size = 2; radius = 6 }
+            input { resource = Resource.timber }
+
+            animations {
+                Anim preview { pack = Pack.terrain; id = 26; max_frames = 1 }
+                Anim base { pack = Pack.terrain; id = 26; max_frames = 1 }
+                Anim wood { pos = (55, 20); pack = Pack.general; id = 202 }
+                Anim work_warship { pack = Pack.spr_ambient; id = 52; max_frames = 12; duration = 4 }
+                Anim work_fishing_boat { pack = Pack.spr_ambient; id = 54; max_frames = 11; duration = 4 }
+                Anim work_transport { pack = Pack.spr_ambient; id = 54; max_frames = 11; duration = 4 }
+            }
+
+            shipyard {
+                transport_progress_cost = 400
+                warship_progress_cost = 400
+                fishingboat_progress_cost = 100
+            }
         }
     }
 }

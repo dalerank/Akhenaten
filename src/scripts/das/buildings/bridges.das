@@ -5,15 +5,18 @@ require building_config
 
 struct Bridge : BuildingBase {
     function bridge_config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.terrain, id = 63)
-            animations.base = Anim(pack = Pack.terrain, id = 63)
+        p {
             building_size = 1
+            cost = (8, 32, 40, 48, 60)
             fire_proof = true
             damage_proof = true
-            cost.set(8, 32, 40, 48, 60)
-            flags.is_water_crossing = true
-            flags.is_infrastructure = true
+
+            flags { is_water_crossing = true; is_infrastructure = true }
+
+            animations {
+                Anim preview { pack = Pack.terrain; id = 63 }
+                Anim base { pack = Pack.terrain; id = 63 }
+            }
         }
     }
 }
@@ -22,16 +25,17 @@ struct Bridge : BuildingBase {
 struct LowBridge : Bridge {
     function config(var p : building_static_params) {
         self.bridge_config(p)
-        with (p) {
-            meta.text_id = 70
-            meta.help_link = "message_game_concept_water_crossings"
-            laborers.set(0)
-            fire_risk.set(0)
-            damage_risk.set(0)
-        }
-        with (p.low_bridge()) {
-            max_length = uint8(5)
-            min_length = uint8(2)
+        p {
+            laborers = 0
+            fire_risk = 0
+            damage_risk = 0
+
+            meta { text_id = 70; help_link = "message_game_concept_water_crossings" }
+
+            low_bridge {
+                max_length = 5
+                min_length = 2
+            }
         }
         let style = p.add_bridge_style(Pack.terrain, 63)
         p.bridge_part(style, BridgePart.ramp_dir_0, 3, int2(0, -30))
@@ -47,9 +51,11 @@ struct LowBridge : Bridge {
 struct ShipBridge : Bridge {
     function config(var p : building_static_params) {
         self.bridge_config(p)
-        with (p.ship_bridge()) {
-            max_length = uint8(40)
-            min_length = uint8(5)
+        p {
+            ship_bridge {
+                max_length = 40
+                min_length = 5
+            }
         }
     }
 }

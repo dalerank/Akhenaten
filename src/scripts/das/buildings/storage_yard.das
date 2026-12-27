@@ -14,28 +14,34 @@ let settings = Config()
 [building(type=storage_yard)]
 struct StorageYard : BuildingBase {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 82)
-            animations.base = Anim(pack = Pack.general, id = 82)
-            animations.cover = Anim(pos = int2(-5, -42), pack = Pack.general, id = 82, offset = 17)
-            animations.work = Anim(pos = int2(10, -10), pack = Pack.spr_ambient, id = 51, offset = 1, max_frames = 14, duration = 3)
+        p {
+            building_size = 3
+            cost = (14, 30, 50, 100, 150)
+            laborers = 6
+            fire_risk = 4
+            damage_risk = 1
             city_sound = "storage_yard"
             labor_category = LaborCategory.industry_commerce
             min_houses_coverage = 100
-            meta.text_id = 99
-            meta.help_link = "message_building_storage_yard"
             info_sound = "Wavs/warehouse1.wav"
-            building_size = 3
-            cost.set(14, 30, 50, 100, 150)
-            desirability.value.set(-5)
-            desirability.step.set(2)
-            desirability.step_size.set(2)
-            desirability.radius.set(3)
-            laborers.set(6)
-            fire_risk.set(4)
-            damage_risk.set(1)
-            flags.is_industry = true
-            flags.work_anim = true
+
+            meta { text_id = 99; help_link = "message_building_storage_yard" }
+            flags { is_industry = true; work_anim = true }
+            desirability { value = -5; step = 2; step_size = 2; radius = 3 }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 82 }
+                Anim base { pack = Pack.general; id = 82 }
+                Anim cover { pos = (-5, -42); pack = Pack.general; id = 82; offset = 17 }
+                Anim work {
+                    pos = (10, -10)
+                    pack = Pack.spr_ambient
+                    id = 51
+                    offset = 1
+                    max_frames = 14
+                    duration = 3
+                }
+            }
         }
     }
 
@@ -64,13 +70,17 @@ struct StorageYard : BuildingBase {
 [building(type=storage_room)]
 struct StorageRoom : BuildingBase {
     function config(var p : building_static_params) {
-        with (p) {
-            animations.space_empty = Anim(pack = Pack.general, id = 83)
-            animations.space_filled = Anim(pack = Pack.general, id = 84)
-            city_sound = "storage_yard"
+        p {
             building_size = 1
+            city_sound = "storage_yard"
             fire_proof = true
-            flags.is_industry = true
+
+            flags { is_industry = true }
+
+            animations {
+                Anim space_empty { pack = Pack.general; id = 83 }
+                Anim space_filled { pack = Pack.general; id = 84 }
+            }
         }
     }
 }
