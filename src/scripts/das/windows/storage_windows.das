@@ -3,24 +3,45 @@ module storage_windows
 require building_info_window
 
 struct FoodStoreWindow : BuildingInfoWindow {
-    function add_foods(var p : WindowParams; slots, top : int) {
-        for (slot in 0..slots) {
-            let x = slot % 2 == 0 ? 34 : 240
-            let y = top + slot / 2 * 24
-            p.add("food{slot}_icon", ResourceIcon(pos = int2(x, y)))
-            p.add("food{slot}_text", Text(pos = int2(x + 34, y + 7), font = Font.normal_black_on_light))
+    function add_foods(var ui : WindowParams; slots, top : int) {
+        ui {
+            for (slot in 0..slots) {
+                let x = slot % 2 == 0 ? 34 : 240
+                let y = top + slot / 2 * 24
+                ResourceIcon "food{slot}_icon" { pos = (x, y) }
+
+                Text "food{slot}_text" {
+                    pos = (x + 34, y + 7)
+                    font = Font.normal_black_on_light
+                }
+            }
         }
     }
 
-    function add_buttons(var p : WindowParams) {
-        p.add("orders", Button(margin = Margin(centerx = -135, bottom = -40), size = int2(270, 25),
-            text = "$\{98.5\}", onclick_event = "open_orders_window"))
-        p.add("button_help", HelpButton())
-        p.add("button_close", CloseButton())
-        p.add("show_overlay", Button(margin = Margin(right = -64, bottom = -40), size = int2(23, 23),
-            textfn = "overlay_text"))
-        p.add("mothball", Button(margin = Margin(right = -90, bottom = -40), size = int2(23, 23),
-            textfn = "mothball_text"))
+    function add_buttons(var ui : WindowParams) {
+        ui {
+            Button orders {
+                margin = Margin(centerx = -135, bottom = -40)
+                size = (270, 25)
+                text = "$\{98.5\}"
+                onclick_event = "open_orders_window"
+            }
+
+            HelpButton button_help {}
+            CloseButton button_close {}
+
+            Button show_overlay {
+                margin = Margin(right = -64, bottom = -40)
+                size = (23, 23)
+                textfn = "overlay_text"
+            }
+
+            Button mothball {
+                margin = Margin(right = -90, bottom = -40)
+                size = (23, 23)
+                textfn = "mothball_text"
+            }
+        }
     }
 
     function amount(bid : int; food : Resource) : int {
@@ -54,22 +75,64 @@ struct FoodStoreWindow : BuildingInfoWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowGranary : FoodStoreWindow {
-    function config(var p : WindowParams) {
-        p.add_related(BuildingType.granary)
-        p.add_related(BuildingType.granary_up)
-        p.add("background", OuterPanel(size = int2(29, 17)))
-        p.add("title", Text(text = "#granary_info_title", pos = int2(0, 12), size = int2(px(28), 0),
-            font = Font.large_black_on_light, align = "center"))
-        p.add("warning_text", Text(pos = int2(32, 40), wrap = px(28), font = Font.normal_black_on_light,
-            multiline = true))
-        p.add("storing", Text(pos = int2(34, 60), font = Font.normal_black_on_light))
-        p.add("free_space", Text(pos = int2(220, 60), font = Font.normal_black_on_light))
-        self.add_foods(p, 6, 68)
-        p.add("workers_panel", InnerPanel(pos = int2(16, 142), size = int2(27, 5)))
-        p.add("workers_img", Image(pack = Pack.general, id = 134, offset = 14, pos = int2(40, 148)))
-        p.add("workers_text", Text(pos = int2(70, 154), font = Font.normal_black_on_dark))
-        p.add("workers_desc", Text(pos = int2(70, 168), font = Font.normal_black_on_dark))
-        self.add_buttons(p)
+    function config(var ui : WindowParams) {
+        ui {
+            ui.add_related(BuildingType.granary)
+            ui.add_related(BuildingType.granary_up)
+
+            OuterPanel background { size = (29, 17) }
+
+            Text title {
+                pos = (0, 12)
+                size = (px(28), 0)
+                text = "#granary_info_title"
+                font = Font.large_black_on_light
+                align = "center"
+            }
+
+            Text warning_text {
+                pos = (32, 40)
+                wrap = px(28)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            Text storing {
+                pos = (34, 60)
+                font = Font.normal_black_on_light
+            }
+
+            Text free_space {
+                pos = (220, 60)
+                font = Font.normal_black_on_light
+            }
+
+            self.add_foods(ui, 6, 68)
+
+            InnerPanel workers_panel {
+                pos = (16, 142)
+                size = (27, 5)
+            }
+
+            Image workers_img {
+                pos = (40, 148)
+                pack = Pack.general
+                id = 134
+                offset = 14
+            }
+
+            Text workers_text {
+                pos = (70, 154)
+                font = Font.normal_black_on_dark
+            }
+
+            Text workers_desc {
+                pos = (70, 168)
+                font = Font.normal_black_on_dark
+            }
+
+            self.add_buttons(ui)
+        }
     }
 
     function amount(bid : int; food : Resource) : int {
@@ -92,21 +155,63 @@ struct InfoWindowGranary : FoodStoreWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowFoodMill : FoodStoreWindow {
-    function config(var p : WindowParams) {
-        p.add_related(BuildingType.food_mill)
-        p.add("background", OuterPanel(size = int2(29, 17)))
-        p.add("title", Text(text = "#building_food_mill", pos = int2(0, 12), size = int2(px(28), 0),
-            font = Font.large_black_on_light, align = "center"))
-        p.add("warning_text", Text(pos = int2(32, 40), wrap = px(27), font = Font.normal_black_on_light,
-            multiline = true))
-        p.add("variety", Text(pos = int2(34, 70), font = Font.normal_black_on_light))
-        p.add("storing", Text(pos = int2(34, 86), font = Font.normal_black_on_light))
-        p.add("free_space", Text(pos = int2(220, 86), font = Font.normal_black_on_light))
-        self.add_foods(p, 4, 104)
-        p.add("workers_panel", InnerPanel(pos = int2(16, 162), size = int2(27, 4)))
-        p.add("workers_img", Image(pack = Pack.general, id = 134, offset = 14, pos = int2(40, 168)))
-        p.add("workers_text", Text(pos = int2(70, 174), font = Font.normal_black_on_dark))
-        self.add_buttons(p)
+    function config(var ui : WindowParams) {
+        ui {
+            ui.add_related(BuildingType.food_mill)
+
+            OuterPanel background { size = (29, 17) }
+
+            Text title {
+                pos = (0, 12)
+                size = (px(28), 0)
+                text = "#building_food_mill"
+                font = Font.large_black_on_light
+                align = "center"
+            }
+
+            Text warning_text {
+                pos = (32, 40)
+                wrap = px(27)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            Text variety {
+                pos = (34, 70)
+                font = Font.normal_black_on_light
+            }
+
+            Text storing {
+                pos = (34, 86)
+                font = Font.normal_black_on_light
+            }
+
+            Text free_space {
+                pos = (220, 86)
+                font = Font.normal_black_on_light
+            }
+
+            self.add_foods(ui, 4, 104)
+
+            InnerPanel workers_panel {
+                pos = (16, 162)
+                size = (27, 4)
+            }
+
+            Image workers_img {
+                pos = (40, 168)
+                pack = Pack.general
+                id = 134
+                offset = 14
+            }
+
+            Text workers_text {
+                pos = (70, 174)
+                font = Font.normal_black_on_dark
+            }
+
+            self.add_buttons(ui)
+        }
     }
 
     function amount(bid : int; food : Resource) : int {

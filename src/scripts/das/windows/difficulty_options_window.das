@@ -7,18 +7,50 @@ let DIFFICULTY_NAMES = fixed_array("very_easy", "easy", "normal", "hard", "very_
 
 [window(kind=modal_window)]
 struct DifficultyOptionsWindow : ModalWindow {
-    function config(var p : WindowParams) {
-        self.add_frame(p, int2(24, 12), "#difficulty_settings")
-        p.add("arrow_diff_down", ArrowDown(pos = int2(240, 54), onclick_event = "easier"))
-        p.add("arrow_diff_up", ArrowUp(pos = int2(264, 54), onclick_event = "harder"))
-        p.add("difficulty_value", Text(pos = int2(22, 62), size = int2(244, 20), font = Font.normal_black_on_light,
-            align = "center"))
-        p.add("btn_gods", Button(pos = int2(238, 102), size = int2(50, 22), font = Font.normal_black_on_dark,
-            onclick_event = "toggle_gods"))
-        p.add("gods_value", Text(pos = int2(22, 110), size = int2(244, 20), text = "#difficulty_row_gods",
-            font = Font.normal_black_on_light, align = "center"))
-        p.add("footer", Text(pos = int2(0, 156), size = int2(px(24), 20), text = "#difficulty_right_click_to_continue",
-            font = Font.normal_black_on_light, align = "center"))
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_frame(ui, int2(24, 12), "#difficulty_settings")
+
+            ArrowDown arrow_diff_down {
+                pos = (240, 54)
+                onclick_event = "easier"
+            }
+
+            ArrowUp arrow_diff_up {
+                pos = (264, 54)
+                onclick_event = "harder"
+            }
+
+            Text difficulty_value {
+                pos = (22, 62)
+                size = (244, 20)
+                font = Font.normal_black_on_light
+                align = "center"
+            }
+
+            Button btn_gods {
+                pos = (238, 102)
+                size = (50, 22)
+                font = Font.normal_black_on_dark
+                onclick_event = "toggle_gods"
+            }
+
+            Text gods_value {
+                pos = (22, 110)
+                size = (244, 20)
+                text = "#difficulty_row_gods"
+                font = Font.normal_black_on_light
+                align = "center"
+            }
+
+            Text footer {
+                pos = (0, 156)
+                size = (px(24), 20)
+                text = "#difficulty_right_click_to_continue"
+                font = Font.normal_black_on_light
+                align = "center"
+            }
+        }
     }
 
     function init() {

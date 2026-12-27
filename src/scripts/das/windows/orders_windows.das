@@ -4,23 +4,51 @@ require modal_window
 require math
 
 struct GoodsOrdersWindow : ListWindow {
-    function add_orders(var p : WindowParams; blocks : int2; title : string; list_blocks, rows : int) {
-        self.place(p, blocks)
-        p.add("background", OuterPanel(size = blocks))
-        p.add("title", Text(pos = int2(0, 12), size = int2(px(28), 0), text = title,
-            font = Font.large_black_on_light, align = "center"))
-        p.add("goods_list", ScrollableList(pos = int2(16, 42), size = int2(27, list_blocks), view_items = rows,
-            buttons_size_y = 20, buttons_margin_x = 0, buttons_margin_y = 5, text_padding_x = 0, text_padding_y = 0,
-            onrender_item = "on_row", onclick_event = "click_item"))
+    function add_orders(var ui : WindowParams; blocks : int2; title : string; list_blocks, rows : int) {
+        ui {
+            self.place(ui, blocks)
+
+            OuterPanel background { size = blocks }
+
+            Text title {
+                pos = (0, 12)
+                size = (px(28), 0)
+                text = title
+                font = Font.large_black_on_light
+                align = "center"
+            }
+
+            ScrollableList goods_list {
+                pos = (16, 42)
+                size = (27, list_blocks)
+                view_items = rows
+                buttons_size_y = 20
+                buttons_margin_x = 0
+                buttons_margin_y = 5
+                text_padding_x = 0
+                text_padding_y = 0
+                onrender_item = "on_row"
+                onclick_event = "click_item"
+            }
+        }
     }
 
-    function add_corner_buttons(var p : WindowParams) {
-        p.add("button_help", HelpButton())
-        p.add("button_close", CloseButton())
+    function add_corner_buttons(var ui : WindowParams) {
+        ui {
+            HelpButton button_help {}
+            CloseButton button_close {}
+        }
     }
 
-    function add_order_button(var p : WindowParams; name : string; bottom : int; text : string = "") {
-        p.add(name, Button(pos = int2(80, -1), size = int2(300, 24), margin = Margin(bottom = bottom), text = text))
+    function add_order_button(var ui : WindowParams; name : string; bottom : int; text : string = "") {
+        ui {
+            Button "{name}" {
+                pos = (80, -1)
+                margin = Margin(bottom = bottom)
+                size = (300, 24)
+                text = text
+            }
+        }
     }
 
     function add_good(good : Resource) {
@@ -90,12 +118,20 @@ let YARD_INFO_BLOCKS = 21
 
 [window(kind=modal_window)]
 struct StorageYardOrdersWindow : StorageOrdersWindow {
-    function config(var p : WindowParams) {
-        self.add_orders(p, int2(29, 17), loc(99, 3), YARD_LIST_BLOCKS, YARD_ROWS)
-        p.add("empty_all", Button(pos = int2(80, -1), size = int2(300, 24), margin = Margin(bottom = -64),
-            textfn = "empty_all_text"))
-        self.add_order_button(p, "accept_none", -38, loc(99, 7))
-        self.add_corner_buttons(p)
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_orders(ui, int2(29, 17), loc(99, 3), YARD_LIST_BLOCKS, YARD_ROWS)
+
+            Button empty_all {
+                pos = (80, -1)
+                margin = Margin(bottom = -64)
+                size = (300, 24)
+                textfn = "empty_all_text"
+            }
+
+            self.add_order_button(ui, "accept_none", -38, loc(99, 7))
+            self.add_corner_buttons(ui)
+        }
     }
 
     function empty_all_text() : string {
@@ -123,12 +159,20 @@ struct StorageYardOrdersWindow : StorageOrdersWindow {
 
 [window(kind=modal_window)]
 struct GranaryOrdersWindow : StorageOrdersWindow {
-    function config(var p : WindowParams) {
-        self.add_orders(p, int2(29, 17), loc(98, 5), 10, 8)
-        p.add("empty_all", Button(pos = int2(80, -1), size = int2(300, 24), margin = Margin(bottom = -64),
-            textfn = "empty_all_text"))
-        self.add_order_button(p, "accept_none", -38, loc(99, 7))
-        self.add_corner_buttons(p)
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_orders(ui, int2(29, 17), loc(98, 5), 10, 8)
+
+            Button empty_all {
+                pos = (80, -1)
+                margin = Margin(bottom = -64)
+                size = (300, 24)
+                textfn = "empty_all_text"
+            }
+
+            self.add_order_button(ui, "accept_none", -38, loc(99, 7))
+            self.add_corner_buttons(ui)
+        }
     }
 
     function empty_all_text() : string {
@@ -147,14 +191,27 @@ struct GranaryOrdersWindow : StorageOrdersWindow {
 
 [window(kind=modal_window)]
 struct BazaarOrdersWindow : GoodsOrdersWindow {
-    function config(var p : WindowParams) {
-        self.add_orders(p, int2(29, 24), loc(97, 7), 14, 10)
-        p.add("desired_btn", Button(pos = int2(16, -1), size = int2(200, 24), margin = Margin(bottom = -64),
-            textfn = "desired_text"))
-        p.add("min_btn", Button(pos = int2(226, -1), size = int2(200, 24), margin = Margin(bottom = -64),
-            textfn = "min_text"))
-        self.add_order_button(p, "accept_none", -38, loc(99, 7))
-        self.add_corner_buttons(p)
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_orders(ui, int2(29, 24), loc(97, 7), 14, 10)
+
+            Button desired_btn {
+                pos = (16, -1)
+                margin = Margin(bottom = -64)
+                size = (200, 24)
+                textfn = "desired_text"
+            }
+
+            Button min_btn {
+                pos = (226, -1)
+                margin = Margin(bottom = -64)
+                size = (200, 24)
+                textfn = "min_text"
+            }
+
+            self.add_order_button(ui, "accept_none", -38, loc(99, 7))
+            self.add_corner_buttons(ui)
+        }
     }
 
     function list_goods() {
@@ -216,13 +273,26 @@ struct BazaarOrdersWindow : GoodsOrdersWindow {
 
 [window(kind=modal_window)]
 struct DockOrdersWindow : GoodsOrdersWindow {
-    function config(var p : WindowParams) {
-        self.add_orders(p, int2(29, 22), loc(98, 5), 16, 12)
-        p.add("accept_all", Button(pos = int2(16, -1), size = int2(200, 24), text = "#dock_order_accept_all",
-            margin = Margin(bottom = -38)))
-        p.add("accept_none", Button(pos = int2(226, -1), size = int2(200, 24), text = loc(99, 7),
-            margin = Margin(bottom = -38)))
-        self.add_corner_buttons(p)
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_orders(ui, int2(29, 22), loc(98, 5), 16, 12)
+
+            Button accept_all {
+                pos = (16, -1)
+                margin = Margin(bottom = -38)
+                size = (200, 24)
+                text = "#dock_order_accept_all"
+            }
+
+            Button accept_none {
+                pos = (226, -1)
+                margin = Margin(bottom = -38)
+                size = (200, 24)
+                text = loc(99, 7)
+            }
+
+            self.add_corner_buttons(ui)
+        }
     }
 
     function list_goods() {
@@ -256,16 +326,36 @@ struct DockOrdersWindow : GoodsOrdersWindow {
 
 [window(kind=modal_window)]
 struct RoadblockOrdersWindow : ListWindow {
-    function config(var p : WindowParams) {
-        self.place(p, int2(29, 28))
-        p.add("background", OuterPanel(size = int2(29, 28)))
-        p.add("title", Text(pos = int2(0, 12), size = int2(px(28), 0), text = loc(98, 5),
-            font = Font.large_black_on_light, align = "center"))
-        p.add("permissions", ScrollableList(pos = int2(16, 42), size = int2(27, 21), view_items = 7,
-            buttons_size_y = 22, buttons_margin_x = 0, buttons_margin_y = 10, text_padding_x = 0, text_padding_y = 0,
-            onrender_item = "on_row", onclick_event = "click_item"))
-        p.add("button_help", HelpButton())
-        p.add("button_close", CloseButton())
+    function config(var ui : WindowParams) {
+        ui {
+            self.place(ui, int2(29, 28))
+
+            OuterPanel background { size = (29, 28) }
+
+            Text title {
+                pos = (0, 12)
+                size = (px(28), 0)
+                text = loc(98, 5)
+                font = Font.large_black_on_light
+                align = "center"
+            }
+
+            ScrollableList permissions {
+                pos = (16, 42)
+                size = (27, 21)
+                view_items = 7
+                buttons_size_y = 22
+                buttons_margin_x = 0
+                buttons_margin_y = 10
+                text_padding_x = 0
+                text_padding_y = 0
+                onrender_item = "on_row"
+                onclick_event = "click_item"
+            }
+
+            HelpButton button_help {}
+            CloseButton button_close {}
+        }
     }
 
     function init() {

@@ -19,28 +19,51 @@ let LINE_GAP = 5
 struct ScenarioSelectionWindow : ScenarioInfoWindow {
     scores_shown : bool
 
-    function config(var p : WindowParams) {
-        self.set_history_art(p)
-        p.add("debug_file_schema", Text(pos = self.slot(int2(265, 170), int2(0, 20)),
-            size = int2(self.scaled_px(160), 20), font = Font.normal_black_on_dark))
-        self.add_map(p, int2(270, 200), int2(180, 142), ScrollableList())
-        p.add("btn_scores", LargeButton(pos = self.slot(int2(550, 542), int2(0, 30)), size = self.button_size(240, 30),
-            body = int2(2), font = Font.normal_black_on_dark, onclick_event = "show_scores"))
+    function config(var ui : WindowParams) {
+        ui {
+            self.set_history_art(ui)
 
-        let plain = Font.normal_black_on_dark
-        p.add("side_hdr_period", self.panel_header(165, 20, Font.normal_black_on_light))
-        var title = self.panel_header(192, 36, Font.large_black_on_dark)
-        title.clip_area = true
-        p.add("side_mission_title", title)
-        p.add("side_subtitle", self.panel_header(220, 20, Font.normal_white_on_dark))
-        p.add("side_year", self.panel_header(245, 17, plain))
-        let history_width = self.scaled_px(HISTORY_WIDTH)
-        p.add("side_scores_intro", Text(pos = self.scaled(HISTORY_POS), size = int2(history_width, LINE_STEP),
-            font = plain, multiline = true))
-        for (row in 0..RECORD_ROWS) {
-            p.add("side_record_{row}", Text(size = int2(history_width, RECORD_STEP), align = "center"))
+            Text debug_file_schema {
+                pos = self.slot(int2(265, 170), int2(0, 20))
+                size = (self.scaled_px(160), 20)
+                font = Font.normal_black_on_dark
+            }
+
+            self.add_map(ui, int2(270, 200), int2(180, 142), ScrollableList())
+
+            LargeButton btn_scores {
+                pos = self.slot(int2(550, 542), int2(0, 30))
+                size = self.button_size(240, 30)
+                body = int2(2)
+                font = Font.normal_black_on_dark
+                onclick_event = "show_scores"
+            }
+
+            let plain = Font.normal_black_on_dark
+            ui.add("side_hdr_period", self.panel_header(165, 20, Font.normal_black_on_light))
+            var title = self.panel_header(192, 36, Font.large_black_on_dark)
+            title.clip_area = true
+            ui.add("side_mission_title", title)
+            ui.add("side_subtitle", self.panel_header(220, 20, Font.normal_white_on_dark))
+            ui.add("side_year", self.panel_header(245, 17, plain))
+            let history_width = self.scaled_px(HISTORY_WIDTH)
+
+            Text side_scores_intro {
+                pos = self.scaled(HISTORY_POS)
+                size = (history_width, LINE_STEP)
+                font = plain
+                multiline = true
+            }
+
+            for (row in 0..RECORD_ROWS) {
+                Text "side_record_{row}" {
+                    size = (history_width, RECORD_STEP)
+                    align = "center"
+                }
+            }
+
+            self.add_info(ui, 272, 377)
         }
-        self.add_info(p, 272, 377)
     }
 
     function is_free_play() : bool {

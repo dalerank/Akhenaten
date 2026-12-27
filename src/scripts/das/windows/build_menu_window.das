@@ -15,10 +15,13 @@ let LABEL_WIDTH = 274
 
 [window(kind=modal_window, name=build_menu_widget)]
 struct BuildMenuWindow : WindowBase {
-    function config(var p : WindowParams) {
-        p.allow_rmb_goback = true
-        p.sim_time_runs = true
-        p.add("background", Dummy(size = int2(155, 200)))
+    function config(var ui : WindowParams) {
+        ui {
+            allow_rmb_goback = true
+            sim_time_runs = true
+
+            Dummy background { size = (155, 200) }
+        }
     }
 
     function init() {

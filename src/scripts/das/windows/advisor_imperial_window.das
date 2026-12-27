@@ -8,28 +8,95 @@ let DISTANT_BATTLE = -1
 struct AdvisorImperialWindow : AdvisorWindow {
     chosen : int
 
-    function config(var p : WindowParams) {
-        self.add_advisor(p, Advisor.kingdom, 2, "message_overseer_political")
-        p.add("header_label", Header(pos = int2(60, 17)))
-        p.add("rating_label", Label(pos = int2(60, 42), font = Font.normal_black_on_light))
-        p.add("rating_advice", Multiline(pos = int2(60, 64), size = int2(px(36), 20), wrap = px(35),
-            font = Font.normal_black_on_light, textfn = "rating_advice_text"))
-        p.add("inner_panel", InnerPanel(pos = int2(32, 110), size = int2(36, 13)))
-        p.add("requests_list", ScrollableList(pos = int2(38, 116), size = int2(35, 14), view_items = 5,
-            buttons_size_y = 45, buttons_margin_x = 0, buttons_margin_y = 0, text_padding_x = 0, text_padding_y = 0,
-            draw_paneling = false, onrender_item = "on_row", onclick_event = "click_item"))
-        p.add("bottom_panel", InnerPanel(pos = int2(64, 324), size = int2(32, 6)))
-        p.add("player_rank", Header(pos = int2(72, 332), textfn = "rank_text"))
-        p.add("donate_to_city", Button(pos = int2(320, 330), size = int2(250, 20), text = loc(52, 2),
-            tooltip = loc(68, 96), font = Font.normal_white_on_dark))
-        p.add("send_gift", Button(pos = int2(320, 352), size = int2(250, 20), text = loc(52, 49),
-            tooltip = loc(68, 133), font = Font.normal_white_on_dark))
-        p.add("personal_savings", Label(pos = int2(72, 374), textfn = "savings_text"))
-        p.add("money_lost", Label(pos = int2(272, 374), text = "0 {loc(52, 79)}"))
-        p.add("no_requests", Label(margin = Margin(left = 40, centery = 0), text = "#no_requests"))
-        p.add("salary_rank", Button(pos = int2(70, 392), size = int2(500, 24), tooltip = loc(68, 97),
-            textfn = "salary_text", font = Font.normal_white_on_dark))
-        p.add("button_help", HelpButton())
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_advisor(ui, Advisor.kingdom, 2, "message_overseer_political")
+
+            Header header_label { pos = (60, 17) }
+
+            Label rating_label {
+                pos = (60, 42)
+                font = Font.normal_black_on_light
+            }
+
+            Multiline rating_advice {
+                pos = (60, 64)
+                size = (px(36), 20)
+                wrap = px(35)
+                font = Font.normal_black_on_light
+                textfn = "rating_advice_text"
+            }
+
+            InnerPanel inner_panel {
+                pos = (32, 110)
+                size = (36, 13)
+            }
+
+            ScrollableList requests_list {
+                pos = (38, 116)
+                size = (35, 14)
+                view_items = 5
+                buttons_size_y = 45
+                buttons_margin_x = 0
+                buttons_margin_y = 0
+                text_padding_x = 0
+                text_padding_y = 0
+                draw_paneling = false
+                onrender_item = "on_row"
+                onclick_event = "click_item"
+            }
+
+            InnerPanel bottom_panel {
+                pos = (64, 324)
+                size = (32, 6)
+            }
+
+            Header player_rank {
+                pos = (72, 332)
+                textfn = "rank_text"
+            }
+
+            Button donate_to_city {
+                pos = (320, 330)
+                size = (250, 20)
+                text = loc(52, 2)
+                tooltip = loc(68, 96)
+                font = Font.normal_white_on_dark
+            }
+
+            Button send_gift {
+                pos = (320, 352)
+                size = (250, 20)
+                text = loc(52, 49)
+                tooltip = loc(68, 133)
+                font = Font.normal_white_on_dark
+            }
+
+            Label personal_savings {
+                pos = (72, 374)
+                textfn = "savings_text"
+            }
+
+            Label money_lost {
+                pos = (272, 374)
+                text = "0 {loc(52, 79)}"
+            }
+
+            Label no_requests {
+                margin = Margin(left = 40, centery = 0)
+                text = "#no_requests"
+            }
+
+            Button salary_rank {
+                pos = (70, 392)
+                size = (500, 24)
+                tooltip = loc(68, 97)
+                textfn = "salary_text"
+                font = Font.normal_white_on_dark
+            }
+
+            HelpButton button_help {}
+        }
     }
 
     function init() {

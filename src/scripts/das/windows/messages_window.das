@@ -7,23 +7,68 @@ let CATEGORY_IMPERIAL = 4
 
 [window(kind=modal_window)]
 struct MessageListWindow : ModalWindow {
-    function config(var p : WindowParams) {
-        self.place(p, int2(30, 22))
-        p.allow_rmb_goback = false
-        p.help_id = "message_game_control_messages"
-        p.add("background", OuterPanel(size = int2(30, 22)))
-        p.add("title", Header(pos = int2(10, 10), size = int2(px(30), 20), text = loc(63, 0), align = "center"))
-        p.add("date_header", Text(pos = int2(66, 52), text = loc(63, 2), font = Font.normal_black_on_light))
-        p.add("subject_header", Text(pos = int2(214, 52), text = loc(63, 3), font = Font.normal_black_on_light))
-        p.add("messages_list", ScrollableList(pos = int2(16, 70), size = int2(26, 13), view_items = 10,
-            buttons_size_y = 20, buttons_margin_y = 4, text_padding_y = 2, draw_scrollbar_always = true,
-            onrender_item = "draw_message", onclick_event = "open_message", onrclick_event = "delete_message"))
-        p.add("help_text", Text(pos = int2(56, 281), size = int2(366, -1), text = loc(63, 4), multiline = true,
-            font = Font.normal_black_on_light, wrap = 366))
-        p.add("empty_text", Text(pos = int2(32, 150), size = int2(368, -1), text = loc(63, 1), enabled = false,
-            font = Font.normal_black_on_dark, multiline = true, wrap = 368))
-        p.add("btnhelp", HelpButton(tooltip = "#message_game_control_messages"))
-        p.add("btnclose", CloseButton(tooltip = "#exit_this_panel"))
+    function config(var ui : WindowParams) {
+        ui {
+            self.place(ui, int2(30, 22))
+            allow_rmb_goback = false
+            help_id = "message_game_control_messages"
+
+            OuterPanel background { size = (30, 22) }
+
+            Header title {
+                pos = (10, 10)
+                size = (px(30), 20)
+                text = loc(63, 0)
+                align = "center"
+            }
+
+            Text date_header {
+                pos = (66, 52)
+                text = loc(63, 2)
+                font = Font.normal_black_on_light
+            }
+
+            Text subject_header {
+                pos = (214, 52)
+                text = loc(63, 3)
+                font = Font.normal_black_on_light
+            }
+
+            ScrollableList messages_list {
+                pos = (16, 70)
+                size = (26, 13)
+                view_items = 10
+                buttons_size_y = 20
+                buttons_margin_y = 4
+                text_padding_y = 2
+                draw_scrollbar_always = true
+                onrender_item = "draw_message"
+                onclick_event = "open_message"
+                onrclick_event = "delete_message"
+            }
+
+            Text help_text {
+                pos = (56, 281)
+                size = (366, -1)
+                text = loc(63, 4)
+                multiline = true
+                font = Font.normal_black_on_light
+                wrap = 366
+            }
+
+            Text empty_text {
+                pos = (32, 150)
+                size = (368, -1)
+                text = loc(63, 1)
+                enabled = false
+                font = Font.normal_black_on_dark
+                multiline = true
+                wrap = 368
+            }
+
+            HelpButton btnhelp { tooltip = "#message_game_control_messages" }
+            CloseButton btnclose { tooltip = "#exit_this_panel" }
+        }
     }
 
     function init() {

@@ -6,43 +6,114 @@ let SLOTS = 9
 
 [window(kind=building_info_window)]
 struct InfoWindowStorageyard : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        p.first_advisor = Advisor.trade
-        p.add_related(BuildingType.storage_yard)
-        p.add_related(BuildingType.storage_yard_up)
-        p.add_related(BuildingType.storage_room)
-        p.add("background", OuterPanel(size = int2(29, 21)))
-        p.add("title", Text(pos = int2(0, 12), size = int2(px(27), 20), font = Font.large_black_on_light,
-            align = "center"))
-        p.add("warning_text", Text(pos = int2(22, 36), wrap = px(28), text = "$\{text.1\}",
-            font = Font.normal_black_on_light, multiline = true))
-        p.add("storing", Text(pos = int2(24, 95), font = Font.normal_black_on_light,
-            text = "$\{loc.granary_storing\} $\{building.total_stored\} $\{loc.granary_units\}"))
-        p.add("free_space", Text(pos = int2(220, 95), font = Font.normal_black_on_light,
-            text = "$\{loc.granary_space_for\} $\{building.free_space\} $\{loc.granary_units\}"))
-        p.add("stored_items", Dummy(pos = int2(0, 110)))
-        for (slot in 0..SLOTS) {
-            let pos = int2(fixed_array(32, 172, 292)[slot % 3], slot / 3 * 30)
-            p.add("good{slot}_icon", ResourceIcon(parent = "stored_items", pos = pos))
-            p.add("good{slot}_text", Text(parent = "stored_items", pos = pos + int2(22, 4),
-                font = Font.normal_black_on_light))
+    function config(var ui : WindowParams) {
+        ui {
+            first_advisor = Advisor.trade
+            ui.add_related(BuildingType.storage_yard)
+            ui.add_related(BuildingType.storage_yard_up)
+            ui.add_related(BuildingType.storage_room)
+
+            OuterPanel background { size = (29, 21) }
+
+            Text title {
+                pos = (0, 12)
+                size = (px(27), 20)
+                font = Font.large_black_on_light
+                align = "center"
+            }
+
+            Text warning_text {
+                pos = (22, 36)
+                wrap = px(28)
+                text = "$\{text.1\}"
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            Text storing {
+                pos = (24, 95)
+                font = Font.normal_black_on_light
+                text = "$\{loc.granary_storing\} $\{building.total_stored\} $\{loc.granary_units\}"
+            }
+
+            Text free_space {
+                pos = (220, 95)
+                font = Font.normal_black_on_light
+                text = "$\{loc.granary_space_for\} $\{building.free_space\} $\{loc.granary_units\}"
+            }
+
+            Dummy stored_items {
+                pos = (0, 110)
+
+                for (slot in 0..SLOTS) {
+                    let pos = int2(fixed_array(32, 172, 292)[slot % 3], slot / 3 * 30)
+                    ResourceIcon "good{slot}_icon" { pos = pos }
+
+                    Text "good{slot}_text" {
+                        pos = pos + int2(22, 4)
+                        font = Font.normal_black_on_light
+                    }
+                }
+            }
+
+            InnerPanel workers_panel {
+                pos = (16, 198)
+                size = (27, 5)
+            }
+
+            Image workers_img {
+                pos = (40, 203)
+                pack = Pack.general
+                id = 134
+                offset = 14
+            }
+
+            Text workers_text {
+                pos = (70, 208)
+                text = workers_line(" ")
+                font = Font.normal_black_on_dark
+                multiline = true
+                wrap = px(24)
+            }
+
+            Text workers_desc {
+                pos = (70, 224)
+                font = Font.normal_black_on_dark
+            }
+
+            ResourceIcon cartstate_img { pos = (32, 260) }
+
+            Text cartstate_desc {
+                pos = (72, 260)
+                wrap = px(27)
+                font = Font.normal_black_on_dark
+                multiline = true
+            }
+
+            Button orders {
+                margin = Margin(left = 100, bottom = -40)
+                size = (270, 24)
+                text = "$\{99.2\}"
+                onclick_event = "open_orders_window"
+            }
+
+            HelpButton button_help {}
+            CloseButton button_close {}
+
+            Button mothball {
+                margin = Margin(right = -90, bottom = -40)
+                size = (23, 23)
+                textfn = "mothball_text"
+            }
+
+            ImageButton first_advisor {
+                margin = Margin(left = 40, bottom = -40)
+                size = (28, 28)
+                pack = Pack.general
+                id = 106
+                onclick_event = "show_advisor"
+            }
         }
-        p.add("workers_panel", InnerPanel(pos = int2(16, 198), size = int2(27, 5)))
-        p.add("workers_img", Image(pack = Pack.general, id = 134, offset = 14, pos = int2(40, 203)))
-        p.add("workers_text", Text(pos = int2(70, 208), text = workers_line(" "), font = Font.normal_black_on_dark,
-            multiline = true, wrap = px(24)))
-        p.add("workers_desc", Text(pos = int2(70, 224), font = Font.normal_black_on_dark))
-        p.add("cartstate_img", ResourceIcon(pos = int2(32, 260)))
-        p.add("cartstate_desc", Text(pos = int2(72, 260), wrap = px(27), font = Font.normal_black_on_dark,
-            multiline = true))
-        p.add("orders", Button(margin = Margin(left = 100, bottom = -40), size = int2(270, 24), text = "$\{99.2\}",
-            onclick_event = "open_orders_window"))
-        p.add("button_help", HelpButton())
-        p.add("button_close", CloseButton())
-        p.add("mothball", Button(margin = Margin(right = -90, bottom = -40), size = int2(23, 23),
-            textfn = "mothball_text"))
-        p.add("first_advisor", ImageButton(margin = Margin(left = 40, bottom = -40), size = int2(28, 28),
-            pack = Pack.general, id = 106, onclick_event = "show_advisor"))
     }
 
     function init(bid : int) {

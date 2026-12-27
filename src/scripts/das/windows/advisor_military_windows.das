@@ -6,19 +6,45 @@ let BULLET = "pharaoh_general/paneling_00047"
 let FORT_BUTTONS = "pharaoh_general/paneling_00531"
 
 struct MilitaryAdvisorWindow : AdvisorWindow {
-    function caption(var p : WindowParams; name : string; pos : int2; text_id : int) {
-        p.add(name, Text(pos = pos, text = loc(51, text_id), font = Font.normal_black_on_light))
+    function caption(var ui : WindowParams; name : string; pos : int2; text_id : int) {
+        ui {
+            Text "{name}" {
+                pos = pos
+                text = loc(51, text_id)
+                font = Font.normal_black_on_light
+            }
+        }
     }
 
-    function add_status(var p : WindowParams; name : string; pos : int2; text_offset : int2) {
-        p.add("{name}_bullet", Image(path = BULLET, pos = pos))
-        p.add("{name}_text", Text(pos = pos + text_offset, font = Font.normal_black_on_light))
+    function add_status(var ui : WindowParams; name : string; pos : int2; text_offset : int2) {
+        ui {
+            Image "{name}_bullet" {
+                pos = pos
+                path = BULLET
+            }
+
+            Text "{name}_text" {
+                pos = pos + text_offset
+                font = Font.normal_black_on_light
+            }
+        }
     }
 
-    function add_units(var p : WindowParams; name : string; blocks, rows : int) {
-        p.add(name, ScrollableList(pos = int2(38, 76), size = int2(35, blocks), view_items = rows, buttons_size_y = 44,
-            buttons_margin_x = 0, buttons_margin_y = 0, text_padding_x = 0, text_padding_y = 0, draw_paneling = false,
-            onrender_item = "on_row"))
+    function add_units(var ui : WindowParams; name : string; blocks, rows : int) {
+        ui {
+            ScrollableList "{name}" {
+                pos = (38, 76)
+                size = (35, blocks)
+                view_items = rows
+                buttons_size_y = 44
+                buttons_margin_x = 0
+                buttons_margin_y = 0
+                text_padding_x = 0
+                text_padding_y = 0
+                draw_paneling = false
+                onrender_item = "on_row"
+            }
+        }
     }
 
     function draw_hover(row : ListRow) {
@@ -33,31 +59,68 @@ struct MilitaryAdvisorWindow : AdvisorWindow {
 
 [window(kind=advisor_window)]
 struct AdvisorMilitaryWindow : MilitaryAdvisorWindow {
-    function config(var p : WindowParams) {
-        self.add_advisor(p, Advisor.military, 1, "message_overseer_military")
-        self.caption(p, "h1_1", int2(425, 43), 1)
-        self.caption(p, "h1_2", int2(425, 58), 2)
-        self.caption(p, "h2_1", int2(490, 43), 3)
-        self.caption(p, "h2_2", int2(490, 58), 4)
-        self.caption(p, "h3_1", int2(550, 43), 5)
-        self.caption(p, "h3_2", int2(550, 58), 6)
-        self.caption(p, "h5_1", int2(350, 43), 17)
-        self.caption(p, "h5_2", int2(330, 58), 18)
-        p.add("h4_morale", Text(pos = int2(250, 58), text = loc(138, 36), font = Font.normal_black_on_light))
-        p.add("title", Text(pos = int2(60, 12), text = loc(51, 0), font = Font.large_black_on_light))
-        p.add("inner_panel", InnerPanel(pos = int2(32, 70), size = int2(36, 12)))
-        self.add_units(p, "forts_list", 11, 4)
-        p.add("nothing_text", Text(pos = int2(42, 70 + px(16) / 2), size = int2(px(36), -1), text = loc(51, 16),
-            font = Font.normal_black_on_light, multiline = true))
-        p.add("navy_btn", ImageButton(pos = int2(532, 347), size = int2(80, 48), pack = Pack.general, id = 4,
-            offset = 1, tooltip = loc(68, 144), param1 = int(Advisor.fleet), onclick_event = "show_advisor"))
-        p.add("forts_area", Dummy(margin = Margin(left = 30, bottom = -90)))
-        p.default_parent = "forts_area"
-        for (name, y in fixed_array("enemy", "distant", "forts"), fixed_array(10, 30, 50)) {
-            self.add_status(p, name, int2(0, y), int2(30, 0))
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_advisor(ui, Advisor.military, 1, "message_overseer_military")
+            self.caption(ui, "h1_1", int2(425, 43), 1)
+            self.caption(ui, "h1_2", int2(425, 58), 2)
+            self.caption(ui, "h2_1", int2(490, 43), 3)
+            self.caption(ui, "h2_2", int2(490, 58), 4)
+            self.caption(ui, "h3_1", int2(550, 43), 5)
+            self.caption(ui, "h3_2", int2(550, 58), 6)
+            self.caption(ui, "h5_1", int2(350, 43), 17)
+            self.caption(ui, "h5_2", int2(330, 58), 18)
+
+            Text h4_morale {
+                pos = (250, 58)
+                text = loc(138, 36)
+                font = Font.normal_black_on_light
+            }
+
+            Text title {
+                pos = (60, 12)
+                text = loc(51, 0)
+                font = Font.large_black_on_light
+            }
+
+            InnerPanel inner_panel {
+                pos = (32, 70)
+                size = (36, 12)
+            }
+
+            self.add_units(ui, "forts_list", 11, 4)
+
+            Text nothing_text {
+                pos = (42, 70 + px(16) / 2)
+                size = (px(36), -1)
+                text = loc(51, 16)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            ImageButton navy_btn {
+                pos = (532, 347)
+                size = (80, 48)
+                pack = Pack.general
+                id = 4
+                offset = 1
+                tooltip = loc(68, 144)
+                param1 = int(Advisor.fleet)
+                onclick_event = "show_advisor"
+            }
+
+            Dummy forts_area { margin = Margin(left = 30, bottom = -90) }
+
+            default_parent = "forts_area"
+
+            for (name, y in fixed_array("enemy", "distant", "forts"), fixed_array(10, 30, 50)) {
+                self.add_status(ui, name, int2(0, y), int2(30, 0))
+            }
+
+            default_parent = "advisor_area"
+
+            HelpButton button_help {}
         }
-        p.default_parent = "advisor_area"
-        p.add("button_help", HelpButton())
     }
 
     function init() {
@@ -118,32 +181,67 @@ struct AdvisorMilitaryWindow : MilitaryAdvisorWindow {
 
 [window(kind=advisor_window)]
 struct AdvisorFleetWindow : MilitaryAdvisorWindow {
-    function config(var p : WindowParams) {
-        self.add_advisor(p, Advisor.fleet, 1, "message_overseer_military", 26)
-        p.add("title", Text(pos = int2(60, 12), text = loc(51, 19), font = Font.large_black_on_light))
-        self.caption(p, "h_go_to_1", int2(423, 43), 1)
-        self.caption(p, "h_go_to_2", int2(423, 58), 20)
-        self.caption(p, "h_return_1", int2(480, 43), 3)
-        self.caption(p, "h_return_2", int2(480, 58), 21)
-        self.caption(p, "h_hull_1", int2(315, 43), 22)
-        self.caption(p, "h_hull_2", int2(300, 58), 23)
-        self.caption(p, "h_crew", int2(170, 58), 24)
-        p.add("dispatch_btn", Button(pos = int2(545, 35), size = int2(75, 35), onclick_event = "dispatch_now"))
-        self.caption(p, "dispatch_1", int2(550, 40), 30)
-        self.caption(p, "dispatch_2", int2(550, 54), 31)
-        self.caption(p, "kingdom_1", int2(550, 43), 5)
-        self.caption(p, "kingdom_2", int2(550, 58), 6)
-        p.add("inner_panel", InnerPanel(pos = int2(32, 70), size = int2(36, 17)))
-        self.add_units(p, "ships_list", 17, 6)
-        p.add("no_ships_text", Text(pos = int2(64, 200), size = int2(496, -1), text = loc(51, 25), multiline = true,
-            font = Font.normal_black_on_dark))
-        self.add_status(p, "navy", int2(50, 349), int2(20, -1))
-        self.add_status(p, "lone_threat", int2(50, 359), int2(20, -1))
-        self.add_status(p, "threat", int2(50, 369), int2(20, -1))
-        self.add_status(p, "request", int2(50, 389), int2(20, -1))
-        p.add("army_btn", ImageButton(pos = int2(532, 347), size = int2(80, 48), pack = Pack.general, id = 4,
-            tooltip = loc(68, 143), param1 = int(Advisor.military), onclick_event = "show_advisor"))
-        p.add("button_help", HelpButton())
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_advisor(ui, Advisor.fleet, 1, "message_overseer_military", 26)
+
+            Text title {
+                pos = (60, 12)
+                text = loc(51, 19)
+                font = Font.large_black_on_light
+            }
+
+            self.caption(ui, "h_go_to_1", int2(423, 43), 1)
+            self.caption(ui, "h_go_to_2", int2(423, 58), 20)
+            self.caption(ui, "h_return_1", int2(480, 43), 3)
+            self.caption(ui, "h_return_2", int2(480, 58), 21)
+            self.caption(ui, "h_hull_1", int2(315, 43), 22)
+            self.caption(ui, "h_hull_2", int2(300, 58), 23)
+            self.caption(ui, "h_crew", int2(170, 58), 24)
+
+            Button dispatch_btn {
+                pos = (545, 35)
+                size = (75, 35)
+                onclick_event = "dispatch_now"
+            }
+
+            self.caption(ui, "dispatch_1", int2(550, 40), 30)
+            self.caption(ui, "dispatch_2", int2(550, 54), 31)
+            self.caption(ui, "kingdom_1", int2(550, 43), 5)
+            self.caption(ui, "kingdom_2", int2(550, 58), 6)
+
+            InnerPanel inner_panel {
+                pos = (32, 70)
+                size = (36, 17)
+            }
+
+            self.add_units(ui, "ships_list", 17, 6)
+
+            Text no_ships_text {
+                pos = (64, 200)
+                size = (496, -1)
+                text = loc(51, 25)
+                multiline = true
+                font = Font.normal_black_on_dark
+            }
+
+            self.add_status(ui, "navy", int2(50, 349), int2(20, -1))
+            self.add_status(ui, "lone_threat", int2(50, 359), int2(20, -1))
+            self.add_status(ui, "threat", int2(50, 369), int2(20, -1))
+            self.add_status(ui, "request", int2(50, 389), int2(20, -1))
+
+            ImageButton army_btn {
+                pos = (532, 347)
+                size = (80, 48)
+                pack = Pack.general
+                id = 4
+                tooltip = loc(68, 143)
+                param1 = int(Advisor.military)
+                onclick_event = "show_advisor"
+            }
+
+            HelpButton button_help {}
+        }
     }
 
     function init() {

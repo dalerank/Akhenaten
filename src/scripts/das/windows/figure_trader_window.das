@@ -4,27 +4,59 @@ require figure_info_window
 
 [window(kind=figure_info_window)]
 struct FigureTraderInfoWindow : FigureInfoWindow {
-    function config(var p : WindowParams) {
-        p.add_related(FigureType.trade_ship)
-        p.add_related(FigureType.trade_caravan)
-        p.add_related(FigureType.trade_caravan_donkey)
-        p.add("background", OuterPanel(size = int2(29, 19)))
-        p.add("inner_panel", InnerPanel(pos = int2(16, 40), size = int2(27, 12)))
-        p.add("bigimage", Image(pos = int2(26, 50), pack = Pack.unloaded, id = 25))
-        p.add("name", Text(pos = int2(90, 58), text = "$\{figure.name\}", font = Font.large_black_on_dark))
-        self.add_rich_text(p, "typename", int2(92, 86))
-        p.add("action", Text(pos = int2(92, 106), text = "($\{figure.action_tip\})", font = Font.normal_yellow))
-        self.add_text(p, "capacity", int2(92, 130))
-        self.add_text(p, "buy", int2(92, 150))
-        self.add_rich_text(p, "buy_text", int2(150, 150))
-        self.add_text(p, "sell", int2(92, 170))
-        self.add_rich_text(p, "sell_text", int2(150, 170))
-        p.add("phrase", Text(pos = int2(90, 200), font = Font.normal_black_on_dark, wrap = px(21), multiline = true,
-            scroll = false))
-        p.add("button_help", HelpButton())
-        p.add("button_close", CloseButton())
-        self.add_toolbar_button(p, "show_path", -64)
-        self.add_follow_button(p, -90)
+    function config(var ui : WindowParams) {
+        ui {
+            ui.add_related(FigureType.trade_ship)
+            ui.add_related(FigureType.trade_caravan)
+            ui.add_related(FigureType.trade_caravan_donkey)
+
+            OuterPanel background { size = (29, 19) }
+
+            InnerPanel inner_panel {
+                pos = (16, 40)
+                size = (27, 12)
+            }
+
+            Image bigimage {
+                pos = (26, 50)
+                pack = Pack.unloaded
+                id = 25
+            }
+
+            Text name {
+                pos = (90, 58)
+                text = "$\{figure.name\}"
+                font = Font.large_black_on_dark
+            }
+
+            self.add_rich_text(ui, "typename", int2(92, 86))
+
+            Text action {
+                pos = (92, 106)
+                text = "($\{figure.action_tip\})"
+                font = Font.normal_yellow
+            }
+
+            self.add_text(ui, "capacity", int2(92, 130))
+            self.add_text(ui, "buy", int2(92, 150))
+            self.add_rich_text(ui, "buy_text", int2(150, 150))
+            self.add_text(ui, "sell", int2(92, 170))
+            self.add_rich_text(ui, "sell_text", int2(150, 170))
+
+            Text phrase {
+                pos = (90, 200)
+                font = Font.normal_black_on_dark
+                wrap = px(21)
+                multiline = true
+                scroll = false
+            }
+
+            HelpButton button_help {}
+            CloseButton button_close {}
+
+            self.add_toolbar_button(ui, "show_path", -64)
+            self.add_follow_button(ui, -90)
+        }
     }
 
     function init(figure_id : int) {

@@ -3,11 +3,11 @@ module figure_carrier_windows
 require figure_info_window
 
 struct GoodsCarrierWindow : FigureInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        self.add_rich_text(p, "typename", int2(92, 139))
-        self.add_rich_text(p, "items", int2(102, 158), int2(px(29), 20))
-        self.add_phrase(p, 180, px(22))
+    function config(var ui : WindowParams) {
+        super.config(ui)
+        self.add_rich_text(ui, "typename", int2(92, 139))
+        self.add_rich_text(ui, "items", int2(102, 158), int2(px(29), 20))
+        self.add_phrase(ui, 180, px(22))
     }
 
     function draw_background() {
@@ -26,19 +26,26 @@ struct GoodsCarrierWindow : FigureInfoWindow {
 
 [window(kind=figure_info_window)]
 struct FigureHunterInfoWindow : GoodsCarrierWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(FigureType.ostrich_hunter)
-        p.add_related(FigureType.antelope_hunter)
-        p.add_related(FigureType.birds_hunter)
+    function config(var ui : WindowParams) {
+        super.config(ui)
+        ui.add_related(FigureType.ostrich_hunter)
+        ui.add_related(FigureType.antelope_hunter)
+        ui.add_related(FigureType.birds_hunter)
     }
 }
 
 struct CartWindow : GoodsCarrierWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add("debug_stuck", Text(pos = int2(120, 260), font = Font.normal_black_on_dark, wrap = px(22),
-            multiline = true))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+
+            Text debug_stuck {
+                pos = (120, 260)
+                font = Font.normal_black_on_dark
+                wrap = px(22)
+                multiline = true
+            }
+        }
     }
 
     function show_goods() {
@@ -49,18 +56,18 @@ struct CartWindow : GoodsCarrierWindow {
 
 [window(kind=figure_info_window)]
 struct FigureCarrierInfoWindow : CartWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(FigureType.cart_pusher)
-        p.add_related(FigureType.storageyard_cart)
+    function config(var ui : WindowParams) {
+        super.config(ui)
+        ui.add_related(FigureType.cart_pusher)
+        ui.add_related(FigureType.storageyard_cart)
     }
 }
 
 [window(kind=figure_info_window)]
 struct FigureDockerInfoWindow : CartWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(FigureType.docker)
+    function config(var ui : WindowParams) {
+        super.config(ui)
+        ui.add_related(FigureType.docker)
     }
 
     function show_goods() {
@@ -73,11 +80,15 @@ struct FigureDockerInfoWindow : CartWindow {
 
 [window(kind=figure_info_window)]
 struct FigureMarketBuyerWindow : FigureInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(FigureType.market_buyer)
-        p.add("resource_image", ResourceIcon(pos = int2(240, 92)))
-        self.add_text(p, "resource_text", int2(92, 170), "$\{figure.action_tip\}")
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            ui.add_related(FigureType.market_buyer)
+
+            ResourceIcon resource_image { pos = (240, 92) }
+
+            self.add_text(ui, "resource_text", int2(92, 170), "$\{figure.action_tip\}")
+        }
     }
 
     function init(figure_id : int) {

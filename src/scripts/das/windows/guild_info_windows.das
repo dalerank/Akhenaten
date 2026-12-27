@@ -4,9 +4,9 @@ require workshop_window
 
 [window(kind=building_info_window)]
 struct CarpentersGuildInfoWindow : WorkshopWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.carpenters_guild)
+    function config(var ui : WindowParams) {
+        super.config(ui)
+        ui.add_related(BuildingType.carpenters_guild)
     }
 
     function is_mothballed(b : Building) : bool {
@@ -16,9 +16,9 @@ struct CarpentersGuildInfoWindow : WorkshopWindow {
 
 [window(kind=building_info_window)]
 struct StonemasonGuildInfoWindow : WorkshopWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.stonemasons_guild)
+    function config(var ui : WindowParams) {
+        super.config(ui)
+        ui.add_related(BuildingType.stonemasons_guild)
     }
 
     function is_mothballed(b : Building) : bool {
@@ -33,9 +33,9 @@ struct StonemasonGuildInfoWindow : WorkshopWindow {
 
 [window(kind=building_info_window)]
 struct BricklayersGuildInfoWindow : WorkshopWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.bricklayers_guild)
+    function config(var ui : WindowParams) {
+        super.config(ui)
+        ui.add_related(BuildingType.bricklayers_guild)
     }
 
     function is_mothballed(b : Building) : bool {

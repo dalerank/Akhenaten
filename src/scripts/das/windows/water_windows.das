@@ -3,18 +3,25 @@ module water_windows
 require building_info_window
 
 struct WaterBuildingWindow : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add("warning_text", Text(pos = int2(32, 46), wrap = px(26), font = Font.normal_black_on_light,
-            multiline = true))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+
+            Text warning_text {
+                pos = (32, 46)
+                wrap = px(26)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+        }
     }
 }
 
 [window(kind=building_info_window)]
 struct InfoWindowWaterSupply : WaterBuildingWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.water_supply)
+    function config(var ui : WindowParams) {
+        super.config(ui)
+        ui.add_related(BuildingType.water_supply)
     }
 
     function init(bid : int) {
@@ -29,9 +36,9 @@ struct InfoWindowWaterSupply : WaterBuildingWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowWaterLift : WaterBuildingWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.water_lift)
+    function config(var ui : WindowParams) {
+        super.config(ui)
+        ui.add_related(BuildingType.water_lift)
     }
 
     function init(bid : int) {

@@ -4,11 +4,18 @@ require building_info_window
 
 [window(kind=building_info_window)]
 struct InfoWindowArchitectPost : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.architect_post)
-        p.add("inner_panel", InnerPanel(pos = int2(16, 136), size = int2(27, 4)))
-        self.add_workers(p)
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            ui.add_related(BuildingType.architect_post)
+
+            InnerPanel inner_panel {
+                pos = (16, 136)
+                size = (27, 4)
+            }
+
+            self.add_workers(ui)
+        }
     }
 
     function init(bid : int) {

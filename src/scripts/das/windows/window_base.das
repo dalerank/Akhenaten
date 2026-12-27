@@ -7,7 +7,7 @@ require elements public
 struct WindowBase {
     w : Window?
 
-    function config(var p : WindowParams) {
+    function config(var ui : WindowParams) {
     }
 }
 

@@ -3,10 +3,13 @@ module wharf_info_windows
 require building_info_window
 
 struct MilitaryWharfInfoWindow : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.first_advisor = Advisor.military
-        p.add("background", OuterPanel(size = int2(29, 16)))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            first_advisor = Advisor.military
+
+            OuterPanel background { size = (29, 16) }
+        }
     }
 
     function init(bid : int) {
@@ -18,16 +21,16 @@ struct MilitaryWharfInfoWindow : BuildingInfoWindow {
 
 [window(kind=building_info_window)]
 struct TransportWharfInfoWindow : MilitaryWharfInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.transport_wharf)
+    function config(var ui : WindowParams) {
+        super.config(ui)
+        ui.add_related(BuildingType.transport_wharf)
     }
 }
 
 [window(kind=building_info_window)]
 struct WarshipwharfInfoWindow : MilitaryWharfInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.warship_wharf)
+    function config(var ui : WindowParams) {
+        super.config(ui)
+        ui.add_related(BuildingType.warship_wharf)
     }
 }

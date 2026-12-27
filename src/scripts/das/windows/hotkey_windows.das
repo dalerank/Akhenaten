@@ -79,33 +79,94 @@ struct WindowHotkeyConfig : ModalWindow {
     rows : array<HotkeyRow>
     hotkeys : array<Hotkey>
 
-    function config(var p : WindowParams) {
-        p.pos = int2(sw(-px(40)) / 2, sh(-px(30)) / 2)
-        p.allow_rmb_goback = true
-        p.default_font = Font.normal_black_on_dark
-        p.add("background_image", Background(pack = Pack.unloaded, id = 9))
-        p.add("background", OuterPanel(size = int2(40, 30)))
-        p.add("title", Text(pos = int2(0, 16), size = int2(px(40), 20), align = "center",
-            font = Font.large_black_on_light, text = "#TR_HOTKEY_TITLE"))
-        p.add("label_primary", Text(pos = int2(290, 55), size = int2(140, 20), align = "center",
-            font = Font.normal_black_on_light, text = "#TR_HOTKEY_LABEL"))
-        p.add("label_alt", Text(pos = int2(430, 55), size = int2(140, 20), align = "center",
-            font = Font.normal_black_on_light, text = "#TR_HOTKEY_ALTERNATIVE_LABEL"))
-        p.add("content_panel", InnerPanel(pos = int2(20, 72), size = int2(35, 22)))
-        p.add("list_scroll", Scrollbar(pos = int2(580, 72), size = int2(0, 352)))
-        p.add("btn_defaults", Button(pos = int2(240, 430), size = int2(160, 30), text = "#TR_BUTTON_RESET_DEFAULTS",
-            onclick_event = "reset_defaults"))
-        p.add("btn_cancel", Button(pos = int2(410, 430), size = int2(100, 30), text = "#TR_BUTTON_CANCEL",
-            onclick_event = "go_back"))
-        p.add("btn_save", Button(pos = int2(520, 430), size = int2(100, 30), text = "#TR_BUTTON_OK",
-            onclick_event = "save"))
-        for (i in range(VISIBLE_ROWS)) {
-            let y = 80 + ROW_HEIGHT * i
-            p.add("trow{i}", Text(pos = int2(32, y + 6)))
-            p.add("kbtn{i}", Button(pos = int2(290, y), size = int2(140, 22), param1 = i, param2 = 0,
-                onclick_event = "edit_key"))
-            p.add("kbtn{i}alt", Button(pos = int2(430, y), size = int2(140, 22), param1 = i, param2 = 1,
-                onclick_event = "edit_key"))
+    function config(var ui : WindowParams) {
+        ui {
+            pos = (sw(-px(40)) / 2, sh(-px(30)) / 2)
+            allow_rmb_goback = true
+            default_font = Font.normal_black_on_dark
+
+            Background background_image {
+                pack = Pack.unloaded
+                id = 9
+            }
+
+            OuterPanel background { size = (40, 30) }
+
+            Text title {
+                pos = (0, 16)
+                size = (px(40), 20)
+                align = "center"
+                font = Font.large_black_on_light
+                text = "#TR_HOTKEY_TITLE"
+            }
+
+            Text label_primary {
+                pos = (290, 55)
+                size = (140, 20)
+                align = "center"
+                font = Font.normal_black_on_light
+                text = "#TR_HOTKEY_LABEL"
+            }
+
+            Text label_alt {
+                pos = (430, 55)
+                size = (140, 20)
+                align = "center"
+                font = Font.normal_black_on_light
+                text = "#TR_HOTKEY_ALTERNATIVE_LABEL"
+            }
+
+            InnerPanel content_panel {
+                pos = (20, 72)
+                size = (35, 22)
+            }
+
+            Scrollbar list_scroll {
+                pos = (580, 72)
+                size = (0, 352)
+            }
+
+            Button btn_defaults {
+                pos = (240, 430)
+                size = (160, 30)
+                text = "#TR_BUTTON_RESET_DEFAULTS"
+                onclick_event = "reset_defaults"
+            }
+
+            Button btn_cancel {
+                pos = (410, 430)
+                size = (100, 30)
+                text = "#TR_BUTTON_CANCEL"
+                onclick_event = "go_back"
+            }
+
+            Button btn_save {
+                pos = (520, 430)
+                size = (100, 30)
+                text = "#TR_BUTTON_OK"
+                onclick_event = "save"
+            }
+
+            for (i in range(VISIBLE_ROWS)) {
+                let y = 80 + ROW_HEIGHT * i
+                Text "trow{i}" { pos = (32, y + 6) }
+
+                Button "kbtn{i}" {
+                    pos = (290, y)
+                    size = (140, 22)
+                    param1 = i
+                    param2 = 0
+                    onclick_event = "edit_key"
+                }
+
+                Button "kbtn{i}alt" {
+                    pos = (430, y)
+                    size = (140, 22)
+                    param1 = i
+                    param2 = 1
+                    onclick_event = "edit_key"
+                }
+            }
         }
     }
 
@@ -226,15 +287,42 @@ struct WindowHotkeyEditor : ModalWindow {
     new_key : int
     new_modifiers : int
 
-    function config(var p : WindowParams) {
-        self.place(p, int2(19, 9))
-        p.add("background", OuterPanel(size = int2(19, 9)))
-        p.add("title", TextCenter(pos = int2(8, 16), size = int2(px(19) - 16, 24), text = "#TR_HOTKEY_EDIT_TITLE",
-            font = Font.large_black_on_light))
-        p.add("key_panel", InnerPanel(pos = int2(24, 56), size = int2(16, 2)))
-        p.add("key_text", TextCenter(pos = int2(24, 65), size = int2(256, 20), font = Font.normal_white_on_dark))
-        p.add("btn_cancel", Button(pos = int2(24, 100), size = int2(120, 24), text = "#TR_BUTTON_CANCEL"))
-        p.add("btn_ok", Button(pos = int2(160, 100), size = int2(120, 24), text = "#TR_BUTTON_OK"))
+    function config(var ui : WindowParams) {
+        ui {
+            self.place(ui, int2(19, 9))
+
+            OuterPanel background { size = (19, 9) }
+
+            TextCenter title {
+                pos = (8, 16)
+                size = (px(19) - 16, 24)
+                text = "#TR_HOTKEY_EDIT_TITLE"
+                font = Font.large_black_on_light
+            }
+
+            InnerPanel key_panel {
+                pos = (24, 56)
+                size = (16, 2)
+            }
+
+            TextCenter key_text {
+                pos = (24, 65)
+                size = (256, 20)
+                font = Font.normal_white_on_dark
+            }
+
+            Button btn_cancel {
+                pos = (24, 100)
+                size = (120, 24)
+                text = "#TR_BUTTON_CANCEL"
+            }
+
+            Button btn_ok {
+                pos = (160, 100)
+                size = (120, 24)
+                text = "#TR_BUTTON_OK"
+            }
+        }
     }
 
     function init() {

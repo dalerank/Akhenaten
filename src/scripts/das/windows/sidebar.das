@@ -31,9 +31,16 @@ let MENU_COLUMN_X = fixed_array(9, 46, 86, 125)
 let MENU_ROW_Y = fixed_array(281, 330, 381)
 
 struct Sidebar : WindowBase {
-    function add_menu(var p : WindowParams; index : int; pos : int2; image : int) {
-        p.add(MENUS[index].name, ImageButton(pos = pos, pack = Pack.general, id = image, offset = index * 4,
-            tooltip = loc(68, 20 + index)))
+    function add_menu(var ui : WindowParams; index : int; pos : int2; image : int) {
+        ui {
+            ImageButton "{MENUS[index].name}" {
+                pos = pos
+                pack = Pack.general
+                id = image
+                offset = index * 4
+                tooltip = loc(68, 20 + index)
+            }
+        }
     }
 
     function draw_menus() {
@@ -96,12 +103,26 @@ struct Sidebar : WindowBase {
 
 [window(kind=hud, name=sidebar_window_collapsed)]
 struct SidebarCollapsed : Sidebar {
-    function config(var p : WindowParams) {
-        p.add("background", Image(pos = int2(0, 30), pack = Pack.general, id = 121, offset = 1))
-        p.add("expand", ImageButton(pos = int2(8, 30), pack = Pack.general, id = 110, offset = 10,
-            tooltip = loc(68, 12)))
-        for (item, i in MENUS, count()) {
-            self.add_menu(p, i, int2(9, item.collapsed_y), 108)
+    function config(var ui : WindowParams) {
+        ui {
+            Image background {
+                pos = (0, 30)
+                pack = Pack.general
+                id = 121
+                offset = 1
+            }
+
+            ImageButton expand {
+                pos = (8, 30)
+                pack = Pack.general
+                id = 110
+                offset = 10
+                tooltip = loc(68, 12)
+            }
+
+            for (item, i in MENUS, count()) {
+                self.add_menu(ui, i, int2(9, item.collapsed_y), 108)
+            }
         }
     }
 
@@ -137,51 +158,132 @@ let OVERLAY_LINK_NARROW = 63
 
 [window(kind=hud, name=sidebar_window_expanded)]
 struct SidebarExpanded : Sidebar {
-    function config(var p : WindowParams) {
-        p.add("background", Image(pos = int2(0, 30), pack = Pack.general, id = 121))
-        p.add("build_image", Image(pos = int2(11, 211), pack = Pack.general, id = 117, offset = 1))
-        p.add("show_overlays", Link(pos = int2(11, 30), size = int2(OVERLAY_LINK_WIDTH, 20),
-            onrclick_event = "overlays_help"))
-        p.add("toggle_flat", Link(pos = int2(74, 30), size = int2(50, 20), text = "#sidebar_flat_buildings",
-            tooltip = "#TR_TOOLTIP_FLAT_BUILDINGS"))
-        self.add_button(p, "collapse", int2(128, 30), 110, 7, 10)
-        p.add("show_advisors", AdvisorButton(pos = int2(16, 173), id = 136, offset = 64, tooltip = loc(68, 41)))
-        self.add_button(p, "show_empire", int2(90, 173), 136, 68, 42)
-        for (i in range(length(MENUS))) {
-            self.add_menu(p, i, int2(MENU_COLUMN_X[i / 3], MENU_ROW_Y[i % 3]), 136)
+    function config(var ui : WindowParams) {
+        ui {
+            Image background {
+                pos = (0, 30)
+                pack = Pack.general
+                id = 121
+            }
+
+            Image build_image {
+                pos = (11, 211)
+                pack = Pack.general
+                id = 117
+                offset = 1
+            }
+
+            Link show_overlays {
+                pos = (11, 30)
+                size = (OVERLAY_LINK_WIDTH, 20)
+                onrclick_event = "overlays_help"
+            }
+
+            Link toggle_flat {
+                pos = (74, 30)
+                size = (50, 20)
+                text = "#sidebar_flat_buildings"
+                tooltip = "#TR_TOOLTIP_FLAT_BUILDINGS"
+            }
+
+            self.add_button(ui, "collapse", int2(128, 30), 110, 7, 10)
+
+            AdvisorButton show_advisors {
+                pos = (16, 173)
+                id = 136
+                offset = 64
+                tooltip = loc(68, 41)
+            }
+
+            self.add_button(ui, "show_empire", int2(90, 173), 136, 68, 42)
+
+            for (i in range(length(MENUS))) {
+                self.add_menu(ui, i, int2(MENU_COLUMN_X[i / 3], MENU_ROW_Y[i % 3]), 136)
+            }
+
+            self.add_button(ui, "show_messages", int2(46, 434), 136, 52, 33)
+            self.add_button(ui, "goto_problem", int2(86, 434), 136, 56, 34)
+            self.add_button(ui, "show_briefing", int2(116, 434), 136, 60, 35)
+
+            TextCenter num_messages {
+                pos = (48, 434)
+                size = (38, 45)
+                shadow = 0xff000000
+                font = Font.normal_white_on_dark
+            }
+
+            self.add_button(ui, "undo_btn", int2(9, 434), 136, 48, 32)
+            self.add_extra(ui)
+
+            ImageButton report_bug {
+                pos = (114, EXTRA_TOP + 3)
+                path = "pharaoh_general/interface_00086"
+                tooltip = "#report_bug_tooltip"
+                border = 3
+            }
+
+            ImageButton ai_governor {
+                pos = (124, EXTRA_TOP + 3)
+                size = int2(36)
+                border = 3
+                icon_texture = ":akhenaten_36.png"
+                tooltip = "#ai_governor_tooltip"
+            }
         }
-        self.add_button(p, "show_messages", int2(46, 434), 136, 52, 33)
-        self.add_button(p, "goto_problem", int2(86, 434), 136, 56, 34)
-        self.add_button(p, "show_briefing", int2(116, 434), 136, 60, 35)
-        p.add("num_messages", TextCenter(pos = int2(48, 434), size = int2(38, 45), shadow = 0xff000000,
-            font = Font.normal_white_on_dark))
-        self.add_button(p, "undo_btn", int2(9, 434), 136, 48, 32)
-        self.add_extra(p)
-        p.add("report_bug", ImageButton(pos = int2(114, EXTRA_TOP + 3), path = "pharaoh_general/interface_00086",
-            tooltip = "#report_bug_tooltip", border = 3))
-        p.add("ai_governor", ImageButton(pos = int2(124, EXTRA_TOP + 3), size = int2(36), border = 3,
-            icon_texture = ":akhenaten_36.png", tooltip = "#ai_governor_tooltip"))
     }
 
-    function add_button(var p : WindowParams; name : string; pos : int2; id, offset, tooltip : int) {
-        p.add(name, ImageButton(pos = pos, pack = Pack.general, id = id, offset = offset, tooltip = loc(68, tooltip)))
+    function add_button(var ui : WindowParams; name : string; pos : int2; id, offset, tooltip : int) {
+        ui {
+            ImageButton "{name}" {
+                pos = pos
+                pack = Pack.general
+                id = id
+                offset = offset
+                tooltip = loc(68, tooltip)
+            }
+        }
     }
 
-    function add_extra(var p : WindowParams) {
+    function add_extra(var ui : WindowParams) {
         let white = Font.normal_white_on_dark
-        p.add("extra_background", InnerPanel(pos = int2(0, EXTRA_TOP), size = int2(10, 19)))
-        for (name in fixed_array("nilometer_quality", "nilometer_phase")) {
-            p.add(name, Text(size = int2(148, 14), font = white, tooltip = "#nilometer_hud_tooltip"))
-        }
-        p.add("speed_header", Text(text = "#sidebar_speed_header", font = white))
-        p.add("speed_current", Text(font = white))
-        p.add("dec_speed", ArrowDown())
-        p.add("inc_speed", ArrowUp())
-        p.add("unemp_header", Text(text = loc(68, 135), font = white))
-        p.add("unemp_current", Text(font = white))
-        for (rating in RATINGS) {
-            p.add("{rating.name}_header", Text(text = loc(53, rating.header), font = white))
-            p.add("{rating.name}_current", Text())
+        ui {
+            InnerPanel extra_background {
+                pos = (0, EXTRA_TOP)
+                size = (10, 19)
+            }
+
+            for (name in fixed_array("nilometer_quality", "nilometer_phase")) {
+                Text "{name}" {
+                    size = (148, 14)
+                    font = white
+                    tooltip = "#nilometer_hud_tooltip"
+                }
+            }
+
+            Text speed_header {
+                text = "#sidebar_speed_header"
+                font = white
+            }
+
+            Text speed_current { font = white }
+            ArrowDown dec_speed {}
+            ArrowUp inc_speed {}
+
+            Text unemp_header {
+                text = loc(68, 135)
+                font = white
+            }
+
+            Text unemp_current { font = white }
+
+            for (rating in RATINGS) {
+                Text "{rating.name}_header" {
+                    text = loc(53, rating.header)
+                    font = white
+                }
+
+                Text "{rating.name}_current" {}
+            }
         }
     }
 

@@ -3,25 +3,44 @@ module education_window
 require building_info_window
 
 struct PapyrusSchoolWindow : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add("resource_icon", ResourceIcon(pos = int2(32, 100)))
-        p.add("resource_stored", Text(pos = int2(60, 100), size = int2(px(27), 20),
-            font = Font.normal_black_on_light))
-        p.add("inner_panel", InnerPanel(pos = int2(16, 120), size = int2(27, 5)))
-        self.add_workers(p, workers_line())
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+
+            ResourceIcon resource_icon { pos = (32, 100) }
+
+            Text resource_stored {
+                pos = (60, 100)
+                size = (px(27), 20)
+                font = Font.normal_black_on_light
+            }
+
+            InnerPanel inner_panel {
+                pos = (16, 120)
+                size = (27, 5)
+            }
+
+            self.add_workers(ui, workers_line())
+        }
     }
 }
 
 [window(kind=building_info_window)]
 struct InfoWindowEducation : PapyrusSchoolWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.first_advisor = Advisor.education
-        p.add_related(BuildingType.academy)
-        p.add_related(BuildingType.library)
-        p.add("workers_desc", Text(pos = int2(66, 152), font = Font.normal_black_on_dark, multiline = true,
-            wrap = px(24)))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            first_advisor = Advisor.education
+            ui.add_related(BuildingType.academy)
+            ui.add_related(BuildingType.library)
+
+            Text workers_desc {
+                pos = (66, 152)
+                font = Font.normal_black_on_dark
+                multiline = true
+                wrap = px(24)
+            }
+        }
     }
 
     function init(bid : int) {
@@ -42,11 +61,19 @@ struct InfoWindowEducation : PapyrusSchoolWindow {
 
 [window(kind=building_info_window)]
 struct ScribalSchoolInfoWindow : PapyrusSchoolWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.scribal_school)
-        p.add("workers_desc", Text(parent = "inner_panel", pos = int2(50, 32), font = Font.normal_black_on_dark,
-            multiline = true, wrap = px(24)))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            ui.add_related(BuildingType.scribal_school)
+
+            Text workers_desc {
+                parent = "inner_panel"
+                pos = (50, 32)
+                font = Font.normal_black_on_dark
+                multiline = true
+                wrap = px(24)
+            }
+        }
     }
 
     function init(bid : int) {

@@ -4,15 +4,22 @@ require building_info_window
 
 [window(kind=building_info_window)]
 struct InfoWindowGatehouse : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.first_advisor = Advisor.military
-        p.add_related(BuildingType.mud_gatehouse)
-        p.add_related(BuildingType.brick_gatehouse)
-        p.add_related(BuildingType.gatehouse)
-        p.add_related(BuildingType.decorative_gatehouse)
-        p.add("description", Text(pos = int2(32, 114), wrap = px(25), font = Font.normal_black_on_light,
-            multiline = true))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            first_advisor = Advisor.military
+            ui.add_related(BuildingType.mud_gatehouse)
+            ui.add_related(BuildingType.brick_gatehouse)
+            ui.add_related(BuildingType.gatehouse)
+            ui.add_related(BuildingType.decorative_gatehouse)
+
+            Text description {
+                pos = (32, 114)
+                wrap = px(25)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+        }
     }
 
     function init(bid : int) {

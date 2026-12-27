@@ -31,31 +31,70 @@ let AREA_WIDTH = 40
 struct AdvisorWindow : ListWindow {
     advisor : Advisor
 
-    function add_advisor(var p : WindowParams; shown : Advisor; portrait : int; help : string; rows : int = 27) {
+    function add_advisor(var ui : WindowParams; shown : Advisor; portrait : int; help : string; rows : int = 27) {
         advisor = shown
-        p.advisor = shown
-        p.stack_group = "advisors"
-        p.allow_rmb_goback = true
-        p.help_id = help
-        self.add_strip(p)
-        p.add("advisor_area", Dummy(pos = int2(sw(-px(AREA_WIDTH)) / 2, sh(-px(30)) / 2),
-            size = int2(px(AREA_WIDTH), px(rows))))
-        p.default_parent = "advisor_area"
-        p.add("background", OuterPanel(size = int2(AREA_WIDTH, rows)))
-        p.add("advisor_icon", Image(pack = Pack.general, id = 128, offset = portrait, pos = int2(10, 10)))
+        ui {
+            advisor = shown
+            stack_group = "advisors"
+            allow_rmb_goback = true
+            help_id = help
+            self.add_strip(ui)
+
+            Dummy advisor_area {
+                pos = (sw(-px(AREA_WIDTH)) / 2, sh(-px(30)) / 2)
+                size = (px(AREA_WIDTH), px(rows))
+            }
+
+            default_parent = "advisor_area"
+
+            OuterPanel background { size = (AREA_WIDTH, rows) }
+
+            Image advisor_icon {
+                pos = (10, 10)
+                pack = Pack.general
+                id = 128
+                offset = portrait
+            }
+        }
     }
 
-    function add_strip(var p : WindowParams) {
+    function add_strip(var ui : WindowParams) {
         let corner = int2(sw(-640) / 2, sh(418) / 2)
-        p.add("advisors_backdrop", Background(pack = Pack.unloaded, id = 11))
-        p.add("advisors_strip", Image(pack = Pack.general, id = 160, pos = int2(corner.x, sh(400) / 2)))
-        for (button, i in STRIP, count()) {
-            p.add("{button.name}_btn", ImageButton(pos = corner + int2(button.x, 0), size = int2(button.width, 32),
-                pack = Pack.general, id = 159, offset = i * 4, tooltip = loc(68, 71 + i),
-                param1 = int(button.advisor), onclick_event = "show_advisor"))
+        ui {
+            Background advisors_backdrop {
+                pack = Pack.unloaded
+                id = 11
+            }
+
+            Image advisors_strip {
+                pos = (corner.x, sh(400) / 2)
+                pack = Pack.general
+                id = 160
+            }
+
+            for (button, i in STRIP, count()) {
+                ImageButton "{button.name}_btn" {
+                    pos = corner + int2(button.x, 0)
+                    size = (button.width, 32)
+                    pack = Pack.general
+                    id = 159
+                    offset = i * 4
+                    tooltip = loc(68, 71 + i)
+                    param1 = int(button.advisor)
+                    onclick_event = "show_advisor"
+                }
+            }
+
+            ImageButton back_btn {
+                pos = corner + int2(588, 0)
+                size = (40, 32)
+                pack = Pack.general
+                id = 159
+                offset = 52
+                tooltip = loc(68, 84)
+                onclick_event = "close_advisors"
+            }
         }
-        p.add("back_btn", ImageButton(pos = corner + int2(588, 0), size = int2(40, 32), pack = Pack.general, id = 159,
-            offset = 52, tooltip = loc(68, 84), onclick_event = "close_advisors"))
     }
 
     function init() {

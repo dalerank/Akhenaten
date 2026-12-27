@@ -4,39 +4,110 @@ require info_window public
 require advisors public
 
 struct BuildingInfoWindow : InfoWindow {
-    function config(var p : WindowParams) {
-        p.add("background", OuterPanel(size = int2(29, 17)))
-        p.add("title", Text(pos = int2(0, 16), text = "$\{building.name\}", size = int2(px(29), 20),
-            font = Font.large_black_on_light, align = "center"))
-        p.add("warning_text", Text(pos = int2(20, 46), wrap = px(27), font = Font.normal_black_on_light,
-            multiline = true))
-        self.add_workers_panel(p, int2(16, 100), int2(27, 5), employees_line())
-        p.add("first_advisor", ImageButton(margin = Margin(left = 40, bottom = -40), size = int2(28, 28),
-            pack = Pack.general, id = 106, param1 = 0, onclick_event = "show_advisor", enabled = false))
-        p.add("second_advisor", ImageButton(margin = Margin(left = 65, bottom = -40), size = int2(28, 28),
-            pack = Pack.general, id = 106, param1 = 1, onclick_event = "show_advisor", enabled = false))
-        p.add("third_advisor", ImageButton(margin = Margin(left = 96, bottom = -40), size = int2(28, 28),
-            pack = Pack.general, id = 106, param1 = 2, onclick_event = "show_advisor", enabled = false))
-        p.add("show_overlay", Button(margin = Margin(right = -64, bottom = -40), size = int2(23, 23),
-            textfn = "overlay_text"))
-        p.add("mothball", Button(margin = Margin(right = -90, bottom = -40), size = int2(23, 23),
-            textfn = "mothball_text"))
-        p.add("button_help", HelpButton())
-        p.add("button_close", CloseButton())
+    function config(var ui : WindowParams) {
+        ui {
+            OuterPanel background { size = (29, 17) }
+
+            Text title {
+                pos = (0, 16)
+                size = (px(29), 20)
+                text = "$\{building.name\}"
+                font = Font.large_black_on_light
+                align = "center"
+            }
+
+            Text warning_text {
+                pos = (20, 46)
+                wrap = px(27)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            self.add_workers_panel(ui, int2(16, 100), int2(27, 5), employees_line())
+
+            ImageButton first_advisor {
+                margin = Margin(left = 40, bottom = -40)
+                size = (28, 28)
+                pack = Pack.general
+                id = 106
+                param1 = 0
+                onclick_event = "show_advisor"
+                enabled = false
+            }
+
+            ImageButton second_advisor {
+                margin = Margin(left = 65, bottom = -40)
+                size = (28, 28)
+                pack = Pack.general
+                id = 106
+                param1 = 1
+                onclick_event = "show_advisor"
+                enabled = false
+            }
+
+            ImageButton third_advisor {
+                margin = Margin(left = 96, bottom = -40)
+                size = (28, 28)
+                pack = Pack.general
+                id = 106
+                param1 = 2
+                onclick_event = "show_advisor"
+                enabled = false
+            }
+
+            Button show_overlay {
+                margin = Margin(right = -64, bottom = -40)
+                size = (23, 23)
+                textfn = "overlay_text"
+            }
+
+            Button mothball {
+                margin = Margin(right = -90, bottom = -40)
+                size = (23, 23)
+                textfn = "mothball_text"
+            }
+
+            HelpButton button_help {}
+            CloseButton button_close {}
+        }
     }
 
-    function add_workers(var p : WindowParams; line : string = employees_line()) {
-        p.add("workers_img", Image(parent = "inner_panel", pack = Pack.general, id = 134, offset = 14,
-            pos = int2(20, 10)))
-        p.add("workers_text", Text(parent = "inner_panel", pos = int2(50, 16), font = Font.normal_black_on_dark,
-            text = line))
+    function add_workers(var ui : WindowParams; line : string = employees_line()) {
+        ui {
+            Image workers_img {
+                parent = "inner_panel"
+                pos = (20, 10)
+                pack = Pack.general
+                id = 134
+                offset = 14
+            }
+
+            Text workers_text {
+                parent = "inner_panel"
+                pos = (50, 16)
+                font = Font.normal_black_on_dark
+                text = line
+            }
+        }
     }
 
-    function add_workers_panel(var p : WindowParams; pos, size : int2; line : string) {
-        p.add("inner_panel", InnerPanel(pos = pos, size = size))
-        self.add_workers(p, line)
-        p.add("workers_desc", Text(parent = "inner_panel", pos = int2(50, 32), font = Font.normal_black_on_dark,
-            multiline = true, wrap = px(24)))
+    function add_workers_panel(var ui : WindowParams; pos, size : int2; line : string) {
+        ui {
+            InnerPanel inner_panel {
+                pos = pos
+                size = size
+            }
+
+            self.add_workers(ui, line)
+
+            Text workers_desc {
+                parent = "inner_panel"
+                pos = (50, 32)
+                font = Font.normal_black_on_dark
+                multiline = true
+                wrap = px(24)
+            }
+        }
     }
 
     function init(bid : int) {
@@ -86,14 +157,29 @@ struct BuildingInfoWindow : InfoWindow {
     }
 }
 
-function add_plain_description(var p : WindowParams; title, description : string) {
-    p.add("background", OuterPanel(size = int2(29, 14)))
-    p.add("title", Text(pos = int2(0, 12), size = int2(px(29), 13), text = title,
-        font = Font.large_black_on_light, align = "center"))
-    p.add("describe", Text(pos = int2(32, 56), wrap = px(27), text = description,
-        font = Font.normal_black_on_light, multiline = true))
-    p.add("button_help", HelpButton())
-    p.add("button_close", CloseButton())
+function add_plain_description(var ui : WindowParams; title, description : string) {
+    ui {
+        OuterPanel background { size = (29, 14) }
+
+        Text title {
+            pos = (0, 12)
+            size = (px(29), 13)
+            text = title
+            font = Font.large_black_on_light
+            align = "center"
+        }
+
+        Text describe {
+            pos = (32, 56)
+            wrap = px(27)
+            text = description
+            font = Font.normal_black_on_light
+            multiline = true
+        }
+
+        HelpButton button_help {}
+        CloseButton button_close {}
+    }
 }
 
 [window(kind=ui_window, name=building_info_window)]

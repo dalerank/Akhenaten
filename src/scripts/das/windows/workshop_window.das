@@ -3,29 +3,89 @@ module workshop_window
 require building_info_window public
 
 struct WorkshopWindow : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        p.add("background", OuterPanel(size = int2(29, 16)))
-        p.add("title", Text(pos = int2(0, 12), size = int2(px(29), 20), text = "$\{building.name\}",
-            font = Font.large_black_on_light, align = "center"))
-        p.add("produce_icon", ResourceIcon(pos = int2(10, 10), prop = "$\{building.output_resource\}"))
-        p.add("ready_prod", Text(pos = int2(32, 40), size = int2(px(27), 20), font = Font.normal_black_on_light))
-        p.add("resource_icon", ResourceIcon(pos = int2(32, 56), prop = "$\{building.first_material\}"))
-        p.add("resource_stored", Text(pos = int2(60, 60), size = int2(px(27), 20),
-            font = Font.normal_black_on_light))
-        p.add("warning_text", Text(pos = int2(32, 86), size = int2(px(27), 60), wrap = px(27),
-            font = Font.normal_black_on_light, multiline = true))
-        p.add("workers_panel", InnerPanel(pos = int2(16, 136), size = int2(27, 4)))
-        p.add("workers_img", Image(pos = int2(40, 148), pack = Pack.general, id = 134, offset = 14))
-        p.add("workers_text", Text(pos = int2(60, 158), font = Font.normal_black_on_dark))
-        p.add("button_help", HelpButton())
-        for (slot, left in 0..3, fixed_array(40, 65, 96)) {
-            p.add("advisor_btn_{slot}", ImageButton(margin = Margin(left = left, bottom = -40), size = int2(28, 28),
-                enabled = false))
+    function config(var ui : WindowParams) {
+        ui {
+            OuterPanel background { size = (29, 16) }
+
+            Text title {
+                pos = (0, 12)
+                size = (px(29), 20)
+                text = "$\{building.name\}"
+                font = Font.large_black_on_light
+                align = "center"
+            }
+
+            ResourceIcon produce_icon {
+                pos = (10, 10)
+                prop = "$\{building.output_resource\}"
+            }
+
+            Text ready_prod {
+                pos = (32, 40)
+                size = (px(27), 20)
+                font = Font.normal_black_on_light
+            }
+
+            ResourceIcon resource_icon {
+                pos = (32, 56)
+                prop = "$\{building.first_material\}"
+            }
+
+            Text resource_stored {
+                pos = (60, 60)
+                size = (px(27), 20)
+                font = Font.normal_black_on_light
+            }
+
+            Text warning_text {
+                pos = (32, 86)
+                size = (px(27), 60)
+                wrap = px(27)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            InnerPanel workers_panel {
+                pos = (16, 136)
+                size = (27, 4)
+            }
+
+            Image workers_img {
+                pos = (40, 148)
+                pack = Pack.general
+                id = 134
+                offset = 14
+            }
+
+            Text workers_text {
+                pos = (60, 158)
+                font = Font.normal_black_on_dark
+            }
+
+            HelpButton button_help {}
+
+            for (slot, left in 0..3, fixed_array(40, 65, 96)) {
+                ImageButton "advisor_btn_{slot}" {
+                    margin = Margin(left = left, bottom = -40)
+                    size = (28, 28)
+                    enabled = false
+                }
+            }
+
+            Button industry_button {
+                margin = Margin(right = -120, bottom = -40)
+                size = (23, 23)
+                text = "i"
+            }
+
+            Button mothball {
+                margin = Margin(right = -90, bottom = -40)
+                size = (23, 23)
+                textfn = "mothball_text"
+            }
+
+            CloseButton button_close {}
         }
-        p.add("industry_button", Button(margin = Margin(right = -120, bottom = -40), size = int2(23, 23), text = "i"))
-        p.add("mothball", Button(margin = Margin(right = -90, bottom = -40), size = int2(23, 23),
-            textfn = "mothball_text"))
-        p.add("button_close", CloseButton())
     }
 
     function status(b : Building) : string {
@@ -92,17 +152,17 @@ struct WorkshopWindow : BuildingInfoWindow {
 
 [window(kind=building_info_window)]
 struct WorkshopInfoWindow : WorkshopWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.brewery_workshop)
-        p.add_related(BuildingType.pottery_workshop)
-        p.add_related(BuildingType.weaver_workshop)
-        p.add_related(BuildingType.papyrus_workshop)
-        p.add_related(BuildingType.chariots_workshop)
-        p.add_related(BuildingType.cattle_ranch)
-        p.add_related(BuildingType.paint_workshop)
-        p.add_related(BuildingType.weaponsmith)
-        p.add_related(BuildingType.jewels_workshop)
+    function config(var ui : WindowParams) {
+        super.config(ui)
+        ui.add_related(BuildingType.brewery_workshop)
+        ui.add_related(BuildingType.pottery_workshop)
+        ui.add_related(BuildingType.weaver_workshop)
+        ui.add_related(BuildingType.papyrus_workshop)
+        ui.add_related(BuildingType.chariots_workshop)
+        ui.add_related(BuildingType.cattle_ranch)
+        ui.add_related(BuildingType.paint_workshop)
+        ui.add_related(BuildingType.weaponsmith)
+        ui.add_related(BuildingType.jewels_workshop)
     }
 
     function lacks_material(b : Building) : bool {

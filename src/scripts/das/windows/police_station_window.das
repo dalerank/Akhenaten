@@ -4,13 +4,29 @@ require building_info_window
 
 [window(kind=building_info_window)]
 struct InfoWindowPoliceStation : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.police_station)
-        p.add("inner_panel", InnerPanel(pos = int2(16, 136), size = int2(27, 4)))
-        self.add_workers(p)
-        p.add("weapon_icon", ResourceIcon(pos = int2(32, 205), resource = Resource.weapons))
-        p.add("weapon_stored", Text(pos = int2(55, 210), size = int2(px(27), 20), font = Font.normal_black_on_light))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            ui.add_related(BuildingType.police_station)
+
+            InnerPanel inner_panel {
+                pos = (16, 136)
+                size = (27, 4)
+            }
+
+            self.add_workers(ui)
+
+            ResourceIcon weapon_icon {
+                pos = (32, 205)
+                resource = Resource.weapons
+            }
+
+            Text weapon_stored {
+                pos = (55, 210)
+                size = (px(27), 20)
+                font = Font.normal_black_on_light
+            }
+        }
     }
 
     function init(bid : int) {

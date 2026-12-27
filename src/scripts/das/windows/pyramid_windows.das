@@ -12,14 +12,14 @@ struct PyramidWindow : MonumentWindow {
     core_stockpiled_note : int = 98
     core_missing_note : int = 22
 
-    function add_pyramid(var p : WindowParams) {
-        self.add_frame(p, 18)
-        self.add_progress(p)
-        self.add_material(p, "core", self.core, int2(32, 200), 12)
-        self.add_material(p, "limestone", Resource.limestone, int2(180, 200), 12)
-        self.add_material(p, "timber", Resource.timber, int2(32, 230), 12)
-        self.add_workers_row(p, int2(182, 226), int2(218, 234))
-        self.add_buttons(p)
+    function add_pyramid(var ui : WindowParams) {
+        self.add_frame(ui, 18)
+        self.add_progress(ui)
+        self.add_material(ui, "core", self.core, int2(32, 200), 12)
+        self.add_material(ui, "limestone", Resource.limestone, int2(180, 200), 12)
+        self.add_material(ui, "timber", Resource.timber, int2(32, 230), 12)
+        self.add_workers_row(ui, int2(182, 226), int2(218, 234))
+        self.add_buttons(ui)
     }
 
     function crew_note() : int {
@@ -76,15 +76,15 @@ struct PyramidWindow : MonumentWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowPyramid : PyramidWindow {
-    function config(var p : WindowParams) {
+    function config(var ui : WindowParams) {
         for (part in fixed_array(BuildingType.small_pyramid, BuildingType.small_pyramid_corner,
             BuildingType.small_pyramid_wall, BuildingType.small_pyramid_cone, BuildingType.medium_pyramid,
             BuildingType.medium_pyramid_corner, BuildingType.medium_pyramid_wall, BuildingType.medium_pyramid_cone,
             BuildingType.large_pyramid, BuildingType.large_pyramid_corner, BuildingType.large_pyramid_wall,
             BuildingType.large_pyramid_cone, BuildingType.pyramid_complex, BuildingType.grand_pyramid_complex)) {
-            p.add_related(part)
+            ui.add_related(part)
         }
-        self.add_pyramid(p)
+        self.add_pyramid(ui)
     }
 }
 
@@ -94,7 +94,7 @@ struct InfoWindowSteppedPyramid : PyramidWindow {
     override site_note = 36
     override rising_note = 37
 
-    function config(var p : WindowParams) {
+    function config(var ui : WindowParams) {
         for (part in fixed_array(BuildingType.small_stepped_pyramid, BuildingType.small_stepped_pyramid_corner,
             BuildingType.small_stepped_pyramid_wall, BuildingType.medium_stepped_pyramid,
             BuildingType.medium_stepped_pyramid_corner, BuildingType.medium_stepped_pyramid_wall,
@@ -104,9 +104,9 @@ struct InfoWindowSteppedPyramid : PyramidWindow {
             BuildingType.small_bent_pyramid_corner, BuildingType.small_bent_pyramid_wall,
             BuildingType.medium_bent_pyramid, BuildingType.medium_bent_pyramid_corner,
             BuildingType.medium_bent_pyramid_wall)) {
-            p.add_related(part)
+            ui.add_related(part)
         }
-        self.add_pyramid(p)
+        self.add_pyramid(ui)
     }
 }
 
@@ -120,7 +120,7 @@ struct InfoWindowMudbrickPyramid : PyramidWindow {
     override core_stockpiled_note = 103
     override core_missing_note = 27
 
-    function config(var p : WindowParams) {
+    function config(var ui : WindowParams) {
         for (part in fixed_array(BuildingType.small_mudbrick_pyramid, BuildingType.small_mudbrick_pyramid_corner,
             BuildingType.small_mudbrick_pyramid_wall, BuildingType.small_mudbrick_pyramid_cone,
             BuildingType.medium_mudbrick_pyramid, BuildingType.medium_mudbrick_pyramid_corner,
@@ -128,9 +128,9 @@ struct InfoWindowMudbrickPyramid : PyramidWindow {
             BuildingType.large_mudbrick_pyramid, BuildingType.large_mudbrick_pyramid_corner,
             BuildingType.large_mudbrick_pyramid_wall, BuildingType.large_mudbrick_pyramid_cone,
             BuildingType.mudbrick_pyramid_complex, BuildingType.grand_mudbrick_pyramid_complex)) {
-            p.add_related(part)
+            ui.add_related(part)
         }
-        self.add_pyramid(p)
+        self.add_pyramid(ui)
     }
 
     function crew_note() : int {

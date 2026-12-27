@@ -35,15 +35,37 @@ struct ReportLine {
 struct AdvisorChiefWindow : AdvisorWindow {
     report : array<ReportLine>
 
-    function config(var p : WindowParams) {
-        self.add_advisor(p, Advisor.chief, 11, "message_chief_overseer")
-        p.add("header_label", Label(pos = int2(60, 17), text = "#chief_overseer",
-            font = Font.large_black_on_light))
-        p.add("chief_report_list", ScrollableList(pos = int2(26, 66), size = int2(35, 21), view_items = 16,
-            buttons_size_y = 20, buttons_margin_x = 0, buttons_margin_y = 8, text_padding_x = 0, text_padding_y = 0,
-            onrender_item = "on_row", onclick_event = "row_click"))
-        p.add("click_hint", Text(pos = int2(60, 406), text = loc(61, 218), font = Font.normal_black_on_light))
-        p.add("button_help", HelpButton())
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_advisor(ui, Advisor.chief, 11, "message_chief_overseer")
+
+            Label header_label {
+                pos = (60, 17)
+                text = "#chief_overseer"
+                font = Font.large_black_on_light
+            }
+
+            ScrollableList chief_report_list {
+                pos = (26, 66)
+                size = (35, 21)
+                view_items = 16
+                buttons_size_y = 20
+                buttons_margin_x = 0
+                buttons_margin_y = 8
+                text_padding_x = 0
+                text_padding_y = 0
+                onrender_item = "on_row"
+                onclick_event = "row_click"
+            }
+
+            Text click_hint {
+                pos = (60, 406)
+                text = loc(61, 218)
+                font = Font.normal_black_on_light
+            }
+
+            HelpButton button_help {}
+        }
     }
 
     function init() {
@@ -136,23 +158,49 @@ function chief_row_text(row : ChiefRow) : string {
 }
 
 struct TextPanelWindow : ModalWindow {
-    function add_panel(var p : WindowParams; rows : int) {
-        p.pos = int2(sw(-px(40)) / 2, sh(-px(30)) / 2)
-        p.draw_underlying = true
-        p.allow_rmb_goback = true
-        p.add("background", OuterPanel(pos = int2(16, 144), size = int2(38, rows)))
-        p.add("text", Text(pos = int2(32, 160), wrap = 576, font = Font.normal_black_on_light, multiline = true))
-        p.add("hint", TextCenter(pos = int2(16, 120 + px(rows)), size = int2(608, 20), text = loc(13, 1),
-            font = Font.normal_black_on_light))
+    function add_panel(var ui : WindowParams; rows : int) {
+        ui {
+            pos = (sw(-px(40)) / 2, sh(-px(30)) / 2)
+            draw_underlying = true
+            allow_rmb_goback = true
+
+            OuterPanel background {
+                pos = (16, 144)
+                size = (38, rows)
+            }
+
+            Text text {
+                pos = (32, 160)
+                wrap = 576
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            TextCenter hint {
+                pos = (16, 120 + px(rows))
+                size = (608, 20)
+                text = loc(13, 1)
+                font = Font.normal_black_on_light
+            }
+        }
     }
 }
 
 [window(kind=modal_window)]
 struct AdvisorCommentWindow : TextPanelWindow {
-    function config(var p : WindowParams) {
-        self.add_panel(p, 11)
-        p.add("advisor_btn", ImageButton(pos = int2(32, 272), size = int2(28, 28), pack = Pack.general, id = 106,
-            onclick_event = "go_advisor", enabled = false))
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_panel(ui, 11)
+
+            ImageButton advisor_btn {
+                pos = (32, 272)
+                size = (28, 28)
+                pack = Pack.general
+                id = 106
+                onclick_event = "go_advisor"
+                enabled = false
+            }
+        }
     }
 
     function commented() : Advisor {
@@ -174,8 +222,8 @@ struct AdvisorCommentWindow : TextPanelWindow {
 
 [window(kind=modal_window)]
 struct GodDescriptionWindow : TextPanelWindow {
-    function config(var p : WindowParams) {
-        self.add_panel(p, 13)
+    function config(var ui : WindowParams) {
+        self.add_panel(ui, 13)
     }
 
     function init() {

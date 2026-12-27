@@ -33,42 +33,111 @@ struct WindowMainMenu : WindowBase {
     update_dismissed : bool
     commits_requested : bool
 
-    function config(var p : WindowParams) {
-        p.stack_root = true
-        let font = Font.menu_black_on_light
-        p.add("background", Background(path = "pharaoh_unloaded/title_00001"))
+    function config(var ui : WindowParams) {
+        ui {
+            stack_root = true
+            let font = Font.menu_black_on_light
 
-        var entries <- menu_entries()
-        let width = self.button_width(entries)
-        for (entry, i in entries, count()) {
-            let pos = int2(sw(-width) / 2, sh(0) / 2 - 100 + 40 * i)
-            p.add(entry.name, LargeButton(pos = pos, size = int2(width, BUTTON_HEIGHT), text = entry.text,
-                font = font))
+            Background background { path = "pharaoh_unloaded/title_00001" }
+
+            var entries <- menu_entries()
+            let width = self.button_width(entries)
+
+            for (entry, i in entries, count()) {
+                let pos = int2(sw(-width) / 2, sh(0) / 2 - 100 + 40 * i)
+
+                LargeButton "{entry.name}" {
+                    pos = pos
+                    size = (width, BUTTON_HEIGHT)
+                    text = entry.text
+                    font = font
+                }
+            }
+
+            let icon = int2(48, 48)
+
+            ImageButton discord {
+                pos = (sw(-100), sh(-50))
+                size = icon
+                icon_texture = "!discord"
+                scale = 0.75
+            }
+
+            ImageButton patreon {
+                pos = (sw(-50), sh(-50))
+                size = icon
+                icon_texture = ":patreon_48.png"
+                scale = 0.75
+            }
+
+            ImageButton engine_switch {
+                pos = (sw(-50), 10)
+                size = icon
+                icon_texture = ":tutankhamun_48.png"
+                scale = 0.75
+                enabled = engine_switch_available()
+                dimmed = !engine_switch_found()
+            }
+
+            Text version_number {
+                pos = (18, sh(-30))
+                text = game_version()
+                font = Font.small_plain
+                color_mask = 0xffb3b3b3
+            }
+
+            let small = Font.small_plain
+
+            OuterPanel update_panel {
+                size = (20, 27)
+                enabled = false
+            }
+
+            default_parent = "update_panel"
+
+            LargeButton update_game {
+                pos = (32, 16)
+                size = (256, BUTTON_HEIGHT)
+                text = "#main_menu_update_now"
+                font = font
+                enabled = false
+            }
+
+            LargeButton update_later {
+                pos = (32, 48)
+                size = (256, BUTTON_HEIGHT)
+                text = "#main_menu_update_later"
+                font = font
+                enabled = false
+            }
+
+            Text new_version {
+                pos = (18, 84)
+                text = game_version()
+                font = small
+                enabled = false
+            }
+
+            Text update_status {
+                pos = (18, 104)
+                size = (280, 20)
+                font = small
+                enabled = false
+            }
+
+            Text recent_commits {
+                pos = (18, 124)
+                size = (280, 280)
+                wrap = px(17)
+                rich = true
+                text = "#main_menu_loading_commits"
+                font = small
+                enabled = false
+                clip_area = true
+            }
+
+            default_parent = ""
         }
-
-        let icon = int2(48, 48)
-        p.add("discord", ImageButton(pos = int2(sw(-100), sh(-50)), size = icon, icon_texture = "!discord",
-            scale = 0.75))
-        p.add("patreon", ImageButton(pos = int2(sw(-50), sh(-50)), size = icon, icon_texture = ":patreon_48.png",
-            scale = 0.75))
-        p.add("engine_switch", ImageButton(pos = int2(sw(-50), 10), size = icon,
-            icon_texture = ":tutankhamun_48.png", scale = 0.75, enabled = engine_switch_available(),
-            dimmed = !engine_switch_found()))
-        p.add("version_number", Text(pos = int2(18, sh(-30)), text = game_version(), font = Font.small_plain,
-            color_mask = 0xffb3b3b3))
-
-        let small = Font.small_plain
-        p.add("update_panel", OuterPanel(size = int2(20, 27), enabled = false))
-        p.default_parent = "update_panel"
-        p.add("update_game", LargeButton(pos = int2(32, 16), size = int2(256, BUTTON_HEIGHT),
-            text = "#main_menu_update_now", font = font, enabled = false))
-        p.add("update_later", LargeButton(pos = int2(32, 48), size = int2(256, BUTTON_HEIGHT),
-            text = "#main_menu_update_later", font = font, enabled = false))
-        p.add("new_version", Text(pos = int2(18, 84), text = game_version(), font = small, enabled = false))
-        p.add("update_status", Text(pos = int2(18, 104), size = int2(280, 20), font = small, enabled = false))
-        p.add("recent_commits", Text(pos = int2(18, 124), size = int2(280, 280), wrap = px(17), rich = true,
-            text = "#main_menu_loading_commits", font = small, enabled = false, clip_area = true))
-        p.default_parent = ""
     }
 
     function button_width(entries : array<MenuEntry>) : int {

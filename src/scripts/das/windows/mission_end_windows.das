@@ -22,32 +22,59 @@ let DIFFICULTY_NAMES = fixed_array("very_easy", "easy", "normal", "hard", "very_
 struct WindowMissionWon : WindowBase {
     record_result : int
 
-    function config(var p : WindowParams) {
-        p.pos = int2(sw(-px(WON_WIDTH)) / 2, sh(-px(WON_HEIGHT)) / 2)
-        p.add("splash", Background(pack = Pack.unloaded, id = END_ART))
-        p.add("background", OuterPanel(size = int2(WON_WIDTH, WON_HEIGHT)))
-        p.add("title", TextCenter(pos = int2(0, 16), size = int2(px(WON_WIDTH), 20), text = loc(LOST_TEXTS, 0),
-            font = Font.large_black_on_light))
-        p.add("description_panel", InnerPanel(pos = int2(32, 48), size = int2(34, 7)))
-        p.add("victory_text", Text(pos = int2(48, 56), size = int2(px(32), px(6)), multiline = true, wrap = px(32),
-            font = Font.normal_white_on_dark))
+    function config(var ui : WindowParams) {
+        ui {
+            pos = (sw(-px(WON_WIDTH)) / 2, sh(-px(WON_HEIGHT)) / 2)
 
-        for (name, i in fixed_array("culture", "prosperity", "kingdom", "funds", "population"), count()) {
-            p.add("{name}_line", self.line(int2(48, 180 + 20 * i)))
+            Background splash {
+                pack = Pack.unloaded
+                id = END_ART
+            }
+
+            OuterPanel background { size = (WON_WIDTH, WON_HEIGHT) }
+
+            TextCenter title {
+                pos = (0, 16)
+                size = (px(WON_WIDTH), 20)
+                text = loc(LOST_TEXTS, 0)
+                font = Font.large_black_on_light
+            }
+
+            InnerPanel description_panel {
+                pos = (32, 48)
+                size = (34, 7)
+            }
+
+            Text victory_text {
+                pos = (48, 56)
+                size = (px(32), px(6))
+                multiline = true
+                wrap = px(32)
+                font = Font.normal_white_on_dark
+            }
+
+            for (name, i in fixed_array("culture", "prosperity", "kingdom", "funds", "population"), count()) {
+                ui.add("{name}_line", self.line(int2(48, 180 + 20 * i)))
+            }
+
+            var header = self.line(int2(320, 180))
+            header.text = loc(SCORE_TEXTS, 6)
+            ui.add("monuments_header", header)
+            ui.add("monuments_list", self.text_block(int2(320, 200), 16))
+            self.add_centered(ui, "months_line", 284)
+            self.add_centered(ui, "difficulty_line", 304)
+            self.add_centered(ui, "score_line", 324)
+            var compare = self.text_block(int2(32, 352), 34)
+            compare.align = "center"
+            ui.add("compare_line", compare)
+
+            TextCenter continue_hint {
+                margin = Margin(left = 0, bottom = -40)
+                size = (px(WON_WIDTH), 20)
+                text = loc(13, 1)
+                font = Font.normal_black_on_light
+            }
         }
-        var header = self.line(int2(320, 180))
-        header.text = loc(SCORE_TEXTS, 6)
-        p.add("monuments_header", header)
-        p.add("monuments_list", self.text_block(int2(320, 200), 16))
-
-        self.add_centered(p, "months_line", 284)
-        self.add_centered(p, "difficulty_line", 304)
-        self.add_centered(p, "score_line", 324)
-        var compare = self.text_block(int2(32, 352), 34)
-        compare.align = "center"
-        p.add("compare_line", compare)
-        p.add("continue_hint", TextCenter(margin = Margin(left = 0, bottom = -40), size = int2(px(WON_WIDTH), 20),
-            text = loc(13, 1), font = Font.normal_black_on_light))
     }
 
     function line(pos : int2) : Text {
@@ -59,8 +86,14 @@ struct WindowMissionWon : WindowBase {
             font = Font.normal_black_on_light)
     }
 
-    function add_centered(var p : WindowParams; name : string; y : int) {
-        p.add(name, TextCenter(pos = int2(0, y), size = int2(px(WON_WIDTH), 20), font = Font.normal_black_on_light))
+    function add_centered(var ui : WindowParams; name : string; y : int) {
+        ui {
+            TextCenter "{name}" {
+                pos = (0, y)
+                size = (px(WON_WIDTH), 20)
+                font = Font.normal_black_on_light
+            }
+        }
     }
 
     function init() {
@@ -149,17 +182,49 @@ function finished_monument_names() : string {
 
 [window(kind=window)]
 struct WindowMissionLost : WindowBase {
-    function config(var p : WindowParams) {
-        p.pos = int2(sw(-px(LOST_WIDTH)) / 2, sh(-px(LOST_HEIGHT)) / 2)
-        p.add("splash", Image(pos = int2(px(LOST_WIDTH) - 1024, px(LOST_HEIGHT) - 768) / 2, pack = Pack.unloaded,
-            id = END_ART))
-        p.add("background", OuterPanel(size = int2(LOST_WIDTH, LOST_HEIGHT)))
-        p.add("title", TextCenter(pos = int2(0, 32), size = int2(px(32), 20), font = Font.large_black_on_light))
-        p.add("warning_text", Text(pos = int2(32, 72), wrap = px(32), font = Font.normal_black_on_light,
-            multiline = true))
-        p.add("lower_difficulty", Button(pos = int2(32, 215), size = int2(px(9), 20), text = loc(LOST_TEXTS, 40)))
-        p.add("new_game", Button(pos = int2(64, 215), size = int2(px(26), 20), text = loc(LOST_TEXTS, 6)))
-        p.add("replay_mission", Button(pos = int2(352, 215), size = int2(px(9), 20), text = loc(LOST_TEXTS, 37)))
+    function config(var ui : WindowParams) {
+        ui {
+            pos = (sw(-px(LOST_WIDTH)) / 2, sh(-px(LOST_HEIGHT)) / 2)
+
+            Image splash {
+                pos = int2(px(LOST_WIDTH) - 1024, px(LOST_HEIGHT) - 768) / 2
+                pack = Pack.unloaded
+                id = END_ART
+            }
+
+            OuterPanel background { size = (LOST_WIDTH, LOST_HEIGHT) }
+
+            TextCenter title {
+                pos = (0, 32)
+                size = (px(32), 20)
+                font = Font.large_black_on_light
+            }
+
+            Text warning_text {
+                pos = (32, 72)
+                wrap = px(32)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            Button lower_difficulty {
+                pos = (32, 215)
+                size = (px(9), 20)
+                text = loc(LOST_TEXTS, 40)
+            }
+
+            Button new_game {
+                pos = (64, 215)
+                size = (px(26), 20)
+                text = loc(LOST_TEXTS, 6)
+            }
+
+            Button replay_mission {
+                pos = (352, 215)
+                size = (px(9), 20)
+                text = loc(LOST_TEXTS, 37)
+            }
+        }
     }
 
     function init() {

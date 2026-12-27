@@ -13,44 +13,108 @@ function first_note(notes : int[]) : int {
 }
 
 struct MonumentWindow : BuildingInfoWindow {
-    function add_frame(var p : WindowParams; height : int; title : string = "$\{building.name\}") {
-        p.add("background", OuterPanel(size = int2(29, height)))
-        p.add("title", Text(pos = int2(0, 16), text = title, size = int2(px(29), 20),
-            font = Font.large_black_on_light, align = "center"))
+    function add_frame(var ui : WindowParams; height : int; title : string = "$\{building.name\}") {
+        ui {
+            OuterPanel background { size = (29, height) }
+
+            Text title {
+                pos = (0, 16)
+                size = (px(29), 20)
+                text = title
+                font = Font.large_black_on_light
+                align = "center"
+            }
+        }
     }
 
-    function add_line(var p : WindowParams; name : string; y : int) {
-        p.add(name, Text(pos = int2(32, y), size = int2(px(27), -1), wrap = px(27), multiline = true,
-            font = Font.normal_black_on_light))
+    function add_line(var ui : WindowParams; name : string; y : int) {
+        ui {
+            Text "{name}" {
+                pos = (32, y)
+                size = (px(27), -1)
+                wrap = px(27)
+                multiline = true
+                font = Font.normal_black_on_light
+            }
+        }
     }
 
-    function add_progress(var p : WindowParams) {
-        p.add("subtitle", Text(pos = int2(32, 46), text = "$\{text.12\}", size = int2(px(27), -1), wrap = px(27),
-            font = Font.normal_black_on_light, multiline = true))
-        p.add("progress_text", Text(pos = int2(32, 66), size = int2(px(27), 20), font = Font.normal_black_on_light))
-        self.add_line(p, "warning_text", 96)
+    function add_progress(var ui : WindowParams) {
+        ui {
+            Text subtitle {
+                pos = (32, 46)
+                size = (px(27), -1)
+                text = "$\{text.12\}"
+                wrap = px(27)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            Text progress_text {
+                pos = (32, 66)
+                size = (px(27), 20)
+                font = Font.normal_black_on_light
+            }
+
+            self.add_line(ui, "warning_text", 96)
+        }
     }
 
-    function add_percent(var p : WindowParams) {
-        self.add_progress(p)
-        p.add("progress_text", Text(pos = int2(32, 66), size = int2(px(20), 20), font = Font.normal_black_on_light))
-        p.add("progress_pct", Text(pos = int2(200, 66), size = int2(px(8), 20), font = Font.normal_black_on_light))
+    function add_percent(var ui : WindowParams) {
+        ui {
+            self.add_progress(ui)
+
+            Text progress_text {
+                pos = (32, 66)
+                size = (px(20), 20)
+                font = Font.normal_black_on_light
+            }
+
+            Text progress_pct {
+                pos = (200, 66)
+                size = (px(8), 20)
+                font = Font.normal_black_on_light
+            }
+        }
     }
 
-    function add_material(var p : WindowParams; name : string; material : Resource; pos : int2; width : int = 15) {
-        p.add("{name}_icon", ResourceIcon(pos = pos, resource = material))
-        p.add("{name}_text", Text(pos = pos + int2(38, 4), size = int2(px(width), 20),
-            font = Font.normal_black_on_light))
+    function add_material(var ui : WindowParams; name : string; material : Resource; pos : int2; width : int = 15) {
+        ui {
+            ResourceIcon "{name}_icon" {
+                pos = pos
+                resource = material
+            }
+
+            Text "{name}_text" {
+                pos = pos + int2(38, 4)
+                size = (px(width), 20)
+                font = Font.normal_black_on_light
+            }
+        }
     }
 
-    function add_workers_row(var p : WindowParams; icon_pos, text_pos : int2) {
-        p.add("workers_img", Image(pack = Pack.general, id = 134, offset = 14, pos = icon_pos))
-        p.add("workers_text", Text(pos = text_pos, size = int2(px(10), 20), font = Font.normal_black_on_light))
+    function add_workers_row(var ui : WindowParams; icon_pos, text_pos : int2) {
+        ui {
+            Image workers_img {
+                pos = icon_pos
+                pack = Pack.general
+                id = 134
+                offset = 14
+            }
+
+            Text workers_text {
+                pos = text_pos
+                size = (px(10), 20)
+                font = Font.normal_black_on_light
+            }
+        }
     }
 
-    function add_buttons(var p : WindowParams) {
-        p.add("button_help", HelpButton())
-        p.add("button_close", CloseButton())
+    function add_buttons(var ui : WindowParams) {
+        ui {
+            HelpButton button_help {}
+            CloseButton button_close {}
+        }
     }
 
     function show_progress(b : Building) {
@@ -130,14 +194,14 @@ struct MonumentWindow : BuildingInfoWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowObelisk : MonumentWindow {
-    function config(var p : WindowParams) {
-        p.add_related(BuildingType.small_obelisk)
-        p.add_related(BuildingType.large_obelisk)
-        self.add_frame(p, 16)
-        self.add_progress(p)
-        self.add_material(p, "timber", Resource.timber, int2(32, 200))
-        self.add_material(p, "granite", Resource.granite, int2(180, 200))
-        self.add_buttons(p)
+    function config(var ui : WindowParams) {
+        ui.add_related(BuildingType.small_obelisk)
+        ui.add_related(BuildingType.large_obelisk)
+        self.add_frame(ui, 16)
+        self.add_progress(ui)
+        self.add_material(ui, "timber", Resource.timber, int2(32, 200))
+        self.add_material(ui, "granite", Resource.granite, int2(180, 200))
+        self.add_buttons(ui)
     }
 
     function work_note(b : Building) : string {
@@ -168,20 +232,20 @@ struct InfoWindowObelisk : MonumentWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowMastaba : MonumentWindow {
-    function config(var p : WindowParams) {
+    function config(var ui : WindowParams) {
         for (part in fixed_array(BuildingType.small_mastaba, BuildingType.small_mastaba_side,
             BuildingType.small_mastaba_wall, BuildingType.small_mastaba_entrance, BuildingType.medium_mastaba,
             BuildingType.medium_mastaba_side, BuildingType.medium_mastaba_wall, BuildingType.medium_mastaba_entrance,
             BuildingType.large_mastaba, BuildingType.large_mastaba_side, BuildingType.large_mastaba_wall,
             BuildingType.large_mastaba_entrance)) {
-            p.add_related(part)
+            ui.add_related(part)
         }
-        self.add_frame(p, 18)
-        self.add_progress(p)
-        self.add_material(p, "bricks", Resource.bricks, int2(32, 200))
-        self.add_material(p, "clay", Resource.clay, int2(32, 230))
-        self.add_workers_row(p, int2(260, 215), int2(290, 219))
-        self.add_buttons(p)
+        self.add_frame(ui, 18)
+        self.add_progress(ui)
+        self.add_material(ui, "bricks", Resource.bricks, int2(32, 200))
+        self.add_material(ui, "clay", Resource.clay, int2(32, 230))
+        self.add_workers_row(ui, int2(260, 215), int2(290, 219))
+        self.add_buttons(ui)
     }
 
     function ground_note(b : Building) : int {
@@ -224,12 +288,12 @@ struct InfoWindowMastaba : MonumentWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowAbuSimbel : MonumentWindow {
-    function config(var p : WindowParams) {
-        p.add_related(BuildingType.abu_simbel)
-        self.add_frame(p, 16)
-        self.add_line(p, "warning_text", 56)
-        self.add_line(p, "progress_text", 136)
-        self.add_buttons(p)
+    function config(var ui : WindowParams) {
+        ui.add_related(BuildingType.abu_simbel)
+        self.add_frame(ui, 16)
+        self.add_line(ui, "warning_text", 56)
+        self.add_line(ui, "progress_text", 136)
+        self.add_buttons(ui)
     }
 
     function stage(b : Building) : int {

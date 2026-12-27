@@ -24,25 +24,62 @@ let AMOUNTS = fixed_array(
 
 [window(kind=modal_window)]
 struct AiGovernorWindow : ModalWindow {
-    function config(var p : WindowParams) {
-        self.add_frame(p, int2(40, 28), "#ai_governor_title")
-        let plain = Font.normal_black_on_light
-        for (job, i in JOBS, count()) {
-            let pos = int2(i < LEFT_COLUMN ? 24 : 330, 56 + 30 * (i % LEFT_COLUMN))
-            p.add(job, Checkbox(pos = pos, param1 = i, checkedfn = "job_enabled",
-                onclick_event = "toggle"))
-            p.add("{job}_label", Text(pos = pos + int2(32, 5), text = "#ai_governor_{job}", font = plain))
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_frame(ui, int2(40, 28), "#ai_governor_title")
+            let plain = Font.normal_black_on_light
+
+            for (job, i in JOBS, count()) {
+                let pos = int2(i < LEFT_COLUMN ? 24 : 330, 56 + 30 * (i % LEFT_COLUMN))
+
+                Checkbox "{job}" {
+                    pos = pos
+                    param1 = i
+                    checkedfn = "job_enabled"
+                    onclick_event = "toggle"
+                }
+
+                Text "{job}_label" {
+                    pos = pos + int2(32, 5)
+                    text = "#ai_governor_{job}"
+                    font = plain
+                }
+            }
+
+            for (amount, i in AMOUNTS, count()) {
+                let y = 310 + 30 * i
+
+                Text "{amount.id}_label" {
+                    pos = (24, y)
+                    text = amount.text
+                    font = plain
+                }
+
+                Text "{amount.id}_value" {
+                    pos = (250, y)
+                    font = plain
+                }
+
+                ArrowDown "{amount.id}_down" {
+                    pos = (330, y - 6)
+                    param1 = i
+                    param2 = -AMOUNT_STEP
+                    onclick_event = "change"
+                }
+
+                ArrowUp "{amount.id}_up" {
+                    pos = (354, y - 6)
+                    param1 = i
+                    param2 = AMOUNT_STEP
+                    onclick_event = "change"
+                }
+            }
+
+            OkButton btnok {
+                margin = Margin(centerx = -20, bottom = -40)
+                onclick_event = "go_back"
+            }
         }
-        for (amount, i in AMOUNTS, count()) {
-            let y = 310 + 30 * i
-            p.add("{amount.id}_label", Text(pos = int2(24, y), text = amount.text, font = plain))
-            p.add("{amount.id}_value", Text(pos = int2(250, y), font = plain))
-            p.add("{amount.id}_down", ArrowDown(pos = int2(330, y - 6), param1 = i, param2 = -AMOUNT_STEP,
-                onclick_event = "change"))
-            p.add("{amount.id}_up", ArrowUp(pos = int2(354, y - 6), param1 = i, param2 = AMOUNT_STEP,
-                onclick_event = "change"))
-        }
-        p.add("btnok", OkButton(margin = Margin(centerx = -20, bottom = -40), onclick_event = "go_back"))
     }
 
     function draw_background() {

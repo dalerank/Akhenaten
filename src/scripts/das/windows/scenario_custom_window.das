@@ -5,17 +5,24 @@ require file_dialogs
 
 [window(kind=window, name=window_scenario_selection_custom)]
 struct ScenarioCustomWindow : ScenarioInfoWindow {
-    function config(var p : WindowParams) {
-        self.set_art(p, 1.0lf)
-        p.add("img_custom", Image(pack = Pack.unloaded, id = 32))
-        self.add_map(p, int2(270, 179), int2(181, 140), ScrollableList(use_file_finder = true, files_dir = "Maps/",
-            file_ext = "map"))
-        var title = self.panel_header(162, 36, Font.large_black_on_dark)
-        title.clip_area = true
-        p.add("side_mission_title", title)
-        p.add("side_subtitle", self.panel_header(200, 20, Font.normal_white_on_dark))
-        p.add("side_year", self.panel_header(225, 17, Font.normal_black_on_dark))
-        self.add_info(p, 252, 347)
+    function config(var ui : WindowParams) {
+        ui {
+            self.set_art(ui, 1.0lf)
+
+            Image img_custom {
+                pack = Pack.unloaded
+                id = 32
+            }
+
+            self.add_map(ui, int2(270, 179), int2(181, 140), ScrollableList(use_file_finder = true, files_dir = "Maps/",
+                file_ext = "map"))
+            var title = self.panel_header(162, 36, Font.large_black_on_dark)
+            title.clip_area = true
+            ui.add("side_mission_title", title)
+            ui.add("side_subtitle", self.panel_header(200, 20, Font.normal_white_on_dark))
+            ui.add("side_year", self.panel_header(225, 17, Font.normal_black_on_dark))
+            self.add_info(ui, 252, 347)
+        }
     }
 
     function init() {

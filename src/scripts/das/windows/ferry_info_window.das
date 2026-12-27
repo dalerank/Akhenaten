@@ -4,11 +4,15 @@ require building_info_window
 
 [window(kind=building_info_window)]
 struct InfoWindowFerry : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.ferry)
-        p.add("background", OuterPanel(size = int2(29, 18)))
-        self.add_workers_panel(p, int2(16, 140), int2(27, 5), employees_line())
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            ui.add_related(BuildingType.ferry)
+
+            OuterPanel background { size = (29, 18) }
+
+            self.add_workers_panel(ui, int2(16, 140), int2(27, 5), employees_line())
+        }
     }
 
     function problem(b : Building) : int {

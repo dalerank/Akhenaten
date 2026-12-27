@@ -15,9 +15,14 @@ function god_portrait(building_type : BuildingType) : int {
 }
 
 struct SanctuaryWindow : BuildingInfoWindow {
-    function add_overlay_button(var p : WindowParams) {
-        p.add("show_overlay", Button(margin = Margin(right = -64, bottom = -40), size = int2(23, 23),
-            textfn = "overlay_text"))
+    function add_overlay_button(var ui : WindowParams) {
+        ui {
+            Button show_overlay {
+                margin = Margin(right = -64, bottom = -40)
+                size = (23, 23)
+                textfn = "overlay_text"
+            }
+        }
     }
 
     function show_god(building_type : BuildingType) {
@@ -29,21 +34,56 @@ struct SanctuaryWindow : BuildingInfoWindow {
 }
 
 struct TempleWindow : SanctuaryWindow {
-    function config(var p : WindowParams) {
-        p.add("background", OuterPanel(size = int2(29, 18)))
-        p.add("title", Text(pos = int2(0, 16), size = int2(px(29), 13), text = "$\{building.name\}",
-            font = Font.large_black_on_light, align = "center"))
-        p.add("inner_panel", InnerPanel(pos = int2(16, 56), size = int2(27, 4)))
-        p.add("workers_img", Image(pack = Pack.general, id = 134, offset = 14, pos = int2(40, 70)))
-        p.add("workers_text", Text(pos = int2(70, 74), font = Font.normal_black_on_dark, multiline = true,
-            wrap = px(24), text = employees_line(" ")))
-        p.add("workers_desc", Text(pos = int2(70, 90), font = Font.normal_black_on_dark))
-        p.add("button_help", HelpButton())
-        p.add("button_close", CloseButton())
-        self.add_overlay_button(p)
-        p.add("god_image", Image(pos = int2(190, 134)))
-        p.add("mothball", Button(margin = Margin(right = -90, bottom = -40), size = int2(23, 23),
-            textfn = "mothball_text"))
+    function config(var ui : WindowParams) {
+        ui {
+            OuterPanel background { size = (29, 18) }
+
+            Text title {
+                pos = (0, 16)
+                size = (px(29), 13)
+                text = "$\{building.name\}"
+                font = Font.large_black_on_light
+                align = "center"
+            }
+
+            InnerPanel inner_panel {
+                pos = (16, 56)
+                size = (27, 4)
+            }
+
+            Image workers_img {
+                pos = (40, 70)
+                pack = Pack.general
+                id = 134
+                offset = 14
+            }
+
+            Text workers_text {
+                pos = (70, 74)
+                font = Font.normal_black_on_dark
+                multiline = true
+                wrap = px(24)
+                text = employees_line(" ")
+            }
+
+            Text workers_desc {
+                pos = (70, 90)
+                font = Font.normal_black_on_dark
+            }
+
+            HelpButton button_help {}
+            CloseButton button_close {}
+
+            self.add_overlay_button(ui)
+
+            Image god_image { pos = (190, 134) }
+
+            Button mothball {
+                margin = Margin(right = -90, bottom = -40)
+                size = (23, 23)
+                textfn = "mothball_text"
+            }
+        }
     }
 
     function init(bid : int) {
@@ -53,49 +93,78 @@ struct TempleWindow : SanctuaryWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowTemple : TempleWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.temple_osiris)
-        p.add_related(BuildingType.temple_ra)
-        p.add_related(BuildingType.temple_ptah)
-        p.add_related(BuildingType.temple_seth)
-        p.add_related(BuildingType.temple_bast)
+    function config(var ui : WindowParams) {
+        super.config(ui)
+        ui.add_related(BuildingType.temple_osiris)
+        ui.add_related(BuildingType.temple_ra)
+        ui.add_related(BuildingType.temple_ptah)
+        ui.add_related(BuildingType.temple_seth)
+        ui.add_related(BuildingType.temple_bast)
     }
 }
 
 [window(kind=building_info_window)]
 struct InfoWindowTempleComplex : TempleWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.temple_complex_osiris)
-        p.add_related(BuildingType.temple_complex_ra)
-        p.add_related(BuildingType.temple_complex_ptah)
-        p.add_related(BuildingType.temple_complex_seth)
-        p.add_related(BuildingType.temple_complex_bast)
-        p.add("title", Text(pos = int2(0, 16), size = int2(px(29), 13), font = Font.large_black_on_light,
-            align = "center"))
-        p.add("workers_text", Text(pos = int2(70, 74), font = Font.normal_black_on_dark, multiline = true,
-            wrap = px(24), text = employees_line()))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            ui.add_related(BuildingType.temple_complex_osiris)
+            ui.add_related(BuildingType.temple_complex_ra)
+            ui.add_related(BuildingType.temple_complex_ptah)
+            ui.add_related(BuildingType.temple_complex_seth)
+            ui.add_related(BuildingType.temple_complex_bast)
+
+            Text title {
+                pos = (0, 16)
+                size = (px(29), 13)
+                font = Font.large_black_on_light
+                align = "center"
+            }
+
+            Text workers_text {
+                pos = (70, 74)
+                font = Font.normal_black_on_dark
+                multiline = true
+                wrap = px(24)
+                text = employees_line()
+            }
+        }
     }
 }
 
 [window(kind=building_info_window)]
 struct InfoWindowShrine : SanctuaryWindow {
-    function config(var p : WindowParams) {
-        p.add_related(BuildingType.shrine_osiris)
-        p.add_related(BuildingType.shrine_ra)
-        p.add_related(BuildingType.shrine_ptah)
-        p.add_related(BuildingType.shrine_seth)
-        p.add_related(BuildingType.shrine_bast)
-        p.add("background", OuterPanel(size = int2(29, 14)))
-        p.add("title", Text(pos = int2(0, 16), size = int2(px(29), 13), font = Font.large_black_on_light,
-            align = "center"))
-        p.add("warning_text", Text(pos = int2(20, 46), wrap = px(27), font = Font.normal_black_on_light,
-            multiline = true))
-        p.add("god_image", Image(pos = int2(190, 94)))
-        self.add_overlay_button(p)
-        p.add("button_help", HelpButton())
-        p.add("button_close", CloseButton())
+    function config(var ui : WindowParams) {
+        ui {
+            ui.add_related(BuildingType.shrine_osiris)
+            ui.add_related(BuildingType.shrine_ra)
+            ui.add_related(BuildingType.shrine_ptah)
+            ui.add_related(BuildingType.shrine_seth)
+            ui.add_related(BuildingType.shrine_bast)
+
+            OuterPanel background { size = (29, 14) }
+
+            Text title {
+                pos = (0, 16)
+                size = (px(29), 13)
+                font = Font.large_black_on_light
+                align = "center"
+            }
+
+            Text warning_text {
+                pos = (20, 46)
+                wrap = px(27)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            Image god_image { pos = (190, 94) }
+
+            self.add_overlay_button(ui)
+
+            HelpButton button_help {}
+            CloseButton button_close {}
+        }
     }
 
     function init(bid : int) {
@@ -120,10 +189,12 @@ struct InfoWindowShrine : SanctuaryWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowOracle : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        p.help_id = "message_building_shrine_and_temple"
-        p.add_related(BuildingType.oracle)
-        add_plain_description(p, "$\{110.0\}", "$\{110.1\}")
+    function config(var ui : WindowParams) {
+        ui {
+            help_id = "message_building_shrine_and_temple"
+            ui.add_related(BuildingType.oracle)
+            add_plain_description(ui, "$\{110.0\}", "$\{110.1\}")
+        }
     }
 
     function init(bid : int) {

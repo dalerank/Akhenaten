@@ -4,29 +4,79 @@ require building_info_window
 
 [window(kind=building_info_window)]
 struct InfoWindowRecruiter : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.first_advisor = Advisor.military
-        p.add_related(BuildingType.recruiter)
-        p.add("background", OuterPanel(size = int2(29, 20)))
-        p.add("warning_text", Text(pos = int2(20, 46), text = "$\{text.1\}", wrap = px(27),
-            font = Font.normal_black_on_light, multiline = true))
-        p.add("icon_weapon", ResourceIcon(pos = int2(24, 100), resource = Resource.weapons))
-        p.add("storage_state", Text(pos = int2(46, 104), text = "$\{8.10\} $\{building.first_material_stored\}",
-            font = Font.normal_black_on_light, wrap = px(27), multiline = true))
-        p.add("icon_chariots", ResourceIcon(pos = int2(240, 100), resource = Resource.chariots))
-        p.add("chariots_state", Text(pos = int2(262, 104), font = Font.normal_black_on_light))
-        p.add("progress_desc", Text(pos = int2(32, 104), font = Font.normal_black_on_light))
-        self.add_workers_panel(p, int2(16, 125), int2(27, 5), workers_line(" "))
-        p.add("priority_text", Text(pos = int2(46, 210), font = Font.normal_black_on_light, text = loc(50, 21)))
-        self.add_priority(p, "tower", 91, 228)
-        self.add_priority(p, "fort", 89, 248)
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            first_advisor = Advisor.military
+            ui.add_related(BuildingType.recruiter)
+
+            OuterPanel background { size = (29, 20) }
+
+            Text warning_text {
+                pos = (20, 46)
+                text = "$\{text.1\}"
+                wrap = px(27)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            ResourceIcon icon_weapon {
+                pos = (24, 100)
+                resource = Resource.weapons
+            }
+
+            Text storage_state {
+                pos = (46, 104)
+                text = "$\{8.10\} $\{building.first_material_stored\}"
+                font = Font.normal_black_on_light
+                wrap = px(27)
+                multiline = true
+            }
+
+            ResourceIcon icon_chariots {
+                pos = (240, 100)
+                resource = Resource.chariots
+            }
+
+            Text chariots_state {
+                pos = (262, 104)
+                font = Font.normal_black_on_light
+            }
+
+            Text progress_desc {
+                pos = (32, 104)
+                font = Font.normal_black_on_light
+            }
+
+            self.add_workers_panel(ui, int2(16, 125), int2(27, 5), workers_line(" "))
+
+            Text priority_text {
+                pos = (46, 210)
+                font = Font.normal_black_on_light
+                text = loc(50, 21)
+            }
+
+            self.add_priority(ui, "tower", 91, 228)
+            self.add_priority(ui, "fort", 89, 248)
+        }
     }
 
-    function add_priority(var p : WindowParams; name : string; group, y : int) {
-        p.add("{name}_text", Text(pos = int2(74, y + 4), font = Font.normal_black_on_light, text = loc(group, 0)))
-        p.add("{name}_button", Button(pos = int2(46, y), size = int2(20, 20), font = Font.normal_black_on_dark,
-            textfn = "{name}_mark", onclick_event = "set_{name}_priority"))
+    function add_priority(var ui : WindowParams; name : string; group, y : int) {
+        ui {
+            Text "{name}_text" {
+                pos = (74, y + 4)
+                font = Font.normal_black_on_light
+                text = loc(group, 0)
+            }
+
+            Button "{name}_button" {
+                pos = (46, y)
+                size = (20, 20)
+                font = Font.normal_black_on_dark
+                textfn = "{name}_mark"
+                onclick_event = "set_{name}_priority"
+            }
+        }
     }
 
     function mark(priority : int) : string {

@@ -4,14 +4,29 @@ require building_info_window
 
 [window(kind=building_info_window)]
 struct InfoWindowMortuary : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.mortuary)
-        p.add("warning_text", Text(pos = int2(28, 40), wrap = px(27), font = Font.normal_black_on_light,
-            multiline = true))
-        p.add("resource_icon", ResourceIcon(pos = int2(32, 56), resource = Resource.linen))
-        p.add("resource_stored", Text(pos = int2(60, 60), size = int2(px(27), 20),
-            font = Font.normal_black_on_light))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            ui.add_related(BuildingType.mortuary)
+
+            Text warning_text {
+                pos = (28, 40)
+                wrap = px(27)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            ResourceIcon resource_icon {
+                pos = (32, 56)
+                resource = Resource.linen
+            }
+
+            Text resource_stored {
+                pos = (60, 60)
+                size = (px(27), 20)
+                font = Font.normal_black_on_light
+            }
+        }
     }
 
     function init(bid : int) {

@@ -6,60 +6,139 @@ require advisors
 let MAX_FIGURE_TABS = 7
 
 struct FigureInfoWindow : InfoWindow {
-    function config(var p : WindowParams) {
-        self.add_figure_window(p)
+    function config(var ui : WindowParams) {
+        self.add_figure_window(ui)
     }
 
-    function add_figure_window(var p : WindowParams) {
-        self.add_figure_card(p)
-        self.add_text(p, "typename", int2(92, 139), "$\{figure.class_name\}")
-        self.add_phrase(p, 160, px(21))
-        self.add_tabs(p)
-        p.add("button_help", HelpButton())
-        p.add("button_close", CloseButton())
-        self.add_toolbar_button(p, "show_path", -64)
-        self.add_toolbar_button(p, "show_overlay", -90)
-        self.add_follow_button(p, -116)
-        p.add("tell_more", Button(pos = int2(285, 195), size = int2(150, 25), text = loc(18, 7),
-            font = Font.normal_black_on_dark, onclick_event = "tell_more", enabled = false))
-        p.add("phrase_advisor", ImageButton(margin = Margin(left = 40, bottom = -40), size = int2(28, 28),
-            pack = Pack.general, id = 106, onclick_event = "phrase_advisor", enabled = false))
-    }
+    function add_figure_window(var ui : WindowParams) {
+        ui {
+            self.add_figure_card(ui)
+            self.add_text(ui, "typename", int2(92, 139), "$\{figure.class_name\}")
+            self.add_phrase(ui, 160, px(21))
+            self.add_tabs(ui)
 
-    function add_figure_card(var p : WindowParams) {
-        p.add("background", OuterPanel(size = int2(29, 22)))
-        p.add("inner_panel", InnerPanel(pos = int2(16, 40), size = int2(27, 13)))
-        p.add("border", Border(pos = int2(24, 102), size = int2(px(26), 138)))
-        p.add("bigimage", Image(pos = int2(30, 108), pack = Pack.unloaded, id = 25))
-        p.add("name", Text(pos = int2(90, 108), text = "$\{figure.name\}", font = Font.large_black_on_dark))
-    }
+            HelpButton button_help {}
+            CloseButton button_close {}
 
-    function add_text(var p : WindowParams; name : string; pos : int2; text : string = "") {
-        p.add(name, Text(pos = pos, text = text, font = Font.normal_black_on_dark))
-    }
+            self.add_toolbar_button(ui, "show_path", -64)
+            self.add_toolbar_button(ui, "show_overlay", -90)
+            self.add_follow_button(ui, -116)
 
-    function add_rich_text(var p : WindowParams; name : string; pos : int2; size : int2 = int2(0)) {
-        p.add(name, Text(pos = pos, size = size, font = Font.normal_black_on_dark, rich = true, scroll = false))
-    }
+            Button tell_more {
+                pos = (285, 195)
+                size = (150, 25)
+                text = loc(18, 7)
+                font = Font.normal_black_on_dark
+                onclick_event = "tell_more"
+                enabled = false
+            }
 
-    function add_phrase(var p : WindowParams; y, wrap : int) {
-        p.add("phrase", Text(pos = int2(90, y), font = Font.normal_black_on_dark, wrap = wrap, multiline = true))
-    }
-
-    function add_tabs(var p : WindowParams) {
-        for (index in 0..MAX_FIGURE_TABS) {
-            p.add("button_figure{index}", ImageButton(pos = int2(60 * index + 27, 45), size = int2(52, 52), border = 1,
-                param1 = index, onclick_event = "select_figure"))
+            ImageButton phrase_advisor {
+                margin = Margin(left = 40, bottom = -40)
+                size = (28, 28)
+                pack = Pack.general
+                id = 106
+                onclick_event = "phrase_advisor"
+                enabled = false
+            }
         }
     }
 
-    function add_toolbar_button(var p : WindowParams; name : string; right : int) {
-        p.add(name, Button(margin = Margin(right = right, bottom = -40), size = int2(23, 23), onclick_event = name))
+    function add_figure_card(var ui : WindowParams) {
+        ui {
+            OuterPanel background { size = (29, 22) }
+
+            InnerPanel inner_panel {
+                pos = (16, 40)
+                size = (27, 13)
+            }
+
+            Border border {
+                pos = (24, 102)
+                size = (px(26), 138)
+            }
+
+            Image bigimage {
+                pos = (30, 108)
+                pack = Pack.unloaded
+                id = 25
+            }
+
+            Text name {
+                pos = (90, 108)
+                text = "$\{figure.name\}"
+                font = Font.large_black_on_dark
+            }
+        }
     }
 
-    function add_follow_button(var p : WindowParams; right : int) {
-        p.add("show_follow", Button(margin = Margin(right = right, bottom = -40), size = int2(23, 23), text = "F",
-            tooltip = "#follow_walker", onclick_event = "show_follow"))
+    function add_text(var ui : WindowParams; name : string; pos : int2; text : string = "") {
+        ui {
+            Text "{name}" {
+                pos = pos
+                text = text
+                font = Font.normal_black_on_dark
+            }
+        }
+    }
+
+    function add_rich_text(var ui : WindowParams; name : string; pos : int2; size : int2 = int2(0)) {
+        ui {
+            Text "{name}" {
+                pos = pos
+                size = size
+                font = Font.normal_black_on_dark
+                rich = true
+                scroll = false
+            }
+        }
+    }
+
+    function add_phrase(var ui : WindowParams; y, wrap : int) {
+        ui {
+            Text phrase {
+                pos = (90, y)
+                font = Font.normal_black_on_dark
+                wrap = wrap
+                multiline = true
+            }
+        }
+    }
+
+    function add_tabs(var ui : WindowParams) {
+        ui {
+            for (index in 0..MAX_FIGURE_TABS) {
+                ImageButton "button_figure{index}" {
+                    pos = (60 * index + 27, 45)
+                    size = (52, 52)
+                    border = 1
+                    param1 = index
+                    onclick_event = "select_figure"
+                }
+            }
+        }
+    }
+
+    function add_toolbar_button(var ui : WindowParams; name : string; right : int) {
+        ui {
+            Button "{name}" {
+                margin = Margin(right = right, bottom = -40)
+                size = (23, 23)
+                onclick_event = name
+            }
+        }
+    }
+
+    function add_follow_button(var ui : WindowParams; right : int) {
+        ui {
+            Button show_follow {
+                margin = Margin(right = right, bottom = -40)
+                size = (23, 23)
+                text = "F"
+                tooltip = "#follow_walker"
+                onclick_event = "show_follow"
+            }
+        }
     }
 
     function init(figure_id : int) {
@@ -211,11 +290,11 @@ struct CommonFigureWindow : FigureInfoWindow {
 
 [window(kind=figure_info_window)]
 struct FigureAnimalInfoWindow : FigureInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(FigureType.birds)
-        p.add_related(FigureType.ostrich)
-        p.add_related(FigureType.antelope)
+    function config(var ui : WindowParams) {
+        super.config(ui)
+        ui.add_related(FigureType.birds)
+        ui.add_related(FigureType.ostrich)
+        ui.add_related(FigureType.antelope)
     }
 }
 

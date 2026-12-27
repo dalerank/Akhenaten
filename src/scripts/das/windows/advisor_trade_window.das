@@ -4,20 +4,52 @@ require advisor_window
 
 [window(kind=advisor_window)]
 struct AdvisorTradeWindow : AdvisorWindow {
-    function config(var p : WindowParams) {
-        self.add_advisor(p, Advisor.trade, 4, "message_overseer_commerce")
-        p.add("header_label", Label(pos = int2(60, 17), text = "#trade_overseer",
-            font = Font.large_black_on_light))
-        p.add("hint_label", Label(pos = int2(60, 40), text = "#trade_overseer_hint",
-            font = Font.normal_black_on_dark))
-        p.add("resources_list", ScrollableList(pos = int2(17, 60), size = int2(36, 21), view_items = 15,
-            buttons_size_y = 22, buttons_margin_x = 0, buttons_margin_y = 10, text_padding_x = 0, text_padding_y = 5,
-            draw_scrollbar_always = true, onrender_item = "on_row", onclick_event = "click_item"))
-        p.add("goto_empire", Button(pos = int2(48, 396), size = int2(200, 24), text = "#trade_overseer_goto_empire",
-            tooltip = "#trade_overseer_goto_empire_hint"))
-        p.add("show_prices", Button(pos = int2(368, 396), size = int2(200, 24), text = "#trade_overseer_prices",
-            tooltip = "#trade_overseer_prices_hint"))
-        p.add("button_help", HelpButton())
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_advisor(ui, Advisor.trade, 4, "message_overseer_commerce")
+
+            Label header_label {
+                pos = (60, 17)
+                text = "#trade_overseer"
+                font = Font.large_black_on_light
+            }
+
+            Label hint_label {
+                pos = (60, 40)
+                text = "#trade_overseer_hint"
+                font = Font.normal_black_on_dark
+            }
+
+            ScrollableList resources_list {
+                pos = (17, 60)
+                size = (36, 21)
+                view_items = 15
+                buttons_size_y = 22
+                buttons_margin_x = 0
+                buttons_margin_y = 10
+                text_padding_x = 0
+                text_padding_y = 5
+                draw_scrollbar_always = true
+                onrender_item = "on_row"
+                onclick_event = "click_item"
+            }
+
+            Button goto_empire {
+                pos = (48, 396)
+                size = (200, 24)
+                text = "#trade_overseer_goto_empire"
+                tooltip = "#trade_overseer_goto_empire_hint"
+            }
+
+            Button show_prices {
+                pos = (368, 396)
+                size = (200, 24)
+                text = "#trade_overseer_prices"
+                tooltip = "#trade_overseer_prices_hint"
+            }
+
+            HelpButton button_help {}
+        }
     }
 
     function init() {

@@ -34,34 +34,104 @@ struct WindowFeatures : WindowBase {
     page : int
     rebuild : bool
 
-    function config(var p : WindowParams) {
-        p.pos = self.centered()
-        p.defer_relayout = true
-        p.default_font = Font.normal_black_on_light
-        p.add("background_image", Background(pack = Pack.unloaded, id = 9))
-        p.add("background", OuterPanel(size = int2(48, 35)))
-        p.add("title", Text(pos = int2(0, 16), size = int2(px(48), 20), align = "center",
-            font = Font.large_black_on_light))
-        p.add("page_label", Text(pos = int2(530, 433), size = int2(100, 20), align = "right",
-            font = Font.normal_black_on_light))
-        p.add("btn_prev", Button(pos = int2(638, 428), size = int2(50, 25), text = "#features_prev_page"))
-        p.add("btn_next", Button(pos = int2(694, 428), size = int2(50, 25), text = "#features_next_page"))
-        for (i in range(TAB_SLOTS)) {
-            p.add("btab{i}", Button(pos = int2(16, 48 + i * 22), size = int2(176, 20), param1 = i,
-                onclick_event = "select_tab"))
+    function config(var ui : WindowParams) {
+        ui {
+            pos = self.centered()
+            defer_relayout = true
+            default_font = Font.normal_black_on_light
+
+            Background background_image {
+                pack = Pack.unloaded
+                id = 9
+            }
+
+            OuterPanel background { size = (48, 35) }
+
+            Text title {
+                pos = (0, 16)
+                size = (px(48), 20)
+                align = "center"
+                font = Font.large_black_on_light
+            }
+
+            Text page_label {
+                pos = (530, 433)
+                size = (100, 20)
+                align = "right"
+                font = Font.normal_black_on_light
+            }
+
+            Button btn_prev {
+                pos = (638, 428)
+                size = (50, 25)
+                text = "#features_prev_page"
+            }
+
+            Button btn_next {
+                pos = (694, 428)
+                size = (50, 25)
+                text = "#features_next_page"
+            }
+
+            for (i in range(TAB_SLOTS)) {
+                Button "btab{i}" {
+                    pos = (16, 48 + i * 22)
+                    size = (176, 20)
+                    param1 = i
+                    onclick_event = "select_tab"
+                }
+            }
+
+            for (i in range(FEATURES_PER_PAGE)) {
+                Checkbox "bfeature{i}" {
+                    pos = (208, 72 + i * 25)
+                    param1 = i
+                    onclick_event = "toggle"
+                }
+
+                Label "tfeature{i}" {
+                    pos = (240, 78 + i * 25)
+                    size = (px(48) - 264, 20)
+                    font = Font.normal_black_on_light
+                }
+            }
+
+            Button btn_defaults {
+                pos = (314, 468)
+                size = (150, 30)
+                text = "#TR_BUTTON_RESET_DEFAULTS"
+            }
+
+            Button btn_hotkeys {
+                pos = (154, 468)
+                size = (150, 30)
+                text = "#TR_BUTTON_CONFIGURE_HOTKEYS"
+            }
+
+            Button btn_close {
+                pos = (474, 468)
+                size = (100, 30)
+                text = "#TR_BUTTON_CANCEL"
+            }
+
+            Button btn_save {
+                pos = (584, 468)
+                size = (100, 30)
+                text = "#TR_BUTTON_OK"
+            }
+
+            Button btn_display {
+                pos = (179, 506)
+                size = (200, 30)
+                text = "#display_options_title"
+            }
+
+            Button btn_sound {
+                pos = (389, 506)
+                size = (200, 30)
+                text = loc(46, 0)
+            }
         }
-        for (i in range(FEATURES_PER_PAGE)) {
-            p.add("bfeature{i}", Checkbox(pos = int2(208, 72 + i * 25), param1 = i, onclick_event = "toggle"))
-            p.add("tfeature{i}", Label(pos = int2(240, 78 + i * 25), size = int2(px(48) - 264, 20),
-                font = Font.normal_black_on_light))
-        }
-        p.add("btn_defaults", Button(pos = int2(314, 468), size = int2(150, 30), text = "#TR_BUTTON_RESET_DEFAULTS"))
-        p.add("btn_hotkeys", Button(pos = int2(154, 468), size = int2(150, 30),
-            text = "#TR_BUTTON_CONFIGURE_HOTKEYS"))
-        p.add("btn_close", Button(pos = int2(474, 468), size = int2(100, 30), text = "#TR_BUTTON_CANCEL"))
-        p.add("btn_save", Button(pos = int2(584, 468), size = int2(100, 30), text = "#TR_BUTTON_OK"))
-        p.add("btn_display", Button(pos = int2(179, 506), size = int2(200, 30), text = "#display_options_title"))
-        p.add("btn_sound", Button(pos = int2(389, 506), size = int2(200, 30), text = loc(46, 0)))
     }
 
     function centered() : int2 {

@@ -10,30 +10,55 @@ let CONTINUE_FROM_RANK = 2
 
 [window(kind=window)]
 struct WindowVictoryDialog : WindowBase {
-    function config(var p : WindowParams) {
-        p.pos = int2(sw(-px(34)) / 2, sh(-px(15)) / 2)
-        p.draw_underlying = true
-        p.add("background", OuterPanel(size = int2(34, 15)))
-        self.add_line(p, "title_early", 16, 34, loc(62, 0), Font.large_black_on_light)
-        self.add_line(p, "subtitle_early", 47, 34, loc(62, 2), Font.normal_black_on_light)
-        self.add_line(p, "next_mission", 66, 34, "", Font.large_black_on_light)
-        self.add_line(p, "title_campaign_end", 16, 32, "", Font.large_black_on_light)
-        p.add("desc_campaign_end", Multiline(pos = int2(16, 47), size = int2(480, 120), text = loc(62, 26),
-            font = Font.normal_black_on_light, enabled = false))
-        self.add_choice(p, "btn_accept", 112, 3)
-        self.add_choice(p, "btn_continue_2", 144, 4)
-        self.add_choice(p, "btn_continue_5", 176, 5)
-        self.add_choice(p, "btn_lost", 96, 6)
+    function config(var ui : WindowParams) {
+        ui {
+            pos = (sw(-px(34)) / 2, sh(-px(15)) / 2)
+            draw_underlying = true
+
+            OuterPanel background { size = (34, 15) }
+
+            self.add_line(ui, "title_early", 16, 34, loc(62, 0), Font.large_black_on_light)
+            self.add_line(ui, "subtitle_early", 47, 34, loc(62, 2), Font.normal_black_on_light)
+            self.add_line(ui, "next_mission", 66, 34, "", Font.large_black_on_light)
+            self.add_line(ui, "title_campaign_end", 16, 32, "", Font.large_black_on_light)
+
+            Multiline desc_campaign_end {
+                pos = (16, 47)
+                size = (480, 120)
+                text = loc(62, 26)
+                font = Font.normal_black_on_light
+                enabled = false
+            }
+
+            self.add_choice(ui, "btn_accept", 112, 3)
+            self.add_choice(ui, "btn_continue_2", 144, 4)
+            self.add_choice(ui, "btn_continue_5", 176, 5)
+            self.add_choice(ui, "btn_lost", 96, 6)
+        }
     }
 
-    function add_line(var p : WindowParams; name : string; y, blocks : int; text : string; font : Font) {
-        p.add(name, TextCenter(pos = int2(0, y), size = int2(px(blocks), 20), text = text, font = font,
-            enabled = false))
+    function add_line(var ui : WindowParams; name : string; y, blocks : int; text : string; font : Font) {
+        ui {
+            TextCenter "{name}" {
+                pos = (0, y)
+                size = (px(blocks), 20)
+                text = text
+                font = font
+                enabled = false
+            }
+        }
     }
 
-    function add_choice(var p : WindowParams; name : string; y, text_id : int) {
-        p.add(name, LargeButton(pos = int2(32, y), size = int2(480, 20), text = loc(62, text_id),
-            font = Font.normal_black_on_dark, enabled = false))
+    function add_choice(var ui : WindowParams; name : string; y, text_id : int) {
+        ui {
+            LargeButton "{name}" {
+                pos = (32, y)
+                size = (480, 20)
+                text = loc(62, text_id)
+                font = Font.normal_black_on_dark
+                enabled = false
+            }
+        }
     }
 
     function init() {

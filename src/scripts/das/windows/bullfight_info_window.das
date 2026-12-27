@@ -4,9 +4,9 @@ require building_info_window
 
 [window(kind=building_info_window)]
 struct InfoWindowBullfight : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.bullfight_school)
+    function config(var ui : WindowParams) {
+        super.config(ui)
+        ui.add_related(BuildingType.bullfight_school)
     }
 
     function init(bid : int) {

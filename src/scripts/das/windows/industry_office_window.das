@@ -5,19 +5,41 @@ require game/city/industry_management
 
 [window(kind=building_info_window)]
 struct IndustryOfficeInfoWindow : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.industry_office)
-        p.add("background", OuterPanel(size = int2(29, 18)))
-        self.add_workers_panel(p, int2(16, 145), int2(27, 5), workers_line())
-        p.add("resource_icon", ResourceIcon(pos = int2(32, 100)))
-        p.add("resource_stored", Text(pos = int2(60, 100), size = int2(px(27), 20),
-            font = Font.normal_black_on_light))
-        p.add("managed_text", Text(pos = int2(32, 120), size = int2(px(27), 20), font = Font.normal_black_on_light))
-        p.add("mothball_all", Button(pos = int2(32, 230), size = int2(px(12), 25),
-            text = "#industry_office_mothball_all"))
-        p.add("unmothball_all", Button(pos = int2(px(15), 230), size = int2(px(12), 25),
-            text = "#industry_office_unmothball_all"))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            ui.add_related(BuildingType.industry_office)
+
+            OuterPanel background { size = (29, 18) }
+
+            self.add_workers_panel(ui, int2(16, 145), int2(27, 5), workers_line())
+
+            ResourceIcon resource_icon { pos = (32, 100) }
+
+            Text resource_stored {
+                pos = (60, 100)
+                size = (px(27), 20)
+                font = Font.normal_black_on_light
+            }
+
+            Text managed_text {
+                pos = (32, 120)
+                size = (px(27), 20)
+                font = Font.normal_black_on_light
+            }
+
+            Button mothball_all {
+                pos = (32, 230)
+                size = (px(12), 25)
+                text = "#industry_office_mothball_all"
+            }
+
+            Button unmothball_all {
+                pos = (px(15), 230)
+                size = (px(12), 25)
+                text = "#industry_office_unmothball_all"
+            }
+        }
     }
 
     function mothball_industry(mothball : bool) {

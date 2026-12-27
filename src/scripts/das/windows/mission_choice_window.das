@@ -7,15 +7,36 @@ let MAX_BRANCHES = 4
 
 [window(kind=window)]
 struct MissionChoiceWindow : WindowBase {
-    function config(var p : WindowParams) {
-        p.pos = int2(sw(-1024) / 2, sh(-768) / 2)
-        p.add("background", Image(pack = Pack.unloaded, id = 12))
-        p.add("map", Image())
-        p.add("title", Text(pos = int2(204, 548), font = Font.large_black_on_light))
-        p.add("prompt", Text(pos = int2(214, 580), size = int2(px(32), 20), wrap = px(32),
-            text = "#ui_mission_choice_prompt"))
-        for (i in 0..MAX_BRANCHES) {
-            p.add("point{i}", ImageButton(param1 = i, enabled = false, onclick_event = "choose"))
+    function config(var ui : WindowParams) {
+        ui {
+            pos = (sw(-1024) / 2, sh(-768) / 2)
+
+            Image background {
+                pack = Pack.unloaded
+                id = 12
+            }
+
+            Image map {}
+
+            Text title {
+                pos = (204, 548)
+                font = Font.large_black_on_light
+            }
+
+            Text prompt {
+                pos = (214, 580)
+                size = (px(32), 20)
+                wrap = px(32)
+                text = "#ui_mission_choice_prompt"
+            }
+
+            for (i in 0..MAX_BRANCHES) {
+                ImageButton "point{i}" {
+                    param1 = i
+                    enabled = false
+                    onclick_event = "choose"
+                }
+            }
         }
     }
 

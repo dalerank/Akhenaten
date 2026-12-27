@@ -6,24 +6,65 @@ require house_needs
 
 [window(kind=building_info_window)]
 struct InfoWindowHouse : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        p.check_fn = "is_shown"
-        p.help_id = "message_housing_and_desirability"
-        p.add("background", OuterPanel(size = int2(29, 23)))
-        p.add("title", Text(pos = int2(0, 16), size = int2(px(28), px(1)), font = Font.large_black_on_light,
-            align = "center"))
-        p.add("evolve_reason", Text(pos = int2(32, 40), size = int2(px(27), -1), font = Font.normal_black_on_light,
-            rich = true, wrap = px(27), scroll = false))
-        add_stock_rows(p, 95, 100, 120, 124)
-        p.add("tenants_panel", InnerPanel(pos = int2(16, 148), size = int2(27, 10)))
-        p.add("people_icon", Image(pos = int2(34, 154), pack = Pack.general, id = 134, offset = 13))
-        p.add("people_text", Text(pos = int2(64, 164), font = Font.normal_black_on_dark))
-        p.add("tax_info", Text(pos = int2(36, 194), font = Font.normal_black_on_dark))
-        for (id, y in fixed_array("happiness_info", "additional_info"), fixed_array(214, 234)) {
-            p.add(id, Text(pos = int2(36, y), font = Font.normal_black_on_dark, multiline = true, wrap = px(27)))
+    function config(var ui : WindowParams) {
+        ui {
+            check_fn = "is_shown"
+            help_id = "message_housing_and_desirability"
+
+            OuterPanel background { size = (29, 23) }
+
+            Text title {
+                pos = (0, 16)
+                size = (px(28), px(1))
+                font = Font.large_black_on_light
+                align = "center"
+            }
+
+            Text evolve_reason {
+                pos = (32, 40)
+                size = (px(27), -1)
+                font = Font.normal_black_on_light
+                rich = true
+                wrap = px(27)
+                scroll = false
+            }
+
+            add_stock_rows(ui, 95, 100, 120, 124)
+
+            InnerPanel tenants_panel {
+                pos = (16, 148)
+                size = (27, 10)
+            }
+
+            Image people_icon {
+                pos = (34, 154)
+                pack = Pack.general
+                id = 134
+                offset = 13
+            }
+
+            Text people_text {
+                pos = (64, 164)
+                font = Font.normal_black_on_dark
+            }
+
+            Text tax_info {
+                pos = (36, 194)
+                font = Font.normal_black_on_dark
+            }
+
+            for (id, y in fixed_array("happiness_info", "additional_info"), fixed_array(214, 234)) {
+                Text "{id}" {
+                    pos = (36, y)
+                    font = Font.normal_black_on_dark
+                    multiline = true
+                    wrap = px(27)
+                }
+            }
+
+            CloseButton button_close {}
+            HelpButton button_help {}
         }
-        p.add("button_close", CloseButton())
-        p.add("button_help", HelpButton())
     }
 
     function is_shown() : bool {
@@ -96,17 +137,36 @@ function happiness_text(happiness : int) : int {
 
 [window(kind=building_info_window)]
 struct InfoWindowVacantLot : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        p.check_fn = "is_shown"
-        p.help_id = "message_housing_and_desirability"
-        p.add("background", OuterPanel(size = int2(29, 21)))
-        p.add("title", Text(pos = int2(0, 16), text = "$\{128.0\}", size = int2(px(28), px(1)),
-            font = Font.large_black_on_light, align = "center"))
-        p.add("inner_panel", InnerPanel(pos = int2(16, 40), size = int2(27, 13)))
-        p.add("describe", Text(pos = int2(36, 114), font = Font.normal_black_on_dark, multiline = true,
-            wrap = px(25)))
-        p.add("button_close", CloseButton())
-        p.add("button_help", HelpButton())
+    function config(var ui : WindowParams) {
+        ui {
+            check_fn = "is_shown"
+            help_id = "message_housing_and_desirability"
+
+            OuterPanel background { size = (29, 21) }
+
+            Text title {
+                pos = (0, 16)
+                size = (px(28), px(1))
+                text = "$\{128.0\}"
+                font = Font.large_black_on_light
+                align = "center"
+            }
+
+            InnerPanel inner_panel {
+                pos = (16, 40)
+                size = (27, 13)
+            }
+
+            Text describe {
+                pos = (36, 114)
+                font = Font.normal_black_on_dark
+                multiline = true
+                wrap = px(25)
+            }
+
+            CloseButton button_close {}
+            HelpButton button_help {}
+        }
     }
 
     function is_shown() : bool {

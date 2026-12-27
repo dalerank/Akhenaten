@@ -13,16 +13,24 @@ function stages_passed(stage : int; stage_ends : int[]) : int {
 
 [window(kind=building_info_window)]
 struct InfoWindowSphinx : MonumentWindow {
-    function config(var p : WindowParams) {
-        p.add_related(BuildingType.sphinx)
-        self.add_frame(p, 16)
-        self.add_line(p, "warning_text", 56)
-        for (id, y in fixed_array("carpentry_text", "masonry_text"), fixed_array(136, 156)) {
-            p.add(id, Text(pos = int2(32, y), size = int2(px(27), 20), font = Font.normal_black_on_light))
+    function config(var ui : WindowParams) {
+        ui {
+            ui.add_related(BuildingType.sphinx)
+            self.add_frame(ui, 16)
+            self.add_line(ui, "warning_text", 56)
+
+            for (id, y in fixed_array("carpentry_text", "masonry_text"), fixed_array(136, 156)) {
+                Text "{id}" {
+                    pos = (32, y)
+                    size = (px(27), 20)
+                    font = Font.normal_black_on_light
+                }
+            }
+
+            self.add_material(ui, "paint", Resource.paint, int2(32, 136))
+            self.add_material(ui, "clay", Resource.clay, int2(180, 136))
+            self.add_buttons(ui)
         }
-        self.add_material(p, "paint", Resource.paint, int2(32, 136))
-        self.add_material(p, "clay", Resource.clay, int2(180, 136))
-        self.add_buttons(p)
     }
 
     function worker_note(b : Building; worker : FigureType; note : int) : int {
@@ -73,12 +81,12 @@ struct SandstoneWindow : MonumentWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowSunTemple : SandstoneWindow {
-    function config(var p : WindowParams) {
-        p.add_related(BuildingType.sun_temple)
-        self.add_frame(p, 16)
-        self.add_progress(p)
-        self.add_material(p, "sandstone", Resource.sandstone, int2(180, 200))
-        self.add_buttons(p)
+    function config(var ui : WindowParams) {
+        ui.add_related(BuildingType.sun_temple)
+        self.add_frame(ui, 16)
+        self.add_progress(ui)
+        self.add_material(ui, "sandstone", Resource.sandstone, int2(180, 200))
+        self.add_buttons(ui)
     }
 
     function obelisk_note(b : Building; progress : MonumentProgress) : int {
@@ -128,12 +136,12 @@ struct InfoWindowSunTemple : SandstoneWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowMausoleum : SandstoneWindow {
-    function config(var p : WindowParams) {
-        p.add_related(BuildingType.mausoleum)
-        self.add_frame(p, 16, "")
-        self.add_percent(p)
-        self.add_material(p, "sandstone", Resource.sandstone, int2(180, 200))
-        self.add_buttons(p)
+    function config(var ui : WindowParams) {
+        ui.add_related(BuildingType.mausoleum)
+        self.add_frame(ui, 16, "")
+        self.add_percent(ui)
+        self.add_material(ui, "sandstone", Resource.sandstone, int2(180, 200))
+        self.add_buttons(ui)
     }
 
     function first_stone_note(progress : MonumentProgress) : int {
@@ -197,14 +205,14 @@ struct InfoWindowMausoleum : SandstoneWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowCaesareum : MonumentWindow {
-    function config(var p : WindowParams) {
-        p.add_related(BuildingType.caesareum)
-        self.add_frame(p, 18)
+    function config(var ui : WindowParams) {
+        ui.add_related(BuildingType.caesareum)
+        self.add_frame(ui, 18)
         for (id, y in fixed_array("warning_text", "percent_text", "marble_text", "granite_text"),
             fixed_array(56, 136, 160, 204)) {
-            self.add_line(p, id, y)
+            self.add_line(ui, id, y)
         }
-        self.add_buttons(p)
+        self.add_buttons(ui)
     }
 
     function stage_note(stage : int) : int {
@@ -246,13 +254,13 @@ struct InfoWindowCaesareum : MonumentWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowAlexandriaLibrary : MonumentWindow {
-    function config(var p : WindowParams) {
-        p.add_related(BuildingType.alexandria_library)
-        self.add_frame(p, 18)
-        self.add_percent(p)
-        self.add_material(p, "marble", Resource.marble, int2(32, 200), 10)
-        self.add_material(p, "copper", Resource.copper, int2(268, 200), 10)
-        self.add_buttons(p)
+    function config(var ui : WindowParams) {
+        ui.add_related(BuildingType.alexandria_library)
+        self.add_frame(ui, 18)
+        self.add_percent(ui)
+        self.add_material(ui, "marble", Resource.marble, int2(32, 200), 10)
+        self.add_material(ui, "copper", Resource.copper, int2(268, 200), 10)
+        self.add_buttons(ui)
     }
 
     function work_text(b : Building; progress : MonumentProgress) : string {
@@ -289,12 +297,12 @@ struct InfoWindowAlexandriaLibrary : MonumentWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowPharosLighthouse : MonumentWindow {
-    function config(var p : WindowParams) {
-        p.add_related(BuildingType.pharos_lighthouse)
-        self.add_frame(p, 16)
-        self.add_percent(p)
-        self.add_material(p, "marble", Resource.marble, int2(32, 200))
-        self.add_buttons(p)
+    function config(var ui : WindowParams) {
+        ui.add_related(BuildingType.pharos_lighthouse)
+        self.add_frame(ui, 16)
+        self.add_percent(ui)
+        self.add_material(ui, "marble", Resource.marble, int2(32, 200))
+        self.add_buttons(ui)
     }
 
     function work_note(b : Building; progress : MonumentProgress) : int {
@@ -325,16 +333,16 @@ struct InfoWindowPharosLighthouse : MonumentWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowRoyalTomb : MonumentWindow {
-    function config(var p : WindowParams) {
+    function config(var ui : WindowParams) {
         for (tomb in fixed_array(BuildingType.small_royal_tomb, BuildingType.medium_royal_tomb,
             BuildingType.large_royal_tomb, BuildingType.grand_royal_tomb)) {
-            p.add_related(tomb)
+            ui.add_related(tomb)
         }
-        self.add_frame(p, 16)
+        self.add_frame(ui, 16)
         for (id, y in fixed_array("lamps_text", "warning_text", "progress_text"), fixed_array(60, 84, 180)) {
-            self.add_line(p, id, y)
+            self.add_line(ui, id, y)
         }
-        self.add_buttons(p)
+        self.add_buttons(ui)
     }
 
     function work_note(progress : MonumentProgress) : int {

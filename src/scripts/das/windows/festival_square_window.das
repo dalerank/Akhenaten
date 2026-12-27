@@ -6,24 +6,64 @@ require building_info_window
 struct FestivalSquareInfoWindow : BuildingInfoWindow {
     shown_festival : int = -1
 
-    function config(var p : WindowParams) {
-        p.add_related(BuildingType.festival_square)
-        p.add("background", OuterPanel(size = int2(29, 16)))
-        p.add("title", Text(text = "#festival_square_info_title", pos = int2(0, 10), size = int2(px(29), 0),
-            font = Font.large_black_on_light, align = "center"))
-        p.add("warning", Text(pos = int2(32, 36), wrap = px(26), text = "$\{text.1\}",
-            font = Font.normal_black_on_light, multiline = true))
-        p.add("workers_panel", InnerPanel(pos = int2(16, 96), size = int2(27, 7)))
-        p.add("fest_months_last", Text(pos = int2(32, 112), size = int2(px(25), 20),
-            text = "$\{city.months_since_festival\} $\{8.5\} $\{58.15\}", font = Font.normal_white_on_dark,
-            align = "center"))
-        p.add("hold_festival", Button(pos = int2(60, 134), size = int2(px(22), 25),
-            font = Font.normal_white_on_dark, text = "$\{58.16\}"))
-        p.add("planed_festival", Text(pos = int2(102, 134), font = Font.normal_black_on_dark, align = "center"))
-        p.add("festival_advice", Text(pos = int2(36, 164), wrap = 400, font = Font.normal_white_on_dark,
-            multiline = true))
-        p.add("button_help", HelpButton())
-        p.add("button_close", CloseButton())
+    function config(var ui : WindowParams) {
+        ui {
+            ui.add_related(BuildingType.festival_square)
+
+            OuterPanel background { size = (29, 16) }
+
+            Text title {
+                pos = (0, 10)
+                size = (px(29), 0)
+                text = "#festival_square_info_title"
+                font = Font.large_black_on_light
+                align = "center"
+            }
+
+            Text warning {
+                pos = (32, 36)
+                wrap = px(26)
+                text = "$\{text.1\}"
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            InnerPanel workers_panel {
+                pos = (16, 96)
+                size = (27, 7)
+            }
+
+            Text fest_months_last {
+                pos = (32, 112)
+                size = (px(25), 20)
+                text = "$\{city.months_since_festival\} $\{8.5\} $\{58.15\}"
+                font = Font.normal_white_on_dark
+                align = "center"
+            }
+
+            Button hold_festival {
+                pos = (60, 134)
+                size = (px(22), 25)
+                font = Font.normal_white_on_dark
+                text = "$\{58.16\}"
+            }
+
+            Text planed_festival {
+                pos = (102, 134)
+                font = Font.normal_black_on_dark
+                align = "center"
+            }
+
+            Text festival_advice {
+                pos = (36, 164)
+                wrap = 400
+                font = Font.normal_white_on_dark
+                multiline = true
+            }
+
+            HelpButton button_help {}
+            CloseButton button_close {}
+        }
     }
 
     function init(bid : int) {

@@ -9,37 +9,106 @@ let MONTHS = 12
 struct AdvisorReligionWindow : AdvisorWindow {
     shown_festival : int = -1
 
-    function config(var p : WindowParams) {
-        self.add_advisor(p, Advisor.religion, 9, "message_overseer_temples")
-        p.add("title", Text(pos = int2(60, 12), text = loc(59, 0), font = Font.large_black_on_light))
-        p.add("nogods_text", Text(pos = int2(60, 256), text = loc(59, 43), wrap = 520, multiline = true,
-            font = Font.normal_black_on_light))
-        self.caption(p, "temple_header", int2(180, 32), loc(59, 5))
-        self.caption(p, "complex_header", int2(170, 46), loc(59, 2))
-        self.caption(p, "tempe_header", int2(250, 46), loc(59, 1))
-        self.caption(p, "shrine_header", int2(320, 46), loc(28, 150))
-        self.caption(p, "months_header", int2(390, 18), loc(59, 6))
-        self.caption(p, "since_header", int2(400, 32), loc(59, 8))
-        self.caption(p, "fest_header", int2(390, 46), loc(59, 7))
-        self.caption(p, "mood_header", int2(460, 46), loc(59, 3))
-        p.add("inner_panel", InnerPanel(pos = int2(32, 60), size = int2(36, 13)))
-        p.add("gods_list", ScrollableList(pos = int2(38, 66), size = int2(35, 13), view_items = MAX_GODS,
-            buttons_size_y = 40, buttons_margin_x = 0, buttons_margin_y = 0, text_padding_x = 0, text_padding_y = 0,
-            draw_paneling = false, onrender_item = "on_row", onclick_event = "god_click"))
-        p.add("advice_text", Text(pos = int2(60, 273), wrap = 512, font = Font.normal_black_on_light,
-            multiline = true))
-        p.add("fest_inner_panel", InnerPanel(pos = int2(48, 320), size = int2(34, 6)))
-        p.add("fest_icon", Image(pack = Pack.unloaded, id = 21, offset = 15, pos = int2(460, 323)))
-        p.add("fest_months_last", Label(pos = int2(112, 328), font = Font.normal_white_on_dark))
-        p.add("planed_festival", TextCenter(pos = int2(102, 352), font = Font.normal_black_on_dark))
-        p.add("hold_festival_btn", Button(pos = int2(102, 346), size = int2(300, 24), text = loc(58, 16)))
-        p.add("festival_advice", Text(pos = int2(56, 373), wrap = 400, font = Font.normal_white_on_dark,
-            multiline = true))
-        p.add("button_help", HelpButton())
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_advisor(ui, Advisor.religion, 9, "message_overseer_temples")
+
+            Text title {
+                pos = (60, 12)
+                text = loc(59, 0)
+                font = Font.large_black_on_light
+            }
+
+            Text nogods_text {
+                pos = (60, 256)
+                text = loc(59, 43)
+                wrap = 520
+                multiline = true
+                font = Font.normal_black_on_light
+            }
+
+            self.caption(ui, "temple_header", int2(180, 32), loc(59, 5))
+            self.caption(ui, "complex_header", int2(170, 46), loc(59, 2))
+            self.caption(ui, "tempe_header", int2(250, 46), loc(59, 1))
+            self.caption(ui, "shrine_header", int2(320, 46), loc(28, 150))
+            self.caption(ui, "months_header", int2(390, 18), loc(59, 6))
+            self.caption(ui, "since_header", int2(400, 32), loc(59, 8))
+            self.caption(ui, "fest_header", int2(390, 46), loc(59, 7))
+            self.caption(ui, "mood_header", int2(460, 46), loc(59, 3))
+
+            InnerPanel inner_panel {
+                pos = (32, 60)
+                size = (36, 13)
+            }
+
+            ScrollableList gods_list {
+                pos = (38, 66)
+                size = (35, 13)
+                view_items = MAX_GODS
+                buttons_size_y = 40
+                buttons_margin_x = 0
+                buttons_margin_y = 0
+                text_padding_x = 0
+                text_padding_y = 0
+                draw_paneling = false
+                onrender_item = "on_row"
+                onclick_event = "god_click"
+            }
+
+            Text advice_text {
+                pos = (60, 273)
+                wrap = 512
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            InnerPanel fest_inner_panel {
+                pos = (48, 320)
+                size = (34, 6)
+            }
+
+            Image fest_icon {
+                pos = (460, 323)
+                pack = Pack.unloaded
+                id = 21
+                offset = 15
+            }
+
+            Label fest_months_last {
+                pos = (112, 328)
+                font = Font.normal_white_on_dark
+            }
+
+            TextCenter planed_festival {
+                pos = (102, 352)
+                font = Font.normal_black_on_dark
+            }
+
+            Button hold_festival_btn {
+                pos = (102, 346)
+                size = (300, 24)
+                text = loc(58, 16)
+            }
+
+            Text festival_advice {
+                pos = (56, 373)
+                wrap = 400
+                font = Font.normal_white_on_dark
+                multiline = true
+            }
+
+            HelpButton button_help {}
+        }
     }
 
-    function caption(var p : WindowParams; name : string; pos : int2; text : string) {
-        p.add(name, Text(pos = pos, text = text, font = Font.normal_black_on_light))
+    function caption(var ui : WindowParams; name : string; pos : int2; text : string) {
+        ui {
+            Text "{name}" {
+                pos = pos
+                text = text
+                font = Font.normal_black_on_light
+            }
+        }
     }
 
     function init() {

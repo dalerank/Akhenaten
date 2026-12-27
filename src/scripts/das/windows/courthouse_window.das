@@ -4,11 +4,21 @@ require building_info_window
 
 [window(kind=building_info_window)]
 struct InfoWindowCourthouse : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.courthouse)
-        p.add("vaults_hold", Text(pos = int2(44, 54), font = Font.normal_black_on_light))
-        p.add("state", Text(margin = Margin(left = 20, bottom = -80), font = Font.normal_black_on_dark))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            ui.add_related(BuildingType.courthouse)
+
+            Text vaults_hold {
+                pos = (44, 54)
+                font = Font.normal_black_on_light
+            }
+
+            Text state {
+                margin = Margin(left = 20, bottom = -80)
+                font = Font.normal_black_on_dark
+            }
+        }
     }
 
     function init(bid : int) {

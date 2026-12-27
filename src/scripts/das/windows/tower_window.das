@@ -4,12 +4,14 @@ require building_info_window
 
 [window(kind=building_info_window)]
 struct InfoWindowTower : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.first_advisor = Advisor.military
-        p.add_related(BuildingType.mud_tower)
-        p.add_related(BuildingType.brick_tower)
-        p.add_related(BuildingType.tower)
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            first_advisor = Advisor.military
+            ui.add_related(BuildingType.mud_tower)
+            ui.add_related(BuildingType.brick_tower)
+            ui.add_related(BuildingType.tower)
+        }
     }
 
     function init(bid : int) {

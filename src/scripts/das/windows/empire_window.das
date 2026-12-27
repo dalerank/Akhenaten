@@ -27,25 +27,61 @@ struct EmpireWindow : WindowBase {
     pan_from : int2
     pan_travel : int
 
-    function config(var p : WindowParams) {
-        p.add("background", Dummy(size = int2(sw(0), sh(0))))
-        p.add("city_name", Header(size = int2(100, 20), align = "center"))
-        p.add("button_help", HelpButton(onclick_event = "help"))
-        p.add("button_close", CloseButton(onclick_event = "close"))
-        p.add("button_advisor", AdvisorButton(tooltip = loc(68, 41), onclick_event = "advisor"))
-        p.add("button_pause", Button(size = int2(32), ondraw_event = "draw_pause_button", onclick_event = "pause"))
-        p.add("button_open_trade", Button(size = int2(440, 20), onclick_event = "open_trade"))
-        p.add("info_tooltip", Text(size = int2(400, 20), font = Font.normal_black_on_light, align = "center"))
-        self.add_goods(p, "city_sell", 11)
-        self.add_goods(p, "city_buy", 10)
-        self.add_goods(p, "city_want_sell", 5)
-        self.add_goods(p, "city_want_buy", 4)
-        p.add("object_info", Dummy(ondraw_event = "draw_object_info"))
+    function config(var ui : WindowParams) {
+        ui {
+            Dummy background { size = (sw(0), sh(0)) }
+
+            Header city_name {
+                size = (100, 20)
+                align = "center"
+            }
+
+            HelpButton button_help { onclick_event = "help" }
+            CloseButton button_close { onclick_event = "close" }
+
+            AdvisorButton button_advisor {
+                tooltip = loc(68, 41)
+                onclick_event = "advisor"
+            }
+
+            Button button_pause {
+                size = int2(32)
+                ondraw_event = "draw_pause_button"
+                onclick_event = "pause"
+            }
+
+            Button button_open_trade {
+                size = (440, 20)
+                onclick_event = "open_trade"
+            }
+
+            Text info_tooltip {
+                size = (400, 20)
+                font = Font.normal_black_on_light
+                align = "center"
+            }
+
+            self.add_goods(ui, "city_sell", 11)
+            self.add_goods(ui, "city_buy", 10)
+            self.add_goods(ui, "city_want_sell", 5)
+            self.add_goods(ui, "city_want_buy", 4)
+
+            Dummy object_info { ondraw_event = "draw_object_info" }
+        }
     }
 
-    function add_goods(var p : WindowParams; name : string; text_id : int) {
-        p.add("{name}_title", Text(text = loc(47, text_id), font = Font.normal_black_on_light))
-        p.add("{name}_items", Dummy(size = int2(200, 0), ondraw_event = "draw_{name}_items"))
+    function add_goods(var ui : WindowParams; name : string; text_id : int) {
+        ui {
+            Text "{name}_title" {
+                text = loc(47, text_id)
+                font = Font.normal_black_on_light
+            }
+
+            Dummy "{name}_items" {
+                size = (200, 0)
+                ondraw_event = "draw_{name}_items"
+            }
+        }
     }
 
     function init() {
@@ -372,26 +408,63 @@ struct EmpireWindow : WindowBase {
 
 [window(kind=modal_window)]
 struct TradeOpenedWindow : WindowBase {
-    function config(var p : WindowParams) {
-        p.pos = int2(sw(-px(30)) / 2, sh(-px(14)) / 2)
-        p.allow_rmb_goback = true
-        p.draw_underlying = true
-        p.add("background", OuterPanel(size = int2(30, 14)))
-        p.add("title", Header(pos = int2(0, 16), size = int2(px(30), 20), text = loc(142, 0), align = "center"))
-        self.add_line(p, "intro_sea", 56, 1)
-        self.add_line(p, "intro_land", 88, 1)
-        self.add_line(p, "sea_body_extra", 120, 3)
-        p.add("footer", Text(pos = int2(48, 192), text = loc(142, 2), align = "center",
-            font = Font.normal_black_on_light))
-        p.add("button_advisor", ImageButton(pos = int2(12, 184), size = int2(28, 28), pack = Pack.general, id = 106,
-            offset = 12, tooltip = loc(68, 41)))
-        p.add("button_close", ImageButton(pos = int2(442, 188), size = int2(24, 24), pack = Pack.general, id = 134,
-            offset = 4))
+    function config(var ui : WindowParams) {
+        ui {
+            pos = (sw(-px(30)) / 2, sh(-px(14)) / 2)
+            allow_rmb_goback = true
+            draw_underlying = true
+
+            OuterPanel background { size = (30, 14) }
+
+            Header title {
+                pos = (0, 16)
+                size = (px(30), 20)
+                text = loc(142, 0)
+                align = "center"
+            }
+
+            self.add_line(ui, "intro_sea", 56, 1)
+            self.add_line(ui, "intro_land", 88, 1)
+            self.add_line(ui, "sea_body_extra", 120, 3)
+
+            Text footer {
+                pos = (48, 192)
+                text = loc(142, 2)
+                align = "center"
+                font = Font.normal_black_on_light
+            }
+
+            ImageButton button_advisor {
+                pos = (12, 184)
+                size = (28, 28)
+                pack = Pack.general
+                id = 106
+                offset = 12
+                tooltip = loc(68, 41)
+            }
+
+            ImageButton button_close {
+                pos = (442, 188)
+                size = (24, 24)
+                pack = Pack.general
+                id = 134
+                offset = 4
+            }
+        }
     }
 
-    function add_line(var p : WindowParams; name : string; y, text_id : int) {
-        p.add(name, Text(pos = int2(32, y), size = int2(px(26), -1), text = loc(142, text_id), multiline = true,
-            wrap = px(26), font = Font.normal_black_on_light, enabled = false))
+    function add_line(var ui : WindowParams; name : string; y, text_id : int) {
+        ui {
+            Text "{name}" {
+                pos = (32, y)
+                size = (px(26), -1)
+                text = loc(142, text_id)
+                multiline = true
+                wrap = px(26)
+                font = Font.normal_black_on_light
+                enabled = false
+            }
+        }
     }
 
     function init() {

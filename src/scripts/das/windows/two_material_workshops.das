@@ -3,17 +3,48 @@ module two_material_workshops
 require workshop_window
 
 struct TwoMaterialWorkshopWindow : WorkshopWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add("background", OuterPanel(size = int2(29, 18)))
-        p.add("warning_text", Text(pos = int2(32, 110), size = int2(px(27), 60), wrap = px(27),
-            font = Font.normal_black_on_light, multiline = true))
-        p.add("workers_panel", InnerPanel(pos = int2(16, 150), size = int2(27, 4)))
-        p.add("workers_img", Image(pos = int2(40, 162), pack = Pack.general, id = 134, offset = 14))
-        p.add("workers_text", Text(pos = int2(60, 172), font = Font.normal_black_on_dark))
-        p.add("resource_icon_b", ResourceIcon(pos = int2(32, 80), prop = "$\{building.second_material\}"))
-        p.add("resource_stored_b", Text(pos = int2(60, 84), size = int2(px(27), 20),
-            font = Font.normal_black_on_light))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+
+            OuterPanel background { size = (29, 18) }
+
+            Text warning_text {
+                pos = (32, 110)
+                size = (px(27), 60)
+                wrap = px(27)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            InnerPanel workers_panel {
+                pos = (16, 150)
+                size = (27, 4)
+            }
+
+            Image workers_img {
+                pos = (40, 162)
+                pack = Pack.general
+                id = 134
+                offset = 14
+            }
+
+            Text workers_text {
+                pos = (60, 172)
+                font = Font.normal_black_on_dark
+            }
+
+            ResourceIcon resource_icon_b {
+                pos = (32, 80)
+                prop = "$\{building.second_material\}"
+            }
+
+            Text resource_stored_b {
+                pos = (60, 84)
+                size = (px(27), 20)
+                font = Font.normal_black_on_light
+            }
+        }
     }
 
     function show_materials(b : Building; first, second : int) {
@@ -25,9 +56,9 @@ struct TwoMaterialWorkshopWindow : WorkshopWindow {
 
 [window(kind=building_info_window)]
 struct BrickworksInfoWindow : TwoMaterialWorkshopWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.bricks_workshop)
+    function config(var ui : WindowParams) {
+        super.config(ui)
+        ui.add_related(BuildingType.bricks_workshop)
     }
 
     function lacks_material(b : Building) : bool {
@@ -43,9 +74,9 @@ struct BrickworksInfoWindow : TwoMaterialWorkshopWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowLampWorkshop : TwoMaterialWorkshopWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.lamp_workshop)
+    function config(var ui : WindowParams) {
+        super.config(ui)
+        ui.add_related(BuildingType.lamp_workshop)
     }
 
     function status(b : Building) : string {
@@ -70,13 +101,28 @@ struct InfoWindowLampWorkshop : TwoMaterialWorkshopWindow {
 
 [window(kind=building_info_window)]
 struct ArtisansGuildInfoWindow : WorkshopWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.artisans_guild)
-        p.add("resource_stored", Text(pos = int2(60, 60), size = int2(170, 20), font = Font.normal_black_on_light))
-        p.add("resource_icon_b", ResourceIcon(pos = int2(230, 56), prop = "$\{building.second_material\}"))
-        p.add("resource_stored_b", Text(pos = int2(260, 60), size = int2(190, 20),
-            font = Font.normal_black_on_light))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            ui.add_related(BuildingType.artisans_guild)
+
+            Text resource_stored {
+                pos = (60, 60)
+                size = (170, 20)
+                font = Font.normal_black_on_light
+            }
+
+            ResourceIcon resource_icon_b {
+                pos = (230, 56)
+                prop = "$\{building.second_material\}"
+            }
+
+            Text resource_stored_b {
+                pos = (260, 60)
+                size = (190, 20)
+                font = Font.normal_black_on_light
+            }
+        }
     }
 
     function status(b : Building) : string {

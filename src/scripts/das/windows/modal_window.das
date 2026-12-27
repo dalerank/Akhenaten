@@ -3,21 +3,41 @@ module modal_window
 require window_base public
 
 struct ModalWindow : WindowBase {
-    function add_frame(var p : WindowParams; blocks : int2; title : string) {
-        self.place(p, blocks)
-        p.add("background", OuterPanel(size = blocks))
-        p.add("title", Header(pos = int2(0, 16), size = int2(px(blocks.x), 20), text = title, align = "center"))
+    function add_frame(var ui : WindowParams; blocks : int2; title : string) {
+        ui {
+            self.place(ui, blocks)
+
+            OuterPanel background { size = blocks }
+
+            Header title {
+                pos = (0, 16)
+                size = (px(blocks.x), 20)
+                text = title
+                align = "center"
+            }
+        }
     }
 
-    function place(var p : WindowParams; blocks : int2) {
-        p.pos = int2(sw(-px(blocks.x)) / 2, sh(-px(blocks.y)) / 2)
-        p.draw_underlying = true
-        p.allow_rmb_goback = true
+    function place(var ui : WindowParams; blocks : int2) {
+        ui {
+            pos = (sw(-px(blocks.x)) / 2, sh(-px(blocks.y)) / 2)
+            draw_underlying = true
+            allow_rmb_goback = true
+        }
     }
 
-    function add_arrows(var p : WindowParams; name : string; pos : int2; repeat : bool = true) {
-        p.add("arrow_{name}_down", ArrowDown(pos = pos, allow_repeat = repeat))
-        p.add("arrow_{name}_up", ArrowUp(pos = pos + int2(24, 0), allow_repeat = repeat))
+    function add_arrows(var ui : WindowParams; name : string; pos : int2; repeat : bool = true) {
+        ui {
+            ArrowDown "arrow_{name}_down" {
+                pos = pos
+                allow_repeat = repeat
+            }
+
+            ArrowUp "arrow_{name}_up" {
+                pos = pos + int2(24, 0)
+                allow_repeat = repeat
+            }
+        }
     }
 
     function on_help() {

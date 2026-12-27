@@ -6,21 +6,54 @@ let DOT_FRAMES = 30
 
 [window(kind=window)]
 struct ModsWindow : WindowBase {
-    function config(var p : WindowParams) {
-        p.pos = int2(sw(-px(40)) / 2, sh(-px(30)) / 2)
-        p.allow_rmb_goback = true
-        p.add("background_image", Background(pack = Pack.unloaded, id = 9))
-        p.add("background", OuterPanel(size = int2(40, 30)))
-        p.add("title", Header(text = "#mods_window_title", size = int2(px(40), 20), align = "center",
-            margin = Margin(top = 20)))
-        p.add("unpack_scripts", LargeButton(size = int2(156, 25), text = "#mods_window_unpack_scripts",
-            margin = Margin(right = -156, top = 20)))
-        p.add("refresh_mods", LargeButton(size = int2(156, 25), text = "#mods_window_refresh_list",
-            margin = Margin(right = -156, top = 44)))
-        p.add("mods", ScrollableList(pos = int2(16, 75), size = int2(36, 23), view_items = 11,
-            draw_scrollbar_always = true, onrender_item = "draw_mod", ondoubleclick_event = "doubleclick_item"))
-        p.add("bottom_text", Text(text = "#mods_window_hint", font = Font.normal_black_on_light,
-            size = int2(px(40), 20), align = "center", margin = Margin(bottom = -35)))
+    function config(var ui : WindowParams) {
+        ui {
+            pos = (sw(-px(40)) / 2, sh(-px(30)) / 2)
+            allow_rmb_goback = true
+
+            Background background_image {
+                pack = Pack.unloaded
+                id = 9
+            }
+
+            OuterPanel background { size = (40, 30) }
+
+            Header title {
+                margin = Margin(top = 20)
+                size = (px(40), 20)
+                text = "#mods_window_title"
+                align = "center"
+            }
+
+            LargeButton unpack_scripts {
+                margin = Margin(right = -156, top = 20)
+                size = (156, 25)
+                text = "#mods_window_unpack_scripts"
+            }
+
+            LargeButton refresh_mods {
+                margin = Margin(right = -156, top = 44)
+                size = (156, 25)
+                text = "#mods_window_refresh_list"
+            }
+
+            ScrollableList mods {
+                pos = (16, 75)
+                size = (36, 23)
+                view_items = 11
+                draw_scrollbar_always = true
+                onrender_item = "draw_mod"
+                ondoubleclick_event = "doubleclick_item"
+            }
+
+            Text bottom_text {
+                margin = Margin(bottom = -35)
+                size = (px(40), 20)
+                text = "#mods_window_hint"
+                font = Font.normal_black_on_light
+                align = "center"
+            }
+        }
     }
 
     function init() {

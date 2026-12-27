@@ -4,17 +4,39 @@ require building_info_window
 
 [window(kind=building_info_window)]
 struct ShipyardInfoWindow : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.shipwright)
-        p.add("background", OuterPanel(size = int2(29, 18)))
-        p.add("warning_text", Text(pos = int2(28, 40), wrap = px(27), font = Font.normal_black_on_light,
-            multiline = true))
-        self.add_workers_panel(p, int2(16, 150), int2(27, 5), workers_line())
-        p.add("ready_prod", Text(pos = int2(30, 110), size = int2(px(27), 20), font = Font.normal_black_on_light))
-        p.add("resource_icon", ResourceIcon(pos = int2(32, 130), resource = Resource.timber))
-        p.add("resource_stored", Text(pos = int2(60, 130), size = int2(px(27), 20),
-            font = Font.normal_black_on_light))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            ui.add_related(BuildingType.shipwright)
+
+            OuterPanel background { size = (29, 18) }
+
+            Text warning_text {
+                pos = (28, 40)
+                wrap = px(27)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            self.add_workers_panel(ui, int2(16, 150), int2(27, 5), workers_line())
+
+            Text ready_prod {
+                pos = (30, 110)
+                size = (px(27), 20)
+                font = Font.normal_black_on_light
+            }
+
+            ResourceIcon resource_icon {
+                pos = (32, 130)
+                resource = Resource.timber
+            }
+
+            Text resource_stored {
+                pos = (60, 130)
+                size = (px(27), 20)
+                font = Font.normal_black_on_light
+            }
+        }
     }
 
     function work_text(b : Building; timber : int) : int {
@@ -46,13 +68,21 @@ struct ShipyardInfoWindow : BuildingInfoWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowDock : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.dock)
-        p.add_related(BuildingType.dock_up)
-        p.add("background", OuterPanel(size = int2(29, 16)))
-        p.add("orders", Button(margin = Margin(left = 100, bottom = -40), size = int2(270, 25), text = "$\{98.5\}",
-            onclick_event = "open_orders_window"))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            ui.add_related(BuildingType.dock)
+            ui.add_related(BuildingType.dock_up)
+
+            OuterPanel background { size = (29, 16) }
+
+            Button orders {
+                margin = Margin(left = 100, bottom = -40)
+                size = (270, 25)
+                text = "$\{98.5\}"
+                onclick_event = "open_orders_window"
+            }
+        }
     }
 
     function init(bid : int) {
@@ -72,11 +102,22 @@ struct InfoWindowDock : BuildingInfoWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowFishingWharf : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.fishing_wharf)
-        p.add("resource_img", ResourceIcon(pos = int2(32, 186), resource = Resource.fish))
-        p.add("storage_desc", Text(pos = int2(62, 188), size = int2(px(27), 20), font = Font.normal_black_on_light))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            ui.add_related(BuildingType.fishing_wharf)
+
+            ResourceIcon resource_img {
+                pos = (32, 186)
+                resource = Resource.fish
+            }
+
+            Text storage_desc {
+                pos = (62, 188)
+                size = (px(27), 20)
+                font = Font.normal_black_on_light
+            }
+        }
     }
 
     function status(b : Building) : string {

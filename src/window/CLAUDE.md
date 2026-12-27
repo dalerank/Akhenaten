@@ -44,8 +44,21 @@ build menu, festival, gift) has no das struct; the das one wins when both exist.
 ```
 [window(kind=modal_window)]
 struct DifficultyOptionsWindow : ModalWindow {
-    function config(var p : WindowParams) {
-        p.add("btn_gods", Button(pos = int2(238, 102), size = int2(50, 22), onclick_event = "toggle_gods"))
+    function config(var ui : WindowParams) {
+        ui {
+            allow_rmb_goback = true
+
+            InnerPanel choices {
+                pos = (16, 60)
+                size = (22, 8)
+
+                Button btn_gods {
+                    pos = (222, 42)
+                    size = (50, 22)
+                    onclick_event = "toggle_gods"
+                }
+            }
+        }
     }
 
     function init() { ... }
@@ -57,13 +70,16 @@ struct DifficultyOptionsWindow : ModalWindow {
 - The section is the struct name in snake case (`difficulty_options_window`) unless `name=` gives one. `kind` picks the
   C++ class: `modal_window`, `building_info_window`, `advisor_window`, `figure_info_window`, `popup_dialog`, `hud`, …
 - `config` builds the element tree; it runs again when the UI relayouts, so it reads no state that `init` should set.
+  `Type name { field = value }` in the `ui { }` block adds an element, a nested one gets the outer one as its `parent`
+  and a position relative to it. `for`, `if`, `let` and calls work in between; a name made at run time is a string:
+  `Text "line_{i}" { ... }`. An element built by a function is added with `ui.add(name, element)`.
   Element structs and their fields: `elements.das`.
 - `init`, `draw_background`, `draw` and `on_<event>` are called when they exist. An element without `onclick_event`
-  emits its own name (`p.add("dec_tax", ArrowDown(...))` → `on_dec_tax`). `on_event_<name>` hears a game event
+  emits its own name (`ArrowDown dec_tax { ... }` → `on_dec_tax`). `on_event_<name>` hears a game event
   whether the window is open or not. Parameters are taken from the event payload by name.
 - `w.<element>` is an element of the live window: `w.title.text = ...`, `w.btn.enabled = false`.
 - Shared behaviour is inheritance: a parent struct without `[window]` (`BuildingInfoWindow`, `AdvisorWindow`,
-  `ModalWindow`) gives its children the frame, the common buttons and their handlers; `super.config(p)` calls the parent.
+  `ModalWindow`) gives its children the frame, the common buttons and their handlers; `super.config(ui)` calls the parent.
 - Adding a panel under a name that is already there replaces it and drops its children.
 - `"#key"` as a `text` follows a language switch; `loc("#key")` in `config` is resolved once.
 - A das error in a window fails the start of the integral tests (exit code 2).

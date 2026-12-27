@@ -8,23 +8,69 @@ let LOG_LINES = 80
 
 [window(kind=window)]
 struct ReportBugWindow : WindowBase {
-    function config(var p : WindowParams) {
-        p.pos = int2(sw(-px(32)) / 2, sh(-px(20)) / 2)
-        p.allow_rmb_goback = true
-        p.draw_underlying = true
-        p.add("background", OuterPanel(size = int2(32, 20)))
-        p.add("title", Text(pos = int2(0, 14), size = int2(px(32), 22), align = "center",
-            font = Font.large_black_on_light, text = "#report_bug_title"))
-        p.add("lbl_title", Text(pos = int2(16, 44), font = Font.normal_white_on_dark, text = "#report_bug_field_title"))
-        p.add("bug_title", Input(pos = int2(16, 60), size = int2(30, 2), max_length = 120))
-        p.add("lbl_body", Text(pos = int2(16, 95), font = Font.normal_white_on_dark,
-            text = "#report_bug_field_description"))
-        p.add("bug_body", Input(pos = int2(16, 116), size = int2(30, 10), max_length = 2000, multiline = true))
-        p.add("status", Text(margin = Margin(bottom = -67), size = int2(px(32), 22), align = "center",
-            font = Font.normal_white_on_dark))
-        p.add("lb_submit", Label(margin = Margin(centerx = -70, bottom = -35), text = "#report_bug_submit_question"))
-        p.add("btn_submit", OkButton(margin = Margin(centerx = 0, bottom = -40), onclick_event = "submit"))
-        p.add("btn_cancel", CancelButton(margin = Margin(centerx = 50, bottom = -40), onclick_event = "go_back"))
+    function config(var ui : WindowParams) {
+        ui {
+            pos = (sw(-px(32)) / 2, sh(-px(20)) / 2)
+            allow_rmb_goback = true
+            draw_underlying = true
+
+            OuterPanel background { size = (32, 20) }
+
+            Text title {
+                pos = (0, 14)
+                size = (px(32), 22)
+                align = "center"
+                font = Font.large_black_on_light
+                text = "#report_bug_title"
+            }
+
+            Text lbl_title {
+                pos = (16, 44)
+                font = Font.normal_white_on_dark
+                text = "#report_bug_field_title"
+            }
+
+            Input bug_title {
+                pos = (16, 60)
+                size = (30, 2)
+                max_length = 120
+            }
+
+            Text lbl_body {
+                pos = (16, 95)
+                font = Font.normal_white_on_dark
+                text = "#report_bug_field_description"
+            }
+
+            Input bug_body {
+                pos = (16, 116)
+                size = (30, 10)
+                max_length = 2000
+                multiline = true
+            }
+
+            Text status {
+                margin = Margin(bottom = -67)
+                size = (px(32), 22)
+                align = "center"
+                font = Font.normal_white_on_dark
+            }
+
+            Label lb_submit {
+                margin = Margin(centerx = -70, bottom = -35)
+                text = "#report_bug_submit_question"
+            }
+
+            OkButton btn_submit {
+                margin = Margin(centerx = 0, bottom = -40)
+                onclick_event = "submit"
+            }
+
+            CancelButton btn_cancel {
+                margin = Margin(centerx = 50, bottom = -40)
+                onclick_event = "go_back"
+            }
+        }
     }
 
     function on_go_back() {

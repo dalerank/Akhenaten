@@ -15,26 +15,66 @@ struct DisplayOptionsWindow : WindowBase {
     original_resolution : int2
     original_size : int2
 
-    function config(var p : WindowParams) {
-        p.pos = self.centered()
-        p.draw_underlying = true
-        p.defer_relayout = true
-        p.add("background", OuterPanel(size = int2(24, 21)))
-        p.add("title", Header(pos = int2(10, 10), size = int2(px(24), 20), text = "#display_options_title",
-            align = "center"))
-        p.add("btnfullscreen", Button(pos = int2(16, 46), size = int2(224, 20), onclick_event = "toggle_fullscreen"))
-        p.add("videodriver", Text(pos = int2(px(24) / 2 + 60, 50)))
-        p.add("lbl_scale", Text(pos = int2(16, 78), text = "#display_options_ui_scale",
-            font = Font.normal_black_on_light))
-        p.add("arrow_scale_down", ArrowDown(pos = int2(264, 74)))
-        p.add("arrow_scale_up", ArrowUp(pos = int2(288, 74)))
-        p.add("scale_pct", Text(pos = int2(326, 78), font = Font.small_plain))
-        p.add("resolutions", ScrollableList(pos = int2(16, 100), size = int2(20, 12), view_items = 11,
-            draw_scrollbar_always = true, onclick_event = "resolution_selected"))
-        p.add("save_changes", Text(margin = Margin(left = px(24) / 2 - 80, bottom = -35), text = loc(43, 5)))
-        p.add("btnok", OkButton(margin = Margin(left = px(24) / 2 + 10, bottom = -40), onclick_event = "accept"))
-        p.add("btncancel", CancelButton(margin = Margin(left = px(24) / 2 + 60, bottom = -40),
-            onclick_event = "go_back"))
+    function config(var ui : WindowParams) {
+        ui {
+            pos = self.centered()
+            draw_underlying = true
+            defer_relayout = true
+
+            OuterPanel background { size = (24, 21) }
+
+            Header title {
+                pos = (10, 10)
+                size = (px(24), 20)
+                text = "#display_options_title"
+                align = "center"
+            }
+
+            Button btnfullscreen {
+                pos = (16, 46)
+                size = (224, 20)
+                onclick_event = "toggle_fullscreen"
+            }
+
+            Text videodriver { pos = (px(24) / 2 + 60, 50) }
+
+            Text lbl_scale {
+                pos = (16, 78)
+                text = "#display_options_ui_scale"
+                font = Font.normal_black_on_light
+            }
+
+            ArrowDown arrow_scale_down { pos = (264, 74) }
+            ArrowUp arrow_scale_up { pos = (288, 74) }
+
+            Text scale_pct {
+                pos = (326, 78)
+                font = Font.small_plain
+            }
+
+            ScrollableList resolutions {
+                pos = (16, 100)
+                size = (20, 12)
+                view_items = 11
+                draw_scrollbar_always = true
+                onclick_event = "resolution_selected"
+            }
+
+            Text save_changes {
+                margin = Margin(left = px(24) / 2 - 80, bottom = -35)
+                text = loc(43, 5)
+            }
+
+            OkButton btnok {
+                margin = Margin(left = px(24) / 2 + 10, bottom = -40)
+                onclick_event = "accept"
+            }
+
+            CancelButton btncancel {
+                margin = Margin(left = px(24) / 2 + 60, bottom = -40)
+                onclick_event = "go_back"
+            }
+        }
     }
 
     function centered() : int2 {

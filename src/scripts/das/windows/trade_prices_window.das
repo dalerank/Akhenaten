@@ -6,18 +6,41 @@ let FIRST_ROW_ENDS = 18
 
 [window(kind=modal_window)]
 struct TradePricesWindow : ModalWindow {
-    function config(var p : WindowParams) {
-        self.place(p, int2(56, 11))
-        p.add("background", OuterPanel(size = int2(56, 16)))
-        p.add("title", TextCenter(pos = int2(0, 12), size = int2(px(56), 20), text = loc(54, 21),
-            font = Font.large_black_on_light))
-        for (row, y in fixed_array(1, 2), fixed_array(72, 162)) {
-            p.add("buyers_pay{row}", Text(pos = int2(26, y), text = loc(54, 23), font = Font.normal_black_on_light))
-            p.add("sellers_receive{row}", Text(pos = int2(26, y + 20), text = loc(54, 22),
-                font = Font.normal_black_on_light))
+    function config(var ui : WindowParams) {
+        ui {
+            self.place(ui, int2(56, 11))
+
+            OuterPanel background { size = (56, 16) }
+
+            TextCenter title {
+                pos = (0, 12)
+                size = (px(56), 20)
+                text = loc(54, 21)
+                font = Font.large_black_on_light
+            }
+
+            for (row, y in fixed_array(1, 2), fixed_array(72, 162)) {
+                Text "buyers_pay{row}" {
+                    pos = (26, y)
+                    text = loc(54, 23)
+                    font = Font.normal_black_on_light
+                }
+
+                Text "sellers_receive{row}" {
+                    pos = (26, y + 20)
+                    text = loc(54, 22)
+                    font = Font.normal_black_on_light
+                }
+            }
+
+            Label back {
+                margin = Margin(bottom = -35)
+                size = (px(56), 20)
+                align = "center"
+                text = loc(13, 1)
+                font = Font.normal_black_on_light
+            }
         }
-        p.add("back", Label(margin = Margin(bottom = -35), size = int2(px(56), 20), align = "center",
-            text = loc(13, 1), font = Font.normal_black_on_light))
     }
 
     function draw() {

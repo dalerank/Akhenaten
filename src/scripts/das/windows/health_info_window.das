@@ -4,13 +4,15 @@ require building_info_window
 
 [window(kind=building_info_window)]
 struct HealthInfoWindow : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.first_advisor = Advisor.health
-        p.add_related(BuildingType.apothecary)
-        p.add_related(BuildingType.physician)
-        p.add_related(BuildingType.dentist)
-        p.add_related(BuildingType.mortuary)
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            first_advisor = Advisor.health
+            ui.add_related(BuildingType.apothecary)
+            ui.add_related(BuildingType.physician)
+            ui.add_related(BuildingType.dentist)
+            ui.add_related(BuildingType.mortuary)
+        }
     }
 
     function init(bid : int) {

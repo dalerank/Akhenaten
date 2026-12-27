@@ -6,33 +6,73 @@ let TRADE_STEP = 100
 
 [window(kind=window)]
 struct TradeResourceSettingsWindow : ModalWindow {
-    function config(var p : WindowParams) {
-        self.place(p, int2(36, 15))
-        p.add("background", OuterPanel(size = int2(36, 15)))
-        p.add("icon", ResourceIcon(pos = int2(16, 18)))
-        p.add("title", TextCenter(pos = int2(0, 16), size = int2(px(36), -1), font = Font.large_black_on_light))
-        self.add_line(p, "production_state", int2(48, 42), int2(px(8), -1))
-        self.add_line(p, "production_store", int2(48, 62), int2(px(8), -1))
-        self.add_line(p, "could_import", int2(46, 92), int2(px(10), 30))
-        self.add_status(p, "import", 32)
-        self.add_line(p, "could_export", int2(314, 101), int2(px(8), -1))
-        self.add_status(p, "export", px(36) / 2)
-        p.add("toggle_industry", Button(margin = Margin(centerx = -200), pos = int2(-1, 130), size = int2(400, 30)))
-        p.add("stockpile_industry", Button(margin = Margin(centerx = -200), pos = int2(-1, 168),
-            size = int2(400, 50), split = true))
-        p.add("button_close", CloseButton())
-        p.add("button_help", HelpButton())
+    function config(var ui : WindowParams) {
+        ui {
+            self.place(ui, int2(36, 15))
+
+            OuterPanel background { size = (36, 15) }
+            ResourceIcon icon { pos = (16, 18) }
+
+            TextCenter title {
+                pos = (0, 16)
+                size = (px(36), -1)
+                font = Font.large_black_on_light
+            }
+
+            self.add_line(ui, "production_state", int2(48, 42), int2(px(8), -1))
+            self.add_line(ui, "production_store", int2(48, 62), int2(px(8), -1))
+            self.add_line(ui, "could_import", int2(46, 92), int2(px(10), 30))
+            self.add_status(ui, "import", 32)
+            self.add_line(ui, "could_export", int2(314, 101), int2(px(8), -1))
+            self.add_status(ui, "export", px(36) / 2)
+
+            Button toggle_industry {
+                pos = (-1, 130)
+                margin = Margin(centerx = -200)
+                size = (400, 30)
+            }
+
+            Button stockpile_industry {
+                pos = (-1, 168)
+                margin = Margin(centerx = -200)
+                size = (400, 50)
+                split = true
+            }
+
+            CloseButton button_close {}
+            HelpButton button_help {}
+        }
     }
 
-    function add_line(var p : WindowParams; name : string; pos, size : int2) {
-        p.add(name, TextCenter(pos = pos, size = size, font = Font.normal_black_on_light))
+    function add_line(var ui : WindowParams; name : string; pos, size : int2) {
+        ui {
+            TextCenter "{name}" {
+                pos = pos
+                size = size
+                font = Font.normal_black_on_light
+            }
+        }
     }
 
-    function add_status(var p : WindowParams; name : string; x : int) {
+    function add_status(var ui : WindowParams; name : string; x : int) {
         let button = "{name}_status"
-        p.add(button, Button(pos = int2(x, 92), size = int2(px(16), 30), align = "left"))
-        p.add("{name}_dec", ArrowDown(parent = button, pos = int2(px(16) - 51, 3), onclick_event = "trade_less"))
-        p.add("{name}_inc", ArrowUp(parent = button, pos = int2(px(16) - 28, 3), onclick_event = "trade_more"))
+        ui {
+            Button "{button}" {
+                pos = (x, 92)
+                size = (px(16), 30)
+                align = "left"
+
+                ArrowDown "{name}_dec" {
+                    pos = (px(16) - 51, 3)
+                    onclick_event = "trade_less"
+                }
+
+                ArrowUp "{name}_inc" {
+                    pos = (px(16) - 28, 3)
+                    onclick_event = "trade_more"
+                }
+            }
+        }
     }
 
     function init() {

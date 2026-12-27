@@ -4,12 +4,23 @@ require building_info_window
 
 [window(kind=building_info_window)]
 struct InfoWindowHuntingLodge : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.hunting_lodge)
-        p.add("background", OuterPanel(size = int2(29, 20)))
-        p.add("resource", ResourceIcon(pos = int2(10, 10), resource = Resource.gamemeat))
-        p.add("resource_amount", Text(pos = int2(62, 188), font = Font.normal_black_on_light))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            ui.add_related(BuildingType.hunting_lodge)
+
+            OuterPanel background { size = (29, 20) }
+
+            ResourceIcon resource {
+                pos = (10, 10)
+                resource = Resource.gamemeat
+            }
+
+            Text resource_amount {
+                pos = (62, 188)
+                font = Font.normal_black_on_light
+            }
+        }
     }
 
     function init(bid : int) {

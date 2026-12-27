@@ -6,27 +6,76 @@ let ROAMER_RETURNING = 126
 
 [window(kind=building_info_window)]
 struct BazaarInfoWindow : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        p.add_related(BuildingType.bazaar)
-        p.add_related(BuildingType.bazaar_up)
-        p.add("background", OuterPanel(size = int2(29, 17)))
-        p.add("title", Text(text = "#bazaar_info_title", pos = int2(0, 10), size = int2(px(29), 0),
-            font = Font.large_black_on_light, align = "center"))
-        p.add("warning_text", Text(pos = int2(32, 36), wrap = px(27), font = Font.normal_black_on_light,
-            multiline = true))
-        add_stock_rows(p, 85, 90, 110, 114)
-        p.add("workers_panel", InnerPanel(pos = int2(16, 136), size = int2(27, 4)))
-        p.add("workers_img", Image(pack = Pack.general, id = 134, offset = 14, pos = int2(40, 148)))
-        p.add("workers_text", Text(pos = int2(70, 154), text = workers_line(" "), font = Font.normal_black_on_dark,
-            multiline = true, wrap = px(24)))
-        p.add("workers_desc", Text(pos = int2(70, 168), font = Font.normal_black_on_dark))
-        p.add("orders", Button(margin = Margin(left = 100, bottom = -40), size = int2(270, 25), text = "$\{98.5\}"))
-        p.add("show_overlay", Button(margin = Margin(right = -64, bottom = -40), size = int2(23, 23),
-            textfn = "overlay_text"))
-        p.add("mothball", Button(margin = Margin(right = -90, bottom = -40), size = int2(23, 23),
-            textfn = "mothball_text"))
-        p.add("button_help", HelpButton())
-        p.add("button_close", CloseButton())
+    function config(var ui : WindowParams) {
+        ui {
+            ui.add_related(BuildingType.bazaar)
+            ui.add_related(BuildingType.bazaar_up)
+
+            OuterPanel background { size = (29, 17) }
+
+            Text title {
+                pos = (0, 10)
+                size = (px(29), 0)
+                text = "#bazaar_info_title"
+                font = Font.large_black_on_light
+                align = "center"
+            }
+
+            Text warning_text {
+                pos = (32, 36)
+                wrap = px(27)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            add_stock_rows(ui, 85, 90, 110, 114)
+
+            InnerPanel workers_panel {
+                pos = (16, 136)
+                size = (27, 4)
+            }
+
+            Image workers_img {
+                pos = (40, 148)
+                pack = Pack.general
+                id = 134
+                offset = 14
+            }
+
+            Text workers_text {
+                pos = (70, 154)
+                text = workers_line(" ")
+                font = Font.normal_black_on_dark
+                multiline = true
+                wrap = px(24)
+            }
+
+            Text workers_desc {
+                pos = (70, 168)
+                font = Font.normal_black_on_dark
+            }
+
+            Button orders {
+                margin = Margin(left = 100, bottom = -40)
+                size = (270, 25)
+                text = "$\{98.5\}"
+            }
+
+            Button show_overlay {
+                margin = Margin(right = -64, bottom = -40)
+                size = (23, 23)
+                textfn = "overlay_text"
+            }
+
+            Button mothball {
+                margin = Margin(right = -90, bottom = -40)
+                size = (23, 23)
+                textfn = "mothball_text"
+            }
+
+            HelpButton button_help {}
+            CloseButton button_close {}
+        }
     }
 
     function on_orders() {
@@ -94,13 +143,19 @@ function market_goods() : Resource[4] {
     return fixed_array(Resource.pottery, Resource.luxury_goods, Resource.linen, Resource.beer)
 }
 
-function add_stock_rows(var p : WindowParams; food_icon_y, food_text_y, good_icon_y, good_text_y : int) {
-    for (row, icon_y, text_y in fixed_array("food", "good"), fixed_array(food_icon_y, good_icon_y),
-        fixed_array(food_text_y, good_text_y)) {
-        for (slot in 0..4) {
-            let x = 32 + slot * 110
-            p.add("{row}{slot}_icon", ResourceIcon(pos = int2(x, icon_y)))
-            p.add("{row}{slot}_text", Text(pos = int2(x + 32, text_y), font = Font.normal_black_on_light))
+function add_stock_rows(var ui : WindowParams; food_icon_y, food_text_y, good_icon_y, good_text_y : int) {
+    ui {
+        for (row, icon_y, text_y in fixed_array("food", "good"), fixed_array(food_icon_y, good_icon_y),
+            fixed_array(food_text_y, good_text_y)) {
+            for (slot in 0..4) {
+                let x = 32 + slot * 110
+                ResourceIcon "{row}{slot}_icon" { pos = (x, icon_y) }
+
+                Text "{row}{slot}_text" {
+                    pos = (x + 32, text_y)
+                    font = Font.normal_black_on_light
+                }
+            }
         }
     }
 }

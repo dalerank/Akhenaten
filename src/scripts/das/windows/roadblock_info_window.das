@@ -4,17 +4,36 @@ require building_info_window
 
 [window(kind=building_info_window)]
 struct InfoWindowRoadblock : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        p.add_related(BuildingType.roadblock)
-        p.add("background", OuterPanel(size = int2(29, 17)))
-        p.add("title", Text(pos = int2(0, 12), size = int2(px(28), 0), font = Font.large_black_on_light,
-            align = "center"))
-        p.add("warning_text", Text(pos = int2(32, 56), wrap = px(27), font = Font.normal_black_on_light,
-            multiline = true))
-        p.add("orders", Button(margin = Margin(left = 80, bottom = -34), size = int2(304, 20), text = "$\{98.5\}",
-            onclick_event = "open_orders_window"))
-        p.add("button_help", HelpButton())
-        p.add("button_close", CloseButton())
+    function config(var ui : WindowParams) {
+        ui {
+            ui.add_related(BuildingType.roadblock)
+
+            OuterPanel background { size = (29, 17) }
+
+            Text title {
+                pos = (0, 12)
+                size = (px(28), 0)
+                font = Font.large_black_on_light
+                align = "center"
+            }
+
+            Text warning_text {
+                pos = (32, 56)
+                wrap = px(27)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            Button orders {
+                margin = Margin(left = 80, bottom = -34)
+                size = (304, 20)
+                text = "$\{98.5\}"
+                onclick_event = "open_orders_window"
+            }
+
+            HelpButton button_help {}
+            CloseButton button_close {}
+        }
     }
 
     function init(bid : int) {

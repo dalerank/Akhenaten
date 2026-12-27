@@ -10,24 +10,57 @@ let FINANCE_LINE = 550
 struct AdvisorFinancialWindow : AdvisorWindow {
     row : int2
 
-    function config(var p : WindowParams) {
-        self.add_advisor(p, Advisor.financial, 10, "message_overseer_treasury")
-        p.add("title", Header(pos = int2(60, 17), text = loc(60, 0)))
-        p.add("inner_panel", InnerPanel(margin = Margin(left = 64, top = 48), size = int2(34, 5)))
-        p.add("treasury", Text(parent = "inner_panel", margin = Margin(left = 6, top = 10)))
-        p.add("tax_header", Text(parent = "inner_panel", margin = Margin(left = 70, top = 30),
-            text = "#tax_rate_of", font = Font.normal_white_on_dark))
-        p.add("tax_value", Text(parent = "inner_panel", margin = Margin(left = 240, top = 30),
-            font = Font.normal_white_on_dark))
-        p.add("tax_payers", Text(parent = "inner_panel", margin = Margin(left = 10, top = 60),
-            font = Font.normal_white_on_dark))
-        p.add("dec_tax", ArrowDown(parent = "inner_panel", margin = Margin(left = 170, top = 25)))
-        p.add("inc_tax", ArrowUp(parent = "inner_panel", margin = Margin(left = 195, top = 25)))
-        p.add("last_year", Text(pos = int2(270, 128), text = loc(60, 6), font = Font.normal_black_on_light))
-        p.add("this_year", Text(pos = int2(400, 128), text = loc(60, 7), font = Font.normal_black_on_light))
-        p.add("incomes_base", Text(margin = Margin(left = 10, top = 145)))
-        p.add("expenses_base", Text(margin = Margin(left = 10, top = 228)))
-        p.add("button_help", HelpButton())
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_advisor(ui, Advisor.financial, 10, "message_overseer_treasury")
+
+            Header title {
+                pos = (60, 17)
+                text = loc(60, 0)
+            }
+
+            InnerPanel inner_panel {
+                margin = Margin(left = 64, top = 48)
+                size = (34, 5)
+
+                Text treasury { margin = Margin(left = 6, top = 10) }
+
+                Text tax_header {
+                    margin = Margin(left = 70, top = 30)
+                    text = "#tax_rate_of"
+                    font = Font.normal_white_on_dark
+                }
+
+                Text tax_value {
+                    margin = Margin(left = 240, top = 30)
+                    font = Font.normal_white_on_dark
+                }
+
+                Text tax_payers {
+                    margin = Margin(left = 10, top = 60)
+                    font = Font.normal_white_on_dark
+                }
+
+                ArrowDown dec_tax { margin = Margin(left = 170, top = 25) }
+                ArrowUp inc_tax { margin = Margin(left = 195, top = 25) }
+            }
+
+            Text last_year {
+                pos = (270, 128)
+                text = loc(60, 6)
+                font = Font.normal_black_on_light
+            }
+
+            Text this_year {
+                pos = (400, 128)
+                text = loc(60, 7)
+                font = Font.normal_black_on_light
+            }
+
+            Text incomes_base { margin = Margin(left = 10, top = 145) }
+            Text expenses_base { margin = Margin(left = 10, top = 228) }
+            HelpButton button_help {}
+        }
     }
 
     function on_dec_tax() {

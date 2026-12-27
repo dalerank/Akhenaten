@@ -4,12 +4,14 @@ require building_info_window
 
 [window(kind=building_info_window)]
 struct InfoWindowMilacademy : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.first_advisor = Advisor.military
-        p.add_related(BuildingType.military_academy)
-        p.add_related(BuildingType.military_academy_2)
-        p.add_related(BuildingType.military_academy_3)
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            first_advisor = Advisor.military
+            ui.add_related(BuildingType.military_academy)
+            ui.add_related(BuildingType.military_academy_2)
+            ui.add_related(BuildingType.military_academy_3)
+        }
     }
 
     function init(bid : int) {

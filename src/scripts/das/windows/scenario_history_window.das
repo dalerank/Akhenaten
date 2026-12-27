@@ -12,33 +12,65 @@ struct ScenarioHistoryWindow : ScenarioInfoWindow {
     selected : int
     hovered : int = -1
 
-    function config(var p : WindowParams) {
-        self.set_history_art(p)
-        p.add("campaign_hover_thumb", ImageQueue(pos = self.scaled(int2(270, 200)), size = self.scaled(int2(181, 140)),
-            fit = true, upscale = true, pack = Pack.unloaded, id = 28))
-        p.add("tab_individual", self.menu_button(int2(210, 370), 24, 38))
-        p.add("tab_campaigns", self.menu_button(int2(362, 370), 24, 39))
-        p.add("hdr_pharaoh", self.caption(int2(210, 420), 41))
-        p.add("hdr_cleopatra", self.caption(int2(210, 515), 42))
-        for (pos, period in PERIOD_BUTTONS, 0..PERIODS) {
-            var period_button = self.menu_button(pos, 25, period * 4)
-            period_button.param1 = period
-            period_button.onclick_event = "select_period"
-            period_button.onhover_event = "hover_period"
-            period_button.onunhover_event = "unhover_period"
-            p.add("camp_{period}", period_button)
-        }
-        p.add("campaign_hover_subtitle", self.panel_header(208, 22, Font.large_black_on_dark))
-        p.add("campaign_hover_body", self.panel_block(250, 200))
+    function config(var ui : WindowParams) {
+        ui {
+            self.set_history_art(ui)
 
-        p.add("btn_exit", ImageButton(pos = self.slot(int2(215, 590), int2(31, 20)), size = int2(31, 20),
-            pack = Pack.general, id = 90, offset = 8, onclick_event = "exit"))
-        p.add("lbl_exit", self.icon_label(int2(215, 590), int2(31, 20), int2(35, 592), loc(MAP_TEXTS, 217)))
-        p.add("btn_exit_hit", Button(pos = self.scaled(int2(215, 585)), size = self.scaled(int2(110, 30)),
-            hbody = false, border = 0, onclick_event = "exit"))
-        p.add("lbl_play", self.icon_label(int2(780, 585), int2(27), int2(-45, 590), loc(PERIOD_TEXTS, 37)))
-        p.add("btn_play", ImageButton(pos = self.slot(int2(780, 585), int2(27)), size = int2(27), pack = Pack.general,
-            id = 193, offset = 4))
+            ImageQueue campaign_hover_thumb {
+                pos = self.scaled(int2(270, 200))
+                size = self.scaled(int2(181, 140))
+                fit = true
+                upscale = true
+                pack = Pack.unloaded
+                id = 28
+            }
+
+            ui.add("tab_individual", self.menu_button(int2(210, 370), 24, 38))
+            ui.add("tab_campaigns", self.menu_button(int2(362, 370), 24, 39))
+            ui.add("hdr_pharaoh", self.caption(int2(210, 420), 41))
+            ui.add("hdr_cleopatra", self.caption(int2(210, 515), 42))
+
+            for (pos, period in PERIOD_BUTTONS, 0..PERIODS) {
+                var period_button = self.menu_button(pos, 25, period * 4)
+                period_button.param1 = period
+                period_button.onclick_event = "select_period"
+                period_button.onhover_event = "hover_period"
+                period_button.onunhover_event = "unhover_period"
+                ui.add("camp_{period}", period_button)
+            }
+
+            ui.add("campaign_hover_subtitle", self.panel_header(208, 22, Font.large_black_on_dark))
+            ui.add("campaign_hover_body", self.panel_block(250, 200))
+
+            ImageButton btn_exit {
+                pos = self.slot(int2(215, 590), int2(31, 20))
+                size = (31, 20)
+                pack = Pack.general
+                id = 90
+                offset = 8
+                onclick_event = "exit"
+            }
+
+            ui.add("lbl_exit", self.icon_label(int2(215, 590), int2(31, 20), int2(35, 592), loc(MAP_TEXTS, 217)))
+
+            Button btn_exit_hit {
+                pos = self.scaled(int2(215, 585))
+                size = self.scaled(int2(110, 30))
+                hbody = false
+                border = 0
+                onclick_event = "exit"
+            }
+
+            ui.add("lbl_play", self.icon_label(int2(780, 585), int2(27), int2(-45, 590), loc(PERIOD_TEXTS, 37)))
+
+            ImageButton btn_play {
+                pos = self.slot(int2(780, 585), int2(27))
+                size = int2(27)
+                pack = Pack.general
+                id = 193
+                offset = 4
+            }
+        }
     }
 
     function menu_button(pos : int2; height, text_id : int) : LargeButton {

@@ -4,10 +4,18 @@ require building_info_window
 
 [window(kind=building_info_window)]
 struct InfoWindowZoo : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.zoo)
-        p.add("advice", Text(pos = int2(36, 164), wrap = 400, font = Font.normal_black_on_dark, multiline = true))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            ui.add_related(BuildingType.zoo)
+
+            Text advice {
+                pos = (36, 164)
+                wrap = 400
+                font = Font.normal_black_on_dark
+                multiline = true
+            }
+        }
     }
 
     function init(bid : int) {

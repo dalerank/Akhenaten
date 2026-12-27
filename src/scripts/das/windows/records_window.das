@@ -6,18 +6,41 @@ let RECORD_ROWS = 10
 
 [window(kind=window)]
 struct RecordsWindow : WindowBase {
-    function config(var p : WindowParams) {
-        p.pos = int2(sw(-px(40)) / 2, sh(-px(30)) / 2)
-        p.allow_rmb_goback = true
-        p.add("background_image", Background(pack = Pack.unloaded, id = 9))
-        p.add("background", OuterPanel(size = int2(40, 30)))
-        p.add("title", Header(text = loc(296, 0), size = int2(px(40), 20), align = "center", margin = Margin(top = 20)))
-        for (i in range(RECORD_ROWS)) {
-            p.add("record_{i}", Text(pos = int2(16, 70 + 16 * i), size = int2(px(33), 16),
-                font = Font.normal_black_on_light))
+    function config(var ui : WindowParams) {
+        ui {
+            pos = (sw(-px(40)) / 2, sh(-px(30)) / 2)
+            allow_rmb_goback = true
+
+            Background background_image {
+                pack = Pack.unloaded
+                id = 9
+            }
+
+            OuterPanel background { size = (40, 30) }
+
+            Header title {
+                margin = Margin(top = 20)
+                size = (px(40), 20)
+                text = loc(296, 0)
+                align = "center"
+            }
+
+            for (i in range(RECORD_ROWS)) {
+                Text "record_{i}" {
+                    pos = (16, 70 + 16 * i)
+                    size = (px(33), 16)
+                    font = Font.normal_black_on_light
+                }
+            }
+
+            Text bottom_text {
+                margin = Margin(bottom = -35)
+                size = (px(40), 20)
+                text = loc(31, 1)
+                font = Font.normal_black_on_light
+                align = "center"
+            }
         }
-        p.add("bottom_text", Text(text = loc(31, 1), font = Font.normal_black_on_light, size = int2(px(40), 20),
-            align = "center", margin = Margin(bottom = -35)))
     }
 
     function init() {

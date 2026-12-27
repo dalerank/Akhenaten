@@ -33,29 +33,87 @@ struct AdvisorPopulationWindow : AdvisorWindow {
     graph : int
     lines : string[4]
 
-    function config(var p : WindowParams) {
-        self.add_advisor(p, Advisor.population, 5, "message_overseer_granaries")
-        p.add("title", Label(pos = int2(60, 17), font = Font.large_black_on_light))
-        p.add("bgimage", Image(pack = Pack.unloaded, id = 21, offset = 14, pos = int2(56, 60)))
-        p.add("population", Label(pos = int2(450, 25), font = Font.normal_black_on_dark))
-        p.add("housing", TextCenter(pos = int2(545, 315), text = loc("#TR_HEADER_HOUSING"),
-            font = Font.normal_black_on_dark))
-        p.add("housing_button", ImageButton(pos = int2(545, 260), pack = Pack.general, id = 29, composite = true,
-            border = 3, tooltip = loc(68, 106)))
-        self.add_preview(p, "top", "next_graph", 44)
-        self.add_preview(p, "bot", "prev_graph", 144)
-        p.add("big_text", Label(pos = int2(60, 44), font = Font.normal_black_on_dark))
-        p.add("big_graph_tx", Label(pos = int2(65, 65), size = GRAPH_AREA, ondraw_event = "draw_graph"))
-        p.add("info_lines_list", ScrollableList(pos = int2(48, 336), size = int2(34, 5), view_items = 4,
-            buttons_size_y = 18, buttons_margin_x = 0, buttons_margin_y = 4, text_padding_x = 0, text_padding_y = 0,
-            onrender_item = "on_row", onclick_event = "info_line_click"))
-        p.add("button_help", HelpButton())
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_advisor(ui, Advisor.population, 5, "message_overseer_granaries")
+
+            Label title {
+                pos = (60, 17)
+                font = Font.large_black_on_light
+            }
+
+            Image bgimage {
+                pos = (56, 60)
+                pack = Pack.unloaded
+                id = 21
+                offset = 14
+            }
+
+            Label population {
+                pos = (450, 25)
+                font = Font.normal_black_on_dark
+            }
+
+            TextCenter housing {
+                pos = (545, 315)
+                text = loc("#TR_HEADER_HOUSING")
+                font = Font.normal_black_on_dark
+            }
+
+            ImageButton housing_button {
+                pos = (545, 260)
+                pack = Pack.general
+                id = 29
+                composite = true
+                border = 3
+                tooltip = loc(68, 106)
+            }
+
+            self.add_preview(ui, "top", "next_graph", 44)
+            self.add_preview(ui, "bot", "prev_graph", 144)
+
+            Label big_text {
+                pos = (60, 44)
+                font = Font.normal_black_on_dark
+            }
+
+            Label big_graph_tx {
+                pos = (65, 65)
+                size = GRAPH_AREA
+                ondraw_event = "draw_graph"
+            }
+
+            ScrollableList info_lines_list {
+                pos = (48, 336)
+                size = (34, 5)
+                view_items = 4
+                buttons_size_y = 18
+                buttons_margin_x = 0
+                buttons_margin_y = 4
+                text_padding_x = 0
+                text_padding_y = 0
+                onrender_item = "on_row"
+                onclick_event = "info_line_click"
+            }
+
+            HelpButton button_help {}
+        }
     }
 
-    function add_preview(var p : WindowParams; name, button : string; y : int) {
-        p.add("{name}_text", Text(pos = int2(503, y), font = Font.normal_black_on_dark))
-        p.add(button, Button(pos = int2(503, y + 17), size = int2(104, 55), tooltip = loc(68, 106),
-            ondraw_event = "draw_{button}"))
+    function add_preview(var ui : WindowParams; name, button : string; y : int) {
+        ui {
+            Text "{name}_text" {
+                pos = (503, y)
+                font = Font.normal_black_on_dark
+            }
+
+            Button "{button}" {
+                pos = (503, y + 17)
+                size = (104, 55)
+                tooltip = loc(68, 106)
+                ondraw_event = "draw_{button}"
+            }
+        }
     }
 
     function init() {
@@ -266,34 +324,88 @@ let DEMANDED_GOODS = fixed_array(
 
 [window(kind=advisor_window)]
 struct AdvisorHousingWindow : AdvisorWindow {
-    function config(var p : WindowParams) {
-        self.add_advisor(p, Advisor.housing, 5, "message_housing_and_desirability")
-        p.add("title", Label(pos = int2(60, 12), text = "#TR_ADVISOR_ADVISOR_HEADER_HOUSING",
-            font = Font.large_black_on_light))
-        p.add("total_population", Label(pos = int2(450, 25), font = Font.normal_black_on_light))
-        p.add("inner_panel", InnerPanel(pos = int2(65, 70), size = int2(28, 13)))
-        p.add("housing_graph", Label(pos = int2(75, 75), size = GRAPH_AREA, ondraw_event = "draw_graph"))
-        p.add("graphs_caption", TextCenter(pos = int2(545, 315), text = "#TR_ADVISOR_BUTTON_GRAPHS",
-            font = Font.normal_black_on_light))
-        p.add("graphs_btn", ImageButton(pos = int2(545, 260), pack = Pack.general, id = 29, composite = true,
-            border = 3, tooltip = loc(68, 106)))
-        self.add_total(p, "stat_total", "TOTAL_NUM_HOUSES", 354)
-        self.add_total(p, "stat_avail", "AVAILABLE_HOUSING_CAPACITY", 377)
-        self.add_total(p, "stat_cap", "TOTAL_HOUSING_CAPACITY", 400)
-        for (demanded, i in DEMANDED_GOODS, count()) {
-            let y = 331 + 23 * i
-            p.add("goods_demanding_{i}_icon", ResourceIcon(pos = int2(34, y - 3), resource = demanded.good))
-            p.add("goods_demanding_{i}_text", Label(pos = int2(60, y), font = Font.normal_black_on_light,
-                text = "#TR_ADVISOR_RESIDENCES_DEMANDING_{demanded.text}"))
-            p.add("goods_demanding_{i}_value", Label(pos = int2(320, y), font = Font.normal_black_on_light))
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_advisor(ui, Advisor.housing, 5, "message_housing_and_desirability")
+
+            Label title {
+                pos = (60, 12)
+                text = "#TR_ADVISOR_ADVISOR_HEADER_HOUSING"
+                font = Font.large_black_on_light
+            }
+
+            Label total_population {
+                pos = (450, 25)
+                font = Font.normal_black_on_light
+            }
+
+            InnerPanel inner_panel {
+                pos = (65, 70)
+                size = (28, 13)
+            }
+
+            Label housing_graph {
+                pos = (75, 75)
+                size = GRAPH_AREA
+                ondraw_event = "draw_graph"
+            }
+
+            TextCenter graphs_caption {
+                pos = (545, 315)
+                text = "#TR_ADVISOR_BUTTON_GRAPHS"
+                font = Font.normal_black_on_light
+            }
+
+            ImageButton graphs_btn {
+                pos = (545, 260)
+                pack = Pack.general
+                id = 29
+                composite = true
+                border = 3
+                tooltip = loc(68, 106)
+            }
+
+            self.add_total(ui, "stat_total", "TOTAL_NUM_HOUSES", 354)
+            self.add_total(ui, "stat_avail", "AVAILABLE_HOUSING_CAPACITY", 377)
+            self.add_total(ui, "stat_cap", "TOTAL_HOUSING_CAPACITY", 400)
+
+            for (demanded, i in DEMANDED_GOODS, count()) {
+                let y = 331 + 23 * i
+
+                ResourceIcon "goods_demanding_{i}_icon" {
+                    pos = (34, y - 3)
+                    resource = demanded.good
+                }
+
+                Label "goods_demanding_{i}_text" {
+                    pos = (60, y)
+                    font = Font.normal_black_on_light
+                    text = "#TR_ADVISOR_RESIDENCES_DEMANDING_{demanded.text}"
+                }
+
+                Label "goods_demanding_{i}_value" {
+                    pos = (320, y)
+                    font = Font.normal_black_on_light
+                }
+            }
+
+            HelpButton button_help {}
         }
-        p.add("button_help", HelpButton())
     }
 
-    function add_total(var p : WindowParams; name, text : string; y : int) {
-        p.add("{name}_label", Label(pos = int2(370, y), text = "#TR_ADVISOR_{text}",
-            font = Font.normal_black_on_dark))
-        p.add("{name}_value", Label(pos = int2(550, y), font = Font.normal_white_on_dark))
+    function add_total(var ui : WindowParams; name, text : string; y : int) {
+        ui {
+            Label "{name}_label" {
+                pos = (370, y)
+                text = "#TR_ADVISOR_{text}"
+                font = Font.normal_black_on_dark
+            }
+
+            Label "{name}_value" {
+                pos = (550, y)
+                font = Font.normal_white_on_dark
+            }
+        }
     }
 
     function init() {

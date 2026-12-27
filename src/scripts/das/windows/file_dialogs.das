@@ -48,21 +48,57 @@ struct FileDialog : WindowBase {
     flash_start : int
     flash_title : int
 
-    function add_dialog(var p : WindowParams; folder, extension : string) {
-        p.pos = int2(sw(-px(24)) / 2, sh(-px(21)) / 2)
-        p.draw_underlying = true
-        p.add("background", OuterPanel(size = int2(24, 21)))
-        p.add("title", Text(pos = int2(0, 14), size = int2(px(24), 22), align = "center",
-            font = Font.large_black_on_light))
-        p.add("filename", Input(pos = int2(16, 44), size = int2(20, 2), max_length = 63,
-            oninput_event = "filename_input", onaccept_event = "ok"))
-        p.add("files", ScrollableList(pos = int2(16, 76), size = int2(20, 13), view_items = 12,
-            use_file_finder = true, files_dir = folder, file_ext = extension, draw_scrollbar_always = true,
-            onclick_event = "select_file", ondoubleclick_event = "double_click_file"))
-        p.add("hint", Text(margin = Margin(centerx = -80, bottom = -35), align = "center",
-            font = Font.normal_black_on_light, text = loc(TEXT_GROUP, 5)))
-        p.add("btn_ok", OkButton(margin = Margin(centerx = 0, bottom = -40), onclick_event = "ok"))
-        p.add("btn_cancel", CancelButton(margin = Margin(centerx = 50, bottom = -40), onclick_event = "go_back"))
+    function add_dialog(var ui : WindowParams; folder, extension : string) {
+        ui {
+            pos = (sw(-px(24)) / 2, sh(-px(21)) / 2)
+            draw_underlying = true
+
+            OuterPanel background { size = (24, 21) }
+
+            Text title {
+                pos = (0, 14)
+                size = (px(24), 22)
+                align = "center"
+                font = Font.large_black_on_light
+            }
+
+            Input filename {
+                pos = (16, 44)
+                size = (20, 2)
+                max_length = 63
+                oninput_event = "filename_input"
+                onaccept_event = "ok"
+            }
+
+            ScrollableList files {
+                pos = (16, 76)
+                size = (20, 13)
+                view_items = 12
+                use_file_finder = true
+                files_dir = folder
+                file_ext = extension
+                draw_scrollbar_always = true
+                onclick_event = "select_file"
+                ondoubleclick_event = "double_click_file"
+            }
+
+            Text hint {
+                margin = Margin(centerx = -80, bottom = -35)
+                align = "center"
+                font = Font.normal_black_on_light
+                text = loc(TEXT_GROUP, 5)
+            }
+
+            OkButton btn_ok {
+                margin = Margin(centerx = 0, bottom = -40)
+                onclick_event = "ok"
+            }
+
+            CancelButton btn_cancel {
+                margin = Margin(centerx = 50, bottom = -40)
+                onclick_event = "go_back"
+            }
+        }
     }
 
     function plain_name(name : string) : string {
@@ -165,8 +201,8 @@ struct LoadDialog : FileDialog {
 
 [window(kind=window)]
 struct FileDialogSave : FileDialog {
-    function config(var p : WindowParams) {
-        self.add_dialog(p, "Save/", "svx")
+    function config(var ui : WindowParams) {
+        self.add_dialog(ui, "Save/", "svx")
     }
 
     function plain_name(name : string) : string {
@@ -200,9 +236,11 @@ struct FileDialogSave : FileDialog {
 
 [window(kind=window)]
 struct FileDialogLoad : LoadDialog {
-    function config(var p : WindowParams) {
-        self.add_dialog(p, "Save/", "folders")
-        p.allow_rmb_goback = true
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_dialog(ui, "Save/", "folders")
+            allow_rmb_goback = true
+        }
     }
 
     function plain_name(name : string) : string {
@@ -248,9 +286,11 @@ struct FileDialogLoad : LoadDialog {
 
 [window(kind=window)]
 struct FileDialogDelete : FileDialog {
-    function config(var p : WindowParams) {
-        self.add_dialog(p, "Save/", "folders")
-        p.allow_rmb_goback = true
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_dialog(ui, "Save/", "folders")
+            allow_rmb_goback = true
+        }
     }
 
     function plain_name(name : string) : string {
@@ -300,9 +340,11 @@ struct FileDialogDelete : FileDialog {
 
 [window(kind=window)]
 struct FileDialogLoadScenario : LoadDialog {
-    function config(var p : WindowParams) {
-        self.add_dialog(p, "Maps/", "map")
-        p.allow_rmb_goback = true
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_dialog(ui, "Maps/", "map")
+            allow_rmb_goback = true
+        }
     }
 
     function plain_name(name : string) : string {
@@ -338,8 +380,8 @@ struct FileDialogLoadScenario : LoadDialog {
 
 [window(kind=window)]
 struct FileDialogSaveScenario : FileDialog {
-    function config(var p : WindowParams) {
-        self.add_dialog(p, "Maps/", "map")
+    function config(var ui : WindowParams) {
+        self.add_dialog(ui, "Maps/", "map")
     }
 
     function plain_name(name : string) : string {

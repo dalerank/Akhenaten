@@ -10,15 +10,32 @@ let BEGIN_FAMILY_HISTORY = 7
 
 [window(kind=window, name=window_dinasty_menu)]
 struct DynastyMenu : WindowBase {
-    function config(var p : WindowParams) {
-        p.pos = int2(sw(-px(24)) / 2, sh(-px(21)) / 2)
-        p.allow_rmb_goback = true
-        p.add("background_image", Background(pack = Pack.unloaded, id = 31))
-        p.add("background", OuterPanel(size = int2(24, 19)))
-        p.add("title", TextCenter(pos = int2(0, 20), size = int2(px(24), 20), font = Font.large_black_on_light))
-        for (name, text_id, i in BUTTONS, BUTTON_TEXTS, count()) {
-            p.add("btn{name}", Button(margin = Margin(centerx = -135, top = 80 + 40 * i), size = int2(270, 25),
-                text = loc(293, text_id), onclick_event = name))
+    function config(var ui : WindowParams) {
+        ui {
+            pos = (sw(-px(24)) / 2, sh(-px(21)) / 2)
+            allow_rmb_goback = true
+
+            Background background_image {
+                pack = Pack.unloaded
+                id = 31
+            }
+
+            OuterPanel background { size = (24, 19) }
+
+            TextCenter title {
+                pos = (0, 20)
+                size = (px(24), 20)
+                font = Font.large_black_on_light
+            }
+
+            for (name, text_id, i in BUTTONS, BUTTON_TEXTS, count()) {
+                Button "btn{name}" {
+                    margin = Margin(centerx = -135, top = 80 + 40 * i)
+                    size = (270, 25)
+                    text = loc(293, text_id)
+                    onclick_event = name
+                }
+            }
         }
     }
 

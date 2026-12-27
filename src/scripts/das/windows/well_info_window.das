@@ -4,12 +4,27 @@ require building_info_window
 
 [window(kind=building_info_window)]
 struct WellInfoWindow : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        p.add_related(BuildingType.well)
-        p.add("background", OuterPanel(size = int2(29, 14)))
-        p.add("title", Text(pos = int2(0, 12), size = int2(px(28), 20), font = Font.large_black_on_light,
-            align = "center", text = "$\{loc.well_info_title\}"))
-        p.add("text", Text(pos = int2(32, 56), wrap = px(27), font = Font.normal_black_on_light, multiline = true))
+    function config(var ui : WindowParams) {
+        ui {
+            ui.add_related(BuildingType.well)
+
+            OuterPanel background { size = (29, 14) }
+
+            Text title {
+                pos = (0, 12)
+                size = (px(28), 20)
+                font = Font.large_black_on_light
+                align = "center"
+                text = "$\{loc.well_info_title\}"
+            }
+
+            Text text {
+                pos = (32, 56)
+                wrap = px(27)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+        }
     }
 
     function init(bid : int) {

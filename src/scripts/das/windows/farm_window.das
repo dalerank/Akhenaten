@@ -5,28 +5,53 @@ require floods_text
 
 [window(kind=building_info_window)]
 struct InfoWindowFarm : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        for (farm in fixed_array(BuildingType.grain_farm, BuildingType.grain_meadow_farm, BuildingType.lettuce_farm,
-            BuildingType.lettuce_meadow_farm, BuildingType.chickpeas_farm, BuildingType.chickpeas_meadow_farm,
-            BuildingType.pomegranates_farm, BuildingType.pomegranates_meadow_farm, BuildingType.barley_farm,
-            BuildingType.barley_meadow_farm, BuildingType.flax_farm, BuildingType.flax_meadow_farm,
-            BuildingType.henna_farm, BuildingType.henna_meadow_farm, BuildingType.figs_farm,
-            BuildingType.figs_meadow_farm)) {
-            p.add_related(farm)
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+
+            for (farm in fixed_array(BuildingType.grain_farm, BuildingType.grain_meadow_farm, BuildingType.lettuce_farm,
+                BuildingType.lettuce_meadow_farm, BuildingType.chickpeas_farm, BuildingType.chickpeas_meadow_farm,
+                BuildingType.pomegranates_farm, BuildingType.pomegranates_meadow_farm, BuildingType.barley_farm,
+                BuildingType.barley_meadow_farm, BuildingType.flax_farm, BuildingType.flax_meadow_farm,
+                BuildingType.henna_farm, BuildingType.henna_meadow_farm, BuildingType.figs_farm,
+                BuildingType.figs_meadow_farm)) {
+                ui.add_related(farm)
+            }
+
+            OuterPanel background { size = (29, 19) }
+
+            ResourceIcon resource {
+                pos = (10, 10)
+                prop = "$\{building.output_resource\}"
+            }
+
+            Text progress_desc {
+                pos = (32, 40)
+                font = Font.normal_black_on_light
+            }
+
+            self.add_note(ui, "labor_status", 66, 26)
+
+            Text flood_info {
+                pos = (32, 186)
+                font = Font.normal_black_on_light
+            }
+
+            self.add_note(ui, "farm_state", 206, 27)
+            self.add_note(ui, "farm_desc", 226, 26)
+            self.add_note(ui, "basin_info", 246, 26)
         }
-        p.add("background", OuterPanel(size = int2(29, 19)))
-        p.add("resource", ResourceIcon(pos = int2(10, 10), prop = "$\{building.output_resource\}"))
-        p.add("progress_desc", Text(pos = int2(32, 40), font = Font.normal_black_on_light))
-        self.add_note(p, "labor_status", 66, 26)
-        p.add("flood_info", Text(pos = int2(32, 186), font = Font.normal_black_on_light))
-        self.add_note(p, "farm_state", 206, 27)
-        self.add_note(p, "farm_desc", 226, 26)
-        self.add_note(p, "basin_info", 246, 26)
     }
 
-    function add_note(var p : WindowParams; id : string; y, width : int) {
-        p.add(id, Text(pos = int2(32, y), font = Font.normal_black_on_light, wrap = px(width), multiline = true))
+    function add_note(var ui : WindowParams; id : string; y, width : int) {
+        ui {
+            Text "{id}" {
+                pos = (32, y)
+                font = Font.normal_black_on_light
+                wrap = px(width)
+                multiline = true
+            }
+        }
     }
 
     function labor_note(b : Building) : string {

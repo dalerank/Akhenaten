@@ -8,23 +8,48 @@ let GOD_PORTRAITS = 16
 
 [window(kind=window)]
 struct HoldFestivalWindow : ModalWindow {
-    function config(var p : WindowParams) {
-        p.help_id = "message_overseer_temples"
-        self.place(p, int2(34, 20))
-        p.add("background", OuterPanel(size = int2(34, 20)))
-        p.add("title", TextCenter(pos = int2(0, 20), size = int2(px(34), -1), font = Font.large_black_on_light))
-        for (god in 0..GODS) {
-            p.add("god{god}", ImageButton(pos = int2(100 * god + 30, 66), pack = Pack.unloaded, id = 21,
-                offset = GOD_PORTRAITS + god, offset_pressed = 5, offset_focused = 5, offset_disabled = 0, border = 1,
-                param1 = god, onclick_event = "choose_god"))
+    function config(var ui : WindowParams) {
+        ui {
+            help_id = "message_overseer_temples"
+            self.place(ui, int2(34, 20))
+
+            OuterPanel background { size = (34, 20) }
+
+            TextCenter title {
+                pos = (0, 20)
+                size = (px(34), -1)
+                font = Font.large_black_on_light
+            }
+
+            for (god in 0..GODS) {
+                ImageButton "god{god}" {
+                    pos = (100 * god + 30, 66)
+                    pack = Pack.unloaded
+                    id = 21
+                    offset = GOD_PORTRAITS + god
+                    offset_pressed = 5
+                    offset_focused = 5
+                    offset_disabled = 0
+                    border = 1
+                    param1 = god
+                    onclick_event = "choose_god"
+                }
+            }
+
+            ui.add("small_festival", self.size_button(FestivalType.small, -140))
+            ui.add("middle_festival", self.size_button(FestivalType.large, -110))
+            ui.add("large_festival", self.size_button(FestivalType.grand, -80))
+
+            OkButton button_ok { margin = Margin(centerx = 20, bottom = -40) }
+            CancelButton button_cancel { margin = Margin(centerx = 70, bottom = -40) }
+
+            Text festival_type {
+                margin = Margin(centerx = -115, bottom = -35)
+                size = (544, -1)
+            }
+
+            HelpButton button_help {}
         }
-        p.add("small_festival", self.size_button(FestivalType.small, -140))
-        p.add("middle_festival", self.size_button(FestivalType.large, -110))
-        p.add("large_festival", self.size_button(FestivalType.grand, -80))
-        p.add("button_ok", OkButton(margin = Margin(centerx = 20, bottom = -40)))
-        p.add("button_cancel", CancelButton(margin = Margin(centerx = 70, bottom = -40)))
-        p.add("festival_type", Text(margin = Margin(centerx = -115, bottom = -35), size = int2(544, -1)))
-        p.add("button_help", HelpButton())
     }
 
     function size_button(size : FestivalType; bottom : int) : Button {

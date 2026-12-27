@@ -15,9 +15,12 @@ struct DropMenu : ModalWindow {
     item_clicked : bool
     headers : array<int2>
 
-    function config(var p : WindowParams) {
-        p.allow_rmb_goback = true
-        p.add("background", Dummy(size = int2(sw(0), sh(0))))
+    function config(var ui : WindowParams) {
+        ui {
+            allow_rmb_goback = true
+
+            Dummy background { size = (sw(0), sh(0)) }
+        }
     }
 
     function section() : string {

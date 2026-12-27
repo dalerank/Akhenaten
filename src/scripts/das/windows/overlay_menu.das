@@ -104,11 +104,14 @@ struct OverlayMenu : WindowBase {
     opened : int = NO_GROUP
     focused_at : int
 
-    function config(var p : WindowParams) {
-        p.pos = int2(sw(-355), 40)
-        p.allow_rmb_goback = true
-        p.sim_time_runs = true
-        p.add("background", Dummy(size = int2(155, 200)))
+    function config(var ui : WindowParams) {
+        ui {
+            pos = (sw(-355), 40)
+            allow_rmb_goback = true
+            sim_time_runs = true
+
+            Dummy background { size = (155, 200) }
+        }
     }
 
     function init() {

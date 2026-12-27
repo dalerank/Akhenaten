@@ -9,8 +9,10 @@ let TIME_TEXTS = 6
 
 [window(kind=hud, name=window_city)]
 struct WindowCity : WindowBase {
-    function config(var p : WindowParams) {
-        p.add("background", Dummy())
+    function config(var ui : WindowParams) {
+        ui {
+            Dummy background {}
+        }
     }
 
     function on_draw_foreground() {

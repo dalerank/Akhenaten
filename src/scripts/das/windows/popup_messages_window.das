@@ -9,20 +9,51 @@ let MESSAGES_OPTION = "gameopt_popup_messages"
 struct PopupMessagesWindow : ModalWindow {
     pending : int
 
-    function config(var p : WindowParams) {
-        self.place(p, int2(24, 22))
-        p.add("background", OuterPanel(size = int2(24, 22)))
-        p.add("title", Header(pos = int2(0, 12), size = int2(px(24), 20), text = loc(310, 0), align = "center"))
-        p.add("subtitle", Text(pos = int2(16, 40), size = int2(px(22), 20), text = loc(310, 1),
-            font = Font.normal_black_on_light, align = "center"))
-        for (i in range(CATEGORIES)) {
-            p.add("cat_{i}", Button(pos = int2(48, 70 + 22 * i), size = int2(288, 22), text = loc(310, 2 + i),
-                hbody = false, border = 0, param1 = i, onclick_event = "toggle"))
+    function config(var ui : WindowParams) {
+        ui {
+            self.place(ui, int2(24, 22))
+
+            OuterPanel background { size = (24, 22) }
+
+            Header title {
+                pos = (0, 12)
+                size = (px(24), 20)
+                text = loc(310, 0)
+                align = "center"
+            }
+
+            Text subtitle {
+                pos = (16, 40)
+                size = (px(22), 20)
+                text = loc(310, 1)
+                font = Font.normal_black_on_light
+                align = "center"
+            }
+
+            for (i in range(CATEGORIES)) {
+                Button "cat_{i}" {
+                    pos = (48, 70 + 22 * i)
+                    size = (288, 22)
+                    text = loc(310, 2 + i)
+                    hbody = false
+                    border = 0
+                    param1 = i
+                    onclick_event = "toggle"
+                }
+            }
+
+            Button btnok {
+                margin = Margin(left = px(24) / 2 - 60, bottom = -36)
+                size = (100, 25)
+                text = loc(310, 14)
+            }
+
+            Button btncancel {
+                margin = Margin(left = px(24) / 2 + 20, bottom = -36)
+                size = (100, 25)
+                text = loc(310, 15)
+            }
         }
-        p.add("btnok", Button(margin = Margin(left = px(24) / 2 - 60, bottom = -36), size = int2(100, 25),
-            text = loc(310, 14)))
-        p.add("btncancel", Button(margin = Margin(left = px(24) / 2 + 20, bottom = -36), size = int2(100, 25),
-            text = loc(310, 15)))
     }
 
     function init() {

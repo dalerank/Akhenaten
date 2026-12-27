@@ -17,17 +17,28 @@ struct ScenarioInfoWindow : WindowBase {
     art_scale : double
     goals_top : int
 
-    function set_art(var p : WindowParams; scale : double) {
+    function set_art(var ui : WindowParams; scale : double) {
         art_scale = scale
-        p.pos = int2(int(floor(double(sw(0) - int(double(ART_SIZE.x) * scale)) / 2.0lf)),
-            int(floor(double(sh(0) - int(double(ART_SIZE.y) * scale)) / 2.0lf)))
-        p.allow_rmb_goback = true
-        p.add("background", Dummy(size = self.scaled(int2(64, 48))))
+        ui {
+            pos = (
+                int(floor(double(sw(0) - int(double(ART_SIZE.x) * scale)) / 2.0lf)),
+                int(floor(double(sh(0) - int(double(ART_SIZE.y) * scale)) / 2.0lf))
+            )
+            allow_rmb_goback = true
+
+            Dummy background { size = self.scaled(int2(64, 48)) }
+        }
     }
 
-    function set_history_art(var p : WindowParams) {
-        self.set_art(p, max(double(sw(0)) / double(ART_SIZE.x), double(sh(0)) / double(ART_SIZE.y)))
-        p.add("img_background", Background(pack = Pack.unloaded, id = 33))
+    function set_history_art(var ui : WindowParams) {
+        ui {
+            self.set_art(ui, max(double(sw(0)) / double(ART_SIZE.x), double(sh(0)) / double(ART_SIZE.y)))
+
+            Background img_background {
+                pack = Pack.unloaded
+                id = 33
+            }
+        }
     }
 
     function scaled_px(value : int) : int {
@@ -68,34 +79,46 @@ struct ScenarioInfoWindow : WindowBase {
             wrap = self.scaled_px(PANEL_WRAP), font = Font.normal_black_on_dark, multiline = true, clip_area = true)
     }
 
-    function add_map(var p : WindowParams; minimap_pos, minimap_size : int2; list : ScrollableList) {
-        p.add("scenario_minimap", Dummy(pos = self.scaled(minimap_pos), size = self.scaled(minimap_size),
-            ondraw_event = "draw_minimap"))
-        var files = list
-        files.pos = self.scaled(int2(210, 360))
-        files.size = self.scaled(int2(16, 15))
-        files.view_items = int(14.0lf * art_scale)
-        files.scrollbar_margin_x = 10
-        files.onclick_event = "click_item"
-        p.add("scenario_map_list", files)
-        p.add("btn_start", ImageButton(pos = self.slot(int2(780, 582), int2(27)), size = int2(27),
-            pack = Pack.general, id = 193, offset = 4))
+    function add_map(var ui : WindowParams; minimap_pos, minimap_size : int2; list : ScrollableList) {
+        ui {
+            Dummy scenario_minimap {
+                pos = self.scaled(minimap_pos)
+                size = self.scaled(minimap_size)
+                ondraw_event = "draw_minimap"
+            }
+
+            var files = list
+            files.pos = self.scaled(int2(210, 360))
+            files.size = self.scaled(int2(16, 15))
+            files.view_items = int(14.0lf * art_scale)
+            files.scrollbar_margin_x = 10
+            files.onclick_event = "click_item"
+            ui.add("scenario_map_list", files)
+
+            ImageButton btn_start {
+                pos = self.slot(int2(780, 582), int2(27))
+                size = int2(27)
+                pack = Pack.general
+                id = 193
+                offset = 4
+            }
+        }
     }
 
-    function add_info(var p : WindowParams; top, goals : int) {
+    function add_info(var ui : WindowParams; top, goals : int) {
         goals_top = goals
         let plain = Font.normal_black_on_dark
         let header = Font.normal_white_on_dark
-        p.add("info_hdr_mission", self.panel_header(top, 17, header, loc(MAP_TEXTS, 10)))
-        p.add("info_line_climate", self.panel_line(top + 20, 17, plain))
-        p.add("info_line_mapsize", self.panel_line(top + 40, 17, plain))
-        p.add("info_line_invasion", self.panel_line(top + 60, 17, plain))
-        p.add("info_line_start_region", self.panel_line(top + 80, 17, plain))
-        p.add("info_hdr_goals", self.panel_header(goals, 17, header, loc(MAP_TEXTS, 127)))
-        p.add("info_goals_body", self.panel_block(goals + 27, 130))
-        p.add("info_time_limit", self.panel_line(goals + 107, 17, Font.normal_yellow))
-        p.add("info_hdr_monuments", self.panel_header(goals + 100, 17, header, loc(41, 48)))
-        p.add("info_monuments_body", self.panel_block(goals + 117, 51))
+        ui.add("info_hdr_mission", self.panel_header(top, 17, header, loc(MAP_TEXTS, 10)))
+        ui.add("info_line_climate", self.panel_line(top + 20, 17, plain))
+        ui.add("info_line_mapsize", self.panel_line(top + 40, 17, plain))
+        ui.add("info_line_invasion", self.panel_line(top + 60, 17, plain))
+        ui.add("info_line_start_region", self.panel_line(top + 80, 17, plain))
+        ui.add("info_hdr_goals", self.panel_header(goals, 17, header, loc(MAP_TEXTS, 127)))
+        ui.add("info_goals_body", self.panel_block(goals + 27, 130))
+        ui.add("info_time_limit", self.panel_line(goals + 107, 17, Font.normal_yellow))
+        ui.add("info_hdr_monuments", self.panel_header(goals + 100, 17, header, loc(41, 48)))
+        ui.add("info_monuments_body", self.panel_block(goals + 117, 51))
     }
 
     function show_map() {

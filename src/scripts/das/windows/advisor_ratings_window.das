@@ -56,21 +56,58 @@ function kingdom_rating_reason() : int {
 
 [window(kind=advisor_window)]
 struct AdvisorRatingsWindow : AdvisorWindow {
-    function config(var p : WindowParams) {
-        self.add_advisor(p, Advisor.ratings, 3, "message_overseer_ratings")
-        p.add("background_image", Image(pack = Pack.unloaded, id = 2, pos = int2(60, 38)))
-        for (column, i in RATING_COLUMNS, count()) {
-            p.add("rating_{column.name}", Button(pos = int2(column.x, 276), size = int2(120, 60), align = "xcenter",
-                text = loc(53, column.header), tooltip = loc(68, 104 + i), onclick_event = "select_{column.name}",
-                ondraw_event = "draw_{column.name}"))
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_advisor(ui, Advisor.ratings, 3, "message_overseer_ratings")
+
+            Image background_image {
+                pos = (60, 38)
+                pack = Pack.unloaded
+                id = 2
+            }
+
+            for (column, i in RATING_COLUMNS, count()) {
+                Button "rating_{column.name}" {
+                    pos = (column.x, 276)
+                    size = (120, 60)
+                    align = "xcenter"
+                    text = loc(53, column.header)
+                    tooltip = loc(68, 104 + i)
+                    onclick_event = "select_{column.name}"
+                    ondraw_event = "draw_{column.name}"
+                }
+            }
+
+            InnerPanel inner_panel {
+                pos = (40, 340)
+                size = (35, 5)
+            }
+
+            Text advice_header {
+                pos = (68, 344)
+                font = Font.normal_white_on_dark
+            }
+
+            Text advice_text {
+                pos = (68, 368)
+                wrap = 520
+                font = Font.normal_white_on_dark
+                multiline = true
+            }
+
+            Label header_label {
+                pos = (60, 17)
+                text = loc(53, 0)
+                font = Font.large_black_on_light
+            }
+
+            Label population_label {
+                pos = (300, 20)
+                font = Font.normal_black_on_light
+            }
+
+            HelpButton button_help {}
         }
-        p.add("inner_panel", InnerPanel(pos = int2(40, 340), size = int2(35, 5)))
-        p.add("advice_header", Text(pos = int2(68, 344), font = Font.normal_white_on_dark))
-        p.add("advice_text", Text(pos = int2(68, 368), wrap = 520, font = Font.normal_white_on_dark,
-            multiline = true))
-        p.add("header_label", Label(pos = int2(60, 17), text = loc(53, 0), font = Font.large_black_on_light))
-        p.add("population_label", Label(pos = int2(300, 20), font = Font.normal_black_on_light))
-        p.add("button_help", HelpButton())
     }
 
     function init() {

@@ -4,24 +4,72 @@ require advisor_window
 
 [window(kind=advisor_window)]
 struct AdvisorMonumentsWindow : AdvisorWindow {
-    function config(var p : WindowParams) {
-        self.add_advisor(p, Advisor.monuments, 12, "message_overseer_monuments")
-        p.add("title", Text(pos = int2(60, 12), text = loc(4, 13), font = Font.large_black_on_light))
-        p.add("rating_line", Label(pos = int2(60, 42), font = Font.normal_black_on_light))
-        self.add_rows(p, "monuments", 60, "monument_row", "click_monument")
-        p.add("no_monuments", Label(pos = int2(120, 110), text = loc(53, 69)))
-        p.add("burial_title", Text(pos = int2(60, 200), text = loc(199, 10), font = Font.normal_black_on_light))
-        p.add("burial_hint", Label(pos = int2(60, 218), text = loc(199, 3), font = Font.normal_black_on_light))
-        self.add_rows(p, "burial", 238, "burial_row", "click_burial")
-        p.add("no_burial", Label(pos = int2(100, 280), text = loc(199, 12)))
-        p.add("button_help", HelpButton())
+    function config(var ui : WindowParams) {
+        ui {
+            self.add_advisor(ui, Advisor.monuments, 12, "message_overseer_monuments")
+
+            Text title {
+                pos = (60, 12)
+                text = loc(4, 13)
+                font = Font.large_black_on_light
+            }
+
+            Label rating_line {
+                pos = (60, 42)
+                font = Font.normal_black_on_light
+            }
+
+            self.add_rows(ui, "monuments", 60, "monument_row", "click_monument")
+
+            Label no_monuments {
+                pos = (120, 110)
+                text = loc(53, 69)
+            }
+
+            Text burial_title {
+                pos = (60, 200)
+                text = loc(199, 10)
+                font = Font.normal_black_on_light
+            }
+
+            Label burial_hint {
+                pos = (60, 218)
+                text = loc(199, 3)
+                font = Font.normal_black_on_light
+            }
+
+            self.add_rows(ui, "burial", 238, "burial_row", "click_burial")
+
+            Label no_burial {
+                pos = (100, 280)
+                text = loc(199, 12)
+            }
+
+            HelpButton button_help {}
+        }
     }
 
-    function add_rows(var p : WindowParams; name : string; y : int; onrender, onclick : string) {
-        p.add("{name}_panel", InnerPanel(pos = int2(32, y), size = int2(36, 8)))
-        p.add("{name}_list", ScrollableList(pos = int2(38, y + 6), size = int2(35, 7), view_items = 3,
-            buttons_size_y = 40, buttons_margin_x = 0, buttons_margin_y = 0, text_padding_x = 0, text_padding_y = 0,
-            draw_paneling = false, onrender_item = onrender, onclick_event = onclick))
+    function add_rows(var ui : WindowParams; name : string; y : int; onrender, onclick : string) {
+        ui {
+            InnerPanel "{name}_panel" {
+                pos = (32, y)
+                size = (36, 8)
+            }
+
+            ScrollableList "{name}_list" {
+                pos = (38, y + 6)
+                size = (35, 7)
+                view_items = 3
+                buttons_size_y = 40
+                buttons_margin_x = 0
+                buttons_margin_y = 0
+                text_padding_x = 0
+                text_padding_y = 0
+                draw_paneling = false
+                onrender_item = onrender
+                onclick_event = onclick
+            }
+        }
     }
 
     function init() {
@@ -118,21 +166,66 @@ function monument_progress(monument : Building) : string {
 struct BurialDispatchWindow : ModalWindow {
     amount : int
 
-    function config(var p : WindowParams) {
-        self.place(p, int2(28, 12))
-        p.add("background_image", Background(pack = Pack.unloaded, id = 11))
-        p.add("background", OuterPanel(size = int2(28, 12)))
-        p.add("resource_icon", ResourceIcon(pos = int2(16, 16), resource = Resource.none))
-        p.add("title", TextCenter(pos = int2(48, 16), size = int2(px(28) - 64, 20), text = loc(199, 4),
-            font = Font.large_black_on_light))
-        p.add("amounts_panel", InnerPanel(pos = int2(32, 56), size = int2(24, 4)))
-        p.add("btn_all", Button(parent = "amounts_panel", pos = int2(16, 12), size = int2(80, 24), text = loc(199, 5),
-            font = Font.normal_white_on_dark))
-        p.add("hint_label", Text(pos = int2(48, 100), text = loc(199, 3), font = Font.normal_white_on_dark))
-        self.add_arrows(p, "amount", int2(160, 96))
-        p.add("amount_value", Label(pos = int2(220, 100), textfn = "amount_text"))
-        p.add("btn_dispatch", Button(pos = int2(48, 140), size = int2(160, 24), text = loc(199, 6)))
-        p.add("btn_cancel", Button(pos = int2(240, 140), size = int2(160, 24), text = loc(199, 7)))
+    function config(var ui : WindowParams) {
+        ui {
+            self.place(ui, int2(28, 12))
+
+            Background background_image {
+                pack = Pack.unloaded
+                id = 11
+            }
+
+            OuterPanel background { size = (28, 12) }
+
+            ResourceIcon resource_icon {
+                pos = (16, 16)
+                resource = Resource.none
+            }
+
+            TextCenter title {
+                pos = (48, 16)
+                size = (px(28) - 64, 20)
+                text = loc(199, 4)
+                font = Font.large_black_on_light
+            }
+
+            InnerPanel amounts_panel {
+                pos = (32, 56)
+                size = (24, 4)
+
+                Button btn_all {
+                    pos = (16, 12)
+                    size = (80, 24)
+                    text = loc(199, 5)
+                    font = Font.normal_white_on_dark
+                }
+            }
+
+            Text hint_label {
+                pos = (48, 100)
+                text = loc(199, 3)
+                font = Font.normal_white_on_dark
+            }
+
+            self.add_arrows(ui, "amount", int2(160, 96))
+
+            Label amount_value {
+                pos = (220, 100)
+                textfn = "amount_text"
+            }
+
+            Button btn_dispatch {
+                pos = (48, 140)
+                size = (160, 24)
+                text = loc(199, 6)
+            }
+
+            Button btn_cancel {
+                pos = (240, 140)
+                size = (160, 24)
+                text = loc(199, 7)
+            }
+        }
     }
 
     function init() {

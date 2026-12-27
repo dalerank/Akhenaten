@@ -4,17 +4,40 @@ require building_info_window
 
 [window(kind=building_info_window)]
 struct InfoWindowBurningRuin : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        p.add_related(BuildingType.burning_ruin)
-        p.add("background", OuterPanel(size = int2(29, 18)))
-        p.add("title", Text(pos = int2(0, 16), text = "$\{111.0\}", size = int2(px(29), 20),
-            font = Font.large_black_on_light, align = "center"))
-        p.add("warning_text", Text(pos = int2(0, 46), size = int2(px(29), 20), wrap = px(29), align = "center",
-            font = Font.normal_black_on_light))
-        p.add("subtitle", Text(pos = int2(32, 66), text = "$\{111.1\}", size = int2(px(27), -1), wrap = px(27),
-            font = Font.normal_black_on_light, multiline = true))
-        p.add("button_help", HelpButton())
-        p.add("button_close", CloseButton())
+    function config(var ui : WindowParams) {
+        ui {
+            ui.add_related(BuildingType.burning_ruin)
+
+            OuterPanel background { size = (29, 18) }
+
+            Text title {
+                pos = (0, 16)
+                size = (px(29), 20)
+                text = "$\{111.0\}"
+                font = Font.large_black_on_light
+                align = "center"
+            }
+
+            Text warning_text {
+                pos = (0, 46)
+                size = (px(29), 20)
+                wrap = px(29)
+                align = "center"
+                font = Font.normal_black_on_light
+            }
+
+            Text subtitle {
+                pos = (32, 66)
+                size = (px(27), -1)
+                text = "$\{111.1\}"
+                wrap = px(27)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            HelpButton button_help {}
+            CloseButton button_close {}
+        }
     }
 
     function init(bid : int) {

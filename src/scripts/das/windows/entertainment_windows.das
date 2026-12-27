@@ -8,10 +8,18 @@ function shows_count(group, count : int) : string {
 
 [window(kind=building_info_window)]
 struct InfoWindowSenetHouse : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.senet_house)
-        p.add("advice", Text(pos = int2(36, 164), wrap = 400, font = Font.normal_black_on_dark, multiline = true))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            ui.add_related(BuildingType.senet_house)
+
+            Text advice {
+                pos = (36, 164)
+                wrap = 400
+                font = Font.normal_black_on_dark
+                multiline = true
+            }
+        }
     }
 
     function init(bid : int) {
@@ -33,13 +41,22 @@ struct InfoWindowSenetHouse : BuildingInfoWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowBooth : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.booth)
-        p.add("background", OuterPanel(size = int2(29, 16)))
-        self.add_workers_panel(p, int2(16, 110), int2(27, 6), workers_line(" "))
-        p.add("play_text", Text(pos = int2(32, 162), font = Font.normal_black_on_dark, multiline = true,
-            wrap = px(24)))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            ui.add_related(BuildingType.booth)
+
+            OuterPanel background { size = (29, 16) }
+
+            self.add_workers_panel(ui, int2(16, 110), int2(27, 6), workers_line(" "))
+
+            Text play_text {
+                pos = (32, 162)
+                font = Font.normal_black_on_dark
+                multiline = true
+                wrap = px(24)
+            }
+        }
     }
 
     function init(bid : int) {
@@ -60,24 +77,68 @@ struct InfoWindowBooth : BuildingInfoWindow {
 
 [window(kind=building_info_window)]
 struct InfoWindowBandstand : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        super.config(p)
-        p.add_related(BuildingType.bandstand)
-        p.add("background", OuterPanel(size = int2(29, 20)))
-        p.add("title", Text(pos = int2(0, 16), text = "$\{building.name\}", size = int2(px(28), px(1)),
-            font = Font.large_black_on_light, align = "center"))
-        p.add("warning_text", Text(pos = int2(20, 46), text = "$\{text.1\}", wrap = px(27),
-            font = Font.normal_black_on_light, multiline = true))
-        p.add("inner_panel", InnerPanel(pos = int2(16, 116), size = int2(27, 8)))
-        p.add("play_text", Text(pos = int2(32, 162), font = Font.normal_black_on_dark, multiline = true,
-            wrap = px(24)))
-        p.add("play2_text", Text(pos = int2(32, 182), font = Font.normal_black_on_dark, multiline = true,
-            wrap = px(24)))
-        p.add("workers_img", Image(pack = Pack.general, id = 134, offset = 14, pos = int2(40, 122)))
-        p.add("workers_text", Text(pos = int2(70, 130), font = Font.normal_black_on_dark,
-            text = workers_line(" ")))
-        p.add("workers_desc", Text(pos = int2(70, 142), font = Font.normal_black_on_dark, multiline = true,
-            wrap = px(24)))
+    function config(var ui : WindowParams) {
+        ui {
+            super.config(ui)
+            ui.add_related(BuildingType.bandstand)
+
+            OuterPanel background { size = (29, 20) }
+
+            Text title {
+                pos = (0, 16)
+                size = (px(28), px(1))
+                text = "$\{building.name\}"
+                font = Font.large_black_on_light
+                align = "center"
+            }
+
+            Text warning_text {
+                pos = (20, 46)
+                text = "$\{text.1\}"
+                wrap = px(27)
+                font = Font.normal_black_on_light
+                multiline = true
+            }
+
+            InnerPanel inner_panel {
+                pos = (16, 116)
+                size = (27, 8)
+            }
+
+            Text play_text {
+                pos = (32, 162)
+                font = Font.normal_black_on_dark
+                multiline = true
+                wrap = px(24)
+            }
+
+            Text play2_text {
+                pos = (32, 182)
+                font = Font.normal_black_on_dark
+                multiline = true
+                wrap = px(24)
+            }
+
+            Image workers_img {
+                pos = (40, 122)
+                pack = Pack.general
+                id = 134
+                offset = 14
+            }
+
+            Text workers_text {
+                pos = (70, 130)
+                font = Font.normal_black_on_dark
+                text = workers_line(" ")
+            }
+
+            Text workers_desc {
+                pos = (70, 142)
+                font = Font.normal_black_on_dark
+                multiline = true
+                wrap = px(24)
+            }
+        }
     }
 
     function init(bid : int) {

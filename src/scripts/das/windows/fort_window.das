@@ -4,36 +4,81 @@ require building_info_window
 
 [window(kind=building_info_window)]
 struct InfoWindowFort : BuildingInfoWindow {
-    function config(var p : WindowParams) {
-        p.add_related(BuildingType.fort_infantry)
-        p.add_related(BuildingType.fort_archers)
-        p.add_related(BuildingType.fort_charioteers)
-        p.add_related(BuildingType.fort_ground)
-        p.add("background", OuterPanel(size = int2(34, 18)))
-        p.add("title", Text(pos = int2(0, 16), size = int2(px(31), 20), font = Font.large_black_on_light,
-            align = "center"))
-        p.add("batalion_icon", Image(pack = Pack.general, id = 127, pos = int2(30, 30)))
-        p.add("flag_img", Image(pack = Pack.general, id = 126, pos = int2(30, 50)))
-        p.add("morale_img", Image(pack = Pack.general, id = 54, pos = int2(30, 70)))
-        self.add_row(p, "soldiers_lb", "soldiers_num", 23, 60)
-        self.add_row(p, "health_lb", "health_num", 24, 80)
-        p.add("training_lb", self.caption(25, 100))
-        p.add("experience_img", Image(path = "pharaoh_general/paneling_00537", pos = int2(265, 96)))
-        p.add("training_num", Text(pos = int2(300, 100), font = Font.normal_black_on_light))
-        self.add_row(p, "morale_lb", "morale_num", 36, 120)
-        p.add("describe", Text(pos = int2(32, 160), font = Font.normal_black_on_light, multiline = true,
-            wrap = px(28)))
-        p.add("button_help", HelpButton())
-        p.add("button_close", CloseButton())
+    function config(var ui : WindowParams) {
+        ui {
+            ui.add_related(BuildingType.fort_infantry)
+            ui.add_related(BuildingType.fort_archers)
+            ui.add_related(BuildingType.fort_charioteers)
+            ui.add_related(BuildingType.fort_ground)
+
+            OuterPanel background { size = (34, 18) }
+
+            Text title {
+                pos = (0, 16)
+                size = (px(31), 20)
+                font = Font.large_black_on_light
+                align = "center"
+            }
+
+            Image batalion_icon {
+                pos = (30, 30)
+                pack = Pack.general
+                id = 127
+            }
+
+            Image flag_img {
+                pos = (30, 50)
+                pack = Pack.general
+                id = 126
+            }
+
+            Image morale_img {
+                pos = (30, 70)
+                pack = Pack.general
+                id = 54
+            }
+
+            self.add_row(ui, "soldiers_lb", "soldiers_num", 23, 60)
+            self.add_row(ui, "health_lb", "health_num", 24, 80)
+            ui.add("training_lb", self.caption(25, 100))
+
+            Image experience_img {
+                pos = (265, 96)
+                path = "pharaoh_general/paneling_00537"
+            }
+
+            Text training_num {
+                pos = (300, 100)
+                font = Font.normal_black_on_light
+            }
+
+            self.add_row(ui, "morale_lb", "morale_num", 36, 120)
+
+            Text describe {
+                pos = (32, 160)
+                font = Font.normal_black_on_light
+                multiline = true
+                wrap = px(28)
+            }
+
+            HelpButton button_help {}
+            CloseButton button_close {}
+        }
     }
 
     function caption(text_id, y : int) : Text {
         return Text(pos = int2(100, y), text = "$\{138.{text_id}\}", font = Font.normal_black_on_light)
     }
 
-    function add_row(var p : WindowParams; caption_id, value_id : string; text_id, y : int) {
-        p.add(caption_id, self.caption(text_id, y))
-        p.add(value_id, Text(pos = int2(290, y), font = Font.normal_black_on_light))
+    function add_row(var ui : WindowParams; caption_id, value_id : string; text_id, y : int) {
+        ui {
+            ui.add(caption_id, self.caption(text_id, y))
+
+            Text "{value_id}" {
+                pos = (290, y)
+                font = Font.normal_black_on_light
+            }
+        }
     }
 
     function init(bid : int) {

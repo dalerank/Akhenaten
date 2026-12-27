@@ -284,10 +284,13 @@ ACTION_214_TRANSPORT_SHIP_SAILING</code></pre>
           <div class="details-body">
             <p>Layout inherits <code>BuildingInfoWindow</code> through <code>MilitaryWharfInfoWindow</code>, shared with the warship wharf; first advisor is <code>ADVISOR_MILITARY</code>.</p>
             <pre><code><span class="kw">struct</span> MilitaryWharfInfoWindow : BuildingInfoWindow {
-    <span class="kw">function</span> config(<span class="kw">var</span> p : WindowParams) {
-        <span class="kw">super</span>.config(p)
-        p.first_advisor = Advisor.military
-        p.add(<span class="str">"background"</span>, OuterPanel(size = int2(<span class="num">29</span>, <span class="num">16</span>)))
+    <span class="kw">function</span> config(<span class="kw">var</span> ui : WindowParams) {
+        ui {
+            <span class="kw">super</span>.config(ui)
+            first_advisor = Advisor.military
+
+            OuterPanel background { size = (<span class="num">29</span>, <span class="num">16</span>) }
+        }
     }
 
     <span class="cmt">// lang group meta_text_id (174) entry 1, or #building_no_road_access</span>
@@ -300,9 +303,9 @@ ACTION_214_TRANSPORT_SHIP_SAILING</code></pre>
 
 [<span class="kw">window</span>(kind=building_info_window)]
 <span class="kw">struct</span> TransportWharfInfoWindow : MilitaryWharfInfoWindow {
-    <span class="kw">function</span> config(<span class="kw">var</span> p : WindowParams) {
-        <span class="kw">super</span>.config(p)
-        p.add_related(BuildingType.transport_wharf)
+    <span class="kw">function</span> config(<span class="kw">var</span> ui : WindowParams) {
+        <span class="kw">super</span>.config(ui)
+        ui.add_related(BuildingType.transport_wharf)
     }
 }</code></pre>
           </div>

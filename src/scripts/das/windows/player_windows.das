@@ -39,20 +39,59 @@ function is_missing_loc(text : string) : bool {
 
 [window(kind=window)]
 struct WindowNewCareer : WindowBase {
-    function config(var p : WindowParams) {
-        p.pos = int2(sw(-px(24)) / 2, sh(-px(22)) / 2)
-        p.allow_rmb_goback = true
-        p.add("background_image", Background(pack = Pack.unloaded, id = 31))
-        p.add("background", OuterPanel(size = int2(24, 22)))
-        p.add("title", TextCenter(pos = int2(0, 12), size = int2(px(24), 20), font = Font.large_black_on_light,
-            text = loc(31, 0)))
-        p.add("player_name", Input(margin = Margin(left = 32, top = 48), size = int2(20, 2), onaccept_event = "ok"))
-        p.add("names_title", Text(pos = int2(32, 84), text = loc(13, 8), font = Font.normal_black_on_light))
-        p.add("name_list", ScrollableList(margin = Margin(left = 16, top = 104), size = int2(20, 12), view_items = 11,
-            draw_scrollbar_always = true, onclick_event = "pick_name", ondoubleclick_event = "pick_name_ok"))
-        p.add("btn_back", Button(margin = Margin(left = 31, top = 312), size = int2(px(9), 26), text = loc(12, 0)))
-        p.add("btn_ok", Button(margin = Margin(centerx = 16, top = 312), size = int2(px(9), 26), text = loc(13, 5),
-            onclick_event = "ok"))
+    function config(var ui : WindowParams) {
+        ui {
+            pos = (sw(-px(24)) / 2, sh(-px(22)) / 2)
+            allow_rmb_goback = true
+
+            Background background_image {
+                pack = Pack.unloaded
+                id = 31
+            }
+
+            OuterPanel background { size = (24, 22) }
+
+            TextCenter title {
+                pos = (0, 12)
+                size = (px(24), 20)
+                font = Font.large_black_on_light
+                text = loc(31, 0)
+            }
+
+            Input player_name {
+                margin = Margin(left = 32, top = 48)
+                size = (20, 2)
+                onaccept_event = "ok"
+            }
+
+            Text names_title {
+                pos = (32, 84)
+                text = loc(13, 8)
+                font = Font.normal_black_on_light
+            }
+
+            ScrollableList name_list {
+                margin = Margin(left = 16, top = 104)
+                size = (20, 12)
+                view_items = 11
+                draw_scrollbar_always = true
+                onclick_event = "pick_name"
+                ondoubleclick_event = "pick_name_ok"
+            }
+
+            Button btn_back {
+                margin = Margin(left = 31, top = 312)
+                size = (px(9), 26)
+                text = loc(12, 0)
+            }
+
+            Button btn_ok {
+                margin = Margin(centerx = 16, top = 312)
+                size = (px(9), 26)
+                text = loc(13, 5)
+                onclick_event = "ok"
+            }
+        }
     }
 
     function init() {
@@ -104,24 +143,52 @@ struct WindowNewCareer : WindowBase {
 struct WindowPlayerSelection : WindowBase {
     need_refresh : bool
 
-    function config(var p : WindowParams) {
-        p.pos = int2(sw(-px(24)) / 2, sh(-px(21)) / 2)
-        p.allow_rmb_goback = true
-        p.add("background_image", Background(pack = Pack.unloaded, id = 29))
-        p.add("background", OuterPanel(size = int2(24, 21)))
-        p.add("title", TextCenter(pos = int2(0, 16), size = int2(px(24), 20), font = Font.large_black_on_light,
-            text = loc(292, 3)))
-        p.add("player_list", ScrollableList(margin = Margin(left = 16, top = 52), size = int2(20, 13),
-            files_dir = "Save/", file_ext = "folders", use_file_finder = true, view_items = 12,
-            draw_scrollbar_always = true, onclick_event = "click_item", ondoubleclick_event = "doubleclick_item"))
-        self.add_button(p, "btn_new", int2(16, 266), 126, 0)
-        self.add_button(p, "btn_delete", int2(146, 266), 126, 1)
-        self.add_button(p, "btn_proceed", int2(278, 266), 86, 2)
-        self.add_button(p, "btn_back", int2(64, 296), 256, 4)
+    function config(var ui : WindowParams) {
+        ui {
+            pos = (sw(-px(24)) / 2, sh(-px(21)) / 2)
+            allow_rmb_goback = true
+
+            Background background_image {
+                pack = Pack.unloaded
+                id = 29
+            }
+
+            OuterPanel background { size = (24, 21) }
+
+            TextCenter title {
+                pos = (0, 16)
+                size = (px(24), 20)
+                font = Font.large_black_on_light
+                text = loc(292, 3)
+            }
+
+            ScrollableList player_list {
+                margin = Margin(left = 16, top = 52)
+                size = (20, 13)
+                files_dir = "Save/"
+                file_ext = "folders"
+                use_file_finder = true
+                view_items = 12
+                draw_scrollbar_always = true
+                onclick_event = "click_item"
+                ondoubleclick_event = "doubleclick_item"
+            }
+
+            self.add_button(ui, "btn_new", int2(16, 266), 126, 0)
+            self.add_button(ui, "btn_delete", int2(146, 266), 126, 1)
+            self.add_button(ui, "btn_proceed", int2(278, 266), 86, 2)
+            self.add_button(ui, "btn_back", int2(64, 296), 256, 4)
+        }
     }
 
-    function add_button(var p : WindowParams; name : string; at : int2; width, text_id : int) {
-        p.add(name, Button(margin = Margin(left = at.x, top = at.y), size = int2(width, 25), text = loc(292, text_id)))
+    function add_button(var ui : WindowParams; name : string; at : int2; width, text_id : int) {
+        ui {
+            Button "{name}" {
+                margin = Margin(left = at.x, top = at.y)
+                size = (width, 25)
+                text = loc(292, text_id)
+            }
+        }
     }
 
     function init() {
