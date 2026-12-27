@@ -39,6 +39,8 @@
 
 #include <algorithm>
 
+static_assert(enemy_armies_t::MAX_ENEMY_ARMIES >= MAX_EVENTS);
+
 const e_attack_faction_tokens_t ANK_CONFIG_ENUM(e_attack_faction_tokens);
 const e_invasion_spawn_kind_tokens_t ANK_CONFIG_ENUM(e_invasion_spawn_kind_tokens);
 

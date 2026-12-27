@@ -39,17 +39,17 @@ struct enemy_army_in_city_t {
     void calculate_kingdome_influence();
 };
 
-struct enemy_armies_t {   
+struct enemy_armies_t {
     enum {
-        MAX_ENEMY_ARMIES = 120,
+        MAX_ENEMY_ARMIES = 150,
     };
 
     void clear();
 
     std::array<enemy_army, MAX_ENEMY_ARMIES> data;
     enemy_army_in_city_t in_city;
-    const enemy_army& get(uint8_t invasion_id);
-    enemy_army* get_editable(uint8_t invasion_id);
+    const enemy_army& get(int invasion_id);
+    enemy_army* get_editable(int invasion_id);
     void clear_formations(void);
     void clear_ignore_pharaoh_soldiers();
 

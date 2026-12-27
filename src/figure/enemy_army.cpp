@@ -26,12 +26,12 @@ void enemy_armies_t::clear() {
     in_city.clear();
 }
 
-const enemy_army& enemy_armies_t::get(uint8_t invasion_id) {
-    return data[invasion_id];
+const enemy_army& enemy_armies_t::get(int invasion_id) {
+    return *get_editable(invasion_id);
 }
 
-enemy_army* enemy_armies_t::get_editable(uint8_t invasion_id) {
-    return &data[invasion_id];
+enemy_army* enemy_armies_t::get_editable(int invasion_id) {
+    return &data[invasion_id > 0 && invasion_id < MAX_ENEMY_ARMIES ? invasion_id : 0];
 }
 
 void enemy_armies_t::clear_ignore_pharaoh_soldiers() {
