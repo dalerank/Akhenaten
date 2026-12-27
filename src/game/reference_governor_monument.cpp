@@ -104,15 +104,15 @@ void reference_governor_t::check_monument(reference_playthrough_t& ref) {
           [&](building& b) {
               standing += b.is_main() && calc_maximum_distance(b.tile, site->tile) <= rules.crew_radius;
           },
-          crew.type);
-        if (standing >= crew.count || city_population().current < crew.people || !scenario().building_allowed(crew.type)
-            || !affordable(crew.type, rules.funds)) {
+          crew.building);
+        if (standing >= crew.count || city_population().current < crew.people
+            || !scenario().building_allowed(crew.building) || !affordable(crew.building, rules.funds)) {
             continue;
         }
         governor_journal().why({{"standing", standing}, {"wanted", crew.count}});
-        const placement_t wish{crew.type, site->tile, rules.crew_radius, rules.link, rules.link_cost};
+        const placement_t wish{crew.building, site->tile, rules.crew_radius, rules.link, rules.link_cost};
         if (!place_linked(ref, wish)) {
-            refuse(ref, "monument", crew.type);
+            refuse(ref, "monument", crew.building);
             _next_monument_day = _day + rules.retry_days;
         }
         return;

@@ -14,7 +14,7 @@ struct reference_row_t {
     int month;
     xstring name;
     xstring action;
-    e_building_type type;
+    e_building_type building;
     int x;
     int y;
     int x2;

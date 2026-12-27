@@ -82,7 +82,7 @@ bool reference_governor_t::lay_decor(reference_playthrough_t& ref, e_building_ty
         return false;
     }
     reference_row_t row = {};
-    row.type = type;
+    row.building = type;
     row.x = strip.front().x();
     row.y = strip.front().y();
     row.w = strip.back().x() - strip.front().x() + 1;

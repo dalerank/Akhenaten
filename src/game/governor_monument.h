@@ -5,11 +5,11 @@
 #include "core/svector.h"
 
 struct governor_monument_crew_t {
-    e_building_type type;
+    e_building_type building;
     int count;
     int people;
 };
-ANK_CONFIG_STRUCT(governor_monument_crew_t, type, count, people)
+ANK_CONFIG_STRUCT(governor_monument_crew_t, building, count, people)
 
 struct governor_monument_rules_t {
     int people;

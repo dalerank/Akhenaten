@@ -114,6 +114,7 @@ require city/popup_messages
 require city/city_sounds
 require city/figure_sounds
 require city/ai_governor
+require reference/plans
 require rules/advisor_rules
 require rules/info_window_rules
 require rules/sidebar_rules

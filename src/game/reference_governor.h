@@ -1,6 +1,7 @@
 #pragma once
 
 #include "building/building_type.h"
+#include "city/labor_category.h"
 #include "core/archive.h"
 #include "core/bstring.h"
 #include "core/svector.h"
@@ -45,7 +46,7 @@ struct reference_governor_rules_t {
     int jobs_unemployment;
     int jobs_days;
     int jobs_funds;
-    svector<int, 8> labor_focus;
+    svector<e_labor_category, 8> labor_focus;
     int labor_focus_people;
     int labor_focus_below;
     int labor_focus_drop;

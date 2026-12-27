@@ -416,7 +416,7 @@ struct governor_districts_t::planner_t {
         }
         network.insert(network.end(), d.streets.begin(), d.streets.end());
         for (const governor_district_service_t& service : rules.services) {
-            for (size_t i = 0; i < gates.size() && service.type == BUILDING_ROADBLOCK; ++i) {
+            for (size_t i = 0; i < gates.size() && service.building == BUILDING_ROADBLOCK; ++i) {
                 d.slots.push_back({service, gates[i], 1});
             }
         }
@@ -449,7 +449,7 @@ struct governor_districts_t::planner_t {
     int crowding(const governor_district_t& d, e_building_type type, tile2i site) const {
         int nearest = d.size.x + d.size.y;
         for (const governor_district_t::slot_t& slot : d.slots) {
-            if (slot.service.type == type) {
+            if (slot.service.building == type) {
                 nearest = std::min(nearest, calc_maximum_distance(slot.tile, site));
             }
         }
@@ -498,7 +498,7 @@ struct governor_districts_t::planner_t {
                 if (!crossroad(d, service, at, roads)) {
                     continue;
                 }
-                const int cost = damage(d, at, size) + crowding(d, service.type, at);
+                const int cost = damage(d, at, size) + crowding(d, service.building, at);
                 if (best < 0 || cost < best) {
                     best = cost;
                     site = at;
@@ -514,7 +514,7 @@ struct governor_districts_t::planner_t {
 
     bool service_slot(const governor_district_t& d, const governor_district_service_t& service, int size,
       tile2i& site) const {
-        const bool groundwater = building_static_params::get(service.type).needs.groundwater;
+        const bool groundwater = building_static_params::get(service.building).needs.groundwater;
         int best = -1;
         for (int y = -d.depth - size; y < d.size.y + d.depth + size; ++y) {
             for (int x = -d.depth - size; x < d.size.x + d.depth + size; ++x) {
@@ -526,7 +526,7 @@ struct governor_districts_t::planner_t {
                   || (groundwater && !map_terrain_is(at, TERRAIN_GROUNDWATER))) {
                     continue;
                 }
-                const int cost = damage(d, at, size) + crowding(d, service.type, at);
+                const int cost = damage(d, at, size) + crowding(d, service.building, at);
                 if (best < 0 || cost < best) {
                     best = cost;
                     site = at;
@@ -540,20 +540,20 @@ struct governor_districts_t::planner_t {
         int room = 0;
         each_cell(d, [&](tile2i cell) { room += free_tiles(cell, CELL); });
         for (const governor_district_service_t& service : rules.services) {
-            if (service.type == BUILDING_ROADBLOCK || room < service.lots
-                || (!service.god && !scenario().building_allowed(service.type))) {
+            if (service.building == BUILDING_ROADBLOCK || room < service.lots
+                || (!service.god && !scenario().building_allowed(service.building))) {
                 continue;
             }
-            const int size = building_static_params::get(service.type).building_size;
+            const int size = building_static_params::get(service.building).building_size;
             tile2i site = tile2i::invalid;
-            const bool found = !service.streets.empty()         ? crossroad_slot(d, service, site)
-                               : service.type == BUILDING_BOOTH ? venue_slot(d, site)
-                                                                : service_slot(d, service, size, site);
+            const bool found = !service.streets.empty()             ? crossroad_slot(d, service, site)
+                               : service.building == BUILDING_BOOTH ? venue_slot(d, site)
+                                                                    : service_slot(d, service, size, site);
             if (found) {
                 d.slots.push_back({service, site, size});
                 take(site, size);
             } else {
-                d.missing.push_back(service.type);
+                d.missing.push_back(service.building);
             }
         }
     }
@@ -561,7 +561,7 @@ struct governor_districts_t::planner_t {
     void place_lots(governor_district_t& d) {
         tile2i start = d.center();
         for (const governor_district_t::slot_t& slot : d.slots) {
-            if (slot.service.type == BUILDING_WATER_SUPPLY) {
+            if (slot.service.building == BUILDING_WATER_SUPPLY) {
                 start = slot.tile;
                 break;
             }
@@ -612,7 +612,7 @@ void governor_districts_t::plan(const governor_district_rules_t& rules, governor
     planner.taken.assign(GRID_SIZE_TOTAL, 0);
     for (const governor_district_t& district : _districts) {
         for (const governor_district_t::slot_t& slot : district.slots) {
-            if (slot.service.type != BUILDING_ROADBLOCK) {
+            if (slot.service.building != BUILDING_ROADBLOCK) {
                 planner.take(slot.tile, slot.size);
             }
         }
@@ -621,7 +621,7 @@ void governor_districts_t::plan(const governor_district_rules_t& rules, governor
     _beside.assign(GRID_SIZE_TOTAL, 0);
     for (const governor_district_t& district : _districts) {
         for (const governor_district_t::slot_t& slot : district.slots) {
-            if (slot.service.type != BUILDING_ROADBLOCK) {
+            if (slot.service.building != BUILDING_ROADBLOCK) {
                 planner_t::mark(_beside, slot.tile, slot.size, 1);
             }
         }

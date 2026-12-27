@@ -10,7 +10,7 @@
 #include <vector>
 
 struct governor_district_service_t {
-    e_building_type type;
+    e_building_type building;
     int god;
     int people;
     int lots;
@@ -19,7 +19,7 @@ struct governor_district_service_t {
     int on_danger;
     svector<xstring, 5> streets;
 };
-ANK_CONFIG_STRUCT(governor_district_service_t, type, god, people, lots, funds, after_goals, on_danger, streets)
+ANK_CONFIG_STRUCT(governor_district_service_t, building, god, people, lots, funds, after_goals, on_danger, streets)
 
 struct governor_district_rules_t {
     int inner;

@@ -8,14 +8,14 @@
 #include "game/governor_monument.h"
 
 struct governor_town_service_t {
-    e_building_type type;
+    e_building_type building;
     int god;
     int people;
     int every;
     int funds;
     int after_goals;
 };
-ANK_CONFIG_STRUCT(governor_town_service_t, type, god, people, every, funds, after_goals)
+ANK_CONFIG_STRUCT(governor_town_service_t, building, god, people, every, funds, after_goals)
 
 struct governor_town_rules_t {
     int open_people;

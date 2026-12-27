@@ -55,9 +55,9 @@ bool reference_governor_t::stands(const governor_district_t::slot_t& slot) const
         return false;
     }
     if (!slot.service.god) {
-        return b->type == slot.service.type;
+        return b->type == slot.service.building;
     }
-    const auto& wanted = building_static_params::get(slot.service.type).flags;
+    const auto& wanted = building_static_params::get(slot.service.building).flags;
     const auto& flags = building_static_params::get(b->type).flags;
     return wanted.is_shrine ? flags.is_shrine : flags.is_temple;
 }
@@ -182,7 +182,7 @@ bool reference_governor_t::place_ferry(reference_playthrough_t& ref, const gover
     ground.link(site.near_bank, 2, from);
     const std::vector<tile2i> road = ground.path(from);
     reference_row_t row = {};
-    row.type = BUILDING_FERRY;
+    row.building = BUILDING_FERRY;
     row.x = site.near_bank.x();
     row.y = site.near_bank.y();
     row.x2 = site.far_bank.x();
@@ -268,7 +268,7 @@ void reference_governor_t::keep_ferry(reference_playthrough_t& ref, const std::a
         const tile2i standing = near_id ? ferry[0] : ferry[1];
         const tile2i missing = near_id ? ferry[1] : ferry[0];
         reference_row_t row = {};
-        row.type = BUILDING_FERRY;
+        row.building = BUILDING_FERRY;
         row.x = standing.x();
         row.y = standing.y();
         row.x2 = missing.x();
@@ -413,7 +413,7 @@ bool reference_governor_t::place_district_architect(reference_playthrough_t& ref
     const int radius = std::max(district.size.x, district.size.y) / 2 + district.depth + 1;
     const auto spare = [&](tile2i tile) {
         const bool slot = std::any_of(district.slots.begin(), district.slots.end(),
-          [&](const governor_district_t::slot_t& it) { return it.tile == tile && it.service.type == type; });
+          [&](const governor_district_t::slot_t& it) { return it.tile == tile && it.service.building == type; });
         return slot
                || (!keeps_free(type, tile) && !_districts.reserved(tile) && !_districts.source(tile)
                    && !_districts.works(tile) && !ref.planned_at(tile));
@@ -460,7 +460,7 @@ void reference_governor_t::build_services(reference_playthrough_t& ref, const go
     const int people = district.population();
     for (const governor_district_t::slot_t& slot : district.slots) {
         const governor_district_service_t& service = slot.service;
-        const e_building_type type = service.god ? divine_building(service.type) : service.type;
+        const e_building_type type = service.god ? divine_building(service.building) : service.building;
         const bool by_coverage
           = type == BUILDING_ARCHITECT_POST && governor_architects_t(_rules.site.architects).enabled();
         if (service.on_danger || people < service.people || type == BUILDING_NONE
@@ -499,7 +499,7 @@ int reference_governor_t::place_healer(reference_playthrough_t& ref, const gover
             continue;
         }
         for (const governor_district_t::slot_t& slot : district.slots) {
-            if (!slot.service.on_danger || slot.service.type != danger.healer || stands(slot)) {
+            if (!slot.service.on_danger || slot.service.building != danger.healer || stands(slot)) {
                 continue;
             }
             clear_ruin(ref, slot.tile, slot.size);
@@ -828,7 +828,7 @@ void reference_governor_t::check_town(reference_playthrough_t& ref) {
     }
     const int people = city_population().current;
     for (const governor_town_service_t& service : _rules.town.services) {
-        const e_building_type type = service.god ? divine_building(service.type) : service.type;
+        const e_building_type type = service.god ? divine_building(service.building) : service.building;
         if (people < service.people || type == BUILDING_NONE || !scenario().building_allowed(type)
             || (service.after_goals && !goals_met())
             || !affordable(type, service.funds + (service.after_goals ? _reserve : 0))) {

@@ -27,6 +27,7 @@
 #include "core/log.h"
 #include "core/random.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "empire/empire.h"
 #include "empire/empire_city.h"
 #include "game/difficulty.h"
@@ -49,20 +50,30 @@
 #include <cstdlib>
 #include <cstring>
 
-ANK_CONFIG_STRUCT(reference_row_t, month, name, action, type, x, y, x2, y2, w, h, pop, unemployment, after, value,
+ANK_CONFIG_STRUCT(reference_row_t, month, name, action, building, x, y, x2, y2, w, h, pop, unemployment, after, value,
   min_funds, city, resource, amount, yard, reserve, size)
 ANK_CONFIG_STRUCT(reference_mission_t, seed, month_cap, blocked_days, ticks_per_day, city_stored, yards_stored, plan,
   governor)
+
+struct reference_plan_t {
+    int mission;
+    xstring file;
+};
+ANK_CONFIG_STRUCT(reference_plan_t, mission, file)
+
+svector<reference_plan_t, 64> DAS_CONFIG_TABLE(reference_plans);
+static das_config_table_of<reference_mission_t> reference_mission_table("reference_mission");
 
 reference_playthrough_t& reference_playthrough() {
     return xvalue<reference_playthrough_t>::ref();
 }
 
 bool reference_playthrough_t::find(int mission, reference_mission_t& out) {
-    bstring64 section;
-    section.printf("reference_mission%d", mission);
     out = {};
-    return g_config_arch.r_section(section.c_str(), [&out](archive arch) { arch.r(out); });
+    const auto plan = std::find_if(reference_plans.begin(), reference_plans.end(),
+      [mission](const reference_plan_t& it) { return it.mission == mission; });
+    return plan != reference_plans.end()
+           && reference_mission_table.load_file(plan->file.c_str(), reference_mission_table.name, out);
 }
 
 void reference_playthrough_t::log_text(pcstr text) const {
@@ -250,7 +261,7 @@ xstring reference_playthrough_t::placement_error(int can) {
 
 xstring reference_playthrough_t::place_lots(const reference_row_t& row) {
     build_planner& planner = city_planner();
-    const int before = city_building_stats().count_total(row.type);
+    const int before = city_building_stats().count_total(row.building);
     planner.update(tile2i(row.x, row.y));
     const int can = planner.can_be_placed();
     if (can != CAN_PLACE) {
@@ -260,7 +271,7 @@ xstring reference_playthrough_t::place_lots(const reference_row_t& row) {
     planner.construction_update(tile2i(row.x + row.w - 1, row.y + row.h - 1));
     planner.construction_finalize();
 
-    const int placed = city_building_stats().count_total(row.type) - before;
+    const int placed = city_building_stats().count_total(row.building) - before;
     if (placed != row.w * row.h) {
         bstring64 reason;
         reason.printf("placed %d/%d", placed, row.w * row.h);
@@ -274,8 +285,8 @@ int reference_playthrough_t::decor_tiles(const reference_row_t& row) const {
     for (int y = row.y; y < row.y + row.h; ++y) {
         for (int x = row.x; x < row.x + row.w; ++x) {
             const tile2i tile(x, y);
-            const bool decor = row.type == BUILDING_PLAZA ? map_property_is_plaza_or_earthquake(tile)
-                                                          : map_terrain_is(tile, TERRAIN_GARDEN);
+            const bool decor = row.building == BUILDING_PLAZA ? map_property_is_plaza_or_earthquake(tile)
+                                                              : map_terrain_is(tile, TERRAIN_GARDEN);
             count += decor ? 1 : 0;
         }
     }
@@ -283,7 +294,7 @@ int reference_playthrough_t::decor_tiles(const reference_row_t& row) const {
 }
 
 xstring reference_playthrough_t::place_decor(const reference_row_t& row) {
-    if (row.type != BUILDING_PLAZA && row.type != BUILDING_GARDENS) {
+    if (row.building != BUILDING_PLAZA && row.building != BUILDING_GARDENS) {
         return "decor_type";
     }
     const int before = decor_tiles(row);
@@ -318,12 +329,12 @@ xstring reference_playthrough_t::place_building(const reference_row_t& row, row_
 
     const int bid = planner.last_created_building_id();
     planner.validate_last_created();
-    if (!bid || reference_building_type(bid) != row.type) {
+    if (!bid || reference_building_type(bid) != row.building) {
         return "not_created";
     }
     state.bid = bid;
     state.check_access = true;
-    if (row.type == BUILDING_FERRY && (row.x2 || row.y2)) {
+    if (row.building == BUILDING_FERRY && (row.x2 || row.y2)) {
         return place_partner_landing(row, bid);
     }
     return "";
@@ -342,7 +353,7 @@ xstring reference_playthrough_t::place_partner_landing(const reference_row_t& ro
     planner.construction_finalize();
     const int bid = planner.last_created_building_id();
     planner.validate_last_created();
-    if (!bid || reference_building_type(bid) != row.type) {
+    if (!bid || reference_building_type(bid) != row.building) {
         return "partner_not_created";
     }
     building_ferry::update_routes();
@@ -761,7 +772,7 @@ xstring reference_playthrough_t::run_row(const reference_row_t& row, row_state& 
         return err;
     }
 
-    const e_building_type type = row.action == "road" ? BUILDING_ROAD : row.type;
+    const e_building_type type = row.action == "road" ? BUILDING_ROAD : row.building;
     if (!enter_build_mode(type)) {
         return "build_mode";
     }
@@ -795,7 +806,7 @@ bool reference_playthrough_t::ready(const reference_row_t& row, const row_state&
     }
     int min_funds = row.min_funds;
     if (state.lost && row_builds(row)) {
-        min_funds = std::min(min_funds, (int)building_static_params::get(row.type).get_cost());
+        min_funds = std::min(min_funds, (int)building_static_params::get(row.building).get_cost());
     }
     if (min_funds && city_finance().treasury() < min_funds) {
         return false;
@@ -819,7 +830,7 @@ bool reference_playthrough_t::ready(const reference_row_t& row, const row_state&
     if (row.action == "road" || !row_builds(row)) {
         return true;
     }
-    return scenario().building_allowed(row.type);
+    return scenario().building_allowed(row.building);
 }
 
 bool reference_playthrough_t::triggered(const reference_row_t& row) const {
@@ -863,7 +874,7 @@ void reference_playthrough_t::site_area(const reference_row_t& row, tile2i& from
         x1 = row.x + std::max(1, row.w) - 1;
         y1 = row.y + std::max(1, row.h) - 1;
     } else {
-        const vec2i size = site_size(row.type);
+        const vec2i size = site_size(row.building);
         x1 = row.x + size.x - 1;
         y1 = row.y + size.y - 1;
     }
@@ -905,7 +916,7 @@ bool reference_playthrough_t::play_rows() {
         if (state.done || !ready(row, state)) {
             continue;
         }
-        governor_journal_t::scope_t scope(e_journal_rule_plan, row.type,
+        governor_journal_t::scope_t scope(e_journal_rule_plan, row.building,
           {{"row", row.name.c_str()}, {"action", row.action.c_str()}, {"x", row.x}, {"y", row.y}});
         if (state.lost) {
             if (site_ruined(row)) {
@@ -954,7 +965,7 @@ bool reference_playthrough_t::check_rows() {
         if (!state.bid) {
             continue;
         }
-        if (reference_building_type(state.bid) != row.type) {
+        if (reference_building_type(state.bid) != row.building) {
             log("lost %s %s", row.name.c_str(), date().c_str());
             state.bid = 0;
             state.done = false;
