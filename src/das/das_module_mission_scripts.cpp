@@ -69,7 +69,7 @@ namespace {
         static void apply_settings(const mission_timeline_t& timeline) { timeline.apply_settings(); }
 
         static void create_event(const mission_event_t& row, int32_t tag, bool chained) {
-            row.create(tag, chained ? EVENT_TRIGGER_ONLY_VIA_EVENT : EVENT_TRIGGER_ONCE);
+            row.create(tag, chained ? row.trigger : EVENT_TRIGGER_ONCE);
         }
 
         static void load_raids() { states().read(scenario().vars.get_string(raids_var)); }

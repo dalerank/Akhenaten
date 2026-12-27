@@ -100,6 +100,7 @@ struct mission_event_t {
 
     int tag = 0;
     e_event_type event = EVENT_TYPE_NONE;
+    e_event_trigger_type trigger = EVENT_TRIGGER_ONLY_VIA_EVENT;
     int year = not_set;
     e_month month = MONTH_JANUARY;
     bool every_year = false;
@@ -127,8 +128,8 @@ struct mission_event_t {
 private:
     bool gate_open(int now) const;
 };
-ANK_CONFIG_REFLECT(mission_event_t, tag, event, year, month, every_year, or_later, resource, amount, months, subtype,
-  city, sender, ok, refused, late, defeat, fires, queued, gate, done)
+ANK_CONFIG_REFLECT(mission_event_t, tag, event, trigger, year, month, every_year, or_later, resource, amount, months,
+  subtype, city, sender, ok, refused, late, defeat, fires, queued, gate, done)
 
 struct mission_chained_group_t {
     xstring done;
