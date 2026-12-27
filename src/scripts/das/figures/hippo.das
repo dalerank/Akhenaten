@@ -95,23 +95,26 @@ struct Hippo : Animal {
     d : HippoData?
 
     function config(var p : figure_static_params) {
-        with (p) {
-            herd_size = uint8(3)
-            animations.walk = Anim(pack = Pack.spr_ambient, id = 22, max_frames = 12)
-            animations.idle = Anim(pack = Pack.spr_ambient, id = 22, max_frames = 1)
-            animations.death = Anim(pack = Pack.spr_ambient, id = 23, max_frames = 8, duration = 3, loop = false)
-            animations.attack = Anim(pack = Pack.spr_ambient, id = 24, max_frames = 7)
-            animations.swim = Anim(pack = Pack.spr_ambient, id = 25, max_frames = 12)
-            animations.swim_animate = Anim(pack = Pack.spr_ambient, id = 26, max_frames = 12)
-            animations.swim_idle = Anim(pack = Pack.spr_ambient, id = 27, max_frames = 12)
-            animations.eating = Anim(pack = Pack.spr_ambient, id = 28, max_frames = 12)
-            animations.bubbles = Anim(pack = Pack.spr_ambient, id = 11, max_frames = 23, duration = 1, loop = false)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.hippo))
+        p {
+            herd_size = 3
             category = FigureCategory.hostile
             max_damage = 250
             attack_value = 12
             terrain_usage = TerrainUsage.amphibia
-            speed_mult = uint8(1)
+            speed_mult = 1
+
+            animations {
+                Anim walk { pack = Pack.spr_ambient; id = 22; max_frames = 12 }
+                Anim idle { pack = Pack.spr_ambient; id = 22; max_frames = 1 }
+                Anim death { pack = Pack.spr_ambient; id = 23; max_frames = 8; duration = 3; loop = false }
+                Anim attack { pack = Pack.spr_ambient; id = 24; max_frames = 7 }
+                Anim swim { pack = Pack.spr_ambient; id = 25; max_frames = 12 }
+                Anim swim_animate { pack = Pack.spr_ambient; id = 26; max_frames = 12 }
+                Anim swim_idle { pack = Pack.spr_ambient; id = 27; max_frames = 12 }
+                Anim eating { pack = Pack.spr_ambient; id = 28; max_frames = 12 }
+                Anim bubbles { pack = Pack.spr_ambient; id = 11; max_frames = 23; duration = 1; loop = false }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.hippo) }
+            }
         }
     }
 

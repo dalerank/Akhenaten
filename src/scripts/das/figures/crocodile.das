@@ -63,21 +63,24 @@ struct Crocodile : Animal {
     d : CrocodileData?
 
     function config(var p : figure_static_params) {
-        with (p) {
-            herd_size = uint8(1)
-            animations.walk = Anim(pack = Pack.spr_main, id = 23, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 24, max_frames = 8, duration = 3, loop = false)
-            animations.bubbles = Anim(pack = Pack.spr_ambient, id = 11, max_frames = 23, duration = 1, loop = false)
-            animations.attack = Anim(pack = Pack.spr_main, id = 25, max_frames = 6)
-            animations.swim = Anim(pack = Pack.spr_main, id = 26, max_frames = 11)
-            animations.idle = Anim(pack = Pack.spr_main, id = 23, max_frames = 1, loop = false)
-            animations.swim_idle = Anim(pack = Pack.spr_main, id = 27, max_frames = 11)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.crocodile))
+        p {
+            herd_size = 1
             category = FigureCategory.hostile
             max_damage = 200
             attack_value = 7
             terrain_usage = TerrainUsage.amphibia
-            speed_mult = uint8(1)
+            speed_mult = 1
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 23; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 24; max_frames = 8; duration = 3; loop = false }
+                Anim bubbles { pack = Pack.spr_ambient; id = 11; max_frames = 23; duration = 1; loop = false }
+                Anim attack { pack = Pack.spr_main; id = 25; max_frames = 6 }
+                Anim swim { pack = Pack.spr_main; id = 26; max_frames = 11 }
+                Anim idle { pack = Pack.spr_main; id = 23; max_frames = 1; loop = false }
+                Anim swim_idle { pack = Pack.spr_main; id = 27; max_frames = 11 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.crocodile) }
+            }
         }
     }
 

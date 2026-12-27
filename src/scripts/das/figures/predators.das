@@ -200,13 +200,13 @@ function find_quiet_tile(center : Tile; radius, impassable : int) : Tile {
 }
 
 function predator_config(var p : figure_static_params) {
-    with (p) {
+    p {
         category = FigureCategory.hostile
         is_predator = true
         defense_value = 0
-        missile_defense_value = int8(0)
+        missile_defense_value = 0
         terrain_usage = TerrainUsage.animal
-        speed_mult = uint8(1)
+        speed_mult = 1
     }
 }
 
@@ -757,19 +757,22 @@ struct Asp : Predator {
 
     function config(var p : figure_static_params) {
         p.predator_config()
-        with (p) {
+        p {
             herd_size = uint8(settings.herd_size)
-            animations.walk = Anim(pack = Pack.expansion_spr, id = 0, max_frames = 12)
-            animations.attack = Anim(pack = Pack.expansion_spr, id = 1, max_frames = 6)
-            animations.death = Anim(pack = Pack.expansion_spr, id = 3, max_frames = 6, loop = false)
-            animations.idle = Anim(pack = Pack.expansion_spr, id = 4, max_frames = 6)
-            animations.choose = Anim(pack = Pack.expansion_spr, id = 0, max_frames = 1)
-            fill(animations.add("return"), Anim(pack = Pack.expansion_spr, id = 0, max_frames = 1))
-            animations.look = Anim(pack = Pack.expansion_spr, id = 4, max_frames = 1)
-            animations.spawned = Anim(pack = Pack.expansion_spr, id = 0, max_frames = 8)
-            animations.big_image = Anim(pack = Pack.expansion, id = 1, offset = 4)
             max_damage = 10
             attack_value = 5
+
+            animations {
+                Anim walk { pack = Pack.expansion_spr; id = 0; max_frames = 12 }
+                Anim attack { pack = Pack.expansion_spr; id = 1; max_frames = 6 }
+                Anim death { pack = Pack.expansion_spr; id = 3; max_frames = 6; loop = false }
+                Anim idle { pack = Pack.expansion_spr; id = 4; max_frames = 6 }
+                Anim choose { pack = Pack.expansion_spr; id = 0; max_frames = 1 }
+                Anim "return" { pack = Pack.expansion_spr; id = 0; max_frames = 1 }
+                Anim look { pack = Pack.expansion_spr; id = 4; max_frames = 1 }
+                Anim spawned { pack = Pack.expansion_spr; id = 0; max_frames = 8 }
+                Anim big_image { pack = Pack.expansion; id = 1; offset = 4 }
+            }
         }
     }
 }
@@ -785,18 +788,21 @@ struct Lion : Predator {
 
     function config(var p : figure_static_params) {
         p.predator_config()
-        with (p) {
+        p {
             herd_size = uint8(settings.herd_size)
-            animations.walk = Anim(pack = Pack.expansion_spr, id = 5, max_frames = 11)
-            animations.attack = Anim(pack = Pack.expansion_spr, id = 6, max_frames = 11)
-            animations.death = Anim(pack = Pack.expansion_spr, id = 7, max_frames = 6, loop = false)
-            animations.rest = Anim(pack = Pack.expansion_spr, id = 8, max_frames = 10)
-            animations.idle = Anim(pack = Pack.expansion_spr, id = 9, max_frames = 4, duration = 2)
-            animations.choose = Anim(pack = Pack.expansion_spr, id = 5, max_frames = 1)
-            animations.arrival_idle = Anim(pack = Pack.expansion_spr, id = 9, max_frames = 4)
-            animations.big_image = Anim(pack = Pack.expansion, id = 1, offset = 5)
             max_damage = 12
             attack_value = 10
+
+            animations {
+                Anim walk { pack = Pack.expansion_spr; id = 5; max_frames = 11 }
+                Anim attack { pack = Pack.expansion_spr; id = 6; max_frames = 11 }
+                Anim death { pack = Pack.expansion_spr; id = 7; max_frames = 6; loop = false }
+                Anim rest { pack = Pack.expansion_spr; id = 8; max_frames = 10 }
+                Anim idle { pack = Pack.expansion_spr; id = 9; max_frames = 4; duration = 2 }
+                Anim choose { pack = Pack.expansion_spr; id = 5; max_frames = 1 }
+                Anim arrival_idle { pack = Pack.expansion_spr; id = 9; max_frames = 4 }
+                Anim big_image { pack = Pack.expansion; id = 1; offset = 5 }
+            }
         }
     }
 }
@@ -812,19 +818,22 @@ struct Scorpion : Predator {
 
     function config(var p : figure_static_params) {
         p.predator_config()
-        with (p) {
+        p {
             herd_size = uint8(settings.herd_size)
-            animations.walk = Anim(pack = Pack.expansion_spr, id = 10, max_frames = 12)
-            animations.attack = Anim(pack = Pack.expansion_spr, id = 11, max_frames = 6)
-            animations.death = Anim(pack = Pack.expansion_spr, id = 13, max_frames = 6, loop = false)
-            animations.idle = Anim(pack = Pack.expansion_spr, id = 14, max_frames = 6)
-            animations.choose = Anim(pack = Pack.expansion_spr, id = 10, max_frames = 1)
-            fill(animations.add("return"), Anim(pack = Pack.expansion_spr, id = 10, max_frames = 1))
-            animations.look = Anim(pack = Pack.expansion_spr, id = 14, max_frames = 1)
-            animations.spawned = Anim(pack = Pack.expansion_spr, id = 10, max_frames = 8)
-            animations.big_image = Anim(pack = Pack.expansion, id = 1, offset = 2)
             max_damage = 7
             attack_value = 4
+
+            animations {
+                Anim walk { pack = Pack.expansion_spr; id = 10; max_frames = 12 }
+                Anim attack { pack = Pack.expansion_spr; id = 11; max_frames = 6 }
+                Anim death { pack = Pack.expansion_spr; id = 13; max_frames = 6; loop = false }
+                Anim idle { pack = Pack.expansion_spr; id = 14; max_frames = 6 }
+                Anim choose { pack = Pack.expansion_spr; id = 10; max_frames = 1 }
+                Anim "return" { pack = Pack.expansion_spr; id = 10; max_frames = 1 }
+                Anim look { pack = Pack.expansion_spr; id = 14; max_frames = 1 }
+                Anim spawned { pack = Pack.expansion_spr; id = 10; max_frames = 8 }
+                Anim big_image { pack = Pack.expansion; id = 1; offset = 2 }
+            }
         }
     }
 }

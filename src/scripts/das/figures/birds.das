@@ -21,15 +21,18 @@ struct Birds : GrazingAnimal {
     flock : BirdsData?
 
     function config(var p : figure_static_params) {
-        with (p) {
-            herd_size = uint8(7)
-            animations.walk = Anim(pack = Pack.spr_main, id = 114, max_frames = 25)
-            animations.death = Anim(pack = Pack.spr_main, id = 115, max_frames = 25, loop = false)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.birds))
+        p {
+            herd_size = 7
             category = FigureCategory.animal
             max_damage = 100
             terrain_usage = TerrainUsage.animal
-            speed_mult = uint8(1)
+            speed_mult = 1
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 114; max_frames = 25 }
+                Anim death { pack = Pack.spr_main; id = 115; max_frames = 25; loop = false }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.birds) }
+            }
         }
     }
 

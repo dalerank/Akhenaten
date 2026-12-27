@@ -8,19 +8,22 @@ struct Antelope : GrazingAnimal {
     override settings = GrazingConfig(impassable = TERRAIN_IMPASSABLE_ANTELOPE)
 
     function config(var p : figure_static_params) {
-        with (p) {
-            herd_size = uint8(7)
-            animations.walk = Anim(pack = Pack.spr_ambient, id = 30, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_ambient, id = 31, max_frames = 8, duration = 3, loop = false)
-            animations.attack = Anim(pack = Pack.spr_ambient, id = 32, max_frames = 7)
-            animations.eating = Anim(pack = Pack.spr_ambient, id = 33, max_frames = 8)
-            animations.idle = Anim(pack = Pack.spr_ambient, id = 34, max_frames = 8)
-            animations.run = Anim(pack = Pack.spr_ambient, id = 35, max_frames = 8)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.antelope))
+        p {
+            herd_size = 7
             category = FigureCategory.animal
             max_damage = 100
             terrain_usage = TerrainUsage.animal
-            speed_mult = uint8(1)
+            speed_mult = 1
+
+            animations {
+                Anim walk { pack = Pack.spr_ambient; id = 30; max_frames = 12 }
+                Anim death { pack = Pack.spr_ambient; id = 31; max_frames = 8; duration = 3; loop = false }
+                Anim attack { pack = Pack.spr_ambient; id = 32; max_frames = 7 }
+                Anim eating { pack = Pack.spr_ambient; id = 33; max_frames = 8 }
+                Anim idle { pack = Pack.spr_ambient; id = 34; max_frames = 8 }
+                Anim run { pack = Pack.spr_ambient; id = 35; max_frames = 8 }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.antelope) }
+            }
         }
     }
 

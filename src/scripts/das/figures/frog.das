@@ -134,17 +134,21 @@ struct Frog : ServiceWalker {
     d : FrogData?
 
     function config(var p : figure_static_params) {
-        p.sounds.add_quotes("frog_joke", frog_jokes)
-        with (p) {
-            animations.walk = Anim(pack = Pack.expansion_spr, id = 22, max_frames = 9)
-            animations.death = Anim(pack = Pack.expansion_spr, id = 25, max_frames = 6, loop = false)
-            animations.big_image = Anim(pack = Pack.expansion, id = 1, offset = 6)
-            animations.icon = Anim(pack = Pack.expansion, id = 32)
+        p {
             category = FigureCategory.inactive
             minimap_color = MinimapFigureColor.animal
             max_damage = 10
             attack_value = 0
             terrain_usage = TerrainUsage.amphibia
+
+            animations {
+                Anim walk { pack = Pack.expansion_spr; id = 22; max_frames = 9 }
+                Anim death { pack = Pack.expansion_spr; id = 25; max_frames = 6; loop = false }
+                Anim big_image { pack = Pack.expansion; id = 1; offset = 6 }
+                Anim icon { pack = Pack.expansion; id = 32 }
+            }
+
+            sounds.add_quotes("frog_joke", frog_jokes)
         }
     }
 

@@ -80,15 +80,18 @@ struct Locust : FigureRecord {
     d : LocustData?
 
     function config(var p : figure_static_params) {
-        with (p) {
-            animations.walk = Anim(pack = Pack.expansion_spr, id = 30, max_frames = 6)
-            animations.eating = Anim(pack = Pack.expansion_spr, id = 32, max_frames = 6)
-            animations.big_image = Anim(pack = Pack.expansion, id = 1, offset = 7)
+        p {
             category = FigureCategory.inactive
             minimap_color = MinimapFigureColor.animal
             max_damage = 10
             attack_value = 0
             terrain_usage = TerrainUsage.anywhere
+
+            animations {
+                Anim walk { pack = Pack.expansion_spr; id = 30; max_frames = 6 }
+                Anim eating { pack = Pack.expansion_spr; id = 32; max_frames = 6 }
+                Anim big_image { pack = Pack.expansion; id = 1; offset = 7 }
+            }
         }
     }
 
