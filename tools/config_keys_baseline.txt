@@ -7,9 +7,6 @@ unknown | advisor_population_window:ui::widget.graph_order
 unknown | advisor_religion_window:ui::widget.needs_sync
 unknown | building_apothecary:building_static_params.spawn_delays
 unknown | building_apothecary:building_static_params.type
-unknown | clouds_config:clouds_t::config_t.cloud_max_creation_timeout
-unknown | clouds_config:clouds_t::config_t.cloud_min_creation_timeout
-unknown | clouds_config:clouds_t::config_t.pause_min_frames
 unknown | display_options_window:ui::widget.orig_scale
 unknown | display_options_window:ui::widget.scale_max
 unknown | display_options_window:ui::widget.scale_min
@@ -72,7 +69,6 @@ unknown | granary_orders_window:ui::widget.granary
 unknown | labor_priority_window:ui::widget.category
 unknown | loc_textid.lang
 unknown | message_list_window:ui::widget.read_icon
-unknown | minimap_window:ui::widget.terrain_dark_read
 unknown | mods_window:ui::widget.refresh_mods_text
 unknown | mods_window:ui::widget.refresh_mods_text_dots
 unknown | overlay_menu_widget:ui::widget.button_menu_item
@@ -160,8 +156,6 @@ unknown | trade_prices_window:ui::widget.next
 unknown | trade_prices_window:ui::widget.next_item_offset
 unknown | trade_prices_window:ui::widget.next_row_offset
 unknown | trade_prices_window:ui::widget.receive_offset
-unknown | uioptions:arrow_button_images_t.advisor_icons
-unknown | uioptions:arrow_button_images_t.resource_icons
 unknown | window_features:ui::widget.button_features
 unknown | window_features:ui::widget.needs_rebuild
 unknown | window_features:ui::widget.page

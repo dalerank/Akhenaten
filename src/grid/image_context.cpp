@@ -11,7 +11,7 @@
 #include "grid/tiles.h"
 #include "grid/canals.h"
 #include "building/building_wall.h"
-#include "js/js_register.h"
+#include "das/das_vm.h"
 #include "moisture.h"
 #include "scenario/earthquake.h"
 
@@ -37,7 +37,7 @@ struct image_context_row {
 ANK_CONFIG_STRUCT(image_context_row, tiles, offsets, canal, variants)
 
 // 0 = no match, 1 = match, 2 = don't care (in tiles[])
-// All image_context rows live in src/scripts/image_context.js
+// All image_context rows live in src/scripts/das/look/image_context.das
 //
 // Neighbor order:
 // [5][6][7]
@@ -45,6 +45,24 @@ ANK_CONFIG_STRUCT(image_context_row, tiles, offsets, canal, variants)
 // [3][2][1]
 
 using image_context_rows = std::vector<terrain_image_context>;
+
+using image_context_table = svector<image_context_row, 48>;
+
+struct image_contexts_config_t {
+    image_context_table water;
+    image_context_table wall;
+    image_context_table wall_gatehouse;
+    image_context_table elevation;
+    image_context_table earthquake;
+    image_context_table dirt_road;
+    image_context_table paved_road;
+    image_context_table canal;
+    image_context_table deepwater;
+    image_context_table floodsystem;
+    image_context_table grass_corners;
+};
+ANK_CONFIG_STRUCT(image_contexts_config_t, water, wall, wall_gatehouse, elevation, earthquake, dirt_road, paved_road,
+  canal, deepwater, floodsystem, grass_corners)
 
 struct image_contexts_t {
     image_context_rows water;
@@ -86,12 +104,9 @@ static void clear_current_offset(image_context_rows& rows) {
     }
 }
 
-static void apply_image_context_rows(image_context_rows& rows, pcstr js_name) {
+static void apply_image_context_rows(image_context_rows& rows, const image_context_table& table) {
     rows.clear();
-    g_config_arch.r_array(js_name, [&](archive arch) {
-        image_context_row entry;
-        arch.r(entry);
-
+    for (const image_context_row& entry : table) {
         terrain_image_context item;
         for (int t = 0; t < MAP_IMAGE_MAX_TILES; t++) {
             item.tiles[t] = entry.tiles[t];
@@ -102,22 +117,26 @@ static void apply_image_context_rows(image_context_rows& rows, pcstr js_name) {
         item.canal_offset = entry.canal;
         item.max_item_offset = entry.variants;
         rows.push_back(item);
-    });
-    verify_no_crash(!rows.empty() && "image_context table missing — check modules.js import image_context");
+    }
+    verify_no_crash(!rows.empty() && "image_context table missing");
 }
 
+static das_config_table_of<image_contexts_config_t> image_contexts_table("image_contexts");
+
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_image_context) {
-    apply_image_context_rows(g_contexts.water, "image_context_water");
-    apply_image_context_rows(g_contexts.wall, "image_context_wall");
-    apply_image_context_rows(g_contexts.wall_gatehouse, "image_context_wall_gatehouse");
-    apply_image_context_rows(g_contexts.elevation, "image_context_elevation");
-    apply_image_context_rows(g_contexts.earthquake, "image_context_earthquake");
-    apply_image_context_rows(g_contexts.dirt_road, "image_context_dirt_road");
-    apply_image_context_rows(g_contexts.paved_road, "image_context_paved_road");
-    apply_image_context_rows(g_contexts.canal, "image_context_canal");
-    apply_image_context_rows(g_contexts.deepwater, "image_context_deepwater");
-    apply_image_context_rows(g_contexts.floodsystem, "image_context_floodsystem");
-    apply_image_context_rows(g_contexts.grass_corners, "image_context_grass_corners");
+    image_contexts_config_t config;
+    image_contexts_table.load(image_contexts_table.name, config);
+    apply_image_context_rows(g_contexts.water, config.water);
+    apply_image_context_rows(g_contexts.wall, config.wall);
+    apply_image_context_rows(g_contexts.wall_gatehouse, config.wall_gatehouse);
+    apply_image_context_rows(g_contexts.elevation, config.elevation);
+    apply_image_context_rows(g_contexts.earthquake, config.earthquake);
+    apply_image_context_rows(g_contexts.dirt_road, config.dirt_road);
+    apply_image_context_rows(g_contexts.paved_road, config.paved_road);
+    apply_image_context_rows(g_contexts.canal, config.canal);
+    apply_image_context_rows(g_contexts.deepwater, config.deepwater);
+    apply_image_context_rows(g_contexts.floodsystem, config.floodsystem);
+    apply_image_context_rows(g_contexts.grass_corners, config.grass_corners);
 
     if (city_has_loaded) {
         map_tiles_update_all_roads();

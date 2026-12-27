@@ -2,6 +2,7 @@
 
 #include "building/building.h"
 #include "core/profiler.h"
+#include "das/das_vm.h"
 #include "graphics/elements/ui.h"
 #include "graphics/render_device.h"
 #include "graphics/screen.h"
@@ -56,31 +57,15 @@ void city_view_foreach_minimap_tile(int x_offset, int y_offset, int absolute_x, 
     }
 }
 
-void minimap_window::archive_load(archive arch) {
-    draw_size = arch.r_vec2i("draw_size");
-    set_bounds(draw_size);
+static das_config_table_of<minimap_config_t> minimap_config_table("minimap_config");
 
-    arch.r_anim("terrain_canal", terrain_canal);
-    arch.r_anim("terrain_water", terrain_water);
-    arch.r_anim("terrain_shrub", terrain_shrub);
-    arch.r_anim("terrain_tree", terrain_tree);
-    arch.r_anim("terrain_rock", terrain_rock);
-    arch.r_anim("terrain_elevation", terrain_elevation);
-    arch.r_anim("terrain_road", terrain_road);
-    arch.r_anim("terrain_bridge", terrain_bridge);
-    arch.r_anim("terrain_wall", terrain_wall);
-    arch.r_anim("terrain_meadow", terrain_meadow);
-    arch.r_anim("terrain_flooplain", terrain_flooplain);
-    arch.r_anim("terrain_marshland", terrain_marshland);
-    arch.r_anim("terrain_dune", terrain_dune);
-    arch.r_anim("terrain_teal", terrain_teal);
-    arch.r_anim("terrain_bright_teal", terrain_bright_teal);
-    arch.r_anim("terrain_dark_red", terrain_dark_red);
-    arch.r_anim("terrain_purple", terrain_purple);
-    arch.r_anim("terrain_lilac", terrain_lilac);
-    arch.r_anim("terrain_light_yellow", terrain_light_yellow);
-    arch.r_anim("terrain_bright_blue", terrain_bright_blue);
-    arch.r_anim("terrain_orange", terrain_orange);
+void ANK_REGISTER_CONFIG_ITERATOR(config_load_minimap) {
+    g_minimap_window.load_config();
+}
+
+void minimap_window::load_config() {
+    minimap_config_table.load(minimap_config_table.name, config);
+    set_bounds(config.draw_size);
 }
 
 void minimap_window::init() {
@@ -249,7 +234,7 @@ void minimap_window::put_image(int image_id, vec2i pos, color mask) {
 void minimap_window::draw_minimap_tile(vec2i screen, tile2i point) {
     int grid_offset = point.grid_offset();
     if (grid_offset < 0) {
-        const int water_base = terrain_water.first_img();
+        const int water_base = config.terrain_water.first_img();
         if (water_base > 0) {
             put_image(water_base + ((screen.x / 2 + screen.y) & 3), screen);
         } else {
@@ -287,25 +272,25 @@ void minimap_window::draw_minimap_tile(vec2i screen, tile2i point) {
             //        image_id = image_group(IMG_MINIMAP_BRIGHT_TEAL); // bright teal
             //} else 
             if (b->is_extractor()) {
-                image_id = terrain_dark_red.first_img(); // dark red
+                image_id = config.terrain_dark_red.first_img(); // dark red
             } else if (b->is_harverster()) {
-                image_id = terrain_dark_red.first_img(); // dark red
+                image_id = config.terrain_dark_red.first_img(); // dark red
             } else if(b->is_workshop()) {
-                image_id = terrain_dark_red.first_img(); // dark red
+                image_id = config.terrain_dark_red.first_img(); // dark red
             } else if (b->is_entertainment()) {
-                image_id = terrain_bright_teal.first_img(); // bright teal
+                image_id = config.terrain_bright_teal.first_img(); // bright teal
             } else if (b->is_religion()) {
-                image_id = terrain_purple.first_img(); // purple
+                image_id = config.terrain_purple.first_img(); // purple
             } else if (b->is_education()) {
-                image_id = terrain_light_yellow.first_img(); // light yellow
+                image_id = config.terrain_light_yellow.first_img(); // light yellow
             } else if (b->is_infrastructure()) {
-                image_id = terrain_bright_blue.first_img(); // bright blue
+                image_id = config.terrain_bright_blue.first_img(); // bright blue
             } else if (b->is_administration()) {
-                image_id = terrain_lilac.first_img(); // lilac
+                image_id = config.terrain_lilac.first_img(); // lilac
             } else if (b->is_military()) {
-                image_id = terrain_orange.first_img(); // orange
+                image_id = config.terrain_orange.first_img(); // orange
             } else if (b->is_beautification()) {
-                image_id = terrain_teal.first_img(); // spent teal
+                image_id = config.terrain_teal.first_img(); // spent teal
             } else if (b->is_monument()) {
                 image_id = image_id_from_group(PACK_GENERAL, 149);// , 210); // dark grey
             } else {
@@ -313,7 +298,7 @@ void minimap_window::draw_minimap_tile(vec2i screen, tile2i point) {
             }
 
             if (!image_id) {
-                image_id = terrain_teal.first_img();
+                image_id = config.terrain_teal.first_img();
             }
 
             auto multi_tile_size = map_property_multi_tile_size(grid_offset);
@@ -337,33 +322,33 @@ void minimap_window::draw_minimap_tile(vec2i screen, tile2i point) {
         int rand = map_random_get(grid_offset);
         int image_id;
         if (map_is_bridge(grid_offset)) {
-            image_id = terrain_bridge.first_img();
+            image_id = config.terrain_bridge.first_img();
         } else if (terrain & TERRAIN_WATER) {
-            image_id = terrain_water.first_img() + (rand & 3);
+            image_id = config.terrain_water.first_img() + (rand & 3);
         } else if (terrain & TERRAIN_SHRUB)
-            image_id = terrain_shrub.first_img() + (rand & 3);
+            image_id = config.terrain_shrub.first_img() + (rand & 3);
         else if (terrain & TERRAIN_TREE)
-            image_id = terrain_tree.first_img() + (rand & 3);
+            image_id = config.terrain_tree.first_img() + (rand & 3);
         else if (terrain & TERRAIN_ROCK)
-            image_id = terrain_rock.first_img() + (rand & 3);
+            image_id = config.terrain_rock.first_img() + (rand & 3);
         else if (terrain & TERRAIN_ELEVATION)
-            image_id = terrain_elevation.first_img() + (rand & 3);
+            image_id = config.terrain_elevation.first_img() + (rand & 3);
         else if (terrain & TERRAIN_ROAD)
-            image_id = terrain_road.first_img();
+            image_id = config.terrain_road.first_img();
         else if (terrain & TERRAIN_CANAL)
-            image_id = terrain_canal.first_img();
+            image_id = config.terrain_canal.first_img();
         else if (terrain & TERRAIN_WALL)
-            image_id = terrain_wall.first_img();
+            image_id = config.terrain_wall.first_img();
         else if (terrain & TERRAIN_MEADOW)
-            image_id = terrain_meadow.first_img() + (rand & 3);
+            image_id = config.terrain_meadow.first_img() + (rand & 3);
         else if (terrain & TERRAIN_FLOODPLAIN && !(terrain & TERRAIN_WATER))
-            image_id = terrain_flooplain.first_img() + (rand & 3);
+            image_id = config.terrain_flooplain.first_img() + (rand & 3);
         else if (terrain & TERRAIN_MARSHLAND)
-            image_id = terrain_marshland.first_img() - 4 * (rand & 1);
+            image_id = config.terrain_marshland.first_img() - 4 * (rand & 1);
         else if (terrain & TERRAIN_DUNE)
-            image_id = terrain_dune.first_img() + (rand & 7);
+            image_id = config.terrain_dune.first_img() + (rand & 7);
         else if (terrain & TERRAIN_GARDEN)
-            image_id = terrain_teal.first_img(); // spent teal
+            image_id = config.terrain_teal.first_img(); // spent teal
         else
             image_id = image_id_from_group(GROUP_MINIMAP_EMPTY_LAND) + (rand & 7);
 
@@ -455,7 +440,7 @@ vec2i fit_size_into(vec2i src, vec2i box) {
 // Same 2x1 staggered pattern as city_view_foreach_minimap_tile.
 void fill_with_minimap_water(vec2i pos, vec2i size) {
     painter ctx = make_painter();
-    const int water_base = g_minimap_window.terrain_water.first_img();
+    const int water_base = g_minimap_window.config.terrain_water.first_img();
     if (water_base <= 0) {
         ctx.fill_rect(pos, size, COLOR_BLACK);
         return;

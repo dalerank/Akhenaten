@@ -8,19 +8,8 @@
 constexpr int MINIMAP_X_OFFSET = 8;
 constexpr int MINIMAP_Y_OFFSET = 59;
 
-struct minimap_window : public autoconfig_window_t<minimap_window> {
-    tile2i absolute_tile;
+struct minimap_config_t {
     vec2i draw_size;
-    vec2i screen_offset;
-    vec2i size;
-    int cache_width;
-    color enemy_color;
-    int refresh_requested;
-    bool draw_force = false;
-    bool immediate = false;
-    bool drag_from_minimap = false;
-    vec2i drag_cell = {-1, -1};
-    int cached_texture = 0;
     animation_t terrain_canal;
     animation_t terrain_water;
     animation_t terrain_shrub;
@@ -42,12 +31,32 @@ struct minimap_window : public autoconfig_window_t<minimap_window> {
     animation_t terrain_light_yellow;
     animation_t terrain_bright_blue;
     animation_t terrain_orange;
+};
+ANK_CONFIG_STRUCT(minimap_config_t, draw_size, terrain_canal, terrain_water, terrain_shrub, terrain_tree, terrain_rock,
+  terrain_elevation, terrain_road, terrain_bridge, terrain_wall, terrain_meadow, terrain_flooplain, terrain_marshland,
+  terrain_dune, terrain_teal, terrain_bright_teal, terrain_dark_red, terrain_purple, terrain_lilac,
+  terrain_light_yellow, terrain_bright_blue, terrain_orange)
+
+struct minimap_window : public autoconfig_window_t<minimap_window> {
+    minimap_config_t config;
+    tile2i absolute_tile;
+    vec2i draw_size;
+    vec2i screen_offset;
+    vec2i size;
+    int cache_width;
+    color enemy_color;
+    int refresh_requested;
+    bool draw_force = false;
+    bool immediate = false;
+    bool drag_from_minimap = false;
+    vec2i drag_cell = {-1, -1};
+    int cached_texture = 0;
 
     int handle_mouse();
     virtual void draw_foreground(UiFlags flags) override;
     void draw_background(int flags) override {}
 
-    virtual void archive_load(archive arch) override;
+    void load_config();
     virtual void init() override;
     virtual void on_mission_start() override;
     void subscribe_events();

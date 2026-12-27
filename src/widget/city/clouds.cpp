@@ -6,6 +6,7 @@
 #include "core/profiler.h"
 #include "core/speed.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "dev/debug.h"
 #include "game/game_config.h"
 #include "game/game_pace.h"
@@ -33,10 +34,10 @@ clouds_t& clouds() {
 
 e_cloud_status_tokens_t ANK_CONFIG_ENUM(e_cloud_status_tokens);
 
-void ANK_REGISTER_CONFIG_ITERATOR(config_load_clouds_config) {
-    auto& clouds_config = clouds().config;
-    g_config_arch.r("clouds_config", clouds_config);
+static das_config_table_of<clouds_t::config_t> clouds_config_table("clouds_config");
 
+void ANK_REGISTER_CONFIG_ITERATOR(config_load_clouds_config) {
+    clouds_config_table.load(clouds_config_table.name, clouds().config);
     clouds().init_cloud_images();
 }
 

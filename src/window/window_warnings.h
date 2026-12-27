@@ -5,6 +5,15 @@
 
 #include <unordered_map>
 
+struct warning_panel_t {
+    int max_items = 5;
+    int timeout_ms = 15000;
+    int top_offset = 30;
+    int message_width = 25;
+    int message_interval = 25;
+};
+ANK_CONFIG_STRUCT(warning_panel_t, max_items, timeout_ms, top_offset, message_width, message_interval)
+
 struct window_warnings : autoconfig_window_t<window_warnings> {
     struct warning {
         time_millis time;
@@ -15,11 +24,6 @@ struct window_warnings : autoconfig_window_t<window_warnings> {
 
     svector<warning, 16> warnings;
     bool has_warning = false;
-    int max_items = 5;
-    int timeout_ms = 15000;
-    int top_offset = 30;
-    int message_width = 25;
-    int message_interval = 25;
     std::unordered_map<xstring, int> interval_shown;
 
     void on_mission_start() override;
@@ -38,7 +42,6 @@ struct window_warnings : autoconfig_window_t<window_warnings> {
     int determine_width(pcstr text);
     bool handle_click();
     virtual void draw_foreground(UiFlags flags) override;
-    virtual void archive_load(archive arch) override;
 
     template <typename... Args>
     void show_console_var(pcstr fmt, Args... args) {

@@ -142,11 +142,10 @@ namespace ui {
 
 } // namespace ui
 
-void ANK_REGISTER_CONFIG_ITERATOR(config_load_ui_options) {
-    g_config_arch.r_section("uioptions", [](archive arch) {
-        arch.r_desc("resource_icons", ui::ui_state().resource_icons);
-        arch.r_desc("advisor_icons", ui::ui_state().advisor_icons);
-    });
+static das_config_table_of<image_desc> resource_icons_table("resource_icons");
+
+void ANK_REGISTER_CONFIG_ITERATOR(config_load_resource_icons) {
+    resource_icons_table.load(resource_icons_table.name, ui::ui_state().resource_icons);
 }
 
 namespace {

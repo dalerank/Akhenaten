@@ -32,20 +32,9 @@ struct imagepak_config {
     // Classic Pharaoh packs must keep the 201-slot layout — map absolute image IDs depend on it.
     bool compact = false;
 };
-ANK_CONFIG_STRUCT(imagepak_config, name, id, index, system, custom, delayed, compact)
 
-template <>
-struct stable_array_max_elements<imagepak_config> {
-    enum { max_elements = 192 };
-};
-
-constexpr int IMAGE_PAK_SLOTS = stable_array_max_elements<imagepak_config>::max_elements;
+constexpr int IMAGE_PAK_SLOTS = 192;
 constexpr int IMAGE_ID_LIMIT = 65 * 1024;
-
-template <>
-struct std::hash<imagepak_config> {
-    [[nodiscard]] size_t operator()(const imagepak_config& h) const noexcept { return h.id; }
-};
 
 struct imagepak_slot {
     imagepak_config config;

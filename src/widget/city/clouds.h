@@ -86,7 +86,7 @@ struct clouds_t {
     void position_ellipse(ellipse &e, const int cloud_width, const int cloud_height);
 };
 
-ANK_CONFIG_STRUCT(clouds_t::config_t, num_cloud_ellipses, cloud_alpha_increase, cloud_columns,
-    cloud_rows, cloud_width, cloud_height, cloud_size_ratio, cloud_scale)
+ANK_CONFIG_STRUCT(clouds_t::config_t, num_cloud_ellipses, cloud_alpha_increase, cloud_columns, cloud_rows, cloud_width,
+  cloud_height, cloud_size_ratio, cloud_scale, cloud_min_creation_timeout, cloud_max_creation_timeout, pause_min_frames)
 
 clouds_t& clouds();

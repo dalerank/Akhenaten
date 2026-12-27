@@ -11,15 +11,12 @@ import math
 import city
 import city_modules
 import terrain
-import image_context
 import routed_building
 import buildings
-import imagepaks
 import missions
 import figures
 import localization
 import fonts
-import clouds
 import ui
 import migration
 import eventmsg_phrase_auto

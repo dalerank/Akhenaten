@@ -1,5 +1,6 @@
 #include "window/window_warnings.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "game/game_pace.h"
 #include "game/localization.h"
 #include "game/simulation_time.h"
@@ -40,18 +41,10 @@ void ANK_PERMANENT_CALLBACK(event_screen_resized, ev) {
     warning_manager().clear_all();
 }
 
-void window_warnings::archive_load(archive arch) {
-    autoconfig_window::archive_load(arch);
-
-    max_items = arch.r_int("max_items", 5);
-    timeout_ms = arch.r_int("timeout_ms", 15000);
-    top_offset = arch.r_int("top_offset", 30);
-    message_width = arch.r_int("message_width", 25);
-    message_interval = arch.r_int("message_interval", 25);
-}
+warning_panel_t DAS_CONFIG_TABLE(warning_panel);
 
 window_warnings::warning* window_warnings::new_warning() {
-    if (warnings.size() > max_items) {
+    if (warnings.size() > warning_panel.max_items) {
         warnings.erase(warnings.begin());
     }
 
@@ -75,9 +68,8 @@ void window_warnings::clear_all() {
 }
 
 void window_warnings::clear_outdated() {
-    std::erase_if(warnings, [ms = timeout_ms] (const warning &w) {
-        return (time_get_millis() - w.time > ms);
-    });
+    std::erase_if(warnings,
+      [ms = warning_panel.timeout_ms](const warning& w) { return (time_get_millis() - w.time > ms); });
 }
 
 void window_warnings::show_console(pcstr warning_text) {
@@ -132,7 +124,7 @@ void window_warnings::show_custom(pcstr text) {
 void window_warnings::show_once_in_interval(pcstr type) {
     const int today = simtime().absolute_day(true);
     const auto [shown, first_time] = interval_shown.try_emplace(type, today);
-    if (!first_time && today >= shown->second && today - shown->second < message_interval) {
+    if (!first_time && today >= shown->second && today - shown->second < warning_panel.message_interval) {
         return;
     }
     shown->second = today;
@@ -189,7 +181,7 @@ void window_warnings::draw_foreground(UiFlags flags) {
             continue;
         }
 
-        int offset = top_offset + message_width * i;
+        int offset = warning_panel.top_offset + warning_panel.message_width * i;
         if (game_pace().paused) {
             offset += 70;
         }
@@ -214,7 +206,7 @@ bool window_warnings::handle_click() {
 
     const vec2i m = input::mouse_pos();
     int center = (screen_width() - 180) / 2;
-    int y0 = top_offset;
+    int y0 = warning_panel.top_offset;
     if (game_pace().paused) {
         y0 += 70;
     }
@@ -226,9 +218,9 @@ bool window_warnings::handle_click() {
             }
             pcstr text = warnings[i].text.c_str();
             int box_width = determine_width(text);
-            int offset = y0 + message_width * i;
+            int offset = y0 + warning_panel.message_width * i;
             if (m.x >= center - box_width / 2 && m.x <= center + box_width / 2 && m.y >= offset
-                && m.y <= offset + message_width) {
+                && m.y <= offset + warning_panel.message_width) {
                 const int seq = warnings[i].message_sequence;
                 const int msg_index = message_manager().find_index_by_sequence(seq);
                 warnings.erase(warnings.begin() + i);
@@ -241,7 +233,7 @@ bool window_warnings::handle_click() {
     }
 
     if (input::released(input::mouse_button::right)) {
-        int bottom_offset = y0 + (int)warnings.size() * message_width;
+        int bottom_offset = y0 + (int)warnings.size() * warning_panel.message_width;
         int box_width = 230;
         if (m.x >= center - box_width / 2 && m.x <= center + box_width / 2 && m.y >= y0 && m.y <= bottom_offset) {
             clear_all();

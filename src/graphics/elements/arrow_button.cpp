@@ -1,5 +1,6 @@
 #include "arrow_button.h"
 
+#include "das/das_vm.h"
 #include "graphics/elements/ui.h"
 #include "graphics/elements/ui_imgui.h"
 
@@ -23,18 +24,13 @@ struct arrow_button_images_t {
     image_desc arrow_button_up;
 };
 
-arrow_button_images_t g_arrow_button_images;
-
 ANK_CONFIG_STRUCT(arrow_button_images_t,
                   arrow_button_tiny_down,
                   arrow_button_tiny_up,
                   arrow_button_down,
                   arrow_button_up)
 
-void ANK_REGISTER_CONFIG_ITERATOR(config_load_arrowbutton_options) {
-    g_config_arch.r("uioptions", g_arrow_button_images);
-    assert(g_arrow_button_images.arrow_button_tiny_down.valid() && "Incorrect image desc loaded");
-}
+arrow_button_images_t DAS_CONFIG_TABLE(arrow_button_images);
 
 bool arrow_button_fires(const arrow_button& button, const ui::imgui_button_state& state) {
     if (state.left_pressed) {
@@ -68,10 +64,12 @@ void arrow_buttons_draw(arrow_button* buttons, int num_buttons, bool tiny, vec2i
         if (image_id < 0) {
             const bool isdown = (buttons[i].state & 0x10);
             if (tiny) {
-                image_id = (isdown ? g_arrow_button_images.arrow_button_tiny_down : g_arrow_button_images.arrow_button_tiny_up).tid();
+                image_id
+                  = (isdown ? arrow_button_images.arrow_button_tiny_down : arrow_button_images.arrow_button_tiny_up)
+                      .tid();
                 image_id += (buttons[i].state & 0xf);
             } else {
-                image_id = (isdown ? g_arrow_button_images.arrow_button_down : g_arrow_button_images.arrow_button_up).tid();
+                image_id = (isdown ? arrow_button_images.arrow_button_down : arrow_button_images.arrow_button_up).tid();
                 const bool depress_look = (buttons[i].state & 0xf) == 2;
                 image_id += depress_look ? -1 : 0;
             }
