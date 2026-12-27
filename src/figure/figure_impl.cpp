@@ -267,11 +267,13 @@ bool figure_impl::boards_ferry() const {
 }
 
 short figure_impl::ferry_wait_action() const {
-    return ACTION_7_CARTPUSHER_WAIT_FOR_FERRY;
+    const int action = current_params().ferry_wait_action;
+    return (short)(action ? action : ACTION_7_CARTPUSHER_WAIT_FOR_FERRY);
 }
 
 short figure_impl::ferry_ride_action() const {
-    return ACTION_6_CARTPUSHER_ON_FERRY;
+    const int action = current_params().ferry_ride_action;
+    return (short)(action ? action : ACTION_6_CARTPUSHER_ON_FERRY);
 }
 
 short figure_impl::ferry_reroute_action() const {

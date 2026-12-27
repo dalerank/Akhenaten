@@ -2,6 +2,7 @@ module architect_post
 
 require service
 require building_config
+require ../figures/walker_actions.das
 
 [building(type=architect_post)]
 struct ArchitectPost : AnimatedServiceBuilding {
@@ -29,6 +30,6 @@ struct ArchitectPost : AnimatedServiceBuilding {
     }
 
     function spawn_figure() {
-        self.spawn_roamer(FigureType.architect, int(ArchitectorAction.created))
+        self.spawn_roamer(FigureType.architect, int(ArchitectAction.created))
     }
 }

@@ -66,9 +66,9 @@ function run_test() {
     }
 
     var taxman = test386_walker(FIGURE_TAX_COLLECTOR)
-    __test_figure_set_phrase_state(taxman, ACTION_0_TAX_COLLECTOR_CREATED, 8)
+    __test_figure_set_phrase_state(taxman, 0, 8)
     ok = test386_expect('taxman rich houses', __test_figure_phrase(taxman), '12:11:taxman_e02.wav')
-    __test_figure_set_phrase_state(taxman, ACTION_0_TAX_COLLECTOR_CREATED, 1)
+    __test_figure_set_phrase_state(taxman, 0, 1)
     ok = test386_expect('taxman some houses', __test_figure_phrase(taxman), '12:12:taxman_e03.wav') && ok
     if (ok) {
         __log_marker('phrase_tax_collector_ok')

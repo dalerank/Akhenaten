@@ -1,11 +1,18 @@
 module zookeeper_walker
 
-require service_walker
+require building_walker
+require entertainer
 require figure_config
 
+struct Config {
+    max_venues : int = 128
+}
+
+let settings = Config()
+
 [figure(type=zookeeper)]
-struct ZookeeperWalker : ServiceWalker {
-    function config(var p : figure_zookeeper_static_params) {
+struct ZookeeperWalker : BuildingWalker {
+    function config(var p : figure_static_params) {
         with (p) {
             overlay = Overlay.zoo
             animations.walk = Anim(pack = Pack.expansion_spr, id = 20, max_frames = 12)
@@ -27,13 +34,141 @@ struct ZookeeperWalker : ServiceWalker {
             defense_value = 0
             terrain_usage = TerrainUsage.roads
             max_roam_length = 512
-            venue_walk_ticks = 3200
-            home_road_radius = 2
-            ferry_wait_ticks = 100
             permission = Permission.entertainer
             can_cross_ferry = true
             boards_ferry = true
+            ferry_wait_action = int(EntertainerAction.wait_for_ferry)
+            ferry_ride_action = int(EntertainerAction.on_ferry)
         }
+    }
+
+    function before_action() {
+    }
+
+    function acquire_attack() {
+        f.set_flag(FIGURE_FLAG_IN_ATTACK, true)
+    }
+
+    function poof_when_arrived() {
+        let direction = int(f.direction)
+        if (direction == DIR_NONE || direction == DIR_CAN_NOT_REACH) {
+            f.poof()
+        }
+    }
+
+    function closest_venue() : Building? {
+        var zoos : array<int>
+        var roads : array<int>
+        each_building(BuildingType.zoo, $(var zoo : Building) {
+            if (zoo.num_workers > 0 && zoo.is_main && length(zoos) < settings.max_venues
+                && int(zoo.entertainment().juggler_visited) == 0) {
+                zoos.push(int(zoo.id))
+                roads.push(zoo.road_access.grid_offset)
+            }
+        })
+        let chosen = empty(zoos) ? -1 : f.tile.first_reachable(roads)
+        return building_at(chosen < 0 ? 0 : zoos[chosen])
+    }
+
+    function leave_zoo() {
+        f.wait_ticks_missile = uint8(0)
+        if (self.waits_inside()) {
+            return
+        }
+        let road = f.home.road_access.closest_road(f.home.size, entertainer_settings.road_radius)
+        if (road.valid) {
+            self.cross_country_to(road, int(EntertainerAction.exiting_school))
+        } else {
+            f.poof()
+        }
+    }
+
+    function exit_zoo() {
+        f.use_cross_country = true
+        f.set_flag(FIGURE_FLAG_INVISIBLE, true)
+        if (!f.move_cross_country(1)) {
+            return
+        }
+        let venue = self.closest_venue()
+        let road = venue == null ? Tile() : venue.closest_road(entertainer_settings.road_radius)
+        if (!road.valid) {
+            f.poof()
+            return
+        }
+        f.set_destination_building(int(venue.id))
+        f.advance_action(EntertainerAction.going_to_venue)
+        f.set_destination(road)
+        f.roam_length = int16(0)
+    }
+
+    function walk_to_venue() {
+        f.set_flag(FIGURE_FLAG_INVISIBLE, false)
+        f.roam_length = int16(int(f.roam_length) + 1)
+        if (int(f.roam_length) >= entertainer_settings.venue_walk_ticks) {
+            f.poof()
+        }
+        f.move_ticks(int(f.speed_multiplier))
+        if (int(f.direction) == DIR_REROUTE) {
+            f.route_remove()
+        }
+        self.poof_when_arrived()
+    }
+
+    function roam_streets() {
+        f.set_flag(FIGURE_FLAG_INVISIBLE, false)
+        f.roam_length = int16(int(f.roam_length) + 1)
+        if (int(f.roam_length) >= int(f.max_roam_length)) {
+            let road = f.home.closest_road(entertainer_settings.road_radius)
+            if (road.valid) {
+                f.advance_action(EntertainerAction.returning)
+                f.set_destination(road)
+            } else {
+                f.poof()
+            }
+        }
+        f.roam_ticks(int(f.speed_multiplier))
+    }
+
+    function ride_ferry() {
+        f.set_flag(FIGURE_FLAG_INVISIBLE, true)
+        f.wait_ticks = int16(int(f.wait_ticks) + 1)
+        if (int(f.wait_ticks) > entertainer_settings.ferry_ticks) {
+            f.wait_ticks = int16(0)
+            if (!f.is_queued_for_ferry) {
+                f.advance_action(EntertainerAction.at_school_created)
+            }
+        }
+    }
+
+    function action() {
+        f.terrain_usage = uint8(TerrainUsage.roads)
+        if (f.in_attack) {
+            f.fight()
+        } elif (f.is_action(EntertainerAction.exiting_school)) {
+            self.exit_zoo()
+        } elif (f.is_action(EntertainerAction.going_to_venue)) {
+            self.walk_to_venue()
+        } elif (f.is_action(EntertainerAction.roaming)) {
+            self.roam_streets()
+        } elif (f.is_action(EntertainerAction.returning)) {
+            f.move_ticks(int(f.speed_multiplier))
+            if (int(f.direction) == DIR_REROUTE) {
+                f.poof()
+            }
+            self.poof_when_arrived()
+        } elif (f.is_action(EntertainerAction.on_ferry)) {
+            self.ride_ferry()
+        } elif (f.is_action(EntertainerAction.wait_for_ferry)) {
+            f.set_animation_frame(0)
+        } elif (f.is_action(EntertainerAction.at_school_created)) {
+            self.leave_zoo()
+        } else {
+            f.advance_action(EntertainerAction.at_school_created)
+        }
+    }
+
+    function provide_service() : int {
+        return f.cover_inhabited_houses(HouseCoverage.zookeeper)
     }
 
     function phrase_key() : string {

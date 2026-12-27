@@ -2,9 +2,18 @@ module dentist_walker
 
 require service_walker
 require figure_config
+require walker_actions
+require ../buildings/dentist.das
+
+struct Toothache {
+    route_cost : int = 100
+    cost_per_bad_tooth : int = -10
+}
+
+let toothache = Toothache()
 
 [figure(type=dentist)]
-struct DentistWalker : ServiceWalker {
+struct DentistWalker : HomeWalker {
     function config(var p : figure_static_params) {
         with (p) {
             animations.walk = Anim(pack = Pack.spr_main, id = 182, max_frames = 12)
@@ -26,6 +35,75 @@ struct DentistWalker : ServiceWalker {
             max_roam_length = 384
             permission = Permission.medicine
         }
+    }
+
+    function reached_monthly_cap() : bool {
+        return (game_feature("gameplay_change_dentist_service_cap")
+            && f.home.data(type<DentistData>).residents_served_this_month >= int(f.home.params().max_serve_clients))
+    }
+
+    function look_for_bad_teeth() {
+        let house_id = f.home.closest_route(BuildingType.house_common_manor, BuildingType.house_palatial_estate,
+            $(var house : Building) : int {
+                let bad_teeth = house.nobles_with_bad_teeth
+                let cost = toothache.route_cost + bad_teeth * toothache.cost_per_bad_tooth
+                return bad_teeth > 0 && house.house_population > 0 ? cost : NO_ROUTE
+            })
+        if (house_id > 0) {
+            f.set_destination_building(house_id)
+            f.advance_action(int(DentistAction.going_to_noble_house))
+        }
+    }
+
+    function treat_nobles(var house : Building) {
+        let people = house.house_population
+        if (people <= 0 || f.home.building_type != BuildingType.dentist || self.reached_monthly_cap()) {
+            return
+        }
+        var served = f.home.data(type<DentistData>)
+        house.set_house_coverage(HouseCoverage.dentist, FULL_COVERAGE)
+        served.residents_served_this_month += people
+        house.nobles_with_bad_teeth = max(house.nobles_with_bad_teeth - 1, 0)
+    }
+
+    function action() {
+        if (!game_feature("gameplay_change_dentist_toothache")) {
+            return
+        }
+        let state = int(f.action_state)
+        if (state == int(RoamerAction.roaming)) {
+            self.look_for_bad_teeth()
+        } elif (state == int(DentistAction.going_to_noble_house)) {
+            var house = f.target_building
+            if (house.valid && house.has_nobles && house.nobles_with_bad_teeth > 0) {
+                f.walk_to_building(*house, int(DentistAction.treating_nobles), -1)
+            } else {
+                f.advance_action(int(RoamerAction.roaming))
+            }
+        } elif (state == int(DentistAction.treating_nobles)) {
+            var house = f.target_building
+            if (house.valid && house.has_nobles) {
+                self.treat_nobles(*house)
+            }
+            f.advance_action(int(RoamerAction.roaming))
+        }
+    }
+
+    function provide_service() : int {
+        if (!game_feature("gameplay_change_dentist_service_cap")) {
+            return f.cover_inhabited_houses(HouseCoverage.dentist)
+        }
+        if (f.home.building_type != BuildingType.dentist || self.reached_monthly_cap()) {
+            return 0
+        }
+        var served = f.home.data(type<DentistData>)
+        return f.each_building_near($(var b : Building) {
+            let people = b.house_population
+            if (people > 0 && b.house_coverage(HouseCoverage.dentist) < FULL_COVERAGE / 2) {
+                served.residents_served_this_month += people
+                b.set_house_coverage(HouseCoverage.dentist, FULL_COVERAGE)
+            }
+        })
     }
 
     function phrase_key() : string {

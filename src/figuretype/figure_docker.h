@@ -67,8 +67,6 @@ public:
     virtual void figure_action() override;
     virtual void update_animation() override;
     virtual void poof() override;
-    virtual short ferry_wait_action() const override { return ACTION_11_DOCKER_WAIT_FOR_FERRY; }
-    virtual short ferry_ride_action() const override { return ACTION_10_DOCKER_ON_FERRY; }
     // OG ferry reroute sets action 8, which is the docker's idle state there.
     virtual short ferry_reroute_action() const override { return ACTION_0_DOCKER_IDLING; }
 

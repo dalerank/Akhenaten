@@ -248,7 +248,7 @@ namespace {
               "e_warship_order");
             add_range<e_transport_pick_mode, TRANSPORT_PICK_MOVE, TRANSPORT_PICK_LANDING>("e_transport_pick_mode");
             add_range<e_trade_ship_rule, TRADE_SHIP_NONE, TRADE_SHIP_SELLING>("e_trade_ship_rule");
-            add_range<e_house_coverage, HOUSE_COVERAGE_BOOTH_JUGGLER, HOUSE_COVERAGE_TEMPLE_BAST>("e_house_coverage");
+            add_range<e_house_coverage, HOUSE_COVERAGE_BOOTH_JUGGLER, HOUSE_COVERAGE_ZOOKEEPER>("e_house_coverage");
             add_range<e_scenario_mode, e_scenario_normal, e_scenario_custom_map>("e_scenario_mode");
             add_range<e_updater_state, UPDATER_OFF, UPDATER_FAILED>("e_updater_state");
             add_range<e_goal_monument, GOAL_MONUMENT_NONE, GOAL_MONUMENT_ABU_SIMBEL>("e_goal_monument");
@@ -306,7 +306,8 @@ void das_bind_enums(das::Module& module) {
         {"BUILDING_SLOT_MARKET_BUYER", BUILDING_SLOT_MARKET_BUYER},
         {"BUILDING_SLOT_MARKET_BUYER_2", BUILDING_SLOT_MARKET_BUYER_2}, {"BUILDING_SLOT_HUNTER", BUILDING_SLOT_HUNTER},
         {"BUILDING_SLOT_JUGGLER", BUILDING_SLOT_JUGGLER}, {"BUILDING_SLOT_DRUNKARD", BUILDING_SLOT_DRUNKARD},
-        {"BUILDING_SLOT_BOAT", BUILDING_SLOT_BOAT}, {"BUILDING_SLOT_IMMIGRANT", BUILDING_SLOT_IMMIGRANT}};
+        {"BUILDING_SLOT_BOAT", BUILDING_SLOT_BOAT}, {"BUILDING_SLOT_IMMIGRANT", BUILDING_SLOT_IMMIGRANT},
+        {"BUILDING_SLOT_CLAIM", BUILDING_SLOT_CLAIM}};
     enums.add(typeid(e_building_slot), "e_building_slot", (int)sizeof(e_building_slot),
       std::is_signed_v<std::underlying_type_t<e_building_slot>>, slots);
 

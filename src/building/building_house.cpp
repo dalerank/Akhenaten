@@ -185,6 +185,10 @@ uint8_t& building_house::coverage(e_house_coverage kind) {
         return d.temple_seth;
     case HOUSE_COVERAGE_TEMPLE_BAST:
         return d.temple_bast;
+    case HOUSE_COVERAGE_DENTIST:
+        return d.dentist;
+    case HOUSE_COVERAGE_ZOOKEEPER:
+        return d.zookeeper;
     default:
         return d.water_supply;
     }

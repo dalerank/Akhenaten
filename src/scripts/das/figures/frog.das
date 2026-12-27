@@ -36,7 +36,7 @@ let frog_jokes = fixed_array(
     "croak", "swarm", "happiness", "nile", "amphibious", "meta"
 )
 
-function distance_to(a, b : Tile) : int {
+function straight_distance(a, b : Tile) : int {
     let dx = a.x - b.x
     let dy = a.y - b.y
     return int(sqrt(float(dx * dx + dy * dy)))
@@ -47,8 +47,8 @@ function find_water(from : Tile) : Tile {
     let limit = max(size.x, size.y)
     let marsh = nearest_terrain(from, TERRAIN_MARSHLAND, limit)
     let water = nearest_terrain(from, TERRAIN_WATER, limit)
-    let to_marsh = marsh.valid ? distance_to(from, marsh) : limit
-    let to_water = water.valid ? distance_to(from, water) : limit
+    let to_marsh = marsh.valid ? straight_distance(from, marsh) : limit
+    let to_water = water.valid ? straight_distance(from, water) : limit
     if (to_marsh > to_water && to_water < limit) {
         return water
     }

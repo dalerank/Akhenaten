@@ -31,6 +31,23 @@ enum ConstableAction {
 
 enum DentistAction {
     going_to_noble_house = 64
+    treating_nobles = 65
+}
+
+enum ArchitectAction {
+    created = 1
+    entering_exiting = 2
+    roaming = 3
+    returning = 4
+    going_to_damage = 5
+    entering_exiting_old = 9
+}
+
+enum TaxCollectorAction {
+    created = 0
+    entering_exiting = 1
+    roaming = 2
+    returning = 3
 }
 
 enum MarketTraderAction {

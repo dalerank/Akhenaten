@@ -28,6 +28,8 @@ enum e_house_coverage : uint8_t {
     HOUSE_COVERAGE_TEMPLE_PTAH,
     HOUSE_COVERAGE_TEMPLE_SETH,
     HOUSE_COVERAGE_TEMPLE_BAST,
+    HOUSE_COVERAGE_DENTIST,
+    HOUSE_COVERAGE_ZOOKEEPER,
 };
 
 enum e_house_progress {

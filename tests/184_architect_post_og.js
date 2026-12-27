@@ -8,6 +8,10 @@
 //   [test-marker] architect_og_created_exit_ok
 //   [test-marker] architect_remake_zero_ok
 
+var ACTION_1_ENGINEER_CREATED = 1
+var ACTION_2_ENGINEER_ENTERING_EXITING = 2
+var ACTION_3_ENGINEER_ROAMING = 3
+
 var __test184_ok = false
 var __test184_feat_prev = null
 var __test184_patrol_prev = null
@@ -64,7 +68,7 @@ function run_test() {
     }
     __test_figure_provide_service(arch)
     var after = hut_b.collapse_risk | 0
-    var amount = __figure_get_static_params_property(FIGURE_ARCHITECT, 'risk_reduction_amount')
+    var amount = 100
     var expect = 250 - amount
     if (expect < 0) {
         expect = 0

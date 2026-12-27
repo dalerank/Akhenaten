@@ -1,10 +1,27 @@
 module tax_collector_walker
 
-require service_walker
+require building_walker
 require figure_config
+require figure_data
+require walker_actions
+
+struct Config {
+    home_road_radius : int = 2
+    tax_coverage : int = 50
+}
+
+let settings = Config()
+
+struct TaxCollectorData {
+    poor_taxed : int16
+    middle_taxed : int16
+    reach_taxed : int16
+}
 
 [figure(type=tax_collector)]
-struct TaxCollectorWalker : ServiceWalker {
+struct TaxCollectorWalker : BuildingWalker {
+    d : TaxCollectorData?
+
     function config(var p : figure_static_params) {
         with (p) {
             overlay = Overlay.tax_income
@@ -30,6 +47,79 @@ struct TaxCollectorWalker : ServiceWalker {
             max_roam_length = 512
             permission = Permission.tax_collector
         }
+    }
+
+    function home_road() : Tile {
+        return f.home.closest_road(settings.home_road_radius)
+    }
+
+    function leave_office() {
+        if (self.waits_inside()) {
+            return
+        }
+        let road = self.home_road()
+        if (road.valid) {
+            self.cross_country_to(road, int(TaxCollectorAction.entering_exiting))
+        } else {
+            f.poof()
+        }
+    }
+
+    function roam_streets() {
+        f.set_flag(FIGURE_FLAG_INVISIBLE, false)
+        f.roam_length = int16(int(f.roam_length) + 1)
+        if (int(f.roam_length) >= int(f.max_roam_length)) {
+            let road = self.home_road()
+            if (road.valid) {
+                f.advance_action(int(TaxCollectorAction.returning))
+                f.set_destination(road)
+            } else {
+                f.poof()
+            }
+        }
+        f.roam_ticks(1)
+        if (int(f.direction) == DIR_NONE) {
+            f.direction = uint8((f.roam_random_counter + f.tile.random) & 6)
+        }
+    }
+
+    function action() {
+        let state = int(f.action_state)
+        if (state == int(TaxCollectorAction.created)) {
+            self.leave_office()
+        } elif (state == int(TaxCollectorAction.entering_exiting)) {
+            self.cross_door(int(TaxCollectorAction.roaming))
+        } elif (state == int(TaxCollectorAction.roaming)) {
+            self.roam_streets()
+        } elif (state == int(TaxCollectorAction.returning)) {
+            self.walk_to_door(int(TaxCollectorAction.entering_exiting))
+        }
+    }
+
+    function count_taxed(house_type : BuildingType) {
+        if (int(house_type) < int(BuildingType.house_ordinary_cottage)) {
+            d.poor_taxed = int16(int(d.poor_taxed) + 1)
+        } elif (int(house_type) < int(BuildingType.house_common_manor)) {
+            d.middle_taxed = int16(int(d.middle_taxed) + 1)
+        } else {
+            d.reach_taxed = int16(int(d.reach_taxed) + 1)
+        }
+    }
+
+    function provide_service() : int {
+        var highest_tax = 0
+        var houses = 0
+        let office = f.home
+        f.each_building_near($(var b : Building) {
+            if (b.house_population > 0) {
+                highest_tax = max(highest_tax, b.house_model().tax_multiplier.get())
+                self.count_taxed(b.building_type)
+                b.note_tax_collector(*office, settings.tax_coverage)
+                houses++
+            }
+        })
+        f.min_max_seen = uint8(highest_tax)
+        return houses
     }
 
     function phrase_key() : string {

@@ -1,7 +1,8 @@
 module architect_walker
 
-require service_walker
+require building_walker
 require figure_config
+require walker_actions
 
 struct DamageLevels {
     extreme : int = 70
@@ -10,9 +11,20 @@ struct DamageLevels {
 
 let damage_levels = DamageLevels()
 
+struct Config {
+    repair_radius : int = 2
+    repair_percent : int = 100
+    og_repair_amount : int = 100
+    seen_damage_step : int = 10
+    seek_ticks : int = 20
+    seek_damage : int = 50
+}
+
+let settings = Config()
+
 [figure(type=architect)]
-struct ArchitectWalker : ServiceWalker {
-    function config(var p : figure_architector_static_params) {
+struct ArchitectWalker : BuildingWalker {
+    function config(var p : figure_static_params) {
         with (p) {
             overlay = Overlay.damage
             animations.walk = Anim(pack = Pack.spr_main, id = 4, max_frames = 12)
@@ -35,14 +47,181 @@ struct ArchitectWalker : ServiceWalker {
             category = FigureCategory.citizen
             max_damage = 20
             terrain_usage = TerrainUsage.roads
-            max_service_buildings = 100
             max_roam_length = 640
             permission = Permission.maintenance
-            effect_radius = 2
-            risk_reduction_strength = 100
-            risk_reduction_amount = 100
             record_path = true
         }
+    }
+
+    function is_original() : bool {
+        return game_feature("gameplay_og_architect")
+    }
+
+    function release_target(var target : Building) {
+        let claimer = target.slot_figure(BuildingSlot.claim)
+        if (claimer != null && claimer.id == f.id) {
+            target.clear_slot(BuildingSlot.claim)
+        }
+    }
+
+    function before_action() {
+        if (!f.lives_at_home) {
+            self.release_target(*f.target_building)
+            f.poof()
+        }
+    }
+
+    function can_repair(b : Building) : bool {
+        if (!b.is_main || b.damage_proof || int(b.collapse_risk) <= settings.seek_damage || !b.touches_road
+            || int(b.distance_from_entry) <= 0 || b.road_network_id != f.home.road_network_id) {
+            return false
+        }
+        let claimer = b.slot_figure(BuildingSlot.claim)
+        return claimer == null || claimer.figure_type != FigureType.architect || claimer.id == f.id
+    }
+
+    function most_damaged_building() : Building? {
+        var worst_risk = settings.seek_damage
+        var shortest = 0
+        var found : Building?
+        each_building($(var b : Building) {
+            if (self.can_repair(b)) {
+                let risk = int(b.collapse_risk)
+                let distance = f.tile.distance_to(b.tile)
+                if (risk > worst_risk || (risk == worst_risk && distance < shortest)) {
+                    worst_risk = risk
+                    shortest = distance
+                    unsafe {
+                        found = addr(b)
+                    }
+                }
+            }
+        })
+        return found
+    }
+
+    function seek_damaged_building() {
+        let state = int(f.action_state)
+        if (state != int(ArchitectAction.roaming) && state != int(ArchitectAction.returning)) {
+            return
+        }
+        f.wait_ticks_missile = uint8(int(f.wait_ticks_missile) + 1)
+        if (int(f.wait_ticks_missile) < settings.seek_ticks) {
+            return
+        }
+        var target = self.most_damaged_building()
+        if (target == null) {
+            return
+        }
+        f.wait_ticks_missile = uint8(0)
+        f.advance_action(int(ArchitectAction.going_to_damage))
+        f.set_destination_building(int(target.id))
+        f.route_remove()
+        if (!target.has_figure(BuildingSlot.claim)) {
+            target.set_slot_figure(BuildingSlot.claim, *f)
+        }
+    }
+
+    function go_to_damage() {
+        let returning = int(ArchitectAction.returning)
+        var target = f.target_building
+        if (!target.valid || target.damage_proof || int(target.collapse_risk) <= settings.seek_damage) {
+            self.release_target(*target)
+            f.advance_action(returning)
+            return
+        }
+        let arrived = f.walk_to_building(*target, returning, returning)
+        if (arrived || int(f.action_state) != int(ArchitectAction.going_to_damage)) {
+            self.release_target(*target)
+        }
+    }
+
+    function leave_post() {
+        if (!self.is_original()) {
+            f.advance_action(int(ArchitectAction.roaming))
+        } elif (!self.waits_inside()) {
+            if (f.home.has_road_access) {
+                self.cross_country_to(f.home.road_access, int(ArchitectAction.entering_exiting))
+            } else {
+                f.poof()
+            }
+        }
+    }
+
+    function return_to_post() {
+        let entering = int(ArchitectAction.entering_exiting)
+        if (self.is_original()) {
+            self.walk_to_door(entering)
+        } elif (f.return_home(TerrainUsage.roads, entering)) {
+            f.hand_path_to_home()
+        }
+    }
+
+    function action() {
+        if (game_feature("gameplay_change_architect_patrol_most_damaged")) {
+            self.seek_damaged_building()
+        }
+        let state = int(f.action_state)
+        if (state == int(ArchitectAction.created)) {
+            self.leave_post()
+        } elif (state == int(ArchitectAction.entering_exiting) || state == int(ArchitectAction.entering_exiting_old)) {
+            if (self.is_original()) {
+                self.cross_door(int(ArchitectAction.roaming))
+            } else {
+                f.enter_home()
+            }
+        } elif (state == int(ArchitectAction.roaming)) {
+            if (self.is_original()) {
+                f.set_flag(FIGURE_FLAG_INVISIBLE, false)
+            }
+            f.roam(TerrainUsage.roads, int(ArchitectAction.returning))
+        } elif (state == int(ArchitectAction.returning)) {
+            self.return_to_post()
+        } elif (state == int(ArchitectAction.going_to_damage)) {
+            self.go_to_damage()
+        } elif (state != ACTION_CORPSE) {
+            if (self.is_original()) {
+                f.wait_ticks = int16(0)
+                f.advance_action(int(ArchitectAction.created))
+            } else {
+                f.advance_action(int(ArchitectAction.returning))
+            }
+        }
+    }
+
+    function repair_walls() : int {
+        var worst_damage = 0
+        let radius = settings.repair_radius
+        for (y in range(-radius, radius + 1)) {
+            for (x in range(-radius, radius + 1)) {
+                let tile = f.tile + int2(x, y)
+                if ((tile.terrain() & TERRAIN_WALL) != 0 && tile.building_id() == 0) {
+                    worst_damage = max(worst_damage, tile.damage)
+                    tile.set_damage(max(tile.damage - settings.og_repair_amount, 0))
+                }
+            }
+        }
+        return worst_damage
+    }
+
+    function provide_service() : int {
+        let original = self.is_original()
+        var houses = 0
+        var worst_damage = original ? self.repair_walls() : 0
+        f.tile.architect_visit(settings.repair_radius)
+        let served = f.each_building_near($(var part : Building) {
+            var b = part.main
+            let risk = int(b.collapse_risk)
+            let repaired = original ? settings.og_repair_amount : risk * settings.repair_percent / 100
+            worst_damage = max(worst_damage, risk)
+            b.collapse_risk = uint16(max(risk - repaired, 0))
+            if (b.house_population > 0) {
+                houses++
+            }
+        })
+        let seen = int(f.min_max_seen)
+        f.min_max_seen = uint8(worst_damage > seen ? worst_damage : max(seen - settings.seen_damage_step, 0))
+        return original ? houses : served
     }
 
     function any_collapse_risk_above(level : int) : bool {
@@ -56,7 +235,7 @@ struct ArchitectWalker : ServiceWalker {
     }
 
     function phrase_key() : string {
-        if (int(f.action_state) == int(ArchitectorAction.going_to_damage)) {
+        if (int(f.action_state) == int(ArchitectAction.going_to_damage)) {
             return "engineer_extreme_damage_level"
         }
         var keys : array<string>

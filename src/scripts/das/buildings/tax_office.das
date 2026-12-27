@@ -1,6 +1,7 @@
 module tax_office
 
 require service public
+require ../figures/walker_actions.das
 
 struct Config {
     min_deben_to_send : int = 100

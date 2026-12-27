@@ -39,6 +39,8 @@ struct DockerWalker : ServiceWalker {
             terrain_usage = TerrainUsage.roads
             can_cross_ferry = true
             boards_ferry = true
+            ferry_wait_action = int(DockerAction.wait_for_ferry)
+            ferry_ride_action = int(DockerAction.on_ferry)
         }
     }
 
