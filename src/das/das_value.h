@@ -20,11 +20,28 @@ struct das_value_type {
 };
 
 struct das_field_name {
-    static constexpr pcstr reserved = "type";
-    static constexpr pcstr replacement = "kind";
+    struct reserved_word {
+        pcstr name;
+        pcstr das_name;
+    };
+    static constexpr reserved_word reserved[] = {{"type", "kind"}, {"variant", "variation"}};
 
-    static pcstr to_das(pcstr name) { return strcmp(name, reserved) ? name : replacement; }
-    static pcstr from_das(pcstr name) { return strcmp(name, replacement) ? name : reserved; }
+    static pcstr to_das(pcstr name) {
+        for (const reserved_word& word : reserved) {
+            if (!strcmp(name, word.name)) {
+                return word.das_name;
+            }
+        }
+        return name;
+    }
+    static pcstr from_das(pcstr name) {
+        for (const reserved_word& word : reserved) {
+            if (!strcmp(name, word.das_name)) {
+                return word.name;
+            }
+        }
+        return name;
+    }
 };
 
 const script_event* das_find_script_event(pcstr name);

@@ -29,6 +29,7 @@ struct das_config_call {
 private:
     static das::TypeDeclPtr handle(das::TypeAnnotation* type, bool constant);
     static das::TypeDeclPtr value_type(const config_reflect::field_info& field);
+    static das::TypeDeclPtr item_type(const config_reflect::field_info& item);
     static das::ExpressionPtr value_init(const config_reflect::field_info& field, const void* value,
       const das::TypeDeclPtr& type);
     static void store(const config_reflect::field_info& field, void* to, const void* from, uint32_t from_size);
@@ -36,7 +37,8 @@ private:
 
     void bind(das::Module& module, const das::string& name, const das::TypeDeclPtr& result, std::vector<arg_t> args,
       das::SideEffects side_effects) const;
-    void add_fields(std::vector<arg_t>& args);
+    static bool plain_numbers(const config_reflect::struct_info& info);
+    void add_fields(std::vector<arg_t>& args, const config_reflect::struct_info& info, size_t offset);
     void* full_row(void* container) const;
     vec4f store_row(void* row, const vec4f* values) const;
 

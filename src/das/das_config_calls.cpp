@@ -67,7 +67,7 @@ das::TypeDeclPtr das_config_call::value_type(const field_info& field) {
         type = new das::TypeDecl(das::Type::tInt2, das::LineInfo());
     } else if (field.container && !field.container->item.container
                && (field.container->shape == shape_list || field.container->shape == shape_array)) {
-        if (const das::TypeDeclPtr item = value_type(field.container->item)) {
+        if (const das::TypeDeclPtr item = item_type(field.container->item)) {
             type = new das::TypeDecl(das::Type::tArray, das::LineInfo());
             type->firstType = item;
             item->constant = false;
@@ -77,6 +77,26 @@ das::TypeDeclPtr das_config_call::value_type(const field_info& field) {
         type->constant = true;
     }
     return type;
+}
+
+das::TypeDeclPtr das_config_call::item_type(const field_info& item) {
+    constexpr size_t max_tuple_fields = 3;
+    if (item.kind != kind_struct) {
+        return value_type(item);
+    }
+    if (item.nested->fields.size() > max_tuple_fields) {
+        return nullptr;
+    }
+    das::TypeDeclPtr tuple = new das::TypeDecl(das::Type::tTuple, das::LineInfo());
+    for (const field_info& field : item.nested->fields) {
+        const das::TypeDeclPtr value = field.container ? nullptr : value_type(field);
+        if (!value) {
+            return nullptr;
+        }
+        value->constant = false;
+        tuple->argTypes.push_back(value);
+    }
+    return tuple;
 }
 
 das::ExpressionPtr das_config_call::value_init(const field_info& field, const void* value,
@@ -164,7 +184,7 @@ void das_config_call::store(const field_info& field, void* to, const void* from,
 }
 
 void das_config_call::store_list(const container_info& list, void* to, const das::Array& from) {
-    const das::TypeDeclPtr type = value_type(list.item);
+    const das::TypeDeclPtr type = item_type(list.item);
     const uint32_t stride = (uint32_t)type->getSizeOf();
     if (from.size > list.capacity) {
         logs::error("[das] config list takes %d values, not %d", (int)list.capacity, (int)from.size);
@@ -172,7 +192,16 @@ void das_config_call::store_list(const container_info& list, void* to, const das
     list.clear(to);
     for (uint32_t i = 0; i < std::min<uint32_t>((uint32_t)from.size, list.capacity); i++) {
         void* item = list.shape == shape_array ? list.at(to, i) : list.add(to, "");
-        store(list.item, item, from.data + (size_t)i * stride, stride);
+        const char* value = from.data + (size_t)i * stride;
+        if (list.item.kind != kind_struct) {
+            store(list.item, item, value, stride);
+            continue;
+        }
+        for (size_t f = 0; f < type->argTypes.size(); f++) {
+            const field_info& field = list.item.nested->fields[f];
+            store(field, (uint8_t*)item + field.offset, value + type->getTupleFieldOffset((int)f),
+              (uint32_t)type->argTypes[f]->getSizeOf());
+        }
     }
 }
 
@@ -191,15 +220,28 @@ void das_config_call::bind(das::Module& module, const das::string& name, const d
     das::addExternFunc(module, function, false, side_effects);
 }
 
-void das_config_call::add_fields(std::vector<arg_t>& args) {
-    for (const field_info& field : list->item.nested->fields) {
+bool das_config_call::plain_numbers(const config_reflect::struct_info& info) {
+    return std::all_of(info.fields.begin(), info.fields.end(), [](const field_info& field) {
+        return field.kind == kind_bool || field.kind == kind_int || field.kind == kind_uint || field.kind == kind_float;
+    });
+}
+
+void das_config_call::add_fields(std::vector<arg_t>& args, const config_reflect::struct_info& info, size_t offset) {
+    for (field_info field : info.fields) {
         if (args.size() == DAS_MAX_FUNCTION_ARGUMENTS) {
             return;
         }
+        field.offset += offset;
         if (const das::TypeDeclPtr type = value_type(field)) {
-            fields.push_back(field);
-            args.push_back({das_field_name::to_das(field.name), type,
-              value_init(field, (const uint8_t*)list->defaults + field.offset, type)});
+            const das::string name = das_field_name::to_das(field.name);
+            const bool taken
+              = std::any_of(args.begin(), args.end(), [&](const arg_t& arg) { return arg.name == name; });
+            if (!taken) {
+                fields.push_back(field);
+                args.push_back({name, type, value_init(field, (const uint8_t*)list->defaults + field.offset, type)});
+            }
+        } else if (field.kind == kind_struct && plain_numbers(*field.nested)) {
+            add_fields(args, *field.nested, field.offset);
         }
     }
 }
@@ -240,7 +282,7 @@ void das_config_call::bind_list(das::Module& module, das::TypeAnnotation* type, 
         } else if (list.shape == shape_array) {
             args.push_back({"index", int_type()});
         }
-        call.add_fields(args);
+        call.add_fields(args, *list.item.nested, 0);
         call.bind(module, list.shape == shape_array ? "put" : "add", row_ref(false), args, modify);
         if (list.shape != shape_map) {
             call.run = &run_row;
@@ -250,14 +292,16 @@ void das_config_call::bind_list(das::Module& module, das::TypeAnnotation* type, 
                 call.bind(module, "[]", row_ref(constant), {{"list", self}, {"index", int_type()}}, read);
             }
         }
-    } else if (const das::TypeDeclPtr value = value_type(list.item); value && list.shape != shape_map) {
+    }
+    if (const das::TypeDeclPtr value = item_type(list.item);
+      value && (list.shape == shape_list || list.shape == shape_array)) {
         field_info whole = list.item;
         whole.kind = kind_custom;
         whole.container = &list;
         whole.custom = &typeid(container_info);
         call.run = &run_set;
         call.bind(module, "set", void_type(), {{"list", handle(type, false)}, {"values", value_type(whole)}}, modify);
-        if (list.shape == shape_list) {
+        if (list.shape == shape_list && list.item.kind != kind_struct) {
             call.run = &run_push;
             call.bind(module, "push", void_type(), {{"list", handle(type, false)}, {"value", value}}, modify);
         }
