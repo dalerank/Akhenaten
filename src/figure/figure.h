@@ -214,7 +214,6 @@ public:
     ALLOW_SMART_CAST_FIGURE(soldier)
     ALLOW_SMART_CAST_FIGURE(enemy)
     ALLOW_SMART_CAST_FIGURE(worker)
-    ALLOW_SMART_CAST_FIGURE(hunter)
     ALLOW_SMART_CAST_FIGURE(carpenter)
     ALLOW_SMART_CAST_FIGURE(stonemason)
 

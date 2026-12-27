@@ -12,6 +12,8 @@ public:
     virtual void herd_scare();
     virtual void moveto(tile2i tile);
     virtual void start_raid(int days) {}
+
+    static bool is_downed(const figure& f);
 };
 
 bool figure_herd_roost(figure *f, int step, int bias, int max_dist, int terrain_mask);

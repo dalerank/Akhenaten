@@ -29,7 +29,6 @@
 #include "figuretype/figure_festival_priest.h"
 #include "figuretype/figure_fireman.h"
 #include "figuretype/figure_fishing_boat.h"
-#include "figuretype/figure_hunter.h"
 #include "figuretype/figure_kingdome_trader.h"
 #include "figuretype/figure_market_buyer.h"
 #include "figuretype/figure_priest.h"

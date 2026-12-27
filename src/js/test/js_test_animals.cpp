@@ -24,7 +24,6 @@
 #include "figuretype/figure_animal.h"
 #include "figuretype/figure_fishing_point.h"
 #include "figuretype/figure_frog.h"
-#include "figuretype/figure_hunter.h"
 #include "figuretype/figure_locust.h"
 #include "figuretype/figure_missile.h"
 #include "figuretype/figure_plagued_citizen.h"
@@ -206,31 +205,17 @@ ANK_FUNCTION_1(__test_scorpion_is_curse_raid);
 // Bypass hunt-animation callback: spawn the hunter's missile at its target.
 static int __test_hunter_force_shot(int hunter_fid) {
     figure* hunter = figure_get(hunter_fid);
-    if (!hunter || !hunter->is_alive()) {
+    if (!hunter || !hunter->is_alive() || !hunter->target_figure_id) {
         return 0;
     }
 
-    figure_impl* impl = hunter->dcast();
-    figure_hunter* h = impl ? impl->dcast_hunter() : nullptr;
-    if (!h) {
-        return 0;
-    }
-
-    if (!hunter->target_figure_id) {
-        return 0;
-    }
     figure* prey = figure_get(hunter->target_figure_id);
     if (!prey || !prey->is_alive()) {
         return 0;
     }
 
-    const auto& params = h->hunter_params();
-    auto missile = figure_missile::create(hunter->id, hunter->tile, prey->tile, h->missile_type());
-    if (!missile) {
-        return 0;
-    }
-    missile->runtime_data().missile_attack_value = params.animal_attack_value;
-    return missile->id();
+    auto missile = figure_missile::create(hunter->id, hunter->tile, prey->tile, FIGURE_HUNTER_SPEAR);
+    return missile ? missile->id() : 0;
 }
 ANK_FUNCTION_1(__test_hunter_force_shot);
 

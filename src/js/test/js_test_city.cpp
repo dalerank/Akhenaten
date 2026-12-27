@@ -52,7 +52,6 @@
 #include "figuretype/figure_ferry_boat.h"
 #include "figuretype/figure_flotsam.h"
 #include "figuretype/figure_frog.h"
-#include "figuretype/figure_hunter.h"
 #include "figuretype/figure_kingdome_trader.h"
 #include "figuretype/figure_locust.h"
 #include "figuretype/figure_trader_ship.h"

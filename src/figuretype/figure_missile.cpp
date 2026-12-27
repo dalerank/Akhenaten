@@ -13,7 +13,7 @@
 #include "figuretype/figure_enemy_spearman.h"
 #include "figuretype/figure_war_ship.h"
 #include "SDL_stdinc.h"
-#include "figuretype/figure_hunter.h"
+#include "figuretype/figure_animal.h"
 #include "game/game_events.h"
 #include "js/js_register.h"
 
@@ -457,8 +457,7 @@ static figure_id hunter_spear_prey_on_tile(tile2i tile) {
         }
         const e_figure_type type = f->type;
         if ((type == FIGURE_ANTELOPE || type == FIGURE_BIRDS || type == FIGURE_OSTRICH)
-            && f->action_state != FIGURE_ACTION_149_CORPSE
-            && !figure_hunter::prey_is_downed(f)) {
+            && !figure_animal::is_downed(*f)) {
             return fid;
         }
         if (fid == f->next_figure) {
@@ -492,18 +491,14 @@ void hunter_spear_figure_action(figure_missile *missile) {
     if (prey_id) {
         figure *prey = figure_get(prey_id);
         hunter_spear_mark_hunted(prey);
-        if (auto *h = hunter ? hunter->dcast_hunter() : nullptr) {
-            h->on_spear_hit_prey(prey);
-        }
+        das_vm().script_call("hunter_spear_hit", {bvariant((int32_t)hunter->id), bvariant((int32_t)prey_id)});
         missile->poof();
         missile->main_image_update();
         return;
     }
 
     if (landed) {
-        if (auto *h = hunter ? hunter->dcast_hunter() : nullptr) {
-            h->on_spear_miss();
-        }
+        das_vm().script_call("hunter_spear_miss", {bvariant((int32_t)hunter->id)});
         missile->poof();
     }
 

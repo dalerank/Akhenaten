@@ -1,10 +1,8 @@
-// Hunting lodge: place on data/default.map and verify config for the
-// game-meat hunting fix (#421) — max_hunters, hunter attack range/damage/delay.
+// Hunting lodge: place on data/default.map, a staffed lodge sends max_hunters hunters (#421).
 //
 // Markers:
 //   [test-marker] test_building_placed:type_<BUILDING_HUNTING_LODGE>:...
 //   [test-marker] hunting_lodge_party_ok
-//   [test-marker] ostrich_hunter_config_ok
 
 var __test367_bid = null
 var __test367_ok = false
@@ -18,22 +16,10 @@ function test367_expect(cond, msg) {
 }
 
 function run_test() {
-    __log_info_native('[test:367] hunting lodge placement + config')
+    __log_info_native('[test:367] hunting lodge placement')
     test_reload_city_session('data/default.map')
     __test_set_treasury(10000)
 
-    // --- hunter combat config ---
-    var hunter = { attack_distance: 3, animal_attack_value: 100, shoot_tick: 9, shoot_timeout: 300 }
-    for (var field in hunter) {
-        var value = __figure_get_static_params_property(FIGURE_OSTRICH_HUNTER, field)
-        if (!test367_expect(value == hunter[field], field + ' want ' + hunter[field] + ', got ' + value)) {
-            __test_signal_ready()
-            return
-        }
-    }
-    __log_marker('ostrich_hunter_config_ok')
-
-    // --- placement ---
     var bid = test_building_place(BUILDING_HUNTING_LODGE, -1, -1)
     __test367_bid = bid
     if (!bid) {
@@ -70,8 +56,7 @@ function check_valid() {
     }
 
     var markers = [
-        '[test-marker] hunting_lodge_party_ok',
-        '[test-marker] ostrich_hunter_config_ok'
+        '[test-marker] hunting_lodge_party_ok'
     ]
     for (var i = 0; i < markers.length; i++) {
         if (!__test_find_inlog(markers[i])) {

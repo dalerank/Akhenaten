@@ -27,6 +27,10 @@ bool figure_herd_roost(figure* f, int step, int bias, int max_dist, int terrain_
     }
 }
 
+bool figure_animal::is_downed(const figure& f) {
+    return !f.is_alive() || f.action_state == ACTION_12_HERD_HUNTED || f.action_state == FIGURE_ACTION_149_CORPSE;
+}
+
 void figure_animal::herd_moved() {
     base.advance_action(14);
 }

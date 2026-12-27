@@ -541,6 +541,8 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(roam_length)>("roam_length", "roam_length");
             addField<DAS_BIND_MANAGED_FIELD(max_roam_length)>("max_roam_length", "max_roam_length");
             addField<DAS_BIND_MANAGED_FIELD(wait_ticks_missile)>("wait_ticks_missile", "wait_ticks_missile");
+            addField<DAS_BIND_MANAGED_FIELD(movement_ticks_watchdog)>("movement_ticks_watchdog",
+              "movement_ticks_watchdog");
         }
     };
 
