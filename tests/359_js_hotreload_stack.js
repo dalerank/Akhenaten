@@ -28,7 +28,7 @@ function run_test() {
     __log_marker('hotreload_handlers_ok')
 
     // Full path: queue + exec + register handlers + config::refresh (UI reload).
-    // empire.js defines console_command modifiers, the ones that leaked.
+    // empire.js is an ordinary script; the console_command modifiers that leaked are all in das now.
     if (!__test_js_hotreload_file_stack_ok(':empire.js', iterations)) {
         __log_info_native('[test:359] file hotreload stack grew')
         __test_signal_ready()

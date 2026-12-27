@@ -1,33 +1,5 @@
 log_info("akhenaten: empire started")
 
-function console_tri_state_on_off(args, current) {
-	var v = args && args[0]
-	if (v === "0" || v === "off") {
-		return false
-	}
-	if (v === "1" || v === "on") {
-		return true
-	}
-	return !current
-}
-
-[console_command=empire_route_debug]
-function empire_route_debug_toggle(args) {
-	empire.route_debug_points = console_tri_state_on_off(args, empire.route_debug_points)
-	log_info("empire_route_debug_points: " + empire.route_debug_points)
-}
-
-[console_command=distant_battle_test]
-function console_command_distant_battle_test(args) {
-	var strength = parseInt((args && args[0]) || "50", 10)
-	var cityId = parseInt((args && args[1]) || "0", 10)
-	if (strength <= 0) {
-		strength = 50
-	}
-	__distant_battle_cheat_setup_test(strength, cityId)
-	log_info("distant_battle_test: city_id=ы" + cityId + " strength=" + strength)
-}
-
 empire {
     @luxury_goods_traded_sum { get: __empire_luxury_goods_traded_sum }
     @has_distant_battle { get: __empire_has_distant_battle }

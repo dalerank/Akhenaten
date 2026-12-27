@@ -121,6 +121,7 @@ require city/fog_of_war_rules
 require empire/city_names
 require empire/city_types
 require empire/trade_rules
+require empire/empire_console
 require city/popup_messages
 require city/city_sounds
 require city/figure_sounds
