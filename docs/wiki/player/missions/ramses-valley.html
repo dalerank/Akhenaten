@@ -76,14 +76,14 @@
           <dd>architect post, decorative gatehouse, 2× ferry, 4× large statue, temple complex ra, temple ra. Placed when the mission starts, as in the original mission1.pak; a save from an older version gets the ones that still fit once when it is loaded.</dd>
           <dt>Gods</dt><dd>Osiris (1), Ra (2), Bast (1)</dd>
           <dt>Previous</dt><dd><a href="abu-simbel.html">43 Abu Simbel</a></dd>
-          <dt>Next</dt><dd>campaign end (<code>next_mission: -1</code> — not Pi-Yer 45)</dd>
+          <dt>Next</dt><dd>campaign end (<code>next_mission = -1</code> — not Pi-Yer 45)</dd>
           <dt>Status</dt><dd><span class="mission-badge badge-impl">Implemented</span></dd>
         </dl>
       </div>
 
       <div class="deviation-note">
-        <strong>Full redefine (2026-07-31):</strong> <code>hide_pak_*</code> empire + JS event graph
-        (dump <span class="file-ref">tmp/mission44_pak.txt</span>). Favour pharaoh×27 TROOPS: <code>events[]</code> BY_FAVOUR pak i=8, at Kingdom rating 0 the engine sends it (<code>event_manager_t::update_kingdom_favour</code>, OG <code>city/kingdom.c</code> <code>city_emperor_update</code>): warnings, then the attack; chained waves attack with it; called off if the rating reaches 15 first; it can come again 12 months later.
+        <strong>Full redefine (2026-07-31):</strong> own empire map and event graph
+        (dump <span class="file-ref">tmp/mission44_pak.txt</span>). Favour pharaoh×27 TROOPS: <code>t.scenario_events</code> <code>by_favour</code> pak i=8, at Kingdom rating 0 the engine sends it (<code>event_manager_t::update_kingdom_favour</code>, OG <code>city/kingdom.c</code> <code>city_emperor_update</code>): warnings, then the attack; chained waves attack with it; called off if the rating reaches 15 first; it can come again 12 months later.
         Monument goal <strong>45</strong> (Grand Royal Tomb 48 + burial linen 16/16, luxury 20/16 (2) → <code>trunc(6.32·√50+0.5)=45</code>). Soft: lamp/paint playtest.
       </div>
 
@@ -109,12 +109,12 @@
           <summary>Files &amp; dump</summary>
           <div class="details-body">
             <p><code>map_file</code>: <span class="file-ref">data/maps/m_044_ramses_in_the_valley.map</span>.
-              Script: <span class="file-ref">src/scripts/mission/m_044_ramses_in_the_valley.js</span>.
+              Script: <span class="file-ref">src/scripts/das/missions/m_044_ramses_in_the_valley.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>.
               Dump: <span class="file-ref">tmp/mission44_pak.txt</span> (2026-07-31).
               Empire id 21, <code>map_background</code> pack empire id 21. Climate desert.
               Messages: <code>message_mission_ramses_valley</code> (453) / <code>_2</code> (468).
-              SKIP empty map_obj idx=1. Events in JS (28). Our city: Deir el-Medina.
-              Trade (JS): Pwenet · Enkomi · Kharga · Dakhla · Sumur · Piramesse · Timna;
+              SKIP empty map_obj idx=1. Events in <code>t.scenario_events</code> (28). Our city: Deir el-Medina.
+              Trade: Pwenet · Enkomi · Kharga · Dakhla · Sumur · Piramesse · Timna;
               display Men-nefer / Sawu / Tyre / Waset / Abu / Thinis / Qadesh / Migdol / Abu Simbel / Heh.
               Sea routes 1–3 · land 4–7; 6 ornaments.</p>
             <p>Sea invasion events carry the OG warship count as <code>warships</code> (pak <code>phrase_var</code>): i=8 ×4.</p>

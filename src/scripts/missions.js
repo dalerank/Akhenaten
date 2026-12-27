@@ -336,7 +336,6 @@ import mission.m_034_byblos
 import mission.m_035_baki
 import mission.m_036_rowarty
 import mission.m_037_hetepsensusret
-import mission.m_044_ramses_in_the_valley
 import mission.m_046_migdol
 import mission.m_047_tanis
 import mission.m_048_alexandria_1
