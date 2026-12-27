@@ -5,56 +5,66 @@ require building_config
 
 struct ComplexUpgrade : BuildingBase {
     function upgrade_config(var p : building_static_params) {
-        with (p) {
+        p {
             building_size = 3
+            cost = (180, 250, 300, 500, 800)
             labor_category = LaborCategory.religion
             damage_proof = true
             fire_proof = true
-            cost.set(180, 250, 300, 500, 800)
         }
     }
 
     function altar_config(var p : building_static_params; art : Pack) {
         self.upgrade_config(p)
-        with (p) {
-            animations.preview = Anim(pack = art, id = 7)
-            animations.base_n = Anim(pack = art, id = 2, offset = 3)
-            animations.base_w = Anim(pack = art, id = 2)
-            animations.base_e = Anim(pack = art, id = 2)
-            animations.base_s = Anim(pack = art, id = 2, offset = 3)
-            needs.altar = true
+        p {
+            needs { altar = true }
+
+            animations {
+                Anim preview { pack = art; id = 7 }
+                Anim base_n { pack = art; id = 2; offset = 3 }
+                Anim base_w { pack = art; id = 2 }
+                Anim base_e { pack = art; id = 2 }
+                Anim base_s { pack = art; id = 2; offset = 3 }
+            }
         }
     }
 
     function oracle_config(var p : building_static_params; art : Pack) {
         self.upgrade_config(p)
-        with (p) {
-            animations.preview = Anim(pack = art, id = 7, offset = 2)
-            animations.base_n = Anim(pack = art, id = 3, offset = 3)
-            animations.base_w = Anim(pack = art, id = 1)
-            animations.base_e = Anim(pack = art, id = 3)
-            animations.base_s = Anim(pack = art, id = 1, offset = 3)
-            needs.oracle = true
+        p {
+            needs { oracle = true }
+
+            animations {
+                Anim preview { pack = art; id = 7; offset = 2 }
+                Anim base_n { pack = art; id = 3; offset = 3 }
+                Anim base_w { pack = art; id = 1 }
+                Anim base_e { pack = art; id = 3 }
+                Anim base_s { pack = art; id = 1; offset = 3 }
+            }
         }
     }
 
     function fancy_altar_config(var p : building_static_params; art : Pack) {
         self.altar_config(p, art)
-        with (p) {
-            animations.fancy_n = Anim(pack = art, id = 7, offset = 1)
-            animations.fancy_w = Anim(pack = art, id = 7)
-            animations.fancy_e = Anim(pack = art, id = 7)
-            animations.fancy_s = Anim(pack = art, id = 7, offset = 1)
+        p {
+            animations {
+                Anim fancy_n { pack = art; id = 7; offset = 1 }
+                Anim fancy_w { pack = art; id = 7 }
+                Anim fancy_e { pack = art; id = 7 }
+                Anim fancy_s { pack = art; id = 7; offset = 1 }
+            }
         }
     }
 
     function fancy_oracle_config(var p : building_static_params; art : Pack) {
         self.oracle_config(p, art)
-        with (p) {
-            animations.fancy_n = Anim(pack = art, id = 7, offset = 3)
-            animations.fancy_w = Anim(pack = art, id = 7, offset = 2)
-            animations.fancy_e = Anim(pack = art, id = 7, offset = 2)
-            animations.fancy_s = Anim(pack = art, id = 7, offset = 3)
+        p {
+            animations {
+                Anim fancy_n { pack = art; id = 7; offset = 3 }
+                Anim fancy_w { pack = art; id = 7; offset = 2 }
+                Anim fancy_e { pack = art; id = 7; offset = 2 }
+                Anim fancy_s { pack = art; id = 7; offset = 3 }
+            }
         }
     }
 }
@@ -63,10 +73,13 @@ struct ComplexUpgrade : BuildingBase {
 struct AltarAmon : ComplexUpgrade {
     function config(var p : building_static_params) {
         self.altar_config(p, Pack.temple_nile)
-        with (p) {
-            animations.fancy_n = Anim(pack = Pack.temple_nile, id = 7)
-            animations.fancy_w = Anim(pack = Pack.temple_nile, id = 7, offset = 1)
+        p {
             build_menu_text = "#building_temple_complex_altar_amon"
+
+            animations {
+                Anim fancy_n { pack = Pack.temple_nile; id = 7 }
+                Anim fancy_w { pack = Pack.temple_nile; id = 7; offset = 1 }
+            }
         }
     }
 }
@@ -75,10 +88,13 @@ struct AltarAmon : ComplexUpgrade {
 struct OracleThoth : ComplexUpgrade {
     function config(var p : building_static_params) {
         self.oracle_config(p, Pack.temple_nile)
-        with (p) {
-            animations.fancy_n = Anim(pack = Pack.temple_nile, id = 7, offset = 2)
-            animations.fancy_w = Anim(pack = Pack.temple_nile, id = 7, offset = 3)
+        p {
             build_menu_text = "#building_temple_complex_oracle_thoth"
+
+            animations {
+                Anim fancy_n { pack = Pack.temple_nile; id = 7; offset = 2 }
+                Anim fancy_w { pack = Pack.temple_nile; id = 7; offset = 3 }
+            }
         }
     }
 }

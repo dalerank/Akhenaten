@@ -6,11 +6,14 @@ require shrine
 struct ShrineOsiris : Shrine {
     function config(var p : building_static_params) {
         self.shrine_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 75)
-            animations.base = Anim(pack = Pack.general, id = 75)
+        p {
             overlay = Overlay.religion_osiris
             info_sound = "Wavs/shr_osiris.wav"
+
+            animations {
+                Anim preview { pack = Pack.general; id = 75 }
+                Anim base { pack = Pack.general; id = 75 }
+            }
         }
     }
 }
@@ -19,11 +22,14 @@ struct ShrineOsiris : Shrine {
 struct ShrineRa : Shrine {
     function config(var p : building_static_params) {
         self.shrine_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 74)
-            animations.base = Anim(pack = Pack.general, id = 74)
+        p {
             overlay = Overlay.religion_ra
             info_sound = "Wavs/SHR_RA.wav"
+
+            animations {
+                Anim preview { pack = Pack.general; id = 74 }
+                Anim base { pack = Pack.general; id = 74 }
+            }
         }
     }
 }
@@ -32,11 +38,14 @@ struct ShrineRa : Shrine {
 struct ShrinePtah : Shrine {
     function config(var p : building_static_params) {
         self.shrine_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 73)
-            animations.base = Anim(pack = Pack.general, id = 73)
+        p {
             overlay = Overlay.religion_ptah
             info_sound = "Wavs/SHR_PTAH.wav"
+
+            animations {
+                Anim preview { pack = Pack.general; id = 73 }
+                Anim base { pack = Pack.general; id = 73 }
+            }
         }
     }
 }
@@ -45,11 +54,14 @@ struct ShrinePtah : Shrine {
 struct ShrineSeth : Shrine {
     function config(var p : building_static_params) {
         self.shrine_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 72)
-            animations.base = Anim(pack = Pack.general, id = 72)
+        p {
             overlay = Overlay.religion_seth
             info_sound = "Wavs/SHR_SETH.wav"
+
+            animations {
+                Anim preview { pack = Pack.general; id = 72 }
+                Anim base { pack = Pack.general; id = 72 }
+            }
         }
     }
 }
@@ -58,11 +70,14 @@ struct ShrineSeth : Shrine {
 struct ShrineBast : Shrine {
     function config(var p : building_static_params) {
         self.shrine_config(p)
-        with (p) {
-            animations.preview = Anim(pack = Pack.general, id = 71)
-            animations.base = Anim(pack = Pack.general, id = 71)
+        p {
             overlay = Overlay.religion_bast
             info_sound = "Wavs/SHR_BAST.wav"
+
+            animations {
+                Anim preview { pack = Pack.general; id = 71 }
+                Anim base { pack = Pack.general; id = 71 }
+            }
         }
     }
 }
