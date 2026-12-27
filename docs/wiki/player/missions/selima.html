@@ -293,7 +293,7 @@
       <p>Goals match original campaign scenario 8. No monument requirement — military and trade ratings dominate.</p>
 
       <h2 id="events">Scripted events</h2>
-      <p>Verified against pak scenario 8 (2026-07-25 dump). Enemy is <strong>Libyan</strong> (<code>ENEMY_5_LIBIAN</code>). Favour Pharaoh army size 63 (rolled 40–75, 9 warning months) is an <code>events[]</code> BY_FAVOUR invasion: at Kingdom rating 0 the engine sends it (<code>event_manager_t::update_kingdom_favour</code>, OG <code>city/kingdom.c</code> <code>city_emperor_update</code>): warnings, then the attack; chained waves attack with it; called off if the rating reaches 15 first; it can come again 12 months later. No distant-battle event in pak.</p>
+      <p>Verified against pak scenario 8 (2026-07-25 dump). Enemy is <strong>Libyan</strong> (<code>ENEMY_5_LIBIAN</code>). Favour Pharaoh army size 63 (rolled 40–75, 9 warning months) is a <code>t.scenario_events</code> BY_FAVOUR invasion: at Kingdom rating 0 the engine sends it (<code>event_manager_t::update_kingdom_favour</code>, OG <code>city/kingdom.c</code> <code>city_emperor_update</code>): warnings, then the attack; chained waves attack with it; called off if the rating reaches 15 first; it can come again 12 months later. No distant-battle event in pak.</p>
 
       <div class="tutorial-step">
         <span class="step-tag">Year 0 · month 2</span>
@@ -356,17 +356,18 @@
         <p style="color:var(--text-muted);font-size:0.85rem">Paths relative to repository root.</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/mission/m_008_selima.js</code></summary>
+          <summary>Mission script — <code>src/scripts/das/missions/m_008_selima.das</code></summary>
           <div class="details-body">
-            <p>Imported by <span class="file-ref">src/scripts/missions.js</span>. Full empire redefine: <code>hide_pak_cities</code> / <code>hide_pak_routes</code> / <code>hide_pak_objects</code>, <code>map_background</code>, empire id <strong>0</strong>, cities with <code>pos</code>/<code>idx</code>, land <code>empire_routes</code>, region texts, ornaments.</p>
-            <pre><code><span class="kw">win_criteria</span> {
-  <span class="kw">population</span> <span class="num">3000</span> · <span class="kw">culture</span> <span class="num">20</span> · <span class="kw">prosperity</span> <span class="num">20</span>
-  <span class="kw">kingdom</span> <span class="num">55</span> · monuments off
-}
+            <p>Shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. The method <code>empire</code> gives the whole empire map (its cities replace those of the original file): cities, land routes, region texts, ornaments; empire id <strong>0</strong> (<code>t.empire_map</code>).</p>
+            <pre><code>m.goals.population = <span class="num">3000</span>
+m.goals.culture = <span class="num">20</span>
+m.goals.prosperity = <span class="num">20</span>
+m.goals.kingdom = <span class="num">55</span>
+m.goals.housing_level = <span class="num">10</span>
 <span class="cmt">// Trade: Men-nefer r1 1100 · Timna r2 1650 · Behdet r3 400</span>
 <span class="cmt">//         Abedju r4 500 · Kerma r9 450 · approach r6</span>
 <span class="cmt">// Display routes: Nekhen 6 (pak pts); Nubt 7 / Kyrene 8 / Byblos 10 — 2-pt stubs</span></code></pre>
-            <p>Raids: <code>mission8_raid_list</code> runs through <code>mission_raids_month</code> (<span class="file-ref">src/scripts/missions.js</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months_initial</code> months later, the point rolled from the event&rsquo;s <code>location_fields</code>, its <code>on_completed</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=5 ×9 announced y2m4 &rarr; attacks y3m4, recurring · i=25 ×22 announced y7m0 &rarr; attacks y7m4.</p>
+            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=5 ×9 announced y2m4 &rarr; attacks y3m4, recurring · i=25 ×22 announced y7m0 &rarr; attacks y7m4.</p>
           </div>
         </details>
 
@@ -376,21 +377,39 @@
             <ul class="event-list">
               <li>
                 <span class="ev-name">event_mission_start</span>
-                <span class="ev-line">~on_start</span>
-                <span class="ev-desc">Libyan/Egyptian/Seth sprites; finer-things message; <code>empire.set_id(0)</code> / <code>set_expanded(false)</code>.</span>
-                <span class="ev-fn">mission8_on_start</span>
+                <span class="ev-line">line 124</span>
+                <span class="ev-desc">The shared handler shows <code>t.start_message</code>, loads <code>t.image_packs</code> (Libyan, Egyptian and Seth sprites) and opens empire map 0 (<code>t.empire_map</code>, <code>t.empire_access</code>).</span>
+                <span class="ev-fn">on_event_mission_start (mission_base.das)</span>
               </li>
               <li>
                 <span class="ev-name">event_advance_month</span>
-                <span class="ev-line">requests</span>
-                <span class="ev-desc">Luxury recurring +10/−19/late→+2→Kerma siege→troops 4; Kerma siege y7→troops 7 (MESSAGE→open Men-nefer / −10); Libyan×22→+2→siege→troops 4 (MESSAGE→open Men-nefer→+2 / −2); demand timber/luxury; wage; price luxury↓ / reeds↑.</span>
-                <span class="ev-fn">mission8_pharaoh_request_* / kerma_siege / demands</span>
+                <span class="ev-line">line 192</span>
+                <span class="ev-desc">Luxury every other year +10/−19/late→+2→Kerma siege→troops 4. The request and its outcomes are the rows 10 to 14; every next one adds 10 to the tags.</span>
+                <span class="ev-fn">on_month</span>
               </li>
               <li>
                 <span class="ev-name">event_advance_month</span>
-                <span class="ev-line">invasions</span>
-                <span class="ev-desc">Libyan 9 yearly m4 (clear → +2) / 22 once (clear → +2, destroy-goal → −2); favour 63. Demand timber y8+ m8 / luxury y19+ m2 yearly.</span>
-                <span class="ev-fn">mission8_raid_list / demands / events[] favour</span>
+                <span class="ev-line">line 166</span>
+                <span class="ev-desc">Kerma siege y7 and troops 7 (MESSAGE→open Men-nefer / −10); wage; price luxury↓ / reeds↑; demand timber y8+ m8 / luxury y19+ m2 yearly.</span>
+                <span class="ev-fn">t.calendar rows, outcomes in t.chained</span>
+              </li>
+              <li>
+                <span class="ev-name">event_advance_month</span>
+                <span class="ev-line">line 183</span>
+                <span class="ev-desc">Libyan 9 yearly m4 (→ +2) / 22 once (→ +2 → Kerma siege → troops 4).</span>
+                <span class="ev-fn">t.raids rows, on_raid</span>
+              </li>
+              <li>
+                <span class="ev-name">troops 4</span>
+                <span class="ev-line">line 152</span>
+                <span class="ev-desc">Troops for Men-nefer (MESSAGE→open Men-nefer→+2 / −2): made once, by the first event that leads to it.</span>
+                <span class="ev-fn">lead_to_troops</span>
+              </li>
+              <li>
+                <span class="ev-name">t.scenario_events (engine)</span>
+                <span class="ev-line">line 130</span>
+                <span class="ev-desc">Favour army 63, sent by the engine at Kingdom rating 0.</span>
+                <span class="ev-fn">event_manager_t::update_kingdom_favour</span>
               </li>
             </ul>
           </div>
