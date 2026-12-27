@@ -115,16 +115,6 @@ int building_obelisk::current_work_ticks() const {
     return st->work_ticks;
 }
 
-vec2i building_obelisk::carpenter_work_pixel() const {
-    const auto *st = current_stage();
-    return st ? st->carpenter_point : vec2i{};
-}
-
-vec2i building_obelisk::stonemasons_work_pixel() const {
-    const auto *st = current_stage();
-    return st ? st->stonemasons_point : vec2i{};
-}
-
 void building_obelisk::set_carpenter_works(figure_id fid) {
     runtime_data().carpenter_works = fid;
 }

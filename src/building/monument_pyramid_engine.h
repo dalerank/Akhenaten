@@ -146,7 +146,6 @@ public:
     void size_norm_origin(int part_count, int &min_dx, int &min_dy) const;
     int part_height(const pyramid_part_state &p) const;
     int rotated_kind(int kind, int view) const;
-    int geometric_kind(tile2i nw, vec2i footprint, tile2i part_tile) const;
     // OG layout kind for subtype (inner-ring edges stay EDGE_*, not INNER).
     int layout_kind(building *head, int subtype) const;
     int ramp_base_image(building &part, int kind, e_pyramid_style style) const;
@@ -174,9 +173,7 @@ monument_pyramid_engine& pyramid_engine();
 void pyramid_engine_clear_all();
 void pyramid_engine_init(building *main);
 
-void pyramid_engine_init_mudbrick(building *main);
 void pyramid_engine_start_block_phase(building *main);
-bool pyramid_engine_blocks_finished(building *main);
 
 int pyramid_engine_try_assign_bricklayer(building *main, figure_id fid);
 bool pyramid_engine_part_has_active_worker(building_id part_id);
@@ -184,8 +181,6 @@ void pyramid_engine_place_block(building_id part_id, figure_id fid);
 int pyramid_engine_boost_blocks(building *main, int max_count);
 void pyramid_engine_find_frontier(building *main, svector<building_id, PYRAMID_PARTS_CAPACITY> &frontier);
 
-building_id pyramid_engine_find_mason_waiting_for_block(building *main);
-e_resource pyramid_engine_block_material(building_id part_id);
 void pyramid_engine_laborer_deliver_block(figure_id mason_fid);
 
 int pyramid_engine_part_needs_ramp(building_id part_id);

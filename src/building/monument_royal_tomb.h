@@ -135,7 +135,6 @@ public:
     static building_royal_tomb* find_work(e_figure_type type, figure_id fid, bool assign);
     static building_royal_tomb* find_artisan_work(int stage);
     static bool goals_reached();
-    static void seal_all_finished();
 
 private:
     void init_part(int index);

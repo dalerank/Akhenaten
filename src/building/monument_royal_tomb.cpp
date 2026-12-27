@@ -508,16 +508,6 @@ void building_royal_tomb::seal_if_goals_reached() {
     m->refresh_part_images();
 }
 
-void building_royal_tomb::seal_all_finished() {
-    for (building& b : city_buildings()) {
-        if (b.is_valid() && b.is_main()) {
-            if (auto* t = b.dcast_royal_tomb()) {
-                t->seal_if_goals_reached();
-            }
-        }
-    }
-}
-
 void building_royal_tomb::set_completed() {
     building_royal_tomb* m = main_tomb();
     auto& md = m->runtime_data();

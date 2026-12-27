@@ -204,10 +204,6 @@ void mastaba_engine_clear_building(building_id id) {
     mastaba_engine().clear_building(id);
 }
 
-void mastaba_engine_clear_all() {
-    mastaba_engine().clear_all();
-}
-
 bool mastaba_engine_is(building *b) {
     if (!b) {
         return false;

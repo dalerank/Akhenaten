@@ -235,5 +235,4 @@ public:
 };
 
 void map_mastaba_tiles_add(int building_id, tile2i tile, int size, int image_id, int terrain);
-tile2i building_small_mastaba_bricks_waiting_tile(building *b);
 int building_small_mastabe_get_bricks_image(int orientation, e_building_type type, tile2i tile, tile2i start, tile2i end, int layer);

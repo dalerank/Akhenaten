@@ -1,5 +1,4 @@
 #include "monuments.h"
-#include "city/buildings.h"
 #include "building/monuments_chunks.h"
 
 #include "building/building.h"
@@ -10,10 +9,8 @@
 #include "building/monument_royal_tomb.h"
 #include "graphics/image.h"
 #include "graphics/view/view.h"
-#include "empire/empire.h"
 #include "figure/figure.h"
 #include "core/svector.h"
-#include "city/city_resource.h"
 #include "city/city_message.h"
 #include "game/resource.h"
 #include "grid/grid.h"
@@ -137,48 +134,6 @@ int building_monument_workers_onsite(building *b, e_figure_type figure_type) {
     return num_workers;
 }
 
-int building_monument_get_monument(tile2i tile, e_resource resource, int road_network_id, tile2i &dst) {
-    if (city_resource().is_stockpiled(resource)) {
-        return 0;
-    }
-
-    //int min_dist = INFINITE;
-    //building *min_building = 0;
-    //for (e_building_type type = BUILDING_MONUMENT_FIRST_ID; type < BUILDING_TYPE_MAX; type++) {
-    //    if (!g_monument_types[type]) {
-    //        continue;
-    //    }
-    //
-    //    for (building *b = building_first_of_type(type); b; b = b->next_of_type) {
-    //        if (b->data.monuments.phase == MONUMENT_FINISHED ||
-    //            b->data.monuments.phase < MONUMENT_START ||
-    //            building_monument_is_construction_halted(b) ||
-    //            (!resource && building_monument_needs_resources(b))) {
-    //            continue;
-    //        }
-    //        short needed = b->resources[resource];
-    //        if ((needed - building_monument_resource_in_delivery(b, resource)) <= 0) {
-    //            continue;
-    //        }
-    //        if (!map_has_road_access(b->tile, b->size) ||
-    //            b->distance_from_entry <= 0 || b->road_network_id != road_network_id) {
-    //            continue;
-    //        }
-    //        int dist = calc_maximum_distance(b->tile, tile);
-    //        if (dist < min_dist) {
-    //            min_dist = dist;
-    //            min_building = b;
-    //        }
-    //    }
-    //}
-    //
-    //if (min_building && min_dist < INFINITE) {
-    //    map_point_store_result(min_building->road_access, dst);
-    //    return min_building->id;
-    //}
-    return 0;
-}
-
 bool building_monument_has_unfinished(std::initializer_list<e_building_type> types,
   bool main_parts_only, bool include_just_placed) {
     for (building *b = building_begin(); b != building_end(); ++b) {
@@ -238,15 +193,6 @@ int building_monument::phase_worker_count(int ph_id, e_figure_type type) const {
         }
     }
     return total;
-}
-
-int building_monument::phase_bricks_per_block(int ph_id) const {
-    int blocks = phase_blocks(ph_id);
-    int bricks = needs_resource(RESOURCE_BRICKS, ph_id);
-    if (blocks > 0 && bricks > 0) {
-        return std::max(1, bricks / blocks);
-    }
-    return bricks > 0 ? bricks : 100;
 }
 
 int building_monument::phase_for_blocks_done(int blocks_done) const {
@@ -367,21 +313,6 @@ void building_monument::on_map_start(const scenario_map_building_t& row) {
     }
 }
 
-void building_monument_finish_monuments() {
-    buildings_valid_do([&] (building &b) {
-        auto monument = b.dcast_monument();
-        auto &monumentd = monument->runtime_data();
-        if (monumentd.phase != MONUMENT_FINISHED) {
-            return;
-        }
-
-        monument->set_phase(MONUMENT_FINISHED);
-        for (auto &r: monumentd.resources_pct) {
-            r = 0;
-        }
-    });
-}
-
 bool building_monument::needs_resources() const {   
     auto &d = runtime_data();
     if (d.phase == MONUMENT_FINISHED) {
@@ -449,55 +380,6 @@ int building_monument::progress() {
     return 1;
 }
 
-int building_monument_get_id(e_building_type type) {
-    building *b = building_first_of_type(type);
-    if (!b->is_monument()) {
-        return 0;
-    }
-
-    return b->id;
-}
-
-int building_monument_count_temple_complex(void) {
-    auto temple_complex = {
-        BUILDING_TEMPLE_COMPLEX_OSIRIS,
-        BUILDING_TEMPLE_COMPLEX_RA,
-        BUILDING_TEMPLE_COMPLEX_PTAH,
-        BUILDING_TEMPLE_COMPLEX_SETH,
-        BUILDING_TEMPLE_COMPLEX_BAST,
-    };
-
-    const int count = city_building_stats().count_active(temple_complex);
-    return count;
-}
-
-bool building_monument::has_labour_problems() const {
-    return (base.num_workers < base.max_workers);
-}
-
-int building_monument::working() {
-    auto &d = runtime_data();
-    if (d.phase != MONUMENT_FINISHED || base.state != BUILDING_STATE_VALID) {
-        return 0;
-    }
-
-    if (has_labour_problems()) {
-        return 0;
-    }
-
-    return id();
-}
-
-bool building_monument::requires_resource(e_resource resource) const {
-    int phases = this->phases();
-    for (int phase = 1; phase < phases; phase++) {
-        if (needs_resource(resource, phase) > 0) {
-            return true;
-        }
-    }
-    return false;
-}
-
 span_const<uint16_t> building_monument::active_workers() const {
     auto &d = runtime_data();
     return span_const<uint16_t>(d.workers);
@@ -552,36 +434,6 @@ void building_monument::set_tile_progress(tile2i tile, int v) {
     map_monuments_set_progress(tile, v);
 }
 
-bool building_monument::has_required_resources_to_build() const {
-    int phases = this->phases();
-    for (int phase = 1; phase < phases; phase++) {
-        for (e_resource r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
-            if (needs_resource(r, phase) > 0 && !empire().can_produce_resource(r)) {
-                return false;
-            }
-        }
-    }
-    return true;
-}
-
-int building_monument::upgraded() {
-    int monument_id = working();
-    building *b = building_get(monument_id);
-    if (!monument_id) {
-        return 0;
-    }
-    auto &monumentd = b->dcast_monument()->runtime_data();
-    if (!monumentd.upgrades) {
-        return 0;
-    }
-    return monument_id;
-}
-
-int building_monument::module_type() {
-    auto &d = runtime_data();
-    return d.upgrades;
-}
-
 // Former storage-yard sled delivery table: no longer used, its slots are kept so saves keep their layout.
 bool building_monument::need_workers() const {
     return has_free_worker_slot();
@@ -600,19 +452,6 @@ bool building_monument::has_free_worker_slot() const {
     }
 
     return false;
-}
-
-int building_monument::is_construction_halted() {
-    return main()->state() == BUILDING_STATE_MOTHBALLED;
-}
-
-int building_monument::toggle_construction_halted() {
-    building_impl *m = main();
-    const bool halt = (m->state() != BUILDING_STATE_MOTHBALLED);
-    for (building_impl *part = m; part; part = part->has_next() ? part->next() : nullptr) {
-        part->base.state = halt ? BUILDING_STATE_MOTHBALLED : BUILDING_STATE_VALID;
-    }
-    return halt ? 1 : 0;
 }
 
 bool building_monument::need_stonemason() {

@@ -136,9 +136,6 @@ inline int pyramid_laborer_can_enter_ramp(figure_id fid) {
 inline void pyramid_laborer_pair_with_mason(figure_id fid) {
     pyramid_figure_engine().laborer_pair_with_mason(fid);
 }
-inline void pyramid_figure_follow_closely(figure_id fid, figure_id leader_id, int climb_step_n, int distance) {
-    pyramid_figure_engine().follow_closely(fid, leader_id, climb_step_n, distance);
-}
 inline figure_id pyramid_figure_find_train_leader(figure_id fid, int *position) {
     return pyramid_figure_engine().find_train_leader(fid, position);
 }
@@ -153,9 +150,6 @@ inline void pyramid_figure_spawn_single_sled(figure_id laborer_fid) {
 }
 inline pyramid_figure_work_t *pyramid_figure_work_data(figure *f) {
     return pyramid_figure_engine().work_data(f);
-}
-inline uint8_t &pyramid_figure_walk_mode(figure *f) {
-    return pyramid_figure_engine().walk_mode(f);
 }
 inline building_id pyramid_figure_work_part_bid(figure *f) {
     return pyramid_figure_engine().work_part_bid(f);

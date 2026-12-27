@@ -66,7 +66,6 @@ void mastaba_collect_parts(building *any_part, svector<building *, MASTABA_PARTS
 pyramid_main_state *pyramid_main_state_get(building_id main_id);
 pyramid_part_state *pyramid_part_state_get(building_id part_id);
 void mastaba_engine_clear_building(building_id id);
-void mastaba_engine_clear_all();
 
 bool mastaba_engine_is(building* b);
 

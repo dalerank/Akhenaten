@@ -150,24 +150,6 @@ int monument_pyramid_engine::rotated_kind(int kind, int view) const {
     return kind;
 }
 
-int monument_pyramid_engine::geometric_kind(tile2i nw, vec2i footprint, tile2i part_tile) const {
-    const int max_x = nw.x() + footprint.x - 2;
-    const int max_y = nw.y() + footprint.y - 2;
-    const bool at_min_x = part_tile.x() <= nw.x();
-    const bool at_min_y = part_tile.y() <= nw.y();
-    const bool at_max_x = part_tile.x() >= max_x;
-    const bool at_max_y = part_tile.y() >= max_y;
-    if (at_min_x && at_min_y) return PYRAMID_PART_CORNER_TOP;
-    if (at_min_x && at_max_y) return PYRAMID_PART_CORNER_LEFT;
-    if (at_max_x && at_max_y) return PYRAMID_PART_CORNER_BOTTOM;
-    if (at_max_x && at_min_y) return PYRAMID_PART_CORNER_RIGHT;
-    if (at_min_x) return PYRAMID_PART_EDGE_TOP_LEFT;
-    if (at_max_y) return PYRAMID_PART_EDGE_BOTTOM_LEFT;
-    if (at_max_x) return PYRAMID_PART_EDGE_BOTTOM_RIGHT;
-    if (at_min_y) return PYRAMID_PART_EDGE_TOP_RIGHT;
-    return PYRAMID_PART_INNER;
-}
-
 int monument_pyramid_engine::layout_kind(building *head, int subtype) const {
     const int size = std::clamp(size_variant(head), 0, PYRAMID_SIZE_COUNT - 1);
     const int n = std::clamp(part_count(head), 0, (int)PYRAMID_PARTS_CAPACITY);
@@ -331,10 +313,6 @@ void pyramid_engine_init(building *main) {
     }
 }
 
-void pyramid_engine_init_mudbrick(building *main) {
-    pyramid_engine_init(main);
-}
-
 void pyramid_engine_start_block_phase(building *main) {
     building* head = pyramid_engine().chain_head(main);
     if (!head) {
@@ -365,15 +343,6 @@ void pyramid_engine_start_block_phase(building *main) {
     }
     ms->remaining_blocks = (uint16_t)pyramid_engine().block_total(head);
     ms->block_phase_active = 1;
-}
-
-bool pyramid_engine_blocks_finished(building *main) {
-    building* head = pyramid_engine().chain_head(main);
-    auto *ms = pyramid_main_state_get(head ? head->id : 0);
-    if (!ms || !pyramid_engine().uses_block_engine(head) || !ms->block_phase_active) {
-        return false;
-    }
-    return ms->remaining_blocks == 0;
 }
 
 int monument_pyramid_engine::part_height(const pyramid_part_state &p) const {
@@ -762,49 +731,6 @@ int pyramid_engine_try_assign_bricklayer(building *main, figure_id fid) {
         return part_id;
     }
     return 0;
-}
-
-building_id pyramid_engine_find_mason_waiting_for_block(building *main) {
-    building* head = pyramid_engine().chain_head(main);
-    if (!head) {
-        return 0;
-    }
-    svector<building *, PYRAMID_PARTS_CAPACITY> parts;
-    pyramid_engine().collect_parts(head, parts);
-    for (building *p : parts) {
-        auto *ps = pyramid_part_state_get(p->id);
-        if (!ps || !ps->worker_figure_id) {
-            continue;
-        }
-        figure *f = figure_get(ps->worker_figure_id);
-        if (!f || !f->is_alive()) {
-            continue;
-        }
-        if (f->type == FIGURE_BRICKLAYER && f->action_state == ACTION_8_BRICKLAYER_WAIT_FOR_BLOCK) {
-            return ps->worker_figure_id;
-        }
-        if (f->type == FIGURE_STONEMASON && f->action_state == ACTION_19_MASON_WAIT_FOR_BLOCK) {
-            return ps->worker_figure_id;
-        }
-    }
-    return 0;
-}
-
-e_resource pyramid_engine_block_material(building_id part_id) {
-    building* part = building_get(part_id);
-    building* head = (part && part->id) ? pyramid_engine().chain_head(part) : nullptr;
-    auto* ps = pyramid_part_state_get(part_id);
-    if (!head || !ps) {
-        return RESOURCE_NONE;
-    }
-    if (mastaba_engine_is(head)) {
-        return RESOURCE_BRICKS;
-    }
-    const e_pyramid_style style = pyramid_engine().style_of(head);
-    if (pyramid_engine().needs_main_material(*ps, style)) {
-        return pyramid_engine().is_mudbrick(head) ? RESOURCE_BRICKS : RESOURCE_STONE;
-    }
-    return style == PYRAMID_STYLE_STEPPED ? RESOURCE_STONE : RESOURCE_LIMESTONE;
 }
 
 void pyramid_engine_laborer_deliver_block(figure_id mason_fid) {

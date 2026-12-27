@@ -205,7 +205,6 @@ private:
     void set_worker_figure(figure_id fid);
     void clear_worker_figure();
     void send_to_part(figure &f) const;
-    int check_material_laborer(figure *f, bool assign);
     bool check_work(e_figure_type type, figure *f, bool assign);
     bool laborer_tick(figure &f);
     bool block_tick(figure &f);

@@ -151,9 +151,7 @@ public:
     int phase_blocks(int ph_id) const;
     int brick_blocks_total() const;
     int phase_worker_count(int ph_id, e_figure_type type) const;
-    int phase_bricks_per_block(int ph_id) const;
     int phase_for_blocks_done(int blocks_done) const;
-    virtual bool requires_resource(e_resource resource) const;
     virtual span_const<uint16_t> active_workers() const;
     int workers_assigned() const;
     int workers_slots() const;
@@ -163,17 +161,9 @@ public:
     virtual int building_image_get() const { return 0; }
     virtual void set_tile_progress(tile2i tile, int v);
 
-    bool has_labour_problems() const;
-
-    virtual bool has_required_resources_to_build() const;
     virtual tile2i center_point() const = 0;
     virtual tile2i access_point() const = 0;
     virtual const monument &config() const = 0;
-    virtual int upgraded();
-    virtual int working();
-    virtual int module_type();
-    virtual int is_construction_halted();
-    virtual int toggle_construction_halted();
     virtual bool need_stonemason();
     // The current stage has a work spot for this figure type that nobody holds.
     virtual bool has_free_spot(e_figure_type /*type*/) const { return false; }
@@ -214,10 +204,6 @@ void burial_provisions_migrate_city_pool_to_tombs();
 
 ANK_CONFIG_PROPERTY(building_monument::runtime_data_t, variant)
 
-enum module_type {
-
-};
-
 // Is a monument of one of these types still under construction? The one-at-a-time placement
 // rules all ask this, and they used to ask it through seven near-identical copies of the same
 // scan. The two flags are where those copies actually differed:
@@ -238,8 +224,6 @@ inline bool building_monument_is_alive(const building &b) {
         && (b.state == BUILDING_STATE_VALID || b.state == BUILDING_STATE_MOTHBALLED);
 }
 
-int building_monument_get_id(e_building_type type);
-void building_monument_finish_monuments();
 
 
 int building_monument_workers_onsite(building *b, e_figure_type figure_type);
