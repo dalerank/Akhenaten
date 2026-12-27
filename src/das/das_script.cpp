@@ -8,6 +8,8 @@
 #include "das/das_value.h"
 
 #include <cstring>
+#include <filesystem>
+#include <system_error>
 
 CMRC_DECLARE(akhenaten_das);
 CMRC_DECLARE(akhenaten_das_scripts);
@@ -171,6 +173,24 @@ das::SimFunction* das_script::sim_function(const das::Function& fn) {
         logs::error("[das] %s is not in the context", fn.name.c_str());
     }
     return function;
+}
+
+std::vector<std::string> das_script::files_in(const std::string& folder, pcstr scripts_folder) {
+    std::set<std::string> names;
+    const cmrc::embedded_filesystem embedded = cmrc::akhenaten_das_scripts::get_filesystem();
+    if (embedded.is_directory(folder)) {
+        for (const cmrc::directory_entry& entry : embedded.iterate_directory(folder)) {
+            names.insert(entry.filename());
+        }
+    }
+    if (scripts_folder && *scripts_folder) {
+        std::error_code error;
+        const std::filesystem::path path = std::filesystem::path(scripts_folder) / "das" / folder;
+        for (const auto& entry : std::filesystem::directory_iterator(path, error)) {
+            names.insert(entry.path().filename().string());
+        }
+    }
+    return {names.begin(), names.end()};
 }
 
 void das_script::log_compile_output(das::TextWriter& tout) {

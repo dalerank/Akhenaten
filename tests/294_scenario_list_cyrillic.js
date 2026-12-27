@@ -15,7 +15,7 @@ function scenario_list_cyrillic_check() {
     }
     var expected = []
     for (var sid = 0; sid < 100; sid++) {
-        if (!skip[sid] && get_mission_config(sid) !== undefined) {
+        if (!skip[sid] && __mission_exists(sid)) {
             expected.push(__das_call('mission_title', sid))
         }
     }

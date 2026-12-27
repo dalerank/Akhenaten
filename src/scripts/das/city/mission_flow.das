@@ -8,7 +8,7 @@ let RANK_AFTER_CAMPAIGN = 2
 
 [script_call]
 function mission_playable(id : int) : bool {
-    return id >= 0 && mission_card(id).found && game_mission_is_valid(id)
+    return id >= 0 && mission_exists(id) && game_mission_is_valid(id)
 }
 
 function fork_branches(host : int) : array<int> {

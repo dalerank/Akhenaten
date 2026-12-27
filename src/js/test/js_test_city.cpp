@@ -36,6 +36,7 @@
 #include "city/city_message.h"
 #include "core/random.h"
 #include "core/xstring.h"
+#include "das/das_missions.h"
 #include "game/simulation.h"
 #include "game/simulation_time.h"
 #include "figure/figure_impl.h"
@@ -58,6 +59,7 @@
 #include "figuretype/figure_transport_ship.h"
 #include "figuretype/figure_war_ship.h"
 #include "figuretype/figure_worker.h"
+#include "scenario/mission_script.h"
 #include "scenario/criteria.h"
 #include "scenario/request.h"
 #include "scenario/scenario.h"
@@ -359,6 +361,24 @@ static void __test_city_update_month() {
     g_simulation.schedule.run(SIM_PHASE_MONTH_CITY, simtime().tick);
 }
 ANK_FUNCTION(__test_city_update_month);
+
+static void __test_mission_advance_month(int years_since_start, int month) {
+    das_missions().game_event("event_advance_month", {{"years_since_start", years_since_start}, {"month", month}});
+}
+ANK_FUNCTION_2(__test_mission_advance_month);
+
+static int __test_mission_events_due(int id, int years_since_start, int month) {
+    const auto& calendar = das_missions().script(id)->timeline.calendar;
+    return (int)std::count_if(calendar.begin(), calendar.end(),
+      [&](const mission_event_t& row) { return row.is_due(years_since_start, month); });
+}
+ANK_FUNCTION_3(__test_mission_events_due);
+
+static void __test_mission_request_cleared(int tag, int fulfilled, int was_overdue) {
+    das_missions().game_event("event_request_cleared",
+      {{"tag_id", tag}, {"fulfilled", fulfilled}, {"was_overdue", was_overdue}});
+}
+ANK_FUNCTION_3(__test_mission_request_cleared);
 
 static int __test_event_id_by_tag(int tag) {
     for (int i = 0; i < scenario().events.events_count(); i++) {

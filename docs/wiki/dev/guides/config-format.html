@@ -41,6 +41,7 @@
           <li><a href="#custom-fields">Type-specific fields</a></li>
           <li><a href="#figures">Figure configs</a></li>
           <li><a href="#overlays">Overlay configs</a></li>
+          <li><a href="#missions">Missions</a></li>
           <li><a href="#reuse">Shared objects and globals</a></li>
           <li><a href="#events">Event handlers</a></li>
           <li><a href="#features">Feature flags</a></li>
@@ -68,7 +69,8 @@
             <tr><td><code>src/scripts/das/look/*.das</code></td><td>Image packs, cart images, terrain image contexts, minimap colours, cursors, bitmap fonts, clouds.</td></tr>
             <tr><td><code>src/scripts/das/app/*.das</code></td><td>Default hotkeys, scrolling and touch, zoom, music, languages, the mod catalog, handlers of the application.</td></tr>
             <tr><td><code>src/scripts/ui_*.js</code></td><td>Window layouts (<code>ui { … }</code> trees) and their handlers.</td></tr>
-            <tr><td><code>src/scripts/mission/*.js</code></td><td>Mission scripts.</td></tr>
+            <tr><td><code>src/scripts/das/missions/m_*.das</code></td><td>Missions in daScript, one file each; <code>mission_base.das</code> holds what they share.</td></tr>
+            <tr><td><code>src/scripts/mission/*.js</code></td><td>Missions not ported to daScript yet.</td></tr>
             <tr><td><code>src/scripts/game.js</code></td><td>The <code>game_features</code> list and other game-wide objects.</td></tr>
           </tbody>
         </table>
@@ -275,6 +277,39 @@ struct ApothecaryOverlay : HouseAccessOverlay {
 </pre>
       <p>Fields of <code>city_overlay_params</code> (<code>src/overlays/city_overlay.h</code>): <code>walkers</code>, <code>buildings</code>, <code>column_type</code>, <code>column_anim</code>, <code>title_text</code>. An overlay without a C++ class of its own needs only the das struct.</p>
       <p>Optional hooks read the drawn object from <code>o</code> (<code>o.building</code>, <code>o.house</code>, <code>o.figure</code>, <code>o.tile</code>): <code>building_tooltip</code> and <code>tile_tooltip</code> set <code>o.tooltip</code>; <code>column_height</code> and <code>column_color</code> return an int; <code>show_building</code> and <code>show_figure</code> override the two lists; <code>building_mask</code> returns a colour; <code>draw_custom_top</code> draws over the building. The common bases are <code>overlay_base.das</code> and <code>house_access.das</code>.</p>
+
+      <h2 id="missions">Missions</h2>
+      <p>A mission is one file, <code>src/scripts/das/missions/m_NNN_name.das</code>, with a struct derived from <code>MissionBase</code> (<code>mission_base.das</code>). The game finds it by the number in the file name and compiles it when the mission is first needed, so a mission costs nothing at the start of the game; the integral tests compile all of them. Missions without a das file are read from <code>src/scripts/mission/*.js</code>. Shortened from <code>m_019_bahariya.das</code>:</p>
+      <pre class="wiki-code">
+[mission(id = 19)]
+struct Bahariya : MissionBase {
+    function config(var m : mission_config_t) {                 // the level: money, goals, buildings, map points
+        m.title = "Bahariya"
+        m.initial_funds.set(15000, 7500, 7500, 7500, 5625)      // very easy .. very hard
+        m.goals.population = 3000                               // assigning a goal switches it on
+        ...
+    }
+
+    function empire(var m : mission_config_t) {                 // the empire map: cities, routes, ornaments, labels
+        m.cities.add(name = "Iunet", kind = EmpireCity.egyptian_trading, idx = 7, pos = int2(783, 892), route = 2,
+            cost_to_open = 600,
+            sells = [(Resource.meat, 2500), ...], buys = [(Resource.straw, 1500)])
+        ...
+    }
+
+    function timeline(var t : mission_timeline_t) {             // what happens and when
+        t.start_message = "message_mission_bahariya_oasis"
+        t.chained.add(tag = 1002, event = EventType.demand_increase, resource = Resource.timber, amount = 10)
+        t.calendar.add(tag = 2006, event = EventType.price_increase, year = 11, month = Month.october,
+            resource = Resource.timber, amount = 5, done = "event6_price_done")
+        t.raids.add(key = "i1", id = 1, year = 7, month = Month.may, size = 16, months = 2, point = 1,
+            target = EventAttack.food, fires = 1002)
+        ...
+    }
+}
+</pre>
+      <p>The rows and their defaults are declared in <code>src/scenario/mission_config.h</code> and <code>src/scenario/mission_timeline.h</code>. Years count from the start of the mission. A row of <code>chained</code> waits until another row names its tag (<code>ok</code>, <code>refused</code>, <code>late</code>, <code>defeat</code>, <code>fires</code>). <code>done</code> names the mission variable that remembers in the save that the row has happened.</p>
+      <p>What rows cannot say is written as methods: <code>on_start()</code>, <code>on_month(year, month)</code>, <code>on_request_cleared(tag, outcome)</code>, <code>update_victory()</code>, <code>goal_tooltip()</code>, or <code>on_</code> + the name of any game event, whose arguments are the fields of the event. The data fields of the struct are the variables of the mission; they are kept in the save under their names. <code>m_002_perwadjyt.das</code> shows them.</p>
 
       <h2 id="reuse">Shared Objects and Globals</h2>
       <p>A config may point at another script object instead of repeating it. In das a common base struct fills the shared fields. The three forts (<code>src/scripts/das/buildings/forts.das</code>), shortened:</p>

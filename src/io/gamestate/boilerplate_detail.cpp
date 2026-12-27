@@ -53,6 +53,7 @@
 #include "city/map_soldier_strength.h"
 #include "grid/sprite.h"
 #include "grid/terrain.h"
+#include "das/das_vm.h"
 #include "grid/tiles.h"
 #include "grid/wall_material.h"
 #include "io/chunk_serializer.h"
@@ -108,6 +109,7 @@ void GamestateLoadDetail::post_load() {
     empire().load_mission_metadata(missionid, /*preserve_runtime=*/!is_new_mission);
     empire().init_mission_resources(scenario().init_resources);
     js_register_game_handlers(missionid.value());
+    das_vm().start_mission(missionid._id);
 
     // camera
     //    camera().refresh_camera_position();

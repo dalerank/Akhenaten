@@ -70,7 +70,7 @@ struct ScenarioSelectionWindow : ScenarioInfoWindow {
         var missions : array<int>
         if (self.is_free_play()) {
             for (id in 0..FREE_PLAY_MISSIONS) {
-                if (mission_card(id).found) {
+                if (mission_exists(id)) {
                     missions.push(id)
                 }
             }

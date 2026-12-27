@@ -82,6 +82,7 @@
 #include "scenario/price_change.h"
 #include "scenario/request.h"
 #include "scenario/scenario.h"
+#include "scenario/mission_script.h"
 #include "js/js_register.h"
 #include "window/window_city.h"
 #include "io/file_types.h"
@@ -220,11 +221,8 @@ bool GamestateIO::write_map(pcstr path, bool relative) {
 }
 
 bool GamestateIO::load_mission(const int scenario_id, bool start_immediately) {
-    xstring map_file;
-    g_config_arch.r_section(mission_id_t(scenario_id), [&](archive arch) {
-        map_file = arch.r_string("map_file");
-    });
-
+    const mission_script_t::ptr script = mission_script_t::find(scenario_id);
+    const xstring map_file = script ? script->config.map_file : xstring();
     if (map_file.empty()) {
         logs::error("Mission %d: no map_file in mission script", scenario_id);
         return false;

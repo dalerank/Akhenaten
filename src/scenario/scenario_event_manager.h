@@ -373,7 +373,6 @@ private:
     enum class e_disaster_destroy_mode { collapse, flood };
 
     static events_data_t& scenario_events_data();
-    static bool mission_enables_scenario_events(const mission_id_t& missionid);
     static void editor_reindex_events();
     static void editor_ensure_header();
     static int editor_request_tag(int slot);

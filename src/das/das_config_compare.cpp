@@ -11,6 +11,7 @@
 #include "core/animation.h"
 #include "core/archive.h"
 #include "core/log.h"
+#include "das/das_missions.h"
 #include "das/das_vm.h"
 #include "das/das_windows.h"
 #include "figure/figure_speech.h"
@@ -25,11 +26,13 @@
 #include "game/difficulty.h"
 #include "graphics/elements/ui_params.h"
 #include "scenario/event_phrases.h"
+#include "scenario/mission_script.h"
 #include "scenario/scenario_invasion.h"
 
 #include <algorithm>
 #include <cstring>
 #include <string>
+#include <tuple>
 
 namespace {
 
@@ -326,6 +329,46 @@ namespace {
             }
         }
 
+        static bool same_event(const event_ph_t& a, const event_ph_t& b) {
+            const auto fields = [](const event_ph_t& e) {
+                return std::tie(e.type, e.item.value, e.item.f_fixed, e.item.f_min, e.item.f_max, e.amount.value,
+                  e.amount.f_fixed, e.amount.f_min, e.amount.f_max, e.time.year, e.time.month, e.location_fields,
+                  e.route_fields, e.reasons, e.on_completed_action, e.on_refusal_action, e.on_too_late_action,
+                  e.on_defeat_action, e.event_trigger_type, e.tag_id, e.months_initial, e.phrase_var,
+                  e.invasion_attack_target, e.data.earthquake.delay, e.sender_faction, e.subtype, e.city_id);
+            };
+            return fields(a) == fields(b);
+        }
+
+        void compare_missions(const mission_script_t& a, const mission_script_t& b) {
+            compare(config_reflect::reflect<mission_config_t>::info<>(), (const uint8_t*)&a.config,
+              (const uint8_t*)&b.config, "");
+            if (a.enable_scenario_events != b.enable_scenario_events || a.events.size() != b.events.size()) {
+                report(".events", std::to_string(a.events.size()), std::to_string(b.events.size()));
+            }
+            for (size_t i = 0; i < std::min(a.events.size(), b.events.size()); i++) {
+                if (!same_event(a.events[i], b.events[i])) {
+                    report(".events[" + std::to_string(i) + "]", "other event", "other event");
+                }
+            }
+            settings_vars_t das_vars;
+            settings_vars_t js_vars;
+            das_vars.insert(a.vars);
+            js_vars.insert(b.vars);
+            js_vars.foreach_vars([&](xstring var, const setting_variant& value) {
+                if (!das_vars.is_defined(var)) {
+                    report(std::string(".vars.") + var.c_str(), "missing", "present");
+                } else if (das_vars.get(var) != value) {
+                    report(std::string(".vars.") + var.c_str(), "other value or type", "other value or type");
+                }
+            });
+            das_vars.foreach_vars([&](xstring var, const setting_variant&) {
+                if (!js_vars.is_defined(var)) {
+                    report(std::string(".vars.") + var.c_str(), "present", "missing");
+                }
+            });
+        }
+
         void compare_windows(ui::window_params& a, ui::window_params& b) {
             keep_presence(a);
             keep_presence(b);
@@ -478,6 +521,28 @@ int das_vm_t::config_compare(pcstr name) {
         config_compare_t cmp{section.c_str()};
         cmp.compare_windows(das_params, js_params);
         logs::info("[config-compare] %s: %d difference(s)", section.c_str(), cmp.diffs);
+        compared++;
+        differing += cmp.diffs ? 1 : 0;
+    }
+    for (const int id : das_missions().ids()) {
+        const std::string mission = "mission_" + std::to_string(id);
+        if (!all && mission != name) {
+            continue;
+        }
+        const mission_script_t::ptr das_script = das_missions().script(id);
+        if (!das_script) {
+            logs::error("[config-compare] %s: the das file has errors, see above", mission.c_str());
+            differing++;
+            continue;
+        }
+        mission_script_t js_script;
+        if (!js_script.read_js(id)) {
+            logs::info("[config-compare] %s: no JS config to compare with", mission.c_str());
+            continue;
+        }
+        config_compare_t cmp{mission.c_str()};
+        cmp.compare_missions(*das_script, js_script);
+        logs::info("[config-compare] %s: %d difference(s)", mission.c_str(), cmp.diffs);
         compared++;
         differing += cmp.diffs ? 1 : 0;
     }

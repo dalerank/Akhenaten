@@ -19,6 +19,7 @@
 #include "city/city_resource_handle.h"
 #include "city/city_population.h"
 #include "scenario/scenario.h"
+#include "scenario/mission_script.h"
 #include "trade_route.h"
 #include "empire_object.h"
 #include "io/io_buffer.h"
@@ -110,40 +111,34 @@ void empire_t::load_mission_metadata(const mission_id_t &missionid, bool preserv
         }
     }
 
-    g_config_arch.r_section(missionid, [preserve_runtime] (archive arch) {
-        // When true: ignore all pak cities and show only cities listed in JS (including ours).
-        const bool hide_pak_cities = arch.r_bool("hide_pak_cities", false);
-        if (hide_pak_cities) {
-            for (auto& city : empire().get_cities()) {
-                if (!city.in_use) {
-                    continue;
-                }
+    if (const mission_script_t::ptr script = mission_script_t::find(missionid)) {
+        const mission_config_t& config = script->config;
+        const bool hide_pak = !config.cities.empty();
+        if (hide_pak) {
+            for (empire_city& city : cities) {
                 city.in_use = 0;
             }
         }
-
-        empire().load_empire_cities(arch, preserve_runtime);
-
-        if (hide_pak_cities) {
-            empire().hide_unused_city_objects();
+        for (const mission_city_t& city : config.cities) {
+            load_mission_city(city, preserve_runtime);
         }
-
-        if (arch.r_bool("hide_pak_routes", false)) {
-            empire().clear_route_objects();
+        if (hide_pak) {
+            hide_unused_city_objects();
+            clear_route_objects();
         }
-        empire().load_empire_routes(arch);
-
-        if (arch.r_bool("hide_pak_objects", false)) {
-            empire().hide_non_city_objects();
+        for (const mission_route_t& route : config.routes) {
+            load_mission_route(route);
         }
-        empire().load_empire_texts(arch);
-        empire().load_empire_ornaments(arch);
-        empire().load_empire_battle_icons(arch);
-        empire().load_empire_land_routes(arch);
-        empire().load_empire_sea_routes(arch);
-        empire().load_empire_kingdome_armies(arch);
-        empire().load_empire_enemy_armies(arch);
-    });
+        if (hide_pak) {
+            hide_non_city_objects();
+        }
+        for (const mission_label_t& label : config.labels) {
+            load_mission_label(label);
+        }
+        for (const mission_ornament_t& ornament : config.ornaments) {
+            load_mission_ornament(ornament);
+        }
+    }
 
     if (preserve_runtime) {
         for (int i = 0; i < MAX_CITIES; ++i) {

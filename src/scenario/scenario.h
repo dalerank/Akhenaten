@@ -161,7 +161,7 @@ ANK_CONFIG_STRUCT(scenario_house_services_t, water_supply, booth_juggler, bandst
 struct scenario_map_building_t {
     xstring hint;
     e_building_type type = BUILDING_NONE;
-    tile2i tile;
+    vec2i tile;
     int orientation = 0;
     int variant = 0;
     int size = 0;
@@ -170,6 +170,8 @@ struct scenario_map_building_t {
     int soldiers = 0;
     svector<resource_value, 8> stored;
     scenario_house_services_t services;
+
+    tile2i origin() const { return tile2i(tile.x, tile.y); }
 };
 ANK_CONFIG_STRUCT(scenario_map_building_t, hint, type, tile, orientation, variant, size, population, progress, soldiers,
   stored, services)
@@ -241,6 +243,7 @@ enum e_scenario_mode {
 };
 
 class io_buffer;
+struct mission_config_t;
 
 struct scenario_data_t {
     xstring scenario_name;
@@ -398,7 +401,6 @@ struct scenario_data_t {
     } env;
 
     struct meta_t {
-        xstring start_message;
         int_dcy initial_funds;
         int_dcy rescue_loans;
         int_dcy tax_percentage;
@@ -424,6 +426,7 @@ struct scenario_data_t {
     int city_tax_percentage() const;
 
     void load_metadata(const mission_id_t &missionid, bool is_new_mission);
+    void apply_mission_config(const mission_config_t& config, bool is_new_mission);
     void apply_editor_allowed_buildings();
     void place_map_buildings() const;
     void place_map_building(const scenario_map_building_t& row) const;
@@ -461,11 +464,8 @@ struct scenario_data_t {
         return is_scenario_id(make_span(values));
     }
 };
-ANK_CONFIG_STRUCT(scenario_data_t::meta_t, start_message, initial_funds, rescue_loans, tax_percentage,
-  house_tax_multipliers, debt_interest, map_buildings, start_ratings)
 ANK_CONFIG_STRUCT(scenario_data_t::env_t, flotsam_enabled, has_animals, gods_least_mood, hide_nilometer, marshland_grow,
   tree_grow)
-ANK_CONFIG_STRUCT(scenario_data_t::sounds_t, briefing, victory)
 ANK_CONFIG_STRUCT(scenario_data_t::win_criterias_t, population, culture, prosperity, monuments, kingdom, housing_count,
   housing_level, time_limit, survival_time, milestone25_year, milestone50_year, milestone75_year, next_mission)
 

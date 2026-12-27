@@ -84,6 +84,8 @@ extern empire_city_type_changes_t empire_city_conquest;
 extern empire_city_type_changes_t empire_city_fall_to_enemy;
 extern empire_city_type_changes_t empire_city_new_trade_route;
 
+struct mission_city_t;
+
 struct empire_city {
     enum {
         check_open_route = 1
@@ -114,7 +116,6 @@ struct empire_city {
 
     void remove_trader(int figure_id);
     bool can_trade() const;
-    void set_trade_enabled(bool enabled);
     bool change_type(const empire_city_type_changes_t& changes);
     void clear_trade_resources();
 
@@ -129,7 +130,7 @@ struct empire_city {
     int trader_size() const;
     int free_trader_slot() const;
 
-    void archive_load(archive arch);
+    void load_mission_config(const mission_city_t& config);
 
     void set_vulnerable() {
         type = EMPIRE_CITY_FOREIGN_TRADING;
@@ -151,8 +152,6 @@ struct empire_city {
         return months_under_siege > 0;
     }
 };
-ANK_CONFIG_STRUCT(empire_city, is_sea_trade, trader_entry_delay_override, ship_movement_delay_min,
-  ship_movement_delay_max)
 
 struct empire_city_handle {
     uint8_t handle = 0xff;

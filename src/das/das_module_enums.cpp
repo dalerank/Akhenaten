@@ -21,6 +21,7 @@
 #include "grid/water_supply.h"
 #include "platform/app_updater.h"
 #include "window/window_city_mode.h"
+#include "scenario/mission_timeline.h"
 #include "scenario/scenario.h"
 
 #include <array>
@@ -225,6 +226,12 @@ namespace {
             add_holder<E>(name, tokens);
         }
 
+        void add_aliases(const std::type_info& type, const std::vector<token>& tokens) {
+            for (const token& alias : tokens) {
+                by_type.at(std::type_index(type))->addIEx(alias.name, alias.name, alias.id, das::LineInfo());
+            }
+        }
+
         void add_walker_actions() {
             add_range<e_reed_gatherer_action, ACTION_8_REED_GATHERER_RECALCULATE, ACTION_14_REED_GATHERER_CREATED>(
               "e_reed_gatherer_action");
@@ -245,6 +252,9 @@ namespace {
             add_range<e_house_coverage, HOUSE_COVERAGE_BOOTH_JUGGLER, HOUSE_COVERAGE_TEMPLE_BAST>("e_house_coverage");
             add_range<e_scenario_mode, e_scenario_normal, e_scenario_custom_map>("e_scenario_mode");
             add_range<e_updater_state, UPDATER_OFF, UPDATER_FAILED>("e_updater_state");
+            add_range<e_goal_monument, GOAL_MONUMENT_NONE, GOAL_MONUMENT_ABU_SIMBEL>("e_goal_monument");
+            add_range<e_event_sender, EVENT_SENDER_USUAL, EVENT_SENDER_PHARAOH>("e_event_sender");
+            add_range<e_empire_access, EMPIRE_ACCESS_UNCHANGED, EMPIRE_ACCESS_OPEN>("e_empire_access");
 
             const std::vector<token> transport_actions
               = {{"ACTION_211_TRANSPORT_SHIP_WAITING", ACTION_211_TRANSPORT_SHIP_WAITING},
@@ -323,6 +333,13 @@ void das_bind_enums(das::Module& module) {
     enums.add_holder<e_building_state>("e_building_state", building_states);
 
     enums.add_walker_actions();
+    enums.add_aliases(typeid(e_event_subtype),
+      {{"city_fell_to_enemy", EVENT_SUBTYPE_CITY_FELL_TO_ENEMY},
+        {"foreign_city_conquered", EVENT_SUBTYPE_FOREIGN_CITY_CONQUERED},
+        {"new_trade_route", EVENT_SUBTYPE_NEW_TRADE_ROUTE}, {"lost_trade_route", EVENT_SUBTYPE_LOST_TRADE_ROUTE},
+        {"generic_request", EVENT_SUBTYPE_GENERIC_REQUEST},
+        {"city_asks_for_troops", EVENT_SUBTYPE_CITY_ASKS_FOR_TROOPS}, {"distant_battle", EVENT_SUBTYPE_DISTANT_BATTLE},
+        {"festival", EVENT_SUBTYPE_REQ_FOR_FESTIVAL}, {"construction_project", EVENT_SUBTYPE_CONSTRUCTION_PROJECT}});
     enums.module = nullptr;
 }
 

@@ -12,6 +12,7 @@
 #include "core/variant.h"
 #include "core/vec2i.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "game/game_config.h"
 #include "game/governor_journal.h"
 #include "io/gamestate/boilerplate.h"
@@ -1027,6 +1028,16 @@ int run_integral_tests() {
     const xstring& baseline = g_args.get_str("config_keys_baseline");
     if (!baseline.empty()) {
         failure_count += archive_check::check_baseline(baseline.c_str(), g_args.is("config_keys_update", false));
+    }
+
+    int shard = 0;
+    int shards = 1;
+    if (const xstring part = g_args.get_str("integraltest_shard"); !part.empty()) {
+        std::sscanf(part.c_str(), "%d/%d", &shard, &shards);
+    }
+    if (const int broken = das_vm().check_missions(shard, shards)) {
+        logs::error("[integraltests] FAIL %d mission script(s) with errors, see [das] above", broken);
+        failure_count += broken;
     }
 
     if (failure_count == 0 && js_rc == 0) {

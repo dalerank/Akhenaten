@@ -6,6 +6,7 @@
 #include "game/localization.h"
 #include "das/das_vm.h"
 #include "js/js_register.h"
+#include "scenario/mission_config.h"
 
 #include <algorithm>
 
@@ -97,43 +98,6 @@ void empire_city::clear_trade_resources() {
     std::fill_n(buys_resource, RESOURCES_MAX, false);
 }
 
-void empire_city::set_trade_enabled(bool enabled) {
-    if (enabled) {
-        switch (type) {
-        case EMPIRE_CITY_PHARAOH:
-            type = EMPIRE_CITY_PHARAOH_TRADING;
-            break;
-        case EMPIRE_CITY_EGYPTIAN:
-            type = EMPIRE_CITY_EGYPTIAN_TRADING;
-            break;
-        case EMPIRE_CITY_FOREIGN:
-            type = EMPIRE_CITY_FOREIGN_TRADING;
-            break;
-        default:
-            break;
-        }
-    } else {
-        switch (type) {
-        case EMPIRE_CITY_PHARAOH_TRADING:
-            type = EMPIRE_CITY_PHARAOH;
-            break;
-        case EMPIRE_CITY_EGYPTIAN_TRADING:
-            type = EMPIRE_CITY_EGYPTIAN;
-            break;
-        case EMPIRE_CITY_FOREIGN_TRADING:
-            type = EMPIRE_CITY_FOREIGN;
-            break;
-        default:
-            break;
-        }
-        clear_trade_resources();
-    }
-
-    if (full_empire_object* full = empire().ref_full_object(empire_object_id)) {
-        full->city_type = type;
-    }
-}
-
 bool empire_city::shows_as_trade_city_on_map() const {
     // Original draws every in-use empire city (trading and non-trading).
     // Trade UI stays gated by can_trade() / is_open — not by visibility.
@@ -218,55 +182,31 @@ bool empire_city::change_type(const empire_city_type_changes_t& changes) {
     return false;
 }
 
-void empire_city::archive_load(archive arch) {
-    // Optional type — missing property must not overwrite pak type (r_int def=0 is OURS).
-    const int type_value = arch.r_int("type", -1);
-    if (type_value >= EMPIRE_CITY_OURS && type_value < EMPIRE_CITY_COUNT) {
-        type = (e_empire_city)type_value;
-    }
+void empire_city::load_mission_config(const mission_city_t& config) {
+    type = config.kind;
+    route_id = std::clamp(config.route, 0, empire_t::MAX_ROUTES - 1);
+    is_open = config.is_open;
+    is_sea_trade = config.by_sea;
+    trader_entry_delay_override = config.trader_entry_delay;
+    ship_movement_delay_min = config.ship_movement_delay.x;
+    ship_movement_delay_max = config.ship_movement_delay.y;
 
-    svector<e_resource, RESOURCES_MAX> sells;
-    arch.r_array_num<e_resource>("sells", sells);
-    if (!sells.empty()) {
-        std::fill_n(sells_resource, RESOURCES_MAX, 0);
-        for (auto r : sells) {
-            sells_resource[r] = true;
+    if (!config.sells.empty() || !config.produces.empty()) {
+        std::fill_n(sells_resource, RESOURCES_MAX, false);
+        for (const mission_goods_t& goods : config.sells) {
+            sells_resource[goods.resource] = true;
         }
+        for (const e_resource resource : config.produces) {
+            sells_resource[resource] = true;
+        }
+    } else if (config.buys.empty()) {
+        clear_trade_resources();
     }
-
-    svector<e_resource, RESOURCES_MAX> buys;
-    arch.r_array_num<e_resource>("buys", buys);
-    if (!buys.empty()) {
-        std::fill_n(buys_resource, RESOURCES_MAX, 0);
-        for (auto r : buys) {
-            buys_resource[r] = true;
+    if (!config.buys.empty()) {
+        std::fill_n(buys_resource, RESOURCES_MAX, false);
+        for (const mission_goods_t& goods : config.buys) {
+            buys_resource[goods.resource] = true;
         }
-    }
-
-    // trade: false → display-only / locked on empire map; true / omitted with sells/buys → trading.
-    // When trade is explicitly false but sells/buys are listed, keep the goods for a later
-    // CITY_STATUS_CHANGE (NEW_TRADE_ROUTE) unlock — only demote the city type.
-    const bool has_trade_lists = !sells.empty() || !buys.empty();
-    if (arch.r_bool("trade", has_trade_lists || can_trade())) {
-        if (has_trade_lists) {
-            set_trade_enabled(true);
-        }
-    } else if (has_trade_lists) {
-        switch (type) {
-        case EMPIRE_CITY_PHARAOH_TRADING:
-            type = EMPIRE_CITY_PHARAOH;
-            break;
-        case EMPIRE_CITY_EGYPTIAN_TRADING:
-            type = EMPIRE_CITY_EGYPTIAN;
-            break;
-        case EMPIRE_CITY_FOREIGN_TRADING:
-            type = EMPIRE_CITY_FOREIGN;
-            break;
-        default:
-            break;
-        }
-    } else {
-        set_trade_enabled(false);
     }
 }
 

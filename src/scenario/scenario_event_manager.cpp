@@ -41,6 +41,7 @@
 #include "city/city_resource.h"
 #include "core/console_command.h"
 #include "scenario/distant_battle.h"
+#include "scenario/mission_script.h"
 #include "scenario/scenario.h"
 #include "scenario/scenario_invasion.h"
 #include "game/localization.h"
@@ -210,38 +211,32 @@ void event_ph_t::archive_load(archive arch) {
     }
 }
 
-bool event_manager_t::mission_enables_scenario_events(const mission_id_t& missionid) {
-    bool enable_scenario_events = false;
-    g_config_arch.r_section(missionid, [&] (archive arch) {
-        enable_scenario_events = arch.r_bool("enable_scenario_events", false);
-    });
-    return enable_scenario_events;
-}
-
 void event_manager_t::load_mission_metadata(const mission_id_t& missionid) {
     auto& sc_events = scenario_events_data();
 
     // Events come only from the mission script; whatever the map/pak loaded is dropped.
     sc_events.event_list.clear();
-    sc_events.event_list.push_back({}); // empty header for old-engine compatibility
-    if (!mission_enables_scenario_events(missionid)) {
+    const mission_script_t::ptr script = mission_script_t::find(missionid);
+    if (!script || !script->enable_scenario_events) {
+        sc_events.event_list.push_back({}); // empty header for old-engine compatibility
         return;
     }
 
-    g_config_arch.r_section(missionid, [&] (archive arch) {
-        arch.r("events", sc_events.event_list);
-        for (int i = 0; i < sc_events.event_list.size(); ++i) {
-            sc_events.event_list[i].event_id = i;
-            sc_events.event_list[i].parent_id = -1;
-        }
+    sc_events.event_list = script->events;
+    for (int i = 0; i < (int)sc_events.event_list.size(); ++i) {
+        sc_events.event_list[i].event_id = i;
+        sc_events.event_list[i].parent_id = -1;
+    }
 
-        // first element should contain number of all elements
+    // first element should contain number of all elements
+    if (!sc_events.event_list.empty()) {
         sc_events.event_list.front().num_total_header = sc_events.event_list.size();
-    });
+    }
 }
 
 void event_manager_t::load_custom_map_events(const mission_id_t& missionid) {
-    if (mission_enables_scenario_events(missionid)) {
+    const mission_script_t::ptr script = mission_script_t::find(missionid);
+    if (script && script->enable_scenario_events) {
         load_mission_metadata(missionid);
     }
 }

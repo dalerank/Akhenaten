@@ -1,5 +1,6 @@
 #include "daScript/daScript.h"
 
+#include "das/das_missions.h"
 #include "das/das_script.h"
 #include "das/das_types.h"
 #include "das/das_value.h"
@@ -10,6 +11,7 @@
 #include "core/log.h"
 #include "core/console_io.h"
 #include "figure/figure.h"
+#include "scenario/mission_script.h"
 #include "widget/debug_console.h"
 
 #include <array>
@@ -76,6 +78,7 @@ struct das_game_t {
             error = das_windows().load_error();
             return false;
         }
+        das_missions().load(scripts_folder);
         bind_hooks();
         return true;
     }
@@ -299,6 +302,7 @@ void das_vm_t::shutdown() {
     if (!game) {
         return;
     }
+    das_missions().shutdown();
     das_windows().shutdown();
     delete game;
     game = nullptr;
@@ -441,26 +445,43 @@ bool das_vm_t::config_table(pcstr name, void* table) {
     return true;
 }
 
-bool das_vm_t::config_file(pcstr file, pcstr name, void* table) {
+std::unique_ptr<das_script> das_vm_t::open_file(pcstr file, bool persistent_heap) {
     if (!game) {
-        return false;
+        return nullptr;
     }
     const std::string path = std::string(game_scripts_root) + file + ".das";
-    das_script script;
-    if (!script.load(path.c_str(), game->folder.c_str())) {
+    auto script = std::make_unique<das_script>();
+    if (script->load(path.c_str(), game->folder.c_str(), persistent_heap)) {
+        return script;
+    }
+    if (game->folder.empty()) {
+        return nullptr;
+    }
+    logs::error("[das] %s in %s is not used because of the error above, loading the built-in one", path.c_str(),
+      game->folder.c_str());
+    script = std::make_unique<das_script>();
+    if (!script->load(path.c_str(), nullptr, persistent_heap)) {
+        return nullptr;
+    }
+    return script;
+}
+
+bool das_vm_t::config_file(pcstr file, pcstr name, void* table) {
+    const std::unique_ptr<das_script> script = open_file(file);
+    if (!script) {
         return false;
     }
 
-    das::Context& ctx = script.context();
+    das::Context& ctx = script->context();
     das::SimFunction* function = ctx.findFunction(name);
     if (!function) {
-        logs::error("[das] no config table %s in %s", name, path.c_str());
+        logs::error("[das] no config table %s in %s", name, file);
         return false;
     }
     vec4f args[1] = {das::cast<void*>::from(table)};
     ctx.evalWithCatch(function, args);
     if (const char* exception = ctx.getException()) {
-        logs::error("[das] %s in %s: %s", name, path.c_str(), exception);
+        logs::error("[das] %s in %s: %s", name, file, exception);
         return false;
     }
     return true;
@@ -521,12 +542,42 @@ void das_vm_t::game_event(const xstring& name, const bvariant_map& payload) {
         return;
     }
     const auto it = game->event_hooks.find(name);
-    if (it == game->event_hooks.end()) {
-        return;
+    if (it != game->event_hooks.end()) {
+        for (das_game_t::event_hook_t& target : it->second) {
+            game->game_event(target, name, payload);
+        }
     }
-    for (das_game_t::event_hook_t& target : it->second) {
-        game->game_event(target, name, payload);
+    das_missions().game_event(name, payload);
+}
+
+bool das_vm_t::has_mission(int id) const {
+    return das_missions().has(id);
+}
+
+std::shared_ptr<const mission_script_t> das_vm_t::mission_script(int id) {
+    return das_missions().script(id);
+}
+
+void das_vm_t::start_mission(int id) {
+    das_missions().start(id);
+}
+
+xstring das_vm_t::mission_goal_tooltip(int id) {
+    return das_missions().goal_tooltip(id);
+}
+
+void das_vm_t::reload_missions() {
+    das_missions().reload();
+}
+
+int das_vm_t::check_missions(int shard, int shards) {
+    const std::vector<int> ids = das_missions().ids();
+    int broken = 0;
+    for (size_t i = shard; i < ids.size(); i += shards) {
+        const std::shared_ptr<const mission_script_t> mission = das_missions().script(ids[i]);
+        broken += mission && mission->timeline.links_valid() ? 0 : 1;
     }
+    return broken;
 }
 
 bvariant das_vm_t::script_call(pcstr name, std::initializer_list<bvariant> args) {

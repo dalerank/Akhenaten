@@ -15,6 +15,7 @@
 #include "io/gamestate/boilerplate.h"
 #include "io/chunk_serializer.h"
 #include "scenario/empire.h"
+#include "scenario/mission_config.h"
 #include "game/animation_timers.h"
 #include "js/js_register.h"
 
@@ -176,170 +177,61 @@ void empire_t::sync_city_object_size(full_empire_object* full, e_empire_city cit
     }
 }
 
-void empire_t::apply_scripted_trade_route_limits(empire_city* city, archive entry, bool preserve_runtime) {
-    if (!city || !city->can_trade()) {
-        return;
-    }
-
-    trade_route &route = city->get_route();
-    bool has_explicit_limits = false;
-
-    // route_limits [ { resource: RESOURCE_FIGS, limit: 4000, traded: 0 } ]
-    entry.r_array("route_limits", [&](archive lim) {
-        const e_resource res = lim.r_type<e_resource>("resource", RESOURCE_NONE);
-        if (res <= RESOURCE_NONE || res >= RESOURCES_MAX) {
-            return;
-        }
-
-        has_explicit_limits = true;
-        const int limit = lim.r_int("limit", -1);
-        if (limit >= 0) {
-            route.set_limit(res, limit);
-        }
-
-        const int traded = lim.r_int("traded", -1);
-        if (traded >= 0) {
-            route.set_traded(res, traded);
-        } else if (limit >= 0 && !preserve_runtime) {
-            // New limit without traded → start year fresh (new mission only).
-            route.set_traded(res, 0);
-        }
-    });
-
-    if (has_explicit_limits) {
-        return;
-    }
-
-    // No route_limits: fill missing sells/buys with default yearly tier.
-    constexpr int k_default_limit = 1500;
-    for (e_resource resource = RESOURCES_MIN; resource < RESOURCES_MAX; ++resource) {
-        if (city->sells_resource[resource] || city->buys_resource[resource]) {
-            if (route.limit(resource, trade_route::e_limit_base_only) <= 0) {
-                route.init(resource, k_default_limit);
+void empire_t::apply_mission_trade_limits(empire_city& city, const mission_city_t& config, bool preserve_runtime) {
+    trade_route& route = city.get_route();
+    for (const auto* goods : {&config.sells, &config.buys, &config.other_limits}) {
+        for (const mission_goods_t& item : *goods) {
+            if (item.amount < 0) {
+                continue;
+            }
+            route.set_limit(item.resource, item.amount);
+            if (!preserve_runtime) {
+                route.set_traded(item.resource, 0);
             }
         }
     }
 }
 
-void empire_t::load_empire_cities(archive arch, bool preserve_runtime) {
-    arch.r_array("cities", [preserve_runtime](archive entry) {
-        const int name_id_field = entry.r_int("name_id", -1);
-        xstring name = entry.r_string("name");
+void empire_t::load_mission_city(const mission_city_t& config, bool preserve_runtime) {
+    const int name_id = find_city_name_id(config.name.c_str());
+    if (name_id < 0 || name_id >= MAX_CITIES) {
+        logs::info("empire: unknown city name '%s'", config.name.empty() ? "" : config.name.c_str());
+        return;
+    }
 
-        int name_id = name_id_field;
-        if (name_id < 0) {
-            name_id = empire().find_city_name_id(name.c_str());
-        }
-        if (name_id < 0 || name_id >= empire_t::MAX_CITIES) {
-            logs::info("empire: unknown city name '%s'", name.c_str() ? name.c_str() : "");
-            return;
-        }
+    empire_city& city = cities[name_id];
+    const int object_id = config.idx >= 0 ? config.idx : alloc_empire_object();
+    full_empire_object* full = ref_full_object(object_id);
+    if (!full) {
+        logs::info("empire: failed to allocate city object for '%s'", config.name.c_str());
+        return;
+    }
 
-        empire_city* city = empire().city(name_id);
-        if (!city) {
-            return;
-        }
+    city.in_use = 1;
+    city.name_id = name_id;
+    city.name_str = empire_city::get_display_name(name_id);
+    city.empire_object_id = object_id;
+    city.load_mission_config(config);
+    city.cost_to_open = config.cost_to_open >= 0 ? config.cost_to_open : full->trade_route_cost;
 
-        // pos / idx → full map-object create or replace; otherwise patch an existing pak city.
-        const bool has_pos = !std::holds_alternative<archive::variant_none_t>(entry.r_variant("pos"));
-        const int object_idx = entry.r_int("idx", -1);
-        const bool full_define = has_pos || object_idx >= 0;
+    full->in_use = 1;
+    full->obj.id = object_id;
+    full->obj.type = EMPIRE_OBJECT_CITY;
+    full->obj.pos = config.pos;
+    if (!full->obj.expanded_pos.x && !full->obj.expanded_pos.y) {
+        full->obj.expanded_pos = config.pos;
+    }
+    full->obj.trade_route_id = (uint8_t)city.route_id;
+    full->city_name_id = name_id;
+    full->city_type = city.type;
+    full->trade_route_open = city.is_open ? 1 : 0;
+    full->trade_route_cost = city.cost_to_open;
+    sync_city_object_size(full, city.type);
 
-        full_empire_object *full = nullptr;
-        int object_id = -1;
-
-        if (full_define) {
-            object_id = object_idx >= 0 ? object_idx : find_city_object_index(name_id);
-            if (object_id < 0 && city->name_id == name_id
-                && city->empire_object_id >= 0 && city->empire_object_id < MAX_OBJECTS
-                && g_empire_objects[city->empire_object_id].obj.type == EMPIRE_OBJECT_CITY
-                && g_empire_objects[city->empire_object_id].city_name_id == name_id) {
-                object_id = city->empire_object_id;
-            }
-
-            const bool fresh_slot = (object_id < 0);
-
-            if (object_id < 0) {
-                object_id = empire().alloc_empire_object();
-            }
-            full = object_id >= 0 ? empire().ref_full_object(object_id) : nullptr;
-
-            if (!full) {
-                logs::info("empire: failed to allocate city object for '%s'", name.c_str() ? name.c_str() : "");
-                return;
-            }
-
-            full->in_use = 1;
-            full->obj.id = object_id;
-            full->obj.type = EMPIRE_OBJECT_CITY;
-            full->city_name_id = name_id;
-            full->obj.pos = entry.r_vec2i("pos", full->obj.pos);
-            const vec2i expanded_fallback = (full->obj.expanded_pos.x || full->obj.expanded_pos.y)
-                ? full->obj.expanded_pos
-                : full->obj.pos;
-            full->obj.expanded_pos = entry.r_vec2i("expanded_pos", expanded_fallback);
-            full->obj.text_align = entry.r_int("text_align", full->obj.text_align);
-            full->obj.trade_route_id = (uint8_t)entry.r_int("route", full->obj.trade_route_id);
-            full->trade_route_open = entry.r_bool("is_open", full->trade_route_open != 0) ? 1 : 0;
-            full->trade_route_cost = entry.r_int("cost_to_open", full->trade_route_cost);
-
-            city->in_use = 1;
-            city->name_id = name_id;
-            city->empire_object_id = object_id;
-            city->route_id = full->obj.trade_route_id;
-            city->is_open = full->trade_route_open != 0;
-            city->cost_to_open = full->trade_route_cost;
-
-            const int type_value = entry.r_int("type", -1);
-            if (type_value >= EMPIRE_CITY_OURS && type_value < EMPIRE_CITY_COUNT) {
-                city->type = (e_empire_city)type_value;
-            } else if (fresh_slot) {
-                city->type = EMPIRE_CITY_EGYPTIAN_TRADING;
-            }
-            full->city_type = city->type;
-        } else {
-            object_id = find_city_object_index(name_id);
-            if (object_id < 0 && city->name_id == name_id
-                && city->empire_object_id >= 0 && city->empire_object_id < MAX_OBJECTS
-                && g_empire_objects[city->empire_object_id].obj.type == EMPIRE_OBJECT_CITY
-                && g_empire_objects[city->empire_object_id].city_name_id == name_id) {
-                object_id = city->empire_object_id;
-            }
-            if (object_id < 0 || object_id >= MAX_OBJECTS
-                || g_empire_objects[object_id].obj.type != EMPIRE_OBJECT_CITY) {
-                logs::info("empire: city '%s' has no pak object; add pos:[x,y] for full define",
-                    name.c_str() ? name.c_str() : "");
-                return;
-            }
-            full = &g_empire_objects[object_id];
-            full->in_use = 1;
-            city->in_use = 1;
-            city->name_id = name_id;
-            city->empire_object_id = object_id;
-        }
-
-        entry.r(*city);
-
-        // Keep object in sync after archive_load may change type / trade / route fields.
-        full->city_type = city->type;
-        full->city_name_id = city->name_id;
-        full->obj.trade_route_id = (uint8_t)std::clamp(city->route_id, 0, MAX_ROUTES - 1);
-        city->route_id = full->obj.trade_route_id;
-        full->trade_route_open = city->is_open ? 1 : 0;
-        full->trade_route_cost = city->cost_to_open;
-
-        if (has_pos && full->obj.expanded_pos.x == 0 && full->obj.expanded_pos.y == 0) {
-            full->obj.expanded_pos = full->obj.pos;
-        }
-
-        sync_city_object_size(full, city->type);
-        city->name_str = empire_city::get_display_name(city->name_id);
-
-        if (city->can_trade()) {
-            empire().set_trade_route_type(city->route_id, city->is_sea_trade);
-            apply_scripted_trade_route_limits(city, entry, preserve_runtime);
-        }
-    });
+    if (city.can_trade()) {
+        set_trade_route_type(city.route_id, city.is_sea_trade);
+        apply_mission_trade_limits(city, config, preserve_runtime);
+    }
 }
 
 void empire_t::clear_route_objects() {
@@ -348,199 +240,54 @@ void empire_t::clear_route_objects() {
     }
 }
 
-void empire_t::load_empire_routes(archive arch) {
-    arch.r_array("empire_routes", [](archive entry) {
-        const int route_id = entry.r_int("route", entry.r_int("route_id", -1));
-        if (route_id < 0 || route_id >= (int)g_empire_route_objects.size()) {
-            logs::info("empire: invalid empire_routes id=%d", route_id);
-            return;
-        }
+void empire_t::load_mission_route(const mission_route_t& config) {
+    if (config.route < 0 || config.route >= (int)g_empire_route_objects.size()) {
+        logs::info("empire: invalid route id=%d", config.route);
+        return;
+    }
 
-        map_route_object &route = g_empire_route_objects[route_id];
-        route = {};
-        route.in_use = true;
-
-        // 1 = land, 2 = sea (same as pak). Also accept is_sea bool.
-        int route_type = entry.r_int("route_type", entry.r_int("type", 0));
-        if (route_type != 1 && route_type != 2) {
-            route_type = entry.r_bool("is_sea", false) ? 2 : 1;
-        }
-        route.route_type = (char)route_type;
-
-        std::vector<vec2i> points = entry.r_array_vec2i("points");
-        const int max_points = (int)std::size(route.points);
-        const int count = std::min((int)points.size(), max_points);
-        for (int i = 0; i < count; i++) {
-            route.points[i].p = points[i];
-            route.points[i].is_in_use = true;
-        }
-        route.num_points = (unsigned char)count;
-        route.length = entry.r_int("length", 0);
-        route.deviation = entry.r_int("deviation", 0);
-        route.unk_header[0] = ROUTE_STEP_RESET;
-        route.path_length = route.calc_length();
-        if (route.length <= 0) {
-            route.length = route.path_length;
-        }
-
-        if (route.num_points == 0) {
-            logs::info("empire: empire_routes[%d] has no points", route_id);
-            route.in_use = false;
-        }
-    });
+    map_route_object& route = g_empire_route_objects[config.route];
+    route = {};
+    route.in_use = !config.points.empty();
+    route.route_type = config.by_sea ? 2 : 1;
+    route.num_points = (unsigned char)std::min(config.points.size(), std::size(route.points));
+    for (int i = 0; i < route.num_points; i++) {
+        route.points[i].p = {config.points[i].x, config.points[i].y};
+        route.points[i].is_in_use = true;
+    }
+    route.deviation = config.deviation;
+    route.unk_header[0] = ROUTE_STEP_RESET;
+    route.path_length = route.calc_length();
+    route.length = route.path_length;
 }
 
-full_empire_object* empire_t::begin_script_map_object(archive arch, e_empire_object type) {
-    const int idx = arch.r_int("idx", -1);
-    full_empire_object *full = nullptr;
-    if (idx >= 0) {
-        full = empire().ref_full_object(idx);
-        if (!full) {
-            logs::info("empire: invalid map object idx=%d", idx);
-            return nullptr;
-        }
-    } else {
-        const int allocated = empire().alloc_empire_object();
-        if (allocated < 0) {
-            return nullptr;
-        }
-        full = empire().ref_full_object(allocated);
-    }
-
-    full->in_use = 1;
-    if (idx >= 0) {
-        full->obj.id = idx;
+full_empire_object* empire_t::place_map_object(e_empire_object type, vec2i pos, int image_id, int expanded_image_id) {
+    full_empire_object* full = ref_full_object(alloc_empire_object());
+    if (!full) {
+        return nullptr;
     }
     full->obj.type = type;
-    full->obj.pos = arch.r_vec2i("pos", full->obj.pos);
-
-    // image: raw tid, or image_desc ({pack,id} / {path} / "path")
-    image_desc img_desc;
-    if (arch.r_desc("image", img_desc) && img_desc.valid()) {
-        full->obj.image_id = img_desc.tid();
-    } else {
-        full->obj.image_id = arch.r_int("image", full->obj.image_id);
-    }
-
-    full->obj.expanded_pos = arch.r_vec2i("expanded_pos", full->obj.expanded_pos);
-    if (full->obj.expanded_pos.x == 0 && full->obj.expanded_pos.y == 0) {
-        full->obj.expanded_pos = full->obj.pos;
-    }
-
-    image_desc expanded_img;
-    if (arch.r_desc("expanded_image", expanded_img) && expanded_img.valid()) {
-        full->obj.expanded_image_id = expanded_img.tid();
-    } else {
-        full->obj.expanded_image_id = arch.r_int("expanded_image", full->obj.expanded_image_id);
-    }
-    if (full->obj.expanded_image_id <= 0) {
-        full->obj.expanded_image_id = full->obj.image_id;
-    }
-
-    full->obj.text_align = arch.r_int("text_align", full->obj.text_align);
+    full->obj.pos = pos;
+    full->obj.expanded_pos = pos;
+    full->obj.image_id = image_id;
+    full->obj.expanded_image_id = expanded_image_id > 0 ? expanded_image_id : image_id;
     return full;
 }
 
-void empire_t::load_empire_texts(archive arch) {
-    arch.r_array("empire_texts", [](archive entry) {
-        full_empire_object *full = begin_script_map_object(entry, EMPIRE_OBJECT_TEXT);
-        if (!full) {
-            return;
-        }
-
-        const int name_id = entry.r_int("name_id", -1);
-        if (name_id >= 0) {
-            full->city_name_id = name_id;
-            full->text_key = {};
-            return;
-        }
-
-        // Text key as [group, id] (e.g. [196, 11] for SINAI) — same pattern as mission tooltips.
-        const vec2i text_key = entry.r_vec2i("name", {-1, -1});
-        if (text_key.x >= 0 && text_key.y >= 0) {
-            full->city_name_id = text_key.y;
-            full->text_key = {};
-            return;
-        }
-
-        xstring name = entry.r_string("name");
-        if (!!name && name[0] == '#') {
-            const xstring resolved = localization().xtext_from_key(name);
-            if (!resolved || resolved == name) {
-                logs::info("empire: unknown region text key '%s'", name.c_str());
-                full->in_use = 0;
-                return;
-            }
-            full->text_key = name;
-            return;
-        }
-
-        const int resolved = empire().find_region_name_id(name.c_str());
-        if (resolved < 0) {
-            logs::info("empire: unknown region text name '%s'", name.c_str() ? name.c_str() : "");
-            full->in_use = 0;
-            return;
-        }
-        full->city_name_id = resolved;
-        full->text_key = {};
-    });
+void empire_t::load_mission_label(const mission_label_t& config) {
+    const xstring resolved = localization().xtext_from_key(config.text);
+    if (!resolved || resolved == config.text) {
+        logs::info("empire: unknown region text key '%s'", config.text.empty() ? "" : config.text.c_str());
+        return;
+    }
+    if (full_empire_object* full = place_map_object(EMPIRE_OBJECT_TEXT, config.pos, 0, 0)) {
+        full->text_key = config.text;
+    }
 }
 
-void empire_t::load_empire_ornaments(archive arch) {
-    arch.r_array("empire_ornaments", [](archive entry) {
-        begin_script_map_object(entry, EMPIRE_OBJECT_ORNAMENT);
-    });
-}
-
-void empire_t::load_empire_battle_icons(archive arch) {
-    arch.r_array("empire_battle_icons", [](archive entry) {
-        full_empire_object *full = begin_script_map_object(entry, EMPIRE_OBJECT_BATTLE_ICON);
-        if (!full) {
-            return;
-        }
-        full->obj.invasion_path_id = entry.r_int("path", full->obj.invasion_path_id);
-        full->obj.invasion_years = entry.r_int("years", full->obj.invasion_years);
-    });
-}
-
-void empire_t::load_empire_land_routes(archive arch) {
-    arch.r_array("empire_land_routes", [](archive entry) {
-        full_empire_object *full = begin_script_map_object(entry, EMPIRE_OBJECT_LAND_TRADE_ROUTE);
-        if (!full) {
-            return;
-        }
-        full->obj.trade_route_id = (uint8_t)entry.r_int("route", full->obj.trade_route_id);
-    });
-}
-
-void empire_t::load_empire_sea_routes(archive arch) {
-    arch.r_array("empire_sea_routes", [](archive entry) {
-        full_empire_object *full = begin_script_map_object(entry, EMPIRE_OBJECT_SEA_TRADE_ROUTE);
-        if (!full) {
-            return;
-        }
-        full->obj.trade_route_id = (uint8_t)entry.r_int("route", full->obj.trade_route_id);
-    });
-}
-
-void empire_t::load_empire_kingdome_armies(archive arch) {
-    arch.r_array("empire_kingdome_armies", [](archive entry) {
-        full_empire_object *full = begin_script_map_object(entry, EMPIRE_OBJECT_KINGDOME_ARMY);
-        if (!full) {
-            return;
-        }
-        full->obj.distant_battle_travel_months = entry.r_int("months", full->obj.distant_battle_travel_months);
-    });
-}
-
-void empire_t::load_empire_enemy_armies(archive arch) {
-    arch.r_array("empire_enemy_armies", [](archive entry) {
-        full_empire_object *full = begin_script_map_object(entry, EMPIRE_OBJECT_ENEMY_ARMY);
-        if (!full) {
-            return;
-        }
-        full->obj.distant_battle_travel_months = entry.r_int("months", full->obj.distant_battle_travel_months);
-    });
+void empire_t::load_mission_ornament(const mission_ornament_t& config) {
+    const int image_id = config.image.empty() ? config.image_id : image_desc::resolve(config.image.c_str()).tid();
+    place_map_object(EMPIRE_OBJECT_ORNAMENT, config.pos, image_id, config.expanded_image_id);
 }
 
 bool empire_t::is_trade_city(int index) {

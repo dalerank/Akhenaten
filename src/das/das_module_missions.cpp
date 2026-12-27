@@ -11,6 +11,7 @@
 #include "graphics/elements/ui.h"
 #include "io/gamestate/boilerplate.h"
 #include "js/js_register.h"
+#include "scenario/mission_script.h"
 #include "scenario/scenario.h"
 #include "window/victory_video.h"
 
@@ -29,6 +30,7 @@ namespace {
 
     struct das_mission_bindings {
         static const mission_card_t& card(int32_t id) { return mission_cards().get(id); }
+        static bool exists(int32_t id) { return mission_script_t::exists(id); }
         static const mission_branch_t& branch(const mission_card_t& card, int32_t index) {
             static const mission_branch_t none;
             return index >= 0 && index < (int32_t)card.choice.size() ? card.choice[index] : none;
@@ -47,7 +49,9 @@ namespace {
             return copy(mission.*Field, ctx, at);
         }
         static char* goal_hint(int32_t id, das::Context* ctx, das::LineInfoArg* at) {
-            return copy(js_call_global_text("mission_goal_tooltip", id), ctx, at);
+            return copy(das_vm().has_mission(id) ? das_vm().mission_goal_tooltip(id)
+                                                 : js_call_global_text("mission_goal_tooltip", id),
+              ctx, at);
         }
 
         static das::int2 point(vec2i p) { return {p.x, p.y}; }
@@ -157,6 +161,7 @@ void das_bind_missions(das::Module& module, das::ModuleLibrary& lib) {
 
     module.addAnnotation(new MissionBranchAnnotation(lib));
     module.addAnnotation(new MissionCardAnnotation(lib));
+    addExtern<DAS_BIND_FUN(B::exists)>(module, lib, "mission_exists", read, "B::exists")->args({"id"});
     addExtern<DAS_BIND_FUN(B::card), SimNode_ExtFuncCallRef>(module, lib, "mission_card", read, "B::card")
       ->args({"id"});
     addExtern<DAS_BIND_FUN(B::branch), SimNode_ExtFuncCallRef>(module, lib, "branch", read, "B::branch")

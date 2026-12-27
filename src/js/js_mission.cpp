@@ -6,6 +6,7 @@
 #include "mujs/mujs.h"
 
 #include "core/log.h"
+#include "scenario/mission_script.h"
 #include "scenario/scenario.h"
 #include "city/city_message.h"
 #include "js/js_game.h"
@@ -139,3 +140,8 @@ void js_register_mission_vars(const settings_vars_t &vars) {
 
     js_pop(J, 1);
 }
+
+bool __mission_exists(int id) {
+    return mission_script_t::exists(id);
+}
+ANK_FUNCTION_1(__mission_exists);

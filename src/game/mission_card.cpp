@@ -1,8 +1,7 @@
 #include "game/mission_card.h"
 
-#include "core/archive.h"
-#include "game/mission.h"
 #include "js/js_register.h"
+#include "scenario/mission_script.h"
 
 mission_cards_t& mission_cards() {
     static mission_cards_t instance;
@@ -20,28 +19,20 @@ const mission_card_t& mission_cards_t::get(int scenario_id) {
         return card;
     }
 
-    g_config_arch.r_section(mission_id_t(scenario_id), [&card](archive arch) {
+    if (const mission_script_t::ptr script = mission_script_t::find(scenario_id)) {
+        const mission_config_t& config = script->config;
         card.found = true;
-        card.next_mission = arch.r_int("next_mission");
-        card.selection_title = arch.r_string("selection_title");
-        card.choice_title = arch.r_vec2i("choice_title");
-        card.choice_image_pos = arch.r_vec2i("choice_image1_pos");
-        arch.r_desc("choice_background", card.choice_background);
-        arch.r_desc("choice_image1", card.choice_image);
-        arch.r_section("sounds", [&card](archive sounds) {
-            card.briefing_speech = sounds.r_string("briefing");
-            card.victory_speech = sounds.r_string("victory");
-        });
-        arch.r_array("choice", [&card](archive branch) {
-            if (card.choice.full()) {
-                return;
-            }
-            mission_branch_t& item = card.choice.emplace_back();
-            item.id = branch.r_int("id", SCENARIO_NULL);
-            item.tooltip = branch.r_vec2i("tooltip");
-            item.pos = branch.r_vec2i("pos");
-            branch.r_desc("image", item.image);
-        });
-    });
+        card.next_mission = config.next_mission;
+        card.briefing_speech = config.briefing_speech;
+        card.victory_speech = config.victory_speech;
+        card.selection_title = config.title;
+        card.choice_title = config.choice_title;
+        card.choice_background = config.choice_background;
+        card.choice_image = config.choice_image;
+        card.choice_image_pos = config.choice_image_pos;
+        for (const mission_choice_t& branch : config.choice) {
+            card.choice.push_back({branch.id, branch.image, branch.tooltip, branch.pos});
+        }
+    }
     return card;
 }

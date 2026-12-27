@@ -8,6 +8,7 @@
 #include <memory>
 #include <set>
 #include <string>
+#include <vector>
 
 using das_clock = std::chrono::steady_clock;
 
@@ -35,6 +36,8 @@ public:
         group.foreach (visit_module, "*");
         visit_module(program->thisModule.get());
     }
+
+    static std::vector<std::string> files_in(const std::string& folder, pcstr scripts_folder);
 
     static double ms_since(das_clock::time_point t0) {
         return std::chrono::duration<double, std::milli>(das_clock::now() - t0).count();

@@ -1705,6 +1705,7 @@ public:
         das_bind_orders(*this, lib);
         das_bind_build_menu(*this, lib);
         das_bind_missions(*this, lib);
+        das_bind_mission_scripts(*this, lib);
         das_bind_debug(*this, lib);
         das_bind_hooks(*this);
     }

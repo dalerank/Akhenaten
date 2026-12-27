@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <initializer_list>
+#include <memory>
 #include <new>
 #include <optional>
 #include <string>
@@ -16,6 +17,7 @@
 class console_args;
 class console_output;
 class building;
+class das_script;
 class figure;
 struct building_static_params;
 struct city_overlay_params;
@@ -24,6 +26,7 @@ struct building_planner_need_rule;
 struct figure_static_params;
 struct formation;
 struct das_planner_preview;
+struct mission_script_t;
 
 enum e_das_figure_hook : uint8_t {
     DAS_FIGURE_CREATE,
@@ -152,6 +155,7 @@ struct das_vm_t {
     bool overlay_config(e_overlay type, city_overlay_params& params);
     std::optional<int32_t> overlay_call(e_das_overlay_hook hook, e_overlay type, city_overlay_view& view);
     bool config_table(pcstr name, void* table);
+    std::unique_ptr<das_script> open_file(pcstr file, bool persistent_heap = false);
     bool config_file(pcstr file, pcstr name, void* table);
     bool building_preview(e_das_building_hook hook, e_building_type type, das_planner_preview& preview);
     int config_compare(pcstr name);
@@ -159,6 +163,12 @@ struct das_vm_t {
     void console_call(pcstr name, console_args& args, console_output& out);
     void game_event(const xstring& name, const bvariant_map& payload);
     bvariant script_call(pcstr name, std::initializer_list<bvariant> args = {});
+    bool has_mission(int id) const;
+    std::shared_ptr<const mission_script_t> mission_script(int id);
+    void start_mission(int id);
+    xstring mission_goal_tooltip(int id);
+    void reload_missions();
+    int check_missions(int shard, int shards);
 
 private:
     das_game_t* game = nullptr;

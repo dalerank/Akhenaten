@@ -43,6 +43,8 @@
 #include "graphics/img_flags.h"
 #include "overlays/city_overlay.h"
 #include "scenario/event_phrases.h"
+#include "scenario/mission_config.h"
+#include "scenario/mission_timeline.h"
 #include "scenario/scenario_invasion.h"
 
 #include <map>
@@ -789,6 +791,9 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.bind_figures();
     types.bind(config_reflect::reflect<figure_priest::god_params>::info<>());
     types.bind(config_reflect::reflect<city_overlay_params>::info<>());
+    types.bind(config_reflect::reflect<mission_config_t>::info<>());
+    types.bind(config_reflect::reflect<mission_timeline_t>::info<>());
+    types.bind(config_reflect::reflect<mission_raid_states_t>::info<>());
     auto* table_types = new ConfigTableAnnotation();
     for (const das_config_table* table = das_config_table::tail; table; table = table->next) {
         table_types->types[table->name] = types.field_type(table->type())->annotation->name;

@@ -128,5 +128,6 @@ void das_bind_government(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_orders(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_build_menu(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_missions(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_mission_scripts(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_hooks(das::Module& module);
 const das::Function* das_window_method(const das::Structure& st, const das::Structure::FieldDeclaration& field);

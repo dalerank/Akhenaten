@@ -22,9 +22,11 @@
 #include "city/city_resource.h"
 #include "city/ratings.h"
 #include "core/custom_span.hpp"
+#include "das/das_vm.h"
 #include "empire/trade_route.h"
 #include "earthquake.h"
 #include "scenario_event_manager.h"
+#include "scenario/mission_script.h"
 #include "game/difficulty.h"
 #include "game/mission.h"
 #include "core/log.h"
@@ -47,6 +49,7 @@ std::unordered_set<custom_mission_config> ANK_VARIABLE(custom_missions);
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_scenario_load_meta_data) {
     mission_id_t missionid(scenario().campaign_scenario_id);
 
+    das_vm().reload_missions();
     scenario().load_metadata(missionid, /*is_new_mission*/ true);
     js_register_mission_vars(scenario().vars);
 }
@@ -293,121 +296,14 @@ void scenario_data_t::apply_editor_allowed_buildings() {
 }
 
 void scenario_data_t::load_metadata(const mission_id_t& missionid, bool is_new_mission) {
-    bool mission_config_found = false;
     fog_of_war = {};
     meta.map_buildings.clear();
     meta.start_ratings = {};
     init_resources.clear();
-    g_config_arch.r_section(missionid, [this, is_new_mission, &mission_config_found](archive arch) {
-        mission_config_found = true;
-        meta.tax_percentage.value.clear();
-        meta.house_tax_multipliers.value.clear();
-        arch.r(meta);
-        if (!meta.house_tax_multipliers.value.empty()) {
-            static bool warned = false;
-            if (!warned) {
-                warned = true;
-                logs::warn("[scenario] house_tax_multipliers is obsolete and ignored; use tax_percentage (percent the "
-                           "city keeps, OG 50)");
-            }
-        }
-        arch.r("env", env);
-
-        int rank = std::min(arch.r_int("player_rank", -1), 10);
-        if (rank >= 0) {
-            city_kingdome().player_rank = rank;
-        }
-
-        memset(allowed_buildings, 0, sizeof(allowed_buildings));
-        auto buildings = arch.r_array_num<e_building_type>("buildings");
-        for (const auto &b : buildings) {
-            allowed_buildings[b] = true;
-        }
-
-        arch.r_objects("init_resources", [&](pcstr, archive rarch) {
-            resource_allow item{};
-            rarch.r(item);
-            init_resources.push_back(item);
-        });
-
-        carry_troops_mask = 0;
-        for (const auto &name : arch.r_array_str("carry_troops")) {
-            carry_troops_mask |= troop_carry_mask_parse_name(name.c_str());
-        }
-        carry_monuments = arch.r_bool("carry_monuments");
-        reset_personal_savings = arch.r_bool("reset_personal_savings");
-        if (is_new_mission && reset_personal_savings) {
-            city_kingdome().campaign_carry_personal_savings = 0;
-        }
-
-        arch.r("invasion_points_land", invasion_points_land);
-        arch.r("invasion_points_sea", invasion_points_sea);
-        // The criteria come from the mission script only; start clean so a previous mission's goals do not linger.
-        win_criteria = {};
-        arch.r("win_criteria", win_criteria);
-        arch.r("fog_of_war", fog_of_war);
-        arch.r("sounds", sounds);
-
-        // Optional map-point overlays (pak remains if the key is absent).
-        // Accept [x, y] or { x, y }. Missing key keeps the current (pak) value.
-        auto overlay_tile = [&] (pcstr name, tile2i &dest) {
-            vec2i cur{ dest.x(), dest.y() };
-            vec2i v = arch.r_vec2i(name, cur);
-            dest = tile2i(v.x, v.y);
-        };
-        overlay_tile("entry_point", map.entry_point);
-        overlay_tile("exit_point", map.exit_point);
-        overlay_tile("river_entry_point", map.river_entry_point);
-        overlay_tile("river_exit_point", map.river_exit_point);
-        overlay_tile("earthquake_point", earthquake_point);
-        // disembark_points: mission config only (pak discarded). Absent key → empty.
-        arch.r_vector("disembark_points", disembark_points, MAX_DISEMBARK_POINTS);
-
-        // fishing / herd points: mission config only (map/pak discarded). Absent key → empty.
-        // herd entries: [x,y] or { tile:[x,y], type, count, radius }.
-        arch.r("fishing_points", fishing_points);
-        arch.r("herd_points_predator", herd_points_predator);
-        arch.r("herd_points_prey", herd_points_prey);
-
-        // Legacy positional types overlay (prefer per-point type in the object form).
-        const auto herd_types = arch.r_array_num<e_figure_type>("herd_types_predator");
-        for (size_t i = 0; i < herd_types.size() && i < herd_points_predator.size(); i++) {
-            if (herd_types[i] != FIGURE_NONE && herd_points_predator[i].type == FIGURE_NONE) {
-                herd_points_predator[i].type = herd_types[i];
-            }
-        }
-
-        // Mission list is unlock source of truth; appeased/bonuses come from save chunk.
-        city_local_cults().load_mission_unlocks(arch.r_array_str("local_cults"));
-
-        // Burial provisions: omit keys → keep pak. hide_pak_burial clears then JS list
-        // replaces. On save load, required is overwritten from JS; dispatched is kept.
-        if (arch.r_bool("hide_pak_burial", false)) {
-            for (int r = 0; r < RESOURCES_MAX; r++) {
-                monuments.burial_provisions[r].required = 0;
-                if (is_new_mission) {
-                    monuments.burial_provisions[r].dispatched = 0;
-                }
-            }
-        }
-        arch.r_array("burial_provisions", [&] (archive entry) {
-            const e_resource res = entry.r_type<e_resource>("resource", RESOURCE_NONE);
-            const int required = entry.r_int("required", 0);
-            if (res <= RESOURCE_NONE || res >= RESOURCES_MAX || required <= 0) {
-                return;
-            }
-            monuments.burial_provisions[res].required = required;
-            if (is_new_mission) {
-                monuments.burial_provisions[res].dispatched = 0;
-            }
-        });
-
-        settings_vars_t newvars;
-        arch.r("vars", newvars);
-        vars.insert(newvars);
-    });
-
-    if (!mission_config_found) {
+    if (const mission_script_t::ptr script = mission_script_t::find(missionid)) {
+        apply_mission_config(script->config, is_new_mission);
+        vars.insert(script->vars);
+    } else {
         apply_editor_allowed_buildings();
     }
 
@@ -418,6 +314,99 @@ void scenario_data_t::load_metadata(const mission_id_t& missionid, bool is_new_m
 
     if (is_new_mission) {
         events.load_mission_metadata(missionid);
+    }
+}
+
+void scenario_data_t::apply_mission_config(const mission_config_t& config, bool is_new_mission) {
+    const auto overlay = [](tile2i& point, vec2i scripted) {
+        if (scripted.x >= 0 && scripted.y >= 0) {
+            point = tile2i(scripted.x, scripted.y);
+        }
+    };
+    const auto tiles = [](auto& points, const mission_config_t::point_list& scripted) {
+        points.clear();
+        for (size_t i = 0; i < scripted.size() && i < points.capacity(); ++i) {
+            points.push_back(tile2i(scripted[i].x, scripted[i].y));
+        }
+    };
+    const auto herds = [](auto& points, const auto& scripted) {
+        points.clear();
+        for (size_t i = 0; i < scripted.size() && i < points.capacity(); ++i) {
+            const mission_herd_t& herd = scripted[i];
+            points.push_back(
+              {tile2i(herd.tile.x, herd.tile.y), herd.animal, (int16_t)herd.count, (int16_t)herd.radius});
+        }
+    };
+
+    meta.initial_funds = config.initial_funds;
+    meta.rescue_loans = config.rescue_loans;
+    meta.tax_percentage = config.tax_percentage;
+    meta.debt_interest = config.debt_interest;
+    meta.map_buildings = config.map_buildings;
+    meta.start_ratings = config.start_ratings;
+    const auto growth = [](vec2i range) { return vegetation_opt{(int8_t)range.y, (int8_t)range.x}; };
+    env = {config.env.flotsam_enabled, config.env.has_animals, (uint8_t)config.env.gods_least_mood,
+      config.env.hide_nilometer, growth(config.env.marshland_grow), growth(config.env.tree_grow)};
+
+    if (config.player_rank >= 0) {
+        city_kingdome().player_rank = std::min(config.player_rank, 10);
+    }
+
+    memset(allowed_buildings, 0, sizeof(allowed_buildings));
+    for (const e_building_type type : config.buildings) {
+        allowed_buildings[type] = true;
+    }
+    for (const e_resource resource : config.init_resources) {
+        init_resources.push_back({resource, true});
+    }
+
+    carry_troops_mask = (config.carry_infantry ? TROOP_CARRY_MASK_INFANTRY : 0)
+                        | (config.carry_archers ? TROOP_CARRY_MASK_ARCHER : 0)
+                        | (config.carry_charioteers ? TROOP_CARRY_MASK_CHARIOT : 0);
+    carry_monuments = config.carry_monuments;
+    reset_personal_savings = config.reset_personal_savings;
+    if (is_new_mission && reset_personal_savings) {
+        city_kingdome().campaign_carry_personal_savings = 0;
+    }
+
+    const auto goal = [](const mission_goal_t& scripted) { return win_criteria_t{scripted.enabled, scripted.goal}; };
+    const auto years
+      = [](const mission_goal_t& scripted) { return win_criteria_time_t{scripted.enabled, scripted.goal}; };
+    const mission_goals_t& goals = config.goals;
+    win_criteria = {goal(goals.population), goal(goals.culture), goal(goals.prosperity), goal(goals.monuments),
+      goal(goals.kingdom), goal(goals.housing_count), goal(goals.housing_level), years(goals.time_limit),
+      years(goals.survival_time), goals.milestone25_year, goals.milestone50_year, goals.milestone75_year,
+      goals.next_mission};
+    fog_of_war = config.fog_of_war;
+    if (!config.briefing_speech.empty() || !config.victory_speech.empty()) {
+        sounds = {config.briefing_speech, config.victory_speech};
+    }
+
+    overlay(map.entry_point, config.entry_point);
+    overlay(map.exit_point, config.exit_point);
+    overlay(map.river_entry_point, config.river_entry_point);
+    overlay(map.river_exit_point, config.river_exit_point);
+    overlay(earthquake_point, config.earthquake_point);
+    tiles(invasion_points_land, config.invasion_points_land);
+    tiles(invasion_points_sea, config.invasion_points_sea);
+    tiles(disembark_points, config.disembark_points);
+    tiles(fishing_points, config.fishing_points);
+    herds(herd_points_predator, config.predators);
+    herds(herd_points_prey, config.prey);
+
+    city_local_cults().load_mission_unlocks({config.local_cults.begin(), config.local_cults.end()});
+
+    // The list replaces the one of the map; on a save load the dispatched goods are kept.
+    if (!config.burial_provisions.empty()) {
+        for (auto& provision : monuments.burial_provisions) {
+            provision.required = 0;
+            if (is_new_mission) {
+                provision.dispatched = 0;
+            }
+        }
+    }
+    for (const mission_goods_t& goods : config.burial_provisions) {
+        monuments.burial_provisions[goods.resource].required = goods.amount;
     }
 }
 
@@ -434,13 +423,13 @@ void scenario_data_t::place_map_buildings() const {
 }
 
 void scenario_data_t::place_map_building(const scenario_map_building_t& row) const {
-    auto* complex = city_buildings().at(row.tile)->main()->dcast_temple_complex();
+    auto* complex = city_buildings().at(row.origin())->main()->dcast_temple_complex();
     if (complex && complex->add_upgrade(row.type)) {
         return;
     }
 
     city_planner().global_rotation = row.orientation;
-    building* b = city_buildings().create(row.type, row.tile, row.orientation);
+    building* b = city_buildings().create(row.type, row.origin(), row.orientation);
     if (b->id <= 0) {
         logs::error("[scenario] no room for the map building '%s'", row.hint.c_str());
         return;
@@ -460,24 +449,24 @@ bool scenario_data_t::map_building_fits(const scenario_map_building_t& row) cons
     const auto& params = building_static_params::get(row.type);
     if (params.flags.is_house) {
         const int size = std::max(row.size, 1);
-        areas.push_back({row.tile, {size, size}});
+        areas.push_back({row.origin(), {size, size}});
     } else if (row.type == BUILDING_STORAGE_YARD) {
-        areas.push_back({row.tile, {3, 3}});
+        areas.push_back({row.origin(), {3, 3}});
     } else if (params.flags.is_fort) {
-        areas.push_back({row.tile, {3, 3}});
+        areas.push_back({row.origin(), {3, 3}});
         areas.push_back(
-          {tile2i(row.tile).shifted(building_fort::ground_offset(building_fort::placement_rotation())), {4, 4}});
+          {row.origin().shifted(building_fort::ground_offset(building_fort::placement_rotation())), {4, 4}});
     } else if (params.flags.is_temple_complex) {
-        const auto decor = building_temple_complex::decor_area(row.tile, row.orientation);
+        const auto decor = building_temple_complex::decor_area(row.origin(), row.orientation);
         areas.push_back({decor.origin, decor.size});
     } else if (row.type == BUILDING_DECORATIVE_GATEHOUSE) {
-        for (const auto& part : building_decorative_gatehouse::current_params().place(row.tile, row.orientation)) {
+        for (const auto& part : building_decorative_gatehouse::current_params().place(row.origin(), row.orientation)) {
             areas.push_back({part.tile, {part.size, part.size}, part.road});
         }
     } else if (params.flags.is_monument) {
-        areas.push_back({row.tile, building_pyramid::params_for_type(row.type).init_tiles});
+        areas.push_back({row.origin(), building_pyramid::params_for_type(row.type).init_tiles});
     } else {
-        areas.push_back({row.tile, {params.building_size, params.building_size}, row.type == BUILDING_ROADBLOCK});
+        areas.push_back({row.origin(), {params.building_size, params.building_size}, row.type == BUILDING_ROADBLOCK});
     }
 
     constexpr int player_terrain = TERRAIN_TREE | TERRAIN_SHRUB | TERRAIN_GARDEN | TERRAIN_ROAD | TERRAIN_CANAL
@@ -489,7 +478,7 @@ bool scenario_data_t::map_building_fits(const scenario_map_building_t& row) cons
                 const tile2i tile = tile2i(area.tile).shifted(dx, dy);
                 if (!map_grid_is_inside(tile, 1) || map_building_at(tile) || map_terrain_is(tile, blocked)) {
                     logs::info("[scenario] older save: '%s' (%s) at %d,%d not added, tile %d,%d is taken",
-                      row.hint.c_str(), params.name, row.tile.x(), row.tile.y(), tile.x(), tile.y());
+                      row.hint.c_str(), params.name, row.tile.x, row.tile.y, tile.x(), tile.y());
                     return false;
                 }
             }
@@ -506,7 +495,7 @@ void scenario_data_t::add_missing_map_buildings() const {
     for (const auto& row : meta.map_buildings) {
         const auto& params = building_static_params::get(row.type);
         if (params.needs.altar || params.needs.oracle) {
-            auto* complex = city_buildings().at(row.tile)->main()->dcast_temple_complex();
+            auto* complex = city_buildings().at(row.origin())->main()->dcast_temple_complex();
             const bool added_now
               = complex
                 && std::find(added_complexes.begin(), added_complexes.end(), complex->id()) != added_complexes.end();
@@ -532,7 +521,7 @@ void scenario_data_t::add_missing_map_buildings() const {
             const int size = std::max(row.size, 1);
             for (int dy = 0; dy < size; ++dy) {
                 for (int dx = 0; dx < size; ++dx) {
-                    building_house::create_vacant_lot(tile2i(row.tile).shifted(dx, dy), vacant_lot);
+                    building_house::create_vacant_lot(row.origin().shifted(dx, dy), vacant_lot);
                 }
             }
             continue;
@@ -546,7 +535,7 @@ void scenario_data_t::add_missing_map_buildings() const {
         empty_row.variant = row.variant;
         place_map_building(empty_row);
         if (params.flags.is_temple_complex) {
-            added_complexes.push_back(map_building_at(row.tile));
+            added_complexes.push_back(map_building_at(row.origin()));
         }
     }
     city_planner().global_rotation = planner_rotation;

@@ -131,18 +131,108 @@ function test440_check_attack(name, config, got, want) {
     return true
 }
 
+function test440_check_chain(when, events, warships, attacks, calendar) {
+    var want_ships = 0
+    var want_chain = 0
+    for (var a = 0; a < attacks.length; a++) {
+        want_ships += test440_candidates(attacks[a].loc)[0] >= 9 ? attacks[a].warships : 0
+        if (attacks[a].chain < 0) {
+            want_chain = -1000
+        }
+        want_chain += attacks[a].chain === true ? 1 : (attacks[a].chain || 0)
+    }
+    if (__test_count_enemy_warships() - warships != want_ships) {
+        test440_fail(when + ': warships +' + (__test_count_enemy_warships() - warships) + ' want +' + want_ships)
+        return false
+    }
+    if (!calendar && want_chain >= 0 && __test_events_count() - events != want_chain) {
+        test440_fail(when + ': chained events +' + (__test_events_count() - events) + ' want +' + want_chain)
+        return false
+    }
+    return true
+}
+
+function test440_raid_line(raid, point) {
+    return ' id=' + raid.id + ' enemy=' + raid.enemy + ' size=' + raid.amount + ' location=' + point + ' warships='
+        + (point >= 9 ? raid.warships : 0) + ' seq='
+}
+
+function test440_raid_lines(raids) {
+    var lines = {}
+    for (var i = 0; i < raids.length; i++) {
+        var points = test440_candidates(raids[i].loc)
+        for (var p = 0; p < points.length; p++) {
+            var line = test440_raid_line(raids[i], points[p])
+            lines[line] = __test_count_inlog(line)
+        }
+    }
+    return lines
+}
+
+function test440_raid_messages(from, raids, attacked) {
+    var found = []
+    for (var i = from; i < __city_message_count(); i++) {
+        for (var r = 0; r < raids.length; r++) {
+            if (__city_message_eventmsg_title_id(i) == test440_title(raids[r].invader)) {
+                if ((__city_message_eventmsg_body_id(i) == test440_attacked(raids[r].invader)) == attacked) {
+                    found.push(raids[r].invader)
+                }
+                break
+            }
+        }
+    }
+    return found.sort().join()
+}
+
+function test440_invaders(raids) {
+    return raids.map(function(raid) { return raid.invader }).sort().join()
+}
+
+// A mission in das raids from C++, so the raids are read from the log and the messages.
+function test440_das_month(when, y, m, raids, attacks, warned) {
+    var lines = test440_raid_lines(raids)
+    var all = __test_count_inlog('akhenaten: mission raid ') - __test_count_inlog(' due m')
+    var messages = __city_message_count()
+    __test_mission_advance_month(y, m)
+    var got = __test_count_inlog('akhenaten: mission raid ') - __test_count_inlog(' due m') - all
+    if (got != attacks.length) {
+        test440_fail(when + ': ' + got + ' attacks, want ' + attacks.length)
+        return false
+    }
+    for (var a = 0; a < attacks.length; a++) {
+        var found = test440_candidates(attacks[a].loc).some(function(point) {
+            var line = test440_raid_line(attacks[a], point)
+            return __test_count_inlog(line) == lines[line] + 1 && __test_count_inlog(line + '0') == 0
+        })
+        if (!found) {
+            test440_fail(when + ': raid ' + attacks[a].id + ' did not attack as wanted')
+            return false
+        }
+    }
+    var alerts = test440_raid_messages(messages, raids, true)
+    var warnings = test440_raid_messages(messages, raids, false)
+    if (alerts != test440_invaders(attacks) || warnings != test440_invaders(warned)) {
+        test440_fail(when + ': alerts of ' + alerts + ', want ' + test440_invaders(attacks) + '; warnings of '
+            + warnings + ', want ' + test440_invaders(warned))
+        return false
+    }
+    return true
+}
+
 // Runs the mission's monthly handler from y0m0 to the last attack; `refusals` call its request-cleared handler
 // with a refused request at the start of the given month. Each raid `want` gives its event date [y, m].
 function test440_mission(name, id, month_fn, cleared_fn, raids, refusals) {
     __game_load_mission(id, 1)
     __test_clear_enemy_formations()
-    if (eval('typeof ' + month_fn) !== 'function' || (cleared_fn && eval('typeof ' + cleared_fn) !== 'function')) {
+    var das = get_mission_config(id) === undefined && __mission_exists(id)
+    if (!das && (eval('typeof ' + month_fn) !== 'function' || (cleared_fn && eval('typeof ' + cleared_fn) !== 'function'))) {
         test440_fail(name + ': ' + month_fn + (cleared_fn ? ' / ' + cleared_fn : '') + ' missing')
         return
     }
     var config = get_mission_config(id)
-    var on_month = eval(month_fn)
-    var on_cleared = cleared_fn ? eval(cleared_fn) : null
+    var on_month = das ? null : eval(month_fn)
+    var on_cleared = das ? function(ev) { __test_mission_request_cleared(ev.tag_id, ev.fulfilled, ev.was_overdue) }
+        : cleared_fn ? eval(cleared_fn) : null
     var last = 0
     for (var r = 0; r < raids.length; r++) {
         raids[r].date_abs = raids[r].date[0] * 12 + raids[r].date[1]
@@ -164,7 +254,9 @@ function test440_mission(name, id, month_fn, cleared_fn, raids, refusals) {
         test440_warned = []
         var warships = __test_count_enemy_warships()
         var events = __test_events_count()
-        on_month({ years_since_start: y, month: m, year: y, day: 0 })
+        if (on_month) {
+            on_month({ years_since_start: y, month: m, year: y, day: 0 })
+        }
         var when = name + ' y' + y + 'm' + m
         var attacks = []
         var warnings = []
@@ -181,6 +273,16 @@ function test440_mission(name, id, month_fn, cleared_fn, raids, refusals) {
         }
         warnings.sort(function(a, b) { return a.raid.id - b.raid.id })
         attacks.sort(function(a, b) { return a.id - b.id })
+        if (das) {
+            var calendar = __test_mission_events_due(id, y, m)
+            if (!test440_das_month(when, y, m, raids, attacks, warnings.map(function(w) { return w.raid }))) {
+                return
+            }
+            if (!test440_check_chain(when, events, warships, attacks, calendar)) {
+                return
+            }
+            continue
+        }
         test440_warned.sort(function(a, b) { return a.opts.invasion_id - b.opts.invasion_id })
         test440_started.sort(function(a, b) { return a.opts.invasion_id - b.opts.invasion_id })
         var posted = 0
@@ -208,24 +310,12 @@ function test440_mission(name, id, month_fn, cleared_fn, raids, refusals) {
             test440_fail(when + ': ' + test440_started.length + ' attacks, want ' + attacks.length)
             return
         }
-        var want_ships = 0
-        var want_chain = 0
         for (var a = 0; a < attacks.length; a++) {
             if (!test440_check_attack(name, config, test440_started[a], attacks[a])) {
                 return
             }
-            want_ships += test440_started[a].opts.via_sea ? attacks[a].warships : 0
-            if (attacks[a].chain < 0) {
-                want_chain = -1000
-            }
-            want_chain += attacks[a].chain === true ? 1 : (attacks[a].chain || 0)
         }
-        if (__test_count_enemy_warships() - warships != want_ships) {
-            test440_fail(when + ': warships +' + (__test_count_enemy_warships() - warships) + ' want +' + want_ships)
-            return
-        }
-        if (want_chain >= 0 && __test_events_count() - events != want_chain) {
-            test440_fail(when + ': chained events +' + (__test_events_count() - events) + ' want +' + want_chain)
+        if (!test440_check_chain(when, events, warships, attacks, 0)) {
             return
         }
     }
