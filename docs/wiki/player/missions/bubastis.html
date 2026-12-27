@@ -93,15 +93,15 @@
       </ul>
 
       <h2 id="events">Scripted events (summary)</h2>
-      <p>Troops×32 → Itjtawy (y5): ok → NEW_TRADE Kerma; refuse → troops×48; late/defeat → troops×16 Heh → troops×8 ladder; refuse of ×48 → MESSAGE (Iken). Timber×24 / fish×12 recurring; weapons×8. Demand leaves: beer / luxury / granite (pak item ids). Favour Egypt ×50→×50→×20 (pak i=17→18→19) is an <code>events[]</code> BY_FAVOUR chain: at Kingdom rating 0 the engine sends it (<code>event_manager_t::update_kingdom_favour</code>, OG <code>city/kingdom.c</code> <code>city_emperor_update</code>): warnings, then the attack; chained waves attack with it; called off if the rating reaches 15 first; it can come again 12 months later. Gaza TEMP via warship wharves.</p>
+      <p>Troops×32 → Itjtawy (y5): ok → NEW_TRADE Kerma; refuse → troops×48; late/defeat → troops×16 Heh → troops×8 ladder; refuse of ×48 → MESSAGE (Iken). Timber×24 / fish×12 recurring; weapons×8. Demand leaves: beer / luxury / granite (pak item ids). Favour Egypt ×50→×50→×20 (pak i=17→18→19) is a <code>t.scenario_events</code> BY_FAVOUR chain: at Kingdom rating 0 the engine sends it (<code>event_manager_t::update_kingdom_favour</code>, OG <code>city/kingdom.c</code> <code>city_emperor_update</code>): warnings, then the attack; chained waves attack with it; called off if the rating reaches 15 first; it can come again 12 months later. Gaza TEMP via warship wharves.</p>
 
       <div class="dev-section">
         <h2 id="dev">Developer reference</h2>
         <details open>
           <summary>Mission script</summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/mission/m_031_bubastis.js</span></p>
-            <p><code>choice_title [144, 64]</code> → Khmun (32) / Sauty (33). Inbound tooltip g144:63. SKIP: empty map_obj idx=10. Dump 2026-07-27 Cleop.</p>
+            <p><span class="file-ref">src/scripts/das/missions/m_031_bubastis.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
+            <p><code>m.choice_title = int2(144, 64)</code> → Khmun (32) / Sauty (33). Inbound tooltip g144:63. SKIP: empty map_obj idx=10. Dump 2026-07-27 Cleop.</p>
           </div>
         </details>
         <details>

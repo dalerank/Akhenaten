@@ -320,7 +320,6 @@ import mission.m_027_itjtawy
 import mission.m_028_iken
 import mission.m_029_sawu
 import mission.m_030_heh
-import mission.m_031_bubastis
 import mission.m_032_khmun
 import mission.m_033_sauty
 import mission.m_034_byblos
