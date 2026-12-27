@@ -1063,13 +1063,6 @@ cmrc_add_resource_library(
     ${PROJECT_SOURCE_DIR}/res/tutankhamun_48.png
 )
 
-if (MSVC)
-    # Generated localization translation units are very large and can exhaust
-    # cl.exe's default heap on some VS setups. Keep this target single-process
-    # because a handful of giant generated translation units are the main issue.
-    target_compile_options(resources PRIVATE /bigobj /Zm1000 /MP1)
-endif()
-
 if (!APPLE)
     set_source_files_properties(${SOURCE_FILES} PROPERTIES LANGUAGE CXX)
 endif()

@@ -3,28 +3,17 @@
 if(_CMRC_GENERATE_MODE)
     # Read in the digits
     file(READ "${INPUT_FILE}" bytes HEX)
-    # Format each pair into a character literal. Heuristics seem to favor doing
-    # the conversion in groups of five for fastest conversion
-    string(REGEX REPLACE "(..)(..)(..)(..)(..)" "'\\\\x\\1','\\\\x\\2','\\\\x\\3','\\\\x\\4','\\\\x\\5'," chars "${bytes}")
-    # Since we did this in groups, we have some leftovers to clean up
-    string(LENGTH "${bytes}" n_bytes2)
-    math(EXPR n_bytes "${n_bytes2} / 2")
-    math(EXPR remainder "${n_bytes} % 5") # <-- '5' is the grouping count from above
-    set(cleanup_re "$")
-    set(cleanup_sub )
-    while(remainder)
-        set(cleanup_re "(..)${cleanup_re}")
-        set(cleanup_sub "'\\\\x\\${remainder}',${cleanup_sub}")
-        math(EXPR remainder "${remainder} - 1")
-    endwhile()
-    if(NOT cleanup_re STREQUAL "$")
-        string(REGEX REPLACE "${cleanup_re}" "${cleanup_sub}" chars "${chars}")
-    endif()
+    string(LENGTH "${bytes}" n_digits)
+    math(EXPR n_bytes "${n_digits} / 2")
+    math(EXPR n_padding "16 - ${n_digits} % 16")
+    string(REPEAT "0" ${n_padding} padding)
+    string(REGEX REPLACE "(..)(..)(..)(..)(..)(..)(..)(..)" "0x\\8\\7\\6\\5\\4\\3\\2\\1,\n" words "${bytes}${padding}")
     string(CONFIGURE [[
-        namespace { const char file_array[] = { @chars@ 0 }; }
+        namespace { const unsigned long long file_array[] = {
+@words@}; }
         namespace cmrc { namespace @NAMESPACE@ { namespace res_chars {
-        extern const char* const @SYMBOL@_begin = file_array;
-        extern const char* const @SYMBOL@_end = file_array + @n_bytes@;
+        extern const char* const @SYMBOL@_begin = reinterpret_cast<const char*>(file_array);
+        extern const char* const @SYMBOL@_end = reinterpret_cast<const char*>(file_array) + @n_bytes@;
         }}}
     ]] code)
     file(WRITE "${OUTPUT_FILE}" "${code}")
@@ -35,6 +24,9 @@ endif()
 set(_version 2.0.0)
 
 cmake_minimum_required(VERSION 3.12)
+if(POLICY CMP0147)
+    cmake_policy(SET CMP0147 NEW)
+endif()
 include(CMakeParseArguments)
 
 if(COMMAND cmrc_add_resource_library)
