@@ -165,6 +165,7 @@ struct Selima : ChainMission {
 
         t.calendar.add(tag = 901, event = EventType.price_decrease, year = 0, month = Month.march,
             resource = Resource.luxury_goods, amount = 10, done = "luxury_price_decreased")
+        t.calendar.add(tag = 10, year = 1, month = Month.january, every_year = true)
         t.calendar.add(tag = 700, event = EventType.city_status_change, year = 7, month = Month.september,
             or_later = true, amount = 12, subtype = EventSubtype.city_under_siege, city = "Kerma",
             done = "kerma_siege_done")
@@ -189,14 +190,15 @@ struct Selima : ChainMission {
     function create_groups() {
     }
 
-    function on_month(year, month : int) {
+    function on_due(tag : int) {
+        let year = tag - 10
         if (year < 1 + pharaoh_luxury_request_count * 2) {
             return
         }
         pharaoh_luxury_request_count++
-        let tag = pharaoh_luxury_request_count * 10
-        self.run_event(plan.chained[self.loose_row(10)], tag)
-        self.lead_to_troops(tag + 4)
+        let request = pharaoh_luxury_request_count * 10
+        self.run_event(plan.chained[self.loose_row(10)], request)
+        self.lead_to_troops(request + 4)
     }
 
     function on_raid(id, seq : int) {
