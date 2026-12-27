@@ -99,15 +99,15 @@
       </ul>
 
       <h2 id="events">Scripted events (summary)</h2>
-      <p>JS <code>events[]</code> ×45 from pak (CC49.2a). Grain / fish / beer / pottery / papyrus requests; distant <strong>troops</strong> (y4 / y7 / y12); sea &amp; land trade problems; clay-pit floods; hailstorm; city-status / gift chains. Cities ×18 / routes ×14 / ornaments ×8 / texts ×16. Display orphans without polyline (Knossos / Migdol / Waset) use <code>route : 0</code>; On keeps route 14.</p>
+      <p><code>t.scenario_events</code> ×45 from pak (CC49.2a). Grain / fish / beer / pottery / papyrus requests; distant <strong>troops</strong> (y4 / y7 / y12); sea &amp; land trade problems; clay-pit floods; hailstorm; city-status / gift chains. Cities ×18 / routes ×14 / ornaments ×8 / texts ×16. Display orphans without polyline (Knossos / Migdol / Waset) have no route; On keeps route 14.</p>
 
       <div class="dev-section">
         <h2 id="dev">Developer reference</h2>
         <details open>
           <summary>Mission script</summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/mission/m_049_alexandria_2.js</span></p>
-            <p><code>map_file</code>: <span class="file-ref">data/maps/m_049_alexandria_2.map</span>. Empire id <strong>0</strong>, <code>map_background</code> pack empire id 26. Full <code>hide_pak_*</code>: cities ×18, routes ×14 (1–14), ornaments ×8, texts ×16. SKIP empty map_obj idx=8. Dump 2026-08-01 Cleop. Rank 10. <code>next_mission: 50</code>. Alt predator flag from map.</p>
+            <p><span class="file-ref">src/scripts/das/missions/m_049_alexandria_2.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
+            <p><code>map_file</code>: <span class="file-ref">data/maps/m_049_alexandria_2.map</span>. Empire id <strong>0</strong>. The lists of the script replace the ones of the map: cities ×18, routes ×14 (1–14), ornaments ×8, texts ×16. SKIP empty map_obj idx=8. Dump 2026-08-01 Cleop. Rank 10. <code>m.next_mission = 50</code>. Alt predator flag from map.</p>
           </div>
         </details>
         <details>

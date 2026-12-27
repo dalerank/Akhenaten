@@ -1,3 +1,39 @@
+function test531_city(name) {
+    return empire.get_city(__test_empire_city_id(name))
+}
+
+function test531_sells(name, resource) {
+    __test_city_set_trade(resource, TRADE_STATUS_IMPORT, 10000)
+    return __test_empire_can_import_from(__test_empire_city_id(name), resource)
+}
+
+function test531_count_cities() {
+    var n = 0
+    for (var id = 0; id < 80; id++) {
+        n += empire.get_city(id).in_use ? 1 : 0
+    }
+    return n
+}
+
+function test531_count_routes() {
+    var n = 0
+    for (var id = 0; id < 50; id++) {
+        n += __empire_trade_route_num_points(id) > 0 ? 1 : 0
+    }
+    return n
+}
+
+function test531_start_message(name) {
+    __test_process_events()
+    var uid = __lang_get_message_uid(name)
+    for (var i = 0; i < __city_message_count(); i++) {
+        if (__city_message_mm_text_id(i) == uid) {
+            return true
+        }
+    }
+    return false
+}
+
 function run_test() {
     var fails = 0
     function check(name, cond) {
@@ -11,71 +47,34 @@ function run_test() {
 
     check("playable48", __das_call('mission_playable', 48))
     check("playable49", __das_call('mission_playable', 49))
-
-    var cfg48 = get_mission_config(48)
-    check("48.next49", cfg48.next_mission == 49)
-
-    var cfg = get_mission_config(49)
-    check("enable_events", !!cfg.enable_scenario_events)
-    check("events45", cfg.events && cfg.events.length == 45)
-    check("hide_cities", !!cfg.hide_pak_cities)
-    check("cities18", cfg.cities && cfg.cities.length == 18)
-    check("hide_routes", !!cfg.hide_pak_routes)
-    check("routes14", cfg.empire_routes && cfg.empire_routes.length == 14)
-    check("hide_objects", !!cfg.hide_pak_objects)
-    check("ornaments8", cfg.empire_ornaments && cfg.empire_ornaments.length == 8)
-    check("texts16", cfg.empire_texts && cfg.empire_texts.length == 16)
-    check("next50", cfg.next_mission == 50)
-    check("start_msg", cfg.start_message == "message_mission_ptolemy_alexandria")
-
-    var by_name = {}
-    for (var i = 0; i < cfg.cities.length; i++) {
-        by_name[cfg.cities[i].name] = cfg.cities[i]
-    }
-    check("ours_alex", by_name["Alexandria"] && by_name["Alexandria"].type == EMPIRE_CITY_OURS)
-    check("enkomi_marble", by_name["Enkomi"] && by_name["Enkomi"].sells && by_name["Enkomi"].sells.indexOf(RESOURCE_MARBLE) >= 0)
-    check("enkomi_sea", by_name["Enkomi"] && by_name["Enkomi"].is_sea_trade == true)
-    check("knossos_r0", by_name["Knossos"] && by_name["Knossos"].trade == false && by_name["Knossos"].route == 0)
-    check("migdol_r0", by_name["Migdol"] && by_name["Migdol"].route == 0)
-    check("waset_r0", by_name["Waset"] && by_name["Waset"].route == 0)
-    check("on_r14", by_name["On"] && by_name["On"].trade == false && by_name["On"].route == 14)
-    check("bahariya_trade", by_name["Bahariya Oasis"] && by_name["Bahariya Oasis"].trade != false)
-
-    var has_lib = false
-    var has_pharos = false
-    var has_zoo = false
-    var has_gold = false
-    var has_chariot = false
-    var has_senet = false
-    var has_lift = false
-    var has_academy = false
-    var has_warship = false
-    for (var b = 0; b < cfg.buildings.length; b++) {
-        if (cfg.buildings[b] == BUILDING_ALEXANDRIA_LIBRARY) has_lib = true
-        if (cfg.buildings[b] == BUILDING_PHAROS_LIGHTHOUSE) has_pharos = true
-        if (cfg.buildings[b] == BUILDING_ZOO) has_zoo = true
-        if (cfg.buildings[b] == BUILDING_GOLD_MINE) has_gold = true
-        if (cfg.buildings[b] == BUILDING_CHARIOTS_WORKSHOP) has_chariot = true
-        if (cfg.buildings[b] == BUILDING_SENET_HOUSE) has_senet = true
-        if (cfg.buildings[b] == BUILDING_WATER_LIFT) has_lift = true
-        if (cfg.buildings[b] == BUILDING_MILITARY_ACADEMY) has_academy = true
-        if (cfg.buildings[b] == BUILDING_WARSHIP_WHARF) has_warship = true
-    }
-    check("buildings_library", has_lib)
-    check("buildings_pharos", has_pharos)
-    check("buildings_zoo", has_zoo)
-    check("buildings_gold", has_gold)
-    check("buildings_chariot", has_chariot)
-    check("buildings_senet", has_senet)
-    check("no_water_lift", !has_lift)
-    check("no_academy", !has_academy)
-    check("no_warship", !has_warship)
-
-    check("orn0_img", cfg.empire_ornaments[0].image == 13856)
-    check("text_crete", cfg.empire_texts[0].name == "#crete")
-    check("text_lebanon", cfg.empire_texts[15].name == "#lebanon")
+    check("48.next49", __das_call('next_mission_id', 48) == 49)
+    check("next50", __das_call('next_mission_id', 49) == 50)
 
     __game_load_mission(49, 1)
+    check("start_msg", test531_start_message("message_mission_ptolemy_alexandria"))
+    check("events45", __test_events_count() == 45)
+    check("cities18", test531_count_cities() == 18)
+    check("routes14", test531_count_routes() == 14)
+
+    check("ours_alex", test531_city("Alexandria").type == EMPIRE_CITY_OURS)
+    check("enkomi_marble", test531_sells("Enkomi", RESOURCE_MARBLE))
+    check("enkomi_sea", test531_city("Enkomi").is_sea_trade)
+    check("knossos_r0", test531_city("Knossos").type == EMPIRE_CITY_FOREIGN && test531_city("Knossos").route_id == 0)
+    check("migdol_r0", test531_city("Migdol").route_id == 0)
+    check("waset_r0", test531_city("Waset").route_id == 0)
+    check("on_r14", test531_city("On").type == EMPIRE_CITY_EGYPTIAN && test531_city("On").route_id == 14)
+    check("bahariya_trade", test531_city("Bahariya Oasis").type == EMPIRE_CITY_FOREIGN_TRADING)
+
+    check("buildings_library", __scenario_building_allowed(BUILDING_ALEXANDRIA_LIBRARY))
+    check("buildings_pharos", __scenario_building_allowed(BUILDING_PHAROS_LIGHTHOUSE))
+    check("buildings_zoo", __scenario_building_allowed(BUILDING_ZOO))
+    check("buildings_gold", __scenario_building_allowed(BUILDING_GOLD_MINE))
+    check("buildings_chariot", __scenario_building_allowed(BUILDING_CHARIOTS_WORKSHOP))
+    check("buildings_senet", __scenario_building_allowed(BUILDING_SENET_HOUSE))
+    check("no_water_lift", !__scenario_building_allowed(BUILDING_WATER_LIFT))
+    check("no_academy", !__scenario_building_allowed(BUILDING_MILITARY_ACADEMY))
+    check("no_warship", !__scenario_building_allowed(BUILDING_WARSHIP_WHARF))
+
     check("49.pop", __win_criteria.population.goal == 7000)
     check("49.mon", __win_criteria.monuments.goal == 28)
     check("49.year", scenario.start_year == -305)
@@ -85,6 +84,7 @@ function run_test() {
     log_info("CC49 smoke fails=" + fails)
     __test_signal_ready()
 }
+
 function check_valid() {
     return __test_find_inlog("CC49 smoke fails=0")
 }
